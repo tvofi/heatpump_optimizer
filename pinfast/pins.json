@@ -19,6 +19,11 @@
     "old": "    return _thermostat_demand_single(model, state, target, *weather, dt, k_slab)",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/optimizer.py:_level_held_state.held_at GUARD_OFF 1b4f8e62": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "        if valved and (h_need := need(h)) > 0.0:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/optimizer.py:_shipped_arm RETURN_DEL a7ecc46b": {
     "killed_by": "tests/guard_pins.py",
     "old": "    return shipped",

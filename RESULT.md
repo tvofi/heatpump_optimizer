@@ -4,11 +4,12 @@ head=08b1aaa7bb02231ebb80d170d7d24c2d55de8c42
 main=4c8394524d74a8aa1228baface554ea3921ca99e
 shard=5/6
 state=partial
-written=8
+written=9
 survivors=0
 
-23 site(s): 8 killed, 15 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 16 min on 4 workers.
+23 site(s): 9 killed, 14 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 19 min on 4 workers.
 
+pinned   custom_components/heatpump_optimizer/optimizer.py:1109 GUARD_OFF -- killed by tests/features_inputs.py: combi recount (solve): the published fraction is heat_energy's rule over the space flux the shipped plan's last hot-water build was handed, 
 pinned   custom_components/heatpump_optimizer/optimizer.py:1305 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/optimizer.py:2067 RETURN_DEL -- killed by tests/guard_pins.py: R11-D3-PINS-solver deb28126 0.1 kW steps not logged active; R11-D3-PINS-solver 4e5a67b9 0.1 kW steps not planned heating hours; R11-D3-PINS-
 pinned   custom_components/heatpump_optimizer/optimizer.py:3682 CLAMP_DROP -- killed by tests/guard_pins.py: R11-MUTPIN-optimizer 1a5e5be6 zero house COP priced finitely
@@ -18,10 +19,9 @@ pinned   custom_components/heatpump_optimizer/optimizer.py:5305 CMP_BOUND -- kil
 pinned   custom_components/heatpump_optimizer/published_plan.py:96 GUARD_OFF -- killed by tests/guard_pins.py: R11-SEAM-cycle-reporting-p2 3304e65b zero-step result publishes empty plans
 pinned   custom_components/heatpump_optimizer/published_plan.py:207 CLAMP_DROP -- killed by tests/guard_pins.py: R11-D3-PINS-solver a66e1077 required now is the ready level in a window; R11-MUTPIN-optimizer 8d062eb9 demand window requires the ready targ
 OPEN custom_components/heatpump_optimizer/optimizer.py:314 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
-OPEN custom_components/heatpump_optimizer/optimizer.py:908 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 24 
-OPEN custom_components/heatpump_optimizer/optimizer.py:996 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 24 
-OPEN custom_components/heatpump_optimizer/optimizer.py:1109 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 27 
-OPEN custom_components/heatpump_optimizer/optimizer.py:1122 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 31 
+OPEN custom_components/heatpump_optimizer/optimizer.py:908 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 21 
+OPEN custom_components/heatpump_optimizer/optimizer.py:996 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 21 
+OPEN custom_components/heatpump_optimizer/optimizer.py:1122 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
 OPEN custom_components/heatpump_optimizer/optimizer.py:1764 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
 OPEN custom_components/heatpump_optimizer/optimizer.py:1969 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
 OPEN custom_components/heatpump_optimizer/optimizer.py:2196 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 32 
@@ -33,5 +33,5 @@ OPEN custom_components/heatpump_optimizer/optimizer.py:5507 GUARD_OFF -- table's
 OPEN custom_components/heatpump_optimizer/optimizer.py:5888 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 31 
 OPEN custom_components/heatpump_optimizer/optimizer.py:6195 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 31 
 
-still running: custom_components/heatpump_optimizer/optimizer.py:1122 GUARD_OFF tests/features_model.py for 3 min; custom_components/heatpump_optimizer/optimizer.py:908 GUARD_OFF tests/features_dhw.py for 1 min; custom_components/heatpump_optimizer/optimizer.py:996 CMP_BOUND tests/features_dhw.py for 1 min; custom_components/heatpump_optimizer/optimizer.py:1109 GUARD_OFF tests/validate.py for 0 min
+still running: custom_components/heatpump_optimizer/optimizer.py:908 GUARD_OFF tests/backtest.py for 1 min; custom_components/heatpump_optimizer/optimizer.py:996 CMP_BOUND tests/backtest.py for 1 min; custom_components/heatpump_optimizer/optimizer.py:1122 GUARD_OFF tests/features_actuation.py for 1 min; custom_components/heatpump_optimizer/optimizer.py:1969 GUARD_OFF tests/features_model.py for 0 min
 VERDICT: INCOMPLETE
