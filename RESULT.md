@@ -7,7 +7,7 @@ state=partial
 written=13
 survivors=0
 
-22 site(s): 13 killed, 9 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 28 min on 4 workers.
+22 site(s): 13 killed, 9 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 29 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/lockstep.py:86 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/lockstep.py:199 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
@@ -22,7 +22,7 @@ pinned   custom_components/heatpump_optimizer/zone_solver.py:374 CLAMP_DROP -- k
 pinned   custom_components/heatpump_optimizer/zone_solver.py:394 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/zone_solver.py:528 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/zone_solver.py:549 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
-OPEN custom_components/heatpump_optimizer/dhw_charges.py:371 CMP_BOUND -- table's own verdict: SKIP-TIMED-OUT; crash: none; time limit: ['tests/manual_plan.py', 'tests/guard_pins.py', 'tests/plan_view.py', 'tests/block_duty.py', 'tests/features_surface.py', 'tests/features_actuation.py']; cannot judge: ['tests/entities.py']; not run: 28 
+OPEN custom_components/heatpump_optimizer/dhw_charges.py:371 CMP_BOUND -- table's own verdict: SKIP-TIMED-OUT; crash: none; time limit: ['tests/manual_plan.py', 'tests/guard_pins.py', 'tests/plan_view.py', 'tests/block_duty.py', 'tests/features_surface.py', 'tests/features_actuation.py', 'tests/features_dhw.py']; cannot judge: ['tests/entities.py']; not run: 27 
 OPEN custom_components/heatpump_optimizer/dhw_charges.py:390 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 33 
 OPEN custom_components/heatpump_optimizer/dhw_charges.py:433 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 33 
 OPEN custom_components/heatpump_optimizer/zone_solver.py:92 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 32 
@@ -34,5 +34,5 @@ OPEN custom_components/heatpump_optimizer/zone_solver.py:485 CLAMP_DROP -- table
 UNCHANGED RUN RED tests/features_inputs.py: combi recount (solve): the published fraction is heat_energy's rule over the space flux the last hot-water build was handed, the settled one, bitwise -- and that day's first round and its sign-flipped
 UNCHANGED RUN RED tests/features_model.py: D2-s2-04 null: with no outlet entered the tank passes 55 C, bit for bit the walk of one it never reaches
 
-still running: custom_components/heatpump_optimizer/dhw_charges.py:371 CMP_BOUND tests/features_dhw.py for 5 min; custom_components/heatpump_optimizer/dhw_charges.py:371 CMP_BOUND tests/validate.py for 2 min; custom_components/heatpump_optimizer/dhw_charges.py:371 CMP_BOUND tests/edge.py for 0 min
+still running: custom_components/heatpump_optimizer/dhw_charges.py:371 CMP_BOUND tests/validate.py for 3 min; custom_components/heatpump_optimizer/dhw_charges.py:371 CMP_BOUND tests/edge.py for 1 min
 VERDICT: INCOMPLETE
