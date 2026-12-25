@@ -10,3 +10,4 @@
 1798152861 CKPT NOTE received: venv recipe goes in RESULT.md; floor rerun still running snapshot e3ff2c3dfbf2
 1798155268 CKPT floor rerun relaunched (earlier rerun never started); waiting snapshot de5991a260a0
 1798156923 CKPT RESULT published: ciproxy/batchc-9e9cb15e-nightly-ha, VERDICT: FAIL (floor no result after 1500s; stable all a4 + positive control ok, log:no_integration_traceback red on missing libturbojpeg) snapshot 1207372c928e
+1798156927 DONE ciproxy-batchc-9e9cb15e-nightly-ha: VERDICT FAIL, result pushed
