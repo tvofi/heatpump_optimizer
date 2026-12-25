@@ -4166,7 +4166,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """
         ctx = getattr(self, "_ctx", self)
         params = ctx._thermal_params
-        tank = ctx.tanks.hot_water(ctx._current_state.dhw_temperature)
+        tank = ctx._current_state.dhw_shown(None)
         if not params.dhw_enabled or tank is None:
             return {}
         inlet = params.dhw_inlet_reference
@@ -5984,8 +5984,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if dhw.ok:
             self._dhw_temperature = dhw.value
         combi = _ctx_of(self)._thermal_params.combi_tank_active
-        kept = await ctx.tanks.async_fallback(ctx._config, _ctx_of(self)._thermal_params, dhw, buffer_reading)
-        ctx.tanks.adopt(state, tank_levels(combi, dhw, buffer_reading, self._optimization_result, dt_util.now(), kept))
+        kept = await _ctx_of(self).tanks.async_fallback(ctx._config, _ctx_of(self)._thermal_params, dhw, buffer_reading)
+        _ctx_of(self).tanks.adopt(state, tank_levels(combi, dhw, buffer_reading, self._optimization_result, dt_util.now(), kept))
         read_start_hysteresis(state, self.hass, self.effective_config)
 
         # Wood tank temperature (issue #40): re-read from the physical tank
@@ -7014,7 +7014,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             "slab_temperature": state.slab_temperature,
             "upper_floor_temperature": state.upper_floor_temperature,
             "lower_floor_temperature": state.lower_floor_temperature,
-            "buffer_tank_temperature": ctx.tanks.measured(1, state.buffer_tank_temperature),
+            "buffer_tank_temperature": state.buffer_tank_temperature if state.buffer_publishable else None,
             "floor_return_temperature": self._floor_return_temp,
             # Which of the temperatures above stand on a reading that
             # actually came in this cycle; see READING_SOURCES.
@@ -7046,7 +7046,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         )
         return {
             "dhw_enabled": params.dhw_enabled,
-            "dhw_temperature": ctx.tanks.published(ctx._current_state.dhw_temperature, self._dhw_temperature),
+            "dhw_temperature": ctx._current_state.dhw_shown(self._dhw_temperature),
             "dhw_setpoint": params.dhw_setpoint,
             "dhw_min_temperature": params.dhw_min_temp,
             "dhw_usage_profile": self._dhw_learner.hourly_profile,

@@ -40,7 +40,7 @@ from .disinfection import DisinfectionSwitch
 from .entry_config import EntryConfig
 from . import legionella_notices
 from .legionella_notices import CREDIT_HOLD_MARGIN_K, CREDIT_INSTANT_MARGIN_K, OffStepNotice
-from .payload import REASON_LEGIONELLA, REASON_MANUAL, CurrentAction
+from .payload import REASON_LEGIONELLA, REASON_MANUAL, CurrentAction, LegionellaView
 from .running_cycle import RunningCycle, Verdict, judge
 from .plan_step import PLAN_STEP_MINUTES, plan_step_start
 from .issues import clear_issue, create_issue, set_issue
@@ -496,8 +496,7 @@ class LegionellaGuard:
             self._refused_since = None
         opened = False
         if not self.boost_active:
-            if (not commanded or self.switch_latched or self._refused_since is not None
-                    or self._interrupted(now) is not None):
+            if not self._may_open(commanded, now):
                 # Idle: an owned switch that still reads on is turned off here,
                 # which is also what retries an OFF the close failed to land.
                 await self._drive_switch(False)
@@ -514,12 +513,6 @@ class LegionellaGuard:
             if opened:
                 await self.async_save()
             return
-        await self._async_close(now, started, why, expired, credited, commanded)
-
-    async def _async_close(
-        self, now: datetime, started: datetime, why: str | None, expired: bool, credited: bool, commanded: bool,
-    ) -> None:
-        """End the followed boost, judging one the observer did not credit."""
         if expired:
             # A cycle the tank cannot finish never ends by itself.
             _LOGGER.warning(
@@ -549,6 +542,11 @@ class LegionellaGuard:
                 attempt_peak=self.attempt_peak,
             ), now, started)
         await self.async_save()
+
+    def _may_open(self, commanded: bool, now: datetime) -> bool:
+        """Whether the plan's command opens a boost: not latched, refused or interrupted."""
+        return (commanded and not self.switch_latched and self._refused_since is None
+                and self._interrupted(now) is None)
 
     def _open(self, started: datetime, now: datetime) -> None:
         """Begin following a boost that started at ``started``."""
@@ -816,7 +814,7 @@ class LegionellaGuard:
         interval_h = max(0.0, float(self._params().dhw_legionella_interval_days) * 24.0)
         return min(interval_h, DHW_LEGIONELLA_RETRY_HOURS) if self._has_probe() else interval_h
 
-    def view(self) -> dict[str, Any]:
+    def view(self) -> LegionellaView:
         """The published attributes: the last confirmed cycle and the switch's."""
         last = self.last_cycle
         return {

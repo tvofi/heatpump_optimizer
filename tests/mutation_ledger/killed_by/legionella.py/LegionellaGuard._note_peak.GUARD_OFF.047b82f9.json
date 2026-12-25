@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/legionella.py:LegionellaGuard._note_peak GUARD_OFF 047b82f9",
-  "killed_by": "tests/features_dhw.py",
-  "old": "        if self._peak_mark is None or tank_c >= self._peak_mark + STALL_RISE_K - 1e-9:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=3."
-}

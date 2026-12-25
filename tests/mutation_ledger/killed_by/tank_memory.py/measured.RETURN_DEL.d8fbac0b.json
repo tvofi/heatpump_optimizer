@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/tank_memory.py:measured RETURN_DEL d8fbac0b",
-  "killed_by": "tests/features_dhw.py",
-  "old": "    return None if memory is not None and memory.sources[tank] in _UNMEASURED else value",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=1."
-}

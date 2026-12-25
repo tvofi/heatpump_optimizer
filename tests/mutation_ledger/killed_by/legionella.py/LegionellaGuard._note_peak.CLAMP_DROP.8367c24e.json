@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/legionella.py:LegionellaGuard._note_peak CLAMP_DROP 8367c24e",
-  "killed_by": "tests/features_dhw.py",
-  "old": "        self.boost_peak = tank_c if self.boost_peak is None else max(self.boost_peak, tank_c)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`self.boost_peak = tank_c if self.boost_peak is None else (self.boost_peak)`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=4."
-}

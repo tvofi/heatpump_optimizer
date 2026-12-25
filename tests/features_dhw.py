@@ -1698,12 +1698,11 @@ def _r12_published(source):
     coord = _dh_coord()
 
     async def run():
-        fallback = await _r12_mem.async_fallback(
-            coord, coord._config, coord._thermal_params, SimpleNamespace(ok=False, value=None),
+        fallback = await coord._ctx.tanks.async_fallback(
+            coord._config, coord._thermal_params, SimpleNamespace(ok=False, value=None),
             SimpleNamespace(ok=False, value=None))
-        _r12_mem.adopted(coord, _r12_mem.TankLevels(45.0, None, source, None))
-        coord._current_state.dhw_temperature = 45.0
-        return (callable(fallback), _r12_mem.measured(coord, 0, 45.0),
+        coord._ctx.tanks.adopt(coord._current_state, _r12_mem.TankLevels(45.0, None, source, None))
+        return (callable(fallback), coord._dhw_view()["dhw_temperature"],
                 coord._dhw_mixed_water().get("tank_temperature"))
 
     return run()

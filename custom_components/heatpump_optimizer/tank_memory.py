@@ -132,8 +132,6 @@ class TankMemory(EntryRecord):
     def __init__(self, hass: HomeAssistant, entry_id: str) -> None:
         super().__init__(hass, entry_id, "tank_memory")
         self.records: dict[str, _Kept] = {}
-        #: The sources of the levels in the state now: (hot water, buffer).
-        self.sources: tuple[str | None, str | None] = (None, None)
         #: The tanks a real reading has arrived from in this setup.
         self.read: set[str] = set()
 
@@ -221,21 +219,13 @@ class TankMemory(EntryRecord):
         return self.stand_in(params, config, now)
 
     def adopt(self, state: ThermalState, levels: TankLevels) -> None:
-        """Put this cycle's levels in ``state``, their sources kept for :meth:`measured`."""
-        self.sources = (levels.dhw_source, levels.buffer_source)
+        """Put this cycle's levels in ``state``, each marked publishable or not.
+
+        A kept or assumed level is not, unless a hot water reading has arrived in this setup.
+        """
         if levels.dhw is not None:
             state.dhw_temperature = levels.dhw
         if levels.buffer is not None:
             state.buffer_tank_temperature = levels.buffer
-
-    def measured(self, tank: int, value: float) -> float | None:
-        """``value`` as publishable: ``None`` for a kept or assumed level (``tank``: 0 hot water, 1 buffer)."""
-        return None if self.sources[tank] in _UNMEASURED else value
-
-    def hot_water(self, value: float) -> float | None:
-        """:meth:`measured` hot water, or ``value`` once a reading has arrived in this setup."""
-        return value if "dhw" in self.read else self.measured(0, value)
-
-    def published(self, value: float, held: float | None) -> float | None:
-        """The hot water reading ``held`` from this setup, else ``value`` as :meth:`measured`."""
-        return self.measured(0, value) if held is None else held
+        state.dhw_publishable = "dhw" in self.read or levels.dhw_source not in _UNMEASURED
+        state.buffer_publishable = levels.buffer_source not in _UNMEASURED
