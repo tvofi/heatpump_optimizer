@@ -30,6 +30,7 @@ pool: run.sh default order, 47 invocations less tests/entities.py and tests/stre
   md_tables rc=0 seconds=1
   wood_advisor rc=0 seconds=0
   config_flow_steps rc=0 seconds=35
+  assistant rc=0 seconds=4
 
 == FAIL lines (each with the 3 lines after it)
 
