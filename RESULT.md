@@ -87,7 +87,7 @@ expected scripts:
 079-Show-the-record-row-generator-refusing-its-own-fixtures rc=0 seconds=0
 080-Show-the-workflow-read-runner-refusing-its-own-fixtures rc=0 seconds=0
 081-Show-the-resume-renderer-refusing-its-own-fixtures rc=0 seconds=0
-082-Show-the-review-packet-refusing-its-own-fixtures NOT RUN YET
+082-Show-the-review-packet-refusing-its-own-fixtures rc=0 seconds=5
 083-Show-the-review-carry-deciding-its-own-fixtures NOT RUN YET
 084-Show-the-roster-editor-refusing-its-own-fixtures NOT RUN YET
 085-Show-the-roster-ops-mutation-harness-pinning-its-own-plants NOT RUN YET
