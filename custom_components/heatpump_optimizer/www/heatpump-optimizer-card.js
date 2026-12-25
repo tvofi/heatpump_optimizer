@@ -14602,14 +14602,17 @@ function degreeTiles(plan) {
   return { down: tiles.target_minus_1, up: tiles.target_plus_1 };
 }
 
+/** The price of a degree as a row without money, saying why under `key`. */
+const degreeUnpriced = (key, vars) => (
+  { kind: "degree", status: "ready", value: null, title: L("advisor.optin_degree"), detail: L(key, vars) });
+
 /** A slow machine's degree tiles without a figure yet, as a row that says why;
  * null where they have one or the backend sends no `status`. */
 function degreeWaitRow(plan) {
   const waits = Object.values(degreeTiles(plan)).map((t) => t && t.status).filter(Boolean);
   if (!waits.length || priceTiles(plan)) return null;
   const slow = waits.some((s) => s !== "calculating" && s !== "paced");
-  return { kind: "degree", status: "ready", value: null, title: L("advisor.optin_degree"),
-    detail: L(slow ? "advisor.degree_too_slow" : "advisor.degree_calculating") };
+  return degreeUnpriced(slow ? "advisor.degree_too_slow" : "advisor.degree_calculating");
 }
 
 /** The price of a degree as an inbox row, checked before it is rendered
@@ -14628,8 +14631,7 @@ function degreeRow(tiles, currency) {
   const row = { kind: "degree", status: "ready", act: "try_degree",
     target: Number(tiles.down.overrides && tiles.down.overrides.target_temp) };
   if (!(save >= 0 && cost >= 0)) {
-    return { ...row, value: null, title: L("advisor.optin_degree"),
-      detail: L("advisor.degree_unsettled", { days }) };
+    return { ...row, ...degreeUnpriced("advisor.degree_unsettled", { days }) };
   }
   if (save === 0) return null;
   // Only a slow machine sends a status: its figure is hours old, so its time is said.

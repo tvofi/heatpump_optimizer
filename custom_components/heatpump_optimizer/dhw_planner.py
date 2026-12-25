@@ -33,7 +33,7 @@ from . import pv
 from .const import DHW_QUANTILE_MIN_EVENTS
 from .dhw_charges import (
     SHORTFALL_K, ChargeRuns, walk_beside, beside_series, commit_charges, refill_premium, run_levels, whole_charges)
-from .dhw_draws import labels_for, window_label as draw_window_label
+from .dhw_draws import window_label as draw_window_label
 from .dhw_schedule import (
     FULL_DAY,
     Window,
@@ -42,14 +42,12 @@ from .dhw_schedule import (
     format_windows,
     hour_in_windows,
     hours_until_next_window,
-    overlap_fraction,
     parse_windows,
     windows_for_day,
 )
 from .dhw_start import dhw_start_temps, place_startable, startable_steps
 from .heat_energy import recount_dhw
 from .manual_plan import _pin_is_free
-from .payload import DhwAdvisor, DhwCandidate
 from .thermal_model import (
     DhwStore,
     ThermalModel,
@@ -64,7 +62,6 @@ from .thermal_model import (
     dhw_heat_kw,
     dhw_power_kw,
     heat_per_cop_kw,
-    power_for_heat_kw,
 )
 from .valve_store import dhw_coil_debit
 
@@ -2170,83 +2167,3 @@ class DhwPlanner:
                 unreachable.add(k)
 
         return np.clip(plan, 0.0, p_dhw_max)
-
-
-def setpoint_sweep(
-    model: ThermalModel, params: ThermalParameters, outdoor: float, mean_price: float, p90_of: Callable[[str], float | None],
-) -> DhwAdvisor:
-    """Each candidate setpoint's day cost, and the cheapest one that covers the heaviest window.
-
-    Read-only. For each candidate: a day of standby loss at that
-    temperature through the LEARNED cooling rate, the fixed daily draw
-    energy from the learned consumption and the current inlet, both
-    priced at the learned COP for that tank temperature and ``mean_price``.
-    ``p90_of`` gives a window's learned heavy draw by its label, if any.
-    """
-    c_dhw = params.dhw_store.capacity_kwh_per_c
-    # The heaviest ready energy any window needs, learned where
-    # evidence exists, profile-mean otherwise. Without the fallback a
-    # fresh install has a 0 kWh "heaviest window", every candidate
-    # trivially covers it, and the advisor recommends the sweep bottom
-    # regardless of how the household actually lives.
-    heaviest = 0.0
-    pattern = params.effective_dhw_draw_pattern()
-    windows = params.dhw_demand_windows
-    for window, label in zip(windows, labels_for(windows)):
-        p90 = p90_of(label)
-        if p90 is None:
-            p90 = sum(
-                params.dhw_draw_power
-                * pattern[hour]
-                * overlap_fraction(float(hour), float(hour) + 1.0, [window])
-                for hour in range(24)
-            )
-        heaviest = max(heaviest, p90)
-    # The model's own daily draw, not a re-derivation: the inline
-    # `volume · cp · ΔT` this replaces omitted the greywater-recovery
-    # factor the simulation applies, so the advisor priced a heavier
-    # draw than the model ever runs and every candidate's absolute cost
-    # sat high. `dhw_draw_power` carries the recovery and the shared
-    # inlet reference. The draw is still referenced to the *configured*
-    # setpoint, deliberately: the tank delivers at the tap mix whatever
-    # the candidate stores at, so the term is candidate-independent and
-    # cannot disturb the ranking.
-    draw_day_kwh = params.dhw_draw_power * 24.0
-    candidates: list[DhwCandidate] = []
-    best: DhwCandidate | None = None
-    for setpoint in range(48, 61, 2):
-        t = float(setpoint)
-        standby_kwh = (
-            params.dhw_store.ua_kw_per_c
-            * max(0.5 * (t + params.dhw_min_temp) - params.dhw_store.ambient_c, 0.0)
-            * 24.0
-        )
-        cop = max(float(model.marginal_cop(outdoor, "dhw", t)), 0.5)
-        cost_day = mean_price * power_for_heat_kw(params, cop, standby_kwh + draw_day_kwh, hours=24.0)
-        # Can a tank at this setpoint cover the heaviest window from
-        # its usable band at all?
-        usable_kwh = c_dhw * max(t - params.dhw_min_temp, 0.0)
-        meets = usable_kwh >= heaviest
-        entry: DhwCandidate = {
-            "setpoint": setpoint,
-            "cost_per_day": round(cost_day, 2),
-            "meets_heaviest_window": meets,
-        }
-        candidates.append(entry)
-        if meets and (best is None or cost_day < best["cost_per_day"]):
-            best = entry
-    # A tank too small to hold its heaviest window in the usable band
-    # at ANY setpoint gets the advice a plumber would give — run it as
-    # hot as allowed — flagged honestly rather than answered with
-    # nothing. In-window reheat covers the remainder in practice; the
-    # storage band is simply the margin.
-    covers = best is not None
-    if best is None and candidates:
-        best = candidates[-1]
-    return {
-        "current_setpoint": params.dhw_setpoint,
-        "recommended_setpoint": best["setpoint"] if best else None,
-        "covers_heaviest_window": covers,
-        "heaviest_window_kwh": round(heaviest, 2),
-        "candidates": candidates,
-    }

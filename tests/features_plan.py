@@ -10515,7 +10515,7 @@ async def _np_unsolved():
     async def step(_run, skipped):
         sent.append(skipped)
 
-    return await _np_gate.async_publish_solved(co, co._mode, dict, None, step), sent, _np_gate.gate_for(co).landed
+    return await _np_gate.async_publish_solved(_np_gate.gate_for(co), co.data, co._mode, True, dict, None, step), sent, _np_gate.gate_for(co).landed
 
 
 _np_none = _asyncio.run(_np_unsolved())
@@ -10539,7 +10539,7 @@ def _np_late(landed, solving, mode="auto"):
     co._mode, gate.landed, gate.solving = mode, landed, solving
     real, _np_issues._LOGGER = _np_issues._LOGGER, SimpleNamespace(warning=lambda msg, *a: said.append(msg % a))
     try:
-        _asyncio.run(_np_issues.async_warn_unplanned(co, 30.0, lambda: co._mode, _NP_NOW))
+        _asyncio.run(_np_issues.async_warn_unplanned(co.hass, _np_gate.gate_for(co), co.entry.title, 30.0, lambda: co._mode, _NP_NOW))
     finally:
         _np_issues._LOGGER = real
     return said
@@ -10792,12 +10792,12 @@ def _sm_notice(then):
 
     with mock.patch.object(_np_issues.ir, "async_create_issue", lambda _h, _d, i, **k: seen.append((i, k["translation_placeholders"]))), \
             mock.patch.object(_np_issues.ir, "async_delete_issue", lambda _h, _d, i: seen.append(("clear", i))):
-        _asyncio.run(_np_gate.async_publish_solved(co, co._mode, dict, publish, step))
-        _asyncio.run(_np_issues.async_warn_unplanned(co, 30.0, lambda: co._mode, _NP_NOW))
+        _asyncio.run(_np_gate.async_publish_solved(_np_gate.gate_for(co), co.data, co._mode, True, dict, publish, step))
+        _asyncio.run(_np_issues.async_warn_unplanned(co.hass, _np_gate.gate_for(co), co.entry.title, 30.0, lambda: co._mode, _NP_NOW))
         gate.extras = ((None, "x"),) if then == "plan" else ()
         co._mode = "off" if then == "fixed" else co._mode
         for _ in range(2):
-            _asyncio.run(_np_gate.async_publish_solved(co, co._mode, dict, publish, step))
+            _asyncio.run(_np_gate.async_publish_solved(_np_gate.gate_for(co), co.data, co._mode, True, dict, publish, step))
     return seen
 
 

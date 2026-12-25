@@ -17,7 +17,7 @@ from homeassistant.helpers import issue_registry as ir
 
 from . import plan_breach
 from .const import DOMAIN, MODE_AUTO, MODE_ECONOMY
-from .solve_gate import gate_for
+from .solve_gate import SolveGate
 
 if TYPE_CHECKING:
     from .coordinator import HeatPumpOptimizerConfigEntry
@@ -131,18 +131,17 @@ def note_plan_breaches(hass: Any, entry: HeatPumpOptimizerConfigEntry, data: Any
         )
 
 
-async def async_warn_unplanned(coord: Any, minutes: float, mode_of: Callable[[], str], _now: Any) -> None:
+async def async_warn_unplanned(hass: Any, gate: SolveGate, title: str, minutes: float, mode_of: Callable[[], str], _now: Any) -> None:
     """Say so, in the log and as a repair, where no plan is out ``minutes`` after a start: a long first solve is silent otherwise.
 
     The first plan published, or a mode without plans, takes it down (``solve_gate.async_publish_solved``).
     """
-    gate = gate_for(coord)
     if gate.landed or mode_of() not in (MODE_AUTO, MODE_ECONOMY):
         return
     _LOGGER.warning("No heating plan %g minutes after the start; the first optimization %s", minutes,
                     "is still running" if gate.solving else "has not finished")
-    set_issue(coord.hass, ISSUE_UNPLANNED, True, entry_id=gate.entry_id, placeholders={"name": coord.entry.title, "minutes": f"{minutes:g}"})
-    gate.unplanned = partial(clear_issue, coord.hass, ISSUE_UNPLANNED, gate.entry_id)
+    set_issue(hass, ISSUE_UNPLANNED, True, entry_id=gate.entry_id, placeholders={"name": title, "minutes": f"{minutes:g}"})
+    gate.unplanned = partial(clear_issue, hass, ISSUE_UNPLANNED, gate.entry_id)
 
 
 def release(hass: Any, entry_id: str) -> None:

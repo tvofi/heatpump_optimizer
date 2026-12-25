@@ -4,18 +4,23 @@
 Metric: ``fit`` prints, per plant, the seconds of each what-if solve over the main
     solve's and whether the descent-free reference equals the solve's baseline cost;
     ``day`` prints, for 24 simulated hours, the plans landed and the longest wait
-    between two, the what-if solves started and finished, and the refreshes per tile.
+    between two, the what-if solves started and finished, and the refreshes per tile;
+    ``matrix`` prints, per install row of ``tests/generality_matrix.py``, a hash of the plan
+    and one of the published payload, and whether each tile's paced figure is the whole solve's.
 Source: the real coordinator of ``--repo`` on ``tests/plants.py``'s injected series. In
     ``day`` a solve is one real result handed back after its simulated seconds.
-Run: PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r12_whatif_fit.py fit|day [--repo DIR] [--plan-min 9] [--fuse] [--dhw] [--wood]
+Run: PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r12_whatif_fit.py fit|day|matrix [--repo DIR] [--shard K/N] [--plan-min 9] [--fuse] [--dhw] [--wood]
 Expect: ``fit`` every ratio above ``solve_gate.SOLVE_SHARE`` and ``same=True``; ``day`` every tile
-    refreshed and no wait above plan + interval at a head with the paced what-if, and at v11.1.1 no cooler tile.
+    refreshed and no wait above plan + interval at a head with the paced what-if, and at v11.1.1 no cooler tile;
+    ``matrix`` equal hashes at both ends and every ``paced=same``.
 Null control: ``day --plan-min 0.1``, where every what-if fits: the counts of ``--repo`` v11.1.1 and of the head are equal.
 """
 from __future__ import annotations
 
 import argparse
 import asyncio
+import hashlib
+import json
 import logging
 import sys
 import time
@@ -25,11 +30,12 @@ from pathlib import Path
 from types import SimpleNamespace
 
 args = argparse.ArgumentParser()
-args.add_argument("arm", choices=("fit", "day"))
+args.add_argument("arm", choices=("fit", "day", "matrix"))
 args.add_argument("--repo", default=str(Path(__file__).resolve().parents[3]))
 args.add_argument("--plan-min", type=float, default=9.0)
 args.add_argument("--solve-ratio", type=float, default=11.0 / 9.0, help="one what-if solve over the plan's")
 args.add_argument("--cooler-ratio", type=float, default=33.0 / 9.0, help="the degree-cooler solve over the plan's")
+args.add_argument("--shard", default="1/1")
 for flag in ("--fuse", "--dhw", "--wood"):
     args.add_argument(flag, action="store_true")
 OPT = args.parse_args()
@@ -183,4 +189,68 @@ def day() -> None:
         print("TILE", name, {k: tile.get(k) for k in ("status", "computed_at", *(() if name == "power_cap_75" else ("monthly_cost_delta",)))})
 
 
-fit() if OPT.arm == "fit" else day()
+def digest(value) -> str:
+    return hashlib.sha256(json.dumps(value, default=str, sort_keys=True).encode()).hexdigest()[:12]
+
+
+def matrix() -> None:
+    import generality_matrix as gm
+    from harness import FakeState
+
+    axes, _totals, spec = gm.load_population(gm.ROOT)
+    shard, of = map(int, OPT.shard.split("/"))
+    for index, row in enumerate(gm.generate_covering_array(axes)):
+        if index % of != shard - 1:
+            continue
+        dt_util.freeze(NOW)
+        config = {**gm.row_to_config(row, spec), **TILES, **FUSE}
+        for key in ("indoor_temp_entity", "outdoor_temp_entity", "price_source"):
+            config.pop(key, None)
+        try:
+            hass, _entry, coord = make(f"matrix_{index}", config)
+        except Exception as err:  # noqa: BLE001 - a refused install has no plan at either end
+            print(f"ROW {index:03d} refused {type(err).__name__}: {str(err)[:80]}", flush=True)
+            continue
+        for value in config.values():
+            if isinstance(value, str) and ".matrix_" in value and hass.states.get(value) is None:
+                hass.states.set(value, FakeState("20.0"))
+        asyncio.run(row_of(index, coord))
+
+
+async def row_of(index, coord) -> None:
+    async def solve(_hass, optimizer, inputs):
+        return cm.optimize_in_process(optimizer, inputs)
+
+    async def off_loop(_hass, fn, *a):
+        return fn(*a)
+
+    cm._await_optimize, cm._await_off_loop = solve, off_loop
+    gate = solve_gate.gate_for(coord)
+    data = await coord._async_update_data()  # the first plan's cycle adds no what-if
+    plan = coord._optimization_result
+    if plan is None:
+        print(f"ROW {index:03d} no plan", flush=True)
+        return
+    body = {k: v for k, v in data.items() if k not in ("solve_time_ms",)}
+    line = f"ROW {index:03d} plan={digest([plan.power_schedule, plan.dhw_power_schedule, plan.predicted_cost, plan.objective_value])} payload={digest(body)}"
+    if not hasattr(solve_gate, "Turn"):
+        print(line, flush=True)
+        return
+    await coord.async_run_optimization()
+    record = gate.extras[0][0].args[0]
+    whole = {}
+    for name, overrides in price_tiles.specs(record.config, record.params.max_electrical_power):
+        answer = await coord.async_simulate(dict(overrides), limited=False, base=price_tiles.tile_base(record, overrides), steady="power_cap_kw" in overrides)
+        whole[name] = price_tiles.monthly_figure(overrides, answer)
+    gate.slow, gate.limit_s = True, 900.0
+    price_tiles.book(coord).clear()
+    for _ in range(len(price_tiles.TILE_NAMES) + 2):
+        gate.background_taken = False
+        await coord._maybe_refresh_price_tile(record)
+        if gate.turn is not None and not gate.turn.owed:
+            gate.turn = None
+    paced = {name: tile["days"][0]["sum"] for name, tile in price_tiles.book(coord).items()}
+    print(line + (" paced=same" if paced == whole else f" paced={paced} whole={whole}"), flush=True)
+
+
+{"fit": fit, "day": day, "matrix": matrix}[OPT.arm]()

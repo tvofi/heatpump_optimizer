@@ -326,8 +326,7 @@ from .grid_fee import (
     max_abs_component as grid_fee_max_abs_component,
 )
 from .dhw_draws import labels_for
-from .dhw_planner import setpoint_sweep
-from .dhw_learning import DhwProfileLearner
+from .dhw_learning import DhwProfileLearner, setpoint_sweep
 from .legionella import LegionellaGuard
 from .disinfection import DisinfectionSwitch
 from .curve_learning import CurveLearner, worst_zone_margin_k
@@ -4251,7 +4250,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             out["shower_minutes"] = round(litres / flow, 1)
         return out
     def _dhw_setpoint_sweep(self, kwh_price: float | None = None) -> DhwAdvisor:
-        """#9: candidate setpoints against everything learned (``dhw_planner.setpoint_sweep``).
+        """#9: candidate setpoints against everything learned (``dhw_learning.setpoint_sweep``).
 
         ``kwh_price`` is the grid view's recent kWh price: the card scales a
         day of this sweep to a month, so the price feed's own window made the
@@ -5453,7 +5452,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         held = pump_arbiter.state_for(self)
         pump_arbiter.recut_late(held, self.arbiter_inputs, self._cut_action, dt_util.now())
         self._overlay_boost()
-        extras = await solve_gate.async_publish_solved(self, self._mode, self._build_data_dict, functools.partial(_publish_uncycled, self), _best_effort_cycle_step)
+        extras = await solve_gate.async_publish_solved(
+            solve_gate.gate_for(self), self.data, self._mode, self.last_update_success, self._build_data_dict, functools.partial(_publish_uncycled, self), _best_effort_cycle_step)
         await self._apply_action()
         async with held.tail_lock:
             await held.run_tail(self._async_step_tail)
@@ -5515,7 +5515,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 "First refresh completed without a solve; the real solve "
                 "follows in the background"
             )
-            late = functools.partial(issues.async_warn_unplanned, self, 2.0 * _interval_in_force(self), lambda: self._mode)
+            late = functools.partial(issues.async_warn_unplanned, self.hass, solve_gate.gate_for(self), self.entry.title, 2.0 * _interval_in_force(self), lambda: self._mode)
             self.entry.async_on_unload(async_call_later(self.hass, 120.0 * _interval_in_force(self), late))
             return solve_gate.mark_first_solve_pending(self._build_data_dict(), timedelta(minutes=_interval_in_force(self), seconds=PROCESS_REPLY_TIMEOUT_S))
         except (UpdateFailed, ConfigEntryAuthFailed):
@@ -9605,7 +9605,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             price_tiles.book(self).clear()
             return
         specs = price_tiles.specs(record.config, record.params.max_electrical_power)
-        if (turn := price_tiles.begin(solve_gate.gate_for(self), self, specs, dt_util.now())) is None:
+        if (turn := price_tiles.begin(solve_gate.gate_for(self), price_tiles.rotation(self), price_tiles.book(self), specs, dt_util.now())) is None:
             return
         name, overrides = turn.pinned("spec")
         base = turn.pin("base", lambda: price_tiles.tile_base(record, overrides))

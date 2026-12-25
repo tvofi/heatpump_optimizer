@@ -194,12 +194,13 @@ def due(
     return name, dict(specs)[name]
 
 
-def begin(gate: SolveGate, owner: Any, specs: list[tuple[str, dict[str, float]]], now: datetime) -> Turn | None:
-    """The turn of ``owner``'s next tile, its spec pinned as ``spec``; None where none is due or the cycle's what-if is taken."""
+def begin(
+    gate: SolveGate, turns: Rotation, tiles: Mapping[str, Mapping[str, Any]], specs: list[tuple[str, dict[str, float]]], now: datetime,
+) -> Turn | None:
+    """The turn of the next tile, its spec pinned as ``spec``; None where none is due or the cycle's what-if is taken."""
     if gate.background_taken:
         return None
-    turns = rotation(owner)
-    spec = due(turns, book(owner), specs, gate.asked, now, under_way(gate), partial(held_back, gate)) if gate.slow else take(turns, specs, now)
+    spec = due(turns, tiles, specs, gate.asked, now, under_way(gate), partial(held_back, gate)) if gate.slow else take(turns, specs, now)
     if spec is None or (turn := admit_background(gate, spec[0], solves(spec[0]))) is None:
         return None
     turn.pin("spec", lambda: spec)
