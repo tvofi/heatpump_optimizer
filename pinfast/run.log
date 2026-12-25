@@ -1,63 +1,57 @@
-03:25:06 PASS the planted driver runs here at all 
-03:25:06 PASS a failed check by name is a kill, by the cheap driver 
-03:25:06 PASS its record is the table's own sentence 
-03:25:06 PASS a run that only crashes is no kill 
-03:25:06 PASS an uncaught error at the mutated line itself is a kill, and the record says so 
-03:25:06 PASS a site no driver notices survives, after every driver ran 
-03:25:06 PASS a driver whose unchanged run is red kills nothing 
-03:25:06 PASS a driver that notices the harmless comment kills nothing 
-03:25:06 PASS only a driver outside the traced ones notices: still found 
-03:25:06 PASS the dear driver is ended at its first failed check, and the record says so 
-03:25:06 PASS a harmless edit driven as a site is not killed 
-03:25:06 PASS with sites open the verdict is no PASS 
-03:25:06 PASS the published commit holds one ledger row a pin, on the tested head 
-03:25:06 PASS a row is its entry plus its anchor 
-03:25:06 PASS the box ends when the last site is killed, and an unchanged run ended for that is not called red 
-03:25:06 PASS noticed by a cheap source reader and by a dear script that runs the code: the pin is the dear one's 
-03:25:06 PASS a removed return is the type check's, before the dear script 
-03:25:06 PASS --first: the killer known from an earlier head is tried first; one that no longer kills costs only its run 
-03:25:06 PASS --fast: what a fast script kills is pinned, no long script runs, and the rest is open, not a survivor 
-03:25:06 PASS --after: the long script finds its site, no run of the first stage is made again, and what nothing notices is a survivor 
-03:25:06 PASS --without: the script is not run and its sites are open, never survivors 
-03:25:06 PASS a survivor is named and the verdict is FAIL 
-03:25:06 PASS a site that only crashes is listed so, with the table's own verdict beside it 
-03:25:06 PASS all killed: PASS 
-03:25:06 PASS a second start on the same ref keeps the first one's pin and unchanged runs, and adds the rest 
-03:25:06 PASS a second start keeps what passed: the survivor stands without a new run 
-03:25:06 PASS --bases makes the unchanged and harmless runs and pins nothing 
-03:25:06 PASS a kill under a borrowed unchanged run waits for this box's own when no other run here passed that check 
-03:25:06 PASS borrowed: no traced run is made again, and both sites are pinned 
-03:25:06 PASS a run that hits its limit is no kill and no survivor 
-03:25:06 PASS no working copy is left behind 
-03:25:06 SELF-TEST PASS
-03:25:10 resumed: 0 pinned before, 23 site(s) left, 0 drivers' runs on this tree taken over
-03:25:30 23 site(s), 35 drivers, 22 of them traced first; 4 workers; harmless edit at custom_components/heatpump_optimizer/lockstep.py:28
-03:25:59 unchanged tests/config_flow_steps.py: rc=0 failed=0 29s traced
-03:26:23 unchanged tests/edge.py: rc=0 failed=0 24s traced
-03:26:43 unchanged tests/backtest.py: rc=0 failed=0 73s traced
-03:27:19 unchanged tests/finite_boundary.py: rc=0 failed=0 108s traced
-03:27:25 unchanged tests/features_surface.py: rc=0 failed=0 62s traced
-03:27:32 unchanged tests/features_inputs.py: rc=0 failed=0 49s traced
-03:27:36 unchanged tests/block_duty.py: rc=0 failed=0 11s traced
-03:27:38 unchanged tests/validate.py: rc=0 failed=0 19s traced
-03:27:46 unchanged tests/features_model.py: rc=0 failed=0 135s traced
-03:27:47 unchanged tests/guard_pins.py: rc=0 failed=0 12s traced
-03:27:50 unchanged tests/manual_plan.py: rc=0 failed=0 12s traced
-03:27:50 unchanged tests/assistant.py: rc=0 failed=0 3s traced
-03:27:52 unchanged tests/debug_collect.py: rc=0 failed=0 2s traced
-03:27:52 unchanged tests/deployment_shape.py: rc=0 failed=0 2s traced
-03:27:53 unchanged tests/features_cycle.py: rc=0 failed=0 1s traced
-03:27:54 unchanged tests/plan_view.py: rc=0 failed=0 2s traced
-03:27:54 unchanged tests/wood_advisor.py: rc=0 failed=0 1s traced
-03:27:54 unchanged tests/solar_alignment.py: rc=0 failed=0 1s traced
-03:27:55 unchanged tests/boost_duration.py: rc=0 failed=0 1s traced
-03:28:13 unchanged tests/typing_ruler.py: rc=0 failed=0 19s traced
-03:28:29 unchanged tests/features_actuation.py: rc=0 failed=0 58s traced
-03:28:40 unchanged tests/features_dhw.py: rc=0 failed=0 55s traced
-03:40:47 harmless comment under tests/features_model.py: LIVES 138s
-03:40:47 KILLED custom_components/heatpump_optimizer/sysid.py:293 GUARD_OFF by tests/features_model.py (148s): the state an experiment starts from stands still under its own hold heat, for 1 to 8 uneven groups, with and without a valve
-03:40:47 KILLED custom_components/heatpump_optimizer/sysid.py:455 BOOLOP by tests/features_model.py (137s): ... and a house of one group is sized as the one zone it is
-03:40:47 KILLED custom_components/heatpump_optimizer/sysid.py:1971 BOOLOP by tests/features_model.py (124s): the fit is refused by name on several groups; a probe is not, and one group is fitted as one zone
-03:40:47 KILLED custom_components/heatpump_optimizer/zone_solver.py:418 GUARD_OFF by tests/features_model.py (12s): the terminal cost prices less unstored heat once room heat lowers its settlement caps
-03:41:06 KILLED custom_components/heatpump_optimizer/zone_solver.py:455 GUARD_OFF by tests/features_model.py (20s): two-floor held state: steady where one circuit is capped or idle
-03:41:19 KILLED custom_components/heatpump_optimizer/zone_solver.py:485 CLAMP_DROP by tests/features_model.py (13s): the settlement's comfort shortfall subtracts room heat from the thermostat demand
+03:19:36 PASS the planted driver runs here at all 
+03:19:36 PASS a failed check by name is a kill, by the cheap driver 
+03:19:36 PASS its record is the table's own sentence 
+03:19:36 PASS a run that only crashes is no kill 
+03:19:36 PASS an uncaught error at the mutated line itself is a kill, and the record says so 
+03:19:36 PASS a site no driver notices survives, after every driver ran 
+03:19:36 PASS a driver whose unchanged run is red kills nothing 
+03:19:36 PASS a driver that notices the harmless comment kills nothing 
+03:19:36 PASS only a driver outside the traced ones notices: still found 
+03:19:36 PASS the dear driver is ended at its first failed check, and the record says so 
+03:19:36 PASS a harmless edit driven as a site is not killed 
+03:19:36 PASS with sites open the verdict is no PASS 
+03:19:36 PASS the published commit holds one ledger row a pin, on the tested head 
+03:19:36 PASS a row is its entry plus its anchor 
+03:19:36 PASS the box ends when the last site is killed, and an unchanged run ended for that is not called red 
+03:19:36 PASS noticed by a cheap source reader and by a dear script that runs the code: the pin is the dear one's 
+03:19:36 PASS a removed return is the type check's, before the dear script 
+03:19:36 PASS --first: the killer known from an earlier head is tried first; one that no longer kills costs only its run 
+03:19:36 PASS --fast: what a fast script kills is pinned, no long script runs, and the rest is open, not a survivor 
+03:19:36 PASS --after: the long script finds its site, no run of the first stage is made again, and what nothing notices is a survivor 
+03:19:36 PASS --without: the script is not run and its sites are open, never survivors 
+03:19:36 PASS a survivor is named and the verdict is FAIL 
+03:19:36 PASS a site that only crashes is listed so, with the table's own verdict beside it 
+03:19:36 PASS all killed: PASS 
+03:19:36 PASS a second start on the same ref keeps the first one's pin and unchanged runs, and adds the rest 
+03:19:36 PASS a second start keeps what passed: the survivor stands without a new run 
+03:19:36 PASS --bases makes the unchanged and harmless runs and pins nothing 
+03:19:36 PASS a kill under a borrowed unchanged run waits for this box's own when no other run here passed that check 
+03:19:36 PASS borrowed: no traced run is made again, and both sites are pinned 
+03:19:36 PASS a run that hits its limit is no kill and no survivor 
+03:19:36 PASS no working copy is left behind 
+03:19:36 SELF-TEST PASS
+03:24:24 23 site(s), 35 drivers, 22 of them traced first; 4 workers; harmless edit at custom_components/heatpump_optimizer/lockstep.py:28
+03:25:09 unchanged tests/config_flow_steps.py: rc=0 failed=0 45s traced
+03:25:46 unchanged tests/edge.py: rc=0 failed=0 37s traced
+03:26:07 unchanged tests/backtest.py: rc=0 failed=0 103s traced
+03:27:14 unchanged tests/finite_boundary.py: rc=0 failed=0 170s traced
+03:27:17 unchanged tests/features_surface.py: rc=0 failed=0 91s traced
+03:27:18 unchanged tests/features_inputs.py: rc=0 failed=0 71s traced
+03:27:33 unchanged tests/block_duty.py: rc=0 failed=0 16s traced
+03:27:42 unchanged tests/features_model.py: rc=0 failed=0 198s traced
+03:27:44 unchanged tests/validate.py: rc=0 failed=0 30s traced
+03:27:49 unchanged tests/guard_pins.py: rc=0 failed=0 16s traced
+03:27:54 unchanged tests/assistant.py: rc=0 failed=0 4s traced
+03:27:57 unchanged tests/deployment_shape.py: rc=0 failed=0 3s traced
+03:27:59 unchanged tests/debug_collect.py: rc=0 failed=0 2s traced
+03:28:00 unchanged tests/manual_plan.py: rc=0 failed=0 18s traced
+03:28:01 unchanged tests/features_cycle.py: rc=0 failed=0 2s traced
+03:28:02 unchanged tests/plan_view.py: rc=0 failed=0 3s traced
+03:28:02 unchanged tests/boost_duration.py: rc=0 failed=0 1s traced
+03:28:03 unchanged tests/solar_alignment.py: rc=0 failed=0 1s traced
+03:28:03 unchanged tests/wood_advisor.py: rc=0 failed=0 1s traced
+03:28:36 unchanged tests/typing_ruler.py: rc=0 failed=0 33s traced
+03:28:41 unchanged tests/features_actuation.py: rc=0 failed=0 83s traced
+03:29:09 unchanged tests/features_dhw.py: rc=0 failed=0 86s traced
+03:33:03 publication failed (1 of 1): Command '['git', 'push', '-q', 'origin', 'a5e9f5119ea69ea4c1dc6159113e6c89db45e5d4:refs/heads/ciproxy/pinfast-d-553583e7-zz1']' timed out after 300 seconds
+03:42:09 publication failed (1 of 1): Command '['git', 'push', '-q', 'origin', 'e099f90ffe04998bd3bb3739699f9326a917f04b:refs/heads/ciproxy/pinfast-d-553583e7-zz1']' timed out after 300 seconds
