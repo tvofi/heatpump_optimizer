@@ -1,4 +1,4 @@
-VERDICT: INCOMPLETE
+VERDICT: FAIL
 head=ac80e01d5ca835bc3cd1f8157ad88eebb549fcfc
 main=ab7f45c2ad693af71ac60614e56cfc76a5e91581
 tree=ce69c976187bdd7b7645e6c7735f288183ff939c
@@ -10,7 +10,7 @@ Planned commands (rc or NOT RUN):
   ci-shards rc=0 seconds=0
   prepr-selftest rc=124 seconds=2400
   doc-claims rc=0 seconds=415
-  reach-root NOT RUN
+  reach-root rc=1 seconds=63
 
 Not asked (orchestrator NOTE, comms, this round): tools/audit/seat/batch_build_selftest.py; governance step 'Refuse a self-test read set the committed table misses'; governance step 'Refuse a detached self-test whose status no step read'. Named here, not run.
 Governance step conditions (steps.scope.outputs) were not read: each named step ran unconditionally.
@@ -104,4 +104,9 @@ The body-lint red-history check was not read here (boxlint).
     |   ok   body_push refuses a PR body whose Forward-carry names no file and whose Friction does not parse, printing each ERROR, and pushes nothing (#2524)
     |   ok   and refuses the cloud harness's session-link line under Friction by the attribution arm alone, pushing nothing (R10-FLY-NO-FOOTERS)
     |   ok   and refuses a body whose Forward-carry the lint passes and carry_audit reads as unrouted, pushing nothing
+
+## reach-root: FAIL lines with the 3 lines after
+## reach-root: last 40 lines
+    | r12_refusal_reach: rev ac80e01d5ca835bc3cd1f8157ad88eebb549fcfc
+    | REFUSED tool=tools/audit/seat/beat_jobs.py: not green unmutated (null rc 1, logged rc 1)
 

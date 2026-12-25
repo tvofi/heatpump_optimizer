@@ -1,0 +1,2 @@
+r12_refusal_reach: rev ac80e01d5ca835bc3cd1f8157ad88eebb549fcfc
+REFUSED tool=tools/audit/seat/beat_jobs.py: not green unmutated (null rc 1, logged rc 1)
