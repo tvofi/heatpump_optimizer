@@ -3,3 +3,4 @@
 1798210159 HB alive
 1798210193 CKPT nightly_ha started detached on 32ae616 via local runner (docker absent) snapshot 1880f2864bc4
 1798210197 HB waits for done-ciproxy-d1m-nightly
+1798210206 CKPT nightly_ha on system python3.13 failed: homeassistant 2026.12.3 unresolvable; retry with 3.14 venv snapshot 04857fba598b
