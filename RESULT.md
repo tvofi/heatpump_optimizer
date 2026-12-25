@@ -7,7 +7,7 @@ tree=e2cfec1e30c8ab35fb40959fc2643ef76cff8428
 Planned commands (each with its rc, or NOT RUN):
   env PYTHONPATH=tests/hastub python3 tests/features_surface.py  -> rc=0
   env PYTHONPATH=tests/hastub python3 tests/features_actuation.py  -> rc=0
-  env PYTHONPATH=tests/hastub python3 tests/features_model.py  -> NOT RUN
+  env PYTHONPATH=tests/hastub python3 tests/features_model.py  -> rc=0
   env PYTHONPATH=tests/hastub python3 tests/manual_plan.py  -> NOT RUN
   env PYTHONPATH=tests/hastub python3 tests/boost_duration.py  -> NOT RUN
   env PYTHONPATH=tests/hastub python3 tests/block_duty.py  -> NOT RUN
@@ -15,11 +15,14 @@ Planned commands (each with its rc, or NOT RUN):
 Per script (name rc seconds):
 features_surface rc=0 seconds=58
 features_actuation rc=0 seconds=65
+features_model rc=0 seconds=108
 
 FAIL lines and summaries:
 == features_surface
 summary: ALL 1206 FEATURE CHECKS (surface) PASSED
 == features_actuation
 summary: ALL 325 FEATURE CHECKS (ACTUATION SEAM) PASSED
+== features_model
+summary: ALL 639 FEATURE CHECKS (MODEL SEAM) PASSED
 
 ABSENT scripts: 
