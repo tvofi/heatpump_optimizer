@@ -14,3 +14,4 @@
 1798191211 CKPT waiting on rolling and later scripts (3) snapshot c567c9d0d428
 1798191470 CKPT waiting for scout status snapshot 154496fceddc
 1798191537 CKPT arch_score running; four of five passed locally snapshot 28b33dcff125
+1798191794 CKPT waiting on arch_score (2) snapshot 482568818b81
