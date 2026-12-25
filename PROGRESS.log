@@ -9,3 +9,4 @@
 1798162950 HB alive
 1798163292 INBOX acked through 1
 1798163475 CKPT DONE handoff/r12-fix-m5-card-split-p4 d552bf0de78c71cef3f7d12fdf9dc0cf03baa7ac; parts 2 c9ce21c9a8745225539c72ad1bcdb2ba7b359a2c and 3 cbadac2fc5996efdd3164457599e8bbb5400b5a4 unchanged. Body 7ea2462fd05c31b1f2ad945fb1986e2bb18d664e on handoff-wip/r12-fix-m5-card-split-p4-body, not on handoff-body: body_push REFUSED PREDICTOR for batch D's stale ledger pin, as at 864e26b6. prepr.sh refused at 'ancestry reds' (it read the red history through gh once, outside boxlint); steps after it did not run, a rerun with that read off was stopped by auto mode. For R12-NZONE-CARD-DOCS: card lines changed only in scaleFont, updateDelta, onSlotEdit, onSaveSchedule and LayoutEditor.refresh; a new method that reads host.shadowRoot or builds markup must join the lists in tests/card.mjs. snapshot 6bb2ce17c8fe
+1798163478 DONE finished
