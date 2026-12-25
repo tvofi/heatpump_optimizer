@@ -35,3 +35,4 @@
 1798241385 CKPT gate 3/4: tests/stress.py rc=1 (non-zero, not repaired; driver continuing) snapshot e68580edb486
 1798241391 HB waits for done-gate3of4
 1798241398 CKPT gate 3/4 finished: VERDICT: FAIL. rc!=0: tests/entities.py rc=-9 (killed, OOM), tests/stress.py rc=1 (winter/tariff+cycle cost 331x vs budget 207x). RESULT.md published on ciproxy/batchf-0bb87ad2-gate-3of4 snapshot 15571745c810
+1798241402 DONE gate 3/4 VERDICT FAIL: entities rc=-9, stress rc=1
