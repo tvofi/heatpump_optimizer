@@ -1,4 +1,19 @@
 {
+  "custom_components/heatpump_optimizer/dhw_start.py:charge_lasts RETURN_DEL b8acd6a1": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return max(peak_c, tank_c) if peak_c is not None and peak_c - CHARGE_FALL_K < tank_c < top_c else None",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/dhw_start.py:charge_open RETURN_DEL b7d5b496": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return was_open or under_way or tank_c is None or start_below_c is None or tank_c < start_below_c",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/dhw_start.py:without_run RETURN_DEL 0b78dd75": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return [*dhw[:i], *([0.0] * (end - i)), *dhw[end:]]",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/duty_switch.py:forget_closed BOOLOP 80c58fa8": {
     "killed_by": "tests/features_cycle.py",
     "old": "    rec.dhw_run = rec.dhw_run if rec.dhw_run and rec.dhw_run[1] else None",

@@ -63,3 +63,7 @@
 10:26:35 crash only custom_components/heatpump_optimizer/pump_arbiter.py:1923 GUARD_OFF under tests/guard_pins.py: TypeError: list indices must be integers or slices, not NoneType
 10:27:07 harmless comment under tests/block_duty.py: LIVES 16s
 10:27:07 KILLED custom_components/heatpump_optimizer/pump_arbiter.py:1926 GUARD_OFF by tests/block_duty.py (16s): R11-OUTSIDE-DUTY-LEDGER-KEPT: the step's mode write is noted step and the off restore's release
+10:28:14 harmless comment under tests/typing_ruler.py: LIVES 25s
+10:28:14 KILLED custom_components/heatpump_optimizer/dhw_start.py:80 RETURN_DEL by tests/typing_ruler.py (24s): errors did not grow; by_code[empty-body] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+10:28:14 KILLED custom_components/heatpump_optimizer/dhw_start.py:95 RETURN_DEL by tests/typing_ruler.py (24s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+10:28:16 KILLED custom_components/heatpump_optimizer/dhw_start.py:101 RETURN_DEL by tests/typing_ruler.py (27s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
