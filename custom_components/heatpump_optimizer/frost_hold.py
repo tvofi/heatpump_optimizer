@@ -164,7 +164,7 @@ def _note_run(held: ArbiterState, inp: ArbiterInputs) -> None:
     power = inp.measured_power_kw
     if power is None or float(power) >= ran_kw(inp):
         held.ran_in.open = True
-        _record(held).ran_at = dt_util.as_utc(dt_util.now())
+        _record(held).ran_at = dt_util.utcnow()
 
 
 def freeze_reason(coord: Any) -> str | None:
