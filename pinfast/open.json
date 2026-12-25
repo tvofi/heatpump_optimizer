@@ -202,6 +202,7 @@
    "anchor": "custom_components/heatpump_optimizer/valve_store.py:valve_two_zone_delivery CMP_BOUND 01f70545",
    "new": "if drawn > delivered >= 0.0:",
    "passed": [
+    "tests/edge.py",
     "tests/features_dhw.py",
     "tests/features_model.py",
     "tests/guard_pins.py"
@@ -226,7 +227,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/edge.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -406,7 +406,8 @@
     "tests/typing_ruler.py"
    ],
    "crash": {
-    "tests/features_surface.py": "TypeError: '<=' not supported between instances of 'NoneType' and 'float'"
+    "tests/features_surface.py": "TypeError: '<=' not supported between instances of 'NoneType' and 'float'",
+    "tests/features_model.py": "TypeError: 'NoneType' object is not subscriptable"
    },
    "timed_out": [],
    "cannot_judge": [
@@ -434,7 +435,6 @@
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
