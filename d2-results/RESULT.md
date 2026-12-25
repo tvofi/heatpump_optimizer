@@ -7,7 +7,7 @@ scripts (name rc seconds):
 features_dhw rc=1 seconds=400
 features_model rc=1 seconds=35
 features_plan rc=1 seconds=721
-features_actuation NOT RUN
+features_actuation rc=0 seconds=91
 features_surface NOT RUN
 features_inputs NOT RUN
 block_duty NOT RUN
@@ -39,3 +39,27 @@ features_plan: 451:Traceback (most recent call last):
 features_plan: 452-  File "/home/user/heatpump_optimizer/tests/features_plan.py", line 7952, in <module>
 features_plan: 453-    _cr_mv, _cr_fx = _cr_stub_loop(True), _cr_stub_loop(False)
 features_plan: 454-                     ~~~~~~~~~~~~~^^^^^^
+features_actuation: 455:Traceback (most recent call last):
+features_actuation: 456-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1129, in save_held
+features_actuation: 457-    await save()
+features_actuation: 458-  File "/home/user/heatpump_optimizer/tests/features_actuation.py", line 5187, in async_save
+features_actuation: --
+features_actuation: 542:Traceback (most recent call last):
+features_actuation: 543-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/coordinator.py", line 5692, in async_run_optimization
+features_actuation: 544-    result = await _await_optimize(
+features_actuation: 545-             ^^^^^^^^^^^^^^^^^^^^^^
+features_actuation: --
+features_actuation: 558:Traceback (most recent call last):
+features_actuation: 559-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/coordinator.py", line 5692, in async_run_optimization
+features_actuation: 560-    result = await _await_optimize(
+features_actuation: 561-             ^^^^^^^^^^^^^^^^^^^^^^
+features_actuation: --
+features_actuation: 582:Traceback (most recent call last):
+features_actuation: 583-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/heat_curve.py", line 300, in publish_ecl110_topics
+features_actuation: 584-    await hass.services.async_call(
+features_actuation: 585-    ...<9 lines>...
+features_actuation: --
+features_actuation: 591:Traceback (most recent call last):
+features_actuation: 592-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/heat_curve.py", line 300, in publish_ecl110_topics
+features_actuation: 593-    await hass.services.async_call(
+features_actuation: 594-    ...<9 lines>...
