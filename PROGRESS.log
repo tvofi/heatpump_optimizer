@@ -6,3 +6,4 @@
 1798173121 HB alive
 1798173361 CKPT hang run still in progress snapshot e5215a08cd3a
 1798173438 CKPT hang run still in progress snapshot 2570485b3e60
+1798173475 DONE finished: hang at round 7 of 12 (2026.12.3), VERDICT FAIL, RESULT.md on ciproxy/batchc-hang-stable-c-f53f834f
