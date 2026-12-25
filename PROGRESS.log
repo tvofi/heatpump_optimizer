@@ -7,3 +7,4 @@
 1798170872 HB alive
 1798171480 HB alive
 1798171617 CKPT test run finished; extracting RESULT.md snapshot 4172fad17b52
+1798171696 CKPT features_plan: rc=0, 0 FAIL lines, 3 tracebacks under review; checking they are injected-fault checks snapshot c7360762b1b0
