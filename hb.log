@@ -1,0 +1,460 @@
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import inspect, aiodns, pycares, sys; sys.exit("ares_query_a_result" in inspect.getsource(aiodns) and not hasattr(pycares, "ares_query_a_result"))
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>/.cache/hpo/nightly-ha-2025.6.0/lib/python3.13/site-packages/aiodns/__init__.py", line 61, in <module>
+    class DNSResolver:
+    ...<209 lines>...
+            self._timer = self.loop.call_later(timeout, self._timer_cb)
+  File "<HOME>/.cache/hpo/nightly-ha-2025.6.0/lib/python3.13/site-packages/aiodns/__init__.py", line 148, in DNSResolver
+    def query(self, host: str, qtype: Literal["A"], qclass: Optional[str] = ...) -> asyncio.Future[list[pycares.ares_query_a_result]]:
+                                                                                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'pycares' has no attribute 'ares_query_a_result'
+<stdin>:23: DeprecationWarning: 'maxsplit' is passed as positional argument
+$ docker run --rm --add-host api.tibber.com:127.0.0.1 -e TZ=Europe/Stockholm -v <WORKDIR>/config:/config -v <WORKDIR>/opt:/opt/hpo:ro --cap-add SYS_PTRACE --entrypoint python3 local-2025.6.0 /opt/hpo/nightly_ha.py --inside --plan-budget 240.0 --heartbeat-only
+TIMED OUT --heartbeat-only stdout:
+
+TIMED OUT --heartbeat-only stderr:
+2026-12-25 05:27:29.488 WARNING (asyncio_0) [homeassistant.loader] We found a custom integration heatpump_optimizer which has not been tested by Home Assistant. This component might cause stability problems, be sure to disable it if you experience issues with Home Assistant
+2026-12-25 05:27:32.892 INFO (MainThread) [custom_components.heatpump_optimizer] Migrating Heat Pump Optimizer config entry from version 6.1 to 7.3
+2026-12-25 05:27:32.893 WARNING (MainThread) [custom_components.heatpump_optimizer] Stored options that are not numbers: peak_tariff_window_minutes; numeric text is stored as its number, None is dropped and anything else is stored as its default
+2026-12-25 05:27:32.903 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_dhw_profile: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:32.903 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_dhw_draws: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:32.903 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_dhw_legionella: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:32.903 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_thermal_learning: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:32.905 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_price_model: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:32.905 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_accuracy: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:32.905 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_energy: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:32.905 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_ledger: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:32.906 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_snapshots: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:32.906 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_manual_plan: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:32.906 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_duty_switch: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:32.906 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_away: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:32.914 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_boost: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:32.917 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_slab_state: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:32.917 DEBUG (MainThread) [custom_components.heatpump_optimizer.learner_progress] No house heat loss sample this cycle: frozen (unavailable:indoor_temp_entity) (the open counter span is spoiled)
+2026-12-25 05:27:32.933 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Fetched 72 price entries
+2026-12-25 05:27:32.934 WARNING (MainThread) [custom_components.heatpump_optimizer.coordinator] Empty forecast returned for weather.ci_weather. Plans continue on the last forecast, marked stale.
+2026-12-25 05:27:32.936 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] First refresh completed without a solve; the real solve follows in the background
+2026-12-25 05:27:32.939 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Finished fetching heatpump_optimizer data in 0.033 seconds (success: True)
+2026-12-25 05:27:32.940 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_off_restore: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:32.945 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_notifier: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:32.949 INFO (MainThread) [custom_components.heatpump_optimizer.frontend] Registered Heat Pump Optimizer card resource: /heatpump_optimizer_static/heatpump-optimizer-card.js?v=11.0.9
+2026-12-25 05:27:33.020 DEBUG (MainThread) [custom_components.heatpump_optimizer.learner_progress] No house heat loss sample this cycle: frozen (unavailable:indoor_temp_entity) (the open counter span is spoiled)
+2026-12-25 05:27:33.034 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Fetched 72 price entries
+2026-12-25 05:27:33.035 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Weather forecast recovered after 1 failed cycle(s)
+2026-12-25 05:27:33.035 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Fetched 48 weather forecast entries (full 24h+ trajectory: temp, wind, rain, solar)
+2026-12-25 05:27:33.036 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Running heat pump optimization (predictive MPC)
+2026-12-25 05:27:33.044 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Forecast data: 96 steps (96 from published prices), wind range=0.8-0.8 m/s, precip range=0.0-0.0 mm/h, solar range=0-0 W/m²
+2026-12-25 05:27:38.209 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Optimization complete: savings=46.00463624625079%, cost=14.07, status=optimal, dhw_enabled=True, starts=9, peak=4.1 kW
+2026-12-25 05:27:38.245 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Finished fetching heatpump_optimizer data in 5.227 seconds (success: True)
+2026-12-25 05:27:38.260 DEBUG (MainThread) [custom_components.heatpump_optimizer.learner_progress] No house heat loss sample this cycle: no space interval (hot water, heater or power unread) (the open counter span is spoiled)
+2026-12-25 05:27:39.047 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Fetched 72 price entries
+2026-12-25 05:27:39.048 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Fetched 48 weather forecast entries (full 24h+ trajectory: temp, wind, rain, solar)
+2026-12-25 05:27:39.066 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Running heat pump optimization (predictive MPC)
+2026-12-25 05:27:39.072 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Forecast data: 96 steps (96 from published prices), wind range=0.8-0.8 m/s, precip range=0.0-0.0 mm/h, solar range=0-0 W/m²
+2026-12-25 05:27:44.239 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Optimization complete: savings=45.23424989809533%, cost=15.09, status=optimal, dhw_enabled=True, starts=8, peak=3.8 kW
+2026-12-25 05:27:44.263 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Finished fetching heatpump_optimizer data in 6.004 seconds (success: True)
+2026-12-25 05:27:46.502 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_dhw_profile: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:46.502 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_dhw_draws: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:46.502 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_ledger: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:46.509 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_manual_plan: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:46.509 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_duty_switch: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:46.513 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned buffer_cooling_rate 0.396 (0 samples)
+2026-12-25 05:27:46.513 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned house_heat_loss_scale 1.000 (0 samples)
+2026-12-25 05:27:46.513 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned lower_floor_loss_ratio 1.000 (0 samples)
+2026-12-25 05:27:46.513 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned cop_scale 1.000 (0 samples)
+2026-12-25 05:27:46.515 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_boost: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:46.515 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] First refresh republishes the pre-reload plan; the real solve follows in the background
+2026-12-25 05:27:46.515 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Finished fetching heatpump_optimizer data in 0.012 seconds (success: True)
+2026-12-25 05:27:46.534 DEBUG (MainThread) [custom_components.heatpump_optimizer.learner_progress] No house heat loss sample this cycle: no space interval (hot water, heater or power unread) (the open counter span is spoiled)
+2026-12-25 05:27:46.542 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Fetched 72 price entries
+2026-12-25 05:27:46.542 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Fetched 48 weather forecast entries (full 24h+ trajectory: temp, wind, rain, solar)
+2026-12-25 05:27:46.543 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Running heat pump optimization (predictive MPC)
+2026-12-25 05:27:46.550 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Forecast data: 96 steps (96 from published prices), wind range=0.8-0.8 m/s, precip range=0.0-0.0 mm/h, solar range=0-0 W/m²
+2026-12-25 05:27:49.741 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Optimization complete: savings=45.13143867165957%, cost=15.93, status=optimal, dhw_enabled=True, starts=7, peak=3.2 kW
+2026-12-25 05:27:49.763 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Finished fetching heatpump_optimizer data in 3.232 seconds (success: True)
+2026-12-25 05:27:50.003 DEBUG (MainThread) [custom_components.heatpump_optimizer] Options saved without changes for 01JHPA9NGHTHACNTNR00000001; skipping reload
+2026-12-25 05:27:50.004 DEBUG (MainThread) [custom_components.heatpump_optimizer] Options saved without changes for 01JHPA9NGHTHACNTNR00000001; skipping reload
+2026-12-25 05:27:50.015 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_dhw_profile: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:50.015 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_dhw_draws: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:50.015 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_ledger: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:50.019 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_manual_plan: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:50.019 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_duty_switch: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:50.027 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned buffer_cooling_rate 0.396 (0 samples)
+2026-12-25 05:27:50.027 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned house_heat_loss_scale 1.000 (0 samples)
+2026-12-25 05:27:50.027 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned lower_floor_loss_ratio 1.000 (0 samples)
+2026-12-25 05:27:50.027 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned cop_scale 1.000 (0 samples)
+2026-12-25 05:27:50.028 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_boost: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:50.028 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] First refresh republishes the pre-reload plan; the real solve follows in the background
+2026-12-25 05:27:50.028 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Finished fetching heatpump_optimizer data in 0.013 seconds (success: True)
+2026-12-25 05:27:50.054 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Finished fetching heatpump_optimizer data in 0.006 seconds (success: True)
+2026-12-25 05:27:50.058 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_dhw_profile: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:50.058 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_dhw_draws: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:50.059 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_ledger: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:50.063 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_manual_plan: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:50.064 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_duty_switch: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:50.066 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned buffer_cooling_rate 0.396 (0 samples)
+2026-12-25 05:27:50.066 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned house_heat_loss_scale 1.000 (0 samples)
+2026-12-25 05:27:50.066 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned lower_floor_loss_ratio 1.000 (0 samples)
+2026-12-25 05:27:50.066 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned cop_scale 1.000 (0 samples)
+2026-12-25 05:27:50.067 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_boost: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:50.068 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] First refresh republishes the pre-reload plan; the real solve follows in the background
+2026-12-25 05:27:50.068 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Finished fetching heatpump_optimizer data in 0.009 seconds (success: True)
+2026-12-25 05:27:50.093 DEBUG (MainThread) [custom_components.heatpump_optimizer.learner_progress] No house heat loss sample this cycle: no space interval (hot water, heater or power unread) (the open counter span is spoiled)
+2026-12-25 05:27:50.095 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Finished fetching heatpump_optimizer data in 0.006 seconds (success: True)
+2026-12-25 05:27:50.100 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_dhw_profile: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:50.100 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_dhw_draws: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:50.100 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_ledger: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:50.106 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_manual_plan: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:50.106 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_duty_switch: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:50.107 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned buffer_cooling_rate 0.396 (0 samples)
+2026-12-25 05:27:50.107 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned house_heat_loss_scale 1.000 (0 samples)
+2026-12-25 05:27:50.108 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned lower_floor_loss_ratio 1.000 (0 samples)
+2026-12-25 05:27:50.108 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned cop_scale 1.000 (0 samples)
+2026-12-25 05:27:50.109 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_boost: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:50.109 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] First refresh republishes the pre-reload plan; the real solve follows in the background
+2026-12-25 05:27:50.109 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Finished fetching heatpump_optimizer data in 0.008 seconds (success: True)
+2026-12-25 05:27:50.130 DEBUG (MainThread) [custom_components.heatpump_optimizer.learner_progress] No house heat loss sample this cycle: no space interval (hot water, heater or power unread) (the open counter span is spoiled)
+2026-12-25 05:27:50.139 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Fetched 72 price entries
+2026-12-25 05:27:50.140 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Fetched 48 weather forecast entries (full 24h+ trajectory: temp, wind, rain, solar)
+2026-12-25 05:27:50.140 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Running heat pump optimization (predictive MPC)
+2026-12-25 05:27:50.148 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Forecast data: 96 steps (96 from published prices), wind range=0.8-0.8 m/s, precip range=0.0-0.0 mm/h, solar range=0-0 W/m²
+2026-12-25 05:27:53.502 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Optimization complete: savings=44.762557615027035%, cost=15.20, status=optimal, dhw_enabled=True, starts=7, peak=3.3 kW
+2026-12-25 05:27:53.524 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Finished fetching heatpump_optimizer data in 3.396 seconds (success: True)
+HANG REPORT: threads
+Thread 0x00007fc1c77dc6c0 (most recent call first):
+  File "/usr/local/lib/python3.13/threading.py", line 363 in wait
+  File "/usr/local/lib/python3.13/threading.py", line 660 in wait
+  File "/opt/hpo/nightly_ha.py", line 2182 in _watch
+  File "/usr/local/lib/python3.13/threading.py", line 995 in run
+  File "/usr/local/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/usr/local/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007fc1f2ffd6c0 (most recent call first):
+  File "<HOME>/.cache/hpo/nightly-ha-2025.6.0/lib/python3.13/site-packages/pycares/__init__.py", line 348 in _run_safe_shutdown_loop
+  File "/usr/local/lib/python3.13/threading.py", line 995 in run
+  File "/usr/local/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/usr/local/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007fc1f3fff6c0 (most recent call first):
+  File "/usr/local/lib/python3.13/concurrent/futures/thread.py", line 90 in _worker
+  File "/usr/local/lib/python3.13/threading.py", line 995 in run
+  File "/usr/local/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/usr/local/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007fc208df96c0 (most recent call first):
+  File "/usr/local/lib/python3.13/concurrent/futures/thread.py", line 90 in _worker
+  File "/usr/local/lib/python3.13/threading.py", line 995 in run
+  File "/usr/local/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/usr/local/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007fc2095fa6c0 (most recent call first):
+  File "/usr/local/lib/python3.13/concurrent/futures/thread.py", line 90 in _worker
+  File "/usr/local/lib/python3.13/threading.py", line 995 in run
+  File "/usr/local/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/usr/local/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007fc209ffb6c0 (most recent call first):
+  File "/usr/local/lib/python3.13/concurrent/futures/thread.py", line 90 in _worker
+  File "/usr/local/lib/python3.13/threading.py", line 995 in run
+  File "/usr/local/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/usr/local/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007fc20a7fc6c0 (most recent call first):
+  File "/usr/local/lib/python3.13/concurrent/futures/thread.py", line 90 in _worker
+  File "/usr/local/lib/python3.13/threading.py", line 995 in run
+  File "/usr/local/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/usr/local/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007fc20affd6c0 (most recent call first):
+  File "/usr/local/lib/python3.13/concurrent/futures/thread.py", line 90 in _worker
+  File "/usr/local/lib/python3.13/threading.py", line 995 in run
+  File "/usr/local/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/usr/local/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007fc20bfff6c0 (most recent call first):
+  File "/usr/local/lib/python3.13/logging/handlers.py", line 1552 in dequeue
+  File "/usr/local/lib/python3.13/logging/handlers.py", line 1606 in _monitor
+  File "/usr/local/lib/python3.13/threading.py", line 995 in run
+  File "/usr/local/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/usr/local/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007fc214bff6c0 (most recent call first):
+  File "/usr/local/lib/python3.13/concurrent/futures/thread.py", line 90 in _worker
+  File "/usr/local/lib/python3.13/threading.py", line 995 in run
+  File "/usr/local/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/usr/local/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007fc21e9ff6c0 (most recent call first):
+  File "/usr/local/lib/python3.13/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.13/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.13/threading.py", line 995 in run
+  File "/usr/local/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/usr/local/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Current thread 0x00007fc2200186c0 (most recent call first):
+  File "/opt/hpo/nightly_ha.py", line 3248 in report
+  File "/usr/local/lib/python3.13/threading.py", line 995 in run
+  File "/usr/local/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/usr/local/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007fc220d59740 (most recent call first):
+  File "/usr/local/lib/python3.13/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.13/asyncio/base_events.py", line 2023 in _run_once
+  File "/usr/local/lib/python3.13/asyncio/base_events.py", line 684 in run_forever
+  File "/usr/local/lib/python3.13/asyncio/base_events.py", line 713 in run_until_complete
+  File "/usr/local/lib/python3.13/asyncio/runners.py", line 119 in run
+  File "/usr/local/lib/python3.13/asyncio/runners.py", line 196 in run
+  File "/opt/hpo/nightly_ha.py", line 3276 in _run_inside
+  File "/opt/hpo/nightly_ha.py", line 3922 in main
+  File "/opt/hpo/nightly_ha.py", line 3926 in <module>
+HANG REPORT: task Task-1 done=False cancelling=0
+      /opt/hpo/nightly_ha.py:3146 _inside_hb
+      /opt/hpo/nightly_ha.py:2410 _async_check_hb
+      /opt/hpo/nightly_ha.py:2318 _async_hb_measure
+      /opt/hpo/nightly_ha.py:2402 _async_check_hb.<locals>.menu_saves
+      /opt/hpo/nightly_ha.py:2352 _async_hb_settle
+      <HOME>/.cache/hpo/nightly-ha-2025.6.0/lib/python3.13/site-packages/homeassistant/core.py:1013 HomeAssistant.async_block_till_done
+      <HOME>/.cache/hpo/nightly-ha-2025.6.0/lib/python3.13/site-packages/homeassistant/core.py:1036 HomeAssistant._await_and_log_pending
+      /usr/local/lib/python3.13/asyncio/tasks.py:460 wait
+      /usr/local/lib/python3.13/asyncio/tasks.py:544 _wait
+      waits on <_asyncio.FutureIter object at 0x7fc20965e140>
+HANG REPORT: task Task-212 done=False cancelling=0
+      /config/custom_components/heatpump_optimizer/scenario_offer.py:280 async_maybe_offer_external_integration
+      /config/custom_components/heatpump_optimizer/scenario_offer.py:121 _external_installed
+      <HOME>/.cache/hpo/nightly-ha-2025.6.0/lib/python3.13/site-packages/homeassistant/loader.py:1338 async_get_integration
+      <HOME>/.cache/hpo/nightly-ha-2025.6.0/lib/python3.13/site-packages/homeassistant/loader.py:1368 async_get_integrations
+      /usr/local/lib/python3.13/asyncio/tasks.py:460 wait
+      /usr/local/lib/python3.13/asyncio/tasks.py:544 _wait
+      waits on <_asyncio.FutureIter object at 0x7fc2084da380>
+HANG REPORT: home-assistant.log
+2026-12-25 05:27:46.513 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned lower_floor_loss_ratio 1.000 (0 samples)
+2026-12-25 05:27:46.513 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned cop_scale 1.000 (0 samples)
+2026-12-25 05:27:46.515 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_boost: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:46.515 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] First refresh republishes the pre-reload plan; the real solve follows in the background
+2026-12-25 05:27:46.515 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Finished fetching heatpump_optimizer data in 0.012 seconds (success: True)
+2026-12-25 05:27:46.534 DEBUG (MainThread) [custom_components.heatpump_optimizer.learner_progress] No house heat loss sample this cycle: no space interval (hot water, heater or power unread) (the open counter span is spoiled)
+2026-12-25 05:27:46.542 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Fetched 72 price entries
+2026-12-25 05:27:46.542 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Fetched 48 weather forecast entries (full 24h+ trajectory: temp, wind, rain, solar)
+2026-12-25 05:27:46.543 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Running heat pump optimization (predictive MPC)
+2026-12-25 05:27:46.550 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Forecast data: 96 steps (96 from published prices), wind range=0.8-0.8 m/s, precip range=0.0-0.0 mm/h, solar range=0-0 W/m²
+2026-12-25 05:27:49.741 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Optimization complete: savings=45.13143867165957%, cost=15.93, status=optimal, dhw_enabled=True, starts=7, peak=3.2 kW
+2026-12-25 05:27:49.763 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Finished fetching heatpump_optimizer data in 3.232 seconds (success: True)
+2026-12-25 05:27:50.003 DEBUG (MainThread) [custom_components.heatpump_optimizer] Options saved without changes for 01JHPA9NGHTHACNTNR00000001; skipping reload
+2026-12-25 05:27:50.004 DEBUG (MainThread) [custom_components.heatpump_optimizer] Options saved without changes for 01JHPA9NGHTHACNTNR00000001; skipping reload
+2026-12-25 05:27:50.015 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_dhw_profile: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:50.015 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_dhw_draws: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:50.015 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_ledger: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:50.019 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_manual_plan: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:50.019 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_duty_switch: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:50.027 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned buffer_cooling_rate 0.396 (0 samples)
+2026-12-25 05:27:50.027 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned house_heat_loss_scale 1.000 (0 samples)
+2026-12-25 05:27:50.027 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned lower_floor_loss_ratio 1.000 (0 samples)
+2026-12-25 05:27:50.027 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned cop_scale 1.000 (0 samples)
+2026-12-25 05:27:50.028 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_boost: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:50.028 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] First refresh republishes the pre-reload plan; the real solve follows in the background
+2026-12-25 05:27:50.028 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Finished fetching heatpump_optimizer data in 0.013 seconds (success: True)
+2026-12-25 05:27:50.054 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Finished fetching heatpump_optimizer data in 0.006 seconds (success: True)
+2026-12-25 05:27:50.058 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_dhw_profile: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:50.058 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_dhw_draws: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:50.059 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_ledger: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:50.063 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_manual_plan: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:50.064 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_duty_switch: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:50.066 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned buffer_cooling_rate 0.396 (0 samples)
+2026-12-25 05:27:50.066 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned house_heat_loss_scale 1.000 (0 samples)
+2026-12-25 05:27:50.066 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned lower_floor_loss_ratio 1.000 (0 samples)
+2026-12-25 05:27:50.066 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned cop_scale 1.000 (0 samples)
+2026-12-25 05:27:50.067 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_boost: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:50.068 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] First refresh republishes the pre-reload plan; the real solve follows in the background
+2026-12-25 05:27:50.068 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Finished fetching heatpump_optimizer data in 0.009 seconds (success: True)
+2026-12-25 05:27:50.093 DEBUG (MainThread) [custom_components.heatpump_optimizer.learner_progress] No house heat loss sample this cycle: no space interval (hot water, heater or power unread) (the open counter span is spoiled)
+2026-12-25 05:27:50.095 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Finished fetching heatpump_optimizer data in 0.006 seconds (success: True)
+2026-12-25 05:27:50.100 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_dhw_profile: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:50.100 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_dhw_draws: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:50.100 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_ledger: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:50.106 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_manual_plan: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:50.106 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_duty_switch: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:50.107 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned buffer_cooling_rate 0.396 (0 samples)
+2026-12-25 05:27:50.107 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned house_heat_loss_scale 1.000 (0 samples)
+2026-12-25 05:27:50.108 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned lower_floor_loss_ratio 1.000 (0 samples)
+2026-12-25 05:27:50.108 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned cop_scale 1.000 (0 samples)
+2026-12-25 05:27:50.109 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_boost: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:50.109 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] First refresh republishes the pre-reload plan; the real solve follows in the background
+2026-12-25 05:27:50.109 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Finished fetching heatpump_optimizer data in 0.008 seconds (success: True)
+2026-12-25 05:27:50.130 DEBUG (MainThread) [custom_components.heatpump_optimizer.learner_progress] No house heat loss sample this cycle: no space interval (hot water, heater or power unread) (the open counter span is spoiled)
+2026-12-25 05:27:50.139 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Fetched 72 price entries
+2026-12-25 05:27:50.140 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Fetched 48 weather forecast entries (full 24h+ trajectory: temp, wind, rain, solar)
+2026-12-25 05:27:50.140 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Running heat pump optimization (predictive MPC)
+2026-12-25 05:27:50.148 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Forecast data: 96 steps (96 from published prices), wind range=0.8-0.8 m/s, precip range=0.0-0.0 mm/h, solar range=0-0 W/m²
+2026-12-25 05:27:53.502 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Optimization complete: savings=44.762557615027035%, cost=15.20, status=optimal, dhw_enabled=True, starts=7, peak=3.3 kW
+2026-12-25 05:27:53.524 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Finished fetching heatpump_optimizer data in 3.396 seconds (success: True)
+HANG REPORT: threads
+Thread 0x00007fc1c77dc6c0 (most recent call first):
+  File "/usr/local/lib/python3.13/threading.py", line 363 in wait
+  File "/usr/local/lib/python3.13/threading.py", line 660 in wait
+  File "/opt/hpo/nightly_ha.py", line 2182 in _watch
+  File "/usr/local/lib/python3.13/threading.py", line 995 in run
+  File "/usr/local/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/usr/local/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007fc1f2ffd6c0 (most recent call first):
+  File "<HOME>/.cache/hpo/nightly-ha-2025.6.0/lib/python3.13/site-packages/pycares/__init__.py", line 348 in _run_safe_shutdown_loop
+  File "/usr/local/lib/python3.13/threading.py", line 995 in run
+  File "/usr/local/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/usr/local/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007fc1f3fff6c0 (most recent call first):
+  File "/usr/local/lib/python3.13/concurrent/futures/thread.py", line 90 in _worker
+  File "/usr/local/lib/python3.13/threading.py", line 995 in run
+  File "/usr/local/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/usr/local/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007fc208df96c0 (most recent call first):
+  File "/usr/local/lib/python3.13/concurrent/futures/thread.py", line 90 in _worker
+  File "/usr/local/lib/python3.13/threading.py", line 995 in run
+  File "/usr/local/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/usr/local/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007fc2095fa6c0 (most recent call first):
+  File "/usr/local/lib/python3.13/concurrent/futures/thread.py", line 90 in _worker
+  File "/usr/local/lib/python3.13/threading.py", line 995 in run
+  File "/usr/local/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/usr/local/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007fc209ffb6c0 (most recent call first):
+  File "/usr/local/lib/python3.13/concurrent/futures/thread.py", line 90 in _worker
+  File "/usr/local/lib/python3.13/threading.py", line 995 in run
+  File "/usr/local/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/usr/local/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007fc20a7fc6c0 (most recent call first):
+  File "/usr/local/lib/python3.13/concurrent/futures/thread.py", line 90 in _worker
+  File "/usr/local/lib/python3.13/threading.py", line 995 in run
+  File "/usr/local/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/usr/local/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007fc20affd6c0 (most recent call first):
+  File "/usr/local/lib/python3.13/concurrent/futures/thread.py", line 90 in _worker
+  File "/usr/local/lib/python3.13/threading.py", line 995 in run
+  File "/usr/local/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/usr/local/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007fc20bfff6c0 (most recent call first):
+  File "/usr/local/lib/python3.13/logging/handlers.py", line 1552 in dequeue
+  File "/usr/local/lib/python3.13/logging/handlers.py", line 1606 in _monitor
+  File "/usr/local/lib/python3.13/threading.py", line 995 in run
+  File "/usr/local/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/usr/local/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007fc214bff6c0 (most recent call first):
+  File "/usr/local/lib/python3.13/concurrent/futures/thread.py", line 90 in _worker
+  File "/usr/local/lib/python3.13/threading.py", line 995 in run
+  File "/usr/local/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/usr/local/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007fc21e9ff6c0 (most recent call first):
+  File "/usr/local/lib/python3.13/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.13/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.13/threading.py", line 995 in run
+  File "/usr/local/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/usr/local/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Current thread 0x00007fc2200186c0 (most recent call first):
+  File "/opt/hpo/nightly_ha.py", line 3248 in report
+  File "/usr/local/lib/python3.13/threading.py", line 995 in run
+  File "/usr/local/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/usr/local/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007fc220d59740 (most recent call first):
+  File "/usr/local/lib/python3.13/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.13/asyncio/base_events.py", line 2023 in _run_once
+  File "/usr/local/lib/python3.13/asyncio/base_events.py", line 684 in run_forever
+  File "/usr/local/lib/python3.13/asyncio/base_events.py", line 713 in run_until_complete
+  File "/usr/local/lib/python3.13/asyncio/runners.py", line 119 in run
+  File "/usr/local/lib/python3.13/asyncio/runners.py", line 196 in run
+  File "/opt/hpo/nightly_ha.py", line 3276 in _run_inside
+  File "/opt/hpo/nightly_ha.py", line 3922 in main
+  File "/opt/hpo/nightly_ha.py", line 3926 in <module>
+HANG REPORT: task Task-1 done=False cancelling=0
+      /opt/hpo/nightly_ha.py:3146 _inside_hb
+      /opt/hpo/nightly_ha.py:2410 _async_check_hb
+      /opt/hpo/nightly_ha.py:2318 _async_hb_measure
+      /opt/hpo/nightly_ha.py:2402 _async_check_hb.<locals>.menu_saves
+      /opt/hpo/nightly_ha.py:2352 _async_hb_settle
+      <HOME>/.cache/hpo/nightly-ha-2025.6.0/lib/python3.13/site-packages/homeassistant/core.py:1013 HomeAssistant.async_block_till_done
+      <HOME>/.cache/hpo/nightly-ha-2025.6.0/lib/python3.13/site-packages/homeassistant/core.py:1036 HomeAssistant._await_and_log_pending
+      /usr/local/lib/python3.13/asyncio/tasks.py:460 wait
+      /usr/local/lib/python3.13/asyncio/tasks.py:544 _wait
+      waits on <_asyncio.FutureIter object at 0x7fc20965e140>
+HANG REPORT: task Task-212 done=False cancelling=0
+      /config/custom_components/heatpump_optimizer/scenario_offer.py:280 async_maybe_offer_external_integration
+      /config/custom_components/heatpump_optimizer/scenario_offer.py:121 _external_installed
+      <HOME>/.cache/hpo/nightly-ha-2025.6.0/lib/python3.13/site-packages/homeassistant/loader.py:1338 async_get_integration
+      <HOME>/.cache/hpo/nightly-ha-2025.6.0/lib/python3.13/site-packages/homeassistant/loader.py:1368 async_get_integrations
+      /usr/local/lib/python3.13/asyncio/tasks.py:460 wait
+      /usr/local/lib/python3.13/asyncio/tasks.py:544 _wait
+      waits on <_asyncio.FutureIter object at 0x7fc2084da380>
+HANG REPORT: home-assistant.log
+2026-12-25 05:27:46.513 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned lower_floor_loss_ratio 1.000 (0 samples)
+2026-12-25 05:27:46.513 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned cop_scale 1.000 (0 samples)
+2026-12-25 05:27:46.515 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_boost: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:46.515 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] First refresh republishes the pre-reload plan; the real solve follows in the background
+2026-12-25 05:27:46.515 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Finished fetching heatpump_optimizer data in 0.012 seconds (success: True)
+2026-12-25 05:27:46.534 DEBUG (MainThread) [custom_components.heatpump_optimizer.learner_progress] No house heat loss sample this cycle: no space interval (hot water, heater or power unread) (the open counter span is spoiled)
+2026-12-25 05:27:46.542 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Fetched 72 price entries
+2026-12-25 05:27:46.542 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Fetched 48 weather forecast entries (full 24h+ trajectory: temp, wind, rain, solar)
+2026-12-25 05:27:46.543 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Running heat pump optimization (predictive MPC)
+2026-12-25 05:27:46.550 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Forecast data: 96 steps (96 from published prices), wind range=0.8-0.8 m/s, precip range=0.0-0.0 mm/h, solar range=0-0 W/m²
+2026-12-25 05:27:49.741 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Optimization complete: savings=45.13143867165957%, cost=15.93, status=optimal, dhw_enabled=True, starts=7, peak=3.2 kW
+2026-12-25 05:27:49.763 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Finished fetching heatpump_optimizer data in 3.232 seconds (success: True)
+2026-12-25 05:27:50.003 DEBUG (MainThread) [custom_components.heatpump_optimizer] Options saved without changes for 01JHPA9NGHTHACNTNR00000001; skipping reload
+2026-12-25 05:27:50.004 DEBUG (MainThread) [custom_components.heatpump_optimizer] Options saved without changes for 01JHPA9NGHTHACNTNR00000001; skipping reload
+2026-12-25 05:27:50.015 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_dhw_profile: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:50.015 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_dhw_draws: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:50.015 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_ledger: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:50.019 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_manual_plan: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:50.019 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_duty_switch: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:50.027 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned buffer_cooling_rate 0.396 (0 samples)
+2026-12-25 05:27:50.027 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned house_heat_loss_scale 1.000 (0 samples)
+2026-12-25 05:27:50.027 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned lower_floor_loss_ratio 1.000 (0 samples)
+2026-12-25 05:27:50.027 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned cop_scale 1.000 (0 samples)
+2026-12-25 05:27:50.028 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_boost: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:50.028 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] First refresh republishes the pre-reload plan; the real solve follows in the background
+2026-12-25 05:27:50.028 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Finished fetching heatpump_optimizer data in 0.013 seconds (success: True)
+2026-12-25 05:27:50.054 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Finished fetching heatpump_optimizer data in 0.006 seconds (success: True)
+2026-12-25 05:27:50.058 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_dhw_profile: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:50.058 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_dhw_draws: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:50.059 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_ledger: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:50.063 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_manual_plan: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:50.064 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_duty_switch: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:50.066 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned buffer_cooling_rate 0.396 (0 samples)
+2026-12-25 05:27:50.066 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned house_heat_loss_scale 1.000 (0 samples)
+2026-12-25 05:27:50.066 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned lower_floor_loss_ratio 1.000 (0 samples)
+2026-12-25 05:27:50.066 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned cop_scale 1.000 (0 samples)
+2026-12-25 05:27:50.067 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_boost: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:50.068 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] First refresh republishes the pre-reload plan; the real solve follows in the background
+2026-12-25 05:27:50.068 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Finished fetching heatpump_optimizer data in 0.009 seconds (success: True)
+2026-12-25 05:27:50.093 DEBUG (MainThread) [custom_components.heatpump_optimizer.learner_progress] No house heat loss sample this cycle: no space interval (hot water, heater or power unread) (the open counter span is spoiled)
+2026-12-25 05:27:50.095 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Finished fetching heatpump_optimizer data in 0.006 seconds (success: True)
+2026-12-25 05:27:50.100 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_dhw_profile: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:50.100 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_dhw_draws: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:50.100 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_ledger: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:50.106 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_manual_plan: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:50.106 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_duty_switch: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:50.107 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned buffer_cooling_rate 0.396 (0 samples)
+2026-12-25 05:27:50.107 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned house_heat_loss_scale 1.000 (0 samples)
+2026-12-25 05:27:50.108 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned lower_floor_loss_ratio 1.000 (0 samples)
+2026-12-25 05:27:50.108 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned cop_scale 1.000 (0 samples)
+2026-12-25 05:27:50.109 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_boost: 1 stored field(s) off their declared domain: ['']
+2026-12-25 05:27:50.109 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] First refresh republishes the pre-reload plan; the real solve follows in the background
+2026-12-25 05:27:50.109 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Finished fetching heatpump_optimizer data in 0.008 seconds (success: True)
+2026-12-25 05:27:50.130 DEBUG (MainThread) [custom_components.heatpump_optimizer.learner_progress] No house heat loss sample this cycle: no space interval (hot water, heater or power unread) (the open counter span is spoiled)
+2026-12-25 05:27:50.139 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Fetched 72 price entries
+2026-12-25 05:27:50.140 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Fetched 48 weather forecast entries (full 24h+ trajectory: temp, wind, rain, solar)
+2026-12-25 05:27:50.140 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Running heat pump optimization (predictive MPC)
+2026-12-25 05:27:50.148 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Forecast data: 96 steps (96 from published prices), wind range=0.8-0.8 m/s, precip range=0.0-0.0 mm/h, solar range=0-0 W/m²
+2026-12-25 05:27:53.502 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Optimization complete: savings=44.762557615027035%, cost=15.20, status=optimal, dhw_enabled=True, starts=7, peak=3.3 kW
+2026-12-25 05:27:53.524 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Finished fetching heatpump_optimizer data in 3.396 seconds (success: True)
+
+ROUND 1: HANG, no result after 420 s
