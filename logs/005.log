@@ -1,0 +1,400 @@
+  ok   with no live hours the covered memo is all pre-cutoff
+  ok   a step stores heat only above 0.01 K of rise
+  ok   a surplus of 1e-6 kW or less makes no solar step
+  ok   the start gap of (-10.0, -6.0, 2.0, 1.0, 0.0) is -2.0
+  ok   the start gap of (-6.0, -10.0, 20.0, 1.0, 0.0) is -10.0
+  ok   the start gap of (-10.0, -10.0, 20.0, 1.0, -7.0) is -3.0
+  ok   the start gap of (-10.0, -10.0, 0.0, -3.0, 0.0) is -3.0
+  ok   the start gap of (-10.0, -10.0, 20.0, -3.0, -10.0) is -3.0
+  ok   a step priced exactly at the cheap cut, under a dearer one, is cheap, not pre-heating
+  ok   harsher weather ahead is a rise over the larger of this step's need and the horizon's mean, warm steps needing 0
+
+-- D12-s3-04: a pump whose minimum is above 0.8 of nameplate runs hot water at that minimum
+  ok   a 4 kW pump's hot-water run is at or over its floor at every minimum, so the commit never gives up on it
+  ok   the run is 0.8 of nameplate or the minimum, whichever is higher
+  ok   a 3.3 kW cap still bounds a 3.5 kW-minimum pump's run
+  ok   at a 3.5 kW minimum every planned charging step runs at 3.5 kW or more
+  ok   the Driving drivers split a day on the day's mean price, whatever order its prices came in
+  ok   null control: energy bought flat through the same prices grades 0 with both drivers at 0
+  ok   energy bought at exactly the day's mean price is on the dear side, what it paid over that price included
+  ok   a book without its energy total reads it as 0, never as a kWh nobody bought
+  ok   a paid negative-price hour is bought below the day's mean, its signed SEK included
+  ok   a day restarted half way splits as the unbroken day does
+  ok   a day begun under the previous release keeps its grade, and reads its unpriced energy as earlier
+  ok   an unreadable price in the stored book costs that price alone
+  ok   a stored book whose prices are no map keeps its energy and drops them
+  ok   tally books in a new book: the one it was given keeps its prices
+
+-- R12-SEAM-services-repairs-F: services and repairs
+  ok   D6-s6-03: an entry's release clears each notice it holds that a restart would drop, and keeps the persistent one; another entry's release clears none of them
+  ok   D10-s2-02: a clear drops one entry's hold: the notice stays while another holds it, showing that entry's values, and goes with the last hold or a clear naming no entry
+  ok   D10-s2-02: an arbiter pass raises its notices for the entry it runs for
+  ok   D10-s2-02: a hass that keys no table still raises and clears, and a release leaves a notice raised for no entry
+  ok   D10-s2-02 census: every site that raises or clears a notice names its entry, or is excused with a reason; a planted site without one is found
+  ok   D10-s2-02: a healthy second entry deletes none of the first one's notices
+  ok   D6-s6-07: over the entity's maximum the dialog states the value written, and a maximum under the disinfection temperature keeps its own notice after the fix; at 60 and 70 °C there is none
+  ok   D6-s6-07: the maximum's notice names the entity, its maximum and the configured temperature
+  ok   D6-s6-07: the maximum's notice is silent without hot water, and is judged on the entity's own step and unit
+  ok   D6-s11-04: every apply_topology refusal names the layout and its requirement as the setup page does, in each language, in an unknown one (English) and for a floor named by position
+  ok   D6-s11-06: set_thermal_parameters, apply_schedule and simulate_plan refuse hot-water windows over a stored off window, as they refuse the off window over stored hot-water windows; a clear window, no off window, a contradiction the call leaves as it was and another weekday pass
+  ok   D6-s11-06: an entry without hot water stores no windows, so apply_schedule judges none
+  ok   D6-s11-06: with no hot-water windows stored each action judges the default ones the plan uses; an install without hot water, or with the windows cleared, has none
+  ok   set_thermal_parameters stores an off window in the canonical form the plan reads back
+  ok   the Hot water page refuses an unreadable window on its own field, the ordinary and the holiday one
+  ok   D6-s11-06: the Hot water page and the suggested-keys page refuse the same overlap, with a text of their own
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+  ok   D6-s11-06: without hot water the Hot water page saves as it is shown, and with another field edited, whatever off window is stored (06:00-07:00, the clear 02:00-03:00, none), and turns no hot water on
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+  ok   D6-s11-06: windows typed on the Hot water page turn hot water on, so without hot water a clash is refused and a clear schedule is stored
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+  ok   with hot water on the page's own clear windows save, a clash typed over them is refused, and the default schedule already in force saves untouched
+  ok   D6-s11-06: the suggested-keys page judges what it would store: the default windows are dropped on an install never set up for hot water, and turn it on where it is switched off
+  ok   D6-s11-06: without hot water no action refuses for an overlap, over an off window stored, clear or sent, or a schedule left from when it had one: simulate_plan runs, apply_schedule keeps the off window alone, and set_thermal_parameters refuses the windows for want of a tank
+  ok   D6-s8-01: a refused sign-in is not a solve failure, nor is any refresh that failed before a solve
+  ok   D6-s8-01: a solve that failed inside a refresh that also failed is still the solve's failure
+  ok   D6-s11-09: run_optimization names a cause only when it is every listed entry's, and its fallback is the catalogue's text
+  ok   D6-s11-09: simulate_plan names a cause only when it is every listed entry's
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
+  ok   D6-s11-09: a reset's undo refused by the unload is not reported as no snapshot; no snapshot still is
+Compressor frequency control stood down: number.freq reports 90.0 Hz against a commanded 45.0 Hz for 3 ticks
+  ok   the frequency watchdog's stand-down raises one persistent notice naming the entity
+  ok   D1-s3-79: an ECL110 publish, a supply write and a frequency write that fail five cycles running log one ERROR, and one line when they land again
+  ok   the unreadable-mode notice warns once when the reading expires, and goes without a warning when it returns
+  ok   D17-s3-05: apply_manual_plan refuses hot-water slots on an entry without hot water; with a tank, or with space slots or an empty hot-water list, the plan is pinned
+  ok   lead 6: set_thermal_parameters refuses each thermal mass the model would raise to its own floor, and each its own options page would
+  ok   lead 5 (does not reproduce): a what-if refuses a wood price or efficiency the options page would, on any fire
+  ok   assign_entity lead: a sensor the options page calls shared with a room heat source is refused, naming the slot that holds it; its own sensor, no source, a clear and an unrelated slot are stored
+
+-- R12-TEXT-act-wrong-first: each device pre-fill text names the route its suggestion really has
+  ok   every shipped catalogue has its two route phrases here
+  ok   strings: six device pre-fill texts name a route, each the real one
+  ok   da: six device pre-fill texts name a route, each the real one
+  ok   de: six device pre-fill texts name a route, each the real one
+  ok   en: six device pre-fill texts name a route, each the real one
+  ok   fi: six device pre-fill texts name a route, each the real one
+  ok   nb: six device pre-fill texts name a route, each the real one
+  ok   sv: six device pre-fill texts name a route, each the real one
+
+-- R12-SEAM-cycle-lifecycle: the offer flags, log latches, fenced causes and the solver process
+  ok   an offer answer saved while the flags are read stays; control: with no save the read is cached
+future_stamp:indoor:sensor.room1
+future_stamp:indoor:sensor.room10
+pump_mode_write:sensor.both
+future_stamp:room:sensor.nested
+ecl110_set_topic:a/set
+process_worker_timeout:lcA
+process_worker_timeout:lcB
+off_loop_timeout:rank
+future_stamp:indoor:sensor.room1
+future_stamp:indoor:sensor.room10
+pump_mode_write:sensor.both
+future_stamp:room:sensor.nested
+ecl110_set_topic:a/set
+process_worker_timeout:lcA
+process_worker_timeout:lcB
+off_loop_timeout:rank
+future_stamp:indoor:sensor.room1
+future_stamp:indoor:sensor.room10
+pump_mode_write:sensor.both
+future_stamp:room:sensor.nested
+ecl110_set_topic:a/set
+process_worker_timeout:lcA
+process_worker_timeout:lcB
+off_loop_timeout:rank
+future_stamp:indoor:sensor.room1
+future_stamp:indoor:sensor.room10
+pump_mode_write:sensor.both
+future_stamp:room:sensor.nested
+ecl110_set_topic:a/set
+process_worker_timeout:lcA
+process_worker_timeout:lcB
+off_loop_timeout:rank
+  ok   a leaving entry drops its own latches, nested and topic ones too, and no other loaded entry's; alone, all
+lc: cause 0 (first occurrence; repeats log at DEBUG)
+lc: cause 1 (first occurrence; repeats log at DEBUG)
+lc: cause 2 (first occurrence; repeats log at DEBUG)
+lc: cause 3 (first occurrence; repeats log at DEBUG)
+lc: cause 4 (first occurrence; repeats log at DEBUG)
+lc: cause 5 (first occurrence; repeats log at DEBUG)
+lc: cause 6 (first occurrence; repeats log at DEBUG)
+lc: cause 7 (first occurrence; repeats log at DEBUG)
+lc: cause 8 (first occurrence; repeats log at DEBUG)
+lc: cause 9 (first occurrence; repeats log at DEBUG)
+lc: cause 10 (first occurrence; repeats log at DEBUG)
+lc: cause 11 (first occurrence; repeats log at DEBUG)
+lc: cause 12 (first occurrence; repeats log at DEBUG)
+lc: cause 13 (first occurrence; repeats log at DEBUG)
+lc: cause 14 (first occurrence; repeats log at DEBUG)
+lc: cause 15 (first occurrence; repeats log at DEBUG)
+lc: cause 16 (first occurrence; repeats log at DEBUG)
+lc: cause 17 (first occurrence; repeats log at DEBUG)
+lc: cause 18 (first occurrence; repeats log at DEBUG)
+lc: cause 19 (first occurrence; repeats log at DEBUG)
+lc: cause 20 (first occurrence; repeats log at DEBUG)
+lc: cause 21 (first occurrence; repeats log at DEBUG)
+lc: cause 22 (first occurrence; repeats log at DEBUG)
+lc: cause 23 (first occurrence; repeats log at DEBUG)
+lc: cause 24 (first occurrence; repeats log at DEBUG)
+lc: cause 25 (first occurrence; repeats log at DEBUG)
+lc: cause 26 (first occurrence; repeats log at DEBUG)
+lc: cause 27 (first occurrence; repeats log at DEBUG)
+lc: cause 28 (first occurrence; repeats log at DEBUG)
+lc: cause 29 (first occurrence; repeats log at DEBUG)
+lc: cause 30 (first occurrence; repeats log at DEBUG)
+lc: cause 31 (first occurrence; repeats log at DEBUG)
+lc: cause 32 (first occurrence; repeats log at DEBUG)
+lc: cause 33 (first occurrence; repeats log at DEBUG)
+lc: cause 34 (first occurrence; repeats log at DEBUG)
+lc: cause 35 (first occurrence; repeats log at DEBUG)
+lc: cause 36 (first occurrence; repeats log at DEBUG)
+lc: cause 37 (first occurrence; repeats log at DEBUG)
+lc: cause 38 (first occurrence; repeats log at DEBUG)
+lc: cause 39 (first occurrence; repeats log at DEBUG)
+lc: cause 40 (first occurrence; repeats log at DEBUG)
+lc: cause 41 (first occurrence; repeats log at DEBUG)
+lc: cause 42 (first occurrence; repeats log at DEBUG)
+lc: cause 43 (first occurrence; repeats log at DEBUG)
+lc: cause 44 (first occurrence; repeats log at DEBUG)
+lc: cause 45 (first occurrence; repeats log at DEBUG)
+lc: cause 46 (first occurrence; repeats log at DEBUG)
+lc: cause 47 (first occurrence; repeats log at DEBUG)
+lc: cause 48 (first occurrence; repeats log at DEBUG)
+lc: cause 49 (first occurrence; repeats log at DEBUG)
+lc: cause 50 (first occurrence; repeats log at DEBUG)
+lc: cause 51 (first occurrence; repeats log at DEBUG)
+lc: cause 52 (first occurrence; repeats log at DEBUG)
+lc: cause 53 (first occurrence; repeats log at DEBUG)
+lc: cause 54 (first occurrence; repeats log at DEBUG)
+lc: cause 55 (first occurrence; repeats log at DEBUG)
+lc: cause 56 (first occurrence; repeats log at DEBUG)
+lc: cause 57 (first occurrence; repeats log at DEBUG)
+lc: cause 58 (first occurrence; repeats log at DEBUG)
+lc: cause 59 (first occurrence; repeats log at DEBUG)
+lc: cause 60 (first occurrence; repeats log at DEBUG)
+lc: cause 61 (first occurrence; repeats log at DEBUG)
+lc: cause 62 (first occurrence; repeats log at DEBUG)
+lc: cause 63 (first occurrence; repeats log at DEBUG)
+lc: cause 64 (first occurrence; repeats log at DEBUG)
+lc: cause 65 (first occurrence; repeats log at DEBUG)
+lc: cause 66 (first occurrence; repeats log at DEBUG)
+lc: cause 67 (first occurrence; repeats log at DEBUG)
+lc: cause 68 (first occurrence; repeats log at DEBUG)
+lc: cause 69 (first occurrence; repeats log at DEBUG)
+lc: cause 70 (first occurrence; repeats log at DEBUG)
+lc: cause 71 (first occurrence; repeats log at DEBUG)
+lc: cause 72 (first occurrence; repeats log at DEBUG)
+lc: cause 73 (first occurrence; repeats log at DEBUG)
+lc: cause 74 (first occurrence; repeats log at DEBUG)
+lc: cause 75 (first occurrence; repeats log at DEBUG)
+lc: cause 76 (first occurrence; repeats log at DEBUG)
+lc: cause 77 (first occurrence; repeats log at DEBUG)
+lc: cause 78 (first occurrence; repeats log at DEBUG)
+lc: cause 79 (first occurrence; repeats log at DEBUG)
+lc: cause 80 (first occurrence; repeats log at DEBUG)
+lc: cause 81 (first occurrence; repeats log at DEBUG)
+lc: cause 82 (first occurrence; repeats log at DEBUG)
+lc: cause 83 (first occurrence; repeats log at DEBUG)
+lc: cause 84 (first occurrence; repeats log at DEBUG)
+lc: cause 85 (first occurrence; repeats log at DEBUG)
+lc: cause 86 (first occurrence; repeats log at DEBUG)
+lc: cause 87 (first occurrence; repeats log at DEBUG)
+lc: cause 88 (first occurrence; repeats log at DEBUG)
+lc: cause 89 (first occurrence; repeats log at DEBUG)
+lc: cause 90 (first occurrence; repeats log at DEBUG)
+lc: cause 91 (first occurrence; repeats log at DEBUG)
+lc: cause 92 (first occurrence; repeats log at DEBUG)
+lc: cause 93 (first occurrence; repeats log at DEBUG)
+lc: cause 94 (first occurrence; repeats log at DEBUG)
+lc: cause 95 (first occurrence; repeats log at DEBUG)
+lc: cause 96 (first occurrence; repeats log at DEBUG)
+lc: cause 97 (first occurrence; repeats log at DEBUG)
+lc: cause 98 (first occurrence; repeats log at DEBUG)
+lc: cause 99 (first occurrence; repeats log at DEBUG)
+lc: cause 100 (first occurrence; repeats log at DEBUG)
+lc: cause 101 (first occurrence; repeats log at DEBUG)
+lc: cause 102 (first occurrence; repeats log at DEBUG)
+lc: cause 103 (first occurrence; repeats log at DEBUG)
+lc: cause 104 (first occurrence; repeats log at DEBUG)
+lc: cause 105 (first occurrence; repeats log at DEBUG)
+lc: cause 106 (first occurrence; repeats log at DEBUG)
+lc: cause 107 (first occurrence; repeats log at DEBUG)
+lc: cause 108 (first occurrence; repeats log at DEBUG)
+lc: cause 109 (first occurrence; repeats log at DEBUG)
+lc: cause 110 (first occurrence; repeats log at DEBUG)
+lc: cause 111 (first occurrence; repeats log at DEBUG)
+lc: cause 112 (first occurrence; repeats log at DEBUG)
+lc: cause 113 (first occurrence; repeats log at DEBUG)
+lc: cause 114 (first occurrence; repeats log at DEBUG)
+lc: cause 115 (first occurrence; repeats log at DEBUG)
+lc: cause 116 (first occurrence; repeats log at DEBUG)
+lc: cause 117 (first occurrence; repeats log at DEBUG)
+lc: cause 118 (first occurrence; repeats log at DEBUG)
+lc: cause 119 (first occurrence; repeats log at DEBUG)
+lc: cause 120 (first occurrence; repeats log at DEBUG)
+lc: cause 121 (first occurrence; repeats log at DEBUG)
+lc: cause 122 (first occurrence; repeats log at DEBUG)
+lc: cause 123 (first occurrence; repeats log at DEBUG)
+lc: cause 124 (first occurrence; repeats log at DEBUG)
+lc: cause 125 (first occurrence; repeats log at DEBUG)
+lc: cause 126 (first occurrence; repeats log at DEBUG)
+lc: cause 127 (first occurrence; repeats log at DEBUG)
+lc: cause 128 (first occurrence; repeats log at DEBUG)
+lc: cause 129 (first occurrence; repeats log at DEBUG)
+lc: cause 130 (first occurrence; repeats log at DEBUG)
+lc: cause 131 (first occurrence; repeats log at DEBUG)
+lc: cause 132 (first occurrence; repeats log at DEBUG)
+lc: cause 133 (first occurrence; repeats log at DEBUG)
+lc: cause 134 (first occurrence; repeats log at DEBUG)
+lc: cause 135 (first occurrence; repeats log at DEBUG)
+lc: cause 136 (first occurrence; repeats log at DEBUG)
+lc: cause 137 (first occurrence; repeats log at DEBUG)
+lc: cause 138 (first occurrence; repeats log at DEBUG)
+lc: cause 139 (first occurrence; repeats log at DEBUG)
+lc: cause 140 (first occurrence; repeats log at DEBUG)
+lc: cause 141 (first occurrence; repeats log at DEBUG)
+lc: cause 142 (first occurrence; repeats log at DEBUG)
+lc: cause 143 (first occurrence; repeats log at DEBUG)
+lc: cause 144 (first occurrence; repeats log at DEBUG)
+lc: cause 145 (first occurrence; repeats log at DEBUG)
+lc: cause 146 (first occurrence; repeats log at DEBUG)
+lc: cause 147 (first occurrence; repeats log at DEBUG)
+lc: cause 148 (first occurrence; repeats log at DEBUG)
+lc: cause 149 (first occurrence; repeats log at DEBUG)
+lc: cause 150 (first occurrence; repeats log at DEBUG)
+lc: cause 151 (first occurrence; repeats log at DEBUG)
+lc: cause 152 (first occurrence; repeats log at DEBUG)
+lc: cause 153 (first occurrence; repeats log at DEBUG)
+lc: cause 154 (first occurrence; repeats log at DEBUG)
+lc: cause 155 (first occurrence; repeats log at DEBUG)
+lc: cause 156 (first occurrence; repeats log at DEBUG)
+lc: cause 157 (first occurrence; repeats log at DEBUG)
+lc: cause 158 (first occurrence; repeats log at DEBUG)
+lc: cause 159 (first occurrence; repeats log at DEBUG)
+lc: cause 160 (first occurrence; repeats log at DEBUG)
+lc: cause 161 (first occurrence; repeats log at DEBUG)
+lc: cause 162 (first occurrence; repeats log at DEBUG)
+lc: cause 163 (first occurrence; repeats log at DEBUG)
+lc: cause 164 (first occurrence; repeats log at DEBUG)
+lc: cause 165 (first occurrence; repeats log at DEBUG)
+lc: cause 166 (first occurrence; repeats log at DEBUG)
+lc: cause 167 (first occurrence; repeats log at DEBUG)
+lc: cause 168 (first occurrence; repeats log at DEBUG)
+lc: cause 169 (first occurrence; repeats log at DEBUG)
+lc: cause 170 (first occurrence; repeats log at DEBUG)
+lc: cause 171 (first occurrence; repeats log at DEBUG)
+lc: cause 172 (first occurrence; repeats log at DEBUG)
+lc: cause 173 (first occurrence; repeats log at DEBUG)
+lc: cause 174 (first occurrence; repeats log at DEBUG)
+lc: cause 175 (first occurrence; repeats log at DEBUG)
+lc: cause 176 (first occurrence; repeats log at DEBUG)
+lc: cause 177 (first occurrence; repeats log at DEBUG)
+lc: cause 178 (first occurrence; repeats log at DEBUG)
+lc: cause 179 (first occurrence; repeats log at DEBUG)
+lc: cause 180 (first occurrence; repeats log at DEBUG)
+lc: cause 181 (first occurrence; repeats log at DEBUG)
+lc: cause 182 (first occurrence; repeats log at DEBUG)
+lc: cause 183 (first occurrence; repeats log at DEBUG)
+lc: cause 184 (first occurrence; repeats log at DEBUG)
+lc: cause 185 (first occurrence; repeats log at DEBUG)
+lc: cause 186 (first occurrence; repeats log at DEBUG)
+lc: cause 187 (first occurrence; repeats log at DEBUG)
+lc: cause 188 (first occurrence; repeats log at DEBUG)
+lc: cause 189 (first occurrence; repeats log at DEBUG)
+lc: cause 190 (first occurrence; repeats log at DEBUG)
+lc: cause 191 (first occurrence; repeats log at DEBUG)
+lc: cause 192 (first occurrence; repeats log at DEBUG)
+lc: cause 193 (first occurrence; repeats log at DEBUG)
+lc: cause 194 (first occurrence; repeats log at DEBUG)
+lc: cause 195 (first occurrence; repeats log at DEBUG)
+lc: cause 196 (first occurrence; repeats log at DEBUG)
+lc: cause 197 (first occurrence; repeats log at DEBUG)
+lc: cause 198 (first occurrence; repeats log at DEBUG)
+lc: cause 199 (first occurrence; repeats log at DEBUG)
+  ok   only the newest 64 fenced causes are kept
+  ok   a job whose worker Home Assistant's stop killed is not rerun; control: any other lost worker is
+  ok   a write in flight is marked until it ends, and the last one takes its key along
+  ok   a 2 MiB job to a worker that reads nothing times out; control: one that reads gets it whole
+
+-- R12-NZONE-LEARNER: zone groups learn their level and their shares on the coordinator's own cycle
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-04T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-04T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-04T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+  ok   rooms that call apart: every ratio within 0.05 and the level within 0.04 after four days, on radiators, slabs and both
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-04T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+  ok   eight groups: every ratio within 0.05 after three days, and what is configured of a group, its conductances too, stays as it was
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-03T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+  ok   ... null control: with the heat split as configured whoever calls, the same house is over 0.25 wrong
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-02T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-03T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+  ok   own thermostats that report no calling: the level stays within 0.04 of the truth whatever the first group's set-point, the open-window detector stays shut, and every ratio stays exactly 1.0
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-03T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+  ok   ... null control: read on the first group alone, the level of the warmer house is over 0.12 wrong
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-04T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-03T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+  ok   first group warmer, calling reported: the level within 0.08 and the ratios within 0.15, learned together with the slabs carried
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-03T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+  ok   a day without calling reports: the ratios stand still through it, and learn on undisturbed after it
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-05T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-04T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+  ok   a window open for three hours in one group trips the detector; null control, no window does not
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-04T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+  ok   one group whose calling is unknown, or a verdict other than separable: every ratio stays exactly 1.0 with no sample, each says why, and the level learns on
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+  ok   ... null control: the same house, every group reporting and separable, learns all three
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+  ok   a thermometer that does not read, or none at all, holds its own group and the neighbour that borders it; the third learns
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+  ok   no outdoor reading freezes level and ratios by the lower floor's own reason
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+  ok   behind a mixing valve with the pump's heat metered, the ratios are within 0.05
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-03T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-05T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-05T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-02T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+  ok   two floors stated as two groups that report calling learn the lower floor's own ratio to 0.06, off by 1.15 and right
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-02T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T11:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T11:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T11:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T11:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T11:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T11:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T11:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+  ok   what freezes the lower floor's ratio freezes every group's, by the same reason: defrost, a stove, a window, cooling
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T11:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T11:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T11:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T11:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T11:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T11:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+  ok   ... null control: a day without any of them teaches both, and so does one that stops neither: away, or a valve on the commanded heat
+
+-- R12-SEAM-card-visual-F: the status sensor has no attributes before the first refresh
+  ok   the status sensor publishes no attributes before the first refresh; null: with data it does
+
+ALL 1335 FEATURE CHECKS (surface) PASSED

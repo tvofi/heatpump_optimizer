@@ -1,38 +1,3 @@
-  ok   clamped caps: the Off-mask predicate returns its own argument when there is no floor, no cap or no sub-floor step
-  ok   clamped caps: a cap within float noise of the floor, or exactly 1e-9 under it, is not under it
-  ok   clamped caps: a cap under the floor joins the Off mask; a short mask is padded, never truncated
-  ok   clamped caps C0 (control: DHW, no buffer, all-day cap): space + DHW stay under the cap at every step, none in (0, p_min), the breach is reported
-  ok   clamped caps C0: an all-day sub-floor cap plans no hot water at all
-  ok   clamped caps C0 without DHW: space + DHW stay under the cap at every step, none in (0, p_min), the breach is reported
-  ok   clamped caps silent-sourced (silent_mode.caps, fraction 0.6): space + DHW stay under the cap at every step, none in (0, p_min), the breach is reported
-  ok   clamped caps fuse-sourced (2.10 kW, one phase): space + DHW stay under the cap at every step, none in (0, p_min), the breach is reported
-  ok   clamped caps envelope-sourced (_capacity_caps on its floor): space + DHW stay under the cap at every step, none in (0, p_min), the breach is reported
-  ok   clamped caps: a modulating pump keeps running at the capped steps, under the cap (null row)
-  ok   clamped caps: a clamped pump whose floor is under the cap keeps running at it (null row)
-  ok   clamped caps: a negative external cap reads as 0 in the space ceiling, and the plan stays at 0 there
-  ok   clamped caps V1 (mixing valve throttling): space + DHW stay under the cap at every step, none in (0, p_min), the breach is reported
-  ok   clamped caps V2 (valve + 200 L buffer): space + DHW stay under the cap at every step, none in (0, p_min), the breach is reported
-  ok   clamped caps B1 (200 L buffer, no valve): space + DHW stay under the cap at every step, none in (0, p_min), the breach is reported
-  ok   clamped caps Z1 (two zones): space + DHW stay under the cap at every step, none in (0, p_min), the breach is reported
-  ok   clamped caps X1 (secondary heat, 1 kW): space + DHW stay under the cap at every step, none in (0, p_min), the breach is reported
-  ok   clamped caps S1 (humidity sensor present): space + DHW stay under the cap at every step, none in (0, p_min), the breach is reported
-  ok   clamped caps E1 (floor emitters, slab preset): space + DHW stay under the cap at every step, none in (0, p_min), the breach is reported
-  ok   clamped caps K1 (combi DHW store): space + DHW stay under the cap at every step, none in (0, p_min), the breach is reported
-  ok   clamped caps V3: a repaired buffer cap is 0 or at least p_min, and the plan stays under it, none in (0, p_min)
-  ok   clamped caps V3: the row reaches the repair's zeroing (not vacuous)
-  ok   clamped caps V4: at p_min 1.2 the same throttled buffer repair zeroes no cap (null row)
-  ok   clamped caps L1: no anti-legionella cycle is placed when every step is capped under p_min; L0 places it uncapped
-  ok   clamped caps F1: a DHW force-on pin at a sub-floor cap step ships no hot water there and the shortfall is reported; at p_min it runs
-  ok   clamped caps P1: a partial window plans hot water only outside it, nothing over the cap, and reports the tank it leaves short
-  ok   clamped caps P2: a partial window without DHW keeps space under the cap and off the band's gap
-  ok   clamped caps: a step capped under p_min publishes idle_fuse on both channels
-  ok   clamped floor: the envelope cap is floored at a clamped pump's p_min (3.0), at 0.6 of nameplate (2.1) with no floor handed in, and a floor over nameplate caps nothing
-  ok   clamped floor: with no floor handed in, a 1.5 kW nameplate's envelope is floored at 0.6 of it (0.9 kW)
-  ok   clamped floor: under the envelope floored at p_min the clamped pump keeps heating, under the cap, none in (0, p_min)
-  ok   clamped floor: the scheduled solve hands the optimizer the envelope floored at p_min on an on/off compressor, and at 0.6 of nameplate on a modulating one (null)
-  ok   clamped floor: the hot-water run levels read their domain right (10 rows)
-  ok   clamped floor: one step capped at 0.0 (clamped=True, p_min 3.0) leaves the hot-water energy within one step's charge of the uncapped plan, nothing at the capped step
-  ok   clamped floor: one step capped at 0.0 (clamped=False, p_min 3.0) leaves the hot-water energy within one step's charge of the uncapped plan, nothing at the capped step
   ok   clamped floor: one step capped at 0.0 (clamped=False, p_min 1.2) leaves the hot-water energy within one step's charge of the uncapped plan, nothing at the capped step
 
 -- R11-MUTPIN-battery: the virtual battery's empty-store guards and the slab ceiling's clamp
@@ -398,3 +363,38 @@ No weather forecast available — using current conditions. Predictive optimizat
   ok   D2-s1-04: the planner credits what the walk's coil gives at the mixed-use temperature or above, never more below it
   ok   D2-s2-04: the charge ceiling is the lower of the rating and the outlet, the settlement never pays above it and the published store ends there
   ok   the solved plan charges the tank and the combi store up to the outlet and no further; null: none entered, past it
+  ok   D2-s1-04: the coil cell's solve re-plans hot water at the bounded credit, no pass skipped
+  ok   D2-s2-04: the ceiling repair cuts a refusing step to the power that just fills the tank to the outlet
+
+-- R12-MOVE-M2: the solved half of the payload is built outside the coordinator
+  ok   a two-zone plan with hot water is published as these exact rows, slots and totals
+  ok   the solver's numpy leaves are published as plain numbers and lists
+  ok   one plan published twice gives equal slices and changes neither the plan nor the action
+  ok   one zone, no action and no scored record: no floors, no band, nothing heating from the action, no why-now
+  ok   past the end of a short list a price, a space power and a hot-water power each count as 0, never an error
+  ok   a plan with no step publishes two empty plans and an empty schedule
+  ok   the coordinator hands over its own step, plant, tank record, running action and cooling mode
+  ok   a payload with no solve carries a solved one's keys, why_now aside, each inert but the running action's hot water
+  ok   D9-s2-01: a solved payload at the default horizon is under 50,000 bytes and carries each planned step's time once
+  ok   D9-s2-01: the horizon's columns are the declared ones and each is as long as the plan
+  ok   D9-s2-01: a plan with no hot water publishes no hot-water schedule row, and 0.0 kW in the schedule
+  ok   D9-s2-01: a hot-water plan with no tank temperature publishes every schedule row, at 0.0 degrees
+  ok   D9-s2-01: the schedule ends with its shortest series, and a plan shorter than its steps raises nowhere
+  ok   D9-s2-01: the diagnostics count the plan's steps for each channel, and none before a plan
+  ok   D9-s2-01: before a plan the four row lists are empty
+  ok   loading the published plan loads neither Home Assistant, the coordinator, the accuracy record nor the solver; loading the solver is seen by the same reading
+
+-- R12 hotfix: a finished plan is published before anything else solves
+  ok   the first cycle after a start publishes its plan before the pump is written, and adds no what-if
+  ok   a later cycle publishes its plan first too, then runs one what-if; the next cycle is due one interval on
+  ok   a refresh asked for during the solve is one cycle of its own after the plan is out: no second solve inside this one, and no what-if before it (#1754)
+  ok   a refresh asked for during the what-if ends it, and follows
+  ok   a what-if ends when the next cycle is due, which then waits no further interval
+  ok   requests in a row end the what-if at once, not at its limit, and one made as that runs out is taken like any other
+  ok   a cycle that solved nothing publishes nothing early, and no plan counts as out
+Publishing the solved plan ahead of the pump's write skipped: an entity's own fault (first occurrence; repeats log at DEBUG)
+  ok   an entity that raises on the published plan does not keep the pump from its write
+  ok   no plan two intervals after a start is said once in the log, and whether the solve still runs; a published plan or a mode without plans says nothing
+  ok   the card may say 'calculating the first plan' for as long as a first solve can run, and a start arms the warning
+
+ALL 482 FEATURE CHECKS (PLAN SEAM) PASSED
