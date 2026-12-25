@@ -95,3 +95,4 @@
 01:38:44 crash only custom_components/heatpump_optimizer/thermal_model.py:273 GUARD_OFF under tests/features_surface.py: numpy.linalg.LinAlgError: Last 2 dimensions of the array must be square
 01:40:49 KILLED custom_components/heatpump_optimizer/thermal_model.py:410 GUARD_OFF by tests/features_surface.py (68s): groups lay the plant out: two tanks behind a valve, one without a wood tank, none without a valve, and a group around the valve keeps the wood tank from being i
 01:40:51 KILLED custom_components/heatpump_optimizer/thermal_model.py:3619 CLAMP_DROP by tests/features_model.py (2s): hybrid source in the kernel, single- and two-zone: zero capacity is the source off bit for bit; an uncapped source books heat and warms the house; the batch twi
+01:42:07 KILLED custom_components/heatpump_optimizer/valve_store.py:98 CMP_BOUND by tests/features_model.py (25s): charging offset: 0.5 K charges at store + 0.5 with that spread; under it the store and the 5 K prior

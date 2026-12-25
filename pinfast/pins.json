@@ -89,6 +89,11 @@
     "old": "    return scale, zero, wood_draw, q_wood_loss",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/valve_store.py:coupling_spread_k CMP_BOUND 061cf8e8": {
+    "killed_by": "tests/features_model.py",
+    "old": "    return offset_k if offset_k >= CHARGE_OFFSET_MIN_K else COUPLING_SPREAD_PRIOR_K",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return offset_k if offset_k > CHARGE_OFFSET_MIN_K else COUPLING_SPREAD_PRIOR_K`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
   "custom_components/heatpump_optimizer/valve_store.py:nzone_valve_delivery RETURN_DEL 707d9940": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return ZoneDelivery(q) if T_wood is None else ZoneDelivery(q, 0.0, wood_draw, wood_loss)",
