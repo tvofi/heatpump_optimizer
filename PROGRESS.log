@@ -37,3 +37,4 @@
 1798219788 CKPT selftest step plant-recall rc=0 snapshot cbdc18d75014
 1798219798 CKPT selftest step finder-overlap rc=0 snapshot 030cfb1a1fdf
 1798219952 CKPT selftest step owner-only-launcher rc=0 snapshot feb301dabd5c
+1798219984 HB waits for done-selftests
