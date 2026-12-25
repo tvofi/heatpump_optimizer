@@ -7,6 +7,7 @@ tests/features.py rc=1 seconds=1321
 tests/features_cycle.py rc=0 seconds=3
 tests/finite_boundary.py rc=0 seconds=147
 tests/cycle_lane.py rc=0 seconds=173
+tests/rolling.py rc=0 seconds=352
 
 ## tests/features.py rc=1: FAIL lines (with 3 lines after) and last 40 lines of log
     | 4049:  FAIL every exception key is raised by an _et_check above or named as not driven here  [unnamed or stale: ['assign_entity_duplicate', 'assign_entity_shared', 'manual_plan_no_hot_water', 'restore_learned_snapshot_undo_refused', 'run_optimization_refresh_failed', 'run_optimization_sign_in_refused']]
