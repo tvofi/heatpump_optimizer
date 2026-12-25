@@ -1,0 +1,27 @@
+PREDICT ledger   STALE PIN custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._async_first_refresh_light RETURN_DEL dc31f670: disposition names no site the inventory generates (old pin '            return solve_gate.mark_first_solve_pending(self._build_data_dict(), self.update_interval)')
+PREDICT ledger   STALE PIN custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator.async_run_optimization BOOLOP 54b76512: disposition names no site the inventory generates (old pin '                if rerun and not solve_gate.mode_superseded(solve_gate.gate_for(self), self._mode):')
+PREDICT ledger   STALE PIN custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator.async_run_optimization GUARD_OFF 54b76512: disposition names no site the inventory generates (old pin '                if rerun and not solve_gate.mode_superseded(solve_gate.gate_for(self), self._mode):')
+PREDICT ledger   STALE PIN custom_components/heatpump_optimizer/solve_gate.py:absorb_request GUARD_OFF 00d050e6: disposition names no site the inventory generates (old pin '    if refreshing:')
+PREDICT ledger   STALE PIN custom_components/heatpump_optimizer/solve_gate.py:absorb_request GUARD_OFF d99b351e: disposition names no site the inventory generates (old pin '    if gate.solving:')
+PREDICT ledger   STALE PIN custom_components/heatpump_optimizer/solve_gate.py:absorb_request RETURN_DEL 355fcbc3#2: disposition names no site the inventory generates (old pin '        return True')
+PREDICT ledger   STALE PIN custom_components/heatpump_optimizer/solve_gate.py:end_solve RETURN_DEL dc3f0631: disposition names no site the inventory generates (old pin '    return rerun')
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:2697 CLAMP_DROP: coord.update_interval = timedelta(seconds=max(60.0 * _interv
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:5531 RETURN_DEL: return extras
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:5591 RETURN_DEL: return solve_gate.mark_first_solve_pending(self._build_data_
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/solve_gate.py:145 GUARD_OFF: if gate.solving or refreshing:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/solve_gate.py:146 BOOLOP: if gate.what_if is not None and not gate.what_if.expired(): 
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/solve_gate.py:146 GUARD_OFF: if gate.what_if is not None and not gate.what_if.expired(): 
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/solve_gate.py:182 GUARD_OFF: if mode_superseded(gate, mode):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/solve_gate.py:197 GUARD_OFF: if not extras:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/solve_gate.py:203 BOOLOP: return extras if coord.last_update_success and not first els
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/solve_gate.py:203 RETURN_DEL: return extras if coord.last_update_success and not first els
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/solve_gate.py:214 GUARD_OFF: if not extras or gate.trailing:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/solve_gate.py:226 RETURN_DEL: return time.monotonic() - began
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/solve_gate.py:232 BOOLOP: if not gate.landed and coord.mode in (MODE_AUTO, MODE_ECONOM
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/solve_gate.py:232 GUARD_OFF: if not gate.landed and coord.mode in (MODE_AUTO, MODE_ECONOM
+CI PREDICT: a STALE PIN's file under tests/mutation_ledger/ is deleted by hand; `mutation-autofix` never drops one, and pins the edited line afresh once it is gone
+CI PREDICT: 14 unpinned site(s) the diff adds -- a warning; the body owes each a line under ## Unpinned sites
+CI PREDICT: 7 predicted red(s) on ledger against 638ef80fdb1f -- repair before the handoff; the lines above name each arm's repair
+body_push: the predictor refuses this head (above); repair it, push the code, then the body
+body_push: REFUSED PREDICTOR
+exit 1
