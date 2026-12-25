@@ -55,3 +55,4 @@
 03:53:04 unchanged tests/features_dhw.py: rc=0 failed=0 69s traced
 03:53:49 harmless comment under tests/guard_pins.py: LIVES 15s
 03:53:49 KILLED custom_components/heatpump_optimizer/dhw_charges.py:359 GUARD_OFF by tests/guard_pins.py (13s): R11-D3-PINS-solver deb28126 0.1 kW steps not logged active; R11-D3-PINS-solver 4e5a67b9 0.1 kW steps not planned heating hours; R11-D3-PINS-solver ed5e3ec5 0.1 
+03:54:37 KILLED custom_components/heatpump_optimizer/dhw_charges.py:376 GUARD_OFF by tests/guard_pins.py (15s): R11-D3-PINS-solver 7da9151a off-pinned lead window bought ahead; R11-D3-PINS-solver 84eb14f4 lead window holds the charge; R11-D3-PINS-solver 50ae2543 1e-6 kWh 
