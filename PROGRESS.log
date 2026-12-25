@@ -1,3 +1,4 @@
 1798230221 INIT r12-ciproxy-d2-abl-bld20-code
 1798230233 HB alive
 1798230360 HB waits for done-setup
+1798230666 CKPT started d2_late/late.sh code detached snapshot 6a88ad701bbf
