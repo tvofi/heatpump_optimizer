@@ -891,3 +891,8 @@
 # two old rules put back every state is identical. The rule fills an open way in
 # the neutral grey of a pipe without a temperature; a known one's colour stands
 # in the drawing. No state opens the Process view; tests/card.mjs pins its drawing.
+
+# R12-OUTSIDE-REPORT-LEARN-WHY: the Why now header says in its hover what its rows
+# are now, the plan with and without the current run. The one state that draws the
+# headline moves on that text only.
+score_open  # the Why now header's hover text: what the plan would gain or lose without the run going on now

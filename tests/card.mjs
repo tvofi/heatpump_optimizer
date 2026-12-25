@@ -15594,9 +15594,9 @@ check("without an indoor reading the corner now label is absent",
 
 // --- R10-WHY-NOW-WIDGET: the "Why now" block ---------------------------------
 // Rendered from the space-plan sensor's `why_now` attribute alone, after the
-// headline narrative: each circuit's reason, what its run is for, and a row per
-// term of the objective with its mark and signed share; the reason alone while
-// a circuit rests, the no-data line when the attribute is absent.
+// headline narrative. Each circuit has its reason, what its run is for, and a
+// row per term of the objective with its mark and signed share. A circuit at
+// rest has its reason alone; without the attribute there is the no-data line.
 {
   const stats = {
     "sensor.heat_pump_optimizer_optimization_score": {

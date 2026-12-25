@@ -10720,6 +10720,7 @@ R.section("R12-OUTSIDE-REPORT-LEARN-WHY: why now, judged by the plan's own objec
 # two zones, no valve, 500 L, an 18 C setback with no return, dear now, cheaper
 # at night, cheapest at noon. It heats now for a zone that would fall later.
 from datetime import timezone as _why_tz  # noqa: E402
+from zoneinfo import ZoneInfo as _WhyZone  # noqa: E402
 from unittest import mock as _why_mock  # noqa: E402
 from heatpump_optimizer import payload as _why_pay, slot_drivers as _why, valve_store as _why_vs, zone_groups as _why_zg  # noqa: E402
 
@@ -10825,7 +10826,7 @@ for _why_name, _why_p, _why_l, _why_c in _why_cells:
     _why_errs = []
     for _why_circ, _why_run in _why_out.items():
         _why_cut = np.array(_why_sp if _why_circ == "space" else _why_dh)
-        _why_cut[_why_run.start:_why_run.stop] = 0.0
+        _why_cut[_why_run.steps.start:_why_run.steps.stop] = 0.0
         _why_w = _why_score(_why_cut, _why_dh) if _why_circ == "space" else _why_score(_why_sp, _why_cut)
         _why_errs.append(abs(sum(r for (_t, z), r in _why_run.rises.items() if z != "hot_water") - (_why_w.total - _why_kept.total)))
         _why_seen |= {_why_circ, *(z for (_t, z) in _why_run.rises if z)}
@@ -10845,19 +10846,19 @@ R.check("a blocked circuit has no run to account for, and the other keeps its ow
 # Hot water, and a step where both circuits run.
 _why_hopt, _why_hot = _why_solve(_why_wave, -8.0, 19.6, _WHY_HOME, 42.0, dhw_enabled=True)
 _why_hrun = _why_hot.run_why["hot_water"]
-_why_hch = {c["channel"]: c for c in _why.why_now_at(_why_hot, _why_hrun.start)["channels"]}
+_why_hch = {c["channel"]: c for c in _why.why_now_at(_why_hot, _why_hrun.steps.start)["channels"]}
 R.check("a hot-water run is for the tank: its floor row leads, with the tank's own minimum",
         _why_hch["hot_water"]["floor"]["zone"] == "hot_water" and _why_hch["hot_water"]["drivers"][0]["code"] == "floor"
         and _why_hch["hot_water"]["drivers"][0]["zone"] == "hot_water"
         and _why_hch["hot_water"]["floor"]["without_c"] < _why_hch["hot_water"]["floor"]["limit_c"]
-        and _why_hch["hot_water"]["reason"] == _why_hot.dhw_reasons[_why_hrun.start], str(_why_hch["hot_water"]))
+        and _why_hch["hot_water"]["reason"] == _why_hot.dhw_reasons[_why_hrun.steps.start], str(_why_hch["hot_water"]))
 
 
 def _why_res(**kw):
     """A plan of four known steps; both circuits run steps 1 and 2."""
-    run = _why.RunWhy(1, 3, {("floor", "upper"): 30.0, ("energy", ""): -10.0}, {
+    run = _why.RunWhy(range(1, 3), {("floor", "upper"): 30.0, ("energy", ""): -10.0}, {
         "zone": "upper", "limit_c": 18.0, "without_c": 17.0, "at": "x"})
-    tank = _why.RunWhy(1, 2, {("comfort", ""): 0.0, ("energy", ""): 0.0}, None)
+    tank = _why.RunWhy(range(1, 2), {("comfort", ""): 0.0, ("energy", ""): 0.0}, None)
     return SimpleNamespace(**{**dict(
         prices=[1.0] * 4, price_known=[True] * 4, timestamps=[_WHY_T0 + timedelta(minutes=15 * i) for i in range(4)],
         space_reasons=["idle", "later_floor", "later_floor", "idle"], dhw_reasons=["idle", "dhw_ready", "idle", "idle"],
@@ -10884,9 +10885,9 @@ R.check("no account past the plan, on an unknown price, or with no circuit plann
         and "why_now" not in _why.step_reasons(_why_res(), 4)
         and _why.step_reasons(_why_res(), 4)["space_reason"] is None is _why.step_reasons(_why_res(), 4)["dhw_reason"]
         and _why.step_reasons(_why_res(), 1)["space_reason"] == "later_floor", "")
-R.check("the first run is the one going on or the next, to its last step above the running line, and none where nothing heats",
-        [_why._first_run(np.array(p, dtype=float)) for p in (
-            [2, 2, 0, 2], [0, 1, 1], [0, 0], [0.05, 0.06, 0.05])] == [slice(0, 2), slice(1, 3), None, slice(1, 2)], "")
+R.check("the first run is the one going on or the next, to its last heating step, and none where nothing heats",
+        [_why._first_run([bool(k) for k in p]) for p in ([1, 1, 0, 1], [0, 1, 1], [0, 0], [0, 1, 0])]
+        == [range(0, 2), range(1, 3), None, range(1, 2)], "")
 
 # The run's floor: only where a minimum rises most, and the worst added step.
 _why_ends = [_WHY_T0 + timedelta(minutes=15 * i) for i in range(1, 5)]
@@ -10910,18 +10911,22 @@ _why_ends_start = [t - timedelta(minutes=15) for t in _why_ends]
 (_why_j4, _why_s4) = _why_judge(_why_plan(9.0, [19, 16.9, 17.5, 17.8]), space=(0.0,) * 4)
 R.check("the run is taken out whole and once; the floor it is for is the step it adds most to, at that step's end, not the "
         "coldest; a run no minimum misses names none, a plan with no run is not judged",
-        _why_s1[0].tolist() == [0.0] * 4 and len(_why_s1) == 1 and (_why_j1["space"].start, _why_j1["space"].stop) == (1, 3)
+        _why_s1[0].tolist() == [0.0] * 4 and len(_why_s1) == 1 and _why_j1["space"].steps == range(1, 3)
         and _why_j1["space"].floor == {"zone": "house", "limit_c": 18.0, "without_c": 17.5, "at": _why_ends[2].isoformat()}
         and _why_j1["space"].rises == {("floor", "house"): 8.0, ("energy", ""): -5.0}
         and _why_j2["space"].floor is None is _why_j3["space"].floor and _why_j4 == {} and _why_s4 == [],
         f"{_why_j1} {_why_j2} {_why_j3} {_why_j4}")
+_why_fold = datetime(2026, 10, 25, 2, 45, tzinfo=_WhyZone("Europe/Stockholm"))
+R.check("the time of the missed minimum is the step's real end across the autumn clock change",
+        _why._missed_floor("house", _why_plan(1.0, [19] * 4), _why_plan(9.0, [17, 19, 19, 19]), [_why_fold] * 4, 0.25)["at"]
+        == "2026-10-25T02:00:00+01:00", "")
 _why_flat = _why_judge(_why.PlanScore(1.0, {("floor", "house"): 1.0}, {"house": (np.full(4, 19.0), np.full(4, 18.0))}),
                        kept=_why.PlanScore(1.0, {("floor", "house"): 1.0}, {"house": (np.full(4, 19.0), np.full(4, 18.0))}))[0]
 R.check("a minimum that costs nothing more without the run is not what the run is for", _why_flat["space"].floor is None, str(_why_flat))
 _why_codes = ["scheduled", "scheduled", "cheap_price", "scheduled"]
 R.check("only a judged run's unexplained steps are named for the later floor, and none without one",
-        _why.mark_later_floor(_why_codes, _why.RunWhy(1, 3, {}, _why_floor)) == ["scheduled", "later_floor", "cheap_price", "scheduled"]
-        and _why.mark_later_floor(_why_codes, _why.RunWhy(1, 3, {}, None)) == _why_codes == _why.mark_later_floor(_why_codes, None)
+        _why.mark_later_floor(_why_codes, _why.RunWhy(range(1, 3), {}, _why_floor)) == ["scheduled", "later_floor", "cheap_price", "scheduled"]
+        and _why.mark_later_floor(_why_codes, _why.RunWhy(range(1, 3), {}, None)) == _why_codes == _why.mark_later_floor(_why_codes, None)
         and _why_pay.REASON_LATER_FLOOR not in _why_pay.IDLE_REASONS, "")
 _why_dry = _why_plan(1.0, [19] * 4)
 R.check("a plan whose hot water owes nothing keeps its score; one that owes some prices it beside the objective",

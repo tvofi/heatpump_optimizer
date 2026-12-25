@@ -70,7 +70,7 @@ def _scenario(name: str) -> tuple[str, dict]:
     res = kept[-1]
     plan = {k: v for k, v in vars(res).items() if k not in (
         "space_reasons", "dhw_reasons", "solve_time_ms", "space_drivers", "run_why", "timestamps", "prices")}
-    why = {c: {"start": w.start, "stop": w.stop, "floor": w.floor,
+    why = {c: {"start": w.steps.start, "stop": w.steps.stop, "floor": w.floor,
                "rises": {":".join(k).rstrip(":"): round(v, 3) for k, v in w.rises.items()}}
            for c, w in getattr(res, "run_why", {}).items()}
     return name, {"plan": repr(sorted(plan.items())), "space_reasons": res.space_reasons, "dhw_reasons": res.dhw_reasons,
