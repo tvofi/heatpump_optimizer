@@ -94,7 +94,7 @@ Every one this change adds. None was added for one row of a test. The limits com
 
 ## Head
 
-31ab211e9e392043a730e54e0565affc665c9f37
+ece754ae17f00b46d90f04029485a7a207012a14
 
 ## Mutation proof
 
@@ -804,9 +804,10 @@ None of these comes from this change. Each is red on the base too, except where 
 - `tests/arch_score_head.py` and the end of `tests/entities.py` are killed for want of memory (15 GB). The cause measured for the first: `hub_solve_writes` passes 5 GB on batch D's tree and does not end, where main at 88b4b398 takes 115 s and 739 MB. The last part of `tests/entities.py` is therefore not run here; what ran before it is green but for the next line. A memory limit on that one metric would name it at once.
 - `tests/entities.py`, "the unpinned total may only fall": 1139 places against a cap of 779. The base has the same 1139.
 - `tests/harness_headers.py`: `qs_rules.py` reads the device rule as not done, on the base too, since the device's name fields became plain.
-- `tests/mutation_table.py`: one row for `entity.py` names a line batch D rewrote.
+- `tests/mutation_table.py`: the ledger held one row for a line of `entity.py` that batch D rewrote. The last commit deletes it.
 - `budget-raise-gate`: the spans that batch D takes out of `tests/features_frozen_budgets.json`. This change does not touch that file. The gate is the detector, and it is cheap; batch D's own review answers it.
 - Not run: `tests/stress.py`, `card_browser.mjs` (no card file changes), and the red history of the commits, which is read once before the merge.
+- `tests / mutation` at ece754ae17f0: red by construction on the 647 site(s) under `## Unpinned sites`; mutation-autofix pins killed sites after the push.
 
 ## Forward-carry
 
