@@ -3,3 +3,4 @@
 1798186171 CKPT claimed ciproxy-batchd1-66f87cfe-suites; comms initialised; starting checkout snapshot 48775e180b0e
 1798186355 CKPT checkout pinned at 66f87cfe; suite driver written; launching detached snapshot 12597589abde
 1798186748 CKPT suites finished; result published to ciproxy ref; verifying readback snapshot f9a79f703bf1
+1798186756 DONE finished: six feature suites rc=0, features_estimates.py absent at head; result on ciproxy ref 97122f42
