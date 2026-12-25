@@ -1,3 +1,4 @@
 1798217215 INIT r12-ciproxy-tb15-features
 1798217349 HB alive
 1798217352 CKPT setup: fetched origin, pinned origin/main, detaching at d731a13c snapshot 9e5baa82d2e4
+1798217401 HB waits for done-tb15
