@@ -1,4 +1,4 @@
-VERDICT: INCOMPLETE
+VERDICT: FAIL
 head=f2af59f1f91d7da1d55335eae35f699adf68cf78
 target=refs/heads/ciproxy/hf1111-f2af59f1-blocks
 main=638ef80fdb1f990188cb8d0341f410251e81b5bf
