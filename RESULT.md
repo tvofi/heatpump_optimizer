@@ -48,7 +48,7 @@ expected scripts:
 040-Refuse-a-bare-array-expansion-in-a-set-u-script rc=0 seconds=2
 041-Refuse-a-push-that-names-the-host-and-an-unregistered-pusher rc=0 seconds=39
 042-Render-the-sweep-template-and-the-policy-re-read-predicate rc=0 seconds=0
-043-Show-the-orchestrator-tick-deciding-its-own-fixtures NOT RUN YET
+043-Show-the-orchestrator-tick-deciding-its-own-fixtures rc=0 seconds=4
 044-Refuse-a-self-testing-seat-instrument-that-no-step-runs NOT RUN YET
 045-Show-the-review-strength-enumerator-deciding-its-own-fixtures NOT RUN YET
 046-Show-the-critical-path-and-flow-instruments-deciding-their-own-fixture NOT RUN YET
