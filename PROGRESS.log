@@ -10,3 +10,4 @@
 1798221145 CKPT visit per callable handed: D2 and 0b8e18b7 end, value 4; oracle and self-tests next snapshot 1c1adccced7f
 1798221379 HB self-test case written, red on the old engine
 1798221416 HB alive
+1798221667 CKPT committed 7b93bf2f; self-test, scoped gate and final measurements running snapshot fcebfdb96f80
