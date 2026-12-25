@@ -225,6 +225,38 @@
    "objects": false,
    "git": []
   },
+  "batch-build": {
+   "run_sha": "80c98abba069deda17f9755d3f262d9bdcda00bc8f154ca73c1b4101eeaed1df",
+   "files": [
+    "tests/throwaway_git.py",
+    "tools/audit/seat/batch_build.py",
+    "tools/audit/seat/batch_build_selftest.py",
+    "tools/audit/seat/proof_watch.py",
+    "tools/audit/seat/ref_privacy.py",
+    "tools/audit/seat/review_packet.py",
+    "tools/audit/seat/roster_lib.py",
+    "tools/audit/seat/topic_grammar.py",
+    "tools/audit/seat/unread.py"
+   ],
+   "probes": [
+    ".",
+    "config",
+    "driver.py",
+    "objects",
+    "refs",
+    "tests",
+    "tools",
+    "tools/audit",
+    "tools/audit/seat"
+   ],
+   "dirs": [
+    "tests",
+    "tools/audit/seat"
+   ],
+   "index": false,
+   "objects": false,
+   "git": []
+  },
   "beat-job-rows": {
    "run_sha": "277c2a90e900de88586526a82d6e3ca9ae9f278481064ce379d931a1d7e36364",
    "files": [
