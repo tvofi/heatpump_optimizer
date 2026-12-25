@@ -9,3 +9,5 @@
 1798179145 CKPT pinfast run still waiting snapshot eee2e63505ef
 1798179424 CKPT pinfast run still waiting snapshot 173b2f469fbf
 1798179568 CKPT pinfast run still waiting snapshot f50cc80cc48c
+1798179574 HALT ended the run 31111
+1798179578 DONE STOPPED: What you have left is covered elsewhere. Publish what you have, then claim the next job from the queue.
