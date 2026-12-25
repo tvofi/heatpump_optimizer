@@ -68,7 +68,9 @@ policy (its latch, its rate guard), and counted. A failure is latched and
 keeps the consumer armed, so the next off or unload tries again; it never
 raises into the caller. A Home Assistant stop runs no unload and restores
 nothing: the armed set stays on disk, and the first off or unload after the
-next start restores it.
+next start restores it. One pump is commanded there, by its own module: a
+heating circulation pump that only the tank stop holds is told to run
+(``circulation.async_stop``), which stays armed like any other write.
 """
 from __future__ import annotations
 
@@ -331,6 +333,11 @@ async def _landed(held: _Held, key: str) -> None:
     """Wait until no write is in flight on ``key``."""
     while marks := held.writing.get(key):
         await next(iter(marks)).wait()
+
+
+async def async_landed(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, key: str) -> None:
+    """Wait until no write by consumer ``key`` is in flight; it still arms and writes afterwards."""
+    await _landed(await _armed_record(hass, entry), key)
 
 
 async def async_close(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry) -> None:

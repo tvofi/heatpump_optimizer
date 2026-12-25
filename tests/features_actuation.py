@@ -7422,4 +7422,381 @@ R.check("D6-s1-84: a Home Assistant stop writes back none of the moved actuators
 R.check("D6-s1-84: Off after the next start on the same store writes back the values from before the first write",
         _rf_hs[3] == {}, f"{_rf_hs[3]}")
 
+R.section("R12-OWNER-CIRCULATION-PLANNING: behind a proven tank the space pump stands while the rooms are warm")
+
+import math as _ts_math  # noqa: E402
+import heatpump_optimizer as _ts_integ  # noqa: E402
+from heatpump_optimizer import rooms as _ts_rm  # noqa: E402
+from plants import _br_slab as _ts_group  # noqa: E402
+from datetime import date as _ts_date  # noqa: E402
+from harness import ha_setup_entry as _ts_setup  # noqa: E402
+from dataclasses import replace as _ts_replace  # noqa: E402
+from heatpump_optimizer import away as _ts_away  # noqa: E402
+from heatpump_optimizer import circulation as _ts_circ  # noqa: E402
+from heatpump_optimizer import coordinator as _ts_cm  # noqa: E402
+from heatpump_optimizer import off_restore as _ts_or  # noqa: E402
+from heatpump_optimizer import pump_schedule as _ts_ps  # noqa: E402
+from heatpump_optimizer.inputs import InputHealth as _TS_Health, InputReading as _TS_Reading  # noqa: E402
+from heatpump_optimizer.optimizer import OptimizationConfig as _TS_Cfg  # noqa: E402
+from heatpump_optimizer.rooms import RoomReading as _TS_Room  # noqa: E402
+from heatpump_optimizer.thermal_model import ThermalParameters as _TS_Params, ThermalState as _TS_State  # noqa: E402
+from homeassistant.const import EVENT_HOMEASSISTANT_STOP as _TS_STOP  # noqa: E402
+
+_TS_T0 = datetime(2026, 3, 10, 12, 0, tzinfo=UTC)
+_ts_warm = _ts_ps.TankHouse(True, [(24.0, 20.0), (22.0, 20.0)], 24.0, 21.5, 5.0, -_ts_math.inf, 70.0)
+_ts_none = _ts_ps.TankStop()
+
+
+def _ts_safe(fn):
+    """``fn`` whose raise is a wrong answer its check names, not the end of the script."""
+    def call(*args, **kw):
+        try:
+            return fn(*args, **kw)
+        except Exception as err:  # noqa: BLE001 - the check shows it
+            return repr(err)
+    return call
+
+
+@_ts_safe
+def _ts_after(minutes, holds, exercising=False, **changed):
+    was = _ts_ps.TankStop(holds, _TS_T0 - timedelta(minutes=minutes), exercising)
+    now = _ts_ps.tank_stop(_ts_replace(_ts_warm, **changed), was, _TS_T0)
+    return (now.holds, now.exercising, "kept" if now is was else "changed" if now.since == _TS_T0 else "?")
+
+
+_ts_begin = {
+    "at the top": {}, "0.1 K under it": {"rails": [(23.9, 20.0), (22.0, 20.0)]},
+    "a zone at the day's target": {"rails": [(24.0, 20.0), (21.5, 20.0)]}, "just over it": {"rails": [(24.0, 20.0), (21.51, 20.0)]}}
+_ts_begun = {k: _ts_ps.tank_stop(_ts_replace(_ts_warm, **v), _ts_none, _TS_T0) or _ts_ps.TankStop(None) for k, v in _ts_begin.items()}
+R.check("the tank stop begins with the warmest zone at the top of the band and every zone over the day's highest target",
+        {k: v.holds for k, v in _ts_begun.items()} == {
+            "at the top": True, "0.1 K under it": False, "a zone at the day's target": False, "just over it": True}
+        and _ts_begun["at the top"].since == _TS_T0 and _ts_begun["0.1 K under it"] is _ts_none, f"{_ts_begun}")
+_ts_mild = {"rails": [(22.0, 20.0), (21.6, 20.0)]}
+_ts_cool = {"rails": [(24.5, 20.0), (21.5, 20.0)]}
+_ts_wait = (_ts_after(60, True, **_ts_mild), _ts_after(60, True, **_ts_cool), _ts_after(29.9, True, **_ts_cool),
+            _ts_after(30, True, **_ts_cool), _ts_after(29.9, False), _ts_after(30, False))
+R.check("it holds until the coldest zone is back at that target, and its own changes wait 30 minutes",
+        _ts_wait == ((True, False, "kept"), (False, False, "changed"), (True, False, "kept"),
+                     (False, False, "changed"), (False, False, "kept"), (True, False, "changed")), f"{_ts_wait}")
+_TS_ENDS = {
+    "no proven tank, or the plan overridden": {"allowed": False}, "no zone read": {"rails": []}, "outdoor unread": {"outdoor_c": None},
+    "freezing": {"outdoor_c": -0.1}, "a zone near its floor": {"rails": [(24.0, 20.0), (22.0, 21.71)]},
+    "the fired store unread": {"fired_c": None}, "the fired store over the line": {"fired_c": 67.01}}
+_TS_STAYS = {"0 C outside": {"outdoor_c": 0.0}, "a zone at its margin": {"rails": [(24.0, 20.0), (22.0, 21.7)]},
+             "the fired store at the line": {"fired_c": 67.0}, "a lower ceiling's own line": {"fired_c": 57.0, "ceiling_c": 60.0}}
+_ts_ends = {k: (_ts_after(1, True, **v), _ts_after(1, False, True, **v), _ts_after(99, False, **v)) for k, v in _TS_ENDS.items()}
+_ts_stays = {k: _ts_after(1, True, **v) for k, v in _TS_STAYS.items()}
+R.check("each reason of the rail line ends a stand and an exercise at once and lets none begin; null control: at each limit it holds",
+        set(_ts_ends.values()) == {((False, False, "changed"), (False, False, "changed"), (False, False, "kept"))}
+        and set(_ts_stays.values()) == {(True, False, "kept")}, f"{_ts_ends} {_ts_stays}")
+_ts_day = (_ts_after(24 * 60 - 1, True), _ts_after(24 * 60, True), _ts_after(9.9, False, True), _ts_after(10, False, True),
+           _ts_after(9.9, False, True, **_ts_mild), _ts_after(10, False, True, **_ts_mild), _ts_after(5, False, True, **_ts_cool),
+           _ts_after(24 * 60, True, **_ts_cool))
+R.check("a stand of 24 h is broken for 10 minutes and goes on while the rooms stay warm",
+        _ts_day == ((True, False, "kept"), (False, True, "changed"), (False, True, "kept"), (True, False, "changed"),
+                    (False, True, "kept"), (True, False, "changed"), (False, False, "changed"), (False, False, "changed")), f"{_ts_day}")
+R.check("a clock set back leaves the age unknowable: no wait is counted from it",
+        (_ts_after(-60, False), _ts_after(-60, True, **_ts_cool)) == ((True, False, "changed"), (False, False, "changed"))
+        and _ts_after(0, False) == (False, False, "kept"), f"{_ts_after(-60, False)}")
+
+_ts_p = _TS_Params(mixing_valve_mode="manual", buffer_tank_volume=500.0)
+_ts_entered = {"buffer_tank_volume": 500.0}
+_ts_combi = _ts_replace(_ts_p, dhw_combi_tank_enabled=True, dhw_enabled=True)
+_ts_tank = {
+    "valve and tank": _ts_ps.tank_between(_ts_p, _ts_entered), "volume not entered": _ts_ps.tank_between(_ts_p, {}),
+    "no valve": _ts_ps.tank_between(_ts_replace(_ts_p, mixing_valve_mode="none"), _ts_entered),
+    "95 L": _ts_ps.tank_between(_ts_replace(_ts_p, buffer_tank_volume=95.0), {"buffer_tank_volume": 95.0}),
+    "100 L": _ts_ps.tank_between(_ts_replace(_ts_p, buffer_tank_volume=100.0), {"buffer_tank_volume": 100.0}),
+    "combi store": _ts_ps.tank_between(_ts_combi, _ts_entered), "zone groups": _ts_ps.tank_between(_ts_replace(_ts_p, zone_groups=(_ts_group,)), _ts_entered)}
+R.check("a tank is proven by a throttling valve and an entered volume of 100 L or more, never a combi store or zone groups",
+        _ts_combi.combi_tank_active and _ts_tank == {k: k in ("valve and tank", "100 L") for k in _ts_tank}, f"{_ts_tank}")
+
+
+def _ts_health(**read):
+    return _TS_Health({k: _TS_Reading(k, f"sensor.{k}", v, problem=None if v is not None else "unavailable") for k, v in read.items()})
+
+
+_ts_live = _ts_health(wood_tank_top_entity=71.0, buffer_tank_temp_entity=55.0)
+_ts_wood = _ts_replace(_ts_p, wood_tank_configured=True)
+_ts_fired = {
+    "no fire": _ts_ps.fired_store_c(_ts_p, {}, _ts_live, False), "fire into the buffer": _ts_ps.fired_store_c(_ts_p, {"wood_furnace_enabled": True}, _ts_live, False),
+    "fire into its tank": _ts_ps.fired_store_c(_ts_wood, {"wood_furnace_enabled": True}, _ts_live, False),
+    "outside source": _ts_ps.fired_store_c(_ts_p, {"wood_furnace_enabled": False, "external_heat_entity": "sensor.flue"}, _ts_live, False),
+    "detected": _ts_ps.fired_store_c(_ts_p, {"wood_furnace_enabled": False}, _ts_live, True),
+    "unread": _ts_ps.fired_store_c(_ts_wood, {"wood_furnace_enabled": True}, _ts_health(wood_tank_top_entity=None), False)}
+R.check("the tank line reads the store that a fire or an outside source warms: the wood tank's top, else the buffer; with neither, none",
+        _ts_fired == {"no fire": -_ts_math.inf, "fire into the buffer": 55.0, "fire into its tank": 71.0, "outside source": 55.0,
+                      "detected": 55.0, "unread": None}, f"{_ts_fired}")
+_ts_state = _TS_State(room_temperature=21.0, upper_floor_temperature=22.0, lower_floor_temperature=23.0)
+_ts_two = _ts_replace(_ts_p, two_zone_enabled=True)
+
+
+def _ts_zones(*read, params=_ts_two, listed=()):
+    seen = _ts_ps.read_zones(_ts_state, _ts_health(**dict.fromkeys(read, 1.0)), listed, params.two_floors)
+    return [t for t, _floor in _ts_ps.floor_rails(params, seen, (20.0,), listed)]
+
+
+_ts_rooms = [_TS_Room("sensor.a", 24.0), _TS_Room("sensor.b", 24.5, problem="stale")]
+_ts_seen = (_ts_zones("indoor_temp_entity", "lower_floor_temp_entity"), _ts_zones("indoor_temp_entity"), _ts_zones("lower_floor_temp_entity"), _ts_zones(),
+            _ts_zones(params=_ts_p, listed=_ts_rooms), _ts_zones(listed=_ts_rooms))
+R.check("the stop judges the zones a thermometer reads this cycle, and leaves the others out",
+        _ts_seen == ([21.0, 22.0, 23.0], [21.0, 22.0], [23.0], [], [21.0, 24.0], [24.0]), f"{_ts_seen}")
+_ts_asks = [_TS_Room("climate.a", 22.0, target_c=22.5, hvac_mode="heat"), _TS_Room("climate.b", 22.0, target_c=30.0, hvac_mode="off"),
+            _TS_Room("climate.c", 22.0, target_c=29.0, hvac_mode="heat", problem="stale"), _TS_Room("sensor.d", 22.0)]
+R.check("a listed room's own heating target counts, up to the top of the band; one that is off, stale or has none does not",
+        (_ts_rm.highest_target_c(_ts_asks, 24.0), _ts_rm.highest_target_c(_ts_asks, 22.0), _ts_rm.highest_target_c((), 24.0)) == (22.5, 22.0, -_ts_math.inf),
+        f"{_ts_rm.highest_target_c(_ts_asks, 24.0)}")
+
+_ts_cfg = _TS_Cfg(target_temp=21.0, min_temp=20.0, max_temp=24.0, comfort_temp_day=22.0, comfort_temp_night=20.5)
+
+
+@_ts_safe
+def _ts_band(back=None, active=True, now=_TS_T0, holidays=frozenset(), **fields):
+    state = _ts_away.AwayState(active=active, target_temperature=16.0, return_time=None if back is None else now + timedelta(hours=back), hours_until_return=back)
+    return _ts_away.delivered_band(_ts_replace(_ts_cfg, **fields), state, now, holidays)
+
+
+_ts_bands = {"home": _ts_band(active=False), "away": _ts_band(), "back in 10 h": _ts_band(10.0), "back in 90 h": _ts_band(90.0),
+             "night only ahead": _ts_band(active=False, now=_TS_T0.replace(hour=13), day_start_hour=12, day_end_hour=13),
+             "holiday": _ts_band(active=False, holidays=frozenset({_TS_T0.date(), _TS_T0.date() + timedelta(days=1)}), holiday_comfort_day=23.0, holiday_comfort_night=23.5)}
+R.check("the band is the solve's own over the next 24 h: its highest target, set back while away, and the configured one once a return is inside the plan",
+        _ts_bands == {"home": (24.0, 22.0), "away": (24.0, 16.0), "back in 10 h": (24.0, 22.0), "back in 90 h": (24.0, 16.0),
+                      "night only ahead": (24.0, 22.0), "holiday": (24.0, 23.5)}, f"{_ts_bands}")
+_ts_edge = [_ts_band(active=False, now=datetime(2026, 3, 10, 0, m, tzinfo=UTC), holidays=frozenset({_ts_date(2026, 3, 11)}), holiday_comfort_day=23.0, holiday_comfort_night=23.0)[-1] for m in (0, 15)]
+R.check("the 24 h end before the same instant of the next day", _ts_edge == [22.0, 23.0], f"{_ts_edge}")
+
+
+def _ts_coord(name, states=None, plan=1.0, **extra):
+    hass = FakeHass({"sensor.indoor": FakeState("24.0", unit="°C"), "sensor.outdoor": FakeState("5.0", unit="°C"),
+                     "switch.circ": FakeState("on"), "sensor.buffer": FakeState("80", unit="°C"), **(states or {})})
+    cfg = {"indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor", "space_circulation_pump_entity": "switch.circ",
+           "mixing_valve_mode": "manual", "buffer_tank_volume": 500.0, "target_temperature": 21.0, "min_temperature": 20.0, "max_temperature": 24.0, **extra}
+    coord = Coord(hass, FakeEntry(data={k: v for k, v in cfg.items() if v is not None}, entry_id=f"ts_{name}"))
+    coord._mode = "auto"
+    coord._optimization_result = SimpleNamespace(power_schedule=[plan] * 96, dhw_power_schedule=[0.0] * 96, optimal_setpoints=[21.0] * 96,
+                                                 room_temp_trajectory=[], timestamps=[_TS_T0 + timedelta(minutes=15 * i) for i in range(96)])
+    coord._current_action = {"heat_pump_on": plan > 0.05, "displace_value": 0.0}
+    coord._plan_is_stale = lambda *a, **k: False
+    return hass, coord
+
+
+async def _ts_pass(coord, minutes=0, before=None):
+    _ca_dt.freeze(_TS_T0 + timedelta(minutes=minutes))
+    try:
+        await coord._update_current_state()
+        if before is not None:
+            before()
+        await coord._async_drive_pumps()
+    finally:
+        _ca_dt.freeze(None)
+
+
+def _ts_play(name, states=None, before=None, plan=1.0, away_state=None, **extra):
+    hass, coord = _ts_coord(name, states, plan, **extra)
+    if away_state is not None:
+        coord._away_state = away_state
+    coord._ctx._current_state.room_temperature = coord._ctx._current_state.upper_floor_temperature = 24.0
+    _ca_run(_ts_pass(coord, before=None if before is None else (lambda: before(coord))))
+    return [svc for svc, entity in _rf_sent(hass) if entity == "switch.circ"], _ts_circ._standing(coord.entry).tank.holds
+
+
+def _ts_boost(coord):
+    _ts_cm.boost.held_for(coord).until["space"] = _TS_T0 + timedelta(hours=1)
+
+
+def _ts_fault(coord):
+    _ts_cm.fault_hold._latch(coord.entry).holding = True
+
+
+_TS_SAME = {
+    "volume not entered": dict(buffer_tank_volume=None), "no throttling valve": dict(mixing_valve_mode="none"), "95 L": dict(buffer_tank_volume=95.0),
+    "combi store": dict(dhw_combi_tank_enabled=True, dhw_enabled=True),
+    "0.1 K under the top": dict(states={"sensor.indoor": FakeState("23.9", unit="°C")}),
+    "freezing": dict(states={"sensor.outdoor": FakeState("-1.0", unit="°C")}), "outdoor lost": dict(states={"sensor.outdoor": FakeState("unavailable")}),
+    "zone lost": dict(states={"sensor.indoor": FakeState("unavailable")}), "comfort mode": dict(before=lambda c: setattr(c, "_mode", "comfort")),
+    "boost mode": dict(before=lambda c: setattr(c, "_mode", "boost")), "space boost": dict(before=_ts_boost), "fault held": dict(before=_ts_fault),
+    "no plan": dict(before=lambda c: setattr(c, "_optimization_result", None)),
+    "source under manual control": dict(before=lambda c: _ts_cm.hybrid_source.adopt(c, _ts_cm.hybrid_source.HybridFlags(manual=True)), hybrid_source_enabled=True),
+    "fire, tank over the line": dict(wood_furnace_enabled=True, buffer_tank_temp_entity="sensor.buffer"),
+    "fire, no tank thermometer": dict(wood_furnace_enabled=True), "outside heat detected": dict(before=lambda c: setattr(c, "_external_heat_active", True)), "a room near its floor": dict(
+        states={"sensor.r1": FakeState("20.2", unit="°C")}, room_temperature_entities=["sensor.r1"]),
+    "a room asking for more": dict(states={"climate.r1": FakeState("heat", attributes={"current_temperature": 22.0, "temperature": 23.0})}, room_temperature_entities=["climate.r1"])}
+_TS_STOPS = {
+    "plain": {}, "economy": dict(before=lambda c: setattr(c, "_mode", "economy")), "smart valve": dict(mixing_valve_mode="smart_write"),
+    "tank thermometer and no fire": dict(buffer_tank_temp_entity="sensor.buffer"),
+    "fire, tank under the line": dict(wood_furnace_enabled=True, buffer_tank_temp_entity="sensor.buffer", states={"sensor.buffer": FakeState("66", unit="°C")}),
+    "curve range from 0": dict(ecl110_displace_min=0.0), "two floors, the lower unread": dict(two_zone_mode="on"),
+    "a room warm enough": dict(states={"climate.r1": FakeState("heat", attributes={"current_temperature": 22.0, "temperature": 21.0})}, room_temperature_entities=["climate.r1"])}
+_ts_same = {k: _ts_play(f"same_{i}", **v) for i, (k, v) in enumerate(_TS_SAME.items())}
+_ts_stop = {k: _ts_play(f"stop_{i}", **v) for i, (k, v) in enumerate(_TS_STOPS.items())}
+R.check("behind a proven tank the pump is told to stop with a zone at the top, planned heat or not",
+        set(map(str, _ts_stop.values())) == {str((["turn_off"], True))}, f"{_ts_stop}")
+R.check("null control: every row that stays as today tells the pump to run, and records no stop",
+        set(map(str, _ts_same.values())) == {str((["turn_on"], False))}, f"{ {k: v for k, v in _ts_same.items() if v != (['turn_on'], False)} }")
+_ts_nopump = _ts_coord("no_pump", space_circulation_pump_entity=None)
+_ca_run(_ts_pass(_ts_nopump[1]))
+R.check("null control: without a pump entity nothing is written and nothing is remembered",
+        _ts_nopump[0].services.calls == [] and _ts_circ._standing(_ts_nopump[1].entry).tank == _ts_none, f"{_ts_nopump[0].services.calls}")
+
+_ts_home_soon = _ts_away.AwayState(active=True, target_temperature=16.0, return_time=_TS_T0 + timedelta(hours=10), hours_until_return=10.0)
+_ts_gone = _ts_replace(_ts_home_soon, return_time=None, hours_until_return=None)
+_ts_between = {"states": {"sensor.indoor": FakeState("20.8", unit="°C")}, "max_temperature": 20.8}
+_ts_trip = {k: _ts_play(f"away_{k}", away_state=v, **_ts_between) for k, v in (("home soon", _ts_home_soon), ("gone", _ts_gone))}
+R.check("away with a return inside 24 h: a room between the away target and the configured one is heated for the return, never held; "
+        "with no return in the plan it is held", _ts_trip == {"home soon": (["turn_on"], False), "gone": (["turn_off"], True)}, f"{_ts_trip}")
+
+@_ts_safe
+def _ts_follows(hour, displace=0.0, dt_hours=1.0, stamps=True):
+    plan = SimpleNamespace(power_schedule=[0.0, 0.0, 0.0, 1.0, 0.0, 0.0], dhw_power_schedule=[0.0] * 6,
+                           timestamps=[_TS_T0 + timedelta(hours=h) for h in range(6)] if stamps else [])
+    return _ts_ps.space_pump_follows(plan, {"displace_value": displace}, _TS_T0 + timedelta(hours=hour), dt_hours, [(22.0, 20.0)], 5.0)[0]
+
+
+_ts_steps = ([_ts_follows(h) for h in (-1, 0, 1, 2, 3, 3.9, 4, 9)], _ts_follows(3, stamps=False), _ts_follows(0.0, dt_hours=0.0),
+             [_ts_follows(0, d) for d in (0.01, 0.011, -0.011)])
+R.check("today's answer reads the plan's step at now and the one after it, and a curve that is driven by more than 0.01 K",
+        _ts_steps == ([False, False, False, True, True, True, False, False], False, False, [False, True, True]), f"{_ts_steps}")
+
+_ts_grid = []
+for _ts_heat in (False, True):
+    for _ts_out in (-1.0, 5.0):
+        for _ts_t in (20.1, 22.0, 24.0):
+            for _ts_vol in (None, 500.0):
+                _ts_h, _ts_c = _ts_coord(f"grid_{_ts_heat}{_ts_out}{_ts_t}{_ts_vol}", {
+                    "sensor.indoor": FakeState(str(_ts_t), unit="°C"), "sensor.outdoor": FakeState(str(_ts_out), unit="°C")}, 1.0 if _ts_heat else 0.0, buffer_tank_volume=_ts_vol)
+                _ca_run(_ts_pass(_ts_c))
+                _ts_today = _ts_heat or _ts_out < 0.0 or _ts_t < 20.3
+                _ts_grid.append((_ts_today, _rf_sent(_ts_h)[-1][0] == "turn_on", _ts_vol, _ts_t, _ts_out, _ts_circ._standing(_ts_c.entry).alone))
+R.check("the new stop only adds a stop: wherever today's rule stops the pump the command is stop, and without the entered volume the two agree",
+        len(_ts_grid) == 24 and not any(on and not today for today, on, *_rest in _ts_grid)
+        and all(on == today for today, on, vol, *_rest in _ts_grid if vol is None)
+        and [row[3:] for row in _ts_grid if row[0] != row[1]] == [(24.0, 5.0, True)]
+        and [row[-1] for row in _ts_grid if not row[0]] == [False] * sum(not row[0] for row in _ts_grid), f"{_ts_grid}")
+
+
+async def _ts_let_go(how):
+    """A stand, then ``how`` lets the pump go for a day, then a warm heating pass 5 K colder than the top."""
+    hass, coord = _ts_coord(f"let_go_{how}")
+    await _ts_pass(coord)
+    held = _ts_circ._standing(coord.entry).tank.holds
+    hass.states.set("switch.circ", FakeState("off"))
+    hass.states.set("sensor.indoor", FakeState("22.0", unit="°C"))
+    if how == "off":
+        await _ts_or.async_restore(hass, coord.entry, coord._ctx._config, "mode_off")
+    elif how == "stale":
+        coord._plan_is_stale = lambda *a, **k: True
+        await _ts_or.async_cycle(hass, coord.entry, coord._ctx._config, off=False, stale=True)
+    elif how == "cooling":
+        await _ts_or.async_cycle(hass, coord.entry, coord._ctx._config, off=False, stale=False, cooling=True)
+    elif how == "failed restore":
+        coord._mode = "off"
+        await _ts_pass(coord, 24 * 60)
+        coord._mode = "auto"
+    gone = _ts_circ._standing(coord.entry)
+    after = gone.tank, gone.alone
+    coord._plan_is_stale = lambda *a, **k: False
+    await _ts_pass(coord, 24 * 60 + 5)
+    return held, after == (_ts_none, False), _rf_sent(hass)[-1][0]
+
+
+_ts_gone_by = {how: _ca_run(_ts_let_go(how)) for how in ("off", "stale", "cooling", "failed restore", "never")}
+R.check("the stop is forgotten when the pump is handed back: Off, a stale plan, a day of cooling, an Off whose restore wrote nothing",
+        {k: v for k, v in _ts_gone_by.items() if k != "never"} == dict.fromkeys(("off", "stale", "cooling", "failed restore"), (True, True, "turn_on")), f"{_ts_gone_by}")
+R.check("null control: a stop that nobody handed back is there the next day", _ts_gone_by["never"][:2] == (True, False), f"{_ts_gone_by['never']}")
+
+
+async def _ts_shut(held, racing=False):
+    hass, coord = _ts_coord(f"shut_{held}_{racing}", plan=1.0 if held else 0.0)
+    _ts_circ.async_setup(hass, coord.entry, coord._ctx._config)
+    closing, real, gate = [], hass.services.async_call, _asyncio.Event()
+
+    async def call(domain, service, data=None, **kw):
+        if racing and service == "turn_off":
+            await gate.wait()
+        closing.append((service, _ts_or._RECORDS[coord.entry].closing))
+        return await real(domain, service, data, **kw)
+    hass.services.async_call = call
+    going = _asyncio.ensure_future(_ts_pass(coord))
+    if racing:
+        for _ in range(2000):
+            if _ts_or._RECORDS.get(coord.entry) and _ts_or._RECORDS[coord.entry].writing:
+                break
+            await _asyncio.sleep(0)
+    else:
+        await going
+    ends = _asyncio.ensure_future(hass.bus.listeners_for(_TS_STOP)[-1](None))
+    for _ in range(5):
+        await _asyncio.sleep(0)
+    beside = _asyncio.ensure_future(_ts_pass(coord, 1))
+    await _asyncio.sleep(0)
+    gate.set()
+    await going
+    await ends
+    await beside
+    late = len(closing)
+    await _ts_pass(coord, 45)
+    return closing[:late], len(closing) - late, _ts_or._RECORDS[coord.entry].closing, sorted(_ts_or._RECORDS[coord.entry].armed)
+
+
+_ts_shuts = {k: _ca_run(_ts_shut(*k)) for k in ((True, False), (True, True), (False, False))}
+R.check("when Home Assistant stops, a pump only the tank stop holds is told to run before arming closes, after a write in flight, "
+        "stays armed for the next start, and no later pass commands it",
+        [(calls[-1], {c for c in calls[:-1]}, *rest) for calls, *rest in (_ts_shuts[True, False], _ts_shuts[True, True])]
+        == [(("turn_on", False), {("turn_off", False)}, 0, True, ["circulation_space"])] * 2, f"{_ts_shuts}")
+R.check("null control: a pump today's own rule has stopped is left as it is, and nothing is closed",
+        _ts_shuts[False, False][0] == [("turn_off", False)] and _ts_shuts[False, False][2] is False, f"{_ts_shuts[False, False]}")
+
+
+async def _ts_set_up(**extra):
+    hour = _ca_dt.now().replace(minute=0, second=0, microsecond=0)
+    hass = FakeHass({"switch.circ": FakeState("on"), "sensor.prices": FakeState("0.5", attributes={"raw_today": [
+        {"start": (hour + timedelta(hours=h)).isoformat(), "end": (hour + timedelta(hours=h + 1)).isoformat(), "value": 0.5} for h in range(48)]})})
+    await _ts_setup(_ts_integ, hass, FakeEntry(data={**_LC_DATA, **extra}, entry_id=f"ts_set_up_{len(extra)}"))
+    return {fn.__module__.rpartition(".")[2] for fn in hass.bus.listeners_for(_TS_STOP)}
+
+
+_ts_hears = [_ca_run(_ts_set_up(space_circulation_pump_entity="switch.circ")), _ca_run(_ts_set_up())]
+R.check("the integration's setup listens for that stop where there is a space pump, and nowhere else",
+        _ts_hears[1] == set(_ts_hears[1]) and set(_ts_hears[0]) - set(_ts_hears[1]) == {"circulation"}, f"{_ts_hears}")
+_ts_bare = FakeHass({})
+_ts_circ.async_setup(_ts_bare, FakeEntry(data={}, entry_id="ts_bare"), {})
+R.check("null control: an install without a space pump listens for no stop", _ts_bare.bus.listeners == [], f"{_ts_bare.bus.listeners}")
+
+
+def _ts_flows(name, readings, **extra):
+    hass, coord = _ts_coord(name, **extra)
+    out = []
+    for value, minute in readings:
+        hass.states.set("switch.circ", FakeState(value, last_updated=_TS_T0 + timedelta(minutes=minute)))
+        _ts_circ.observe_flow(coord, hass, coord._ctx._config, coord._ctx._thermal_params)
+        out.append(_ts_circ.flow_of(coord))
+    return out
+
+
+_TS_READS = [("on", 0), ("on", 0), ("off", 5), ("off", 5), ("off", 9), ("on", 12), ("on", 12), ("on", 15), ("unavailable", 20), ("unavailable", 20), ("on", 21), ("on", 21)]
+_ts_told = _ts_flows("flows", _TS_READS)
+R.check("the learners hear nothing while the pump ran all through, still where it stood, mixed where it changed, was not read, or was off and on between two reads",
+        _ts_told == ["mixed", None, "mixed", "still", "mixed", "mixed", None, "mixed", "mixed", "mixed", "mixed", None], f"{_ts_told}")
+_ts_asis = {k: _ts_flows(f"flows_{i}", _TS_READS, **v) for i, (k, v) in enumerate({
+    "no pump entity": dict(space_circulation_pump_entity=None), "no throttling valve": dict(mixing_valve_mode="none"), "volume not entered": dict(buffer_tank_volume=None),
+    "95 L": dict(buffer_tank_volume=95.0), "combi store": dict(dhw_combi_tank_enabled=True, dhw_enabled=True)}.items())}
+R.check("null control: in every row that stays as today they hear nothing, whatever the pump does",
+        set(map(str, _ts_asis.values())) == {str([None] * len(_TS_READS))} and _ts_circ.flow_of(_ts_coord) is None, f"{_ts_asis}")
+
+
+async def _ts_asked(pump, tripped=False, **extra):
+    hass, coord = _ts_coord(f"asked_{pump}_{tripped}_{len(extra)}", **extra)
+    hass.states.set("switch.circ", FakeState(pump, last_updated=_TS_T0 - timedelta(hours=3)))
+    for minutes in (0, 15):
+        await _ts_pass(coord, minutes)
+        hass.states.set("switch.circ", FakeState(pump, last_updated=_TS_T0 - timedelta(hours=3)))
+    coord._vent_cusum.tripped = tripped
+    return coord._learning_frozen("indoor_temp_entity")
+
+
+_ts_answers = [_ca_run(_ts_asked(*a, **k)) for a, k in ((("off",), {}), (("off", True), {}), (("on", True), {}), (("on",), {}), (("off",), dict(buffer_tank_volume=None)))]
+R.check("a learner of the room is refused while the pump stands, ahead of an open window, so the window detector is not fed; null control: with it running, or no proven tank, it is not",
+        _ts_answers == ["space_pump_still", "space_pump_still", "ventilation", None, None], f"{_ts_answers}")
+
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))

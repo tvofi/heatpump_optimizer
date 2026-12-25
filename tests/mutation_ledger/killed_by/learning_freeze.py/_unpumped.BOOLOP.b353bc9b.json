@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/learning_freeze.py:_unpumped BOOLOP b353bc9b",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    if facts.space_pump == PUMP_MIXED and (sample in _PUMPED_KINDS or sample is Sample.STORE):",
+  "reason": "Measured by the fixer on the span \"R12-OWNER-CIRCULATION-PLANNING\" of tests/features_actuation.py, run alone on a mutated copy: BOOLOP (`if facts.space_pump == PUMP_MIXED or (sample in _PUMPED_KINDS or sample is Sample.STORE):`) took it from no failed check to at least one."
+}

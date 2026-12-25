@@ -720,10 +720,15 @@ Everything here is inert until configured or until evidence exists:
 - **Circulation pumps** (opt-in): a VVC loop pump runs only around your demand
   frames, with a lead (default 20 minutes) so the loop is hot when they open;
   with hot water off or no frames it is left on.
-  The space circulation pump pauses only in provably idle, warm slots, and is
-  forced on whenever heat is planned, the heat curve is being driven, any room
-  is within 0.3 °C of the floor the plan currently holds (your minimum, or a
-  lower away or holiday setback while one applies), or it is freezing outside.
+  The space circulation pump pauses in provably idle, warm slots: no heat is
+  planned and the heat curve is not being driven. Behind a mixing valve with an
+  entered buffer tank of 100 litres or more that does not also make the hot
+  water, it also pauses while the rooms are warm, whatever is planned: from the
+  top of the comfort band until any room is back at the day's highest target, so
+  the heat stays in the tank. It is forced on whenever any room is within 0.3 °C
+  of the floor the plan currently holds (your minimum, or a lower away or
+  holiday setback while one applies), or it is freezing outside. While it stands
+  behind such a tank, the learners that read the rooms wait.
 
 ### Sharing the compressor
 
