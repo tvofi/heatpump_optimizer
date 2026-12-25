@@ -3,3 +3,5 @@
 1798168291 CKPT pinfast shard 7/7 running, waiting snapshot 2d0a59fc8070
 1798168571 CKPT pinfast shard 7/7 running, waiting snapshot 89a1ccd25a5c
 1798168582 CKPT STOP received: publishing RESULT as it stands snapshot 5a2288f8d4e7
+1798168585 HALT ended the run 32123
+1798168589 DONE STOPPED: Your sites are taken over at the new head. After publishing, claim the next job from the queue.
