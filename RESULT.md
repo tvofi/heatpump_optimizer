@@ -84,7 +84,7 @@ expected scripts:
 076-Show-the-ref-pruner-refusing-its-own-fixtures rc=0 seconds=2
 077-Show-the-round-closeout-refusing-its-own-fixtures rc=0 seconds=1
 078-Show-the-programme-pulse-refusing-its-own-fixtures rc=0 seconds=1
-079-Show-the-record-row-generator-refusing-its-own-fixtures NOT RUN YET
+079-Show-the-record-row-generator-refusing-its-own-fixtures rc=0 seconds=0
 080-Show-the-workflow-read-runner-refusing-its-own-fixtures NOT RUN YET
 081-Show-the-resume-renderer-refusing-its-own-fixtures NOT RUN YET
 082-Show-the-review-packet-refusing-its-own-fixtures NOT RUN YET
