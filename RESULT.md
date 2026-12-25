@@ -7,7 +7,7 @@ state=partial
 written=30
 survivors=0
 
-45 site(s): 31 killed, 14 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 62 min on 4 workers.
+45 site(s): 31 killed, 14 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 65 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/diagnosis.py:71 GUARD_OFF -- killed by tests/features_surface.py: the diagnosis reads the first group, where the indoor sensor is, not the house's mean
 pinned   custom_components/heatpump_optimizer/ledger.py:303 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
@@ -51,9 +51,9 @@ OPEN custom_components/heatpump_optimizer/zone_groups.py:417 RETURN_DEL -- table
 OPEN custom_components/heatpump_optimizer/zone_groups.py:463 CLAMP_DROP -- table's own verdict: killed by tests/features_surface.py; crash: {'tests/features_surface.py': 'IndexError AT THE MUTATED LINE, to be read: IndexError: index 1 is out of bounds for axis 2 with size 1'}; time limit: none; cannot judge: ['tests/entities.py']; not run: 33 
 OPEN custom_components/heatpump_optimizer/zone_physics.py:134 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
 OPEN custom_components/heatpump_optimizer/zone_physics.py:177 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
-OPEN custom_components/heatpump_optimizer/zone_physics.py:216 GUARD_OFF -- table's own verdict: killed by tests/features_model.py; crash: {'tests/features_model.py': 'TypeError: cannot unpack non-iterable NoneType object'}; time limit: none; cannot judge: ['tests/entities.py']; not run: 33 
-OPEN custom_components/heatpump_optimizer/zone_physics.py:246 GUARD_OFF -- table's own verdict: killed by tests/features_model.py; crash: {'tests/features_model.py': 'ZeroDivisionError: division by zero'}; time limit: none; cannot judge: ['tests/entities.py']; not run: 33 
-OPEN custom_components/heatpump_optimizer/zone_physics.py:273 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
+OPEN custom_components/heatpump_optimizer/zone_physics.py:216 GUARD_OFF -- table's own verdict: killed by tests/features_model.py; crash: {'tests/features_model.py': 'TypeError: cannot unpack non-iterable NoneType object', 'tests/features_surface.py': 'TypeError: cannot unpack non-iterable NoneType object'}; time limit: none; cannot judge: ['tests/entities.py']; not run: 32 
+OPEN custom_components/heatpump_optimizer/zone_physics.py:246 GUARD_OFF -- table's own verdict: killed by tests/features_model.py; crash: {'tests/features_model.py': 'ZeroDivisionError: division by zero', 'tests/features_surface.py': "TypeError: unsupported operand type(s) for -: 'float' and 'NoneType'"}; time limit: none; cannot judge: ['tests/entities.py']; not run: 32 
+OPEN custom_components/heatpump_optimizer/zone_physics.py:273 GUARD_OFF -- table's own verdict: killed by tests/features_model.py; crash: {'tests/features_model.py': 'IndexError: too many indices for array: array is 0-dimensional, but 1 were indexed'}; time limit: none; cannot judge: ['tests/entities.py']; not run: 33 
 
-still running: custom_components/heatpump_optimizer/zone_physics.py:134 CLAMP_DROP tests/features_model.py for 4 min; custom_components/heatpump_optimizer/zone_physics.py:177 CLAMP_DROP tests/features_model.py for 2 min; custom_components/heatpump_optimizer/zone_physics.py:216 GUARD_OFF tests/features_surface.py for 1 min; custom_components/heatpump_optimizer/zone_physics.py:246 GUARD_OFF tests/features_surface.py for 1 min
+still running: custom_components/heatpump_optimizer/zone_physics.py:134 CLAMP_DROP tests/features_model.py for 6 min; custom_components/heatpump_optimizer/zone_physics.py:177 CLAMP_DROP tests/features_model.py for 5 min; custom_components/heatpump_optimizer/zone_physics.py:273 GUARD_OFF tests/features_surface.py for 0 min; custom_components/heatpump_optimizer/process_plant.py:222 CMP_BOUND tests/features.py for 0 min
 VERDICT: INCOMPLETE

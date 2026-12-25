@@ -553,7 +553,8 @@
    "new": "if False:",
    "passed": [],
    "crash": {
-    "tests/features_model.py": "TypeError: cannot unpack non-iterable NoneType object"
+    "tests/features_model.py": "TypeError: cannot unpack non-iterable NoneType object",
+    "tests/features_surface.py": "TypeError: cannot unpack non-iterable NoneType object"
    },
    "timed_out": [],
    "cannot_judge": [
@@ -582,7 +583,6 @@
     "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/harness_headers.py",
@@ -603,7 +603,8 @@
    "new": "if False:",
    "passed": [],
    "crash": {
-    "tests/features_model.py": "ZeroDivisionError: division by zero"
+    "tests/features_model.py": "ZeroDivisionError: division by zero",
+    "tests/features_surface.py": "TypeError: unsupported operand type(s) for -: 'float' and 'NoneType'"
    },
    "timed_out": [],
    "cannot_judge": [
@@ -632,7 +633,6 @@
     "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/harness_headers.py",
@@ -652,13 +652,15 @@
    "anchor": "custom_components/heatpump_optimizer/zone_physics.py:_free_heat GUARD_OFF 02e95a11",
    "new": "if False:",
    "passed": [],
-   "crash": {},
+   "crash": {
+    "tests/features_model.py": "IndexError: too many indices for array: array is 0-dimensional, but 1 were indexed"
+   },
    "timed_out": [],
    "cannot_judge": [
     "tests/entities.py"
    ],
    "why": "",
-   "table_says": "undecided",
+   "table_says": "killed by tests/features_model.py",
    "not_run": [
     "tests/arch_score_head.py",
     "tests/assistant.py",
@@ -679,7 +681,6 @@
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
