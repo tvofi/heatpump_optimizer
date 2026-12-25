@@ -49905,6 +49905,10 @@ R.check(
 # on the GITHUB_TOKEN bucket, with every other check green (the reviewer's
 # mutants M1-yaml and Y1). Both spellings of the `.claude` / `tools` arm count.
 # This reads the job text, so it pins the artifact the runner executes.
+# `--record` and `--sunset` name `window.json` in every event. The histogram
+# takes its file name from the window step, because the weekly window is another
+# window and two in one file evict each other (#4605); which name it takes in
+# which event is executed by the "which window each reader takes" check below.
 import re as _re_wc
 _WC_JOB = _workflow_job(
     Path(".github/workflows/governance.yml").read_text(), "record")
@@ -49922,22 +49926,24 @@ R.check(
     "--sunset once per `.claude`/`tools` arm). A pattern that matched nothing "
     "would make the next check vacuously true",
 )
-_WC_FILES = {tuple(f) for v in _WC_SEEN.values() for f in v}
+_WC_FILES = {k: {tuple(f) for f in v} for k, v in _WC_SEEN.items()}
 R.check(
-    "every record-job invocation of --record, --stats and --sunset passes the same --window-cache file",
-    bool(_WC_SEEN) and _WC_FILES == {('"$RUNNER_TEMP/window.json"',)},
-    f"distinct --window-cache arguments per invocation: {sorted(_WC_FILES)}. "
-    "An invocation without it walks the window itself (834 calls against 370 "
-    "in `record_api_calls.sh`); two different files would share nothing",
+    "--record and --sunset name window.json, and --stats the window step's file, in every record-job invocation",
+    _WC_FILES == {"record": {('"$RUNNER_TEMP/window.json"',)},
+                  "sunset": {('"$RUNNER_TEMP/window.json"',)},
+                  "stats": {('"$RUNNER_TEMP/$CACHE"',)}},
+    f"--window-cache arguments per mode: {_WC_FILES}. An invocation without it "
+    "walks the window itself (834 calls against 370 in `record_api_calls.sh`), "
+    "and `--sunset` over another file than `--record`'s shares nothing with it",
 )
 
 # R10-RECORD-API-O1 (dev/audit/rca/ratelimit-recur.md section 5): the two
 # O(window) readers of the GITHUB_TOKEN bucket on every push to main, measured
 # and bounded where the runner reads them. Three properties, each read from the
 # artifact that runs: Nightly's enumerate step prints its own spend (M0's pair,
-# carry 2); the record job's push arm reads `--record` alone, the histogram,
-# filer and sunset running on the weekly schedule, a dispatch and the stamp
-# (decision O-1, carry 1), decided by the window step's own shell, executed
+# carry 2); the record job's push arm reads `--record` alone, the histogram
+# and sunset running on the weekly schedule, a dispatch and the stamp, the
+# filer on the first two (decision O-1, carry 1; #4605), decided by the window step's own shell, executed
 # here; and the burst replay counts demand as record + enumerate + rest.
 import subprocess as _sp_o1
 import tempfile as _tf_o1
@@ -49989,7 +49995,7 @@ R.check(
 )
 
 
-def _o1_window(event: str, rev: str, root: str) -> dict:
+def _o1_window(event: str, rev: str, root: str, check: bool = True) -> dict:
     step = next(s for s in _O1_RSTEPS if s.startswith("name: Choose the window"))
     body = step.split("run: |\n", 1)[1]
     script = "\n".join(l[10:] for l in body.splitlines() if l.startswith("          ") or not l.strip())
@@ -49997,9 +50003,48 @@ def _o1_window(event: str, rev: str, root: str) -> dict:
     out.write_text("")
     env = throwaway_git_env()
     _sp_o1.run(["git", "checkout", "-q", "--detach", rev], cwd=root, check=True, env=env)
-    _sp_o1.run([*_GHA_RUN, script], cwd=root, check=True, capture_output=True,
+    _sp_o1.run([*_GHA_RUN, script], cwd=root, check=check, capture_output=True,
                env={**env, "EVENT": event, "GITHUB_OUTPUT": str(out)})
     return dict(l.split("=", 1) for l in out.read_text().splitlines() if "=" in l)
+
+
+def _o1_readers(outputs: dict, home: str) -> "list[tuple]":
+    """Every window reader the job runs under these window-step outputs, as
+    (tool, mode, since, cache file), by running the steps' own shell with a
+    `node` that only logs its arguments. `home` is where the tools live."""
+    def fill(text: str) -> str:
+        return _re.sub(r"\$\{\{ steps\.window\.outputs\.(\w+) \}\}",
+                       lambda m: outputs.get(m.group(1), ""), text)
+
+    seen = []
+    with _tf_o1.TemporaryDirectory() as td:
+        log, bindir = Path(td, "log"), Path(td, "bin")
+        bindir.mkdir()
+        (bindir / "node").write_text('#!/bin/bash\n(IFS=$\'\\t\'; echo "$*") >> "$NODE_LOG"\n')
+        (bindir / "node").chmod(0o755)
+        Path(td, "T").mkdir()
+        Path(td, home).mkdir(parents=True)
+        for tool in ("policy_lint.mjs", "friction_issues.mjs"):
+            Path(td, home, tool).write_text("")
+        for step in _O1_RSTEPS:
+            if "--window-cache" not in step and "--stats-file" not in step:
+                continue
+            if not _gh_eval(_o1_if(step) or "True", {f"steps.window.outputs.{k}": outputs.get(k, "")
+                                                    for k in _re.findall(r"steps\.window\.outputs\.(\w+)", _o1_if(step))}):
+                continue
+            env = {k: fill(v) for k, v in _re.findall(r"^          (\w+): (.*)$", step, _re.M)}
+            run = step.split("\n        run: ", 1)[1]
+            if run.startswith("|\n"):
+                run = "\n".join(l[10:] for l in run.splitlines()[1:] if l.startswith("          "))
+            else:
+                run = run.splitlines()[0]
+            log.write_text("")
+            _sp_o1.run([*_GHA_RUN, fill(run)], cwd=td, check=True, capture_output=True,
+                       env=_stub_path_env(bindir, **{**env, "RUNNER_TEMP": "T", "NODE_LOG": str(log)}))
+            for argv in (l.split("\t") for l in log.read_text().splitlines()):
+                got = {k: argv[argv.index(k) + 1] if k in argv else "" for k in ("--since", "--window-cache")}
+                seen.append((argv[0], argv[1], got["--since"], got["--window-cache"]))
+    return seen
 
 
 with _tf_o1.TemporaryDirectory() as _o1_td:
@@ -50009,6 +50054,16 @@ with _tf_o1.TemporaryDirectory() as _o1_td:
         return _sp_o1.run(["git", *a], cwd=_o1_td, check=True, env=_o1_env,
                           capture_output=True, text=True).stdout.strip()
 
+    # `--window` runs on the real clock: a commit from January is before the
+    # weekly start on any day, and every later one here is inside the week.
+    _o1_env["GIT_COMMITTER_DATE"] = "2026-01-01T07:00:00Z"
+    _o1_git("commit", "-q", "--allow-empty", "-m", "root")
+    _o1_git("commit", "-q", "--allow-empty", "-m", "the last one before the week")
+    del _o1_env["GIT_COMMITTER_DATE"]
+    _o1_week = _o1_git("rev-parse", "HEAD")
+    _o1_tool = Path(_o1_td, "tools/policy/friction_issues.mjs")
+    _o1_tool.parent.mkdir(parents=True)
+    _o1_tool.write_bytes(Path("tools/policy/friction_issues.mjs").read_bytes())
     Path(_o1_td, "VERSION").write_text("1.0.0\n")
     _o1_git("add", "VERSION"); _o1_git("commit", "-q", "-m", "release 1.0.0"); _o1_git("tag", "v1.0.0")
     _o1_git("commit", "-q", "--allow-empty", "-m", "a merge's work")
@@ -50018,6 +50073,8 @@ with _tf_o1.TemporaryDirectory() as _o1_td:
     _o1_stamp = _o1_git("rev-parse", "HEAD")
     _O1_SEEN = {(ev, which): _o1_window(ev, rev, _o1_td) for ev in ("push", "schedule", "workflow_dispatch")
                 for which, rev in (("plain", _o1_plain), ("stamp", _o1_stamp))}
+    _o1_tool.write_text("process.exit(1)\n")
+    _O1_NOWEEK = _o1_window("schedule", _o1_plain, _o1_td, check=False)
 _O1_WANT = {
     ("push", "plain"): ("false", "v1.0.0"), ("push", "stamp"): ("true", "v1.0.0"),
     ("schedule", "plain"): ("true", "v1.0.0"), ("schedule", "stamp"): ("true", "v1.0.1"),
@@ -50031,6 +50088,42 @@ R.check(
     "ordinary push reads --record alone (O-1); the stamp's own push reports the "
     "release it closes, so its window is the tag before the stamp, never the "
     "empty one its own tag opens",
+)
+R.check(
+    "a week that cannot be computed is an empty window, never the release's, and the disposition check still runs",
+    _O1_NOWEEK == {"since": "v1.0.0", "report": "true", "weekly": "true",
+                   "stats_cache": "window-week.json", "stats_since": ""},
+    f"window step outputs with a failing `--window`: {_O1_NOWEEK}. The filer refuses an "
+    "empty `--since`, so the lane reddens there; a failed window step would skip the "
+    "disposition check, and the release window would file over the wrong measurement",
+)
+# Which window each reader takes, per event. The weekly window belongs to the
+# histogram and the filer alone, and only where the filer runs; `--sunset` keeps
+# the window and the file `--record` wrote before it, which is what lets it
+# print `served by` for the commit-to-PR map: `readWindowCache` in
+# `policy_lint.mjs` serves a file only for the window that wrote it last.
+_O1_HOMES = ("tools/policy", ".claude/workflows")
+_O1_READS = {(k, h): _o1_readers(v, h) for k, v in _O1_SEEN.items() for h in _O1_HOMES}
+
+
+def _o1_reads_want(event: str, which: str, home: str) -> "list[tuple]":
+    since, (lint, filer) = _O1_WANT[(event, which)][1], (f"{home}/policy_lint.mjs", f"{home}/friction_issues.mjs")
+    record, sunset = ((lint, m, since, "T/window.json") for m in ("--record", "--sunset"))
+    if event != "push":
+        return [record, (lint, "--stats", _o1_week, "T/window-week.json"),
+                (filer, "--stats-file", _o1_week, ""), sunset]
+    return [record, (lint, "--stats", since, "T/window.json"), sunset] if which == "stamp" else [record]
+
+
+_O1_READS_BAD = {k: v for k, v in _O1_READS.items() if v != _o1_reads_want(*k[0], k[1])}
+R.check(
+    "which window each reader takes: the week for the histogram and the filer on the schedule and a dispatch, "
+    "the release for --record, --sunset and the stamp's histogram, and no filer on a push",
+    len(_O1_READS) == 12 and not _O1_READS_BAD,
+    f"(tool, mode, since, cache) differs from the rule at {_O1_READS_BAD}; the week starts at {_o1_week}. "
+    "A release window holds too few merges for an id that recurs across releases to "
+    "reach the threshold (#4605), and window-week.json reaching --record or --sunset, "
+    "or window.json the weekly histogram, evicts the walk the other two share",
 )
 with _tf_o1.TemporaryDirectory() as _o1_td:
     _o1_env = throwaway_git_init(_o1_td, "-q", "-b", "main")
