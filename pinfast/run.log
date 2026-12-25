@@ -50,3 +50,8 @@
 04:09:49 unchanged tests/boost_duration.py: rc=0 failed=0 1s traced
 04:09:49 unchanged tests/solar_alignment.py: rc=0 failed=0 1s traced
 04:09:49 unchanged tests/wood_advisor.py: rc=0 failed=0 1s traced
+04:10:17 unchanged tests/typing_ruler.py: rc=0 failed=0 28s traced
+04:10:38 unchanged tests/features_actuation.py: rc=0 failed=0 81s traced
+04:10:49 unchanged tests/features_dhw.py: rc=0 failed=0 74s traced
+04:10:55 harmless comment under tests/plan_view.py: LIVES 2s
+04:10:55 crash only custom_components/heatpump_optimizer/optimizer.py:5044 GUARD_OFF under tests/plan_view.py: ValueError: not enough values to unpack (expected 4, got 0)

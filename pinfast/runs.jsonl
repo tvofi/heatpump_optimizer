@@ -1,0 +1,8 @@
+{"site": "custom_components/heatpump_optimizer/optimizer.py:1109 GUARD_OFF", "driver": "tests/plan_view.py", "seconds": 2.5, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:908 GUARD_OFF", "driver": "tests/plan_view.py", "seconds": 2.5, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:996 CMP_BOUND", "driver": "tests/plan_view.py", "seconds": 2.5, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:1122 GUARD_OFF", "driver": "tests/plan_view.py", "seconds": 2.6, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:5507 GUARD_OFF", "driver": "tests/plan_view.py", "seconds": 2.4, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:5888 GUARD_OFF", "driver": "tests/plan_view.py", "seconds": 2.4, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:3857 GUARD_OFF", "driver": "tests/plan_view.py", "seconds": 2.6, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:5044 GUARD_OFF", "driver": "tests/plan_view.py", "seconds": 0.9, "verdict": "crash", "detail": "ValueError: not enough values to unpack (expected 4, got 0)", "rc": 1, "failed": 1, "ended_early": false}
