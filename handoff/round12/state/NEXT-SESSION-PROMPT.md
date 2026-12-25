@@ -44,6 +44,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R12-SEAM-actuation-release-F (stage handoff, branch `handoff/r12-fix-actuation-release-f`): `git fetch origin handoff/r12-fix-actuation-release-f && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SEAM-inputs-freshness-F (stage handoff, branch `handoff/r12-fix-inputs-freshness-f`): `git fetch origin handoff/r12-fix-inputs-freshness-f && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SEAM-structure-counters-F (stage in-progress, branch `handoff/seam-structure-counters-f`): `git fetch origin handoff/seam-structure-counters-f && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R12-GOV-inherited-red (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-GOV-ledger-tools (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-SEAM-modes-F (stage handoff, branch `handoff/r12-fix-modes-f-r3`): `git fetch origin handoff/r12-fix-modes-f-r3 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-MOVE-M4-OPTIONS-SCHEMA (stage handoff, branch `handoff/r12-move-m4-options-schema`): `git fetch origin handoff/r12-move-m4-options-schema && git worktree add --detach $SEAT/wt FETCH_HEAD`

@@ -257,7 +257,7 @@ gantt
 | R12-SEAM-inputs-freshness-F | CORE | 1 | handoff | #3774 | opus/opus | - | R12-SEAM-inputs-freshness-F (plan/r12 revision 14). |  |
 | R12-SEAM-structure-counters-F | D3 | 1 | in-progress | - | opus/opus | yes: owner approving review (policy, CODEOWNERS or workflow path) | R12-SEAM-structure-counters-F (plan/r12 revision 14). |  |
 | R12-SEAM-services-repairs-F | CORE | 1 | done | - | opus/opus | - | R12-SEAM-services-repairs-F (plan/r12 revision 14). |  |
-| R12-GOV-inherited-red | IN | 1 | not-started | - | opus/opus | - | R12-GOV-inherited-red (plan/r12, plan move of 2026-12-23, ADR-R12-048, narrowed by the review of b0e6e198). |  |
+| R12-GOV-inherited-red | IN | 1 | in-progress | - | opus/opus | - | R12-GOV-inherited-red (plan/r12, plan move of 2026-12-23, ADR-R12-048, narrowed by the review of b0e6e198). |  |
 | R12-GOV-merge-classes | C | 1 | not-started | #4546, #4645 | opus/opus | yes: owner approving review (policy, CODEOWNERS or workflow path) | R12-GOV-merge-classes (plan/r12, plan move of 2026-12-23, ADR-R12-048). |  |
 | R12-TEXT-act-wrong-first | DOCS | 1 | done | #4533 | opus/opus | - | R12-TEXT-act-wrong-first (plan/r12, plan move of 2026-12-23, ADR-R12-049). |  |
 | R12-TEXT-tools-stable | DOCS | 1 | not-started | - | opus/opus | - | R12-TEXT-tools-stable (plan/r12, plan move of 2026-12-23, ADR-R12-049). |  |
