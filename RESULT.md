@@ -4,7 +4,7 @@ VERDICT: INCOMPLETE
 
 head=c93f434dcd28eb1648255c480ecb4f4058f163a7
 main=88b4b39842505cf7c2b084d1c38ee3a5de9623ee
-ran=56 planned=147
+ran=57 planned=147
 
 ## Commands (name rc seconds)
 class_ratchet rc=0 seconds=66
@@ -63,7 +63,7 @@ st047-Render-the-sweep-template-and-the-policy rc=0 seconds=0
 st048-Show-the-orchestrator-tick-deciding-its rc=0 seconds=4
 st049-Refuse-a-self-testing-seat-instrument-th rc=0 seconds=0
 st050-Show-the-review-strength-enumerator-deci rc=0 seconds=6
-st051-Show-the-critical-path-and-flow-instrume NOT RUN
+st051-Show-the-critical-path-and-flow-instrume rc=0 seconds=1
 st052-Show-the-body-PATCH-refusing-its-own-fix NOT RUN
 st054-Show-the-regret-oracle-reading-its-plant NOT RUN
 st055-Show-the-self-tests-outside-tools-audit NOT RUN
