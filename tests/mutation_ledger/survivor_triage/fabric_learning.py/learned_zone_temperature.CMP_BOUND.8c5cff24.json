@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/fabric_learning.py:learned_zone_temperature CMP_BOUND 8c5cff24",
+  "old": "        return float(np.dot(air, used) / sum(used)) if sum(used) > 0.0 else float(\"nan\")",
+  "reason": "Equivalent (`>= 0.0`). The two differ where no weight is left, because no group read: the sum of the weights is then exactly 0.0 and so is the dot product, a numpy float, and 0.0 / 0.0 is NaN there, the value of the other arm. Measured: the zone-group sections of tests/features_model.py are green under the mutant.",
+  "verdict": "equivalent"
+}

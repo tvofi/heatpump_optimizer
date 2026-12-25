@@ -817,4 +817,143 @@ R.check(
     f"min {_k3_min} {_k3_cycles}",
 )
 
+R.section("R12-SEAM-actuation-lifecycle: a lost disinfection switch's repair goes once it reads a state again")
+import json as _al_json  # noqa: E402
+
+from homeassistant.helpers import storage as _al_disk  # noqa: E402
+from plants import _LC_DATA  # noqa: E402
+
+from heatpump_optimizer.const import DHW_DISINFECTION_LOST_MINUTES as _AL_LOST_M  # noqa: E402
+from heatpump_optimizer.store import off_domain as _al_off_domain  # noqa: E402
+
+_AL_OLD, _AL_NEW = "switch.al_old", "switch.al_new"
+_AL_T0 = datetime(2026, 1, 10, 6, 0, tzinfo=UTC)
+
+
+def _al_guard(states, stored=None, mode="control", entity=_AL_NEW, name="al_dis", issues=()):
+    """A coordinator whose guard loaded ``stored``, on switches that take their writes."""
+    hass = FakeHass({k: FakeState(v) for k, v in states.items()})
+    hass.issues = list(issues)
+
+    async def flip(call):
+        hass.states.set(call.data["entity_id"], FakeState("on" if call.service == "turn_on" else "off"))
+    for service in ("turn_on", "turn_off"):
+        hass.services.async_register("homeassistant", service, flip)
+    coord = _DhCoord(hass, FakeEntry(entry_id=name, data={
+        **_LC_DATA, "dhw_temp_entity": "sensor.tank", "dhw_tank_volume": 300.0,
+        "dhw_disinfection_mode": mode, **({"dhw_disinfection_switch_entity": entity} if entity else {})}))
+    if stored is not None:
+        _al_disk._DISK[coord._legionella.store._key] = _al_json.dumps(stored)
+    _asyncio.run(coord._legionella.async_load())
+    return coord
+
+
+def _al_cycle(coord, minute, reason="idle"):
+    _dh_dt.freeze(_AL_T0 + timedelta(minutes=minute))
+    coord._current_action = {"dhw_reason": reason}
+
+    async def cycle():
+        await coord._update_current_state()
+        await coord._legionella.follower.async_follow()
+    try:
+        _asyncio.run(cycle())
+    finally:
+        _dh_dt.freeze(None)
+
+
+def _al_lost(coord):
+    return [i[1] for i in coord.hass.issues if i[2].get("translation_key") == "dhw_disinfection_switch_lost"]
+
+
+def _al_doc(coord):
+    doc = _al_json.loads(_al_disk._DISK[coord._legionella.store._key])
+    return doc.get("disinfection_owned"), doc.get("disinfection_lost")
+
+
+def _al_off(coord):
+    return [d["entity_id"] for _dom, s, d in coord.hass.services.calls if s == "turn_off"]
+
+
+_AL_OWNED = {"last_cycle": _AL_T0.isoformat(), "disinfection_owned": [_AL_OLD]}
+_AL_ID = [f"dhw_disinfection_switch_lost_{_AL_OLD}"]
+
+
+def _al_lost_run(**kw):
+    """An owned switch that has no state for the grace: dropped, its repair up."""
+    coord = _al_guard({_AL_NEW: "off"}, _AL_OWNED, **kw)
+    for minute in (0, _AL_LOST_M + 1):
+        _al_cycle(coord, minute)
+    return coord
+
+
+for _al_mode, _al_entity in (("control", _AL_NEW), ("observe", _AL_NEW), ("observe", None), ("control", _AL_OLD)):
+    for _al_back in ("off", "on"):
+        for _al_restart in (False, True):
+            _al_c = _al_lost_run(mode=_al_mode, entity=_al_entity)
+            _al_up = (_al_lost(_al_c), _al_doc(_al_c), _al_c._legionella.disinfect.owned)
+            if _al_restart:  # Home Assistant restores the persistent repairs
+                _al_c = _al_guard({_AL_NEW: "off"}, mode=_al_mode, entity=_al_entity, issues=[
+                    i for i in _al_c.hass.issues if i[2].get("is_persistent")])
+            _al_saves = []
+            _al_save = _al_c._legionella.async_save
+
+            async def _al_counted(save=_al_save, saves=_al_saves):
+                saves.append(1)
+                await save()
+            _al_c._legionella.async_save = _al_counted
+            for _al_i in range(3):
+                _al_cycle(_al_c, 60 + _al_i)
+            _al_stands = (_al_lost(_al_c), len(_al_saves), _al_off(_al_c))
+            _al_c.hass.states.set(_AL_OLD, FakeState(_al_back))
+            for _al_i in range(2):
+                _al_cycle(_al_c, 70 + _al_i)
+            R.check(
+                f"a lost disinfection switch that reads {_al_back} again takes its repair down "
+                f"({_al_mode}, {_al_entity} configured, restarted={_al_restart}): on is turned off, off is left "
+                "alone; null: while it has no state the repair stands and nothing is saved or written (#4464)",
+                _al_up == (_AL_ID, (None, [_AL_OLD]), [])
+                and _al_stands == (_AL_ID, 0, [])
+                and _al_lost(_al_c) == [] and _al_doc(_al_c) == (None, None)
+                and _al_off(_al_c) == ([_AL_OLD] if _al_back == "on" else [])
+                and _al_c.hass.states.get(_AL_OLD).state == "off",
+                f"up={_al_up} stands={_al_stands} lost={_al_lost(_al_c)} doc={_al_doc(_al_c)} off={_al_off(_al_c)}",
+            )
+
+_al_c = _al_guard({_AL_NEW: "off"}, {**_AL_OWNED, "disinfection_owned": [], "disinfection_lost": [3, "", _AL_OLD]})
+_al_d = _al_guard({_AL_NEW: "off"}, {**_AL_OWNED, "disinfection_lost": "switch.al_old"}, name="al_dis2")
+R.check("a stored lost record keeps its entity ids and drops the rest; a malformed one reads as none",
+        _al_c._legionella.disinfect.lost == [_AL_OLD] and _al_d._legionella.disinfect.lost == []
+        and _al_d._legionella.disinfect.owned == [_AL_OLD],
+        f"{_al_c._legionella.disinfect.lost} {_al_d._legionella.disinfect.lost}")
+
+_al_c = _al_lost_run()
+_al_c._legionella.disinfect.owned.append(_AL_OLD)
+for _al_i in (100, 100 + _AL_LOST_M + 1):
+    _al_cycle(_al_c, _al_i)
+R.check("a switch lost twice is one record and one repair",
+        _al_c._legionella.disinfect.lost == [_AL_OLD] and _al_lost(_al_c) == _AL_ID,
+        f"{_al_c._legionella.disinfect.lost} {_al_lost(_al_c)}")
+
+
+_al_c = _DhCoord(FakeHass({_AL_NEW: FakeState("off")}), FakeEntry(entry_id="al_unread", data={
+    **_LC_DATA, "dhw_temp_entity": "sensor.tank", "dhw_tank_volume": 300.0}))
+_al_c._legionella.last_cycle, _al_saves = _AL_T0, []
+
+
+async def _al_note_save():
+    _al_saves.append(1)
+_al_c._legionella.async_save = _al_note_save
+_al_cycle(_al_c, 0)
+R.check("a guard whose record was never read saves nothing while it owns no switch", _al_saves == [], str(_al_saves))
+_al_c = _al_lost_run()
+R.check("every field of the document that keeps a lost switch is declared",
+        _al_off_domain(_al_c._legionella.store._key, _al_json.loads(_al_disk._DISK[_al_c._legionella.store._key])) == [])
+
+_al_sw = _dh_dis.DisinfectionSwitch({}, None, lambda e: None)
+_al_sw.owned, _al_sw.lost = ["switch.c"], ["switch.a", "switch.b", "switch.c", "switch.d"]
+_al_sw._readings = {"switch.a": (False, None), "switch.b": (True, None), "switch.c": (True, None)}
+_al_back = _al_sw.recover(), _al_sw.owned, _al_sw.lost
+R.check("recover owns again only a switch that reads on, and that once; one still unread stays lost",
+        _al_back == (["switch.a", "switch.b", "switch.c"], ["switch.c", "switch.b"], ["switch.d"]), str(_al_back))
+
 sys.exit(R.close("FEATURE CHECKS (DHW SEAM)"))

@@ -141,7 +141,8 @@ custom_components/heatpump_optimizer/
 │                         #   them, and what a stop at one costs the plan
 ├── runs.py               # What a compressor start is in a plan, which runs of
 │                         #   a relaxed plan ship, and the shortest run and pause
-├── published_plan.py     # The solved half of the payload: the plan's forecasts, slots, totals and schedule rows
+├── published_plan.py     # The solved half of the payload: the plan's horizon, slots and totals
+├── plan_rows.py          # The horizon's steps as the row lists the plan sensors publish
 ├── plan_slots.py         # A channel's step schedule as the heating slots a plan publishes
 ├── slot_drivers.py       # Why each step runs or idles: five signed driver weights,
 │                         #   and the current step's "why now" for the card
@@ -211,6 +212,8 @@ custom_components/heatpump_optimizer/
 ├── fabric_learning.py    # The fabric learners' folds as functions of interval
 │                         #   values: buffer cooling, hourly gains, the house
 │                         #   heat-loss step and its re-anchor
+├── zone_learning.py      # Each zone group's own loss ratio: who called for heat, what holds a
+│                         #   ratio back, and the slabs carried between cycles
 ├── draw_range.py         # The metered running draw, and the range it clamps a plan to
 ├── approach.py           # The draw by age after a space run's entry and end (Bankaifan)
 ├── diagnosis.py          # One-input-at-a-time attribution of the last interval's error

@@ -276,7 +276,7 @@ def drop_ahead(history: History, now_min: int) -> int:
 
 # --- the report
 
-def _step_pairs(history: History, column: Sequence[int | None]) -> list[tuple[int, int]]:
+def _step_pairs(history: History, column: Sequence[float | None]) -> list[tuple[int, int]]:
     """Successive rows both holding ``column``, outdoor and the first row's calling share,
     at most :data:`PAIR_GAP_MIN` apart: a 60-minute entry's pairs skip its null rows."""
     outdoor = history.house["outdoor"]
@@ -295,17 +295,17 @@ def _fit(x: np.ndarray, y: np.ndarray) -> tuple[np.ndarray, np.ndarray] | None:
     return coef, coef / np.sqrt(np.maximum(variance, 1e-300))
 
 
-def _call_fractions(column: Sequence[int | None]) -> np.ndarray:
+def call_fractions(column: Sequence[int | None]) -> np.ndarray:
     """A calling-share column as fractions, NaN where missing."""
     return np.array([np.nan if v is None else v / FULL_SHARE for v in column], dtype=float)
 
 
-def _scaled(column: Sequence[int | None]) -> np.ndarray:
+def _scaled(column: Sequence[float | None]) -> np.ndarray:
     """A centi-unit column in its unit, NaN where missing."""
     return np.array([np.nan if v is None else v / SCALE for v in column], dtype=float)
 
 
-def _correlations(calls: Mapping[str, np.ndarray]) -> np.ndarray:
+def correlations(calls: Mapping[str, np.ndarray]) -> np.ndarray:
     """|r| of every pair of rooms' calling shares over the rows both hold, NaN
     where fewer than three rows are common or a share does not move there; 0 x 0
     with no room, which a reshape to ``(0, -1)`` cannot infer (#4360)."""
@@ -325,20 +325,25 @@ def _correlations(calls: Mapping[str, np.ndarray]) -> np.ndarray:
 
 
 def _collinear(index: int, names: Sequence[str], r: np.ndarray) -> tuple[str, float] | None:
-    """The other room whose calling moves most with room ``index``'s, at or above
+    """The other name whose calling moves most with name ``index``'s, at or above
     :data:`COLLINEAR_R`; None when none does."""
     row = np.where(np.isnan(r[index]), -1.0, r[index])
     best = int(np.argmax(row)) if len(row) else 0
     return (names[best], float(row[best])) if len(row) and row[best] >= COLLINEAR_R else None
 
 
-def _room_verdict(history: History, entity: str, calls: Mapping[str, np.ndarray],
-                  r: np.ndarray) -> dict[str, Any]:
-    columns = history.rooms[entity]
-    share = calls[entity]
+def separability(history: History, name: str, temps: Sequence[float | None], calls: Mapping[str, np.ndarray],
+            r: np.ndarray) -> dict[str, Any]:
+    """Whether ``name``'s temperature, ``temps`` in hundredths, answers its own calling: the first code that applies.
+
+    ``name`` is a room, or a zone group whose rooms are averaged; ``calls`` holds
+    the calling shares of everything it is told apart from, and ``r`` their correlations.
+    """
+    share = calls[name]
     if np.isnan(share).all():
         return {"code": "no_action"}
-    pairs = [(i, j) for i, j in _step_pairs(history, columns["t"]) if columns["call"][i] is not None]
+    known = (~np.isnan(share)).tolist()
+    pairs = [(i, j) for i, j in _step_pairs(history, temps) if known[i]]
     if len(pairs) < MIN_PAIRS:
         return {"code": "short_history", "pairs": len(pairs)}
     on = float(np.mean(share[~np.isnan(share)] >= CALLING_SHARE / FULL_SHARE))
@@ -346,10 +351,10 @@ def _room_verdict(history: History, entity: str, calls: Mapping[str, np.ndarray]
         return {"code": "never_calling", "calling_fraction": round(on, 3)}
     if on > ALWAYS_FRACTION:
         return {"code": "always_calling", "calling_fraction": round(on, 3)}
-    if (twin := _collinear(list(calls).index(entity), list(calls), r)) is not None:
+    if (twin := _collinear(list(calls).index(name), list(calls), r)) is not None:
         return {"code": "collinear", "with": twin[0], "r": round(twin[1], 3)}
     first, then = (np.array(side) for side in zip(*pairs))
-    temp, outdoor = _scaled(columns["t"]), _scaled(history.house["outdoor"])
+    temp, outdoor = _scaled(temps), _scaled(history.house["outdoor"])
     rate = (temp[then] - temp[first]) / ((np.array(history.times)[then] - np.array(history.times)[first]) / 60.0)
     x = np.column_stack([outdoor[first] - temp[first], share[first], np.ones(len(pairs))])
     fitted = _fit(x, rate)
@@ -388,11 +393,11 @@ def _house_line(history: History, calls: Mapping[str, np.ndarray]) -> dict[str, 
 def identifiability_report(history: History) -> dict[str, Any]:
     """Per room the first verdict that applies, in the order the codes are tried,
     and the house line."""
-    calls = {e: _call_fractions(c["call"]) for e, c in history.rooms.items()}
-    r = _correlations(calls)
+    calls = {e: call_fractions(c["call"]) for e, c in history.rooms.items()}
+    r = correlations(calls)
     return {
         "rows": len(history.times),
-        "rooms": {e: _room_verdict(history, e, calls, r) for e in history.rooms},
+        "rooms": {e: separability(history, e, c["t"], calls, r) for e, c in history.rooms.items()},
         "house": _house_line(history, calls),
     }
 
