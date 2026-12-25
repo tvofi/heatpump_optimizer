@@ -26,3 +26,4 @@
 1798204563 HB alive
 1798204712 HB waits for done-ciproxy-nzone
 1798204986 HB waits for done-ciproxy-nzone
+1798205071 CKPT ran tests/entities.py rc=1 snapshot d4d4724017d3
