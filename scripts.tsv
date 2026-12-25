@@ -1,3 +1,4 @@
 block_duty rc=0 seconds=16
 boost_drift_replay rc=0 seconds=252
 boost_duration rc=0 seconds=1
+manual_plan rc=0 seconds=16

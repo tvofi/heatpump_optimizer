@@ -7,7 +7,7 @@ PLANNED (every command, rc or NOT RUN):
   block_duty rc=0
   boost_drift_replay rc=0
   boost_duration rc=0
-  manual_plan NOT RUN
+  manual_plan rc=0
   cycle_lane NOT RUN
   guard_pins NOT RUN
   config_flow_steps NOT RUN
@@ -25,4 +25,5 @@ RESULTS:
 block_duty rc=0 seconds=16
 boost_drift_replay rc=0 seconds=252
 boost_duration rc=0 seconds=1
+manual_plan rc=0 seconds=16
 FAIL LINES:
