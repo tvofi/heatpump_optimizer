@@ -2,3 +2,4 @@
 1798187244 HB alive
 1798187245 CKPT setup: fetching main and handoff-wip, detached checkout of harness snapshot ff4f01974b51
 1798187519 CKPT harness checked out aa0e51b8; starting side.sh detached snapshot 8f3039517631
+1798187804 CKPT side run waiting, heartbeat snapshot 32358550ae5d
