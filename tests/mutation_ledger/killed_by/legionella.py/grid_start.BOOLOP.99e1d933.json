@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/legionella.py:grid_start BOOLOP 99e1d933",
+  "killed_by": "tests/features_dhw.py",
+  "old": "    return plan.timestamps[0] if plan is not None and plan.timestamps else None",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return plan.timestamps[0] if plan is not None or plan.timestamps else None`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=1."
+}
