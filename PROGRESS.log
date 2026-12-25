@@ -12,3 +12,4 @@
 1798170348 HB alive
 1798170709 CKPT surface 1177 green, ruler green; waiting on entities snapshot 0d475a07980a
 1798170953 HB alive
+1798171620 DONE DONE 276bc6acdabfce1c5d5a6f39f94c8b2b4ee42020 on handoff-wip/r12-d-checks-a: 81 of 82 sites killed, ledger:788 by an existing check; all in features_surface.py per note 2
