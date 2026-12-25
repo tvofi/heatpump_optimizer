@@ -81,3 +81,6 @@
 {"site": "custom_components/heatpump_optimizer/dhw_charges.py:394 CMP_BOUND", "driver": "tests/features_surface.py", "seconds": 119.6, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/dhw_charges.py:371 CMP_BOUND", "driver": "tests/features_surface.py", "seconds": 386.2, "verdict": "timeout", "detail": "tests/features_surface.py: timed out after 386s", "rc": 124, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/dhw_charges.py:394 CMP_BOUND", "driver": "tests/features_inputs.py", "seconds": 82.3, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/dhw_charges.py:411 CMP_BOUND", "driver": "tests/features_model.py", "seconds": 192.7, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/dhw_charges.py:394 CMP_BOUND", "driver": "tests/features_dhw.py", "seconds": 79.7, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/dhw_charges.py:394 RETURN_DEL", "driver": "tests/features_model.py", "seconds": 52.5, "verdict": "crash", "detail": "AttributeError: 'NoneType' object has no attribute 'status'", "rc": 1, "failed": 1, "ended_early": false}
