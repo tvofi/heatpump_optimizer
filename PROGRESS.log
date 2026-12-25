@@ -8,3 +8,4 @@
 1798229594 CKPT tb17 step throwaway-git-selftest rc=0 published snapshot a4dcfdb1fdcc
 1798229600 CKPT tb17 step throwaway-git-check rc=0 published snapshot 67c2ab317898
 1798229608 CKPT tb17 step ci-shards rc=0 published snapshot 82de16b6d78b
+1798229809 HB waits for done-ciproxy-tb17
