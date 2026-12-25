@@ -38,3 +38,20 @@
 04:08:07 unchanged tests/features_inputs.py: rc=0 failed=0 68s traced
 04:08:16 unchanged tests/features_model.py: rc=0 failed=0 208s traced
 04:08:18 unchanged tests/features_surface.py: rc=0 failed=0 116s traced
+04:08:26 unchanged tests/block_duty.py: rc=0 failed=0 19s traced
+04:08:28 unchanged tests/validate.py: rc=0 failed=0 35s traced
+04:08:36 unchanged tests/guard_pins.py: rc=0 failed=0 18s traced
+04:08:41 unchanged tests/assistant.py: rc=0 failed=0 4s traced
+04:08:45 unchanged tests/deployment_shape.py: rc=0 failed=0 4s traced
+04:08:46 unchanged tests/manual_plan.py: rc=0 failed=0 20s traced
+04:08:47 unchanged tests/debug_collect.py: rc=0 failed=0 3s traced
+04:08:49 unchanged tests/features_cycle.py: rc=0 failed=0 1s traced
+04:08:49 unchanged tests/plan_view.py: rc=0 failed=0 3s traced
+04:08:50 unchanged tests/solar_alignment.py: rc=0 failed=0 1s traced
+04:08:50 unchanged tests/boost_duration.py: rc=0 failed=0 1s traced
+04:08:51 unchanged tests/wood_advisor.py: rc=0 failed=0 1s traced
+04:09:17 unchanged tests/typing_ruler.py: rc=0 failed=0 27s traced
+04:09:54 unchanged tests/features_actuation.py: rc=0 failed=0 98s traced
+04:09:58 unchanged tests/features_dhw.py: rc=0 failed=0 89s traced
+04:10:05 harmless comment under tests/plan_view.py: LIVES 3s
+04:10:05 crash only custom_components/heatpump_optimizer/optimizer.py:5598 GUARD_OFF under tests/plan_view.py: KeyError: 'zone_air'
