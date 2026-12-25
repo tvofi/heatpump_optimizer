@@ -1,43 +1,34 @@
-Design review: revise 8be84903f983c6800b993d12992469aa7a59bcc0 product-tradeoff-regression
+Design review: revise 66e84f3bb30f73ce7573d682b9195807e8358c7e product-tradeoff-regression
 
-The loop is held against the bar fixed before the measurement, on rows of my own the designer has not seen. The controls are red in every setting, so the bar can fail a rule. With one plan for the day every rule holds. Under a solver that plans again every 30 minutes, rules (1a), (1b), (2) and (3) fail in a few rows. The second, unseen set was not opened.
-
-## The bar
-Booked: what the plan in force at the minute a run opens holds for that whole run. Rule (1) in its present words:
-
-"amended 2026-12-24 after the seen set's result, because a run-by-run comparison lets chance decide when main happens to land close"
-- (1a) No run is further from the booked than main's by more than the margin of rule (2): three minutes' draw, or one meter interval if that is longer.
-- (1b) Over all runs that are not identical to main's, the sum of the absolute distances from the booked is at most half of main's; and no row's own sum is above main's by more than that one margin.
-- A run one side did not make counts the whole booked energy as that side's distance; where nothing was booked, a side counts what it drew.
-
-(2) Each run's kWh at most the larger of main's and the booked, plus the margin. (3) Starts a row at most main's, pauses included, and no run more than one above main's. (4) The house at most 0.5 K under the plan's.
+Judged on my own rows by the bar fixed before the last revision, unchanged. The controls are red in every setting. The two causes named for revision 2 are cured, but two of the added rules break the bar, so the second, unseen set was not opened. This is the third note: by the contract it is now cut to the shape a fixer can start from, and the cut is small.
 
 ## What was measured
-Each setting has 248 rows with 1004 runs, under the note's own solver (dev/audit/harnesses/m4_solve.py), entity minimum 15 °C.
 
-| setting | (1a) | (1b) | (2) | (3) | (4) |
-|---|---|---|---|---|---|
-| one plan for the day | holds | holds, sum 0.02 of main's | holds | holds | holds |
-| a solve every 30 minutes, landing at minute 0, 10 or 20 | fails: 7 runs, at most 0.61 kWh further than main's | sum 0.12 of main's holds; fails on 8 rows, at most 1.14 kWh over | fails: 7 runs, at most 0.62 kWh beyond the margin | fails: 7 rows, one start each | holds |
-| the same, every solve at minute 10 | fails: 5 runs, at most 0.82 kWh | sum 0.11 of main's holds; fails on 5 rows, at most 0.82 kWh over | fails: 5 runs, at most 0.63 kWh beyond the margin | fails: 6 rows, one start each | holds |
+248 rows with 1004 runs in each setting, the note's own solver, entity minimum 15 °C. Amounts are the whole difference from main, not what lies past the margin.
 
-Controls on (1b), all red in every setting: main against itself; main with every fifth booked run left out; main with every run stopped at random up to three minutes early or late, 20 draws of 20.
+| rule | one plan for the day | a solve every 30 minutes, minute 0, 10 or 20 | the same, all at minute 10 |
+|---|---|---|---|
+| (1a) | holds | 3 runs, at most 0.74 kWh further than main's | 5 runs, at most 0.78 kWh |
+| (1b) | holds, sum 0.03 of main's | sum 0.12 holds; 1 row, 0.74 kWh over | sum 0.11 holds; 2 rows, at most 0.86 kWh over |
+| (2) | holds | holds | holds |
+| (3) | holds | 1 row, one start | 1 row, one start |
+| (4), house as one mass | 8 rows, at most 0.16 K past the half kelvin | 6 rows, at most 0.14 K | 8 rows, at most 0.13 K |
+| (4), floor and room | holds | holds | holds |
 
-The rule before the amendment: with one plan, 3 of 1004 runs lie further from the booked than main's, by at most 0.49 kWh; with the mixed minutes 97, at most 0.61; with minute 10 alone 84, at most 0.82. The note's own rows give 30, 14 and 61 of 252 runs, at most 0.17 kWh. The note must carry both.
+Revision 2 broke (1a) in 7 and 5 runs, (2) in 7 and 5, and (3) in 7 and 6 rows, and held (4). So the cure of a pump at rest and the closed tail do their work: (2) now holds everywhere. Starts over all rows, main, revision 2, revision 3: 1930, 1156, 1270 with one plan; 1725, 1167, 1293 mixed; 1711, 1162, 1286 at minute 10.
 
-On the whole the loop does what it is for: over all rows it makes 1167 starts against main's 1725 with the mixed minutes, and the sum of its distances is about an eighth of main's. What fails is a small group with two causes.
+## The points
 
-## What fails, and what the next revision must answer
-1. **A pause ends in a restart when a solve lands in it before the booked steps are over.** dev/audit/harnesses/m4_solve.py, `solve`: its price on a start is asked only when the solver itself had ended the run (`not sched[...]`). When the arbiter ended it, the plan still books the steps ahead, so the solve reads the run as going on and books the remainder as a continuation, however small. The rule then sees fresh booked energy and starts the compressor again for a short stretch. The kWh stays within the bar; the row has one start more than main's (rule 3). Wanted: the solver, or the arbiter's Again rule, treats a compressor at rest inside a booked run as at rest, and a remainder worth less than a start does not open it.
-2. **A run the pump finishes in a fraction of its booked time gets a second, short one near its end.** The heat is delivered hours ahead of the plan, the house loses part of it meanwhile, and a late solve finds a need just over the price of a start. It books two steps. The pump cannot draw so little: the stretch takes about one and a half times what those steps hold. With the first part already near the whole booking, the run ends up to 0.9 kWh over it, 0.6 kWh beyond the margin (rules 1a, 1b, 2), and in some rows that is also one start more than main's (rule 3). Wanted: either the run stops short enough for the tail to fit, or the tail is not opened when the pump's shortest stretch is larger than the need, with the house still within rule (4).
+1. **"A pump that stopped with less than half a shortest stretch to go is done" is the whole of (1a) and (1b).** It lets a run end up to five minutes of draw short, and the bar allows three. On a pump that draws much this is 0.7 to 0.9 kWh, in runs that main would have filled with one more start or more. With that sentence switched off (`SELF=0`), the failing rows at minute 10 hold (1a), (1b) and (2), and no start is added to the row that has one too many. Wanted: strike it, or let it end a run only with no more left than the bar's margin, three minutes at the pump's highest draw.
+2. **Pacing a run booked over 8 hours gives those runs back to today's loop, and with it today's cold house.** All rows that break (4) are such runs. Re-solved, the draw and the house are main's own, which breaks (4) by the same amount; revision 2 held it there, at 0.1 to 0.2 K. With one plan, four of the eight are new: main overdraws and keeps the house warm, while the paced run stops at its kWh and ends 0.5 to 0.6 K cold. Switching the pacing off alone (`LONG=9999`) does not cure it: then the hand-over near the ceiling writes the same loop, and (1a) fails by up to 1.45 kWh. Wanted: say for these runs which of the two is chosen and why, on the bar: today's rule entirely, count and tail included, so that nothing changes there; or revision 2's rule with the room over 23 °C that the note names, measured.
+3. **"No row worse by the one number" cannot fail as it is read.** The noise a row is held against is the largest move of any row, and one erratic row sets it: 15590 with one plan in the note's own table, 7.1 and 2.8 re-solved, where the middle change is 0.3. Rows of +1.4 pass under it. Wanted: a row is worse where it is over the larger of its own move under other meter noise and the 95th percentile of those moves, with the largest given beside it.
 
-It is planning again at all that matters, not how often or at which minute: without a new solve nothing re-books a run that is done. The minute only decides which rows meet it.
+## For the cut
 
-The owner's acceptance of one repeated extra start on the warm Return arm does not cover this: the starts come on the cold Return arm too, and the energy over the booking is not a start.
+Kept as they stand: the open-loop target until the count is met, at rest means at rest, no tail under the shortest stretch until the booked end, and the hand-over near the ceiling. Point 1 is one line. Point 2 is a choice between two behaviours that both exist. The row with one start more is not cured by any switch of the note; it may go to the fixer as a carry with its cause looked for.
 
-## The rest of the note
-Read against my earlier points at 759bdfd6906240d42a2646928d05da1b137956b1: each has its answer. Part 1b, one owner of the cycle's mean draw, merges first. The slow meter keeps main's rule. `draw_range.py` gets the rest named as part or whole, and dev/audit/harnesses/m4_fold.py reproduces the note's table (run by me). A pump that draws exactly its plan reads 0 % off, and one that draws 1.2 times its plan reads 20 %, so the measure follows the pump. No revise point here.
+The combination matrix answers its question: radiators and a buffer on the heating water keep today's rule, for measured reasons. The heavy house and the shut zones are named as an owner decision and stay one.
 
-No loop where the controlled temperature is not read: decided by the owner; #4747 stays open for those installations and the pull request says so.
+The four carries received are placed, each with a test. I read `_note_stop` at part 1: it does keep a gap of zero or less from a target at or over the water, as the note says.
 
-Note for the fixer: a house whose runs rest inside every cycle gives `draw_range.py` few samples, so its window learns slowly there.
+Not run by me: the note's own check rows, its `m4_bar.py`, `m4_fold.py` and the other plants. The one number was not measured on my rows.
