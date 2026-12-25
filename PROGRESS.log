@@ -1,3 +1,4 @@
 1798192359 INIT r12-ciproxy-job-d12-first-07fa5c7b-p1
 1798192361 HB alive
 1798192362 CKPT setup: comms init, loop started snapshot 06fb914b4694
+1798192515 CKPT run started: d12_no_worse/run.sh head 07fa5c7b part 1/2 detached snapshot ec6d4929501b
