@@ -7,3 +7,4 @@ PLANNED: plan_view card card_drift browser class_ratchet doc_claims harness_head
 NOT RUN (if any): see below
 plan_view rc=0 seconds=3
 card rc=0 seconds=262
+card_drift rc=0 seconds=6
