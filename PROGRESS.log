@@ -6,3 +6,5 @@
 1798170130 CKPT solver run still in progress (part 0/5), waiting on done marker snapshot 6d3601cdb4ef
 1798170244 HB alive
 1798170852 HB alive
+1798170963 HALT ended the run 17139
+1798170967 DONE STOPPED: The solver changes once more for combi houses: this measurement is superseded. After publishing what you have, claim the next job from the queue.
