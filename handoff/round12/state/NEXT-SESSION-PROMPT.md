@@ -19,7 +19,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R12-SEAM-config-flow-input (stage handoff): no branch pushed yet, so nothing to fetch
 - R12-SEAM-test-barriers (stage handoff, branch `handoff/r12-seam-test-barriers-r4`): `git fetch origin handoff/r12-seam-test-barriers-r4 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-GOV-scan-coverage (stage review, branch `handoff/gov-scan-coverage`): `git fetch origin handoff/gov-scan-coverage && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R12-GOV-selftest-seat (stage review, branch `handoff/gov-selftest-seat`): `git fetch origin handoff/gov-selftest-seat && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R12-GOV-selftest-seat (stage handoff, branch `handoff/gov-selftest-seat`): `git fetch origin handoff/gov-selftest-seat && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-GOV-selftest-policy (stage handoff, branch `handoff/r12-gov-selftest-policy`): `git fetch origin handoff/r12-gov-selftest-policy && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-GOV-metrics (stage handoff, branch `handoff/gov-metrics-r2`): `git fetch origin handoff/gov-metrics-r2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-EVAL-COVERAGE (stage in-progress, branch `fix/r12-eval-coverage`): `git fetch origin fix/r12-eval-coverage && git worktree add --detach $SEAT/wt FETCH_HEAD`
