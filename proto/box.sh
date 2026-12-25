@@ -26,5 +26,6 @@ BIAS=-0.5 python3 proto/rows.py all "$o/bias.jsonl" one_rad_mid_trv20 large_trv2
 [ "$which" = first ] && { DAYS=10 python3 proto/rows.py all "$o/long.jsonl" measured measured_min19 measured_heat_low middling large_trv21_19_all weak_floor_heat_low_trv21_all >> "$o/log.txt" 2>&1 || rc=1; }
 # what a position per circuit does: the same rows with one position for both
 S="measured measured_flow_write middling strong_above_weak_below weak_above_strong_below weak_above_strong_below_trv21_19_all weak_above_strong_below_trv21_all weak_above_strong_below_low_curve strong_above_weak_below_trv21_all large_trv17_21_all large_trv19_21_all"
-ONE_POSITION=1 kill "$ticker"; grep -c FAILED "$o/log.txt"
+ONE_POSITION=1 python3 proto/rows.py all "$o/one.jsonl" $S >> "$o/log.txt" 2>&1 || rc=1
+kill "$ticker"; grep -c FAILED "$o/log.txt"
 [ $rc = 0 ] && ! grep -q FAILED "$o/log.txt" && publish done || publish "done, with failures: see tail.txt"
