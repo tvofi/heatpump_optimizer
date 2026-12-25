@@ -12,6 +12,7 @@
     "tests/config_flow_steps.py",
     "tests/cycle_lane.py",
     "tests/debug_collect.py",
+    "tests/deployment_shape.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -31,15 +32,14 @@
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
-    "tests/entities.py"
+    "tests/entities.py",
+    "tests/doc_claims.py"
    ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
     "tests/arch_score_head.py",
     "tests/class_ratchet.py",
-    "tests/deployment_shape.py",
-    "tests/doc_claims.py",
     "tests/harness_headers.py",
     "tests/structure.py",
     "tests/typing_ruler.py"

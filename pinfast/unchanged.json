@@ -47,6 +47,12 @@
   "seconds": 3.1,
   "harmless": "not needed"
  },
+ "tests/doc_claims.py": {
+  "rc": 1,
+  "failed": 3,
+  "seconds": 465.0,
+  "harmless": "LIVES"
+ },
  "tests/edge.py": {
   "rc": 0,
   "failed": 0,

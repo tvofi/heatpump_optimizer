@@ -37,3 +37,4 @@
 {"site": "custom_components/heatpump_optimizer/coordinator.py:5708 BOOLOP", "driver": "tests/features_cycle.py", "seconds": 5.0, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/coordinator.py:5708 BOOLOP", "driver": "tests/cycle_lane.py", "seconds": 253.0, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/coordinator.py:5708 BOOLOP", "driver": "tests/env_drift.py", "seconds": 392.8, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/coordinator.py:5708 BOOLOP", "driver": "tests/deployment_shape.py", "seconds": 4.2, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}

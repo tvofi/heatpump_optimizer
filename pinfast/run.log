@@ -71,3 +71,5 @@
 19:56:53 harmless comment under tests/features_actuation.py: LIVES 148s
 19:58:50 harmless comment under tests/boost_drift_replay.py: LIVES 297s
 20:02:07 1 site(s) not killed by the first drivers; the rest of the table's drivers follow
+20:17:39 unchanged tests/doc_claims.py: rc=1 failed=3 465s -- #4476, D10-s3-02: no entry parameter is typed Any or unannotated, nor object where its body reads ConfigEntry attrs  [untyped 4: ['currency.py:93 adopted_currency(entry: Any)', 'entry_tasks.py:117 settled(entry: Any)', 'entry_tasks.py:28 __init__(entry: Any)', 'heat_curve.py:677 _saved_ahead(entry: 
+20:17:39 harmless comment under tests/doc_claims.py: LIVES 443s
