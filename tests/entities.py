@@ -4143,6 +4143,10 @@ def _p2_registry(sources):
                      "the actual-duty role's last_changed is the instant the pump entered its duty (#3529), which "
                      "the minimum legs age a kept charge from; state_stamp answers when the entity was last heard "
                      "from, which a re-reported 'hot_water' resets",
+                 # R12-OWNER-POWER-SWITCH-ON-STOP: two stamps of one state compared, never an age.
+                 "off_restore.py::_disarm_unwatched":
+                     "asks whether the state's last write is the one that changed its VALUE, so that its "
+                     "context names who turned the switch off; state_stamp folds the two stamps into one",
                  # R10-HEAT-METER: where a mode split falls, never an age.
                  "pump_signals.py::read":
                      "carries the live mode's last_changed as the instant its "
@@ -18796,7 +18800,10 @@ R.check(
 
 # The class barrier: every on_unload registration in the package hands HA a
 # callback that returns None, or an unsubscribe factory's result.
-_R11UL_HA_UNSUB = {"async_listen_once", "add_update_listener", "async_add_listener",
+# async_add_shutdown_job: upstream core.py hands back remove_job, which returns
+# None (read in 2026.12.3).
+_R11UL_HA_UNSUB = {"async_listen_once", "async_add_shutdown_job",
+                   "add_update_listener", "async_add_listener",
                    "async_track_time_interval", "async_track_state_change_event"}
 _R11UL_MIN_SITES = 10  # measured: 12 sites on this tree
 
@@ -49666,6 +49673,8 @@ _R10_LOG_ALLOWED_BY_REASON = {
         # Once per unload, or per setup, that work outlives its bound.
         ("entry_tasks.py", "end"): 1, ("entry_tasks.py", "settled"): 1,
         ("off_restore.py", "_warn_waiting"): 1,
+        # Once per stop or removal the switch did not answer, and once per setup after one.
+        ("off_restore.py", "async_let_go"): 1, ("off_restore.py", "async_setup"): 1,
         # R10-GENERIC-HEAT-CURVE-PERSISTENT (C4): once per baseline still
         # owed when the entry is removed, and (ADR-004) once per neutral
         # restore still owed.

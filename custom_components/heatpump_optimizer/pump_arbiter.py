@@ -117,7 +117,9 @@ reading, persisted, as the person's baseline (:func:`_arm_space`); one a
 person sets while the optimizer is off is captured at the next arm, one set
 between writes is adopted within the entity's range (:func:`_edited`). The
 power switch arms :data:`SUPPLY` before an off write and is restored to on,
-on a stale plan too; the mode, the hot-water set-point and the silent switch
+on a stale plan and at Home Assistant's stop too. The hold ends when the
+switch comes on, by the optimizer's write or anyone else's, so one a person then
+turns off is never switched on; the mode, the hot-water set-point and the silent switch
 arm :data:`ROW` before a write and are restored by :func:`_release_row`, the
 baseline row with the cycle flags cleared, the silent switch to what it read
 before the first write (D16-s3-05). The power switch registers first: the
@@ -202,7 +204,7 @@ from .freq_control import defrost_interval
 from .modbus_prefill import night_mode_write_ids, package_prefix
 from .const import finite_float
 from .inputs import (
-    InputReader, SetpointGrid, delivers_to, on_entity_grid, parse_bool, read_dhw_running, read_setpoint, reads_back, reads_on, setpoint_grid,
+    InputReader, SetpointGrid, delivers_to, on_entity_grid, parse_bool, read_dhw_running, read_setpoint, reads_back, setpoint_grid, switch_reads,
     setpoint_range_c, write_setpoint_c,
 )
 from .log_latch import log_held
@@ -1961,6 +1963,8 @@ async def switch_supply(hass: Any, entry: HeatPumpOptimizerConfigEntry, config: 
         async with off_restore.writing(hass, entry, SUPPLY):  # armed and sent before any restore of it
             if await (off_restore.may_write(hass, entry) if on else off_restore.async_arm(hass, entry, config, SUPPLY)):
                 await _send_supply(hass, entity_id, on)
+                if on and switch_reads(hass, entity_id):  # the hold is over: a later off is not this one
+                    await off_restore.async_disarm(hass, entry, SUPPLY)
                 log_held(entry, key, False)
                 if (coord := getattr(entry, "runtime_data", None)) is not None:
                     duty_ledger.note_write(state_for(coord), dt_util.now(), "supply", entity_id, bool(on), reason)
@@ -2205,13 +2209,9 @@ def supply_switch(inp: ArbiterInputs) -> Any:
 
 
 def supply_on(inp: ArbiterInputs) -> bool | None:
-    """The configured power switch's reading: on, off, or ``None`` unreadable or unconfigured.
-
-    The one reading of the slot, over each domain it accepts
-    (``setup_slots.ASSIGNABLE_KEYS``): :func:`inputs.reads_on`.
-    """
+    """The configured power switch's reading (:func:`inputs.switch_reads`), or ``None`` unconfigured."""
     entity = EntryConfig.from_mapping(inp.config).heat_pump_switch_entity
-    return reads_on(getattr(supply_switch(inp), "state", None), entity)
+    return switch_reads(inp.hass, entity) if entity else None
 
 
 def _settled(inp: ArbiterInputs, now: datetime) -> bool:
@@ -2359,7 +2359,7 @@ CONSUMER = "pump_arbiter_space"
 def _supply_restorer(config: Any) -> off_restore.Restorer | None:
     """The power switch's restore: on, the pump's own thermostats in charge."""
     entity = EntryConfig.from_mapping(config).heat_pump_switch_entity
-    return off_restore.Restorer(str(entity), _send_supply, neutral=1.0, restored=_supply_restored) if entity else None
+    return off_restore.Restorer(str(entity), _send_supply, neutral=1.0, restored=_supply_restored, switch=True) if entity else None
 
 
 def _supply_restored(entry: HeatPumpOptimizerConfigEntry, _entity_id: str, _value: float) -> None:
@@ -2395,7 +2395,7 @@ def _space_restored(entry: HeatPumpOptimizerConfigEntry, _entity_id: str, _value
         held.feedback = None  # its prev_c is that record too (_note_sent)
 
 
-off_restore.register_consumer(SUPPLY, _supply_restorer, stale=True)
+off_restore.register_consumer(SUPPLY, _supply_restorer, stale=True, stop=True)
 off_restore.register_release(ROW, _release_row, keeps=_retakes)
 off_restore.register_consumer(CONSUMER, _restorer, write=write_setpoint_c)
 
