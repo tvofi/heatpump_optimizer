@@ -59,3 +59,8 @@
 02:43:30 harmless comment under tests/guard_pins.py: LIVES 18s
 02:43:30 KILLED custom_components/heatpump_optimizer/sysid.py:1968 BOOLOP by tests/guard_pins.py (15s): R11-D3-PINS-sysid b4f7503c one-state UA half-width main path (D3-wave-b4f7503c6959449d); R11-D3-PINS-sysid f6016f6a one-state UA half-width covariance branch (D
 02:43:30 KILLED custom_components/heatpump_optimizer/thermal_model.py:695 GUARD_OFF by tests/guard_pins.py (18s): a zero or sub-microsecond step keeps the buffer-ceiling cap finite and below the ceiling (D3-wave-c5e678a5d1812e40)
+02:44:57 harmless comment under tests/typing_ruler.py: LIVES 35s
+02:44:57 KILLED custom_components/heatpump_optimizer/lockstep.py:86 RETURN_DEL by tests/typing_ruler.py (27s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+02:44:57 KILLED custom_components/heatpump_optimizer/lockstep.py:199 RETURN_DEL by tests/typing_ruler.py (26s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+02:44:57 KILLED custom_components/heatpump_optimizer/lockstep.py:208 RETURN_DEL by tests/typing_ruler.py (30s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+02:45:05 KILLED custom_components/heatpump_optimizer/sysid.py:412 RETURN_DEL by tests/typing_ruler.py (29s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
