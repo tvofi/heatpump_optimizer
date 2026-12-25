@@ -124,3 +124,4 @@
 06:13:34 KILLED custom_components/heatpump_optimizer/optimizer.py:3422 CMP_BOUND by tests/features_model.py (16s): the horizon's room heat is padded with zero rows to the horizon, cut to it, however many its columns; None when all-zero or not a table
 06:13:59 KILLED custom_components/heatpump_optimizer/optimizer.py:6184 GUARD_OFF by tests/features_model.py (25s): flat-price 1z valved: the settlement prices a tank charge at the COP of each kelvin it spans
 06:16:27 KILLED custom_components/heatpump_optimizer/room_history.py:353 GUARD_OFF by tests/features_model.py (129s): the groups' report asks each group's rooms what the room report asks one room: separable, its twin named, always calling, no action, no history, no rooms; the r
+06:18:45 KILLED custom_components/heatpump_optimizer/sysid.py:1971 GUARD_OFF by tests/features_model.py (138s): the fit is refused by name on several groups; a probe is not, and one group is fitted as one zone

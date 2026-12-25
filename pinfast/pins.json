@@ -209,6 +209,11 @@
     "old": "        return self._store_key in _NEWER_ON_DISK or self._store_key in _UNREAD",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/sysid.py:SystemIdentification.seed_from_plant GUARD_OFF e97d9aed": {
+    "killed_by": "tests/features_model.py",
+    "old": "        if plant.nzone_active and plant.several_zones:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
   "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.dhw_everyday_max_c CLAMP_DROP ee48a4aa": {
     "killed_by": "tests/features_dhw.py",
     "old": "        return max(self.dhw_max_temp, min(70.0, inlet + (self.dhw_min_temp - inlet) / _combi_effectiveness(self)))",
