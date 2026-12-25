@@ -10335,14 +10335,6 @@ R.check(
     _bl_start.without_run(_bl_run, 1) == [0.0, 0.0, 0.0, 0.0, 2.0] and _bl_start.without_run(_bl_run, 2) == [0.0, 2.0, 0.0, 0.0, 2.0]
     and _bl_start.without_run(_bl_run, 4) == [0.0, 2.0, 2.0, 0.0, 0.0] and _bl_start.without_run([0.5, 0.5], 0) == [0.0, 0.0],
 )
-_bl_last = [_bl_start.charge_lasts(*a) for a in (
-    (46.0, False, 45.0, 43.0, 48.0), (None, True, 45.0, 43.0, 48.0), (46.0, None, 45.5, 43.0, 48.0), (46.0, None, 45.0, 43.0, 48.0),
-    (46.0, None, None, 43.0, 48.0), (None, None, 42.0, None, 48.0))]
-R.check(
-    "a charge ends on the pump's no, on a fall of 1 K and on an unread tank, starts on its yes, and is not read off a tank with no start temperature",
-    _bl_last == [None, 45.0, 46.0, None, None, None],
-    f"{_bl_last}",
-)
 _bl_mid = FrequencyMap()
 for _ in range(FREQ_MIN_SAMPLES):
     _bl_mid.observe(10.0, 1.0, 0.0, 33.3)

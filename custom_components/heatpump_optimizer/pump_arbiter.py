@@ -1754,11 +1754,11 @@ def _dhw_gate_c(inp: ArbiterInputs) -> float:
     return DHW_GATE_C if tank is None else min(DHW_GATE_C, tank + hysteresis)
 
 
-def _dhw_start_below_c(inp: ArbiterInputs) -> float | None:
-    """The tank temperature under which the pump starts this step's charge, °C: :func:`_dhw_target` less the
-    pump's hot-water start hysteresis (``thermal_model.dhw_start_below_c``); ``None`` with none read."""
+def _dhw_start_below_c(inp: ArbiterInputs, target_c: float | None = None) -> float | None:
+    """The tank temperature under which the pump starts a charge to ``target_c`` (None: this step's :func:`_dhw_target`), °C:
+    that less its hot-water start hysteresis (``thermal_model.dhw_start_below_c``); ``None`` with none read."""
     hysteresis = getattr(inp.state, "dhw_start_hysteresis_k", None)
-    return None if hysteresis is None else dhw_start_below_c(_dhw_target(inp), hysteresis)
+    return None if hysteresis is None else dhw_start_below_c(_dhw_target(inp) if target_c is None else target_c, hysteresis)
 
 
 async def apply(coord: Any, now: datetime | None = None) -> None:
@@ -1872,19 +1872,18 @@ async def _lead_mode(coord: Any, on: bool) -> None:
 def _effective(rec: Any, held: Any, inp: ArbiterInputs, now: datetime) -> ArbiterInputs:
     """``inp`` on the plan the pump can serve: a hot-water run it would not start is zero to its end.
 
-    The one place a run is judged (``duty_switch.run_open``), on the install's ``duty_switch``
-    record ``rec`` and boosts ``held``. A boost, a disinfection, an experiment and a plan
-    that does not speak keep ``inp``, and a run judged closed is served there, so that judgement goes.
+    The one place a run is judged (``duty_switch.note_charge``), on the install's record ``rec`` and boosts ``held``. A plan
+    that does not speak asks for no run; a boost and a disinfection serve one judged closed, so that judgement goes.
     """
-    below = _dhw_start_below_c(inp)
-    tank = duty_switch.note_charge(rec, _reader(inp.hass, inp.config), _entities(inp.config), getattr(inp.params, "combi_tank_active", False),
-                                   supply_on(inp) is False, below, _dhw_target(inp))
     i = _covering_step(inp, now) if _plan_speaks(inp) else None
     dhw = list(getattr(inp.plan, "dhw_power_schedule", None) or [])
-    if i is None or _disinfection_step(inp) or held.active(boost.CHANNEL_DHW, now) or held.active(boost.CHANNEL_SPACE, now) or i >= len(dhw):
-        duty_switch.forget_closed(rec)
-        return inp
-    if duty_switch.run_open(rec, inp.plan.timestamps[i], dhw[i], tank, below):
+    asked = i is not None and i < len(dhw) and dhw[i] > 0.0
+    top = _dhw_target(inp) if asked else _observed(inp, "dhw_setpoint") or _dhw_target(inp)  # unasked, the pump keeps its own
+    duty_switch.note_charge(rec, _reader(inp.hass, inp.config), _entities(inp.config), getattr(inp.params, "combi_tank_active", False),
+                            supply_on(inp) is False, _dhw_start_below_c(inp, top), top, asked)
+    if _disinfection_step(inp) or held.active(boost.CHANNEL_DHW, now) or held.active(boost.CHANNEL_SPACE, now):
+        rec.run_open = rec.run_open or None
+    if i is None or rec.run_open is not False:
         return inp
     plan = copy.copy(inp.plan)
     plan.dhw_power_schedule = dhw_start.without_run(dhw, i)

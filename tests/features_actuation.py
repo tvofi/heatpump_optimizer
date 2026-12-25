@@ -7936,33 +7936,8 @@ R.check(
     _al_walk((42.0, 45.0, 47.0)) == [True] * 3 and _al_walk((45.0, 44.0, 42.0)) == [False, False, True],
     f"{_al_walk((42.0, 45.0, 47.0))} {_al_walk((45.0, 44.0, 42.0))}",
 )
-_al_gaps = [_al_walk((42.0, 45.0), steps=(4, 4 + n), cls=False)[1] for n in (1, 2, 7, -1)]
-R.check(
-    "an open run carries to the next step only: after a gap with no pass, or on a clock set back, the run is judged afresh",
-    _al_gaps == [True, False, False, False],
-    f"{_al_gaps}",
-)
-
-
-from zoneinfo import ZoneInfo  # noqa: E402
-
-
-def _al_same_instant(late_min):
-    """Whether a run latched open, ``late_min`` after 02:00 of the repeated hour, is open there on a tank too warm to start one."""
-    step = datetime(2026, 10, 25, 0, 0, tzinfo=UTC)
-    # The two stamps are one instant and compare unequal: the time zone setting was changed inside the repeated hour.
-    was = (step + timedelta(minutes=late_min)).astimezone(ZoneInfo("Europe/Stockholm"))
-    rec = SimpleNamespace(dhw_run=(was, True), charge=False)
-    return was != step, _al_ds.run_open(rec, step, 2.0, 45.0, 43.0)
-
-
-_al_zone = [_al_same_instant(0), _al_same_instant(15)]
-R.check(
-    "an open run stays open on its own step when the time zone setting changes in the repeated hour; null control: one "
-    "latched a step later is judged afresh and closes",
-    _al_zone == [(True, True), (True, False)],
-    f"{_al_zone}",
-)
+_al_gaps = [_al_walk((42.0, 45.0), steps=(4, 4 + n), cls=False)[1] for n in (1, 2, 7)]
+R.check("an open run stays open to its end, also over steps no pass read", _al_gaps == [True] * 3, f"{_al_gaps}")
 
 
 def _al_charge(reads, **kw):
@@ -7970,28 +7945,53 @@ def _al_charge(reads, **kw):
     coord, rec = _al_dhw(tank=reads[0], **kw)
     out = []
     for tank in reads:
-        coord.hass.states.get(_AL_TANK).state = str(tank)
+        if tank is not None:
+            coord.hass.states.get(_AL_TANK).state = str(tank)
         _al_step(coord, 1)
         out.append(rec.charge)
     return out
 
 
 _al_tank = {
-    "to the set-point": _al_charge((42.0, 45.0, 47.9, 48.0), mode=_DHW_AL), "a fall of 1 K": _al_charge((42.0, 46.0, 45.1, 45.0, 45.5), mode=_BOTH_AL),
+    "to the set-point": _al_charge((42.0, 45.0, 47.9, 48.0, 47.9), mode=_DHW_AL), "a fall": _al_charge((42.0, 46.0, 44.0), mode=_BOTH_AL),
     "never under the start": _al_charge((43.0, 47.0), mode=_DHW_AL), "a stopped class": _al_charge((42.0, 45.0), cls=False, mode=_DHW_AL),
     "a mode without hot water, running": _al_charge((42.0,), cls=True), "switched off": None,
+    "no probe": _al_charge((None,), mode=_BOTH_AL), "no probe, stopped": _al_charge((None,), cls=False, mode=_BOTH_AL),
+    "hysteresis unread": _al_charge((47.0,), hyst=None, mode=_BOTH_AL), "no probe, none planned": _al_charge((None,), dhw=(0.0,) * 4, mode=_BOTH_AL),
 }
 _al_off = _al_dhw(tank=42.0, mode=_DHW_AL, heat_pump_switch_entity="switch.al")[0]
 _al_off.hass.states.set("switch.al", FakeState("off"))
 _al_step(_al_off, 1)
 _al_tank["switched off"] = _al_ds.record_for(_al_off).charge
 R.check(
-    "the tank is evidence of a charge from under its start temperature to the set-point or a fall of 1 K; a stopped "
-    "or switched-off pump and a mode without hot water say no",
-    _al_tank == {"to the set-point": [True, True, True, False], "a fall of 1 K": [True, True, True, False, False],
+    "the tank is evidence of a charge from under its start temperature to the set-point, and past it not until under the start again; "
+    "a stopped or switched-off pump and a mode without hot water say no; an unread tank or start takes the plan's run for one",
+    _al_tank == {"to the set-point": [True, True, True, False, False], "a fall": [True] * 3,
                  "never under the start": [False, False], "a stopped class": [False, False],
-                 "a mode without hot water, running": [False], "switched off": False},
+                 "a mode without hot water, running": [False], "switched off": False, "no probe": [True], "no probe, stopped": [False],
+                 "hysteresis unread": [True], "no probe, none planned": [False]},
     f"{_al_tank}",
+)
+
+
+def _al_unasked(setpoint, reads=(40.0, 45.0)):
+    """``rec.charge`` after each tank reading with no hot water planned, the pump's own set-point reading ``setpoint``."""
+    coord, rec = _al_dhw(tank=reads[0], dhw=(0.0,) * 4, mode=_BOTH_AL, dhw_setpoint_entity="number.al_dhw")
+    coord.hass.states.set("number.al_dhw", FakeState(setpoint, unit="°C"))
+    out = []
+    for tank in reads:
+        coord.hass.states.get(_AL_TANK).state = str(tank)
+        _al_step(coord, 1)
+        out.append((rec.charge, rec.run_open))
+    return out
+
+
+_al_own = {s: _al_unasked(s) for s in ("48", "40", "unknown")}
+R.check(
+    "with no hot water planned the tank is judged on the set-point the pump holds: a charge it began runs on at 48 °C and none "
+    "does at the 40 °C Control parks it on; one unread is the step's target",
+    _al_own == {"48": [(True, None)] * 2, "40": [(False, None)] * 2, "unknown": [(True, None)] * 2},
+    f"{_al_own}",
 )
 
 
@@ -8056,11 +8056,11 @@ R.check("a pending class is the newest reading: a stop not yet settled ends the 
         _al_pending == [False, True], f"{_al_pending}")
 _al_combi = []
 for _al_is in (True, False):
-    _al_c, _al_r = _al_dhw(tank=None, buffer_tank_temp_entity="sensor.al_buffer")
+    _al_c, _al_r = _al_dhw(tank=None, mode=_BOTH_AL, buffer_tank_temp_entity="sensor.al_buffer")
     _al_c.hass.states.set("sensor.al_buffer", FakeState("45.0", unit="°C"))
     if _al_is:
         _al_c._thermal_params.combi_tank_active = True
-    _al_combi.append((_al_step(_al_c, 1), _al_r.tank_unread))
+    _al_combi.append((_al_step(_al_c, 1), _al_r.charge))
 R.check("a combi tank with no hot-water probe is judged on its buffer probe; null control: another plant's buffer is no tank reading",
         _al_combi == [(0.0, False), (2.0, True)], f"{_al_combi}")
 
@@ -8071,10 +8071,10 @@ _al_lc.hass.states.get(_AL_TANK).state = "42.0"
 _al_latch += [_al_step(_al_lc, 1, minute=9), _al_step(_al_lc, 2)]
 _al_idle = _ca_pa._effective(_al_lr, _ca_boost.held_for(_al_lc), _al_lc.arbiter_inputs(), _FB_T0 + timedelta(minutes=46))
 R.check(
-    "a run is judged at its step's first read and that answer holds for the step, at any hot-water level; a step with "
-    "no hot water forgets it",
-    _al_latch == [0.0, 0.0, 0.5] and _al_lr.dhw_run is None and _al_idle.plan is _al_lc._optimization_result,
-    f"{_al_latch} {_al_lr.dhw_run}",
+    "a closed run is judged on every pass and opens inside its step once the tank is under its start temperature, at any "
+    "hot-water level; a step with no hot water forgets it",
+    _al_latch == [0.0, 0.5, 0.5] and _al_lr.run_open is None and _al_idle.plan is _al_lc._optimization_result,
+    f"{_al_latch} {_al_lr.run_open}",
 )
 _al_short = _al_dhw(tank=45.0)[0]
 _al_short._optimization_result.dhw_power_schedule = [0.0]
@@ -8090,9 +8090,9 @@ def _al_applied(mode):
     """What a full pass under duty ``mode`` leaves of a run latched under Control."""
     coord, rec = _al_dhw(pump_duty_mode=mode)
     _ca_pa.state_for(coord).loaded = True
-    rec.dhw_run, rec.charge = (_FB_T0, True), True
+    rec.run_open = rec.charge = True
     _asyncio.run(_ca_pa.apply(coord, _FB_T0 + timedelta(minutes=1)))
-    return rec.dhw_run, rec.charge
+    return rec.run_open, rec.charge
 
 
 R.check("a pass with duty Off or Observe forgets a run latched under Control",
@@ -8182,44 +8182,26 @@ R.check(
 )
 
 
-def _al_flag(cls, mode, *, tank=45.0, opened=True, charge=False, pending=False, observed=None):
-    """The solve's charge flag under Control on a latched run, the arbiter's own reading being ``charge``."""
-    coord, rec = _al_dhw(tank=tank)
-    _al_step(coord, 1)
-    rec.dhw_run, rec.charge = (_FB_T0 + timedelta(minutes=15), opened), charge
-    if pending:
-        rec.signal.tracker.pending = (cls, _FB_T0)
-    else:
-        rec.signal.tracker.settled = cls
+def _al_flag(charge, cls=None, mode=_DHW_AL, observed=None):
+    """The solve's charge flag with ``charge`` the arbiter's own reading, on a step planning hot water."""
+    _coord, rec = _al_dhw(cls=cls)
+    rec.charge, rec.run_open = charge, True
     cap = _ca_pa.pump_mode.capability(mode)
-    signals = SimpleNamespace(mode=cap, mode_observed=cap.known)
-    got = _al_ds.solve_fields(rec, _AlState(), signals, {"power": 1.5, "dhw_power": 2.0}, observed)
-    return got["state"].dhw_charge_under_way
+    got = _al_ds.solve_fields(rec, _AlState(), SimpleNamespace(mode=cap, mode_observed=cap.known), {"power": 1.5, "dhw_power": 2.0}, observed)
+    return got["state"].dhw_charge_under_way, rec.solved_charge
 
 
-_al_flags = {(cls, mode): _al_flag(cls, mode) for cls in (None, False, True) for mode in _AL_OPTIONS}
+_al_flags = {(charge, cls, mode): _al_flag(charge, cls, mode)
+             for charge in (True, False) for cls in (None, False, True) for mode in _AL_OPTIONS}
 R.check(
-    "the solve's charge flag on an open run nothing reads as charging is True only on a running class in a mode "
-    "that serves hot water, so the plan never holds the run open by itself (design review, dr-12)",
-    {k for k, v in _al_flags.items() if v} == {(True, _DHW_AL), (True, _BOTH_AL)},
+    "under Control the solve's charge flag is the arbiter's one reading, whatever class, mode or planned draw it is solved on, "
+    "so the plan never holds the run open by itself (design review, dr-12)",
+    all(v == (k[0], k[0]) for k, v in _al_flags.items()) and _al_flag(False, observed=("dhw", None)) == (False, False),
     f"{_al_flags}",
 )
-_al_flag_rows = {
-    "pending running": _al_flag(True, _BOTH_AL, pending=True), "no mode read": _al_flag(True, "unknown"),
-    "closed run": _al_flag(True, _DHW_AL, opened=False), "a charge read": _al_flag(None, "Heating", charge=True),
-    "the duty role reads hot water": _al_flag(None, "Heating", observed=("dhw", None)),
-    "outside Control": _al_flag(None, _DHW_AL, charge=None),
-    "no probe, unsettled": _al_flag(None, "Heating", tank=None), "no probe, stopped": _al_flag(False, "Heating", tank=None),
-}
-R.check(
-    "a pending running class and an unread mode keep an open run's charge, as does a tank no probe reads unless the "
-    "class is stopped; a closed run keeps none, and a charge read is one; "
-    "the duty role decides alone, and outside Control the planned draw still counts",
-    _al_flag_rows == {"pending running": True, "no mode read": True, "closed run": False, "a charge read": True,
-                      "the duty role reads hot water": True, "outside Control": True,
-                      "no probe, unsettled": True, "no probe, stopped": False},
-    f"{_al_flag_rows}",
-)
+_al_outside = {"planned draw": _al_flag(None), "stopped": _al_flag(None, False), "the duty role": _al_flag(None, False, observed=("dhw", None))}
+R.check("outside Control no pass reads a charge: the duty role, else the newest class or planned draw, decides",
+        _al_outside == {"planned draw": (True, True), "stopped": (False, False), "the duty role": (True, True)}, f"{_al_outside}")
 
 
 def _al_count(tank, boosted=None):
@@ -8237,14 +8219,29 @@ R.check("a run the arbiter does not serve draws nothing in the solve's start cou
         (_al_count(45.0), _al_count(40.0)) == (False, True), f"{_al_count(45.0)} {_al_count(40.0)}")
 _al_boosts = {(tank, ch): _al_count(tank, ch) for tank in (45.0, 40.0) for ch in (_ca_boost.CHANNEL_DHW, _ca_boost.CHANNEL_SPACE)}
 R.check("a run judged closed before a boost is served by it, so its draw counts in the solve's start count", all(_al_boosts.values()), f"{_al_boosts}")
+
+
+def _al_boosted(tank):
+    """The run and the charge after a pass, then after one a hot-water boost holds."""
+    coord, rec = _al_dhw(tank=tank, mode=_BOTH_AL)
+    _al_step(coord, 1)
+    before = rec.run_open, rec.charge
+    _ca_boost.held_for(coord).until[_ca_boost.CHANNEL_DHW] = _FB_T0 + timedelta(hours=2)
+    _al_step(coord, 1, minute=3)
+    return before, (rec.run_open, rec.charge)
+
+
+_al_over = {tank: _al_boosted(tank) for tank in (None, 40.0, 45.0)}
+R.check("a boost keeps an open run and its charge, probe or none, and drops only the judgement of a closed one",
+        _al_over == {None: ((True, True),) * 2, 40.0: ((True, True),) * 2, 45.0: ((False, False), (None, False))}, f"{_al_over}")
 _al_left = _al_dhw()[1]
 _al_step(_al_dhw()[0], 1)
-_al_left.dhw_run, _al_left.charge, _al_left.charge_peak_c = (_FB_T0, True), True, 45.0
+_al_left.run_open = _al_left.charge = True
 _al_ds.drop_run(_al_left, True)
-_al_stays = (_al_left.dhw_run, _al_left.charge)
+_al_stays = (_al_left.run_open, _al_left.charge)
 _al_ds.drop_run(_al_left, False)
 R.check("a pass outside Control forgets the run and the charge; one under it does not",
-        _al_stays == ((_FB_T0, True), True) and (_al_left.dhw_run, _al_left.charge, _al_left.charge_peak_c) == (None, None, None),
+        _al_stays == (True, True) and (_al_left.run_open, _al_left.charge) == (None, None),
         f"{_al_stays}")
 
 

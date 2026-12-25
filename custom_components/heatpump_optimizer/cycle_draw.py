@@ -48,8 +48,8 @@ class CycleDraw:
     _at: datetime | None = None
     _mean_kw: float = 0.0
     _metered_s: float = 0.0
-    #: The last closed cycle's ``(closing reading, mean)``, kW.
-    closed: tuple[float | None, float | None] = (None, None)
+    #: The last closed cycle's mean, kW.
+    closed: float | None = None
     unsub: Callable[[], None] | None = None
 
     def note(self, at: datetime, kw: float | None) -> None:
@@ -67,7 +67,7 @@ class CycleDraw:
         """End the cycle at its closing read ``kw`` and open the next."""
         heard = kw is not None and kw == self._kw
         self.note(at, kw)
-        self.closed = kw, self._mean_kw if heard and self._metered_s > 0.0 else kw
+        self.closed = self._mean_kw if heard and self._metered_s > 0.0 else kw
         self._mean_kw = self._metered_s = 0.0
 
 
@@ -80,9 +80,9 @@ def draw_of(coord: Any) -> CycleDraw:
 
 
 def mean_kw(coord: Any, reading_kw: float | None) -> float | None:
-    """The mean draw of the cycle that closed on ``reading_kw``; a reading no cycle closed on is its own."""
-    closing_kw, mean = draw_of(coord).closed
-    return mean if closing_kw == reading_kw else reading_kw
+    """The mean draw of the last closed cycle; with none, ``reading_kw``."""
+    mean = draw_of(coord).closed
+    return reading_kw if mean is None else mean
 
 
 def attach(coord: Any, hass: Any, config: EntryConfig) -> None:

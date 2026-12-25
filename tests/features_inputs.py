@@ -6463,7 +6463,7 @@ def _cd_told(legs, offset, reading_only):
         held = kw
         if minute % 30 == 0:
             cycle.close(at, kw)
-            told += 0.0 if minute == 0 else 0.5 * (kw if reading_only else cycle.closed[1])
+            told += 0.0 if minute == 0 else 0.5 * (kw if reading_only else cycle.closed)
     return told, sum(draw(m) for m in range(120)) / 60.0
 
 
@@ -6503,7 +6503,7 @@ _cd_clock.note(_CD_T0 - timedelta(minutes=4), 1.0)
 _cd_clock.note(_CD_T0 - timedelta(minutes=9), 3.0)
 _cd_clock.close(_CD_T0 - timedelta(minutes=8), 3.0)
 R.check("a reading stamped before the last credits no time to it",
-        _cd_near(_cd_clock.closed, [3.0, 4.0]), f"{_cd_clock.closed}")
+        _cd_near([_cd_clock.closed], [4.0]), f"{_cd_clock.closed}")
 _cd_brief = _cd.CycleDraw()
 for _cd_at, _cd_kw in ((0.0, 1.0), (0.5, 3.0), (1.0, 9.0)):
     _cd_brief.note(_CD_T0 + timedelta(seconds=_cd_at), _cd_kw)
@@ -6512,13 +6512,13 @@ _cd_first = _cd.CycleDraw()
 _cd_first.note(_CD_T0, 0.05)
 _cd_first.close(_CD_T0 + timedelta(minutes=30), 0.05)
 R.check("one reading held all cycle is its own mean bit for bit, on a cycle just made too",
-        _cd_first.closed == (0.05, 0.05), f"{_cd_first.closed}")
-R.check("readings half a second apart are weighted by their half seconds", _cd_brief.closed == (9.0, 2.0),
+        _cd_first.closed == 0.05, f"{_cd_first.closed}")
+R.check("readings half a second apart are weighted by their half seconds", _cd_brief.closed == 2.0,
         f"{_cd_brief.closed}")
 _cd_Unread = type("_cd_Unread", (), {})  # a coordinator before its first cycle
-R.check("a reading no cycle closed on is its own mean, and none stays none",
-        _cd.mean_kw(_cd_gapped.coord, 7.5) == 7.5 and _cd.mean_kw(_cd_Unread(), 7.5) == 7.5 and _cd.mean_kw(_cd_gapped.coord, None) is None
-        and _cd.mean_kw(_cd_gapped.coord, _cd_gapped.coord._measured_power) == _cd_gapped.drawn[-1],
+R.check("before a cycle has closed the reading is its own mean, and none stays none; after one its mean is told",
+        _cd.mean_kw(_cd_Unread(), 7.5) == 7.5 and _cd.mean_kw(_cd_Unread(), None) is None
+        and _cd.mean_kw(_cd_gapped.coord, 7.5) == _cd_gapped.drawn[-1],
         f"{_cd.mean_kw(_cd_gapped.coord, 7.5)}")
 _cd_idle = _cd_run(_cd_rests, asked=0.0)
 R.check("a cycle the plan asked nothing of has a predicted cost of nothing",
