@@ -4,3 +4,4 @@
 1798172836 CKPT launched detached driver: venv 2026.12.3 then probe patch then hang run (12 rounds) snapshot 6ce0a30aff4f
 1798173112 CKPT hang run in progress (waiting on rounds) snapshot 6c77f0fc052f
 1798173121 HB alive
+1798173361 CKPT hang run still in progress snapshot e5215a08cd3a
