@@ -10,3 +10,4 @@
 1798185113 INBOX acked through 1
 1798185121 HALT ended the run 10243
 1798185125 DONE STOPPED: the head you test was replaced. Push what you have as VERDICT: INCOMPLETE, post done finished, stop every Monitor and background task, and end
+1798185214 DONE STOP honoured: RESULT INCOMPLETE (stopped); precheck rc=1, record not finished, steps 2-3 not run
