@@ -107,3 +107,5 @@
 {"site": "custom_components/heatpump_optimizer/optimizer.py:2065 GUARD_OFF", "driver": "tests/features_model.py", "seconds": 230.4, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/optimizer.py:2181 CMP_BOUND", "driver": "tests/features_model.py", "seconds": 227.4, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/optimizer.py:1905 CONST", "driver": "tests/features_inputs.py", "seconds": 69.6, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:1967 GUARD_OFF", "driver": "tests/features_dhw.py", "seconds": 92.4, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:3422 CMP_BOUND", "driver": "tests/features_model.py", "seconds": 26.3, "verdict": "killed", "detail": "the horizon's room heat is padded with zero rows to the horizon, cut to it, however many its columns; None when all-zero or not a table", "rc": 1, "failed": 1, "ended_early": true}

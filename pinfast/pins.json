@@ -19,6 +19,11 @@
     "old": "    if isinstance(target, tuple) or model.params.several_zones:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
   },
+  "custom_components/heatpump_optimizer/optimizer.py:_horizon_weather CMP_BOUND 6ed25668": {
+    "killed_by": "tests/features_model.py",
+    "old": "        if rk.ndim == 2 and np.any((rk := rk[:n_steps]) > 0.0):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if rk.ndim == 2 and np.any((rk := rk[:n_steps]) >= 0.0):`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
   "custom_components/heatpump_optimizer/optimizer.py:_tank_cop RETURN_DEL c2311640": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return lambda temp: model.marginal_cop(outdoor, store, store_temp=temp, humidity=humidity)",
