@@ -10,7 +10,7 @@ Planned commands (each with its rc, or NOT RUN):
   env PYTHONPATH=tests/hastub python3 tests/features_model.py  -> rc=0
   env PYTHONPATH=tests/hastub python3 tests/manual_plan.py  -> rc=0
   env PYTHONPATH=tests/hastub python3 tests/boost_duration.py  -> rc=0
-  env PYTHONPATH=tests/hastub python3 tests/block_duty.py  -> NOT RUN
+  env PYTHONPATH=tests/hastub python3 tests/block_duty.py  -> rc=0
 
 Per script (name rc seconds):
 features_surface rc=0 seconds=58
@@ -18,6 +18,7 @@ features_actuation rc=0 seconds=65
 features_model rc=0 seconds=108
 manual_plan rc=0 seconds=12
 boost_duration rc=0 seconds=1
+block_duty rc=0 seconds=12
 
 FAIL lines and summaries:
 == features_surface
@@ -30,5 +31,7 @@ summary: ALL 639 FEATURE CHECKS (MODEL SEAM) PASSED
 summary: ALL 187 manual plan checks PASSED
 == boost_duration
 summary: ALL 72 BOOST DURATION CHECKS PASSED
+== block_duty
+summary: ALL 286 BLOCK DUTY CHECKS PASSED
 
 ABSENT scripts: 
