@@ -14,3 +14,4 @@ debug_collect rc=0 seconds=2
 deployment_shape rc=0 seconds=3
 plan_view rc=0 seconds=2
 card rc=0 seconds=229
+card_drift rc=0 seconds=5
