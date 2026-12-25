@@ -1,2 +1,4 @@
 1798193578 INIT r12-ciproxy-job-d12-dis-main-88b4b398-p5
 1798193584 CKPT start: setup, unshallow and fetch refs snapshot 6217ac346373
+1798193836 HB alive
+1798193836 CKPT detached side.sh run started, main 5/6, head 88b4b398 snapshot 6955ca0d80a2
