@@ -113,3 +113,4 @@
 02:09:16 KILLED custom_components/heatpump_optimizer/duty_legs.py:85 CMP_BOUND by tests/features_plan.py (10s): #4401: a 5-min share computing 4.999999999999999, a 5-min heating remainder computing 4.999999999999998 and a 7.5-min second share computing 7.499999999999999 a
 02:17:18 unchanged tests/features.py: rc=0 failed=0 1277s
 02:17:18 KILLED custom_components/heatpump_optimizer/coordinator.py:1278 RETURN_DEL by tests/features.py (115s): external heat freezes the split learner too
+02:18:18 harmless comment under tests/boost_drift_replay.py: LIVES, from ciproxy/pinfast-bases-5ea352d5
