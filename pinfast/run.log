@@ -46,3 +46,4 @@
 01:59:46 unchanged tests/features_inputs.py: rc=0 failed=0 39s
 01:59:46 KILLED custom_components/heatpump_optimizer/external_heat.py:310 GUARD_OFF by tests/features_inputs.py (41s): wood provenance: a joined plant keeps its split through one cycle without any one of the four readings, and credits again after it (D14-s3-93); null: with every
 02:00:40 KILLED custom_components/heatpump_optimizer/coordinator.py:9114 GUARD_OFF by tests/features_inputs.py (45s): while a room source releases, the lead-time settlement (accounted) and the defrost settlement (excluded) still run
+02:00:59 crash only custom_components/heatpump_optimizer/fabric_learning.py:330 GUARD_OFF under tests/features_model.py: TypeError: 'NoneType' object is not subscriptable
