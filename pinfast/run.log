@@ -83,3 +83,4 @@
 01:33:14 crash only custom_components/heatpump_optimizer/zone_groups.py:464 CMP_BOUND under tests/features_surface.py: FloatingPointError AT THE MUTATED LINE, to be read: FloatingPointError: invalid value encountered in divide
 01:33:18 harmless comment under tests/features_inputs.py: LIVES 47s
 01:33:18 crash only custom_components/heatpump_optimizer/slab_seed.py:128 BOOLOP under tests/features_inputs.py: homeassistant.exceptions.ConfigEntryNotReady: Error updating data; technical detail: 'NoneType' object is not subscriptable
+01:33:38 KILLED custom_components/heatpump_optimizer/zone_physics.py:129 CLAMP_DROP by tests/features_surface.py (87s): the lighter of the two tanks sets the draw's sub-steps, the wood tank too
