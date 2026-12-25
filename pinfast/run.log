@@ -76,3 +76,5 @@
 02:50:59 KILLED custom_components/heatpump_optimizer/zone_solver.py:211 GUARD_OFF by tests/features_actuation.py (84s): a house without groups and one with three each have a floor for every heated zone, a standing loss and a cut-off threshold
 02:52:56 time limit custom_components/heatpump_optimizer/dhw_charges.py:371 CMP_BOUND under tests/guard_pins.py
 02:57:57 time limit custom_components/heatpump_optimizer/dhw_charges.py:371 CMP_BOUND under tests/plan_view.py
+02:58:46 harmless comment under tests/backtest.py: LIVES 147s
+02:58:46 KILLED custom_components/heatpump_optimizer/zone_solver.py:374 CLAMP_DROP by tests/backtest.py (121s): shoulder season: nothing cheaper is also comfortable

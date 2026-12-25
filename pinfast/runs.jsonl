@@ -55,3 +55,4 @@
 {"site": "custom_components/heatpump_optimizer/zone_solver.py:485 CLAMP_DROP", "driver": "tests/edge.py", "seconds": 41.6, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/zone_solver.py:485 CLAMP_DROP", "driver": "tests/backtest.py", "seconds": 137.7, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/dhw_charges.py:371 CMP_BOUND", "driver": "tests/plan_view.py", "seconds": 300.0, "verdict": "timeout", "detail": "tests/plan_view.py: timed out after 300s", "rc": 124, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/zone_solver.py:374 CLAMP_DROP", "driver": "tests/backtest.py", "seconds": 121.3, "verdict": "killed", "detail": "shoulder season: nothing cheaper is also comfortable", "rc": 1, "failed": 1, "ended_early": false}
