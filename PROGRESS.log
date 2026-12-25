@@ -3,3 +3,4 @@
 1798168164 HB read the guard; mapping planner and arbiter
 1798168280 CKPT design: one hold in the guard, plan and arbiter read it snapshot 39acf984499a
 1798168370 INBOX acked through 1
+1798168596 HB closed loop over coordinator cycles runs; widening rows
