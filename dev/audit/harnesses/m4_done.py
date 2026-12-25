@@ -18,6 +18,7 @@
 # KEEP=<minutes>: how long the book of a run that drew more than booked outlives a step the plan has emptied; 0, not at all.
 # WHOLE=0: a solve within a step counts that step from the solve, not from the step's start, which the product's solver books from.
 # COUNT=open: `done` counts from the run's opening too, not from the last solve.
+# TAIL=<minutes>: a pump at rest is started again only for what it draws in that time, at this run's own mean draw; 0, for any rest.
 # PACE=0: a slow meter or return temperature does not suspend the rule (LIMIT_S).
 # METER=<m4_rate.py meter>, e.g. hold10: how the power meter reports.
 import os
@@ -63,6 +64,7 @@ class Pace:
 WHOLE = os.environ.get("WHOLE", "1") == "1"
 KEEP = int(os.environ.get("KEEP", "0"))
 COUNT = os.environ.get("COUNT", "solve")
+TAIL = float(os.environ.get("TAIL", "10"))
 LIMIT_S, PACE = 120.0, os.environ.get("PACE", "1") == "1"
 
 
@@ -107,12 +109,13 @@ def feedback(held, inp, now, base, on):
             held.__dict__["_done"] = None
         return out
     if rec is None:
-        rec = held.__dict__["_done"] = {"at": now, "drawn": 0.0, "booked": 0.0, "done": False, "kw": 0.0}
+        rec = held.__dict__["_done"] = {"at": now, "drawn": 0.0, "booked": 0.0, "done": False, "kw": 0.0, "hours": 0.0}
     rec["idle"] = None
     hours = min((now - rec["at"]).total_seconds(), pa.FEEDBACK_WINDOW.total_seconds() if hasattr(pa, "FEEDBACK_WINDOW") else 180) / 3600
     kw = inp.measured_power_kw
     kw = 0.0 if kw is None or kw < pa.ran_kw(inp) else float(kw)
     rec["drawn"] += rec["kw"] * hours
+    rec["hours"] += hours if rec["kw"] else 0.0
     rec["booked"] += (pa._step_kw(inp.plan, now) if PLAIN else pa._step_kw(inp, now) or 0.0) * hours
     rec["at"], rec["kw"] = now, kw
     solve = held.__dict__.get("_solve"), getattr(inp.plan, "_solve", 0)  # a new plan has seen the room: its book starts empty
@@ -122,7 +125,8 @@ def feedback(held, inp, now, base, on):
             at = [t for t in inp.plan.timestamps if t <= now][-1]
             rec["b0"] -= (pa._step_kw(*((inp.plan,) if PLAIN else (inp,)), now) or 0.0) * (now - at).total_seconds() / 3600
     if rec["done"]:
-        rec["done"] = rec["booked"] < rec["drawn"]
+        least = TAIL / 60 * rec["drawn"] / rec["hours"] if rec["hours"] else 0.0
+        rec["done"] = rec["booked"] < rec["drawn"] or bool(TAIL) and rec["booked"] + rest_kwh(inp.plan, now) - rec["drawn"] < least
     else:
         rec["done"] = rec["drawn"] - rec["d0"] >= rec["booked"] - rec["b0"] + rest_kwh(inp.plan, now)
     if TRACE:
