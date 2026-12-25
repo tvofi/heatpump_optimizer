@@ -1,84 +1,85 @@
-Design review: revise f92d238c5cd84b27184c3f7f39cc93ee13f57b83: class-open, architecture-unsound and harness: Part 1 makes two of the four emitter combinations worse, a circulation stop nobody reports makes a third worse, and most houses cannot store the outlet reading Part 1 needs
+Design review: revise ecb5027ffa607a6b4c64ef24055b1ff82863ef8e: class-open: Part 1 makes two setups of its own matrix worse: houses whose radiator thermostats close unreported (up to 34 % on the one number), and floor heating on both floors where the emitter question was never answered
 
-Reviewed: `design.md` and `proto/` at f92d238c5cd84b27184c3f7f39cc93ee13f57b83. Base of every measurement: dc1c212439389e7d4ab7e29e49026b847fb2b64c (v11.0.8). Paths are under `custom_components/heatpump_optimizer/` unless they start with `proto/`, `tests/`, `dev/` or `d12_no_worse/`.
+Reviewed: `design.md` and `proto/` at ecb5027ffa607a6b4c64ef24055b1ff82863ef8e. Base of every measurement: dc1c212439389e7d4ab7e29e49026b847fb2b64c (v11.0.8). Paths are under `custom_components/heatpump_optimizer/` unless they start with `proto/` or `d12_no_worse/`.
 
-**The note's figures stand on that base.** `start.py`, `slabs.py` and `combos.py` print their committed `.out` files line for line. All 48 runs of `rows.py`, scored by `score.py`, print `proto/rows.out` line for line. `learn.py` and `zones.py` were not run again; the note says sections 6 and 7 did not change.
+**This is the third `revise`, so it means a re-cut** (`design-review.md`, last paragraph). The re-cut is small: two changes to Part 1, both named and one of them measured below. Everything else in Part 1 can stand as written.
 
-**What is sound.** `valve_store.py` as the one owner; evidence before the first value; position 0 as today's own expression; the direct slab kept at today's value by name. The gain in the measured house is large and real. Thermostats that close without saying so did no harm in the seven setups probed: five stayed at position 0, and the two that moved are the combinations of point 1.
+**The note's figures stand on that base.** `start.py`, `slabs.py`, `combos.py`, `line.py`, `coverage.py` and `form.py` print their committed `.out` files byte for byte. Eight runs of `rows.py`, one start each (`measured`, `large`, `one_rad_large_4way`, `measured_night`, `small_pump`, `floor_rad_strong_heat_low`, `one_rad_fire` let in, `floor_floor_strong` forced), equal their lines in `proto/rows.jsonl`. The other rows were not run again.
 
-## The earlier findings (verdict 2f0eaa7e on 7c813fbe)
+## The earlier findings (verdict a12d1947 on f92d238c)
 
 | Finding | State |
 |---|---|
-| 1. Writer and plan part ways on the direct slab | **Resolved** (3.2). Written equals planned at the first value. At today's value the cured function gives the same bits as today's branch at 3120 of 3120 points (two houses, -25 to +20 °C outdoors, target 18 to 25 °C) |
-| 2. One-zone radiators lose their loop's drop | **Resolved** (section 2). In series 0.108 and 0.162 of 0.108 and 0.162 kW/K wanted; the loop that is too weak is named; the stored answer is in Part 1 |
-| 3. The upper slab missing from the stored-heat readers | **Resolved** in the design (section 4's table, one `slabs()` list, the equal-heat test). One reader is described wrongly, see the notes |
-| Its five notes | Done: goldens, the answer changed after setup, previews, oec-1's group, the size. The missing argument of `zones.py` was not checked |
+| 1. Floor / floor and radiators / radiators worse | **Resolved for answered houses** (3.5, `one_kind_two_floors`). Open where the question was never answered: point 2 |
+| 2. A circulation stop nobody reports | **Resolved.** Guard and rows are there; none of the `*_stop` rows moves, and `*_night` is better or unmoved |
+| 3. The form drops the outlet reading | **Resolved** (3.6). `form.py` saves the field, reads it back and clears it; wood houses keep their options |
+| 4. A 4-way valve's return water learned as a curve | **Resolved** (section 7). `line.py`: one sample, one owner; an unread room moves nothing |
+| 5. The before-and-after plan names no rows | **Resolved in form**: one list, 236 of 236 levels placed, three starts, the heat read low, and the null harness used only as the null. One placed row has no run, and that is point 1 |
+| Its four notes | Done: the rail withdrawn, the fallback kept on today's value, the reader census, verdicts at 15 minutes |
+
+**The measured house.** The start value (0.081 kW/K) lies inside 0.07 to 0.10, and the note says when the house is reached: 12 hours of readings in the probe, a day for the total in Part 3, 20 days per floor. That demand is met.
 
 ## Revise
 
-1. **class-open: Part 1 makes floor / floor and radiators / radiators worse than today.** Section 8 lets the evidence in for them ("One circuit, all heat; evidence for it") and "Not run" admits that no `rows.py` run exists. I ran them: `rows.py`'s plant, solver, evidence and score, with each floor given its own true emitters, and its own slab where it has floor heating. Control: radiators / floor in this plant prints the note's own 5422.2 and 965.5. One number, tank start shifted by -0.2, 0, +0.2 and +0.4 K:
+1. **class-open: a thermostat that closes and tells nobody makes Part 1 worse.** The matrix has the row ("Looks like weak emitters: never past the first value; under half the draw with the pump off is `states_disagree`") but gives it only a T1 test, no closed-loop run, and "Not run" does not name it. The guard cannot see this case: a thermostat holds the draw down with the heat pump on and off alike, so the two states agree. `rows.py` unchanged, except that each radiator's output is scaled by a thermostat, open 0.5 K under its setting and shut 0.5 K over it. One number, tank starts 0, 0.2 and 0.4 K:
 
-   | Setup | Today | Evidence | Position | Same, 5 K colder week |
+   | Row, thermostats at | Today | After | Mean change (noise) | Position |
    |---|---|---|---|---|
-   | Radiators / radiators, weak (0.09 kW/K each, 20 kW nameplate) | 127.1 to 128.7 | **141.4 to 142.6** | 0.9 | 215.5, 218.5 -> **238.7, 238.9** |
-   | Floor / floor, strong (0.60 each, 10.5 kW) | 175.4 to 176.0 | **178.2 to 178.5** | 1.0 | 260.7, 260.8 -> **264.9, 264.7** |
-   | Radiators / radiators, strong (0.35 each, 10.5 kW) | 148.6 to 149.5 | **150.0 to 151.4** | 0.2 | 239.1, 238.9 -> 238.7, 239.2: equal |
-   | Floor / floor, weak (0.24 each, 20 kW) | 157.4, 157.4 | 153.5, 154.3: better | 1.0 | not run |
+   | `large`, 21 °C | 103.2, 103.2, 103.2 | **133.0, 120.7, 128.4** | **+24.2** (0.1) | 0.5 to 0.8 |
+   | `large`, 21 °C, heat read 15 % low | 103.2, 103.2, 103.2 | **138.5, 137.9, 139.6** | **+35.5** (0.1) | 0.9 |
+   | `one_rad_mid`, 21 °C | 121.4, 121.6, 121.7 | **124.7, 125.8, 125.0** | **+3.6** (0.3) | 0.4 to 0.7 |
+   | `one_rad_large`, 21 °C | 116.4 to 116.8 | same | 0 | 0 |
+   | `large`, 21 °C, 5 K colder | 292.7, 297.0, 301.1 | 214.1, 297.0, 301.1: better | -26.2 (8.4) | 0.6, 0, 0 |
+   | `large`, 21 °C, flow written | 1507.9 to 1523.1 | 113.5 to 113.8: better | -1400 (15) | 0.3 |
+   | `measured`, 21 °C | 13813 to 14224 | 4887 to 5045: better | -9024 (411) | 1.0 |
+   | `large` and `one_rad_mid`, 22 °C | | better by 0.4; same | | 0.1; 0 |
 
-   In the worse rows nobody was under 20 °C before or after: only the bill rises. The likely reason, not traced: the model still puts all heat on one floor (section 4's own table), so a truer total steers a wrong split. With the valve written (flow target), radiators / radiators strong is also worse, 145.4 and 144.6 -> 150.6 and 150.3; floor / floor strong is not.
-   Fix wanted: keep these two at today's value by name in Part 1, as the direct slab is, with a reason in diagnostics, and let evidence in when Part 2 has cured the split. Weak floor / floor then waits for its small gain. Put the four combinations in `rows.py`. Floor / radiators, "exchanged as today", was equal when strong and better when weak: it may stay, subject to point 2.
+   Nobody was under 20 °C before or after in the three worse rows: only the bill rises. Thermostats set at the target temperature are an ordinary radiator house, and nothing in the forms tells the product that they are there.
+   Fix wanted: evidence counts only while a closing thermostat cannot explain it. One rule, measured: a window is void unless at least one room behind the valve reads 20.0 °C or less, the configured minimum. Same plant, same three starts:
+
+   | Row | Without the rule | With it |
+   |---|---|---|
+   | The three worse rows above | +24.2, +35.5, +3.6 | today's bits |
+   | `large`, 21 °C, 5 K colder | better in one start | today's bits |
+   | `measured` | 5909 to 6140, moves at hour 12 | 7308 to 7783, moves at hour 18; today 17495 to 18035 |
+   | `measured`, 21 °C | 4887 to 5045 | 5751 to 5964; today 13813 to 14224 |
+   | `small_pump` | mean change -1877 | mean change -2050 |
+   | Two floors, true emitters 0.20 and 0.30 kW/K | 207 to 217 | 325 to 357; today 1796 to 1913 |
+
+   It fits the purpose: the harm is a cold house, and a house that is not cold keeps today's value. The small gains in warm houses (`large`, `one_floor`, `one_rad`) wait for Part 3. The stricter form, every room at 20.5 °C or less, is no use: the measured house then never moves, because its lower floor stays warm. The designer may choose another rule, but it must bring these rows, and the rest of `rows.py` must be run with it. Add a diagnostics reason for the wait, and correct the 12 hours.
    Carry: R12-OWNER-EMITTER-CONDUCTANCE
 
-2. **class-open: a circulation stop that no entity reports is missing from Part 1's matrix, and it makes a setup worse.** Section 6 shows this case as the worst one for its learner (-0.80) and guards it with `states_disagree`. Part 1 has neither the guard nor the row; it only voids a window when an entity reads off. Same plant, the emitters' water standing whenever the heat pump is off, no entity:
+2. **class-open: two floors with the emitter question unanswered are treated as radiators above and floor heating below.** Section 3.5 reads the stay from "the two stored emitter answers" and says that unanswered means radiators / floor. The product can tell the two apart: `topology.py:1020-1030` returns None for no answer, and `config_flow.py` lists both keys in `_ABSENT_IS_NOT_DEFAULT`. So a floor / floor house set up without the questionnaire gets the evidence that 3.5 keeps from its answered twin. No matrix row or test says so; the row "or unanswered" is for one zone. `rows.py`'s plant with the true kinds, the model with the defaults:
 
-   | Setup | Today | Evidence | Under 20 °C, Kh |
-   |---|---|---|---|
-   | Floor / radiators, strong | 117.1 to 126.2 | **208.7 to 347.7** | 0.3 to 0.5 -> **5.5 to 11.1** |
-   | The same, 5 K colder week | 200.8, 199.9 | **203.4, 204.6** | 0 -> 0 |
-   | Radiators / radiators, strong | 141.9, 140.2 | **170.5, 171.3** | 0.2, 0.0 -> 0.1, 0.1 |
-   | Floor / floor, strong | 173.2, 172.8 | **178.0, 178.3** | 0 -> 0 |
-   | One zone, large radiators | 140.4 to 255.8 | 198.6 to 222.4: inside today's spread | 0.6 to 4.6 -> 2.6 to 3.2 |
-   | Radiators / floor, strong | 703.4, 702.8 | 197.2, 202.9: better | 26.4, 26.6 -> 3.1, 3.1 |
-
-   "Never past the first value" does not protect a house whose today's value is right: it went to 0.6 and 0.7 on evidence that was not about its emitters.
-   Fix wanted: a matrix row for it, and a guard in Part 1, for example section 6's own: compare windows with the pump on and with the pump off, and do not move while they disagree or while only one kind has been seen. Measure the guard; I did not. Say what it costs the measured house in hours.
-   Carry: R12-OWNER-EMITTER-CONDUCTANCE
-
-3. **architecture-unsound: the form does not give Part 1 its outlet reading.** Section 3.1 says `house_supply_temp_entity` is shown on every install, "so Part 1 changes no form". It is shown, but it is not kept: without a house flow meter `house_meter_page` (`flow_meter.py:257`) drops a filled house supply probe when the page is saved, and its help text says so ("kept only when a house flow sensor is set"). `valve_outlet_temp_entity` is shown only with a wood furnace (`config_flow.py:1758`). So a house with a valve, no wood and no house flow meter fills in the field, loses it without a word, and stays at `no_outlet`. The one way left is to assign the sensor in the setup diagram (`services.py:1050`), which asks for neither. That is the ordinary valve house, and the harm of this report goes on there.
-   Fix wanted: move section 7's form change (the outlet field with any throttling valve) from Part 3 into Part 1, with its proof that the present readers do not change without wood, the texts and `config_flow.json`'s golden; or say plainly which houses Part 1 reaches and how such a user sets the sensor. The no-form statement and the edge "None" to R12-NZONE-CONFIG-FLOW must then be looked at again. Add a test that saves the page and reads the key back.
-   Carry: R12-OWNER-EMITTER-CONDUCTANCE
-
-4. **architecture-unsound: Part 4 learns a 4-way valve's return water as a higher curve.** This is the dividing line the review of the circulation design (00b3c69a) sent here, also given in this seat's inbox: with the room over its set point one sample moves one learner, never both. Section 7 has no such line. Its rule takes every outlet at least 2 K under the tank as "the valve regulates" and shifts the curve at every step. A 4-way valve above its set point gives just that. Computed with the product's curve, the measured house at the first value, an outlet 4 K under the tank:
-
-   | Outdoor, tank | Curve | Shift learned | Planned draw at 21 °C | Heat loss there |
+   | True emitters, unanswered | Today | After | Mean change (noise) | Position |
    |---|---|---|---|---|
-   | 10 °C, 45 °C | 27.0 | +14.0 | 1.47 -> 7.16 kW | 1.98 kW |
-   | 5 °C, 55 °C | 30.0 | +21.0 | 2.70 -> 11.23 kW | 2.88 kW |
+   | Floor / floor, weak | 92.6, 93.1, 94.0 | **103.1, 98.8, 97.9** | **+6.7** (1.4) | 0.7 to 0.8 |
+   | Radiators / radiators, strong | 107.2, 107.2, 107.2 | 107.4, 107.1, 107.3 | within noise | 0.1 |
+   | Floor / floor strong; radiators / radiators weak | | same | 0 | 0 |
+   | One zone, radiators read as floor (three sizes) | | same | 0 | 0 |
 
-   The matrix's 4-way row speaks of Part 1's balance only, and says "Same rule" for the later parts.
-   Fix wanted: state the line in section 7: with the room over its set point the sample belongs to the circulation group's drop and does not move the shift; under it, the shift alone. Say what happens with the room unread. Add the 4-way row for Part 4, including houses whose 4-way valve reads as `single_tank_valve` (no wood tank probe, or one zone), and a test that one sample moves exactly one learner.
+   The rule of point 1 does not cure it (+6.2 with it).
+   Fix wanted: in two zones, a missing answer on either floor is a stay by name, `emitters_unanswered`, until the user answers; a matrix row, a T1 case and the row above. Say in the release note and in diagnostics that such a house, which may be the reported one, must answer the question before Part 1 helps it.
    Carry: R12-OWNER-EMITTER-CONDUCTANCE
 
-5. **harness: the before-and-after plan does not name its rows.** The owner's order asks for the D12 matrix row by row. Section 8 says `rows.py` is "extended to the rows it lacks" and names no list; "Not run" gives wood, combi, second source, three of four combinations, groups and each actuator. Points 1 and 2 are what that gap hid. The harness made for the order, `d12_no_worse/` at fe7dcf0c0a0e81d0ea947610e69da64f55e1c202, is not mentioned. As it stands it cannot see this feature: it solves single plans without a cycle, so evidence never moves, and its plants are the product's own model. I did not run it: there is no code to run it on, and a pass would mean nothing beyond the null.
-   Fix wanted: say how the two meet. (a) That harness at the part's head is the null: every row equal. (b) The closed loop takes its rows from the same list or enumerator, in the independent plant, and prints which rows have no evidence to play and why. (c) At least three starts per row for the noise: "one zone, large radiators" with the unreported stop spread from 140 to 256 on tank starts 0.6 K apart, so the single noise run is not enough. (d) The pump's heat read 15 % too low beside 15 % too high: one zone with middling radiators (0.30 kW/K, 10.5 kW) then moves to 0.6 and is worse, 114.1 and 113.4 -> 115.9 and 115.5. Fix it, or show that it is within the noise of more starts.
-   Carry: R12-OWNER-EMITTER-CONDUCTANCE
+## Decisions routed, no revise point
+
+- decision: owner. **Wood** (section 11): a wood house keeps today's value until the row with the fire forecast passes. The note's own rows support the stay: three of seven let in are worse. No fixer is dispatched before the ruling is quoted here.
+  Carry: R12-OWNER-EMITTER-CONDUCTANCE
 
 ## Sibling designs
 
-- R12-OWNER-CIRCULATION-PLANNING (ec8d7e98): `water_moves` as its input is agreed on both sides. The dividing line is point 4.
-- Owning seam: `valve_store.py`, one owner, no second writer found. The edge of Part 1 to R12-NZONE-LEARNER stands.
-- Owner decisions: none open. The one number is used as ruled, and the direct slab's broken maximum is rightly not bought with money.
+- R12-OWNER-CIRCULATION-PLANNING (853350e6): the shared line agrees where the rooms are read and on one side. Its line 82 still says "Else: the curve shift" for everything not over the set point; this note gives mixed, exact and unread rooms to nobody. This note's rule is the safer one and matches the order; the circulation note should take its wording.
+  Carry: R12-OWNER-CIRCULATION-PLANNING
+- Owning seam: `valve_store.py`, one owner, no second writer found.
 
 ## Notes for the fixer (not revise points)
 
-- Item oec-4 still proposes the rail "keep the pump on while the model's own draw is over 0.05 kW". The circulation design refused it with measurements (its item ocp-1). Withdraw that sentence.
+- The note does not say why its measured house is still 48 to 49 Kh under 20 °C, while the closed loop in the evidence reached 0 hours. Delay is only part of it: held at the first value from hour 0, `rows.py` still gives 30.0 Kh. Check whether that is the probe's plant, for example its valve curve with 1 K to spare or its cold tank at the start, before the claim about the real house is tested.
   Carry: R12-OWNER-EMITTER-CONDUCTANCE
-- Section 3.4: "this written value does not jump" does not hold at the limits. `flow_bias` is clamped to 15 K; the measured house's curve moves 17.0 K at -20 °C, so 2 K remain. One shift is also right only at the outdoor temperature of the move: one-zone radiators move 9.3 K at -5 °C and 14.9 K at -20 °C, so the fallback set-point is later 5.6 K above today's, and behind a one-zone valve this bias is never learned again (`coordinator.py:1003`). Test both, or shift by the difference at the present outdoor temperature on every write.
+- Two designs in flight are missing from section 11's edges. `design/R12-SEAM-plant-laws` names `valve_store.py`, `sysid._held_equilibrium` and `valve_ua`; `design/r12-move-m4-options-schema` moves the `_F` rows of `config_flow.py`. Whether they are already merged was not checked. Look before the branch is cut.
   Carry: R12-OWNER-EMITTER-CONDUCTANCE
-- Section 5 calls `topology.py:1544` an entity-name list and `away.py` and `diagnosis.py` comments only. The first is a list of model states: the sensor advisor replays the model and compares them, so it needs `upper_slab_temperature`. The other two call `simulate_step`; they copy the whole state and should need nothing, but belong in the census.
-  Carry: R12-OWNER-EMITTER-CONDUCTANCE
-- The solver's comfort weighs about four times more at the product's 15 minutes than in these hourly solves, as the note says. The verdict of each row must be taken at 15 minutes.
+- An outlet sensor that reads 2 K wrong did no harm to `large` (2 K low: today's bits; 2 K high: better by 0.9), nor did a tank read in 1 K steps, nor weather 8 K milder. These can become rows at no risk.
   Carry: R12-OWNER-EMITTER-CONDUCTANCE
 
-Not checked: any product test suite, the evidence inside the coordinator, wood, combi, second source, hot water beyond the note's row, cooling, zone groups, solves at 15 minutes, `learn.py` and `zones.py`, and the guard proposed in point 2. The added plant is described here and not attached; its two-zone houses use the settings of `rows.py`'s measured and large-emitter rows, 72 h, one weather and price shape besides the colder week. The rows of point 2 without a range and the figures of point 5 (d) have two starts each. No seat token count is reported by this harness.
+Not checked: any product test suite; the rest of `rows.py` with the rule of point 1; thermostats with the unreported stop, a 4-way valve or a fire; wood, combi, second source, cooling and zone groups beyond the note's own rows; runs beyond 72 h; `d12_no_worse/` (there is no code to run it on); `learn.py` and `zones.py`; the exponent and the slab of Part 2, which were read in the note only. The changed copies of `rows.py` are described here and not attached. No seat token count is reported by this harness.
