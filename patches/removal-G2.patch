@@ -1,0 +1,79 @@
+diff --git a/custom_components/heatpump_optimizer/zone_groups.py b/custom_components/heatpump_optimizer/zone_groups.py
+index 1c0ab3df29..b9c2957aff 100644
+--- a/custom_components/heatpump_optimizer/zone_groups.py
++++ b/custom_components/heatpump_optimizer/zone_groups.py
+@@ -54,19 +54,6 @@ def is_zone_place(place: str) -> bool:
+     return place in ("upper_zone", "lower_zone") or place.startswith("zone_")
+ 
+ 
+-@dataclass(frozen=True, slots=True)
+-class ZoneActuationSlot:
+-    """What drives one group's heat: kept as stored, and acted on by nothing yet. ``min_flow_share`` is 0 to 1.
+-
+-    It lives in the entry's options alone, never in a ``.storage`` record.
+-    """
+-
+-    climate_entities: tuple[str, ...] = ()
+-    valve_entities: tuple[str, ...] = ()
+-    control_mode: Literal["monitor", "valve", "climate"] = "monitor"
+-    min_flow_share: float = 0.0
+-
+-
+ @dataclass(frozen=True, slots=True)
+ class ZoneGroupSpec:
+     """One thermal zone. ``group_id`` is its identity; ``label`` is free text and may change.
+@@ -97,7 +84,6 @@ class ZoneGroupSpec:
+     comfort_min_c: float | None = None
+     comfort_max_c: float | None = None
+     adjacency: tuple[tuple[str, float], ...] = ()
+-    actuation_slot: ZoneActuationSlot | None = None
+ 
+ 
+ def _number(item: Mapping[str, Any], key: str) -> float:
+@@ -126,21 +112,6 @@ def _one_of(value: Any, key: str, allowed: tuple[str, ...]) -> Any:
+     return value
+ 
+ 
+-def _read_actuation_slot(value: Any) -> ZoneActuationSlot:
+-    if not isinstance(value, Mapping):
+-        raise ValueError("actuation_slot is not a mapping")
+-    read: dict[str, Any] = {
+-        key: _entity_list(value[key], key) for key in ("climate_entities", "valve_entities") if key in value
+-    }
+-    if "control_mode" in value:
+-        read["control_mode"] = _one_of(value["control_mode"], "control_mode", ("monitor", "valve", "climate"))
+-    if "min_flow_share" in value:
+-        read["min_flow_share"] = _number(value, "min_flow_share")
+-        if not 0.0 <= read["min_flow_share"] <= 1.0:
+-            raise ValueError("min_flow_share is outside 0 to 1")
+-    return ZoneActuationSlot(**read)
+-
+-
+ def _adjacency(value: Any) -> tuple[tuple[str, float], ...]:
+     if not isinstance(value, (list, tuple)):
+         raise ValueError("adjacency is not a list")
+@@ -183,8 +154,6 @@ def _read_group(item: Mapping[str, Any]) -> ZoneGroupSpec:
+         read["sensor_entity"] = _entity(item["sensor_entity"], "sensor_entity")
+     if "adjacency" in item:
+         read["adjacency"] = _adjacency(item["adjacency"])
+-    if item.get("actuation_slot") is not None:
+-        read["actuation_slot"] = _read_actuation_slot(item["actuation_slot"])
+     return ZoneGroupSpec(**read)
+ 
+ 
+@@ -216,14 +185,7 @@ def serialize_zone_groups(groups: Sequence[ZoneGroupSpec]) -> list[dict[str, Any
+ 
+ def _lost_keys(stored: Mapping[str, Any], back: Mapping[str, Any]) -> list[str]:
+     """The keys of ``stored`` that ``back``, its own parse written out again, does not hold alike."""
+-    lost = []
+-    for key, value in stored.items():
+-        kept = back.get(key)
+-        if isinstance(value, Mapping) and isinstance(kept, Mapping):
+-            lost += [f"{key}.{inner}" for inner in _lost_keys(value, kept)]
+-        elif _stored(value) != kept:
+-            lost.append(str(key))
+-    return lost
++    return [str(key) for key, value in stored.items() if _stored(value) != back.get(key)]
+ 
+ 
+ def build_inter_zone_matrix(groups: Sequence[ZoneGroupSpec]) -> np.ndarray:

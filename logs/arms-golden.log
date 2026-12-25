@@ -1,0 +1,141 @@
+RESULT run rows=50 errors=0 wall_s=80.5 cpu_s=140.3 max_replay_err_K=0.00e+00 invariant_rows=0 out=<work>/res/base1.json
+RESULT run rows=50 errors=0 wall_s=79.9 cpu_s=139.2 max_replay_err_K=0.00e+00 invariant_rows=0 out=<work>/res/base2.json
+=== skipcert
+  soft: np.ndarray = hinge_kw * np.logaddexp(0.0, over / hinge_kw)
+RESULT run rows=50 errors=0 wall_s=83.6 cpu_s=146.2 max_replay_err_K=0.00e+00 invariant_rows=0 out=<work>/res/skipcert.json
+row                          plan     cost_a   dcost%   dcold    dhot    ddhw cpu_b/a  verdict
+winter_single_no_dhw         same     52.618     0.00    0.00    0.00    0.00    1.24  MOVES(cpu)
+summer_dhw_only              same      2.019     0.00    0.00    0.00    0.00    1.88  MOVES(cpu)
+shoulder_two_zone            same     13.220     0.00    0.00    0.00    0.00    1.31  MOVES(cpu)
+negative_prices              same      2.011     0.00    0.00    0.00    0.00    1.68  MOVES(cpu)
+(rows with an unchanged plan and no MOVES are omitted; --all prints them)
+RESULT total cost: a=3116.221 b=3116.221 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total cold_dh: a=211.309 b=211.309 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total hot_dh: a=57.466 b=57.466 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total dhw_dh: a=5.134 b=5.134 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total kwh: a=2274.925 b=2274.925 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total cpu_s: a=140.287 b=146.222 delta=+5.934 (+4.23%) null=-1.084 MOVES
+RESULT null rows=50 plans_differ=0 max_spread cost=0 cold_dh=0 hot_dh=0 dhw_dh=0 cpu_row_max=18% cpu_row_p90=11%
+RESULT ab rows=50 plans_differ=0 moves_cost=0 moves_cold_dh=0 moves_hot_dh=0 moves_dhw_dh=0 moves_cpu=4
+RESULT verdict cost/comfort: same
+RESULT verdict cpu: MOVES winter_single_no_dhw,summer_dhw_only,shoulder_two_zone,negative_prices
+=== directlaw
+RESULT run rows=50 errors=0 wall_s=80.7 cpu_s=140.7 max_replay_err_K=0.00e+00 invariant_rows=0 out=<work>/res/directlaw.json
+row                          plan     cost_a   dcost%   dcold    dhot    ddhw cpu_b/a  verdict
+(rows with an unchanged plan and no MOVES are omitted; --all prints them)
+RESULT total cost: a=3116.221 b=3116.221 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total cold_dh: a=211.309 b=211.309 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total hot_dh: a=57.466 b=57.466 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total dhw_dh: a=5.134 b=5.134 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total kwh: a=2274.925 b=2274.925 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total cpu_s: a=140.287 b=140.703 delta=+0.416 (+0.30%) null=-1.084 same
+RESULT null rows=50 plans_differ=0 max_spread cost=0 cold_dh=0 hot_dh=0 dhw_dh=0 cpu_row_max=18% cpu_row_p90=11%
+RESULT ab rows=50 plans_differ=0 moves_cost=0 moves_cold_dh=0 moves_hot_dh=0 moves_dhw_dh=0 moves_cpu=0
+RESULT verdict cost/comfort: same
+RESULT verdict cpu: same
+=== tanklaw
+RESULT run rows=50 errors=0 wall_s=81.4 cpu_s=142.7 max_replay_err_K=0.00e+00 invariant_rows=0 out=<work>/res/tanklaw.json
+row                          plan     cost_a   dcost%   dcold    dhot    ddhw cpu_b/a  verdict
+(rows with an unchanged plan and no MOVES are omitted; --all prints them)
+RESULT total cost: a=3116.221 b=3116.221 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total cold_dh: a=211.309 b=211.309 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total hot_dh: a=57.466 b=57.466 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total dhw_dh: a=5.134 b=5.134 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total kwh: a=2274.925 b=2274.925 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total cpu_s: a=140.287 b=142.731 delta=+2.443 (+1.74%) null=-1.084 MOVES
+RESULT null rows=50 plans_differ=0 max_spread cost=0 cold_dh=0 hot_dh=0 dhw_dh=0 cpu_row_max=18% cpu_row_p90=11%
+RESULT ab rows=50 plans_differ=0 moves_cost=0 moves_cold_dh=0 moves_hot_dh=0 moves_dhw_dh=0 moves_cpu=0
+RESULT verdict cost/comfort: same
+RESULT verdict cpu: same
+=== outlet
+RESULT run rows=50 errors=0 wall_s=82.2 cpu_s=144.1 max_replay_err_K=0.00e+00 invariant_rows=0 out=<work>/res/outlet.json
+row                          plan     cost_a   dcost%   dcold    dhot    ddhw cpu_b/a  verdict
+(rows with an unchanged plan and no MOVES are omitted; --all prints them)
+RESULT total cost: a=3116.221 b=3116.221 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total cold_dh: a=211.309 b=211.309 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total hot_dh: a=57.466 b=57.466 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total dhw_dh: a=5.134 b=5.134 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total kwh: a=2274.925 b=2274.925 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total cpu_s: a=140.287 b=144.148 delta=+3.861 (+2.75%) null=-1.084 MOVES
+RESULT null rows=50 plans_differ=0 max_spread cost=0 cold_dh=0 hot_dh=0 dhw_dh=0 cpu_row_max=18% cpu_row_p90=11%
+RESULT ab rows=50 plans_differ=0 moves_cost=0 moves_cold_dh=0 moves_hot_dh=0 moves_dhw_dh=0 moves_cpu=0
+RESULT verdict cost/comfort: same
+RESULT verdict cpu: same
+=== coupling
+RESULT run rows=50 errors=0 wall_s=81.6 cpu_s=143.3 max_replay_err_K=0.00e+00 invariant_rows=0 out=<work>/res/coupling.json
+row                          plan     cost_a   dcost%   dcold    dhot    ddhw cpu_b/a  verdict
+(rows with an unchanged plan and no MOVES are omitted; --all prints them)
+RESULT total cost: a=3116.221 b=3116.221 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total cold_dh: a=211.309 b=211.309 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total hot_dh: a=57.466 b=57.466 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total dhw_dh: a=5.134 b=5.134 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total kwh: a=2274.925 b=2274.925 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total cpu_s: a=140.287 b=143.251 delta=+2.963 (+2.11%) null=-1.084 MOVES
+RESULT null rows=50 plans_differ=0 max_spread cost=0 cold_dh=0 hot_dh=0 dhw_dh=0 cpu_row_max=18% cpu_row_p90=11%
+RESULT ab rows=50 plans_differ=0 moves_cost=0 moves_cold_dh=0 moves_hot_dh=0 moves_dhw_dh=0 moves_cpu=0
+RESULT verdict cost/comfort: same
+RESULT verdict cpu: same
+=== curve2z
+RESULT run rows=50 errors=0 wall_s=74.8 cpu_s=129.5 max_replay_err_K=1.15e+00 invariant_rows=0 out=<work>/res/curve2z.json
+row                          plan     cost_a   dcost%   dcold    dhot    ddhw cpu_b/a  verdict
+valve_storage                diff     68.379     1.06   -0.00    0.00    0.00    1.09  MOVES(cost)
+valve_storage_low_target     diff     69.117    -0.40   -0.00    0.00    0.00    1.16  same
+valve_storage_flat_prices    diff     90.100     0.08    0.00    0.00    0.00    0.87  same
+valve_storage_small_tank     diff     70.453     4.10    0.00    0.00    0.00    0.89  MOVES(cost)
+valve_storage_smart_write    diff     68.606    -0.34   -0.00    0.00    0.00    1.10  same
+wood_two_tank                diff     58.048     0.92    0.00    0.00    0.00    0.71  MOVES(cpu)
+wood_two_tank_smart_write    diff     58.119    -1.90    0.04    0.00    0.00    0.86  MOVES(cost)
+wood_coil                    diff     66.282     0.39   -0.01    0.00   -0.02    0.75  MOVES(cpu)
+(rows with an unchanged plan and no MOVES are omitted; --all prints them)
+RESULT total cost: a=3116.221 b=3119.082 delta=+2.861 (+0.09%) null=+0.000 same
+RESULT total cold_dh: a=211.309 b=211.335 delta=+0.025 (+0.01%) null=+0.000 same
+RESULT total hot_dh: a=57.466 b=57.466 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total dhw_dh: a=5.134 b=5.111 delta=-0.023 (-0.44%) null=+0.000 same
+RESULT total kwh: a=2274.925 b=2275.391 delta=+0.466 (+0.02%) null=+0.000 same
+RESULT total cpu_s: a=140.287 b=129.484 delta=-10.804 (-7.70%) null=-1.084 MOVES
+RESULT null rows=50 plans_differ=0 max_spread cost=0 cold_dh=0 hot_dh=0 dhw_dh=0 cpu_row_max=18% cpu_row_p90=11%
+RESULT ab rows=50 plans_differ=8 moves_cost=3 moves_cold_dh=0 moves_hot_dh=0 moves_dhw_dh=0 moves_cpu=2
+RESULT verdict cost/comfort: MOVES valve_storage,valve_storage_small_tank,wood_two_tank_smart_write
+RESULT verdict cpu: MOVES wood_two_tank,wood_coil
+=== combifloor
+RESULT run rows=50 errors=0 wall_s=82.2 cpu_s=144.0 max_replay_err_K=0.00e+00 invariant_rows=0 out=<work>/res/combifloor.json
+row                          plan     cost_a   dcost%   dcold    dhot    ddhw cpu_b/a  verdict
+(rows with an unchanged plan and no MOVES are omitted; --all prints them)
+RESULT total cost: a=3116.221 b=3116.221 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total cold_dh: a=211.309 b=211.309 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total hot_dh: a=57.466 b=57.466 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total dhw_dh: a=5.134 b=5.134 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total kwh: a=2274.925 b=2274.925 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total cpu_s: a=140.287 b=143.982 delta=+3.695 (+2.63%) null=-1.084 MOVES
+RESULT null rows=50 plans_differ=0 max_spread cost=0 cold_dh=0 hot_dh=0 dhw_dh=0 cpu_row_max=18% cpu_row_p90=11%
+RESULT ab rows=50 plans_differ=0 moves_cost=0 moves_cold_dh=0 moves_hot_dh=0 moves_dhw_dh=0 moves_cpu=0
+RESULT verdict cost/comfort: same
+RESULT verdict cpu: same
+=== planted
+RESULT run rows=50 errors=0 wall_s=81.8 cpu_s=143.0 max_replay_err_K=0.00e+00 invariant_rows=0 out=<work>/res/planted.json
+row                          plan     cost_a   dcost%   dcold    dhot    ddhw cpu_b/a  verdict
+(rows with an unchanged plan and no MOVES are omitted; --all prints them)
+RESULT total cost: a=3116.221 b=3116.221 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total cold_dh: a=211.309 b=211.309 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total hot_dh: a=57.466 b=57.466 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total dhw_dh: a=5.134 b=5.134 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total kwh: a=2274.925 b=2274.925 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total cpu_s: a=140.287 b=143.000 delta=+2.713 (+1.93%) null=-1.084 MOVES
+RESULT null rows=50 plans_differ=0 max_spread cost=0 cold_dh=0 hot_dh=0 dhw_dh=0 cpu_row_max=18% cpu_row_p90=11%
+RESULT ab rows=50 plans_differ=0 moves_cost=0 moves_cold_dh=0 moves_hot_dh=0 moves_dhw_dh=0 moves_cpu=0
+RESULT verdict cost/comfort: same
+RESULT verdict cpu: same
+=== deadtests
+RESULT run rows=50 errors=0 wall_s=82.5 cpu_s=142.9 max_replay_err_K=0.00e+00 invariant_rows=0 out=<work>/res/deadtests.json
+row                          plan     cost_a   dcost%   dcold    dhot    ddhw cpu_b/a  verdict
+(rows with an unchanged plan and no MOVES are omitted; --all prints them)
+RESULT total cost: a=3116.221 b=3116.221 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total cold_dh: a=211.309 b=211.309 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total hot_dh: a=57.466 b=57.466 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total dhw_dh: a=5.134 b=5.134 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total kwh: a=2274.925 b=2274.925 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total cpu_s: a=140.287 b=142.874 delta=+2.587 (+1.84%) null=-1.084 MOVES
+RESULT null rows=50 plans_differ=0 max_spread cost=0 cold_dh=0 hot_dh=0 dhw_dh=0 cpu_row_max=18% cpu_row_p90=11%
+RESULT ab rows=50 plans_differ=0 moves_cost=0 moves_cold_dh=0 moves_hot_dh=0 moves_dhw_dh=0 moves_cpu=0
+RESULT verdict cost/comfort: same
+RESULT verdict cpu: same

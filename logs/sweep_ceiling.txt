@@ -1,0 +1,112 @@
+unique=84 grid=120 binds=75 solved=24
+SCREEN (a kWh / full-power coldest, mildest kWh)
+winter_single_no_dhw|flow30|dT15|out-                      a=0.000 bc=0.946 bm=2.049 full=131.5
+winter_single_no_dhw|flow30|dT15|out35                     a=0.000 bc=0.946 bm=2.049 full=131.5
+winter_single_no_dhw|flow30|dT7.5|out-                     a=0.000 bc=0.759 bm=1.947 full=109.0
+winter_single_no_dhw|flow30|dT7.5|out35                    a=0.000 bc=0.759 bm=1.947 full=109.0
+winter_single_no_dhw|flow30|dT30|out-                      a=0.000 bc=1.239 bm=2.249 full=164.2
+winter_single_no_dhw|flow30|dT30|out35                     a=0.000 bc=1.239 bm=2.249 full=164.2
+winter_single_no_dhw|flow35|dT15|out-                      a=0.000 bc=0.321 bm=1.693 full=78.3
+winter_single_no_dhw|flow35/40/45/55|dT15|out35            a=0.000 bc=0.321 bm=1.693 full=78.3
+winter_single_no_dhw|flow35|dT7.5|out-                     a=0.000 bc=0.000 bm=1.504 full=54.5
+winter_single_no_dhw|flow35/40/45/55|dT7.5|out35           a=0.000 bc=0.000 bm=1.504 full=54.5
+winter_single_no_dhw|flow35|dT30|out-                      a=0.007 bc=0.777 bm=1.932 full=121.5
+winter_single_no_dhw|flow35/40/45/55|dT30|out35            a=0.007 bc=0.777 bm=1.932 full=121.5
+winter_single_no_dhw|flow40|dT15|out-                      a=0.000 bc=0.000 bm=1.181 full=37.3
+winter_single_no_dhw|flow40|dT7.5|out-                     a=0.000 bc=0.000 bm=0.671 full=15.6
+winter_single_no_dhw|flow40|dT30|out-                      a=0.001 bc=0.313 bm=1.615 full=78.9
+winter_single_no_dhw|flow45|dT15|out-                      a=0.000 bc=0.000 bm=0.338 full=8.7
+winter_single_no_dhw|flow45|dT7.5|out-                     a=0.000 bc=0.000 bm=0.000 full=0.0
+winter_single_no_dhw|flow45|dT30|out-                      a=0.000 bc=0.000 bm=1.233 full=44.0
+winter_single_no_dhw|flow55|dT15|out-                      a=0.000 bc=0.000 bm=0.000 full=0.0
+winter_single_no_dhw|flow55|dT7.5|out-                     a=0.000 bc=0.000 bm=0.000 full=0.0
+winter_single_no_dhw|flow55|dT30|out-                      a=0.000 bc=0.000 bm=0.087 full=2.9
+shoulder|flow30|dT15|out-                                  a=0.000 bc=3.381 bm=5.118 full=387.8
+shoulder|flow30|dT15|out35                                 a=0.000 bc=3.381 bm=5.118 full=387.8
+shoulder|flow30|dT7.5|out-                                 a=0.000 bc=3.297 bm=5.132 full=371.8
+shoulder|flow30|dT7.5|out35                                a=0.000 bc=3.297 bm=5.132 full=371.8
+shoulder|flow30|dT30|out-                                  a=0.252 bc=3.595 bm=5.164 full=411.6
+shoulder|flow30|dT30|out35                                 a=0.700 bc=3.595 bm=5.164 full=411.6
+shoulder|flow35|dT15|out-                                  a=0.000 bc=2.850 bm=4.790 full=332.6
+shoulder|flow35/40/45/55|dT15|out35                        a=0.000 bc=2.850 bm=4.790 full=332.6
+shoulder|flow35|dT7.5|out-                                 a=0.000 bc=2.724 bm=4.807 full=309.3
+shoulder|flow35/40/45/55|dT7.5|out35                       a=0.000 bc=2.724 bm=4.807 full=309.3
+shoulder|flow35|dT30|out-                                  a=0.000 bc=3.151 bm=4.854 full=368.9
+shoulder|flow35/40/45/55|dT30|out35                        a=0.000 bc=3.151 bm=4.854 full=368.9
+shoulder|flow40|dT15|out-                                  a=0.000 bc=2.313 bm=4.460 full=277.7
+shoulder|flow40|dT7.5|out-                                 a=0.000 bc=2.088 bm=4.462 full=248.8
+shoulder|flow40|dT30|out-                                  a=0.000 bc=2.707 bm=4.544 full=326.2
+shoulder|flow45|dT15|out-                                  a=0.000 bc=1.734 bm=4.116 full=224.3
+shoulder|flow45|dT7.5|out-                                 a=0.000 bc=1.264 bm=4.078 full=191.3
+shoulder|flow45|dT30|out-                                  a=0.000 bc=2.263 bm=4.234 full=283.4
+shoulder|flow55|dT15|out-                                  a=0.000 bc=0.000 bm=3.314 full=128.4
+shoulder|flow55|dT7.5|out-                                 a=0.000 bc=0.000 bm=3.058 full=94.3
+shoulder|flow55|dT30|out-                                  a=0.000 bc=1.374 bm=3.614 full=198.1
+winter_two_zone_no_dhw|flow30|dT15|out-                    a=0.258 bc=0.367 bm=1.505 full=74.9
+winter_two_zone_no_dhw|flow30|dT15|out35                   a=0.258 bc=0.367 bm=1.505 full=74.9
+winter_two_zone_no_dhw|flow30|dT7.5|out-                   a=0.000 bc=0.000 bm=1.087 full=46.3
+winter_two_zone_no_dhw|flow30|dT7.5|out35                  a=0.000 bc=0.000 bm=1.087 full=46.3
+winter_two_zone_no_dhw|flow30|dT30|out-                    a=12.555 bc=0.773 bm=1.836 full=125.1
+winter_two_zone_no_dhw|flow30|dT30|out35                   a=12.555 bc=0.773 bm=1.836 full=125.1
+winter_two_zone_no_dhw|flow35|dT15|out-                    a=0.000 bc=0.000 bm=0.813 full=28.7
+winter_two_zone_no_dhw|flow35/40/45/55|dT15|out35          a=0.000 bc=0.000 bm=0.813 full=28.7
+winter_two_zone_no_dhw|flow35|dT7.5|out-                   a=0.000 bc=0.000 bm=0.430 full=10.8
+winter_two_zone_no_dhw|flow35/40/45/55|dT7.5|out35         a=0.000 bc=0.000 bm=0.430 full=10.8
+winter_two_zone_no_dhw|flow35|dT30|out-                    a=0.971 bc=0.305 bm=1.484 full=78.0
+winter_two_zone_no_dhw|flow35/40/45/55|dT30|out35          a=0.971 bc=0.305 bm=1.484 full=78.0
+winter_two_zone_no_dhw|flow40|dT15|out-                    a=0.000 bc=0.000 bm=0.201 full=5.3
+winter_two_zone_no_dhw|flow40|dT7.5|out-                   a=0.000 bc=0.000 bm=0.000 full=0.0
+winter_two_zone_no_dhw|flow40|dT30|out-                    a=0.000 bc=0.000 bm=1.061 full=37.8
+winter_two_zone_no_dhw|flow45|dT15|out-                    a=0.000 bc=0.000 bm=0.000 full=0.0
+winter_two_zone_no_dhw|flow45|dT7.5|out-                   a=0.000 bc=0.000 bm=0.000 full=0.0
+winter_two_zone_no_dhw|flow45|dT30|out-                    a=0.000 bc=0.000 bm=0.473 full=13.6
+winter_two_zone_no_dhw|flow55|dT15|out-                    a=0.000 bc=0.000 bm=0.000 full=0.0
+winter_two_zone_no_dhw|flow55|dT7.5|out-                   a=0.000 bc=0.000 bm=0.000 full=0.0
+winter_two_zone_no_dhw|flow55|dT30|out-                    a=0.000 bc=0.000 bm=0.000 full=0.0
+shoulder_two_zone|flow30|dT15|out-                         a=0.000 bc=2.942 bm=5.001 full=359.1
+shoulder_two_zone|flow30|dT15|out35                        a=0.000 bc=2.942 bm=5.001 full=359.1
+shoulder_two_zone|flow30|dT7.5|out-                        a=0.000 bc=2.876 bm=5.069 full=336.9
+shoulder_two_zone|flow30|dT7.5|out35                       a=0.000 bc=2.876 bm=5.069 full=336.9
+shoulder_two_zone|flow30|dT30|out-                         a=0.000 bc=3.320 bm=5.022 full=392.9
+shoulder_two_zone|flow30|dT30|out35                        a=0.000 bc=3.320 bm=5.022 full=392.9
+shoulder_two_zone|flow35|dT15|out-                         a=0.000 bc=2.282 bm=4.675 full=295.2
+shoulder_two_zone|flow35/40/45/55|dT15|out35               a=0.000 bc=2.282 bm=4.675 full=295.2
+shoulder_two_zone|flow35|dT7.5|out-                        a=0.000 bc=2.108 bm=4.781 full=265.1
+shoulder_two_zone|flow35/40/45/55|dT7.5|out35              a=0.000 bc=2.108 bm=4.781 full=265.1
+shoulder_two_zone|flow35|dT30|out-                         a=0.000 bc=2.796 bm=4.687 full=344.8
+shoulder_two_zone|flow35/40/45/55|dT30|out35               a=0.000 bc=2.796 bm=4.687 full=344.8
+shoulder_two_zone|flow40|dT15|out-                         a=0.000 bc=1.602 bm=4.345 full=231.8
+shoulder_two_zone|flow40|dT7.5|out-                        a=0.000 bc=0.743 bm=4.420 full=198.4
+shoulder_two_zone|flow40|dT30|out-                         a=0.000 bc=2.272 bm=4.353 full=296.7
+shoulder_two_zone|flow45|dT15|out-                         a=0.000 bc=0.644 bm=3.953 full=173.2
+shoulder_two_zone|flow45|dT7.5|out-                        a=0.000 bc=0.000 bm=3.893 full=138.0
+shoulder_two_zone|flow45|dT30|out-                         a=0.000 bc=1.747 bm=4.018 full=248.7
+shoulder_two_zone|flow55|dT15|out-                         a=0.000 bc=0.000 bm=2.715 full=79.4
+shoulder_two_zone|flow55|dT7.5|out-                        a=0.000 bc=0.000 bm=1.740 full=39.0
+shoulder_two_zone|flow55|dT30|out-                         a=0.000 bc=0.695 bm=3.346 full=152.8
+SOLVED
+winter_two_zone_no_dhw|flow30|dT15|out-                    refB=0.26 refD=8.88 costB=79.473 costD=79.694 d%=+0.28 coldB=0.00 coldD=0.81 kwhB=67.40 kwhD=68.14 absdkWh=19.68 maxdkW=3.52 same=False errB=0.0e+00 errD=0.57
+winter_single_no_dhw|flow30|dT15|out-                      refB=0.00 refD=17.08 costB=51.707 costD=56.221 d%=+8.73 coldB=0.00 coldD=0.98 kwhB=31.69 kwhD=36.00 absdkWh=15.02 maxdkW=2.53 same=False errB=0.0e+00 errD=0.97
+winter_single_no_dhw|flow35|dT15|out-                      refB=0.00 refD=0.28 costB=52.630 costD=52.738 d%=+0.21 coldB=0.00 coldD=0.00 kwhB=35.82 kwhD=36.00 absdkWh=0.18 maxdkW=0.30 same=False errB=0.0e+00 errD=0.02
+winter_single_no_dhw|flow40|dT15|out-                      refB=0.00 refD=0.00 costB=52.618 costD=52.618 d%=+0.00 coldB=0.00 coldD=0.00 kwhB=36.00 kwhD=36.00 absdkWh=0.00 maxdkW=0.00 same=True errB=0.0e+00 errD=0.00
+winter_single_no_dhw|flow45|dT15|out-                      refB=0.00 refD=0.00 costB=52.618 costD=52.618 d%=+0.00 coldB=0.00 coldD=0.00 kwhB=36.00 kwhD=36.00 absdkWh=0.00 maxdkW=0.00 same=True errB=0.0e+00 errD=0.00
+shoulder|flow30|dT15|out-                                  refB=0.00 refD=0.35 costB=5.868 costD=5.888 d%=+0.35 coldB=0.00 coldD=0.00 kwhB=15.29 kwhD=15.85 absdkWh=0.76 maxdkW=1.49 same=False errB=0.0e+00 errD=0.00
+shoulder|flow35|dT15|out-                                  refB=0.00 refD=0.00 costB=5.785 costD=5.785 d%=+0.00 coldB=0.00 coldD=0.00 kwhB=15.85 kwhD=15.85 absdkWh=0.00 maxdkW=0.00 same=True errB=0.0e+00 errD=0.00
+shoulder|flow40|dT15|out-                                  refB=0.00 refD=0.00 costB=5.784 costD=5.784 d%=+0.00 coldB=0.00 coldD=0.00 kwhB=15.85 kwhD=15.85 absdkWh=0.00 maxdkW=0.00 same=True errB=0.0e+00 errD=0.00
+shoulder|flow45|dT15|out-                                  refB=0.00 refD=0.00 costB=5.784 costD=5.784 d%=+0.00 coldB=0.00 coldD=0.00 kwhB=15.85 kwhD=15.85 absdkWh=0.00 maxdkW=0.00 same=True errB=0.0e+00 errD=0.00
+shoulder|flow55|dT15|out-                                  refB=0.00 refD=0.00 costB=5.784 costD=5.784 d%=+0.00 coldB=0.00 coldD=0.00 kwhB=15.85 kwhD=15.85 absdkWh=0.00 maxdkW=0.00 same=True errB=0.0e+00 errD=0.00
+winter_two_zone_no_dhw|flow35|dT15|out-                    refB=0.00 refD=0.00 costB=76.181 costD=76.181 d%=+0.00 coldB=0.00 coldD=0.00 kwhB=68.14 kwhD=68.14 absdkWh=0.00 maxdkW=0.00 same=True errB=0.0e+00 errD=0.00
+winter_two_zone_no_dhw|flow40|dT15|out-                    refB=0.00 refD=0.00 costB=76.181 costD=76.181 d%=+0.00 coldB=0.00 coldD=0.00 kwhB=68.14 kwhD=68.14 absdkWh=0.00 maxdkW=0.00 same=True errB=0.0e+00 errD=0.00
+shoulder_two_zone|flow30|dT15|out-                         refB=0.00 refD=8.03 costB=13.180 costD=14.582 d%=+10.63 coldB=0.00 coldD=0.00 kwhB=14.72 kwhD=15.04 absdkWh=6.36 maxdkW=3.20 same=False errB=0.0e+00 errD=0.76
+shoulder_two_zone|flow35|dT15|out-                         refB=0.00 refD=1.30 costB=13.237 costD=13.453 d%=+1.64 coldB=0.00 coldD=0.00 kwhB=14.93 kwhD=15.04 absdkWh=3.74 maxdkW=1.69 same=False errB=0.0e+00 errD=0.09
+shoulder_two_zone|flow40|dT15|out-                         refB=0.00 refD=0.00 costB=13.220 costD=13.220 d%=+0.00 coldB=0.00 coldD=0.00 kwhB=15.04 kwhD=15.04 absdkWh=0.00 maxdkW=0.00 same=True errB=0.0e+00 errD=0.00
+shoulder_two_zone|flow45|dT15|out-                         refB=0.00 refD=0.00 costB=13.220 costD=13.220 d%=+0.00 coldB=0.00 coldD=0.00 kwhB=15.04 kwhD=15.04 absdkWh=0.00 maxdkW=0.00 same=True errB=0.0e+00 errD=0.00
+shoulder_two_zone|flow55|dT15|out-                         refB=0.00 refD=0.00 costB=13.220 costD=13.220 d%=+0.00 coldB=0.00 coldD=0.00 kwhB=15.04 kwhD=15.04 absdkWh=0.00 maxdkW=0.00 same=True errB=0.0e+00 errD=0.00
+winter_two_zone_no_dhw|flow30|dT30|out-                    refB=12.56 refD=39.33 costB=90.158 costD=84.666 d%=-6.09 coldB=0.00 coldD=12.96 kwhB=65.56 kwhD=68.14 absdkWh=31.59 maxdkW=3.02 same=False errB=0.0e+00 errD=2.24
+winter_two_zone_no_dhw|flow30|dT30|out35                   refB=12.56 refD=39.33 costB=90.158 costD=84.666 d%=-6.09 coldB=0.00 coldD=12.96 kwhB=65.56 kwhD=68.14 absdkWh=31.59 maxdkW=3.02 same=False errB=0.0e+00 errD=2.24
+winter_two_zone_no_dhw|flow35|dT30|out-                    refB=0.97 refD=15.64 costB=81.021 costD=82.334 d%=+1.62 coldB=0.00 coldD=2.01 kwhB=66.74 kwhD=68.14 absdkWh=23.23 maxdkW=4.11 same=False errB=0.0e+00 errD=0.89
+winter_two_zone_no_dhw|flow35/40/45/55|dT30|out35          refB=0.97 refD=15.64 costB=81.021 costD=82.334 d%=+1.62 coldB=0.00 coldD=2.01 kwhB=66.74 kwhD=68.14 absdkWh=23.23 maxdkW=4.11 same=False errB=0.0e+00 errD=0.89
+shoulder|flow30|dT30|out35                                 refB=0.70 refD=2.35 costB=3.734 costD=4.056 d%=+8.64 coldB=0.00 coldD=0.00 kwhB=12.44 kwhD=12.72 absdkWh=0.72 maxdkW=1.32 same=False errB=0.0e+00 errD=0.06
+winter_two_zone_no_dhw|flow30|dT15|out35                   refB=0.26 refD=8.88 costB=79.473 costD=79.694 d%=+0.28 coldB=0.00 coldD=0.81 kwhB=67.40 kwhD=68.14 absdkWh=19.68 maxdkW=3.52 same=False errB=0.0e+00 errD=0.57
+shoulder|flow30|dT30|out-                                  refB=0.25 refD=2.24 costB=5.962 costD=6.340 d%=+6.34 coldB=0.00 coldD=0.00 kwhB=15.27 kwhD=15.85 absdkWh=0.73 maxdkW=1.68 same=False errB=0.0e+00 errD=0.03
+LEFT_OUT ['winter_single_no_dhw|flow35|dT30|out-', 'winter_single_no_dhw|flow35/40/45/55|dT30|out35', 'winter_single_no_dhw|flow40|dT30|out-', 'shoulder_two_zone|flow30|dT30|out-', 'shoulder_two_zone|flow35/40/45/55|dT30|out35', 'shoulder_two_zone|flow30|dT15|out35', 'winter_single_no_dhw|flow30|dT30|out-', 'winter_single_no_dhw|flow30|dT30|out35', 'winter_single_no_dhw|flow30|dT7.5|out-', 'winter_single_no_dhw|flow30|dT7.5|out35', 'winter_single_no_dhw|flow30|dT15|out35', 'shoulder_two_zone|flow30|dT30|out35', 'winter_single_no_dhw|flow35/40/45/55|dT15|out35', 'winter_single_no_dhw|flow35|dT7.5|out-', 'winter_single_no_dhw|flow35/40/45/55|dT7.5|out35', 'winter_single_no_dhw|flow40|dT7.5|out-', 'winter_single_no_dhw|flow45|dT30|out-', 'winter_single_no_dhw|flow55|dT30|out-', 'shoulder|flow30|dT15|out35', 'shoulder|flow30|dT7.5|out-', 'shoulder|flow30|dT7.5|out35', 'shoulder|flow35/40/45/55|dT15|out35', 'shoulder|flow35|dT7.5|out-', 'shoulder|flow35/40/45/55|dT7.5|out35', 'shoulder|flow35|dT30|out-', 'shoulder|flow35/40/45/55|dT30|out35', 'shoulder|flow40|dT7.5|out-', 'shoulder|flow40|dT30|out-', 'shoulder|flow45|dT7.5|out-', 'shoulder|flow45|dT30|out-', 'shoulder|flow55|dT7.5|out-', 'shoulder|flow55|dT30|out-', 'winter_two_zone_no_dhw|flow30|dT7.5|out-', 'winter_two_zone_no_dhw|flow30|dT7.5|out35', 'winter_two_zone_no_dhw|flow35/40/45/55|dT15|out35', 'winter_two_zone_no_dhw|flow35|dT7.5|out-', 'winter_two_zone_no_dhw|flow35/40/45/55|dT7.5|out35', 'winter_two_zone_no_dhw|flow40|dT30|out-', 'winter_two_zone_no_dhw|flow45|dT30|out-', 'shoulder_two_zone|flow30|dT7.5|out-', 'shoulder_two_zone|flow30|dT7.5|out35', 'shoulder_two_zone|flow35/40/45/55|dT15|out35', 'shoulder_two_zone|flow35|dT7.5|out-', 'shoulder_two_zone|flow35/40/45/55|dT7.5|out35', 'shoulder_two_zone|flow35|dT30|out-', 'shoulder_two_zone|flow40|dT7.5|out-', 'shoulder_two_zone|flow40|dT30|out-', 'shoulder_two_zone|flow45|dT7.5|out-', 'shoulder_two_zone|flow45|dT30|out-', 'shoulder_two_zone|flow55|dT7.5|out-', 'shoulder_two_zone|flow55|dT30|out-']

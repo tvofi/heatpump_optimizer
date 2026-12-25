@@ -1,0 +1,569 @@
+thermal_model	170	def~	_flow_curve_values		18	
+thermal_model	190	class~	ThermalParameters		1002	
+thermal_model	248	def~	ThermalParameters.clamp		45	
+thermal_model	271	cond	ThermalParameters.clamp	g.emitter_kind == 'slab'	1	
+thermal_model	273	cond	ThermalParameters.clamp	len(self.zone_loss_ratios) != len(self.zone_groups)	1	
+thermal_model	387	def~	ThermalParameters.topology_layout		40	
+thermal_model	410	cond	ThermalParameters.topology_layout	self.nzone_active and throttling and zone_bypasses_valve(self)	1	
+thermal_model	412	cond	ThermalParameters.topology_layout	self.topology_layout_override and topology_layout_valid(self.topology_layout_override, two_zone=self.several_zones, throttling=throttling, wood_probe=self.wood_tank_configured) and (not (self.nzone_active and self.topology_layout_override == TOPOLOGY_VALVE_UPP	6	
+thermal_model	421	cond	ThermalParameters.topology_layout	self.several_zones and self.wood_tank_configured	1	
+thermal_model	632	def	ThermalParameters.nzone_active		3	
+thermal_model	637	def	ThermalParameters.several_zones		3	
+thermal_model	639	cond	ThermalParameters.several_zones	self.nzone_active	1	
+thermal_model	642	def	ThermalParameters.zone_heat_losses		8	
+thermal_model	652	def~	ThermalParameters.house_heat_loss_base		11	
+thermal_model	658	cond	ThermalParameters.house_heat_loss_base	self.nzone_active	1	
+thermal_model	665	def~	ThermalParameters.envelope_thermal_mass		11	
+thermal_model	674	cond	ThermalParameters.envelope_thermal_mass	self.zone_groups or legacy_zone_groups(self)	1	
+thermal_model	685	def	ThermalParameters.buffer_charge_max_c		3	
+thermal_model	687	cond	ThermalParameters.buffer_charge_max_c	self.pump_max_outlet_c or self.buffer_max_temp	1	
+thermal_model	862	def~	ThermalParameters.dhw_inlet_reference		13	
+thermal_model	870	cond	ThermalParameters.dhw_inlet_reference	(cached := self._dhw_inlet_cache) is not None and cached[0] == key	1	
+thermal_model	1084	def~	ThermalParameters.from_config		108	
+thermal_model	1203	const~		TWO_ZONE_FIELDS	6	TWO_ZONE_FIELDS: tuple[str, ...] = (const.CONF_UPPER_FLOOR_THERMAL_MASS, const.CONF_LOWER_FLOOR_THERMAL_MASS, const.CONF_UPPER_FLOOR_HEAT_LOSS, const.CONF_LOWER_FLOOR_HEAT_LOSS, const.CONF_INTER_ZONE_TRANSFER, const.CONF_RADIATOR_POWER_FRACTION, const.CONF_UPP
+thermal_model	1250	def	dhw_windows_save_updates		9	
+thermal_model	1250	param	dhw_windows_save_updates	dhw_windows_save_updates(explicit)	1	
+thermal_model	1253	cond	dhw_windows_save_updates	not spec or (not explicit and spec == current.get(const.CONF_DHW_WINDOWS))	1	
+thermal_model	1256	cond	dhw_windows_save_updates	dhw_enabled_from_config(merged)	1	
+thermal_model	1258	cond	dhw_windows_save_updates	dhw_enabled_from_config({k: v for k, v in merged.items() if k != const.CONF_DHW_ENABLED})	1	
+thermal_model	1258	cond	dhw_windows_save_updates	k != const.CONF_DHW_ENABLED	1	
+thermal_model	1379	class~	InstallCapability		105	
+thermal_model	1411	def	InstallCapability.metered_heat_basis		3	
+thermal_model	1413	cond	InstallCapability.metered_heat_basis	self.measured_heat and (not self.heat_estimated)	1	
+thermal_model	1458	def~	InstallCapability.can_duty_cycle		12	
+thermal_model	1469	cond	InstallCapability.can_duty_cycle	self.frequency or 'frequency' in self.writes or 'switch' not in self.writes	1	
+thermal_model	1507	def	_install_estimates		10	
+thermal_model	1512	cond	_install_estimates	no_counter and thermal_entity and heat_est_raw	1	
+thermal_model	1516	cond	_install_estimates	no_counter and (heat_est_raw or power_est)	1	
+thermal_model	1519	def~	probe_install		29	
+thermal_model	1528	cond	probe_install	freq_entity and cfg.get(const.CONF_FREQ_CONTROL_MODE, const.DEFAULT_FREQ_CONTROL_MODE) == 'control'	1	
+thermal_model	1533	cond	probe_install	freq_ctrl	1	
+thermal_model	1650	def~	duty_cycle_realizable		11	
+thermal_model	1660	cond	duty_cycle_realizable	declared_modulation(cfg) is True or cap.fully_metered() or cap.can_duty_cycle()	1	
+thermal_model	1705	def~	learner_unmetered		13	
+thermal_model	1714	cond	learner_unmetered	cap.writes == {'switch'} and (not cap.on_off)	1	
+thermal_model	1715	cond	learner_unmetered	declared_modulation(cfg) is True or cap.measured_power or cap.can_duty_cycle() or switch_alone	1	
+thermal_model	1720	def~	heat_loss_basis		8	
+thermal_model	1727	cond	heat_loss_basis	earned and cap.metered_heat_basis	1	
+thermal_model	1821	def~	flow_setpoint_for_level		26	
+thermal_model	1841	cond	flow_setpoint_for_level	planned is None or lo is None or hi is None or (floor is None) or (not math.isfinite(heat))	1	
+thermal_model	1843	cond	flow_setpoint_for_level	planned <= 0.0 or hi - lo <= 0.1	1	
+thermal_model	1996	class~	ThermalState		58	
+thermal_model	2070	const		Tracks	2	Tracks = tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray | None, np.ndarray | None]
+thermal_model	2074	def	_step_floats		4	
+thermal_model	2074	param	_step_floats	_step_floats(absent)	1	
+thermal_model	2080	def	_nzone_pump_heat		14	
+thermal_model	2085	cond	_nzone_pump_heat	p.cop_partload_derate	1	
+thermal_model	2088	def	_nzone_pump_heat.heat		4	
+thermal_model	2096	def	_step_horizon		21	
+thermal_model	2116	cond	_step_horizon	level_kw is None	1	
+thermal_model	2255	def~	combi_dhw_net_kw		15	
+thermal_model	2258	param	combi_dhw_net_kw	combi_dhw_net_kw(level_kw)	1	
+thermal_model	2272	def	outlet_bounded_kw		9	
+thermal_model	2278	cond	outlet_bounded_kw	ceiling is None or not heat_kw > 0.0	1	
+thermal_model	2283	def~	dhw_charge_kw		10	
+thermal_model	2285	param	dhw_charge_kw	dhw_charge_kw(level_kw)	1	
+thermal_model	2295	def~	combi_dhw_net_series		16	
+thermal_model	2297	param	combi_dhw_net_series	combi_dhw_net_series(level_kw)	1	
+thermal_model	2308	cond	combi_dhw_net_series	level_kw is None	1	
+thermal_model	2384	def~	partload_factor		14	
+thermal_model	2400	def~	heat_per_cop_kw		18	
+thermal_model	2400	param	heat_per_cop_kw	heat_per_cop_kw(cop)	1	
+thermal_model	2400	param	heat_per_cop_kw	heat_per_cop_kw(beside_kw)	1	
+thermal_model	2420	def~	pump_heat_now_kw		11	
+thermal_model	2433	def~	power_for_heat_per_cop_kw		33	
+thermal_model	2433	param	power_for_heat_per_cop_kw	power_for_heat_per_cop_kw(cop)	1	
+thermal_model	2433	param	power_for_heat_per_cop_kw	power_for_heat_per_cop_kw(beside_kw)	1	
+thermal_model	2463	cond	power_for_heat_per_cop_kw	cop is not None	1	
+thermal_model	2465	cond	power_for_heat_per_cop_kw	np.ndim(power) == 0	1	
+thermal_model	2468	def~	refill_power_kwh		14	
+thermal_model	2469	param	refill_power_kwh	refill_power_kwh(heat_kwh)	1	
+thermal_model	2480	cond	refill_power_kwh	heat_kwh and heat_per_cop_kwh	1	
+thermal_model	2484	def~	added_power_for_heat_per_cop_kw		14	
+thermal_model	2485	param	added_power_for_heat_per_cop_kw	added_power_for_heat_per_cop_kw(cop)	1	
+thermal_model	2485	param	added_power_for_heat_per_cop_kw	added_power_for_heat_per_cop_kw(beside_kw)	1	
+thermal_model	2500	def~	dhw_cap_per_cop_kw		11	
+thermal_model	2500	param	dhw_cap_per_cop_kw	dhw_cap_per_cop_kw(cop)	1	
+thermal_model	2513	def	dhw_heat_per_cop_kw		5	
+thermal_model	2513	param	dhw_heat_per_cop_kw	dhw_heat_per_cop_kw(cop)	1	
+thermal_model	2513	param	dhw_heat_per_cop_kw	dhw_heat_per_cop_kw(beside_kw)	1	
+thermal_model	2520	def~	dhw_heat_kw		8	
+thermal_model	2521	param	dhw_heat_kw	dhw_heat_kw(level_kw)	1	
+thermal_model	2530	def~	dhw_power_kw		5	
+thermal_model	2530	param	dhw_power_kw	dhw_power_kw(cop)	1	
+thermal_model	2530	param	dhw_power_kw	dhw_power_kw(beside_kw)	1	
+thermal_model	2537	def~	dhw_added_power_kw		7	
+thermal_model	2537	param	dhw_added_power_kw	dhw_added_power_kw(cop)	1	
+thermal_model	2537	param	dhw_added_power_kw	dhw_added_power_kw(beside_kw)	1	
+thermal_model	2546	def~	delivered_heat_kw		19	
+thermal_model	2548	param	delivered_heat_kw	delivered_heat_kw(level_kw)	1	
+thermal_model	2548	param	delivered_heat_kw	delivered_heat_kw(factor)	1	
+thermal_model	2560	cond	delivered_heat_kw	not params.cop_partload_derate	1	
+thermal_model	2563	cond	delivered_heat_kw	level_kw is None	1	
+thermal_model	2567	def	power_for_heat_kw		6	
+thermal_model	2567	param	power_for_heat_kw	power_for_heat_kw(hours)	1	
+thermal_model	2877	class~	WeatherSeries		49	
+thermal_model	2928	class~	ThermalModel		1522	
+thermal_model	3201	def~	ThermalModel.flow_target_for_indoor		18	
+thermal_model	3205	cond	ThermalModel.flow_target_for_indoor	p.nzone_active and p.mixing_valve_mode in mixing_valve.THROTTLING_MODES and (not zone_bypasses_valve(p))	1	
+thermal_model	3369	def~	ThermalModel.simulate_dhw_step		37	
+thermal_model	3397	cond	ThermalModel.simulate_dhw_step	self.params.pump_max_outlet_c is not None	1	
+thermal_model	3407	def~	ThermalModel.simulate_dhw_only		29	
+thermal_model	3415	param	ThermalModel.simulate_dhw_only	simulate_dhw_only(beside_kw)	1	
+thermal_model	3434	cond	ThermalModel.simulate_dhw_only	beside_kw is None	1	
+thermal_model	3437	def~	ThermalModel.extend_dhw_temps		34	
+thermal_model	3446	param	ThermalModel.extend_dhw_temps	extend_dhw_temps(beside_kw)	1	
+thermal_model	3454	cond	ThermalModel.extend_dhw_temps	p.pump_max_outlet_c is None and (not p.cop_partload_derate) and (charging_outlet_c(0.0, p.charge_offset_dhw_k) == 0.0)	2	
+thermal_model	3462	cond	ThermalModel.extend_dhw_temps	beside_kw is None	1	
+thermal_model	3476	def~	ThermalModel._simulate_step_single		93	
+thermal_model	3496	param	ThermalModel._simulate_step_single	_simulate_step_single(level_kw)	1	
+thermal_model	3497	param	ThermalModel._simulate_step_single	_simulate_step_single(limits)	1	
+thermal_model	3530	cond	ThermalModel._simulate_step_single	not throttled and measured_heat_kw is None and electrical_power	1	
+thermal_model	3531	cond	ThermalModel._simulate_step_single	limits or direct_limits(p, dt_hours)	1	
+thermal_model	3574	def~	ThermalModel._simulate_step_two_zone		50	
+thermal_model	3592	param	ThermalModel._simulate_step_two_zone	_simulate_step_two_zone(level_kw)	1	
+thermal_model	3593	param	ThermalModel._simulate_step_two_zone	_simulate_step_two_zone(limits)	1	
+thermal_model	3616	cond	ThermalModel._simulate_step_two_zone	measured_heat_kw is not None	1	
+thermal_model	3629	def~	ThermalModel.simulate_step		112	
+thermal_model	3647	param	ThermalModel.simulate_step	simulate_step(level_kw)	1	
+thermal_model	3648	param	ThermalModel.simulate_step	simulate_step(limits)	1	
+thermal_model	3693	cond	ThermalModel.simulate_step	self.params.zone_groups	1	
+thermal_model	3717	cond	ThermalModel.simulate_step	two_zone or n_sub == 1	1	
+thermal_model	3718	cond	ThermalModel.simulate_step	limits is None and electrical_power and (n_sub > 1)	1	
+thermal_model	3723	cond	ThermalModel.simulate_step	buffer_exo_kw >= 0.0	1	
+thermal_model	3742	def~	ThermalModel._single_zone_rates		13	
+thermal_model	3809	def~	ThermalModel._substeps_and_loss		78	
+thermal_model	3874	cond	ThermalModel._substeps_and_loss	p.mixing_valve_mode in mixing_valve.THROTTLING_MODES	1	
+thermal_model	3875	cond	ThermalModel._substeps_and_loss	ua_valve is None	1	
+thermal_model	3877	cond	ThermalModel._substeps_and_loss	c_buf is None	1	
+thermal_model	3886	cond	ThermalModel._substeps_and_loss	ratio <= 1.0	1	
+thermal_model	3889	def~	ThermalModel.simulate_trajectory		79	
+thermal_model	3917	cond	ThermalModel.simulate_trajectory	self.params.nzone_active	1	
+thermal_model	3930	cond	ThermalModel.simulate_trajectory	weather.dhw_power_kw is None	1	
+thermal_model	4019	def~	ThermalModel.simulate_trajectory_batch		242	
+thermal_model	4028	param	ThermalModel.simulate_trajectory_batch	simulate_trajectory_batch(held)	1	
+thermal_model	4058	cond	ThermalModel.simulate_trajectory_batch	weather.dhw_power_kw is None	1	
+thermal_model	4059	cond	ThermalModel.simulate_trajectory_batch	p.nzone_active	1	
+thermal_model	4065	cond	ThermalModel.simulate_trajectory_batch	p.cop_partload_derate	1	
+thermal_model	4122	cond	ThermalModel.simulate_trajectory_batch	not throttled	1	
+thermal_model	4131	cond	ThermalModel.simulate_trajectory_batch	pl_matrix is None	1	
+thermal_model	4147	cond	ThermalModel.simulate_trajectory_batch	exo_i >= 0.0	1	
+thermal_model	4151	cond	ThermalModel.simulate_trajectory_batch	not throttled	1	
+thermal_model	4172	cond	ThermalModel.simulate_trajectory_batch	peak[i] > sure * (ceiling_c - max(T_slab.max(), T_upper.max()))	1	
+thermal_model	4217	cond	ThermalModel.simulate_trajectory_batch	not throttled and peak[i] > sure * (ceiling_c - T_slab.max())	1	
+thermal_model	4262	def~	ThermalModel.simulate_trajectory_with_dhw		122	
+thermal_model	4330	cond	ThermalModel.simulate_trajectory_with_dhw	dhw_alone	1	
+thermal_model	4385	def~	ThermalModel.apply_dhw_coil		41	
+valve_store	38	def	buffer_loss_kw		5	
+valve_store	45	def	floor_weighted_room		4	
+valve_store	51	def	combi_net_floored_kw		8	
+valve_store	61	def	dhw_coil_debit		10	
+valve_store	96	def	coupling_spread_k		3	
+valve_store	101	def~	coupling_flux_kw		21	
+valve_store	156	def	wood_coupled		3	
+valve_store	158	cond	wood_coupled	p is not None and p.two_tank_modelled and tanks_coupled(p)	1	
+valve_store	161	def~	wood_coupling_kw		14	
+valve_store	167	cond	wood_coupling_kw	p is None or not wood_coupled(p)	1	
+valve_store	190	def	tank_charge_rate		20	
+valve_store	192	param	tank_charge_rate	tank_charge_rate(crossed_kw)	1	
+valve_store	206	cond	tank_charge_rate	p.pump_max_outlet_c is not None	1	
+valve_store	207	cond	tank_charge_rate	crossed_kw is None	1	
+valve_store	221	def	direct_limits		19	
+valve_store	221	param	direct_limits	direct_limits(held)	1	
+valve_store	234	cond	direct_limits	p.pump_max_outlet_c is None	1	
+valve_store	242	def	direct_excess_kw		12	
+valve_store	252	cond	direct_excess_kw	ua * dt_hours <= mass	1	
+valve_store	308	def	tank_bounded_draw		15	
+valve_store	325	def~	single_valve_rates		44	
+valve_store	329	param	single_valve_rates	single_valve_rates(pump_kw)	1	
+valve_store	365	cond	single_valve_rates	pump_kw is None	1	
+valve_store	371	def~	_valve_draw_circuits		34	
+valve_store	381	cond	_valve_draw_circuits	p.nzone_active	1	
+valve_store	412	def~	valve_hold_temperature		22	
+valve_store	436	def~	valve_top_draw		9	
+valve_store	448	def~	valve_top_equilibrium		40	
+valve_store	464	cond	valve_top_equilibrium	p.nzone_active	1	
+valve_store	490	def~	valve_charge_demand		30	
+valve_store	625	def~	source_lifts		6	
+valve_store	629	cond	source_lifts	throttled and (not (zone_bypasses_valve(p) or (two_tank and (p.two_zone_enabled or p.nzone_active))))	2	
+valve_store	633	def	zone_bypasses_valve		5	
+valve_store	635	cond	zone_bypasses_valve	p.nzone_active	1	
+valve_store	637	cond	zone_bypasses_valve	p.two_zone_enabled and p.slab_fed_direct	1	
+valve_store	712	def~	two_zone_lift		24	
+valve_store	799	def~	metered_step		40	
+valve_store	818	cond	metered_step	not mixing_valve.is_throttling(p.mixing_valve_mode) or zone_bypasses_valve(p)	1	
+valve_store	957	def	valve_two_zone_delivery		85	
+valve_store	959	param	valve_two_zone_delivery	valve_two_zone_delivery(emitter_factor)	1	
+valve_store	960	param	valve_two_zone_delivery	valve_two_zone_delivery(c_buf)	1	
+valve_store	988	cond	valve_two_zone_delivery	c_buf is None	1	
+valve_store	1044	def	valve_two_zone_batch		35	
+valve_store	1069	cond	valve_two_zone_batch	direct	1	
+valve_store	1081	def	_stores_backing		42	
+valve_store	1095	cond	_stores_backing	T_wood is not None	1	
+valve_store	1125	def	two_tank_rates		21	
+valve_store	1127	param	two_tank_rates	two_tank_rates(q_x)	1	
+valve_store	1148	def	direct_two_zone_excess		10	
+valve_store	1160	def	step_two_zone_excess		13	
+valve_store	1167	cond	step_two_zone_excess	metered or not pump_heat_kw	1	
+valve_store	1169	cond	step_two_zone_excess	limits or direct_limits(p, dt_hours)	1	
+valve_store	1170	cond	step_two_zone_excess	pump_heat_kw <= limits[2] * (limits[1] - (upper_c if upper_c > slab_c else slab_c))	1	
+valve_store	1170	cond	step_two_zone_excess	upper_c > slab_c	1	
+valve_store	1175	def	_zone_balance		10	
+valve_store	1187	def	nzone_flow_set		27	
+valve_store	1189	param	nzone_flow_set	nzone_flow_set(room_heat_kw)	1	
+valve_store	1205	cond	nzone_flow_set	p.mixing_valve_target or p.comfort_ceiling	1	
+valve_store	1211	cond	nzone_flow_set	valve_targets is None	1	
+valve_store	1216	def	_nzone_top_equilibrium		19	
+valve_store	1232	cond	_nzone_top_equilibrium	np.any((ua > 0.0) & (zones.node(air, slab) >= top))	1	
+valve_store	1237	class	ZoneDelivery		9	
+valve_store	1248	def	nzone_valve_delivery		31	
+valve_store	1250	param	nzone_valve_delivery	nzone_valve_delivery(emitter_factor)	1	
+valve_store	1271	cond	nzone_valve_delivery	T_wood is None	1	
+valve_store	1278	cond	nzone_valve_delivery	T_wood is None	1	
+zone_physics	54	const		PumpHeat	1	PumpHeat = Callable[[int, np.ndarray], np.ndarray]
+zone_physics	58	class	StepOperators		18	
+zone_physics	78	def	build_step_operators		18	
+zone_physics	98	def	step_air_slab		15	
+zone_physics	115	def	nzone_substeps		21	
+zone_physics	123	cond	nzone_substeps	not mixing_valve.is_throttling(p.mixing_valve_mode)	1	
+zone_physics	130	cond	nzone_substeps	tanks_coupled(p)	1	
+zone_physics	138	class	NZoneRun		14	
+zone_physics	154	class	_Horizon		12	
+zone_physics	168	def	_horizon		12	
+zone_physics	172	def	_horizon.series		2	
+zone_physics	182	class	_Step		8	
+zone_physics	192	class	_Flows		12	
+zone_physics	206	def	_unvalved_flows		22	
+zone_physics	216	cond	_unvalved_flows	limits is None	1	
+zone_physics	221	cond	_unvalved_flows	pump_kw.max() > sure * (ceiling - node.max())	1	
+zone_physics	230	def	_valved_flows		28	
+zone_physics	239	cond	_valved_flows	step.exo >= 0.0	1	
+zone_physics	246	cond	_valved_flows	modelled is None	1	
+zone_physics	255	cond	_valved_flows	step.source is None	1	
+zone_physics	260	def	_free_heat		19	
+zone_physics	273	cond	_free_heat	room_heat_kw is None	1	
+zone_physics	276	cond	_free_heat	room.shape[1] != len(zones.area_share)	1	
+zone_physics	281	def	simulate_nzone		49	
+zone_physics	284	param	simulate_nzone	simulate_nzone(valve_targets)	1	
+zone_physics	284	param	simulate_nzone	simulate_nzone(hours)	1	
+zone_physics	285	param	simulate_nzone	simulate_nzone(limits)	1	
+zone_physics	285	param	simulate_nzone	simulate_nzone(emitter_factor)	1	
+zone_physics	301	cond	simulate_nzone	source_lifts(p, throttled, two_tank)	1	
+zone_physics	309	cond	simulate_nzone	start.wood_tank_temperature is None	1	
+zone_physics	318	cond	simulate_nzone	throttled	1	
+zone_physics	329	cond	simulate_nzone	w is not None	1	
+zone_physics	332	def	step_implicit_nzone		18	
+zone_physics	341	cond	step_implicit_nzone	hour_of_day is None	1	
+zone_physics	348	cond	step_implicit_nzone	run.wood is None	1	
+zone_physics	349	cond	step_implicit_nzone	weather.solar_radiation is None	1	
+zone_physics	352	def	house_tracks		16	
+zone_physics	361	cond	house_tracks	slab is None	1	
+zone_physics	367	cond	house_tracks	sourced	1	
+zone_physics	370	def	first_row		4	
+zone_physics	373	cond	first_row	tracks[name] is None	1	
+zone_physics	376	def	step_legacy_two_zone		111	
+zone_physics	378	param	step_legacy_two_zone	step_legacy_two_zone(valve_target)	1	
+zone_physics	379	param	step_legacy_two_zone	step_legacy_two_zone(source)	1	
+zone_physics	379	param	step_legacy_two_zone	step_legacy_two_zone(limits)	1	
+zone_physics	379	param	step_legacy_two_zone	step_legacy_two_zone(metered)	1	
+zone_physics	398	cond	step_legacy_two_zone	two_tank	1	
+zone_physics	416	cond	step_legacy_two_zone	throttled	1	
+zone_physics	459	cond	step_legacy_two_zone	throttled	1	
+zone_groups	31	const		ZONE_GROUPS_MAX	1	ZONE_GROUPS_MAX = 32
+zone_groups	33	const		_GROUP_ID	1	_GROUP_ID = re.compile('[a-z0-9][a-z0-9_-]{0,31}')
+zone_groups	34	const		_ENTITY_ID	1	_ENTITY_ID = re.compile('[a-z0-9_]+\\.[a-z0-9_]+')
+zone_groups	36	const		_POSITIVE	1	_POSITIVE = ('thermal_mass_kwh_per_k', 'area_share')
+zone_groups	37	const		_NOT_NEGATIVE	3	_NOT_NEGATIVE = ('ua_share', 'emitter_share', 'solar_share', 'exposure_factor', 'slab_mass_kwh_per_k', 'slab_transfer_kw_per_k')
+zone_groups	40	const		_COMFORT	1	_COMFORT = ('comfort_day_c', 'comfort_night_c', 'comfort_min_c', 'comfort_max_c')
+zone_groups	43	def	is_valid_group_id		3	
+zone_groups	45	cond	is_valid_group_id	isinstance(value, str) and _GROUP_ID.fullmatch(value) is not None	1	
+zone_groups	48	def	zone_place		2	
+zone_groups	52	def	is_zone_place		3	
+zone_groups	54	cond	is_zone_place	place in ('upper_zone', 'lower_zone') or place.startswith('zone_')	1	
+zone_groups	58	class	ZoneActuationSlot		10	
+zone_groups	71	class	ZoneGroupSpec		30	
+zone_groups	103	def	_number		6	
+zone_groups	111	def	_entity		4	
+zone_groups	112	cond	_entity	not isinstance(value, str) or _ENTITY_ID.fullmatch(value) is None	1	
+zone_groups	117	def	_entity_list		4	
+zone_groups	118	cond	_entity_list	not isinstance(value, (list, tuple))	1	
+zone_groups	123	def	_one_of		4	
+zone_groups	124	cond	_one_of	value not in allowed	1	
+zone_groups	129	def	_read_actuation_slot		13	
+zone_groups	133	cond	_read_actuation_slot	key in value	1	
+zone_groups	135	cond	_read_actuation_slot	'control_mode' in value	1	
+zone_groups	137	cond	_read_actuation_slot	'min_flow_share' in value	1	
+zone_groups	139	cond	_read_actuation_slot	not 0.0 <= read['min_flow_share'] <= 1.0	1	
+zone_groups	144	def	_adjacency		9	
+zone_groups	145	cond	_adjacency	not isinstance(value, (list, tuple))	1	
+zone_groups	149	cond	_adjacency	not isinstance(pair, (list, tuple)) or len(pair) != 2 or (not is_valid_group_id(pair[0]))	1	
+zone_groups	155	def	_read_numbers		10	
+zone_groups	156	cond	_read_numbers	key in item	1	
+zone_groups	157	cond	_read_numbers	item.get(key) is not None	1	
+zone_groups	159	cond	_read_numbers	key in read and read[key] <= 0.0	1	
+zone_groups	162	cond	_read_numbers	key in read and read[key] < 0.0	1	
+zone_groups	167	def	_read_group		22	
+zone_groups	169	cond	_read_group	not is_valid_group_id(item.get('group_id'))	1	
+zone_groups	171	cond	_read_group	not isinstance(item.get('label'), str)	1	
+zone_groups	174	cond	_read_group	'rooms' in item	1	
+zone_groups	176	cond	_read_group	'emitter_kind' in item	1	
+zone_groups	178	cond	_read_group	'bypasses_valve' in item	1	
+zone_groups	179	cond	_read_group	not isinstance(item['bypasses_valve'], bool)	1	
+zone_groups	182	cond	_read_group	item.get('sensor_entity') is not None	1	
+zone_groups	184	cond	_read_group	'adjacency' in item	1	
+zone_groups	186	cond	_read_group	item.get('actuation_slot') is not None	1	
+zone_groups	191	def	_check_group		11	
+zone_groups	196	cond	_check_group	(value > 0.0) is not slab	1	
+zone_groups	199	cond	_check_group	c is not None	1	
+zone_groups	200	cond	_check_group	band != sorted(band) or day != sorted(day)	1	
+zone_groups	204	def	_stored		6	
+zone_groups	212	def	serialize_zone_groups		3	
+zone_groups	217	def	_lost_keys		10	
+zone_groups	222	cond	_lost_keys	isinstance(value, Mapping) and isinstance(kept, Mapping)	1	
+zone_groups	224	cond	_lost_keys	_stored(value) != kept	1	
+zone_groups	229	def	build_inter_zone_matrix		27	
+zone_groups	241	cond	build_inter_zone_matrix	peer not in index	1	
+zone_groups	244	cond	build_inter_zone_matrix	pair[0] == pair[1]	1	
+zone_groups	246	cond	build_inter_zone_matrix	pair in declared	1	
+zone_groups	248	cond	build_inter_zone_matrix	not math.isfinite(conductance) or conductance < 0.0	1	
+zone_groups	258	def	_check_house		18	
+zone_groups	260	cond	_check_house	len({group.group_id for group in groups}) != len(groups)	1	
+zone_groups	263	cond	_check_house	len(set(rooms)) != len(rooms)	1	
+zone_groups	265	cond	_check_house	len(rooms) > ZONE_GROUPS_MAX	1	
+zone_groups	273	cond	_check_house	not 0.0 < total < math.inf	1	
+zone_groups	278	def	deserialize_zone_groups		23	
+zone_groups	284	cond	deserialize_zone_groups	not isinstance(payload, (list, tuple)) or not 1 <= len(payload) <= ZONE_GROUPS_MAX	1	
+zone_groups	288	cond	deserialize_zone_groups	not isinstance(item, Mapping)	1	
+zone_groups	297	cond	deserialize_zone_groups	(lost := _lost_keys(item, back))	1	
+zone_groups	303	def	validate_zone_groups_payload		17	
+zone_groups	304	param	validate_zone_groups_payload	validate_zone_groups_payload(wood_tank)	1	
+zone_groups	304	param	validate_zone_groups_payload	validate_zone_groups_payload(room_entities)	1	
+zone_groups	313	cond	validate_zone_groups_payload	wood_tank and any((group.bypasses_valve for group in groups))	1	
+zone_groups	315	cond	validate_zone_groups_payload	room_entities is not None	1	
+zone_groups	316	cond	validate_zone_groups_payload	room not in room_entities	1	
+zone_groups	317	cond	validate_zone_groups_payload	unknown	1	
+zone_groups	322	def	legacy_zone_groups		28	
+zone_groups	353	class	ZoneArrays		28	
+zone_groups	375	def	ZoneArrays.c_node		2	
+zone_groups	378	def	ZoneArrays.node		3	
+zone_groups	384	def	zone_arrays		25	
+zone_groups	387	def	zone_arrays.column		4	
+zone_groups	392	def	zone_arrays.share		2	
+zone_groups	411	def	sum_groups		7	
+zone_groups	420	def	zone_loss		15	
+zone_groups	437	def	zone_temperatures		13	
+zone_groups	445	def	zone_temperatures.read		2	
+zone_groups	446	cond	zone_temperatures.read	values is None or len(values) != k	1	
+zone_groups	452	def	house_temperatures		14	
+zone_groups	464	cond	house_temperatures	slab_mass > 0.0	1	
+zone_groups	468	def	with_zone_temperatures		12	
+zone_groups	477	cond	with_zone_temperatures	house_slab is None	1	
+zone_learning	25	const		LOWER	1	LOWER = 'lower'
+zone_learning	28	class	Split		5	
+zone_learning	35	class	SplitZone		10	
+zone_learning	43	def	SplitZone.air_c		2	
+zone_learning	47	def	split_zones		5	
+zone_learning	49	cond	split_zones	not params.two_zone_enabled or not config.lower_floor_temp_entity	1	
+zone_learning	54	def	clipped		2	
+zone_learning	58	def	measurable		5	
+zone_learning	60	cond	measurable	is_sunlit_interval(opening.solar_radiation)	1	
+zone_learning	62	cond	measurable	not z.air_c(opening) - opening.outdoor_temperature < HOUSE_LOSS_MIN_DELTA	1	
+zone_learning	65	def	fold_splits		16	
+zone_learning	72	cond	fold_splits	not np.isfinite(residual) or loss_residual_rejected(residual, f'{zone.zone_id} floor loss')	1	
+zone_learning	79	cond	fold_splits	step is not None	1	
+heat_energy	52	const		UNSEEN	1	UNSEEN = 'unseen'
+heat_energy	78	const		UNPLANNED_CHARGE_MIN_RISE_K	1	UNPLANNED_CHARGE_MIN_RISE_K = 0.3
+heat_energy	80	const		UNPLANNED_CHARGE_ENERGY_KWH	1	UNPLANNED_CHARGE_ENERGY_KWH = UNPLANNED_CHARGE_RISE_K * 200.0 * WATER_SPECIFIC_HEAT
+heat_energy	131	class~	SpanEnergy		21	
+heat_energy	182	class~	ModeDwell		63	
+heat_energy	194	def~	ModeDwell.observe		14	
+heat_energy	209	def~	ModeDwell.shares		20	
+heat_energy	222	cond	ModeDwell.shares	seg.duty in (None, UNSEEN)	1	
+heat_energy	230	def	ModeDwell.unseen_within		7	
+heat_energy	233	cond	ModeDwell.unseen_within	i + 1 < len(self.segments)	1	
+heat_energy	234	cond	ModeDwell.unseen_within	seg.duty == UNSEEN and _after(until, seg.start) and _after(end, since)	1	
+heat_energy	353	def	unplanned_charge_rise_k		14	
+heat_energy	353	param	unplanned_charge_rise_k	unplanned_charge_rise_k(capacity_kwh_per_c)	1	
+heat_energy	361	cond	unplanned_charge_rise_k	capacity_kwh_per_c is None or capacity_kwh_per_c <= 0.0	1	
+heat_energy	369	def~	unplanned_charge		14	
+heat_energy	370	param	unplanned_charge	unplanned_charge(capacity_kwh_per_c)	1	
+heat_energy	380	cond	unplanned_charge	not a.observed and a.dhw <= 0.0 < a.space and (tank_rise_k is not None) and (tank_rise_k > unplanned_charge_rise_k(capacity_kwh_per_c))	2	
+heat_energy	398	class~	SpanEvidence		17	
+heat_energy	430	def~	span_heat		31	
+heat_energy	446	cond	span_heat	e.unseen	1	
+heat_energy	503	class~	HeatEnergyMeter		291	
+heat_energy	545	def~	HeatEnergyMeter.observe_cycle		29	
+heat_energy	602	def~	HeatEnergyMeter.unplanned_charge		8	
+heat_energy	603	param	HeatEnergyMeter.unplanned_charge	unplanned_charge(capacity_kwh_per_c)	1	
+heat_energy	608	cond	HeatEnergyMeter.unplanned_charge	capacity_kwh_per_c is None	1	
+heat_energy	611	def~	HeatEnergyMeter.booked_dhw_share		7	
+heat_energy	612	param	HeatEnergyMeter.booked_dhw_share	booked_dhw_share(capacity_kwh_per_c)	1	
+heat_energy	615	cond	HeatEnergyMeter.booked_dhw_share	self.unplanned_charge(plan_split, capacity_kwh_per_c)	1	
+heat_energy	619	def~	HeatEnergyMeter.served_space_alone		11	
+heat_energy	620	param	HeatEnergyMeter.served_space_alone	served_space_alone(capacity_kwh_per_c)	1	
+heat_energy	629	cond	HeatEnergyMeter.served_space_alone	a.dhw <= 0.0 < a.space and (not self.unplanned_charge(plan_split, capacity_kwh_per_c))	1	
+heat_energy	631	def~	HeatEnergyMeter.interval_space_heat_kw		8	
+heat_energy	633	param	HeatEnergyMeter.interval_space_heat_kw	interval_space_heat_kw(capacity_kwh_per_c)	1	
+heat_energy	636	cond	HeatEnergyMeter.interval_space_heat_kw	self.unplanned_charge(plan_split, capacity_kwh_per_c)	1	
+heat_energy	640	def~	HeatEnergyMeter.slab_space_split		12	
+heat_energy	642	param	HeatEnergyMeter.slab_space_split	slab_space_split(capacity_kwh_per_c)	1	
+heat_energy	649	cond	HeatEnergyMeter.slab_space_split	not self.unplanned_charge(plan_split, capacity_kwh_per_c) and (a.observed or space_heat or (not mode_observed))	2	
+heat_energy	653	def~	HeatEnergyMeter.pending_unplanned_charge		5	
+heat_energy	654	param	HeatEnergyMeter.pending_unplanned_charge	pending_unplanned_charge(capacity_kwh_per_c)	1	
+heat_energy	657	cond	HeatEnergyMeter.pending_unplanned_charge	plan_split is not None and self.unplanned_charge(plan_split, capacity_kwh_per_c)	1	
+heat_energy	696	def~	HeatEnergyMeter._close		22	
+heat_energy	719	def~	HeatEnergyMeter._fold_dhw_step		13	
+heat_energy	727	cond	HeatEnergyMeter._fold_dhw_step	heat_kwh > last and self.dwell.unseen_within(last_at, at)	1	
+heat_energy	733	def~	HeatEnergyMeter.settle		31	
+heat_energy	796	def~	close_span		32	
+heat_energy	821	cond	close_span	got.refusal or (unaligned if got.elec_kw is None else blended if e is not None and e.unseen else None)	1	
+heat_energy	821	cond	close_span	e is not None and e.unseen	1	
+heat_curve	92	const		NOT_HELD_RETRY_S	1	NOT_HELD_RETRY_S = 6 * 3600.0
+heat_curve	97	class~	HeatCurveState		15	
+heat_curve	178	def~	_mqtt_restorer		22	
+heat_curve	236	def	lag_hours		6	
+heat_curve	241	cond	lag_hours	elapsed < 0.0	1	
+heat_curve	255	def~	publish_ecl110_topics		59	
+heat_curve	316	def~	publish		46	
+heat_curve	336	cond	publish	not commanded(config) or (mode_off and (not config.ecl110_displace_set_topic) and (not config.ecl110_command_topic))	3	
+heat_curve	343	cond	publish	not await off_restore.may_write(hass, entry)	1	
+heat_curve	360	cond	publish	sent and (not failed)	1	
+heat_curve	397	def~	_decide		14	
+heat_curve	418	def~	write_displace		45	
+heat_curve	446	cond	write_displace	not due	1	
+heat_curve	458	cond	write_displace	not await _send(hass, entry, entity_id, target)	1	
+heat_curve	465	def~	_send		17	
+heat_curve	473	cond	_send	(reading := number_reading(hass, entity_id)) is None or reading.value is None	1	
+heat_curve	484	def~	_age_s		8	
+heat_curve	616	def~	_write_persistent_target		44	
+heat_curve	635	cond	_write_persistent_target	latched and _age_s(state, now) < NOT_HELD_RETRY_S	1	
+heat_curve	647	cond	_write_persistent_target	not await off_restore.async_arm(hass, entry, config, CONSUMER) or (still := number_reading(hass, entity_id)) is None or still.value is None	2	
+heat_curve	651	cond	_write_persistent_target	state.get('misses') or 0	1	
+heat_curve	655	cond	_write_persistent_target	await _send(hass, entry, entity_id, target)	1	
+topology	743	def~	_slot_extras		12	
+topology	767	cond	_place_home	two_tank	1	
+topology	903	def	layout_words		4	
+topology	905	cond	layout_words	one.key == key	1	
+topology	915	def~	_slot_labels		16	
+topology	926	cond	_slot_labels	zone_emitters.get('lower_zone') == 'radiators'	1	
+topology	933	def	_zone_places		12	
+topology	939	cond	_zone_places	zone_groups	1	
+topology	941	cond	_zone_places	group.bypasses_valve	1	
+topology	942	cond	_zone_places	place not in around	1	
+topology	947	def	_feeding		2	
+topology	951	def~	layout_edges		80	
+topology	959	param	layout_edges	layout_edges(zone_groups)	1	
+topology	1035	def~	_zone_emitters		27	
+topology	1036	param	_zone_emitters	_zone_emitters(zone_groups)	1	
+topology	1046	cond	_zone_emitters	zone_groups	1	
+topology	1048	cond	_zone_emitters	group.emitter_kind == 'slab'	1	
+topology	1064	def~	describe_setup		150	
+topology	1143	cond	describe_setup	layout.selectable and topology_layout_valid(layout.key, two_zone=p.several_zones, throttling=valve, wood_probe=p.wood_tank_configured)	7	
+topology	1297	cond	render_text_summary	two_tank	1	
+topology	1331	cond	render_text_summary	two_tank	1	
+topology	1639	def	_advisor_candidates		14	
+topology	1647	cond	_advisor_candidates	k != CONF_DHW_TEMP_ENTITY	1	
+topology	1652	cond	_advisor_candidates	admitted.get(key, True)	1	
+topology	1655	def~	rank_sensor_advisor		99	
+process_plant	79	class~	_Builder		25	
+process_plant	82	def~	_Builder.__init__		7	
+process_plant	82	param	_Builder.__init__	__init__(pump_inlet)	1	
+process_plant	137	def~	_sink_ports		10	
+process_plant	139	cond	_sink_ports	is_zone_place(dst)	1	
+process_plant	149	def~	_add_sources		17	
+process_plant	152	cond	_add_sources	config.get(CONF_HEAT_PUMP_MODE_ENTITY)	1	
+process_plant	191	def~	_add_dhw		19	
+process_plant	196	cond	_add_dhw	has_vvc	1	
+process_plant	206	cond	_add_dhw	separate	1	
+process_plant	208	cond	_add_dhw	has_vvc	1	
+process_plant	212	def	_drawn_zones		2	
+process_plant	213	cond	_drawn_zones	is_zone_place(dst)	1	
+process_plant	216	def	_room_host		7	
+process_plant	220	cond	_room_host	zone_place(zone) in zones	1	
+process_plant	222	cond	_room_host	zone == 'lower' and len(zones) > 1	1	
+process_plant	222	cond	_room_host	zones or ['upper_zone']	1	
+process_plant	225	def~	_add_hosted		10	
+process_plant	230	cond	_add_hosted	len(named) == 1	1	
+process_plant	237	def~	_add_parts		10	
+process_plant	274	def	_add_two_tank_hp_return		10	
+process_plant	276	cond	_add_two_tank_hp_return	joining	1	
+process_plant	280	cond	_add_two_tank_hp_return	sep_dhw	1	
+process_plant	281	cond	_add_two_tank_hp_return	sep_dhw	1	
+process_plant	286	def	_add_two_tank_buf_return		13	
+process_plant	288	cond	_add_two_tank_buf_return	not joining	1	
+process_plant	292	cond	_add_two_tank_buf_return	sep_dhw	1	
+process_plant	301	def	_diverter_leg		3	
+process_plant	306	def	_add_two_tank_edge		30	
+process_plant	308	cond	_add_two_tank_edge	b.layout != TOPOLOGY_TWO_TANK_4WAY	1	
+process_plant	312	cond	_add_two_tank_edge	edge == ('heat_pump', 'buffer_tank')	1	
+process_plant	316	cond	_add_two_tank_edge	edge == ('buffer_tank', 'mixing_valve')	1	
+process_plant	321	cond	_add_two_tank_edge	edge == ('wood_tank', 'mixing_valve')	1	
+process_plant	323	cond	_add_two_tank_edge	joining	1	
+process_plant	325	cond	_add_two_tank_edge	edge == ('heat_pump', 'dhw_tank')	1	
+process_plant	326	cond	_add_two_tank_edge	joining	1	
+process_plant	330	cond	_add_two_tank_edge	edge == ('buffer_tank', 'dhw_tank')	1	
+process_plant	338	def~	_add_pipes		23	
+process_plant	339	cond	_add_pipes	is_zone_place(dst)	1	
+process_plant	340	cond	_add_pipes	is_zone_place(edge[1])	1	
+process_plant	349	cond	_add_pipes	_add_two_tank_edge(b, edge, via)	1	
+process_plant	356	cond	_add_pipes	is_zone_place(dst) and fed[src] > 1	1	
+process_plant	363	def~	describe_plant		37	
+wood_fuel	126	def~	wood_fuel_sek_per_kwh		15	
+wood_fuel	166	def~	wood_fuel_ready		24	
+wood_fuel	186	cond	wood_fuel_ready	cfg.wood_price_sek_m3 is not None and cfg.wood_price_sek_m3 > 0.0 and (10.0 <= cfg.wood_furnace_efficiency <= 95.0)	3	
+wood_fuel	192	def~	cheaper_steps		18	
+wood_fuel	207	cond	cheaper_steps	bool(on) and pump_cost is not None and (wood_sek < pump_cost)	1	
+wood_fuel	228	def~	cheaper_windows		31	
+wood_fuel	254	cond	cheaper_windows	out and utc_instant(out[-1][1]) == utc_instant(ts)	1	
+wood_fuel	261	def~	lighting_window		9	
+wood_fuel	272	def~	_scan_wood_night		28	
+wood_fuel	287	cond	_scan_wood_night	utc_instant(when) < utc_instant(now) or utc_instant(when) >= utc_instant(horizon_end)	1	
+wood_fuel	290	cond	_scan_wood_night	pump is None	1	
+wood_fuel	302	def	_no_advice		3	
+wood_fuel	307	def~	night_advice		36	
+wood_fuel	349	def~	_as_dt		5	
+wood_fuel	356	def	_slot_liters_and_hours		16	
+wood_fuel	365	cond	_slot_liters_and_hours	liters is None or liters <= 0.0 or start is None or (end is None)	1	
+wood_fuel	371	cond	_slot_liters_and_hours	hours > 0.0	1	
+wood_fuel	374	def~	wood_slots_to_kw		24	
+wood_fuel	395	cond	wood_slots_to_kw	ts_u < end_u and ts_u + step > start_u	1	
+wood_fuel	407	def~	_wood_slots_error		7	
+wood_fuel	411	cond	_wood_slots_error	any((_slot_liters_and_hours(slot, stamps) is None for slot in slots))	1	
+wood_fuel	416	def~	_wood_override_fuel		19	
+wood_fuel	426	cond	_wood_override_fuel	wtype not in WOOD_KWH_M3 or packing not in WOOD_KWH_M3['birch'] or price is None or (price <= 0.0) or (eff is None) or (not 10.0 <= eff <= 95.0)	6	
+wood_fuel	437	def~	simulate_wood_slots		27	
+wood_fuel	461	cond	simulate_wood_slots	not math.isfinite(wood_sek) or not all((math.isfinite(v) for v in kw))	1	
+wood_fuel	466	def~	detected_wood_slots		39	
+wood_fuel	507	def~	build_wood_fuel_view		73	
+wood_fuel	536	cond	build_wood_fuel_view	wtype in WOOD_KWH_M3 and packing in WOOD_KWH_M3['birch'] and (price is not None) and (price > 0.0) and (10.0 <= eff <= 95.0)	5	
+wood_fuel	563	cond	build_wood_fuel_view	wtype in WOOD_KWH_M3	1	
+away	82	class~	AwayState		41	
+away	125	class~	_SetbackConfig		10	
+away	164	def~	interpret_presence		47	
+away	219	def~	watch_away_inputs		22	
+away	243	def~	_watch		12	
+away	328	def~	config_from_mapping		7	
+away	349	def	_planned_end		9	
+away	352	cond	_planned_end	state.return_time is None or state.hours_until_return is None	1	
+away	355	cond	_planned_end	not 0.0 < hours <= opt_config.horizon_hours	1	
+away	360	def~	_setback_target		8	
+away	363	cond	_setback_target	state is None or not state.active	1	
+away	365	cond	_setback_target	state.recovery_active and _planned_end(opt_config, state) is None	1	
+away	367	cond	_setback_target	state.setback_temperature or state.target_temperature or DEFAULT_AWAY_TEMPERATURE	1	
+away	370	def	setback_floor_c		5	
+away	377	def~	floor_drop_c		5	
+away	384	def~	_setback_fields		12	
+away	389	cond	_setback_fields	(target := _setback_target(opt_config, state)) is None	1	
+away	423	def	_widened		7	
+away	425	cond	_widened	not widen_by	1	
+away	432	def~	solve_bands		37	
+away	460	cond	solve_bands	state is None or not state.active	1	
+away	462	cond	solve_bands	(until := _planned_end(opt_config, state)) is not None	1	
+away	464	cond	solve_bands	not state.recovery_active	1	
+away	573	def	comfort_lookup		14	
+away	582	def	comfort_lookup._at		3	
+away	589	def~	_apply_return		21	
+away	595	param	_apply_return	_apply_return(comfort_at)	1	
+away	602	cond	_apply_return	comfort_at is None	1	
+away	612	def~	resolve		57	
+away	623	param	resolve	resolve(comfort_at)	1	

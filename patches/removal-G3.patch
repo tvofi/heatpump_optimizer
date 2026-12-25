@@ -1,0 +1,52 @@
+diff --git a/custom_components/heatpump_optimizer/valve_store.py b/custom_components/heatpump_optimizer/valve_store.py
+index 1fb04c4e60..2f8a5add4d 100644
+--- a/custom_components/heatpump_optimizer/valve_store.py
++++ b/custom_components/heatpump_optimizer/valve_store.py
+@@ -1005,40 +1005,16 @@ def valve_two_zone_delivery(
+ 
+     floor_temp = min(T_upper, T_slab)
+     drawn = q_rad_from_buf + q_floor_from_buf
+-    wood_draw = q_wood_loss = C_w = 0.0
++    C_w, T_w = 0.0, None
+     if two_tank:
+         T_w = T_buf if wood_temp is None else wood_temp
+         C_w = p.wood_tank_thermal_mass
+-        q_wood_loss = p.wood_tank_heat_loss_coefficient * (T_w - p.tank_room_temp)
+-        w = wood_share(T_w, T_buf, flow_set, floor_temp)
+-        avail_wood = ext - q_wood_loss + C_w * max(
+-            0.0, T_w - floor_temp
+-        ) / max(dt_hours, 1e-6)
+-        avail_hp = thermal_power - q_buf_loss + c_buf * max(
+-            0.0, T_buf - floor_temp
+-        ) / max(dt_hours, 1e-6)
+-        wood_draw = min(w * drawn, max(avail_wood, 0.0))
+-        hp_draw = min(drawn - wood_draw, max(avail_hp, 0.0))
+-        delivered = wood_draw + hp_draw
+-        if drawn > delivered > 0.0:
+-            scale = delivered / drawn
+-            q_rad_from_buf *= scale
+-            q_floor_from_buf *= scale
+-        elif delivered <= 0.0:
+-            q_rad_from_buf = 0.0
+-            q_floor_from_buf = 0.0
+-    else:
+-        available = thermal_power - q_buf_loss + c_buf * max(
+-            0.0, T_buf - floor_temp
+-        ) / max(dt_hours, 1e-6)
+-        if drawn > available > 0.0:
+-            scale = available / drawn
+-            q_rad_from_buf *= scale
+-            q_floor_from_buf *= scale
+-        elif available <= 0.0:
+-            q_rad_from_buf = 0.0
+-            q_floor_from_buf = 0.0
+-    return q_rad_from_buf, q_floor_from_buf, wood_draw, q_wood_loss, C_w
++    scale, zero, wood_draw, q_wood_loss = _stores_backing(
++        p, (T_buf, T_w, floor_temp), flow_set, drawn, thermal_power, q_buf_loss, ext, dt_hours, (c_buf, C_w))
++    return (
++        float(q_rad_from_buf * scale * zero), float(q_floor_from_buf * scale * zero),
++        float(wood_draw) if two_tank else 0.0, float(q_wood_loss) if two_tank else 0.0, C_w,
++    )
+ 
+ 
+ def valve_two_zone_batch(

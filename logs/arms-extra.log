@@ -1,0 +1,247 @@
+  INVARIANT electrical draw peaks at 8.446 kW, above the 6.000 kW compressor maximum
+RESULT run rows=32 errors=0 wall_s=41.1 cpu_s=121.9 max_replay_err_K=0.00e+00 invariant_rows=2 out=<work>/res/x-base1.json
+  INVARIANT electrical draw peaks at 8.446 kW, above the 6.000 kW compressor maximum
+RESULT run rows=32 errors=0 wall_s=50.9 cpu_s=121.8 max_replay_err_K=0.00e+00 invariant_rows=2 out=<work>/res/x-base2.json
+=== directlaw
+  INVARIANT electrical draw peaks at 8.446 kW, above the 6.000 kW compressor maximum
+RESULT run rows=32 errors=0 wall_s=61.6 cpu_s=124.8 max_replay_err_K=4.12e-01 invariant_rows=2 out=<work>/res/x-directlaw.json
+row                          plan     cost_a   dcost%   dcold    dhot    ddhw cpu_b/a  verdict
+grp2_shoulder_two_zone       same     13.215     0.00    0.00    0.00    0.00    1.12  MOVES(cpu)
+outlet50_winter_single_dhw   same     66.398     0.00    0.00    0.00    0.00    1.10  MOVES(cpu)
+cold_direct_mild_windy_rain  diff     31.040     5.26    0.00    0.00    0.00    0.77  MOVES(cost,cpu)
+(rows with an unchanged plan and no MOVES are omitted; --all prints them)
+RESULT total cost: a=2023.480 b=2025.113 delta=+1.633 (+0.08%) null=+0.000 same
+RESULT total cold_dh: a=0.000 b=0.000 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total hot_dh: a=0.000 b=0.000 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total dhw_dh: a=305.526 b=305.526 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total kwh: a=1593.139 b=1595.146 delta=+2.007 (+0.13%) null=+0.000 same
+RESULT total cpu_s: a=121.859 b=124.843 delta=+2.984 (+2.45%) null=-0.055 MOVES
+RESULT null rows=32 plans_differ=0 max_spread cost=0 cold_dh=0 hot_dh=0 dhw_dh=0 cpu_row_max=6% cpu_row_p90=4%
+RESULT ab rows=32 plans_differ=1 moves_cost=1 moves_cold_dh=0 moves_hot_dh=0 moves_dhw_dh=0 moves_cpu=3
+RESULT verdict cost/comfort: MOVES cold_direct_mild_windy_rain
+RESULT verdict cpu: MOVES grp2_shoulder_two_zone,outlet50_winter_single_dhw,cold_direct_mild_windy_rain
+=== outlet
+  INVARIANT electrical draw peaks at 8.446 kW, above the 6.000 kW compressor maximum
+RESULT run rows=32 errors=0 wall_s=61.9 cpu_s=126.5 max_replay_err_K=0.00e+00 invariant_rows=2 out=<work>/res/x-outlet.json
+row                          plan     cost_a   dcost%   dcold    dhot    ddhw cpu_b/a  verdict
+outlet50_valve_storage       diff     68.407     0.45   -0.00    0.00    0.00    1.05  same
+partload_winter_single_no_dhw same     63.552     0.00    0.00    0.00    0.00    0.92  MOVES(cpu)
+combi_winter_single_dhw      same     91.391     0.00    0.00    0.00    0.00    1.09  MOVES(cpu)
+(rows with an unchanged plan and no MOVES are omitted; --all prints them)
+RESULT total cost: a=2023.480 b=2023.788 delta=+0.308 (+0.02%) null=+0.000 same
+RESULT total cold_dh: a=0.000 b=0.000 delta=-0.000 (-28.70%) null=+0.000 same
+RESULT total hot_dh: a=0.000 b=0.000 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total dhw_dh: a=305.526 b=305.526 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total kwh: a=1593.139 b=1594.150 delta=+1.011 (+0.06%) null=+0.000 same
+RESULT total cpu_s: a=121.859 b=126.514 delta=+4.656 (+3.82%) null=-0.055 MOVES
+RESULT null rows=32 plans_differ=0 max_spread cost=0 cold_dh=0 hot_dh=0 dhw_dh=0 cpu_row_max=6% cpu_row_p90=4%
+RESULT ab rows=32 plans_differ=1 moves_cost=0 moves_cold_dh=0 moves_hot_dh=0 moves_dhw_dh=0 moves_cpu=2
+RESULT verdict cost/comfort: same
+RESULT verdict cpu: MOVES partload_winter_single_no_dhw,combi_winter_single_dhw
+=== coupling
+  INVARIANT electrical draw peaks at 8.446 kW, above the 6.000 kW compressor maximum
+RESULT run rows=32 errors=0 wall_s=56.7 cpu_s=126.3 max_replay_err_K=2.11e-01 invariant_rows=2 out=<work>/res/x-coupling.json
+row                          plan     cost_a   dcost%   dcold    dhot    ddhw cpu_b/a  verdict
+grp1_winter_single_dhw       same     61.607     0.00    0.00    0.00    0.00    0.89  MOVES(cpu)
+grp2_valve_storage           same     68.856     0.00    0.00    0.00    0.00    1.12  MOVES(cpu)
+grp2_valve_upper_direct_slab same     67.510     0.00    0.00    0.00    0.00    1.08  MOVES(cpu)
+grp2_wood_two_tank           same     58.368     0.00    0.00    0.00    0.00    1.10  MOVES(cpu)
+grp3_winter_two_zone_dhw     same     86.125     0.00    0.00    0.00    0.00    1.08  MOVES(cpu)
+grp3_valve_storage           same     69.417     0.00    0.00    0.00    0.00    1.13  MOVES(cpu)
+joined_wood_two_tank         diff     59.247     0.93   -0.00    0.00    0.00    0.97  same
+cold_direct_winter_single_dhw same     61.664     0.00    0.00    0.00    0.00    0.88  MOVES(cpu)
+(rows with an unchanged plan and no MOVES are omitted; --all prints them)
+RESULT total cost: a=2023.480 b=2024.029 delta=+0.549 (+0.03%) null=+0.000 same
+RESULT total cold_dh: a=0.000 b=0.000 delta=-0.000 (-4.29%) null=+0.000 same
+RESULT total hot_dh: a=0.000 b=0.000 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total dhw_dh: a=305.526 b=305.526 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total kwh: a=1593.139 b=1591.981 delta=-1.157 (-0.07%) null=+0.000 same
+RESULT total cpu_s: a=121.859 b=126.292 delta=+4.433 (+3.64%) null=-0.055 MOVES
+RESULT null rows=32 plans_differ=0 max_spread cost=0 cold_dh=0 hot_dh=0 dhw_dh=0 cpu_row_max=6% cpu_row_p90=4%
+RESULT ab rows=32 plans_differ=1 moves_cost=0 moves_cold_dh=0 moves_hot_dh=0 moves_dhw_dh=0 moves_cpu=7
+RESULT verdict cost/comfort: same
+RESULT verdict cpu: MOVES grp1_winter_single_dhw,grp2_valve_storage,grp2_valve_upper_direct_slab,grp2_wood_two_tank,grp3_winter_two_zone_dhw,grp3_valve_storage,cold_direct_winter_single_dhw
+=== curve2z
+  INVARIANT electrical draw peaks at 8.446 kW, above the 6.000 kW compressor maximum
+RESULT run rows=32 errors=0 wall_s=74.2 cpu_s=121.5 max_replay_err_K=1.01e+01 invariant_rows=2 out=<work>/res/x-curve2z.json
+row                          plan     cost_a   dcost%   dcold    dhot    ddhw cpu_b/a  verdict
+base_winter_single_dhw       same     61.664     0.00    0.00    0.00    0.00    1.08  MOVES(cpu)
+base_valve_storage           diff     68.379     1.06   -0.00    0.00    0.00    1.11  MOVES(cost,cpu)
+base_wood_two_tank           diff     58.048     0.92    0.00    0.00    0.00    0.71  MOVES(cpu)
+grp2_shoulder_two_zone       same     13.215     0.00    0.00    0.00    0.00    1.09  MOVES(cpu)
+grp2_valve_storage           same     68.856     0.00    0.00    0.00    0.00    1.11  MOVES(cpu)
+grp2_wood_two_tank           same     58.368     0.00    0.00    0.00    0.00    1.12  MOVES(cpu)
+grp3_winter_two_zone_dhw     same     86.125     0.00    0.00    0.00    0.00    1.10  MOVES(cpu)
+grp3_valve_storage           same     69.417     0.00    0.00    0.00    0.00    1.15  MOVES(cpu)
+outlet50_winter_single_no_dhw same     52.618     0.00    0.00    0.00    0.00    0.87  MOVES(cpu)
+outlet50_valve_storage       diff     68.407     0.75   -0.00    0.00    0.00    1.24  MOVES(cpu)
+outlet50_winter_single_dhw   same     66.398     0.00    0.00    0.00    0.00    1.17  MOVES(cpu)
+partload_winter_single_no_dhw same     63.552     0.00    0.00    0.00    0.00    1.12  MOVES(cpu)
+partload_winter_two_zone_no_dhw same     87.595     0.00    0.00    0.00    0.00    1.08  MOVES(cpu)
+partload_valve_storage       diff     77.401     0.59    0.00    0.00    0.00    1.03  same
+partload_winter_single_dhw   same     72.994     0.00    0.00    0.00    0.00    0.85  MOVES(cpu)
+joined_wood_two_tank         diff     59.247    -0.19   -0.00    0.00    0.00    0.80  MOVES(cpu)
+combi_winter_two_zone_dhw    diff    126.264     7.78    0.00    0.00   -9.24    0.90  MOVES(cost,dhw_dh,cpu)
+cold_direct_winter_single_dhw same     61.664     0.00    0.00    0.00    0.00    0.84  MOVES(cpu)
+cold_direct_winter_two_zone_dhw same     86.048     0.00    0.00    0.00    0.00    0.90  MOVES(cpu)
+cold_direct_shoulder         same      5.784     0.00    0.00    0.00    0.00    1.10  MOVES(cpu)
+roomheat_winter_single_no_dhw same     53.111     0.00    0.00    0.00    0.00    1.12  MOVES(cpu)
+roomheat_valve_storage       diff     64.420     0.27    0.00    0.00    0.00    0.86  MOVES(cpu)
+(rows with an unchanged plan and no MOVES are omitted; --all prints them)
+RESULT total cost: a=2023.480 b=2035.591 delta=+12.111 (+0.60%) null=+0.000 same
+RESULT total cold_dh: a=0.000 b=0.001 delta=+0.001 (+47683.41%) null=+0.000 same
+RESULT total hot_dh: a=0.000 b=0.000 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total dhw_dh: a=305.526 b=296.284 delta=-9.243 (-3.03%) null=+0.000 MOVES
+RESULT total kwh: a=1593.139 b=1600.465 delta=+7.327 (+0.46%) null=+0.000 same
+RESULT total cpu_s: a=121.859 b=121.532 delta=-0.326 (-0.27%) null=-0.055 same
+RESULT null rows=32 plans_differ=0 max_spread cost=0 cold_dh=0 hot_dh=0 dhw_dh=0 cpu_row_max=6% cpu_row_p90=4%
+RESULT ab rows=32 plans_differ=7 moves_cost=2 moves_cold_dh=0 moves_hot_dh=0 moves_dhw_dh=1 moves_cpu=21
+RESULT verdict cost/comfort: MOVES base_valve_storage,combi_winter_two_zone_dhw
+RESULT verdict cpu: MOVES base_winter_single_dhw,base_valve_storage,base_wood_two_tank,grp2_shoulder_two_zone,grp2_valve_storage,grp2_wood_two_tank,grp3_winter_two_zone_dhw,grp3_valve_storage,outlet50_winter_single_no_dhw,outlet50_valve_storage,outlet50_winter_single_dhw,partload_winter_single_no_dhw,partload_winter_two_zone_no_dhw,partload_winter_single_dhw,joined_wood_two_tank,combi_winter_two_zone_dhw,cold_direct_winter_single_dhw,cold_direct_winter_two_zone_dhw,cold_direct_shoulder,roomheat_winter_single_no_dhw,roomheat_valve_storage
+=== combifloor
+  INVARIANT electrical draw peaks at 8.446 kW, above the 6.000 kW compressor maximum
+RESULT run rows=32 errors=0 wall_s=92.1 cpu_s=130.8 max_replay_err_K=0.00e+00 invariant_rows=2 out=<work>/res/x-combifloor.json
+row                          plan     cost_a   dcost%   dcold    dhot    ddhw cpu_b/a  verdict
+base_winter_single_dhw       same     61.664     0.00    0.00    0.00    0.00    1.08  MOVES(cpu)
+base_wood_two_tank           same     58.048     0.00    0.00    0.00    0.00    1.08  MOVES(cpu)
+grp2_shoulder_two_zone       same     13.215     0.00    0.00    0.00    0.00    1.12  MOVES(cpu)
+grp2_valve_storage           same     68.856     0.00    0.00    0.00    0.00    1.11  MOVES(cpu)
+grp2_valve_upper_direct_slab same     67.510     0.00    0.00    0.00    0.00    1.11  MOVES(cpu)
+grp2_wood_two_tank           same     58.368     0.00    0.00    0.00    0.00    1.14  MOVES(cpu)
+grp3_winter_two_zone_dhw     same     86.125     0.00    0.00    0.00    0.00    1.10  MOVES(cpu)
+grp3_valve_storage           same     69.417     0.00    0.00    0.00    0.00    1.14  MOVES(cpu)
+outlet50_valve_storage       same     68.407     0.00    0.00    0.00    0.00    1.09  MOVES(cpu)
+outlet50_winter_single_dhw   same     66.398     0.00    0.00    0.00    0.00    1.09  MOVES(cpu)
+combi_winter_single_dhw      same     91.391     0.00    0.00    0.00    0.00    1.08  MOVES(cpu)
+(rows with an unchanged plan and no MOVES are omitted; --all prints them)
+RESULT total cost: a=2023.480 b=2023.480 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total cold_dh: a=0.000 b=0.000 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total hot_dh: a=0.000 b=0.000 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total dhw_dh: a=305.526 b=305.526 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total kwh: a=1593.139 b=1593.139 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total cpu_s: a=121.859 b=130.793 delta=+8.934 (+7.33%) null=-0.055 MOVES
+RESULT null rows=32 plans_differ=0 max_spread cost=0 cold_dh=0 hot_dh=0 dhw_dh=0 cpu_row_max=6% cpu_row_p90=4%
+RESULT ab rows=32 plans_differ=0 moves_cost=0 moves_cold_dh=0 moves_hot_dh=0 moves_dhw_dh=0 moves_cpu=11
+RESULT verdict cost/comfort: same
+RESULT verdict cpu: MOVES base_winter_single_dhw,base_wood_two_tank,grp2_shoulder_two_zone,grp2_valve_storage,grp2_valve_upper_direct_slab,grp2_wood_two_tank,grp3_winter_two_zone_dhw,grp3_valve_storage,outlet50_valve_storage,outlet50_winter_single_dhw,combi_winter_single_dhw
+=== skipcert
+  INVARIANT electrical draw peaks at 8.446 kW, above the 6.000 kW compressor maximum
+RESULT run rows=32 errors=0 wall_s=91.5 cpu_s=133.9 max_replay_err_K=0.00e+00 invariant_rows=2 out=<work>/res/x-skipcert.json
+row                          plan     cost_a   dcost%   dcold    dhot    ddhw cpu_b/a  verdict
+base_winter_two_zone_dhw     same     86.048     0.00    0.00    0.00    0.00    1.10  MOVES(cpu)
+base_shoulder_two_zone       same     13.220     0.00    0.00    0.00    0.00    1.21  MOVES(cpu)
+base_wood_two_tank           same     58.048     0.00    0.00    0.00    0.00    1.08  MOVES(cpu)
+grp1_winter_single_dhw       same     61.607     0.00    0.00    0.00    0.00    1.26  MOVES(cpu)
+grp2_winter_two_zone_dhw     same     86.660     0.00    0.00    0.00    0.00    1.28  MOVES(cpu)
+grp2_shoulder_two_zone       same     13.215     0.00    0.00    0.00    0.00    1.45  MOVES(cpu)
+grp2_valve_storage           same     68.856     0.00    0.00    0.00    0.00    1.10  MOVES(cpu)
+grp2_wood_two_tank           same     58.368     0.00    0.00    0.00    0.00    1.10  MOVES(cpu)
+grp3_winter_two_zone_dhw     same     86.125     0.00    0.00    0.00    0.00    1.37  MOVES(cpu)
+outlet50_winter_single_no_dhw same     52.618     0.00    0.00    0.00    0.00    1.22  MOVES(cpu)
+outlet50_winter_two_zone_no_dhw same     76.181     0.00    0.00    0.00    0.00    1.19  MOVES(cpu)
+outlet50_winter_single_dhw   same     66.398     0.00    0.00    0.00    0.00    1.08  MOVES(cpu)
+partload_winter_single_no_dhw same     63.552     0.00    0.00    0.00    0.00    1.12  MOVES(cpu)
+partload_winter_two_zone_no_dhw same     87.595     0.00    0.00    0.00    0.00    1.13  MOVES(cpu)
+combi_winter_single_dhw      same     91.391     0.00    0.00    0.00    0.00    0.88  MOVES(cpu)
+cold_direct_winter_single_dhw same     61.664     0.00    0.00    0.00    0.00    1.13  MOVES(cpu)
+cold_direct_winter_two_zone_dhw diff     86.048     0.60    0.00    0.00    0.00    1.06  same
+cold_direct_shoulder         diff      5.784     0.41    0.00    0.00    0.00    1.55  MOVES(cpu)
+cold_direct_shoulder_two_zone diff     13.220     0.11    0.00    0.00    0.00    1.18  MOVES(cpu)
+cold_direct_mild_windy_rain  same     31.040     0.00    0.00    0.00    0.00    1.09  MOVES(cpu)
+(rows with an unchanged plan and no MOVES are omitted; --all prints them)
+RESULT total cost: a=2023.480 b=2024.032 delta=+0.552 (+0.03%) null=+0.000 same
+RESULT total cold_dh: a=0.000 b=0.000 delta=+0.000 (+1.10%) null=+0.000 same
+RESULT total hot_dh: a=0.000 b=0.000 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total dhw_dh: a=305.526 b=305.526 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total kwh: a=1593.139 b=1594.848 delta=+1.709 (+0.11%) null=+0.000 same
+RESULT total cpu_s: a=121.859 b=133.869 delta=+12.010 (+9.86%) null=-0.055 MOVES
+RESULT null rows=32 plans_differ=0 max_spread cost=0 cold_dh=0 hot_dh=0 dhw_dh=0 cpu_row_max=6% cpu_row_p90=4%
+RESULT ab rows=32 plans_differ=3 moves_cost=0 moves_cold_dh=0 moves_hot_dh=0 moves_dhw_dh=0 moves_cpu=19
+RESULT verdict cost/comfort: same
+RESULT verdict cpu: MOVES base_winter_two_zone_dhw,base_shoulder_two_zone,base_wood_two_tank,grp1_winter_single_dhw,grp2_winter_two_zone_dhw,grp2_shoulder_two_zone,grp2_valve_storage,grp2_wood_two_tank,grp3_winter_two_zone_dhw,outlet50_winter_single_no_dhw,outlet50_winter_two_zone_no_dhw,outlet50_winter_single_dhw,partload_winter_single_no_dhw,partload_winter_two_zone_no_dhw,combi_winter_single_dhw,cold_direct_winter_single_dhw,cold_direct_shoulder,cold_direct_shoulder_two_zone,cold_direct_mild_windy_rain
+=== tanklaw
+  INVARIANT electrical draw peaks at 8.446 kW, above the 6.000 kW compressor maximum
+RESULT run rows=32 errors=0 wall_s=93.0 cpu_s=131.1 max_replay_err_K=0.00e+00 invariant_rows=2 out=<work>/res/x-tanklaw.json
+row                          plan     cost_a   dcost%   dcold    dhot    ddhw cpu_b/a  verdict
+base_valve_storage           same     68.379     0.00    0.00    0.00    0.00    0.88  MOVES(cpu)
+grp2_shoulder_two_zone       same     13.215     0.00    0.00    0.00    0.00    1.12  MOVES(cpu)
+grp2_valve_storage           same     68.856     0.00    0.00    0.00    0.00    1.15  MOVES(cpu)
+grp2_valve_upper_direct_slab same     67.510     0.00    0.00    0.00    0.00    1.17  MOVES(cpu)
+grp2_wood_two_tank           same     58.368     0.00    0.00    0.00    0.00    1.14  MOVES(cpu)
+grp3_winter_two_zone_dhw     same     86.125     0.00    0.00    0.00    0.00    1.18  MOVES(cpu)
+grp3_valve_storage           same     69.417     0.00    0.00    0.00    0.00    1.13  MOVES(cpu)
+outlet50_winter_two_zone_no_dhw same     76.181     0.00    0.00    0.00    0.00    1.09  MOVES(cpu)
+outlet50_valve_storage       same     68.407     0.00    0.00    0.00    0.00    1.10  MOVES(cpu)
+joined_wood_two_tank         same     59.247     0.00    0.00    0.00    0.00    1.08  MOVES(cpu)
+combi_winter_single_dhw      same     91.391     0.00    0.00    0.00    0.00    1.11  MOVES(cpu)
+cold_direct_winter_single_dhw same     61.664     0.00    0.00    0.00    0.00    1.09  MOVES(cpu)
+cold_direct_shoulder         same      5.784     0.00    0.00    0.00    0.00    1.11  MOVES(cpu)
+(rows with an unchanged plan and no MOVES are omitted; --all prints them)
+RESULT total cost: a=2023.480 b=2023.480 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total cold_dh: a=0.000 b=0.000 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total hot_dh: a=0.000 b=0.000 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total dhw_dh: a=305.526 b=305.526 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total kwh: a=1593.139 b=1593.139 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total cpu_s: a=121.859 b=131.065 delta=+9.206 (+7.55%) null=-0.055 MOVES
+RESULT null rows=32 plans_differ=0 max_spread cost=0 cold_dh=0 hot_dh=0 dhw_dh=0 cpu_row_max=6% cpu_row_p90=4%
+RESULT ab rows=32 plans_differ=0 moves_cost=0 moves_cold_dh=0 moves_hot_dh=0 moves_dhw_dh=0 moves_cpu=13
+RESULT verdict cost/comfort: same
+RESULT verdict cpu: MOVES base_valve_storage,grp2_shoulder_two_zone,grp2_valve_storage,grp2_valve_upper_direct_slab,grp2_wood_two_tank,grp3_winter_two_zone_dhw,grp3_valve_storage,outlet50_winter_two_zone_no_dhw,outlet50_valve_storage,joined_wood_two_tank,combi_winter_single_dhw,cold_direct_winter_single_dhw,cold_direct_shoulder
+=== planted
+  INVARIANT electrical draw peaks at 8.446 kW, above the 6.000 kW compressor maximum
+RESULT run rows=32 errors=0 wall_s=91.9 cpu_s=132.8 max_replay_err_K=0.00e+00 invariant_rows=2 out=<work>/res/x-planted.json
+row                          plan     cost_a   dcost%   dcold    dhot    ddhw cpu_b/a  verdict
+base_winter_single_dhw       same     61.664     0.00    0.00    0.00    0.00    1.12  MOVES(cpu)
+base_winter_two_zone_dhw     same     86.048     0.00    0.00    0.00    0.00    1.08  MOVES(cpu)
+base_valve_upper_direct_slab same     67.029     0.00    0.00    0.00    0.00    1.08  MOVES(cpu)
+base_wood_two_tank           same     58.048     0.00    0.00    0.00    0.00    1.10  MOVES(cpu)
+grp2_shoulder_two_zone       same     13.215     0.00    0.00    0.00    0.00    1.22  MOVES(cpu)
+grp2_valve_storage           same     68.856     0.00    0.00    0.00    0.00    1.15  MOVES(cpu)
+grp2_valve_upper_direct_slab same     67.510     0.00    0.00    0.00    0.00    1.09  MOVES(cpu)
+grp2_wood_two_tank           same     58.368     0.00    0.00    0.00    0.00    1.20  MOVES(cpu)
+grp3_winter_two_zone_dhw     same     86.125     0.00    0.00    0.00    0.00    1.15  MOVES(cpu)
+grp3_valve_storage           same     69.417     0.00    0.00    0.00    0.00    1.17  MOVES(cpu)
+outlet50_winter_single_no_dhw same     52.618     0.00    0.00    0.00    0.00    1.08  MOVES(cpu)
+outlet50_winter_two_zone_no_dhw same     76.181     0.00    0.00    0.00    0.00    1.08  MOVES(cpu)
+outlet50_valve_storage       same     68.407     0.00    0.00    0.00    0.00    1.12  MOVES(cpu)
+outlet50_winter_single_dhw   same     66.398     0.00    0.00    0.00    0.00    1.16  MOVES(cpu)
+partload_winter_single_no_dhw same     63.552     0.00    0.00    0.00    0.00    1.09  MOVES(cpu)
+combi_winter_single_dhw      same     91.391     0.00    0.00    0.00    0.00    1.09  MOVES(cpu)
+cold_direct_winter_single_dhw same     61.664     0.00    0.00    0.00    0.00    1.11  MOVES(cpu)
+(rows with an unchanged plan and no MOVES are omitted; --all prints them)
+RESULT total cost: a=2023.480 b=2023.480 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total cold_dh: a=0.000 b=0.000 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total hot_dh: a=0.000 b=0.000 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total dhw_dh: a=305.526 b=305.526 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total kwh: a=1593.139 b=1593.139 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total cpu_s: a=121.859 b=132.753 delta=+10.894 (+8.94%) null=-0.055 MOVES
+RESULT null rows=32 plans_differ=0 max_spread cost=0 cold_dh=0 hot_dh=0 dhw_dh=0 cpu_row_max=6% cpu_row_p90=4%
+RESULT ab rows=32 plans_differ=0 moves_cost=0 moves_cold_dh=0 moves_hot_dh=0 moves_dhw_dh=0 moves_cpu=17
+RESULT verdict cost/comfort: same
+RESULT verdict cpu: MOVES base_winter_single_dhw,base_winter_two_zone_dhw,base_valve_upper_direct_slab,base_wood_two_tank,grp2_shoulder_two_zone,grp2_valve_storage,grp2_valve_upper_direct_slab,grp2_wood_two_tank,grp3_winter_two_zone_dhw,grp3_valve_storage,outlet50_winter_single_no_dhw,outlet50_winter_two_zone_no_dhw,outlet50_valve_storage,outlet50_winter_single_dhw,partload_winter_single_no_dhw,combi_winter_single_dhw,cold_direct_winter_single_dhw
+=== deadtests
+  INVARIANT electrical draw peaks at 8.446 kW, above the 6.000 kW compressor maximum
+RESULT run rows=32 errors=0 wall_s=91.8 cpu_s=127.1 max_replay_err_K=0.00e+00 invariant_rows=2 out=<work>/res/x-deadtests.json
+row                          plan     cost_a   dcost%   dcold    dhot    ddhw cpu_b/a  verdict
+base_winter_single_dhw       same     61.664     0.00    0.00    0.00    0.00    1.10  MOVES(cpu)
+base_wood_two_tank           same     58.048     0.00    0.00    0.00    0.00    1.09  MOVES(cpu)
+grp1_winter_single_dhw       same     61.607     0.00    0.00    0.00    0.00    1.15  MOVES(cpu)
+grp2_winter_two_zone_dhw     same     86.660     0.00    0.00    0.00    0.00    1.14  MOVES(cpu)
+grp2_shoulder_two_zone       same     13.215     0.00    0.00    0.00    0.00    1.17  MOVES(cpu)
+grp2_valve_storage           same     68.856     0.00    0.00    0.00    0.00    1.12  MOVES(cpu)
+outlet50_winter_single_no_dhw same     52.618     0.00    0.00    0.00    0.00    0.84  MOVES(cpu)
+outlet50_winter_two_zone_no_dhw same     76.181     0.00    0.00    0.00    0.00    0.85  MOVES(cpu)
+combi_winter_single_dhw      same     91.391     0.00    0.00    0.00    0.00    0.91  MOVES(cpu)
+cold_direct_winter_two_zone_dhw same     86.048     0.00    0.00    0.00    0.00    0.90  MOVES(cpu)
+roomheat_winter_single_no_dhw same     53.111     0.00    0.00    0.00    0.00    1.08  MOVES(cpu)
+(rows with an unchanged plan and no MOVES are omitted; --all prints them)
+RESULT total cost: a=2023.480 b=2023.480 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total cold_dh: a=0.000 b=0.000 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total hot_dh: a=0.000 b=0.000 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total dhw_dh: a=305.526 b=305.526 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total kwh: a=1593.139 b=1593.139 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total cpu_s: a=121.859 b=127.093 delta=+5.235 (+4.30%) null=-0.055 MOVES
+RESULT null rows=32 plans_differ=0 max_spread cost=0 cold_dh=0 hot_dh=0 dhw_dh=0 cpu_row_max=6% cpu_row_p90=4%
+RESULT ab rows=32 plans_differ=0 moves_cost=0 moves_cold_dh=0 moves_hot_dh=0 moves_dhw_dh=0 moves_cpu=11
+RESULT verdict cost/comfort: same
+RESULT verdict cpu: MOVES base_winter_single_dhw,base_wood_two_tank,grp1_winter_single_dhw,grp2_winter_two_zone_dhw,grp2_shoulder_two_zone,grp2_valve_storage,outlet50_winter_single_no_dhw,outlet50_winter_two_zone_no_dhw,combi_winter_single_dhw,cold_direct_winter_two_zone_dhw,roomheat_winter_single_no_dhw

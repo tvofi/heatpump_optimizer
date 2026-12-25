@@ -1,0 +1,286 @@
+=== golden-eps10
+row                          plan     cost_a   dcost%   dcold    dhot    ddhw cpu_b/a  verdict
+winter_single_dhw            same     61.664     0.00    0.00    0.00    0.00    0.97  MOVES(cpu)
+winter_two_zone_dhw          diff     86.048    -0.02    0.00    0.00    0.00    1.07  MOVES(cpu)
+winter_single_no_dhw         same     52.618     0.00    0.00    0.00    0.00    1.06  MOVES(cpu)
+winter_two_zone_no_dhw       diff     76.181    -0.00    0.00    0.00    0.00    1.11  MOVES(cpu)
+summer_dhw_only              same      2.019    -0.00    0.00    0.00    0.00    1.07  MOVES(cpu)
+shoulder                     diff      5.784     0.03    0.00    0.00    0.00    1.12  MOVES(cpu)
+shoulder_two_zone            diff     13.220     0.09    0.00    0.00    0.00    0.78  MOVES(cpu)
+extreme_prices               same     88.125    -0.00    0.00    0.00    0.00    1.06  MOVES(cpu)
+negative_prices              same      2.011    -0.00    0.00    0.00    0.00    0.91  MOVES(cpu)
+flat_prices                  diff     81.462    -0.00    0.00    0.00    0.00    0.97  MOVES(cpu)
+mild_windy_rain              diff     30.849     0.00    0.00    0.00    0.00    0.99  MOVES(cpu)
+cool_rainy_summer            same      3.844     0.00    0.00    0.00    0.00    1.20  MOVES(cpu)
+legionella_due               same     61.540    -0.00    0.00    0.00    0.00    1.02  MOVES(cpu)
+legionella_off               same     61.667     0.00    0.00    0.00    0.00    1.06  MOVES(cpu)
+legionella_due_low_setpoint  same     61.594    -0.00    0.00    0.00    0.00    1.02  MOVES(cpu)
+dhw_schedule_off             same     61.298    -0.00    0.00    0.00    0.00    1.00  same
+dhw_learned_windows          same     60.792    -0.00    0.00    0.00    0.00    1.02  MOVES(cpu)
+dhw_cold_tank                diff     64.904    -0.00    0.00    0.00   -0.00    1.07  MOVES(cpu)
+dhw_large_tank               same     62.588     0.00    0.00    0.00    0.00    1.07  MOVES(cpu)
+start_below_band             diff     93.570     0.00    0.00    0.00    0.00    0.94  MOVES(cpu)
+start_above_band             same     68.362     0.00    0.00    0.00    0.00    1.03  MOVES(cpu)
+narrow_band                  diff     80.340    -0.01    0.00    0.00    0.00    0.87  MOVES(cpu)
+wide_band                    same     61.664     0.00    0.00    0.00    0.00    0.95  MOVES(cpu)
+horizon_48h                  diff    120.530     0.08    0.00    0.00    0.00    1.08  MOVES(cpu)
+horizon_6h                   same     12.080     0.00    0.00    0.00    0.00    1.02  MOVES(cpu)
+capacity_tariff              diff     66.048    -0.00    0.00    0.00    0.00    1.11  MOVES(cpu)
+capacity_tariff_15min        diff     64.992    -0.68    0.00    0.00    0.00    1.03  MOVES(cpu)
+cycling_cost                 same     63.566    -0.00    0.00    0.00    0.00    1.03  MOVES(cpu)
+external_heat_active         same     60.140     0.00    0.00    0.00    0.00    1.02  MOVES(cpu)
+cop_scale_learned            same     46.347     0.00    0.00    0.00    0.00    1.06  MOVES(cpu)
+away_setback                 diff     62.100    -0.00    0.00    0.00    0.00    1.00  same
+building_preset              same     65.235     0.00    0.00    0.00    0.00    1.00  same
+valve_storage                diff     68.379     0.33   -0.00    0.00    0.00    0.92  MOVES(cpu)
+valve_storage_low_target     diff     69.117     0.70   -0.00    0.00    0.00    1.10  MOVES(cpu)
+valve_storage_flat_prices    diff     90.100    -0.00    0.00    0.00    0.00    1.09  MOVES(cpu)
+valve_storage_small_tank     diff     70.453     0.08    0.00    0.00    0.00    0.95  MOVES(cpu)
+valve_storage_smart_write    diff     68.606    -0.37   -0.00    0.00    0.00    1.08  MOVES(cpu)
+wood_two_tank                diff     58.048     0.52    0.00    0.00    0.00    0.95  MOVES(cpu)
+wood_two_tank_smart_write    diff     58.119    -2.15   -0.00    0.00    0.00    1.05  MOVES(cost,cpu)
+wood_coil                    diff     66.282    -0.41    0.02    0.00   -0.00    0.85  MOVES(cpu)
+valve_upper_direct_slab      diff     67.029     0.00    0.00    0.00    0.00    0.92  MOVES(cpu)
+tariff_plus_two_zone         diff     92.343    -0.61    0.00    0.00    0.00    1.21  MOVES(cpu)
+everything_on                diff     74.962    -0.97    0.00    0.00    0.00    1.14  MOVES(cpu)
+peak_masked                  same     61.664     0.00    0.00    0.00    0.00    0.99  MOVES(cpu)
+price_risk                   same     63.636    -0.00    0.00    0.00    0.00    0.94  MOVES(cpu)
+fuse_guard                   diff     66.489     0.00    0.00    0.00    0.00    1.10  MOVES(cpu)
+capacity_curve               same     62.414    -0.00    0.00    0.00    0.00    0.92  MOVES(cpu)
+precip_snow                  diff     30.592    -0.00    0.00    0.00    0.00    1.04  MOVES(cpu)
+confidence_margins           diff     66.598    -0.00    0.00    0.00    0.00    1.04  MOVES(cpu)
+direct_flow_carnot           same    178.209     0.00    0.00    0.00   -0.00    0.89  MOVES(cpu)
+(rows with an unchanged plan and no MOVES are omitted; --all prints them)
+RESULT total cost: a=3116.221 b=3113.867 delta=-2.354 (-0.08%) null=+0.000 same
+RESULT total cold_dh: a=211.309 b=211.334 delta=+0.025 (+0.01%) null=+0.000 same
+RESULT total hot_dh: a=57.466 b=57.466 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total dhw_dh: a=5.134 b=5.134 delta=-0.000 (-0.00%) null=+0.000 same
+RESULT total kwh: a=2274.925 b=2273.756 delta=-1.169 (-0.05%) null=+0.000 same
+RESULT total cpu_s: a=149.225 b=150.625 delta=+1.400 (+0.94%) null=+0.000 same
+RESULT null rows=50 plans_differ=0 max_spread cost=0 cold_dh=0 hot_dh=0 dhw_dh=0 cpu_row_max=0% cpu_row_p90=0%
+RESULT ab rows=50 plans_differ=27 moves_cost=1 moves_cold_dh=0 moves_hot_dh=0 moves_dhw_dh=0 moves_cpu=47
+RESULT verdict cost/comfort: MOVES wood_two_tank_smart_write
+RESULT verdict cpu: MOVES winter_single_dhw,winter_two_zone_dhw,winter_single_no_dhw,winter_two_zone_no_dhw,summer_dhw_only,shoulder,shoulder_two_zone,extreme_prices,negative_prices,flat_prices,mild_windy_rain,cool_rainy_summer,legionella_due,legionella_off,legionella_due_low_setpoint,dhw_learned_windows,dhw_cold_tank,dhw_large_tank,start_below_band,start_above_band,narrow_band,wide_band,horizon_48h,horizon_6h,capacity_tariff,capacity_tariff_15min,cycling_cost,external_heat_active,cop_scale_learned,valve_storage,valve_storage_low_target,valve_storage_flat_prices,valve_storage_small_tank,valve_storage_smart_write,wood_two_tank,wood_two_tank_smart_write,wood_coil,valve_upper_direct_slab,tariff_plus_two_zone,everything_on,peak_masked,price_risk,fuse_guard,capacity_curve,precip_snow,confidence_margins,direct_flow_carnot
+=== golden-eps9
+row                          plan     cost_a   dcost%   dcold    dhot    ddhw cpu_b/a  verdict
+winter_single_dhw            same     61.664     0.00    0.00    0.00   -0.00    1.13  MOVES(cpu)
+winter_two_zone_dhw          diff     86.048     0.17    0.00    0.00   -0.00    1.11  MOVES(cpu)
+winter_single_no_dhw         same     52.618     0.00    0.00    0.00    0.00    1.10  MOVES(cpu)
+winter_two_zone_no_dhw       diff     76.181     0.00   -0.00    0.00    0.00    1.16  MOVES(cpu)
+summer_dhw_only              same      2.019    -0.00    0.00    0.00    0.00    1.08  MOVES(cpu)
+shoulder                     diff      5.784    -0.39    0.00    0.00    0.00    1.24  MOVES(cpu)
+shoulder_two_zone            diff     13.220    -0.33    0.00    0.00    0.00    0.76  MOVES(cpu)
+extreme_prices               same     88.125     0.00    0.00    0.00   -0.00    1.15  MOVES(cpu)
+negative_prices              same      2.011    -0.00    0.00    0.00    0.00    1.12  MOVES(cpu)
+flat_prices                  diff     81.462    -0.60    0.00    0.00   -0.00    1.01  same
+mild_windy_rain              diff     30.849    -0.00    0.00    0.00    0.00    1.07  MOVES(cpu)
+cool_rainy_summer            same      3.844     0.00    0.00    0.00    0.00    1.10  MOVES(cpu)
+legionella_due               same     61.540     0.00    0.00    0.00   -0.00    1.13  MOVES(cpu)
+legionella_off               same     61.667     0.00    0.00    0.00   -0.00    1.05  MOVES(cpu)
+legionella_due_low_setpoint  same     61.594     0.00    0.00    0.00   -0.00    1.03  MOVES(cpu)
+dhw_schedule_off             same     61.298     0.00    0.00    0.00    0.00    1.02  MOVES(cpu)
+dhw_learned_windows          same     60.792     0.00    0.00    0.00    0.00    1.06  MOVES(cpu)
+dhw_cold_tank                diff     64.904    -0.00    0.00    0.00   -0.00    1.01  MOVES(cpu)
+dhw_large_tank               same     62.588    -0.00    0.00    0.00    0.00    1.07  MOVES(cpu)
+start_below_band             diff     93.570    -0.00    0.00    0.00    0.00    0.95  MOVES(cpu)
+start_above_band             same     68.362     0.00    0.00    0.00   -0.00    1.06  MOVES(cpu)
+narrow_band                  diff     80.340     0.33    0.00    0.00   -0.00    1.19  MOVES(cpu)
+wide_band                    same     61.664     0.00    0.00    0.00   -0.00    0.95  MOVES(cpu)
+horizon_48h                  diff    120.530     0.00    0.00    0.00    0.00    1.04  MOVES(cpu)
+horizon_6h                   same     12.080     0.00    0.00    0.00    0.00    1.03  MOVES(cpu)
+capacity_tariff              diff     66.048    -4.01    0.00    0.00   -0.00    1.05  MOVES(cost,cpu)
+capacity_tariff_15min        diff     64.992    -0.30    0.00    0.00   -0.00    1.12  MOVES(cpu)
+cycling_cost                 same     63.566     0.00    0.00    0.00   -0.00    1.12  MOVES(cpu)
+external_heat_active         same     60.140     0.00    0.00    0.00   -0.00    1.01  MOVES(cpu)
+cop_scale_learned            same     46.347     0.00    0.00    0.00   -0.00    1.09  MOVES(cpu)
+away_setback                 diff     62.100     0.00    0.00    0.00   -0.00    1.15  MOVES(cpu)
+building_preset              same     65.235     0.00    0.00    0.00   -0.00    1.02  MOVES(cpu)
+valve_storage                diff     68.379    -0.03    0.00    0.00    0.00    0.98  MOVES(cpu)
+valve_storage_low_target     diff     69.117     0.42    0.00    0.00    0.00    1.11  MOVES(cpu)
+valve_storage_flat_prices    diff     90.100    -0.00    0.00    0.00    0.00    1.06  MOVES(cpu)
+valve_storage_small_tank     diff     70.453     0.42    0.00    0.00    0.00    0.85  MOVES(cpu)
+valve_storage_smart_write    diff     68.606     0.09   -0.00    0.00    0.00    1.05  MOVES(cpu)
+wood_two_tank                diff     58.048     0.66    0.00    0.00    0.00    0.88  MOVES(cpu)
+wood_two_tank_smart_write    diff     58.119    -2.15    0.00    0.00    0.00    1.02  MOVES(cost,cpu)
+wood_coil                    diff     66.282    -0.41    0.02    0.00   -0.00    0.90  MOVES(cpu)
+valve_upper_direct_slab      diff     67.029     0.00    0.00    0.00    0.00    0.84  MOVES(cpu)
+tariff_plus_two_zone         diff     92.343    -1.88    0.00    0.00   -0.00    1.26  MOVES(cost,cpu)
+everything_on                diff     74.962    -0.49   -0.00    0.00   -0.00    1.20  MOVES(cpu)
+peak_masked                  same     61.664     0.00    0.00    0.00   -0.00    0.97  MOVES(cpu)
+price_risk                   same     63.636     0.00    0.00    0.00    0.00    0.91  MOVES(cpu)
+fuse_guard                   diff     66.489    -0.02    0.00    0.00    0.00    0.84  MOVES(cpu)
+capacity_curve               same     62.414    -0.00    0.00    0.00    0.00    0.75  MOVES(cpu)
+precip_snow                  diff     30.592    -0.00    0.00    0.00    0.00    0.92  MOVES(cpu)
+confidence_margins           diff     66.598    -0.00    0.00    0.00   -0.00    0.96  MOVES(cpu)
+direct_flow_carnot           same    178.209     0.00    0.00    0.00   -0.00    0.97  MOVES(cpu)
+(rows with an unchanged plan and no MOVES are omitted; --all prints them)
+RESULT total cost: a=3116.221 b=3110.606 delta=-5.615 (-0.18%) null=+0.000 same
+RESULT total cold_dh: a=211.309 b=211.333 delta=+0.024 (+0.01%) null=+0.000 same
+RESULT total hot_dh: a=57.466 b=57.466 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total dhw_dh: a=5.134 b=5.134 delta=-0.000 (-0.00%) null=+0.000 same
+RESULT total kwh: a=2274.925 b=2256.352 delta=-18.572 (-0.82%) null=+0.000 same
+RESULT total cpu_s: a=149.225 b=147.125 delta=-2.099 (-1.41%) null=+0.000 MOVES
+RESULT null rows=50 plans_differ=0 max_spread cost=0 cold_dh=0 hot_dh=0 dhw_dh=0 cpu_row_max=0% cpu_row_p90=0%
+RESULT ab rows=50 plans_differ=27 moves_cost=3 moves_cold_dh=0 moves_hot_dh=0 moves_dhw_dh=0 moves_cpu=49
+RESULT verdict cost/comfort: MOVES capacity_tariff,tariff_plus_two_zone,wood_two_tank_smart_write
+RESULT verdict cpu: MOVES winter_single_dhw,winter_two_zone_dhw,winter_single_no_dhw,winter_two_zone_no_dhw,summer_dhw_only,shoulder,shoulder_two_zone,extreme_prices,negative_prices,mild_windy_rain,cool_rainy_summer,legionella_due,legionella_off,legionella_due_low_setpoint,dhw_schedule_off,dhw_learned_windows,dhw_cold_tank,dhw_large_tank,start_below_band,start_above_band,narrow_band,wide_band,horizon_48h,horizon_6h,capacity_tariff,capacity_tariff_15min,cycling_cost,external_heat_active,cop_scale_learned,away_setback,building_preset,valve_storage,valve_storage_low_target,valve_storage_flat_prices,valve_storage_small_tank,valve_storage_smart_write,wood_two_tank,wood_two_tank_smart_write,wood_coil,valve_upper_direct_slab,tariff_plus_two_zone,everything_on,peak_masked,price_risk,fuse_guard,capacity_curve,precip_snow,confidence_margins,direct_flow_carnot
+=== extra-eps10
+row                          plan     cost_a   dcost%   dcold    dhot    ddhw cpu_b/a  verdict
+base_winter_single_dhw       same     61.664     0.00    0.00    0.00    0.00    1.00  same
+base_winter_two_zone_dhw     diff     86.048    -0.02    0.00    0.00    0.00    1.08  MOVES(cpu)
+base_shoulder_two_zone       diff     13.220     0.09    0.00    0.00    0.00    0.93  MOVES(cpu)
+base_valve_storage           diff     68.379     0.33   -0.00    0.00    0.00    0.91  MOVES(cpu)
+base_valve_upper_direct_slab diff     67.029     0.00    0.00    0.00    0.00    0.90  MOVES(cpu)
+base_wood_two_tank           diff     58.048     0.52    0.00    0.00    0.00    0.97  MOVES(cpu)
+grp1_winter_single_dhw       same     61.607     0.00    0.00    0.00    0.00    1.00  same
+grp2_winter_two_zone_dhw     diff     86.660     0.00   -0.00    0.00    0.00    1.15  MOVES(cpu)
+grp2_shoulder_two_zone       diff     13.215     0.01    0.00    0.00    0.00    0.88  MOVES(cpu)
+grp2_valve_storage           diff     68.856     0.81   -0.00    0.00    0.00    0.83  MOVES(cpu)
+grp2_valve_upper_direct_slab diff     67.510    -0.00    0.00    0.00    0.00    1.02  MOVES(cpu)
+grp2_wood_two_tank           diff     58.368     0.83   -0.00    0.00    0.00    1.09  MOVES(cpu)
+grp3_winter_two_zone_dhw     diff     86.125     0.62    0.00    0.00    0.00    0.91  MOVES(cpu)
+grp3_valve_storage           diff     69.417     0.00   -0.00    0.00    0.00    1.04  MOVES(cpu)
+outlet50_winter_single_no_dhw same     52.618     0.00    0.00    0.00    0.00    1.02  MOVES(cpu)
+outlet50_winter_two_zone_no_dhw diff     76.181    -0.00    0.00    0.00    0.00    1.11  MOVES(cpu)
+outlet50_valve_storage       diff     68.407     0.09   -0.00    0.00    0.00    0.91  MOVES(cpu)
+outlet50_winter_single_dhw   same     66.398    -0.00    0.00    0.00    0.00    0.98  MOVES(cpu)
+partload_winter_single_no_dhw diff     63.552     0.00    0.00    0.00    0.00    0.96  MOVES(cpu)
+partload_winter_two_zone_no_dhw diff     87.595    -0.00   -0.00    0.00    0.00    1.11  MOVES(cpu)
+partload_valve_storage       diff     77.401     0.00   -0.00    0.00    0.00    0.99  same
+partload_winter_single_dhw   diff     72.994     0.00    0.00    0.00    0.00    1.01  MOVES(cpu)
+joined_wood_two_tank         diff     59.247     0.28   -0.00    0.00    0.00    0.99  same
+combi_winter_single_dhw      diff     91.391     0.00    0.00    0.00   -0.00    1.02  MOVES(cpu)
+combi_winter_two_zone_dhw    diff    126.264    -0.75    0.00    0.00    3.70    1.19  MOVES(dhw_dh,cpu)
+cold_direct_winter_single_dhw same     61.664     0.00    0.00    0.00    0.00    1.02  MOVES(cpu)
+cold_direct_winter_two_zone_dhw diff     86.048    -0.02    0.00    0.00    0.00    1.04  MOVES(cpu)
+cold_direct_shoulder         diff      5.784     0.03    0.00    0.00    0.00    1.05  MOVES(cpu)
+cold_direct_shoulder_two_zone diff     13.220     0.09    0.00    0.00    0.00    0.88  MOVES(cpu)
+cold_direct_mild_windy_rain  diff     31.040    -0.22    0.00    0.00    0.00    0.90  MOVES(cpu)
+roomheat_winter_single_no_dhw same     53.111     0.00    0.00    0.00    0.00    0.97  MOVES(cpu)
+roomheat_valve_storage       diff     64.420    -0.03    0.00    0.00    0.00    0.94  MOVES(cpu)
+(rows with an unchanged plan and no MOVES are omitted; --all prints them)
+RESULT total cost: a=2023.480 b=2024.775 delta=+1.295 (+0.06%) null=+0.000 same
+RESULT total cold_dh: a=0.000 b=0.000 delta=-0.000 (-43.86%) null=+0.000 same
+RESULT total hot_dh: a=0.000 b=0.000 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total dhw_dh: a=305.526 b=309.224 delta=+3.698 (+1.21%) null=+0.000 MOVES
+RESULT total kwh: a=1593.139 b=1606.198 delta=+13.059 (+0.82%) null=+0.000 same
+RESULT total cpu_s: a=126.035 b=124.818 delta=-1.217 (-0.97%) null=+0.000 same
+RESULT null rows=32 plans_differ=0 max_spread cost=0 cold_dh=0 hot_dh=0 dhw_dh=0 cpu_row_max=0% cpu_row_p90=0%
+RESULT ab rows=32 plans_differ=26 moves_cost=0 moves_cold_dh=0 moves_hot_dh=0 moves_dhw_dh=1 moves_cpu=28
+RESULT verdict cost/comfort: MOVES combi_winter_two_zone_dhw
+RESULT verdict cpu: MOVES base_winter_two_zone_dhw,base_shoulder_two_zone,base_valve_storage,base_valve_upper_direct_slab,base_wood_two_tank,grp2_winter_two_zone_dhw,grp2_shoulder_two_zone,grp2_valve_storage,grp2_valve_upper_direct_slab,grp2_wood_two_tank,grp3_winter_two_zone_dhw,grp3_valve_storage,outlet50_winter_single_no_dhw,outlet50_winter_two_zone_no_dhw,outlet50_valve_storage,outlet50_winter_single_dhw,partload_winter_single_no_dhw,partload_winter_two_zone_no_dhw,partload_winter_single_dhw,combi_winter_single_dhw,combi_winter_two_zone_dhw,cold_direct_winter_single_dhw,cold_direct_winter_two_zone_dhw,cold_direct_shoulder,cold_direct_shoulder_two_zone,cold_direct_mild_windy_rain,roomheat_winter_single_no_dhw,roomheat_valve_storage
+=== extra-eps9
+row                          plan     cost_a   dcost%   dcold    dhot    ddhw cpu_b/a  verdict
+base_winter_single_dhw       same     61.664     0.00    0.00    0.00   -0.00    1.03  MOVES(cpu)
+base_winter_two_zone_dhw     diff     86.048     0.17    0.00    0.00   -0.00    1.05  MOVES(cpu)
+base_shoulder_two_zone       diff     13.220    -0.33    0.00    0.00    0.00    0.83  MOVES(cpu)
+base_valve_storage           diff     68.379    -0.03    0.00    0.00    0.00    0.99  MOVES(cpu)
+base_valve_upper_direct_slab diff     67.029     0.00    0.00    0.00    0.00    0.93  MOVES(cpu)
+base_wood_two_tank           diff     58.048     0.66    0.00    0.00    0.00    0.93  MOVES(cpu)
+grp1_winter_single_dhw       same     61.607     0.00    0.00    0.00   -0.00    1.05  MOVES(cpu)
+grp2_winter_two_zone_dhw     diff     86.660     0.00    0.00    0.00   -0.00    1.20  MOVES(cpu)
+grp2_shoulder_two_zone       diff     13.215    -0.02    0.00    0.00    0.00    1.02  MOVES(cpu)
+grp2_valve_storage           diff     68.856     0.22   -0.00    0.00    0.00    1.00  same
+grp2_valve_upper_direct_slab diff     67.510    -0.01    0.00    0.00    0.00    1.04  MOVES(cpu)
+grp2_wood_two_tank           diff     58.368     0.00   -0.00    0.00    0.00    1.10  MOVES(cpu)
+grp3_winter_two_zone_dhw     diff     86.125     0.62    0.00    0.00   -0.00    0.81  MOVES(cpu)
+grp3_valve_storage           diff     69.417    -0.31   -0.00    0.00    0.00    1.13  MOVES(cpu)
+outlet50_winter_single_no_dhw same     52.618     0.00    0.00    0.00    0.00    1.04  MOVES(cpu)
+outlet50_winter_two_zone_no_dhw diff     76.181     0.00   -0.00    0.00    0.00    1.16  MOVES(cpu)
+outlet50_valve_storage       diff     68.407     0.09   -0.00    0.00    0.00    0.83  MOVES(cpu)
+outlet50_winter_single_dhw   same     66.398     0.00    0.00    0.00   -0.00    0.95  MOVES(cpu)
+partload_winter_single_no_dhw diff     63.552     0.00    0.00    0.00    0.00    1.04  MOVES(cpu)
+partload_winter_two_zone_no_dhw diff     87.595    -0.00   -0.00    0.00    0.00    1.10  MOVES(cpu)
+partload_valve_storage       diff     77.401    -0.01    0.00    0.00    0.00    0.98  MOVES(cpu)
+partload_winter_single_dhw   diff     72.994     0.00    0.00    0.00   -0.00    1.18  MOVES(cpu)
+joined_wood_two_tank         diff     59.247     0.15   -0.00    0.00    0.00    0.99  MOVES(cpu)
+combi_winter_single_dhw      diff     91.391    -0.00    0.00    0.00   -0.00    1.15  MOVES(cpu)
+combi_winter_two_zone_dhw    diff    126.264    -0.00    0.00    0.00    0.01    1.00  same
+cold_direct_winter_single_dhw same     61.664     0.00    0.00    0.00   -0.00    1.09  MOVES(cpu)
+cold_direct_winter_two_zone_dhw diff     86.048     0.17    0.00    0.00   -0.00    1.04  MOVES(cpu)
+cold_direct_shoulder         diff      5.784    -0.39    0.00    0.00    0.00    1.18  MOVES(cpu)
+cold_direct_shoulder_two_zone diff     13.220    -0.33    0.00    0.00    0.00    0.80  MOVES(cpu)
+cold_direct_mild_windy_rain  diff     31.040    -0.22    0.00    0.00    0.00    1.22  MOVES(cpu)
+roomheat_winter_single_no_dhw same     53.111     0.00    0.00    0.00    0.00    1.00  same
+roomheat_valve_storage       diff     64.420     0.53    0.00    0.00    0.00    1.10  MOVES(cpu)
+(rows with an unchanged plan and no MOVES are omitted; --all prints them)
+RESULT total cost: a=2023.480 b=2024.911 delta=+1.431 (+0.07%) null=+0.000 same
+RESULT total cold_dh: a=0.000 b=0.000 delta=-0.000 (-49.43%) null=+0.000 same
+RESULT total hot_dh: a=0.000 b=0.000 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total dhw_dh: a=305.526 b=305.535 delta=+0.008 (+0.00%) null=+0.000 same
+RESULT total kwh: a=1593.139 b=1603.977 delta=+10.838 (+0.68%) null=+0.000 same
+RESULT total cpu_s: a=126.035 b=127.679 delta=+1.644 (+1.30%) null=+0.000 MOVES
+RESULT null rows=32 plans_differ=0 max_spread cost=0 cold_dh=0 hot_dh=0 dhw_dh=0 cpu_row_max=0% cpu_row_p90=0%
+RESULT ab rows=32 plans_differ=26 moves_cost=0 moves_cold_dh=0 moves_hot_dh=0 moves_dhw_dh=0 moves_cpu=29
+RESULT verdict cost/comfort: same
+RESULT verdict cpu: MOVES base_winter_single_dhw,base_winter_two_zone_dhw,base_shoulder_two_zone,base_valve_storage,base_valve_upper_direct_slab,base_wood_two_tank,grp1_winter_single_dhw,grp2_winter_two_zone_dhw,grp2_shoulder_two_zone,grp2_valve_upper_direct_slab,grp2_wood_two_tank,grp3_winter_two_zone_dhw,grp3_valve_storage,outlet50_winter_single_no_dhw,outlet50_winter_two_zone_no_dhw,outlet50_valve_storage,outlet50_winter_single_dhw,partload_winter_single_no_dhw,partload_winter_two_zone_no_dhw,partload_valve_storage,partload_winter_single_dhw,joined_wood_two_tank,combi_winter_single_dhw,cold_direct_winter_single_dhw,cold_direct_winter_two_zone_dhw,cold_direct_shoulder,cold_direct_shoulder_two_zone,cold_direct_mild_windy_rain,roomheat_valve_storage
+=== stress-eps10
+row                          plan     cost_a   dcost%   dcold    dhot    ddhw cpu_b/a  verdict
+outlet45_winter_single_dhw   same     65.637    -0.00    0.00    0.00    0.00    1.05  MOVES(cpu)
+outlet45_winter_two_zone_dhw diff     88.944     0.83   -0.00    0.00    0.00    0.97  MOVES(cpu)
+outlet45_valve_storage       diff     68.163     0.01   -0.00    0.00    0.00    1.15  MOVES(cpu)
+outlet40_winter_single_dhw   same     60.976    -0.00    0.00    0.00    0.00    0.95  MOVES(cpu)
+outlet40_winter_two_zone_dhw diff     85.235    -0.22    0.00    0.00    0.00    1.12  MOVES(cpu)
+outlet40_valve_storage       diff     69.809    -0.00    0.00    0.00    0.00    1.21  MOVES(cpu)
+joined_wood_two_tank         diff     59.247     0.28   -0.00    0.00    0.00    1.10  MOVES(cpu)
+joined_cold_wood_two_tank    diff     63.610    -0.00    0.00    0.00    0.00    1.15  MOVES(cpu)
+joined_hot_wood_two_tank     diff     52.060     0.30    0.00    0.00    0.00    0.99  MOVES(cpu)
+joined_wood_two_tank_smart_write diff     58.187     0.07   -0.00    0.00    0.00    0.98  MOVES(cpu)
+joined_cold_wood_two_tank_smart_write diff     63.610    -0.00    0.00    0.00    0.00    0.95  MOVES(cpu)
+joined_hot_wood_two_tank_smart_write diff     50.471    -0.00    0.00    0.00    0.00    0.98  MOVES(cpu)
+combi_heavy_winter_single_dhw same    122.319     0.00    0.00    0.00   -0.00    1.00  same
+combi_drained_winter_single_dhw same    125.567     0.00    0.00    0.00   -0.00    0.84  MOVES(cpu)
+combi_heavy_winter_two_zone_dhw diff    162.490    -0.02    0.00    0.00   -0.13    1.06  MOVES(cpu)
+combi_drained_winter_two_zone_dhw diff    163.171    -0.00    0.00    0.00    0.00    1.01  same
+partload_winter_single_dhw   diff    103.260     0.00    0.00    0.00   -0.00    0.93  MOVES(cpu)
+partload_cold20_winter_single_dhw same    243.914    -0.00   -0.00    0.00    0.00    1.04  MOVES(cpu)
+partload_winter_two_zone_dhw diff    143.558     0.00   -0.00    0.00    0.00    1.00  same
+partload_cold20_winter_two_zone_dhw same    279.258    -0.00   -0.00    0.00    0.00    0.86  MOVES(cpu)
+partload_everything_on       diff    117.956    -0.03    0.00    0.00    0.01    1.02  MOVES(cpu)
+partload_cold20_everything_on same    282.382    -0.00   -0.00    0.00    0.00    0.99  same
+(rows with an unchanged plan and no MOVES are omitted; --all prints them)
+RESULT total cost: a=2529.822 b=2530.675 delta=+0.853 (+0.03%) null=+0.000 same
+RESULT total cold_dh: a=232.157 b=232.157 delta=-0.000 (-0.00%) null=+0.000 same
+RESULT total hot_dh: a=0.000 b=0.000 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total dhw_dh: a=607.680 b=607.556 delta=-0.124 (-0.02%) null=+0.000 same
+RESULT total kwh: a=1717.290 b=1716.977 delta=-0.313 (-0.02%) null=+0.000 same
+RESULT total cpu_s: a=142.712 b=145.383 delta=+2.671 (+1.87%) null=+0.000 MOVES
+RESULT null rows=22 plans_differ=0 max_spread cost=0 cold_dh=0 hot_dh=0 dhw_dh=0 cpu_row_max=0% cpu_row_p90=0%
+RESULT ab rows=22 plans_differ=15 moves_cost=0 moves_cold_dh=0 moves_hot_dh=0 moves_dhw_dh=0 moves_cpu=18
+RESULT verdict cost/comfort: same
+RESULT verdict cpu: MOVES outlet45_winter_single_dhw,outlet45_winter_two_zone_dhw,outlet45_valve_storage,outlet40_winter_single_dhw,outlet40_winter_two_zone_dhw,outlet40_valve_storage,joined_wood_two_tank,joined_cold_wood_two_tank,joined_hot_wood_two_tank,joined_wood_two_tank_smart_write,joined_cold_wood_two_tank_smart_write,joined_hot_wood_two_tank_smart_write,combi_drained_winter_single_dhw,combi_heavy_winter_two_zone_dhw,partload_winter_single_dhw,partload_cold20_winter_single_dhw,partload_cold20_winter_two_zone_dhw,partload_everything_on
+=== stress-eps9
+row                          plan     cost_a   dcost%   dcold    dhot    ddhw cpu_b/a  verdict
+outlet45_winter_single_dhw   same     65.637     0.00    0.00    0.00   -0.00    1.07  MOVES(cpu)
+outlet45_winter_two_zone_dhw diff     88.944     0.83   -0.00    0.00   -0.00    0.98  MOVES(cpu)
+outlet45_valve_storage       diff     68.163     0.79   -0.00    0.00    0.00    1.18  MOVES(cpu)
+outlet40_winter_single_dhw   same     60.976     0.00    0.00    0.00   -0.00    1.16  MOVES(cpu)
+outlet40_winter_two_zone_dhw diff     85.235    -0.01    0.00    0.00   -0.00    1.18  MOVES(cpu)
+outlet40_valve_storage       diff     69.809    -1.39   -0.00    0.00    0.00    1.40  MOVES(cost,cpu)
+joined_wood_two_tank         diff     59.247     0.15   -0.00    0.00    0.00    1.02  MOVES(cpu)
+joined_cold_wood_two_tank    diff     63.610     0.05    0.00    0.00    0.00    1.10  MOVES(cpu)
+joined_hot_wood_two_tank     diff     52.060     0.00   -0.00    0.00    0.00    0.97  MOVES(cpu)
+joined_wood_two_tank_smart_write diff     58.187     0.39   -0.00    0.00    0.00    0.96  MOVES(cpu)
+joined_cold_wood_two_tank_smart_write diff     63.610     0.05    0.00    0.00    0.00    0.99  same
+joined_hot_wood_two_tank_smart_write diff     50.471    -0.00    0.00    0.00    0.00    1.00  same
+combi_heavy_winter_single_dhw diff    122.319    -0.00    0.00    0.00    0.00    1.01  same
+combi_drained_winter_single_dhw same    125.567    -0.00    0.00    0.00    0.00    0.93  MOVES(cpu)
+combi_heavy_winter_two_zone_dhw diff    162.490    -0.02    0.00    0.00   -0.14    1.08  MOVES(cpu)
+combi_drained_winter_two_zone_dhw diff    163.171    -0.00    0.00    0.00    0.00    1.05  MOVES(cpu)
+partload_winter_single_dhw   diff    103.260    -0.00    0.00    0.00   -0.00    0.99  MOVES(cpu)
+partload_cold20_winter_single_dhw same    243.914     0.00    0.00    0.00   -0.00    1.06  MOVES(cpu)
+partload_winter_two_zone_dhw diff    143.558     0.00   -0.00    0.00    0.00    1.07  MOVES(cpu)
+partload_cold20_winter_two_zone_dhw same    279.258     0.00    0.00    0.00   -0.00    0.94  MOVES(cpu)
+partload_everything_on       diff    117.956    -0.03    0.00    0.00    0.01    1.00  same
+partload_cold20_everything_on same    282.382     0.00    0.00    0.00   -0.00    0.98  MOVES(cpu)
+(rows with an unchanged plan and no MOVES are omitted; --all prints them)
+RESULT total cost: a=2529.822 b=2530.436 delta=+0.614 (+0.02%) null=+0.000 same
+RESULT total cold_dh: a=232.157 b=232.157 delta=-0.000 (-0.00%) null=+0.000 same
+RESULT total hot_dh: a=0.000 b=0.000 delta=+0.000 (+0.00%) null=+0.000 same
+RESULT total dhw_dh: a=607.680 b=607.547 delta=-0.133 (-0.02%) null=+0.000 same
+RESULT total kwh: a=1717.290 b=1719.491 delta=+2.201 (+0.13%) null=+0.000 same
+RESULT total cpu_s: a=142.712 b=146.314 delta=+3.603 (+2.52%) null=+0.000 MOVES
+RESULT null rows=22 plans_differ=0 max_spread cost=0 cold_dh=0 hot_dh=0 dhw_dh=0 cpu_row_max=0% cpu_row_p90=0%
+RESULT ab rows=22 plans_differ=16 moves_cost=1 moves_cold_dh=0 moves_hot_dh=0 moves_dhw_dh=0 moves_cpu=18
+RESULT verdict cost/comfort: MOVES outlet40_valve_storage
+RESULT verdict cpu: MOVES outlet45_winter_single_dhw,outlet45_winter_two_zone_dhw,outlet45_valve_storage,outlet40_winter_single_dhw,outlet40_winter_two_zone_dhw,outlet40_valve_storage,joined_wood_two_tank,joined_cold_wood_two_tank,joined_hot_wood_two_tank,joined_wood_two_tank_smart_write,combi_drained_winter_single_dhw,combi_heavy_winter_two_zone_dhw,combi_drained_winter_two_zone_dhw,partload_winter_single_dhw,partload_cold20_winter_single_dhw,partload_winter_two_zone_dhw,partload_cold20_winter_two_zone_dhw,partload_cold20_everything_on
