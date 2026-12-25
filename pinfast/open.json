@@ -57,6 +57,7 @@
    "passed": [
     "tests/debug_collect.py",
     "tests/features_dhw.py",
+    "tests/features_model.py",
     "tests/guard_pins.py",
     "tests/manual_plan.py"
    ],
@@ -85,7 +86,6 @@
     "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
@@ -106,6 +106,7 @@
    "new": "for i in np.flatnonzero(requirement[start:end] - temps[start + 1 : end + 1] >= SHORTFALL_K):",
    "passed": [
     "tests/features_dhw.py",
+    "tests/features_model.py",
     "tests/guard_pins.py",
     "tests/manual_plan.py"
    ],
@@ -135,7 +136,6 @@
     "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
@@ -155,7 +155,8 @@
    "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:repair_caps GUARD_OFF f8c84c06",
    "new": "if False:",
    "passed": [
-    "tests/features_dhw.py"
+    "tests/features_dhw.py",
+    "tests/features_model.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -183,7 +184,6 @@
     "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
@@ -1120,7 +1120,9 @@
     "tests/block_duty.py",
     "tests/config_flow_steps.py",
     "tests/debug_collect.py",
+    "tests/features_actuation.py",
     "tests/features_inputs.py",
+    "tests/features_surface.py",
     "tests/guard_pins.py",
     "tests/manual_plan.py",
     "tests/plan_view.py"
@@ -1145,12 +1147,10 @@
     "tests/edge.py",
     "tests/env_drift.py",
     "tests/features.py",
-    "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_model.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
     "tests/optimality.py",
@@ -1170,7 +1170,9 @@
     "tests/block_duty.py",
     "tests/config_flow_steps.py",
     "tests/debug_collect.py",
+    "tests/features_actuation.py",
     "tests/features_inputs.py",
+    "tests/features_surface.py",
     "tests/guard_pins.py",
     "tests/manual_plan.py",
     "tests/plan_view.py"
@@ -1195,12 +1197,10 @@
     "tests/edge.py",
     "tests/env_drift.py",
     "tests/features.py",
-    "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_model.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
     "tests/optimality.py",
