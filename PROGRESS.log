@@ -1,3 +1,4 @@
 1798193487 INIT r12-fix-eval-coverage-read-r2
 1798193593 HB alive
 1798193951 CKPT repair and tests committed; self-test done, merged-tree checks running snapshot 67ad711a943b
+1798194118 CKPT drawn mutants being re-run snapshot b89aad5f9aef
