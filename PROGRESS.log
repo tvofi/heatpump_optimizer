@@ -2,3 +2,4 @@
 1798182353 HB alive
 1798182419 CKPT checked out d4ef592 with origin/main pinned; next: venv-ci setup and the seven whole-test runs snapshot 656068f857b4
 1798182507 CKPT batch runner started detached; waiting on done-batch snapshot 296e7b7bbbcf
+1798182788 CKPT heartbeat: batch still running snapshot d35aaf81bb46
