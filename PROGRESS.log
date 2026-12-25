@@ -65,3 +65,4 @@
 1798229029 HB waits for done-ciproxy-d1
 1798229167 HALT ciproxy/d1-replay-pair stays as the box published it, e0f2c9167c38
 1798229167 DONE STOPPED: superseded by ciproxy-d1-replay-q1 to q3. What you published stays; push nothing more and end.
+1798229169 DONE stopped: superseded by ciproxy-d1-replay-q1 to q3; interim RESULT (2 of 20 runs) stays published at e0f2c91
