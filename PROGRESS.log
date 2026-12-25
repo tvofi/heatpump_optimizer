@@ -7,3 +7,4 @@
 1798180909 CKPT companion harness reads the defect at base, not at head snapshot 294d01f07f7a
 1798181196 HB alive
 1798181286 CKPT committed; scoped gate, lint and agreement running snapshot c0c35fb0ae3e
+1798181745 CKPT mutation proofs and entities running snapshot 96aba305a852
