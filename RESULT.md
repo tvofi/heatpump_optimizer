@@ -1,5 +1,3 @@
-VERDICT: INCOMPLETE
-
 # #4921 merged with main: the checks GitHub may not start in time
 
 head=c93f434dcd28eb1648255c480ecb4f4058f163a7
@@ -676,3 +674,5 @@ last 40 lines:
     |   UNMEASURED step selftest-scope: this run left no trace of it
     |   UNMEASURED step selftest-scope-mutants: this run left no trace of it
     | selftest_scope check: 135 gated step(s), 135 refusal(s)
+FAIL reason: non-zero rc in closures_check, entities, st141-Refuse-a-self-test-read-set-the-committe
+VERDICT: FAIL
