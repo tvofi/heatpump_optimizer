@@ -10,3 +10,4 @@
 1798206427 HB waits for done-abl
 1798206700 HB waits for done-abl
 1798206853 HB waits for never-appears-abl
+1798206929 CKPT DONE: ciproxy-d2-abl-ready result pushed to ciproxy/d2-abl-ready, VERDICT PASS (rc 0, read back from origin) snapshot 3a0feea59210
