@@ -5,3 +5,4 @@
 1798242634 CKPT whole.py run: tests/structure.py rc=1 (non-zero; optimality.py rc=0). Run continues; RESULT.md will carry the detail. snapshot 9ec737ad426b
 1798242642 HB waits for done-whole
 1798242915 CKPT whole.py run: tests/features_model.py rc=1 (non-zero). Run continues. snapshot 9b0222758222
+1798242922 HB waits for done-whole
