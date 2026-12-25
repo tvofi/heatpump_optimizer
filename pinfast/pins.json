@@ -14,6 +14,11 @@
     "old": "        return False if self.commanded_power_kw > idle_kw else None",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/heat_curve.py:_saved_ahead RETURN_DEL 574e850d": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return running",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/lockstep.py:_drive GUARD_OFF 6e420e2a": {
     "killed_by": "tests/guard_pins.py",
     "old": "            if lane.ended:",
@@ -29,6 +34,11 @@
     "old": "        if part.start and part:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/lockstep.py:run_together RETURN_DEL a67d533a": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return [lane.outcome for lane in lanes]",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._pv_surplus_list CMP_BOUND df43b236": {
     "killed_by": "tests/guard_pins.py",
     "old": "        if self._pv_surplus is None or not np.any(self._pv_surplus > 1e-6):",
@@ -39,10 +49,25 @@
     "old": "        if not self.model.params.nzone_active:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=25."
   },
+  "custom_components/heatpump_optimizer/optimizer.py:_beside_key RETURN_DEL 5ecaec9a": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return tuple(None if bound is None else bound.tobytes() for bound in (exo, requirement if serve else None))",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/optimizer.py:_level_held_state.held_at BOOLOP 1b4f8e62": {
     "killed_by": "tests/guard_pins.py",
     "old": "        if valved and (h_need := need(h)) > 0.0:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if valved or (h_need := need(h)) > 0.0:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/optimizer.py:_multi_start_minimize.descend RETURN_DEL adaa159d": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return own.run(starts[index]), law or own.batch is not batch",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/optimizer.py:_walked_breach RETURN_DEL aac539e0": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return hot_water_breach_cost(requirement, tank, h.prices) * opt.config.price_weight",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
   "custom_components/heatpump_optimizer/published_plan.py:plan_horizon GUARD_OFF 73214d0d": {
     "killed_by": "tests/guard_pins.py",
