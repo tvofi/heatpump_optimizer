@@ -364,7 +364,7 @@ function uncoveredPolicyFiles(files = null) {
 // an earlier version of this comment openly invited, and it silently voids the
 // check, because the loop passes the POLICY FILE list and every policy file is
 // covered by definition. Hence the name, and hence asserting names.
-const CORPUS_CHECK_NAMES = ['checkIndex', 'checkDuplicates', 'checkBudgets', 'coverageOverTree', 'namedDocsOverTree', 'citationPresenceOverTree', 'orphanCapsOverTree', 'requiredContextsOverTree', 'checkProvenance', 'rowFreezeOverPlan', 'ruleBindingOverTree']
+const CORPUS_CHECK_NAMES = ['checkIndex', 'checkDuplicates', 'checkBudgets', 'coverageOverTree', 'namedDocsOverTree', 'citationPresenceOverTree', 'orphanCapsOverTree', 'requiredContextsOverTree', 'checkProvenance', 'rowFreezeOverPlan', 'ruleBindingOverTree', 'ledgerGrowthOverTree']
 
 // THE RECORD MODE'S CHECKS, enumerated HERE beside the corpus list rather than
 // in the mutation lane, for the reason the corpus list gives about itself: a
@@ -444,6 +444,12 @@ const LOOP_CHECK_NAMES = [
   // pins drive it both ways, so the emptied form refuses.
   { name: 'recordClassPaths', file: 'policy_lint.mjs', kind: 'return' },
   { name: 'sunsetMarkerLine', file: 'policy_lint.mjs', kind: 'return' },
+  { name: 'checkCitations', file: 'policy_lint.mjs', kind: 'return' },
+  { name: 'checkNoGh', file: 'policy_lint.mjs', kind: 'return' },
+  { name: 'checkSunset', file: 'policy_lint.mjs', kind: 'return' },
+  { name: 'statsFindings', file: 'policy_lint.mjs', kind: 'return' },
+  { name: 'lintFile', file: 'policy_lint.mjs', kind: 'return' },
+  { name: 'applyKnownBad', file: 'policy_lint.mjs', kind: 'return' },
 ]
 
 // WHAT THIS PIN DOES NOT COVER, stated rather than implied. It compares the
@@ -3542,7 +3548,7 @@ function detectorFires(friction) {
 // a ratchet rather than an amnesty: a finding NOT on the list is an error, so
 // the corpus can never get worse; and an entry that no longer fires is an
 // error too, so a fix must delete its entry and the list can only shrink.
-// Growing it is possible only by editing this file in a diff a reviewer reads.
+// `ledger-growth` refuses a key or a count the merge base's ledger did not hold.
 
 const KNOWN_BAD_FILE = 'dev/governance/config/policy_known_bad.json'
 
@@ -3671,7 +3677,7 @@ function keyOf(f) {
 // `citation-presence` joins them on the same ground one axis over: recording
 // "this exclusion lost the citation that earned it" as a known defect leaves the
 // unearned exclusion standing, which is the destination the check exists to close.
-const NEVER_SUPPRESSED = new Set(['budgets', 'coverage', 'provenance', 'named-docs', 'citation-presence'])
+const NEVER_SUPPRESSED = new Set(['budgets', 'coverage', 'provenance', 'named-docs', 'citation-presence', 'ledger-growth'])
 
 // RECORD_KEY marks the ledger entries belonging to the `record` class. They are
 // scoped OUT of the default run and IN to `--record`, in both directions: a
@@ -3680,8 +3686,58 @@ const NEVER_SUPPRESSED = new Set(['budgets', 'coverage', 'provenance', 'named-do
 // run measures nothing else, so without it every other entry would.
 const RECORD_KEY = (k) => k.startsWith('record|')
 
+// Swapped by the acceptance for a synthetic ledger.
+let knownBadSource = () => knownBad()
+
+// The ledger at a commit. An absent file is an empty ledger, so everything in the head's is growth.
+function ledgerAt(rev) {
+  if (!git(['ls-tree', '--name-only', rev, '--', KNOWN_BAD_FILE]).trim()) return { entries: [] }
+  return JSON.parse(git(['show', `${rev}:${KNOWN_BAD_FILE}`]))
+}
+
+// The merge base's ledger. `null` when there is no merge base.
+let ledgerBaseSource = () => {
+  if (!git(['rev-parse', '--verify', '--quiet', 'origin/main'], { allowFail: true }).trim()) return null
+  const base = git(['merge-base', 'origin/main', 'HEAD'], { allowFail: true }).trim()
+  return base ? ledgerAt(base) : null
+}
+
+// Head ledger against the merge base's: no new key, no larger count, except a
+// renamed policy file (same check and message, one removed key per new one).
+function ledgerGrowthOverTree() {
+  return ledgerGrowth(knownBadSource())
+}
+
+function ledgerGrowth(head) {
+  const base = ledgerBaseSource()
+  if (!base) {
+    console.log(`  skip     ledger-growth          no merge base with origin/main, so growth cannot be measured`)
+    return []
+  }
+  const table = (doc) => new Map((doc.entries ?? []).map((e) => (typeof e === 'string' ? [e, 1] : [e.key, e.count ?? 1])))
+  const was = table(base)
+  const now = table(head)
+  const unplaced = (k) => { const [check, , ...message] = k.split('|'); return [check, ...message].join('|') }
+  const removed = [...was.keys()].filter((k) => !now.has(k))
+  const out = []
+  for (const [k, count] of now) {
+    if (was.has(k) && count <= was.get(k)) continue
+    if (!was.has(k)) {
+      const i = removed.findIndex((r) => unplaced(r) === unplaced(k) && count <= was.get(r))
+      if (i >= 0) { removed.splice(i, 1); continue }
+    }
+    out.push({
+      severity: 'error',
+      check: 'ledger-growth',
+      where: KNOWN_BAD_FILE,
+      message: `${was.has(k) ? `count grew ${was.get(k)} -> ${count}` : `new entry (${count})`} against the merge base: ${k}. The list may only shrink; fix the finding.`,
+    })
+  }
+  return out
+}
+
 function applyKnownBad(findings, keyFilter = (k) => !RECORD_KEY(k)) {
-  const kb = knownBad()
+  const kb = knownBadSource()
   // Entries are {key, count}. A bare string is read as one occurrence, so an
   // older file still parses rather than silently suppressing everything.
   const recorded = new Map()
@@ -3763,14 +3819,14 @@ function applyKnownBad(findings, keyFilter = (k) => !RECORD_KEY(k)) {
 // `fn` is a check outside the corpus sweep: the `lintFile` pass (`citations`,
 // `counts`, `no-gh`), the body contract (`pr-body`), or a loop-mode output.
 const CHECKS = [
-  { name: 'citations', what: 'paths, path:line and symbols in policy prose resolve', fixture: 'fixtures/policy-rot/citations.md' },
-  { name: 'counts', what: 'a literal count matches its derivation', fixture: 'fixtures/policy-rot/counts.md' },
-  { name: 'no-gh', what: 'no `gh <verb>` outside the MCP mapping table', fixture: 'fixtures/policy-rot/no-gh.md' },
+  { name: 'citations', arm: 'checkCitations', what: 'paths, path:line and symbols in policy prose resolve', fixture: 'fixtures/policy-rot/citations.md' },
+  { name: 'counts', arm: 'checkCounts', what: 'a literal count matches its derivation', fixture: 'fixtures/policy-rot/counts.md' },
+  { name: 'no-gh', arm: 'checkNoGh', what: 'no `gh <verb>` outside the MCP mapping table', fixture: 'fixtures/policy-rot/no-gh.md' },
   { name: 'budgets', fn: 'checkBudgets', what: 'a policy file may shrink, never grow past its cap', fixture: 'fixtures/policy-rot/budgets.md' },
   { name: 'orphan-caps', fn: 'orphanCapsOverTree', what: 'a recorded cap whose file no policy glob matches', fixture: '(driven in assertAcceptance)' },
   { name: 'index', fn: 'checkIndex', what: 'CLAUDE.md names every policy file, and every file it names exists', fixture: 'fixtures/policy-rot/index.md' },
   { name: 'duplicates', fn: 'checkDuplicates', what: 'no 12-word run shared between two policy files', fixture: 'fixtures/policy-rot/dup-a.md' },
-  { name: 'pr-body', what: 'a body carries its evidence sections, at the head CI ran', fixture: 'fixtures/policy-rot/prepr/' },
+  { name: 'pr-body', arm: 'checkPrBody', what: 'a body carries its evidence sections, at the head CI ran', fixture: 'fixtures/policy-rot/prepr/' },
   { name: 'named-docs', fn: 'namedDocsOverTree', what: 'a document the corpus names but no cap measures', fixture: '(driven in assertAcceptance)' },
   { name: 'citation-presence', fn: 'citationPresenceOverTree', what: 'a citation that earned a CORPUS_EXCLUDED line is still there', fixture: '(driven in assertAcceptance)' },
   { name: 'coverage', fn: 'coverageOverTree', what: 'every file in a policy directory is matched by a glob', fixture: '(a probe file, see assertAcceptance)' },
@@ -3778,10 +3834,11 @@ const CHECKS = [
   { name: 'required-contexts', fn: 'requiredContextsOverTree', what: 'the corpus\'s required-context literals and recorded shape match the live ruleset', fixture: '(driven in assertAcceptance; live state, never fixtures, in production)' },
   { name: 'row-freeze', fn: 'rowFreezeOverPlan', what: 'the plan\'s delivery table stays within its frozen row and anchor counts', fixture: '(driven in assertAcceptance)' },
   { name: 'rule-binding', fn: 'ruleBindingOverTree', what: 'every `paths:` glob matches a tracked file, every capped policy file is bound by a rule, and every live carry destination by finding-propagation', fixture: '(driven in assertAcceptance)' },
-  { name: 'record', what: 'every merged pull request has a disposition (refuses)', fixture: 'fixtures/policy-loop/merged-subjects.txt' },
-  { name: 'render', what: 'disposition documents render with the same structure as their source', fixture: 'fixtures/policy-loop/render-cells-rotten.md' },
-  { name: 'stats', what: 'verdict and friction histograms, and what they would open', fixture: 'fixtures/policy-loop/pr-payloads.json + friction-keys.json' },
-  { name: 'sunset', what: 'rules that have outlived the reason they were written', fixture: 'fixtures/policy-loop/sunset-rules.md' },
+  { name: 'ledger-growth', fn: 'ledgerGrowthOverTree', what: "the known-bad ledger holds nothing its merge base's did not", fixture: '(driven in assertAcceptance)' },
+  { name: 'record', arm: 'checkRecord', what: 'every merged pull request has a disposition (refuses)', fixture: 'fixtures/policy-loop/merged-subjects.txt' },
+  { name: 'render', arm: 'checkRender', what: 'disposition documents render with the same structure as their source', fixture: 'fixtures/policy-loop/render-cells-rotten.md' },
+  { name: 'stats', arm: 'statsFindings', what: 'verdict and friction histograms, and what they would open', fixture: 'fixtures/policy-loop/pr-payloads.json + friction-keys.json' },
+  { name: 'sunset', arm: 'checkSunset', what: 'rules that have outlived the reason they were written', fixture: 'fixtures/policy-loop/sunset-rules.md' },
 ]
 
 function lintFile(rel, derived) {
@@ -3840,7 +3897,7 @@ const REQUIRED_ROT = {
       'does not resolve to a pull request or issue',
     ],
   },
-  'no-gh': { count: 1 },
+  'no-gh': { count: 3, must: ['prints only the LATEST run', 'no gh binary exists'] },
   duplicates: { count: 1 },
   budgets: {
     count: 3,
@@ -3958,7 +4015,7 @@ const REQUIRED_ROT = {
   },
 }
 
-CORPUS_CHECKS.push(checkIndex, checkDuplicates, checkBudgets, coverageOverTree, namedDocsOverTree, citationPresenceOverTree, orphanCapsOverTree, requiredContextsOverTree, checkProvenance, rowFreezeOverPlan, ruleBindingOverTree)
+CORPUS_CHECKS.push(checkIndex, checkDuplicates, checkBudgets, coverageOverTree, namedDocsOverTree, citationPresenceOverTree, orphanCapsOverTree, requiredContextsOverTree, checkProvenance, rowFreezeOverPlan, ruleBindingOverTree, ledgerGrowthOverTree)
 
 // SILENT ON A HEALTHY INPUT. A count-and-substring pin proves a check can still
 // refuse; it cannot prove the check is not refusing everything. Each loop mode
@@ -4010,8 +4067,7 @@ function assertAcceptance(derived) {
     .sort()
   let found = []
   for (const rel of rels) {
-    const text = read(rel)
-    found.push(...checkCitations(rel, text), ...checkCounts(rel, text, derived), ...checkNoGh(rel, text))
+    found.push(...lintFile(rel, derived))
   }
   found.push(...checkDuplicates(rels))
   // budgets and index ran only over the real corpus, where a healthy tree
@@ -6419,6 +6475,74 @@ function assertAcceptance(derived) {
     return 1
   }
 
+  // no-gh in the allow-listed mapping file: the lossy arm fires, the general does not.
+  pins += 1
+  const mapped = checkNoGh('.claude/workflows/web-fragments.md', 'gh pr checks <n>\ngh issue list')
+  if (mapped.length !== 1 || !mapped[0].message.includes('prints only the LATEST run')) {
+    console.log(`\nFIXTURE VACUOUS: checkNoGh on the mapping file gave ${mapped.length} finding(s), want the lossy refusal alone`)
+    return 1
+  }
+
+  // applyKnownBad over a synthetic ledger.
+  const kbFinding = (check) => ({ severity: 'error', check, where: 'probe.md:1', message: 'probe' })
+  const akb = (entries, findings) => {
+    const prev = knownBadSource
+    knownBadSource = () => ({ entries })
+    try { return (applyKnownBad(findings).live ?? []).map((f) => f.check).join(',') } finally { knownBadSource = prev }
+  }
+  const entry = (check, count) => ({ key: keyOf(kbFinding(check)), count })
+  for (const [what, got, want] of [
+    ['unrecorded', akb([], [kbFinding('counts')]), 'counts'],
+    ['recorded', akb([entry('counts', 1)], [kbFinding('counts')]), ''],
+    ['grown', akb([entry('counts', 1)], [kbFinding('counts'), kbFinding('counts')]), 'known-bad'],
+    ['gone', akb([entry('counts', 1)], []), 'known-bad'],
+    ['never-suppressed', akb([entry('budgets', 1)], [kbFinding('budgets')]), 'budgets,known-bad'],
+    ['recorded growth', akb([entry('ledger-growth', 1)], [kbFinding('ledger-growth')]), 'ledger-growth,known-bad'],
+  ]) {
+    pins += 1
+    if (got === want) continue
+    console.log(`\nFIXTURE VACUOUS: applyKnownBad on the ${what} case returned [${got}], want [${want}]`)
+    return 1
+  }
+
+  // ledger-growth, driven over synthetic base and head ledgers.
+  const growth = (base, head) => {
+    const prev = [ledgerBaseSource, knownBadSource]
+    ledgerBaseSource = () => ({ entries: base })
+    knownBadSource = () => ({ entries: head })
+    try { return ledgerGrowthOverTree().length } finally { [ledgerBaseSource, knownBadSource] = prev }
+  }
+  const at1 = { key: 'no-gh|a.md|m', count: 1 }
+  const moved = { key: 'no-gh|b.md|m', count: 1 }
+  for (const [what, got, want] of [
+    ['growth', growth([], [at1]), 1],
+    ['larger count', growth([at1], [{ ...at1, count: 2 }]), 1],
+    ['rename', growth([at1], [moved]), 0],
+    ['rename with a larger count', growth([at1], [{ ...moved, count: 2 }]), 1],
+    ['two new keys for one removed', growth([at1], [moved, { ...moved, key: 'no-gh|c.md|m' }]), 1],
+    ['shrink', growth([{ ...at1, count: 2 }, moved], [at1]), 0],
+    ['unchanged', growth([at1], [at1]), 0],
+  ]) {
+    pins += 1
+    if (got === want) continue
+    console.log(`\nFIXTURE VACUOUS: ledger-growth on the ${what} case gave ${got} finding(s), want ${want}`)
+    return 1
+  }
+
+  // The real base reader, which the drives above replace: git's empty tree holds
+  // no ledger, and where a merge base exists its ledger is the one that is read.
+  const EMPTY_TREE = '4b825dc642cb6eb9a060e54bf8d69288fbee4904'
+  const mergeBase = git(['merge-base', 'origin/main', 'HEAD'], { allowFail: true }).trim()
+  for (const [what, got, want] of [
+    ['no ledger file', ledgerAt(EMPTY_TREE), { entries: [] }],
+    ['the merge base', ledgerBaseSource(), mergeBase ? ledgerAt(mergeBase) : null],
+  ]) {
+    pins += 1
+    if (JSON.stringify(got) === JSON.stringify(want)) continue
+    console.log(`\nFIXTURE VACUOUS: the ledger read at ${what} is not the one git holds there`)
+    return 1
+  }
+
   // `named-docs` must not be suppressible by the ledger, and nothing said so
   // until a mutant took it off the list with every pin still green. An ESCAPE
   // recorded as a known defect is not a closure -- the reason `budgets` and
@@ -6898,7 +7022,7 @@ function cmdRecord(findings, { measuredRecord = false } = {}) {
   const dropped = [...before.keys()].filter((k) => !counts.has(k))
   const moved = after.filter((e) => before.has(e.key) && before.get(e.key) !== e.count)
   doc._comment =
-    'Defects present when policy_lint landed, each with its recorded number of occurrences. A finding not listed here is an error; MORE occurrences of a listed one is an error; fewer is an error until re-recorded; an entry that no longer fires is an error. The list may only shrink. Regenerate with --record-known-bad; growing it is a deliberate edit a reviewer reads.'
+    'Defects present when policy_lint landed, each with its recorded number of occurrences. A finding not listed here is an error; MORE occurrences of a listed one is an error; fewer is an error until re-recorded; an entry that no longer fires is an error. The list may only shrink: ledger-growth refuses a new entry or a larger count against the merge base. After a fix, re-record with --record-known-bad.'
   // `sha`, not `at`: a local `at` shadowed the module's `at(path)` below.
   const sha = recordedAtSha()
   if (!sha) {
@@ -6913,6 +7037,7 @@ function cmdRecord(findings, { measuredRecord = false } = {}) {
   for (const e of added) console.log(`  + ${e.count}x ${e.key}`)
   for (const k of dropped) console.log(`  - ${k}`)
   for (const e of moved) console.log(`  ~ ${before.get(e.key)} -> ${e.count} ${e.key}`)
+  for (const f of ledgerGrowth(doc)) console.log(`  the next run REFUSES this [${f.check}]: ${f.message}`)
 }
 
 // ---------------------------------------------------------------------------
