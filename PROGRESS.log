@@ -9,3 +9,4 @@
 1798169117 HB alive
 1798169122 INBOX acked through 4
 1798169198 HB rebasing onto 58c359c2; production files: optimizer.py published_plan.py zone_groups.py(comments); one commit, push follows the identity run
+1798169621 CKPT PRODUCTION DONE at a813621234a099e6fdcaf04bedf71efd964675f1 on handoff-wip/r12-d-structure, on 58c359c2; files optimizer.py published_plan.py zone_groups.py(comments only); 50 golden + 28 combi rows bit-identical; no more production from this seat; suites running on it snapshot a37f60890419
