@@ -1,0 +1,13 @@
+review_packet: ADVISORY class-ratchet: N-order-coupling: seams=2 below recorded 5: re-record count=2 in dev/audit/config/class_ratchet.json
+review_packet: ADVISORY class-ratchet: N-record-before-send: seams=0 below recorded 3: re-record count=0 in dev/audit/config/class_ratchet.json
+review_packet: ADVISORY class-ratchet: N-registry-leak: seams=0 below recorded 1: re-record count=0 in dev/audit/config/class_ratchet.json
+review_packet: ADVISORY class-ratchet: N-restore-race: seams=16 below recorded 17: re-record count=16 in dev/audit/config/class_ratchet.json
+review_packet: ADVISORY class-ratchet: N-silent-zero: seams=51 below recorded 52: re-record count=51 in dev/audit/config/class_ratchet.json
+review_packet: ADVISORY class-ratchet: N-solve-recompute: seams=28 below recorded 29: re-record count=28 in dev/audit/config/class_ratchet.json
+review_packet: ADVISORY class-ratchet: N-swallowed-failure: seams_not_carried_not_narrow_parse=51 below recorded 53: re-record count=51 in dev/audit/config/class_ratchet.json
+review_packet: ADVISORY class-ratchet: P1: seams_flagged=69 below recorded 70: re-record count=69 in dev/audit/config/class_ratchet.json
+review_packet: REFUSE structure: tests/structure.py refuses the head merged with main: table with this change, and say in the commit which rows moved.
+review-packet handoff: no group at a4d6f25ff9a8, 0 live, 0 dispatched carries, 1 refused
+body_push: the review packet refuses this head at the handoff (above); answer each, push the code, then the body
+body_push: REFUSED REVIEW-PACKET
+exit 1
