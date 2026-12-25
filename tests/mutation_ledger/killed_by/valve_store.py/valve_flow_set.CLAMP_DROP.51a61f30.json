@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:valve_flow_set CLAMP_DROP 51a61f30",
+  "killed_by": "tests/features_model.py",
+  "old": "    today, limit = nameplate_emitters(p), min(FLOOR_FLOW_MAX_C, p.pump_max_outlet_c or FLOOR_FLOW_MAX_C)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`today, limit = nameplate_emitters(p), (FLOOR_FLOW_MAX_C)`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}

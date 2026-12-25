@@ -499,6 +499,7 @@ _BUCKET = "a bucket's value and its sample count are one entry: an unreadable ha
 _UNMEASURED = "an earlier release's COP watch, no sample of it measured: the loader reads only the _measured keys"
 _READING = "the measurement is one reading: an unreadable time, COP or tank temperature drops it whole"
 _FLOW_STATE = "the bias and its sample count are one estimator state: an unreadable half restarts the learner"
+_EMITTERS = "the emitters' evidence is one set of scores between two end points: an unreadable part drops it whole"
 _CHARGE_SAMPLE = Domain("real", 0.0, FLOW_SUPPLY_MAX_C,
                         whole="a charging offset's window is one median: an unreadable sample empties it to the prior")
 #: ``debugger._repair`` keeps a stored cycle row whole or drops it: one bad
@@ -600,6 +601,11 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         "flow_bias/charge_dhw": _ABSENT, "flow_bias/charge_dhw/#": _CHARGE_SAMPLE,
         "flow_bias/coupling": _ABSENT, "flow_bias/coupling/#": Domain(
             "real", 0.0, 1.0, whole="the coupling share's window is one median: an unreadable sample empties it to the prior"),
+        # The emitters' evidence (EmitterEvidence.load): read whole or not at all.
+        "emitter_evidence/position": Domain("real", 0.0, 1.0, whole=_EMITTERS),
+        "emitter_evidence/windows": _COUNT._replace(whole=_EMITTERS),
+        "emitter_evidence/scores/#": Domain("real", hi=0.0, whole=_EMITTERS),
+        "emitter_evidence/ends/#": Domain("real", 0.0, whole=_EMITTERS),
         "updated_at": _AT,
     },
     "price_model": {

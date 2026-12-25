@@ -56,6 +56,7 @@ from .thermal_model import (
     planned_draw_runs,
     power_for_heat_kw,
 )
+from .emitters import emitter_circuits
 from .valve_store import floor_weighted_room, valve_ua
 from .zone_groups import with_zone_temperatures, zone_arrays, zone_loss
 
@@ -255,8 +256,8 @@ def _held_equilibrium(model: ThermalModel, observed: float, outdoor: float) -> t
         slab = lower + (1.0 - rad) * q_hold / k_slab
         tank = ThermalState.buffer_tank_temperature
     else:
-        e = p.max_electrical_power * p.cop_nominal_floored / p.emitter_design_delta_t_floored
-        a_r, a_f, k_b = rad * e, (1.0 - rad) * e, p.buffer_tank_heat_loss_coefficient
+        _, _, e, part = emitter_circuits(p)
+        a_r, a_f, k_b = part * e, (1.0 - part) * e, p.buffer_tank_heat_loss_coefficient
         (q_hold, lower, slab, tank), *_ = np.linalg.lstsq(
             np.array([
                 [0.0, k_i, 0.0, a_r],

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitter_evidence.py:EmitterEvidence.load GUARD_OFF 93004a1d",
+  "killed_by": "tests/features_model.py",
+  "old": "        if scores.shape != GRID.shape or len(ends) != 4 or not np.isfinite([*scores, *ends, position]).all() or windows < 0:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}
