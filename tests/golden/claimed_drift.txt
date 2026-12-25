@@ -81,6 +81,12 @@ summer_dhw_only  # A: savings_percentage 5.881915->13.965207, predicted_savings 
 valve_storage_flat_prices  # A: savings_percentage 19.427001->16.196762, predicted_savings 20.886603->17.413668, deferred_energy_cost -2.671827->0.801108; B: space_reasons cheap_price 73->68, preheat_weather 0->5
 valve_storage_low_target  # A: savings_percentage 45.47343->45.957524, predicted_savings 58.157361->58.776483, deferred_energy_cost 26.052591->25.433468
 config_flow  # the setup and options pages of R12-SEAM-config-flow-input, as listed above
+coord_minimal  # adds heat_loss.observable and control_connected
+coord_dhw  # adds heat_loss.observable and control_connected
+coord_two_zone  # adds heat_loss.observable and control_connected
+coord_grid_fee  # adds heat_loss.observable and control_connected
+coord_all_features  # adds heat_loss.observable and control_connected
+coord_pv_forecast_sensor  # adds heat_loss.observable and control_connected
 # may-drift: flat_prices -- #1208 polish-every-candidate, owner ruling #1208 comment 208bed25
 # (option (a)): the move's margin is inside the noise band (objective rel
 # -1.2171e-03, deterministic on one box), so which runner sees it move is the
@@ -906,3 +912,9 @@ config_flow  # the setup and options pages of R12-SEAM-config-flow-input, as lis
 # valve_upper_direct_slab, wood_coil, wood_two_tank and wood_two_tank_smart_write
 # move savings_percentage, predicted_savings and deferred_energy_cost (A;
 # shoulder also dhw_heating_cost, C) and no judged key, so they take no claim.
+
+# R12-SEAM-card-visual-F: ADD-ONLY, base -> head, two leaves on each of the six
+# coordinator captures: sensors.model_status heat_loss.observable and
+# sensors.optimization_status control_connected, the two predicates the card
+# reads instead of guessing from slots. The committed files gain exactly those
+# leaves; every other leaf, and every plan and solver fixture, is untouched.

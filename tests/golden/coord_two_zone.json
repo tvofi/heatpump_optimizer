@@ -2054,6 +2054,7 @@
     },
     "heat_loss": {
      "learned": false,
+     "observable": false,
      "samples": 0,
      "scale": 1.0
     },
@@ -2201,6 +2202,7 @@
   },
   "optimization_status": {
    "extra_state_attributes": {
+    "control_connected": false,
     "prices_available": 48,
     "solve_time_ms": 0,
     "two_zone_enabled": true,

@@ -56,7 +56,7 @@ from .payload import Payload, PlanHorizon
 from .silent_mode import held_fraction
 from .ledger import savings_wait_reason
 from .mixing_valve import is_throttling
-from .thermal_model import dhw_enabled_from_config, feedback_gaps
+from .thermal_model import dhw_enabled_from_config, feedback_gaps, probe_install
 from .wood_fuel import saving_includes_wood, saving_wood_cost
 
 if TYPE_CHECKING:
@@ -466,25 +466,20 @@ class OptimizationStatusSensor(HeatPumpOptimizerSensorBase):
 
     @property
     def native_value(self) -> str | None:
-        if self.coordinator.data:
-            return _as_str(
-                self.coordinator.data.get("optimization_status", "not_run"),
-                "not_run",
-            )
-        return "not_run"
+        return _as_str(self._data().get("optimization_status", "not_run"), "not_run")
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        if self.coordinator.data:
-            return {
-                "solve_time_ms": self.coordinator.data.get("solve_time_ms", 0),
-                "prices_available": self.coordinator.data.get("prices_available", 0),
-                "weather_forecast_available": self.coordinator.data.get(
-                    "weather_forecast_available", 0
-                ),
-                "two_zone_enabled": self.coordinator.data.get("two_zone_enabled", False),
-            }
-        return {}
+        if not (data := self._data()):
+            return {}
+        return {
+            "solve_time_ms": data.get("solve_time_ms", 0),
+            "prices_available": data.get("prices_available", 0),
+            "weather_forecast_available": data.get("weather_forecast_available", 0),
+            "two_zone_enabled": data.get("two_zone_enabled", False),
+            # The card cannot see every control slot, set-point among them.
+            "control_connected": bool(probe_install(self.coordinator.effective_config).writes),
+        }
 
 
 class PredictedSavingsSensor(_PayloadNumberMixin, HeatPumpOptimizerSensorBase):
@@ -2085,10 +2080,15 @@ class ModelStatusSensor(HeatPumpOptimizerSensorBase):
         data = self._data()
         effective = _as_float(data.get("house_heat_loss_effective"))
         cop_health = _mapping(data.get("cop_health"))
+        install = probe_install(self.coordinator.effective_config)
         return {
             # The view publishes kW/°C; W/K is the unit a house is described in.
             "heat_loss_w_per_k": None if effective is None else round(effective * 1000.0, 1),
-            "heat_loss": _learner_row(data, "house_heat_loss_scale", "scale", "house_heat_loss"),
+            "heat_loss": {
+                **_learner_row(data, "house_heat_loss_scale", "scale", "house_heat_loss"),
+                # False: the scale cannot be told from the pump's output (#2499).
+                "observable": install.measured_power or install.measured_heat,
+            },
             "lower_floor": _learner_row(data, "lower_floor_loss_ratio", "ratio", "lower_floor_loss"),
             "solar_aperture": {
                 **_mapping(data.get("solar_aperture")),
