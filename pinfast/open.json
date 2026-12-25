@@ -35,14 +35,14 @@
    "timed_out": [],
    "cannot_judge": [
     "tests/entities.py",
-    "tests/doc_claims.py"
+    "tests/doc_claims.py",
+    "tests/structure.py"
    ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
     "tests/arch_score_head.py",
-    "tests/harness_headers.py",
-    "tests/structure.py"
+    "tests/harness_headers.py"
    ]
   }
  ],

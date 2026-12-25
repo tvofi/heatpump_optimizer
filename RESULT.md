@@ -7,7 +7,7 @@ state=partial
 written=7
 survivors=0
 
-8 site(s): 7 killed, 1 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 93 min on 4 workers.
+8 site(s): 7 killed, 1 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 94 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/coordinator.py:677 GUARD_OFF -- killed by tests/features.py: D1-s4-02: a returned plan whose status starts 'failed' is a failed solve -- refused, counted, and never published
 pinned   custom_components/heatpump_optimizer/coordinator.py:5569 RETURN_DEL -- killed by tests/features_cycle.py: the life table: answer, plan, failures, cut step, gate and solves of nine solve lives
@@ -16,8 +16,9 @@ pinned   custom_components/heatpump_optimizer/coordinator.py:9423 CMP_BOUND -- k
 pinned   custom_components/heatpump_optimizer/dhw_start.py:91 GUARD_OFF -- killed by tests/features.py: D16-s1-02: a space step with no Heating option writes the tank set-point at tank 20 + hysteresis 5 = 25, below the gate value
 pinned   custom_components/heatpump_optimizer/dhw_start.py:100 CMP_BOUND -- killed by tests/features_plan.py: a dropped run is zero from the step served to its end, and a later run stays
 pinned   custom_components/heatpump_optimizer/freq_control.py:280 RETURN_DEL -- killed by tests/features.py: the recommendation is the LOWEST evidenced frequency that delivers
-OPEN custom_components/heatpump_optimizer/coordinator.py:5708 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py', 'tests/doc_claims.py']; not run: 3 
+OPEN custom_components/heatpump_optimizer/coordinator.py:5708 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py', 'tests/doc_claims.py', 'tests/structure.py']; not run: 2 
 UNCHANGED RUN RED tests/doc_claims.py: #4476, D10-s3-02: no entry parameter is typed Any or unannotated, nor object where its body reads ConfigEntry attrs  [untyped 4: ['currency.py:93 adopted_currency(entry: Any)', 'entry_tasks.py:117 set
+UNCHANGED RUN RED tests/structure.py: class_excess_loc 15429 > 15415 (+14); inherited_excess_loc 768 > 765 (+3); max_class_loc 6637 > 6625 (+12)
 
-still running: custom_components/heatpump_optimizer/coordinator.py:5708 BOOLOP tests/arch_score_head.py for 12 min; base tests/structure.py for 6 min; null tests/structure.py for 6 min
+still running: custom_components/heatpump_optimizer/coordinator.py:5708 BOOLOP tests/arch_score_head.py for 13 min
 VERDICT: INCOMPLETE
