@@ -1,6 +1,6 @@
 # Round 12 plan (P3): pre-finder draft
 
-**The plan in force is "Revision 15 (2026-12-24): the owner's plan revision 4", near the end of this file, with `REV4-PLACEMENT.md`. Once approved, "Revision 16" after it adds the removal groups and changes nothing else.** The older "For tvofi" below is history.
+**The plan in force is "Revision 15 (2026-12-24): the owner's plan revision 4", near the end of this file, with `REV4-PLACEMENT.md`. Once approved, "Revision 17" after it adds the removal groups and changes nothing else.** The older "For tvofi" below is history.
 
 Status: **post-baseline revision 14** (sections "Revision 13" and "Revision 14" at the end state the plan as it stands; where two sections give another number, date, order, edge or state, the later one is right). It incorporates Stage A (`Zone groups`, 7 `R12-NZONE-*` groups) architected Stage-B-ready for Round 13 (`One zone per room`, section "Revision 7" at the end), keeping `R12-LEDGERED-SURVIVORS` (revision 6, owner ruling 2026-12-21) intact, on revision 5 (close every open issue not round 11's and every finding of the finder phase), revision 4 (round 11's coverage gaps), revision 3 (ruling ~10:20Z), revision 2 (rulings of ~09:15Z) and revision 1, which answered plan review `revise` at `35048615`. It follows `dev/governance/roles/architect-planner.md`
 steps 1 to 10 in order. The plan is drafted at origin/main `b29766d502` on 2026-12-20, before
@@ -2699,66 +2699,68 @@ No release lets a user store zone groups before R12-NZONE-SOLVER is in the same 
 
 Design 843b3cb9b29b is approved (12c389e1). Its open decision is ruled yes and built in part 2: only a field the form showed can be emptied, so turning a switch on never empties a stored sensor. A named behaviour change in the release note; the COP map exception is said in the field's own help too (by=orch).
 
-## Revision 16 (2026-12-25): the removal groups of the special-cases judge
+## Revision 17 (2026-12-25): the removal groups of the special-cases judge, after their plan review
 
-Asked for by tvofi's order of 2026-12-25. It starts from `plan/r12` f35866216b and the verdict at `audit/r12-special-cases-judge` b752a0e03207. It adds R12-SIMPLIFY-P01 to P17 and changes no other group but the three named under "Other rows". The shape is ADR-R12-054. No plan review has read it yet.
+Asked for by tvofi's order of 2026-12-25. This section replaces Revision 16 (f4a1d9937b), which its plan review sent back (`revise`, 6d0a99b1d6). It starts from `plan/r12` f35866216b and the verdict at `audit/r12-special-cases-judge` b752a0e03207. It adds the removal groups and changes no other group but the three named under "Other rows". The shape is ADR-R12-054. No plan review has read this revision yet.
 
 ### For tvofi
 
-- **The removals do not move the closure, on two conditions.** The replay closes at 2027-01-02T01:57Z before and after, at concurrency cap 2 and at cap 3. The target is 2027-01-04T05:19Z.
-- **Condition 1: P08, P09, P11 and P14 start now, on the heads that are already built.** If P08 and P09 wait until batch D2 has merged, the round closes 36 h later, at 2027-01-03T14:06Z.
-- **Condition 2: P13 goes to round 13 now.** With it the round closes 5.1 h later. The judge finds no loss in waiting: P13 changes no plan, no write and no figure.
-- **P17 needs your word on pictures** of the process view before and after. It is planned to start on 27 December, so the pictures are due then. Without them by 2026-12-28T08:00Z it moves the closure.
-
-Open for you:
-
-1. **Should P09 get the same stop dates as P11?** Recommended: yes, except for its one shortfall rule. The judge calls the rest worth under 0.1 % each and free to wait, and P09 is the group that moves the closure most when its start slips. As ordered, it has no stop date here.
+- **The removals move the closure by 5.5 h, to 2027-01-01T14:20Z.** Without them the replay closes at 2027-01-01T08:47Z. The target is 2027-01-04T05:19Z. The process view (P17) sets the new date. Without P17 the move is 3.2 h.
+- **15 of the judge's 17 groups stay in round 12.** P13 and P14 go to round 13 now. The judge finds no loss in waiting for either.
+- **P17 needs your word on pictures** of the process view before and after. It is planned to start on 2026-12-27T20:27Z. Each hour of waiting after that moves the closure by an hour. Without an answer by 2026-12-29T11:00Z it goes to round 13.
+- **The yardstick for P09, P11 and P17** is the coordinator's: if the replay with one of them passes 2027-01-03T05:00Z, that group goes to round 13 the same day.
 
 ### The groups
 
-Merges are the replay's, at cap 2 and with the built stages. D1, D2 and F are the batches, "head" is the published branch and "merge" is its merge to main.
+Merges are the replay's, at cap 2 and with the built stages. A seat that starts on a batch's head merges after that batch. D1, D2 and F are the batches, "head" is the published branch and "merge" is its merge to main.
 
 | group | what | files | size | fixer | starts from | state | merges |
 |---|---|---|---|---|---|---|---|
 | P01 | Phantom hot-water draw | `dhw_learning.py` | S | sonnet | main | started | 12-26T12:09Z |
-| P02 | Zone records and learner | `zone_groups.py`, `zone_learning.py` | S | sonnet | head of D1 | started | 12-26T12:09Z |
+| P02 | Zone records and learner | `zone_groups.py`, `zone_learning.py` | S | sonnet | head of D1 | started | 12-26T18:55Z |
 | P03 | Hot-water run | `duty_switch.py`, `dhw_start.py`, `cycle_draw.py`, `pump_arbiter.py` | S | opus | merge of F | waiting | 12-27T12:25Z |
-| P04 | Arbiter | `pump_arbiter.py`, `coordinator.py` | S | opus | merge of F, P03 | waiting | 12-28T20:50Z |
-| P05 | Stored data and worker pipe | `store.py`, `worker_pipe.py`, `price_tiles.py` | S | sonnet | head of D1 | started | 12-26T12:09Z |
-| P06 | Experiment gate and cycle length | `sysid.py`, `accuracy.py`, `fabric_learning.py`, `coordinator.py` | M | opus | merge of D1, P07 | waiting | 12-28T03:43Z |
+| P04 | Arbiter | `pump_arbiter.py`, `coordinator.py` | S | opus | merge of F, P03 | waiting | 12-28T14:20Z |
+| P05 | Stored data and worker pipe | `store.py`, `worker_pipe.py`, `price_tiles.py` | S | sonnet | head of D1 | started | 12-26T18:55Z |
+| P06 | Experiment gate and cycle length | `sysid.py`, `accuracy.py`, `fabric_learning.py`, `coordinator.py` | M | opus | merge of D1, P07 | waiting | 12-28T04:31Z |
 | P07 | Grid fee and ledger | `grid_fee.py`, `ledger.py`, `scenario_savings.py`, `price_model.py`, `coordinator.py` | M | opus | main | started | 12-26T17:46Z |
-| P08 | Batch D solver | `optimizer.py`, `dhw_charges.py`, `zone_solver.py`, `fd_gradient.py` | M | sonnet | head of D2 | waiting | 12-27T19:12Z |
-| P09 | Solver leftovers | `optimizer.py`, `dhw_planner.py`, `duty_legs.py`, `dhw_charges.py` | M | sonnet; opus for the shortfall reading | handoff of P08 | waiting | 12-29T05:09Z |
-| P10 | Peak tariff | `tariff.py` | S | opus | merge of D2 | waiting | 12-29T13:20Z |
-| P11 | Plant model | `thermal_model.py`, `valve_store.py`, `heat_energy.py`, `zone_physics.py`, `away.py` | M | sonnet | head of D2 | waiting | 12-27T20:27Z |
-| P12 | Power switch | `off_restore.py` | S | opus | merge of F | waiting | 12-27T12:25Z |
+| P08 | Batch D solver | `optimizer.py`, `dhw_charges.py`, `zone_solver.py`, `fd_gradient.py`, `dhw_planner.py` | M | sonnet | head of D2 | waiting | 12-28T09:30Z |
+| P09-SHORTFALL | One reading of the hot-water shortfall | `optimizer.py`, `dhw_planner.py` | S | opus | handoff of P08 | waiting | 12-28T21:07Z |
+| P09 | Solver leftovers | `optimizer.py`, `dhw_planner.py`, `duty_legs.py`, `dhw_charges.py` | M | sonnet | handoff of P08 | waiting | 12-29T05:09Z |
+| P10 | Peak tariff | `tariff.py` | S | opus | merge of D2 | waiting | 12-28T20:10Z |
+| P11 | Plant model | `thermal_model.py`, `valve_store.py`, `heat_energy.py`, `zone_physics.py`, `away.py`, `optimizer.py`, `cop_law.py`, `wood_fuel.py`, `topology.py`, `process_plant.py`, `heat_curve.py` | M | sonnet | head of D2 | waiting | 12-28T09:30Z |
+| P12 | Power switch | `off_restore.py` | S | opus | merge of F | waiting | 12-27T14:04Z |
 | P13 | Arms only tests reach | `coordinator.py`, `inputs.py`, `freq_control.py`, `entry_tasks.py`, `solve_gate.py` | M | sonnet | merge of F, P04, P06 | to round 13 | round 13 |
-| P14 | Setup and services | `config_flow.py`, `entry_config.py`, `settings_index.py`, `services.py`, `scenario_offer.py`, `entity.py` | M | opus | head of the setup flow | waiting | 12-27T20:27Z |
+| P14 | Setup and services | `config_flow.py`, `entry_config.py`, `settings_index.py` and 12 more | M | opus | merge of the setup flow and M4 | to round 13 | round 13 |
 | P15 | Plan record | `plan_breach.py`, `issued_forecasts.py`, `debugger.py`, `manual_plan.py` | M | sonnet | main | started | 12-26T17:46Z |
 | P16 | Card lists | `heatpump-optimizer-card.js`, `fuse_advisor.py` | M | sonnet | merge of F | waiting | 12-27T20:27Z |
 | P17 | Process view | `heatpump-optimizer-card.js`, `process_plant.py` | L | opus | P16, and tvofi's word on the pictures | waiting | 12-29T07:33Z |
 
-- P01, P02, P05, P07 and P15 are recorded as started on the owner's order. At 2026-12-25T17:03Z only P01 and P07 had a claim on the job queue.
-- **Sizes** are this plan's reading: S up to about 60 lines held, M above that or where coordinator methods are rewritten, L for P17. Every reviewer is opus. P09's shortfall reading is an opus part inside a sonnet group.
-- What goes, the patch, what a user loses and the proof stand in each group's brief in `r11/wave-r12-groups.json`.
-- Batch F takes in batch D1. On the live roster the six groups that wait for F also wait for R12-OWNER-POWER-SWITCH-ON-STOP, which this plan's roster does not hold.
+- **Sizes** are this plan's reading: S up to about 60 lines held, M above that or where coordinator methods are rewritten, L for P17. Every reviewer is opus.
+- **P09-SHORTFALL** is cut out of P09. It keeps its edges into the closing groups when P09 leaves for round 13.
+- What goes, the patch, what a user loses and the proof stand in each group's brief in `r11/wave-r12-groups.json`. The file lists of P08, P11 and P14 now agree with the rows of `decisions.tsv`.
+- Batch F takes in batch D1. On the live roster the groups that wait for F also wait for R12-OWNER-POWER-SWITCH-ON-STOP, which this plan's roster does not hold.
 
 ### Other rows
 
 - **R12-OWNER-SPECIAL-CASE-AUDIT is done**, delivered by the judge.
-- **R12-TEXT-comments-production and R12-CLASS-CLOSE-PRODUCT** wait for P01 to P17 except P13.
+- **R12-TEXT-comments-production and R12-CLASS-CLOSE-PRODUCT** wait for the 16 rows that stay in round 12.
 - **R12-NZONE-CONFIG-FLOW waits for P02.** The judge's order asks for it. It costs nothing at the closure.
 - **R13-ONE-ENGINE is a round-13 row**: one engine for every house. It needs D1, D2 and the setup flow merged, and the CPU time has to come down first: 1.19 to 1.97 times today's in the judge's runs.
 - The combi list and the zone-flow condition of the verdict go to the reviews of the combi store rebuild and of the setup flow, as the judge carries them. They are not groups here.
 
-### Stop dates
+### Stop dates and the yardstick
 
-| group | seat started by | handoff by | merged by |
-|---|---|---|---|
-| P11, P14 | 2026-12-28T06:00Z | 2026-12-29T02:00Z | 2026-12-29T18:00Z |
-| P13 | P04 and P06 merged by 2026-12-28T08:00Z | 2026-12-29T02:00Z | 2026-12-29T18:00Z |
+| group | seat started by | handoff by | merged by | yardstick |
+|---|---|---|---|---|
+| P09, P11 | 2026-12-28T06:00Z | 2026-12-29T02:00Z | 2026-12-29T18:00Z | yes |
+| P17 | 2026-12-29T11:00Z, with the pictures answered | - | 2026-12-30T22:00Z | yes; these dates are derived from it |
 
-The text group can start at 2026-12-29T19:10Z, so a merge at the last date costs nothing. When a date is missed, the group goes to round 13 the same day and its edges into the two closing groups are dropped, without a new plan. **P13 is already past its first date in the forecast** (P04 merges 2026-12-28T14:20Z at the earliest), so its row reads `deferred`.
+- **The yardstick:** if the closure of `simplify_replay.py` with the group passes 2027-01-03T05:00Z, the group goes to round 13 the same day. Read the arm "plan", which prices built stages as built. The arm "stages as written" passes it today for that reason alone.
+- **How the dates of P17 follow:** in the arms the closure comes 78 h 47 min after the text group starts. The yardstick is therefore met while the text group can start by 2026-12-30T22:13Z, which is the latest merge of P17. P17 takes 35.1 h from its start.
+- **A missed date** sends the group to round 13 the same day. Its edges into the two closing groups are dropped, without a new plan.
+- **A merge of P09 or P11 on their last date** closes the round at about 2027-01-02T00:47Z, inside the yardstick. That is 10.5 h later than planned.
+- **P08 has a latest start.** A start by 2026-12-26T19:00Z costs nothing beyond P17. After 2026-12-28T10:00Z the shortfall reading behind it passes the yardstick, and the orchestrator puts that to tvofi. Both are arithmetic from the replay's durations: 34.0 h for P08, 25.9 h for the reading.
+- **P13 and P14 read `deferred`.** P14's old dates could not be kept: M4 is not reordered, and P14 would have merged after it.
 
 ### Order in shared files
 
@@ -2766,41 +2768,68 @@ Not edges: the one that merges second joins the other's lines.
 
 | file | order |
 |---|---|
-| `coordinator.py` | D1, P07, P06, F, P04 |
-| `optimizer.py` | D2, R12-MOVE-M6-SOLVE-FRAME, P08, P09, P11 |
-| `config_flow.py` | the setup flow, R12-MOVE-M4-OPTIONS-SCHEMA, P14 |
+| `coordinator.py` | D1, F, P07, P06, P04 |
+| `optimizer.py` | D2, R12-MOVE-M6-SOLVE-FRAME, P08, P11, P09-SHORTFALL, P09 |
+| `dhw_planner.py` | D2, P08, P09-SHORTFALL, P09 |
+| `config_flow.py` | the setup flow, R12-MOVE-M4-OPTIONS-SCHEMA |
+| `ledger.py` | F, P07, D2 |
+| `debugger.py` | F, P15 |
+| `manual_plan.py` | P15, D2 |
+| `process_plant.py` | P11, P17 |
 | the card | F, R12-NZONE-CARD-DOCS, R12-OWNER-CARD-MODULES, P16, P17 |
 
-M6 and M4 go first because both are built and reviewed.
+M6 goes before P08 because it is built and reviewed. The replay has them 1.3 h apart, so a change of places costs nothing.
 
 ### Closure before and after
 
-`simplify_replay.py` puts these rows on the live roster at 9a5ad78702 and starts at 2026-12-25T18:00Z. "Half speed" doubles every duration in hours. Every line but the first two prices the 28 groups at stage `handoff` as in review, as Revision 15 did: their heads are built, and the model otherwise prices them as not begun.
+`simplify_replay.py` puts these rows on the live roster at 9a5ad78702 and starts at 2026-12-25T18:00Z. "Half speed" doubles every duration in hours. It differs from Revision 16's replay in two ways:
+
+- **D2 is priced as built.** R12-SEAM-solver-objective and R12-SEAM-solver-tank-credit are inside its head (1d8f7cf7 and 39aa1f39 are ancestors of 4a44a6f3), whatever their rows say. The other built groups are priced as before.
+- **A stacked group cannot merge before its batch.** Its merge is the later of its own work and a review round after the batch.
 
 | roster | cap 2 | cap 3 | half speed, both caps |
 |---|---|---|---|
-| live roster, stages as written, before | 01-04T11:15Z | 01-04T11:15Z | 01-14T02:33Z |
-| the same with this plan | 01-06T06:13Z | 01-04T18:52Z | 01-17T16:30Z at cap 2, 01-14T17:47Z at cap 3 |
-| **before** | **01-02T01:57Z** | **01-02T01:57Z** | 01-09T07:57Z |
-| **this plan** | **01-02T01:57Z** | **01-02T01:57Z** | 01-09T07:57Z |
+| **before** | **01-01T08:47Z** | **01-01T08:47Z** | 01-07T21:37Z |
+| **this plan** | **01-01T14:20Z** | **01-01T14:20Z** | 01-08T08:42Z |
+| without P17 | 01-01T11:56Z | 01-01T11:56Z | 01-08T03:56Z |
+| without P09 | 01-01T14:20Z | 01-01T14:20Z | 01-08T08:42Z |
+| without P11 | 01-01T14:20Z | 01-01T14:20Z | 01-08T08:42Z |
+| without P09, P11 and P17 | 01-01T08:47Z | 01-01T08:47Z | 01-07T21:37Z |
+| P08 and those behind it start when D2 has merged | 01-02T20:56Z | 01-02T20:56Z | 01-10T21:56Z |
+| P11 starts when D2 has merged | 01-01T14:20Z | 01-01T14:20Z | 01-08T08:42Z |
+| every stacked seat starts when its batch has merged | 01-02T20:56Z | 01-02T20:56Z | 01-10T21:56Z |
 | this plan with P13 | 01-02T07:04Z | 01-02T07:04Z | 01-09T18:10Z |
-| P11 starts only when D2 has merged | 01-02T04:09Z | 01-02T04:09Z | 01-09T12:21Z |
-| P14 starts only when the flow has merged | 01-02T19:24Z | 01-02T19:24Z | 01-10T18:52Z |
-| P08 and P09 start only when D2 has merged | 01-03T14:06Z | 01-03T14:06Z | 01-12T08:16Z |
+| before, D2's two groups as in progress | 01-02T01:57Z | 01-02T01:57Z | 01-09T07:57Z |
+| this plan, D2's two groups as in progress | 01-02T01:57Z | 01-02T01:57Z | 01-09T07:57Z |
+| live roster, stages as written, before | 01-04T11:15Z | 01-04T11:15Z | 01-14T02:33Z |
+| this plan, stages as written | 01-06T16:02Z | 01-05T04:41Z | 01-18T12:08Z at cap 2, 01-15T13:25Z at cap 3 |
 
-- **Critical chain**, before and after: SEAM-solver-objective > SEAM-solver-tank-credit > NZONE-SOLVER > NZONE-CONFIG-FLOW > MOVE-M4-OPTIONS-SCHEMA > TEXT-comments-production > CLASS-CLOSE-GOV.
-- **Least slack**: P10 with 5.8 h, then P17 with 11.6 h and P09 with 14.0 h. P10 can start on the head of D2 too, if it is late.
-- **The first two lines** differ because P04, P06 and P07 take `coordinator.py` slots that the model still keeps for groups in D1 and F. At cap 2 that is 43 h, at cap 3 7.6 h. It is the reading to expect from the live roster until its stages are set.
+- **The end of the critical chain with this plan** is batch F > P16 > P17 > TEXT-comments-production > CLASS-CLOSE-GOV. P16 is on it, so a late P16 moves the closure too.
+- **Margins to the start of the text group** (2026-12-29T07:33Z): P09 2.4 h, M4 5.6 h, P09-SHORTFALL 10.4 h, P10 11.4 h, P04 17.2 h, P08 and P11 22.1 h. Margins to their last merge dates: P09 12.9 h, P11 32.5 h.
+- **At half speed the closure is past the yardstick without any removal.** The yardstick reads the plan's own durations.
+- **On the newest live roster** (0761e87e78, start 2026-12-25T19:00Z) the replay closes at 01-01T09:47Z before and 01-01T15:20Z with this plan: the same 5.5 h.
 - **Not priced:** the rebase when a batch head moves, the wait for the pictures of P17, and the time a removal takes when a proof fails.
-- **This plan's own record** (`PROJECTION.json`, cap 2, start 2026-12-24T15:00Z, the day-old stages of Revision 15) goes from 2027-01-02T11:30Z to 2027-01-03T03:44Z. In those stages P16 and P17 wait for groups of batch F that are not begun. The start is kept so that only this revision moves the figure. `PROJECTION-r11.json` is the same roster at cap 3 and reads the same closure.
+- **This plan's own record** (`PROJECTION.json`, cap 2, start 2026-12-24T15:00Z, the older stages of Revision 15) closes at 2027-01-03T03:44Z, as in Revision 16. In those stages P16 and P17 wait for groups of batch F that are not begun. `PROJECTION-r11.json` is the same roster at cap 3 and reads the same closure.
+
+### What the review's points became
+
+| point | answer |
+|---|---|
+| 1, the closure and D2 | D2 priced as built; the 5.5 h stated; P17 stays, with the yardstick as its stop |
+| 2, P14 | to round 13 now; M4 keeps its place |
+| 3, impossible merge dates | the replay has the limit; table and margins corrected, P02 and P05 too |
+| 4, P11's row | `optimizer.py` and five more files added, `optimizer.py` as a hot file |
+| rulings: P09 | own row for the shortfall reading, on opus; the rest has P11's dates and the yardstick |
+| rulings: P08 and P11 on D2's named head | P08's row carries its latest start |
+| notes | file lists of P08 and P14 completed; the joins of P07 and P15 are in the shared-file table; P16 named on the chain |
 
 ### For the orchestrator, not changed here
 
-- After approval: append the 17 rows, R13-ONE-ENGINE and the edges above to the live roster, with R12-OWNER-POWER-SWITCH-ON-STOP added to P03, P04, P12, P16 and P17. Set R12-OWNER-SPECIAL-CASE-AUDIT to done and take its edges off R12-TEXT-comments-production and R12-TEXT-docs-mechanics.
-- Set the 28 built groups on the live roster to review.
-- Queue P08, P11 and P14 now, on the heads named in their briefs, and P09 when P08 hands off.
-- Read P11's and P14's dates at each merge. `deferred` keeps a row in the closeout's list, so P13 has to be cut into the round-13 roster before then.
+- After approval: append the 18 rows, R13-ONE-ENGINE and the edges above to the live roster, with R12-OWNER-POWER-SWITCH-ON-STOP added to P03, P04, P12, P13, P16 and P17. Set R12-OWNER-SPECIAL-CASE-AUDIT to done and take its edges off R12-TEXT-comments-production and R12-TEXT-docs-mechanics.
+- Set the built groups on the live roster to review, R12-SEAM-solver-objective and R12-SEAM-solver-tank-credit with them. Until then its own projection reads days later.
+- Name D2's final head, then queue P08 and P11 on it. Queue P09-SHORTFALL and P09 when P08 hands off.
+- At each merge read P09's and P11's dates and run the replay with `--live` and `--start` for the yardstick. `deferred` keeps a row in the closeout's list, so P13 and P14 have to be cut into the round-13 roster before then.
 
 ### Checks
 
-`plan_audit.py objective-check --write` over a scratch commit of this directory on main 381da76e: OBJECTIVE PASS, output in `OBJECTIVE-CHECK.txt`. `brief_lint.mjs` on the roster reads the same 11 errors before and after. No suite, `prepr`, mutation run or removal was run: this branch holds plan files only, and the figures of the removals are the judge's.
+`plan_audit.py objective-check --write` over a scratch commit of this directory on main 381da76e: OBJECTIVE PASS, output in `OBJECTIVE-CHECK.txt`. `brief_lint.mjs` on the roster reads 0 errors before and after. No suite, `prepr`, mutation run or removal was run: this branch holds plan files only, and the figures of the removals are the judge's.

@@ -90,7 +90,7 @@
    "stamp_every": 3
   },
   "durations_blob": "d6ece5958f6b8f3e720ae3cf6faba16574294176",
-  "roster_blob": "ad383c046e72a0664db5265cf652931ad4eb8c60",
+  "roster_blob": "6fd07dcb9ecc6e28a4492fa610209aa9040cb8d8",
   "roster_path": "dev/audit/rounds/round12/plan/r11/wave-r12-groups.json",
   "start": "2026-12-24T15:00:00Z"
  },
@@ -146,10 +146,10 @@
   "R12-SIMPLIFY-P07",
   "R12-SIMPLIFY-P08",
   "R12-SIMPLIFY-P09",
+  "R12-SIMPLIFY-P09-SHORTFALL",
   "R12-SIMPLIFY-P10",
   "R12-SIMPLIFY-P11",
   "R12-SIMPLIFY-P12",
-  "R12-SIMPLIFY-P14",
   "R12-SIMPLIFY-P15",
   "R12-SIMPLIFY-P16",
   "R12-SIMPLIFY-P17",
