@@ -59,7 +59,7 @@ expected scripts:
 051-Show-the-cloud-dispatcher-refusing-its-own-fixtures rc=0 seconds=16
 052-Show-the-cloud-relay-refusing-its-own-fixtures rc=0 seconds=240
 053-Show-the-obligations-ledger-refusing-its-own-fixtures rc=0 seconds=4
-054-Show-the-post-merge-record-line-refusing-its-own-fixtures NOT RUN YET
+054-Show-the-post-merge-record-line-refusing-its-own-fixtures rc=0 seconds=0
 055-Show-the-post-merge-bookkeeping-refusing-its-own-fixtures NOT RUN YET
 056-Show-the-roster-queue-runner-refusing-its-own-fixtures NOT RUN YET
 057-Show-the-owed-line-reader-refusing-a-stale-board-and-a-lapsed-acknowle NOT RUN YET
