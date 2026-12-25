@@ -1101,7 +1101,7 @@ _SP_LIFE = [
     ("result two steps late", None, True, 0, 30, True, 1),
     ("entry released in the solve", "shutdown", False, 0, None, True, 1),
     ("fixed mode in the solve", None, False, 0, None, True, 1),
-    ("request in the solve", None, True, 0, 0, True, 2),
+    ("request in the solve", None, True, 0, 0, True, 1),
     ("cancelled in the solve", "cancelled", False, 0, None, True, 1),
     ("experiment raises after the commit", "solve_failed", True, 1, 0, True, 1),
     ("cancelled after the commit", "cancelled", True, 0, 0, True, 1),
@@ -1244,7 +1244,7 @@ R.check("a release that raises leaves the old plan: nothing adopted or stamped, 
 
 
 def _sp_request(**flip):
-    """A run with a second request inside the first solve, then ``flip`` applied to the hub."""
+    """A run with a second request inside the solve, then ``flip`` applied to the hub; last, whether a refresh trails it."""
     inner = []
 
     async def during(pipeline, state):
@@ -1253,15 +1253,16 @@ def _sp_request(**flip):
 
     pipeline, calls, state, _ = _sp_rig(during=during)
     answer = _asyncio.run(pipeline.run_solve())
-    return answer, inner, state["solves"], calls.count("announce"), calls.count("fixed_mode")
+    trails = _fh_coordinator.solve_gate.take_trailing(pipeline.reads.gate())
+    return answer, inner, state["solves"], calls.count("announce"), calls.count("fixed_mode"), trails
 
 
-R.check("re-run: a request during the solve is recorded, then solved once more",
-        _sp_request() == (None, [None], 2, 4, 0), repr(_sp_request()))
-R.check("re-run: an entry released during the solve gets no second announce and no re-run",
-        _sp_request(released=True) == ("shutdown", [None], 1, 1, 0), repr(_sp_request(released=True)))
-R.check("re-run: a fixed mode set during the solve drops the re-run, and still announces",
-        _sp_request(mode="comfort") == (None, [None], 1, 2, 1), repr(_sp_request(mode="comfort")))
+R.check("request: one made during the solve is no second solve inside it; one refresh trails it",
+        _sp_request() == (None, [None], 1, 2, 0, True), repr(_sp_request()))
+R.check("request: an entry released during the solve gets no second announce",
+        _sp_request(released=True) == ("shutdown", [None], 1, 1, 0, True), repr(_sp_request(released=True)))
+R.check("request: a fixed mode set during the solve drops the request, and still announces",
+        _sp_request(mode="comfort") == (None, [None], 1, 2, 1, False), repr(_sp_request(mode="comfort")))
 
 
 async def _sp_raise(pipeline, state):

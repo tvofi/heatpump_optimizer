@@ -122,8 +122,7 @@ class SolvePipeline:
         """Solve once; ``None`` when it completed or was recorded behind a running one, else why not (#294)."""
         _LOGGER.info("Running heat pump optimization (predictive MPC)")
         if not solve_gate.begin_solve(self.reads.gate(), self.reads.mode()):
-            # #1754: a re-run is recorded; the in-flight solve's finally honours it.
-            _LOGGER.debug("An optimization is already in flight; recording a re-run")
+            _LOGGER.debug("An optimization is already in flight; one refresh follows it")  # #1754
             return None
         try:
             self.effects.announce()  # inside the try: a raising listener must still free the gate (#4360)
@@ -134,13 +133,9 @@ class SolvePipeline:
             self.effects.failed(err)
             return "solve_failed"
         finally:
-            rerun = solve_gate.end_solve(self.reads.gate())
+            solve_gate.end_solve(self.reads.gate(), self.reads.mode())
             if not self.reads.released():
                 self.effects.announce()
-                # #1754: a request during the solve re-runs it ONCE; skipped once the
-                # entry is released, dropped where a fixed mode superseded it (D1-s1-02).
-                if rerun and not solve_gate.mode_superseded(self.reads.gate(), self.reads.mode()):
-                    await self.run_solve()
 
     async def _plan_and_commit(self) -> str | None:
         # One clock reading: the anchor and the forecast grid derive from the same instant.

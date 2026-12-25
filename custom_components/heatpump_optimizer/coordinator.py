@@ -5298,6 +5298,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             await _best_effort_cycle_step(
                 self._async_watch_learning_drift, "Snapshot heartbeat skipped: %s")
 
+            _schedule_next_cycle(self, await solve_gate.async_what_if(solve_gate.gate_for(self), extras, functools.partial(_publish_uncycled, self), _best_effort_cycle_step, _interval_in_force(self)))
             self._pipeline.hub.schedule_next(utc_shift(dt_util.now(), timedelta(minutes=_interval_in_force(self))))
 
             return await _with_sensor_advisor(self, self._build_data_dict())
@@ -5597,13 +5598,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         self._file_lead_predictions(result, solve_now)
 
     async def _solve_tail(self, record: solve_record.SolveRecord) -> None:
-        """The next cycle's interval and the fit an experiment left, then the best-effort what-ifs (#1644)."""
+        """The next cycle's interval, the fit an experiment left, the what-ifs for later and the quiet period's learning (#1644)."""
         _schedule_next_cycle(self)
         self._adopt_system_identification()
-        await _best_effort_cycle_step(
-            functools.partial(self._maybe_run_fuse_advisor, record), "Fuse advisor skipped: %s")
-        await _best_effort_cycle_step(
-            functools.partial(self._maybe_refresh_price_tile, record), "Price tile skipped: %s")
+        # Run once the plan is out: the weekly fuse advisor (#3), else one price tile (T6 #39).
+        solve_gate.gate_for(self).extras = ((functools.partial(self._maybe_run_fuse_advisor, record), "Fuse advisor skipped: %s"),
+                                            (functools.partial(self._maybe_refresh_price_tile, record), "Price tile skipped: %s"))
         await _best_effort_cycle_step(
             self._record_quiet_comfort_period, "Quiet comfort learning skipped: %s")
 
