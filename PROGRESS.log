@@ -105,3 +105,4 @@
 1798223737 CKPT selftest step owed-line-reader rc=0 snapshot ff282548f010
 1798223744 CKPT selftest step topic-grammar rc=0 snapshot 363552118639
 1798223751 CKPT selftest step detached-launcher rc=0 snapshot 2040057f8ff4
+1798223758 CKPT selftest step delivery-row-writer rc=0 snapshot bf600fc3c3b3
