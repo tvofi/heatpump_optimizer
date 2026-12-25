@@ -8,31 +8,39 @@ The plan page draws a round's fix groups from the roster and plan.json, which
 exist only from the round's fifth phase. The phases file is where everything
 before and around them is recorded: one entry per phase of the playbook
 (`dev/audit/README.md`, "Running a round: the playbook" and "Round start"), in
-the order of `PHASES`. `plan_page.py` imports `section` and draws it above the
+the order of `PHASES`. `plan_page.py` imports `section` and draws it below the
 group lanes; `--html` draws the section alone as a page, for a round with no
 plan yet.
 
-The file (JSON):
+The file is JSON. At the top level:
 
-    {"round": 11, "as_of": ISO, "note": str?,
-     "phases": [{"phase": one of PHASES, "status": one of STATUSES,
-                 "waiting_on": str (iff status waiting),
-                 "started": ISO?, "finished": ISO?,
-                 "forecast": {"start_from": ISO, "start_to": ISO, "basis": str}?,
-                 "entry": str?, "exit": str?,
-                 "items": [{"name": str, "status": one of STATUSES,
-                            "waiting_on": str?, "detail": str?}]?}]}
+    {"round": 11, "as_of": ISO, "note": str?, "phases": [phase, ...]}.
 
-REFUSALS (`violations`; `--check` exits 1): a status outside `STATUSES`; a
-phase outside `PHASES`, repeated, or out of the playbook's order; `waiting`
-with no `waiting_on`; a date that is not ISO-8601 UTC; a `started` or
-`finished` date on a not-started phase; a `finished` date on a phase not done;
-a forecast with no `basis` (a date with no plan behind it); a text field
+Each phase is this object:
+
+    {"phase": one of PHASES, "status": one of STATUSES,
+     "waiting_on": str (required when status is waiting),
+     "started": ISO?, "finished": ISO?,
+     "forecast": {"start_from": ISO, "start_to": ISO, "basis": str}?,
+     "entry": str?, "exit": str?, "items": [item, ...]?}.
+
+Each item is this object:
+
+    {"name": str, "status": one of STATUSES, "waiting_on": str?, "detail": str?}
+
+REFUSALS (`violations`; `--check` exits 1). Refused: a status outside
+`STATUSES`. A phase outside `PHASES`, repeated, or out of the playbook's order.
+`waiting` with no `waiting_on`. A date that is not ISO-8601 UTC. A `started` or
+`finished` date on a not-started phase. A `finished` date on a phase not done.
+A forecast with no `basis` (a date with no plan behind it). A text field
 (`note`, a phase's `waiting_on`, `entry`, `exit`, an item's `name`, `waiting_on`,
-`detail`, a forecast's `basis`) that is not a string, and `items` that is not a
-list: a file `--check` accepts is a file `section` draws. A phase the file
+`detail`, a forecast's `basis`) that is not a string. `items` that is not a
+list. A file `--check` accepts is a file `section` draws. A phase the file
 does not list is drawn "not started" with dashes, never omitted; the page
-prints no date or count the file does not carry. An invalid file is drawn as
+prints no date or count the file does not carry, the axis ticks and one more
+exception apart. A
+`MODEL_TIMED` phase with no forecast that is not done shows the plan model's
+duration or "duration unmeasured". An invalid file is drawn as
 PHASES UNAVAILABLE with its first violation: the rest of the plan page stands.
 """
 
@@ -49,7 +57,7 @@ import tempfile
 from pathlib import Path
 
 # The playbook's order (dev/audit/README.md): round start holds the pickup,
-# the start evaluation and the finder-critical groups; fix waves are the
+# the start evaluation and the finder-critical groups. Fix waves are the
 # roster's group lanes (playbook phases 5 to 10); instrument triage is phase
 # 12b, opening about 24 h before closeout, ahead of closure.
 PHASES = (
@@ -193,7 +201,7 @@ def time_axis_ticks(t0: dt.datetime, span_s: float, lw: int, w: int,
     """`[(t, x, tx, anchor)]` for non-overlapping, unclipped time-axis ticks.
 
     Picks the smallest hour step whose spacing clears a 7-char `"Mon 16h"` label
-    plus `min_gap`; `anchor` flips to `"end"` at the right edge (and `"start"`
+    plus `min_gap`. `anchor` flips to `"end"` at the right edge (and `"start"`
     at the left edge when `centered`) so no tick clips outside `[0, w]` or
     collides with a y-axis label.
     """
@@ -258,9 +266,11 @@ def rows_of(doc: dict) -> list:
 def timeline(doc: dict, rows: list, axis: tuple | None = None) -> str:
     """The phases on a time axis. `axis` is the plan page's own `(start, end)`:
     the swimlanes' geometry, scale and ticks, so a phase lines up with the
-    group lanes under it, and a phase reaching past either end is cut there
-    and says so. With no axis, the file's own: its earliest date to its
-    latest. A running bar ends at `as_of`, a forecast is a dashed window, a
+    group lanes above it. A bar is cut at the axis ends, and only a started bar
+    cut at the left says so (`◂ since`): a cut at the right end prints nothing,
+    and a forecast wholly before the axis is clamped silently. With no axis,
+    the axis is the file's own: its earliest date to its latest. A running bar
+    ends at `as_of`, a forecast is a dashed window, a
     phase with no date says so in its row."""
     now = _t(doc["as_of"])
     if axis:
@@ -383,10 +393,10 @@ def _model_duration(r: dict, phase_hours: dict | None) -> str:
 def section(doc, bad: list | None = None, where: str = "", axis: tuple | None = None,
             phase_hours: dict | None = None) -> str:
     """The phases section for the plan page: a timeline and one row per phase,
-    the running phases' items under them. `bad` (from `violations`) draws the
+    the items of each phase not done under it. `bad` (from `violations`) draws the
     UNAVAILABLE section instead, naming the first refusal. `axis` is the plan
     page's `(start, end)`: given, the timeline is drawn on it (`timeline`),
-    and the fix-waves row points at the group lanes, which are that phase."""
+    and the note over it points at the group lanes, the fix-waves phase."""
     e = html.escape
     if bad:
         return (f'<section>\n  <h2>Round phases</h2>\n  <p><b>PHASES UNAVAILABLE — '
@@ -415,7 +425,7 @@ def section(doc, bad: list | None = None, where: str = "", axis: tuple | None = 
             f'({e(where)}); the phases are the playbook\'s, in its order (<code>dev/audit/README.md</code>). '
             'A phase the file does not list is drawn not started. A dash is a date the file does not '
             'carry, never a guess; a dashed outline is a forecast window with its basis.'
-            + (' The fix waves are the group lanes below, on the same time axis; the stamps are the '
+            + (' The fix waves are the group lanes above, on the same time axis; the stamps are the '
                'planned-stamps table.' if axis else '') + '</p>\n'
             f'  <div class="scroll">{timeline(doc, rows, axis)}</div>\n'
             '  <div class="scroll"><table><thead><tr><th>Phase</th><th>Status</th>'
@@ -514,7 +524,8 @@ def fixture_checks(check) -> None:
     bad = section(None, ["X: unknown status"], "f.json")
     check("phases: an invalid file draws PHASES UNAVAILABLE, no table, no date",
           "PHASES UNAVAILABLE" in bad and "<table" not in bad and "X: unknown status" in bad, bad)
-    # On the plan page's axis: cut at its ends, and saying so.
+    # On the plan page's axis: cut at its ends. A left cut says so; a right
+    # cut says nothing.
     t = dt.datetime
     cut = timeline(doc, rows_of(doc), (t(2026, 1, 1, 12), t(2026, 1, 6, 0)))
     check("phases: on an axis starting inside a phase, the bar is cut and names its start",
@@ -565,7 +576,7 @@ def _nodes(x, path=()):
 def _census(check) -> None:
     """A file `violations` accepts is a file `section` draws: every node of a
     fully populated file, each replaced by each junk value, either earns a
-    violation or draws -- on the plan page's axis and without one -- and
+    violation or draws, on the plan page's axis and without one. Also,
     `violations` itself never raises. The nodes come from the file, not from a
     list of field names, so a field the section starts reading is covered by
     being in the fixture."""
