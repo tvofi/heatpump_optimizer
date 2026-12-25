@@ -1699,6 +1699,7 @@ from heatpump_optimizer import heat_curve as _bd_curve  # noqa: E402
 from heatpump_optimizer import off_restore as _bd_kept  # noqa: E402
 from heatpump_optimizer import plan_rows as _bd_plan  # noqa: E402
 from heatpump_optimizer import room_history as _bd_history  # noqa: E402
+from heatpump_optimizer import sensor as _bd_sensor  # noqa: E402
 from heatpump_optimizer import sysid as _bd_sysid  # noqa: E402
 from heatpump_optimizer import thermal_model as _bd_tm  # noqa: E402
 from harness import FakeEntry as _BlEntry  # noqa: E402
@@ -1708,6 +1709,9 @@ _bd_groups = _bd_tm.ThermalParameters(zone_groups=(_br_slab, _br_rads), mixing_v
 _bd_single = _bd_tm.ThermalParameters(internal_gains=0.2)
 
 _br_table("a plan with no horizon has no rows", _bd_plan.space_forecast, (({},), []))
+_br_table("the next slot is the second where the first opens the plan, the first where it does not, and none where no other follows",
+          lambda opens, count: _bd_sensor._next_slot_start({"t": [opens, "b"]}, [{"start": s} for s in ("a", "c")][:count]),
+          (("a", 2), "c"), (("z", 2), "a"), (("a", 1), None), (("z", 1), "a"), (("z", 0), None))
 _br_table("rooms no one has called for have no pairs", lambda: _bd_history.correlations({}).shape, ((), (0, 0)))
 _br_table("a house of groups is held at rest by every group's own balance, and one of one zone by the house's",
           lambda params: _bd_sysid._held_equilibrium(_bd_tm.ThermalModel(params), 21.0, 0.0)[0].zone_temperatures is None, ((_bd_groups,), False), ((_bd_single,), True))
@@ -1774,9 +1778,17 @@ _br_table("a plan too cold is told from the floor and the rooms, and nothing is 
           (({"min_temperature": None, "horizon": {"t": ["now"], "room": [18.0], "space_reason": [""]}},), None), (({"min_temperature": 20.0},), None), (({"min_temperature": 20.0, "horizon": {}},), {}))
 _br_table("groups' losses anchor on their own sum, two floors' on the lower one at its ratio", lambda params: round(_bl_fl.house_heat_loss_anchor(params, 2.0), 6),
           ((_br_replace(_bd_groups, two_zone_enabled=True, upper_floor_heat_loss=0.3, lower_floor_heat_loss=0.1),), 0.4), ((_br_replace(_br_two, upper_floor_heat_loss=0.3),), 0.44))
+
+
+def _bl_moved_losses(*now):
+    """The level's count and the ratio of a zone whose losses are now ``now``; the solver of the new set finds its ratio out of bounds."""
+    with _BrSwap(_bl_fl, reanchor_zone_losses=lambda *_a, **_k: (1.0, (1.0,), False, frozenset({0}))):
+        got = _bl_fl.reanchor_zones((1.0, 40), {"r": (1.5, 30)}, (0.2, [0.1]), now, False)
+    return got and (got[0][1], got[1])
+
+
 _br_table("a zone's ratio stands while the losses it was learned against do, and one the new losses cannot express is reset with its count",
-          lambda *now: (lambda got: got and (got[0][1], got[1]))(_bl_fl.reanchor_zones((1.0, 40), {"r": (1.5, 30)}, (0.2, [0.1]), now, False)),
-          ((0.2, [0.1]), None), ((0.2, [0.01]), (40, {"r": (1.0, 0)})))
+          _bl_moved_losses, ((0.2, [0.1]), None), ((0.2, [0.01]), (40, {"r": (1.0, 0)})))
 
 from heatpump_optimizer import plan_rows as _bl_pr, room_history as _bl_rh, sensor as _bl_se  # noqa: E402
 from heatpump_optimizer import store as _bl_st, sysid as _bl_sy, zone_groups as _bl_zg  # noqa: E402
