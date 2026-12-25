@@ -54,3 +54,4 @@
 1798220682 CKPT selftest step push-script-decisions rc=0 snapshot 946f45f1bb09
 1798220799 CKPT selftest step app-push rc=0 snapshot 0ccf8d24db6d
 1798220803 HB waits for done-selftests
+1798220902 CKPT selftest step app-approval rc=0 snapshot 2023a6ac14a3
