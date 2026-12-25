@@ -3,11 +3,11 @@
 head=ff89bc1165cafd48c54dc1a6c671b9c6b1c30ed0
 main=6f2a57ea021bb4e11cbdec687351f96efcf7078d
 shard=4/7
-state=partial
+state=complete
 written=15
 survivors=0
 
-18 site(s): 17 killed, 1 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 135 min on 4 workers.
+18 site(s): 17 killed, 1 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 136 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/coordinator.py:9363 GUARD_OFF -- killed by tests/guard_pins.py: R11-SEAM-cycle-reporting-p2 ab918806 zero-energy interval books no ledger line
 pinned   custom_components/heatpump_optimizer/grid_fee.py:424 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
@@ -26,9 +26,7 @@ pinned   custom_components/heatpump_optimizer/scenario_savings.py:619 CMP_BOUND 
 pinned   custom_components/heatpump_optimizer/scenario_savings.py:634 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/slot_drivers.py:55 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/slot_drivers.py:100 CMP_BOUND -- killed by tests/guard_pins.py: R11-D3-PINS-solver 000221f3 preheat_weather tie
-OPEN custom_components/heatpump_optimizer/ledger.py:301 BOOLOP -- table's own verdict: killed by tests/features_surface.py; crash: {'tests/features_surface.py': "AttributeError: 'str' object has no attribute '_ledger'", 'tests/features_cycle.py': "UnboundLocalError: cannot access local variable 'known' where it is not associated with a value", 'tests/features_dhw.py': "UnboundLocalError: cannot access local variable 'known' where it is not associated with a value", 'tests/boost_drift_replay.py': "UnboundLocalError: cannot access local variable 'known' where it is not associated with a value", 'tests/features.py': "UnboundLocalError: cannot access local variable 'known' where it is not associated with a value", 'tests/features_plan.py': "UnboundLocalError: cannot access local variable 'known' where it is not associated with a value"}; time limit: none; cannot judge: ['tests/entities.py', 'tests/stress.py']; not run: 1 
+OPEN custom_components/heatpump_optimizer/ledger.py:301 BOOLOP -- table's own verdict: killed by tests/features_surface.py; crash: {'tests/features_surface.py': "AttributeError: 'str' object has no attribute '_ledger'", 'tests/features_cycle.py': "UnboundLocalError: cannot access local variable 'known' where it is not associated with a value", 'tests/features_dhw.py': "UnboundLocalError: cannot access local variable 'known' where it is not associated with a value", 'tests/boost_drift_replay.py': "UnboundLocalError: cannot access local variable 'known' where it is not associated with a value", 'tests/features.py': "UnboundLocalError: cannot access local variable 'known' where it is not associated with a value", 'tests/features_plan.py': "UnboundLocalError: cannot access local variable 'known' where it is not associated with a value"}; time limit: none; cannot judge: ['tests/entities.py', 'tests/stress.py']; not run: 0 
 UNCHANGED RUN RED tests/entities.py: a3:roster  [1 registered, 84 in the committed collect() roster; missing=['binary_sensor.heat_pump_optimizer_away_mode', 'binary_sensor.heat_pump_optimizer_external_heat_source', 'binary_sensor.heat_pu
 UNCHANGED RUN RED tests/stress.py: no scenario exceeds its own recorded cost by the budget factor  [winter/tariff+cycle at 266.0x its reference vs its own budget 207.3x (recorded 69.1x x 3); confirmed at median 243.9x over 3 re-solves 
-
-still running: custom_components/heatpump_optimizer/ledger.py:301 BOOLOP tests/harness_headers.py for 2 min
 VERDICT: INCOMPLETE

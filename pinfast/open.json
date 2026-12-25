@@ -23,6 +23,7 @@
     "tests/features_model.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
+    "tests/harness_headers.py",
     "tests/manual_plan.py",
     "tests/optimality.py",
     "tests/plan_view.py",
@@ -47,9 +48,7 @@
    ],
    "why": "",
    "table_says": "killed by tests/features_surface.py",
-   "not_run": [
-    "tests/harness_headers.py"
-   ]
+   "not_run": []
   }
  ],
  "survivors": [],
