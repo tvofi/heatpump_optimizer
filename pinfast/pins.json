@@ -9,6 +9,11 @@
     "old": "        undershoot, overshoot = np.maximum(0, temp_min_bounds - room_t), np.maximum(0, room_t - temp_max_bounds)",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`undershoot, overshoot = (0), np.maximum(0, room_t - temp_max_bounds)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=17. Each of the 2 sites under this anchor was killed."
   },
+  "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._deferred_energy_cost GUARD_OFF 5824f07c": {
+    "killed_by": "tests/features_model.py",
+    "old": "            elif cop_at(max(ends)) != cop:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`elif False:`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
   "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._pv_surplus_list GUARD_OFF df43b236": {
     "killed_by": "tests/guard_pins.py",
     "old": "        if self._pv_surplus is None or not np.any(self._pv_surplus > 1e-6):",
