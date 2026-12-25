@@ -11,7 +11,7 @@ GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/entities.py rc=1 (2141 s, l
 python3 tests/closure.py selftest rc=0 (4 s, logs/003.log)
 self-test launch rc=0 (0 s, logs/004.log)
 self-test app-push rc=0 (65 s, logs/005.log)
-self-test ci-predictor: NOT RUN to its end yet: running for 3 min, last line: no output yet
+self-test ci-predictor rc=0 (281 s, logs/006.log)
 self-test ci-prelude: NOT RUN
 self-test cloud-relay: NOT RUN
 self-test critical-path-and-flow: NOT RUN
