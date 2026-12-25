@@ -3,3 +3,4 @@
 1798186463 CKPT setup: unshallow fetch running in background snapshot 8f333702281e
 1798186518 CKPT batch D1: setup venv (pinned, hash-checked) running detached; nine commands follow snapshot 2c783ea4acb1
 1798186689 CKPT batch D1: launch denied by permission classifier; NOT RUN result published snapshot 5e31e900f4b6
+1798186693 DONE batch D1 NOT RUN: driver launch denied, owner approval needed
