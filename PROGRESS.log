@@ -2,3 +2,4 @@
 1798240440 CKPT INIT: ciproxy-4924 rest-steps box claimed; whole.py fetched, plan.txt being written snapshot 69e482e5e6e5
 1798240462 HB alive
 1798240465 HB waits for done-ciproxy-4924
+1798240738 HB waits for done-ciproxy-4924
