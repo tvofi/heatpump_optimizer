@@ -10,6 +10,7 @@
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/config_flow_steps.py",
+    "tests/cycle_lane.py",
     "tests/debug_collect.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -36,7 +37,6 @@
    "not_run": [
     "tests/arch_score_head.py",
     "tests/class_ratchet.py",
-    "tests/cycle_lane.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/env_drift.py",
