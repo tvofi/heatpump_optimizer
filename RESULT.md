@@ -7,7 +7,7 @@ tree=5e113dd9801d3e33656f6b8a70be9ce15b9380e0
 Planned commands (in run order), each with its rc or NOT RUN:
 tests/plan_view.py rc=0 seconds=3
 tests/card_browser.mjs rc=0 seconds=357
-tests/card.mjs NOT RUN
+tests/card.mjs rc=0 seconds=202
 tests/card_drift.mjs NOT RUN
 tests/frontend.py NOT RUN
 tests/layout.py NOT RUN
@@ -26,4 +26,5 @@ tests/wood_advisor.py NOT RUN
 Per-script results:
 tests/plan_view.py rc=0 seconds=3
 tests/card_browser.mjs rc=0 seconds=357
+tests/card.mjs rc=0 seconds=202
 
