@@ -1,0 +1,16 @@
+none: red NOTHING
+winner only is committed: red _pin_ends_reach_commit False
+ends also without a start cost: red _pin_ends_reach_commit False
+ends unsorted: red _pin_ends_kept False
+ends not made unique: red _pin_ends_kept False
+non-finite end kept: red _pin_ends_kept False
+only the first end's run plans: red _pin_ends_committed False
+only the first end's projection: red NOTHING
+fallback projects the last end: red _pin_ends_committed False
+space-only path commits the winner: red _pin_ends_reach_commit False
+stop-free descent at the cut bound: red _pin_ends_reach_commit False
+scored price smooth as well: red _mts_pin_descent_topk False
+descent on the scored sum: red _mts_pin_descent_topk False
+batch descent on the scored sum: red _mts_pin_descent_topk False
+day peaks on the scored sum: red _mts_pin_descent_topk False
+

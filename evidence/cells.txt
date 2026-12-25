@@ -1,0 +1,24 @@
+price0.9 price=0.9
+price1.1 price=1.1
+peak15 peak=15
+peak25 peak=25
+thr2.5 thr=2.5
+thr3.5 thr=3.5
+tank47 tank=47
+tank53 tank=53
+buffer35 buffer=35
+buffer45 buffer=45
+nocycle cell=cycling:0
+nocycle-price0.9 cell=cycling:0,price=0.9
+nocycle-price1.1 cell=cycling:0,price=1.1
+nocycle-peak15 cell=cycling:0,peak=15
+nocycle-peak25 cell=cycling:0,peak=25
+nocycle-thr2.5 cell=cycling:0,thr=2.5
+nocycle-tank47 cell=cycling:0,tank=47
+winter cell=season:winter
+winter-nocycle cell=season:winter+cycling:0
+cycle0.5 cell=cycling:0.5
+cycle2 cell=cycling:2
+base
+room20.5 room=20.5
+room21.5 room=21.5
