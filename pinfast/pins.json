@@ -29,6 +29,11 @@
     "old": "    return [e for e in stored if isinstance(e, str) and e] if isinstance(stored, list) else current",
     "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return [e for e in stored if isinstance(e, str) or e] if isinstance(stored, list) else current`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/duty_switch.py:learned_payload BOOLOP c06313a5": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "    return rec.learner.stored_record() if rec.loaded and not rec.store.keeps_document() else None",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return rec.learner.stored_record() if rec.loaded or not rec.store.keeps_document() else None`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/external_heat.py:ExternalHeatDetector._collect_evidence RETURN_DEL eed2172a": {
     "killed_by": "tests/typing_ruler.py",
     "old": "        return evidence, undecided",
@@ -38,6 +43,16 @@
     "killed_by": "tests/features_inputs.py",
     "old": "        if self.measured_power_kw is not None:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=10."
+  },
+  "custom_components/heatpump_optimizer/fabric_learning.py:learned_zone_temperature RETURN_DEL 8c5cff24": {
+    "killed_by": "tests/features_surface.py",
+    "old": "        return float(np.dot(air, used) / sum(used)) if sum(used) > 0.0 else float(\"nan\")",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=13."
+  },
+  "custom_components/heatpump_optimizer/fd_gradient.py:run_once GUARD_OFF fd548b55": {
+    "killed_by": "tests/features_surface.py",
+    "old": "    if isinstance(func, partial):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
   },
   "custom_components/heatpump_optimizer/heat_curve.py:publish_ecl110_topics GUARD_OFF 708af5a7": {
     "killed_by": "tests/features_actuation.py",
