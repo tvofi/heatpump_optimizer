@@ -75,6 +75,7 @@ INDEX_RE = re.compile(
     r"^- \[`(?P<name>[^`]+)`[^\]]*\]\((?P<target>instruments/[^)]+\.md)\) — ",
     re.M)
 ENTRY_RE = re.compile(r"^- `(?P<name>[^`]+)`", re.M)
+INTERPRETER_RE = re.compile(r"\b(?:python3|bash|sh|node)\Z")
 
 
 def self_testing(root: Path) -> list[str]:
@@ -196,6 +197,19 @@ def run_lines(workflow: str) -> list[str]:
     return [COMMENT_RE.sub("", x) for x in out]
 
 
+def hands_over(before: str) -> bool:
+    """Whether the path that follows `before` on a run line is what an interpreter is handed: the
+    words before it, read back over any option, end at one. Word by word, so no line is slow."""
+    if not before[-1:].isspace():
+        return False
+    for word in reversed(before.split()):
+        if INTERPRETER_RE.search(word):
+            return True
+        if len(word) < 2 or word[0] != "-":
+            return False
+    return False
+
+
 def wired(root: Path) -> tuple[set[str], set[str]]:
     """(files a run line invokes with `self-test` in the same command: after
     the path, before the next path or a `;`, `&` or `|`; files a run line
@@ -210,7 +224,7 @@ def wired(root: Path) -> tuple[set[str], set[str]]:
                 end = hits[k + 1].start() if k + 1 < len(hits) else len(line)
                 if re.match(r"[^;&|]*?\bself-test\b", line[m.end():end]):
                     tested.add(m.group(0))
-                if re.search(r"\b(?:python3|bash|sh|node)(?:\s+-\S+)*\s+$", line[:m.start()]):
+                if hands_over(line[:m.start()]):
                     started.add(m.group(0))
     return tested, started
 
