@@ -8,3 +8,4 @@
 1798189537 CKPT waiting on batch status report snapshot 6058d6f7ef11
 1798189765 CKPT push to result ref hangs; diagnosing snapshot 4d73dd8d4ea7
 1798189958 CKPT five scripts running locally; result ref push stalls after receive-pack advertisement snapshot 7b31d9129701
+1798190440 CKPT rolling/class_ratchet/arch_score still running locally snapshot 4ad08c198a0d
