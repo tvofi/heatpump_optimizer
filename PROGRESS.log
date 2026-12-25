@@ -5,3 +5,4 @@
 1798166086 INBOX acked through 1
 1798166236 CKPT STOP received: waiting for pinfast to publish its record snapshot 905c885035d5
 1798166272 DONE DONE ciproxy/pinfast-c-38f1c4ed-cyc head=38f1c4ed4c3965ea92d32c08443f5b5b69b72736 VERDICT INCOMPLETE: 84 killed, 17 open, pins written 76
+1798166277 DONE finished
