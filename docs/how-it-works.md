@@ -726,7 +726,7 @@ Everything here is inert until configured or until evidence exists:
   water, it also pauses while the rooms are warm, whatever is planned: from the
   top of the comfort band until any room is back at the day's highest target, so
   the heat stays in the tank. The plan is made both ways, with that pause and
-  without it, and the pump pauses only where the plan with it comes out lower:
+  without it, and a pause begins only where the plan with it comes out lower:
   heat that saves no bought heat would only come out later, into a day as warm.
   A wood tank in any layout but two tanks with a 4-way valve is not part of the
   plan, so there the pump pauses in idle slots only. It is forced on whenever any room is within 0.3 °C

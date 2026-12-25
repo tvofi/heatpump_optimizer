@@ -20,7 +20,7 @@ Two pumps, two very different risk profiles:
   and none removed: :func:`tank_stop` holds the pump while the rooms are
   warm, planned heat or not, and the heat stays in the tank. The plan is
   told where that stop will hold it (:meth:`PlannedStop.flow`), and the
-  stop holds only while the plan in force is lower with it than without.
+  stop begins only where the plan in force is lower with it than without.
 
 Every decision is a pure function; ``circulation`` actuates only on
 transitions, and only for entities the user explicitly configured.
@@ -253,9 +253,9 @@ def tank_stop(house: TankHouse, was: TankStop, now: datetime) -> TankStop:
     """The stop a proven tank adds to today's answer; it never starts the pump.
 
     It begins with the warmest zone at the top of its band and every zone over
-    the day's highest target. It holds while every zone is over that target
-    and the plan finds that the stand pays (``TankHouse.pays``): heat held back
-    that saves no bought heat only comes out later, into a day as warm.
+    the day's highest target, where the plan finds that the stand pays
+    (``TankHouse.pays``): heat held back that saves no bought heat only comes
+    out later, into a day as warm. It holds while every zone is over that target.
     :func:`_may_stand` ends it at once. Its other changes wait
     :data:`STOP_WAIT_S`. A stand of :data:`STAND_MAX_S` is broken for
     :data:`EXERCISE_S`. A clock set back leaves the age unknowable: no wait."""
@@ -264,7 +264,7 @@ def tank_stop(house: TankHouse, was: TankStop, now: datetime) -> TankStop:
     age_s = math.inf if was.since is None else utc_elapsed_seconds(now, was.since)
     if age_s < 0.0:
         age_s = math.inf
-    wanted = house.pays and _rooms_warm(house, was.begun)
+    wanted = (was.begun or house.pays) and _rooms_warm(house, was.begun)
     if was.exercising:
         return was if wanted and age_s < EXERCISE_S else TankStop(wanted, now)
     if wanted and was.holds:
@@ -292,9 +292,10 @@ class PlannedStop:
         return "wood" if params.two_tank_modelled else "buffer"
 
     def keeps(self, running: Any, still: Any, better: Callable[[Any, Any], Any]) -> bool:
-        """Whether the plan with the stand, ``still``, ships over ``running``, the lower by ``better``, whose
-        ties go to its first. A tie leaves the pump as it is now: a change would save nothing."""
-        return (better(still, running) if self.was.begun else better(running, still)) is still
+        """Whether the plan with the stand, ``still``, ships over ``running``: a stand begins only where it is
+        the lower by ``better``, whose ties go to its first. One that has begun stays in every later plan until
+        the rooms end it: the hot water planned since counts on the heat it keeps."""
+        return self.was.begun or better(running, still) is still
 
     def flow(self, h: Any, plan: Any) -> np.ndarray | None:
         """1 where the pump runs and 0 where :func:`tank_stop` holds it, per step of ``plan``'s

@@ -7496,9 +7496,9 @@ _ts_day = (_ts_after(24 * 60 - 1, True), _ts_after(24 * 60, True), _ts_after(9.9
 R.check("a stand of 24 h is broken for 10 minutes and goes on while the rooms stay warm",
         _ts_day == ((True, False, "kept"), (False, True, "changed"), (False, True, "kept"), (True, False, "changed"),
                     (False, True, "kept"), (True, False, "changed"), (False, False, "changed"), (False, False, "changed")), f"{_ts_day}")
-_ts_idle = [_ts_after(m, h, x, pays=False) for m, h, x in ((99, False, False), (29.9, True, False), (30, True, False), (5, False, True))]
-R.check("a stand that the plan is no lower with never begins, and one that holds or is exercised ends by the ordinary wait",
-        _ts_idle == [(False, False, "kept"), (True, False, "kept"), (False, False, "changed"), (False, False, "changed")], f"{_ts_idle}")
+_ts_idle = [_ts_after(m, h, x, pays=False) for m, h, x in ((99, False, False), (99, True, False), (5, False, True))]
+R.check("a stand that the plan is no lower with never begins, and one that has begun or is exercised stays until the rooms end it",
+        _ts_idle == [(False, False, "kept"), (True, False, "kept"), (False, True, "kept")], f"{_ts_idle}")
 R.check("a clock set back leaves the age unknowable: no wait is counted from it",
         (_ts_after(-60, False), _ts_after(-60, True, **_ts_cool)) == ((True, False, "changed"), (False, False, "changed"))
         and _ts_after(0, False) == (False, False, "kept"), f"{_ts_after(-60, False)}")
@@ -7946,9 +7946,10 @@ R.check("a refused stand leaves what the shipped plan's own solve left: the repo
         (_tp_cold_told.left_by, _tp_told.left_by, _tp_cold.left_by) == (1, 2, 1), str((_tp_cold_told.left_by, _tp_told.left_by)))
 _tp_calls = len(_tp_asked)
 _tp_ties = [_tp_solve(lambda h, plan: np.ones(h.n_steps), begun=b) for b in (False, True)]
-R.check("a tie leaves the pump as it is: no stand begins that saves nothing, and none ends that costs nothing",
+R.check("no stand begins on a tie, which saves nothing; one that has begun stays on it",
         [t.pump_stands for t in _tp_ties] == [False, True] and _tp_ties[0].objective_value == _tp_ties[1].objective_value, str([t.objective_value for t in _tp_ties]))
-R.check("a stand that holds ends where the plan is lower with the water moving", not _tp_solve(lambda h, plan: np.zeros(h.n_steps), 20.0, begun=True).pump_stands)
+R.check("a stand that has begun stays in a plan that ranks lower without it: what was planned since counts on its heat",
+        _tp_solve(lambda h, plan: np.zeros(h.n_steps), 20.0, begun=True).pump_stands)
 R.check("a stand's exercise run is part of it", [_ts_ps.TankStop(h, None, x).begun for h, x in ((False, False), (True, False), (False, True))] == [False, True, True])
 R.check("null control: a plan with no stand in it ships as it was, and one pinned by hand is not asked",
         _tp_solve(lambda h, plan: None).power_schedule == _tp_today.power_schedule
