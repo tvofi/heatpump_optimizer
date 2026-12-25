@@ -193,3 +193,4 @@
 1798226853 CKPT selftest step dev-controls rc=0 snapshot c89eae77b140
 1798226871 CKPT selftest step seat-controls rc=0 snapshot 1171d5f697bc
 1798226872 HB waits for done-selftests
+1798226879 CKPT selftest step mutant-driver-anchors rc=0 snapshot ba0bd384ada6
