@@ -12,5 +12,6 @@ tests/features_inputs.py	rc=0	46s
 tests/features_model.py	rc=0	124s
 tests/features_plan.py	rc=1	727s
 tests/features_surface.py	rc=0	96s
+tests/entities.py	rc=1	1397s
 
 ## Failing lines (FAIL) with 3 lines after
