@@ -47,3 +47,4 @@
 1798220554 CKPT selftest step d14-gh-inputs rc=0 snapshot d839a627e8df
 1798220562 CKPT selftest step early-red-replay rc=0 snapshot 3ca7b963fc52
 1798220620 CKPT selftest step loop-ledger rc=0 snapshot 16f4870a6402
+1798220649 CKPT selftest step field-coverage rc=0 snapshot bba1d5b013c6
