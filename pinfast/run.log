@@ -54,3 +54,4 @@
 19:01:22 unchanged tests/manual_plan.py: rc=0 failed=0 17s traced
 19:02:36 harmless comment under tests/features_cycle.py: LIVES 4s
 19:02:36 crash only custom_components/heatpump_optimizer/coordinator.py:7813 GUARD_OFF under tests/features_cycle.py: TypeError: unsupported operand type(s) for *: 'NoneType' and 'int'
+19:02:39 KILLED custom_components/heatpump_optimizer/coordinator.py:5569 RETURN_DEL by tests/features_cycle.py (2s): the life table: answer, plan, failures, cut step, gate and solves of nine solve lives

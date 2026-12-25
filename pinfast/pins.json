@@ -1,1 +1,7 @@
-{}
+{
+  "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator.async_run_optimization RETURN_DEL 4b04735e": {
+    "killed_by": "tests/features_cycle.py",
+    "old": "        return await self._pipeline.run_solve()",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=2."
+  }
+}
