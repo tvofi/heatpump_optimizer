@@ -80,3 +80,4 @@
 04:38:27 harmless comment under tests/features_surface.py: LIVES 137s
 04:38:27 crash only custom_components/heatpump_optimizer/optimizer.py:3423 CLAMP_DROP under tests/features_surface.py: TypeError: object of type 'float' has no len()
 04:38:39 KILLED custom_components/heatpump_optimizer/optimizer.py:6199 GUARD_OFF by tests/features_model.py (38s): flat-price 1z valved: the settlement prices a tank charge at the COP of each kelvin it spans
+04:39:05 KILLED custom_components/heatpump_optimizer/optimizer.py:6425 GUARD_OFF by tests/features_model.py (38s): flat-price 1z valved (carnot=True): stored heat is credited near the COP it was charged at
