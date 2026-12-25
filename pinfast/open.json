@@ -8,7 +8,10 @@
     "tests/features_surface.py"
    ],
    "crash": {
-    "tests/features_actuation.py": "ValueError: cannot reshape array of size 1 into shape (2,96)"
+    "tests/features_actuation.py": "ValueError: cannot reshape array of size 1 into shape (2,96)",
+    "tests/features_model.py": "ValueError: cannot reshape array of size 1 into shape (2,96)",
+    "tests/validate.py": "ValueError: cannot reshape array of size 1 into shape (2,96)",
+    "tests/features_dhw.py": "ValueError: cannot reshape array of size 1 into shape (2,96)"
    },
    "timed_out": [],
    "cannot_judge": [
@@ -33,9 +36,7 @@
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_cycle.py",
-    "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
@@ -47,7 +48,6 @@
     "tests/stress.py",
     "tests/structure.py",
     "tests/typing_ruler.py",
-    "tests/validate.py",
     "tests/wood_advisor.py"
    ]
   },
@@ -107,6 +107,7 @@
    "new": "end = (start + WALK_STEPS)",
    "passed": [
     "tests/features_dhw.py",
+    "tests/features_model.py",
     "tests/guard_pins.py",
     "tests/manual_plan.py"
    ],
@@ -136,7 +137,6 @@
     "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
@@ -446,6 +446,7 @@
    "anchor": "custom_components/heatpump_optimizer/notifier.py:_comfort GUARD_OFF 23c39a0d",
    "new": "if False:",
    "passed": [
+    "tests/features_actuation.py",
     "tests/features_surface.py"
    ],
    "crash": {},
@@ -464,7 +465,6 @@
     "tests/doc_claims.py",
     "tests/env_drift.py",
     "tests/features.py",
-    "tests/features_actuation.py",
     "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
@@ -628,7 +628,9 @@
    "anchor": "custom_components/heatpump_optimizer/optimizer.py:_held_at_limit CLAMP_DROP fcf75983",
    "new": "cop = (opt.model.marginal_cop(float(h.outdoor_temps[k]), \"dhw\", float(tank[k]), step_humidity(h.humidity, k)))",
    "passed": [
-    "tests/features_dhw.py"
+    "tests/features_dhw.py",
+    "tests/features_inputs.py",
+    "tests/features_surface.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -655,10 +657,8 @@
     "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
-    "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/harness_headers.py",

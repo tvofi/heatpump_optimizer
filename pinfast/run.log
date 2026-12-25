@@ -116,3 +116,7 @@
 05:47:50 crash only custom_components/heatpump_optimizer/batchmath.py:74 CLAMP_DROP under tests/features_actuation.py: ValueError: cannot reshape array of size 1 into shape (2,96)
 05:49:13 harmless comment under tests/features_surface.py: LIVES 76s
 05:49:13 KILLED custom_components/heatpump_optimizer/fabric_learning.py:182 GUARD_OFF by tests/features_surface.py (81s): rooms that call apart: every ratio within 0.05 and the level within 0.04 after four days, on radiators, slabs and both; eight groups: every ratio within 0.05 af
+05:51:12 harmless comment under tests/features_model.py: LIVES 114s
+05:51:12 crash only custom_components/heatpump_optimizer/batchmath.py:74 CLAMP_DROP under tests/features_model.py: ValueError: cannot reshape array of size 1 into shape (2,96)
+05:51:14 crash only custom_components/heatpump_optimizer/batchmath.py:74 CLAMP_DROP under tests/validate.py: ValueError: cannot reshape array of size 1 into shape (2,96)
+05:51:16 crash only custom_components/heatpump_optimizer/batchmath.py:74 CLAMP_DROP under tests/features_dhw.py: ValueError: cannot reshape array of size 1 into shape (2,96)
