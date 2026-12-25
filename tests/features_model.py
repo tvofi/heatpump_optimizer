@@ -1796,6 +1796,7 @@ _TR_DRIVERS = {
             _tr_tm_model(r), _tr_combi[r], _tr_combi[r].rating_max_temp, 3.0, 0.0, -5.0, dt_hours=0.25), "more"),
     ("thermal_model", "combi_space_net_kw"): (
         lambda r: _tr_tm.combi_space_net_kw(_tr_combi[r], [50.0, 50.0], [0.0], 0.25)[0], "more"),
+    ("thermal_model", "_space_net_kw"): (lambda r: _tr_tm._space_net_kw(_tr_combi[r], 50.0, 50.0, 0.0, 0.25), "more"),
     ("valve_store", "combi_net_floored_kw"): (
         lambda r: _tr_vs.combi_net_floored_kw(_tr_combi[r], 45.0, -100.0, 0.25), "less"),
     ("valve_store", "single_valve_rates"): (
@@ -1986,6 +1987,7 @@ _TR_FOLLOWS = {
     ("thermal_model", "ThermalParameters.buffer_room_temp"),
     ("thermal_model", "combi_dhw_net_kw"),
     ("thermal_model", "combi_space_net_kw"),
+    ("thermal_model", "_space_net_kw"),
     ("valve_store", "combi_net_floored_kw"),
     ("valve_store", "single_valve_rates"),
     ("valve_store", "valve_charge_demand"),
@@ -2038,7 +2040,7 @@ for _tr_path in sorted(_TR_PKG.glob("*.py")):
     _tr_bwalk(ast.parse(_tr_path.read_text()), ())
 _tr_buf_readers -= {("thermal_model", "dhw_store_of"), ("coordinator", "_live_sensor_fields"), _TR_LOSS_LAW}
 R.check("the probe-following readers are the AST's readers of buffer_room_temp, plus the combi store that is the buffer",
-        _tr_buf_readers | {("thermal_model", "combi_space_net_kw"), ("thermal_model", "combi_dhw_net_kw"),
+        _tr_buf_readers | {("thermal_model", "combi_space_net_kw"), ("thermal_model", "_space_net_kw"), ("thermal_model", "combi_dhw_net_kw"),
                            ("valve_store", "combi_net_floored_kw")} == _TR_FOLLOWS,
         f"{sorted(_tr_buf_readers ^ _TR_FOLLOWS)}")
 _tr_stores = [(_tr_tm.dhw_store_of(_tr_params(_TR_PROBE8, **f)).ambient_c) for f in
@@ -9138,11 +9140,14 @@ _pf_user = {}
 for _pf_z in (False, True):
     for _pf_top in (50.0, 60.0):
         _pf_m = _pf_tm.ThermalModel(_pf_plant("pump outlet 55 C", two_zone_enabled=_pf_z, buffer_max_temp=70.0, pump_max_outlet_c=None,
-                                              dhw_enabled=True, dhw_combi_tank_enabled=True, dhw_setpoint=_pf_top))
+                                              dhw_enabled=True, dhw_combi_tank_enabled=True, dhw_setpoint=_pf_top,
+                                              dhw_min_temp=45.0, dhw_inlet_temp=10.0, combi_dhw_effectiveness=0.85))
         _pf_user[_pf_z, _pf_top] = round(float(np.max(_pf_m.simulate_trajectory(
             _pf_state(40.0), np.full(_PF_N, 4.0), _pf_tm.WeatherSeries(outdoor_temps=np.full(_PF_N, 0.0)))[4])), 6)
-R.check("a combi store with no outlet entered is charged by the pump to the user's hot-water limit and no further",
-        _pf_user == {(z, top): top for z in (False, True) for top in (50.0, 60.0)}, f"{_pf_user}")
+R.check("a combi store with no outlet entered is charged by the pump to the user's hot-water limit, or to what 45 °C at the "
+        "tap takes of it where that is higher, and no further",
+        _pf_user == {(z, top): max(top, round(10.0 + (45.0 - 10.0) / 0.85, 6)) for z in (False, True) for top in (50.0, 60.0)},
+        f"{_pf_user}")
 _pf_fire = {}
 for _pf_z in (False, True):
     _pf_m = _pf_tm.ThermalModel(_pf_plant("pump outlet 55 C", two_zone_enabled=_pf_z, buffer_max_temp=70.0))
