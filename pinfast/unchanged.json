@@ -17,6 +17,12 @@
   "seconds": 15.8,
   "harmless": "LIVES"
  },
+ "tests/boost_drift_replay.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 325.4,
+  "harmless": "not needed"
+ },
  "tests/boost_duration.py": {
   "rc": 0,
   "failed": 0,

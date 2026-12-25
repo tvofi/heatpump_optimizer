@@ -113,3 +113,4 @@
 11:25:33 harmless comment under tests/features_plan.py: LIVES 1045s
 11:25:33 crash only custom_components/heatpump_optimizer/freq_control.py:277 GUARD_OFF under tests/features_plan.py: TypeError: 'NoneType' object is not subscriptable
 11:27:25 KILLED custom_components/heatpump_optimizer/freq_control.py:280 RETURN_DEL by tests/features.py (254s): the recommendation is the LOWEST evidenced frequency that delivers
+11:32:51 unchanged tests/boost_drift_replay.py: rc=0 failed=0 325s
