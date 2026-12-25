@@ -21,7 +21,7 @@ self-test owner-only-launcher rc=0 (71 s, logs/012.log)
 self-test corpus-mirror rc=0 (90 s, logs/013.log)
 self-test owner-only-channel rc=0 (80 s, logs/014.log)
 self-test loop-ledger rc=0 (24 s, logs/015.log)
-self-test field-coverage: NOT RUN
+self-test field-coverage rc=0 (17 s, logs/016.log)
 self-test comment-poster: NOT RUN
 self-test push-script-decisions: NOT RUN
 self-test app-push: NOT RUN
