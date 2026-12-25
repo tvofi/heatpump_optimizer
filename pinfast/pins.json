@@ -29,6 +29,11 @@
     "old": "    held.cut_at = min(held.cut_at, now)  # the clock was set back: the off time starts again, never outlasting MIN_OFF",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`held.cut_at = (held.cut_at)  # the clock was set back: the off time starts again, never outlasting MIN_OFF`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2."
   },
+  "custom_components/heatpump_optimizer/fabric_learning.py:<module> CONST 7e415eaa": {
+    "killed_by": "tests/features_model.py",
+    "old": "HOUSE_LOSS_MIN_DELTA = 6.0",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CONST (`HOUSE_LOSS_MIN_DELTA = 12.0`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
   "custom_components/heatpump_optimizer/fabric_learning.py:JointGainsMoments.solve RETURN_DEL 54e46d5e": {
     "killed_by": "tests/typing_ruler.py",
     "old": "        return ua, (y + ua * x) * per, n",
