@@ -28,3 +28,4 @@
 1798192744 CKPT job 1 record running: self-tests-outside-seat and review-packet done, merge-train remains snapshot 317b631afa18
 1798192858 HB alive
 1798193105 CKPT job 1 record running: merge-train and head-readiness done, final steps remain snapshot c9f32ffb3452
+1798193367 CKPT job 1 published (0660d96b, read back). starting job 2 closures snapshot d535de406154
