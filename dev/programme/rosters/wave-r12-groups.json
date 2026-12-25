@@ -13978,6 +13978,68 @@
     "pr": null,
     "note": "plan r12 revision 18; overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-verify-strings, R12-TEXT-verify-comments, R12-TEXT-card, R12-TEXT-verify-card, R12-SIMPLIFY-P11, R12-SIMPLIFY-P14, R12-SIMPLIFY-P16): Plan revision 21 (0a305e1fa3): row added with its edges."
    }
+  },
+  {
+   "group": "R12-OWNER-COMBI-LAYERED-P0",
+   "lane": "CORE",
+   "kind": "fix",
+   "class": "production",
+   "severity": "high",
+   "size": "M",
+   "issues": [],
+   "fixes": [],
+   "findings": [],
+   "merged": {},
+   "classes": [],
+   "seam": "physical model",
+   "hot_files": [
+    "config_flow.py",
+    "const.py",
+    "thermal_model.py",
+    "coordinator.py",
+    "strings.json"
+   ],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "architect_note": "Part 0 of R12-OWNER-COMBI-LAYERED, as its design has it (design/r12-owner-combi-layered, sections 1 and 8; revision 2 at 64246a40 was sent back by design-verdict/r12-owner-combi-layered 8c37e181, revision 3 is being written). A combi store is planned as the ordinary hot-water tank plus the ordinary buffer tank: the migration of the stored settings, the question in setup in six languages, the seeding of a lone probe in tank_levels, the tank set-point sent to the pump, and one refusal (a store maximum below the hot-water set-point). The old combi code is dead and still present; the rest of the group deletes it. The seat starts when a design revision is approved, and builds that revision where it differs from this text; the orchestrator's rulings on revision 3 bind it: the lower zone's share of the coil is 0 until learned or measured, the set-point also stops at pump_max_outlet_c, and only houses the program plans as combi stores today are migrated. It takes a coordinator slot (tank_levels, the mains temperature). No edge on D2 by the design; if the approved revision edits a function of optimizer.py that D2 changes, the three D2 groups become `after` edges (the closing date for that order is in Revision 21). R12-NZONE-CONFIG-FLOW merges behind it. The advice text of the next release (handoff ref r12-combi-layered-p0-text) is a step of this row and merges first. The picture is not here: it is in R12-SIMPLIFY-P17. The arbiter fallback is a lost alternative of the design and is not built. Proof: section 7 of the design, a failing test first; a hand-made house with and without the new setting gives equal parameters. Shape: ADR-R12-055, ADR-R12-056.",
+   "effort": "medium",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "after": [],
+   "files": [
+    "custom_components/heatpump_optimizer/__init__.py",
+    "custom_components/heatpump_optimizer/const.py",
+    "custom_components/heatpump_optimizer/thermal_model.py",
+    "custom_components/heatpump_optimizer/coordinator.py",
+    "custom_components/heatpump_optimizer/config_flow.py",
+    "custom_components/heatpump_optimizer/strings.json",
+    "custom_components/heatpump_optimizer/translations/da.json",
+    "custom_components/heatpump_optimizer/translations/de.json",
+    "custom_components/heatpump_optimizer/translations/en.json",
+    "custom_components/heatpump_optimizer/translations/fi.json",
+    "custom_components/heatpump_optimizer/translations/nb.json",
+    "custom_components/heatpump_optimizer/translations/sv.json"
+   ],
+   "brief": "R12-OWNER-COMBI-LAYERED-P0 (plan/r12 revision 21). Part 0 of R12-OWNER-COMBI-LAYERED, as its design has it (design/r12-owner-combi-layered, sections 1 and 8; revision 2 at 64246a40 was sent back by design-verdict/r12-owner-combi-layered 8c37e181, revision 3 is being written). A combi store is planned as the ordinary hot-water tank plus the ordinary buffer tank: the migration of the stored settings, the question in setup in six languages, the seeding of a lone probe in tank_levels, the tank set-point sent to the pump, and one refusal (a store maximum below the hot-water set-point). The old combi code is dead and still present; the rest of the group deletes it. The seat starts when a design revision is approved, and builds that revision where it differs from this text; the orchestrator's rulings on revision 3 bind it: the lower zone's share of the coil is 0 until learned or measured, the set-point also stops at pump_max_outlet_c, and only houses the program plans as combi stores today are migrated. It takes a coordinator slot (tank_levels, the mains temperature). No edge on D2 by the design; if the approved revision edits a function of optimizer.py that D2 changes, the three D2 groups become `after` edges (the closing date for that order is in Revision 21). R12-NZONE-CONFIG-FLOW merges behind it. The advice text of the next release (handoff ref r12-combi-layered-p0-text) is a step of this row and merges first. The picture is not here: it is in R12-SIMPLIFY-P17. The arbiter fallback is a lost alternative of the design and is not built. Proof: section 7 of the design, a failing test first; a hand-made house with and without the new setting gives equal parameters. Shape: ADR-R12-055, ADR-R12-056. Rules: one rule for every supported house; no gate, threshold or branch that exists because one test row failed; no supported setup worse beyond the paired null; a row per setup of the combination matrix, or the reason it stays as today. The text and the comments the diff changes are written in the same pull request (ADR-R12-049). No stop date and no round 13: tvofi, 2026-12-25.",
+   "source": "user",
+   "wave": 12,
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "commit": null,
+    "last_step": null,
+    "next_step": "dispatch fixer.md",
+    "pr": null,
+    "note": "plan r12 revision 21; overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-verify-strings, R12-TEXT-verify-comments, R12-MOVE-M8-LEARNER-STATE, R12-SIMPLIFY-P11, R12-SIMPLIFY-P14, R12-OWNER-EMITTER-P2): Plan revision 21 (0a305e1fa3): row added with its edges."
+   }
   }
  ]
 }
