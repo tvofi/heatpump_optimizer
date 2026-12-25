@@ -75,3 +75,5 @@
 05:46:05 KILLED custom_components/heatpump_optimizer/optimizer.py:5305 CMP_BOUND by tests/guard_pins.py (25s): R11-D3-PINS-solver 56de38e4 1e-9 kW refusal not tightened
 05:46:27 KILLED custom_components/heatpump_optimizer/pump_schedule.py:132 GUARD_OFF by tests/guard_pins.py (24s): R11-D3-PINS-actuation srr-holiday rails read the holiday setback floor; R11-D3-PINS-actuation srr-away rails read the away setback floor; R11-D3-PINS-actuation 
 05:46:27 KILLED custom_components/heatpump_optimizer/thermal_model.py:695 GUARD_OFF by tests/guard_pins.py (23s): a zero or sub-microsecond step keeps the buffer-ceiling cap finite and below the ceiling (D3-wave-c5e678a5d1812e40)
+05:47:23 harmless comment under tests/block_duty.py: LIVES 26s
+05:47:23 KILLED custom_components/heatpump_optimizer/thermal_model.py:956 GUARD_OFF by tests/block_duty.py (23s): a charge limit below the entity's minimum writes the entity's minimum, never a value it refuses; with no charge under way the planner drops a step-0 hot water r
