@@ -3487,9 +3487,9 @@ class ThermalModel:
         q_solar = self.compute_solar_gain(solar_radiation) if _q_solar is None else _q_solar
 
         if not throttled and measured_heat_kw is None and electrical_power:  # a pump at rest has nothing to refuse
-            ua, ceiling_c, *_ = limits or direct_limits(p, dt_hours)
+            bound = limits or direct_limits(p, dt_hours)
             self._step_buffer_refused = direct_excess_kw(
-                pump_heat_kw, state.slab_temperature, ua, ceiling_c, p.slab_thermal_mass, dt_hours)
+                pump_heat_kw, state.slab_temperature, bound.ua, bound.ceiling_c, p.slab_thermal_mass, dt_hours)
             pump_heat_kw -= self._step_buffer_refused
         thermal_power = pump_heat_kw + max(0.0, external_heat_kw)
 
@@ -4058,7 +4058,8 @@ class ThermalModel:
         C_buf = buffer_capacity(p)
         rad_fraction = p.radiator_power_fraction
         area_ratio = p.upper_floor_area_ratio
-        limits = ua, ceiling_c, sure, _ = direct_limits(p, dt_hours, held)
+        limits = direct_limits(p, dt_hours, held)
+        ua, ceiling_c, sure = limits.ua, limits.ceiling_c, limits.sure
         store = p.dhw_store
         ua_rad, ua_floor = two_zone_uas(p)
         direct = p.slab_fed_direct

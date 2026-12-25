@@ -725,7 +725,7 @@ R.check(
     "at a step whose hot water asks for a disinfection cycle's 60 C the pump's space heat goes to that and no further, never over the pump's "
     "outlet; null: a need of 50 C, or none, leaves the user's limit",
     [tuple(round(float(x), 9) for x in tank_charge_rate(ThermalParameters(**{**_aw_base, **_aw_setups["combi store"], "pump_max_outlet_c": top}), 20.0, 20.0, 50.0,
-                                                        1.0, 1.0, 30.0, limits=(1.0, 60.0, 0.0, need)))
+                                                        1.0, 1.0, 30.0, limits=_lim_vs.StepLimits(1.0, 60.0, 0.0, need)))
      for top, need in ((None, 60.0), (57.0, 60.0), (None, 50.0), (None, -np.inf))] == [(10.0, 10.0), (7.0, 13.0), (5.0, 15.0), (5.0, 15.0)], "",
 )
 
@@ -993,13 +993,13 @@ def _lim_late(late=True, floor=19.5, ceiling=22.0, limits=None, descends=True, *
 _lim_soon, _lim_wait = _lim_late(False), _lim_late()
 R.check(
     "where a combi store's hot water, charged in the cheap night, takes the rooms over their maximum, the plan that charges as late as the tap allows ships: "
-    "rooms less over, less heat bought, a lower price and no more hot water missed, for at most 60 more walks",
+    "rooms less over, less heat bought, a lower price and no more hot water missed, for at most 60 more walks before the descent from it",
     _lim_wait[0] < 0.9 * _lim_soon[0] and _lim_wait[1] < 0.8 * _lim_soon[1] and _lim_wait[5].sum() < _lim_soon[5].sum() - 1.0 and _lim_wait[3] <= _lim_soon[3] + 1e-9
     and _lim_soon[1] > 0.5 and len(_lim_wait[4]) == 1 and _lim_wait[4][0] <= 60, repr((_lim_soon[:5], _lim_wait[:5])))
 _lim_snug = {f: (_lim_late(False, floor=f), _lim_late(floor=f)) for f in (20.6, 20.9)}
 R.check(
-    "and it leaves no room longer under its minimum: with the minimum close under the target the rooms stand no colder than the plan it replaces allows",
-    all(b[2] <= a[2] + 0.05 and b[3] <= a[3] + 1e-9 and b[0] <= a[0] + 1e-9 for a, b in _lim_snug.values()), repr({f: (a[:5], b[:5]) for f, (a, b) in _lim_snug.items()}))
+    "and it leaves no room longer under its minimum: with the minimum close under the target the rooms stand no colder than the plan it replaces allows, found in as few walks",
+    all(b[4] and max(b[4]) <= 60 and b[2] <= a[2] + 0.04 and b[3] <= a[3] + 1e-9 and b[0] <= a[0] + 1e-9 for a, b in _lim_snug.values()), repr({f: (a[:5], b[:5]) for f, (a, b) in _lim_snug.items()}))
 _lim_pin_off = np.full(96, np.nan)
 _lim_pin_off[4:8] = 0.0
 _lim_asis = {
@@ -1010,6 +1010,25 @@ R.check(
     "null controls: with the rooms under their maximum, hot water pinned, a separate tank, a slab piped straight to the store or every descent failed, no latest-charge plan is built and the "
     "plan is the same to the bit",
     all(b[4] == [] and np.array_equal(a[5], b[5]) for a, b in _lim_same.values()), repr({k: b[:5] for k, (_, b) in _lim_same.items()}))
+
+
+def _lim_offer(*offers):
+    """What ships of a plan at (price now, price at the warmth's old price, hot water missed) (10, 6, 0) and the latest charge and the descent from it at ``offers``."""
+    def plan(name, now, was, missed=0.0, cold=0.0):
+        return SimpleNamespace(name=name, status="optimal", objective_value=now, dhw_breach_cost=missed, was=was, air=np.array([[23.0, 21.0 - cold]]), space=None, unpriced=None, kept=(0, 0, 0))
+    opt = SimpleNamespace(model=SimpleNamespace(params=SimpleNamespace(dhw_store=SimpleNamespace(limited=True))), _dhw_requirement=np.zeros(2))
+    h = SimpleNamespace(space_pins=None, dhw_pins=None, temp_max_bounds=np.full(2, 22.0), temp_min_bounds=np.full(2, 20.0), dt=0.25)
+    ends = iter(plan(f"offer {i}", *o) for i, o in enumerate(offers))
+    with _lim_mock.patch.multiple(
+            _lim_om, _air=lambda o, h, p: p.air, _latest_charges=lambda *a: (np.zeros(2), np.zeros(2)), _stop_availability=lambda *a: 0, _without_warm_price=lambda o, h, p, air: p.was + p.dhw_breach_cost):
+        return _lim_om._late_arm(opt, h, SimpleNamespace(charge_runs=None), None, lambda *a, **k: next(ends), plan("old", 10.0, 6.0), 6.0).name
+
+
+_lim_offers = [_lim_offer(*o) for o in (((4.0, 5.0), (9.0, 9.0)), ((4.0, 7.0), (9.0, 9.0)), ((4.0, 7.0), (5.0, 5.0)), ((4.0, 5.0), (3.0, 4.0)), ((4.0, 5.0, 1e-3), (12.0, 5.0)), ((4.0, 5.0, 0.0, 2.0), (12.0, 5.0)))]
+R.check(
+    "the latest charge ships where the whole price is lower at the warmth's price now and at its old one, and the descent from it on the same terms, the lower of the two; "
+    "null: one lower only for the new price of warmth, one that misses hot water or one that leaves a room colder does not",
+    _lim_offers == ["offer 0", "old", "offer 1", "offer 1", "old", "old"], repr(_lim_offers))
 
 
 def _lim_piped(layout):
@@ -1125,7 +1144,7 @@ def _lim_held(needs, dhw, tanks, floor=0.6):
     opt._dhw_requirement, n, left = np.array(needs), len(dhw), [np.array(t) for t in tanks]
     opt.model.simulate_trajectory_with_dhw = lambda **k: (None,) * 4 + (left.pop(0) if len(left) > 1 else left[0],)
     h = SimpleNamespace(outdoor_temps=np.full(n, 5.0), humidity=None, dt=0.25, initial_state=None, step_hours=None, valve_targets=None)
-    with _lim_mock.patch.object(_lim_om.WeatherSeries, "from_horizon", classmethod(lambda cls, _h: None)):
+    with _lim_mock.patch.object(_lim_om.WeatherSeries, "from_horizon", classmethod(lambda cls, _h: cls(outdoor_temps=np.full(n, 5.0)))):
         got = _lim_om._held_at_limit(opt, h, np.zeros(n), np.zeros(n), np.array(dhw))
     per_k = opt.model.params.dhw_store.capacity_kwh_per_c / 0.25
     return got.tolist(), per_k / opt.model.marginal_cop(5.0, "dhw", 55.0)

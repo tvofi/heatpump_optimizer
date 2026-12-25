@@ -381,17 +381,18 @@ def walk_to_shortfall(
 
 def cap_round(
     solve: Callable[..., Any], starts: tuple[np.ndarray, np.ndarray], unpriced: np.ndarray | None,
-    better: Callable[[Any, Any], Any], spent: Callable[[], bool],
+    better: Callable[[Any, Any], Any], spent: Callable[[], bool], missed: float = 0.0,
 ) -> Any:
     """One round's re-solve under lowered ceilings, from ``(shipped plan, price-ranked)`` starts.
     Where a serving arm made the plan (``unpriced_space``), the ordinary arms do not see its hot-water shortfall
     and lose to it again. So that arm alone is re-solved, from the shipped plan and the ``unpriced`` one, and the
-    ordinary arms run only where it leaves a miss and the repair's work is not ``spent``."""
+    ordinary arms run only where it misses more than ``missed``, what the best plan before it missed, and the
+    repair's work is not ``spent``."""
     if unpriced is None:
         return solve(starts)
     plan = solve((unpriced,), serve_from=starts[0])
     plan.unpriced_space = unpriced
-    return plan if plan.dhw_breach_cost <= 0.0 or spent() else better(plan, solve())
+    return plan if plan.dhw_breach_cost <= missed or spent() else better(plan, solve())
 
 
 def repair_caps(
@@ -403,7 +404,7 @@ def repair_caps(
     A plan the serving arm made that heats on after its last charge gets one round without a lowered ceiling, and of
     such a plan's rounds the best ships: a later one can miss hot water an earlier one served. So it does on a combi
     store, no plan of which pays for heat the full store refuses (``full_steps``), and there the first round that brings
-    no gain is the last: nothing has to be made sound. Elsewhere the last ships, whose ceilings hold. No such round, nor its ordinary arms, starts once the repair has spent ``CAP_REPAIR_WORK``.
+    no gain is the last, or that wins back under a hundredth of a miss: nothing has to be made sound. Elsewhere the last ships, whose ceilings hold. No such round, nor its ordinary arms, starts once the repair has spent ``CAP_REPAIR_WORK``.
     """
     best, first, sound = result, evaluations(), result.full_steps is not None
 
@@ -416,8 +417,9 @@ def repair_caps(
         if not tighten(result=result) and (
                 repaired or not served or off_after_charges(result.power_schedule, result.dhw_power_schedule) is None):
             break
-        result = cap_round(solve, starts_of(result), result.unpriced_space, better, spent)
-        gained = better(best, result) is result
+        missed = best.dhw_breach_cost
+        result = cap_round(solve, starts_of(result), result.unpriced_space, better, spent, missed)
+        gained = better(best, result) is result and (missed <= 0.0 or result.dhw_breach_cost < 0.99 * missed)
         best = better(result, best) if served or sound else result
         if sound and not gained:
             break
