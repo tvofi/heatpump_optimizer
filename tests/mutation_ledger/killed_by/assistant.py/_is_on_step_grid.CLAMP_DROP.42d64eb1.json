@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/assistant.py:_is_on_step_grid CLAMP_DROP 42d64eb1",
-  "killed_by": "tests/assistant.py",
-  "old": "    tol = 1e-6 * max(1.0, abs(step), abs(value))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`tol = 1e-6 * (1.0)`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=1."
-}
