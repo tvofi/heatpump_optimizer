@@ -1,0 +1,24 @@
+== v11.1.0
+RESULT null solves 1 | solves finished before the first published plan 1 | published now 1 | targets [21.0] | actuations 1 | switch writes [] | mode auto | entry LOADED | no-plan sensors 0
+== this head
+RESULT null solves 1 | solves finished before the first published plan 1 | published now 1 | targets [21.0] | actuations ['plan 1 mode auto'] | switch writes [] | mode auto | entry LOADED | no-plan sensors 0
+== v11.1.0
+RESULT once solves 2 | solves finished before the first published plan 2 | published now 2 | targets [21.0, 21.0] | actuations 1 | switch writes [] | mode auto | entry LOADED | no-plan sensors 0
+== this head
+RESULT once solves 2 | solves finished before the first published plan 1 | published now 2 | targets [21.0, 21.0] | actuations ['plan 1 mode auto', 'plan 2 mode auto'] | switch writes [] | mode auto | entry LOADED | no-plan sensors 0
+== v11.1.0
+RESULT chain solves 12 | solves finished before the first published plan 12 | published now 12 | targets [21.0, 21.0, 21.0, 21.0, 21.0, 21.0, 21.0, 21.0, 21.0, 21.0, 21.0, 21.0] | actuations 1 | switch writes [] | mode auto | entry LOADED | no-plan sensors 0
+== this head
+RESULT chain solves 12 | solves finished before the first published plan 1 | published now 12 | targets [21.0, 21.0, 21.0, 21.0, 21.0, 21.0, 21.0, 21.0, 21.0, 21.0, 21.0, 21.0] | actuations ['plan 1 mode auto', 'plan 2 mode auto', 'plan 3 mode auto', 'plan 4 mode auto', 'plan 5 mode auto', 'plan 6 mode auto', 'plan 7 mode auto', 'plan 8 mode auto', 'plan 9 mode auto', 'plan 10 mode auto', 'plan 11 mode auto', 'plan 12 mode auto'] | switch writes [] | mode auto | entry LOADED | no-plan sensors 0
+== v11.1.0
+RESULT newest solves 4 | solves finished before the first published plan 4 | published now 4 | targets [21.0, 22.0, 23.0, 24.0] | actuations 1 | switch writes [] | mode auto | entry LOADED | no-plan sensors 0
+== this head
+RESULT newest solves 4 | solves finished before the first published plan 1 | published now 4 | targets [21.0, 22.0, 23.0, 24.0] | actuations ['plan 1 mode auto', 'plan 2 mode auto', 'plan 3 mode auto', 'plan 4 mode auto'] | switch writes [] | mode auto | entry LOADED | no-plan sensors 0
+== v11.1.0
+RESULT mode solves 2 | solves finished before the first published plan 2 | published now 1 | targets [21.0, 21.0] | actuations 1 | switch writes [] | mode comfort | entry LOADED | no-plan sensors 0
+== this head
+RESULT mode solves 2 | solves finished before the first published plan 1 | published now 1 | targets [21.0, 21.0] | actuations ['plan 1 mode auto', 'plan 1 mode comfort'] | switch writes [] | mode comfort | entry LOADED | no-plan sensors 0
+== v11.1.0
+RESULT unload solves 2 | solves finished before the first published plan None | published now 0 | targets [21.0, 21.0] | actuations 0 | switch writes [] | mode auto | entry NOT_LOADED | no-plan sensors 0
+== this head
+RESULT unload solves 2 | solves finished before the first published plan 1 | published now 1 | targets [21.0, 21.0] | actuations ['plan 1 mode auto'] | switch writes [] | mode auto | entry NOT_LOADED | no-plan sensors 0
