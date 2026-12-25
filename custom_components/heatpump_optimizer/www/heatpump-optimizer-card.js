@@ -17992,7 +17992,7 @@ class WhatIfPanel {
           <div class="wi-row">
             <label class="wi-field">
               <span>${esc(L("whatif.comfort_temp"))}</span>
-              <input type="range" class="wi-temp" min="16" max="24" step="0.5"
+              <input type="range" class="wi-temp" min="16" max="24" step="0.1"
                 value="${draft.comfort}" aria-label="${esc(
                   L("whatif.comfort_temp")
                 )}">
@@ -18003,7 +18003,7 @@ class WhatIfPanel {
             <label class="wi-field">
               <span>${esc(L("whatif.dhw_min"))}</span>
               <input type="range" class="wi-dhw-min" min="${DHW_MIN_FLOOR}"
-                max="${ceiling}" step="0.5" value="${draft.dhwMin}"
+                max="${ceiling}" step="0.1" value="${draft.dhwMin}"
                 aria-label="${esc(L("whatif.dhw_min_aria"))}">
               <span class="wi-value wi-dhw-value">${draft.dhwMin.toFixed(1)}&nbsp;°C</span>
             </label>
@@ -18293,7 +18293,7 @@ class WhatIfPanel {
     const slider = hasSilent
       ? `<label class="wi-field">
               <span>${esc(L("whatif.quiet_frac"))}</span>
-              <input type="range" class="wi-quiet-frac" min="0.6" max="1" step="0.05"
+              <input type="range" class="wi-quiet-frac" min="0.6" max="1" step="0.01"
                 value="${fracVal}" aria-label="${esc(L("whatif.quiet_frac"))}">
               <span class="wi-value">${fracVal.toFixed(2)}</span>
             </label>${

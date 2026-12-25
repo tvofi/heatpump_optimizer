@@ -899,18 +899,18 @@ plan_short_window  # buttons in their own row; .pv-valve.flowing replaces .activ
 custom_title_currency  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
 hidden_series  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
 score_open  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
-expanded_plan  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
+expanded_plan  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b; What-if sliders step by 0.1 °C and 0.01
 what_if_off  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
-expanded_zoomed  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
-draft_dirty_menu_open  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
-draft_mid_drag  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
-whatif_edited  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
-whatif_weekly  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
-override_active  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
-shared_steps  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
-shared_steps_hover  # buttons in their own row; tooltip value kept on one line with its unit; .pv-valve.flowing replaces .active-a/.active-b
-tooltip_hover  # buttons in their own row; tooltip value kept on one line with its unit; .pv-valve.flowing replaces .active-a/.active-b
-coarse_pointer  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
+expanded_zoomed  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b; What-if sliders step by 0.1 °C and 0.01
+draft_dirty_menu_open  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b; What-if sliders step by 0.1 °C and 0.01
+draft_mid_drag  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b; What-if sliders step by 0.1 °C and 0.01
+whatif_edited  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b; What-if sliders step by 0.1 °C and 0.01
+whatif_weekly  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b; What-if sliders step by 0.1 °C and 0.01
+override_active  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b; What-if sliders step by 0.1 °C and 0.01
+shared_steps  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b; What-if sliders step by 0.1 °C and 0.01
+shared_steps_hover  # buttons in their own row; tooltip value kept on one line with its unit; .pv-valve.flowing replaces .active-a/.active-b; What-if sliders step by 0.1 °C and 0.01
+tooltip_hover  # buttons in their own row; tooltip value kept on one line with its unit; .pv-valve.flowing replaces .active-a/.active-b; What-if sliders step by 0.1 °C and 0.01
+coarse_pointer  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b; What-if sliders step by 0.1 °C and 0.01
 reduced_motion  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
 setup_single_buffer  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
 setup_two_tank  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
@@ -926,17 +926,17 @@ layout_editing_tidy  # buttons in their own row; .pv-valve.flowing replaces .act
 picker_open_filtered  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
 wood_alert  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
 wood_lane  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
-wood_whatif  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
-away_toggle  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
-away_return  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
-away_status  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
+wood_whatif  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b; What-if sliders step by 0.1 °C and 0.01
+away_toggle  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b; What-if sliders step by 0.1 °C and 0.01
+away_return  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b; What-if sliders step by 0.1 °C and 0.01
+away_status  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b; What-if sliders step by 0.1 °C and 0.01
 boost_off  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
 boost_running  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
 boost_expiring  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
 boost_no_dhw  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
 boost_running_sv  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
-history_panned  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
-history_deep_panned  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
-history_no_power  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
-history_unavailable  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
-history_pending  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
+history_panned  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b; What-if sliders step by 0.1 °C and 0.01
+history_deep_panned  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b; What-if sliders step by 0.1 °C and 0.01
+history_no_power  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b; What-if sliders step by 0.1 °C and 0.01
+history_unavailable  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b; What-if sliders step by 0.1 °C and 0.01
+history_pending  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b; What-if sliders step by 0.1 °C and 0.01
