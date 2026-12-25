@@ -51,3 +51,5 @@
 02:04:05 KILLED custom_components/heatpump_optimizer/sysid.py:2785 RETURN_DEL by tests/typing_ruler.py (38s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 02:05:08 unchanged tests/features_inputs.py: rc=0 failed=0 40s
 02:05:08 KILLED custom_components/heatpump_optimizer/external_heat.py:295 GUARD_OFF by tests/features_inputs.py (44s): D6-s1-88: joined tanks credit the pump's heat over a cycle five seconds past its interval at every interval, so it is no longer booked as fire at 60 min and up;
+02:07:24 KILLED custom_components/heatpump_optimizer/duty_switch.py:801 GUARD_OFF by tests/features_actuation.py (100s): a sweep pass on a tank below its start temperature serves hot water at once, past a 10-minute minimum hot-water leg the plan keeps for 0 minutes and a heating l
+02:07:25 tests/features_model.py: this box's own unchanged run is needed for custom_components/heatpump_optimizer/coordinator.py:1276 GUARD_OFF
