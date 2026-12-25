@@ -3348,7 +3348,7 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": null,
     "commit": null,
     "last_step": null,
@@ -11229,7 +11229,7 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": null,
     "commit": null,
     "last_step": null,
@@ -12698,7 +12698,7 @@
     "last_step": null,
     "next_step": "dispatch designer.md",
     "pr": null,
-    "note": "plan r12 revision 4; overlap admitted (R12-TEXT-comments-production, R12-TEXT-verify-comments): plan revision 4 approved at 45dd8548; put to tvofi 2026-12-24, no answer within 5 minutes, recommendation taken under the ruling of 2026-11-15, logged by the orchestrator. With it: D10-s1-01 closed as kept (the optimization-interval setting stays); the two stricter merge rules of #4611 wait until after the round"
+    "note": "plan r12 revision 4; overlap admitted (R12-TEXT-comments-production, R12-TEXT-verify-comments): plan revision 4 approved at 45dd8548; put to tvofi 2026-12-24, no answer within 5 minutes, recommendation taken under the ruling of 2026-11-15, logged by the orchestrator. With it: D10-s1-01 closed as kept (the optimization-interval setting stays); the two stricter merge rules of #4611 wait until after the round Merge verdict at 161aeadf (f1ce647a); stacked on D at 8846b940, joins after batch D."
    },
    "prework": {
     "4480": "no STATUS line",
