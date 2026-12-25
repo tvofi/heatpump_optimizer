@@ -42,6 +42,7 @@
    "anchor": "custom_components/heatpump_optimizer/duty_switch.py:_kept_minutes CMP_BOUND 01ab5619",
    "new": "if at < elapsed:",
    "passed": [
+    "tests/features_actuation.py",
     "tests/features_cycle.py"
    ],
    "crash": {},
@@ -65,7 +66,6 @@
     "tests/doc_claims.py",
     "tests/env_drift.py",
     "tests/features.py",
-    "tests/features_actuation.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_model.py",
@@ -133,7 +133,8 @@
    "new": "if False:",
    "passed": [],
    "crash": {
-    "tests/features_cycle.py": "TypeError: 'NoneType' object is not subscriptable"
+    "tests/features_cycle.py": "TypeError: 'NoneType' object is not subscriptable",
+    "tests/features_model.py": "TypeError: 'NoneType' object is not subscriptable"
    },
    "timed_out": [],
    "cannot_judge": [
@@ -158,7 +159,6 @@
     "tests/features_actuation.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
@@ -278,6 +278,8 @@
    "new": "_scoped_minimize, batch_objective if jac or memo is not None else None, fun, x0, args=args, jac=jac, method=\"L-BFGS-B\", bounds=bounds,",
    "passed": [
     "tests/features_cycle.py",
+    "tests/features_dhw.py",
+    "tests/features_model.py",
     "tests/guard_pins.py",
     "tests/manual_plan.py",
     "tests/plan_view.py"
@@ -306,59 +308,7 @@
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
-    "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
-    "tests/features_plan.py",
-    "tests/features_surface.py",
-    "tests/finite_boundary.py",
-    "tests/harness_headers.py",
-    "tests/optimality.py",
-    "tests/solar_alignment.py",
-    "tests/stress.py",
-    "tests/structure.py",
-    "tests/typing_ruler.py",
-    "tests/validate.py",
-    "tests/wood_advisor.py"
-   ]
-  },
-  {
-   "site": "custom_components/heatpump_optimizer/optimizer.py:4333 CMP_BOUND",
-   "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._co_optimize CMP_BOUND e6359c9d",
-   "new": "shared = self.model.params.cop_partload_derate and np.any((dhw_power >= 1e-6) & (space_power > 1e-6))",
-   "passed": [
-    "tests/features_cycle.py",
-    "tests/guard_pins.py",
-    "tests/manual_plan.py",
-    "tests/plan_view.py"
-   ],
-   "crash": {},
-   "timed_out": [],
-   "cannot_judge": [
-    "tests/entities.py"
-   ],
-   "why": "",
-   "table_says": "undecided",
-   "not_run": [
-    "tests/arch_score_head.py",
-    "tests/assistant.py",
-    "tests/backtest.py",
-    "tests/block_duty.py",
-    "tests/boost_drift_replay.py",
-    "tests/boost_duration.py",
-    "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
-    "tests/cycle_lane.py",
-    "tests/debug_collect.py",
-    "tests/deployment_shape.py",
-    "tests/doc_claims.py",
-    "tests/edge.py",
-    "tests/env_drift.py",
-    "tests/features.py",
-    "tests/features_actuation.py",
-    "tests/features_dhw.py",
-    "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
@@ -378,6 +328,7 @@
    "new": "shared = self.model.params.cop_partload_derate and np.any((dhw_power > 1e-6) & (space_power >= 1e-6))",
    "passed": [
     "tests/features_cycle.py",
+    "tests/features_model.py",
     "tests/guard_pins.py",
     "tests/manual_plan.py",
     "tests/plan_view.py"
@@ -408,7 +359,6 @@
     "tests/features_actuation.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
