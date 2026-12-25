@@ -58,3 +58,6 @@
 03:35:09 KILLED custom_components/heatpump_optimizer/off_restore.py:462 BOOLOP by tests/features_cycle.py (1s): #4398 (D16-k1-1): a cycle failing in its reads under the update-failure hold, the plan stale, returns the supply switch to on and the frequency and valve to the
 03:35:13 harmless comment under tests/plan_view.py: LIVES 3s
 03:35:13 crash only custom_components/heatpump_optimizer/sensor.py:1485 BOOLOP under tests/plan_view.py: IndexError AT THE MUTATED LINE, to be read: IndexError: list index out of range
+03:35:46 harmless comment under tests/guard_pins.py: LIVES 18s
+03:35:46 KILLED custom_components/heatpump_optimizer/drift.py:108 BOOLOP by tests/guard_pins.py (20s): R11-SEAM-cycle-reporting-p2 ac6bedc7 active override publishes manual_plan; R11-D3-PINS-inputs 349b2e11 stale wood probe warns once; R11-D3-PINS-inputs 8ab42c4a
+03:35:46 KILLED custom_components/heatpump_optimizer/pump_schedule.py:132 GUARD_OFF by tests/guard_pins.py (18s): R11-D3-PINS-actuation srr-holiday rails read the holiday setback floor; R11-D3-PINS-actuation srr-away rails read the away setback floor; R11-D3-PINS-actuation 

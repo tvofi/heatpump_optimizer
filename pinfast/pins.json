@@ -1,7 +1,17 @@
 {
+  "custom_components/heatpump_optimizer/drift.py:not_ahead BOOLOP aa37dfd4": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "    return now if stamp is not None and utc_elapsed_seconds(now, stamp) < 0.0 else stamp",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return now if stamp is not None or utc_elapsed_seconds(now, stamp) < 0.0 else stamp`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=3."
+  },
   "custom_components/heatpump_optimizer/off_restore.py:_restore_baseline BOOLOP c40c9780": {
     "killed_by": "tests/features_cycle.py",
     "old": "    if landed and restored is not None:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if landed or restored is not None:`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=4."
+  },
+  "custom_components/heatpump_optimizer/pump_schedule.py:space_pump_should_run GUARD_OFF d35b96d0": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "        if temp < floor + margin:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=5."
   }
 }
