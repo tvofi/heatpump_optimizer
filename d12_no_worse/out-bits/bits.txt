@@ -1,0 +1,12 @@
+bits solves 192 192 errors 0 differ 0
+bits-control solves 8 8 errors 0 differ 8
+   install 297 single_tank_valve/zones=False/wood=False/dhw=combi custom/buffer=probe only/valve=True 0 ['space', 'hot', 'heat', 'buffer', 'dhw', 'need', 'bill', 'obj']
+   install 297 single_tank_valve/zones=False/wood=False/dhw=combi custom/buffer=probe only/valve=True 1 ['space', 'hot', 'heat', 'buffer', 'dhw', 'need', 'bill', 'obj']
+   install 297 single_tank_valve/zones=False/wood=False/dhw=combi custom/buffer=probe only/valve=True 2 ['space', 'hot', 'heat', 'buffer', 'dhw', 'need', 'bill', 'obj']
+   install 297 single_tank_valve/zones=False/wood=False/dhw=combi custom/buffer=probe only/valve=True 3 ['space', 'hot', 'heat', 'buffer', 'dhw', 'need', 'bill', 'obj']
+   install 61 no_valve/zones=False/wood=False/dhw=combi tank_in_tank/buffer=large/valve=True 0 ['space', 'hot', 'heat', 'buffer', 'dhw', 'need', 'bill', 'obj']
+   install 61 no_valve/zones=False/wood=False/dhw=combi tank_in_tank/buffer=large/valve=True 1 ['space', 'hot', 'heat', 'buffer', 'dhw', 'need', 'bill', 'obj', 'miss']
+   install 61 no_valve/zones=False/wood=False/dhw=combi tank_in_tank/buffer=large/valve=True 2 ['space', 'hot', 'heat', 'buffer', 'dhw', 'need', 'bill', 'obj', 'miss']
+   install 61 no_valve/zones=False/wood=False/dhw=combi tank_in_tank/buffer=large/valve=True 3 ['space', 'hot', 'heat', 'buffer', 'dhw', 'need', 'bill', 'obj']
+CONTROL SEES A CHANGE
+SAME
