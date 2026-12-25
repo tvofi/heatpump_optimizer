@@ -3,7 +3,7 @@
     python3 dev/audit/harnesses/disinfection_reopen.py [--tree <path>]
 
 Metric: per reading, whether the boost is active, whether it is held, and the hours since the last cycle. One plan made at 0 min
-is in force throughout, so its grid start is the guard's ``plan_from``. The line at 45 min is the answer: a boost there is the
+is in force throughout, so its grid start is the action's ``plan_start``. The line at 45 min is the answer: a boost there is the
 credited cycle opened again. --tree runs another checkout's production code.
 """
 import os

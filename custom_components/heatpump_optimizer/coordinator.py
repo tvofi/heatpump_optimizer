@@ -3606,9 +3606,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             entry.entry_id,
             lambda: _ctx_of(self)._thermal_params,
             ctx._config,
-            action=lambda: {} if self._mode == MODE_OFF else planned(),  # off writes nothing
+            action=lambda: {} if self._mode == MODE_OFF else {**planned(), "plan_start": grid_start(self._optimization_result)},  # off writes nothing
             disinfect=_disinfection_switch(hass, entry, ctx._config),
-            dhw_blocked=lambda: self._pump_signals.makes_no_dhw, publish=functools.partial(_publish_params, self), plan_from=lambda: grid_start(self._optimization_result),
+            dhw_blocked=lambda: self._pump_signals.makes_no_dhw, publish=functools.partial(_publish_params, self),
             interrupted=lambda since: cycle_interrupt(since, self._mode, entry, boost.held_for(self), self._current_action, self._pump_signals, self.effective_config.quiet_off_windows), read_tank=lambda: entry_reader(hass, _ctx_of(self)._config, now=dt_util.utcnow).read(CONF_DHW_TEMP_ENTITY).ok_value,
         )
 

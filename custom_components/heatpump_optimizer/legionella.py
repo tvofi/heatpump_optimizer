@@ -267,9 +267,9 @@ def grid_start(plan: OptimizationResult | None) -> datetime | None:
     return plan.timestamps[0] if plan is not None and plan.timestamps else None
 
 
-def predates(plan_from: datetime | None, credit: datetime | None) -> bool:
+def predates(plan_start: datetime | None, credit: datetime | None) -> bool:
     """Whether a plan was made before the last credit: it asks for a cycle already done."""
-    return plan_from is not None and credit is not None and utc_elapsed_seconds(plan_from, credit) < 0
+    return plan_start is not None and credit is not None and utc_elapsed_seconds(plan_start, credit) < 0
 
 
 class LegionellaGuard:
@@ -288,14 +288,12 @@ class LegionellaGuard:
         interrupted: Callable[[datetime], str | None] = lambda started: None,
         read_tank: Callable[[], float | None] = lambda: None,
         publish: Callable[..., None] = lambda **params: None,
-        plan_from: Callable[[], datetime | None] = lambda: None,
     ) -> None:
         #: What ends a cycle begun at a given time, ``cycle_interrupt``.
         self._interrupted = interrupted
         self._read_tank = read_tank
         #: Writes the learned parameters the planner reads.
         self._publish = publish
-        self._plan_from = plan_from  #: where the plan in force's grid starts
         self.hass = hass
         self.entry_id = entry_id
         #: Reads the coordinator's published parameters, never holds a snapshot.
@@ -573,7 +571,7 @@ class LegionellaGuard:
     def _may_open(self, commanded: bool, now: datetime) -> bool:
         """Whether the plan's command opens a boost: not latched, refused, interrupted or stale."""
         return (commanded and not self.switch_latched and self._refused_since is None
-                and not predates(self._plan_from(), self.last_cycle) and self._interrupted(now) is None)
+                and not predates(self._action().get("plan_start"), self.last_cycle) and self._interrupted(now) is None)
 
     def _open(self, started: datetime, now: datetime, programme_on: bool = False,
               programme_off: bool = False) -> None:

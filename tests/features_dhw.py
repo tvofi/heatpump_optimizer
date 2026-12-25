@@ -344,12 +344,12 @@ R.check(
 def _dh_plan_from():
     """The coordinator hands its guard the start of the plan in force."""
     coord = _dh_coord()
-    none = coord._legionella._plan_from()
+    none = coord._legionella._action()["plan_start"]
     coord._optimization_result = SimpleNamespace(timestamps=[])
-    empty = coord._legionella._plan_from()
+    empty = coord._legionella._action()["plan_start"]
     start = datetime(2026, 3, 2, 12, 0, tzinfo=UTC)
     coord._optimization_result = SimpleNamespace(timestamps=[start, start + timedelta(minutes=15)])
-    return none, empty, coord._legionella._plan_from() == start
+    return none, empty, coord._legionella._action()["plan_start"] == start
 
 
 R.check(
@@ -935,10 +935,9 @@ class _R12Rig:
         self.service = _DhService()
         self.config = {"dhw_temp_entity": "sensor.tank", **(config or {})}
         self.guard = _dh_leg_mod.LegionellaGuard(
-            self.hass, entry_id, lambda: self.params, self.config, action=lambda: self.action,
+            self.hass, entry_id, lambda: self.params, self.config, action=lambda: {**self.action, "plan_start": self.planned},
             disinfect=_dh_dis.DisinfectionSwitch(self.config, self.service, self.service.read_state),
-            dhw_blocked=lambda: False, interrupted=lambda since: self.why, read_tank=lambda: self.tank,
-            plan_from=lambda: self.planned)
+            dhw_blocked=lambda: False, interrupted=lambda since: self.why, read_tank=lambda: self.tank)
 
     def at(self, hours, temp=None, reason=None):
         """One follow at ``hours`` from T0, the plan having moved on unless ``reason``."""

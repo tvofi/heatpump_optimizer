@@ -52,19 +52,17 @@ def repo_root(start):
     raise RuntimeError(f"no repository root above {start}")
 
 
-def guard_for(params, config, action, plan_from):
+def guard_for(params, config, action, plan_start):
     """The tree's real ``LegionellaGuard`` with no coordinator around it: nothing saved, no switch, no block.
 
-    ``plan_from`` is the coordinator's: where the grid of the plan in force starts. A tree whose guard does not take it runs without.
+    ``plan_start`` gives where the grid of the plan in force starts, which the coordinator hands over with the action.
     """
-    import inspect
     from harness import FakeHass
     from heatpump_optimizer.disinfection import DisinfectionSwitch
     from heatpump_optimizer.legionella import LegionellaGuard
-    takes = "plan_from" in inspect.signature(LegionellaGuard).parameters
-    guard = LegionellaGuard(FakeHass(), "guarded", lambda: params, {**config, "dhw_temp_entity": "sensor.tank"}, action=lambda: action,
-                            disinfect=DisinfectionSwitch({}, lambda *a, **k: None, lambda e: None), dhw_blocked=lambda: False,
-                            **({"plan_from": plan_from} if takes else {}))
+    guard = LegionellaGuard(FakeHass(), "guarded", lambda: params, {**config, "dhw_temp_entity": "sensor.tank"},
+                            action=lambda: {**action, "plan_start": plan_start()},
+                            disinfect=DisinfectionSwitch({}, lambda *a, **k: None, lambda e: None), dhw_blocked=lambda: False)
 
     async def no_save():
         return None
