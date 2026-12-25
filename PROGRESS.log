@@ -81,3 +81,4 @@
 1798190831 CKPT CMD 6-9 read: all three accepted. (1) and (2) are being repaired on seat/p2, failing check first; part two joins the main part in ONE head and one body, so a2db412a is not to land alone snapshot c8b5aad51823
 1798191167 HB alive
 1798191419 HB both review faults repaired on seat/p2; wide suites on the combined head
+1798191776 HB alive
