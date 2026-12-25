@@ -7,7 +7,7 @@ state=partial
 written=32
 survivors=0
 
-45 site(s): 33 killed, 12 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 99 min on 4 workers.
+45 site(s): 33 killed, 12 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 104 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/diagnosis.py:71 GUARD_OFF -- killed by tests/features_surface.py: the diagnosis reads the first group, where the indoor sensor is, not the house's mean
 pinned   custom_components/heatpump_optimizer/ledger.py:303 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
@@ -55,7 +55,7 @@ OPEN custom_components/heatpump_optimizer/zone_physics.py:216 GUARD_OFF -- table
 OPEN custom_components/heatpump_optimizer/zone_physics.py:246 GUARD_OFF -- table's own verdict: killed by tests/features_model.py; crash: {'tests/features_model.py': 'ZeroDivisionError: division by zero', 'tests/features_surface.py': "TypeError: unsupported operand type(s) for -: 'float' and 'NoneType'"}; time limit: none; cannot judge: ['tests/entities.py']; not run: 32 
 OPEN custom_components/heatpump_optimizer/zone_physics.py:273 GUARD_OFF -- table's own verdict: killed by tests/features_model.py; crash: {'tests/features_model.py': 'IndexError: too many indices for array: array is 0-dimensional, but 1 were indexed', 'tests/features_surface.py': 'IndexError: too many indices for array: array is 0-dimensional, but 1 were indexed'}; time limit: none; cannot judge: ['tests/entities.py']; not run: 32 
 
-still running: base tests/features.py for 34 min
+still running: base tests/features.py for 38 min
 
 ENDED: STOP from the inbox
 VERDICT: INCOMPLETE
