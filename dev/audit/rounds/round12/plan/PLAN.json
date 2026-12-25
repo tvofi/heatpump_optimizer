@@ -1,6 +1,6 @@
 {
  "round": 12,
- "status": "revision 18: nothing of round 12 is deferred, and the plan is optimized",
+ "status": "revision 20: nothing of round 12 is deferred, the plan is optimized, and every live roster group is named",
  "decision_cards": "DECISION-CARDS.md (the eight deferrals)",
  "hot_files_narrowed": {
   "R12-SEAM-kernel-time": [
@@ -21543,7 +21543,7 @@
   ],
   "dispositions": {}
  },
- "revision": 19,
+ "revision": 20,
  "finder_phase": {
   "replan_group": "R12-P3-REPLAN",
   "reserve": {
