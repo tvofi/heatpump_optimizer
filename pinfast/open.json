@@ -6,6 +6,7 @@
    "new": "WALK_STEPS = 16",
    "passed": [
     "tests/assistant.py",
+    "tests/block_duty.py",
     "tests/boost_duration.py",
     "tests/debug_collect.py",
     "tests/features_cycle.py",
@@ -27,7 +28,6 @@
    "not_run": [
     "tests/arch_score_head.py",
     "tests/backtest.py",
-    "tests/block_duty.py",
     "tests/boost_drift_replay.py",
     "tests/class_ratchet.py",
     "tests/config_flow_steps.py",
@@ -107,7 +107,8 @@
    "passed": [],
    "crash": {},
    "timed_out": [
-    "tests/guard_pins.py"
+    "tests/guard_pins.py",
+    "tests/manual_plan.py"
    ],
    "cannot_judge": [
     "tests/entities.py"
@@ -139,7 +140,6 @@
     "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
-    "tests/manual_plan.py",
     "tests/optimality.py",
     "tests/plan_view.py",
     "tests/solar_alignment.py",
