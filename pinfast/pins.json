@@ -1,1 +1,22 @@
-{}
+{
+  "custom_components/heatpump_optimizer/lockstep.py:ranked_starts RETURN_DEL 031619a9": {
+    "killed_by": "tests/debug_collect.py",
+    "old": "    return [guess for _, guess in sorted(scored, key=lambda item: item[0])]",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=5."
+  },
+  "custom_components/heatpump_optimizer/lockstep.py:run_together BOOLOP 738e7791": {
+    "killed_by": "tests/debug_collect.py",
+    "old": "        if isinstance(lane.outcome, BaseException) and not isinstance(lane.outcome, Exception):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if isinstance(lane.outcome, BaseException) or not isinstance(lane.outcome, Exception):`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=5."
+  },
+  "custom_components/heatpump_optimizer/zone_solver.py:demand_terms RETURN_DEL d0d7f305": {
+    "killed_by": "tests/debug_collect.py",
+    "old": "    return [(u, b, a) for u, a, b in rows] if len(rows) == 1 else rows",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=5."
+  },
+  "custom_components/heatpump_optimizer/zone_solver.py:zone_caps RETURN_DEL 72ff2d38": {
+    "killed_by": "tests/debug_collect.py",
+    "old": "    return caps",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=5."
+  }
+}

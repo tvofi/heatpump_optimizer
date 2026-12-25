@@ -36,3 +36,36 @@
 05:18:08 unchanged tests/backtest.py: rc=0 failed=0 122s traced
 05:19:15 unchanged tests/features_model.py: rc=0 failed=0 189s traced
 05:19:16 unchanged tests/features_inputs.py: rc=0 failed=0 69s traced
+05:19:36 unchanged tests/block_duty.py: rc=0 failed=0 19s traced
+05:19:40 unchanged tests/features_surface.py: rc=0 failed=0 120s traced
+05:19:40 unchanged tests/finite_boundary.py: rc=0 failed=0 214s traced
+05:19:49 unchanged tests/validate.py: rc=0 failed=0 34s traced
+05:20:00 unchanged tests/guard_pins.py: rc=0 failed=0 20s traced
+05:20:00 unchanged tests/manual_plan.py: rc=0 failed=0 20s traced
+05:20:04 unchanged tests/deployment_shape.py: rc=0 failed=0 4s traced
+05:20:05 unchanged tests/assistant.py: rc=0 failed=0 5s traced
+05:20:07 unchanged tests/debug_collect.py: rc=0 failed=0 3s traced
+05:20:08 unchanged tests/plan_view.py: rc=0 failed=0 3s traced
+05:20:09 unchanged tests/features_cycle.py: rc=0 failed=0 2s traced
+05:20:09 unchanged tests/wood_advisor.py: rc=0 failed=0 1s traced
+05:20:10 unchanged tests/solar_alignment.py: rc=0 failed=0 1s traced
+05:20:10 unchanged tests/boost_duration.py: rc=0 failed=0 1s traced
+05:20:11 unchanged tests/open_meteo.py: rc=0 failed=0 0s traced
+05:21:09 unchanged tests/features_actuation.py: rc=0 failed=0 93s traced
+05:21:11 unchanged tests/typing_ruler.py: rc=1 failed=1 27s -- errors did not grow  [recorded 0, measured 1 (+1)]; by_code[misc] did not grow  [recorded 0, measured 1 (+1)]; the pinned census passed under HPO_TYPING_PYTHON  [/opt/hpo/venv-ha/bin/python exited 1; its own output is above. A non-zero exit is the census growing, or guard 2 refusing an unpinned inte
+05:21:38 unchanged tests/features_dhw.py: rc=0 failed=0 108s traced
+05:21:40 harmless comment under tests/wood_advisor.py: LIVES 1s
+05:21:40 crash only custom_components/heatpump_optimizer/entry_config.py:186 BOOLOP under tests/wood_advisor.py: TypeError: heatpump_optimizer.entry_config.EntryConfig() got multiple values for keyword argument 'raw'
+05:21:41 harmless comment under tests/features_cycle.py: LIVES 2s
+05:21:41 crash only custom_components/heatpump_optimizer/zone_solver.py:141 RETURN_DEL under tests/features_cycle.py: AttributeError: 'NoneType' object has no attribute 'get'
+05:21:41 crash only custom_components/heatpump_optimizer/zone_solver.py:196 RETURN_DEL under tests/features_cycle.py: TypeError: dataclasses.replace() argument after ** must be a mapping, not NoneType
+05:21:44 harmless comment under tests/debug_collect.py: LIVES 3s
+05:21:44 KILLED custom_components/heatpump_optimizer/lockstep.py:162 BOOLOP by tests/debug_collect.py (3s): one committed solve records exactly one issued forecast with its source, step, staleness, length and the raw pre-transform weather; with no collector registered
+05:21:44 KILLED custom_components/heatpump_optimizer/lockstep.py:180 RETURN_DEL by tests/debug_collect.py (2s): one committed solve records exactly one issued forecast with its source, step, staleness, length and the raw pre-transform weather; with no collector registered
+05:21:44 KILLED custom_components/heatpump_optimizer/zone_solver.py:421 RETURN_DEL by tests/debug_collect.py (2s): one committed solve records exactly one issued forecast with its source, step, staleness, length and the raw pre-transform weather; with no collector registered
+05:21:44 KILLED custom_components/heatpump_optimizer/zone_solver.py:434 RETURN_DEL by tests/debug_collect.py (2s): one committed solve records exactly one issued forecast with its source, step, staleness, length and the raw pre-transform weather; with no collector registered
+05:21:47 harmless comment under tests/plan_view.py: LIVES 3s
+05:21:47 crash only custom_components/heatpump_optimizer/optimizer.py:1112 RETURN_DEL under tests/plan_view.py: AttributeError: 'NoneType' object has no attribute 'room_temperature'
+05:21:47 crash only custom_components/heatpump_optimizer/optimizer.py:1305 RETURN_DEL under tests/plan_view.py: TypeError: unsupported operand type(s) for /: 'NoneType' and 'float'
+05:22:02 harmless comment under tests/block_duty.py: LIVES 17s
+05:22:02 crash only custom_components/heatpump_optimizer/entry_config.py:186 BOOLOP under tests/block_duty.py: TypeError: heatpump_optimizer.entry_config.EntryConfig() got multiple values for keyword argument 'raw'
