@@ -8,7 +8,7 @@ Planned commands (rc or NOT RUN):
   throwaway-git-selftest rc=0 seconds=0
   throwaway-git-check rc=0 seconds=0
   ci-shards rc=0 seconds=0
-  prepr-selftest NOT RUN
+  prepr-selftest rc=124 seconds=2400
   doc-claims NOT RUN
   reach-root NOT RUN
 
@@ -61,4 +61,47 @@ The body-lint red-history check was not read here (boxlint).
     |   ok   mutant carry_base_recheck_log_rc_clean killed by: carry-base-recheck: failed git log is UNREADABLE
     |   ok   mutant carry_base_recheck_item_key_dropped killed by: carry-base-recheck: emits each closed-at-base carry once, deduped, ignores marked/closed/group-id/absent
     | beat_jobs self-test: 377 checks, 1 failed
+
+## prepr-selftest: FAIL lines with the 3 lines after
+## prepr-selftest: last 40 lines
+    |   ok   and the full case's line is byte-identical to the one it printed before the platform decision
+    |   ok   and a skip-case diff still skips
+    |   ok   and the skip case's line is byte-identical too
+    |   ok   a KILL to the prepr leaves no recorder or recorder lane running behind it (the orphan the watchdog closes)
+    |   ok   a TERM to the prepr alone ends it, its recorder and the recorder's lane at once, not when the recording finishes
+    |   ok   a TERM to the prepr's process group ends it, its recorder and the recorder's lane
+    |   ok   6b drives the scoped set through the --scripts-from lane runner
+    |   ok   and makes no serial --single call beside it (the merge-base arm's failure)
+    |   ok   6b records under the interpreter the resolution chose (the R9-FR-3/R9-WEB-5 arm)
+    |   ok   and the recorder received that interpreter as $PYTHON
+    |   ok   6b refuses an override that cannot parse the tree instead of recording under it
+    |   ok   and the step's refusal names the venv build command
+    |   ok   and nothing recorded under the refused interpreter
+    |   ok   the fixture's origin/main is cut from a breached budget table, so its re-record runs on every host (the body_push block's precondition)
+    |   ok   6d stays quiet on a comment in a selectable script (null control)
+    |   ok   6d predicts entities' refusal of a new file in no closure and not on INERT
+    |   ok   6d predicts UNDER-SCOPED for a new import from a file a closure lists
+    |   ok   6d predicts no UNDER-SCOPED for an import inside a function, which runs only when called (null control)
+    |   ok   6d predicts INERT READS for a new harness beside the ones a glob-reading script lists
+    |   ok   --apply-inert writes the predicted entry, and the prediction then clears
+    |   ok   and it writes the table in the layout closure.layout_errors accepts
+    |   ok   --apply-inert leaves the table byte-identical where nothing is predicted (null control)
+    |   ok   and 6d's step line names --apply-inert, not ci-autofix.md's wait, when every red is an INERT READS
+    |   ok   6d reads no glob from three listed siblings that left INERT, which a glob never files there (R10-CI-LAYOUT-P1)
+    |   ok   and predicts it from three listed INERT siblings, the same plant otherwise (null control)
+    |   ok   6d predicts UNDER-SCOPED for a file an INERT edit takes out while the table lists it under inert_reads alone (r10-rca-inert-closure-recording)
+    |   ok   and is quiet once the closure lists it, the INERT edit otherwise the same (null control)
+    |   ok   6d refuses an UNDER-SCOPED INERT a new top-level import adds: the module runs in the recording's process (the import-edge arm, #3345)
+    |   ok   --apply-inert writes no entry for the import-edge arm's INERT module, which it cannot clear: the prediction stands, its INERT_EXCEPT repair named
+    |   ok   an UNDER-SCOPED prediction names --single for its scripts, not ci-autofix.md's wait (M3)
+    |   ok   an UNCLASSIFIED prediction names the classification, a closure or INERT (M3)
+    |   ok   and a quiet diff prints no repair (null control)
+    |   ok   body_push refuses the probe head (a new harness, no inert_reads line) and pushes no body (M2)
+    |   ok   and pushes it once --apply-inert's entry is committed
+    |   ok   body_push pushes a head the predictor is quiet on (null control)
+    |   ok   and refuses a checkout with no predictor rather than passing it silently
+    |   ok   a topic with no handoff/<topic> is a result body, and the pr-body lint is not run on it (null control)
+    |   ok   body_push refuses a PR body whose Forward-carry names no file and whose Friction does not parse, printing each ERROR, and pushes nothing (#2524)
+    |   ok   and refuses the cloud harness's session-link line under Friction by the attribution arm alone, pushing nothing (R10-FLY-NO-FOOTERS)
+    |   ok   and refuses a body whose Forward-carry the lint passes and carry_audit reads as unrouted, pushing nothing
 
