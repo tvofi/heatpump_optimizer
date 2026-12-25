@@ -11,3 +11,4 @@
 1798196166 CKPT heartbeat: box_trial first running, 60 plain rows snapshot b9aa853e2583
 1798196442 CKPT heartbeat: box_trial first running, 60 runs published snapshot 697b78a4d3c3
 1798196472 CKPT DONE ref refs/heads/handoff-wip/r12-emitter-rows3-first head40 68fdcd6c4eca59d2de0e954e6b18bea043a83f78 status=done rows=60 no failures snapshot a34279aaad7f
+1798196475 DONE finished
