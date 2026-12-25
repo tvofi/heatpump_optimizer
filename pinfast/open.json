@@ -54,6 +54,7 @@
    "anchor": "custom_components/heatpump_optimizer/optimizer.py:_settlement_schedule GUARD_OFF 88f65941",
    "new": "if False:",
    "passed": [
+    "tests/features_model.py",
     "tests/guard_pins.py",
     "tests/manual_plan.py",
     "tests/plan_view.py"
@@ -85,7 +86,6 @@
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
@@ -104,6 +104,7 @@
    "anchor": "custom_components/heatpump_optimizer/optimizer.py:_first_step_weather BOOLOP bdfbb254",
    "new": "assert weather.wind_speeds is not None or weather.precipitation is not None",
    "passed": [
+    "tests/features_model.py",
     "tests/guard_pins.py",
     "tests/manual_plan.py",
     "tests/plan_view.py"
@@ -135,7 +136,6 @@
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
@@ -502,6 +502,8 @@
    "new": "high_usage = in_window & (usage > max(1.0, float(np.percentile(usage, 70))))",
    "passed": [
     "tests/block_duty.py",
+    "tests/features_inputs.py",
+    "tests/features_surface.py",
     "tests/guard_pins.py",
     "tests/manual_plan.py",
     "tests/plan_view.py"
@@ -531,10 +533,8 @@
     "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_dhw.py",
-    "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
     "tests/optimality.py",
