@@ -1,3 +1,4 @@
 1798158821 INIT r12-ciproxy-batchc-2d960d09-coverage
 1798158831 HB alive
 1798159014 CKPT checked out head 2d960d09 detached snapshot 505fad4bfb78
+1798159061 CKPT coverage driver started detached: venv, measure tree, ratchet snapshot 04b670614d47
