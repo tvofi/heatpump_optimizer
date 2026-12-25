@@ -5,3 +5,4 @@
 1798168582 CKPT STOP received: publishing RESULT as it stands snapshot 5a2288f8d4e7
 1798168585 HALT ended the run 32123
 1798168589 DONE STOPPED: Your sites are taken over at the new head. After publishing, claim the next job from the queue.
+1798168655 DONE finished: pinfast d-86a1a305 shard 7/7 INCOMPLETE (stopped), result ref ciproxy/pinfast-d-86a1a305-z7
