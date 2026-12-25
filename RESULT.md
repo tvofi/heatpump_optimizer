@@ -4,7 +4,7 @@ VERDICT: INCOMPLETE
 
 head=c93f434dcd28eb1648255c480ecb4f4058f163a7
 main=88b4b39842505cf7c2b084d1c38ee3a5de9623ee
-ran=108 planned=147
+ran=109 planned=147
 
 ## Commands (name rc seconds)
 class_ratchet rc=0 seconds=66
@@ -115,7 +115,7 @@ st100-Show-the-cloud-setup-profile-refusing-it rc=0 seconds=0
 st101-Show-the-state-doc-writer-refusing-its-o rc=0 seconds=11
 st102-Show-the-outside-contributor-contract-to rc=0 seconds=4
 st103-Show-the-tick-loop-refusing-its-own-fixt rc=0 seconds=115
-st104-Show-the-heartbeat-andon-refusing-its-ow NOT RUN
+st104-Show-the-heartbeat-andon-refusing-its-ow rc=0 seconds=2
 st105-Show-the-beat-s-job-rows-refusing-their NOT RUN
 st106-Show-the-selftest-absorb-beat-row-absorb NOT RUN
 st107-Show-the-hook-installer-refusing-its-own NOT RUN
