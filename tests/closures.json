@@ -1280,6 +1280,7 @@
    "tests/plant_cells.py",
    "tests/profiles.py",
    "tests/requirements-typing.txt",
+   "tests/zone_rows.py",
    "tools/audit/check_scopes.py",
    "tools/audit/enumerate.py",
    "tools/audit/seat/roster_lib.py",
@@ -1451,7 +1452,8 @@
    "tests/hastub/homeassistant/util/__init__.py",
    "tests/hastub/homeassistant/util/dt.py",
    "tests/plan_view.py",
-   "tests/profiles.py"
+   "tests/profiles.py",
+   "tests/zone_rows.py"
   ],
   "tests/class_ratchet.py": [
    ".claude/workflows/audit-find.js",
@@ -5784,6 +5786,7 @@
    "custom_components/heatpump_optimizer/scenario_savings.py",
    "custom_components/heatpump_optimizer/sensor.py",
    "custom_components/heatpump_optimizer/services.py",
+   "custom_components/heatpump_optimizer/services.yaml",
    "custom_components/heatpump_optimizer/setpoint_check.py",
    "custom_components/heatpump_optimizer/settings_index.py",
    "custom_components/heatpump_optimizer/setup_slots.py",
@@ -5824,6 +5827,7 @@
    "tests/hastub/homeassistant/__init__.py",
    "tests/hastub/homeassistant/components/__init__.py",
    "tests/hastub/homeassistant/components/button.py",
+   "tests/hastub/homeassistant/components/climate.py",
    "tests/hastub/homeassistant/components/diagnostics.py",
    "tests/hastub/homeassistant/components/mqtt.py",
    "tests/hastub/homeassistant/components/recorder/__init__.py",
@@ -5857,6 +5861,7 @@
    "tests/plant_cells.py",
    "tests/plants.py",
    "tests/profiles.py",
+   "tests/zone_rows.py",
    "tools/audit/enumerate.py",
    "tools/devices/gen_device_fixtures.py"
   ],
@@ -7411,7 +7416,8 @@
    "tests/hastub/homeassistant/util/__init__.py",
    "tests/hastub/homeassistant/util/dt.py",
    "tests/plan_view.py",
-   "tests/profiles.py"
+   "tests/profiles.py",
+   "tests/zone_rows.py"
   ],
   "tests/solar_alignment.py": [
    "custom_components/heatpump_optimizer/__init__.py",
