@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "<repo>/tests/features_surface.py", line 21, in <module>
+    from harness import FakeEntry, FakeHass, FakeState, Results
+ModuleNotFoundError: No module named 'harness'
