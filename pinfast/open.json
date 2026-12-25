@@ -4,7 +4,9 @@
    "site": "custom_components/heatpump_optimizer/arbiter_record.py:152 BOOLOP",
    "anchor": "custom_components/heatpump_optimizer/arbiter_record.py:ArbiterState.keep_own BOOLOP 54a44ba9",
    "new": "reading = False if reading is None or slot == \"silent\" else reading",
-   "passed": [],
+   "passed": [
+    "tests/guard_pins.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -34,7 +36,6 @@
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
-    "tests/guard_pins.py",
     "tests/harness_headers.py",
     "tests/manual_plan.py",
     "tests/plan_view.py",
@@ -48,7 +49,9 @@
    "site": "custom_components/heatpump_optimizer/arbiter_record.py:266 GUARD_OFF",
    "anchor": "custom_components/heatpump_optimizer/arbiter_record.py:load_record GUARD_OFF 8ad55baf",
    "new": "if False:  # an earlier release wrote it and kept no own value: returned not silent",
-   "passed": [],
+   "passed": [
+    "tests/block_duty.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -59,7 +62,6 @@
    "not_run": [
     "tests/arch_score_head.py",
     "tests/assistant.py",
-    "tests/block_duty.py",
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
@@ -243,7 +245,8 @@
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
-    "tests/entities.py"
+    "tests/entities.py",
+    "tests/typing_ruler.py"
    ],
    "why": "",
    "table_says": "undecided",
@@ -279,7 +282,6 @@
     "tests/solar_alignment.py",
     "tests/stress.py",
     "tests/structure.py",
-    "tests/typing_ruler.py",
     "tests/validate.py",
     "tests/wood_advisor.py"
    ]
@@ -580,7 +582,8 @@
    "new": "pass",
    "passed": [],
    "crash": {
-    "tests/wood_advisor.py": "TypeError: heatpump_optimizer.entry_config.EntryConfig() argument after ** must be a mapping, not NoneType"
+    "tests/wood_advisor.py": "TypeError: heatpump_optimizer.entry_config.EntryConfig() argument after ** must be a mapping, not NoneType",
+    "tests/block_duty.py": "TypeError: heatpump_optimizer.entry_config.EntryConfig() argument after ** must be a mapping, not NoneType"
    },
    "timed_out": [],
    "cannot_judge": [
@@ -593,7 +596,6 @@
     "tests/arch_score_head.py",
     "tests/assistant.py",
     "tests/backtest.py",
-    "tests/block_duty.py",
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
@@ -951,7 +953,9 @@
    "site": "custom_components/heatpump_optimizer/inputs.py:1593 GUARD_OFF",
    "anchor": "custom_components/heatpump_optimizer/inputs.py:record_secondary GUARD_OFF 532999d5",
    "new": "if False:",
-   "passed": [],
+   "passed": [
+    "tests/block_duty.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -963,7 +967,6 @@
     "tests/arch_score_head.py",
     "tests/assistant.py",
     "tests/backtest.py",
-    "tests/block_duty.py",
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
@@ -1238,7 +1241,8 @@
    "anchor": "custom_components/heatpump_optimizer/lockstep.py:_turned RETURN_DEL be324d14",
    "new": "pass",
    "passed": [
-    "tests/debug_collect.py"
+    "tests/debug_collect.py",
+    "tests/plan_view.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -1275,7 +1279,6 @@
     "tests/harness_headers.py",
     "tests/manual_plan.py",
     "tests/optimality.py",
-    "tests/plan_view.py",
     "tests/solar_alignment.py",
     "tests/stress.py",
     "tests/structure.py",
@@ -2101,7 +2104,10 @@
    "new": "pass",
    "passed": [],
    "crash": {
-    "tests/debug_collect.py": "AttributeError: 'NoneType' object has no attribute 'get'"
+    "tests/debug_collect.py": "AttributeError: 'NoneType' object has no attribute 'get'",
+    "tests/assistant.py": "AttributeError: 'NoneType' object has no attribute 'get'",
+    "tests/plan_view.py": "AttributeError: 'NoneType' object has no attribute 'get'",
+    "tests/wood_advisor.py": "AttributeError: 'NoneType' object has no attribute 'get'"
    },
    "timed_out": [],
    "cannot_judge": [
@@ -2112,7 +2118,6 @@
    "table_says": "killed by tests/debug_collect.py",
    "not_run": [
     "tests/arch_score_head.py",
-    "tests/assistant.py",
     "tests/block_duty.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
@@ -2130,9 +2135,7 @@
     "tests/guard_pins.py",
     "tests/harness_headers.py",
     "tests/manual_plan.py",
-    "tests/plan_view.py",
-    "tests/structure.py",
-    "tests/wood_advisor.py"
+    "tests/structure.py"
    ]
   },
   {
@@ -3028,107 +3031,9 @@
    ]
   },
   {
-   "site": "custom_components/heatpump_optimizer/zone_solver.py:382 RETURN_DEL",
-   "anchor": "custom_components/heatpump_optimizer/zone_solver.py:stored_heat_kwh RETURN_DEL 5da28076",
-   "new": "pass",
-   "passed": [],
-   "crash": {},
-   "timed_out": [],
-   "cannot_judge": [
-    "tests/entities.py",
-    "tests/typing_ruler.py"
-   ],
-   "why": "",
-   "table_says": "undecided",
-   "not_run": [
-    "tests/arch_score_head.py",
-    "tests/assistant.py",
-    "tests/backtest.py",
-    "tests/block_duty.py",
-    "tests/boost_drift_replay.py",
-    "tests/boost_duration.py",
-    "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
-    "tests/cycle_lane.py",
-    "tests/debug_collect.py",
-    "tests/deployment_shape.py",
-    "tests/doc_claims.py",
-    "tests/edge.py",
-    "tests/env_drift.py",
-    "tests/features.py",
-    "tests/features_actuation.py",
-    "tests/features_cycle.py",
-    "tests/features_dhw.py",
-    "tests/features_inputs.py",
-    "tests/features_model.py",
-    "tests/features_plan.py",
-    "tests/features_surface.py",
-    "tests/finite_boundary.py",
-    "tests/guard_pins.py",
-    "tests/harness_headers.py",
-    "tests/manual_plan.py",
-    "tests/optimality.py",
-    "tests/plan_view.py",
-    "tests/solar_alignment.py",
-    "tests/stress.py",
-    "tests/structure.py",
-    "tests/validate.py",
-    "tests/wood_advisor.py"
-   ]
-  },
-  {
    "site": "custom_components/heatpump_optimizer/zone_solver.py:500 CLAMP_DROP",
    "anchor": "custom_components/heatpump_optimizer/zone_solver.py:held_zones CLAMP_DROP 01c9369b",
    "new": "own + (0.0) / zone.slab_transfer",
-   "passed": [],
-   "crash": {},
-   "timed_out": [],
-   "cannot_judge": [
-    "tests/entities.py"
-   ],
-   "why": "",
-   "table_says": "undecided",
-   "not_run": [
-    "tests/arch_score_head.py",
-    "tests/assistant.py",
-    "tests/backtest.py",
-    "tests/block_duty.py",
-    "tests/boost_drift_replay.py",
-    "tests/boost_duration.py",
-    "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
-    "tests/cycle_lane.py",
-    "tests/debug_collect.py",
-    "tests/deployment_shape.py",
-    "tests/doc_claims.py",
-    "tests/edge.py",
-    "tests/env_drift.py",
-    "tests/features.py",
-    "tests/features_actuation.py",
-    "tests/features_cycle.py",
-    "tests/features_dhw.py",
-    "tests/features_inputs.py",
-    "tests/features_model.py",
-    "tests/features_plan.py",
-    "tests/features_surface.py",
-    "tests/finite_boundary.py",
-    "tests/guard_pins.py",
-    "tests/harness_headers.py",
-    "tests/manual_plan.py",
-    "tests/optimality.py",
-    "tests/plan_view.py",
-    "tests/solar_alignment.py",
-    "tests/stress.py",
-    "tests/structure.py",
-    "tests/typing_ruler.py",
-    "tests/validate.py",
-    "tests/wood_advisor.py"
-   ]
-  },
-  {
-   "site": "custom_components/heatpump_optimizer/zone_solver.py:525 GUARD_OFF",
-   "anchor": "custom_components/heatpump_optimizer/zone_solver.py:ua_mean GUARD_OFF 1b580db5",
-   "new": "if False:",
    "passed": [],
    "crash": {},
    "timed_out": [],

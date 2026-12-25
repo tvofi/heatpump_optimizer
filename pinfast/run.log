@@ -62,3 +62,12 @@
 05:18:19 crash only custom_components/heatpump_optimizer/zone_solver.py:187 RETURN_DEL under tests/features_cycle.py: TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'
 05:18:23 harmless comment under tests/debug_collect.py: LIVES 3s
 05:18:23 crash only custom_components/heatpump_optimizer/plan_rows.py:21 RETURN_DEL under tests/debug_collect.py: AttributeError: 'NoneType' object has no attribute 'get'
+05:18:27 KILLED custom_components/heatpump_optimizer/zone_solver.py:525 GUARD_OFF by tests/debug_collect.py (3s): one committed solve records exactly one issued forecast with its source, step, staleness, length and the raw pre-transform weather; with no collector registered
+05:18:31 harmless comment under tests/assistant.py: LIVES 6s
+05:18:31 crash only custom_components/heatpump_optimizer/plan_rows.py:21 RETURN_DEL under tests/assistant.py: AttributeError: 'NoneType' object has no attribute 'get'
+05:18:37 harmless comment under tests/plan_view.py: LIVES 3s
+05:18:37 crash only custom_components/heatpump_optimizer/plan_rows.py:21 RETURN_DEL under tests/plan_view.py: AttributeError: 'NoneType' object has no attribute 'get'
+05:18:38 crash only custom_components/heatpump_optimizer/plan_rows.py:21 RETURN_DEL under tests/wood_advisor.py: AttributeError: 'NoneType' object has no attribute 'get'
+05:18:46 KILLED custom_components/heatpump_optimizer/zone_solver.py:382 RETURN_DEL by tests/debug_collect.py (24s): one committed solve records exactly one issued forecast with its source, step, staleness, length and the raw pre-transform weather; with no collector registered
+05:18:46 harmless comment under tests/block_duty.py: LIVES 18s
+05:18:46 crash only custom_components/heatpump_optimizer/entry_config.py:187 RETURN_DEL under tests/block_duty.py: TypeError: heatpump_optimizer.entry_config.EntryConfig() argument after ** must be a mapping, not NoneType
