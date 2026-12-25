@@ -1,0 +1,61 @@
+batch_build: no verdict read from refs/heads/probe/rev-4812-d92e4f11
+BASE 638ef80fdb1f990188cb8d0341f410251e81b5bf
+MEMBER eval-coverage-read a6e7e8371fcc3b5970d6455da8b58fd449b2c28d probe/pre-eval-coverage-read-a6e7e837-local
+MEMBER gov-merge-classes 98cee42b4de2b675a8c938daabc259512ce17c38 probe/pre-gov-merge-classes-98cee42b-local
+MEMBER text-tools-stable c49d43d02195ae016f9a3d0675a4a64aa84bce57 probe/pre-text-tools-stable-c49d43d0-local
+MEMBER 4797 bb5da5ee4cf913b8f3c039fc1d11ff7a5bd1c4f6 probe/rev-4797-63a3c864; no roster group found
+MEMBER 4800 447c6de807a0a5923ebafe282268633352e16041 probe/rev-4800-447c6de8; no roster group found
+MEMBER 4802 b1eb64aed1c9e04e5d4f64077f828da668992393 probe/rev-4802-450d7676; no roster group found
+MEMBER archscore-recalibration 18e2880093326f4f5c7a56787724d99a43199cd1 probe/pre-archscore-recalibration-18e28800-local; comes inside 4921; no roster group found
+MEMBER 4921 c93f434dcd28eb1648255c480ecb4f4058f163a7 verdict/4921; no roster group found
+MEMBER hotfix-solver-failed 9ca18d95b7c5fea8e26b8d6c28c4352db0df7676 probe/pre-hotfix-solver-failed-9ca18d95-local; no roster group found
+MEMBER hotfix-1111 a13c656f1c41012b3cc9d763137259ddbb361826 probe/pre-hotfix-1111-a13c656f-local; no roster group found
+MEMBER 4922 95d258172f6954be06457e459bf3642b65434a26 verdict/4922; no roster group found
+MEMBER recalibration 2d61546575832f24fb19e2de2c0628cff9830853 probe/pre-recalibration-2d615465-local; no roster group found
+LEFT nzone-config-flow 3c0fa55666cd: collides with the base: custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js docs/dashboard-card.md tests/features_surface.py tests/golden/claimed_d
+LEFT m4-options-schema 8f922529e155: collides with the base: custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js docs/dashboard-card.md tests/features_surface.py tests/golden/claimed_d
+LEFT m5-card-split-p1 234636260883: collides with the base: tests/config_flow_steps.py tests/golden/claimed_drift.txt
+LEFT m5-card-split-p2 c9ce21c9a874: collides with the base: custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js tests/card.mjs tests/ci_budgets.json tests/config_flow_steps.py tests/fe
+LEFT m5-card-split-p3 cbadac2fc599: collides with the base: custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js tests/card.mjs tests/ci_budgets.json tests/config_flow_steps.py tests/fe
+LEFT m5-card-split-p4 d552bf0de78c: collides with the base: custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js tests/card.mjs tests/ci_budgets.json tests/config_flow_steps.py tests/fe
+LEFT nzone-card-docs c530e75d38ca: collides with the base: tests/golden/card_claimed_drift.txt tests/golden/claimed_drift.txt
+LEFT power-switch-on-stop 45a2f8b85663: collides with the base: custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js docs/dashboard-card.md tests/features_surface.py tests/golden/claime
+LEFT owner-card-modules 390da1ca9183: collides with the base: tests/golden/card_claimed_drift.txt tests/golden/claimed_drift.txt
+LEFT 4795 11d2ed29ee60: collides with the base: tests/guard_pins.py; no roster group found
+LEFT 4798 4681df893e98: collides with the base: dev/governance/roles/fix-review.md; no roster group found
+LEFT 4803 39fcb5c356b0: collides with the base: dev/audit/config/scopes.json; no roster group found
+LEFT 4804 a8dfb47a8f4b: collides with text-tools-stable: tools/audit/seat/plan_phases.py tools/plan/replan.py; no roster group found
+LEFT 4806 8e8b6c7a3add: collides with the base: custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js tests/card.mjs tests/card_drift.mjs; no roster group found
+LEFT cycle-mean-draw ea7c31a7c2b1: collides with the base: custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js docs/dashboard-card.md tests/features_surface.py tests/golden/claimed_dri
+LEFT 4871 1d8f7cf78034: in batch handoff-wip/r12-batch-d-checks
+LEFT 4896 5c977e21b367: in batch handoff-wip/r12-batch-tools
+LEFT test-barriers 7ed69ac4560c: in batch handoff-wip/r12-batch-tools
+LEFT 4871-pins 00adb22ce897: in batch handoff-wip/r12-batch-d-checks
+LEFT solver-tank-credit 39aa1f390602: in batch handoff-wip/r12-batch-d-checks
+LEFT test-gates-f 41b7402ce689: in batch handoff-wip/r12-batch-tools
+LEFT nzone-solver 8c4cc0581d0b: in batch handoff-wip/r12-batch-d-checks
+LEFT config-flow-input ea9f52cb1c7e: in batch handoff-wip/r12-batch-d-checks
+LEFT actuation-release-f 15307de95200: in batch handoff-wip/r12-batch-d-checks
+LEFT inputs-freshness-f e586a2f4d44a: in batch handoff-wip/r12-batch-d-checks
+LEFT actuation-lifecycle 33b5aef4a5f5: in batch handoff-wip/r12-batch-d-checks
+LEFT m3-duplication 6f7ec1d16af4: in batch handoff-wip/r12-batch-d-checks
+LEFT money-tariff-f d95f382e9e3d: in batch handoff-wip/r12-batch-d-checks
+LEFT m2-p5 9d94d8cf0c98: in batch handoff-wip/r12-batch-d-checks
+LEFT nzone-cycle-surface-p2 cb41cd00b571: in batch handoff-wip/r12-batch-d-checks
+LEFT eval-regret-installs-f 0eccfb377e2c: in batch handoff-wip/r12-batch-tools
+LEFT actuation-feedback-p1 d3cb080479f2: in batch handoff-wip/r12-batch-e-no-p1
+LEFT m2-p4 7b2942eddc6b: in batch handoff-wip/r12-batch-d-checks
+LEFT solver-eval-cost 2206bc3650eb: in batch handoff-wip/r12-batch-d-checks
+LEFT nzone-learner-p2 f988e0f2ecd8: in batch handoff-wip/r12-batch-d-checks
+LEFT nzone-cycle-surface-p1 5f298b3f2dbd: in batch handoff-wip/r12-batch-d-checks
+LEFT solver-lockstep c3c7aabb45c9: in batch handoff-wip/r12-batch-d-checks
+LEFT class-close-product-p1 b8a0b43762d3: in batch handoff-wip/r12-batch-d-checks
+LEFT m2-p3 7c0516c9522b: in batch handoff-wip/r12-batch-e-no-p1
+LEFT structure-counters-f cdd6d942302d: in batch handoff-wip/r12-batch-e-no-p1
+LEFT gov-ledger-tools 326e712f4ce4: in batch handoff-wip/r12-batch-tools
+LEFT gov-selftest-policy e60a7d78d352: in batch handoff-wip/r12-batch-tools
+LEFT gov-inherited-red 35456b78f33b: in batch handoff-wip/r12-batch-tools
+LEFT gov-metrics 13639a74debc: waits for R12-GOV-selftest-policy (in-progress)
+LEFT m6-solve-frame 161aeadf7ce5: waits for R12-SEAM-solver-tank-credit (in-progress)
+PLAN members=12 left=45
+

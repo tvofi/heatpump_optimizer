@@ -1,0 +1,28 @@
+REVIEWED by probe/pre-scope-relief-e7e0fafd-local df0b99e500b7 resolved by hand: custom_components/heatpump_optimizer/coordinator.py tests/features.py tests/features_surface.py | Merge services-repair
+REVIEWED by probe/pre-scope-relief-e7e0fafd-local 038f792835a4 resolved by hand: custom_components/heatpump_optimizer/entry_config.py custom_components/heatpump_optimizer/store.py tests/features.py te
+REVIEWED by probe/pre-scope-relief-e7e0fafd-local 508aca708b88 resolved by hand: custom_components/heatpump_optimizer/coordinator.py tests/features_frozen_budgets.json | Merge #4809 (money-tariff) at 
+REVIEWED by probe/pre-scope-relief-e7e0fafd-local f563ce82d077 resolved by hand: tests/features_surface.py | Merge #4912 (act-wrong-first) at 2e6ed20c into batch B
+REVIEWED by probe/pre-scope-relief-e7e0fafd-local 90c981140565 repair: custom_components/heatpump_optimizer/quiet_windows.py tests/seam_map.json | Map _store_admitted to its seam; import silent_mode a
+REVIEWED by probe/pre-scope-relief-e7e0fafd-local 3c6947a983af resolved by hand: custom_components/heatpump_optimizer/coordinator.py custom_components/heatpump_optimizer/scenario_offer.py | Merge R12-
+REVIEWED by probe/pre-scope-relief-e7e0fafd-local b2926a962a65 repair: tests/config_flow_steps.py | tests: the setup currency check's two sensors publish a price series
+REVIEWED by probe/pre-scope-relief-e7e0fafd-local 3acc44e40ae8 repair: tests/structure_budgets.json | Record the structure budgets of the merged tree: max_class_loc 7279 to 7262, seam_cut_total 408 to
+REVIEWED by probe/pre-scope-relief-e7e0fafd-local 35b38ff0c0ae resolved by hand: custom_components/heatpump_optimizer/coordinator.py custom_components/heatpump_optimizer/services.py tests/entities.py 
+REVIEWED by probe/pre-scope-relief-e7e0fafd-local 8cb205e9d283 repair: tests/structure_budgets.json | Record batch B's structure rows as measured on the joined head
+REVIEWED by probe/pre-scope-relief-e7e0fafd-local 599b556b65b6 repair: tests/mutation_ledger/killed_by/quiet_windows.py/compose.BOOLOP.007ea3c9.json tests/mutation_ledger/killed_by/quiet_windows.py/co
+REVIEWED by probe/pre-scope-relief-e7e0fafd-local e8f3eaaaa924 repair: tests/mutation_ledger/killed_by/coordinator.py/ForecastArrays.empty.RETURN_DEL.f72ff157.json tests/mutation_ledger/killed_by/coor
+REVIEWED by probe/pre-scope-relief-e7e0fafd-local e7e0fafda0ed repair: dev/audit/config/scopes.json | D5 seats s5 and s9 take the r and l modules from s4
+CHECK ok: every member is in the head with its merge verdict
+with the lane listed:
+NEEDS-REVIEW unless scope-relief's verdict judged it df0b99e500b7 resolved by hand: custom_components/heatpump_optimizer/coordinator.py test
+NEEDS-REVIEW unless scope-relief's verdict judged it 038f792835a4 resolved by hand: custom_components/heatpump_optimizer/entry_config.py cus
+NEEDS-REVIEW unless scope-relief's verdict judged it 508aca708b88 resolved by hand: custom_components/heatpump_optimizer/coordinator.py test
+NEEDS-REVIEW unless scope-relief's verdict judged it f563ce82d077 resolved by hand: tests/features_surface.py | Merge #4912 (act-wrong-first
+NEEDS-REVIEW unless scope-relief's verdict judged it 90c981140565 repair: custom_components/heatpump_optimizer/quiet_windows.py tests/seam_m
+NEEDS-REVIEW unless scope-relief's verdict judged it 3c6947a983af resolved by hand: custom_components/heatpump_optimizer/coordinator.py cust
+NEEDS-REVIEW unless scope-relief's verdict judged it b2926a962a65 repair: tests/config_flow_steps.py | tests: the setup currency check's two
+NEEDS-REVIEW unless scope-relief's verdict judged it 3acc44e40ae8 repair: tests/structure_budgets.json | Record the structure budgets of the
+NEEDS-REVIEW unless scope-relief's verdict judged it 35b38ff0c0ae resolved by hand: custom_components/heatpump_optimizer/coordinator.py cust
+NEEDS-REVIEW unless scope-relief's verdict judged it 8cb205e9d283 repair: tests/structure_budgets.json | Record batch B's structure rows as 
+NEEDS-REVIEW unless scope-relief's verdict judged it 599b556b65b6 repair: tests/mutation_ledger/killed_by/quiet_windows.py/compose.BOOLOP.00
+NEEDS-REVIEW unless scope-relief's verdict judged it e7e0fafda0ed repair: dev/audit/config/scopes.json | D5 seats s5 and s9 take the r and l
+CHECK ok: every member is in the head with its merge verdict
