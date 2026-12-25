@@ -52,10 +52,13 @@ const verifierLabelRe = (tail) => new RegExp(`^(${DIM_ID})(?:#\\d+)?/(?:${tail})
 const src = fs.readFileSync(path.join(STAY, 'web-fix-wave.js'), 'utf8')
 // Drop the `export const meta = {...}` literal: it is ESM syntax, and the rest
 // of the file is an async function body by construction.
-const i = src.indexOf('export const meta')
-const body = src.slice(0, i) + src.slice(src.indexOf('\n}\n', i) + 3)
+const stripMeta = (s) => {
+  const i = s.indexOf('export const meta')
+  return s.slice(0, i) + s.slice(s.indexOf('\n}\n', i) + 3)
+}
+const body = stripMeta(src)
 
-async function run({ groups, groupsFile, reconResult, agentImpl }) {
+async function run({ groups, groupsFile, reconResult, agentImpl, script = body, log = () => {}, args }) {
   const calls = []
   const agent = async (prompt, opts) => {
     calls.push(opts?.label ?? '?')
@@ -63,10 +66,10 @@ async function run({ groups, groupsFile, reconResult, agentImpl }) {
     return agentImpl ? agentImpl(prompt, opts) : null
   }
   const fn = new Function('agent', 'log', 'phase', 'parallel', 'args',
-    `return (async () => { ${body} })()`)
-  const out = await fn(agent, () => {}, () => {},
+    `return (async () => { ${script} })()`)
+  const out = await fn(agent, log, () => {},
     (thunks) => Promise.all(thunks.map((t) => t().catch(() => null))),
-    { groups, groupsFile, repo: '/repo', fork: 'deadbeef', session: 'claude-web' })
+    args ?? { groups, groupsFile, repo: '/repo', fork: 'deadbeef', session: 'claude-web' })
   return { out, calls }
 }
 
@@ -2095,6 +2098,71 @@ await block('the P3 plan workflow', async () => {
   const hand = twice.calls.find((c) => c.label === 'plan/verdict')?.prompt ?? ''
   t('and the recorded verdict says the plan is not approved', /NOT an approval/.test(hand), hand.slice(0, 200))
 })
+
+console.log('-- The stamp, triage and decomposition scripts: what each guard keeps from running')
+await block('the stamp, triage and decomposition drives', async () => {
+  const STAMP = { repo: '/repo', title: 't', wave: 'w', merged: [{ sha: 'abc' }] }
+  const TRIAGE = { repo: '/repo', issues: [{ issue: 1 }, { issue: 2, quiet: true }] }
+  const STAGE = { repo: '/repo', fork: 'deadbeef', stage: { name: 's', brief: 'b' } }
+  // Every answer is green unless a row overrides it, so a dropped guard runs on into later agents.
+  const GREEN = {
+    'main gate': { green: true }, records: { landed: true }, stamp: { stamped: true, version: '1.0.0' }, record: { pr: 1 },
+    'judge #1': { issue: 1, verdict: 'v', action: 'closed' }, 'judge #2 (quiet)': { issue: 2, verdict: 'v', action: 'closed' },
+    'survey s': { proceed: true }, 'move s': { pr: 1, head_sha: 'h' }, 'review s': { verdict: 'merge' },
+    'merge s': { merged: true, sha: 'm' }, 'main after s': { green: true },
+  }
+  const MOVED = ['survey s', 'move s', 'review s', 'merge s']
+  // [script, row, args, overrides, agents that ran, the refusal's own words ('' on a green run)]
+  const rows = [
+    ['web-stamp.js', 'green', STAMP, {}, ['main gate', 'records', 'stamp', 'record'], ''],
+    ['web-stamp.js', 'main is red', STAMP, { 'main gate': { green: false } }, ['main gate'], 'main is not green at abc'],
+    ['web-stamp.js', 'held records not landed', STAMP, { records: { landed: false } }, ['main gate', 'records'], 'held records not landed'],
+    ['web-triage.js', 'green', TRIAGE, {}, ['judge #1', 'judge #2 (quiet)'], ''],
+    ['web-decomp-stage.js', 'green', STAGE, {}, [...MOVED, 'main after s'], ''],
+    ['web-decomp-stage.js', 'survey says no', STAGE, { 'survey s': { proceed: false } }, MOVED.slice(0, 1), 'stage s not cut'],
+    ['web-decomp-stage.js', 'no PR', STAGE, { 'move s': {} }, MOVED.slice(0, 2), 'stage s: no PR'],
+    ['web-decomp-stage.js', 'review blocks', STAGE, { 'review s': { verdict: 'blocked' } }, MOVED.slice(0, 3), 'stage s blocked'],
+    ['web-decomp-stage.js', 'not merged', STAGE, { 'merge s': { merged: false } }, MOVED, 'stage s not merged'],
+  ]
+  // One row per condition of each argument guard: [script, the guard's words, {row: args missing that one}].
+  const refusals = [
+    ['web-stamp.js', 'args.repo and args.title are required', {
+      'no repo': { ...STAMP, repo: undefined }, 'no title': { ...STAMP, title: undefined } }],
+    ['web-triage.js', 'args.issues and args.repo are required', {
+      'no issues': { ...TRIAGE, issues: [] }, 'no repo': { ...TRIAGE, repo: undefined } }],
+    ['web-decomp-stage.js', 'args.stage {name, brief} are required', {
+      'no repo': { ...STAGE, repo: undefined }, 'no fork': { ...STAGE, fork: undefined },
+      'no stage name': { ...STAGE, stage: { brief: 'b' } }, 'no stage brief': { ...STAGE, stage: { name: 's' } } }],
+  ]
+  for (const [file, said, missing] of refusals) for (const [row, args] of Object.entries(missing)) rows.push([file, row, args, {}, [], said])
+  for (const [file, row, args, over, agents, said] of rows) {
+    const script = stripMeta(fs.readFileSync(path.join(STAY, file), 'utf8'))
+    const ran = [], logs = []
+    let error = ''
+    try {
+      await run({ script, args, log: (m) => logs.push(m), agentImpl: (p, o) => { ran.push(o.label); return { ...GREEN, ...over }[o.label] ?? null } })
+    } catch (e) { error = e.message }
+    const heard = [error, ...logs].join('\n')
+    t(`${file}: ${row}`, J(ran) === J(agents) && (said ? heard.includes(said) : error === ''), J([ran, error, logs]))
+  }
+})
+
+console.log('-- Every workflow script is driven')
+// Each script, and the arm above that runs its real body against stubbed agents.
+const DRIVEN = {
+  'audit-find.js': 'the scoped round driver',
+  'audit-plan.js': 'the P3 plan workflow',
+  'audit-verify.js': 'the panel verification pass',
+  'web-decomp-stage.js': 'the stamp, triage and decomposition drives',
+  'web-fix-wave.js': 'the numbered groups, through run()',
+  'web-stamp.js': 'the stamp, triage and decomposition drives',
+  'web-triage.js': 'the stamp, triage and decomposition drives',
+}
+const scripts = listDir('.claude/workflows').filter((f) => f.endsWith('.js'))
+const undriven = scripts.filter((f) => !DRIVEN[f])
+const fileless = Object.keys(DRIVEN).filter((f) => !scripts.includes(f))
+t('every .claude/workflows script has a drive', scripts.length > 0 && undriven.length === 0, `undriven: ${undriven.join(', ')}`)
+t('every DRIVEN entry has its script', fileless.length === 0, `no such file: ${fileless.join(', ')}`)
 
 // The guard above is only worth having if it is actually called.
 await block('the harness guard is wired', async () => {
