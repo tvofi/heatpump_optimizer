@@ -867,6 +867,7 @@ class DhwPlanner:
                 exo_kw=exo_kw,
             )
         limits, store, kept = self.limits, params.dhw_store, None
+        exo_kw = exo_kw if h.cycle_exo_kw is None else h.cycle_exo_kw
         if limits is not None and store.limited:
             pinned = limits.hot_held | limits.heat_on
             off_steps = limits.hot_shut
@@ -1092,7 +1093,6 @@ class DhwPlanner:
         off_steps: np.ndarray | None = None,
         wood_temps: np.ndarray | None = None,
         tank_exo_kw: np.ndarray | None = None,
-        cycle_exo_kw: np.ndarray | None = None,
         placement_ban: np.ndarray | None = None,
     ) -> tuple[DhwPlan, np.ndarray]:
         """Build the DHW availability requirements and a cheapest-first plan.
@@ -1109,15 +1109,12 @@ class DhwPlanner:
         Because nothing rewards a hot tank per se, the electricity cost term is
         the only thing left to decide *when* the pump runs — so it runs at the
         cheapest hours that still satisfy the windows.
-
-        ``cycle_exo_kw`` is a combi store's net flux from heating while hot water runs at its full power, which is how fast a
-        disinfection cycle can come up; ``None`` reads ``tank_exo_kw``.
         """
         derate = self.model.params.cop_partload_derate
         if self._beside_kw is None and (beside_kw := beside_series(derate, space_demand, h.n_steps)) is not None:
             return self.beside(beside_kw)._build_dhw_requirements(
                 h, p_max=p_max, space_demand=space_demand, run_caps=run_caps, blocked=blocked,
-                off_steps=off_steps, wood_temps=wood_temps, tank_exo_kw=tank_exo_kw, cycle_exo_kw=cycle_exo_kw,
+                off_steps=off_steps, wood_temps=wood_temps, tank_exo_kw=tank_exo_kw,
                 placement_ban=placement_ban)
         initial_state = h.initial_state
         prices = h.prices
@@ -1184,7 +1181,7 @@ class DhwPlanner:
             p_dhw_run=p_dhw_run,
             dhw_prices=dhw_prices,
             off_steps=off_steps,
-            exo_kw=tank_exo_kw if cycle_exo_kw is None else store.space_flux(cycle_exo_kw),
+            exo_kw=tank_exo_kw,
         )
 
         # How long stored heat actually survives in this tank. The learned

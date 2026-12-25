@@ -1246,7 +1246,7 @@ def _bl_build(planner, space, legionella_hours=None, p_max=5.0, **inputs):
         n_steps=_BL_N, dt=0.25, step_hours=_bl_hours, start_time=_BL_START, power_caps_extra=None, outdoor_temps=np.full(_BL_N, -5.0),
         wind_speeds=np.zeros(_BL_N), precipitation=np.zeros(_BL_N), solar_radiation=np.zeros(_BL_N),
         external_heat_kw=None, valve_targets=None, humidity=None, dhw_pins=None, step_weekdays=None,
-        holiday_flags=None, **inputs)
+        holiday_flags=None, cycle_exo_kw=None, **inputs)
     # Patched on the class: at a derate the build runs on a second planner.
     real, seen = _pl_dp.DhwPlanner._plan_dhw_min_cost, []
     _pl_dp.DhwPlanner._plan_dhw_min_cost = lambda self, ctx, *a, **k: seen.append(ctx) or real(self, ctx, *a, **k)

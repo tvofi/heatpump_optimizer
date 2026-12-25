@@ -10934,7 +10934,7 @@ def _cbs_exchange(misses, runs, short=(0.0, 0.0)):
         built.append(1)
         return SimpleNamespace(schedule=np.full(4, float(len(built)))), f"req {len(built)}"
     with mock.patch.multiple(
-            _dsp_om, _dhw_build=build, _COMBI_EXCHANGE_ROUNDS=3, _combi_dhw_exo=lambda *a, **k: zero, _with_buffer_exo=lambda o, w, *a: w, _cycle_flux=lambda *a: None,
+            _dsp_om, _dhw_build=build, _COMBI_EXCHANGE_ROUNDS=3, _combi_dhw_exo=lambda *a, **k: zero, _with_buffer_exo=lambda o, w, *a: w, _cycle_flux=lambda *a: None, replace=lambda h, **k: h,
             combi_space_net_kw=lambda *a: zero, WeatherSeries=mock.MagicMock(), DhwPlanner=lambda *a: planner,
             _walked_breach=lambda o, h, d, sp, plan, req: misses[int(plan[0])]), \
             mock.patch.object(_dsp_om.heat_energy, "combi_dhw_fraction", lambda *a: len(built) + 1):

@@ -1955,14 +1955,14 @@ def _combi_flux_exchange(
     def build(by: DhwPlanner, space_net: np.ndarray) -> np.ndarray:
         opt._combi_dhw_fraction = heat_energy.combi_dhw_fraction(draw_rates, space_net, h.dt)
         plan, opt._dhw_requirement = _dhw_build(
-            by, h, p_max, space_demand=space_power, tank_exo_kw=space_net, cycle_exo_kw=fastest)
+            by, h, p_max, space_demand=space_power, tank_exo_kw=space_net)
         return np.asarray(plan.schedule)
 
     def walked(schedule: np.ndarray) -> tuple[float, np.ndarray, tuple[Any, ...]]:
         """A plan's priced shortfall beside the space plan, the plan and the state its build left."""
         return _walked_breach(opt, h, draw_rates, beside(schedule), schedule, opt._dhw_requirement), schedule, _arm_state(opt)
 
-    fastest = _cycle_flux(opt, h, space_power, draw_rates, p_max)
+    h = replace(h, cycle_exo_kw=_cycle_flux(opt, h, space_power, draw_rates, p_max))
     levels = DhwPlanner(opt.model, opt.config, opt._pv_surplus, opt._price_known)
     levels.limits = planner.limits
     space_net: Any = None
@@ -3370,6 +3370,9 @@ class _Horizon:
     #: derate; NaN marks unknown steps. ``None`` falls back to the single
     #: ambient value, which is byte-for-byte the previous behaviour.
     humidity: np.ndarray | None = None
+    #: A combi store's net flux from heating while hot water runs at its full power (``_cycle_flux``): how fast a
+    #: disinfection cycle comes up. ``None`` reads the flux of the plan in hand.
+    cycle_exo_kw: np.ndarray | None = None
     #: The observed operating mode has made a channel undeliverable for the
     #: whole horizon (v5.3.0). Carried rather than derived so the reason
     #: codes can say *why* a channel is empty; the actual suppression is

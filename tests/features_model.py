@@ -7858,14 +7858,14 @@ R.check("the flux exchange hands the space step a combi flux derated at the leve
         _lx_ex == {0.0: (True, [False] * 4), 0.2: (True, [True, False, False, True])}, repr(_lx_ex))
 _lx_seen = []
 with mock.patch.object(_pl_opt, "_combi_dhw_exo", side_effect=lambda *a, **k: _lx_seen.append(k.get("space_kw")) or 1 / 0), \
-        mock.patch.object(_pl_opt, "_walked_breach", lambda *a: 0.0):
+        mock.patch.multiple(_pl_opt, _walked_breach=lambda *a: 0.0, replace=lambda h, **k: h):
     try:
         _pl_opt._combi_flux_exchange(
             _NS_P6(model=_cl_m, config=None, _pv_surplus=None, _price_known=None, _dhw_requirement=None, _space_avail=None,
-                   _combi_dhw_fraction=None),
+                   _combi_dhw_fraction=None, _limits=None),
             _NS_P6(outdoor_temps=np.zeros(4), wind_speeds=None, precipitation=None, solar_radiation=None, humidity=None, external_heat_kw=None,
                    heat_loss_factors=None, solar_gains=None, room_heat_kw=None, second_source=None, power_caps_extra=None),
-            _NS_P6(charge_runs=None, builds={}), _lx_sp, _lx_dw, np.ones(4), 5.0)
+            _NS_P6(charge_runs=None, builds={}, limits=None), _lx_sp, _lx_dw, np.ones(4), 5.0)
     except ZeroDivisionError:
         pass
 R.check("the flux exchange passes the space plan it fixes", len(_lx_seen) == 1 and np.array_equal(_lx_seen[0], _lx_sp), repr(_lx_seen))
