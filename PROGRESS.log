@@ -8,3 +8,4 @@
 1798186503 CKPT pinfast d1 still running snapshot 792175f9ef88
 1798186514 CKPT pinfast done; awaiting extractor readback of its record snapshot a25ee4790929
 1798186522 CKPT waiting on extractor readback of pinfast record snapshot 4652a9c478a3
+1798186530 CKPT still waiting on pinfast readback snapshot e7c2c3b17e62
