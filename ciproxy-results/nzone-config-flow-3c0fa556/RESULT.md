@@ -6,5 +6,6 @@ tree=e16f16cbad7290a11a3a3d4c54a0ade5e6f5e55d
 
 ## Commands (script, rc, seconds)
 tests/config_flow_steps.py	rc=0	35s
+tests/features.py	rc=0	1097s
 
 ## Failing lines (FAIL) with 3 lines after
