@@ -35,4 +35,4 @@ OPEN custom_components/heatpump_optimizer/dhw_charges.py:445 RETURN_DEL -- table
 UNCHANGED RUN RED tests/features.py: AttributeError: 'types.SimpleNamespace' object has no attribute 'zone_shift_c'
 
 still running: custom_components/heatpump_optimizer/dhw_charges.py:46 CONST tests/features_plan.py for 5 min; custom_components/heatpump_optimizer/dhw_charges.py:371 CMP_BOUND tests/features_plan.py for 1 min; custom_components/heatpump_optimizer/dhw_charges.py:372 CLAMP_DROP tests/features_plan.py for 1 min; custom_components/heatpump_optimizer/dhw_charges.py:375 CMP_BOUND tests/features_plan.py for 1 min
-VERDICT: INCOMPLETE
+VERDICT: INCOMPLETE (stopped 2026-12-25T05:11:22Z: Your sites are taken over at a newer head. Publish what you have, then claim the next job from the queue.)
