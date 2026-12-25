@@ -103,7 +103,7 @@ The repository's own proof, `mutant_run.py --probe --diff 78bdf57886...HEAD` wit
 
 ## What was run
 
-On this head's production code: every feature seam script, `features.py`, `entities.py`, `class_ratchet.py`, `structure.py`, `typing_ruler.py`, `finite_boundary.py`, `edge.py`, `optimality.py` and `backtest.py`, green. On the head before the comparison moved from `learning_freeze.py` to `drift.py` (a move, no other production change): the other Python scripts the scoped gate names except `golden.py`, `stress.py`, `solar_alignment.py`, `dst_checks.py` and `replay.py`, green; `env_drift.py` in drift mode found no unclaimed drift. The card scripts and the ones named here are left to CI.
+On this head's production code: every feature seam script, `features.py`, `entities.py`, `class_ratchet.py`, `structure.py`, `typing_ruler.py`, `finite_boundary.py`, `edge.py`, `optimality.py` and `backtest.py`, green. On the head before the comparison moved from `learning_freeze.py` to `drift.py` (a move, no other production change): the other Python scripts the scoped gate names except `golden.py`, `stress.py` and `solar_alignment.py`, not run, and `arch_score.py` and `arch_score_head.py`, green; `arch_score.py` had not finished after 50 minutes in this box and `arch_score_head.py` not after 100 seconds, so neither has a result; `env_drift.py` in drift mode found no unclaimed drift. The card scripts and the ones named here are left to CI.
 
 ## Null control
 
