@@ -21,3 +21,4 @@
 1798191543 CKPT job 1 record running: app-push, regret-oracle done; self-tests and merge-train remain snapshot c8997fc1cf65
 1798191661 HB alive
 1798191784 CKPT job 1 record running: self-tests-outside-seat step in progress snapshot 41c338c82b54
+1798192023 CKPT job 1 record running: self-tests-outside-seat still in progress snapshot 42fd5408de5c
