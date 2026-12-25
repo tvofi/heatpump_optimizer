@@ -9,3 +9,4 @@
 1798241557 HB waits for done-ciproxy-4924
 1798241679 HB alive
 1798241829 HB waits for done-ciproxy-4924
+1798241959 CKPT DONE: whole run finished. Last line: VERDICT: PART-PASS 4924-33c99700-rest-steps, the plan lacks run.sh, structure, class_ratchet, policy_lint, no-copies, fold_ledger, @wave, @selftests. Lines with rc other than 0: none in log. self-test steps rc=0. snapshot 467e52c87b9b
