@@ -103154,7 +103154,7 @@ class _SgDeaf:
 
 
 _sg_deaf = _SgDeaf()
-_sg_cm._reap_killed(_sg_deaf)
+_sg_cm.worker_pipe.reap_killed(_sg_deaf, _sg_cm._SHUTDOWN_LOCK_TIMEOUT_S)
 R.check(
     "D1-s3-04: the fault arms' reap of a kill-deaf worker is bounded by the shutdown "
     "timeout and does not raise",

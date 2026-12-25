@@ -154,7 +154,8 @@ custom_components/heatpump_optimizer/
 │                         # evaluated as one; same results as one after the other
 ├── fd_gradient.py        # The solver's finite-difference gradient, one batch per point
 ├── process_worker.py     # One-shot interpreter for GIL-bound solves
-├── worker_pipe.py        # The parent's end of that worker's pipe: a job and a reply, each under a deadline
+├── work.py               # What one solve may spend, in counted work: the meter, the budget after a killed solve, the houses that never get one
+├── worker_pipe.py        # The parent's end of that worker's pipe: a job and a reply, each under a deadline, and its reaping
 ├── open_meteo.py         # Irradiance forecast and satellite observation client
 ├── inputs.py             # Guarded state reads with a staleness watchdog
 ├── room_history.py       # Room history: the half-hour ring, its store document and the per-room identifiability report
@@ -345,7 +346,7 @@ custom_components/heatpump_optimizer/
 ├── diagnostics.py        # Redacted config-entry diagnostics, that bundle included
 ├── repairs.py            # Fix flows Home Assistant loads by name when the user clicks Fix
 ├── scenario_offer.py     # Optional scenario offer store, external source filtering and D1 LTS backfill
-├── solve_gate.py         # When a solve runs: the one in-flight guard, the trailing refresh, the background budget, the user slot, the run-now path
+├── solve_gate.py         # When a solve runs: the one in-flight guard, the trailing refresh, the background budget, the pace after a killed solve, the user slot, the run-now path
 │
 ├── www/                  # The dashboard card, one self-contained file
 ├── brand/                # Icon and logo

@@ -5333,6 +5333,7 @@ def _uf_coord(flat=False):
 
 _uf_wd.unload_mid_solve(R, _uf_coord)
 _uf_wd.shortened_solves(R, _uf_coord)
+_uf_wd.pace_kept(R, _uf_coord)
 
 # ForecastArrays.series() folded the two field-by-field ForecastSeries builds:
 # the scheduled build and the what-if hand their solves the horizon's own series.
@@ -11445,6 +11446,7 @@ def _pub_slot(first, last, power, energy, price, cost, *why):
 _pub_want = {
     "predicted_cost": 1.5, "baseline_cost": 2.5, "predicted_savings": 1.0, "savings_percentage": 40.0,
     "deferred_energy_cost": 0.0, "optimization_status": "optimal", "solve_time_ms": 0.0, "dhw_heating_cost": 0.0,
+    "plan_shortened": False, "plan_shortened_refused": None,
     "dhw_heating_active": True, "projected_peak_kw": 0.0, "projected_peak_cost": 0.0, "compressor_starts": 0,
     "pv_self_consumed_kwh": 0.0, "plan_price_known": [True, False], "why_now": {"k": 1},
     "predictive_info": {"a": [1.5], "b": [2, 0.5], "c": {"d": "x"}},
@@ -11510,7 +11512,7 @@ R.check("a payload with no solve carries a solved one's keys, why_now aside, eac
             **dict.fromkeys(("predicted_cost", "baseline_cost", "predicted_savings", "savings_percentage", "deferred_energy_cost")),
             **dict.fromkeys(("solve_time_ms", "dhw_heating_cost", "projected_peak_kw", "projected_peak_cost",
                              "compressor_starts", "pv_self_consumed_kwh"), 0),
-            "optimization_status": "not_run", "dhw_heating_active": False, "horizon": {},
+            "optimization_status": "not_run", "dhw_heating_active": False, "horizon": {}, "plan_shortened": False, "plan_shortened_refused": None,
             "plan_price_known": [], "predictive_info": {}, "space_plan": {}, "dhw_plan": {}}
         and _pub.unsolved_payload(_pub_act) == {**_pub_none, "dhw_heating_active": True}, str(_pub_none))
 
@@ -13269,9 +13271,9 @@ with _wk_held.serving():
     _wk_served = _wk.Work(1.0).cap(96), _wk_held.cap(96)
 R.check(
     "what must follow is held back from the arms before it and given back after, and a run that serves hot water keeps 40 evaluations",
-    _wk_held.holding_back(0.5, lambda: _wk_held.left) == 50.0 and _wk_held.left == 100.0 and _wk_served == (2, 40) and _wk_held.cap(96) == 2
-    and _wk_plain.holding_back(0.5, lambda: _wk_plain.left) == float("inf"),
-    f"{_wk_served} {_wk_held.left}",
+    _wk_held.holding_back(0.5, lambda: _wk_held.unspent) == 50.0 and _wk_held.unspent == 100.0 and _wk_served == (2, 40) and _wk_held.cap(96) == 2
+    and _wk_plain.holding_back(0.5, lambda: _wk_plain.unspent) == float("inf"),
+    f"{_wk_served} {_wk_held.unspent}",
 )
 
 _WK_LEVEL = 1.0
@@ -13394,13 +13396,13 @@ R.check(
     f"{_wk_g}",
 )
 with _wk_gate.answering_within(_wk_gate.Room(20000.0, 100.0)):
-    _wk_inside = (_wk_gate.background_budget(), _wk_gate.reply_timeout(1800.0), _wk_gate.reply_timeout(50.0))
+    _wk_inside = (_wk_gate.background_budget(), _wk_gate.reply_timeout())
 with _wk_gate.answering_within(_wk_gate.Room()):
-    _wk_free = (_wk_gate.background_budget(), _wk_gate.reply_timeout(1800.0))
+    _wk_free = (_wk_gate.background_budget(), _wk_gate.reply_timeout())
 R.check(
-    "a background job's solves share its budget and its seconds, never longer than the worker's own deadline; any other job has neither",
-    _wk_inside[0] == 20000.0 and 99.0 < _wk_inside[1] <= 100.0 and _wk_inside[2] == 50.0 and _wk_free == (None, 1800.0)
-    and (_wk_gate.background_budget(), _wk_gate.reply_timeout(1800.0)) == (None, 1800.0),
+    "a background job's solves share its budget and its seconds; any other job has neither",
+    _wk_inside[0] == 20000.0 and 99.0 < _wk_inside[1] <= 100.0 and _wk_free == (None, np.inf)
+    and (_wk_gate.background_budget(), _wk_gate.reply_timeout()) == (None, np.inf),
     f"{_wk_inside} {_wk_free}",
 )
 

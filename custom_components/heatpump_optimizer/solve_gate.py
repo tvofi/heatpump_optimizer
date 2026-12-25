@@ -296,10 +296,10 @@ def background_budget() -> float | None:
     return None if held is None else held[0].budget
 
 
-def reply_timeout(standard_s: float) -> float:
-    """How long the job this task submits now may take: ``standard_s``, or what is left of its room."""
+def reply_timeout() -> float:
+    """How long the job this task submits now may take: what is left of its room, seconds; any other job's has no bound of its own."""
     held = _ROOM.get()
-    return standard_s if held is None else min(standard_s, max(1.0, held[1] - time.monotonic()))
+    return math.inf if held is None else max(1.0, held[1] - time.monotonic())
 
 
 @asynccontextmanager

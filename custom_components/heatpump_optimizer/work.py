@@ -79,7 +79,7 @@ class Work:
             self._drop("evaluations")
 
     @property
-    def left(self) -> float:
+    def unspent(self) -> float:
         """What may still be spent, less what is held back for the hot water's service."""
         return math.inf if self.budget is None else max(0.0, self.budget - self.spent - self._reserve)
 
@@ -88,7 +88,7 @@ class Work:
 
     def affords(self, stage: str, estimate: float) -> bool:
         """Whether an optional ``stage`` may start: what is left covers ``estimate``."""
-        if self.left >= estimate:
+        if self.unspent >= estimate:
             return True
         self._drop(stage)
         return False
@@ -99,13 +99,13 @@ class Work:
 
     def cap(self, variables: int) -> int | None:
         """The evaluations a run outside a multi-start may take: a quarter of what is left."""
-        return None if self.budget is None else max(self._least, int(self.left / 4.0 / variables))
+        return None if self.budget is None else max(self._least, int(self.unspent / 4.0 / variables))
 
     def descents(self, wanted: int, variables: int) -> tuple[int, int | None]:
         """How many of ``wanted`` ranked descents run, and the evaluations each may take: half of what is left, shared."""
         if self.budget is None:
             return wanted, None
-        evaluations = self.left / 2.0 / variables
+        evaluations = self.unspent / 2.0 / variables
         kept = min(wanted, max(1, int(evaluations // EVALUATIONS_PER_START)))
         if kept < wanted:
             self._drop("starts", wanted - kept)
@@ -132,7 +132,7 @@ class Work:
 
     def holding_back(self, share: float, run: Callable[[], _T]) -> _T:
         """``run()`` with ``share`` of what is left out of its reach, kept for what must come after it."""
-        self._reserve = share * self.left if self.budget is not None else 0.0
+        self._reserve = share * self.unspent if self.budget is not None else 0.0
         try:
             return run()
         finally:

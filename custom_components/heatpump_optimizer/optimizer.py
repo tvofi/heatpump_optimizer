@@ -1564,36 +1564,15 @@ def _memoized_value_and_gradient(
 
     Serves one ``_multi_start_minimize`` call or ``_resolved_runs`` re-solve
     and its polish, where the batched objective, the bounds and ``fd_eps``
-    are fixed and the objective is pure in ``x``:
-    candidates that share a basin walk L-BFGS-B to points an earlier
-    start or polish already evaluated bit-for-bit -- measured on the #1935
-    replay's solver, ~4 % of a solve's fused evaluations are exact repeats
-    sitting across ``_scoped_minimize`` invocations, where scipy's own
-    per-run cache cannot see them. The key is ``x`` itself (the scoring
-    memo in ``_multi_start_minimize`` keys the same way, #288): the row
-    matrix is a pure function of ``x`` under the call's fixed bounds and
-    ``fd_eps``, so a hit is the ``(value, gradient)`` the earlier
-    evaluation computed, to the bit. Every consumer of the two reads them
-    (L-BFGS-B's Fortran core copies both into its own work arrays); none
-    writes them, which is the contract that lets the cached pair be
-    handed back without a copy. The memo dies with the call: no answer
-    crosses a solve, and the half-priced continuation evaluations run
-    before this wrapper exists, so they can never be served to the
-    full-priced loop.
+    are fixed and the objective is pure in ``x``: candidates that share a
+    basin walk to points an earlier start or polish evaluated bit-for-bit,
+    where scipy's own per-run cache cannot see them. The key is ``x`` itself,
+    so a hit is the ``(value, gradient)`` of the earlier evaluation, to the
+    bit; no consumer writes the pair, so it is handed back without a copy.
+    The memo dies with the call: no answer crosses a solve.
 
-    Bounded to ``_EVAL_MEMO_MAX_ENTRIES`` most-recent points, because the
-    key it retains is the whole of the per-solve memory the memo costs
-    (the row-matrix key this replaces held ~37-75 KiB per entry and blew
-    the stress gate's recorded per-scenario traced peaks 3.5 -> 27-41 MiB;
-    an ``x`` key is ~0.8 KiB, and the four blown scenarios' peaks return
-    to their recorded values under the bound). The bound is sized to the
-    measured reuse structure, not to the budget alone: repeats come from
-    a start or polish re-walking the previous walk's points, so the reuse
-    distance is one walk -- measured p99 = 111 evaluations on
-    heavy_old/shoulder, where 27 % of a solve's batch evaluations are
-    repeats -- and costs only the repeats whose original sits further
-    back than that: 2 of the #1935 replay's channel-arm 11,311. Evicted
-    is the least recently used entry.
+    Bounded to the ``_EVAL_MEMO_MAX_ENTRIES`` most recently used points, as
+    the retained keys are the memory it costs.
     """
     plain = _fused_value_and_gradient(batch_objective, bounds, fd_eps)
     if memo is None:
@@ -4958,29 +4937,14 @@ class HeatPumpOptimizer:
         """The caller's previous plan as one extra candidate (#1295).
 
         The optimizer keeps no memory of its own solves, so this is an input:
-        ``_prev_shipped_plan`` is set by the caller that knows the previous
-        plan -- in production ``coordinator._warm_seeded``, which rebuilds this
-        optimizer every solve and so is the only seat that can carry the plan
-        across an MPC cycle. L-BFGS-B is then restarted from that point, a lead
-        no structural seed reproduces. It is the previous plan on its own
-        clock: the caller hands it at offset 0, not shifted by the steps
-        elapsed since it was made. It is a *candidate*, not a warm start
-        that bypasses the multi-start -- ``_multi_start_minimize`` scores it
-        against every structural seed and keeps the cheapest, so a stale or
-        wrong-shaped plan can lose, never win.
+        ``_prev_shipped_plan``, set by ``coordinator._warm_seeded``, on its own
+        clock and not shifted by the steps elapsed since. ``_multi_start_minimize``
+        scores it against every structural seed, so a stale plan can lose, never win.
 
-        It rides on the FIRST solve of a call only: the pin-release loop and
-        the cap-tighten repair correct a plan the caller already changed, not
-        fresh re-plans, so an extra candidate there would buy solves and no
-        plan.
-
-        A different step count means the caller is planning a different
-        horizon (the coordinator's own horizon is fixed, but a service call or
-        a test need not match it), and a plan of the wrong width is dropped
-        rather than clipped or padded into a plausible-looking guess. Its
-        levels are clipped to this solve's top: a band narrowed since the
-        previous plan (R10-COP-GATE part D, item D6) would otherwise score the
-        candidate at levels this solve cannot book.
+        It rides on the first solve of a call only: the later ones correct a plan
+        the caller already changed. One made for another horizon is dropped, and
+        its levels are clipped to this solve's top, which a narrowed band lowers
+        (R10-COP-GATE part D, item D6).
         """
         prev = getattr(self, "_prev_shipped_plan", None)
         if prev is None or len(prev) != n_steps:

@@ -21,7 +21,6 @@ import logging
 import math
 import os
 import pickle
-import signal
 import subprocess
 import sys
 import threading
@@ -1953,30 +1952,7 @@ def async_register_worker_shutdown(hass: HomeAssistant, entry: HeatPumpOptimizer
     )
 
 
-def _exit_code(worker: "subprocess.Popen[bytes]") -> int | None:
-    """The return code of a worker whose pipe has just broken; None where it is still alive a second later."""
-    try:
-        return worker.wait(timeout=1.0)
-    except subprocess.TimeoutExpired:
-        return None
-
-
-def _reap_killed(worker: "subprocess.Popen[bytes]") -> None:
-    """Kill a worker whose stream is in an unknown state, and reap it, bounded.
-
-    Both of ``_run_in_process``'s fault arms hold ``_PROCESS_LOCK`` here: a
-    child the kill does not end at once (one stuck in the kernel on I/O) must
-    not hold every peer's solve behind an unbounded wait (D1-s3-04). Never
-    raises, so the cause the caller re-raises is not masked.
-    """
-    try:
-        worker.kill()
-        worker.wait(timeout=_SHUTDOWN_LOCK_TIMEOUT_S)
-    except Exception:  # noqa: BLE001 - must not mask the caller's cause
-        pass
-
-
-def _run_in_process(fn: Callable[..., Any], args: tuple[Any, ...], cancelled: threading.Event | None = None, reply_s: float | None = None) -> Any:
+def _run_in_process(fn: Callable[..., Any], args: tuple[Any, ...], cancelled: threading.Event | None = None, reply_s: float = math.inf) -> Any:
     """Run ``fn(*args)`` in the process worker. ``fn`` must be picklable.
 
     The translating try opens at the SPAWN, not after it (D1-s2-55): a
@@ -2012,10 +1988,10 @@ def _run_in_process(fn: Callable[..., Any], args: tuple[Any, ...], cancelled: th
                 _JOB_IN_WORKER = None if cancelled is None else (cancelled, worker)
             try:
                 worker_pipe.send_job(stdin, job)
-                status, payload = worker_pipe.read_reply(stdout, PROCESS_REPLY_TIMEOUT_S if reply_s is None else reply_s)
+                status, payload = worker_pipe.read_reply(stdout, min(reply_s, PROCESS_REPLY_TIMEOUT_S))
             except ProcessWorkerTimeout:
                 _PROCESS_WORKER = None
-                _reap_killed(worker)
+                worker_pipe.reap_killed(worker, _SHUTDOWN_LOCK_TIMEOUT_S)
                 raise
             finally:
                 with _JOB_LOCK:
@@ -2029,18 +2005,7 @@ def _run_in_process(fn: Callable[..., Any], args: tuple[Any, ...], cancelled: th
             raise
         except Exception as err:  # noqa: BLE001 - transport, never the job
             _PROCESS_WORKER = None
-            if worker is None:
-                raise ProcessWorkerUnavailable(
-                    f"process worker cannot start: {err}"
-                ) from err
-            rc = _exit_code(worker)
-            _reap_killed(worker)  # a no-op on a child already reaped
-            if rc == -signal.SIGKILL and not (cancelled is not None and cancelled.is_set()):
-                # Out of memory, most likely: the same solve inside Home Assistant would end Home Assistant.
-                raise ProcessWorkerTimeout("process worker was killed by the operating system, most likely for its memory") from err
-            raise ProcessWorkerUnavailable(
-                f"process worker exited rc={rc}: {err}"
-            ) from err
+            raise worker_pipe.broken(worker, err, cancelled, _SHUTDOWN_LOCK_TIMEOUT_S) from err
         if status == "load-err":
             # The child could not unpickle the job (#511) and has ended its
             # loop, so it must not be handed the next one -- reusing it races
@@ -2064,8 +2029,7 @@ async def _await_process(hass: HomeAssistant, fn: Callable[..., Any], *args: Any
     """
     cancelled = threading.Event()
     try:
-        return await hass.async_add_executor_job(
-            _run_in_process, fn, args, cancelled, solve_gate.reply_timeout(PROCESS_REPLY_TIMEOUT_S))
+        return await hass.async_add_executor_job(_run_in_process, fn, args, cancelled, solve_gate.reply_timeout())
     except asyncio.CancelledError:
         with _JOB_LOCK:
             cancelled.set()
@@ -5704,9 +5668,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self._legionella.check_mode_block(limits.dhw_blocked)
             solve_optimizer = _warm_seeded(self, record.optimizer())
             # Process pool: a thread still shares this interpreter's GIL.
-            result = await _await_optimize(
-                self.hass, solve_optimizer, record.inputs
-            )
+            result = await _await_optimize(self.hass, solve_optimizer, record.inputs)
 
             # #237: the executor await above is seconds wide, and an options
             # save inside it unloads the entry.
