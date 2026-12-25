@@ -5898,10 +5898,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             state.outdoor_temperature = forecast_outdoor
 
         floor_return = reader.read(CONF_FLOOR_RETURN_TEMP_ENTITY)
-        loop_stopped = slab_seed.loop_stopped(reader)
+        loop = slab_seed.loop_of(reader, {**self.entry.data, **self.entry.options}, ctx._thermal_params.zone_groups)
         self._floor_return_temp = floor_return.ok_value  # a lost probe clears (D1-s2-04), and seeds nothing
-        return_limit = slab_seed.above_room_limit({**self.entry.data, **self.entry.options}, ctx._thermal_params.zone_groups)
-        slab_seed.seed(self._thermal_model, state, self._floor_return_temp, self._pump_signals, loop_stopped, return_limit)
+        slab_seed.seed(self._thermal_model, state, self._floor_return_temp, self._pump_signals, *loop)
 
         # The lower zone: only a thermometer carries information about it (the floor return is
         # WATER, 3-9 K above the air, and seeds the slab above). Without one the room temperature
@@ -6049,7 +6048,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             await self._async_learn_buffer_cooling(buffer_value)
 
         slab_sensed = slab_seed.judge(self._config_notices, self.hass, floor_return,
-                                      _ctx_of(self)._current_state.room_temperature, self._pump_signals, loop_stopped, return_limit)
+                                      _ctx_of(self)._current_state.room_temperature, self._pump_signals, *loop)
         # Seed Cycle 0 before _async_learn_interval snapshots _last_house_sample (#4239, R11-D12-TWOZONE-LEARNER-P2).
         if not slab_sensed and self.slab_keep.noted is None:
             first_seed = await self.slab_keep.async_first_seed(

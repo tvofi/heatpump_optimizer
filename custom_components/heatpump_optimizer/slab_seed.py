@@ -61,6 +61,11 @@ def above_room_limit(config: Any, zone_groups: Any) -> float:
     return SLAB_SEED_MAX_ABOVE_ROOM_K if floor else math.inf
 
 
+def loop_of(reader: Any, config: Any, zone_groups: Any) -> tuple[bool, float]:
+    """This cycle's ``(stopped, limit_k)`` for :func:`seed` and :func:`judge`."""
+    return loop_stopped(reader), above_room_limit(config, zone_groups)
+
+
 def above_room(return_c: float, room_c: float, limit_k: float = SLAB_SEED_MAX_ABOVE_ROOM_K) -> bool:
     """Whether ``return_c`` is too far above ``room_c`` for a loop with ``limit_k``."""
     return return_c - room_c > limit_k
