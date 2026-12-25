@@ -2111,7 +2111,7 @@ class _HdrSettled(BaseException):
 
 
 def _hdr_combi(cost, slack=None, plans=None):
-    """The first exchange of a solve whose rounds settle before their cap, else its last: where a store at its limit keeps the
+    """The first exchange of a solve whose rounds settle before their cap, else its last. Where a store at its limit keeps the
     plan moving to the cap, the committed build on the last flux may rightly be refused beside the round taken."""
     opt = _StoreOpt(ThermalModel(_ct_params()), _StoreCfg(
         horizon_hours=24, time_step_minutes=15, target_temp=21.0, min_temp=19.0, max_temp=23.0, cycling_cost=cost))
