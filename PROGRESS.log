@@ -2,3 +2,4 @@
 1798235852 HB alive
 1798235860 CKPT whole run started detached: selftests + replay on 0bb87ad2 snapshot 0f172c8120cd
 1798235866 HB waits for done-batchf-selftests
+1798236138 HB waits for done-batchf-selftests
