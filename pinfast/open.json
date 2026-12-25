@@ -254,6 +254,8 @@
    "anchor": "custom_components/heatpump_optimizer/optimizer.py:_held_at_limit CMP_BOUND 2f039561",
    "new": "steps = [k for k in np.flatnonzero((high > 0.02) & (dhw >= 1e-6)) if k >= first]",
    "passed": [
+    "tests/features_dhw.py",
+    "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_surface.py"
    ],
@@ -282,8 +284,6 @@
     "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
-    "tests/features_dhw.py",
-    "tests/features_inputs.py",
     "tests/features_plan.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
@@ -353,7 +353,9 @@
    "site": "custom_components/heatpump_optimizer/optimizer.py:5904 GUARD_OFF",
    "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._optimize_with_dhw.arm_through GUARD_OFF 55894dc1",
    "new": "if False:",
-   "passed": [],
+   "passed": [
+    "tests/features_model.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -381,7 +383,6 @@
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
@@ -406,6 +407,7 @@
     "tests/config_flow_steps.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
+    "tests/features_model.py",
     "tests/features_surface.py",
     "tests/guard_pins.py",
     "tests/plan_view.py"
@@ -434,7 +436,6 @@
     "tests/features.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
@@ -455,7 +456,9 @@
    "passed": [
     "tests/block_duty.py",
     "tests/features_actuation.py",
+    "tests/features_dhw.py",
     "tests/features_inputs.py",
+    "tests/features_model.py",
     "tests/features_surface.py",
     "tests/guard_pins.py",
     "tests/manual_plan.py",
@@ -484,8 +487,6 @@
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_cycle.py",
-    "tests/features_dhw.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
