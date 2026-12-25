@@ -29,3 +29,5 @@
 1798226623 CKPT 85 of 86 rule mutants killed, 1 equivalent; matrix running snapshot d9f8ef3353ea
 1798226634 HB waits for done-movers0
 1798226755 HB waits for done-movers0
+1798226873 HB alive
+1798226874 HB waits for done-typing
