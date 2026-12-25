@@ -7,3 +7,4 @@
 1798227116 HB alive
 1798227206 HALT ended the run 4984
 1798227208 CKPT STOP received; publishing partial RESULT.md snapshot 21472aa53a9b
+1798227210 DONE STOPPED: the fixer found a fault in its code: this part measures a state that no longer stands. Replaced by bld20.
