@@ -9,7 +9,7 @@ replay rc=1 (1875 s, logs/000.log)
 self-test launch rc=0 (0 s, logs/001.log)
 self-test policy-lint-mutants rc=0 (179 s, logs/002.log)
 self-test fragment-check rc=0 (0 s, logs/003.log)
-self-test lane-skip-decision: NOT RUN
+self-test lane-skip-decision rc=0 (0 s, logs/004.log)
 self-test probe-bridge: NOT RUN
 self-test plan-public: NOT RUN
 self-test toolchain: NOT RUN
