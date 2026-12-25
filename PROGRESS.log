@@ -6,3 +6,4 @@
 1798187030 CKPT batch D1 driver running; polling via wait snapshot 66430a018f42
 1798187097 CKPT batch D1 driver in job 1 (2 of 9 done); waiting snapshot 322b848ee7ab
 1798187375 CKPT batch D1 driver still running snapshot c27a41353593
+1798187652 CKPT batch D1 driver still running snapshot ff613bbc2670
