@@ -323,10 +323,13 @@ def self_test() -> int:
           one("dev/audit/harnesses/x.py", "/private/tmp/audit-7/x") != []
           and one("dev/audit/waves/w5/x.sh", "/private/tmp/audit-7/x") == [])
     # #4598: the check above drives classify() alone, so it stayed green while
-    # grep()'s pathspec never read dev/audit/harnesses/. This arm drives grep()
-    # over a committed tree: one planted path per branch of scope(), each of
-    # which --check must read and refuse, and a wave record it must not.
-    import tempfile  # noqa: PLC0415 - the self-test's alone
+    # grep()'s pathspec never read dev/audit/harnesses/. This arm drives --check
+    # itself over a committed tree, so the scan and the exit code are both
+    # pinned (#4615): one commit per branch of scope(), each holding one planted
+    # path it must refuse, then what it must pass.
+    import contextlib  # noqa: PLC0415 - the self-test's alone
+    import io  # noqa: PLC0415
+    import tempfile  # noqa: PLC0415
     sys.path.insert(0, str(ROOT / "tests"))
     from throwaway_git import throwaway_git_init  # noqa: PLC0415 - tests/, on sys.path above
     plant = 'S = "/private/tmp/audit-7/x"\nrun: bash ~/hpo-seats/bin/x.sh\n'  # the second line for a workflow (runner rule)
@@ -335,15 +338,35 @@ def self_test() -> int:
                "tools/audit/seat/shims/x", ".claude/settings.json")
     with tempfile.TemporaryDirectory() as repo:
         env = throwaway_git_init(repo, "-q")
-        for f in (*scanned, "dev/audit/waves/w5/x.sh"):
+
+        def git(*a: str) -> None:
+            subprocess.run(["git", *a], cwd=repo, env=env, check=True, capture_output=True)
+
+        def cli(f: str, body: str, allow=()) -> tuple[int, str]:
+            """--check of a commit adding only <f> to the clean one."""
+            git("checkout", "-q", "--detach", "origin/main")
             (Path(repo) / f).parent.mkdir(parents=True, exist_ok=True)
-            (Path(repo) / f).write_text(plant)
-        subprocess.run(["git", "add", "-A"], cwd=repo, env=env, check=True)
-        subprocess.run(["git", "commit", "-qm", "plant"], cwd=repo, env=env, check=True)
-        read = {b.split(":", 1)[0] for b in classify(grep("HEAD", Path(repo)), ())[0]}
-    check("--check reads and refuses a plant under every root scope() admits",
-          not [f for f in scanned if f not in read])
-    check("--check does not refuse a wave record (null control)", "dev/audit/waves/w5/x.sh" not in read)
+            (Path(repo) / f).write_text(body)
+            git("add", "-A")
+            git("commit", "-qm", "plant")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                rc = main(["--check", "--ref", "HEAD"], Path(repo), allow)
+            return rc, out.getvalue()
+
+        git("commit", "-qm", "clean", "--allow-empty")
+        git("update-ref", "refs/remotes/origin/main", "HEAD")
+        for f in scanned:
+            rc, out = cli(f, plant)
+            check(f"--check refuses a plant in {f}, rc 1", rc == 1 and f"REFUSE {f}:" in out)
+        rc, out = cli("dev/audit/waves/w5/x.sh", plant)
+        check("--check does not refuse a wave record, rc 0 (null control)", rc == 0 and "REFUSE" not in out)
+        rc, out = cli("tools/x.py", "S = 1\n")
+        check("--check passes a clean commit, rc 0 (null control)", rc == 0)
+        rc, out = cli(LEDGER + "/x.json", plant)
+        check("--check refuses a machine path a commit adds to the ledger, rc 1", rc == 1 and "ledger-machine-path" in out)
+        rc, out = cli("tools/x.py", "S = 1\n", (("tools/x.py", "nowhere", "why"),))
+        check("--check refuses a stale allow entry, rc 1", rc == 1 and "STALE ALLOW" in out)
     allow = ((s, "/tmp/fixture", "why"),)
     check("an allow entry excuses only its own file", one(s, "/tmp/fixture", allow) == []
           and one("tools/audit/seat/y.sh", "/tmp/fixture", allow) != [])
@@ -398,19 +421,20 @@ def self_test() -> int:
     return 1 if failed else 0
 
 
-def main(argv: list[str]) -> int:
+def main(argv: list[str], root: Path = ROOT, allow=ALLOW) -> int:
+    """`root` and `allow` are the self-test's: a throwaway repository holds no allow-listed line."""
     if argv[:1] == ["--self-test"]:
         return self_test()
     if argv[:1] != ["--check"]:
         print(__doc__)
         return 2
     ref = argv[argv.index("--ref") + 1] if "--ref" in argv else "HEAD"
-    bad, stale = classify(grep(ref))
-    base = ledger_base(ref)
+    bad, stale = classify(grep(ref, root), allow)
+    base = ledger_base(ref, root)
     if base is None:
         print(f"tmp_paths: ledger SKIP -- no merge base with origin/main and no parent of {ref}")
     else:
-        bad += ledger_refusals(ledger_lines(ref), {t.strip() for _, _, t in ledger_lines(base)})
+        bad += ledger_refusals(ledger_lines(ref, root), {t.strip() for _, _, t in ledger_lines(base, root)})
     for b in bad:
         print("REFUSE", b)
     for s in stale:
