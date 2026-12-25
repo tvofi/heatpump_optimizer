@@ -5,3 +5,4 @@
 1798204501 INBOX acked through 1
 1798204506 HALT ended the run 10914
 1798204509 DONE STOPPED: D2 gets a simplification pass first; these tests are not needed now. End.
+1798204691 CKPT tests started: four features_* scripts on e0c7baf4, RESULT published after each snapshot e15755c291de
