@@ -5,3 +5,4 @@
 1798169854 CKPT waiting on features.py (heartbeat) snapshot a4851e538b00
 1798169905 HB alive
 1798170022 CKPT waiting on features.py (heartbeat) snapshot aa3a20c7dce9
+1798170040 CKPT features.py finished rc=1 (uncaught AttributeError near end); extracting failure context, then publish RESULT snapshot c992aae59896
