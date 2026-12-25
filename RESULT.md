@@ -8,7 +8,7 @@ tree=3ba52befa2bd5366b13db16c8fb34c4d7feb45a3
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/structure.py rc=1 (46 s, logs/000.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/optimality.py rc=0 (184 s, logs/001.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_surface.py rc=0 (83 s, logs/002.log)
-GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_model.py: NOT RUN
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_model.py rc=1 (112 s, logs/003.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_dhw.py: NOT RUN
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_plan.py: NOT RUN
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features.py: NOT RUN
@@ -75,6 +75,52 @@ mypy-3: NOT RUN
     | --record refuses any row that moves the wrong way unless you pass
     | --allow-regression="<reason>", and that reason belongs in the commit
     | message: main's history keeps it and never a pull-request body.
+    FAIL the census drives exactly the readers the AST enumerates (no reader undriven, no driver stale)  [[('thermal_model', 'combi_space_net_kw')]]
+    ok   every reader equals the unset option at 20 °C and moves the physical way in an 8 °C room (or is inert)
+    
+    -- the buffer's room follows an optional sensor, the number its fallback (R11-D12-tank-ambient-entity)
+    the last lines:
+    | 
+    | -- R12-SEAM-plant-shape-F: the pump's outlet, the coupling and the coil on each set-up
+    |   ok   D2-s1-02: a hot-water charge never lifts a combi store past the pump's outlet; null: with none entered it does
+    |   ok   D2-s1-02: the store's own rating stops the charge below the buffer's
+    |   ok   D2-s1-02: the combi flux moves the store exactly as the plain tank step does, at and off both limits
+    |   ok   D2-s1-03: however large the flow and the offset, one step leaves the buffer no colder than the wood tank
+    |   ok   D2-s1-03 null: with the buffer level with the wood tank or colder nothing crosses; a small flow stays the outlet-driven flux
+    |   ok   D2-s1-04: the wood tank loses exactly the heat the coil spares the hot-water tank, and never cools past the inlet
+    |   ok   D2-s1-04 null: a coil the tank can feed splits the draw as before
+    |   ok   D2-s2-04: the pump never charges the buffer past its outlet, one zone or two, every store; the refused heat is booked
+    |   ok   D2-s2-04: the batch twin walks the same buffer and books the same refusal, bit for bit
+    |   ok   D2-s2-04 null: with no outlet entered the tank passes 55 C, bit for bit the walk of one it never reaches
+    |   ok   D2-s2-04: with a fire burning the batch twin still walks the scalar step's tank
+    |   ok   D2-s2-04: a wood fire still heats a shared tank past the pump's outlet, and the pump then adds nothing to it
+    |   ok   D2-s2-04, joined tanks at or over the outlet: the pump never leaves the buffer colder than with it off while less crosses than it makes, nor hotter than it started
+    |   ok   D2-s2-04, joined tanks: the batch twin walks the scalar step, and the pump's heat is all in the tanks or refused
+    |   ok   D2-s2-04: the tank's rate and its refused heat at, under and over each ceiling
+    |   ok   the outlet bound and the tank's: 0 kW over the outlet, a finite figure on a zero step
+    |   ok   D2-s2-04: the hold, the top draw and the warmest settled house stop at the outlet; null: the curve
+    |   ok   one zone, no valve, a light slab: the batch twin sub-steps as the scalar step does
+    | 
+    | -- R12-SEAM-plant-shape-F: every value of the two-zone page turns Automatic on
+    |   ok   D17-s1-03: every value of the two-zone page turns Automatic on, Off still wins, and no value leaves one zone
+    | 
+    | -- R12-SEAM-modes-F — a failed candidate never replaces a plan that solved (D5-s4-04 leads 2, 3)
+    |   ok   _better_objective keeps the solved plan on either side, and a lower solved one still wins
+    |   ok   _co_optimize refuses a cheaper re-plan whose solve failed and adopts one that solved
+    | Traceback (most recent call last):
+    |   File "./tests/features_model.py", line 9296, in <module>
+    |     _mf_arms({"both": _mf_boom}, False), _mf_arms(dict.fromkeys(("both", "operand", "unpriced"), _mf_boom)),
+    |     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "./tests/features_model.py", line 9290, in _mf_arms
+    |     shipped = _mf_opt._lowest_arm(opt, through, branch)
+    |   File "./custom_components/heatpump_optimizer/optimizer.py", line 2051, in _lowest_arm
+    |     _arm_state(opt, shipped.kept)
+    |     ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+    |   File "./custom_components/heatpump_optimizer/optimizer.py", line 2035, in _arm_state
+    |     opt._space_avail, opt._dhw_requirement = state
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | ValueError: too many values to unpack (expected 2, got 3)
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/structure.py rc=1: FAIL class_excess_loc 15539 > 15430 (+109)
+REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_model.py rc=1: FAIL the census drives exactly the readers the AST enumerates (no reader undriven, no driver stale)  [[('thermal_model', 'combi_space_net_kw')]]
 VERDICT: INCOMPLETE
