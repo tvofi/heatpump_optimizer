@@ -14,6 +14,11 @@
     "old": "    if 0.0 <= age_min < keep or duty_legs.short_of(_kept_minutes(legs, start, now, wanted, late_min), need):",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2."
   },
+  "custom_components/heatpump_optimizer/early_cutoff.py:allow_on CLAMP_DROP 43783b10": {
+    "killed_by": "tests/features_actuation.py",
+    "old": "    held.cut_at = min(held.cut_at, now)  # the clock was set back: the off time starts again, never outlasting MIN_OFF",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`held.cut_at = (held.cut_at)  # the clock was set back: the off time starts again, never outlasting MIN_OFF`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2."
+  },
   "custom_components/heatpump_optimizer/fabric_learning.py:JointGainsMoments.solve RETURN_DEL 54e46d5e": {
     "killed_by": "tests/typing_ruler.py",
     "old": "        return ua, (y + ua * x) * per, n",

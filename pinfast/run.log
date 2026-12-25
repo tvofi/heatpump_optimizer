@@ -50,3 +50,4 @@
 02:10:26 crash only custom_components/heatpump_optimizer/config_flow.py:785 GUARD_OFF under tests/features_surface.py: TypeError: unsupported operand type(s) for /: 'float' and 'NoneType'
 02:12:17 tests/features_actuation.py: this box's own unchanged run is needed for custom_components/heatpump_optimizer/duty_switch.py:760 GUARD_OFF
 02:12:23 KILLED custom_components/heatpump_optimizer/duty_switch.py:760 GUARD_OFF by tests/features_actuation.py (93s): a sweep pass on a tank below its start temperature serves hot water at once, past a 10-minute minimum hot-water leg the plan keeps for 0 minutes and a heating l
+02:13:17 KILLED custom_components/heatpump_optimizer/early_cutoff.py:213 CLAMP_DROP by tests/features_actuation.py (91s): a clock set back 60 minutes after a cut keeps the pump off for MIN_OFF from then, not for 70 minutes (D1-s2-10's sibling); null: on a steady clock it is refused
