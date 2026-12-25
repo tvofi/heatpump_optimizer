@@ -5465,7 +5465,7 @@ function assertAcceptance(derived) {
   pins += 4
   const gapEnumMixed = fetchPullsBySha([...gapEnumCommits, { sha: 'c'.repeat(40), subject: 'Merge pull request #901 from tvofi/c' }], (p) => (p.endsWith('/pulls') ? { ok: true, data: [] } : { ok: true, data: { merge_commit_sha: p.endsWith('/901') ? 'c'.repeat(40) : 'b'.repeat(40) } }), 'o/r')
   if (!gapEnumMixed.ok || [...gapEnumMixed.map.values()].join() !== '901') gapFail.push('one commit naming a pull request merged elsewhere cost the window its other merges')
-  if (!gapLine(gapEnumMixed).startsWith('GAP: 1 merge(s)') || !gapLine(gapEnumMixed).includes('(aaaaaaa #900)')) gapFail.push('the GAP row does not name the skipped commit')
+  else if (!gapLine(gapEnumMixed).startsWith('GAP: 1 merge(s)') || !gapLine(gapEnumMixed).includes('(aaaaaaa #900)')) gapFail.push('the GAP row does not name the skipped commit')
   const gapEnumUnread = fetchPullsBySha(gapEnumCommits, gapEnumGet([], null), 'o/r')
   if (gapEnumUnread.ok !== false || !/could not be read/.test(String(gapEnumUnread.why))) gapFail.push('an enumeration gap whose pull request could not be read did not void the window')
   // An empty window asks nothing and needs no remote; one commit does (null control).
