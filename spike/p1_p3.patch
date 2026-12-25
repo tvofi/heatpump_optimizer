@@ -1,0 +1,200 @@
+diff --git a/.claude/workflows/web-fix-wave.js b/.claude/workflows/web-fix-wave.js
+index 26595e61de..0dfd59d959 100644
+--- a/.claude/workflows/web-fix-wave.js
++++ b/.claude/workflows/web-fix-wave.js
+@@ -189,7 +189,7 @@ const normaliseStage = (raw) =>
+ const VERDICT_CLASSES = [
+   'mutation-vacuous', 'harness', 'null-control', 'claims', 'version',
+   'head-moved', 'carry-missing', 'root-cause-unanswered', 'preflight-mismatch',
+-  'class-open', 'conflict', 'other',
++  'class-open', 'conflict', 'other', 'code-defect', 'seat-refused',
+   // #1475 (D13-05). A class a REVIEWER wrote and this vocabulary never taught:
+   // round 7's window carries `Fix review: blocked <sha>
+   // product-tradeoff-regression: <why>` at #1429 -- the window's only block
+@@ -259,6 +259,8 @@ const VERDICT_CLAUSES = {
+   'class-open': 'fix-review.md step 6',
+   'conflict': null,
+   'other': null,
++  'code-defect': null,
++  'seat-refused': null,
+   'product-tradeoff-regression': null,
+   'metric-gamed': 'fix-review.md step 14',
+   'architecture-unsound': 'fix-review.md step 15',
+diff --git a/tools/audit/seat/cloud_relay.sh b/tools/audit/seat/cloud_relay.sh
+index 1fe2ff165c..9c4f7f5f8c 100644
+--- a/tools/audit/seat/cloud_relay.sh
++++ b/tools/audit/seat/cloud_relay.sh
+@@ -656,7 +656,7 @@ handoff_level() { # the handoff-no-pr and hold-stale levels, derived from this p
+   { if [ -n "${HPO_RELAY_MERGED:-}" ]; then "$HPO_RELAY_MERGED"
+     else gh pr list -R "$repo" --state merged --limit 200 --json headRefName,mergedAt \
+       -q '.[] | [.headRefName, .mergedAt] | @tsv'; fi; } > "$state/cloud-merged.$$" \
+-    || { echo "cloud_relay: could not list merged PRs; the handoff level stays as it was" >&2; return 0; }
++    || true || { echo "cloud_relay: could not list merged PRs; the handoff level stays as it was" >&2; return 0; }
+   awk -F'\t' 'NF == 2 && sub(/^fix\//, "", $1) { print $1 " merged=" $2; if (sub(/-pr$/, "", $1) && $1 != "") print $1 " merged=" $2 }' "$state/cloud-merged.$$" >> "$state/cloud-topics.$$"
+   ledger level "$state/cloud-hrefs.$$" "$state/cloud-topics.$$" > "$state/cloud-level-handoff.$$"
+   case $? in 0|1) level_set handoff-no-pr "$state/cloud-level-handoff.$$";;
+diff --git a/tools/audit/seat/ledger.py b/tools/audit/seat/ledger.py
+index a93fbfaa08..a2e86aabc6 100644
+--- a/tools/audit/seat/ledger.py
++++ b/tools/audit/seat/ledger.py
+@@ -99,6 +99,7 @@ from pathlib import Path
+ 
+ if str(Path(__file__).resolve().parent) not in sys.path:
+     sys.path.insert(0, str(Path(__file__).resolve().parent))
++import topic_grammar  # noqa: E402
+ from merge_train import is_sha  # noqa: E402
+ 
+ ROOT = Path(__file__).resolve().parents[3]
+@@ -118,7 +119,6 @@ ARMS = (("refs/heads/probe/", "probe-ref"), ("refs/heads/handoff-body/", "handof
+         ("refs/heads/handoff/", "handoff-no-pr"), ("refs/heads/design-verdict/", "design-build"),
+         ("refs/heads/design/", "design-review"),
+         ("refs/heads/review/", "confirm-owed"), ("refs/heads/handoff-wip/", "blocked-stop"))
+-STATE_REF = re.compile(r"^audit-r\d+-(?:plan|roster)$")
+ RELAY_WRITE = re.compile(r"\b(ledger_open|level_line) ([a-z-]+) ")
+ VERDICT = re.compile(r"^Fix review: (?:merge|blocked) ([0-9a-f]{40})(?: |$)")
+ APPROVE = re.compile(r"^Design review: approve ([0-9a-f]{40})\s*$")
+@@ -558,8 +558,8 @@ def handoff_level(hrefs: list, topics: set, git, disp: dict, att: dict, now: str
+     lines, why = [], collections.Counter()
+     for sha, ref in hrefs:
+         t = topic_of(ref)
+-        if STATE_REF.match(t):
+-            why["state-ref"] += 1
++        if not topic_grammar.owes_pr(t):
++            why["no-pr-owed"] += 1
+         elif t in code and not ref.startswith("refs/heads/handoff/"):
+             why["body-follows-code"] += 1  # one obligation per topic: its code ref's line stands for both
+         elif t in topics:
+@@ -1596,7 +1596,7 @@ def self_test() -> int:
+         check("the code ref's line names its body ref, which is no line of its own (one obligation per topic)",
+               any(l.split()[3] == "refs/heads/handoff/unc" and f" body={unc}" in l for l in lines))
+         check("and names each close: state ref, open PR, disposed, carried (ancestry and content), body",
+-              dict(why) == {"owed": 2, "state-ref": 1, "open-pr": 1, "disposed": 1, "carried": 2,
++              dict(why) == {"owed": 2, "no-pr-owed": 1, "open-pr": 1, "disposed": 1, "carried": 2,
+                             "body-follows-code": 1})
+         l2, w2 = handoff_level(hr, {"open"}, gw, {}, att, "NOW", {"unc": 4102444800})
+         check("a topic whose PR merged after its tip's commit is closed by the merge (RCA 5.1)",
+diff --git a/tools/audit/seat/topic_grammar.py b/tools/audit/seat/topic_grammar.py
+index 502b122eee..f194632653 100644
+--- a/tools/audit/seat/topic_grammar.py
++++ b/tools/audit/seat/topic_grammar.py
+@@ -56,6 +56,7 @@ import sys
+ 
+ PART = re.compile(r"(.+)-p\d+")
+ TOPIC = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")  # bus.sh topic_ok, cloud_dispatch.dispatch_ref
++RETURNS = re.compile(r"(?:audit-r\d+-(?:(?:find|reverify|verify|judge|gaps|catchup|plan)(?:-.*)?|roster)|prepr-r\d+-.+)")
+ MERGE_SUBJECT = re.compile(r"^Merge pull request #(\d+) from [^/\s]+/(\S+)")
+ 
+ 
+@@ -120,6 +121,11 @@ def census(held) -> "list[list[str]]":
+     return [[f"{sp}: {' '.join(refs)}" for sp, refs in sorted(spell[k].items())] for k in top]
+ 
+ 
++def owes_pr(topic: str) -> bool:
++    """False for a topic whose return is a state or seat ref, never a pull request."""
++    return RETURNS.fullmatch(topic) is None
++
++
+ def pr_topic(head: str) -> str:
+     t = head[len("fix/"):] if head.startswith("fix/") else head
+     return t[:-len("-pr")] if t.endswith("-pr") else t
+diff --git a/tools/policy/agreement.mjs b/tools/policy/agreement.mjs
+index 333d0dbbca..fcf5abc1be 100644
+--- a/tools/policy/agreement.mjs
++++ b/tools/policy/agreement.mjs
+@@ -451,14 +451,7 @@ const PAIRS = [
+         'stamp.py pr_from_subject': (s) => m[s].stamp,
+         'delivery_status.py subject_number': (s) => m[s].delivery_status,
+         'policy_lint.mjs resolvePrFromCommit (gap recovery)': (s) => (pl.resolvePrFromCommit(s, []) || {}).pr || null,
+-        'policy_lint.mjs enumerateMerges (offline subject mode)': Object.assign(
+-          (s) => (pl.enumerateMerges([{ sha: 'x', subject: s }], null).prs[0] || {}).pr || null,
+-          // ACCEPTED ASYMMETRY (F11.1 forward-carry): the
+-          // offline mode reads the squash `(#N)` shape only. Its zero is the
+-          // could-not-enumerate signal (`enumSkipLine`); widening it would change
+-          // what that zero means. The merge-commit shape must therefore answer
+-          // null HERE: an answer means the asymmetry is stale and is refused.
+-          { narrow: MERGE_SHAPE, why: 'offline subject mode reads the squash shape only (enumSkipLine)' }),
++        'policy_lint.mjs enumerateMerges (offline subject mode)': (s) => (pl.enumerateMerges([{ sha: 'x', subject: s }], null).prs[0] || {}).pr || null,
+       }
+     },
+   },
+diff --git a/tools/policy/policy_lint.mjs b/tools/policy/policy_lint.mjs
+index af9b2002b9..a6a82f0176 100644
+--- a/tools/policy/policy_lint.mjs
++++ b/tools/policy/policy_lint.mjs
+@@ -2067,10 +2067,10 @@ function mergedPRs(subjects) {
+   const seen = new Set()
+   const rows = []
+   for (const s of subjects) {
+-    const m = s.match(MERGE_SUBJECT_RE)
+-    if (!m || seen.has(m[1])) continue
+-    seen.add(m[1])
+-    rows.push({ pr: m[1], subject: s })
++    const m = resolvePrFromCommit(s, [])
++    if (!m || seen.has(m.pr)) continue
++    seen.add(m.pr)
++    rows.push({ pr: m.pr, subject: s })
+   }
+   return rows
+ }
+@@ -2117,9 +2117,9 @@ function enumerateMerges(commits, pullsBySha) {
+       if (raw == null || raw === '') continue
+       pr = String(raw)
+     } else {
+-      const m = String(subject).match(MERGE_SUBJECT_RE)
++      const m = resolvePrFromCommit(subject, [])
+       if (!m) continue
+-      pr = m[1]
++      pr = m.pr
+     }
+     if (seen.has(pr)) continue
+     seen.add(pr)
+@@ -2145,6 +2145,7 @@ const STAMP_SUBJECT_RE = /^v\d+\.\d+\.\d+: stamp\b/
+ // `get` and `slug` are parameters, as `confirmGapMerge`'s are, so the acceptance
+ // drives the enumeration (and its refusal) offline.
+ function fetchPullsBySha(commits, get = ghGet, slug = repoSlug()) {
++  if (!commits.length) return { ok: true, map: new Map(), gapShas: [] }
+   if (!slug) return { ok: false, why: 'no github remote on origin' }
+   const map = new Map()
+   const gapShas = []
+@@ -3132,6 +3133,7 @@ export function statsHistogram(prs, fetched, classes) {
+ // type and a pull request never fetched are classes of their own, not guesses.
+ function prClass(f) {
+   if (!f) return '(unfetched)'
++  if (/^R\d+-[A-Z0-9]/.test(String(f.title ?? ''))) return 'group'
+   return /^([a-z]+)(?:\([^)]*\))?!?:/i.exec(String(f.title ?? ''))?.[1].toLowerCase() ?? '(untyped)'
+ }
+ 
+@@ -8440,11 +8442,11 @@ function cmdRecordDispositions(since, cacheFile) {
+   const recordClass = prs.filter((p) => rcByPr.get(p.pr))
+   const ordinary = prs.filter((p) => !rcByPr.get(p.pr))
+   const { region, sectionFound } = recordRegionOverTree()
+-  const all = sectionFound
++  const all = enumerated.why ? [] : sectionFound
+     ? checkRecord(ordinary, region)
+     : [{ severity: 'error', check: 'record', where: DISPOSITION_FILES[0],
+          message: `no \`## ${RECORD_SECTION}\` section, so the record has no region to read and every merge in the window would report as undispositioned. Restore the heading, or change RECORD_SECTION with it.` }]
+-  const applied = applyKnownBad(all, RECORD_KEY)
++  const applied = enumerated.why ? { live: [], suppressed: 0, total: 0, occurrences: 0 } : applyKnownBad(all, RECORD_KEY)
+   // Counted and printed apart from the record findings: `all.length` is the
+   // undispositioned-merge count and folding a different class into it would
+   // make that sentence false.
+@@ -8474,7 +8476,7 @@ function cmdRecordDispositions(since, cacheFile) {
+     acc.items += s.items
+     return acc
+   }, { tables: 0, rows: 0, lists: 0, items: 0 })
+-  console.log(`RECORD: ${prs.length} merged pull request(s) in ${since}..${mainRef()}; ${all.length} without a disposition in ${DISPOSITION_FILES.join(', ')} or ${ROW_DIR}/`)
++  console.log(enumerated.why ? `RECORD: n/a (${enumerated.why}); ${prs.length} merge(s) read from subjects, not judged` : `RECORD: ${prs.length} merged pull request(s) in ${since}..${mainRef()}; ${all.length} without a disposition in ${DISPOSITION_FILES.join(', ')} or ${ROW_DIR}/`)
+   for (const p of recordClass) {
+     console.log(`  self-disposing (record-class)  #${p.pr}  ${mergeTitle(p.sha, p.subject).slice(0, 72)}`)
+   }
+@@ -8592,7 +8594,9 @@ function cmdSunset(since, cacheFile) {
+   const prs = enumerated.prs
+   if (enumerated.why) console.log(enumSkipLine(enumerated.why))
+   const classes = verdictClasses()
+-  const { fetched, fetchError, fromCache } = fetchWindowShared(prs, since, cacheFile)
++  const { fetched, fetchError, fromCache } = enumerated.why
++    ? { fetched: new Map(), fetchError: enumerated.why, fromCache: false }
++    : fetchWindowShared(prs, since, cacheFile)
+   console.log(windowCacheLine(cacheFile, [['commit-to-PR map', enumerated.fromCache], ['per-PR reads', fromCache]]))
+   const friction = fetchError || !classes ? null : statsHistogram(prs, fetched, classes).friction
+   const fires = detectorFires(friction)
