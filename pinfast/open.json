@@ -10,16 +10,19 @@
     "tests/boost_duration.py",
     "tests/config_flow_steps.py",
     "tests/debug_collect.py",
+    "tests/edge.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_surface.py",
+    "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/manual_plan.py",
     "tests/plan_view.py",
     "tests/solar_alignment.py",
+    "tests/validate.py",
     "tests/wood_advisor.py"
    ],
    "crash": {},
@@ -37,17 +40,14 @@
     "tests/cycle_lane.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/edge.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_plan.py",
-    "tests/finite_boundary.py",
     "tests/harness_headers.py",
     "tests/optimality.py",
     "tests/stress.py",
     "tests/structure.py",
-    "tests/typing_ruler.py",
-    "tests/validate.py"
+    "tests/typing_ruler.py"
    ]
   },
   {
@@ -156,6 +156,7 @@
    "new": "quiet = np.where(np.arange(len(space)) >= served[-1], lows, space)",
    "passed": [
     "tests/features_dhw.py",
+    "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_surface.py"
    ],
@@ -184,7 +185,6 @@
     "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
-    "tests/features_inputs.py",
     "tests/features_plan.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
@@ -206,7 +206,9 @@
    "new": "return res if quiet is None else (res)",
    "passed": [
     "tests/features_dhw.py",
-    "tests/features_model.py"
+    "tests/features_inputs.py",
+    "tests/features_model.py",
+    "tests/features_surface.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -233,9 +235,7 @@
     "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
-    "tests/features_inputs.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/harness_headers.py",
@@ -258,7 +258,8 @@
    "crash": {
     "tests/features_surface.py": "TypeError: Value after * must be an iterable, not NoneType",
     "tests/features_model.py": "TypeError: Value after * must be an iterable, not NoneType",
-    "tests/features_actuation.py": "TypeError: Value after * must be an iterable, not NoneType"
+    "tests/features_actuation.py": "TypeError: Value after * must be an iterable, not NoneType",
+    "tests/finite_boundary.py": "TypeError: Value after * must be an iterable, not NoneType"
    },
    "timed_out": [],
    "cannot_judge": [
@@ -284,7 +285,6 @@
     "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_plan.py",
-    "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/harness_headers.py",
     "tests/manual_plan.py",
