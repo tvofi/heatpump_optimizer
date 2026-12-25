@@ -1,3 +1,4 @@
 1798239056 INIT r12-ciproxy-4924-33c99700-reach
 1798239062 CKPT init done, whole.py fetched, plan.txt written snapshot d34ef91419f1
 1798239072 HB alive
+1798239074 CKPT whole.py run started detached as root; plan reach-root snapshot 65a0ebaee833
