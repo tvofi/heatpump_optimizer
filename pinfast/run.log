@@ -108,3 +108,5 @@
 01:48:47 crash only custom_components/heatpump_optimizer/valve_store.py:1095 GUARD_OFF under tests/features_surface.py: TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
 01:50:18 harmless comment under tests/edge.py: LIVES 52s
 01:50:18 KILLED custom_components/heatpump_optimizer/valve_store.py:1095 GUARD_OFF by tests/edge.py (34s): [two-tank null] an unusable 5 C wood tank changed the schedule
+01:52:56 harmless comment under tests/features.py: LIVES, from ciproxy/pinfast-bases-5ea352d5
+01:53:37 crash only custom_components/heatpump_optimizer/valve_store.py:1262 GUARD_OFF under tests/features_surface.py: TypeError: cannot accumulate on a scalar

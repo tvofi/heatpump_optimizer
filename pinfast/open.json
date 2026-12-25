@@ -247,6 +247,7 @@
    "anchor": "custom_components/heatpump_optimizer/valve_store.py:_wood_share_vec CLAMP_DROP 351c0e21",
    "new": "span = (flow_set - floor_temp)",
    "passed": [
+    "tests/edge.py",
     "tests/features_dhw.py",
     "tests/features_model.py",
     "tests/features_surface.py"
@@ -271,7 +272,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/edge.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -297,8 +297,11 @@
    "anchor": "custom_components/heatpump_optimizer/valve_store.py:valve_two_zone_delivery CMP_BOUND 549bb130",
    "new": "elif available < 0.0:",
    "passed": [
+    "tests/edge.py",
     "tests/features_model.py",
-    "tests/guard_pins.py"
+    "tests/features_surface.py",
+    "tests/guard_pins.py",
+    "tests/validate.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -320,7 +323,6 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/edge.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -328,7 +330,6 @@
     "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
     "tests/manual_plan.py",
@@ -338,7 +339,6 @@
     "tests/stress.py",
     "tests/structure.py",
     "tests/typing_ruler.py",
-    "tests/validate.py",
     "tests/wood_advisor.py"
    ]
   },
@@ -346,14 +346,18 @@
    "site": "custom_components/heatpump_optimizer/valve_store.py:1262 GUARD_OFF",
    "anchor": "custom_components/heatpump_optimizer/valve_store.py:nzone_valve_delivery GUARD_OFF 60f22af4",
    "new": "if False:",
-   "passed": [],
-   "crash": {},
+   "passed": [
+    "tests/features_model.py"
+   ],
+   "crash": {
+    "tests/features_surface.py": "TypeError: cannot accumulate on a scalar"
+   },
    "timed_out": [],
    "cannot_judge": [
     "tests/entities.py"
    ],
    "why": "",
-   "table_says": "undecided",
+   "table_says": "killed by tests/features_surface.py",
    "not_run": [
     "tests/arch_score_head.py",
     "tests/assistant.py",
@@ -374,9 +378,7 @@
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/harness_headers.py",
@@ -445,7 +447,9 @@
    "site": "custom_components/heatpump_optimizer/zone_physics.py:127 GUARD_OFF",
    "anchor": "custom_components/heatpump_optimizer/zone_physics.py:nzone_substeps GUARD_OFF a594d48b",
    "new": "if False:",
-   "passed": [],
+   "passed": [
+    "tests/features_model.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -473,7 +477,6 @@
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
