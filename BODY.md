@@ -4,7 +4,7 @@ An outside user's house heated early at a dear price, rightly: its upper floor w
 
 After each solve `slot_drivers.judge_runs` takes a circuit's first run (the one going on, or the next) out of the plan, plays the rest without solving, and publishes what each term of the plan's own objective loses or saves. The minimum temperature is one row per zone, so the zone the run is for is the row that rises most. Room heating and hot water are judged apart; a step both run on carries both. The card reads: *Heating now so the upper floor stays above 18 °C at 14:00 tomorrow. Without this run the upper floor would be at 16.2 °C at 14:00 tomorrow, and its minimum is 18 °C.* A step no specific reason took and whose run is for a later minimum carries the new reason `later_floor` instead of `scheduled`, in the plan's slots, the reason sensors and the narrative, in all six languages.
 
-**Repaired after the first review.** (1) A row's direction is now the sign of its own published cost, so a row is neutral only at a cost of 0.00; before, a share under 0.5 % of all rows read *no effect now*, and the minimum's penalty pushed the energy row under it (cost -137 in a cold two-zone house). (2) The floor carries `with_c`, the kept plan's own temperature at that time; where it is under the minimum (a pump too small for the day) the card says *Heating now so the upper floor falls less far below 18 °C*, and the reason label no longer says the minimum holds. (3) The Finnish sentences no longer put *kello* before a time that already carries *klo*.
+**Repaired after the first review.** (1) A row's direction is now the sign of its own published cost, so a row is neutral only at a cost of 0.00; before, a share under 0.5 % of all rows read *no effect now*, and the minimum's penalty pushed the energy row under it (cost -137 in a cold two-zone house). (2) The floor carries `with_c`, the kept plan's own temperature at that time; where it is under the minimum (a pump too small for the day) the card says *Heating now so the upper floor falls less far below 18 °C*, and the reason label no longer says the minimum holds, on the card or on the Plan Narrative sensor (`entity.sensor.plan_narrative.state.later_floor`, now the card's wording in all six languages). (3) The Finnish sentences no longer put *kello* before a time that already carries *klo*.
 
 An idle circuit gives its reason and no rows. What heating now would cost needs one more plan to be played, so this judgement does not give it for free and it is left out.
 
@@ -46,7 +46,7 @@ Alternatives: a row beside the six was refused, as it leaves five that point the
 
 ## Head
 
-79ddea0d1ea25951cb6ca6ca799dd565880310de, merge base with main `659aa761`. "Base" below is the first head's base, `04188eb4b5`.
+9a1f74428cbc8a21d7f2953cc1b7abbb9cd88af1, merge base with main `659aa761`. "Base" below is the first head's base, `04188eb4b5`.
 
 ## Mutation proof
 
@@ -57,6 +57,7 @@ Each repair put back, one at a time, at this head, fails its test (green without
 - the card always promising: `tests/card.mjs`, *a minimum the plan itself misses is not promised*.
 - `with_c` replaced by the temperature without the run: `tests/features_surface.py`, 3 checks.
 - *kello {when}* back in Finnish: `tests/card.mjs`, *in no language is the clock word doubled*.
+- the sensor's old labels back (the seven strings as at 79ddea0d), at this head: `tests/card.mjs`, *the sensor's later-floor label is the card's, in every language*, 1 check red; green with the fix (`node tests/card.mjs` after `python3 tests/plan_view.py`).
 
 On the first head, all 132 drawn mutants of the added production lines were run against the group's own checks. What those checks leave standing: `payload.py`'s TypedDict fields and docstrings, an unused import and `slot_drivers._drivers`' `or 1.0` (0 divided by anything is 0), none of which changes behaviour. `narrative.py`'s text table is pinned by the language parity checks. Two sites of the comfort floor are killed by `tests/features.py`'s R11-OUTSIDE-ROOMS-3B bounds checks instead: the unclipped 22.8 band, and the lift read per step under a mould floor.
 
@@ -106,6 +107,8 @@ The why-now span of `tests/features_surface.py` kills them (the first head's sha
 - Golden drift, all fixtures, none unclaimed: `python3 tests/env_drift.py --all $(git merge-base origin/main HEAD)`.
 - Architecture score dS +0.0000 (NULL): `python3 tools/audit/archscore/score.py --diff 04188eb4b5`.
 - Structure: three rows down (`max_class_loc`, `max_method_loc`, `module_excess_loc`), none up: `python3 tests/structure.py`. The frozen feature script's line cap is recorded down with its deleted checks.
+
+The last commit changes seven label strings and one check, no code and no plan input: the figures above that are not about those strings were measured before it.
 
 ## Red checks
 
