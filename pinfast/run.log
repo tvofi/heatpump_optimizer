@@ -79,3 +79,5 @@
 02:58:46 harmless comment under tests/backtest.py: LIVES 147s
 02:58:46 KILLED custom_components/heatpump_optimizer/zone_solver.py:374 CLAMP_DROP by tests/backtest.py (121s): shoulder season: nothing cheaper is also comfortable
 03:02:03 time limit custom_components/heatpump_optimizer/dhw_charges.py:371 CMP_BOUND under tests/block_duty.py
+03:03:45 time limit custom_components/heatpump_optimizer/dhw_charges.py:371 CMP_BOUND under tests/features_surface.py
+03:04:03 time limit custom_components/heatpump_optimizer/dhw_charges.py:371 CMP_BOUND under tests/features_actuation.py
