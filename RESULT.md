@@ -1,0 +1,19 @@
+status: in progress or stopped (see the verdict line at the end when the run is final)
+head=9a52198ad6fd68dbfe49eabdbe04ffbf050d1048
+origin/main=771c3df73733c612609bb6238f1ded5aebdfcc47
+planned commands:
+features_surface NOT RUN  (python3 tests/features_surface.py)
+features_cycle NOT RUN  (python3 tests/features_cycle.py)
+features_model NOT RUN  (python3 tests/features_model.py)
+doc_claims NOT RUN  (python3 tests/doc_claims.py)
+structure NOT RUN  (python3 tests/structure.py)
+typing_ruler NOT RUN  (python3 tests/typing_ruler.py)
+class_ratchet NOT RUN  (python3 tests/class_ratchet.py)
+config_flow_steps NOT RUN  (python3 tests/config_flow_steps.py)
+guard_pins NOT RUN  (python3 tests/guard_pins.py)
+golden NOT RUN  (python3 tests/golden.py)
+plan_view NOT RUN  (python3 tests/plan_view.py)
+card NOT RUN  (node tests/card.mjs)
+fold_ledger NOT RUN  (python3 -I tools/audit/fold_ledger.py check)
+
+VERDICT: INCOMPLETE

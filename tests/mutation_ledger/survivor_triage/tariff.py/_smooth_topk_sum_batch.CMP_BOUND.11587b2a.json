@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/tariff.py:_smooth_topk_sum_batch CMP_BOUND 11587b2a",
-  "old": "            done = done | (np.abs(count) < 1e-6)",
-  "reason": "Equivalent in every answer (`done = done | (np.abs(count) <= 1e-6)`): The weights sum to at least 1 or lie within one of it, so the sum less the whole count is a multiple of 2^-53, and the float nearest the bound is not one: the two sides are never equal. Measured by running the changed function beside the real one on 400 batches (2 to 39 windows, 1 to 11 rows, every count, apart, tied and with an empty row): no answer differs in a bit.",
-  "verdict": "equivalent"
-}
