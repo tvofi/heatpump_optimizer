@@ -12,3 +12,4 @@
 1798238482 CKPT rc not 0: tests/arch_score_head.py rc=BOX (kernel OOM kill during run, shared memory limit); whole run still going snapshot 05af3be7f6e5
 1798238488 HB waits for done-batchf-gate-2of4
 1798238761 HB alive
+1798238763 HB waits for done-batchf-gate-2of4
