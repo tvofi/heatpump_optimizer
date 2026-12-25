@@ -44,3 +44,13 @@
 {"site": "custom_components/heatpump_optimizer/lockstep.py:71 GUARD_OFF", "driver": "tests/features_actuation.py", "seconds": 81.7, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/thermal_model.py:704 BOOLOP", "driver": "tests/features_dhw.py", "seconds": 83.8, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/zone_solver.py:83 CLAMP_DROP", "driver": "tests/features_actuation.py", "seconds": 83.9, "verdict": "killed", "detail": "economy widens both sides of the return", "rc": 1, "failed": 2, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/dhw_charges.py:375 CMP_BOUND", "driver": "tests/features_dhw.py", "seconds": 85.7, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/dhw_charges.py:375 CMP_BOUND", "driver": "tests/validate.py", "seconds": 34.6, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/lockstep.py:71 GUARD_OFF", "driver": "tests/features_dhw.py", "seconds": 90.2, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/zone_solver.py:83 CLAMP_DROP", "driver": "tests/features_surface.py", "seconds": 102.2, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/zone_solver.py:276 GUARD_OFF", "driver": "tests/features_surface.py", "seconds": 99.5, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/dhw_charges.py:375 CMP_BOUND", "driver": "tests/edge.py", "seconds": 43.0, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/lockstep.py:71 GUARD_OFF", "driver": "tests/validate.py", "seconds": 33.9, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/lockstep.py:71 GUARD_OFF", "driver": "tests/edge.py", "seconds": 40.9, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/zone_solver.py:83 CLAMP_DROP", "driver": "tests/features_actuation.py", "seconds": 88.8, "verdict": "killed", "detail": "economy widens both sides of the return", "rc": 1, "failed": 2, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/zone_solver.py:276 GUARD_OFF", "driver": "tests/features_actuation.py", "seconds": 89.6, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}

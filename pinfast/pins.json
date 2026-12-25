@@ -34,6 +34,11 @@
     "old": "        return value if cap is None else min(value, cap)",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/zone_solver.py:widened_floor CLAMP_DROP 74e3d501": {
+    "killed_by": "tests/features_actuation.py",
+    "old": "    return min(floor, max(ECONOMY_ABSOLUTE_FLOOR, floor - sum(widen_by)))",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`return (floor)`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2. Each of the 2 sites under this anchor was killed."
+  },
   "custom_components/heatpump_optimizer/zone_solver.py:zone_away_drops RETURN_DEL 63db5347": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return drops",
