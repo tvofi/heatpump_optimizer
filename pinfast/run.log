@@ -59,3 +59,7 @@
 10:23:50 KILLED custom_components/heatpump_optimizer/fuse_advisor.py:66 CLAMP_DROP by tests/features_cycle.py (5s): the fuse advisor's fourteen cases: verdict, instant and caps asked; the shortfall is the lesser of the breach and the extra cold, 0 when warmer, the breach unme
 10:23:54 KILLED custom_components/heatpump_optimizer/solve_pipeline.py:132 GUARD_OFF by tests/features_cycle.py (5s): a solve the stop killed answers shutdown and counts no failure
 10:24:13 KILLED custom_components/heatpump_optimizer/fuse_advisor.py:43 GUARD_OFF by tests/features_cycle.py (5s): the fuse advisor's fourteen cases: verdict, instant and caps asked
+10:24:21 harmless comment under tests/guard_pins.py: LIVES 17s
+10:24:21 KILLED custom_components/heatpump_optimizer/fuse_advisor.py:43 BOOLOP by tests/guard_pins.py (15s): R11-SEAM-cycle-reporting-p2 ceee2440 failed what-if on a fresh fuse advisor records the error; R11-SEAM-cycle-reporting-p2 341d807c 0.05 K shortfall is a feasib
+10:24:33 KILLED custom_components/heatpump_optimizer/fuse_advisor.py:45 GUARD_OFF by tests/features_cycle.py (5s): the fuse advisor's fourteen cases: verdict, instant and caps asked; a blocked channel asks nothing and says at debug level which mode blocked it
+10:24:38 KILLED custom_components/heatpump_optimizer/fuse_advisor.py:50 CMP_BOUND by tests/features_cycle.py (4s): a verdict of this month is fresh one second short of seven days and due at seven
