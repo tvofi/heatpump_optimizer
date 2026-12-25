@@ -4,3 +4,5 @@
 1798173464 CKPT HEARTBEAT: batch 1 structure rc=0, ci_ratchet rc=1 (collecting), class_ratchet rc=0; awaiting doc_claims snapshot ad210983c939
 1798174168 CKPT HEARTBEAT: batch 1 done (ci_ratchet rc=1), batch 2 (mutation_table, env_drift) running snapshot fd4c0212fd19
 1798174422 CKPT HEARTBEAT: waiting on batch 2 (mutation_table, env_drift) snapshot ee44f977f599
+1798174568 HALT ended the run 13825
+1798174572 DONE STOPPED: claim the next job: your head is replaced; f212c4b1's own ratchets box answers. Publish what you have.
