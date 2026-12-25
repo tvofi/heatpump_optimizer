@@ -1,9 +1,8 @@
-VERDICT: FAIL
-entities rc=143
+VERDICT: INCOMPLETE (stopped or time limit: runs did not all finish)
 head=d0608f6a78aa0d12cc005fe601b4fa17eeb3a5b7
 target=d0608f6a78aa0d12cc005fe601b4fa17eeb3a5b7
 main=638ef80fdb1f990188cb8d0341f410251e81b5bf
-tree=27d3f457dd5b76fb24f1085df95f2cc0dc91f9a0
+tree=0878b0fea1e7fafff932eb32eb53a807bf80452a
 entities rc=143 seconds=1410
 --- FAIL lines of entities (with 3 lines after):
 --- last 40 lines of entities:
