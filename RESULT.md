@@ -19,7 +19,7 @@ GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/plan_view.py rc=0 (2 s, log
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" node tests/card.mjs rc=0 (230 s, logs/011.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" node tests/setup_qa_render.mjs rc=0 (0 s, logs/012.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" node tests/card_drift.mjs "$PINNED" rc=0 (5 s, logs/013.log)
-GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/finite_boundary.py: NOT RUN
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/finite_boundary.py rc=0 (140 s, logs/014.log)
 
     FAIL class_excess_loc 15539 > 15430 (+109)
     ok   const_modules_over_50 4 <= 4
