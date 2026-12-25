@@ -3920,7 +3920,8 @@
     "R12-OWNER-PROCESS-FLOW-OVERHAUL",
     "R12-SEAM-card-visual",
     "R12-SEAM-card-visual-F",
-    "R12-OWNER-PROCESS-FLOW-CARD"
+    "R12-OWNER-PROCESS-FLOW-CARD",
+    "R12-OUTSIDE-REPORT-LEARN-WHY"
    ],
    "files": [
     "custom_components/heatpump_optimizer/translations/en.json",
@@ -4086,7 +4087,8 @@
     "R12-SEAM-modes-F",
     "R12-GOV-policy-dedup",
     "R12-GOV-merge-integrity",
-    "R12-GOV-record-contracts"
+    "R12-GOV-record-contracts",
+    "R12-OUTSIDE-REPORT-LEARN-WHY"
    ],
    "files": [
     "README.md",
@@ -4239,7 +4241,8 @@
     "R12-TEXT-act-wrong-first",
     "R12-MOVE-M1-INPUT-BOUNDARY",
     "R12-MOVE-M6-SOLVE-FRAME",
-    "R12-OWNER-SPECIAL-CASE-AUDIT"
+    "R12-OWNER-SPECIAL-CASE-AUDIT",
+    "R12-OUTSIDE-REPORT-LEARN-WHY"
    ],
    "files": [
     "docs/heat-curve.md",
@@ -13013,6 +13016,30 @@
    "resume": {
     "stage": "in-progress",
     "note": "audit in seven parts, one judge, then removal groups per module; removals land before R12-TEXT-comments-production and R12-CLASS-CLOSE-PRODUCT closes Part A1 returned (47dd676827: 225 keep, 109 merge, 31 remove, 18 unproven; all wait for the judge). Its M08, headroom mapped through the part-load derate (D2-s2-05: 798.80 against 97.48 on winter_single_dhw at derate 0.3), is urgent among the removals: it goes to the first removal group. Part A5 (b9253054dc): the redrawn process view (its groups 1 and 2, 992 drawings move) needs tvofi\u2019s look at pictures before it lands. 2026-12-25: judge claimed 15:43Z (claim/q12/judge-r12-special-cases); removal groups are cut from its ruling."
+   }
+  },
+  {
+   "group": "R12-OUTSIDE-REPORT-LEARN-WHY",
+   "lane": "IN",
+   "source": "user",
+   "size": "M",
+   "kind": "defect",
+   "severity": "high",
+   "wave": 12,
+   "after": [],
+   "issues": [],
+   "fixes": [],
+   "findings": [],
+   "files": [
+    "custom_components/heatpump_optimizer/supply_hold.py",
+    "custom_components/heatpump_optimizer/frost_hold.py",
+    "custom_components/heatpump_optimizer/config_flow.py",
+    "custom_components/heatpump_optimizer/optimizer.py"
+   ],
+   "brief": "An outside user\u2019s report through tvofi, production: learning stays paused too long after a held switch write; the why-now text lacks the reason when a zone would get too cold later; a warning when one sensor fills both return fields. Part 1 (learning freeze and the sensor warning) on handoff/r12-outside-learn-freeze; part 2 (why now) on handoff/r12-outside-why-now.",
+   "resume": {
+    "stage": "in-progress",
+    "note": "overlap admitted (R12-TEXT-docs-setup, R12-TEXT-comments-production, R12-TEXT-verify-comments): An outside report is fixed first; the text and docs groups that share its files are ordered after it."
    }
   }
  ]
