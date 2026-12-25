@@ -13038,4 +13038,29 @@ R.check("the status sensor publishes no attributes before the first refresh; nul
         _sv_got[0] == {} and _sv_got[1].get("solve_time_ms") == 3 and _sv_got[1].get("control_connected") is False,
         f"{_sv_got}")
 
+R.section("D15-F4: the duty ledger's idle step is inside the pump-duty store's declaration")
+from datetime import datetime as _id_dt, timedelta as _id_td, timezone as _id_tz  # noqa: E402
+from types import SimpleNamespace as _id_ns  # noqa: E402
+
+from heatpump_optimizer import duty_ledger as _id_dl, store as _id_store  # noqa: E402
+from heatpump_optimizer.arbiter_record import ArbiterState as _id_State  # noqa: E402
+from heatpump_optimizer.plan_step import PLAN_STEP_MINUTES as _id_STEP  # noqa: E402
+
+
+def _id_off(duty):
+    """The paths off the declaration in a row ``duty_ledger.observe`` closed for a step planned ``duty``."""
+    held, inp = _id_State(), _id_ns(state=_id_ns(dhw_temperature=45.0), plan=object())
+    for n in range(2):
+        closed = _id_dl.observe(held, inp, duty, _id_dt(2026, 1, 5, 6, tzinfo=_id_tz.utc) + n * _id_td(minutes=_id_STEP),
+                                ran=False, dhw_mode=False, dhw_echo=False, start_below=None, faulted=False)
+    return closed["planned"], _id_store.off_domain("heatpump_optimizer_e_pump_duty", {"log": [closed]})
+
+
+_id_got = {duty: _id_off(duty) for duty in ("idle", "dhw", "space", "both", None, "cooling")}
+R.check("a closed row planned idle names no path off the store's declaration",
+        _id_got["idle"] == ("idle", []), f"{_id_got['idle']}")
+R.check("... null control: dhw, space, both and no plan are inside too, and an undeclared duty stays outside",
+        all(_id_got[d] == (d, []) for d in ("dhw", "space", "both", None))
+        and _id_got["cooling"] == ("cooling", ["log/0/planned"]), f"{_id_got}")
+
 sys.exit(R.close("FEATURE CHECKS (surface)"))
