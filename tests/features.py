@@ -84201,7 +84201,7 @@ class _EcCoord(_PaCoord):
         self._current_state = _PaNS(
             dhw_temperature=50.0, lower_floor_temperature=21.0, outdoor_temperature=2.0)
         self.entry = FakeEntry_ec(entry_id=f"ec{next(_PA_IDS)}")
-        self.opt = _PaNS(zones=(), zone_bands=(), zone_shift_c=0.0, get_comfort_temp=lambda hour, when=None: 21.0)
+        self.opt = _PaNS(zones=(), zone_bands=(), zone_shift_c=0.0, away_until=None, get_comfort_temp=lambda hour, when=None: 21.0)
 
     def arm(self, at=None):
         _pa_aio.run(_ec.arm(_ec.state_for(self), self.arbiter_inputs,
@@ -92821,7 +92821,7 @@ R.check(
     f"{_ds_off_plan}",
 )
 # A later write of another slot, while the pump is off, costs the stop its off time.
-_ds_censor = _ds_gate(hook=(630, lambda c, now: setattr(c.params, "dhw_setpoint", 50.0)))
+_ds_censor = _ds_gate(hook=(630, lambda c, now: vars(c.params).update(dhw_setpoint=50.0, dhw_everyday_max_c=50.0)))
 R.check(
     "through the arbiter, a set-point written between the stop and the restart censors the off time; "
     "null control, the same install with no such write keeps it",

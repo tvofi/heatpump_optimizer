@@ -810,6 +810,321 @@ def _bl_busy(*usage):
 _br_table("an hour is a busy one from the average use up and from the day's upper third, and only inside a window", _bl_busy,
           ((1.0, 1.0, 1.0, 1.0), [0, 1, 2]), ((0.9, 0.9, 0.9, 0.9), []), ((1.0, 1.0, 2.0, 2.0), [2]))
 
+# --- the last of them: hot water in the settlement, a zone's shortfall, the exchange's cap ----------------
+_bl_tank = _bd_tm.ThermalParameters(dhw_enabled=True, mixing_valve_mode="manual", buffer_tank_volume=750.0)
+_bl_combi = _br_replace(_bl_tank, dhw_combi_tank_enabled=True)
+
+
+def _bl_hot(params):
+    """What ten kelvin of the hot water adds to the stored heat, over the store's own, and whether refilling it costs more than as much heat for the rooms."""
+    opt, ends = _bl_solver(params), [_br_replace(_br_start, dhw_temperature=t) for t in (50.0, 40.0)]
+    held = [opt._stored_thermal_energy(end, True) - opt._stored_thermal_energy(end, False) for end in ends]
+    bill = opt._deferred_energy_cost(*ends, _bl_flat(4, 1.0), _bl_flat(4), include_dhw=True)
+    return round(float(held[0] - held[1]) / (params.dhw_store.capacity_kwh_per_c * 10.0), 6), bool(bill > 1.02 * (held[0] - held[1]) / opt.model.compute_cop(0.0))
+
+
+_br_table("a separate tank's hot water is stored heat of its own, bought back at the hot water's price, and a combi store's is the buffer's and counted there",
+          _bl_hot, ((_bl_tank,), (1.0, True)), ((_bl_combi,), (0.0, False)))
+
+
+def _bl_short(target, out, air):
+    """The heat a house without gains was left short of, over its loss a kelvin."""
+    model = _bd_tm.ThermalModel(_br_replace(_bl_plain, internal_gains=0.0))
+    kw = _bd_zs.shortfall_kw(model, target, ((air,), (air,)), (out, 0.0, 0.0, 0.0), None)
+    return round(kw / _bd_zs.shortfall_kw(model, 1.0, ((0.0,), (0.0,)), (0.0, 0.0, 0.0, 0.0), None), 6)
+
+
+_br_table("a house is short of the heat its target needs less what its air got, each no lower than none", _bl_short,
+          ((21.0, 0.0, 19.0), 2.0), ((21.0, 0.0, 22.0), -1.0), ((10.0, 20.0, 5.0), 0.0), ((21.0, 20.0, 10.0), 1.0))
+_br_table("a zone's lowest before economy widened it stays under its own highest too",
+          lambda was: _bd_zs.zone_configs(_br_replace(_bd_all, zones=(_bd_zone(max_c=18.0),), min_temp=17.0, unwidened_min_temp=was))[0].unwidened_min_temp,
+          ((19.0,), 17.5), ((17.2,), 17.2), ((None,), None))
+
+
+class _BlMisses(dict):
+    """A miss for every plan, and a count of the plans asked about."""
+
+    def __missing__(self, _name):
+        self.asked = getattr(self, "asked", 0) + 1
+        return 1.0
+
+
+def _bl_rounds():
+    """The plans walked by an exchange that never settles, its entry among them."""
+    misses = _BlMisses()
+    _bl_exchanged("BC" * 20, misses)
+    return misses.asked
+
+
+_br_table("an exchange that never settles ends after twelve builds", _bl_rounds, ((), 13))
+_br_table("a house at its target in air as warm asks its tank for nothing, which stays as measured",
+          lambda out: _bl_om._level_held_state(_bd_tm.ThermalModel(_br_replace(_bl_plain, internal_gains=0.0)), _br_start, _bl_weather([out]), 20.0).buffer_tank_temperature == 45.0,
+          ((20.0,), True), ((0.0,), False))
+
+
+# --- what a combi store takes and refuses, by its limits ------------------------------------------------
+from heatpump_optimizer import comfort_floor as _bl_cf, dhw_charges as _bl_dc, fabric_learning as _bl_fl
+from heatpump_optimizer import heat_price as _bl_hp, learner_progress as _bl_lp, notifier as _bl_no
+
+_bl_novalve = _br_replace(_bl_combi, mixing_valve_mode="none", pump_max_outlet_c=62.0, dhw_setpoint=48.0, dhw_min_temp=45.0)
+_br_table("a combi store that no valve feeds is no store: its hot water keeps the user's limit and its buffer the pump's",
+          lambda: (_bl_novalve.dhw_everyday_max_c, _bl_novalve.pump_heat_stop_c(50.0), _bl_novalve.buffer_store_max_c), ((), (48.0, 62.0, 62.0)))
+
+
+def _bl_limits(**own):
+    """The everyday limit and the rating of a combi store whose tap minimum takes 51.2 °C of it."""
+    store = _bd_tm.dhw_store_of(_br_replace(_bl_combi, dhw_setpoint=45.0, dhw_min_temp=45.0, dhw_legionella_enabled=False, **own))
+    return round(store.charge_max_temp, 1), round(store.rating_max_temp, 1)
+
+
+R.check("a combi store's rating is not under what the tap takes of it, and both limits lie under the buffer's own",
+        (_br_say(_bl_limits), _br_say(_bl_limits, buffer_max_temp=48.0)) == ((51.2, 51.2), (48.0, 48.0)), f"{_br_say(_bl_limits)} {_br_say(_bl_limits, buffer_max_temp=48.0)}")
+_br_table("a combi store's exchanger serves a tenth at least and all at most", lambda eps: _bd_tm._combi_effectiveness(SimpleNamespace(combi_dhw_effectiveness=eps)),
+          ((0.85,), 0.85), ((1.2,), 1.0), ((0.05,), 0.1), ((float("nan"),), 0.1))
+_bl_cycle = _bd_tm.DhwStore(1.0, 0.002, 860.0, 50.0, 60.0, 0.85, 10.0, True, 20.0)
+_bl_small = _bd_tm.ThermalModel(_bl_combi)
+
+
+def _bl_net(space_kw=0.0):
+    """The hot-water side's net heat into a store just under its rating, beside ``space_kw`` of the space side's."""
+    return round(_bd_tm.combi_dhw_net_kw(_bl_small, _bl_cycle, 59.5, 2.0, 0.0, 0.0, dt_hours=0.5, space_kw=space_kw), 4)
+
+
+_br_table("heat the space side adds makes no room under a cycle's rating, what it takes does",
+          lambda: (bool(_bl_net(5.0) - _bl_net()), _bl_net(-2.0) > _bl_net()), ((), (False, True)))
+
+
+def _bl_series(end):
+    """The space side's heat that the one step of a plan ending at ``end`` is read beside."""
+    asked = []
+    with _BrSwap(_bd_tm, combi_dhw_net_kw=lambda *_a, space_kw, **_k: asked.append(float(space_kw)) or 0.0):
+        _bd_tm.combi_dhw_net_series(SimpleNamespace(params=SimpleNamespace(dhw_store=_bl_cycle)), [59.5, end], [2.0], [0.0], [0.0], dt_hours=0.5)
+    return asked
+
+
+_br_table("a step that ends a millionth under the rating was refused heat, one that ends lower was not",
+          _bl_series, ((60.0 - 1e-6,), [0.0]), ((59.9,), [float("-inf")]))
+
+
+def _bl_beside(temp, dhw_kw):
+    """How often the space step is walked first for a charge of ``dhw_kw`` into the store at ``temp``."""
+    walked = []
+    _bd_tm._combi_step_net_kw(_bl_small, _bl_cycle, lambda **_k: walked.append(1) or SimpleNamespace(buffer_tank_temperature=temp),
+                              temp, dhw_kw, 0.0, 0.0, None, 0.5, 2.0)
+    return len(walked)
+
+
+_br_table("the space step is walked first only beside a charge that the rating cuts", _bl_beside, ((59.5, 2.0), 1), ((40.0, 2.0), 0), ((62.0, 0.0), 0))
+_br_table("a step without length gives the space side's heat a finite reading",
+          lambda: round(float(_bd_tm._space_net_kw(_bl_cycle, 50.0, 50.001, 0.0, 0.0)), 2), ((), 1000.06))
+
+
+def _bl_cut(start, dhw, limit=55.0, top=60.0, asked=(), gain=0.0, cop=2.0):
+    """The draws left of ``dhw`` on a store of 1 kWh/K that each step's draw lifts by its own figure and the rooms by ``gain``."""
+    def walk(dhw_power_schedule, **_k):
+        return [None] * 4 + [_br_np.cumsum(_br_np.concatenate([[start], dhw_power_schedule + gain]))]
+    store = SimpleNamespace(charge_max_temp=limit, rating_max_temp=top, capacity_kwh_per_c=1.0)
+    opt = SimpleNamespace(_dhw_requirement=list(asked) + [0.0] * (len(dhw) - len(asked)), model=SimpleNamespace(
+        params=SimpleNamespace(dhw_store=store, min_electrical_power=1.0), marginal_cop=lambda *_a: cop, simulate_trajectory_with_dhw=walk))
+    with _BrSwap(_bl_om, WeatherSeries=SimpleNamespace(from_horizon=lambda _h: None), added_power_for_heat_per_cop_kw=lambda _p, _level, added, *_rest: added):
+        return _bl_om._held_at_limit(opt, _bl_h(len(dhw), step_hours=None, valve_targets=None), None, _bl_flat(len(dhw)), _br_np.array(dhw)).tolist()
+
+
+_br_table("a combi store's charge is cut at the first step over the limit, to no less than the pump's lowest draw or off",
+          _bl_cut, ((50.0, [3.0, 3.0]), [3.0, 2.0]), ((54.0, [3.0, 0.0]), [1.0, 0.0]), ((54.5, [2.0]), [0.0]), ((50.0, [3.0]), [3.0]))
+_br_table("a store already over its limit keeps a charge that only holds it there, a fiftieth of a kelvin is no excess, and the rooms' own heat no charge",
+          _bl_cut, ((58.0, [1.0], 55.0, 60.0, (), -1.0), [1.0]), ((0.0, [0.02], 0.0, 5.0), [0.02]), ((50.0, [1e-6], 50.0, 60.0, (), 1.0), [1e-6]))
+_br_table("a booked cycle's charges stand up to its last step, asked for to a millionth of a kelvin, and none is booked where the rating is the limit",
+          _bl_cut, ((50.0, [3.0, 7.0, 2.0], 55.0, 60.0, (0.0, 60.0)), [3.0, 7.0, 0.0]), ((50.0, [7.0], 55.0, 60.0, (60.0 - 1e-6,)), [7.0]),
+          ((54.0, [3.0, 0.0], 55.0, 55.0, (55.0,)), [1.0, 0.0]))
+_br_table("a pump without a reading of its worth gives the charge up whole", _bl_cut, ((54.0, [3.0], 55.0, 60.0, (), 0.0, 0.0), [0.0]))
+
+
+# --- a plan's charges, walked and repaired --------------------------------------------------------------
+def _bl_walked(gaps, skip=()):
+    """The first short step of a plan whose tank stands ``gaps`` under what each step asks, and the stretches walked for it."""
+    walked, want, n = [], _br_np.array(gaps, dtype=float), len(gaps)
+
+    def extend(temps, at, plan, *_rest):
+        walked.append((at, len(plan)))
+        assert len(walked) < 9, "the walk does not end"
+        temps[at + 1 : len(plan) + 1] = -want[at : len(plan)]
+    ctx = SimpleNamespace(outdoor_temps=None, dt=0.5, humidity=None, tank_exo_kw=None)
+    return _bl_dc.walk_to_shortfall(SimpleNamespace(_dhw_extend_temps=extend), ctx, _bl_flat(n + 1), 0, _bl_flat(n), _bl_flat(n), _bl_flat(n), set(skip)), walked
+
+
+_br_table("a plan's tank is walked eight steps at a time to the first step short by more than a twentieth of a kelvin, a step given up aside, and no further than the plan",
+          _bl_walked, (([0.0] * 10,), (None, [(0, 8), (8, 10)])), (([0.0] * 9 + [1.0],), (9, [(0, 8), (8, 10)])), (([0.0, 1.0] + [0.0] * 8,), (1, [(0, 8)])),
+          (([0.05, 0.0],), (None, [(0, 2)])), (([1.0, 0.0, 1.0], (0,)), (2, [(0, 3)])))
+
+
+def _bl_round(unpriced, missed=0.0, spent=False):
+    """What one round of a cap repair ships, and what it asked its solves."""
+    asked = []
+
+    def solve(*starts, **serve):
+        asked.append((starts, serve))
+        return SimpleNamespace(name=str(len(asked)), dhw_breach_cost=missed)
+    got = _bl_dc.cap_round(solve, ("shipped", "ranked"), unpriced, lambda one, other: SimpleNamespace(name=f"{one.name} or {other.name}"), lambda: spent)
+    return got.name, asked
+
+
+_bl_served = (("free",),), {"serve_from": "shipped"}
+_br_table("a cap repair's round starts from both plans; behind the serving arm it asks that arm, and the others only where it leaves a miss and work is left",
+          _bl_round, ((None,), ("1", [((("shipped", "ranked"),), {})])), (("free",), ("1", [_bl_served])), (("free", 2.0, True), ("1", [_bl_served])),
+          (("free", 2.0), ("1 or 2", [_bl_served, ((), {})])))
+
+
+def _bl_repaired(costs, served=False, sound=False, spent=0, tightens=True, heats_on=True):
+    """The plan a cap repair ships of the first and of those its rounds make, by place, at each one's cost, and the rounds it ran:
+    ten evaluations were made before it, ``spent`` in it."""
+    plans = [SimpleNamespace(place=i, cost=c, unpriced_space="free" if served else None, full_steps="full" if sound else None,
+                             power_schedule=[1.0, 1.0 if heats_on else 0.0], dhw_power_schedule=[1.0, 0.0]) for i, c in enumerate(costs)]
+    ran, count = [], iter([10])
+    with _BrSwap(_bl_dc, cap_round=lambda *_a: ran.append(1) or plans[len(ran)]):
+        best = _bl_dc.repair_caps(plans[0], len(costs) - 1, lambda result: tightens, lambda _r: None, None,
+                                  lambda one, other: other if other.cost < one.cost else one, lambda: next(count, 10 + spent))
+    return best.place, len(ran)
+
+
+_br_table("a cap repair ships its last round, or the best where a serving arm made the plan, or on a combi store, which stops at the first round without a gain",
+          _bl_repaired, (([3.0, 1.0, 2.0],), (2, 2)), (([3.0, 1.0, 2.0], True), (1, 2)), (([3.0, 2.0, 1.0, 5.0, 0.0], False, True), (2, 3)), (([3.0, 4.0, 1.0], False, True), (0, 1)))
+_br_table("a served plan's repair starts no second round once it spent 3.8 times the work before it, and one no ceiling was lowered for runs one round only, for heat after the last charge",
+          _bl_repaired, (([3.0, 2.0, 1.0], True, False, 38), (1, 1)), (([3.0, 2.0, 1.0], True, False, 37), (2, 2)),
+          (([3.0, 2.0, 1.0], True, False, 0, False), (1, 1)), (([3.0, 2.0, 1.0], True, False, 0, False, False), (0, 0)), (([3.0, 2.0], False, False, 0, False), (0, 0)))
+_br_table("space heat is quietened after the last hot-water charge, a millionth of a kilowatt is none, and nothing is where none charges or it is quiet already",
+          lambda space, charges: (lambda got: got if got is None else got.tolist())(_bl_dc.off_after_charges(_br_np.array(space), charges, 0.5)),
+          (([2.0, 2.0, 2.0], [0.0, 1.0, 0.0]), [2.0, 2.0, 0.5]), (([2.0, 2.0], [0.0, 0.0]), None), (([2.0, 2.0], [1e-6, 0.0]), None), (([2.0, 0.5], [1.0, 0.0]), None))
+
+
+def _bl_quietened(charges, quiet_cost):
+    """The value that ships of a descent at 5 and its quietened second one."""
+    return _bl_dc.descend_quietened(lambda starts: SimpleNamespace(x=_br_np.array([2.0, 2.0]), fun=5.0 if isinstance(starts[0], str) else quiet_cost), ["seed"], charges, 0.0).fun
+
+
+_br_table("the lower of a descent and its quietened second one ships, the first alone where nothing charges",
+          _bl_quietened, (([1.0, 0.0], 4.0), 4.0), (([1.0, 0.0], 6.0), 5.0), (([0.0, 0.0], 4.0), 5.0))
+_br_table("a combi store's shortfall is each step's gap, never a surplus, at the ranking's price; a batch has one for each row, and nothing asked none",
+          lambda temps, asked: _br_np.asarray(_bl_om._store_short(asked and _br_np.array(asked), _br_np.array(temps), _br_np.array([1.0]))).tolist(),
+          (([40.0, 49.0, 55.0], [50.0, 50.0]), 2000.0), (([[40.0, 49.0, 55.0], [40.0, 48.0, 48.0]], [50.0, 50.0]), [2000.0, 8000.0]), (([40.0, 49.0], None), None))
+
+
+def _bl_again(again):
+    """How often one arm asks for its space plan, up to its first published walk."""
+    asked = []
+
+    def arms(_opt, through, *_rest):
+        through(_bl_om._BOTH, None, again)
+        raise ArithmeticError(len(asked))
+    opt = _bl_solver(_br_replace(_br_two, dhw_enabled=True), horizon_hours=2, time_step_minutes=30)
+    with _BrSwap(_bl_om, _shipped_arm=arms, _published_walk=lambda *_a: None, _coopt_due=lambda *_a: False,
+                 known_build=lambda *_a, **_k: (SimpleNamespace(floor_temps=_bl_flat(4), draw_rates=_bl_flat(4), schedule=_bl_flat(4)), None)), _BrSwap(
+            opt, _solve_space=lambda *_a, **_k: asked.append(1) or (_bl_flat(4), "optimal", 0.0)):
+        opt.optimize(inputs=_bl_om.SolveInputs(state=_br_start, start_time=_br_min(0), forecast=_bl_om.ForecastSeries(
+            prices=_bl_flat(4, 1.0), **{k: _bl_flat(4) for k in ("outdoor_temps", "wind_speeds", "precipitation", "solar_radiation")})))
+
+
+_br_table("an arm asked to go again solves the rooms a second time beside its own hot water", lambda again: str(_br_say(_bl_again, again)),
+          ((False,), "stopped: ArithmeticError: 1"), ((True,), "stopped: ArithmeticError: 2"))
+
+
+# --- the rest of the batch's small rules ----------------------------------------------------------------
+_br_table("a house of one zone starts its descents where they are", lambda: _bl_om._with_continuation(_bl_solver(_bd_single), (None, None), [], _bl_starts, 5) is _bl_starts, ((), True))
+_br_table("a floor raised to the ceiling ends half a kelvin under it", lambda floor: _bl_cf.raised_floor(_br_np.array([20.0]), _br_np.array([23.0]), None, [floor], 1)[0].tolist(),
+          ((25.0,), [22.5]), ((21.0,), [21.0]))
+_br_table("a price under the first whole degree goes on along that degree's line", lambda temp: round(_bl_hp._per_cop_curve(lambda t: 100.0 / t, 10.0, 12.0)(temp), 6), ((8.0,), -0.18), ((11.0,), 0.105))
+_br_table("a heat-loss fold waits for colder air, then for the dark", lambda air, sun: _bl_lp._loss_wait(_br_replace(_br_start, solar_radiation=sun), air),
+          ((-5.0, 0.0), "colder"), ((20.0, 500.0), "darker"), ((20.0, 0.0), None))
+_br_table("a zone group has a row of its own once it learns", lambda groups: sorted(_bl_lp._group_rows(_br_start, _bd_groups, groups, {"zone_s": 0.1, "zone_r": 0.1})),
+          (({"s": (3, None)},), ["zone_s"]), (({},), []))
+_br_table("a plan too cold is told from the floor and the rooms, and nothing is without either", _bl_no._comfort,
+          (({"min_temperature": None, "horizon": {"t": ["now"], "room": [18.0], "space_reason": [""]}},), None), (({"min_temperature": 20.0},), None), (({"min_temperature": 20.0, "horizon": {}},), {}))
+_br_table("groups' losses anchor on their own sum, two floors' on the lower one at its ratio", lambda params: round(_bl_fl.house_heat_loss_anchor(params, 2.0), 6),
+          ((_br_replace(_bd_groups, two_zone_enabled=True, upper_floor_heat_loss=0.3, lower_floor_heat_loss=0.1),), 0.4), ((_br_replace(_br_two, upper_floor_heat_loss=0.3),), 0.44))
+_br_table("a zone's ratio stands while the losses it was learned against do, and one the new losses cannot express is reset with its count",
+          lambda *now: (lambda got: got and (got[0][1], got[1]))(_bl_fl.reanchor_zones((1.0, 40), {"r": (1.5, 30)}, (0.2, [0.1]), now, False)),
+          ((0.2, [0.1]), None), ((0.2, [0.01]), (40, {"r": (1.0, 0)})))
+from heatpump_optimizer import plan_rows as _bl_pr, pump_schedule as _bl_ps, room_history as _bl_rh, sensor as _bl_se
+from heatpump_optimizer import store as _bl_st, sysid as _bl_sy, zone_groups as _bl_zg
+
+_br_table("no plan has no rows in any of its attributes", lambda: [rows({}) for rows in (_bl_pr.schedule_rows, _bl_pr.dhw_schedule_rows, _bl_pr.space_forecast, _bl_pr.dhw_forecast)],
+          ((), [[], [], [], []]))
+_br_table("a hot-water row needs both its draw and its temperature",
+          lambda: _bl_pr.dhw_schedule_rows({"t": [1, 2, 3], "dhw_power": [1.0, None, 2.0], "dhw_temp": [50.0, 50.0, None]}), ((), [{"time": 1, "dhw_power": 1.0, "dhw_temp": 50.0}]))
+_bl_air = _bl_zg.with_zone_temperatures(_bd_groups, _br_start, _br_np.array([21.0, 18.0]), _br_np.array([25.0, 0.0]))
+_br_table("each group an emitter heats is held to its own floor, one without an emitter to none", lambda params: _bl_ps.floor_rails(params, _bl_air, (20.0, 19.0)),
+          ((_bd_groups,), [(21.0, 20.0), (18.0, 19.0)]), ((_br_replace(_bd_groups, zone_groups=(_br_replace(_br_slab, emitter_share=0.0), _br_rads)),), [(18.0, 19.0)]))
+
+
+def _bl_twins(found):
+    """What a room whose calling share stands beside another's is told, ``found`` the pair."""
+    shares = _br_np.tile([0.0, 1.0], 400)
+    with _BrSwap(_bl_rh, _step_pairs=lambda *_a: [(i, i + 1) for i in range(799)], _collinear=lambda *_a: found):
+        return _bl_rh.separability(None, "a", [2000] * 800, {"a": shares, "b": shares}, None)
+
+
+_br_table("a room that calls when another does is not told apart from it", _bl_twins, ((("b", 0.99),), {"code": "collinear", "with": "b", "r": 0.99}))
+
+
+def _bl_reads(sensor, data):
+    return sensor.native_value.fget(SimpleNamespace(coordinator=SimpleNamespace(data=data)))
+
+
+_br_table("the schedule sensor counts the plan's steps, the hot-water one its periods where it draws at all, and tells none where none are published", _bl_reads,
+          ((_bl_se.ScheduleSensor, {"horizon": {"schedule_steps": 4}}), "4 steps"), ((_bl_se.ScheduleSensor, {"horizon": {}}), "no schedule"), ((_bl_se.ScheduleSensor, None), "no schedule"),
+          ((_bl_se.DHWScheduleSensor, {"horizon": {"dhw_power": [None]}}), "no schedule"), ((_bl_se.DHWScheduleSensor, {"horizon": {"dhw_power": [1.0]}}), None),
+          ((_bl_se.DHWScheduleSensor, {"horizon": {"dhw_power": [1.0]}, "dhw_plan": {"slots": [1, 2]}}), "2 heating periods"))
+
+
+def _bl_landed(kept):
+    """Whether a store's document counts as read, and how often its owner is warned."""
+    told = []
+
+    async def done():
+        return None
+    with _BrSwap(_bl_st._LOGGER, warning=lambda *_a: told.append(1)):
+        return _asyncio.run(_bl_st.QuarantiningStore.async_read_landed(SimpleNamespace(async_wait_for_read=done, keeps_document=lambda: kept, _store_key="k"))), len(told)
+
+
+_br_table("a document that was not read refuses a factory reset with a warning, one that was says nothing", _bl_landed, ((True,), (False, 1)), ((False,), (True, 0)))
+
+
+def _bl_steady(mode):
+    """What the held groups of a house and their tank lose over what they are given, kW, the first one's air, and whether the tank is warmer than it."""
+    params = _br_replace(_bd_groups, mixing_valve_mode=mode)
+    model = _bd_tm.ThermalModel(params)
+    state, heat = _bl_sy._held_groups(model, 20.0, -5.0)
+    air = _br_np.array(state.zone_temperatures)
+    lost = float(_br_np.sum(_bl_zg.zone_loss(model, [0.0], [0.0])[0] * (air + 5.0))) - params.internal_gains
+    stood = params.buffer_tank_heat_loss_coefficient * (state.buffer_tank_temperature - params.buffer_room_temp) if mode == "manual" else 0.0
+    return abs(round(lost + stood - heat, 6)), round(float(air[0]), 6), bool(state.buffer_tank_temperature > 20.0)
+
+
+_br_table("a house of groups held at a temperature loses what it is given, behind a valve and without one", _bl_steady, (("manual",), (0.0, 20.0, True)), (("none",), (0.0, 20.0, True)))
+_br_table("a house's plant weighs its groups where it has several, else its floors or its rooms",
+          lambda params: round(_bl_sy.HousePlant.of_params(params).capacity, 6), ((_bd_groups,), 5.0), ((_br_two,), round(_br_two.upper_floor_thermal_mass + 4.0, 6)),
+          ((_br_replace(_bd_groups, zone_groups=(_br_slab,), room_thermal_mass=7.0),), 7.0))
+_br_table("a house of several groups has no fit of its own, and says so", lambda kind: _bl_sy.SystemIdentification.seed_from_plant(SimpleNamespace(), kind, _bd_groups),
+          ((_bl_sy.KIND_FIT,), _bl_sy.ArmCause("zone_groups")), (("other",), None))
+
+
+def _bl_over(lo):
+    """The bracket of a root near 2.6 whose grid begins at ``lo``."""
+    row = _br_np.array([[3.0, 1.0, 2.0]])
+    ends = _bd_tariff._checked_bracket(row, 1, _br_np.array([0.15]), lo, 12.0,
+                                       lambda level: _bd_tariff.row_sums(_bd_tariff._logistic_weights(row, level[:, None], 0.15)) - 1)
+    return [round(float(end[0]), 1) for end in ends]
+
+
+_br_table("a bracket is close round its root, and one whose grid begins over it tells the side above alone, as close", _bl_over, ((0.0,), [2.5, 2.5]), ((2.7,), [float("-inf"), 2.6]))
+_br_table("the rooms' own heat is taken row by row where each has a figure, and else summed and shared", lambda *kw: _bd_zs.zone_room_heat(_bd_zs.zone_table(_br_two), kw),
+          ((1.0, 2.0), (1.0, 2.0)), ((3.0,), (1.5, 1.5)))
+_br_table("a room's stored heat counts no higher than its cap", lambda air_c, *cap: round(_bd_zs.stored_heat_kwh(
+    _bl_plain, _br_replace(_br_start, room_temperature=air_c), {key: c for c in cap for key in (_bd_zs.zone_table(_bl_plain)[0].air_cap,)})
+    - _bd_zs.stored_heat_kwh(_bl_plain, _br_replace(_br_start, room_temperature=20.0), {}), 6),
+    ((25.0, 22.0), round(2.0 * _bl_plain.room_thermal_mass, 6)), ((21.0, 22.0), round(_bl_plain.room_thermal_mass, 6)), ((25.0,), round(5.0 * _bl_plain.room_thermal_mass, 6)))
+
+
 R.section("minimum heating and hot-water mode legs (R11-OWNER-MODE-LEGS, #3859)")
 # The fixtures, rebuilt from the duty-switch sections of tests/features.py: the
 # arbiter's coordinator surface, a plan of steps, and the split ``_share`` serves.

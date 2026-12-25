@@ -588,6 +588,19 @@ _br_table("an hour with its own fit moves to it, one without moves with the leve
           (({"gain": 0.2},), (1.0, 0.2, 0.2)), (({"gain": 0.2, "taken": False},), None),
           (({"gain": 1e6},), _br_say(_br_folded, _br_most)), (({"gain": -5.0},), _br_say(_br_folded, 0.0)),
           (({"gain": 0.0, "held": _br_ragged},), (1.0, _br_round(0.5 * (1.0 - _br_fabric.HOUSE_LOSS_ALPHA)), 0.0)))
+
+
+def _br_vast(size):
+    """What eight days of half hours fold to, the readings' differences ``size`` on one day and twice that on the next."""
+    moments, got, at = _br_fabric.JointGainsMoments(), None, _R9F13_NOW.replace(hour=0)
+    for step in range(384):
+        got = _br_fabric.fold_joint_heat_loss_and_gains(moments, 1.0, None, _br_plain, at + timedelta(minutes=30 * step), 0.0, size * (1 + step // 48 % 2), 0.5)
+    return got if got is None else all(_br_np.isfinite([got[0], *got[1]]))
+
+
+_br_table("a fit that is no number teaches neither the loss nor the gains", lambda case: _br_folded(**case),
+          (({"gain": float("nan")},), None), (({"gain": float("inf")},), None), (({"gain": 0.2, "ua": float("nan")},), None))
+_br_table("eight days of readings are a fit, and differences too vast to square are none", _br_vast, ((10.0,), True), ((1e160,), None))
 _br_table("stored gains come back hour for hour, none below zero; without a whole day's the held ones stay",
           _br_fabric.restored_gains_profile, ((None, [1.0]), [1.0]), (([0.1] * 23, [1.0]), [1.0]), (([0.1] * 23 + ["x"], [1.0]), None),
           (([0.1] * 23 + [-0.1], None), [0.1] * 23 + [0.0]))
@@ -956,6 +969,44 @@ def _bd_named(r, groups=(_bd_floor, _bd_hall)):
 _br_table("two groups that call together from seven tenths on are named as a pair, and a house without groups has the rooms' report alone",
           _bd_named, ((0.7,), ([{"a": "s", "b": "r", "r": 0.7}], ["collinear_pairs", "groups", "rows"])), ((0.69,), ([], ["collinear_pairs", "groups", "rows"])),
           ((0.9, ()), (None, ["rows"])))
+
+
+def _bd_reanchored(live, stored, held=("r",)):
+    """What the law was asked with, and the splits a store's come back as."""
+    asked = []
+    with _BrSwap(_br_zl, reanchor_zones=lambda level, splits, then, now, void: asked.append((then, now, void)) or (level, {zone: (0.5, 2) for zone in splits})):
+        new = _br_zl.reanchored((1.0, 3), {zone: _br_zl.Split(1.0, 4) for zone in held}, {zone: 1.0 for zone in held},
+                                {"house_heat_loss_anchor": 0.2, **stored}, {"house_heat_loss_anchor": 0.3, "house_heat_loss_basis": _br_tm.const.HEAT_LOSS_BASES[-1], **live})
+    return asked, new
+
+
+_br_table("a house's losses are moved zone by zone against those stored, the groups' where it has them, else the lower floor's",
+          _bd_reanchored, (({"zone_loss_anchors": {"r": 0.1}}, {"zone_loss_anchors": {"r": 0.08}}),
+                           ([((0.2, (0.08,)), (0.3, (0.1,)), False)], ((1.0, 3), {"r": _br_zl.Split(0.5, 2)}))),
+          (({"lower_floor_loss_anchor": 0.1}, {"lower_floor_loss_anchor": 0.07}, (_br_zl.LOWER,)),
+           ([((0.2, (0.07,)), (0.3, (0.1,)), False)], ((1.0, 3), {_br_zl.LOWER: _br_zl.Split(0.5, 2)}))))
+_br_table("a house without groups saves none of their figures", _br_zl.saved_splits, ((_br_two, {}), {}))
+
+
+class _BdDevice:
+    """A device info that cannot be unpacked, as Home Assistant's own from 2027.12 on."""
+
+    def __init__(self, **own):
+        self.own = own
+
+
+def _bd_device(title):
+    """The name fields of a house's device."""
+    from heatpump_optimizer import coordinator, entity
+    house = SimpleNamespace(entry=SimpleNamespace(entry_id="e", title=title), integration_version="1")
+    with _BrSwap(coordinator, DeviceInfo=_BdDevice), _BrSwap(entity, DeviceInfo=_BdDevice):
+        own = coordinator.HeatPumpOptimizerCoordinator.device_info.fget(house).own
+    return own["name"], own.get("translation_key"), len(own)
+
+
+_br_table("a device is named by the entry's title, or in the user's language where that is the default, without unpacking a device info",
+          _bd_device, (("North House",), ("North House", None, 7)), (("Heat Pump Optimizer",), ("Heat Pump Optimizer", "heat_pump_optimizer", 8)),
+          ((None,), ("Heat Pump Optimizer", "heat_pump_optimizer", 8)))
 
 
 # Which zones an interval teaches.

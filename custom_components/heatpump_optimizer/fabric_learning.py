@@ -431,6 +431,8 @@ def fold_joint_heat_loss_and_gains(
     if not moments.add(hour, previous_time, delta_t, z, dt_h) or (fit := moments.solve()) is None:
         return None
     ua_hat, g_hat, weight = fit
+    if not np.isfinite([ua_hat, *g_hat]).all():
+        return None
     target_scale = float(np.clip(ua_hat / base_u, HOUSE_HEAT_LOSS_SCALE_MIN, HOUSE_HEAT_LOSS_SCALE_MAX))
     g_hi = _internal_gains_ceiling(params)
     old = np.array([g0] * 24 if profile is None else profile, dtype=float)
