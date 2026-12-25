@@ -12859,7 +12859,8 @@
    "after": [
     "R12-OWNER-PROCESS-FLOW-CARD",
     "R12-SEAM-card-visual-F",
-    "R12-MOVE-M5-CARD-SPLIT"
+    "R12-MOVE-M5-CARD-SPLIT",
+    "R12-NZONE-CARD-DOCS"
    ],
    "files": [
     "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
