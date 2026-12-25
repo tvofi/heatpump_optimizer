@@ -4,3 +4,4 @@
 1798217247 HB waits for done-unshallow
 1798217476 CKPT recording tests/entities.py closures started in fresh clone at d731a13 snapshot a1841900af93
 1798217482 HB waits for done-clos-a
+1798217755 HB waits for done-clos-a
