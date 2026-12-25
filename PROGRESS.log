@@ -1,3 +1,4 @@
 1798211631 INIT r12-review-rca-no-plan-held-back-e6300cdf
 1798211635 HB alive
 1798211638 HB waits for done-fetch
+1798211963 CKPT judge mutants run; HA lane at head started snapshot 7c668aa5814c
