@@ -11769,5 +11769,27 @@ _xi_30 = _xi_live(30, "finish")
 R.check("... null control, at 30 min nothing shortens", _xi_30[0] == {30.0} and _xi_30[1] == 0 and _xi_30[4] == 30.0, f"{_xi_30}")
 
 
+R.section("The what-if preview takes a wood price the options page can hold, and no other")
+
+from heatpump_optimizer import currency as _wp_cur  # noqa: E402
+from heatpump_optimizer import services as _wp_svc  # noqa: E402
+
+
+def _wp_takes(value):
+    try:
+        _wp_svc.SERVICE_SCHEMA_SIMULATE_PLAN({"wood_price_sek_m3": value})
+    except _wp_svc.vol.Invalid:
+        return False
+    return True
+
+
+# The options page's own maximum in the currency whose units are smallest.
+_wp_top = max(_tr_cf._money(10000, 10, SimpleNamespace(config=SimpleNamespace(currency=code)), {}).config["max"]
+              for code in ("SEK", "EUR", *_wp_cur._UNITS_PER_SEK))
+_wp_bad = [v for v in ("inf", "-inf", "nan", -0.01, _wp_top + 1, 1e12) if _wp_takes(v)]
+R.check("a non-finite, negative or over-large wood price is refused by the preview", _wp_bad == [], f"accepted {_wp_bad}")
+R.check("... null control: zero, a SEK price and the options page's largest in any currency are still taken",
+        _wp_top == 50_000_000 and all(_wp_takes(v) for v in (0, 900, 10000, _wp_top)), f"{_wp_top}")
+
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
 
