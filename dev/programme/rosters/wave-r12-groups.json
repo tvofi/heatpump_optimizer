@@ -3957,7 +3957,8 @@
     "Duplicate D6-s2-86 of D6-s10-01, D6-s11-14, D6-s8-01, D6-s9-01 adds (handoff/audit-r12-judge-catchup-d6-m2 e0e04b40): the English source of both sentences.",
     "Duplicate D6-s2-87 of #4531 adds (handoff/audit-r12-judge-catchup-d6-m2 e0e04b40): the driven figure: 100 entered adds 100 to a EUR total.",
     "Pump duty control's help says Control leaves the mode unchanged on idle steps. Since #4914 (actuation-step, 3fc2b8a5) an idle step while space heating is blocked writes the hot-water mode when there is a tank. Correct the help in every language, checked against main after #4914.",
-    "Plan revision 4 placement (85eb16f2). Finding ids this group holds, not in its findings list: D6-s6-10, D6-s6-11, D6-s6-14, D6-s11-11, D6-s11-12, D6-s11-13, D6-s6-83. Held by another group, not this one: D6-k2-7 by R12-TEXT-act-wrong-first; D6-k1-16, D6-k1-17 by R12-TEXT-card."
+    "Plan revision 4 placement (85eb16f2). Finding ids this group holds, not in its findings list: D6-s6-10, D6-s6-11, D6-s6-14, D6-s11-11, D6-s11-12, D6-s11-13, D6-s6-83. Held by another group, not this one: D6-k2-7 by R12-TEXT-act-wrong-first; D6-k1-16, D6-k1-17 by R12-TEXT-card.",
+    "#4450: the help for the highest room temperature says it is priced like the minimum; it is not. Say what holds: the plan may go slightly over it when that heat is worth more later (measured up to 0.18 K at the default comfort weight); six languages; #4450 closes with this text, batch D2 leaves it open."
    ],
    "wave": 12,
    "resume": {
