@@ -103,3 +103,4 @@
 1798223712 CKPT selftest step post-merge-bookkeeping rc=0 snapshot ef291dd6aba9
 1798223731 CKPT selftest step roster-queue-runner rc=0 snapshot 5a98be34fa7a
 1798223737 CKPT selftest step owed-line-reader rc=0 snapshot ff282548f010
+1798223744 CKPT selftest step topic-grammar rc=0 snapshot 363552118639
