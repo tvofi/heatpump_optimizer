@@ -1,3 +1,4 @@
 1798171203 INIT r12-ciproxy-cardbatch-caff9e3d-mutation
 1798171373 HB alive
 1798171380 CKPT checked out head caff9e3d against main 0e6d4a5b snapshot 32f09757c16a
+1798171401 CKPT mutation_table.py started detached (CI args, main 0e6d4a5b) snapshot 50e9661c3241
