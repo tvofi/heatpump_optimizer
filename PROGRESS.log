@@ -2,3 +2,4 @@
 1798169633 CKPT INIT done: refs fetched, harness commit verified; unshallow running snapshot 44feda4727bf
 1798169799 HB alive
 1798169799 CKPT harness checked out at 3a9e9e6; combi run started detached snapshot aa905f0e7ecd
+1798170085 CKPT heartbeat: combi run still going snapshot 5fd2d6609a96
