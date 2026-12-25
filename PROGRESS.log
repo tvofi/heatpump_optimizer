@@ -6,3 +6,4 @@
 1798174462 CKPT stable arm published (bb8a3d83); running floor arm 2025.6.0 detached snapshot 83a8f618a7b0
 1798174592 HB alive
 1798174698 CKPT floor arm published; verdict FAIL (positive_control 6/6 on floor) snapshot 76b953995a94
+1798174702 DONE published FAIL: floor positive_control failed all rounds; no hang
