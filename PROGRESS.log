@@ -9,3 +9,4 @@
 1798238268 CKPT matrix 480 rows 0 worse; scoped scripts running snapshot d215b6647c5e
 1798238282 HB alive
 1798238318 CKPT mutation proof starts in its own worktree snapshot a45d1bb8d965
+1798238326 HB waits for done-b
