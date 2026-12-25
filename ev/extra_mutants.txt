@@ -1,0 +1,7 @@
+Reviewer's own mutants, each driven through the seam script cut at the end of the new section.
+observed loss: -np.log(end/start) -> (1 - end/start)     red: "a faster loss moves the rate by 2 %", "a loss exactly on either bound teaches it"
+const.py DHW_COOLING_REFERENCE_DELTA x 1.5               red: "a tank still 5 K above its room teaches it ...", "a loss exactly on either bound teaches it"; "a faster loss moves the rate by 2 %" stays GREEN
+DHW_COOLING_ALPHA_UP branch reads ALPHA_DOWN             red: "a faster loss moves the rate by 2 %"
+DHW_COOLING_ALPHA_UP 0.02 -> 0.04                        red: "a faster loss moves the rate by 2 %"
+modbus_prefill _DAY_BITS 0b11111111 and 0b01111110       red: "the day bitmap counts Monday to Sunday and not bit 0" (both)
+async_learn_usage without the standby subtraction        red: "an interval over 72 s and up to 6 h teaches the draw pattern ..."
