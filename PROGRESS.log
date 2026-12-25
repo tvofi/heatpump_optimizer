@@ -12,3 +12,4 @@
 1798191532 CKPT heartbeat: awaiting D1 result summary snapshot 00dcfd5153d3
 1798191674 INBOX acked through 1
 1798191879 CKPT D1 re-run of card tests 1-2 after plan payload existed: reading logs snapshot 3ce6b7d74b5e
+1798191953 CKPT D1 card re-run: card.mjs rc=0 after plan payload; card_browser log checked, publishing final RESULT snapshot 954ae41d2a43
