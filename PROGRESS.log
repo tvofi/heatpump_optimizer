@@ -9,3 +9,4 @@
 1798211572 HB waits for never-ciproxy-d1m-wake2
 1798211654 CKPT pushed ciproxy/d1m-clos-d: VERDICT PART-PASS, all four rc 0 after plan_view producer; attempt 1 kept snapshot 0e504848f6a5
 1798211660 DONE finished
+1798211829 DONE finished: ciproxy-d1m-clos-d published PART-PASS at ciproxy/d1m-clos-d (23538450); second claim ciproxy-emitter-rows9-e021d40d-nocold NOT run: brief has no Decision line, so it is refused under the queue rule; the claim is held on origin and needs the orchestrator to release it
