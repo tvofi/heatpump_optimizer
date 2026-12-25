@@ -1,2 +1,3 @@
 1798182486 INIT r12-ciproxy-muts-m2-p3-7c0516c9
 1798182500 HB alive
+1798182503 CKPT start: INIT, claimed ciproxy-muts-m2-p3-7c0516c9; resolving head and BASE snapshot a97773b0f23f
