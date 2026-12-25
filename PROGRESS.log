@@ -1,2 +1,3 @@
 1798174385 INIT r12-ciproxy-batchc-f212c4b1-replay-ratchets2
 1798174632 CKPT checked out f212c4b1 detached, main 771c3df set as origin/main; locating replay script snapshot 99721dbefc5c
+1798174654 CKPT replay pair A/C x3 started detached via driver; then structure, ci_ratchet, class_ratchet, doc_claims, mutation_table, env_drift
