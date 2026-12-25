@@ -34,7 +34,7 @@ expected scripts:
 026-Show-the-App-approval-refusing-its-own-fixtures rc=0 seconds=42
 027-Show-the-merge-main-bot-refusing-its-own-fixtures rc=0 seconds=0
 028-Show-the-superseded-run-canceller-refusing-its-own-fixtures rc=0 seconds=1
-029-Show-the-figure-block-renderer-refusing-its-own-fixtures NOT RUN YET
+029-Show-the-figure-block-renderer-refusing-its-own-fixtures rc=0 seconds=0
 030-Show-the-Dependabot-merge-decision-refusing-its-own-fixtures NOT RUN YET
 031-Show-the-dependency-graph-census-refusing-its-own-fixtures NOT RUN YET
 032-Show-the-App-verdict-poster-refusing-its-own-fixtures NOT RUN YET
