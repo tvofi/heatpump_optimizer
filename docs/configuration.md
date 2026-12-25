@@ -473,7 +473,8 @@ saved.
 No fields. Every setting the pages show for this installation, one line each
 as `label [key]: value`, grouped under a heading per page and per section, in
 the server's language. A slot with nothing assigned reads empty; a value the
-page pre-fills but nobody saved prints that default. Select the block to copy
+page pre-fills but nobody saved prints that default. A text you
+emptied yourself reads empty. Select the block to copy
 it, for instance into a support request. The price token, the entry name, the
 location — stored or the Home Assistant home the solar field defaults to — and
 person and calendar entities are hidden, by the same redaction as

@@ -10827,6 +10827,19 @@ async def options_all_settings():
     values = {s.key: s.value for s in index_of(buffered)}
     check("opt_all_settings", "happy", "a slot showing a probe suggestion reads empty (the suggestion is shown on its page)",
           suggested and all(values.get(k) == "" for k in suggested), f"{suggested} -> {[values.get(k) for k in suggested]}")
+    # A text or choice nobody saved prints what its row falls back to; a time the
+    # user emptied prints empty, so the two read apart in a support request.
+    rows = [r for r in config_flow._OPTION_FIELDS if isinstance(r.default, config_flow._Suggested)]
+    fallback = {r.key: r.default.fallback for r in rows if r.default.fallback not in (None, "")}
+    unsaved = FakeEntry(data={k: v for k, v in BASE_ENTRY_DATA.items() if k not in fallback})
+    fresh = {s.key: s.value for s in index_of(options_over(unsaved, FakeHass()))}
+    check("opt_all_settings", "happy", "a setting nobody saved prints the value its page pre-fills",
+          fallback.get(const.CONF_DHW_WINDOWS) == const.DEFAULT_DHW_WINDOWS
+          and all(fresh.get(k) == settings_index._text(v) for k, v in fallback.items()),
+          f"{ {k: (v, fresh.get(k)) for k, v in fallback.items()} }")
+    cleared = {s.key: s.value for s in index_of(fresh_options(pre_options={const.CONF_DHW_WINDOWS: ""})[0])}
+    check("opt_all_settings", "happy", "hot water times the user emptied print empty, not the default times",
+          cleared.get(const.CONF_DHW_WINDOWS) == "", f"{cleared.get(const.CONF_DHW_WINDOWS)!r}")
     # A stored empty value is no setting: its line reads what the page
     # pre-fills, as an unset key does (settings_index._raw's empty branch).
     unset = {s.key: s.value for s in index_of(fresh_options()[0])}[const.CONF_PEAK_TARIFF_WINDOW]

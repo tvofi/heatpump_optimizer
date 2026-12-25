@@ -216,19 +216,21 @@ def field_label(translations: Mapping[str, str], step: str, section: str | None,
     return translations.get(f"{path}data.{key}") or key
 
 
-def _raw(marker: Any, current: Mapping[str, Any]) -> Any:
-    """The stored value, else the default the page pre-fills, else ``None``.
+def _raw(marker: Any, widget: Any, current: Mapping[str, Any]) -> Any:
+    """The stored value, else what the page pre-fills, else ``None``.
 
-    A suggested value is never taken: it is a probe's guess shown in an empty
-    slot, not a setting, so an unmapped slot reads empty.
+    A page pre-fills by a default or by a suggestion. In an entity slot a
+    suggestion is a probe's guess, not a setting, so an unmapped slot reads empty.
     """
     stored = current.get(str(marker))
     if stored not in (None, "", [], {}):
         return stored
     default = getattr(marker, "default", vol.UNDEFINED)
-    if default is vol.UNDEFINED:
+    if default is not vol.UNDEFINED:
+        return default() if callable(default) else default
+    if isinstance(widget, selector.EntitySelector):
         return None
-    return default() if callable(default) else default
+    return (getattr(marker, "description", None) or {}).get("suggested_value")
 
 
 def _text(value: Any) -> str:
@@ -262,13 +264,13 @@ def index(
     for page in pages:
         step = f"{base}{page.step}."
         title = translations.get(f"{step}title") or page.label
-        for section, marker, _widget in _fields(schema_of(page.step, current, hass)):
+        for section, marker, widget in _fields(schema_of(page.step, current, hass)):
             key = str(marker)
             path = f"{step}sections.{section}." if section else step
             found.append(Setting(page.step, title, section and (translations.get(f"{path}name") or section), key,
                                  field_label(translations, page.step, section, key),
                                  translations.get(f"{path}data_description.{key}") or "", ""))
-            printed.append({key: _raw(marker, current)})
+            printed.append({key: _raw(marker, widget, current)})
     # One single-key map per line, so the key pass redacts a ``TO_REDACT``
     # line whatever the source of its value, and the value pass removes what
     # those lines and the home coordinates hold from every other line.

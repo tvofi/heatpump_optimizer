@@ -953,4 +953,6 @@ wood_two_tank_smart_write  # baseline_cost down (129.251 -> 128.251): R12-SEAM-s
 # Seven option fields change section: frost_hold and frost_hold_below_c from
 # indoor to frost, the four flow-meter slots from compressor to flow, and
 # dhw_quantile_targets_enabled from disinfection to heavy_days, each with its
-# label in find_setting's list. No default, range or selector moves.
+# label in find_setting's list. No range or selector moves.
+# 16 text fields suggest their value where they defaulted to it; the fixture
+# records both alike, so that part does not show in it.
