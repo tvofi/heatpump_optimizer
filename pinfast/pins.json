@@ -24,6 +24,11 @@
     "old": "    return with_zone_temperatures(p, state, air, slab), float(heat.sum() + stood)",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.pump_heat_stop_c CLAMP_DROP 383f1c75": {
+    "killed_by": "tests/features_dhw.py",
+    "old": "        return min(stop, self.pump_max_outlet_c or stop)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`return (stop)`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=2."
+  },
   "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.zone_loss_bases RETURN_DEL c61ec3c0": {
     "killed_by": "tests/typing_ruler.py",
     "old": "        return tuple(house * g.ua_share / shares for g in self.zone_groups)",
