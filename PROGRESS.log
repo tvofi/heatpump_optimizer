@@ -4,3 +4,4 @@
 1798227117 HB waits for done-ciproxy
 1798227256 HALT ended the run 26560
 1798227259 DONE STOPPED: the fixer found a fault in its code: this part measures a state that no longer stands. Replaced by bld20.
+1798227323 DONE finished
