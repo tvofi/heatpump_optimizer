@@ -9,3 +9,4 @@
 1798231893 HB alive
 1798231946 CKPT cause of row 7 found: the plan does not model the wood tank whose heat stands; checking whether the product stops there at all snapshot b09b1e01c3af
 1798232022 HB waits for done-fa
+1798232110 HB waits for done-first
