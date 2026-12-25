@@ -13183,6 +13183,50 @@
     "stage": "not-started",
     "note": "added 2026-12-25; overlap admitted (R12-TEXT-dev-docs): round closeout group, tvofi 25 December: at most 4 branches"
    }
+  },
+  {
+   "group": "R12-OWNER-STATELESS-DOCS",
+   "lane": "IN",
+   "kind": "instrument",
+   "class": "process",
+   "severity": "medium",
+   "size": "L",
+   "wave": 12,
+   "issues": [],
+   "fixes": [],
+   "findings": [],
+   "after": [
+    "R12-TEXT-dev-docs",
+    "R12-CLASS-CLOSE-GOV"
+   ],
+   "files": [
+    "dev/",
+    "CLAUDE.md",
+    "tools/audit/seat/instruments/",
+    "tests/README.md",
+    ".claude/"
+   ],
+   "hot_files": [],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "high",
+   "model": {
+    "fixer": "opus",
+    "rca": null,
+    "record": "sonnet",
+    "reviewer": "opus",
+    "runner": "haiku"
+   },
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "architect_note": "",
+   "source": "user",
+   "brief": "Owner group (tvofi, 25 December), verbatim: \"Any other policy or machinery documents that have gone stale or orphaned and is not stateless?\" and \"Also look for dead documents that should be cleaned up\". First step: audit-r12-stateless-docs, read-only, on opus (Model: opus because it separates a standing rule from a spent one); its table on audit/r12-stateless-docs covers every tracked document, and tvofi sees the list before any cut. Then apply it: cut spent and dead text, move what stands into its one living home, make standing rules stateless (no round number, date, version, issue number or one-time order as a condition), keep files tests or closure read, evidence a bug class or open issue cites, user pages and licence files unless each has its own line of proof. Name the last commit that holds each deleted file. Policy text is read by tvofi before merge. Control: the same brief_lint check as R12-OWNER-ROUND-PLAYBOOK refuses a round, version, date or issue number in the policy text it covers, shown red before and green after. Its time counts in the closing date; it lands before R12-CLOSEOUT-CLEANUP.",
+   "resume": {
+    "stage": "not-started",
+    "note": "added 2026-12-25; overlap admitted (R12-TEXT-tests-readme, R12-TEXT-verify-dev): owner group 25 December: stale and dead documents"
+   }
   }
  ]
 }
