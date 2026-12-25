@@ -1,0 +1,2 @@
+56:Error fetching weather forecast: Service call requested response data but did not match any entities. Plans continue on the last forecast, marked stale.
+59:Error fetching weather forecast: Service call requested response data but did not match any entities. Plans continue on the last forecast, marked stale.
