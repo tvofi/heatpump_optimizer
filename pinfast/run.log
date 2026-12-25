@@ -114,3 +114,5 @@
 05:58:33 KILLED custom_components/heatpump_optimizer/duty_switch.py:666 RETURN_DEL by tests/features_inputs.py (56s): the weekly snapshot takes no learner that stands in for an unread record; null: it takes one that was read
 06:03:22 harmless comment under tests/features_model.py: LIVES 146s
 06:03:22 KILLED custom_components/heatpump_optimizer/batchmath.py:75 CLAMP_DROP by tests/features_model.py (151s): a rounded corner is the hinge outside its width, w/8 above it at the bound, its slope continuous; width 0 is the hinge bit for bit
+06:08:20 crash only custom_components/heatpump_optimizer/fabric_learning.py:580 GUARD_OFF under tests/features_model.py: TypeError: Value after * must be an iterable, not NoneType
+06:08:25 crash only custom_components/heatpump_optimizer/fabric_learning.py:580 GUARD_OFF under tests/features_actuation.py: TypeError: Value after * must be an iterable, not NoneType
