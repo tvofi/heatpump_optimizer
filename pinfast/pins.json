@@ -4,6 +4,11 @@
     "old": "        steps = max(1, int(round(ctx._config.optimization_interval / max(ctx._opt_config.time_step_minutes, 1.0))))",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`steps = (1)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2. Each of the 2 sites under this anchor was killed."
   },
+  "custom_components/heatpump_optimizer/dhw_charges.py:run_levels CLAMP_DROP 3aacc8d6": {
+    "killed_by": "tests/manual_plan.py",
+    "old": "    run = max(0.1, p_max * 0.8, p_min if p_min <= p_max else 0.0)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`run = (0.1)`) took tests/manual_plan.py from rc=0 failed=0 to rc=1 failed=12."
+  },
   "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._co_optimize BOOLOP e6359c9d": {
     "killed_by": "tests/guard_pins.py",
     "old": "            shared = self.model.params.cop_partload_derate and np.any((dhw_power > 1e-6) & (space_power > 1e-6))",

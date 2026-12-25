@@ -36,3 +36,5 @@
 02:07:55 KILLED custom_components/heatpump_optimizer/coordinator.py:9327 CLAMP_DROP by tests/guard_pins.py (17s): R11-MUTPIN-coordinator 278a1cc1 the next-room read floors the step at 1 min; R11-MUTPIN-coordinator 30397d3b a short trajectory reads its last point
 02:07:55 KILLED custom_components/heatpump_optimizer/coordinator.py:9327 CLAMP_DROP by tests/guard_pins.py (16s): R11-MUTPIN-coordinator 278a1cc1 the next-room read floors the step at 1 min
 02:07:55 KILLED custom_components/heatpump_optimizer/optimizer.py:4333 BOOLOP by tests/guard_pins.py (13s): R11-D3-PINS-solver 3652dbb5 space at headroom tolerance edge is pinned
+02:08:23 unchanged tests/manual_plan.py: rc=0 failed=0 19s
+02:08:23 KILLED custom_components/heatpump_optimizer/dhw_charges.py:161 CLAMP_DROP by tests/manual_plan.py (20s): forcing hot water on adds a DHW run; forcing hot water off removes a run when safe; a safe forced-off step is not released
