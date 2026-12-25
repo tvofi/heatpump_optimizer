@@ -82,7 +82,7 @@ self-test carry-check-and-the rc=0 (0 s, logs/073.log)
 self-test pin-rule rc=0 (0 s, logs/074.log)
 self-test ci-prelude rc=0 (0 s, logs/075.log)
 self-test ci-shards rc=0 (0 s, logs/076.log)
-self-test gantt-and-verdict-audit: NOT RUN
+self-test gantt-and-verdict-audit rc=0 (25 s, logs/077.log)
 self-test survivor-list: NOT RUN
 self-test mutant-router: NOT RUN
 self-test ci-probe-instrument: NOT RUN
