@@ -9,3 +9,4 @@
 1798196297 CKPT all four parts done; summarising results via extractor snapshot 9b1ec82018cb
 1798196402 CKPT RESULT staged; push delegated to mechanic, awaiting its report snapshot 01bf1110fda1
 1798196471 CKPT DONE: RESULT published at probe/batch-d-review-mutants-2-result d8d62219; 60 of 60 rows SURVIVES, 0 NOT APPLIED, VERDICT COMPLETE snapshot b32cba6efe59
+1798196475 DONE finished
