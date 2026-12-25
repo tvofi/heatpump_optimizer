@@ -1,2 +1,3 @@
 1798198412 INIT r12-ciproxy-hf1111-1bc36e35-features
 1798198437 CKPT init done; reading ci.yml for canonical env snapshot fb27f0e1a17d
+1798198634 CKPT setup done at 1bc36e3501560013e93164543b039f392150badd; running features.py snapshot a5f856706c25
