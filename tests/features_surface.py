@@ -11738,6 +11738,38 @@ R.check("away lowers each zone's floor from the one it has at home, the house's 
         str((_ze_home, _ze_gone, _ze_drops)))
 
 
+def _ze_day(change=None, until=None):
+    """Each zone's (floor, ceiling, day, night target) at 21:00 and 09:00 with the house away until ``until``."""
+    config = _ZeOC.from_mapping({**_ze_saved_in(_ze_base, _ZE_FOUR), **(change or {})})
+    away = _ze_aw.AwayState(active=until is not None, target_temperature=16.0, return_time=until)
+    with _ze_mock.patch.object(_ze_aw, "_planned_end", lambda _config, _state: until):
+        bands, _ = _ze_aw.solve_bands(config, _fl_types.SimpleNamespace(dhw_min_temp=45.0, dhw_idle_min_temp=40.0), away)
+    return [[(own.in_force_at(at).min_temp, own.in_force_at(at).max_temp, own.in_force_at(at).comfort_temp_day)
+             for at in (_ZE_EVENING, _ZE_MORNING)] for own in _ze_zs.zone_configs(_ze_dc.replace(config, **bands))]
+
+
+from datetime import datetime as _ze_dt, timezone as _ze_tz  # noqa: E402
+from unittest import mock as _ze_mock  # noqa: E402
+
+_ZE_EVENING, _ZE_BACK, _ZE_MORNING = (_ze_dt(2026, 1, 15, 21, tzinfo=_ze_tz.utc), _ze_dt(2026, 1, 16, 6, tzinfo=_ze_tz.utc),
+                                      _ze_dt(2026, 1, 16, 9, tzinfo=_ze_tz.utc))
+_ze_lower = {_ze_c.CONF_MIN_TEMP: 18.0}
+_ze_trip, _ze_stay = _ze_day(_ze_lower, _ZE_BACK), _ze_day(_ze_lower)
+R.check("a return inside the plan: each zone is set back until then, and has the band of a house at home, margins included, after it",
+        [day[1] for day in _ze_trip] == [day[1] for day in _ze_stay] and all(
+            gone[0][0] <= 16.0 and gone[0][2] <= 16.0 for gone in _ze_trip)
+        and len({day[1][0] for day in _ze_trip}) > 2, str((_ze_trip, _ze_stay)))
+_ze_small = _ze_bands(_ze_saved_in(_ze_base, [_ze_za.ZoneAnswer("A", area_m2=1.0, loss_factor=0.5, day_c=17.0)]))[0]
+R.check("a heated zone of a share under one has the ceiling of a heated zone; a comfort that names no emitter is a heated one's",
+        _ze_small[1] == 17.0 + _ze_c.DEFAULT_MAX_TEMP - _ze_c.DEFAULT_COMFORT_TEMP_DAY and _ze_zs.ZoneComfort("a").heated,
+        str(_ze_small))
+_ze_fabric = _ZeTP.from_config(_ze_saved_in(_ze_base, _ZE_FOUR)).zone_groups
+R.check("only the underfloor zones have a part of the house's slab",
+        [(g.slab_mass_kwh_per_k > 0.0, g.slab_transfer_kw_per_k > 0.0) for g in _ze_fabric]
+        == [(g.emitter_kind == "slab",) * 2 for g in _ze_fabric] and {g.emitter_kind for g in _ze_fabric} == {"slab", "direct"},
+        str(_ze_fabric))
+
+
 # The layouts the card can choose: it matches the drawn pipes against the catalog, and the first valid entry with them wins.
 def _ze_choices(config):
     """The layouts of ``config``'s editor catalog by their drawing, each with whether it can be stored."""

@@ -467,21 +467,21 @@ def solve_bands(
     read from, so nothing is unwound after the solve and a write landing
     while it runs survives (#1517).
     """
-    # The zones' own bands, from the house's figures before a setback moves them.
     zones = tuple(with_house_band(opt_config, zone) for zone in getattr(opt_config, "zones", ()))
-    held = {"zones": zones} if zones else {}
     config = _solve_fields(opt_config, zones, state, widen_by)
     floors = dict(zip(_DHW_FIELDS, (thermal_params.dhw_min_temp, thermal_params.dhw_idle_min_temp)))
     dhw: dict[str, float | None] = {**floors}
     if state is None or not state.active:
-        return {**config, **held}, dhw
+        return config, dhw
     if (until := _planned_end(opt_config, state)) is not None:
         config = {**_solve_fields(opt_config, zones, None, widen_by), "away_until": until, "away_band": config}
     if not state.recovery_active:
         floor = state.dhw_min_temperature or DEFAULT_AWAY_DHW_MIN_TEMP
         dhw = {**{n: min(v, floor) for n, v in floors.items()},
                "dhw_daily_consumption": 0.0, "dhw_window_ready_energy": None, "dhw_ready_margin_c": 0.0}
-    return {**config, **held}, dhw
+    if zones:
+        config["zones"] = zones  # their bands at home, which the set-back figures no longer give (``zone_away_drops``)
+    return config, dhw
 
 
 def _away_store(coord: _AwayCoord) -> QuarantiningStore[dict[str, Any]]:
