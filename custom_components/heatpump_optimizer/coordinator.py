@@ -5586,7 +5586,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 "First refresh completed without a solve; the real solve "
                 "follows in the background"
             )
-            late = functools.partial(solve_gate.async_warn_unplanned, self, 2.0 * _interval_in_force(self))
+            late = functools.partial(solve_gate.async_warn_unplanned, solve_gate.gate_for(self), lambda: self._mode, 2.0 * _interval_in_force(self))
             self.entry.async_on_unload(async_call_later(self.hass, 120.0 * _interval_in_force(self), late))
             return solve_gate.mark_first_solve_pending(self._build_data_dict(), timedelta(minutes=_interval_in_force(self), seconds=PROCESS_REPLY_TIMEOUT_S))
         except (UpdateFailed, ConfigEntryAuthFailed):

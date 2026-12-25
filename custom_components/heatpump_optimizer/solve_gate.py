@@ -226,10 +226,9 @@ async def async_what_if(
     return time.monotonic() - began
 
 
-async def async_warn_unplanned(coord: Any, minutes: float, _now: Any) -> None:
+async def async_warn_unplanned(gate: SolveGate, mode: Callable[[], str], minutes: float, _now: Any) -> None:
     """Say so in the log where no plan is out ``minutes`` after a start: a long first solve is silent otherwise."""
-    gate = gate_for(coord)
-    if not gate.landed and coord.mode in (MODE_AUTO, MODE_ECONOMY):
+    if not gate.landed and mode() in (MODE_AUTO, MODE_ECONOMY):
         _LOGGER.warning("No heating plan %g minutes after the start; the first optimization %s", minutes,
                         "is still running" if gate.solving else "has not finished")
 
