@@ -4,7 +4,7 @@ VERDICT: INCOMPLETE
 
 head=c93f434dcd28eb1648255c480ecb4f4058f163a7
 main=88b4b39842505cf7c2b084d1c38ee3a5de9623ee
-ran=144 planned=147
+ran=145 planned=147
 
 ## Commands (name rc seconds)
 class_ratchet rc=0 seconds=66
@@ -151,7 +151,7 @@ st136-Show-the-PR-argument-builder-refusing-it rc=0 seconds=0
 st137-Show-the-supervised-beat-refusing-its-ow rc=0 seconds=0
 st138-Show-the-PR-updater-delivery-row-sh-s-an rc=0 seconds=0
 st139-Show-the-self-test-scope-tools-ci-selfte rc=0 seconds=15
-st140-Show-the-self-test-scope-refusing-each-m NOT RUN
+st140-Show-the-self-test-scope-refusing-each-m rc=0 seconds=37
 st141-Refuse-a-self-test-read-set-the-committe NOT RUN
 st144-Refuse-a-detached-self-test-whose-status NOT RUN
 
