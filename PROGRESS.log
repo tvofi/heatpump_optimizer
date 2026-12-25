@@ -1,3 +1,4 @@
 1798172551 INIT r12-ciproxy-cardbatch-89353a42-entities
 1798172675 CKPT checked out 89353a42 at detached HEAD snapshot d0e592663962
 1798173264 HB entities.py running, 2910 ok / 58 FAIL so far
+1798174086 HB entities.py still running
