@@ -1,80 +1,58 @@
-Design review: revise a951c0ef3532f40bca8d3c2140b8b07d481f6523: admitted houses come out worse than today at half-hour cycles, all 120 extra matrix rows were played on the wrong house, and a refused house gets fewer full plans than it does today
+Design review: revise fe38e2ad21a94c8134f31d64b281c64261c9a6d5 class-open: a power cap under the pump's lowest level makes Off steps that the quiet-hours refusal does not see, and there admitted houses with their own tank get less hot water than from the pump alone
 
-Measured at the note's base 6664c6cbdda3 with `spike.patch` and `cure.patch`, in the note's own plant (`proto/cycles.py`, `loop.py` at 853350e6, rows at 48ec9c61). Control: `matrix row 4` gives the stored 16.1799 and 16.4631 exactly, and the refusals split the 1185 rows into 375 and 810 as the note says. The budget, the lift, the drop order and the linprog charge are sound: keep them.
+Measured at the note's base 6664c6cbdda3 with `spike.patch` and `cure.patch`, in the note's own plant (`proto/cycles.py`, `loop.py` at 853350e6, rows at 48ec9c61), a solve every half hour. Control: four stored rows of `half_rows.jsonl`, both arms, come back to the last digit. **One point is left, and its cure is one more line in `refusal()`.** Everything else in the note may stand as it is.
 
-## The six points of the verdict on a3d9d10c
+## The four points of the verdict on a951c0ef
 
 | point | state now |
 |---|---|
-| 1, a machine that finishes is kept on short plans | **Resolved for admitted houses.** Played by this review at half-hour cycles, a full solve of 1500 s with spread 1.36, today against the rule on one kill pattern: 9 of 10 rows the same, 1 dearer (`install 876`, 25.17 to 25.97, noise 0.02 from one null run). The refused houses have a new fault of the same kind: point 3 below |
-| 2, missed hot water | **Resolved for the reported miss**: recomputed, 22 of 24 rows to 0. A forecast miss remains: point 4 below |
-| 3, D12 rows missing | **Not resolved**: points 1 and 2 below |
-| 4, no independent plant | **Resolved**: the plant is not `ThermalModel`, and runs a closed loop |
-| 5, no what-if would ever run | **Resolved**: a job asks for its own number of solves, and the tile says why it waits |
-| 6, `linprog` outside the meter | **Resolved**: charged, with its share measured |
+| 1, extras played on the default house | **Resolved.** `readable()` unwraps the config and stops on one it cannot read. Recounted here: 206 admitted, 979 refused, 51 bare tables, each reason as the note gives it |
+| 2, admitted houses worse than today | **Resolved for the inputs the note plays**: see "Checked" below. Open for power caps: point 1 below |
+| 3, a refused house got fewer full plans | **Resolved.** `budget()` returns no budget under a refusal; `pace.py` rerun gives the stored table byte for byte, with its assertion that a refused week equals today's |
+| 4, hot water with colder weather than forecast | **Resolved.** The figure is stated, and own-tank rows were played in the closed loop with the error |
 
-## Revise points
+## Revise point
 
-1. **harness. All 120 rows of `extra.json` were played on the default house** (design.md section 5, the axis table; `proto/cycles.py`, `play1`). Their config is wrapped twice (`w["config"]["config"]`), while `problem()` and `House` read `w["config"]`, so every setting is ignored.
-   - The stored rows show it: "minimal", "two tank + valve smart_write" and "minimal + tanks 120/120/60 L", each with pins, all give 37.4734. The 35 stored plays of admitted extras hold 22 different results.
-   - So the rows for power tariff, start price, grid fee, pins, quiet hours, away, two days, own solar and pump off its model show one house, not the layouts they name. The count of 112 holds repeats.
-   - Unwrapped, 23 of the 93 admitted extras are combi stores and are refused, so 375 and 810 are wrong as well.
-   - Fix wanted: unwrap the config, make the harness fail on a config it cannot read, replay the extras, and correct every count that uses them.
+1. **class-open. Low power caps are a sibling of quiet hours, and are neither refused nor played against the pump alone** (design.md section 4, "quiet hours | any Off step (`off_steps`)"; section 5, the fuse cap row, which compares with the full plan only).
+   - The solver widens the Off mask itself: `off_under_floor(limits.off_steps, power_caps_extra, ...)` (`optimizer.py:4623`, `runs.py:124`) turns every step whose cap is under the pump's lowest level into an Off step, on an install that holds its levels to that floor. On the others the step stays capped to almost nothing. `refusal()` reads `off_steps` alone.
+   - Such a cap is a supported setup: the fuse guard gives `clip(fuse - house load, 0, ...)` (`coordinator.py:5583`), with no lower limit but 0, and a cap the pump cannot meet follows from a high house load.
+   - Played: day "winter typical, winter cold", budget 18750, on the admitted houses of the note's own cross. Hot water short, in K-steps under `_dhw_requirement`, the note's own measure:
+
+   | cap | houses with own tank | short plan | pump alone | pump alone, held to the same cap |
+   |---|---|---|---|---|
+   | 0.5 kW, 22 to 06 | 3 of 3 worse | 6.01 | 2.45 | 1.86 |
+   | the same, second house seed | 2 of 2 worse | 6.01 | not played | 1.51 |
+   | 0.1 kW, 17 to 21, eight houses | 8 of 8 worse | 8.73 | 2.45 | 16.67 |
+   | the same, `5 d12-installs F - wood` | worse | 39.98 | 2.68 | 52.22 |
+
+   - In the evening rows the tank also spends 1.7 K h (8.6 in the last row) under 45 C in the draw hours, against 0 for the pump alone. A pump held to the cap does worse there, so those rows turn on the baseline; the night rows are worse against either one.
+   - The full plan falls short by the same 6.01 in both night rows it was played on. So this is the plan and not the budget, as with the four-way valve, and the same answer fits.
+   - The one number is better in all 14 capped rows (for example 47.57 against 64.18). It does not decide: the note lets hot water stand alone.
+   - Limits: the caps were given as windows, while the fuse guard's own cap is flat over the horizon; that shape was not played.
+   - Fix wanted: refuse by name when any step's cap is under the pump's lowest level (read the mask the solver uses, or the cap itself where levels are not held to the floor), add it to the table of section 4 and to the test list, and correct the fuse row of section 5. Nothing need be replayed for a refusal: such a house then stays as today.
    Carry: R12-OWNER-SLOW-DEVICE-FALLBACK
 
-2. **product-tradeoff-regression. Admitted houses come out worse than today** (design.md section 4, "0 of 112 worse"). Minimum budget (18750) against the pump alone, solved every half hour:
-
-   | admitted row | pump alone | short plan | what got worse |
-   |---|---|---|---|
-   | two tank, 3000/3000/1500 L, pins, shoulder | 3447.59 | 46307.47 | over the top 21.5 to 83.7 K h; the full plan gives 46312.66 |
-   | the same tanks, own solar, shoulder | 3447.59 | 75644.23 | over the top 21.5 to 106.4 K h |
-   | the same tanks, learned tight and pump better, winter cold | 42.88 | 1845.41 | over the top 0 to 10.4 K h |
-   | the same tanks, quiet hours, winter mild | 815.54 | 816.03 | end heat; comfort is equal |
-   | two tank, own solar, winter mild | 23.93 | 37.63 | over the top 0 to 0.25 K h, bill 21.05 to 22.24 |
-   | no valve, two zones, own tank, start price, winter cold | 68.31 | 89.85 | over the top 0 to 0.66 K h |
-   | the default house, quiet hours, winter cold, winter typical | 60.17 | 106.40 | cold 0 to 0.56 K h; the full plan gives 106.02 |
-   | the default house, power tariff, shoulder | 14.44 | 14.50 | starts 0 to 5, bill 0 to 0.95 |
-
-   - The first six use the unwrapped config; the last two are what the file as it stands plays. None falls under one of the five refusals. The null run was made for the quiet-hours house only (0.03); the other rows are held to the note's floor of 0.02 or 0.1 % of the bill.
-   - A 2 h cadence is not a safe stand-in. At 2 h, `install 836` and `install 908` were also worse (+24.60 and +692.80); at half an hour both are better (36.95 against 76.52, 148.85 against 269.47). They are not held against the design, but the note's rows at 1 h and 2 h can be wrong the other way too.
-   - In the quiet-hours row the harness lets the pump alone run through the quiet hours. If the product also keeps them when no plan is in force, repair the baseline and show it; if not, the row stands under the owner's one number.
-   - Fix wanted: find what these rows share and refuse it by name, or cure it. Then play every admitted row at half-hour cycles before approval, not in the fixer's hands: 263 of the 375 had not been played, and the losses above came out of the 33 unwrapped extras and about 50 other rows this review played.
-   Carry: R12-OWNER-SLOW-DEVICE-FALLBACK
-
-3. **architecture-unsound. A refused house gets fewer full plans than today** (design.md section 4, "only after four kills running on the schedule above"). The section says such a house stays as today; today it tries a full solve every cycle.
-   - After five kills in a row the wait is 48 cycles, a whole day (`WAITS[3]` in `proto/pace.py`). The schedule counts shortened plans, and a refused house has none, so read literally it never tries again. The figures below count cycles, the kinder reading.
-   - A week, mean of 50 draws, spread 1.36:
-
-   | a full solve takes | full plans, today | full plans, the rule | hours without a plan |
-   |---|---|---|---|
-   | 1700 s | 200 | 145 | 11.4 to 54.3 |
-   | 1800 s | 170 | 79 | 20.7 to 98.6 |
-   | 2000 s | 113 | 22 | 48.5 to 143.6 |
-
-   - In the plant, one day at 2000 s on a day when the wait starts (192 of 200 drawn days): 8 of 9 refused rows worse. Examples: `install 310` 52.73 to 57.96, `matrix row 61` 93.76 to 110.14, `install 274` 2.12 to 8.58, `matrix row 64` 10966 to 22092.
-   - Fix wanted: under a refusal the full solve is tried every cycle, always. Add the refused machine that finishes sometimes to `pace.py` and to the test list.
-   Carry: R12-OWNER-SLOW-DEVICE-FALLBACK
-
-4. **harness. With weather 2 K colder than forecast, the cured plan still misses hot water that the pump alone does not** (design.md section 4, "The miss is 0"). The note's own `cells_cure.jsonl` has it in `after_cold`: 22 of 24 rows, for example 5765 priced against 0 (8270 before the cure). The note does not say so. That walk is open loop, and new solves may repair it, but the closed loop gives plan and plant the same weather, so nothing shows that they do.
-   - Fix wanted: state the figure, and play own-tank rows in the closed loop with a forecast error. Missed hot water is a hard line in the owner's rule.
-   Carry: R12-OWNER-SLOW-DEVICE-FALLBACK
+This was the third note. By the contract the designer now cuts to the minimal shape a fixer can start from; with the refusal line above added, this note is that shape.
 
 ## Notes for the fixer
 
-- A plan is let go after three optimisation intervals, at least 90 min (`coordinator.py:805`), and the interval runs from 10 to 120 min. The waits count cycles, so 48 of them are 8 hours or 4 days. Test both ends.
+- Silent windows (`quiet_silent_windows`, `silent_mode_windows`) are not named in the matrix of section 5. Played here at half power from 22 to 06 on ten admitted houses of the cross, none is worse. Add the row and keep one as a test.
   Carry: R12-OWNER-SLOW-DEVICE-FALLBACK
-- `refusal.py` asks for `dhw_wood_coil_active`, which does not exist; the property is `dhw_coil_active` (`thermal_model.py:361`). It also works out the need at a fixed 21 C, not at the house's target.
+- `proto/tables.py` stops with a TypeError on `rows.json` as `loop.sh` calls it: `config()` does not skip the 51 bare tables. The table for the 206 rows can therefore not be made with the stated command. Skip rows whose third field is no mapping before the harness goes to `dev/audit/harnesses/`.
   Carry: R12-OWNER-SLOW-DEVICE-FALLBACK
-- `extra.json` belongs to the shared `d12_no_worse` set. Any other group that played it has the fault of point 1.
-  Carry: R12-OWNER-CIRCULATION-PLANNING
+- A house can become refused while a shortened plan is in force (new prices, a first quiet window). Say in the code and test what happens to that plan; today's rule lets it stand until `plan_stale_limit_minutes`.
+  Carry: R12-OWNER-SLOW-DEVICE-FALLBACK
 
 ## Checked and in order
 
-- Null control: the 51 stored houses are equal in plan, cost and objective with and without the spike.
-- 22 install rows the note never played, at 2 h cycles: 20 better, none short of hot water, and the 2 worse ones clear at half an hour.
-- Seam: one new pure module, and the solver reads no clock. Of the design notes searched (solve-frame, solve-pipeline, solver-objective, nzone-solver, circulation-planning), none claims the budget or `admit_background`.
-- Sibling sites: `linprog` has one call, both `SolveLimits` builders are named, and `minimize` is reached only through `_scoped_minimize` and `fd_gradient.py`.
-- No card layout is drawn anew beyond one line of tile text; its preview is due with part 2.
-- `decision: owner`: none open.
-- Not done: the product suites, the 75000 budget on the rows of point 2, and a second kill pattern.
+- Perturbations the note does not have, short plan against pump alone, over admitted rows drawn evenly from its seven classes: weather 2 K **warmer** than every forecast 26 of 26 better; a second house seed 20 of 20 better; the untested gap of the 5 kWh line (own-tank rows with the household's use lowered until the measure reads 5.3) 11 of 11 better.
+- The space heating pinned off from 22 to 06 on ten admitted houses, winter cold: 10 of 10 better. The safety loop releases such a pin, so it is no sibling of quiet hours. Heating or hot water blocked by the pump's own mode is none either, by reading: the block is set when the pump's observed mode does not make that heat.
+- The quiet-hours refusal: replayed, 106.4003 against 60.172, the +46.23 of the note.
+- The crossed table recomputed from the stored plays: 161 admitted, 160 better, 1 the same, 0 worse; two zones without a store, quiet hours and nothing to heat each hold a worse row there.
+- Four-way valve: that layout is reached only as `two_tank_4way`, also where no layout is chosen, so the test catches it.
+- Horizon: always 24 h at 15 min, so no longer day can halve the work per step.
+- Seam: `work.py` does not exist at the base; of the 45 open `design/*` refs none claims the budget, `SolveLimits` or `admit_background`. The sibling list of section 9 matches a search of the package.
+- Size: three parts, each its own pull request; part 1 is the group's M.
+- `decision: owner`, `decision: orchestrator`: none open.
+- Not done: product suites, budget 75000 under a cap, the flat fuse cap, and caps on other days than "winter typical, winter cold".
 - Token count: not reported by this harness.
