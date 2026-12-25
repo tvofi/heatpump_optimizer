@@ -4,7 +4,7 @@ main=381da76e7e8f303993c2fafa6b79775b8ae1e422
 planned: features_cycle features_dhw features_inputs features_surface features_plan features_model features_actuation manual_plan golden guard_pins rolling optimality edge
 features_cycle rc=0 seconds=9
 features_dhw rc=0 seconds=11
-features_inputs NOT RUN
+features_inputs rc=0 seconds=50
 features_surface NOT RUN
 features_plan NOT RUN
 features_model NOT RUN
