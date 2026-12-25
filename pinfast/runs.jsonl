@@ -1,0 +1,1 @@
+{"site": "custom_components/heatpump_optimizer/optimizer.py:1905 CONST", "driver": "tests/plan_view.py", "seconds": 1.8, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
