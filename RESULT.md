@@ -4,7 +4,7 @@ VERDICT: INCOMPLETE
 
 head=c93f434dcd28eb1648255c480ecb4f4058f163a7
 main=88b4b39842505cf7c2b084d1c38ee3a5de9623ee
-ran=138 planned=147
+ran=139 planned=147
 
 ## Commands (name rc seconds)
 class_ratchet rc=0 seconds=66
@@ -145,7 +145,7 @@ st130-Show-the-code-scanning-wait-tools-ci-cod rc=0 seconds=0
 st131-Show-the-CI-predictor-tools-pr-ci-predic rc=0 seconds=171
 st132-Show-the-local-alert-lister-tools-pr-loc rc=0 seconds=0
 st133-Show-the-alert-lister-s-mutants-each-ref rc=0 seconds=0
-st134-Show-the-pre-PR-self-check-refusing-its NOT RUN
+st134-Show-the-pre-PR-self-check-refusing-its rc=0 seconds=0
 st135-Show-the-PR-opener-delivery-row-sh-s-and NOT RUN
 st136-Show-the-PR-argument-builder-refusing-it NOT RUN
 st137-Show-the-supervised-beat-refusing-its-ow NOT RUN
