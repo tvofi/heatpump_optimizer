@@ -13572,8 +13572,8 @@
    "wave": 12,
    "resume": {
     "stage": "in-progress",
-    "branch": null,
-    "commit": null,
+    "branch": "handoff/r12-simplify-p07",
+    "commit": "01919f1c4fa74a330e47b730636ef557b10db859",
     "last_step": null,
     "next_step": null,
     "pr": null,
@@ -14137,11 +14137,11 @@
    "source": "user",
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
+    "stage": "handoff",
     "branch": "handoff/r12-simplify-p01",
     "commit": "8ce175257bdc10b1edb7c1b06876b5679939e7e1",
     "last_step": null,
-    "next_step": null,
+    "next_step": "fix review merge; in the simplification batch",
     "pr": null,
     "note": "started on the owner's order of 2026-12-25; overlap admitted (R12-TEXT-comments-production, R12-TEXT-verify-comments): Plan revision 21 (0a305e1fa3): row added with its edges."
    }
@@ -14183,11 +14183,11 @@
    "source": "user",
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
-    "branch": null,
-    "commit": null,
+    "stage": "handoff",
+    "branch": "handoff/r12-simplify-p02",
+    "commit": "a57488aa660b97ab1920cd236e565ca031a7604d",
     "last_step": null,
-    "next_step": null,
+    "next_step": "fix review merge; in the simplification batch",
     "pr": null,
     "note": "started on the owner's order of 2026-12-25"
    }
