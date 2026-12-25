@@ -7,7 +7,7 @@ tree=9f1831d230df8e4f2cc24d6d6488a61fceba621c
 
 coverage (the coverage job's measuring step) rc=0 (2150 s, logs/000.log)
 coverage-ratchet rc=0 (0 s, logs/001.log)
-stress: NOT RUN to its end yet: running for 3 min, last line: solver-work baseline: solving 54 scenarios from origin/main in a pristine worktree, to compare computed against computed (#387); this is the sweep's cost again
+stress: NOT RUN to its end yet: running for 6 min, last line: ok   every scenario has a per-scenario budget on record
 coverage rc=0 (2 of 2 steps)
 
 tests/golden.py exit=1 inside coverage (the coverage job's measuring step), logs/000-golden.log
