@@ -153,7 +153,11 @@
    "site": "custom_components/heatpump_optimizer/dhw_start.py:91 GUARD_OFF",
    "anchor": "custom_components/heatpump_optimizer/dhw_start.py:charge_lasts GUARD_OFF 927676a9",
    "new": "if False:",
-   "passed": [],
+   "passed": [
+    "tests/block_duty.py",
+    "tests/features_cycle.py",
+    "tests/guard_pins.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -165,7 +169,6 @@
     "tests/arch_score_head.py",
     "tests/assistant.py",
     "tests/backtest.py",
-    "tests/block_duty.py",
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
@@ -178,14 +181,12 @@
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
-    "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
-    "tests/guard_pins.py",
     "tests/harness_headers.py",
     "tests/manual_plan.py",
     "tests/optimality.py",
@@ -737,6 +738,7 @@
    "anchor": "custom_components/heatpump_optimizer/duty_switch.py:_class_charge BOOLOP fda4489b",
    "new": "if off or running is False or (mode.known or not mode.dhw):",
    "passed": [
+    "tests/block_duty.py",
     "tests/features_cycle.py",
     "tests/guard_pins.py"
    ],
@@ -750,7 +752,6 @@
    "not_run": [
     "tests/arch_score_head.py",
     "tests/assistant.py",
-    "tests/block_duty.py",
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
@@ -782,6 +783,7 @@
    "anchor": "custom_components/heatpump_optimizer/duty_switch.py:_class_charge GUARD_OFF fda4489b",
    "new": "if False:",
    "passed": [
+    "tests/block_duty.py",
     "tests/features_cycle.py",
     "tests/guard_pins.py"
    ],
@@ -795,7 +797,6 @@
    "not_run": [
     "tests/arch_score_head.py",
     "tests/assistant.py",
-    "tests/block_duty.py",
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
@@ -871,6 +872,7 @@
    "anchor": "custom_components/heatpump_optimizer/duty_switch.py:drop_run GUARD_OFF b4e14de1",
    "new": "if False:",
    "passed": [
+    "tests/block_duty.py",
     "tests/features_cycle.py",
     "tests/guard_pins.py"
    ],
@@ -884,7 +886,6 @@
    "not_run": [
     "tests/arch_score_head.py",
     "tests/assistant.py",
-    "tests/block_duty.py",
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
@@ -916,6 +917,7 @@
    "anchor": "custom_components/heatpump_optimizer/duty_switch.py:run_open CMP_BOUND f7b6fc67",
    "new": "if not dhw_kw >= 0.0:",
    "passed": [
+    "tests/block_duty.py",
     "tests/features_cycle.py",
     "tests/guard_pins.py"
    ],
@@ -929,7 +931,6 @@
    "not_run": [
     "tests/arch_score_head.py",
     "tests/assistant.py",
-    "tests/block_duty.py",
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
@@ -961,6 +962,7 @@
    "anchor": "custom_components/heatpump_optimizer/duty_switch.py:run_open GUARD_OFF f7b6fc67",
    "new": "if False:",
    "passed": [
+    "tests/block_duty.py",
     "tests/features_cycle.py",
     "tests/guard_pins.py"
    ],
@@ -974,7 +976,6 @@
    "not_run": [
     "tests/arch_score_head.py",
     "tests/assistant.py",
-    "tests/block_duty.py",
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
@@ -1050,6 +1051,7 @@
    "anchor": "custom_components/heatpump_optimizer/duty_switch.py:run_open BOOLOP 37d8a5a6",
    "new": "was_open = was_open or 0.0 <= utc_elapsed_seconds(step, was) <= PLAN_STEP_MINUTES * 60.0",
    "passed": [
+    "tests/block_duty.py",
     "tests/features_cycle.py"
    ],
    "crash": {},
@@ -1062,7 +1064,6 @@
    "not_run": [
     "tests/arch_score_head.py",
     "tests/assistant.py",
-    "tests/block_duty.py",
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
@@ -1095,6 +1096,7 @@
    "anchor": "custom_components/heatpump_optimizer/duty_switch.py:run_open CMP_BOUND 37d8a5a6",
    "new": "was_open = was_open and 0.0 < utc_elapsed_seconds(step, was) <= PLAN_STEP_MINUTES * 60.0",
    "passed": [
+    "tests/block_duty.py",
     "tests/features_cycle.py"
    ],
    "crash": {},
@@ -1107,7 +1109,6 @@
    "not_run": [
     "tests/arch_score_head.py",
     "tests/assistant.py",
-    "tests/block_duty.py",
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
@@ -1140,6 +1141,7 @@
    "anchor": "custom_components/heatpump_optimizer/duty_switch.py:run_open CMP_BOUND 37d8a5a6",
    "new": "was_open = was_open and 0.0 <= utc_elapsed_seconds(step, was) < PLAN_STEP_MINUTES * 60.0",
    "passed": [
+    "tests/block_duty.py",
     "tests/features_cycle.py"
    ],
    "crash": {},
@@ -1152,7 +1154,6 @@
    "not_run": [
     "tests/arch_score_head.py",
     "tests/assistant.py",
-    "tests/block_duty.py",
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
@@ -1726,7 +1727,9 @@
    "site": "custom_components/heatpump_optimizer/pump_arbiter.py:1923 CMP_BOUND",
    "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_effective CMP_BOUND 5da6b436",
    "new": "if i is None or _disinfection_step(inp) or held.active(boost.CHANNEL_DHW, now) or held.active(boost.CHANNEL_SPACE, now) or i > len(dhw):",
-   "passed": [],
+   "passed": [
+    "tests/block_duty.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -1737,7 +1740,6 @@
    "not_run": [
     "tests/arch_score_head.py",
     "tests/assistant.py",
-    "tests/block_duty.py",
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
@@ -1770,18 +1772,21 @@
    "site": "custom_components/heatpump_optimizer/pump_arbiter.py:1923 GUARD_OFF",
    "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_effective GUARD_OFF 5da6b436",
    "new": "if False:",
-   "passed": [],
-   "crash": {},
+   "passed": [
+    "tests/block_duty.py"
+   ],
+   "crash": {
+    "tests/guard_pins.py": "TypeError: list indices must be integers or slices, not NoneType"
+   },
    "timed_out": [],
    "cannot_judge": [
     "tests/entities.py"
    ],
    "why": "",
-   "table_says": "undecided",
+   "table_says": "killed by tests/guard_pins.py",
    "not_run": [
     "tests/arch_score_head.py",
     "tests/assistant.py",
-    "tests/block_duty.py",
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
@@ -1800,7 +1805,6 @@
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
-    "tests/guard_pins.py",
     "tests/harness_headers.py",
     "tests/manual_plan.py",
     "tests/plan_view.py",

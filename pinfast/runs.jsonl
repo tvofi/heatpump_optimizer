@@ -22,3 +22,17 @@
 {"site": "custom_components/heatpump_optimizer/dhw_start.py:80 CMP_BOUND", "driver": "tests/block_duty.py", "seconds": 15.4, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/dhw_start.py:80 CMP_BOUND", "driver": "tests/features_cycle.py", "seconds": 1.1, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/dhw_start.py:84 CONST", "driver": "tests/block_duty.py", "seconds": 15.6, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/dhw_start.py:91 GUARD_OFF", "driver": "tests/block_duty.py", "seconds": 15.9, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/duty_switch.py:863 BOOLOP", "driver": "tests/block_duty.py", "seconds": 15.8, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/dhw_start.py:91 GUARD_OFF", "driver": "tests/guard_pins.py", "seconds": 11.4, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/dhw_start.py:91 GUARD_OFF", "driver": "tests/features_cycle.py", "seconds": 1.1, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/duty_switch.py:863 GUARD_OFF", "driver": "tests/block_duty.py", "seconds": 15.3, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/duty_switch.py:870 GUARD_OFF", "driver": "tests/block_duty.py", "seconds": 15.5, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/duty_switch.py:880 CMP_BOUND", "driver": "tests/block_duty.py", "seconds": 15.4, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/duty_switch.py:880 GUARD_OFF", "driver": "tests/block_duty.py", "seconds": 15.7, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/duty_switch.py:885 BOOLOP", "driver": "tests/block_duty.py", "seconds": 16.5, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/duty_switch.py:885 CMP_BOUND", "driver": "tests/block_duty.py", "seconds": 15.9, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/duty_switch.py:885 CMP_BOUND", "driver": "tests/block_duty.py", "seconds": 15.8, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/pump_arbiter.py:1923 CMP_BOUND", "driver": "tests/block_duty.py", "seconds": 17.5, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/pump_arbiter.py:1923 GUARD_OFF", "driver": "tests/block_duty.py", "seconds": 17.2, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/pump_arbiter.py:1923 GUARD_OFF", "driver": "tests/guard_pins.py", "seconds": 0.8, "verdict": "crash", "detail": "TypeError: list indices must be integers or slices, not NoneType", "rc": 1, "failed": 1, "ended_early": false}
