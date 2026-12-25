@@ -41,3 +41,11 @@ lane plan: 4 lane(s) for 45 script(s), bound 4
   [09:24:10] record tests/finite_boundary.py 
   [09:24:16] done   tests/structure.py (exit 0)
   [09:24:16] record tests/arch_score_head.py 
+  [09:25:35] done   tests/features_model.py (exit 0)
+  [09:25:35] record tests/backtest.py 
+  [09:27:06] done   tests/arch_score_head.py (exit 0)
+  [09:27:06] record tests/class_ratchet.py 
+  [09:27:18] done   tests/finite_boundary.py (exit 0)
+  [09:27:18] record tests/config_flow_steps.py 
+  [09:27:30] done   tests/backtest.py (exit 0)
+  [09:27:30] record tests/features_inputs.py 
