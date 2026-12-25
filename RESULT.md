@@ -7,7 +7,7 @@ tree=8e0e8c833a18fb8052a27871741860fc63371cf7
 Planned commands (rc or NOT RUN):
   features_actuation rc=rc=0 seconds=seconds=95
   features_dhw rc=rc=0 seconds=seconds=7
-  features_cycle NOT RUN
+  features_cycle rc=rc=0 seconds=seconds=1
   features_inputs NOT RUN
   features_surface NOT RUN
   finite_boundary NOT RUN
