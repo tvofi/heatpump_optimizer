@@ -90,14 +90,14 @@ def merged(groups: dict, n: int) -> str:
     return max(groups[k]["finish"] for k in (p(n), p(n) + WORK) if k in groups)
 
 
-def closure(roster: dict, durations: dict, start: str, cap: int) -> tuple[str, dict]:
+def closure(roster: dict, durations: dict, start: str, cap: int, slots: int = 20) -> tuple[str, dict]:
     with tempfile.TemporaryDirectory() as tmp:
         t = Path(tmp)
         (t / "wave-r12-groups.json").write_text(json.dumps(roster))
         (t / "d.json").write_text(json.dumps(durations))
         subprocess.run([sys.executable, "-I", "tools/plan/replan.py", "--repo", ".", "--roster-file",
                         str(t / "wave-r12-groups.json"), "--durations", str(t / "d.json"), "--start",
-                        start, "--coordinator-cap", str(cap), "--out", str(t / "o.json")],
+                        start, "--coordinator-cap", str(cap), "--slots", str(slots), "--seats", str(slots), "--out", str(t / "o.json")],
                        check=True, stdout=subprocess.DEVNULL)
         plan = json.loads((t / "o.json").read_text())
     return plan["summary"]["closure"], plan["groups"]
