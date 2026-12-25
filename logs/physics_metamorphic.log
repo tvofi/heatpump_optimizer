@@ -1,0 +1,55 @@
+
+=== PHYSICS METAMORPHIC ORACLES ===
+
+-- physics oracles: dimensional round-trips
+  ok   flow units round-trip m³/h <-> kg/s and L/min/s/h consistently
+  ok   flow enthalpy kW*dt matches tank heat capacity V*c_p*dT
+  ok   thermal_output_kw enforces positive supply-return sign and stop zero
+  ok   power units round-trip mW <-> W <-> kW <-> MW and match reading_of
+  ok   energy/power duration consistency across units, HeatEnergyMeter, and fuel_cost
+  ok   temperature (°C/°F/K) and price (kWh/MWh/Wh/öre) units round-trip cleanly
+
+-- physics oracles: flat-price zero-savings null control
+  ok   flat-price 1z unvalved (winter): savings ≈ 0 and accounting closes
+  ok   flat-price 1z unvalved (shoulder): savings ≈ 0 and accounting closes
+  ok   flat-price 1z valved: savings accounting identity closes
+  ok   flat-price 1z valved (carnot=True): stored heat is credited near the COP it was charged at
+  ok   flat-price 1z valved: the settlement credits no fixed tank charge more than it cost (-10, 0, 7 C; 1, 2, 4 steps)
+  ok   flat-price 1z valved: the settlement prices a tank charge at the COP of each kelvin it spans
+  ok   flat-price 1z valved: the objective credits no fixed tank charge more than it cost (-10, 0, 7 C; 1, 2, 4 steps)
+  ok   flat-price 1z valved: the objective prices a tank charge at the COP of each kelvin it spans
+  ok   two-floor held state (no valve): the reference's own step leaves it where it starts, floors apart
+  ok   two-floor held state (valve): the reference's own step leaves it where it starts, floors apart
+  ok   two-floor held state (slab shunt): the reference's own step leaves it where it starts, floors apart
+  ok   two-floor held state: steady where one circuit is capped or idle
+  ok   flat-price 2z unvalved: with every stored kWh settled, the saving is the envelope loss avoided, within 0.05
+  ok   flat-price 2z unvalved: savings accounting identity closes
+  ok   flat-price 2z unvalved: a warmer start still held at the end is not debited
+
+-- physics oracles: monotonic price and heat-demand response
+  ok   raising electricity price in active slots never increases allocated power
+  ok   colder outdoor temperature increases required electrical and thermal input
+  ok   higher outdoor loss (cold, wind+rain, UA) lowers equilibrium temperature
+  ok   COP, wood tank mean, and mixed DHW litres satisfy physical monotonicity
+
+-- physics oracles: energy conservation
+  ok   first-law energy balance closes across 2-day seasonal trajectories on all 9 layouts
+  ok   DHW store_step conserves energy across cap refusals and floor injections
+  ok   stiff 10 L tank triggers subdivision and stays finite inside physical bounds
+  ok   combi tank trajectory keeps shared buffer/dhw node equal and finite
+
+-- physics oracles: booked-vs-metered parity (layout x emitter)
+  ok   scalar vs batch parity across 17 supported layout x emitter cells
+  ok   booked vs flow_meter measured_heat_kw parity across all supported cells
+  ok   booked vs house_heat_kw (metered_step) parity across all supported cells
+  ok   account_provenance conserves wood energy between pump-origin and fire-origin
+
+-- physics oracles: DST-fold safety
+  ok   72-hour UTC-walked grids span 8 autumn/spring transitions without gaps or phantoms
+  ok   utc_elapsed_seconds reads true 7200 s across autumn fold and spring gap
+  ok   ExternalHeatDetector and HeatEnergyMeter keep true 2 h rates across DST
+  ok   window_factors matches PeakTracker across autumn fold and spring gap
+  ok   optimizer solves crossing autumn fold and spring gap are finite and gap-free
+runtime: 6.74s
+
+ALL 38 PHYSICS METAMORPHIC ORACLES PASSED
