@@ -80,7 +80,9 @@
 # finding items name no valid `Carry:` (carry_audit.py, the train pre-flight's
 # parser, over the verdict as its one comment, at origin/main and the round's
 # roster branch as last fetched: P40, P207), and a `mutation-vacuous` verdict omitting a survivor
-# the evidence's driver output reports (survivor_list.py). The push runs with a 500 MB
+# the evidence's driver output reports (survivor_list.py), and a `blocked` verdict whose class word
+# the wave script does not teach, naming the taught word of an alias (policy_lint.mjs --verdict-class;
+# HPO_VERDICT_RELAYED=1, cloud_relay.sh's, lifts this one check). The push runs with a 500 MB
 # http.postBuffer: a ~30 MB evidence/ once failed HTTP 400 at git's 1 MB (#2563).
 #
 # NONCE VISIBILITY. The record lives in `$S` — `$HPO_BUS_STATE` else
@@ -357,12 +359,23 @@ case_collision() { # dir
 }
 
 push_verdict() { # pr verdict-file evidence-dir -> proposes the verdict on review/<pr>
-  local pr=${1:-} v=${2:-} ev=${3:-} first hsha t gd tree why
+  local pr=${1:-} v=${2:-} ev=${3:-} first hsha t gd tree why cls rc
   numeric "$pr" || die "push-verdict: the pull request '$pr' is not a number"
   [ -f "$v" ] || die "push-verdict: no verdict file at '$v'"
   first=$(head -n 1 "$v")
   hsha=$(verdict_sha "$first") \
     || die "push-verdict: the first line is outside fix-review.md's grammar: '$first'"
+  # The class word (#4511). An alias is refused too: survivor_list.py below reads the literal
+  # `mutation-vacuous:`. A relayed verdict's seat has gone and cannot repost, so its word stands.
+  if [[ $first == "Fix review: blocked "* ]] && [ "${HPO_VERDICT_RELAYED:-}" != 1 ]; then
+    read -r _ _ _ _ cls _ <<< "$first"
+    why=$(node "$ROOT/tools/policy/policy_lint.mjs" --verdict-class "${cls%:}" 2>&1); rc=$?
+    case $rc in
+      0) ;;
+      1) die "push-verdict: ${why##*$'\n'}" ;;
+      *) die "push-verdict: policy_lint.mjs --verdict-class failed (rc $rc), so the class word '${cls%:}' is unchecked: ${why##*$'\n'}" ;;
+    esac
+  fi
   [ -n "$(verdict_nonce "$v")" ] \
     || die "push-verdict: no 'bus-nonce: <32 hex>' line; the dispatcher's brief gives it (bus.sh dispatch)"
   [ -n "$ev" ] && [ -d "$ev" ] || die "push-verdict: no evidence directory (a verdict cites one; fix-review.md)"
@@ -694,7 +707,7 @@ except Exception: pass' 2>/dev/null || true)
   # "already posted" on a verdict that may not have landed; read the PR.
   printf '%s %s\n' "$pr" "$c" >> "$S/posted"
   printf '%s %s\n' "$pr" "$sig" >> "$S/posted-signed"
-  if ! "$POSTER" "$REPO" "$pr" "$body" >"$body.log" 2>&1; then
+  if ! HPO_VERDICT_RELAYED=1 "$POSTER" "$REPO" "$pr" "$body" >"$body.log" 2>&1; then  # posted after its seat: the word was push-verdict's to refuse
     grep -vx "$pr $c" "$S/posted" > "$S/posted.new"; mv "$S/posted.new" "$S/posted"
     grep -vxF -- "$pr $sig" "$S/posted-signed" > "$S/posted-signed.new"; mv "$S/posted-signed.new" "$S/posted-signed"
     printf 'BUS refused %s %s: the poster refused (%s): %s\n' "$pr" "$c" "$POSTER" "$(tail -n 1 "$body.log")"; return 1
@@ -1397,7 +1410,7 @@ self_test() {
   cat > "$W/poster" <<'P'
 #!/bin/bash
 printf '%s %s %s\n' "$1" "$2" "$3" >> "$BUS_TEST_CALLS"
-cp "$3" "$BUS_TEST_LAST"
+cp "$3" "$BUS_TEST_LAST"; printf '%s\n' "${HPO_VERDICT_RELAYED:-}" > "$BUS_TEST_LAST.relayed"
 # BUS_TEST_POSTER_GATE: hold inside the poster, lock held, until the gate file exists (a barrier).
 if [ -n "${BUS_TEST_POSTER_GATE:-}" ]; then
   : > "$BUS_TEST_POSTER_GATE.in"
@@ -1865,6 +1878,7 @@ bus-nonce: $N1b" ] && [ "$(grep -c " $N1b " "$W/state/dispatched")" = 2 ] \
   outhas -q "^BUS posted 7 $v2 Fix review: blocked $h2" && [ "$(calls)" = 2 ] \
     && [ "$(tip verdict/7^)" = "$tt" ]
   expect "a later round fast-forwards the verdict ref and is posted" $?
+  [ "$(cat "$W/last.relayed")" = 1 ]; expect "confirm hands the poster HPO_VERDICT_RELAYED=1: its seat has gone (#4511)" $?
   ! git -C "$W/origin.git" log -1 --format=%B "$v2" | grep -q "^bus-model:"
   expect "null control: a verdict whose dispatch recorded no model names none (never a guess)" $?
   ! outhas -q "^BUS train-add" && [ ! -s "$W/train-argv" ]
@@ -2511,6 +2525,35 @@ B
   out=$(vm "mutation-vacuous: custom_components/x/a.py:12 and custom_components/x/a.py:40 live"); rc=$?
   [ $rc = 0 ] && [ "$(tip review/7)" != "$r7" ]
   expect "and proposes the mutation-vacuous verdict once it lists both survivors" $?
+  # THE CLASS WORD (#4511), asked of policy_lint.mjs --verdict-class before review/<pr> moves.
+  r7=$(tip review/7)
+  out=$(vm "zz-word: x"); rc=$?
+  [ $rc != 0 ] && [ "$(tip review/7)" = "$r7" ] && outhas -q "^bus: REFUSE: push-verdict: .*zz-word.*seat-refused"
+  expect "push-verdict refuses the untaught word zz-word with the taught list, and review/7 does not move" $?
+  out=$(vm "test-gap: custom_components/x/a.py:12 lives"); rc=$?
+  [ $rc != 0 ] && [ "$(tip review/7)" = "$r7" ] && outhas -q "^bus: REFUSE: push-verdict: .*test-gap.*write .mutation-vacuous"
+  expect "push-verdict refuses the alias test-gap, naming mutation-vacuous, and review/7 does not move" $?
+  mkdir -p "$W/badnode"; printf '#!/bin/sh\necho planted crash >&2; exit 3\n' > "$W/badnode/node"; chmod +x "$W/badnode/node"
+  out=$(PATH="$W/badnode:$PATH"; vm "harness: x"); rc=$?
+  [ $rc != 0 ] && [ "$(tip review/7)" = "$r7" ] && outhas -q "policy_lint.mjs --verdict-class failed (rc 3).*planted crash"
+  expect "push-verdict refuses when the word check itself fails, naming the tool" $?
+  out=$(HPO_VERDICT_RELAYED=1 vm "mutation-vacuous: custom_components/x/a.py:12 lives"); rc=$?
+  [ $rc != 0 ] && outhas -q "UNLISTED custom_components/x/a.py:40"
+  expect "HPO_VERDICT_RELAYED=1 lifts no survivor refusal" $?
+  out=$(HPO_VERDICT_RELAYED=1; export HPO_VERDICT_RELAYED; vm "zz-word without a colon"; vg "A defect in x is left in place, not blocking."
+        seat push-verdict 7 "$W/stale.md" "$W/ev2"; seat push-verdict 7 "$W/nononce.md" "$W/ev1"; seat push-verdict 7 "$W/vm.md" "$W/evnone")
+  [ "$(tip review/7)" = "$r7" ] && outhas -q "outside fix-review.md's grammar" && outhas -q "no valid Carry:" \
+    && outhas -q "was dispatched at head" && outhas -q "no 'bus-nonce:" && [ "$(grep -c '^bus: REFUSE: ' <<< "$out")" = 5 ]
+  expect "nor the grammar's, the carry's, the nonce's or the evidence's, and review/7 does not move" $?
+  out=$(HPO_VERDICT_RELAYED=1 vm "zz-word: x"); rc=$?
+  [ $rc = 0 ] && [ "$(tip review/7)" != "$r7" ]
+  expect "a relayed verdict (HPO_VERDICT_RELAYED=1) proposes zz-word as written: its seat has gone" $?
+  miss=; k=0
+  for c in $(awk '/^const VERDICT_CLASSES = \[/ { on = 1 } on; on && /^\]/ { exit }' "$ROOT/.claude/workflows/web-fix-wave.js" \
+             | grep -v '^ *//' | grep -o "'[a-z][a-z0-9-]*'" | tr -d "'"); do
+    k=$((k + 1)); vm "$c: a.py:12 custom_components/x/a.py:12 custom_components/x/a.py:40" > "$W/taught.out" || miss="$miss $c"
+  done
+  [ -z "$miss" ] && [ "$k" -ge 31 ]; expect "null control: every one of the $k taught words proposes (refused:${miss:- none})" $?
   GIT_TRACE2_EVENT=$W/tr2 GIT_TRACE2_CONFIG_PARAMS=http.postBuffer seat push-verdict 7 "$W/merge-clean.md" "$W/ev1" >/dev/null 2>&1
   grep -q '"param":"http.postbuffer","value":"524288000"' "$W/tr2"
   expect "the verdict push runs with a 500 MB http.postBuffer (#2563's HTTP 400)" $?

@@ -561,7 +561,7 @@ def self_test() -> int:
         g("update-ref", f"refs/remotes/origin/probe/rev-2-{N[4][:8]}", s2)
         verdict(rv(2), f"verdict: #2 Fix review: merge {H}", N[5], "2026-10-01T05:00:00Z")
         # PR 3: a real block in the later window; confirmed by a cloud id on verdict/3.
-        s3 = verdict(rv(3), f"verdict: #3 Fix review: blocked {H} mutation-survivor: x", N[6], "2026-10-02T01:00:00Z")
+        s3 = verdict(rv(3), f"verdict: #3 Fix review: blocked {H} test-vacuous: x", N[6], "2026-10-02T01:00:00Z")
         vs = g("commit-tree", g("write-tree"), "-m",
                f"verdict: #3\n\nbus-confirmed: cloud-rev-3 (review/3 at {s3})\nbus-model: opus")
         g("update-ref", "refs/remotes/origin/verdict/3", vs)
@@ -1167,10 +1167,10 @@ def _self_test_main(R: Path, d: str, tip: str, roster: str, path: str, check) ->
         "  carry-missing            L      PRs 0 verdicts 0 real 0 (-/PR) book 0 (-/PR) incidence 0/0 (-) first-pass 0/0\n"
         "  harness                  E      PRs 2 verdicts 2 real 2 (1.00/PR) book 0 (0.00/PR) incidence 2/2 (1.00) first-pass 0/2\n"
         "  harness                  L      PRs 3 verdicts 3 real 2 (0.67/PR) book 0 (0.00/PR) incidence 2/3 (0.67) first-pass 1/3\n"
-        "  mutation-survivor        E      PRs 0 verdicts 0 real 0 (-/PR) book 0 (-/PR) incidence 0/0 (-) first-pass 0/0\n"
-        "  mutation-survivor        L      PRs 1 verdicts 1 real 1 (1.00/PR) book 0 (0.00/PR) incidence 1/1 (1.00) first-pass 0/1\n"
+        "  test-vacuous             E      PRs 0 verdicts 0 real 0 (-/PR) book 0 (-/PR) incidence 0/0 (-) first-pass 0/0\n"
+        "  test-vacuous             L      PRs 1 verdicts 1 real 1 (1.00/PR) book 0 (0.00/PR) incidence 1/1 (1.00) first-pass 0/1\n"
         # route: PR 11's merge verdict naming a class is a merge (the class stratum keys it harness), the
-        # classless block and the untaught mutation-survivor route to other, which keeps its realness.
+        # classless block and the untaught test-vacuous route to other, which keeps its realness.
         "## route\n"
         "  (merge)                  E      PRs 2 verdicts 3 real 0 (0.00/PR) book 0 (0.00/PR) incidence 0/2 (0.00) first-pass 0/0\n"
         "  (merge)                  L      PRs 8 verdicts 8 real 0 (0.00/PR) book 0 (0.00/PR) incidence 0/8 (0.00) first-pass 7/7\n"
@@ -1182,7 +1182,7 @@ def _self_test_main(R: Path, d: str, tip: str, roster: str, path: str, check) ->
         "  other                    L      PRs 1 verdicts 1 real 1 (1.00/PR) book 0 (0.00/PR) incidence 1/1 (1.00) first-pass 0/1\n"
         # clause: the class rows under the row the map gives each word, and route's merge row (PR 11's
         # merge verdict naming a class is a merge here too): harness on its step, carry-missing mapped
-        # to null, the untaught mutation-survivor and the classless block each on their own row.
+        # to null, the untaught test-vacuous and the classless block each on their own row.
         "## clause\n"
         "  (merge)                  E      PRs 2 verdicts 3 real 0 (0.00/PR) book 0 (0.00/PR) incidence 0/2 (0.00) first-pass 0/0\n"
         "  (merge)                  L      PRs 8 verdicts 8 real 0 (0.00/PR) book 0 (0.00/PR) incidence 0/8 (0.00) first-pass 7/7\n"
@@ -1190,8 +1190,8 @@ def _self_test_main(R: Path, d: str, tip: str, roster: str, path: str, check) ->
         "  (no class)               L      PRs 0 verdicts 0 real 0 (-/PR) book 0 (-/PR) incidence 0/0 (-) first-pass 0/0\n"
         "  (no clause) carry-missing E      PRs 1 verdicts 1 real 0 (0.00/PR) book 1 (1.00/PR) incidence 0/1 (0.00) first-pass 0/1\n"
         "  (no clause) carry-missing L      PRs 0 verdicts 0 real 0 (-/PR) book 0 (-/PR) incidence 0/0 (-) first-pass 0/0\n"
-        "  (untaught) mutation-survivor E      PRs 0 verdicts 0 real 0 (-/PR) book 0 (-/PR) incidence 0/0 (-) first-pass 0/0\n"
-        "  (untaught) mutation-survivor L      PRs 1 verdicts 1 real 1 (1.00/PR) book 0 (0.00/PR) incidence 1/1 (1.00) first-pass 0/1\n"
+        "  (untaught) test-vacuous  E      PRs 0 verdicts 0 real 0 (-/PR) book 0 (-/PR) incidence 0/0 (-) first-pass 0/0\n"
+        "  (untaught) test-vacuous  L      PRs 1 verdicts 1 real 1 (1.00/PR) book 0 (0.00/PR) incidence 1/1 (1.00) first-pass 0/1\n"
         "  fix-review.md step 2     E      PRs 2 verdicts 2 real 2 (1.00/PR) book 0 (0.00/PR) incidence 2/2 (1.00) first-pass 0/2\n"
         "  fix-review.md step 2     L      PRs 2 verdicts 2 real 2 (1.00/PR) book 0 (0.00/PR) incidence 2/2 (1.00) first-pass 0/2\n"
         "## prior-merge\n"
@@ -1325,10 +1325,11 @@ def _self_test_guardrail(R: Path, verdict, check) -> None:
     real = {v["raw_cls"]: v["real"] for v in bus if v["pr"] >= 200}
     check("dr-7/dr-13: tests-red folds cls to ci-red while raw_cls stays tests-red and real stays True",
           any(v["raw_cls"] == "tests-red" and v["cls"] == "ci-red" and v["real"] for v in bus if v["pr"] >= 200))
-    check("policy_lint --verdict-aliases emits all 13 canonical keys including required-red",
-          len(verdict_aliases()) == 13 and verdict_aliases().get("required-red") == "ci-red"
+    check("policy_lint --verdict-aliases emits all 20 canonical keys including required-red",
+          len(verdict_aliases()) == 20 and verdict_aliases().get("required-red") == "ci-red"
           and verdict_aliases().get("tests-red") == "ci-red"
-          and verdict_aliases().get("merge-conflict") == "conflict")
+          and verdict_aliases().get("merge-conflict") == "conflict"
+          and verdict_aliases().get("test-gap") == "mutation-vacuous")
     check("load reads every guardrail word real, a taught bookkeeping word and an untaught one not",
           all(real[w] for w in words) and not any(real[w] for w in ("carry-missing", "typo-word", "zz-word")))
     t0 = when("2026-12-01T00:00Z")

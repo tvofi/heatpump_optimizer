@@ -44,6 +44,7 @@
 //   node .claude/workflows/policy_lint.mjs --hooks [settings.json]  # wired and self-testing
 //   node .claude/workflows/policy_lint.mjs --report   # enforcement summary
 //   ... | node .claude/workflows/policy_lint.mjs --corpus-filter  # keep the policy paths
+//   node tools/policy/policy_lint.mjs --verdict-class <word>  # a block's class word: rc 0 taught, 1 not, 2 unread
 //   node .claude/workflows/policy_lint.mjs <files...> # lint just these
 //   node .claude/workflows/policy_lint.mjs --record-known-bad   # reseed the ratchet
 //   node tools/policy/policy_lint.mjs --pr-body <file> --head <sha> [--base <sha>] [--title t] [--red names] [--paths-file f] [--existing-file f] [--author login] [--outside-author login | --outside-pull f --outside-ref sha] [--commits-file f] [--required-file f]
@@ -6698,7 +6699,7 @@ function assertAcceptance(derived) {
   // shape rather than through REQUIRED_ROT, because each pin is an assertion
   // about one window, not a count over the class. (1) The acceptance window
   // reproduces both measured holes in miniature: the VERDICT half, mutation 2
-  // / mutation-vacuous 1 / mutation-survivor 1 with the family at 4; and the
+  // / mutation-vacuous 1 / unpinned-site 1 with the family at 4; and the
   // FRICTION-ID half, environment 2 + seat-environment 2 with that family at
   // 4 -- the environment siblings live in the id histogram, not the verdict
   // histogram, so both arms need their own witness. Exactly one family
@@ -6735,7 +6736,7 @@ function assertAcceptance(derived) {
       !famOpen.some((m) => m.includes('recurring friction: mutation (family)" -- verdict family at 4 in this window')) ||
       famOpen.some((m) => /recurring friction: mutation"/.test(m)) ||
       famOpen.some((m) => /recurring friction: mutation-vacuous"/.test(m)) ||
-      famOpen.some((m) => /recurring friction: mutation-survivor"/.test(m))
+      famOpen.some((m) => /recurring friction: unpinned-site"/.test(m))
     ) {
       console.log("\nFIXTURE VACUOUS: the family fold did not fire exactly one `mutation (family)` would-open at 4 distinct pull requests over a window whose exact ids all sit below threshold (2/1/1 -- #1825's measured verdict-class hole), or it leaked an exact-id line beside it")
       rc = 1
@@ -6888,7 +6889,7 @@ function assertAcceptance(derived) {
           .map((f) => /recurring friction: ([^"]+) \(family\)/.exec(f.message)[1])
       }
       const untaught = opens(['body-stale', 'figure-wrong', 'claim-drift'])
-      const mutWords = ['mutation-unpinned', 'unpinned-site', 'mutation-survivors']
+      const mutWords = ['mutation-unpinned', 'unpinned-site', 'vacuous-test']
       const mut = opens(mutWords, mutWords)
       const taughtOnly = opens(['harness', 'harness', 'other'])
       // A friction-id row: three distinct untaught friction rule ids on three
@@ -6905,7 +6906,7 @@ function assertAcceptance(derived) {
       if (
         untaught.join('|') !== UNTAUGHT_FAMILY || mut.join('|') !== 'mutation' || taughtOnly.length || frictionFam.length
       ) {
-        console.log(`\nFIXTURE VACUOUS: statsFindings did not file the families end to end (3 untaught words on 3 PRs -> ${JSON.stringify(untaught)}, want one \`${UNTAUGHT_FAMILY}\`; mutation-unpinned + unpinned-site + mutation-survivors -> ${JSON.stringify(mut)}, want one \`mutation\`; a taught-only window -> ${JSON.stringify(taughtOnly)}, want none; 3 untaught friction ids -> ${frictionFam.length} friction-family would-open(s), want none)`)
+        console.log(`\nFIXTURE VACUOUS: statsFindings did not file the families end to end (3 untaught words on 3 PRs -> ${JSON.stringify(untaught)}, want one \`${UNTAUGHT_FAMILY}\`; mutation-unpinned + unpinned-site + vacuous-test -> ${JSON.stringify(mut)}, want one \`mutation\`; a taught-only window -> ${JSON.stringify(taughtOnly)}, want none; 3 untaught friction ids -> ${frictionFam.length} friction-family would-open(s), want none)`)
         rc = 1
       }
     }
@@ -8261,6 +8262,24 @@ function cmdVerdictAliases() {
   console.log(JSON.stringify(aliases))
 }
 
+// The word a poster asks about before a blocked verdict leaves its seat (#4511).
+// An alias folds on read and is refused here: `survivor_list.py` reads the
+// literal `mutation-vacuous:`, so an accepted `test-gap` would skip it. The
+// answer is the last line printed, which the posters quote.
+function cmdVerdictClass(word) {
+  const taught = blockClasses()
+  const aliases = blockClassAliases()
+  if (!word || !taught || !aliases) {
+    console.error(`policy_lint: --verdict-class needs a word, and VERDICT_CLASSES and VERDICT_ALIASES readable in ${WAVE_SCRIPT}`)
+    return 2
+  }
+  if (taught.includes(word)) return 0
+  console.error(Object.hasOwn(aliases, word)
+    ? `policy_lint: \`${word}\` is an alias; write \`${aliases[word]}\``
+    : `policy_lint: \`${word}\` is not a taught class word; use one of ${taught.join(', ')}`)
+  return 1
+}
+
 function cmdBudgets(files) {
   const b = policyBudgets()
   const rows = sizes(files)
@@ -8734,6 +8753,8 @@ function cmdSunset(since, cacheFile) {
 
 function main() {
   const argv = process.argv.slice(2)
+  // Before `derivations`: a poster asks one word, and needs none of the corpus.
+  if (argv[0] === '--verdict-class') process.exit(cmdVerdictClass(argv[1]))
   const { flags, positional, since, windowCache } = parseArgs(argv)
   const has = (f) => flags.includes(f)
   const derived = derivations()

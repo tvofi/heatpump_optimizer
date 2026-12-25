@@ -227,6 +227,9 @@ const VERDICT_CLASSES = [
   // bus.sh's self-test refuses a MECHANICAL_CLASSES word missing here.
   'ci-red', 'ci-wait', 'ci-pending', 'ci-cancelled', 'red-unanswered', 'body',
   'contract', 'carry', 'ungated', 'introduced-red', 'class-ratchet-red',
+  // #4511: a defect in the fixed code no other word names; and a seat stopped
+  // by a setup or hook refusal, which judged nothing (cloud_dispatch.py's brief).
+  'code-defect', 'seat-refused',
 ]
 // A class that means the fix is sound but the PROCESS owes an answer. The
 // root-cause seat runs beside a fix and never inside it (root-cause.md), so it
@@ -278,12 +281,16 @@ const VERDICT_CLAUSES = {
   'ungated': null,
   'introduced-red': 'fix-review.md step 11',
   'class-ratchet-red': null,
+  'code-defect': null,
+  'seat-refused': null,
 }
 
 // Non-canonical spellings reviewers have written for `ci-red` and `conflict`
-// (P838, R11-FRICTION-RED-AT-REVIEW / HEAD-MOVED / UNTAUGHT). Kept out of
+// (P838, R11-FRICTION-RED-AT-REVIEW / HEAD-MOVED / UNTAUGHT), and for
+// `mutation-vacuous`, `code-defect` and `seat-refused` (#4511). Kept out of
 // VERDICT_CLASSES so the prompt teaches only canonical words; parseVerdict folds
-// these on read while keeping the raw spelling in `why`. Every value is in
+// these on read while keeping the raw spelling in `why`, and the posters refuse
+// them (`policy_lint.mjs --verdict-class`). Every value is in
 // VERDICT_CLASSES and no key is in VERDICT_CLASSES (pinned by
 // check-wave-script.mjs). Keep every comment above the literal:
 // policy_lint.mjs:blockClassAliases reads the text between the braces.
@@ -301,6 +308,13 @@ const VERDICT_ALIASES = {
   'merge-conflict': 'conflict',
   'main-conflict': 'conflict',
   'merge-resolution': 'conflict',
+  'mutation-survivor': 'mutation-vacuous',
+  'mutation-survivors': 'mutation-vacuous',
+  'mutant-survives': 'mutation-vacuous',
+  'test-gap': 'mutation-vacuous',
+  'tests-gap': 'mutation-vacuous',
+  'bug': 'code-defect',
+  'seat-stopped': 'seat-refused',
 }
 
 // The SHA must be the full 40-hex head SHA, not an unconstrained \S+: an
