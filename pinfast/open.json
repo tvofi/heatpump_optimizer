@@ -57,7 +57,8 @@
    "new": "return float(surplus[step]) if 0 <= step <= len(surplus) else None",
    "passed": [
     "tests/boost_drift_replay.py",
-    "tests/config_flow_steps.py"
+    "tests/config_flow_steps.py",
+    "tests/optimality.py"
    ],
    "crash": {
     "tests/features_plan.py": "IndexError AT THE MUTATED LINE, to be read: IndexError: index 2 is out of bounds for axis 0 with size 2"
@@ -92,7 +93,6 @@
     "tests/guard_pins.py",
     "tests/harness_headers.py",
     "tests/manual_plan.py",
-    "tests/optimality.py",
     "tests/plan_view.py",
     "tests/solar_alignment.py",
     "tests/stress.py",
