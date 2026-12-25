@@ -1147,7 +1147,7 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "handoff",
+    "stage": "carries-open",
     "branch": "handoff/r12-fix-money-settlement",
     "commit": "4a90d7e9fd14d4eb89a0a6e89a530f5cc5f7d44d",
     "last_step": null,
@@ -1475,7 +1475,7 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "handoff",
+    "stage": "carries-open",
     "branch": "handoff/r12-fix-solver-dhw-legs-r2",
     "commit": "a83ac26029bc30bbccfb6e487260f54efc9e2fa9",
     "last_step": null,
@@ -6875,7 +6875,8 @@
     "coordinator.py, _plan_age_minutes(): a stamp ahead of the clock reads as age 0; the rule is unknown. First show what follows from it.",
     "Product, on main too (coordinator.py device_info, **device_naming(...)): Home Assistant 2026.12 warns that unpacking DeviceInfo stops working in 2027.12; as_dict() is the replacement there. It must still work on the oldest supported version, 2025.6.",
     "From R12-NZONE-LEARNER (needs no emitter design): reanchor_zone_losses drops the measured loss of a zone whose configured loss is set to 0. First failing test: losses (0.1; 0.1, 0.1) then (0.2; 0.0, 0.1) kW/K, all learned at 1; the house must stay at 0.30, it reads 0.20. Control: with 0.05 in place of 0.0 it stays 0.30. Repair: such a zone holds no kW and has no confidence before the level is solved.",
-    "From R12-NZONE-LEARNER (needs no emitter design): D3-s1-01 (high), sent there by R12-SEAM-test-barriers for part 2 and not built."
+    "From R12-NZONE-LEARNER (needs no emitter design): D3-s1-01 (high), sent there by R12-SEAM-test-barriers for part 2 and not built.",
+    "Carried from the roster carries of the groups batch C landed (#4919, main 2140b12f) and of #4862: check each against main and build what is unbuilt: R12-SEAM-money-settlement (9), R12-SEAM-solver-dhw-legs (10), R12-NZONE-PHYSICS (2), R12-SEAM-learners-sysid-F (4), R12-SEAM-modes-F (4), R12-SEAM-cycle-lifecycle (1), R12-MOVE-M1-INPUT-BOUNDARY (2). Read them on those rows of the roster. Also D14-s1-03 (cycle-lifecycle, not built: only its register row is on origin, with no text)."
    ],
    "wave": 12,
    "resume": {
@@ -8913,7 +8914,8 @@
     "tests/replay.py install-away cycle_cost: run batch B and its base dc1c2124 on the same runner and compare loop_cpu_ratio (note loop_ref_ms beside each reading); one reading at 459a8346 was 0.2539 over 0.2503 (job 159769092753, loop_ref_ms 88), 0.181 at 663c82dd on a slower runner (ref 175), with no product file or replay.py differing; if the batch adds event-loop work, reduce it.",
     "D9-s3-07: ruled yes, the cycle-lane scenario measures the house it names. Land the commit on handoff-wip/r12-fix-test-gates-f-cycle-house: tests/cycle_budgets.json heavy_old/shoulder.solves 1 to 2 and .yields 442 to 170, with the raise justification of decision 0013 in the body (mandate 7995383668).",
     "unsettled_caps(): four commit or table readings can be swapped with every check green; the scenarios are in ev/swap_sim.py of probe/pre-4849-7da06270, each to be red with its swap.",
-    "Unrouted survivor on main: modbus_prefill.py _clock CMP_BOUND 0c6e434d (run 51696732058): pin or triage it."
+    "Unrouted survivor on main: modbus_prefill.py _clock CMP_BOUND 0c6e434d (run 51696732058): pin or triage it.",
+    "Also the mutation survivor carries of the groups batch C landed, where #4919 did not kill them (check each at main): R12-SEAM-money-settlement, R12-SEAM-solver-dhw-legs, R12-NZONE-PHYSICS, R12-SEAM-learners-sysid-F."
    ],
    "wave": 12,
    "resume": {
@@ -9113,7 +9115,7 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "handoff",
+    "stage": "carries-open",
     "branch": "handoff/r12-fix-nzone-physics-r2",
     "commit": "8a9f83efdd1415897ed42241f66e2bb544e3edbd",
     "last_step": null,
@@ -9759,7 +9761,7 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "handoff",
+    "stage": "carries-open",
     "branch": "handoff/r12-fix-m1-input-boundary",
     "commit": "f07477bfd77220a2243e3d0b3e582499d7c6aa5b",
     "last_step": null,
@@ -10009,7 +10011,7 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "handoff",
+    "stage": "carries-open",
     "branch": "handoff/r12-fix-learners-sysid-f",
     "commit": "4549481ee7ca2b6246b268823419e60d350aef53",
     "last_step": null,
@@ -11305,7 +11307,7 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "handoff",
+    "stage": "carries-open",
     "branch": "handoff/r12-fix-modes-f-r3",
     "commit": "f446439774c80be2bcf35738cde573cd834a6ec7",
     "last_step": null,
@@ -11881,7 +11883,7 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "handoff",
+    "stage": "carries-open",
     "branch": "handoff/r12-fix-cycle-lifecycle",
     "commit": "99b7ade1415a3198dc5af7c8bc16a83647316a89",
     "last_step": null,
