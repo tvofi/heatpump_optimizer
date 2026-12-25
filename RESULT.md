@@ -4,7 +4,7 @@ VERDICT: INCOMPLETE
 
 head=c93f434dcd28eb1648255c480ecb4f4058f163a7
 main=88b4b39842505cf7c2b084d1c38ee3a5de9623ee
-ran=87 planned=147
+ran=88 planned=147
 
 ## Commands (name rc seconds)
 class_ratchet rc=0 seconds=66
@@ -94,7 +94,7 @@ st079-Show-the-open-driver-refusing-its-own-fi rc=0 seconds=2
 st080-Show-the-seat-generation-token-and-sessi rc=0 seconds=5
 st081-Show-the-proof-watcher-refusing-its-own rc=0 seconds=0
 st082-Show-the-ref-pruner-refusing-its-own-fix rc=0 seconds=2
-st083-Show-the-round-closeout-refusing-its-own NOT RUN
+st083-Show-the-round-closeout-refusing-its-own rc=0 seconds=1
 st084-Show-the-programme-pulse-refusing-its-ow NOT RUN
 st085-Show-the-record-row-generator-refusing-i NOT RUN
 st086-Show-the-workflow-read-runner-refusing-i NOT RUN
