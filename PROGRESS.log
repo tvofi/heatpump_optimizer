@@ -3,3 +3,4 @@
 1798174529 CKPT waiting on unshallow fetch snapshot 17a3301ad7e9
 1798174646 CKPT closures recorded, no UNDER-SCOPED; whole suites running detached snapshot ed81b15b4cf3
 1798174926 CKPT heartbeat: suites still running snapshot 9607dbb97f63
+1798175748 CKPT heartbeat: features.py still running snapshot dda9ef9c4465
