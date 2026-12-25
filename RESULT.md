@@ -4,7 +4,7 @@ VERDICT: INCOMPLETE
 
 head=c93f434dcd28eb1648255c480ecb4f4058f163a7
 main=88b4b39842505cf7c2b084d1c38ee3a5de9623ee
-ran=64 planned=147
+ran=65 planned=147
 
 ## Commands (name rc seconds)
 class_ratchet rc=0 seconds=66
@@ -71,7 +71,7 @@ st056-Show-the-CI-watcher-refusing-its-own-fix rc=0 seconds=2
 st057-Show-the-cloud-dispatcher-refusing-its-o rc=0 seconds=13
 st058-Show-the-cloud-relay-refusing-its-own-fi rc=0 seconds=197
 st059-Show-the-obligations-ledger-refusing-its rc=0 seconds=3
-st060-Show-the-post-merge-record-line-refusing NOT RUN
+st060-Show-the-post-merge-record-line-refusing rc=0 seconds=0
 st061-Show-the-post-merge-bookkeeping-refusing NOT RUN
 st062-Show-the-roster-queue-runner-refusing-it NOT RUN
 st063-Show-the-owed-line-reader-refusing-a-sta NOT RUN
