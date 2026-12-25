@@ -1,3 +1,4 @@
 1798169597 INIT r12-ciproxy-job-d12-combi-ff48499e-p0
 1798169601 CKPT setup: comms init, starting brief setup snapshot fcf1e84263dd
 1798169636 HB alive
+1798169799 CKPT setup done: harness checked out at 3a9e9e6 snapshot aa905f0e7ecd
