@@ -7,7 +7,7 @@ tree=3e9a65a09ee81cd9faec487215b4c78c65cb9784
 
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/class_ratchet.py rc=0 (103 s, logs/000.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/doc_claims.py rc=0 (417 s, logs/001.log)
-GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/entities.py: NOT RUN to its end yet: running for 12 min, last line: ok   the CI ratchet's main() refuses a script-run count above its budget
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/entities.py: NOT RUN to its end yet: running for 15 min, last line: ok   a derived metric with no budget row is a growth, not a pass
 python3 tests/closure.py selftest: NOT RUN
 self-test launch: NOT RUN
 self-test app-push: NOT RUN
