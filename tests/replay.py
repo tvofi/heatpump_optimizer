@@ -3336,8 +3336,8 @@ class _PipeEnd:
 class InProcessWorker:
     """``_ensure_worker``'s child, as ``process_worker.run_worker`` in this process.
 
-    ``_run_in_process`` writes the pickled job into ``stdin``'s pipe, where a
-    thread reads it; taking ``stdout``'s descriptor hands that one job to the
+    ``_run_in_process`` writes the pickled job into ``stdin``'s pipe. A thread
+    reads it there. Taking ``stdout``'s descriptor hands that one job to the
     worker's own loop on the calling thread (so it is traced and metered),
     which returns at the end of its input, as the child does at EOF. Another
     thread writes its answer into ``stdout``'s pipe.
