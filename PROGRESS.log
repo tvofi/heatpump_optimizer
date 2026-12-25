@@ -1,3 +1,4 @@
 1798229444 INIT r12-ciproxy-d2-abl-bld20-due
 1798229455 HB alive
 1798229634 CKPT setup done: detached head c7515960, late.sh due starting snapshot a7ac4211be25
+1798229659 HB waits for done-due
