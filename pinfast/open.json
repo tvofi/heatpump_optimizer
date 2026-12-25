@@ -7,7 +7,8 @@
    "passed": [],
    "crash": {
     "tests/config_flow_steps.py": "TypeError: unsupported operand type(s) for /: 'float' and 'NoneType'",
-    "tests/assistant.py": "TypeError: unsupported operand type(s) for /: 'float' and 'NoneType'"
+    "tests/assistant.py": "TypeError: unsupported operand type(s) for /: 'float' and 'NoneType'",
+    "tests/features_surface.py": "TypeError: unsupported operand type(s) for /: 'float' and 'NoneType'"
    },
    "timed_out": [],
    "cannot_judge": [
@@ -29,7 +30,6 @@
     "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
     "tests/manual_plan.py",
@@ -186,6 +186,7 @@
     "tests/config_flow_steps.py",
     "tests/debug_collect.py",
     "tests/features_cycle.py",
+    "tests/features_inputs.py",
     "tests/guard_pins.py",
     "tests/manual_plan.py",
     "tests/plan_view.py",
@@ -212,7 +213,6 @@
     "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_dhw.py",
-    "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
@@ -317,7 +317,10 @@
    "site": "custom_components/heatpump_optimizer/fabric_learning.py:96 CONST",
    "anchor": "custom_components/heatpump_optimizer/fabric_learning.py:<module> CONST 7e415eaa",
    "new": "HOUSE_LOSS_MIN_DELTA = 12.0",
-   "passed": [],
+   "passed": [
+    "tests/features_surface.py",
+    "tests/manual_plan.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -345,11 +348,9 @@
     "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/harness_headers.py",
-    "tests/manual_plan.py",
     "tests/plan_view.py",
     "tests/solar_alignment.py",
     "tests/structure.py",
