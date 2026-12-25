@@ -8,3 +8,4 @@
 1798224502 CKPT zone-group row measured; checks pass head, fail base snapshot b728fc027a1c
 1798224505 HB alive
 1798224752 HB waits for done-extra
+1798225025 HB waits for done-extra
