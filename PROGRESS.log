@@ -16,3 +16,4 @@
 1798203671 CKPT heartbeat: box first still running snapshot 8902cc98d914
 1798203787 HB alive
 1798204496 HB alive
+1798204572 CKPT DONE ciproxy-emitter-rows5-first head 2fd88b5e85ca5b0e21c8d17912cacfcf0865662f, ref handoff-wip/r12-emitter-rows5-first status done, 321 rows, 0 FAILED snapshot b6c96c6a290f
