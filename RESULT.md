@@ -4,10 +4,10 @@ head=5ea352d5243b89cec7eb167b090b9b2e8453c80e
 main=459a8346896673f7eb0c73476d1fce1da76ff1b0
 shard=1/4
 state=partial
-written=34
+written=36
 survivors=0
 
-48 site(s): 37 killed, 10 open, 0 crash only, 0 timed out, 1 skipped, 0 survived every driver. 77 min on 4 workers.
+48 site(s): 39 killed, 8 open, 0 crash only, 0 timed out, 1 skipped, 0 survived every driver. 79 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/accuracy.py:801 CONST -- killed by tests/features_model.py: ... a cycle five seconds over its interval is one sample for the house learner, the slab, the wood tank's rate, the settlement and the heat 
 pinned   custom_components/heatpump_optimizer/boost.py:132 CLAMP_DROP -- killed by tests/boost_duration.py: remedy A's tail: 12 h at 2 h (unchanged), 14.43 h at 3 h, 16.16 h at 4 h, 20.32 h at 8 h, past it and for an unknown sum; a live four-hour b
@@ -30,6 +30,8 @@ pinned   custom_components/heatpump_optimizer/duty_switch.py:760 CMP_BOUND -- ki
 pinned   custom_components/heatpump_optimizer/duty_switch.py:760 CMP_BOUND -- killed by tests/features_plan.py: T1, a cycle pass inside a re-solved both step does not enter a hot-water leg the plan leaves 12 s later: one Heating write; with the options
 pinned   custom_components/heatpump_optimizer/external_heat.py:299 GUARD_OFF -- killed by tests/features_inputs.py: R11-D12-no-indoor-house: one real input read writes the house to the room and the upper floor; the climate entity's flag stays the indoor th
 pinned   custom_components/heatpump_optimizer/external_heat.py:310 BOOLOP -- killed by tests/features_inputs.py: wood provenance (d): fading, joined, pump heat into the wood tank while it is debited: the booking is below the f = 1 one and sums to the fi
+pinned   custom_components/heatpump_optimizer/fabric_learning.py:99 CONST -- killed by tests/features.py: #1936: a pair sitting on the residual ceiling is admitted
+pinned   custom_components/heatpump_optimizer/fabric_learning.py:116 RETURN_DEL -- killed by tests/features.py: an implausible residual is rejected, not absorbed
 pinned   custom_components/heatpump_optimizer/fabric_learning.py:314 CLAMP_DROP -- killed by tests/features_model.py: ... the first interval, one after a gap and one at the same instant lend no earlier dT and are not folded; one 2.1 h after a two-hour sample
 pinned   custom_components/heatpump_optimizer/fabric_learning.py:348 CMP_BOUND -- killed by tests/features_model.py: ... 191 samples are too few and 192 are enough, 1.99 K^2 within the hours too little and 2.0 enough
 pinned   custom_components/heatpump_optimizer/fabric_learning.py:402 CLAMP_DROP -- killed by tests/features_model.py: ... gains fitted below zero pull the hours toward zero and no lower, the unseen ones with the level
@@ -49,8 +51,6 @@ pinned   custom_components/heatpump_optimizer/zone_learning.py:72 GUARD_OFF -- k
 OPEN custom_components/heatpump_optimizer/coordinator.py:1097 GUARD_OFF -- table's own verdict: killed by tests/features_model.py; crash: {'tests/features_model.py': "NameError: name 'dt_h' is not defined", 'tests/features_surface.py': "NameError: name 'dt_h' is not defined"}; time limit: none; cannot judge: ['tests/entities.py']; not run: 24 
 OPEN custom_components/heatpump_optimizer/duty_switch.py:801 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 28 
 OPEN custom_components/heatpump_optimizer/duty_switch.py:804 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 28 
-OPEN custom_components/heatpump_optimizer/fabric_learning.py:99 CONST -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
-OPEN custom_components/heatpump_optimizer/fabric_learning.py:116 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
 OPEN custom_components/heatpump_optimizer/fabric_learning.py:344 GUARD_OFF -- table's own verdict: killed by tests/features_model.py; crash: {'tests/features_model.py': "NameError: name 'total' is not defined"}; time limit: none; cannot judge: ['tests/entities.py']; not run: 28 
 OPEN custom_components/heatpump_optimizer/off_restore.py:291 GUARD_OFF -- table's own verdict: SKIP-TIMED-OUT; crash: none; time limit: ['tests/features_actuation.py', 'tests/config_flow_steps.py', 'tests/features_surface.py']; cannot judge: ['tests/entities.py']; not run: 20 
 OPEN custom_components/heatpump_optimizer/optimizer.py:1563 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 20 
@@ -58,5 +58,5 @@ OPEN custom_components/heatpump_optimizer/sysid.py:1730 GUARD_OFF -- table's own
 OPEN custom_components/heatpump_optimizer/thermal_model.py:870 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 17 
 SKIPPED custom_components/heatpump_optimizer/duty_legs.py:43 CONST -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 SKIP-UNPARSEABLE
 
-still running: custom_components/heatpump_optimizer/duty_switch.py:801 CMP_BOUND tests/features.py for 12 min; custom_components/heatpump_optimizer/duty_switch.py:804 RETURN_DEL tests/features.py for 7 min; custom_components/heatpump_optimizer/fabric_learning.py:99 CONST tests/features.py for 1 min; custom_components/heatpump_optimizer/fabric_learning.py:116 RETURN_DEL tests/features.py for 0 min
+still running: custom_components/heatpump_optimizer/duty_switch.py:801 CMP_BOUND tests/features.py for 15 min; custom_components/heatpump_optimizer/duty_switch.py:804 RETURN_DEL tests/features.py for 9 min; custom_components/heatpump_optimizer/fabric_learning.py:344 GUARD_OFF tests/features.py for 0 min; custom_components/heatpump_optimizer/off_restore.py:291 GUARD_OFF tests/features.py for 0 min
 VERDICT: INCOMPLETE

@@ -94,6 +94,11 @@
     "old": "    if e is None or not wood_coupled(obs.plant):",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=3."
   },
+  "custom_components/heatpump_optimizer/fabric_learning.py:<module> CONST eb2d2529": {
+    "killed_by": "tests/features.py",
+    "old": "HOUSE_LOSS_MAX_RESIDUAL = 1.0  # \u00b0C",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CONST (`HOUSE_LOSS_MAX_RESIDUAL = 2.0  # \u00b0C`) took tests/features.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
   "custom_components/heatpump_optimizer/fabric_learning.py:JointGainsMoments.solve CMP_BOUND 57610fe3": {
     "killed_by": "tests/features_model.py",
     "old": "        if spread < JOINT_GAINS_MIN_DT_VAR:",
@@ -108,6 +113,11 @@
     "killed_by": "tests/features_model.py",
     "old": "    return max(floor, 1.25 * interval_min / 60.0)",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`return (floor)`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
+  "custom_components/heatpump_optimizer/fabric_learning.py:loss_residual_rejected RETURN_DEL 80a0007e": {
+    "killed_by": "tests/features.py",
+    "old": "    return True",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features.py from rc=0 failed=0 to a failed check, at which the run was ended."
   },
   "custom_components/heatpump_optimizer/fd_gradient.py:run_once GUARD_OFF 435415fe": {
     "killed_by": "tests/guard_pins.py",
