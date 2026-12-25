@@ -4,7 +4,7 @@ VERDICT: INCOMPLETE
 
 head=c93f434dcd28eb1648255c480ecb4f4058f163a7
 main=88b4b39842505cf7c2b084d1c38ee3a5de9623ee
-ran=49 planned=147
+ran=50 planned=147
 
 ## Commands (name rc seconds)
 class_ratchet rc=0 seconds=66
@@ -56,7 +56,7 @@ st040-Show-the-machinery-ratchet-refusing-its rc=0 seconds=6
 st041-Show-the-CodeQL-leg-scope-refusing-every rc=0 seconds=0
 st042-Show-the-merge-fast-path-refusing-its-ow rc=0 seconds=1
 st043-Show-the-P3-move-ledger-and-holdout-chec rc=0 seconds=0
-st044-Refuse-a-temp-or-machine-path-in-a-track NOT RUN
+st044-Refuse-a-temp-or-machine-path-in-a-track rc=0 seconds=0
 st045-Refuse-a-bare-array-expansion-in-a-set-u NOT RUN
 st046-Refuse-a-push-that-names-the-host-and-an NOT RUN
 st047-Render-the-sweep-template-and-the-policy NOT RUN
