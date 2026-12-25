@@ -105,7 +105,7 @@ Quiet comfort learning skipped: injected learner fault (first occurrence; repeat
   ok   D1-s2-51: a quiet-period learner raise is not a failed solve -- the plan stays published and the failure counter untouched
 Optimization failed: solver returned a failed plan: failed (injected L-BFGS-B blow-up)
 Traceback (most recent call last):
-  File "<repo>/custom_components/heatpump_optimizer/coordinator.py", line 5819, in async_run_optimization
+  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/coordinator.py", line 5819, in async_run_optimization
     raise RuntimeError(
         f"solver returned a failed plan: {result.status}"
     )
@@ -502,13 +502,13 @@ heatpump_optimizer_entry922quarters_price_model: 1 stored field(s) unreadable, r
   ok   a due anti-legionella cycle releases the block before the overlay zeroes it
 Could not persist boost state: '_BlockFloorCoord' object has no attribute 'entry'
 Traceback (most recent call last):
-  File "<repo>/custom_components/heatpump_optimizer/store.py", line 1128, in save_held
+  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1128, in save_held
     await save()
           ~~~~^^
-  File "<repo>/custom_components/heatpump_optimizer/boost.py", line 787, in <lambda>
+  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/boost.py", line 787, in <lambda>
     coord, "boost state", lambda: _store(coord).async_save(_store_payload(held_for(coord))),
                                   ~~~~~~^^^^^^^
-  File "<repo>/custom_components/heatpump_optimizer/boost.py", line 739, in _store
+  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/boost.py", line 739, in _store
     f"{DOMAIN}_{coord.entry.entry_id}_boost",
                 ^^^^^^^^^^^
 AttributeError: '_BlockFloorCoord' object has no attribute 'entry'
@@ -816,17 +816,17 @@ Invalid per-day DHW window 'garbage' for dhw_windows_sat (Invalid window 'garbag
   ok   the default plant passes the arm-time identifiability gate
 System identification fit raised: Singular matrix
 Traceback (most recent call last):
-  File "<repo>/custom_components/heatpump_optimizer/sysid.py", line 2259, in _finish
+  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/sysid.py", line 2259, in _finish
     self.result = self.identify_slab()
                   ~~~~~~~~~~~~~~~~~~^^
-  File "<repo>/tests/features.py", line 8480, in _wrapper
+  File "/home/user/heatpump_optimizer/tests/features.py", line 8480, in _wrapper
     return method(self, *args, **kwargs)
-  File "<repo>/custom_components/heatpump_optimizer/sysid.py", line 2715, in identify_slab
+  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/sysid.py", line 2715, in identify_slab
     self._slab_outcome(best_x, rooms, dts, error, slab_mass, slab_transfer, told_error),
     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "<repo>/custom_components/heatpump_optimizer/sysid.py", line 2744, in _slab_outcome
+  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/sysid.py", line 2744, in _slab_outcome
     profile_halfwidth = _slab_ua_profile_halfwidth(best_x, path_error, int(rooms.size), prior_g, width)
-  File "<repo>/custom_components/heatpump_optimizer/sysid.py", line 1089, in _slab_ua_profile_halfwidth
+  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/sysid.py", line 1089, in _slab_ua_profile_halfwidth
     cov = np.linalg.inv(jac.T @ jac) * sigma2
           ~~~~~~~~~~~~~^^^^^^^^^^^^^
   File "<home>/venv-ci/lib/python3.14/site-packages/numpy/linalg/_linalg.py", line 659, in inv
@@ -2433,10 +2433,10 @@ No electricity price data available; skipping optimization until prices can be f
   ok   a perfectly partitioned month reconciles whatever the rounding does
 Skipping malformed ledger month 2026-03 while freezing monthly receipts; recording an empty receipt instead
 Traceback (most recent call last):
-  File "<repo>/custom_components/heatpump_optimizer/ledger.py", line 1189, in roll_receipts
+  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/ledger.py", line 1189, in roll_receipts
     kept[month] = freeze(month)
                   ~~~~~~^^^^^^^
-  File "<repo>/tests/features.py", line 27182, in _exploding_freeze
+  File "/home/user/heatpump_optimizer/tests/features.py", line 27182, in _exploding_freeze
     raise ValueError("D1-01: malformed month wedges the freezer")
 ValueError: D1-01: malformed month wedges the freezer
   ok   a crashing month no longer takes _roll_month down with it
@@ -2516,15 +2516,15 @@ No electricity price data available; skipping optimization until prices can be f
   ok   a changed payload is written again
 Could not persist accuracy history: disk full
 Traceback (most recent call last):
-  File "<repo>/custom_components/heatpump_optimizer/store.py", line 1128, in save_held
+  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1128, in save_held
     await save()
-  File "<repo>/custom_components/heatpump_optimizer/coordinator.py", line 7572, in save
+  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/coordinator.py", line 7572, in save
     await self._accuracy_store.async_save_if_changed(
     ...<13 lines>...
     )
-  File "<repo>/custom_components/heatpump_optimizer/store.py", line 1369, in async_save_if_changed
+  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1369, in async_save_if_changed
     await self.async_save(data)
-  File "<repo>/tests/features.py", line 28003, in _fl_boom
+  File "/home/user/heatpump_optimizer/tests/features.py", line 28003, in _fl_boom
     raise OSError("disk full")
 OSError: disk full
   ok   a failed save is retried on the next cycle, not skipped as written
@@ -2569,14 +2569,14 @@ No forecast data returned for weather.home. Plans continue on the last forecast,
 No weather forecast available — using current conditions. Predictive optimization will be limited.
 Optimization failed: tariff exploded
 Traceback (most recent call last):
-  File "<repo>/custom_components/heatpump_optimizer/coordinator.py", line 5777, in async_run_optimization
+  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/coordinator.py", line 5777, in async_run_optimization
     record = self._solve_record(solve_now, horizon)
-  File "<repo>/custom_components/heatpump_optimizer/coordinator.py", line 5678, in _solve_record
+  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/coordinator.py", line 5678, in _solve_record
     config, params, state = self._solve_hubs(n, banded=True, band=band)
                             ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "<repo>/custom_components/heatpump_optimizer/coordinator.py", line 5609, in _solve_hubs
+  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/coordinator.py", line 5609, in _solve_hubs
     tariff = self._capacity_tariff()
-  File "<repo>/tests/features.py", line 28373, in _tariff_boom
+  File "/home/user/heatpump_optimizer/tests/features.py", line 28373, in _tariff_boom
     raise RuntimeError("tariff exploded")
 RuntimeError: tariff exploded
 Realised-peak tracking skipped: tariff exploded (first occurrence; repeats log at DEBUG)
@@ -2627,9 +2627,9 @@ No weather forecast available — using current conditions. Predictive optimizat
   ok   before any solve the plan has no age and is not stale
 Optimization failed: solver exploded
 Traceback (most recent call last):
-  File "<repo>/custom_components/heatpump_optimizer/coordinator.py", line 5762, in async_run_optimization
+  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/coordinator.py", line 5762, in async_run_optimization
     horizon = self._forecast_arrays(now)
-  File "<repo>/tests/features.py", line 28923, in _g_boom
+  File "/home/user/heatpump_optimizer/tests/features.py", line 28923, in _g_boom
     raise RuntimeError("solver exploded")
 RuntimeError: solver exploded
   ok   three consecutive failed solves raise exactly one repair issue
@@ -3066,7 +3066,7 @@ Restore of number.freq to 45.0 on unload failed: the entity is unavailable, so H
   ok   and the handover is single-use on the coordinator
 
 -- #236/#237/#240 — the coordinator's lifecycle seam
-<repo>/tests/features.py:31682: RuntimeWarning: coroutine 'HeatPumpOptimizerCoordinator.async_shutdown' was never awaited
+/home/user/heatpump_optimizer/tests/features.py:31682: RuntimeWarning: coroutine 'HeatPumpOptimizerCoordinator.async_shutdown' was never awaited
   cb()
 RuntimeWarning: Enable tracemalloc to get the object allocation traceback
   ok   1 ConfigEntryNotReady retries leak no listener or subscription, eager (HA 2024.3+) (#236)
@@ -3193,7 +3193,7 @@ heatpump_optimizer_test_entry_slab_state: stored instant 2025-01-11T23:00:00+00:
   ok   and with nothing absent any more nothing is watched
   ok   a return one second short of an interval after the re-read asks for nothing
   ok   a return exactly one interval after the re-read asks again
-<repo>/tests/features.py:33804: RuntimeWarning: coroutine '_ir_rig.<locals>._refresh' was never awaited
+/home/user/heatpump_optimizer/tests/features.py:33804: RuntimeWarning: coroutine '_ir_rig.<locals>._refresh' was never awaited
   _ir_tasks.clear()
 RuntimeWarning: Enable tracemalloc to get the object allocation traceback
   ok   precondition: a return during an in-flight cycle is asked for and dropped by the debouncer, so nothing was re-read
@@ -4164,21 +4164,21 @@ No weather forecast available — using current conditions. Predictive optimizat
   ok   an MQTT arm never published is not restored; one published is restored once, not per off
 Error publishing ECL110 direct displace MQTT command: broker gone
 Traceback (most recent call last):
-  File "<repo>/custom_components/heatpump_optimizer/heat_curve.py", line 275, in publish_ecl110_topics
+  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/heat_curve.py", line 275, in publish_ecl110_topics
     await hass.services.async_call(
     ...<9 lines>...
     )
-  File "<repo>/tests/features.py", line 44672, in _gmf_refuse
+  File "/home/user/heatpump_optimizer/tests/features.py", line 44672, in _gmf_refuse
     raise RuntimeError("broker gone")
 RuntimeError: broker gone
 Restore of ecl/set to 0.0 on mode_off failed: an ECL110 topic refused the neutral displace
 Error publishing ECL110 legacy MQTT command: broker gone
 Traceback (most recent call last):
-  File "<repo>/custom_components/heatpump_optimizer/heat_curve.py", line 296, in publish_ecl110_topics
+  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/heat_curve.py", line 296, in publish_ecl110_topics
     await hass.services.async_call(
     ...<9 lines>...
     )
-  File "<repo>/tests/features.py", line 44672, in _gmf_refuse
+  File "/home/user/heatpump_optimizer/tests/features.py", line 44672, in _gmf_refuse
     raise RuntimeError("broker gone")
 RuntimeError: broker gone
 Restore of ecl/set to 0.0 on mode_off failed: an ECL110 topic refused the neutral displace
@@ -4195,9 +4195,9 @@ No baseline readable from number.space_setpoint: not written, nothing to restore
   ok   an armed consumer no longer configured is disarmed unwritten: its entity is not the optimizer's
 Could not persist the off-restore store: store gone
 Traceback (most recent call last):
-  File "<repo>/custom_components/heatpump_optimizer/store.py", line 1128, in save_held
+  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1128, in save_held
     await save()
-  File "<repo>/tests/features.py", line 44852, in _ghc_store_gone
+  File "/home/user/heatpump_optimizer/tests/features.py", line 44852, in _ghc_store_gone
     raise RuntimeError("store gone")
 RuntimeError: store gone
   ok   a store that cannot save still arms the write, and one that cannot be removed does not raise
@@ -4934,13 +4934,13 @@ Update gap of 300 minutes reads as an outage; staggered recovery active for 2.0 
   ok   #2257: the ledger save carries the price tiles' book, day by day
 Could not persist ledger: no space left on device
 Traceback (most recent call last):
-  File "<repo>/custom_components/heatpump_optimizer/store.py", line 1128, in save_held
+  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1128, in save_held
     await save()
-  File "<repo>/custom_components/heatpump_optimizer/coordinator.py", line 7530, in save
+  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/coordinator.py", line 7530, in save
     await self._ledger_store.async_save(
     ...<16 lines>...
     )
-  File "<repo>/tests/features.py", line 55005, in async_save
+  File "/home/user/heatpump_optimizer/tests/features.py", line 55005, in async_save
     raise RuntimeError("no space left on device")
 RuntimeError: no space left on device
   ok   a failed ledger write is swallowed rather than raised into the settlement
@@ -5023,13 +5023,13 @@ No electricity price data available; skipping optimization until prices can be f
   ok   a 24-hour gains profile loads; a corrupt one is CLEARED, a short one ignored
 Could not persist learned thermal parameters: no space left on device
 Traceback (most recent call last):
-  File "<repo>/custom_components/heatpump_optimizer/store.py", line 1128, in save_held
+  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1128, in save_held
     await save()
-  File "<repo>/custom_components/heatpump_optimizer/coordinator.py", line 4577, in save
+  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/coordinator.py", line 4577, in save
     await self._thermal_learning_store.async_save(
         self._thermal_learning_payload()
     )
-  File "<repo>/tests/features.py", line 56735, in async_save
+  File "/home/user/heatpump_optimizer/tests/features.py", line 56735, in async_save
     raise RuntimeError("no space left on device")
 RuntimeError: no space left on device
   ok   a failed thermal-learning write is swallowed, not raised into the learner
@@ -5109,31 +5109,31 @@ No weather forecast available — using current conditions. Predictive optimizat
   ok   republishing before the first plan sends nothing, rather than a zero displace
 Could not persist price model: '_T6RaisingStore' object has no attribute 'async_wait_for_read'
 Traceback (most recent call last):
-  File "<repo>/custom_components/heatpump_optimizer/store.py", line 1128, in save_held
+  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1128, in save_held
     await save()
-  File "<repo>/custom_components/heatpump_optimizer/coordinator.py", line 7487, in save
+  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/coordinator.py", line 7487, in save
     await store.async_wait_for_read()
           ^^^^^^^^^^^^^^^^^^^^^^^^^
 AttributeError: '_T6RaisingStore' object has no attribute 'async_wait_for_read'
 Could not persist manual plan: no space left on device
 Traceback (most recent call last):
-  File "<repo>/custom_components/heatpump_optimizer/store.py", line 1128, in save_held
+  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1128, in save_held
     await save()
-  File "<repo>/tests/features.py", line 57775, in async_save
+  File "/home/user/heatpump_optimizer/tests/features.py", line 57775, in async_save
     raise RuntimeError("no space left on device")
 RuntimeError: no space left on device
 Could not persist learner snapshots: no space left on device
 Traceback (most recent call last):
-  File "<repo>/custom_components/heatpump_optimizer/store.py", line 1128, in save_held
+  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1128, in save_held
     await save()
-  File "<repo>/tests/features.py", line 57775, in async_save
+  File "/home/user/heatpump_optimizer/tests/features.py", line 57775, in async_save
     raise RuntimeError("no space left on device")
 RuntimeError: no space left on device
 Could not persist energy totals: '_T6RaisingStore' object has no attribute 'async_wait_for_read'
 Traceback (most recent call last):
-  File "<repo>/custom_components/heatpump_optimizer/store.py", line 1128, in save_held
+  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1128, in save_held
     await save()
-  File "<repo>/custom_components/heatpump_optimizer/coordinator.py", line 7611, in save
+  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/coordinator.py", line 7611, in save
     await self._energy_store.async_wait_for_read()  # D1-s2-52
           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 AttributeError: '_T6RaisingStore' object has no attribute 'async_wait_for_read'
@@ -5222,14 +5222,14 @@ Quarantined 1 malformed snapshot(s) on load; the rest of the ring was kept
   ok   and away off, or recovering, keeps the configured weekend and holiday pairs (the null control)
 Optimization failed: the solve is not the point here
 Traceback (most recent call last):
-  File "<repo>/custom_components/heatpump_optimizer/coordinator.py", line 5800, in async_run_optimization
+  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/coordinator.py", line 5800, in async_run_optimization
     result = await _await_optimize(
              ^^^^^^^^^^^^^^^^^^^^^^
         self.hass, solve_optimizer, record.inputs
         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
     )
     ^
-  File "<repo>/tests/features.py", line 59390, in _g8_cyc_mid_solve
+  File "/home/user/heatpump_optimizer/tests/features.py", line 59390, in _g8_cyc_mid_solve
     raise RuntimeError("the solve is not the point here")
 RuntimeError: the solve is not the point here
   ok   a service write during the production solve outlives the cycle (#1517)
@@ -5237,9 +5237,9 @@ RuntimeError: the solve is not the point here
   ok   a return time parses, or reads as absent -- never as a raise
 Could not persist away override: store is read-only
 Traceback (most recent call last):
-  File "<repo>/custom_components/heatpump_optimizer/store.py", line 1128, in save_held
+  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1128, in save_held
     await save()
-  File "<repo>/tests/features.py", line 59465, in async_save
+  File "/home/user/heatpump_optimizer/tests/features.py", line 59465, in async_save
     raise RuntimeError("store is read-only")
 RuntimeError: store is read-only
   ok   a store that refuses the save is logged, and the save was attempted
@@ -5251,9 +5251,9 @@ RuntimeError: store is read-only
   ok   a stored boost end parses from either a datetime or its isoformat
 Could not persist boost state: read-only
 Traceback (most recent call last):
-  File "<repo>/custom_components/heatpump_optimizer/store.py", line 1128, in save_held
+  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1128, in save_held
     await save()
-  File "<repo>/tests/features.py", line 59669, in async_save
+  File "/home/user/heatpump_optimizer/tests/features.py", line 59669, in async_save
     raise RuntimeError("read-only")
 RuntimeError: read-only
   ok   a boost store that refuses either direction costs the boost, not the setup
@@ -5292,22 +5292,22 @@ Persisted price variance has a non-finite or unreadable bin; restarting it
   ok   a stored profile is normalised to average one, or refused whole
 Could not persist DHW profile: profile store read-only
 Traceback (most recent call last):
-  File "<repo>/custom_components/heatpump_optimizer/store.py", line 1128, in save_held
+  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1128, in save_held
     await save()
-  File "<repo>/custom_components/heatpump_optimizer/dhw_learning.py", line 591, in save
+  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/dhw_learning.py", line 591, in save
     await self.profile_store.async_save(
     ...<4 lines>...
     )
-  File "<repo>/tests/features.py", line 60396, in async_save
+  File "/home/user/heatpump_optimizer/tests/features.py", line 60396, in async_save
     raise RuntimeError(f"{self.key} store read-only")
 RuntimeError: profile store read-only
 Could not persist DHW draw statistics: draws store read-only
 Traceback (most recent call last):
-  File "<repo>/custom_components/heatpump_optimizer/store.py", line 1128, in save_held
+  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1128, in save_held
     await save()
-  File "<repo>/custom_components/heatpump_optimizer/dhw_learning.py", line 607, in save
+  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/dhw_learning.py", line 607, in save
     await self.draws_store.async_save(self.draws_payload())
-  File "<repo>/tests/features.py", line 60396, in async_save
+  File "/home/user/heatpump_optimizer/tests/features.py", line 60396, in async_save
     raise RuntimeError(f"{self.key} store read-only")
 RuntimeError: draws store read-only
   ok   a learner whose stores will not load keeps the configured defaults
@@ -5318,9 +5318,9 @@ RuntimeError: draws store read-only
   ok   a snapshot restore takes the same per-field care as the store loader
 Could not persist DHW legionella timestamp: legionella store read-only
 Traceback (most recent call last):
-  File "<repo>/custom_components/heatpump_optimizer/store.py", line 1128, in save_held
+  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1128, in save_held
     await save()
-  File "<repo>/tests/features.py", line 60396, in async_save
+  File "/home/user/heatpump_optimizer/tests/features.py", line 60396, in async_save
     raise RuntimeError(f"{self.key} store read-only")
 RuntimeError: legionella store read-only
   ok   an unreadable legionella store starts the clock now, and writes it back
@@ -5898,9 +5898,9 @@ Pump duty: writing 25.0 to number.water_set failed: pump offline
   ok   a write the pump raises on is not recorded as landed
 Could not persist the pump duty record: disk full
 Traceback (most recent call last):
-  File "<repo>/custom_components/heatpump_optimizer/store.py", line 1128, in save_held
+  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1128, in save_held
     await save()
-  File "<repo>/tests/features.py", line 68832, in async_save
+  File "/home/user/heatpump_optimizer/tests/features.py", line 68832, in async_save
     raise RuntimeError("disk full")
 RuntimeError: disk full
   ok   a failed persist or load is swallowed, not raised (best-effort)
@@ -5959,9 +5959,9 @@ apply_manual_plan: expires_at 2026-12-27T07:19:35.040875+00:00 is past the 20-ho
   ok   a manual plan's expiry is clamped to MANUAL_PLAN_WINDOW_HOURS at the one constructor every apply goes through, and a slot starting beyond the window is refused rather than stored past the store's lead (D1-s2-54)
 Could not persist learned thermal parameters: '_T1DictStore' object has no attribute 'async_wait_for_read'
 Traceback (most recent call last):
-  File "<repo>/custom_components/heatpump_optimizer/store.py", line 1128, in save_held
+  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 1128, in save_held
     await save()
-  File "<repo>/custom_components/heatpump_optimizer/coordinator.py", line 4576, in save
+  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/coordinator.py", line 4576, in save
     await self._thermal_learning_store.async_wait_for_read()
           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 AttributeError: '_T1DictStore' object has no attribute 'async_wait_for_read'
@@ -7376,10 +7376,10 @@ RESULT r10_solver_runs fused={'continuation': (1, 0), 'multi-start': (14, 0), 'c
   ok   arm_refusal answers a press on an armed experiment with 'already armed or running', not the result's reason (null control: the switch off answers ARM_REFUSED_DISABLED)
   ok   R10-HOTFIX-AWAY-PRESENCE a presence entity whose interpreted away state flips, or a holiday calendar whose dates change, asks for a refresh at once, one per change
   ok   R10-HOTFIX-AWAY-PRESENCE null control: a change that leaves the interpreted away state or the holiday dates as they were asks for no refresh
-<repo>/tests/features.py:94652: RuntimeWarning: coroutine 'HeatPumpOptimizerCoordinator.async_shutdown' was never awaited
+/home/user/heatpump_optimizer/tests/features.py:94652: RuntimeWarning: coroutine 'HeatPumpOptimizerCoordinator.async_shutdown' was never awaited
   _ap_unload()
 RuntimeWarning: Enable tracemalloc to get the object allocation traceback
-<repo>/custom_components/heatpump_optimizer/coordinator.py:3496: RuntimeWarning: coroutine 'async_close' was never awaited
+/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/coordinator.py:3496: RuntimeWarning: coroutine 'async_close' was never awaited
   self.tasks.end_soon(off_restore.async_close(self.hass, self.entry), self._refresh_task)
 RuntimeWarning: Enable tracemalloc to get the object allocation traceback
   ok   R10-HOTFIX-AWAY-PRESENCE no presence entity or calendar, no listener; one each when both are set, and the entry's unload drops both
