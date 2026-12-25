@@ -8,3 +8,5 @@
 1798184744 HB alive
 1798185106 CKPT step1 precheck rc=1 (missing reads); running the record command it printed snapshot 3419646ee035
 1798185113 INBOX acked through 1
+1798185121 HALT ended the run 10243
+1798185125 DONE STOPPED: the head you test was replaced. Push what you have as VERDICT: INCOMPLETE, post done finished, stop every Monitor and background task, and end
