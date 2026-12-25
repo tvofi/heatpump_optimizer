@@ -12316,7 +12316,7 @@ R.check(
 def _sf_optimize(key, solve=None):
     async def refresh():
         gate.reason = solve
-    gate = _SfNS(reason=None)
+    gate = _sf_gate.SolveGate()
     coord = _SfNS(mode=_sf_gate.MODE_AUTO, async_refresh=refresh, last_update_success=key is None,
                   last_exception=_SfNS(translation_key=key))
     held = _sf_gate.gate_for

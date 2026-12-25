@@ -478,6 +478,8 @@ class OptimizationStatusSensor(HeatPumpOptimizerSensorBase):
         if self.coordinator.data:
             return {
                 "solve_time_ms": self.coordinator.data.get("solve_time_ms", 0),
+                "plan_shortened": self.coordinator.data.get("plan_shortened", False),
+                "plan_shortened_refused": self.coordinator.data.get("plan_shortened_refused"),
                 "prices_available": self.coordinator.data.get("prices_available", 0),
                 "weather_forecast_available": self.coordinator.data.get(
                     "weather_forecast_available", 0

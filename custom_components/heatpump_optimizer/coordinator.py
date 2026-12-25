@@ -293,7 +293,7 @@ from . import issues, setpoint_check
 from . import quiet_windows
 from . import room_record, rooms, slab_keep, slab_seed
 from . import price_tiles
-from . import solve_gate, whatif
+from . import solve_gate, whatif, work
 from .pump_mode import FULL_CAPABILITY, ModeCapability
 from .pump_signals import PumpSignals, resistive_carve_out
 from .manual_plan import (
@@ -828,7 +828,7 @@ WORKER_FALLBACK_CAP = 3
 # spread measured on one install over three days was a median of 18 s and a maximum
 # of 426 s, while the hang this bounds ran for about 55 minutes with one core
 # busy. A module global read at call time, so a test can shorten it.
-PROCESS_REPLY_TIMEOUT_S = 1800.0
+PROCESS_REPLY_TIMEOUT_S = work.DEADLINE_S
 # How long the stop path waits for ``_PROCESS_LOCK`` after killing the worker,
 # and how long a timed-out reply's reap waits for the killed child. The swap
 # is only bookkeeping, and neither a read the kill did not break nor a child
@@ -1952,21 +1952,6 @@ def async_register_worker_shutdown(hass: HomeAssistant, entry: HeatPumpOptimizer
     )
 
 
-def _reap_killed(worker: "subprocess.Popen[bytes]") -> None:
-    """Kill a worker whose stream is in an unknown state, and reap it, bounded.
-
-    Both of ``_run_in_process``'s fault arms hold ``_PROCESS_LOCK`` here: a
-    child the kill does not end at once (one stuck in the kernel on I/O) must
-    not hold every peer's solve behind an unbounded wait (D1-s3-04). Never
-    raises, so the cause the caller re-raises is not masked.
-    """
-    try:
-        worker.kill()
-        worker.wait(timeout=_SHUTDOWN_LOCK_TIMEOUT_S)
-    except Exception:  # noqa: BLE001 - must not mask the caller's cause
-        pass
-
-
 def _run_in_process(fn: Callable[..., Any], args: tuple[Any, ...], cancelled: threading.Event | None = None) -> Any:
     """Run ``fn(*args)`` in the process worker. ``fn`` must be picklable.
 
@@ -2006,7 +1991,7 @@ def _run_in_process(fn: Callable[..., Any], args: tuple[Any, ...], cancelled: th
                 status, payload = worker_pipe.read_reply(stdout, PROCESS_REPLY_TIMEOUT_S)
             except ProcessWorkerTimeout:
                 _PROCESS_WORKER = None
-                _reap_killed(worker)
+                worker_pipe.reap_killed(worker, _SHUTDOWN_LOCK_TIMEOUT_S)
                 raise
             finally:
                 with _JOB_LOCK:
@@ -2020,15 +2005,7 @@ def _run_in_process(fn: Callable[..., Any], args: tuple[Any, ...], cancelled: th
             raise
         except Exception as err:  # noqa: BLE001 - transport, never the job
             _PROCESS_WORKER = None
-            if worker is None:
-                raise ProcessWorkerUnavailable(
-                    f"process worker cannot start: {err}"
-                ) from err
-            rc = worker.poll()
-            _reap_killed(worker)  # a no-op on a child poll() has already reaped
-            raise ProcessWorkerUnavailable(
-                f"process worker exited rc={rc}: {err}"
-            ) from err
+            raise worker_pipe.broken(worker, err, cancelled, _SHUTDOWN_LOCK_TIMEOUT_S) from err
         if status == "load-err":
             # The child could not unpickle the job (#511) and has ended its
             # loop, so it must not be handed the next one -- reusing it races
@@ -2215,6 +2192,8 @@ async def _await_optimize(
     try:
         result = await _await_process(hass, optimize_in_process, optimizer, inputs)
     except ProcessWorkerTimeout as err:
+        if solve_gate.worker_stopping(hass):
+            raise  # the stop killed the worker: no notice
         # Held, not per cycle: a worker that keeps timing out warns once and
         # says "Resolved" on the first solve it carries again (R10 N-log-flood).
         log_held(hass, f"process_worker_timeout:{entry_id}", True,
@@ -5632,6 +5611,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         did not happen and raises ``HomeAssistantError`` not success (#294).
         """
         ctx = getattr(self, "_ctx", self)
+        gate = solve_gate.gate_for(self)
         _LOGGER.info("Running heat pump optimization (predictive MPC)")
 
         if not solve_gate.begin_solve(solve_gate.gate_for(self), self._mode):
@@ -5666,7 +5646,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             await self._resolve_away()
             # #1754: the override the pins come from, by identity (release write).
             pinned_override = self._manual_override
-            record = self._solve_record(solve_now, horizon)
+            record: SolveRecord = solve_gate.paced(gate, self._solve_record(solve_now, horizon), _interval_in_force(self))
             limits = record.inputs.limits
             # A suppressed channel's comfort floor is deliberately left UNMET
             # rather than quietly relaxed: the plan then shows the shortfall
@@ -5689,9 +5669,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self._legionella.check_mode_block(limits.dhw_blocked)
             solve_optimizer = _warm_seeded(self, record.optimizer())
             # Process pool: a thread still shares this interpreter's GIL.
-            result = await _await_optimize(
-                self.hass, solve_optimizer, record.inputs
-            )
+            result = await _await_optimize(self.hass, solve_optimizer, record.inputs)
 
             # #237: the executor await above is seconds wide, and an options
             # save inside it unloads the entry.
@@ -5714,6 +5692,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
             _record_manual_release(result, pinned_override)
 
+            solve_gate.solve_finished(gate, result)
+            issues.note_shortened(self.hass, self.entry.entry_id, gate.shortened)
             self._optimization_result = replace(result, solve_band=record.band.as_dict())
             self._record_issued_forecast(solve_now, horizon, weather_meta)
             self._last_optimization = dt_util.now()
@@ -5752,11 +5732,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             )
 
             _LOGGER.info(
-                "Optimization complete: savings=%s%%, cost=%.2f, status=%s, "
-                "dhw_enabled=%s, starts=%d, peak=%.1f kW",
-                result.savings_percentage,
-                result.predicted_cost,
-                result.status,
+                "Optimization complete: savings=%s%%, cost=%.2f, status=%s, dhw_enabled=%s, starts=%d, peak=%.1f kW",
+                result.savings_percentage, result.predicted_cost, result.status,
                 ctx._thermal_params.dhw_enabled,
                 result.compressor_starts,
                 result.projected_peak_kw,
@@ -5766,6 +5743,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         except Exception as err:
             if solve_gate.worker_stopping(self.hass):
                 return "shutdown"  # the stop killed the worker; not a solve failure
+            solve_gate.solve_failed(gate, err, self._optimization_result)
             _note_solve_failure(self, err)
             return "solve_failed"
         finally:
@@ -5776,6 +5754,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 # entry is released, dropped where a fixed mode superseded it (D1-s1-02).
                 if rerun and not solve_gate.mode_superseded(solve_gate.gate_for(self), self._mode):
                     await self.async_run_optimization()
+                await boost.keep_pace(self.hass, self.entry.entry_id, gate)
     async def async_set_mode(self, mode: str, *, refresh: bool = True) -> None:
         """Set the operation mode, once a startup load has landed (R6)."""
         await self._accuracy_store.async_wait_for_read()
@@ -7352,9 +7331,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             data["manual_plan"] = manual_state
 
         if not result:
-            return {**data, **published_plan.unsolved_payload(self._current_action)}
+            return {**data, **published_plan.unsolved_payload(self._current_action, solve_gate.gate_for(self).refused)}
         return {**data, **published_plan.solved_payload(
-            result, self._current_action, active=action_heating_channels(self._current_action), params=ctx._thermal_params,
+            result, self._current_action, active=action_heating_channels(self._current_action), params=ctx._thermal_params, refused=solve_gate.gate_for(self).refused,
             dt_hours=ctx._opt_config.dt_hours, dhw_accuracy=self._dhw_accuracy, cooling=cooling,
             source_field=hybrid_source.step_price_field(ctx._config, hybrid_source.flags_of(self), self.hass, entry_reader, dt_util.utcnow, cooling=cooling))}
 
@@ -8019,9 +7998,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         candidate_kw = self.effective_config.fuse_kw_at(smaller)
         baseline_now = float(self._baseline_house_load(1)[0])
         cap_kw = max(0.0, candidate_kw - baseline_now)
-        simulated = await self.async_simulate(  # the background path (#1753)
-            {"power_cap_kw": cap_kw}, limited=False, base=record, steady=True
-        )
+        # The background path (#1753).
+        simulated = await self.async_simulate({"power_cap_kw": cap_kw}, limited=False, base=record, steady=True)
         echoed = (simulated.get("overrides") or {}).get("power_cap_kw")
         if "error" in simulated or echoed != cap_kw:
             # Failed what-if: retry tomorrow, keep last verdict. (A

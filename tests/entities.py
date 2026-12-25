@@ -4113,7 +4113,10 @@ def _p2_registry(sources):
              match=_p2_match_node(
                  (ast.Call,), r"^worker\.wait\(",
                  lambda n: getattr(n.func, "attr", None) == "wait"),
-             owners=["coordinator.py::_reap_killed"], dispositions={
+             owners=["worker_pipe.py::reap_killed"], dispositions={
+                 "worker_pipe.py::broken":
+                     "asks a worker whose pipe already broke for its return code, "
+                     "for one second at most, before the owner reaps it",
                  "coordinator.py::_shutdown_process_pool":
                      "the stop's own reap, outside the lock: terminate's bounded "
                      "wait, and at interpreter exit #533's kill and timeout-less "
@@ -15641,7 +15644,7 @@ _PUBLISHED_ATTRS: dict[str, frozenset[str]] = {
     }),
     "OptimizationScoreSensor": frozenset(),  # scores + price_tiles; #405
     "OptimizationStatusSensor": frozenset({
-        "prices_available", "solve_time_ms", "two_zone_enabled",
+        "plan_shortened", "plan_shortened_refused", "prices_available", "solve_time_ms", "two_zone_enabled",
         "weather_forecast_available"
     }),
     "OptimizerEnableSwitch": frozenset({"mode", "optimization_status"}),

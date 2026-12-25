@@ -2517,6 +2517,10 @@
       "title": "Optimization keeps failing; the plan is going stale",
       "description": "The last {count} optimization runs failed, so the integration is still showing — and until recently acting on — a plan computed at {last_success}. Once the plan is older than a few update intervals the heat pump is handed back to its own heating curve rather than driven from an outdated schedule. The usual suspects are a lost price or weather connection, or an error in the log from the solver itself. This notice clears on the next successful optimization."
     },
+    "solve_shortened": {
+      "title": "This computer is too slow for a full plan",
+      "description": "The last 48 heating plans were shortened, because a full calculation does not finish on this computer within 30 minutes. The plans are complete and keep your temperatures and hot water, but they can cost slightly more. Other heavy work on the same computer, or a slow memory card, can be the cause; a faster computer cures it. This notice clears by itself with the first full plan."
+    },
     "solve_worker_fallback": {
       "title": "Planning fell back to the slow in-process solver",
       "description": "The separate solver process could not be used, so the optimization ran inside Home Assistant's own interpreter instead. The plan is correct, but the solve holds the interpreter lock while it runs, so Home Assistant may feel briefly unresponsive on each optimization. Reported cause, technical detail: {cause}. Please attach that line and the log to a report. This notice clears once a solve completes in the separate process again."

@@ -24,7 +24,7 @@ from weakref import WeakKeyDictionary
 
 import numpy as np
 
-from . import runs
+from . import runs, work
 from .dhw_start import STARTABLE_ROUNDS, drop_unstartable, startable_steps
 from .thermal_model import dhw_heat_kw, dhw_heat_per_cop_kw, dhw_power_kw
 
@@ -308,6 +308,7 @@ class _StoreProgram:
         for k in range(n):
             if not k % 8:
                 time.sleep(0)  # lets other threads in, as ``optimizer._gil_yield`` does
+            work.current().charge(work.PROGRAM_STEP_UNITS)
 
             def place(t: np.ndarray, charged: bool, k: int = k) -> tuple[np.ndarray, np.ndarray]:
                 j = np.rint((t - self.lo) / _STORE_GRID_K).astype(np.int64)
@@ -415,6 +416,8 @@ def repair_caps(
             break
         if not tighten(result=result) and (
                 repaired or not served or off_after_charges(result.power_schedule, result.dhw_power_schedule) is None):
+            break
+        if not work.current().affords_repair(first=not repaired):
             break
         result = cap_round(solve, starts_of(result), result.unpriced_space, better, spent)
         gained = better(best, result) is result

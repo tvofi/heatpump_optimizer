@@ -32,9 +32,10 @@ from typing import Any, Protocol
 from weakref import WeakKeyDictionary
 
 from .store import QuarantiningStore, admitted, load_mapping, save_held
+from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 
-from . import away as away_mode
+from . import away as away_mode, solve_gate, work
 from . import hybrid_source
 from . import room_source
 from .drift import utc_elapsed_seconds, utc_shift
@@ -888,6 +889,33 @@ async def set_hybrid_source(
         await refresh()
 
 
+_PACE = "solve pace"
+
+
+def _pace_store(hass: HomeAssistant, entry_id: str) -> QuarantiningStore[dict[str, Any]]:
+    return QuarantiningStore(hass, work.PACE_STORE_VERSION, f"{DOMAIN}_{entry_id}_solve_pace", lead=None)
+
+
+async def keep_pace(hass: HomeAssistant, entry_id: str, gate: solve_gate.SolveGate) -> None:
+    """Persist what the entry's solves took once one was killed, and the pace that ends such a spell.
+
+    A computer that never had a solve killed writes nothing: its first full solve tells all there is to know.
+    """
+    pace, saved = gate.pace, gate.pace_saved
+    if pace == saved or not (pace.kills or pace.row or saved.kills or saved.row):
+        return
+    store = _pace_store(hass, entry_id)
+    if await save_held(store, _PACE, lambda: store.async_save(pace._asdict())):
+        gate.pace_saved = pace
+
+
+async def restore_pace(hass: HomeAssistant, entry_id: str, gate: solve_gate.SolveGate) -> None:
+    """The pace of before the restart, so a computer known to be too slow is not tried in full again."""
+    gate.pace_saved = work.stored_pace(await load_mapping(_pace_store(hass, entry_id), _PACE))
+    if gate.pace == work.Pace():
+        gate.pace = gate.pace_saved
+
+
 _ROOM_SOURCE = "room source state"
 _ROOM_SAVED_AT: WeakKeyDictionary[Any, datetime] = WeakKeyDictionary()
 _ROOM_STORES: WeakKeyDictionary[Any, QuarantiningStore[dict[str, Any]]] = WeakKeyDictionary()
@@ -940,6 +968,7 @@ async def restore_session(
     """
     await away_mode.restore_override(coord, adopt_away, config, read_entity)
     await restore(coord)
+    await restore_pace(coord.hass, coord.entry.entry_id, solve_gate.gate_for(coord))
     if hybrid_source.configured(config):
         hybrid_source.adopt(coord, hybrid_source.flags_from(await load_mapping(_hybrid_store(coord), _HYBRID)))
     await restore_room_source(coord, config)

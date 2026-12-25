@@ -179,3 +179,16 @@ def log_price_recovered(cycles: int | None, bridged: bool) -> None:
         _LOGGER.info("Tibber prices recovered after %d failed cycle(s)", cycles)
     else:
         _LOGGER.debug("Tibber prices recovered after %d failed cycle(s)", cycles)
+
+
+#: Shortened plans in a row before the notice: a day of them at the default interval.
+SHORTENED_NOTICE_AFTER = 48
+
+
+def note_shortened(hass: Any, entry_id: str, in_a_row: int) -> None:
+    """The notice that this computer is too slow for a full plan: raised once, cleared by the first plan that is not
+    shortened. Not kept over a restart, which counts anew: nothing in it asks for an answer."""
+    if in_a_row == SHORTENED_NOTICE_AFTER:
+        set_issue(hass, "solve_shortened", True, entry_id=entry_id)
+    elif not in_a_row:
+        clear_issue(hass, "solve_shortened", entry_id)

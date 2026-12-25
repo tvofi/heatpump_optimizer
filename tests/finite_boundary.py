@@ -295,6 +295,13 @@ def _solve_prices_are_finite() -> None:
     )
 
 
+async def _keep_a_kill(coord):
+    """The pace of a computer that had one solve killed, as the coordinator stores it."""
+    from heatpump_optimizer import boost, solve_gate, work
+    solve_gate.gate_for(coord).pace = work.Pace(150000.0, 30.0, 1, 1, 2)
+    await boost.keep_pace(coord.hass, coord.entry.entry_id, solve_gate.gate_for(coord))
+
+
 def _healthy_payloads() -> dict[str, dict]:
     _storage._DISK.clear()
     _storage.SAVE_COUNTS.clear()
@@ -340,6 +347,7 @@ def _healthy_payloads() -> dict[str, dict]:
         run(boost.persist(coord))
         run(away.persist_override(coord, coord._away_state))
         run(boost.set_hybrid_source(coord, {"hybrid_source_enabled": True}, enabled=False, manual=True))
+        run(_keep_a_kill(coord))
     except Exception as exc:  # pragma: no cover - diagnostic only
         print("note: boost/away persist skipped: %r" % (exc,))
     try:
@@ -674,6 +682,7 @@ LOADERS = {
     "boost": lambda c: __import__("heatpump_optimizer.boost", fromlist=["x"]).restore_session(c, c._adopt_away_override, c._config, c._entity_state),
     "away": lambda c: __import__("heatpump_optimizer.away", fromlist=["x"]).restore_override(c, c._adopt_away_override, c._config, c._entity_state),
     "hybrid_source": lambda c: __import__("heatpump_optimizer.boost", fromlist=["x"]).restore_session(c, c._adopt_away_override, {**c._config, "hybrid_source_enabled": True}, c._entity_state),
+    "solve_pace": lambda c: __import__("heatpump_optimizer.boost", fromlist=["x"]).restore_pace(c.hass, c.entry.entry_id, __import__("heatpump_optimizer.solve_gate", fromlist=["x"]).gate_for(c)),
     "pump_duty": lambda c: __import__("heatpump_optimizer.pump_arbiter", fromlist=["x"])._load(c),
     "duty_switch": lambda c: (lambda m: m._load(m.record_for(c)))(__import__("heatpump_optimizer.duty_switch", fromlist=["x"])),
     "notifier": _load_notifier,
@@ -1467,6 +1476,7 @@ def _a4_seed(enrich=None) -> dict[str, dict]:
     run(away.persist_override(coord, coord._away_state))
     # Both hybrid flags off their defaults, so a loader keeping either default is seen.
     run(boost.set_hybrid_source(coord, {"hybrid_source_enabled": True}, enabled=False, manual=True))
+    run(_keep_a_kill(coord))
     arbiter = importlib.import_module("heatpump_optimizer.pump_arbiter")
     # Every slot the record holds, so each (value, at) declaration is swept.
     record = importlib.import_module("heatpump_optimizer.arbiter_record")
@@ -1764,6 +1774,7 @@ def _with_instants(payload, when, zone):
 LEAD_OPT_OUTS = {
     "away": "the user-set return time; no system maximum exists",
     "hybrid_source": "two user switches and no instant: nothing to bound",
+    "solve_pace": "counts and speeds of past solves and no instant: nothing to bound",
     "notifier": "a manual plan's expiry, the owner's instant, is a key; bounding it rewrites the key",
     "scenario_offer": "three offer/decline booleans and no instant: nothing to bound",
 }
@@ -2157,6 +2168,12 @@ def _a6_savers():
     def mod(name):
         return importlib.import_module("heatpump_optimizer." + name)
 
+    def _save_pace(c):
+        # What the loader installed, as if not yet on disk: keep_pace skips an unchanged pace.
+        gate = mod("solve_gate").gate_for(c)
+        gate.pace_saved = mod("work").Pace(kills=9)
+        return mod("boost").keep_pace(c.hass, c.entry.entry_id, gate)
+
     return {
         "thermal_learning": lambda c: c._async_save_thermal_learning(),
         "price_model": lambda c: c._async_save_price_model(),
@@ -2171,6 +2188,7 @@ def _a6_savers():
         "boost": lambda c: mod("boost").persist(c),
         "away": lambda c: mod("away").persist_override(c, c._away_state),
         "hybrid_source": lambda c: mod("boost").set_hybrid_source(c, {"hybrid_source_enabled": True}),
+        "solve_pace": _save_pace,
         "pump_duty": lambda c: mod("pump_arbiter")._persist(c),
         "duty_switch": lambda c: mod("duty_switch")._persist(mod("duty_switch").record_for(c)),
         "notifier": _save_notifier,

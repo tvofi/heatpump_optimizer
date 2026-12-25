@@ -2517,6 +2517,10 @@
       "title": "Optimeringen bliver ved med at fejle; planen bliver forældet",
       "description": "De seneste {count} optimeringskørsler mislykkedes, så integrationen viser stadig — og handlede indtil for nylig efter — en plan beregnet {last_success}. Når planen er ældre end nogle få opdateringsintervaller, gives varmepumpen tilbage til sin egen varmekurve i stedet for at blive styret efter en forældet tidsplan. De sædvanlige mistænkte er en mistet pris- eller vejrforbindelse eller en fejl i loggen fra selve beregneren. Denne meddelelse forsvinder ved den næste vellykkede optimering."
     },
+    "solve_shortened": {
+      "title": "Denne computer er for langsom til en fuld plan",
+      "description": "De seneste 48 varmeplaner blev forkortet, fordi en fuld beregning ikke bliver færdig på denne computer inden for 30 minutter. Planerne er komplette og holder dine temperaturer og dit varme vand, men de kan koste lidt mere. Andet tungt arbejde på den samme computer, eller et langsomt hukommelseskort, kan være årsagen; en hurtigere computer løser det. Denne meddelelse forsvinder af sig selv ved den første fulde plan."
+    },
     "solve_worker_fallback": {
       "title": "Planlægningen faldt tilbage til den langsomme beregner i processen",
       "description": "Den separate beregningsproces kunne ikke bruges, så optimeringen kørte inde i Home Assistants egen fortolker i stedet. Planen er korrekt, men beregningen holder fortolkerens lås, mens den kører, så Home Assistant kan føles kortvarigt uden respons ved hver optimering. Rapporteret årsag, teknisk detalje: {cause}. Vedhæft venligst den linje og loggen til en rapport. Denne meddelelse forsvinder, når en beregning igen gennemføres i den separate proces."

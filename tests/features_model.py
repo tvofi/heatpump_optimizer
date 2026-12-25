@@ -7949,7 +7949,7 @@ for _name, _kept, _lifted, _fun in (("fun is another point's", True, 5.0, 4.0), 
         _r.append(len(rows))
         return np.full(len(rows), _v)
 
-    def _ds_run(obj: object, batch: object, x0: object, bounds: object, args: object, maxiter: object, memo: dict,
+    def _ds_run(obj: object, batch: object, x0: object, bounds: object, args: object, maxiter: object, memo: dict, _cap: object = None,
                 _k: bool = _kept, _v: float = _lifted, _f: float = _fun, _runs: list = _ds_runs, _free: object = _ds_free) -> object:
         _runs.append(("free" if batch is _free else "law", len(memo)))
         if _k:
@@ -7965,6 +7965,13 @@ R.check("a run stands where the law reads the lifted batch's value at its own en
         _ds_out == {"fun is another point's": ([("free", 0), ("free", 1)], []), "memo dropped it": ([("free", 0), ("free", 0)], [1, 1]),
                     "heat refused": ([("free", 0), ("law", 0), ("law", 1)], []),
                     "heat refused, memo dropped it": ([("free", 0), ("law", 0), ("law", 0)], [1])}, repr(_ds_out))
+
+_dc_polished: list[int] = []
+for _dc_used in (4, 5):
+    with mock.patch.object(_pl_opt, "_lbfgsb_run", lambda *a, _n=_dc_used, **k: _NS_P6(x=np.zeros(2), fun=0.0, nfev=_n)), \
+            mock.patch.object(_pl_opt, "_lbfgsb_restart", lambda res, *a: _dc_polished.append(res.nfev) or res):
+        _pl_opt._Descents(lambda x, *a: 0.0, None, None, [(0.0, 3.0)] * 2, (), 9, 5).run(np.zeros(2))
+R.check("a descent that ended on its share of a budget is not polished; one that ended before it is", _dc_polished == [4], repr(_dc_polished))
 
 _nb_calls: list[int] = []
 _nb_res = _pl_opt._multi_start_minimize(

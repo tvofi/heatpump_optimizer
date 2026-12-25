@@ -18,6 +18,12 @@ tile) per main solve, so a cycle never stacks them (D9-s1-02). The debug
 collection's finalize self-test is exempt: it runs once per finalize, never
 per cycle, and exists to answer.
 
+THE PACE (``work``). A main solve the worker's deadline killed gives the next one a
+budget of counted work, set here from the entry's :class:`work.Pace` and carried as a solve
+input. No budget is asked for before a first kill, so an install that never had one solves
+as it always did. A house ``work.refusal`` names is solved in full every cycle. Where no plan
+stands yet the shortened solve follows the killed one at once.
+
 THE USER'S SLOT. One user what-if solving and the newest one waiting: an ask
 overtaken by a newer one while it waits is answered from the held answer,
 unsolved (D9-s1-03), so a burst of K asks solves at most two.
@@ -46,13 +52,15 @@ import asyncio
 import contextvars
 from collections.abc import AsyncIterator, Mapping
 from contextlib import asynccontextmanager
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, timedelta
 from typing import Any
 from weakref import WeakKeyDictionary
 
 from .const import DOMAIN, MODE_AUTO, MODE_ECONOMY
+from . import work
 from .payload import Payload
+from .worker_pipe import SolveDeadline
 
 #: ``hass.data`` key, set when Home Assistant stops: a solve the reap breaks is
 #: neither a worker fault nor a solve failure (D1-s1-01).
@@ -85,6 +93,18 @@ class SolveGate:
     entry_id: Any = None
     #: Consecutive solves the worker did not carry (#783).
     worker_fallbacks: int = 0
+    #: What this entry's solves took, and how many were killed (``work``).
+    pace: work.Pace = work.Pace()
+    #: The pace this entry's store holds (``boost.keep_pace``).
+    pace_saved: work.Pace = work.Pace()
+    #: Why the shortened solve now due is withheld, or "" (``work.refusal``).
+    refused: str = ""
+    #: A plan landed after the last main solve that failed.
+    recovered: bool = False
+    #: Shortened plans in a row.
+    shortened: int = 0
+    #: The record of the main solve in flight, as it was sent.
+    record: Any = None
 
 
 _GATES: WeakKeyDictionary[Any, SolveGate] = WeakKeyDictionary()
@@ -164,7 +184,7 @@ def worker_stopping(hass: Any) -> bool:
 
 def end_solve(gate: SolveGate) -> bool:
     """End the main solve; whether a re-run was recorded during it (taken)."""
-    gate.solving = False
+    gate.solving, gate.record = False, None
     rerun, gate.rerun = gate.rerun, False
     return rerun
 
@@ -173,6 +193,42 @@ def take_trailing(gate: SolveGate) -> bool:
     """Whether a refresh was requested during the one ending (taken)."""
     trailing, gate.trailing = gate.trailing, False
     return trailing
+
+
+def paced(gate: SolveGate, record: Any, minutes: float) -> Any:
+    """The main solve's ``record`` under the budget its entry's pace asks for, a cycle every ``minutes``.
+
+    ``record`` itself where none is due or the house is refused. The refusal is judged only where one is due.
+    """
+    due = work.budget(gate.pace, minutes, "")
+    gate.refused = "" if due is None else work.refusal(record.params, record.config, record.inputs)
+    gate.record = record if due is None or gate.refused else _under(record, due)
+    return gate.record
+
+
+def _under(record: Any, budget: float) -> Any:
+    return replace(record, inputs=replace(record.inputs, limits=replace(record.inputs.limits, work_budget=budget)))
+
+
+def solve_finished(gate: SolveGate, result: Any) -> None:
+    """The main solve ended with ``result``: what it spent sets the pace of the next."""
+    gate.pace = work.after_solve(gate.pace, result.work_budget, result.work_spent, result.solve_time_ms / 1000.0)
+    gate.shortened, gate.recovered = gate.shortened + 1 if result.work_dropped else 0, True
+
+
+def solve_failed(gate: SolveGate, error: BaseException, plan: Any) -> None:
+    """The main solve raised ``error``. Only the worker's own deadline counts as a kill.
+
+    With no ``plan`` to stand on, the shortened solve is due at once and not at the next cycle: once, as a
+    killed shortened one waits its turn, and in no house that is refused.
+    """
+    gate.recovered = False
+    if gate.record is None or not isinstance(error.__cause__, SolveDeadline):
+        return
+    was = gate.record.inputs.limits.work_budget
+    gate.pace = work.after_timeout(gate.pace, was)
+    if plan is None and was is None and not work.refusal(gate.record.params, gate.record.config, gate.record.inputs):
+        gate.rerun = True
 
 
 def admit_background(gate: SolveGate) -> bool:
@@ -237,8 +293,8 @@ async def async_optimize_now(coord: Any) -> str | None:
     if coord.mode not in (MODE_AUTO, MODE_ECONOMY):
         gate.reason = await coord.async_run_optimization()
     await coord.async_refresh()
-    if coord.last_update_success:
-        return gate.reason
+    if coord.last_update_success:  # a failed solve another one followed at once left a plan
+        return None if gate.recovered and gate.reason == "solve_failed" else gate.reason
     return _fetch_failure(coord.last_exception) or gate.reason or "refresh_failed"
 
 

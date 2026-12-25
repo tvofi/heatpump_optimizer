@@ -8,6 +8,9 @@ from __future__ import annotations
 import os
 import pickle
 import selectors
+import signal
+import subprocess
+import threading
 import time
 from os import write as _write_fd  # a pipe descriptor, no actuator: P11 joins an untyped ``.write`` by name
 from types import SimpleNamespace
@@ -43,6 +46,52 @@ class ProcessWorkerTimeout(ProcessWorkerUnavailable):
     been reaped; the caller keeps the last plan and the next cycle spawns a
     fresh worker.
     """
+
+
+class SolveDeadline(ProcessWorkerTimeout):
+    """The worker ran the job for the whole deadline: the job was too much for this machine.
+
+    A stalled send or a stalled reply frame is a :class:`ProcessWorkerTimeout`
+    and not this: neither says anything about how long the job takes.
+    """
+
+
+def reap_killed(worker: subprocess.Popen[bytes], wait_s: float) -> None:
+    """Kill a worker whose stream is in an unknown state, and reap it, at most ``wait_s`` long.
+
+    Its caller holds the solve lock: a child the kill does not end at once (one stuck in the kernel on I/O)
+    must not hold every peer's solve behind an unbounded wait (D1-s3-04). Never raises, so the cause the
+    caller raises is not masked.
+    """
+    try:
+        worker.kill()
+        worker.wait(timeout=wait_s)
+    except Exception:  # noqa: BLE001 - must not mask the caller's cause
+        pass
+
+
+#: How long a worker whose pipe broke may take to end by itself, seconds: it is ending already, and its code says why.
+_ENDING_S = 1.0
+
+
+def broken(
+    worker: subprocess.Popen[bytes] | None, error: Exception, cancelled: threading.Event | None, wait_s: float,
+) -> ProcessWorkerUnavailable:
+    """What ``error`` on the pipe of ``worker`` (None: it never started) means to the job, the worker reaped.
+
+    One the operating system killed (SIGKILL, and no cancel of ours) most likely took too much memory. The same
+    solve inside Home Assistant would take as much, so it ends as a timeout does: no rerun, the last plan stays.
+    """
+    if worker is None:
+        return ProcessWorkerUnavailable(f"process worker cannot start: {error}")
+    try:
+        code: int | None = worker.wait(timeout=0.0 if isinstance(error, ValueError) else _ENDING_S)  # a refused frame: it runs on
+    except subprocess.TimeoutExpired:
+        code = None
+    reap_killed(worker, wait_s)  # a no-op on a child already reaped
+    if code == -signal.SIGKILL and not (cancelled is not None and cancelled.is_set()):
+        return ProcessWorkerTimeout("the operating system killed the process worker, most likely for its memory")
+    return ProcessWorkerUnavailable(f"process worker exited rc={code}: {error}")
 
 
 def reply_ready(stream: Any, timeout_s: float) -> bool:
@@ -149,7 +198,7 @@ def read_reply(stdout: IO[bytes], timeout_s: float) -> Any:
     except (AttributeError, OSError, ValueError):
         return pickle.load(stdout)
     if not reply_ready(stdout, timeout_s):
-        raise ProcessWorkerTimeout(
+        raise SolveDeadline(
             f"process worker gave no reply within {timeout_s:g} s"
         )
     return pickle.load(frame_reader(fd, REPLY_FRAME_TIMEOUT_S))

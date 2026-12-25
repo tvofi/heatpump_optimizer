@@ -412,7 +412,7 @@ things are left behind on purpose, because deleting them is your call:
   removal: a heat-curve entity is the one exception, written back when the
   integration unloads (0 for an offset, the value it held before the first
   write for a stored parameter).
-- **The learned state.** Every entry keeps its learners and ledgers in 22 files under `.storage/`
+- **The learned state.** Every entry keeps its learners and ledgers in 23 files under `.storage/`
   in your configuration directory, and Home Assistant does not delete an
   integration's store files with the entry:
   `heatpump_optimizer_<entry id>_thermal_learning`,
@@ -429,6 +429,8 @@ things are left behind on purpose, because deleting them is your call:
   `heatpump_optimizer_<entry id>_boost`,
   `heatpump_optimizer_<entry id>_hybrid_source` (written only with a hybrid
   second heat source configured),
+  `heatpump_optimizer_<entry id>_solve_pace` (written only once a plan took this
+  computer too long),
   `heatpump_optimizer_<entry id>_pump_duty` (which commands the integration
   wrote to the pump and its duty log),
   `heatpump_optimizer_<entry id>_duty_switch` (what it learned about the pump's
@@ -1134,6 +1136,7 @@ Each clears itself once the cause is gone.
 - **Learned model was restored from a snapshot** — the drift above happened while every input looked healthy, so the learners were rolled back automatically. Nothing is required.
 - **Frequency control stood down** — the compressor frequency kept diverging from the commanded value, so frequency control fell back to observe. Check the entity, then switch the frequency mode to observe, save, and back to control.
 - **Optimization keeps failing; the plan is going stale** — several solves in a row failed. Once the plan is a few intervals old the pump is handed back to its own heating curve. Look for a lost price or weather connection, or a solver error in the log.
+- **This computer is too slow for a full plan** — the last 48 plans were shortened because a full calculation does not finish within 30 minutes. A shortened plan is complete and keeps your temperatures and hot water, but it can cost slightly more. In some houses no shortened plan is used, because it was not shown to be at least as good as the pump on its own; the Optimization Status sensor's `plan_shortened_refused` attribute then says why.
 - **Electricity prices are outdated** — a price fetch failed, and the optimizer keeps planning on the last published prices while they still cover the current time. Once they run out it becomes unavailable until prices arrive again. Check the price source, its token or the price entity.
 - **Planning fell back to the slow in-process solver** — the separate solver process could not be used, so Home Assistant may feel briefly unresponsive on each solve. Attach the reported cause and the log to a bug report.
 - **Floor return temperature sensor is not reporting** — the slab temperature is carried forward from the plan's prediction until the sensor reads again. Check the entity, or clear the slot.

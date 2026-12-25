@@ -2517,6 +2517,10 @@
       "title": "Die Optimierung schlägt wiederholt fehl; der Plan wird veraltet",
       "description": "Die letzten {count} Optimierungsläufe sind fehlgeschlagen, daher zeigt die Integration weiterhin – und bis vor Kurzem handelte sie auch danach – einen Plan, der um {last_success} berechnet wurde. Ist der Plan älter als einige Aktualisierungsintervalle, wird die Wärmepumpe wieder ihrer eigenen Heizkurve überlassen, statt nach einem veralteten Zeitplan gesteuert zu werden. Die üblichen Verdächtigen sind eine verlorene Preis- oder Wetterverbindung oder ein Fehler des Solvers selbst im Protokoll. Dieser Hinweis verschwindet bei der nächsten erfolgreichen Optimierung."
     },
+    "solve_shortened": {
+      "title": "Dieser Rechner ist zu langsam für einen vollständigen Plan",
+      "description": "Die letzten 48 Heizpläne wurden gekürzt, weil eine vollständige Berechnung auf diesem Rechner nicht innerhalb von 30 Minuten fertig wird. Die Pläne sind vollständig und halten deine Temperaturen und dein Warmwasser ein, können aber etwas mehr kosten. Andere aufwendige Arbeit auf demselben Rechner oder eine langsame Speicherkarte können die Ursache sein; ein schnellerer Rechner behebt es. Dieser Hinweis verschwindet von selbst mit dem ersten vollständigen Plan."
+    },
     "solve_worker_fallback": {
       "title": "Die Planung ist auf den langsamen prozessinternen Solver zurückgefallen",
       "description": "Der separate Solver-Prozess konnte nicht verwendet werden, daher lief die Optimierung stattdessen im eigenen Interpreter von Home Assistant. Der Plan ist korrekt, aber die Berechnung hält während ihrer Laufzeit die Interpreter-Sperre, sodass Home Assistant bei jeder Optimierung kurz träge wirken kann. Gemeldete Ursache, technisches Detail: {cause}. Bitte füge diese Zeile und das Protokoll einem Bericht bei. Dieser Hinweis verschwindet, sobald eine Berechnung wieder im separaten Prozess abgeschlossen wird."

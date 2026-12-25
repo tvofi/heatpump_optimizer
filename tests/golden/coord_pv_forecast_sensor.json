@@ -330,6 +330,8 @@
   "plan_age_minutes": null,
   "plan_price_known": [],
   "plan_replay": null,
+  "plan_shortened": false,
+  "plan_shortened_refused": null,
   "plan_stale": false,
   "power_headroom": {
    "available": false
@@ -2102,6 +2104,8 @@
   },
   "optimization_status": {
    "extra_state_attributes": {
+    "plan_shortened": false,
+    "plan_shortened_refused": null,
     "prices_available": 48,
     "solve_time_ms": 0,
     "two_zone_enabled": false,
