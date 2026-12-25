@@ -1,3 +1,4 @@
 1798158816 INIT r12-ciproxy-batchc-2d960d09-nightly-ha
 1798158825 CKPT INIT: batch C nightly-ha start, claimed ciproxy-batchc-2d960d09-nightly-ha snapshot f550a5d46775
 1798159050 CKPT checked out pinned head 2d960d09, history unshallowed snapshot 2acfe8962be8
+1798159161 CKPT driver started detached: apt libturbojpeg, floor 2025.6.0, stable 2026.12.3 on 3.14 venv snapshot f86406409e67
