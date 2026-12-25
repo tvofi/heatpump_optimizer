@@ -47,6 +47,12 @@
   "seconds": 174.0,
   "harmless": "LIVES"
  },
+ "tests/guard_pins.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 11.1,
+  "harmless": "LIVES"
+ },
  "tests/optimality.py": {
   "rc": 0,
   "failed": 0,
