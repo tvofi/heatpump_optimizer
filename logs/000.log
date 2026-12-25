@@ -234,3 +234,14 @@ reading the recorder: SQLite database /tmp/tmpi2qrw3ug/home-assistant_v2.db
   ok   the synthetic fixture is what synthesize.py + export.py write
 
 -- replay install-away.json
+  ok   install-away.json: the replay ran to the end
+  16 cycles over 85 entities in 1789.5 s; cost {'cpu_ratio': 1137.3245, 'peak_kib': 3222.5, 'loop_cpu_ratio': 0.2597, 'timed': 7, 'traced': 8, 'ref_ms': 27.276318999838622, 'loop_ref_ms': 133.81947300001684}
+  record: install-away.json cpu_ratio=1608 peak_kib=4557 loop_cpu_ratio=0.3673
+  doubled arms not run: a real install's solve: 16 cycles, most of the lane's wall time (its own 'cycles over' line), so four would overrun the replay job; the arms run on the synthetic fixture
+
+-- replay synthetic-dhw-only.json
+  ok   synthetic-dhw-only.json: the replay ran to the end
+  48 cycles over 84 entities in 12.5 s; cost {'cpu_ratio': 2.8781, 'peak_kib': 1989.9, 'loop_cpu_ratio': 0.315, 'timed': 23, 'traced': 24, 'ref_ms': 27.632666000000583, 'loop_ref_ms': 83.640986999999}
+  record: synthetic-dhw-only.json cpu_ratio=4.07 peak_kib=2814 loop_cpu_ratio=0.4455
+  ok   synthetic-dhw-only.json: the replay ran to the end (cpu doubled)
+  cpu doubled: cost {'cpu_ratio': 5.5317, 'peak_kib': 1989.2, 'loop_cpu_ratio': 1.3092, 'injected_ratio': 1.0, 'timed': 23, 'traced': 24, 'ref_ms': 28.27563600000005, 'loop_ref_ms': 79.5302539999998}
