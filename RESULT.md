@@ -3,14 +3,14 @@
 head=45ac0e077e73bd0add8dd58543e7636a575f5288
 main=771c3df73733c612609bb6238f1ded5aebdfcc47
 merged-tree=0cd5752edf4267d3c82c92ba59019d70913e0436
-VERDICT: INCOMPLETE
+VERDICT: FAIL
 
 The red among the parts is tests/stress.py, named below. Parts run at an earlier head of this branch are carried; each names its head.
 
 ## Parts
 
 part a: 7934444899 FAIL tests/stress.py, answered by the reviewing seat (at 2d960d09 merged); policy_lint, brief_lint, closure no-copies rc=0.
-part b: INCOMPLETE: tests/entities.py at this head has no rc yet.
+part b: PASS (at 45ac0e07 merged with main): tests/entities.py whole, rc=0 (GitHub job 159925744571, fast 1/4: "[06:09:35] ok     python3 tests/case_select.py run tests/entities.py --sample (1701s)").
 part c: 18ff668cd2 PASS (at f212c4b1 merged with main): tests/features.py and features_plan rc=0; env_drift rc=0 (GitHub job 159925744736 at this head, env_drift.py --all, 286s ok).
 part d: PASS (at this head): the scripts in the table below, each rc=0.
 part e: 32e1abaa95 PASS (at 2d960d09 merged): instrument self-tests, odd steps.
@@ -34,11 +34,12 @@ part i: 63d343899e PASS (at 2d960d09 merged): instrument self-tests, even steps.
 - guard_pins rc=0 (GitHub job 159925744736: "[06:03:57] ok python3 tests/guard_pins.py (9s)")
 - solar_alignment rc=0 (GitHub job 159925744736: "[06:03:48] ok python3 tests/solar_alignment.py (1s)")
 - deployment_shape rc=0 (GitHub job 159925744736: "[06:06:02] ok python3 tests/deployment_shape.py (3s)"; box 6fa958d8e1)
-- wood_advisor: no rc yet
-- entities: no rc yet
+- wood_advisor rc=0 (GitHub job 159925744571, fast 1/4: "[06:09:36] ok     python3 tests/wood_advisor.py (1s)")
+- entities rc=0 (GitHub job 159925744571, fast 1/4: "[06:09:35] ok     python3 tests/case_select.py run tests/entities.py --sample (1701s)")
 
 ## Run at 45ac0e07 merged with main
 
+- entities rc=0 (GitHub job 159925744571, fast 1/4: "[06:09:35] ok     python3 tests/case_select.py run tests/entities.py --sample (1701s)")
 - class_ratchet rc=0 (suites-b2)
 - doc_claims rc=0 (suites-b2)
 - harness_headers rc=0 (GitHub job 159925744622)
@@ -60,5 +61,5 @@ From 2d960d09 to 45ac0e07 nothing changes under tools/, .github/, .claude/, .cur
 ## Named reds
 
 - tests/stress.py, 4 of 136 checks at 2d960d09 (7934444899): answered in the reviewing seat's verdict.
-- tests / replay (not a required check): install-away.json loop_cpu_ratio 0.2535 over 0.2503 (GitHub job 159925744539, this head).
+- tests / replay (not a required check): install-away.json loop_cpu_ratio 0.2535 over 0.2503 (GitHub job 159925744539, this head); carried to R12-CLASS-CLOSE-PRODUCT with the batch-against-main pair box.
 - tests / nightly-status reads main's scheduled nightly, not this head.
