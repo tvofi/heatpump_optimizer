@@ -1,0 +1,67 @@
+  ok   a state dir under /private/tmp is refused
+  ok   a fixed /tmp state name is refused
+  ok   a home path is refused
+  ok   an instrument run from ~ is refused
+  ok   an instrument run from $HOME is refused
+  ok   a decision record citing /private/tmp is refused
+  ok   a decision record at its lifted home citing /private/tmp is refused
+  ok   a workflow invoking a ~/ instrument is refused
+  ok   a repo-relative path passes (null control)
+  ok   a $TMPDIR default passes
+  ok   a per-process temp name passes
+  ok   a runner's /tmp in a workflow passes
+  ok   the gate lease passes
+  ok   the lease does not excuse another /tmp name on its line
+  ok   the state root passes
+  ok   the cloud checkout root passes
+  ok   round evidence is out of scope
+  ok   a harness under dev/audit/harnesses is scanned and a wave record is not
+  ok   --check refuses a plant in .github/workflows/x.yml, rc 1
+  ok   --check refuses a plant in docs/decisions/0001-x.md, rc 1
+  ok   --check refuses a plant in dev/governance/decisions/0001-x.md, rc 1
+  ok   --check refuses a plant in tools/x.py, rc 1
+  ok   --check refuses a plant in tests/x.sh, rc 1
+  ok   --check refuses a plant in .claude/x.mjs, rc 1
+  ok   --check refuses a plant in dev/audit/harnesses/x.py, rc 1
+  ok   --check refuses a plant in tools/audit/seat/shims/x, rc 1
+  ok   --check refuses a plant in .claude/settings.json, rc 1
+  ok   --check refuses both lines holding a form feed, U+2028 or a non-UTF-8 byte
+  ok   a git grep that fails is refused with git's own words, never read as no hit
+  ok   --check does not refuse a wave record, rc 0 (null control)
+  ok   --check passes a clean commit, rc 0 (null control)
+  ok   --check refuses a machine path a commit adds to the ledger, rc 1
+  ok   --check refuses a stale allow entry, rc 1
+  ok   an allow entry excuses only its own file
+  ok   an allow entry that matches nothing is reported stale
+  ok   refused: an env default to /tmp with a fixed name
+  ok   refused: $TMPDIR with a fixed name
+  ok   refused: a variable holding /private/tmp
+  ok   refused: os.path.join over /tmp
+  ok   refused: tempfile.gettempdir() plus a fixed name
+  ok   refused: os.path.join over gettempdir()
+  ok   refused: a concatenation
+  ok   refused: $$ elsewhere on the line
+  ok   refused: $$ in a comment
+  ok   refused: the lease name with a suffix concatenated
+  ok   refused: <box> outside the cloud checkout
+  ok   refused: pathlib's / over Path("/tmp")
+  ok   refused: an f-string under /tmp
+  ok   refused: os.environ["TMPDIR"] plus a fixed name
+  ok   refused: pathlib's / over gettempdir()
+  ok   refused: a hook command in settings.json
+  ok   an env default with a per-process name passes
+  ok   a bare $TMPDIR handed to mktemp passes
+  ok   a list of temp roots passes
+  ok   prose naming /tmp passes
+  ok   a TMPDIR fallback to the bare root passes
+  ok   refused: a fixed name after a `?? '/tmp'` fallback
+  ok   the cloud worktree root passes
+  ok   a ledger reason citing a seat scratch driver is refused
+  ok   a ledger reason citing a /private/tmp probe is refused
+  ok   a ledger reason citing a fixed /tmp name is refused
+  ok   a ledger reason citing a seat dir without a root is refused
+  ok   a ledger reason citing a tracked path passes (null control)
+  ok   a ledger line main already carries is not charged to the diff (stock)
+  ok   the same line under another ledger file is still stock (a re-key moves it)
+tmp_paths self-test: 65 checks, 0 failed
+tmp_paths: 0 refused, 0 stale allow entries at HEAD, ledger lines added since 381da76e7e8f

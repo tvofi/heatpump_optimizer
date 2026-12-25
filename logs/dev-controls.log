@@ -1,0 +1,56 @@
+  ok   #3941's shape: fast in flight on a run that merged red main b, scope reaches its red -> INHERITED, tip red
+  ok   the re-run shape: same run after main went green -> INHERITED with tip=green (a fresh run repairs)
+  ok   null (#3952's shape): red base, but the head's scope selects none of its red scripts -> CLEAR
+  ok   an unread scope or red-script read counts as reached and says so, never CLEAR
+  ok   null: a run that merged green main c is CLEAR though fast is in flight
+  ok   null: a head green on fast is CLEAR even on a red base
+  ok   null: base red on another family (closures) does not make fast inherited
+  ok   walk: a cancelled base read walks to its red parent a
+  ok   replay honesty: b's red concluded after --at is unread there, and a's red alone is unreproduced -> CLEAR
+  ok   null (11-26 dbdc71fa's shape): one red main commit between greens is a flake, CLEAR
+  ok   unreadable: a run older than the history read is UNREAD rc 2, never CLEAR
+  ok   run_always reads tests/run.sh's always-run scripts
+  ok   family strips the matrix suffix only
+  ok   gh() refuses a non-zero gh exit, naming the path
+  ok   null: gh() returns both of two concatenated pages
+  ok   live() refuses an unreadable origin/main history
+  ok   main prints such a refusal as UNREAD and returns 2
+inherited_red self-test: OK
+  ok   null: a clean tree runs and ends at HEAD's digest
+  ok   a body that never restores is restored on exit
+  ok   SIGTERM mid-mutant leaves the file at HEAD's digest, rc 143
+  ok   SIGINT mid-mutant leaves the file at HEAD's digest, rc 130
+  ok   a planted leftover mutant refuses rc 2 naming the file
+  ok   the refusal leaves the planted file as found
+  ok   an unknown name exits 2 naming it
+  ok   null: a known name selects one
+  ok   null: no names selects all
+  ok   a driver's own name and match rule selects
+  ok   --check refuses an unguarded writer under the harnesses
+  ok   --check refuses an unguarded writer under the seat tools
+  ok   --check refuses a writer with no numeric or timing word
+  ok   --check refuses open in a write mode
+  ok   --check refuses shutil.copy
+  ok   --check refuses shutil.move
+  ok   --check refuses os.replace
+  ok   --check refuses git checkout
+  ok   null: --check passes a finally that appends or reads
+  ok   --check refuses a restore through a helper
+  ok   --check refuses a restore through a module lambda
+  ok   --check refuses a restore through a local lambda
+  ok   null: --check passes a lambda that only reads
+  ok   --check refuses an f-string git checkout
+  ok   null: --check passes an f-string git command that restores nothing
+  ok   --check refuses a restore through a method
+  ok   null: --check passes a method call that only shares a local function's name
+  ok   --check refuses a guard named only in a comment
+  ok   --check refuses a guard imported and never called
+  ok   --check refuses an unselected driver
+  ok   --check refuses an unparsable file
+  ok   --check refuses a stale exemption
+  ok   --check refuses a corpus with no file
+  ok   null: --check passes the same writer under a round
+  ok   null: --check passes a guarded writer and a selecting driver
+  ok   null: --check passes an exempted temporary-copy writer
+  ok   an unknown argument exits 2 with the usage
+MUTANT GUARD SELF-TEST PASSED

@@ -1,0 +1,54 @@
+  ok   an inline run line wires it (null control)
+  ok   a block run line wires it (null control)
+  ok   a comment line naming it does not
+  ok   a shell comment inside the run block does not
+  ok   a trailing comment on a run line does not
+  ok   a run line naming it without its self-test does not
+  ok   a step name naming it does not
+  ok   a basename alone does not (the rule wants the path)
+  ok   a sibling's self-test on the line does not wire it
+  ok   a self-test that belongs to the next command on the line does not
+  ok   nor one after a pipe
+  ok   the block ends at its indentation: a later step's text is not run
+  ok   a file outside tools/audit/seat/ is wired by its run line
+  ok   a nested file is wired by its run line
+  ok   a file under another tools/ directory with no run line is unwired
+  ok   the enumeration takes --self-test and a case arm at any tools/ path, not a file without one, a .md or .json, or a __pycache__ file
+  ok   a dev/ self-test that a tool names, on no run line, is refused (rc=1)
+  ok   a dev/ script on a run line without its self-test is refused (rc=1)
+  ok   a dev/ self-test on a run line is wired (null) (rc=0)
+  ok   a dev/ self-test named only in a docstring or a comment is no subject (null) (rc=0)
+  ok   a dev/ self-test that code under a docstring names is a subject (rc=1)
+  ok   a dev/ self-test that an unparsable file names is a subject (rc=1)
+  ok   a named dev/ script with no self-test is no subject (null) (rc=0)
+  ok   a named dev/ script that only passes the word on is no subject (null) (rc=0)
+  ok   a named dev/ script that does not parse is refused, not passed over (rc=1)
+  ok   a named dev/ script that declares the option is refused (rc=1)
+  ok   a named dev/ shell script that tests for the word is refused (rc=1)
+  ok   a named dev/ shell script that hands the word to another is no subject (null) (rc=0)
+  ok   a control that nothing starts is refused (rc=1)
+  ok   a control named only in a list is refused (rc=1)
+  ok   a control whose list goes to a call is refused: the list is a register (rc=1)
+  ok   a control named only in a message is refused (rc=1)
+  ok   a control a run line reads but does not start is refused (rc=1)
+  ok   a control on a run line without --self-test is started (null) (rc=0)
+  ok   a control that code imports is started (null) (rc=0)
+  ok   a control that code imports from is started (null) (rc=0)
+  ok   a control that an unparsable file names is refused (rc=1)
+  ok   a control that code runs by path is started (null) (rc=0)
+  ok   a control that a shell script runs is started (null) (rc=0)
+  ok   a control that a shell comment names is refused (rc=1)
+  ok   a consistent index and entry set has no gap (null control)
+  ok   deleting one index line leaves its file unindexed
+  ok   an index line whose file is gone is refused
+  ok   a file linked twice is refused
+  ok   a line naming another instrument than its file's entry is refused
+  ok   an entry file no line links is refused
+  ok   a missing index is refused
+  ok   --check exits 1 on an unwired file (rc=1)
+  ok   --check exits 0 when every file is wired (null control) (rc=0)
+  ok   --check exits 1 on an index gap when every file is wired (rc=1)
+selftest_wiring self-test: 50 checks, 0 failed
+selftest_wiring: 182 self-testing, 182 wired, 0 unwired
+selftest_wiring: 5 control(s) that need a run line, 0 without one
+selftest_wiring: 0 index gap(s)

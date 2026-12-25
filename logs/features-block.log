@@ -1,0 +1,76 @@
+  ok   a block runs from its marker line to the close
+  ok   through stops before the marker line
+  ok   a block needing an import an earlier block made fails without --prelude
+  ok   --prelude supplies that import and the block passes
+  ok   --through runs the prefix and the state it builds, no block
+  ok   _main: a block with --prelude passes
+  ok   _main: --through takes the marker and no block
+Run one block of tests/features.py, from a marker line to the next block.
+
+    python3 tools/audit/seat/features_block.py [--prelude 'import line']... "<first line of the block>" [END]
+    python3 tools/audit/seat/features_block.py [--prelude 'import line']... --through "<marker line>"
+    python3 tools/audit/seat/features_block.py --emit-prelude OUT "<first line of the block>" [END]
+
+features.py runs every block in one process, which takes tens of minutes on a
+loaded seat; a mutation proof needs only the block that pins the mutated line.
+The block is the text from the line containing START up to END (default: the
+script's closing ``sys.exit``), executed in the namespace features.py's own
+header builds -- ``R``, ``Coord``, the harness fakes -- with ``__file__``
+pointing at features.py, so path arithmetic inside the block resolves as in
+the full run. Exit status is the block's ``R.close``: 0 when every check passed.
+Run from the repository root under the CI venv.
+
+``--prelude`` (repeatable) runs one line, typically an import an earlier block
+made, before the block. ``--through MARKER`` takes no block: it runs the whole
+script from the top up to the line holding MARKER, the state every earlier
+block builds, and exits with that prefix's ``R.close``.
+
+``--emit-prelude OUT`` writes to OUT the earlier top-level statements the
+block reads, found by running it until no ``NameError`` is left: each missing
+name takes its last binding before the use (before the block, or before the
+prelude statement that needed it at module level). Run the block with
+``--prelude 'exec(open("OUT").read())'``. It derives from the tree it runs on,
+so a mutant run needs no hand-copied prelude; exits 0 once the block runs
+without raising (its checks are not judged), 1 on a name no earlier statement
+binds or on any other exception.
+
+``--self-test`` runs offline: it executes a two-check block it writes itself.
+
+Run one block of tests/features.py, from a marker line to the next block.
+
+    python3 tools/audit/seat/features_block.py [--prelude 'import line']... "<first line of the block>" [END]
+    python3 tools/audit/seat/features_block.py [--prelude 'import line']... --through "<marker line>"
+    python3 tools/audit/seat/features_block.py --emit-prelude OUT "<first line of the block>" [END]
+
+features.py runs every block in one process, which takes tens of minutes on a
+loaded seat; a mutation proof needs only the block that pins the mutated line.
+The block is the text from the line containing START up to END (default: the
+script's closing ``sys.exit``), executed in the namespace features.py's own
+header builds -- ``R``, ``Coord``, the harness fakes -- with ``__file__``
+pointing at features.py, so path arithmetic inside the block resolves as in
+the full run. Exit status is the block's ``R.close``: 0 when every check passed.
+Run from the repository root under the CI venv.
+
+``--prelude`` (repeatable) runs one line, typically an import an earlier block
+made, before the block. ``--through MARKER`` takes no block: it runs the whole
+script from the top up to the line holding MARKER, the state every earlier
+block builds, and exits with that prefix's ``R.close``.
+
+``--emit-prelude OUT`` writes to OUT the earlier top-level statements the
+block reads, found by running it until no ``NameError`` is left: each missing
+name takes its last binding before the use (before the block, or before the
+prelude statement that needed it at module level). Run the block with
+``--prelude 'exec(open("OUT").read())'``. It derives from the tree it runs on,
+so a mutant run needs no hand-copied prelude; exits 0 once the block runs
+without raising (its checks are not judged), 1 on a name no earlier statement
+binds or on any other exception.
+
+``--self-test`` runs offline: it executes a two-check block it writes itself.
+
+  ok   _main: --through with a block, or no argument, is a usage error, rc 2
+  ok   --through reports the prefix's own failure (null control)
+features_block: prelude of 3 statement(s) written to /tmp/fblock-hqtrqhu_/prel.py
+  ok   --emit-prelude takes each name's last earlier binding and the block passes on it
+features_block: no earlier statement binds 'nowhere' before line 8
+  ok   --emit-prelude refuses a name no earlier statement binds (null control)
+features_block self-test: 11 checks, 0 failed

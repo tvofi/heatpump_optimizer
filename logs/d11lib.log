@@ -1,0 +1,16 @@
+ok: bare strips the unit and leaves a name without one
+ok: git: a failing command raises
+ok: git: a working one answers (control)
+ok: merged_prs() reads every page: 14 of 14
+ok: in the order the stop rule needs
+ok: merged_prs(since) stops at the first page updated before it
+ok: the same window is answered from the cache
+ok: another window start is another cache entry
+ok: a page whose oldest update IS the start does not stop it
+ok: a failed page raises, never a shorter answer
+ok: check_runs reads the default listing
+ok: check_runs(sha, True) reads every attempt
+ok: check_runs reads every page
+ok: one page where the pages are not asked for (control)
+ok: a failed listing is None and counted
+d11lib self-test: 15 checks, 0 failed

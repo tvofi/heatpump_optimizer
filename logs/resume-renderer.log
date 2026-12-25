@@ -1,0 +1,3 @@
+resume_doc: REFUSED: 11579 bytes over the 10240-byte budget; archive before regenerating, --out not written
+wrote /tmp/hpo-fr8-resume-hhm7m2lb/o.md (627 bytes of the 10240-byte budget)
+resume_doc self-test: 15 checks, 0 failed

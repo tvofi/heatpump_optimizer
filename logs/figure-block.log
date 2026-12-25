@@ -1,0 +1,28 @@
+  ok   a body with no block passes, its free-form line beside it (null control)
+  ok   render prints the base registry's instrument at the head
+  ok   a body storing a rendered block is refused, the block named
+  ok   an empty marker is refused: no writer fills it
+  ok   a typed block is refused
+  ok   two stored blocks are two refusals
+  ok   a malformed marker is refused, not skipped
+  ok   an unclosed block is refused
+  ok   a close marker with no block above it is refused
+  ok   a second close marker after a closed block is refused too
+  ok   a marker cut short of its name is refused
+figure_block verify: 0 stored block marker(s) refused
+  ok   a body with no stored block passes at a head moved under it
+  ERROR   [figure-block] line 3: a stored figure block (`mb`); a body stores no rendered figure -- pr-contract renders the registered instruments at the head it grades into its job summary. Delete the block: `figure_block.py strip <body>`
+figure_block verify: 1 stored block marker(s) refused
+  ok   and the block rendered at the old head, stored, is refused there
+figure_block: stripped 2 block(s)
+figure_block verify: 0 stored block marker(s) refused
+  ok   strip deletes each stored block and keeps every other line
+figure_block: stripped 0 block(s)
+  ok   null: strip writes nothing to a body with no block
+  ok   strip refuses an unclosed block and leaves the file
+  ok   an instrument registered only by the head is refused (null: the base's own mb renders above)
+  ok   an unknown name is refused
+  ok   an instrument that exits non-zero is refused
+  ok   a program main changed or added after the fork runs as the base's and is not the head's diff
+  ok   null: a file the instrument's run leaves changed in the head's tree is still listed
+figure_block self-test: 21 checks, 0 failed

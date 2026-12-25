@@ -1,0 +1,15 @@
+  ok    patch merges
+  ok    minor merges
+  ok    major is left
+  ok    no update type is left
+  ok    an owned directory
+  ok    an unowned manifest (the null control)
+  ok    a later owner-less line un-owns
+  ok    a prefix is a directory, not a name stem
+  ok    a glob refuses
+  ok    main refuses an empty path list
+  ok    main refuses a glob CODEOWNERS
+  ok    main passes one unowned path
+  ok    the tree's CODEOWNERS parses
+  ok    the tree's CODEOWNERS owns workflows, not the pip locks
+dependabot_merge self-test: 0 failure(s)

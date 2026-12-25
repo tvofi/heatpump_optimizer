@@ -1,0 +1,142 @@
+  ok   a ref's name gives the item without round and repeat
+  ok   text outside the grammar is unread, never a verdict
+  ok   a merge verdict holds; evidence that names no head is no fault
+  ok   VERDICT.md of a verdict/<pr> ref is read
+  ok   evidence that names another head refuses the verdict
+  ok   a head nobody judged has no verdict
+  ok   a younger block on the same head wins
+  ok   and a younger merge after it wins again
+  ok   in the same second the block wins, in either order
+  ok   a ref whose commit cannot be fetched is unread
+  ok   a git call that fails is an error with its reason
+  ok   so is a failing batch read
+  ok   blobs come back whole and in their places
+  ok   an object only origin holds is fetched, one nobody holds is returned
+  ok   --member: a head only origin holds is fetched
+  ok   group: by its recorded head before its name
+  ok   group: a number is a pull request
+  ok   group: the id that ends in the item, else the only one that holds it
+  ok   body: a number is its pull request
+  ok   edges: a predecessor whose head is in the base is met
+  ok   discover: the open heads, in roster order, the unknown one last
+  ok   discover: a head in the base is not listed at all
+  ok   discover: a head another batch holds is left out by that batch's name; a comms ref is no batch
+  ok   discover: a faulty verdict and an unreadable head are left out by reason
+  ok   discover: a batch whose head cannot be read is said
+  ok   discover: named batch refs replace the name rule
+  ok   discover: a closed group's head is left out
+  ok   discover: a blocked newer head hides the older merge
+  ok   a head without a group says so
+  ok   a part finds its group inside the id
+  ok   a body is the item's last round, and a part never takes another part's
+  ok   discover: a head under its group's recorded one is superseded
+  ok   discover: null, the recorded head itself, and one that already holds it
+  ok   discover: a recorded head apart from it is a note
+  ok   discover: so is one nobody can read
+  ok   discover: a part is not superseded by another part's head, but by its own
+  ok   discover: a recorded head judged later supersedes, related or not
+  ok   discover: a verdict of the same second is not a later one
+  ok   discover: an item's own branch is no batch, whatever its name
+  ok   discover: it is one when it holds another item's reviewed head
+  ok   edges: an open group with no candidate head is waited for
+  ok   edges: an open group with a candidate head is an order
+  ok   edges: a closed or unknown group binds nothing
+  ok   plan: what waits, and what waits for that, is left out
+  ok   plan --member: the caller chose, an open edge is a note
+  ok   plan --member: an unreviewed or blocked head refuses the plan
+  ok   null: one member alone is the batch
+  ok   null: two that collide are one
+  ok   heads that touch one file apart join
+  ok   of two that collide the first stays, the other names file and member
+  ok   a collision names the member it is with, not each that touched the file
+  ok   the larger set wins over the earlier member
+  ok   a need orders the members and leaves out what waits for a member left out
+  ok   a circle of needs is an error
+  ok   the repository's driver joins what a text merge cannot
+  ok   three heads that only collide together: two stay, the third names both
+  ok   without the driver nothing is tried
+  ok   null: with it, and a driver named in a comment
+  ok   a head that collides with the base names the base
+  ok   a head that holds a colliding one brings it in
+  ok   keep: nobody is left out and the collision is a note
+  ok   the largest set counts the members a head brings in, not the heads merged
+  ok   and a smaller set found after it does not replace it
+  ok   null: with one more head beside it, the heads win
+  ok   build: a planted member without a verdict refuses before any merge
+  ok   build: a merge git refuses without a conflict is an error with git's words
+  ok   build: a hook that refuses the merge is an error, not a conflict
+  ok   build: uncommitted changes stop it
+  ok   build: a checkout without the base stops it
+  ok   build: stops at the first conflict and names it
+  ok   build: the packet holds the file, both hunks and both verdicts
+  ok   build: an open merge is not run over
+  ok   build: goes on after the seat's commit
+  ok   build: a merge names the head and its verdict
+  ok   build: one merge per member
+  ok   packet: no hunk, deleted here
+  ok   packet: no hunk, deleted by the incoming head
+  ok   packet: 40 lines a hunk and 6 hunks a file, what is cut is counted
+  ok   plan: origin/main is the base, the roster is read from its ref, the plan is written
+  ok   plan: the roster ref and file read are printed
+  ok   plan: null, without --roster-ref a roster that knows a candidate is read
+  ok   plan: one that knows no candidate refuses and asks for --roster-ref
+  ok   plan: a roster the caller named is read all the same, and that is said
+  ok   plan: an older round's roster is refused though it knows a candidate, the newer ref named
+  ok   plan: null, the newer one named is read
+  ok   plan --member: a head without a verdict refuses, the base included
+  ok   plan --member: a head already in the base says so, no other does
+  ok   build from the command line stops with 3
+  ok   check: HEAD and origin/main are the defaults; the table names each merge
+  ok   check: the table's merge is the one that brought the member
+  ok   check: a member the base holds is the base's
+  ok   check: members on the command line, another head
+  ok   check: --join reaches the reading
+  ok   check: a named member without a verdict refuses at once
+  ok   check --body: one refusal each for head and verdict
+  ok   check: the verdict is read again, not taken from the plan
+  ok   misused: check
+  ok   misused: check --base
+  ok   misused: build
+  ok   misused: no command
+  ok   every command refuses a clone without the drivers, exit 2
+  ok   check: every member in, exit 0
+  ok   check: a machine's merge is mechanical, a resolved one needs review
+  ok   check: null, a checkout with a stray file reads no scripts
+  ok   check: a repair commit is listed alone
+  ok   check: the verdict on the join covers what it holds
+  ok   check: a reviewed head nobody listed clears nothing that stands on a member, and is named
+  ok   check: beside the verdict on the join a lane's own clears only itself, never by silence
+  ok   check: --join with an item no verdict in the head carries refuses
+  ok   check: a join whose verdict is blocked again clears nothing
+  ok   check: a verdict whose evidence names another head joins nothing
+  ok   check: of two items on one commit the one named as the join clears
+  ok   check: null, a reviewed head that stands on no member clears its own commits
+  ok   check: nor does a verdict clear what stands on another item's reviewed head
+  ok   check: null, the item's own next round does
+  ok   check: nor what stands on an older commit of a member
+  ok   check: a member the base holds is under everything and withholds nothing
+  ok   check: a head that main holds is refused, with the way to read it
+  ok   check: an edit inside a clean merge is found
+  ok   check: committed conflict markers refuse
+  ok   check: an edit beside the conflict is named
+  ok   check: a member that is not in the head, and one without a verdict, refuse
+  ok   check: a member cut from the batch does not hide the batch's merges
+  ok   check: null, a member that holds no other is not opened
+  ok   check: a body that names every head and verdict passes
+  ok   check: a body without a member's head refuses
+  ok   check: a raised budget row, moved by two members
+  ok   check: a row two members moved is printed though the join leaves it
+  ok   check: null, a row one member moved and the join left
+  ok   check: one member's row is not said to be shared
+  ok   a list of files is cut at twelve and counted
+  ok   check: null, a row nobody moved is not printed
+  ok   jobs: shards that give no plan are an error
+  ok   jobs: a selection that fails is an error
+  ok   jobs: numbered from 1
+  ok   jobs: the selected scripts by box, one not selected left out
+  ok   jobs: a required step the plan lacks refuses
+  ok   jobs: without the box script's table that is said
+  ok   jobs: one real start of Home Assistant, the last job
+  ok   jobs: the box script's required steps are held against the plan
+  ok   jobs: a file without that table is an error
+batch_build self-test: 141 checks, 0 failed

@@ -1,0 +1,9 @@
+plan_page: phases /tmp/tmpu6pxvrl5/repo/dev/programme/round9/phases.json: as_of: not ISO-8601 UTC (None)
+plan_page: phases /tmp/tmpu6pxvrl5/repo/dev/programme/round9/phases.json: phases[0] x: unknown phase (one of round-start, finders, verify-judge, plan, fix-waves, stamps, instrument-triage, closure)
+wrote /tmp/tmpu6pxvrl5/page.html: 8 groups, closure 2026-01-06T22:04:00Z
+wrote /tmp/tmpu6pxvrl5/page.html: 8 groups, closure 2026-01-06T22:04:00Z
+wrote /tmp/tmpu6pxvrl5/page.html: 8 groups, closure 2026-01-06T22:04:00Z
+wrote /tmp/tmpu6pxvrl5/page.html: 8 groups, closure 2026-01-06T22:04:00Z
+wrote /tmp/tmpu6pxvrl5/r12_page.html: 131 groups, closure 2026-01-18T00:51:00Z
+wrote /tmp/tmpu6pxvrl5/page.html: 8 groups, closure 2026-01-06T22:04:00Z
+plan_page self-test: 170 checks, 0 failed

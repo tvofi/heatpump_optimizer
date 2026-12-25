@@ -1,0 +1,10 @@
+  ok   G1: its anchor occurs exactly once and the plant compiles
+  ok   G2: its anchor occurs exactly once and the plant compiles
+  ok   G3: its anchor occurs exactly once and the plant compiles
+  ok   G4: its anchor occurs exactly once and the plant compiles
+  ok   B1: its anchor occurs exactly once and the plant compiles
+  ok   B2: its anchor occurs exactly once and the plant compiles
+  ok   B3: its anchor occurs exactly once and the plant compiles
+  ok   B4: its anchor occurs exactly once and the plant compiles
+  ok   main keeps its guard and selector (#4635, #4636), and an unarmed copy is seen (planted)
+r10_mandate_guard_mutants self-test: 9 checks, 0 failed

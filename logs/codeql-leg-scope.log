@@ -1,0 +1,103 @@
+codeql_scope: cannot read the changed-file list: [Errno 2] No such file or directory: '/nonexistent/o17-changed.txt'
+usage: codeql_scope.py decide --language LEG --event EVENT --files-from FILE | changed --base BASE --head HEAD | extracted --language LEG --archive SRC.ZIP | stand-in --language LEG --base-sha SHA --out FILE | --self-test
+codeql_scope: cannot diff 0000000000000000000000000000000000000000...1111111111111111111111111111111111111111: closure: cannot diff 0000000000000000000000000000000000000000...1111111111111111111111111111111111111111: fatal: Invalid symmetric difference expression 0000000000000000000000000000000000000000...1111
+codeql_scope: python: 1 archive entries, 0 on the INERT list
+codeql_scope: python: extracted but inert: n.md
+codeql_scope: python: 2 archive entries, 1 on the INERT list
+codeql_scope: cannot read the extracted archive /tmp/tmp095zre_q/none.zip: [Errno 2] No such file or directory: '/tmp/tmp095zre_q/none.zip'
+codeql_scope: cannot read the extracted archive /tmp/tmp095zre_q/bad.zip: File is not a zip file
+  ok   a roster PR skips python
+  ok   a roster PR skips actions
+  ok   a roster PR skips javascript-typescript: nothing under custom_components/ or .github/ (C7b)
+  ok   ... its .json reaches the javascript-typescript extractor once the diff reaches the product (null)
+  ok   C7b: a tools/ .py diff skips python on a pull request (the next main push analyzes it)
+  ok   C7b: ... and the same .py under custom_components/ analyzes python (null control)
+  ok   C7b: ... and on a push to main the tools/ diff analyzes (null control)
+  ok   a record PR (one .md row) skips actions
+  ok   a record PR (one .md row) skips javascript-typescript
+  ok   a record PR (one .md row) skips python
+  ok   a .py file analyzes python (null control)
+  ok   a .mjs file analyzes javascript-typescript (null control)
+  ok   a card .js file analyzes javascript-typescript
+  ok   a .sh file analyzes python: not on the allow-list, so fail-closed
+  ok   a file with no suffix analyzes
+  ok   an upper-case suffix is the same suffix
+  ok   a workflow edit analyzes actions
+  ok   a .md under .github/ analyzes actions
+  ok   editing this decision analyzes actions
+  ok   event push analyzes actions on an inert diff
+  ok   event schedule analyzes actions on an inert diff
+  ok   event merge_group analyzes actions on an inert diff
+  ok   event workflow_dispatch analyzes actions on an inert diff
+  ok   event (none) analyzes actions on an inert diff
+  ok   a workflow edit analyzes javascript-typescript
+  ok   a .md under .github/ analyzes javascript-typescript
+  ok   editing this decision analyzes javascript-typescript
+  ok   event push analyzes javascript-typescript on an inert diff
+  ok   event schedule analyzes javascript-typescript on an inert diff
+  ok   event merge_group analyzes javascript-typescript on an inert diff
+  ok   event workflow_dispatch analyzes javascript-typescript on an inert diff
+  ok   event (none) analyzes javascript-typescript on an inert diff
+  ok   a workflow edit analyzes python
+  ok   a .md under .github/ analyzes python
+  ok   editing this decision analyzes python
+  ok   event push analyzes python on an inert diff
+  ok   event schedule analyzes python on an inert diff
+  ok   event merge_group analyzes python on an inert diff
+  ok   event workflow_dispatch analyzes python on an inert diff
+  ok   event (none) analyzes python on an inert diff
+  ok   an empty file list analyzes
+  ok   a blank-lines-only file list analyzes
+  ok   an unknown leg analyzes
+  ok   the reason names the file that forced analysis
+  ok   main: an unreadable list exits non-zero, never a word
+  ok   main: a usage error exits 2
+  ok   main: changed with a bad range exits 2, never a list
+  ok   a rename lists its source too: lib.py -> lib.md lists both
+  ok   so the python leg analyzes the rename
+  ok   the seam is real: porcelain git diff lists only lib.md (null control)
+  ok   the list is closure.changed_between's, not a copy (#2406)
+  ok   a proof whose entries all analyzed actions skips it
+  ok   push to main analyzes actions on the same evidence (null control)
+  ok   a push to a batch/ ref analyzes actions: the proof is the dispatch
+  ok   a dispatch on main analyzes actions
+  ok   a proof's .github/ change analyzes actions
+  ok   a proof whose entries all analyzed javascript-typescript skips it
+  ok   push to main analyzes javascript-typescript on the same evidence (null control)
+  ok   a push to a batch/ ref analyzes javascript-typescript: the proof is the dispatch
+  ok   a dispatch on main analyzes javascript-typescript
+  ok   a proof's .github/ change analyzes javascript-typescript
+  ok   a proof whose entries all analyzed python skips it
+  ok   push to main analyzes python on the same evidence (null control)
+  ok   a push to a batch/ ref analyzes python: the proof is the dispatch
+  ok   a dispatch on main analyzes python
+  ok   a proof's .github/ change analyzes python
+  ok   a proof with one entry lacking python analyzes python
+  ok   and still skips the leg both entries carry
+  ok   a proof with an unreadable entry list analyzes
+  ok   a proof with no entry analyzes
+  ok   a proof with no changed file list analyzes
+  ok   a proof's reason names the bare entry
+  ok   proven_legs: only a completed, successful codeql job counts
+  ok   proven_legs: no job, no leg
+  ok   proof_entries: a merge_train chain reads its base and both heads in order
+  ok   proof_entries: a link whose tree is not its parents' merge is refused
+  ok   proof_entries: a link naming another head is refused
+  ok   proof_entries: a tip that is no proof is refused
+  ok   D-5: a python archive of extractable files is sound (null control)
+  ok   D-5: a javascript-typescript archive of extractable files is sound (null control)
+  ok   D-5: a actions archive of extractable files is sound (null control)
+  ok   D-5 plant: .py joining python's INERT list fails the check
+  ok   D-5 plant: .json is inert to python, so a json in the archive fails
+  ok   D-5: an upper-case suffix is the same suffix
+  ok   D-5: an empty archive is not a pass
+  ok   D-5: an unknown leg is not a pass
+  ok   D-5 main: a sound archive exits 0
+  ok   D-5 main: an inert file in the archive exits 1
+  ok   D-5 main: a missing archive exits 2, never 0
+  ok   D-5 main: a corrupt archive exits 2
+  ok   stand-in: the base commit's own analysis wins over a newer one
+  ok   stand-in: no analysis at the base takes main's newest
+  ok   stand-in: none for a leg main never analyzed (the leg analyzes)
+  ok   stand-in: main's provenance and category are dropped, the results kept
+codeql_scope self-test: 94 checks, 0 failed
