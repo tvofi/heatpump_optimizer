@@ -15,3 +15,4 @@
 1798236172 HB waits for done-slow
 1798236206 HB alive
 1798236442 HB waits for done-s3
+1798236626 CKPT cuts and shared continuation committed locally; tests running snapshot d35fc5c71b93
