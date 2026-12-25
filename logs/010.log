@@ -101,3 +101,22 @@
   whole-solve CPU: median 1.078x of the baseline beside this run over 54 of 54 covered scenarios, on work the counts vouch for; factor 1.414x
   ok   the whole-solve CPU channel judged every covered scenario (R10 D9-s3-01)
   ok   the sweep's solves did not get slower per unit of counted work, median over the covered scenarios (R10 D9-s3-01)
+  ok   production calls were captured on this tree and the baseline
+  production calls: 20 of 20 family members judged against 659aa761a9d82437857193287e2270798c9fe431 (659aa761a9d8) in 185 s; re-planned: []; new on this branch: []
+  ok   the production-call meter counted every scenario on both trees
+  ok   no scenario's production calls grew past what its work counts vouch for, on an unchanged plan (round 9)
+  ok   the production-call check covers at least 15 of 20 families
+  warm production calls: 20 of 20 family members judged; re-planned: []; new on this branch: []
+  ok   the warm production-call meter counted every scenario on both trees
+  ok   no warm scenario's production calls grew past what its work counts vouch for
+  ok   the warm production-call check covers at least 15 of 20 families
+  ok   no warm scenario's solver evaluations grew past SCENARIO_WORK_FACTOR
+  ok   no warm scenario's simulate steps grew past SCENARIO_WORK_FACTOR
+  ok   the warm solver-work check covers at least 15 of 20 families
+  ok   the solver-work check still covers most of the sweep
+  ok   the solver-work floor is a literal, not an environment override
+  ok   the room history at 32 rooms by 672 rows stores under 0.5 MB at indent 2 and holds under 8 MB
+  ok   its report costs less than one reference solve
+
+-- Memory (D9-04)
+  empty-probe baseline (same imports, no scenario): 129.7 MiB of RSS, subtracted from every probe below
