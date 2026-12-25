@@ -1,0 +1,52 @@
+  heavy slot: taken slot=0 label=derive-30721 expires_at=2026-12-25T15:36:09.270056+00:00
+lane plan: 4 lane(s) for 22 script(s), bound 4
+  lane 1 (444.9s recorded): tests/doc_claims.py
+  lane 2 (367.9s recorded): tests/features_surface.py
+  lane 3 (335.3s recorded): tests/cycle_lane.py, tests/config_flow_steps.py, tests/dst_checks.py, tests/guard_pins.py, tests/features_dhw.py, tests/plan_view.py, tests/golden.py, tests/solar_alignment.py
+  lane 4 (334.6s recorded): tests/finite_boundary.py, tests/features_model.py, tests/features_inputs.py, tests/features_actuation.py, tests/manual_plan.py, tests/assistant.py, tests/debug_collect.py, tests/features_cycle.py, tests/harness.py, tests/nightly_ha.py, tests/plants.py, tests/replay.py
+  [15:06:09] record tests/features_surface.py 
+  [15:06:09] record tests/doc_claims.py 
+  [15:06:09] record tests/cycle_lane.py 
+  [15:06:09] record tests/finite_boundary.py 
+  [15:07:34] done   tests/features_surface.py (exit 0)
+  [15:08:42] done   tests/finite_boundary.py (exit 0)
+  [15:08:42] record tests/features_model.py 
+  [15:09:14] done   tests/cycle_lane.py (exit 0)
+  [15:09:14] record tests/config_flow_steps.py 
+  [15:09:55] done   tests/config_flow_steps.py (exit 0)
+  [15:09:55] record tests/dst_checks.py 
+  [15:11:01] done   tests/dst_checks.py (exit 0)
+  [15:11:01] record tests/guard_pins.py 
+  [15:11:11] done   tests/features_model.py (exit 0)
+  [15:11:11] record tests/features_inputs.py 
+  [15:11:19] done   tests/guard_pins.py (exit 0)
+  [15:11:19] record tests/features_dhw.py 
+  [15:11:27] done   tests/features_dhw.py (exit 0)
+  [15:11:27] record tests/plan_view.py 
+  [15:11:31] done   tests/plan_view.py (exit 0)
+  [15:11:31] record tests/golden.py --only __no_such_scenario__
+  [15:11:32] done   tests/golden.py (exit 0)
+  [15:11:32] record tests/solar_alignment.py 
+  [15:11:33] done   tests/solar_alignment.py (exit 0)
+  [15:11:44] done   tests/doc_claims.py (exit 0)
+  [15:12:12] done   tests/features_inputs.py (exit 0)
+  [15:12:12] record tests/features_actuation.py 
+  [15:13:39] done   tests/features_actuation.py (exit 0)
+  [15:13:39] record tests/manual_plan.py 
+  [15:13:55] done   tests/manual_plan.py (exit 0)
+  [15:13:55] record tests/assistant.py 
+  [15:13:59] done   tests/assistant.py (exit 0)
+  [15:13:59] record tests/debug_collect.py 
+  [15:14:03] done   tests/debug_collect.py (exit 0)
+  [15:14:03] record tests/features_cycle.py 
+  [15:14:05] done   tests/features_cycle.py (exit 0)
+  [15:14:05] record tests/harness.py 
+  [15:14:06] done   tests/harness.py (exit 0)
+  [15:14:06] record tests/nightly_ha.py 
+  [15:14:09] done   tests/nightly_ha.py (exit 1)
+  [15:14:09] record tests/plants.py 
+  [15:14:10] done   tests/plants.py (exit 0)
+  [15:14:10] record tests/replay.py 
+  [15:44:37] done   tests/replay.py (exit 1)
+
+recorded into <HOME> tests/closures.json left untouched (--record-only)

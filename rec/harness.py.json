@@ -1,0 +1,17 @@
+{
+ "script": "tests/harness.py",
+ "rc": 0,
+ "seconds": 0.1,
+ "files": [
+  "tests/harness.py",
+  "tests/hastub/homeassistant/__init__.py",
+  "tests/hastub/homeassistant/config_entries.py",
+  "tests/hastub/homeassistant/exceptions.py"
+ ],
+ "inert_reads": [],
+ "spawned": [],
+ "how": "audithook+sys.modules+strace",
+ "argv": [
+  "tests/harness.py"
+ ]
+}
