@@ -14,6 +14,26 @@
     "old": "    rate = [1.0 / max(cop_at(float(t)), 1e-3) for t in range(first, math.floor(high) + 2)]",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`rate = [1.0 / (cop_at(float(t))) for t in range(first, math.floor(high) + 2)]`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/lockstep.py:_Lane.ask RETURN_DEL b4dcdc7e": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "        return values",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=4."
+  },
+  "custom_components/heatpump_optimizer/lockstep.py:_turned RETURN_DEL be324d14": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "    return any(not isinstance(outcome, Exception) and outcome[1] for outcome in ran)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/lockstep.py:run_in_order BOOLOP 4cabda1a": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "        if part.start and part:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if part.start or part:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/lockstep.py:run_together GUARD_OFF 6498dedf": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "    if len(works) == 1:  # nothing to share: no thread",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:  # nothing to share: no thread`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/zone_solver.py:stored_heat_kwh RETURN_DEL 5da28076": {
     "killed_by": "tests/debug_collect.py",
     "old": "    return total",
