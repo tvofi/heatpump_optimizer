@@ -30,11 +30,8 @@ _HOLDERS: WeakKeyDictionary[Any, dict[str, dict[str, dict[str, Any]]]] = WeakKey
 
 
 def _notice_holders(hass: Any, issue_id: str) -> dict[str, dict[str, Any]]:
-    """The entries that hold ``issue_id`` now; none for a ``hass`` that cannot be keyed."""
-    try:
-        return _HOLDERS.setdefault(hass, {}).setdefault(issue_id, {})
-    except TypeError:
-        return {}
+    """The entries that hold ``issue_id`` now."""
+    return _HOLDERS.setdefault(hass, {}).setdefault(issue_id, {})
 
 
 def create_issue(hass: Any, domain: str, issue_id: str, entry_id: str | None = None, **kwargs: Any) -> None:
@@ -133,11 +130,7 @@ def release(hass: Any, entry_id: str) -> None:
     raised it and left it up (D6-s6-03). A cause that stands raises it again.
     A persistent notice stays: its fact is in a store or the configuration.
     """
-    try:
-        notices = dict(_HOLDERS.get(hass, {}))
-    except TypeError:
-        return
-    for issue_id, held in notices.items():
+    for issue_id, held in dict(_HOLDERS.get(hass, {})).items():
         if not held.get(entry_id, {"is_persistent": True}).get("is_persistent"):
             clear_issue(hass, issue_id, entry_id)
         held.pop(entry_id, None)

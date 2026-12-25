@@ -493,11 +493,6 @@ def off_the_action(entity: Any, work: Coroutine[Any, Any, Any]) -> None:
     )
 
 
-def live_mode(coordinator: HeatPumpOptimizerCoordinator) -> str:
-    """The operating mode now: the payload's copy catches up only once a refresh has solved (D8-s2-03)."""
-    return coordinator.mode
-
-
 def has_hot_water(coordinator: Any) -> bool:
     """Whether this install has hot water: the one answer every reader takes.
 

@@ -536,8 +536,7 @@ def overlay_humidity_snow(
     for i, step_start in enumerate(step_starts):
         rh = client.humidity_for(step_start, step)
         if rh is not None:
-            rh_val = float(rh)
-            humidity[i] = rh_val if math.isnan(rh_val) else min(100.0, max(0.0, rh_val))
+            humidity[i] = min(100.0, max(0.0, float(rh)))
         snow = client.snowfall_for(step_start, step)
         if snow is not None:
             snowfall[i] = max(0.0, float(snow))
