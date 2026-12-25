@@ -17,8 +17,9 @@ whose closing read fails has no mean. The closing reading stands for the cycle
 where nothing was metered before it, and where it is not the reading in force:
 a change went unheard, so when the draw moved is not known.
 
-**Its readers** (:func:`mean_kw`) are the slab estimate, the interval power the
-fabric learners replay and the settled interval's energy and cost. What asks
+**Its readers** (:func:`mean_kw`) are the slab estimate, the zone groups' slabs
+carried over an interval the learner skipped, the interval power the fabric
+learners replay and the settled interval's energy and cost. What asks
 for the draw at an instant (the immersion latch, the live headroom, the running
 levels ``draw_range`` learns) reads the meter itself.
 """

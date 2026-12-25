@@ -1156,7 +1156,7 @@ async def _closed_carrying_lower_zone(coord: Any) -> FabricInterval | None:
 
 
 def _space_interval(coord: Any, opening: Any, opened_at: datetime | None, planned: bool = False) -> FabricInterval | None:
-    """The time since ``opening`` on the space circuit's metered draw, or, ``planned``, on the commanded one where no reading is usable.
+    """The time since ``opening`` on the space circuit's share of the cycle's mean metered draw, or, ``planned``, on the commanded one where no reading is usable.
 
     ``None`` without either, and past the learners' sample window.
     """
