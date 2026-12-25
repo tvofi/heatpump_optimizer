@@ -1,1 +1,7 @@
-{}
+{
+  "custom_components/heatpump_optimizer/optimizer.py:_thermostat_held_state BOOLOP 1077dea6": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "    if not (model.params.several_zones and len(weather.outdoor_temps)):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if not (model.params.several_zones or len(weather.outdoor_temps)):`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  }
+}
