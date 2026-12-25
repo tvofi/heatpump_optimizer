@@ -21,7 +21,7 @@ tests/manual_plan.py rc=0 seconds=15
 tests/open_meteo.py rc=0 seconds=0
 tests/solar_alignment.py rc=0 seconds=0
 tests/validate.py rc=0 seconds=32
-tests/wood_advisor.py NOT RUN
+tests/wood_advisor.py rc=0 seconds=1
 
 Per-script results:
 tests/plan_view.py rc=0 seconds=3
@@ -40,4 +40,5 @@ tests/manual_plan.py rc=0 seconds=15
 tests/open_meteo.py rc=0 seconds=0
 tests/solar_alignment.py rc=0 seconds=0
 tests/validate.py rc=0 seconds=32
+tests/wood_advisor.py rc=0 seconds=1
 
