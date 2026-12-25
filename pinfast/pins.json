@@ -4,6 +4,21 @@
     "old": "            steps = min(planned.size, floors.size)",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`steps = (planned.size)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/optimizer.py:_combi_flux_exchange.walked RETURN_DEL a580aa1a": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return _walked_breach(opt, h, draw_rates, space_power, schedule, opt._dhw_requirement), schedule, _arm_state(opt)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/optimizer.py:_held_at_limit RETURN_DEL e2da797e": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return dhw",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/optimizer.py:_level_held_state RETURN_DEL 7cb5653d": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return held",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/optimizer.py:_multi_start_minimize GUARD_OFF f5f1af71": {
     "killed_by": "tests/guard_pins.py",
     "old": "        if isinstance(outcome, Exception):",
@@ -13,6 +28,11 @@
     "killed_by": "tests/guard_pins.py",
     "old": "    if requirement is None:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=17."
+  },
+  "custom_components/heatpump_optimizer/optimizer.py:_unrefused RETURN_DEL 94717280": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return taken, full",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
   "custom_components/heatpump_optimizer/published_plan.py:dhw_plan_info CMP_BOUND a381f1ee": {
     "killed_by": "tests/guard_pins.py",
