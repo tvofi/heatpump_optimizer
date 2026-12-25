@@ -194,6 +194,11 @@
     "old": "    return store.capacity_kwh_per_c * (after - temp) / max(dt_hours, 1e-6) + store.ua_kw_per_c * (temp - store.ambient_c) - dhw_net_kw",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/thermal_model.py:dhw_step_target_c CLAMP_DROP f995c73d": {
+    "killed_by": "tests/features_dhw.py",
+    "old": "        (max(params.dhw_setpoint, params.dhw_everyday_max_c), params.dhw_everyday_max_c) if target is None",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`((params.dhw_setpoint), params.dhw_everyday_max_c) if target is None`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/zone_learning.py:reanchored RETURN_DEL cdcd7615": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return None if new is None else (new[0], {zone: Split(*split) for zone, split in new[1].items()})",
