@@ -7,7 +7,7 @@ tree=bbab5654b6d7020ab63e604602055de208552c0e
 
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features.py rc=1 (989 s, logs/000.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_model.py rc=1 (249 s, logs/001.log)
-GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/entities.py: NOT RUN
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/entities.py: NOT RUN to its end yet: running for 3 min, last line: ok   tools/audit/seat/roster_lib.py --self-test passes: the newest roster, the override, the loud refusal
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" node tests/md_tables.mjs: NOT RUN
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/cycle_lane.py: NOT RUN
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/manual_plan.py: NOT RUN
