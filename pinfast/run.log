@@ -80,3 +80,4 @@
 00:51:00 harmless comment under tests/features_plan.py: LIVES 1666s
 00:57:49 unchanged tests/boost_drift_replay.py: rc=0 failed=0 410s
 00:57:49 harmless comment under tests/boost_drift_replay.py: LIVES 409s
+01:19:42 3 site(s) not killed by the first drivers; the rest of the table's drivers follow
