@@ -817,4 +817,408 @@ R.check(
     f"min {_k3_min} {_k3_cycles}",
 )
 
+# --- R12: the disinfection cycle is held to its end ---------------------------
+from heatpump_optimizer import boost as _r12_boost  # noqa: E402
+from heatpump_optimizer import fault_hold as _r12_fault  # noqa: E402
+from heatpump_optimizer import pump_arbiter as _r12_arb  # noqa: E402
+from heatpump_optimizer.plan_step import plan_step_index as _r12_index  # noqa: E402
+from heatpump_optimizer.tank_top import SensorStep as _R12Step  # noqa: E402
+from plants import _R9F13_NOW as _R12_NOW, _r9f13_make as _r12_make  # noqa: E402
+
+R.section("R12: the disinfection cycle is held to its end")
+
+
+def _r12_loop(name, *, slow, leaky, cold):
+    """A closed loop on a one-state tank, the pump serving the arbiter's duty.
+
+    Returns (hours from the boost's start to the credit or None, share of those
+    minutes the pump made hot water, whether the plan booked space heating).
+    """
+    _dh_dt.freeze(_R12_NOW)
+    _hass, _entry, coord = _r12_make("r12_" + name, {
+        "dhw_enabled": True, "dhw_temp_entity": "sensor.tank", "dhw_free_disinfection_enabled": True})
+    hass = coord.hass
+    outdoor = -12.0 if cold else 14.0
+    hass.states.set("sensor.outdoor", FakeState(str(outdoor)))
+    hass.states.set("sensor.indoor", FakeState("20.0" if cold else "22.0"))
+    for row in coord._weather_forecast:
+        row["temperature"] = outdoor
+    guard = coord._legionella
+    seen = {"tank": 45.0, "hot": 0, "first": None, "space": False}
+
+    async def run():
+        hass.states.set("sensor.tank", FakeState("45.0"))
+        guard.counted_from = _R12_NOW - timedelta(days=8)
+        for minute in range(300):
+            now = _R12_NOW + timedelta(minutes=minute)
+            _dh_dt.freeze(now)
+            hass.states.set("sensor.tank", FakeState(f"{seen['tank']:.1f}"))
+            if minute % 28 == 0:
+                await coord._async_update_data()
+                seen["space"] = seen["space"] or max(coord._optimization_result.power_schedule) > 0.1
+            else:
+                await guard.async_sample()
+            if guard.last_cycle is not None:
+                return (minute - seen["first"]) / 60.0, seen["hot"] / max(minute - seen["first"], 1)
+            duty = _r12_arb._step_duty(coord, coord.arbiter_inputs(), now)
+            if guard.boost_active and seen["first"] is None:
+                seen["first"] = minute
+            on = duty in ("dhw", "both")
+            if duty == "both":
+                plan = coord._optimization_result
+                i = _r12_index(plan, now)
+                water, space = float(plan.dhw_power_schedule[i]), float(plan.power_schedule[i])
+                on = (now.minute % 15) < 15 * water / max(water + space, 1e-6)
+            rate = (15.0 if slow and seen["tank"] >= 50 else 40.0) / 60.0
+            if on:
+                seen["hot"] += 1
+                seen["tank"] = min(63.0, seen["tank"] + rate)
+            seen["tank"] -= (1.0 if leaky else 0.2) / 60.0
+        return None, 0.0
+
+    try:
+        hours, share = _asyncio.run(run())
+    finally:
+        _dh_dt.freeze(None)
+    return hours, share, seen["space"]
+
+
+for _r12_name, _r12_row in (
+    ("slow top, 1 K/h loss and space heating together", dict(slow=True, leaky=True, cold=True)),
+    ("a slow top alone", dict(slow=True, leaky=False, cold=False)),
+    ("1 K/h loss alone", dict(slow=False, leaky=True, cold=False)),
+    ("space heating wanting the pump alone", dict(slow=False, leaky=False, cold=True)),
+):
+    _r12_hours, _r12_share, _r12_space = _r12_loop(_r12_name[:6].replace(" ", "_"), **_r12_row)
+    R.check(
+        f"R12: closed loop, {_r12_name}: the cycle is confirmed within 1.5 h and the pump stays on hot water",
+        _r12_hours is not None and _r12_hours <= 1.5 and _r12_share >= 0.95
+        and (_r12_space or not _r12_row["cold"]),
+        f"hours={_r12_hours} hot_share={_r12_share:.2f} space={_r12_space}",
+    )
+
+_R12_T0 = datetime(2026, 3, 2, 12, 0, tzinfo=UTC)
+
+
+class _R12Rig:
+    """A guard on a fake bus, a frozen clock and a settable plan, interrupt and tank."""
+
+    def __init__(self, entry_id, hass=None, config=None):
+        self.hass = hass or FakeHass()
+        self.action = {"dhw_reason": _DH_LEG}
+        self.why = None
+        self.tank = 50.0
+        self.params = ThermalParameters(dhw_enabled=True, dhw_legionella_enabled=True,
+                                        dhw_legionella_temp=60.0, dhw_setpoint=52.0)
+        self.service = _DhService()
+        self.config = {"dhw_temp_entity": "sensor.tank", **(config or {})}
+        self.guard = _dh_leg_mod.LegionellaGuard(
+            self.hass, entry_id, lambda: self.params, self.config, action=lambda: self.action,
+            disinfect=_dh_dis.DisinfectionSwitch(self.config, self.service, self.service.read_state),
+            dhw_blocked=lambda: False, interrupted=lambda since: self.why, read_tank=lambda: self.tank)
+
+    def at(self, hours, temp=None, reason=None):
+        """One follow at ``hours`` from T0, the plan having moved on unless ``reason``."""
+        _dh_dt.freeze(_R12_T0 + timedelta(hours=hours))
+        self.action = {"dhw_reason": reason or "idle"}
+        _asyncio.run(self.guard.async_track_cycle(temp))
+
+    def start(self, temp=50.0):
+        self.at(0.0, temp, _DH_LEG)
+        return self
+
+    def notice(self, issue="dhw_legionella_unreachable"):
+        found = [i[2] for i in getattr(self.hass, "issues", []) if i[1] == issue]
+        return found[0]["translation_key"] if found else None
+
+
+def _r12_causes():
+    out = {}
+    rig = _R12Rig("r12_bound").start()
+    for h in range(1, 12):
+        rig.at(h - 0.0, 50.0 + h * 0.5)
+    rig.at(11.99, 56.0)
+    out["held to the bound"] = rig.guard.holding
+    rig.at(12.01, 56.5)
+    out["bound"] = (rig.notice(), rig.guard.attempt is not None)
+    rig = _R12Rig("r12_stopped").start()
+    rig.at(0.5, 55.0)
+    rig.at(2.0, 55.0)
+    out["stalled duty"] = (rig.guard.stalled, rig.guard.cycle_duty)
+    rig.at(12.01, 55.0)
+    out["stopped"] = (rig.notice(), rig.guard.attempt is not None)
+    rig = _R12Rig("r12_moved").start()
+    rig.why = "cut_off"
+    rig.at(0.5, 53.0)
+    out["moved"] = (rig.notice(), rig.guard.attempt, rig.guard.boost_active)
+    rig = _R12Rig("r12_hand").start()
+    rig.why = "hand"
+    rig.at(0.5, 53.0)
+    out["hand"] = (rig.notice(), rig.guard.attempt is not None, rig.guard.refused)
+    rig.why = None
+    out["hand gone"] = rig.guard.refused
+    rig = _R12Rig("r12_programme", config={_DH_ENTITY: _DH_SWITCH}).start()
+    for state in ("on", "off"):
+        rig.service.states[_DH_SWITCH] = state
+        _asyncio.run(rig.guard.async_observe(53.0, _DhReader(rig.service)))
+    rig.at(12.01, 53.0)
+    out["programme_off"] = (rig.notice(), rig.service.calls)
+    return out
+
+
+try:
+    _r12_c = _r12_causes()
+finally:
+    _dh_dt.freeze(None)
+_R12_KEY = "dhw_legionella_unreachable_"
+for _r12_name, _r12_want in (
+    ("held to the bound", True),
+    ("bound", (_R12_KEY + "bound", True)),
+    ("stalled duty", (True, "both")),
+    ("stopped", (_R12_KEY + "stopped", True)),
+    ("moved", (_R12_KEY + "moved", None, False)),
+    ("hand", (None, True, True)),
+    ("hand gone", False),
+    ("programme_off", (_R12_KEY + "programme_off", [])),
+):
+    R.check(f"R12: closing cause, {_r12_name}", _r12_c[_r12_name] == _r12_want, f"{_r12_c[_r12_name]}")
+
+
+def _r12_restart(after_h):
+    hass = FakeHass()
+    first = _R12Rig(f"r12_restart_{after_h}", hass, {"dhw_free_disinfection_enabled": True})
+    _dh_dt.freeze(_R12_T0)
+    _asyncio.run(first.guard.async_load())
+    first.start()
+    for minute in (10, 20):
+        _dh_dt.freeze(_R12_T0 + timedelta(minutes=minute))
+        first.tank = 59.8
+        _asyncio.run(first.guard.async_sample())
+    _dh_dt.freeze(_R12_T0 + timedelta(hours=after_h))
+    second = _R12Rig(f"r12_restart_{after_h}", hass, first.config)
+    _asyncio.run(second.guard.async_load())
+    return second.guard.boost_active, second.guard.holding, second.guard.boost_peak, second.guard.hold_minutes
+
+
+try:
+    _r12_in, _r12_out = _r12_restart(0.5), _r12_restart(13.0)
+finally:
+    _dh_dt.freeze(None)
+R.check("R12: a restart mid-hold resumes the boost, its peak and the held minutes",
+        _r12_in == (True, True, 59.8, 10.0), f"{_r12_in}")
+R.check("R12: a restart past the bound drops the boost",
+        _r12_out[:3] == (False, False, None), f"{_r12_out}")
+
+
+def _r12_interrupts():
+    _dh_dt.freeze(_R12_T0)
+    coord = _dh_coord()
+    held = _r12_boost.held_for(coord)
+    signals = PumpSignals()
+    begun = _R12_T0 - timedelta(minutes=5)
+
+    def why(action=None, pump=signals):
+        return _r12_arb.cycle_interrupt(coord, begun, action or {}, pump)
+
+    out = {"none": why()}
+    out["manual plan without hot water"] = why({"dhw_reason": "manual_plan", "dhw_power": 0.0})
+    out["manual plan with hot water"] = why({"dhw_reason": "manual_plan", "dhw_power": 1.0})
+    out["pump mode makes no hot water"] = why(pump=_dh_a.__class__(mode=_dh_pm.ModeCapability(
+        key="heating", label="Heating", space_heat=True, dhw=False), mode_observed=True, mode_owned=False))
+    held.blocked["dhw"] = _R12_T0 + timedelta(hours=1)
+    held.block_length["dhw"] = timedelta(hours=1)
+    out["block set after the start"] = why()
+    held.block_length["dhw"] = timedelta(hours=2)
+    out["block set before the start"] = why()
+    held.blocked.clear()
+    real = _r12_fault.held
+    _r12_fault.held = lambda entry: True
+    try:
+        out["fault hold"] = why()
+    finally:
+        _r12_fault.held = real
+    for key, name in (("quiet_off_windows", "off window"), ("quiet_silent_windows", "silent window")):
+        with_config(coord, {key: "00:00-23:45"})
+        out[name] = why()
+        with_config(coord, {key: ""})
+    coord._mode = "comfort"
+    out["comfort mode"] = why()
+    return out
+
+
+try:
+    _r12_i = _r12_interrupts()
+finally:
+    _dh_dt.freeze(None)
+R.check(
+    "R12: each interrupt of a cycle, and the ones that are none",
+    _r12_i == {
+        "none": None, "manual plan without hot water": "hand", "manual plan with hot water": None,
+        "pump mode makes no hot water": "cut_off", "block set after the start": "hand",
+        "block set before the start": None, "fault hold": "cut_off", "off window": "cut_off",
+        "silent window": None, "comfort mode": "hand"},
+    f"{_r12_i}",
+)
+
+
+def _r12_steps(readings):
+    step = _R12Step()
+    for value in readings:
+        step.observe(value)
+    return step.step_c
+
+
+_r12_true = [54.2, 55.7, 56.9, 58.4]
+_r12_s = (_r12_steps([round(t) for t in _r12_true]), _r12_steps([int(t) for t in _r12_true]), _r12_steps(_r12_true))
+R.check("R12: a sensor that rounds or cuts to whole degrees has a 1 K step, one with decimals none",
+        _r12_s == (1.0, 1.0, 0.0), f"{_r12_s}")
+_r12_head = []
+for _r12_free in (True, False):
+    _r12_rig = _R12Rig(f"r12_head_{_r12_free}", config={"dhw_free_disinfection_enabled": _r12_free})
+    for _r12_v in (55.0, 56.0, 57.0):
+        _r12_rig.tank = _r12_v
+        _asyncio.run(_r12_rig.guard.async_sample())
+    _r12_head.append(_dh_replace(_r12_rig.params, dhw_cycle_headroom_c=_r12_rig.guard.headroom_c).dhw_cycle_temp)
+R.check("R12: free disinfection aims a cycle one step above the target on a whole-degree sensor",
+        _r12_head == [61.0, 60.0], f"{_r12_head}")
+
+
+def _r12_load(record, entry_id):
+    rig = _R12Rig(entry_id)
+    if record is not None:
+        _asyncio.run(rig.guard.store.async_save(record))
+    _asyncio.run(rig.guard.async_load())
+    return rig.guard
+
+
+_dh_dt.freeze(_R12_T0)
+try:
+    _r12_old = (_R12_T0 - timedelta(days=3)).isoformat()
+    _r12_new = _r12_load(None, "r12_fresh")
+    _r12_legacy = _r12_load({"last_cycle": _r12_old}, "r12_legacy")
+    _r12_conf = _r12_load({"last_cycle": _r12_old, "confirmed": True}, "r12_confirmed")
+finally:
+    _dh_dt.freeze(None)
+R.check("R12: a fresh install counts from now and confirms nothing",
+        _r12_new.last_cycle is None and _r12_new.counted_from == _R12_T0, f"{_r12_new.last_cycle} {_r12_new.counted_from}")
+R.check("R12: a record without confirmation is where the countdown runs from, not a completion; a confirmed one is",
+        _r12_legacy.last_cycle is None and _r12_legacy.anchor.isoformat() == _r12_old
+        and _r12_conf.last_cycle.isoformat() == _r12_old, f"{_r12_legacy.last_cycle} {_r12_conf.last_cycle}")
+
+
+def _r12_overdue():
+    hass, calls = FakeHass(), []
+    ir = _dh_leg_mod.ir
+    real = ir.async_create_issue, ir.async_delete_issue
+    ir.async_create_issue = lambda h, d, i, **k: calls.append(("raise", k["translation_key"]))
+    ir.async_delete_issue = lambda h, d, i: calls.append(("clear", i))
+
+    def check(guard, days):
+        calls.clear()
+        _dh_dt.freeze(_R12_T0 + timedelta(days=days))
+        _asyncio.run(guard.async_observe(None, _DhReader(_DhService())))
+        return [c[0] for c in calls if "overdue" in c[1]], [c[1] for c in calls if "overdue" in c[1]]
+
+    try:
+        first = _R12Rig("r12_overdue", hass).guard
+        _dh_dt.freeze(_R12_T0)
+        _asyncio.run(first.async_load())
+        one = check(first, 8)
+        second = _R12Rig("r12_overdue", hass).guard
+        _asyncio.run(second.async_load())
+        restart = check(second, 8.5)
+        again = check(second, 15)
+    finally:
+        ir.async_create_issue, ir.async_delete_issue = real
+        _dh_dt.freeze(None)
+    return one, restart, again
+
+
+_r12_o = _r12_overdue()
+R.check("R12: the overdue notice says never confirmed, is not cleared by a restart, and returns after a further interval",
+        _r12_o[0][0] == ["clear", "raise"] and _r12_o[0][1][1] == "dhw_legionella_overdue_never"
+        and _r12_o[1][0] == ["raise"] and _r12_o[2][0] == ["clear", "raise"], f"{_r12_o}")
+
+
+def _r12_due(learned, running=False, hours_since=200.0):
+    planner = _sc_planner()
+    params = ThermalParameters(dhw_enabled=True, dhw_legionella_enabled=True, dhw_legionella_temp=60.0,
+                               dhw_top_climb_c_per_h=learned)
+    horizon = SimpleNamespace(
+        initial_state=ThermalState(dhw_temperature=45.0, dhw_hours_since_legionella=hours_since,
+                                   dhw_cycle_running=running),
+        n_steps=96, dt=0.25, outdoor_temps=np.zeros(96), humidity=None)
+    return planner._dhw_legionella_due(
+        horizon, params=params, hours_mod=np.arange(96) * 0.25, draw_rates=np.zeros(96),
+        ready_temps=np.zeros(96), p_dhw_run=3.0, dhw_prices=np.where(np.arange(96) == 90, 0.1, 2.0))[2]
+
+
+def _r12_reach(learned):
+    ramp = np.arange(45.0, 45.0 + 97 * 2.0, 2.0)
+    return _sc_dp._top_climb_reach_step(ramp, 60.0, 0.25, learned, 7, None)
+
+
+_r12_reaches = (_r12_reach(8.0), _r12_reach(100.0), _r12_reach(2.0), _r12_reach(None))
+R.check("R12: a learned climb at or above the full rate keeps the reach step, a slower one moves it later",
+        _r12_reaches[0] == _r12_reaches[1] == 7 and _r12_reaches[2] > _r12_reaches[3] > 7, f"{_r12_reaches}")
+_r12_d = (_r12_due(None, hours_since=100.0), _r12_due(None, running=True, hours_since=100.0))
+R.check("R12: a running cycle is placed at the earliest reachable step, its deadline outside the horizon or not",
+        _r12_d[0] is None and _r12_d[1] is not None and _r12_d[1] < 90, f"{_r12_d}")
+
+
+def _r12_arbiter():
+    _dh_dt.freeze(_R12_T0)
+    coord = _dh_coord()
+    now = _R12_T0
+    held = _r12_boost.held_for(coord)
+    inp = _dh_replace(coord.arbiter_inputs(), cycle_duty="dhw")
+    out = [_r12_arb._planned_duty(coord, inp, now), _r12_arb.step_supply(inp, held, now)]
+    held.until["space"] = now + timedelta(hours=1)
+    out.append(_r12_arb._planned_duty(coord, inp, now))
+    due = SimpleNamespace(data={"dhw_legionella_due_in_hours": 1.0})
+    snap = SimpleNamespace(disinfecting=False, state=None, params=None)
+    out.append(_r12_boost._dhw_floor(due, snap, now))
+    out.append(_r12_boost._dhw_floor(due, SimpleNamespace(cycle_refused=True, **vars(snap)), now))
+    return out
+
+
+try:
+    _r12_a = _r12_arbiter()
+finally:
+    _dh_dt.freeze(None)
+R.check("R12: a held cycle is the duty on a stale plan, shares with a space boost, and a refused one releases no block",
+        _r12_a == ["dhw", True, "both", _r12_boost.RELEASE_LEGIONELLA, None], f"{_r12_a}")
+
+
+def _r12_watch():
+    rig = _R12Rig("r12_watch")
+    ticks, followed, refreshed = [], [], []
+    real = _dh_leg_mod.async_track_time_interval
+    _dh_leg_mod.async_track_time_interval = lambda hass, tick, every: ticks.append(tick) or (lambda: None)
+
+    async def refresh():
+        refreshed.append(True)
+
+    async def run():
+        lock = _asyncio.Lock()
+        _dh_leg_mod.watch_tank(rig.hass, FakeEntry(), rig.guard, lambda: lock, refresh)
+        await rig.guard.async_track_cycle(50.0)
+        await ticks[0](None)
+        rig.why = "cut_off"
+        await ticks[0](None)
+        followed.append(rig.guard.boost_active)
+
+    try:
+        _dh_dt.freeze(_R12_T0)
+        _asyncio.run(run())
+    finally:
+        _dh_leg_mod.async_track_time_interval = real
+        _dh_dt.freeze(None)
+    return len(ticks), followed, len(refreshed)
+
+
+_r12_w = _r12_watch()
+R.check("R12: the minute reading follows a cycle that stopped being held and asks one refresh",
+        _r12_w == (1, [False], 1), f"{_r12_w}")
+
 sys.exit(R.close("FEATURE CHECKS (DHW SEAM)"))
