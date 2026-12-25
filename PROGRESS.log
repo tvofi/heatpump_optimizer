@@ -1,3 +1,4 @@
 1798206045 INIT r12-ciproxy-emitter-rows8-2f3b91b2-first
 1798206052 HB alive
 1798206052 CKPT started proto/box.sh first (detached) at 2f3b91b2 snapshot 8aefdffa43ae
+1798206062 HB waits for done-emitter-first
