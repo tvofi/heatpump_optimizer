@@ -1,3 +1,4 @@
 1798182794 INIT r12-ciproxy-muts-cycle-mean-draw-a038757e
 1798182798 HB alive
 1798182806 CKPT head a038757e checked out; BASE d04e95af (named by body, in head ancestry, no merge); mutation_table --max 0 started detached snapshot 93c62f16c3d5
+1798182905 CKPT RESULT published: ciproxy/muts-cycle-mean-draw-a038757e VERDICT FAIL (1450 vs 1440, 11 added) snapshot be101b7d7ac3
