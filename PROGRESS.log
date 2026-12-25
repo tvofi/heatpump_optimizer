@@ -11,3 +11,4 @@
 1798240698 HB waits for done-ciproxy-batchf-65b93716-claims-four
 1798240970 HB waits for done-ciproxy-batchf-65b93716-claims-four
 1798241068 CKPT batchf: non-zero rc: entities.py rc=-9 (killed, OOM); card_drift.mjs rc=1; VERDICT FAIL; reading RESULT.md snapshot 168d9c7627f0
+1798241080 CKPT DONE batchf-65b93716-claims-four: VERDICT FAIL. rc!=0: entities.py rc=-9 (OOM-killed, 1418 s); card_drift.mjs rc=1 (plan payload /tmp/plandata-*.json missing, plan_view.py not in plan). Not a pass; no rerun, no claim (long job). snapshot eb663740a4da
