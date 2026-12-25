@@ -47,3 +47,5 @@
 02:12:59 tests/features_surface.py: this box's own unchanged run is needed for custom_components/heatpump_optimizer/dhw_charges.py:161 CMP_BOUND
 02:13:07 KILLED custom_components/heatpump_optimizer/dhw_charges.py:161 CMP_BOUND by tests/features_surface.py (107s): a 4 kW pump's hot-water run is at or over its floor at every minimum, so the commit never gives up on it; the run is 0.8 of nameplate or the minimum, whichever 
 02:13:52 KILLED custom_components/heatpump_optimizer/fabric_learning.py:109 GUARD_OFF by tests/features_surface.py (116s): 7-day house scale folds inside the null arm's band of truth while release-removed folds below it
+02:14:32 KILLED custom_components/heatpump_optimizer/scenario_offer.py:621 GUARD_OFF by tests/features_surface.py (118s): a backfill on a disabled install writes, saves and refreshes nothing
+02:14:48 unchanged tests/features_surface.py: rc=0 failed=0 109s
