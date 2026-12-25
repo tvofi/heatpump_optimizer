@@ -1,2 +1,3 @@
 1798163910 INIT r12-ciproxy-pinfast-c-5ea352d5-f4
 1798164726 CKPT pinfast batch C shard 4/7 running snapshot 0bca30aea875
+1798164820 CKPT DONE ciproxy/pinfast-c-5ea352d5-f4 at 799f70f90d2f9a0747d30965869b333749cdd607: VERDICT INCOMPLETE, 16 killed, 3 open (expected second box), pins written snapshot a46097ae263b
