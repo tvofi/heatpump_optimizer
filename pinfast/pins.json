@@ -54,6 +54,11 @@
     "old": "    return was_open or under_way or tank_c is None or start_below_c is None or tank_c < start_below_c",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/dhw_start.py:without_run CMP_BOUND f1e859ab": {
+    "killed_by": "tests/features_plan.py",
+    "old": "    end = next((k for k in range(i, len(dhw)) if not dhw[k] > 0.0), len(dhw))",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`end = next((k for k in range(i, len(dhw)) if not dhw[k] >= 0.0), len(dhw))`) took tests/features_plan.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
   "custom_components/heatpump_optimizer/dhw_start.py:without_run RETURN_DEL 0b78dd75": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return [*dhw[:i], *([0.0] * (end - i)), *dhw[end:]]",
