@@ -1,189 +1,3 @@
-  ok    COP-SOURCE-CARD: null control: the nameplate law's rows carry no map words, and an unknown basis reads as the nameplate
-  ok    COP-SOURCE-CARD: learning off leaves no COP row under Still learning; a waiting sensor keeps it (null)
-  ok    UX-HEALTH G: Show opens this entry's entity table, disabled entities included
-  ok    UX-HEALTH G: Download diagnostics fetches the entry's endpoint (200)
-  ok    UX-HEALTH G: a 200 saves the file through navigateTo's download mode
-  ok    UX-HEALTH G: Download diagnostics fetches the entry's endpoint (403)
-  ok    UX-HEALTH G: a refused fetch falls back to the entry page
-  ok    UX-HEALTH G: navigateTo's download mode saves through an anchor and pushes no route
-  ok    UX-HEALTH H: the collection status is asked of debug_collect with a response, for this entry
-  ok    UX-HEALTH H: a finished collection reads finished with its records
-  ok    UX-HEALTH H: the first Start on a finished collection only says it would discard it
-  ok    UX-HEALTH H: the second Start starts it
-  ok    UX-HEALTH H: a status flat at the top level reads off, never finished
-  ok    UX-HEALTH H: a status without the response wrapper reads off, never finished
-  ok    UX-HEALTH H: a status keyed by another entry reads off, never finished
-  ok    UX-HEALTH H: an active collection shows no Start
-  ok    admin gate: non-admin health page still renders its inputs
-  ok    admin gate: non-admin health page never calls debug_collect and draws no debug row
-  ok    admin gate: admin health page still renders its inputs
-  ok    admin gate: admin health page asks debug_collect and draws the debug row
-  ok    placeLabel names a known place and keeps an unknown id as itself
-  ok    P08/P41: the Configure chip of a place with no options page names the place, never undefined
-  ok    the plan tab still renders beside Health
-  ok    the setup tab still renders beside Health
-  ok    the savings tab still renders beside Health
-  ok    the advisor tab still renders beside Health
-  ok    the census records through the navigation surface the card loaded against
-  ok    haLink builds the three deep links Home Assistant routes
-  ok    haLink refuses an unknown kind and an entity link with no entity
-  ok    haLink without a resolved entry falls back to the domain, never a guessed entry
-  ok    the act set the census declares is the one the card's source dispatches
-  ok    the census pressed every act branch the card can dispatch
-  ok    the event arm has a literal type to allow, so it measures something
-  ok    no primitive this census does not instrument is reached for on a page or a press
-  ok    the census reached every navigateTo and openHaLink mention
-  ok    the census drove a listener from every addEventListener site in the card
-  ok    the card wires no handler outside addEventListener
-  ok    no press throws
-  ok    every link the census records from a press is one haLink builds for this entry
-  ok    every PENDING row still names a button that makes its unconverted navigation
-  ok    openSetupSlot opens the slot's picker, focused only from the keyboard
-  ok    openSetupSlot renders the page it opens
-  ok    openHaLink asks the registry for its own plan sensor and links this entry
-  ok    openHaLink falls back to the whole integration when the registry refuses
-  ok    why-now: a row per known driver, with its mark and signed share, in the published order
-  ok    why-now: the block and each row carry the plain-words metric as their hover
-  ok    why-now: each row names its direction in words: toward running, toward idle, no effect now
-  ok    why-now: a room_lift driver renders its own row with its label and explanation; null control, the five-driver feed names no room lift
-  ok    why-now: no why_now attribute renders the no-data line and no rows
-  ok    why-now: every driver neutral renders the one all-neutral line
-  ok    why-now: Swedish words, hover and percent spacing
-  ok    why-now: German words, hover and percent spacing
-  ok    why-now: every en string has its twin in every card language, and every driver code has a label and an explanation
-  ok    collapse: both folds render a header button, collapsed by default
-  ok    collapse: a folded section renders no body
-  ok    collapse: the narrative summary is the rows' kWh and cost total, visible while folded
-  ok    collapse: the why-now summary is its strongest driver, visible while folded
-  ok    collapse: a click opens its own fold and only that one
-  ok    collapse: the toggle does not reach the card's open-on-click
-  ok    collapse: focus returns to the rebuilt header
-  ok    collapse: the why-now fold opens to its rows
-  ok    collapse: a second click folds it again
-  ok    collapse: a hass refresh rebuilds the card and keeps each fold as it was
-  ok    collapse: focus returns to the dialog's copy of the pressed header
-  ok    collapse: the doubly rendered headline mints no id and no aria-controls
-  ok    collapse: the folds sit after the savings figure and before the chart
-  ok    collapse: a rule under the last fold closes the headline off from the chart
-  ok    collapse: the fold summary wraps and never ellipsises
-  ok    collapse: the folded card keeps the visibility the dialog's chips last saved
-  ok    collapse: unpaired lines summarise as the first line; no why_now as the no-data line
-  ok    collapse: the folded card renders no series chip and no legend
-  ok    collapse: the expanded dialog carries the chips and the legend
-  ok    collapse: every fold string has its twin in en, sv and de
-  ok    collapse: the headers speak the card language
-  ok    user text: every setup.page_* and advisor.step_* names the options flow's own menu path, in every card language
-  ok    user text: the COP refusal reasons quote COP_TRACKING_ERROR_GATE and the modelled-COP floor, in every card language
-  ok    user text: the invalid-window error names no channel, in every card language
-  ok    user text: Save and Simulate both refuse an invalid quiet window with the channel-neutral error
-  ok    user text: the refit row states the band_percent the refit publishes, in every card language
-  ok    user text: an opt-in advisor whose sensor is off by default says to enable it, in every card language
-  ok    failure text: a translated Home Assistant exception reads in the viewer's language
-  ok    failure text: a rejection with no translation key, or one localize cannot resolve, keeps its message
-  ok    failure text: a layout save failing under sv shows the sv exception and no en.json text
-  ok    failure text: a language switch asks for that language's exceptions once more
-  ok    history: a card panned daily for 30 days holds no more than the 48 h span's chunks, and its rows plateau
-  ok    history: the bound drops nothing the window can show -- every overlay point and the mode at its left edge match an unpruned source
-  ok    R12-S4 duty: the card's table is the backend's, word for word
-  ok    R12-S4 duty: the payload carries the backend's words for all four duties
-  ok    R12-S4 duty: 'hotwater' (dhw), with a diverter
-  ok    R12-S4 duty: 'hotwater' (dhw), without a diverter
-  ok    R12-S4 duty: ' HOTWATER ' (dhw), with a diverter
-  ok    R12-S4 duty: ' HOTWATER ' (dhw), without a diverter
-  ok    R12-S4 duty: 'h_o_t_w_a_t_e_r' (dhw), with a diverter
-  ok    R12-S4 duty: 'h_o_t_w_a_t_e_r' (dhw), without a diverter
-  ok    R12-S4 duty: 'h-o-t-w-a-t-e-r' (dhw), with a diverter
-  ok    R12-S4 duty: 'h-o-t-w-a-t-e-r' (dhw), without a diverter
-  ok    R12-S4 duty: 'dhw' (dhw), with a diverter
-  ok    R12-S4 duty: 'dhw' (dhw), without a diverter
-  ok    R12-S4 duty: ' DHW ' (dhw), with a diverter
-  ok    R12-S4 duty: ' DHW ' (dhw), without a diverter
-  ok    R12-S4 duty: 'd_h_w' (dhw), with a diverter
-  ok    R12-S4 duty: 'd_h_w' (dhw), without a diverter
-  ok    R12-S4 duty: 'd-h-w' (dhw), with a diverter
-  ok    R12-S4 duty: 'd-h-w' (dhw), without a diverter
-  ok    R12-S4 duty: 'domestichotwater' (dhw), with a diverter
-  ok    R12-S4 duty: 'domestichotwater' (dhw), without a diverter
-  ok    R12-S4 duty: ' DOMESTICHOTWATER ' (dhw), with a diverter
-  ok    R12-S4 duty: ' DOMESTICHOTWATER ' (dhw), without a diverter
-  ok    R12-S4 duty: 'd_o_m_e_s_t_i_c_h_o_t_w_a_t_e_r' (dhw), with a diverter
-  ok    R12-S4 duty: 'd_o_m_e_s_t_i_c_h_o_t_w_a_t_e_r' (dhw), without a diverter
-  ok    R12-S4 duty: 'd-o-m-e-s-t-i-c-h-o-t-w-a-t-e-r' (dhw), with a diverter
-  ok    R12-S4 duty: 'd-o-m-e-s-t-i-c-h-o-t-w-a-t-e-r' (dhw), without a diverter
-  ok    R12-S4 duty: 'waterheating' (dhw), with a diverter
-  ok    R12-S4 duty: 'waterheating' (dhw), without a diverter
-  ok    R12-S4 duty: ' WATERHEATING ' (dhw), with a diverter
-  ok    R12-S4 duty: ' WATERHEATING ' (dhw), without a diverter
-  ok    R12-S4 duty: 'w_a_t_e_r_h_e_a_t_i_n_g' (dhw), with a diverter
-  ok    R12-S4 duty: 'w_a_t_e_r_h_e_a_t_i_n_g' (dhw), without a diverter
-  ok    R12-S4 duty: 'w-a-t-e-r-h-e-a-t-i-n-g' (dhw), with a diverter
-  ok    R12-S4 duty: 'w-a-t-e-r-h-e-a-t-i-n-g' (dhw), without a diverter
-  ok    R12-S4 duty: 'heating' (space), with a diverter
-  ok    R12-S4 duty: 'heating' (space), without a diverter
-  ok    R12-S4 duty: ' HEATING ' (space), with a diverter
-  ok    R12-S4 duty: ' HEATING ' (space), without a diverter
-  ok    R12-S4 duty: 'h_e_a_t_i_n_g' (space), with a diverter
-  ok    R12-S4 duty: 'h_e_a_t_i_n_g' (space), without a diverter
-  ok    R12-S4 duty: 'h-e-a-t-i-n-g' (space), with a diverter
-  ok    R12-S4 duty: 'h-e-a-t-i-n-g' (space), without a diverter
-  ok    R12-S4 duty: 'spaceheating' (space), with a diverter
-  ok    R12-S4 duty: 'spaceheating' (space), without a diverter
-  ok    R12-S4 duty: ' SPACEHEATING ' (space), with a diverter
-  ok    R12-S4 duty: ' SPACEHEATING ' (space), without a diverter
-  ok    R12-S4 duty: 's_p_a_c_e_h_e_a_t_i_n_g' (space), with a diverter
-  ok    R12-S4 duty: 's_p_a_c_e_h_e_a_t_i_n_g' (space), without a diverter
-  ok    R12-S4 duty: 's-p-a-c-e-h-e-a-t-i-n-g' (space), with a diverter
-  ok    R12-S4 duty: 's-p-a-c-e-h-e-a-t-i-n-g' (space), without a diverter
-  ok    R12-S4 duty: 'heat' (space), with a diverter
-  ok    R12-S4 duty: 'heat' (space), without a diverter
-  ok    R12-S4 duty: ' HEAT ' (space), with a diverter
-  ok    R12-S4 duty: ' HEAT ' (space), without a diverter
-  ok    R12-S4 duty: 'h_e_a_t' (space), with a diverter
-  ok    R12-S4 duty: 'h_e_a_t' (space), without a diverter
-  ok    R12-S4 duty: 'h-e-a-t' (space), with a diverter
-  ok    R12-S4 duty: 'h-e-a-t' (space), without a diverter
-  ok    R12-S4 duty: 'defrost' (defrost), with a diverter
-  ok    R12-S4 duty: 'defrost' (defrost), without a diverter
-  ok    R12-S4 duty: ' DEFROST ' (defrost), with a diverter
-  ok    R12-S4 duty: ' DEFROST ' (defrost), without a diverter
-  ok    R12-S4 duty: 'd_e_f_r_o_s_t' (defrost), with a diverter
-  ok    R12-S4 duty: 'd_e_f_r_o_s_t' (defrost), without a diverter
-  ok    R12-S4 duty: 'd-e-f-r-o-s-t' (defrost), with a diverter
-  ok    R12-S4 duty: 'd-e-f-r-o-s-t' (defrost), without a diverter
-  ok    R12-S4 duty: 'defrosting' (defrost), with a diverter
-  ok    R12-S4 duty: 'defrosting' (defrost), without a diverter
-  ok    R12-S4 duty: ' DEFROSTING ' (defrost), with a diverter
-  ok    R12-S4 duty: ' DEFROSTING ' (defrost), without a diverter
-  ok    R12-S4 duty: 'd_e_f_r_o_s_t_i_n_g' (defrost), with a diverter
-  ok    R12-S4 duty: 'd_e_f_r_o_s_t_i_n_g' (defrost), without a diverter
-  ok    R12-S4 duty: 'd-e-f-r-o-s-t-i-n-g' (defrost), with a diverter
-  ok    R12-S4 duty: 'd-e-f-r-o-s-t-i-n-g' (defrost), without a diverter
-  ok    R12-S4 duty: 'idle' (idle), with a diverter
-  ok    R12-S4 duty: 'idle' (idle), without a diverter
-  ok    R12-S4 duty: ' IDLE ' (idle), with a diverter
-  ok    R12-S4 duty: ' IDLE ' (idle), without a diverter
-  ok    R12-S4 duty: 'i_d_l_e' (idle), with a diverter
-  ok    R12-S4 duty: 'i_d_l_e' (idle), without a diverter
-  ok    R12-S4 duty: 'i-d-l-e' (idle), with a diverter
-  ok    R12-S4 duty: 'i-d-l-e' (idle), without a diverter
-  ok    R12-S4 duty: 'norequest' (idle), with a diverter
-  ok    R12-S4 duty: 'norequest' (idle), without a diverter
-  ok    R12-S4 duty: ' NOREQUEST ' (idle), with a diverter
-  ok    R12-S4 duty: ' NOREQUEST ' (idle), without a diverter
-  ok    R12-S4 duty: 'n_o_r_e_q_u_e_s_t' (idle), with a diverter
-  ok    R12-S4 duty: 'n_o_r_e_q_u_e_s_t' (idle), without a diverter
-  ok    R12-S4 duty: 'n-o-r-e-q-u-e-s-t' (idle), with a diverter
-  ok    R12-S4 duty: 'n-o-r-e-q-u-e-s-t' (idle), without a diverter
-  ok    R12-S4 duty: 'standby' (idle), with a diverter
-  ok    R12-S4 duty: 'standby' (idle), without a diverter
-  ok    R12-S4 duty: ' STANDBY ' (idle), with a diverter
-  ok    R12-S4 duty: ' STANDBY ' (idle), without a diverter
-  ok    R12-S4 duty: 's_t_a_n_d_b_y' (idle), with a diverter
-  ok    R12-S4 duty: 's_t_a_n_d_b_y' (idle), without a diverter
-  ok    R12-S4 duty: 's-t-a-n-d-b-y' (idle), with a diverter
-  ok    R12-S4 duty: 's-t-a-n-d-b-y' (idle), without a diverter
-  ok    R12-S4 duty: 'heating' is not charging the tank, whatever the plan says
-  ok    R12-S4 duty: 'heat' is not charging the tank, whatever the plan says
   ok    R12-S4 duty: 'space heating' is not charging the tank, whatever the plan says
   ok    R12-S4 duty: without a named duty the plan still says the tank charges
   ok    R12-S4 duty: the on/off switch off wins over 'dhw'
@@ -398,3 +212,189 @@
   ok    process view (a) golden: the owner cell's view in both themes
   ok    process view (a) null control: the colour of the open ways, and the legend's words for it, are all that moved in the drawing
   ok    process view (b2): the owner fixture's geometry equals its enumerated cell's, byte for byte
+  ok    process view (b1) locality: over 1024 cell pairs one part apart, every other box is identical or shifted by exactly the collapsed columns' width
+  ok    process view (b3): the geometry functions read no layout, entity or part id, and no number but 0, 1, 2 and 1/2
+  ok    process view r2: zero <text>-vs-pipe stroke (+2 px) collisions across all 972 cells
+  ok    process view r2: jacket DHW tank with wood_coil draws shell and NO internal coil
+  ok    process view r2: 3-way mixing_valve draws only a,ab,b triangles matching connected ports
+  ok    process view r2: non-diverter install with meter_leg=a reads flow_meter_entity as measured
+  ok    process view control (4): the view's CSS paints only --hpo tokens, its type, strokes, dashes and motion are the card's
+  ok    process view control (4): every cell's SVG paints the ramp only as the ramp, has one background and no grid, every text is a translated string, nothing but the dots animates
+  ok    process view control (4): 11 ramp samples per theme reach 3:1 against --hpo-surface
+  ok    process view vessels: a 750 L wood tank and a 750 L buffer tank draw at equal size; 500 L and 300 L do not
+  ok    process view vessels: over 1572 buffer, wood and hot-water tanks of 200 to 1000 L the drawn cylinder holds the same litres per unit, within pixel rounding
+  ok    process view vessels: below and above the bounds every tank stops at the same smallest and largest readable size
+  ok    process view vessels: an exchanger with no volume of its own draws at the smallest size without litres, and an unknown volume never breaks the drawing
+  ok    process view vessels: each tank carries its litres
+  ok    process view circulation pump: over 992 cells an unwatched pump runs, assumed, and draws running with flow; a watched or metered one keeps its reading
+  ok    process view circulation pump: the assumed house flow claims no heat output for a heat pump nobody reads
+  ok    process view ramp: no temperature between its two tokens fades to grey, as their straight blend does
+  ok    process view ramp: its ends are the two tokens
+  ok    process view ramp: the legend's stops are the ramp's own colours
+  ok    process view vessels: readings reach 4.5:1 on every temperature's tint in both themes
+  ok    process view CSS: every rule closes once
+  ok    process view valves: each port's body reaches the pipe it meets
+  ok    process view valves: a diverter on hot water fills its B way and one on heating its A way, each with the common AB
+  ok    process view valves: over every plant and state (27610 valves) a way is filled exactly when the pipe on it is drawn moving
+  ok    process view valves: every open way has its own pipe's colour, the pipe's neutral grey where no temperature reads, and a closed way none
+  ok    process view valves: a diverter never shows both legs open while its readings agree
+  ok    process view: no plant and state draws water backwards through the hot-water coil or a mixing valve's inlet
+  ok    process view valves precondition: the walk met every valve kind, at rest and open, a mixing valve on one inlet and on both
+  ok    process view valves: a diverter's open ways turn from the 30 °C pipe's colour to the 50 °C pipe's, and its closed way stays unfilled
+  ok    process view valves: a mixing valve shows each open way in its own pipe's colour
+  ok    process view valves: every colour a way can take is 3:1 or more against a closed way, in both themes
+  ok    process view valves: a mixing valve part-way has both inlets open, and one only within 0.01 kg/s of either end
+  ok    process view valves: a valve whose pumps give no reading is outlined and says no reading
+  ok    process view valves: a diverter whose heat pump has no sensor says not configured
+  ok    process view valves: a valve at rest says no flow
+  ok    process view valves: without a probe that places the mixing valve its open ways are marked assumed
+  ok    process view valves null control: with the probes read the same valve is not marked assumed
+  ok    process view valves: the legend and the drawing's spoken label name the open ways in six languages
+  ok    process view valves null control: a plant without a valve explains none
+  ok    process card: registered, and listed once in the card picker with a name, a description and a preview of its own
+  ok    process card: over 234 plants, readings, languages and themes it draws what the Setup tab's Process view draws
+  ok    process card null control: another state's drawing is not the Setup tab's
+  ok    process card: no buffer, two tanks, an external hot-water station, one and two zones, and cooling are each drawn
+  ok    process card: it holds the figures, the drawing, the temperature ramp, the balance strip, the legend and the BETA mark
+  ok    process card: no Setup | Process switch, no assistant, no plumbing answer and no control of any kind
+  ok    process card: show_stats false leaves out the figures and nothing else
+  ok    process card: the title is the configured one, none where it is empty, and Process where it is left out
+  ok    process card: the main card's Setup tab offers Setup | Process without the new card and with it on the same dashboard
+  ok    process card: Setup stays the tab's first page
+  ok    process card: each of its options is refused with the main card's words when malformed
+  ok    process card: the picker's config is accepted
+  ok    process card editor: title, the plan sensor and the strip of figures, labelled in six languages
+  ok    process card editor: it writes only what was chosen, under its own card type
+  ok    process card: the sections view gets a default within its own minimum and the 12 columns there are
+  ok    process card: it draws once, not again for a value it does not show or a plan published unchanged, and once for one that moved
+  ok    process card: without the integration it says the description is not published and which sensor it looked for
+  ok    process card: while Home Assistant starts it says so
+  ok    process card: an unavailable plan sensor is named
+  ok    process card: it draws the plant once the plan sensor arrives
+  ok    process card: one unavailable sensor leaves its own figure without a reading and the rest drawn
+  ok    process view KPI: COP now is omitted when Q is assumed, shown when Q is measured
+  ok    process view KPI: direct heat_pump_cop_entity displays COP now as measured even when Q is assumed
+  ok    process view KPI: Stored is omitted without the return probe, and sums the stores above it
+  ok    process view KPI: Stored adds the wood tank's heat to the buffer's
+  ok    process view KPI: a configured part whose probe is absent reads — and not configured, never a figure
+  ok    process view KPI: Hot water carries the published set-point
+  ok    process view meter leg: on the A leg the meter reads the A leg (~0, measured) while charging, B is estimated; on the common leg it measures the common
+  ok    process view cooling: over the 15 words of the mode table a cooling mode names the heat pump, lights the Cooling box and names the tile, and no other mode does
+  ok    process view cooling: the same readings with heat and with cool never draw the same picture, running, stopped or unread
+  ok    process view cooling: a mode nobody reads, or a word the mode table does not hold, is never called cooling
+  ok    process view cooling: with no cooling circuit drawn the status still says so
+  ok    process view cooling: a meter that counts cooling as negative shows its size, and without a meter the figure uses the measured drop
+  ok    process view cooling: hot-water charging in a cooling mode is drawn as heating, with the Cooling box at rest
+  ok    process view cooling: a signed meter as the only reading runs the pump, and its flow is calculated from the meter's size
+  ok    process view cooling: no COP is calculated from cooling
+  ok    process view words: every flow label the solver writes is a word in all six languages, and no program key is drawn
+  ok    process view silent sensors: every tile whose sensor is assigned and reads nothing stays and says no reading; an empty slot says not configured
+  ok    process view silent sensors: Stored says no reading when the return reads and the tanks do not
+  ok    process view heat pump: the figure on it is the Heat output tile's, and its electricity is named
+  ok    process view COP: none is calculated from heat at or below zero
+  ok    process view COP: over 720 states a missing COP is "no heat right now" only beside a heat figure at or below zero, and "idle" only beside a pump at rest with no heat shown
+  ok    process view pipes: only the cold mains is blue without a sensor
+  ok    process view vessels: the gauge shows the mean of the tank's two sensors
+  ok    process view vessels: the legend says between which volumes the scale holds
+  ok    process view pipes: a standing pipe has a thin outline in the equipment colour, a running one its casing
+  ok    process view scroll hint: it stands before the drawing
+  ok    process view switch: Setup is the default, and its page is the page without a plant plus the switch
+  ok    process view switch: Process draws the KPI strip and the plant
+  ok    process view switch: Process tab carries the BETA badge only when a plant is published
+  ok    (e) plumbing editor: joining the tanks redraws the plant as the stored answer will, before the save
+  ok    (e) plumbing editor: Save calls apply_topology with the stored layout and only the changed answer, then clears the edit
+  ok    (e) plumbing editor: the separate tank's exchanger, answered jacket, draws the jacket and saves dhw_exchanger
+  ok    (e) plumbing editor: moving the inlet to the joining pipe draws the inlet tee and saves pump_inlet
+  ok    (e) plumbing editor census: over 992 cells, the answers offered are exactly the layout's and the tank's, and an unedited plant is drawn as published
+  ok    (e) plumbing editor: an unanswered install shows separate tanks, the buffer-bottom inlet and the coil, each typical
+  ok    (e) plumbing editor: absent on a layout with no answer to give, and for a non-admin; the drawing is the admin's
+  ok    #4556 sp-setpoint accepts step='any' over 0..30 with stored 21.3
+  ok    #4426 setConfig rejects currency=5 quoting 'currency'
+  ok    #4426 setConfig rejects currency={} quoting 'currency'
+  ok    #4426 setConfig rejects currency=["EUR"] quoting 'currency'
+  ok    #4426 setConfig rejects currency=true quoting 'currency'
+  ok    #4426 setConfig rejects currency=null quoting 'currency'
+  ok    #4426 setConfig rejects currency="" quoting 'currency'
+  ok    #4426 setConfig rejects currency="   " quoting 'currency'
+  ok    #4426 setConfig rejects currency="EURO" quoting 'currency'
+  ok    #4426 setConfig rejects currency="123" quoting 'currency'
+  ok    #4426 setConfig rejects currency="€" quoting 'currency'
+  ok    #4426 setConfig accepts lowercase 'eur' and normalizes to 'EUR'
+  ok    #4426 errors.cfg_currency is translated and quotes 'currency' in all 6 languages
+  ok    #4418 wrong space_entity keeps all series and reports space_entity
+  ok    #4418 wrong dhw_entity keeps all series and reports dhw_entity
+  ok    #4418 wrong solar_entity keeps all series and reports solar_entity
+  ok    #4418 cross-kind plan sensor (dhw as space_entity) falls back and reports space_entity
+  ok    #4418 wrong entity with no replacement still names space_entity and id
+  ok    #4418 null control: valid config emits no entity mismatch warning
+  ok    #4418 editor space_entity narrows include_entities to matching plan_kind
+  ok    #4418 editor dhw_entity narrows include_entities to matching plan_kind
+  ok    #4418 editor solar_entity narrows include_entities to matching plan_kind
+  ok    #4528 valve advisor converts 64.4 °F to 18 °C (diff 0.5 kept)
+  ok    #4528 valve advisor converts 68 °F to 20 °C (diff 0.5 kept)
+  ok    #4528 valve advisor converts 71.6 °F to 22 °C (diff 0.5 kept)
+  ok    #4528 valve advisor converts 75.2 °F to 24 °C (diff 0.5 kept)
+  ok    #4528 valve advisor converts 293.15 K to 20 °C
+  ok    #4528 dhw advisor in °F (125.6 °F == 52 °C) produces no row
+  ok    #4528 dhw advisor in °F (131 °F -> 55 °C) interpolates and writes °C
+  ok    R12 #4414: laneSpecs reuse seriesPaint tokens for dhw_slots and space_slots
+  ok    R12 #4414: WOOD_LANE_COLOR uses CARD_TOKENS --hpo-wood with light and dark entries
+  ok    R12 #4414: all lane slots at 0.85 opacity clear 3:1 against --hpo-plot in both themes
+  ok    R12 #4415: SCENARIO_SAVINGS_CSS uses --hpo-* tokens without --primary-color, #fff or literal rgba banner
+  ok    R12 #4415: scenario active chip fallback pair clears 4.5:1 in both themes
+  ok    R12 #4415: _savingsPageHtml themes SCENARIO_SAVINGS_CSS fallbacks for dark mode
+  ok    R12 #4419: VALUE_LABEL_CLEAR_EM is at least 1.25 em
+  ok    R12 #4420: SETUP_CHIP_LINE >= 14 and SETUP_CHIP_H >= 34
+  ok    R12 #4420: rendered setup-chip-page clears setup-chip-label by at least 14 units and SETUP_CHIP_LINE
+  ok    R12 #4421: layout editor emits paint/hit pipes under boxes, focus pipes after their row, boxes in row-major (y,x) order, no positive tabindex
+  ok    R12 #4427: card editor computeHelper answers every TERM field in all STRINGS languages without raw keys
+  ok    R12 #4429: CARD_SCALE_TOKENS and DIALOG_SCALED_TOKENS define --hpo-text-xl
+  ok    R12 #4429: RECEIPT_CSS, ASSISTANT_CSS, SCENARIO_SAVINGS_CSS use type tokens instead of literal px or 2em
+  ok    R12 #4429: .empty in cardStyleBlock sizes from var(--hpo-text-base, 14px)
+  ok    R12 #4429: .setup-assistant .asst-btn sets font-family: inherit
+  ok    D4-s3-03: themeFallbacks preserves nested parens and emits valid dark .model-bar background
+  ok    D4-s1-01/D4-s3-01: Process view CSS uses darkMode-literal --hpo-plot instead of HA-theme --hpo-surface
+  ok    D4-s1-01/D4-s3-01: BoostStrip pairs HA-surface text with --hpo-text/--hpo-text-2 and accent controls with --hpo-plot
+  ok    D4-s1-02/D4-s3-02: .pv-svg sets width: auto to override global svg rule while keeping mobile scroll and min-width floors
+  ok    band: a hole in both edges is not filled across
+  ok    band: a hole in the lo edge alone is not filled across
+  ok    band: a hole in the hi edge alone is not filled across
+  ok    band: unbroken edges stay one region
+  ok    quiet clash (run), en: names both windows and the day
+  ok    quiet clash (run), sv: Swedish, with the day in Swedish
+  ok    quiet clash (save), en: names both windows and the day
+  ok    quiet clash (save), sv: Swedish, with the day in Swedish
+  ok    editor: hours 0 is shown with its error and not sent
+  ok    editor: hours 0.5 is shown with its error and not sent
+  ok    editor: hours 200 is shown with its error and not sent
+  ok    editor: hours "abc" is shown with its error and not sent
+  ok    editor: currency "EURO" is shown with its error and not sent
+  ok    editor: currency "kr" is shown with its error and not sent
+  ok    editor: hours 48 passes with no error
+  ok    editor: currency "sek" passes with no error
+  ok    editor: the last valid value stays in the config
+  ok    editor: the draft survives set hass
+  ok    editor: the echo of its own config-changed keeps the draft
+  ok    editor: a valid value clears the draft and is sent
+  ok    editor: a new setConfig clears the draft
+  ok    editor: a stored value that is already invalid is shown with its error on opening
+  ok    editor: and is not re-sent when another field is edited
+  ok    setup rules set no pixel font-size
+  ok    controls: own row just under the width where the overlay reaches the label
+  ok    controls: overlay just over that width
+  ok    controls: an unmeasured chart keeps the overlay
+  ok    the card writes the rule for a value nobody published once
+  ok    the card writes the rule for an entity without a live state once
+  ok    the card writes the rule for the state of a plan sensor once
+  ok    the card writes the rule for the published layout once
+  ok    the card writes the rule for the input-problem sensor's attributes once
+  ok    an entity's state becomes a number in stateNumber and the three readers with a rule of their own
+  ok    ... control: the search sees a state read straight, through one local or two, and unpacked, and not a state compared with a word or read as a date
+  ok    a published value is tested for null and read as a number in readNumber alone
+  ok    isUnset: null and undefined alone are unset
+  ok    readNumber: nothing, an empty text, a word and infinity are no number, and zero is one
+  ok    hasNoState: missing, unavailable and unknown have no state, any other text is one
+  ok    stateNumber: no state and a word are no number, and an empty state still reads 0
+  ok    planState: each kind reads its own sensor
+
+ALL CARD CHECKS PASSED
