@@ -1,6 +1,19 @@
-Fix review: merge a077656d12704a9ab9fdadc1281d587965e509ce
+Fix review: merge 2dd2457ef404e99734d8e8520c008e2f644f97ae
 pending-ci: gate
-bus-nonce: 5d8562dd65f520aad06acb995d67661f
+bus-nonce: 37eb981c850f61631e1c7acfe03238f2
+
+Delta over a077656d12704a9ab9fdadc1281d587965e509ce, whose verdict stands and is repeated below. One commit, two files, eight added lines, nothing removed; every other file is the same blob.
+
+- `tests/closures.json`: `inert_reads` gains `process-card-dark.png`, `process-card-light.png`, `process-valves-dark.png` and `process-valves-light.png` under `docs/img/card/`. The four files exist. `closures` is unchanged, so no script's measured reach shrinks or grows.
+- `tests/closure.py`: `INERT_EXCEPT` gains the same four names beside their siblings. The two lists have to agree: a file on the inert list that a test reads is refused at the merge of recordings. A change to one of these images now runs the suite that reads it.
+
+It repairs the red `tests / closures` of a077656d: `tests/doc_claims.py` reads the four images and no list said so.
+
+Run at this head: `closure.py selftest` 137 of 137, `closure.py canonical` and `closure.py no-copies` rc 0. Not run: `closure.py check` against a full set of recordings (the author reports it clean with `--partial` over the 40 recordings of run 51745658910), `tests/doc_claims.py`, `tests/entities.py` and the gate.
+
+Red check at this head before signing: `tests / nightly-status` is red for main's own nightly run, which this change cannot reach, and it is not a required check. The concluded `gate` runs failed only because run 51761655292 was still being judged. The test shards, closures and coverage were still running, and the cloud record still lacks entities, class_ratchet and doc_claims, so the gate is owed.
+
+# The verdict at a077656d12704a9ab9fdadc1281d587965e509ce
 
 Delta over eb4b1b79e3d72e3a8eabb55c15faff223f73261f, whose verdict stands and is repeated below. Two commits:
 
