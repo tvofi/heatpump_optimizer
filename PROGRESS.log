@@ -31,3 +31,4 @@
 1798216244 CKPT side run head 4/6 still running, about 1h20 elapsed snapshot c4cf4dc2c092
 1798216250 HB waits for done-head4
 1798216365 HB alive
+1798216523 HB waits for done-head4
