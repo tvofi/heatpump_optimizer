@@ -2,3 +2,4 @@
 1798210032 CKPT INIT done; fetching repo and checking out head 32ae616 snapshot e533061f5e70
 1798210159 HB alive
 1798210193 CKPT nightly_ha started detached on 32ae616 via local runner (docker absent) snapshot 1880f2864bc4
+1798210197 HB waits for done-ciproxy-d1m-nightly
