@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._fold_cop_evidence CMP_BOUND 6deb0603",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        if modelled_cop <= 0.1:",
+  "reason": "CMP_BOUND (`if modelled_cop < 0.1:`): tests/guard_pins.py's check 'R11-MUTPIN-coordinator 6deb0603 a modelled COP at or under 0.1 is refused' fails under the mutant and passes on the unmutated tree; tools/audit/seat/mutant_run.py --spec, NULL mutant SURVIVED (R11-MUTPIN-coordinator)."
+}

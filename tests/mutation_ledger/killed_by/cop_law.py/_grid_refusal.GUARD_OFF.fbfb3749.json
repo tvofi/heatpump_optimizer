@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/cop_law.py:_grid_refusal GUARD_OFF fbfb3749",
+  "killed_by": "tests/features_model.py",
+  "old": "        if not all(bounds[0] <= v <= bounds[1] for v in axis):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/cop_law.py:anchor_entry RETURN_DEL a03082f1",
+  "killed_by": "tests/features.py",
+  "old": "    return {} if cop_map is None else {ANCHOR_KEY: cop_map.fingerprint}",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features.py from rc=0 failed=0 to rc=1 failed=8."
+}

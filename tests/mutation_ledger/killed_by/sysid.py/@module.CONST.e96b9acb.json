@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:<module> CONST e96b9acb",
+  "killed_by": "tests/features.py",
+  "old": "OUTDOOR_BIAS_PRIOR_SD_K = 0.15",
+  "reason": "Recorded by `mutation_table.py --drain`: CONST (`OUTDOOR_BIAS_PRIOR_SD_K = 0.3`) took tests/features.py from rc=0 failed=0 to rc=1 failed=2."
+}

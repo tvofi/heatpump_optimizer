@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/room_source.py:_unknown_reason BOOLOP ffee5470",
+  "killed_by": "tests/typing_ruler.py",
+  "old": "    if any(r is not None and not r.ok for r in (surf, pwr, flg)):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if any(r is not None or not r.ok for r in (surf, pwr, flg)):`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+}

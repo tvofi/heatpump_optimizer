@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/boost.py:BoostState._slots RETURN_DEL dc224369",
+  "killed_by": "tests/boost_duration.py",
+  "old": "        return (self.blocked, self.block_length) if block else (self.until, self.length)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/boost_duration.py from rc=0 failed=0 to rc=1 failed=17."
+}

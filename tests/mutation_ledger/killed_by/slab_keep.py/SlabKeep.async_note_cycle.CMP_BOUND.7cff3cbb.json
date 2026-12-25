@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/slab_keep.py:SlabKeep.async_note_cycle CMP_BOUND 7cff3cbb",
+  "killed_by": "tests/features_surface.py",
+  "old": "        if self.saved_at is None or not 0.0 <= utc_elapsed_seconds(now, self.saved_at) < SAVE_EVERY_H * 3600.0:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if self.saved_at is None or not 0.0 < utc_elapsed_seconds(now, self.saved_at) < SAVE_EVERY_H * 3600.0:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2. Each of the 2 sites under this anchor was killed."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/silent_mode.py:no_level_left CMP_BOUND 5b08361d",
+  "killed_by": "tests/config_flow_steps.py",
+  "old": "            and ceiling_kw(fraction, cfg.heat_pump_max_power) < cfg.heat_pump_min_power - 1e-9)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`and ceiling_kw(fraction, cfg.heat_pump_max_power) <= cfg.heat_pump_min_power - 1e-9)`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=1."
+}

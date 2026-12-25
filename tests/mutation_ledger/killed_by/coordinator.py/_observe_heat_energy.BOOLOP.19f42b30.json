@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:_observe_heat_energy BOOLOP 19f42b30",
+  "killed_by": "tests/features_inputs.py",
+  "old": "        probe_install(ctx._config).heat_sees_dhw and not (coord._immersion_active or coord._pump_signals.electric_heat.resistive_heat),",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`probe_install(ctx._config).heat_sees_dhw or not (coord._immersion_active or coord._pump_signals.electric_heat.resistive_heat),`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=2."
+}
