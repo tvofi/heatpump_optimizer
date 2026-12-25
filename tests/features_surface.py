@@ -11307,6 +11307,9 @@ _zr_planted = {
     "a series that is no list": (_zr_contract(series=dict[str, dict[str, float]]), {}),
     **{name: (_zr_contract(), {**_zr_good, **shown}) for name, shown in {
         "a series of rows": {"zone_forecast": [{"id": "g0", "values": [1.0] * 4}]},
+        "a series of steps as rows": {"zone_forecast": {key: [{"t": t, "v": v} for t, v in enumerate(values)] for key, values in _zr_series.items()}},
+        "a series of words": {"zone_forecast": {key: [str(v) for v in values] for key, values in _zr_series.items()}},
+        "a series that maps its steps": {"zone_forecast": {key: dict(enumerate(values)) for key, values in _zr_series.items()}},
         "a series one step short": {"zone_forecast": {key: values[:3] for key, values in _zr_series.items()}},
         "series by label": {"zone_forecast": {row["label"]: _zr_series[row["group_id"]] for row in _zr_good["zones"]}},
         "series by place": {"zone_forecast": {f"zone_{key}": values for key, values in _zr_series.items()}},
@@ -11327,8 +11330,9 @@ _zr_red = {name: _zr.shape_faults(contract, shown, 4) for name, (contract, shown
 R.check("... red case: each planted difference is a fault, and the design's own shape is none (null control)",
         all(_zr_red.values()) and not _zr.shape_faults(_zr_contract(), _zr_good, 4),
         f"passed: {[name for name, faults in _zr_red.items() if not faults]}; {_zr.shape_faults(_zr_contract(), _zr_good, 4)}")
-_zr_whole = {"zones": [{**row, "temperature": 21, "verdict": None} for row in _zr_good["zones"]], "zone_forecast": _zr_series}
-R.check("... null control: a whole number of degrees and a verdict not reached yet are no fault", not _zr.shape_faults(_zr_contract(), _zr_whole, 4))
+_zr_whole = {"zones": [{**row, "temperature": 21, "verdict": None} for row in _zr_good["zones"]],
+             "zone_forecast": {key: [21, None, *values[2:]] for key, values in _zr_series.items()}}
+R.check("... null control: a whole number of degrees, a step without a value and a verdict not reached yet are no fault", not _zr.shape_faults(_zr_contract(), _zr_whole, 4))
 R.check("the fixture's rows hold every declared field with a value of its type, and its learner rows LearnerProgress's",
         all(set(row) == set(_zr.ROW) and all(_zr._is_a(row[key], kind) for key, kind in _zr.ROW.items()) for row in _zr_good["zones"])
         and all(set(p) <= set(_zr_payload.LearnerProgress.__annotations__) >= {"phase", "waiting_for"} for p in _zr.progress(_zr.groups(4)).values()))
