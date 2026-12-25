@@ -4,7 +4,7 @@ VERDICT: INCOMPLETE
 
 head=c93f434dcd28eb1648255c480ecb4f4058f163a7
 main=88b4b39842505cf7c2b084d1c38ee3a5de9623ee
-ran=22 planned=147
+ran=23 planned=147
 
 ## Commands (name rc seconds)
 class_ratchet rc=0 seconds=66
@@ -29,7 +29,7 @@ st013-Show-the-stable-tools-ref-promoting-only rc=0 seconds=1
 st014-Show-replay-draws-passing-gh-s-escape-fl rc=0 seconds=0
 st015-Show-the-round-metrics-reading-unread-on rc=0 seconds=59
 st016-Show-the-token-ledger-keying-usage-per-s rc=0 seconds=32
-st017-Show-the-session-reads-counting-rule-loa NOT RUN
+st017-Show-the-session-reads-counting-rule-loa rc=0 seconds=10
 st018-Show-planted-defect-recall-refusing-an-u NOT RUN
 st019-Show-the-two-finder-overlap-estimate-cou NOT RUN
 st020-Show-the-owner-only-launcher-s-probe-ref NOT RUN
