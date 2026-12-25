@@ -77,3 +77,4 @@
 1798221568 CKPT selftest step orchestrator-tick rc=0 snapshot 5dfe1ac483dd
 1798221622 HB waits for done-selftests
 1798221628 CKPT selftest step selftest-wiring rc=0 snapshot f1b4fd560215
+1798221676 CKPT selftest step review-strength-enumerator rc=0 snapshot 321629bf3c43
