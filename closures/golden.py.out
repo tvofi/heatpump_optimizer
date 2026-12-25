@@ -1,0 +1,8 @@
+=== Golden characterization ===
+
+  GOLDEN_MODE=strict (--only names committed fixtures, and only
+  the strict comparison reads those; GOLDEN_MODE is unset)
+  GOLDEN_REF=ba761dca0eb1a6d86cfaad6dbaa9696eb397ae89 (set; unused in strict mode)
+
+
+ALL 0 GOLDEN SCENARIOS UNCHANGED
