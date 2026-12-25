@@ -1,3 +1,4 @@
 1798176829 INIT r12-fix-r12-nzone-card-docs-r2
 1798176841 HB alive
 1798176931 CKPT red case planted and fix written snapshot 7f143b0bcee2
+1798177061 CKPT fix green, 7 mutants of the new line killed; closure recordings running snapshot 6e1c7db264d2
