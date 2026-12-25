@@ -7026,7 +7026,8 @@
     "content_guard: a matching line with a NUL byte makes the refusal read \"unreadable git grep\" with no path; an unchanged CRLF line is charged again. Both fail closed.",
     "The entry census passes \"Any\" in quotes, Any | None and Optional[Any].",
     "private_cross_module misses getattr over looped literals and inspect.getattr_static; sliced *args and three computed import forms are not counted.",
-    "Instrument proposal for the round triage (nothing changes now): tests/nightly_ha.py, the check log:no_integration_traceback counts tracebacks inside its own hb: dump lines (ciproxy/batchd-9a52198a-nightly-ha 738166a6: the sampler crashed with RuntimeError Unhandled frame owner 58 and the check counted it because module names stand in the stack beside it)."
+    "Instrument proposal for the round triage (nothing changes now): tests/nightly_ha.py, the check log:no_integration_traceback counts tracebacks inside its own hb: dump lines (ciproxy/batchd-9a52198a-nightly-ha 738166a6: the sampler crashed with RuntimeError Unhandled frame owner 58 and the check counted it because module names stand in the stack beside it).",
+    "From the review of the archscore recalibration (#4921, probe/pre-archscore-recalibration-18e28800-local). (1) The C26 row says a label is followed under the name another module of the package gives it; only a relative import is (an absolute one pays +7.7561, admissible; the package holds none today): write \u2018by a relative import\u2019 in the row. (2) Two hand mutations in the score\u2019s common.py leave all 375 stored checks green and both lines do work: line 1148, the merge of the labels into the role engine\u2019s names, and line 325, __init__.py as a module to look in; add one check of an alias in the list that draws them."
    ],
    "wave": 12,
    "resume": {
