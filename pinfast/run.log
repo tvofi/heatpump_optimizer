@@ -73,3 +73,6 @@
 10:29:40 KILLED custom_components/heatpump_optimizer/duty_switch.py:905 RETURN_DEL by tests/typing_ruler.py (25s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 10:30:05 KILLED custom_components/heatpump_optimizer/pump_arbiter.py:1130 RETURN_DEL by tests/typing_ruler.py (25s): errors did not grow; by_code[empty-body] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 10:30:10 KILLED custom_components/heatpump_optimizer/pump_arbiter.py:1135 RETURN_DEL by tests/typing_ruler.py (25s): errors did not grow; by_code[empty-body] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+10:30:35 KILLED custom_components/heatpump_optimizer/pump_arbiter.py:1925 RETURN_DEL by tests/typing_ruler.py (24s): errors did not grow; by_code[arg-type] did not grow; by_code[index] did not grow
+10:30:47 KILLED custom_components/heatpump_optimizer/pump_arbiter.py:1468 RETURN_DEL by tests/block_duty.py (17s): pump_arbiter.supply_on, _observed[silent] and _pump_off agree with inputs.parse_bool (#4704)
+10:31:00 KILLED custom_components/heatpump_optimizer/pump_arbiter.py:1930 RETURN_DEL by tests/typing_ruler.py (25s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON

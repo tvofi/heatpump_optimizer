@@ -63,5 +63,20 @@
     "killed_by": "tests/block_duty.py",
     "old": "    if duty_switch.run_open(rec, inp.plan.timestamps[i], dhw[i], tank, below):",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/block_duty.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/pump_arbiter.py:_effective RETURN_DEL f17a93c9": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return inp",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/pump_arbiter.py:_effective RETURN_DEL fb9c15f2": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return replace(inp, plan=plan)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/pump_arbiter.py:_observed RETURN_DEL f865b4fd": {
+    "killed_by": "tests/block_duty.py",
+    "old": "    return observed(inp.hass, inp.config, slot)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/block_duty.py from rc=0 failed=0 to rc=1 failed=1."
   }
 }
