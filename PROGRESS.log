@@ -11,3 +11,5 @@
 1798238318 CKPT mutation proof starts in its own worktree snapshot a45d1bb8d965
 1798238326 HB waits for done-b
 1798238607 HB waits for done-b
+1798238887 HB waits for done-a
+1798238890 HB alive
