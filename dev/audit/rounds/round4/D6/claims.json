@@ -49,18 +49,18 @@
   "source": "README.md:Entities",
   "claim": "Twenty-one entities are disabled by default, and these are they (#1335, #4366)",
   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py",
-  "result": "documented=['Buffer Tank Temperature', 'Compressor Frequency Advisor', 'Compressor Starts', 'Cost Contract Comparison', 'Cost Monthly Peak Power', 'Cost Power Headroom', 'DHW Heavy Day Demand', 'DHW Mixed Water', 'DHW Temperature', 'Floor Heating Return Temperature', 'Heat-Curve Displace', 'Heat-Curve Effective Displace', 'Learning Finalize Debug Collection', 'Lower Floor Temperature', 'Measured Power', 'Slab Temperature (Estimated)', 'Solar Surplus Forecast', 'Upper Floor Temperature', 'Valve Target Recommendation', 'Wood Cheaper Than Heat Pump', 'Wood-Burn Night Advisor'] measured=['Buffer Tank Temperature', 'Compressor Frequency Advisor', 'Compressor Starts', 'Cost Contract Comparison', 'Cost Monthly Peak Power', 'Cost Power Headroom', 'DHW Heavy Day Demand', 'DHW Mixed Water', 'DHW Temperature', 'Floor Heating Return Temperature', 'Heat-Curve Displace', 'Heat-Curve Effective Displace', 'Learning Finalize Debug Collection', 'Lower Floor Temperature', 'Measured Power', 'Slab Temperature (Estimated)', 'Solar Surplus Forecast', 'Upper Floor Temperature', 'Valve Target Recommendation', 'Wood Cheaper Than Heat Pump', 'Wood-Burn Night Advisor']",
-  "verdict": "true",
-  "truth": ""
+  "result": "documented=['Buffer Tank Temperature', 'Compressor Frequency Advisor', 'Compressor Starts', 'Cost Contract Comparison', 'Cost Monthly Peak Power', 'Cost Power Headroom', 'DHW Heavy Day Demand', 'DHW Mixed Water', 'DHW Temperature', 'Floor Heating Return Temperature', 'Heat-Curve Displace', 'Heat-Curve Effective Displace', 'Learning Finalize Debug Collection', 'Lower Floor Temperature', 'Measured Power', 'Slab Temperature (Estimated)', 'Solar Surplus Forecast', 'Upper Floor Temperature', 'Valve Target Recommendation', 'Wood Cheaper Than Heat Pump', 'Wood-Burn Night Advisor'] measured=['Buffer Tank Temperature', 'Compressor Frequency Advisor', 'Compressor Starts', 'Cost Contract Comparison', 'Cost Monthly Peak Power', 'Cost Power Headroom', 'DHW Heavy Day Demand', 'DHW Mixed Water', 'DHW Temperature', 'Floor Heating Return Temperature', 'Heat-Curve Displace', 'Heat-Curve Effective Displace', 'Lower Floor Temperature', 'Measured Power', 'Slab Temperature (Estimated)', 'Solar Surplus Forecast', 'Upper Floor Temperature', 'Valve Target Recommendation', 'Wood Cheaper Than Heat Pump', 'Wood-Burn Night Advisor']",
+  "verdict": "false",
+  "truth": "the true value is ['Buffer Tank Temperature', 'Compressor Frequency Advisor', 'Compressor Starts', 'Cost Contract Comparison', 'Cost Monthly Peak Power', 'Cost Power Headroom', 'DHW Heavy Day Demand', 'DHW Mixed Water', 'DHW Temperature', 'Floor Heating Return Temperature', 'Heat-Curve Displace', 'Heat-Curve Effective Displace', 'Lower Floor Temperature', 'Measured Power', 'Slab Temperature (Estimated)', 'Solar Surplus Forecast', 'Upper Floor Temperature', 'Valve Target Recommendation', 'Wood Cheaper Than Heat Pump', 'Wood-Burn Night Advisor']"
  },
  {
   "id": "C7",
   "source": "README.md:Entities",
   "claim": "exactly twenty-one entities are disabled by default (#1335, #4366)",
   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py",
-  "result": "documented=21 measured=21",
-  "verdict": "true",
-  "truth": ""
+  "result": "documented=21 measured=20",
+  "verdict": "false",
+  "truth": "the true value is 20"
  },
  {
   "id": "C8",
@@ -616,27 +616,27 @@
   "source": "docs/ecl110.md",
   "claim": "ecl110_displace_set_topic no default; empty or absent is arm-off",
   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py",
-  "result": "documented=('', '', '') measured=('', '', '')",
-  "verdict": "true",
-  "truth": ""
+  "result": "documented=('', '', '') measured=(_Suggested(fallback='', emptied=''), '', '')",
+  "verdict": "false",
+  "truth": "the true value is (_Suggested(fallback='', emptied=''), '', '')"
  },
  {
   "id": "C70",
   "source": "docs/ecl110.md",
   "claim": "ecl110_command_topic no default; empty or absent is arm-off",
   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py",
-  "result": "documented=('', '', '') measured=('', '', '')",
-  "verdict": "true",
-  "truth": ""
+  "result": "documented=('', '', '') measured=(_Suggested(fallback='', emptied=''), '', '')",
+  "verdict": "false",
+  "truth": "the true value is (_Suggested(fallback='', emptied=''), '', '')"
  },
  {
   "id": "C71",
   "source": "docs/ecl110.md",
   "claim": "ecl110_state_topic no default; empty or absent is arm-off",
   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py",
-  "result": "documented=('', '', '') measured=('', '', '')",
-  "verdict": "true",
-  "truth": ""
+  "result": "documented=('', '', '') measured=(_Suggested(fallback='', emptied=''), '', '')",
+  "verdict": "false",
+  "truth": "the true value is (_Suggested(fallback='', emptied=''), '', '')"
  },
  {
   "id": "C72",
