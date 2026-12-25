@@ -1,0 +1,400 @@
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   D12 cell CONF_HEAT_PUMP_MODE_ENTITY=present & CONF_DHW_TEMP_ENTITY=present & CONF_HEAT_PUMP_DUTY_ENTITY=present & restart=reload: no row written, the row as the plan left it; null control: unloaded alone, handed back at the expiry
+  ok   D12 cell CONF_HEAT_PUMP_MODE_ENTITY=present & CONF_DHW_TEMP_ENTITY=present & CONF_HEAT_PUMP_DUTY_ENTITY=present & restart=restart: no row written, the row as the plan left it; null control: unloaded alone, handed back at the expiry
+  ok   D12 cell CONF_HEAT_PUMP_MODE_ENTITY=present & CONF_DHW_TEMP_ENTITY=present & CONF_HEAT_PUMP_DUTY_ENTITY=present & restart=unload-stop: no row written, the row as the plan left it; null control: unloaded alone, handed back at the expiry
+  ok   D12 cell CONF_HEAT_PUMP_MODE_ENTITY=present & CONF_DHW_TEMP_ENTITY=present & CONF_HEAT_PUMP_DUTY_ENTITY=present & restart=loss: no row written, the row as the plan left it; null control: unloaded alone, handed back at the expiry
+  ok   D12 cell CONF_HEAT_PUMP_MODE_ENTITY=present & CONF_DHW_TEMP_ENTITY=present & CONF_HEAT_PUMP_DUTY_ENTITY=absent & restart=reload: no row written, the row as the plan left it; null control: unloaded alone, handed back at the expiry
+  ok   D12 cell CONF_HEAT_PUMP_MODE_ENTITY=present & CONF_DHW_TEMP_ENTITY=present & CONF_HEAT_PUMP_DUTY_ENTITY=absent & restart=restart: no row written, the row as the plan left it; null control: unloaded alone, handed back at the expiry
+  ok   D12 cell CONF_HEAT_PUMP_MODE_ENTITY=present & CONF_DHW_TEMP_ENTITY=present & CONF_HEAT_PUMP_DUTY_ENTITY=absent & restart=unload-stop: no row written, the row as the plan left it; null control: unloaded alone, handed back at the expiry
+  ok   D12 cell CONF_HEAT_PUMP_MODE_ENTITY=present & CONF_DHW_TEMP_ENTITY=present & CONF_HEAT_PUMP_DUTY_ENTITY=absent & restart=loss: no row written, the row as the plan left it; null control: unloaded alone, handed back at the expiry
+  ok   D12 cell CONF_HEAT_PUMP_MODE_ENTITY=present & CONF_DHW_TEMP_ENTITY=absent & CONF_HEAT_PUMP_DUTY_ENTITY=present & restart=reload: no row written, the row as the plan left it; null control: unloaded alone, handed back at the expiry
+  ok   D12 cell CONF_HEAT_PUMP_MODE_ENTITY=present & CONF_DHW_TEMP_ENTITY=absent & CONF_HEAT_PUMP_DUTY_ENTITY=present & restart=restart: no row written, the row as the plan left it; null control: unloaded alone, handed back at the expiry
+  ok   D12 cell CONF_HEAT_PUMP_MODE_ENTITY=present & CONF_DHW_TEMP_ENTITY=absent & CONF_HEAT_PUMP_DUTY_ENTITY=present & restart=unload-stop: no row written, the row as the plan left it; null control: unloaded alone, handed back at the expiry
+  ok   D12 cell CONF_HEAT_PUMP_MODE_ENTITY=present & CONF_DHW_TEMP_ENTITY=absent & CONF_HEAT_PUMP_DUTY_ENTITY=present & restart=loss: no row written, the row as the plan left it; null control: unloaded alone, handed back at the expiry
+  ok   D12 cell CONF_HEAT_PUMP_MODE_ENTITY=present & CONF_DHW_TEMP_ENTITY=absent & CONF_HEAT_PUMP_DUTY_ENTITY=absent & restart=reload: no row written, the row as the plan left it; null control: unloaded alone, handed back at the expiry
+  ok   D12 cell CONF_HEAT_PUMP_MODE_ENTITY=present & CONF_DHW_TEMP_ENTITY=absent & CONF_HEAT_PUMP_DUTY_ENTITY=absent & restart=restart: no row written, the row as the plan left it; null control: unloaded alone, handed back at the expiry
+  ok   D12 cell CONF_HEAT_PUMP_MODE_ENTITY=present & CONF_DHW_TEMP_ENTITY=absent & CONF_HEAT_PUMP_DUTY_ENTITY=absent & restart=unload-stop: no row written, the row as the plan left it; null control: unloaded alone, handed back at the expiry
+  ok   D12 cell CONF_HEAT_PUMP_MODE_ENTITY=present & CONF_DHW_TEMP_ENTITY=absent & CONF_HEAT_PUMP_DUTY_ENTITY=absent & restart=loss: no row written, the row as the plan left it; null control: unloaded alone, handed back at the expiry
+  ok   D12 cell CONF_HEAT_PUMP_MODE_ENTITY=absent & CONF_DHW_TEMP_ENTITY=present & CONF_HEAT_PUMP_DUTY_ENTITY=present & restart=reload: no row written, the row as the plan left it; null control: unloaded alone, handed back at the expiry
+  ok   D12 cell CONF_HEAT_PUMP_MODE_ENTITY=absent & CONF_DHW_TEMP_ENTITY=present & CONF_HEAT_PUMP_DUTY_ENTITY=present & restart=restart: no row written, the row as the plan left it; null control: unloaded alone, handed back at the expiry
+  ok   D12 cell CONF_HEAT_PUMP_MODE_ENTITY=absent & CONF_DHW_TEMP_ENTITY=present & CONF_HEAT_PUMP_DUTY_ENTITY=present & restart=unload-stop: no row written, the row as the plan left it; null control: unloaded alone, handed back at the expiry
+  ok   D12 cell CONF_HEAT_PUMP_MODE_ENTITY=absent & CONF_DHW_TEMP_ENTITY=present & CONF_HEAT_PUMP_DUTY_ENTITY=present & restart=loss: no row written, the row as the plan left it; null control: unloaded alone, handed back at the expiry
+  ok   D12 cell CONF_HEAT_PUMP_MODE_ENTITY=absent & CONF_DHW_TEMP_ENTITY=present & CONF_HEAT_PUMP_DUTY_ENTITY=absent & restart=reload: no row written, the row as the plan left it; null control: unloaded alone, handed back at the expiry
+  ok   D12 cell CONF_HEAT_PUMP_MODE_ENTITY=absent & CONF_DHW_TEMP_ENTITY=present & CONF_HEAT_PUMP_DUTY_ENTITY=absent & restart=restart: no row written, the row as the plan left it; null control: unloaded alone, handed back at the expiry
+  ok   D12 cell CONF_HEAT_PUMP_MODE_ENTITY=absent & CONF_DHW_TEMP_ENTITY=present & CONF_HEAT_PUMP_DUTY_ENTITY=absent & restart=unload-stop: no row written, the row as the plan left it; null control: unloaded alone, handed back at the expiry
+  ok   D12 cell CONF_HEAT_PUMP_MODE_ENTITY=absent & CONF_DHW_TEMP_ENTITY=present & CONF_HEAT_PUMP_DUTY_ENTITY=absent & restart=loss: no row written, the row as the plan left it; null control: unloaded alone, handed back at the expiry
+  ok   D12 cell CONF_HEAT_PUMP_MODE_ENTITY=absent & CONF_DHW_TEMP_ENTITY=absent & CONF_HEAT_PUMP_DUTY_ENTITY=present & restart=reload: no row written, the row as the plan left it; null control: unloaded alone, handed back at the expiry
+  ok   D12 cell CONF_HEAT_PUMP_MODE_ENTITY=absent & CONF_DHW_TEMP_ENTITY=absent & CONF_HEAT_PUMP_DUTY_ENTITY=present & restart=restart: no row written, the row as the plan left it; null control: unloaded alone, handed back at the expiry
+  ok   D12 cell CONF_HEAT_PUMP_MODE_ENTITY=absent & CONF_DHW_TEMP_ENTITY=absent & CONF_HEAT_PUMP_DUTY_ENTITY=present & restart=unload-stop: no row written, the row as the plan left it; null control: unloaded alone, handed back at the expiry
+  ok   D12 cell CONF_HEAT_PUMP_MODE_ENTITY=absent & CONF_DHW_TEMP_ENTITY=absent & CONF_HEAT_PUMP_DUTY_ENTITY=present & restart=loss: no row written, the row as the plan left it; null control: unloaded alone, handed back at the expiry
+  ok   D12 cell CONF_HEAT_PUMP_MODE_ENTITY=absent & CONF_DHW_TEMP_ENTITY=absent & CONF_HEAT_PUMP_DUTY_ENTITY=absent & restart=reload: no row written, the row as the plan left it; null control: unloaded alone, handed back at the expiry
+  ok   D12 cell CONF_HEAT_PUMP_MODE_ENTITY=absent & CONF_DHW_TEMP_ENTITY=absent & CONF_HEAT_PUMP_DUTY_ENTITY=absent & restart=restart: no row written, the row as the plan left it; null control: unloaded alone, handed back at the expiry
+  ok   D12 cell CONF_HEAT_PUMP_MODE_ENTITY=absent & CONF_DHW_TEMP_ENTITY=absent & CONF_HEAT_PUMP_DUTY_ENTITY=absent & restart=unload-stop: no row written, the row as the plan left it; null control: unloaded alone, handed back at the expiry
+  ok   D12 cell CONF_HEAT_PUMP_MODE_ENTITY=absent & CONF_DHW_TEMP_ENTITY=absent & CONF_HEAT_PUMP_DUTY_ENTITY=absent & restart=loss: no row written, the row as the plan left it; null control: unloaded alone, handed back at the expiry
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   ruling B: started under duty observe after a stop inside the window, the setup hands the night registers back to 21:00-05:00 from the persisted record; null control: the same hand-back after an in-process reload
+Removed with pump_arbiter_row still armed: what it wrote keeps the optimizer's value
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   ruling B: a removal after a stop inside the window, with no runtime to write through, writes no row and leaves the row as the plan left it; null control: a second reload's unload arms a fresh 300 s window
+  ok   ruling B: the grace window is five minutes, a third of a plan step: a reload's setup skips the cold solve and lands well inside it
+  ok   off_restore's grace on a release of its own: the unload calls nothing; the expiry hands it the unload's config and a LetGo carrying the runtime the unload let go of; a setup it keeps leaves it armed; null control: a setup it refuses hands it the entry itself with the setup's config
+  ok   ruling B: no off-restore record is left naming a deferral once each scenario's setup, expiry or removal has run, the two unloads no setup followed apart (the key is written only while one is pending)
+
+-- R11-SEAM-MODE-LABEL-SPLICE: a repair names the pump's mode in the user's language
+  ok   census preconditions: the cooling repairs name two modes, the unreadable one every mode and the fallback, and sv and de are among the shipped languages
+Pump duty: the pump's mode reads Cooling while asked for heat; leaving it alone
+Pump duty: the pump's mode reads Cooling and hot water while asked for heat; leaving it alone
+  ok   pump_mode_cooling: raised for every mode it can name
+  ok   pump_mode_cooling: every shipped language but en renders each mode's notice in its own words: no English mode name, no missing text, no unfilled placeholder (en included)
+  ok   pump_mode_cooling: each language's notice differs between any two modes
+  ok   pump_mode_cooling: en names each mode by its label, quoted, in one shared sentence
+Pump duty: the pump's mode reads Cooling on an install with no cooling circuit; writing heat
+Pump duty: the pump's mode reads Cooling and hot water on an install with no cooling circuit; writing HEATDHW
+  ok   pump_mode_cooling_kept: raised for every mode it can name
+  ok   pump_mode_cooling_kept: every shipped language but en renders each mode's notice in its own words: no English mode name, no missing text, no unfilled placeholder (en included)
+  ok   pump_mode_cooling_kept: each language's notice differs between any two modes
+  ok   pump_mode_cooling_kept: en names each mode by its label, quoted, in one shared sentence
+The heat pump's operating mode entity has been unreadable for over 180 min; the mode it last reported (Cooling) has stopped acting and the plan is back to assuming full capability
+The heat pump's operating mode entity has been unreadable for over 180 min; the mode it last reported (Heating) has stopped acting and the plan is back to assuming full capability
+The heat pump's operating mode entity has been unreadable for over 180 min; the mode it last reported (Hot water only) has stopped acting and the plan is back to assuming full capability
+The heat pump's operating mode entity has been unreadable for over 180 min; the mode it last reported (Cooling and hot water) has stopped acting and the plan is back to assuming full capability
+The heat pump's operating mode entity has been unreadable for over 180 min; the mode it last reported (Heating and hot water) has stopped acting and the plan is back to assuming full capability
+The heat pump's operating mode entity has been unreadable for over 180 min; the mode it last reported (Unknown) has stopped acting and the plan is back to assuming full capability
+The heat pump's operating mode entity has been unreadable for over 180 min; the mode it last reported (unknown) has stopped acting and the plan is back to assuming full capability
+  ok   pump_mode_unreadable: raised for every mode it can name
+  ok   pump_mode_unreadable: every shipped language but en renders each mode's notice in its own words: no English mode name, no missing text, no unfilled placeholder (en included)
+  ok   pump_mode_unreadable: each language's notice differs between any two modes
+  ok   pump_mode_unreadable: en names each mode by its label, quoted, in one shared sentence
+
+-- R11-OUTSIDE-WOOD-MASONRY-HEATER: a releasing room source writes nothing in observe and off
+  ok   pump_duty_mode observe and off: a releasing room source writes nothing, as the no-source install; control writes the step's mode either way
+
+-- The climate entity shows the running state (R12-SEAM-climate-state)
+  ok   a block shows what still draws: idle at zero, hot_water with space blocked; no block keeps the plan's (D8-s1-02)
+  ok   no row shows heating at 0.0 kW (D8-s1-02)
+  ok   Heat Pump Action states the mode the climate shows (D8-s1-02)
+  ok   the plan views' active_now agrees with hvac_action on every row
+  ok   null control: the supply command and heat_pump_on go off under a full block only
+  ok   a thin space draw left by a hot-water block is not shown as hot water; null control: unblocked it is
+  ok   space blocked under a hot-water boost shows hot_water
+  ok   an action naming no mode leaves the sensor empty and the climate unknown, and is idle with no hot water running
+  ok   a hot-water boost reads active with and without a plan, on installs with hot water only (D8-s1-03)
+  ok   with a command output the action's displacement shows, without one nothing (D8-s1-05, #4589)
+  ok   a commanded curve whose action names no displacement shows the last known one (D8-s1-05)
+  ok   the hot-water set-point is empty without hot water and the configured one with it (D8-s1-06)
+
+-- #4457: a thermostat override reaches the comfort learner's store before the reload
+  ok   a target set without override=True records no override and saves nothing (#4457)
+  ok   a thermostat override is on disk before the options write that reloads the entry (#4457)
+
+-- #4698: setpoint override obeys the comfort freeze gate
+  ok   a setpoint override is ignored under ventilation, external heat, defrost or away, and recorded when clean (#4698)
+
+-- #4444: learned-values factory reset voids the room-source store and undo restores it
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
+Factory reset (settings) applied; restore_learned_snapshot undoes it
+  ok   learners factory reset clears room_source learned coeff/samples, undo restores an unflushed one, and settings reset keeps the store (#4444)
+
+-- #4481: a boost or block a clock ahead stamped is not re-armed at every restart
+heatpump_optimizer_ba_boost: stored instant 2026-01-17T14:00:00+00:00 is ahead of the clock; bounded to 2026-01-15T20:00:00+00:00
+heatpump_optimizer_ba_boost: stored instant 2026-01-17T14:00:00+00:00 is ahead of the clock; bounded to 2026-01-15T20:00:00+00:00
+heatpump_optimizer_ba_boost: stored instant 2026-01-17T14:00:00+00:00 is ahead of the clock; bounded to 2026-01-15T20:00:00+00:00
+heatpump_optimizer_ba_boost: stored instant 2026-01-17T14:00:00+00:00 is ahead of the clock; bounded to 2026-01-15T20:00:00+00:00
+  ok   #4481: a boost or block stamped 3 h or 48 h ahead runs its own two hours once, on either channel
+  ok   #4481 (control): an honest stamp is restored without a write; an ahead one is written back
+
+-- R12-SEAM-config-validation: a compressor declared on/off has no frequency to command (D12-s3-05)
+  ok   frequency control on a compressor declared on/off writes nothing and reads as observe; null controls, undeclared and modulating are written
+  ok   the first cycle on an on/off compressor writes back the frequency an earlier release held; null control, a modulating one's cycle restores nothing; a latched fault holds it as it holds every write
+  ok   the release restores the frequency alone, and nothing on a modulating compressor
+  ok   the frequency rules answer with a stage and with an empty refusal: nothing to observe, a sensor alone observes under control, a stood-down controller observes, and an allowed save refuses nothing
+
+-- R12-SEAM-modes-F — away recovery buys in the cheap hours before the return (D6-s11-14)
+  ok   the houses below are the ones they are named for
+  ok   recovery with the return in the plan buys less at the 10x price than one band for the whole plan, and the room is at the configured floor at the return, on each supported house
+  ok   the setback ends one margin before the return, to the instant
+  ok   a return the plan cannot see, or that has passed, keeps one band; hot water returns with recovery
+  ok   null control: at home with nothing widened the solve gets the configured fields and no other
+  ok   economy widens both sides of the return
+  ok   the why-now away drop and the rails' floor follow the same setback
+  ok   a holiday step on the night floor adds its 0.5 C to the setback's own drop, set back or not
+  ok   resolve keeps the away target beside the recovery target, switched on or by presence
+
+-- R12-SEAM-modes-F: what is written and published reads the band in force at its time
+  ok   an indoor set-point is written at the setback floor while the plan holds heat off, whether or not the plan reaches the return, on each supported house
+  ok   every step's set-point maps its power from the floor in force at that step, before and after the setback ends
+  ok   the idle action holds the target in force: an empty plan's before and after the setback ends, a clock before the plan
+  ok   the published floor is the one the solve holds now, recovery included, and names the configured one only below it
+
+-- The writers: an unavailable target, a release read back off, a write that keeps failing (#4400, #4412, #4499)
+Restore of number.ud_base to 70.0 on off failed: the entity is unavailable, so Home Assistant would drop the call
+Restore of switch.ud_neutral to 1.0 on off failed: the entity is unavailable, so Home Assistant would drop the call
+  ok   a restore to an unavailable entity is not landed: both keys stay armed and the next cycle sends the baseline and the neutral (D16-k3-2); null: available, both land at once
+  ok   the ECL110 topic restore, no entity to read, lands on its publish as before
+  ok   a release write to an unavailable entity stays owed (False); the step's own write to it is skipped as before (True); null: available, the release lands
+  ok   disinfection release reading back off updates _readings and drops owned immediately (no double turn_off); null: unowned switch sends 0 writes (#4412)
+  ok   pump_mode.write_mode logs once across 6 failures, clears on success, and warns again on recurrence; null: accepting write logs 0 (#4499)
+  ok   pump_arbiter.switch_supply logs ERROR once across 6 failures, clears on success, re-logs on recurrence (dr-4); null: accepting write logs 0 (#4499)
+  ok   pump_arbiter._write logs once across 6 failures, clears on success, re-warns on recurrence (#4499)
+  ok   heat_curve.publish_ecl110_topics logs ERROR once per topic across 6 failures, clears on success, re-logs on recurrence; null: accepting publish logs 0 (#4499)
+  ok   DisinfectionSwitch._write logs once per transition (raise -> read-back -> success -> raise -> lost -> raise, dr-5) (#4499)
+
+-- R12-SEAM-actuation-release: displace hand-back, step-tail retry, unconfigured displace (#4399, #4409, #4589)
+  ok   stale plan hands back both heat-curve entity and MQTT topic to 0; null: fresh plan writes nothing (#4399)
+  ok   a stored heat-curve entity displaced from 20 to 23 is written back to 20 on a stale plan; null: a fresh plan leaves it at 23 (#4399, D6-s6-02)
+  ok   _command_frequency raise returns True, _actuate_plan keeps step_pending=True until landed, and ERROR logs once per episode (#4409, #4499 dr-4)
+Valve write entity number.v could not be commanded: valve offline
+  ok   _command_valve_target failure sets step_tail pending=True; null: healthy write returns False (#4409)
+  ok   a cycle that meets an unavailable valve books no write: step_pending is the tail's own answer, and the next tail sends the target once; null: an available valve is written by the cycle and not again (class P11, #3800)
+mixing_valve_write_target_kind=flow needs two-zone
+  ok   a valve outside smart_write, a flow target in a one-zone home, or no valve entity, is neither written nor owed a retry; null control: the same valve in smart_write is written once (#4409)
+  ok   unconfigured and state-topic-only installs return False from publish, keep ecl110_* keys as None, and keep ECL110DisplaceSensor unavailable while retaining read-back sensor; null: configured returns values (#4589)
+  ok   _update_current_state skips update_ecl110_displace_state on state-topic-only; null: configured updates (#4589)
+
+-- R12-SEAM-actuation-step: each step's writes belong to that step
+  ok   D16-k2-11: an idle step on a running pump whose select reads Heat + DHW writes the tank gate (30, below tank 40 + hysteresis 5), not the configured 50; null: a select reading Heating keeps 50
+  ok   D16-k2-11 domain: an unrecognised mode or no power switch keeps the configured 50, and a disinfection hold keeps its cycle target through the idle step
+  ok   D17-k3-8: Block Space Heating on a space step leaves no pump in Heating: a hot-water mode with the tank and the room gated (Tuya), both set-points gated where no single duty is offered (Modbus)
+  ok   D17-k3-8 matrix: with no tank, or both duties blocked, no mode is written and the room set-point is gated; a blocked hot-water step gates the tank in the hot-water mode it leaves; null: unblocked, Heating at the plan's 21
+  ok   a both step served as hot water only runs on the hot-water lease: Heating + DHW past 90 minutes, past 30 below the cold rail, none with the room at the plan
+  ok   a switched-off pump ends the hot-water-only stretch: the next one gets its own 90 minutes
+  ok   the ledger plans a lapsed hot-water step as the baseline; under Observe no lease runs; letting go of the pump ends the hot-water-only stretch
+  ok   D17-k3-8: a switch-on under Block Space Heating is led by the hot-water mode; null: by Heating with no block
+  ok   D16-k2-10: the supply switch is listened to, so the pass its switch-on starts writes the step's row, and nothing before it; null: an install with no switch listens to none
+  ok   D16-k2-7: a cycle that writes after a step boundary acts on the step it writes in (1.5 kW space, then 0); null: inside the step it solved in, or on a stale plan, the cut stands
+  ok   D3-k1-8: an ECL110 status at exactly -20 or +20 is taken; null: half a degree outside is refused
+  ok   D16-s1-04: a displace that was not sent is not noted; null: a sent one is
+  ok   D6-s1-82: over a 2 h time constant and a command of 10, 30 min moves 2.5 and 60 min 5; null: 15 min, the plan step, moves 1.25; an extra refresh a minute later moves a minute's worth
+  ok   D6-s1-82 domain: with no earlier cycle, or a clock that ran back, the lag advances one configured interval
+  ok   D16-s1-02: a target crossing a whole degree by 0.15 is written, one moving 0.8 inside a degree is not sent again; null: a 2 degree move is; a target over the entity's 30 is written as 30
+  ok   D16-s1-03: with no stated range, 96 on a step of 10 is written as 90 and 22 as 30; a range no step lies in writes nothing; null: a middle target is on its step, and a stated range still governs
+  ok   D1-s3-80: a notice whose delete failed once is deleted on the next cycle and then left; null: a delete that lands is made once; one that keeps failing stays noted open
+Could not persist room source state: disk full
+Traceback (most recent call last):
+  File "./custom_components/heatpump_optimizer/store.py", line 1130, in save_held
+    await save()
+  File "./tests/features_actuation.py", line 5330, in async_save
+    raise OSError("disk full")
+OSError: disk full
+  ok   D1-s2-75: a room-source save that failed is tried again 15 min later; null: one that landed is not
+  ok   a combi store at 47 is cold to the supply hold, the block's floor and the outage hold (a 45 tap needs 53.75); null: 40 is cold and 60 warm on either store, and a separate tank at 47 is warm
+  ok   #3783: minute 20 on a register stepping 15 is written once, as 15, and recorded as 15; null: a step of 1 takes 20
+  ok   the lease's domain: a heating duty ends the stretch, an idle one starts none and keeps counting one; the cold rail begins under -10, not at it
+  ok   a frost hold is served as space past a space block; null: with no frost the block leaves idle. With no coordinator nothing is blocked, and an install that names no tank takes no hot-water mode
+  ok   the lag's first call is one interval, a second at the same instant 0 h, one 45 min later 0.75 h
+  ok   a tank exactly at its minimum is not cold to the supply or the outage hold but releases the block; half a degree over releases nothing; a range holding one step writes that step
+The heat pump's operating mode entity has been unreadable for over 180 min; the mode it last reported (unknown) has stopped acting and the plan is back to assuming full capability
+  ok   an expired pump mode is noted open, so the next cycle raises nothing again
+  ok   the night registers take the window's start hour and minute, then its end's; a window with equal ends writes none
+  ok   a draw exactly at the running line counts as a run; null: one under it does not
+  ok   #4411: with nothing armed, the number a pump shows as it wakes is never the baseline: the user's 45 is captured, also across a restart, and the plan's value is written once it is
+  ok   #4411: with 40 armed, the row is sent at the switch-on; a pump that drops that write gets it again within the minute ticks, with no refused-write warning, the baseline still 40, also across a restart
+  ok   #4411 domain: a switch that is unavailable or unknown captures no baseline and counts no miss; a set-point unread at the switch-on is not captured; an indoor 21 is kept against 16; an entity that shows its own number at the switch-on is captured and written at once, one that shows the same number off and on by the next tick; null: with no switch configured the first reading is the baseline, as before
+  ok   a person's set-point five minutes after a switch-on becomes the baseline Off restores: with 40 armed, with 45 just captured, with the entity unread while off, on an indoor set-point, and after a dropped first write
+  ok   null: after a restart nothing is adopted until a write goes out, and a dropped switch-on write is no edit
+  ok   a switch on for 45 s is settled, for 44 s it is not; an unknowable age is, a switch not reading on is not. A record from before the switch-on is sent again and stays known as the arbiter's own; null: one written with it, or less than the 20 s grace ago, is kept, and on a settled pump the difference is a miss
+  ok   a differing reading 20 s after a write is a miss and drops the record; null: at 19 s it proves nothing
+  ok   a clock set back 60 minutes after a cut keeps the pump off for MIN_OFF from then, not for 70 minutes (D1-s2-10's sibling); null: on a steady clock it is refused at 0 and 9 minutes and allowed at 10
+  ok   an experiment stamped a day ahead of the clock is no run, so the probe and the fit may arm; null: a run under the new clock, an hour ago or now, waits although the store still holds the stamp ahead
+  ok   null: on a steady clock the probe waits at 1 and 6.9 days and arms at 7, the fit at its minimum of 30
+
+-- D1-k1-1: an off write armed before an unload lands before that key's restore
+  ok   an off write raced by the unload's restore: the switch is handed back on, nothing left armed
+  ok   controls: a save that suspends on nothing, and no cut, both leave the switch on and nothing armed
+  ok   every off-restore arm is sent inside its key's in-flight block (9 arm sites)
+
+-- D10-k1-4: an unloaded entry's coordinator is not held by the arbiter's supply wiring (#4462)
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   after an applied cycle, unload drops the arbiter's supply wiring and frees each reload's coordinator
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   control: with no applied cycle the wiring is never set and the coordinators are freed alike
+
+-- R12-SEAM-cycle-lifecycle: every write in flight lands, then the unload ends the rest and restores
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   the early cut-off's switch-off, out when the unload begins, lands before the hand-back; control: it ended first
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   the disinfection switch's turn-on, out when the unload begins, lands before the hand-back; control: it ended first
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   after a reload's unload a late handler sends no switch or MQTT write; control: it does once set up again
+  ok   a late mode-off restore leaves the deferred row to the timer or the next setup
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   nothing arms between the unload's first step and its restore; control: the same arm lands before it
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Pump duty: the pump's mode reads Cooling on an install with no cooling circuit; writing heat
+  ok   a mode return in flight lands before Off's restore of the row, which writes the same slot
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   a restore begun before the unload has landed when the unload returns, and is not sent twice
+  ok   an unload waits at most 5 s for work that will not end
+  ok   the end waits for the write, then cancels stop work, ticks and the refresh, and lets loads and saves finish, promptly
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+1 task(s) did not end within 0.05 s of the unload: _lc_wedged.<locals>._wedge
+Setting up while _lc_wedged.<locals>._wedge of the last run still runs; it can command nothing
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Setting up while EntryTasks.end, _lc_wedged.<locals>._wedge of the last run still runs; it can command nothing
+  ok   work a setup stopped waiting for arms and sends nothing, after an unload or a failed setup; control: the new run arms
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   a save still running at the bound has ended when the unload returns; background work starts under its name
+  ok   the retry of a failed setup waits for the write that setup left in flight
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   an unload past its bound says once what it waits for, and goes on waiting; control: a prompt answer says nothing
+  ok   every consumer an unload can wait for has a plain name
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   once an unload has ended the entry's work, its unload callbacks start and cancel nothing more
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Heat-curve entity number.curve write failed: no answer
+Pump duty: writing heat to select.pump_mode failed: no answer
+Could not turn_on the disinfection switch switch.boost: no answer
+  ok   a held heat-curve write that raises answers False and records nothing written; a refused one sends nothing
+  ok   a row write that raises is still owed, and a supply write that lands is noted once
+  ok   a disinfection turn-on that raises withdraws its record; control: one that lands keeps it
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+Optimization failed: no plan
+Traceback (most recent call last):
+  File "./custom_components/heatpump_optimizer/coordinator.py", line 5709, in async_run_optimization
+    result = await _await_optimize(
+             ^^^^^^^^^^^^^^^^^^^^^^
+        self.hass, solve_optimizer, record.inputs
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "./tests/features_actuation.py", line 6280, in _solve
+    raise RuntimeError("no plan")
+RuntimeError: no plan
+  ok   a request during a solve leaves one refresh to follow it, and a store start hands back its task
+  ok   the circulation pump's write returns only once the call has landed
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+Optimization failed: no plan
+Traceback (most recent call last):
+  File "./custom_components/heatpump_optimizer/coordinator.py", line 5709, in async_run_optimization
+    result = await _await_optimize(
+             ^^^^^^^^^^^^^^^^^^^^^^
+        self.hass, solve_optimizer, record.inputs
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "./tests/features_actuation.py", line 6326, in _broken
+    raise RuntimeError("no plan")
+RuntimeError: no plan
+  ok   an unload ends both offer searches and the running refresh, and no listener hears of the released entry; control: a loaded entry's listener hears a solve begin and end
+  ok   a ledger read that lands after the unload starts no backfill; control: a loaded entry's does
+  ok   D16-s2-01 null: with no quarter during the write half, or one before it, the cycle sends its ten calls once, each output on the one step's value
+  ok   null: the tick that retries the frequency each minute repeats no topic: one send in each step
+  ok   D16-s2-01: a quarter that begins during the cycle's first call leaves no output on the ended step's value
+  ok   D16-s2-01: ... and the frequency of the new step goes out in it, not five minutes behind a stale one
+  ok   D16-s2-01: the same in each of the cycle's ten calls, and while any of its restores is saved
+  ok   D16-s2-01: a second pass corrects the writers ahead of the boundary, and one boundary owes no third
+  ok   an off of the step that begins during the supply switch's own call is sent in that step (found in design)
+  ok   D16-s2-01: with a boundary in each pass no pair of calls leaves an output wrong for longer than before
+  ok   D16-s2-01: ... and over the 32 pairs the wrong output-minutes fall below the 1516 they were
+  ok   a value that returns: a call that lasts through the step between leaves no output on that step's value, whichever of the tick's calls it is and whichever arms are configured; null: no slow call
+Error publishing ECL110 legacy MQTT command: broker
+Traceback (most recent call last):
+  File "./custom_components/heatpump_optimizer/heat_curve.py", line 300, in publish_ecl110_topics
+    await hass.services.async_call(
+    ...<9 lines>...
+    )
+  File "./tests/features_actuation.py", line 6559, in _call
+    raise RuntimeError("broker")
+RuntimeError: broker
+Error publishing ECL110 legacy MQTT command: broker
+Traceback (most recent call last):
+  File "./custom_components/heatpump_optimizer/heat_curve.py", line 300, in publish_ecl110_topics
+    await hass.services.async_call(
+    ...<9 lines>...
+    )
+  File "./tests/features_actuation.py", line 6559, in _call
+    raise RuntimeError("broker")
+RuntimeError: broker
+  ok   a displace one topic refused is not in force on the other: the value before it is sent again when it returns, and once; null: the same where both took it
+  ok   a release in any call, at a boundary or not, is followed by no send of the tail
+  ok   an unload begun in any call, at a boundary or not, is followed by no send at all but its own hand-back
+  ok   null: during an experiment, in a mode with no plan and on a stale plan a boundary re-cuts nothing: the calls are those of a cycle inside one step
+  ok   D16-s2-01 over the setups: no stale send in any call, and none to an output the setup does not have
+  ok   the follower, the topics and the pumps answer nothing, so only the frequency and the valve can owe a write
+  ok   a publish outside the tail (a mode change, the peak guard) asks no step and is sent on both topics
+  ok   the held flow set-point is the one the cycle sent; null: before a write there is none
+  ok   a persistent curve write whose step ends while its record is saved sends nothing, stores the record before it again and stays owed; null: with the step running it is sent and recorded
+  ok   a persistent write that never reached the entity is no miss: the count before it is saved again
+  ok   a displace whose step ends between its two topics is not taken as sent; null: inside the step it is, on both
+  ok   run_writers: a writer's owed write is answered whichever writer owes it; the step a write outlasts is cut before the next writer; the writers run twice at most, and a second pass that outlasts its step is owed to the tick
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+What-if simulation failed: late
+What-if simulation failed: broken
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+What-if simulation failed: late
+What-if simulation failed: broken
+  ok   a steady what-if whose reference days time out or fail answers with the error
+
+-- R12-SEAM-actuation-release-F: what a let-go writes, and what it does not
+The value stored to restore for circulation_space is unusable ({'entity_id': 'switch.p', 'value': 'abc'}): nothing is restored
+The value stored to restore for circulation_space is unusable ({'entity_id': 'switch.p', 'value': None}): nothing is restored
+The value stored to restore for circulation_space is unusable ({'entity_id': 'switch.p', 'value': []}): nothing is restored
+The value stored to restore for circulation_space is unusable ({'entity_id': 'switch.p', 'value': {}}): nothing is restored
+The value stored to restore for circulation_space is unusable ({'entity_id': 'switch.p', 'value': ''}): nothing is restored
+The value stored to restore for circulation_space is unusable ({'entity_id': 'switch.p'}): nothing is restored
+The value stored to restore for circulation_space is unusable ({'value': 0.0}): nothing is restored
+The value stored to restore for circulation_space is unusable ({'entity_id': 7, 'value': 0.0}): nothing is restored
+The value stored to restore for circulation_space is unusable ({}): nothing is restored
+The value stored to restore for circulation_space is unusable ('abc'): nothing is restored
+The value stored to restore for circulation_space is unusable ([]): nothing is restored
+  ok   D1-s2-08: a stored baseline that is not a number sends nothing: a pump that was off stays off
+  ok   D1-s2-08: the dropped entry is named in the log, and a usable one is not
+  ok   D1-s2-08 control: a usable baseline and an earlier release's record with none restore as before
+  ok   D16-s3-03: a circulation pump whose entity was cleared from the settings is returned to its prior state, and commanded afresh once configured again
+No baseline readable from switch.b: not written, nothing to restore it to
+  ok   D16-s3-04: control moved to an entity that cannot be read restores the old one once, not again after a restart
+No baseline readable from number.b: not written, nothing to restore it to
+  ok   D16-s3-04: the restore owner saves the move, so a restart sends the old entity no second restore
+  ok   D16-s3-04 control: a readable new entity is captured, commanded and restored
+No baseline readable from switch.p: not written, nothing to restore it to
+No baseline readable from switch.p: not written, nothing to restore it to
+  ok   D6-s6-14: a circulation pump that cannot be read is neither commanded nor switched on by the restore, and is controlled from the first cycle it reads
+  ok   D6-s6-14 control: an earlier release's record with no state is kept, its own write never read as the baseline
+  ok   D6-s6-13: a listed room within the margin of its floor holds the circulation pump on, in a one- and a two-zone house; null control: warm, unusable or unlisted rooms leave an idle warm step off
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   D16-s3-05: every let-go inside a silent window returns the night-mode switch to what it read before the first write: off, a retried off, unload, removal, disable, a change of pump duty, a cleared window, a restart
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   D16-s3-05 controls: a reload keeps the hold, an install with no window is never written, and the rest hand back
+  ok   D16-s3-05: the own value is the reading before the first write: kept through a miss, never read over the optimizer's own standing write, and for no slot but the switch and the registers
+  ok   D16-s3-05: a slot whose own value is back is neither owed nor held; the others stay held
+  ok   the arbiter's own last space write is its record, else the one a loop move dropped, and letting go keeps only it
+  ok   D16-s3-05: no write, and no reading kept, while the row's own restore is in flight; null: with none in flight both
+  ok   D16-s3-05: the baseline row writes no silent switch, so a let-go sends its own value and nothing before it
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   D6-s1-84: a Home Assistant stop writes back none of the moved actuators, and the three passages say so
+  ok   D6-s1-84: Off after the next start on the same store writes back the values from before the first write
+
+ALL 376 FEATURE CHECKS (ACTUATION SEAM) PASSED
