@@ -8,3 +8,4 @@
 1798167822 CKPT entities.py still running (heartbeat) snapshot 38472fc9ba55
 1798168100 CKPT entities.py still running (heartbeat) snapshot 949f07df5238
 1798168194 HB alive
+1798168367 CKPT entities.py finished rc=1 (2 of 3340 failed); structure.py rc=0; extracting failing checks snapshot 2b53de462206
