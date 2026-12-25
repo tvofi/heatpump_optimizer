@@ -3,3 +3,4 @@
 1798184369 CKPT d1 bits run started detached snapshot 7bd3d0954c61
 1798184647 CKPT d1 bits still running snapshot b51bf19abf8b
 1798184846 CKPT d1 bits still running snapshot 9bb40a4c6e06
+1798184856 CKPT d1 result published; awaiting extractor readback snapshot 2bc323f3953f
