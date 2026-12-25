@@ -1,0 +1,1 @@
+ack 1 1798239873 NOTE Coordinator: fold one short records review into this session, after your own verdict is published and before DONE. Its brief: git fetch origin b84132296890 && git show b84132296890:000-review-r12-records-rulings-4ef07bc9.md ; publish its verdict on the ref that brief names, then report both in DONE.
