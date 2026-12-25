@@ -1,154 +1,3 @@
-== launch
-== local-alert-lister
-  ok   an open alert on the merge ref's analyses is listed
-  ok   a dismissed alert is not (null)
-  ok   no open pull request is NOT READ, never an empty list
-  ok   no code run yet is NOT READ
-  ok   a run whose legs did not succeed uploaded none, so lists none (null)
-  ok   a code scanning read that fails is NOT READ
-local_alerts self-test: 0 failed
-== alert-lister-mutants
-== alert-level dismissed read skipped (N5-2): self-test rc 1
-   BAD X  N5-2 plant: the alert dismissed (alert-level read): not listed: listed ['code-scanning alert 7 (py/code-injection)']
-   BAD X2 only the dismissed alert of two is dropped: listed ['code-scanning alert 3 (py/old)', 'code-scanning alert 7 (py/code-injection)']
-   alert_list self-test: 25 checks, 2 failed
-== base-open exclusion never applied: self-test rc 1
-   BAD B  also open on the base, merge ref repeats base alerts: subtracted: listed ['code-scanning alert 3 (py/old)', 'code-scanning alert 7 (py/code-injection)']
-   BAD F7 the base listing fails while it is used: FAIL closed: listed ['code-scanning alert 7 (py/code-injection)']
-   alert_list self-test: 25 checks, 2 failed
-== a result without an alert number skipped: self-test rc 1
-   BAD F5 a result without an alert number: FAIL closed: listed []
-   alert_list self-test: 25 checks, 1 failed
-== an unmatched leg not refused: self-test rc 1
-   KeyError: 'python'
-== sort and direction left unpinned (N5-3): self-test rc 1
-   BAD P  planted python-only finding is listed: FAIL closed: code-scanning/analyses page 1: HTTP 422
-   BAD N  null: the no-alert fixture lists nothing: FAIL closed: code-scanning/analyses page 1: HTTP 422
-   BAD C  carried: an edit run keyed on S's sha= token lists the same alert: FAIL closed: code-scanning/analyses page 1: HTTP 422
-   BAD D  a newer analysis at R (m2) lacks the finding: listed from M's analysis: FAIL closed: code-scanning/analyses page 1: HTTP 422
-   BAD S  a newer CodeQL analysis at the SAME commit: step 4 takes the newest at M: FAIL closed: code-scanning/analyses page 1: HTTP 422
-   BAD X  N5-2 plant: the alert dismissed (alert-level read): not listed: FAIL closed: code-scanning/analyses page 1: HTTP 422
-   BAD X2 only the dismissed alert of two is dropped: FAIL closed: code-scanning/analyses page 1: HTTP 422
-   BAD B  also open on the base, merge ref repeats base alerts: subtracted: FAIL closed: code-scanning/analyses page 1: HTTP 422
-   BAD B0 the same, merge ref does not repeat them: listed: FAIL closed: code-scanning/analyses page 1: HTTP 422
-   BAD G  pagination: M's analysis on page 2 of the listing is matched: FAIL closed: code-scanning/analyses page 1: HTTP 422
-   KeyError: 'sort'
-== SARIF read without its Accept header: self-test rc 1
-   BAD P  planted python-only finding is listed: FAIL closed: analysis 11 (actions): HTTP 404
-   BAD N  null: the no-alert fixture lists nothing: FAIL closed: analysis 11 (actions): HTTP 404
-   BAD C  carried: an edit run keyed on S's sha= token lists the same alert: FAIL closed: analysis 11 (actions): HTTP 404
-   BAD D  a newer analysis at R (m2) lacks the finding: listed from M's analysis: FAIL closed: analysis 11 (actions): HTTP 404
-   BAD S  a newer CodeQL analysis at the SAME commit: step 4 takes the newest at M: FAIL closed: analysis 11 (actions): HTTP 404
-   BAD X  N5-2 plant: the alert dismissed (alert-level read): not listed: FAIL closed: analysis 11 (actions): HTTP 404
-   BAD X2 only the dismissed alert of two is dropped: FAIL closed: analysis 11 (actions): HTTP 404
-   BAD B  also open on the base, merge ref repeats base alerts: subtracted: FAIL closed: analysis 11 (actions): HTTP 404
-   BAD B0 the same, merge ref does not repeat them: listed: FAIL closed: analysis 11 (actions): HTTP 404
-   BAD G  pagination: M's analysis on page 2 of the listing is matched: FAIL closed: analysis 11 (actions): HTTP 404
-   BAD R  RateLimited at analyses/13 propagates
-   BAD R  RateLimited at alerts/7 propagates
-   alert_list self-test: 25 checks, 12 failed
-== RateLimited swallowed as a failed read: self-test rc 1
-   BAD R  RateLimited at analyses/13 propagates
-   BAD R  RateLimited at alerts/7 propagates
-   alert_list self-test: 25 checks, 2 failed
-== a failed alert read tolerated: self-test rc 1
-   BAD X  N5-2 plant: the alert dismissed (alert-level read): not listed: listed ['code-scanning alert 7 (py/code-injection)']
-   BAD X2 only the dismissed alert of two is dropped: listed ['code-scanning alert 3 (py/old)', 'code-scanning alert 7 (py/code-injection)']
-   BAD F3 the alert-level read fails: FAIL closed: listed ['code-scanning alert 7 (py/code-injection)']
-   BAD F4 the alert answers 404: FAIL closed: listed ['code-scanning alert 7 (py/code-injection)']
-   BAD R  RateLimited at alerts/7 propagates
-   alert_list self-test: 25 checks, 5 failed
-== the glue's binding drops the Accept header: self-test rc 1
-   BAD B  bind: the path is under repos/<repo>/ and the Accept header is forwarded [('repos/o/r/code-scanning/analyses/13', None)]
-   alert_list self-test: 25 checks, 1 failed
-ALERT-LIST MUTANTS: every mutant refused
-== open-pr
-  ok   a row lands under dev/programme/delivery/<N>.md, and nothing is written under docs/
-  ok   a head without its row gains exactly one commit, adding only that row, as tvofi; the stray file and the edit stay out
-  ok   null control: a head that carries its row gains no commit, and its row file is not rewritten
-  ok   no group writes no empty parentheses
-  ok   a group, when given, closes the row in parentheses (open_pr.sh's shape)
-  ok   the row commit's message carries no attribution trailer (ref_privacy's reader finds none)
-delivery_row self-test: 6 checks, 0 failed
-  ok   open_pr: three arguments refuse, naming the count
-  ok     mutant mut:arity (its line deleted) fails that arm
-  ok   open_pr: an abbreviated code sha refuses as not 40-hex
-  ok     mutant mut:hex (its line deleted) fails that arm
-  ok   open_pr: a 40-hex sha that names no commit refuses as unresolved
-  ok     mutant mut:resolve (its line deleted) fails that arm
-  ok   open_pr: the body sha in the code slot refuses, naming it the BODY sha
-  ok     mutant mut:body (its line deleted) fails that arm
-  ok   open_pr: a non-ancestor refuses, saying it is not the body tip
-  ok     mutant mut:ancestor (its line deleted) fails that arm
-  ok   open_pr: a topic with no handoff/<topic> refuses, naming the ref
-  ok     mutant mut:noref (its line deleted) fails that arm
-  ok   open_pr: a topic with no handoff-body/<topic> refuses, naming the ref
-  ok     mutant mut:nobody (its line deleted) fails that arm
-  ok   open_pr: a failing step past the checks (worktree add) reports itself through the ERR trap
-  ok     mutant mut:trap (its line deleted) fails that arm
-  ok   open_pr: a re-open whose remote fix/ branch is not an ancestor of the new head is refused before any push, naming the branch
-  ok     mutant mut:reopen (its line deleted) fails that arm
-  ok   null control: a re-open whose remote fix/ branch the new head contains is not refused as diverged
-  ok   open_pr: twenty open pull requests do not stop an open; the count is information
-  ok     mutant mut:openinfo (its line deleted) no longer prints it
-  ok   open_pr: --over-cap is still accepted, and says it is advisory
-  ok     mutant mut:overadvisory (its line deleted) no longer prints it
-  ok   open_pr: an open count gh cannot read says so and still opens
-  ok     mutant mut:inforead (its line deleted) reports the unreadable board as a count
-  ok   open_pr: a record: title and another bot's pull request are not in the open count
-  ok     mutant mut:caprecord (its line deleted) no longer prints it
-  ok   open_pr: the same board, the bot pull request uncounted
-  ok     mutant mut:capbot (its line deleted) no longer prints it
-  ok   null control: open_pr with the code sha passes every check, and its failed push names its log
-  ok   open_pr: a refused open whose branch origin never had leaves no worktree and no local branch (P72)
-  ok     mutant mut:reltidy (its line deleted): the refused open's worktree still holds its branch
-  ok   null control: a refused open whose worktree is dirty is kept on its branch and named
-  ok     mutant mut:reldirty (its line deleted): the dirty worktree is not named as dirty
-  ok   null control: a refused open whose branch origin holds is kept on its branch and named
-  ok     mutant mut:relorigin (its line deleted): the worktree of a branch origin holds is removed
-  ok   open_pr: tools behind a promoted toolchain/stable under tools/audit/seat refuse, naming the count
-  ok     mutant mut:stale (its line deleted): the stale tools still refuse (fail closed), unnamed, by the unreadable arm
-  ok   null control: origin/main ahead under tools/audit/seat with no promotion is no refusal: main moving stales no seat
-  ok   null control: a promotion only under docs/ is no refusal; the run reaches its push
-  ok   open_pr: HPO_ALLOW_STALE_TOOLS=1 names the stale tools and goes on to the push
-  ok   open_pr: an absent toolchain/stable refuses with the init command, never a pass
-  ok   update_pr: tools behind the promoted ref under tools/pr refuse too
-  ok   pr_args: sourced by a relative path from a fresh clone, then cd'd into a stale sibling, passes
-  ok     mutant mut:argsdir (its line deleted): call-time resolution reads the sibling and refuses
-  ok   null control: the same clone made stale refuses STALE CHECKOUT
-  ok   update_pr: run by a relative path from a fresh worktree, the common checkout behind the ref, passes the freshness check
-  ok     mutant mut:argsdir (its line deleted): the common checkout is measured and refuses
-  ok   open_pr: TERM reaps the whole descendant tree, and the pusher is gone
-  ok   open_pr: and the stopped open, its branch never pushed, leaves no worktree and no local branch (P-D, P72)
-  ok   open_pr: the null control -- an unrelated sleeper survives
-  ok   open_pr: INT reaps the tree too -- the push runs asynchronously, so the INT does not wait behind it
-  ok     mutant mut:stop (the reap's kill line deleted): the pusher dies and its tree survives
-  ok     mutant mut:exitreap (pr_exit_trap's trap line deleted): the pusher dies and its tree survives
-  ok   handoff_push: TERM reaps the whole descendant tree, and the pusher is gone
-  ok   handoff_push: INT reaps the tree too -- the push runs asynchronously, so the INT does not wait behind it
-  ok     mutant mut:exitreap: handoff_push dies and its tree survives
-  ok   remerge_main: TERM reaps the whole descendant tree, and the pusher is gone
-  ok   remerge_main: INT reaps the tree too -- the push runs asynchronously, so the INT does not wait behind it
-  ok     mutant mut:exitreap: remerge_main dies and its tree survives
-  ok   the reap KILLs a child that ignores TERM once the grace is spent, through a second TERM; the host exits 143
-  ok     mutant mut:grace (the KILL line deleted): the TERM-proof child survives
-  ok     mutant mut:sigign (its line deleted): the second TERM ends the host mid-reap and the child survives
-  ok   a lead (PR_REAP_LEAD) is TERMed alone and stops its own child first; nothing of its tree survives
-Terminated
-  ok     mutant mut:lead (its line deleted): the lead's child is TERMed beside the lead
-  ok   a PR_REAP_LEAD outside the walk (a stale or reused pid) is never signalled; the host's own tree is reaped
-  ok     mutant mut:leadwalk (its line deleted): the stale lead's process is TERMed
-  ok   the pusher census: the rule returns exactly the dispositioned paths, and every runner reaps
-  ok     the census on the scratch copy passes as it does on the tree
-  ok     a new script that runs app_push.sh is refused as undispositioned
-  ok     a runner without pr_exit_trap is refused
-  ok     a runner whose push runs in the foreground is refused (its `2>&1` backgrounds nothing)
-  ok     a runner under the branch lock whose push holds no push lock is refused
-  ok     null control: the same runner without its branch lock needs no push lock
-  ok   update_pr: two arguments refuse, naming the count
-  ok     mutant mut:arity (its line deleted) fails that arm
-  ok   update_pr: an abbreviated code sha refuses as not 40-hex
-  ok     mutant mut:hex (its line deleted) fails that arm
   ok   update_pr: the body sha in the code slot refuses, naming it the BODY sha
   ok     mutant mut:body (its line deleted) fails that arm
   ok   update_pr: a non-ancestor refuses, saying it is not the body tip
@@ -332,7 +181,7 @@ Terminated
   ok     mutant mut:rowonly (its line deleted): code sha '-' asks for --reuse, not --row-only
   ok   null control: a code sha the head lacks is merged and never asks for --row-only; it asks for --reuse, whose verdict or the full prepr judges its push
   ok     mutant mut:updreuse (its line deleted): a code sha the head lacks asks no reuse verdict, so its push runs the full prepr
-  ok   null control: update_pr with code sha '094569c' passes every check, and its failed push names its log
+  ok   null control: update_pr with code sha '95d23b8' passes every check, and its failed push names its log
   ok   null control: update_pr with code sha '-' passes every check, and its failed push names its log
   ok   update_pr: the run leaves its worktree detached, so no worktree holds the branch
   ok     mutant mut:detach (its line deleted): the worktree still holds fix/x
@@ -379,7 +228,173 @@ Terminated
   ok     mutant mut:rekey (its line deleted) re-keys nothing
   ok   pr_cap.py --self-test: its tally says 0 failed
 pr_args self-test: 307 checks, 0 failed
-open_pr: full prepr opt-in: check reason
-open_pr: full prepr opt-in: release check
-open_pr: scoped-default self-test ok (5 checks)
-== pr-args
+== beatd
+ok   (1) unknown key
+ok   (1) missing key
+ok   (1) watch under 60 s
+ok   (1) unreadable
+ok   (1) null: good table runs
+ok   (2) second run exits 75
+ok   (2) held reads 0 while it runs
+ok   (2) lock files are owner-only under umask 022
+ok   (2) null: a run after the first exits 0
+ok   (2) SIGTERM stops the beat and TERMs its job: rc 0, PASS rc=-15, STOP
+ok   (2) null: the job was running when the beat got SIGTERM
+ok   (3) over-time job reads timeout
+ok   (3) its process group was killed
+ok   (3) its process group took SIGTERM before any SIGKILL
+ok   (3) null: in-time job reads ok
+ok   (3) a heartbeat job journals RUNNING past elapsed=0
+ok   (3) null: a job with no heartbeat journals RUNNING once
+ok   (3) a TERM-ignoring grandchild is killed after its leader exits
+ok   (3) null: a leader ignoring TERM too is killed at the grace, rc -9
+ok   (3e) an EPERM group probe ends the instance with PASS and the loop runs it again
+ok   (3e) null: an ESRCH group probe does the same
+ok   (4) fast passes while slow runs
+ok   (4) null: fast alone passes as often
+ok   (4) a watch job restarts interval_s after its instance ends
+ok   (4) null: a periodic job keeps its grid, or restarts from a late start
+ok   (5) class jobs never interleave
+ok   (5) null: class-less jobs overlap
+ok   (5) past class_wait_s records busy
+ok   (5) a job that waited out a class peer keeps its full timeout_s
+ok   (6) race: B through the shim exits 0, origin/main current, a retry logged
+ok   (6) null: B with no shim exits 1 with cannot lock ref
+ok   (6) race through a child inherits the shim
+ok   (6) git status through the shim logs no retry
+ok   (6) a missing remote fails once, git's message, no retry
+ok   (6) discovery absolute: rc 0 within 5 s
+ok   (6) discovery relative: rc 0 within 5 s
+ok   (6) discovery trailing-slash: rc 0 within 5 s
+ok   (6) discovery two-copies: rc 0 within 5 s
+ok   (6) discovery duplicate: rc 0 within 5 s
+ok   (6) discovery real-git-is-shim: rc 0 within 5 s
+ok   (6) discovery real-git-is-dir: rc 0 within 5 s
+ok   (6) discovery no-real-git: rc 127, one line
+ok   (6) beatd refuses rc 2 when its git is a shim
+ok   (6) beatd refuses rc 2 when its git is not git
+ok   (6) beatd refuses rc 2 when its git is no git
+ok   (6) null: beatd with the real git first runs
+ok   (6b) job PATH: beatd_shims, then $HPO_STATE_DIR/bin
+ok   (6b) job PATH: the beat's own PATH follows unchanged
+ok   (6b) beat job B exits ok through the shim
+ok   (6b) beat job's retry lands in S/beatd/git-retry.log
+ok   (6b) job env: HPO_BEATD_JOB, HPO_REAL_GIT, shim first
+ok   (7) null: healthy prints no alarm, rc 0
+ok   (7) late past interval + timeout
+ok   (7) null: past interval, inside interval + timeout, is not late
+ok   (7) DOWN when beatd.lock is free
+ok   (7) busy last outcome alarms
+ok   (7) null: a running watch job is not idle
+ok   (7) lock-owner-dead for a dead pid
+ok   (7) null: a live owner is no alarm
+ok   (7) pulse-silent while beatd reads healthy
+ok   (7) null: a pulse with nothing stopped is no alarm
+ok   (7) STALE-CODE behind=1
+ok   (7) an unreadable staleness read is rc 2, never clean
+ok   (7) a RUNNING line with no PASS under a free beatd.lock is a dead instance
+ok   (7) null: the same lines under a held beatd.lock read running
+ok   (7) an unreadable journal line refuses rc 2
+ok   (7c) status CLI: late job, rc 1
+ok   (8) held: rc 0 while held
+ok   (8) null: rc 1 with no lock file
+ok   (8) null: rc 1 after release
+ok   (9) behind on the seat paths and idle: checks out origin/main and re-execs
+ok   (9) the guard: already restarted to this origin/main refuses with its why
+ok   (9) --once never restarts
+ok   (9) once a restart is taken no job instance starts
+ok   (9) null: with no restart taken the same job runs
+ok   (9) behind on tools/pr alone restarts too
+ok   (9) null: behind only off the seat paths does not restart
+ok   (9) a running instance defers the restart to the next pass
+ok   (9) dirty: refuses with its why
+ok   (9) dirty: a refusal persisting into a second pass prints BEAT-STALE
+ok   (9) local: refuses with its why
+ok   (9) local: a refusal persisting into a second pass prints BEAT-STALE
+ok   (9) broken: refuses with its why
+ok   (9) broken: a refusal persisting into a second pass prints BEAT-STALE
+ok   anchor m1_parse_defaults_to_zero_jobs occurs once in production, changes it, names a check of (1)
+ok   anchor m1b_unknown_key_accepted occurs once in production, changes it, names a check of (1)
+ok   anchor m2_no_instance_flock occurs once in production, changes it, names a check of (2)
+ok   anchor m2_lock_world_readable occurs once in production, changes it, names a check of (2)
+ok   anchor m3_no_killpg occurs once in production, changes it, names a check of (3)
+ok   anchor m3_no_group_kill_after_leader occurs once in production, changes it, names a check of (3)
+ok   anchor m3_kill_group_no_sigkill occurs once in production, changes it, names a check of (3)
+ok   anchor m3_no_sigkill_live_leader occurs once in production, changes it, names a check of (3)
+ok   anchor m3_kill_group_no_grace occurs once in production, changes it, names a check of (3)
+ok   anchor m3_grace_half_second occurs once in production, changes it, names a check of (3)
+ok   anchor m3_no_heartbeat occurs once in production, changes it, names a check of (3)
+ok   anchor m3e_kill_group_eperm_uncaught occurs once in production, changes it, names a check of (3e)
+ok   anchor m4_watch_as_periodic occurs once in production, changes it, names a check of (4)
+ok   anchor m2_sigterm_handler_off occurs once in production, changes it, names a check of (2)
+ok   anchor m2_sigterm_handler_after_jobs occurs once in production, changes it, names a check of (2)
+ok   anchor m4_serial_jobs occurs once in production, changes it, names a check of (4)
+ok   anchor m5_class_ignored occurs once in production, changes it, names a check of (5)
+ok   anchor m5_wait_charged_to_run occurs once in production, changes it, names a check of (5)
+ok   anchor m6_retries_zero occurs once in production, changes it, names a check of (6)
+ok   anchor m6_no_shim_prepend occurs once in production, changes it, names a check of (6b)
+ok   anchor m6_no_seat_bin occurs once in production, changes it, names a check of (6b)
+ok   anchor m6_drop_C_skip occurs once in production, changes it, names a check of (6)
+ok   anchor m6_string_compare occurs once in production, changes it, names a check of (6)
+ok   anchor m6_marker_via_head occurs once in production, changes it, names a check of (6)
+ok   anchor m6_real_git_dir_accepted occurs once in production, changes it, names a check of (6)
+ok   anchor m6_beatd_trusts_any_git occurs once in production, changes it, names a check of (6)
+ok   anchor m7_late_without_timeout occurs once in production, changes it, names a check of (7)
+ok   anchor m7_no_pulse_alarm occurs once in production, changes it, names a check of (7)
+ok   anchor m7_unreadable_staleness_clean occurs once in production, changes it, names a check of (7)
+ok   anchor m7_dead_running_kept occurs once in production, changes it, names a check of (7)
+ok   anchor m9_paths_unfiltered occurs once in production, changes it, names a check of (9)
+ok   anchor m9_guard_off occurs once in production, changes it, names a check of (9)
+ok   anchor m9_dirty_ignored occurs once in production, changes it, names a check of (9)
+ok   anchor m9_local_commit_ignored occurs once in production, changes it, names a check of (9)
+ok   anchor m9_compile_unchecked occurs once in production, changes it, names a check of (9)
+ok   anchor m9_running_ignored occurs once in production, changes it, names a check of (9)
+ok   anchor m9_stale_never occurs once in production, changes it, names a check of (9)
+ok   anchor m9_no_exec occurs once in production, changes it, names a check of (9)
+ok   anchor m9_once_restarts occurs once in production, changes it, names a check of (9)
+ok   anchor m9_no_start_gate occurs once in production, changes it, names a check of (9)
+ok   anchor m8_held_always_free occurs once in production, changes it, names a check of (8)
+beatd: NO-RESTART behind=unknown code=unknown: could not count origin/main over the checkout
+ok   mutant m1_parse_defaults_to_zero_jobs turns (1) 'unreadable' red
+ok   mutant m1b_unknown_key_accepted turns (1) 'unknown key' red
+ok   mutant m2_no_instance_flock turns (2) 'second run exits 75' red
+ok   mutant m2_lock_world_readable turns (2) 'lock files are owner-only under umask 022' red
+ok   mutant m3_no_killpg turns (3) 'its process group took SIGTERM before any SIGKILL' red
+ok   mutant m3_no_group_kill_after_leader turns (3) 'a TERM-ignoring grandchild is killed after its leader exits' red
+ok   mutant m3_kill_group_no_sigkill turns (3) 'a TERM-ignoring grandchild is killed after its leader exits' red
+ok   mutant m3_no_sigkill_live_leader turns (3) 'null: a leader ignoring TERM too is killed at the grace, rc -9' red
+ok   mutant m3_kill_group_no_grace turns (3) 'a TERM-ignoring grandchild is killed after its leader exits' red
+ok   mutant m3_grace_half_second turns (3) 'null: a leader ignoring TERM too is killed at the grace, rc -9' red
+ok   mutant m3_no_heartbeat turns (3) 'a heartbeat job journals RUNNING past elapsed=0' red
+ok   mutant m3e_kill_group_eperm_uncaught turns (3e) 'an EPERM group probe ends the instance with PASS and the loop runs it again' red
+ok   mutant m4_watch_as_periodic turns (4) 'a watch job restarts interval_s after its instance ends' red
+ok   mutant m2_sigterm_handler_off turns (2) 'SIGTERM stops the beat and TERMs its job: rc 0, PASS rc=-15, STOP' red
+ok   mutant m2_sigterm_handler_after_jobs turns (2) 'SIGTERM stops the beat and TERMs its job: rc 0, PASS rc=-15, STOP' red
+ok   mutant m4_serial_jobs turns (4) 'fast passes while slow runs' red
+ok   mutant m5_class_ignored turns (5) 'class jobs never interleave' red
+ok   mutant m5_wait_charged_to_run turns (5) 'a job that waited out a class peer keeps its full timeout_s' red
+ok   mutant m6_retries_zero turns (6) 'race: B through the shim exits 0, origin/main current, a retry logged' red
+ok   mutant m6_no_shim_prepend turns (6b) 'beat job B exits ok through the shim' red
+ok   mutant m6_no_seat_bin turns (6b) 'job PATH: beatd_shims, then $HPO_STATE_DIR/bin' red
+ok   mutant m6_drop_C_skip turns (6) 'race: B through the shim exits 0, origin/main current, a retry logged' red
+ok   mutant m6_string_compare turns (6) 'discovery relative: rc 0 within 5 s' red
+ok   mutant m6_marker_via_head turns (6) 'discovery no-real-git: rc 127, one line' red
+ok   mutant m6_real_git_dir_accepted turns (6) 'discovery real-git-is-dir: rc 0 within 5 s' red
+ok   mutant m6_beatd_trusts_any_git turns (6) 'beatd refuses rc 2 when its git is not git' red
+ok   mutant m7_late_without_timeout turns (7) 'null: past interval, inside interval + timeout, is not late' red
+ok   mutant m7_no_pulse_alarm turns (7) 'pulse-silent while beatd reads healthy' red
+ok   mutant m7_unreadable_staleness_clean turns (7) 'an unreadable staleness read is rc 2, never clean' red
+ok   mutant m7_dead_running_kept turns (7) 'a RUNNING line with no PASS under a free beatd.lock is a dead instance' red
+ok   mutant m9_paths_unfiltered turns (9) 'null: behind only off the seat paths does not restart' red
+ok   mutant m9_guard_off turns (9) 'the guard: already restarted to this origin/main refuses with its why' red
+ok   mutant m9_dirty_ignored turns (9) 'dirty: refuses with its why' red
+ok   mutant m9_local_commit_ignored turns (9) 'local: refuses with its why' red
+ok   mutant m9_compile_unchecked turns (9) 'broken: refuses with its why' red
+ok   mutant m9_running_ignored turns (9) 'a running instance defers the restart to the next pass' red
+ok   mutant m9_stale_never turns (9) 'dirty: a refusal persisting into a second pass prints BEAT-STALE' red
+ok   mutant m9_no_exec turns (9) 'behind on the seat paths and idle: checks out origin/main and re-execs' red
+ok   mutant m9_once_restarts turns (9) '--once never restarts' red
+ok   mutant m9_no_start_gate turns (9) 'once a restart is taken no job instance starts' red
+ok   mutant m8_held_always_free turns (8) 'held: rc 0 while held' red
+beatd self-test: 166 checks, 0 failed
+== update-pr
