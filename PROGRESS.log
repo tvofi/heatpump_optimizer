@@ -15,3 +15,5 @@
 1798179327 HB alive
 1798179561 CKPT pinfast driver running; kills being recorded snapshot 1db3a6bd1a24
 1798179699 INBOX acked through 1
+1798179708 CKPT STOP received; letting driver publish RESULT.md as it stands snapshot 3d33b754d62c
+1798179708 HALT ended the run 32151
