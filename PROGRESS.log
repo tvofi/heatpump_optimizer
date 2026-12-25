@@ -1,3 +1,4 @@
 1798187260 INIT r12-ciproxy-batchd1-c2353cc2-nightly-stable2
 1798187272 CKPT INIT: setup started, batch D1 nightly stable arm snapshot 6b281ab3b2ec
 1798187276 HB alive
+1798187453 CKPT stable venv built (3.14.7, HA 2026.12.3); nightly run started detached snapshot 35072ad9dfb7
