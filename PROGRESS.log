@@ -13,3 +13,4 @@
 1798189399 CKPT published RESULT.md after step: VERDICT: FAIL snapshot 75dffef5f570
 1798192008 CKPT published RESULT.md after step: VERDICT: FAIL snapshot af95ff9839a8
 1798192015 CKPT published RESULT.md after step: VERDICT: FAIL snapshot 81a3cd988870
+1798192134 DONE VERDICT: FAIL - tests/features.py rc=1 (1 of 6486 feature checks; 6 stale/unnamed exception keys); other six suites rc=0; RESULT.md published to ciproxy/batch-tools-99585f95-suites at 6f468a0a
