@@ -7,3 +7,4 @@
 1798204509 DONE STOPPED: D2 gets a simplification pass first; these tests are not needed now. End.
 1798204691 CKPT tests started: four features_* scripts on e0c7baf4, RESULT published after each snapshot e15755c291de
 1798205296 CKPT STOP received: runs ended, RESULT republished as INCOMPLETE (stopped) at 7411713c snapshot 9065ea3923cf
+1798205301 DONE stopped: features_model rc=1, inputs and surface rc=0, dhw not run; RESULT published
