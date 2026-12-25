@@ -1754,7 +1754,7 @@ def _own_runners(path: str, source: str) -> "list[tuple[str, int]]":
 
 def _reader_barrier(root: str) -> list[tuple[str, object, object]]:
     planted = ("g.approval_carries(a, h, m, lambda *x: self.run(x))\napproval_carries(a, h, m, _git)\n"
-               "approval_carries(a, h, m, git=run)\n")
+               "approval_carries(a, h, m, git=run)\napproval_carries(a, h, m)\n")
     null = ("g.approval_carries(a, h, m, g.git_reader(root))\napproval_carries(a, h, m, git=self.git_read)\n"
             "def _self_test():\n    approval_carries(a, h, m, stub)\n")
     names = subprocess.run(["git", "-C", root, "grep", "-l", "approval_carries(", "--", "tools/*.py"],
@@ -1765,7 +1765,7 @@ def _reader_barrier(root: str) -> list[tuple[str, object, object]]:
             warnings.simplefilter("ignore", SyntaxWarning)
             found += _own_runners(p, f.read())
     return [("readers: a planted runner of a caller's own is caught", _own_runners("p.py", planted),
-             [("p.py", 1), ("p.py", 2), ("p.py", 3)]),
+             [("p.py", 1), ("p.py", 2), ("p.py", 3), ("p.py", 4)]),
             ("readers: null control", _own_runners("n.py", null), []),
             ("readers: the gate, the train and the tick were read", len(names) >= 3, True),
             ("readers: no caller of approval_carries brings its own runner (use git_reader)", found, [])]
