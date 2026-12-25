@@ -13916,6 +13916,68 @@
     "pr": null,
     "note": "plan r12 revision 16; overlap admitted (R12-TEXT-docs-mechanics, R12-TEXT-card, R12-TEXT-verify-card): Plan revision 21 (0a305e1fa3): row added with its edges."
    }
+  },
+  {
+   "group": "R12-OWNER-EMITTER-P2",
+   "lane": "CORE",
+   "kind": "fix",
+   "class": "production",
+   "severity": "medium",
+   "size": "L",
+   "issues": [],
+   "fixes": [],
+   "findings": [],
+   "merged": {},
+   "classes": [],
+   "seam": "plant",
+   "hot_files": [
+    "thermal_model.py",
+    "valve_store.py"
+   ],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "architect_note": "Part 2 of design/r12-owner-emitter-conductance (b6f41676ae, section 4): every zone has its own emitters and each floor with floor heating its own slab. The first thing it opens is the row of a wood fire with the product's own forecast of it; if it passes, the wood stay goes. Then the direct slab. Fan convectors are in the format, the law and the forms; the optional entity for the fan's state is built here too, not in a later part. Starts at the handoff of R12-OWNER-EMITTER-CONDUCTANCE (part 1, live roster), merges behind it and batch D2. The four combinations of the design's section 8 at constant heat: each floor's heat equals its share to 1e-9. Shape: ADR-R12-055.",
+   "effort": "high",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "after": [
+    "R12-SEAM-solver-objective",
+    "R12-SEAM-solver-tank-credit",
+    "R12-NZONE-SOLVER",
+    "R12-OWNER-EMITTER-CONDUCTANCE"
+   ],
+   "files": [
+    "custom_components/heatpump_optimizer/valve_store.py",
+    "custom_components/heatpump_optimizer/thermal_model.py",
+    "custom_components/heatpump_optimizer/topology.py",
+    "custom_components/heatpump_optimizer/presets.py",
+    "custom_components/heatpump_optimizer/quick_setup.py",
+    "custom_components/heatpump_optimizer/zone_answers.py",
+    "custom_components/heatpump_optimizer/zone_flow.py",
+    "custom_components/heatpump_optimizer/config_flow.py",
+    "custom_components/heatpump_optimizer/strings.json",
+    "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"
+   ],
+   "brief": "R12-OWNER-EMITTER-P2 (plan/r12 revision 18). Part 2 of design/r12-owner-emitter-conductance (b6f41676ae, section 4): every zone has its own emitters and each floor with floor heating its own slab. The first thing it opens is the row of a wood fire with the product's own forecast of it; if it passes, the wood stay goes. Then the direct slab. Fan convectors are in the format, the law and the forms; the optional entity for the fan's state is built here too, not in a later part. Starts at the handoff of R12-OWNER-EMITTER-CONDUCTANCE (part 1, live roster), merges behind it and batch D2. The four combinations of the design's section 8 at constant heat: each floor's heat equals its share to 1e-9. Rules: one rule for every supported house; no gate, threshold or branch that exists because one test row failed; no supported setup worse beyond the paired null; a row per setup of the combination matrix, or the reason it stays as today. The text and the comments the diff changes are written in the same pull request (ADR-R12-049). No stop date and no round 13: tvofi, 2026-12-25.",
+   "source": "user",
+   "wave": 12,
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "commit": null,
+    "last_step": null,
+    "next_step": "dispatch fixer.md",
+    "pr": null,
+    "note": "plan r12 revision 18; overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-verify-strings, R12-TEXT-verify-comments, R12-TEXT-card, R12-TEXT-verify-card, R12-SIMPLIFY-P11, R12-SIMPLIFY-P14, R12-SIMPLIFY-P16): Plan revision 21 (0a305e1fa3): row added with its edges."
+   }
   }
  ]
 }
