@@ -13,6 +13,47 @@ Rows (metric | tree | ablate | rc | wall | peak RSS | value, or the last line of
 - **structure** | tree=DC15 | ablate=C15 | rc=0 | wall=72s | peak_rss=372MB | {"_inlined_bases": 0, "duplication_copies": 2, "coordinator_multiassigned_attrs": 96, "coordinator_private_reach": 2, "import_cycle_modules": 0, "dead_members": 0}
 - **hub_solve_writes** | tree=null | ablate=unset | rc=0 | wall=24s | peak_rss=400MB | {"_inlined_bases": 0, "hub_solve_writes": 0}
 - **hub_solve_writes** | tree=D | ablate=unset | rc=0 | wall=367s | peak_rss=4049MB | {"_inlined_bases": 0, "_hub_solve_writes_error": "MemoryError: ", "hub_solve_writes": null}
+  - diagnostic rerun for this cell (timeout -s INT 300, python -X faulthandler): still running at 300 s, stopped by INT; last traceback:
+    |            ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "<work>/tool/tools/audit/archscore/metrics/common.py", line 1045, in _call_roles
+    |     out |= self._returns(who[0], frozenset({who[1]}) if who[1] else None,
+    |            ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |                          self._bound(fn.node, skip, e.args, e.keywords, env, mod, cls, bare))
+    |                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "<work>/tool/tools/audit/archscore/metrics/common.py", line 977, in _returns
+    |     res = self._result_roles(fn.node, self._local_env(fn.node, env, fn.cls, fn.mod, bare=True), fn.mod, fn.cls)
+    |                                       ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "<work>/tool/tools/audit/archscore/metrics/common.py", line 1322, in _local_env
+    |     self._env_memo[key] = self._fix_env(fnode, seen, cls, mod, bare)
+    |                           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "<work>/tool/tools/audit/archscore/metrics/common.py", line 1341, in _fix_env
+    |     roles = self.ev(v, env, mod, cls, bare)
+    |   File "<work>/tool/tools/audit/archscore/metrics/common.py", line 1233, in ev
+    |     return self._call_roles(e, env, mod, cls, bare) if FOLLOW_RETURNS else EMPTY
+    |            ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "<work>/tool/tools/audit/archscore/metrics/common.py", line 1048, in _call_roles
+    |     out |= self._def_returns(e, who[0], off, env, mod, cls, bare)
+    |            ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "<work>/tool/tools/audit/archscore/metrics/common.py", line 1014, in _def_returns
+    |     full = self._child_env(node, seen, owner.mod, owner.cls, bound, bare)
+    |   File "<work>/tool/tools/audit/archscore/metrics/common.py", line 1365, in _child_env
+    |     return self._local_env(node, child, cls, mod, bare)
+    |            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "<work>/tool/tools/audit/archscore/metrics/common.py", line 1322, in _local_env
+    |     self._env_memo[key] = self._fix_env(fnode, seen, cls, mod, bare)
+    |                           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "<work>/tool/tools/audit/archscore/metrics/common.py", line 1341, in _fix_env
+    |     roles = self.ev(v, env, mod, cls, bare)
+    |   File "<work>/tool/tools/audit/archscore/metrics/common.py", line 1233, in ev
+    |     return self._call_roles(e, env, mod, cls, bare) if FOLLOW_RETURNS else EMPTY
+    |            ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "<work>/tool/tools/audit/archscore/metrics/common.py", line 1046, in _call_roles
+    |     self._bound(fn.node, skip, e.args, e.keywords, env, mod, cls, bare))
+    |     ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "<work>/tool/tools/audit/archscore/metrics/common.py", line 906, in _bound
+    |     out[p] = out.get(p, EMPTY) | r
+    |              ~~~~~~~^^^^^^^^^^
+    | KeyboardInterrupt
 - **hub_solve_writes** | tree=DC15 | ablate=C15 | rc=0 | wall=9s | peak_rss=348MB | {"_inlined_bases": 0, "hub_solve_writes": 0}
 - **shared_inplace_writes** | tree=null | ablate=unset | rc=0 | wall=13s | peak_rss=358MB | {"_inlined_bases": 0, "shared_inplace_writes": 2}
 - **shared_inplace_writes** | tree=D | ablate=unset | rc=0 | wall=11s | peak_rss=371MB | {"_inlined_bases": 0, "shared_inplace_writes": 2}
@@ -56,7 +97,7 @@ Rows (metric | tree | ablate | rc | wall | peak RSS | value, or the last line of
 
 ## Summary
 - **structure** ends on D (rc 0).
-- **hub_solve_writes** ends on D (rc 0).
+- **hub_solve_writes** does not end on D: rc 0, but the value is null with `_hub_solve_writes_error` "MemoryError" (peak RSS 4049 MB, 367 s, against the 4 GB ulimit). With C15 ablated: ends (value 0). On main: ends (value 0).
 - **shared_inplace_writes** ends on D (rc 0).
 - **footprint** ends on D (rc 0).
 - **untyped_payload_keys** ends on D (rc 0).
