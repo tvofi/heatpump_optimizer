@@ -15,7 +15,7 @@ from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 from zoneinfo import ZoneInfo
 
-from harness import CapturingOptimizer, FakeEntry, FakeHass, FakeState, Results
+from harness import CapturingOptimizer, FakeEntry, FakeHass, FakeState, Results, learn_lower
 from profiles import solve_inputs  # noqa: E402
 
 import numpy as np
@@ -1718,7 +1718,7 @@ for _label, _l, _n in (
 _arb_held = _arbiter.ArbiterState()
 _real_issues = _arbiter.issues
 _arbiter.issues = SimpleNamespace(create_issue=lambda *a, **k: None)
-_arbiter._not_held(SimpleNamespace(hass=None), _arb_held, "mode", {"entity": "x", "observed": "x", "value": "x"}, _FOLD_LAST)
+_arbiter._not_held(SimpleNamespace(hass=None, entry_id="dst"), _arb_held, "mode", {"entity": "x", "observed": "x", "value": "x"}, _FOLD_LAST)
 _arbiter.issues = _real_issues
 _retry_min = (_arb_held.retry["mode"].astimezone(UTC) - _FOLD_LAST_S).total_seconds() / 60.0
 R.check(
@@ -2127,7 +2127,7 @@ def _house_dt(prev, now, lower):
     c._thermal_model.simulate_step = _sim
     dt_util.freeze(now)
     asyncio.run(
-        c._async_learn_lower_floor_loss(c._close_fabric_interval()) if lower
+        learn_lower(c, c._close_fabric_interval()) if lower
         else c._async_learn_house_heat_loss(c._close_fabric_interval())
     )
     dt_util.freeze(None)
@@ -2428,7 +2428,7 @@ def _ec_cut_at(arm_at, switch_since, reading_at):
     cfg = SimpleNamespace(get_comfort_temp=lambda hour, when=None: 21.0)
     dt_util.freeze(arm_at)
     inp = replace(inp, opt_config=cfg)
-    asyncio.run(_ec.arm(held, lambda: inp, _EcBoost(), lambda _f: None, dt_util.now(), entry=FakeEntry()))
+    asyncio.run(_ec.arm(held, lambda: inp, _EcBoost(), lambda _f: None, dt_util.now(), entry=FakeEntry(), spawn=lambda coro, **_k: hass.async_create_task(coro)))
     dt_util.freeze(reading_at)
     _ec.on_room_event(held, held.wiring, SimpleNamespace(
         data={"new_state": FakeState("22.5", unit="°C")}))
@@ -2481,12 +2481,13 @@ class _C2238Gate(Exception):
 
 
 # P2: a fabric-loss residual too large to be a heat-loss error -- both loss
-# learners consult _loss_residual_rejected and nothing else.
+# learners consult loss_residual_rejected and nothing else.
 _c2238_gated = []
 for _lower, _name in ((False, "house"), (True, "lower-floor")):
     try:
         with _c2238_mock.patch.object(
-            _c2238_cmod, "_loss_residual_rejected", create=True, side_effect=_C2238Gate
+            _c2238_cmod if _name == "house" else _c2238_cmod.zone_learning, "loss_residual_rejected",
+            side_effect=_C2238Gate,
         ):
             _house_dt(_FOLD_LAST, _FOLD_NOW, _lower)
     except _C2238Gate:
@@ -2495,7 +2496,7 @@ for _lower, _name in ((False, "house"), (True, "lower-floor")):
         dt_util.freeze(None)
 R.check(
     "R10-CLONE-2238 P2: the house and lower-floor loss learners both gate the "
-    "residual through _loss_residual_rejected",
+    "residual through loss_residual_rejected",
     _c2238_gated == ["house", "lower-floor"],
     f"{_c2238_gated}",
 )
@@ -2505,12 +2506,12 @@ R.check(
 _c2238_max = _c2238_cmod.HOUSE_LOSS_MAX_RESIDUAL
 _c2238_past = float(np.nextafter(_c2238_max, np.inf))
 R.check(
-    "R10-CLONE-2238 P2: _loss_residual_rejected keeps a residual at the bound "
+    "R10-CLONE-2238 P2: loss_residual_rejected keeps a residual at the bound "
     "(either sign) and refuses one just past it",
-    not _c2238_cmod._loss_residual_rejected(_c2238_max, "house heat loss")
-    and not _c2238_cmod._loss_residual_rejected(-_c2238_max, "house heat loss")
-    and _c2238_cmod._loss_residual_rejected(_c2238_past, "house heat loss") is True
-    and _c2238_cmod._loss_residual_rejected(-_c2238_past, "house heat loss") is True,
+    not _c2238_cmod.loss_residual_rejected(_c2238_max, "house heat loss")
+    and not _c2238_cmod.loss_residual_rejected(-_c2238_max, "house heat loss")
+    and _c2238_cmod.loss_residual_rejected(_c2238_past, "house heat loss") is True
+    and _c2238_cmod.loss_residual_rejected(-_c2238_past, "house heat loss") is True,
     f"bound {_c2238_max}, past {_c2238_past}",
 )
 
@@ -3164,6 +3165,24 @@ R.check(
     and _kt_stored_iso("2026-01-02T03:04:05", None).tzinfo is None
     and _kt_stored_iso("2026-01-02T03:04:05+00:00", None).tzinfo is timezone.utc,
     "plain control failed",
+)
+
+
+def _kt_state_age(start_utc):
+    """state_age in minutes, 60 minutes after ``start_utc``, both ends in one ZoneInfo."""
+    from heatpump_optimizer.inputs import state_age
+    stamp, now = (v.astimezone(STHLM) for v in (start_utc, start_utc + timedelta(minutes=60)))
+    return state_age(FakeState("1", last_updated=stamp), now).total_seconds() / 60.0
+
+
+_kt_ages = [_kt_state_age(datetime(2026, *at, 30, tzinfo=timezone.utc)) for at in ((3, 29, 0), (10, 25, 0), (1, 10, 0))]
+from heatpump_optimizer.inputs import state_age as _kt_age_of  # noqa: E402
+
+_kt_naive = _kt_age_of(FakeState("1", last_updated=datetime(2026, 1, 10, 0, 30)), datetime(2026, 1, 10, 1, tzinfo=STHLM))
+R.check(
+    "a state's age is 60 real minutes over both 2026 clock changes (D1-s2-79); null: over a January hour, and a naive "
+    "stamp has no age",
+    _kt_ages == [60.0, 60.0, 60.0] and _kt_naive is None, f"{_kt_ages} {_kt_naive}",
 )
 
 sys.exit(R.close("DST / QUARTER-GRID CHECKS"))

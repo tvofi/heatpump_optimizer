@@ -59,6 +59,8 @@ CONF_FLOOR_RETURN_TEMP_ENTITY: Final = "floor_return_temp_entity"
 CONF_LOWER_FLOOR_TEMP_ENTITY: Final = "lower_floor_temp_entity"
 # A list of room thermometers, climate or sensor entities (#3616); optional.
 CONF_ROOM_TEMPERATURE_ENTITIES: Final = "room_temperature_entities"
+# The house as indexed zone groups (``zone_groups``); absent, one zone or two floors.
+CONF_ZONE_GROUPS: Final = "zone_groups"
 # Opt-in: a room short of its own target raises the planned comfort floor.
 CONF_ROOM_LIFT_ENABLED: Final = "room_lift_enabled"
 DEFAULT_ROOM_LIFT_ENABLED: Final = False
@@ -1612,6 +1614,11 @@ def finite_float(value: Any, default: float | None = None) -> float | None:
     except (TypeError, ValueError, OverflowError):
         return default
     return result if math.isfinite(result) else default
+
+
+def typed_number(value: Any) -> int | float | None:
+    """``value`` where it is an int or a float, else None: a seam that parses neither text nor other types."""
+    return value if isinstance(value, (int, float)) and not isinstance(value, bool) else None
 
 
 def buffer_tank_surface_area(volume_litres: float) -> float:

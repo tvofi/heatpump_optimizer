@@ -797,10 +797,14 @@ def heat_loss_refit(
     }
 
 
-def pairs_interval(elapsed_h: float) -> bool:
+#: The longest a cycle a prediction was made for may have run, hours, up to a 96-minute interval.
+PAIR_MAX_H = 2.0
+
+
+def pairs_interval(elapsed_h: float, longest_h: float = PAIR_MAX_H) -> bool:
     """A pending prediction this many hours old still describes the interval
-    that just closed: not a re-run minutes later, not across a restart or gap."""
-    return 0.05 <= elapsed_h <= 2.0
+    that just closed: not a re-run minutes later, not across a restart or a gap over ``longest_h``."""
+    return 0.05 <= elapsed_h <= longest_h
 
 
 # -- the COP learner's last word -------------------------------------------

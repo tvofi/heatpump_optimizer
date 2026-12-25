@@ -264,7 +264,7 @@ def _finite(value: Any) -> Any:
     The same boundary plains numpy (#173). The optimizer hands the
     coordinator numpy scalars -- the solar-gain trajectory is one
     ``numpy.float64`` per step -- and the coordinator converts the fields
-    it remembers to (``predictive_info`` goes through ``_plain_types``) and
+    it remembers to (``predictive_info`` goes through ``plain_types``) and
     forgets the rest (``schedule`` did not). Converting here, once, covers
     every entity, and the order matters: ``np.float64`` *subclasses*
     ``float``, so it has to be unwrapped before the finite test or it walks
@@ -491,6 +491,11 @@ def off_the_action(entity: Any, work: Coroutine[Any, Any, Any]) -> None:
     entity._entry.async_create_background_task(
         entity.hass, work, name="heatpump_optimizer_action_refresh"
     )
+
+
+def live_mode(coordinator: HeatPumpOptimizerCoordinator) -> str:
+    """The operating mode now: the payload's copy catches up only once a refresh has solved (D8-s2-03)."""
+    return coordinator.mode
 
 
 def has_hot_water(coordinator: Any) -> bool:

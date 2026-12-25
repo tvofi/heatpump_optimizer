@@ -26,7 +26,13 @@ from __future__ import annotations
 
 from typing import Any
 
-from .payload import IDLE_REASONS, NarrativeItem, REASON_UNTAGGED
+from .payload import (
+    IDLE_REASONS,
+    NarrativeItem,
+    REASON_SCHEDULED,
+    REASON_SOLAR_SURPLUS,
+    REASON_UNTAGGED,
+)
 
 #: One sentence per reason code, per language. Placeholders: {kwh} energy
 #: in the group, {cost} its cost, {currency} the instance's currency code,
@@ -201,12 +207,16 @@ def group_by_reason(
     prices: list[float],
     reasons: list[str],
     dt_hours: float,
+    covered: list[float] | None = None,
+    export_price: float = 0.0,
 ) -> dict[str, dict[str, float]]:
     """Sum a schedule into per-reason totals: kwh, sek, hours.
 
     Steps beyond the reasons list (or with a falsy code) group as
     "untagged" — the totals must cover every step, or the narrative's sum
-    quietly disagrees with the plan sensor's.
+    quietly disagrees with the plan sensor's. ``prices`` are paid prices; a
+    solar step books only its ``covered`` share as solar, at ``export_price``,
+    and the imported rest as scheduled.
     """
     groups: dict[str, dict[str, float]] = {}
     for i, power in enumerate(powers):
@@ -215,12 +225,20 @@ def group_by_reason(
             if reasons and i < len(reasons) and reasons[i]
             else REASON_UNTAGGED
         )
-        entry = groups.setdefault(reason, {"kwh": 0.0, "sek": 0.0, "hours": 0.0})
         p = float(power or 0.0)
         price = float(prices[i]) if i < len(prices) else 0.0
-        entry["kwh"] += p * dt_hours
-        entry["sek"] += p * price * dt_hours
-        entry["hours"] += dt_hours
+        kwh = p * dt_hours
+        parts = [(reason, kwh, p * price * dt_hours)]
+        if reason == REASON_SOLAR_SURPLUS and covered is not None:
+            solar = kwh * (covered[i] if i < len(covered) else 0.0)
+            parts = [(reason, solar, solar * export_price)]
+            if kwh - solar > 1e-9:
+                parts.append((REASON_SCHEDULED, kwh - solar, p * price * dt_hours - solar * export_price))
+        for code, energy, money in parts:
+            entry = groups.setdefault(code, {"kwh": 0.0, "sek": 0.0, "hours": 0.0})
+            entry["kwh"] += energy
+            entry["sek"] += money
+            entry["hours"] += dt_hours
     return groups
 
 
@@ -228,6 +246,9 @@ def build(
     space: dict[str, list[Any]],
     dhw: dict[str, list[Any]],
     dt_hours: float,
+    *,
+    covered: list[float] | None = None,
+    export_price: float = 0.0,
 ) -> list[NarrativeItem]:
     """The structured narrative: one item per reason, biggest spend first.
 
@@ -243,6 +264,8 @@ def build(
             channel.get("prices") or [],
             channel.get("reasons") or [],
             dt_hours,
+            covered,
+            export_price,
         )
         for reason, entry in groups.items():
             into = merged.setdefault(

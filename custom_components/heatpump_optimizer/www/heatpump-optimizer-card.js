@@ -11,7 +11,7 @@
 
 const CARD_TAG = "heatpump-optimizer-card";
 const EDITOR_TAG = "heatpump-optimizer-card-editor";
-const CARD_VERSION = "11.0.7";
+const CARD_VERSION = "11.0.9";
 
 // Home Assistant's default --primary-color (#03a9f4) is 2.63:1 on a white
 // card — too light for text or for white label text on a filled button.
@@ -476,7 +476,7 @@ const STRINGS = {
     "receipt.not_priced": "not priced",
     "receipt.peak": "peak {kw} kW",
     "receipt.starts": "{n} starts",
-    "receipt.covers": "Covers {lines}. The savings figure compares only the spot price and the per-kWh grid fee.",
+    "receipt.covers": "Covers {lines}. The savings figure compares only the spot price and the per-kWh grid fee. kWh your solar surplus covered count at the export compensation.",
     "receipt.by_reason": "Where the money went",
     "replay.title": "Yesterday: the plan against reality",
     "replay.promised": "Promised by the plan at {time}",
@@ -683,6 +683,8 @@ const STRINGS = {
     "slots.back_to_auto_result": "Back to automatic planning.",
     "slots.released_one": "{n} plan step was released to protect the house or the tank.",
     "slots.released_other": "{n} plan steps were released to protect the house or the tank.",
+    "slots.not_run_one": "{n} pinned step could not run: a mode, a quiet window, a power limit, the other channel or a full tank left it no power.",
+    "slots.not_run_other": "{n} pinned steps could not run: a mode, a quiet window, a power limit, the other channel or a full tank left them no power.",
     "slots.pinned_status": "Your slots are pinned{until}.",
 
     // what-if panel
@@ -1599,7 +1601,7 @@ const STRINGS = {
     "receipt.not_priced": "ej prissatt",
     "receipt.peak": "topp {kw} kW",
     "receipt.starts": "{n} starter",
-    "receipt.covers": "Omfattar {lines}. Sparandet jämför bara spotpriset och nätavgiften per kWh.",
+    "receipt.covers": "Omfattar {lines}. Sparandet jämför bara spotpriset och nätavgiften per kWh. kWh som solöverskottet täckt räknas till exportersättningen.",
     "receipt.by_reason": "Vart pengarna gick",
     "replay.title": "I går: planen mot verkligheten",
     "replay.promised": "Utlovat av planen kl. {time}",
@@ -1779,6 +1781,8 @@ const STRINGS = {
     "slots.back_to_auto_result": "Tillbaka till automatisk planering.",
     "slots.released_one": "{n} plansteg släpptes för att skydda huset eller tanken.",
     "slots.released_other": "{n} plansteg släpptes för att skydda huset eller tanken.",
+    "slots.not_run_one": "{n} låst steg kunde inte köras: ett driftläge, ett tyst fönster, en effektgräns, den andra kanalen eller en full tank lämnade ingen effekt.",
+    "slots.not_run_other": "{n} låsta steg kunde inte köras: ett driftläge, ett tyst fönster, en effektgräns, den andra kanalen eller en full tank lämnade ingen effekt.",
     "slots.pinned_status": "Dina pass är låsta{until}.",
 
     "whatif.todays_slots": "Dagens pass",
@@ -2662,7 +2666,7 @@ const STRINGS = {
     "receipt.not_priced": "nicht bewertet",
     "receipt.peak": "Spitze {kw} kW",
     "receipt.starts": "{n} Starts",
-    "receipt.covers": "Umfasst {lines}. Der Einsparungswert vergleicht nur den Spotpreis und das Netzentgelt pro kWh.",
+    "receipt.covers": "Umfasst {lines}. Der Einsparungswert vergleicht nur den Spotpreis und das Netzentgelt pro kWh. Vom Solarüberschuss gedeckte kWh zählen zur Einspeisevergütung.",
     "receipt.by_reason": "Wohin das Geld ging",
     "replay.title": "Gestern: der Plan gegenüber der Realität",
     "replay.promised": "Vom Plan um {time} zugesagt",
@@ -2809,6 +2813,8 @@ const STRINGS = {
     "slots.back_to_auto_result": "Zurück zur automatischen Planung.",
     "slots.released_one": "{n} Planschritt wurde freigegeben, um das Haus oder den Speicher zu schützen.",
     "slots.released_other": "{n} Planschritte wurden freigegeben, um das Haus oder den Speicher zu schützen.",
+    "slots.not_run_one": "{n} fixierter Schritt konnte nicht laufen: Eine Betriebsart, ein Ruhefenster, eine Leistungsgrenze, der andere Kanal oder ein voller Speicher ließ keine Leistung übrig.",
+    "slots.not_run_other": "{n} fixierte Schritte konnten nicht laufen: Eine Betriebsart, ein Ruhefenster, eine Leistungsgrenze, der andere Kanal oder ein voller Speicher ließ keine Leistung übrig.",
     "slots.pinned_status": "Deine Slots sind fixiert{until}.",
     "whatif.todays_slots": "Heutige Slots",
     "whatif.slots_hint": "Zieh einen Slot unten im Diagramm entlang seiner Spur, um ihn zu verschieben, zieh eine Kante, um die Größe zu ändern, oder füge per Rechtsklick auf eine Spur Slots hinzu oder entferne sie. Mit „Anwenden“ werden sie für die nächsten {hours} Stunden fixiert.",
@@ -3551,7 +3557,7 @@ const STRINGS = {
     "receipt.not_priced": "ei hinnoiteltu",
     "receipt.peak": "huippu {kw} kW",
     "receipt.starts": "{n} käynnistystä",
-    "receipt.covers": "Kattaa: {lines}. Säästölukema vertaa vain pörssihintaa ja kWh-kohtaista verkkomaksua.",
+    "receipt.covers": "Kattaa: {lines}. Säästölukema vertaa vain pörssihintaa ja kWh-kohtaista verkkomaksua. Aurinkoylijäämän kattamat kWh lasketaan vientikorvauksen hinnalla.",
     "receipt.by_reason": "Mihin rahat menivät",
     "replay.title": "Eilen: suunnitelma todellisuutta vasten",
     "replay.promised": "Suunnitelman lupaama klo {time}",
@@ -3698,6 +3704,8 @@ const STRINGS = {
     "slots.back_to_auto_result": "Takaisin automaattiseen suunnitteluun.",
     "slots.released_one": "{n} suunnitelman vaihe vapautettiin talon tai varaajan suojaamiseksi.",
     "slots.released_other": "{n} suunnitelman vaihetta vapautettiin talon tai varaajan suojaamiseksi.",
+    "slots.not_run_one": "{n} lukittua vaihetta ei voitu ajaa: käyttötila, hiljainen jakso, tehoraja, toinen kanava tai täysi varaaja ei jättänyt tehoa.",
+    "slots.not_run_other": "{n} lukittua vaihetta ei voitu ajaa: käyttötila, hiljainen jakso, tehoraja, toinen kanava tai täysi varaaja ei jättänyt tehoa.",
     "slots.pinned_status": "Jaksosi on lukittu{until}.",
     "whatif.todays_slots": "Tämän päivän jaksot",
     "whatif.slots_hint": "Vedä jaksoa sen kaistaa pitkin kaavion alareunassa siirtääksesi sitä, vedä reunasta muuttaaksesi sen kokoa tai napsauta kaistaa hiiren kakkospainikkeella lisätäksesi ja poistaaksesi jaksoja. Käyttöönotto lukitsee ne seuraaviksi {hours} tunniksi.",
@@ -4433,7 +4441,7 @@ const STRINGS = {
     "receipt.not_priced": "ikke priset",
     "receipt.peak": "topp {kw} kW",
     "receipt.starts": "{n} starter",
-    "receipt.covers": "Omfatter {lines}. Besparelsen sammenligner bare spotprisen og nettleien per kWh.",
+    "receipt.covers": "Omfatter {lines}. Besparelsen sammenligner bare spotprisen og nettleien per kWh. kWh dekket av soloverskuddet regnes til eksportgodtgjørelsen.",
     "receipt.by_reason": "Hvor pengene gikk",
     "replay.title": "I går: planen mot virkeligheten",
     "replay.promised": "Lovet av planen kl. {time}",
@@ -4580,6 +4588,8 @@ const STRINGS = {
     "slots.back_to_auto_result": "Tilbake til automatisk planlegging.",
     "slots.released_one": "{n} plantrinn ble frigitt for å beskytte huset eller beholderen.",
     "slots.released_other": "{n} plantrinn ble frigitt for å beskytte huset eller beholderen.",
+    "slots.not_run_one": "{n} låst trinn kunne ikke kjøres: en driftsmodus, et stille vindu, en effektgrense, den andre kanalen eller en full beholder etterlot ingen effekt.",
+    "slots.not_run_other": "{n} låste trinn kunne ikke kjøres: en driftsmodus, et stille vindu, en effektgrense, den andre kanalen eller en full beholder etterlot ingen effekt.",
     "slots.pinned_status": "Periodene dine er låst{until}.",
     "whatif.todays_slots": "Dagens perioder",
     "whatif.slots_hint": "Dra en periode langs banen nederst i diagrammet for å flytte den, dra i en av kantene for å endre lengden, eller høyreklikk på en bane for å legge til og fjerne perioder. Når du bruker dem, låses de de neste {hours} timene.",
@@ -5315,7 +5325,7 @@ const STRINGS = {
     "receipt.not_priced": "ikke prissat",
     "receipt.peak": "spids {kw} kW",
     "receipt.starts": "{n} starter",
-    "receipt.covers": "Dækker {lines}. Besparelsestallet sammenligner kun spotprisen og netgebyret pr. kWh.",
+    "receipt.covers": "Dækker {lines}. Besparelsestallet sammenligner kun spotprisen og netgebyret pr. kWh. kWh dækket af soloverskuddet regnes til eksportafregningen.",
     "receipt.by_reason": "Hvor pengene gik hen",
     "replay.title": "I går: planen mod virkeligheden",
     "replay.promised": "Lovet af planen kl. {time}",
@@ -5462,6 +5472,8 @@ const STRINGS = {
     "slots.back_to_auto_result": "Tilbage til automatisk planlægning.",
     "slots.released_one": "{n} plantrin blev frigivet for at beskytte huset eller beholderen.",
     "slots.released_other": "{n} plantrin blev frigivet for at beskytte huset eller beholderen.",
+    "slots.not_run_one": "{n} fastlåst trin kunne ikke køre: en driftstilstand, et stille vindue, en effektgrænse, den anden kanal eller en fuld beholder efterlod ingen effekt.",
+    "slots.not_run_other": "{n} fastlåste trin kunne ikke køre: en driftstilstand, et stille vindue, en effektgrænse, den anden kanal eller en fuld beholder efterlod ingen effekt.",
     "slots.pinned_status": "Dine tidsrum er fastlåst{until}.",
     "whatif.todays_slots": "Dagens tidsrum",
     "whatif.slots_hint": "Træk et tidsrum langs dets bane nederst i diagrammet for at flytte det, træk i en af kanterne for at ændre størrelsen, eller højreklik på en bane for at tilføje og fjerne tidsrum. Anvend låser dem de næste {hours} timer.",
@@ -7728,23 +7740,43 @@ const SlotModel = {
     return on.reduce((a, b) => a + b, 0) / on.length;
   },
 
-  /** Cost of running a channel over these runs, at the horizon's prices. */
-  cost(runs, forecast, powerKw, stepMs) {
-    if (!powerKw) return 0;
-    const dtHours = stepMs / 3600000;
-    let total = 0;
-    for (const point of forecast || []) {
-      const t = Date.parse(point.t);
-      const price = Number(point.price);
-      if (!Number.isFinite(t) || !Number.isFinite(price)) continue;
-      // A step counts when its midpoint is covered, so a run that starts
-      // mid-step is not double-counted at both ends.
-      const mid = t + stepMs / 2;
-      if (runs.some((r) => mid >= r.start && mid < r.end)) {
-        total += powerKw * dtHours * price;
+  /** A channel as `price` takes it: `powerKw` while a run covers the step. */
+  lane(runs, forecast, powerKw, stepMs) {
+    // A step counts when its midpoint is covered, so a run that starts
+    // mid-step is not double-counted at both ends.
+    const kw = (p, t) => (runs.some(
+      (r) => t + stepMs / 2 >= r.start && t + stepMs / 2 < r.end) ? powerKw : 0);
+    return { forecast, kw };
+  },
+
+  /** What the channels cost together, priced as the plan's published cost is:
+   * each step's TOTAL draw, the part under the PV surplus at the export
+   * compensation (`pv.paid_price`'s twin; the margin keeps its sign).
+   * `solar` is `{surplus: Map(time -> kW), exportPrice}`, or null. */
+  price(lanes, stepMs, solar) {
+    const steps = new Map();
+    for (const { forecast, kw } of lanes) {
+      for (const point of forecast || []) {
+        const t = Date.parse(point.t);
+        const price = Number(point.price);
+        if (!Number.isFinite(t) || !Number.isFinite(price)) continue;
+        const step = steps.get(t) || { draw: 0, price };
+        step.draw += kw(point, t);
+        steps.set(t, step);
       }
     }
-    return total;
+    let total = 0;
+    for (const [t, { draw, price }] of steps) {
+      const surplus = (solar && solar.surplus.get(t)) || 0;
+      const covered = surplus > 0 ? Math.min(draw, surplus) : 0;
+      total += draw * price - (covered ? covered * (price - solar.exportPrice) : 0);
+    }
+    return total * (stepMs / 3600000);
+  },
+
+  /** Cost of running one channel over these runs, at the horizon's prices. */
+  cost(runs, forecast, powerKw, stepMs) {
+    return this.price([this.lane(runs, forecast, powerKw, stepMs)], stepMs, null);
   },
 };
 
@@ -16163,8 +16195,8 @@ class ManualPlan {
    * still chooses the power within each slot.
    */
   costDelta() {
-    let planned = 0;
-    let edited = 0;
+    const planned = [];
+    const edited = [];
     const runs = this.draft();
     for (const spec of this.laneSpecs()) {
       const forecast = this.host.plan.forecastOf(spec.channel);
@@ -16173,12 +16205,25 @@ class ManualPlan {
       const base = SlotModel.runsFrom(
         forecast, spec.field, 0.05, PLAN_STEP_MS
       );
-      planned += SlotModel.cost(base, forecast, power, PLAN_STEP_MS);
-      edited += SlotModel.cost(
+      planned.push(SlotModel.lane(base, forecast, power, PLAN_STEP_MS));
+      edited.push(SlotModel.lane(
         runs[spec.channel] || [], forecast, power, PLAN_STEP_MS
-      );
+      ));
     }
-    return { planned, edited, delta: edited - planned };
+    const [was, now] = [this.priced(planned), this.priced(edited)];
+    return { planned: was, edited: now, delta: now - was };
+  }
+
+  /** `SlotModel.price` on the published solar terms: the space plan's surplus
+   * and the solve's export price, both absent without solar. */
+  priced(lanes) {
+    const exportPrice = this.host.plan.attr("pv_export_price", null);
+    const solar = exportPrice === null ? null : {
+      exportPrice,
+      surplus: new Map(this.host.plan.forecastOf("space")
+        .map((p) => [Date.parse(p.t), Number(p.pv_surplus) || 0])),
+    };
+    return SlotModel.price(lanes, PLAN_STEP_MS, solar);
   }
 
   deltaHtml() {
@@ -16216,12 +16261,21 @@ class ManualPlan {
     if (box) box.innerHTML = this.deltaHtml();
   }
 
+  /** How many steps `kind` lists over both channels, as a sentence, or "". */
+  pinNote(info, kind, one, other) {
+    const n =
+      (info[`${kind}_space`] || []).length + (info[`${kind}_dhw`] || []).length;
+    if (!n) return "";
+    return ` <span class="dearer">${esc(L(n === 1 ? one : other, { n }))}</span>`;
+  }
+
   /** How the override is going, in the user's terms.
    *
    * A pinned slot is not a guarantee: the optimizer releases pins that would
    * take the house below its comfort floor or the tank below its minimum. That
    * has to be said out loud, because the whole point of pinning is that the
-   * user believes the plan they see is the plan that will run.
+   * user believes the plan they see is the plan that will run. So does a pin
+   * that could not run because nothing was left to run it with.
    */
   overrideHtml() {
     const info = this.host.plan.manualOverride();
@@ -16231,16 +16285,9 @@ class ManualPlan {
       until && !Number.isNaN(until.getTime())
         ? L("slots.until_suffix", { expiry: fmtExpiry(until) })
         : "";
-    const released =
-      (info.released_space || []).length + (info.released_dhw || []).length;
-    const note = released
-      ? ` <span class="dearer">${esc(
-          L(
-            released === 1 ? "slots.released_one" : "slots.released_other",
-            { n: released }
-          )
-        )}</span>`
-      : "";
+    const note =
+      this.pinNote(info, "released", "slots.released_one", "slots.released_other") +
+      this.pinNote(info, "not_run", "slots.not_run_one", "slots.not_run_other");
     return `<div class="wi-row wi-override" role="status">${L(
       "slots.pinned_status",
       { until: esc(when) }

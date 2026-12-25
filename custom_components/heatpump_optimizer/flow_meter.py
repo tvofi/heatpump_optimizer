@@ -30,7 +30,7 @@ from . import const, mixing_valve
 from .flow_lift import read_water_temps
 from .heat_energy import DHW, SPACE, observed_duty
 from .thermal_model import FLOW_HEAT_KEYS, UNMETERED_POWER_FREEZE, ThermalParameters, probe_install
-from .valve_store import charging_outlet_c
+from .valve_store import charging_outlet_c, zone_bypasses_valve
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -241,9 +241,9 @@ def house_probe_suggestions(config: Any) -> dict[str, Any]:
 def house_meter_refusal(page: Any, current: Any) -> dict[str, str]:
     """The options flow's refusals of the house meter, judged like
     :func:`needs_probes` on a save that changes one of :data:`HOUSE_HEAT_KEYS`.
-    Refused: a house flow sensor without both house probes, and one on the
-    layout whose slab bypasses the valve, where only the radiators' water
-    passes the meter."""
+    Refused: a house flow sensor without both house probes, and one on a
+    house with a circuit around the valve, whose water never passes the
+    meter."""
     saved = {**current, **page}
     flow, *probes = HOUSE_HEAT_KEYS
     if not any(k in page and page[k] != current.get(k) for k in HOUSE_HEAT_KEYS) or not saved.get(flow):
@@ -251,7 +251,7 @@ def house_meter_refusal(page: Any, current: Any) -> dict[str, str]:
     if not all(map(saved.get, probes)):
         return {"base": "house_flow_meter_needs_probes"}
     params = ThermalParameters.from_config(saved)
-    return {"base": "house_flow_meter_direct_slab"} if params.two_zone_enabled and params.slab_fed_direct else {}
+    return {"base": "house_flow_meter_direct_slab"} if zone_bypasses_valve(params) else {}
 
 
 def house_meter_page(page: dict[str, Any], current: Any) -> dict[str, Any]:

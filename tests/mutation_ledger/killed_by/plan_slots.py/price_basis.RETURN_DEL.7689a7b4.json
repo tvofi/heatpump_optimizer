@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/plan_slots.py:price_basis RETURN_DEL 7689a7b4",
+  "killed_by": "tests/typing_ruler.py",
+  "old": "    return {\"pv_export_price\": round(result.pv_export_price, 4)}",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+}

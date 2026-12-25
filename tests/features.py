@@ -14,7 +14,10 @@ from __future__ import annotations
 import sys
 from datetime import datetime, timedelta, timezone
 
-from harness import FakeHass, FakeState, Results, UTC, SHIPPED_CATALOGUES, TRANSLATED_LANGS, minutes_ago, with_config
+from harness import (
+    FakeHass, FakeState, Results, UTC, SHIPPED_CATALOGUES, TRANSLATED_LANGS, learn_lower, lower_split, minutes_ago,
+    set_lower_split, with_config,
+)
 from profiles import solve_inputs  # noqa: E402
 
 import numpy as np
@@ -22,7 +25,7 @@ import numpy as np
 from heatpump_optimizer import away as away_mode
 from heatpump_optimizer import boost as boost_mod
 from heatpump_optimizer import battery as battery_view
-from heatpump_optimizer import presets, price_tiles, pv
+from heatpump_optimizer import presets, price_tiles, pv, zone_learning
 from heatpump_optimizer import solve_gate
 
 from heatpump_optimizer.accuracy import (
@@ -107,7 +110,7 @@ def _owned_params(params):
 
 
 from plants import (  # noqa: E402 -- R11-ARBITER-PLANT: the shared fixture plants
-    _CPD_CAP,
+    _CPD_CAP, _run_supply, plan_views_of, solved_slice,
     _CP_COORD_DATA,
     _CP_LEAKY,
     _CP_OPTS,
@@ -1433,9 +1436,9 @@ _r9f13_press_no_cover = _r9f13_press(None, failed_key="tibber_fetch_failed")
 _r9f13_press_cycle_failed = _r9f13_press(None, failed_key="update_failed")
 R.check(
     "D17-s3-01: a refresh failed on prices that cover no step is the no-prices "
-    "refusal, any other failed refresh the solve-failed one; neither solved",
+    "refusal, any other failed refresh the one that blames no solve (D6-s8-01); neither solved",
     _r9f13_press_no_cover == ("run_optimization_no_prices", 0, 1)
-    and _r9f13_press_cycle_failed == ("run_optimization_solve_failed", 0, 1),
+    and _r9f13_press_cycle_failed == ("run_optimization_refresh_failed", 0, 1),
     f"no cover {_r9f13_press_no_cover}, other {_r9f13_press_cycle_failed}",
 )
 _r9f13_press_fixed = _r9f13_press(None, mode=_r9f13_const.MODE_COMFORT)
@@ -9119,7 +9122,7 @@ from heatpump_optimizer.const import MODE_BOOST as _MODE_BOOST
 
 
 class _PredGate:
-    _predicted_next_room_temp = Coord._predicted_next_room_temp
+    _predicted_next_room_temp, _sysid = Coord._predicted_next_room_temp, _r9f41_sysid.SystemIdentification()
 
     def __init__(self, mode: str) -> None:
         self._mode = mode
@@ -9196,8 +9199,7 @@ class _LearnPersist:
         self._buffer_cooling_samples = 3
         self._house_heat_loss_scale = 1.1
         self._house_heat_loss_samples = 12
-        self._lower_floor_loss_ratio = 1.05
-        self._lower_floor_loss_samples = 4
+        self._splits = {"lower": zone_learning.Split(1.05, 4)}
         self._cop_scale = 0.85
         self._cop_samples = 20
         self._vent_cusum = _Cusum(threshold=1.2, drift=0.08, side=-1)
@@ -9229,8 +9231,6 @@ class _LearnPersist:
     def _apply_house_heat_loss_scale(self, scale: float) -> None:
         self._house_heat_loss_scale = float(scale)
 
-    def _apply_lower_floor_loss_ratio(self, ratio: float) -> None:
-        self._lower_floor_loss_ratio = float(ratio)
 
 
 _learn_store = _FakeLearnStore()
@@ -9935,7 +9935,7 @@ _tz = _LearnPersist(_tz_store)
 _tz._thermal_params.two_zone_enabled = True
 _tz._thermal_params.upper_floor_heat_loss = 0.10
 _tz._thermal_params.lower_floor_heat_loss = 0.10
-_tz._apply_lower_floor_loss_ratio(1.0)
+set_lower_split(_tz, ratio=1.0)
 _tz._apply_house_heat_loss_scale(2.0)
 _tz._house_heat_loss_samples = 300
 _aio.run(_tz._async_save_thermal_learning())
@@ -9943,11 +9943,11 @@ _tz_new = _LearnPersist(_tz_store)
 _tz_new._thermal_params.two_zone_enabled = True
 _tz_new._thermal_params.upper_floor_heat_loss = 0.20
 _tz_new._thermal_params.lower_floor_heat_loss = 0.10
-_tz_new._apply_lower_floor_loss_ratio(1.0)
+set_lower_split(_tz_new, ratio=1.0)
 _aio.run(_tz_new._async_load_thermal_learning())
 _phi_tz = _hl_phi(300)
 # The total at the ratio the load now holds: it is re-anchored too (#2239).
-_tz_base = 0.20 + 0.10 * _tz_new._lower_floor_loss_ratio
+_tz_base = 0.20 + 0.10 * lower_split(_tz_new).ratio
 _tz_eff = _tz_new._house_heat_loss_scale * _tz_base
 R.check(
     "a two-zone edit re-anchors on the zone total, not the upper zone",
@@ -10012,8 +10012,8 @@ def _ra_learned(cfg, scale=_RA_S, ratio=_RA_R, samples=(_RA_NS, _RA_NR)):
     """A store the coordinator itself wrote, with the learners at this state."""
     src = _ra_coord(cfg, _CountingLearnStore())
     src._apply_house_heat_loss_scale(scale)
-    src._apply_lower_floor_loss_ratio(ratio)
-    src._house_heat_loss_samples, src._lower_floor_loss_samples = samples
+    src._house_heat_loss_samples, lower_samples = samples
+    set_lower_split(src, ratio, lower_samples)
     _aio.run(src._async_save_thermal_learning())
     return src._thermal_learning_store
 
@@ -10022,7 +10022,7 @@ def _ra_zones(c):
     """(upper, lower) effective heat loss, kW/°C, as the model applies it."""
     p = c._thermal_params
     s = c._house_heat_loss_scale
-    return p.upper_floor_heat_loss * s, p.lower_floor_heat_loss * c._lower_floor_loss_ratio * s
+    return p.upper_floor_heat_loss * s, p.lower_floor_heat_loss * lower_split(c).ratio * s
 
 
 def _ra_reload(cfg, store):
@@ -10039,7 +10039,7 @@ R.check(
     all(abs(g / w - 1.0) < 1e-4 for g, w in zip(_ra_got, _ra_want)),
     f"upper {_ra_got[0]:.4f} lower {_ra_got[1]:.4f} vs learned "
     f"{_ra_want[0]:.4f} {_ra_want[1]:.4f} kW/°C (scale "
-    f"{_ra_seed._house_heat_loss_scale:.3f}, ratio {_ra_seed._lower_floor_loss_ratio:.3f})",
+    f"{_ra_seed._house_heat_loss_scale:.3f}, ratio {lower_split(_ra_seed).ratio:.3f})",
 )
 _ra_store2 = _ra_seed._thermal_learning_store
 _ra_saves = _ra_store2.saves
@@ -10061,9 +10061,9 @@ _ra_keep = _ra_reload(
 _ra_got_keep = _ra_zones(_ra_keep)
 R.check(
     "an edit that keeps the nameplate split keeps the ratio and each zone",
-    _ra_keep._lower_floor_loss_ratio == _RA_R
+    lower_split(_ra_keep).ratio == _RA_R
     and all(abs(g / w - 1.0) < 1e-4 for g, w in zip(_ra_got_keep, _ra_want)),
-    f"ratio {_ra_keep._lower_floor_loss_ratio}, upper {_ra_got_keep[0]:.4f} lower "
+    f"ratio {lower_split(_ra_keep).ratio}, upper {_ra_got_keep[0]:.4f} lower "
     f"{_ra_got_keep[1]:.4f} vs learned {_ra_want[0]:.4f} {_ra_want[1]:.4f} kW/°C",
 )
 
@@ -10088,8 +10088,8 @@ _ra_zero = _ra_reload(
 )
 R.check(
     "an unlearned install keeps a lower-nameplate edit",
-    _ra_zero._house_heat_loss_scale == 1.0 and _ra_zero._lower_floor_loss_ratio == 1.0,
-    f"scale {_ra_zero._house_heat_loss_scale}, ratio {_ra_zero._lower_floor_loss_ratio}",
+    _ra_zero._house_heat_loss_scale == 1.0 and lower_split(_ra_zero).ratio == 1.0,
+    f"scale {_ra_zero._house_heat_loss_scale}, ratio {lower_split(_ra_zero).ratio}",
 )
 
 # On the clamp: a ratio that cannot be expressed against the new lower
@@ -10099,8 +10099,8 @@ _ra_far = _ra_reload(
 )
 R.check(
     "an inexpressible ratio resets, not clips onto a bound",
-    _ra_far._lower_floor_loss_ratio == 1.0 and _ra_far._lower_floor_loss_samples == 0,
-    f"ratio {_ra_far._lower_floor_loss_ratio}, {_ra_far._lower_floor_loss_samples} samples",
+    lower_split(_ra_far).ratio == 1.0 and lower_split(_ra_far).samples == 0,
+    f"ratio {lower_split(_ra_far).ratio}, {lower_split(_ra_far).samples} samples",
 )
 # A reset ratio carries no evidence, so the scale beside it lands where the
 # same edit lands over a store whose ratio never learned: a scale solved
@@ -10112,9 +10112,9 @@ _ra_none = _ra_reload(
 R.check(
     "the scale beside a reset ratio is the scale with no ratio evidence",
     abs(_ra_far._house_heat_loss_scale / _ra_none._house_heat_loss_scale - 1.0) < 1e-12
-    and _ra_none._lower_floor_loss_ratio == 1.0,
+    and lower_split(_ra_none).ratio == 1.0,
     f"scale {_ra_far._house_heat_loss_scale:.6f} after the reset vs "
-    f"{_ra_none._house_heat_loss_scale:.6f} unlearned (ratio {_ra_none._lower_floor_loss_ratio})",
+    f"{_ra_none._house_heat_loss_scale:.6f} unlearned (ratio {lower_split(_ra_none).ratio})",
 )
 
 # The mirror: a scale that cannot be expressed against the new nameplates
@@ -10130,12 +10130,12 @@ _ra_sr_twin = _ra_reload(
 R.check(
     "the ratio beside a reset scale is the ratio with no scale evidence",
     abs(_ra_sr._house_heat_loss_scale - 1.0) < 1e-12
-    and (_ra_sr._house_heat_loss_samples, _ra_sr._lower_floor_loss_samples) == (0, _RA_NR)
-    and abs(_ra_sr._lower_floor_loss_ratio / _ra_sr_twin._lower_floor_loss_ratio - 1.0) < 1e-12
-    and _ra_sr._lower_floor_loss_ratio != 1.0,
-    f"scale {_ra_sr._house_heat_loss_scale:.6f}, ratio {_ra_sr._lower_floor_loss_ratio:.6f} "
-    f"after the reset vs {_ra_sr_twin._lower_floor_loss_ratio:.6f} with no scale evidence, "
-    f"samples {_ra_sr._house_heat_loss_samples}/{_ra_sr._lower_floor_loss_samples}",
+    and (_ra_sr._house_heat_loss_samples, lower_split(_ra_sr).samples) == (0, _RA_NR)
+    and abs(lower_split(_ra_sr).ratio / lower_split(_ra_sr_twin).ratio - 1.0) < 1e-12
+    and lower_split(_ra_sr).ratio != 1.0,
+    f"scale {_ra_sr._house_heat_loss_scale:.6f}, ratio {lower_split(_ra_sr).ratio:.6f} "
+    f"after the reset vs {lower_split(_ra_sr_twin).ratio:.6f} with no scale evidence, "
+    f"samples {_ra_sr._house_heat_loss_samples}/{lower_split(_ra_sr).samples}",
 )
 
 # And where the ratio solved again beside the reset scale is inexpressible
@@ -10147,10 +10147,10 @@ _ra_sr2 = _ra_reload(
 R.check(
     "a reset scale whose ratio is inexpressible beside it resets both",
     abs(_ra_sr2._house_heat_loss_scale - 1.0) < 1e-12
-    and (_ra_sr2._lower_floor_loss_ratio, _ra_sr2._house_heat_loss_samples,
-         _ra_sr2._lower_floor_loss_samples) == (1.0, 0, 0),
-    f"scale {_ra_sr2._house_heat_loss_scale:.6f}, ratio {_ra_sr2._lower_floor_loss_ratio}, "
-    f"samples {_ra_sr2._house_heat_loss_samples}/{_ra_sr2._lower_floor_loss_samples}",
+    and (lower_split(_ra_sr2).ratio, _ra_sr2._house_heat_loss_samples,
+         lower_split(_ra_sr2).samples) == (1.0, 0, 0),
+    f"scale {_ra_sr2._house_heat_loss_scale:.6f}, ratio {lower_split(_ra_sr2).ratio}, "
+    f"samples {_ra_sr2._house_heat_loss_samples}/{lower_split(_ra_sr2).samples}",
 )
 
 # G-ID-3: a power meter added under a learned state. The learners replayed
@@ -10161,26 +10161,26 @@ _ra_meter_saves = _ra_meter_store.saves
 _ra_meter = _ra_reload(_RA_METERED, _ra_meter_store)
 R.check(
     "adding a power meter re-anchors both learners at zero confidence",
-    (_ra_meter._house_heat_loss_scale, _ra_meter._lower_floor_loss_ratio,
-     _ra_meter._house_heat_loss_samples, _ra_meter._lower_floor_loss_samples)
+    (_ra_meter._house_heat_loss_scale, lower_split(_ra_meter).ratio,
+     _ra_meter._house_heat_loss_samples, lower_split(_ra_meter).samples)
     == (1.0, 1.0, 0, 0)
     and _ra_meter_store.saves - _ra_meter_saves == 1,
     f"scale {_ra_meter._house_heat_loss_scale}, ratio "
-    f"{_ra_meter._lower_floor_loss_ratio}, samples {_ra_meter._house_heat_loss_samples}/"
-    f"{_ra_meter._lower_floor_loss_samples}, {_ra_meter_store.saves - _ra_meter_saves} save(s)",
+    f"{lower_split(_ra_meter).ratio}, samples {_ra_meter._house_heat_loss_samples}/"
+    f"{lower_split(_ra_meter).samples}, {_ra_meter_store.saves - _ra_meter_saves} save(s)",
 )
 _ra_meter2 = _ra_reload(_RA_METERED, _ra_learned(_RA_METERED))
 R.check(
     "a metered store reloaded metered keeps both learners verbatim",
-    (_ra_meter2._house_heat_loss_scale, _ra_meter2._lower_floor_loss_ratio) == (_RA_S, _RA_R),
-    f"scale {_ra_meter2._house_heat_loss_scale}, ratio {_ra_meter2._lower_floor_loss_ratio}",
+    (_ra_meter2._house_heat_loss_scale, lower_split(_ra_meter2).ratio) == (_RA_S, _RA_R),
+    f"scale {_ra_meter2._house_heat_loss_scale}, ratio {lower_split(_ra_meter2).ratio}",
 )
 # Removing the meter voids nothing: metered evidence is the better basis.
 _ra_unmeter = _ra_reload(_RA_CFG, _ra_learned(_RA_METERED))
 R.check(
     "removing the power meter keeps both learners verbatim",
-    (_ra_unmeter._house_heat_loss_scale, _ra_unmeter._lower_floor_loss_ratio) == (_RA_S, _RA_R),
-    f"scale {_ra_unmeter._house_heat_loss_scale}, ratio {_ra_unmeter._lower_floor_loss_ratio}",
+    (_ra_unmeter._house_heat_loss_scale, lower_split(_ra_unmeter).ratio) == (_RA_S, _RA_R),
+    f"scale {_ra_unmeter._house_heat_loss_scale}, ratio {lower_split(_ra_unmeter).ratio}",
 )
 # A store written before the basis was recorded proves nothing about it:
 # the load adopts the configuration in force, it does not void the learners.
@@ -10189,9 +10189,9 @@ _ra_old.saved = {k: v for k, v in _ra_old.saved.items() if k != "house_heat_loss
 _ra_pre = _ra_reload(_RA_METERED, _ra_old)
 R.check(
     "a store without a recorded basis keeps both learners on a meter add",
-    (_ra_pre._house_heat_loss_scale, _ra_pre._lower_floor_loss_ratio) == (_RA_S, _RA_R)
+    (_ra_pre._house_heat_loss_scale, lower_split(_ra_pre).ratio) == (_RA_S, _RA_R)
     and _ra_old.saved.get("house_heat_loss_basis") == "metered",
-    f"scale {_ra_pre._house_heat_loss_scale}, ratio {_ra_pre._lower_floor_loss_ratio}, "
+    f"scale {_ra_pre._house_heat_loss_scale}, ratio {lower_split(_ra_pre).ratio}, "
     f"basis adopted {_ra_old.saved.get('house_heat_loss_basis')!r}",
 )
 
@@ -10337,7 +10337,7 @@ declared = {
 }
 # Fields that are deliberately not user-configurable.
 runtime_only = {
-    "dhw_hourly_draw_pattern", "coupling_phi",  # learned from observed draws; from the wood tank's rise
+    "zone_loss_ratios", "dhw_hourly_draw_pattern", "coupling_phi",  # learned from observed draws; from the wood tank's rise
     "defrost_derate",           # learned per temperature/humidity bucket
     "ambient_humidity",         # current conditions, set per update
     "dhw_inlet_current",        # resolved per solve: live sensor or season
@@ -10365,7 +10365,7 @@ runtime_only = {
 # Fields that *are* configurable but cannot be probed by substituting a
 # sentinel, because the mapping validates them. They get an explicit check
 # below instead of being quietly exempted.
-validated_enums = {"mixing_valve_mode", "topology_layout_override", "cop_map", "tank_coupling", "pump_inlet"}  # cop_map: tests/features_model.py
+validated_enums = {"mixing_valve_mode", "topology_layout_override", "cop_map", "tank_coupling", "pump_inlet", "zone_groups"}  # cop_map, zone_groups: tests/features_model.py
 
 def reachable(name: str) -> str | None:
     """Find a config key that actually changes ``name``, or None.
@@ -12467,7 +12467,7 @@ R.check(
     f"readers {_ct_view} over {len(_ct_sources)} modules",
 )
 _ct_plan_tree = _ct_ast.parse(_ct_sources["dhw_planner.py"])
-_CT_WALKS = {"simulate_dhw_only", "extend_dhw_temps", "simulate_dhw_step", "_dhw_plan_temps"}
+_CT_WALKS = {"simulate_dhw_only", "extend_dhw_temps", "simulate_dhw_step", "_dhw_plan_temps", "_dhw_extend_temps"}
 _ct_walk_calls = [n for n in _ct_ast.walk(_ct_plan_tree) if isinstance(n, _ct_ast.Call)
                   and isinstance(n.func, _ct_ast.Attribute) and n.func.attr in _CT_WALKS]
 _ct_blind = [n.lineno for n in _ct_walk_calls
@@ -13646,7 +13646,7 @@ _seen234 = []
 
 class _Min234:
     def __init__(self, x):
-        self.x = x
+        self.x, self.ends = x, np.atleast_2d(x)
         self.success = True
         self.message = "ok"
         self.nit = 0
@@ -14681,7 +14681,7 @@ def _two_zone_learner(*, lower_entity=None, ratio=1.0, **extra):
         cfg["lower_floor_temp_entity"] = lower_entity
     cfg.update(extra)
     c = _Coord(_FakeHass({}), _FakeEntry(data=cfg))
-    c._apply_lower_floor_loss_ratio(ratio)
+    set_lower_split(c, ratio=ratio)
     return c
 
 
@@ -14701,8 +14701,8 @@ def _drive_lower(coord, *, observed_lower, hours=0.5, power=2.0, sun=0.0):
     coord._last_house_sample_time = now - _timedelta(hours=hours)
     coord._current_state = replace(base, lower_floor_temperature=observed_lower)
     coord._current_action = {"power": power}
-    _asyncio.run(coord._async_learn_lower_floor_loss(coord._close_fabric_interval()))
-    return coord._lower_floor_loss_ratio, coord._lower_floor_loss_samples
+    _asyncio.run(learn_lower(coord, coord._close_fabric_interval()))
+    return lower_split(coord)
 
 
 # Backward compatibility: untouched, the ratio is 1.0 and the model is exactly
@@ -14798,8 +14798,8 @@ R.check(
 _tz_ratio_clamp = _two_zone_learner(lower_entity="sensor.lower", ratio=99.0)
 R.check(
     "the split is clamped to a physical range",
-    _tz_ratio_clamp._lower_floor_loss_ratio == hp_const.LOWER_FLOOR_LOSS_RATIO_MAX,
-    f"got {_tz_ratio_clamp._lower_floor_loss_ratio}",
+    lower_split(_tz_ratio_clamp).ratio == hp_const.LOWER_FLOOR_LOSS_RATIO_MAX,
+    f"got {lower_split(_tz_ratio_clamp).ratio}",
 )
 
 # External heat means the house is being warmed by something the model cannot
@@ -14844,8 +14844,8 @@ def _fabric_lower_samples(observed_lower, *, house_first):
     interval = coord._close_fabric_interval()
     if house_first:
         _asyncio.run(coord._async_learn_house_heat_loss(interval))
-    _asyncio.run(coord._async_learn_lower_floor_loss(interval))
-    return coord._lower_floor_loss_samples
+    _asyncio.run(learn_lower(coord, interval))
+    return lower_split(coord).samples
 
 
 R.check(
@@ -14876,8 +14876,8 @@ _LI_LEARNED = (_RA_S, _RA_R, _RA_NS, _RA_NR)
 
 
 def _li_state_of(c):
-    return (c._house_heat_loss_scale, c._lower_floor_loss_ratio,
-            c._house_heat_loss_samples, c._lower_floor_loss_samples)
+    return (c._house_heat_loss_scale, lower_split(c).ratio,
+            c._house_heat_loss_samples, lower_split(c).samples)
 
 
 def _li_swap(cfg_now, store=None):
@@ -14978,7 +14978,7 @@ _li_snap_c = _ra_coord(dict(_LI_CFG, lower_floor_temp_entity="sensor.t6", **_LI_
 _li_snap_c._apply_learner_payloads({"thermal_learning": dict(_ra_learned(_LI_CFG).saved)})
 R.check(
     "a pre-swap snapshot restored onto a swapped, edited configuration keeps the ratio voided",
-    _li_snap_c._lower_floor_loss_ratio == 1.0 and _li_snap_c._lower_floor_loss_samples == 0,
+    lower_split(_li_snap_c).ratio == 1.0 and lower_split(_li_snap_c).samples == 0,
     f"(scale, ratio, samples) {_li_state_of(_li_snap_c)}",
 )
 
@@ -15076,7 +15076,7 @@ R.check("the service refuses a learner it does not reset", _li_refused)
 # coordinator and one that never learned take the same interval to the same
 # ratio, one sample each.
 _li_fold = _two_zone_learner(lower_entity="sensor.lower", ratio=2.4)
-_li_fold._lower_floor_loss_samples = 90
+set_lower_split(_li_fold, samples=90)
 _aio.run(_li_fold.async_reset_heat_loss_learners())
 _li_fresh = _two_zone_learner(lower_entity="sensor.lower")
 _li_fold_got = _drive_lower(_li_fold, observed_lower=19.6)
@@ -15132,7 +15132,7 @@ _FR_LISTED = {
     "topology_positions", "ecl110_command_topic", "ecl110_displace_set_topic", "ecl110_state_topic", "ecl110_mqtt_qos",
     "ecl110_mqtt_retain", "heat_curve_target_kind", "modbus_prefill_prefix", "main_fuse_amperes", "main_fuse_phases",
     "room_source_a_kind", "room_source_a_zone", "room_source_b_kind", "room_source_b_zone", "dhw_combi_tank_enabled",
-    "dhw_combi_tank_type", "buffer_tank_volume", "tank_coupling", "pump_inlet", "dhw_exchanger",
+    "dhw_combi_tank_type", "buffer_tank_volume", "tank_coupling", "pump_inlet", "dhw_exchanger", "zone_groups",
 }
 #: Every key a ``CONF_`` constant names (a tuple names several: the weekday
 #: hot-water windows), and Home Assistant's own ``name``.
@@ -15155,8 +15155,8 @@ async def _fr_boot(hass, entry):
 def _fr_learn(c):
     """Every learner the owner names moved off its initial state, saved by its own saver."""
     c._apply_house_heat_loss_scale(1.4)
-    c._apply_lower_floor_loss_ratio(1.3)
-    c._house_heat_loss_samples, c._lower_floor_loss_samples = 60, 40
+    c._house_heat_loss_samples = 60
+    set_lower_split(c, ratio=1.3, samples=40)
     c._apply_cop_scale(1.13)
     c._cop_samples = 20
     c._apply_buffer_cooling_rate(c._buffer_cooling_rate * 1.5)
@@ -15516,8 +15516,8 @@ async def _fr_failed_unload(scope="both"):
     hass.config_entries.entries.append(entry)
     c = await _fr_boot(hass, entry)
     c._apply_house_heat_loss_scale(1.4)
-    c._apply_lower_floor_loss_ratio(1.3)
-    c._house_heat_loss_samples, c._lower_floor_loss_samples = 60, 40
+    c._house_heat_loss_samples = 60
+    set_lower_split(c, ratio=1.3, samples=40)
     await c._async_save_thermal_learning()
     c._snapshot_ring.take(_fr_dt.now(), {}, {"temperature_bias": 0.1}, True, {"scope": "learners", "stores": {}})
     await c._async_save_snapshots()
@@ -15557,13 +15557,13 @@ R.check(
     f"stores moved {sorted(k for k, v in _fr_nu_disk[0].items() if _fr_unstamped(_fr_nu_disk[1].get(k)) != _fr_unstamped(v))}",
 )
 _fr_nu_c.hass.config_entries.async_unload = _fr_nu_mgr.async_unload
-_fr_nu_undo = _aio.run(_fr_nu_c.async_restore_learned_snapshot())
-R.check(
-    "a refused unload refuses the undo too, and the earlier reset's undo point stays the undo point",
-    _fr_nu_undo is False and "before_reset" in _fr_nu_c._snapshot_ring.snapshots[-1]
-    and _fr_nu_mgr.set_up == [],
-    f"undo {_fr_nu_undo}",
-)
+try:
+    _fr_nu_undo = _aio.run(_fr_nu_c.async_restore_learned_snapshot())
+except Exception as _fr_nu_err:  # noqa: BLE001 - the refusal is the reading
+    _fr_nu_undo = getattr(_fr_nu_err, "translation_key", repr(_fr_nu_err))
+R.check("a refused unload refuses the undo too, saying so and not that no snapshot qualifies, and the earlier reset's undo point stays",
+        _fr_nu_undo == "restore_learned_snapshot_undo_refused" and "before_reset" in _fr_nu_c._snapshot_ring.snapshots[-1]
+        and _fr_nu_mgr.set_up == [], f"undo {_fr_nu_undo}")
 # Once a weekly snapshot is newer, the restore is the ordinary one again.
 _fr_w_before, _fr_w_entry, _, _ = _fr_case("learners", "fr_weekly")
 _fr_w_ring = _fr_w_entry.runtime_data._snapshot_ring
@@ -16441,7 +16441,7 @@ R.section("Two-tank topology (issue #40)")
 # optimizer then planned around.
 
 from heatpump_optimizer import mixing_valve as _w2t_mv  # noqa: E402
-from heatpump_optimizer.thermal_model import (  # noqa: E402
+from heatpump_optimizer.valve_store import (  # noqa: E402
     wood_share as _w2t_share,
     _wood_share_vec as _w2t_share_vec,
 )
@@ -21756,7 +21756,7 @@ R.check(
 )
 
 # --- #193 S7: one bounded Newton step behind both heat-loss learners ---------
-# `_async_learn_house_heat_loss` and `_async_learn_lower_floor_loss` each
+# `_async_learn_house_heat_loss` and `_async_learn_splits` each
 # carried the same Newton/trust-region/EWMA/step-limit block; the structure
 # duplication table named both call sites. It now lives once in
 # thermal_model. The replay below is the null control for that move: the
@@ -21773,7 +21773,7 @@ R.check(
 )
 
 from heatpump_optimizer.thermal_model import learner_newton_step as _newton
-from heatpump_optimizer.coordinator import _LEARNER_TRUST_REGION as _HL_TR
+from heatpump_optimizer.fabric_learning import LEARNER_TRUST_REGION as _HL_TR
 from heatpump_optimizer.coordinator import HOUSE_LOSS_ALPHA as _HL_ALPHA
 
 R.section("One bounded Newton step behind both heat-loss learners (#193 S7)")
@@ -23742,8 +23742,8 @@ for _ in range(CAPACITY_MIN_SAMPLES + 2):
     _c17._fold_capacity_envelope(2.0)  # 8 kW thermal delivered
 _bucket = int(np.floor(-10.0 / 3.0))
 R.check(
-    "the envelope remembers the most heat the bucket has delivered",
-    abs(_c17._capacity_envelope[_bucket][0] - 8.0) < 1e-6
+    "the envelope remembers the most heat the bucket has delivered, held at its floor temperature",
+    abs(_c17._capacity_envelope[_bucket][0] - 8.0 * _c17._thermal_model.compute_cop(-12.0) / _c17._thermal_model.compute_cop(-10.0)) < 1e-6
     and _c17._capacity_envelope[_bucket][1] == CAPACITY_MIN_SAMPLES + 2,
 )
 _caps17 = _c17._capacity_caps(np.array([-10.0, -10.0, 15.0]))
@@ -24426,7 +24426,7 @@ R.check(
 # the gains learner is an open-loop integrator converging to alpha/ridge
 # times the true correction.
 _hl_src = inspect.getsource(_Coord._async_learn_house_heat_loss)
-_lf_src = inspect.getsource(_Coord._async_learn_lower_floor_loss)
+_lf_src = inspect.getsource(inspect.getmodule(_Coord)._async_learn_splits)
 # R9-UX-10: the replay both learners share is a module-level helper, so the
 # profile is pinned where the call now lives -- and the pin also holds both
 # learners to calling it, or a re-inlined replay would drop the profile with
@@ -26206,7 +26206,7 @@ def _le_coord(house=0, solar=0, lower=0, cold=True, sunny=True, **cfg):
     c = _t2_coord(**cfg)
     c._house_heat_loss_samples = house
     c._solar_aperture["n"] = float(solar)
-    c._lower_floor_loss_samples = lower
+    set_lower_split(c, samples=lower)
     zone = 20.0
     c._current_state = _le_replace(
         c._current_state, room_temperature=zone, upper_floor_temperature=zone,
@@ -26219,12 +26219,13 @@ def _le_coord(house=0, solar=0, lower=0, cold=True, sunny=True, **cfg):
 
 def _le_snap(c, days_ago, **counts):
     """A real snapshot `days_ago` before _LE_NOW, the learners at `counts` then."""
-    now_counts = (c._house_heat_loss_samples, c._solar_aperture["n"], c._lower_floor_loss_samples)
+    now_counts = (c._house_heat_loss_samples, c._solar_aperture["n"], lower_split(c).samples)
     c._house_heat_loss_samples = counts.get("house", now_counts[0])
     c._solar_aperture["n"] = float(counts.get("solar", now_counts[1]))
-    c._lower_floor_loss_samples = counts.get("lower", now_counts[2])
+    set_lower_split(c, samples=counts.get("lower", now_counts[2]))
     c._snapshot_ring.take(_LE_NOW - timedelta(days=days_ago), c._learner_snapshot_payloads(), {}, True)
-    c._house_heat_loss_samples, c._lower_floor_loss_samples = now_counts[0], now_counts[2]
+    c._house_heat_loss_samples = now_counts[0]
+    set_lower_split(c, samples=now_counts[2])
     c._solar_aperture["n"] = float(now_counts[1])
 
 
@@ -26770,7 +26771,7 @@ class _DiagFakeState:
 
 
 class _DiagFakeParams:
-    two_zone_enabled = False
+    two_zone_enabled = nzone_active = False
 
 
 class _DiagFakeModel:
@@ -29789,11 +29790,9 @@ _opt_end_c = _dc_replace(_base_end, buffer_tank_temperature=48.0)
 _d_c = _opt5._deferred_energy_cost(
     _base_end, _opt_end_c, _prices5, _out5, include_dhw=True, caps=_caps_dhw
 )
-_exp_buf = (
-    _mass_buf * 2.0 / _m5.compute_cop(-5.0, flow_temp=_caps5["buffer"])
-)
+_exp_buf = _mass_buf * 2.0 / _m5.compute_cop(-5.0, flow_temp=49.0)
 R.check(
-    "and a buffer deficit at the flow-derated COP of its settlement ceiling",
+    "and a buffer deficit at the flow-derated COP midway between its two ends",
     abs((_d_c - _d_a) - _exp_buf) < 1e-9,
     f"settled {(_d_c - _d_a):.4f} vs expected {_exp_buf:.4f} SEK",
 )
@@ -30592,7 +30591,7 @@ _R3_NOISY_DRIFT = _sid_on(
 R.check(
     "0.02 C noise + 0.10 C/h drift is not adopted: the ridge had shrunk d into UA",
     (not _R3_NOISY_DRIFT.completed)
-    and "drift" in (_R3_NOISY_DRIFT.reason or ""),
+    and "disagrees" in (_R3_NOISY_DRIFT.reason or ""),
     f"completed={_R3_NOISY_DRIFT.completed} ua={_R3_NOISY_DRIFT.heat_loss_kw_per_c} "
     f"d={_R3_NOISY_DRIFT.sensor_drift_c_per_h} conf={_R3_NOISY_DRIFT.confidence} "
     f"({_R3_NOISY_DRIFT.reason})",
@@ -31281,26 +31280,19 @@ def _error_count(records):
 # HTTP 500 for five polls: 0 integration ERRORs before UpdateFailed (#4468),
 # five outage cycles, then a recovery that reports the true length.
 _c500 = _outage_cycle_coord()
-_c500_records = _asyncio.run(_drive_outage_polls(_c500, [(500, None)] * 5))
-R.check(
-    "five HTTP-500 polls log 0 ERROR before UpdateFailed (#216, #4468)",
-    _error_count(_c500_records) == 0,
-    f"ERROR records: {_error_count(_c500_records)} of {len(_c500_records)}",
-)
-R.check(
-    "five HTTP-500 polls count five outage cycles, not ten (#216)",
-    _c500._tibber_outage_cycles == 5,
-    f"cycles: {_c500._tibber_outage_cycles}",
-)
-_c500_recovery = _asyncio.run(_drive_outage_polls(_c500, [_TIBBER_OK_PAIR]))
+_dtu_pf.freeze(datetime(2026, 9, 2, 0, 30, tzinfo=timezone.utc))
+try:
+    _c500_records = _asyncio.run(_drive_outage_polls(_c500, [(500, None)] * 5))
+    R.check("five HTTP-500 polls log 0 ERROR before UpdateFailed (#216, #4468)",
+            _error_count(_c500_records) == 0, f"ERROR records: {_error_count(_c500_records)} of {len(_c500_records)}")
+    R.check("five HTTP-500 polls count five outage cycles, not ten (#216)",
+            _c500._tibber_outage_cycles == 5, f"cycles: {_c500._tibber_outage_cycles}")
+    _c500_recovery = _asyncio.run(_drive_outage_polls(_c500, [_TIBBER_OK_PAIR]))
+finally: _dtu_pf.freeze(None)
 _c500_infos = [m for lvl, m in _c500_recovery if lvl == _logging.INFO]
-R.check(
-    "recovery after five failures reports 'after 5 failed cycle(s)' once (#216)",
-    len(_c500_infos) == 1
-    and "recovered after 5 failed cycle(s)" in _c500_infos[0]
-    and _c500._tibber_outage_cycles == 0,
-    f"INFO records: {_c500_infos}",
-)
+R.check("recovery after five failures reports 'after 5 failed cycle(s)' once (#216)",
+        len(_c500_infos) == 1 and "recovered after 5 failed cycle(s)" in _c500_infos[0]
+        and _c500._tibber_outage_cycles == 0, f"INFO records: {_c500_infos}")
 
 # The first-refresh path has its own wrapper with the same rule: no integration
 # ERROR before UpdateFailed reaches Home Assistant.
@@ -31428,7 +31420,7 @@ async def _bg_drive() -> None:
     _bg_task = _bg._spawn(_bg_save())
     R.check(
         "a spawned task is tracked until it lands",
-        _bg_task in _bg._background_tasks and not _bg_task.done(),
+        _bg_task in _bg.tasks._kept and not _bg_task.done(),
         "the tracker never saw the task",
     )
     await _bg.async_shutdown()
@@ -31437,8 +31429,8 @@ async def _bg_drive() -> None:
 _asyncio.run(_bg_drive())
 R.check(
     "shutdown lets a pending background save finish",
-    _bg_done["n"] == 1 and not _bg._background_tasks,
-    f"saves done: {_bg_done['n']}, still tracked: {len(_bg._background_tasks)}",
+    _bg_done["n"] == 1 and not _bg.tasks._kept,
+    f"saves done: {_bg_done['n']}, still tracked: {len(_bg.tasks._kept)}",
 )
 
 # A save that changes nothing must not reload. The options flow rewrites the
@@ -32913,9 +32905,9 @@ async def _st_failures():
     coord = await _st_coord()
     entry_id = coord.entry.entry_id
     with _StSeams(worker_error=_st_cmod.ProcessWorkerUnavailable("probe: no worker")) as seams:
-        before = _st_cmod._worker_fallback_streak(coord.hass, entry_id)
+        before = _st_cmod.solve_gate.gate_for(coord).worker_fallbacks
         answer = await _st_ask(coord, {"min_temp": 18.5}, steady=True)
-        out["streak"] = _st_cmod._worker_fallback_streak(coord.hass, entry_id) - before
+        out["streak"] = _st_cmod.solve_gate.gate_for(coord).worker_fallbacks - before
         out["unavailable_answer"] = (seams.counts(), _ST_KEY in answer, answer.get("error"))
     _st_cmod._clear_worker_fallback(coord.hass, entry_id)
     # The pair times out: the answer stands without the figure, nothing kept.
@@ -34017,7 +34009,7 @@ from heatpump_optimizer.payload import (  # noqa: E402
     REASON_TERMINAL_VALUE as _R_TERMINAL,
 )
 from heatpump_optimizer.optimizer import (  # noqa: E402
-    classify_space_steps as _classify,
+    classify_space_steps as _classify, slot_drivers as _cl_sd, EndGap as _cl_gap,
     slab_settlement_cap as _slab_cap,
 )
 
@@ -34027,10 +34019,10 @@ from heatpump_optimizer.optimizer import (  # noqa: E402
 _n_cl = 10
 _pw_cl = np.full(_n_cl, 1.0)
 _pr_cl = np.linspace(0.5, 2.0, _n_cl)
-_room_cl = np.full(_n_cl + 1, 21.0)
+_room_cl = np.linspace(21.0, 22.0, _n_cl + 1)  # warming: a step can store heat
 _min_cl = np.full(_n_cl, 19.0)
-_hl_cl = np.full(_n_cl, 1.0)  # ordinary weather: nothing to anticipate
-_reasons_cl = _classify(_pw_cl, _pr_cl, _room_cl, _min_cl, _hl_cl, None, _n_cl)
+_hl_cl, _wx_cl = np.full(_n_cl, 1.0), {"outlook": _cl_sd.WeatherOutlook(np.zeros(_n_cl), np.full(_n_cl, 21.0))}
+_reasons_cl = _classify(_pw_cl, _pr_cl, _room_cl, _min_cl, _hl_cl, None, _n_cl, **_wx_cl)
 R.check(
     "an ordinary mid-price step is no longer called weather pre-heating",
     _R_PREHEAT not in _reasons_cl,
@@ -34047,14 +34039,14 @@ R.check(
     f"{_reasons_cl}",
 )
 
-# The genuine branch must survive: a step whose heat-loss factor says the
-# weather is turning still reports weather pre-heating.
+# The genuine branch must survive: a step ahead of a harsher one pre-heats,
+# after a truly cheap price has explained first; the harsh step does not.
 _hl_hot = _hl_cl.copy()
 _hl_hot[5] = 1.4
-_reasons_hl = _classify(_pw_cl, _pr_cl, _room_cl, _min_cl, _hl_hot, None, _n_cl)
+_reasons_hl = _classify(_pw_cl, _pr_cl, _room_cl, _min_cl, _hl_hot, None, _n_cl, **_wx_cl)
 R.check(
-    "a real high-heat-loss step still says weather pre-heating",
-    _reasons_hl[5] == _R_PREHEAT,
+    "a step ahead of a real high-heat-loss step says weather pre-heating unless cheap; it does not",
+    _reasons_hl[:5] == [_R_CHEAP] * 4 + [_R_PREHEAT] and _R_PREHEAT not in _reasons_hl[5:],
     f"{_reasons_hl}",
 )
 
@@ -34073,7 +34065,7 @@ _pw_storm[12:30] = 12.0  # 12 m/s: factor 1 + 0.03 * 12 = 1.36 on steps 12-29
 def _pw_reasons(scale, wind):
     _p = _dc_replace(ThermalParameters(), house_heat_loss_scale=scale)
     return _PvOpt(ThermalModel(_p), _PvOptCfg()).optimize(inputs=solve_inputs(
-        initial_state=ThermalState(room_temperature=20.5, outdoor_temperature=2.0),
+        initial_state=ThermalState(room_temperature=18.5, outdoor_temperature=2.0),
         prices=np.full(_pw_n, 1.5), outdoor_temps=np.full(_pw_n, 2.0), wind_speeds=wind,
         start_time=datetime(2026, 1, 10, tzinfo=timezone.utc),
     )).space_reasons
@@ -34090,10 +34082,10 @@ R.check(
 )
 R.check(
     "a forecast wind spell still labels weather pre-heating, at scale 1.0 and "
-    "1.24, and only on the spell's steps",
+    "1.24, and only on steps ahead of the spell",
     all(
         _R_PREHEAT in _pw_windy[s]
-        and all(12 <= i < 30 for i, r in enumerate(_pw_windy[s]) if r == _R_PREHEAT)
+        and all(i < 12 for i, r in enumerate(_pw_windy[s]) if r == _R_PREHEAT)
         for s in (1.0, 1.24)
     ),
     f"{_pw_windy}",
@@ -38667,7 +38659,7 @@ _ss_h = _SsNS(power_caps=None, power_caps_extra=None, space_pins=None, extra_sta
 
 class _SsRes:
     def __init__(self, x, success=True, message="ok"):
-        self.x = np.asarray(x, dtype=float)
+        self.x, self.ends = np.asarray(x, dtype=float), np.atleast_2d(x)
         self.success = success
         self.message = message
 
@@ -40392,7 +40384,7 @@ def _db_drive(probe="healthy", configured=True, feed=True, cycles=_DB_CYCLES):
 
 def _db_band(coord, solve_time=_DB_T0):
     """The published DHW forecast for this coordinator's tank record."""
-    return coord._build_plan_views(_db_plan(solve_time))["dhw_plan"]["forecast"]
+    return plan_views_of(coord, _db_plan(solve_time))["dhw_plan"]["forecast"]
 
 
 # D8-s1-01 (R10-ARCH-SHAPES): the plan view said "heating now" on a step the
@@ -40403,7 +40395,7 @@ def _db_band(coord, solve_time=_DB_T0):
 def _ah_active(space0, dhw0):
     plan = _db_plan(_DB_T0)
     plan.power_schedule[0], plan.dhw_power_schedule[0] = space0, dhw0
-    views = _ah_coord._build_plan_views(plan, _r9f13_omod.HeatPumpOptimizer(_ah_coord._thermal_model, _ah_coord._opt_config).get_current_action(plan, _DB_T0))
+    views = plan_views_of(_ah_coord, plan, _r9f13_omod.HeatPumpOptimizer(_ah_coord._thermal_model, _ah_coord._opt_config).get_current_action(plan, _DB_T0))
     return views["space_plan"]["active_now"], views["dhw_plan"]["active_now"]
 
 
@@ -40451,7 +40443,7 @@ R.check(
 )
 _ah_space_why = _ah_opt.classify_space_steps(
     np.array(_ah_sp), np.array([1.0] * 6), np.full(7, 21.0), np.full(6, 19.0),
-    np.ones(6), None, 6, other=np.array(_ah_dw),
+    np.ones(6), None, 6, idle=_ah_opt.IdleContext(other=np.array(_ah_dw)),
 )
 _ah_dhw_why = _ah_opt.classify_dhw_steps(
     np.array(_ah_dw), np.zeros(6, dtype=bool), np.zeros(6), None, 6,
@@ -40644,7 +40636,7 @@ R.check(
 # would be two dashed lines bracketing nothing.
 _db_short = _db_plan(_DB_T0)
 _db_short.dhw_temp_trajectory = _db_short.dhw_temp_trajectory[:20]
-_db_short_fc = _db_ok._build_plan_views(_db_short)["dhw_plan"]["forecast"]
+_db_short_fc = plan_views_of(_db_ok, _db_short)["dhw_plan"]["forecast"]
 R.check(
     "a tank trajectory that stops early takes its band with it, step for "
     "step",
@@ -42574,7 +42566,7 @@ _ET_KEYS = {
     "set_thermal_params_dhw_min_no_deadband": {"minimum", "setpoint", "ceiling"},
     "set_thermal_params_house_field_two_zone": {"field"},
     "set_thermal_params_zone_field_one_zone": {"field"},
-    "assign_entity_missing": {"entity_id"},
+    "assign_entity_missing": {"entity_id"}, "assign_entity_duplicate": {"key"}, "assign_entity_shared": {"entity_id", "key"}, "manual_plan_no_hot_water": {"entry_ids"},
     "assign_entity_wrong_domain": {"entity_id", "domain", "key", "domains"},
     "apply_topology_unsupported": {"layout", "requirement"}, "apply_topology_plumbing_layout": {"layout"}, "apply_topology_exchanger_tank": set(),
     # #3798: a window spec's refusal, one key per rule the text broke, filled with the part that broke it.
@@ -42598,12 +42590,12 @@ _ET_KEYS = {
     # D10-s1-02: the system-identification press's refusals; one key per sysid.ARM_REFUSAL_KEYS cause, its text's fields.
     "system_identification_disabled": {"entry_ids"},
     **{f"system_identification_not_armed_{k}": {"entry_ids", *_et_re.findall(r"\{(\w+)\}", _r9f41_sysid._ARM_CAUSE_TEXT[k])} for k in _r9f41_sysid.ARM_REFUSAL_KEYS},
-    "run_optimization_solve_failed": {"entry_ids"},
+    **{f"run_optimization_{k}": {"entry_ids"} for k in ("solve_failed", "sign_in_refused", "refresh_failed")},
     "simulate_plan_no_plan": {"entry_ids"},
     "simulate_plan_no_prices": {"entry_ids"},
     "simulate_plan_invalid_wood_slots": {"entry_ids"}, "simulate_plan_wood_fuel_not_ready": {"entry_ids"},
     "simulate_plan_failed": {"entry_ids"}, "diagnose_interval_failed": {"entry_ids"},
-    "restore_learned_snapshot_no_snapshot": {"entry_ids"}, "restore_learned_snapshot_no_refit": {"entry_ids"},
+    "restore_learned_snapshot_undo_refused": {"entry_id"}, "restore_learned_snapshot_no_snapshot": {"entry_ids"}, "restore_learned_snapshot_no_refit": {"entry_ids"},
     # #1546: the coordinator's UpdateFailed raises, through _raise_update_failed.
     "process_worker_unusable": {"cycles"},
     # The worker read deadline (a silent worker is reaped, not waited on).
@@ -42824,7 +42816,7 @@ _et_check(
 )
 _et_quiet_hass = FakeHass()
 _seed_prices(_et_quiet_hass)
-_et_quiet_entry = FakeEntry(data=_LC_DATA)
+_et_quiet_entry = FakeEntry(data={**_LC_DATA, "dhw_enabled": True})
 _asyncio.run(_ha_setup_entry(_integ, _et_quiet_hass, _et_quiet_entry))
 _et_check(
     "apply_schedule whose off window overlaps the hot-water windows the same call stores raises a translatable error",
@@ -44144,10 +44136,7 @@ R.check(
 # ---------------------------------------------------------------------------
 R.section("#193 S3 — the two payload halves stay key-identical")
 
-from heatpump_optimizer.coordinator import (  # noqa: E402
-    _apply_result_payload as _s3_solved,
-    _apply_unsolved_payload as _s3_unsolved_fn,
-)
+from heatpump_optimizer import published_plan as _s3_pp  # noqa: E402
 
 # The published payload keys are frozen: an entity reading ``data`` never
 # tests for a missing key, so a key added to one half of _build_data_dict
@@ -44175,16 +44164,11 @@ _res_s3 = _OR283(
     solar_gain_trajectory=[0.1] * _n_s3,
 )
 
-# plan_views comes from the production builder, never a literal. Supplied by
-# the test, the key-set check below would pin only that the two literal halves
-# agree, and a key added by _build_plan_views alone -- the same bug one level
-# up, and the half that is spread rather than written -- would pass unseen. A
-# test that supplies the value it is meant to check pins nothing (tests/README).
-_views_s3 = _coord284._build_plan_views(_res_s3)
-_solved_s3: dict = {}
-_s3_solved(_solved_s3, _res_s3, {"dhw_heating_active": True}, _views_s3)
-_unsolved_s3: dict = {}
-_s3_unsolved_fn(_unsolved_s3, {})
+# The views come from the production builder, never a literal: a test that
+# supplies the value it is meant to check pins nothing (tests/README).
+_views_s3 = plan_views_of(_coord284, _res_s3)
+_solved_s3 = solved_slice(_res_s3, {"dhw_heating_active": True}, params=_coord284._thermal_params, dhw_accuracy=_coord284._dhw_accuracy)
+_unsolved_s3 = _s3_pp.unsolved_payload({})
 
 R.check(
     "the plan views spread into the solved half are non-empty, so the key-set "
@@ -44209,7 +44193,7 @@ R.check(
 # .get on both sides: a mutated tree must report FAIL here, not abort with a
 # KeyError that hides every check after it.
 R.check(
-    "the solved half merges the plan views it is handed (#193)",
+    "the solved half carries the plan views the coordinator publishes (#193)",
     _solved_s3.get("space_plan") == _views_s3.get("space_plan")
     and _solved_s3.get("dhw_plan") == _views_s3.get("dhw_plan")
     and len(_solved_s3.get("schedule") or []) == _n_s3,
@@ -45187,7 +45171,7 @@ _gpu = _ghc_coord(entry_id="ghc_probe_unload")
 _ghc_pub(_gpu, 2.0)
 _gpu.entry.runtime_data = _gpu
 _asyncio.run(_ghc_unload(_gpu.hass, _gpu.entry))
-_gpu2 = Coord(_gpu.hass, _gpu.entry)
+_gpu2 = Coord(_gpu.hass, _gpu.entry); _gpu.entry.runtime_data = _gpu2; _asyncio.run(_ghc_restore.async_setup(_gpu.hass, _gpu.entry, _gpu2.effective_config))
 _ghc_pub(_gpu2, 2.0)
 R.check(
     "unload, then the reloaded coordinator for the same entry inside the grace: 2 is written over "
@@ -46818,14 +46802,23 @@ R.section("#783 — in-process fallback is capped, not permanent")
 # #511 still returns a plan on the first fault (a slow plan beats none).
 # Nothing then bound how many cycles an install stayed on that GIL path.
 # After N consecutive fallbacks on the same hass, skip the in-process solve
-# and raise UpdateFailed so the last plan stays published. The streak lives
-# on hass.data: a process global would accumulate across this file, and
-# _g511_solve builds a new hass per call so those one-shots stay green.
-from homeassistant.helpers.update_coordinator import (  # noqa: E402
-    UpdateFailed as _G783Failed,
-)
+# and raise UpdateFailed so the last plan stays published. The streak lives on
+# the solving coordinator's solve gate (#4469); a record per (hass, entry)
+# here stands for one, and an untagged one-shot (_g511_solve) counts none.
+import contextvars as _g783_contextvars  # noqa: E402
+from homeassistant.helpers.update_coordinator import UpdateFailed as _G783Failed  # noqa: E402
 
 _g783_cap = getattr(_g511_coord, "WORKER_FALLBACK_CAP", 3)
+
+
+_g783_records = {}
+
+
+def _g783_tagged(coord, optimizer, hass, entry_id=None):
+    record = _g783_records.setdefault((hass, entry_id), coord.solve_gate.SolveGate(entry_id=entry_id))
+    context = _g783_contextvars.copy_context()
+    context.run(coord.solve_gate.CURRENT.set, record)
+    return context.run(_asyncio.run, coord._await_optimize(hass, optimizer, "STATE"))
 
 
 def _g783_once(coord, optimizer, hass):
@@ -46834,8 +46827,7 @@ def _g783_once(coord, optimizer, hass):
     logger.addHandler(sink)
     try:
         try:
-            out = _asyncio.run(coord._await_optimize(hass, optimizer, "STATE"))
-            return None, out
+            return None, _g783_tagged(coord, optimizer, hass)
         except Exception as err:  # noqa: BLE001
             return err, None
     finally:
@@ -46907,7 +46899,7 @@ R.check(
 R.section("#1755 — the worker-fallback streak and cause are per entry, not per hass")
 
 # The #783 cap counted consecutive in-process fallbacks in
-# hass.data[_WORKER_FALLBACK_STREAK] and latched the repair-issue cause in the
+# one hass.data slot and latched the repair-issue cause in the
 # module global _WORKER_FALLBACK_CAUSE -- BOTH one per hass. A successful
 # process solve in entry B ran _clear_worker_fallback, which reset entry A's
 # streak and deleted A's issue. With two entries on one hass and a failure
@@ -46917,31 +46909,18 @@ R.section("#1755 — the worker-fallback streak and cause are per entry, not per
 #
 # Drives the REAL _await_optimize: A's job cannot pickle (_G511LocalOptimizer
 # -> in-process fallback), B's can (_G511Probe -> the child carries it),
-# interleaved on ONE shared hass, each solve tagged with its entry id the way
-# production tags it (the _CURRENT_ENTRY_ID contextvar). At the merge base that
-# contextvar does not exist, so nothing tags the solve and the streak stays per
-# hass: A solves in-process every interval and never caps. The null control
+# interleaved on ONE shared hass, each solve tagged with its entry's gate the
+# way production tags it (solve_gate.CURRENT). The null control
 # (A alone) caps at both ends, so the per-entry key is shown not to weaken
 # #783's single-entry cap.
 
 
 def _g1755_once(coord, optimizer, hass, entry_id):
-    # The production solve sets _CURRENT_ENTRY_ID before _await_optimize so the
-    # fallback streak/cause key per entry; set it the same way here. getattr with
-    # a None default keeps this importable at the merge base, where the contextvar
-    # does not exist: nothing is set, _await_optimize keys per hass, and entry B's
-    # success resets entry A's streak -- the defect, read as a FAILED check below
-    # rather than a crash. The task _asyncio.run creates copies this context, and
-    # the reset keeps the None default the #783 checks above rely on.
-    var = getattr(coord, "_CURRENT_ENTRY_ID", None)
-    token = var.set(entry_id) if var is not None else None
+    """One solve tagged with its entry's gate, as production tags it."""
     try:
-        return None, _asyncio.run(coord._await_optimize(hass, optimizer, "STATE"))
+        return None, _g783_tagged(coord, optimizer, hass, entry_id)
     except Exception as err:  # noqa: BLE001 - UpdateFailed at the cap
         return err, None
-    finally:
-        if token is not None:
-            var.reset(token)
 
 
 def _g1755_run(coord, hass, order):
@@ -46977,6 +46956,8 @@ R.check(
     "the cause latch was per hass, so B's _clear_worker_fallback deleted A's "
     "issue every interval; keyed by entry, B's clear leaves A's latched",
 )
+R.check("#4469: neither entry's streak is held in hass.data", not {"A", "B"} & {
+    k for held in getattr(_g1755_hass, "data", {}).values() if isinstance(held, dict) for k in held})
 _g1755_solo = _G511Hass()
 _g1755_solo_inproc, _g1755_solo_capped, _ = _g1755_run(
     _g511_coord, _g1755_solo, ["A"] * (_g783_cap + 2)
@@ -49054,6 +49035,7 @@ def _sb_wood_free_row(free_meter, fire_meter, *, wood=True, flag=True, free_hour
         led.observe_spot_and_settle_savings(
             _SavDT(2026, 2, 9, hour, 0), price, pending, fire_meter if fire else free_meter, 1.0
         )
+    flag or led.months["2026-02"]["meta"].pop("fuel_account", None)  # an earlier release's month
     return led.savings_months(_SavDT(2026, 3, 2, 0, 0), wood_configured=wood)[0]
 
 
@@ -49317,7 +49299,7 @@ def _sb_start_gap(wood, buffer):
            upper_floor_temperature=21.0, lower_floor_temperature=21.0,
            buffer_tank_temperature=buffer, wood_tank_temperature=wood),
         _W(outdoor_temps=out, wind_speeds=zero, precipitation=zero, solar_radiation=zero),
-        None, price, out, opt._settlement_caps(out), None, 500.0, 0.0,
+        None, price, out, opt._settlement_caps(out), None, 500.0, _cl_gap(0.0),
     )
 
 
@@ -49950,7 +49932,7 @@ _hs_capped = _hs_opt._deferred_energy_cost(
     _hs_held, _hs_warm, _hs_px, _hb_out, caps=_hs_caps)
 _hs_free = _hs_opt._deferred_energy_cost(_hs_held, _hs_warm, _hs_px, _hb_out, caps=None)
 _hs_gap = lambda cost, end=0.0: _hs_opt._start_gap_cost(  # noqa: E731
-    _hs_warm, _hs_ws, None, _hs_px, _hb_out, _hs_caps, None, cost, end)
+    _hs_warm, _hs_ws, None, _hs_px, _hb_out, _hs_caps, None, cost, _cl_gap(end))
 R.check(
     "precondition: the pre-heated start carries heat above the caps",
     _hs_free < _hs_capped - 0.5,
@@ -49993,7 +49975,7 @@ _hs_cold_capped = _hs_opt._deferred_energy_cost(
 R.check(
     "a start colder than the held house is settled at the caps, with no surplus to debit",
     _hs_cold_held.slab_temperature > 21.5
-    and abs(_hs_opt._start_gap_cost(_hs_cold, _hs_ws, None, _hs_px, _hb_out, _hs_tight, None, 0.0, 0.0)
+    and abs(_hs_opt._start_gap_cost(_hs_cold, _hs_ws, None, _hs_px, _hb_out, _hs_tight, None, 0.0, _cl_gap(0.0))
             - _hs_cold_capped) < 1e-9,
     f"held slab {_hs_cold_held.slab_temperature!r} capped {_hs_cold_capped!r}",
 )
@@ -50026,7 +50008,7 @@ _hd_real_def = _hd_opt._deferred_energy_cost
 
 def _hd_record(*a, **k):
     _hd_bounds.append((b := inspect.signature(_hd_real).bind(*a, **k).arguments)["space_baseline_cost"])
-    _hd_ends.append((b["end_cost"], list(_hd_settled)))
+    _hd_ends.append((b["end"].cost, list(_hd_settled)))
     return _hd_real(*a, **k)
 
 
@@ -50060,7 +50042,7 @@ R.check(
 _hd_end, _hd_before = _hd_ends[0] if len(_hd_ends) == 1 else (None, [])
 R.check(
     "the hot-water path hands the start the house's end settlement, not the tank-inclusive one",
-    [v for dhw, v in _hd_before if not dhw] == [_hd_end]
+    [v for dhw, v in _hd_before if not dhw] == [_hd_end] * 2  # the end, then the uncapped held-over gap
     and [v for dhw, v in _hd_before if dhw] != [_hd_end],
     f"end handed {_hd_end!r}, settled before it {_hd_before!r}",
 )
@@ -52409,7 +52391,7 @@ async def _f14_race(marker, writer):
             getattr(coord, writer)())
         await _asyncio.sleep(0)  # the writer reaches its read-wait, or saves
         gate.set()
-        await _asyncio.wait({save, *coord._background_tasks}, timeout=5)
+        await _asyncio.wait({save, *coord.tasks._kept}, timeout=5)
         raced = _f14_markers(coord)[marker]
     finally:
         _f14_storage.Store.async_load = orig_load
@@ -52417,7 +52399,7 @@ async def _f14_race(marker, writer):
     # the disk the racing writer left behind.
     third = HeatPumpOptimizerCoordinator(
         _RC2Hass(), FakeEntry(data=dict(_T1_DATA), entry_id=entry_id))
-    await _asyncio.wait(set(third._background_tasks), timeout=5)
+    await _asyncio.wait(set(third.tasks._kept), timeout=5)
     for key in [k for k in _f14_storage._DISK if entry_id in k]:
         del _f14_storage._DISK[key]
     return raced, save.exception(), _f14_markers(third)[marker], want[marker]
@@ -53036,8 +53018,8 @@ _T2_GOOD_STORE = {
 _t2_store_good = _t2_load(dict(_T2_GOOD_STORE))
 R.check(
     "a well-formed thermal-learning payload loads every key (null control)",
-    _t2_store_good._lower_floor_loss_ratio == 1.1
-    and _t2_store_good._lower_floor_loss_samples == 6
+    lower_split(_t2_store_good).ratio == 1.1
+    and lower_split(_t2_store_good).samples == 6
     and _t2_store_good._cop_scale == 1.05
     and _t2_store_good._cop_samples == 9
     and _t2_store_good._house_heat_loss_samples == 11
@@ -53047,7 +53029,7 @@ R.check(
     and _t2_store_good._snow_accum_last == datetime(2026, 1, 3, 4, 5, 6)
     and dict(_t2_store_good._cop_baseline)
     == {(4, False): [3.0, 7], (5, True): [2.0, 3]},
-    f"ratio {_t2_store_good._lower_floor_loss_ratio!r} "
+    f"ratio {lower_split(_t2_store_good).ratio!r} "
     f"cop {_t2_store_good._cop_scale!r}/{_t2_store_good._cop_samples!r} "
     f"hhl_samples {_t2_store_good._house_heat_loss_samples!r} "
     f"snow {_t2_store_good._snow_accum_cm!r} "
@@ -53059,10 +53041,10 @@ _t2_store_hhl = _t2_load(dict(_T2_GOOD_STORE, house_heat_loss_scale="nope"))
 R.check(
     "a non-numeric house heat loss scale drops that key and keeps the rest",
     _t2_store_hhl._house_heat_loss_samples == 0
-    and _t2_store_hhl._lower_floor_loss_ratio == 1.1
+    and lower_split(_t2_store_hhl).ratio == 1.1
     and _t2_store_hhl._cop_scale == 1.05,
     f"hhl_samples {_t2_store_hhl._house_heat_loss_samples} "
-    f"ratio {_t2_store_hhl._lower_floor_loss_ratio!r} "
+    f"ratio {lower_split(_t2_store_hhl).ratio!r} "
     f"cop {_t2_store_hhl._cop_scale!r} -- the sample count is the observable "
     "because the scale itself is re-anchored against the live UA on load",
 )
@@ -53070,11 +53052,11 @@ R.check(
 _t2_store_lfl = _t2_load(dict(_T2_GOOD_STORE, lower_floor_loss_ratio="nope"))
 R.check(
     "a non-numeric lower floor split leaves the configured one standing",
-    _t2_store_lfl._lower_floor_loss_ratio == 1.0
-    and _t2_store_lfl._lower_floor_loss_samples == 0
+    lower_split(_t2_store_lfl).ratio == 1.0
+    and lower_split(_t2_store_lfl).samples == 0
     and _t2_store_lfl._cop_scale == 1.05,
-    f"ratio {_t2_store_lfl._lower_floor_loss_ratio!r} "
-    f"samples {_t2_store_lfl._lower_floor_loss_samples} "
+    f"ratio {lower_split(_t2_store_lfl).ratio!r} "
+    f"samples {lower_split(_t2_store_lfl).samples} "
     f"cop {_t2_store_lfl._cop_scale!r}",
 )
 
@@ -53083,9 +53065,9 @@ R.check(
     "a non-numeric COP scale leaves the nameplate figure uncorrected",
     _t2_store_cop._cop_scale == 1.0
     and _t2_store_cop._cop_samples == 0
-    and _t2_store_cop._lower_floor_loss_ratio == 1.1,
+    and lower_split(_t2_store_cop).ratio == 1.1,
     f"cop {_t2_store_cop._cop_scale!r}/{_t2_store_cop._cop_samples} "
-    f"ratio {_t2_store_cop._lower_floor_loss_ratio!r}",
+    f"ratio {lower_split(_t2_store_cop).ratio!r}",
 )
 
 # Insertion order matters and is the point: the good bucket sits BETWEEN the
@@ -53613,7 +53595,7 @@ R.check(
 
 
 # -- the two replay learners: the arms that reject an interval -------------
-# `_async_learn_house_heat_loss` and `_async_learn_lower_floor_loss` replay
+# `_async_learn_house_heat_loss` and `_async_learn_splits` replay
 # the elapsed interval through the optimizer's own model and attribute the
 # residual to a heat-loss term. Both persist what they conclude, so the
 # rejecting arms below are the difference between "one sample skipped" and
@@ -53675,7 +53657,8 @@ def _t2_drive(coord, method):
     """Run one learner and capture anything that escapes it."""
     coord._t2_escaped = None
     try:
-        _asyncio.run(getattr(coord, method)(coord._close_fabric_interval()))
+        interval = coord._close_fabric_interval()
+        _asyncio.run(method(coord, interval) if callable(method) else getattr(coord, method)(interval))
     except Exception as err:  # noqa: BLE001
         coord._t2_escaped = err
     return coord
@@ -53982,23 +53965,23 @@ R.check(
 # The lower-floor learner owns the split and is fitted from the lower zone,
 # which is what keeps it identifiable against the scale above.
 _t2_lf_ok = _t2_house(two_zone=True, lower=19.9)
-_t2_drive(_t2_lf_ok, "_async_learn_lower_floor_loss")
+_t2_drive(_t2_lf_ok, learn_lower)
 R.check(
     "a replayable interval corrects the lower floor split (null control)",
-    _t2_lf_ok._lower_floor_loss_samples == 1
-    and _t2_lf_ok._lower_floor_loss_ratio > 1.0,
-    f"samples {_t2_lf_ok._lower_floor_loss_samples} ratio "
-    f"{_t2_lf_ok._lower_floor_loss_ratio!r}",
+    lower_split(_t2_lf_ok).samples == 1
+    and lower_split(_t2_lf_ok).ratio > 1.0,
+    f"samples {lower_split(_t2_lf_ok).samples} ratio "
+    f"{lower_split(_t2_lf_ok).ratio!r}",
 )
 
 _t2_lf_nopower = _t2_house(two_zone=True, lower=19.9)
 _t2_lf_nopower._interval_space_power = lambda: None
-_t2_drive(_t2_lf_nopower, "_async_learn_lower_floor_loss")
+_t2_drive(_t2_lf_nopower, learn_lower)
 R.check(
     "the lower floor learner skips an interval with no trustworthy power too",
-    _t2_lf_nopower._lower_floor_loss_samples == 0
-    and _t2_lf_nopower._lower_floor_loss_ratio == 1.0,
-    f"samples {_t2_lf_nopower._lower_floor_loss_samples} escaped "
+    lower_split(_t2_lf_nopower).samples == 0
+    and lower_split(_t2_lf_nopower).ratio == 1.0,
+    f"samples {lower_split(_t2_lf_nopower).samples} escaped "
     f"{_t2_lf_nopower._t2_escaped!r} -- SUBSUMED for the outcome by the "
     "`except Exception` arm, as in the house learner, and kept for the "
     "cause it reports",
@@ -54023,58 +54006,58 @@ _t2_lf_long._current_state = replace(
         hour_of_day=float(_t2_lf_long._last_house_sample_time.hour),
     ).lower_floor_temperature,
 )
-_t2_drive(_t2_lf_long, "_async_learn_lower_floor_loss")
+_t2_drive(_t2_lf_long, learn_lower)
 R.check(
     "an interval outside 0.15-1.5 h is rejected on one combined bound",
-    _t2_lf_long._lower_floor_loss_samples == 0
+    lower_split(_t2_lf_long).samples == 0
     and _t2_lf_long._t2_escaped is None,
-    f"samples {_t2_lf_long._lower_floor_loss_samples} at 2.00 h over a zero "
+    f"samples {lower_split(_t2_lf_long).samples} at 2.00 h over a zero "
     "residual, so the length bound is the only arm that can reject it -- the "
     "house learner splits the same test into two branches",
 )
 
 _t2_lf_mild = _t2_house(two_zone=True, lower=19.9, outdoor=16.0)
-_t2_drive(_t2_lf_mild, "_async_learn_lower_floor_loss")
+_t2_drive(_t2_lf_mild, learn_lower)
 R.check(
     "the lower floor's own minimum difference is measured from the lower zone",
-    _t2_lf_mild._lower_floor_loss_samples == 0
-    and _t2_lf_mild._lower_floor_loss_ratio == 1.0,
-    f"samples {_t2_lf_mild._lower_floor_loss_samples} at a 4 K lower-zone "
+    lower_split(_t2_lf_mild).samples == 0
+    and lower_split(_t2_lf_mild).ratio == 1.0,
+    f"samples {lower_split(_t2_lf_mild).samples} at a 4 K lower-zone "
     "difference -- the house learner reads the driving zone for the same test, "
     "so its check cannot reach this one",
 )
 
 _t2_lf_blown = _t2_raise_model(_t2_house(two_zone=True, lower=19.9))
-_t2_drive(_t2_lf_blown, "_async_learn_lower_floor_loss")
+_t2_drive(_t2_lf_blown, learn_lower)
 R.check(
     "a lower floor simulation that raises costs the sample and nothing else",
-    _t2_lf_blown._lower_floor_loss_samples == 0
+    lower_split(_t2_lf_blown).samples == 0
     and _t2_lf_blown._t2_escaped is None
-    and _t2_lf_blown._lower_floor_loss_ratio == 1.0,
-    f"samples {_t2_lf_blown._lower_floor_loss_samples} escaped {_t2_lf_blown._t2_escaped!r}",
+    and lower_split(_t2_lf_blown).ratio == 1.0,
+    f"samples {lower_split(_t2_lf_blown).samples} escaped {_t2_lf_blown._t2_escaped!r}",
 )
 
 _t2_lf_nan = _t2_house(two_zone=True, lower=float("nan"))
-_t2_drive(_t2_lf_nan, "_async_learn_lower_floor_loss")
+_t2_drive(_t2_lf_nan, learn_lower)
 R.check(
     "a non-finite lower floor residual is rejected before the Newton step",
-    _t2_lf_nan._lower_floor_loss_samples == 0
+    lower_split(_t2_lf_nan).samples == 0
     and _t2_lf_nan._t2_escaped is None
-    and _t2_lf_nan._lower_floor_loss_ratio == 1.0,
-    f"samples {_t2_lf_nan._lower_floor_loss_samples} escaped "
+    and lower_split(_t2_lf_nan).ratio == 1.0,
+    f"samples {lower_split(_t2_lf_nan).samples} escaped "
     f"{_t2_lf_nan._t2_escaped!r} -- SUBSUMED by the Newton step's own "
     "non-finite return, exactly as in the house learner",
 )
 
 _t2_lf_nostep = _t2_house(two_zone=True, lower=19.9)
 _t2_lf_nostep._thermal_params.lower_floor_heat_loss = 0.0
-_t2_drive(_t2_lf_nostep, "_async_learn_lower_floor_loss")
+_t2_drive(_t2_lf_nostep, learn_lower)
 R.check(
     "a zero lower floor UA yields no step rather than a division",
-    _t2_lf_nostep._lower_floor_loss_samples == 0
+    lower_split(_t2_lf_nostep).samples == 0
     and _t2_lf_nostep._t2_escaped is None
-    and _t2_lf_nostep._lower_floor_loss_ratio == 1.0,
-    f"samples {_t2_lf_nostep._lower_floor_loss_samples} escaped {_t2_lf_nostep._t2_escaped!r}",
+    and lower_split(_t2_lf_nostep).ratio == 1.0,
+    f"samples {lower_split(_t2_lf_nostep).samples} escaped {_t2_lf_nostep._t2_escaped!r}",
 )
 
 # Both replay learners persist on every tenth accepted sample, not on each
@@ -54083,12 +54066,12 @@ _t2_lf_ten = _t2_house(two_zone=True, lower=19.9)
 for _t2_lf_i in range(10):
     _t2_lf_ten._last_house_sample = replace(_T2_HOUSE_STATE)
     _t2_lf_ten._last_house_sample_time = dt_util.now() - timedelta(hours=0.5)
-    _asyncio.run(_t2_lf_ten._async_learn_lower_floor_loss(_t2_lf_ten._close_fabric_interval()))
+    _asyncio.run(learn_lower(_t2_lf_ten, _t2_lf_ten._close_fabric_interval()))
 R.check(
     "ten accepted lower floor samples reach the store exactly once",
-    _t2_lf_ten._lower_floor_loss_samples == 10
+    lower_split(_t2_lf_ten).samples == 10
     and len(_t2_lf_ten._t2_saves) == 1,
-    f"samples {_t2_lf_ten._lower_floor_loss_samples} saves "
+    f"samples {lower_split(_t2_lf_ten).samples} saves "
     f"{len(_t2_lf_ten._t2_saves)} -- persisting each one is a disk write per "
     "update cycle, and losing at most nine samples to a restart is the "
     "trade this pins",
@@ -55338,7 +55321,7 @@ def _t4_adopt(*, two_zone=False, ua=None, upper=None, lower=None,
         c._thermal_params.lower_floor_heat_loss = lower
     c._sysid.result = _dc_replace(
         c._sysid.result,
-        completed=completed,
+        completed=completed, heat_metered=True,
         ua_profile_halfwidth=halfwidth,
         heat_loss_kw_per_c=heat_loss,
     )
@@ -55557,7 +55540,7 @@ def _adopt942(*, slab_mult=1.0, ua=None):
     if ua is not None:
         c._thermal_params.heat_loss_coefficient = ua
     c._sysid.result = _dc_replace(
-        c._sysid.result, completed=True, ua_profile_halfwidth=0.0,
+        c._sysid.result, completed=True, heat_metered=True, ua_profile_halfwidth=0.0,
         heat_loss_kw_per_c=0.30,
     )
     c._t4_escaped = _t4_call(c._adopt_system_identification)
@@ -56765,12 +56748,12 @@ R.check(
     "a corrupt value in a snapshot skips that setter and runs the three after it",
     _t4_pl._buffer_cooling_rate == _t4_pl_rate_before
     and _t4_pl._house_heat_loss_scale == 1.2
-    and _t4_pl._lower_floor_loss_ratio == 1.1
+    and lower_split(_t4_pl).ratio == 1.1
     and _t4_pl._cop_scale == 1.05
     and not isinstance(_t4_pl._t4_escaped, Exception),
     f"rate {_t4_pl._buffer_cooling_rate!r} (unchanged), scale "
     f"{_t4_pl._house_heat_loss_scale!r}, ratio "
-    f"{_t4_pl._lower_floor_loss_ratio!r}, cop {_t4_pl._cop_scale!r} -- the "
+    f"{lower_split(_t4_pl).ratio!r}, cop {_t4_pl._cop_scale!r} -- the "
     "corrupt key is FIRST in the setter list, so an abort would leave all "
     "three later learners on the drifted state the rollback is meant to "
     "replace",
@@ -57541,7 +57524,7 @@ from heatpump_optimizer.accuracy import AccuracySample as _AccuracySample  # noq
 from heatpump_optimizer.const import finite_float as _t6_as_float  # noqa: E402
 from heatpump_optimizer.coordinator import _comparable_ts as _t6_comparable_ts  # noqa: E402
 from heatpump_optimizer.coordinator import _diagnose_payload as _t6_diagnose_payload  # noqa: E402
-from heatpump_optimizer.coordinator import _plain_types as _t6_plain_types  # noqa: E402
+from heatpump_optimizer.published_plan import plain_types as _t6_plain_types  # noqa: E402
 from heatpump_optimizer.coordinator import _store_diagnosis as _t6_store_diagnosis  # noqa: E402
 
 # The sentinel that lets a keyword distinguish "not given" from "given as
@@ -58327,7 +58310,7 @@ R.check(
 
 
 # -- the module helpers every reader in the class goes through ------------
-# `finite_float`, `_comparable_ts`, `_plain_types` and `_wind_speed_scale` are
+# `finite_float`, `_comparable_ts`, `plain_types` and `_wind_speed_scale` are
 # small, and that is exactly why they are worth pinning: a wrong answer in
 # any of them is wrong everywhere at once, and none of them has a caller
 # that would notice.
@@ -64291,7 +64274,7 @@ _p8_live = _Coord(
         }
     ),
 )
-_asyncio.run(_p8_live._fetch_tibber_prices())
+_dtu_pf.freeze(datetime(2026, 11, 3, 12, 0, tzinfo=UTC)); _asyncio.run(_p8_live._fetch_tibber_prices()); _dtu_pf.freeze(None)
 _p8_raised = _p8_unit_issues(_p8_hass)
 R.check(
     "an unparseable price unit raises one repair notice naming the entity and unit",
@@ -64301,7 +64284,7 @@ R.check(
     f"got {_p8_raised!r}",
 )
 _p8_hass.states.set("sensor.nordpool", _p8_price_state("SEK/kWh", 1.0))
-_asyncio.run(_p8_live._fetch_tibber_prices())
+_dtu_pf.freeze(datetime(2026, 11, 3, 12, 0, tzinfo=UTC)); _asyncio.run(_p8_live._fetch_tibber_prices()); _dtu_pf.freeze(None)
 R.check(
     "and it clears once the unit is one the reader understands",
     _p8_unit_issues(_p8_hass) == [],
@@ -70737,7 +70720,7 @@ _P5_DISPOSED = {
     "_apply_buffer_cooling_rate": "clamp setter; its evidence caller is a feeder",
     "_apply_cop_scale": "clamp setter; its evidence caller is a feeder",
     "_apply_house_heat_loss_scale": "clamp setter; its evidence callers are feeders",
-    "_apply_lower_floor_loss_ratio": "clamp setter; its evidence caller is a feeder",
+    "_apply_split": "clamp setter; its evidence caller is a feeder",
     "_apply_learner_payloads": "restores a stored snapshot (drift rollback)",
     "_async_load_thermal_learning": "restore from the store",
     "_load_t4b_learners": "restore from the store",
@@ -70810,9 +70793,9 @@ def _p5_feeders(tree):
                        else [x.target] if isinstance(x, (_p5_ast.AugAssign, _p5_ast.AnnAssign))
                        else [])
             for g in targets:
-                hit |= {y.attr for y in _p5_ast.walk(g)
-                        if isinstance(y, _p5_ast.Attribute) and y.attr in sinks
-                        and isinstance(y.ctx, _p5_ast.Store)}
+                hit |= {y.attr for y in (s.value if isinstance(s, _p5_ast.Subscript) else s for s in _p5_ast.walk(g)
+                                         if isinstance(getattr(s, "ctx", None), _p5_ast.Store))
+                        if isinstance(y, _p5_ast.Attribute) and y.attr in sinks}
             if (isinstance(x, _p5_ast.Call) and isinstance(x.func, _p5_ast.Attribute)
                     and isinstance(x.func.value, _p5_ast.Attribute)):
                 owner, meth = x.func.value.attr, x.func.attr
@@ -71414,7 +71397,7 @@ _p3_cc_caps = _p3_cc._capacity_caps(np.array([1.0, 1.0]), _p3_cc_hum)
 
 
 def _p3_cap_at(h):
-    cop = _p3_cc._thermal_model.compute_cop(1.0, humidity=h)
+    cop = _p3_cc._thermal_model.compute_cop(0.0, humidity=h)  # the bucket's floor (#4653)
     return float(np.clip(8.0 / cop, _P3_CAP_FLOOR * _p3_pmax, _p3_pmax))
 
 
@@ -71442,7 +71425,6 @@ R.check(
 from harness import FakeEntry as _SwEntry, FakeHass as _SwHass  # noqa: E402
 from heatpump_optimizer.coordinator import (  # noqa: E402
     HeatPumpOptimizerCoordinator as _SwCoord,
-    _apply_result_payload as _sw_apply_payload,
 )
 from heatpump_optimizer.const import CAPACITY_MIN_SAMPLES as _SW_CAP_MIN  # noqa: E402
 from heatpump_optimizer.dhw_planner import _dhw_windows_at as _sw_windows_at  # noqa: E402
@@ -71476,15 +71458,15 @@ _sw_ts = [
     for i in range(_sw_n)
 ]
 _sw_on = np.ones(_sw_n)
-
+_sw_rise, _sw_wx = np.linspace(21.0, 22.0, _sw_n + 1), {"outlook": _cl_sd.WeatherOutlook(np.zeros(_sw_n), np.full(_sw_n, 21.0))}
 # optimizer.classify_space_steps: the PV surplus and heat-loss series.
 _sw_space, _sw_err = _sw_try(lambda: _sw_space_steps(
-    _sw_on, np.array([2.0, 2.0, 2.0, 2.0]), np.full(_sw_n + 1, 21.0),
-    np.full(_sw_n, 18.0), np.array([1.5, 1.5]), np.array([1.0, 1.0]), _sw_n,
+    _sw_on, np.array([2.0, 2.0, 2.0, 2.0]), _sw_rise,
+    np.full(_sw_n, 18.0), np.array([1.0, 1.0]), np.array([1.0, 1.0]), _sw_n, **_sw_wx,
 ))
 _sw_full, _ = _sw_try(lambda: _sw_space_steps(
-    _sw_on, np.array([2.0, 2.0, 2.0, 2.0]), np.full(_sw_n + 1, 21.0),
-    np.full(_sw_n, 18.0), np.full(_sw_n, 1.0), np.zeros(_sw_n), _sw_n,
+    _sw_on, np.array([2.0, 2.0, 2.0, 2.0]), _sw_rise,
+    np.full(_sw_n, 18.0), np.full(_sw_n, 1.0), np.zeros(_sw_n), _sw_n, **_sw_wx,
 ))
 R.check(
     "classify_space_steps reads a short surplus and heat-loss series inside "
@@ -71495,14 +71477,14 @@ R.check(
     f"raised {_sw_err}, short {_sw_space}, absent {_sw_full}",
 )
 _sw_space_hl, _sw_err = _sw_try(lambda: _sw_space_steps(
-    _sw_on, np.array([2.0, 2.0, 2.0, 2.0]), np.full(_sw_n + 1, 21.0),
-    np.full(_sw_n, 18.0), np.array([1.5, 1.5]), None, _sw_n,
+    _sw_on, np.array([2.0, 2.0, 2.0, 2.0]), _sw_rise,
+    np.full(_sw_n, 18.0), np.array([1.0, 1.5]), None, _sw_n, **_sw_wx,
 ))
 R.check(
     "...and a short heat-loss series marks weather pre-heat inside it only",
     _sw_err is None
-    and _sw_space_hl[:2] == ["preheat_weather", "preheat_weather"]
-    and _sw_space_hl[2:] == _sw_full[2:],
+    and _sw_space_hl[:1] == ["preheat_weather"] != _sw_full[:1]
+    and _sw_space_hl[1:] == _sw_full[1:],
     f"raised {_sw_err}, {_sw_space_hl} vs {_sw_full}",
 )
 
@@ -71661,7 +71643,7 @@ R.check(
 )
 
 # The coordinator's payload: displace, on/off and reason series shorter than
-# the plan, through _build_plan_views (reason_at) and _apply_result_payload.
+# the plan, through plan_views (reason_at) and solved_payload.
 _sw_res = _SwRes(
     power_schedule=[1.0] * _sw_n, room_temp_trajectory=[21.0] * (_sw_n + 1),
     slab_temp_trajectory=[22.0] * (_sw_n + 1), timestamps=_sw_ts,
@@ -71681,10 +71663,8 @@ def _sw_coord(**config):
 
 
 def _sw_payload():
-    views = _sw_coord(dhw_tank_volume=180.0)._build_plan_views(_sw_res)
-    data: dict = {}
-    _sw_apply_payload(data, _sw_res, {}, views)
-    return views, data
+    views = plan_views_of(_sw_coord(dhw_tank_volume=180.0), _sw_res)
+    return views, solved_slice(_sw_res)
 
 
 _sw_pl, _sw_err = _sw_try(_sw_payload)
@@ -72117,7 +72097,7 @@ R.check(
 )
 _f21_cfg = _f21_onoff.config
 _f21_sp = _f21_onoff._power_to_setpoints(
-    np.array([6.0, 0.0]), np.array([21.0, 21.0])
+    np.array([6.0, 0.0]), [None, None]
 )
 _f21_disp = _f21_onoff._power_to_displace_schedule(
     np.array([6.0] * 40), np.array([5.0] * 40)
@@ -72129,7 +72109,7 @@ _f21_onoff_two = _f21_Opt(
     )),
     _f21_Cfg(),
 )
-_f21_up, _f21_lo = _f21_onoff_two._zone_setpoints(np.array([6.0, 0.0]))
+_f21_up, _f21_lo = _f21_onoff_two._zone_setpoints(np.array([6.0, 0.0]), [None, None])
 _f21_pp = _f21_onoff.model.params
 R.check(
     "R9-F2.1 P3: every site that normalises planned power puts an on/off "
@@ -72749,7 +72729,7 @@ R.check(
 # so the memo can never serve a stale value.
 class _F22NpCount:
     def __init__(self):
-        self.n = {"clip": 0, "isfinite": 0}
+        self.n = {"clip": 0, "finite_float": 0}
 
     def __getattr__(self, name):
         return getattr(np, name)
@@ -72758,9 +72738,9 @@ class _F22NpCount:
         self.n["clip"] += 1
         return np.clip(*a, **k)
 
-    def isfinite(self, *a, **k):
-        self.n["isfinite"] += 1
-        return np.isfinite(*a, **k)
+    def finite_float(self, *a, **k):
+        self.n["finite_float"] += 1
+        return _f22_real_finite(*a, **k)
 
 
 _f22_p = _f21_Params()
@@ -72769,7 +72749,7 @@ _f22_p.dhw_windows = _f22_tm.parse_windows("06:00-08:00,18:00-21:00")
 _f22_p.dhw_inlet_current = 8.5
 _f22_count = _F22NpCount()
 _f22_overlaps = [0]
-_f22_real_np, _f22_real_overlap = _f22_tm.np, _f22_tm.overlap_fraction
+_f22_real_np, _f22_real_overlap, _f22_real_finite = _f22_tm.np, _f22_tm.overlap_fraction, _f22_tm.finite_float
 
 
 def _f22_overlap(*a, **k):
@@ -72777,19 +72757,19 @@ def _f22_overlap(*a, **k):
     return _f22_real_overlap(*a, **k)
 
 
-_f22_tm.np, _f22_tm.overlap_fraction = _f22_count, _f22_overlap
+_f22_tm.np, _f22_tm.overlap_fraction, _f22_tm.finite_float = _f22_count, _f22_overlap, _f22_count.finite_float
 try:
     for _ in range(50):
         _f22_ua = _f22_p.dhw_tank_heat_loss_coefficient
         _f22_inlet = _f22_p.dhw_inlet_reference
         _f22_pat = _f22_p.effective_dhw_draw_pattern()
 finally:
-    _f22_tm.np, _f22_tm.overlap_fraction = _f22_real_np, _f22_real_overlap
+    _f22_tm.np, _f22_tm.overlap_fraction, _f22_tm.finite_float = _f22_real_np, _f22_real_overlap, _f22_real_finite
 R.check(
     "R9-F2.2 D9-s1-71: 50 reads of the tank UA, the inlet reference and the "
     "windowed draw pattern compute each once",
-    _f22_count.n == {"clip": 1, "isfinite": 1} and _f22_overlaps[0] == 24,
-    f"numpy calls {_f22_count.n}, window overlaps {_f22_overlaps[0]} "
+    _f22_count.n == {"clip": 1, "finite_float": 1} and _f22_overlaps[0] == 24,
+    f"calls {_f22_count.n}, window overlaps {_f22_overlaps[0]} "
     f"(one computation is 1, 1 and 24)",
 )
 _f22_pat.append(99.0)
@@ -76612,7 +76592,7 @@ from heatpump_optimizer.optimizer import (  # noqa: E402
     IdleContext as _Ux5Idle,
     classify_dhw_steps as _ux5_dhw,
     classify_space_steps as _ux5_space,
-    idle_codes as _ux5_idle_codes,
+    idle_codes as _ux5_idle_codes, IdleContext as _ux5_context,
 )
 from heatpump_optimizer.away import AwayState as _Ux5Away  # noqa: E402
 from heatpump_optimizer.coordinator import _fold_away as _ux5_fold  # noqa: E402
@@ -76656,7 +76636,7 @@ R.check(
 _ux5_caps = np.array([5.0, 0.0, 5.0, 5.0])
 _ux5_fused = _ux5_space(
     _ux5_power, _ux5_cheap, _ux5_at_floor, _ux5_floor, _ux5_loss, None, _ux5_n,
-    caps=_ux5_caps,
+    idle=_ux5_context(caps=_ux5_caps),
 )
 R.check(
     "UX-5 an idle step whose fuse cap leaves no room says the fuse",
@@ -76668,7 +76648,7 @@ R.check(
     "UX-5 an idle step whose other channel is drawing says so, ahead of the fuse",
     _ux5_space(
         _ux5_power, _ux5_cheap, _ux5_at_floor, _ux5_floor, _ux5_loss, None, _ux5_n,
-        other=_ux5_other, caps=_ux5_caps,
+        idle=_ux5_context(other=_ux5_other, caps=_ux5_caps),
     )[1] == _UX5_OTHER,
 )
 _ux5_sun = np.array([0.0, 0.0, 1.5, 0.0])
@@ -76911,20 +76891,20 @@ _ok, _got = _ux5_call(
     _ux5_idle_reason, 0, np.zeros(1), None, None, None, None, None, np.array([_ux5_thr]), _ux5_thr)
 R.check("UX-5 a fuse cap exactly at the threshold is the fuse",
         _ok and _got == _UX5_FUSE, str(_got))
-_ok, _got = _ux5_call(_ux5_fold, _Ux5Away(), {"min_temperature": 19.0})
+_ok, _got = _ux5_call(_ux5_fold, _Ux5Away(), _PtCfg())
 R.check("UX-5 home publishes no second floor",
         _ok and isinstance(_got, dict) and "configured_min_temperature" not in _got, str(_got))
 _ok, _got = _ux5_call(
     _ux5_fold, _Ux5Away(active=True, recovery_active=True, target_temperature=16.0),
-    {"min_temperature": 19.0})
+    _PtCfg())
 R.check("UX-5 recovery does not publish the setback floor",
         _ok and isinstance(_got, dict) and "configured_min_temperature" not in _got, str(_got))
 _ok, _got = _ux5_call(
-    _ux5_fold, _Ux5Away(active=True, target_temperature=None), {"min_temperature": 19.0})
-R.check("UX-5 away with no target keeps the configured floor",
-        _ok and isinstance(_got, dict) and "configured_min_temperature" not in _got, str(_got))
+    _ux5_fold, _Ux5Away(active=True, target_temperature=None), _PtCfg())
+R.check("UX-5 away with no target publishes the solve's default floor",
+        _ok and isinstance(_got, dict) and _got["min_temperature"] == 16.0, str(_got))
 _ok, _got = _ux5_call(
-    _ux5_fold, _Ux5Away(active=True, target_temperature=19.0), {"min_temperature": 19.0})
+    _ux5_fold, _Ux5Away(active=True, target_temperature=19.0), _PtCfg())
 R.check("UX-5 a setback equal to the floor does not name a second one",
         _ok and isinstance(_got, dict) and "configured_min_temperature" not in _got, str(_got))
 _when = "2026-10-03T06:00:00+02:00"
@@ -78384,12 +78364,12 @@ def _sp_solve(prices, dhw, loss, relaxed=True, out_mean=2.0):
     # first start as it stands, and the candidate stage commits that.
     kept = _sp_opt_mod._multi_start_minimize
     if not relaxed:
-        _sp_opt_mod._multi_start_minimize = lambda _objective, starts, _bounds, **_kw: _SpNS(
-            x=np.asarray(starts[0], float), success=True)
+        _sp_opt_mod._multi_start_minimize = lambda _objective, starts, _bounds, **_kw: _SpNS(x=np.asarray(starts[0], float), ends=np.atleast_2d(starts[0]), success=True)
     try:
         result = _sp_run(opt, prices, out_mean)
     finally:
         _sp_opt_mod._multi_start_minimize = kept
+    assert "failed" not in result.status, result.status
     return np.asarray(result.power_schedule, float), float(result.objective_value)
 
 
@@ -78424,7 +78404,7 @@ R.check(
     "a buffered rounded install with price spread books above the floor in the cheapest "
     "steps, and its own objective scores the plan lower than the solve without the "
     "relaxed start",
-    _sp_above_min_kwh(_sp_fix) > 1.0 and _sp_fix_obj < _sp_ctl_obj - 0.5,
+    _sp_above_min_kwh(_sp_fix) > 1.0 and _sp_fix_obj < _sp_ctl_obj - 0.5 and _sp_ctl_obj < 60.0,
     f"above-min kWh {_sp_above_min_kwh(_sp_fix):.2f} (control "
     f"{_sp_above_min_kwh(_sp_ctl):.2f}), objective {_sp_fix_obj:.3f} vs {_sp_ctl_obj:.3f}",
 )
@@ -79879,10 +79859,10 @@ def _df_saves(before, held):
         saves.append(coord._cop_samples)
 
     coord._close_fabric_interval = lambda: None
-    coord._async_learn_lower_floor_loss = _none
     coord._async_learn_house_heat_loss = _none
     coord._async_save_thermal_learning = _save
-    _aio.run(coord._async_learn_interval(coord._current_state, slab_unsensed=False))
+    with _f21_mock.patch.object(inspect.getmodule(Coord), "_async_learn_splits", _none):
+        _aio.run(coord._async_learn_interval(coord._current_state, slab_unsensed=False))
     return saves
 
 
@@ -80247,7 +80227,7 @@ async def _r11awb_cycle(c, minute, plan):
 async def _r11awb_tick(c, minute):
     _r11ar_dt.freeze(_R11AR_T0 + timedelta(minutes=minute))
     held = _r11ar_pa.state_for(c)
-    wiring = getattr(held, "wiring", None) or _r11ar_pa.SupplyWiring(c.arbiter_inputs, boost_mod.held_for(c), c._write_supply)
+    wiring = getattr(held, "wiring", None) or _r11ar_pa.SupplyWiring(c.arbiter_inputs, boost_mod.held_for(c), c._write_supply, _run_supply)
     if held.supply is not None or hasattr(held, "wiring"):  # the base arms its tick only with a supply switch
         await _r11ar_pa.supply_tick(held, wiring)
 
@@ -84084,7 +84064,7 @@ def _fm_replay(
 
 
 _HOUSE_LEARNER = "_async_learn_house_heat_loss"
-_LOWER_LEARNER = "_async_learn_lower_floor_loss"
+_LOWER_LEARNER = learn_lower
 _fm_seen, _fm_coord = _fm_replay(_HOUSE_LEARNER)
 R.check(
     "a planted 15 L/min over a 5 K drop reaches the house heat-loss replay as "
@@ -84206,11 +84186,11 @@ R.check(
     _fm_blown_hl._t2_escaped is None
     and _fm_blown_hl._house_heat_loss_samples == 0
     and _fm_blown_lf._t2_escaped is None
-    and _fm_blown_lf._lower_floor_loss_samples == 0,
+    and lower_split(_fm_blown_lf).samples == 0,
     f"house escaped {_fm_blown_hl._t2_escaped!r} samples "
     f"{_fm_blown_hl._house_heat_loss_samples}; lower escaped "
     f"{_fm_blown_lf._t2_escaped!r} samples "
-    f"{_fm_blown_lf._lower_floor_loss_samples}",
+    f"{lower_split(_fm_blown_lf).samples}",
 )
 # What the substitution moves where the residual is taken from. The two-zone
 # step's UPPER floor rate carries the radiator share of the pump's heat
@@ -84298,7 +84278,7 @@ class _EcCoord(_PaCoord):
 
     def arm(self, at=None):
         _pa_aio.run(_ec.arm(_ec.state_for(self), self.arbiter_inputs,
-                            _ec_boost_mod.held_for(self), self.entry.async_on_unload, at, entry=self.entry))
+                            _ec_boost_mod.held_for(self), self.entry.async_on_unload, at, entry=self.entry, spawn=lambda coro, **_k: self.hass.async_create_task(coro)))
 
     def room(self, value):
         ev = _PaNS(data={"new_state": FakeState(str(value), unit="°C")})
@@ -85217,7 +85197,7 @@ _df_missing = {
 }
 _df_space_hass = _df_strict_hass({"number.space": FakeState("unavailable")})
 _df_sc.evaluate(_DfNS(
-    hass=_df_space_hass,
+    hass=_df_space_hass, entry=_DfNS(entry_id="df"),
     effective_config={"space_setpoint_entity": "number.space"},
     thermal_params=_r9f12_tp(dhw_min_temp=45.0, dhw_legionella_enabled=False,
                              dhw_legionella_temp=60.0),
@@ -85587,9 +85567,12 @@ async def _fd_fetch(coord, body):
 
 _fd_session_getter = _fd_cm.async_get_clientsession
 _fd_tib = _fd_coord()
-_fd_tib_run = [_fd_asyncio.run(_fd_fetch(_fd_tib, _fd_body(_fd_good))), len(_fd_tib._prices)]
-_fd_tib_run += [_fd_asyncio.run(_fd_fetch(_fd_tib, _fd_body([]))), len(_fd_tib._prices),
-                _fd_tib._tibber_outage_cycles]
+_fd_dt.freeze(_fd_mid + timedelta(hours=1))
+try:
+    _fd_tib_run = [_fd_asyncio.run(_fd_fetch(_fd_tib, _fd_body(_fd_good))), len(_fd_tib._prices)]
+    _fd_dt.freeze(_fd_mid + timedelta(hours=26))  # past 96 rows' coverage so empty days cannot bridge
+    _fd_tib_run += [_fd_asyncio.run(_fd_fetch(_fd_tib, _fd_body([]))), len(_fd_tib._prices), _fd_tib._tibber_outage_cycles]
+finally: _fd_dt.freeze(None)
 _fd_cm.async_get_clientsession = _fd_session_getter
 R.check(
     "#2233: an HTTP 200 with empty days fails the fetch and keeps the 96 held rows; "
@@ -85733,7 +85716,7 @@ R.check(
 
 # R10 round 6 (#2351): a failed solve starts as an ERROR carrying its
 # traceback (the pre-latch level), repeats at DEBUG, and the clearing call the
-# success path makes lets the next failure spell ERROR again. forget_held, run
+# success path makes lets the next failure spell ERROR again. forget_entry, run
 # at shutdown, drops a hass-owned condition so a reloaded entry reports it.
 _fd_sf = _fd_coord()
 _fd_sf_tb = []
@@ -85755,7 +85738,7 @@ def _fd_sf_run():
         _fd_cm.log_held(_fd_sf, "solve_failure", False)
         _fd_cm._note_solve_failure(_fd_sf, RuntimeError("fd solve"))
         _fd_cm.log_held(_fd_sf.hass, "fd_hass_condition", True, "Probe %s", "hass-owned")
-        _fd_cm.forget_held(_fd_sf.hass)
+        _fd_cm.forget_entry(_fd_sf.hass, _fd_sf.entry)
         _fd_cm.log_held(_fd_sf.hass, "fd_hass_condition", True, "Probe %s", "hass-owned")
     finally:
         logger.removeHandler(tb)
@@ -85764,7 +85747,7 @@ def _fd_sf_run():
 _fd_sf_log = _fd_logged(_fd_sf_run)
 R.check(
     "#2351: a failed solve ERRORs with its traceback once per spell, DEBUGs on "
-    "repeats, ERRORs again after the success path clears it; forget_held re-arms",
+    "repeats, ERRORs again after the success path clears it; forget_entry re-arms",
     _fd_sf_tb[:1] == [("ERROR", True)]
     and _fd_sf_log.count("ERROR", "Optimization failed") == 2
     and _fd_sf_log.count("DEBUG", "Optimization failed") == 1
@@ -85791,7 +85774,7 @@ R.check(
 _fd_acc_priced = _fd_coord()
 _fd_acc_priced._accumulate_energy(
     AccuracySample(when=_FD_T0, predicted_power_kw=2.0, actual_power_kw=2.0),
-    0.5, {"when": _FD_T0, "price": 2.0, "spot_price": 1.5,
+    0.5, {"when": _FD_T0, "price": 2.0, "spot_price": 1.5, "grid_fee": 0.5,
           "space_power": 2.0, "dhw_power": 0.0})
 R.check(
     "#2229 null control: a priced interval still books its cost and spot sample",
@@ -85808,8 +85791,8 @@ _fd_dt.freeze(_FD_T0 + timedelta(minutes=30))
 _fd_ac._record_accuracy()
 _fd_ac_priced = _fd_coord()
 _fd_ac_priced._measured_power = 1.0
-_fd_ac_priced._pending_prediction = {"when": _FD_T0, "power": 2.0, "price": 2.0,
-                                     "predicted_temp": None, "outdoor": None}
+_fd_ac_priced._pending_prediction = {"when": _FD_T0, "power": 2.0, "price": 2.0, "spot_price": 1.5,
+                                     "grid_fee": 0.5, "predicted_temp": None, "outdoor": None}
 _fd_ac_priced._record_accuracy()
 _fd_dt.freeze(None)
 _fd_ac_last = _fd_ac._accuracy.samples[-1] if _fd_ac._accuracy.samples else None
@@ -87045,7 +87028,7 @@ def _al_coord(hass, **kwargs):
 
 def _al_bands(coord):
     """The comfort day band and floor the solve plans with, and away_active."""
-    cfg = coord._solve_hubs(8, banded=True)[0]
+    cfg = coord._solve_hubs(8, banded=True)[0].in_force_at(dt_util.now())
     return cfg.comfort_temp_day, cfg.min_temp, coord._away_state.active
 
 
@@ -87452,15 +87435,15 @@ def _tp_env(power, heat_kw, seed=None):
     return c._capacity_envelope.get(_tp_bucket)
 
 
+_tp_held = 6.5 * (lambda m: m.compute_cop(-12.0) / m.compute_cop(-10.0))(_t2_coord()._thermal_model)  # floor (#4653)
 R.check(
     "a measured partial-load heat seeds or raises its bucket, never counts and "
     "never lowers it (null control: the same interval unmetered is censored)",
-    _tp_env(2.0, 6.5) == [6.5, 0]
-    and _tp_env(2.0, 6.5, seed=[5.0, 7]) == [6.5, 7]
+    abs(_tp_env(2.0, 6.5)[0] - _tp_held) < 1e-9 and _tp_env(2.0, 6.5)[1] == 0 and 5.0 < _tp_held < 6.5
+    and [round(v, 9) for v in _tp_env(2.0, 6.5, seed=[5.0, 7])] == [round(_tp_held, 9), 7]
     and _tp_env(2.0, 3.0, seed=[5.0, 7]) == [5.0, 7]
     and _tp_env(2.0, None) is None,
-    f"{_tp_env(2.0, 6.5)} {_tp_env(2.0, 6.5, seed=[5.0, 7])} "
-    f"{_tp_env(2.0, 3.0, seed=[5.0, 7])} {_tp_env(2.0, None)}",
+    f"{_tp_env(2.0, 6.5)} {_tp_env(2.0, 6.5, seed=[5.0, 7])} {_tp_env(2.0, 3.0, seed=[5.0, 7])} {_tp_env(2.0, None)}",
 )
 _tp_edge = _tp_env(4.75, None, seed=[12.0, 3])
 R.check(
@@ -89929,14 +89912,15 @@ def _he_span_learners(clean):
         return learner
 
     c._async_learn_house_heat_loss = spy("house")
-    c._async_learn_lower_floor_loss = spy("lower")
+    lower = spy("lower")
     m = _he.meter_of(c)
     for i in range(3):
         at = NOW + timedelta(hours=0.5 * i)
         m.observe_counters(at, 100.0 + 3.0 * i, 50.0 + 1.0 * i, configured=True, cadence_h=0.5,
                            bounds_h=_HE_BOUNDS, max_heat_kw=30.0)
         c._last_house_sample, c._last_house_sample_time = replace(c._current_state), at
-        _asyncio.run(_he_cm._async_learn_heat_span(c, clean))
+        with _f21_mock.patch.object(_he_cm, "_async_learn_splits", lambda _c, *a: lower(*a)):
+            _asyncio.run(_he_cm._async_learn_heat_span(c, clean))
     return calls
 
 
@@ -89955,7 +89939,8 @@ R.check(
 # learner folding and refusing a residual past the bar, the lower floor folding,
 # and the lower floor at exactly its minimum difference (6 K), which folds.
 def _he_learn(coord, method):
-    return _asyncio.run(getattr(coord, method)(coord._close_fabric_interval()))
+    interval = coord._close_fabric_interval()
+    return _asyncio.run(method(coord, interval) if callable(method) else getattr(coord, method)(interval))
 
 
 _he_h_ok = _t2_house()
@@ -89964,17 +89949,17 @@ _he_l_ok = _t2_house(two_zone=True, lower=19.9)
 _he_l_edge = _t2_house(two_zone=True, lower=19.9, outdoor=20.0 - _he_cm.HOUSE_LOSS_MIN_DELTA)
 _he_learned = (_he_learn(_he_h_ok, "_async_learn_house_heat_loss"),
                _he_learn(_he_h_far, "_async_learn_house_heat_loss"),
-               _he_learn(_he_l_ok, "_async_learn_lower_floor_loss"),
-               _he_learn(_he_l_edge, "_async_learn_lower_floor_loss"))
+               _he_learn(_he_l_ok, learn_lower),
+               _he_learn(_he_l_edge, learn_lower))
 R.check(
     "each fabric learner returns its span gate (True) when it folds and when it "
     "refuses a residual past the bar; the lower floor folds at exactly 6 K",
     _he_learned == (True, True, True, True)
     and (_he_h_ok._house_heat_loss_samples, _he_h_far._house_heat_loss_samples) == (1, 0)
-    and (_he_l_ok._lower_floor_loss_samples, _he_l_edge._lower_floor_loss_samples) == (1, 1),
+    and (lower_split(_he_l_ok).samples, lower_split(_he_l_edge).samples) == (1, 1),
     f"returns {_he_learned}; samples house {_he_h_ok._house_heat_loss_samples}/"
-    f"{_he_h_far._house_heat_loss_samples} lower {_he_l_ok._lower_floor_loss_samples}/"
-    f"{_he_l_edge._lower_floor_loss_samples}",
+    f"{_he_h_far._house_heat_loss_samples} lower {lower_split(_he_l_ok).samples}/"
+    f"{lower_split(_he_l_edge).samples}",
 )
 
 # The resolution bound was re-measured at the real span (design carry
@@ -91002,7 +90987,7 @@ async def _sh_tick(mode):
     async def _write(on):
         wrote.append(on)
 
-    await _sa_pa.supply_tick(held, _sa_pa.SupplyWiring(lambda: inp, _sh_none, _write), _SA_T0 + timedelta(minutes=3))
+    await _sa_pa.supply_tick(held, _sa_pa.SupplyWiring(lambda: inp, _sh_none, _write, _run_supply), _SA_T0 + timedelta(minutes=3))
     return wrote, held.supply_held
 
 
@@ -91160,7 +91145,7 @@ async def _sh_tick_over(**over):
     async def _write(on):
         wrote.append(on)
 
-    await _sa_pa.supply_tick(held, _sa_pa.SupplyWiring(lambda: inp, _sh_none, _write), _SA_T0 + timedelta(minutes=3))
+    await _sa_pa.supply_tick(held, _sa_pa.SupplyWiring(lambda: inp, _sh_none, _write, _run_supply), _SA_T0 + timedelta(minutes=3))
     return wrote, held.supply_held
 
 
@@ -91197,7 +91182,7 @@ async def _sr_tick(restore):
     async def _write(on):
         wrote.append(on)
 
-    await _sa_pa.supply_tick(held, _sa_pa.SupplyWiring(lambda: inp, _sh_none, _write), _SA_T0 + timedelta(minutes=3))
+    await _sa_pa.supply_tick(held, _sa_pa.SupplyWiring(lambda: inp, _sh_none, _write, _run_supply), _SA_T0 + timedelta(minutes=3))
     return landed, wrote, held.supply_held, [c[:2] for c in inp.hass.services.calls]
 
 
@@ -91358,7 +91343,7 @@ async def _cg_episode():
     hass, coord = _cg_coord("Cooling")
     made = []
     real = _cg_issues.create_issue
-    _cg_issues.create_issue = lambda h, d, i, **k: (made.append(i), real(h, d, i, **k))[1]
+    _cg_issues.create_issue = lambda h, d, i, *a, **k: (made.append(i), real(h, d, i, *a, **k))[1]
     try:
         seen = []
         for minute in (0, 1):
@@ -91457,14 +91442,14 @@ async def _cg_release(leave):
     held = _cg_pa.state_for(coord)
     held.supply_unsub = lambda: None  # the tick is driven by hand below
     on, _calls = await _cg_cycle(coord, boosted=False)
-    _cg_pa.note_supply(held, _cg_pa.SupplyWiring(coord.arbiter_inputs, _cg_boost.held_for(coord), coord._write_supply), on, _CG_T0)
+    _cg_pa.note_supply(held, _cg_pa.SupplyWiring(coord.arbiter_inputs, _cg_boost.held_for(coord), coord._write_supply, _run_supply), on, _CG_T0)
     if leave:
         hass.states.set("select.hp_mode", FakeState("Heating", last_updated=_CG_T0 + timedelta(minutes=1)))
     seen = []
     for minute in (2, 15):
         _cg_dt.freeze(_CG_T0 + timedelta(minutes=minute))
         try:
-            await _cg_pa.supply_tick(held, _cg_pa.SupplyWiring(coord.arbiter_inputs, _cg_boost.held_for(coord), coord._write_supply))
+            await _cg_pa.supply_tick(held, _cg_pa.SupplyWiring(coord.arbiter_inputs, _cg_boost.held_for(coord), coord._write_supply, _run_supply))
         finally:
             _cg_dt.freeze(None)
         seen.append([c[1] for c in hass.services.calls if c[0] == "switch"])
@@ -91720,7 +91705,7 @@ def _fz_cut(fault_since, frost=False):
         action={"heat_pump_on": True}, measured_power_kw=None, disinfecting=False, entry=entry,
         opt_config=SimpleNamespace(get_comfort_temp=lambda hour, when=None: 21.0))
     _sa_dt.freeze(_PA_T0)
-    _asyncio.run(_sa_ec.arm(held, lambda: inp, _sa_boost.BoostState(), lambda _f: None, _PA_T0, entry=entry, frost_off=lambda: frost))
+    _asyncio.run(_sa_ec.arm(held, lambda: inp, _sa_boost.BoostState(), lambda _f: None, _PA_T0, entry=entry, spawn=lambda coro, **_k: inp.hass.async_create_task(coro), frost_off=lambda: frost))
     _sa_dt.freeze(_PA_T0 + timedelta(minutes=12))
     _sa_ec.on_room_event(held, held.wiring, SimpleNamespace(data={"new_state": FakeState("22.5", unit="°C")}))
     _sa_dt.freeze(None)
@@ -95026,7 +95011,7 @@ R.check(
     f"{_rp2_boundary}",
 )
 
-# #2351 carry 1: the production async_shutdown calls forget_held(hass), so a
+# #2351 carry 1: the production async_shutdown calls forget_entry(hass, entry), so a
 # reloaded entry warns a hass-owned held condition again.
 _rp3 = Coord(_FakeHass(), _FakeEntry(data=_LC_DATA))
 
@@ -95045,7 +95030,7 @@ def _rp3_run(shutdown):
     finally:
         logger.removeHandler(capture)
         logger.setLevel(real_level)
-        _coord_mod.forget_held(_rp3.hass)
+        _coord_mod.forget_entry(_rp3.hass, _rp3.entry)
     return [lv for lv, msg in capture.records if "Probe hass-owned" in msg]
 
 
@@ -95158,7 +95143,6 @@ from heatpump_optimizer.optimizer import (  # noqa: E402
     HeatPumpOptimizer as _WnOpt, OptimizationConfig as _WnCfg,
     SolveInputs as _WnIn, ForecastSeries as _WnFc, SolveLimits as _WnLim,
 )
-from heatpump_optimizer.coordinator import _apply_result_payload as _wn_apply  # noqa: E402
 from dataclasses import replace as _wn_replace  # noqa: E402
 
 _wn_t0 = datetime(2026, 1, 15, 12, 0, tzinfo=timezone.utc)
@@ -95441,13 +95425,10 @@ R.check(
 )
 
 # The payload carries the action's why_now, and nothing when it has none.
-_wn_views = {"space_plan": {}, "dhw_plan": {}}
-_wn_with: dict = {}
-_wn_apply(_wn_with, _wn_res, _wn_act, _wn_views)
-_wn_without: dict = {}
-_wn_apply(_wn_without, _wn_res, {k: v for k, v in _wn_act.items() if k != "why_now"}, _wn_views)
+_wn_with = solved_slice(_wn_res, _wn_act)
+_wn_without = solved_slice(_wn_res, {k: v for k, v in _wn_act.items() if k != "why_now"})
 R.check(
-    "R10-WHY-NOW-WIDGET: _apply_result_payload copies why_now, and leaves the key absent without one",
+    "R10-WHY-NOW-WIDGET: solved_payload copies why_now, and leaves the key absent without one",
     _wn_with.get("why_now") == _wn_why and "why_now" not in _wn_without,
     f"{sorted(_wn_with)[:3]} / {'why_now' in _wn_without}",
 )
@@ -95684,7 +95665,7 @@ def _pm_space_rows(two_zone_mode):
     res.upper_temp_trajectory = [19.0] * 4
     res.lower_temp_trajectory = [20.0] * 4
     res.timestamps = [_T6 + timedelta(minutes=15 * i) for i in range(3)]
-    return coord._build_plan_views(res)["space_plan"]["forecast"]
+    return plan_views_of(coord, res)["space_plan"]["forecast"]
 
 
 _pm_rows_one = _pm_space_rows("off")
@@ -97543,7 +97524,7 @@ def _p3_card(problem_key):
         c._input_health = _NS(readings={problem_key: _p3_IR(
             key=problem_key, entity_id="sensor.p3", value=1.0, problem="stale")})
     interval = c._close_fabric_interval()
-    _asyncio.run(c._async_learn_lower_floor_loss(interval))
+    _asyncio.run(learn_lower(c, interval))
     _asyncio.run(c._async_learn_house_heat_loss(interval))
     _asyncio.run(c._async_learn_buffer_cooling(40.0))
     _p3_records[problem_key] = dict(c._learner_freezes)
@@ -98453,7 +98434,7 @@ def _dsp_stage_scores(seen):
         for (opt, _h, scope, relaxed, dhw, _maxiter, *rest), (plan, shipped) in seen.stages:
             args = () if dhw is None else (dhw,)
             _, hi, _, cycled = _dsp_om._stage_box(opt, scope[0], dhw)
-            first = _dsp_om._projection(opt, relaxed[0], dhw, hi, cycled)
+            first = _dsp_om._projection(opt, np.atleast_2d(relaxed[0])[0], dhw, hi, cycled)
             own = rest[0](first) if rest and rest[0] is not None else scope
             first = np.clip(first, *_dsp_om._stage_box(opt, own[0], dhw)[:2])
             out.append((
@@ -99639,7 +99620,7 @@ R.check(
 # that hands back a marked vector.
 _dsp_marked = np.full(96, 0.5)
 _dsp_real_commit = _dsp_om._commit_runs
-_dsp_om._commit_runs = lambda _opt, _h, scope, relaxed, *_rest: (relaxed[0], (*scope[:3], _dsp_marked))
+_dsp_om._commit_runs = lambda _opt, _h, scope, relaxed, *_rest: (np.atleast_2d(relaxed[0])[0], (*scope[:3], _dsp_marked))
 try:
     _dsp_e.opt._solve_space(*next(a for a in _dsp_e.solves if a[8:9] != (_dsp_om._OFF,)))
 finally:
@@ -100129,11 +100110,11 @@ R.check(
     "plan, and ships a plan the true objective scores no higher than the all-off "
     "plan (D0-s3-02)",
     all(
-        len(v.relaxed) == 2 and not np.any(v.relaxed[-1] > 0)
+        len(v.stages[-1][3]) == 2 and not np.any(v.relaxed[-1] > 0)
         and _hsr_scores(v)[0] <= float(v.objectives[-1][1](v.relaxed[-1])) + 1e-12
         for v in _hsr_engaged.values()
     ),
-    f"{({k: (len(v.relaxed), round(float(np.sum(v.space)) * 0.25, 3), round(_hsr_scores(v)[0], 4), round(float(v.objectives[-1][1](v.relaxed[-1])), 4)) for k, v in _hsr_engaged.items()})}",
+    f"{({k: (len(v.stages[-1][3]), round(float(np.sum(v.space)) * 0.25, 3), round(_hsr_scores(v)[0], 4), round(float(v.objectives[-1][1](v.relaxed[-1])), 4)) for k, v in _hsr_engaged.items()})}",
 )
 R.check(
     "acceptance: an engaged plan ships no step between the running rule and the "
@@ -105637,7 +105618,7 @@ def _uc_card(rise):
     c = _two_zone_learner(lower_entity="sensor.lower")
     c._current_action = {"power": 3.0, "dhw_power": 0.0}
     interval = _uc_tank(c, rise)._close_fabric_interval()
-    _lf_aio.run(c._async_learn_lower_floor_loss(interval))
+    _lf_aio.run(learn_lower(c, interval))
     _lf_aio.run(c._async_learn_house_heat_loss(interval))
     return interval, dict(c._learner_freezes)
 
@@ -106095,7 +106076,7 @@ def _s2_class(dom):
         return "numeric"
     if dom.kind == "flag":
         return "flag"
-    if dom.kind in ("text", "instant", "day", "month"):
+    if dom.kind in ("text", "instant", "day", "month", "slug"):
         return "other"
     if dom.kind == "choice":
         numbers = [v for v in dom.choices if _s2_is_number(v)]

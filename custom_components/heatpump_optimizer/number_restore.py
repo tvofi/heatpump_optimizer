@@ -3,7 +3,8 @@
 The compressor frequency (``freq_control.FrequencyWatchdog``) and the mixing
 valve's target (``mixing_valve.ValveTarget``) are each restored to the
 reading captured before the first write, on Off, on unload and on a stale
-plan; the valve also while the pump's mode reads cooling. A restore that
+plan; the valve also while the pump's mode reads cooling. The frequency is
+restored on a compressor declared on/off too (:func:`async_release_on_off`). A restore that
 lands empties its owner's record, so the first command after it is sent
 whatever was last sent.
 
@@ -17,9 +18,9 @@ from weakref import WeakKeyDictionary
 
 from homeassistant.core import HomeAssistant
 
-from . import mixing_valve, off_restore
+from . import fault_hold, mixing_valve, off_restore
 from .entry_config import EntryConfig
-from .freq_control import FrequencyWatchdog
+from .freq_control import FrequencyWatchdog, stands_down_on_off
 from .inputs import number_reading, read_setpoint, write_setpoint, write_setpoint_c
 
 #: The off-restore keys of the two numbers.
@@ -67,3 +68,10 @@ _register_number_restore(FREQUENCY_RESTORE, lambda c: c.compressor_freq_entity, 
                          cooling=False)  # the compressor serves hot water in cooling too
 _register_number_restore(VALVE_RESTORE, lambda c: c.mixing_valve_write_entity, _valve_restored, write_setpoint_c, read_setpoint,
                          cooling=True)  # the space circuit's
+
+
+async def async_release_on_off(hass: HomeAssistant, entry: Any, config: Any) -> None:
+    """Hand back a frequency an earlier release wrote on a compressor declared on/off (D12-s3-05),
+    held as every write is while a fault is latched."""
+    if stands_down_on_off(config) and not fault_hold.held(entry):
+        await off_restore.async_restore(hass, entry, config, "on_off", only={FREQUENCY_RESTORE: True})

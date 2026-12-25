@@ -1454,7 +1454,7 @@
     }
    ],
    "gate_self_test": true,
-   "count": 9
+   "count": 2
   },
   "N-vocabulary-drift": {
    "issue": 3766,
@@ -1644,7 +1644,7 @@
     }
    ],
    "gate_self_test": true,
-   "count": 75
+   "count": 70
   },
   "P11": {
    "issue": 3800,

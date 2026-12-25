@@ -16,6 +16,12 @@ expression evaluates to, as far as the coordinator is concerned:
                           ``path`` (attribute names, ``"[]"`` for an item),
                           ``cls`` its package class when the AST can type it
   ("self", cls)           a method's own ``self`` in a non-coordinator class
+  ("inst", cls, binds)    a package object built on the path, ``binds`` the (attribute, role) pairs its
+                          constructor or a later store put on it
+  ("elem", role)          a container holding ``role``, at any depth
+  ("fn", qual, selfrole)  a package callable that is not being called: a function or bound method
+  ("def", id)             the same for a nested ``def`` or a lambda (``Engine.defs``)
+  ("part", role, n)       a callable role whose first ``n`` positional arguments ``partial`` has bound
 
 Roles flow into callees through arguments (context-insensitive: a parameter's
 role set is the union over every analysed call site) and through local
@@ -48,6 +54,27 @@ MUTATORS = frozenset({
     "intersection_update", "symmetric_difference_update", "__setitem__",
     "__delitem__",
 })
+
+#: The containers whose methods are also spelled unbound: ``list.append(xs, x)``.
+BUILTIN_TYPES = frozenset({"list", "dict", "set", "object", "frozenset", "bytearray", "deque", "OrderedDict",
+                           "defaultdict"})
+#: Mutators that hand an item back, so a call whose result is used reads the container.
+RETURNING_MUTATORS = frozenset({"pop", "popitem", "popleft", "setdefault"})
+#: Standard-library functions that mutate their first argument -> the method each one spells.
+MUTATING_FUNCTIONS = {
+    "operator.setitem": "__setitem__", "operator.delitem": "__delitem__",
+    "operator.iadd": "extend", "operator.iconcat": "extend", "operator.ior": "update",
+    "operator.iand": "intersection_update", "operator.isub": "difference_update",
+    "operator.ixor": "symmetric_difference_update",
+    "heapq.heappush": "append", "heapq.heapify": "sort", "heapq.heappop": "pop",
+    "heapq.heapreplace": "setdefault", "heapq.heappushpop": "setdefault",
+    "bisect.insort": "append", "bisect.insort_left": "append", "bisect.insort_right": "append",
+    "random.shuffle": "sort",
+}
+#: Annotations of values with no package state behind them: numbers, strings, dates, arrays.
+SCALARS = frozenset({"float", "int", "bool", "str", "None", "datetime", "date", "time", "timedelta",
+                     "np.ndarray", "numpy.ndarray", "np.floating"})
+_INPLACE_DUNDERS = {"__ior__": "update", "__iadd__": "extend"}
 
 # Names Home Assistant reaches by convention (tests/structure.py's lists).
 HA_CONVENTION_NAMES = frozenset({
@@ -105,6 +132,11 @@ class Fn:
 _WALK: dict[int, tuple[ast.AST, list]] = {}
 
 
+def is_scalar(ann: ast.AST | None) -> bool:
+    """``ann`` admits only ``SCALARS``. It is a claim, not a proof: what it is handed may still be a hub."""
+    return ann is not None and set(ast.unparse(ann).strip("'\"").split(" | ")) <= SCALARS
+
+
 def walk(node: ast.AST) -> list:
     """``ast.walk`` as a memoized list (the trees are never mutated)."""
     hit = _WALK.get(id(node))
@@ -139,6 +171,159 @@ def _decorator_names(node: ast.AST) -> set[str]:
             f = d.func
             out.add(f.id if isinstance(f, ast.Name) else getattr(f, "attr", ""))
     return out
+
+
+# ---------------------------------------------------------------------------
+# bindings: the one walker of what a statement binds, shared by every metric that follows a name
+
+#: Every ``(node class, field)`` of Python's grammar that stores to a target expression, and what the
+#: target gets of the bound value. ``binding_spellings`` in ``tests/arch_score.py`` derives the same set
+#: from the grammar and refuses one missing here.
+TARGET_FIELDS = {
+    ("Assign", "targets"): (), ("AnnAssign", "target"): (), ("NamedExpr", "target"): (),
+    ("For", "target"): ("item",), ("AsyncFor", "target"): ("item",), ("comprehension", "target"): ("item",),
+    ("withitem", "optional_vars"): ("enter",), ("AugAssign", "target"): ("aug",),
+}
+_VALUE_FIELD = {"For": "iter", "AsyncFor": "iter", "comprehension": "iter", "withitem": "context_expr"}
+
+
+def unpack(target: ast.AST, value: ast.AST | None, ops: tuple[str, ...] = ()):
+    """``(leaf target, value, ops)`` for each name, attribute or item ``target`` stores to. ``ops`` says
+    what the leaf gets of ``value``, applied in order: ``()`` the value itself, ``"item"`` an item of it,
+    ``"enter"`` what entering it gives, ``"aug"`` an in-place operation with it. A display is paired with
+    its targets and a conditional is both its arms; anything else stays an ``item`` of the whole value, so
+    no leaf is ever dropped."""
+    if isinstance(target, ast.Starred):
+        target = target.value
+    while isinstance(value, ast.NamedExpr):
+        value = value.value
+    if isinstance(value, ast.IfExp):
+        yield from unpack(target, value.body, ops)
+        yield from unpack(target, value.orelse, ops)
+        return
+    display = isinstance(value, (ast.Tuple, ast.List, ast.Set))
+    if ops[:1] == ("item",) and display:
+        for v in value.elts:
+            if isinstance(v, ast.Starred):
+                yield from unpack(target, v.value, ops)
+            else:
+                yield from unpack(target, v, ops[1:])
+        return
+    if isinstance(target, (ast.Tuple, ast.List)):
+        if not ops and display and len(value.elts) == len(target.elts) \
+                and not any(isinstance(x, ast.Starred) for x in (*value.elts, *target.elts)):
+            for t, v in zip(target.elts, value.elts):
+                yield from unpack(t, v)
+            return
+        for t in target.elts:
+            yield from unpack(t, value, (*ops, "item"))
+        return
+    yield target, value, ops
+
+
+def _stored(name: str, at: ast.AST) -> ast.Name:
+    return ast.copy_location(ast.Name(id=name, ctx=ast.Store()), at)
+
+
+def _pattern(p: ast.AST, subject: ast.AST | None, ops: tuple[str, ...]):
+    """The names a ``case`` pattern captures; what a class pattern captures has no readable value."""
+    if isinstance(p, (ast.MatchAs, ast.MatchStar)) and p.name:
+        yield _stored(p.name, p), subject, ops[:-1] if isinstance(p, ast.MatchStar) else ops
+    if isinstance(p, ast.MatchMapping) and p.rest:
+        yield _stored(p.rest, p), subject, ops
+    if isinstance(p, ast.MatchClass):
+        subject = None
+    inner = ops if isinstance(p, (ast.MatchAs, ast.MatchOr)) else (*ops, "item")
+    for c in ast.iter_child_nodes(p):
+        if isinstance(c, ast.pattern):
+            yield from _pattern(c, subject, inner)
+
+
+def node_bindings(n: ast.AST):
+    """``(leaf target, value or None, ops)`` for everything node ``n`` itself binds. ``None`` is a value
+    no expression spells: an import, an ``except`` name, a ``def`` or a ``class``."""
+    kind = type(n).__name__
+    for field_ in ("targets", "target", "optional_vars"):
+        ops = TARGET_FIELDS.get((kind, field_))
+        t = getattr(n, field_, None)
+        if ops is None or t is None:
+            continue
+        value = getattr(n, _VALUE_FIELD.get(kind, "value"))
+        if value is None:  # a bare annotation binds nothing
+            continue
+        for x in t if isinstance(t, list) else [t]:
+            yield from unpack(x, value, ops)
+    if isinstance(n, ast.Match):
+        for case in n.cases:
+            yield from _pattern(case.pattern, n.subject, ())
+    elif isinstance(n, (ast.Import, ast.ImportFrom)):
+        for a in n.names:
+            yield _stored(a.asname or a.name.split(".")[0], n), None, ()
+    elif isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) \
+            or (isinstance(n, ast.ExceptHandler) and n.name):
+        yield _stored(n.name, n), None, ()
+
+
+_BINDINGS: dict[int, tuple[ast.AST, list]] = {}
+
+
+def bindings(node: ast.AST) -> list[tuple[ast.AST, ast.AST | None, tuple[str, ...]]]:
+    """Every binding under ``node``, itself excluded when it is a ``def``; memoized like ``walk``."""
+    hit = _BINDINGS.get(id(node))
+    if hit is None or hit[0] is not node:
+        hit = (node, [b for n in walk(node) if n is not node or not hasattr(node, "decorator_list")
+                      for b in node_bindings(n)])
+        _BINDINGS[id(node)] = hit
+    return hit[1]
+
+
+def dotted(e: ast.AST, imports: dict[str, str]) -> str | None:
+    """The dotted name ``e`` spells, its first part read through ``imports`` (local name -> external path)."""
+    if isinstance(e, ast.Name):
+        return imports.get(e.id, e.id)
+    if isinstance(e, ast.Attribute):
+        base = dotted(e.value, imports)
+        return f"{base}.{e.attr}" if base else None
+    return None
+
+
+def external_imports(tree: ast.AST) -> dict[str, str]:
+    """Local name -> dotted path, for every absolute import under ``tree``."""
+    out: dict[str, str] = {}
+    for s in walk(tree):
+        if isinstance(s, ast.ImportFrom) and s.level == 0 and s.module:
+            for a in s.names:
+                out.setdefault(a.asname or a.name, f"{s.module}.{a.name}")
+        elif isinstance(s, ast.Import):
+            for a in s.names:
+                out.setdefault(a.asname or a.name.split(".")[0], a.name if a.asname else a.name.split(".")[0])
+    return out
+
+
+def unaliased(call: ast.Call, local: dict[str, ast.AST]) -> ast.Call:
+    """``call`` with a method held in a local spelled out: ``add = xs.append; add(x)`` is ``xs.append(x)``."""
+    held_ = local.get(call.func.id) if isinstance(call.func, ast.Name) else None
+    if not isinstance(held_, ast.Attribute):
+        return call
+    return ast.copy_location(ast.Call(func=held_, args=call.args, keywords=call.keywords), call)
+
+
+def mutation_of(call: ast.Call, imports: dict[str, str]) -> tuple[ast.AST, str, list[ast.AST]] | None:
+    """``(receiver, method, remaining arguments)`` when ``call`` mutates a container in place, in any of
+    its spellings: bound (``xs.append(x)``), unbound (``list.append(xs, x)``), or a standard-library
+    function over it (``operator.setitem``, ``heapq.heappush``: ``MUTATING_FUNCTIONS``)."""
+    f = call.func
+    name = dotted(f, imports)
+    if name in MUTATING_FUNCTIONS and call.args:
+        return call.args[0], MUTATING_FUNCTIONS[name], call.args[1:]
+    if not isinstance(f, ast.Attribute):
+        return None
+    method = _INPLACE_DUNDERS.get(f.attr, f.attr)
+    if method not in MUTATORS:
+        return None
+    if name and name.split(".")[-2] in BUILTIN_TYPES and call.args:
+        return call.args[0], method, call.args[1:]
+    return f.value, method, call.args
 
 
 def is_property(node: ast.AST) -> bool:
@@ -228,6 +413,7 @@ class Pkg:
                         r = self.resolve_expr_static(m.name, node.value)
                         if imp and imp[0] == "mod" and r and r[0] == "func":
                             self.injected[(imp[1], t.attr)] = r[1]
+        self._attrs: dict[tuple[str, str], set[str] | None] = {}
         self._attr_types: dict[tuple[str, str], dict[str, tuple[str, str]]] = {}
         self._subs: dict[tuple[str, str], list[tuple[str, str]]] = defaultdict(list)
         for c in self.classes.values():
@@ -356,26 +542,62 @@ class Pkg:
         out: dict[str, tuple[str, str]] = {}
         mod = key[0]
         for k in self.mro(key):
-            for n in walk(self.classes[k].node):
-                tgt = val = ann = None
-                if isinstance(n, ast.Assign) and len(n.targets) == 1:
-                    tgt, val = n.targets[0], n.value
-                elif isinstance(n, ast.AnnAssign):
-                    tgt, val, ann = n.target, n.value, n.annotation
-                if not (isinstance(tgt, ast.Attribute) and isinstance(tgt.value, ast.Name) and tgt.value.id == "self"):
-                    continue
-                r = None
-                if isinstance(val, ast.Call):
-                    r = self.resolve_expr_static(mod, val.func)
-                    if r and r[0] == "func":  # K.from_dict(...) classmethod constructor
-                        fn = self.funcs[r[1]]
-                        r = ("class", fn.cls) if fn.cls and fn.kind == "classmethod" else None
-                if (r is None or r[0] != "class") and ann is not None:
-                    r = self.resolve_expr_static(mod, ann)
-                if r and r[0] == "class":
-                    out.setdefault(tgt.attr, r[1])
+            cls_mod = k[0]
+            for fn in [x for x in self.classes[k].node.body if isinstance(x, (ast.FunctionDef, ast.AsyncFunctionDef))]:
+                pann = {}
+                a = fn.args
+                for p in (*a.posonlyargs, *a.args, *a.kwonlyargs):
+                    if p.annotation is not None:
+                        pr = self.resolve_expr_static(cls_mod, p.annotation)
+                        if pr and pr[0] == "class":
+                            pann[p.arg] = pr[1]
+                for n in walk(fn):
+                    tgt = val = ann = None
+                    if isinstance(n, ast.Assign) and len(n.targets) == 1:
+                        tgt, val = n.targets[0], n.value
+                    elif isinstance(n, ast.AnnAssign):
+                        tgt, val, ann = n.target, n.value, n.annotation
+                    if not (isinstance(tgt, ast.Attribute) and isinstance(tgt.value, ast.Name) and tgt.value.id == "self"):
+                        continue
+                    r = None
+                    if isinstance(val, ast.Call):
+                        r = self.resolve_expr_static(cls_mod, val.func)
+                        if r and r[0] == "func":  # K.from_dict(...) classmethod constructor
+                            cfn = self.funcs[r[1]]
+                            r = ("class", cfn.cls) if cfn.cls and cfn.kind == "classmethod" else None
+                    elif isinstance(val, ast.Name) and val.id in pann:
+                        r = ("class", pann[val.id])
+                    if (r is None or r[0] != "class") and ann is not None:
+                        r = self.resolve_expr_static(cls_mod, ann)
+                    if r and r[0] == "class":
+                        out.setdefault(tgt.attr, r[1])
+            for n in self.classes[k].node.body:
+                if isinstance(n, ast.AnnAssign) and isinstance(n.target, ast.Name):
+                    r = self.resolve_expr_static(cls_mod, n.annotation)
+                    if r and r[0] == "class":
+                        out.setdefault(n.target.id, r[1])
         self._attr_types[key] = out
         return out
+
+    def attrs_of(self, key: tuple[str, str]) -> set[str] | None:
+        """Every attribute ``key``'s instances can have, or None where a base outside the package may add one."""
+        if key not in self._attrs:
+            names: set[str] | None = {"__dict__", "__class__"}
+            for k in self.mro(key):
+                c = self.classes[k]
+                bases = {b.split(".")[-1] for b in c.ext_bases}
+                if "TypedDict" in bases:  # its keys are items; its attributes are a dict's methods
+                    names = set(MUTATORS) | {"get", "items", "keys", "values", "copy"}
+                    break
+                if bases - {"object", "Protocol", "ABC"}:
+                    names = None
+                    break
+                names |= set(c.methods) | {
+                    n.id if isinstance(n, ast.Name) else n.attr for n in walk(c.node)
+                    if (isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store))
+                    or (isinstance(n, ast.Attribute) and isinstance(n.ctx, ast.Store))}
+            self._attrs[key] = names
+        return self._attrs[key]
 
     @property
     def coord_key(self) -> tuple[str, str]:
@@ -398,7 +620,10 @@ def load(root: str) -> Pkg:
 def reset_caches() -> None:
     """Drop the per-process parse and engine memos (keyed by node id) between trees."""
     _WALK.clear()
+    _BINDINGS.clear()
     _ENGINES.clear()
+    joined.cache_clear()
+    _reaches_hub.cache_clear()
 
 
 # ---------------------------------------------------------------------------
@@ -410,6 +635,88 @@ COORD = ("coord",)
 # takes precedence.
 COORD_NAMES = frozenset({"coord", "coordinator"})
 EMPTY: frozenset = frozenset()
+_CALLABLE = ("fn", "def", "part")
+#: The most positional arguments a ``partial`` of a ``partial`` is followed through.
+MAX_BOUND = 8
+#: The calls outside the package that return a new object in place of their first argument.
+_COPIES = frozenset({"dataclasses.replace", "copy.copy", "copy.deepcopy", "copy.replace"})
+
+
+def _contained(r: tuple) -> bool:
+    """A role a container or a built object keeps: the coordinator, a hub, an object of a package class, or a
+    callable. Any other coordinator value is dropped, as every number the payload dict holds would be."""
+    return r[0] != "obj" or r[2] is not None or (len(r[1]) == 1 and r[1][0] in HUBS)
+
+
+@lru_cache(maxsize=1 << 16)
+def _reaches_hub(r: tuple) -> bool:
+    """``r`` is a hub or the coordinator, or a container or a built object that holds one."""
+    if r[0] in ("elem", "inst"):
+        return any(map(_reaches_hub, [r[1]] if r[0] == "elem" else [x for _attr, x in r[2]]))
+    return r == COORD or (r[0] == "obj" and len(r[1]) == 1 and r[1][0] in HUBS)
+
+
+def boxed(roles) -> frozenset:
+    """The roles of a container holding ``roles``. A container of containers holds what they hold: the depth
+    is not kept, so ``items`` gives both the item and a container of it."""
+    return frozenset(r if r[0] == "elem" else ("elem", r) for r in roles if _contained(r))
+
+
+def items(roles) -> frozenset:
+    """The roles of an item of a container that has ``roles``."""
+    return frozenset(x for r in roles if r[0] == "elem" for x in (r, r[1]))
+
+
+def held(roles) -> frozenset:
+    return frozenset(r for r in roles if r[0] == "elem")
+
+
+def _objects(r: tuple, put) -> tuple:
+    """``r`` with ``put(object)`` for the object it is, holds as an item, or is a method of."""
+    if r[0] in ("inst", "within"):
+        return put(r)
+    if r[0] in ("elem", "part"):
+        return (r[0], _objects(r[1], put), *r[2:])
+    return ("fn", r[1], _objects(r[2], put)) if r[0] == "fn" and r[2] else r
+
+
+def built(key: tuple, binds) -> tuple:
+    """The role of an object of class ``key`` whose attributes hold ``binds``, ``(attribute, role)`` pairs. It keeps the
+    attributes of every object below it as its own, and holds such an object as ``("within", class)``, which
+    ``attributes`` reads back. So any depth is followed, only not told apart. An object built on itself, in a loop or
+    a recursive call, is then the same role again. A nested one would be new each time round, with no fixpoint."""
+    out, todo = set(), list(binds)
+
+    def below(o: tuple) -> tuple:
+        todo.extend(o[2] if o[0] == "inst" else ())
+        return ("within", o[1])
+    while todo:
+        attr, r = todo.pop()
+        out.add((attr, _objects(r, below)))
+    return ("inst", key, tuple(sorted(out, key=repr)))
+
+
+def attributes(o: tuple, attr: str) -> list:
+    """What the attribute ``attr`` of the built object ``o`` holds."""
+    return [_objects(r, lambda x: ("inst", x[1], o[2])) for k, r in o[2] if k == attr]
+
+
+@lru_cache(maxsize=1 << 14)
+def joined(roles: frozenset) -> frozenset:
+    """``roles`` with the objects of one class as one object, which holds what each of them does, and the containers of
+    them likewise: a set grows by what an object may hold, not by each combination of it."""
+    binds: dict[tuple, set] = defaultdict(set)
+    rest = set()
+    for r in roles:
+        core = r[1] if r[0] == "elem" else r
+        if core[0] == "inst":
+            binds[r[0], core[1]].update(core[2])
+        else:
+            rest.add(r)
+    if len(rest) + len(binds) == len(roles):
+        return roles
+    one = {(kind, built(key, b)) for (kind, key), b in binds.items()}
+    return frozenset(rest | {("elem", o) if kind == "elem" else o for kind, o in one})
 
 
 def is_coord_annotation(ann: ast.AST | None) -> bool:
@@ -426,24 +733,46 @@ _ENGINES: dict[tuple, "Engine"] = {}
 FOLLOW_RETURNS = True
 
 
-def engine(pkg: Pkg, seed_params: bool = True) -> "Engine":
-    """One Engine per (package, seeding) -- run_all shares it across metrics."""
-    key = (id(pkg), seed_params)
+def engine(pkg: Pkg, seed_params: bool = True, indirect: bool = False) -> "Engine":
+    """One Engine per (package, seeding, reach) -- run_all shares it across metrics."""
+    key = (id(pkg), seed_params, indirect)
     if key not in _ENGINES or _ENGINES[key].pkg is not pkg:
-        _ENGINES[key] = Engine(pkg, seed_params=seed_params)
+        _ENGINES[key] = Engine(pkg, seed_params=seed_params, indirect=indirect)
     return _ENGINES[key]
 
 
 class Engine:
-    """Role propagation over the package (see the module docstring)."""
+    """Role propagation over the package (see the module docstring). ``indirect`` also follows a callable
+    held as a value (an alias, a container, a parameter) and an object put into or taken out of a container
+    by a call: the reading a hub's census needs, where a missed write is the defect. Without it a callable is
+    followed only where it is named, and a container only through a display."""
 
-    def __init__(self, pkg: Pkg, *, seed_params: bool = True):
+    def __init__(self, pkg: Pkg, *, seed_params: bool = True, indirect: bool = False):
         self.pkg = pkg
         self.seed_params = seed_params
+        self.indirect = False  # the derived tables below read what the constructors name, in either reach
         self.coord_attr_types = pkg.attr_types(pkg.coord_key) if pkg.coord_key in pkg.classes else {}
+        #: The class of a hub the coordinator inherits as a descriptor, read where it is annotated. It says
+        #: only what a role on the hub cannot be; the hub's own methods (its lazy caches) stay unfollowed.
+        self.hub_types: dict[str, tuple[str, str]] = {}
+        for key, c in pkg.classes.items():
+            for n in c.node.body:
+                if isinstance(n, ast.AnnAssign) and isinstance(n.target, ast.Name) and n.target.id in HUBS \
+                        and (r := pkg.resolve_expr_static(key[0], n.annotation)) and r[0] == "class":
+                    self.hub_types.setdefault(n.target.id, r[1])
         self.alias: dict = {}
         self.slots: dict = {}
         self.readers: dict[tuple[str, str], tuple[str, ...]] = {}
+        #: id of each nested ``def`` or lambda -> (its node, the package function it is written in).
+        self.defs: dict[int, tuple[ast.AST, Fn]] = {
+            id(n): (n, fn) for fn in pkg.funcs.values() for n in walk(fn.node)
+            if n is not fn.node and isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda))}
+        self._ext: dict[str, dict[str, str]] = {}
+        self._names: dict[int, frozenset] = {}
+        self._scalar_params: dict[int, set[str]] = {}
+        self._scope_memo: dict[int, tuple[list, list]] = {}
+        self._env_memo: dict[tuple, dict] = {}
+        self._module_values: dict[tuple[str, str], frozenset] = {}
         self._returns_memo: dict = {}
         self._returns_stack: set = set()
         self.alias = self._derive_aliases()
@@ -451,8 +780,29 @@ class Engine:
             for k, v in self._derive_rebinds().items():
                 self.alias.setdefault(k, v)
         self.slots = self._derive_coord_slots()
+        self.indirect = indirect and FOLLOW_RETURNS
+        # what the derivations above read without the tables they were building
+        self._env_memo.clear()
+        self._returns_memo.clear()
 
     # -- derived tables ----------------------------------------------------
+    def _init_stores(self, cls_key: tuple[str, str]) -> dict[str, list[str]]:
+        """param_name -> [self_attr_name, ...] for ``self.F = param`` stores in ``cls_key.__init__``."""
+        init = self.pkg.member(cls_key, "__init__")
+        if not init:
+            return {}
+        stores: dict[str, list[str]] = {}
+        for s in walk(self.pkg.funcs[init].node):
+            if isinstance(s, ast.Assign) and len(s.targets) == 1 and isinstance(s.value, ast.Name):
+                st = s.targets[0]
+                if isinstance(st, ast.Attribute) and isinstance(st.value, ast.Name) and st.value.id == "self":
+                    stores.setdefault(s.value.id, []).append(st.attr)
+            elif isinstance(s, ast.AnnAssign) and isinstance(s.value, ast.Name):
+                st = s.target
+                if isinstance(st, ast.Attribute) and isinstance(st.value, ast.Name) and st.value.id == "self":
+                    stores.setdefault(s.value.id, []).append(st.attr)
+        return stores
+
     def _derive_aliases(self) -> dict[tuple[str, str], tuple[str, ...]]:
         """(coordinator attr A, field F) -> canonical path, when the
         coordinator constructs ``self.A = K(..., <coord path>, ...)`` and
@@ -479,6 +829,9 @@ class Engine:
                 init = pkg.member(r[1], "__init__")
                 if not init:
                     continue
+                stores = self._init_stores(r[1])
+                if not stores:
+                    continue
                 params = pkg.funcs[init].params[1:]
                 bound = {}
                 for i, a in enumerate(n.value.args):
@@ -487,22 +840,80 @@ class Engine:
                 for kw in n.value.keywords:
                     if kw.arg:
                         bound[kw.arg] = kw.value
-                stores = {}
-                for s in walk(pkg.funcs[init].node):
-                    if isinstance(s, ast.Assign) and len(s.targets) == 1 and isinstance(s.value, ast.Name):
-                        st = s.targets[0]
-                        if isinstance(st, ast.Attribute) and isinstance(st.value, ast.Name) and st.value.id == "self":
-                            stores[s.value.id] = st.attr
                 for p, argexpr in bound.items():
                     if p not in stores:
                         continue
                     for role in self.ev(argexpr, env, COORD_MODULE, pkg.coord_key, bare=True):
                         if role[0] == "obj":
-                            out.setdefault((t.attr, stores[p]), role[1])
+                            for attr in stores[p]:
+                                out.setdefault((t.attr, attr), role[1])
                     for role in self._reader_roles(argexpr, env) if FOLLOW_RETURNS else ():
                         if role[0] == "obj":
-                            self.readers.setdefault((t.attr, stores[p]), role[1])
+                            for attr in stores[p]:
+                                self.readers.setdefault((t.attr, attr), role[1])
         return out
+
+    def _ctor_role(self, cls_key: tuple[str, str], call: ast.Call, env: dict, mod: str, cls, bare: bool) -> frozenset:
+        """Role for a locally constructed package object ``K(...)``, capturing hub/coord args stored on self."""
+        init = self.pkg.member(cls_key, "__init__")
+        if init:
+            params, stores = self.pkg.funcs[init].params[1:], self._init_stores(cls_key)
+        else:  # a dataclass or NamedTuple: each annotated field is a parameter stored under its own name
+            params = [s.target.id for k in reversed(self.pkg.mro(cls_key)) for s in self.pkg.classes[k].node.body
+                      if isinstance(s, ast.AnnAssign) and isinstance(s.target, ast.Name)]
+            stores = {p: [p] for p in params}
+        binds = {(attr, role)
+                 for p, roles in self._arg_roles(params, None, None, call.args, call.keywords, env, mod, cls, bare)
+                 for role in roles if _contained(role)
+                 for attr in stores.get(p, ())}
+        return frozenset({built(cls_key, binds) if binds else ("self", cls_key)})
+
+    def _arg_roles(self, params: list[str], vararg: str | None, kwarg: str | None, args: list, kws: list, env: dict,
+                   mod: str, cls, bare: bool = False) -> list[tuple[str, frozenset]]:
+        """``(parameter, roles)`` for a call's arguments: a ``*xs`` hands its items to every parameter from
+        there on, a ``**kw`` its items to all of them, and a surplus argument lands in ``*vararg`` / ``**kwarg``."""
+        out = []
+        for i, a in enumerate(args):
+            if isinstance(a, ast.Starred):
+                r = items(self.ev(a.value, env, mod, cls, bare))
+                out += [(p, r) for p in params[i:]] + ([(vararg, boxed(r))] if vararg else [])
+            elif i < len(params):
+                out.append((params[i], self.ev(a, env, mod, cls, bare)))
+            elif vararg:
+                out.append((vararg, boxed(self.ev(a, env, mod, cls, bare))))
+        for kw in kws:
+            r = self.ev(kw.value, env, mod, cls, bare)
+            if kw.arg is None:
+                out += [(p, items(r)) for p in params] + ([(kwarg, held(r))] if kwarg else [])
+            elif kw.arg in params:
+                out.append((kw.arg, r))
+            elif kwarg:
+                out.append((kwarg, boxed(r)))
+        return [(p, r) for p, r in out if r]
+
+    @staticmethod
+    def _signature(node: ast.AST, off: int) -> tuple[list[str], str | None, str | None]:
+        a = node.args
+        return ([p.arg for p in (*a.posonlyargs, *a.args)][off:] + [p.arg for p in a.kwonlyargs],
+                a.vararg.arg if a.vararg else None, a.kwarg.arg if a.kwarg else None)
+
+    def _bound(self, node: ast.AST, off: int, args: list, kws: list, env: dict, mod: str, cls,
+               bare: bool = False) -> dict[str, frozenset]:
+        """What a call binds each parameter to, of what fits it (``_fits``)."""
+        out: dict[str, frozenset] = {}
+        for p, r in self._arg_roles(*self._signature(node, off), args, kws, env, mod, cls, bare):
+            if r := self._fits(node, p, r):
+                out[p] = out.get(p, EMPTY) | r
+        return out
+
+    def _fits(self, node: ast.AST, param: str, roles: frozenset) -> frozenset:
+        """What of ``roles`` the parameter ``param`` of ``node`` keeps. One annotated a number keeps what reaches a
+        hub and drops the rest: what the engine takes for an object there is a number the solve passes down."""
+        if id(node) not in self._scalar_params:
+            a = node.args
+            self._scalar_params[id(node)] = {p.arg for p in (*a.posonlyargs, *a.args, *a.kwonlyargs)
+                                             if is_scalar(p.annotation)}
+        return frozenset(filter(_reaches_hub, roles)) if param in self._scalar_params[id(node)] else roles
 
     def _reader_roles(self, e: ast.AST, env: dict) -> frozenset:
         """What calling ``e`` with no argument returns, for a zero-argument lambda or a reference to a
@@ -515,7 +926,7 @@ class Engine:
                 key = self._role_class(r)
                 q = self.pkg.member(key, e.attr) if key in self.pkg.classes else None
                 if q and self.pkg.funcs[q].kind == "method" and len(self.pkg.funcs[q].params) == 1:
-                    out |= self._returns(q, frozenset({r}), ())
+                    out |= self._returns(q, frozenset({r}))
             return frozenset(out)
         return EMPTY
 
@@ -546,12 +957,12 @@ class Engine:
         return out
 
     def _role_class(self, r: tuple) -> tuple[str, str] | None:
-        return self.pkg.coord_key if r == COORD else r[2] if r[0] == "obj" else r[1] if r[0] == "self" else None
+        return self.pkg.coord_key if r == COORD else r[2] if r[0] == "obj" else r[1] if r[0] in ("self", "inst") else None
 
-    def _returns(self, q: str, selfroles: frozenset | None, argroles: tuple) -> frozenset:
-        """C15: the roles ``q`` returns, its parameters bound to ``selfroles`` and ``argroles``
-        (positional, after ``self``). Memoised; a recursive call reads empty."""
-        key = (q, selfroles, argroles)
+    def _returns(self, q: str, selfroles: frozenset | None, bound: dict[str, frozenset] | tuple = ()) -> frozenset:
+        """C15: the roles ``q`` returns or yields, ``self`` bound to ``selfroles`` and its parameters to
+        ``bound``. Memoised; a recursive call reads empty."""
+        key = (q, selfroles, frozenset(dict(bound).items()))
         if key in self._returns_memo:
             return self._returns_memo[key]
         if key in self._returns_stack or len(self._returns_stack) > 6:
@@ -559,54 +970,134 @@ class Engine:
         self._returns_stack.add(key)
         fn = self.pkg.funcs[q]
         env = self.seed_env(fn)
-        params = fn.params
-        if selfroles and fn.kind == "method" and params:
-            env[params[0]] = selfroles
-            params = params[1:]
-        elif fn.kind in ("method", "classmethod") and params:
-            params = params[1:]
-        for p, r in zip(params, argroles):
-            if r:
-                env[p] = env.get(p, EMPTY) | r
-        full = self._local_env(fn.node, env, fn.cls, fn.mod, bare=True)
-        out: set = set()
-        todo = list(ast.iter_child_nodes(fn.node))
-        while todo:
-            n = todo.pop()
-            if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda, ast.ClassDef)):
-                continue
-            if isinstance(n, ast.Return) and n.value is not None:
-                out |= self.ev(n.value, full, fn.mod, fn.cls, True)
-            todo.extend(ast.iter_child_nodes(n))
+        if selfroles and fn.kind == "method" and fn.params:
+            env[fn.params[0]] = selfroles
+        for p, r in dict(bound).items():
+            env[p] = env.get(p, EMPTY) | r
+        res = self._result_roles(fn.node, self._local_env(fn.node, env, fn.cls, fn.mod, bare=True), fn.mod, fn.cls)
         self._returns_stack.discard(key)
-        res = frozenset(out)
         self._returns_memo[key] = res
         return res
 
+    def _result_roles(self, node: ast.AST, full: dict, mod: str, cls) -> frozenset:
+        """What a call of ``node`` (its local environment ``full``) evaluates to: a lambda's body, a
+        function's ``return`` values, a generator's yields as the items of what it returns, and a context
+        manager's yield as what entering it gives (its ``return`` value reaches nobody)."""
+        if isinstance(node, ast.Lambda):
+            return self.ev(node.body, full, mod, cls, True)
+        is_cm = bool(_decorator_names(node) & {"contextmanager", "asynccontextmanager"})
+        out: set = set()
+        for n, scope in self._scopes(node)[0]:
+            if scope or not isinstance(n, (ast.Return, ast.Yield, ast.YieldFrom)) or n.value is None:
+                continue
+            r = self.ev(n.value, full, mod, cls, True)
+            if isinstance(n, ast.Return):
+                out |= EMPTY if is_cm else r
+            elif isinstance(n, ast.Yield):
+                out |= r if is_cm else boxed(r)
+            else:
+                out |= items(r) if is_cm else held(r)
+        return frozenset(out)
+
+    def _def_returns(self, e: ast.Call, did: int, off: int, env: dict, mod: str, cls, bare: bool) -> frozenset:
+        """What calling the nested ``def`` or lambda ``did`` with ``e``'s arguments gives; a recursive call
+        reads empty."""
+        node, owner = self.defs[did]
+        bound = self._bound(node, off, e.args, e.keywords, env, mod, cls, bare)
+        names = self._spelled(node)
+        seen = {k: v for k, v in env.items() if k in names}
+        key = (did, frozenset(seen.items()), frozenset(bound.items()))
+        if key not in self._returns_memo:
+            if (did, "ret") in self._returns_stack:
+                return EMPTY
+            self._returns_stack.add((did, "ret"))
+            full = self._child_env(node, seen, owner.mod, owner.cls, bound, bare)
+            self._returns_memo[key] = self._result_roles(node, full, owner.mod, owner.cls)
+            self._returns_stack.discard((did, "ret"))
+        return self._returns_memo[key]
+
+    def _callable_roles(self, e: ast.AST, env: dict, mod: str, cls, bare: bool = False) -> list[tuple[tuple, int]]:
+        """``_called`` of what ``e`` evaluates to."""
+        return self._called(self.ev(e, env, mod, cls, bare))
+
+    def _imports(self, mod: str) -> dict[str, str]:
+        if mod not in self._ext:
+            self._ext[mod] = {k: v[1] for k, v in self.pkg.mods[mod].imports.items() if v[0] == "ext"}
+        return self._ext[mod]
+
     def _call_roles(self, e: ast.Call, env: dict, mod: str, cls, bare: bool) -> frozenset:
-        """C15: a call is what its callee returns: a stored zero-argument reader (``self._params()``),
-        a method of a class a role names, or a package function."""
-        pkg, f, out = self.pkg, e.func, set()
-        if any(isinstance(a, ast.Starred) for a in e.args):
-            return EMPTY
-        args = tuple(self.ev(a, env, mod, cls, bare) for a in e.args)
-        if isinstance(f, ast.Attribute):
-            for r in self.ev(f, env, mod, cls, bare):
-                if r[0] == "obj" and r[1] in self.readers:
-                    path = self.readers[r[1]]
-                    out.add(("obj", path, self.coord_attr_types.get(path[0]) if len(path) == 1 else None))
-            for r in self.ev(f.value, env, mod, cls, bare):
-                key = self._role_class(r)
-                q = pkg.member(key, f.attr) if key in pkg.classes else None
-                if q and pkg.funcs[q].kind == "method":
-                    out |= self._returns(q, frozenset({r}), args)
-            st = pkg.resolve_expr_static(mod, f)
-            if st and st[0] == "func":
-                out |= self._returns(st[1], None, args)
-        elif isinstance(f, ast.Name):
-            r = pkg.resolve_name(mod, f.id)
-            if r and r[0] == "func":
-                out |= self._returns(r[1], None, args)
+        """C15: a call is what its callee returns: a stored zero-argument reader (``self._params()``), or a
+        package callable, however ``e.func`` reaches it. A call over a container that is no package
+        callable (``d.get(k)``, ``d.items()``, ``enumerate(xs)``, ``next(it)``, ``sorted(xs)``) has no body to
+        read, so it is each thing it may hand back: the container, an item, or a tuple of items."""
+        f, out = e.func, set()
+        fnode = f.value if isinstance(f, ast.Attribute) else None
+        froles = self.ev(f, env, mod, cls, bare)
+        for r in froles:
+            if r[0] == "obj" and r[1] in self.readers:
+                path = self.readers[r[1]]
+                out.add(("obj", path, self.coord_attr_types.get(path[0]) if len(path) == 1 else None))
+        targets = self._callable_roles(f, env, mod, cls, bare)
+        for (kind, *who), off in targets:
+            if kind == "fn":
+                fn = self.pkg.funcs[who[0]]
+                skip = off + (fn.kind == "classmethod" or (fn.kind == "method" and who[1] is not None))
+                out |= self._returns(who[0], frozenset({who[1]}) if who[1] else None,
+                                     self._bound(fn.node, skip, e.args, e.keywords, env, mod, cls, bare))
+            else:
+                out |= self._def_returns(e, who[0], off, env, mod, cls, bare)
+        if targets:
+            return frozenset(out)
+        name = dotted(f, self._imports(mod)) or ""
+        last = f.attr if isinstance(f, ast.Attribute) else name.split(".")[-1]
+        if not self.indirect:
+            return frozenset(out)
+        if last in ("deepcopy", "type"):
+            return frozenset(out)
+        given = [self.ev(a.value if isinstance(a, ast.Starred) else a, env, mod, cls, bare) for a in e.args]
+        kwargs = [(k.arg, self.ev(k.value, env, mod, cls, bare)) for k in e.keywords]
+        if last == "partial":
+            if given and (n := len(e.args) - 1):
+                out |= {("part", r[1], min(r[2] + n, MAX_BOUND)) if r[0] == "part" else ("part", r, min(n, MAX_BOUND))
+                        for r in given[0] if r[0] in _CALLABLE}
+            elif given:
+                out |= {r for r in given[0] if r[0] in _CALLABLE}
+            return frozenset(out)
+        if last == "SimpleNamespace":
+            return frozenset({built(("types", last), {(k, r) for k, rs in kwargs if k for r in rs})})
+        if last in BUILTIN_TYPES:
+            out |= {r for _k, rs in kwargs for r in boxed(rs)}
+        if fnode is not None:
+            given.append(held(self.ev(fnode, env, mod, cls, bare)))
+            if last in ("get", "pop", "setdefault"):  # the default is handed back as it is
+                out |= {r for rs in given[1:2] for r in rs}
+        elif last in ("next", "anext"):
+            out |= {r for rs in given[1:2] for r in rs}
+        for rs in (*given, *(rs for _k, rs in kwargs)):
+            out |= items(rs)
+        return frozenset(out)
+
+    def _module_value(self, mod: str, name: str) -> frozenset:
+        """The callables a module-level name holds: ``_APPLY = _bump``, ``_STEPS = (_bump, ..)``."""
+        key = (mod, name)
+        if key not in self._module_values:
+            self._module_values[key] = EMPTY
+            value = getattr(self.pkg.mods[mod].tops.get(name), "value", None)
+            if isinstance(value, ast.AST):
+                def callable_(r: tuple) -> bool:
+                    return callable_(r[1]) if r[0] == "elem" else r[0] in _CALLABLE
+                self._module_values[key] = frozenset(
+                    r for r in self.ev(value, {}, mod, None, True) if callable_(r))
+        return self._module_values[key]
+
+    def _entered(self, roles: frozenset) -> frozenset:
+        """What ``with <roles> as x`` binds: a package class's ``__enter__`` result, else the value itself."""
+        out: set = set()
+        for r in roles:
+            key = self._role_class(r)
+            q = next((q for m in ("__enter__", "__aenter__") if key in self.pkg.classes
+                      and (q := self.pkg.member(key, m))), None)
+            out |= self._returns(q, frozenset({r})) if q else {r}
         return frozenset(out)
 
     def _derive_coord_slots(self) -> dict[tuple[str, str], set[str]]:
@@ -647,6 +1138,10 @@ class Engine:
                 break
         return path
 
+    def _typed(self, role: tuple) -> tuple[str, str] | None:
+        """The class an ``obj`` role is known to have, a hub's annotated one included."""
+        return role[2] or (self.hub_types.get(role[1][0]) if len(role[1]) == 1 else None)
+
     def step(self, role: tuple, attr: str) -> tuple | None:
         pkg = self.pkg
         if role == COORD:
@@ -655,8 +1150,11 @@ class Engine:
             return ("obj", (attr,), self.coord_attr_types.get(attr))
         if role[0] == "obj":
             path, cls = role[1], role[2]
+            typed = self._typed(role)
             if len(path) >= MAX_PATH:
                 return None
+            if typed and (known := pkg.attrs_of(typed)) is not None and attr not in known:
+                return None  # a type error, not a read: the role reached a name that never holds the object
             newpath = self.canon(path + (attr,))
             if newpath != path + (attr,):
                 cls2 = self.coord_attr_types.get(newpath[0]) if len(newpath) == 1 else None
@@ -669,20 +1167,47 @@ class Engine:
             return None
         return None
 
+    def step_all(self, role: tuple, attr: str) -> list[tuple]:
+        """What reading ``attr`` off ``role`` gives: its value, and the method it names, uncalled."""
+        if role[0] in _CALLABLE and attr in ("__call__", "__func__"):
+            return [("fn", role[1], None) if attr == "__func__" and role[0] == "fn" else role]
+        key = self._role_class(role)
+        q = self.pkg.member(key, attr) if self.indirect and key in self.pkg.classes else None
+        method = [("fn", q, role if self.pkg.funcs[q].kind == "method" else None)] \
+            if q and not is_property(self.pkg.funcs[q].node) else []
+        if role[0] == "inst":
+            hits = attributes(role, attr)
+            if not hits and attr in self.slots.get(role[1], ()):
+                hits = [COORD]
+            return hits + method
+        s = self.step(role, attr)
+        return ([s] if s else []) + method
+
     def ev(self, e: ast.AST, env: dict, mod: str, cls, bare: bool = False) -> frozenset:
         if isinstance(e, ast.Name):
             r = env.get(e.id, EMPTY)
             if not r and self.seed_params and e.id in COORD_NAMES:
                 return frozenset({COORD})
+            if not r and self.indirect:
+                st = self.pkg.resolve_name(mod, e.id)
+                if st and st[0] == "func":
+                    return frozenset({("fn", st[1], None)})
+                if st and st[0] == "var":
+                    return self._module_value(*st[1])
             return r
+        if isinstance(e, ast.Lambda):
+            return frozenset({("def", id(e))}) if self.indirect and id(e) in self.defs else EMPTY
         if isinstance(e, ast.Attribute):
             if e.attr == "runtime_data":
                 return frozenset({COORD})
             out = set()
+            st = self.pkg.resolve_expr_static(mod, e) if self.indirect else None
+            if st and st[0] == "func":
+                out.add(("fn", st[1], None))
+            elif st and st[0] == "var":
+                out |= self._module_value(*st[1])
             for r in self.ev(e.value, env, mod, cls, bare):
-                s = self.step(r, e.attr)
-                if s:
-                    out.add(s)
+                out.update(self.step_all(r, e.attr))
             return frozenset(out)
         if isinstance(e, ast.Call):
             f = e.func
@@ -694,20 +1219,42 @@ class Engine:
                 base = self.ev(e.args[0], env, mod, cls, bare)
                 if name == CTX_ATTR:
                     return base
-                return frozenset(s for r in base if (s := self.step(r, name)))
+                out = {s for r in base for s in self.step_all(r, name)}
+                if len(e.args) > 2:
+                    out |= self.ev(e.args[2], env, mod, cls, bare)
+                return frozenset(out)
             if isinstance(f, ast.Name) and f.id == "cast" and len(e.args) == 2:
                 return self.ev(e.args[1], env, mod, cls, bare)
             r = self.pkg.resolve_expr_static(mod, f)
-            if r and r[0] == "class" and r[1] == self.pkg.coord_key:
-                return frozenset({COORD})
+            if r and r[0] == "class":
+                if r[1] == self.pkg.coord_key:
+                    return frozenset({COORD})
+                return self._ctor_role(r[1], e, env, mod, cls, bare) if FOLLOW_RETURNS else EMPTY
             return self._call_roles(e, env, mod, cls, bare) if FOLLOW_RETURNS else EMPTY
-        if isinstance(e, ast.Subscript):
+        if isinstance(e, (ast.List, ast.Tuple, ast.Set)):
             out = set()
-            for r in self.ev(e.value, env, mod, cls, bare):
-                if r[0] == "obj" and len(r[1]) < MAX_PATH:
-                    out.add(("obj", r[1] + ("[]",), None))
+            for elt in e.elts:
+                if isinstance(elt, ast.Starred):
+                    out |= held(self.ev(elt.value, env, mod, cls, bare))
+                else:
+                    out |= boxed(self.ev(elt, env, mod, cls, bare))
             return frozenset(out)
-        if isinstance(e, ast.NamedExpr):
+        if isinstance(e, ast.Dict):
+            out = set()
+            for k, v in zip(e.keys, e.values):
+                r = self.ev(v, env, mod, cls, bare)
+                out |= held(r) if k is None else boxed(r)
+            return frozenset(out)
+        if isinstance(e, (ast.ListComp, ast.SetComp, ast.GeneratorExp, ast.DictComp)):
+            return boxed(self.ev(e.value if isinstance(e, ast.DictComp) else e.elt, env, mod, cls, bare))
+        if isinstance(e, ast.BinOp):
+            return held(self.ev(e.left, env, mod, cls, bare) | self.ev(e.right, env, mod, cls, bare))
+        if isinstance(e, ast.Subscript):
+            roles = self.ev(e.value, env, mod, cls, bare)
+            return items(roles) | (held(roles) if isinstance(e.slice, ast.Slice) else EMPTY) | {
+                ("obj", r[1] + ("[]",), None) for r in roles
+                if r[0] == "obj" and len(r[1]) < MAX_PATH and ("elem", r) not in roles}  # else ``items`` gave it
+        if isinstance(e, (ast.NamedExpr, ast.Await, ast.Starred)):
             return self.ev(e.value, env, mod, cls, bare)
         if isinstance(e, ast.IfExp):
             return self.ev(e.body, env, mod, cls, bare) | self.ev(e.orelse, env, mod, cls, bare)
@@ -716,49 +1263,141 @@ class Engine:
             for v in e.values:
                 out = out | self.ev(v, env, mod, cls, bare)
             return out
-        if isinstance(e, ast.Await):
-            return EMPTY
         return EMPTY
 
-    def _bind(self, target: ast.AST, value: ast.AST | None, roles: frozenset | None, env: dict,
-              mod: str, cls, bare: bool) -> bool:
-        changed = False
-        if isinstance(target, ast.Name):
-            r = roles if roles is not None else self.ev(value, env, mod, cls, bare)
-            if r and not r <= env.get(target.id, EMPTY):
-                env[target.id] = env.get(target.id, EMPTY) | r
-                changed = True
-        elif isinstance(target, (ast.Tuple, ast.List)) and isinstance(value, (ast.Tuple, ast.List)) \
-                and len(target.elts) == len(value.elts):
-            for t, v in zip(target.elts, value.elts):
-                changed |= self._bind(t, v, None, env, mod, cls, bare)
-        return changed
+    @staticmethod
+    def _grow(env: dict, name: str, roles: frozenset) -> bool:
+        had = env.get(name, EMPTY)
+        if not roles or roles <= had or (new := joined(had | roles)) == had:
+            return False
+        env[name] = new
+        return True
+
+    def _store(self, leaf: ast.AST, roles: frozenset, env: dict) -> bool:
+        """Bind ``roles`` to a leaf target: a name; the container a subscript stores into, one box per
+        subscript; or, for a hub, the attribute of a package object built on this path."""
+        if isinstance(leaf, ast.Name):
+            return self._grow(env, leaf.id, roles)
+        while isinstance(leaf, ast.Subscript):
+            leaf, roles = leaf.value, boxed(roles)
+            if isinstance(leaf, ast.Name):
+                return self._grow(env, leaf.id, roles)
+        if not (isinstance(leaf, ast.Attribute) and isinstance(leaf.value, ast.Name)):
+            return False
+
+        def hub(r: tuple) -> bool:
+            return hub(r[1]) if r[0] == "elem" else r[0] == "obj" and r[1][0] in HUBS
+        new = {(leaf.attr, r) for r in roles if hub(r)}
+        old = env.get(leaf.value.id, EMPTY)
+        grown = set()
+        for key in {r[1] for r in old if r[0] in ("self", "inst")} if new else ():
+            binds = new.union(*(r[2] for r in old if r[0] == "inst" and r[1] == key))
+            grown.add(built(key, binds))
+        return self._grow(env, leaf.value.id, frozenset(grown))
+
+    def _put(self, call: ast.Call, env: dict, local: dict[str, ast.AST], mod: str, cls, bare: bool) -> bool:
+        """A mutating call puts its arguments' roles into the container it mutates."""
+        hit = mutation_of(unaliased(call, local), self._imports(mod))
+        if hit is None or not (hit[2] or call.keywords):
+            return False
+        recv, method, args = hit
+        given = [self.ev(a, env, mod, cls, bare) for a in args]
+        if method in ("append", "add", "appendleft", "insert", "__setitem__", "setdefault"):
+            roles = boxed(given[-1]) if given else EMPTY
+        elif method in ("extend", "extendleft", "update", "symmetric_difference_update"):
+            # the items of an iterable, a mapping's values, or a pair's second half
+            roles = frozenset().union(*(held(r) for r in given),
+                                      *(boxed(self.ev(k.value, env, mod, cls, bare)) for k in call.keywords))
+        else:  # it takes items out or reorders them: ``xs.sort(key=f)`` keeps no ``f``
+            return False
+        return self._store(recv, roles, env)
 
     def _local_env(self, fnode: ast.AST, params: dict, cls, mod: str, bare: bool = False) -> dict:
-        env = {k: frozenset(v) for k, v in params.items()}
-        assigns = []
-        for n in walk(fnode):
-            if isinstance(n, ast.Assign):
-                for t in n.targets:
-                    assigns.append((t, n.value))
-            elif isinstance(n, ast.AnnAssign) and n.value is not None:
-                assigns.append((n.target, n.value))
-            elif isinstance(n, ast.NamedExpr):
-                assigns.append((n.target, n.value))
-            elif isinstance(n, (ast.For, ast.AsyncFor)) and isinstance(n.iter, (ast.Tuple, ast.List)):
-                for elt in n.iter.elts:
-                    assigns.append((n.target, elt))
-            elif isinstance(n, (ast.With, ast.AsyncWith)):
-                for item in n.items:
-                    if item.optional_vars is not None:
-                        assigns.append((item.optional_vars, item.context_expr))
+        """``params`` and every local ``fnode`` binds, to a fixpoint. Memoised on the names ``fnode`` spells,
+        the only ones its result depends on."""
+        names = self._spelled(fnode)
+        seen = {k: frozenset(v) for k, v in params.items() if k in names}
+        key = (id(fnode), mod, cls, frozenset(seen.items()))
+        if key not in self._env_memo:
+            self._env_memo[key] = self._fix_env(fnode, seen, cls, mod, bare)
+        return {**params, **self._env_memo[key]}
+
+    def _spelled(self, node: ast.AST) -> frozenset:
+        """Every name ``node`` spells."""
+        if id(node) not in self._names:
+            self._names[id(node)] = frozenset(n.id for n in walk(node) if isinstance(n, ast.Name))
+        return self._names[id(node)]
+
+    def _fix_env(self, fnode: ast.AST, env: dict, cls, mod: str, bare: bool) -> dict:
+        binds = [(t, v, ops) for t, v, ops in bindings(fnode) if v is not None]
+        calls = [n for n in walk(fnode) if isinstance(n, ast.Call)] if self.indirect else []
+        local = {t.id: v for t, v, ops in binds if isinstance(t, ast.Name) and not ops}
+        for n in walk(fnode) if self.indirect else ():
+            if n is not fnode and isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and id(n) in self.defs:
+                self._grow(env, n.name, frozenset({("def", id(n))}))
         for _ in range(4):
             changed = False
-            for t, v in assigns:
-                changed |= self._bind(t, v, None, env, mod, cls, bare)
+            for t, v, ops in binds:
+                roles = self.ev(v, env, mod, cls, bare)
+                for op in ops:
+                    roles = items(roles) if op == "item" else held(roles) if op == "aug" else self._entered(roles)
+                changed |= self._store(t, roles, env)
+            for c in calls:
+                changed |= self._put(c, env, local, mod, cls, bare)
             if not changed:
                 break
         return env
+
+    def _child_env(self, node: ast.AST, env: dict, mod: str, cls, bound: dict[str, frozenset],
+                   bare: bool = False) -> dict:
+        """The environment of a nested ``def`` or lambda: the enclosing one less what its parameters
+        shadow, each parameter's default, and the roles ``bound`` to it at its calls."""
+        a = node.args
+        pos = [*a.posonlyargs, *a.args]
+        params = [p.arg for p in (*pos, *a.kwonlyargs, a.vararg, a.kwarg) if p is not None]
+        child = {k: v for k, v in env.items() if k not in params}
+        defaults = [*zip(pos[len(pos) - len(a.defaults):], a.defaults), *zip(a.kwonlyargs, a.kw_defaults)]
+        for p, d in defaults:
+            if d is not None:
+                self._grow(child, p.arg, self.ev(d, env, mod, cls, bare))
+        for p, r in bound.items():
+            self._grow(child, p, r)
+        return self._local_env(node, child, cls, mod, bare)
+
+    def _scopes(self, root: ast.AST) -> tuple[list[tuple[ast.AST, int]], list[tuple[ast.AST, int]]]:
+        """``root``'s nodes as ``(node, scope)``, a parent before its children, and each scope as ``(its def,
+        lambda or class, the scope around it)``: scope 0 is ``root``'s own."""
+        if id(root) not in self._scope_memo:
+            nodes: list = []
+            scopes: list = [(root, 0)]
+            todo = [(root, 0)]
+            while todo:
+                n, at = todo.pop()
+                nodes.append((n, at))
+                inner = at
+                if n is not root and isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda, ast.ClassDef)):
+                    scopes.append((n, at))
+                    inner = len(scopes) - 1
+                body = getattr(n, "body", ())
+                body = {id(b) for b in (body if isinstance(body, list) else [body])}
+                todo.extend((c, inner if id(c) in body else at) for c in reversed(list(ast.iter_child_nodes(n))))
+            self._scope_memo[id(root)] = (nodes, scopes)
+        return self._scope_memo[id(root)]
+
+    def scoped(self, fn: Fn, env: dict) -> list[tuple[ast.AST, dict]]:
+        """``(node, environment it is evaluated in)`` for every node of ``fn``, a parent before its
+        children. ``env`` is the function's own; a nested ``def`` or lambda reads the roles its calls bound,
+        which ``propagate`` keeps in it under ``"<id>:<parameter>"``."""
+        nodes, scopes = self._scopes(fn.node)
+        envs = [env]
+        for n, around in scopes[1:]:
+            cur = envs[around]
+            if id(n) in self.defs and FOLLOW_RETURNS:
+                tag = f"{id(n)}:"
+                cur = self._child_env(n, cur, fn.mod, fn.cls,
+                                      {k[len(tag):]: v for k, v in cur.items() if k.startswith(tag)})
+            envs.append(cur)
+        return [(n, envs[at]) for n, at in nodes]
 
     def seed_env(self, fn: Fn) -> dict:
         """Roles a function has on its own, before any call site."""
@@ -821,13 +1460,19 @@ class Engine:
                     key = pkg.coord_key
                 elif r[0] == "obj" and r[2]:
                     key = r[2]
-                elif r[0] == "self":
+                elif r[0] in ("self", "inst"):
                     key = r[1]
                 if key and key in pkg.classes:
                     q = pkg.member(key, m)
                     if q:
                         k = pkg.funcs[q].kind
                         out.append((q, frozenset({r}) if k == "method" else None, 1 if k in ("method", "classmethod") else 0))
+        if not out:  # reached through a value: an alias, a parameter, a container, a ``partial``
+            for (kind, *who), off in self._callable_roles(f, env, fn.mod, fn.cls):
+                if kind == "fn":
+                    k = pkg.funcs[who[0]].kind
+                    out.append((who[0], frozenset({who[1]}) if who[1] else None,
+                                off + (k == "classmethod" or (k == "method" and who[1] is not None))))
         return out
 
     def references(self, fn: Fn, node: ast.AST, env: dict) -> list[tuple[str, frozenset | None]]:
@@ -836,7 +1481,7 @@ class Engine:
         if isinstance(node, ast.Attribute) and isinstance(node.ctx, ast.Load):
             out = []
             for r in self.ev(node.value, env, fn.mod, fn.cls):
-                key = pkg.coord_key if r == COORD else r[2] if r[0] == "obj" else r[1] if r[0] == "self" else None
+                key = pkg.coord_key if r == COORD else r[2] if r[0] == "obj" else r[1] if r[0] in ("self", "inst") else None
                 if key and key in pkg.classes:
                     q = pkg.member(key, node.attr)
                     if q:
@@ -864,6 +1509,122 @@ class Engine:
             self._prop_all = res
         return res
 
+    def _given(self, call: ast.Call, env: dict, mod: str, cls) -> set:
+        """The values a call outside the package is given: what each operand of its receiver and its arguments
+        evaluates to, at any depth, for what outside code makes of one is not known. An attribute and a
+        package call are only what they evaluate to."""
+        got: set = set()
+        f = call.func
+        todo = [*([f.value] if isinstance(f, ast.Attribute) else []), *call.args, *(k.value for k in call.keywords)]
+        while todo:
+            e = todo.pop()
+            if isinstance(e, ast.expr):
+                got |= self.ev(e, env, mod, cls)
+            if isinstance(e, ast.Call):
+                r = self.pkg.resolve_expr_static(mod, e.func)
+                if (r and r[0] == "class") or self._callable_roles(e.func, env, mod, cls):
+                    continue
+                # a copy is not its first argument, whose items it may hold; a partial is the callable, bound
+                new = dotted(e.func, self._imports(mod)) in _COPIES or any(r[0] == "part" for r in self.ev(e, env, mod, cls))
+                todo += [*e.args[new:], *e.keywords]
+            elif not isinstance(e, (ast.Attribute, ast.Lambda)):
+                todo += ast.iter_child_nodes(e)
+        return got | items(got)
+
+    def _of_hub(self, r: tuple) -> bool:
+        """``r`` is a hub, a part of one or holds one. A field the hub's class declares a number is no part:
+        nothing is written through it."""
+        return _reaches_hub(r) or (r[0] == "obj" and r[1][0] in HUBS and not self._number(r[1]))
+
+    def _kept(self, roles) -> set:
+        """What of ``roles``, and of their items, outside code may hand a callable to a hub's harm: a hub, a part of
+        one, a callable, an object of a package class, and a container of any."""
+        return {r for r in (*roles, *items(roles)) if _contained(r) or self._of_hub(r)}
+
+    def _number(self, path: tuple[str, ...]) -> bool:
+        """Whether ``path`` starts at a field its hub's class annotates, or defaults to, a number."""
+        key = self.coord_attr_types.get(path[0]) or self.hub_types.get(path[0])
+        for s in (s for k in self.pkg.mro(key) for s in self.pkg.classes[k].node.body) if key in self.pkg.classes else ():
+            if isinstance(s, ast.AnnAssign) and isinstance(s.target, ast.Name) and s.target.id == path[1]:
+                return is_scalar(s.annotation)
+            if isinstance(s, ast.Assign) and any(isinstance(t, ast.Name) and t.id == path[1] for t in s.targets):
+                return isinstance(s.value, ast.Constant) and isinstance(s.value.value, (int, float))
+        return False
+
+    def _handed(self, call: ast.Call, env: dict, mod: str, cls) -> list[tuple[tuple, dict[str, frozenset]]]:
+        """``(callable, what each of its parameters may hold)`` for each package callable a call outside the
+        package is given, at any depth of its arguments, or that one of those returns. Outside code hands a callable
+        what this call gave it, what a callable it was given returned, or what it got elsewhere, which is not
+        followed; nor is a method it looks up on an object it was given. Which of the first two reaches which
+        parameter is that code's own business, so each parameter may hold every value among them the engine keeps: a
+        hub, a callable, an object of the package, a container of one (``_kept``). A value it does not keep, a number
+        to a reader of hubs, goes where it stands: what follows the callable, as it is and as its items."""
+        got = self._given(call, env, mod, cls)
+        called = set(self._called(got))
+        if not called:
+            return []
+        in_order = (dotted(call.func, self._imports(mod)) or "").split(".")[-1] == "partial"  # Python says where each goes
+        rest: dict[tuple, dict[str, frozenset]] = {}
+        for at, a in enumerate([*call.args, *call.keywords]):
+            others = [k for k in call.keywords if k is not a]
+            whole = [*call.args[at + 1:], *others]
+            spread = [ast.Starred(value=x.value if isinstance(x, ast.keyword) else x, ctx=ast.Load()) for x in whole]
+            spread = [ast.Starred(value=ast.List(elts=spread, ctx=ast.Load()), ctx=ast.Load())]
+            for role, off in self._callable_roles(a.value if isinstance(a, ast.keyword) else a, env, mod, cls):
+                into = rest.setdefault((role, off), {})
+                for args, kws in ((call.args[at + 1:], others), *(() if in_order else ((spread, []),))):
+                    for p, r in self._bound(self._node(role), off + self._takes_self(role), args, kws, env, mod, cls).items():
+                        into[p] = into.get(p, EMPTY) | r
+        pool = joined(frozenset(self._kept(got)))
+        while True:  # what the callables return is given to each, and called, until it adds nothing
+            out, had = [], (pool, len(called))
+            for role, off in called:
+                bound = {} if in_order else self._filled(role, off, pool)
+                for p, r in rest.get((role, off), {}).items():
+                    bound[p] = bound.get(p, EMPTY) | r
+                out.append((role, bound))
+            if in_order:
+                return out
+            for (kind, *who), bound in out:
+                if kind == "fn":
+                    back = self._returns(who[0], frozenset({who[1]}) if who[1] else None, bound)
+                else:
+                    node, owner = self.defs[who[0]]
+                    back = self._result_roles(node, self._child_env(node, env, owner.mod, owner.cls, bound, True),
+                                              owner.mod, owner.cls)
+                pool = joined(pool | self._kept(back))
+            called |= set(self._called(pool))
+            if (pool, len(called)) == had:
+                return out
+
+    def _called(self, roles) -> list[tuple[tuple, int]]:
+        """``(("fn", ..) or ("def", ..) role, positional arguments already bound)`` for each package callable
+        among ``roles``."""
+        out = []
+        for r in roles:
+            r, off = r[1:] if r[0] == "part" else (r, 0)
+            if r[0] in ("self", "inst") and (q := self.pkg.member(r[1], "__call__")):
+                r = ("fn", q, r)
+            if r[0] in _CALLABLE:
+                out.append((r, off))
+        return out
+
+    def _node(self, role: tuple) -> ast.AST:
+        return self.defs[role[1]][0] if role[0] == "def" else self.pkg.funcs[role[1]].node
+
+    def _takes_self(self, role: tuple) -> bool:
+        """Whether the callable ``role`` fills its first parameter itself."""
+        kind = "function" if role[0] == "def" else self.pkg.funcs[role[1]].kind
+        return kind == "classmethod" or (kind == "method" and role[2] is not None)
+
+    def _filled(self, role: tuple, off: int, roles: frozenset) -> dict[str, frozenset]:
+        """``roles`` in every parameter of the callable ``role`` past the first ``off``."""
+        node = self._node(role)
+        names, vararg, kwarg = self._signature(node, off + self._takes_self(role))
+        hubs = frozenset(filter(self._of_hub, roles))
+        given = {p: self._fits(node, p, roles) | hubs for p in names} | {p: boxed(roles) for p in (vararg, kwarg) if p}
+        return {p: r for p, r in given.items() if r}
+
     def _propagate(self, roots):
         pkg = self.pkg
         penv: dict[str, dict] = {}
@@ -872,55 +1633,49 @@ class Engine:
         else:
             roots = {q: {**self.seed_env(pkg.funcs[q]), **{k: frozenset(v) for k, v in e.items()}}
                      for q, e in roots.items()}
-        work = list(roots)
+        work = dict.fromkeys(roots)  # an ordered set: one visit answers every change made since the last
         for q, e in roots.items():
             penv[q] = dict(e)
+
+        def reach(role, bound) -> None:
+            """Give the callable ``role`` what ``bound`` says of each parameter, and queue what that changed."""
+            if role[0] == "def":
+                node, owner = self.defs[role[1]]
+                cq, tag = owner.qual, f"{role[1]}:"
+                if cq not in penv:
+                    return
+            else:
+                cq, tag = role[1], ""
+                node = pkg.funcs[cq].node
+            changed = cq not in penv
+            new = penv.setdefault(cq, self.seed_env(pkg.funcs[cq])) if changed else penv[cq]
+            if role[0] == "fn" and role[2] and pkg.funcs[cq].kind == "method" and pkg.funcs[cq].params:
+                changed |= self._grow(new, pkg.funcs[cq].params[0], role[2])
+            for p, r in bound.items():
+                if tag:  # a value of no known type off a non-hub path is a number to a closure over the solve
+                    r = frozenset(x for x in r if _contained(x) or x[1][0] in HUBS)
+                changed |= self._grow(new, tag + p, r)
+            if changed:
+                work[cq] = None
+
         guard = 0
         while work and guard < 200000:
             guard += 1
-            q = work.pop()
+            q, _ = work.popitem()
             fn = pkg.funcs[q]
-            env = self._local_env(fn.node, penv[q], fn.cls, fn.mod)
             called_funcs = set()
-            for n in walk(fn.node):
-                targets: list[tuple[str, frozenset | None, list, list]] = []
+            for n, env in self.scoped(fn, self._local_env(fn.node, penv[q], fn.cls, fn.mod)):
                 if isinstance(n, ast.Call):
                     called_funcs.add(id(n.func))
-                    for cq, selfroles, off in self.callees(fn, n, env):
-                        targets.append((cq, selfroles, n.args, n.keywords, off))
+                    cs = [(("fn", cq, selfroles), off) for cq, selfroles, off in self.callees(fn, n, env)]
+                    cs += [(r, off) for r, off in self._callable_roles(n.func, env, fn.mod, fn.cls) if r[0] == "def"]
+                    for role, off in cs:
+                        reach(role, self._bound(self._node(role), off, n.args, n.keywords, env, fn.mod, fn.cls))
+                    for role, held_ in () if cs else self._handed(n, env, fn.mod, fn.cls):
+                        reach(role if role[0] == "def" else ("fn", role[1], role[2] and frozenset({role[2]})), held_)
                 elif id(n) not in called_funcs and isinstance(n, (ast.Attribute, ast.Name)):
                     for cq, selfroles in self.references(fn, n, env):
-                        targets.append((cq, selfroles, [], [], 1 if selfroles is not None else 0))
-                for cq, selfroles, args, kws, off in targets:
-                    callee = pkg.funcs[cq]
-                    new = penv.get(cq)
-                    changed = new is None
-                    if new is None:
-                        new = self.seed_env(callee)
-                    params = callee.params
-                    upd: dict[str, frozenset] = {}
-                    if selfroles and params and callee.kind == "method":
-                        upd[params[0]] = selfroles
-                    for i, a in enumerate(args):
-                        if isinstance(a, ast.Starred):
-                            break
-                        j = i + off
-                        if j < len(params):
-                            r = self.ev(a, env, fn.mod, fn.cls)
-                            if r:
-                                upd[params[j]] = upd.get(params[j], EMPTY) | r
-                    for kw in kws:
-                        if kw.arg and kw.arg in params:
-                            r = self.ev(kw.value, env, fn.mod, fn.cls)
-                            if r:
-                                upd[kw.arg] = upd.get(kw.arg, EMPTY) | r
-                    for p, r in upd.items():
-                        if not r <= new.get(p, EMPTY):
-                            new[p] = new.get(p, EMPTY) | r
-                            changed = True
-                    if changed:
-                        penv[cq] = new
-                        work.append(cq)
+                        reach(("fn", cq, selfroles), {})
         return penv, set(penv)
 
     # -- write sites -------------------------------------------------------------
@@ -934,10 +1689,6 @@ class Engine:
         """
         pkg, out = self.pkg, []
         full = self._local_env(fn.node, env, fn.cls, fn.mod)
-
-        def base_roles(e):
-            return self.ev(e, full, fn.mod, fn.cls)
-
         own_self = fn.params[0] if (fn.kind == "method" and fn.params and fn.cls != pkg.coord_key) else None
 
         def root_name(e):
@@ -959,43 +1710,41 @@ class Engine:
         def emit(kind, roles, field_, node, via, base=None):
             own = base is not None and root_name(base) in own_names
             for r in roles:
+                if kind in ("item", "mutate") and r[0] == "obj" and (typed := self._typed(r)) \
+                        and "__setitem__" not in (pkg.attrs_of(typed) or ("__setitem__",)):
+                    continue  # an object of a class that is no container has no item to store
                 if r == COORD and kind == "attr":
                     out.append(dict(kind="rebind", path=(field_,), field=field_, line=node.lineno, via=via, own=own))
                 elif r[0] == "obj":
                     out.append(dict(kind=kind, path=r[1], field=field_, line=node.lineno, via=via, own=own))
 
-        def store_target(t, node, via):
+        def store_target(t, node, via, cur_env):
             if isinstance(t, (ast.Tuple, ast.List)):
                 for e in t.elts:
-                    store_target(e.value if isinstance(e, ast.Starred) else e, node, via)
+                    store_target(e.value if isinstance(e, ast.Starred) else e, node, via, cur_env)
             elif isinstance(t, ast.Attribute):
-                emit("attr", base_roles(t.value), t.attr, node, via, t.value)
+                emit("attr", self.ev(t.value, cur_env, fn.mod, fn.cls), t.attr, node, via, t.value)
             elif isinstance(t, ast.Subscript):
-                emit("item", base_roles(t.value), "[]", node, via, t.value)
+                emit("item", self.ev(t.value, cur_env, fn.mod, fn.cls), "[]", node, via, t.value)
 
-        for n in walk(fn.node):
-            if isinstance(n, ast.Assign):
+        for n, cur_env in self.scoped(fn, full):
+            for t, v, _ops in node_bindings(n):
+                if v is not None:
+                    store_target(t, n, "augassign" if isinstance(n, ast.AugAssign) else "assign", cur_env)
+            if isinstance(n, ast.Delete):
                 for t in n.targets:
-                    store_target(t, n, "assign")
-            elif isinstance(n, (ast.AugAssign, ast.AnnAssign)):
-                if isinstance(n, ast.AnnAssign) and n.value is None:
-                    continue
-                store_target(n.target, n, "augassign" if isinstance(n, ast.AugAssign) else "assign")
-            elif isinstance(n, ast.Delete):
-                for t in n.targets:
-                    store_target(t, n, "del")
+                    store_target(t, n, "del", cur_env)
             elif isinstance(n, ast.Call):
                 f = n.func
                 if isinstance(f, ast.Name) and f.id in ("setattr", "delattr") and len(n.args) >= 2:
                     name = n.args[1].value if isinstance(n.args[1], ast.Constant) else "<dynamic>"
-                    emit("attr", base_roles(n.args[0]), name, n, f.id, n.args[0])
-                elif isinstance(f, ast.Attribute) and f.attr in MUTATORS:
-                    roles = base_roles(f.value)
-                    keep = set()
-                    for r in roles:
-                        if r[0] == "obj" and (r[2] is None or not pkg.member(r[2], f.attr)):
-                            keep.add(r)
-                    emit("mutate", frozenset(keep), f.attr, n, f.attr, f.value)
+                    emit("attr", self.ev(n.args[0], cur_env, fn.mod, fn.cls), name, n, f.id, n.args[0])
+                elif (hit := mutation_of(n, self._imports(fn.mod))) is not None:
+                    recv, method, _args = hit
+                    called = f.attr if isinstance(f, ast.Attribute) else method
+                    keep = {r for r in self.ev(recv, cur_env, fn.mod, fn.cls)
+                            if r[0] == "obj" and (r[2] is None or not pkg.member(r[2], called))}
+                    emit("mutate", frozenset(keep), called, n, called, recv)
         return out
 
 

@@ -29,6 +29,7 @@ from harness import FakeEntry, FakeHass, Results
 from harness import ha_setup_entry as _ha_setup_entry, ha_unload_entry as _ha_unload_entry
 from plants import (  # the shared fixture plants, not local copies
     _LC_DATA,
+    _R9F13_NOW,
     _R11AR_FOUR,
     _R11AR_IDS,
     _R11AR_T0,
@@ -38,6 +39,7 @@ from plants import (  # the shared fixture plants, not local copies
     _r11ar_hass,
     _r11ar_n,
     _r11ar_settle,
+    _r9f13_make,
 )
 
 from heatpump_optimizer.const import DOMAIN as _DOMAIN
@@ -113,6 +115,219 @@ for _ou_err, _ou_state in ((_OU_NotReady("not yet"), _OU_State.SETUP_RETRY),
         f"raised {_ou_raised!r}, ran {_ou_order}, left {len(_ou_entry._on_unload)}, "
         f"state {_ou_entry.state}",
     )
+
+R.section("#4489: price reply covering no step at now fails instead of replacing held prices")
+from datetime import datetime as _dt_489, timedelta as _td_489
+from homeassistant.util import dt as _dtu_489
+from harness import FakeState as _FakeState_489, UTC as _UTC_489
+from heatpump_optimizer import const as _const_489, coordinator as _cm_489
+
+_now_489 = _dt_489(2026, 12, 10, 12, 7, tzinfo=_UTC_489)
+_day0_489 = _now_489.replace(hour=0, minute=0, second=0, microsecond=0)
+_today_489 = [
+    {"start": (_day0_489 + _td_489(hours=h)).isoformat(), "value": 1.0 + 0.1 * h}
+    for h in range(24)
+]
+_stale_489 = [
+    {"start": (_day0_489 - _td_489(hours=26) + _td_489(hours=h)).isoformat(), "value": 2.0}
+    for h in range(24)
+]
+_h_489 = FakeHass()
+_h_489.states.set("sensor.indoor", _FakeState_489("21.0", last_updated=_now_489))
+_h_489.states.set("sensor.price", _FakeState_489("1.0", last_updated=_now_489, unit="SEK/kWh", attributes={
+    "raw_today": _today_489, "unit_of_measurement": "SEK/kWh"
+}))
+_c_489 = _cm_489.HeatPumpOptimizerCoordinator(_h_489, FakeEntry(data={
+    _const_489.CONF_INDOOR_TEMP_ENTITY: "sensor.indoor",
+    _const_489.CONF_PRICE_SOURCE: _const_489.PRICE_SOURCE_ENTITY,
+    _const_489.CONF_PRICE_ENTITY: "sensor.price",
+}))
+_dtu_489.freeze(_now_489)
+try:
+    _asyncio.run(_c_489._fetch_tibber_prices())
+    _held_489 = len(_c_489._prices)
+    _h_489.states.set("sensor.price", _FakeState_489("2.0", last_updated=_now_489, unit="SEK/kWh", attributes={
+        "raw_today": _stale_489, "unit_of_measurement": "SEK/kWh"
+    }))
+    _asyncio.run(_c_489._fetch_tibber_prices())
+    _after_stale_489 = (len(_c_489._prices), _c_489._tibber_outage_cycles,
+                        any(i[1] == "price_feed_stale" for i in _h_489.issues))
+    _dtu_489.freeze(_now_489 + _td_489(days=2))
+    _raised_489 = False
+    try:
+        _asyncio.run(_c_489._fetch_tibber_prices())
+    except _cm_489.UpdateFailed:
+        _raised_489 = True
+    _issue_489 = any(i[1] == "price_feed_stale" for i in _h_489.issues)
+finally:
+    _dtu_489.freeze(None)
+R.check(
+    "stale price reply is rejected, bridges when covered, and raises when uncovered (#4489)",
+    _held_489 == 24
+    and _after_stale_489 == (24, 1, True)
+    and _raised_489
+    and _issue_489,
+    f"held={_held_489} after_stale={_after_stale_489} raised={_raised_489} issue={_issue_489}",
+)
+
+R.section("#4663: live peak guard, _power_headroom, and peak_threshold_kw respect today_peak")
+from types import SimpleNamespace as _NS_4663
+from unittest.mock import patch as _patch_4663
+from zoneinfo import ZoneInfo as _ZI_4663
+
+_tz_4663 = _ZI_4663("Europe/Stockholm")
+_today_4663 = _dt_489(2026, 1, 14, 0, 0, tzinfo=_tz_4663)
+_now_4663 = _today_4663.replace(hour=12, minute=10)
+_tmr_4663 = _dt_489(2026, 1, 15, 12, 10, tzinfo=_tz_4663)
+
+def _mk_coord_4663(distinct_days: bool, when: _dt_489):
+    h = FakeHass()
+    h.states.set("sensor.indoor", _FakeState_489("21.0", last_updated=when))
+    c = _cm_489.HeatPumpOptimizerCoordinator(h, FakeEntry(data={
+        _const_489.CONF_INDOOR_TEMP_ENTITY: "sensor.indoor",
+        _const_489.CONF_PEAK_TARIFF_ENABLED: True,
+        _const_489.CONF_PEAK_TARIFF_PRICE: 60.0,
+        _const_489.CONF_PEAK_TARIFF_COUNT: 3,
+        _const_489.CONF_PEAK_TARIFF_WINDOW: 60,
+        _const_489.CONF_PEAK_TARIFF_DISTINCT_DAYS: distinct_days,
+        _const_489.CONF_PEAK_GUARD_MARGIN_KW: 0.0,
+        _const_489.CONF_ECL110_COMMAND_TOPIC: "test/displace",
+    }))
+    ct = c._capacity_tariff()
+    for d, kw in ((3, 5.0), (5, 4.5), (8, 4.0)):
+        t0 = _dt_489(2026, 1, d, 9, 0, tzinfo=_tz_4663)
+        for m in range(0, 61, 5):
+            c._peak_tracker.observe(t0 + _td_489(minutes=m), kw if m < 60 else 0.5, ct)
+    for m in range(0, 6 * 60, 5):
+        c._peak_tracker.observe(
+            _today_4663.replace(hour=6) + _td_489(minutes=m),
+            6.0 if m < 60 else 1.0,
+            ct,
+        )
+    c._measured_house_power = 5.0
+    c._ctx._current_state.room_temperature = 22.0
+    c._ctx._current_state.upper_floor_temperature = 22.0
+    c._spawn = lambda coro: coro.close()
+    return c
+
+def _feed_guard_4663(c, kw: str, start: _dt_489) -> bool:
+    for i in range(2):
+        ts = start + _td_489(seconds=15 * i)
+        _dtu_489.freeze(ts)
+        c._on_power_event(_NS_4663(data={"new_state": _FakeState_489(kw, unit="kW", last_updated=ts)}))
+    _dtu_489.freeze(start)
+    return c._peak_guard.suppressing
+
+_dtu_489.freeze(_now_4663)
+try:
+    _c_d1 = _mk_coord_4663(True, _now_4663)
+    _attr_d1 = _c_d1._grid_view()["peak_threshold_kw"]
+    _hr_d1 = _c_d1._power_headroom()
+    _sup_52_d1 = _feed_guard_4663(_c_d1, "5.2", _now_4663)
+
+    _c_d1_hi = _mk_coord_4663(True, _now_4663)
+    _sup_65_d1 = _feed_guard_4663(_c_d1_hi, "6.5", _now_4663)
+
+    # Null control 1: distinct_days=False stays at k-th peak (4.5 kW).
+    _c_d0 = _mk_coord_4663(False, _now_4663)
+    _attr_d0 = _c_d0._grid_view()["peak_threshold_kw"]
+    _hr_d0 = _c_d0._power_headroom()
+    _sup_52_d0 = _feed_guard_4663(_c_d0, "5.2", _now_4663)
+
+    # Null control 2: distinct_days=True on tomorrow (no peak yet) stays at 4.5 kW.
+    _dtu_489.freeze(_tmr_4663)
+    _c_tmr = _mk_coord_4663(True, _tmr_4663)
+    _attr_tmr = _c_tmr._grid_view()["peak_threshold_kw"]
+    _hr_tmr = _c_tmr._power_headroom()
+finally:
+    _dtu_489.freeze(None)
+R.check(
+    "live guard, headroom, and peak_threshold_kw use 6.0 kW today and 4.5 kW otherwise (#4663)",
+    _attr_d1 == 6.0
+    and _hr_d1.get("limit_kw") == 6.0
+    and _hr_d1.get("headroom_kw") == 1.0
+    and not _sup_52_d1
+    and _sup_65_d1
+    and _attr_d0 == 4.5
+    and _hr_d0.get("limit_kw") == 4.5
+    and _sup_52_d0
+    and _attr_tmr == 4.5
+    and _hr_tmr.get("limit_kw") == 4.5,
+    f"d1=({_attr_d1}, {_hr_d1}, {_sup_52_d1}, {_sup_65_d1}) d0=({_attr_d0}, {_hr_d0}, {_sup_52_d0}) tmr=({_attr_tmr}, {_hr_tmr})",
+)
+
+R.section("#4502: coordinator._fetch_tibber_prices forwards instance currency")
+_h_vnd_e = FakeHass()
+_h_vnd_e.config.currency = "VND"
+_h_vnd_e.states.set("sensor.indoor", _FakeState_489("21.0", last_updated=_now_489))
+_h_vnd_e.states.set("sensor.price", _FakeState_489("2500", last_updated=_now_489, attributes={
+    "raw_today": [{"start": (_day0_489 + _td_489(hours=h)).isoformat(), "value": 2500.0} for h in range(24)],
+}))
+_c_vnd_e = _cm_489.HeatPumpOptimizerCoordinator(_h_vnd_e, FakeEntry(data={
+    _const_489.CONF_INDOOR_TEMP_ENTITY: "sensor.indoor",
+    _const_489.CONF_PRICE_SOURCE: _const_489.PRICE_SOURCE_ENTITY,
+    _const_489.CONF_PRICE_ENTITY: "sensor.price",
+}))
+_h_vnd_t = FakeHass()
+_h_vnd_t.config.currency = "VND"
+_h_vnd_t.states.set("sensor.indoor", _FakeState_489("21.0", last_updated=_now_489))
+_c_vnd_t = _cm_489.HeatPumpOptimizerCoordinator(_h_vnd_t, FakeEntry(data={
+    _const_489.CONF_INDOOR_TEMP_ENTITY: "sensor.indoor",
+    _const_489.CONF_TIBBER_TOKEN: "tok",
+}))
+class _VndResp_4502:
+    status = 200
+    async def __aenter__(self):
+        return self
+    async def __aexit__(self, *_a):
+        return False
+    async def json(self):
+        return {"data": {"viewer": {"homes": [{"currentSubscription": {"priceInfo": {"today": [
+            {"startsAt": (_day0_489 + _td_489(hours=h)).isoformat(), "total": 2500.0 + h}
+            for h in range(24)
+        ]}}}]}}}
+class _VndSess_4502:
+    def post(self, *_a, **_kw):
+        return _VndResp_4502()
+import logging as _log_4502  # noqa: E402
+class _Cap_4502(_log_4502.Handler):
+    def __init__(self):
+        super().__init__(level=_log_4502.INFO)
+        self.records = []
+    def emit(self, record):
+        self.records.append((record.levelno, record.getMessage()))
+_cap_4502 = _Cap_4502()
+_lg_4502 = _log_4502.getLogger("heatpump_optimizer.log_latch")
+_prev_lvl_4502 = _lg_4502.level
+_lg_4502.addHandler(_cap_4502)
+_lg_4502.setLevel(_log_4502.INFO)
+_dtu_489.freeze(_now_489)
+try:
+    _asyncio.run(_c_vnd_e._fetch_tibber_prices())
+    with _patch_4663.object(_cm_489, "async_get_clientsession", return_value=_VndSess_4502()):
+        _asyncio.run(_c_vnd_t._fetch_tibber_prices())
+    _clean_warns_4502 = [m for lvl, m in _cap_4502.records if lvl == _log_4502.WARNING]
+    _cap_4502.records.clear()
+    _pm_4502 = _cm_489.pull_prices.__globals__["_keep_plausible_rows"]
+    _bad_4502 = [{"total": 1e300, "starts_at": _day0_489.isoformat()}]
+    _good_4502 = [{"total": 1.5, "starts_at": _day0_489.isoformat()}]
+    _pm_4502(_bad_4502, 1000.0, owner=_c_vnd_t.entry)
+    _pm_4502(_bad_4502, 1000.0, owner=_c_vnd_t.entry)
+    _pm_4502(_good_4502, 1000.0, owner=_c_vnd_t.entry)
+    _pm_4502(_bad_4502, 1000.0, owner=_c_vnd_t.entry)
+    _latch_lvls_4502 = [lvl for lvl, _ in _cap_4502.records]
+finally:
+    _lg_4502.setLevel(_prev_lvl_4502)
+    _lg_4502.removeHandler(_cap_4502)
+    _dtu_489.freeze(None)
+R.check(
+    "VND coordinator keeps unitless entity and Tibber prices above 1000 and latches dropped-row warnings (#4502)",
+    len(_c_vnd_e._prices) == 24 and _c_vnd_e._prices[0]["total"] == 2500.0
+    and len(_c_vnd_t._prices) == 24 and _c_vnd_t._prices[0]["total"] == 2500.0
+    and not _clean_warns_4502
+    and _latch_lvls_4502 == [_log_4502.WARNING, _log_4502.INFO, _log_4502.WARNING],
+    f"ent={len(_c_vnd_e._prices)} tib={len(_c_vnd_t._prices)} clean_warns={_clean_warns_4502!r} lvls={_latch_lvls_4502!r}",
+)
 
 R.section("#4398: a cycle that fails in its reads still hands back a stale plan's writes (coordinator, off_restore)")
 # The update-failure hold (``_fail_update_held``) and the price latch both
@@ -393,5 +608,139 @@ R.check(
     _s0_fc[0] == 120.0 and _s0_fc[4:] == [0.0, 0.0, 0.0, 0.0] and _s0_unset_ser == [0.0, 0.0, 0.0, 0.0],
     f"forecast {_s0_fc!r}, unset {_s0_unset_ser!r}",
 )
+
+R.section("R12: the coordinator books what each stretch cost")
+from plants import _ms_at, _ms_close, _ms_coord, _ms_hourly, _ms_line, _ms_mean, _ms_pending, _ms_settle, _ms_t  # noqa: E402
+_ms_c = _ms_settle(_ms_pending(_ms_t, _ms_hourly), 0.5)
+R.check(
+    "spot, fee and total cost follow the price step",
+    _ms_close(_ms_line(_ms_c, "spot")["sek"], _ms_mean) and _ms_close(_ms_line(_ms_c, "grid_fee")["sek"], 0.2)
+    and _ms_close(_ms_c._energy_totals["total_cost"], _ms_mean + 0.2),
+    repr((_ms_line(_ms_c, "spot"), _ms_c._energy_totals)),
+)
+_ms_c = _ms_settle(_ms_pending(_ms_at(1, 31, 23, 52), [(_ms_at(1, 31, 23, 52), 1.0, 0.2, None),
+                                                       (_ms_at(2, 1, 0), 2.0, 0.2, None)]), 0.5)
+_ms_jan = _ms_c._month_reports.get("2026-01", {}).get("lines", {}).get("spot", {})
+R.check(
+    "a month boundary books each month its own kWh and price, the closed receipt holding its part",
+    _ms_close(_ms_line(_ms_c, "spot")["kwh"], 16 / 60) and _ms_close(_ms_line(_ms_c, "spot", "2026-02")["sek"], 2 * 44 / 60)
+    and _ms_jan.get("kwh") == round(16 / 60, 3),
+    repr((_ms_jan, _ms_c._ledger.months)),
+)
+for _ms_spot, _ms_paid, _ms_what in (
+        (1.0, 1.0, "a price known at capture is what the interval pays, whatever is quoted at settlement"),
+        (None, 4.0, "null control: the same interval without a price at capture pays that quote")):
+    _ms_c = _ms_coord()
+    _ms_c._prices = [{"total": 4.0, "starts_at": _ms_at(1, 10, hour).isoformat()} for hour in (10, 11)]
+    _ms_settle(_ms_pending(_ms_t, [(_ms_t, _ms_spot, 0.0, None)]), 0.5, coord=_ms_c)
+    R.check(_ms_what, _ms_close(_ms_line(_ms_c, "spot")["sek"], _ms_paid), repr(_ms_line(_ms_c, "spot")))
+_ms_c = _ms_coord()
+_ms_c._prices = [{"total": 4.0, "starts_at": _ms_at(1, 10, 11).isoformat()}]
+_ms_settle(_ms_pending(_ms_t, [(_ms_t, 1.0, 0.0, None), (_ms_at(1, 10, 11), None, 0.0, None)]), 0.5, coord=_ms_c)
+R.check(
+    "a price unpublished at capture is read at settlement",
+    _ms_close(_ms_line(_ms_c, "spot")["sek"], 1.0 / 3 + 4.0 * 2 / 3),
+    repr(_ms_line(_ms_c, "spot")),
+)
+_ms_c = _ms_settle(_ms_pending(_ms_t, [(_ms_t, None, 0.2, None)]), 0.5)
+R.check(
+    "an interval still unpriced takes its kWh and no cost",
+    _ms_c._energy_totals["total_energy_kwh"] == 1.0 and _ms_c._energy_totals["total_cost"] == 0.0
+    and _ms_line(_ms_c, "spot")["kwh"] == 0.0,
+)
+
+_ms_flat = [(_ms_t, 0.3, 0.1, None), (_ms_at(1, 10, 11), 0.3, 0.1, None)]
+_ms_a = _ms_settle(_ms_pending(_ms_t, _ms_flat, baseline_kw=1.7, pv_surplus_kw=None), 0.3137, kw=1.9)
+_ms_b = _ms_settle(_ms_pending(_ms_t, spot_price=0.3, grid_fee=0.1, baseline_kw=1.7), 0.3137, kw=1.9)
+R.check(
+    "null control: no PV and a constant price book bit for bit what one price does",
+    _ms_a._ledger.months == _ms_b._ledger.months and _ms_a._energy_totals == _ms_b._energy_totals
+    and _ms_a._energy_totals["total_cost"] == 1.9 * 0.3137 * (0.3 + 0.1),
+    repr(_ms_a._energy_totals),
+)
+
+R.section("R12: each quarter is covered by its own surplus, never by their average")
+
+
+def _ms_surplus_rows(surpluses, first=0):
+    return [(_ms_at(1, 10, 10, 15 * (first + i)), 1.0 + first + i, 0.2, None, s) for i, s in enumerate(surpluses)]
+
+
+def _ms_quarters(groups):
+    coord = _ms_coord()
+    for rows, hours in groups:
+        _ms_settle(_ms_pending(rows[0][0], rows, baseline_kw=2.0, pv_export_price=0.5), hours, coord=coord)
+    return {name: (round(v["kwh"], 9), round(v["sek"], 9))
+            for name, v in coord._ledger.months["2026-01"]["lines"].items()}
+
+
+_ms_steps = (0.0, 1.0, 2.0, 3.0)
+_ms_whole = _ms_quarters([(_ms_surplus_rows(_ms_steps), 1.0)])
+_ms_four = _ms_quarters([(_ms_surplus_rows([s], i), 0.25) for i, s in enumerate(_ms_steps)])
+R.check(
+    "one hour over surpluses 0, 1, 2, 3 kW books what its four quarters book",
+    all(_ms_whole.get(n) == v for n, v in _ms_four.items() if not n.startswith("reason:"))
+    and _ms_whole.get("surplus_covered") == (1.25, 0.625),
+    f"whole {_ms_whole} quarters {_ms_four}",
+)
+
+_ms_lit, _ms_part = _ms_quarters([(_ms_surplus_rows([2.0]), 0.25)]), _ms_quarters([(_ms_surplus_rows([1.0]), 0.25)])
+R.check(
+    "a quarter the sun covers whole buys nothing and books no grid fee; half covered it pays the fee on the other half",
+    "grid_fee" not in _ms_lit and _ms_lit.get("surplus_covered") == (0.5, 0.25) and _ms_part.get("grid_fee", (0, 0))[0] == 0.25,
+    f"covered {_ms_lit} half {_ms_part}",
+)
+
+R.section("R12: the operation score grades when the pump ran, never what the sun covered")
+
+
+def _ms_day_score(draw_kw, solar_kw):
+    """The grade of one whole day at ``draw_kw(hour)``, spot 0.5 by night and 1.5 by day, ``solar_kw`` over 10-16."""
+    coord = _ms_coord()
+    for half in range(49):  # the last one opens the next day and closes this one
+        hour = half / 2.0 % 24
+        pending = _ms_pending(_ms_at(1, 10 + half // 48, int(hour), 30 * (half % 2)),
+                              spot_price=0.5 if hour < 12 else 1.5, grid_fee=0.2, pv_export_price=0.3)
+        pending["price_steps"] = [(pending["when"], pending["spot_price"], 0.2, None, solar_kw if 10 <= hour < 16 else None)]
+        _ms_settle(pending, 0.5, kw=draw_kw(hour), coord=coord)
+    return coord._operation_score
+
+
+_ms_flat = [_ms_day_score(lambda hour: 1.0, solar) for solar in (None, 3.0)]
+_ms_shift = [_ms_day_score(lambda hour: 1.2 if hour < 12 else 0.8, solar) for solar in (None, 3.0)]
+R.check("a constant draw scores 0, with and without solar cover", _ms_flat == [0.0, 0.0], repr(_ms_flat))
+R.check("a draw moved to the cheap half scores the same with and without solar cover",
+        _ms_shift[0] is not None and _ms_shift[0] > 0.0 and _ms_shift[1] == _ms_shift[0], repr(_ms_shift))
+
+
+R.section("D3-s1-02: the fuse guard's wiring into the scheduled solve")
+
+# The real ``_solve_record`` with a 22 A one-phase fuse (5.06 kW): the lowest
+# per-step ceiling handed to the solver is what the fuse leaves beside the house.
+
+
+def _fg_lowest_cap(guard, house_kw):
+    _fh_dt.freeze(_R9F13_NOW)
+    try:
+        coord = _r9f13_make(f"fuse_{guard}_{house_kw}", {
+            _ff_const.CONF_FUSE_GUARD_ENABLED: guard,
+            _ff_const.CONF_MAIN_FUSE_A: 22,
+            _ff_const.CONF_MAIN_FUSE_PHASES: 1,
+        })[2]
+        coord._measured_house_power, coord._measured_power = house_kw, 0.0
+        now = _fh_dt.now()  # 06:00, a quarter's start: the step the solve is anchored at
+        caps = coord._solve_record(now, coord._forecast_arrays(now)).inputs.limits.power_caps_extra
+        return None if caps is None else round(float(min(caps)), 2)
+    finally:
+        _fh_dt.freeze(None)
+
+
+for _fg_name, _fg_guard, _fg_house, _fg_want in (
+    ("a house drawing more than the fuse leaves the pump 0 kW, never a negative ceiling", True, 8.0, 0.0),
+    ("a house below the fuse leaves the pump the rest, 5.06 less 2 kW", True, 2.0, 3.06),
+    ("with the guard off the same fuse and house set no ceiling", False, 8.0, None),
+):
+    _fg_got = _fg_lowest_cap(_fg_guard, _fg_house)
+    R.check(f"D3-s1-02: {_fg_name}", _fg_got == _fg_want, f"lowest ceiling {_fg_got!r}, want {_fg_want!r}")
 
 sys.exit(R.close("FEATURE CHECKS (CYCLE SEAM)"))

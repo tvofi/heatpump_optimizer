@@ -873,8 +873,10 @@ Four features act on power rather than energy, all inert until configured:
   agreeing readings engage it and two clear ones release it, and a cold tank or
   a breached comfort floor (your minimum, or the away or holiday setback floor
   in force) always outranks it.
-- **The main fuse** (amperes and phases) becomes a hard per-step ceiling on
-  planned space heating *plus* hot water together.
+- **The main fuse** (amperes and phases) caps planned space heating *plus* hot
+  water together at every step, once **Keep the plan under the main fuse** is
+  switched on. That guard is off by default, and entering the amperes alone caps
+  nothing.
 - **Cost Power Headroom** publishes `min(fuse, billed threshold) − current draw` as a
   sensor an EV charger's dynamic circuit limit can follow.
 - **The fuse advisor** answers, monthly, whether this house — with its peaks
@@ -884,7 +886,8 @@ Four features act on power rather than energy, all inert until configured:
 
 **After a power outage** (opt-in) every heater in the neighbourhood restarts at
 once, which is precisely when a new monthly peak is set. A gap of more than 90
-minutes in the integration's own history reads as an outage: for the next two
+minutes in the integration's own history (one and a quarter intervals where
+*Recalculate every* is above 72 minutes) reads as an outage: for the next two
 hours the plan avoids stacking loads, and hot water queues 45 minutes behind
 space heating — unless the tank is genuinely cold, because a family without hot
 water is the wrong trade.
@@ -1048,7 +1051,8 @@ that cannot save them anything should not be able to cost them anything.
 
 A week away is the largest single saving a heating system can offer: a deep
 setback plus hot water held only at its away minimum (20 °C unless you change
-it), while the legionella cycle keeps its usual interval.
+it), while the legionella cycle keeps its usual interval. The plan expects no
+hot-water draws while away; they count again once recovery starts.
 
 What makes this more than a manual setpoint is the **return time**. Knowing when
 the house must be comfortable again lets the recovery heat be bought in the
@@ -1061,10 +1065,13 @@ toggle, and the return time from a datetime helper or the end of a calendar
 event. The polarity differs by domain — a person is `not_home` when away, a
 holiday toggle is `on` — and that is handled for you.
 
-Recovery starts deliberately early: the ramp begins a full estimated recovery
-duration plus an hour's margin before the stated return, and the estimate is
-rounded up and capped at 24 hours. A wrong return time is a comfort failure you
-will notice; arriving to a house half a degree warm costs a little.
+Recovery is deliberately early. Once the return is inside the plan, the plan
+holds the setback until an hour before it and your normal comfort band from then
+on, and buys the heat to get there in the cheapest hours in between. A return
+further away than the plan reaches falls back on an estimate: the ramp begins a
+full estimated recovery duration plus the hour's margin ahead, rounded up and
+capped at 24 hours. A wrong return time is a comfort failure you will notice;
+arriving to a house half a degree warm costs a little.
 
 On a day the holiday-profile calendar is on, the plan uses the holiday daytime
 and night comfort temperatures, the holiday day hours and the holiday hot-water
@@ -1207,9 +1214,12 @@ Prefer a real meter, and reset the learners after changing the slot.
 **Starting again.** The **Learning Reset Heat Loss** button and the
 `reset_heat_loss_learners` service return the learned scale and the lower
 floor loss ratio to 1.0, so the plan uses the heat loss values in the settings
-and learning starts again from there. Changing a temperature sensor (indoor,
-lower floor, outdoor, supply, buffer or hot water) resets every learner fitted
-on it, because evidence fitted against one sensor says nothing about another.
+and learning starts again from there. Changing or removing a temperature sensor
+(indoor, lower floor, outdoor, supply, buffer, hot water or wood tank) resets
+every learner fitted on it, because evidence fitted against one sensor says
+nothing about another. For the supply sensor that includes the learned offset
+between the heat pump's outlet and the tank it charges. A sensor that is only
+unavailable for a while, or a restart, resets nothing.
 One exception: a room heat source keeps its learned surface coefficient and decay
 time when the indoor sensor changes.
 
@@ -1318,13 +1328,20 @@ heating: hot water is made at a higher lift and would understate the pump.
 Optional, and the fastest way to a good model. On a mild, cheap night the
 integration runs a small deliberate heating step and fits the first-order
 response, getting the time constant and loss coefficient in days rather than the
-weeks passive learning needs. The step is small enough not to be noticed,
+weeks passive learning needs. Without a heat meter the delivered heat is the
+draw times the modelled COP, so such a night moves the learned heat loss at most
+half way to its result. The step is small enough not to be noticed,
 comfort is a hard constraint (it aborts if the room drifts too far), and it will
 not repeat on a house that has already converged. It is off on a fresh install:
 switch on *Allow a one-off measurement experiment* under Learning, diagnostics & reset →
 Self-learning and diagnostics, and then trigger it with the **Run System
 Identification** button — until the option is on, a press on that button is
 refused with the message that system identification is turned off.
+
+**Experiments and the update interval.** While an experiment settles, steps or
+relaxes, the plan is recalculated every 30 minutes (15 where *Recalculate every*
+is 15 to 25 minutes, 10 at 10), so its half-hour levels are half an hour at any setting. Your
+own interval returns when it ends.
 
 **The ceiling probe.** While the pump's maximum is not learned yet, and after
 that once the house has converged or while the fit waits for its 30-day gap,
@@ -1336,8 +1353,8 @@ directly). On the same
 kind of night (between 23:00 and 05:00, outdoor between −5 and 10 °C, a price
 among the cheapest 30 % of the horizon) it asks for full power, which writes the
 *Heating flow ceiling*, for the longest step of at most two hours that keeps the room inside
-the comfort bound, and records the metered draw. It needs room for at least two
-metering intervals, or it aborts. Twelve recorded intervals make a learned
+the comfort bound and ends within the cheap night hours, and records the metered draw. It needs room for at least two
+half hours there after its settling hour, or it waits for another night. Twelve recorded intervals make a learned
 maximum, their median. Where that median is more than 15 % below the configured
 **Heat pump max power**, the plan is solved with the learned figure, because
 the pump cannot draw what the setting says; it never raises the configured
@@ -1362,8 +1379,8 @@ range, half an hour each, lowest first. The set-points for all levels are
 worked out once, from the inlet temperature when the first level starts, and
 each is then held unchanged with the power feedback off, so the draw read
 beside it is the pump's own answer to that set-point. It needs at least 8 K
-between the ceiling and the floor set-point, and waits with "the water is too
-warm for a sweep" until it has them.
+between the ceiling and the floor set-point, and waits with "the band between
+the water and the heating ceiling is too narrow for a sweep" until it has them.
 
 How many levels run is decided before the first one: the room is predicted
 twice, once with every level delivering the pump's full heat and once with
@@ -1452,7 +1469,7 @@ so once that ratio rises above 1 the identification figure reads below it.
 | Defrost derate | Predicted vs actual performance, per outdoor-temperature and humidity bucket | Exactly 1.0 with no evidence |
 | Capacity envelope (opt-in) | Heat actually delivered at each outdoor temperature | Can only trim optimism; at least 60% of nameplate stays available |
 | Solar aperture (opt-in) | Sunny-hour prediction errors | Clamped to [0.3, 2.0]; scales window area × SHGC, the only observable product |
-| Per-hour internal gains (opt-in) | Dark-hour prediction errors | Ridge-tethered to the configured constant |
+| Per-hour internal gains (opt-in) | Dark-hour prediction errors | Starts at the configured constant, clamped at zero and at a multiple of it; after about 200 dark samples fitted together with the heat loss, each hour on its own |
 | Heat-curve correction (opt-in) | Days that held comfort with margin | Cool-only, clamped, resets to the installer's curve on any comfort miss |
 | Comfort weight (opt-in) | Your own temperature overrides | Moves slowly, needs consistent evidence, own sensor and reset button |
 | DHW draw quantiles | Observed tank temperature drops per frame | Weekday/weekend split; blend ramps with occurrence count |

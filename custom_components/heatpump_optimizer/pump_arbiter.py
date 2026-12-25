@@ -195,6 +195,7 @@ from .arbiter_record import (
 )
 
 from .entry_config import EntryConfig
+from .entry_tasks import EntryTasks
 from .freq_control import defrost_interval
 from .modbus_prefill import night_mode_write_ids, package_prefix
 from .const import finite_float
@@ -367,6 +368,11 @@ class ArbiterInputs:
     outdoor_c: float | None = None
     #: ``state.room_temperature`` is measured, not ``coordinator.house_level``'s stand-in.
     house_measured: bool = True
+
+    @property
+    def entry_id(self) -> str | None:
+        """The entry whose notices a pass raises (``issues.create_issue``)."""
+        return getattr(self.entry, "entry_id", None)
 
     def room_c(self) -> float | None:
         """The room the rails judge, °C; ``None`` is unknown, as a stand-in is (R11-D12-no-indoor-house)."""
@@ -1524,13 +1530,13 @@ def hold(coord: Any, now: datetime) -> None:
             held.misses.pop(slot, None)
             _note_taken(held, slot, value)
             if held.retry.pop(slot, None) is not None and not held.retry:
-                issues.clear_issue(coord.hass, ISSUE_IGNORED)
+                issues.clear_issue(coord.hass, ISSUE_IGNORED, inp.entry_id)
             continue
         del held.written[slot]
         held.misses[slot] = held.misses.get(slot, 0) + 1
         if held.misses[slot] > 1:
             entity = _slot_entity(inp.config, slot)
-            _not_held(coord, held, slot, {"entity": str(entity), "observed": str(observed), "value": str(value)}, now)
+            _not_held(inp, held, slot, {"entity": str(entity), "observed": str(observed), "value": str(value)}, now)
 
 
 def _note_taken(held: ArbiterState, slot: str, value: Any) -> None:
@@ -1570,15 +1576,16 @@ def _edited(held: ArbiterState, observed: float, now: datetime) -> bool:
         and not _cut_of(held.feedback, record[0], observed)
 
 
-def _not_held(coord: Any, held: ArbiterState, slot: str, seen: dict[str, str], now: datetime) -> None:
+def _not_held(inp: ArbiterInputs, held: ArbiterState, slot: str, seen: dict[str, str], now: datetime) -> None:
     """A rewrite did not hold either: warn, and send it again in a few minutes (#3798: ``seen`` fills the repair)."""
     held.retry[slot] = utc_shift(now, timedelta(minutes=RETRY_MINUTES))
     _LOGGER.warning("Pump duty: the pump does not hold a write, %s: %s (set by the optimizer: %s); retrying",
                     seen["entity"], seen["observed"], seen["value"])
     issues.create_issue(
-        coord.hass,
+        inp.hass,
         DOMAIN,
         ISSUE_IGNORED,
+        inp.entry_id,
         is_fixable=False,
         severity=ir.IssueSeverity.WARNING,
         translation_key=ISSUE_IGNORED,
@@ -1633,23 +1640,23 @@ async def _write(
         return True
     if not delivers_to(state):
         return not release  # a step skips an unavailable entity; a release still owes it (D16-k3-2)
-    if await _held_back(inp, coord.entry, held, slot, entity, now, release):
-        return slot not in held.retry
-    domain = entity.split(".", 1)[0]
-    service = _service(slot, state, value)
     key = f"arbiter_write:{slot}"
-    try:
-        if service is None:
-            await write_setpoint_c(coord.hass, entity, value)
-        else:
-            await inp.hass.services.async_call(
-                domain, service[0], {"entity_id": entity, **service[1]}, blocking=True,
-            )
-    except Exception as err:  # noqa: BLE001 - retried on the next tick
-        log_held(coord.entry, key, True, "Pump duty: writing %s to %s failed: %s", value, entity, err)
-        return False
-    log_held(coord.entry, key, False)
-    held.written[slot] = (value, now)
+    async with off_restore.writing(inp.hass, coord.entry, CONSUMER if slot == "space_setpoint" else ROW):  # one unit
+        if await _held_back(inp, coord.entry, held, slot, entity, now, release):
+            return slot not in held.retry
+        service = _service(slot, state, value)
+        try:
+            if service is None:
+                await write_setpoint_c(coord.hass, entity, value)
+            else:
+                await inp.hass.services.async_call(
+                    entity.split(".", 1)[0], service[0], {"entity_id": entity, **service[1]}, blocking=True,
+                )
+        except Exception as err:  # noqa: BLE001 - retried on the next tick
+            log_held(coord.entry, key, True, "Pump duty: writing %s to %s failed: %s", value, entity, err)
+            return False
+        log_held(coord.entry, key, False)
+        held.written[slot] = (value, now)
     _report_write(duty_switch.record_for(coord), boost.held_for(coord), held, inp, slot, recorded, now, command,
                   "release" if release else reason)
     await _persist(coord)
@@ -1875,7 +1882,7 @@ async def _arbitrate(coord: Any, held: ArbiterState, inp: ArbiterInputs, mode: s
         if held.written or held.retry or held.space_before is not None:
             # A pending retry dies with control, and so does its warning.
             _forget(held)
-            issues.clear_issue(coord.hass, ISSUE_IGNORED)
+            issues.clear_issue(coord.hass, ISSUE_IGNORED, inp.entry_id)
             await _persist(coord)
         if inp.mode == MODE_OFF:
             return
@@ -1883,7 +1890,7 @@ async def _arbitrate(coord: Any, held: ArbiterState, inp: ArbiterInputs, mode: s
     closed = _observe(held, inp, duty, now, faulted)
     await _save_closed_row(held, coord.hass, coord.entry, closed)
     await duty_switch.note_pass(duty_switch.record_for(coord), now, _switch_context(boost.held_for(coord), held, inp, now))
-    if mode != DUTY_CONTROL or _pump_off(inp, held) or _fault_stands(inp.hass, held, faulted):
+    if mode != DUTY_CONTROL or _pump_off(inp, held) or _fault_stands(inp, held, faulted):
         return
     await _adopt(inp, coord.entry, held, now)
     hold(coord, now)
@@ -1896,7 +1903,7 @@ async def _arbitrate(coord: Any, held: ArbiterState, inp: ArbiterInputs, mode: s
     await _write_night_schedule(coord, inp, now)
 
 
-def _fault_stands(hass: Any, held: ArbiterState, faulted: bool) -> bool:
+def _fault_stands(inp: ArbiterInputs, held: ArbiterState, faulted: bool) -> bool:
     """Whether a latched fault suspends this pass (:mod:`fault_hold`).
 
     Nothing is compared or written. As in :func:`_pump_off`, the space reading is forgotten, so a reset the
@@ -1905,7 +1912,7 @@ def _fault_stands(hass: Any, held: ArbiterState, faulted: bool) -> bool:
     if faulted:
         held.space_before = None
         held.retry.clear()
-        issues.clear_issue(hass, ISSUE_IGNORED)
+        issues.clear_issue(inp.hass, ISSUE_IGNORED, inp.entry_id)
     return faulted
 
 
@@ -1969,7 +1976,7 @@ def _share(coord: Any, inp: ArbiterInputs, duty: str | None, now: datetime) -> s
         return duty
     return duty_switch.served_leg(
         duty_switch.record_for(coord), inp.plan, i, duty, now, EntryConfig.from_mapping(inp.config), PLAN_STEP_MINUTES,
-        pump_signals.observed_duty(*pump_signals.read_duty(_reader(inp.hass, inp.config)), getattr(inp.params, "dhw_enabled", False)))
+        pump_signals.observed_duty(*pump_signals.read_duty(_reader(inp.hass, inp.config)), getattr(inp.params, "dhw_enabled", False)), late_min=_TICK.total_seconds() / 60.0)
 
 
 def on_off_service(entity_id: str, on: bool) -> tuple[str, str]:
@@ -1992,12 +1999,12 @@ async def switch_supply(hass: Any, entry: Any, config: Any, entity_id: str, on: 
     """Write the pump's power switch (one writer; off arms :data:`SUPPLY`; notes ``reason``); errors latched."""
     key = f"supply_write:{entity_id}"
     try:
-        if on or await off_restore.async_arm(hass, entry, config, SUPPLY):
-            await _send_supply(hass, entity_id, on)
-            log_held(entry, key, False)
-            coord = getattr(entry, "runtime_data", None)
-            if coord is not None:
-                duty_ledger.note_write(state_for(coord), dt_util.now(), "supply", entity_id, bool(on), reason)
+        async with off_restore.writing(hass, entry, SUPPLY):  # armed and sent before any restore of it
+            if await (off_restore.may_write(hass, entry) if on else off_restore.async_arm(hass, entry, config, SUPPLY)):
+                await _send_supply(hass, entity_id, on)
+                log_held(entry, key, False)
+                if (coord := getattr(entry, "runtime_data", None)) is not None:
+                    duty_ledger.note_write(state_for(coord), dt_util.now(), "supply", entity_id, bool(on), reason)
     except Exception as err:  # noqa: BLE001 -- the next cycle writes again
         log_held(entry, key, True, "Error toggling heat pump switch %s: %s", entity_id, err, exc_info=err)
 
@@ -2082,14 +2089,15 @@ def cycle_supply(inp: ArbiterInputs, boosts: Any, on: bool, now: datetime | None
 class SupplyWiring:
     """What the step tick reads and writes through; built by :func:`note_supply`.
 
-    Plain values, as ``early_cutoff`` takes them: the coordinator's
-    published ``arbiter_inputs`` builder, its boost record and its gated
-    switch write, never the coordinator itself.
+    The coordinator's ``arbiter_inputs`` builder, boost record and gated switch
+    write, as ``early_cutoff`` takes them; they reach it, so :func:`release` drops this.
     """
 
     inputs: Callable[[], ArbiterInputs]
     boosts: Any
     write: Callable[[bool], Awaitable[None]]
+    #: The entry's :meth:`~.entry_tasks.EntryTasks.run`, which an unload awaits.
+    run: Callable[[Any], Awaitable[None]]
     #: Cut the action again for the step covering now, its boost overlay
     #: re-applied; called only where :func:`step_gate` holds.
     recut: Callable[[], None] = lambda: None
@@ -2111,7 +2119,7 @@ def note_supply(held: ArbiterState, wiring: SupplyWiring, on: bool, now: datetim
     inp, held.wiring = wiring.inputs(), wiring
 
     async def _tick(_now: Any = None) -> None:
-        await supply_tick(held, wiring)
+        await wiring.run(supply_tick(held, wiring))
 
     held.supply_unsub = async_track_time_interval(inp.hass, _tick, _TICK)
 
@@ -2239,7 +2247,7 @@ def _pump_off(inp: ArbiterInputs, held: ArbiterState) -> bool:
 
 
 async def release(coord: Any) -> None:
-    """Unload: let go of the listeners and save the record; nothing is written.
+    """Unload: let go of the listeners and the supply wiring, and save the record; nothing is written.
 
     The unload's restore (:mod:`off_restore`) has written the space set-point's
     baseline back, and the row unless deferred or held by a latched fault
@@ -2248,6 +2256,7 @@ async def release(coord: Any) -> None:
     release_listeners(coord)
     held = state_for(coord)
     release_supply(held)
+    held.wiring = None
     fault_hold.release(coord.hass, coord.entry)
     if held.loaded:
         await _persist(coord)
@@ -2315,11 +2324,13 @@ def _listen(coord: Any) -> None:
     inp = coord.arbiter_inputs()
 
     async def _tick(_now: Any = None) -> None:
-        await apply(coord)
+        tasks: EntryTasks = coord.tasks
+        await tasks.run(apply(coord))
 
     @callback
     def _changed(_event: Any) -> None:
-        hass.async_create_task(apply(coord))
+        tasks: EntryTasks = coord.tasks
+        tasks.spawn(apply(coord), stop=True)
 
     held.unsubs.append(async_track_time_interval(hass, _tick, _TICK))
     # The supply switch too: its switch-on lands the row's set-points, not the next tick (#4411).
