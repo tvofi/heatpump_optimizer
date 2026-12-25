@@ -16,3 +16,4 @@
 1798218463 CKPT selftest step fragment-check rc=0 snapshot 77029996a940
 1798218470 CKPT selftest step lane-skip-decision rc=0 snapshot 488b70b197f9
 1798218472 HB alive
+1798218477 CKPT selftest step probe-bridge rc=0 snapshot 600ed86acebe
