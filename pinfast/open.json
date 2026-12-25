@@ -5,6 +5,7 @@
    "anchor": "custom_components/heatpump_optimizer/optimizer.py:_relaxed_plans.descend GUARD_OFF 3c7086a8",
    "new": "if False:",
    "passed": [
+    "tests/features_model.py",
     "tests/guard_pins.py",
     "tests/manual_plan.py",
     "tests/plan_view.py"
@@ -36,7 +37,6 @@
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
@@ -59,13 +59,15 @@
     "tests/manual_plan.py",
     "tests/plan_view.py"
    ],
-   "crash": {},
+   "crash": {
+    "tests/features_model.py": "TypeError AT THE MUTATED LINE, to be read: TypeError: object of type 'NoneType' has no len()"
+   },
    "timed_out": [],
    "cannot_judge": [
     "tests/entities.py"
    ],
    "why": "",
-   "table_says": "undecided",
+   "table_says": "killed by tests/features_model.py",
    "not_run": [
     "tests/arch_score_head.py",
     "tests/assistant.py",
@@ -86,7 +88,6 @@
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
@@ -702,7 +703,10 @@
    "anchor": "custom_components/heatpump_optimizer/published_plan.py:plan_horizon GUARD_OFF 4b2952b8",
    "new": "if False:",
    "passed": [
+    "tests/config_flow_steps.py",
+    "tests/features_actuation.py",
     "tests/features_cycle.py",
+    "tests/features_surface.py",
     "tests/guard_pins.py",
     "tests/plan_view.py"
    ],
@@ -721,7 +725,6 @@
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
     "tests/cycle_lane.py",
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
@@ -729,12 +732,10 @@
     "tests/edge.py",
     "tests/env_drift.py",
     "tests/features.py",
-    "tests/features_actuation.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
     "tests/manual_plan.py",
@@ -753,6 +754,8 @@
    "new": "high_usage = in_window & (usage >= (1.0))",
    "passed": [
     "tests/block_duty.py",
+    "tests/features_inputs.py",
+    "tests/features_surface.py",
     "tests/guard_pins.py",
     "tests/manual_plan.py",
     "tests/plan_view.py"
@@ -782,10 +785,8 @@
     "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_dhw.py",
-    "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
     "tests/optimality.py",
