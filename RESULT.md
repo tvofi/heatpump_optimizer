@@ -17,8 +17,50 @@ pool: run.sh default order, 47 invocations less tests/entities.py and tests/stre
   env_drift_claims rc=0 seconds=1
   closure_selftest rc=0 seconds=4
   features rc=0 seconds=1142
+  features_plan rc=1 seconds=738
 
 == FAIL lines (each with the 3 lines after it)
 
 == last 40 lines of every script with rc != 0
+[features_plan]
+    |   ok   past the end of a short list a price, a space power and a hot-water power each count as 0, never an error
+    |   ok   a plan with no step publishes two empty plans and an empty schedule
+    |   ok   the coordinator hands over its own step, plant, tank record, running action and cooling mode
+    |   ok   a payload with no solve carries a solved one's keys, why_now aside, each inert but the running action's hot water
+    |   ok   D9-s2-01: a solved payload at the default horizon is under 50,000 bytes and carries each planned step's time once
+    |   ok   D9-s2-01: the horizon's columns are the declared ones and each is as long as the plan
+    |   ok   D9-s2-01: a plan with no hot water publishes no hot-water schedule row, and 0.0 kW in the schedule
+    |   ok   D9-s2-01: a hot-water plan with no tank temperature publishes every schedule row, at 0.0 degrees
+    |   ok   D9-s2-01: the schedule ends with its shortest series, and a plan shorter than its steps raises nowhere
+    |   ok   D9-s2-01: the diagnostics count the plan's steps for each channel, and none before a plan
+    |   ok   D9-s2-01: before a plan the four row lists are empty
+    |   ok   loading the published plan loads neither Home Assistant, the coordinator, the accuracy record nor the solver; loading the solver is seen by the same reading
+    | 
+    | -- R12-SEAM-solver-tank-credit: a tank's heat is priced over its span, the reference opens settled
+    |   ok   a price spread that pays for storage still charges a valved house's tank, and a flat price does not
+    |   ok   where a two-floor reference opens moves the published saving and no start or step of the plan (hot water False)
+    |   ok   where a two-floor reference opens moves the published saving and no start or step of the plan (hot water True)
+    |   ok   a two-floor held state reads the first step's weather alone, a quarter hour by default, its room the floors' area mean
+    |   ok   a held-start solve of a two-floor house starts from its settled floors
+    |   ok   null: a one-zone house, and a two-floor house needing no heat, hold the level state bit for bit
+    |   ok   a two-floor house needing under a kilowatt still opens settled
+    |   ok   the hot-water tank settles at what charging it cost, a credit and a charge alike
+    |   ok   the buffer settles over its span up to its cap, between whole degrees too
+    |   ok   null: a tank too small to plan around keeps the COP of its cap
+    |   ok   the span price is the integral of 1 / COP: exact where 1 / COP is linear, signed, zero on no span
+    | 
+    | -- R12-SEAM-solver-tank-credit: a combi store serves the hot water wherever a plan can
+    |   ok   a serving arm runs from the entry state and the shipped plan on a combi store that misses any hot water, a second that solves again only where a miss is left; the lowest ships and leaves its state
+    |   ok   a plan the serving arm already made runs only the arm that solves again, and none where it serves
+    |   ok   the space solve's shortfall is every kelvin under the requirement at the ranking's price, no dead band; the initial tank and a warmer step pay nothing; none asked, none priced
+    | Traceback (most recent call last):
+    |   File "<HOME>/w/8846b9404fddc30afd8907abf46436edc0d83bc1/tests/features_plan.py", line 10718, in <module>
+    |     _cbs_ex = [_cbs_exchange(m, None) for m in ((9.0, 5.0, 1.0, 3.0), (0.0, 5.0, 1.0, 3.0), (2.0, 2.0, 2.0, 2.0))]
+    |                ~~~~~~~~~~~~~^^^^^^^^^
+    |   File "<HOME>/w/8846b9404fddc30afd8907abf46436edc0d83bc1/tests/features_plan.py", line 10708, in _cbs_exchange
+    |     got = _dsp_om._combi_flux_exchange(opt, mock.MagicMock(dt=0.25), planner, zero, zero.copy(), zero, 5.0)
+    |   File "<HOME>/w/8846b9404fddc30afd8907abf46436edc0d83bc1/custom_components/heatpump_optimizer/optimizer.py", line 1978, in _combi_flux_exchange
+    |     levels.builds = planner.builds
+    |                     ^^^^^^^^^^^^^^
+    | AttributeError: 'types.SimpleNamespace' object has no attribute 'builds'
 VERDICT: INCOMPLETE
