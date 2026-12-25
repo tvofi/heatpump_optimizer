@@ -19,6 +19,11 @@
     "old": "    return planner.builds[key]",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=8."
   },
+  "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._dhw_legionella_ceilings GUARD_OFF 359f204a": {
+    "killed_by": "tests/features_dhw.py",
+    "old": "            if store.combi:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/disinfection.py:DisinfectionSwitch.release GUARD_OFF 8706b0e1": {
     "killed_by": "tests/guard_pins.py",
     "old": "            if owned not in self.lost:",
