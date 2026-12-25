@@ -35,3 +35,4 @@
 1798176285 HB alive
 1798176289 INBOX acked through 3
 1798176502 HB alive
+1798176524 CKPT architecture score read worse; guard being restructured by ownership before the last pinning snapshot 3812e49a5b3d
