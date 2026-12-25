@@ -21,3 +21,4 @@
 1798172684 INBOX acked through 1
 1798172824 HB alive
 1798173005 HB tracing the one row that leans worse; section 5 wording aligned next
+1798173030 CKPT stop needs no room under target; two-zone cases replaying snapshot 208caeb383a8
