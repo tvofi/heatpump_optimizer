@@ -2,3 +2,4 @@
 1798233523 HB alive
 1798233705 CKPT fetched refs and checked out ca1c6d0f8a93145df550bb0c81076331cc5ecce2 snapshot e9de538d1eaf
 1798233861 CKPT started d2_late/late.sh low-a detached snapshot 7271b31569d4
+1798233868 HB waits for done-ciproxy-low-a
