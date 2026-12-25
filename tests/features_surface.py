@@ -1688,6 +1688,157 @@ _og_wrong = [(case, got, want) for case, want in _og_cases if (got := _og_put(*c
 R.check("a figure off its field's grid is moved to it; one that is the declared value, or has no grid, stays", not _og_wrong, repr(_og_wrong))
 
 
+R.section("Batch D: what the readers of a plan, a record and a store make of what is missing")
+
+import asyncio as _br_aio  # noqa: E402
+from dataclasses import replace as _br_replace  # noqa: E402
+
+import numpy as _br_np  # noqa: E402
+
+from heatpump_optimizer import heat_curve as _bd_curve  # noqa: E402
+from heatpump_optimizer import off_restore as _bd_kept  # noqa: E402
+from heatpump_optimizer import plan_rows as _bd_plan  # noqa: E402
+from heatpump_optimizer import room_history as _bd_history  # noqa: E402
+from heatpump_optimizer import sysid as _bd_sysid  # noqa: E402
+from heatpump_optimizer import thermal_model as _bd_tm  # noqa: E402
+from harness import FakeEntry as _BlEntry  # noqa: E402
+from plants import _BrSwap, _br_answer, _br_rads, _br_slab, _br_start, _br_two  # noqa: E402
+
+_bd_groups = _bd_tm.ThermalParameters(zone_groups=(_br_slab, _br_rads), mixing_valve_mode="manual", buffer_tank_volume=750.0)
+_bd_single = _bd_tm.ThermalParameters(internal_gains=0.2)
+
+_br_table("a plan with no horizon has no rows", _bd_plan.space_forecast, (({},), []))
+_br_table("rooms no one has called for have no pairs", lambda: _bd_history.correlations({}).shape, ((), (0, 0)))
+_br_table("a house of groups is held at rest by every group's own balance, and one of one zone by the house's",
+          lambda params: _bd_sysid._held_equilibrium(_bd_tm.ThermalModel(params), 21.0, 0.0)[0].zone_temperatures is None, ((_bd_groups,), False), ((_bd_single,), True))
+
+
+def _bd_written_ahead(runs):
+    """Whether a curve's record stays written ahead of its send, and what it says, the step still running or not."""
+    state, entry = {"target": 2.0}, _BlEntry()
+    with _BrSwap(_bd_kept, async_save_state=lambda *_args: _br_answer(None)):
+        return _br_aio.run(_bd_curve._saved_ahead(FakeHass(), entry, state, {"target": 1.0}, lambda: runs)), state
+
+
+_br_table("a curve's record written ahead of its send stays while the step runs, and is put back where it ended meanwhile",
+          _bd_written_ahead, ((True,), (True, {"target": 2.0})), ((False,), (False, {"target": 1.0})))
+
+from heatpump_optimizer import optimizer as _bl_om  # noqa: E402
+from heatpump_optimizer import published_plan as _bl_pub  # noqa: E402
+from plants import _br_min  # noqa: E402
+
+
+def _bl_flat(n, value=0.0):
+    return _br_np.full(n, float(value))
+
+
+_bl_plain = _bd_tm.ThermalParameters(mixing_valve_mode="manual", buffer_tank_volume=50.0)
+
+
+def _bl_result(steps=2, **own):
+    """A plan of ``steps`` half-hours, every series flat but the ones given."""
+    return _bl_om.OptimizationResult(**{**dict(
+        power_schedule=[1.0] * steps, room_temp_trajectory=[20.0] * (steps + 1), slab_temp_trajectory=[25.0] * (steps + 1),
+        timestamps=[_br_min(30 * i) for i in range(steps)], prices=[1.0] * steps, predicted_cost=1.0, baseline_cost=1.0,
+        predicted_savings=0.0, savings_percentage=0.0, optimal_setpoints=[20.0] * steps, status="optimal"), **own})
+
+
+def _bl_forecast(rows):
+    """The room sources' heat of a three-step solve, from a forecast of ``rows``."""
+    kw = _bl_om._horizon_weather(_bl_om.ForecastSeries(prices=_bl_flat(3), outdoor_temps=_bl_flat(3), room_heat_kw=_br_np.array(rows)), 3).room_heat_kw
+    return kw if kw is None else kw.tolist()
+
+
+_br_table("the forecast heat of each zone's own source is taken as far as it reaches, never under nothing, and none after it",
+          _bl_forecast, (([[1.0, -2.0], [0.0, 3.0]],), [[1.0, 0.0], [0.0, 3.0], [0.0, 0.0]]), (([[0.0, 0.0]],), None))
+
+
+def _bl_on(own):
+    """Whether the pump runs at each of three published steps."""
+    return _bl_pub.plan_horizon(_bl_result(3, **own), params=_bl_plain, dt_hours=0.5, dhw_accuracy=SimpleNamespace(has_lead_history=lambda: False),
+                                source_field={}, cooling=False)["heat_pump_on"]
+
+
+_br_table("the pump runs at the steps the plan has a draw for and none after them, whatever its switch says there", _bl_on,
+          (({},), [True] * 3), (({"power_schedule": [1.0, 0.0]},), [True, False, False]),
+          (({"power_schedule": [1.0], "heat_pump_on_schedule": [False, True, True]},), [False] * 3))
+
+from heatpump_optimizer import fabric_learning as _bl_fl  # noqa: E402
+from heatpump_optimizer import learner_progress as _bl_lp, notifier as _bl_no  # noqa: E402
+
+_br_table("a heat-loss fold waits for colder air, then for the dark", lambda air, sun: _bl_lp._loss_wait(_br_replace(_br_start, solar_radiation=sun), air),
+          ((-5.0, 0.0), "colder"), ((20.0, 500.0), "darker"), ((20.0, 0.0), None))
+_br_table("a zone group has a row of its own once it learns", lambda groups: sorted(_bl_lp._group_rows(_br_start, _bd_groups, groups, {"zone_s": 0.1, "zone_r": 0.1})),
+          (({"s": (3, None)},), ["zone_s"]), (({},), []))
+_br_table("a plan too cold is told from the floor and the rooms, and nothing is without either", _bl_no._comfort,
+          (({"min_temperature": None, "horizon": {"t": ["now"], "room": [18.0], "space_reason": [""]}},), None), (({"min_temperature": 20.0},), None), (({"min_temperature": 20.0, "horizon": {}},), {}))
+_br_table("groups' losses anchor on their own sum, two floors' on the lower one at its ratio", lambda params: round(_bl_fl.house_heat_loss_anchor(params, 2.0), 6),
+          ((_br_replace(_bd_groups, two_zone_enabled=True, upper_floor_heat_loss=0.3, lower_floor_heat_loss=0.1),), 0.4), ((_br_replace(_br_two, upper_floor_heat_loss=0.3),), 0.44))
+_br_table("a zone's ratio stands while the losses it was learned against do, and one the new losses cannot express is reset with its count",
+          lambda *now: (lambda got: got and (got[0][1], got[1]))(_bl_fl.reanchor_zones((1.0, 40), {"r": (1.5, 30)}, (0.2, [0.1]), now, False)),
+          ((0.2, [0.1]), None), ((0.2, [0.01]), (40, {"r": (1.0, 0)})))
+
+from heatpump_optimizer import plan_rows as _bl_pr, room_history as _bl_rh, sensor as _bl_se  # noqa: E402
+from heatpump_optimizer import store as _bl_st, sysid as _bl_sy, zone_groups as _bl_zg  # noqa: E402
+
+_br_table("no plan has no rows in any of its attributes", lambda: [rows({}) for rows in (_bl_pr.schedule_rows, _bl_pr.dhw_schedule_rows, _bl_pr.space_forecast, _bl_pr.dhw_forecast)],
+          ((), [[], [], [], []]))
+_br_table("a hot-water row needs both its draw and its temperature",
+          lambda: _bl_pr.dhw_schedule_rows({"t": [1, 2, 3], "dhw_power": [1.0, None, 2.0], "dhw_temp": [50.0, 50.0, None]}), ((), [{"time": 1, "dhw_power": 1.0, "dhw_temp": 50.0}]))
+
+
+def _bl_twins(found):
+    """What a room whose calling share stands beside another's is told, ``found`` the pair."""
+    shares = _br_np.tile([0.0, 1.0], 400)
+    with _BrSwap(_bl_rh, _step_pairs=lambda *_a: [(i, i + 1) for i in range(799)], _collinear=lambda *_a: found):
+        return _bl_rh.separability(None, "a", [2000] * 800, {"a": shares, "b": shares}, None)
+
+
+_br_table("a room that calls when another does is not told apart from it", _bl_twins, ((("b", 0.99),), {"code": "collinear", "with": "b", "r": 0.99}))
+
+
+def _bl_reads(sensor, data):
+    return sensor.native_value.fget(SimpleNamespace(coordinator=SimpleNamespace(data=data)))
+
+
+_br_table("the schedule sensor counts the plan's steps, the hot-water one its periods where it draws at all, and tells none where none are published", _bl_reads,
+          ((_bl_se.ScheduleSensor, {"horizon": {"schedule_steps": 4}}), "4 steps"), ((_bl_se.ScheduleSensor, {"horizon": {}}), "no schedule"), ((_bl_se.ScheduleSensor, None), "no schedule"),
+          ((_bl_se.DHWScheduleSensor, {"horizon": {"dhw_power": [None]}}), "no schedule"), ((_bl_se.DHWScheduleSensor, {"horizon": {"dhw_power": [1.0]}}), None),
+          ((_bl_se.DHWScheduleSensor, {"horizon": {"dhw_power": [1.0]}, "dhw_plan": {"slots": [1, 2]}}), "2 heating periods"))
+
+
+def _bl_landed(kept):
+    """Whether a store's document counts as read, and how often its owner is warned."""
+    told = []
+
+    async def done():
+        return None
+    with _BrSwap(_bl_st._LOGGER, warning=lambda *_a: told.append(1)):
+        return _br_aio.run(_bl_st.QuarantiningStore.async_read_landed(SimpleNamespace(async_wait_for_read=done, keeps_document=lambda: kept, _store_key="k"))), len(told)
+
+
+_br_table("a document that was not read refuses a factory reset with a warning, one that was says nothing", _bl_landed, ((True,), (False, 1)), ((False,), (True, 0)))
+
+
+def _bl_steady(mode):
+    """What the held groups of a house and their tank lose over what they are given, kW, the first one's air, and whether the tank is warmer than it."""
+    params = _br_replace(_bd_groups, mixing_valve_mode=mode)
+    model = _bd_tm.ThermalModel(params)
+    state, heat = _bl_sy._held_groups(model, 20.0, -5.0)
+    air = _br_np.array(state.zone_temperatures)
+    lost = float(_br_np.sum(_bl_zg.zone_loss(model, [0.0], [0.0])[0] * (air + 5.0))) - params.internal_gains
+    stood = params.buffer_tank_heat_loss_coefficient * (state.buffer_tank_temperature - params.buffer_room_temp) if mode == "manual" else 0.0
+    return abs(round(lost + stood - heat, 6)), round(float(air[0]), 6), bool(state.buffer_tank_temperature > 20.0)
+
+
+_br_table("a house of groups held at a temperature loses what it is given, behind a valve and without one", _bl_steady, (("manual",), (0.0, 20.0, True)), (("none",), (0.0, 20.0, True)))
+_br_table("a house's plant weighs its groups where it has several, else its floors or its rooms",
+          lambda params: round(_bl_sy.HousePlant.of_params(params).capacity, 6), ((_bd_groups,), 5.0), ((_br_two,), round(_br_two.upper_floor_thermal_mass + 4.0, 6)),
+          ((_br_replace(_bd_groups, zone_groups=(_br_slab,), room_thermal_mass=7.0),), 7.0))
+_br_table("a house of several groups has no fit of its own, and says so", lambda kind: _bl_sy.SystemIdentification.seed_from_plant(SimpleNamespace(), kind, _bd_groups),
+          ((_bl_sy.KIND_FIT,), _bl_sy.ArmCause("zone_groups")), (("other",), None))
+
+
 R.section("The pump's fault record (R11-OWNER-FAULT-TEXT)")
 import asyncio as _fl_aio  # noqa: E402
 import types as _fl_types  # noqa: E402
