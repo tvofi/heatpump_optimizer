@@ -1,0 +1,1 @@
+1 1798233633 NOTE Question from the plan: does your design move _reanchor_heat_loss out of coordinator.py? Say yes or no in your note and DONE. The learned-setting faults #4926 to #4928 get their own row behind M8 and need no coordinator slot if it moves.
