@@ -1305,7 +1305,8 @@
     "Ruling (orchestrator, 2026-12-24): no stamp carries #4871 without the hot-water repair of fix-solver-tank-credit-r2 (the #4871 seat measured it worse in 4 of 8 combi cells on Haswell, better in 2).",
     "Finding ids this group holds, unnamed in its row until now: D0-s1-02, D0-s1-03, D0-s3-02, D2-s3-06, D7-s2-06. Each is named in the merged body, or goes to a live group before this group is set done.",
     "From tank credit (aa6518b50e56b0732, ruled by the orchestrator: it stays in this group, no repair in tank credit, and a fixer may start on it without asking again). In a combi house the room heat is chosen beside a first hot-water plan that the flux exchange then replaces, and is not chosen again. Where: optimizer.py, arm_through in _optimize_with_dhw. space_of(optimal_dhw) descends the room heat; _co_optimize then calls _combi_flux_exchange, which rebuilds the hot water around that fixed room heat and by its own docstring is a feasibility repair, never a scored candidate. What it costs: house 16 (250 L combi, heat loss 0.18, 5 C outside, 12 h of step prices, no outlet limit). 28 given room-heat plans, the found one shifted by 1 or 2 quarters and scaled 0 to 1.5, end between 88.6 and 389.2 in objective where the solve itself ships 187.6; the lowest serves the hot water and costs 20.5 against 19.3 on the bill, so the gain is comfort, not money. On the r6 machine 0.14 kWh of room heat moved by one hour separates 138.7 from 187.6. Control: the same 28 plans in 00adb22c run from 132.7 to 390.4 where served, and the later tree ships the better plan all 28 times, so the exchange is not at fault; the order of the two choices is. A null control is still owed by whoever builds: a house with a separate hot-water tank does not move. Do: descend the room heat once more after the hot water has settled, let the hot water settle again, keep the better plan by objective plus miss. Evidence: probe/r12-combi-room-heat-first 8ab56ac4566705543719abc70367407985bfad8c (combi_room_heat_first/: room_heat_given.py, exchange_builds.py, both result tables); ciproxy/job-solver-tank-credit-cross 58e1ea75. Acceptance: the 28 plans end close together; no row of the 51-row set worse by objective plus hot-water miss; seconds per house named; houses 16 and 24 over the price changes stop jumping (probe/r12-solver-tank-credit-cross 35137eb9, bash tank_credit_cross/run.sh HEAD PYTHON; result 58e1ea75).",
-    "Part 2 of this group (handoff-wip/r12-solver-starts 94f917da): ranking of a coil plan's rounds, an extra start before the hot-water windows, and the planner's spread: a price change of one millionth moves some plans' score by up to 17 %."
+    "Part 2 of this group (handoff-wip/r12-solver-starts 94f917da): ranking of a coil plan's rounds, an extra start before the hot-water windows, and the planner's spread: a price change of one millionth moves some plans' score by up to 17 %.",
+    "D2 is rebuilt to one record of hard limits, one pass at publication, one price and one comparison, no branch by piping; no final head before a design note reviewed by a1aa9b687ce30f357."
    ],
    "wave": 12,
    "resume": {
@@ -4236,7 +4237,8 @@
     "R12-GOV-policy-dedup",
     "R12-TEXT-act-wrong-first",
     "R12-MOVE-M1-INPUT-BOUNDARY",
-    "R12-MOVE-M6-SOLVE-FRAME"
+    "R12-MOVE-M6-SOLVE-FRAME",
+    "R12-OWNER-SPECIAL-CASE-AUDIT"
    ],
    "files": [
     "docs/heat-curve.md",
@@ -4429,7 +4431,8 @@
     "R12-SEAM-card-data",
     "R12-SEAM-card-visual-F",
     "R12-OWNER-PROCESS-FLOW-CARD",
-    "R12-MOVE-M6-SOLVE-FRAME"
+    "R12-MOVE-M6-SOLVE-FRAME",
+    "R12-OWNER-SPECIAL-CASE-AUDIT"
    ],
    "files": [
     "custom_components/heatpump_optimizer/optimizer.py",
@@ -6827,7 +6830,7 @@
     "R12-SEAM-solver-tank-credit"
    ],
    "files": [],
-   "brief": "Revision 5 (owner ruling 2026-12-20: every open issue not round 11's closes in round 12). Holds the class roll-ups whose members span several groups: #4772 R12-N12-reset-scope, #4755 R12-N12-feature-ungated, #4753 R12-P8, #4751 R12-N-restore-race, #4750 R12-N-confounded-learner, #4749 R12-N12-scope-mismatch, #4746 R12-N-log-flood, #4745 R12-N-dead-input, #4743 R12-N-swallowed-failure, #4742 R12-N-no-expiry, #4736 R12-P1, #4734 R12-N-duplicated-rule, #4732 R12-P2; with round 11's handed class issue of the same class where one exists (#3762, #3784, #3748, #3757, #3787, #3744). It runs after every member group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518 on origin/main 7cb371d3e1) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). A member added by the finder phase is placed by R12-P3-REPLAN, which adds its group to this group's after edges. Revision 13: #4753 (R12-P8), #4734 (R12-N-duplicated-rule) and round 11's #3787 close in R12-CLASS-CLOSE-GOV instead. Revision 14: also closes #4761 (N-shared-config), #4767 (P7), #4740 (N-entity-metadata), #4763 and #3764 (N-stale-step-actuation).\n\nPart 2, extra solves on a slow machine. OWNER ORDER (tvofi, 2026-12-25 ~11:50Z, yes to updating price tiles and fuse advice only a few times a day on slow machines), part 2\u2019s shape, improve with a reason: Slow is measured, never a setting: the last plan solve\u2019s and last what-if\u2019s wall time against the time left in the interval; where all what-ifs fit as today, today\u2019s rhythm is unchanged (null control). Otherwise tiles and fuse advice refresh when new day-ahead prices arrive, when a setting they depend on changes, and at most every six hours otherwise; never while a plan is owed, a plan always goes first. Work is cut into single solves, at most one per interval, each finished one kept (across rounds; say whether across a restart), so a tile needing more than one interval completes. All parts of one tile are solved against the same inputs; if they change under way the rest is redone, never mixed. A tile shows its last finished value with the time calculated, says being calculated before the first, and drops a value whose price period has passed. Proof: the slow case (plan solve about 9 min, tile 11 to 33 min, the 15-minute limit) in simulated time over 24 h: every plan on time, every tile finished, extra solves per day printed; before: none finishes. D12 rows: with and without tank, wood, fuse limit. Texts in all six languages.\n\nPart 2. Owner condition, binding (tvofi, 2026-12-25): the higher per-cycle loop call limit of v11.1.1 was allowed provided the slow-machine update fixes it. Part 2 is not finished, and its review may not say merge, before the cycle budget file records the loop call numbers of v11.1.0 again, with the cycle lane green against them, and the seam class the hotfix raised by one is back at its earlier count if the what-if no longer publishes. The bytes retained per cycle come back to what they were without the hotfix, or are explained. If the old record cannot be reached, the orchestrator hears it with the number at once, not at the handoff. Dropping only the publication before the what-if does not reach the record: build the payload once per cycle, publish early, then build again only what is new, and test that the values at the end of the cycle equal today\u2019s, field for field, for every entity. The architecture score against main is printed. Counts and where the saving is: the note at 5e1b220ace on the loop-work ref of this part.",
+   "brief": "Revision 5 (owner ruling 2026-12-20: every open issue not round 11's closes in round 12). Holds the class roll-ups whose members span several groups: #4772 R12-N12-reset-scope, #4755 R12-N12-feature-ungated, #4753 R12-P8, #4751 R12-N-restore-race, #4750 R12-N-confounded-learner, #4749 R12-N12-scope-mismatch, #4746 R12-N-log-flood, #4745 R12-N-dead-input, #4743 R12-N-swallowed-failure, #4742 R12-N-no-expiry, #4736 R12-P1, #4734 R12-N-duplicated-rule, #4732 R12-P2; with round 11's handed class issue of the same class where one exists (#3762, #3784, #3748, #3757, #3787, #3744). It runs after every member group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518 on origin/main 7cb371d3e1) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). A member added by the finder phase is placed by R12-P3-REPLAN, which adds its group to this group's after edges. Revision 13: #4753 (R12-P8), #4734 (R12-N-duplicated-rule) and round 11's #3787 close in R12-CLASS-CLOSE-GOV instead. Revision 14: also closes #4761 (N-shared-config), #4767 (P7), #4740 (N-entity-metadata), #4763 and #3764 (N-stale-step-actuation).\n\nPart 2, extra solves on a slow machine. OWNER ORDER (tvofi, 2026-12-25 ~11:50Z, yes to updating price tiles and fuse advice only a few times a day on slow machines), part 2\u2019s shape, improve with a reason: Slow is measured, never a setting: the last plan solve\u2019s and last what-if\u2019s wall time against the time left in the interval; where all what-ifs fit as today, today\u2019s rhythm is unchanged (null control). Otherwise tiles and fuse advice refresh when new day-ahead prices arrive, when a setting they depend on changes, and at most every six hours otherwise; never while a plan is owed, a plan always goes first. Work is cut into single solves, at most one per interval, each finished one kept (across rounds; say whether across a restart), so a tile needing more than one interval completes. All parts of one tile are solved against the same inputs; if they change under way the rest is redone, never mixed. A tile shows its last finished value with the time calculated, says being calculated before the first, and drops a value whose price period has passed. Proof: the slow case (plan solve about 9 min, tile 11 to 33 min, the 15-minute limit) in simulated time over 24 h: every plan on time, every tile finished, extra solves per day printed; before: none finishes. D12 rows: with and without tank, wood, fuse limit. Texts in all six languages.\n\nPart 2. Owner condition, binding (tvofi, 2026-12-25): the higher per-cycle loop call limit of v11.1.1 was allowed provided the slow-machine update fixes it. Part 2 is not finished, and its review may not say merge, before the cycle budget file records the loop call numbers of v11.1.0 again, with the cycle lane green against them, and the seam class the hotfix raised by one is back at its earlier count if the what-if no longer publishes. The bytes retained per cycle come back to what they were without the hotfix, or are explained. If the old record cannot be reached, the orchestrator hears it with the number at once, not at the handoff. Dropping only the publication before the what-if does not reach the record: build the payload once per cycle, publish early, then build again only what is new, and test that the values at the end of the cycle equal today\u2019s, field for field, for every entity. The architecture score against main is printed. Counts and where the saving is: the note at 5e1b220ace on the loop-work ref of this part.\n\nOwner, 2026-12-25: \"When you do optimizations like this, be sure that the solutions is simple, general and doesn\u2019t create unnecessary complexity by special case handling, aligned with the audit generality dimension, the objective function and the architecture dimension.\" In practice: no gate, threshold or branch that exists because one test row failed; a limit comes from physics, a user setting or a measured budget; one judgement of a plan, not one per arm; the handoff lists every rule and constant it adds with its reason and what happens without it, and the architecture score before and after. Review blocks on a special case without a general reason.\n\nBinding condition of part 2, added: tests/replay.py is green on install-away and synthetic-dhw-only with the limits as they stand on main 638ef80f (at the hotfix head 631e2c4d the loop processor ratio read 0.3077 over 0.2503 and 0.2213 over 0.1838, and the processor ratio 2.793 over 2.708); its review may not say merge before that.",
    "source": "owner-ruling",
    "gates_finders": false,
    "carry": [
@@ -7034,7 +7037,8 @@
     "From the review of the archscore recalibration (#4921, probe/pre-archscore-recalibration-18e28800-local). (1) The C26 row says a label is followed under the name another module of the package gives it; only a relative import is (an absolute one pays +7.7561, admissible; the package holds none today): write \u2018by a relative import\u2019 in the row. (2) Two hand mutations in the score\u2019s common.py leave all 375 stored checks green and both lines do work: line 1148, the merge of the labels into the role engine\u2019s names, and line 325, __init__.py as a module to look in; add one check of an alias in the list that draws them.",
     "In read_bundle of tools/audit/regret_oracle.py. (M9-1) The metered cost reads 0.00 as if real: the power and price sensors are looked up only in the entry\u2019s data, while an install keeps them in options. Synthetic: 24.00, and 0.00 once the same settings move to options.",
     "In read_bundle of tools/audit/regret_oracle.py. (M9-2) The planned cost of a 24 h window that crosses midnight counts both dates\u2019 whole promises. Synthetic: 20.00 from midnight to midnight, 40.00 when moved one hour.",
-    "In read_bundle of tools/audit/regret_oracle.py. (M9-3) The real cost is never read on an install older than the window, since the energy counter is a running total; the comparison then examines 0 install-days. Its perturbation is owed: a dated counter in the bundle, or M9-1 cured and used as the source."
+    "In read_bundle of tools/audit/regret_oracle.py. (M9-3) The real cost is never read on an install older than the window, since the energy counter is a running total; the comparison then examines 0 install-days. Its perturbation is owed: a dated counter in the bundle, or M9-1 cured and used as the source.",
+    "Policy text for dev/governance/roles/fix-review.md and dev/governance/roles/designer.md: a solver or control change is simple and general, a special case without a general reason blocks, the handoff lists each added rule with its reason, an ablation and the architecture score at both ends; owner order of 2026-12-25; tvofi reads the text before it merges."
    ],
    "wave": 12,
    "resume": {
@@ -9339,12 +9343,12 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
-    "branch": "handoff/r12-fix-nzone-config-flow",
-    "commit": "f756df06684dc4f863a6d11abd25bf814259e587",
+    "stage": "handoff",
+    "branch": "handoff/r12-fix-nzone-config-flow-r3",
+    "commit": "3c0fa55666cd8d087458a947e388cb49fca6c7be",
     "last_step": null,
     "next_step": "fixer queued as q12 job fix-nzone-config-flow on a trial merge of ea9f52cb with 18316ac1; lands after batch D",
-    "note": "Fix review blocked at f756df06 (stale-layout, ncf-1 to ncf-3; verdict cbbd6936); second fixer round queued on batch D 8846b940. revision 7: Stage A (Zone groups), owner ruling 2026-12-21, Stage-B-ready for Round 13 (One zone per room)"
+    "note": "Fix review blocked at f756df06 (stale-layout, ncf-1 to ncf-3; verdict cbbd6936); second fixer round queued on batch D 8846b940. revision 7: Stage A (Zone groups), owner ruling 2026-12-21, Stage-B-ready for Round 13 (One zone per room) Reviewed, merge (985e967933): lands whole and only after D2; mutation sites pinned before opening."
    }
   },
   {
@@ -11182,13 +11186,13 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
-    "branch": null,
-    "commit": null,
+    "stage": "handoff",
+    "branch": "handoff/text-tools-stable-r2",
+    "commit": "c49d43d02195ae016f9a3d0675a4a64aa84bce57",
     "last_step": null,
     "next_step": "dispatch fixer.md when the drain leaves room",
     "pr": null,
-    "note": "plan source: plan/r12 plan move 2026-12-23, late D5 and D6 findings; overlap admitted (R12-TEXT-comments-tooling, R12-TEXT-dev-docs): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2) 2026-12-25: claimed, job fix-text-tools-stable (claim/q12/fix-text-tools-stable)."
+    "note": "plan source: plan/r12 plan move 2026-12-23, late D5 and D6 findings; overlap admitted (R12-TEXT-comments-tooling, R12-TEXT-dev-docs): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2) 2026-12-25: claimed, job fix-text-tools-stable (claim/q12/fix-text-tools-stable). Reviewed, merge (3e7ab7daa4): joins the tools batch."
    },
    "gates_finders": false,
    "prework": {}
@@ -12769,7 +12773,7 @@
     "custom_components/heatpump_optimizer/thermal_model.py",
     "custom_components/heatpump_optimizer/sysid.py"
    ],
-   "brief": "Owner group (tvofi, 24 December), production, high, hotfix class, design first. Seam: physical model, emitter heat. The conductance from stored water to the radiators and floor circuit is derived from the pump's nameplate and no setting or learner writes it, so the plan can believe a cold room is warm. One owner for emitter conductance, a value that comes from the house, the valve law reading the configured outlet sensor; a first part that stops the harm lands on its own. Files also: the learner that will own the value. The round does not close without it. Design at design/r12-owner-emitter-conductance.",
+   "brief": "Owner group (tvofi, 24 December), production, high, hotfix class, design first. Seam: physical model, emitter heat. The conductance from stored water to the radiators and floor circuit is derived from the pump's nameplate and no setting or learner writes it, so the plan can believe a cold room is warm. One owner for emitter conductance, a value that comes from the house, the valve law reading the configured outlet sensor; a first part that stops the harm lands on its own. Files also: the learner that will own the value. The round does not close without it. Design at design/r12-owner-emitter-conductance.\n\nOwner, 2026-12-25: \"When you do optimizations like this, be sure that the solutions is simple, general and doesn\u2019t create unnecessary complexity by special case handling, aligned with the audit generality dimension, the objective function and the architecture dimension.\" In practice: no gate, threshold or branch that exists because one test row failed; a limit comes from physics, a user setting or a measured budget; one judgement of a plan, not one per arm; the handoff lists every rule and constant it adds with its reason and what happens without it, and the architecture score before and after. Review blocks on a special case without a general reason.",
    "resume": {
     "stage": "in-progress",
     "note": "overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-verify-comments): Owner item found 24 December | set-size L -> XL"
@@ -12800,7 +12804,7 @@
     "custom_components/heatpump_optimizer/coordinator.py",
     "custom_components/heatpump_optimizer/diagnostics.py"
    ],
-   "brief": "Owner group (tvofi, 24 December), production, high, design first. Seam: solve budget. A solve that takes seconds on a test machine can take many minutes on slow hardware and be killed every time, so no new plan comes: the coordinator hands each solve a budget in evaluations, the solve stays a pure function of its inputs, and the plan says when it was shortened. Files also: the plan's attributes. Design at design/r12-owner-slow-device-fallback.",
+   "brief": "Owner group (tvofi, 24 December), production, high, design first. Seam: solve budget. A solve that takes seconds on a test machine can take many minutes on slow hardware and be killed every time, so no new plan comes: the coordinator hands each solve a budget in evaluations, the solve stays a pure function of its inputs, and the plan says when it was shortened. Files also: the plan's attributes. Design at design/r12-owner-slow-device-fallback.\n\nOwner, 2026-12-25: \"When you do optimizations like this, be sure that the solutions is simple, general and doesn\u2019t create unnecessary complexity by special case handling, aligned with the audit generality dimension, the objective function and the architecture dimension.\" In practice: no gate, threshold or branch that exists because one test row failed; a limit comes from physics, a user setting or a measured budget; one judgement of a plan, not one per arm; the handoff lists every rule and constant it adds with its reason and what happens without it, and the architecture score before and after. Review blocks on a special case without a general reason.",
    "resume": {
     "stage": "in-progress",
     "note": "overlap admitted (R12-TEXT-comments-production, R12-TEXT-verify-comments): Owner order 24 December: a fallback for slow devices 2026-12-25: design approved at 93784b8e92 (design-verdict/r12-owner-slow-device-fallback 7737b846)."
@@ -12827,7 +12831,7 @@
     "custom_components/heatpump_optimizer/coordinator.py",
     "custom_components/heatpump_optimizer/frost_hold.py"
    ],
-   "brief": "Owner group (tvofi, 24 December), owner class, above the cap, design first. The optimizer plans the space circulation pump on and off as an actuator, so a hot buffer tank keeps its heat instead of overshooting the rooms. The design starts now; building waits for part 1 of R12-OWNER-EMITTER-CONDUCTANCE. Design at design/r12-owner-circulation-planning.",
+   "brief": "Owner group (tvofi, 24 December), owner class, above the cap, design first. The optimizer plans the space circulation pump on and off as an actuator, so a hot buffer tank keeps its heat instead of overshooting the rooms. The design starts now; building waits for part 1 of R12-OWNER-EMITTER-CONDUCTANCE. Design at design/r12-owner-circulation-planning.\n\nOwner, 2026-12-25: \"When you do optimizations like this, be sure that the solutions is simple, general and doesn\u2019t create unnecessary complexity by special case handling, aligned with the audit generality dimension, the objective function and the architecture dimension.\" In practice: no gate, threshold or branch that exists because one test row failed; a limit comes from physics, a user setting or a measured budget; one judgement of a plan, not one per arm; the handoff lists every rule and constant it adds with its reason and what happens without it, and the architecture score before and after. Review blocks on a special case without a general reason.",
    "resume": {
     "stage": "in-progress",
     "note": "overlap admitted (R12-TEXT-comments-production, R12-TEXT-verify-comments): Owner order 24 December: plan the circulation pump"
@@ -12925,7 +12929,7 @@
     "tests/features_dhw.py",
     "docs/configuration.md"
    ],
-   "brief": "Owner order 2026-12-25 (tvofi): a started disinfection must finish. The duty is held until the credit rule is met or the cycle's upper time bound passes; the climb uses the learned or a cautious rate; the credit allows for the sensor's own step and follows the sensor's own updates between two solves; reached hold time survives a restart; a new installation reads never disinfected; the notice names which side ended the charge; the pump programme's switch falling off is told. Part 2: a missing tank reading counts as a hot tank: the last real reading is stored with its time and cooled for the time passed; with none stored the level is unknown, the plan assumes a tank that needs heat, nothing is published as read, and it never counts toward the credit; the buffer tank's start value follows the same rule or says with a number why not. Own small pull request right behind batch C. Review by a local reviewer with a harness the fixer never sees; no cloud review. Plan deviation: added on the owner order.",
+   "brief": "Owner order 2026-12-25 (tvofi): a started disinfection must finish. The duty is held until the credit rule is met or the cycle's upper time bound passes; the climb uses the learned or a cautious rate; the credit allows for the sensor's own step and follows the sensor's own updates between two solves; reached hold time survives a restart; a new installation reads never disinfected; the notice names which side ended the charge; the pump programme's switch falling off is told. Part 2: a missing tank reading counts as a hot tank: the last real reading is stored with its time and cooled for the time passed; with none stored the level is unknown, the plan assumes a tank that needs heat, nothing is published as read, and it never counts toward the credit; the buffer tank's start value follows the same rule or says with a number why not. Own small pull request right behind batch C. Review by a local reviewer with a harness the fixer never sees; no cloud review. Plan deviation: added on the owner order.\n\nOwner, 2026-12-25: \"When you do optimizations like this, be sure that the solutions is simple, general and doesn\u2019t create unnecessary complexity by special case handling, aligned with the audit generality dimension, the objective function and the architecture dimension.\" In practice: no gate, threshold or branch that exists because one test row failed; a limit comes from physics, a user setting or a measured budget; one judgement of a plan, not one per arm; the handoff lists every rule and constant it adds with its reason and what happens without it, and the architecture score before and after. Review blocks on a special case without a general reason.",
    "issues": [],
    "fixes": [],
    "resume": {
@@ -12949,7 +12953,7 @@
    "fixes": [],
    "findings": [],
    "files": [],
-   "brief": "Preparation for round 13, owner: tvofi (order of 2026-12-25). The three designs of round 13's \"One zone per room\" (R13-PER-ROOM-SOLVER-ALLOC, R13-PER-ROOM-ACTUATION-CLIMATE, R13-PER-ROOM-FLOW-CARD; ADR-R12-032 to 036) are made in round 12 on design/r13-per-room, each part with design review. No production code; the building stays in round 13; nothing in round 12 waits for this row.",
+   "brief": "Preparation for round 13, owner: tvofi (order of 2026-12-25). The three designs of round 13's \"One zone per room\" (R13-PER-ROOM-SOLVER-ALLOC, R13-PER-ROOM-ACTUATION-CLIMATE, R13-PER-ROOM-FLOW-CARD; ADR-R12-032 to 036) are made in round 12 on design/r13-per-room, each part with design review. No production code; the building stays in round 13; nothing in round 12 waits for this row.\n\nOwner, 2026-12-25: \"When you do optimizations like this, be sure that the solutions is simple, general and doesn\u2019t create unnecessary complexity by special case handling, aligned with the audit generality dimension, the objective function and the architecture dimension.\" In practice: no gate, threshold or branch that exists because one test row failed; a limit comes from physics, a user setting or a measured budget; one judgement of a plan, not one per arm; the handoff lists every rule and constant it adds with its reason and what happens without it, and the architecture score before and after. Review blocks on a special case without a general reason.",
    "resume": {
     "stage": "design",
     "note": "Queued 2026-12-25: design-r13-per-room."
@@ -12975,6 +12979,25 @@
    "brief": "OWNER order (tvofi, 2026-12-25 ~11:55Z): where building a batch takes no judgement, a tracked mechanical tool does it. Lane C, exempt from the instrument freeze. Tool tools/audit/seat/batch_build.py with --self-test, instrument page and INSTRUMENTS.md line. plan: reads the roster and the verdict refs; takes every head with a merge verdict that is not in main and not in another batch (by ancestry), orders members by after edges and real containment, tries the merges with merge-tree and this repository's drivers, proposes the largest batch that joins without a conflict, plus what each left-out member collides with (file, other member) or waits for. build: one merge commit per member with its sha and verdict in the message; stops at the first conflict and names it; never resolves one, hands the seat a short packet (both sides' hunks, both verdicts) and resumes after the seat's commit. check: every member an ancestor of the head, every verdict line read, repair commits listed separately as needing review, budgets and ledger rows of the join, the scripts the files reach and their box list, one real start of Home Assistant as an ordered job, the body's member table. Reuse batch_tree_check.py (5ca0af74), the join findings of batches B, C, D, D1 and tools, whole.py's box list; no copy of a rule another tool owns. Proof: replay on the member lists of batches B, C, D1 and tools: the same members and the conflicts that were met, a planted unreviewed member refused; null: one member alone.",
    "resume": {
     "stage": "not-started"
+   }
+  },
+  {
+   "group": "R12-OWNER-SPECIAL-CASE-AUDIT",
+   "lane": "IN",
+   "source": "user",
+   "size": "L",
+   "kind": "defect",
+   "severity": "high",
+   "wave": 12,
+   "after": [],
+   "issues": [],
+   "fixes": [],
+   "findings": [],
+   "files": [],
+   "brief": "OWNER order, 2026-12-25 (production): audit prior work landed in this round for special case handling complexity; such a function has to significantly improve some aspect and have a solid rationale against the objective function to be allowed. Seven audit parts (A1 to A7), one judge, then removal groups per module.",
+   "resume": {
+    "stage": "in-progress",
+    "note": "audit in seven parts, one judge, then removal groups per module; removals land before R12-TEXT-comments-production and R12-CLASS-CLOSE-PRODUCT closes"
    }
   }
  ]
