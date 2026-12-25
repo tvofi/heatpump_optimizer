@@ -340,6 +340,14 @@ orchestrator's.
 
 ## Seats and models
 
+- 2026-12-25: "Yes, please be econoical with your machine use"; "Also remember to
+  use sonnec and haiku seats where enough, use opus where it is needed"; "make
+  sure the model routing is persistent". Orchestrator's reading: haiku runs
+  tests and reports them; sonnet does work with a clear spec and a check
+  (repairs a reviewer spelled out, text, records, tooling); opus does design,
+  solver, physics, control, reviews, audits, judging and a repair sonnet failed
+  twice. A machine starts only when its result can change a named decision;
+  tests a merge requires are never cut.
 - 2026-12-23: "to keep your context from compacting to often, you might offload
   handling the merges to a standing merge seat and dispatches to a dispatch seat
   (only if needed and helpful)." Reading: the owner suggests, optionally, a
