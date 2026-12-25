@@ -23,3 +23,4 @@
 1798210394 HB waits for done-a
 1798210668 HB alive
 1798210669 HB waits for done-a
+1798210728 CKPT BLOCKED at publish: auto mode denied the commit/push of the result ref; recordings and RESULT.md staged at $HOME/pubA-src/ciproxy-4922-a (VERDICT: PART-PASS, tests/entities.py rc=0 seconds=3595) snapshot 6a7b10529411
