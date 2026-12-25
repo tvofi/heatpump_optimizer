@@ -4,6 +4,11 @@
     "old": "        return await flow._page(step_id, user_input, placeholders=placeholders and placeholders(flow.hass, flow._shown(flow._current)))",
     "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return await flow._page(step_id, user_input, placeholders=placeholders or placeholders(flow.hass, flow._shown(flow._current)))`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=3."
   },
+  "custom_components/heatpump_optimizer/ledger.py:MonthlyLedger.metered_energy GUARD_OFF 9da5fa73": {
+    "killed_by": "tests/features_plan.py",
+    "old": "        if kwh < 1e-6:  # all covered: two accumulated sums leave a residue",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:  # all covered: two accumulated sums leave a residue`) took tests/features_plan.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
   "custom_components/heatpump_optimizer/ledger.py:_refilled BOOLOP ddf3a156": {
     "killed_by": "tests/features_cycle.py",
     "old": "    if spot is None and (known := reads.spots([start])):",
@@ -23,6 +28,11 @@
     "killed_by": "tests/features_cycle.py",
     "old": "    if not np.isfinite(price):",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/ledger.py:explain_metered BOOLOP a9d9b5d3": {
+    "killed_by": "tests/features_plan.py",
+    "old": "        if code == REASON_SOLAR_SURPLUS and covered is not None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if code == REASON_SOLAR_SURPLUS or covered is not None:`) took tests/features_plan.py from rc=0 failed=0 to a failed check, at which the run was ended."
   },
   "custom_components/heatpump_optimizer/pv.py:covered_share CLAMP_DROP d7cc12b5": {
     "killed_by": "tests/features_cycle.py",
