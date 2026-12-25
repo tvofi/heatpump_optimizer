@@ -1,3 +1,4 @@
 1798176255 INIT r12-ciproxy-batchc-45ac0e07-ratchets
 1798176271 CKPT claimed ciproxy-batchc-45ac0e07-ratchets; starting setup snapshot 95e73b6e836d
 1798176296 HB alive
+1798176442 CKPT setup done: checkout 45ac0e07, origin/main pinned 771c3df snapshot 65fd43a536f6
