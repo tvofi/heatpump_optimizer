@@ -124,6 +124,11 @@
     "old": "_COMFORT_PULL = 0.025",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CONST (`_COMFORT_PULL = 0.05`) took tests/backtest.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._comfort_terms_batch GUARD_OFF 9952165b": {
+    "killed_by": "tests/features_model.py",
+    "old": "        if zone_air is not None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
   "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._optimize_with_dhw.arm_through GUARD_OFF d704abe0": {
     "killed_by": "tests/features_dhw.py",
     "old": "            if combi:",
