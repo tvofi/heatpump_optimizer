@@ -6,3 +6,4 @@
 1798194623 CKPT heartbeat: batch D1 heavy still running snapshot 69360980498a
 1798195174 CKPT heartbeat: batch D1 heavy still running snapshot fd7cf6c00904
 1798195998 CKPT heartbeat: batch D1 heavy still running snapshot bad564932339
+1798196267 DONE STOPPED: D1 has a new head after a block: this run's result will not be used. End now.
