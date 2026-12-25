@@ -1,0 +1,9 @@
+{"site": "custom_components/heatpump_optimizer/optimizer.py:1139 BOOLOP", "driver": "tests/plan_view.py", "seconds": 2.6, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:1108 CLAMP_DROP", "driver": "tests/plan_view.py", "seconds": 2.9, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:2061 GUARD_OFF", "driver": "tests/plan_view.py", "seconds": 2.9, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:1365 CONST", "driver": "tests/plan_view.py", "seconds": 3.1, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:5773 GUARD_OFF", "driver": "tests/plan_view.py", "seconds": 2.8, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:6199 GUARD_OFF", "driver": "tests/plan_view.py", "seconds": 3.0, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:3866 CLAMP_DROP", "driver": "tests/plan_view.py", "seconds": 1.3, "verdict": "crash", "detail": "AttributeError: 'int' object has no attribute 'shape'", "rc": 1, "failed": 1, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:3866 CLAMP_DROP", "driver": "tests/plan_view.py", "seconds": 0.9, "verdict": "crash", "detail": "AttributeError: 'int' object has no attribute 'shape'", "rc": 1, "failed": 1, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:6425 GUARD_OFF", "driver": "tests/plan_view.py", "seconds": 3.0, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}

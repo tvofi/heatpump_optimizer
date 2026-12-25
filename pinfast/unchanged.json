@@ -1,8 +1,26 @@
 {
+ "tests/assistant.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 5.3,
+  "harmless": "not needed"
+ },
  "tests/backtest.py": {
   "rc": 0,
   "failed": 0,
   "seconds": 119.7,
+  "harmless": "not needed"
+ },
+ "tests/block_duty.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 19.6,
+  "harmless": "not needed"
+ },
+ "tests/boost_duration.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 1.1,
   "harmless": "not needed"
  },
  "tests/config_flow_steps.py": {
@@ -11,10 +29,40 @@
   "seconds": 47.1,
   "harmless": "not needed"
  },
+ "tests/debug_collect.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 2.6,
+  "harmless": "not needed"
+ },
+ "tests/deployment_shape.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 4.5,
+  "harmless": "not needed"
+ },
  "tests/edge.py": {
   "rc": 0,
   "failed": 0,
   "seconds": 38.2,
+  "harmless": "not needed"
+ },
+ "tests/features_actuation.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 96.8,
+  "harmless": "not needed"
+ },
+ "tests/features_cycle.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 1.7,
+  "harmless": "not needed"
+ },
+ "tests/features_dhw.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 88.6,
   "harmless": "not needed"
  },
  "tests/features_inputs.py": {
@@ -39,6 +87,48 @@
   "rc": 0,
   "failed": 0,
   "seconds": 191.6,
+  "harmless": "not needed"
+ },
+ "tests/guard_pins.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 21.9,
+  "harmless": "not needed"
+ },
+ "tests/manual_plan.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 20.0,
+  "harmless": "not needed"
+ },
+ "tests/plan_view.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 2.9,
+  "harmless": "LIVES"
+ },
+ "tests/solar_alignment.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 1.2,
+  "harmless": "not needed"
+ },
+ "tests/typing_ruler.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 30.5,
+  "harmless": "not needed"
+ },
+ "tests/validate.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 33.6,
+  "harmless": "not needed"
+ },
+ "tests/wood_advisor.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 1.0,
   "harmless": "not needed"
  }
 }
