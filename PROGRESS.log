@@ -10,3 +10,4 @@
 1798217707 CKPT selftest step launch rc=0 snapshot f83858662d7d
 1798217727 HB waits for done-selftests
 1798217863 HB alive
+1798218000 HB waits for done-selftests
