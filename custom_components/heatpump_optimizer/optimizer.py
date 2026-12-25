@@ -5491,7 +5491,9 @@ class HeatPumpOptimizer:
         valve_targets: np.ndarray | None,
         solve: Callable[..., OptimizationResult],
     ) -> OptimizationResult:
-        """Re-solve after lowering ceilings where the tank clamp refused heat. A re-solve that ranks no lower leaves the plan before it."""
+        """Re-solve after lowering ceilings where the tank clamp refused heat. The last plan ships, whose ceilings hold. Not one whose
+        solve failed, nor, on a combi store, one that ranks no lower: its plans have the refused heat off already (``_within_limits``)."""
+        sound = self.model.params.dhw_store.limited
         for _ in range(_SAFETY_REPAIR_ROUNDS):
             if not self._tighten_buffer_caps(
                     weather, initial_state, result, power_caps, dt, valve_targets=valve_targets, step_hours=step_hours):
@@ -5499,7 +5501,7 @@ class HeatPumpOptimizer:
             state = _arm_state(self)
             again = solve(_cap_tighten_starts(
                 np.asarray(result.power_schedule, dtype=float), power_caps, prices, dt, self.model.params.max_electrical_power))
-            if _better_objective(result, again) is result:
+            if (_better_objective(result, again) is result) if sound else _failed(again.status) and not _failed(result.status):
                 _arm_state(self, state)
                 break
             result = again

@@ -10873,14 +10873,14 @@ R.check("reuse and the tank walk that ends at the first shortfall change the wor
         and _cbs_both[0][1]["steps"] < 0.6 * _cbs_both[1][1]["steps"], repr([w[1] for w in _cbs_both]))
 
 
-def _cbs_loop(told, plans, first="optimal"):
+def _cbs_loop(told, plans, first="optimal", combi=True):
     """The cap repair on stubs, from a plan scoring 5: ``told`` says round by round whether a ceiling was lowered, ``plans`` how each solve
     ends, ``(status, score)``. The rounds run, what ships, and whose hot-water requirement is left on the optimizer."""
     def plan(status, score):
         return SimpleNamespace(status=status, objective_value=score, dhw_breach_cost=0.0, power_schedule=_cbs_sp, dhw_power_schedule=_cbs_hot)
     ran, lowered = [], iter(told)
     me = SimpleNamespace(_space_avail=None, _dhw_requirement=5.0, _combi_dhw_fraction=None, _tighten_buffer_caps=lambda *a, **k: next(lowered),
-                         model=SimpleNamespace(params=SimpleNamespace(max_electrical_power=5.0)))
+                         model=SimpleNamespace(params=SimpleNamespace(max_electrical_power=5.0, dhw_store=SimpleNamespace(limited=combi))))
 
     def solve(starts):
         ran.append(len(starts))
@@ -10892,13 +10892,15 @@ def _cbs_loop(told, plans, first="optimal"):
 
 _cbs_ran = [_cbs_loop(told, [("optimal", s) for s in scores]) for told, scores in (
     ((False,), ()), ((True, False), (4.0,)), ((True,) * 3, (4.0, 3.0, 2.0)), ((True,) * 3, (6.0,)), ((True,) * 3, (4.0, 6.0)))]
-R.check("the cap repair is one loop for every house: it solves again while a ceiling was lowered, three times at most, and a re-solve that ranks no lower "
+R.check("the cap repair solves again while a ceiling was lowered, three times at most; on a combi store a re-solve that ranks no lower "
         "ends it, the plan before it shipping with its own hot-water requirement",
         _cbs_ran == [(0, 5.0, 5.0), (1, 4.0, 4.0), (3, 2.0, 2.0), (1, 5.0, 5.0), (2, 4.0, 4.0)], repr(_cbs_ran))
 _cbs_bad = [_cbs_loop((True,) * 3, plans, first) for plans, first in (
     ([("failed: x", 1.0)], "optimal"), ([("optimal", 4.0), ("failed: x", 1.0)], "optimal"), ([("optimal", s) for s in (7.0, 6.0, 5.5)], "failed: y"))]
 R.check("a re-solve that fails never replaces a solved plan, however low its score; null: a failed plan is replaced by what follows",
         _cbs_bad == [(1, 5.0, 5.0), (2, 4.0, 4.0), (3, 5.5, 5.5)], repr(_cbs_bad))
+_cbs_other = [_cbs_loop((True,) * 3, plans, combi=False) for plans in ([("optimal", s) for s in (6.0, 7.0, 8.0)], [("optimal", 6.0), ("failed: x", 1.0)])]
+R.check("without a combi store the last re-solve ships, whose ceilings hold, and one that fails replaces nothing", _cbs_other == [(3, 8.0, 8.0), (2, 6.0, 6.0)], repr(_cbs_other))
 R.check("the space solve prices the store's shortfall only where the plan it first shipped misses the hot water",
         [n > 0 for _, n in _cbs_got] == [False] * 6 + [True] * 2, repr([n for _, n in _cbs_got]))
 _cbs_sep = _cbs_solve(23.0, (0.5, 1.5), 55.0, cell="pump outlet 55 C")
