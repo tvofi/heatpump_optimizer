@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/process_plant.py:_add_pipes BOOLOP 3709c192",
-  "killed_by": "tests/features_surface.py",
-  "old": "        via: list[str] = [part for part in (\"hybrid_source\", \"diverter\") if src == \"heat_pump\" and part in b.parts]",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`via: list[str] = [part for part in (\"hybrid_source\", \"diverter\") if src == \"heat_pump\" or part in b.parts]`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=3."
-}

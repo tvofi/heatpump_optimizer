@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/coordinator.py:_unpack_priced CMP_BOUND a8f4e352",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    return priced[0], priced[1], priced[2], priced[3] if len(priced) > 3 else _EMPTY_FLOAT",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return priced[0], priced[1], priced[2], priced[3] if len(priced) >= 3 else _EMPTY_FLOAT`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}
