@@ -1,15 +1,3 @@
-  ok   every price failure class reads as no prices to Optimize now, any other failed refresh as one that names no cause (#3798, D6-s8-01)
-  ok   a newer store and a version mismatch each key their own sentence with digits; an unheld pump write fills the entity id and its two values; every log line keeps its English (#3798)
-  ok   each comfort contradiction, on the weekday band and a weekend and holiday pair, keys its variant in both families with digits and the count; the log message keeps every finding (#3798)
-  ok   a stored contradiction raises its variant's repair under the one issue id, digits and the count (#3798)
-  ok   null control: a consistent band, and absent weekend and holiday pairs, raise no variant and no numbers
-  ok   #3529 m1b (Bankaifan): DHW only is written at 11:54:13 for the charge observed since 11:51:45, and Heating at the first pass after the sensor left hot water
-  ok   #3529 m1a (Bankaifan): with no DHW-only option, Heating + DHW stays written at 11:54:13 and Heating follows at 11:55:13
-  ok   #3529 m0/m4 null control: unmapped, or a pump reading idle, the step's heating passes at 11:54:13 as at the base
-  ok   #3529 m2/m5/s4: a leg kept from the role holds through a defrost or no reading, ends on space or idle, and at dhw_min under hot water; a leg the plan wrote keeps today's rule
-  ok   #3529 m3/m8: observed heating has no mode before it and keeps 0 min, so a 15-min hot-water step is entered and an 8-min rest is not; a start ahead of now, or dhw_min 0, keeps nothing
-  ok   #3529 m5/s1: a planned hot-water step under an observed charge is the plan's leg, stamped at its write and not marked as kept from the role
-  ok   #3529 (note r2): a Heating to DHW write keeping a charge observed under way opens no learner episode; null control, the same write for a planned hot-water step opens one
   ok   #3529: a mode write whose caller names no origin opens its episode as before the role existed
   ok   #3529: a charge observed from this very instant is kept (age 0); null control, a start 1 s ahead of now is none
   ok   #3529: a kept charge's mark is read only by its own pass's write: one a second later starts its leg at the write, unmarked
@@ -398,3 +386,15 @@ No weather forecast available — using current conditions. Predictive optimizat
   ok   the serving arm runs after the ordinary arms, from their plan, and then solves again from its own
   ok   a plan pays for the hold a combi store's cycle is credited on as for the cycle; null: a tank of its own is asked for no hold
   ok   a second served arm asked from the plan the first served takes the first's own solve and one more, from another start both; the plan is the same to the bit
+  ok   a combi store's plan serves the hot water in every cell where a plan can, the pump's outlet limit entered or not
+Traceback (most recent call last):
+  File "./tests/features_plan.py", line 11063, in <module>
+    all(_cbs_late(r) < 0.05 and r.objective_value < _cbs_most[c] and r.predicted_cost < 31.0 and r.dhw_breach_cost == 0.0
+    ^^^
+  File "./tests/features_plan.py", line 11063, in <genexpr>
+    all(_cbs_late(r) < 0.05 and r.objective_value < _cbs_most[c] and r.predicted_cost < 31.0 and r.dhw_breach_cost == 0.0
+        ~~~~~~~~~^^^
+  File "./tests/features_plan.py", line 11047, in _cbs_late
+    return float(np.sum(res.power_schedule[np.flatnonzero(np.asarray(res.dhw_power_schedule) > 1e-6)[-1] + 1:]) / 4)
+                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^
+IndexError: index -1 is out of bounds for axis 0 with size 0
