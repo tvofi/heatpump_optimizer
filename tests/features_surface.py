@@ -958,6 +958,23 @@ _br_table("two groups that call together from seven tenths on are named as a pai
           ((0.9, ()), (None, ["rows"])))
 
 
+def _bd_reanchored(live, stored, held=("r",)):
+    """What the law was asked with, and the splits a store's come back as."""
+    asked = []
+    with _BrSwap(_br_zl, reanchor_zones=lambda level, splits, then, now, void: asked.append((then, now, void)) or (level, {zone: (0.5, 2) for zone in splits})):
+        new = _br_zl.reanchored((1.0, 3), {zone: _br_zl.Split(1.0, 4) for zone in held}, {zone: 1.0 for zone in held},
+                                {"house_heat_loss_anchor": 0.2, **stored}, {"house_heat_loss_anchor": 0.3, "house_heat_loss_basis": _br_tm.const.HEAT_LOSS_BASES[-1], **live})
+    return asked, new
+
+
+_br_table("a house's losses are moved zone by zone against those stored, the groups' where it has them, else the lower floor's",
+          _bd_reanchored, (({"zone_loss_anchors": {"r": 0.1}}, {"zone_loss_anchors": {"r": 0.08}}),
+                           ([((0.2, (0.08,)), (0.3, (0.1,)), False)], ((1.0, 3), {"r": _br_zl.Split(0.5, 2)}))),
+          (({"lower_floor_loss_anchor": 0.1}, {"lower_floor_loss_anchor": 0.07}, (_br_zl.LOWER,)),
+           ([((0.2, (0.07,)), (0.3, (0.1,)), False)], ((1.0, 3), {_br_zl.LOWER: _br_zl.Split(0.5, 2)}))))
+_br_table("a house without groups saves none of their figures", _br_zl.saved_splits, ((_br_two, {}), {}))
+
+
 # Which zones an interval teaches.
 def _bd_open(outdoor=0.0, **more):
     zones = _br_zl.split_zones(more.pop("params", _bd_house), _br_probe)

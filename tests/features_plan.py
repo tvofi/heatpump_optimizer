@@ -810,6 +810,57 @@ def _bl_busy(*usage):
 _br_table("an hour is a busy one from the average use up and from the day's upper third, and only inside a window", _bl_busy,
           ((1.0, 1.0, 1.0, 1.0), [0, 1, 2]), ((0.9, 0.9, 0.9, 0.9), []), ((1.0, 1.0, 2.0, 2.0), [2]))
 
+# --- the last of them: hot water in the settlement, a zone's shortfall, the exchange's cap ----------------
+_bl_tank = _bd_tm.ThermalParameters(dhw_enabled=True, mixing_valve_mode="manual", buffer_tank_volume=750.0)
+_bl_combi = _br_replace(_bl_tank, dhw_combi_tank_enabled=True)
+
+
+def _bl_hot(params):
+    """What ten kelvin of the hot water adds to the stored heat, over the store's own, and whether refilling it costs more than as much heat for the rooms."""
+    opt, ends = _bl_solver(params), [_br_replace(_br_start, dhw_temperature=t) for t in (50.0, 40.0)]
+    held = [opt._stored_thermal_energy(end, True) - opt._stored_thermal_energy(end, False) for end in ends]
+    bill = opt._deferred_energy_cost(*ends, _bl_flat(4, 1.0), _bl_flat(4), include_dhw=True)
+    return round(float(held[0] - held[1]) / (params.dhw_store.capacity_kwh_per_c * 10.0), 6), bool(bill > 1.02 * (held[0] - held[1]) / opt.model.compute_cop(0.0))
+
+
+_br_table("a separate tank's hot water is stored heat of its own, bought back at the hot water's price, and a combi store's is the buffer's and counted there",
+          _bl_hot, ((_bl_tank,), (1.0, True)), ((_bl_combi,), (0.0, False)))
+
+
+def _bl_short(target, out, air):
+    """The heat a house without gains was left short of, over its loss a kelvin."""
+    model = _bd_tm.ThermalModel(_br_replace(_bl_plain, internal_gains=0.0))
+    kw = _bd_zs.shortfall_kw(model, target, ((air,), (air,)), (out, 0.0, 0.0, 0.0), None)
+    return round(kw / _bd_zs.shortfall_kw(model, 1.0, ((0.0,), (0.0,)), (0.0, 0.0, 0.0, 0.0), None), 6)
+
+
+_br_table("a house is short of the heat its target needs less what its air got, each no lower than none", _bl_short,
+          ((21.0, 0.0, 19.0), 2.0), ((21.0, 0.0, 22.0), -1.0), ((10.0, 20.0, 5.0), 0.0), ((21.0, 20.0, 10.0), 1.0))
+_br_table("a zone's lowest before economy widened it stays under its own highest too",
+          lambda was: _bd_zs.zone_configs(_br_replace(_bd_all, zones=(_bd_zone(max_c=18.0),), min_temp=17.0, unwidened_min_temp=was))[0].unwidened_min_temp,
+          ((19.0,), 17.5), ((17.2,), 17.2), ((None,), None))
+
+
+class _BlMisses(dict):
+    """A miss for every plan, and a count of the plans asked about."""
+
+    def __missing__(self, _name):
+        self.asked = getattr(self, "asked", 0) + 1
+        return 1.0
+
+
+def _bl_rounds():
+    """The plans walked by an exchange that never settles, its entry among them."""
+    misses = _BlMisses()
+    _bl_exchanged("BC" * 20, misses)
+    return misses.asked
+
+
+_br_table("an exchange that never settles ends after twelve builds", _bl_rounds, ((), 13))
+_br_table("a house at its target in air as warm asks its tank for nothing, which stays as measured",
+          lambda out: _bl_om._level_held_state(_bd_tm.ThermalModel(_br_replace(_bl_plain, internal_gains=0.0)), _br_start, _bl_weather([out]), 20.0).buffer_tank_temperature == 45.0,
+          ((20.0,), True), ((0.0,), False))
+
 R.section("minimum heating and hot-water mode legs (R11-OWNER-MODE-LEGS, #3859)")
 # The fixtures, rebuilt from the duty-switch sections of tests/features.py: the
 # arbiter's coordinator surface, a plan of steps, and the split ``_share`` serves.
