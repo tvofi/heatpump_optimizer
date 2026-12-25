@@ -120,3 +120,4 @@
 05:54:09 crash only custom_components/heatpump_optimizer/dhw_charges.py:394 RETURN_DEL under tests/features_model.py: AttributeError: 'NoneType' object has no attribute 'status'
 05:55:18 crash only custom_components/heatpump_optimizer/dhw_charges.py:394 RETURN_DEL under tests/features_inputs.py: AttributeError: 'NoneType' object has no attribute 'status'
 05:55:23 crash only custom_components/heatpump_optimizer/dhw_charges.py:394 RETURN_DEL under tests/features_dhw.py: AttributeError: 'NoneType' object has no attribute 'status'
+05:56:22 time limit custom_components/heatpump_optimizer/dhw_charges.py:371 CMP_BOUND under tests/manual_plan.py
