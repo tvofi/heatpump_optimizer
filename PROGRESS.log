@@ -1,1 +1,3 @@
 1798184585 INIT r12-ciproxy-job-d12-d1-cold-4b13bf22-p0
+1798184599 CKPT INIT: setup starting (fetch history, verify shas)
+1798184599 HB alive
