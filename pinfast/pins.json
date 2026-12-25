@@ -59,6 +59,11 @@
     "old": "        out[: len(sun)] = (sun > 1e-6) & (sun >= 0.5 * np.asarray(draw, dtype=float)[: len(sun)])",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`out[: len(sun)] = (sun >= 1e-6) & (sun >= 0.5 * np.asarray(draw, dtype=float)[: len(sun)])`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2. Each of the 2 sites under this anchor was killed."
   },
+  "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.clamp CLAMP_DROP b74de858": {
+    "killed_by": "tests/features_surface.py",
+    "old": "            g, thermal_mass_kwh_per_k=max(g.thermal_mass_kwh_per_k, THERMAL_MASS_FLOOR),",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`g, thermal_mass_kwh_per_k=(g.thermal_mass_kwh_per_k),`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+  },
   "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.nzone_active RETURN_DEL 1121f1e9": {
     "killed_by": "tests/typing_ruler.py",
     "old": "        return bool(self.zone_groups)",
@@ -98,6 +103,11 @@
     "killed_by": "tests/features_surface.py",
     "old": "            [(np.maximum(0.0, ua[k] * (flow_set - node[:, k])) * emitter_factor, node[:, k]) for k in range(len(ua))],",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`[((0.0) * emitter_factor, node[:, k]) for k in range(len(ua))],`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/valve_store.py:source_lifts BOOLOP ed5f2947": {
+    "killed_by": "tests/features_model.py",
+    "old": "        zone_bypasses_valve(p) or (two_tank and (p.two_zone_enabled or p.nzone_active)))",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`zone_bypasses_valve(p) or (two_tank or (p.two_zone_enabled or p.nzone_active)))`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
   },
   "custom_components/heatpump_optimizer/valve_store.py:zone_bypasses_valve RETURN_DEL cf170a3d": {
     "killed_by": "tests/typing_ruler.py",
