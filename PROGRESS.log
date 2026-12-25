@@ -1,2 +1,3 @@
 1798157848 INIT r12-review-r12-move-m4-options-schema-b264afde
 1798157862 HB alive
+1798158025 CKPT refs, design and diff read; cheap checks running at both ends snapshot db277dee1c2f
