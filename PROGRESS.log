@@ -4,3 +4,4 @@
 1798166212 CKPT pinfast run still in progress, waiting snapshot 2c458748b271
 1798166606 HB alive
 1798167312 HB alive
+1798167787 CKPT DONE ciproxy/pinfast-d-86a1a305-z1 VERDICT INCOMPLETE: 10 pinned, 0 survivors, 11 open snapshot 2efe9cd95be5
