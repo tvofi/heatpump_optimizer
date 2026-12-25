@@ -59,3 +59,9 @@
 02:43:09 harmless comment under tests/guard_pins.py: LIVES 16s
 02:43:09 KILLED custom_components/heatpump_optimizer/lockstep.py:83 GUARD_OFF by tests/guard_pins.py (18s): R11-D3-PINS-solver runs side by side share a batch and nothing else; R11-D3-PINS-solver runs side by side leave no thread behind
 02:43:09 KILLED custom_components/heatpump_optimizer/lockstep.py:193 GUARD_OFF by tests/guard_pins.py (17s): R11-D3-PINS-solver 1e3d6835 GIL yield between starts
+02:44:05 harmless comment under tests/typing_ruler.py: LIVES 28s
+02:44:05 KILLED custom_components/heatpump_optimizer/lockstep.py:213 RETURN_DEL by tests/typing_ruler.py (29s): errors did not grow; by_code[empty-body] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+02:44:05 KILLED custom_components/heatpump_optimizer/zone_solver.py:59 RETURN_DEL by tests/typing_ruler.py (30s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+02:44:05 KILLED custom_components/heatpump_optimizer/zone_solver.py:306 RETURN_DEL by tests/typing_ruler.py (31s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+02:44:14 KILLED custom_components/heatpump_optimizer/zone_solver.py:325 RETURN_DEL by tests/typing_ruler.py (33s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+02:44:24 KILLED custom_components/heatpump_optimizer/zone_solver.py:382 RETURN_DEL by tests/typing_ruler.py (32s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON

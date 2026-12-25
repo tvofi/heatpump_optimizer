@@ -4,19 +4,44 @@
     "old": "        if isinstance(self.answer, BaseException):",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
   },
+  "custom_components/heatpump_optimizer/lockstep.py:_turned RETURN_DEL be324d14": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return any(not isinstance(outcome, Exception) and outcome[1] for outcome in ran)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/lockstep.py:run_in_order GUARD_OFF 4cabda1a": {
     "killed_by": "tests/guard_pins.py",
     "old": "        if part.start and part:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/zone_solver.py:_exchange_kw RETURN_DEL 5e417a81": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return gained",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
   "custom_components/heatpump_optimizer/zone_solver.py:named_tracks GUARD_OFF dc786800": {
     "killed_by": "tests/debug_collect.py",
     "old": "    if not p.nzone_active:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=5."
   },
+  "custom_components/heatpump_optimizer/zone_solver.py:schedule_targets RETURN_DEL 29299458": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return {name: value for name, value in targets.items() if value is not None}",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/zone_solver.py:stored_heat_kwh RETURN_DEL 5da28076": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return total",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/zone_solver.py:ua_mean GUARD_OFF 1b580db5": {
     "killed_by": "tests/debug_collect.py",
     "old": "    if not isinstance(target, tuple):",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=5."
+  },
+  "custom_components/heatpump_optimizer/zone_solver.py:zone_state RETURN_DEL ba6e8525": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return air_c, [state.slab_temperature] * len(air_c)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   }
 }
