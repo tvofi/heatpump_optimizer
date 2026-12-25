@@ -70,3 +70,4 @@
 19:54:57 KILLED custom_components/heatpump_optimizer/dhw_start.py:91 GUARD_OFF by tests/features.py (845s): D16-s1-02: a space step with no Heating option writes the tank set-point at tank 20 + hysteresis 5 = 25, below the gate value
 19:56:53 harmless comment under tests/features_actuation.py: LIVES 148s
 19:58:50 harmless comment under tests/boost_drift_replay.py: LIVES 297s
+20:02:07 1 site(s) not killed by the first drivers; the rest of the table's drivers follow

@@ -5,19 +5,26 @@
    "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._update_current_state BOOLOP d105971b",
    "new": "if solved_at is not None or not_ahead(solved_at, now) is now:",
    "passed": [
+    "tests/assistant.py",
     "tests/block_duty.py",
     "tests/boost_drift_replay.py",
+    "tests/boost_duration.py",
     "tests/config_flow_steps.py",
+    "tests/debug_collect.py",
     "tests/features.py",
     "tests/features_actuation.py",
+    "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_model.py",
+    "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/manual_plan.py",
-    "tests/solar_alignment.py"
+    "tests/plan_view.py",
+    "tests/solar_alignment.py",
+    "tests/wood_advisor.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -28,21 +35,14 @@
    "table_says": "undecided",
    "not_run": [
     "tests/arch_score_head.py",
-    "tests/assistant.py",
-    "tests/boost_duration.py",
     "tests/class_ratchet.py",
     "tests/cycle_lane.py",
-    "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/env_drift.py",
-    "tests/features_cycle.py",
-    "tests/features_plan.py",
     "tests/harness_headers.py",
-    "tests/plan_view.py",
     "tests/structure.py",
-    "tests/typing_ruler.py",
-    "tests/wood_advisor.py"
+    "tests/typing_ruler.py"
    ]
   }
  ],
