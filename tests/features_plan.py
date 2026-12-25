@@ -10538,7 +10538,7 @@ def _np_late(landed, solving, mode="auto"):
     co._mode, gate.landed, gate.solving = mode, landed, solving
     real, _np_gate._LOGGER = _np_gate._LOGGER, SimpleNamespace(warning=lambda msg, *a: said.append(msg % a))
     try:
-        _asyncio.run(_np_gate.async_warn_unplanned(co, 30.0, _NP_NOW))
+        _asyncio.run(_np_gate.async_warn_unplanned(gate, lambda: co.mode, 30.0, _NP_NOW))
     finally:
         _np_gate._LOGGER = real
     return said

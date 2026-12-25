@@ -18764,7 +18764,8 @@ R.check(
 # The class barrier: every on_unload registration in the package hands HA a
 # callback that returns None, or an unsubscribe factory's result.
 _R11UL_HA_UNSUB = {"async_listen_once", "add_update_listener", "async_add_listener",
-                   "async_track_time_interval", "async_track_state_change_event"}
+                   "async_track_time_interval", "async_track_state_change_event",
+                   "async_call_later"}  # Home Assistant's own, each -> CALLBACK_TYPE
 _R11UL_MIN_SITES = 10  # measured: 12 sites on this tree
 
 
@@ -49588,6 +49589,9 @@ _R10_LOG_ALLOWED_BY_REASON = {
         # R11 D14-s2-03: a fit that raises ends the experiment in the same
         # call (phase done, a refusal published), so it logs once per night armed.
         ("sysid.py", "_finish"): 1,
+        # v11.1.1: one timer per start, armed by the light first refresh and
+        # cancelled at unload; it fires once, and only where no plan is out.
+        ("solve_gate.py", "async_warn_unplanned"): 1,
         # R11-OWNER-COOLING-GUARD: the warning raises ``ISSUE_COOLING`` and
         # sets ``cooling_asked`` in the same call; it logs again only after
         # the mode has left cooling and the flag cleared.
@@ -50874,8 +50878,10 @@ def _ffz_stmt(text, name):
 _FFZ_PLANTS = (_FFZ_ROOT / _ffz.PLANTS).read_text()
 _FFZ_PLAN_PATH = "tests/features_plan.py"
 _FFZ_PLAN = (_FFZ_ROOT / _FFZ_PLAN_PATH).read_text()
+# Planted ahead of the last section: there it moves no section's measured home.
+_ffz_before, _ffz_last, _ffz_after = _FFZ_PLAN.rpartition("R.section(")
 _ffz_r_planted = _ffz.refusals(
-    _FFZ_SRC, _FFZ_MAN, {_FFZ_PLAN_PATH: _FFZ_PLAN + "\n\n" + _ffz_stmt(_FFZ_PLANTS, "_PaCoord")[2]},
+    _FFZ_SRC, _FFZ_MAN, {_FFZ_PLAN_PATH: _ffz_before + _ffz_stmt(_FFZ_PLANTS, "_PaCoord")[2] + "\n\n" + _ffz_last + _ffz_after},
     plants_source=_FFZ_PLANTS)
 _ffz_arb_first, _ffz_arb_last, _ = _ffz_stmt(_FFZ_PLAN, "_DsArb")
 _ffz_plan_lines = _FFZ_PLAN.splitlines(keepends=True)
