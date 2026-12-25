@@ -1,3 +1,5 @@
 1798205337 INIT r12-ciproxy-emitter-rows7-18e749c4-first
 1798205357 HB alive
 1798205845 INBOX acked through 1
+1798205852 DONE STOPPED: Replaced by rows8: published numbers are kept; end now.
+1798205856 CKPT STOP received from orchestrator: rows8 replaces this run; ending snapshot 9a7ec315aed7
