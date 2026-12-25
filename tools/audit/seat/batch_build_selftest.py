@@ -245,6 +245,9 @@ def successor_cases(lab: Lab, t) -> None:
       and not go("eold-p1", nxt, "handoff/x-eold-p1")[0])
     lab.verdict("verdict/78", f"Fix review: blocked {apart} class-open: x")
     t("discover: a recorded head judged later supersedes, related or not", go("eold", apart)[1].get(where, "").endswith("judged later by verdict/78"))
+    mine, other = (bb.Verdict(f"refs/heads/{r}", "", "eold", "merge", x, "", 5) for r, x in (("r1", old), ("r2", apart)))
+    t("discover: a verdict of the same second is not a later one", bb.successor(
+        lab.repo, group("R1-EOLD", "in-progress", apart), mine, [mine, other]) == ("", f"the roster records {apart[:12]} for R1-EOLD"))
     own = lab.head("r1-ebatch-tool", {"ebatch.txt": "1\n"})
     lab.merge_ok("ebatch-tool", own)
     more = lab.head("ebatch-tool-r2", {"ebatch.txt": "2\n"}, at=own)
