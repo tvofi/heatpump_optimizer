@@ -13,7 +13,7 @@ tests/frontend.py rc=0 seconds=0
 tests/layout.py rc=0 seconds=12
 tests/md_tables.mjs rc=0 seconds=0
 tests/assistant.py rc=0 seconds=3
-tests/boost_duration.py NOT RUN
+tests/boost_duration.py rc=0 seconds=0
 tests/debug_collect.py NOT RUN
 tests/deployment_shape.py NOT RUN
 tests/ha_contract.py NOT RUN
@@ -32,4 +32,5 @@ tests/frontend.py rc=0 seconds=0
 tests/layout.py rc=0 seconds=12
 tests/md_tables.mjs rc=0 seconds=0
 tests/assistant.py rc=0 seconds=3
+tests/boost_duration.py rc=0 seconds=0
 
