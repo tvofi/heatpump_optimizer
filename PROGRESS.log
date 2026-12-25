@@ -15,3 +15,4 @@
 1798158783 HB alive
 1798159389 HB alive
 1798159469 CKPT step derive-closures rc=0 snapshot 939e64f990db
+1798159478 CKPT step closures-check rc=0 snapshot ec6fcad80ccd
