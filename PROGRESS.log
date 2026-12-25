@@ -8,3 +8,4 @@
 1798175619 CKPT part 2 published and read back: ciproxy/job-d12-cycle-0b8e18b7-p2 VERDICT PASS; starting part 3 snapshot 9bfc3b987e22
 1798175627 CKPT part 3 running detached; waiting on done-p3 snapshot a195b1011796
 1798175917 HB alive
+1798176253 CKPT part 3 still running; waiting on done-p3 snapshot da2969d6eb6e
