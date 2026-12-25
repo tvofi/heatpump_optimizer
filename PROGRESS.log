@@ -1,3 +1,4 @@
 1798188067 INIT r12-fix-gov-merge-classes-r2
 1798188076 HB alive
 1798188354 CKPT read verdict and code; design: one git_reader in the gate, callers hand over none of their own snapshot 20a82b3dd1ab
+1798188682 HB alive
