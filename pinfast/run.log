@@ -54,3 +54,6 @@
 02:05:13 KILLED custom_components/heatpump_optimizer/external_heat.py:295 CMP_BOUND by tests/features_inputs.py (49s): wood provenance: account_provenance credits the coupling over an interval within one hour, the hour itself inside; an anchor at the same instant or past the hou
 02:05:30 tests/features_actuation.py: this box's own unchanged run is needed for custom_components/heatpump_optimizer/away.py:466 CLAMP_DROP
 02:05:39 KILLED custom_components/heatpump_optimizer/away.py:466 CLAMP_DROP by tests/features_actuation.py (103s): a return the plan cannot see, or that has passed, keeps one band; hot water returns with recovery
+02:07:12 unchanged tests/features_actuation.py: rc=0 failed=0 102s
+02:07:14 tests/features_model.py: this box's own unchanged run is needed for custom_components/heatpump_optimizer/coordinator.py:1296 GUARD_OFF
+02:07:21 KILLED custom_components/heatpump_optimizer/duty_switch.py:799 GUARD_OFF by tests/features_actuation.py (103s): a sweep night on a tank below its start temperature serves hot water on every pass: no level is held and no row kept, the passes are still the sweep's (the wind

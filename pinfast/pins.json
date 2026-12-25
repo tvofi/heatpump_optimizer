@@ -29,6 +29,11 @@
     "old": "    return minutes < bound - LEG_TOLERANCE_MINUTES",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/block_duty.py from rc=0 failed=0 to rc=1 failed=9."
   },
+  "custom_components/heatpump_optimizer/duty_switch.py:_kept_minutes GUARD_OFF 1a81ff19": {
+    "killed_by": "tests/features_actuation.py",
+    "old": "        if leg in (duty, \"idle\"):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2."
+  },
   "custom_components/heatpump_optimizer/external_heat.py:account_provenance CMP_BOUND a29447a8": {
     "killed_by": "tests/features_inputs.py",
     "old": "    if not 0.0 < dt_h <= max_sample_h:",
