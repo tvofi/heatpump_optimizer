@@ -553,6 +553,7 @@
    "anchor": "custom_components/heatpump_optimizer/optimizer.py:_lbfgsb_run BOOLOP 3aae828b",
    "new": "_scoped_minimize, batch_objective if jac or memo is not None else None, fun, x0, args=args, jac=jac, method=\"L-BFGS-B\", bounds=bounds,",
    "passed": [
+    "tests/features_actuation.py",
     "tests/features_dhw.py",
     "tests/features_model.py",
     "tests/guard_pins.py",
@@ -583,7 +584,6 @@
     "tests/edge.py",
     "tests/env_drift.py",
     "tests/features.py",
-    "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_inputs.py",
     "tests/features_plan.py",
@@ -604,7 +604,8 @@
    "new": "if False:",
    "passed": [],
    "crash": {
-    "tests/features_actuation.py": "TypeError: unsupported operand type(s) for -: 'float' and 'NoneType'"
+    "tests/features_actuation.py": "TypeError: unsupported operand type(s) for -: 'float' and 'NoneType'",
+    "tests/features_model.py": "TypeError: unsupported operand type(s) for -: 'float' and 'NoneType'"
    },
    "timed_out": [],
    "cannot_judge": [
@@ -629,7 +630,6 @@
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
