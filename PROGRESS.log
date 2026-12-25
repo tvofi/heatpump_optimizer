@@ -31,3 +31,4 @@
 1798193367 CKPT job 1 published (0660d96b, read back). starting job 2 closures snapshot d535de406154
 1798193374 CKPT job 2 closures: derive started detached snapshot adc7b952fbf7
 1798193466 HB alive
+1798193644 CKPT job 2 derive running: recording in progress snapshot a6cd6057dac0
