@@ -1,4 +1,3 @@
-VERDICT: INCOMPLETE
 
 head=45ac0e077e73bd0add8dd58543e7636a575f5288
 target=refs/heads/ciproxy/batchc-45ac0e07-record14
@@ -29,3 +28,4 @@ Failing output (FAIL lines with 3 after; last 40 lines of each failing log, as q
     | FAIL: plan payload /tmp/plandata-456ec4289a59.json not found -- run tests/plan_view.py first
     last 40 lines:
     | FAIL: plan payload /tmp/plandata-456ec4289a59.json not found -- run tests/plan_view.py first
+VERDICT: INCOMPLETE (stopped 2026-12-25T06:32:53Z: Batch C is merged. Publish what you have, then claim the next job from the queue.)
