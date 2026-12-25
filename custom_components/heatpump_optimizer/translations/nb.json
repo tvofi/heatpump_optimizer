@@ -1116,7 +1116,8 @@
               "mixing_valve_target": "Romtemperatur shuntkretsen holder",
               "mixing_valve_target_entity": "Sensor for ventilens mål",
               "mixing_valve_write_entity": "Ventilens styringsentitet",
-              "mixing_valve_write_target_kind": "Hva styringsentiteten forventer"
+              "mixing_valve_write_target_kind": "Hva styringsentiteten forventer",
+              "valve_outlet_temp_entity": "Temperatur etter shuntventilen (valgfritt)"
             },
             "data_description": {
               "flow_curve_cop_enabled": "Av som standard. For et system uten shuntventil, der pumpen mater radiatorene eller gulvslyngene direkte. Når den er på, tar planer og kostnader hensyn til at pumpen jobber hardere for å lage varmere vann: turtemperaturen hentes fra modellens egen værkurve, pluss avviket lært fra sensoren for turvanntemperatur hvis du har en. Med den sensoren vurderer effektivitetsovervåkingen også pumpen ved en felles vanntemperatur, slik at en varmere tur ikke meldes som en kompressor som svikter, og den hopper over alle intervaller der sensoren ikke har en fersk måling, så mens sensoren er utilgjengelig vurderer overvåkingen ikke romoppvarming i det hele tatt. Det lærte avviket kan senke turen høyst 15 K under modellens kurve og heve den høyst til en tur på 75 °C. Ikke tilgjengelig med en shuntventil, hvis tanktemperatur allerede bestemmer prisen.",
@@ -1124,7 +1125,8 @@
               "mixing_valve_target": "Dette er innelufttemperaturen shuntkretsen holder, ikke en vanntemperatur: skriv aldri inn en turtemperatur her. La stå på 0 for å bruke toppen av komfortbåndet ditt, som er den anbefalte innstillingen: bygningen lades først uten effektivitetstap, og tanken tar bare overskuddet.",
               "mixing_valve_target_entity": "Valgfritt. Leser ventilens mål i stedet for å bruke den faste verdien ovenfor.",
               "mixing_valve_write_entity": "Påkrevd for \"Styrt av optimalisereren\": number- eller climate-entiteten ventilens regulator eksponerer. Optimalisereren skriver sitt anbefalte mål dit etter hver planleggingssyklus, og bare når svaret endres.",
-              "mixing_valve_write_target_kind": "\"Innetemperatur\" er riktig for et rom-/termostatsettpunkt, og er det som alltid har vært skrevet — den trygge standarden. \"Turtemperatur\" er for en ventil eller varmepumperegulator der settpunktet er en vanntemperatur: optimalisereren utleder den fra samme turkurve den allerede bruker for en enkel ventil. Velg bare \"Turtemperatur\" når du har bekreftet at entiteten forventer en vanntemperatur — rettet mot et turvannssettpunkt ville \"Innetemperatur\" gitt omtrent 21 °C som kommando til en enhet som forventer 35-45 °C og gitt huset kraftig underoppvarming."
+              "mixing_valve_write_target_kind": "\"Innetemperatur\" er riktig for et rom-/termostatsettpunkt, og er det som alltid har vært skrevet — den trygge standarden. \"Turtemperatur\" er for en ventil eller varmepumperegulator der settpunktet er en vanntemperatur: optimalisereren utleder den fra samme turkurve den allerede bruker for en enkel ventil. Velg bare \"Turtemperatur\" når du har bekreftet at entiteten forventer en vanntemperatur — rettet mot et turvannssettpunkt ville \"Innetemperatur\" gitt omtrent 21 °C som kommando til en enhet som forventer 35-45 °C og gitt huset kraftig underoppvarming.",
+              "valve_outlet_temp_entity": "Temperaturen på vannet som forlater shuntventilen mot varmeavgiverne. Sammen med tanksensoren og varmepumpens varme eller effekt viser den hvor mye varme radiatorene eller gulvslyngene dine faktisk tar ut, slik at planen kan holde tanken varm nok når en etasje er kald. I et hus med to etasjer må du også svare på begge spørsmålene om oppvarming på siden Bygningstype og varmeavgivere; uten dem endres ingenting."
             }
           },
           "buffer": {

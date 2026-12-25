@@ -197,6 +197,8 @@ custom_components/heatpump_optimizer/
 │   # Plumbing and layout
 ├── mixing_valve.py       # The valve that lets a buffer tank actually store heat
 ├── valve_store.py        # The store behind the valve: circuit draw, charge, a priced source's lift
+├── emitters.py           # What the emitters behind a valve take: the nameplate's figure, the house's own, the houses that stay
+├── emitter_evidence.py   # How far the house's tank has moved that figure: the draw, the two conditions, the store shape
 ├── topology.py           # One description of the configured system, shared by
 │                         #   every picture of it
 ├── setup_slots.py        # Every optional entity role a setup picture may show:
