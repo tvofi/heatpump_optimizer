@@ -169,9 +169,19 @@
     "old": "        return tuple(house * g.ua_share / shares for g in self.zone_groups)",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/zone_solver.py:_exchange_kw RETURN_DEL 5e417a81": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return gained",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/zone_solver.py:named_tracks GUARD_OFF dc786800": {
     "killed_by": "tests/debug_collect.py",
     "old": "    if not p.nzone_active:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=5."
+  },
+  "custom_components/heatpump_optimizer/zone_solver.py:shortfall_kw RETURN_DEL 5c5e2a63": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return short",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   }
 }
