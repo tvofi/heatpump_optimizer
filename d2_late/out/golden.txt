@@ -1,0 +1,4 @@
+features_cycle here rc=0
+features_cycle other rc=0
+env_drift rc=0
+  values (reported, never failed): 56 fixture(s), 35919 leaf/leaves differ from the committed files in value alone.
