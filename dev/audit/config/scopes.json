@@ -429,6 +429,7 @@
      "files": [
       "tools/audit/seat/{p,q,r,s,t,u,v,w,x,y,z}*",
       "tools/audit/*",
+      "tests/fi*",
       "tools/{ci,coverage,devices,merge,replay,site}/**"
      ],
      "steps": [
@@ -455,7 +456,7 @@
    "s8": [
     {
      "files": [
-      "tests/{a,b,c,d,fi,fr,m,r}*",
+      "tests/{a,b,c,d,fr,m,r}*",
       "tests/features_i*"
      ],
      "steps": [
