@@ -7,7 +7,7 @@ state=partial
 written=16
 survivors=0
 
-26 site(s): 17 killed, 9 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 8 min on 4 workers.
+26 site(s): 17 killed, 9 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 12 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/fuse_advisor.py:43 BOOLOP -- killed by tests/guard_pins.py: R11-SEAM-cycle-reporting-p2 ceee2440 failed what-if on a fresh fuse advisor records the error; R11-SEAM-cycle-reporting-p2 341d807c 0.05 K s
 pinned   custom_components/heatpump_optimizer/fuse_advisor.py:43 GUARD_OFF -- killed by tests/features_cycle.py: the fuse advisor's fourteen cases: verdict, instant and caps asked
@@ -26,15 +26,15 @@ pinned   custom_components/heatpump_optimizer/solve_pipeline.py:130 RETURN_DEL -
 pinned   custom_components/heatpump_optimizer/solve_pipeline.py:132 GUARD_OFF -- killed by tests/features_cycle.py: a solve the stop killed answers shutdown and counts no failure
 pinned   custom_components/heatpump_optimizer/solve_pipeline.py:142 BOOLOP -- killed by tests/debug_collect.py: see the driver's own summary
 pinned   custom_components/heatpump_optimizer/solve_record.py:86 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
-OPEN custom_components/heatpump_optimizer/solve_pipeline.py:22 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 20 
-OPEN custom_components/heatpump_optimizer/solve_pipeline.py:124 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 28 
-OPEN custom_components/heatpump_optimizer/solve_pipeline.py:138 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 28 
-OPEN custom_components/heatpump_optimizer/solve_pipeline.py:142 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 28 
-OPEN custom_components/heatpump_optimizer/solve_pipeline.py:163 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 28 
-OPEN custom_components/heatpump_optimizer/solve_pipeline.py:166 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 28 
+OPEN custom_components/heatpump_optimizer/solve_pipeline.py:22 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 18 
+OPEN custom_components/heatpump_optimizer/solve_pipeline.py:124 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 26 
+OPEN custom_components/heatpump_optimizer/solve_pipeline.py:138 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 26 
+OPEN custom_components/heatpump_optimizer/solve_pipeline.py:142 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 26 
+OPEN custom_components/heatpump_optimizer/solve_pipeline.py:163 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 27 
+OPEN custom_components/heatpump_optimizer/solve_pipeline.py:166 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 27 
 OPEN custom_components/heatpump_optimizer/solve_pipeline.py:169 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 28 
 OPEN custom_components/heatpump_optimizer/solve_record.py:18 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 20 
 OPEN custom_components/heatpump_optimizer/solve_record.py:86 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 27 
 
-still running: base tests/features.py for 4 min; null tests/features.py for 4 min; custom_components/heatpump_optimizer/solve_pipeline.py:22 GUARD_OFF tests/config_flow_steps.py for 0 min; custom_components/heatpump_optimizer/solve_pipeline.py:124 GUARD_OFF tests/config_flow_steps.py for 0 min
+still running: base tests/features.py for 8 min; null tests/features.py for 8 min; custom_components/heatpump_optimizer/solve_pipeline.py:166 GUARD_OFF tests/features_inputs.py for 1 min; custom_components/heatpump_optimizer/solve_pipeline.py:163 GUARD_OFF tests/features_inputs.py for 1 min
 VERDICT: INCOMPLETE

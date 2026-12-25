@@ -8,7 +8,9 @@
     "tests/assistant.py",
     "tests/block_duty.py",
     "tests/boost_duration.py",
+    "tests/config_flow_steps.py",
     "tests/debug_collect.py",
+    "tests/features_inputs.py",
     "tests/guard_pins.py",
     "tests/manual_plan.py",
     "tests/plan_view.py",
@@ -26,7 +28,6 @@
     "tests/arch_score_head.py",
     "tests/boost_drift_replay.py",
     "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
     "tests/cycle_lane.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
@@ -35,7 +36,6 @@
     "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_dhw.py",
-    "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
@@ -50,7 +50,9 @@
    "anchor": "custom_components/heatpump_optimizer/solve_pipeline.py:SolvePipeline.run_solve GUARD_OFF 5d80e416",
    "new": "if False:",
    "passed": [
-    "tests/debug_collect.py"
+    "tests/config_flow_steps.py",
+    "tests/debug_collect.py",
+    "tests/features_inputs.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -66,7 +68,6 @@
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
     "tests/cycle_lane.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
@@ -75,7 +76,6 @@
     "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_dhw.py",
-    "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
@@ -95,7 +95,9 @@
    "anchor": "custom_components/heatpump_optimizer/solve_pipeline.py:SolvePipeline.run_solve GUARD_OFF 396efd8b",
    "new": "if False:",
    "passed": [
-    "tests/debug_collect.py"
+    "tests/config_flow_steps.py",
+    "tests/debug_collect.py",
+    "tests/features_inputs.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -111,7 +113,6 @@
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
     "tests/cycle_lane.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
@@ -120,7 +121,6 @@
     "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_dhw.py",
-    "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
@@ -140,7 +140,9 @@
    "anchor": "custom_components/heatpump_optimizer/solve_pipeline.py:SolvePipeline.run_solve GUARD_OFF e7d87e61",
    "new": "if False:",
    "passed": [
-    "tests/debug_collect.py"
+    "tests/config_flow_steps.py",
+    "tests/debug_collect.py",
+    "tests/features_inputs.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -156,7 +158,6 @@
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
     "tests/cycle_lane.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
@@ -165,7 +166,6 @@
     "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_dhw.py",
-    "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
@@ -185,6 +185,7 @@
    "anchor": "custom_components/heatpump_optimizer/solve_pipeline.py:SolvePipeline._plan_and_commit GUARD_OFF 1a0799c1",
    "new": "if False:",
    "passed": [
+    "tests/config_flow_steps.py",
     "tests/debug_collect.py"
    ],
    "crash": {},
@@ -201,7 +202,6 @@
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
     "tests/cycle_lane.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
@@ -230,6 +230,7 @@
    "anchor": "custom_components/heatpump_optimizer/solve_pipeline.py:SolvePipeline._plan_and_commit GUARD_OFF 63c88fe5",
    "new": "if False:",
    "passed": [
+    "tests/config_flow_steps.py",
     "tests/debug_collect.py"
    ],
    "crash": {},
@@ -246,7 +247,6 @@
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
     "tests/cycle_lane.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
