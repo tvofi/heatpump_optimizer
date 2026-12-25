@@ -3,3 +3,4 @@
 1798157903 CKPT setup: checkout of head 2d960d09 and nightly floor run next snapshot 861160f11f05
 1798158114 CKPT floor venv installed (HA 2025.6.0); starting nightly_ha_local floor run detached snapshot 148c341a32a7
 1798158507 HB alive
+1798158955 CKPT floor run in progress: driver at hb stage snapshot bf5d842389ce
