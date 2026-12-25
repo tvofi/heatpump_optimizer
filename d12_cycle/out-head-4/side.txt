@@ -1,0 +1,7 @@
+cores 4 x86_64 head 3a502952b83f7215fb96ee33d5c8cb6eb4febf8e part 4 of 6 tool c9962d4ff56a7f8963b242a51b69284ec687eaad
+TRIAL CLEAN [{'plant': 'head', 'row': '37 no_valve/zones=False/wood=False/dhw=separate/buffer=large/valve=True, limit 55, winter_cold', 'variant': 0, 'by': 'head', 'held_at_h': 162.0, 'over_the_pump_kwh': 0.0, 'found': 0, 'cpu': 12.7, 'number': 23.138, 'miss': 0.0, 'bill': 14.83, 'kwh': 23.9, 'water': 0.0, 'cold': 0.0, 'hot': 0.0, 'starts': 1, 'ends': {'room': 20.49, 'slab': 27.35, 'upper': 20.49, 'lower': 20.49, 'store': 58.82}, 'apart': 0.01}]
+trial done, 16 s
+again: 128 s
+nolimit: 147 s
+bits: 210 s
+cold houses: 1074 s
