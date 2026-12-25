@@ -84,3 +84,4 @@
 1798240221 HB waits for done-zentities
 1798240492 HB waits for done-zentities
 1798240623 HB waits for done-zentities
+1798240862 HB DONE 3b9ffbc5b0c51ccdf1844baa14565500b3113419 handoff/r12-simplify-p06 on P07 01919f1c4f, body 2495dc767f. 27 of 512 fits over 10 % wrong (bar 27). RULING WANTED: the outdoor term (a3 15, 17) stays, since all three terms out read 28 of 512 with a lower mean error (9.06 against 9.20 %). Also kept: the 2 h settlement floor (a3 348), without it a 100 to 120 min gap books no energy. For R12-CLASS-CLOSE-PRODUCT: DrawRange.learned_max_kw holds a third copy of the ahead-of-the-clock test. Red on this box and on the base alike: the cost budget of two winter scenarios in tests/stress.py
