@@ -159,6 +159,26 @@
     "old": "    if config.pv_enabled:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=2."
   },
+  "custom_components/heatpump_optimizer/learner_progress.py:_colder CMP_BOUND c96fe348": {
+    "killed_by": "tests/features_model.py",
+    "old": "    return \"colder\" if zone - state.outdoor_temperature < HOUSE_LOSS_MIN_DELTA else None",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return \"colder\" if zone - state.outdoor_temperature <= HOUSE_LOSS_MIN_DELTA else None`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
+  "custom_components/heatpump_optimizer/learner_progress.py:_colder RETURN_DEL c96fe348": {
+    "killed_by": "tests/features_model.py",
+    "old": "    return \"colder\" if zone - state.outdoor_temperature < HOUSE_LOSS_MIN_DELTA else None",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
+  "custom_components/heatpump_optimizer/learner_progress.py:_loss_wait RETURN_DEL 5b760de4": {
+    "killed_by": "tests/features_model.py",
+    "old": "    return _colder(state, zone) or (\"darker\" if is_sunlit_interval(state.solar_radiation) else None)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
+  "custom_components/heatpump_optimizer/learner_progress.py:learner_progress_view CMP_BOUND 02428a5e": {
+    "killed_by": "tests/features_model.py",
+    "old": "            lambda n: n >= SOLAR_APERTURE_MIN_SAMPLES, solar_aperture_walked,",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`lambda n: n > SOLAR_APERTURE_MIN_SAMPLES, solar_aperture_walked,`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
   "custom_components/heatpump_optimizer/legionella.py:LegionellaGuard._drive_switch GUARD_OFF 3f0d0687": {
     "killed_by": "tests/features_dhw.py",
     "old": "        if (switch.dump(), self.switch_latched) != self._switch_saved:",
@@ -193,6 +213,11 @@
     "killed_by": "tests/features_actuation.py",
     "old": "    if landed and restored is not None:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/published_plan.py:plan_horizon GUARD_OFF 4b2952b8": {
+    "killed_by": "tests/features_model.py",
+    "old": "    if \"heat_source_price\" in source_field:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
   },
   "custom_components/heatpump_optimizer/published_plan.py:plan_horizon GUARD_OFF 73214d0d": {
     "killed_by": "tests/guard_pins.py",

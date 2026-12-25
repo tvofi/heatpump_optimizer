@@ -116,3 +116,9 @@
 08:09:41 harmless comment under tests/features_surface.py: LIVES 110s
 08:09:41 KILLED custom_components/heatpump_optimizer/fabric_learning.py:167 GUARD_OFF by tests/features_surface.py (101s): two floors stated as two groups that report calling learn the lower floor's own ratio to 0.06, off by 1.15 and right
 08:09:41 KILLED custom_components/heatpump_optimizer/fabric_learning.py:598 GUARD_OFF by tests/features_surface.py (115s): fabric: the re-anchor is None below its gate, zeroes evidence a later basis voids, and resets with the count
+08:12:45 harmless comment under tests/features_model.py: LIVES 171s
+08:12:45 KILLED custom_components/heatpump_optimizer/learner_progress.py:263 CMP_BOUND by tests/features_model.py (152s): a group exactly at the least difference to outdoors is warm enough, and the aperture has its count at the last of 30 samples and not one before
+08:12:45 KILLED custom_components/heatpump_optimizer/learner_progress.py:263 RETURN_DEL by tests/features_model.py (153s): each group with a ratio has its own row: its count, frozen by what holds it back, waiting where it is cold; the lower floor is off
+08:12:45 KILLED custom_components/heatpump_optimizer/learner_progress.py:268 RETURN_DEL by tests/features_model.py (162s): each group with a ratio has its own row: its count, frozen by what holds it back, waiting where it is cold; the lower floor is off
+08:12:45 KILLED custom_components/heatpump_optimizer/learner_progress.py:325 CMP_BOUND by tests/features_model.py (160s): a group exactly at the least difference to outdoors is warm enough, and the aperture has its count at the last of 30 samples and not one before
+08:12:45 KILLED custom_components/heatpump_optimizer/published_plan.py:135 GUARD_OFF by tests/features_model.py (28s): hybrid sensor and plan chart price a step's pump heat at one COP, so they name the same cheaper source on a step where the derate flips it (step 0) and on an of
