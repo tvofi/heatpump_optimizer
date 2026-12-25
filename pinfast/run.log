@@ -31,3 +31,7 @@
 02:00:45 PASS no working copy is left behind 
 02:00:45 SELF-TEST PASS
 02:00:49 borrowed from ciproxy/pinfast-bases-5ea352d5: 28 drivers timed or traced, 10 unchanged runs, 28 harmless runs
+02:01:06 22 site(s), 36 drivers, 23 of them traced first; 4 workers; harmless edit at custom_components/heatpump_optimizer/accuracy.py:66
+02:01:06 unchanged tests/open_meteo.py: rc=0 failed=0 0s
+02:01:06 KILLED custom_components/heatpump_optimizer/open_meteo.py:203 CMP_BOUND by tests/open_meteo.py (0s): parses an hourly block; times are timezone aware UTC
+02:01:06 KILLED custom_components/heatpump_optimizer/open_meteo.py:203 CMP_BOUND by tests/open_meteo.py (0s): a boolean sample is no irradiance (D1-s3-84); null: numeric text and numbers are kept, a null and NaN are not, and the plausible maximum is the last value kept
