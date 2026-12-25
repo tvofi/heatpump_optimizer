@@ -3,3 +3,4 @@
 1798188157 CKPT read the diff; self-tests running
 1798188258 CKPT diff read; harness location running snapshot ce562d1fa7d5
 1798188717 HB alive
+1798188924 CKPT finder harnesses at both ends done; mutants running snapshot 806e2e64ef6b
