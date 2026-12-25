@@ -1,4 +1,4 @@
-VERDICT: INCOMPLETE
+VERDICT: FAIL
 head=ded178cfbf4693fe8a5efe4aa1b6f86ba8e72397
 target=4a44a6f34277cbe03b5208247b718418bf136c6e
 main=771c3df73733c612609bb6238f1ded5aebdfcc47
@@ -15,7 +15,7 @@ manual_plan rc=0 seconds=21
 guard_pins rc=0 seconds=21
 entities rc=1 seconds=1815
 features rc=1 seconds=1015
-structure NOT RUN
+structure rc=1 seconds=262
 --- FAIL/ERROR/Traceback lines, with 3 lines after ---
 features_dhw: 103:Traceback (most recent call last):
 features_dhw: 104-  File "/home/user/heatpump_optimizer/tests/features_dhw.py", line 1136, in <module>
@@ -275,3 +275,17 @@ features: 6772:Traceback (most recent call last):
 features: 6773-  File "/home/user/heatpump_optimizer/tests/features.py", line 84298, in <module>
 features: 6774-    _ec_hot = _ec_fire(22.0)
 features: 6775-  File "/home/user/heatpump_optimizer/tests/features.py", line 84264, in _ec_fire
+structure: 296:FAIL class_excess_loc 15561 > 15430 (+131)
+structure: 297-  ok   const_modules_over_50 4 <= 4
+structure: 298-  ok   coordinator_attrs 129 <= 129
+structure: 299-  ok   coordinator_multiassigned_attrs 96 <= 96
+structure: --
+structure: 306:FAIL functions_cc_over_15 27 > 24 (+3)
+structure: 307-  ok   functions_cc_over_25 6 <= 6
+structure: 308-  ok   import_cycle_modules 0 <= 0
+structure: 309-  ok   in_function_copies 0 <= 0
+structure: --
+structure: 316:FAIL module_excess_loc 20374 > 19923 (+451)
+structure: 317-  ok   name_kept_members 35 <= 35
+structure: 318-  ok   seam_cut_total 402 <= 402
+structure: 319-  ok   unloaded_package_imports 0 <= 0
