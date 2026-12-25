@@ -114,7 +114,7 @@ expected scripts:
 106-Show-the-head-readiness-table-answering-its-own-fixtures rc=0 seconds=0
 107-Show-the-carry-check-and-the-queue-pre-flight-refusing-their-own-fixtu rc=0 seconds=0
 108-Show-the-train-launcher-refusing-its-own-fixtures rc=0 seconds=36
-109-Show-the-figure-check-refusing-its-own-fixtures NOT RUN YET
+109-Show-the-figure-check-refusing-its-own-fixtures rc=0 seconds=0
 110-Show-the-figure-census-pinning-its-counting-rule NOT RUN YET
 111-Show-the-pin-rule-refusing-every-probe-and-admitting-its-controls NOT RUN YET
 112-Show-the-GitHub-REST-client-tools-ci-ghapi-py-refusing-its-own-fixture NOT RUN YET
