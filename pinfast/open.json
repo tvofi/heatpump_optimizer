@@ -55,10 +55,13 @@
    "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:cap_round RETURN_DEL 88a6bb74",
    "new": "pass",
    "passed": [
+    "tests/features_surface.py",
     "tests/typing_ruler.py"
    ],
    "crash": {
-    "tests/features_model.py": "AttributeError: 'NoneType' object has no attribute 'status'"
+    "tests/features_model.py": "AttributeError: 'NoneType' object has no attribute 'status'",
+    "tests/features_inputs.py": "AttributeError: 'NoneType' object has no attribute 'status'",
+    "tests/features_dhw.py": "AttributeError: 'NoneType' object has no attribute 'status'"
    },
    "timed_out": [],
    "cannot_judge": [
@@ -84,10 +87,7 @@
     "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
-    "tests/features_dhw.py",
-    "tests/features_inputs.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/harness_headers.py",
@@ -108,6 +108,7 @@
    "passed": [
     "tests/features_dhw.py",
     "tests/features_model.py",
+    "tests/features_surface.py",
     "tests/guard_pins.py"
    ],
    "crash": {},
@@ -137,7 +138,6 @@
     "tests/features_cycle.py",
     "tests/features_inputs.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
     "tests/manual_plan.py",
@@ -156,7 +156,8 @@
    "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:off_after_charges CMP_BOUND 96910369",
    "new": "served = np.flatnonzero(np.asarray(charges) >= 1e-6)",
    "passed": [
-    "tests/features_dhw.py"
+    "tests/features_dhw.py",
+    "tests/features_model.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -184,7 +185,6 @@
     "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",

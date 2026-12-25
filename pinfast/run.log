@@ -118,3 +118,5 @@
 05:54:08 harmless comment under tests/features_model.py: LIVES 114s
 05:54:08 KILLED custom_components/heatpump_optimizer/batchmath.py:76 CLAMP_DROP by tests/features_model.py (125s): a rounded corner is the hinge outside its width, w/8 above it at the bound, its slope continuous; width 0 is the hinge bit for bit
 05:54:09 crash only custom_components/heatpump_optimizer/dhw_charges.py:394 RETURN_DEL under tests/features_model.py: AttributeError: 'NoneType' object has no attribute 'status'
+05:55:18 crash only custom_components/heatpump_optimizer/dhw_charges.py:394 RETURN_DEL under tests/features_inputs.py: AttributeError: 'NoneType' object has no attribute 'status'
+05:55:23 crash only custom_components/heatpump_optimizer/dhw_charges.py:394 RETURN_DEL under tests/features_dhw.py: AttributeError: 'NoneType' object has no attribute 'status'
