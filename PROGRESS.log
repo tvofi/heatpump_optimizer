@@ -175,3 +175,4 @@
 1798226139 CKPT selftest step code-scanning-alert-lister rc=0 snapshot 3ec4a737a5b1
 1798226146 CKPT selftest step ruleset-cut-over-instrument rc=0 snapshot 89cfa54cea91
 1798226153 CKPT selftest step sweep-driver rc=0 snapshot 905895c3d693
+1798226260 CKPT selftest step gantt-and-verdict-audit rc=0 snapshot dd4d87bf424c
