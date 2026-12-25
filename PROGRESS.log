@@ -2,3 +2,4 @@
 1798169601 CKPT setup: comms init, starting brief setup snapshot fcf1e84263dd
 1798169636 HB alive
 1798169799 CKPT setup done: harness checked out at 3a9e9e6 snapshot aa905f0e7ecd
+1798169817 CKPT solver run launched detached (part 0/5, 580 combi rows) snapshot be068d14132f
