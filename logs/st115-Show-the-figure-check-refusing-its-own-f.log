@@ -1,0 +1,24 @@
+  ok   the #715 enumerator's `--arg` is refused (got 1 error(s))
+  ok   and the refusal names the flag, not merely the line
+  ok   a `gh` subcommand that does not exist is refused (got 1)
+  ok   and by the subcommand arm, not the flag arm
+  ok   a script path that is not in the tree is refused
+  ok   a body whose figure commands all resolve is silent (null control; got 0)
+  ok   and it did not go silent by examining nothing
+  ok   backticked prose is not read as a command (got 0)
+  ok   a placeholder or an unknown program is reported unverified, not refused
+  ok   a body with no `## Figures` section is not this check's refusal
+  ok   a pipeline splits into its simple commands
+  ok   a pipe inside quotes does not split
+  ok   a quoted word is marked quoted
+  ok   a command substitution stays one word
+  ok   a heading inside a fence does not end the section early
+  ok   `gh` is runnable, so the flag inventory is real (gh version 2.89.0 (2026-03-26))
+  ok   the derived `gh api` inventory has --jq and --paginate and no --arg
+  ok   a `gh` shell alias really does run under `--help` (null control; without this the containment assertion is vacuous)
+  ok   and this check does not expand it: the word resolves to nothing and the alias does not run
+  ok   an existing file reached by `..` from outside the repository is not reported in the tree
+  ok   and a path that stays inside it still resolves (null control; the verdict above is the containment arm, not the path shape)
+  ok   past the `gh --help` spawn budget a command is unverified, not refused and not silently accepted
+
+22 passed, 0 failed

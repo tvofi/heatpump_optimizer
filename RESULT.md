@@ -4,7 +4,7 @@ VERDICT: INCOMPLETE
 
 head=c93f434dcd28eb1648255c480ecb4f4058f163a7
 main=88b4b39842505cf7c2b084d1c38ee3a5de9623ee
-ran=119 planned=147
+ran=120 planned=147
 
 ## Commands (name rc seconds)
 class_ratchet rc=0 seconds=66
@@ -126,7 +126,7 @@ st111-Show-the-merge-train-refusing-its-own-fi rc=0 seconds=77
 st112-Show-the-head-readiness-table-answering rc=0 seconds=0
 st113-Show-the-carry-check-and-the-queue-pre-f rc=0 seconds=1
 st114-Show-the-train-launcher-refusing-its-own rc=0 seconds=35
-st115-Show-the-figure-check-refusing-its-own-f NOT RUN
+st115-Show-the-figure-check-refusing-its-own-f rc=0 seconds=1
 st116-Show-the-figure-census-pinning-its-count NOT RUN
 st117-Show-the-pin-rule-refusing-every-probe-a NOT RUN
 st118-Show-the-GitHub-REST-client-tools-ci-gha NOT RUN
