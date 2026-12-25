@@ -25,3 +25,4 @@
 1798231759 CKPT after selftest-scope: rc=0 snapshot 6e99a8ff08fb
 1798231813 CKPT after selftest-scope-mutants: rc=0 snapshot 5bdeabb0a3e0
 1798231821 CKPT after unread: rc=0 snapshot 0a891d84e451
+1798231855 HB waits for done-ci4921
