@@ -189,3 +189,4 @@
 1798226825 CKPT selftest step open-pr rc=0 snapshot 3232240da258
 1798226831 CKPT selftest step pr-args rc=0 snapshot 4fdc6fddd045
 1798226838 CKPT selftest step beatd rc=0 snapshot 8b2dfc69c8fa
+1798226845 CKPT selftest step update-pr rc=0 snapshot 1baf533796f6
