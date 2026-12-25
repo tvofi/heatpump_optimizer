@@ -6,3 +6,4 @@
 1798174980 HB alive
 1798175329 CKPT heartbeat: cycle.sh still running (detached) snapshot 7e794a8edb4e
 1798175608 HB alive
+1798175667 CKPT DONE: RESULT.md published to ciproxy/job-d12-cycle-0b8e18b7-p0, VERDICT PASS (rc 0), 15 of 16 houses complete, house 853 incomplete snapshot 64e256475818
