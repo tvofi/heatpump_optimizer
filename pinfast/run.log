@@ -54,3 +54,9 @@
 05:36:02 unchanged tests/typing_ruler.py: rc=0 failed=0 19s traced
 05:36:10 unchanged tests/features_actuation.py: rc=0 failed=0 60s traced
 05:36:41 unchanged tests/features_dhw.py: rc=0 failed=0 68s traced
+05:37:04 harmless comment under tests/guard_pins.py: LIVES 11s
+05:37:04 KILLED custom_components/heatpump_optimizer/dhw_charges.py:361 RETURN_DEL by tests/guard_pins.py (10s): R11-D3-PINS-solver deb28126 0.1 kW steps not logged active; R11-D3-PINS-solver 4e5a67b9 0.1 kW steps not planned heating hours; R11-D3-PINS-solver ed5e3ec5 0.1 
+05:37:04 KILLED custom_components/heatpump_optimizer/disinfection.py:243 GUARD_OFF by tests/guard_pins.py (11s): R12-SEAM-kernel-time disinfection release boundary
+05:37:04 KILLED custom_components/heatpump_optimizer/heat_price.py:39 CLAMP_DROP by tests/guard_pins.py (11s): R11-MUTPIN-optimizer a8295e2d zero buffer COP priced finitely
+05:37:13 KILLED custom_components/heatpump_optimizer/heat_price.py:60 CLAMP_DROP by tests/guard_pins.py (11s): R11-MUTPIN-optimizer ac159d7b 0.1 kW floor blocks are not planned hours; R11-MUTPIN-optimizer 24899d07 0.1 kW floor blocks are not pre-heat hours
+05:37:14 KILLED custom_components/heatpump_optimizer/lockstep.py:143 GUARD_OFF by tests/guard_pins.py (11s): R11-D3-PINS-solver runs side by side leave no thread behind
