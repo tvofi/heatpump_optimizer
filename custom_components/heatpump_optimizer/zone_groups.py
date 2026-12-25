@@ -40,8 +40,11 @@ _NOT_NEGATIVE = (
     "ua_share", "emitter_share", "solar_share", "exposure_factor", "slab_mass_kwh_per_k", "slab_transfer_kw_per_k",
 )
 _COMFORT = ("comfort_day_c", "comfort_night_c", "comfort_min_c", "comfort_max_c")
-#: What a ``from_house`` group never stores: the plant's and the house model's, read anew (``in_plant``, ``in_house``).
-_HOUSES_OWN = ("thermal_mass_kwh_per_k", "slab_mass_kwh_per_k", "slab_transfer_kw_per_k", "adjacency", "bypasses_valve")
+#: What a ``from_house`` group never stores: the house's, read anew (``in_plant``, ``in_house``, ``zone_solver.with_house_band``).
+_HOUSES_OWN = (
+    "thermal_mass_kwh_per_k", "slab_mass_kwh_per_k", "slab_transfer_kw_per_k", "adjacency", "bypasses_valve",
+    "comfort_min_c", "comfort_max_c",
+)
 
 
 def is_valid_group_id(value: object) -> bool:
@@ -80,9 +83,8 @@ class ZoneGroupSpec:
     fields are above 0 for a slab and 0 without one. A circuit that
     ``bypasses_valve`` drinks raw tank water; the entry's plumbing layout says which
     do whenever it is read (``in_plant``), whatever was stored. A comfort temperature of ``None`` is
-    the house's own (``zone_solver.with_house_band``). ``adjacency`` is
-    ``(peer group id, kW/K)``. ``from_house``: the masses, the slab and the
-    adjacency are the house's, split by ``in_house`` and never stored.
+    the house's own. ``adjacency`` is ``(peer group id, kW/K)``. ``from_house``:
+    ``_HOUSES_OWN`` are the house's and never stored, as in every group the zone editor saves.
     """
 
     group_id: str

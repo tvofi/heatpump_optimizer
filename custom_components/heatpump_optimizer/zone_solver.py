@@ -5,8 +5,8 @@ temperature (``zone_groups.ZoneGroupSpec``). ``own_figures`` states what those
 figures decide in one solve, after the rules of a mode, and ``zone_configs``
 reads them back as one configuration per group. A figure the group does not
 store is not in its entry, so it follows the house, whatever writes the
-house's figure later. ``with_house_band`` gives a group with a target and
-neither bound the house's margins about that target.
+house's figure later. ``with_house_band`` gives a zone the editor saved the
+house's margins about its own target.
 
 THE TABLE. ``zone_table`` states the house as rows, one per zone, and the cost,
 the stored heat and the reference thermostat run over the rows. The rows of a
@@ -71,12 +71,13 @@ class ZoneComfort:
     min_c: float | None = None
     max_c: float | None = None
     heated: bool = True
+    from_house: bool = False
 
 
 def zone_comforts(groups: Iterable[ZoneGroupSpec]) -> tuple[ZoneComfort, ...]:
     return tuple(ZoneComfort(
         g.group_id, g.rooms, g.comfort_day_c, g.comfort_night_c, g.comfort_min_c, g.comfort_max_c,
-        g.emitter_share > 0.0,
+        g.emitter_share > 0.0, g.from_house,
     ) for g in groups)
 
 
@@ -84,13 +85,13 @@ def with_house_band(config: OptimizationConfig, zone: ZoneComfort) -> ZoneComfor
     """``zone`` with the band its own day target has in the house ``config`` states, before any mode.
 
     The house's own margins, moved to the target, which holds the night too
-    where the zone has no night figure. A zone that states a bound, or no day
-    target, is returned as it is. One without an emitter may be as warm as the
+    where the zone has no night figure. A zone that is not ``from_house``, or has no
+    day target, is returned as it is. One without an emitter may be as warm as the
     house: its neighbours warm it whatever its target, so a lower ceiling has
     the plan let the heated rooms go cold to cool it.
     """
     day = zone.day_c
-    if day is None or zone.min_c is not None or zone.max_c is not None:
+    if day is None or not zone.from_house:
         return zone
     night = day if zone.night_c is None else zone.night_c
     below = max(0.0, config.comfort_temp_night - config.min_temp)

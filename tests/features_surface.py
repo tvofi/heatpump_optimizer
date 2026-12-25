@@ -11760,8 +11760,8 @@ R.check("a return inside the plan: each zone is set back until then, and has the
             gone[0][0] <= 16.0 and gone[0][2] <= 16.0 for gone in _ze_trip)
         and len({day[1][0] for day in _ze_trip}) > 2, str((_ze_trip, _ze_stay)))
 _ze_small = _ze_bands(_ze_saved_in(_ze_base, [_ze_za.ZoneAnswer("A", area_m2=1.0, loss_factor=0.5, day_c=17.0)]))[0]
-R.check("a heated zone of a share under one has its own target day and night and the ceiling of a heated zone; a comfort that names no emitter is a heated one's",
-        _ze_small[1:] == (17.0 + _ze_c.DEFAULT_MAX_TEMP - _ze_c.DEFAULT_COMFORT_TEMP_DAY, 17.0, 17.0) and _ze_zs.ZoneComfort("a").heated,
+R.check("a heated zone of a share under one has its own target day and night and the ceiling of a heated zone; a comfort that says neither is a heated one's, held to the house's own bounds",
+        _ze_small[1:] == (17.0 + _ze_c.DEFAULT_MAX_TEMP - _ze_c.DEFAULT_COMFORT_TEMP_DAY, 17.0, 17.0) and _ze_zs.ZoneComfort("a").heated and not _ze_zs.ZoneComfort("a").from_house,
         str(_ze_small))
 _ze_fabric = _ZeTP.from_config(_ze_saved_in(_ze_base, _ZE_FOUR)).zone_groups
 R.check("only the underfloor zones have a part of the house's slab",
@@ -11863,11 +11863,12 @@ _ze_band = _ze_bands({**_ze_tight, _ze_c.CONF_ZONE_GROUPS: _ze_build([_ze_za.Zon
 R.check("a house band narrower than its targets adds no margin to a zone's",
         _ze_band[:2] == (17.0, 19.0), str(_ze_band))
 _ze_own = _ze_build([_ze_za.ZoneAnswer("A", area_m2=1.0, loss_factor=0.5, day_c=19.0)], _ze_base)
-_ze_own[0].update(comfort_min_c=10.0, solar_share=7.0)
+_ze_own[0].update(solar_share=7.0)
 _ze_again = _ze_build(_ze_za.answers_of({**_ze_base, _ze_c.CONF_ZONE_GROUPS: _ze_own}),
                       {**_ze_base, _ze_c.CONF_ZONE_GROUPS: _ze_own})[0]
-R.check("a save writes no floor or ceiling, not even one stored beside an unchanged target; a stored share of the sun stays",
-        not {"comfort_min_c", "comfort_max_c"} & set(_ze_again) and _ze_again["solar_share"] == 7.0, str(_ze_again))
+R.check("a save beside an unchanged target writes no floor or ceiling, and one stored there is refused; a stored share of the sun stays",
+        not {"comfort_min_c", "comfort_max_c"} & set(_ze_again) and _ze_again["solar_share"] == 7.0
+        and not _ZeEC.from_mapping({**_ze_base, _ze_c.CONF_ZONE_GROUPS: [{**_ze_own[0], "comfort_min_c": 10.0}]}).zone_groups, str(_ze_again))
 _ze_cold_room = _ze_build([_ze_za.ZoneAnswer("A", area_m2=1.0, loss_factor=0.5), _ze_za.ZoneAnswer("B", emitter="none", day_c=12.0)], _ze_base)
 _ze_cold_entry = {**_ze_base, _ze_c.CONF_ZONE_GROUPS: _ze_cold_room}
 _ze_now_heated = _ze_build([a._replace(emitter="direct") for a in _ze_za.answers_of(_ze_cold_entry)], _ze_cold_entry)
