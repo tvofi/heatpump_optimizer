@@ -7,7 +7,7 @@ state=partial
 written=7
 survivors=0
 
-8 site(s): 7 killed, 1 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 75 min on 4 workers.
+8 site(s): 7 killed, 1 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 79 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/coordinator.py:677 GUARD_OFF -- killed by tests/features.py: D1-s4-02: a returned plan whose status starts 'failed' is a failed solve -- refused, counted, and never published
 pinned   custom_components/heatpump_optimizer/coordinator.py:5569 RETURN_DEL -- killed by tests/features_cycle.py: the life table: answer, plan, failures, cut step, gate and solves of nine solve lives
@@ -18,5 +18,5 @@ pinned   custom_components/heatpump_optimizer/dhw_start.py:100 CMP_BOUND -- kill
 pinned   custom_components/heatpump_optimizer/freq_control.py:280 RETURN_DEL -- killed by tests/features.py: the recommendation is the LOWEST evidenced frequency that delivers
 OPEN custom_components/heatpump_optimizer/coordinator.py:5708 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 7 
 
-still running: base tests/doc_claims.py for 2 min; null tests/doc_claims.py for 2 min
+still running: base tests/doc_claims.py for 6 min; null tests/doc_claims.py for 6 min
 VERDICT: INCOMPLETE
