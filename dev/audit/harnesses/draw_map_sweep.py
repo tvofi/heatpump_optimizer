@@ -133,7 +133,7 @@ class _Flow:
             "heat_pump_return_temp_entity": INLET, "heat_pump_power_entity": POWER,
         })
         self.action = {"mode": "eco", "power": 2.0}
-        self.params = NS(dhw_setpoint=48.0, dhw_max_temp=48.0, min_electrical_power=LOW_KW,
+        self.params = NS(dhw_setpoint=48.0, dhw_max_temp=48.0, dhw_everyday_max_c=48.0, min_electrical_power=LOW_KW,
                          max_electrical_power=HIGH_KW)
         self.plan = NS(timestamps=[T0 + timedelta(minutes=15 * i) for i in range(48)],
                        power_schedule=[2.0] * 48, dhw_power_schedule=[0.0] * 48,
