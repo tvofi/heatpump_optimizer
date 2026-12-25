@@ -5,3 +5,4 @@
 1798198017 HB alive
 1798198109 CKPT sweep committed; gate scripts running snapshot 6624d22eee7d
 1798198623 HB alive
+1798198631 CKPT second pass committed, gate scripts running at the head snapshot 984f2e9c677c
