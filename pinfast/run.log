@@ -52,3 +52,10 @@
 10:23:20 unchanged tests/manual_plan.py: rc=0 failed=0 19s traced
 10:23:34 harmless comment under tests/debug_collect.py: LIVES 3s
 10:23:34 KILLED custom_components/heatpump_optimizer/solve_pipeline.py:142 BOOLOP by tests/debug_collect.py (6s): see the driver's own summary
+10:23:45 harmless comment under tests/plan_view.py: LIVES 3s
+10:23:45 KILLED custom_components/heatpump_optimizer/solve_pipeline.py:108 GUARD_OFF by tests/plan_view.py (3s): - status pill hot-water step: (hvac_action, space active_now, dhw active_now) ('idle', False, False) != ('heating', False, True)
+10:23:49 harmless comment under tests/features_cycle.py: LIVES 5s
+10:23:49 KILLED custom_components/heatpump_optimizer/fuse_advisor.py:66 CLAMP_DROP by tests/features_cycle.py (5s): the fuse advisor's fourteen cases: verdict, instant and caps asked; the shortfall is the lesser of the breach and the extra cold, 0 when warmer, the breach unme
+10:23:50 KILLED custom_components/heatpump_optimizer/fuse_advisor.py:66 CLAMP_DROP by tests/features_cycle.py (5s): the fuse advisor's fourteen cases: verdict, instant and caps asked; the shortfall is the lesser of the breach and the extra cold, 0 when warmer, the breach unme
+10:23:54 KILLED custom_components/heatpump_optimizer/solve_pipeline.py:132 GUARD_OFF by tests/features_cycle.py (5s): a solve the stop killed answers shutdown and counts no failure
+10:24:13 KILLED custom_components/heatpump_optimizer/fuse_advisor.py:43 GUARD_OFF by tests/features_cycle.py (5s): the fuse advisor's fourteen cases: verdict, instant and caps asked

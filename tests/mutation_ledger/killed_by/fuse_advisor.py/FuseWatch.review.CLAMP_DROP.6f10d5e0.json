@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/fuse_advisor.py:FuseWatch.review CLAMP_DROP 6f10d5e0",
+  "killed_by": "tests/features_cycle.py",
+  "old": "            breach = max(0.0, min(breach, float(base_cold) - float(sim_cold)))  # only the extra cold is the cap's",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`breach = (0.0)  # only the extra cold is the cap's`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=3. Each of the 2 sites under this anchor was killed."
+}

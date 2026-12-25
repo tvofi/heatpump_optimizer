@@ -1,7 +1,27 @@
 {
+  "custom_components/heatpump_optimizer/fuse_advisor.py:FuseWatch.review CLAMP_DROP 6f10d5e0": {
+    "killed_by": "tests/features_cycle.py",
+    "old": "            breach = max(0.0, min(breach, float(base_cold) - float(sim_cold)))  # only the extra cold is the cap's",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`breach = (0.0)  # only the extra cold is the cap's`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=3. Each of the 2 sites under this anchor was killed."
+  },
+  "custom_components/heatpump_optimizer/fuse_advisor.py:FuseWatch.review GUARD_OFF 71ebeebb": {
+    "killed_by": "tests/features_cycle.py",
+    "old": "        if self.at is None and (loaded := await ask.stored()) is not None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/solve_pipeline.py:SolvePipeline.cut GUARD_OFF 7d565290": {
+    "killed_by": "tests/plan_view.py",
+    "old": "        if self.hub.result is not None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/plan_view.py from rc=0 failed=0 to rc=1 failed=2."
+  },
   "custom_components/heatpump_optimizer/solve_pipeline.py:SolvePipeline.run_solve BOOLOP e7d87e61": {
     "killed_by": "tests/debug_collect.py",
     "old": "                if rerun and not solve_gate.mode_superseded(self.reads.gate(), self.reads.mode()):",
     "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if rerun or not solve_gate.mode_superseded(self.reads.gate(), self.reads.mode()):`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=8."
+  },
+  "custom_components/heatpump_optimizer/solve_pipeline.py:SolvePipeline.run_solve GUARD_OFF c8917d2d": {
+    "killed_by": "tests/features_cycle.py",
+    "old": "            if self.reads.stopping():",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=2."
   }
 }
