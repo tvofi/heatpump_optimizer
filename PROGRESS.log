@@ -25,3 +25,4 @@
 1798214187 HB alive
 1798214187 HB waits for done-emitter-third
 1798214460 HB waits for done-emitter-third
+1798214470 CKPT DONE ed291472cad37e209aad3445c58a5a0200370fc2 ref refs/heads/handoff-wip/r12-emitter-rows9-third status=done, 329 runs, K=third snapshot 015e2ac27d3c
