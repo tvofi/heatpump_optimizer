@@ -78,3 +78,5 @@
 03:44:18 KILLED custom_components/heatpump_optimizer/fabric_learning.py:167 GUARD_OFF by tests/features_surface.py (156s): two floors stated as two groups that report calling learn the lower floor's own ratio to 0.06, off by 1.15 and right
 03:46:00 crash only custom_components/heatpump_optimizer/sensor.py:1485 BOOLOP under tests/features_surface.py: IndexError AT THE MUTATED LINE, to be read: IndexError: list index out of range
 03:46:11 crash only custom_components/heatpump_optimizer/sensor.py:1485 BOOLOP under tests/features_actuation.py: IndexError AT THE MUTATED LINE, to be read: IndexError: list index out of range
+03:52:07 harmless comment under tests/features_model.py: LIVES 316s
+03:52:07 crash only custom_components/heatpump_optimizer/heat_curve.py:679 GUARD_OFF under tests/features_model.py: NameError: name 'running' is not defined

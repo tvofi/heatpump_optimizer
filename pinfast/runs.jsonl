@@ -36,3 +36,6 @@
 {"site": "custom_components/heatpump_optimizer/plan_rows.py:56 GUARD_OFF", "driver": "tests/features_actuation.py", "seconds": 156.5, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/learner_progress.py:263 CMP_BOUND", "driver": "tests/features_actuation.py", "seconds": 157.2, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/away.py:448 GUARD_OFF", "driver": "tests/features_model.py", "seconds": 353.7, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/heat_curve.py:679 GUARD_OFF", "driver": "tests/features_model.py", "seconds": 39.9, "verdict": "crash", "detail": "NameError: name 'running' is not defined", "rc": 1, "failed": 1, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/plan_rows.py:56 GUARD_OFF", "driver": "tests/features_model.py", "seconds": 317.5, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/away.py:448 GUARD_OFF", "driver": "tests/features_dhw.py", "seconds": 129.4, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
