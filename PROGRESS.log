@@ -3,3 +3,4 @@
 1798171380 CKPT checked out head caff9e3d against main 0e6d4a5b snapshot 32f09757c16a
 1798171401 CKPT mutation_table.py started detached (CI args, main 0e6d4a5b) snapshot 50e9661c3241
 1798171864 INBOX acked through 1
+1798171873 DONE STOPPED: The head moved. Publish what you have, then claim the next job from the queue.
