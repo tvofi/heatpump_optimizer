@@ -60,3 +60,4 @@
 02:36:53 harmless comment under tests/guard_pins.py: LIVES 20s
 02:36:53 KILLED custom_components/heatpump_optimizer/lockstep.py:107 GUARD_OFF by tests/guard_pins.py (20s): R11-D3-PINS-solver runs side by side share a batch and nothing else
 02:36:58 KILLED custom_components/heatpump_optimizer/dhw_charges.py:359 GUARD_OFF by tests/guard_pins.py (22s): R11-D3-PINS-solver deb28126 0.1 kW steps not logged active; R11-D3-PINS-solver 4e5a67b9 0.1 kW steps not planned heating hours; R11-D3-PINS-solver ed5e3ec5 0.1 
+02:37:13 KILLED custom_components/heatpump_optimizer/lockstep.py:193 BOOLOP by tests/guard_pins.py (20s): R11-D3-PINS-solver 1e3d6835 GIL yield between starts
