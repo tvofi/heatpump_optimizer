@@ -5,7 +5,11 @@ Run exactly this, with the queue named in your prompt in place of `<q>`:
 `git fetch -q origin refs/heads/dispatch/q12-claim && git show FETCH_HEAD:claim.sh > $HOME/claim.sh && bash $HOME/claim.sh <q>`
 
 On `CLAIMED`, the text after that line is your full brief: read all of it (print it to a file and read it in parts if it is cut) and
-follow it exactly. Run the script once only. On `NO-JOB`, end your turn at once.
+follow it exactly. Run the script once per job (see Short jobs below). On `NO-JOB`, end your turn at once.
+
+## Short jobs: claim the next one in the same session
+
+Starts are scarce (the trigger refuses with 429 after too many in an hour). So a seat that has ended a SHORT job (its own run took under about 30 minutes: a pin box, a count, one or a few scripts) claims the next one: after RESULT.md is published AND read back from origin, run the claim line at the top once more and follow the new brief in a fresh work tree. Up to FOUR jobs per seat. Never claim after a STOP, and never after a long job. On `NO-JOB`, end your turn.
 
 ## Waiting for a long run: never end your turn while it runs
 
@@ -19,7 +23,7 @@ WAITING otherwise. After about every second WAITING append your heartbeat.
 
 ## When your result is published
 
-Publish RESULT, then end your session: no more heartbeats or other signs of life. A finished seat that stays alive holds a place another job needs.
+Publish RESULT, then end your session (a short job may claim the next one first, see above): no more heartbeats or other signs of life. A finished seat that stays alive holds a place another job needs.
 
 ## The body lint reads no red history in a box
 
