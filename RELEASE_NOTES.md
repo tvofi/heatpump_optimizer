@@ -1,3 +1,22 @@
+## v11.0.9
+
+**Price and grid-fee handling, setup forms that check what they store, repair notices that say what happened, and corrected texts.**
+
+**Do first:** nothing is required. Two changes can show up after the update: saving options, re-authenticating or assigning an entity is now refused when it would copy another entry's heat pump; and with frequency control on a compressor declared on/off, or with the older "clamp planned levels" option on, the integration stops writing a compressor frequency and the pump goes on under its own control. If your compressor is an inverter and you want frequency control back, set "Compressor runs below min power" (options, thermal model) to "Yes: modulating".
+
+**Planning with a cost per compressor start:** every candidate plan is now compared with its starts counted, so the chosen plan can differ. With a capacity tariff as well, planning took between 0.6 and 1.5 times as many calculations as before in our tests.
+
+### Integration changes
+
+- #4918 This merge holds the four changes below and these. Setup and options: each price source is read the way the planning cycle reads it, and an unreadable one is a form error; an entry that duplicates another's plant is refused; refused values are named by label and accepted range in all six languages; hot-water windows kept from device pre-fill switch hot-water planning on. Repairs and services: with two entries, one no longer clears the other's repair notices; a repair states the temperature it actually writes, and warns when the set-point entity's maximum is too low; refusals name the cause in your language; overlapping hot-water and quiet windows are refused by every way of writing them; manual hot-water slots are refused without hot water; a refused Tibber sign-in is reported as that; repeated publish and write failures log once.
+- #4809 Money, tariffs and prices: the capacity peak is charged against the right peak of the month, the capacity estimate no longer jumps with the number of peaks, the learned capacity limit is compared at the efficiency it was measured at, grid fees are priced across their boundaries and rate lines are read separately, and a price reply that does not cover the present, or holds absurd values, is no longer used.
+- #4912 Twelve texts that could lead you to act on a wrong fact are corrected, in all languages: among them what Off and Observe write, what a factory reset keeps, the disinfection interval, and that the main-fuse amperes cap nothing until the guard is on.
+- #4910 Groundwork for more than two heating zones. No form writes it and no model reads it yet, so nothing changes.
+
+### CI, governance, and tooling
+
+- #4858 The structure checks count every spelling their descriptions claim.
+
 ## v11.0.8
 
 **What the pump is told and shows, comfort warnings, learner input checks, and joined tanks.**
