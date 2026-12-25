@@ -88,3 +88,4 @@
 1798232766 CKPT archscore: main 418 s and 755 MB; base 4a44a6f3 WITHOUT my change passes 4 GB in hub_solve_writes._handed/_propagate (common.py 977-1674), so the growth is the base's; running main's scorer on base and head snapshot 4c2380ac2832
 1798233078 HB alive
 1798233157 INBOX acked through 3
+1798233575 CKPT section 6 taken out as decided; plans at the minimum budget unchanged against the evidence's code; full scripts running snapshot ac32fb304439
