@@ -6,3 +6,4 @@
 1798229544 INBOX acked through 2
 1798229587 CKPT tb17 step beat-job-rows rc=1 published snapshot d5943c795773
 1798229594 CKPT tb17 step throwaway-git-selftest rc=0 published snapshot a4dcfdb1fdcc
+1798229600 CKPT tb17 step throwaway-git-check rc=0 published snapshot 67c2ab317898
