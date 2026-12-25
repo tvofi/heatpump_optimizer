@@ -3,3 +3,4 @@
 1798176097 INBOX acked through 1
 1798176108 HALT ended the run 5509
 1798176112 DONE STOPPED: The pass moves to a repaired head: claim the next job from the queue (pinfast-d-a1980d59-q3 takes your place). Publish what you have first.
+1798176118 DONE DONE ciproxy/pinfast-d-86478969-p3 at 2e1f828f: VERDICT INCOMPLETE (stopped by inbox STOP); 15 killed and pinned, 55 open, 0 survivors; no further claim
