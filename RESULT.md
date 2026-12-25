@@ -15,7 +15,7 @@ scope: each script run whole, one at a time, PYTHONPATH=tests/hastub, homeassist
 - tests/env_drift.py --all: head rc=1, base rc=0, 306s
 - tests/structure.py: head rc=0, base rc=-, 88s
 - tests/class_ratchet.py: head rc=0, base rc=-, 72s
-- tests/doc_claims.py: NOT RUN
+- tests/doc_claims.py: head rc=1, base rc=0, 606s
 
 ## Red scripts at head: FAIL lines with the 3 lines after, and the last 40 lines
 ### tests/entities.py (head rc=1)
@@ -81,8 +81,54 @@ last 40 lines:
     | nothing, restoring the baseline's bytes is the other: a file merged
     | in and never edited claims nothing and passes.
 
+### tests/doc_claims.py (head rc=1)
+FAIL lines:
+last 40 lines:
+    | No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+    | No weather forecast available — using current conditions. Predictive optimization will be limited.
+    | No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+    | No weather forecast available — using current conditions. Predictive optimization will be limited.
+    | No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+    | No weather forecast available — using current conditions. Predictive optimization will be limited.
+    | No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+    | No weather forecast available — using current conditions. Predictive optimization will be limited.
+    | No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+    | No weather forecast available — using current conditions. Predictive optimization will be limited.
+    | No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+    | No weather forecast available — using current conditions. Predictive optimization will be limited.
+    | No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+    | No weather forecast available — using current conditions. Predictive optimization will be limited.
+    | No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+    | No weather forecast available — using current conditions. Predictive optimization will be limited.
+    | Heat-curve entity number.curve_offset is unavailable: not written
+    | No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+    | No weather forecast available — using current conditions. Predictive optimization will be limited.
+    |   ok   the null-control row: a plan is published on every install --installs prints
+    | No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+    | No weather forecast available — using current conditions. Predictive optimization will be limited.
+    | Optimization failed: planted solve failure
+    | Traceback (most recent call last):
+    |   File "<scratch>/out/head/custom_components/heatpump_optimizer/coordinator.py", line 5680, in async_run_optimization
+    |     record = self._solve_record(solve_now, horizon)
+    |   File "<scratch>/out/head/tests/doc_claims.py", line 6050, in <lambda>
+    |     coord._solve_record = lambda *a, **k: (_ for _ in ()).throw(RuntimeError("planted solve failure"))
+    |                                           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "<scratch>/out/head/tests/doc_claims.py", line 6050, in <genexpr>
+    |     coord._solve_record = lambda *a, **k: (_ for _ in ()).throw(RuntimeError("planted solve failure"))
+    | RuntimeError: planted solve failure
+    |   ok   the observable reads false when the solve raises (its null control)
+    |   ok   every options-field gate is a row's or a declared not-user-facing one
+    |   ok   a new gated field no row names is red (null control)
+    |   ok   every row's gate is still referenced in its owning module
+    |   ok   a gate its module no longer references is red (null control)
+    |   ok   enumerate.py --self-test --production: the d12-installs arms, which the bare --self-test leaves out because they import the integration
+    | 
+    | 1 of 489 checks FAILED
+
 ## Red scripts at base 57ec0ec: FAIL lines with the 3 lines after
 ### tests/entities.py (base rc=1)
 
 ### tests/env_drift.py --all (base rc=0)
+
+### tests/doc_claims.py (base rc=0)
 
