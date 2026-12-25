@@ -4,3 +4,4 @@
 1798239074 CKPT whole.py run started detached as root; plan reach-root snapshot 65a0ebaee833
 1798239081 HB waits for done-ciproxy-4924-33c99700-reach
 1798239284 CKPT reach-root rc=1 VERDICT: FAIL (reported at once; reading log for reason) snapshot a47ead783970
+1798239302 CKPT RESULT published and read back: VERDICT FAIL; reach-root rc=1 REFUSED beat_jobs.py not green unmutated; short job, claiming next snapshot db26ed32acde
