@@ -1,3 +1,4 @@
 1798160555 INIT r12-ciproxy-batchc-2d960d09-p-features
 1798160565 HB alive
 1798160571 CKPT init done, heartbeat armed; starting repository setup snapshot 44e6587ffdbf
+1798160767 CKPT features run restarted detached with PYTHONPATH=tests/hastub only snapshot 91d01960a07e
