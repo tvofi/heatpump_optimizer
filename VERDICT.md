@@ -1,27 +1,33 @@
-Fix review: merge c93f434dcd28eb1648255c480ecb4f4058f163a7
+Fix review: merge da51cdb5ffded89eaffa4b9f22a5135e2c149029
 pending-ci: gate
-bus-nonce: 981080118646a7bdd1ef2a4d29ff211f
+bus-nonce: 1e529b77a319d2c6744f3bed00af0508
 
-Delta only: `f85a49ed..c93f434d`, one file, `tests/arch_score.py`, three changed lines. The verdict of `f85a49ed` (43011054) was blocked `tests-red`; that block is resolved. Everything before it stands on that verdict and on the one of `18e28800` (d0930ef3).
+Delta only. 2d615465 was cleared before. After it come 00b4f850, which makes the measurement faster and states the target per round, the bot's closure recording under it (2c2573aa, read by me), and at this head main at e404079a, with batch D1 in it. Against main the pull request changes the same lines as 2c2573aa did against its own base; the one line that falls away is a recorded time in `tests/closures_recorded/tests/features_surface.py.json`. No recorded pin, weight, budget or gate rule moves from 2d615465 to here.
 
-This is not a clearance to land by itself: `expected.json` and `tests/arch_score.py` need tvofi's approving review.
+`expected.json` and `tests/arch_score.py` are code-owned and need tvofi's approving review.
 
-## The block: resolved
+## The figures do not move
 
-The package that `dead_public_names()` plants now has `class HeatPumpOptimizerCoordinator(DataUpdateCoordinator):` and imports that base. Main's `is_ha_method_root` therefore counts `_async_update_data` as called, and the plant without a dead name holds no dead member. This is the repair the last verdict named, and nothing else changed. All five checks of `dead_public_names()` pass here on Python 3.14; four of them failed at `f85a49ed`.
+The box at 00b4f850 (`ciproxy/4921-00b4f850-equal-time`) dumped the live vectors and the whole tree's measurement before and after the change. The reviewer unpacked both dumps and compared them: byte for byte the same.
 
-## What the gate must show before this lands
+`tests/arch_score.py`, the live calibration included, passes there: 602 of 602 at 2d615465 and 603 of 603 at 00b4f850. The four checks that were red at c93f434d are green, and no pin was moved for it. Under coverage the script took 2341 s before and 1869 s after, one run each on one box.
 
-- `pending-ci: gate` stands for the whole of `tests/arch_score.py`, the live calibration included. The pins in `expected.json` were measured before main's `34dbfaaa` changed `tests/structure.py`, and no run has yet compared them with those counters. If a pin moves, this verdict does not cover the re-recorded file. Carry: dismissed: the gate at this head runs it before anything lands
+## The three changes in the code
 
-## Notes
+- The flat walk replaces `ast.walk` for the measurement. A new check holds it to the standard walk, node by node and in order, over every module of the integration. Read by the reviewer over 138 modules: the same.
+- The base classes of a class are remembered on the parsed package. The class table is complete when the package is built, and each caller gets a copy of the list. Read over 476 classes: the same.
+- The scan for copies inside one function is left out of the score's rows. No score value reads it; the equal vectors show it.
 
-- Note: figure: the body's "602 of 602 at the head, the whole live calibration included" was measured at `18e28800`, as its own section on the head says of figures without a named head; it is not a run on this head. Carry: dismissed: the gate's own run replaces it
-- Note: the notes of d0930ef3 stand unchanged; the three it routed go to the round-12 group named there. Carry: dismissed: routed by that verdict, and the dispatcher puts them on the group's row
+## The target
 
-- Note: checks: at signing, `gate` is red only because another run at this head is still being judged, and `tests / nightly-status` is red for surviving mutants on main. Neither comes from this change; the other finished checks pass, and `tests / arch-instrument`, the test shards and the governance jobs still run. Carry: dismissed: the gate decides them
+22.7 over 17 metrics in round 12 and 22.2 over 16 from round 13, in decision 0015, the planner's contract and the score's guide. The three agree, and so do the figures: log2(1/0.7) times 44.18 and times 43.19.
 
-## Not run by me
+The planner's contract shortens some phrases to make room. Read one by one: no condition is dropped. "Admissible" loses "end to end" and keeps "across the round, not only per pull request".
 
-- The whole `--stored` run and `tests/arch_score_head.py` (18 of 18): the opener's figures.
-- The live calibration, `tests/entities.py` and the Linux recording of the closure.
+## The body
+
+Read again at this head. It names the head and what each commit under it adds, and lists the shortened phrases old and new; they are the ones in the diff.
+
+## Not run by the reviewer
+
+`tests/entities.py`, `tests/structure.py`, `tests/doc_claims.py` and the ratchets at this head; the gate decides. The box ran at 00b4f850, not at this head; the figures are taken on a fixed copy of the source, which the merge does not touch.
