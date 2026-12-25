@@ -1,0 +1,224 @@
+=== agy_cloud_dispatch.py --self-test ===
+  ok   call_service builds POST JSON request with csrf header cleanly
+  ok   expected_return_refs maps designer and design-reviewer roles cleanly
+  ok   status refuses fail-closed when HPO_STATE_DIR unset
+  ok   require_cloud_config refuses fail-closed when config env/flag unset
+  ok   build_service_request refuses fail-closed when LS tokens unset
+  ok   refuses fire without cloud_config
+  ok   refuses empty environmentId
+  ok   discover --save writes cloud config
+  ok   saved env-cloud-99
+  ok   fire succeeds
+  ok   CreateConversation passed pro + environmentId
+  ok   ledger updated
+  ok   status reads seat state
+  ok   archive marks archived=true
+  ok   init-queue creates dispatch/agy-cloud-queue
+  ok   enqueue refuses host path leak
+  ok   enqueue refuses hidden config dir leak
+  ok   same-role prompt cache prefix byte-identical up to SEAT_MARKER
+  ok   enqueue pushes manifest+prompt
+  ok   ledger logs via=agy-cloud-queue
+  ok   queue-status lists pending job-rev-4240
+  ok   ci-runner enqueue succeeds with probe/ci-4271 ref
+  ok   load_prompt_or_payload extracts cloud_dispatch.render nested content and inline Bus nonce
+  ok   enqueue --payload --dry-run succeeds with probe/rev-4299-<nonce8>
+  ok   load_prompt_or_payload preserves flat content + bus-nonce line fallback
+  ok   load_prompt_or_payload preserves messages.text fallback
+  ok   enqueue --payload refuses empty nested content
+  ok   enqueue --payload refuses non-dict event/data/message
+  ok   enqueue --payload refuses empty json object
+  ok   enqueue --payload refuses non-dict ccr
+  ok   enqueue --payload refuses non-list events/messages
+agy_cloud_dispatch self-test: 31 checks, 0 failed
+  ok   reports CLOUD-OK for fresh cloud-2
+  ok   reports CLOUD-STALE for 40m-old cloud-1
+  ok   reports CLOUD-NO-HEARTBEAT for missing cloud-3
+  ok   distinguishes ACTIVE-CLAIM vs STALE-CLAIM
+  ok   reports UNCLAIMED and REQUEUE-OWED
+  ok   counts exact 5 alerts
+  ok   null control: fresh workers with empty queue -> 0 alerts
+  CLOUD-STALE cloud-1: age=272.2h state=busy free=0/3 active=[none]
+  CLOUD-STALE cloud-2: age=271.6h state=polling free=2/3 active=[j1:testing]
+  CLOUD-NO-HEARTBEAT cloud-3 (no heartbeats/cloud-3.json)
+  STALE-CLAIM j-active: worker=cloud-2 age=271.7h note=
+  REQUEUE-OWED j-requeue: orphaned on cloud-1
+  STALE-CLAIM j-stale: worker=cloud-1 age=277.0h note=
+  UNCLAIMED j-wait: waiting=271.9h role=reviewer
+  ok   CLI --dir --strict exits 1 when stale alerts exist
+  ok   _clone_queue fetches queue branch with --no-tags (no tags fetched)
+agy_cloud_health self-test: 9 checks, 0 failed
+=== agy_cloud_admin_merge.py --self-test ===
+  ok   require_state_dir refuses fail-closed when unset
+  ok   resolve_repo_dir refuses fail-closed with no repo source
+  ok   require_state_dir returns explicit path
+  ok   legacy receipt helpers deleted (dr-9)
+  ok   refuse --head not 40-hex without disabling the ruleset or merging
+  ok   refuse gh pr view failure without disabling the ruleset or merging
+  ok   refuse PR not OPEN without disabling the ruleset or merging
+  ok   refuse live head differs from --head without disabling the ruleset or merging
+  ok   refuse DIRTY merge state without disabling the ruleset or merging
+  ok   refuse missing verdict ref without disabling the ruleset or merging
+  ok   refuse unfetchable verdict ref without disabling the ruleset or merging
+  ok   refuse unreadable VERDICT.md without disabling the ruleset or merging
+  ok   refuse verdict carry failure without disabling the ruleset or merging
+  ok   refuse verdict (blocked quoting merge on line 2) without disabling the ruleset or merging
+  ok   refuse verdict (Merge review: blocked) without disabling the ruleset or merging
+  ok   refuse verdict (Merge review: approve) without disabling the ruleset or merging
+  ok   refuse verdict (Fix review: blocked single-line) without disabling the ruleset or merging
+  ok   refuse verdict (leading blank line before merge) without disabling the ruleset or merging
+  ok   refuse verdict (trailing token after 40-hex head) without disabling the ruleset or merging
+  ok   refuse ref-only verdict with no App comment without disabling the ruleset or merging
+  ok   refuse impostor login with wrong user id without disabling the ruleset or merging
+  ok   refuse impostor login with User type without disabling the ruleset or merging
+  ok   refuse App verdict is for a different head without disabling the ruleset or merging
+  ok   refuse App's newer verdict blocks the merge without disabling the ruleset or merging
+  ok   refuse unreadable comments without disabling the ruleset or merging
+  ok   comments read off the named repository's pull request
+  ok   refuse unreadable approver allowlist without disabling the ruleset or merging
+  ok   refuse unreadable classify JSON without disabling the ruleset or merging
+  ok   refuse unexpected classify schema without disabling the ruleset or merging
+  ok   refuse classify (missing/pending) without disabling the ruleset or merging
+  ok   refuse classify (invalid/unsigned/P843/P844) without disabling the ruleset or merging
+  ok   refuse classify (github-only refuses unnecessary toggle) without disabling the ruleset or merging
+  ok   refuse classify (both refuses unnecessary toggle) without disabling the ruleset or merging
+  ok   refuse no approving review at all without disabling the ruleset or merging
+  ok   refuse approval only at an older commit without disabling the ruleset or merging
+  ok   refuse a reviewer's latest review requests changes without disabling the ruleset or merging
+  ok   refuse approval superseded by the same reviewer's change request without disabling the ruleset or merging
+  ok   refuse unreadable reviews without disabling the ruleset or merging
+  ok   refuse code-owned path without the owner's approval at the head without disabling the ruleset or merging
+  ok   refuse code-owned rename source without the owner's approval without disabling the ruleset or merging
+  ok   refuse code-owned path with the owner's approval only at an older commit without disabling the ruleset or merging
+  ok   refuse code-owned path approved by an impostor login without disabling the ruleset or merging
+  ok   refuse approval by an outsider (author_association NONE) without disabling the ruleset or merging
+  ok   refuse approval by an outsider (author_association FIRST_TIME_CONTRIBUTOR) without disabling the ruleset or merging
+  ok   refuse approval by an outsider (author_association CONTRIBUTOR) without disabling the ruleset or merging
+  ok   refuse approval by an approver-App impostor (login) without disabling the ruleset or merging
+  ok   refuse approval by an approver-App impostor (id) without disabling the ruleset or merging
+  ok   refuse approval by an approver-App impostor (type) without disabling the ruleset or merging
+  ok   refuse approval with no user (a deleted account) without disabling the ruleset or merging
+  ok   refuse an outsider's change request (stricter than GitHub, by choice) without disabling the ruleset or merging
+  ok   refuse unfetchable main without disabling the ruleset or merging
+  ok   refuse unreadable PR files without disabling the ruleset or merging
+  ok   refuse PR files at GitHub's 3000 cap without disabling the ruleset or merging
+  ok   refuse unreadable CODEOWNERS without disabling the ruleset or merging
+  ok   refuse CODEOWNERS pattern the reader cannot judge without disabling the ruleset or merging
+  ok   refuse an agent's owner-account approval under an expired mandate, in force when the review was given without disabling the ruleset or merging
+  ok   refuse an agent's owner-account approval under a revoked mandate without disabling the ruleset or merging
+  ok   refuse an agent's owner-account approval under a revocation past the thread's first page without disabling the ruleset or merging
+  ok   refuse an agent's owner-account approval under a grant an agent posted without disabling the ruleset or merging
+  ok   refuse an agent's owner-account approval under a mandate that does not exist without disabling the ruleset or merging
+  ok   refuse an agent's owner-account approval under no mandate cited without disabling the ruleset or merging
+  ok   refuse an agent's owner-account approval under a budget-raise mandate without disabling the ruleset or merging
+  ok   refuse an agent's owner-account approval under a code-owned mandate where a policy path changes without disabling the ruleset or merging
+  ok   refuse an agent's owner-account approval under a mandate comment off the record issues without disabling the ruleset or merging
+  ok   refuse an agent's owner-account approval under a mandate over an approval at an older commit without disabling the ruleset or merging
+  ok   refuse an agent's owner-account approval under an unreadable mandate without disabling the ruleset or merging
+  ok   refuse an agent's owner-account approval under an unreadable mandate thread without disabling the ruleset or merging
+  ok   refuse a mandated approval over the owner's CHANGES_REQUESTED (code-owned path) without disabling the ruleset or merging
+  ok   refuse a mandated approval over the owner's CHANGES_REQUESTED (unowned path) without disabling the ruleset or merging
+  ok   refuse an agent's own change request under the owner account without disabling the ruleset or merging
+  ok   refuse an unmandated owner-account approval as the only one on an unowned path without disabling the ruleset or merging
+MERGED #4271 @ aaaaaaaa (ruleset 23698884 restored to active)
+postmerge: ok
+  ok   null control: the owner's own undeclared approval merges
+MERGED #4271 @ aaaaaaaa (ruleset 23698884 restored to active)
+postmerge: ok
+  ok   null control: the owner's own approval after their change request merges
+MERGED #4271 @ aaaaaaaa (ruleset 23698884 restored to active)
+postmerge: ok
+  ok   null control: the owner's own approval after an agent's change request merges
+MERGED #4271 @ aaaaaaaa (ruleset 23698884 restored to active)
+postmerge: ok
+  ok   null control: an approval under a mandate in force merges
+MERGED #4271 @ aaaaaaaa (ruleset 23698884 restored to active)
+postmerge: ok
+  ok   null control: an approval under a code-owned mandate on a code-owned path that is not policy merges
+MERGED #4271 @ aaaaaaaa (ruleset 23698884 restored to active)
+postmerge: ok
+  ok   the summary names the mandate the owner approval stands on
+  ok   both record issues' threads are read since the mandate was written
+  ok   the mandate is read last, with only its thread between it and the ruleset write
+  ok   refuse preflight rejection without disabling the ruleset or merging
+  ok   refuse ruleset read failure without disabling the ruleset or merging
+  ok   refuse ruleset disable failure without disabling the ruleset or merging
+MERGED #4271 @ aaaaaaaa (ruleset 23698884 restored to active)
+postmerge: ok
+  ok   happy path returns (later human blocked comment ignored)
+  ok   routes exclusively through classify --stage merge --ciproxy-lane --json
+  ok   summary carries ci_source/receipt_ref/receipt_head/carried_from without legacy keys (dr-9)
+  ok   happy path toggles disabled then active
+  ok   happy path merges once
+  ok   happy path logs MERGED to seat-ledger with receipt_ref
+  ok   main is fetched into origin/main before any reader of origin/main
+MERGED #4271 @ aaaaaaaa (ruleset 23698884 restored to active)
+postmerge: ok
+  ok   code-owned path with the owner's approval at the head merges
+MERGED #4271 @ aaaaaaaa (ruleset 23698884 restored to active)
+postmerge: ok
+  ok   an owner-less CODEOWNERS line needs no owner approval
+MERGED #4271 @ aaaaaaaa (ruleset 23698884 restored to active)
+postmerge: ok
+  ok   a later COMMENTED review leaves an approval standing
+MERGED #4271 @ aaaaaaaa (ruleset 23698884 restored to active)
+postmerge: ok
+  ok   the summary names counted approvals only
+MERGED #4271 @ aaaaaaaa (ruleset 23698884 restored to active)
+postmerge: ok
+  ok   multi-page reviews read past page 1
+  ok   merge failure still restores ruleset active
+agy_cloud_admin_merge self-test: 95 checks, 0 failed
+  ok   resolve_repo fails closed when HPO_REPO/HPO_REPO_DIR unset
+  ok   resolve_state fails closed when HPO_STATE_DIR unset
+  ok   resolve_repo returns explicit path when given
+  ok   resolve_state returns explicit path when given
+  ok   extracts PROMPT.md commit sha from payload
+  ok   reads verified PROMPT.md from git commit
+  ok   builds self-contained Antigravity subagent brief with hpo_exec wrapper and zero host paths
+  ok   missing commit returns None (null control)
+agy_dispatch_brief self-test: 8 checks, 0 failed
+  ok   CLI fails closed when required plugin/repo/state env vars are unset
+  ok   check before first sync reports drift (rc=1)
+  ok   initial sync writes all generated files (rc=0)
+  ok   AGENTS.md and orchestrator SKILL embed master CLAUDE.md verbatim, stay < 24KB, and omit host paths
+  ok   steward skill synced from .claude/skills/steward/SKILL.md
+  ok   strip_frontmatter quoted colon description
+  ok   strip_frontmatter null control returns empty description
+  ok   policy rule alpha.md synced to references/
+  ok   role table row fixer.md does not leak into hpo-policy-rules index
+  ok   check after sync is clean (rc=0)
+  ok   if-changed hits fast cache when origin/main unchanged
+  ok   if-changed stays cached across unrelated commits on origin/main
+  ok   sync across different commit SHAs produces wrote=0 byte-identical outputs
+  ok   check detects master CLAUDE.md update + new rule (rc=1)
+  ok   if-changed auto-syncs on origin/main move
+  ok   check detects orphaned rule reference
+  ok   sync removes orphaned rule reference
+agy_sync_from_claude self-test: 17 checks, 0 failed
+=== agy_capacity_sample.py --self-test ===
+  ok   refuses unset HPO_CAPACITY_DIR / HPO_STATE_DIR
+  ok   refuses unset HPO_AGY_BRAIN_DIR
+  ok   resolve_cap_dir accepts explicit path
+  ok   resolve_brain_dir accepts explicit path
+  ok   seeds hourly history + latest C sample
+  ok   weighted pct matches 35.0%
+  ok   throttles duplicate auto-sample inside interval
+  ok   owner anchor calibrates pct accurately (17.5%)
+agy_capacity_sample self-test: 8 checks, 0 failed
+  ok   refuses unset HPO_STATE_DIR
+  ok   prints status sections and resume summary offline
+agy_board self-test: 2 checks, 0 failed
+  ok   refuses unset HPO_STATE_DIR
+  ok   refuses missing s9/wake.sh
+  ok   runs wake.sh and emits AGY_WAKE banner + full output
+agy_wake self-test: 3 checks, 0 failed
+  ok   refuses unset HPO_STATE_DIR
+  ok   refuses mismatched sha12 and preserves compact-owed
+  ok   valid sha12 clears compact-owed and appends seat-ledger
+agy_compact_done self-test: 3 checks, 0 failed
+  ok   refuses unset HPO_STATE_DIR
+  ok   refuses unset HPO_REPO/HPO_REPO_DIR
+  ok   --env-only prints configured paths and tvofi identity
+  ok   -- executes command with HPO_REPO_DIR fallback
+hpo_exec self-test: 4 checks, 0 failed
