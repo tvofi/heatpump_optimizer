@@ -1,8 +1,23 @@
 {
+  "custom_components/heatpump_optimizer/arbiter_record.py:ArbiterState.miss RETURN_DEL 834a9c8f": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return self.misses[slot]",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/away.py:delivered_floors_c GUARD_OFF 7c43ab6d": {
     "killed_by": "tests/guard_pins.py",
     "old": "    if not opt_config.zones:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=15."
+  },
+  "custom_components/heatpump_optimizer/comfort_band.py:range_errors RETURN_DEL aef98882": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return {fields[0][0]: code} if floor > ceiling or (strict and floor == ceiling) else {}",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/dhw_charges.py:repair_caps RETURN_DEL 9a247f7f": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return best",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
   "custom_components/heatpump_optimizer/dhw_charges.py:walk_to_shortfall GUARD_OFF a4b54bae": {
     "killed_by": "tests/guard_pins.py",
@@ -13,6 +28,16 @@
     "killed_by": "tests/guard_pins.py",
     "old": "    return now if stamp is not None and utc_elapsed_seconds(now, stamp) < 0.0 else stamp",
     "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return now if stamp is not None or utc_elapsed_seconds(now, stamp) < 0.0 else stamp`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=3."
+  },
+  "custom_components/heatpump_optimizer/entry_config.py:EntryConfig.from_mapping RETURN_DEL ae885517": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return cls(raw=MappingProxyType(dict(merged)), **_known_zones(parsed))",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/heat_price.py:_per_cop_curve.at RETURN_DEL 9bd3a244": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return total[i] + x * (rate[i] + 0.5 * x * (rate[i + 1] - rate[i]))",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
   "custom_components/heatpump_optimizer/lockstep.py:_Lane._run GUARD_OFF 6f90fa9b": {
     "killed_by": "tests/debug_collect.py",

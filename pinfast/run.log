@@ -77,3 +77,9 @@
 05:46:27 KILLED custom_components/heatpump_optimizer/thermal_model.py:695 GUARD_OFF by tests/guard_pins.py (23s): a zero or sub-microsecond step keeps the buffer-ceiling cap finite and below the ceiling (D3-wave-c5e678a5d1812e40)
 05:47:23 harmless comment under tests/block_duty.py: LIVES 26s
 05:47:23 KILLED custom_components/heatpump_optimizer/thermal_model.py:956 GUARD_OFF by tests/block_duty.py (23s): a charge limit below the entity's minimum writes the entity's minimum, never a value it refuses; with no charge under way the planner drops a step-0 hot water r
+05:47:50 harmless comment under tests/typing_ruler.py: LIVES 44s
+05:47:50 KILLED custom_components/heatpump_optimizer/arbiter_record.py:170 RETURN_DEL by tests/typing_ruler.py (42s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+05:47:50 KILLED custom_components/heatpump_optimizer/comfort_band.py:121 RETURN_DEL by tests/typing_ruler.py (39s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+05:47:50 KILLED custom_components/heatpump_optimizer/dhw_charges.py:424 RETURN_DEL by tests/typing_ruler.py (41s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+05:48:01 KILLED custom_components/heatpump_optimizer/entry_config.py:474 RETURN_DEL by tests/typing_ruler.py (45s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+05:48:04 KILLED custom_components/heatpump_optimizer/heat_price.py:47 RETURN_DEL by tests/typing_ruler.py (41s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
