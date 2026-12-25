@@ -4,3 +4,4 @@
 1798207954 HB waits for done-ciproxy4922d
 1798208088 CKPT plan_view payload produced; recording card.mjs and card_drift.mjs detached snapshot 60ee065e95e8
 1798208094 HB waits for done-ciproxy4922d
+1798208322 CKPT RESULT published and read back from origin (bb9af243); checking for a short-job claim snapshot 1130313aab2d
