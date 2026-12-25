@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/replay_doc.py:_pv_time BOOLOP 5a78fc0c",
+  "killed_by": "tests/debug_collect.py",
+  "old": "    elif isinstance(raw, str) and raw.strip():",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`elif isinstance(raw, str) or raw.strip():`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=1."
+}

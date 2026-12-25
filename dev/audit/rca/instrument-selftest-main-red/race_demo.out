@@ -1,0 +1,5 @@
+9a08a4a37f  self-test live arm OLD=pass NEW=pass  SCOPES null OLD=pass NEW=pass  []
+13f1e3326b  self-test live arm OLD=pass NEW=pass  SCOPES null OLD=pass NEW=pass  []
+037b184326  self-test live arm OLD=FAIL NEW=pass  SCOPES null OLD=FAIL NEW=pass  ['over ledger.max_units 4500: s10 holds 4506 units']
+84b68dc994  self-test live arm OLD=FAIL NEW=pass  SCOPES null OLD=FAIL NEW=pass  ['over ledger.max_units 4500: s10 holds 4564 units']
+c1a4f2e18e  self-test live arm OLD=pass NEW=pass  SCOPES null OLD=pass NEW=pass  []

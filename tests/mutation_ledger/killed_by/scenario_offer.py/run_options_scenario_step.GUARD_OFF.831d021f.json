@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/scenario_offer.py:run_options_scenario_step GUARD_OFF 831d021f",
+  "killed_by": "tests/features_surface.py",
+  "old": "        elif not was_enabled and now_enabled:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`elif False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+}

@@ -1,0 +1,27 @@
+{
+ "key": "37e0face2a901e71",
+ "mutant": {
+  "kind": "CMP_BOUND",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "line": 7419,
+  "old": "                value = solar[i] if i < len(solar) else 0.0",
+  "new": "                value = solar[i] if i <= len(solar) else 0.0",
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._apply_open_meteo CMP_BOUND ee355c86"
+ },
+ "gate_rc": 0,
+ "failed_scripts": [],
+ "fail_lines": {},
+ "summary": [
+  "ALL TEST SCRIPTS PASSED"
+ ],
+ "wall_s": 3437.0,
+ "child_cpu_s": 5765.6,
+ "load1_start": 0.74,
+ "load1_end": 0.92,
+ "provisional": true,
+ "baseline": "92d38ecb640bd462f2e19c0814d0f0b7df1ee692",
+ "command": "GATE_SCOPE=full GOLDEN_MODE=drift GOLDEN_REF=92d38ecb640bd462f2e19c0814d0f0b7df1ee692 GATE_JOBS=1 ./tests/run.sh",
+ "more_fails_than_null": [],
+ "killed_by": [],
+ "verdict": "SURVIVED"
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_learning.py:UnflaggedCharge._release CLAMP_DROP 2b9cb1aa",
+  "killed_by": "tests/features_inputs.py",
+  "old": "        out = [replace(h, temp_drop=h.temp_drop - (1.0 - share) * max(0.0, h.temp_drop - h.standby_k))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`out = [replace(h, temp_drop=h.temp_drop - (1.0 - share) * (0.0))`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=3."
+}

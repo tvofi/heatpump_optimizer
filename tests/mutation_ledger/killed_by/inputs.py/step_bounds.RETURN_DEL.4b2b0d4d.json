@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/inputs.py:step_bounds RETURN_DEL 4b2b0d4d",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    return _on_step(low, step, \"up\"), _on_step(high, step, \"down\")",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=48."
+}

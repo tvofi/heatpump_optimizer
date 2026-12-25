@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/binary_sensor.py:InputHealthBinarySensor.is_on RETURN_DEL aa039ef2",
+  "killed_by": "tests/entities.py",
+  "old": "        return bool(data.get(\"stale_inputs\") or data.get(\"input_problems\"))",
+  "reason": "Recorded by `mutation_table.py --drain`: RETURN_DEL (`pass`) took tests/entities.py from rc=0 failed=0 to rc=1 failed=10."
+}

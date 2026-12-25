@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/solve_gate.py:async_publish_solved RETURN_DEL 8dff9824",
+  "killed_by": "tests/features_plan.py",
+  "old": "    return extras if coord.last_update_success and not first else ()",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_plan.py from rc=0 failed=0 to rc=1 failed=3. Run with only that script's section R12 hotfix: a finished plan is published before anything else solves."
+}

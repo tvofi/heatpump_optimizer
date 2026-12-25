@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._build_dhw_requirements CMP_BOUND 2dd7d27e",
+  "killed_by": "tests/guard_pins.py",
+  "old": "            mask[: pins_arr.size] = ~np.isnan(pins_arr) & (pins_arr < 0.5)",
+  "reason": "Recorded by `mutation_table.py --anchor`: CMP_BOUND (`mask[: pins_arr.size] = ~np.isnan(pins_arr) & (pins_arr <= 0.5)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

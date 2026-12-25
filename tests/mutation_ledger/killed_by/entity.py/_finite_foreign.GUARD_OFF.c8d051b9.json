@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/entity.py:_finite_foreign GUARD_OFF c8d051b9",
+  "killed_by": "tests/entities.py",
+  "old": "    if isinstance(value, list):",
+  "reason": "Re-keyed from `_finite` when its isinstance chain moved into `_finite_foreign` (R11-HOTFIX-REPLAY-CYCLE-COST). GUARD_OFF by hand in a git-archive copy took tests/entities.py to rc=1 with 'the finite scrub maps each exact type and a subclass of it as the isinstance chain does' failing beyond the unmutated copy's own failures."
+}

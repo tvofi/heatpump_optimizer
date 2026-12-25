@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/fabric_learning.py:JointGainsMoments.add CMP_BOUND 417d6622",
+  "killed_by": "tests/features_surface.py",
+  "old": "        if last is None or not 0.0 < utc_elapsed_seconds(at, last[0]) / 3600.0 <= longest_sample_hours(60.0 * dt_h):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if last is None or not 0.0 <= utc_elapsed_seconds(at, last[0]) / 3600.0 <= longest_sample_hours(60.0 * dt_h):`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
+}

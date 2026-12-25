@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:SystemIdentification.identify CMP_BOUND 9174794d",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        if drift_c_per_h is not None and a.shape[1] >= 4 and excursion > 1e-9:",
+  "reason": "Recorded by `mutant_run.py --spec` (R11-MUTPIN-sysid): the CMP_BOUND mutant `a.shape[1] > 4` fails the `R11-MUTPIN-sysid 9174794d` check of tests/guard_pins.py, which requires the seed-1000 A1 fit's confidence to be drift-span tempered below 0.70 (orig 0.603, mutant 0.767); NULL mutant survived. The anchor's other CMP_BOUND mutant, `excursion >= 1e-9`, differs only where a fit's delta-column range less its fitted drift ramp is exactly 1e-9 K, a float of solved quantities; no input constructing it was found, and none was searched for (the 036bc6d8 walk measured a solved coefficient stepping a median 4.5e7 ulps of its bound per input ulp). No check kills it, so a per-site re-drive of that mutant does not reproduce this pin; the ledger holds one disposition per anchor (Carry: R11-MUTATION-SURVIVOR-ROUTING)."
+}
