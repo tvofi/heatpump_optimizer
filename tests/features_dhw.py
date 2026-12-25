@@ -1892,6 +1892,18 @@ _r12_table(
 )
 
 
+def _r12_stall_commanded():
+    """(followed, latched) one step after a stall the plan still commands."""
+    rig = _r12_piped("slab", "r12_stall_commanded").start(50.0)
+    for hour in (1.0, 1.25):
+        rig.at(hour, 50.0, _DH_LEG)
+    return rig.guard.boost_active, rig.guard.switch_latched
+
+
+_r12_table("R12: unvalved, a stalled cycle the plan still commands does not open again",
+           _r12_stall_commanded, ((), (False, True)))
+
+
 def _r12_silent(*readings):
     """(held, followed, notice) with the slab unvalved after ``(hour, reading)`` follows."""
     rig = _r12_piped("slab", f"r12_silent_{readings}").start(50.0)
