@@ -694,7 +694,9 @@ class ThermalParameters:
     @property
     def combi_store_limited(self) -> bool:
         """Whether a combi store is held at the user's limit and filled for the tap. Not where a circuit takes its water straight,
-        around the valve: nothing can close that circuit, so what is charged for the tap heats its rooms over their maximum.
+        around the valve: nothing can close that circuit, so its rooms draw on every charge for the tap. One mixed node cannot
+        keep the two apart: on cold days such a house misses hot water while the pump has power left, and a store charged for the tap
+        alone would cost its rooms' comfort and more heat instead.
         The hot-water set-point limits what is charged for the tap only: heating may store hotter for a circuit that needs it, up to its own limit."""
         return self.combi_tank_active and not zone_bypasses_valve(self)
 
@@ -4326,7 +4328,7 @@ class ThermalModel:
         # Combi: one node. The hot-water side's net flux joins the space
         # step's tank input, so the two trajectories are one (R10-COMBI-TANK).
         store, limits = combi_store_of(self.params), direct_limits(self.params, dt_hours)
-        ext_kw, targets = _step_floats(n_steps, external_heat_kw), _step_floats(n_steps, valve_targets, None)
+        ext_kw, targets, rooms = _step_floats(n_steps, external_heat_kw), _step_floats(n_steps, valve_targets, None), _step_floats(n_steps, room_kw, None)
         tracks = [room_temps, slab_temps, upper_temps, lower_temps, dhw_temps, buffer_temps, source_kw, *(() if wood_temps is None else (wood_temps,))]
         trail = trail or WalkTrail()
         first = trail.taken_up(space_power_schedule, dhw_power_schedule, tracks, initial_state)
@@ -4343,7 +4345,7 @@ class ThermalModel:
                 state, sp_i, outdoor_temps[i], wind_speeds[i], precipitation[i], solar_radiation[i], dt_hours,
                 ext_kw[i], targets[i],
                 hum_i, float(hours[i]) if gains_hours_matter else None, source=lift[i],
-                room_heat_kw=None if room_kw is None else tuple(room_kw[i].tolist()),
+                room_heat_kw=rooms[i],
                 level_kw=level, limits=limits_at(limits, weather.store_need_c, i))
             exo_i = 0.0
             if store is not None:

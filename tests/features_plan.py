@@ -10901,19 +10901,20 @@ def _cbs_arm(combi, miss, served, open_slab=False):
     met = []
 
     def through(arm, serve, again):
-        met.append((arm, serve, again, _dsp_om._arm_state(opt)))
+        k = len(met)
+        met.append((arm, serve, None if again is None else again.kept[0], _dsp_om._arm_state(opt)))
         opt._space_avail = "arm"
-        return SimpleNamespace(status="optimal", objective_value=5.0, dhw_breach_cost=served[again], kept=(f"served {again}",) * 3, space=f"plan {again}")
+        return SimpleNamespace(status="optimal", objective_value=5.0, dhw_breach_cost=served[k], kept=(f"served {k}",) * 3, space=f"plan {k}")
     got = _dsp_om._served_arm(opt, through, ("entry",) * 3, SimpleNamespace(
         status="optimal", objective_value=4.0, dhw_breach_cost=miss, kept=("first",) * 3, space="plan"))
     return got.kept[0], _dsp_om._arm_state(opt)[0], met
 
 
 _cbs_e = ("entry",) * 3
-R.check("a serving arm runs from the entry state and the shipped plan on a combi store that misses any hot water, a second that solves again only where a miss is left; the lowest ships and leaves its state",
-        _cbs_arm(True, 1.5, (0.0, 0.0)) == ("served False", "served False", [("both", "plan", False, _cbs_e)])
-        and _cbs_arm(True, 9.5, (0.5, 0.0)) == ("served True", "served True", [("both", "plan", False, _cbs_e), ("both", "plan False", True, _cbs_e)])
-        and _cbs_arm(True, 0.5, (9.0, 9.0)) == ("first", "first", [("both", "plan", x, _cbs_e) for x in (False, True)])
+R.check("a serving arm runs from the entry state and the shipped plan on a combi store that misses any hot water, a second that solves again from the first, shipped or not, only where a miss is left; the lowest ships and leaves its state",
+        _cbs_arm(True, 1.5, (0.0, 0.0)) == ("served 0", "served 0", [("both", "plan", None, _cbs_e)])
+        and _cbs_arm(True, 9.5, (0.5, 0.0)) == ("served 1", "served 1", [("both", "plan", None, _cbs_e), ("both", "plan 0", "served 0", _cbs_e)])
+        and _cbs_arm(True, 0.5, (9.0, 9.0)) == ("first", "first", [("both", "plan", x, _cbs_e) for x in (None, "served 0")])
         and _cbs_arm(True, 0.0, (0.0, 0.0)) == ("first", 0, []) and _cbs_arm(False, 1.5, (0.0, 0.0)) == ("first", 0, []))
 R.check("no serving arm runs where a circuit drinks the store's water around the valve, whatever the plan misses", _cbs_arm(True, 9.5, (0.0, 0.0), open_slab=True) == ("first", 0, []))
 
@@ -10933,7 +10934,7 @@ def _cbs_exchange(misses, runs, short=(0.0, 0.0)):
         built.append(1)
         return SimpleNamespace(schedule=np.full(4, float(len(built)))), f"req {len(built)}"
     with mock.patch.multiple(
-            _dsp_om, _dhw_build=build, _COMBI_EXCHANGE_ROUNDS=3, _combi_dhw_exo=lambda *a, **k: zero, _with_buffer_exo=lambda o, w, *a: w, _cycle_flux=lambda *a: None,
+            _dsp_om, _dhw_build=build, _COMBI_EXCHANGE_ROUNDS=3, _combi_dhw_exo=lambda *a, **k: zero, _with_buffer_exo=lambda o, w, *a: w, _cycle_flux=lambda *a: None, replace=lambda h, **k: h,
             combi_space_net_kw=lambda *a: zero, WeatherSeries=mock.MagicMock(), DhwPlanner=lambda *a: planner,
             _walked_breach=lambda o, h, d, sp, plan, req: misses[int(plan[0])]), \
             mock.patch.object(_dsp_om.heat_energy, "combi_dhw_fraction", lambda *a: len(built) + 1):
@@ -10969,12 +10970,12 @@ R.check("the continuation moves every two-floor start over corners 0.1 K wide, l
 
 
 def _cbs_ship():
-    """``_shipped_arm`` where every arm leaves a miss: each arm run, as ``(starts from, solves again)``."""
+    """``_shipped_arm`` where every arm leaves a miss: each arm run, as ``(starts from, goes on from)``."""
     ran, opt = [], SimpleNamespace(model=SimpleNamespace(params=_cbs_house()),
                                    _space_avail=0, _dhw_requirement=0, _combi_dhw_fraction=0)
 
-    def through(arm, serve=None, again=False):
-        ran.append((serve, again))
+    def through(arm, serve=None, again=None):
+        ran.append((serve, again and again.space))
         return SimpleNamespace(status="optimal", objective_value=9.0 - len(ran), dhw_breach_cost=0.5, kept=(0, 0, 0), space=f"plan {len(ran)}")
     with _sa_mk.patch.object(_dsp_om, "_lowest_arm", lambda o, t, b: through("ordinary")):
         _dsp_om._shipped_arm(opt, through, False)
@@ -10982,7 +10983,53 @@ def _cbs_ship():
 
 
 R.check("the serving arm runs after the ordinary arms, from their plan, and then solves again from its own",
-        _cbs_ship() == [(None, False), ("plan 1", False), ("plan 2", True)], repr(_cbs_ship()))
+        _cbs_ship() == [(None, None), ("plan 1", None), ("plan 2", "plan 2")], repr(_cbs_ship()))
+
+
+def _cbs_goes_on():
+    """A combi day whose plan charges a full store, both served solves run on each pass: per second served arm its space solves, those of the same
+    arm asked from a copy of the first's start, and whether the two plans are one to the bit."""
+    solve, solves, second = _dsp_om.HeatPumpOptimizer._solve_space, [], []
+
+    def solving(*args):
+        solves.append(1)
+        return solve(*args)
+
+    def both(opt, through, entry, shipped):
+        def arm(serve, again):
+            _dsp_om._arm_state(opt, entry)
+            solves.clear()
+            return through("both", serve=serve, again=again), len(solves)
+        first, _ = arm(shipped.space, None)
+        (on, took), (anew, whole) = arm(shipped.space, first), arm(shipped.space.copy(), first)
+        second.append((took, whole, on.space.tobytes() + on.dhw.tobytes() == anew.space.tobytes() + anew.dhw.tobytes()))
+        _dsp_om._arm_state(opt, shipped.kept)
+        return shipped
+    with _sa_mk.patch.object(_dsp_om.HeatPumpOptimizer, "_solve_space", solving), _sa_mk.patch.object(_dsp_om, "_served_arm", both):
+        _cbs_solve(21.2, (0.1, 6.0), 55.0)
+    return second
+
+
+def _cbs_cycle_need(combi):
+    """A cycle due on a combi store or a tank of its own: the steps after it asked for its temperature, and how many of them a plan pays for."""
+    opt = _PfOpt(_dsp_om.ThermalModel(_pf_plant("pump outlet 55 C, combi" if combi else "pump outlet 55 C", dhw_enabled=True, buffer_tank_volume=300.0, buffer_max_temp=70.0,
+                                               pump_max_outlet_c=65.0)), _PfCfg(horizon_hours=12, time_step_minutes=15, target_temp=21.0, min_temp=20.7))
+    opt.optimize(inputs=_pf_inputs(
+        initial_state=replace(_pf_state(50.0), dhw_hours_since_legionella=330.0), prices=np.where(np.arange(48) < 16, 0.5, 1.5), outdoor_temps=np.zeros(48),
+        wind_speeds=np.zeros(48), precipitation=np.zeros(48), solar_radiation=np.zeros(48), start_time=_pf_dt(2026, 1, 15)))
+    need, top = opt._dhw_requirement, float(opt.model.params.dhw_legionella_temp)
+    after = np.arange(need.size) > int(np.argmax(need.owed >= top - 1e-9))
+    return int(np.sum(np.asarray(need)[after] >= top - 1e-9)), int(np.sum(need.owed[after] >= top - 1e-9))
+
+
+_cbs_need = {combi: _cbs_cycle_need(combi) for combi in (True, False)}
+R.check("a plan pays for the hold a combi store's cycle is credited on as for the cycle; null: a tank of its own is asked for no hold",
+        _cbs_need[True][0] > 0 and _cbs_need[True][0] - _cbs_need[True][1] in (0,) and _cbs_need[False] in ((0, 0),), repr(_cbs_need))
+
+
+_cbs_on = _cbs_goes_on()
+R.check("a second served arm asked from the plan the first served takes the first's own solve and one more, from another start both; the plan is the same to the bit",
+        bool(_cbs_on) and all(took == 1 < whole and same for took, whole, same in _cbs_on), repr(_cbs_on))
 
 
 from heatpump_optimizer import dhw_charges as _cbs_dc  # noqa: E402
@@ -11149,7 +11196,12 @@ from heatpump_optimizer.lockstep import run_together as _wl_together  # noqa: E4
 
 def _wl_house(run_in_order, outlet, outdoor, slab, phase):
     """A two-floor house under a low supply ceiling: its plan, its work against the limit, and how each start ran."""
-    ran, h = [], np.arange(48) / 4
+    ran, spent, h, descend = [], [], np.arange(48) / 4, _dsp_om._multi_start_minimize
+
+    def descended(*args, **kwargs):
+        res = descend(*args, **kwargs)
+        spent.append(res.evaluations)
+        return res
 
     def noted(work, count):
         def start(index, law, shared):
@@ -11160,13 +11212,13 @@ def _wl_house(run_in_order, outlet, outdoor, slab, phase):
     opt = _DspOpt(
         _DspTM(_DspTP(two_zone_enabled=True, dhw_enabled=True, pump_max_outlet_c=outlet, heat_loss_coefficient=0.25)),
         _DspCfg(horizon_hours=12, time_step_minutes=15, target_temp=21.0, min_temp=20.0, max_temp=23.0))
-    with _sa_mk.patch.object(_dsp_om, "run_in_order", noted):
+    with _sa_mk.patch.object(_dsp_om, "run_in_order", noted), _sa_mk.patch.object(_dsp_om, "_multi_start_minimize", descended):
         res = opt.optimize(inputs=solve_inputs(
             initial_state=_UnState(room_temperature=20.5, slab_temperature=slab, upper_floor_temperature=20.5,
                                        lower_floor_temperature=20.5, buffer_tank_temperature=30.0, dhw_temperature=45.0),
             prices=1.2 + 0.8 * np.sin(2 * np.pi * (h - phase) / 12), outdoor_temps=np.full(48, outdoor), wind_speeds=np.zeros(48),
             precipitation=np.zeros(48), solar_radiation=np.zeros(48), start_time=datetime(2026, 1, 15)))
-    return np.asarray(res.power_schedule).tobytes(), opt._evaluations, ran
+    return np.asarray(res.power_schedule).tobytes(), sum(spent), ran
 
 
 def _wl_alone(work, count):
