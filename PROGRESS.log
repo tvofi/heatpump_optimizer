@@ -1,3 +1,4 @@
 1798203459 INIT r12-ciproxy-hf1111-fa60b4a6-features
 1798203467 HB alive
 1798203590 CKPT fetched refs, unshallowing history in background, next: detached checkout and features run snapshot da2201cf8403
+1798203619 HB waits for done-ciproxy-hf1111
