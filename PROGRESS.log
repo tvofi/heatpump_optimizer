@@ -1,3 +1,4 @@
 1798170328 INIT r12-ciproxy-batchc-56c57cc7-ratchets
 1798170341 INIT r12-ciproxy-batchc-56c57cc7-ratchets
 1798170344 HB alive
+1798170352 CKPT claimed; comms initialised; fetching refs snapshot 2821616116e9
