@@ -6898,7 +6898,7 @@
     "commit": null,
     "last_step": null,
     "next_step": "dispatch when its after edges have merged (revision 5)",
-    "note": "revision 4: catch-up finder pass | move-finding #3764 from R12-SEAM-actuation-step (issues) | move-finding #4761 from R12-SEAM-cycle (issues) | move-finding #4763 from R12-SEAM-actuation-step (issues) Part 1 (handoff/r12-class-close-product-p1 b8a0b437) is contained in batch D 9a52198a. Verdict audit 25 December, batch D body source: b8a0b437 probe/pre-class-close-product-p1-b8a0b437-local: merge unless said. Coordinator 25 December: batch D is split; this group\u2019s part is in D1 (handoff-wip/r12-batch-d1), which goes first, after #4920 and the tools batch."
+    "note": "revision 4: catch-up finder pass | move-finding #3764 from R12-SEAM-actuation-step (issues) | move-finding #4761 from R12-SEAM-cycle (issues) | move-finding #4763 from R12-SEAM-actuation-step (issues) Part 1 (handoff/r12-class-close-product-p1 b8a0b437) is contained in batch D 9a52198a. Verdict audit 25 December, batch D body source: b8a0b437 probe/pre-class-close-product-p1-b8a0b437-local: merge unless said. Coordinator 25 December: batch D is split; this group\u2019s part is in D1 (handoff-wip/r12-batch-d1), which goes first, after #4920 and the tools batch. 2026-12-25: v11.1.1 released (#4922 merged ca2ac50516e5, stamped 381da76e7e8f); it had no roster row of its own. Part 2 carries its owner condition and replay condition. Open from the hotfix: a house with no plan gets a log warning only, no Repairs notice."
    }
   },
   {
@@ -8947,7 +8947,7 @@
     "commit": null,
     "last_step": null,
     "next_step": "dispatch when its after edges have merged (revision 5)",
-    "note": "revision 4: catch-up finder pass | move-finding #4700 from R12-SEAM-money-settlement (issues) | set-files files [\u2019tests/mutation_survivors.json\u2019, \u2019tests/mutation_budgets.json\u2019, \u2019tests/mutation_table.py\u2019] -> [\u2019tests/mutation_survivors.json\u2019, \u2019tests/mutation_budgets.json\u2019, \u2019tests/mutation_table.py\u2019, \u2019custom_components/heatpump_optimizer/scenario_savings.py\u2019, \u2019custom_components/heatpump_optimizer/scenario_offer.py\u2019, \u2019custom_components/heatpump_optimizer/room_source.py\u2019, \u2019tests/features_surface.py\u2019, \u2019tests/features_inputs.py\u2019] 2026-12-25: fix review merge at f4eb135aaa (part 1) (verdict e504777e0a); next tools batch, the selftest-seat group first."
+    "note": "revision 4: catch-up finder pass | move-finding #4700 from R12-SEAM-money-settlement (issues) | set-files files [\u2019tests/mutation_survivors.json\u2019, \u2019tests/mutation_budgets.json\u2019, \u2019tests/mutation_table.py\u2019] -> [\u2019tests/mutation_survivors.json\u2019, \u2019tests/mutation_budgets.json\u2019, \u2019tests/mutation_table.py\u2019, \u2019custom_components/heatpump_optimizer/scenario_savings.py\u2019, \u2019custom_components/heatpump_optimizer/scenario_offer.py\u2019, \u2019custom_components/heatpump_optimizer/room_source.py\u2019, \u2019tests/features_surface.py\u2019, \u2019tests/features_inputs.py\u2019] 2026-12-25: fix review merge at f4eb135aaa (part 1) (verdict e504777e0a); next tools batch, the selftest-seat group first. 2026-12-25: part 2 blocked at 24e881b964 (verdict cb53801f29, a test copies a production formula); repair claimed on sonnet. Part 3 after batches D2 and E."
    }
   },
   {
@@ -12990,9 +12990,10 @@
    ],
    "brief": "OWNER order (tvofi, 2026-12-25 ~11:55Z): where building a batch takes no judgement, a tracked mechanical tool does it. Lane C, exempt from the instrument freeze. Tool tools/audit/seat/batch_build.py with --self-test, instrument page and INSTRUMENTS.md line. plan: reads the roster and the verdict refs; takes every head with a merge verdict that is not in main and not in another batch (by ancestry), orders members by after edges and real containment, tries the merges with merge-tree and this repository's drivers, proposes the largest batch that joins without a conflict, plus what each left-out member collides with (file, other member) or waits for. build: one merge commit per member with its sha and verdict in the message; stops at the first conflict and names it; never resolves one, hands the seat a short packet (both sides' hunks, both verdicts) and resumes after the seat's commit. check: every member an ancestor of the head, every verdict line read, repair commits listed separately as needing review, budgets and ledger rows of the join, the scripts the files reach and their box list, one real start of Home Assistant as an ordered job, the body's member table. Reuse batch_tree_check.py (5ca0af74), the join findings of batches B, C, D, D1 and tools, whole.py's box list; no copy of a rule another tool owns. Proof: replay on the member lists of batches B, C, D1 and tools: the same members and the conflicts that were met, a planted unreviewed member refused; null: one member alone.",
    "resume": {
-    "stage": "in-progress",
+    "stage": "review",
     "branch": "handoff/owner-batch-builder",
-    "commit": "a0696d341ccd6dae9575012a23a762b24d7eeb49"
+    "commit": "a0696d341ccd6dae9575012a23a762b24d7eeb49",
+    "note": "2026-12-25: round 2 handed off at fd9bd9adc4; its fix review is claimed."
    }
   },
   {
@@ -13011,7 +13012,7 @@
    "brief": "OWNER order, 2026-12-25 (production): audit prior work landed in this round for special case handling complexity; such a function has to significantly improve some aspect and have a solid rationale against the objective function to be allowed. Seven audit parts (A1 to A7), one judge, then removal groups per module.",
    "resume": {
     "stage": "in-progress",
-    "note": "audit in seven parts, one judge, then removal groups per module; removals land before R12-TEXT-comments-production and R12-CLASS-CLOSE-PRODUCT closes Part A1 returned (47dd676827: 225 keep, 109 merge, 31 remove, 18 unproven; all wait for the judge). Its M08, headroom mapped through the part-load derate (D2-s2-05: 798.80 against 97.48 on winter_single_dhw at derate 0.3), is urgent among the removals: it goes to the first removal group. Part A5 (b9253054dc): the redrawn process view (its groups 1 and 2, 992 drawings move) needs tvofi\u2019s look at pictures before it lands."
+    "note": "audit in seven parts, one judge, then removal groups per module; removals land before R12-TEXT-comments-production and R12-CLASS-CLOSE-PRODUCT closes Part A1 returned (47dd676827: 225 keep, 109 merge, 31 remove, 18 unproven; all wait for the judge). Its M08, headroom mapped through the part-load derate (D2-s2-05: 798.80 against 97.48 on winter_single_dhw at derate 0.3), is urgent among the removals: it goes to the first removal group. Part A5 (b9253054dc): the redrawn process view (its groups 1 and 2, 992 drawings move) needs tvofi\u2019s look at pictures before it lands. 2026-12-25: judge claimed 15:43Z (claim/q12/judge-r12-special-cases); removal groups are cut from its ruling."
    }
   }
  ]
