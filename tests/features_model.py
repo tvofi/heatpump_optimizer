@@ -7258,8 +7258,8 @@ for _tz_on, _rad, _hot in ((False, 0.5, True), (True, 0.0, True), (True, 0.3, Tr
         _seen.append(1)
         return _law(*a)
 
-    def _ct_uncertified(p: object, dt: float, held: bool = True, _take=_hm_tm.direct_limits) -> tuple[float, float, float, float]:
-        return (*_take(p, dt, held)[:2], 0.0, -np.inf)
+    def _ct_uncertified(p: object, dt: float, held: bool = True, _take=_hm_tm.direct_limits) -> _hm_vs.StepLimits:
+        return _take(p, dt, held)._replace(sure=0.0)
 
     def _ct_walk(m=_ct_m, s0=_ct_s, w: object = _ct_w, p: np.ndarray = _ct_p) -> list[np.ndarray]:
         rows = [m.simulate_trajectory(s0, row, w, dt_hours=0.25) for row in p]
@@ -7579,7 +7579,7 @@ for _d in (0.0, 0.2):
             if not _ok[0] or abs(_end - (55.0 - _pl_dc._STORE_MARGIN_K)) > 1e-9:
                 _fc_bad.append((_d, _c, _t0, float(_lv[0]), _end))
 R.check("a hot-water fill to the ceiling lands on it at derate 0 and 0.2, a floored COP included", not _fc_bad, repr(_fc_bad))
-_lv_o = [SimpleNamespace(model=SimpleNamespace(params=SimpleNamespace(dhw_store=SimpleNamespace(combi=_c, charge_max_temp=55.0))), _dhw_requirement=_r, _cycle_off=None)
+_lv_o = [SimpleNamespace(model=SimpleNamespace(params=SimpleNamespace(dhw_store=SimpleNamespace(limited=_c, charge_max_temp=55.0))), _dhw_requirement=_r, _cycle_off=None)
          for _c, _r in ((True, None), (True, np.array([40.0, 55.0])), (True, np.array([40.0, 60.0])), (False, np.array([40.0, 60.0])))]
 _lv_ws = _pl_opt._with_buffer_exo(_lv_o[0], _lv_w, None, _lv_dw)
 R.check("a simulation carries the hot-water requirement where a disinfection cycle takes it over a combi store's limit, and only there",
@@ -9275,6 +9275,21 @@ def _mf_priced(rounds):
             opt, None, _MdNs(_dhw_coil_wood_forecast=lambda *_a: None), None, None, 5.0, (np.ones(4), np.ones(4), "optimal"))[3]
 
 
+from heatpump_optimizer.zone_groups import ZoneGroupSpec as _mf_group  # noqa: E402
+
+_mf_first = {}
+for _mf_valve in ("none", "manual"):
+    for _mf_hot in (False, True):
+        _mf_first[_mf_valve, _mf_hot] = _mf_opt.HeatPumpOptimizer(ThermalModel(ThermalParameters(
+            dhw_enabled=_mf_hot, mixing_valve_mode=_mf_valve, cop_flow_carnot=_mf_valve != "none", zone_groups=tuple(_mf_group(group_id=g, label=g) for g in ("a", "b")))),
+            OptimizationConfig()).optimize(inputs=_lx_inputs(
+                initial_state=ThermalState(room_temperature=20.5, slab_temperature=24.0, dhw_temperature=48.0, outdoor_temperature=-3.0),
+                prices=1.0 + 0.6 * np.sin(np.arange(96) / 24.0 * np.pi), outdoor_temps=np.full(96, -3.0), start_time=_lx_start))
+R.check(
+    "the first solve of a house with zone groups solves and heats, with a mixing valve and without, with hot water and without",
+    all(not plan.status.startswith("failed") and sum(plan.power_schedule) > 20.0 for plan in _mf_first.values()),
+    f"{ {k: (plan.status, round(sum(plan.power_schedule) / 4.0, 1)) for k, plan in _mf_first.items()} }",
+)
 _mf_kept = [_mf_moved(_mf_boom), _mf_moved("suboptimal"), _mf_priced([_mf_boom]), _mf_priced(["suboptimal", _mf_boom]), _mf_priced(["optimal", "suboptimal"])]
 R.check(
     "a failed plan replaces no solved one: the hot water moved off a priced switch, and on a coil the self-priced rounds and the plan moved after them; "
