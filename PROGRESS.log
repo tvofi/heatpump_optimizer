@@ -38,3 +38,4 @@
 1798176524 CKPT architecture score read worse; guard being restructured by ownership before the last pinning snapshot 3812e49a5b3d
 1798177117 HB alive
 1798177726 HB alive
+1798177881 HB sites outside the guard closed; guard restructure under way
