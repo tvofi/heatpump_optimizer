@@ -49,3 +49,4 @@
 1798196403 CKPT job 2 derive running: features.py exit 1 noted, others in progress snapshot 4cf79869d777
 1798196534 HB alive
 1798196823 CKPT job 2 derive running: features.py exit 1 noted, others in progress snapshot 654554197356
+1798197068 CKPT job 2 derive running: entities.py recording slow (strace 2.5G, disk ok), features.py exit 1 noted snapshot f58ad8b3d74a
