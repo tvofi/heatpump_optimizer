@@ -1557,7 +1557,7 @@ EOF
     printf 'Fix review: %s\n\nbus-nonce: %s\n' "$1" "$n" > "$t/pr/verdict.md"
     git -C "$t/pr" add -A; git -C "$t/pr" commit -qm "verdict 5 $h"; git -C "$t/o.git" fetch -qf "$t/pr" "HEAD:refs/heads/probe/rev-5-${n:0:8}"
     rm -f "$t/confirmed"; out=$(probe_arm 2>&1); }
-  posted5() { [ "$(cat "$t/confirmed" 2>/dev/null)" = "5 $(rtip 5)" ] && [ "$(git -C "$t/o.git" show refs/heads/review/5:VERDICT.md | head -n 1)" = "Fix review: $1" ]; }
+  posted5() { [ "$(cat "$t/confirmed" 2>/dev/null)" = "5 $(rtip 5)" ] && [ "$(git -C "$t/o.git" show refs/heads/review/5:VERDICT.md | sed -n 1p)" = "Fix review: $1" ]; }
   mkw "blocked $h zz-word: x"
   chk "a relayed zz-word is posted as written, in one pass" 0 posted5 "blocked $h zz-word: x"
   chk "and named, with the taught list" 0 grep -q "^cloud_relay: VERDICT-CLASS #5 $h zz-word: policy_lint: .*seat-refused" <<< "$out"

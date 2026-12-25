@@ -100,7 +100,6 @@ from pathlib import Path
 
 if str(Path(__file__).resolve().parent) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-import topic_grammar  # noqa: E402  # the module, never a name: pr-contract restores it from the base and not this file
 from merge_train import is_sha  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -556,6 +555,7 @@ def handoff_level(hrefs: list, topics: set, git, disp: dict, att: dict, now: str
         rc, out = git(["log", "-1", "--format=%ct", sha])
         if rc == 0 and out.strip().isdigit():
             ct[sha] = out.strip()
+    import topic_grammar  # its one reader here; tests/doc_claims.py reads this file as text only
     lines, why = [], collections.Counter()
     for sha, ref in hrefs:
         t = topic_of(ref)
