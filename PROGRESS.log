@@ -1,1 +1,2 @@
 1798211951 INIT r12-ciproxy-tb14-selftests
+1798212080 CKPT unshallow fetch and detach at head started in background snapshot 0a049dcb73ea
