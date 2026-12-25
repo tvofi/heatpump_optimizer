@@ -60,3 +60,4 @@
 02:08:29 KILLED custom_components/heatpump_optimizer/thermal_model.py:2542 CLAMP_DROP by tests/features_model.py (19s): (c) inverse leg: asking past the taper buys the power that delivers exactly the taper
 02:08:41 KILLED custom_components/heatpump_optimizer/thermal_model.py:2542 CLAMP_DROP by tests/features_model.py (20s): dhw_added_power_kw: asking past the taper buys the taper; a step already past it buys nothing
 02:09:03 KILLED custom_components/heatpump_optimizer/sysid.py:1691 CLAMP_DROP by tests/features_model.py (100s): D6-s1-88: a probe commands the hours it was sized for, states them, and ends by the close of the cheap night at every interval; armed at 04:00 it waits and name
+02:10:02 KILLED custom_components/heatpump_optimizer/zone_learning.py:60 GUARD_OFF by tests/features_model.py (93s): two floors with a lower thermometer learn the ratio and the count they learned before the move
