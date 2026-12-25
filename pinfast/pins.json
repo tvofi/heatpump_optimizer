@@ -39,6 +39,11 @@
     "old": "    if not ctx.cfg.scenario_savings_enabled:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
   },
+  "custom_components/heatpump_optimizer/sysid.py:_fit_waits CMP_BOUND c0e36203": {
+    "killed_by": "tests/features_actuation.py",
+    "old": "    if days is None or not 0.0 <= days < cfg.min_days_between_runs:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if days is None or not 0.0 < days < cfg.min_days_between_runs:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2. Each of the 2 sites under this anchor was killed."
+  },
   "custom_components/heatpump_optimizer/sysid.py:_sweep_start_refusal RETURN_DEL 61291dcf": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return TOO_FEW_HOURS_REASONS[kind] if few else None",
