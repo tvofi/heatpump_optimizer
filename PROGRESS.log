@@ -35,3 +35,4 @@
 1798219745 CKPT selftest step token-ledger rc=0 snapshot 5f202ffed095
 1798219770 CKPT selftest step session-yield rc=0 snapshot b9afa16692ba
 1798219788 CKPT selftest step plant-recall rc=0 snapshot cbdc18d75014
+1798219798 CKPT selftest step finder-overlap rc=0 snapshot 030cfb1a1fdf
