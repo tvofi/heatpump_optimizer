@@ -1082,6 +1082,8 @@ what_if: true
 
 Every option, the keyboard and pointer interactions, and the editing limits are
 documented in [docs/dashboard-card.md](./docs/dashboard-card.md).
+The process view can also be placed on a dashboard as
+[its own card](./docs/dashboard-card.md#the-process-view-as-its-own-card).
 
 ## Troubleshooting
 

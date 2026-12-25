@@ -6941,7 +6941,7 @@ R.check(
     "UX-7: the model status reads the learned heat loss in W/K, and each learner's evidence",
     _ux7_s is not None
     and _ux7_a.get("heat_loss_w_per_k") == 142.0
-    and _ux7_a.get("heat_loss") == {"scale": 1.08, "samples": 21, "learned": True}
+    and _ux7_a.get("heat_loss") == {"scale": 1.08, "samples": 21, "learned": True, "observable": False}
     and _ux7_a.get("lower_floor") == {"ratio": 0.38, "samples": 14, "learned": True}
     and _ux7_a.get("tank_cooling")
     == {"rate_c_per_h": 0.9, "samples": 30, "learned": True}
@@ -6955,6 +6955,51 @@ R.check(
     (_ux7_a.get("solar_aperture") or {}).get("needed")
     == const.SOLAR_APERTURE_MIN_SAMPLES,
     f"{_ux7_a.get('solar_aperture')!r}",
+)
+# The card reads two predicates the backend owns: whether a meter makes the
+# heat loss observable, and whether anything can control the pump (rows 5-7).
+from heatpump_optimizer.thermal_model import FLOW_HEAT_KEYS as _CF_FLOW_KEYS
+_cf_probe = {k: "sensor.x" for k in _CF_FLOW_KEYS}
+_cf_switch = {const.CONF_HEAT_PUMP_SWITCH_ENTITY: "switch.hp"}
+_cf_setp = {const.CONF_SPACE_SETPOINT_ENTITY: "number.sp"}
+_cf_freq = {const.CONF_COMPRESSOR_FREQ_ENTITY: "number.hz"}
+#: name: (stored configuration, observable, control connected)
+_CF_ROWS = {
+    "nothing assigned": ({}, False, False),
+    "switch alone": (_cf_switch, False, True),
+    "set-point alone": (_cf_setp, False, True),
+    "switch and set-point": ({**_cf_switch, **_cf_setp}, False, True),
+    "on/off switch": ({**_cf_switch, const.CONF_COMPRESSOR_MODULATION: const.COMPRESSOR_MODULATION_ON_OFF}, False, True),
+    "electric energy counter alone": ({const.CONF_ENERGY_ENTITY: "sensor.kwh"}, False, False),
+    "power meter": ({const.CONF_POWER_ENTITY: "sensor.p"}, True, False),
+    "estimate power sensor": ({const.CONF_POWER_ENTITY: "sensor.p", const.CONF_POWER_SOURCE: const.METER_SOURCE_ESTIMATE}, True, False),
+    "heat energy meter": ({const.CONF_HEAT_ENERGY_ENTITY: "sensor.h"}, True, False),
+    "thermal power meter": ({const.CONF_THERMAL_POWER_ENTITY: "sensor.tp"}, True, False),
+    "flow with both probes": (_cf_probe, True, False),
+    "flow with both probes and control": ({**_cf_probe, **_cf_switch}, True, True),
+    "flow with one probe": (dict(list(_cf_probe.items())[:-1]), False, False),
+    "frequency control": ({**_cf_freq, const.CONF_FREQ_CONTROL_MODE: "control"}, False, True),
+    "frequency observed only": ({**_cf_freq, const.CONF_FREQ_CONTROL_MODE: "observe"}, False, False),
+}
+for _cf_name, (_cf_cfg, _cf_obs, _cf_ctl) in _CF_ROWS.items():
+    _cf_coord = FakeCoordinator(DATA, _config=_cf_cfg)
+    _cf_hl = _ux7_attrs(_ux7_status_cls(_cf_coord, ENTRY)).get("heat_loss") or {}
+    _cf_st = _ux7_attrs(sensor.OptimizationStatusSensor(_cf_coord, ENTRY))
+    R.check(
+        f"S2: {_cf_name}: heat loss observable is {_cf_obs}, control connected is {_cf_ctl}",
+        _cf_hl.get("observable") is _cf_obs and _cf_st.get("control_connected") is _cf_ctl,
+        f"observable={_cf_hl.get('observable')!r} control={_cf_st.get('control_connected')!r}",
+    )
+# Before the first refresh the status sensor says so and has no attributes; a
+# refresh that lacks the counts reads them as nothing found.
+_cf_none, _cf_thin = (sensor.OptimizationStatusSensor(FakeCoordinator(d), ENTRY) for d in ({}, {"solved": 1}))
+R.check(
+    "S2: the status sensor before the first refresh, and one whose data lacks its counts",
+    (_cf_none.native_value, _cf_none.extra_state_attributes, _cf_thin.native_value) == ("not_run", {}, "not_run")
+    and _cf_thin.extra_state_attributes == {
+        "solve_time_ms": 0, "prices_available": 0, "weather_forecast_available": 0,
+        "two_zone_enabled": False, "control_connected": False},
+    f"{_cf_none.native_value!r} {_cf_none.extra_state_attributes!r} {_cf_thin.extra_state_attributes!r}",
 )
 _ux7_states = {
     "learned": _ux7_s.native_value if _ux7_s else None,
@@ -15639,8 +15684,8 @@ _PUBLISHED_ATTRS: dict[str, frozenset[str]] = {
     }),
     "OptimizationScoreSensor": frozenset(),  # scores + price_tiles; #405
     "OptimizationStatusSensor": frozenset({
-        "prices_available", "solve_time_ms", "two_zone_enabled",
-        "weather_forecast_available"
+        "control_connected", "prices_available", "solve_time_ms",
+        "two_zone_enabled", "weather_forecast_available"
     }),
     "OptimizerEnableSwitch": frozenset({"mode", "optimization_status"}),
     "ExternalHeatIgnoreBlockSwitch": frozenset({"block_ignored"}),

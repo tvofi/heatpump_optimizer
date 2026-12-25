@@ -13025,4 +13025,17 @@ R.check("... null control: a day without any of them teaches both, and so does o
         all(1.0 not in ratios and 0 not in counts and why is None for pair in _zn_free.values() for ratios, counts, why in pair), f"{_zn_free}")
 
 
+
+R.section("R12-SEAM-card-visual-F: the status sensor has no attributes before the first refresh")
+from heatpump_optimizer.sensor import OptimizationStatusSensor as _sv_Status  # noqa: E402
+
+_sv_coord = Coord(FakeHass(), FakeEntry(data={}))
+_sv_got = []
+for _sv_data in ({}, {"solve_time_ms": 3}):
+    _sv_coord.data = _sv_data
+    _sv_got.append(_sv_Status(_sv_coord, FakeEntry(data={})).extra_state_attributes)
+R.check("the status sensor publishes no attributes before the first refresh; null: with data it does",
+        _sv_got[0] == {} and _sv_got[1].get("solve_time_ms") == 3 and _sv_got[1].get("control_connected") is False,
+        f"{_sv_got}")
+
 sys.exit(R.close("FEATURE CHECKS (surface)"))
