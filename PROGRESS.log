@@ -137,3 +137,4 @@
 1798224279 CKPT selftest step ledger-mutation-harness rc=0 snapshot 3c7ea9f37ad6
 1798224285 CKPT selftest step mandate-guard-mutation-harness rc=0 snapshot 3042dad31fe3
 1798224299 CKPT selftest step roster-library rc=0 snapshot 2160cab244e1
+1798224316 CKPT selftest step roster-sync-reconciler rc=0 snapshot b6ff5983b030
