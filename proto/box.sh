@@ -1,11 +1,11 @@
 #!/bin/bash
 # box.sh <first|second|third>: every row of rows.py for one start, on a box of its own; then the rows of a low thermometer, and ten days (first only).
 # box.sh <no_cold|no_store>: every row, first start, with a rule left out. Run from the repository's root at the design head.
-# Keeps refs/heads/handoff-wip/r12-emitter-rows8-<which> up to date; a second run goes on from there.
+# Keeps refs/heads/handoff-wip/r12-emitter-rows9-<which> up to date; a second run goes on from there.
 set -uo pipefail
 which=$1; at=0.0; out=
 case $which in first) ;; second) at=0.2;; third) at=0.4;; no_cold) out="NO_COLD_RULE=1";; no_store) out="NO_STORE_RULE=1";; *) echo "BOX-FAIL which"; exit 2;; esac
-ref=refs/heads/handoff-wip/r12-emitter-rows8-$which; o=$HOME/emitter-rows8; mkdir -p "$o"; head=$(git rev-parse HEAD)
+ref=refs/heads/handoff-wip/r12-emitter-rows9-$which; o=$HOME/emitter-rows9; mkdir -p "$o"; head=$(git rev-parse HEAD)
 export PYTHONPATH=tests/hastub:tests:custom_components:proto OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 STARTS=$at
 if git fetch -q --no-write-fetch-head origin "+$ref:$ref" 2>/dev/null && [ "$(git show "$ref:head")" = "$head" ]; then
   for f in rows bias long; do git show "$ref:$f.jsonl" > "$o/$f.jsonl" 2>/dev/null || rm -f "$o/$f.jsonl"; done
@@ -20,7 +20,7 @@ publish() {
 }
 ( while sleep 600; do publish running; done ) & ticker=$!
 rc=0; run() { env $1 python3 proto/rows.py all "$o/$2.jsonl" ${3:-} >> "$o/log.txt" 2>&1 || rc=1; }
-S="large_trv21_19_all large_trv22_19_all weak_floor_heat_low_trv21_all large_trv17_21_all large_trv17_21_hot_valve large_trv21_19_flow_write large_trv19_21_flow_write large_trv17_21_flow_write weak_above_strong_below_trv21_19_all measured measured_4way measured_flow_write middling large_night measured_low_curve one_rad_mid_trv20 large_trv20_all measured_stop large_stop one_rad_large_stop"
+S="large_trv21_19_all large_trv22_19_all weak_floor_heat_low_trv21_all large_trv17_21_all large_trv17_21_hot_valve large_trv21_19_flow_write large_trv19_21_flow_write large_trv17_21_flow_write weak_above_strong_below_trv21_19_all measured measured_4way measured_flow_write middling large_night measured_low_curve one_rad_mid_trv20 large_trv20_all measured_stop large_stop one_rad_large_stop large_stop_warm_pipe measured_stop_warm_pipe one_rad_stop_warm_pipe one_rad_large_stop_warm_pipe one_floor_stop_warm_pipe floor_rad_strong_stop_warm_pipe large_min21_trv21_all one_rad_mid_min21_trv21 one_floor_stop one_rad_stop floor_rad_strong_stop"
 run "X=1 $out" rows "$S"; publish running; run "X=1 $out" rows
 if [ -z "$out" ]; then
   run "BIAS=-0.5" bias "one_rad_mid_trv20 large_trv20_all large_trv20 one_rad_large_trv20 one_rad_mid_trv21 large_trv21_all large_trv21_19_all large_trv19_21_all large_trv20_flow_write large_trv21_open_valve"

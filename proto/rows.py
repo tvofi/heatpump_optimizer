@@ -1,5 +1,5 @@
 """Before and after, closed loop, at the product's 15 minutes: its solver against an own plant (one-minute steps, own emitters, own valve).
-env: BIAS (0) K the thermometers read wrong; DAYS (3); STARTS (0,.2,.4). To leave a rule out: NO_STORE_RULE, NO_COLD_RULE (=1); COLD_UNDER (0.5) the cold limit, K under the minimum.
+env: BIAS (0) K the thermometers read wrong; DAYS (3); STARTS (0,.2,.4). To leave a rule out: NO_STORE_RULE, NO_COLD_RULE (=1).
 limits.jsonl holds revision 4's runs at other limits. box.sh runs everything, one start per box. The rules tried and dropped (a range, a trial step, a question, two positions at 2fd88b5e; the pump-on against the pump-off windows at 18e749c4) are in this file there.
 usage: rows.py <row> <today|evidence|let_in|forced|fixed=0.3> <start offset K>   one run, one json line on stdout
        rows.py all <file.jsonl> [row ...]                       every run still missing from the file, one process per core
@@ -14,7 +14,6 @@ START = datetime(2025, 1, 15); DAYS, REPLAN, STEP = int(os.environ.get("DAYS", "
 BIAS = float(os.environ.get("BIAS", "0"))  # K the rooms' thermometers read wrong
 STARTS = tuple(map(float, os.environ.get("STARTS", "0,.2,.4").split(",")))  # K on the tank's first temperature
 KNOWN = ("rad", "floor")
-UNDER = float(os.environ.get("COLD_UNDER", "0.5"))  # K under the minimum (never over 20.0) at which a room is cold
 COLD = os.environ.get("NO_COLD_RULE") is None  # it counts and moves only while a floor behind the valve is cold
 STORE = os.environ.get("NO_STORE_RULE") is None  # it rises only where the store is what holds the heat back
 # ua: true emitters upstairs and down, kW/K (radiators at 30 K, output as excess^1.3). kinds: upstairs, downstairs; a floor has its own slab
@@ -38,6 +37,9 @@ ROWS = {
  "measured_stop": {**M, "stop": "off"}, "large_stop": {**L, "stop": "off"}, "floor_rad_strong_stop": {**L, "kinds": ("floor", "rad"), "stop": "off"},
  "floor_rad_strong_stop_cold": {**L, "kinds": ("floor", "rad"), "stop": "off", "colder": 5.}, "floor_rad_weak_stop": {**M, "ua": (.24, .09), "kinds": ("floor", "rad"), "stop": "off"},
  "one_floor_stop": one(.45, "floor", stop="off"), "one_rad_stop": one(.17, "rad", stop="off"), "one_rad_large_stop": one(.60, "rad", stop="off", **BIG),
+ # the water stands, and the sensor at the outlet warms towards the store through the pipe all the same, time constant 1 h
+ "measured_stop_warm_pipe": {**M, "stop": "off", "creep": 1.}, "large_stop_warm_pipe": {**L, "stop": "off", "creep": 1.}, "one_rad_stop_warm_pipe": one(.17, "rad", stop="off", creep=1.), "one_rad_large_stop_warm_pipe": one(.60, "rad", stop="off", creep=1., **BIG),
+ "one_floor_stop_warm_pipe": one(.45, "floor", stop="off", creep=1.), "floor_rad_strong_stop_warm_pipe": {**L, "kinds": ("floor", "rad"), "stop": "off", "creep": 1.},
  "measured_night": {**M, "stop": "night"}, "large_night": {**L, "stop": "night"},
  # a 4-way valve's outlet 4 K under the store; a fire of 6 kW into the store 17-21 h that the plan does not know, its hours and 2 h after void: stays, let_in shows why
  "measured_4way": {**M, "drop": 4.}, "large_4way": {**L, "drop": 4.}, "one_rad_large_4way": one(.60, "rad", drop=4., **BIG),
@@ -113,8 +115,8 @@ if __name__ != "__main__" or sys.argv[1] not in ("all", "table"):
         """One number for the house, 0 (today's value) to 1 (the first value), each circuit between the two on a log scale. The house's own tank says where: the draw each position predicts against the draw measured.
         It rises only where a truer figure can cure something: a floor is cold, and the store is what holds the heat back."""
         GRID = np.linspace(0, 1, 11)
-        def __init__(s, base, kind, rules, cold=20.):
-            s.cold = cold; s.p = base; s.two = base.two_zone_enabled; s.rules = rules
+        def __init__(s, base, kind, rules, minimum=20.):
+            s.minimum = minimum; s.p = base; s.two = base.two_zone_enabled; s.rules = rules
             t = np.array(vs.two_zone_uas(base) if s.two else (0., vs.valve_ua(base)))
             f = np.array(first(base) if s.two else (0., first(base, kind)[0]))
             s.ua = np.array([[a ** (1 - g) * b ** g if a > 0 else 0. for a, b in zip(t, f)] for g in s.GRID])
@@ -126,7 +128,7 @@ if __name__ != "__main__" or sys.argv[1] not in ("all", "table"):
             lift = np.array([max(0., mix - up) if s.two else 0., max(0., (tank if p.slab_fed_direct and s.two else mix) - s.S)])
             x = s.ua @ lift; q = x[s.i]; share = s.ua[s.i, 1] * lift[1] / q if q > 0 else 0.
             s.S += (share * s.drawn - p.slab_heat_transfer * (s.S - slab_room)) / p.slab_thermal_mass / 12
-            if s.rules and COLD and (min(up, slab_room) if s.two else slab_room) > s.cold:  # no floor is cold: nothing to cure
+            if s.rules and COLD and (min(up, slab_room) if s.two else slab_room) >= s.minimum:  # no floor reads under the minimum: nothing to cure
                 s.w = None; s.why = "no_cold_floor" if not s.n else s.why; return
             s.day = [d for d in s.day if d[0] > h - 24] + [(h, tank, mix)]
             if s.w is None: s.w = [h, tank, np.zeros(11), 0.]; return
@@ -162,7 +164,7 @@ if __name__ != "__main__" or sys.argv[1] not in ("all", "table"):
     def run(name, variant, offset):
         r = ROWS[name]; low_t = r.get("minimum", 20.); p = p0 = base_params(r); two = p0.two_zone_enabled; loss = r.get("true_loss", r["loss"]); L = sum(loss)
         kinds = r.get("kinds", KNOWN); ev = None
-        if variant == "forced" or variant == "let_in" or variant == "evidence" and not stays(r): ev = Evidence(p0, "radiators" if r.get("told", r.get("one")) == "rad" else "floor", variant != "forced", min(low_t, 20.) - UNDER)
+        if variant == "forced" or variant == "let_in" or variant == "evidence" and not stays(r): ev = Evidence(p0, "radiators" if r.get("told", r.get("one")) == "rad" else "floor", variant != "forced", low_t)
         if ev: ev.written = r.get("mode") == "smart_write"  # the plan itself sets that valve
         if variant.startswith("fixed="):  # held at one position throughout, to see what the position itself does
             ev = Evidence(p0, "radiators" if r.get("one") == "rad" else "floor", True); ev.i = round(10 * float(variant[6:])); ev.judge = lambda h: None
@@ -182,7 +184,7 @@ if __name__ != "__main__" or sys.argv[1] not in ("all", "table"):
                 m = (a + b) / 2; got = sum((out(i, m, min(21., setting(i) or 21.), 0) if shut else r["ua"][i] * 30 * (max(0., m - 21.) / 30) ** 1.3) if kind(i) == "rad" else u * ks / (u + ks) * (m - 21) for i, u in enumerate(r["ua"]) if u); a, b = (m, b) if got < need else (a, m)
             return a + 1. + r.get("curve", 0.)
         cost = under = 0.; starts = 0; on = False; hw_min = 99.; track = []; moved = None
-        shown = [None, 0.]
+        shown = [None, 0.]; pipe = Tb
         def seen(t, tank, outlet):  # the two thermometers on the store and behind the valve: 0.1 K, or in steps of `coarse`; `slow`: the outlet's reading is renewed every so many hours
             g = r.get("coarse", .1)
             if shown[0] is None or t - shown[0] >= r.get("slow", 0.) - 1e-6: shown[:] = [t, outlet]
@@ -220,8 +222,9 @@ if __name__ != "__main__" or sys.argv[1] not in ("all", "table"):
                 free = (r.get("sun", 0.) * (h >= 24 and 10 <= h % 24 < 15) + r.get("stove", 0.) * (h >= 24 and 17 <= h % 24 < 22)) * dt / (6. if two else 12.); up += free; lo = up if not two else lo + free * ("sun" in r)  # kW per floor the plan and the evidence do not know
                 if mnt == 0: track.append((round(up, 4), round(lo, 4)))
                 under += dt * max(0., low_t - min(up, lo))
+                pipe = pipe + (Tb - pipe) * dt / r["creep"] if stands and "creep" in r else mix  # what the outlet's sensor feels
                 if ev and "fire" in r and 17 <= h % 24 < 23: ev.w = None
-                elif ev and mnt % 5 == 0: ev.read(h + mnt / 60, r.get("read", 1.15) * q, *seen(h + mnt / 60, Tb, mix), round(2 * (up + BIAS)) / 2, round(2 * ((up if "blind" in r else lo) + BIAS)) / 2)
+                elif ev and mnt % 5 == 0: ev.read(h + mnt / 60, r.get("read", 1.15) * q, *seen(h + mnt / 60, Tb, pipe), round(2 * (up + BIAS)) / 2, round(2 * ((up if "blind" in r else lo) + BIAS)) / 2)
         # the one number: the bill, less the end heat at what it costs to make again, plus the solver's own comfort terms on the plant's true floors, per 15 min as the product does
         o = HeatPumpOptimizer(tm.ThermalModel(p0), cfg); t = np.array(track + [[up, lo]]); n = len(t) - 1; v = np.ones(n)
         comfort = float(np.sum(o._comfort_terms(t.mean(1), t[:, 0], t[:, 1], 21. * v, low_t * v, 23. * v, v)))
