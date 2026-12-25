@@ -1,1 +1,32 @@
-{}
+{
+ "tests/backtest.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 122.0,
+  "harmless": "not needed"
+ },
+ "tests/config_flow_steps.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 51.9,
+  "harmless": "not needed"
+ },
+ "tests/edge.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 41.8,
+  "harmless": "not needed"
+ },
+ "tests/features_inputs.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 68.8,
+  "harmless": "not needed"
+ },
+ "tests/features_model.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 189.3,
+  "harmless": "not needed"
+ }
+}
