@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/zone_learning.py:fold_splits GUARD_OFF 89e8073c",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        if not np.isfinite(residual) or loss_residual_rejected(residual, f\"{zone.zone_id} floor loss\"):",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

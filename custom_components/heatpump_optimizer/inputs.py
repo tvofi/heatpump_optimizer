@@ -41,18 +41,28 @@ import math
 import time
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
-from collections.abc import Callable, Collection, Mapping
+from collections.abc import Callable, Collection, Mapping, Sequence
 from typing import Any, Literal, NamedTuple
 from weakref import WeakKeyDictionary
 
 from .const import (
     ENERGY_UNIT_TO_KWH,
+    CONF_BUFFER_ROOM_TEMP_ENTITY,
+    CONF_COMPRESSOR_FREQ_ENTITY,
+    CONF_DHW_INLET_ENTITY,
+    CONF_GRID_FEE_ENTITY,
     CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY,
     CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY,
     CONF_HEAT_PUMP_DEFROST_ENTITY,
     CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY,
     CONF_HEAT_PUMP_FAULT_ENTITY,
     CONF_HEAT_PUMP_ONLINE_ENTITY,
+    CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY,
+    CONF_HYBRID_SOURCE_COST_ENTITY,
+    CONF_INDOOR_HUMIDITY_ENTITY,
+    CONF_PV_EXPORT_PRICE_ENTITY,
+    CONF_PV_FORECAST_ENTITIES,
+    CONF_PV_PRODUCTION_ENTITY,
     FLOW_UNIT_TO_KG_S,
     INPUT_MAX_AGE_MINUTES,
     INPUT_ON_CHANGE_MAX_AGE_MINUTES,
@@ -73,7 +83,8 @@ from .drift import utc_instant
 from .entry_config import EntryConfig
 from .log_latch import log_held
 from .payload import InputProblem
-from .rooms import RoomReading
+from .rooms import RoomReading, usable_c
+from .zone_groups import ZoneGroupSpec
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -126,8 +137,8 @@ class InputReading:
     max_age_minutes: float | None = None
     #: ``None`` when the read succeeded, otherwise why it did not.
     problem: str | None = None
-    #: Stale for control, but no Input Problem: a pushed pump flag past its
-    #: limit (:data:`PUSHED_FLAG_KEYS`).
+    #: Stale for control, but no Input Problem: a value pushed on change, past
+    #: its limit (:data:`QUIET_WHEN_PUSHED_KEYS`).
     quiet: bool = False
     #: The state's ``unit_of_measurement`` as ``read`` found it, ``None``
     #: without one: ``value`` is already in model units, so this names the
@@ -237,7 +248,7 @@ class InputHealth:
             {
                 reading.entity_id
                 for reading in self.readings.values()
-                if reading.entity_id and not reading.ok
+                if reading.entity_id and not reading.ok and not reading.quiet
             }
         )
 
@@ -336,6 +347,14 @@ PUSHED_FLAG_KEYS: frozenset[str] = frozenset({
     CONF_HEAT_PUMP_ONLINE_ENTITY, CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY,
     CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY, CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY,
 })
+
+
+#: What may go quiet past its limit without being a fault: the pushed flags, and
+#: the sensors that rest on one value for hours -- a solar meter at 0 W all
+#: night, a still plant room, steady indoor air. Stale for their reader all the same.
+QUIET_WHEN_PUSHED_KEYS: frozenset[str] = PUSHED_FLAG_KEYS | {
+    CONF_PV_PRODUCTION_ENTITY, CONF_BUFFER_ROOM_TEMP_ENTITY, CONF_INDOOR_HUMIDITY_ENTITY,
+}
 
 
 def source_polls(owner: Any, entity_id: str, state: Any) -> bool:
@@ -1282,7 +1301,7 @@ class InputReader:
             # last known value can still degrade gracefully, but mark it so the
             # default path treats it as absent.
             reading.problem = "stale"
-            reading.quiet = reading.key in PUSHED_FLAG_KEYS and not source_polls(
+            reading.quiet = reading.key in QUIET_WHEN_PUSHED_KEYS and not source_polls(
                 self.hass, reading.entity_id or "", state
             )
             _LOGGER.debug(
@@ -1528,12 +1547,56 @@ def read_rooms(reader: InputReader, entity_ids: Collection[str]) -> tuple[RoomRe
     return tuple(read_room(reader, entity_id) for entity_id in entity_ids)
 
 
+def read_groups(reader: InputReader, groups: Sequence[ZoneGroupSpec], indoor_c: float | None) -> list[float | None]:
+    """Each zone group's own thermometer, None where it does not read or there is none.
+
+    The indoor thermometer, ``indoor_c``, stands for a first group without its own.
+    """
+    return [
+        usable_c(read_room(reader, group.sensor_entity)) if group.sensor_entity else None if i else indoor_c
+        for i, group in enumerate(groups)
+    ]
+
+
 def read_entity_state(reader: InputReader, key: str, entity_id: str) -> tuple[Any, str | None]:
     """Read one list-configured entity's state through ``reader``'s gates without recording ``InputHealth``."""
+    reading, state = _entity_state_reading(reader, key, entity_id)
+    return state, reading.problem
+
+
+def _entity_state_reading(reader: InputReader, key: str, entity_id: str) -> tuple[InputReading, Any]:
     reading, state = reader._begin(key, None, entity_id)
     if state is not None:
         reader._age_gate(reading, state)
-    return state, reading.problem
+    return reading, state
+
+
+def record_secondary(reader: InputReader, config: EntryConfig, *, live_fee: bool, hybrid: bool) -> None:
+    """Record in ``reader.health`` the inputs other passes read with readers of their own.
+
+    The solve, the settlement and the frequency map read these at their own
+    instants, so a dead one was in no health record and the Input Problem
+    sensor read fine (D1-s2-11). A sensor is recorded only where its feature
+    is on: ``live_fee`` is the fee schedule's entity mode, ``hybrid`` the
+    configured second source. The forecast list shares one key, so its first failing entity
+    stands for it.
+    """
+    for key in (CONF_DHW_INLET_ENTITY, CONF_BUFFER_ROOM_TEMP_ENTITY, CONF_INDOOR_HUMIDITY_ENTITY):
+        reader.read(key)
+    reader.read(CONF_COMPRESSOR_FREQ_ENTITY, entity_id=config.compressor_freq_sensor or config.compressor_freq_entity)
+    if live_fee:
+        reader.read(CONF_GRID_FEE_ENTITY)
+    if hybrid:
+        reader.read(CONF_HYBRID_SOURCE_COST_ENTITY)
+        reader.read_bool(CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY, max_age_minutes=UNBOUNDED)
+    if config.pv_enabled:
+        reader.read_power_kw(CONF_PV_PRODUCTION_ENTITY)
+        reader.read(CONF_PV_EXPORT_PRICE_ENTITY)
+        for entity_id in config.pv_forecast_entities:
+            reading = _entity_state_reading(reader, CONF_PV_FORECAST_ENTITIES, entity_id)[0]
+            if reading.problem is not None:
+                reader.health.record(reading)
+                break
 
 
 def has_value(state: Any) -> bool:

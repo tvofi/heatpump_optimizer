@@ -503,20 +503,20 @@ def check_initial_setup_menu() -> None:
         hour = dt_util.now().replace(minute=0, second=0, microsecond=0)
         rows = [{"start": (hour + timedelta(hours=h)).isoformat(), "value": 0.5} for h in range(48)]
         flow.hass.states.set("sensor.nordpool", FakeState("0.5", attributes={"raw_today": rows}))
-        first = await flow.async_step_user(
+        await flow.async_step_user(
             {
                 "name": "Heat Pump Optimizer",
                 const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_ENTITY,
-                const.CONF_PRICE_ENTITY: "sensor.nordpool",
                 const.CONF_WEATHER_ENTITY: "weather.home",
             }
         )
+        first = await flow.async_step_price_sensor({const.CONF_PRICE_ENTITY: "sensor.nordpool"})
         second = await flow.async_step_user_sensors({})
         return first, second
 
     first, second = asyncio.run(_first_two_screens())
     R.check(
-        "the first screen accepts a price entity with no Tibber token (anchor)",
+        "the price sensor's page accepts a price entity with no Tibber token (anchor)",
         first.get("step_id") == "user_sensors" and not first.get("errors"),
         repr(first),
     )

@@ -373,7 +373,7 @@
   "source": "manifest.json",
   "claim": "manifest version equals VERSION",
   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py",
-  "result": "documented='11.1.1' measured='11.1.1'",
+  "result": "documented='11.2.0' measured='11.2.0'",
   "verdict": "true",
   "truth": ""
  },
@@ -1118,9 +1118,9 @@
  {
   "id": "C125",
   "source": "strings.json:selector",
-  "claim": "every SelectSelector option on every options page has a translated label (56 selects)",
+  "claim": "every SelectSelector option on every options page has a translated label (55 selects)",
   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py",
-  "result": "56 selects, untranslated=[]",
+  "result": "55 selects, untranslated=[]",
   "verdict": "true",
   "truth": ""
  }

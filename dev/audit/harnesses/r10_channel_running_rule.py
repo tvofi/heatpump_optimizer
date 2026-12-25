@@ -94,7 +94,7 @@ def main() -> None:
     # A schedule of only the off steps: any period counted is a counted off step.
     sched = [{"dhw_power": float(dhw[i])} for i in off]
     sens = sensor.DHWScheduleSensor.__new__(sensor.DHWScheduleSensor)
-    sens.coordinator = _Coord({"dhw_schedule": sched})
+    sens.coordinator = _Coord({"dhw_schedule": sched, "horizon": {"dhw_power": [r["dhw_power"] for r in sched]}})
     value = sens.native_value if sched else None
     sensor_hits = int(str(value).split()[0]) if value and value[0].isdigit() else 0
 
