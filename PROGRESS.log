@@ -4,3 +4,4 @@
 1798175193 CKPT setup: unshallow fetch running in background snapshot 932f3e9def2c
 1798175480 CKPT setup done: head verified, harness 91d79c7 checked out; starting combi run detached snapshot 406f1f7deea6
 1798175679 HB alive
+1798175760 CKPT combi run in progress (heartbeat) snapshot 772a1c183c1d
