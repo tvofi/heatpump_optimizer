@@ -3,3 +3,5 @@
 1798171601 CKPT entities.py started detached at caff9e3d snapshot ee29d36bfa99
 1798171882 CKPT heartbeat: entities.py still running snapshot a71f760722a0
 1798171888 INBOX acked through 1
+1798171895 HALT ended the run 6391
+1798171899 DONE STOPPED: The head moved. Publish what you have, then claim the next job from the queue.
