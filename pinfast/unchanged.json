@@ -33,7 +33,7 @@
   "rc": 0,
   "failed": 0,
   "seconds": 2.4,
-  "harmless": "not needed"
+  "harmless": "LIVES"
  },
  "tests/deployment_shape.py": {
   "rc": 0,
