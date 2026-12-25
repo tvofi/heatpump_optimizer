@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/issued_forecasts.py:_encode_optional_cols BOOLOP 47ecb526",
-  "killed_by": "tests/debug_collect.py",
-  "old": "        if key == \"snowfall\" and not any(_is_positive_real(x) for x in values):",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if key == \"snowfall\" or not any(_is_positive_real(x) for x in values):`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=8."
-}

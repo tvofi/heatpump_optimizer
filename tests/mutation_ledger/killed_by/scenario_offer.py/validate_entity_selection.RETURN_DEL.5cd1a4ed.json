@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/scenario_offer.py:validate_entity_selection RETURN_DEL 5cd1a4ed",
-  "killed_by": "tests/typing_ruler.py",
-  "old": "    return {c.CONF_SCENARIO_ENTITY: problem} if problem else {}",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
-}
