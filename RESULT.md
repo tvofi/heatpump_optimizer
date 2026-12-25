@@ -6,3 +6,4 @@ features_plan rc=1 seconds=0
 features_model rc=1 seconds=1
 features_actuation rc=1 seconds=0
 features_surface rc=1 seconds=0
+features_inputs rc=1 seconds=0
