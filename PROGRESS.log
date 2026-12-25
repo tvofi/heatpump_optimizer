@@ -23,3 +23,4 @@
 1798177635 CKPT ran tests/features_surface.py rc=0 snapshot a509b30f00fb
 1798177645 CKPT ran tests/features_cycle.py rc=0 snapshot bc90598de3fb
 1798177726 HB alive
+1798177821 CKPT ran tests/features_model.py rc=0 snapshot 1ecc90c1c355
