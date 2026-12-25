@@ -1,3 +1,4 @@
 1798184205 INIT r12-ciproxy-job-d12-cold-4a44a6f3-p0
 1798184220 CKPT INIT: claimed ciproxy-job-d12-cold-4a44a6f3-p0, fetching history snapshot 2e5a42f976b0
 1798184231 HB alive
+1798184425 CKPT fetched history; SHAs verified; checking out harness e56ec86 snapshot a8ed68a7ad6a
