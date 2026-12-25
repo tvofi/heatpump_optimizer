@@ -2975,7 +2975,7 @@ class OptimizationResult:
     # (``dhw_charges.cap_round``). ``None`` where they made this plan.
     unpriced_space: np.ndarray | None = None
     # On a combi store, the steps whose heat the full store refused, already taken off this plan
-    # (``_unrefused``): the cap repair lowers their ceilings. ``None`` elsewhere.
+    # (``_within_limits``): the cap repair lowers their ceilings. ``None`` elsewhere.
     full_steps: np.ndarray | None = None
     # Two-zone trajectories
     upper_temp_trajectory: list[float] = field(default_factory=list)

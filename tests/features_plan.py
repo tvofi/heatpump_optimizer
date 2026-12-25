@@ -10707,7 +10707,7 @@ def _cbs_exchange(misses, runs, short=(0.0, 0.0)):
 
     zero, built = np.zeros(4), []
     opt = SimpleNamespace(
-        model=SimpleNamespace(params=SimpleNamespace(dhw_store=None, cop_partload_derate=None), simulate_trajectory=lambda **k: [zero] * 5),
+        model=SimpleNamespace(params=SimpleNamespace(dhw_store=SimpleNamespace(limited=True), cop_partload_derate=None), simulate_trajectory=lambda **k: [zero] * 5),
         config=None, _pv_surplus=None, _price_known=None, _space_avail=None, _dhw_requirement="req 0", _combi_dhw_fraction=0, _limits=None)
     gaps = iter(short)
     planner = SimpleNamespace(charge_runs=runs, builds={}, limits=None, beside=lambda space: planner, _dhw_shortfall=lambda *a: (None, np.array([next(gaps)]), None))
@@ -10926,10 +10926,10 @@ R.check("the searches kept beside a combi store part by its flux and by the requ
         len(set(_cbs_bk)) == 4 and _cbs_bk[3] == _cbs_bk[4] and _dsp_om._beside_key(None, False, None) == (None, None))
 
 
-def _cbs_worked(house, plain=False, unrefused=_dsp_om._unrefused):
+def _cbs_worked(house, plain=False, within=_dsp_om._within_limits):
     """``house`` solved: the result, the hot-water builds, tank steps, searches and objective evaluations it took, and what
     each greedy pass bought for what it was asked. ``plain`` walks the tank to the horizon's end each time and reuses nothing.
-    ``unrefused``: what takes the heat a full store refuses off a plan."""
+    ``within``: what a combi store's plan ships through."""
     volume, loss, out, prices, ceiling = house
     n, count, bought, om, Model = len(prices), {"builds": 0, "steps": 0, "searches": 0, "evals": 0}, {}, _dsp_om, _dsp_om.ThermalModel
     build, step, run, greedy = DhwPlanner._build_dhw_requirements, Model.simulate_dhw_step, om._lbfgsb_run, DhwPlanner._plan_dhw_cheapest_first
@@ -10949,7 +10949,7 @@ def _cbs_worked(house, plain=False, unrefused=_dsp_om._unrefused):
         bought.setdefault(asked, set()).add(got.tobytes())
         return got
 
-    with _sa_mk.patch.multiple(om, _unrefused=unrefused, _lbfgsb_run=tally("searches", searched),
+    with _sa_mk.patch.multiple(om, _within_limits=within, _lbfgsb_run=tally("searches", searched),
                                _price_ranked_start=lambda p, *a: ranked(p - 1e-9 * np.arange(len(p)), *a),
                                known_build=(lambda make, *a, **k: make(*a, **k)) if plain else om.known_build,
                                _run_once=(lambda minimize, batch, fun, x0, **k: minimize(fun, x0, **k)) if plain else om._run_once), \
@@ -10965,7 +10965,8 @@ def _cbs_worked(house, plain=False, unrefused=_dsp_om._unrefused):
 
 _cbs_half = np.arange(48) / 4 % 12
 _cbs_dips = (250.0, 0.22, 9.0, np.where((_cbs_half > 2) & (_cbs_half < 5), 0.4, 1.4), 21.3)
-_cbs_slow, _cbs_paid = _cbs_worked(_cbs_dips), _cbs_worked(_cbs_dips, unrefused=lambda opt, h, space, *_a: (space, None))
+_cbs_slow, _cbs_paid = _cbs_worked(_cbs_dips), _cbs_worked(
+    _cbs_dips, within=lambda opt, h, limits, rates, space, dhw, p_max: (*_dsp_om._walk_inputs(opt, space, dhw, p_max), None))
 R.check("the cap repair's work is bounded in counts, no clock: a slow house, 250 L over two price dips, takes under 50 hot-water builds and 110 000 tank steps; null: "
         "with the heat its full store refuses left on the plans, for the ceilings to take off round by round, it takes more of both",
         20 < _cbs_slow[1]["builds"] < 50 < _cbs_paid[1]["builds"] and _cbs_slow[1]["steps"] < 110_000 < _cbs_paid[1]["steps"], repr((_cbs_slow[1], _cbs_paid[1])))
