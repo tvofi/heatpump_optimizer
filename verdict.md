@@ -32,3 +32,15 @@ The combination matrix answers its question: radiators and a buffer on the heati
 The four carries received are placed, each with a test. I read `_note_stop` at part 1: it does keep a gap of zero or less from a target at or over the water, as the note says.
 
 Not run by me: the note's own check rows, its `m4_bar.py`, `m4_fold.py` and the other plants. The one number was not measured on my rows.
+
+## Decided by the coordinator, 25 December, for the cut
+
+decision: orchestrator. The next note is judged by this.
+
+- **Runs booked over 8 hours keep today's rule entirely**: no count, no closed tail, no pacing, nothing written differently, so every such run is identical to main's. The note claims nothing for them. This settles point 2.
+- **Rule (4) reads:** the house at most 0.5 K under the plan's indoor temperature, or no colder than main in the same row beyond the null spread. The null spread is main's own move in that row between two draws of the meter's noise. In runs of 8 hours or less, where the design acts, the 0.5 K stands as before.
+- **Rules (1a), (1b), (2) and (3) are unchanged.** Point 1 still has to be answered.
+- **"No row worse by the one number"** takes the rule of point 3: a row is worse where it is over main's by more than the larger of its own move under other meter noise and the 95th percentile of those moves over the rows. The largest move is given beside it.
+- **The one row with one start more** is a carry to the fixer, who looks for its cause. It does not fail the next note; a second such row does.
+- **The unseen set is opened once**, after the seen set holds by these rules.
+Carry: R12-SEAM-actuation-feedback
