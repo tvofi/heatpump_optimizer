@@ -8,3 +8,4 @@
 1798157240 HB alive
 1798157432 CKPT waiting: entities.py still running (batch B whole) snapshot ba9c93e8c0ad
 1798157496 CKPT DONE: RESULT published to ciproxy/batchb-ba761dca-entities; entities.py rc=0, VERDICT: PASS, 3387 ok lines snapshot 96ee3d972545
+1798157500 DONE finished
