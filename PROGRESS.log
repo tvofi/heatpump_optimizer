@@ -9,3 +9,4 @@
 1798215194 HB waits for done-prepr
 1798215294 HB alive
 1798215427 CKPT DONE 8e5be100040de2f2b2dafbce5ccebe17ddcdb9f8 pushed to handoff/r12-ledgered-survivors-p2. BODY NOT on handoff-body: body_push REFUSED PREDICTOR (head does not merge into main 381da76e7e on GitHub terms); updated body at handoff-wip/r12-ledgered-survivors-p2-body 5db9d7c7. Needs a main merge by the orchestrator; base 2a8916ad+main already reads inherited_excess_loc 768>767. Test: 702 green; alpha and reference-delta mutants red. snapshot e3528aee1371
+1798215431 DONE finished
