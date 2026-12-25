@@ -380,7 +380,6 @@ from .thermal_model import (
     ThermalModel,
     ThermalParameters,
     ThermalState,
-    channel_heating_steps,
     dhw_mixed_litres,
     is_sunlit_interval,
     ROOMS_PARTIAL_FREEZE,
@@ -4295,7 +4294,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """
         ctx = getattr(self, "_ctx", self)
         vvc_entity = ctx._config.vvc_pump_entity
-        space_entity = _space_pump_to_drive(self)
+        space_entity = None if self._mode == MODE_OFF else _space_pump_to_drive(self)
+        if space_entity is None:
+            circulation.forget_stop(self.entry)
         if self._mode == MODE_OFF:
             return
         now = dt_util.now()
@@ -4314,8 +4315,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
         if space_entity:
             await circulation.async_drive_space(self.hass, self.entry, ctx._config, _space_facts(self, now))
-        else:
-            circulation.forget_stop(self.entry)
 
     # ------------------------------------------------------------------
     # Buffer tank and building fabric learning

@@ -57,7 +57,7 @@ _COMMANDED: WeakKeyDictionary[Any, dict[str, bool]] = WeakKeyDictionary()
 class _Standing:
     """Per config entry: the tank stop, and what the space pump's entity did since the last cycle."""
 
-    stop: pump_schedule.TankStop = field(default_factory=pump_schedule.TankStop)
+    tank: pump_schedule.TankStop = field(default_factory=pump_schedule.TankStop)
     #: today's rule would run the pump: the stop alone holds it
     alone: bool = False
     #: Home Assistant is stopping: the last command is on its way, no other follows it
@@ -117,7 +117,7 @@ def _reading(hass: HomeAssistant, entity_id: str) -> float | None:
 def forget_stop(entry: Any) -> None:
     """The space pump is not ours to stop now: no stop, nor its clock, is remembered."""
     held = _standing(entry)
-    held.stop, held.alone = pump_schedule.TankStop(), False
+    held.tank, held.alone = pump_schedule.TankStop(), False
 
 
 @dataclass(frozen=True)
@@ -133,8 +133,8 @@ class SpaceFacts:
     away_state: Any
     holidays: frozenset[date]
     listed: Sequence[rooms.RoomReading]
-    #: a state's zones beside their floors (``pump_schedule.floor_rails``)
-    rails_of: Callable[[Any], list[tuple[float, float]]]
+    #: the zones beside their floors now, or those of a state handed in (``pump_schedule.floor_rails``)
+    rails_of: Callable[..., list[tuple[float, float]]]
     #: a configured reading's value this cycle, None unread (``InputHealth.live``)
     live: Callable[[str], float | None]
     outdoor_c: float | None
@@ -160,11 +160,11 @@ async def async_drive_space(hass: HomeAssistant, entry: Any, config: Any, space:
     if held.ending:
         return
     on, reason = pump_schedule.space_pump_follows(
-        space.result, space.action, space.now, space.opt_config.dt_hours, space.rails_of(space.state),
+        space.result, space.action, space.now, space.opt_config.dt_hours, space.rails_of(),
         space.state.outdoor_temperature)
-    held.stop = pump_schedule.tank_stop(_house(config, space), held.stop, space.now) \
+    held.tank = pump_schedule.tank_stop(_house(config, space), held.tank, space.now) \
         if pump_schedule.tank_between(space.params, config) else pump_schedule.TankStop()
-    held.alone = on and held.stop.holds
+    held.alone = on and held.tank.holds
     if held.alone:
         on, reason = False, "the rooms are warm; the heat stays in the tank"
     await command(hass, entry, config, SPACE, on, reason)
