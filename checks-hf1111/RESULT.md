@@ -1,4 +1,4 @@
-VERDICT: INCOMPLETE (after closures_no_copies)
+VERDICT: INCOMPLETE (stopped)
 head=029d31f42abf533b9e386fbc9485aee5531f3cd5
 target=638ef80fdb1f990188cb8d0341f410251e81b5bf
 main=638ef80fdb1f990188cb8d0341f410251e81b5bf
@@ -72,3 +72,5 @@ env_drift_all NOT RUN
     |     - custom_components/heatpump_optimizer/solve_gate.py:absorb_request RETURN_DEL 355fcbc3#2: disposition names no site the inventory generates (old pin '        return True')
     |     - custom_components/heatpump_optimizer/solve_gate.py:end_solve RETURN_DEL dc3f0631: disposition names no site the inventory generates (old pin '    return rerun')
 
+
+STOPPED by orchestrator STOP (superseded by boxes at f2af59f1). Not run or killed, so not PASS or FAIL: class_ratchet, doc_claims, harness_headers, arch_score_head. env_drift_all rc=143 rows are kills by SIGKILL, not results. structure rc=1, mutation_table rc=1 are real results (see logs above). closures_no_copies rc=0.
