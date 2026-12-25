@@ -1,0 +1,1 @@
+ack 1 1798168783 NOTE Standing order. Before the handoff also run the freeze check of tests/entities.py ('tests/features.py keeps the freeze': each new test span stands in the script that is its home, and there are no copies of bindings of features.py or plants.py), beside tests/structure.py and tests/mutation_table.py. A batch fell on it at its last head.
