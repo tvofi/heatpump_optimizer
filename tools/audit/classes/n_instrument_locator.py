@@ -67,8 +67,10 @@ def main(argv: list[str]) -> int:
     if "--broken" in argv:  # a tracked text file that is not UTF-8: it must be refused by name
         with tempfile.TemporaryDirectory() as tmp:
             (Path(tmp) / "broken.js").write_bytes(b"// \xff\n")
-            subprocess.run(["git", "init", "-q"], cwd=tmp, check=True)
-            subprocess.run(["git", "add", "broken.js"], cwd=tmp, check=True)
+            sys.path.insert(0, str(ROOT / "tests"))
+            from throwaway_git import throwaway_git_init  # noqa: E402  (the one way to build a scratch repo)
+            env = throwaway_git_init(tmp, "-q")
+            subprocess.run(["git", "add", "broken.js"], cwd=tmp, env=env, check=True)
             scan_repo(Path(tmp))
         return 0
     if "--null" in argv:

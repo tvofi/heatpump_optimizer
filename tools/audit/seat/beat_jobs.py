@@ -861,9 +861,9 @@ def first_fail(out: str, err: str, rc: int) -> str:
 def darwin_instruments(wt: Path) -> list[str]:
     """Paths under tools/ of the seat scripts that self-test and are wired in a workflow, in the worktree under test."""
     import selftest_wiring
-    wired = selftest_wiring.wired(wt)
+    tested, _started = selftest_wiring.wired(wt)
     return [p for p in selftest_wiring.self_testing(wt)
-            if p.startswith(DARWIN_SEAT) and p.endswith((".py", ".sh")) and p in wired]
+            if p.startswith(DARWIN_SEAT) and p.endswith((".py", ".sh")) and f"{selftest_wiring.TOOLS}/{p}" in tested]
 
 
 def darwin_selftest(ctx: Ctx) -> None:

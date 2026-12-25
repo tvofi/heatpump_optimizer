@@ -226,7 +226,9 @@ def main():
     try:
         clone = work / "clone"; git = lambda *x, at=clone: subprocess.run(["git", "-C", str(at), *x], check=True, capture_output=True, text=True).stdout.strip()  # noqa: E731
         rev = git("rev-parse", f"{a.rev}^{{commit}}", at=root)
-        git("clone", "-q", "--shared", "--no-checkout", str(root), str(clone), at=root)
+        sys.path.insert(0, str(Path(root) / "tests"))
+        from throwaway_git import throwaway_git_clone  # noqa: E402  (the one way to build a scratch repo)
+        throwaway_git_clone(root, clone, "-q", "--shared", "--no-checkout")
         git("config", "user.name", "t"); git("config", "user.email", "t@example.invalid"); git("checkout", "-q", "-B", "main", rev)
         git("update-ref", "refs/remotes/origin/main", rev); git("remote", "set-url", "origin", "/nonexistent/origin.git")
         print(f"r12_refusal_reach: rev {rev}")
