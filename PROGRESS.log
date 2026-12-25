@@ -8,3 +8,4 @@
 1798208915 HB waits for done-clp4922
 1798208986 HB waits for inventory-wait-never
 1798209083 CKPT RESULT published to ciproxy/clp-4922-95d25817-b-r2 (the named ref already held 5554cc2 by another writer; not overwritten) snapshot 3dbefa279abe
+1798209087 DONE PART-PASS: both recordings rc 0; published to -r2 because the named ref held another writer's commit
