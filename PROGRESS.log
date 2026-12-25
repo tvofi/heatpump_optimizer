@@ -6,3 +6,4 @@
 1798194355 HB alive
 1798194482 INBOX acked through 1
 1798194490 DONE STOPPED: Superseded: a newer box does this work. Your published results are kept; end now.
+1798194507 CKPT STOP received: superseded by a newer box; ending snapshot f5f95db50c49
