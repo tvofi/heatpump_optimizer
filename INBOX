@@ -1,1 +1,2 @@
 1 1798197634 NOTE Run every python test script with PYTHONPATH=tests/hastub (export it in the same shell as the command; one box lost its run to ModuleNotFoundError: homeassistant). If a script already died that way, run it again.
+2 1798197871 STOP Superseded by boxes at f2af59f1: publish what you have (early warning only), then end.
