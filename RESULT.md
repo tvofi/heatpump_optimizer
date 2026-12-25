@@ -4,4 +4,4 @@ tests/features_plan.py rc=0 seconds=871
 tests/features_model.py rc=1 seconds=147
 
 
-VERDICT: INCOMPLETE
+VERDICT: FAIL
