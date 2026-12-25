@@ -3,3 +3,4 @@
 1798200639 HB waits for done-tables
 1798200912 HB waits for done-tables
 1798200995 CKPT DONE: ciproxy-d2-late-0e46c2a5-tables published, VERDICT PASS, rc 0 snapshot ef3961479bef
+1798200999 DONE finished: tables run rc 0, result read back from origin
