@@ -2,3 +2,4 @@
 1798164778 CKPT pinfast run in progress, waiting snapshot 60a9ee6378c7
 1798165331 CKPT pinfast run still in progress snapshot 493ec67dc450
 1798165515 DONE DONE ciproxy/pinfast-c-5ea352d5-f7 VERDICT: INCOMPLETE; 19 killed and pinned, 5 open (second box expected)
+1798165520 DONE finished
