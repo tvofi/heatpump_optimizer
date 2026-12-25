@@ -111,7 +111,8 @@
     "tests/manual_plan.py",
     "tests/features_model.py",
     "tests/features_surface.py",
-    "tests/plan_view.py"
+    "tests/plan_view.py",
+    "tests/block_duty.py"
    ],
    "cannot_judge": [
     "tests/entities.py"
@@ -122,7 +123,6 @@
     "tests/arch_score_head.py",
     "tests/assistant.py",
     "tests/backtest.py",
-    "tests/block_duty.py",
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
@@ -456,7 +456,11 @@
    "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:repair_caps GUARD_OFF 6a4957ac",
    "new": "if False:",
    "passed": [
+    "tests/features_actuation.py",
+    "tests/features_dhw.py",
+    "tests/features_inputs.py",
     "tests/features_model.py",
+    "tests/features_surface.py",
     "tests/guard_pins.py"
    ],
    "crash": {},
@@ -482,12 +486,8 @@
     "tests/edge.py",
     "tests/env_drift.py",
     "tests/features.py",
-    "tests/features_actuation.py",
     "tests/features_cycle.py",
-    "tests/features_dhw.py",
-    "tests/features_inputs.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
     "tests/manual_plan.py",
@@ -505,7 +505,11 @@
    "site": "custom_components/heatpump_optimizer/dhw_charges.py:422 BOOLOP",
    "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:repair_caps BOOLOP f8c84c06",
    "new": "if sound or not gained:",
-   "passed": [],
+   "passed": [
+    "tests/features_inputs.py",
+    "tests/features_model.py",
+    "tests/features_surface.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -532,10 +536,7 @@
     "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_dhw.py",
-    "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/harness_headers.py",
@@ -554,7 +555,9 @@
    "site": "custom_components/heatpump_optimizer/dhw_charges.py:422 GUARD_OFF",
    "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:repair_caps GUARD_OFF f8c84c06",
    "new": "if False:",
-   "passed": [],
+   "passed": [
+    "tests/features_model.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -582,7 +585,6 @@
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
