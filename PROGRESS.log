@@ -1,3 +1,4 @@
 1798205251 INIT r12-ciproxy-d2-abl-cycle2
 1798205383 HB alive
 1798205393 CKPT ablation run started: bash d2_late/run.sh abl python3 C 3 a8 a9 at c158aae3 snapshot 682abe45e3c6
+1798205400 HB waits for done-ciproxy-d2-abl-cycle2
