@@ -7,3 +7,4 @@
 1798197918 HALT ended the run 18442
 1798197922 DONE STOPPED: Superseded by boxes at f2af59f1: publish what you have (early warning only), then end.
 1798197931 CKPT heartbeat: STOP received, summarising partial log via extractor snapshot 67b20fa33183
+1798198011 DONE STOPPED: partial features result NOT pushed, ref rejected non-fast-forward; no force push
