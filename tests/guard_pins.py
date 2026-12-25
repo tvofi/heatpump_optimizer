@@ -6833,7 +6833,7 @@ def _mpc_coord(states=None, **extra):
 def _mpc_mixed(inlet, flow=8.0):
     """_dhw_mixed_water for a 55 C separate tank refilled at ``inlet`` C, the shower at ``flow`` L/min."""
     host = SimpleNamespace(_thermal_params=ThermalParameters(dhw_enabled=True, dhw_inlet_current=inlet),
-                           _current_state=SimpleNamespace(dhw_temperature=55.0),
+                           _current_state=ThermalState(dhw_temperature=55.0),
                            _config=SimpleNamespace(shower_flow_lpm=flow))
     return _MPC._dhw_mixed_water(host)
 

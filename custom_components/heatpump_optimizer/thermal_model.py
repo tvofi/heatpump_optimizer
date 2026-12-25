@@ -2020,6 +2020,9 @@ class ThermalState:
     # None means "unknown" and is treated as not due.
     dhw_hours_since_legionella: float | None = None
     dhw_cycle_running: bool = False  # a running cycle is placed at once
+    # False: a tank level kept or assumed (``tank_memory``), never published as measured.
+    dhw_publishable: bool = True
+    buffer_publishable: bool = True
     # The pump's own start hysteresis per duty, K (``dhw_hysteresis_entity``,
     # ``space_hysteresis_entity``). None: not configured or unread, and every
     # planned charge and every heating write is taken to start the pump.
@@ -2054,6 +2057,12 @@ class ThermalState:
     # group without a slab holds its place there. None: no groups, or not yet stepped.
     zone_temperatures: tuple[float, ...] | None = None
     zone_slab_temperatures: tuple[float, ...] | None = None
+
+    def dhw_shown(self, held: float | None) -> float | None:
+        """The hot water temperature to publish: ``held``, a reading of this setup, else this level where publishable."""
+        if held is not None:
+            return held
+        return self.dhw_temperature if self.dhw_publishable else None
 
 
 def weather_or_calm(

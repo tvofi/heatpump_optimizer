@@ -1402,10 +1402,9 @@ def _planned_duty(coord: Any, inp: ArbiterInputs, now: datetime) -> str | None:
     if experiment is not None:
         return _experiment_duty(inp, experiment)
     held = boost.held_for(coord)
-    if inp.cycle_duty is not None:
-        return "both" if held.active(boost.CHANNEL_SPACE, now) else inp.cycle_duty
     result = None if inp.plan_stale else inp.plan
-    duty = None if result is None else step_duty(result, now)
+    # A held cycle's duty stands in for the plan's step, stale plan or not.
+    duty = inp.cycle_duty or (None if result is None else step_duty(result, now))
     space = held.active(boost.CHANNEL_SPACE, now)
     dhw = held.active(boost.CHANNEL_DHW, now)
     if not (space or dhw):

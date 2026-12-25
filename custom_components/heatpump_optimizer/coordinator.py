@@ -329,7 +329,7 @@ from .grid_fee import (
 )
 from .dhw_draws import labels_for
 from .dhw_learning import DhwProfileLearner
-from .legionella import LegionellaGuard, cycle_interrupt, watch_tank as legionella_watch
+from .legionella import LegionellaGuard, cycle_interrupt, watch_tank
 from .disinfection import DisinfectionSwitch
 from .curve_learning import CurveLearner, worst_zone_margin_k
 from .currency import adopted_currency, feed_currency, figure_currency, resolve_currency
@@ -2518,7 +2518,7 @@ def _sim_dhw_low(plan: OptimizationResult) -> float | None:
 
 @dataclass(frozen=True)
 class CoordinatorContext:
-    """The five hubs (#377 S0), immutable: a change is published whole by
+    """The five hubs (#377 S0) and the tank record, immutable: a change is published whole by
     rebinding the coordinator's ``_ctx`` to a new context, never by an edit,
     so a holder of the old one keeps a consistent view. ``_current_action``
     stays mutable.
@@ -2529,6 +2529,7 @@ class CoordinatorContext:
     hass: HomeAssistant
     _current_state: ThermalState
     _opt_config: OptimizationConfig
+    tanks: tank_memory.TankMemory
 
     def publish(self, coord: Any, state: ThermalState | None = None, /, **fields: Any) -> None:
         """Publish ``state`` (else this live state) with ``fields`` on ``coord``, whole."""
@@ -3364,7 +3365,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         self.tasks = EntryTasks(hass, entry)
         self._init_runtime_state(skip_first_solve, reload_handover)
         self._ctx = CoordinatorContext(
-            config, thermal_params, self.hass, current_state, opt_config)
+            config, thermal_params, self.hass, current_state, opt_config, tank_memory.TankMemory(hass, entry.entry_id))
         self._init_dhw_learning(hass, entry)
         self._init_thermal_learning(hass, entry)
         self._init_measurements()
@@ -3395,7 +3396,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self._dhw_learner.async_load_profile,
             self._dhw_learner.async_load_draws,
             self._legionella.async_load,
-            functools.partial(tank_memory.async_load, self),
+            self._ctx.tanks.async_restore,
             self._async_load_thermal_learning,
             self._async_load_price_model,
             self._async_load_accuracy,
@@ -3415,6 +3416,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         pump_signals.watch_booster(self.entry, hass, config.heat_pump_dhw_booster_entity, _track_states, dt_util.now, lambda at: pump_signals.record_immersion(self._immersion_events, at))
         self._input_returns = InputReturnWatch(functools.partial(_track_states, hass), lambda:
             entry.async_create_background_task(hass, self.async_request_refresh(), name=f"{DOMAIN}_refresh"), 60.0 * config.optimization_interval)
+        watch_tank(hass, entry, self._legionella, lambda: pump_arbiter.state_for(self).tail_lock, self.async_request_refresh)
 
     @callback
     def _release_failed_setup(self) -> None:
@@ -3607,9 +3609,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             action=lambda: {} if self._mode == MODE_OFF else planned(),  # off writes nothing
             disinfect=_disinfection_switch(hass, entry, ctx._config),
             dhw_blocked=lambda: self._pump_signals.makes_no_dhw, publish=functools.partial(_publish_params, self),
-            interrupted=lambda since: cycle_interrupt(self, since, self._current_action, self._pump_signals), read_tank=lambda: entry_reader(hass, _ctx_of(self)._config, now=dt_util.utcnow).read(CONF_DHW_TEMP_ENTITY).ok_value,
+            interrupted=lambda since: cycle_interrupt(since, self._mode, entry, boost.held_for(self), self._current_action, self._pump_signals, self.effective_config.quiet_off_windows), read_tank=lambda: entry_reader(hass, _ctx_of(self)._config, now=dt_util.utcnow).read(CONF_DHW_TEMP_ENTITY).ok_value,
         )
-        legionella_watch(hass, entry, self._legionella, lambda: pump_arbiter.state_for(self).tail_lock, self)
 
     def _init_thermal_learning(self, hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry) -> None:
         """House, buffer and COP-health learned state (#193 S5, S8)."""
@@ -4165,9 +4166,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """
         ctx = getattr(self, "_ctx", self)
         params = ctx._thermal_params
-        tank = ctx._current_state.dhw_temperature
-        if self._dhw_temperature is None:
-            tank = tank_memory.measured(self, 0, tank)
+        tank = ctx._current_state.dhw_shown(None)
         if not params.dhw_enabled or tank is None:
             return {}
         inlet = params.dhw_inlet_reference
@@ -5985,10 +5984,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if dhw.ok:
             self._dhw_temperature = dhw.value
         combi = _ctx_of(self)._thermal_params.combi_tank_active
-        kept = await tank_memory.async_fallback(self, ctx._config, _ctx_of(self)._thermal_params, dhw, buffer_reading)
-        level, buffer_level = tank_memory.adopted(self, tank_levels(combi, dhw, buffer_reading, self._optimization_result, dt_util.now(), kept))
-        state.dhw_temperature = state.dhw_temperature if level is None else level
-        state.buffer_tank_temperature = state.buffer_tank_temperature if buffer_level is None else buffer_level
+        kept = await _ctx_of(self).tanks.async_fallback(ctx._config, _ctx_of(self)._thermal_params, dhw, buffer_reading)
+        _ctx_of(self).tanks.adopt(state, tank_levels(combi, dhw, buffer_reading, self._optimization_result, dt_util.now(), kept))
         read_start_hysteresis(state, self.hass, self.effective_config)
 
         # Wood tank temperature (issue #40): re-read from the physical tank
@@ -7017,7 +7014,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             "slab_temperature": state.slab_temperature,
             "upper_floor_temperature": state.upper_floor_temperature,
             "lower_floor_temperature": state.lower_floor_temperature,
-            "buffer_tank_temperature": tank_memory.measured(self, 1, state.buffer_tank_temperature),
+            "buffer_tank_temperature": state.buffer_tank_temperature if state.buffer_publishable else None,
             "floor_return_temperature": self._floor_return_temp,
             # Which of the temperatures above stand on a reading that
             # actually came in this cycle; see READING_SOURCES.
@@ -7049,7 +7046,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         )
         return {
             "dhw_enabled": params.dhw_enabled,
-            "dhw_temperature": tank_memory.measured(self, 0, ctx._current_state.dhw_temperature) if self._dhw_temperature is None else self._dhw_temperature,
+            "dhw_temperature": ctx._current_state.dhw_shown(self._dhw_temperature),
             "dhw_setpoint": params.dhw_setpoint,
             "dhw_min_temperature": params.dhw_min_temp,
             "dhw_usage_profile": self._dhw_learner.hourly_profile,

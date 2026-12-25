@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/legionella.py:<module> GUARD_OFF e1433e05",
+  "old": "if TYPE_CHECKING:",
+  "reason": "Equivalent (GUARD_OFF, `if TYPE_CHECKING:` -> `if False:`): typing.TYPE_CHECKING is False at run time, so neither arm runs the import it guards and the module executes the same statements.",
+  "verdict": "equivalent"
+}

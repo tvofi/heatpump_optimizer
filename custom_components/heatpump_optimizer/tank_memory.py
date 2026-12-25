@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import logging
 import math
-import weakref
 from collections.abc import Callable
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Any, NamedTuple
@@ -18,16 +17,16 @@ from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 
 from . import mixing_valve
-from .const import DOMAIN, typed_number
+from .const import typed_number
 from .drift import stored_instant, utc_elapsed_seconds
 from .plan_step import PLAN_STEP_MINUTES, covering_index
-from .store import QuarantiningStore, save_held
+from .store import EntryRecord, QuarantiningStore, save_held
 
 if TYPE_CHECKING:
     from .entry_config import EntryConfig
     from .inputs import InputReading
     from .optimizer import OptimizationResult
-    from .thermal_model import ThermalParameters
+    from .thermal_model import ThermalParameters, ThermalState
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -127,19 +126,14 @@ def cooled(level_c: float, hours: float, rate_per_h: float, room_c: float) -> fl
     return room_c + (level_c - room_c) * math.exp(-rate_per_h * hours)
 
 
-class TankMemory:
-    """Each tank's last real reading, its time and its sensor (``<entry>_tank_memory``).
-
-    The store is built per call, so a coordinator copied with ``copy.deepcopy``
-    copies the record as data.
-    """
+class TankMemory(EntryRecord):
+    """Each tank's last real reading, its time and its sensor (``<entry>_tank_memory``)."""
 
     def __init__(self, hass: HomeAssistant, entry_id: str) -> None:
-        self.hass, self.key = hass, f"{DOMAIN}_{entry_id}_tank_memory"
+        super().__init__(hass, entry_id, "tank_memory")
         self.records: dict[str, _Kept] = {}
-        self.saved_at: datetime | None = None
-        #: The sources of the levels in the state now: (hot water, buffer).
-        self.sources: tuple[str | None, str | None] = (None, None)
+        #: The tanks a real reading has arrived from in this setup.
+        self.read: set[str] = set()
 
     def store(self) -> QuarantiningStore[dict[str, Any]]:
         """The record's store."""
@@ -167,6 +161,7 @@ class TankMemory:
         for tank, (reading, entity_id) in zip(_TANKS, readings):
             if reading.ok and reading.value is not None and entity_id:
                 self.records[tank] = _Kept(float(reading.value), now, entity_id)
+                self.read.add(tank)
                 taken = True
         if not taken or (
                 self.saved_at is not None and 0.0 <= utc_elapsed_seconds(now, self.saved_at) < SAVE_EVERY_H * 3600.0):
@@ -206,54 +201,31 @@ class TankMemory:
                       and utc_elapsed_seconds(now, kept.at) >= 0.0]
             if not usable:
                 return assumed, "assumed"
-            kept = max(usable, key=lambda k: k.at.timestamp())
+            kept = max(usable, key=lambda k: dt_util.as_utc(k.at))
             return cooled(kept.level_c, utc_elapsed_seconds(now, kept.at) / 3600.0, rate, room), "kept"
 
         return level
 
+    async def async_fallback(
+        self, config: EntryConfig, params: ThermalParameters, dhw: InputReading, buffer: InputReading,
+    ) -> Fallback:
+        """This record, given this cycle's real readings, as a fallback.
 
-_MEMORIES: weakref.WeakKeyDictionary[Any, TankMemory] = weakref.WeakKeyDictionary()
+        Waits for the setup's read first: a save before it lands would drop it.
+        """
+        now = dt_util.now()
+        await self.store().async_wait_for_read()
+        await self.async_note(now, ((dhw, config.dhw_temp_entity), (buffer, config.buffer_tank_temp_entity)))
+        return self.stand_in(params, config, now)
 
+    def adopt(self, state: ThermalState, levels: TankLevels) -> None:
+        """Put this cycle's levels in ``state``, each marked publishable or not.
 
-def _memory_of(owner: Any) -> TankMemory:
-    """``owner``'s memory; ``owner`` is the coordinator, whose ``hass`` and ``entry`` place the store."""
-    memory = _MEMORIES.get(owner)
-    if memory is None:
-        memory = _MEMORIES[owner] = TankMemory(owner.hass, owner.entry.entry_id)
-    return memory
-
-
-async def async_load(owner: Any) -> None:
-    """The setup's read of ``owner``'s record."""
-    await _memory_of(owner).async_restore()
-
-
-async def async_fallback(
-    owner: Any,
-    config: EntryConfig,
-    params: ThermalParameters,
-    dhw: InputReading,
-    buffer: InputReading,
-) -> Fallback:
-    """``owner``'s record, given this cycle's real readings, as a fallback.
-
-    Waits for the setup's read first: a save before it lands would drop it.
-    """
-    memory, now = _memory_of(owner), dt_util.now()
-    await memory.store().async_wait_for_read()
-    await memory.async_note(now, ((dhw, config.dhw_temp_entity), (buffer, config.buffer_tank_temp_entity)))
-    return memory.stand_in(params, config, now)
-
-
-def adopted(owner: Any, levels: TankLevels) -> tuple[float | None, float | None]:
-    """The levels going into the state, their sources kept for :func:`measured`."""
-    memory = _MEMORIES.get(owner)
-    if memory is not None:
-        memory.sources = (levels.dhw_source, levels.buffer_source)
-    return levels.dhw, levels.buffer
-
-
-def measured(owner: Any, tank: int, value: float) -> float | None:
-    """``value`` as publishable: ``None`` for a kept or assumed level (``tank``: 0 hot water, 1 buffer)."""
-    memory = _MEMORIES.get(owner)
-    return None if memory is not None and memory.sources[tank] in _UNMEASURED else value
+        A kept or assumed level is not, unless a hot water reading has arrived in this setup.
+        """
+        if levels.dhw is not None:
+            state.dhw_temperature = levels.dhw
+        if levels.buffer is not None:
+            state.buffer_tank_temperature = levels.buffer
+        state.dhw_publishable = "dhw" in self.read or levels.dhw_source not in _UNMEASURED
+        state.buffer_publishable = levels.buffer_source not in _UNMEASURED

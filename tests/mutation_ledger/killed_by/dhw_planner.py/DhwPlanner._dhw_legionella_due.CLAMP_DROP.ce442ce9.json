@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._dhw_legionella_due CLAMP_DROP ce442ce9",
+  "killed_by": "tests/features_dhw.py",
+  "old": "                deadline_step = min(deadline_step, reach_step)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`deadline_step = (deadline_step)`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=1."
+}

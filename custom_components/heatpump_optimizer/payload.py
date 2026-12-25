@@ -882,7 +882,13 @@ class DisinfectionView(TypedDict, total=False):
     dhw_disinfection_switch: DisinfectionSwitch
 
 
-class DhwView(DisinfectionView, total=False):
+class LegionellaView(DisinfectionView, total=False):
+    """``LegionellaGuard.view``: the last confirmed cycle and the switch's."""
+
+    dhw_legionella_last_confirmed: str | None
+
+
+class DhwView(LegionellaView, total=False):
     dhw_enabled: bool
     dhw_temperature: float | None
     dhw_setpoint: float
@@ -897,7 +903,6 @@ class DhwView(DisinfectionView, total=False):
     dhw_legionella_enabled: bool
     dhw_legionella_cycle_active: bool
     dhw_legionella_due_in_hours: float | None
-    dhw_legionella_last_confirmed: str | None
     dhw_inlet_temperature: float
     dhw_mixed: DhwMixed
     dhw_draw_stats: dict[str, DrawStat]

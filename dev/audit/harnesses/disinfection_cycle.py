@@ -114,7 +114,7 @@ def restart(kind):
     if kind=="kept 40, 1 h old":
         try:
             from heatpump_optimizer import tank_memory as t
-            t._memory_of(co).records["dhw"]=t._Kept(40.0,N-timedelta(hours=1),"sensor.tank")
+            co._ctx.tanks.records["dhw"]=t._Kept(40.0,N-timedelta(hours=1),"sensor.tank")
         except ImportError: pass
     d=asyncio.run(co._async_update_data()); r=co._optimization_result
     k=[float(x) for x in r.dhw_power_schedule]
