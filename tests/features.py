@@ -18244,7 +18244,7 @@ R.check(
 )
 R.check(
     "an entity value that arrives non-finite prices as absent, not as NaN",
-    abs(_ent.current_fee(_winter_day, float("nan")) - 0.1) < 1e-9,
+    _ent.current_fee(_winter_day, float("nan")) is None,
     f"{_ent.current_fee(_winter_day, float('nan'))}",
 )
 
