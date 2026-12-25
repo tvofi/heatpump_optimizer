@@ -1541,6 +1541,11 @@ def _water_space_setpoint(config: Mapping[str, Any]) -> bool:
     )
 
 
+def _valve_without_wood(config: Mapping[str, Any]) -> bool:
+    """Whether the valve block asks for the outlet; a wood house answers the same key in the wood block."""
+    return mixing_valve.is_throttling(config.get(CONF_MIXING_VALVE_MODE)) and not wood_furnace_on(config)
+
+
 _KIND_SELECT = _select(list(ROOM_SOURCE_KINDS), "room_source_kind")
 _ZONE_SELECT = _select(list(ROOM_SOURCE_ZONES), "room_source_zone")
 
@@ -1756,6 +1761,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("building", CONF_MIXING_VALVE_WRITE_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_MIXING_VALVE_WRITE_ENTITY])), group="valve"),
     _F("building", CONF_MIXING_VALVE_WRITE_TARGET_KIND, DEFAULT_MIXING_VALVE_WRITE_TARGET_KIND, _select(list(mixing_valve.WRITE_TARGET_KINDS), 'mixing_valve_write_target_kind'), group="valve"),
     _F("building", CONF_FLOW_CURVE_COP_ENABLED, DEFAULT_FLOW_CURVE_COP_ENABLED, selector.BooleanSelector(), group="valve", suggest=True),
+    _F("building", CONF_VALVE_OUTLET_TEMP_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_VALVE_OUTLET_TEMP_ENTITY])), when=_valve_without_wood, group="valve"),
     _F("building", CONF_BUFFER_TANK_VOLUME, DEFAULT_BUFFER_TANK_VOLUME, _number(10, 1500, 5, 'L'), group="buffer"),
     _F("building", CONF_BUFFER_MAX_TEMP, DEFAULT_BUFFER_MAX_TEMP, _number(40, 90, 1, '°C', slider=True), group="buffer"),
     _F("building", CONF_TANK_ROOM_TEMP, DEFAULT_TANK_ROOM_TEMP, _number(-10, 35, 0.5, '°C'), group="plant_room", suggest=True),

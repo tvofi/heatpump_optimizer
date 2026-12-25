@@ -10700,6 +10700,7 @@ _PREDICATE_PAIRS = {
     "room source A instant": ({const.CONF_ROOM_SOURCE_A_KIND: "air-to-air"}, {const.CONF_ROOM_SOURCE_A_KIND: "none"}),
     "room source B stored": ({const.CONF_ROOM_SOURCE_B_KIND: "stove"}, {const.CONF_ROOM_SOURCE_B_KIND: "none"}),
     "room source B instant": ({const.CONF_ROOM_SOURCE_B_KIND: "electric-panel"}, {const.CONF_ROOM_SOURCE_B_KIND: "none"}),
+    "valve without wood": ({const.CONF_MIXING_VALVE_MODE: "manual"}, {const.CONF_MIXING_VALVE_MODE: "none"}),
 }
 
 
@@ -10730,6 +10731,56 @@ async def options_settings_index_predicates():
           not wrong, str(wrong))
     check("opt_all_settings", "happy", "the pairs flip every when-predicate the registry carries (none unflipped)",
           flipped == predicates, f"unflipped {len(predicates - flipped)} of {len(predicates)}")
+
+
+async def options_valve_outlet_field():
+    """A throttling valve without wood can store the outlet reading, on the building page."""
+    R.section("options: the valve outlet field on a house without wood")
+    key, outlet = const.CONF_VALVE_OUTLET_TEMP_ENTITY, "sensor.valve_outlet"
+    valve = {const.CONF_MIXING_VALVE_MODE: "manual"}
+
+    async def page(options):
+        flow, entry, _ = fresh_options(pre_options=options)
+        form = await flow.async_step_building(None)
+        groups = {str(marker): {str(k) for k, _ in _schema_leaves(value.schema)}
+                  for marker, value in form["data_schema"].schema.items()
+                  if isinstance(getattr(value, "schema", None), vol.Schema)}
+        return flow, entry, form, [name for name, keys in groups.items() if key in keys]
+
+    async def save(options, answers):
+        flow, entry, _form, _ = await page(options)
+        result = await submit(flow, "building", answers)
+        return result, dict(entry.options)
+
+    _flow, _entry, _form, shown = await page(valve)
+    result, saved = await save(valve, {key: outlet})
+    _flow, _entry, form, _ = await page(saved)
+    check("opt_building", "happy", "valve, no wood: the outlet shows under the valve, saves and reads back",
+          shown == ["valve"] and result.get("type") == "menu" and not result.get("errors") and saved.get(key) == outlet
+          and offered_entity_fields(form).get(key) == outlet,
+          f"{shown} {result.get('type')} {result.get('errors')} {saved.get(key)!r}")
+    result, cleared = await save(saved, {})
+    check("opt_building", "happy", "valve, no wood: the emptied outlet is cleared",
+          result.get("type") == "menu" and not result.get("errors") and key in cleared and cleared[key] is None,
+          f"{result.get('type')} {cleared.get(key, 'absent')!r}")
+    plain = {const.CONF_MIXING_VALVE_MODE: "none", key: outlet}
+    _flow, _entry, _form, shown = await page(plain)
+    result, saved = await save(plain, {})
+    check("opt_building", "happy", "no valve, no wood: not shown, and a stored outlet is left alone",
+          shown == [] and saved.get(key) == outlet, f"{shown} {saved.get(key)!r}")
+    for name, wood in (("with a valve", {**valve, const.CONF_WOOD_FURNACE_ENABLED: True}),
+                       ("without one", {const.CONF_WOOD_FURNACE_ENABLED: True})):
+        _flow, _entry, _form, shown = await page(wood)
+        result, saved = await save(wood, {key: outlet})
+        _result, cleared = await save(saved, {})
+        check("opt_building", "happy", f"wood {name}: shown under wood only, saved and cleared there",
+              shown == ["wood"] and saved.get(key) == outlet and key in cleared and cleared[key] is None,
+              f"{shown} {saved.get(key)!r} {cleared.get(key, 'absent')!r}")
+    _flow, _entry, _form, before = await page({})
+    _result, chosen = await save({}, valve)
+    _flow, _entry, _form, after = await page(chosen)
+    check("opt_building", "happy", "a valve chosen for the first time shows the field on the next open",
+          before == [] and after == ["valve"] and not chosen.get(key), f"{before} {after} {chosen.get(key)!r}")
 
 
 async def options_find_setting():
@@ -11991,6 +12042,7 @@ async def main() -> int:
     await options_settings_index_generic()
     await options_settings_index_predicates()
     await options_find_setting()
+    await options_valve_outlet_field()
     await options_all_settings()
     await options_settings_index_languages()
     await options_settings_index_private()
