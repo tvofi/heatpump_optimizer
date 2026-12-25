@@ -15,3 +15,4 @@
 1798156934 INBOX acked through 1
 1798157044 CKPT STOP received: pinfast run in progress, nothing pushed snapshot e4062b9b40d9
 1798157056 DONE STOPPED by orchestrator: box replaced; pinfast run left to its own STOP handling, nothing pushed
+1798162676 INIT r12-ciproxy-pinfast-b-26076b31-mode
