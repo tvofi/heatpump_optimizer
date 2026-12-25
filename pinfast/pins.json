@@ -274,6 +274,11 @@
     "old": "        return float(value if inside == asked else inside + shift)",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/zone_solver.py:held_zones CLAMP_DROP 01c9369b": {
+    "killed_by": "tests/features_model.py",
+    "old": "        own + max(0.0, u * (own - out) - a - b - _exchange_kw(zone, own, air)) / zone.slab_transfer",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`own + (0.0) / zone.slab_transfer`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
   "custom_components/heatpump_optimizer/zone_solver.py:schedule_targets RETURN_DEL 29299458": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return {name: value for name, value in targets.items() if value is not None}",
