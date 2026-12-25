@@ -1,7 +1,22 @@
 {
+  "custom_components/heatpump_optimizer/accuracy.py:pairs_interval RETURN_DEL 7c99fdd5": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return 0.05 <= elapsed_h <= longest_h",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._settle_defrost GUARD_OFF ec0656e0": {
     "killed_by": "tests/guard_pins.py",
     "old": "            if 0.25 * _interval_in_force(self) <= window.seconds / 60.0 <= 3.0 * _ctx_of(self)._config.optimization_interval:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/coordinator.py:_interval_in_force RETURN_DEL d6594bb2": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return float(coord._sysid.interval_in_force(_ctx_of(coord)._config.optimization_interval, dt_util.now()))",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/duty_legs.py:served_heating RETURN_DEL dbff231e": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return space",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   }
 }
