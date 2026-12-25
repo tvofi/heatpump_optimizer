@@ -32,3 +32,4 @@
 1798240836 HB waits for done-gate3of4
 1798241110 HB alive
 1798241112 HB waits for done-gate3of4
+1798241385 CKPT gate 3/4: tests/stress.py rc=1 (non-zero, not repaired; driver continuing) snapshot e68580edb486
