@@ -5275,6 +5275,8 @@ def check_docs_strings_residue() -> None:
                 f" {shown})" in shipped["config"]["step"]["user"]["data_description"]["name"], shown)
 
     # Carry 9: both sides of the saving are priced at spot plus the per-kWh fee.
+    from datetime import datetime, timezone
+
     booked, at = ledger.MonthlyLedger(), datetime(2026, 12, 1, tzinfo=timezone.utc)
     booked.observe_spot_and_settle_savings(at, 1.0, {"baseline_kw": 2.0, "grid_fee": 0.5}, 1.0, 1.0)
     R.check("observe_spot_and_settle_savings books both sides at spot plus the per-kWh fee (anchor)",
