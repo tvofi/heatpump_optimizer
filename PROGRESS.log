@@ -1,3 +1,4 @@
 1798207091 INIT r12-ciproxy-4922-95d25817-cl-b
 1798207098 HB alive
 1798207120 CKPT closures recording started for features.py and features_plan.py snapshot b157e0ee4370
+1798207128 HB waits for done-b
