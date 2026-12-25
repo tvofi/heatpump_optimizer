@@ -11,7 +11,7 @@ expected scripts:
 003-Show-the-lane-skip-decision-refusing-every-unsafe-skip rc=0 seconds=0
 004-Show-the-probe-bridge-deriving-the-reference-and-refusing-without-a-pr rc=0 seconds=0
 005-Show-the-plan-page-stager-refusing-a-page-it-may-not-publish rc=0 seconds=1
-006-Show-the-outside-intake-owing-answering-once-and-refusing-its-fixtures NOT RUN YET
+006-Show-the-outside-intake-owing-answering-once-and-refusing-its-fixtures rc=0 seconds=10
 007-Show-the-bottleneck-alert-tripping-each-rule-once-and-silent-on-its-nu NOT RUN YET
 008-Show-the-scorecard-holding-each-of-its-lines-to-its-null-control NOT RUN YET
 009-Show-the-stable-tools-ref-promoting-only-a-machinery-green-commit-of-m NOT RUN YET
