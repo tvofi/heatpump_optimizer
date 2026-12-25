@@ -49815,6 +49815,9 @@ _R10_COVERING_ALLOWED = {
     ("plan_step.py", "covering_index"): (1, "the helper: its end bound is `now < starts[i] + span`"),
     ("coordinator.py", "_weather_series"): (1, "builds the future horizon; padding past the last "
                                                "entry is documented extrapolation, never published as current"),
+    ("sysid.py", "_probe_waits"): (1, "the newest run's start, no entry in force: its age in days is compared "
+                                      "with the wait on the next line"),
+    ("sysid.py", "experiment_interval"): (1, "the longest of three step lengths that fits the interval; no instants"),
 }
 
 
