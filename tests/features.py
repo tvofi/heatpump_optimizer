@@ -57560,7 +57560,6 @@ def _t6_drive(coord, method, *args, **kwargs):
 # fronts has been moved to a value nothing else holds.
 _T6_PROPERTY_PAIRS = (
     ("mode", "_mode", "boost"),
-    ("prices", "_prices", [{"total": 9.99}]),
     # The read-only views the entity platforms read (R9-EG-B2, #1739).
     ("thermal_params", "_thermal_params", "sentinel-params"),
     ("thermal_model", "_thermal_model", "sentinel-model"),
@@ -57571,7 +57570,7 @@ _t6_prop_moved = _t6_coord()
 for _t6_pname, _t6_attr, _t6_value in _T6_PROPERTY_PAIRS:
     setattr(_t6_prop_moved, _t6_attr, _t6_value)
 R.check(
-    "five published properties and views each read the attribute they front, not a neighbour",
+    "four published properties and views each read the attribute they front, not a neighbour",
     all(
         getattr(_t6_prop_moved, name) == value
         and getattr(_t6_prop_start, name) != value

@@ -234,7 +234,7 @@ def brief_failure(err: ValueError) -> dict[str, str]:
 
 def build_entry_brief(
     hass: HomeAssistant,
-    entry: Any,
+    entry: HeatPumpOptimizerConfigEntry,
     ctx: FlowContext,
     translations: Mapping[str, str],
     *,

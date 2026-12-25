@@ -497,7 +497,7 @@ def _at_least(raw: Any, lo: float, default: float) -> float:
     return value if value is not None and value >= lo else default
 
 
-def _learned_pair(entry: Any, least: int = 1) -> list[Any]:
+def _learned_pair(entry: Sequence[Any], least: int = 1) -> list[Any]:
     """A stored ``[value, samples]`` fold, as the fold writes it (F9.3).
 
     The value is positive (a COP, a capacity in kW) and the count at least
@@ -3985,8 +3985,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             options={**self.entry.options, CONF_TARGET_TEMP: temperature},
         )
     @property
-    def prices(self) -> list[dict[str, Any]]:
-        return self._prices
+    def price_rows(self) -> int:
+        return len(self._prices or ())
 
     def _model_corrections(self, now: datetime) -> dict[str, Any]:
         """The learned and measured corrections the model carries (#1736).
@@ -4585,41 +4585,18 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     def _external_heat_override(self, reader: InputReader) -> bool | None:
         """State of a user-provided stove/flue entity, if one is configured.
 
-        v5.3.0: read through the same guarded reader as the wood-side probes
-        beside it, rather than straight out of ``hass.states``. The override
-        is the strongest single input in the integration: while it says "yes"
-        the detector suppresses and the optimizer stops planning heat it
-        believes the fire is supplying, and while it says "no" it overrules
-        the inference outright.
+        While it says "yes" the optimizer stops planning heat it believes the
+        fire supplies; while it says "no" it overrules the detector.
 
-        **The freshness horizon applies to numbers only, and that asymmetry is
-        the whole point.** The argument for ageing this input out is an
-        argument about a *measurement*: a flue probe with a flat battery
-        stuck at 400 °C looks like an indefinite free fire, which is the
-        expensive failure direction, and it is the same failure the
-        neighbouring wood probes have been gated against since v3.x. A probe
-        re-reports every poll, so its age is real evidence about whether
-        anything is still watching the flue.
+        **The freshness horizon applies to numbers only.** A flue probe
+        re-reports every poll, so its age is evidence: stuck at 400 °C on a
+        flat battery it looks like an endless free fire. A flag is written
+        only when it changes, so ageing it out would discard a deliberate
+        setting an hour after it was made.
 
-        None of that holds for a flag. This slot is offered as
-        ``binary_sensor``/``switch``/``input_boolean``/``sensor``, and the two
-        the documentation recommends first are helpers that are written
-        *only when they change*: an ``input_boolean``, or a template
-        ``binary_sensor`` fed by one, has ``last_reported`` equal to the
-        moment the user last flipped it and never moves again. Ageing that
-        out does not catch a broken sensor; it discards a deliberate setting
-        an hour after it was made, in both directions at once — the "yes"
-        that suppresses and the "no" that overrules the detector alike — for
-        a household that may well leave the switch on for a fortnight of
-        wood-burning. So a flag is read with no horizon, exactly as it was
-        before v5.3.0.
-
-        The boolean vocabulary is shared (``inputs.parse_bool``); the numeric
-        rule is NOT, and numbers are therefore tested FIRST. A flue
-        temperature above 30 °C means a fire is burning, which is a heuristic
-        about this one sensor. The shared rule reads any non-zero number as
-        "yes" — right for a fault code, and quite wrong for a probe reading
-        20 °C in a cold room — so it must never see a number here.
+        Numbers are tested FIRST: above 30 °C a flue probe means a fire, while
+        the shared vocabulary (``inputs.parse_bool``) reads any non-zero
+        number as "yes", a 20 °C probe in a cold room included.
         """
         # A numeric read applies the horizon from INPUT_MAX_AGE_MINUTES and
         # rejects a word as ``not_numeric``, so this one call both classifies
@@ -8876,31 +8853,16 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     def _dhw_probe_temperature(self) -> float | None:
         """The tank's MEASURED temperature, or ``None`` when there is none.
 
-        ``_current_state.dhw_temperature`` cannot answer this. It carries a
-        55 °C modelling default, and ``_update_current_state`` deliberately
-        PINS the last good value when a read fails, so on a house with no
-        tank probe it reads as a perfectly steady 55 °C — which would train
-        the hot-water record on a constant and draw a confidence band around
-        a measurement that does not exist.
+        ``_current_state.dhw_temperature`` cannot answer this: it carries a
+        55 °C modelling default, and ``_update_current_state`` pins the last
+        good value when a read fails, so a house with no tank probe would
+        train the hot-water record on a constant.
 
-        Three gates, in order.
-
-        1. The entity must be configured at all. Said plainly: today this is
-           belt and braces, because ``_dhw_temperature`` is only ever
-           assigned from an ``ok`` reading and gate 2 already answers an
-           unconfigured house. It is here for the OTHER tank temperature in
-           this class — ``_current_state.dhw_temperature``, the 55 °C
-           modelling default, which the coordinator does fall back to
-           elsewhere. One such fallback reaching this probe would train the
-           record on a constant and report a flawless model. Note that
-           ``_learning_frozen`` cannot stand in for it: an unconfigured slot
-           must never freeze learning, so it answers None here.
-        2. A value must have been read at least once.
-        3. This interval must not be one the learners would refuse. That is
-           the v5.1.3 discipline — freeze on ANY unusable configured input,
-           not only a stale one — reached through the same predicate
-           the learner's ``async_learn_dynamics`` uses, so the accuracy record and the
-           tank's own learners admit exactly the same intervals.
+        Three gates, in order: the entity is configured (``_learning_frozen``
+        cannot stand in for that, since an unconfigured slot never freezes
+        learning); a value has been read at least once; and the interval is
+        one the tank's own learners would admit, by the predicate
+        ``async_learn_dynamics`` uses, so both admit the same intervals.
         """
         if not getattr(self, "_ctx", self)._config.dhw_temp_entity:
             return None

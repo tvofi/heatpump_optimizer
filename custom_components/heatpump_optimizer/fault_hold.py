@@ -28,7 +28,7 @@ from __future__ import annotations
 import logging
 from dataclasses import dataclass
 from datetime import datetime, timedelta
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from weakref import WeakKeyDictionary, WeakSet
 
 from homeassistant.util import dt as dt_util
@@ -38,6 +38,9 @@ from .const import CONF_HEAT_PUMP_FAULT_ENTITY, MODE_OFF
 from .drift import utc_elapsed_seconds
 from .entry_config import EntryConfig
 from .inputs import UNBOUNDED, InputReader
+
+if TYPE_CHECKING:
+    from .coordinator import HeatPumpOptimizerConfigEntry
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -64,11 +67,11 @@ _STATES: WeakKeyDictionary[Any, FaultLatch] = WeakKeyDictionary()
 _RELEASED_HOLDING: WeakSet[Any] = WeakSet()
 
 
-def _latch(entry: Any) -> FaultLatch:
+def _latch(entry: HeatPumpOptimizerConfigEntry) -> FaultLatch:
     return _STATES.setdefault(entry, FaultLatch())
 
 
-def holding(entry: Any, hass: Any, config: Any, *, off: bool, released: bool = False,
+def holding(entry: HeatPumpOptimizerConfigEntry, hass: Any, config: Any, *, off: bool, released: bool = False,
             now: datetime | None = None) -> bool:
     """Read the alarm, move the latch, raise or clear the repair on an edge.
 
@@ -115,18 +118,18 @@ def _clear(hass: Any) -> None:
         issues.clear_issue(hass, ISSUE)
 
 
-def consult(entry: Any, inp: Any, now: datetime | None = None) -> bool:
+def consult(entry: HeatPumpOptimizerConfigEntry, inp: Any, now: datetime | None = None) -> bool:
     """:func:`holding` for one pass's ``ArbiterInputs``."""
     return holding(entry, inp.hass, inp.config, off=inp.mode == MODE_OFF, released=inp.entry_released, now=now)
 
 
-def held(entry: Any) -> bool:
+def held(entry: HeatPumpOptimizerConfigEntry) -> bool:
     """The latch as last moved, with no read."""
     latch = _STATES.get(entry)
     return latch is not None and latch.holding
 
 
-def gate(entry: Any, held_state: Any, inp: Any, value: bool | None) -> bool | None:
+def gate(entry: HeatPumpOptimizerConfigEntry, held_state: Any, inp: Any, value: bool | None) -> bool | None:
     """``value``, with an OFF turned into "leave" while the fault holds.
 
     An ON passes, a frost hold's included (``frost_hold.gate`` runs inside
@@ -142,7 +145,7 @@ def gate(entry: Any, held_state: Any, inp: Any, value: bool | None) -> bool | No
     return None
 
 
-def release(hass: Any, entry: Any) -> bool:
+def release(hass: Any, entry: HeatPumpOptimizerConfigEntry) -> bool:
     """Unload: whether the entry was holding; drop its latch and, if last, the repair.
 
     A holding latch is remembered (:func:`unload_holds`) until the entry's
@@ -156,12 +159,12 @@ def release(hass: Any, entry: Any) -> bool:
     return was
 
 
-def unload_holds(entry: Any) -> bool:
+def unload_holds(entry: HeatPumpOptimizerConfigEntry) -> bool:
     """Whether an unload's restore leaves the baseline row owed: the latch holds, or held at release."""
     return held(entry) or entry in _RELEASED_HOLDING
 
 
-def diagnostics_view(entry: Any) -> dict[str, Any]:
+def diagnostics_view(entry: HeatPumpOptimizerConfigEntry) -> dict[str, Any]:
     """The latch, for the diagnostics."""
     latch = _STATES.get(entry) or FaultLatch()
     return {"holding": latch.holding, "since": latch.since.isoformat() if latch.since else None,

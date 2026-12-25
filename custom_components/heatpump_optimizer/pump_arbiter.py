@@ -1617,7 +1617,7 @@ def _switch_context(boosts: Any, held: ArbiterState, inp: ArbiterInputs, now: da
     )
 
 
-async def _adopt(inp: ArbiterInputs, entry: Any, held: ArbiterState, now: datetime) -> None:
+async def _adopt(inp: ArbiterInputs, entry: HeatPumpOptimizerConfigEntry, held: ArbiterState, now: datetime) -> None:
     """A space set-point a person set (:func:`_edited`), on a pump that has :func:`_settled`, becomes the baseline off restores."""
     entity = _entities(inp.config)["space_setpoint"]
     edit = _observed(inp, "space_setpoint")
@@ -1632,7 +1632,7 @@ async def _adopt(inp: ArbiterInputs, entry: Any, held: ArbiterState, now: dateti
 
 
 async def _held_back(
-    inp: ArbiterInputs, entry: Any, held: ArbiterState, slot: str, entity: str, now: datetime,
+    inp: ArbiterInputs, entry: HeatPumpOptimizerConfigEntry, held: ArbiterState, slot: str, entity: str, now: datetime,
     release: bool = False,
 ) -> bool:
     """A write that differs but is not sent this pass: its retry is not due, the
@@ -1649,7 +1649,7 @@ async def _held_back(
     return not armed
 
 
-async def _arm_space(inp: ArbiterInputs, entry: Any, held: ArbiterState, entity: str, now: datetime) -> bool:
+async def _arm_space(inp: ArbiterInputs, entry: HeatPumpOptimizerConfigEntry, held: ArbiterState, entity: str, now: datetime) -> bool:
     """Arm the off restore before a space write; False holds the write.
 
     The first arm captures the entity's reading as the baseline off restores (:mod:`off_restore`), but
@@ -1934,7 +1934,7 @@ async def _send_supply(hass: Any, entity_id: str, on: float) -> None:
     )
 
 
-async def switch_supply(hass: Any, entry: Any, config: Any, entity_id: str, on: bool, reason: str) -> None:
+async def switch_supply(hass: Any, entry: HeatPumpOptimizerConfigEntry, config: Any, entity_id: str, on: bool, reason: str) -> None:
     """Write the pump's power switch (one writer; off arms :data:`SUPPLY`; notes ``reason``); errors latched."""
     key = f"supply_write:{entity_id}"
     try:
@@ -2245,7 +2245,7 @@ def baseline_row(coord: Any, inp: ArbiterInputs, now: datetime) -> PumpCommand:
     return replace(desired(coord, replace(inp, disinfecting=False, action=action), None, now), space_setpoint=None, silent=None)
 
 
-async def _release_row(_hass: Any, entry: Any, _config: Any, reason: str) -> bool:
+async def _release_row(_hass: Any, entry: HeatPumpOptimizerConfigEntry, _config: Any, reason: str) -> bool:
     """The off restore of :data:`ROW`: write the baseline row, then the own value of the silent
     switch and of each GCHV night register (``night_before``); True once every slot took it.
 
@@ -2273,7 +2273,7 @@ async def _release_row(_hass: Any, entry: Any, _config: Any, reason: str) -> boo
     return True
 
 
-def _retakes(entry: Any) -> bool:
+def _retakes(entry: HeatPumpOptimizerConfigEntry) -> bool:
     """A setup in the unload grace keeps :data:`ROW` for its first plan where it :func:`_controls` (#3529)."""
     coord = getattr(entry, "runtime_data", None)
     return coord is not None and _controls(coord.arbiter_inputs())
@@ -2342,7 +2342,7 @@ def _supply_restorer(config: Any) -> off_restore.Restorer | None:
     return off_restore.Restorer(str(entity), _send_supply, neutral=1.0, restored=_supply_restored) if entity else None
 
 
-def _supply_restored(entry: Any, _entity_id: str, _value: float) -> None:
+def _supply_restored(entry: HeatPumpOptimizerConfigEntry, _entity_id: str, _value: float) -> None:
     """The restore switched the pump on: the step tick's record of the switch goes."""
     coord = getattr(entry, "runtime_data", None)
     held = None if coord is None else _STATES.get(coord)
@@ -2360,7 +2360,7 @@ def _restorer(config: Any) -> off_restore.Restorer | None:
                                 restored=_space_restored)
 
 
-def _space_restored(entry: Any, _entity_id: str, _value: float) -> None:
+def _space_restored(entry: HeatPumpOptimizerConfigEntry, _entity_id: str, _value: float) -> None:
     """The restore wrote the baseline: the slot is the arbiter's no longer.
 
     Its record goes, and the loop's run with it, so the next arm captures
