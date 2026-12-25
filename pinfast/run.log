@@ -87,3 +87,8 @@
 01:38:26 KILLED custom_components/heatpump_optimizer/sysid.py:1418 CMP_BOUND by tests/features_actuation.py (90s): an experiment stamped a day ahead of the clock is no run, so the probe and the fit may arm; null: a run under the new clock, an hour ago or now, waits although 
 01:38:26 crash only custom_components/heatpump_optimizer/sysid.py:1730 GUARD_OFF under tests/features_actuation.py: TypeError: unsupported operand type(s) for -: 'float' and 'NoneType'
 01:40:56 time limit custom_components/heatpump_optimizer/off_restore.py:291 GUARD_OFF under tests/features_actuation.py
+01:43:17 harmless comment under tests/features_model.py: LIVES 142s
+01:43:17 KILLED custom_components/heatpump_optimizer/accuracy.py:801 CONST by tests/features_model.py (149s): ... a cycle five seconds over its interval is one sample for the house learner, the slab, the wood tank's rate, the settlement and the heat meter's span at ever
+01:43:17 crash only custom_components/heatpump_optimizer/coordinator.py:1097 GUARD_OFF under tests/features_model.py: NameError: name 'dt_h' is not defined
+01:43:17 KILLED custom_components/heatpump_optimizer/coordinator.py:7190 CMP_BOUND by tests/features_model.py (134s): the house learner takes a residual inside the shared 1 K gate and refuses one outside it on either side; the lower floor reads learned from its first sample on
+01:43:38 crash only custom_components/heatpump_optimizer/coordinator.py:1097 GUARD_OFF under tests/features_surface.py: NameError: name 'dt_h' is not defined

@@ -1,4 +1,9 @@
 {
+  "custom_components/heatpump_optimizer/accuracy.py:<module> CONST cada8482": {
+    "killed_by": "tests/features_model.py",
+    "old": "PAIR_MAX_H = 2.0",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CONST (`PAIR_MAX_H = 4.0`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
   "custom_components/heatpump_optimizer/boost.py:settle_tail CLAMP_DROP 78ed8fd0": {
     "killed_by": "tests/boost_duration.py",
     "old": "    return max(floor, SPACE_SETTLE_TAIL + _SETTLE_TAU * math.log(boosted / _BOOST_WINDOW))",
@@ -13,6 +18,11 @@
     "killed_by": "tests/guard_pins.py",
     "old": "        if not result:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._learning_view CMP_BOUND 3135e636": {
+    "killed_by": "tests/features_model.py",
+    "old": "            \"lower_floor_loss_learned\": lower.samples > 0,",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`\"lower_floor_loss_learned\": lower.samples >= 0,`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
   },
   "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._settle_defrost CMP_BOUND ec0656e0": {
     "killed_by": "tests/guard_pins.py",
