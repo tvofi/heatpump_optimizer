@@ -1,0 +1,8 @@
+VERDICT: PASS
+head=2dd2457ef404e99734d8e8520c008e2f644f97ae
+target=ciproxy-cardbatch-2dd2457e-three
+main=88b4b39842505cf7c2b084d1c38ee3a5de9623ee
+tree=1d05b6e11c41625567cc429f7e09a26b5edccd8f
+class_ratchet rc=0
+doc_claims rc=0
+entities rc=0
