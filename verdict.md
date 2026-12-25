@@ -1,49 +1,40 @@
-Design review: revise 2ebfb4aea18ce115219b146e67cbd18baae73a39 class-open: the note sweeps no siblings for the dead --grace-hours flag, and three more documented flags are parsed and never read
+Design review: approve 20f639408a8f58adabc4b23feb56df2bae609beb
 
-Read at the design SHA. Code read at the note's own base, `326e712f4c`. Roster row read on `handoff/audit-r12-roster`. The finder's harnesses were not rerun as such. What was run is named with each point. This is the first review round.
+Difference review of `2ebfb4aea1..20f639408a` against the verdict at `b3c6200d1d`. The code was read and run at the note's base, `326e712f4c`. No finder harness was rerun. One scope ruling is still open (below).
 
-The seams, the row shape, the two-part split and the evidence table fit the findings and ADR-R12-016. One point needs a change.
+## The revise point
 
-## Confirmed
+1. **class-open, siblings of `--grace-hours`: resolved** (`design.md` 2 C, 4, 5 and 6). The three options the first review named, and two more, each have a disposition and a reason, and their files are in section 6.
+   - `spike/unread_flags.py` gives the rows of `spike/readings.md` at `326e712f4c`, and the same rows at `638ef80fdb`.
+   - A separate, cruder scan of the tree's Python files outside the rounds' evidence found no option the note misses. Its extra candidates (in `tests/mutation_table.py`, `record_row.py`, `roster_queue.py`, `cancel_superseded.py`) are read through `getattr`. It does not see an option that is read and then ignored; the note says the same of its own scan.
+   - The five `CHOICE` rows that are switches were read at their parsers: each is a required switch or one arm of an exclusive group.
+   - With `spike/spike_repo_option.patch`, the self-tests of `handover_prompt.py` (20 checks), `plan_table.py` (28) and `state_docs.py` pass, and `--repo x/y` exits 2 in the first two. Without its `state_docs.py` part, that self-test fails, as the note says. Both documents are byte-identical on the round 12 roster.
+   - No tracked caller other than `state_docs.py` was found passing `--repo` to the two tools, and none passing `--once` or `--target`. Leaving `--base` in `tools/ci/gate.py` and correcting its docstring is right: `ci.yml` line 399 passes it and `tests/entities.py` line 24926 pins that line.
+   Carry: dismissed: resolved in the second note (item D5-k2-28)
 
-- The site counts of all 19 tools in section 4 match the finder's `refusal_sites.py` at the base.
-- Emptying each refusal of `ci_priority.py` in turn leaves 10 of 13 green, as the note says.
-- With the spike applied, section B's first universe returns the four unwired scripts and the wired `codeowners_gap.py`, and the second returns exactly the finder's five. A wider sweep over workflow run lines, `tests/`, `.claude/` and `.githooks/` found no further executed `dev/` script with an unwired self-test of its own.
-- The four `dev/` self-tests, `remerge_main_selftest.py` and `r10_bash_kill_hook_drive.py` are green unplanted, in 0 to 4 s.
-- `mutant_run.py` with the spike draws a same-length string change, a format-spec change and a line inside a triple-quoted constant. It draws nothing for a comment, spacing or docstring change.
-- The spike's wrapper check goes red when `-e` is dropped from the untraced branch (186 checks, 1 failed); the base self-test stays green (185 checks).
-- No job of `governance.yml` restores `selftest_wiring.py`, `selftest_scope.py` or `mutant_run.py` from the base commit, so no grader split is owed.
+## The first review's notes
 
-## Revise point
+- Owner review, both forms of `wired()`, the name in a plain list, the router's comparison, and the price of the nightly step are in the note as asked (6, 2 B, 2 D, 2 F).
+  Carry: dismissed: taken into the note (item first-review-notes)
+- The second wrapper script is right. Run directly on `tools/ci/selftest_step.sh`, untraced: with `-e` dropped only `false; true` turns to exit 0; with `pipefail` dropped only `false | true` does; `true; true` exits 0 throughout.
+  Carry: dismissed: taken into the note (item D11-s3-03)
 
-1. **class-open: the class of D5-k2-28 has siblings the note does not name.** `design.md` section 2 C and section 4. `designer.md` step 5 asks for the sibling sites by a command; section 4 does this for the refusals only. A scan of `tools/` for an `add_argument` whose value nothing reads finds three more flags that the usage documents and that have no effect:
-   - `tools/audit/seat/handover_prompt.py:157`, `--repo` (usage at line 4). The rendered repository comes from the roster (line 89).
-   - `tools/audit/seat/plan_table.py:297`, `--repo` (usage at line 4).
-   - `tools/ci/gate.py:461`, `--base`. The docstring (line 13) says it is cross-checked, and the refusal at line 484 lists it as required. That refusal tests only `--kind` and `--pr`, and the claim built at line 486 leaves it out.
+## Decisions
 
-   Fix wanted: put the enumeration command in section 4. For each of the three, say wire, remove or correct the text, with its row, or say why it is out of scope and where it is carried. `tools/ci/gate.py` is code-owned and is the merge gate, so carrying it is a fair answer. Add the files taken to the roster row.
-   Carry: R12-GOV-selftest-seat (item D5-k2-28)
-
-## Decisions needed
-
-- **decision: orchestrator.** Order against R12-GOV-scan-coverage. Section 6 puts this group before it; section 6 of that design (`fbacc1afa0`) puts itself before this one, for `tools/audit/fold_ledger.py`. Both designs also wire `mutant_guard.py --self-test` into CI. That group's design verdict (`7b4c1b1a1d`) already asks for this ruling. Whichever group goes second drops the wiring. The fixer waits for the ruling.
-  Carry: R12-GOV-selftest-seat (item serial-order)
-- **decision: orchestrator.** Whether the tools of D11-s3-01 outside this group's `files` get groups of their own. The note routes this correctly in section 4, and its interim carry to R12-CLASS-CLOSE-GOV stands until the ruling. That group is size M with an empty `files` list, so it cannot absorb the remainder as it stands.
+- **Order against R12-GOV-scan-coverage: ruled.** decision, orchestrator, 2026-12-25: "R12-GOV-selftest-seat merges first, R12-GOV-scan-coverage second and drops the duplicate mutant step." This is the order section 6 proposes, so the design does not change. This group wires `mutant_guard.py --self-test`. The sentence "The fixer waits for the ruling" is met.
+  Carry: dismissed: ruled by the orchestrator (item serial-order)
+- **Open, decision: orchestrator.** Whether the tools of D11-s3-01 outside this group's files get groups of their own (section 4). No ruling was given to this review. The answer does not change this group's shape, and the interim carry stands, but `design-review.md` holds the fixer until the ruling is quoted here.
   Carry: R12-CLASS-CLOSE-GOV (item D11-s3-01)
 
 ## Notes for the fixer
 
-- Section 6, owner review: p1 needs tvofi's review too, not only p2. `.github/CODEOWNERS` lines 119 and 125 own `.github/workflows/` and `tools/ci/`, so `governance.yml`, `nightly.yml`, `selftest_scope.py` and `selftest_scope_mutants.sh` are code-owned. `selftest_closures.json` is not (line 131).
-  Carry: R12-GOV-selftest-seat (item owner-review)
-- Section 2 E: the check sees `-e` go but not `pipefail`. With `-eo pipefail` cut to `-e` in the untraced branch, the spiked self-test still passes (186 checks, 0 failed). Add a second script, `false | true`, to the same check, and a second `wrapper` mutant.
-  Carry: R12-GOV-selftest-seat (item D11-s3-03)
-- Section 2 B: `wired()` in `selftest_wiring.py` matches only `tools/` paths followed by `self-test`. It must also accept `dev/` paths. For the second universe it must accept a run line that names the control with no `--self-test`, or `remerge_main_selftest.py` stays `UNSTARTED` after it is wired. The spike has neither.
-  Carry: R12-GOV-selftest-seat (item D11-k3-27)
-- Section 2 B: in the spike, any string constant in a Python file that holds the control's name counts as loading it. A plain list of file names would then exempt a control. No file is exempted that way alone today. Plant one: named only in a list, still `UNSTARTED`.
-  Carry: R12-GOV-selftest-seat (item D11-s3-02)
-- Section 2 D: `tools/audit/seat/mutant_router.py:250` compares two mutants through the same masked `_code`. By reading, `mutate_line` never edits inside a string, so the filter above it seems to keep equal-length strings from being confused. Confirm it and say so in the body.
-  Carry: R12-GOV-selftest-seat (item D5-s5-01)
-- Section 2 F: without class names the step runs all 27 classes, not the three. The other 24, counts included, took 105 s here, so add about two minutes to the note's 578 s when judging the 150 min limit.
-  Carry: R12-GOV-selftest-seat (item D14-s2-05)
-- Section 6, serial: the roster also gives `merge_pr.sh` and `orchestrator_tick.py` to R12-GOV-merge-integrity, `fold_ledger.py` and `orchestrator_tick.py` to R12-GOV-record-contracts, and `bus.sh` to R12-GOV-ci-hazards. The second to merge re-runs that tool's self-test and re-counts its sites.
+- 2 A: `spike/reach.py` writes to the fixed names `/tmp/reach.log` and `/tmp/o`. R12-GOV-scan-coverage, which now merges second, extends `tmp_paths.py --check` to `dev/audit/harnesses`, and that check refuses a fixed name under `/tmp`. Land `r12_refusal_reach.py` with a `mkdtemp` path.
+  Carry: R12-GOV-selftest-seat (item D11-s3-01)
+- Section 4, "Expected after p1: only `--base`" holds for the real rows only. The scan also prints about 38 rows that are not defects. Let the landed `r12_unread_flags.py` name those with their reasons, or give the expected full row list in the body, so that a reader can tell a new row from an old one.
+  Carry: R12-GOV-selftest-seat (item D5-k2-28)
+- 2 C: the comment above the `plan` list in `state_docs.py` speaks of "the OWNER/REPO the other generators carry". After the edit only `resume_doc.py` takes it. Correct the comment in the same commit.
+  Carry: R12-GOV-selftest-seat (item D5-k2-28)
+- 2 C: the `--target` text is already on the register as D5-s6-04 (round 11, low, not filed). Name it in the body.
+  Carry: R12-GOV-selftest-seat (item D5-k2-28)
+- Section 6, shared files: the roster and the sibling designs also share `governance.yml` and `selftest_closures.json` with R12-GOV-metrics and R12-GOV-scan-coverage, `nightly.yml` with R12-GOV-ci-hazards and R12-GOV-metrics, and `class_ratchet.json` with several groups. The second to merge records `selftest_closures.json` again.
   Carry: R12-GOV-selftest-seat (item serial-order)
