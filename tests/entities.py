@@ -49605,7 +49605,7 @@ _R10_LOG_ALLOWED_BY_REASON = {
     },
     "not reached per cycle: load, restore, migration, setup, frontend "
     "registration, a service call or shutdown": {
-        ("__init__.py", "async_migrate_entry"): 3, ("accuracy.py", "from_dict"): 1,
+        ("__init__.py", "async_migrate_entry"): 2, ("accuracy.py", "from_dict"): 1,
         # R12-NZONE-SCHEMA: one line per setup of an entry whose stored groups are refused.
         # A second site: once per setup, a stored zone under the id "both".
         ("entry_config.py", "warn_refused_zone_groups"): 2,
@@ -52343,10 +52343,10 @@ _r12_btn_null = _r12_uncat_btns(
 )
 _r12_dbg_coord = FakeCoordinator({})
 _r12_dbg_btn = button.DebugFinalizeButton(_r12_dbg_coord, ENTRY)
-_r12_dbg_off = _r12_dbg_btn.entity_registry_enabled_default
+_r12_dbg_off = registry_default(_r12_dbg_btn)
 _r12_dbg._COLLECTORS[_r12_dbg_coord] = object()
 try:
-    _r12_dbg_on = _r12_dbg_btn.entity_registry_enabled_default
+    _r12_dbg_on = registry_default(_r12_dbg_btn)
 finally:
     _r12_dbg._COLLECTORS.pop(_r12_dbg_coord, None)
 R.check(
