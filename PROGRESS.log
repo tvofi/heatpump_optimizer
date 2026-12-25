@@ -36,3 +36,4 @@
 1798232169 CKPT warm-up done snapshot 2481e7054c20
 1798232174 CKPT run 1 of 4 published: MAIN install-away rc=1 snapshot 50908ca52a64
 1798232179 CKPT run 2 of 4 published: D install-away rc=1 snapshot e5a338bd8c00
+1798232183 CKPT run 3 of 4 published: MAIN synthetic-dhw-only rc=1 snapshot 64f75099f710
