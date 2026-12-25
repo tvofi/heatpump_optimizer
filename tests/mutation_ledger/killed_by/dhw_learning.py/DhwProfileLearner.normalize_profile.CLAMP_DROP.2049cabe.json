@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_learning.py:DhwProfileLearner.normalize_profile CLAMP_DROP 2049cabe",
+  "killed_by": "tests/features.py",
+  "old": "                low, high = (mid, high) if np.mean(np.clip(raw * mid, lo, hi)) < 1.0 else (low, mid)",
+  "reason": "Recorded by `mutation_table.py --drain`: CLAMP_DROP (`low, high = (mid, high) if np.mean((raw * mid)) < 1.0 else (low, mid)`) took tests/features.py from rc=0 failed=0 to rc=1 failed=7."
+}

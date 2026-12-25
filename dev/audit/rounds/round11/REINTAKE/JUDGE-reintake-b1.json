@@ -1,0 +1,409 @@
+{
+ "round": 11,
+ "intake": "schema re-intake 2026-12-06",
+ "main_sha": "c6e70c0b9ca71d907797db0bc0810bc0f5a48e22",
+ "baseline_sha": "92d38ecb640bd462f2e19c0814d0f0b7df1ee692",
+ "verdicts": [
+  {
+   "id": "D0-s1-01",
+   "verdict": "verified",
+   "severity": "medium",
+   "value": "gap 1.04297 objective units at winter_typical/twozone-dhw-24h (1.178 %, best=seeds) and 1.06599 at winter_moderate (best=warm), main c6e70c0b9c, thread_factor 1.000, load1 4.32-4.94; reproduced (tolerance +-1e-6 rel). Perturbation thermostat-anchor: f_prod 88.534453 -> 87.776365 (gap 1.043 -> 0.285) and 107.087218 -> 106.856303 (1.066 -> 0.835), down as stated; flat 108.632169 unmoved. LOO over the 7 non-flat twozone-dhw-24h profiles: mean 0.4263, most favourable cell (winter_moderate 1.066) dropped 0.31969 = the finder's.",
+   "stop_rule_class": "bug",
+   "class": "P4",
+   "class_mechanism": "The optimizer seed set or stop tolerance does not bracket the optimum",
+   "status_at_main": "open-at-main",
+   "fixed_by": null,
+   "harness": "cd ~/j-main && D0S1_OUT=~/judge/d0out PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D0/s1/race.py --cell optimizer.py/winter_typical/twozone-dhw-24h [--perturb thermostat-anchor]  (and winter_moderate, flat; --all --only twozone-dhw for LOO)",
+   "null_control": "race.py --cell optimizer.py/flat/twozone-dhw-24h: gap 0.255775 (best=global, not seeds); --perturb thermostat-anchor leaves flat's f_prod 108.632169 exactly unmoved: the seed mechanism vanishes at flat prices. Passes.",
+   "votes": "D0 verifier: verify (medium); metric definitions comparable (V2 end-to-end shipped objective delta 0.758 at winter_typical = 1.04297 - 0.284882, agrees with mine).",
+   "note": "Re-run at main only: optimizer.py's DHW-path seed set is unchanged in effect since the baseline (main numbers equal the finder's to every printed digit). Medium earned: about 1 % of the shipped objective on the two-zone DHW initial solve at winter prices, on every such install's cold start. The open seam is HeatPumpOptimizer._solve_space's initial multi-start seed set (via _relaxed_plans), which anchors on the smooth price guess, not the thermostat demand; tests/optimality.py's _CERT_CELLS reach no DHW cell, so the seed set is unguarded.",
+   "carry": null
+  },
+  {
+   "id": "D1-s1-02",
+   "verdict": "verified",
+   "severity": "low",
+   "value": "shutdown_runs_per_unload=1 through tests/harness.py:ha_unload_entry (per unload [1,1,1]), dropped_coroutines=3, unload_saves=10, vs 2 / 0 / 13 under HA's LIFO+await order; failed_attempt_leaks=12 registrations and failed_attempts_alive=3 after 3 ConfigEntryNotReady setups through ha_setup_entry, vs 0 / 0 -- at main c6e70c0b9c (thread_factor 1.001-1.016, load1 4.9-5.5); reproduced exact (saves 10/13 vs the finder's 9/12: +1 save in both arms at main, the delta of 3 unchanged). Perturbation --unload harness_awaiting (one-line await repair): 1 -> 2, up as stated.",
+   "stop_rule_class": "hygiene",
+   "class": "P11",
+   "class_mechanism": "The only oracle for an external counterpart (Home Assistant core, its state machine, its recorder REST API, a device behind an integration) is a test double the implementer wrote from what the code needed, so the tests agree with a wrong implementation",
+   "status_at_main": "open-at-main",
+   "fixed_by": null,
+   "harness": "cd ~/j-main && PYTHONPATH=tests/hastub python3 ~/judge/m1copy/m1_lifecycle.py --unload harness|harness_awaiting|faithful ; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D1/s1/m1_notready.py --setup harness|faithful  (m1copy = dev/audit/rounds/round11/D1/s1/ at main with one diagnostic-only line 472 read of the removed co3._optimization_running made a getattr: the unmodified harness raises AttributeError there at main)",
+   "null_control": "--unload faithful: 2 shutdowns per unload, 0 dropped, 13 saves; --setup faithful: 0 leaks, 0 alive (main). Passes.",
+   "votes": "D1 verifier: verify (low); comparable (V2: 1 vs 2 shutdowns per unload, 3 on_unload callbacks left unrun after NotReady -- a different unit of the same seam).",
+   "note": "Instrument finding (tests/harness.py), re-measured with the accused instrument. TEST-GAP: not demonstrated. The verifier's named mutation (coordinator.py async_shutdown `self._background_tasks.clear()` -> `self._background_tasks = None`) is KILLED: on that mutant tests/features.py exits rc=1 (TypeError at features.py:31570), while ha_contract.py and features_surface.py pass -- the kill is incidental (the check's condition `not _bg._background_tasks` passes on None; its detail f-string's len() raises), but the suite is red. My own candidate (pump_arbiter.py:2224 release_supply `unsub, held.supply_unsub = held.supply_unsub, None` -> `unsub = held.supply_unsub`) changes nothing under either order in m1_lifecycle (0 errors, 10 vs 13 saves both ways), so it is not a gap of this mechanism. The mutation is confirmed to bite only under HA's order (faithful arm raises TypeError; stock harness arm silent), so the divergence hides real behaviour, but I name no single-line production mutation the whole suite misses. Production impact at main: none measured beyond one redundant pump_duty save per unload; low and hygiene. The finder's 'new' class is P11 (an HA double that diverges from core), reused.",
+   "carry": null
+  },
+  {
+   "id": "D4-s1-02",
+   "verdict": "weakened",
+   "severity": "low",
+   "value": "main c6e70c0b9c: tip_spill_renders=0 of 72 shared_steps_hover renders, max 0 px (load1 6.78). Baseline 92d38ecb: tip_spill_renders=4 of 72, max 8.6 px, all at 375/fine (load1 7.24); PERTURB=1 at the baseline (fitWhy also trims .tt-reason): 4 -> 0 (to zero as stated, load1 10.39). Not reproduced at the finder's 12 / 20.6 px on this box's Chromium (playwright 1.63.0, chromium rev 1243; the finder's 1.65.0 / rev 1254); same direction, smaller.",
+   "stop_rule_class": "bug",
+   "class": "P9",
+   "class_mechanism": "Card UI: a clipping ancestor, missing colour token or unfloored hit target",
+   "status_at_main": "fixed-at-main",
+   "fixed_by": "123db89390",
+   "harness": "PW=/opt/node-tools/node_modules/playwright PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers HPO_PLANDATA=<tests/plan_view.py payload under a temp root> PYTHONPATH=tests/hastub node dev/audit/rounds/round11/D4/s1/m1_tooltip.mjs [PERTURB=1]  (from ~/j-main and ~/j-base; harness dir copied from main into the baseline worktree; ~/judge/run_d4.sh)",
+   "null_control": "RESULT tip_spill_renders_null (tooltip_hover, which carries a .tt-why fitWhy can trim): 0 of 72 at main and at the baseline. Passes.",
+   "votes": "D4 verifier: verify (low); comparable (same harness and browser build as mine: baseline 4 / 8.6 px, main 0; V2 real mouse moves over every shared step agree, and reverting the fix at main brings the spill back).",
+   "note": "The baseline reproduces and main does not, so the defect was real at the baseline: weakened, not refuted, because the count and the overhang are a third of the finder's on this Chromium build (the 4 renders are one de tooltip repeated over theme x motion). Fixed by 123db89390 (R11-SEAM-card: fitWhy drops .tt-reason then .tt-shared while the box is too tall), which tests/card.mjs pins (the verifier ran the revert: 2 FAIL lines). Nothing open at main folds into the round.",
+   "carry": null,
+   "parts": [
+    {
+     "part": "fitWhy trims only .tt-why, so a shared-step tooltip (.tt-shared/.tt-reason, no .tt-why) runs past its chart at 375 px",
+     "status": "fixed-at-main",
+     "commit": "123db89390",
+     "number": "4 spilling renders, max 8.6 px at the baseline -> 0 at main"
+    }
+   ]
+  },
+  {
+   "id": "D4-s1-04",
+   "verdict": "weakened",
+   "severity": "low",
+   "value": "main c6e70c0b9c: slot_under_floor=45 of 1476 slot-hit rects (finder: 147 of 2700), slot_wcag_fail=0 (finder 99), slot_min_px=41 (finder 17.7); per vp/pointer {375/fine:3, 375/coarse:42}, 768/1280: 0; load1 17.0 (geometry count). Not reproduced at the finder's numbers (got 45 / 0 / 41 px on playwright 1.63.0, chromium rev 1243; finder 1.65.0 / rev 1254). Baseline 92d38ecb identical (45 / 0 / 41). PERTURB=1 (slotHitExtents keeps the grown floor): 45 -> 0 at main (to zero as stated, load1 9.60).",
+   "stop_rule_class": "hygiene",
+   "class": "P9",
+   "class_mechanism": "Card UI: a clipping ancestor, missing colour token or unfloored hit target",
+   "status_at_main": "open-at-main",
+   "fixed_by": null,
+   "harness": "PW=/opt/node-tools/node_modules/playwright PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers HPO_PLANDATA=<tests/plan_view.py payload under a temp root> THEMES=light MOTION=reduce PYTHONPATH=tests/hastub node dev/audit/rounds/round11/D4/s1/m1_slots.mjs [PERTURB=1]  (~/judge/run_d4.sh, main and baseline)",
+   "null_control": "the 768 and 1280 px cells of the same run: 0 targets under the floor at main and at the baseline. Passes.",
+   "votes": "D4 verifier: weaken (low); comparable (same harness and browser build as mine: 45 / 0 / 41 px at main and baseline; V2 over 66 targets: 2 under, both 375/coarse dhw at 41.0/41.2 px).",
+   "note": "The finder's sub-24 px targets and WCAG 2.5.8 spacing failures do not reproduce on this build: no target is under 24 px and none fails the spacing circle. What remains is one boxed-in hot-water slot target, 41 px against the 44 px coarse-pointer floor, replicated over 14 states x 3 languages at 375/coarse plus the coarse_pointer state at 375/fine; the perturbation takes it to 0, so it is this mechanism (slotHitExtents' boxed-in shrink). Weakened to low and hygiene: 3 px under a touch-platform floor, no WCAG failure, and tests/card_browser.mjs accepts the boxed-in case by rule, so the residual is a design question (F1 has no boxed-in exception). The open seam is slotHitExtents' final overlap resolution at 375 px.",
+   "carry": null
+  },
+  {
+   "id": "D5-s1-01",
+   "verdict": "weakened",
+   "severity": "low",
+   "value": "setup_md_mismatch=3 cells, configuration_md_mismatch=1 cell of the 16-cell wood-furnace-on grid at main c6e70c0b9c (thread_factor 0.96, load1 3.52); reproduced exact. Perturbation --perturb (topology_layout without the two-zone condition): setup 3 -> 0 (to zero as stated), configuration 1 -> 4. Doc text re-read at main, unchanged: docs/setup.md:170 (valve + the two probes switch the two-tank physics on, no two-zone condition), docs/configuration.md:1111 ('The switch for the two-tank model' on the top sensor), :1435 and :1479 (valve, two zones and a top probe).",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "class_mechanism": "Docs, comments or a compliance checklist drift stale against the code",
+   "status_at_main": "open-at-main",
+   "fixed_by": null,
+   "harness": "cd ~/j-main && PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D5/s1/two_tank_gate.py [--perturb]  (plus the doc lines above, read at main: the harness hardcodes each doc's rule)",
+   "null_control": "absent in the finding: a count claim, not a cost, gain or time claim, so step 5 does not apply; the cells where doc and code agree (two_zone on, valve, top/both probes) count 0 in the same run.",
+   "votes": "D5 verifier: weaken (low); comparable (V2 parses the rule from the doc text and gets the same 3 and 1).",
+   "note": "The harness hardcodes each doc's rule (setup_says/conf_says), so it re-measures the code side and would not move under a doc-only fix; I read the doc lines at main by hand and they still state the rules the harness encodes. Weakened to low and hygiene: no plan, money or actuation changes -- a single-zone house with a valve and a probe runs single_tank_valve whatever the reader expects. The class finder's 'new' is I5 (docs drift against code), reused. A fix review needs a doc-reading harness (the verifier's v2_two_tank.py).",
+   "carry": null
+  },
+  {
+   "id": "D5-s1-02",
+   "verdict": "weakened",
+   "severity": "low",
+   "value": "Open part at main c6e70c0b9c, seam README.md 'Supported heat pumps and controls': 5 phrases on 4 lines state three control paths ('of three control paths', 'other two' :229, 'over three paths' :244, 'all three paths' :265, 'only one of the three' :282) over the five-row 'Control path' table (:249), three of whose rows are 'Heat curve, ...' variants. Fixed part: denied_kinds 1 at the baseline 92d38ecb (readme_path_rows=5, stated=3; thread_factor 0.77, load1 4.78), --perturb 1 -> 0; 0 at main (the '**ECL110 control' bullet and 'is not supported in this version' are gone; control_paths.py raises StopIteration on the missing bullet head).",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "class_mechanism": "Docs, comments or a compliance checklist drift stale against the code",
+   "status_at_main": "partially-fixed-at-main",
+   "fixed_by": "55b537cf5f",
+   "harness": "cd ~/j-base && PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D5/s1/control_paths.py [--perturb]  (copied from main into the baseline worktree; at main it raises StopIteration at :33); at main: grep -n -E 'three paths|other two|all three|three control paths|one of the three|is not supported in this version' README.md",
+   "null_control": "absent in the finding: a count claim, no cost/time; at main the offered kinds ['offset','persistent'] are denied by no limitations sentence (0).",
+   "votes": "D5 verifier: weaken (low); comparable on the denial half (V2 (a) 1 at baseline, 0 at main); the count half counted as sentences (5) by V2 vs a stated number vs rows by the finder -- not comparable in unit, same phenomenon; decided on my own reading.",
+   "note": "The finder's harness is void at main only because its anchor moved (StopIteration, not a 0); at the baseline it reproduces exactly and its perturbation moves to zero, so the denial half was real and was fixed by 55b537cf5f ('Heat-curve control as the subject, the ECL110 one of three ways'). Medium was earned only by the denial half (a reader told a supported path does not exist). The open half is a counting inconsistency: README consistently groups switch, heat curve and frequency as three paths and splits the heat curve into three table rows labelled 'Heat curve, ...'; a reader loses nothing actionable, so hygiene, low. Only the count half folds into the round.",
+   "carry": null,
+   "parts": [
+    {
+     "part": "Known-limitations bullet denies the stored (persistent) heat-curve kind the options page offers",
+     "status": "fixed-at-main",
+     "commit": "55b537cf5f",
+     "number": "denied_kinds 1 at baseline -> 0 at main (grep 'is not supported in this version' README.md: 0 hits)"
+    },
+    {
+     "part": "README states three control paths above a five-row Control path table",
+     "status": "open-at-main",
+     "commit": null,
+     "number": "5 three-path phrases on 4 lines vs 5 table rows (README.md:229, 244, 265, 282 vs :249)"
+    }
+   ]
+  },
+  {
+   "id": "D5-s1-03",
+   "verdict": "verified",
+   "severity": "low",
+   "value": "missing_pages=1 ('Grid costs', referenced at docs/how-it-works.md:780 and :823) at main c6e70c0b9c (thread_factor 0.93, load1 3.56); reproduced exact. Perturbation --perturb (grid_fees label renamed 'Grid costs'): 1 -> 0 (to zero as stated). Sub-claim holds at main: how-it-works.md calls the meter a 'baseline load entity' (line-wrapped), en.json contains 'baseline load' 0 times.",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "class_mechanism": "Docs, comments or a compliance checklist drift stale against the code",
+   "status_at_main": "open-at-main",
+   "fixed_by": null,
+   "harness": "cd ~/j-main && PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D5/s1/page_names.py [--perturb]",
+   "null_control": "absent in the finding: a count claim; page references whose name is a rendered menu label count 0 in the same run (the perturbed label set drops the count to 0).",
+   "votes": "D5 verifier: verify (low); comparable (V2 adds step titles; 1 in how-it-works.md, plus docs/dashboard-card.md:592 'Hot water options page' as a second seam).",
+   "note": "This harness does read the doc (how-it-works.md) and the rendered labels (en.json), so its 1 at main is a measurement of both sides. Hygiene, low: a reader searching the options menu for 'Grid costs' finds the fee under 'Transfer fees and contract' and the masks under 'Grid peak tariff'; no value is wrong. The verifier's extra seam (dashboard-card.md:592) is in the same class and the finding's seam_rule prints it.",
+   "carry": null
+  },
+  {
+   "id": "D5-s1-04",
+   "verdict": "verified",
+   "severity": "low",
+   "value": "refused_rules=3 of 3 over-bound rules (grid_fee.spec_problem -> grid_fee_rules_implausible) at main c6e70c0b9c (thread_factor 0.98, load1 3.56); reproduced exact. Perturbation --perturb (fee_bound -> inf): 3 -> 0 (to zero as stated). Doc text at main unchanged: docs/how-it-works.md:780-788 names rules, a flat figure and a live sensor, then says an over-bound component 'is flagged, not refused'; docs/configuration.md:1359 says such a rate is refused when the page is saved.",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "class_mechanism": "Docs, comments or a compliance checklist drift stale against the code",
+   "status_at_main": "open-at-main",
+   "fixed_by": null,
+   "harness": "cd ~/j-main && PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D5/s1/fee_refusal.py [--perturb]  (plus how-it-works.md:786 and configuration.md:1359, read at main)",
+   "null_control": "absent in the finding; the verifier's under-bound rules (0.25, 9.99) are refused 0 of 2. A count claim, not a cost or time claim.",
+   "votes": "D5 verifier: verify (low); comparable (V2 drives the page's own _grid_fee_errors check: 4 of 4 over-bound refused, doc says 'not refused' once).",
+   "note": "The harness measures the code side; the doc side was read by hand at main. Hygiene, low: the page refuses and the runtime flags, so nothing is priced wrongly; a reader is told the wrong outcome of a save.",
+   "carry": null
+  },
+  {
+   "id": "D13-s1-01",
+   "verdict": "weakened",
+   "severity": "low",
+   "value": "Over the finder's window v7.1.10..92d38ecb (234 merges), fetched once into a private cache 2026-12-06, at main c6e70c0b9c: comment side exact -- comment_verdicts=420, relay_duplicates=9 (8 PRs), verdict_prs=206, rounds_mean=2.039, one_round_yield=0.476; bus side read live -- bus_verdicts=456, bus_only_verdicts=46 (25 blocked, 34 PRs, 46/46 heads on the merged branch) against the finder's 42: not reproduced exactly (got 46), the 4 extra being #3598/#3602 verdicts pushed to the bus 2026-11-17, after the finder's read (same mechanism, grown live state). Perturbation --perturb dedup,bus-union: comment_verdicts 420 -> 457, rounds_mean 2.039 -> 2.197, verdict_prs 206 -> 208, one_round_yield 0.476 -> 0.447, instrument_repeat_rounds 9 -> 0 (up as stated). LOO by PR: 34 cells, max 5; most favourable dropped leaves 41 bus-only verdicts. thread_factor 1.00, load1 16.2 (count-only).",
+   "stop_rule_class": "bug",
+   "class": "I4",
+   "class_mechanism": "Two independent parsers or definitions of one concept disagree",
+   "status_at_main": "open-at-main",
+   "fixed_by": null,
+   "harness": "cd ~/j-main && D13S1_CACHE=~/judge/d13/tmp/s1c/window.json TMPDIR=~/judge/d13/tmp PYTHONPATH=tests/hastub node dev/audit/rounds/round11/D13/s1/yield_rounds.mjs [--perturb dedup,bus-union|reshape]  (~/judge/run_d13_s1.sh; window fetched once, every arm from that cache, bus refs by git ls-remote)",
+   "null_control": "--perturb reshape: verdict_prs 206 -> 205, rounds_mean 2.039 -> 2.044, one_round_yield 0.476 -> 0.473; 199-200 of 234 merges carry no bus-only verdict and keep their count. The effect lives on the 34 PRs the bus and the comments disagree on. Passes. (A count claim; no cost/time null owed.)",
+   "votes": "D13 verifier: weaken (low); comparable (V2 reads bus commit subjects against any comment line: 45 bus-only, 9 nonce duplicates).",
+   "note": "Instrument finding re-measured with the accused instrument (policy_lint.mjs statsHistogram over fetchWindow's comment+review stream). The two in-tree verdict readers (policy_lint.mjs --stats, comments; review_strength.py, the bus) count different populations of the same rounds. Weakened to low: rounds per merge is misread by 7.7 % and one-round yield by 0.03; no merge, gate or user value reads --stats. Bus-only verdicts sit mostly in one relay batch (2026-11-14), so the fix is on the relay's idempotence and the reader's population, as proposed.",
+   "carry": null
+  },
+  {
+   "id": "D13-s3-01",
+   "verdict": "weakened",
+   "severity": "low",
+   "value": "Over the finder's window 2026-11-09T12:00Z..2026-11-16T12:00Z (271 merges), fetched once into a private cache, at main c6e70c0b9c: cfr_raw_excl_delta_merge=0.0 (cfr_raw_merge_keyed 0.808 = cfr_raw_merge_unexcluded 0.808), cfr_job_excl_delta_merge=0.011 (3 merges whose only red is 'governance / record'); reproduced exact (thread_factor 1.013, load1 7.41). Perturbation --exclude 'governance / record': cfr_raw_merge_keyed 0.808 -> 0.797, delta 0.0 -> 0.011, exactly the 3 merges (up as stated).",
+   "stop_rule_class": "bug",
+   "class": "N-vocabulary-drift",
+   "class_mechanism": "A record's writer holds one vocabulary and its reader holds another, so the writer accepts a word no read can close",
+   "status_at_main": "open-at-main",
+   "fixed_by": null,
+   "harness": "cd ~/j-main && D13S3_CACHE=~/judge/d13/tmp/s3c TMPDIR=~/judge/d13/tmp PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D13/s3/dora_by_job.py [--exclude 'governance / record' | --exclude record]  (~/judge/run_d13_s3.sh; one fetch, every arm from the cache)",
+   "null_control": "--exclude record (already in the map, so it adds nothing): cfr_raw_excl_delta_merge stays 0.0 while cfr_job_excl_delta_merge reads 0.011 -- the inert key, not a control that could move; the positive control is the full-name arm above. A rate claim over counts, no cost/time null owed.",
+   "votes": "D13 verifier: weaken (low); comparable (V2 drives the production cfr_keyings with one synthetic merge: merge_keyed 1.0 for 'governance / record' vs 0.0 for bare 'record'; same 3 merges in the window).",
+   "note": "Instrument finding re-measured with the accused instrument (dev/audit/rounds/round4/D11/dora_keys.py:cfr_keyings, unchanged since the baseline). cfr_exclusions.json's only key, 'record', is written in the job-id vocabulary while cfr_keyings compares full '<unit> / <job>' check-run names, so the key matches nothing. Weakened to low: the inert key over-reads the merge-keyed change-failure rate by 0.011 (3 of 271 merges); the head-keyed rate is 0.439 either way. Class: the finder's N-vocabulary-drift (writer and reader hold different vocabularies) fits, reused.",
+   "carry": null
+  },
+  {
+   "id": "D13-s3-02",
+   "verdict": "unreproduced",
+   "severity": "medium",
+   "value": "Harness VOID. ist_fail_merge_pass_head=186 at main c6e70c0b9c over the finder's window (271 merges; ist_fail_merge=200, ist_fail_head=18, merges_failing_only_ist_merge=162; TTR 2 episodes, median 65.82 h, max 106.19 h, still open; thread_factor 1.009-1.013) -- the number reproduces, but the stated perturbation --exclude 'governance / instrument-self-tests' leaves it at 186 (expected down). It moves cfr_raw_merge_keyed 0.808 -> 0.24 and merges_failing_only_excluded_jobs_merge 3 -> 165, not the finding's own number.",
+   "stop_rule_class": "bug",
+   "class": "R11-SELFTEST-TABLE-ADDITIONS",
+   "class_mechanism": "A merge adds a read a gated instrument-self-tests step makes that tools/ci/selftest_closures.json does not name; only main's push run measures reads, so no pull request sees it, and main's drift step is red until the table is re-recorded",
+   "status_at_main": "partially-fixed-at-main",
+   "fixed_by": "11212f8d48, 49cd6a5683",
+   "harness": "cd ~/j-main && D13S3_CACHE=~/judge/d13/tmp/s3c TMPDIR=~/judge/d13/tmp PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D13/s3/dora_by_job.py --exclude 'governance / instrument-self-tests'",
+   "null_control": "absent in the finding; the verifier's per-name null (fail at merge, pass at head, every other name) reads at most 33 (gate) against 186, but a passing null does not rescue a void harness.",
+   "votes": "D13 verifier: verify (medium) -- not comparable as a verdict: the verifier itself measured the perturbation leave 186 unmoved (its V3 attack) and voted verify regardless; judge.md step 2 voids the harness whatever the votes.",
+   "note": "Void by judge.md step 2 and the orchestrator's batch-1 ruling: I ran the stated perturbation and the number did not move. NOTE (does not rescue the harness): no arm of dora_by_job.py moves ist_fail_merge_pass_head -- I ran --exclude record, --exclude 'governance / record' and --exclude 'governance / instrument-self-tests' (186 in all three), and dora_by_job.py:227-229 computes it from mfail/hruns with neither --exclude nor --fixture-revert entering the expression, so it cannot move by construction. The reproduced 186 and the 106 h open episode are history; the class mechanism is real, and the parts above are a code reading, not a measurement. Nothing folds into the round from this row; unreproduced is no kill, so it must be re-measured or refuted before the round is dry, with a harness whose perturbation moves its own number (for example a per-name fail-at-merge/pass-at-head count over a post-11212f8d48 window, perturbed by running the drift check at the head).",
+   "carry": "Carry: D13-s3",
+   "parts": [
+    {
+     "part": "a drift refusal the run's own measurement repairs reddens main",
+     "status": "fixed-at-main",
+     "commit": "11212f8d48 (check_cli absorbs, ABSORB OWED) + 49cd6a5683 (selftest-absorb.yml lands the table)",
+     "number": "not measured (void harness; the window is the finder's, pre-fix); code read only"
+    },
+    {
+     "part": "the drift check runs only on a push to main, so a pull-request head never sees selftest_scope.py check; a refusal the absorbed table cannot repair (UNMEASURED/EXTRA step, STALE with no new read) still reddens main unseen",
+     "status": "open-at-main",
+     "commit": null,
+     "number": "not measured (void harness); code read: .github/workflows/governance.yml:331 SELFTEST_TRACE set on github.event_name == 'push' only"
+    }
+   ]
+  },
+  {
+   "id": "D13-s3-03",
+   "verdict": "verified",
+   "severity": "medium",
+   "value": "omitted_share=0.893 over the finder's window (271 merges) at main c6e70c0b9c: head surface 3,100,885 s vs 28,895,795 s paid at every PR commit (filter=all) plus the merge commit; mean per merge 11,442 vs 106,627 s (9.3x under-read); 37,189 run attempts (5,331,965 s) hidden at the final heads alone; governance share 0.204 vs 0.186. Reproduced exact (thread_factor 1.017, load1 11.56). Aggregate: by day 0.857..0.921 over 8 cells, lowest day dropped 0.896; deduplicated across stacked PRs 0.887. Perturbation D13S3_HEAD_ONLY=1: 0.893 -> 0.0 (to zero as stated; thread_factor 1.051, durations are GitHub-reported, not CPU); --gov-drop pr-contract: governance share 0.204 -> 0.197, omitted_share unmoved.",
+   "stop_rule_class": "bug",
+   "class": "N-partial-cost-surface",
+   "class_mechanism": "A per-merge cost or count instrument sums an API listing whose default scope is the latest attempt at one commit, so every earlier attempt and every other commit the quantity includes is silently left out",
+   "status_at_main": "open-at-main",
+   "fixed_by": null,
+   "harness": "cd ~/j-main && D13S3_CACHE=~/judge/d13/tmp/s3c TMPDIR=~/judge/d13/tmp PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D13/s3/ci_seconds.py [--gov-drop pr-contract]  (D13S3_HEAD_ONLY=1 for the perturbation; ~/judge/run_d13_s3.sh)",
+   "null_control": "re-run: null_control_single_commit_merges_omitted_share=0.492 -- over ONE merge (I added a counter in a copy, dev/audit/rounds/round11/D13/s3j/ci_seconds.py in my worktree only: judge_null_control_merges=1). It is not a vanishing null: it isolates the merge-commit push run the head surface omits by design. Weak as a control; the effect is carried by the 37,189 hidden same-suite re-run attempts and the HEAD_ONLY arm.",
+   "votes": "D13 verifier: verify (medium); comparable (V2 at the final heads only: the default listing hides 63.2 % of the head's seconds, 37,166 of 37,189 hidden runs share (suite, name) with a listed run).",
+   "note": "Instrument finding re-measured with the accused instrument's own symbols (governance_cost.py GOV/bare/dur, d11lib.check_runs's default listing; both unchanged since the baseline). Medium kept: the governance share survives, but the per-merge CI cost the instrument reports is under-read 9.3x and d11lib.check_runs's docstring premise (the listing shows a re-run) is false on this data. Class minted: N-partial-cost-surface, nearest N-partial-payload-parse (see new_classes).",
+   "carry": null
+  },
+  {
+   "id": "D14-s2-04",
+   "verdict": "verified",
+   "severity": "low",
+   "value": "syntax_errors=1 (bash 'eval: line 44: syntax error: unexpected end of file'), block_lines=18, refuse_pin=1, null_pin=1 at main c6e70c0b9c (thread_factor 0.999, load1 3.57); reproduced exact. tools/pr/prepr.sh:4301 still extracts blk1a3 from '# --- 1a3.' (4687) to '# --- 1b0.' (4705), past step 1a3's own fi into the REUSE block. Perturbation --anchor: syntax_errors 1 -> 0, block_lines 11, both pins stay 1 (to zero as stated).",
+   "stop_rule_class": "hygiene",
+   "class": "N-range-extract-drift",
+   "class_mechanism": "A self-test drives production shell code by extracting a line range between two comment markers and eval'ing it; an edit inserted between the markers moves the range's end inside an unterminated compound command, so the eval aborts on a parse error the pin never reads and the drive is no longer the code it names",
+   "status_at_main": "open-at-main",
+   "fixed_by": null,
+   "harness": "cd ~/j-main && PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D14/s2/prepr_1a3_eval.py [--anchor]",
+   "null_control": "prepr_1a3_eval.py --anchor (range ended at step 1a3's own fi): syntax_errors 0 with refuse_pin=1 and null_pin=1 -- the pins' verdicts are unchanged, only the parse failure under them goes. Passes.",
+   "votes": "D14 verifier: verify (low); metrics comparable (V2: 1 of 5 sed-extracted blocks fails bash -n, 1 stray /tmp/prepr-recpy file).",
+   "note": "Instrument finding, re-measured with the accused instrument's own extraction (prepr.sh's sed range, read from the file at main). One /tmp/prepr-recpy.<pid> file present on this box after the runs, as claimed. Hygiene, low: the 1a3 pins still discriminate their own mutations because eval runs the leading complete if before aborting; the defect is a silent parse failure and a stray file per self-test run, no blinded barrier. Class: the finder's N-body-lint-bounce names an unlinted handoff body, a different mechanism; minted N-range-extract-drift (nearest N-move-stale-path; see new_classes).",
+   "carry": null
+  },
+  {
+   "id": "D14-s3-02",
+   "verdict": "verified",
+   "severity": "medium",
+   "value": "reload3_first_job_wall_s=17.00 s (2.83x one 6 s job) and reload_first_job_wall_s=5.00 s (ratio 1.00 to the orphan's remaining time) at main c6e70c0b9c, thread_factor 1.582 (structural: the harness's deliberate job thread and executor; walls are time.sleep in the real worker child, so set by job length), load1 1.80; reproduced within +-0.3 s. Baseline 92d38ecb identical (17.00 / 5.00, tf 1.600). Perturbation --reap-on-unload at main: 17.00 -> 0.03 s, 5.00 -> 0.03 s (down as stated, tf 2.046).",
+   "stop_rule_class": "bug",
+   "class": "N-reap-lock",
+   "class_mechanism": "Shutdown reaps the solve worker only after acquiring the lock a long solve holds, so stop latency is the solve's remaining time",
+   "status_at_main": "open-at-main",
+   "fixed_by": null,
+   "harness": "cd ~/j-main && PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D14/s3/reap_lock.py [--reap-on-unload]",
+   "null_control": "reap_lock.py's own null: the same calls with no job in flight, reload_null_wall_s=0.02 s, stop_null_wall_s=0.00 s at main. Passes.",
+   "votes": "D14 verifier: verify (medium); comparable (V2 drives the real async_shutdown of three coordinators: 3 of 3 orphaned jobs still complete, next job 11.40 s for 3x4 s orphans).",
+   "note": "DEDUP against D1-s3-04 (registered, P2), both directions run: (a) D1-s3-04's perturbation (peer_wait.py's in-memory perturb(): the transport arm's worker.wait() bounded by _SHUTDOWN_LOCK_TIMEOUT_S) applied before reap_lock.py at the baseline (~/judge/cross_d1s304_into_reap.py): reload3 17.00 -> 17.00 s, reload 5.00 -> 5.00 s, unmoved; and at main, where D1-s3-04 is fixed (peer_wait.py: transport_returned_within_cap=1, lock_held_after=0), this finding still reads 17.00 s. (b) This finding's perturbation (the unload reaps through _shutdown_process_pool) applied to peer_wait's stuck transport route at the baseline (~/judge/cross_d14s302_into_peer.py): transport_lock_held_after 1 -> 1, call still not returned after the reap's 5.1 s bounded wait. Neither perturbation moves the other's harness: not merged. Open seam: __init__.async_unload_entry -> HeatPumpOptimizerCoordinator.async_shutdown cancels the refresh but never reaps the worker, so each orphaned solve runs to completion under _PROCESS_LOCK ahead of the reloaded entry's first solve. Medium: bounded delay, one discarded solve per options save during a solve (Pi median 18 s, max 426 s). Class reused: the class's mechanism names the stop seam; this is the same teardown-behind-the-lock mechanism on the unload seam.",
+   "carry": null
+  },
+  {
+   "id": "D14-s3-03",
+   "verdict": "weakened",
+   "severity": "low",
+   "value": "Open part (the P10 barrier's coverage), main c6e70c0b9c: the one-line mutant of coordinator.py:10975 (reference days back on the loop) restores owner-1h_loop=384 model kernels on the event loop (stack loop optimizer.py:_compute_baseline_power <- reference_day <- whatif.reference_days <- coordinator.async_simulate <- _maybe_run_fuse_advisor; thread_factor 0.999) while tests/replay.py's P10 kernel_checks pass all 5 arms (base, fallback, sysid, away, learner; loop 0 each) and tests/features.py passes 'ALL 6460 FEATURE CHECKS PASSED'. Merged part: owner-1h_loop=384 at the baseline 92d38ecb (thread_factor 1.000), 0 at main (thread_factor 1.000, load1 0.99); P10_PERTURB_WHATIF=1 at the baseline 384 -> 0.",
+   "stop_rule_class": "hygiene",
+   "class": "I1",
+   "class_mechanism": "A mutation kill miscounted, or a guard whose deletion leaves the gate green",
+   "status_at_main": "partially-fixed-at-main",
+   "fixed_by": "1c935b8d8a",
+   "harness": "cd ~/j-main && PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D14/s3/p10_routes.py --arm owner-1h ; the same in ~/j-mut (main + the one-line mutation below) and in ~/j-base / ~/j-basep (harness dir copied from main); test-gap run: cd ~/j-mut/tests && PYTHONPATH=hastub python3 -c \"import sys; sys.argv=['replay.py']; import replay; print(replay.kernel_checks())\" ; cd ~/j-mut && PYTHONPATH=tests/hastub python3 tests/features.py",
+   "null_control": "p10_routes.py --arm synthetic (the barrier's own fixture) reads 0 loop kernels by the finder's and the verifier's runs; at the baseline the perturbed owner arm reads 0, so all 384 are this one seam. A count claim, no cost null owed.",
+   "votes": "D14 verifier: weaken (low); comparable (V2 keys on the call stack under reference_day: 384 at baseline, 0 at main, 384 at the mutant).",
+   "note": "DEDUP against D9-s1-04 (registered, low, P10), both directions run at the baseline: (a) D9-s1-04's perturbation (both reference_day calls as one worker job through _await_off_loop, ported into a baseline copy ~/j-basep, diff ~/judge/cross_d9s104_into_p10.diff) applied to this finding's harness: owner-1h_loop 384 -> 0 (worker 3066 -> 3450, +384); (b) this finding's perturbation (whatif.schedule_days -> None) applied to D9-s1-04's harness (~/judge/cross_d14s303_into_d9.py): loop_simulate_step_calls 384/384/384/960/384/384 -> 0 in every cell (fuse_cap, card_target, card_daynight, card_weekend, card_holiday, single-zone card_target), against 384..960 unperturbed at the baseline. Each moves the other: the production half is MERGED INTO D9-s1-04 and is fixed at main by 1c935b8d8a. The test-gap half is not moved by D9-s1-04's perturbation (the barrier passes either way) and survives. TEST-GAP mutation (verifier.md step 4): custom_components/heatpump_optimizer/coordinator.py:10975 `whatif.schedule_days(*await _await_off_loop(self.hass, whatif.reference_days, _scratch({})[:2], (scratch, inputs)))` -> `whatif.schedule_days(*whatif.reference_days(_scratch({})[:2], (scratch, inputs)))`; the suite's one schedule-ask check (#2257, features.py:33592-33598) itself patches _await_off_loop to run reference_days inline, so it cannot see the placement. Severity: low and hygiene at main (no production defect, a barrier gap in P10, a recurring class). Open seam: tests/replay.py's P10 arm, fixture set synthetic-dhw-only.json only (tests/replay.py:3129, 3143).",
+   "carry": null,
+   "parts": [
+    {
+     "part": "production: whatif.schedule_days prices the reference days on the event loop (384 simulate_step per 2 cycles of the owner day's first hour)",
+     "status": "fixed-at-main",
+     "commit": "1c935b8d8a (R11-SEAM-cycle-solve, #3738: coordinator.py:10975 runs whatif.reference_days through _await_off_loop, '# D9-s1-04')",
+     "number": "384 at baseline -> 0 at main",
+     "verdict": "merged into D9-s1-04"
+    },
+    {
+     "part": "test gap: the P10 barrier (tests/replay.py) replays only synthetic-dhw-only.json, which reaches no fuse-advisor/power-cap/what-if seam, so a regression of the fix passes every gate",
+     "status": "open-at-main",
+     "commit": null,
+     "number": "mutant: 384 loop kernels in p10_routes owner-1h; tests/replay.py kernel_checks 5/5 PASS; tests/features.py 6460/6460 PASS"
+    }
+   ]
+  }
+ ],
+ "leads": [
+  {
+   "leads_line": 105,
+   "closed_into": "D0-s1-01",
+   "ruling": "reopened",
+   "why": "D0-s1-01 is verified, but its mechanism is an open-loop gap on the captured initial-solve call; the lead asks for a closed-loop MPC run of the two-zone DHW plan against the seeds challenger (D0.M6), where warm-started re-solves take a different start list. The open-loop number does not cover that. Back to D0-s2 as a lead, unmeasured here."
+  },
+  {
+   "leads_line": 118,
+   "closed_into": "D5-s1-01",
+   "ruling": "stays closed",
+   "why": "D5-s1-01 is weakened and its configuration_md_mismatch half is this row: docs/configuration.md's 'Wood tank top sensor' row (now line 1111, 'The switch for the two-tank model') states the top-probe-only rule the model does not use (a bottom probe alone runs two_tank_4way)."
+  },
+  {
+   "leads_line": 182,
+   "closed_into": "D5-s1-01",
+   "ruling": "stays closed",
+   "why": "A reader-path coverage lead (two-tank, ECL110, capacity tariff). D5-s1-01 (weakened) covers the two-tank path; the ECL110 path is D5-s1-02 (weakened, its denial half fixed at main) and the capacity-tariff path is D5-s1-03 and D5-s1-04 (both verified), all D5-s1 findings judged in this batch, so no path the lead names is left unmeasured."
+  },
+  {
+   "leads_line": 183,
+   "closed_into": "D5-s1-01",
+   "ruling": "stays closed",
+   "why": "Same reader-path coverage lead as line 182: two-tank by D5-s1-01, ECL110 by D5-s1-02, capacity tariff by D5-s1-03/D5-s1-04, all survivors of this batch."
+  },
+  {
+   "leads_line": 184,
+   "closed_into": "D5-s1-01",
+   "ruling": "stays closed",
+   "why": "Same reader-path coverage lead as line 182 over docs/ecl110.md, configuration.md, how-it-works.md: two-tank by D5-s1-01, ECL110 by D5-s1-02, capacity tariff by D5-s1-03/D5-s1-04."
+  },
+  {
+   "leads_line": 185,
+   "closed_into": "D5-s1-01",
+   "ruling": "stays closed",
+   "why": "Same reader-path coverage lead as line 182: two-tank by D5-s1-01, ECL110 by D5-s1-02, capacity tariff by D5-s1-03/D5-s1-04."
+  },
+  {
+   "leads_line": 186,
+   "closed_into": "D5-s1-01",
+   "ruling": "stays closed",
+   "why": "Same reader-path coverage lead as line 182 over docs/configuration.md: two-tank by D5-s1-01 (configuration.md:1111/1435/1479), ECL110 by D5-s1-02, capacity tariff by D5-s1-04 (configuration.md:1359)."
+  },
+  {
+   "leads_line": 187,
+   "closed_into": "D5-s1-01",
+   "ruling": "stays closed",
+   "why": "Same reader-path coverage lead as line 182 over docs/configuration.md: two-tank by D5-s1-01, ECL110 by D5-s1-02, capacity tariff by D5-s1-04."
+  },
+  {
+   "leads_line": 188,
+   "closed_into": "D5-s1-01",
+   "ruling": "stays closed",
+   "why": "Same reader-path coverage lead as line 182 over docs/**: two-tank by D5-s1-01, ECL110 by D5-s1-02, capacity tariff by D5-s1-03/D5-s1-04."
+  },
+  {
+   "leads_line": 310,
+   "closed_into": "D5-s1-01",
+   "ruling": "stays closed",
+   "why": "The round-10 C2 carry over how-it-works.md, configuration.md, ecl110.md: the same three reader paths, covered by D5-s1-01 (two-tank), D5-s1-02 (ECL110) and D5-s1-03/D5-s1-04 (capacity tariff, how-it-works.md:780/786/823)."
+  },
+  {
+   "leads_line": 260,
+   "closed_into": "D13-s1-01",
+   "ruling": "stays closed",
+   "why": "D13-s1-01 is weakened and its mechanism is the lead's: a verdict-coverage reading built on PR comments misses the 46 bus-only verdicts and double-counts the 9 relayed twice, so D11-s2's conformance table's verdict coverage by class inherits the same population gap; the fix to the reader's population covers both."
+  },
+  {
+   "leads_line": 209,
+   "closed_into": "D13-s3-01",
+   "ruling": "stays closed",
+   "why": "D13-s3-01 is weakened and holds this lead's object: the 'record' entry of dev/governance/config/cfr_exclusions.json is the inert key itself, so whatever its reason text says, the exclusion it justifies removes nothing until cfr_keyings keys on the job id; the fix to the keying covers the lead."
+  },
+  {
+   "leads_line": 239,
+   "closed_into": "D13-s3-02",
+   "ruling": "reopened",
+   "why": "D13-s3-02 is unreproduced (void harness), so it cannot hold a lead. The lead (tools/ci/selftest_scope.py check, the push-only drift check) goes back to D11-s2 as a lead, unmeasured here."
+  },
+  {
+   "leads_line": 266,
+   "closed_into": "D14-s3-02",
+   "ruling": "stays closed",
+   "why": "D14-s3-02 is verified (17.00 s at main) and is the N-reap-lock instance the lead (D14-s1's C6 row: N-name-sort, N-step-grid, N-reap-lock) names for that class; the reap_lock.py harness measures both of the class's teardown seams (stop guarded at 0.00 s, unload/reload unguarded), so the lead's N-reap-lock part is covered."
+  }
+ ],
+ "new_classes": [
+  {
+   "id": "N-range-extract-drift",
+   "kind": "instrument",
+   "mechanism": "A self-test drives production shell code by extracting a line range between two comment markers and eval'ing it; an edit inserted between the markers moves the range's end inside an unterminated compound command, so the eval aborts on a parse error the pin never reads and the drive is no longer the code it names",
+   "nearest": "N-move-stale-path",
+   "differs": "nothing moved and nothing fails to resolve: the markers both still exist and the extraction succeeds; an insertion between them makes the extracted text unparsable, and the eval's parse failure is swallowed because the pin keys on output printed after the eval",
+   "minted_by": "judge, round 11 schema re-intake batch 1",
+   "instances": [
+    "R11 D14-s2-04"
+   ]
+  },
+  {
+   "id": "N-partial-cost-surface",
+   "kind": "instrument",
+   "mechanism": "A per-merge cost or count instrument sums an API listing whose default scope is the latest attempt at one commit, so every earlier attempt and every other commit the quantity includes is silently left out",
+   "nearest": "N-partial-payload-parse",
+   "differs": "no part of a fetched payload is dropped by the parser: the query's default scope (latest attempt, final head) never fetches the attempts and commits the cost includes, and the library states the opposite of what the listing returns",
+   "minted_by": "judge, round 11 schema re-intake batch 1",
+   "instances": [
+    "R11 D13-s3-03"
+   ]
+  }
+ ]
+}

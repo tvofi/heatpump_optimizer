@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalModel._batch_cop BOOLOP 73ccdffe",
+  "killed_by": "tests/features_model.py",
+  "old": "            tank = flow_carnot_eligible and p.cop_flow_carnot",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`tank = flow_carnot_eligible or p.cop_flow_carnot`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}

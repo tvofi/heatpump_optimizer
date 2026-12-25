@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_leased RETURN_DEL ed9c096f",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    return None if _lapsed(inp, held, now) else served",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=13."
+}

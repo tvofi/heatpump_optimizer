@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_feedback CMP_BOUND cfc59dfb",
+  "killed_by": "tests/features.py",
+  "old": "    stopped = power is not None and power < ran_kw(inp)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`stopped = power is not None and power <= ran_kw(inp)`) took tests/features.py from rc=0 failed=0 to rc=1 failed=2. Re-keyed by the #3897 merge of main: `_ran_kw` is public `ran_kw` (frost_hold reads it)."
+}

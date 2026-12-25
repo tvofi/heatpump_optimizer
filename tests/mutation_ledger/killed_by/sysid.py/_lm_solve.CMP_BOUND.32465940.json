@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:_lm_solve CMP_BOUND 32465940",
+  "killed_by": "tests/guard_pins.py",
+  "old": "            if np.isfinite(next_cost) and next_cost < cost:",
+  "reason": "Recorded by `mutant_run.py --spec` (R11-MUTPIN-sysid): CMP_BOUND (`next_cost <= cost`) fails the `R11-MUTPIN-sysid 32465940` check of tests/guard_pins.py, which requires a tied-cost step on the flat residual round(x, 1) from 0.95 - 5e-7 to be refused (mutant walks to 0.9499906); NULL mutant survived."
+}

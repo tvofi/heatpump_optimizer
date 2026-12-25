@@ -1,0 +1,96 @@
+
+=== Feature modules: the cycle seam ===
+
+-- Batch D: what the coordinator carries, learns and settles over one interval
+  ok   a house of groups carries every interval's replay and hands it to the learners; a floor without a sensor is carried through a closed one
+  ok   an interval counts the metered draw where there is one, the plan's share only where one may stand in, else nothing
+  ok   the slab opens at the lower zone the closed interval did, at its own without one, and is the carried one in a house of groups
+  ok   a learner reads the replay the carry already made, and has one made only where there is none
+  ok   the house's loss is read from six degrees over the outdoor air on, in the groups whose thermometers read, and not at all where none did
+  ok   an interval gives the state the slab nothing measures, and a house of groups its groups' temperatures
+  ok   a loss that needs no new anchor stays, changed only where a sensor was swapped; one that does is put in force with its groups'
+Learned house_heat_loss_scale reset to the configuration: a test
+Learned loss ratio of r reset to the configuration: a test
+Learned lower_floor_loss_ratio reset to the configuration: a test
+Learned loss ratio of r reset to the configuration: a test
+  ok   voiding a loss puts each one named back to 1 and says whether any was named
+  ok   a reset of the zones' losses takes every group with it, and one of the house's alone takes none
+  ok   an interval's energy is counted and booked where the pump drew any, and one that drew nothing books no line
+
+-- Batch D: what the coordinator prices, publishes and sends
+  ok   a fee from an entity is unknown while the entity says nothing, and nothing it says is a fee of its own
+  ok   the planning prices carry the grid fee where one is active, and are the published ones without
+  ok   an active fee layer has a fee for every step, and one turned off has none
+  ok   without a plan every key of a plan is published, each with nothing in it
+  ok   a curve displacement is sent within its configured limits, both included
+  ok   a value is sent only where the restore is armed and its step still runs
+  ok   a plan's age is the minutes since its solve, and there is none before the first
+
+-- D1-s1-02: the harness runs on_unload callbacks in Home Assistant's order
+  ok   the harness's unload runs on_unload callbacks last-registered first and awaits a returned coroutine, as Home Assistant does (D1-s1-02)
+  ok   a setup raising ConfigEntryNotReady through the harness runs the attempt's on_unload callbacks, re-raises and leaves the entry SETUP_RETRY, as Home Assistant does (D1-s1-02)
+  ok   a setup raising ConfigEntryAuthFailed through the harness runs the attempt's on_unload callbacks, re-raises and leaves the entry SETUP_ERROR, as Home Assistant does (D1-s1-02)
+
+-- #4489: price reply covering no step at now fails instead of replacing held prices
+Price feed covers no step at now; planning on the last published prices
+  ok   stale price reply is rejected, bridges when covered, and raises when uncovered (#4489)
+
+-- #4663: live peak guard, _power_headroom, and peak_threshold_kw respect today_peak
+  ok   live guard, headroom, and peak_threshold_kw use 6.0 kW today and 4.5 kW otherwise (#4663)
+
+-- #4502: coordinator._fetch_tibber_prices forwards instance currency
+  ok   VND coordinator keeps unitless entity and Tibber prices above 1000 and latches dropped-row warnings (#4502)
+
+-- #4398: a cycle that fails in its reads still hands back a stale plan's writes (coordinator, off_restore)
+  ok   #4398 (D16-k1-1): a cycle failing in its reads under the update-failure hold, the plan stale, returns the supply switch to on and the frequency and valve to their pre-write readings 70 and 22, one write each
+  ok   #4398 (D16-k3-1): a cycle failing in its reads with UpdateFailed (the price latch), the plan stale, hands back the same three writes
+  ok   #4398 null control: the same failing cycle on a fresh plan (solved five minutes ago) writes nothing to the four entities and the supply stays off
+  ok   #4398 null control: the same failing cycle, the plan stale, on an entry already released (a reload or unload mid-cycle) writes nothing to the four entities: the instance that replaced it owns them
+No electricity price data available; skipping optimization until prices can be fetched
+No electricity price data available; skipping optimization until prices can be fetched
+  ok   #4398: a cycle runs the hand-back exactly once, from its actuation where that ran and from the finally where the plan overlay raised before it
+  ok   #4398: the hand-back answers True on a stale plan, which is what stops _apply_action writing it; null control: False on a fresh one
+  ok   #4398 with #4548: a failing cycle hands back, then follows the disinfection, both with its refresh handle still set, and clears it before take_trailing
+
+-- #4492: an unavailable weather entity at the first fetch fabricates nothing
+Error fetching weather forecast: Service call requested response data but did not match any entities. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  ok   an unavailable weather entity at the first fetch fabricates nothing: the solve plans on the measured outdoor temperature, marked stale (#4492)
+Error fetching weather forecast: Service call requested response data but did not match any entities. Plans continue on the last forecast, marked stale.
+  ok   null control: an entity with a temperature still fabricates its constant trajectory under the same refusal, stale from birth (#4492)
+
+-- #4446: no-forecast solar sensor supplies only step 0, never night steps
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  ok   without a forecast, the pyranometer fills step 0 only and later steps carry 0.0 (#4446)
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  ok   null controls: forecast present keeps forecast solar and unset sensor stays 0.0 (#4446)
+
+-- R12: the coordinator books what each stretch cost
+  ok   spot, fee and total cost follow the price step
+  ok   a month boundary books each month its own kWh and price, the closed receipt holding its part
+  ok   a price known at capture is what the interval pays, whatever is quoted at settlement
+  ok   null control: the same interval without a price at capture pays that quote
+  ok   a price unpublished at capture is read at settlement
+  ok   an interval still unpriced takes its kWh and no cost
+  ok   null control: no PV and a constant price book bit for bit what one price does
+
+-- R12: each quarter is covered by its own surplus, never by their average
+  ok   one hour over surpluses 0, 1, 2, 3 kW books what its four quarters book
+  ok   a quarter the sun covers whole buys nothing and books no grid fee; half covered it pays the fee on the other half
+
+-- R12: the operation score grades when the pump ran, never what the sun covered
+  ok   a constant draw scores 0, with and without solar cover
+  ok   a draw moved to the cheap half scores the same with and without solar cover
+
+-- D3-s1-02: the fuse guard's wiring into the scheduled solve
+  ok   D3-s1-02: a house drawing more than the fuse leaves the pump 0 kW, never a negative ceiling
+  ok   D3-s1-02: a house below the fuse leaves the pump the rest, 5.06 less 2 kW
+  ok   D3-s1-02: with the guard off the same fuse and house set no ceiling
+
+-- R9-P3: one floor per thermal parameter, read off the package source
+  ok   R9-P3: every floor on a thermal parameter lives in one function with one constant, and nothing divides by that parameter raw
+  ok   R9-P3: and the rule keys a range spelt two ways alike, a product in either operand order alike, a floor through a local, a second constant and a raw divisor, and passes a local's floor
+  ok   R9-P3: every floor spelling (np.maximum, np.clip, n-ary max, IfExp, local/module const) is keyed while non-positive, upper-only clip, dynamic targets, and calls that floor nothing pass
+  ok   R9-P3: the power-fraction helper is the named exception -- it branches on a sub-floor band and floors nothing
+
+ALL 52 FEATURE CHECKS (CYCLE SEAM) PASSED
