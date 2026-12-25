@@ -9,3 +9,4 @@
 1798218492 HB waits for done-tb15
 1798218597 HB alive
 1798218765 HB waits for done-tb15
+1798218809 CKPT published ciproxy/tb15-features: features.py rc=0, VERDICT: PASS snapshot 8eeab5c107c7
