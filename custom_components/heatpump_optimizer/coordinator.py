@@ -5298,7 +5298,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             await _best_effort_cycle_step(
                 self._async_watch_learning_drift, "Snapshot heartbeat skipped: %s")
 
-            _schedule_next_cycle(self, await solve_gate.async_what_if(solve_gate.gate_for(self), extras, functools.partial(_publish_uncycled, self), _best_effort_cycle_step, _interval_in_force(self)))
+            _schedule_next_cycle(self, await solve_gate.async_what_if(solve_gate.gate_for(self), (), functools.partial(_publish_uncycled, self), _best_effort_cycle_step, _interval_in_force(self)))
             self._pipeline.hub.schedule_next(utc_shift(dt_util.now(), timedelta(minutes=_interval_in_force(self))))
 
             return await _with_sensor_advisor(self, self._build_data_dict())
