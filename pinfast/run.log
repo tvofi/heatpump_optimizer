@@ -62,3 +62,4 @@
 03:49:45 KILLED custom_components/heatpump_optimizer/zone_solver.py:418 GUARD_OFF by tests/features_model.py (17s): the terminal cost prices less unstored heat once room heat lowers its settlement caps
 03:50:03 KILLED custom_components/heatpump_optimizer/zone_solver.py:455 GUARD_OFF by tests/features_model.py (28s): two-floor held state: steady where one circuit is capped or idle
 03:50:20 KILLED custom_components/heatpump_optimizer/zone_solver.py:485 CLAMP_DROP by tests/features_model.py (17s): the settlement's comfort shortfall subtracts room heat from the thermostat demand
+03:57:32 17 site(s) not killed by the first drivers; the rest of the table's drivers follow
