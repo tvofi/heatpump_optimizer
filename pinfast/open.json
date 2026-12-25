@@ -143,7 +143,9 @@
    "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._learning_view CMP_BOUND 3135e636",
    "new": "\"lower_floor_loss_learned\": lower.samples >= 0,",
    "passed": [
+    "tests/features_actuation.py",
     "tests/features_cycle.py",
+    "tests/features_inputs.py",
     "tests/guard_pins.py",
     "tests/manual_plan.py"
    ],
@@ -168,9 +170,7 @@
     "tests/doc_claims.py",
     "tests/env_drift.py",
     "tests/features.py",
-    "tests/features_actuation.py",
     "tests/features_dhw.py",
-    "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
@@ -239,6 +239,7 @@
    "new": "return minutes <= bound - LEG_TOLERANCE_MINUTES",
    "passed": [
     "tests/block_duty.py",
+    "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_inputs.py",
     "tests/features_surface.py",
@@ -268,7 +269,6 @@
     "tests/edge.py",
     "tests/env_drift.py",
     "tests/features.py",
-    "tests/features_actuation.py",
     "tests/features_dhw.py",
     "tests/features_model.py",
     "tests/features_plan.py",
@@ -287,7 +287,9 @@
    "site": "custom_components/heatpump_optimizer/duty_switch.py:760 CMP_BOUND",
    "anchor": "custom_components/heatpump_optimizer/duty_switch.py:_kept_leg CMP_BOUND a2128037",
    "new": "if 0.0 < age_min < keep or duty_legs.short_of(_kept_minutes(legs, start, now, wanted, late_min), need):",
-   "passed": [],
+   "passed": [
+    "tests/features_actuation.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -309,7 +311,6 @@
     "tests/doc_claims.py",
     "tests/env_drift.py",
     "tests/features.py",
-    "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
@@ -331,7 +332,9 @@
    "site": "custom_components/heatpump_optimizer/duty_switch.py:760 CMP_BOUND",
    "anchor": "custom_components/heatpump_optimizer/duty_switch.py:_kept_leg CMP_BOUND a2128037",
    "new": "if 0.0 <= age_min <= keep or duty_legs.short_of(_kept_minutes(legs, start, now, wanted, late_min), need):",
-   "passed": [],
+   "passed": [
+    "tests/features_actuation.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -353,7 +356,6 @@
     "tests/doc_claims.py",
     "tests/env_drift.py",
     "tests/features.py",
-    "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
@@ -375,7 +377,9 @@
    "site": "custom_components/heatpump_optimizer/duty_switch.py:801 CMP_BOUND",
    "anchor": "custom_components/heatpump_optimizer/duty_switch.py:_kept_minutes CMP_BOUND 5079d122",
    "new": "elif at + minutes >= elapsed:",
-   "passed": [],
+   "passed": [
+    "tests/features_actuation.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -397,7 +401,6 @@
     "tests/doc_claims.py",
     "tests/env_drift.py",
     "tests/features.py",
-    "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
@@ -873,6 +876,7 @@
    "anchor": "custom_components/heatpump_optimizer/sysid.py:experiment_interval CMP_BOUND bed70e5e",
    "new": "return max((d for d in (10.0, 15.0, 30.0) if d < configured_min), default=configured_min)",
    "passed": [
+    "tests/features_actuation.py",
     "tests/guard_pins.py"
    ],
    "crash": {},
@@ -896,7 +900,6 @@
     "tests/doc_claims.py",
     "tests/env_drift.py",
     "tests/features.py",
-    "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
@@ -1193,6 +1196,7 @@
     "tests/block_duty.py",
     "tests/config_flow_steps.py",
     "tests/features_inputs.py",
+    "tests/features_surface.py",
     "tests/guard_pins.py",
     "tests/manual_plan.py",
     "tests/solar_alignment.py"
@@ -1221,7 +1225,6 @@
     "tests/features_dhw.py",
     "tests/features_model.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
     "tests/plan_view.py",
