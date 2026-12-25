@@ -14,6 +14,11 @@
     "old": "    return [e for e in stored if isinstance(e, str) and e] if isinstance(stored, list) else current",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/external_heat.py:ExternalHeatDetector._update_activation GUARD_OFF 48460adc": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "        if not undecided:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=2."
+  },
   "custom_components/heatpump_optimizer/external_heat.py:ExternalHeatObservation.pump_idle RETURN_DEL 66137c59": {
     "killed_by": "tests/typing_ruler.py",
     "old": "        return False if self.commanded_power_kw > idle_kw else None",
@@ -23,6 +28,16 @@
     "killed_by": "tests/typing_ruler.py",
     "old": "    return running",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/inputs.py:_entity_state_reading GUARD_OFF 16dd27e4": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "    if state is not None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=3."
+  },
+  "custom_components/heatpump_optimizer/inputs.py:record_secondary GUARD_OFF fc60138c": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "    if config.pv_enabled:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=2."
   },
   "custom_components/heatpump_optimizer/lockstep.py:_drive GUARD_OFF 6e420e2a": {
     "killed_by": "tests/guard_pins.py",
@@ -103,6 +118,11 @@
     "killed_by": "tests/typing_ruler.py",
     "old": "    return {\"space_plan\": space_plan, \"dhw_plan\": cast(DhwPlan, view(dhw, space, result.dhw_reasons, active[1]))}",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/quiet_windows.py:gchv_fits_pump BOOLOP a9086875": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "    return wall_clock(first[0]) != wall_clock(first[1]) and all(day[0] == first for day in days)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return wall_clock(first[0]) != wall_clock(first[1]) or all(day[0] == first for day in days)`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
   },
   "custom_components/heatpump_optimizer/sensor.py:ScheduleStepsSensor.native_value RETURN_DEL f65daed3": {
     "killed_by": "tests/typing_ruler.py",

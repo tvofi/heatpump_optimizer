@@ -89,3 +89,8 @@
 05:44:23 KILLED custom_components/heatpump_optimizer/optimizer.py:994 GUARD_OFF by tests/edge.py (26s): two-tank nulls KeyError: 'lower_floor_temperature'
 05:44:35 harmless comment under tests/config_flow_steps.py: LIVES 32s
 05:44:35 KILLED custom_components/heatpump_optimizer/comfort_band.py:121 CMP_BOUND by tests/config_flow_steps.py (33s): R11-LATE-P1-OPTIONS: a stored floor equal to the ceiling is not refused
+05:45:52 harmless comment under tests/features_inputs.py: LIVES 50s
+05:45:52 KILLED custom_components/heatpump_optimizer/external_heat.py:417 GUARD_OFF by tests/features_inputs.py (50s): row 9: an inferred fire held active and then fading carries one no-mix line per update, never a pile; an unknown pump is no evidence against a fire either: a ri
+05:45:52 KILLED custom_components/heatpump_optimizer/inputs.py:1573 GUARD_OFF by tests/features_inputs.py (51s): every failure mode falls back cleanly: 1440-min boundary (r2b), missing, unavailable, state-only, no/unknown unit, lone period, past-only, and dirty row drop; m
+05:45:52 KILLED custom_components/heatpump_optimizer/inputs.py:1596 GUARD_OFF by tests/features_inputs.py (50s): each unavailable secondary input is a published problem, the first dead forecast entity and the boiler's flag with it (D6-s4-01/unavailable-input-pill); each of
+05:46:04 KILLED custom_components/heatpump_optimizer/quiet_windows.py:247 BOOLOP by tests/features_inputs.py (52s): a whole day is no window the registers hold: the next one that is stands, and a row of it alone is not enforced
