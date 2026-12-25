@@ -11,7 +11,7 @@ tests/features_dhw.py rc=0 seconds=19
 tests/features_inputs.py rc=0 seconds=86
 tests/block_duty.py rc=0 seconds=35
 tests/guard_pins.py rc=0 seconds=24
-tests/golden.py NOT RUN
+tests/golden.py rc=0 seconds=369
 tests/env_drift.py NOT RUN
 tests/typing_ruler.py NOT RUN
 
