@@ -37,3 +37,4 @@
 1798218077 HB alive
 1798218290 HB waits for done-d12-dis
 1798218432 CKPT STOP received: runs ended, RESULT published as it stands snapshot 997437ee90c2
+1798218437 DONE stopped by orchestrator STOP; main side part 1/6 incomplete, head not started
