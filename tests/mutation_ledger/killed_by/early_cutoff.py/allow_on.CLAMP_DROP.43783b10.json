@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/early_cutoff.py:allow_on CLAMP_DROP 43783b10",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    held.cut_at = min(held.cut_at, now)  # the clock was set back: the off time starts again, never outlasting MIN_OFF",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`held.cut_at = (held.cut_at)  # the clock was set back: the off time starts again, never outlasting MIN_OFF`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2."
+}
