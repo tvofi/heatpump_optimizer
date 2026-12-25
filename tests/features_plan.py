@@ -31,6 +31,7 @@ import asyncio as _asyncio
 import json
 import sys
 from dataclasses import replace
+import copy
 from datetime import datetime, timedelta
 from types import SimpleNamespace
 
@@ -10568,6 +10569,17 @@ _SM_PLANTS = {"one zone": {}, "hot water": {"dhw_tank_volume": 200.0},
               "wood and hot water": {"wood_tank_volume": 750.0, "dhw_tank_volume": 200.0}}
 
 
+_SM_SOLVED = {}
+
+
+def _sm_solve(optimizer, inputs):
+    """The solve, once per distinct problem: the section asks many of them again."""
+    key = _sm_whatif.job_key((optimizer, inputs))
+    if key is None or key not in _SM_SOLVED:
+        _SM_SOLVED[key] = _np_cm.optimize_in_process(optimizer, inputs)
+    return copy.copy(_SM_SOLVED[key])
+
+
 class _SmHouse:
     """One coordinator whose main solve takes ``plan_s`` and whose what-if solves really run, each ``solve_s`` long on the gate's clock."""
 
@@ -10585,14 +10597,14 @@ class _SmHouse:
                 self.at += self.plan_s
             else:
                 await self.extra("solve")
-            return _np_cm.optimize_in_process(optimizer, inputs)
+            return _sm_solve(optimizer, inputs)
 
         async def off_loop(_hass, fn, *args):
             if fn is _np_cm.optimize_in_process:
                 await self.extra("held")
             elif fn is _sm_whatif.reference_cost:
                 await self.extra("reference")
-            return fn(*args)
+            return _sm_solve(*args) if fn is _np_cm.optimize_in_process else fn(*args)
 
         async def publish(_coord, _data=None):
             self.published += 1
@@ -10620,10 +10632,19 @@ class _SmHouse:
         return _asyncio.run(go())
 
 
+async def _sm_plan(house):
+    """One main solve of ``house`` alone."""
+    async def solve(_hass, optimizer, inputs):
+        return _sm_solve(optimizer, inputs)
+
+    with mock.patch.object(_np_cm, "_await_optimize", solve):
+        await house.co.async_run_optimization()
+
+
 def _sm_only(house, name):
     """Every tile but ``name`` was refreshed just now."""
     turns = _sm_tiles.rotation(house.co)
-    _asyncio.run(house.co.async_run_optimization())
+    _asyncio.run(_sm_plan(house))
     turns.begun.update({n: (_NP_NOW, house.gate.asked) for n in _sm_tiles.TILE_NAMES if n != name})
 
 
@@ -10647,7 +10668,7 @@ try:
     _sm_whole = {}
 
     async def _sm_ask_whole():
-        await _sm_fast.co.async_run_optimization()
+        await _sm_plan(_sm_fast)
         record = _sm_fast.gate.extras[1][0].args[0]
         _name, _caps = _sm_tiles.specs(record.config, record.params.max_electrical_power)[2]
         _sm_whole.update(await _sm_fast.co.async_simulate(dict(_caps), limited=False, base=record, steady=True))
