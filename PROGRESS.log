@@ -1,2 +1,3 @@
 1798177377 INIT r12-ciproxy-batchd-9a52198a-entities
 1798177410 CKPT batch D entities: claimed, fetching head 9a52198a and launching the whole tests/entities.py detached snapshot dbb40bfa8def
+1798177722 CKPT batch D entities: run still in progress (heartbeat) snapshot bb3b1b6ab74a
