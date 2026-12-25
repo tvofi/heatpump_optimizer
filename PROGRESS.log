@@ -4,3 +4,4 @@
 1798180545 CKPT setup done at 0ca4fd7; starting spread half 0/2 then 1/2 detached snapshot 345e5e000349
 1798180825 CKPT heartbeat: spread half 0/2 running snapshot f71f27b38690
 1798180986 HB alive
+1798181104 CKPT heartbeat: spread half 0/2 still running snapshot 004c79625b56
