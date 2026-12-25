@@ -7825,9 +7825,9 @@ _tp_same = {k: _tp_of(f"same_{i}", **v) for i, (k, v) in enumerate(_TS_SAME.item
 _tp_plain = _tp_of("plain")
 _tp_two = _tp_of("two", two_zone_mode="on", lower_floor_temp_entity="sensor.lower", states={"sensor.lower": FakeState("23.5", unit="°C")})
 R.check("behind a proven tank the solve is told the stop: the zones that are read, no store without a fire, the buffer's ceiling",
-        _tp_plain is not None and (_tp_plain.zones, _tp_plain.fired, _tp_plain.ceiling_c) == (("room_temp_trajectory",), None, 70.0)
-        and _tp_two is not None and _tp_two.zones == ("upper_temp_trajectory", "lower_temp_trajectory")
-        and _tp_of("two_lost", two_zone_mode="on").zones == ("upper_temp_trajectory",), f"{_tp_plain} {_tp_two}")
+        _tp_plain is not None and (_tp_plain.zones, _tp_plain.fired, _tp_plain.ceiling_c) == (("room",), None, 70.0)
+        and _tp_two is not None and _tp_two.zones == ("upper", "lower")
+        and _tp_of("two_lost", two_zone_mode="on").zones == ("upper",), f"{_tp_plain} {_tp_two}")
 _tp_same |= {"no pump": _tp_of("nopump", space_circulation_pump_entity=None), "outdoor lost": _tp_of("lost", states={"sensor.outdoor": FakeState("unavailable")}),
              "rooms lost": _tp_of("rooms", states={"sensor.indoor": FakeState("unavailable")})}
 R.check("null control: a solve in every row that stays as today is told nothing", set(_tp_same.values()) == {None}, f"{_tp_same}")
@@ -7835,7 +7835,7 @@ _tp_fire = _tp_of("fire", wood_furnace_enabled=True, buffer_tank_temp_entity="se
 _tp_wood = _tp_of("wood", wood_furnace_enabled=True, two_zone_mode="on", topology_layout="two_tank_4way", wood_tank_top_entity="sensor.w",
                   states={"sensor.w": FakeState("60", unit="°C")})
 R.check("a fire's store is read on the plan's own track of it; one whose thermometer is lost tells no plan",
-        (_tp_fire and _tp_fire.fired, _tp_wood and _tp_wood.fired) == ("buffer_temp_trajectory", "wood_temp_trajectory")
+        (_tp_fire and _tp_fire.fired, _tp_wood and _tp_wood.fired) == ("buffer", "wood")
         and _tp_of("fire_lost", wood_furnace_enabled=True) is None, f"{_tp_fire} {_tp_wood}")
 _tp_held = _ts_coord("told_held")[1]
 _ca_run(_ts_pass(_tp_held))
@@ -7852,7 +7852,7 @@ _tp_t0 = datetime(2026, 5, 10, 12, 0, tzinfo=UTC)
 _tp_h = SimpleNamespace(
     n_steps=8, dt=0.25, timestamps=[_tp_t0 + timedelta(minutes=15 * i) for i in range(8)], comfort_targets=np.full(8, 21.5),
     temp_min_bounds=np.full(8, 20.0), temp_max_bounds=np.full(8, 24.0), outdoor_temps=np.full(8, 5.0))
-_tp_stop = _ts_ps.PlannedStop(_ts_ps.TankStop(), ("room_temp_trajectory",), None, -_ts_math.inf, 70.0)
+_tp_stop = _ts_ps.PlannedStop(_ts_ps.TankStop(), ("room",), None, -_ts_math.inf, 70.0)
 
 
 def _tp_flow(stop=_tp_stop, h=None, **plan):
@@ -7871,19 +7871,19 @@ R.check("a target later in the day, or early in the next, ends a stand now, and 
         and _tp_flow(h={"comfort_targets": np.array([23.0] + [21.5] * 7)}) == [0.0] * 5 + [1.0] * 3
         and _tp_flow(_ts_replace(_tp_stop, asked_c=22.5)) == [0.0] * 5 + [1.0] * 3, str(_tp_flow(h={"comfort_targets": _tp_late})))
 R.check("a fire's store is the plan's own: the wood tank where it models one, else the one tank that holds all its heat",
-        [_ts_ps.PlannedStop.fired_track(p) for p in (_ts_replace(_ts_p, two_zone_enabled=True, wood_tank_configured=True), _ts_replace(_ts_p, wood_tank_configured=True), _ts_p)]
-        == ["wood_temp_trajectory", "buffer_temp_trajectory", "buffer_temp_trajectory"])
-_tp_two = _ts_replace(_tp_stop, zones=("upper_temp_trajectory", "lower_temp_trajectory"))
+        [_ts_ps.PlannedStop.fired_store(p) for p in (_ts_replace(_ts_p, two_zone_enabled=True, wood_tank_configured=True), _ts_replace(_ts_p, wood_tank_configured=True), _ts_p)]
+        == ["wood", "buffer", "buffer"])
+_tp_two = _ts_replace(_tp_stop, zones=("upper", "lower"))
 R.check("with two floors the coldest frees the pump; a floor no thermometer reads is not asked",
         _tp_flow(_tp_two, lower_temp_trajectory=[23.0] * 2 + [21.0] * 7) == [0.0] * 2 + [1.0] * 6
-        and _tp_flow(_ts_replace(_tp_stop, zones=("upper_temp_trajectory",)), lower_temp_trajectory=[19.0] * 9) == [0.0] * 8)
+        and _tp_flow(_ts_replace(_tp_stop, zones=("upper",)), lower_temp_trajectory=[19.0] * 9) == [0.0] * 8)
 R.check("a stop that holds as the plan begins goes on in it, below the top too",
         _tp_flow(_ts_replace(_tp_stop, was=_ts_ps.TankStop(True, _tp_t0)), room_temp_trajectory=[22.5] * 9) == [0.0] * 8)
 R.check("frost, a floor and a hot fired store end it in the plan as they do in the house; an unmodelled store never lets it begin",
         [_tp_flow(h={"outdoor_temps": np.full(8, -1.0)}), _tp_flow(h={"temp_min_bounds": np.full(8, 23.8)}),
-         _tp_flow(_ts_replace(_tp_stop, fired="buffer_temp_trajectory")),
-         _tp_flow(_ts_replace(_tp_stop, fired="wood_temp_trajectory"), wood_temp_trajectory=[])] == [None] * 4
-        and _tp_flow(_ts_replace(_tp_stop, fired="wood_temp_trajectory")) == [0.0] * 8)
+         _tp_flow(_ts_replace(_tp_stop, fired="buffer")),
+         _tp_flow(_ts_replace(_tp_stop, fired="wood"), wood_temp_trajectory=[])] == [None] * 4
+        and _tp_flow(_ts_replace(_tp_stop, fired="wood")) == [0.0] * 8)
 
 
 _tp_repaired = []

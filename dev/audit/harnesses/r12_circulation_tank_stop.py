@@ -127,8 +127,8 @@ class Stopper:
     def told(s, p, plant):
         """``SolveInputs.flow_of`` as the product hands it over: only its own rule tells the plan."""
         if s.rule != "stop": return None
-        zones = ("upper_temp_trajectory", "lower_temp_trajectory") if plant.two else ("room_temp_trajectory",)
-        fired = PS.PlannedStop.fired_track(p) if plant.wood_on else None
+        zones = ("upper", "lower") if plant.two else ("room",)
+        fired = PS.PlannedStop.fired_store(p) if plant.wood_on else None
         return PS.PlannedStop(s.stop, zones, fired, -math.inf, plant.top_max).flow
     def holds(s, plant, out, lo, hi, hour_goal, goal, now):
         if s.rule in ("today", "null"): return False

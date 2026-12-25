@@ -375,20 +375,20 @@ def first_row(tracks: Mapping[str, Any]) -> tuple[Any, ...]:
 
 def step_legacy_two_zone(
     model: ThermalModel, state: ThermalState, heat_kw: tuple[float, float, float],
-    air: tuple[float, float, float | None, tuple[float, float] | None], dt_hours: float, zone_loss_kw_k: tuple[float, float], valve_target: float | None = None,
+    air: tuple[float, float, float | None, tuple[float, float] | None], dt_hours: float, zone_loss_kw_k: tuple[float, float], circuit: tuple[float | None, float] = (None, 1.0),
     source: SourceStep | None = None, limits: tuple[float, float, float] | None = None, metered: bool = False,
-    space_flow: float = 1.0,
 ) -> ThermalState:
     """One explicit step of the two floors and their tanks, for a house that stores no zone groups.
 
     ``heat_kw`` is the pump's, the free hydronic and a combi store's net
     hot-water heat; ``air`` the outdoor temperature, the sun in W/m2, the hour of
     the internal gains and each floor's own room heat; ``zone_loss_kw_k`` the floors' weather-adjusted
-    losses. ``metered`` says a meter read the pump's heat; ``space_flow`` is ``simulate_step``'s. It books the step's
+    losses. ``metered`` says a meter read the pump's heat. ``circuit`` is the valve's target
+    and the space pump's flow, as ``simulate_step`` takes them. It books the step's
     refusals and flows on ``model`` as ``simulate_step`` reads them. Every
     expression keeps its order: its floats are the two-zone goldens'.
     """
-    pump_heat_kw, ext, buffer_exo_kw = heat_kw
+    (pump_heat_kw, ext, buffer_exo_kw), (valve_target, space_flow) = heat_kw, circuit
     outdoor_temp, solar_radiation, hour_of_day, room_heat_kw = air
     u_upper, u_lower = zone_loss_kw_k
     p = model.params

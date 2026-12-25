@@ -194,11 +194,11 @@ def planned_flow_of(entry: Any, config: Any, space: SpaceFacts | None) -> Callab
         return None
     params, health = space.params, space.health or InputHealth()
     read = pump_schedule.read_zones(space.state, health, space.listed, params.two_floors)
-    zones = (("upper_temp_trajectory", read.upper_floor_temperature), ("lower_temp_trajectory", read.lower_floor_temperature)) \
-        if params.two_floors else (("room_temp_trajectory", read.room_temperature),)
+    zones = (("upper", read.upper_floor_temperature), ("lower", read.lower_floor_temperature)) \
+        if params.two_floors else (("room", read.room_temperature),)
     return pump_schedule.PlannedStop(
         was=_standing(entry).tank, zones=tuple(name for name, temp in zones if temp is not None),
-        fired=pump_schedule.PlannedStop.fired_track(params) if house.fired_c > -math.inf else None,
+        fired=pump_schedule.PlannedStop.fired_store(params) if house.fired_c > -math.inf else None,
         asked_c=rooms.highest_target_c(space.listed, house.top_c), ceiling_c=house.ceiling_c).flow
 
 

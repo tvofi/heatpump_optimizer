@@ -3579,7 +3579,7 @@ class ThermalModel:
             self, state, (pump_heat_kw, max(0.0, external_heat_kw), buffer_exo_kw),
             (outdoor_temp, solar_radiation, hour_of_day, room_heat_kw), dt_hours,
             self._zone_loss(wind_speed, precipitation) if _loss is None else _loss,
-            valve_target, source, limits, measured_heat_kw is not None, space_flow,
+            (valve_target, space_flow), source, limits, measured_heat_kw is not None,
         )
 
     # ------------------------------------------------------------------
@@ -4125,7 +4125,7 @@ class ThermalModel:
                     elif throttled:
                         q_rad, q_floor, wood_draw, q_wood_loss = valve_two_zone_batch(
                             p, (T_upper, T_slab, T_buf, T_wood), flow_set, thermal_power,
-                            q_buf_loss, ext, dt, two_tank, (ua_rad, ua_floor, C_buf, C_w), direct=direct, emitter_factor=flow[i],
+                            q_buf_loss, ext, dt, two_tank, (ua_rad, ua_floor, C_buf, C_w, direct), emitter_factor=flow[i],
                         )
                     else:
                         q_rad = rad_fraction * thermal_power
