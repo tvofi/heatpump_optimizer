@@ -12,4 +12,5 @@ host-probe rc=0 seconds=23
 node-version rc=0 seconds=0
 strace-version rc=0 seconds=0
 derive-closures rc=0 seconds=3124
+closures-check rc=0 seconds=0
 VERDICT: INCOMPLETE
