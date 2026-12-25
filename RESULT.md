@@ -133,7 +133,7 @@ expected scripts:
 125-Show-the-CI-predictor-tools-pr-ci-predict-py-predicting-pr-contract-s- rc=0 seconds=197
 126-Show-the-local-alert-lister-tools-pr-local-alerts-py-refusing-its-own- rc=0 seconds=0
 127-Show-the-alert-lister-s-mutants-each-refused-by-its-self-test rc=0 seconds=0
-128-Show-the-PR-opener-delivery-row-sh-s-and-pr-args-sh-s-self-tests-refus NOT RUN YET
+128-Show-the-PR-opener-delivery-row-sh-s-and-pr-args-sh-s-self-tests-refus rc=1 seconds=0
 129-Show-the-PR-argument-builder-refusing-its-own-fixtures NOT RUN YET
 130-Show-the-supervised-beat-refusing-its-own-fixtures NOT RUN YET
 131-Show-the-PR-updater-delivery-row-sh-s-and-pr-args-sh-s-self-tests-refu NOT RUN YET
