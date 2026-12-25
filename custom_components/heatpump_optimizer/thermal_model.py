@@ -2196,9 +2196,10 @@ class WalkTrail:
         self._plans: np.ndarray | None = None
         self._tracks: list[np.ndarray] = []
 
-    def taken_up(self, space: np.ndarray, dhw: np.ndarray, tracks: list[np.ndarray]) -> int:
-        """The first step ``space`` or ``dhw`` changes, with ``tracks`` filled and ``states`` cut to it; 0 without an earlier walk."""
+    def taken_up(self, space: np.ndarray, dhw: np.ndarray, tracks: list[np.ndarray], start: ThermalState) -> int:
+        """The first step ``space`` or ``dhw`` changes, with ``tracks`` filled and ``states`` cut to it; 0, at ``start``, without an earlier walk."""
         if self._plans is None:
+            self.states = [start]
             return 0
         changed = np.flatnonzero(np.any(self._plans != np.stack([space, dhw]), axis=0))
         first = int(changed[0]) if changed.size else len(space)
@@ -2207,9 +2208,18 @@ class WalkTrail:
         del self.states[first + 1:]
         return first
 
-    def keep(self, space: np.ndarray, dhw: np.ndarray, tracks: list[np.ndarray], states: list[ThermalState]) -> None:
+    def keep(self, space: np.ndarray, dhw: np.ndarray, tracks: list[np.ndarray]) -> None:
         """This walk, for the next one."""
-        self._plans, self._tracks, self.states = np.stack([space, dhw]).astype(float), tracks, states
+        self._plans, self._tracks = np.stack([space, dhw]).astype(float), tracks
+
+
+def _combi_flux_beside(store: DhwStore, before: float, dhw_kw: float, step: Any, net_of: Any, dt_hours: float) -> float:
+    """The hot water's net flux into a combi store over one step. A cycle's charge at the rating is refused less what the emitters
+    take beside it, which the space ``step`` tells."""
+    alone = float(net_of())
+    if not (dhw_kw > 0.0 and store.limited and store.rating_max_temp > store.charge_max_temp and net_of(space_kw=-np.inf) > alone):
+        return alone
+    return float(net_of(space_kw=_space_net_kw(store, before, step(buffer_exo_kw=alone).buffer_tank_temperature, alone, dt_hours)))
 
 
 def combi_store_of(p: ThermalParameters) -> DhwStore | None:
@@ -4305,12 +4315,10 @@ class ThermalModel:
         # step's tank input, so the two trajectories are one (R10-COMBI-TANK).
         store, limits = combi_store_of(self.params), direct_limits(self.params, dt_hours)
         ext_kw, targets = _step_floats(n_steps, external_heat_kw), _step_floats(n_steps, valve_targets, None)
-        first, states = 0, [initial_state]
         tracks = [room_temps, slab_temps, upper_temps, lower_temps, dhw_temps, buffer_temps, source_kw, *(() if wood_temps is None else (wood_temps,))]
-        if trail is not None:
-            first = trail.taken_up(space_power_schedule, dhw_power_schedule, tracks)
-            states = trail.states if first else states
-            state = states[first]
+        trail = trail or WalkTrail()
+        first = trail.taken_up(space_power_schedule, dhw_power_schedule, tracks, initial_state)
+        state = trail.states[first]
 
         for i in range(first, n_steps):
             sp_i, dw_i = float(space_power_schedule[i]), float(dhw_power_schedule[i])
@@ -4327,14 +4335,9 @@ class ThermalModel:
                 level_kw=level, limits=limits_at(limits, weather.store_need_c, i))
             exo_i = 0.0
             if store is not None:
-                net_of = partial(
-                    combi_dhw_net_kw, self, store, before := state.buffer_tank_temperature, dw_i, draw_i, outdoor_temps[i], hum_i,
-                    dt_hours=dt_hours, level_kw=dhw_level)
-                exo_i = net_of()
-                # A cycle's charge at the rating is refused less what the emitters take beside it.
-                if dw_i > 0.0 and store.limited and store.rating_max_temp > store.charge_max_temp and net_of(space_kw=-np.inf) > exo_i:
-                    exo_i = net_of(space_kw=_space_net_kw(
-                        store, before, step(buffer_exo_kw=exo_i).buffer_tank_temperature, exo_i, dt_hours))
+                exo_i = _combi_flux_beside(store, state.buffer_tank_temperature, dw_i, step, partial(
+                    combi_dhw_net_kw, self, store, state.buffer_tank_temperature, dw_i, draw_i, outdoor_temps[i], hum_i,
+                    dt_hours=dt_hours, level_kw=dhw_level), dt_hours)
             state = step(buffer_exo_kw=exo_i)
             source_kw[i] = self._step_source_kw
 
@@ -4366,11 +4369,9 @@ class ThermalModel:
             buffer_temps[i + 1] = state.buffer_tank_temperature
             if wood_temps is not None:
                 wood_temps[i + 1] = state.wood_tank_temperature
-            if trail is not None:
-                states.append(state)
+            trail.states.append(state)
 
-        if trail is not None:
-            trail.keep(space_power_schedule, dhw_power_schedule, tracks, states)
+        trail.keep(space_power_schedule, dhw_power_schedule, tracks)
         if end_state is not None:
             end_state.append(state)
         return (
