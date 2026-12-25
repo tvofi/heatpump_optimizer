@@ -1,0 +1,400 @@
+SEAM N-uncleared-issue $issue_id persistent raises=['issues.py:86:set_issue', 'setpoint_check.py:83:report'] clears=['issues.py:74:set_issue', 'issues.py:142:release', 'setpoint_check.py:78:report']
+SEAM N-uncleared-issue accuracy_drift persistent raises=['coordinator.py:8678:_async_watch_learning_drift'] clears=['coordinator.py:8657:_async_watch_learning_drift']
+SEAM N-uncleared-issue cop_degradation persistent raises=['coordinator.py:8488:_raise_cop_issue'] clears=['coordinator.py:8447:_observe_cop_health']
+SEAM N-uncleared-issue dhw_disinfection_switch_lost_{} persistent raises=['legionella.py:534:_drive_switch'] clears=['legionella.py:525:_drive_switch']
+SEAM N-uncleared-issue dhw_legionella_unreachable persistent raises=['legionella.py:674:raise_unreachable_issue'] clears=['legionella.py:116:check', 'legionella.py:674:raise_unreachable_issue', 'legionella.py:685:clear_unreachable_issue']
+SEAM N-uncleared-issue dhw_legionella_unverified persistent raises=['legionella.py:693:raise_unverified_issue'] clears=['legionella.py:704:clear_unverified_issue']
+SEAM N-uncleared-issue freq_watchdog persistent,restart_gated raises=['coordinator.py:9692:_observe_frequency'] clears=['coordinator.py:9658:_observe_frequency!gated']
+SEAM N-uncleared-issue solve_failures persistent raises=['coordinator.py:682:_note_solve_failure'] clears=['coordinator.py:5726:async_run_optimization']
+SEAM N-uncleared-issue solve_worker_fallback persistent raises=['coordinator.py:2173:_note_worker_fallback'] clears=['coordinator.py:2197:_clear_worker_fallback']
+SEAM N-uncleared-issue store_version_{} no_clear raises=['store.py:1310:_surface_version'] clears=[]
+ok   N-uncleared-issue: seams=10 at its recorded 10
+SEAM N-unreleased-hold write custom_components/heatpump_optimizer/pump_mode.py:384 write_mode domain=? (no off_restore arm/register/release owner)
+ok   N-unreleased-hold: seams=1 at its recorded 1
+SEAM N-untracked-task entry_tasks.py:108 EntryTasks.end_soon async_create_task untracked
+SEAM N-untracked-task entry_tasks.py:50 EntryTasks.spawn async_create_task untracked
+ok   N-untracked-task: seams=2 at its recorded 2
+ok   N-vocabulary-drift: seams=0 at its recorded 0
+SEAM P1 attr-plausibility custom_components/heatpump_optimizer/assistant_flow.py::ai_task_entity_ids
+SEAM P1 attr-plausibility custom_components/heatpump_optimizer/freq_control.py::resolve_reading
+SEAM P1 attr-plausibility custom_components/heatpump_optimizer/inputs.py::_own_range
+SEAM P1 attr-plausibility custom_components/heatpump_optimizer/inputs.py::number_reading
+SEAM P1 attr-plausibility custom_components/heatpump_optimizer/inputs.py::setpoint_and_unit
+SEAM P1 attr-plausibility custom_components/heatpump_optimizer/inputs.py::setpoint_step
+SEAM P1 bool-int custom_components/heatpump_optimizer/draw_range.py::_cell
+SEAM P1 bool-int custom_components/heatpump_optimizer/duty_switch.py::_tally
+SEAM P1 bool-int custom_components/heatpump_optimizer/notifier.py::_manual
+SEAM P1 bool-number custom_components/heatpump_optimizer/assistant.py::_number_widget_spec
+SEAM P1 bool-number custom_components/heatpump_optimizer/boost.py::_restore_settle
+SEAM P1 bool-number custom_components/heatpump_optimizer/boost.py::_restored_length
+SEAM P1 bool-number custom_components/heatpump_optimizer/comfort_learning.py::ComfortLearner.from_dict
+SEAM P1 bool-number custom_components/heatpump_optimizer/comfort_learning.py::_readable_row
+SEAM P1 bool-number custom_components/heatpump_optimizer/coordinator.py::HeatPumpOptimizerCoordinator._async_load_energy_totals
+SEAM P1 bool-number custom_components/heatpump_optimizer/coordinator.py::HeatPumpOptimizerCoordinator._async_load_ledger
+SEAM P1 bool-number custom_components/heatpump_optimizer/coordinator.py::_with_sensor_advisor
+SEAM P1 bool-number custom_components/heatpump_optimizer/debugger.py::_arbiter_cell
+SEAM P1 bool-number custom_components/heatpump_optimizer/dhw_draws.py::DrawStats.from_dict
+SEAM P1 bool-number custom_components/heatpump_optimizer/diagnostics.py::_inputs_at.aged
+SEAM P1 bool-number custom_components/heatpump_optimizer/diagnostics.py::_over_age
+SEAM P1 bool-number custom_components/heatpump_optimizer/entry_config.py::number_repairs
+SEAM P1 bool-number custom_components/heatpump_optimizer/legionella.py::LegionellaGuard.async_load
+SEAM P1 bool-number custom_components/heatpump_optimizer/notifier.py::_comfort
+SEAM P1 bool-number custom_components/heatpump_optimizer/pump_arbiter.py::_flow_command
+SEAM P1 bool-number custom_components/heatpump_optimizer/replay_doc.py::_number
+SEAM P1 bool-number custom_components/heatpump_optimizer/replay_doc.py::_pv_value
+SEAM P1 bool-number custom_components/heatpump_optimizer/tariff.py::_stored_peaks
+SEAM P1 bool-number custom_components/heatpump_optimizer/topology.py::rank_sensor_advisor
+SEAM P1 dyn-timedelta custom_components/heatpump_optimizer/boost.py::_restore_settle
+SEAM P1 dyn-timedelta custom_components/heatpump_optimizer/boost.py::_restored_length
+SEAM P1 dyn-timedelta custom_components/heatpump_optimizer/services.py::_boost_minutes
+SEAM P1 feed-instant custom_components/heatpump_optimizer/drift.py::stored_instant
+SEAM P1 feed-instant custom_components/heatpump_optimizer/price_model.py::_entries_by_day
+SEAM P1 feed-instant custom_components/heatpump_optimizer/price_model.py::_noon
+SEAM P1 feed-instant custom_components/heatpump_optimizer/price_model.py::_raw_start
+SEAM P1 feed-instant custom_components/heatpump_optimizer/price_model.py::is_iso_day
+SEAM P1 feed-instant custom_components/heatpump_optimizer/replay_doc.py::_pv_time
+SEAM P1 feed-instant custom_components/heatpump_optimizer/services.py::handle_apply_manual_plan
+SEAM P1 json-envelope custom_components/heatpump_optimizer/coordinator.py::_parse_ecl110_state
+SEAM P1 json-envelope custom_components/heatpump_optimizer/services.py::<module>
+SEAM P1 overflow-float custom_components/heatpump_optimizer/boost.py::_due_inside_horizon
+SEAM P1 overflow-float custom_components/heatpump_optimizer/config_flow.py::_widen_to_fit
+SEAM P1 overflow-float custom_components/heatpump_optimizer/coordinator.py::HeatPumpOptimizerCoordinator._solar_location
+SEAM P1 overflow-float custom_components/heatpump_optimizer/cop_law.py::_row_values
+SEAM P1 overflow-float custom_components/heatpump_optimizer/debugger.py::trace_cell
+SEAM P1 overflow-float custom_components/heatpump_optimizer/dhw_learning.py::DhwProfileLearner.apply_payload
+SEAM P1 overflow-float custom_components/heatpump_optimizer/dhw_planner.py::DhwPlanner._dhw_window_floors
+SEAM P1 overflow-float custom_components/heatpump_optimizer/diagnosis.py::attribute
+SEAM P1 overflow-float custom_components/heatpump_optimizer/duty_legs.py::priced_pair
+SEAM P1 overflow-float custom_components/heatpump_optimizer/fault_log.py::flag_text
+SEAM P1 overflow-float custom_components/heatpump_optimizer/grid_fee.py::_parse_rule
+SEAM P1 overflow-float custom_components/heatpump_optimizer/grid_fee.py::peak_window_shown
+SEAM P1 overflow-float custom_components/heatpump_optimizer/inputs.py::InputReader.read
+SEAM P1 overflow-float custom_components/heatpump_optimizer/replay_doc.py::json_decimal_places
+SEAM P1 overflow-float custom_components/heatpump_optimizer/replay_doc.py::text_ok
+SEAM P1 overflow-float custom_components/heatpump_optimizer/scenario_offer.py::_finite_field
+SEAM P1 overflow-float custom_components/heatpump_optimizer/thermal_model.py::ThermalModel.internal_gains_at
+SEAM P1 overflow-float custom_components/heatpump_optimizer/thermal_model.py::ThermalParameters.clamp
+SEAM P1 overflow-ts custom_components/heatpump_optimizer/fault_log.py::_iso
+SEAM P1 overflow-ts custom_components/heatpump_optimizer/scenario_offer.py::_backfill_cutoffs
+SEAM P1 overflow-ts custom_components/heatpump_optimizer/scenario_offer.py::_build_hourly_maps
+SEAM P1 overflow-ts custom_components/heatpump_optimizer/scenario_offer.py::async_backfill_entry
+SEAM P1 overflow-ts custom_components/heatpump_optimizer/scenario_savings.py::_collect_covered_hours
+SEAM P1 overflow-ts custom_components/heatpump_optimizer/scenario_savings.py::prepare_open_month
+SEAM P1 window custom_components/heatpump_optimizer/grid_fee.py::fee_bound
+SEAM P1 window custom_components/heatpump_optimizer/grid_fee.py::spec_problem
+SEAM P1 window custom_components/heatpump_optimizer/slab_seed.py::judge
+ok   P1: seams_flagged=68 below its recorded 70: re-record count=68 in class_ratchet.json
+SEAM P11 coordinator.py::HeatPumpOptimizerCoordinator._async_update_data write@5345 record@5348
+SEAM P11 coordinator.py::HeatPumpOptimizerCoordinator.async_set_mode write@5778 record@5779
+SEAM P11 coordinator.py::HeatPumpOptimizerCoordinator._update_current_state write@5992 record@5995
+SEAM P11 coordinator.py::HeatPumpOptimizerCoordinator.async_publish_ecl110_command write@6804 record@6808
+SEAM P11 disinfection.py::DisinfectionSwitch._claim_on write@196 record@201
+SEAM P11 disinfection.py::DisinfectionSwitch.release write@228 record@244
+SEAM P11 disinfection.py::DisinfectionSwitch.release_blind write@277 record@279
+SEAM P11 disinfection.py::DisinfectionSwitch._write write@297 record@301
+SEAM P11 freq_control.py::FrequencyWatchdog.command write@384 record@387
+SEAM P11 heat_curve.py::_write_persistent_target write@658 record@660
+SEAM P11 legionella.py::LegionellaGuard.async_track_cycle write@379 record@386
+SEAM P11 legionella.py::LegionellaGuard._drive_switch write@528 record@554
+SEAM P11 mixing_valve.py::ValveTarget.command write@253 record@255
+SEAM P11 off_restore.py::async_arm write@399 record@401
+SEAM P11 off_restore.py::_arm_restorer write@420 record@427
+SEAM P11 off_restore.py::async_restore write@523 record@526
+SEAM P11 off_restore.py::async_unload write@571 record@575
+SEAM P11 pump_arbiter.py::_listen write@2325 record@2333
+SEAM P11 services.py::handle_run_optimization write@614 record@616
+SEAM P11 solve_gate.py::async_what_if write@221 record@225
+ok   P11: flagged=20 at its recorded 20
+SEAM P2 F01_unbounded_reap custom_components/heatpump_optimizer/coordinator.py:1907 _shutdown_process_pool -- wait() with no timeout
+SEAM P2 F06_setpoint_range custom_components/heatpump_optimizer/coordinator.py:710 _valve_write_problem -- value written as handed in; no entity range in the writer
+SEAM P2 F06_setpoint_range custom_components/heatpump_optimizer/heat_curve.py:483 _send -- value written as handed in; no entity range in the writer
+SEAM P2 F06_setpoint_range custom_components/heatpump_optimizer/pump_arbiter.py:1596 _write -- value written as handed in; no entity range in the writer
+SEAM P2 F06_setpoint_range custom_components/heatpump_optimizer/repairs.py:65 DhwSetpointRepairFlow.async_step_confirm -- value written as handed in; no entity range in the writer
+SEAM P2 F07_domain_refuse custom_components/heatpump_optimizer/boost.py:838 _restored_length -- refusal drops the whole row/record
+SEAM P2 F07_domain_refuse custom_components/heatpump_optimizer/coordinator.py:2983 _stored_fuse_advisor -- refusal drops the whole row/record
+SEAM P2 F07_domain_refuse custom_components/heatpump_optimizer/debugger.py:222 _repair -- refusal drops the whole row/record
+SEAM P2 F07_domain_refuse custom_components/heatpump_optimizer/debugger.py:409 _blocks -- refusal drops the whole row/record
+SEAM P2 F07_domain_refuse custom_components/heatpump_optimizer/fault_log.py:183 loaded -- refusal drops the whole row/record
+SEAM P2 F08_seeded_zero custom_components/heatpump_optimizer/coordinator.py:8295 HeatPumpOptimizerCoordinator._fold_capacity_envelope -- count can stay 0 when stored
+SEAM P2 F09_boost_branch custom_components/heatpump_optimizer/pump_arbiter.py:570 _space_target:570 -- returns `None` blind to the boost
+SEAM P2 F09_boost_branch custom_components/heatpump_optimizer/pump_arbiter.py:589 _level_kw:589 -- returns `kw` blind to the boost
+SEAM P2 F09_boost_branch custom_components/heatpump_optimizer/pump_arbiter.py:833 _flow_target:833 -- returns `_bounded(inp, "space_setpoint", hold, _gate_floor_c(inp.conf` blind to the boost
+SEAM P2 F09_boost_branch custom_components/heatpump_optimizer/pump_arbiter.py:822 _flow_target:822 -- returns `_gate_c(inp)` blind to the boost
+SEAM P2 F09_boost_branch custom_components/heatpump_optimizer/pump_arbiter.py:1305 _pass_record:1305 -- returns `None` blind to the boost
+SEAM P2 F10_record_trust custom_components/heatpump_optimizer/pump_arbiter.py:1025 _note_sent:1025 -- decides from the record against its own value (recorded[0], out)
+SEAM P2 F10_record_trust custom_components/heatpump_optimizer/pump_arbiter.py:1585 _write:1585 -- decides from the record against its own value (recorded[0], value)
+SEAM P2 F12_wood_valve custom_components/heatpump_optimizer/quick_setup.py:301 derive -- stores the wood furnace and its probes, no throttling valve
+SEAM P2 F14_flat_windows custom_components/heatpump_optimizer/coordinator.py:4096 HeatPumpOptimizerCoordinator._dhw_plan_fields -- time test over the flat union (`.dhw_demand_windows`)
+SEAM P2 F14_flat_windows custom_components/heatpump_optimizer/coordinator.py:5326 HeatPumpOptimizerCoordinator._dhw_in_demand_window -- time test over the flat union (`_dhw_effective_windows(`)
+SEAM P2 F14_flat_windows custom_components/heatpump_optimizer/coordinator.py:5332 HeatPumpOptimizerCoordinator._dhw_next_window_in_hours -- time test over the flat union (`_dhw_effective_windows(`)
+SEAM P2 F14_flat_windows custom_components/heatpump_optimizer/dhw_learning.py:715 DhwProfileLearner.async_fold_draw_stats -- time test over the flat union (`.dhw_demand_windows`)
+SEAM P2 F15_twin_formula custom_components/heatpump_optimizer/thermal_model.py:3086 ThermalModel.flow_lift_factor~_batch_cop -- twins disagree: scalar None vs batch None
+SEAM P2 F15_twin_formula custom_components/heatpump_optimizer/mixing_valve.py:150 emitter_delivery~simulate_trajectory_batch -- twins disagree: scalar floored=True vs batch floored=False
+SEAM P2 F16_small_rules custom_components/heatpump_optimizer/coordinator.py:520 _refuses_non_finite -- answers `finite number?` without finite_float's NaN/inf/bool refusal
+SEAM P2 F16_small_rules custom_components/heatpump_optimizer/entity.py:241 _finite -- answers `finite number?` without finite_float's NaN/inf/bool refusal
+SEAM P2 F16_small_rules custom_components/heatpump_optimizer/entity.py:292 _finite_foreign -- answers `finite number?` without finite_float's NaN/inf/bool refusal
+SEAM P2 F16_small_rules custom_components/heatpump_optimizer/replay_doc.py:381 _number -- answers `finite number?` without finite_float's NaN/inf/bool refusal
+SEAM P2 F16_small_rules custom_components/heatpump_optimizer/sensor.py:82 _as_float -- answers `finite number?` without finite_float's NaN/inf/bool refusal
+SEAM P2 F17_gap_feature custom_components/heatpump_optimizer/topology.py:1474 rank_sensor_gaps.CONF_DHW_TEMP_ENTITY -- priced without dhw_enabled
+SEAM P2 F18_waiting_key custom_components/heatpump_optimizer/sensor.py:539 MonthlySavingsSensor._waiting_for -- keys on a value native_value does not read
+SEAM P2 F18_waiting_key custom_components/heatpump_optimizer/sensor.py:3014 WoodBurnAdvisorSensor._waiting_for -- keys on a value native_value does not read
+ok   P2: seams_live=33 at its recorded 33
+SEAM P7 custom_components/heatpump_optimizer/accuracy.py:612 measured_since start < s.when
+SEAM P7 custom_components/heatpump_optimizer/accuracy.py:612 measured_since s.when <= end
+SEAM P7 custom_components/heatpump_optimizer/accuracy.py:710 _refit_start max(tagged)
+SEAM P7 custom_components/heatpump_optimizer/accuracy.py:711 _refit_start max(bounds)
+SEAM P7 custom_components/heatpump_optimizer/accuracy.py:816 heat_loss_refit min((s.when for s in settled))
+SEAM P7 custom_components/heatpump_optimizer/accuracy.py:818 heat_loss_refit max((s.when for s in settled))
+SEAM P7 custom_components/heatpump_optimizer/away.py:296 expire_override now >= return_time
+SEAM P7 custom_components/heatpump_optimizer/away.py:705 _holiday_span end > start
+SEAM P7 custom_components/heatpump_optimizer/coordinator.py:729 covering_forecast_row sorted(((ts, entry) for entry in forecast if (ts := _comparable_ts(entry.get('datetime'), now)) is not None), key=lambda item: item[0])
+SEAM P7 custom_components/heatpump_optimizer/coordinator.py:742 covering_forecast_row now < starts[0]
+SEAM P7 custom_components/heatpump_optimizer/coordinator.py:6472 HeatPumpOptimizerCoordinator._weather_series sorted(datable, key=lambda item: item[0])
+SEAM P7 custom_components/heatpump_optimizer/coordinator.py:6480 HeatPumpOptimizerCoordinator._weather_series bisect_right(starts, step_start)
+SEAM P7 custom_components/heatpump_optimizer/debugger.py:513 collection_window min(stamps)
+SEAM P7 custom_components/heatpump_optimizer/debugger.py:513 collection_window max(stamps)
+SEAM P7 custom_components/heatpump_optimizer/dhw_schedule.py:631 hours_until_next_window min(opens)
+SEAM P7 custom_components/heatpump_optimizer/manual_plan.py:143 parse_channel end <= start
+SEAM P7 custom_components/heatpump_optimizer/manual_plan.py:150 parse_channel slots.sort(key=lambda s: s[0])
+SEAM P7 custom_components/heatpump_optimizer/manual_plan.py:152 parse_channel next_start < prev_end
+SEAM P7 custom_components/heatpump_optimizer/open_meteo.py:166 IrradianceSeries.latest_before t > best[0]
+SEAM P7 custom_components/heatpump_optimizer/open_meteo.py:214 _parse_block sorted(range(len(times)), key=lambda i: times[i])
+SEAM P7 custom_components/heatpump_optimizer/open_meteo.py:473 OpenMeteoSolar._fetch_forecast fine.end >= coarse.end - timedelta(hours=6)
+SEAM P7 custom_components/heatpump_optimizer/plan_step.py:85 covering_index point < start + span
+SEAM P7 custom_components/heatpump_optimizer/price_model.py:820 known_prices_for sorted(((ts, value) for entry in entries if step_starts and (ts := comparable_ts(entry.get('starts_at'), step_starts[0], local_fn=local_fn)) is not None and ((value := finite_float(entry.get('total'))) is not None)), key=lambda item: item[0])
+SEAM P7 custom_components/heatpump_optimizer/pump_arbiter.py:1670 _switch_context max((at for _value, at in held.written.values()), default=None)
+SEAM P7 custom_components/heatpump_optimizer/quiet_windows.py:269 next_gchv_window now < finish
+SEAM P7 custom_components/heatpump_optimizer/quiet_windows.py:270 next_gchv_window now >= begin
+SEAM P7 custom_components/heatpump_optimizer/quiet_windows.py:281 next_gchv_window now < finish
+SEAM P7 custom_components/heatpump_optimizer/replay_doc.py:165 _pv_rows_from_spelling sorted(by_start)
+SEAM P7 custom_components/heatpump_optimizer/scenario_savings.py:233 _resolve_entity_price sorted(((ts, float(r['total'])) for r in adjusted if (ts := comparable_ts(r.get('starts_at'), now)) is not None), key=lambda item: item[0])
+SEAM P7 custom_components/heatpump_optimizer/store.py:230 _bound_leaf when <= limit
+SEAM P7 custom_components/heatpump_optimizer/sysid.py:2275 SystemIdentification.book_measured end > start
+ok   P7: seams=31 at its recorded 31
+CONTROL I2 null --null: seams=0 rc=0 (want 0)
+CONTROL I2 perturb --perturb: seams=1 rc=0 (want 1)
+CONTROL N-dropped-refresh null --null: open=0 rc=0 (want 0)
+CONTROL N-dropped-refresh perturb --perturb: open=1 rc=0 (want 1)
+CONTROL N-instrument-locator null --null: mislocated=0 rc=0 (want 0)
+CONTROL N-instrument-locator perturb --perturb: mislocated=1 rc=0 (want 1)
+CONTROL N-mode-coupled-write null --null: instances=0 rc=0 (want 0)
+CONTROL N-mode-coupled-write perturb --perturb: instances=1 rc=0 (want 1)
+CONTROL N-objective-as-money null --null: seams=0 rc=0 (want 0)
+CONTROL N-objective-as-money perturb --perturb result-prices: seams=1 rc=0 (want 1)
+CONTROL N-objective-as-money perturb --perturb space-baseline: seams=1 rc=0 (want 1)
+CONTROL N-objective-as-money perturb --perturb space-predicted: seams=1 rc=0 (want 1)
+CONTROL N-objective-as-money perturb --perturb combined-settle: seams=1 rc=0 (want 1)
+CONTROL N-objective-as-money perturb --perturb dhw-economics: seams=1 rc=0 (want 1)
+CONTROL N-objective-as-money perturb --perturb closure-series: seams=1 rc=0 (want 1)
+CONTROL N-objective-as-money perturb --perturb closure-name: seams=1 rc=0 (want 1)
+CONTROL N-objective-as-money perturb --perturb money-property: seams=1 rc=0 (want 1)
+CONTROL N-objective-as-money perturb --perturb deferred: seams=1 rc=0 (want 1)
+CONTROL N-objective-as-money perturb --perturb start-gap: seams=1 rc=0 (want 1)
+CONTROL N-order-coupling null --null: seams=0 rc=0 (want 0)
+CONTROL N-order-coupling perturb --perturb unrestored-save-return-in-try: seams=1 rc=0 (want 1)
+CONTROL N-order-coupling perturb --perturb unrestored-save-return: seams=1 rc=0 (want 1)
+CONTROL N-order-coupling perturb --perturb unrestored-save-except: seams=1 rc=0 (want 1)
+CONTROL N-order-coupling perturb --perturb unload-order: seams=1 rc=0 (want 1)
+CONTROL N-order-coupling perturb --perturb cancel-no-await: seams=1 rc=0 (want 1)
+CONTROL N-order-coupling perturb --perturb await-before-cancel: seams=1 rc=0 (want 1)
+CONTROL N-order-coupling perturb --perturb eager-task-register: seams=1 rc=0 (want 1)
+CONTROL N-order-coupling perturb --perturb eager-task-namesake: seams=1 rc=0 (want 1)
+CONTROL N-orphan-doc null --null: orphan_doc=0 rc=0 (want 0)
+CONTROL N-orphan-doc perturb --perturb: orphan_doc=1 rc=0 (want 1)
+CONTROL N-record-before-send null --null: seams=0 rc=0 (want 0)
+CONTROL N-record-before-send perturb --perturb discarded-save-held: seams=1 rc=0 (want 1)
+CONTROL N-record-before-send perturb --perturb mutate-before-send-guard: seams=1 rc=0 (want 1)
+CONTROL N-record-before-send perturb --perturb mutate-before-send-gated: seams=1 rc=0 (want 1)
+CONTROL N-registry-leak null --null: seams=0 rc=0 (want 0)
+CONTROL N-registry-leak perturb --perturb strong-dict: seams=1 rc=0 (want 1)
+CONTROL N-registry-leak perturb --perturb no-unload-hook: seams=1 rc=0 (want 1)
+CONTROL N-registry-leak perturb --perturb weak-bound-method: seams=1 rc=0 (want 1)
+CONTROL N-registry-leak perturb --perturb weak-list: seams=1 rc=0 (want 1)
+CONTROL N-registry-leak perturb --perturb weak-closure: seams=1 rc=0 (want 1)
+CONTROL N-registry-leak perturb --perturb weak-partial: seams=1 rc=0 (want 1)
+CONTROL N-registry-leak perturb --perturb weak-dict: seams=1 rc=0 (want 1)
+CONTROL N-registry-leak perturb --perturb weak-either: seams=1 rc=0 (want 1)
+CONTROL N-registry-leak perturb --perturb weak-listener: seams=1 rc=0 (want 1)
+CONTROL N-registry-leak perturb --perturb weak-keyword: seams=1 rc=0 (want 1)
+CONTROL N-registry-leak perturb --perturb weak-field-keyword: seams=1 rc=0 (want 1)
+CONTROL N-registry-leak perturb --perturb weak-popped-list: seams=1 rc=0 (want 1)
+CONTROL N-registry-leak perturb --perturb weak-nested: seams=1 rc=0 (want 1)
+CONTROL N-registry-leak perturb --perturb weak-local: seams=1 rc=0 (want 1)
+CONTROL N-registry-leak perturb --perturb weak-setdefault: seams=1 rc=0 (want 1)
+CONTROL N-registry-leak perturb --perturb weak-entry: seams=1 rc=0 (want 1)
+CONTROL N-registry-leak perturb --perturb weak-key-itself: seams=1 rc=0 (want 1)
+CONTROL N-registry-leak perturb --perturb hass-data: seams=1 rc=0 (want 1)
+CONTROL N-restore-race null --null: seams=0 rc=0 (want 0)
+CONTROL N-restore-race perturb --perturb per-call-store-return: seams=1 rc=0 (want 1)
+CONTROL N-restore-race perturb --perturb per-call-store-local: seams=1 rc=0 (want 1)
+CONTROL N-restore-race perturb --perturb load-no-release-guard-assign: seams=1 rc=0 (want 1)
+CONTROL N-restore-race perturb --perturb load-no-release-guard-callback: seams=1 rc=0 (want 1)
+CONTROL N-restore-race perturb --perturb load-then-cleanup-save: seams=1 rc=0 (want 1)
+CONTROL N-restore-race perturb --perturb unlocked-load-assign: seams=1 rc=0 (want 1)
+CONTROL N-restore-race perturb --perturb lookup-elsewhere: seams=1 rc=0 (want 1)
+CONTROL N-restore-race perturb --perturb guard-after-effect: seams=1 rc=0 (want 1)
+CONTROL N-restore-race perturb --perturb tidy-lock-elsewhere: seams=1 rc=0 (want 1)
+CONTROL N-restore-race perturb --perturb note-lock-elsewhere: seams=1 rc=0 (want 1)
+CONTROL N-silent-zero null --null: seams=0 rc=0 (want 0)
+CONTROL N-silent-zero perturb --plant A: seams=1 rc=0 (want 1)
+CONTROL N-silent-zero perturb --plant B: seams=1 rc=0 (want 1)
+CONTROL N-silent-zero perturb --plant C1: seams=1 rc=0 (want 1)
+CONTROL N-silent-zero perturb --plant C2: seams=1 rc=0 (want 1)
+CONTROL N-silent-zero perturb --plant D1: seams=1 rc=0 (want 1)
+CONTROL N-silent-zero perturb --plant D2: seams=1 rc=0 (want 1)
+CONTROL N-solve-recompute null --null: seams=0 rc=0 (want 0)
+CONTROL N-solve-recompute perturb --perturb: seams=1 rc=0 (want 1)
+CONTROL N-stale-step-actuation null --null: seams=0 rc=0 (want 0)
+CONTROL N-stale-step-actuation perturb --perturb direct: seams=1 rc=0 (want 1)
+CONTROL N-stale-step-actuation perturb --perturb getter: seams=1 rc=0 (want 1)
+CONTROL N-stale-step-actuation perturb --perturb helper: seams=1 rc=0 (want 1)
+CONTROL N-stale-step-actuation perturb --perturb undecided: seams=1 rc=0 (want 1)
+CONTROL N-stale-step-actuation perturb --shapes: shapes=96 rc=0 (want 96)
+CONTROL N-staleness null --null: flagged=0 rc=0 (want 0)
+CONTROL N-staleness perturb --perturb: flagged=1 rc=0 (want 1)
+CONTROL N-step-grid null --null --no-card: seams_total=0 rc=0 (want 0)
+CONTROL N-step-grid perturb --perturb --no-card: seams_total=1 rc=0 (want 1)
+CONTROL N-step-grid perturb --perturb-dup --no-card: seams_total=1 rc=0 (want 1)
+CONTROL N-step-grid perturb --perturb-write --no-card: seams_total=1 rc=0 (want 1)
+CONTROL N-step-grid perturb --perturb-freq --no-card: seams_total=1 rc=0 (want 1)
+CONTROL N-swallowed-failure null --null: seams_not_carried_not_narrow_parse=0 rc=0 (want 0)
+CONTROL N-swallowed-failure perturb --perturb: seams_not_carried_not_narrow_parse=52 rc=0 (want 52)
+CONTROL N-swallowed-failure perturb --returning: seams_not_carried_not_narrow_parse=30 rc=0 (want 30)
+CONTROL N-swallowed-failure perturb --star: seams_not_carried_not_narrow_parse=4 rc=0 (want 4)
+CONTROL N-unbudgeted-background null --null: seams=0 rc=0 (want 0)
+CONTROL N-unbudgeted-background perturb --perturb await-process: seams=1 rc=0 (want 1)
+CONTROL N-unbudgeted-background perturb --perturb await-optimize: seams=1 rc=0 (want 1)
+CONTROL N-unbudgeted-background perturb --perturb guard-elsewhere: seams=1 rc=0 (want 1)
+CONTROL N-uncleared-issue null --null: seams=0 rc=0 (want 0)
+CONTROL N-uncleared-issue perturb --perturb: seams=11 rc=0 (want 11)
+CONTROL N-uncleared-issue perturb --perturb-modules: seams=1 rc=0 (want 1)
+CONTROL N-unreleased-hold null --null: seams=0 rc=0 (want 0)
+CONTROL N-unreleased-hold perturb --perturb cycle-off: seams=1 rc=0 (want 1)
+CONTROL N-unreleased-hold perturb --perturb cycle-stale: seams=1 rc=0 (want 1)
+CONTROL N-unreleased-hold perturb --perturb cycle-cooling: seams=1 rc=0 (want 1)
+CONTROL N-unreleased-hold perturb --perturb unload: seams=1 rc=0 (want 1)
+CONTROL N-unreleased-hold perturb --perturb unwired-write: seams=1 rc=0 (want 1)
+CONTROL N-unreleased-hold perturb --perturb hold-release: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task null --null: seams=0 rc=0 (want 0)
+CONTROL N-untracked-task perturb --perturb hass-task: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb hass-background-task: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb asyncio-create-task: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb ensure-future: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb loop-create-task: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb threadsafe: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb local-alias: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb import-alias: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb partial: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb lambda: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb handed-on: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb getattr: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb alias-twice: seams=2 rc=0 (want 2)
+CONTROL N-untracked-task perturb --perturb partial-alias-twice: seams=2 rc=0 (want 2)
+CONTROL N-untracked-task perturb --perturb attribute-alias-twice: seams=2 rc=0 (want 2)
+CONTROL N-untracked-task perturb --perturb exported-alias: seams=2 rc=0 (want 2)
+CONTROL N-untracked-task perturb --perturb subpackage: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb not-the-entry: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb local-registry: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb entry-handed-on: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb spawner-kept: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb entry-namesake: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb pop-without-cancel: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb drain-elsewhere: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb kept-unread: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb service-call: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb service-call-not-literal: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb service-call-positional: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb service-call-sync: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb service-call-getattr: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb service-handed-on: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb service-handed-to-spawner: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb service-handed-unused: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb service-handed-starred: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb service-handed-surplus: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb task-class: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb task-class-import: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb task-class-alias: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb tuple-alias-twice: seams=2 rc=0 (want 2)
+CONTROL N-untracked-task perturb --perturb other-receiver: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb other-key: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb other-key-popped: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb key-unknown: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb container-cancelled: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb one-of-many: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb await-mentions-task: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb await-timeout: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb cancel-through-call: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb taken-in-tuple: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb shadowed-registry: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb entry-from-call: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb entry-alias-no-hass: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb attribute-of-an-item: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb service-returned: seams=1 rc=0 (want 1)
+CONTROL N-vocabulary-drift null --null: seams=0 rc=0 (want 0)
+CONTROL N-vocabulary-drift perturb --perturb stage: seams=1 rc=0 (want 1)
+CONTROL N-vocabulary-drift perturb --perturb verdict: seams=1 rc=0 (want 1)
+CONTROL N-vocabulary-drift perturb --perturb friction: seams=1 rc=0 (want 1)
+CONTROL P1 null --null: seams_flagged=0 rc=0 (want 0)
+CONTROL P1 perturb --perturb num-flag: seams_flagged=1 rc=0 (want 1)
+CONTROL P1 perturb --perturb bool-number: seams_flagged=1 rc=0 (want 1)
+CONTROL P1 perturb --perturb dyn-timedelta: seams_flagged=1 rc=0 (want 1)
+CONTROL P1 perturb --perturb opt-float: seams_flagged=1 rc=0 (want 1)
+CONTROL P1 perturb --perturb window: seams_flagged=1 rc=0 (want 1)
+CONTROL P1 perturb --perturb feed-instant: seams_flagged=1 rc=0 (want 1)
+CONTROL P1 perturb --perturb store-leaf: seams_flagged=1 rc=0 (want 1)
+CONTROL P1 perturb --perturb bool-int: seams_flagged=1 rc=0 (want 1)
+CONTROL P1 perturb --perturb overflow-ts: seams_flagged=1 rc=0 (want 1)
+CONTROL P1 perturb --perturb overflow-float: seams_flagged=1 rc=0 (want 1)
+CONTROL P1 perturb --perturb json-envelope: seams_flagged=1 rc=0 (want 1)
+CONTROL P1 perturb --perturb attr-plausibility: seams_flagged=1 rc=0 (want 1)
+CONTROL P11 null --null: flagged=0 rc=0 (want 0)
+CONTROL P11 perturb --perturb direct: flagged=1 rc=0 (want 1)
+CONTROL P11 perturb --perturb lambda: flagged=1 rc=0 (want 1)
+CONTROL P11 perturb --perturb held-object: flagged=1 rc=0 (want 1)
+CONTROL P11 perturb --perturb callback-parameter: flagged=1 rc=0 (want 1)
+CONTROL P11 perturb --perturb callable-field: flagged=1 rc=0 (want 1)
+CONTROL P11 perturb --perturb sync-field: flagged=1 rc=0 (want 1)
+CONTROL P11 perturb --perturb alias: flagged=1 rc=0 (want 1)
+CONTROL P11 perturb --perturb services-alias: flagged=1 rc=0 (want 1)
+CONTROL P11 perturb --perturb dispatch-table: flagged=1 rc=0 (want 1)
+CONTROL P11 perturb --perturb unfollowed: flagged=1 rc=0 (want 1)
+CONTROL P11 perturb --perturb outside-callee: flagged=1 rc=0 (want 1)
+CONTROL P11 perturb --perturb text-after-write: flagged=1 rc=0 (want 1)
+CONTROL P11 perturb --perturb text-before-write: flagged=1 rc=0 (want 1)
+CONTROL P11 perturb --perturb guard-elsewhere: flagged=1 rc=0 (want 1)
+CONTROL P11 perturb --perturb guard-inverted: flagged=1 rc=0 (want 1)
+CONTROL P11 perturb --perturb guard-namesake: flagged=1 rc=0 (want 1)
+CONTROL P11 perturb --perturb second-write: flagged=1 rc=0 (want 1)
+CONTROL P7 null --null: seams=0 rc=0 (want 0)
+CONTROL P7 perturb --perturb lt: seams=1 rc=0 (want 1)
+CONTROL P7 perturb --perturb lte: seams=1 rc=0 (want 1)
+CONTROL P7 perturb --perturb gt: seams=1 rc=0 (want 1)
+CONTROL P7 perturb --perturb gte: seams=1 rc=0 (want 1)
+CONTROL P7 perturb --perturb helper-return: seams=1 rc=0 (want 1)
+CONTROL P7 perturb --perturb subscript: seams=1 rc=0 (want 1)
+CONTROL P7 perturb --perturb subscript-span: seams=1 rc=0 (want 1)
+CONTROL P7 perturb --perturb attribute: seams=1 rc=0 (want 1)
+CONTROL P7 perturb --perturb min-elements: seams=1 rc=0 (want 1)
+CONTROL P7 perturb --perturb sorted-key: seams=1 rc=0 (want 1)
+CONTROL P7 perturb --perturb sort-method: seams=1 rc=0 (want 1)
+CONTROL P7 perturb --perturb sort-method-key: seams=1 rc=0 (want 1)
+CONTROL P7 perturb --perturb bisect: seams=1 rc=0 (want 1)
+CONTROL P7 perturb --perturb bisect-key: seams=1 rc=0 (want 1)
+CONTROL P7 perturb --perturb min-key: seams=1 rc=0 (want 1)
+CONTROL P7 perturb --perturb max-args: seams=1 rc=0 (want 1)
+CONTROL P7 perturb --perturb untyped: untyped=1 rc=0 (want 1)
+CONTROL N-leaf-imports-solver refuse --broken: rc=1 (want non-zero, 'FAIL import_errors=1: store')
+CONTROL N-objective-as-money refuse --broken money_prices: rc=1 (want non-zero, 'no booking site found for')
+CONTROL N-objective-as-money refuse --broken _solve_objectives: rc=1 (want non-zero, 'no booking site found for')
+CONTROL N-step-grid refuse --broken missing --no-card: rc=1 (want non-zero, 'exit status 2')
+CONTROL N-step-grid refuse --broken exit --no-card: rc=1 (want non-zero, 'exit status 3')
+CONTROL N-untracked-task refuse --pkg custom_components/no_such_package: rc=1 (want non-zero, 'missing package directory')
+CONTROL N-untracked-task refuse --pkg custom_components/heatpump_optimizer/translations: rc=1 (want non-zero, 'empty package directory')
+CONTROL N-vocabulary-drift refuse --broken STAGE_KIND: rc=1 (want non-zero, 'STAGE_KIND not found')
+CONTROL N-vocabulary-drift refuse --broken KNOWN_STAGES: rc=1 (want non-zero, 'KNOWN_STAGES not found')
+CONTROL N-vocabulary-drift refuse --broken MECHANICAL_CLASSES: rc=1 (want non-zero, 'MECHANICAL_CLASSES not found')
+CONTROL N-vocabulary-drift refuse --broken VERDICT_CLASSES: rc=1 (want non-zero, 'VERDICT_CLASSES not found')
+CONTROL N-vocabulary-drift refuse --broken checkPrBody: rc=1 (want non-zero, 'checkPrBody not found')
+CONTROL N-vocabulary-drift refuse --broken empty: rc=1 (want non-zero, 'MECHANICAL_CLASSES holds no word')
+CONTROL P7 refuse --misread: rc=1 (want non-zero, 'misreads')
+RESULT classes=27 controls_run=24 void=1 failed=0
