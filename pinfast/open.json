@@ -9,7 +9,8 @@
    "timed_out": [
     "tests/manual_plan.py",
     "tests/guard_pins.py",
-    "tests/plan_view.py"
+    "tests/plan_view.py",
+    "tests/block_duty.py"
    ],
    "cannot_judge": [
     "tests/entities.py"
@@ -20,7 +21,6 @@
     "tests/arch_score_head.py",
     "tests/assistant.py",
     "tests/backtest.py",
-    "tests/block_duty.py",
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
@@ -403,6 +403,7 @@
    "anchor": "custom_components/heatpump_optimizer/zone_solver.py:shortfall_kw CLAMP_DROP 67d5fd5a",
    "new": "short = short + (max(asked, 0.0) - (given))",
    "passed": [
+    "tests/backtest.py",
     "tests/block_duty.py",
     "tests/config_flow_steps.py",
     "tests/debug_collect.py",
@@ -425,7 +426,6 @@
    "not_run": [
     "tests/arch_score_head.py",
     "tests/assistant.py",
-    "tests/backtest.py",
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
