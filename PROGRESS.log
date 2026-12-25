@@ -15,3 +15,4 @@
 1798179980 INBOX acked through 1
 1798179999 CKPT c530e75d38 merged; suites running on the merged head snapshot d32717d18e30
 1798180105 HB alive
+1798180444 CKPT Finding for the zone groups, in the base card too: Tidy in the layout editor tries every order of a column's boxes: 44 ms with 2 groups, 8 s with 5, no answer in 30 s from 7, out of memory with 32. No form stores groups yet. Not built here (this group changes no behaviour); carried to R12-NZONE-CONFIG-FLOW unless a NOTE says otherwise snapshot 8c3a7a71ab99
