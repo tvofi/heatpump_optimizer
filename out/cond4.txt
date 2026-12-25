@@ -1,0 +1,198 @@
+== main, price set 0
+{'row': 'groups, winter_cold, bath 0.1, around the valve, limit 50', 'bypass': True, 'limited': False, 'cpu': 3.18, 'status': 'optimal', 'bill': 151.3752, 'missed': 56.888, 'over': [1.334], 'under': [0.0], 'store_max': 55.98, 'limit': 50.0, 'rating': 60.0, 'charged_over': 0.0, 'ends_over': 5.979, 'cycle': 51.18, 'met': False}
+{'row': 'groups, winter_cold, bath 0.1, around the valve, limit 55', 'bypass': True, 'limited': False, 'cpu': 3.21, 'status': 'optimal', 'bill': 156.1303, 'missed': 46.889, 'over': [3.206], 'under': [0.0], 'store_max': 57.05, 'limit': 55.0, 'rating': 60.0, 'charged_over': 0.0, 'ends_over': 2.048, 'cycle': 55.0, 'met': False}
+{'row': 'groups, winter_cold, bath 0.25, around the valve, limit 50', 'bypass': True, 'limited': False, 'cpu': 3.16, 'status': 'optimal', 'bill': 144.1008, 'missed': 83.695, 'over': [1.687], 'under': [0.0], 'store_max': 50.0, 'limit': 50.0, 'rating': 60.0, 'charged_over': 0.0, 'ends_over': -0.0, 'cycle': 51.18, 'met': False}
+{'row': 'groups, winter_cold, bath 0.25, around the valve, limit 55', 'bypass': True, 'limited': False, 'cpu': 3.57, 'status': 'optimal', 'bill': 143.2808, 'missed': 79.727, 'over': [3.621], 'under': [0.0], 'store_max': 54.34, 'limit': 55.0, 'rating': 60.0, 'charged_over': 0.0, 'ends_over': -0.662, 'cycle': 55.0, 'met': False}
+== join, price set 0
+{'row': 'groups, winter_cold, bath 0.1, around the valve, limit 50', 'bypass': True, 'limited': False, 'cpu': 42.46, 'status': 'suboptimal (ABNORMAL: )', 'bill': 177.6977, 'missed': 0.011, 'over': [2.078, 1.285, 129.072], 'under': [0.0, 0.0, 0.0], 'store_max': 51.18, 'limit': 51.1764705882353, 'rating': 60.0, 'charged_over': 0.0, 'ends_over': 0.0, 'cycle': 51.18, 'met': True}
+{'row': 'groups, winter_cold, bath 0.1, around the valve, limit 55', 'bypass': True, 'limited': False, 'cpu': 34.25, 'status': 'optimal', 'bill': 184.1065, 'missed': 0.0, 'over': [2.078, 1.285, 162.443], 'under': [0.0, 0.0, 0.0], 'store_max': 55.0, 'limit': 55.0, 'rating': 60.0, 'charged_over': 0.0, 'ends_over': 0.0, 'cycle': 55.0, 'met': True}
+{'row': 'groups, winter_cold, bath 0.25, around the valve, limit 50', 'bypass': True, 'limited': False, 'cpu': 41.43, 'status': 'optimal', 'bill': 200.0705, 'missed': 0.304, 'over': [1.082, 0.0, 299.811], 'under': [0.0, 0.0, 0.0], 'store_max': 51.18, 'limit': 51.1764705882353, 'rating': 60.0, 'charged_over': 0.0, 'ends_over': 0.0, 'cycle': 51.18, 'met': True}
+{'row': 'groups, winter_cold, bath 0.25, around the valve, limit 55', 'bypass': True, 'limited': False, 'cpu': 63.49, 'status': 'optimal', 'bill': 206.1773, 'missed': 0.062, 'over': [1.082, 0.0, 329.868], 'under': [0.0, 0.0, 0.0], 'store_max': 55.0, 'limit': 55.0, 'rating': 60.0, 'charged_over': 0.0, 'ends_over': 0.0, 'cycle': 55.0, 'met': True}
+== joinb, price set 0
+{'row': 'groups, winter_cold, bath 0.1, around the valve, limit 50', 'bypass': True, 'limited': False, 'cpu': 35.23, 'status': 'suboptimal (ABNORMAL: )', 'bill': 177.8953, 'missed': 0.01, 'over': [2.078, 1.285, 129.243], 'under': [0.0, 0.0, 0.0], 'store_max': 51.18, 'limit': 51.1764705882353, 'rating': 60.0, 'charged_over': 0.0, 'ends_over': 0.0, 'cycle': 51.18, 'met': True}
+{'row': 'groups, winter_cold, bath 0.1, around the valve, limit 55', 'bypass': True, 'limited': False, 'cpu': 29.75, 'status': 'optimal', 'bill': 189.1858, 'missed': 0.0, 'over': [2.078, 1.285, 168.604], 'under': [0.0, 0.0, 0.0], 'store_max': 55.0, 'limit': 55.0, 'rating': 60.0, 'charged_over': 0.0, 'ends_over': 0.0, 'cycle': 55.0, 'met': True}
+{'row': 'groups, winter_cold, bath 0.25, around the valve, limit 50', 'bypass': True, 'limited': False, 'cpu': 40.48, 'status': 'optimal', 'bill': 203.169, 'missed': 0.306, 'over': [1.082, 0.0, 305.481], 'under': [0.0, 0.0, 0.0], 'store_max': 51.18, 'limit': 51.1764705882353, 'rating': 60.0, 'charged_over': 0.0, 'ends_over': 0.0, 'cycle': 51.18, 'met': True}
+{'row': 'groups, winter_cold, bath 0.25, around the valve, limit 55', 'bypass': True, 'limited': False, 'cpu': 63.44, 'status': 'optimal', 'bill': 214.6656, 'missed': 0.053, 'over': [1.082, 0.0, 333.573], 'under': [0.0, 0.0, 0.0], 'store_max': 55.0, 'limit': 55.0, 'rating': 60.0, 'charged_over': 0.0, 'ends_over': 0.0, 'cycle': 55.0, 'met': True}
+== head, price set 0
+{'row': 'groups, winter_cold, bath 0.1, around the valve, limit 50', 'bypass': True, 'limited': False, 'cpu': 6.57, 'status': 'optimal', 'bill': 120.415, 'missed': 107.029, 'over': [0.0, 0.0, 54.685], 'under': [0.0, 0.0, 0.0], 'store_max': 48.55, 'limit': 50.0, 'rating': 60.0, 'charged_over': 0.0, 'ends_over': -1.453, 'cycle': 51.18, 'met': False, 'lived': {'asked': 6.0, 'bill': 120.41, 'missed': 107.029, 'over': [0.0, 0.0, 54.69], 'under': [0.0, 0.0, 0.0], 'hottest': [22.9, 22.8, 27.0], 'store_max': 48.55}, 'theirs': {'asked': 10.63, 'bill': 145.22, 'missed': 71.516, 'over': [0.0, 0.0, 63.24], 'under': [0.0, 0.0, 0.0], 'hottest': [22.9, 22.8, 29.3], 'store_max': 55.04}, 'theirs by its own need': 71.516}
+{'row': 'groups, winter_cold, bath 0.1, around the valve, limit 55', 'bypass': True, 'limited': False, 'cpu': 6.59, 'status': 'optimal', 'bill': 119.8211, 'missed': 112.107, 'over': [0.0, 0.0, 55.685], 'under': [0.0, 0.0, 0.0], 'store_max': 48.55, 'limit': 55.0, 'rating': 60.0, 'charged_over': 0.0, 'ends_over': -6.453, 'cycle': 55.0, 'met': False, 'lived': {'asked': 6.0, 'bill': 119.82, 'missed': 112.107, 'over': [0.0, 0.0, 55.68], 'under': [0.0, 0.0, 0.0], 'hottest': [22.9, 22.8, 27.3], 'store_max': 48.55}, 'theirs': {'asked': 10.8, 'bill': 145.29, 'missed': 76.657, 'over': [0.0, 0.0, 66.53], 'under': [0.0, 0.0, 0.0], 'hottest': [23.0, 22.9, 29.6], 'store_max': 55.34}, 'theirs by its own need': 76.657}
+{'row': 'groups, winter_cold, bath 0.25, around the valve, limit 50', 'bypass': True, 'limited': False, 'cpu': 6.55, 'status': 'optimal', 'bill': 111.7648, 'missed': 134.489, 'over': [0.0, 0.0, 114.813], 'under': [0.0, 0.0, 0.0], 'store_max': 46.43, 'limit': 50.0, 'rating': 60.0, 'charged_over': 0.0, 'ends_over': -3.571, 'cycle': 51.18, 'met': False, 'lived': {'asked': 6.0, 'bill': 111.76, 'missed': 134.489, 'over': [0.0, 0.0, 114.81], 'under': [0.0, 0.0, 0.0], 'hottest': [22.7, 22.3, 29.6], 'store_max': 46.43}, 'theirs': {'asked': 10.56, 'bill': 134.75, 'missed': 106.538, 'over': [0.0, 0.0, 123.76], 'under': [0.0, 0.0, 0.0], 'hottest': [22.7, 22.3, 32.2], 'store_max': 47.59}, 'theirs by its own need': 106.538}
+{'row': 'groups, winter_cold, bath 0.25, around the valve, limit 55', 'bypass': True, 'limited': False, 'cpu': 6.33, 'status': 'optimal', 'bill': 114.1352, 'missed': 131.444, 'over': [0.0, 0.0, 117.767], 'under': [0.0, 0.0, 0.0], 'store_max': 46.43, 'limit': 55.0, 'rating': 60.0, 'charged_over': 0.0, 'ends_over': -8.571, 'cycle': 55.0, 'met': False, 'lived': {'asked': 6.0, 'bill': 114.14, 'missed': 131.444, 'over': [0.0, 0.0, 117.77], 'under': [0.0, 0.0, 0.0], 'hottest': [22.7, 22.3, 30.2], 'store_max': 46.43}, 'theirs': {'asked': 10.8, 'bill': 129.82, 'missed': 117.183, 'over': [0.0, 0.0, 121.41], 'under': [0.0, 0.0, 0.0], 'hottest': [22.8, 22.3, 31.7], 'store_max': 47.77}, 'theirs by its own need': 117.183}
+== main, price set 1
+{'row': 'groups, winter_cold, bath 0.1, around the valve, limit 50', 'bypass': True, 'limited': False, 'cpu': 3.36, 'status': 'optimal', 'bill': 151.3801, 'missed': 56.316, 'over': [1.34], 'under': [0.0], 'store_max': 55.99, 'limit': 50.0, 'rating': 60.0, 'charged_over': 0.0, 'ends_over': 5.986, 'cycle': 51.18, 'met': False}
+{'row': 'groups, winter_cold, bath 0.1, around the valve, limit 55', 'bypass': True, 'limited': False, 'cpu': 3.82, 'status': 'optimal', 'bill': 156.7479, 'missed': 45.941, 'over': [3.134], 'under': [0.0], 'store_max': 57.06, 'limit': 55.0, 'rating': 60.0, 'charged_over': 0.0, 'ends_over': 2.062, 'cycle': 55.0, 'met': False}
+{'row': 'groups, winter_cold, bath 0.25, around the valve, limit 50', 'bypass': True, 'limited': False, 'cpu': 3.66, 'status': 'optimal', 'bill': 139.8827, 'missed': 91.992, 'over': [2.326], 'under': [0.0], 'store_max': 50.0, 'limit': 50.0, 'rating': 60.0, 'charged_over': 0.0, 'ends_over': -0.0, 'cycle': 51.18, 'met': False}
+{'row': 'groups, winter_cold, bath 0.25, around the valve, limit 55', 'bypass': True, 'limited': False, 'cpu': 3.09, 'status': 'optimal', 'bill': 143.3616, 'missed': 77.466, 'over': [4.297], 'under': [0.0], 'store_max': 54.57, 'limit': 55.0, 'rating': 60.0, 'charged_over': 0.0, 'ends_over': -0.425, 'cycle': 55.0, 'met': False}
+== join, price set 1
+{'row': 'groups, winter_cold, bath 0.1, around the valve, limit 50', 'bypass': True, 'limited': False, 'cpu': 17.07, 'status': 'optimal', 'bill': 177.5356, 'missed': 0.008, 'over': [2.078, 1.285, 127.323], 'under': [0.0, 0.0, 0.0], 'store_max': 51.18, 'limit': 51.1764705882353, 'rating': 60.0, 'charged_over': 0.0, 'ends_over': 0.0, 'cycle': 51.18, 'met': True}
+{'row': 'groups, winter_cold, bath 0.1, around the valve, limit 55', 'bypass': True, 'limited': False, 'cpu': 32.26, 'status': 'optimal', 'bill': 185.7684, 'missed': 0.0, 'over': [2.078, 1.285, 160.182], 'under': [0.0, 0.0, 0.0], 'store_max': 55.0, 'limit': 55.0, 'rating': 60.0, 'charged_over': 0.0, 'ends_over': 0.0, 'cycle': 55.0, 'met': True}
+{'row': 'groups, winter_cold, bath 0.25, around the valve, limit 50', 'bypass': True, 'limited': False, 'cpu': 42.37, 'status': 'suboptimal (ABNORMAL: )', 'bill': 199.9338, 'missed': 0.308, 'over': [1.082, 0.0, 299.604], 'under': [0.0, 0.0, 0.0], 'store_max': 51.18, 'limit': 51.1764705882353, 'rating': 60.0, 'charged_over': 0.0, 'ends_over': 0.0, 'cycle': 51.18, 'met': True}
+{'row': 'groups, winter_cold, bath 0.25, around the valve, limit 55', 'bypass': True, 'limited': False, 'cpu': 31.56, 'status': 'suboptimal (ABNORMAL: )', 'bill': 214.7068, 'missed': 0.01, 'over': [1.082, 0.0, 330.265], 'under': [0.0, 0.0, 0.0], 'store_max': 55.0, 'limit': 55.0, 'rating': 60.0, 'charged_over': 0.0, 'ends_over': 0.0, 'cycle': 55.0, 'met': True}
+== joinb, price set 1
+{'row': 'groups, winter_cold, bath 0.1, around the valve, limit 50', 'bypass': True, 'limited': False, 'cpu': 37.0, 'status': 'suboptimal (ABNORMAL: )', 'bill': 177.552, 'missed': 0.008, 'over': [2.078, 1.285, 127.337], 'under': [0.0, 0.0, 0.0], 'store_max': 51.18, 'limit': 51.1764705882353, 'rating': 60.0, 'charged_over': 0.0, 'ends_over': 0.0, 'cycle': 51.18, 'met': True}
+{'row': 'groups, winter_cold, bath 0.1, around the valve, limit 55', 'bypass': True, 'limited': False, 'cpu': 32.43, 'status': 'optimal', 'bill': 185.1223, 'missed': 0.0, 'over': [2.078, 1.285, 168.651], 'under': [0.0, 0.0, 0.0], 'store_max': 55.0, 'limit': 55.0, 'rating': 60.0, 'charged_over': 0.0, 'ends_over': 0.0, 'cycle': 55.0, 'met': True}
+{'row': 'groups, winter_cold, bath 0.25, around the valve, limit 50', 'bypass': True, 'limited': False, 'cpu': 35.81, 'status': 'optimal', 'bill': 203.4795, 'missed': 0.309, 'over': [1.082, 0.0, 306.341], 'under': [0.0, 0.0, 0.0], 'store_max': 51.18, 'limit': 51.1764705882353, 'rating': 60.0, 'charged_over': 0.0, 'ends_over': 0.0, 'cycle': 51.18, 'met': True}
+{'row': 'groups, winter_cold, bath 0.25, around the valve, limit 55', 'bypass': True, 'limited': False, 'cpu': 56.0, 'status': 'optimal', 'bill': 214.942, 'missed': 0.011, 'over': [1.082, 0.0, 334.419], 'under': [0.0, 0.0, 0.0], 'store_max': 55.0, 'limit': 55.0, 'rating': 60.0, 'charged_over': 0.0, 'ends_over': 0.0, 'cycle': 55.0, 'met': True}
+== head, price set 1
+{'row': 'groups, winter_cold, bath 0.1, around the valve, limit 50', 'bypass': True, 'limited': False, 'cpu': 4.99, 'status': 'optimal', 'bill': 122.0414, 'missed': 103.236, 'over': [0.0, 0.0, 54.184], 'under': [0.0, 0.0, 0.0], 'store_max': 48.55, 'limit': 50.0, 'rating': 60.0, 'charged_over': 0.0, 'ends_over': -1.453, 'cycle': 51.18, 'met': False, 'lived': {'asked': 6.0, 'bill': 122.04, 'missed': 103.236, 'over': [0.0, 0.0, 54.18], 'under': [0.0, 0.0, 0.0], 'hottest': [22.9, 22.8, 27.2], 'store_max': 48.55}, 'theirs': {'asked': 10.8, 'bill': 145.76, 'missed': 70.102, 'over': [0.0, 0.0, 64.28], 'under': [0.0, 0.0, 0.0], 'hottest': [22.9, 22.8, 29.4], 'store_max': 55.12}, 'theirs by its own need': 70.102}
+{'row': 'groups, winter_cold, bath 0.1, around the valve, limit 55', 'bypass': True, 'limited': False, 'cpu': 6.54, 'status': 'optimal', 'bill': 117.9427, 'missed': 116.049, 'over': [0.0, 0.0, 55.027], 'under': [0.0, 0.0, 0.0], 'store_max': 48.55, 'limit': 55.0, 'rating': 60.0, 'charged_over': 0.0, 'ends_over': -6.453, 'cycle': 55.0, 'met': False, 'lived': {'asked': 6.0, 'bill': 117.94, 'missed': 116.049, 'over': [0.0, 0.0, 55.03], 'under': [0.0, 0.0, 0.0], 'hottest': [22.9, 22.8, 27.1], 'store_max': 48.55}, 'theirs': {'asked': 10.8, 'bill': 145.35, 'missed': 76.727, 'over': [0.0, 0.0, 65.0], 'under': [0.0, 0.0, 0.0], 'hottest': [23.0, 22.9, 29.4], 'store_max': 55.26}, 'theirs by its own need': 76.727}
+{'row': 'groups, winter_cold, bath 0.25, around the valve, limit 50', 'bypass': True, 'limited': False, 'cpu': 6.99, 'status': 'optimal', 'bill': 111.3979, 'missed': 134.696, 'over': [0.0, 0.0, 112.702], 'under': [0.0, 0.0, 0.0], 'store_max': 46.43, 'limit': 50.0, 'rating': 60.0, 'charged_over': 0.0, 'ends_over': -3.571, 'cycle': 51.18, 'met': False, 'lived': {'asked': 6.0, 'bill': 111.4, 'missed': 134.696, 'over': [0.0, 0.0, 112.7], 'under': [0.0, 0.0, 0.0], 'hottest': [22.7, 22.3, 29.4], 'store_max': 46.43}, 'theirs': {'asked': 10.61, 'bill': 131.48, 'missed': 113.298, 'over': [0.0, 0.0, 124.76], 'under': [0.0, 0.0, 0.0], 'hottest': [22.8, 22.3, 31.8], 'store_max': 47.44}, 'theirs by its own need': 113.298}
+{'row': 'groups, winter_cold, bath 0.25, around the valve, limit 55', 'bypass': True, 'limited': False, 'cpu': 5.67, 'status': 'optimal', 'bill': 112.5639, 'missed': 136.367, 'over': [0.0, 0.0, 117.144], 'under': [0.0, 0.0, 0.0], 'store_max': 46.43, 'limit': 55.0, 'rating': 60.0, 'charged_over': 0.0, 'ends_over': -8.571, 'cycle': 55.0, 'met': False, 'lived': {'asked': 6.0, 'bill': 112.56, 'missed': 136.367, 'over': [0.0, 0.0, 117.14], 'under': [0.0, 0.0, 0.0], 'hottest': [22.7, 22.3, 30.0], 'store_max': 46.43}, 'theirs': {'asked': 10.8, 'bill': 129.53, 'missed': 116.033, 'over': [0.0, 0.0, 123.28], 'under': [0.0, 0.0, 0.0], 'hottest': [22.8, 22.3, 31.8], 'store_max': 47.41}, 'theirs by its own need': 116.033}
+== main, low limits
+{'row': 'lower floor straight from the store, tank 52, none due', 'bypass': True, 'limited': False, 'cpu': 4.21, 'status': 'optimal', 'bill': 103.4313, 'missed': 174.37, 'over': [0.0, 5.201], 'under': [0.0, 0.0], 'store_max': 43.94, 'limit': 52.0, 'rating': 52.0, 'charged_over': 0.0, 'ends_over': -8.056, 'cycle': 55.0, 'met': False}
+{'row': 'lower floor straight from the store, tank 52, cycle due', 'bypass': True, 'limited': False, 'cpu': 4.17, 'status': 'optimal', 'bill': 103.4313, 'missed': 178.688, 'over': [0.0, 5.201], 'under': [0.0, 0.0], 'store_max': 43.94, 'limit': 52.0, 'rating': 52.0, 'charged_over': 0.0, 'ends_over': -8.056, 'cycle': 60.0, 'met': False}
+{'row': 'lower floor straight from the store, outlet 50, none due', 'bypass': True, 'limited': False, 'cpu': 5.17, 'status': 'optimal', 'bill': 112.7529, 'missed': 171.207, 'over': [0.0, 3.791], 'under': [0.0, 0.0], 'store_max': 43.32, 'limit': 55.0, 'rating': 60.0, 'charged_over': 0.0, 'ends_over': -11.68, 'cycle': 55.0, 'met': False}
+{'row': 'lower floor straight from the store, outlet 50, cycle due', 'bypass': True, 'limited': False, 'cpu': 4.71, 'status': 'optimal', 'bill': 112.7529, 'missed': 175.54, 'over': [0.0, 3.791], 'under': [0.0, 0.0], 'store_max': 43.32, 'limit': 55.0, 'rating': 60.0, 'charged_over': 0.0, 'ends_over': -11.68, 'cycle': 60.0, 'met': False}
+== head, low limits
+{'row': 'lower floor straight from the store, tank 52, none due', 'bypass': True, 'limited': False, 'cpu': 2.4, 'status': 'optimal', 'bill': 91.0843, 'missed': 196.019, 'over': [0.0, 0.0], 'under': [0.0, 0.0], 'store_max': 41.69, 'limit': 52.0, 'rating': 52.0, 'charged_over': 0.0, 'ends_over': -10.314, 'cycle': 55.0, 'met': False}
+{'row': 'lower floor straight from the store, tank 52, cycle due', 'bypass': True, 'limited': False, 'cpu': 2.38, 'status': 'optimal', 'bill': 91.0843, 'missed': 200.597, 'over': [0.0, 0.0], 'under': [0.0, 0.0], 'store_max': 41.69, 'limit': 52.0, 'rating': 52.0, 'charged_over': 0.0, 'ends_over': -13.874, 'cycle': 60.0, 'met': False}
+{'row': 'lower floor straight from the store, outlet 50, none due', 'bypass': True, 'limited': False, 'cpu': 2.53, 'status': 'optimal', 'bill': 108.6306, 'missed': 192.178, 'over': [0.0, 0.0], 'under': [0.0, 0.0], 'store_max': 42.64, 'limit': 55.0, 'rating': 60.0, 'charged_over': 0.0, 'ends_over': -12.363, 'cycle': 55.0, 'met': False}
+{'row': 'lower floor straight from the store, outlet 50, cycle due', 'bypass': True, 'limited': False, 'cpu': 2.54, 'status': 'optimal', 'bill': 108.6306, 'missed': 196.519, 'over': [0.0, 0.0], 'under': [0.0, 0.0], 'store_max': 42.64, 'limit': 55.0, 'rating': 60.0, 'charged_over': 0.0, 'ends_over': -16.56, 'cycle': 60.0, 'met': False}
+== join, profile
+         40883480 function calls (40871845 primitive calls) in 40.527 seconds
+
+   Ordered by: internal time
+   List reduced from 1114 to 28 due to restriction <28>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+   215808    3.678    0.000    4.678    0.000 <work>/join/custom_components/heatpump_optimizer/zone_physics.py:98(step_air_slab)
+   215808    3.009    0.000    9.017    0.000 <work>/join/custom_components/heatpump_optimizer/valve_store.py:1352(nzone_valve_delivery)
+    14218    2.644    0.000   31.748    0.002 <work>/join/custom_components/heatpump_optimizer/zone_physics.py:281(simulate_nzone)
+   215808    1.823    0.000   16.473    0.000 <work>/join/custom_components/heatpump_optimizer/zone_physics.py:230(_valved_flows)
+   525504    1.745    0.000    1.745    0.000 {method 'accumulate' of 'numpy.ufunc' objects}
+   215808    1.567    0.000    2.943    0.000 <work>/join/custom_components/heatpump_optimizer/valve_store.py:196(tank_charge_rate)
+   215808    1.564    0.000    2.610    0.000 <work>/join/custom_components/heatpump_optimizer/valve_store.py:1151(_stores_backing)
+   215808    1.226    0.000    2.426    0.000 <work>/join/custom_components/heatpump_optimizer/thermal_model.py:3924(_batch_cop)
+   440578    1.182    0.000    1.283    0.000 <work>/join/custom_components/heatpump_optimizer/cop_law.py:187(carnot_ratio)
+   446037    1.103    0.000    1.103    0.000 {method 'reduce' of 'numpy.ufunc' objects}
+   215808    0.947    0.000    0.974    0.000 <work>/join/custom_components/heatpump_optimizer/valve_store.py:315(tank_bounded_draw)
+   215913    0.725    0.000    0.725    0.000 {built-in method numpy._core._multiarray_umath.c_einsum}
+   432582    0.725    0.000    1.572    0.000 <work>/join/custom_components/heatpump_optimizer/valve_store.py:44(buffer_loss_kw)
+  1510014    0.710    0.000    1.573    0.000 <work>/join/custom_components/heatpump_optimizer/thermal_model.py:318(combi_tank_active)
+    44689    0.604    0.000    0.683    0.000 /opt/hpo/venv-ci/lib/python3.14/site-packages/numpy/_core/shape_base.py:378(stack)
+  5392743    0.600    0.000    0.600    0.000 {built-in method builtins.max}
+  1510045    0.500    0.000    0.679    0.000 <work>/join/custom_components/heatpump_optimizer/thermal_model.py:294(buffer_is_store)
+   218730    0.410    0.000    0.434    0.000 <work>/join/custom_components/heatpump_optimizer/zone_groups.py:379(node)
+   215808    0.401    0.000    3.004    0.000 <work>/join/custom_components/heatpump_optimizer/thermal_model.py:2105(heat)
+    12210    0.401    0.000    0.432    0.000 <work>/join/custom_components/heatpump_optimizer/batchmath.py:30(row_sums)
+     2585    0.377    0.000    0.377    0.000 {built-in method time.sleep}
+   249107    0.368    0.000    0.981    0.000 <work>/join/custom_components/heatpump_optimizer/thermal_model.py:952(dhw_everyday_max_c)
+     2035    0.350    0.000    0.834    0.000 <work>/join/custom_components/heatpump_optimizer/zone_solver.py:328(comfort_terms)
+     2035    0.322    0.000    1.028    0.001 <work>/join/custom_components/heatpump_optimizer/optimizer.py:408(_store_short)
+   978666    0.301    0.000    1.357    0.000 <work>/join/custom_components/heatpump_optimizer/thermal_model.py:335(buffer_store_volume)
+   525198    0.294    0.000    2.039    0.000 <work>/join/custom_components/heatpump_optimizer/zone_groups.py:412(sum_groups)
+      116    0.293    0.003    0.293    0.003 {built-in method scipy.optimize._highspy._core.run}
+  2252396    0.290    0.000    0.290    0.000 {built-in method builtins.min}
+
+
+         40883480 function calls (40871845 primitive calls) in 40.527 seconds
+
+   Ordered by: cumulative time
+   List reduced from 1114 to 28 due to restriction <28>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.000    0.000   40.919   40.919 <string>:339(solve)
+        1    0.000    0.000   40.915   40.915 <work>/join/custom_components/heatpump_optimizer/optimizer.py:4611(optimize)
+        3    0.000    0.000   40.911   13.637 <work>/join/custom_components/heatpump_optimizer/optimizer.py:4752(_solve)
+        3    0.000    0.000   40.911   13.637 <work>/join/custom_components/heatpump_optimizer/optimizer.py:5785(_optimize_with_dhw)
+        3    0.000    0.000   40.067   13.356 <work>/join/custom_components/heatpump_optimizer/optimizer.py:2057(_shipped_arm)
+        9    0.000    0.000   40.067    4.452 <work>/join/custom_components/heatpump_optimizer/optimizer.py:5871(arm_through)
+        1    0.000    0.000   31.947   31.947 <work>/join/custom_components/heatpump_optimizer/optimizer.py:5322(_repair_throttled_buffer_caps)
+        1    0.000    0.000   31.947   31.947 <work>/join/custom_components/heatpump_optimizer/dhw_charges.py:397(repair_caps)
+        1    0.000    0.000   31.945   31.945 <work>/join/custom_components/heatpump_optimizer/dhw_charges.py:382(cap_round)
+    14218    2.644    0.000   31.748    0.002 <work>/join/custom_components/heatpump_optimizer/zone_physics.py:281(simulate_nzone)
+       11    0.000    0.000   31.605    2.873 <work>/join/custom_components/heatpump_optimizer/optimizer.py:5849(solve_space)
+       11    0.000    0.000   31.582    2.871 <work>/join/custom_components/heatpump_optimizer/optimizer.py:5144(_solve_space)
+        9    0.000    0.000   31.314    3.479 <work>/join/custom_components/heatpump_optimizer/optimizer.py:293(_relaxed_plans)
+        9    0.000    0.000   31.314    3.479 <work>/join/custom_components/heatpump_optimizer/optimizer.py:311(descend)
+       11    0.001    0.000   31.313    2.847 <work>/join/custom_components/heatpump_optimizer/optimizer.py:258(_descend)
+    22/11    0.001    0.000   31.313    2.847 <work>/join/custom_components/heatpump_optimizer/optimizer.py:1792(_multi_start_minimize)
+     2035    0.025    0.000   30.621    0.015 <work>/join/custom_components/heatpump_optimizer/optimizer.py:5544(objective_batch)
+       22    0.000    0.000   30.370    1.380 <work>/join/custom_components/heatpump_optimizer/lockstep.py:183(run_in_order)
+       66    0.000    0.000   30.336    0.460 <work>/join/custom_components/heatpump_optimizer/lockstep.py:136(run_together)
+    48/38    0.000    0.000   30.334    0.798 <work>/join/custom_components/heatpump_optimizer/optimizer.py:1832(descend)
+    48/38    0.001    0.000   30.332    0.798 <work>/join/custom_components/heatpump_optimizer/optimizer.py:1707(run)
+  128/106    0.001    0.000   29.450    0.278 <work>/join/custom_components/heatpump_optimizer/optimizer.py:1494(_lbfgsb_run)
+  128/106    0.002    0.000   29.439    0.278 <work>/join/custom_components/heatpump_optimizer/fd_gradient.py:21(run_once)
+   105/83    0.002    0.000   29.426    0.355 <work>/join/custom_components/heatpump_optimizer/optimizer.py:1438(_scoped_minimize)
+   105/83    0.004    0.000   29.418    0.354 /opt/hpo/venv-ci/lib/python3.14/site-packages/scipy/optimize/_minimize.py:54(minimize)
+   105/83    0.026    0.000   29.393    0.354 /opt/hpo/venv-ci/lib/python3.14/site-packages/scipy/optimize/_lbfgsb_py.py:272(_minimize_lbfgsb)
+4634/3566    0.017    0.000   29.255    0.008 /opt/hpo/venv-ci/lib/python3.14/site-packages/scipy/optimize/_optimize.py:71(_compute_if_needed)
+2461/1889    0.004    0.000   29.251    0.015 /opt/hpo/venv-ci/lib/python3.14/site-packages/scipy/optimize/_differentiable_functions.py:360(_update_fun)
+
+
+{'row': 'groups, shoulder, bath 0.1, behind it, limit 50', 'bypass': False, 'limited': False, 'cpu': 40.58, 'status': 'suboptimal (ABNORMAL: )', 'bill': 38.8334, 'missed': 0.039, 'over': [24.119, 13.341, 0.0], 'under': [0.0, 0.0, 0.0], 'store_max': 51.17, 'limit': 51.1764705882353, 'rating': 60.0, 'charged_over': 0.0, 'ends_over': -0.004, 'cycle': 51.18, 'met': True}
+== head, profile
+         43055638 function calls (43038794 primitive calls) in 42.260 seconds
+
+   Ordered by: internal time
+   List reduced from 1127 to 28 due to restriction <28>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+   214582    3.994    0.000    5.082    0.000 <work>/head/custom_components/heatpump_optimizer/zone_physics.py:98(step_air_slab)
+   214582    3.184    0.000    9.448    0.000 <work>/head/custom_components/heatpump_optimizer/valve_store.py:1367(nzone_valve_delivery)
+    13277    2.787    0.000   34.396    0.003 <work>/head/custom_components/heatpump_optimizer/zone_physics.py:281(simulate_nzone)
+   514798    1.990    0.000    1.990    0.000 {method 'accumulate' of 'numpy.ufunc' objects}
+   214582    1.856    0.000   18.489    0.000 <work>/head/custom_components/heatpump_optimizer/zone_physics.py:230(_valved_flows)
+   214582    1.619    0.000    3.941    0.000 <work>/head/custom_components/heatpump_optimizer/valve_store.py:196(tank_charge_rate)
+   214582    1.610    0.000    2.656    0.000 <work>/head/custom_components/heatpump_optimizer/valve_store.py:1166(_stores_backing)
+   214582    1.258    0.000    2.460    0.000 <work>/head/custom_components/heatpump_optimizer/thermal_model.py:3960(_batch_cop)
+   436977    1.233    0.000    1.233    0.000 {method 'reduce' of 'numpy.ufunc' objects}
+   317648    1.086    0.000    1.150    0.000 <work>/head/custom_components/heatpump_optimizer/cop_law.py:187(carnot_ratio)
+   214582    0.947    0.000    0.974    0.000 <work>/head/custom_components/heatpump_optimizer/valve_store.py:330(tank_bounded_draw)
+   214652    0.813    0.000    0.813    0.000 {built-in method numpy._core._multiarray_umath.c_einsum}
+  1600454    0.763    0.000    1.694    0.000 <work>/head/custom_components/heatpump_optimizer/thermal_model.py:318(combi_tank_active)
+   429808    0.733    0.000    1.594    0.000 <work>/head/custom_components/heatpump_optimizer/valve_store.py:44(buffer_loss_kw)
+    42128    0.652    0.000    0.730    0.000 /opt/hpo/venv-ci/lib/python3.14/site-packages/numpy/_core/shape_base.py:378(stack)
+   554533    0.583    0.000    0.941    0.000 <work>/head/custom_components/heatpump_optimizer/valve_store.py:718(zone_bypasses_valve)
+  1600475    0.538    0.000    0.729    0.000 <work>/head/custom_components/heatpump_optimizer/thermal_model.py:294(buffer_is_store)
+  4692680    0.529    0.000    0.529    0.000 {built-in method builtins.max}
+   216530    0.461    0.000    0.484    0.000 <work>/head/custom_components/heatpump_optimizer/zone_groups.py:379(node)
+     1956    0.432    0.000    0.900    0.000 <work>/head/custom_components/heatpump_optimizer/zone_solver.py:328(comfort_terms)
+   289269    0.422    0.000    1.706    0.000 <work>/head/custom_components/heatpump_optimizer/thermal_model.py:958(dhw_everyday_max_c)
+   214582    0.416    0.000    3.062    0.000 <work>/head/custom_components/heatpump_optimizer/thermal_model.py:2115(heat)
+     9780    0.383    0.000    0.414    0.000 <work>/head/custom_components/heatpump_optimizer/batchmath.py:30(row_sums)
+     2703    0.346    0.000    0.346    0.000 {built-in method time.sleep}
+     1956    0.312    0.000    1.003    0.001 <work>/head/custom_components/heatpump_optimizer/optimizer.py:387(_store_short)
+   514342    0.300    0.000    2.289    0.000 <work>/head/custom_components/heatpump_optimizer/zone_groups.py:412(sum_groups)
+   984608    0.293    0.000    1.383    0.000 <work>/head/custom_components/heatpump_optimizer/thermal_model.py:335(buffer_store_volume)
+    61641    0.291    0.000    0.306    0.000 <work>/head/custom_components/heatpump_optimizer/valve_store.py:57(combi_net_floored_kw)
+
+
+         43055638 function calls (43038794 primitive calls) in 42.260 seconds
+
+   Ordered by: cumulative time
+   List reduced from 1127 to 28 due to restriction <28>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.000    0.000   42.665   42.665 <string>:339(solve)
+        1    0.000    0.000   42.660   42.660 <work>/head/custom_components/heatpump_optimizer/optimizer.py:4774(optimize)
+        2    0.000    0.000   42.646   21.323 <work>/head/custom_components/heatpump_optimizer/optimizer.py:4915(_solve)
+        2    0.000    0.000   42.646   21.323 <work>/head/custom_components/heatpump_optimizer/optimizer.py:5956(_optimize_with_dhw)
+        2    0.000    0.000   42.005   21.002 <work>/head/custom_components/heatpump_optimizer/optimizer.py:2086(_shipped_arm)
+        9    0.000    0.000   38.128    4.236 <work>/head/custom_components/heatpump_optimizer/optimizer.py:6040(arm_through)
+    13277    2.787    0.000   34.396    0.003 <work>/head/custom_components/heatpump_optimizer/zone_physics.py:281(simulate_nzone)
+     1056    0.003    0.000   33.817    0.032 <work>/head/custom_components/heatpump_optimizer/lockstep.py:64(proceed)
+        8    0.000    0.000   33.787    4.223 <work>/head/custom_components/heatpump_optimizer/optimizer.py:6019(solve_space)
+        8    0.000    0.000   33.770    4.221 <work>/head/custom_components/heatpump_optimizer/optimizer.py:5305(_solve_space)
+        6    0.000    0.000   33.604    5.601 <work>/head/custom_components/heatpump_optimizer/optimizer.py:280(_relaxed_plans)
+        6    0.000    0.000   33.604    5.601 <work>/head/custom_components/heatpump_optimizer/optimizer.py:297(descend)
+        6    0.000    0.000   33.604    5.601 <work>/head/custom_components/heatpump_optimizer/optimizer.py:255(_descend)
+     12/6    0.001    0.000   33.604    5.601 <work>/head/custom_components/heatpump_optimizer/optimizer.py:1771(_multi_start_minimize)
+       12    0.000    0.000   32.860    2.738 <work>/head/custom_components/heatpump_optimizer/lockstep.py:183(run_in_order)
+       36    0.000    0.000   32.836    0.912 <work>/head/custom_components/heatpump_optimizer/lockstep.py:136(run_together)
+    38/23    0.000    0.000   32.833    1.428 <work>/head/custom_components/heatpump_optimizer/optimizer.py:1811(descend)
+    38/23    0.001    0.000   32.831    1.427 <work>/head/custom_components/heatpump_optimizer/optimizer.py:1686(run)
+     1956    0.024    0.000   32.756    0.017 <work>/head/custom_components/heatpump_optimizer/optimizer.py:5715(objective_batch)
+    88/57    0.001    0.000   32.296    0.567 <work>/head/custom_components/heatpump_optimizer/optimizer.py:1473(_lbfgsb_run)
+    88/57    0.001    0.000   32.291    0.567 <work>/head/custom_components/heatpump_optimizer/fd_gradient.py:21(run_once)
+    70/40    0.001    0.000   32.284    0.807 <work>/head/custom_components/heatpump_optimizer/optimizer.py:1417(_scoped_minimize)
+    70/40    0.002    0.000   32.280    0.807 /opt/hpo/venv-ci/lib/python3.14/site-packages/scipy/optimize/_minimize.py:54(minimize)
+    70/40    0.021    0.000   32.269    0.807 /opt/hpo/venv-ci/lib/python3.14/site-packages/scipy/optimize/_lbfgsb_py.py:272(_minimize_lbfgsb)
+5032/3328    0.018    0.000   32.153    0.010 /opt/hpo/venv-ci/lib/python3.14/site-packages/scipy/optimize/_optimize.py:71(_compute_if_needed)
+2661/1756    0.004    0.000   32.151    0.018 /opt/hpo/venv-ci/lib/python3.14/site-packages/scipy/optimize/_differentiable_functions.py:360(_update_fun)
+2516/1664    0.009    0.000   32.148    0.019 /opt/hpo/venv-ci/lib/python3.14/site-packages/scipy/_lib/_util.py:541(__call__)
+2516/1664    0.004    0.000   32.137    0.019 /opt/hpo/venv-ci/lib/python3.14/site-packages/scipy/optimize/_optimize.py:78(__call__)
+
+
+{'row': 'groups, shoulder, bath 0.1, behind it, limit 50', 'bypass': False, 'limited': True, 'cpu': 42.33, 'status': 'suboptimal (ABNORMAL: )', 'bill': 38.8301, 'missed': 0.053, 'over': [24.119, 13.341, 0.0], 'under': [0.0, 0.0, 0.0], 'store_max': 51.17, 'limit': 51.1764705882353, 'rating': 60.0, 'charged_over': 0.0, 'ends_over': -0.005, 'cycle': 51.18, 'met': True}
