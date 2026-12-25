@@ -55,3 +55,13 @@
 05:36:37 unchanged tests/features_dhw.py: rc=0 failed=0 68s traced
 05:36:38 harmless comment under tests/features_cycle.py: LIVES 1s
 05:36:38 KILLED custom_components/heatpump_optimizer/off_restore.py:462 BOOLOP by tests/features_cycle.py (1s): #4398 (D16-k1-1): a cycle failing in its reads under the update-failure hold, the plan stale, returns the supply switch to on and the frequency and valve to the
+05:36:59 harmless comment under tests/guard_pins.py: LIVES 11s
+05:36:59 KILLED custom_components/heatpump_optimizer/lockstep.py:125 GUARD_OFF by tests/guard_pins.py (10s): R11-D3-PINS-solver 1e3d6835 GIL yield between starts
+05:37:08 KILLED custom_components/heatpump_optimizer/lockstep.py:162 GUARD_OFF by tests/guard_pins.py (10s): R11-D3-PINS-solver runs side by side leave no thread behind
+05:37:09 KILLED custom_components/heatpump_optimizer/lockstep.py:196 BOOLOP by tests/guard_pins.py (12s): R11-D3-PINS-solver the law holds from the first refused end on; R11-D3-PINS-solver 1e3d6835 GIL yield between starts
+05:37:10 KILLED custom_components/heatpump_optimizer/optimizer.py:1842 GUARD_OFF by tests/guard_pins.py (11s): R11-D3-PINS-solver 92e6a72a all solves failed raises
+05:37:13 KILLED custom_components/heatpump_optimizer/optimizer.py:2054 RETURN_DEL by tests/guard_pins.py (10s): R11-D3-PINS-solver deb28126 0.1 kW steps not logged active; R11-D3-PINS-solver 4e5a67b9 0.1 kW steps not planned heating hours; R11-D3-PINS-solver ed5e3ec5 0.1 
+05:37:18 KILLED custom_components/heatpump_optimizer/optimizer.py:5044 GUARD_OFF by tests/guard_pins.py (9s): R11-D3-PINS-solver 68ef00f4 manual plan repaired at most three rounds; R11-D3-PINS-solver both solve paths commit every end; R11-D3-PINS-solver deb28126 0.1 kW 
+05:37:19 KILLED custom_components/heatpump_optimizer/optimizer.py:3683 RETURN_DEL by tests/guard_pins.py (10s): R11-MUTPIN-optimizer a8295e2d zero buffer COP priced finitely
+05:37:20 KILLED custom_components/heatpump_optimizer/optimizer.py:5128 CLAMP_DROP by tests/guard_pins.py (10s): R11-D3-mutant-survivors dd84d80c an empty floor-bound set breaches by 0
+05:37:24 KILLED custom_components/heatpump_optimizer/published_plan.py:144 GUARD_OFF by tests/guard_pins.py (10s): R11-SEAM-cycle-reporting-p2 3304e65b zero-step result publishes empty plans
