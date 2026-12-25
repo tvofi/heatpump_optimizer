@@ -2,3 +2,4 @@
 1798174615 HB alive
 1798174764 CKPT design read; p2 and p3 dispatched in own work trees, p1 started snapshot c33fd5a16700
 1798175220 HB alive
+1798175374 CKPT p1 lint half committed; mutants running snapshot 642cac06a478
