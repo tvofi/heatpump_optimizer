@@ -114,3 +114,4 @@
 1798223873 HB waits for done-selftests
 1798223911 CKPT selftest step pr-merger rc=0 snapshot 6854fba471d6
 1798223918 CKPT selftest step moved-path-reader rc=0 snapshot df8611c54f77
+1798223925 CKPT selftest step plan-table rc=0 snapshot de5ada6ea180
