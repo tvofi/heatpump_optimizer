@@ -1,0 +1,845 @@
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+roster_edit: REFUSED: R9-B already wires #1946 in issues
+TOTAL: 0 error(s) across 1 file(s)
+roster_edit: REFUSED: R9-B does not hold #1946 in issues (holds: [])
+roster_edit: REFUSED: R9-A does not hold #10 in fixes (holds: [])
+TOTAL: 0 error(s) across 1 file(s)
+roster_edit: REFUSED: issue must be an integer: 'abc'
+roster_edit: REFUSED: no roster group 'R9-NOPE' (known: 2 groups)
+TOTAL: 0 error(s) across 1 file(s)
+roster_edit: REFUSED: R9-B already wires #5 in fixes
+TOTAL: 0 error(s) across 1 file(s)
+usage: roster_edit.py [-h] [--at-sha AT_SHA]
+                      [--field {stage,commit,branch,last_step,next_step,note,pr,issues,fixes}]
+                      [--into INTO] [--reason REASON] [--value VALUE_OPT]
+                      [--match MATCH] [--cite CITE] [--price-cite PRICE_CITE]
+                      [--add ADD [ADD ...]] [--set-files SET_FILES]
+                      [--set-hot SET_HOT] [--checkout CHECKOUT]
+                      [--roster-ref ROSTER_REF] [--branch BRANCH]
+                      [--roster-path ROSTER_PATH] --worktree WORKTREE
+                      [--lint-cwd LINT_CWD] [--push] [--message MESSAGE]
+                      [--issue-state ISSUE_STATE]
+                      {set-stage,wire-issue,unwire-issue,append-group,edit-brief,append-carry,set-resume,set-after,drop-carry,mark-carry,set-size,set-files,set-source,set-field,set-price,move-finding}
+                      group [value] [rest ...]
+roster_edit.py: error: wire-issue --field is one of issues, fixes
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+usage: roster_edit.py [-h] [--at-sha AT_SHA]
+                      [--field {stage,commit,branch,last_step,next_step,note,pr,issues,fixes}]
+                      [--into INTO] [--reason REASON] [--value VALUE_OPT]
+                      [--match MATCH] [--cite CITE] [--price-cite PRICE_CITE]
+                      [--add ADD [ADD ...]] [--set-files SET_FILES]
+                      [--set-hot SET_HOT] [--checkout CHECKOUT]
+                      [--roster-ref ROSTER_REF] [--branch BRANCH]
+                      [--roster-path ROSTER_PATH] --worktree WORKTREE
+                      [--lint-cwd LINT_CWD] [--push] [--message MESSAGE]
+                      [--issue-state ISSUE_STATE]
+                      {set-stage,wire-issue,unwire-issue,append-group,edit-brief,append-carry,set-resume,set-after,drop-carry,mark-carry,set-size,set-files,set-source,set-field,set-price,move-finding}
+                      group [value] [rest ...]
+roster_edit.py: error: unwire-issue --field is one of issues, fixes
+TOTAL: 0 error(s) across 1 file(s)
+roster_edit: REFUSED: append-group: R9-C already in the roster
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+roster_edit: REFUSED: R9-F does not hold #7 in fixes (holds: [8])
+roster_edit: REFUSED: append-group: R9-D after names no group: ['R9-NOPE']
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+roster_edit: REFUSED: R9-A already carries that entry
+roster_edit: REFUSED: append-carry: the text already ends in a [implemented: abc123] mark, which reads as discharged on arrival; strip it and let the discharging op write it
+roster_edit: REFUSED: no roster group 'R9-ZZ' (known: 5 groups)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+roster_edit: REFUSED: --field commit needs a sha: 'nothex'
+TOTAL: 0 error(s) across 1 file(s)
+roster_edit: REFUSED: resume.stage is a non-null field; an empty value is refused
+roster_edit: REFUSED: resume.branch is a non-null field; an empty value is refused
+TOTAL: 0 error(s) across 1 file(s)
+roster_edit: REFUSED: no roster group 'R9-ZZ' (known: 5 groups)
+usage: roster_edit.py [-h] [--at-sha AT_SHA]
+                      [--field {stage,commit,branch,last_step,next_step,note,pr,issues,fixes}]
+                      [--into INTO] [--reason REASON] [--value VALUE_OPT]
+                      [--match MATCH] [--cite CITE] [--price-cite PRICE_CITE]
+                      [--add ADD [ADD ...]] [--set-files SET_FILES]
+                      [--set-hot SET_HOT] [--checkout CHECKOUT]
+                      [--roster-ref ROSTER_REF] [--branch BRANCH]
+                      [--roster-path ROSTER_PATH] --worktree WORKTREE
+                      [--lint-cwd LINT_CWD] [--push] [--message MESSAGE]
+                      [--issue-state ISSUE_STATE]
+                      {set-stage,wire-issue,unwire-issue,append-group,edit-brief,append-carry,set-resume,set-after,drop-carry,mark-carry,set-size,set-files,set-source,set-field,set-price,move-finding}
+                      group [value] [rest ...]
+roster_edit.py: error: argument --field: invalid choice: 'log' (choose from 'stage', 'commit', 'branch', 'last_step', 'next_step', 'note', 'pr', 'issues', 'fixes')
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+roster_edit: REFUSED: append-group: R9-W3b shares files with not-started group(s); fold the scope into them, or pass --reason "<text>": R9-W1: tools/x.py; R9-W3: tools/x.py
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+roster_edit: LINT GATE REFUSED the push
+TOTAL: 1 error(s) across 1 file(s)
+the commit is local at 9b8ae3739ec0 in <tmp> (detached); nothing pushed
+roster_edit: REFUSED: host-path in the ref name would publish this host (#2310); nothing written
+roster_edit: LINT GATE REFUSED the push
+--lint-cwd <tmp> is at ebbb68d352c1, not origin/main (5edd3f420d9a): the stale-worktree trap; lint from a fresh main checkout
+the commit is local at 30ce3957af8d in <tmp> (detached); nothing pushed
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+roster_edit: REFUSED: --roster-path nope.json is not a file at <tmp>
+roster_edit: REFUSED: no dev/programme/rosters/wave-r<N>-groups.json at <tmp> pass --roster-path or --roster-ref
+roster_edit: REFUSED: no dev/programme/rosters/wave-r<N>-groups.json at origin/main in <tmp> pass --roster-path or --roster-ref
+TOTAL: 0 error(s) across 1 file(s)
+TOTAL: 0 error(s) across 1 file(s)
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at b2ff9a702192d8b0666fa8c8c1a40c4f4fbd5f8d
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at e193ceabab9b456f994b4cfe5d5f1a5aa475cafe
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at 3bd1feef9f1fd2255386d0b1adf989faa70d3429
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at f32c995248b3aaca8af0d5beac5f0ab585f778ff
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at 93e720fc1428733c32aab74e777cc751df8dc8be
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at e993866ec023fea219fa796abe0fdf7fe063518e
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at a8fa7a071cfbefdab81bf4452536bf40eaaa40f0
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at f8d61ed90dfc17aaf119a0582ef856891548f181
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at 97b9cdedd1eec40221e5e6adf46176916ebba58d
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at 8aff84901445df9667144f04fc2cb0c652158e39
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at a58ab76ba00813762b095cb41c54cf414fe17b29
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at afe99e114ea822f1118b1c4b10b3cc0144bfe300
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at ff72dd53477f3ddf74da26e85f7c47e59e77cd7e
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at 6ddd539af5cb521f5e15b3e2f5e1f63705ca874e
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+no change: set-stage R9-A wrote the roster's own bytes (byte-identical); nothing to commit or push
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at c2090d90d7daab4a793078e64d70f737ca102f9c
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at e05da38b272c677e17f6410b2e05938facb4fd42
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at 7ba5c6ec84da28ff71bdd1833b709496a9429da5
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at 54ff2be492a0c9d07aff48970fb9f2539e29d3ea
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at e540b29ad689ec61c3721217982ce3fe35484dcc
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at 039339294a7622a4bd3a03fe51ae34937072307a
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at a1059b7a26c09a4297c4157c852585780c155d89
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at 4878e841a64e1838aecee7a015855acc534ce5be
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at 8e90a31847e46eb152da5dca1d03b081d1cde69f
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at 9fa321626967c009e3535f8f1680707acfe0bbf1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at b9bed6145610d07cf9396ec46ee7b73f671f986b
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at 05512eb03d1392a481a9820c473228118dd8e4a0
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at 9e7b9fbfd99895f99ff15ea387e0d5109ede94c9
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at cb842cc282c872c29f53f78d3df3670bfbfd0f40
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at 78460c06583843d2314111f62822b6838253d9ab
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at 7227212415cd9626d34f94143c8bd2785d5a42eb
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at 0b8592ace072a37cc5495f185c5435b2405bb6cd
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at d90aaade96eccf2016a43ae3b728b800b3e767f2
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at bc703f87343cb3aa45662817cabd82790168854f
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at 24e96205513298f72ae5e88426eadb523ce200d8
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at 3cb16629d3e43c0e1d9f7b9c2d3031080402b03c
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at 49e78b39fd026e5de6ac0e343eb8d77030021106
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at c9b4329f66eece14d4efa5bb77e508ffa328e958
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at 4804cf00a4e3f2ff4615c1755a397563d90c343f
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at 571aeef36045b37d730fd3eca81b46b6b7168504
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at 73008aa1bebd282c2e633155beb95b12cd367393
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at 704288a718d5c0fd0622e3d8290d5fc1cb769d95
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at 2d74509c603489252120b99bb0f3246a11f092a8
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at 9ac16e510b7caaedcb2bca9c6ad3d7ffaf302f60
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+no change: set-after R9-B wrote the roster's own bytes (byte-identical); nothing to commit or push
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at e191e939957c382fe5a3e272017eaa673fc43e43
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at 754999d2ae59ec2fa29fb8317d57ee54819ee53f
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+no change: set-source R9-B wrote the roster's own bytes (byte-identical); nothing to commit or push
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at 9eb748f968ecb932e0126bd5365fcb9b6c7099b0
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at acb7f0cf1d9319a2c7d162e37e089094b61cc5ae
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at 034691dc2aad231e8945bd0e4bed7671afc0ccae
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at 8b6449828ef23799050e6e87e5f465afc2fec87b
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at 306d19cda3a08a360aefa18c99cf31b0a5e060fe
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at 662c6155b070d6305060d3f1aaaff2561e887a8d
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at 143006fc6592cd0eee2e09c82d662164839cea78
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at 90f618b82bec0e01f871ff9b0204a555934df41b
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at 64bab48a8ae11fb0def3137defa9859dd5e4986a
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at 59ff6be2ccbb79c57e2c004d0b7168b040f8214a
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at 753908157de83218447b4ba96e1565d76ce09ead
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at 3e31e29f12caf5283d3da3f502568e6db6c35ddb
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at df76c90c2cfb49a7250f252914c9ddc7a4934d89
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at 677613c19500192ff19c0c7658ae0eef4c9cf0e1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at e15d61b11e85bcecb5786fa2dfe2df2999a268e7
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at b75a0bdb1e5d7fc158eccf0fd2cef56567215f1a
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at 5190e491123e1677b5b297c6d8361f63ea6ccec7
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at d2bd7b0cb2ac1d1851dcb1de13821f3ec273dc01
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at 94c600207ea48246513887ee6f2934fa2f00b80e
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at e52b7623f90433f419402386ca8777e403510c89
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at 236e181b0d85f2f2b0786223e6667db48c178902
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at c709bc6b5bbee25c4b803a14236f870e13553f0c
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at d2529f57e5df682ea3bd748a26a66d0adba9d055
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at 25d27445edfd3494c64601e9e433b43f24fdbd43
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at ced5ff4b2ef29ec413f4a18d88f8a8a08d8e414e
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at 1abe8fbcf2e14b61a7e9701ee3eef222f2708930
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at 0ff466876a8d2374019b057bf79de2a37d6a4ea0
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at fbeadfacd5b3a5f77081fd89d36e2577a1da524e
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at 833300474c8d175b05336122c35efecf0453197e
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+no change: set-size R9-A wrote the roster's own bytes (byte-identical); nothing to commit or push
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at 387f4a4a667b7dd19729d5d7f4962e7b52d95dc8
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at 5a0001975ebc05df8975a2e54eb334dfd4f1d010
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at 2915eac719b6f9061cf7662b7d6343a1aa986ddd
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+no change: set-price R9-A wrote the roster's own bytes (byte-identical); nothing to commit or push
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at eef386762f293f467fda5200f87432067fb93ac9
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at fd36d232ed6bd36bcf57456c2b2eb7426017c61a
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+no change: set-files R9-A wrote the roster's own bytes (byte-identical); nothing to commit or push
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at 2644179cf1804d388e442e689f13b2143bcb1b18
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at a6cb8cd394acaf04fa4a78148bcc64c1e38fa14d
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+no change: set-files R9-A wrote the roster's own bytes (byte-identical); nothing to commit or push
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at e2ca393efa4f8ad77257d869a826ef4d59a61553
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at 9196ab98283d39b338e81ed23a3bbe46a6a2ba1d
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+no change: set-files R9-A wrote the roster's own bytes (byte-identical); nothing to commit or push
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at fd48bcf589ad66e7ca7350fd5fd8e47812f6158f
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at cfeb48fc04005eef512c01267bfa52c1ebc77f7f
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at da8b3a1793dbe93510a2930dc0e1632436ccfa62
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at 6b14940bb382103a21e95390f944435c257e459f
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at 063cf912da9ee1158119401279be6cbd0a609fa6
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at 27157557b8d431419aa6843c786a370596e6c356
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at 5a6ec18538f232d87470a1e20ad7aced54d98fbf
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at 6f0decdf47513c087946c74bb61289fcd075fbdf
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at 40c7f9ec635745be704177042ddd51c85d88b04b
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at 0ebb94799fbf50b9e3e64d1629858b252a3ed3da
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at 989aaa98c9d0d6d2ea7d156d81bd17eb3626d41b
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at d4241138e01dd262deb4e49083fbaa1c63993d2c
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at b9238b5125e3530a0e3ca6a539372639329bdfb3
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at 00df81438a4b8b584a718a6ebce692f7c0883bb2
+roster: dev/programme/rosters/wave-r9-groups.json on mark-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed mark-1 at 45da14cb354178d9c6ef39bfa361e2005ac8516d
+roster: dev/programme/rosters/wave-r9-groups.json on mark-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed mark-1 at 97c673f6572de7e45df562a874731d23bf9f82d7
+roster: dev/programme/rosters/wave-r9-groups.json on mark-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed mark-1 at 7b661317bfdb6f5acecb8cb75828c49de46bc581
+roster: dev/programme/rosters/wave-r9-groups.json on mark-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed mark-1 at aa4f7c2d4b242d831c03b67c2ce4f5b78f623867
+roster: dev/programme/rosters/wave-r9-groups.json on mark-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed mark-1 at 52ac7636193a0a49f2afceb90d3e7ccb69886369
+roster: dev/programme/rosters/wave-r9-groups.json on mark-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed mark-1 at cc5a143568776671e60962b3c8c71b57935c23cb
+roster: dev/programme/rosters/wave-r9-groups.json on mark-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed mark-1 at dbae313a778ab80b04fadceb77fcb2ca9c7d40b6
+roster: dev/programme/rosters/wave-r9-groups.json on mark-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed mark-1 at e99bc41eb580978c7d862ee79cb744093620c361
+roster: dev/programme/rosters/wave-r9-groups.json on mark-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed mark-1 at b756a18fedfba9404d08b2874907fd0db70480ea
+roster: dev/programme/rosters/wave-r9-groups.json on mark-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed mark-1 at 0f96b22d6b286b52c600b4c278478bc76e2c7b63
+roster: dev/programme/rosters/wave-r9-groups.json on mark-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed mark-1 at 08c11e360f26d3e73fe21c974a7dbff6d4d02e21
+roster: dev/programme/rosters/wave-r9-groups.json on mark-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed mark-1 at dafce41a188e3820fd1485efd301f797dc6daf12
+roster: dev/programme/rosters/wave-r9-groups.json on mark-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed mark-1 at 2b3af3cd1b0291f6371175bbc09964ad7bfe42ff
+roster: dev/programme/rosters/wave-r9-groups.json on mark-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed mark-1 at 89b5e91370c005da580eb0d4c3abf303d22c0f13
+roster: dev/programme/rosters/wave-r9-groups.json on mark-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed mark-1 at 14ce85566bf76566cdded62d6d58bd8e095f566d
+roster: dev/programme/rosters/wave-r9-groups.json on mark-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed mark-1 at 721e6e70d6d34370d8053e3cab51fb93272672a1
+roster: dev/programme/rosters/wave-r9-groups.json on mark-1
+set-stage R9-A: done -> carries-open (2 pending carries); wires #10
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed mark-1 at 03bf4731ba8844ab9d50aefa8fdad32e69ce680e
+roster: dev/programme/rosters/wave-r9-groups.json on mark-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed mark-1 at 3e7a4b23d737a61516104ff071eafbf347982880
+roster: dev/programme/rosters/wave-r9-groups.json on mark-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed mark-1 at e6a49f58d26ef65cd7fecc1ef9cf205eed6ae749
+roster: dev/programme/rosters/wave-r9-groups.json on mark-1
+set-stage R9-A: done -> carries-open (1 pending carries); wires #10
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed mark-1 at dd04bd285acd02087a93d76b3a94e8474a674ea3
+roster: dev/programme/rosters/wave-r9-groups.json on mark-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed mark-1 at 90263e28fb82f2610a2f3739ae9ccf87d9c6cc9f
+roster: dev/programme/rosters/wave-r9-groups.json on mark-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed mark-1 at 2ea1a88c118307dd240919a3614de9b11b670da2
+roster: dev/programme/rosters/wave-r9-groups.json on mark-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed mark-1 at a68cf641df06c7f8b8997c39878196de1858a86f
+roster: dev/programme/rosters/wave-r9-groups.json on mark-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed mark-1 at a58ef037b71c68156802157df6fe9f24e0361c07
+roster: dev/programme/rosters/wave-r9-groups.json on wsw-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed wsw-1 at 54e21b19bd3de272e7028be2ab9664ce540b2fe3
+roster: dev/programme/rosters/wave-r9-groups.json on wsw-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed wsw-1 at a14b3b5f6edafab1dac87f76a14832ef0eb9b374
+roster: dev/programme/rosters/wave-r9-groups.json on wsw-1
+roster: dev/programme/rosters/wave-r9-groups.json on wsw-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed wsw-1 at b30338ec4a24240d6cb2dd804b577463d4d5c069
+roster: dev/programme/rosters/wave-r9-groups.json on wsw-1
+roster: dev/programme/rosters/wave-r9-groups.json on wsw-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed wsw-1 at 492a5a5c3d0fde6e917c48a9d6a4b6c6d7b223ae
+roster: dev/programme/rosters/wave-r9-groups.json on wsw-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed wsw-1 at e97edb1b81a6f9b37ecd1057767fa646e2862c6e
+roster: dev/programme/rosters/wave-r9-groups.json on wsw-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed wsw-1 at 68ede82deb1995cc7c46a8b1532dfe6e346f01ce
+roster: dev/programme/rosters/wave-r9-groups.json on wsw-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed wsw-1 at 4fe4322b32bac88967da66ce2d9a19f88f21d863
+roster: dev/programme/rosters/wave-r9-groups.json on wsw-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed wsw-1 at b81d83640dc9a99c25d2a1a52871ea4caeed744d
+roster: dev/programme/rosters/wave-r9-groups.json on wsw-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed wsw-1 at f972ff3fb1490cc95008dc7aa19a94604fcce14b
+roster: dev/programme/rosters/wave-r9-groups.json on wsw-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed wsw-1 at 05dc8a5c5c18b2c370deb4fb60b4485bda8a3d31
+roster: dev/programme/rosters/wave-r9-groups.json on wsw-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed wsw-1 at 409934b4cd787c8e74006d011f6c7fd0598f9d92
+roster: dev/programme/rosters/wave-r9-groups.json on wsw-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed wsw-1 at 11cf57c07b51589d3a9992166ea1a86c470d0dee
+roster: dev/programme/rosters/wave-r9-groups.json on wsw-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed wsw-1 at 85a33a98df9fa19986fd15844ae019edf7df940e
+roster: dev/programme/rosters/wave-r9-groups.json on wsw-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed wsw-1 at fd19cf354c3e3f15c395e0167ceea9df6dfec1a8
+roster: dev/programme/rosters/wave-r9-groups.json on wsw-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed wsw-1 at 170020392a9e377a5e6a8b755c6f818cb6552dc1
+roster: dev/programme/rosters/wave-r9-groups.json on wsw-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed wsw-1 at 248018e0ca700518a689e87e3b15e6e8ccf33014
+roster: dev/programme/rosters/wave-r9-groups.json on wsw-1
+roster: dev/programme/rosters/wave-r9-groups.json on wsw-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed wsw-1 at 78d09ed96ae95b760b92f783c896e936a5cce9be
+roster: dev/programme/rosters/wave-r9-groups.json on wsw-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed wsw-1 at 2cc88cbaddc0b7249055fdbd3c6ddfa7ed42330c
+roster: dev/programme/rosters/wave-r9-groups.json on wsw-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed wsw-1 at 8338decf685d45aad27c7df8f7515c577cc6320e
+roster: dev/programme/rosters/wave-r9-groups.json on wsw-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed wsw-1 at 8948d350df032657a4e21ac7e4df59f7eb9a3895
+roster: dev/programme/rosters/wave-r9-groups.json on wsw-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed wsw-1 at bb679a265220ef9b419347df1d0bb6916cf7f63c
+roster: dev/programme/rosters/wave-r9-groups.json on wsw-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed wsw-1 at 014b6c9058736b37f232149052723a9d990f290e
+roster: dev/programme/rosters/wave-r9-groups.json on wsw-1
+WARN carry to R9-A: PR #2836 is open on it
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed wsw-1 at b63e6fed5575c0242b147be5eb01f3aa9a8c0ced
+roster: dev/programme/rosters/wave-r9-groups.json on wsw-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed wsw-1 at 709b12f31d299e928bb7076aa6fab071911f650c
+roster: dev/programme/rosters/wave-r9-groups.json on wsw-1
+roster: dev/programme/rosters/wave-r9-groups.json on wsw-1
+roster: dev/programme/rosters/wave-r9-groups.json on wsw-1
+roster: dev/programme/rosters/wave-r9-groups.json on wsw-1
+roster: dev/programme/rosters/wave-r9-groups.json on wsw-1
+roster: dev/programme/rosters/wave-r9-groups.json on wsw-1
+roster: dev/programme/rosters/wave-r9-groups.json on wsw-1
+roster: dev/programme/rosters/wave-r9-groups.json on wsw-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed wsw-1 at 66e1a4e2d5fdd178308a8833a52be9c2e8a28592
+roster: dev/programme/rosters/wave-r9-groups.json on wsw-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed wsw-1 at 1ca0a683f2db243d62676b6c190d84d6da3e662d
+roster: dev/programme/rosters/wave-r9-groups.json on batch-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed batch-1 at b075cc08e3f881305207949190cb1d2ba3004d20
+roster: dev/programme/rosters/wave-r9-groups.json on single-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed single-1 at 6997922d61983342d58217477578eabcff19a7af
+roster: dev/programme/rosters/wave-r9-groups.json on batch-2
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed batch-2 at 7b715fdb8a53e71fe2297f39b05c715f10dc224f
+roster: dev/programme/rosters/wave-r9-groups.json on batch-3
+roster: dev/programme/rosters/wave-r9-groups.json on batch-3
+roster: dev/programme/rosters/wave-r9-groups.json on edit-byte
+no change: set-resume R9-A wrote the roster's own bytes (byte-identical); nothing to commit or push
+roster: dev/programme/rosters/wave-r9-groups.json on edit-byte
+no change: set-after R9-A wrote the roster's own bytes (byte-identical); nothing to commit or push
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+roster: dev/programme/rosters/wave-r9-groups.json on edit-2
+roster: dev/programme/rosters/wave-r9-groups.json on edit-3
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-3 at 30ce3957af8d219e3669b819e8483b399c07abe7
+roster: dev/programme/rosters/wave-r9-groups.json on edit-gone
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-gone at 990b1476927f83a1016f541208b1a9824dfabecf
+roster: dev/programme/rosters/wave-r9-groups.json on edit-gone
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-gone at 00a058e5ef9caf7f3f3259e51b536ad86d42096d
+roster: dev/programme/rosters/wave-r9-groups.json on edit-gone
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-gone at 990b1476927f83a1016f541208b1a9824dfabecf
+roster: dev/programme/rosters/wave-r9-groups.json on edit-gone
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-gone at 00a058e5ef9caf7f3f3259e51b536ad86d42096d
+roster: dev/programme/rosters/wave-r9-groups.json on edit-gone
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-gone at 24b0cb500a49f384d01debb4aac28252ccb0f338
+roster: dev/programme/rosters/wave-r9-groups.json on edit-gone
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-gone at 38b7e3cde0a1523d391425c1506c799c0f0403ef
+roster: dev/programme/rosters/wave-r10-groups.json on handoff/audit-r10-roster
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed handoff/audit-r10-roster at a93f13aac4be522af441c92456f47a003b0856c3
+roster: dev/programme/rosters/wave-r9-groups.json on edit-r9
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-r9 at c288c23675dc8517a523c01a0ec1c07728c3ed38
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at db7a66ee920239448585b3ef492e7ee32bbf04b6
+roster: dev/programme/rosters/wave-r9-groups.json on edit-1
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed edit-1 at da583a5a412a7ccba9f78e3edea26c5e7c24fbbb
+roster_edit self-test: 333 checks, 0 failed
