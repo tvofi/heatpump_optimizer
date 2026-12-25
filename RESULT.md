@@ -23,3 +23,4 @@ Rows (metric | tree | ablate | rc | wall | peak RSS | value, or the last line of
 - **untyped_payload_keys** | tree=null | ablate=unset | rc=0 | wall=13s | peak_rss=363MB | {"_inlined_bases": 0, "untyped_payload_keys": 0}
 - **untyped_payload_keys** | tree=D | ablate=unset | rc=0 | wall=17s | peak_rss=377MB | {"_inlined_bases": 0, "untyped_payload_keys": 0}
 - **untyped_payload_keys** | tree=DC15 | ablate=C15 | rc=0 | wall=13s | peak_rss=376MB | {"_inlined_bases": 0, "untyped_payload_keys": 0}
+- **family_splits** | tree=null | ablate=unset | rc=0 | wall=4s | peak_rss=308MB | {"_inlined_bases": 0, "family_splits": 0}
