@@ -29,7 +29,6 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R12-NZONE-CONFIG-FLOW (stage in-progress, branch `handoff/r12-fix-nzone-config-flow`): `git fetch origin handoff/r12-fix-nzone-config-flow && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-NZONE-CARD-DOCS (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-MOVE-M3-DUPLICATION (stage in-progress, branch `handoff/r12-fix-m3-duplication`): `git fetch origin handoff/r12-fix-m3-duplication && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R12-SEAM-card-visual-F (stage review, branch `handoff/r12-card-batch`): `git fetch origin handoff/r12-card-batch && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SEAM-money-tariff-F (stage handoff, branch `handoff/r12-fix-money-tariff-f`): `git fetch origin handoff/r12-fix-money-tariff-f && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SEAM-test-gates-F (stage handoff, branch `handoff/r12-fix-test-gates-f`): `git fetch origin handoff/r12-fix-test-gates-f && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-EVAL-REGRET-INSTALLS-F (stage review, branch `handoff/r12-fix-eval-regret-installs-f`): `git fetch origin handoff/r12-fix-eval-regret-installs-f && git worktree add --detach $SEAT/wt FETCH_HEAD`
@@ -44,7 +43,6 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R12-MOVE-M5-CARD-SPLIT (stage review, branch `handoff/r12-fix-m5-card-split-p4`): `git fetch origin handoff/r12-fix-m5-card-split-p4 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-MOVE-M2-SOLVE-PIPELINE (stage review, branch `handoff/r12-fix-m2-p3`): `git fetch origin handoff/r12-fix-m2-p3 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SEAM-solver-tank-credit (stage in-progress, branch `handoff/r12-fix-solver-tank-credit-r2`): `git fetch origin handoff/r12-fix-solver-tank-credit-r2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R12-OWNER-PROCESS-FLOW-CARD (stage review, branch `handoff/r12-card-batch`): `git fetch origin handoff/r12-card-batch && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-MOVE-M6-SOLVE-FRAME (stage handoff, branch `handoff/r12-move-m6-solve-frame`): `git fetch origin handoff/r12-move-m6-solve-frame && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-OWNER-POWER-SWITCH-ON-STOP (stage handoff, branch `handoff/r12-owner-power-switch-on-stop`): `git fetch origin handoff/r12-owner-power-switch-on-stop && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-OWNER-EMITTER-CONDUCTANCE (stage in-progress): no branch pushed yet, so nothing to fetch
@@ -53,7 +51,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R12-OWNER-CARD-MODULES (stage handoff, branch `handoff/r12-owner-card-modules`): `git fetch origin handoff/r12-owner-card-modules && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-OWNER-DISINFECTION-CYCLE (stage in-progress): no branch pushed yet, so nothing to fetch
 
-Ready next (after-edges satisfied; nothing open constrains them): R12-EVAL-COVERAGE, R12-EVAL-COVERAGE-READ, R12-EVAL-REGRET-INSTALLS-F, R12-GOV-inherited-red, R12-GOV-ledger-tools, R12-GOV-merge-classes, R12-GOV-selftest-policy, R12-MOVE-M2-SOLVE-PIPELINE, R12-MOVE-M3-DUPLICATION, R12-NZONE-LEARNER, R12-OWNER-CIRCULATION-PLANNING, R12-OWNER-DISINFECTION-CYCLE, R12-OWNER-EMITTER-CONDUCTANCE, R12-OWNER-POWER-SWITCH-ON-STOP, R12-OWNER-PROCESS-FLOW-CARD, R12-P3-REPLAN, R12-SEAM-actuation-feedback, R12-SEAM-actuation-lifecycle, R12-SEAM-actuation-release-F, R12-SEAM-card-visual-F, R12-SEAM-config-flow-input, R12-SEAM-inputs-freshness-F, R12-SEAM-money-tariff-F, R12-SEAM-solver-objective, R12-SEAM-structure-counters-F, R12-SEAM-test-barriers, R12-SEAM-test-gates-F, R12-TEXT-tools-stable
+Ready next (after-edges satisfied; nothing open constrains them): R12-EVAL-COVERAGE, R12-EVAL-COVERAGE-READ, R12-EVAL-REGRET-INSTALLS-F, R12-GOV-inherited-red, R12-GOV-ledger-tools, R12-GOV-merge-classes, R12-GOV-selftest-policy, R12-MOVE-M2-SOLVE-PIPELINE, R12-MOVE-M3-DUPLICATION, R12-MOVE-M5-CARD-SPLIT, R12-NZONE-LEARNER, R12-OWNER-CIRCULATION-PLANNING, R12-OWNER-DISINFECTION-CYCLE, R12-OWNER-EMITTER-CONDUCTANCE, R12-OWNER-POWER-SWITCH-ON-STOP, R12-P3-REPLAN, R12-SEAM-actuation-feedback, R12-SEAM-actuation-lifecycle, R12-SEAM-actuation-release-F, R12-SEAM-config-flow-input, R12-SEAM-inputs-freshness-F, R12-SEAM-money-tariff-F, R12-SEAM-solver-objective, R12-SEAM-structure-counters-F, R12-SEAM-test-barriers, R12-SEAM-test-gates-F, R12-TEXT-tools-stable
 
 ## Resume steps
 
