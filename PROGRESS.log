@@ -23,3 +23,4 @@
 1798207221 HB alive
 1798207828 HB alive
 1798208143 HB DONE head 3a502952b83f7215fb96ee33d5c8cb6eb4febf8e on handoff/r12-owner-disinfection-cycle, body 923aee58 on handoff-body/. All three items built, note A included. One stall rule (a climb is more than 1 degree above the lowest reading, within the hour) replaces the new-peak rule. Whole scope, goldens, prepr green; stress.py and harness_headers.py left to CI; red history not read here
+1798208147 DONE finished
