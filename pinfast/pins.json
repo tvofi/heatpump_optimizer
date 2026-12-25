@@ -29,6 +29,11 @@
     "old": "            if start + int(i) not in unreachable:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=6."
   },
+  "custom_components/heatpump_optimizer/disinfection.py:DisinfectionSwitch.recover GUARD_OFF d4f36218": {
+    "killed_by": "tests/features_dhw.py",
+    "old": "            if self._readings[entity_id][0] and entity_id not in self.owned:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=9."
+  },
   "custom_components/heatpump_optimizer/drift.py:not_ahead BOOLOP aa37dfd4": {
     "killed_by": "tests/guard_pins.py",
     "old": "    return now if stamp is not None and utc_elapsed_seconds(now, stamp) < 0.0 else stamp",
