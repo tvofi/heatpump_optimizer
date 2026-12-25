@@ -6898,7 +6898,8 @@
     "2026-12-25, product, round 12, before zone groups are released to users: a combi store with one SMALL group fed straight from the store gets main\u2019s hot-water plan because of the piping condition; on mild days that misses 49 to 83 K*h that the new plan would serve, in winter the new plan makes the direct group too warm. The rule should follow the share of the store\u2019s draw that goes direct, not its mere presence (rows with fixer D2).",
     "2026-12-25, corrects the small-direct-group carry above: no rule on the share of the direct draw either (the design reviewer finds that no switching point follows from physics). Both plans are judged by the solver\u2019s one objective, hot water and rooms over and under their limits with the product\u2019s own weights, and the better one ships; the piping condition then goes.",
     "Close #3796 (from the #4923 carry audit): both named instances are built; read the N-uncleared-issue enumerator (held count 10) and cite it or fix what it names.",
-    "Classify the 29 sites of n_solve_recompute.py and close #3794 with the count and controls (from the #4923 carry audit)."
+    "Classify the 29 sites of n_solve_recompute.py and close #3794 with the count and controls (from the #4923 carry audit).",
+    "From the #4923 D1 groups, which closed: this group now owns the class issues #3783, #3749 and #3774 (with #3796): read each class enumerator on the merged tree and close the issue with the count and controls, or fix what it names."
    ],
    "wave": 12,
    "resume": {
