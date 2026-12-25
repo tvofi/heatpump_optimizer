@@ -1,3 +1,4 @@
 1798174543 INIT r12-ciproxy-cardbatch-55090a6e-entities
 1798174555 HB alive
 1798174555 CKPT INIT: set-up started snapshot 16fc0ec54f4e
+1798174970 CKPT tests/features_surface.py and tests/entities.py started detached snapshot aea3a9553941
