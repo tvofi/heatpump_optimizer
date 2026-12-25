@@ -1,0 +1,136 @@
+
+=== Feature modules: the actuation seam ===
+
+-- Batch D: what the arbiter reads back, holds and returns
+  ok   a step's power is read on the band its plan was solved on, an experiment's or an unstamped one's on the house's, else the model's
+  ok   the water's temperature is the first usable reading in their order, without the one a return target skips; none is none
+  ok   the flow in force is read off the coordinator's own inputs and its own record
+  ok   a write the pump does not hold is sent again at once, and warned about from the second time in a row on
+  ok   a switch is written once its restore is armed, with what it read kept for the return; until then it waits and nothing is kept
+  ok   every value of the pump's own is given back in turn, and one it does not take stays owed with those after it
+  ok   the night registers get their own values back where the silent windows were cleared, and only what was kept
+  ok   a step's writers run once, once more where their step ended meanwhile, and stop at a released entry; what is owed or late is told
+  ok   the pump is handed back on the row of no duty, without a cycle's hold and without the two values it has of its own
+  ok   a hand-back is done once the pump took the row and its own values, and forgets the row then only
+
+-- R11-OWNER-COOLING-AUTORETURN: a cooling mode returned to heating with no cooling circuit
+Pump duty: the pump's mode reads Cooling on an install with no cooling circuit; writing heat
+  ok   cooling return: the cycle's read writes Heating, its signals read Heating, then the boost's switch-on lands
+Pump duty: the pump's mode reads Cooling while asked for heat; leaving it alone
+  ok   cooling return: null control: the option off writes no mode and no switch-on, and raises the cooling repair
+Pump duty: the pump's mode reads Cooling on an install with no cooling circuit; writing heat
+  ok   cooling return: the supply gate alone writes Heating, then the switch-on
+Pump duty: the pump's mode reads Cooling while asked for heat; leaving it alone
+  ok   cooling return: null control: the gate alone with the option off writes nothing
+Pump duty: the pump's mode reads Cooling on an install with no cooling circuit; writing heat
+  ok   cooling return, lagged: one select call and no switch-on at the cycle, the ON at the next tick
+Pump duty: the pump's mode reads Cooling on an install with no cooling circuit; writing heat
+  ok   cooling return, lagged: null control: the select still Cooling, the tick writes nothing and raises the kept-cooling repair; Heating then clears it and the ON lands
+Pump duty: the pump's mode reads Cooling on an install with no cooling circuit; writing heat
+  ok   cooling return: an unavailable select after a write raises no kept-cooling repair
+Pump duty: the pump's mode reads Cooling on an install with no cooling circuit; writing heat
+  ok   cooling return: null control: the select still Cooling raises it
+Pump duty: the pump's mode reads Cooling and hot water on an install with no cooling circuit; writing HEATDHW
+  ok   cooling return: Cooling + DHW returns to Heating + DHW
+Pump duty: the pump's mode reads Cooling and hot water on an install with no cooling circuit; writing heat
+  ok   cooling return: Cooling + DHW returns to Heating where the select offers no Heating + DHW
+Pump duty: the pump's mode reads Cooling on an install with no cooling circuit; writing HEATDHW
+  ok   cooling return: Cooling returns to Heating + DHW where the select offers no Heating
+  ok   cooling return: a select offering no heating mode is written nothing and starts no cadence
+Pump duty: the pump's mode reads Cooling on an install with no cooling circuit; writing heat
+  ok   cooling return guard: null control: a live Cooling select is written Heating
+  ok   cooling return guard: optimizer Off: no write
+  ok   cooling return guard: the select unavailable over the cycle's last good Cooling: no write
+Pump duty: the pump's mode reads Cooling on an install with no cooling circuit; writing heat
+  ok   cooling return guard: null control: the same last good Cooling with the select readable: the write
+  ok   cooling return guard: a sensor mode slot reading Cooling + DHW: no write
+  ok   cooling return guard: a select reading Heating: no write
+  ok   cooling return guard: the entry released: no write
+binary_sensor.pump_fault has reported a fault since 2026-01-10T05:49:00+00:00: the optimizer stops actuating the pump until it clears
+Pump duty: the pump's mode reads Cooling on an install with no cooling circuit; writing heat
+  ok   cooling return guard: the fault on for 11 minutes: no mode and no switch-on at the cycle or the tick, only pump_fault_hold raised
+  ok   cooling return guard: the fault cleared: the next tick writes Heating, then the switch-on
+Pump duty: the pump's mode reads Cooling on an install with no cooling circuit; writing heat
+  ok   cooling return guard: null control: the alarm reading off: Heating, then the switch-on, at the cycle
+Pump duty: the pump's mode reads Cooling on an install with no cooling circuit; writing heat
+Pump duty: the pump's mode reads Cooling on an install with no cooling circuit; writing heat
+Pump duty: the pump's mode reads Cooling on an install with no cooling circuit; writing heat
+  ok   cooling return cadence: one write inside RETRY_MINUTES, a second once it has passed, and leaving cooling lets the next episode write at once
+Writing Heating to select.hp_mode failed: refused
+  ok   pump_mode.write_mode: a refused select call answers False
+  ok   pump_mode.write_mode: a mode the select does not offer answers False and calls nothing
+  ok   pump_mode.write_mode: null control: a call the select takes answers True
+
+-- R11-D12-cooling-writers: the space circuit's writers leave the user's cooling season alone
+  ok   every row of the matrix: the space writers write outside cooling and not in it (mode Cool and Cool + DHW), the null control rows (Heating, Auto, unmapped) unchanged
+  ok   the cooling hand-back: each armed space writer restored once to its baseline, the supply switch untouched, nothing at the next cooling pass, the writers back in heating
+  ok   the circulation restore returns each pump to the state it read before the first write (a pump the user had off stays off); a legacy baseline-less record still restores on
+binary_sensor.fault has reported a fault since 2026-07-10T11:49:00+00:00: the optimizer stops actuating the pump until it clears
+  ok   the cooling hand-back is held while the fault hold latches, and lands once it clears
+  ok   every off-restore key has its cooling disposition, the space circuit's four handed back
+
+-- R10-DRAW-MAP-EVIDENCE part B: the power-response sweep and the ceiling evidence
+  ok   the sweep's levels are the band's five fractions in run order, low first; a band with no minimum drops the level the plan books as off; a fixed-speed band is one level
+  ok   no press but the sweep button's arms a sweep: over 16 arms without its levels the kind is the fit, the probe or none; with them it is the sweep, on a house converged or not, and its reason is the upper cost bound, every level at the band top (5 x 0.5 h x 4.0 kW)
+  ok   a sweep is refused, with the reason, where the install has no metered flow set-point, and where the band holds fewer than two levels (one refuses, two arm)
+  ok   [CE] 2: an unconverged house whose pump's top is unlearned arms the probe first, with the reason; only unlearned, capable and clock-allowed moves -- with no probe install (null), a learned top, or the probe's clock waiting, the fit arms as before, naming the probe's wait where there is one
+  ok   r14: twelve sweep-only samples learn a top and leave the probe's clock unset, so a sweep sample never postpones a probe (four sweep samples a day old still arm it, four probe samples a day old do not); the lapse runs from the newest sample of either source; and an overdraw clears both sources alike
+  ok   the ceiling row's source: a sweep's is a third cell, a probe's row keeps its two (a store with no sweep is unchanged); a two-cell row reads the probe's, an unknown source is dropped alone, and store.DOMAINS declares the cell
+  ok   what the button says: the armed result names the kind and why (the probe first, the fit beside the probe's wait, the sweep with its cost bound); an install that cannot probe arms the fit and its result is the object it was (null)
+  ok   a sweep arms on the probe's branch: no slab identifiability gate, no slab pair, and a two-zone plant kept for the comfort prediction
+  ok   the sweep's comfort bound, both sides: on the leaky house at -5 degC five levels at the band top fit 0.8 K but five with no heat do not, so four run (r12's zero lower bound); on the tight house five with no heat fit but five at the top do not, so three run; the heavy house runs five
+  ok   the count never exceeds the levels on offer, and under two it is None: the wee house fits none, and no house fits a sweep of one
+  ok   a two-zone plant is predicted on its own model under the two-zone headroom
+  ok   the cheap night cycles from now: twelve from 23:00 on a flat horizon or with none, three from 03:30; a dear quarter in the third half hour leaves two, and counted from the fourth it leaves the nine after it; a horizon that ends leaves the cycles it covers whole
+  ok   the sweep's start gate: two levels must fit the cheap night hours left once the settle and the cycle after it are over (02:30 starts, 03:00 does not); a dear quarter in the second level's half hour defers, one during the settle or in the third level's does not
+  ok   the sweep's hold on the water: armed or settling, a band of 8 K passes and one under it names the band, not the water (D6-s11-10); with no band read it says so; once the levels run, and for any other kind, nothing is held and the band is not even read
+  ok   a sweep night on a flat price (owner ruling S1): it settles an hour on the plan, commands its five levels for one cycle each in run order, then hands back to the plan; it fits and adopts nothing, never sets the fit's last run or the probe's clock, and its outcome counts the levels held
+  ok   null: the same flat night arms a probe that never starts (only the probe refuses a flat price)
+  ok   [CE] 2's precondition: a probe-first arm that cannot learn the top hands the next press to the fit -- on a flat price the armed probe stands down at its first night cycle, where no two-cycle step fits it aborts as before -- and the next press runs the fit; null, a spread price on the heavy house runs the probe itself
+  ok   [CE] 2's precondition, the arm: a missed probe skips the probe-first arm only while the fit may arm; a fit armed since clears it, and with the fit waiting or the house converged the probe arms on its clock as before
+  ok   a press after the fit armed tries the probe first again (the miss is cleared by the fit's arm, not by time)
+  ok   an armed sweep on too narrow a band stays armed and publishes the reason as its hold; once the band opens it starts and the hold clears
+  ok   an armed sweep's hold is the cycle's own: a cycle nothing stood down clears an earlier hold while the hour is wrong, and at 03:00 names the short night; so does an armed probe's and fit's (R11-RECUT-sysid); null, a cycle that stands the probe down again holds it with that cycle's reason; a probe waits at 03:00 too, since one cheap cycle is left after its settle and it needs two (D6-s1-88's probe window)
+  ok   r15: the band is read through the settle, to the cycle that maps the levels; collapsed there, the sweep ends with the reason and commands nothing; collapsed only once the levels run (the water has warmed under a held floor), it runs on
+  ok   r15: the levels are cut to the cheap night cycles left after the settle: armed at 02:00 three levels run (03:30 to 05:00), those first in run order since none holds a row; armed at 02:30 two do
+  ok   after the settle a sweep with under two cheap cycles left, or one no two levels of which fit the comfort bound, aborts with its own reason
+  ok   at a level boundary the hour and the price are read again: a price past the cutoff before the third level ends the sweep with two held, a price gone unread before the fourth with three, and an hour outside the night window ends it too; nothing is aborted and the levels held are counted
+  ok   a sweep's level index is clamped at both ends of its run: a pass at or minutes into the step, before the first boundary, holds the first level (not the last), and a tick landing a cycle or more past the last level holds the last one, still running, rather than indexing past the levels
+  ok   the first level runs on the start's own judgement: a price that turned dear by its command still holds it, and the second boundary ends the sweep with one
+  ok   successive presses complete the set: of three levels the night admits, the three holding the fewest rows at the arm run (2.5, 1.75 and 3.25 kW; the bottom and the top, with 2 and 3 rows, wait), still in run order
+  ok   a probe's outcome is worded as before, and its step power is not the sweep's to set
+  ok   the experiment's action has one owner: the plan's action with the command, its normalised power, the supply it books, the experiment's mode, its kind, and the experiment as both channels' reason; a zero command books the supply off and a zero band top does not divide by zero
+  ok   pass_origin maps the sweep kind to the sweep origin, whatever duty the pass served; draw_range's routing reads the same word
+Traceback (most recent call last):
+  File "<REPO>/tests/features_actuation.py", line 1483, in <module>
+    _sw_held, _sw_held_floors, _sw_held_c, _sw_held_p = _sw_hold({"kind": "power_sweep"})
+                                                        ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<REPO>/tests/features_actuation.py", line 1478, in _sw_hold
+    written.append(sorted({pump.minute(_SW_T0 + timedelta(minutes=minutes * i + m)) for m in range(minutes)}))
+                           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<REPO>/tests/features_actuation.py", line 1456, in minute
+    _mr_aio.run(_mr_pa._arbitrate(c, self.held, c.arbiter_inputs(), "control", now))
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "<REPO>/custom_components/heatpump_optimizer/pump_arbiter.py", line 1859, in _arbitrate
+    await _command(coord, inp, desired(coord, inp, served, now, frost=held.frost_holding), now)
+                               ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<REPO>/custom_components/heatpump_optimizer/pump_arbiter.py", line 1159, in desired
+    dhw = _dhw_write(inp)
+  File "<REPO>/custom_components/heatpump_optimizer/pump_arbiter.py", line 1110, in _dhw_write
+    return None if _grid(inp, "dhw_setpoint") is None else _dhw_target(inp)
+                                                           ~~~~~~~~~~~^^^^^
+  File "<REPO>/custom_components/heatpump_optimizer/pump_arbiter.py", line 1120, in _dhw_target
+    return dhw_step_target_c(inp.params, cycle, _grid(inp, "dhw_setpoint"))
+  File "<REPO>/custom_components/heatpump_optimizer/thermal_model.py", line 1941, in dhw_step_target_c
+    (max(params.dhw_setpoint, params.dhw_everyday_max_c), params.dhw_everyday_max_c) if target is None
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'types.SimpleNamespace' object has no attribute 'dhw_everyday_max_c'
