@@ -48,3 +48,5 @@
 02:02:24 KILLED custom_components/heatpump_optimizer/fd_gradient.py:43 RETURN_DEL by tests/guard_pins.py (9s): R11-D3-PINS-solver the cheapest end with its starts priced ships; R11-D3-PINS-solver both solve paths commit every end
 02:03:01 unchanged tests/config_flow_steps.py: rc=0 failed=0 25s
 02:03:01 KILLED custom_components/heatpump_optimizer/config_flow.py:785 CMP_BOUND by tests/config_flow_steps.py (27s): a step-0 field widens to exactly the value; float noise below a grid point widens to that point (D14-s1-01)
+02:05:07 tests/features_model.py: this box's own unchanged run is needed for custom_components/heatpump_optimizer/coordinator.py:1269 GUARD_OFF
+02:05:42 KILLED custom_components/heatpump_optimizer/sysid.py:1732 CLAMP_DROP by tests/features_actuation.py (66s): a sweep's level index is clamped at both ends of its run: a pass at or minutes into the step, before the first boundary, holds the first level (not the last), a
