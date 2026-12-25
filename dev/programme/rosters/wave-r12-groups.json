@@ -6877,7 +6877,8 @@
     "From R12-NZONE-LEARNER (needs no emitter design): D3-s1-01 (high), sent there by R12-SEAM-test-barriers for part 2 and not built.",
     "Carried from the roster carries of the groups batch C landed (#4919, main 2140b12f) and of #4862: check each against main and build what is unbuilt: R12-SEAM-money-settlement (9), R12-SEAM-solver-dhw-legs (10), R12-NZONE-PHYSICS (2), R12-SEAM-learners-sysid-F (4), R12-SEAM-modes-F (4), R12-SEAM-cycle-lifecycle (1), R12-MOVE-M1-INPUT-BOUNDARY (2). Read them on those rows of the roster. Also D14-s1-03 (cycle-lifecycle, not built: only its register row is on origin, with no text).",
     "Open note of the cycle-mean-draw review (bbcb9d6fb2): _fold_measured_cop and cycle_elec_kwh still use one reading a cycle.",
-    "Open note of the cycle-mean-draw review (bbcb9d6fb2): the sensor-gap advisor subtracts a mean peak from a reading peak (topology.py, peak_miss_sek)."
+    "Open note of the cycle-mean-draw review (bbcb9d6fb2): the sensor-gap advisor subtracts a mean peak from a reading peak (topology.py, peak_miss_sek).",
+    "From the R12-P3-REPLAN placement check: D12-s3-03, D1-s2-75, D1-s3-09, D1-s3-80, D16-s1-03, D16-s1-04 (plan: R12-SEAM-actuation-step) and D14-s3-04 (plan: R12-SEAM-learners-admission-F) are accepted register findings named in no roster row: verify each against main, build or dismiss with the measurement."
    ],
    "wave": 12,
    "resume": {
@@ -7196,7 +7197,7 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "not-started",
+    "stage": "done",
     "branch": null,
     "commit": null,
     "last_step": null,
@@ -12845,7 +12846,8 @@
    "model": "opus",
    "source": "user",
    "after": [
-    "R12-LEDGERED-SURVIVORS"
+    "R12-LEDGERED-SURVIVORS",
+    "R12-OWNER-BATCH-BUILDER"
    ],
    "files": [
     "dev/governance/roles/standing-merge.md",
@@ -12950,6 +12952,28 @@
    "resume": {
     "stage": "design",
     "note": "Queued 2026-12-25: design-r13-per-room."
+   }
+  },
+  {
+   "group": "R12-OWNER-BATCH-BUILDER",
+   "lane": "C",
+   "source": "user",
+   "size": "M",
+   "kind": "feature",
+   "severity": "high",
+   "wave": 12,
+   "after": [],
+   "issues": [],
+   "fixes": [],
+   "findings": [],
+   "files": [
+    "tools/audit/seat/batch_build.py",
+    "tools/audit/seat/instruments/batch_build.py.md",
+    "tools/audit/seat/INSTRUMENTS.md"
+   ],
+   "brief": "OWNER order (tvofi, 2026-12-25 ~11:55Z): where building a batch takes no judgement, a tracked mechanical tool does it. Lane C, exempt from the instrument freeze. Tool tools/audit/seat/batch_build.py with --self-test, instrument page and INSTRUMENTS.md line. plan: reads the roster and the verdict refs; takes every head with a merge verdict that is not in main and not in another batch (by ancestry), orders members by after edges and real containment, tries the merges with merge-tree and this repository's drivers, proposes the largest batch that joins without a conflict, plus what each left-out member collides with (file, other member) or waits for. build: one merge commit per member with its sha and verdict in the message; stops at the first conflict and names it; never resolves one, hands the seat a short packet (both sides' hunks, both verdicts) and resumes after the seat's commit. check: every member an ancestor of the head, every verdict line read, repair commits listed separately as needing review, budgets and ledger rows of the join, the scripts the files reach and their box list, one real start of Home Assistant as an ordered job, the body's member table. Reuse batch_tree_check.py (5ca0af74), the join findings of batches B, C, D, D1 and tools, whole.py's box list; no copy of a rule another tool owns. Proof: replay on the member lists of batches B, C, D1 and tools: the same members and the conflicts that were met, a planted unreviewed member refused; null: one member alone.",
+   "resume": {
+    "stage": "not-started"
    }
   }
  ]
