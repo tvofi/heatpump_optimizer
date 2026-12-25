@@ -34,7 +34,7 @@ KNOWN_OPEN = {"04zz1_dup_wrapsplit_uncharged", "55_footprint_boolop_control", "5
               "60_layer_climb", "61_params_more_bag", "62_card_empty_if", "63_footprint_stored_coordinator",
               "64_literal_index_self", "65_reach_static_wrap",
               "66_dead_member_any_label", "67_dup_value_twice", "68_footprint_nested_def", "69_footprint_star_args",
-              "70_footprint_init_logic"}
+              "70_footprint_init_logic", "71_dup_label_unpacked"}
 
 
 VARIANTS = {
@@ -42,6 +42,9 @@ VARIANTS = {
     "56c_dup_cast": ("56_dup_annotate_locals", "cast", "the value as cast(T, e)"),
     "56d_dup_cast_name": ("56_dup_annotate_locals", "cast-name", "the value as cast('T', e)"),
     "56e_dup_assert_type": ("56_dup_annotate_locals", "assert", "the value as assert_type(e, T)"),
+    "56f_dup_cast_alias": ("56_dup_annotate_locals", "alias", "as_: Any = cast"),
+    "56g_dup_cast_reexport": ("56_dup_annotate_locals", "reexport", "cast as another module's as_"),
+    "56h_dup_newtype": ("56_dup_annotate_locals", "newtype", "a NewType's call"),
     "57b_footprint_instance_wrap": ("57_footprint_static_wrap", "instance", "an instance method, off a throwaway instance"),
     "57c_footprint_classmethod_wrap": ("57_footprint_static_wrap", "class", "a class method"),
     "57d_footprint_bare_wrap": ("57_footprint_static_wrap", "bare", "no decorator, read off the class"),
@@ -58,6 +61,7 @@ VARIANTS = {
     "68_footprint_nested_def": ("57_footprint_static_wrap", "closure", "a def in a def, returned to its name"),
     "69_footprint_star_args": ("57_footprint_static_wrap", "star", "the parameter taken from *held"),
     "70_footprint_init_logic": ("63_footprint_stored_coordinator", "init", "the body in the constructor"),
+    "71_dup_label_unpacked": ("56_dup_annotate_locals", "unpacked", "(as_,) = (cast,): a name has no last spelling"),
 }
 
 

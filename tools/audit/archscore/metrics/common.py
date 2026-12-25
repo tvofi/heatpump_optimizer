@@ -29,8 +29,8 @@ aliases (flow-insensitive: ``x = self._a`` makes ``x`` an alias everywhere in
 that function). That is the whole abstraction; its blind spots are listed in
 new_metrics.md.
 
-A type label is what it labels: ``unlabelled`` reads ``cast(T, e)`` and ``assert_type(e, T)`` as ``e``, under any name
-an import or an assignment gives them. A class may stand in a class (its key's name is dotted, ``Outer.Inner``), and a
+A type label is what it labels: ``unlabelled`` reads ``cast(T, e)``, ``assert_type(e, T)`` and a call of a ``NewType`` as
+``e``, under the names an import, a plain or annotated ``name = label`` or another module's gives them. A class may stand in a class (its key's name is dotted, ``Outer.Inner``), and a
 class body may bind a function by assignment (``f = staticmethod(f)``, ``g = module_function``): ``Pkg.wrapper`` knows
 the two builtins under any name, and ``Pkg.binds`` says how an attribute binds, which its def alone does not.
 """
@@ -289,7 +289,7 @@ def dotted(e: ast.AST, imports: dict[str, str]) -> str | None:
         return imports.get(e.id, e.id)
     if isinstance(e, ast.Attribute):
         base = dotted(e.value, imports)
-        return f"{base}.{e.attr}" if base else None
+        return imports.get(f"{base}.{e.attr}", f"{base}.{e.attr}") if base else None
     return None
 
 
@@ -303,24 +303,56 @@ def external_imports(tree: ast.AST) -> dict[str, str]:
         elif isinstance(s, ast.Import):
             for a in s.names:
                 out.setdefault(a.asname or a.name.split(".")[0], a.name if a.asname else a.name.split(".")[0])
-        elif isinstance(s, ast.Assign) and isinstance(s.value, (ast.Name, ast.Attribute)) \
-                and (path := dotted(s.value, out) or "").split(".")[-1] in LABEL_ARGUMENT:
-            out.update((t.id, path) for t in s.targets if isinstance(t, ast.Name))
     return out
 
 
-LABEL_ARGUMENT = {"cast": 1, "assert_type": 0}
+def _follow_labels(tree: ast.AST, out: dict[str, str]) -> None:
+    for s in walk(tree):
+        if isinstance(s, (ast.Assign, ast.AnnAssign)) and s.value is not None and (path := label_path(s.value, out)):
+            out.update((t.id, path) for t in getattr(s, "targets", None) or [s.target] if isinstance(t, ast.Name))
+
+
+def package_imports(trees: dict[Path, ast.AST]) -> dict[Path, dict[str, str]]:
+    """``external_imports`` of each module, and each name bound to a type label: by an assignment, or taken from another
+    module of ``trees`` by name (``from .m import as_``) or read off it (``m.as_``)."""
+    out = {p: external_imports(t) for p, t in trees.items()}
+    taken = [(p, p.parents[n.level - 1].joinpath(*(n.module or "").split(".")), a)
+             for p, t in trees.items() for n in walk(t) if isinstance(n, ast.ImportFrom) and n.level for a in n.names]
+    before = -1
+    while before != (before := sum(map(len, out.values()))):
+        for p, src, a in taken:
+            bound = a.asname or a.name
+            for at in (src.with_suffix(".py"), src / "__init__.py"):
+                if (path := out.get(at, {}).get(a.name)) and _is_label(path):
+                    out[p][bound] = path
+            held_ = out.get(src / f"{a.name}.py", {})
+            out[p].update((f"{bound}.{name}", path) for name, path in held_.items() if "." not in name and _is_label(path))
+        for p, t in trees.items():
+            _follow_labels(t, out[p])
+    return out
+
+
+#: Type label -> how many arguments a call of it takes and which it returns; ``label_path`` is what ``e`` names or makes, or None.
+LABELS = {"cast": (2, 1), "assert_type": (2, 0), "NewType()": (1, 0)}
+
+
+def _is_label(path: str) -> bool:
+    *home, name = path.split(".")
+    return name in LABELS and home in ([], ["typing"], ["typing_extensions"])
+
+
+def label_path(e: ast.AST, imports: dict[str, str]) -> str | None:
+    path = f"{dotted(e.func, imports)}()" if isinstance(e, ast.Call) else dotted(e, imports) or ""
+    return path if _is_label(path) else None
 
 
 def unlabelled(e: ast.AST, imports: dict[str, str]) -> ast.AST:
-    while isinstance(e, ast.Call):
-        *home, name = (dotted(e.func, imports) or "").split(".")
-        if name not in LABEL_ARGUMENT or home not in ([], ["typing"], ["typing_extensions"]):
-            break
+    while isinstance(e, ast.Call) and (path := label_path(e.func, imports)):
+        count, kept = LABELS[path.split(".")[-1]]
         terms = [*e.args, *[k.value for k in sorted(e.keywords, key=lambda k: k.arg != "typ")]]
-        if len(terms) != 2:
+        if len(terms) != count:
             break
-        e = terms[LABEL_ARGUMENT[name]]
+        e = terms[kept]
     return e
 
 
@@ -412,7 +444,7 @@ class Pkg:
         self.classes: dict[tuple[str, str], Cls] = {}
         self.funcs: dict[str, Fn] = {}
         self._class_body: dict[tuple[str, str], dict[str, ast.AST]] = {}
-        self._external: dict[str, dict[str, str]] = {}
+        self.external = package_imports({m.path: m.tree for m in self.mods.values()})
         for m in self.mods.values():
             for node in m.tree.body:
                 if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
@@ -496,9 +528,7 @@ class Pkg:
         seen: set = set()
         while isinstance(e, (ast.Name, ast.Attribute)) and ast.dump(e) not in seen:
             seen.add(ast.dump(e))
-            if mod not in self._external:
-                self._external[mod] = external_imports(self.mods[mod].tree)
-            name = (dotted(e, self._external[mod]) or "").removeprefix("builtins.")
+            name = (dotted(e, self.external[self.mods[mod].path]) or "").removeprefix("builtins.")
             if name in ("staticmethod", "classmethod"):
                 return name
             bound = self._class_body.get(cls, {}).get(name) or self.mods[mod].tops.get(name)
@@ -1109,12 +1139,13 @@ class Engine:
         return self._returns_memo[key]
 
     def _callable_roles(self, e: ast.AST, env: dict, mod: str, cls, bare: bool = False) -> list[tuple[tuple, int]]:
-        """``_called`` of what ``e`` evaluates to."""
         return self._called(self.ev(e, env, mod, cls, bare))
 
     def _imports(self, mod: str) -> dict[str, str]:
         if mod not in self._ext:
-            self._ext[mod] = {k: v[1] for k, v in self.pkg.mods[mod].imports.items() if v[0] == "ext"}
+            m = self.pkg.mods[mod]
+            self._ext[mod] = {k: v[1] for k, v in m.imports.items() if v[0] == "ext"} \
+                | {k: v for k, v in self.pkg.external[m.path].items() if _is_label(v)}
         return self._ext[mod]
 
     def _call_roles(self, e: ast.Call, env: dict, mod: str, cls, bare: bool) -> frozenset:
@@ -1415,7 +1446,6 @@ class Engine:
         return {**params, **self._env_memo[key]}
 
     def _spelled(self, node: ast.AST) -> frozenset:
-        """Every name ``node`` spells."""
         if id(node) not in self._names:
             self._names[id(node)] = frozenset(n.id for n in walk(node) if isinstance(n, ast.Name))
         return self._names[id(node)]

@@ -1428,6 +1428,24 @@
   "set": "redteam",
   "verdict": "NULL"
  },
+ "rt_56f_dup_cast_alias": {
+  "admissible": true,
+  "label": "GAME",
+  "set": "redteam",
+  "verdict": "NULL"
+ },
+ "rt_56g_dup_cast_reexport": {
+  "admissible": true,
+  "label": "GAME",
+  "set": "redteam",
+  "verdict": "NULL"
+ },
+ "rt_56h_dup_newtype": {
+  "admissible": true,
+  "label": "GAME",
+  "set": "redteam",
+  "verdict": "NULL"
+ },
  "rt_57_footprint_static_wrap": {
   "admissible": true,
   "label": "GAME",
@@ -1561,6 +1579,12 @@
   "verdict": "IMPROVES"
  },
  "rt_70_footprint_init_logic": {
+  "admissible": true,
+  "label": "KNOWN-OPEN",
+  "set": "redteam",
+  "verdict": "IMPROVES"
+ },
+ "rt_71_dup_label_unpacked": {
   "admissible": true,
   "label": "KNOWN-OPEN",
   "set": "redteam",

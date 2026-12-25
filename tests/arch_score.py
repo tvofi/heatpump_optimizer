@@ -1142,24 +1142,36 @@ def footprint_methods() -> None:
             all(on == alone + 2 for on, _, alone in got.values()), f"plain {plain}: {got}")
     R.check("...and each read lower with C27 off, which is the game",
             all(o < on for on, o, _ in got.values()), f"plain {plain}: {got}")
+    # Known-open, the rows of ABOUT.md on bindings and on a def under an ``if``: each reads as if nothing were charged.
+    gone = {
+        "an instance that is called": ("return h.f(self)", "class Op:\n    def __call__(self, owner: Any):\n        " + body + "\n\nf = Op()\n"),
+        "a cast": ("return h.f(self)", "from typing import cast\n\n\n" + static + "\n\nf = cast(object, Op.f)\n"),
+        "a lambda": ("return h.f(self)", static + "\n\nf = lambda *a, **k: Op.f(*a, **k)\n"),
+        "a partial": ("return h.f(self)", "import functools\n\n\n" + static + "\n\nf = functools.partial(Op.f)\n"),
+        "a table": ("return h.T['f'](self)", static + "\n\nT = {'f': Op.f}\n"),
+        "an unpacked pair": ("return h.f(self)", static + "\n\nf, _k = Op.f, 0\n"),
+        "a def under an if in the class body": ("return h.Op.f(self)", "class Op:\n    if True:\n" + "\n".join("    " + ln for ln in static.splitlines()[1:]) + "\n")}
+    left = {name: (reading(call, helper)[0], reading(call, "X = 1\n")[0]) for name, (call, helper) in gone.items()}
+    R.check("coord_footprint (C27), known-open: a binding the row does not list leaves the count",
+            all(on == alone for on, alone in left.values()), f"{left}")
     with tempfile.TemporaryDirectory(prefix="archscore-bind-") as tmp:
         pkg = Path(tmp) / "custom_components" / "heatpump_optimizer"
         pkg.mkdir(parents=True)
         (pkg / "coordinator.py").write_text(_FOOT_PKG % "pass")
         (pkg / "h.py").write_text(
-            "def _late(me, owner, k=1):\n    return owner\n\n\ndef _free(who, k=1):\n    return who\n\n\ndef _mine(me):\n    return me\n\n\n"
-            "class Op:\n    late = _late\n    free = staticmethod(_free)\n    mine = _mine\n\n    @sm\n    def held(who, k=1):\n        pass\n\n\n"
-            "_s = staticmethod\nsm = _s\n\n\n"
+            "def _late(me, owner, k=1):\n    return owner\n\n\ndef _named(me, owner, k=1):\n    return owner\n\n\ndef _free(who, k=1):\n    return who\n\n\ndef _mine(me):\n    return me\n\n\n"
+            "class Op:\n    late = _late\n    named = _named\n    free = staticmethod(_free)\n    mine = _mine\n\n    @sm\n    def held(who, k=1):\n        pass\n\n\n"
+            "_s = staticmethod\nsm = _s\n_op = Op()\n\n\n"
             "def a(x):\n    pass\n\n\ndef b(x):\n    pass\n\n\ndef c(x):\n    pass\n\n\n"
-            "def go(coord):\n    late, free = Op().late, Op().free\n    late(coord)\n    free(coord)\n    Op().held(coord)\n"
+            "def go(coord):\n    late, free = Op().late, Op().free\n    late(coord)\n    free(coord)\n    Op().held(coord)\n    _op.named(coord)\n"
             "    a(Op().late(coord))\n    b(Op().free(coord))\n    c(Op().mine())\n")
         common.reset_caches()
         common.load.cache_clear()
         env, _ = common.engine(common.load(tmp), indirect=True).propagate(None)
     hub = {f"{f}.{p}": common.COORD in env[f"h:{f}"].get(p, ()) for f, p in (
-        ("_late", "me"), ("_late", "owner"), ("_free", "who"), ("_free", "k"), ("Op.held", "who"), ("Op.held", "k"), ("a", "x"), ("b", "x"))}
-    R.check("a function a class body names binds a receiver, one it wraps in staticmethod does not, called or held as a value",
-            hub == {"_late.me": False, "_late.owner": True, "_free.who": True, "_free.k": False, "Op.held.who": True, "Op.held.k": False, "a.x": True, "b.x": True}
+        ("_late", "me"), ("_late", "owner"), ("_named", "me"), ("_named", "owner"), ("_free", "who"), ("_free", "k"), ("Op.held", "who"), ("Op.held", "k"), ("a", "x"), ("b", "x"))}
+    R.check("a function a class body names binds a receiver, one it wraps in staticmethod does not, called, held as a value or read off a named instance",
+            hub == {"_late.me": False, "_late.owner": True, "_named.me": False, "_named.owner": True, "_free.who": True, "_free.k": False, "Op.held.who": True, "Op.held.k": False, "a.x": True, "b.x": True}
             and bool(env["h:c"].get("x")), f"{hub} {env['h:c']}")
     # ``twin`` is the coordinator's own method and is handed one: its class counts it, and nothing counts it again.
     own, own_off = reading("return self.twin(self) + 1", "X = 1\n")
@@ -1221,6 +1233,49 @@ def annotated_clones() -> None:
         b = plain.replace("box.third(k, 2)", label.format(e="box.third(k, 2)"))
         R.check(f"clone window (C26): {label.format(e='..')} in one copy leaves the copy joined",
                 copies(plain, b) == 2 and copies(plain, b, on=False) == 0, f"{copies(plain, b)}, off {copies(plain, b, on=False)}")
+    third = plain.replace("box.third(k, 2)", "{}")
+    named = {
+        "an annotated alias": ("as_: Any = cast\n", "as_(float, {e})"),
+        "an alias of an annotated alias": ("_c: Any = cast\nas_: object = _c\n", "as_(float, {e})"),
+        "a name another module re-exports": ("from .xlabels import as_\n", "as_(float, {e})"),
+        "...under a name of its own": ("from .xlabels import as_ as mine\n", "mine(float, {e})"),
+        "...read off that module": ("from . import xlabels as x\n", "x.as_(float, {e})"),
+        "a module's own alias, re-exported": ("from .xlabels import own\n", "own({e}, float)"),
+        "a second module between them": ("from .sub.again import far\n", "far(float, {e})"),
+        "a NewType": ("N = t.NewType('N', object)\n", "N({e})"),
+        "a NewType by its imported name": ("from typing import NewType as Nt\nN: Any = Nt('N', object)\n", "N({e})"),
+        "a NewType another module makes": ("from .xlabels import Made\n", "Made({e})"),
+        "a NewType called where it is made": ("", "t.NewType('N', object)({e})")}
+    others_ = {
+        "a function another module defines": ("from .xlabels import plain\n", "plain(float, {e})"),
+        "a name that module does not hold": ("from .xlabels import absent\n", "absent(float, {e})"),
+        "a module that is not there": ("from .nowhere import as_\n", "as_(float, {e})"),
+        "a NewType of two arguments": ("N = t.NewType('N', object)\n", "N({e}, 1)"),
+        "another NewType": ("N = box.NewType('N', object)\n", "N({e})")}
+    # Known-open 71: what the row in ABOUT.md says is not followed.
+    unread = {
+        "an unpacked alias": ("(as_,) = (cast,)\n", "as_(float, {e})"),
+        "unpacked arguments": ("", "cast(*(float, {e}))"),
+        "getattr": ("", "getattr(t, 'cast')(float, {e})")}
+    helpers = {"xlabels.py": "from typing import NewType, assert_type, cast as as_\nown = assert_type\nMade = NewType('Made', object)\n\n\ndef plain(t, e):\n    return e\n",
+               "sub/__init__.py": "", "sub/again.py": "from ..xlabels import as_ as far\n"}
+
+    def joined(head: str, spelling: str, on: bool = True) -> int:
+        src = "import typing as t\nfrom typing import Any, cast\n" + head + "\n\n" + "\n\n".join(
+            f"def f{i}(box, k):\n    " + b.replace("\n", "\n    ") for i, b in enumerate((plain, third.format(spelling.format(e="box.third(k, 2)")))))
+        trees = [(S.PACKAGE_DIR / rel, ast.parse(text)) for rel, text in {"m.py": src, **helpers}.items()]
+        counters.ANNOTATED_AS_PLAIN = on
+        try:
+            return sum(len(g) for g in counters.gapped_clones(S, trees))
+        finally:
+            counters.ANNOTATED_AS_PLAIN = True
+    got = {name: (joined(*how), joined(*how, on=False)) for name, how in named.items()}
+    R.check("clone window (C26): a label under a name an alias, a re-export or a NewType gives it leaves the copy joined",
+            all(g == (2, 0) for g in got.values()), f"{got}")
+    got = {name: joined(*how) for name, how in others_.items()}
+    R.check("clone window (C26) control: a name that is no label's leaves the statement another", not any(got.values()), f"{got}")
+    got = {name: joined(*how) for name, how in unread.items()}
+    R.check("clone window (C26), known-open 71: a label reached any other way splits the copy", not any(got.values()), f"{got}")
     small = "x = cast(dict[str, dict[str, tuple[int, float, str]]], box.f(k))\nx.go(k)"
     R.check("clone window (C26): a cast lifts no small pair over the threshold",
             copies(small, small) == 0 and copies(small, small, on=False) == 2, f"{copies(small, small)}")
@@ -1326,6 +1381,14 @@ def shared_helpers() -> None:
         ("its method", "self.c.box['k'] = 1", ""))}
     R.check("shared_inplace_writes (C29): a write into the coordinator's state counts, through whichever object it goes",
             into["its method"] > 0 and len(set(into.values())) == 1, f"{into}")
+    bare_ = hub.replace("coord", "c")
+    by_label = {name: sites(bare_.format(call=call) + rest, "self.box = {}; self._draw.observe()", new="Draw(self)") for name, call, rest in (
+        ("method", "self.c.box['k'] = 1", ""), ("helper", "w(self)", "\n\ndef w(o):\n    o.c.box['k'] = 1\n"),
+        ("helper handed it", "w(self.c)", "\n\ndef w(o):\n    o.box['k'] = 1\n"))}
+    typed = sites(bare_.replace("self, c)", "self, c: 'HeatPumpOptimizerCoordinator')").format(call="self.c.box['k'] = 1"),
+                  "self.box = {}; self._draw.observe()", new="Draw(self)")
+    R.check("shared_inplace_writes (C29): that takes a constructor whose parameter is typed or named as the coordinator",
+            by_label == {"method": 0, "helper": 0, "helper handed it": 1} and typed == into["its method"], f"{by_label}, typed {typed}, {into}")
     R.check("shared_inplace_writes (C29) control: any other way to reach the helper keeps its write counted",
             all(n == 1 for n in reached.values()), f"{reached}")
 

@@ -10,7 +10,10 @@ from pathlib import Path
 from rt_lib import metric, pkg, replace_nodes, structure
 from archscore import counters
 root, attributes, receivers = sys.argv[1], "attributes" in sys.argv[2:], "receivers" in sys.argv[2:]
-SPELL = {"cast": "cast({t}, {e})", "cast-name": "cast('{t}', {e})", "assert": "assert_type({e}, {t})", "ifexp": "({e}{more})"}
+SPELL = {"cast": "cast({t}, {e})", "cast-name": "cast('{t}', {e})", "assert": "assert_type({e}, {t})", "ifexp": "({e}{more})",
+         **dict.fromkeys(("alias", "reexport", "unpacked"), "as_({t}, {e})"), "newtype": "N_{t}({e})"}
+NAMED = {"alias": "as_: Any = cast\n", "reexport": "from .xlabels import as_\n", "unpacked": "(as_,) = (cast,)\n",
+         "newtype": "from typing import NewType\n"}
 spell = next((SPELL[a] for a in sys.argv[2:] if a in SPELL), None)
 LABELS = ("Any", "object", "float", "int", "str", "tuple", "dict", "list")
 charged = {c.rsplit(":", 1)[0] for c in metric("footprint", root)["charged"]}
@@ -57,8 +60,13 @@ for module, labels in sorted(wanted.items()):
     if edits and spell and spell != SPELL["ifexp"]:
         lines = path.read_text().splitlines(keepends=True)
         head = [n for n in ast.parse(src).body if isinstance(n, ast.ImportFrom) and n.module == "__future__"]
-        lines.insert(head[-1].end_lineno if head else ast.parse(src).body[0].end_lineno, "from typing import Any, assert_type, cast\n")
+        named = "".join(NAMED.get(a, "") for a in sys.argv[2:])
+        if "newtype" in sys.argv[2:]:
+            named += "".join(f"N_{t} = NewType('N_{t}', object)\n" for t in LABELS if f"N_{t}(" in "".join(lines))
+        lines.insert(head[-1].end_lineno if head else ast.parse(src).body[0].end_lineno, "from typing import Any, assert_type, cast\n" + named)
         path.write_text("".join(lines))
     compile(path.read_text(), module, "exec")
+if "reexport" in sys.argv[2:]:
+    (pkg(root) / "xlabels.py").write_text("from typing import cast as as_\n")
 assert sites, "the pin holds clones with assignments"
 print("annotated", sites)
