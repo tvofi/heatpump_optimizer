@@ -20,3 +20,4 @@
 1798177115 HB alive
 1798177431 CKPT ran tests/doc_claims.py rc=0 snapshot ba2e3fe9b403
 1798177535 CKPT ran tests/class_ratchet.py rc=0 snapshot 2f1aac09e540
+1798177635 CKPT ran tests/features_surface.py rc=0 snapshot a509b30f00fb
