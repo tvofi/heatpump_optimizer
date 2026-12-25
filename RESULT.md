@@ -7,7 +7,7 @@ tree=e1f1190ec4e6c3d5f3765ee6df28afd206274698
 
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features.py rc=0 (1633 s, logs/000.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_model.py rc=0 (193 s, logs/001.log)
-GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/entities.py: NOT RUN to its end yet: running for 24 min, last line: ok   the CI ratchet refuses a non-finite, mistyped or unknown budget row
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/entities.py: NOT RUN to its end yet: running for 27 min, last line: ok   the CI ratchet refuses a non-finite, mistyped or unknown budget row
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" node tests/md_tables.mjs: NOT RUN
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/cycle_lane.py: NOT RUN
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/manual_plan.py: NOT RUN
