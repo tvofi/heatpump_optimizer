@@ -9,7 +9,7 @@ Planned commands (rc or NOT RUN):
   throwaway-git-check rc=0 seconds=0
   ci-shards rc=0 seconds=0
   prepr-selftest rc=124 seconds=2400
-  doc-claims NOT RUN
+  doc-claims rc=0 seconds=415
   reach-root NOT RUN
 
 Not asked (orchestrator NOTE, comms, this round): tools/audit/seat/batch_build_selftest.py; governance step 'Refuse a self-test read set the committed table misses'; governance step 'Refuse a detached self-test whose status no step read'. Named here, not run.

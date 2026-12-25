@@ -3,3 +3,4 @@ throwaway-git-selftest rc=0 seconds=0
 throwaway-git-check rc=0 seconds=0
 ci-shards rc=0 seconds=0
 prepr-selftest rc=124 seconds=2400
+doc-claims rc=0 seconds=415
