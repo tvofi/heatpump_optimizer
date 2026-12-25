@@ -66,3 +66,4 @@
 04:16:55 KILLED custom_components/heatpump_optimizer/published_plan.py:164 RETURN_DEL by tests/typing_ruler.py (27s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 04:20:33 harmless comment under tests/features_model.py: LIVES 198s
 04:20:33 crash only custom_components/heatpump_optimizer/optimizer.py:996 BOOLOP under tests/features_model.py: TypeError AT THE MUTATED LINE, to be read: TypeError: object of type 'NoneType' has no len()
+04:29:57 KILLED custom_components/heatpump_optimizer/optimizer.py:1303 GUARD_OFF by tests/features_model.py (37s): two-floor held state: steady where one circuit is capped or idle
