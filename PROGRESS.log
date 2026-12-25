@@ -1,3 +1,4 @@
 1798178598 INIT r12-ciproxy-job-d12-combi-0b8e18b7-p4
 1798178605 CKPT setup: comms initialised, starting unshallow fetch snapshot 60f219b77596
 1798178616 HB alive
+1798178848 CKPT setup: harness checked out at 91d79c73, starting d12_no_worse combi run detached snapshot ea60543eb454
