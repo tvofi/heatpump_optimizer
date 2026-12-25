@@ -71,6 +71,8 @@ from plants import (  # the shared fixture plants, not local copies
     _BrSwap,
     _R9F13_NOW,
     _br_answer,
+    _br_at_noon,
+    _br_coord,
     _br_min,
     _br_probe,
     _br_start,
@@ -80,23 +82,6 @@ from plants import (  # the shared fixture plants, not local copies
 )
 
 _br_table = _br_tables(R)
-
-
-def _br_coord(name, extra=None, **fields):
-    coord = _r9f13_make(f"br_{name}", extra)[2]
-    for field, value in fields.items():
-        setattr(coord, field, value)
-    return coord
-
-
-def _br_at_noon(ask):
-    """``ask()`` with the clock at ``_R9F13_NOW``; a coroutine is run to its end."""
-    _fh_dt.freeze(_R9F13_NOW)
-    try:
-        got = ask()
-        return _asyncio.run(got) if _asyncio.iscoroutine(got) else got
-    finally:
-        _fh_dt.freeze(None)
 
 
 # The slab between two readings.
@@ -275,6 +260,248 @@ _br_table("a value far under the threshold keeps a weight over nothing, one far 
           lambda gap: (lambda w: "whole" if w == 1.0 else "half" if w == 0.5 else "over nothing" if 0.0 < w < 1e-20 else w)(
               float(_bd_tariff._logistic_weights(_br_np.array([gap]), 0.0, 1.0)[0])),
           ((-1e4,), "over nothing"), ((1e4,), "whole"), ((0.0,), "half"))
+
+R.section("Batch D: what one room reading may cut, and what keeps the pump on")
+
+from plants import _BrSwap, _R9F13_NOW, _br_at_noon  # noqa: E402
+
+from heatpump_optimizer import const as _bb_const  # noqa: E402
+from heatpump_optimizer import early_cutoff as _bb_cut  # noqa: E402
+
+_bb_ns = SimpleNamespace
+
+
+# The thermometer it listens to.
+def _bb_armed(*rooms, released=False):
+    """The thermometers listened to over the cycles, and those let go."""
+    heard, gone = [], []
+    held = _bb_cut.CutoffState()
+
+    def track(_hass, entities, _changed):
+        heard.extend(entities)
+        return lambda: gone.extend(entities)
+
+    async def cycles():
+        for room in rooms:
+            inp = _bb_ns(hass=None, entry_released=released, params=_bb_ns(), config={
+                _bb_const.CONF_INDOOR_TEMP_ENTITY: room, _bb_const.CONF_HEAT_PUMP_SWITCH_ENTITY: "switch.p"})
+            await _bb_cut.arm(held, lambda inp=inp: inp, None, lambda _drop: None, _R9F13_NOW, entry=None, spawn=None)
+
+    with _BrSwap(_bb_cut, async_track_state_change_event=track):
+        _br_at_noon(cycles)
+    return heard, gone
+
+
+_br_table("the cut-off listens to the room thermometer in force: another one is taken up and the old one let go, the same one stays",
+          _bb_armed, (("sensor.a", "sensor.a"), (["sensor.a"], [])), (("sensor.a", "sensor.b"), (["sensor.a", "sensor.b"], ["sensor.a"])),
+          (("sensor.a", None), (["sensor.a"], ["sensor.a"])))
+_br_table("the thermometer is the first group's own, and the indoor one where that group has none or there are no groups",
+          lambda *sensors: _bb_cut._thermometer(_bb_ns(params=_bb_ns(zone_groups=[_bb_ns(sensor_entity=s) for s in sensors])), _bb_ns(indoor_temp_entity="sensor.in")),
+          ((), "sensor.in"), (("sensor.a", "sensor.b"), "sensor.a"), ((None, "sensor.b"), "sensor.in"))
+
+
+# The temperature it cuts at.
+def _bb_defrost(ok, flag, tank=None):
+    with _BrSwap(_bb_cut, entry_reader=lambda *_args, **_kw: _bb_ns(read_bool=lambda _key: _bb_ns(ok=ok, flag=flag)), tank_reason=lambda _inp: tank):
+        return _bb_cut._plant_exempt(_bb_ns(hass=None, config={}))
+
+
+_br_table("a defrost keeps the pump on where its flag is up and usable; else a cold tank does, or nothing",
+          _bb_defrost, ((True, True, "tank_cold"), "defrost"), ((True, False), None), ((False, True), None), ((False, False), None), ((True, False, "tank_cold"), "tank_cold"))
+
+
+def _bb_aims(*targets):
+    """An optimizer configuration whose zone groups are held to ``targets``, °C."""
+    own = tuple(_bb_ns(get_comfort_temp=lambda _hour, when, target=target: target) for target in targets)
+    return _bb_ns(zones=own, get_comfort_temp=lambda _hour, when: 21.0)
+
+
+def _bb_limit(planned, targets=()):
+    """The temperature the pump is cut over, the plan ending the step at ``planned`` in the room and a degree more in the first group."""
+    plan = _bb_ns(room_temp_trajectory=[25.0, planned, 25.0], sensor_trajectory=lambda _two: [25.0, planned + 1.0, 25.0])
+    with _BrSwap(_bb_cut, zone_configs=lambda config: config.zones, plan_step_index=lambda *_args: 0):
+        return _bb_cut.threshold(_bb_ns(opt_config=_bb_aims(*targets), plan=plan), _R9F13_NOW)
+
+
+_br_table("the pump is cut half a degree over the target or the plan's end of the step, the higher, in the first group where there are groups",
+          _bb_limit, ((22.0,), 22.5), ((20.5,), 21.5), ((22.0, (21.0, 19.0)), 23.5), ((19.0, (21.0, 23.0)), 21.5))
+
+
+def _bb_cold(house, air, lower=10.0):
+    """Whether a cut over 21.5 °C would leave another zone cold, the groups held to 21 and 19 °C."""
+    targets = (21.0, 19.0) if house == "groups" else ()
+    with _BrSwap(_bb_cut, zone_configs=lambda config: config.zones), \
+            _BrSwap(_bb_cut.pump_schedule, floor_rails=lambda _params, state, floors: list(zip(state.air, floors))):
+        return _bb_cut._other_zone_cold(_bb_ns(opt_config=_bb_aims(*targets), params=_bb_ns(two_zone_enabled=house == "floors"),
+                                               state=_bb_ns(air=air, lower_floor_temperature=lower)), 21.5, _R9F13_NOW)
+
+
+_br_table("a cut is held by another group under its own target or a lower floor under the house's, not by one at it, nor by the first group",
+          _bb_cold, (("groups", (15.0, 19.0)), False), (("groups", (15.0, 18.9)), True), (("groups", (22.0, 19.1)), False),
+          (("floors", None, 21.0), False), (("floors", None, 20.9), True), (("one room", None, 10.0), False))
+
+
+def _bb_reading(room, guard=None, cold=False):
+    """The cuts one reading makes over a limit of 21.5 °C, and what held it."""
+    held = _bb_cut.CutoffState(room="sensor.a")
+    wiring = _bb_ns(inputs=lambda: _bb_ns(hass=None, entry_released=False, entry=None, config={}), boosts=None, entry=None,
+                    frost_off=lambda: False, spawn=lambda *_args, **_kw: None)
+    with _BrSwap(_bb_cut, _reading=lambda *_args: room, _exempt=lambda *_args: None, threshold=lambda *_args: 21.5, _cycle_guard=lambda *_args: guard,
+                 _other_zone_cold=lambda *_args: cold, switch_supply=lambda *_args: None), _BrSwap(_bb_cut.fault_hold, consult=lambda *_args: False):
+        _br_at_noon(lambda: _bb_cut.on_room_event(held, wiring, None))
+    return held.count, held.last_held
+
+
+_br_table("a reading over the limit cuts the pump, one at it or none does not, and a cut that is held says the first reason",
+          _bb_reading, ((22.0,), (1, None)), ((21.5,), (0, None)), ((None,), (0, None)), ((22.0, "min_on", True), (0, "min_on")),
+          ((22.0, "min_on"), (0, "min_on")), ((22.0, None, True), (0, "zone_cold")))
+
+R.section("Batch D: a zone's own figures, and what it needs, each rule by itself")
+
+from dataclasses import replace as _br_replace
+
+import numpy as _br_np
+
+from heatpump_optimizer import away as _bd_leave
+from heatpump_optimizer import heat_curve as _bd_curve
+from heatpump_optimizer import lockstep as _bd_lanes
+from heatpump_optimizer import off_restore as _bd_kept
+from heatpump_optimizer import plan_rows as _bd_plan
+from heatpump_optimizer import room_history as _bd_history
+from heatpump_optimizer import sensor as _bd_sensor
+from heatpump_optimizer import sysid as _bd_sysid
+from heatpump_optimizer import thermal_model as _bd_tm
+from heatpump_optimizer import zone_solver as _bd_zs
+from heatpump_optimizer.optimizer import OptimizationConfig as _BrConfig
+from plants import _BrSwap, _br_answer, _br_rads, _br_slab, _br_start, _br_two
+
+_bd_groups = _bd_tm.ThermalParameters(zone_groups=(_br_slab, _br_rads), mixing_valve_mode="manual", buffer_tank_volume=750.0)
+_bd_single = _bd_tm.ThermalParameters(internal_gains=0.2)
+
+_bd_all = _BrConfig(target_temp=21.0, comfort_temp_day=21.0, comfort_temp_night=20.0, comfort_temp_day_weekend=22.0,
+                    holiday_comfort_day=18.0, min_temp=19.0, max_temp=24.0)
+
+
+def _bd_zone(**own):
+    return _bd_zs.ZoneComfort("z", **own)
+
+
+def _bd_own(own, away_c=None, widen_by=()):
+    """The figures one group's own decide, ``target_temp`` and the everyday day, weekend, holiday and night by one letter each."""
+    names = {"target_temp": "t", "comfort_temp_day": "d", "comfort_temp_day_weekend": "w", "holiday_comfort_day": "h", "comfort_temp_night": "n",
+             "min_temp": "low", "unwidened_min_temp": "was", "max_temp": "high", "mold_cap_c": "mold"}
+    return " ".join(f"{names[k]}{v:g}" for k, v in sorted(_bd_zs.own_figures(_bd_all, _bd_zone(**own), away_c, widen_by).items(), key=lambda kv: list(names).index(kv[0])))
+
+
+_br_table("a zone's day figure moves its target and weekend with it inside its own bounds, and never raises a holiday; one it does not store decides nothing",
+          _bd_own, (({},), ""), (({"day_c": 22.0},), "t22 d22 w23 h18 mold22"), (({"day_c": 23.0, "min_c": 20.0, "max_c": 22.5},), "t22.5 d22.5 w22.5 h18 low20 high22.5 mold22.5"),
+          (({"day_c": 17.0, "min_c": 17.5},), "t17.5 d17.5 w18 h17.5 low17.5 mold17.5"), (({"night_c": 18.0},), "n19"), (({"max_c": 20.5},), "high20.5 mold20.5"))
+_br_table("away caps what a zone stores but its highest, economy lowers a stored lowest and tells the one it had, and one it does not store stays out",
+          _bd_own, (({"day_c": 22.0, "min_c": 19.5, "max_c": 23.0}, 17.0), "t17 d17 w17 h17 low17 high23 mold22"),
+          (({"day_c": 22.0, "min_c": 19.5}, None, (1.0,)), "t22 d22 w23 h18 low18.5 was19.5 mold22"), (({"day_c": 22.0}, None, (1.0,)), "t22 d22 w23 h18 mold22"))
+_br_table("a zone's edges are its own, and the house's where it stores none, half a degree clear of its own",
+          lambda **own: _bd_zs._band_edges(_bd_all, _bd_zone(**own)), ((), (19.0, 24.0)))
+_br_table("the house's lowest gives way to a zone's lower highest, and its highest to a zone's higher lowest",
+          lambda low, high: _bd_zs._band_edges(_bd_all, _bd_zone(min_c=low, max_c=high)), ((None, 19.0), (18.5, 19.0)), ((None, 22.0), (19.0, 22.0)),
+          ((23.8, None), (23.8, 24.3)), ((20.0, None), (20.0, 24.0)))
+
+
+def _bd_reads(own, bands=(), **more):
+    """What a zone of ``own`` figures is held to: target, night, holiday day, lowest, highest."""
+    held = _bd_zs.zone_configs(_br_replace(_bd_all, zones=(_bd_zone(**own),), zone_bands=bands, **more))[0]
+    return held.target_temp, held.comfort_temp_night, held.holiday_comfort_day, held.min_temp, held.max_temp
+
+
+_br_table("a zone reads the house's targets inside its own bounds, a holiday's only under its highest, and a mode's figures where the solve has them",
+          _bd_reads, (({},), (21.0, 20.0, 18.0, 19.0, 24.0)), (({"min_c": 20.5},), (21.0, 20.5, 18.0, 20.5, 24.0)), (({"max_c": 17.5},), (17.5, 17.5, 17.5, 17.0, 17.5)),
+          (({"day_c": 22.0},), (22.0, 20.0, 18.0, 19.0, 24.0)), (({"max_c": 22.0},), (21.0, 20.0, 18.0, 19.0, 22.0)),
+          (({"day_c": 22.0}, ({"target_temp": 17.0, "comfort_temp_day": 17.0},)), (17.0, 20.0, None, 19.0, 24.0)))
+_br_table("a tile's degree is taken off the house's targets before a zone's own are read from them, and added to what it reads",
+          lambda shift, **own: _bd_reads({"day_c": 22.0}, zone_shift_c=shift, target_temp=21.5 + shift, comfort_temp_day=21.0 + shift, comfort_temp_night=20.0 + shift,
+                                         holiday_comfort_day=18.0 + shift),
+          ((0.0,), (22.5, 20.0, 18.0, 19.0, 24.0)), ((1.0,), (23.5, 21.0, 19.0, 19.0, 24.0)))
+
+
+def _bd_dropped(drop, **own):
+    return _bd_zs.zone_away_drops(_br_replace(_bd_all, zones=(_bd_zone(**own),), min_temp=17.0), drop)
+
+
+_br_table("away lowered a zone's floor from its own, else from the house's under the zone's highest; none is told while none is in force",
+          lambda drop, low, high: _bd_dropped(drop, min_c=low, max_c=high), ((None, None, None), [None]), ((2.0, None, None), [2.0]), ((2.0, None, 18.0), [0.5]),
+          ((2.0, None, 22.0), [2.0]), ((2.0, 20.0, 20.2), [0.0]))
+
+def _bd_nine(value):
+    return round(float(value), 9)
+
+
+# The zone table: a house of groups, of two floors, of one zone.
+_br_table("each house has its own rows and temperatures: a group's by its name, a floor's by its, one room's",
+          lambda params: ([(z.air, z.slab) for z in _bd_zs.zone_table(params)], _bd_zs.zone_state(params, _br_replace(
+              _br_start, zone_temperatures=(21.0, 19.0), zone_slab_temperatures=(26.0, 19.0), upper_floor_temperature=20.5, lower_floor_temperature=19.5, slab_temperature=24.0))),
+          ((_bd_groups,), ([("air:s", "slab:s"), ("air:r", None)], ([21.0, 19.0], [26.0, 19.0]))),
+          ((_br_two,), ([("upper", None), ("lower", "slab")], ([20.5, 19.5], [24.0, 24.0]))),
+          ((_bd_single,), ([("room", "slab")], ([20.0], [24.0]))))
+_bd_batch = {"zone_air": _br_np.array([[[20.0], [18.0]]]), "zone_slab": _br_np.array([[[25.0], [0.0]]])}
+_br_table("a batch of groups is read by its rows' names beside its own, and a house without groups as it is",
+          lambda params: sorted(_bd_zs.named_tracks(params, _bd_batch)), ((_bd_groups,), ["air:r", "air:s", "slab:s", "zone_air", "zone_slab"]), ((_br_two,), ["zone_air", "zone_slab"]))
+
+
+def _bd_caps(out_c, room_kw=None, **more):
+    return {name: _bd_nine(cap) for name, cap in _bd_zs.zone_caps(_br_replace(_bd_groups, internal_gains=0.0, **more), (21.0, 20.0), out_c, room_kw).items()}
+
+
+_bd_need = _bd_zs.zone_table(_bd_groups)[0].ua * 21.0  # the slab zone's loss at 0 °C outdoors, no exchange between the two
+_br_table("a slab holds useful heat up to what its zone needs above its target, up to the tank's highest, and to the target where a stove or the weather gives it all",
+          _bd_caps, ((0.0,), {"air:s": 21.0, "slab:s": _bd_nine(21.0 + _bd_need / 0.4), "air:r": 20.0}), ((-300.0,), {"air:s": 21.0, "slab:s": _bd_nine(_bd_groups.buffer_max_temp), "air:r": 20.0}),
+          ((30.0,), {"air:s": 21.0, "slab:s": 21.0, "air:r": 20.0}), ((0.0, (50.0, 0.0)), {"air:s": 21.0, "slab:s": 21.0, "air:r": 20.0}))
+
+
+def _bd_called(slab_c, out_c=0.0):
+    """What the groups' thermostats ask in a quarter hour, kW, their rooms at target and the slab at ``slab_c``."""
+    params = _br_replace(_bd_groups, internal_gains=0.0)
+    state = _br_replace(_br_start, zone_temperatures=(21.0, 20.0), zone_slab_temperatures=(slab_c, 20.0))
+    return _bd_nine(_bd_zs.thermostat_demand_kw(_bd_tm.ThermalModel(params), state, (21.0, 20.0), (out_c, 0.0, 0.0, 0.0), 0.25))
+
+
+_bd_rest = _bd_zs.zone_table(_bd_groups)[1].ua * 20.0
+_br_table("a slab under its room's need asks for the way up to it beside what it gives, one over it for nothing, and warm weather for none",
+          _bd_called, ((21.0,), _bd_nine(4.0 * (_bd_need / 0.4) / 0.25 + _bd_rest)), ((21.0 + _bd_need / 0.4,), _bd_nine(_bd_need + _bd_rest)), ((60.0,), _bd_nine(_bd_rest)), ((21.0, 25.0), 0.0))
+_br_table("a house's steady loss is its groups' own, each at its target, or the house's at one",
+          lambda target: _bd_nine(_bd_zs.steady_loss_kw(_bd_groups, target, 0.0)), (((21.0, 20.0),), _bd_nine(_bd_need + _bd_rest)),
+          ((20.0,), _bd_nine(20.0 * _bd_groups.house_heat_loss_base * _bd_groups.house_heat_loss_scale)))
+
+# One line each elsewhere.
+_br_table("a solve's fields carry a band for each stored zone, and none for a house without",
+          lambda zones: _bd_leave._solve_fields(_br_replace(_bd_all, zones=zones), None, ()).get("zone_bands"), (((_bd_zone(day_c=17.0),),), ({**_bd_zs.own_figures(_bd_all, _bd_zone(day_c=17.0), None, ())},)), (((),), None))
+_br_table("a plan with no horizon has no rows", _bd_plan.space_forecast, (({},), []))
+_br_table("the next slot is the second where the first opens the plan, the first where it does not, and none where no other follows",
+          lambda opens, count: _bd_sensor._next_slot_start({"t": [opens, "b"]}, [{"start": s} for s in ("a", "c")][:count]),
+          (("a", 2), "c"), (("z", 2), "a"), (("a", 1), None), (("z", 1), "a"), (("z", 0), None))
+_br_table("rooms no one has called for have no pairs", lambda: _bd_history.correlations({}).shape, ((), (0, 0)))
+
+
+def _bd_unbegun():
+    lane = _bd_lanes._Lane(lambda: "ran")
+    with _BrSwap(lane, proceed=None):  # waiting for it would never end
+        lane.stop()
+    return lane.thread.ident, lane.outcome
+
+
+_br_table("a run that never began is stopped without beginning it",
+          _bd_unbegun, ((), (None, None)))
+_br_table("a house of groups is held at rest by every group's own balance, and one of one zone by the house's",
+          lambda params: _bd_sysid._held_equilibrium(_bd_tm.ThermalModel(params), 21.0, 0.0)[0].zone_temperatures is None, ((_bd_groups,), False), ((_bd_single,), True))
+
+
+def _bd_written_ahead(runs):
+    """Whether a curve's record stays written ahead of its send, and what it says, the step still running or not."""
+    state, entry = {"target": 2.0}, _DsFakeEntry()
+    with _BrSwap(_bd_kept, async_save_state=lambda *_args: _br_answer(None)):
+        return _asyncio.run(_bd_curve._saved_ahead(FakeHass(), entry, state, {"target": 1.0}, lambda: runs)), state
+
+
+_br_table("a curve's record written ahead of its send stays while the step runs, and is put back where it ended meanwhile",
+          _bd_written_ahead, ((True,), (True, {"target": 2.0})), ((False,), (False, {"target": 1.0})))
 
 R.section("minimum heating and hot-water mode legs (R11-OWNER-MODE-LEGS, #3859)")
 # The fixtures, rebuilt from the duty-switch sections of tests/features.py: the

@@ -1423,3 +1423,27 @@ def _cg_rounds(solve, moving):
 def _cg_settled(plans):
     """The first build that repeats the plan before it, 0 where none does."""
     return next((i for i in range(1, len(plans)) if np.allclose(plans[i], plans[i - 1], atol=1e-4)), 0)
+
+
+def _br_coord(name, extra=None, **fields):
+    coord = _r9f13_make(f"br_{name}", extra)[2]
+    for field, value in fields.items():
+        setattr(coord, field, value)
+    return coord
+
+
+def _br_at_noon(ask):
+    """``ask()`` with the clock at ``_R9F13_NOW``; a coroutine is run to its end."""
+    _r11ar_dt.freeze(_R9F13_NOW)
+    try:
+        got = ask()
+        return _pa_aio.run(got) if _pa_aio.iscoroutine(got) else got
+    finally:
+        _r11ar_dt.freeze(None)
+
+
+def _bb_later(value):
+    """A coroutine function that answers ``value`` whatever it is asked."""
+    async def answer(*_args, **_kw):
+        return value
+    return answer
