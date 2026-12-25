@@ -38,5 +38,10 @@
     "killed_by": "tests/typing_ruler.py",
     "old": "    return space, (bounds, *scope[1:])",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/sysid.py:_may_start BOOLOP b7b72d97": {
+    "killed_by": "tests/features_actuation.py",
+    "old": "    gated = ok and experiment.kind != KIND_FIT",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`gated = ok or experiment.kind != KIND_FIT`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=3."
   }
 }
