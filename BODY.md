@@ -162,9 +162,10 @@ On the base card the new valve checks are red, the diverter check among them. Wi
 
 ### This head
 
-- the merge onto batch C: 53 of 53 files carry the same added and removed lines as the reviewed branch. At this head the card, `docs/dashboard-card.md`, `tests/card.mjs`, `tests/card_browser.mjs` and every committed picture are byte-identical to dec1f2eb21c8, but for the card's version line
+- the merge onto batch C: 53 of 53 files carry the same added and removed lines as the reviewed branch. At 0a77906484a6 the card, `docs/dashboard-card.md`, `tests/card.mjs`, `tests/card_browser.mjs` and every committed picture are byte-identical to dec1f2eb21c8, but for the card's version line
+- three commits came after dec1f2eb21c8's content at this head: dbdbbb3241, 77c6ed580f and 465dacbe4c (R12-MOVE-M5-CARD-SPLIT part 1, its own section below). They change the card, `tests/card.mjs` and `tests/ci_budgets.json`, so at this head the card and `tests/card.mjs` differ from dec1f2eb21c8
 - the process view drawn again by one script from dec1f2eb21c8 and from the first merge, whose card is this one but for the version line, light theme, 11 pictures of card, tab, phone width and valve close-ups: pixel-identical, 11 of 11
-- no budget file changes against batch C
+- one budget file changes against batch C: `tests/ci_budgets.json`, two counts lower (`card_clone_copies` 87, `card_rule_copies` 39); none is raised
 - pending on this head: `node tests/card.mjs`, `node tests/card_drift.mjs origin/main`, `tests/features_surface.py`, `tests/harness_headers.py`, the features freeze, `tests/structure.py`
 
 ### R12-SEAM-card-visual-F
