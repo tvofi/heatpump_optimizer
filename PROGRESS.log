@@ -1,3 +1,4 @@
 1798211951 INIT r12-ciproxy-tb14-selftests
 1798212080 CKPT unshallow fetch and detach at head started in background snapshot 0a049dcb73ea
 1798212225 CKPT record of self-test read sets started detached (selftests=all) snapshot c3a7d12950da
+1798212233 HB waits for done-ciproxy-tb14
