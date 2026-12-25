@@ -473,7 +473,6 @@ Text in parentheses before or after a quote says what it answers or binds.
 - 2026-12-25: "At round end, same as last round"
 - 2026-12-25: "Archives of past work history should not be classified as dead"
 - 2026-12-25: "Also look for dead documents that should be cleaned up"
-- 2026-12-25: "Yes, remove the Cursor copy of the rules"
 - 2026-12-25, on hung cloud test seats: "Stop them, you may always do that when
   you need."
 - 2026-12-24: "Remember that the planner architect can plan refactorings and
@@ -545,6 +544,9 @@ Text in parentheses before or after a quote says what it answers or binds.
   archive, I also suggest archiving round documentation as permanent round
   closeout action to be added to the playbook"
 - 2026-12-25 (`R12-OWNER-STATELESS-DOCS`): "Yes, I still use antigravity"
+- 2026-12-25: "Changed my mind on the cursor rules, they stay. Both antigravity’s
+  and cursors general rules should be generated mechanically from the canonical
+  Claude rules, and only platform specific details are added by that platform"
 
 ## Superseded, spent or expired
 
@@ -645,3 +647,5 @@ Text in parentheses before or after a quote says what it answers or binds.
 - 2026-12-24, the architecture-score study at the end of round 12, before the
   round 13 baseline: superseded the same day by "Change of plan. I want the
   architecture score study done as soon as possible".
+- 2026-12-25, "Yes, remove the Cursor copy of the rules": superseded the same
+  day by "Changed my mind on the cursor rules, they stay".
