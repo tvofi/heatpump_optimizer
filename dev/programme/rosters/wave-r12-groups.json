@@ -14463,6 +14463,57 @@
     "pr": null,
     "note": "plan r12 revision 17; overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-verify-comments, R12-TEXT-comments-tests, R12-TEXT-card, R12-TEXT-verify-card, R12-SIMPLIFY-P11, R12-SIMPLIFY-P16, R12-OWNER-EMITTER-P2): Plan revision 21 (0a305e1fa3): row added with its edges."
    }
+  },
+  {
+   "group": "R12-ONE-ENGINE-CPU",
+   "lane": "CORE",
+   "kind": "refactor",
+   "class": "production",
+   "severity": "medium",
+   "size": "M",
+   "issues": [],
+   "fixes": [],
+   "findings": [],
+   "merged": {},
+   "classes": [],
+   "seam": "plant",
+   "hot_files": [],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "architect_note": "The condition of one engine for every house: the zone engine's CPU comes down first. Measured by the judge (audit/r12-special-cases-judge b752a0e03207): 1.19 to 1.97 times today's, part a2 1.05 to 2.12. No plan bit changes. Starts at the handoff of R12-SIMPLIFY-P08 (deviation, revision 21). Done when the engine over one and two zones is within one percent of today's solve on the judge's engine_cpu rows, two arms on one box, the null beside. If it cannot get there, the figure goes to tvofi, with the cost of accepting it; R12-ONE-ENGINE then waits for that word and for nothing else. Shape: ADR-R12-055.",
+   "effort": "medium",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "after": [
+    "R12-SEAM-solver-objective",
+    "R12-SEAM-solver-tank-credit",
+    "R12-NZONE-SOLVER",
+    "R12-SIMPLIFY-P08"
+   ],
+   "files": [
+    "custom_components/heatpump_optimizer/zone_physics.py",
+    "custom_components/heatpump_optimizer/zone_solver.py"
+   ],
+   "brief": "R12-ONE-ENGINE-CPU (plan/r12 revision 18). The condition of one engine for every house: the zone engine's CPU comes down first. Measured by the judge (audit/r12-special-cases-judge b752a0e03207): 1.19 to 1.97 times today's, part a2 1.05 to 2.12. No plan bit changes. Starts at the handoff of R12-SIMPLIFY-P08 (deviation, revision 21). Done when the engine over one and two zones is within one percent of today's solve on the judge's engine_cpu rows, two arms on one box, the null beside. If it cannot get there, the figure goes to tvofi, with the cost of accepting it; R12-ONE-ENGINE then waits for that word and for nothing else. Rules: one rule for every supported house; no gate, threshold or branch that exists because one test row failed; no supported setup worse beyond the paired null; a row per setup of the combination matrix, or the reason it stays as today. The text and the comments the diff changes are written in the same pull request (ADR-R12-049). No stop date and no round 13: tvofi, 2026-12-25.",
+   "source": "user",
+   "wave": 12,
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "commit": null,
+    "last_step": null,
+    "next_step": "dispatch fixer.md",
+    "pr": null,
+    "note": "plan r12 revision 18; overlap admitted (R12-SIMPLIFY-P08, R12-SIMPLIFY-P11): Plan revision 21 (0a305e1fa3): row added with its edges."
+   }
   }
  ]
 }
