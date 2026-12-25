@@ -5,3 +5,4 @@
 1798175251 CKPT heartbeat: test runs still going snapshot 16e472b6f273
 1798176353 CKPT heartbeat: entities still running snapshot 10c8cee67c10
 1798176772 CKPT heartbeat: runs done, verifying result ref snapshot f9a71f5b24da
+1798176847 DONE published ciproxy/cardbatch-55090a6e-entities VERDICT: PASS (rc 0 both; 67 FAIL-prefixed lines in entities.log reported in RESULT.md)
