@@ -1823,6 +1823,42 @@ jobs:
           grep -Eq '^delivery_row self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/update-pr-self-test.txt"
           grep -Eq '^pr_args self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/update-pr-self-test.txt"
 
+      # Controls under dev/ that a tool names or runs, and that nothing started
+      # until selftest_wiring.py read past tools/ (#4638).
+      - name: Show the dev/ controls the tools name refusing their own fixtures
+        id: dev-controls
+        if: ${{ !cancelled() && steps.scope.outputs.dev-controls == 'true' }}
+        run: |
+          set -o pipefail
+          python3 -I dev/audit/rca/inherited_red.py --self-test | tee "$RUNNER_TEMP/inherited-red-self-test.txt"
+          grep -Eq '^inherited_red self-test: OK$' "$RUNNER_TEMP/inherited-red-self-test.txt"
+          python3 -I dev/audit/harnesses/mutant_guard.py --self-test | tee "$RUNNER_TEMP/mutant-guard-self-test.txt"
+          grep -Eq '^MUTANT GUARD SELF-TEST PASSED$' "$RUNNER_TEMP/mutant-guard-self-test.txt"
+
+      # Two controls that take no --self-test word: each file is the control.
+      - name: Show the remerge driver and the kill hook refusing their own fixtures
+        id: seat-controls
+        if: ${{ !cancelled() && steps.scope.outputs.seat-controls == 'true' }}
+        run: |
+          set -o pipefail
+          python3 -I tools/audit/seat/remerge_main_selftest.py | tee "$RUNNER_TEMP/remerge-main-self-test.txt"
+          grep -Eq '^remerge_main self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/remerge-main-self-test.txt"
+          python3 -I tools/audit/seat/r10_bash_kill_hook_drive.py | tee "$RUNNER_TEMP/bash-kill-hook-drive.txt"
+          grep -Eq '^MUTANT M-pgrepkill killed=yes$' "$RUNNER_TEMP/bash-kill-hook-drive.txt"
+
+      # A plant whose anchor is gone measures nothing (#4630). The anchors are
+      # read here; the plants themselves run by hand, one deep-link plant being
+      # a whole run of tests/card.mjs.
+      - name: Refuse a mutant driver whose plants no longer apply
+        id: mutant-driver-anchors
+        if: ${{ !cancelled() && steps.scope.outputs.mutant-driver-anchors == 'true' }}
+        run: |
+          set -o pipefail
+          python3 -I tools/audit/seat/r10_roster_sync_mutants.py --self-test | tee "$RUNNER_TEMP/roster-sync-mutants-self-test.txt"
+          grep -Eq '^r10_roster_sync_mutants self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/roster-sync-mutants-self-test.txt"
+          python3 -I tools/audit/seat/r10_deeplink_mutants.py --self-test | tee "$RUNNER_TEMP/deeplink-mutants-self-test.txt"
+          grep -Eq '^r10_deeplink_mutants self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/deeplink-mutants-self-test.txt"
+
       # The scope's own refusals, and on a pull request its static check: the
       # job's gating agrees with itself and the table is not stale against
       # this workflow (a step whose run text changed is re-recorded with

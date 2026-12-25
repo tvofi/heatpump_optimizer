@@ -41737,7 +41737,8 @@ try:
         _ng_runs(_NG_REC, changed=["tests/replay/new_case.json"]) == (["slow"], False),
         _ng_runs(_NG_REC, changed=[".github/actions/nightly-ha/new.sh"])
         == (["nightly-ha (floor)", "nightly-ha (stable)"], False),
-        _ng_runs(_NG_REC, changed=["tests/mutation_table.py"]) == (["mutation-ledger", "mutation-nightly"], False),
+        # slow too: its class-ratchet controls read the scripts under tests/.
+        _ng_runs(_NG_REC, changed=["tests/mutation_table.py"]) == (["mutation-ledger", "mutation-nightly", "slow"], False),
         _ng_runs(_NG_REC, changed=[".github/workflows/nightly.yml"]) == (_NG_ALL, False),
         _ng_runs(None) == (_NG_ALL, False) and _ng_runs({"bad": 1}) == (_NG_ALL, False),
         _ng_runs(_NG_REC, changed=None) == (_NG_ALL, False),
@@ -41765,7 +41766,7 @@ R.check(
     "the nightly gate runs a lane only when its inputs moved, and fails open to running",
     _NG_GOT == [True] * 11,
     "(unchanged, HA-only, docs-only, a replay case -> slow, the action -> HA arms, mutation_table -> "
-    "mutation lanes, workflow -> all, no record, off ancestry, forced, record carries "
+    "mutation lanes and slow, workflow -> all, no record, off ancestry, forced, record carries "
     f"skipped lanes) -> {_NG_GOT}",
 )
 # The gate's own inputs and outputs. The first is a lane's measured closure (a

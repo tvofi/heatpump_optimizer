@@ -10,8 +10,9 @@ The predicate is `measure/rev/gate_model.py` at 1371a0a6, ported line for line
 (`gate` here, `judging` in prelude.py, which its wait shares);
 dev/audit/harnesses/r10_ci_gate_core.py drives the design's replays
 (gate_replay2.py, gate_sim.py) against THIS file. `--pr`,
-`--base` and `--kind` are the prelude's outputs, only cross-checked: the gate
-derives what the event owes from the event itself (prelude.derive).
+`--base` and `--kind` are the prelude's outputs. `--pr` and `--kind` are only
+cross-checked, and `--base` is not read: the gate derives what the event owes
+from the event itself (prelude.derive).
 
 Order (rev3, R3-1): the event, then git (D-2's three-dot diff), then the
 Actions and pulls reads as the LAST step, then the summary. The first stdout

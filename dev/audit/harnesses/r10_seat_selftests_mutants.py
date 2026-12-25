@@ -833,6 +833,10 @@ def mutate(path: Path, old: str, new: str, fn) -> tuple[int, str]:
 
 
 def main(want: list[str]) -> int:
+    unknown = set(want) - {"M0", "W1", "W2", "W3"} - {m[0] for m in MUTANTS + WRAPPERS + ENV_MUTANTS}
+    if unknown:  # a name that selects nothing would read as survivors=0
+        print(f"unknown mutant(s): {sorted(unknown)}", file=sys.stderr)
+        return 2
     pick = lambda n: not want or n in want  # noqa: E731
     mutant_guard.arm({rel(m[1]) for m in MUTANTS + WRAPPERS} | {str(WF.relative_to(ROOT))},
                      scratch=[ROOT / SEAT / "zz_unwired_probe.py"])
