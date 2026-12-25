@@ -5,3 +5,4 @@
 1798174523 CKPT hang run in progress (heartbeat) snapshot 5f0103f712c6
 1798174557 CKPT RESULT published and read back: VERDICT PASS (six normal rounds, no HANG; three check FAILs reported) snapshot db0a2e6f579e
 1798174562 DONE finished: result is final
+1798174576 DONE published RESULT (VERDICT PASS); claimed next short job
