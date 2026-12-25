@@ -9761,8 +9761,8 @@ _mt_coord.dt_util.freeze(_MT_T0)
 try:
     _wm_got = {name: _mt_aio.run(_wm_floors(state)) for name, state in _WM_STATES.items()}
     _wm_off = _mt_aio.run(_wm_floors(_WM_STATES["away"], {"mold_guard_enabled": False}))
-    _wm_record = _wm_house(None)[1]
-    _wm_bill = {t: _mt_coord.optimize_in_process(_mt_coord.HeatPumpOptimizer(_wm_record.optimizer().model, _mt_replace(
+    _wm_c, _wm_record = _wm_house(None)
+    _wm_bill = {t: _mt_coord.optimize_in_process(_mt_coord.HeatPumpOptimizer(_wm_c._pipeline.reads.optimizer(_wm_record).model, _mt_replace(
         _wm_record.config, target_temp=t, comfort_temp_day=t, comfort_temp_night=t)), _wm_record.inputs).baseline_cost
         for t in (15.0, 16.0, 17.0, 20.0, 21.0, 22.0)}
 finally:

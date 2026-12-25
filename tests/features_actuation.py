@@ -7944,6 +7944,27 @@ R.check(
 )
 
 
+from zoneinfo import ZoneInfo  # noqa: E402
+
+
+def _al_same_instant(late_min):
+    """Whether a run latched open, ``late_min`` after 02:00 of the repeated hour, is open there on a tank too warm to start one."""
+    step = datetime(2026, 10, 25, 0, 0, tzinfo=UTC)
+    # The two stamps are one instant and compare unequal: the time zone setting was changed inside the repeated hour.
+    was = (step + timedelta(minutes=late_min)).astimezone(ZoneInfo("Europe/Stockholm"))
+    rec = SimpleNamespace(dhw_run=(was, True), charge=False)
+    return was != step, _al_ds.run_open(rec, step, 2.0, 45.0, 43.0)
+
+
+_al_zone = [_al_same_instant(0), _al_same_instant(15)]
+R.check(
+    "an open run stays open on its own step when the time zone setting changes in the repeated hour; null control: one "
+    "latched a step later is judged afresh and closes",
+    _al_zone == [(True, True), (True, False)],
+    f"{_al_zone}",
+)
+
+
 def _al_charge(reads, **kw):
     """``rec.charge`` after each tank reading of one step."""
     coord, rec = _al_dhw(tank=reads[0], **kw)
@@ -8057,9 +8078,12 @@ R.check(
 )
 _al_short = _al_dhw(tank=45.0)[0]
 _al_short._optimization_result.dhw_power_schedule = [0.0]
-R.check("a hot-water plan shorter than the space plan has no run to judge past its end",
-        _ca_pa._effective(_al_ds.record_for(_al_short), _ca_boost.held_for(_al_short), _al_short.arbiter_inputs(),
-                          _FB_T0 + timedelta(minutes=16)).plan is _al_short._optimization_result)
+try:
+    _al_past = _ca_pa._effective(_al_ds.record_for(_al_short), _ca_boost.held_for(_al_short), _al_short.arbiter_inputs(),
+                                 _FB_T0 + timedelta(minutes=16)).plan is _al_short._optimization_result
+except IndexError as _al_err:
+    _al_past = repr(_al_err)
+R.check("a hot-water plan shorter than the space plan has no run to judge past its end", _al_past is True, str(_al_past))
 
 
 def _al_applied(mode):
