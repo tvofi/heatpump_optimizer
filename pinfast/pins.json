@@ -9,9 +9,29 @@
     "old": "    run = max(0.1, p_max * 0.8, p_min if p_min <= p_max else 0.0)",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`run = (0.1)`) took tests/manual_plan.py from rc=0 failed=0 to rc=1 failed=12."
   },
+  "custom_components/heatpump_optimizer/fabric_learning.py:JointGainsMoments.solve RETURN_DEL 54e46d5e": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return ua, (y + ua * x) * per, n",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._co_optimize BOOLOP e6359c9d": {
     "killed_by": "tests/guard_pins.py",
     "old": "            shared = self.model.params.cop_partload_derate and np.any((dhw_power > 1e-6) & (space_power > 1e-6))",
     "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`shared = self.model.params.cop_partload_derate or np.any((dhw_power > 1e-6) & (space_power > 1e-6))`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/published_plan.py:solved_payload RETURN_DEL 0890ced7": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return data",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/thermal_model.py:dhw_added_power_kw RETURN_DEL 6f69c7fd": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "    return added_power_for_heat_per_cop_kw(params, power_kw, heat_per_cop, cop, beside_kw)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=30."
+  },
+  "custom_components/heatpump_optimizer/zone_learning.py:measurable RETURN_DEL b93f91ba": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return tuple(z for z in zones if not z.air_c(opening) - opening.outdoor_temperature < HOUSE_LOSS_MIN_DELTA)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   }
 }

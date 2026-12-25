@@ -38,3 +38,8 @@
 02:07:55 KILLED custom_components/heatpump_optimizer/optimizer.py:4333 BOOLOP by tests/guard_pins.py (13s): R11-D3-PINS-solver 3652dbb5 space at headroom tolerance edge is pinned
 02:08:23 unchanged tests/manual_plan.py: rc=0 failed=0 19s
 02:08:23 KILLED custom_components/heatpump_optimizer/dhw_charges.py:161 CLAMP_DROP by tests/manual_plan.py (20s): forcing hot water on adds a DHW run; forcing hot water off removes a run when safe; a safe forced-off step is not released
+02:08:47 unchanged tests/typing_ruler.py: rc=0 failed=0 26s
+02:08:47 KILLED custom_components/heatpump_optimizer/fabric_learning.py:351 RETURN_DEL by tests/typing_ruler.py (26s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+02:08:47 KILLED custom_components/heatpump_optimizer/published_plan.py:309 RETURN_DEL by tests/typing_ruler.py (24s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+02:08:56 KILLED custom_components/heatpump_optimizer/zone_learning.py:62 RETURN_DEL by tests/typing_ruler.py (24s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+02:09:10 KILLED custom_components/heatpump_optimizer/thermal_model.py:2543 RETURN_DEL by tests/guard_pins.py (10s): R11-D3-PINS-solver 7da9151a off-pinned lead window bought ahead; R11-D3-PINS-solver 936bcb2d unreachable breach skipped, later one repaired; R11-D3-PINS-solver 
