@@ -2,3 +2,4 @@
 1798217228 CKPT INIT: setup of ciproxy-tb15-selftests starting snapshot 3c96ca3d6bd8
 1798217256 HB alive
 1798217261 HB waits for done-setup
+1798217425 HB waits for done-never-scout
