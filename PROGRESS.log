@@ -3,3 +3,4 @@
 1798170342 CKPT INIT: fetching history and checking out head 56c57cc7 with main merge snapshot 4cf2856ce286
 1798170617 CKPT waiting on unshallow fetch snapshot f89d667583e0
 1798170710 CKPT merged main; merged-tree=ed4a793edf3ef5ab8a82fd1d75dd71ef2c3288eb; setting up venv-ci snapshot 4261c6af4e8f
+1798170727 CKPT tests running detached (venv-ci + 4 scripts) snapshot 008b9f9f0ef8
