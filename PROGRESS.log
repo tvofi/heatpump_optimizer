@@ -15,3 +15,4 @@
 1798231105 HB alive
 1798231105 HB waits for done-ciproxy
 1798231391 CKPT low run finished rc=0; checking header count snapshot 3d76bc2a49d4
+1798231518 CKPT result pushed: VERDICT FAIL snapshot 063b42e42799
