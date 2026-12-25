@@ -62,3 +62,4 @@
 01:24:50 KILLED custom_components/heatpump_optimizer/pv.py:153 CLAMP_DROP by tests/features_cycle.py (1s): one hour over surpluses 0, 1, 2, 3 kW books what its four quarters book; a quarter the sun covers whole buys nothing and books no grid fee; half covered it pays
 01:25:22 harmless comment under tests/config_flow_steps.py: LIVES 32s
 01:25:22 KILLED custom_components/heatpump_optimizer/config_flow.py:3388 BOOLOP by tests/config_flow_steps.py (1s): the hot water page's text gets the shortest window from the function the page registers; null control: a page registered without values opens, and its text gets
+01:37:38 unchanged tests/features_plan.py: rc=0 failed=0 768s

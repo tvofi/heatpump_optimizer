@@ -7,7 +7,7 @@ state=partial
 written=6
 survivors=0
 
-12 site(s): 6 killed, 6 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 13 min on 4 workers.
+12 site(s): 6 killed, 6 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 17 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/config_flow.py:3388 BOOLOP -- killed by tests/config_flow_steps.py: the hot water page's text gets the shortest window from the function the page registers; null control: a page registered without values open
 pinned   custom_components/heatpump_optimizer/ledger.py:301 BOOLOP -- killed by tests/features_cycle.py: a price known at capture is what the interval pays, whatever is quoted at settlement
@@ -22,5 +22,5 @@ OPEN custom_components/heatpump_optimizer/pv.py:130 CMP_BOUND -- table's own ver
 OPEN custom_components/heatpump_optimizer/pv.py:130 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
 OPEN custom_components/heatpump_optimizer/scenario_savings.py:598 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
 
-still running: custom_components/heatpump_optimizer/ledger.py:783 GUARD_OFF tests/features_plan.py for 9 min; base tests/features_plan.py for 9 min; custom_components/heatpump_optimizer/ledger.py:1047 BOOLOP tests/features_plan.py for 9 min; custom_components/heatpump_optimizer/pv.py:130 CMP_BOUND tests/features_plan.py for 7 min
+still running: custom_components/heatpump_optimizer/pv.py:130 CMP_BOUND tests/features_plan.py for 11 min; custom_components/heatpump_optimizer/pv.py:130 CMP_BOUND tests/features_plan.py for 1 min; custom_components/heatpump_optimizer/scenario_savings.py:598 CMP_BOUND tests/features_plan.py for 1 min; null tests/features_inputs.py for 0 min
 VERDICT: INCOMPLETE
