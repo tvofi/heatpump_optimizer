@@ -1,0 +1,9 @@
+{"row": "c0", "v": 0, "cpu": 4.5, "evals": 778, "sha": "ecad424289", "kwh": 21.13, "bill": 29.31, "over": 0.0, "under": 0.02, "missed": 0.0, "obj": 37.8089, "was": 37.81, "miss": 0.0, "store": 37.4}
+{"row": "c1", "v": 0, "cpu": 3.27, "evals": 657, "sha": "ecad424289", "kwh": 21.13, "bill": 29.31, "over": 0.0, "under": 0.02, "missed": 0.0, "obj": 37.8089, "was": 37.81, "miss": 0.0, "store": 37.4}
+{"row": "c2", "v": 0, "cpu": 3.82, "evals": 588, "sha": "ecad424289", "kwh": 21.13, "bill": 29.31, "over": 0.0, "under": 0.02, "missed": 0.0, "obj": 37.8089, "was": 37.81, "miss": 0.0, "store": 37.4}
+{"row": "c3", "v": 0, "cpu": 3.29, "evals": 581, "sha": "ecad424289", "kwh": 21.13, "bill": 29.31, "over": 0.0, "under": 0.02, "missed": 0.0, "obj": 37.8089, "was": 37.81, "miss": 0.0, "store": 37.4}
+{"row": "c4", "v": 0, "cpu": 5.26, "evals": 894, "sha": "8ec9867fa1", "kwh": 28.33, "bill": 28.703, "over": 0.0, "under": 0.0, "missed": 0.0, "obj": 39.4834, "was": 39.48, "miss": 0.0, "store": 45.8}
+{"row": "c5", "v": 0, "cpu": 3.43, "evals": 609, "sha": "ecad424289", "kwh": 21.13, "bill": 112.713, "over": 0.0, "under": 0.02, "missed": 0.0, "obj": 119.2151, "was": 119.22, "miss": 0.0, "store": 37.4}
+{"row": "c6", "v": 0, "cpu": 2.95, "evals": 427, "sha": "ecad424289", "kwh": 21.13, "bill": 112.713, "over": 0.0, "under": 0.02, "missed": 0.0, "obj": 119.2151, "was": 119.22, "miss": 0.0, "store": 37.4}
+{"row": "c7", "v": 0, "cpu": 2.43, "evals": 389, "sha": "ecad424289", "kwh": 21.13, "bill": 112.713, "over": 0.0, "under": 0.02, "missed": 0.0, "obj": 119.2151, "was": 119.22, "miss": 0.0, "store": 37.4}
+{"row": "c8", "v": 0, "cpu": 4.02, "evals": 618, "sha": "2f59773754", "kwh": 28.8, "bill": 84.645, "over": 0.2, "under": 0.0, "missed": 0.0, "obj": 105.1212, "was": 95.47, "miss": 0.0, "store": 46.5}
