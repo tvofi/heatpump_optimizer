@@ -4,10 +4,10 @@ head=e3b938e01499be09e4bebc33bf644d9935a432bc
 main=771c3df73733c612609bb6238f1ded5aebdfcc47
 shard=4/5
 state=partial
-written=52
+written=53
 survivors=0
 
-70 site(s): 53 killed, 17 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 42 min on 4 workers.
+70 site(s): 54 killed, 16 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 43 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/arbiter_record.py:170 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/away.py:404 GUARD_OFF -- killed by tests/guard_pins.py: R11-D3-PINS-fabric b2837799 900 s meter spacing is weighted; R11-D3-PINS-fabric 25fb4eaf factor-0 window never guards; R11-D3-PINS-actuation
@@ -19,6 +19,7 @@ pinned   custom_components/heatpump_optimizer/disinfection.py:261 GUARD_OFF -- k
 pinned   custom_components/heatpump_optimizer/drift.py:108 BOOLOP -- killed by tests/guard_pins.py: R11-SEAM-cycle-reporting-p2 ac6bedc7 active override publishes manual_plan; R11-D3-PINS-inputs 349b2e11 stale wood probe warns once; R11-D3-
 pinned   custom_components/heatpump_optimizer/entry_config.py:474 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/external_heat.py:188 CMP_BOUND -- killed by tests/features_inputs.py: pump_idle: a meter at the idle draw is off and above it on, then the frequency class, then a commanded draw is on; nothing measured and noth
+pinned   custom_components/heatpump_optimizer/fabric_learning.py:487 GUARD_OFF -- killed by tests/features_model.py: one group's configured loss doubled: at full evidence every group keeps the loss it measured
 pinned   custom_components/heatpump_optimizer/fabric_learning.py:591 GUARD_OFF -- killed by tests/features_surface.py: fabric: the re-anchor is None below its gate, zeroes evidence a later basis voids, and resets with the count
 pinned   custom_components/heatpump_optimizer/heat_curve.py:463 GUARD_OFF -- killed by tests/features_actuation.py: the cooling hand-back: each armed space writer restored once to its baseline, the supply switch untouched, nothing at the next cooling pass,
 pinned   custom_components/heatpump_optimizer/heat_curve.py:665 GUARD_OFF -- killed by tests/features_actuation.py: a persistent curve write whose step ends while its record is saved sends nothing, stores the record before it again and stays owed; null: wi
@@ -65,7 +66,6 @@ pinned   custom_components/heatpump_optimizer/zone_solver.py:549 RETURN_DEL -- k
 OPEN custom_components/heatpump_optimizer/dhw_charges.py:46 CONST -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 20 
 OPEN custom_components/heatpump_optimizer/dhw_charges.py:435 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 31 
 OPEN custom_components/heatpump_optimizer/dhw_charges.py:445 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 31 
-OPEN custom_components/heatpump_optimizer/fabric_learning.py:487 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 28 
 OPEN custom_components/heatpump_optimizer/optimizer.py:1109 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 31 
 OPEN custom_components/heatpump_optimizer/optimizer.py:1741 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
 OPEN custom_components/heatpump_optimizer/optimizer.py:2196 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 31 
@@ -80,5 +80,5 @@ OPEN custom_components/heatpump_optimizer/thermal_model.py:2294 CLAMP_DROP -- ta
 OPEN custom_components/heatpump_optimizer/zone_learning.py:352 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
 OPEN custom_components/heatpump_optimizer/zone_solver.py:312 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
 
-still running: null tests/features_model.py for 4 min; custom_components/heatpump_optimizer/dhw_charges.py:445 RETURN_DEL tests/features_inputs.py for 1 min; custom_components/heatpump_optimizer/dhw_charges.py:435 GUARD_OFF tests/features_inputs.py for 1 min; custom_components/heatpump_optimizer/dhw_charges.py:46 CONST tests/features_inputs.py for 0 min
+still running: custom_components/heatpump_optimizer/dhw_charges.py:445 RETURN_DEL tests/features_inputs.py for 2 min; custom_components/heatpump_optimizer/dhw_charges.py:435 GUARD_OFF tests/features_inputs.py for 1 min; custom_components/heatpump_optimizer/dhw_charges.py:46 CONST tests/features_inputs.py for 1 min; custom_components/heatpump_optimizer/optimizer.py:1109 CMP_BOUND tests/features_model.py for 0 min
 VERDICT: INCOMPLETE

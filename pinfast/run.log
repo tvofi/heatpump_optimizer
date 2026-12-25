@@ -118,3 +118,5 @@
 06:09:56 harmless comment under tests/features_surface.py: LIVES 208s
 06:09:56 KILLED custom_components/heatpump_optimizer/fabric_learning.py:591 GUARD_OFF by tests/features_surface.py (182s): fabric: the re-anchor is None below its gate, zeroes evidence a later basis voids, and resets with the count
 06:09:56 KILLED custom_components/heatpump_optimizer/optimizer.py:3422 GUARD_OFF by tests/features_surface.py (205s): fired masonry heater plans strictly less pump electricity than release-removed; payload view exists only when configured; baseline excludes room source (D4); no
+06:18:22 harmless comment under tests/features_model.py: LIVES 253s
+06:18:22 KILLED custom_components/heatpump_optimizer/fabric_learning.py:487 GUARD_OFF by tests/features_model.py (253s): one group's configured loss doubled: at full evidence every group keeps the loss it measured
