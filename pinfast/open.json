@@ -6,12 +6,14 @@
    "new": "while start <= plan.size:",
    "passed": [],
    "crash": {},
-   "timed_out": [],
+   "timed_out": [
+    "tests/manual_plan.py"
+   ],
    "cannot_judge": [
     "tests/entities.py"
    ],
    "why": "",
-   "table_says": "undecided",
+   "table_says": "SKIP-TIMED-OUT",
    "not_run": [
     "tests/arch_score_head.py",
     "tests/assistant.py",
@@ -38,7 +40,6 @@
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/harness_headers.py",
-    "tests/manual_plan.py",
     "tests/optimality.py",
     "tests/plan_view.py",
     "tests/solar_alignment.py",
@@ -53,7 +54,9 @@
    "site": "custom_components/heatpump_optimizer/dhw_charges.py:390 GUARD_OFF",
    "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:cap_round GUARD_OFF 6172e408",
    "new": "if False:",
-   "passed": [],
+   "passed": [
+    "tests/features_dhw.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -79,7 +82,6 @@
     "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
-    "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
@@ -152,6 +154,7 @@
    "anchor": "custom_components/heatpump_optimizer/zone_solver.py:_band_edges GUARD_OFF a51998de",
    "new": "if False:",
    "passed": [
+    "tests/features_actuation.py",
     "tests/features_cycle.py"
    ],
    "crash": {},
@@ -177,7 +180,6 @@
     "tests/edge.py",
     "tests/env_drift.py",
     "tests/features.py",
-    "tests/features_actuation.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_model.py",
@@ -501,6 +503,7 @@
    "new": "short = short + ((asked) - max(given, 0.0))",
    "passed": [
     "tests/block_duty.py",
+    "tests/config_flow_steps.py",
     "tests/debug_collect.py",
     "tests/guard_pins.py",
     "tests/manual_plan.py",
@@ -520,7 +523,6 @@
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
     "tests/cycle_lane.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
@@ -551,6 +553,7 @@
    "new": "short = short + (max(asked, 0.0) - (given))",
    "passed": [
     "tests/block_duty.py",
+    "tests/config_flow_steps.py",
     "tests/debug_collect.py",
     "tests/guard_pins.py",
     "tests/manual_plan.py",
@@ -570,7 +573,6 @@
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
     "tests/cycle_lane.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
