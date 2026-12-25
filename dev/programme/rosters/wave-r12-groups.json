@@ -12249,7 +12249,7 @@
     "last_step": null,
     "next_step": "dispatch designer.md",
     "pr": null,
-    "note": "Part 4 has a merge verdict at 7b2942ed and joins batch E. All five parts approved at 4c03bf2c (design-verdict 4b6f2e96). P1 in progress (fix-m2-p1). P2 handed off: handoff/r12-fix-m2-p2 274e7467c4, review pre-m2-p2 queued. P5 at P1 handoff, P4 after cycle-lifecycle part 1, services-repairs-F and config-validation, P3 last. over cap: critical path (part P4, job fix-m2-p4 on 18316ac1; CYCLE-SURFACE part 1 needs it). P5 handed off at 9d94d8cf (handoff/r12-fix-m2-p5): cloud opus review queued; tested on a trial merge onto batch C f2a265ff."
+    "note": "Part 3 has a merge verdict at 7c0516c9 and joins batch E (acc0 joins it). Part 4 has a merge verdict at 7b2942ed and joins batch E. All five parts approved at 4c03bf2c (design-verdict 4b6f2e96). P1 in progress (fix-m2-p1). P2 handed off: handoff/r12-fix-m2-p2 274e7467c4, review pre-m2-p2 queued. P5 at P1 handoff, P4 after cycle-lifecycle part 1, services-repairs-F and config-validation, P3 last. over cap: critical path (part P4, job fix-m2-p4 on 18316ac1; CYCLE-SURFACE part 1 needs it). P5 handed off at 9d94d8cf (handoff/r12-fix-m2-p5): cloud opus review queued; tested on a trial merge onto batch C f2a265ff."
    },
    "prework": {
     "4480": "no STATUS line",
