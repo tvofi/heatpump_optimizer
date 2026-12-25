@@ -2,3 +2,4 @@
 1798172866 CKPT INIT: checkout f53f834f, main 771c3df already contained (merge: Already up to date, merged-tree c7269349bb); ratchet batch 1 running snapshot cded26daf47e
 1798173450 CKPT HEARTBEAT: ratchet batch 1 still running (structure.py) snapshot c7f5c075fd5d
 1798173464 CKPT HEARTBEAT: batch 1 structure rc=0, ci_ratchet rc=1 (collecting), class_ratchet rc=0; awaiting doc_claims snapshot ad210983c939
+1798174168 CKPT HEARTBEAT: batch 1 done (ci_ratchet rc=1), batch 2 (mutation_table, env_drift) running snapshot fd4c0212fd19
