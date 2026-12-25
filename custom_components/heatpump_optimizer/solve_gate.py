@@ -45,7 +45,6 @@ from __future__ import annotations
 
 import asyncio
 import contextvars
-import functools
 import logging
 import time
 from collections.abc import AsyncIterator, Awaitable, Callable, Mapping
@@ -65,6 +64,10 @@ _LOGGER = logging.getLogger(__name__)
 WORKER_STOPPING = f"{DOMAIN}_worker_stopping"
 
 
+#: Fenced steps: what each runs and its log line if skipped.
+type Steps = tuple[tuple[Callable[[], Any], str], ...]
+
+
 @dataclass
 class SolveGate:
     """One coordinator's answer to "may this solve start now"."""
@@ -75,8 +78,8 @@ class SolveGate:
     entry_mode: str = ""
     #: A request landed during a solve or the refresh around it; one refresh follows, once that has published.
     trailing: bool = False
-    #: What the finished solve planned with, for the extra solves after its plan is published.
-    extras: Any = None
+    #: The finished solve's what-if steps, for after its plan is published.
+    extras: Steps = ()
     #: The running extra solve's time limit; a refresh request ends it.
     what_if: asyncio.Timeout | None = None
     #: A plan has been published since this start.
@@ -157,7 +160,7 @@ def begin_solve(gate: SolveGate, mode: str = "") -> bool:
     gate.solving = True
     gate.entry_mode = mode
     gate.background_taken = False
-    gate.extras = None
+    gate.extras = ()
     CURRENT.set(gate)
     return True
 
@@ -180,46 +183,47 @@ def end_solve(gate: SolveGate, mode: str) -> None:
         gate.trailing = False
 
 
-async def async_publish_solved(coord: Any, publish: Callable[..., Awaitable[None]], step: Callable[..., Awaitable[Any]]) -> Any:
-    """Publish the plan this cycle solved, before a write or another solve can hold it; the record its what-if may use.
+async def async_publish_solved(
+    coord: Any, build: Callable[[], Payload], publish: Callable[..., Awaitable[None]], step: Callable[..., Awaitable[Any]],
+) -> Steps:
+    """Publish the plan this cycle solved, before a write or another solve can hold it; the what-if steps that may follow.
 
-    None where nothing was solved, in the first cycle that lands a plan after a
+    Empty where nothing was solved, in the first cycle that lands a plan after a
     start, and while the entities still read unavailable: that cycle ends first.
     A publication that raises is logged by ``step`` and never keeps the pump from its write.
     """
     gate = gate_for(coord)
-    record, gate.extras = gate.extras, None
-    if record is None:
-        return None
+    extras, gate.extras = gate.extras, ()
+    if not extras:
+        return ()
     seen = (coord.data or {}).get("sensor_advisor")  # ranked again at the cycle's end
-    await step(lambda: publish({**coord._build_data_dict(), **({"sensor_advisor": seen} if seen else {})}),
+    await step(lambda: publish({**build(), **({"sensor_advisor": seen} if seen else {})}),
                "Publishing the solved plan ahead of the pump's write skipped: %s")
     first, gate.landed = not gate.landed, True
-    return record if coord.last_update_success and not first else None
+    return extras if coord.last_update_success and not first else ()
 
 
 async def async_what_if(
-    coord: Any, record: Any, publish: Callable[[], Awaitable[None]], step: Callable[..., Awaitable[Any]], interval_min: float,
-) -> None:
-    """The one background what-if a cycle may add: the weekly fuse advisor (#3), else one price tile (T6 #39).
+    gate: SolveGate, extras: Steps, publish: Callable[[], Awaitable[None]], step: Callable[..., Awaitable[Any]], interval_min: float,
+) -> float:
+    """Run the one background what-if a cycle may add, among ``extras``; the seconds it took off the wait for the next cycle.
 
     The cycle publishes what it knows first. The what-if ends unfinished, its
-    job stopped, when the next cycle is due or a refresh is asked for, and its
-    time comes off the wait for that cycle.
+    job stopped, when the next cycle is due or a refresh is asked for.
     """
-    gate, began, wait_s = gate_for(coord), time.monotonic(), 60.0 * interval_min
-    if record is None or gate.trailing:
-        return
+    if not extras or gate.trailing:
+        return 0.0
+    began = time.monotonic()
     await publish()
     try:
-        async with asyncio.timeout(wait_s) as gate.what_if:
-            await step(functools.partial(coord._maybe_run_fuse_advisor, record), "Fuse advisor skipped: %s")
-            await step(functools.partial(coord._maybe_refresh_price_tile, record), "Price tile skipped: %s")
+        async with asyncio.timeout(60.0 * interval_min) as gate.what_if:
+            for run, skipped in extras:
+                await step(run, skipped)
     except TimeoutError:
         _LOGGER.debug("The background what-if gave way to the next cycle")
     finally:
         gate.what_if = None
-    coord.update_interval = timedelta(seconds=max(wait_s - (time.monotonic() - began), 1.0))
+    return time.monotonic() - began
 
 
 async def async_warn_unplanned(coord: Any, minutes: float, _now: Any) -> None:

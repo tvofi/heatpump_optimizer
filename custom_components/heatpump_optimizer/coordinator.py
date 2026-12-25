@@ -2692,9 +2692,9 @@ def _interval_in_force(coord: Any) -> float:
     return float(coord._sysid.interval_in_force(_ctx_of(coord)._config.optimization_interval, dt_util.now()))
 
 
-def _schedule_next_cycle(coord: Any) -> None:
-    """Hand Home Assistant's scheduler the interval in force (``Any``: its published stub reads the property as read-only)."""
-    coord.update_interval = timedelta(minutes=_interval_in_force(coord))
+def _schedule_next_cycle(coord: Any, used_s: float = 0.0) -> None:
+    """Hand Home Assistant's scheduler the interval in force less the ``used_s`` a what-if took (``Any``: its published stub reads the property as read-only)."""
+    coord.update_interval = timedelta(seconds=max(60.0 * _interval_in_force(coord) - used_s, 1.0))
 
 
 def _live_reader(coord: Any) -> InputReader:
@@ -5497,7 +5497,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             await _best_effort_cycle_step(
                 self._async_watch_learning_drift, "Snapshot heartbeat skipped: %s")
 
-            await solve_gate.async_what_if(self, extras, functools.partial(_publish_uncycled, self), _best_effort_cycle_step, _interval_in_force(self))
+            _schedule_next_cycle(self, await solve_gate.async_what_if(solve_gate.gate_for(self), extras, functools.partial(_publish_uncycled, self), _best_effort_cycle_step, _interval_in_force(self)))
             self._next_optimization = utc_shift(dt_util.now(), timedelta(minutes=_interval_in_force(self)))
 
             return await _with_sensor_advisor(self, self._build_data_dict())
@@ -5519,12 +5519,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             if solve_gate.take_trailing(solve_gate.gate_for(self)) and not self._entry_released:
                 self.entry.async_create_background_task(self.hass, self.async_refresh(), name=f"{DOMAIN}_refresh", eager_start=False)  # direct, once this returns: a debouncer running it holds its lock till then
 
-    async def _actuate_plan(self) -> SolveRecord | None:
+    async def _actuate_plan(self) -> solve_gate.Steps:
         """Overlay on the plan base, cut again past a step boundary, publish a plan just solved, apply the action, then run the step tail."""
         held = pump_arbiter.state_for(self)
         pump_arbiter.recut_late(held, self.arbiter_inputs, self._cut_action, dt_util.now())
         self._overlay_boost()
-        extras = await solve_gate.async_publish_solved(self, functools.partial(_publish_uncycled, self), _best_effort_cycle_step)
+        extras = await solve_gate.async_publish_solved(self, self._build_data_dict, functools.partial(_publish_uncycled, self), _best_effort_cycle_step)
         await self._apply_action()
         async with held.tail_lock:
             await held.run_tail(self._async_step_tail)
@@ -5846,7 +5846,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             _schedule_next_cycle(self)
             self._adopt_system_identification()
 
-            solve_gate.gate_for(self).extras = record  # solved with after the plan is out
+            # Run once the plan is out: the weekly fuse advisor (#3), else one price tile (T6 #39).
+            solve_gate.gate_for(self).extras = ((functools.partial(self._maybe_run_fuse_advisor, record), "Fuse advisor skipped: %s"),
+                                                (functools.partial(self._maybe_refresh_price_tile, record), "Price tile skipped: %s"))
 
             # #1644 (D1-s2-51): the quiet learner is the solve's own
             # best-effort tail, not a failed solve.
