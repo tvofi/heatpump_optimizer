@@ -14565,6 +14565,69 @@
     "note": "plan r12 revision 21",
     "pr": 4921
    }
+  },
+  {
+   "group": "R12-SEAM-actuation-feedback-P2",
+   "lane": "CORE",
+   "kind": "fix",
+   "class": "production",
+   "severity": "medium",
+   "size": "L",
+   "issues": [
+    4402,
+    4403,
+    4747
+   ],
+   "fixes": [],
+   "findings": [
+    "D16-k2-1",
+    "D16-k2-2"
+   ],
+   "merged": {},
+   "classes": [],
+   "seam": "actuation",
+   "hot_files": [
+    "pump_arbiter.py",
+    "coordinator.py"
+   ],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "architect_note": "Part 2 of R12-SEAM-actuation-feedback, the power loop. Four notes failed (last verdict 85c562af6c on 13fb915239): four of fourteen rows are worse when both arms run at the same six solve minutes. A fresh design seat starts from the cause, the open-loop target that puts the kWh in early, and not from the fourth note; it answers the verdict's five points and measures paired only. Takes part 1b's carries that need part 2 and the rows of part 1 that name it. The design seat starts now; the fixer at its approval and at the handoff of P04. What counts as worse, ruled by the orchestrator on 25 December: both arms at the same six solve minutes; a row is worse where the mean is above zero by more than its own error; the same pairing rule as everywhere else. Pending owner confirmation, and it holds no start: the ruling reads tvofi's words 'beyond the null control's noise'. Where the controlled temperature is not read there is no loop, by tvofi's decision of 25 December; #4747 is closed with that sentence for those installs. Shape: ADR-R12-055.",
+   "effort": "high",
+   "model": {
+    "fixer": "claude-fable-5-2",
+    "reviewer": "claude-fable-5-2",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "fixerModel": "claude-fable-5-2",
+   "reviewerModel": "claude-fable-5-2",
+   "after": [
+    "R12-MOVE-M2-SOLVE-PIPELINE",
+    "R12-SEAM-actuation-feedback",
+    "R12-SEAM-structure-counters-F",
+    "R12-MOVE-M5-CARD-SPLIT",
+    "R12-SIMPLIFY-P04"
+   ],
+   "files": [
+    "custom_components/heatpump_optimizer/pump_arbiter.py",
+    "custom_components/heatpump_optimizer/freq_control.py",
+    "custom_components/heatpump_optimizer/coordinator.py"
+   ],
+   "brief": "R12-SEAM-actuation-feedback-P2 (plan/r12 revision 18). Part 2 of R12-SEAM-actuation-feedback, the power loop. Four notes failed (last verdict 85c562af6c on 13fb915239): four of fourteen rows are worse when both arms run at the same six solve minutes. A fresh design seat starts from the cause, the open-loop target that puts the kWh in early, and not from the fourth note; it answers the verdict's five points and measures paired only. Takes part 1b's carries that need part 2 and the rows of part 1 that name it. The design seat starts now; the fixer at its approval and at the handoff of P04. What counts as worse, ruled by the orchestrator on 25 December: both arms at the same six solve minutes; a row is worse where the mean is above zero by more than its own error; the same pairing rule as everywhere else. Pending owner confirmation, and it holds no start: the ruling reads tvofi's words 'beyond the null control's noise'. Where the controlled temperature is not read there is no loop, by tvofi's decision of 25 December; #4747 is closed with that sentence for those installs. Rules: one rule for every supported house; no gate, threshold or branch that exists because one test row failed; no supported setup worse beyond the paired null; a row per setup of the combination matrix, or the reason it stays as today. The text and the comments the diff changes are written in the same pull request (ADR-R12-049). No stop date and no round 13: tvofi, 2026-12-25.",
+   "source": "user",
+   "wave": 12,
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "commit": null,
+    "last_step": null,
+    "next_step": "dispatch designer.md",
+    "pr": null,
+    "note": "plan r12 revision 18; overlap admitted (R12-TEXT-comments-production, R12-TEXT-verify-comments, R12-MOVE-M8-LEARNER-STATE, R12-SIMPLIFY-P03, R12-OWNER-COMBI-LAYERED-P0, R12-SIMPLIFY-P04, R12-SIMPLIFY-P06): Plan revision 21 (0a305e1fa3): row added with its edges."
+   }
   }
  ]
 }
