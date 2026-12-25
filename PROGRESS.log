@@ -6,3 +6,4 @@
 1798170662 CKPT heartbeat: run in progress snapshot 4226760aaa21
 1798170673 CKPT run finished; reading RESULT.md snapshot 2e9ed73f8d61
 1798170762 CKPT waiting on republish of corrected RESULT snapshot 5d358a2f7ed6
+1798170832 CKPT RESULT published (ref 4d041485) and read back: VERDICT PASS, 1204 checks; short job, checking for next claim snapshot 56e207aaa9f6
