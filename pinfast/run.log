@@ -100,3 +100,7 @@
 05:51:24 KILLED custom_components/heatpump_optimizer/zone_solver.py:486 RETURN_DEL by tests/typing_ruler.py (41s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 05:51:26 KILLED custom_components/heatpump_optimizer/zone_solver.py:528 RETURN_DEL by tests/typing_ruler.py (43s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 05:51:36 KILLED custom_components/heatpump_optimizer/zone_solver.py:549 RETURN_DEL by tests/typing_ruler.py (42s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+05:54:24 harmless comment under tests/features_inputs.py: LIVES 87s
+05:54:24 KILLED custom_components/heatpump_optimizer/external_heat.py:188 CMP_BOUND by tests/features_inputs.py (93s): pump_idle: a meter at the idle draw is off and above it on, then the frequency class, then a commanded draw is on; nothing measured and nothing commanded is unk
+05:54:24 KILLED custom_components/heatpump_optimizer/inputs.py:1508 GUARD_OFF by tests/features_inputs.py (93s): R11-D12-no-indoor-house: one real input read writes the house to the room and the upper floor; the climate entity's flag stays the indoor thermometer's (False w
+05:54:24 KILLED custom_components/heatpump_optimizer/running_signal.py:105 RETURN_DEL by tests/features_inputs.py (92s): the coordinator hands the detector the frequency sensor's class: 0 Hz off, 60 Hz on, else unknown
