@@ -10,3 +10,4 @@
 1798178975 INBOX acked through 2
 1798179520 CKPT card.mjs repair committed at c530e75d, card suite passes; both closure recordings finished snapshot 247b30ab3338
 1798179584 HB alive
+1798179788 CKPT DONE c530e75d38cab4a3b7cd340d8b4005b6c9069296: series steps checked (24 planted, 7 mutants killed), card.mjs strip repaired, both closure recordings verified; body on handoff-wip/r12-nzone-card-docs-body; its lint refuses the batch's inherited cap raise and the r11 roster's missing group snapshot 9a7481c488d1
