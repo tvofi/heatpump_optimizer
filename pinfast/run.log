@@ -70,3 +70,4 @@
 02:43:14 harmless comment under tests/features_actuation.py: LIVES 102s
 02:43:14 KILLED custom_components/heatpump_optimizer/zone_solver.py:161 GUARD_OFF by tests/features_actuation.py (96s): a house without groups and one with three each have a floor for every heated zone, a standing loss and a cut-off threshold; with three groups the power guard, t
 02:43:14 KILLED custom_components/heatpump_optimizer/zone_solver.py:182 GUARD_OFF by tests/features_actuation.py (99s): a house without groups and one with three each have a floor for every heated zone, a standing loss and a cut-off threshold
+03:02:27 11 site(s) not killed by the first drivers; the rest of the table's drivers follow

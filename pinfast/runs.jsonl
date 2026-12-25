@@ -92,3 +92,6 @@
 {"site": "custom_components/heatpump_optimizer/zone_solver.py:418 GUARD_OFF", "driver": "tests/features_dhw.py", "seconds": 123.0, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/zone_solver.py:418 GUARD_OFF", "driver": "tests/validate.py", "seconds": 47.6, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/dhw_charges.py:41 CONST", "driver": "tests/backtest.py", "seconds": 159.0, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/zone_solver.py:418 GUARD_OFF", "driver": "tests/edge.py", "seconds": 61.1, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/lockstep.py:32 CONST", "driver": "tests/backtest.py", "seconds": 159.7, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/zone_solver.py:418 GUARD_OFF", "driver": "tests/backtest.py", "seconds": 165.1, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
