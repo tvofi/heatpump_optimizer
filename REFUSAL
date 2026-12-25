@@ -1,0 +1,10 @@
+pr-body ok: PR-BODY: 0 error(s) in /root/seat-p2/BODY.md -- no budget leaf raised over ab7f45c2ad...9ad9937c2e
+REFUSE carry: BAD-DEST body item 67ee739b: R12-CLASS-CLOSE-PRODUCT: R12-CLASS-CLOSE-PRODUCT is not a group of the roster -- CARRY-AUDIT: 2 finding item(s): 0 routed, 0 unrouted, 2 bad destination(s), at origin/handoff/audit-r11-roster 15aa12f44c
+preflight ok
+figures ok: FIGURES: 4 resolved, 0 not verified, 0 refused
+figure blocks ok: figure_block verify: 0 stored block marker(s) refused
+ref_privacy ok: ref_privacy --check at HEAD: 37 file(s) with a push site, 14 guarded, 1432 line(s) added since ab7f45c2ad69 judged, 0 refused
+ref_privacy (body) ok: no host identity in the body
+body_push: the pr-body lint refuses this body (above), as open_pr.sh's prepr step 7 would; repair it and push again
+body_push: REFUSED BODY-LINT
+exit 1
