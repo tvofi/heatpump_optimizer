@@ -23,3 +23,4 @@
 1798224197 HB waits for done-rest
 1798224494 HB waits for done-rest
 1798224557 HB alive
+1798224755 CKPT BLOCKED: handoff-wip/r12-archscore-c15-memo 055d8964f419381c238d0a03455a77e078e6194d, code 7b93bf2fde2bdc9697a111ba8bb666a0799e5691. D2 ends: value 4, 24 s, 428 MB, but the 4 sites look like false reads of cls(**values). Question in BLOCKED.md: may rt_11_params_kwargs_bag be re-recorded WORSENS to NULL? snapshot 7907a4d928e0
