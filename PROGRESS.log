@@ -1,3 +1,4 @@
 1798236373 INIT r12-fix-r12-simplify-p03
 1798236376 HB alive
 1798236381 HB waits for done-unshallow
+1798236780 CKPT baseline measured 172/476 and 10; writing the single flag snapshot 65b3213fad91
