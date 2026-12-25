@@ -35,6 +35,8 @@ after a few refuses every call, your heartbeat too (25 December). What you want 
 **Wake loop, every seat, always (owner order, 25 December): never let more than 4.5 minutes pass between two steps of yours.** With other work, work; with none, this wait is your wake loop, also when you wait for a reply (name a file that never appears). It replaces any shorter waiting time a brief names. A step that would take longer runs detached. Do not hand the wait to a subagent. Get the script with:
 `git fetch -q origin refs/heads/dispatch/q12-claim && git show FETCH_HEAD:wait_for.sh > $HOME/wait_for.sh`
 
+Before EVERY push of a result, logs or partial output, scan the files to be published for this box's home and temporary paths, replace them, and push only when the count left is 0. A folder copied from mktemp carries such paths.
+
 ## When your result is published
 
 Publish RESULT, then end your session (a short job may claim the next one first, see above): no more heartbeats or other signs of life. A finished seat that stays alive holds a place another job needs.
