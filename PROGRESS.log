@@ -4,3 +4,4 @@
 1798168981 CKPT pinfast still running snapshot 0d152da8227b
 1798169258 CKPT pinfast still running snapshot 362e18ce0fab
 1798169536 CKPT pinfast still running snapshot c78e1b2b5b08
+1798169656 CKPT pinfast 8/8 complete: 16 pinned, 1 open (room_history.py:312), VERDICT: INCOMPLETE, published to ciproxy/pinfast-d-553583e7-r8 snapshot d52d9d0138d4
