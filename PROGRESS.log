@@ -49,3 +49,4 @@
 1798220620 CKPT selftest step loop-ledger rc=0 snapshot 16f4870a6402
 1798220649 CKPT selftest step field-coverage rc=0 snapshot bba1d5b013c6
 1798220656 CKPT selftest step day-chart rc=0 snapshot 584302fab2a6
+1798220665 CKPT selftest step comment-poster rc=0 snapshot b5682159aa96
