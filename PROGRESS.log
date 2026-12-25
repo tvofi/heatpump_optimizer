@@ -1,3 +1,4 @@
 1798160222 INIT r12-desrev-r12-owner-slow-device-fallback-a3d9d10c
 1798160225 HB alive
 1798160367 CKPT note, spike and harness read snapshot 89f2bba6adde
+1798160651 CKPT tables recomputed, lift rule and LP checked snapshot 6a318ea1fc48
