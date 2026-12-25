@@ -49,6 +49,11 @@
     "old": "        return False if self.commanded_power_kw > idle_kw else None",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return False if self.commanded_power_kw >= idle_kw else None`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/fabric_learning.py:reanchor_zones GUARD_OFF cafc076d": {
+    "killed_by": "tests/features_surface.py",
+    "old": "        if k in reset:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+  },
   "custom_components/heatpump_optimizer/heat_curve.py:_write_persistent_target GUARD_OFF 487e1420": {
     "killed_by": "tests/features_actuation.py",
     "old": "        if not await _saved_ahead(hass, entry, state, prior, still):",
@@ -143,6 +148,11 @@
     "killed_by": "tests/typing_ruler.py",
     "old": "    return _thermostat_demand_single(model, state, target, *weather, dt, k_slab)",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/optimizer.py:_horizon_weather GUARD_OFF 6ed25668": {
+    "killed_by": "tests/features_surface.py",
+    "old": "        if rk.ndim == 2 and np.any((rk := rk[:n_steps]) > 0.0):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=3."
   },
   "custom_components/heatpump_optimizer/optimizer.py:_one_blas_thread RETURN_DEL 131af54c": {
     "killed_by": "tests/plan_view.py",

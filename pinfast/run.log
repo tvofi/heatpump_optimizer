@@ -115,3 +115,6 @@
 06:05:06 KILLED custom_components/heatpump_optimizer/thermal_model.py:2355 GUARD_OFF by tests/features_dhw.py (145s): a disinfection cycle that comes due takes a combi store with a limit of 50 C to 60 C and holds it there for the 20 minutes that credit it, while the heating dra
 06:08:14 harmless comment under tests/backtest.py: LIVES 169s
 06:08:14 KILLED custom_components/heatpump_optimizer/zone_solver.py:374 CLAMP_DROP by tests/backtest.py (158s): shoulder season: nothing cheaper is also comfortable
+06:09:56 harmless comment under tests/features_surface.py: LIVES 208s
+06:09:56 KILLED custom_components/heatpump_optimizer/fabric_learning.py:591 GUARD_OFF by tests/features_surface.py (182s): fabric: the re-anchor is None below its gate, zeroes evidence a later basis voids, and resets with the count
+06:09:56 KILLED custom_components/heatpump_optimizer/optimizer.py:3422 GUARD_OFF by tests/features_surface.py (205s): fired masonry heater plans strictly less pump electricity than release-removed; payload view exists only when configured; baseline excludes room source (D4); no
