@@ -64,3 +64,13 @@
 05:20:42 crash only custom_components/heatpump_optimizer/optimizer.py:3638 RETURN_DEL under tests/plan_view.py: TypeError: 'NoneType' object is not callable
 05:20:42 crash only custom_components/heatpump_optimizer/optimizer.py:3716 RETURN_DEL under tests/plan_view.py: TypeError: cannot unpack non-iterable NoneType object
 05:20:51 KILLED custom_components/heatpump_optimizer/zone_solver.py:374 RETURN_DEL by tests/debug_collect.py (15s): one committed solve records exactly one issued forecast with its source, step, staleness, length and the raw pre-transform weather; with no collector registered
+05:21:21 harmless comment under tests/guard_pins.py: LIVES 13s
+05:21:21 KILLED custom_components/heatpump_optimizer/lockstep.py:123 GUARD_OFF by tests/guard_pins.py (13s): R11-D3-PINS-solver 1e3d6835 GIL yield between starts
+05:21:21 KILLED custom_components/heatpump_optimizer/lockstep.py:178 GUARD_OFF by tests/guard_pins.py (13s): R11-D3-PINS-solver 9aa50bd3 no usable starting point
+05:21:21 KILLED custom_components/heatpump_optimizer/lockstep.py:193 GUARD_OFF by tests/guard_pins.py (13s): R11-D3-PINS-solver 1e3d6835 GIL yield between starts
+05:21:21 KILLED custom_components/heatpump_optimizer/optimizer.py:899 RETURN_DEL by tests/guard_pins.py (12s): R11-D3-PINS-solver 68ef00f4 manual plan repaired at most three rounds; R11-D3-PINS-solver both solve paths commit every end; R11-D3-PINS-solver deb28126 0.1 kW 
+05:21:21 KILLED custom_components/heatpump_optimizer/optimizer.py:1109 BOOLOP by tests/guard_pins.py (14s): R11-MUTPIN-optimizer d9b2b8a5 hold candidate 1e-9 better is not adopted
+05:21:31 KILLED custom_components/heatpump_optimizer/optimizer.py:1139 BOOLOP by tests/guard_pins.py (13s): R11-MUTPIN-optimizer d9b2b8a5 hold candidate 1e-9 better is not adopted
+05:21:31 KILLED custom_components/heatpump_optimizer/optimizer.py:2067 RETURN_DEL by tests/guard_pins.py (13s): R11-D3-PINS-solver deb28126 0.1 kW steps not logged active; R11-D3-PINS-solver 4e5a67b9 0.1 kW steps not planned heating hours; R11-D3-PINS-solver ed5e3ec5 0.1 
+05:21:32 KILLED custom_components/heatpump_optimizer/optimizer.py:3638 RETURN_DEL by tests/guard_pins.py (11s): R11-D3-PINS-solver 68ef00f4 manual plan repaired at most three rounds; R11-D3-PINS-solver both solve paths commit every end; R11-D3-PINS-solver deb28126 0.1 kW 
+05:21:32 KILLED custom_components/heatpump_optimizer/optimizer.py:3716 RETURN_DEL by tests/guard_pins.py (11s): R11-D3-PINS-solver 68ef00f4 manual plan repaired at most three rounds; R11-D3-PINS-solver both solve paths commit every end; R11-D3-PINS-solver deb28126 0.1 kW 
