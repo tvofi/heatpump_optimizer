@@ -124,3 +124,4 @@
 1798223997 CKPT selftest step proof-watcher rc=0 snapshot 89b5794c3104
 1798224011 CKPT selftest step ref-pruner rc=0 snapshot 0373f0990372
 1798224023 CKPT selftest step round-closeout rc=0 snapshot 5f8228bfa8cb
+1798224033 CKPT selftest step programme-pulse rc=0 snapshot 098094b4bb8f
