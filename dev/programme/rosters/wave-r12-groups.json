@@ -5727,12 +5727,12 @@
     "E12-N-COVERAGE-READ"
    ],
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": null,
     "commit": null,
     "last_step": null,
     "next_step": "build at round 12's start",
-    "note": "revision 2 of the round-12 plan; owner rulings of 2026-12-20 ~09:15Z (relayed by the round-12 coordinator)"
+    "note": "revision 2 of the round-12 plan; owner rulings of 2026-12-20 ~09:15Z (relayed by the round-12 coordinator) 2026-12-25: claimed, job fix-eval-coverage-read (claim/q12/fix-eval-coverage-read)."
    }
   },
   {
@@ -11178,13 +11178,13 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": null,
     "commit": null,
     "last_step": null,
     "next_step": "dispatch fixer.md when the drain leaves room",
     "pr": null,
-    "note": "plan source: plan/r12 plan move 2026-12-23, late D5 and D6 findings; overlap admitted (R12-TEXT-comments-tooling, R12-TEXT-dev-docs): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2)"
+    "note": "plan source: plan/r12 plan move 2026-12-23, late D5 and D6 findings; overlap admitted (R12-TEXT-comments-tooling, R12-TEXT-dev-docs): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2) 2026-12-25: claimed, job fix-text-tools-stable (claim/q12/fix-text-tools-stable)."
    },
    "gates_finders": false,
    "prework": {}
