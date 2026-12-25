@@ -153,3 +153,5 @@
 02:28:27 KILLED custom_components/heatpump_optimizer/sysid.py:1191 GUARD_OFF by tests/features_model.py (121s): a ramp that explains the whole path widens the interval by its 0.1; one whose fit has no finite cost adds nothing
 02:36:03 crash only custom_components/heatpump_optimizer/zone_physics.py:216 GUARD_OFF under tests/features_model.py: TypeError: cannot unpack non-iterable NoneType object
 02:37:01 crash only custom_components/heatpump_optimizer/valve_store.py:1262 GUARD_OFF under tests/features_surface.py: TypeError: cannot accumulate on a scalar
+02:37:31 KILLED custom_components/heatpump_optimizer/valve_store.py:1272 CLAMP_DROP by tests/features_surface.py (80s): a 50 Wh/K room behind 0.5 kW/K climbs to its 45 °C flow and never past it; taken in one sub-step it passes 60 °C; a circuit heats its slab or its air by its emi
+02:37:31 17 site(s) not killed by the first drivers; the rest of the table's drivers follow

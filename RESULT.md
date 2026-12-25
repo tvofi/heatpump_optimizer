@@ -3,11 +3,11 @@
 head=38f1c4ed4c3965ea92d32c08443f5b5b69b72736
 main=ba761dca0eb1a6d86cfaad6dbaa9696eb397ae89
 shard=1/1
-state=partial
-written=75
+state=complete
+written=76
 survivors=0
 
-101 site(s): 83 killed, 18 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 20 min on 4 workers.
+101 site(s): 84 killed, 17 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 21 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/const.py:1621 BOOLOP -- killed by tests/features_cycle.py: a number that is typed as one is read, a truth value and a text are not
 pinned   custom_components/heatpump_optimizer/coordinator.py:1097 CMP_BOUND -- killed by tests/features_cycle.py: no interval is settled without a prediction, its time, an opening state and time, or over a gap or no time at all
@@ -82,6 +82,7 @@ pinned   custom_components/heatpump_optimizer/valve_store.py:464 GUARD_OFF -- ki
 pinned   custom_components/heatpump_optimizer/valve_store.py:635 GUARD_OFF -- killed by tests/features_cycle.py: the plant's layout follows its valve, its wood tank and how many zones it has, groups counted where there are any; a circuit bypasses the va
 pinned   custom_components/heatpump_optimizer/valve_store.py:988 GUARD_OFF -- killed by tests/features_cycle.py: two floors behind a valve draw from the buffer's own capacity where none is handed in
 pinned   custom_components/heatpump_optimizer/valve_store.py:1038 CMP_BOUND -- killed by tests/features_cycle.py: two floors draw what their circuits ask, at most what the tank holds over them, and nothing from one that holds none
+pinned   custom_components/heatpump_optimizer/valve_store.py:1272 CLAMP_DROP -- killed by tests/features_surface.py: a 50 Wh/K room behind 0.5 kW/K climbs to its 45 °C flow and never past it; taken in one sub-step it passes 60 °C; a circuit heats its slab o
 pinned   custom_components/heatpump_optimizer/valve_store.py:1273 CLAMP_DROP -- killed by tests/features_cycle.py: a batch over a house of two groups gives each group its own air and slab, and heat warms the buffer they share; one schedule of that house i
 pinned   custom_components/heatpump_optimizer/zone_groups.py:417 RETURN_DEL -- killed by tests/features_cycle.py: a batch over a house of two groups gives each group its own air and slab, and heat warms the buffer they share; one schedule of that house i
 pinned   custom_components/heatpump_optimizer/zone_groups.py:464 CMP_BOUND -- killed by tests/features_cycle.py: the house's air is its groups' by floor area and its slab its slabs'; a house without a slab has none
@@ -107,9 +108,6 @@ OPEN custom_components/heatpump_optimizer/valve_store.py:941 CLAMP_DROP -- table
 OPEN custom_components/heatpump_optimizer/valve_store.py:943 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
 OPEN custom_components/heatpump_optimizer/valve_store.py:1262 GUARD_OFF -- table's own verdict: killed by tests/features_surface.py; crash: {'tests/features_surface.py': 'TypeError: cannot accumulate on a scalar'}; time limit: none; cannot judge: ['tests/entities.py']; not run: 31 
 OPEN custom_components/heatpump_optimizer/valve_store.py:1270 RETURN_DEL -- table's own verdict: killed by tests/features_surface.py; crash: {'tests/features_surface.py': 'TypeError: cannot accumulate on a scalar'}; time limit: none; cannot judge: ['tests/entities.py']; not run: 31 
-OPEN custom_components/heatpump_optimizer/valve_store.py:1272 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 32 
 OPEN custom_components/heatpump_optimizer/zone_groups.py:463 CLAMP_DROP -- table's own verdict: killed by tests/features_surface.py; crash: {'tests/features_surface.py': 'IndexError AT THE MUTATED LINE, to be read: IndexError: index 1 is out of bounds for axis 2 with size 1'}; time limit: none; cannot judge: ['tests/entities.py']; not run: 32 
 OPEN custom_components/heatpump_optimizer/zone_physics.py:216 GUARD_OFF -- table's own verdict: killed by tests/features_surface.py; crash: {'tests/features_surface.py': 'TypeError: cannot unpack non-iterable NoneType object', 'tests/features_model.py': 'TypeError: cannot unpack non-iterable NoneType object'}; time limit: none; cannot judge: ['tests/entities.py']; not run: 31 
-
-still running: custom_components/heatpump_optimizer/valve_store.py:1272 CLAMP_DROP tests/features_surface.py for 1 min
 VERDICT: INCOMPLETE
