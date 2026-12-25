@@ -45,7 +45,7 @@ self-test review-strength-enumerator rc=0 (6 s, logs/036.log)
 self-test critical-path-and-flow rc=0 (1 s, logs/037.log)
 self-test body-patch rc=0 (31 s, logs/038.log)
 self-test regret-oracle rc=0 (36 s, logs/039.log)
-self-test self-tests-outside-seat: NOT RUN to its end yet: running for 3 min, last line: leaving out d12-installs: tests/doc_claims.py runs its arms
+self-test self-tests-outside-seat rc=1 (222 s, logs/040.log)
 self-test cloud-dispatcher: NOT RUN
 self-test cloud-relay: NOT RUN
 self-test obligations-ledger: NOT RUN
@@ -145,6 +145,56 @@ self-test unread: NOT RUN
     |   ok   lane wall time within the pull-request replay job's headroom
     | 
     | 2 of 233 replay checks FAILED
+    FAIL D1 mode=cells seats=3 universe=144 [s1:144f/100265loc, s2:144f/100265loc, s3:144f/100265loc]
+    owned twice ('custom_components/heatpump_optimizer/__init__.py', 'M1', None) by ['s1', 's2']
+    owned twice ('custom_components/heatpump_optimizer/__init__.py', 'M4', None) by ['s1', 's2']
+    owned twice ('custom_components/heatpump_optimizer/accuracy.py', 'M1', None) by ['s1', 's2']
+    FAIL D2 mode=cells seats=3 universe=144 [s1:144f/100265loc, s2:144f/100265loc, s3:144f/100265loc]
+    unowned ('custom_components/heatpump_optimizer/__init__.py', 'M3', None)
+    unowned ('custom_components/heatpump_optimizer/__init__.py', 'M4', None)
+    unowned ('custom_components/heatpump_optimizer/__init__.py', 'M5', None)
+    the last lines:
+    | ok D11 mode=cells seats=3 universe=1814 [s1:1814f/0loc, s2:1814f/0loc, s3:1814f/0loc]
+    | ok D12 mode=cells seats=3 universe=144 [s1:144f/100265loc, s2:144f/100265loc, s3:144f/100265loc]
+    | ok D13 mode=cells seats=3 universe=1 [s1:1f/0loc, s2:1f/0loc, s3:1f/0loc]
+    | ok D14 mode=cells seats=3 universe=1 [s1:1f/0loc, s2:1f/0loc, s3:1f/0loc]
+    | ok D15 mode=cells seats=3 universe=1 [s1:1f/0loc, s2:1f/0loc, s3:1f/0loc]
+    | ok D16 mode=cells seats=3 universe=144 [s1:144f/100265loc, s2:144f/100265loc, s3:144f/100265loc]
+    | ok D17 mode=cells seats=3 universe=151 [s1:151f/100265loc, s2:151f/100265loc, s3:151f/100265loc]
+    | ok DX0 mode=cells seats=5 universe=1 [s1:1f/0loc, s2:1f/0loc, s3:1f/0loc, s4:1f/0loc, s5:1f/0loc]
+    |    D16 and D17 arms: 5/5 held
+    |    coverage arm drop D10's universe: refused=True names ['custom_components/heatpump_optimizer/py.typed']=True
+    |    coverage arm strip tests/ and blueprints/ globs: refused=True names ['tests/closure.py', 'blueprints/automation/notifications.yaml']=True
+    |    coverage arms dead/unreasoned exclusion: refused=True/True
+    |    coverage arm exclude a covered path: refused=True; null control custom_components/heatpump_optimizer/optimizer.py covered=True
+    |    harness-citation arms: True, null True
+    |    harness-citation arm over 19 briefs: True
+    |    ledger arms: live True, cap refused True, line refused True/True/True/True; D5 at its cap True, one under refuses s7 True
+    |    D5 comment-line arms: plant measured True, outside refused True, D6 null refused True, no line refused True, narrow refused True, unstatic refused True
+    |    default verdict: live True, no D10 refused True, uncited refused True
+    |    default invocation: live rc=0, blueprints dropped rc=1
+    |    yardstick records: covered=True, refused without the exclusion=True
+    |    evaluation arms: 68/68 held; --round 1 rc=1; --open-cards rc=2, marked rc=0, unmarked rc=1 ['UNMARKED C2', 'UNMARKED C3']
+    |    population arms: 28/28 held
+    | SELF-TEST passed (every perturbed scope refused)
+    | leaving out d12-installs: tests/doc_claims.py runs its arms
+    | SELF-TEST passed (180 arms)
+    | Traceback (most recent call last):
+    |   File "./tools/audit/product_reads.py", line 1137, in <module>
+    |     sys.exit(main())
+    |              ~~~~^^
+    |   File "./tools/audit/product_reads.py", line 1120, in main
+    |     return self_test()
+    |   File "./tools/audit/product_reads.py", line 1005, in self_test
+    |     op_arms, op_fails = operation_runner.self_test()
+    |                         ~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+    |   File "./tools/audit/operation_runner.py", line 2221, in self_test
+    |     len(validate_symbol_ledger(loaded, root)) > 0, True)
+    |         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+    |   File "./tools/audit/operation_runner.py", line 1422, in validate_symbol_ledger
+    |     raise Refuse(f"record {i}: symbol ({rec['kind']}, {ck[0]}, {ck[1]}) not found in repository")
+    | operation_runner.Refuse: record 48: symbol (hold, heatpump_optimizer.coordinator, HeatPumpOptimizerCoordinator.async_run_optimization) not found in repository
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
 REASON: replay rc=1: FAIL install-away.json: cycle_cost  [2 offender(s): cpu_ratio 1137 over its budget 1065 | loop_cpu_ratio 0.4156 over its budget 0.2503]
+REASON: self-test self-tests-outside-seat rc=1: FAIL D1 mode=cells seats=3 universe=144 [s1:144f/100265loc, s2:144f/100265loc, s3:144f/100265loc]
 VERDICT: INCOMPLETE

@@ -74,3 +74,19 @@ ok DX0 mode=cells seats=5 universe=1 [s1:1f/0loc, s2:1f/0loc, s3:1f/0loc, s4:1f/
    population arms: 28/28 held
 SELF-TEST passed (every perturbed scope refused)
 leaving out d12-installs: tests/doc_claims.py runs its arms
+SELF-TEST passed (180 arms)
+Traceback (most recent call last):
+  File "./tools/audit/product_reads.py", line 1137, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "./tools/audit/product_reads.py", line 1120, in main
+    return self_test()
+  File "./tools/audit/product_reads.py", line 1005, in self_test
+    op_arms, op_fails = operation_runner.self_test()
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "./tools/audit/operation_runner.py", line 2221, in self_test
+    len(validate_symbol_ledger(loaded, root)) > 0, True)
+        ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "./tools/audit/operation_runner.py", line 1422, in validate_symbol_ledger
+    raise Refuse(f"record {i}: symbol ({rec['kind']}, {ck[0]}, {ck[1]}) not found in repository")
+operation_runner.Refuse: record 48: symbol (hold, heatpump_optimizer.coordinator, HeatPumpOptimizerCoordinator.async_run_optimization) not found in repository
