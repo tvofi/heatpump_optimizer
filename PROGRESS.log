@@ -12,3 +12,4 @@
 1798186321 CKPT heartbeat: d12 front run still going, head solving rows snapshot 7a71fea8954e
 1798186599 CKPT heartbeat: d12 front run still going, head solving rows snapshot f96e6c7ddb66
 1798186877 CKPT heartbeat: d12 front run still going, head solving rows snapshot 804ba17c21a7
+1798187157 CKPT heartbeat: head solve still running (pid 1186, 40 min), no rerun snapshot 5e403d851b03
