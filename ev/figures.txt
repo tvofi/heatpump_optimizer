@@ -1,0 +1,24 @@
+head 32ae616ba0b6417f140332b352d3b14cf1afbd12, measured at 4b13bf22f20c69b6a26af769135273dd5ccc2a16 against main 88b4b39842505cf7c2b084d1c38ee3a5de9623ee
+ciproxy/job-d12-d1-other-4b13bf22: 52 rows, 208 solves, SAME
+ciproxy/job-d12-d1-bits-4b13bf22-again: 51 rows, 204 solves, SAME
+ciproxy/job-d12-d1-config-bits-4b13bf22: 18 rows, 72 solves, SAME
+ciproxy/job-d12-d1-config-cold-4b13bf22-p0, -p1: 12 of 12 cold houses, all figures but time equal
+read: git diff 4b13bf22 c2353cc2 (program and tests), git diff c2353cc2 80279241 (records), git show --remerge-diff d0608f6a
+budgets, main 638ef80f to head: class_excess_loc 15622 -> 15602, duplication_copies 2 -> 1, in_function_copies 4 -> 2, inherited_excess_loc 811 -> 768,
+  max_class_loc 6860 -> 6823, module_excess_loc 20242 -> 20075, seam_cut_total 404 -> 402, features.py line cap 106168 -> 106159
+card_browser at d0608f6a: ciproxy/batchd1-d0608f6a-card, rc 0, ALL BROWSER CHECKS PASSED, 17 scripts rc 0
+delta d0608f6a..29a60acb: dev/audit/config/scopes.json, 2 lines added, 1 removed
+delta 29a60acb..7c537169: tests/features_frozen_budgets.json, one section name back; against main 638ef80f only the line cap differs, 106168 -> 106159
+stress at d0608f6a: ciproxy/batchd1-d0608f6a-heavy, logs/stress.log, 2 of 136 failed: the report's cost (53.8 ms vs 50.5 ms) and two cycle scenarios over the recorded factor
+the same two scenarios red without this batch: ciproxy/batchc-ff89bc11-stress, ciproxy-stress/stress.log
+room history report, ms, 3 x 5 calls in turn
+ main 638ef80f: 29.4 26.0 31.4 24.8 28.1 | 39.4 59.7 46.4 43.5 27.0 | 58.8 30.9 72.1 40.3 65.3
+ head:          52.3 54.4 47.6 57.5 133.6 | 52.6 54.8 53.3 69.0 105.3 | 68.3 54.5 79.1 60.7 61.9
+ mask once:     47.4 36.3 25.6 33.5 21.1 | 62.3 47.1 52.7 45.8 49.2 | 68.5 86.5 35.2 33.8 29.1
+qs_rules.py declared_mismatch: head 0, old harness on head 1, head with the build as dict 1
+room history report after the cure, ms, 2 x 5 calls in turn
+ main 638ef80f: 23.8 24.0 21.5 23.8 29.9 | 23.8 21.9 24.5 16.6 30.2
+ d4a8445a:      38.9 41.2 96.1 100.3 65.8 | 42.0 29.9 32.3 34.5 35.0
+ 2a8916ad:      30.7 21.9 30.2 18.6 26.0 | 17.1 16.3 15.2 17.0 15.3
+stress at 2a8916ad: ciproxy/batchd1-2a8916ad-stress, 1 of 136 failed: the three winter scenarios over the recorded factor; 0 of 54 re-planned; whole-solve CPU 1.007x
+v11.1.1's solver alone: ciproxy/hf1111-c298fec7-stress (the same three, nothing else), ciproxy/hf1111-c298fec7-solver (optimality, edge, backtest, validate rc 0)
