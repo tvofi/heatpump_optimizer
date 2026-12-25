@@ -1563,7 +1563,9 @@ would do exactly that.
 
 The heat storage, slab and heat exchange between zones come from the house's own
 thermal model, divided by floor area when you save. If you change those house
-figures later, open this page and save the zones again.
+figures later, open this page and save the zones again. The plumbing needs no
+new save: a changed layout, mixing valve or wood tank reaches the stored zones at
+once.
 
 While zones are stored they replace the one-zone or two-zone choice, which is
 then hidden on *Two-zone model*. **Remove all zones** brings it back, with its

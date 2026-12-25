@@ -187,13 +187,11 @@ def _emitter(answer: ZoneAnswer, slab_area: float, house: ThermalParameters) -> 
     if answer.emitter != "slab":
         return {
             "emitter_kind": "direct", "emitter_share": 0.0 if answer.emitter == EMITTER_NONE else loss,
-            "slab_mass_kwh_per_k": 0.0, "slab_transfer_kw_per_k": 0.0, "bypasses_valve": False,
+            "slab_mass_kwh_per_k": 0.0, "slab_transfer_kw_per_k": 0.0,
         }
     part = answer.area_m2 / slab_area
     return {
         "emitter_kind": "slab", "emitter_share": loss,
-        # A wood tank's layout has no circuit around the valve.
-        "bypasses_valve": house.slab_fed_direct and not house.wood_tank_configured,
         "slab_mass_kwh_per_k": house.slab_thermal_mass * part,
         "slab_transfer_kw_per_k": house.slab_heat_transfer * part,
     }
@@ -232,6 +230,7 @@ def build_groups(
             area_share=answer.area_m2,
             solar_share=_solar_share(answer, before),
             adjacency=adjacency[group_id],
+            bypasses_valve=False,  # the plant's, read with the entry
             **_emitter(answer, slab_area, house),
             **_comfort(answer, before, config),
         )

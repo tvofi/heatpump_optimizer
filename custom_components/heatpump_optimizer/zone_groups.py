@@ -75,7 +75,8 @@ class ZoneGroupSpec:
     ``rooms`` are of ``CONF_ROOM_TEMPERATURE_ENTITIES``. Every share is a weight,
     and ``exposure_factor`` is of the wind and rain the house stands in. The slab
     fields are above 0 for a slab and 0 without one. A circuit that
-    ``bypasses_valve`` drinks raw tank water. A comfort temperature of ``None`` is
+    ``bypasses_valve`` drinks raw tank water; the entry's plumbing layout says which
+    do whenever it is read (``fed_around_valve``), whatever was stored. A comfort temperature of ``None`` is
     the house's own. ``adjacency`` is ``(peer group id, kW/K)``.
     """
 
@@ -318,6 +319,11 @@ def validate_zone_groups_payload(
         if unknown:
             raise ValueError(f"not a configured room thermometer: {', '.join(unknown)}")
     return groups
+
+
+def fed_around_valve(groups: Iterable[ZoneGroupSpec], direct_slab: bool) -> tuple[ZoneGroupSpec, ...]:
+    """``groups`` in a plant whose layout feeds every slab around the valve, or none."""
+    return tuple(replace(group, bypasses_valve=direct_slab and group.emitter_kind == "slab") for group in groups)
 
 
 def legacy_zone_groups(p: ThermalParameters) -> tuple[ZoneGroupSpec, ...]:
