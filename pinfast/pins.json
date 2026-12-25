@@ -19,6 +19,11 @@
     "old": "        if not self.model.params.nzone_active:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=17."
   },
+  "custom_components/heatpump_optimizer/optimizer.py:_comfort_bounds GUARD_OFF 04e595d9": {
+    "killed_by": "tests/edge.py",
+    "old": "    if room_lifts is not None:  # the same arithmetic on the margins less the lift, clipped at 0",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:  # the same arithmetic on the margins less the lift, clipped at 0`) took tests/edge.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/optimizer.py:_horizon_weather BOOLOP 6ed25668": {
     "killed_by": "tests/features_model.py",
     "old": "        if rk.ndim == 2 and np.any((rk := rk[:n_steps]) > 0.0):",
