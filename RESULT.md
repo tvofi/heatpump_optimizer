@@ -60,4 +60,4 @@ GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/frontend.py rc=0 (0 s, logs
     | subprocess.CalledProcessError: Command '['/opt/hpo/venv-ci/bin/python3', './tools/audit/archscore/planted/perturb/B4a_inplace_write_shared_dict.py', '/tmp/archscore-case-4fe3hzee/tree']' returned non-zero exit status 1.
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/arch_score.py rc=1: subprocess.CalledProcessError: Command '['/opt/hpo/venv-ci/bin/python3', './tools/audit/archscore/planted/perturb/B4a_inplace_write_shared_dict.py', '/tmp/archscore-case-4fe3hzee/tree']' returned non
-VERDICT: INCOMPLETE
+VERDICT: FAIL
