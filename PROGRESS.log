@@ -1,1 +1,2 @@
 1798177468 INIT r11-ciproxy-batchd-9a52198a-nightly-ha
+1798177483 CKPT INIT batch D nightly-ha: pinned head 9a52198a checked out; building 3.14.2 venv for stable arm snapshot 27b5c1dc76a8
