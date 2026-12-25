@@ -99,7 +99,9 @@
    "site": "custom_components/heatpump_optimizer/freq_control.py:277 GUARD_OFF",
    "anchor": "custom_components/heatpump_optimizer/freq_control.py:FrequencyMap.recommend GUARD_OFF 46f9d1cd",
    "new": "if False:",
-   "passed": [],
+   "passed": [
+    "tests/boost_drift_replay.py"
+   ],
    "crash": {
     "tests/features_actuation.py": "TypeError: 'NoneType' object is not subscriptable",
     "tests/features.py": "TypeError: 'NoneType' object is not subscriptable",
@@ -116,7 +118,6 @@
     "tests/assistant.py",
     "tests/backtest.py",
     "tests/block_duty.py",
-    "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
     "tests/config_flow_steps.py",
