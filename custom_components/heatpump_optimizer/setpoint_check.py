@@ -13,7 +13,7 @@ import logging
 from typing import Any, Callable
 
 from . import mixing_valve
-from .const import CONF_FLOOR_RETURN_TEMP_ENTITY, CONF_HEAT_PUMP_RETURN_TEMP_ENTITY, MIXING_VALVE_WRITE_EPSILON
+from .const import BUFFER_STORE_MIN_VOLUME, MIXING_VALVE_WRITE_EPSILON
 from .entry_config import EntryConfig
 from .issues import clear_issue, set_issue
 from .inputs import (
@@ -25,7 +25,7 @@ from .inputs import (
     temperature_from_c,
 )
 from .quiet_windows import silent_unenforceable
-from .thermal_model import BUFFER_STORE_MIN_VOLUME, dhw_start_below_c, dhw_step_target_c
+from .thermal_model import dhw_start_below_c, dhw_step_target_c
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -126,7 +126,8 @@ def _return_shared(hass: Any, config: dict[str, Any], params: Any, entry_id: str
     sensor cannot read both. A warning only: a pump feeding the floor loops
     directly is right to use one sensor, and is not told.
     """
-    entity_id = config.get(CONF_FLOOR_RETURN_TEMP_ENTITY)
+    cfg = EntryConfig.from_mapping(config)
+    entity_id = cfg.floor_return_temp_entity
     separated = (
         mixing_valve.is_throttling(params.mixing_valve_mode)
         or params.buffer_tank_volume >= BUFFER_STORE_MIN_VOLUME
@@ -135,7 +136,7 @@ def _return_shared(hass: Any, config: dict[str, Any], params: Any, entry_id: str
     set_issue(
         hass,
         ISSUE_RETURN_SHARED,
-        bool(separated and entity_id and entity_id == config.get(CONF_HEAT_PUMP_RETURN_TEMP_ENTITY)),
+        bool(separated and entity_id and entity_id == cfg.heat_pump_return_temp_entity),
         placeholders={"entity": entity_id or ""},
         entry_id=entry_id,
     )

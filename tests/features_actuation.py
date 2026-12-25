@@ -54,11 +54,15 @@ from plants import (  # the shared fixture plants, not local copies
     _pa_run,
     _pa_settled,
     _PaCoord,
+    _SA_T0,
+    _sh_inputs,
+    _sh_none,
 )
 
 from heatpump_optimizer import boost as _ca_boost
 from heatpump_optimizer import pump_arbiter as _ca_pa
 from heatpump_optimizer import pump_mode as _ca_pm
+from heatpump_optimizer import pump_signals
 from heatpump_optimizer import supply_hold as _ca_sh
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as Coord
 
@@ -7140,5 +7144,49 @@ R.check("D6-s1-84: a Home Assistant stop writes back none of the moved actuators
         f"moved={sorted(_rf_hs[0])} at_stop={_rf_hs[1]} not back={len(_rf_hs[2])} promises={_rf_promise} says={_rf_says}")
 R.check("D6-s1-84: Off after the next start on the same store writes back the values from before the first write",
         _rf_hs[3] == {}, f"{_rf_hs[3]}")
+
+R.section("The learners' freeze over a held supply write")
+# The learners' freeze is the cycle interval a held write overlaps, from the
+# first held attempt until it lands or dies, driven by the minute retry and the
+# cycle's own pass (``supply_hold.cycle_pass``) as the coordinator runs them.
+def _sh_day(cycles, attempts, gone=None, held=None):
+    """Freeze reason at each cycle minute; ``attempts`` are the OFF writes tried."""
+    held, inputs = held or _ca_pa.ArbiterState(), _sh_inputs(0, state="on")
+    inputs().hass.states.set("switch.hp", FakeState("on", last_updated=_SA_T0 + timedelta(minutes=10)))
+    got, real = {}, _ca_sh.dt_util.now
+    try:
+        for minute in range(0, max(cycles) + 1):
+            at = _SA_T0 + timedelta(minutes=minute)
+            _ca_sh.dt_util.now = lambda at=at: at
+            if minute in cycles:
+                _asyncio.run(_ca_sh.cycle_pass(None, held, inputs(), _sh_cool))
+                got[minute] = _ca_sh.freeze_reason(held)
+            if minute in attempts:
+                _ca_sh.hold_supply(held, inputs, _sh_none, False, at)
+            if minute == gone:
+                held.supply_held = False  # ``_supply_half`` drops a write whose command is gone
+    finally:
+        _ca_sh.dt_util.now = real
+    return got
+
+
+# Minute 17 is 14:17: the switch ran from 14:10, so the OFF is held to 14:25.
+_sh_cool = pump_signals.PumpSignals()
+_SH_CYCLES = (17, 47, 77)
+for _ms_name, _ms_got, _ms_want in (
+    ("held 14:17, landed 14:25: the 14:47 replan is frozen, the 15:17 one not",
+     _sh_day(_SH_CYCLES, range(17, 26)), (None, _ca_sh.FREEZE_HELD, None)),
+    ("a switch that never follows the landed write freezes no later interval",
+     _sh_day((17, 47, 77, 107), range(17, 26)), (None, _ca_sh.FREEZE_HELD, None, None)),
+    ("null control: no held write, every interval folds", _sh_day(_SH_CYCLES, ()), (None, None, None)),
+    ("a write that dies with its command: its interval only",
+     _sh_day(_SH_CYCLES, range(17, 20), gone=20), (None, _ca_sh.FREEZE_HELD, None)),
+    ("still held at a replan: that interval and the one the write lands in",
+     _sh_day((12, 20, 50, 80), (*range(17, 20), 25)), (None, _ca_sh.FREEZE_HELD, _ca_sh.FREEZE_HELD, None)),
+    ("a restart during a hold starts clean, as every learner baseline does",
+     _sh_day((47, 77), (), held=_ca_pa.ArbiterState()), (None, None)),
+):
+    R.check(f"freeze_reason: {_ms_name}", tuple(_ms_got.values()) == _ms_want, f"{_ms_got!r}")
+
 
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))
