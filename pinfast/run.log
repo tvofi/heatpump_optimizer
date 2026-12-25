@@ -38,3 +38,11 @@
 01:41:24 unchanged tests/features_actuation.py: rc=0 failed=0 10s traced
 01:41:32 unchanged tests/block_duty.py: rc=0 failed=0 18s traced
 01:41:41 unchanged tests/typing_ruler.py: rc=0 failed=0 22s traced
+02:39:52 unchanged tests/entities.py: rc=0 failed=0 1770s
+02:40:12 harmless comment under tests/entities.py: LIVES 1782s
+02:40:12 KILLED custom_components/heatpump_optimizer/climate.py:165 GUARD_OFF by tests/entities.py (1729s): hvac_action reports HEATING while the compressor runs at high power; hvac_action reports IDLE while auto but the compressor is not running; hvac_action reports 
+02:40:12 KILLED custom_components/heatpump_optimizer/climate.py:173 GUARD_OFF by tests/entities.py (1720s): hvac_action reports HEATING while the compressor runs at high power; hvac_action reports HEATING for a space step at minimum modulation; hvac_action reports HEA
+02:40:13 KILLED custom_components/heatpump_optimizer/climate.py:175 GUARD_OFF by tests/entities.py (1760s): hvac_action reports OFF for the off mode with a zeroed action
+02:40:13 KILLED custom_components/heatpump_optimizer/climate.py:177 RETURN_DEL by tests/entities.py (1754s): hvac_action reports IDLE while auto but the compressor is not running; hvac_action reports IDLE in a system-identification off phase over an eco step; hvac_acti
+02:40:13 KILLED custom_components/heatpump_optimizer/climate.py:185 RETURN_DEL by tests/entities.py (1733s): preset_mode reports a real preset unchanged; preset_mode falls back to auto with no coordinator data; every entity action publishes its own result at once, whil
+02:40:13 crash only custom_components/heatpump_optimizer/switch.py:95 GUARD_OFF under tests/entities.py: KeyError: 'mode'
