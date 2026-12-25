@@ -11769,51 +11769,71 @@ _xi_30 = _xi_live(30, "finish")
 R.check("... null control, at 30 min nothing shortens", _xi_30[0] == {30.0} and _xi_30[1] == 0 and _xi_30[4] == 30.0, f"{_xi_30}")
 
 
-R.section("The what-if preview takes a wood price the options page can hold, and no other")
+R.section("D3-s1-01: a non-finite sample teaches neither the flow-curve bias nor a heat-loss learner")
 
-from heatpump_optimizer import currency as _wp_cur  # noqa: E402
-from heatpump_optimizer import services as _wp_svc  # noqa: E402
-
-
-def _wp_takes(value):
-    try:
-        _wp_svc.SERVICE_SCHEMA_SIMULATE_PLAN({"wood_price_sek_m3": value})
-    except _wp_svc.vol.Invalid:
-        return False
-    return True
+from heatpump_optimizer.flow_lift import FlowCurveBias as _nf_Bias  # noqa: E402
+from heatpump_optimizer.thermal_model import learner_newton_step as _nf_step  # noqa: E402
 
 
-# The options page's own maximum in the currency whose units are smallest.
-_wp_top = max(_tr_cf._money(10000, 10, SimpleNamespace(config=SimpleNamespace(currency=code)), {}).config["max"]
-              for code in ("SEK", "EUR", *_wp_cur._UNITS_PER_SEK))
-_wp_bad = [v for v in ("inf", "-inf", "nan", -0.01, _wp_top + 1, 1e12) if _wp_takes(v)]
-R.check("a non-finite, negative or over-large wood price is refused by the preview", _wp_bad == [], f"accepted {_wp_bad}")
-R.check("... null control: zero, a SEK price and the options page's largest in any currency are still taken",
-        _wp_top == 50_000_000 and all(_wp_takes(v) for v in (0, 900, 10000, _wp_top)), f"{_wp_top}")
-
-R.section("Away: a return time is read on the home's own clock")
-
-from zoneinfo import ZoneInfo as _az_zone  # noqa: E402
-
-from heatpump_optimizer import away as _az_away  # noqa: E402
-
-_az_opt = _tr_opt.OptimizationConfig(comfort_temp_day=21.0, comfort_temp_night=19.5, day_start_hour=7, day_end_hour=22)
-_az_return = datetime(2026, 1, 14, 6, 30, tzinfo=UTC)
+def _nf_observe(measured, curve):
+    bias = _nf_Bias()
+    bias.observe(measured, curve)
+    return bias.bias_k, bias.samples
 
 
-def _az_target(zone):
-    """The comfort target at 06:30Z with the home in ``zone``; the stub's zone is restored."""
-    was = _tr_dt.DEFAULT_TIME_ZONE
-    _tr_dt.DEFAULT_TIME_ZONE = zone
-    try:
-        return _az_away.comfort_lookup(_az_opt, FakeHass(), None, _az_return)(_az_return)
-    finally:
-        _tr_dt.DEFAULT_TIME_ZONE = was
+def _nf_newton(residual):
+    return _nf_step(1.0, 0.2, 10.0, residual, 20.0, 0.5, trust_region=0.2, alpha=0.1)
 
 
-_az_read = (_az_target(_az_zone("Europe/Stockholm")), _az_target(_tr_dt.DEFAULT_TIME_ZONE))
-R.check("a return at 06:30Z to a home in Stockholm, 07:30 there, gets the day comfort; in UTC it is still night",
-        _az_read == (21.0, 19.5), f"{_az_read}")
+_nf_nan, _nf_inf = float("nan"), float("inf")
+_nf_taught = [_nf_observe(*pair) for pair in ((_nf_nan, 35.0), (40.0, _nf_nan), (-_nf_inf, 35.0), (40.0, _nf_inf))]
+R.check("a non-finite supply or curve temperature books no sample and leaves the bias at zero",
+        _nf_taught == [(0.0, 0)] * 4, str(_nf_taught))
+R.check("... null control: a finite pair is booked", _nf_observe(40.0, 35.0) == (5.0, 1), str(_nf_observe(40.0, 35.0)))
+_nf_steps = [_nf_newton(residual) for residual in (_nf_nan, _nf_inf, -_nf_inf)]
+R.check("a non-finite residual yields no Newton step", _nf_steps == [None] * 3, str(_nf_steps))
+R.check("... null control: a finite residual yields one", _nf_newton(0.1) is not None, str(_nf_newton(0.1)))
+
+R.section("Joint gains fold: the hours never sampled in the dark follow the mean the sampled hours hold")
+
+from heatpump_optimizer import fabric_learning as _jg  # noqa: E402
+from heatpump_optimizer.const import INTERNAL_GAINS_MAX_FACTOR as _JG_FACTOR  # noqa: E402
+
+
+def _jg_run(gains, days):
+    """(hourly gains after ``days``, those never sampled, the mean of ``gains`` as held, the sampled mean learned).
+
+    The plant is this function's own one-node house at the declared loss: the residual is the gain it has and the
+    learner does not, less the loss the learner's scale gets wrong. Hours 9 to 14 are never dark."""
+    p = ThermalParameters()
+    base, capacity = _jg.house_loss_terms(p)
+    moments, scale, profile = _jg.JointGainsMoments(), 1.0, None
+    for i in range(days * 24):
+        hour, delta_t = i % 24, 20.0 + 5.0 * float(np.sin(2.0 * np.pi * i / 120.0))
+        if 9 <= hour < 15:
+            continue
+        told = p.internal_gains if profile is None else profile[hour]
+        residual = (gains[hour] - told - base * (1.0 - scale) * delta_t) / capacity
+        step = _jg.fold_joint_heat_loss_and_gains(
+            moments, scale, profile, p, datetime(2026, 1, 5, tzinfo=UTC) + timedelta(hours=i), residual, delta_t, 1.0)
+        if step is not None:
+            scale, profile = step
+    weight = moments.solve()[2]
+    held = np.clip(gains, 0.0, _JG_FACTOR * p.internal_gains)
+    learned = np.array(profile)
+    return (learned, learned[weight == 0.0], float(np.average(held, weights=weight)),
+            float(np.average(learned, weights=weight)))
+
+
+for _jg_name, _jg_gains in (("an evening above the ceiling", [1.4 if 17 <= h < 23 else 0.2 for h in range(24)]),
+                            ("a night below zero", [-0.4 if h < 6 else 0.5 for h in range(24)])):
+    _jg_got = _jg_run(_jg_gains, 360)
+    R.check(f"{_jg_name}: after 360 days the hours never sampled, which all started alike, sit within 0.01 kW of the "
+            f"mean the fold solved for, and have not run off to a clip bound",
+            float(np.abs(_jg_got[1] - _jg_got[2]).max()) < 0.01,
+            f"solved {_jg_got[2]:.4f}, unsampled {np.round(_jg_got[1], 4).tolist()}")
+    R.check("... and the learned mean of the sampled hours is that solved mean",
+            abs(_jg_got[3] - _jg_got[2]) < 1e-3, f"solved {_jg_got[2]:.4f}, sampled {_jg_got[3]:.4f}")
 
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
 

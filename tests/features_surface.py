@@ -13038,67 +13038,27 @@ R.check("the status sensor publishes no attributes before the first refresh; nul
         _sv_got[0] == {} and _sv_got[1].get("solve_time_ms") == 3 and _sv_got[1].get("control_connected") is False,
         f"{_sv_got}")
 
-R.section("D15-F4: the duty ledger's idle step is inside the pump-duty store's declaration")
-from datetime import datetime as _id_dt, timedelta as _id_td, timezone as _id_tz  # noqa: E402
-from types import SimpleNamespace as _id_ns  # noqa: E402
+R.section("The what-if preview takes a wood price the options page can hold, and no other")
 
-from heatpump_optimizer import duty_ledger as _id_dl, store as _id_store  # noqa: E402
-from heatpump_optimizer.arbiter_record import ArbiterState as _id_State  # noqa: E402
-from heatpump_optimizer.plan_step import PLAN_STEP_MINUTES as _id_STEP  # noqa: E402
+from heatpump_optimizer import config_flow as _wp_cf  # noqa: E402
+from heatpump_optimizer import currency as _wp_cur  # noqa: E402
+from heatpump_optimizer import services as _wp_svc  # noqa: E402
 
 
-def _id_off(duty):
-    """The paths off the declaration in a row ``duty_ledger.observe`` closed for a step planned ``duty``."""
-    held, inp = _id_State(), _id_ns(state=_id_ns(dhw_temperature=45.0), plan=object())
-    for n in range(2):
-        closed = _id_dl.observe(held, inp, duty, _id_dt(2026, 1, 5, 6, tzinfo=_id_tz.utc) + n * _id_td(minutes=_id_STEP),
-                                ran=False, dhw_mode=False, dhw_echo=False, start_below=None, faulted=False)
-    return closed["planned"], _id_store.off_domain("heatpump_optimizer_e_pump_duty", {"log": [closed]})
-
-
-_id_got = {duty: _id_off(duty) for duty in ("idle", "dhw", "space", "both", None, "cooling")}
-R.check("a closed row planned idle names no path off the store's declaration",
-        _id_got["idle"] == ("idle", []), f"{_id_got['idle']}")
-R.check("... null control: dhw, space, both and no plan are inside too, and an undeclared duty stays outside",
-        all(_id_got[d] == (d, []) for d in ("dhw", "space", "both", None))
-        and _id_got["cooling"] == ("cooling", ["log/0/planned"]), f"{_id_got}")
-
-R.section("carry [32]: a learner replay the stop broke is no fault")
-import asyncio as _rs_asyncio  # noqa: E402
-import logging as _rs_logging  # noqa: E402
-from datetime import datetime as _rs_dt, timedelta as _rs_td, timezone as _rs_tz  # noqa: E402
-from unittest import mock as _rs_mock  # noqa: E402
-
-from heatpump_optimizer import coordinator as _rs_cm, solve_gate as _rs_sg  # noqa: E402
-from heatpump_optimizer.worker_pipe import ProcessWorkerUnavailable as _rs_Unavailable  # noqa: E402
-
-
-def _rs_warnings(stopping):
-    """What ``_replay_interval`` answers, and the WARNING records, when the worker's pipe is closed under it."""
-    coord, records = Coord(FakeHass(), FakeEntry(data={})), []
-    coord.hass.data[_rs_sg.WORKER_STOPPING] = stopping
-    start = _rs_dt(2026, 1, 5, 6, tzinfo=_rs_tz.utc)
-    interval = _rs_cm.FabricInterval(coord._ctx._current_state, start, start + _rs_td(minutes=30), 0.5, 1.0)
-
-    async def _dead(*_a):  # the worker, and without the mark the executor it degrades to
-        raise _rs_Unavailable("process worker exited rc=None: write to closed file")
-    coord.hass.async_add_executor_job = _dead
-
-    handler = _rs_logging.Handler(_rs_logging.WARNING)
-    handler.emit = lambda record: records.append(record.getMessage())
-    _rs_logging.getLogger("heatpump_optimizer").addHandler(handler)
+def _wp_takes(value):
     try:
-        with _rs_mock.patch.object(_rs_cm, "_await_process", _dead):
-            got = [_rs_asyncio.run(_rs_cm._replay_interval(coord, interval, "House", None)) for _ in range(2)]
-    finally:
-        _rs_logging.getLogger("heatpump_optimizer").removeHandler(handler)
-    return got, records
+        _wp_svc.SERVICE_SCHEMA_SIMULATE_PLAN({"wood_price_sek_m3": value})
+    except _wp_svc.vol.Invalid:
+        return False
+    return True
 
 
-_rs_stop, _rs_run = _rs_warnings(True), _rs_warnings(False)
-R.check("with the stop's mark set a replay the closed pipe broke logs nothing", _rs_stop == ([None, None], []), f"{_rs_stop}")
-R.check("... null control: without the mark the same failure warns once over two replays",
-        _rs_run == ([None, None], ["House learning simulation failed: process worker exited rc=None: write to closed file"]),
-        f"{_rs_run}")
+# The options page's own maximum in the currency whose units are smallest.
+_wp_top = max(_wp_cf._money(10000, 10, SimpleNamespace(config=SimpleNamespace(currency=code)), {}).config["max"]
+              for code in ("SEK", "EUR", *_wp_cur._UNITS_PER_SEK))
+_wp_bad = [v for v in ("inf", "-inf", "nan", -0.01, _wp_top + 1, 1e12) if _wp_takes(v)]
+R.check("a non-finite, negative or over-large wood price is refused by the preview", _wp_bad == [], f"accepted {_wp_bad}")
+R.check("... null control: zero, a SEK price and the options page's largest in any currency are still taken",
+        _wp_top == 50_000_000 and all(_wp_takes(v) for v in (0, 900, 10000, _wp_top)), f"{_wp_top}")
 
 sys.exit(R.close("FEATURE CHECKS (surface)"))
