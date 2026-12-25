@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/running_cycle.py:RunningCycle.given_up RETURN_DEL 85307195",
-  "killed_by": "tests/features_dhw.py",
-  "old": "        return unvalved and self.read_at is not None and self.flat(self.read_at)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=2."
-}

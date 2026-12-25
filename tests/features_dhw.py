@@ -2336,6 +2336,40 @@ _r12_table(
 )
 
 
+# --- R12: the stall clock's edges, and whose OFF an unload's is ----------------
+_r12_table(
+    "R12: a second reading at the low does not move the start of the climb out of it",
+    lambda last: _r12_stalled((0, 50.0), (10, 45.0), (30, 45.0), (50, 47.0), (last, 47.0)),
+    ((99,), False), ((100,), True),
+)
+_r12_table(
+    "R12: a drop of exactly 1.5 K from a partial climb is a new draw",
+    lambda last: _r12_stalled((0, 50.0), (10, 45.0), (20, 47.0), (30, 47.0 - 1.5 + 1e-9), (50, 47.1), (last, 47.1)),
+    ((90,), True),
+)
+_r12_table(
+    "R12: a climb of exactly 1.5 K out of the low is left out",
+    lambda last: _r12_stalled((0, 50.0), (10, 45.0), (30, 45.0 + 1.5 - 1e-9), (last, 45.0 + 1.5 - 1e-9)),
+    ((79,), False), ((80,), True),
+)
+
+
+def _r12_release(following, owned):
+    """An unload's release: what is left of the programme having been seen on."""
+    rig, guard = _r12_guard(**{_DH_ENTITY: _DH_SWITCH})
+    if following:
+        rig.service.states[_DH_SWITCH] = "on"
+        rig.start()
+        _asyncio.run(guard.async_observe(None, _DhReader(rig.service)))
+    guard.disinfect.owned = [_DH_SWITCH] if owned else []
+    _asyncio.run(guard.async_release_switch())
+    return None if guard.cycle is None else guard.cycle.programme_was_on
+
+
+_r12_table("R12: an unload forgets the programme was on only for a followed cycle whose switch is ours",
+           _r12_release, ((True, True), False), ((True, False), True), ((False, True), None))
+
+
 # --- R12: what the record costs the disk -------------------------------------
 def _r12_day(name, reading):
     """Writes of the record over 1440 minute readings, free disinfection on and no cycle."""
