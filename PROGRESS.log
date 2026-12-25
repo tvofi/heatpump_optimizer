@@ -2,3 +2,4 @@
 1798242337 HB alive
 1798242337 CKPT INIT ciproxy-d2-next-reds: main pin 659aa761 confirmed; plan written; starting whole.py run snapshot d3cf4a0fc626
 1798242361 HB waits for done-whole
+1798242634 CKPT whole.py run: tests/structure.py rc=1 (non-zero; optimality.py rc=0). Run continues; RESULT.md will carry the detail. snapshot 9ec737ad426b
