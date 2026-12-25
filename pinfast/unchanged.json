@@ -1,8 +1,56 @@
 {
+ "tests/assistant.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 2.9,
+  "harmless": "LIVES"
+ },
+ "tests/backtest.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 92.0,
+  "harmless": "LIVES"
+ },
+ "tests/block_duty.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 12.7,
+  "harmless": "LIVES"
+ },
  "tests/boost_drift_replay.py": {
   "rc": 0,
   "failed": 0,
   "seconds": 299.6,
+  "harmless": "LIVES"
+ },
+ "tests/boost_duration.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 0.7,
+  "harmless": "LIVES"
+ },
+ "tests/config_flow_steps.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 32.0,
+  "harmless": "LIVES"
+ },
+ "tests/debug_collect.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 1.8,
+  "harmless": "LIVES"
+ },
+ "tests/deployment_shape.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 2.3,
+  "harmless": "LIVES"
+ },
+ "tests/edge.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 45.5,
   "harmless": "LIVES"
  },
  "tests/features.py": {
@@ -11,10 +59,46 @@
   "seconds": 1372.3,
   "harmless": "LIVES"
  },
+ "tests/features_actuation.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 70.1,
+  "harmless": "LIVES"
+ },
+ "tests/features_cycle.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 1.0,
+  "harmless": "LIVES"
+ },
+ "tests/features_dhw.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 5.9,
+  "harmless": "LIVES"
+ },
+ "tests/features_inputs.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 36.6,
+  "harmless": "LIVES"
+ },
+ "tests/features_model.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 141.4,
+  "harmless": "LIVES"
+ },
  "tests/features_plan.py": {
   "rc": 0,
   "failed": 0,
   "seconds": 919.7,
+  "harmless": "LIVES"
+ },
+ "tests/features_surface.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 68.6,
   "harmless": "LIVES"
  },
  "tests/finite_boundary.py": {
@@ -23,10 +107,64 @@
   "seconds": 174.0,
   "harmless": "LIVES"
  },
+ "tests/frontend.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 0.1,
+  "harmless": "LIVES"
+ },
+ "tests/guard_pins.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 9.3,
+  "harmless": "LIVES"
+ },
+ "tests/manual_plan.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 13.2,
+  "harmless": "LIVES"
+ },
+ "tests/open_meteo.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 0.2,
+  "harmless": "LIVES"
+ },
  "tests/optimality.py": {
   "rc": 0,
   "failed": 0,
   "seconds": 303.3,
+  "harmless": "LIVES"
+ },
+ "tests/plan_view.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 2.1,
+  "harmless": "LIVES"
+ },
+ "tests/solar_alignment.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 0.6,
+  "harmless": "LIVES"
+ },
+ "tests/typing_ruler.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 20.6,
+  "harmless": "LIVES"
+ },
+ "tests/validate.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 31.3,
+  "harmless": "LIVES"
+ },
+ "tests/wood_advisor.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 0.7,
   "harmless": "LIVES"
  }
 }
