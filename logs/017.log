@@ -1,0 +1,400 @@
+  ok   every error code the flow can raise is translated, in strings.json
+  ok   every field the pre-fill can render is labelled where the frontend looks, in en.json
+  ok   and every field carries a description where the frontend looks, in en.json
+  ok   and the labels are the reachable fields' alone, copies of the options pre-fill page's, in en.json
+  ok   null control: the options twin of the same page passes the same walk, in en.json
+  ok   every error code the flow can raise is translated, in en.json
+  ok   every field the pre-fill can render is labelled where the frontend looks, in da.json
+  ok   and every field carries a description where the frontend looks, in da.json
+  ok   and the labels are the reachable fields' alone, copies of the options pre-fill page's, in da.json
+  ok   null control: the options twin of the same page passes the same walk, in da.json
+  ok   every error code the flow can raise is translated, in da.json
+  ok   every field the pre-fill can render is labelled where the frontend looks, in de.json
+  ok   and every field carries a description where the frontend looks, in de.json
+  ok   and the labels are the reachable fields' alone, copies of the options pre-fill page's, in de.json
+  ok   null control: the options twin of the same page passes the same walk, in de.json
+  ok   every error code the flow can raise is translated, in de.json
+  ok   every field the pre-fill can render is labelled where the frontend looks, in fi.json
+  ok   and every field carries a description where the frontend looks, in fi.json
+  ok   and the labels are the reachable fields' alone, copies of the options pre-fill page's, in fi.json
+  ok   null control: the options twin of the same page passes the same walk, in fi.json
+  ok   every error code the flow can raise is translated, in fi.json
+  ok   every field the pre-fill can render is labelled where the frontend looks, in nb.json
+  ok   and every field carries a description where the frontend looks, in nb.json
+  ok   and the labels are the reachable fields' alone, copies of the options pre-fill page's, in nb.json
+  ok   null control: the options twin of the same page passes the same walk, in nb.json
+  ok   every error code the flow can raise is translated, in nb.json
+  ok   every field the pre-fill can render is labelled where the frontend looks, in sv.json
+  ok   and every field carries a description where the frontend looks, in sv.json
+  ok   and the labels are the reachable fields' alone, copies of the options pre-fill page's, in sv.json
+  ok   null control: the options twin of the same page passes the same walk, in sv.json
+  ok   every error code the flow can raise is translated, in sv.json
+
+-- config: a box-mode number field must accept any value (#1679)
+  ok   a box-mode field's step is "any": every real value renders selectable
+  ok   and a slider keeps its increment as its step (the arm this check distinguishes)
+  ok   every box-mode number field on thermal renders any value selectable
+  ok   every box-mode number field on zones renders any value selectable
+  ok   every box-mode number field on opt_thermal_model renders any value selectable
+  ok   every box-mode number field on opt_thermal_model_zones renders any value selectable
+
+-- options: the two-zone page shows the derivation-overwrite warning (#1644 P2)
+  ok   the zones description carries the warning its step computes, in strings.json
+  ok   null control: the single-zone page above it ships the placeholder
+  ok   the zones description carries the warning its step computes, in en.json
+  ok   null control: the single-zone page above it ships the placeholder
+  ok   the zones description carries the warning its step computes, in da.json
+  ok   null control: the single-zone page above it ships the placeholder
+  ok   the zones description carries the warning its step computes, in de.json
+  ok   null control: the single-zone page above it ships the placeholder
+  ok   the zones description carries the warning its step computes, in fi.json
+  ok   null control: the single-zone page above it ships the placeholder
+  ok   the zones description carries the warning its step computes, in nb.json
+  ok   null control: the single-zone page above it ships the placeholder
+  ok   the zones description carries the warning its step computes, in sv.json
+  ok   null control: the single-zone page above it ships the placeholder
+  ok   the step hands the warning text to the frontend as a placeholder
+
+-- config: the finished quick path is not offered again (#1685)
+  ok   null control: from the first menu the quick path is a path not yet taken
+  ok   an expert start that never answered the questionnaire still sees the offer
+  ok   walking the quick path to its end lands on a menu without it
+
+-- entity: the climate entity's own presets, translated and iconned
+  ok   the entity names itself where the frontend's catalogue looks
+  ok   its own presets are exactly auto and economy (the rest are Home Assistant's)
+  ok   both own presets have a display name where the frontend looks, in strings.json
+  ok   both own presets have a display name where the frontend looks, in en.json
+  ok   both own presets have a display name where the frontend looks, in da.json
+  ok   both own presets have a display name where the frontend looks, in de.json
+  ok   both own presets have a display name where the frontend looks, in fi.json
+  ok   both own presets have a display name where the frontend looks, in nb.json
+  ok   both own presets have a display name where the frontend looks, in sv.json
+  ok   and both own presets have an icon translation
+
+-- setup flow: every field with an options row renders that row's widget
+  ok   the setup-widget census renders every step but the declared non-form ones
+  ok   the setup-widget census reaches every registry-backed setup field
+  ok   no setup field spells a second widget for a setting the options registry declares
+  ok   every entity picker the setup flow renders is a registry row's, the weather one a weather picker
+  ok   no key is both a setup-only field and an options field
+
+-- options: a rejected page re-renders what was cleared, not what was stored
+  ok   a rejected entities submit re-renders each cleared stored entity empty
+  ok   after its entities error the same flow finishes
+  ok   a rejected entities_metering submit re-renders each cleared stored entity empty
+  ok   after its entities_metering error the same flow finishes
+  ok   a rejected comfort submit re-renders each cleared stored entity empty
+  ok   after its comfort error the same flow finishes
+  ok   a rejected comfort submit that cleared nothing re-renders every stored entity
+  ok   after its comfort error the same flow finishes
+  ok   a rejected hot_water submit re-renders each cleared stored entity empty
+  ok   after its hot_water error the same flow finishes
+  ok   a rejected hot_water submit that cleared nothing re-renders every stored entity
+  ok   after its hot_water error the same flow finishes
+  ok   a rejected hot_water_tank submit re-renders each cleared stored entity empty
+  ok   after its hot_water_tank error the same flow finishes
+  ok   a rejected building submit re-renders each cleared stored entity empty
+  ok   after its building error the same flow finishes
+  ok   a rejected building submit that cleared nothing re-renders every stored entity
+  ok   after its building error the same flow finishes
+  ok   a rejected grid submit re-renders each cleared stored entity empty
+  ok   after its grid error the same flow finishes
+  ok   a rejected grid submit that cleared nothing re-renders every stored entity
+  ok   after its grid error the same flow finishes
+  ok   a rejected grid_connection submit re-renders each cleared stored entity empty
+  ok   after its grid_connection error the same flow finishes
+  ok   a rejected grid_connection submit that cleared nothing re-renders every stored entity
+  ok   after its grid_connection error the same flow finishes
+  ok   a rejected grid_fees submit re-renders each cleared stored entity empty
+  ok   after its grid_fees error the same flow finishes
+  ok   a rejected grid_fees submit that cleared nothing re-renders every stored entity
+  ok   after its grid_fees error the same flow finishes
+  ok   the rejected-page census reaches every stored entity row of the nine pages
+  ok   a rejected grid form keeps its description placeholders
+  ok   a rejected grid_fees form keeps its description placeholders
+  ok   a rejected hot_water form keeps its description placeholders
+  ok   a rejected grid_connection form keeps its description placeholders
+  ok   turning the wood block off keeps its hidden entities instead of nulling them
+  ok   a cleared silent-mode window saves as no window, on an ungrouped page
+
+-- options: a cleared price entity under an entity source is refused
+  ok   clearing the stored price entity under an entity source is price_entity_required
+  ok   replacing the stored price entity saves the new one
+
+-- config + options: an unreadable price entity is refused
+  ok   an unreadable price entity (sensor.not_there) is price_entity_empty
+  ok   after its price_sensor error the same flow finishes
+  ok   an unreadable price entity (sensor.price_dead) is price_entity_empty
+  ok   after its price_sensor error the same flow finishes
+  ok   an unreadable price entity (sensor.indoor_temp) is price_entity_no_series
+  ok   after its price_sensor error the same flow finishes
+  ok   a readable price entity moves on to user_sensors
+  ok   switching to an unreadable price entity (sensor.not_there) is price_entity_empty and saves nothing
+  ok   after its entities error the same flow finishes
+  ok   switching to an unreadable price entity (sensor.price_dead) is price_entity_empty and saves nothing
+  ok   after its entities error the same flow finishes
+  ok   switching to an unreadable price entity (sensor.indoor_temp) is price_entity_no_series and saves nothing
+  ok   after its entities error the same flow finishes
+  ok   switching to a readable price entity saves it
+  ok   switching the source to a price entity stored under Tibber reads it
+  ok   after its entities error the same flow finishes
+  ok   an unchanged stored price entity is not re-read on save
+
+-- reconfigure: the price entity in force is not re-read
+  ok   reconfigure from entity with sensor.price_dead shows user_sensors
+  ok   reconfigure from entity with sensor.indoor_temp shows price_sensor
+  ok   after its price_sensor error the same flow finishes
+  ok   reconfigure from tibber with sensor.price_dead shows price_sensor
+  ok   after its price_sensor error the same flow finishes
+
+-- config + options: a plant another entry holds is refused
+  ok   options save (menu) onto another entry switch aborts already_configured and stores nothing
+  ok   options save (menu) onto a free switch is stored (null control)
+  ok   options save (close) onto another entry switch aborts already_configured and stores nothing
+  ok   options save (close) onto a free switch is stored (null control)
+  ok   reauth onto another entry's token and plant aborts already_configured and stores nothing
+  ok   assign_entity switch.a on B: assign_entity_duplicate
+  ok   assign_entity switch.c on every entry: assign_entity_duplicate
+  ok   assign_entity switch.c on B: stored (null control)
+  ok   entry-writer census: every writer of a config entry judges the plant's identity or says why it cannot change it
+  ok   a factory reset leaves the plant's identity as it was
+
+-- config: a Tibber token check that fails says why in the log
+  ok   token check, a network failure: cannot_connect, one line naming OSError, no token
+  ok   token check, a timeout: cannot_connect, one line naming TimeoutError, no token
+  ok   token check, a body that is not JSON: cannot_connect, one line naming ValueError, no token
+  ok   token check, a null body: cannot_connect, one line naming TypeError, no token
+  ok   token check, a server error: cannot_connect, one line naming 503, no token
+  ok   token check, null control, a good token: ok, nothing logged, no token
+  ok   token check, null control, a refused token: invalid_auth, nothing logged, no token
+
+-- options: the room list page saves, clears, and stores nothing untouched
+  ok   the room page renders its one list field, a selector taking several entities
+  ok   a submitted list saves as the list
+  ok   an emptied submit clears the stored list (null control: the list was stored)
+  ok   an untouched page on an entry with no list stores no key: the options stay empty
+  ok   a list longer than 32 rooms is refused; null control, 32 saves
+  ok   after its rooms error the same flow finishes
+  ok   the room page offers the lift toggle, off by default, and saves it on beside the list; null control, the untouched page above stored no toggle
+
+-- options: the fault-text list saves up to four entities and refuses a fifth
+  ok   the telemetry page renders the fault-text field, a selector taking several sensor, text or input_text entities, beside the fault alarm
+  ok   five fault-text entities are refused with their own error; null control, four save
+  ok   after its entities_pump error the same flow finishes
+  ok   an emptied submit clears the stored list (null control: the list was stored)
+
+-- options: PV forecast sensor list saves valid/missing/unavailable and refuses >8, state-only, or no-unit
+  ok   the solar_pv page renders the pv_forecast_entities multi-sensor selector
+  ok   more than 8 forecast entities are refused with too_many_pv_forecast_entities
+  ok   a live state-only entity with no accepted forecast attribute is refused with pv_forecast_unreadable
+  ok   a canonical forecast entity with no unit is refused with pv_forecast_no_unit
+  ok   after its solar_pv error the same flow finishes
+  ok   valid, unavailable, and missing entities save cleanly through the solar_pv page
+  ok   an emptied solar_pv submit clears the stored pv_forecast_entities list
+  ok   a forecast entity with an unknown unit is refused with pv_forecast_no_unit, 8 valid/missing entities return {}, and save_errors without hass returns {}
+
+-- options: the settings index lists every field each page shows, per install (#4244)
+  ok   the pages with no registry row are the overview, Quick setup, assistant, reset, find and all_settings
+  ok   each of 31 installs: every registry page's index keys equal the keys the driven page renders
+  ok   each install's text page carries one line per index entry
+  ok   each install's find options are the index entries, in order
+
+-- options: a when-row is listed exactly while its page shows it (#4244, D12)
+  ok   each of the 15 predicate pairs moves its rows in the index, the text and the find options alike
+  ok   the pairs flip every when-predicate the registry carries (none unflipped)
+
+-- options: the find page opens a setting's own page (#4244)
+  ok   the find page is a form whose one field is a select taking free text
+  ok   a picked setting lists its one page, naming it, and that row opens the form its menu opens
+  ok   free text matching one page lists that page alone, case-folded
+  ok   free text matching several pages lists exactly those pages
+  ok   text matching nothing re-shows the form with the no-match error
+  ok   an empty submit returns to the first menu
+  ok   finding, opening and leaving writes nothing to the entry
+  ok   free text is matched against descriptions and keys too
+  ok   after its find_setting error the same flow finishes
+
+-- options: every setting as text, redacted (#4244)
+  ok   the text page is a form with no field, its text in a fenced block
+  ok   an unmapped optional slot reads empty, not dropped
+  ok   a mapped slot reads its entity id
+  ok   a submit returns to its menu and writes nothing
+  ok   a slot showing a probe suggestion reads empty (the suggestion is shown on its page)
+  ok   a stored empty value reads the pre-filled default, as an unset key does
+
+-- options: labels, page titles and sections in each shipped language (#4244)
+  ok   in every shipped language each label and page title is that catalogue's
+  ok   a missing label falls back to the key, never raising
+  ok   a failed translation load still renders the text, in the registry's own labels
+
+-- options: what the text and the find page print is redacted (#4244)
+  ok   no token, entry name, person id, stored location or home coordinate is printed, short or long
+  ok   an entry name inside a key opens both pages and reads every value back by position
+  ok   a default drawn from the home coordinates or from a redacted key is removed from every line
+
+-- options: the settings index follows the registry and the stored values (#4244)
+  ok   a row dropped from the registry leaves the index and the text
+  ok   one changed option changes its own line and no other
+
+-- options: the text page's page and section headings (#4244)
+  ok   one heading per page, behind its menu path, and one per section, in order
+  ok   a non-ASCII value prints as written, not escaped
+  ok   a failed translation load is logged with its traceback
+
+-- options: every optional entity slot, absent and mapped (#4244, D12)
+  ok   each of the 68 optional entity slots: listed exactly when its page shows it, empty when absent and its entity id when mapped
+
+-- options: each role slot's picker offers the slot's domains (R11-OWNER-ROLE-SLOT-PICKERS, D12)
+  ok   every role slot is rendered on some options page of some install
+  ok   over 38 installs, every slot picker offers exactly the slot's domains
+  ok   no device-class filter covers a domain that cannot carry a device class
+  ok   no slot picker filter is empty or narrows to a missing device class
+  ok   a device class narrows exactly the domains that can carry one
+  ok   every stored slot reads back unchanged after each slot page saves untouched
+
+-- scenario savings: setup, options, selector, validation & decline
+  ok   unticked user step skips scenario_savings, matches FULL_FIRST_SCREEN and writes no store
+  ok   async_step_scenario_savings(None) renders on empty _data with enabled=False
+  ok   the setup scenario_savings form omits the after-save field the options page appends
+  ok   after its scenario_savings error the same flow finishes
+  ok   after its scenario_savings error the same flow finishes
+  ok   after its scenario_savings error the same flow finishes
+  ok   the setup step judges a scenario entity's currency against the first page's price entity (D17-s2-01)
+  ok   ticked user step opens scenario_savings
+  ok   declining in setup skips scenario validation, strips keys, writes install+connect declined
+  ok   saved template source keeps scenario_entity selector at sensor filter without integration restriction
+  ok   untouched False -> False options submit writes no scenario_offer store
+  ok   saved external_integration restricts scenario_entity selector to nuclear_whatif excluding _status/_actual
+  ok   submitting non-hypothetical actual sensor fails with scenario_entity_not_price
+  ok   submitting EUR sensor on SEK feed with factor 1.0 fails with scenario_currency_mismatch
+  ok   valid nuclear_whatif entity and currency factor recover and save cleanly
+  ok   True -> False in options stores install_declined & connect_declined
+  ok   reconfigure skips user scenario checkbox cleanly
+  ok   EntryConfig parses heat_pump_energy_entity (N17) and repairs scenario numbers (N13)
+  ok   R11-LATE-P1-OPTIONS: config_flow._power_errors on stored heat_pump_min_power reads a wrong-typed stored option as its default
+  ok   R11-LATE-P1-OPTIONS: config_flow._power_errors on stored heat_pump_max_power reads a wrong-typed stored option as its default
+  ok   R11-LATE-P1-OPTIONS: config_flow._partload_errors on stored heat_pump_min_power reads a wrong-typed stored option as its default
+  ok   R11-LATE-P1-OPTIONS: config_flow._partload_errors on stored heat_pump_max_power reads a wrong-typed stored option as its default
+  ok   R11-LATE-P1-OPTIONS: config_flow._partload_errors on stored heat_pump_cop_partload_derate reads a wrong-typed stored option as its default
+  ok   R11-LATE-P1-OPTIONS: config_flow._freq_range_errors on stored compressor_freq_min_hz reads a wrong-typed stored option as its default
+  ok   R11-LATE-P1-OPTIONS: config_flow._freq_range_errors on stored compressor_freq_max_hz reads a wrong-typed stored option as its default
+  ok   R11-LATE-P1-OPTIONS: null -- a well-typed stored floor above the ceiling is still refused
+  ok   R11-LATE-P1-OPTIONS: a stored floor equal to the ceiling is not refused
+  ok   R11-LATE-P1-OPTIONS: topology.describe_setup reads a wrong-typed stored option as its default
+  ok   R11-LATE-P1-OPTIONS: null -- describe_setup reads a well-typed tank volume
+  ok   R11-LATE-P1-OPTIONS: topology._slot_extras reads a wrong-typed stored option as its default
+  ok   R11-LATE-P1-OPTIONS: null -- _slot_extras reads a well-typed setpoint
+  ok   R11-LATE-P1-OPTIONS: an unset mixing-valve target publishes a 0.0 setpoint
+  ok   R11-LATE-P1-OPTIONS: quiet_windows.measured_ceiling_kw on stored compressor_freq_min_hz reads a wrong-typed stored option as its default
+  ok   R11-LATE-P1-OPTIONS: quiet_windows.measured_ceiling_kw on stored compressor_freq_max_hz reads a wrong-typed stored option as its default
+  ok   R11-LATE-P1-OPTIONS: null -- a well-typed stored max Hz scales the ceiling
+  ok   R11-LATE-P1-OPTIONS: thermal_model.ThermalParameters.from_config reads a wrong-typed stored option as its default
+  ok   R11-LATE-P1-OPTIONS: null -- from_config reads a well-typed tank volume
+  ok   R11-LATE-P1-OPTIONS: thermal_model._flow_curve_values reads a wrong-typed stored option as its default
+  ok   R11-LATE-P1-OPTIONS: null -- _flow_curve_values reads a well-typed target
+  ok   R11-LATE-P1-OPTIONS: thermal_model.ThermalParameters.from_config on stored mixing_valve_target reads a wrong-typed stored option as its default
+  ok   R11-LATE-P1-OPTIONS: null -- from_config reads a well-typed mixing_valve_target
+  ok   R11-LATE-P1-OPTIONS: thermal_model.ThermalParameters.from_config on stored buffer_max_temperature reads a wrong-typed stored option as its default
+  ok   R11-LATE-P1-OPTIONS: null -- from_config reads a well-typed buffer_max_temperature
+  ok   R11-LATE-P1-OPTIONS: thermal_model.ThermalParameters.from_config on stored max_temperature reads a wrong-typed stored option as its default
+  ok   R11-LATE-P1-OPTIONS: null -- from_config reads a well-typed max_temperature
+  ok   R11-LATE-P1-OPTIONS: presets.preset_from_config reads a wrong-typed stored option as its default
+  ok   R11-LATE-P1-OPTIONS: null -- preset_from_config reads a well-typed ratio
+  ok   R11-LATE-P1-OPTIONS: presets.preset_from_config on stored heated_area reads a wrong-typed stored option as its default
+  ok   R11-LATE-P1-OPTIONS: null -- preset_from_config reads a well-typed area
+  ok   R11-LATE-P1-OPTIONS: quick_setup.derive on stored heated_area reads a wrong-typed stored option as its default
+  ok   R11-LATE-P1-OPTIONS: quick_setup.suggested_answers reads a wrong-typed stored option as its default
+  ok   R11-LATE-P1-OPTIONS: null -- suggested_answers reads a well-typed volume
+  ok   R11-LATE-P1-OPTIONS: config_flow._dhw_min_too_close on stored dhw_setpoint reads a wrong-typed stored option as its default
+  ok   R11-LATE-P1-OPTIONS: config_flow._dhw_min_too_close on stored dhw_min_temperature reads a wrong-typed stored option as its default
+  ok   R11-LATE-P1-OPTIONS: null -- a well-typed stored setpoint still closes the deadband
+  ok   R11-LATE-P1-OPTIONS: config_flow._silent_schedule_errors reads a wrong-typed stored option as its default
+  ok   R11-LATE-P1-OPTIONS: null -- a well-typed stored fraction of 1.0 is still refused
+  ok   R11-LATE-P1-OPTIONS: null -- derive reads a well-typed area
+  ok   R11-LATE-P1-OPTIONS: modbus_prefill._plant reads a wrong-typed stored option as its default
+  ok   R11-LATE-P1-OPTIONS: null -- _plant scales by a well-typed nominal COP
+
+-- config_flow helpers: the boundary each one decides
+  ok   a Tibber 503 reads as cannot_connect, not as a bad token
+  ok   a min-only field widens its min to a stored -5
+  ok   a max-only field widens its max to a stored 25
+  ok   an unbounded field never converts a stored value
+  ok   a stored value on a bound leaves that bound exactly as declared
+  ok   an in-range page keeps its own schema object
+  ok   a disabled legionella cycle above the limit gives no warning
+  ok   a listed entity with no state is not a house-power candidate
+  ok   a prefill on its field's min or max fits; one past either does not
+  ok   only a real friendly name enters the display map
+  ok   1.5 vs 1 differ both ways, 1 vs 1.0 is the same, the miss is False
+  ok   a boolean is never a number's other type; null: 5 as text or a float, and True twice, are
+  ok   the assistant's review keeps True posted over a stored 1; null: it drops "5" over 5
+  ok   a boolean or NaN step or base snaps nothing; null: text and numpy scalars never did, a number does
+  ok   the context's entry id picks its entry; no id falls back to the first
+  ok   a furnace on stays True unposted; a posted None saves as False
+
+-- options: room heat source refusals, presets & coexistence (#4244)
+  ok   active room source with neither probe nor flag returns room_source_needs_input
+  ok   after its building error the same flow finishes
+  ok   picking masonry fills preset defaults on save
+  ok   sharing entity with furnace or hybrid refuses room_source_entity_shared
+  ok   after its building error the same flow finishes
+  ok   room source coexists with hybrid source when entities differ
+  ok   an unchanged room-source kind keeps the decay the user edited, not the preset
+  ok   a first pick of a room-source kind keeps a decay typed in the same save
+  ok   changing an active room-source kind writes the new preset over a typed decay
+  ok   every rendered flow error is recovered on the flow that rendered it
+RESULT flow_error_triples=93
+RESULT unrecovered_flow_error_triples=0
+
+RESULT flow_checks_covered=989/989 checks
+RESULT step_user happy=10/10 error_branches=11/11
+RESULT step_price_tibber happy=3/3 error_branches=0/0
+RESULT step_price_sensor happy=6/6 error_branches=4/4
+RESULT step_user_sensors happy=2/2 error_branches=0/0
+RESULT step_finish_setup happy=5/5 error_branches=0/0
+RESULT step_quick_setup happy=5/5 error_branches=0/0
+RESULT step_finish_now happy=1/1 error_branches=0/0
+RESULT step_temperature happy=8/8 error_branches=13/13
+RESULT step_building happy=1/1 error_branches=0/0
+RESULT step_building_describe happy=3/3 error_branches=0/0
+RESULT step_building_extras happy=4/4 error_branches=1/1
+RESULT step_thermal happy=8/8 error_branches=1/1
+RESULT step_zones happy=6/6 error_branches=0/0
+RESULT step_dhw happy=6/6 error_branches=5/5
+RESULT step_weather_sensitivity happy=5/5 error_branches=0/0
+RESULT step_setup_overview happy=7/7 error_branches=0/0
+RESULT step_reauth_confirm happy=3/3 error_branches=2/2
+RESULT step_opt_init happy=26/26 error_branches=31/31
+RESULT step_opt_advanced happy=2/2 error_branches=0/0
+RESULT step_opt_setup_overview happy=12/12 error_branches=0/0
+RESULT step_opt_entities happy=57/57 error_branches=10/10
+RESULT step_opt_entities_metering happy=54/54 error_branches=12/12
+RESULT step_opt_entities_pump happy=40/40 error_branches=0/0
+RESULT step_opt_comfort happy=10/10 error_branches=9/9
+RESULT step_opt_hot_water happy=22/22 error_branches=9/9
+RESULT step_opt_hot_water_tank happy=11/11 error_branches=3/3
+RESULT step_opt_hot_water_pumps happy=6/6 error_branches=0/0
+RESULT step_opt_building happy=72/72 error_branches=12/12
+RESULT step_opt_thermal_model happy=21/21 error_branches=5/5
+RESULT step_opt_thermal_model_zones happy=11/11 error_branches=1/1
+RESULT step_opt_tuning happy=6/6 error_branches=0/0
+RESULT step_opt_heat_curve happy=15/15 error_branches=9/9
+RESULT step_opt_building_preset happy=3/3 error_branches=0/0
+RESULT step_opt_grid happy=9/9 error_branches=5/5
+RESULT step_opt_grid_connection happy=8/8 error_branches=6/6
+RESULT step_opt_grid_fees happy=13/13 error_branches=9/9
+RESULT step_opt_solar_pv happy=17/17 error_branches=4/4
+RESULT step_opt_away happy=12/12 error_branches=0/0
+RESULT step_opt_learning happy=3/3 error_branches=0/0
+RESULT step_opt_learning_features happy=1/1 error_branches=0/0
+RESULT step_opt_modbus_prefill happy=29/29 error_branches=12/12
+RESULT step_opt_quick_setup happy=61/61 error_branches=0/0
+RESULT options_steps_covered=25/25 pages
+RESULT step_reconfigure happy=7/7 error_branches=3/3
+RESULT reauth_round_trips=1
+RESULT reconfigure_round_trips=1
+RESULT options_close_round_trips=1
+RESULT duplicate_aborts=1
+
+ALL 1292 checks PASSED
