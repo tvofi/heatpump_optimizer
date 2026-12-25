@@ -87,3 +87,4 @@
 01:57:14 KILLED custom_components/heatpump_optimizer/optimizer.py:6535 CLAMP_DROP by tests/features_model.py (93s): flat-price 2z unvalved: a warmer start still held at the end is not debited
 01:57:14 KILLED custom_components/heatpump_optimizer/optimizer.py:6535 CLAMP_DROP by tests/features_model.py (89s): flat-price 2z unvalved: a warmer start still held at the end is not debited
 01:58:28 KILLED custom_components/heatpump_optimizer/diagnosis.py:71 GUARD_OFF by tests/features_surface.py (205s): the diagnosis reads the first group, where the indoor sensor is, not the house's mean
+02:02:08 KILLED custom_components/heatpump_optimizer/thermal_model.py:271 CLAMP_DROP by tests/features_surface.py (218s): a group's masses take the floor every other mass takes, and a direct group no slab
