@@ -7,7 +7,7 @@ state=partial
 written=59
 survivors=0
 
-72 site(s): 60 killed, 12 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 37 min on 4 workers.
+72 site(s): 60 killed, 12 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 41 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/arbiter_record.py:151 GUARD_OFF -- killed by tests/features_actuation.py: a switch is written once its restore is armed, with what it read kept for the return; until then it waits and nothing is kept; ruling B: sta
 pinned   custom_components/heatpump_optimizer/away.py:451 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
@@ -77,10 +77,10 @@ OPEN custom_components/heatpump_optimizer/optimizer.py:414 RETURN_DEL -- table's
 OPEN custom_components/heatpump_optimizer/optimizer.py:2189 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 30 
 OPEN custom_components/heatpump_optimizer/optimizer.py:2189 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 30 
 OPEN custom_components/heatpump_optimizer/sensor.py:1037 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 17 
-OPEN custom_components/heatpump_optimizer/thermal_model.py:956 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 21 
+OPEN custom_components/heatpump_optimizer/thermal_model.py:956 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 19 
 OPEN custom_components/heatpump_optimizer/thermal_model.py:2363 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 30 
 OPEN custom_components/heatpump_optimizer/zone_solver.py:304 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 33 
 OPEN custom_components/heatpump_optimizer/zone_solver.py:378 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
 
-still running: base tests/features_plan.py for 3 min; null tests/features_plan.py for 3 min; custom_components/heatpump_optimizer/dhw_charges.py:371 CMP_BOUND tests/plan_view.py for 0 min; custom_components/heatpump_optimizer/thermal_model.py:956 BOOLOP tests/features_actuation.py for 0 min
+still running: base tests/features_plan.py for 7 min; null tests/features_plan.py for 7 min; custom_components/heatpump_optimizer/dhw_charges.py:371 CMP_BOUND tests/plan_view.py for 4 min; custom_components/heatpump_optimizer/dhw_charges.py:414 GUARD_OFF tests/features_plan.py for 2 min
 VERDICT: INCOMPLETE
