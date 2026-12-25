@@ -13,16 +13,13 @@ HOW TO RUN (binding, overrides any 'wait with sleep' wording below): the session
 A result with any NOT RUN step is never PASS: end with VERDICT: NOT RUN and the list. Run every command your brief names, by its command; do not choose a subset.
 ENVIRONMENT (binding): a test script run outside tests/run.sh needs `PYTHONPATH=tests/hastub`, as CI sets it, and nothing more; tests/run.sh needs none. Without it homeassistant is missing; with custom_components in it features.py fails the check `_bootstrap drops the package directory`, a red of the box alone. For a red suite publish every line that starts with FAIL with the 3 lines after it, never only the count. homeassistant is never installed. Set it in your script for every command; a step that failed with ModuleNotFoundError homeassistant is re-run, never reported as not run or red.
 
-# ciproxy-pinfast-d-553583e7-r1: batch D's pins, the smaller files, fast scripts only, part 1 of 8 (critical path)
+# ciproxy-cardbatch-b3fc88a8-mutation: the card batch's record (owner group, critical path)
 
-tvofi/heatpump_optimizer. Read-only: no pull request, no branch push except your result ref. The script exists and is binding; write none of your own and do not change it. It does the checkout, repairs the box, checks itself, measures, publishes its record after every site and from a trap, and writes the one VERDICT line.
-1. `mkdir -p $HOME/pf && git fetch -q origin refs/heads/dispatch/q12-claim && for f in pinfast.py selftest.py; do git show FETCH_HEAD:$f > $HOME/pf/$f; done`. Put nothing else in that folder.
-2. Start it once, from the repository, with exactly this line. It returns at once; the script runs on by itself: `cd <the repository> && unset PYTHONPATH && setsid nohup bash -c "python3 $HOME/pf/pinfast.py run --ref ciproxy/pinfast-d-553583e7-r1 --head 553583e71d003bddf1037d011f6f9ae34596063e --from refs/heads/handoff-wip/r12-batch-d-checks --base 4c8394524d74a8aa1228baface554ea3921ca99e --minus 5ea352d5243b89cec7eb167b090b9b2e8453c80e --not-files zone_learning.py,coordinator.py,ledger.py,valve_store.py,zone_groups.py,config_flow.py,tariff.py,early_cutoff.py,pump_arbiter.py,slot_drivers.py,quick_setup.py,room_source.py,rooms.py,plan_slots.py,scenario_savings.py,zone_solver.py,lockstep.py,thermal_model.py,dhw_charges.py,sysid.py,optimizer.py --shard 1/8 --fast --without tests/entities.py --topic ciproxy-pinfast-d-553583e7-r1 --prove; touch $HOME/done-pinfast" > $HOME/pinfast.log 2>&1 < /dev/null &`
-   Do NOT start it with your tool's own background option: that ends a command after 30 minutes, and two earlier boxes lost their runs so.
-   `--topic` is your seat topic, the one your comms refs carry; the script obeys a STOP by itself.
-3. Wait as CLAIM.md says (wait_for.sh on $HOME/done-pinfast, in the foreground, again and again until it is there). `pgrep -f pinfast.py` shows whether it still runs. NEVER end your turn while the script runs: the box is then taken away and what runs is lost. Your heartbeat stays as the comms text says; the script publishes a sign of life at least every 4 minutes. If the box restarts, start the same command again: it goes on where it ended.
-4. The verdict: PASS = every site killed and pinned. INCOMPLETE = the rest is left for other boxes, which is expected here; the pins written count. Do not edit the record, do not triage anything, do not rerun a site by hand. Post DONE with the ref and end.
-Never set FRUGAL_ALLOW_INLINE. homeassistant is never installed.
+tvofi/heatpump_optimizer. Read-only except your one result ref: no pull request, no other push. No tool footer, trailer or session link in any commit; `git config user.name hpo-fixer && git config user.email 70032254+tvofi@users.noreply.github.com`. Post your comms INIT line and one heartbeat first. If a git fetch fails on a lock, retry it three times, 20 s apart. Canonical environment as .github/workflows/ci.yml sets it up, PYTHONPATH=tests/hastub, homeassistant never installed. A long run is started detached (`setsid nohup`), no time limit of the box's own.
+`git fetch --unshallow --tags origin; git fetch origin main refs/heads/handoff/r12-card-batch`; detached checkout of exactly b3fc88a8bba247092548363a6f807b2eb12da77b, bare tree (it already holds main 0e6d4a5b3dc46736cc1c44fd2aa97953acb7012c), and `git update-ref refs/remotes/origin/main 0e6d4a5b3dc46736cc1c44fd2aa97953acb7012c`.
+Run tests/mutation_table.py as CI runs it against main 0e6d4a5b3dc46736cc1c44fd2aa97953acb7012c, nothing else; give the unpinned count before and after.
+Stay under 40 minutes of set-up plus run.
+Publish to refs/heads/ciproxy/cardbatch-b3fc88a8-mutation after each command: RESULT.md with `head=b3fc88a8bba247092548363a6f807b2eb12da77b`, `main=0e6d4a5b3dc46736cc1c44fd2aa97953acb7012c`, one `<name> rc=<n> seconds=<n>` line each, every FAIL line, last line `VERDICT: PASS` or `VERDICT: FAIL` or `VERDICT: SETUP-REFUSED`; each full log beside it (host paths replaced with placeholders). Then end.
 
 
 LAST STEP (binding): after your result is published and DONE is posted, run `bash $HOME/seat_comms.sh done finished`, stop every Monitor and background task, then end.
@@ -32,4 +29,4 @@ A review's evidence: exactly one file, ev/HEAD.txt, holding the full head SHA it
 
 End of the job: after your return ref is pushed, cancel all monitors and background commands and end the session.
 
-Comms topic `ciproxy-pinfast-d-553583e7-r1`
+Comms topic `ciproxy-cardbatch-b3fc88a8-mutation`
