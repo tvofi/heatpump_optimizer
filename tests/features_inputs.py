@@ -6366,7 +6366,7 @@ async def _cd_drive(draw, cycles, config, states, asked, solve, unit, events):
             continue
         for entity, value in {"sensor.indoor": ("21.0", None), "sensor.outdoor": ("-3.0", None), **states}.items():
             text = value[0](minute / 60.0) if callable(value[0]) else value[0]
-            hass.states.set(entity, FakeState(text, unit=value[1], last_updated=now))
+            hass.states.set(entity, FakeState(text, unit=value[1], last_updated=now, attributes=dict(*value[2:])))
         if asked is not None:
             c._current_action = {"power": asked, "dhw_power": 0.0, "mode": "space_heating"}
         await c._async_update_data()
@@ -6514,13 +6514,13 @@ R.check("a change the owner did not hear leaves the closing reading for its cycl
 _cd_reading = _cd_coordinator.cycle_draw
 
 
-def _cd_solved(draw, **kw):
-    """The solved plan with the mean, and with the closing reading alone, as before this owner."""
-    with_mean = _cd_run(draw, 2, solve=True, **kw)
+def _cd_solved(draw, solve=True, **kw):
+    """One run with the mean, and one with the closing reading alone, as before this owner."""
+    with_mean = _cd_run(draw, 2, solve=solve, **kw)
     _cd_coordinator.cycle_draw = SimpleNamespace(
         attach=lambda *_a: None, detach=lambda _c: None, draw_of=_cd.draw_of, mean_kw=lambda _c, reading: reading)
     try:
-        return with_mean, _cd_run(draw, 2, solve=True, **kw)
+        return with_mean, _cd_run(draw, 2, solve=solve, **kw)
     finally:
         _cd_coordinator.cycle_draw = _cd_reading
 
@@ -6557,11 +6557,66 @@ _CD_HOUSES = {
                               {"sensor.heat": (lambda h: f"{1000.0 + 4.0 * h:.3f}", "kWh")}),
     "a floor-return sensor": ({_cd_const.CONF_FLOOR_RETURN_TEMP_ENTITY: "sensor.ret"}, {"sensor.ret": ("27.0", None)}),
     "a house meter beside the pump's": ({_cd_const.CONF_HOUSE_POWER_ENTITY: "sensor.house"}, {"sensor.house": ("3.0", "kW")}),
+    "radiators": ({_cd_const.CONF_UPPER_EMITTER: "radiators", _cd_const.CONF_SLAB_THERMAL_MASS: 0.5}, {}),
+    "a buffer tank": ({_cd_const.CONF_BUFFER_TANK_VOLUME: 300.0}, {}),
+    "hot water without a probe": ({_cd_const.CONF_DHW_ENABLED: True}, {}),
 }
 for _cd_name, (_cd_config, _cd_states) in _CD_HOUSES.items():
     _cd_got = _cd_run(_cd_rests, config=_cd_config, states=_cd_states, asked=1.3)
     R.check(f"matrix, {_cd_name}: the settled draw is the cycle's mean",
             _cd_near(_cd_got.drawn, _cd_minutes(_cd_rests, 2)), f"{_cd_got.drawn}")
+# The slab each of these houses carries, within 1 % of the way from the closing
+# reading's to a steady meter's of the same energy: the COP learner still judges the reading.
+_CD_GROUPS = ({_cd_const.CONF_ZONE_GROUPS: [
+    {"group_id": "top", "label": "Top", "emitter_kind": "direct", "emitter_share": 0.4, "ua_share": 0.5,
+     "thermal_mass_kwh_per_k": 3.0, "sensor_entity": "sensor.top", "adjacency": [["ground", 0.3]]},
+    {"group_id": "ground", "label": "Ground", "emitter_kind": "slab", "emitter_share": 0.6, "ua_share": 0.5,
+     "thermal_mass_kwh_per_k": 8.0, "slab_mass_kwh_per_k": 5.0, "slab_transfer_kw_per_k": 0.8,
+     "sensor_entity": "sensor.ground"}]}, {"sensor.top": ("21.0", None), "sensor.ground": ("21.0", None)})
+
+
+def _cd_carried(run):
+    """The zone groups' own slabs as the last cycle left them, else the house's one."""
+    zones = run.coord._last_house_sample.zone_slab_temperatures
+    return [run.slabs[-1]] if zones is None else list(zones)
+
+
+for _cd_name, (_cd_config, _cd_states), _cd_asked in (
+        ("zone groups", _CD_GROUPS, 1.3), ("zone groups, an interval the learners refuse", _CD_GROUPS, 0.1),
+        *((name, _CD_HOUSES[name], 1.3) for name in ("radiators", "a buffer tank", "hot water without a probe"))):
+    _cd_kw = {"config": _cd_config, "states": _cd_states, "asked": _cd_asked}
+    _cd_got, _cd_was = (_cd_carried(run) for run in _cd_solved(_cd_rests, solve=False, **_cd_kw))
+    _cd_even = _cd_carried(_cd_run(lambda _m: _cd_minutes(_cd_rests, 1)[0], **_cd_kw))
+    R.check(f"matrix, {_cd_name}: the carried slab follows the cycle's mean",
+            len(_cd_got) == (2 if "zone" in _cd_name else 1) and _cd_got[-1] > _cd_was[-1] + 0.3
+            and _cd_near(_cd_got, _cd_even, 0.01 * (_cd_got[-1] - _cd_was[-1])), f"{_cd_got}, steady {_cd_even}, on the reading {_cd_was}")
+
+# An element on the pump's meter: seen only between two reads, at every read
+# (the latch), or named by a backup heater's flag. Its energy is in the mean;
+# once it is known the slab takes no metered draw, as before.
+_CD_FLAG = {"config": {_cd_const.CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY: "binary_sensor.backup"},
+            "states": {"binary_sensor.backup": ("on", None)}}
+for _cd_name, _cd_draw, _cd_kw, _cd_latched in (
+        ("between two reads", lambda m: _cd_rests(m) + (6.0 if 5 <= m % 30 < 10 else 0.0), {}, False),
+        ("at every read", lambda m: 8.0 if m % 30 < 10 else 2.0, {}, True),
+        ("beside its flag", lambda m: _cd_rests(m) + (6.0 if 5 <= m % 30 < 10 else 0.0), _CD_FLAG, False)):
+    _cd_got, _cd_was = _cd_solved(_cd_draw, solve=False, asked=2.0, **_cd_kw)
+    R.check(f"matrix, an element on the pump's meter {_cd_name}: the settled draw is the cycle's mean",
+            _cd_near(_cd_got.drawn, _cd_minutes(_cd_draw, 2)) and _cd_got.coord._immersion_active is _cd_latched,
+            f"{_cd_got.drawn} {_cd_got.coord._immersion_active}")
+    if _cd_latched or _cd_kw:
+        R.check(f"matrix, an element {_cd_name} is no heat of the pump's: the slab is the closing reading's bit for bit",
+                _cd_got.slabs == _cd_was.slabs, f"{_cd_got.slabs} {_cd_was.slabs}")
+
+# Cooling stays as it was: the pump heats no room, so the slab takes no draw,
+# the learners are frozen and nothing is settled, whatever the meter reads.
+_CD_COOL = {"config": {_cd_const.CONF_HEAT_PUMP_MODE_ENTITY: "select.mode"},
+            "states": {"select.mode": ("Cooling", None, {"options": ["Heating", "Cooling", "DHW"]})}}
+_cd_got, _cd_was = _cd_solved(_cd_rests, **_CD_COOL)
+R.check("matrix, cooling: plan, slab, learners and settlement are the closing reading's bit for bit",
+        _cd_got.coord._pump_signals.mode.cooling and _cd_got.plan is not None and _cd_got.plan == _cd_was.plan
+        and _cd_got.slabs == _cd_was.slabs and _cd_got.powers == _cd_was.powers == [None, None]
+        and _cd_got.drawn == _cd_was.drawn == [], f"{_cd_got.slabs} {_cd_was.slabs} {_cd_got.powers} {_cd_got.drawn}")
 _cd_watts = _cd_run(_cd_rests, asked=1.3, unit="W")
 R.check("matrix, a meter in W: the mean is in kW", _cd_near(_cd_watts.drawn, _cd_minutes(_cd_rests, 2)), f"{_cd_watts.drawn}")
 _cd_none = _cd_run(_cd_rests, asked=1.3, config={_cd_const.CONF_POWER_ENTITY: None})
