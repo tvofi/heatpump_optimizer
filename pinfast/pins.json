@@ -1,4 +1,9 @@
 {
+  "custom_components/heatpump_optimizer/diagnosis.py:_room_after GUARD_OFF 5149f4fe": {
+    "killed_by": "tests/features_surface.py",
+    "old": "    if model.params.two_zone_enabled or model.params.nzone_active:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+  },
   "custom_components/heatpump_optimizer/ledger.py:MonthlyLedger.metered_energy CMP_BOUND 9da5fa73": {
     "killed_by": "tests/features_surface.py",
     "old": "        if kwh < 1e-6:  # all covered: two accumulated sums leave a residue",

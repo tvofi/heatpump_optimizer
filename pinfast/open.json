@@ -1,51 +1,6 @@
 {
  "open": [
   {
-   "site": "custom_components/heatpump_optimizer/diagnosis.py:71 GUARD_OFF",
-   "anchor": "custom_components/heatpump_optimizer/diagnosis.py:_room_after GUARD_OFF 5149f4fe",
-   "new": "if False:",
-   "passed": [
-    "tests/features_model.py"
-   ],
-   "crash": {},
-   "timed_out": [],
-   "cannot_judge": [
-    "tests/entities.py"
-   ],
-   "why": "",
-   "table_says": "undecided",
-   "not_run": [
-    "tests/arch_score_head.py",
-    "tests/assistant.py",
-    "tests/block_duty.py",
-    "tests/boost_drift_replay.py",
-    "tests/boost_duration.py",
-    "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
-    "tests/cycle_lane.py",
-    "tests/debug_collect.py",
-    "tests/deployment_shape.py",
-    "tests/doc_claims.py",
-    "tests/env_drift.py",
-    "tests/features.py",
-    "tests/features_actuation.py",
-    "tests/features_cycle.py",
-    "tests/features_dhw.py",
-    "tests/features_inputs.py",
-    "tests/features_plan.py",
-    "tests/features_surface.py",
-    "tests/finite_boundary.py",
-    "tests/guard_pins.py",
-    "tests/harness_headers.py",
-    "tests/manual_plan.py",
-    "tests/plan_view.py",
-    "tests/solar_alignment.py",
-    "tests/structure.py",
-    "tests/typing_ruler.py",
-    "tests/wood_advisor.py"
-   ]
-  },
-  {
    "site": "custom_components/heatpump_optimizer/process_plant.py:222 CMP_BOUND",
    "anchor": "custom_components/heatpump_optimizer/process_plant.py:_room_host CMP_BOUND ac5b1cc0",
    "new": "return zones[1] if zone == \"lower\" and len(zones) >= 1 else (zones or [\"upper_zone\"])[0]",
@@ -97,6 +52,7 @@
    "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.clamp CLAMP_DROP 23db0521",
    "new": "slab_mass_kwh_per_k=(g.slab_mass_kwh_per_k) if g.emitter_kind == \"slab\" else 0.0,",
    "passed": [
+    "tests/features_inputs.py",
     "tests/features_model.py"
    ],
    "crash": {},
@@ -125,7 +81,6 @@
     "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_dhw.py",
-    "tests/features_inputs.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
@@ -147,6 +102,7 @@
    "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.house_heat_loss_base GUARD_OFF 34343cc8",
    "new": "if False:",
    "passed": [
+    "tests/features_model.py",
     "tests/guard_pins.py",
     "tests/plan_view.py"
    ],
@@ -177,7 +133,6 @@
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",

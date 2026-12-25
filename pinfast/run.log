@@ -86,3 +86,4 @@
 01:57:14 harmless comment under tests/features_model.py: LIVES 426s
 01:57:14 KILLED custom_components/heatpump_optimizer/optimizer.py:6535 CLAMP_DROP by tests/features_model.py (93s): flat-price 2z unvalved: a warmer start still held at the end is not debited
 01:57:14 KILLED custom_components/heatpump_optimizer/optimizer.py:6535 CLAMP_DROP by tests/features_model.py (89s): flat-price 2z unvalved: a warmer start still held at the end is not debited
+01:58:28 KILLED custom_components/heatpump_optimizer/diagnosis.py:71 GUARD_OFF by tests/features_surface.py (205s): the diagnosis reads the first group, where the indoor sensor is, not the house's mean
