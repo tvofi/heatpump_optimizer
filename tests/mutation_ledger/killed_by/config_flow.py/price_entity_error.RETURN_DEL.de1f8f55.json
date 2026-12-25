@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/config_flow.py:price_entity_error RETURN_DEL de1f8f55",
+  "killed_by": "tests/config_flow_steps.py",
+  "old": "    return series_error(hass.states.get(entity_id), hass) if newly else None",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=13."
+}

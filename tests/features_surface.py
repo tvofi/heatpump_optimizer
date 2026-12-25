@@ -12056,6 +12056,17 @@ R.check(
     "a source is read when it is chosen and when a save switches it on; null: not while it is in force, nor while unread",
     _p14_new == [True, True, True, False, False, False], f"{_p14_new}",
 )
+from heatpump_optimizer import scenario_offer as _p14_so  # noqa: E402
+
+_p14_h = FakeHass({"sensor.bare": FakeState("1.0", attributes={"unit_of_measurement": "SEK/kWh"})})
+_p14_scen = {_p14_c.CONF_SCENARIO_SOURCE: _p14_c.SCENARIO_SOURCE_TEMPLATE, _p14_c.CONF_SCENARIO_TEMPLATE: _p14_c.SCENARIO_TEMPLATE_ENTITY,
+             _p14_c.CONF_SCENARIO_ENTITY: "sensor.bare", _p14_c.CONF_SCENARIO_CURRENCY_FACTOR: 1.0}
+_p14_on = {_p14_c.CONF_SCENARIO_SAVINGS_ENABLED: True}
+_p14_turned = [_p14_so.validate_scenario_input(_p14_h, _p14_on, {**_p14_scen, **was}) for was in ({}, _p14_on)]
+R.check(
+    "a scenario switched on reads the entity it held while off; null: one in force is not read again",
+    list(_p14_turned[0]) == [_p14_c.CONF_SCENARIO_ENTITY] and _p14_turned[1] == {}, f"{_p14_turned}",
+)
 _p14_same = [_p14_c.same_setting(a, b) for a, b in (
     (1.0, 1.0 + 1e-10), ("1.0", 1), (0.0, 5e-10), ([1], [1]), (None, None),
     (1.0, 1.0 + 1e-8), ("07", "7"), (0.0, 2e-9), ("x", 1), (1, "x"), (None, 0), (True, False), (True, 1), (10**400, 1))]
