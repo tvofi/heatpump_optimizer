@@ -2,3 +2,4 @@
 1798197983 CKPT INIT: comms initialised, unshallow fetch running snapshot 4d53e76f8a13
 1798198012 HB alive
 1798198025 CKPT setup: libturbojpeg0 not in apt index; HA 2026.12.3 install detached in venv snapshot cb12085ad5f3
+1798198056 CKPT setup: venv HA 2026.12.3 installed; no docker daemon; scout locating non-docker runner mode snapshot 8f3f0484a795
