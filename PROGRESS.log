@@ -7,3 +7,4 @@
 1798222556 CKPT inventory done; new rows and optimization arms next snapshot e37d1fde0508
 1798222576 HB waits for done-scouts
 1798222923 HB alive
+1798223040 CKPT rows written, replay with the join lever run snapshot 3ec07310f68d
