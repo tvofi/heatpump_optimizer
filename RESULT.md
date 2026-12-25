@@ -52,14 +52,14 @@ self-test regret-oracle rc=0 (51 s, logs/043.log)
 self-test self-tests-outside-seat rc=0 (637 s, logs/044.log)
 self-test cloud-dispatcher rc=0 (18 s, logs/045.log)
 self-test cloud-relay rc=0 (254 s, logs/046.log)
-self-test obligations-ledger: NOT RUN
-self-test post-merge-record-line: NOT RUN
-self-test post-merge-bookkeeping: NOT RUN
-self-test roster-queue-runner: NOT RUN
-self-test topic-grammar: NOT RUN
-self-test mutant-driver: NOT RUN
-self-test handover-prompt: NOT RUN
-self-test pr-merger: NOT RUN
+self-test obligations-ledger rc=0 (3 s, logs/047.log)
+self-test post-merge-record-line rc=0 (0 s, logs/048.log)
+self-test post-merge-bookkeeping rc=0 (5 s, logs/049.log)
+self-test roster-queue-runner rc=0 (3 s, logs/050.log)
+self-test topic-grammar rc=0 (0 s, logs/051.log)
+self-test mutant-driver rc=0 (36 s, logs/052.log)
+self-test handover-prompt rc=0 (0 s, logs/053.log)
+self-test pr-merger rc=0 (24 s, logs/054.log)
 self-test moved-path-reader: NOT RUN
 self-test plan-page: NOT RUN
 self-test open-driver: NOT RUN
