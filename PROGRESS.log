@@ -8,3 +8,4 @@
 1798180882 HB alive
 1798181475 HB alive
 1798181475 CKPT re-armed heartbeat; d12 part 1/5 still running, output dir d12_no_worse/out-1 present snapshot cf1b93d7f5a7
+1798182032 CKPT heartbeat: d12 part 1/5 still in listed-rows step snapshot b30b243bc246
