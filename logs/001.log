@@ -1,0 +1,140 @@
+
+=== Feature modules: the dhw seam ===
+
+-- R11-DHW-DISINFECTION-RETRY: a refused or reverted disinfection ON, the planned cycle block and the held boost
+The disinfection switch switch.pump_disinfection was switched back off by the device after the optimizer turned it on; the heat pump may only accept it in a hot-water mode
+  ok   R11: a switch the device reverts is written ON at most ON_ATTEMPTS_PER_BOOST times a boost
+  ok   R11: the published view carries the reverted flag
+  ok   R11: past ON_ATTEMPTS_PER_BOOST turn_on reports False and writes nothing
+  ok   R11: end_boost clears the memo, the attempt count and the reverted flag
+  ok   …and the next boost, after end_boost, may write again
+  ok   R11: the revert warning is logged once over ten revert cycles
+  ok   R11 null control: a device that keeps the switch on is written once and is not unhonoured
+  ok   R11 null control: observe mode writes nothing
+Could not turn_on the disinfection switch switch.pump_disinfection: device refuses
+  ok   R11: a device that raises on every ON is written ON_ATTEMPTS_PER_BOOST times, not every cycle
+  ok   R11: an owned Heating mode is not the planner's block but does make no hot water
+  ok   R11 null controls: an owned DHW-capable mode, and an unobserved mode, make no block
+Not turning on the disinfection switch switch.pump_disinfection: the heat pump's mode makes no hot water
+Not turning on the disinfection switch switch.pump_disinfection: the heat pump's mode makes no hot water
+  ok   R11: through the coordinator, an owned Heating mode (makes no hot water) blocks the commanded boost's ON
+  ok   R11 null control: through the coordinator, an owned Heating + DHW mode lets the commanded boost turn ON
+  ok   R11: _legionella_block is the powered run holding the step; empty for an unpowered or absent step
+  ok   R11: _legionella_block of a run that starts at step 0 is exactly that run
+  ok   R11: a step drawing exactly the threshold (above the default channel floor) is not powered, so it ends the legionella run
+  ok   R11: classify_dhw_steps labels the whole powered run, and only it, as the legionella cycle
+DHW anti-legionella cycle reached only 54.0 °C with its disinfection switch not on; retried within a day
+  ok   R11: a refused switch raises the refusal notice and no 'cannot reach temperature' notice, and the attempt is still recorded
+DHW anti-legionella cycle reached only 54.0 °C against a 60 °C target; the tank is not being disinfected
+  ok   R11 null control: the same shortfall with the switch honoured still raises 'cannot reach temperature'
+DHW anti-legionella boost has been commanded for 12 h without completing; recording what it achieved
+DHW anti-legionella cycle reached only 54.0 °C against a 60 °C target; the tank is not being disinfected
+  ok   R11 null control: a refusal that held the switch ON still raises 'cannot reach temperature', not the refusal notice
+  ok   R11: with a probe and a held switch, a started boost stays open while the plan has moved on, and tracks the peak
+  ok   R11: the observer's credit closes the held boost with no attempt and no 'cannot reach temperature' notice
+DHW anti-legionella cycle commanded but cannot be verified: no tank temperature sensor is configured, so nothing confirms the tank reached 60 °C
+  ok   R11 null control: with no probe the boost closes at the first follow the plan moved on, and records an attempt
+DHW anti-legionella boost has been commanded for 12 h without completing; recording what it achieved
+DHW anti-legionella cycle reached only 54.0 °C against a 60 °C target; the tank is not being disinfected
+  ok   R11: a held boost is closed by DHW_LEGIONELLA_BOOST_MAX_HOURS and records an attempt with the peak
+DHW anti-legionella cycle reached only 47.0 °C with its disinfection switch not on; retried within a day
+  ok   R11 null control: probe and control but the switch did not hold closes at the first idle follow, with an attempt
+DHW anti-legionella cycle reached only 47.0 °C against a 60 °C target; the tank is not being disinfected
+  ok   R11 null control: probe in observe mode closes at the first idle follow, with an attempt
+  ok   R11: a boost closed by the idle plan starts the next one clean, so its ON is written again
+  ok   R11: the refusal repair is recorded when raised and cleared once an ON holds
+  ok   R11: a credit at the boost-start instant counts; one before it does not
+  ok   #4724: with spare capacity at every step and a flat price the plan's program carries no contention block (two rows per step)
+  ok   #4724 null control: cheap steps with the pump already full keep the block (three rows per step)
+  ok   #4724: when raising every weak slot at once fits, the repair simulates the plan and the joint raise and checks no slot alone
+  ok   #4724 null control: a tank at its ceiling takes the per-slot loop, one check per weak slot
+  ok   #4437: a set-back solve's hot-water fields are the floors and no draws, learned target or margin
+  ok   #4437 null control: at home and recovering the fields are the two configured floors alone
+  ok   #4437 (separate tank, one zone): away, a 40 C tank over a 20 C away minimum plans no hot water
+  ok   #4437 null control (separate tank, one zone): the same house at home plans hot water
+  ok   #4437 (separate tank, one zone): away, a tank under the away minimum is still charged to it
+  ok   #4437 (separate tank, one zone): away, a due legionella cycle still reaches the disinfection temperature
+  ok   #4437 (separate tank, two zones): away, a 40 C tank over a 20 C away minimum plans no hot water
+  ok   #4437 null control (separate tank, two zones): the same house at home plans hot water
+  ok   #4437 (separate tank, two zones): away, a tank under the away minimum is still charged to it
+  ok   #4437 (separate tank, two zones): away, a due legionella cycle still reaches the disinfection temperature
+  ok   #4437 (combi store): away, a 40 C tank over a 20 C away minimum plans no hot water
+  ok   #4437 null control (combi store): the same house at home plans hot water
+  ok   #4437 (combi store): away, a tank under the away minimum is still charged to it
+  ok   #4437 (combi store): away, a due legionella cycle still reaches the disinfection temperature
+  ok   #4437 (wood tank with coil): away, a 40 C tank over a 20 C away minimum plans no hot water
+  ok   #4437 null control (wood tank with coil): the same house at home plans hot water
+  ok   #4437 (wood tank with coil): away, a tank under the away minimum is still charged to it
+  ok   #4437 (wood tank with coil): away, a due legionella cycle still reaches the disinfection temperature
+  ok   #4437: the coordinator's solve copy takes the away values over its learned target and margin
+  ok   #4437 null control: at home the same coordinator plans its learned target and margin
+  ok   a refused raise is walked back out of the reference track before the next slot is judged
+  ok   an unbanded solve copy is built, with no away values to lay over it
+
+-- D2-k3-14: a ceiling draw at the floor in force, or a store two samples contradict, is not the learned top
+  ok   D2-k3-14 seam (a): a store-only record and a window keyed to another range read the live configured minimum as the running floor; a 5.0 kW draw, a draw above the keyed window's floor and an unset minimum are not at it (null controls)
+  ok   D2-k3-14 seams (b), (c): a store its own samples contradict learns no top and books the configured 6.0 kW, reason contradicted; null controls keep the median, lapsed reads lapsed, and eleven samples read awaiting_probe
+  ok   D2-k3-14 domain: of twelve samples, two to six at the top refuse the store and seven or more learn the top; none or one learns the low draw, which a pump that small leaves too (the stated residue)
+  ok   D2-k3-14 residue: the low top is dropped by the second ordinary ceiling-written interval that overdraws it, not by one at it or by the first
+  ok   D2-k3-14 through the coordinator's cycle: a store-only record refuses an experiment draw at the live configured minimum, and stores a 5.0 kW one (null control)
+
+-- R12-SEAM-actuation-lifecycle: a lost disinfection switch's repair goes once it reads a state again
+Disinfection switch switch.al_old has been unreadable for 30 min; the optimizer can no longer turn it off, and it may still be on
+  ok   a lost disinfection switch that reads off again takes its repair down (control, switch.al_new configured, restarted=False): on is turned off, off is left alone; null: while it has no state the repair stands and nothing is saved or written (#4464)
+heatpump_optimizer_al_dis_slab_state: stored instant 2026-01-10T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+Disinfection switch switch.al_old has been unreadable for 30 min; the optimizer can no longer turn it off, and it may still be on
+  ok   a lost disinfection switch that reads off again takes its repair down (control, switch.al_new configured, restarted=True): on is turned off, off is left alone; null: while it has no state the repair stands and nothing is saved or written (#4464)
+heatpump_optimizer_al_dis_slab_state: stored instant 2026-01-10T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+Disinfection switch switch.al_old has been unreadable for 30 min; the optimizer can no longer turn it off, and it may still be on
+  ok   a lost disinfection switch that reads on again takes its repair down (control, switch.al_new configured, restarted=False): on is turned off, off is left alone; null: while it has no state the repair stands and nothing is saved or written (#4464)
+heatpump_optimizer_al_dis_slab_state: stored instant 2026-01-10T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+Disinfection switch switch.al_old has been unreadable for 30 min; the optimizer can no longer turn it off, and it may still be on
+  ok   a lost disinfection switch that reads on again takes its repair down (control, switch.al_new configured, restarted=True): on is turned off, off is left alone; null: while it has no state the repair stands and nothing is saved or written (#4464)
+heatpump_optimizer_al_dis_slab_state: stored instant 2026-01-10T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+Disinfection switch switch.al_old has been unreadable for 30 min; the optimizer can no longer turn it off, and it may still be on
+  ok   a lost disinfection switch that reads off again takes its repair down (observe, switch.al_new configured, restarted=False): on is turned off, off is left alone; null: while it has no state the repair stands and nothing is saved or written (#4464)
+heatpump_optimizer_al_dis_slab_state: stored instant 2026-01-10T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+Disinfection switch switch.al_old has been unreadable for 30 min; the optimizer can no longer turn it off, and it may still be on
+  ok   a lost disinfection switch that reads off again takes its repair down (observe, switch.al_new configured, restarted=True): on is turned off, off is left alone; null: while it has no state the repair stands and nothing is saved or written (#4464)
+heatpump_optimizer_al_dis_slab_state: stored instant 2026-01-10T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+Disinfection switch switch.al_old has been unreadable for 30 min; the optimizer can no longer turn it off, and it may still be on
+  ok   a lost disinfection switch that reads on again takes its repair down (observe, switch.al_new configured, restarted=False): on is turned off, off is left alone; null: while it has no state the repair stands and nothing is saved or written (#4464)
+heatpump_optimizer_al_dis_slab_state: stored instant 2026-01-10T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+Disinfection switch switch.al_old has been unreadable for 30 min; the optimizer can no longer turn it off, and it may still be on
+  ok   a lost disinfection switch that reads on again takes its repair down (observe, switch.al_new configured, restarted=True): on is turned off, off is left alone; null: while it has no state the repair stands and nothing is saved or written (#4464)
+heatpump_optimizer_al_dis_slab_state: stored instant 2026-01-10T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+Disinfection switch switch.al_old has been unreadable for 30 min; the optimizer can no longer turn it off, and it may still be on
+  ok   a lost disinfection switch that reads off again takes its repair down (observe, None configured, restarted=False): on is turned off, off is left alone; null: while it has no state the repair stands and nothing is saved or written (#4464)
+heatpump_optimizer_al_dis_slab_state: stored instant 2026-01-10T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+Disinfection switch switch.al_old has been unreadable for 30 min; the optimizer can no longer turn it off, and it may still be on
+  ok   a lost disinfection switch that reads off again takes its repair down (observe, None configured, restarted=True): on is turned off, off is left alone; null: while it has no state the repair stands and nothing is saved or written (#4464)
+heatpump_optimizer_al_dis_slab_state: stored instant 2026-01-10T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+Disinfection switch switch.al_old has been unreadable for 30 min; the optimizer can no longer turn it off, and it may still be on
+  ok   a lost disinfection switch that reads on again takes its repair down (observe, None configured, restarted=False): on is turned off, off is left alone; null: while it has no state the repair stands and nothing is saved or written (#4464)
+heatpump_optimizer_al_dis_slab_state: stored instant 2026-01-10T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+Disinfection switch switch.al_old has been unreadable for 30 min; the optimizer can no longer turn it off, and it may still be on
+  ok   a lost disinfection switch that reads on again takes its repair down (observe, None configured, restarted=True): on is turned off, off is left alone; null: while it has no state the repair stands and nothing is saved or written (#4464)
+heatpump_optimizer_al_dis_slab_state: stored instant 2026-01-10T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+Disinfection switch switch.al_old has been unreadable for 30 min; the optimizer can no longer turn it off, and it may still be on
+  ok   a lost disinfection switch that reads off again takes its repair down (control, switch.al_old configured, restarted=False): on is turned off, off is left alone; null: while it has no state the repair stands and nothing is saved or written (#4464)
+heatpump_optimizer_al_dis_slab_state: stored instant 2026-01-10T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+Disinfection switch switch.al_old has been unreadable for 30 min; the optimizer can no longer turn it off, and it may still be on
+  ok   a lost disinfection switch that reads off again takes its repair down (control, switch.al_old configured, restarted=True): on is turned off, off is left alone; null: while it has no state the repair stands and nothing is saved or written (#4464)
+heatpump_optimizer_al_dis_slab_state: stored instant 2026-01-10T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+Disinfection switch switch.al_old has been unreadable for 30 min; the optimizer can no longer turn it off, and it may still be on
+  ok   a lost disinfection switch that reads on again takes its repair down (control, switch.al_old configured, restarted=False): on is turned off, off is left alone; null: while it has no state the repair stands and nothing is saved or written (#4464)
+heatpump_optimizer_al_dis_slab_state: stored instant 2026-01-10T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+Disinfection switch switch.al_old has been unreadable for 30 min; the optimizer can no longer turn it off, and it may still be on
+  ok   a lost disinfection switch that reads on again takes its repair down (control, switch.al_old configured, restarted=True): on is turned off, off is left alone; null: while it has no state the repair stands and nothing is saved or written (#4464)
+  ok   a stored lost record keeps its entity ids and drops the rest; a malformed one reads as none
+heatpump_optimizer_al_dis_slab_state: stored instant 2026-01-10T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+Disinfection switch switch.al_old has been unreadable for 30 min; the optimizer can no longer turn it off, and it may still be on
+Disinfection switch switch.al_old has been unreadable for 30 min; the optimizer can no longer turn it off, and it may still be on
+  ok   a switch lost twice is one record and one repair
+  ok   a guard whose record was never read saves nothing while it owns no switch
+heatpump_optimizer_al_dis_slab_state: stored instant 2026-01-10T07:40:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:00:00+00:00
+Disinfection switch switch.al_old has been unreadable for 30 min; the optimizer can no longer turn it off, and it may still be on
+  ok   every field of the document that keeps a lost switch is declared
+  ok   recover owns again only a switch that reads on, and that once; one still unread stays lost
+
+ALL 81 FEATURE CHECKS (DHW SEAM) PASSED
