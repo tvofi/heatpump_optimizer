@@ -19,3 +19,4 @@
 1798218477 CKPT selftest step probe-bridge rc=0 snapshot 600ed86acebe
 1798218489 CKPT selftest step plan-public rc=0 snapshot e53043d1849c
 1798218540 CKPT selftest step outside-intake rc=0 snapshot 07f7385f69aa
+1798218546 HB waits for done-selftests
