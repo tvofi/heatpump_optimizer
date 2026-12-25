@@ -13502,23 +13502,29 @@ R.check("an entry that solves no more holds up nobody's background, nor one due 
         _wk_idle == [True, False, True], f"{_wk_idle}")
 with _wk_gate.answering_within(_wk_gate.Room(20000.0, 100.0)):
     _wk_inside = (_wk_gate.background_budget(), _wk_gate.answer_by() - _wk_time.monotonic())
+_wk_after = (_wk_gate.background_budget(), _wk_gate.answer_by())
 with _wk_gate.answering_within(_wk_gate.Room()):
     _wk_free = (_wk_gate.background_budget(), _wk_gate.answer_by())
 R.check(
     "a background job's solves share its budget and its seconds; any other job has neither",
     _wk_inside[0] == 20000.0 and 99.0 < _wk_inside[1] <= 100.0 and _wk_free == (None, np.inf)
-    and (_wk_gate.background_budget(), _wk_gate.answer_by()) == (None, np.inf),
+    and _wk_after == (None, np.inf),
     f"{_wk_inside} {_wk_free}",
 )
+
+_wk_owner, _wk_g = _wk_gate_of(_wk_slow)
+_wk_twice = [_wk_gate.admit_background(_wk_g, n) for n in (1, 1, 3)]
+R.check("behind one slow solve one job starts, and the next waits for the next solve",
+        _wk_twice[0] is not None and _wk_twice[1:] == [None, None], f"{_wk_twice}")
 
 _WK_SPECS = [("target_minus_1", {"target_temp": 20.0}), ("target_plus_1", {"target_temp": 22.0}), ("power_cap_75", {"power_cap_kw": 3.0})]
 _WK_NOW = datetime(2026, 1, 15, 8, tzinfo=UTC)
 
 
-def _wk_turns(pace, left_s, count, now=_WK_NOW, turn=None):
+def _wk_turns(pace, left_s, count, now=_WK_NOW, turn=None, taken=False):
     turn, names = turn or _wk_tiles.Rotation(), []
     for _ in range(count):
-        _wk_kept, gate = _wk_gate_of(pace, left_s)
+        _wk_kept, gate = _wk_gate_of(pace, left_s, taken)
         got = _wk_tiles.take(turn, _WK_SPECS, now, gate)
         names.append(None if got is None else got[0])
     return turn, names
@@ -13536,6 +13542,11 @@ R.check(
     and _wk_waits == ["power_cap_75", None] and _wk_wait.waiting == {"target_minus_1", "target_plus_1"} and _wk_again == set(),
     f"{_wk_names} {_wk_next_day} {_wk_waits} {_wk_wait.waiting}",
 )
+_wk_other_job, _wk_none_left = _wk_turns(_wk_slow, 500.0, 1, taken=True)
+_wk_fits_now, _wk_first = _wk_turns(_wk_slow, 1274.0, 1, turn=_wk_turns(_wk_slow, 30.0, 1)[0])
+R.check("a tile whose turn meets another job already running is not called waiting, and one that fits again no longer is",
+        (_wk_none_left, _wk_other_job.waiting) == ([None], set()) and _wk_first == ["target_minus_1"]
+        and _wk_fits_now.waiting == {"target_plus_1", "power_cap_75"}, f"{_wk_other_job.waiting} {_wk_first} {_wk_fits_now.waiting}")
 _wk_day = {"target_minus_1": {"overrides": {"target_temp": 20.0}, "days": [{"day": "2026-01-14", "sum": -30.0, "count": 1}],
                               "computed_at": "2026-01-14T08:00:00+00:00"}}
 _wk_seen = _wk_tiles.published(_wk_day, _WK_NOW.date(), ["target_minus_1", "target_plus_1"])
