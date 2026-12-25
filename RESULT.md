@@ -4,10 +4,10 @@ head=5ea352d5243b89cec7eb167b090b9b2e8453c80e
 main=459a8346896673f7eb0c73476d1fce1da76ff1b0
 shard=2/3
 state=partial
-written=16
+written=18
 survivors=0
 
-46 site(s): 16 killed, 30 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 10 min on 4 workers.
+46 site(s): 18 killed, 28 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 10 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/ledger.py:232 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/ledger.py:698 GUARD_OFF -- killed by tests/features_surface.py: a month booked with wood reads the same row once wood is removed: its label, fuel, saving and calibration are its own record's; a month with
@@ -18,6 +18,8 @@ pinned   custom_components/heatpump_optimizer/process_plant.py:222 RETURN_DEL --
 pinned   custom_components/heatpump_optimizer/process_plant.py:356 BOOLOP -- killed by tests/features_surface.py: R11-OWNER-SETUP-PROCESS-VIEW P1: each layout's pipe graph names its valve kind, ports and Ts as drawn; one group hangs straight on the tank,
 pinned   custom_components/heatpump_optimizer/pv.py:175 GUARD_OFF -- killed by tests/guard_pins.py: R11-SEAM-cycle-reporting-p2 ab918806 zero-energy interval books no ledger line
 pinned   custom_components/heatpump_optimizer/slab_seed.py:134 BOOLOP -- killed by tests/features_surface.py: slab_seed.kept(): a slab time constant under an hour restores inside it; a massless slab (tau 0) restores nothing; a kept slab estimate rela
+pinned   custom_components/heatpump_optimizer/topology.py:942 RETURN_DEL -- killed by tests/features_surface.py: three groups are drawn as three zones on the feeder's one supply and one return tee, each with its own emitter, with no floor beside them; o
+pinned   custom_components/heatpump_optimizer/topology.py:1046 GUARD_OFF -- killed by tests/features_surface.py: three groups are drawn as three zones on the feeder's one supply and one return tee, each with its own emitter, with no floor beside them
 pinned   custom_components/heatpump_optimizer/valve_store.py:1122 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/valve_store.py:1278 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/zone_groups.py:54 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[empty-body] did not grow; the pinned census passed under HPO_TYPING_PYTHON
@@ -38,8 +40,6 @@ OPEN custom_components/heatpump_optimizer/thermal_model.py:2113 GUARD_OFF -- tab
 OPEN custom_components/heatpump_optimizer/thermal_model.py:3619 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 33 
 OPEN custom_components/heatpump_optimizer/thermal_model.py:3917 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 31 
 OPEN custom_components/heatpump_optimizer/thermal_model.py:4064 RETURN_DEL -- table's own verdict: killed by tests/features_surface.py; crash: {'tests/features_surface.py': "KeyError: 'zone_air'"}; time limit: none; cannot judge: ['tests/entities.py']; not run: 32 
-OPEN custom_components/heatpump_optimizer/topology.py:942 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
-OPEN custom_components/heatpump_optimizer/topology.py:1046 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
 OPEN custom_components/heatpump_optimizer/valve_store.py:98 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
 OPEN custom_components/heatpump_optimizer/valve_store.py:464 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
 OPEN custom_components/heatpump_optimizer/valve_store.py:637 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
@@ -56,5 +56,5 @@ OPEN custom_components/heatpump_optimizer/zone_physics.py:221 GUARD_OFF -- table
 OPEN custom_components/heatpump_optimizer/zone_physics.py:252 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
 OPEN custom_components/heatpump_optimizer/zone_physics.py:252 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
 
-still running: custom_components/heatpump_optimizer/topology.py:942 RETURN_DEL tests/features_surface.py for 1 min; custom_components/heatpump_optimizer/topology.py:1046 GUARD_OFF tests/features_surface.py for 1 min; custom_components/heatpump_optimizer/valve_store.py:1232 GUARD_OFF tests/features_surface.py for 0 min; custom_components/heatpump_optimizer/zone_physics.py:221 GUARD_OFF tests/features_surface.py for 0 min
+still running: custom_components/heatpump_optimizer/valve_store.py:1232 GUARD_OFF tests/features_surface.py for 1 min; custom_components/heatpump_optimizer/zone_physics.py:221 GUARD_OFF tests/features_surface.py for 1 min; custom_components/heatpump_optimizer/zone_physics.py:252 CLAMP_DROP tests/features_surface.py for 1 min; custom_components/heatpump_optimizer/zone_physics.py:252 CLAMP_DROP tests/features_surface.py for 0 min
 VERDICT: INCOMPLETE

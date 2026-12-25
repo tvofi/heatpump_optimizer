@@ -44,6 +44,16 @@
     "old": "    floors = params.two_zone_enabled and not params.nzone_active",
     "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`floors = params.two_zone_enabled or not params.nzone_active`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=3."
   },
+  "custom_components/heatpump_optimizer/topology.py:_zone_emitters GUARD_OFF fabdd886": {
+    "killed_by": "tests/features_surface.py",
+    "old": "    if zone_groups:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/topology.py:_zone_places RETURN_DEL 4c64f6f3": {
+    "killed_by": "tests/features_surface.py",
+    "old": "        return places, places, [place for place in places if place not in around], around",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=5."
+  },
   "custom_components/heatpump_optimizer/valve_store.py:_stores_backing RETURN_DEL cacc0b72": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return scale, zero, wood_draw, q_wood_loss",
