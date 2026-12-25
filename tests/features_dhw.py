@@ -1107,6 +1107,13 @@ R.check(
     "a step no charge can serve is passed over: with hot water held off through the morning window that one is missed and the evening's is served in full",
     _lim_lost[1] == {} and _lim_lost[0][24:36].max() > 5.0 and _lim_lost[0][60:].max() < 0.05, repr(np.round(_lim_lost[0], 1).tolist()))
 
+_lim_share = {(start, volume, least): _lim_sides(start=start, buffer_tank_volume=volume, min_electrical_power=least) for start, volume, least in (
+    (25.0, 300.0, 1.0), (30.0, 300.0, 1.0), (30.0, 500.0, 2.0), (35.0, 500.0, 2.0))}
+R.check(
+    "where the store takes less than a start brings, the pump starts and the step after it brings that much less: the day is served, no limit broken (one start lost missed 0.3 to 1.3 K)",
+    all(got[0].max() < 0.05 and not {k for k in got[1] if k != "under the least draw"} for got in _lim_share.values()),
+    repr({k: (round(float(got[0].max()), 3), got[1]) for k, got in _lim_share.items()}))
+
 
 def _lim_resumed(**house):
     """How far a day's walks taken up where each of thirty changes to its plans begins stand from the same walks made whole, and the share of steps walked."""

@@ -2140,7 +2140,8 @@ def _latest_charges(opt: HeatPumpOptimizer, h: _Horizon, limits: PlanLimits, dra
     The store feeds the rooms, more the hotter it stands, so heat charged for the tap in a cheap hour is gone into them by the
     time the tap asks. Placed by price alone it is bought twice, and on a mild day it takes the rooms over their maximum. Each round
     walks the plan and serves the first step still short from the latest steps with power left, none over the store's limit or under
-    the pump's lowest draw: a store that is short asks for the heat it lacks, a room for the heat its own mass lacks. A step no other can
+    the pump's lowest draw: a store that is short asks for the heat it lacks, a room for the heat its own mass lacks. Where the store
+    takes less than a start brings, the step after it brings that much less. A step no other can
     serve stays short, and the price says what that costs. Behind the pump's outlet limit the heating side carries the charge: the
     hot-water side's stops at what lifts the store to the limit with no heat drawn meanwhile."""
     p, n = opt.model.params, h.n_steps
