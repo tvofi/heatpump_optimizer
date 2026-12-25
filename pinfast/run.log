@@ -126,3 +126,4 @@
 06:01:38 KILLED custom_components/heatpump_optimizer/optimizer.py:6195 BOOLOP by tests/features_model.py (21s): flat-price 1z valved: the settlement credits no fixed tank charge more than it cost (-10, 0, 7 C; 1, 2, 4 steps)
 06:01:49 KILLED custom_components/heatpump_optimizer/optimizer.py:6425 GUARD_OFF by tests/features_model.py (20s): flat-price 1z valved (carnot=True): stored heat is credited near the COP it was charged at
 06:01:51 KILLED custom_components/heatpump_optimizer/published_plan.py:137 GUARD_OFF by tests/features_model.py (12s): hybrid sensor and plan chart price a step's pump heat at one COP, so they name the same cheaper source on a step where the derate flips it (step 0) and on an of
+06:03:31 KILLED custom_components/heatpump_optimizer/sysid.py:1971 BOOLOP by tests/features_model.py (102s): the fit is refused by name on several groups; a probe is not, and one group is fitted as one zone
