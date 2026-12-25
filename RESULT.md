@@ -37,3 +37,4 @@ Rows (metric | tree | ablate | rc | wall | peak RSS | value, or the last line of
 - **literal_clone_copies** | tree=DC15 | ablate=C15 | rc=0 | wall=12s | peak_rss=332MB | {"_inlined_bases": 0, "literal_clone_copies": 88}
 - **card** | tree=null | ablate=unset | rc=0 | wall=3s | peak_rss=220MB | {"_inlined_bases": 0, "card_dead_definitions": 0, "card_clone_copies": 87, "card_rule_copies": 39}
 - **card** | tree=D | ablate=unset | rc=0 | wall=4s | peak_rss=224MB | {"_inlined_bases": 0, "card_dead_definitions": 0, "card_clone_copies": 100, "card_rule_copies": 67}
+- **card** | tree=DC15 | ablate=C15 | rc=0 | wall=3s | peak_rss=224MB | {"_inlined_bases": 0, "card_dead_definitions": 0, "card_clone_copies": 100, "card_rule_copies": 67}
