@@ -1870,6 +1870,26 @@ JUSTIFIED_BODY = ("## Summary\n\nRaise.\n\n## Raise justification\n\n- Payments 
                   "- Architecture score: dS +0.4 IMPROVES\n")
 
 
+def carry_fixture(world: dict, argv: list[str]) -> "tuple[int, str] | None":
+    """A stubbed `run`'s answer to approval_carries' git reads for an approval
+    at world["carried"], a commit whose own diff the head left unchanged. None:
+    not a read of that commit's carry."""
+    a, tree = world.get("carried"), "7" * 40
+    if not a:
+        return None
+    if argv[:2] == ["git", "cat-file"] or argv[:4] == ["git", "merge-base", "--is-ancestor", a]:
+        return 0, ""
+    if argv[:3] == ["git", "merge-base", "origin/main"]:
+        return 0, "e" * 40 + "\n"
+    if argv[:2] == ["git", "merge-tree"] and a in argv:
+        return 0, tree + "\n"
+    if argv[:2] == ["git", "rev-parse"] and argv[2].endswith("^{tree}"):
+        return 0, tree + "\n"
+    if argv[:2] == ["git", "diff"] and "--no-textconv" in argv:
+        return 0, "+x\n"
+    return None
+
+
 def budget_fixture(budgets: "dict | None", argv: list[str], base: str) -> "tuple[int, str] | None":
     """A stubbed `run`'s answer to raise_hold's tree and blob reads from a
     budget world (above): the base tree is <base>, any other sha the head.
@@ -3489,12 +3509,12 @@ class Train:
         re-read at the merge moment by the caller (`land`; batch admission
         calls this too, as an early refusal that costs no proof):
 
-          1. the owner's APPROVED review sits at EXACTLY this head -- never
-             a stale approval, the review is the substitute for the human
-             the stop existed to keep in the loop; policy content that
-             moved after the review is refused as that change, since the
-             carry behaviour (a blob-identical bot commit, an automatic
-             main merge) binds a verdict, not an owner's review of content;
+          1. the owner's APPROVED review sits at this head, or at a commit
+             whose approval carries to it because the pull request's own diff
+             is unchanged (`budget_raise_gate.approval_carries`, #4546); any
+             other move is refused, and policy content that moved after the
+             review is refused as that change: the review is the substitute
+             for the human the stop existed to keep in the loop;
           2. a mandate covering policy merging is in force AT THE MERGE,
              read by budget_raise_gate's own rules (mandate_state: the
              pinned owner's grammar comment on the tracking issue, its
@@ -3529,12 +3549,12 @@ class Train:
             if code:
                 raise Stop("policy", head_pol + ": the reviews could not be read: " + why.strip()[-160:])
             reviews += [posting] if posting else []
-            ok, why = g.approval(reviews, h, mandate_fn, merge_mandate)
+            ok, why = g.approval(reviews, h, mandate_fn, merge_mandate, carries=self._carries_to(h))
             if not ok:
                 raise Stop("policy", head_pol + ": " + (self._policy_move(h, pol, reviews) or why))
             cited = {int(a or b) for r in reviews
                      if g._is_owner(r.get("user")) and r.get("state") == "APPROVED"
-                     and r.get("commit_id") == h
+                     and self._carries_to(h)(r.get("commit_id"))[0]
                      for a, b in g.MANDATE_CITE.findall(r.get("body") or "")}
             if not cited:
                 raise Stop("policy", head_pol + ": the owner's approval at this head cites no mandate "
@@ -3550,6 +3570,22 @@ class Train:
             raise Stop("policy", head_pol + f": the policy read failed "
                        f"({str(e).splitlines()[0][:160] if str(e) else type(e).__name__}); "
                        "an unread mandate grants nothing") from None
+
+    def _carries_to(self, h: str):
+        """`budget_raise_gate.approval_carries` bound to head <h>, this train's
+        git and origin/main: the one rule for an owner approval given on
+        another commit, asked by every gate below that compares one with a head.
+        origin/main is fetched first when the commit is another one: a head that
+        merged a main this clone has not seen would read as edited."""
+        def carries(commit) -> "tuple[bool, str]":
+            if commit != h:
+                self.run(["git", "fetch", "-q", "origin", "main"])
+            try:
+                return _mandate_gate().approval_carries(
+                    commit, h, "origin/main", lambda *a: self.run(["git", *a]))
+            except UnicodeDecodeError:  # `_run` decodes strictly
+                return False, "the diff could not be read as text"
+        return carries
 
     def _policy_move(self, h: str, pol: list[str], reviews: list[dict]) -> str:
         """When the approval read refused, name whether the policy CONTENT
@@ -3754,7 +3790,8 @@ class Train:
         try:
             ok, why = g.approval(self._reviews(pr, "the owner's approval"), h, self._mandate_read,
                                  lambda _r, cid, c, t: g.mandate_state(cid, c, t, now, at, "merge"),
-                                 justify=lambda: g.justified(self._body(pr), lambda: self._measured_score(g, h)))
+                                 justify=lambda: g.justified(self._body(pr), lambda: self._measured_score(g, h)),
+                                 carries=self._carries_to(h))
         except Stop:
             raise
         except Exception as e:  # fail closed: an unread approval is none
@@ -4018,9 +4055,14 @@ class Train:
             # A budget file beside the policy: whether it raises is the owner's
             # (0013, `raise_hold`), and this post must never stand in for that.
             return None, pol, "the head changes a budget file, which stays the owner's"
-        if any(g._is_owner(r.get("user")) and r.get("state") == "APPROVED" and r.get("commit_id") == h
+        if any(g._is_owner(r.get("user")) and r.get("state") == "APPROVED"
+               and (r.get("commit_id") == h
+                    or cid in {int(a or b) for a, b in g.MANDATE_CITE.findall(r.get("body") or "")}
+                    and self._carries_to(h)(r.get("commit_id"))[0])
                for r in self._reviews(pr, "the policy approval")):
-            return None, pol, ""  # the owner's approval is at the head already: never re-posted
+            # At the head already, or carried to it: never re-posted. A carried one
+            # must cite this mandate, or `policy_gate` would refuse it at the merge.
+            return None, pol, ""
         own = [r for r in self._reviews(pr, "the policy approval")
                if g._is_owner(r.get("user")) and not g.AGENT_DECLARED.search(r.get("body") or "")
                and r.get("state") in ("APPROVED", "CHANGES_REQUESTED", "DISMISSED")]
@@ -4044,8 +4086,8 @@ class Train:
 
     def policy_approve(self, pr: int, h: str, item: dict, files: list[str]) -> None:
         """Step 5's approval, posted (R10-TRAIN-UPGRADE, triage P84): a head
-        changing policy paths lands only on the owner's APPROVED review at
-        exactly that head citing a mandate in force (`policy_gate`), and before
+        changing policy paths lands only on the owner's APPROVED review at that
+        head, or carried to it, citing a mandate in force (`policy_gate`), and before
         this nothing in the train posted one -- so a policy head left the train
         for a hand-run merge loop. Under a --mandate naming one comment id that
         `mandate_state` reads in force NOW for policy merging, with no owner
@@ -6047,7 +6089,8 @@ class Train:
             pol = self.policy_paths(files)
             if pol and not self.mandate_id():
                 g = _mandate_gate()
-                if not any(g._is_owner(r.get("user")) and r.get("state") == "APPROVED" and r.get("commit_id") == h
+                if not any(g._is_owner(r.get("user")) and r.get("state") == "APPROVED"
+                           and self._carries_to(h)(r.get("commit_id"))[0]
                            for r in self._reviews(pr, "the policy admission")):
                     return (f"policy: {', '.join(pol)} changed, with no owner approval at {h[:12]} and no "
                             "--mandate id to post one under")
@@ -6465,6 +6508,9 @@ def _self_test() -> int:
                 h = world["heads"].pop(0) if len(world["heads"]) > 1 else world["heads"][0]
                 world["_last_head"] = h
                 return 0, h
+            got = carry_fixture(world, argv)
+            if got is not None:
+                return got
             if "merge-base --is-ancestor" in a:
                 return (0 if world["contains"].pop(0) else 1) if world["contains"] else 0, ""
             if "remerge_main.sh" in a:
@@ -7171,6 +7217,25 @@ def _self_test() -> int:
     check("an approval not at this exact head is refused as that, when the policy blobs did not move",
           rc == 1 and "policy:" in lines[-1] and "not this head" in lines[-1]
           and not merged(calls) and no_app())
+    C = "f" * 40
+    rc, lines, calls = go({**POL, "reviews": [owner_review(C, NOW)], "mandate": mandate(NOW), "carried": C})
+    check("policy_gate: an approval at another commit whose own diff is unchanged carries, and lands",
+          rc == 0 and merged(calls))
+    import types
+    asked: list = []
+
+    def reads(argv):
+        asked.append(argv[1:3])
+        if argv[1] == "diff":
+            raise UnicodeDecodeError("utf-8", b"\xff", 0, 1, "invalid start byte")
+        return carry_fixture({"carried": C}, argv) or (0, "")
+    ask = Train._carries_to(types.SimpleNamespace(run=reads), "d" * 40)
+    check("_carries_to: origin/main is fetched before a read, and a diff that is not text carries nothing",
+          ask(C) == (False, "the diff could not be read as text") and asked[0] == ["fetch", "-q"]
+          and ["diff", "--no-ext-diff"] in asked)
+    asked.clear()
+    check("_carries_to: an approval at the head carries and reads nothing",
+          ask("d" * 40)[0] is True and asked == [])
     # STEP 5'S APPROVAL, POSTED (R10-TRAIN-UPGRADE, triage P84): under a --mandate
     # naming one comment id in force for policy merging, a policy head with no
     # owner approval at it gets one, citing that id; policy_gate, unchanged,
@@ -7213,6 +7278,15 @@ def _self_test() -> int:
                           mandate=str(MID))
     check("policy post: an owner approval already at the head is not re-posted, and it lands",
           rc == 0 and merged(calls) and posts(calls) == 0)
+    for label, over, want in (
+            ("a carried approval citing this mandate is not re-posted", {"carried": "f" * 40}, 0),
+            ("one that does not carry is re-posted", {}, 1),
+            ("a carried one citing another mandate is re-posted", {"carried": "f" * 40, "cite": MID + 7}, 1)):
+        prior = owner_review("f" * 40, NOW)
+        prior["body"] = prior["body"].replace(str(MID), str(over.get("cite", MID)))
+        rc, lines, calls = go({**POL, "reviews": [prior], "mandate": mandate(NOW), "post_user": OWNER, **over},
+                              mandate=str(MID))
+        check(f"policy_approval_due: {label}", posts(calls) == want and (want == 1 or rc == 0 and merged(calls)))
     rc, lines, calls = go({"reviews": [], "mandate": mandate(NOW), "post_user": OWNER}, mandate=str(MID))
     check("policy post: a head changing no policy path posts nothing (the app approval path, as today)",
           rc == 0 and merged(calls) and posts(calls) == 0)
@@ -7516,6 +7590,13 @@ def _self_test() -> int:
     check("a planted raise with a healthy body under the mandate in force lands as the owner's, "
           "nothing re-posted", rc == 0 and merged(calls) and not approved(calls)
           and any("approved (owner)" in ln for ln in lines))
+    for carried in ("f" * 40, None):
+        rc, lines, calls = go(dict(PLANT, reviews=[dict(owner_review("f" * 40, NOW), id=RID)], carried=carried,
+                                   mandate=mandate(NOW), pr_body=JUST), mandate=CB)
+        check("raise_hold: a raise approved at another commit lands when the approval carries, nothing re-posted"
+              if carried else "raise_hold: and stops as not this head when it does not carry",
+              rc == 0 and merged(calls) and not approved(calls) if carried
+              else rc == 1 and "not this head" in lines[-1] and not merged(calls))
     rc, lines, calls = go(dict(PLANT, reviews=[], mandate=mandate(NOW), pr_body=JUST), mandate=CB)
     check("a planted raise with no owner review stops, and the Stop carries the gate's why",
           rc == 1 and not merged(calls) and "a raise is the owner's" in lines[-1]
@@ -13477,9 +13558,11 @@ def _add_self_test(check) -> None:
     def stub(w: dict):
         def run(argv, cwd=ROOT, stdin=None):
             a = " ".join(argv)
-            got = budget_fixture(w.get("budgets"), argv, B)
+            got = carry_fixture(w, argv) or budget_fixture(w.get("budgets"), argv, B)
             if got is not None:
                 return got
+            if argv[:2] == ["git", "merge-tree"]:  # an approval at a commit not `carried` carries nothing
+                return 1, ""
             if "isDraft" in argv:
                 return 0, "true" if w.get("is_draft") else "false"
             if argv[:2] == ["git", "ls-remote"]:  # verdict/<pr>'s confirmed tip
@@ -13567,6 +13650,11 @@ def _add_self_test(check) -> None:
           admit(files=["CLAUDE.md", f"{ROW_DIR}/7.md"],
                 reviews=[{"user": owner, "state": "APPROVED", "commit_id": H, "body": "ok"}]) is None
           and admit(mandate=str(MID), files=["CLAUDE.md", f"{ROW_DIR}/7.md"]) is None)
+    moved = dict(files=["CLAUDE.md", f"{ROW_DIR}/7.md"],
+                 reviews=[{"user": owner, "state": "APPROVED", "commit_id": V, "body": "ok"}])
+    check("admit_add: a policy head whose owner approval carries from another commit is admitted; "
+          "one that does not is refused as `policy`",
+          admit(carried=V, **moved) is None and (admit(**moved) or "").startswith("policy: CLAUDE.md changed"))
 
     tmp = tempfile.TemporaryDirectory()
     sleepers: list = []

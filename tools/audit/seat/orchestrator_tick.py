@@ -1464,10 +1464,16 @@ class Tick:
                           flag=True)
                 continue
             last = mine[-1]
-            if last["commit_id"] != head:
+            try:  # the gates' one rule for a review on another commit
+                g = _module("budget_raise_gate_tick", "tools/policy/budget_raise_gate.py")
+                ok, why = g.approval_carries(last["commit_id"], head, "origin/main",
+                                             lambda *a: self.git(list(a)))
+            except Exception as e:  # fail closed: an unread carry is none
+                ok, why = False, f"the carry could not be read ({type(e).__name__})"
+            if not ok:
                 self.line(S, f"#{n}: stale {OWNER} review (at "
                              f"{last['commit_id'][:12]}, head {head[:12]}) -- "
-                             "re-point the owner review at the head", flag=True)
+                             f"re-point the owner review at the head: {why}", flag=True)
             live = getattr(self, "_mandate_live", None)
             m = MANDATE_CITE.search(last.get("body") or "")
             if live and m and int(m.group(1)) != int(live):
@@ -4117,6 +4123,42 @@ def self_test() -> int:
                 (f"stale owner review {'flagged' if want else 'not flagged'}",
                  any("owner review" in x["text"] or "tvofi review" in x["text"]
                      for x in t.findings) == want),
+            ])
+            total, failed = total + a, failed + f
+
+        # ---- an owner review on another commit whose diff is unchanged ----
+        def carried_git(tree):
+            base = git_factory(files="tools/audit/seat/x.py",
+                               show={"origin/main:" + CODEOWNERS: "/tools/ @tvofi\n"})
+
+            def git(argv):
+                if argv[:1] == ["cat-file"] or argv[:2] == ["merge-base", "--is-ancestor"]:
+                    return 0, ""
+                if argv[:1] == ["merge-tree"]:
+                    return 0, V + "\n"
+                if argv[:1] == ["rev-parse"]:
+                    return 0, tree + "\n"
+                return base(argv)
+            return git
+
+        def raising_git(argv):
+            if argv[:1] == ["show"]:
+                return carried_git(V)(argv)
+            raise OSError("no git")
+
+        for label, git, want in (("a carrying approval", carried_git(V), False),
+                                 ("a moved tree", carried_git(H1), True),
+                                 ("a raising git", raising_git, True)):
+            t = tick(prs=[pr_obj(50, H1)], runs_at={H1: [run_obj("tests")]},
+                     reviews={50: rv_old})
+            t.checkout = str(version)
+            t._files = {50: ["tools/audit/seat/x.py"]}
+            t.git = git
+            t.owner_reviews("PRS", [{"number": 50, "headRefOid": H1,
+                                     "createdAt": iso(NOW)}])
+            a, f = check("owner review carry", [
+                (f"{label}: stale {'flagged' if want else 'not flagged'}",
+                 any("stale" in x["text"] for x in t.findings) == want),
             ])
             total, failed = total + a, failed + f
 
