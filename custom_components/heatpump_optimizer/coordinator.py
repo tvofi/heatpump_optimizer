@@ -4172,6 +4172,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         ctx = getattr(self, "_ctx", self)
         params = ctx._thermal_params
         tank = ctx._current_state.dhw_temperature
+        if self._dhw_temperature is None:
+            tank = tank_memory.measured(self, 0, tank)
         if not params.dhw_enabled or tank is None:
             return {}
         inlet = params.dhw_inlet_reference
@@ -7054,7 +7056,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         )
         return {
             "dhw_enabled": params.dhw_enabled,
-            "dhw_temperature": tank_memory.measured(self, 0, self._dhw_temperature or ctx._current_state.dhw_temperature),
+            "dhw_temperature": tank_memory.measured(self, 0, ctx._current_state.dhw_temperature) if self._dhw_temperature is None else self._dhw_temperature,
             "dhw_setpoint": params.dhw_setpoint,
             "dhw_min_temperature": params.dhw_min_temp,
             "dhw_usage_profile": self._dhw_learner.hourly_profile,
