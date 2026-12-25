@@ -92,3 +92,5 @@
 05:39:37 KILLED custom_components/heatpump_optimizer/zone_solver.py:187 RETURN_DEL by tests/typing_ruler.py (17s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 05:39:47 KILLED custom_components/heatpump_optimizer/zone_solver.py:421 RETURN_DEL by tests/typing_ruler.py (19s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 05:39:53 KILLED custom_components/heatpump_optimizer/zone_solver.py:461 RETURN_DEL by tests/typing_ruler.py (19s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+05:40:37 harmless comment under tests/config_flow_steps.py: LIVES 32s
+05:40:37 KILLED custom_components/heatpump_optimizer/comfort_band.py:121 BOOLOP by tests/config_flow_steps.py (28s): clearing solar_radiation_entity sticks once the manager validates the post; the same clear without the schema call clears solar_radiation_entity (the old path);
