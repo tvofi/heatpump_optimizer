@@ -374,13 +374,6 @@ def setback_floor_c(opt_config: _SetbackConfig, state: AwayState | None) -> floa
     return None if target is None else min(opt_config.min_temp, target)
 
 
-def floor_drop_c(opt_config: _SetbackConfig, state: AwayState | None) -> float | None:
-    """How far the setback lowers the configured floor, °C; None when no
-    setback is in force."""
-    floor = setback_floor_c(opt_config, state)
-    return None if floor is None else opt_config.min_temp - floor
-
-
 def _setback_fields(opt_config: _SetbackConfig, state: AwayState | None) -> dict[str, float]:
     """``solve_bands``' comfort fields before any widening: the configured ones, set back while away."""
     config = {
