@@ -1,0 +1,23 @@
+ARM no_beside
+  winter_single_dhw+part3                moved 4/4 obj% -0.20 [-0.29 -0.04] energy+end% -0.18 [-0.28 -0.01] gapK 0.62->1.11 dhwKh 0.257->1.430 roomKh 0.000->0.000
+  winter_single_dhw+part3legs            moved 4/4 obj% -1.60 [-1.69 -1.54] energy+end% -1.41 [-1.43 -1.38] gapK 0.00->2.94 dhwKh 0.000->4.829 roomKh 0.000->0.000
+  winter_two_zone_dhw+part3              moved 4/4 obj% -1.38 [-1.56 -1.16] energy+end% -1.41 [-1.57 -1.17] gapK 0.42->2.51 dhwKh 0.043->5.912 roomKh 0.000->0.000
+  winter_two_zone_dhw+part3legs          moved 4/4 obj% -3.61 [-3.95 -3.10] energy+end% -3.70 [-4.43 -2.80] gapK 0.00->5.06 dhwKh 0.000->13.623 roomKh 0.000->0.000
+  shoulder_two_zone+part3                moved 1/4 obj% -0.11 [-0.45 +0.00] energy+end% -0.09 [-0.37 +0.00] gapK 0.85->0.85 dhwKh 0.168->0.171 roomKh 0.000->0.000
+  shoulder_two_zone+part3legs            moved 3/4 obj% +5.03 [-0.50 +20.13] energy+end% +2.44 [-0.44 +9.80] gapK 0.45->1.06 dhwKh 0.076->0.218 roomKh 0.000->0.000
+  extreme_prices+part3                   moved 4/4 obj% -0.32 [-0.36 -0.26] energy+end% -0.35 [-0.39 -0.29] gapK 0.42->0.94 dhwKh 0.145->0.787 roomKh 0.220->0.220
+  extreme_prices+part3legs               moved 4/4 obj% -1.39 [-1.63 -1.26] energy+end% -1.45 [-1.70 -1.30] gapK 0.26->2.38 dhwKh 0.021->2.961 roomKh 0.227->0.225
+  rows 8 mean of rows obj% -0.450 median -0.851
+ARM no_shared_replan
+  winter_single_dhw+part3legs            moved 4/4 obj% -1.60 [-1.69 -1.54] energy+end% -1.41 [-1.43 -1.38] gapK 0.00->2.94 dhwKh 0.000->4.829 roomKh 0.000->0.000
+  winter_two_zone_dhw+part3legs          moved 2/4 obj% -1.63 [-3.41 +0.00] energy+end% -1.45 [-3.00 +0.00] gapK 0.00->5.28 dhwKh 0.000->7.088 roomKh 0.000->0.000
+  shoulder_two_zone+part3                moved 1/4 obj% -0.11 [-0.45 +0.00] energy+end% -0.09 [-0.37 +0.00] gapK 0.85->0.85 dhwKh 0.168->0.171 roomKh 0.000->0.000
+  shoulder_two_zone+part3legs            moved 3/4 obj% +0.17 [-0.43 +0.62] energy+end% +0.01 [-0.56 +0.40] gapK 0.45->1.42 dhwKh 0.076->0.356 roomKh 0.000->0.000
+  extreme_prices+part3legs               moved 4/4 obj% -1.45 [-1.63 -1.26] energy+end% -1.51 [-1.70 -1.36] gapK 0.26->2.38 dhwKh 0.021->3.164 roomKh 0.227->0.225
+  rows 8 mean of rows obj% -0.578 median -0.056
+ARM null
+  rows 8 mean of rows obj% +0.000 median +0.000
+ARM rank_at_walk
+  shoulder_two_zone+part3                moved 4/4 obj% +20.09 [+19.63 +20.30] energy+end% +9.28 [+8.95 +9.42] gapK 0.85->0.73 dhwKh 0.168->0.120 roomKh 0.000->0.000
+  shoulder_two_zone+part3legs            moved 2/4 obj% +10.02 [+0.00 +20.13] energy+end% +4.96 [+0.00 +10.03] gapK 0.45->0.45 dhwKh 0.076->0.075 roomKh 0.000->0.000
+  rows 8 mean of rows obj% +3.764 median +0.000

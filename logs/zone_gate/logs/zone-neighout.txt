@@ -1,0 +1,14 @@
+RESULT base ratio_err=0.006 level_err=0.002 pred_rmse_k=0.011 samples=671/515/515
+  SPREAD base ratio_err=0.001 level_err=0.003 pred_rmse_k=0.004 ratios_seed1=(1.0, 1.39, 0.7) scale_seed1=1.153 unlearned_ratio_err=0.350 unlearned_level_err=0.158 unlearned_pred_rmse_k=0.778
+RESULT one_never_calls_part ratio_err=0.008 level_err=0.002 pred_rmse_k=0.012 samples=671/515/515
+  SPREAD one_never_calls_part ratio_err=0.003 level_err=0.003 pred_rmse_k=0.003 ratios_seed1=(1.0, 1.38, 0.7) scale_seed1=1.155 unlearned_ratio_err=0.350 unlearned_level_err=0.158 unlearned_pred_rmse_k=0.771
+RESULT throttling_valve ratio_err=0.034 level_err=0.214 pred_rmse_k=0.486 samples=631/476/476
+  SPREAD throttling_valve ratio_err=0.001 level_err=0.014 pred_rmse_k=0.032 ratios_seed1=(1.0, 1.42, 0.74) scale_seed1=1.357 unlearned_ratio_err=0.350 unlearned_level_err=0.158 unlearned_pred_rmse_k=0.637
+RESULT sensor_g2_half ratio_err=0.006 level_err=0.002 pred_rmse_k=0.013 samples=671/231/515
+  SPREAD sensor_g2_half ratio_err=0.007 level_err=0.003 pred_rmse_k=0.016 ratios_seed1=(1.0, 1.39, 0.71) scale_seed1=1.148 unlearned_ratio_err=0.350 unlearned_level_err=0.158 unlearned_pred_rmse_k=0.778
+RESULT power_meter_half ratio_err=0.012 level_err=0.001 pred_rmse_k=0.016 samples=335/252/252
+  SPREAD power_meter_half ratio_err=0.008 level_err=0.002 pred_rmse_k=0.005 ratios_seed1=(1.0, 1.38, 0.69) scale_seed1=1.162 unlearned_ratio_err=0.350 unlearned_level_err=0.158 unlearned_pred_rmse_k=0.778
+RESULT two_call_together ratio_err=0.350 level_err=0.044 pred_rmse_k=0.755 samples=671/0/0
+  SPREAD two_call_together ratio_err=0.000 level_err=0.002 pred_rmse_k=0.000 ratios_seed1=(1.0, 1.0, 1.0) scale_seed1=1.135 unlearned_ratio_err=0.350 unlearned_level_err=0.158 unlearned_pred_rmse_k=0.802
+RESULT null_all_1 ratio_err=0.003 level_err=0.002 pred_rmse_k=0.008 samples=671/515/515
+  SPREAD null_all_1 ratio_err=0.004 level_err=0.001 pred_rmse_k=0.004 ratios_seed1=(1.0, 1.0, 1.0) scale_seed1=1.147 unlearned_ratio_err=0.000 unlearned_level_err=0.130 unlearned_pred_rmse_k=0.329

@@ -1,0 +1,13 @@
+whole-minute, 15 min: comparisons=18000 >1e-9=0 mean=5.14e-17 max=0.000000 worst=(2, '2026-03-28T23:17:00+01:00', '2026-03-28T23:32:00+01:00', 0.13333333333333997, 0.13333333333333333)
+whole-minute, 1-180 min: comparisons=18000 >1e-9=0 mean=1.07e-16 max=0.000000 worst=(1, '2026-10-24T23:52:00+02:00', '2026-10-24T23:53:00+02:00', 0.9999999999999432, 1.0)
+second-level, 15 min: comparisons=18000 >1e-9=527 mean=9.33e-04 max=0.065556 worst=(4, '2026-10-25T02:49:59+02:00', '2026-10-25T02:04:59+01:00', 0.6677777777777759, 0.7333333333333333)
+second-level, 1-10800 s: comparisons=18000 >1e-9=2477 mean=5.62e-04 max=0.105072 worst=(3, '2026-03-29T01:57:03+01:00', '2026-03-29T03:00:30+02:00', 0.8550724637681113, 0.75)
+12:07:23-12:22:23 vs 12:15 edge: coverage 0.49222222222222456 stepped 0.4666666666666667
+[2 rules] one rule call 15 min: coverage 11.2 us, stepped 17.8 us
+[2 rules] interval_fee 15 min: prod 29.8 us, stepped 28.9 us
+[2 rules] fee_vector 96 steps: prod 2.74 ms, stepped 2.58 ms, max diff 0.0e+00
+[2 rules] fee_vector 192 steps: prod 5.67 ms, stepped 7.15 ms, max diff 0.0e+00
+[9 rules] one rule call 15 min: coverage 20.9 us, stepped 35.5 us
+[9 rules] interval_fee 15 min: prod 82.8 us, stepped 50.5 us
+[9 rules] fee_vector 96 steps: prod 8.07 ms, stepped 3.46 ms, max diff 1.6e-15
+[9 rules] fee_vector 192 steps: prod 15.61 ms, stepped 9.57 ms, max diff 1.6e-15

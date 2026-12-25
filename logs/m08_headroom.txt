@@ -1,0 +1,193 @@
+extreme_prices+part3               n=6 obj% mean +0.12 [+0.08 +0.18] penalised 0->0 worst gap K 0.42->0.44 Kh 0.145->0.135 min 42.45->42.50
+extreme_prices+part3_0.15          n=6 obj% mean -0.16 [-0.89 +0.21] penalised 0->0 worst gap K 0.47->0.44 Kh 0.171->0.161 min 42.35->42.43
+extreme_prices+part3_0.15legs      n=6 obj% mean -0.32 [-0.90 +0.04] penalised 0->5 worst gap K 0.35->0.35 Kh 0.045->0.078 min 42.30->42.70
+extreme_prices+part3_0.45          n=6 obj% mean +0.31 [-0.13 +0.53] penalised 6->0 worst gap K 0.43->0.46 Kh 0.193->0.127 min 42.18->42.34
+extreme_prices+part3_0.45legs      n=6 obj% mean +0.12 [+0.00 +0.20] penalised 4->1 worst gap K 0.46->0.74 Kh 0.125->0.107 min 42.78->43.72
+extreme_prices+part3legs           n=6 obj% mean +0.07 [-0.23 +0.23] penalised 0->0 worst gap K 0.26->0.30 Kh 0.020->0.038 min 43.49->43.36
+shoulder_two_zone+part3            n=6 obj% mean +0.00 [+0.00 +0.00] penalised 4->4 worst gap K 0.85->0.85 Kh 0.152->0.152 min 41.90->41.90
+shoulder_two_zone+part3_0.15       n=6 obj% mean +0.00 [+0.00 +0.00] penalised 4->4 worst gap K 0.73->0.73 Kh 0.121->0.121 min 41.92->41.92
+shoulder_two_zone+part3_0.15legs   n=6 obj% mean +0.00 [+0.00 +0.00] penalised 3->3 worst gap K 0.55->0.55 Kh 0.086->0.086 min 42.15->42.15
+shoulder_two_zone+part3_0.45       n=6 obj% mean +0.09 [+0.00 +0.54] penalised 5->5 worst gap K 0.79->0.79 Kh 0.180->0.180 min 41.94->41.94
+shoulder_two_zone+part3_0.45legs   n=6 obj% mean +0.00 [+0.00 +0.00] penalised 0->0 worst gap K 0.36->0.36 Kh 0.035->0.035 min 42.40->42.40
+shoulder_two_zone+part3legs        n=6 obj% mean +0.00 [+0.00 +0.00] penalised 0->0 worst gap K 0.45->0.45 Kh 0.064->0.064 min 42.32->42.32
+winter_single_dhw+part3            n=6 obj% mean +0.41 [-0.07 +0.61] penalised 6->0 worst gap K 0.62->0.61 Kh 0.257->0.053 min 42.35->43.06
+winter_single_dhw+part3_0.15       n=6 obj% mean +0.07 [-0.09 +0.49] penalised 4->3 worst gap K 0.66->0.62 Kh 0.145->0.124 min 42.90->43.11
+winter_single_dhw+part3_0.15legs   n=6 obj% mean -0.13 [-0.40 +0.09] penalised 0->1 worst gap K 0.00->0.30 Kh 0.000->0.027 min 43.00->42.52
+winter_single_dhw+part3_0.45       n=6 obj% mean +0.33 [+0.09 +0.49] penalised 6->0 worst gap K 0.45->0.56 Kh 0.214->0.113 min 44.61->42.96
+winter_single_dhw+part3_0.45legs   n=6 obj% mean +0.04 [-0.09 +0.14] penalised 5->3 worst gap K 0.58->0.44 Kh 0.172->0.128 min 42.97->42.76
+winter_single_dhw+part3legs        n=6 obj% mean +0.01 [-0.07 +0.08] penalised 0->0 worst gap K 0.00->0.00 Kh 0.000->0.000 min 43.41->43.37
+winter_two_zone_dhw+part3          n=6 obj% mean +0.04 [-0.13 +0.19] penalised 0->0 worst gap K 0.42->0.63 Kh 0.051->0.114 min 43.16->43.17
+winter_two_zone_dhw+part3_0.15     n=6 obj% mean -0.18 [-0.46 +0.00] penalised 0->0 worst gap K 0.32->0.32 Kh 0.094->0.100 min 43.18->43.18
+winter_two_zone_dhw+part3_0.15legs n=6 obj% mean +0.12 [+0.00 +0.47] penalised 0->0 worst gap K 0.12->0.03 Kh 0.011->0.001 min 42.31->42.78
+winter_two_zone_dhw+part3_0.45     n=6 obj% mean +0.73 [+0.51 +0.93] penalised 6->0 worst gap K 0.42->0.42 Kh 0.207->0.077 min 44.37->42.24
+winter_two_zone_dhw+part3_0.45legs n=6 obj% mean -0.33 [-0.57 -0.10] penalised 6->3 worst gap K 0.42->0.44 Kh 0.110->0.053 min 43.07->43.09
+winter_two_zone_dhw+part3legs      n=6 obj% mean -0.03 [-0.26 +0.32] penalised 0->0 worst gap K 0.00->0.00 Kh 0.000->0.000 min 43.19->42.61
+
+extreme_prices+part3               j0 obj    135.82->   136.07  +0.18% | penalty      0.0->     0.0 | worst gap K 0.418->0.432 | Kh 0.14->0.13 | min 42.45->42.53 null_same=True moved=True
+extreme_prices+part3               j1 obj    135.90->   136.05  +0.11% | penalty      0.0->     0.0 | worst gap K 0.418->0.438 | Kh 0.15->0.14 | min 42.45->42.52 null_same=True moved=True
+extreme_prices+part3               j2 obj    135.87->   135.98  +0.08% | penalty      0.0->     0.0 | worst gap K 0.418->0.435 | Kh 0.15->0.14 | min 42.45->42.50 null_same=True moved=True
+extreme_prices+part3               j3 obj    135.88->   136.05  +0.12% | penalty      0.0->     0.0 | worst gap K 0.418->0.422 | Kh 0.14->0.13 | min 42.48->42.51 null_same=True moved=True
+extreme_prices+part3               j4 obj    135.83->   135.97  +0.11% | penalty      0.0->     0.0 | worst gap K 0.418->0.431 | Kh 0.14->0.13 | min 42.45->42.53 null_same=True moved=True
+extreme_prices+part3               j5 obj    135.81->   136.01  +0.14% | penalty      0.0->     0.0 | worst gap K 0.418->0.436 | Kh 0.15->0.14 | min 42.45->42.54 null_same=True moved=True
+extreme_prices+part3_0.15          j0 obj    114.34->   114.31  -0.03% | penalty      0.0->     0.0 | worst gap K 0.436->0.437 | Kh 0.16->0.16 | min 42.43->42.43 null_same=True moved=True
+extreme_prices+part3_0.15          j1 obj    114.45->   114.31  -0.12% | penalty      0.0->     0.0 | worst gap K 0.430->0.431 | Kh 0.16->0.16 | min 42.50->42.43 null_same=True moved=True
+extreme_prices+part3_0.15          j2 obj    114.09->   114.33  +0.21% | penalty      0.0->     0.0 | worst gap K 0.475->0.430 | Kh 0.22->0.16 | min 42.48->42.43 null_same=True moved=True
+extreme_prices+part3_0.15          j3 obj    114.32->   114.28  -0.03% | penalty      0.0->     0.0 | worst gap K 0.437->0.437 | Kh 0.16->0.16 | min 42.43->42.43 null_same=True moved=True
+extreme_prices+part3_0.15          j4 obj    115.32->   114.29  -0.89% | penalty      0.0->     0.0 | worst gap K 0.418->0.429 | Kh 0.14->0.16 | min 42.35->42.44 null_same=True moved=True
+extreme_prices+part3_0.15          j5 obj    114.33->   114.24  -0.08% | penalty      0.0->     0.0 | worst gap K 0.418->0.429 | Kh 0.17->0.16 | min 42.58->42.44 null_same=True moved=True
+extreme_prices+part3_0.15legs      j0 obj    116.80->   115.81  -0.85% | penalty      0.0->   603.8 | worst gap K 0.261->0.295 | Kh 0.07->0.07 | min 43.17->42.72 null_same=True moved=True
+extreme_prices+part3_0.15legs      j1 obj    115.61->   115.61  +0.00% | penalty      0.0->     0.0 | worst gap K 0.353->0.353 | Kh 0.09->0.09 | min 42.79->42.79 null_same=True moved=False
+extreme_prices+part3_0.15legs      j2 obj    116.28->   116.25  -0.03% | penalty      0.0->   534.4 | worst gap K 0.239->0.295 | Kh 0.06->0.07 | min 43.19->42.72 null_same=True moved=True
+extreme_prices+part3_0.15legs      j3 obj    116.06->   116.10  +0.04% | penalty      0.0->  1466.7 | worst gap K 0.000->0.311 | Kh 0.00->0.08 | min 42.70->42.70 null_same=True moved=True
+extreme_prices+part3_0.15legs      j4 obj    116.83->   115.78  -0.90% | penalty      0.0->   604.9 | worst gap K 0.239->0.295 | Kh 0.06->0.07 | min 43.20->42.72 null_same=True moved=True
+extreme_prices+part3_0.15legs      j5 obj    116.22->   116.01  -0.18% | penalty      0.0->  1466.4 | worst gap K 0.000->0.311 | Kh 0.00->0.08 | min 42.30->42.70 null_same=True moved=True
+extreme_prices+part3_0.45          j0 obj    161.73->   162.59  +0.53% | penalty   3512.2->     0.0 | worst gap K 0.430->0.445 | Kh 0.21->0.14 | min 42.22->42.57 null_same=True moved=True
+extreme_prices+part3_0.45          j1 obj    162.44->   162.23  -0.13% | penalty   3515.9->     0.0 | worst gap K 0.430->0.374 | Kh 0.21->0.12 | min 42.22->42.58 null_same=True moved=True
+extreme_prices+part3_0.45          j2 obj    161.84->   162.39  +0.34% | penalty   3517.6->     0.0 | worst gap K 0.418->0.434 | Kh 0.15->0.14 | min 42.18->42.51 null_same=True moved=True
+extreme_prices+part3_0.45          j3 obj    161.66->   162.44  +0.48% | penalty   3517.1->     0.0 | worst gap K 0.433->0.460 | Kh 0.21->0.12 | min 42.18->42.34 null_same=True moved=True
+extreme_prices+part3_0.45          j4 obj    162.13->   162.58  +0.28% | penalty   3518.5->     0.0 | worst gap K 0.418->0.435 | Kh 0.16->0.13 | min 42.22->42.57 null_same=True moved=True
+extreme_prices+part3_0.45          j5 obj    161.90->   162.52  +0.38% | penalty   3516.3->     0.0 | worst gap K 0.431->0.381 | Kh 0.21->0.11 | min 42.23->42.60 null_same=True moved=True
+extreme_prices+part3_0.45legs      j0 obj    162.60->   162.85  +0.15% | penalty      0.0->     0.0 | worst gap K 0.422->0.740 | Kh 0.11->0.19 | min 42.78->43.72 null_same=True moved=True
+extreme_prices+part3_0.45legs      j1 obj    162.86->   162.86  +0.00% | penalty    827.7->   827.7 | worst gap K 0.396->0.396 | Kh 0.12->0.12 | min 44.17->44.17 null_same=True moved=False
+extreme_prices+part3_0.45legs      j2 obj    162.51->   162.82  +0.20% | penalty   3683.9->     0.0 | worst gap K 0.459->0.417 | Kh 0.22->0.12 | min 43.75->43.98 null_same=True moved=True
+extreme_prices+part3_0.45legs      j3 obj    162.55->   162.86  +0.19% | penalty   3683.3->     0.0 | worst gap K 0.438->0.380 | Kh 0.15->0.09 | min 43.45->44.59 null_same=True moved=True
+extreme_prices+part3_0.45legs      j4 obj    162.80->   162.98  +0.11% | penalty      0.0->     0.0 | worst gap K 0.010->0.000 | Kh 0.00->0.00 | min 43.37->43.86 null_same=True moved=True
+extreme_prices+part3_0.45legs      j5 obj    162.81->   162.93  +0.07% | penalty   1678.4->     0.0 | worst gap K 0.385->0.423 | Kh 0.15->0.11 | min 43.94->44.79 null_same=True moved=True
+extreme_prices+part3legs           j0 obj    137.20->   137.34  +0.10% | penalty      0.0->     0.0 | worst gap K 0.000->0.162 | Kh 0.00->0.04 | min 43.71->43.61 null_same=True moved=True
+extreme_prices+part3legs           j1 obj    137.11->   137.34  +0.17% | penalty      0.0->     0.0 | worst gap K 0.000->0.128 | Kh 0.00->0.03 | min 43.97->43.36 null_same=True moved=True
+extreme_prices+part3legs           j2 obj    137.40->   137.09  -0.23% | penalty      0.0->     0.0 | worst gap K 0.083->0.000 | Kh 0.02->0.00 | min 43.49->44.17 null_same=True moved=True
+extreme_prices+part3legs           j3 obj    136.86->   136.95  +0.06% | penalty      0.0->     0.0 | worst gap K 0.257->0.128 | Kh 0.06->0.03 | min 43.71->44.14 null_same=True moved=True
+extreme_prices+part3legs           j4 obj    137.06->   137.37  +0.23% | penalty      0.0->     0.0 | worst gap K 0.000->0.298 | Kh 0.00->0.07 | min 43.80->43.90 null_same=True moved=True
+extreme_prices+part3legs           j5 obj    136.79->   136.91  +0.09% | penalty      0.0->     0.0 | worst gap K 0.138->0.193 | Kh 0.03->0.05 | min 43.92->44.04 null_same=True moved=True
+shoulder_two_zone+part3            j0 obj     11.48->    11.48  +0.00% | penalty      0.0->     0.0 | worst gap K 0.080->0.080 | Kh 0.03->0.03 | min 41.90->41.90 null_same=True moved=False
+shoulder_two_zone+part3            j1 obj     11.54->    11.54  +0.00% | penalty   1289.7->  1289.7 | worst gap K 0.522->0.522 | Kh 0.19->0.19 | min 43.40->43.40 null_same=True moved=False
+shoulder_two_zone+part3            j2 obj     11.48->    11.48  +0.00% | penalty   2114.9->  2114.9 | worst gap K 0.848->0.848 | Kh 0.23->0.23 | min 42.04->42.04 null_same=True moved=False
+shoulder_two_zone+part3            j3 obj     11.48->    11.48  +0.00% | penalty   1815.2->  1815.2 | worst gap K 0.767->0.767 | Kh 0.22->0.22 | min 42.11->42.11 null_same=True moved=False
+shoulder_two_zone+part3            j4 obj     11.48->    11.48  +0.00% | penalty   1597.2->  1597.2 | worst gap K 0.692->0.692 | Kh 0.20->0.20 | min 42.25->42.25 null_same=True moved=False
+shoulder_two_zone+part3            j5 obj     11.50->    11.50  +0.00% | penalty      0.0->     0.0 | worst gap K 0.080->0.080 | Kh 0.04->0.04 | min 42.30->42.30 null_same=True moved=False
+shoulder_two_zone+part3_0.15       j0 obj     11.16->    11.16  +0.00% | penalty      0.0->     0.0 | worst gap K 0.049->0.049 | Kh 0.02->0.02 | min 41.92->41.92 null_same=True moved=False
+shoulder_two_zone+part3_0.15       j1 obj     11.17->    11.17  +0.00% | penalty   1114.0->  1114.0 | worst gap K 0.522->0.522 | Kh 0.13->0.13 | min 42.29->42.29 null_same=True moved=False
+shoulder_two_zone+part3_0.15       j2 obj     11.16->    11.16  +0.00% | penalty   1864.0->  1864.0 | worst gap K 0.728->0.728 | Kh 0.18->0.18 | min 42.15->42.15 null_same=True moved=False
+shoulder_two_zone+part3_0.15       j3 obj     11.16->    11.16  +0.00% | penalty   1805.0->  1805.0 | worst gap K 0.712->0.712 | Kh 0.18->0.18 | min 42.16->42.16 null_same=True moved=True
+shoulder_two_zone+part3_0.15       j4 obj     11.16->    11.16  +0.00% | penalty   1802.1->  1802.1 | worst gap K 0.712->0.712 | Kh 0.18->0.18 | min 42.26->42.26 null_same=True moved=False
+shoulder_two_zone+part3_0.15       j5 obj     11.17->    11.17  +0.00% | penalty      0.0->     0.0 | worst gap K 0.049->0.049 | Kh 0.02->0.02 | min 42.23->42.23 null_same=True moved=False
+shoulder_two_zone+part3_0.15legs   j0 obj     11.70->    11.70  +0.00% | penalty      0.0->     0.0 | worst gap K 0.022->0.022 | Kh 0.01->0.01 | min 42.63->42.63 null_same=True moved=False
+shoulder_two_zone+part3_0.15legs   j1 obj     11.58->    11.58  +0.00% | penalty      0.0->     0.0 | worst gap K 0.380->0.380 | Kh 0.10->0.10 | min 42.28->42.28 null_same=True moved=False
+shoulder_two_zone+part3_0.15legs   j2 obj     11.56->    11.56  +0.00% | penalty    696.5->   696.5 | worst gap K 0.548->0.548 | Kh 0.14->0.14 | min 42.17->42.17 null_same=True moved=False
+shoulder_two_zone+part3_0.15legs   j3 obj     11.55->    11.55  +0.00% | penalty    860.2->   860.2 | worst gap K 0.533->0.533 | Kh 0.13->0.13 | min 42.19->42.19 null_same=True moved=False
+shoulder_two_zone+part3_0.15legs   j4 obj     11.55->    11.55  +0.00% | penalty    818.0->   818.0 | worst gap K 0.526->0.526 | Kh 0.13->0.13 | min 42.15->42.15 null_same=True moved=False
+shoulder_two_zone+part3_0.15legs   j5 obj     11.70->    11.70  +0.00% | penalty      0.0->     0.0 | worst gap K 0.022->0.022 | Kh 0.01->0.01 | min 42.61->42.61 null_same=True moved=False
+shoulder_two_zone+part3_0.45       j0 obj     11.99->    11.99  +0.00% | penalty      0.0->     0.0 | worst gap K 0.102->0.102 | Kh 0.05->0.05 | min 41.94->41.94 null_same=True moved=False
+shoulder_two_zone+part3_0.45       j1 obj     12.27->    12.34  +0.54% | penalty   1573.3->  1573.3 | worst gap K 0.522->0.522 | Kh 0.23->0.23 | min 43.24->43.24 null_same=True moved=True
+shoulder_two_zone+part3_0.45       j2 obj     11.99->    11.99  +0.00% | penalty   2209.1->  2209.1 | worst gap K 0.787->0.787 | Kh 0.25->0.25 | min 42.31->42.31 null_same=True moved=False
+shoulder_two_zone+part3_0.45       j3 obj     11.98->    11.98  +0.00% | penalty   2082.0->  2082.0 | worst gap K 0.784->0.784 | Kh 0.24->0.24 | min 42.15->42.15 null_same=True moved=False
+shoulder_two_zone+part3_0.45       j4 obj     12.00->    12.00  +0.00% | penalty   1662.1->  1662.1 | worst gap K 0.728->0.728 | Kh 0.25->0.25 | min 42.29->42.29 null_same=True moved=False
+shoulder_two_zone+part3_0.45       j5 obj     11.98->    11.98  +0.00% | penalty    387.8->   387.8 | worst gap K 0.210->0.210 | Kh 0.05->0.05 | min 42.03->42.03 null_same=True moved=False
+shoulder_two_zone+part3_0.45legs   j0 obj     11.95->    11.95  +0.00% | penalty      0.0->     0.0 | worst gap K 0.022->0.022 | Kh 0.01->0.01 | min 42.70->42.70 null_same=True moved=False
+shoulder_two_zone+part3_0.45legs   j1 obj     11.87->    11.87  +0.00% | penalty      0.0->     0.0 | worst gap K 0.219->0.219 | Kh 0.05->0.05 | min 42.49->42.49 null_same=True moved=False
+shoulder_two_zone+part3_0.45legs   j2 obj     11.86->    11.86  +0.00% | penalty      0.0->     0.0 | worst gap K 0.360->0.360 | Kh 0.09->0.09 | min 42.40->42.40 null_same=True moved=False
+shoulder_two_zone+part3_0.45legs   j3 obj     11.88->    11.88  +0.00% | penalty      0.0->     0.0 | worst gap K 0.000->0.000 | Kh 0.00->0.00 | min 42.79->42.79 null_same=True moved=False
+shoulder_two_zone+part3_0.45legs   j4 obj     11.86->    11.86  +0.00% | penalty      0.0->     0.0 | worst gap K 0.179->0.179 | Kh 0.04->0.04 | min 42.52->42.52 null_same=True moved=False
+shoulder_two_zone+part3_0.45legs   j5 obj     11.94->    11.94  +0.00% | penalty      0.0->     0.0 | worst gap K 0.022->0.022 | Kh 0.01->0.01 | min 42.68->42.68 null_same=True moved=False
+shoulder_two_zone+part3legs        j0 obj     11.85->    11.85  +0.00% | penalty      0.0->     0.0 | worst gap K 0.022->0.022 | Kh 0.01->0.01 | min 42.70->42.70 null_same=True moved=False
+shoulder_two_zone+part3legs        j1 obj     11.74->    11.74  +0.00% | penalty      0.0->     0.0 | worst gap K 0.344->0.344 | Kh 0.09->0.09 | min 42.38->42.38 null_same=True moved=False
+shoulder_two_zone+part3legs        j2 obj     11.74->    11.74  +0.00% | penalty      0.0->     0.0 | worst gap K 0.452->0.452 | Kh 0.11->0.11 | min 42.32->42.32 null_same=True moved=False
+shoulder_two_zone+part3legs        j3 obj     11.73->    11.73  +0.00% | penalty      0.0->     0.0 | worst gap K 0.385->0.385 | Kh 0.10->0.10 | min 42.38->42.38 null_same=True moved=False
+shoulder_two_zone+part3legs        j4 obj     11.73->    11.73  +0.00% | penalty      0.0->     0.0 | worst gap K 0.271->0.271 | Kh 0.07->0.07 | min 42.44->42.44 null_same=True moved=False
+shoulder_two_zone+part3legs        j5 obj     11.85->    11.85  +0.00% | penalty      0.0->     0.0 | worst gap K 0.022->0.022 | Kh 0.01->0.01 | min 42.68->42.68 null_same=True moved=False
+winter_single_dhw+part3            j0 obj     97.09->    97.68  +0.61% | penalty    638.4->     0.0 | worst gap K 0.601->0.074 | Kh 0.25->0.03 | min 42.40->43.08 null_same=True moved=True
+winter_single_dhw+part3            j1 obj     97.25->    97.18  -0.07% | penalty    647.2->     0.0 | worst gap K 0.601->0.106 | Kh 0.25->0.04 | min 42.40->43.06 null_same=True moved=True
+winter_single_dhw+part3            j2 obj     97.04->    97.58  +0.55% | penalty    819.4->     0.0 | worst gap K 0.625->0.105 | Kh 0.26->0.04 | min 42.35->43.06 null_same=True moved=True
+winter_single_dhw+part3            j3 obj     97.06->    97.27  +0.21% | penalty    814.0->     0.0 | worst gap K 0.620->0.612 | Kh 0.26->0.15 | min 42.35->43.18 null_same=True moved=True
+winter_single_dhw+part3            j4 obj     97.27->    97.82  +0.57% | penalty    646.7->     0.0 | worst gap K 0.601->0.089 | Kh 0.25->0.03 | min 42.40->43.07 null_same=True moved=True
+winter_single_dhw+part3            j5 obj     97.04->    97.60  +0.58% | penalty    654.6->     0.0 | worst gap K 0.603->0.083 | Kh 0.26->0.03 | min 42.41->43.08 null_same=True moved=True
+winter_single_dhw+part3_0.15       j0 obj     82.02->    82.01  -0.01% | penalty    941.5->     0.0 | worst gap K 0.656->0.210 | Kh 0.22->0.08 | min 42.93->43.14 null_same=True moved=True
+winter_single_dhw+part3_0.15       j1 obj     82.24->    82.17  -0.09% | penalty      0.0->   779.4 | worst gap K 0.000->0.622 | Kh 0.00->0.16 | min 43.26->43.21 null_same=True moved=True
+winter_single_dhw+part3_0.15       j2 obj     81.97->    82.37  +0.49% | penalty      0.0->     0.0 | worst gap K 0.418->0.418 | Kh 0.11->0.12 | min 42.90->43.11 null_same=True moved=True
+winter_single_dhw+part3_0.15       j3 obj     82.00->    82.01  +0.01% | penalty    909.9->   851.4 | worst gap K 0.648->0.622 | Kh 0.16->0.16 | min 42.94->43.21 null_same=True moved=True
+winter_single_dhw+part3_0.15       j4 obj     82.16->    82.15  -0.01% | penalty   1000.5->     0.0 | worst gap K 0.660->0.210 | Kh 0.22->0.08 | min 42.93->43.14 null_same=True moved=True
+winter_single_dhw+part3_0.15       j5 obj     81.96->    81.97  +0.01% | penalty    914.5->   852.4 | worst gap K 0.648->0.620 | Kh 0.16->0.15 | min 42.95->43.21 null_same=True moved=True
+winter_single_dhw+part3_0.15legs   j0 obj     83.04->    83.08  +0.06% | penalty      0.0->     0.0 | worst gap K 0.000->0.000 | Kh 0.00->0.00 | min 43.45->43.45 null_same=True moved=True
+winter_single_dhw+part3_0.15legs   j1 obj     82.95->    82.73  -0.27% | penalty      0.0->     0.0 | worst gap K 0.000->0.297 | Kh 0.00->0.07 | min 43.28->42.52 null_same=True moved=True
+winter_single_dhw+part3_0.15legs   j2 obj     83.03->    83.03  +0.00% | penalty      0.0->     0.0 | worst gap K 0.000->0.000 | Kh 0.00->0.00 | min 43.44->43.44 null_same=True moved=False
+winter_single_dhw+part3_0.15legs   j3 obj     83.12->    82.79  -0.40% | penalty      0.0->     0.0 | worst gap K 0.000->0.155 | Kh 0.00->0.04 | min 43.00->42.52 null_same=True moved=True
+winter_single_dhw+part3_0.15legs   j4 obj     82.97->    83.05  +0.09% | penalty      0.0->     0.0 | worst gap K 0.000->0.000 | Kh 0.00->0.00 | min 43.25->43.25 null_same=True moved=True
+winter_single_dhw+part3_0.15legs   j5 obj     82.93->    82.70  -0.28% | penalty      0.0->   231.8 | worst gap K 0.000->0.196 | Kh 0.00->0.05 | min 43.27->42.52 null_same=True moved=True
+winter_single_dhw+part3_0.45       j0 obj    115.77->   116.33  +0.49% | penalty   2306.1->     0.0 | worst gap K 0.441->0.556 | Kh 0.21->0.19 | min 44.61->42.98 null_same=True moved=True
+winter_single_dhw+part3_0.45       j1 obj    116.16->   116.26  +0.09% | penalty   2337.1->     0.0 | worst gap K 0.437->0.000 | Kh 0.21->0.00 | min 44.74->42.98 null_same=True moved=True
+winter_single_dhw+part3_0.45       j2 obj    115.81->   116.06  +0.22% | penalty   2335.8->     0.0 | worst gap K 0.437->0.418 | Kh 0.21->0.11 | min 44.74->42.97 null_same=True moved=True
+winter_single_dhw+part3_0.45       j3 obj    115.79->   116.26  +0.41% | penalty   2326.8->     0.0 | worst gap K 0.437->0.418 | Kh 0.21->0.10 | min 44.66->42.96 null_same=True moved=True
+winter_single_dhw+part3_0.45       j4 obj    115.85->   116.27  +0.36% | penalty   2338.6->     0.0 | worst gap K 0.437->0.564 | Kh 0.21->0.19 | min 44.74->42.99 null_same=True moved=True
+winter_single_dhw+part3_0.45       j5 obj    115.80->   116.25  +0.39% | penalty   2322.2->     0.0 | worst gap K 0.446->0.310 | Kh 0.22->0.08 | min 44.72->42.98 null_same=True moved=True
+winter_single_dhw+part3_0.45legs   j0 obj    116.13->   116.29  +0.14% | penalty    379.0->     0.0 | worst gap K 0.577->0.228 | Kh 0.20->0.06 | min 43.57->42.76 null_same=True moved=True
+winter_single_dhw+part3_0.45legs   j1 obj    116.04->   116.13  +0.08% | penalty    379.3->     0.0 | worst gap K 0.408->0.285 | Kh 0.16->0.08 | min 43.03->43.58 null_same=True moved=True
+winter_single_dhw+part3_0.45legs   j2 obj    116.03->   116.08  +0.05% | penalty   1688.0->  1688.0 | worst gap K 0.438->0.438 | Kh 0.19->0.16 | min 43.03->43.03 null_same=True moved=True
+winter_single_dhw+part3_0.45legs   j3 obj    116.15->   116.05  -0.09% | penalty   1687.8->  1687.8 | worst gap K 0.438->0.438 | Kh 0.22->0.21 | min 44.24->43.03 null_same=True moved=True
+winter_single_dhw+part3_0.45legs   j4 obj    116.12->   116.18  +0.06% | penalty    379.5->   379.5 | worst gap K 0.329->0.294 | Kh 0.14->0.13 | min 42.97->43.64 null_same=True moved=True
+winter_single_dhw+part3_0.45legs   j5 obj    116.12->   116.12  +0.00% | penalty      0.0->     0.0 | worst gap K 0.442->0.442 | Kh 0.12->0.12 | min 43.45->43.45 null_same=True moved=True
+winter_single_dhw+part3legs        j0 obj     98.00->    98.04  +0.04% | penalty      0.0->     0.0 | worst gap K 0.000->0.000 | Kh 0.00->0.00 | min 44.45->43.37 null_same=True moved=True
+winter_single_dhw+part3legs        j1 obj     97.98->    97.95  -0.03% | penalty      0.0->     0.0 | worst gap K 0.000->0.000 | Kh 0.00->0.00 | min 44.48->43.93 null_same=True moved=True
+winter_single_dhw+part3legs        j2 obj     98.06->    97.99  -0.07% | penalty      0.0->     0.0 | worst gap K 0.000->0.000 | Kh 0.00->0.00 | min 44.45->43.87 null_same=True moved=True
+winter_single_dhw+part3legs        j3 obj     97.94->    98.01  +0.08% | penalty      0.0->     0.0 | worst gap K 0.000->0.000 | Kh 0.00->0.00 | min 43.41->43.95 null_same=True moved=True
+winter_single_dhw+part3legs        j4 obj     98.01->    97.98  -0.03% | penalty      0.0->     0.0 | worst gap K 0.000->0.000 | Kh 0.00->0.00 | min 43.64->44.01 null_same=True moved=True
+winter_single_dhw+part3legs        j5 obj     97.88->    97.95  +0.07% | penalty      0.0->     0.0 | worst gap K 0.000->0.000 | Kh 0.00->0.00 | min 43.42->43.87 null_same=True moved=True
+winter_two_zone_dhw+part3          j0 obj    125.52->   125.63  +0.09% | penalty      0.0->     0.0 | worst gap K 0.418->0.210 | Kh 0.14->0.10 | min 43.16->43.20 null_same=True moved=True
+winter_two_zone_dhw+part3          j1 obj    125.93->   125.92  -0.00% | penalty      0.0->     0.0 | worst gap K 0.013->0.635 | Kh 0.01->0.17 | min 43.21->43.22 null_same=True moved=True
+winter_two_zone_dhw+part3          j2 obj    125.31->   125.55  +0.19% | penalty      0.0->     0.0 | worst gap K 0.012->0.418 | Kh 0.00->0.13 | min 43.21->43.17 null_same=True moved=True
+winter_two_zone_dhw+part3          j3 obj    125.57->   125.40  -0.13% | penalty      0.0->     0.0 | worst gap K 0.031->0.418 | Kh 0.02->0.14 | min 43.21->43.17 null_same=True moved=True
+winter_two_zone_dhw+part3          j4 obj    125.82->   125.83  +0.00% | penalty      0.0->     0.0 | worst gap K 0.009->0.210 | Kh 0.00->0.06 | min 43.21->43.20 null_same=True moved=True
+winter_two_zone_dhw+part3          j5 obj    125.53->   125.61  +0.06% | penalty      0.0->     0.0 | worst gap K 0.418->0.314 | Kh 0.13->0.09 | min 43.16->43.18 null_same=True moved=True
+winter_two_zone_dhw+part3_0.15     j0 obj    102.25->   102.25  +0.00% | penalty      0.0->     0.0 | worst gap K 0.316->0.316 | Kh 0.13->0.13 | min 43.18->43.18 null_same=True moved=False
+winter_two_zone_dhw+part3_0.15     j1 obj    102.53->   102.35  -0.17% | penalty      0.0->     0.0 | worst gap K 0.315->0.315 | Kh 0.08->0.09 | min 43.18->43.18 null_same=True moved=True
+winter_two_zone_dhw+part3_0.15     j2 obj    102.84->   102.36  -0.46% | penalty      0.0->     0.0 | worst gap K 0.315->0.315 | Kh 0.08->0.09 | min 43.18->43.18 null_same=True moved=True
+winter_two_zone_dhw+part3_0.15     j3 obj    102.49->   102.24  -0.25% | penalty      0.0->     0.0 | worst gap K 0.318->0.319 | Kh 0.09->0.10 | min 43.18->43.18 null_same=True moved=True
+winter_two_zone_dhw+part3_0.15     j4 obj    102.77->   102.55  -0.22% | penalty      0.0->     0.0 | worst gap K 0.313->0.313 | Kh 0.08->0.08 | min 43.18->43.18 null_same=True moved=True
+winter_two_zone_dhw+part3_0.15     j5 obj    102.06->   102.06  +0.00% | penalty      0.0->     0.0 | worst gap K 0.319->0.319 | Kh 0.11->0.11 | min 43.18->43.18 null_same=True moved=False
+winter_two_zone_dhw+part3_0.15legs j0 obj    103.49->   103.51  +0.02% | penalty      0.0->     0.0 | worst gap K 0.000->0.000 | Kh 0.00->0.00 | min 42.89->43.16 null_same=True moved=True
+winter_two_zone_dhw+part3_0.15legs j1 obj    103.47->   103.47  +0.00% | penalty      0.0->     0.0 | worst gap K 0.000->0.000 | Kh 0.00->0.00 | min 43.39->43.39 null_same=True moved=False
+winter_two_zone_dhw+part3_0.15legs j2 obj    103.20->   103.68  +0.47% | penalty      0.0->     0.0 | worst gap K 0.106->0.000 | Kh 0.03->0.00 | min 42.46->43.77 null_same=True moved=True
+winter_two_zone_dhw+part3_0.15legs j3 obj    103.60->   103.61  +0.01% | penalty      0.0->     0.0 | worst gap K 0.000->0.000 | Kh 0.00->0.00 | min 42.78->42.78 null_same=True moved=True
+winter_two_zone_dhw+part3_0.15legs j4 obj    103.42->   103.42  +0.00% | penalty      0.0->     0.0 | worst gap K 0.030->0.030 | Kh 0.01->0.01 | min 43.12->43.12 null_same=True moved=False
+winter_two_zone_dhw+part3_0.15legs j5 obj    103.41->   103.67  +0.25% | penalty      0.0->     0.0 | worst gap K 0.125->0.000 | Kh 0.03->0.00 | min 42.31->42.82 null_same=True moved=True
+winter_two_zone_dhw+part3_0.45     j0 obj    153.29->   154.59  +0.85% | penalty   1609.7->     0.0 | worst gap K 0.418->0.210 | Kh 0.20->0.05 | min 44.61->42.44 null_same=True moved=True
+winter_two_zone_dhw+part3_0.45     j1 obj    153.12->   154.24  +0.73% | penalty   1611.2->     0.0 | worst gap K 0.418->0.191 | Kh 0.25->0.06 | min 44.37->42.24 null_same=True moved=True
+winter_two_zone_dhw+part3_0.45     j2 obj    153.25->   154.05  +0.53% | penalty   1611.8->     0.0 | worst gap K 0.418->0.418 | Kh 0.20->0.11 | min 44.62->42.25 null_same=True moved=True
+winter_two_zone_dhw+part3_0.45     j3 obj    153.25->   154.03  +0.51% | penalty   1611.6->     0.0 | worst gap K 0.418->0.418 | Kh 0.20->0.10 | min 44.47->42.25 null_same=True moved=True
+winter_two_zone_dhw+part3_0.45     j4 obj    153.36->   154.79  +0.93% | penalty   1612.2->     0.0 | worst gap K 0.418->0.210 | Kh 0.20->0.05 | min 44.63->42.44 null_same=True moved=True
+winter_two_zone_dhw+part3_0.45     j5 obj    153.25->   154.57  +0.86% | penalty   1611.3->     0.0 | worst gap K 0.418->0.314 | Kh 0.20->0.08 | min 44.58->42.35 null_same=True moved=True
+winter_two_zone_dhw+part3_0.45legs j0 obj    156.06->   155.17  -0.57% | penalty    353.3->     0.0 | worst gap K 0.279->0.020 | Kh 0.13->0.01 | min 44.69->44.54 null_same=True moved=True
+winter_two_zone_dhw+part3_0.45legs j1 obj    156.12->   155.96  -0.10% | penalty    379.3->     0.0 | worst gap K 0.235->0.020 | Kh 0.11->0.01 | min 43.07->44.73 null_same=True moved=True
+winter_two_zone_dhw+part3_0.45legs j2 obj    157.07->   156.54  -0.33% | penalty   1611.8->  1688.0 | worst gap K 0.418->0.438 | Kh 0.10->0.11 | min 44.75->43.88 null_same=True moved=True
+winter_two_zone_dhw+part3_0.45legs j3 obj    157.44->   156.59  -0.54% | penalty   1611.6->  1687.8 | worst gap K 0.418->0.438 | Kh 0.10->0.12 | min 44.75->43.88 null_same=True moved=True
+winter_two_zone_dhw+part3_0.45legs j4 obj    157.38->   157.19  -0.12% | penalty   1612.2->   353.9 | worst gap K 0.418->0.239 | Kh 0.10->0.06 | min 44.75->44.92 null_same=True moved=True
+winter_two_zone_dhw+part3_0.45legs j5 obj    157.29->   156.83  -0.29% | penalty   1611.3->     0.0 | worst gap K 0.418->0.030 | Kh 0.10->0.01 | min 44.75->43.09 null_same=True moved=True
+winter_two_zone_dhw+part3legs      j0 obj    128.07->   127.74  -0.26% | penalty      0.0->     0.0 | worst gap K 0.000->0.000 | Kh 0.00->0.00 | min 43.19->42.61 null_same=True moved=True
+winter_two_zone_dhw+part3legs      j1 obj    127.47->   127.87  +0.32% | penalty      0.0->     0.0 | worst gap K 0.000->0.000 | Kh 0.00->0.00 | min 44.86->42.68 null_same=True moved=True
+winter_two_zone_dhw+part3legs      j2 obj    127.87->   127.81  -0.04% | penalty      0.0->     0.0 | worst gap K 0.000->0.000 | Kh 0.00->0.00 | min 44.71->43.19 null_same=True moved=True
+winter_two_zone_dhw+part3legs      j3 obj    127.52->   127.56  +0.03% | penalty      0.0->     0.0 | worst gap K 0.000->0.000 | Kh 0.00->0.00 | min 44.71->44.71 null_same=True moved=True
+winter_two_zone_dhw+part3legs      j4 obj    127.91->   127.67  -0.19% | penalty      0.0->     0.0 | worst gap K 0.000->0.000 | Kh 0.00->0.00 | min 43.19->43.10 null_same=True moved=True
+winter_two_zone_dhw+part3legs      j5 obj    127.78->   127.76  -0.02% | penalty      0.0->     0.0 | worst gap K 0.000->0.000 | Kh 0.00->0.00 | min 43.26->43.26 null_same=True moved=True
+extreme_prices+part3               n=6 obj% mean +0.12 [+0.08 +0.18] penalised 0->0 worst gap K 0.42->0.44 Kh 0.145->0.135 min 42.45->42.50
+extreme_prices+part3_0.15          n=6 obj% mean -0.16 [-0.89 +0.21] penalised 0->0 worst gap K 0.47->0.44 Kh 0.171->0.161 min 42.35->42.43
+extreme_prices+part3_0.15legs      n=6 obj% mean -0.32 [-0.90 +0.04] penalised 0->5 worst gap K 0.35->0.35 Kh 0.045->0.078 min 42.30->42.70
+extreme_prices+part3_0.45          n=6 obj% mean +0.31 [-0.13 +0.53] penalised 6->0 worst gap K 0.43->0.46 Kh 0.193->0.127 min 42.18->42.34
+extreme_prices+part3_0.45legs      n=6 obj% mean +0.12 [+0.00 +0.20] penalised 4->1 worst gap K 0.46->0.74 Kh 0.125->0.107 min 42.78->43.72
+extreme_prices+part3legs           n=6 obj% mean +0.07 [-0.23 +0.23] penalised 0->0 worst gap K 0.26->0.30 Kh 0.020->0.038 min 43.49->43.36
+shoulder_two_zone+part3            n=6 obj% mean +0.00 [+0.00 +0.00] penalised 4->4 worst gap K 0.85->0.85 Kh 0.152->0.152 min 41.90->41.90
+shoulder_two_zone+part3_0.15       n=6 obj% mean +0.00 [+0.00 +0.00] penalised 4->4 worst gap K 0.73->0.73 Kh 0.121->0.121 min 41.92->41.92
+shoulder_two_zone+part3_0.15legs   n=6 obj% mean +0.00 [+0.00 +0.00] penalised 3->3 worst gap K 0.55->0.55 Kh 0.086->0.086 min 42.15->42.15
+shoulder_two_zone+part3_0.45       n=6 obj% mean +0.09 [+0.00 +0.54] penalised 5->5 worst gap K 0.79->0.79 Kh 0.180->0.180 min 41.94->41.94
+shoulder_two_zone+part3_0.45legs   n=6 obj% mean +0.00 [+0.00 +0.00] penalised 0->0 worst gap K 0.36->0.36 Kh 0.035->0.035 min 42.40->42.40
+shoulder_two_zone+part3legs        n=6 obj% mean +0.00 [+0.00 +0.00] penalised 0->0 worst gap K 0.45->0.45 Kh 0.064->0.064 min 42.32->42.32
+winter_single_dhw+part3            n=6 obj% mean +0.41 [-0.07 +0.61] penalised 6->0 worst gap K 0.62->0.61 Kh 0.257->0.053 min 42.35->43.06
+winter_single_dhw+part3_0.15       n=6 obj% mean +0.07 [-0.09 +0.49] penalised 4->3 worst gap K 0.66->0.62 Kh 0.145->0.124 min 42.90->43.11
+winter_single_dhw+part3_0.15legs   n=6 obj% mean -0.13 [-0.40 +0.09] penalised 0->1 worst gap K 0.00->0.30 Kh 0.000->0.027 min 43.00->42.52
+winter_single_dhw+part3_0.45       n=6 obj% mean +0.33 [+0.09 +0.49] penalised 6->0 worst gap K 0.45->0.56 Kh 0.214->0.113 min 44.61->42.96
+winter_single_dhw+part3_0.45legs   n=6 obj% mean +0.04 [-0.09 +0.14] penalised 5->3 worst gap K 0.58->0.44 Kh 0.172->0.128 min 42.97->42.76
+winter_single_dhw+part3legs        n=6 obj% mean +0.01 [-0.07 +0.08] penalised 0->0 worst gap K 0.00->0.00 Kh 0.000->0.000 min 43.41->43.37
+winter_two_zone_dhw+part3          n=6 obj% mean +0.04 [-0.13 +0.19] penalised 0->0 worst gap K 0.42->0.63 Kh 0.051->0.114 min 43.16->43.17
+winter_two_zone_dhw+part3_0.15     n=6 obj% mean -0.18 [-0.46 +0.00] penalised 0->0 worst gap K 0.32->0.32 Kh 0.094->0.100 min 43.18->43.18
+winter_two_zone_dhw+part3_0.15legs n=6 obj% mean +0.12 [+0.00 +0.47] penalised 0->0 worst gap K 0.12->0.03 Kh 0.011->0.001 min 42.31->42.78
+winter_two_zone_dhw+part3_0.45     n=6 obj% mean +0.73 [+0.51 +0.93] penalised 6->0 worst gap K 0.42->0.42 Kh 0.207->0.077 min 44.37->42.24
+winter_two_zone_dhw+part3_0.45legs n=6 obj% mean -0.33 [-0.57 -0.10] penalised 6->3 worst gap K 0.42->0.44 Kh 0.110->0.053 min 43.07->43.09
+winter_two_zone_dhw+part3legs      n=6 obj% mean -0.03 [-0.26 +0.32] penalised 0->0 worst gap K 0.00->0.00 Kh 0.000->0.000 min 43.19->42.61

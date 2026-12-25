@@ -1,0 +1,47 @@
+## null
+  elapsed=random total=normal n=3000 shape/kind_changed=0 numeric_differ=0 max_rel=0 raises=[]
+  elapsed=random total=zero n=500 shape/kind_changed=0 numeric_differ=0 max_rel=0 raises=[]
+  elapsed=zero total=normal n=500 shape/kind_changed=0 numeric_differ=0 max_rel=0 raises=['RAISE ZeroDivisionError']
+  elapsed=tiny total=normal n=200 shape/kind_changed=0 numeric_differ=0 max_rel=0 raises=[]
+## mean_of: whole early return
+  elapsed=random total=normal n=3000 shape/kind_changed=1613 numeric_differ=267 max_rel=1.4e-14 raises=['RAISE TypeError']
+  elapsed=random total=zero n=500 shape/kind_changed=276 numeric_differ=65 max_rel=2e-16 raises=['RAISE TypeError']
+  elapsed=zero total=normal n=500 shape/kind_changed=500 numeric_differ=0 max_rel=0 raises=['RAISE TypeError', 'RAISE ZeroDivisionError']
+  elapsed=tiny total=normal n=200 shape/kind_changed=56 numeric_differ=20 max_rel=1.9e-16 raises=['RAISE TypeError']
+  edge _mean_of zero hours: production=1.0 removed=ZeroDivisionError
+  edge _mean_of [None,..]: production=None removed=TypeError
+  edge drawn(zero-hour piece): production=(1.3, None) removed=ZeroDivisionError
+  edge interval_parts 0 h: production=[(0.0, 1.0)] removed=ZeroDivisionError
+  edge interval_parts -1 h: production=[(-1.0, 1.0)] removed=TypeError
+## mean_of: keep None test
+  elapsed=random total=normal n=3000 shape/kind_changed=0 numeric_differ=495 max_rel=1.4e-14 raises=[]
+  elapsed=random total=zero n=500 shape/kind_changed=0 numeric_differ=95 max_rel=2.1e-16 raises=[]
+  elapsed=zero total=normal n=500 shape/kind_changed=500 numeric_differ=0 max_rel=0 raises=['RAISE ZeroDivisionError']
+  elapsed=tiny total=normal n=200 shape/kind_changed=0 numeric_differ=21 max_rel=1.9e-16 raises=[]
+  edge _mean_of zero hours: production=1.0 removed=ZeroDivisionError
+  edge drawn(zero-hour piece): production=(1.3, None) removed=ZeroDivisionError
+  edge interval_parts 0 h: production=[(0.0, 1.0)] removed=ZeroDivisionError
+## interval_parts: len==1
+  elapsed=random total=normal n=3000 shape/kind_changed=0 numeric_differ=180 max_rel=1.9e-16 raises=[]
+  elapsed=random total=zero n=500 shape/kind_changed=0 numeric_differ=33 max_rel=1.9e-16 raises=[]
+  elapsed=zero total=normal n=500 shape/kind_changed=0 numeric_differ=0 max_rel=0 raises=['RAISE ZeroDivisionError']
+  elapsed=tiny total=normal n=200 shape/kind_changed=0 numeric_differ=0 max_rel=0 raises=[]
+  edge interval_parts -1 h: production=[(-1.0, 1.0)] removed=[(1.0, 1.0)]
+## priced: no-surplus return
+  elapsed=random total=normal n=3000 shape/kind_changed=747 numeric_differ=46 max_rel=1.9e-16 raises=[]
+  elapsed=random total=zero n=500 shape/kind_changed=125 numeric_differ=8 max_rel=1.8e-16 raises=[]
+  elapsed=zero total=normal n=500 shape/kind_changed=0 numeric_differ=0 max_rel=0 raises=['RAISE ZeroDivisionError']
+  elapsed=tiny total=normal n=200 shape/kind_changed=0 numeric_differ=0 max_rel=0 raises=[]
+  edge priced pieces=(): production=((1.0, 1.3, None),) removed=()
+  edge drawn(priced pieces=()): production=(1.3, None) removed=IndexError
+## bought: if share else
+  elapsed=random total=normal n=3000 shape/kind_changed=0 numeric_differ=0 max_rel=0 raises=[]
+  elapsed=random total=zero n=500 shape/kind_changed=0 numeric_differ=0 max_rel=0 raises=[]
+  elapsed=zero total=normal n=500 shape/kind_changed=0 numeric_differ=0 max_rel=0 raises=['RAISE ZeroDivisionError']
+  elapsed=tiny total=normal n=200 shape/kind_changed=0 numeric_differ=0 max_rel=0 raises=[]
+## fee_sek: if share.. else
+  elapsed=random total=normal n=3000 shape/kind_changed=41 numeric_differ=1478 max_rel=1 raises=[]
+  elapsed=random total=zero n=500 shape/kind_changed=0 numeric_differ=0 max_rel=0 raises=[]
+  elapsed=zero total=normal n=500 shape/kind_changed=0 numeric_differ=0 max_rel=0 raises=['RAISE ZeroDivisionError']
+  elapsed=tiny total=normal n=200 shape/kind_changed=5 numeric_differ=99 max_rel=5e-25 raises=[]
+production edges: {'_mean_of([],[])': 'IndexError', '_mean_of zero hours': '1.0', '_mean_of [None,..]': 'None', 'priced pieces=()': '((1.0, 1.3, None),)', 'drawn(priced pieces=())': '(1.3, None)', 'drawn(zero-hour piece)': '(1.3, None)', 'interval_parts 0 h': '[(0.0, 1.0)]', 'interval_parts -1 h': '[(-1.0, 1.0)]', 'paid_price parts=[]': 'IndexError'}

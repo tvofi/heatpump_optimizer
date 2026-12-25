@@ -1,0 +1,21 @@
+ARM winner_only
+  everything_on                          moved 3/6 obj% -0.01 [-0.18 +0.20] energy+end% -0.06 [-0.37 +0.02] gapK 0.44->0.44 dhwKh 0.126->0.126 roomKh 0.000->0.000
+  winter_single_dhw+tariff_cycle         moved 3/6 obj% -0.03 [-0.53 +0.77] energy+end% -0.22 [-1.67 +1.11] gapK 0.44->0.44 dhwKh 0.115->0.115 roomKh 0.194->0.185
+  shoulder_two_zone+tariff_cycle         moved 4/6 obj% +1.16 [+0.00 +3.25] energy+end% +4.94 [+0.00 +9.31] gapK 0.02->0.02 dhwKh 0.010->0.010 roomKh 0.000->0.000
+  extreme_prices+tariff_cycle            moved 4/5 obj% +0.00 [-0.52 +0.76] energy+end% -0.21 [-0.80 +0.07] gapK 0.44->0.44 dhwKh 0.115->0.115 roomKh 0.263->0.242
+  winter_single_dhw+part3legs            moved 4/5 obj% +0.03 [-0.03 +0.09] energy+end% +0.01 [-0.09 +0.10] gapK 0.00->0.00 dhwKh 0.000->0.000 roomKh 0.000->0.000
+  winter_two_zone_dhw+legs               moved 1/5 obj% -0.12 [-0.62 +0.00] energy+end% -0.16 [-0.78 +0.00] gapK 0.44->0.44 dhwKh 0.115->0.115 roomKh 0.000->0.000
+  winter_two_zone_dhw+legs_min           moved 1/5 obj% -0.12 [-0.62 +0.00] energy+end% -0.16 [-0.78 +0.00] gapK 0.44->0.44 dhwKh 0.115->0.115 roomKh 0.000->0.000
+  winter_two_zone_dhw+part3legs          moved 5/5 obj% -0.02 [-0.60 +0.33] energy+end% -0.02 [-1.03 +0.47] gapK 0.00->0.00 dhwKh 0.000->0.000 roomKh 0.000->0.000
+  winter_two_zone_dhw+clamp              moved 1/5 obj% -0.09 [-0.44 +0.00] energy+end% -0.12 [-0.59 +0.00] gapK 0.44->0.44 dhwKh 0.115->0.115 roomKh 0.000->0.000
+  shoulder_two_zone+legs                 moved 2/5 obj% +0.24 [+0.00 +1.05] energy+end% -0.11 [-0.53 +0.00] gapK 0.75->0.75 dhwKh 0.125->0.125 roomKh 0.000->0.000
+  shoulder_two_zone+legs_min             moved 3/5 obj% +0.13 [-0.09 +0.45] energy+end% +0.09 [-0.09 +0.48] gapK 0.75->0.75 dhwKh 0.125->0.125 roomKh 0.000->0.000
+  shoulder_two_zone+part3legs            moved 3/5 obj% +0.00 [+0.00 +0.00] energy+end% -0.00 [-0.00 +0.00] gapK 0.45->0.45 dhwKh 0.075->0.074 roomKh 0.000->0.000
+  shoulder_two_zone+clamp                moved 2/5 obj% +0.25 [+0.00 +1.05] energy+end% -0.03 [-0.16 +0.00] gapK 0.75->0.75 dhwKh 0.125->0.125 roomKh 0.000->0.000
+  extreme_prices+part3legs               moved 4/5 obj% -0.07 [-0.35 +0.22] energy+end% -0.07 [-0.31 +0.27] gapK 0.26->0.29 dhwKh 0.017->0.025 roomKh 0.222->0.227
+  everything_on+out40                    moved 1/5 obj% +0.00 [+0.00 +0.00] energy+end% +0.00 [+0.00 +0.00] gapK 15.06->15.06 dhwKh 45.201->45.201 roomKh 21.211->21.211
+  winter_two_zone_dhw+part3_0.15legs     moved 5/5 obj% +0.15 [+0.01 +0.34] energy+end% +0.19 [+0.05 +0.52] gapK 0.11->0.13 dhwKh 0.007->0.008 roomKh 0.000->0.000
+  shoulder_two_zone+part3_0.15legs       moved 3/5 obj% -0.00 [-0.00 +0.00] energy+end% -0.00 [-0.01 +0.00] gapK 0.55->0.55 dhwKh 0.101->0.102 roomKh 0.000->0.000
+  shoulder_two_zone+part3_0.45legs       moved 3/5 obj% +0.00 [-0.00 +0.00] energy+end% +0.00 [-0.00 +0.00] gapK 0.36->0.36 dhwKh 0.040->0.040 roomKh 0.000->0.000
+  extreme_prices+part3_0.15legs          moved 1/5 obj% -0.20 [-1.01 +0.00] energy+end% -0.10 [-0.49 +0.00] gapK 0.35->0.35 dhwKh 0.055->0.058 roomKh 0.380->0.358
+  rows 35 mean of rows obj% +0.037 median +0.000

@@ -1,0 +1,16 @@
+winter_single_dhw	None	base	cost_36h=148.730 kWh=140.34 room_end=19.28 slab_end=23.13
+winter_single_dhw	None	arm	cost_36h=148.730 kWh=140.34 room_end=19.28 slab_end=23.13
+winter_single_dhw	6	base	cost_36h=148.730 kWh=140.34 room_end=19.28 slab_end=23.13 room@return=15.74 Kh_under_target=77.15 Kh_under_floor=3.84 recovery_from_h=0
+winter_single_dhw	6	null	cost_36h=148.730 kWh=140.34 room_end=19.28 slab_end=23.13 room@return=15.74 Kh_under_target=77.15 Kh_under_floor=3.84 recovery_from_h=0
+winter_single_dhw	6	arm	cost_36h=148.730 kWh=140.34 room_end=19.28 slab_end=23.13 room@return=15.74 Kh_under_target=77.15 Kh_under_floor=3.84 recovery_from_h=0
+winter_single_dhw	12	base	cost_36h=148.730 kWh=140.34 room_end=19.28 slab_end=23.13 room@return=17.02 Kh_under_target=50.31 Kh_under_floor=0.00 recovery_from_h=0
+winter_single_dhw	12	null	cost_36h=148.730 kWh=140.34 room_end=19.28 slab_end=23.13 room@return=17.02 Kh_under_target=50.31 Kh_under_floor=0.00 recovery_from_h=0
+winter_single_dhw	12	arm	cost_36h=148.730 kWh=140.34 room_end=19.28 slab_end=23.13 room@return=17.02 Kh_under_target=50.31 Kh_under_floor=0.00 recovery_from_h=0
+winter_single_dhw	18	base	cost_36h=121.485 kWh=135.10 room_end=19.17 slab_end=23.08 room@return=17.07 Kh_under_target=35.28 Kh_under_floor=0.00 recovery_from_h=2
+winter_single_dhw	18	null	cost_36h=121.485 kWh=135.10 room_end=19.17 slab_end=23.08 room@return=17.07 Kh_under_target=35.28 Kh_under_floor=0.00 recovery_from_h=2
+winter_single_dhw	18	arm	cost_36h=148.487 kWh=140.07 room_end=19.28 slab_end=23.12 room@return=17.80 Kh_under_target=28.99 Kh_under_floor=0.00 recovery_from_h=2
+winter_two_zone_dhw	None	base	cost_36h=177.646 kWh=163.29 room_end=17.64 slab_end=23.66
+winter_two_zone_dhw	None	arm	cost_36h=177.646 kWh=163.29 room_end=17.64 slab_end=23.66
+winter_two_zone_dhw	6	base	cost_36h=177.646 kWh=163.29 room_end=17.64 slab_end=23.66 room@return=16.81 Kh_under_target=72.23 Kh_under_floor=0.50 recovery_from_h=0
+winter_two_zone_dhw	6	null	cost_36h=177.646 kWh=163.29 room_end=17.64 slab_end=23.66 room@return=16.81 Kh_under_target=72.23 Kh_under_floor=0.50 recovery_from_h=0
+winter_two_zone_dhw	6	arm	cost_36h=177.646 kWh=163.29 room_end=17.64 slab_end=23.66 room@return=16.81 Kh_under_target=72.23 Kh_under_floor=0.50 recovery_from_h=0

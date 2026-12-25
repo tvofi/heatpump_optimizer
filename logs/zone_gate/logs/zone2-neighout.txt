@@ -1,0 +1,14 @@
+RESULT emitter_off ratio_err=0.130 level_err=0.002 pred_rmse_k=0.149 samples=671/515/515 unlearned_rmse_k=0.606
+  SPREAD emitter_off ratio_err=0.009 level_err=0.001 pred_rmse_k=0.001 ratios_seed1=(1.0, 1.25, 0.81)
+RESULT emitter_off_pair ratio_err=0.350 level_err=0.014 pred_rmse_k=0.240 samples=671/0/0 unlearned_rmse_k=0.459
+  SPREAD emitter_off_pair ratio_err=0.000 level_err=0.002 pred_rmse_k=0.000 ratios_seed1=(1.0, 1.0, 1.0)
+RESULT solar_g2_pair ratio_err=0.350 level_err=0.066 pred_rmse_k=0.690 samples=671/0/0 unlearned_rmse_k=0.730
+  SPREAD solar_g2_pair ratio_err=0.000 level_err=0.001 pred_rmse_k=0.000 ratios_seed1=(1.0, 1.0, 1.0)
+RESULT no_action_g3 ratio_err=0.350 level_err=0.001 pred_rmse_k=0.630 samples=671/0/0 unlearned_rmse_k=0.771
+  SPREAD no_action_g3 ratio_err=0.000 level_err=0.002 pred_rmse_k=0.000 ratios_seed1=(1.0, 1.0, 1.0)
+RESULT coupled_drop ratio_err=0.016 level_err=0.001 pred_rmse_k=0.014 samples=671/231/515 unlearned_rmse_k=0.551
+  SPREAD coupled_drop ratio_err=0.003 level_err=0.002 pred_rmse_k=0.002 ratios_seed1=(1.0, 1.37, 0.7)
+RESULT coupled_unconf_drop ratio_err=0.115 level_err=0.153 pred_rmse_k=0.754 samples=671/231/515 unlearned_rmse_k=0.933
+  SPREAD coupled_unconf_drop ratio_err=0.010 level_err=0.005 pred_rmse_k=0.012 ratios_seed1=(1.0, 1.63, 0.71)
+RESULT null_pair ratio_err=0.000 level_err=0.001 pred_rmse_k=0.002 samples=671/0/0 unlearned_rmse_k=0.329
+  SPREAD null_pair ratio_err=0.000 level_err=0.002 pred_rmse_k=0.004 ratios_seed1=(1.0, 1.0, 1.0)
