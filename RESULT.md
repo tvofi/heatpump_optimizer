@@ -83,4 +83,4 @@ OPEN custom_components/heatpump_optimizer/zone_solver.py:33 GUARD_OFF -- table's
 still running: custom_components/heatpump_optimizer/plan_rows.py:50 BOOLOP tests/features_model.py for 3 min; custom_components/heatpump_optimizer/optimizer.py:2188 CLAMP_DROP tests/features_surface.py for 2 min; custom_components/heatpump_optimizer/optimizer.py:413 CLAMP_DROP tests/features_inputs.py for 1 min; custom_components/heatpump_optimizer/optimizer.py:6188 GUARD_OFF tests/features_actuation.py for 0 min
 
 ENDED: the script was ended from outside
-VERDICT: INCOMPLETE
+VERDICT: INCOMPLETE (stopped 2026-12-25T06:21:44Z: What you have left is covered elsewhere. Publish what you have, then claim the next job from the queue.)
