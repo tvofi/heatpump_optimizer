@@ -1,1 +1,207 @@
-{}
+{
+  "custom_components/heatpump_optimizer/const.py:typed_number BOOLOP 33b559f3": {
+    "killed_by": "tests/features_cycle.py",
+    "old": "    return value if isinstance(value, (int, float)) and not isinstance(value, bool) else None",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return value if isinstance(value, (int, float)) or not isinstance(value, bool) else None`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._detect_outage GUARD_OFF 0044282d": {
+    "killed_by": "tests/features_cycle.py",
+    "old": "        if (reading := _outage_reading(last_tick_iso, now, ahead, 60.0 * _longest_h(self, OUTAGE_GAP_MINUTES / 60.0))) is None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._predicted_next_room_temp GUARD_OFF 48202ccf": {
+    "killed_by": "tests/features_cycle.py",
+    "old": "        if self._mode not in SOLVING_MODES or _interval_in_force(self) != ctx._config.optimization_interval:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._record_accuracy BOOLOP b13a7cf3": {
+    "killed_by": "tests/features_cycle.py",
+    "old": "                        if self._measured_power is not None and paid is not None",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if self._measured_power is not None or paid is not None`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/coordinator.py:_async_learn_splits GUARD_OFF b9dece69": {
+    "killed_by": "tests/features_cycle.py",
+    "old": "        if split.samples % 10 == 0:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/coordinator.py:_async_learn_splits RETURN_DEL 7eb16af7": {
+    "killed_by": "tests/features_cycle.py",
+    "old": "        return clean",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/coordinator.py:_settlement_span CMP_BOUND c040c064": {
+    "killed_by": "tests/features_cycle.py",
+    "old": "    if not pending or \"when\" not in pending or opening is None or opening_at is None or not pairs_interval(_utc_age_seconds(now, pending[\"when\"]) / 3600.0, longest_h) or (dt_h := utc_elapsed_seconds(now, opening_at) / 3600.0) <= 0.0:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if not pending or \"when\" not in pending or opening is None or opening_at is None or not pairs_interval(_utc_age_seconds(now, pending[\"when\"]) / 3600.0, longest_h) or (dt_h := utc_elapsed_seconds(now, opening_at) / 3600.0) < 0.0:`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/coordinator.py:_settlement_span GUARD_OFF c040c064": {
+    "killed_by": "tests/features_cycle.py",
+    "old": "    if not pending or \"when\" not in pending or opening is None or opening_at is None or not pairs_interval(_utc_age_seconds(now, pending[\"when\"]) / 3600.0, longest_h) or (dt_h := utc_elapsed_seconds(now, opening_at) / 3600.0) <= 0.0:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/dhw_charges.py:_cop_column GUARD_OFF a52d76ef": {
+    "killed_by": "tests/features_cycle.py",
+    "old": "    if key not in columns:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/dhw_charges.py:refill_premium CLAMP_DROP 164c2cae": {
+    "killed_by": "tests/features_cycle.py",
+    "old": "    headroom = np.clip(p_total_max - demand, 0.0, None)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`headroom = (p_total_max - demand)`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/dhw_charges.py:run_levels CMP_BOUND 3aacc8d6": {
+    "killed_by": "tests/features_cycle.py",
+    "old": "    run = max(0.1, p_max * 0.8, p_min if p_min <= p_max else 0.0)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`run = max(0.1, p_max * 0.8, p_min if p_min < p_max else 0.0)`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/duty_legs.py:<module> CONST 4d75cf1e": {
+    "killed_by": "tests/features_cycle.py",
+    "old": "_SERVED_ROUNDS = 3",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CONST (`_SERVED_ROUNDS = 6`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/duty_legs.py:serve_solved GUARD_OFF 28f95da4": {
+    "killed_by": "tests/features_cycle.py",
+    "old": "        if served is space:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/duty_switch.py:_kept_leg CMP_BOUND a2128037": {
+    "killed_by": "tests/features_cycle.py",
+    "old": "    if 0.0 <= age_min < keep or duty_legs.short_of(_kept_minutes(legs, start, now, wanted, late_min), need):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if 0.0 < age_min < keep or duty_legs.short_of(_kept_minutes(legs, start, now, wanted, late_min), need):`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
+  },
+  "custom_components/heatpump_optimizer/duty_switch.py:_kept_leg GUARD_OFF a2128037": {
+    "killed_by": "tests/features_cycle.py",
+    "old": "    if 0.0 <= age_min < keep or duty_legs.short_of(_kept_minutes(legs, start, now, wanted, late_min), need):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/duty_switch.py:_kept_minutes CMP_BOUND 5079d122": {
+    "killed_by": "tests/features_cycle.py",
+    "old": "        elif at + minutes > elapsed:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`elif at + minutes >= elapsed:`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/duty_switch.py:_kept_minutes GUARD_OFF 01ab5619": {
+    "killed_by": "tests/features_cycle.py",
+    "old": "            if at <= elapsed:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/duty_switch.py:_kept_minutes RETURN_DEL 60523ede": {
+    "killed_by": "tests/features_cycle.py",
+    "old": "            return at - elapsed + (0.0 if begun is None else min(max(elapsed - begun, 0.0), late_min))",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/early_cutoff.py:allow_on CLAMP_DROP 43783b10": {
+    "killed_by": "tests/features_cycle.py",
+    "old": "    held.cut_at = min(held.cut_at, now)  # the clock was set back: the off time starts again, never outlasting MIN_OFF",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`held.cut_at = (held.cut_at)  # the clock was set back: the off time starts again, never outlasting MIN_OFF`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/external_heat.py:ExternalHeatDetector._decay GUARD_OFF dd34b958": {
+    "killed_by": "tests/features_cycle.py",
+    "old": "        if elapsed < 0.0:  # the clock was set back: the fade starts again, and never outlasts its window",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:  # the clock was set back: the fade starts again, and never outlasts its window`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/fabric_learning.py:<module> CONST 7e415eaa": {
+    "killed_by": "tests/features_cycle.py",
+    "old": "HOUSE_LOSS_MIN_DELTA = 6.0",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CONST (`HOUSE_LOSS_MIN_DELTA = 12.0`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/fabric_learning.py:<module> CONST eb2d2529": {
+    "killed_by": "tests/features_cycle.py",
+    "old": "HOUSE_LOSS_MAX_RESIDUAL = 1.0  # \u00b0C",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CONST (`HOUSE_LOSS_MAX_RESIDUAL = 2.0  # \u00b0C`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/fabric_learning.py:JointGainsMoments.add CMP_BOUND 417d6622": {
+    "killed_by": "tests/features_cycle.py",
+    "old": "        if last is None or not 0.0 < utc_elapsed_seconds(at, last[0]) / 3600.0 <= longest_sample_hours(60.0 * dt_h):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if last is None or not 0.0 <= utc_elapsed_seconds(at, last[0]) / 3600.0 <= longest_sample_hours(60.0 * dt_h):`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
+  },
+  "custom_components/heatpump_optimizer/fabric_learning.py:JointGainsMoments.solve CMP_BOUND d235f5e9": {
+    "killed_by": "tests/features_cycle.py",
+    "old": "        if (total := float(n.sum())) < JOINT_GAINS_MIN_SAMPLES:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if (total := float(n.sum())) <= JOINT_GAINS_MIN_SAMPLES:`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/fabric_learning.py:JointGainsMoments.solve GUARD_OFF d235f5e9": {
+    "killed_by": "tests/features_cycle.py",
+    "old": "        if (total := float(n.sum())) < JOINT_GAINS_MIN_SAMPLES:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/fabric_learning.py:fold_joint_heat_loss_and_gains CLAMP_DROP 0e2e6870": {
+    "killed_by": "tests/features_cycle.py",
+    "old": "    new_profile = np.clip(old + HOUSE_LOSS_ALPHA * (target - old), 0.0, g_hi)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`new_profile = (old + HOUSE_LOSS_ALPHA * (target - old))`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/fabric_learning.py:fold_joint_heat_loss_and_gains GUARD_OFF f93fc13b": {
+    "killed_by": "tests/features_cycle.py",
+    "old": "    if not moments.add(hour, previous_time, delta_t, z, dt_h) or (fit := moments.solve()) is None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/fabric_learning.py:loss_residual_rejected CMP_BOUND 07ea7eb6": {
+    "killed_by": "tests/features_cycle.py",
+    "old": "    if abs(residual) <= HOUSE_LOSS_MAX_RESIDUAL:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if abs(residual) < HOUSE_LOSS_MAX_RESIDUAL:`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/fabric_learning.py:loss_residual_rejected GUARD_OFF 07ea7eb6": {
+    "killed_by": "tests/features_cycle.py",
+    "old": "    if abs(residual) <= HOUSE_LOSS_MAX_RESIDUAL:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/fabric_learning.py:loss_residual_rejected RETURN_DEL 80a0007e": {
+    "killed_by": "tests/features_cycle.py",
+    "old": "    return True",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/fd_gradient.py:run_once GUARD_OFF 43a8a5ad": {
+    "killed_by": "tests/features_cycle.py",
+    "old": "    if isinstance(batch, partial):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/flow_lift.py:ChargeOffset.observe CMP_BOUND d77633e3": {
+    "killed_by": "tests/features_cycle.py",
+    "old": "        if 0.0 <= lead <= FLOW_SUPPLY_MAX_C:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if 0.0 < lead <= FLOW_SUPPLY_MAX_C:`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
+  },
+  "custom_components/heatpump_optimizer/flow_lift.py:CouplingShare.advance_wood CMP_BOUND e6261bea": {
+    "killed_by": "tests/features_cycle.py",
+    "old": "        if not 0.0 < dt_h <= max_h:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if not 0.0 <= dt_h <= max_h:`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
+  },
+  "custom_components/heatpump_optimizer/ledger.py:_refilled BOOLOP ddf3a156": {
+    "killed_by": "tests/features_cycle.py",
+    "old": "    if spot is None and (known := reads.spots([start])):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if spot is None or (known := reads.spots([start])):`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/ledger.py:_refilled GUARD_OFF ddf3a156": {
+    "killed_by": "tests/features_cycle.py",
+    "old": "    if spot is None and (known := reads.spots([start])):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/ledger.py:book_metered CMP_BOUND 7aa154ca": {
+    "killed_by": "tests/features_cycle.py",
+    "old": "    if part.fee is not None and part.fee != 0.0 and bought > 0:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if part.fee is not None and part.fee != 0.0 and bought >= 0:`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/ledger.py:book_metered GUARD_OFF 00a4db82": {
+    "killed_by": "tests/features_cycle.py",
+    "old": "    if not np.isfinite(price):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/ledger.py:explain_metered GUARD_OFF 18f3c85f": {
+    "killed_by": "tests/features_cycle.py",
+    "old": "            if kwh <= 0.0:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/off_restore.py:writing GUARD_OFF 9525df8d": {
+    "killed_by": "tests/features_cycle.py",
+    "old": "        if not marks and held.writing.get(key) is marks:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/plan_slots.py:_aligned CLAMP_DROP 493e2e63": {
+    "killed_by": "tests/features_cycle.py",
+    "old": "    m = 0 if values is None else min(n, len(values))",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`m = 0 if values is None else (n)`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/process_plant.py:_room_host BOOLOP ac5b1cc0": {
+    "killed_by": "tests/features_cycle.py",
+    "old": "    return zones[1] if zone == \"lower\" and len(zones) > 1 else (zones or [\"upper_zone\"])[0]",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return zones[1] if zone == \"lower\" or len(zones) > 1 else (zones or [\"upper_zone\"])[0]`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+  }
+}
