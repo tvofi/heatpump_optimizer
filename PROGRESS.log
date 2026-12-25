@@ -21,3 +21,4 @@
 1798184807 CKPT code pushed; body refused on structure merged with main; measuring main alone snapshot d6b9ed6fec45
 1798184875 HB alive
 1798185403 CKPT merged main, recorded one budget row down; scoped gate at the final head snapshot 8575bc7eeef3
+1798185665 CKPT final gate and prepr running snapshot 322d67b6f5fe
