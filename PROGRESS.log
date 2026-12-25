@@ -13,3 +13,4 @@
 1798214265 HB alive
 1798214275 CKPT partial d2_late/out pushed to ciproxy/d2-abl-open at bd23f04adb; run still going snapshot 57cbeb224c6d
 1798214281 HB waits for done-d2-abl-open
+1798214484 CKPT DONE: ciproxy/d2-abl-open at 3a00aa1179, VERDICT: PASS snapshot 530ade06727e
