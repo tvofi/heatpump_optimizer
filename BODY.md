@@ -1,18 +1,22 @@
-Behind a buffer tank the heating circulation pump now stands while the rooms are warm, so the heat stays in the tank instead of running into rooms that are already at the top of their band. This is Part 1 of the approved design (`design/r12-owner-circulation-planning` at 07e77e49, verdict c44fe6bc). Parts 2 to 4 are carries.
+Behind a buffer tank the heating circulation pump now stands while the rooms are warm, so the heat stays in the tank instead of running into rooms that are already at the top of their band (Part 1). The plan is made with the water still for the hours it expects the pump to stand (Part 2). Parts 3 and 4 of the design are carries.
 
-With the default curve range the pump all but never stopped while a plan was in force, so a hot tank ran into warm rooms.
+Part 1 is ece754ae17f00b46d90f04029485a7a207012a14 and its reviewed code is not touched. Part 2's delta is `git diff ece754ae17f00b46d90f04029485a7a207012a14...HEAD`. The whole is stacked on batch D at 4a44a6f34277cbe03b5208247b718418bf136c6e.
 
-It is stacked on batch D at 4a44a6f34277cbe03b5208247b718418bf136c6e. Its own change is `git diff 4a44a6f34277cbe03b5208247b718418bf136c6e...HEAD`.
+The approved note 07e77e49 covers Part 1 and carries Part 2 to section 4 of its earlier version d22ec1fd, which is what is built here. That section kept every store that also makes hot water out of Part 2, by an explicit list, because the told plan missed more hot water there. The coordinator's order of 25 December asks for no row exception, so there is no list. Its warning shows again in the first question below.
 
-## Question that must be ruled on before the merge
+## Questions that must be ruled on before the merge
 
-The full run the brief ordered, one day in each row, has no worse case. I also played 103 of the cases where the stop acts for three days, which nobody had asked for. Three of them break the owner's rule when it is read strictly. Each comes out the same in every paired draw, so it is not noise:
+The four rows of the blocking verdict, three days, both valves, both start tanks, three draws, 48 pairs a rule:
 
-- **Matrix row 7** (a fire into a small tank, a warm summer) is worse by 5.9 on 376, in 6 of 6 draws. The heat held overnight reaches a day that is hot too.
-- **Install 8**: 5 minutes more without hot water in three days, in 6 of 6 draws. Its number falls from 37.8 to 17.9.
-- **Install 661**: 15 minutes more without hot water in three days, in 4 of 4 draws. Its number falls from 85405 to 80809.
+1. **The missed hot water of the verdict came from the harness, not from Part 1.** Installs 661, 8 and 655 have a hot-water coil in the wood tank. The plan counts on it; the harness's plant had none, so the plant ran short of heat that a real house takes from the wood tank. With the coil in the plant, at the plan's own effectiveness and up to 15 % off like every other parameter, **Part 1 alone misses more hot water in 0 of 48 pairs, and install 661 in none**. On the old plant (`--no-coil`) install 661 is not cleared by Part 2 either: 3 of its 4 cells still miss more. So Part 2 is not what clears 661.
+2. **Part 2 makes one cell worse.** Install 8, 3-way valve, start tank 65: missed hot water in three days is 0.78, 0.32 and 0.33 h today, 0.48, 0.17 and 0.03 h with Part 1, and 0.75 h in all three draws with Part 2. Install 8 from 50 behind the 3-way valve is over in one draw of three by 0.08 h. Over the row's four cells Part 2 still misses less than today in every draw (3.88, 2.33, 3.99 h against 5.19, 3.13, 4.49 h). Cause: the told plan credits the warmer wood tank, buys no hot water in the morning of the first day where the untold plan buys 0.25 kWh, and has no margin when the plant draws more than the plan expects.
+3. **Matrix row 7 behind the 3-way valve stays worse, with either part**: +5.2 on 399 from 50, +7.8 on 660 from 65, in all three draws; behind the 4-way valve it is better by 42 and 153. Cause: that row buys no space heat in any solve, so its bill is the same 6.36 and no plan can change it. Stored fire heat reaches the slab on a later hot day. It is when Part 1 releases the heat, not what the plan knows.
 
-I added no gate for these rows: a branch for one row is what the owner's note of 25 December refuses, and I found no general limit that removes all three. Question: does the one-day run decide, or do three days block Part 1 until Part 2 tells the plan that the water stands?
+What Part 2 gains in these rows is small: install 655, 4-way from 65, falls from 160 to 139, and the bill falls by up to about 1 in other cells of installs 655 and 8.
+
+Question: do Part 1 and Part 2 land together with the cell of point 2 open, or does Part 1 land alone, which on the corrected plant misses no more hot water in any of these pairs? And is matrix row 7 judged by the cell or by the row, whose four cells together fall? I added no limit and no exception for either.
+
+**The wide three-day play of every case where the stop acts is owed.** It runs once, on the head joined with batch D2's final head, which is not named yet. Part 1's own three-day figures below were made on the plant without the coil, so their hot water does not hold for houses with one.
 
 ## What a user sees change
 
@@ -23,6 +27,16 @@ I added no gate for these rows: a branch for one row is what the owner's note of
 - Every other house: nothing changes. The help text and the guide say which houses these are, in all six languages.
 
 ## How it is built
+
+Part 2:
+
+- `WeatherSeries.space_flow`, one optional number for each step, multiplies the heat drawn behind the valve in the step, the joint walk and the batch, where the metered step's factor already stood. None is today's plant bit for bit.
+- `pump_schedule.PlannedStop.flow` walks `tank_stop` on the solved plan. `circulation.planned_flow_of` hands it to the solve as `SolveInputs.flow_of`; the optimizer does not know the rule, only that a plan has a flow. Then one more solve, started from the first plan.
+- Payment: `optimize()` freed hand pins in three copies of one loop. They are two functions in `manual_plan.py`, beside the encoding they read. `class_excess_loc` falls to 15429 and no row rises.
+- The savings reference and the what-if pair keep today's pump, on both sides of each comparison.
+
+Part 1:
+
 
 - `pump_schedule.py` decides and stays pure. `space_pump_should_run` is not edited; the command is today's answer and not `tank_stop`, so the change can only add a stop.
 - `away.py` gives the band (`delivered_band`) from the fields the solve itself is given (`_planned_fields`, now shared with `solve_bands`).
@@ -62,6 +76,15 @@ Every one this change adds. None was added for one row of a test. The limits com
 | Not zone groups | they have targets of their own and one house band does not answer for them | a group could be held under its own target |
 | Overridden by boost, comfort mode, a fault hold, no plan, a second source that heats | someone or something else decides then | the stop would work against it |
 
+Part 2 adds no constant and no threshold:
+
+| Rule | Where it comes from | Without it |
+|---|---|---|
+| Where the plan expects the pump to stand is `tank_stop` itself, walked on the plan's own rooms, from the stop that holds now | the live pump's own rule, one judgement for both | the plan and the pump disagree by construction |
+| At a standing step every circuit behind the valve draws nothing | physics: no water moves | the plan empties a tank that stays full |
+| A plan with no stand in it is not made again | nothing changed | a second solve for the same plan |
+| A day pinned by hand keeps the plan its pins made | the existing rule of the valve's hold schedule | the release of an unsafe pin would have to run again |
+
 ### Combination matrix
 
 "P" is played in the closed loop, "W" is a check of what the coordinator writes, "L" a check of what the learners are told.
@@ -91,12 +114,23 @@ Every one this change adds. None was added for one row of a test. The limits com
 | Freezing; a room near its floor | runs | P, W |
 | Pump entity unread | the learners are told "mixed" | L |
 | Thermostats that close zones | not on this tree | carry |
+| Part 2: every row above that stops | the plan is told, with the zones that are read and the store the fire warms | checks on the solve's inputs; parity of step, joint walk and batch for one zone, two zones, a wood tank, a direct slab and a second source |
+| Part 2: every row above that stays as today; a reading lost; hand pins | the solve is told nothing | null checks on the solve's inputs and on the plan |
+| Part 2: a wood tank the plan does not model apart (one zone) | its heat is read on the one store the plan has | check on `fired_track` |
 
 ## Head
 
-ece754ae17f00b46d90f04029485a7a207012a14
+0d93479e41e951918029a19ceeeff418d6fd2c8e
 
 ## Mutation proof
+
+Part 2: 14 places of the table's own operators, each red on a mutated copy, and 20 more by hand on what the operators do not draw, all red. Three of the 20 survived at first and got a check each. Examples:
+
+- the flow factor dropped from any one of the six laws or walks: "a stand is the same to the last bit in the batch, the step by step and the joint walk" fails.
+- the stop that holds now not handed over: "a stop that holds now is where the plan's own begins" fails.
+- the repair of a full tank left on the old weather: "the full tank's repair walks the plan with the water still too" fails.
+
+Part 1:
 
 Every site the diff adds or edits was mutated on a copy of the tree and the two new sections run against it: every one is red. 35 more by hand, on what the table's operators do not draw (the 24 hours, the 30 and the 10 minutes, the coldest zone against the warmest, each part of `tank_between`, whose heat the line reads, the buffer's ceiling, each override, the wait for a write in flight, the close, the hand-back's listener, the forgotten stop, the return inside the plan): 35 of 35 red. Examples:
 
@@ -108,7 +142,7 @@ Every site the diff adds or edits was mutated on a copy of the tree and the two 
 
 ## Unpinned sites
 
-None from this change. `tests/mutation_table.py` counts 1139 unpinned places at the base and 1139 here. Each new place has a row under `tests/mutation_ledger/`, measured on the new section run alone; one, `if TYPE_CHECKING:` in `circulation.py`, is triaged as equivalent. Seven rows went with the lines that left the coordinator and `solve_bands`.
+None from this change. `tests/mutation_table.py` counts 1139 unpinned places at batch D, 1139 after Part 1 and 1139 here. Each new place has a row under `tests/mutation_ledger/`, measured on the new section run alone; one, `if TYPE_CHECKING:` in `circulation.py`, is triaged as equivalent. Seven rows went with the lines that left the coordinator and `solve_bands`.
 
 The check measures against main, so it also counts what batch D adds. These 676 places are batch D's, each left to batch D's own pull request:
 
@@ -772,6 +806,25 @@ The check measures against main, so it also counts what batch D adds. These 676 
 
 ## Figures
 
+Part 2, the short checks: `python3 dev/audit/harnesses/r12_circulation_tank_stop.py judge` on what `play` writes with `--hours 72 --rules today,part1,stop` and the draws `@1` and `@2`, on installs 661, 8 and 655 and matrix row 7. `stop` is the product, `part1` the same stop with a plan that is not told.
+
+| Rule against today, plant with the coil | Pairs | Better | Same | Worse on the number | More hot water missed |
+|---|---|---|---|---|---|
+| Part 1 alone | 48 | 36 | 6 | 6, all matrix row 7, 3-way | 0 |
+| Part 1 and 2 | 48 | 36 | 6 | the same 6 | 3, all install 8, 3-way |
+
+| Rule against today, the old plant (`--no-coil`), one draw | Pairs | Worse on the number | More hot water missed |
+|---|---|---|---|
+| Part 1 alone | 16 | 2, matrix row 7 | 6 |
+| Part 1 and 2 | 16 | 2, matrix row 7 | 7 |
+
+- Heat pump starts fall by 66 with Part 1 and by 82 with both, over the 48 pairs.
+- Install 8's own hot water under today's rule moves by up to 0.63 h between draws of a millionth in the price, so its single cells are noisy; in the cell of question 2 the told plan gives 0.75 h in every draw.
+- Tried and not kept: the stand hours are read on the first plan's rooms, which moving water heated, so late in the day they are too many (95 steps against 24 in one solve). Walking the same schedule again with the water still until it agrees changed no hour that is acted on: the same 0.75 h in all three draws. It is a known limit.
+- Scoped suites at this head: green on it are `features`, `features_actuation` (433 checks), `features_model` (672), `features_plan`, `golden` (57 scenarios, no drift against ece754ae17f0), `env_drift`, `guard_pins`, `cycle_lane`, `class_ratchet`, `doc_claims`, `structure` and `typing_ruler`; the other scoped scripts ran at f1e42c8b93, before the last tidying of Part 2's code. Three plays repeated on this head give the decisive run's figures to the last digit. The freeze check of `features.py` holds, run by itself.
+
+Part 1, on the plant without the coil:
+
 The plays come from `python3 dev/audit/harnesses/r12_circulation_tank_stop.py judge`, on what its `play` writes. Its rows are `d12_no_worse/rows.json` at 80b11054. The plant has no ThermalModel. "Worse" is more than 0.02 or 0.1 % on the one number. "Pairs" are plays of today and of the stop from the same solve.
 
 | Run | Pairs | Stop acts | Better | Same | Worse |
@@ -793,16 +846,23 @@ The plays come from `python3 dev/audit/harnesses/r12_circulation_tank_stop.py ju
 
 ## Architecture score
 
+Architecture score: dS +0.0000 NULL (Part 2, ece754ae17f0 to this head; `hub_solve_writes` is left out on both sides, see Red checks)
+
+Part 1 alone, as it was handed off:
+
 Architecture score: dS +0.0035
 
 coord_footprint 2469 to 2463, batch D at 4a44a6f3 to this head. One metric is left out on both sides, `hub_solve_writes`: on batch D's tree it does not end (see Red checks).
 
 ## Raise justification
 
-This change raises no cap. Measured against main the diff holds one, in `tests/features_frozen_budgets.json`, and it is batch D's: that file is the same at 4a44a6f3 and at this head.
+Neither part raises a cap. Measured against main the diff holds one, in `tests/features_frozen_budgets.json`, and it is batch D's: that file is the same at 4a44a6f3 and at this head.
 
 Payments tried: none here, since nothing here is raised; batch D's own pull request answers for its raise.
-Architecture score: dS +0.0035 IMPROVES
+
+Part 1 alone, from batch D, reads dS +0.0035, and Part 2 dS +0.0000. The line below is what the gate asks for, main to this head, so batch D is in it. `hub_solve_writes` is left out on both sides (see Red checks). "WORSENS" comes from two rises: `coord_footprint` 2445 to 2463, batch D's (2469 before Part 1, which lowers it), and `computed_attr_access` 26 to 27, already 27 at ece754ae17f0.
+
+Architecture score: dS +7.7913 WORSENS
 
 ## Red checks
 
@@ -813,13 +873,16 @@ None of these comes from this change. Each is red on the base too, except where 
 - `tests/harness_headers.py`: `qs_rules.py` reads the device rule as not done, on the base too, since the device's name fields became plain.
 - `tests/mutation_table.py`: the ledger held one row for a line of `entity.py` that batch D rewrote. The last commit deletes it.
 - `budget-raise-gate`: the spans that batch D takes out of `tests/features_frozen_budgets.json`. This change does not touch that file. The gate is the detector, and it is cheap; batch D's own review answers it.
-- Not run: `tests/stress.py`, `card_browser.mjs` (no card file changes), and the red history of the commits, which is read once before the merge.
+- `tests/stress.py`: 2 of 136 red at this head, "the probed scenarios' memory peaks" and "shoulder: cheaper than holding the setpoint" (4.76 against 3.96). Both are red at ece754ae17f0 too, the second with the same figures, where 4 more are red that compare the head with its base. None is new here.
+- This head does not merge cleanly with main at 381da76e7ea9: `optimizer.py` (`_lowest_arm`), the card, `docs/dashboard-card.md`, `features_plan.py`, `features_surface.py` and the claims file. ece754ae17f0 conflicts in the same six files and no line of Part 2 is in a conflict: it is batch D against main, and batch D2 is being rebuilt there. Not merged here.
+- `tests/typing_ruler.py` was red once from Part 2, one argument type, and is fixed; the detector is that script, 32 s.
+- Not run: `card_browser.mjs` (no card file changes), and the red history of the commits, which is read once before the merge.
 - `tests / mutation` at ece754ae17f0: red by construction on the 647 site(s) under `## Unpinned sites`; mutation-autofix pins killed sites after the push.
 
 ## Forward-carry
 
-- The three-day cases above: Part 2 is where the plan learns that the water stands. The harness plays them with `--hours 72`. Carry: dismissed: meant for R12-OWNER-CIRCULATION-PLANNING on the round 12 roster (handoff/audit-r12-roster at 0b30e8b4a196), which is not on main yet; the orchestrator writes it there
-- Part 2, the plan is told that the water stands; Part 3, the 4-way valve's law; Part 4, why the bill rises in combi stores. Carry: dismissed: meant for R12-OWNER-CIRCULATION-PLANNING on the round 12 roster (handoff/audit-r12-roster at 0b30e8b4a196), which is not on main yet; the orchestrator writes it there
+- The wide three-day play on the head joined with batch D2, with the coil in the plant, and the two open questions above. Carry: dismissed: meant for R12-OWNER-CIRCULATION-PLANNING on the round 12 roster (handoff/audit-r12-roster at 0b30e8b4a196), which is not on main yet; the orchestrator writes it there
+- Part 3, the 4-way valve's law; Part 4, why the bill rises in combi stores. Carry: dismissed: meant for R12-OWNER-CIRCULATION-PLANNING on the round 12 roster (handoff/audit-r12-roster at 0b30e8b4a196), which is not on main yet; the orchestrator writes it there
 - Houses with zone groups get the stop once `delivered_band` in `custom_components/heatpump_optimizer/away.py` answers per group. Carry: dismissed: meant for R12-NZONE-CYCLE-SURFACE on the round 12 roster (handoff/audit-r12-roster at 0b30e8b4a196), which is not on main yet; the orchestrator writes it there
 - `tools/audit/archscore/metrics/hub_solve_writes.py` does not end on batch D's tree (see Red checks). Carry: dismissed: meant for batch D on the round 12 roster (handoff/audit-r12-roster at 0b30e8b4a196), which is not on main yet; the orchestrator writes it there
 
