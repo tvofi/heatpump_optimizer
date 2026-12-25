@@ -2,3 +2,4 @@
 1798173553 CKPT checked out head 4ec6feb2, fetched main and handoff-wip ref snapshot d3b8483d0c78
 1798173934 CKPT features_plan.py running detached snapshot d5beb83b5955
 1798174654 CKPT RESULT published and read back: rc=0, 609 ok snapshot 3abe652200ca
+1798174658 DONE features plan rc=0, 609 ok, 0 FAIL; result pushed
