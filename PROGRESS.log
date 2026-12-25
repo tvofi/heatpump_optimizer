@@ -29,3 +29,4 @@
 1798207985 CKPT also seen, measured on v11.0.0, v11.1.0 and the current checkout: a combi store is planned with 10.7 kW on a 6 kW pump, 27-37 steps, status optimal; tank falls to 31.5 C; not from this range snapshot 2349a3cf4b90
 1798207991 HB waits for done-bench3
 1798208045 HB alive
+1798208199 HB waits for done-bench3
