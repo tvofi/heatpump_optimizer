@@ -1,0 +1,488 @@
+<stdin>:23: DeprecationWarning: 'maxsplit' is passed as positional argument
+$ docker run --rm --add-host api.tibber.com:127.0.0.1 -e TZ=Europe/Stockholm -v <tmp>/config:/config -v <tmp>/opt:/opt/hpo:ro --entrypoint python3 local-2026.12.3 /opt/hpo/nightly_ha.py --inside --plan-budget 240.0
+$ docker run --rm --add-host api.tibber.com:127.0.0.1 -e TZ=Europe/Stockholm -v <tmp>/config:/config -v <tmp>/opt:/opt/hpo:ro --entrypoint python3 local-2026.12.3 /opt/hpo/nightly_ha.py --inside --plan-budget 240.0 --a3e-only
+$ docker run --rm --add-host api.tibber.com:127.0.0.1 -e TZ=Europe/Stockholm -v <tmp>/config:/config -v <tmp>/opt:/opt/hpo:ro --cap-add SYS_PTRACE --entrypoint python3 local-2026.12.3 /opt/hpo/nightly_ha.py --inside --plan-budget 240.0 --heartbeat-only
+  ok   run:driver_reported  [1 result markers in the container's output]
+--- inside the container ---
+  ok   shape:package_at_config_path  [/config/custom_components/heatpump_optimizer is not an integration]
+  ok   shape:no_tests_sibling  [a tests/ sibling puts _worker_env on the branch no install takes]
+  ok   shape:inherited_pythonpath_cannot_mask  [inherited PYTHONPATH already resolves custom_components: []]
+  ok   contract:real_provider  [exit 0; features filter naming ai_task is refused exactly where the module cannot be imported
+  ok   walker refuses a NumberSelector built outside _number
+  ok   walker accepts _number and _widen_to_fit
+  ok   walker refuses _number that omits mode
+  ok   walker refuses description={advanced: True}
+  ok   contract:stub_provider  [exit 0; ator.REQUEST_REFRESH_DEFAULT_COOLDOWN
+  ok   walker refuses a NumberSelector built outside _number
+  ok   walker accepts _number and _widen_to_fit
+  ok   walker refuses _number that omits mode
+  ok   walker refuses description={advanced: True}
+  ok   the two reports are one stub run and one real run
+  ok   every member of components.binary_sensor.BinarySensorDeviceClass exists upstream with the same value
+  ok   every member of components.climate.ClimateEntityFeature exists upstream with the same value
+  ok   every member of components.climate.HVACAction exists upstream with the same value
+  ok   every member of components.climate.HVACMode exists upstream with the same value
+  ok   components.diagnostics.REDACTED equals upstream's
+  ok   every entry of components.sensor.DEVICE_CLASS_STATE_CLASSES matches upstream's
+  ok   every member of components.sensor.NON_NUMERIC_DEVICE_CLASSES exists upstream with the same value
+  ok   every member of components.sensor.SensorDeviceClass exists upstream with the same value
+  ok   every member of components.sensor.SensorStateClass exists upstream with the same value
+  ok   every member of config_entries.ConfigEntryState exists upstream with the same value
+  ok   config_entries.SOURCE_RECONFIGURE equals upstream's
+  ok   every member of const.Platform exists upstream with the same value
+  ok   every member of const.units exists upstream with the same value
+  ok   every member of core.SupportsResponse exists upstream with the same value
+  ok   every member of helpers.device_registry.DeviceEntryType exists upstream with the same value
+  ok   every member of helpers.entity.EntityCategory exists upstream with the same value
+  ok   every member of helpers.issue_registry.IssueSeverity exists upstream with the same value
+  ok   every member of helpers.selector.NumberSelectorMode exists upstream with the same value
+  ok   every member of helpers.selector.SelectSelectorMode exists upstream with the same value
+  ok   every member of helpers.selector.TextSelectorType exists upstream with the same value
+  ok   helpers.storage: how a stored document decodes equals upstream's
+  ok   contract:probes_agree  [exit 0; ity component. nightly_ha.py reaches it through the real package to resolve an entity object; no lane here needs one.
+  ok   ha:home_assistant_is_real  [bootstrap returned None]
+  ok   ha:core_running  [core state is RUNNING]
+  ok   entry:loaded  [entry state is ConfigEntryState.LOADED (reason: None)]
+  ok   a6:loaded  [entry loaded after corrupt stores]
+  ok   a6:list  [corrupt payload dropped]
+  ok   a6:string  [corrupt payload dropped]
+  ok   a6:number  [corrupt payload dropped]
+  ok   a12:migrates  [after=7 expected=7]
+  ok   a13:currency  [coordinator='EUR' instance='EUR']
+  ok   entities:registered  [55 enabled entities across ['binary_sensor', 'button', 'climate', 'datetime', 'sensor', 'switch']]
+  ok   entities:coordinator_healthy  [last_update_success is False: every entity is unavailable at once]
+  ..   84 registered, 29 disabled by default, 7 unavailable, 7 of those self-gated
+  ok   entities:none_unavailable_by_coordinator  [0 unavailable without gating themselves: []]
+  ok   a3:roster  [84 registered, 84 in the committed collect() roster; missing=[]; extra=[]]
+  ok   a3:orjson  [0 failed HA json_bytes]
+  ok   a3:finite  [0 non-finite]
+  ok   a3:device_class_state_class  [0 forbidden pair(s)]
+  ok   a10:no_credential  [no demanded token in payload]
+  ok   a10:no_precise_location  [0 coordinate(s) beyond 2 dp]
+  ok   a16:debug_inline  [the download 8063615B against the 8388608B cap; 63343 row(s) inline]
+  ok   a16:debug_capped  [bundle 9338551B against the 8388608B cap; the download 38064B]
+  ok   plan:optimization_result  [no solve completed; solve_failures=0]
+  ok   plan:last_optimization_published  [the payload's last_optimization is the repair notice's em-dash]
+  ok   plan:current_action_published  [current_action={'power': 0.0, 'setpoint': 19.0, 'mode': 'off', 'price': 0.48, 'power_normalized': 0.0, 'heat_pump_on': False, 'displace_value': -3.3, 'space_reason': 'idle_coasting', 'dhw_reason': None, 'why_now': {'t': '2026-12-25T02:30:00+01:00', 'drivers': [{'code': 'price_rank', 'direction': 'run', 'weight': 82.6}, {'code': 'comfort_floor', 'direction': 'idle', 'weight': -10.4}, {'code': 'forecast', 'direction': 'idle', 'weight': -7.0}, {'code': 'mold_guard', 'direction': 'neutral', 'weight': 0.0}, {'code': 'away', 'direction': 'neutral', 'weight': 0.0}]}, 'upper_setpoint': 19.0, 'lower_setpoint': 19.0, 'solar_gain_kw': 0.0, 'stored_kw_th': -3.0761081768573604, 'comfort_kw': -0.037727786865234335, 'steady_cop': 2.8000000000000003, 'baseline_kw': 1.0167127417347896, 'solar_reduction_factor': np.float64(1.0), 'wind_anticipation_factor': 1.02, 'pre_heat_urgency': np.float64(0.07)}]
+  ok   plan:setpoints_non_empty  [96 setpoints in the plan]
+  ok   plan:no_solve_repair  [solve-route repairs raised: []; everything raised: ['lower_floor_modelled']]
+  ok   a4:bridged  [bridged: last_update_success=True, price_feed_stale raised, 52 entities available]
+  ok   a4:ended_refused  [bridged: last_update_success=True, price_feed_stale raised, 52 entities available]
+  ok   a4:failed  [last_update_success=False]
+  ok   a4:unavailable  [55 unavailable]
+  ok   a4:buttons  [6 button(s) unavailable]
+  ok   a4:no_stale  [52 pre-break value(s) gone]
+  ok   a4:recovered  [recovered 52 after last_update_success=True]
+  ok   a5:pages_ok  [39 step(s) save-or-menu]
+  ok   a5:byte_unchanged  [6101B identical]
+  ok   a5:service_examples  [10 example(s) accepted]
+  ok   a5:service_bounds  [98 bound(s) accepted]
+  ok   a9:reload_loaded  [5 of 5 reload(s) loaded (need 5)]
+  ok   a9:roster_unchanged  [84 id(s) unchanged]
+  ok   a9:no_growth  [ceiling tasks=1 listeners=93 stop=57; max t/l/s=1/93/57]
+  ok   a11:invalid  [service raised]
+  ok   a11:no_entry  [service raised]
+  ok   a11:run_failed  [service raised]
+  ok   a8:already_configured  [duplicate setup aborted as 'already_configured']
+  ok   a8:register_once  [18 registered after two entries; catalog 18; extra=[]; missing=[]]
+  ok   a8:deregister  [18 registered after unload; catalog 18; extra=[]; missing=[]]
+  ok   a3:no_constructor_defaults  [0 constructor default(s) published as available]
+  ..   hb:positive_control| stall >= 254 ms; loop thread:
+  ..   hb:positive_control|   File "/opt/hpo/nightly_ha.py", line 3855, in <module>
+  ..   hb:positive_control|   File "/opt/hpo/nightly_ha.py", line 3851, in main
+  ..   hb:positive_control|   File "/opt/hpo/nightly_ha.py", line 3238, in _run_inside
+  ..   hb:positive_control|   File "<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
+  ..   hb:positive_control|   File "<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
+  ..   hb:positive_control|   File "<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 706, in run_until_complete
+  ..   hb:positive_control|   File "<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 677, in run_forever
+  ..   hb:positive_control|   File "<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2056, in _run_once
+  ..   hb:positive_control|   File "<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
+  ..   hb:positive_control|   File "/opt/hpo/nightly_ha.py", line 2134, in _hb_spin
+  ..   hb:positive_control| sampler rc=0:
+  ..   hb:positive_control| Thread 3118
+  ..   hb:positive_control|     _PollLikeSelector.select (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/selectors.py:398)
+  ..   hb:positive_control|     Popen._communicate (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/subprocess.py:2153)
+  ..   hb:positive_control|     Popen.communicate (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/subprocess.py:1221)
+  ..   hb:positive_control|     run (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/subprocess.py:557)
+  ..   hb:positive_control|     LoopHeartbeat.dump (/opt/hpo/nightly_ha.py:2205)
+  ..   hb:positive_control|     LoopHeartbeat._watch (/opt/hpo/nightly_ha.py:2190)
+  ..   hb:positive_control| Thread 2997
+  ..   hb:positive_control| Thread 2998
+  ..   hb:positive_control|     _ChannelShutdownManager._run_safe_shutdown_loop (<home>/batchc/stable-venv/lib/python3.14/site-packages/pycares/__init__.py:445)
+  ..   hb:positive_control| Thread 2961
+  ..   hb:positive_control|     _worker (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:positive_control|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:positive_control| Thread 2960
+  ..   hb:positive_control|     EpollSelector.select (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/selectors.py:452)
+  ..   hb:positive_control|     reply_ready (/config/custom_components/heatpump_optimizer/worker_pipe.py:58)
+  ..   hb:positive_control|     read_reply (/config/custom_components/heatpump_optimizer/worker_pipe.py:151)
+  ..   hb:positive_control|     _run_in_process (/config/custom_components/heatpump_optimizer/coordinator.py:2067)
+  ..   hb:positive_control|     WorkerContext.run (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:73)
+  ..   hb:positive_control|     _WorkItem.run (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:86)
+  ..   hb:positive_control|     _worker (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:119)
+  ..   hb:positive_control|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:positive_control| Thread 2959
+  ..   hb:positive_control|     _worker (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:positive_control|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:positive_control| Thread 2958
+  ..   hb:positive_control|     _worker (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:positive_control|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:positive_control| Thread 2957
+  ..   hb:positive_control|     _worker (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:positive_control|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:positive_control| Thread 2955
+  ..   hb:positive_control|     _worker (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:positive_control|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:positive_control| Thread 2954
+  ..   hb:positive_control|     _worker (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:positive_control|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:positive_control| Thread 2953
+  ..   hb:positive_control|     _worker (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:positive_control|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:positive_control| Thread 2952
+  ..   hb:positive_control|     QueueListener.dequeue (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/logging/handlers.py:1559)
+  ..   hb:positive_control|     QueueListener._monitor (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/logging/handlers.py:1613)
+  ..   hb:positive_control| Thread 2951
+  ..   hb:positive_control|     _worker (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:positive_control|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:positive_control| Thread 2946
+  ..   hb:positive_control|     _PollLikeSelector.select (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/selectors.py:398)
+  ..   hb:positive_control|     BaseServer.serve_forever (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/socketserver.py:235)
+  ..   hb:positive_control| Thread 2915
+  ..   hb:positive_control|     _hb_spin (/opt/hpo/nightly_ha.py:2134)
+  ok   hb:positive_control  [a 600 ms spin read as 600.5 ms; dump names the spin: True; sampler rc=0 names it: True; try 1 of 1 (at most 3)]
+  ok   hb:untouched_exit  [max gap 5.9 ms over 2625 tick(s), bound 1000 ms; 0 dump(s); reloaded=False (want False)]
+  ..   hb:changed_save| stall >= 272 ms; loop thread:
+  ..   hb:changed_save|   File "/opt/hpo/nightly_ha.py", line 3855, in <module>
+  ..   hb:changed_save|   File "/opt/hpo/nightly_ha.py", line 3851, in main
+  ..   hb:changed_save|   File "/opt/hpo/nightly_ha.py", line 3238, in _run_inside
+  ..   hb:changed_save|   File "<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
+  ..   hb:changed_save|   File "<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
+  ..   hb:changed_save|   File "<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 706, in run_until_complete
+  ..   hb:changed_save|   File "<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 677, in run_forever
+  ..   hb:changed_save|   File "<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2056, in _run_once
+  ..   hb:changed_save|   File "<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
+  ..   hb:changed_save|   File "/config/custom_components/heatpump_optimizer/__init__.py", line 407, in async_update_options
+  ..   hb:changed_save|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/config_entries.py", line 2711, in async_reload
+  ..   hb:changed_save|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/config_entries.py", line 2609, in async_setup
+  ..   hb:changed_save|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/config_entries.py", line 751, in async_setup
+  ..   hb:changed_save|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/config_entries.py", line 1017, in __async_setup_with_context
+  ..   hb:changed_save|   File "/config/custom_components/heatpump_optimizer/__init__.py", line 351, in async_setup_entry
+  ..   hb:changed_save|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/config_entries.py", line 3025, in async_forward_entry_setups
+  ..   hb:changed_save|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/config_entries.py", line 3040, in _async_forward_entry_setups_locked
+  ..   hb:changed_save|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/config_entries.py", line 3042, in <genexpr>
+  ..   hb:changed_save|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/util/async_.py", line 43, in create_eager_task
+  ..   hb:changed_save|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/config_entries.py", line 3081, in _async_forward_entry_setup
+  ..   hb:changed_save|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/config_entries.py", line 751, in async_setup
+  ..   hb:changed_save|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/config_entries.py", line 1017, in __async_setup_with_context
+  ..   hb:changed_save|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/components/switch/__init__.py", line 84, in async_setup_entry
+  ..   hb:changed_save|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/helpers/entity_component.py", line 195, in async_setup_entry
+  ..   hb:changed_save|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/helpers/entity_platform.py", line 466, in async_setup_entry
+  ..   hb:changed_save|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/helpers/entity_platform.py", line 496, in _async_setup_platform
+  ..   hb:changed_save|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/util/async_.py", line 43, in create_eager_task
+  ..   hb:changed_save|   File "/config/custom_components/heatpump_optimizer/switch.py", line 58, in async_setup_entry
+  ..   hb:changed_save|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/helpers/entity_platform.py", line 624, in _async_schedule_add_entities_for_entry
+  ..   hb:changed_save|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/config_entries.py", line 1548, in async_create_task
+  ..   hb:changed_save|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/core.py", line 894, in async_create_task_internal
+  ..   hb:changed_save|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/util/async_.py", line 43, in create_eager_task
+  ..   hb:changed_save|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/helpers/entity_platform.py", line 777, in async_add_entities
+  ..   hb:changed_save|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/helpers/entity_platform.py", line 726, in _async_add_entities
+  ..   hb:changed_save|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/helpers/entity_platform.py", line 923, in _async_add_entity
+  ..   hb:changed_save|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/helpers/entity_platform.py", line 1079, in _async_add_entity_impl
+  ..   hb:changed_save|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/helpers/entity_platform.py", line 849, in _async_get_entity_device
+  ..   hb:changed_save|   File "/config/custom_components/heatpump_optimizer/entity.py", line 398, in device_info
+  ..   hb:changed_save|   File "/config/custom_components/heatpump_optimizer/coordinator.py", line 4077, in device_info
+  ..   hb:changed_save|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/helpers/device_registry.py", line 277, in keys
+  ..   hb:changed_save|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/helpers/device_registry.py", line 160, in _report_deprecated_mapping_use
+  ..   hb:changed_save|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/helpers/frame.py", line 195, in report_usage
+  ..   hb:changed_save|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/helpers/frame.py", line 131, in get_integration_frame
+  ..   hb:changed_save| sampler rc=0:
+  ..   hb:changed_save| Thread 3202
+  ..   hb:changed_save|     _PollLikeSelector.select (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/selectors.py:398)
+  ..   hb:changed_save|     Popen._communicate (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/subprocess.py:2153)
+  ..   hb:changed_save|     Popen.communicate (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/subprocess.py:1221)
+  ..   hb:changed_save|     run (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/subprocess.py:557)
+  ..   hb:changed_save|     LoopHeartbeat.dump (/opt/hpo/nightly_ha.py:2205)
+  ..   hb:changed_save|     LoopHeartbeat._watch (/opt/hpo/nightly_ha.py:2190)
+  ..   hb:changed_save| Thread 2997
+  ..   hb:changed_save| Thread 2998
+  ..   hb:changed_save|     _ChannelShutdownManager._run_safe_shutdown_loop (<home>/batchc/stable-venv/lib/python3.14/site-packages/pycares/__init__.py:445)
+  ..   hb:changed_save| Thread 2961
+  ..   hb:changed_save|     _worker (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:changed_save|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:changed_save| Thread 2960
+  ..   hb:changed_save|     _worker (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:changed_save|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:changed_save| Thread 2959
+  ..   hb:changed_save|     _worker (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:changed_save|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:changed_save| Thread 2958
+  ..   hb:changed_save|     _worker (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:changed_save|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:changed_save| Thread 2957
+  ..   hb:changed_save|     _worker (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:changed_save|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:changed_save| Thread 2955
+  ..   hb:changed_save|     _worker (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:changed_save|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:changed_save| Thread 2954
+  ..   hb:changed_save|     _worker (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:changed_save|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:changed_save| Thread 2953
+  ..   hb:changed_save|     _worker (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:changed_save|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:changed_save| Thread 2952
+  ok   hb:changed_save  [max gap 287.9 ms over 4474 tick(s), bound 1000 ms; 1 dump(s); reloaded=True (want True)]
+  ..   hb:menu_saves| stall >= 261 ms; loop thread:
+  ..   hb:menu_saves|   File "/opt/hpo/nightly_ha.py", line 3855, in <module>
+  ..   hb:menu_saves|   File "/opt/hpo/nightly_ha.py", line 3851, in main
+  ..   hb:menu_saves|   File "/opt/hpo/nightly_ha.py", line 3238, in _run_inside
+  ..   hb:menu_saves|   File "<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
+  ..   hb:menu_saves|   File "<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
+  ..   hb:menu_saves|   File "<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 706, in run_until_complete
+  ..   hb:menu_saves|   File "<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 677, in run_forever
+  ..   hb:menu_saves|   File "<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2056, in _run_once
+  ..   hb:menu_saves|   File "<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
+  ..   hb:menu_saves|   File "/config/custom_components/heatpump_optimizer/__init__.py", line 407, in async_update_options
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/config_entries.py", line 2711, in async_reload
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/config_entries.py", line 2609, in async_setup
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/config_entries.py", line 751, in async_setup
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/config_entries.py", line 1017, in __async_setup_with_context
+  ..   hb:menu_saves|   File "/config/custom_components/heatpump_optimizer/__init__.py", line 351, in async_setup_entry
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/config_entries.py", line 3025, in async_forward_entry_setups
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/config_entries.py", line 3040, in _async_forward_entry_setups_locked
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/config_entries.py", line 3042, in <genexpr>
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/util/async_.py", line 43, in create_eager_task
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/config_entries.py", line 3081, in _async_forward_entry_setup
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/config_entries.py", line 751, in async_setup
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/config_entries.py", line 1017, in __async_setup_with_context
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/components/switch/__init__.py", line 84, in async_setup_entry
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/helpers/entity_component.py", line 195, in async_setup_entry
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/helpers/entity_platform.py", line 466, in async_setup_entry
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/helpers/entity_platform.py", line 496, in _async_setup_platform
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/util/async_.py", line 43, in create_eager_task
+  ..   hb:menu_saves|   File "/config/custom_components/heatpump_optimizer/switch.py", line 58, in async_setup_entry
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/helpers/entity_platform.py", line 624, in _async_schedule_add_entities_for_entry
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/config_entries.py", line 1548, in async_create_task
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/core.py", line 894, in async_create_task_internal
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/util/async_.py", line 43, in create_eager_task
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/helpers/entity_platform.py", line 777, in async_add_entities
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/helpers/entity_platform.py", line 726, in _async_add_entities
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/helpers/entity_platform.py", line 923, in _async_add_entity
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/helpers/entity_platform.py", line 1079, in _async_add_entity_impl
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/helpers/entity_platform.py", line 849, in _async_get_entity_device
+  ..   hb:menu_saves|   File "/config/custom_components/heatpump_optimizer/entity.py", line 398, in device_info
+  ..   hb:menu_saves|   File "/config/custom_components/heatpump_optimizer/coordinator.py", line 4077, in device_info
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/helpers/device_registry.py", line 212, in __getitem__
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/helpers/device_registry.py", line 160, in _report_deprecated_mapping_use
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/helpers/frame.py", line 195, in report_usage
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/helpers/frame.py", line 132, in get_integration_frame
+  ..   hb:menu_saves| sampler rc=0:
+  ..   hb:menu_saves| Thread 3331
+  ..   hb:menu_saves|     _PollLikeSelector.select (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/selectors.py:398)
+  ..   hb:menu_saves|     Popen._communicate (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/subprocess.py:2153)
+  ..   hb:menu_saves|     Popen.communicate (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/subprocess.py:1221)
+  ..   hb:menu_saves|     run (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/subprocess.py:557)
+  ..   hb:menu_saves|     LoopHeartbeat.dump (/opt/hpo/nightly_ha.py:2205)
+  ..   hb:menu_saves|     LoopHeartbeat._watch (/opt/hpo/nightly_ha.py:2190)
+  ..   hb:menu_saves| Thread 2997
+  ..   hb:menu_saves| Thread 2998
+  ..   hb:menu_saves|     _ChannelShutdownManager._run_safe_shutdown_loop (<home>/batchc/stable-venv/lib/python3.14/site-packages/pycares/__init__.py:445)
+  ..   hb:menu_saves| Thread 2961
+  ..   hb:menu_saves|     _worker (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:menu_saves|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:menu_saves| Thread 2960
+  ..   hb:menu_saves|     _worker (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:menu_saves|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:menu_saves| Thread 2959
+  ..   hb:menu_saves|     _worker (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:menu_saves|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:menu_saves| Thread 2958
+  ..   hb:menu_saves|     _worker (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:menu_saves|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:menu_saves| Thread 2957
+  ..   hb:menu_saves|     _worker (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:menu_saves|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:menu_saves| Thread 2955
+  ..   hb:menu_saves|     _worker (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:menu_saves|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:menu_saves| Thread 2954
+  ..   hb:menu_saves|     _worker (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:menu_saves|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:menu_saves| Thread 2953
+  ..   hb:menu_saves|     _worker (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:menu_saves|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:menu_saves| Thread 2952
+  ..   hb:menu_saves| stall >= 264 ms; loop thread:
+  ..   hb:menu_saves|   File "/opt/hpo/nightly_ha.py", line 3855, in <module>
+  ..   hb:menu_saves|   File "/opt/hpo/nightly_ha.py", line 3851, in main
+  ..   hb:menu_saves|   File "/opt/hpo/nightly_ha.py", line 3238, in _run_inside
+  ..   hb:menu_saves|   File "<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
+  ..   hb:menu_saves|   File "<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
+  ..   hb:menu_saves|   File "<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 706, in run_until_complete
+  ..   hb:menu_saves|   File "<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 677, in run_forever
+  ..   hb:menu_saves|   File "<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2056, in _run_once
+  ..   hb:menu_saves|   File "<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
+  ..   hb:menu_saves|   File "/config/custom_components/heatpump_optimizer/__init__.py", line 407, in async_update_options
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/config_entries.py", line 2711, in async_reload
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/config_entries.py", line 2609, in async_setup
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/config_entries.py", line 751, in async_setup
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/config_entries.py", line 1017, in __async_setup_with_context
+  ..   hb:menu_saves|   File "/config/custom_components/heatpump_optimizer/__init__.py", line 351, in async_setup_entry
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/config_entries.py", line 3025, in async_forward_entry_setups
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/config_entries.py", line 3040, in _async_forward_entry_setups_locked
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/config_entries.py", line 3042, in <genexpr>
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/util/async_.py", line 43, in create_eager_task
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/config_entries.py", line 3081, in _async_forward_entry_setup
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/config_entries.py", line 751, in async_setup
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/config_entries.py", line 1017, in __async_setup_with_context
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/components/switch/__init__.py", line 84, in async_setup_entry
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/helpers/entity_component.py", line 195, in async_setup_entry
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/helpers/entity_platform.py", line 466, in async_setup_entry
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/helpers/entity_platform.py", line 496, in _async_setup_platform
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/util/async_.py", line 43, in create_eager_task
+  ..   hb:menu_saves|   File "/config/custom_components/heatpump_optimizer/switch.py", line 58, in async_setup_entry
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/helpers/entity_platform.py", line 624, in _async_schedule_add_entities_for_entry
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/config_entries.py", line 1548, in async_create_task
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/core.py", line 894, in async_create_task_internal
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/util/async_.py", line 43, in create_eager_task
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/helpers/entity_platform.py", line 777, in async_add_entities
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/helpers/entity_platform.py", line 726, in _async_add_entities
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/helpers/entity_platform.py", line 923, in _async_add_entity
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/helpers/entity_platform.py", line 1079, in _async_add_entity_impl
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/helpers/entity_platform.py", line 849, in _async_get_entity_device
+  ..   hb:menu_saves|   File "/config/custom_components/heatpump_optimizer/entity.py", line 398, in device_info
+  ..   hb:menu_saves|   File "/config/custom_components/heatpump_optimizer/coordinator.py", line 4077, in device_info
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/helpers/device_registry.py", line 212, in __getitem__
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/helpers/device_registry.py", line 160, in _report_deprecated_mapping_use
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/helpers/frame.py", line 195, in report_usage
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/helpers/frame.py", line 134, in get_integration_frame
+  ..   hb:menu_saves| sampler rc=0:
+  ..   hb:menu_saves| Thread 3331
+  ..   hb:menu_saves|     _PollLikeSelector.select (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/selectors.py:398)
+  ..   hb:menu_saves|     Popen._communicate (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/subprocess.py:2153)
+  ..   hb:menu_saves|     Popen.communicate (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/subprocess.py:1221)
+  ..   hb:menu_saves|     run (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/subprocess.py:557)
+  ..   hb:menu_saves|     LoopHeartbeat.dump (/opt/hpo/nightly_ha.py:2205)
+  ..   hb:menu_saves|     LoopHeartbeat._watch (/opt/hpo/nightly_ha.py:2190)
+  ..   hb:menu_saves| Thread 2997
+  ..   hb:menu_saves| Thread 2998
+  ..   hb:menu_saves|     _ChannelShutdownManager._run_safe_shutdown_loop (<home>/batchc/stable-venv/lib/python3.14/site-packages/pycares/__init__.py:445)
+  ..   hb:menu_saves| Thread 2961
+  ..   hb:menu_saves|     _worker (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:menu_saves|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:menu_saves| Thread 2960
+  ..   hb:menu_saves|     _worker (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:menu_saves|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:menu_saves| Thread 2959
+  ..   hb:menu_saves|     _worker (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:menu_saves|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:menu_saves| Thread 2958
+  ..   hb:menu_saves|     _worker (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:menu_saves|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:menu_saves| Thread 2957
+  ..   hb:menu_saves|     _worker (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:menu_saves|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:menu_saves| Thread 2955
+  ..   hb:menu_saves|     _worker (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:menu_saves|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:menu_saves| Thread 2954
+  ..   hb:menu_saves|     _worker (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:menu_saves|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:menu_saves| Thread 2953
+  ..   hb:menu_saves|     load_json (<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/util/json.py:72)
+  ..   hb:menu_saves|     _FileStoreIO._load (<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/helpers/storage.py:270)
+  ..   hb:menu_saves| Thread 2952
+  ..   hb:menu_saves| stall >= 274 ms; loop thread:
+  ..   hb:menu_saves|   File "/opt/hpo/nightly_ha.py", line 3855, in <module>
+  ..   hb:menu_saves|   File "/opt/hpo/nightly_ha.py", line 3851, in main
+  ..   hb:menu_saves|   File "/opt/hpo/nightly_ha.py", line 3238, in _run_inside
+  ..   hb:menu_saves|   File "<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
+  ..   hb:menu_saves|   File "<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
+  ..   hb:menu_saves|   File "<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 706, in run_until_complete
+  ..   hb:menu_saves|   File "<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 677, in run_forever
+  ..   hb:menu_saves|   File "<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2056, in _run_once
+  ..   hb:menu_saves|   File "<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
+  ..   hb:menu_saves|   File "/config/custom_components/heatpump_optimizer/__init__.py", line 407, in async_update_options
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/config_entries.py", line 2711, in async_reload
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/config_entries.py", line 2609, in async_setup
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/config_entries.py", line 751, in async_setup
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/config_entries.py", line 1017, in __async_setup_with_context
+  ..   hb:menu_saves|   File "/config/custom_components/heatpump_optimizer/__init__.py", line 351, in async_setup_entry
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/config_entries.py", line 3025, in async_forward_entry_setups
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/config_entries.py", line 3040, in _async_forward_entry_setups_locked
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/config_entries.py", line 3042, in <genexpr>
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/util/async_.py", line 43, in create_eager_task
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/config_entries.py", line 3081, in _async_forward_entry_setup
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/config_entries.py", line 751, in async_setup
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/config_entries.py", line 1017, in __async_setup_with_context
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/components/switch/__init__.py", line 84, in async_setup_entry
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/helpers/entity_component.py", line 195, in async_setup_entry
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/helpers/entity_platform.py", line 466, in async_setup_entry
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/helpers/entity_platform.py", line 496, in _async_setup_platform
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/util/async_.py", line 43, in create_eager_task
+  ..   hb:menu_saves|   File "/config/custom_components/heatpump_optimizer/switch.py", line 58, in async_setup_entry
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/helpers/entity_platform.py", line 624, in _async_schedule_add_entities_for_entry
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/config_entries.py", line 1548, in async_create_task
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/core.py", line 894, in async_create_task_internal
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/util/async_.py", line 43, in create_eager_task
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/helpers/entity_platform.py", line 777, in async_add_entities
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/helpers/entity_platform.py", line 726, in _async_add_entities
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/helpers/entity_platform.py", line 923, in _async_add_entity
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/helpers/entity_platform.py", line 1079, in _async_add_entity_impl
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/helpers/entity_platform.py", line 849, in _async_get_entity_device
+  ..   hb:menu_saves|   File "/config/custom_components/heatpump_optimizer/entity.py", line 398, in device_info
+  ..   hb:menu_saves|   File "/config/custom_components/heatpump_optimizer/coordinator.py", line 4077, in device_info
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/helpers/device_registry.py", line 212, in __getitem__
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/helpers/device_registry.py", line 160, in _report_deprecated_mapping_use
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/helpers/frame.py", line 195, in report_usage
+  ..   hb:menu_saves|   File "<home>/batchc/stable-venv/lib/python3.14/site-packages/homeassistant/helpers/frame.py", line 132, in get_integration_frame
+  ..   hb:menu_saves| sampler rc=0:
+  ..   hb:menu_saves| Thread 3331
+  ..   hb:menu_saves|     _PollLikeSelector.select (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/selectors.py:398)
+  ..   hb:menu_saves|     Popen._communicate (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/subprocess.py:2153)
+  ..   hb:menu_saves|     Popen.communicate (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/subprocess.py:1221)
+  ..   hb:menu_saves|     run (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/subprocess.py:557)
+  ..   hb:menu_saves|     LoopHeartbeat.dump (/opt/hpo/nightly_ha.py:2205)
+  ..   hb:menu_saves|     LoopHeartbeat._watch (/opt/hpo/nightly_ha.py:2190)
+  ..   hb:menu_saves| Thread 2997
+  ..   hb:menu_saves| Thread 2998
+  ..   hb:menu_saves|     _ChannelShutdownManager._run_safe_shutdown_loop (<home>/batchc/stable-venv/lib/python3.14/site-packages/pycares/__init__.py:445)
+  ..   hb:menu_saves| Thread 2961
+  ..   hb:menu_saves|     _worker (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:menu_saves|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:menu_saves| Thread 2960
+  ..   hb:menu_saves|     _worker (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:menu_saves|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:menu_saves| Thread 2959
+  ..   hb:menu_saves|     _worker (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:menu_saves|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:menu_saves| Thread 2958
+  ..   hb:menu_saves|     _worker (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:menu_saves|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:menu_saves| Thread 2957
+  ..   hb:menu_saves|     _worker (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:menu_saves|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:menu_saves| Thread 2955
+  ..   hb:menu_saves|     BaseSelectorEventLoop._write_to_self (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/asyncio/selector_events.py:152)
+  ..   hb:menu_saves|     BaseEventLoop.call_soon_threadsafe (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py:881)
+  ..   hb:menu_saves|     _chain_future.<locals>._call_set_state (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/asyncio/futures.py:409)
+  ..   hb:menu_saves|     Future._invoke_callbacks (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/concurrent/futures/_base.py:335)
+  ..   hb:menu_saves|     Future.set_result (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/concurrent/futures/_base.py:549)
+  ..   hb:menu_saves|     _WorkItem.run (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:92)
+  ..   hb:menu_saves|     _worker (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:119)
+  ..   hb:menu_saves|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:menu_saves| Thread 2954
+  ok   hb:menu_saves  [max gap 296.2 ms over 4864 tick(s), bound 1000 ms; 3 dump(s); reloaded=True (want True)]
+  ok   run:exit_status  [the container exited 0]
+  ok   log:no_module_not_found  [0 line(s)]
+  ok   log:no_worker_exit  [0 line(s)]
+  ok   log:no_deprecated_member  [0 line(s)]
+  ok   log:no_integration_traceback  [0 traceback(s) naming heatpump_optimizer]
+  ok   log:blocking_report_parsed  [0 report(s) blame this package, 0 unparsed]
+  ok   log:no_new_blocking_call  [0 offender(s) seen; new: []]
+  ok   log:blocking_pin_not_stale  [0 pinned; fixed but still pinned: []]
+  ok   log:blocking_positive_control  [1 report(s) inside the probe window: [('import_module', 'custom_components/heatpump_optimizer/__init__.py', '"""Heat Pump Cost Optimizer integration for Home Assistant.')]]
+  ok   run:all_checks_ran  [67 of 67 ran; missing: []; undeclared: []]
+
+ALL 67 checks PASSED
