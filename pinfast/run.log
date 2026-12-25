@@ -100,3 +100,4 @@
 01:47:08 time limit custom_components/heatpump_optimizer/off_restore.py:291 GUARD_OFF under tests/config_flow_steps.py
 01:49:05 KILLED custom_components/heatpump_optimizer/fabric_learning.py:402 CLAMP_DROP by tests/features_model.py (186s): ... gains fitted below zero pull the hours toward zero and no lower, the unseen ones with the level
 01:49:46 KILLED custom_components/heatpump_optimizer/sysid.py:139 CMP_BOUND by tests/features_model.py (177s): ... the interval in force is the longest of 10, 15 and 30 min not above the configured one, in the settle, the step and the relax alone; null control, armed, do
+01:51:26 KILLED custom_components/heatpump_optimizer/sysid.py:1686 GUARD_OFF by tests/features_model.py (141s): ... and a probe whose cheap hours shrank during the settle ends with that reason, unmissed
