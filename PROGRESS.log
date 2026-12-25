@@ -5,3 +5,4 @@
 1798172743 CKPT venv ok (HA 2026.12.3); probe patch applied to tests/nightly_ha.py; starting detached hang run snapshot 5a7e29853fbd
 1798172765 CKPT probe eaefe25 patch applied (tests/nightly_ha.py); hang run started detached snapshot 81d3f1cef016
 1798173107 CKPT RESULT published: VERDICT: PASS (12 rounds, no hang) snapshot 06c34317b1f9
+1798173112 DONE finished
