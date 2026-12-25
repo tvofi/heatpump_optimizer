@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:cap_round GUARD_OFF 6172e408",
+  "killed_by": "tests/features_plan.py",
+  "old": "    if unpriced is None:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_plan.py from rc=0 failed=0 to a failed check, at which the run was ended."
+}

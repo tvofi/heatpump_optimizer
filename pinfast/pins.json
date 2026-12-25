@@ -19,6 +19,11 @@
     "old": "    return np.asarray(bend * bend / (2.0 * width) + np.maximum(0.0, over - 0.5 * width))",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/dhw_charges.py:cap_round GUARD_OFF 6172e408": {
+    "killed_by": "tests/features_plan.py",
+    "old": "    if unpriced is None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_plan.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
   "custom_components/heatpump_optimizer/dhw_charges.py:known_build RETURN_DEL 3584476b": {
     "killed_by": "tests/guard_pins.py",
     "old": "    return planner.builds[key]",

@@ -164,3 +164,5 @@
 {"site": "custom_components/heatpump_optimizer/optimizer.py:1905 CONST", "driver": "tests/finite_boundary.py", "seconds": 104.3, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/optimizer.py:1905 CONST", "driver": "tests/edge.py", "seconds": 25.9, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/optimizer.py:1905 CONST", "driver": "tests/backtest.py", "seconds": 80.4, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/dhw_charges.py:372 CLAMP_DROP", "driver": "tests/features_plan.py", "seconds": 689.8, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/dhw_charges.py:390 GUARD_OFF", "driver": "tests/features_plan.py", "seconds": 278.5, "verdict": "killed", "detail": "combi store at 0 C: the published plan is the candidate least under its hot-water requirement (null: unpriced, the hold candidate further under it ships)", "rc": 1, "failed": 1, "ended_early": true}

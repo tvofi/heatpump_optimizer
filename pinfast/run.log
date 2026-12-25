@@ -127,3 +127,6 @@
 05:56:37 KILLED custom_components/heatpump_optimizer/drift.py:108 RETURN_DEL by tests/features_inputs.py (41s): a clock set back by 1 min, 1 h or a day makes the plan stale no later than a steady clock does; null: a stamp in the past, at the clock, or absent is kept
 05:56:57 KILLED custom_components/heatpump_optimizer/optimizer.py:3857 GUARD_OFF by tests/features_model.py (20s): flat-price 2z unvalved: a warmer start still held at the end is not debited
 06:00:07 KILLED custom_components/heatpump_optimizer/optimizer.py:2050 GUARD_OFF by tests/features_dhw.py (22s): with no disinfection cycle due neither side of the pump charges a combi store over the user's limit, hot water that would coast through an idle step before a wi
+06:12:56 unchanged tests/features_plan.py: rc=0 failed=0 693s
+06:13:14 harmless comment under tests/features_plan.py: LIVES 692s
+06:16:40 KILLED custom_components/heatpump_optimizer/dhw_charges.py:390 GUARD_OFF by tests/features_plan.py (279s): combi store at 0 C: the published plan is the candidate least under its hot-water requirement (null: unpriced, the hold candidate further under it ships)
