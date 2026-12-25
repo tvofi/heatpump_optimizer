@@ -73,3 +73,4 @@
 04:22:49 crash only custom_components/heatpump_optimizer/optimizer.py:994 GUARD_OFF under tests/features_actuation.py: KeyError: 'lower_floor_temperature'
 04:23:35 harmless comment under tests/validate.py: LIVES 37s
 04:23:35 crash only custom_components/heatpump_optimizer/optimizer.py:994 GUARD_OFF under tests/validate.py: KeyError: 'lower_floor_temperature'
+04:26:02 KILLED custom_components/heatpump_optimizer/optimizer.py:2050 GUARD_OFF by tests/features_model.py (57s): the combi flux a published plan is scored on is derated at space + hot water, one and two zones; at derate 0 the level is not read

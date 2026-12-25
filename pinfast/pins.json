@@ -24,6 +24,11 @@
     "old": "        return own.run(starts[index]), law or own.batch is not batch",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/optimizer.py:_served_arm GUARD_OFF 73d059bb": {
+    "killed_by": "tests/features_model.py",
+    "old": "        if shipped.dhw_breach_cost > 0.0 and (again or not served):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
   "custom_components/heatpump_optimizer/optimizer.py:_store_short RETURN_DEL 72145021": {
     "killed_by": "tests/features_model.py",
     "old": "    return shortfall_price(prices) * (short[0] if temps.ndim == 1 else np.array(short))",
