@@ -1,2 +1,3 @@
 1798200992 INIT r12-rca-no-plan-held-back
 1798201489 CKPT read the defect, the hotfix and the reviewer's harness; next: reproduce in real Home Assistant snapshot 416a4ef10b34
+1798201555 HB reproduced on v11.1.0 in real HA; building the check
