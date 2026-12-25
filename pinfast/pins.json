@@ -1,1 +1,22 @@
-{}
+{
+  "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._derive_hold_schedule CMP_BOUND a7854039": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "        if floors.ndim > 1:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if floors.ndim >= 1:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=3."
+  },
+  "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._tighten_buffer_caps CMP_BOUND a1de0604": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "                int(np.count_nonzero(refused > 1e-9 if full is None else full)),",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`int(np.count_nonzero(refused >= 1e-9 if full is None else full)),`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/optimizer.py:_judged CMP_BOUND 5fbea848": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "    if np.ndim(floors) > 1:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if np.ndim(floors) >= 1:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=19."
+  },
+  "custom_components/heatpump_optimizer/optimizer.py:_terminal_row_cost.row_cost GUARD_OFF cfc76a37": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "        if buffer_per_cop is not None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  }
+}

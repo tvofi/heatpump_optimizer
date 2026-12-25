@@ -35,3 +35,26 @@
 04:14:22 unchanged tests/edge.py: rc=0 failed=0 52s traced
 04:15:08 unchanged tests/backtest.py: rc=0 failed=0 165s traced
 04:15:57 unchanged tests/finite_boundary.py: rc=0 failed=0 214s traced
+04:16:28 unchanged tests/features_inputs.py: rc=0 failed=0 79s traced
+04:16:29 unchanged tests/features_surface.py: rc=0 failed=0 127s traced
+04:16:33 unchanged tests/features_model.py: rc=0 failed=0 250s traced
+04:16:34 unchanged tests/validate.py: rc=0 failed=0 37s traced
+04:16:47 unchanged tests/block_duty.py: rc=0 failed=0 20s traced
+04:16:53 unchanged tests/guard_pins.py: rc=0 failed=0 20s traced
+04:16:56 unchanged tests/manual_plan.py: rc=0 failed=0 22s traced
+04:16:58 unchanged tests/assistant.py: rc=0 failed=0 5s traced
+04:16:59 unchanged tests/deployment_shape.py: rc=0 failed=0 4s traced
+04:17:01 unchanged tests/debug_collect.py: rc=0 failed=0 3s traced
+04:17:02 unchanged tests/features_cycle.py: rc=0 failed=0 2s traced
+04:17:03 unchanged tests/plan_view.py: rc=0 failed=0 3s traced
+04:17:03 unchanged tests/solar_alignment.py: rc=0 failed=0 1s traced
+04:17:04 unchanged tests/wood_advisor.py: rc=0 failed=0 1s traced
+04:17:04 unchanged tests/boost_duration.py: rc=0 failed=0 1s traced
+04:17:31 unchanged tests/typing_ruler.py: rc=0 failed=0 27s traced
+04:18:06 unchanged tests/features_actuation.py: rc=0 failed=0 97s traced
+04:18:18 unchanged tests/features_dhw.py: rc=0 failed=0 91s traced
+04:19:14 harmless comment under tests/guard_pins.py: LIVES 25s
+04:19:14 KILLED custom_components/heatpump_optimizer/optimizer.py:3674 GUARD_OFF by tests/guard_pins.py (25s): R11-MUTPIN-optimizer a8295e2d zero buffer COP priced finitely
+04:19:14 KILLED custom_components/heatpump_optimizer/optimizer.py:3695 CMP_BOUND by tests/guard_pins.py (25s): R11-D3-PINS-solver ce686724 forced-on step at floor releases nothing; R11-D3-PINS-solver 8fd14c24 forced-off step near floor released; R11-D3-PINS-solver 856aa3
+04:19:14 KILLED custom_components/heatpump_optimizer/optimizer.py:5268 CMP_BOUND by tests/guard_pins.py (25s): R11-D3-PINS-solver 00298af0 no hold step, no hold schedule; R11-D3-PINS-solver ad01ae06 flat prices, no hold schedule; R11-MUTPIN-optimizer d4fe0ab5 5 % spread 
+04:19:14 KILLED custom_components/heatpump_optimizer/optimizer.py:5318 CMP_BOUND by tests/guard_pins.py (24s): R11-D3-PINS-solver bbcded8a tightened-step count logged
