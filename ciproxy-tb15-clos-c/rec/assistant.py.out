@@ -1,0 +1,207 @@
+
+=== AI setup assistant (part 2: core + Design C) ===
+
+-- 0. Guards whose loss raises
+  ok   an infinite value is on no step grid
+  ok   a refused float is shown as it was given
+  ok   a range with a lower end only reads from it
+
+-- 1. Registry suggestible marks and assertion
+  ok   _F declares suggest field
+  ok   marked rows match design.md section 3 page-for-page
+  ok   every marked key has exactly one owning page
+  ok   zero never-suggestible keys are marked
+  ok   assertion refuses marked _ByHass row
+  ok   assertion refuses marked _Computed row
+  ok   assertion refuses TWO_ZONE_FIELDS without zone gate
+
+-- 2. Catalog gates, D12 matrix, and shape guard
+  ok   null control 3: full-feature catalog is subset of page fields
+  ok   null control 4: dropping DHW, wood, PV, or zone shrinks catalog
+  ok   DHW absent refuses tank key and volume with distinct classes
+  ok   combi key refused when combi disabled
+  ok   buffer registry-copy controls kill unmark and shape guard separately
+  ok   zone key refused by gate normally and by shape guard when gate removed
+  ok   wood and PV gates allow active rows and refuse gated or unmarked rows
+  ok   all never-suggestible rows (R2, plant shape, nameplate, money, enums, entities, heat_curve, away) refused
+  ok   validator rejects off-step, out-of-range, wrong-type, R2, unknown, layout without clamping
+  ok   parser rejects NaN/Infinity constants
+  ok   parser rejects > 12 items
+  ok   enumerated predicate domain corpus passes (N=53)
+
+-- 3. Tuning brief path table, privacy planted values, caps, and null control 7
+  ok   full-feature tuning brief <= 8 kB and prompt + brief <= 12 kB
+  ok   planted secrets absent by substring
+  ok   coordinates absent as numeric leaves down to 2 decimals
+  ok   unstored catalog key reads 'unset' rather than default
+  ok   roles carry booleans only and inputs carries integer count only
+  ok   null control 7: removing 'residual' row removes only that leaf
+  ok   wrong-type leaf refuses the brief
+  ok   setup brief <= 8kB and prompt <= 12kB
+  ok   setup parser accepts valid questionnaire levels and refuses layout/valve/PV/invalid enum
+
+-- 4. Hand-edit equality, atomic refusal, staging slot, setup, services, privacy
+  ok   hand-edit equality on hot_water_tank (dhw_daily_consumption)
+  ok   hand-edit equality on hot_water_pumps (vvc_lead_minutes)
+  ok   hand-edit equality on building (tank_room_temperature)
+  ok   hand-edit equality on building_preset (window_area)
+  ok   hand-edit equality on thermal_model (house_thermal_mass)
+  ok   hand-edit equality on thermal_model_zones (inter_zone_heat_transfer)
+  ok   hand-edit equality on tuning (price_weight)
+  ok   hand-edit equality on solar_pv (pv_system_efficiency)
+  ok   hand-edit equality on learning (comfort_learning_enabled)
+  ok   hand-edit equality on learning_features (outage_recovery_enabled)
+  ok   building save matches hand edit and preserves mapped wood/buffer entity slots
+  ok   multi-page atomic refusal: flow_curve_cop_enabled error leaves price_weight unwritten
+  ok   null control 5: restating stored values shows empty review and calls async_update_entry 0 times
+  ok   export_tuning_brief returns brief and prompt
+  ok   suggest_settings with stage=True returns accepted and stages nothing in options
+  ok   prompt, brief, answer, and reasons never appear in logs
+  ok   live staging slot opens review on init with staged notice
+  ok   single-use pop returns next init to normal menu
+  ok   expired slot (> 5 min) drops and shows normal menu
+  ok   a staged proposal leaves nothing in hass.data (#4469)
+  ok   unload clears staged slot
+  ok   empty answer stays on the page with assistant_no_source (R11-HOTFIX-AI-ASK-SILENT)
+  ok   pasted review saved returns to menu_overview_setup
+  ok   staged review saved returns to init
+  ok   staged review with no change returns to init
+  ok   Back to the first menu with staged proposal opens the staged review
+  ok   Back to the first menu with nothing staged returns to init
+  ok   pasted review with no change returns to menu_overview_setup
+  ok   finish_setup offers assistant_setup
+  ok   assistant_setup pre-fills quick_setup as suggested_value without persisting yet
+  ok   export_tuning_brief and suggest_settings registered as SupportsResponse.ONLY admin services
+  ok   control surface parity: service and options review accept/refuse identical keys
+  ok   null control 1: unused assistant leaves data, options, and diagnostics byte-identical
+  ok   custom catalog excludes custom_value, unknown widget, and false when-gate while keeping closed select
+  ok   joint shape guard, duplicate key, non-finite number, wrong-type select, and _same_value checked
+  ok   select brief block includes options
+  ok   brief scalar/enum/source/size-cap guards raise ValueError
+  ok   flow handles export/review/setup error branches and dynamic stored save cleanly
+  ok   admin services raise translated errors on ambiguity, brief failure, >12 items, and bad format
+  ok   boundary controls kill exact limits, unchanged tracking, summary placeholders, and empty-stage guard
+
+-- Mutation survivor kills
+  ok   survivor: brief cap accepts exactly the 8 kB cap
+  ok   survivor: brief cap refuses cap+1 bytes
+  ok   survivor: prompt cap accepts exactly the 12 kB cap
+  ok   survivor: prompt cap refuses cap+1 bytes
+  ok   survivor: brief config block marks an absent key unset
+  ok   survivor: brief config block keeps finite out-of-range number
+  ok   survivor: fractional step kept
+  ok   survivor: row without suggest attr is unmarked in catalog
+  ok   survivor: unmarked _ByHass row passes assertion
+  ok   survivor: marked non-suggestible widget refused
+  ok   survivor: duplicate marked key on two pages refused
+  ok   survivor: markdown link keeps text only
+  ok   survivor: _same_value tolerance is 1e-9 relative
+  ok   survivor: step grid with no minimum is anchored at 0
+  ok   survivor: shape_bool row reported
+  ok   survivor: shape_enum stored value reported
+  ok   survivor: shape_enum absent reports unset
+  ok   survivor: inputs without section report 0
+  ok   survivor: prompt keeps non-ascii
+  ok   survivor: heated area 25 accepted
+  ok   survivor: heated area 1500 refused
+  ok   survivor: summary headers present
+  ok   survivor: review slot cleared when nothing kept
+  ok   survivor: review slot cleared after save
+  ok   survivor: two-page review save equals hand saves in page order
+
+-- 5. AI Task transport (part 3): floor, typed, outcomes, parity, null controls
+  ok   literals equal upstream names
+  ok   timeout constant is 60 s
+  ok   transport error keys
+  ok   floor: options page keeps part 2's single field
+  ok   floor: finish_setup has no ai_task option
+  ok   floor: action with entity raises unavailable
+  ok   floor: no ai_task call recorded
+  ok   typed: options page adds the entity field
+  ok   typed: entity-only submit opens the review
+  ok   typed: call data is exactly four keys
+  ok   typed: instructions equal the shown prompt
+  ok   typed: nothing written before review save
+  ok   typed: finish_setup offers the ai_task option after assistant_setup
+  ok   typed: setup step has notes and entity
+  ok   typed: setup step empty entity goes back to finish_setup
+  ok   typed: setup answer pre-fills quick_setup, nothing stored
+  ok   typed: setup instructions carry the notes
+  ok   typed: setup refusal-only answer errors on base
+  ok   typed: setup mixed answer pre-fills the accepted row
+  ok   typed: action works and sends the exported prompt
+  ok   presence: service only, no entity hides the field
+  ok   presence: service only, no entity hides the menu option
+  ok   presence: entity without bit 1 hides the field
+  ok   presence: entity without bit 1 hides the menu option
+  ok   presence: last entity removed before submit errors on base, the field gone
+  ok   presence: entity removed while another remains keeps the error on the shown field
+  ok   presence: setup entity removed before submit errors on base, the field gone
+  ok   outcome: timeout is failed, nothing written
+  ok   outcome: HomeAssistantError is failed
+  ok   outcome: upstream ServiceValidationError is unavailable
+  ok   outcome: a generate_data schema without structure is unavailable
+  ok   outcome: data not a dict is unknown-format
+  ok   outcome: two value fields is malformed-item
+  ok   outcome: no value field is malformed-item
+  ok   outcome: numeric string for a number key is refused wrong-type
+  ok   outcome: 13 items is too-many-items
+  ok   outcome: strict-mode nulls are accepted
+  ok   sources: two capable entities preselect none
+  ok   sources: both on the page is assistant_one_source
+  ok   sources: the one capable entity is preselected, an incapable one not counted
+  ok   sources: a reply pasted beside the preselected entity is reviewed, no AI call
+  ok   sources: an empty submit (nothing) is assistant_no_source on the page, no call
+  ok   sources: an empty submit (blank reply, no entity) is assistant_no_source on the page, no call
+  ok   sources: a capable entity without the generate_data service is no entity at all
+  ok   sources: without the ai_task service there is no entity field to preselect
+  ok   sources: an empty submit without the service is assistant_no_source too
+  ok   sources: action with both is assistant_one_source
+  ok   sources: action with neither is assistant_one_source
+  ok   sources: refused action made no call
+  ok   sources: the action's bad-format error, raised and in every language, offers no empty-to-go-back path
+  ok   sources: the flow's bad-format error keeps its go-back clause in every language (marker control)
+  ok   action: timeout maps to assistant_ai_task_failed
+  ok   action: provider error maps to assistant_ai_task_failed
+  ok   action: upstream validation maps to assistant_ai_task_unavailable
+  ok   parity on hot_water_tank (dhw_daily_consumption)
+  ok   parity on hot_water_pumps (vvc_lead_minutes)
+  ok   parity on building (tank_room_temperature)
+  ok   parity on building_preset (window_area)
+  ok   parity on thermal_model (house_thermal_mass)
+  ok   parity on thermal_model_zones (inter_zone_heat_transfer)
+  ok   parity on tuning (price_weight)
+  ok   parity on solar_pv (pv_system_efficiency)
+  ok   parity on learning (comfort_learning_enabled)
+  ok   parity on learning_features (outage_recovery_enabled)
+  ok   null 1: no ai_task, page opened: entry untouched
+  ok   null 2: stub present, paste chosen: zero ai_task calls
+  ok   null 3: paste with entity present equals the floor result
+  ok   null 4: forcing availability shows the field with no service
+  ok   structure: suggest_structure is the full literal
+  ok   item guard: non-dict item is malformed-item, no crash
+  ok   item guard: value plus value_number is malformed-item
+  ok   availability: entity without supported_features is unavailable
+  ok   availability: options page has no ai_task field
+  ok   selector: ai_task entity field is an EntitySelector on ai_task/GENERATE_DATA
+  ok   call flags: generate_data is blocking with return_response
+  ok   response guard: None response is failed
+  ok   response guard: action with None response raises assistant_ai_task_failed
+  ok   response guard: list response is failed
+  ok   response guard: action with list response raises assistant_ai_task_failed
+  ok   brief failure: entity path errors assistant_brief_failed, no call
+  ok   setup: transport error shows on the entity field
+  ok   setup: non-dict data stays on the step with assistant_bad_format
+
+-- Hostile answers
+  ok   an answer JSON or UTF-8 cannot carry is refused whole as unknown-format
+  ok   each of 228 hostile key and value pairs is one answer, its refusal a value the service can send
+  ok   a container is shown by its type whichever reason refuses it
+  ok   a refused integer is shown up to 64 bits signed, by its type past that
+  ok   null control: a plain number is accepted
+  ok   a finite number whose step count overflows is off the grid, not an OverflowError
+  ok   AI Task data JSON cannot carry maps to no answer
+  ok   the reason's link patterns scan a bounded text whatever the reply's length
+  ok   a reason of ordinary length is sanitised whole, as before
+
+ALL 187 assistant checks PASSED

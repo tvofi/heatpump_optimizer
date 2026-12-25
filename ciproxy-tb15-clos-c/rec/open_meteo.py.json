@@ -1,0 +1,18 @@
+{
+ "script": "tests/open_meteo.py",
+ "rc": 0,
+ "seconds": 0.3,
+ "files": [
+  "custom_components/heatpump_optimizer/const.py",
+  "custom_components/heatpump_optimizer/drift.py",
+  "custom_components/heatpump_optimizer/open_meteo.py",
+  "custom_components/heatpump_optimizer/replay_doc.py",
+  "tests/open_meteo.py"
+ ],
+ "inert_reads": [],
+ "spawned": [],
+ "how": "audithook+sys.modules+strace",
+ "argv": [
+  "tests/open_meteo.py"
+ ]
+}

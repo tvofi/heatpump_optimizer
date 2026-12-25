@@ -1,0 +1,19 @@
+{
+ "script": "tests/frontend.py",
+ "rc": 0,
+ "seconds": 0.1,
+ "files": [
+  "custom_components/heatpump_optimizer/const.py",
+  "custom_components/heatpump_optimizer/frontend.py",
+  "tests/frontend.py",
+  "tests/hastub/homeassistant/__init__.py",
+  "tests/hastub/homeassistant/components/__init__.py",
+  "tests/hastub/homeassistant/core.py"
+ ],
+ "inert_reads": [],
+ "spawned": [],
+ "how": "audithook+sys.modules+strace",
+ "argv": [
+  "tests/frontend.py"
+ ]
+}
