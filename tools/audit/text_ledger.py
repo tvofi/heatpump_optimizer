@@ -286,7 +286,7 @@ def scan_js(text):
             elif c == "[":
                 opened.append(False); operand = True
             elif c == "{":   # a block where a statement can start or a body follows, else an object literal
-                opened.append(not operand or last in ("", ";", "{", "}", ")", "=>") or word in ("do", "else"))
+                opened.append(not operand or last in ("", ";", "{", "}", ")", "=>") or word == "else")
                 operand = True
             elif c in ")]}":
                 was = opened.pop() if opened else c == "}"
@@ -481,14 +481,37 @@ def JS_CASES():
     # A quoted pair after the division: read as a regex, the slashes would swallow the first quote.
     srcs += [d.format() + tail for d in divides for tail in ("", " b = 'x/y';", ' b = "//";', " b = c / '//'.length;")]
     srcs += [t.format() for t in templates]
+    # One spelling per keyword, operator and bracket rule, each closed by a quote that a misread slash would leave open.
+    srcs += ["switch (s) { case /'/.source: break; }", "do /'/.test(s); while (0)", "if (a) {} else /'/.test(s);", "'a' in /'/;",
+             "new /'/.constructor();", "delete /'/.x;", "void /'/;", "throw /'/;", "function* g() { yield /'/; }", "await /'/;",
+             "a instanceof /'/.constructor;", "a();/'/.test(s);", "/'/.test(s);", "x = a$of / 2; // it's", "a = 'x\\'// y';",
+             "a = `\\``;", "x = `s` > {} / 2; c = '/';", "x = 's' > {} / 2; c = '/';", "x = /s/ > {} / 2; c = '/';",
+             "function f() { return {} / 2 + '/'; }", "for (;;) /'/.test(s);", "x = {a: [1]} / 2; b = '/';", "a = [1] / 2; b = '/';",
+             "x[/'/.source] = 1;", "a = b\n{}\n/'/.test(s);", "a();{} /'/.test(s);", "{{} /'/.test(s)}", "{}{} /'/.test(s);",
+             "a = () => {}\n/'/.test(s);", "if (a) b(); else {} /'/.test(s);",
+             "function f() { /'/.test(s) }", "if (a[0]) /'/.test(s);", "a = i-- / 2; b = '/';", "if (i++) /'/.test(s);",
+             "a = i++/2; b = '/';", "a = b > {} / 2; c = '/';", "if ((a) / 2 > b.indexOf('/')) f();", "a = `${/'/.source}`;",
+             "a = /[\\]/']/;"] + [f"a = b {op} /'/.x;" for op in "-*/%<>^&|"] + ["a = ~/'/.x;", "a = b ? /'/ : 0;"]
     out = []
     for src in srcs:
         n = src.count("\n") + 1
         note = [(1, "/* note's */")] if "/* note's */" in src else [(1, "/* c */")] if "/* c */" in src else []
+        if src.endswith("// it's"):
+            note = [(n, "// it's")]
+        elif not note:   # on the source's own line: a raw newline would close a string opened by mistake
+            src, note = src + " // e", [(n, "// e")]
         out.append((f"{src}\n// it's c\nb = 1; // d\n", note + [(n + 1, "// it's c"), (n + 2, "// d")]))
     out.append(("a = `${b /* in */ + 1}`;\n// c\n", [(1, "/* in */"), (2, "// c")]))
     out.append(("a = `x\n${b // in\n}`;\n// c\n", [(2, "// in"), (4, "// c")]))
+    out += [("#!/usr/bin/env -S node /*\nf(); // c\n", [(2, "// c")]), ("#!/usr/bin/env node", []), ("a(); // c", [(1, "// c")]),
+            ("/*\n*/\nx(); // c\n", [(1, "/*\n*/"), (3, "// c")]), ("a = `${//c\n1}`;\n", [(1, "//c")]),
+            ("  // a\n  // b\n", [(1, "// a\n// b")]), ("with (a) /'/.test(s); // c\n", [(1, "// c")])]
     return out
+
+
+SH_CASES = [("# c", [(1, "# c")]), ("x=1\t# c\n", [(1, "# c")]), ("x=1;# c\n", [(1, "# c")]), ("(# c\n)\n", [(1, "# c")]),
+            ("echo a!# 'x'\n", []), ("x=1 # c", [(1, "# c")]), ('echo "a # b"\n', []), ("echo 'a # b'\n", []),
+            ("echo `echo a # b`\n", []), ("echo 'a\nb # c'\n", []), ('echo "a\nb" # c\n# d\n', [(2, "# c"), (3, "# d")])]
 
 
 def self_test():
@@ -544,9 +567,15 @@ def self_test():
         lost += [t for t in ('// c\na = "x\\', "// c\na = 'x") if scan_c_like(t, False)[0] != [(1, "comment", "// c")]]
         arm(f"a comment after an unterminated string or an escaped newline keeps its line ({len(cases)} spellings)", not lost)
         # D5-s8-10: a quote inside a regular expression literal opens no string, and a division opens no regex.
-        lost = [src for src, want in JS_CASES() if [(ln, t) for ln, _, t in scan_c_like(src, False)[0]] != want]
-        arm(f"a comment after a regex literal, a division or a template is listed on its line ({len(JS_CASES())} spellings)"
+        cases = JS_CASES()
+        lost = [src for src, want in cases if [(ln, t) for ln, _, t in scan_c_like(src, False)[0]] != want]
+        arm(f"a comment after a regex literal, a division or a template is listed on its line ({len(cases)} spellings)"
             + "".join(f"; lost {src!r}" for src in lost[:3]), not lost)
+        lost = [src for src, want in SH_CASES if [(ln, t) for ln, _, t in scan_c_like(src, True)[0]] != want]
+        arm(f"a shell comment is told from a quoted or joined # ({len(SH_CASES)} spellings){lost}", not lost)
+        arm("shell and JavaScript strings are listed whole, in the order they open",
+            scan_c_like("echo 'Pump duty now'\n", True)[1] == [(1, "string", "Pump duty now")]
+            and [t for _, _, t in scan_c_like("a = 'Pump is off' + `Duty run now`;", False)[1]] == ["Pump is off", "Duty run now"])
         tpl = [t for _, _, t in scan_c_like("s = `Heat ${on ? `pump\"s run on` : 'pump is off'} now`;\nt = 'Pump duty now';", False)[1]]
         arm("a template with a nested literal is one string, and the literals inside its expression are listed too",
             tpl == ["Heat ${on ? `pump\"s run on` : 'pump is off'} now", "pump\"s run on", "pump is off", "Pump duty now"])

@@ -1004,6 +1004,9 @@ def self_test() -> int:
         replay("x", git=lambda *a: asked.append(a) or fake_git(1)(*a))
     check("replay: the column without the driver reads a tree that routes no ledger",
           [a[0] for a in asked[1:]] == [f"--attr-source={EMPTY_TREE}", "--attr-source=HEAD"])
+    check("replay: EMPTY_TREE is git's own empty tree",
+          subprocess.run(["git", "hash-object", "-t", "tree", "--stdin"], input="", capture_output=True,
+                         text=True).stdout.strip() == EMPTY_TREE)
     printed = {}
     for rc in (129, 1):
         printed[rc] = io.StringIO()
@@ -1054,6 +1057,8 @@ def self_test() -> int:
     for rel in sorted(set(LEDGERS) - set(_TABLE_ARMS)):
         with open(os.path.join(ROOT, rel)) as f:
             check(f"{rel}: the committed file is in a format the driver merges", _format(f.read()) is not None)
+    check("a ledger whose writer escapes non-ASCII is in a format the driver merges",
+          _format(_dump({"a": "\u00e9"})) is not None)
     check("refuses: two final newlines are not a writer's format", _format(_dump(gb) + "\n") is None)
     # The D6 register arm's own cases: it has no entry point of its own, so
     # this is where CI and tests/entities.py run them.
