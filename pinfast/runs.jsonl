@@ -55,3 +55,13 @@
 {"site": "custom_components/heatpump_optimizer/dhw_charges.py:372 CLAMP_DROP", "driver": "tests/features_inputs.py", "seconds": 48.1, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/dhw_charges.py:41 CONST", "driver": "tests/backtest.py", "seconds": 89.6, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/dhw_charges.py:372 CLAMP_DROP", "driver": "tests/features_actuation.py", "seconds": 70.5, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/dhw_charges.py:46 CONST", "driver": "tests/finite_boundary.py", "seconds": 133.4, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/dhw_charges.py:372 CLAMP_DROP", "driver": "tests/features_dhw.py", "seconds": 69.0, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/dhw_charges.py:372 CLAMP_DROP", "driver": "tests/edge.py", "seconds": 35.0, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/dhw_charges.py:46 CONST", "driver": "tests/features_dhw.py", "seconds": 92.4, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/dhw_charges.py:372 CLAMP_DROP", "driver": "tests/validate.py", "seconds": 30.5, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/dhw_charges.py:375 CMP_BOUND", "driver": "tests/features_model.py", "seconds": 166.3, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/dhw_charges.py:46 CONST", "driver": "tests/edge.py", "seconds": 34.3, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/dhw_charges.py:46 CONST", "driver": "tests/validate.py", "seconds": 25.1, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/dhw_charges.py:375 CMP_BOUND", "driver": "tests/features_surface.py", "seconds": 97.5, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/dhw_charges.py:375 CMP_BOUND", "driver": "tests/plan_view.py", "seconds": 2.5, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
