@@ -87,3 +87,6 @@
 01:32:17 KILLED custom_components/heatpump_optimizer/zone_physics.py:252 CLAMP_DROP by tests/features_surface.py (71s): a wood fire under the tank's ceiling warms it by all the heat it does not give away
 01:34:32 harmless comment under tests/features_inputs.py: LIVES 38s
 01:34:32 KILLED custom_components/heatpump_optimizer/coordinator.py:2827 BOOLOP by tests/features_inputs.py (38s): MODE_ENTITY fee unavailable/stale returns None for fee, price, and view; _input_health tracks the slot; rules mode and live 0.40 remain finite; no DHW, one zone
+01:34:57 harmless comment under tests/features_model.py: LIVES 137s
+01:34:57 KILLED custom_components/heatpump_optimizer/optimizer.py:6532 CLAMP_DROP by tests/features_model.py (31s): flat-price 2z unvalved: a warmer start still held at the end is not debited
+01:34:57 crash only custom_components/heatpump_optimizer/thermal_model.py:273 GUARD_OFF under tests/features_model.py: numpy.linalg.LinAlgError: Last 2 dimensions of the array must be square
