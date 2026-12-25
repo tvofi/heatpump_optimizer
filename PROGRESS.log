@@ -42,3 +42,4 @@
 1798179596 CKPT ran tests/guard_pins.py rc=0 snapshot b16ea4451ec4
 1798179848 CKPT ran tests/harness_headers.py rc=0 snapshot 03bdea043539
 1798179877 CKPT ran tests/manual_plan.py rc=0 snapshot 17c16058a785
+1798179887 CKPT ran tests/solar_alignment.py rc=0 snapshot 2c2df4829d81
