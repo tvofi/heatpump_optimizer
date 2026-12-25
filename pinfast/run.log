@@ -30,3 +30,25 @@
 10:19:30 PASS a run that hits its limit is no kill and no survivor 
 10:19:30 PASS no working copy is left behind 
 10:19:30 SELF-TEST PASS
+10:20:00 26 site(s), 30 drivers, 19 of them traced first; 4 workers; harmless edit at custom_components/heatpump_optimizer/fuse_advisor.py:57
+10:21:43 unchanged tests/features_surface.py: rc=0 failed=0 103s traced
+10:21:52 unchanged tests/features_actuation.py: rc=0 failed=0 112s traced
+10:22:33 unchanged tests/features_inputs.py: rc=0 failed=0 50s traced
+10:22:45 unchanged tests/config_flow_steps.py: rc=0 failed=0 53s traced
+10:22:48 unchanged tests/features_model.py: rc=0 failed=0 168s traced
+10:23:02 unchanged tests/typing_ruler.py: rc=0 failed=0 29s traced
+10:23:03 unchanged tests/guard_pins.py: rc=0 failed=0 15s traced
+10:23:04 unchanged tests/block_duty.py: rc=0 failed=0 19s traced
+10:23:08 unchanged tests/assistant.py: rc=0 failed=0 4s traced
+10:23:11 unchanged tests/features_dhw.py: rc=0 failed=0 8s traced
+10:23:11 unchanged tests/finite_boundary.py: rc=0 failed=0 192s traced
+10:23:13 unchanged tests/deployment_shape.py: rc=0 failed=0 5s traced
+10:23:14 unchanged tests/debug_collect.py: rc=0 failed=0 3s traced
+10:23:15 unchanged tests/plan_view.py: rc=0 failed=0 3s traced
+10:23:15 unchanged tests/boost_duration.py: rc=0 failed=0 1s traced
+10:23:15 unchanged tests/wood_advisor.py: rc=0 failed=0 1s traced
+10:23:16 unchanged tests/solar_alignment.py: rc=0 failed=0 1s traced
+10:23:18 unchanged tests/features_cycle.py: rc=0 failed=0 5s traced
+10:23:20 unchanged tests/manual_plan.py: rc=0 failed=0 19s traced
+10:23:34 harmless comment under tests/debug_collect.py: LIVES 3s
+10:23:34 KILLED custom_components/heatpump_optimizer/solve_pipeline.py:142 BOOLOP by tests/debug_collect.py (6s): see the driver's own summary
