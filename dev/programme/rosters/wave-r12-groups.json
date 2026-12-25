@@ -6544,12 +6544,12 @@
    "owner_price_minutes": 240,
    "owner_price_cite": "owner ruling tvofi 2026-12-20, relayed by the round-12 coordinator: \"Size each catch-up seat from round 11's seat estimate for that step\"; the estimate is r11_est_h of the owning seat in dev/audit/rounds/round12/finder-cut/SEATS-dryrun-b29766d5.tsv on handoff/r12-finder-cut",
    "resume": {
-    "stage": "in-progress",
+    "stage": "done",
     "branch": null,
     "commit": null,
     "last_step": null,
     "next_step": "export received 2026-12-24, finder pass running locally",
-    "note": "revision 4: catch-up finder pass Coordinator 2026-12-25: a local seat (a6cbe7bde0fe82813) has this finder pass, on private data; no branch will come."
+    "note": "revision 4: catch-up finder pass Coordinator 2026-12-25: a local seat (a6cbe7bde0fe82813) has this finder pass, on private data; no branch will come. Finder pass done 2026-12-25, three findings carried to R12-CLASS-CLOSE-GOV."
    }
   },
   {
@@ -7027,7 +7027,10 @@
     "The entry census passes \"Any\" in quotes, Any | None and Optional[Any].",
     "private_cross_module misses getattr over looped literals and inspect.getattr_static; sliced *args and three computed import forms are not counted.",
     "Instrument proposal for the round triage (nothing changes now): tests/nightly_ha.py, the check log:no_integration_traceback counts tracebacks inside its own hb: dump lines (ciproxy/batchd-9a52198a-nightly-ha 738166a6: the sampler crashed with RuntimeError Unhandled frame owner 58 and the check counted it because module names stand in the stack beside it).",
-    "From the review of the archscore recalibration (#4921, probe/pre-archscore-recalibration-18e28800-local). (1) The C26 row says a label is followed under the name another module of the package gives it; only a relative import is (an absolute one pays +7.7561, admissible; the package holds none today): write \u2018by a relative import\u2019 in the row. (2) Two hand mutations in the score\u2019s common.py leave all 375 stored checks green and both lines do work: line 1148, the merge of the labels into the role engine\u2019s names, and line 325, __init__.py as a module to look in; add one check of an alias in the list that draws them."
+    "From the review of the archscore recalibration (#4921, probe/pre-archscore-recalibration-18e28800-local). (1) The C26 row says a label is followed under the name another module of the package gives it; only a relative import is (an absolute one pays +7.7561, admissible; the package holds none today): write \u2018by a relative import\u2019 in the row. (2) Two hand mutations in the score\u2019s common.py leave all 375 stored checks green and both lines do work: line 1148, the merge of the labels into the role engine\u2019s names, and line 325, __init__.py as a module to look in; add one check of an alias in the list that draws them.",
+    "In read_bundle of tools/audit/regret_oracle.py. (M9-1) The metered cost reads 0.00 as if real: the power and price sensors are looked up only in the entry\u2019s data, while an install keeps them in options. Synthetic: 24.00, and 0.00 once the same settings move to options.",
+    "In read_bundle of tools/audit/regret_oracle.py. (M9-2) The planned cost of a 24 h window that crosses midnight counts both dates\u2019 whole promises. Synthetic: 20.00 from midnight to midnight, 40.00 when moved one hour.",
+    "In read_bundle of tools/audit/regret_oracle.py. (M9-3) The real cost is never read on an install older than the window, since the energy counter is a running total; the comparison then examines 0 install-days. Its perturbation is owed: a dated counter in the bundle, or M9-1 cured and used as the source."
    ],
    "wave": 12,
    "resume": {
