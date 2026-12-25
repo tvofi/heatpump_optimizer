@@ -80,3 +80,12 @@ Eight mutants of mine, all killed: overlap weight, minute range, plan fallback, 
 - Merged: features, plan, inputs, guard_pins, doc_claims, structure and class_ratchet pass; features_cycle and features_surface fail (B2); entities fails the same two checks as B1 and no other.
 - VERSION, the manifest version and the release notes are untouched. Architecture score: dS +0.0000 NULL, as the body says.
 - No pull request exists, so no CI run was read.
+
+## The head moved during this review
+
+handoff/r12-simplify-p07 is now at 01919f1c4fa74a330e47b730636ef557b10db859, a descendant holding main ab7f45c2ad and three test commits. This verdict names 44b614ca only and is no verdict on that head.
+
+- Survives: every production figure above. The production patch is the same (`git patch-id` 9c97ea70df7f at both heads).
+- Taken anew there: the freeze rule gives 0 refusals; features_cycle (48), features_surface (1320), features_inputs (289) and guard_pins (658) pass. So the measurements behind B1 and B2 no longer fail.
+- Read there: the changed pins in features_cycle and features_surface still hold an unreadable fee as unknown and an unknown part as unpaid. The zero-hours row is gone; its reason belongs in the body.
+- Not run there: entities, features, features_plan and my mutants. Those are for the delta review.
