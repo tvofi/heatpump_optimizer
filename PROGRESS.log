@@ -1,3 +1,4 @@
 1798178403 INIT r12-ciproxy-batch-tools-55f9bb03-mutants
 1798178418 HB alive
 1798178534 CKPT checked out 55f9bb03; starting policy_lint_mutants detached snapshot 33d56822134b
+1798178786 DONE finished: result is final
