@@ -7,3 +7,4 @@
 1798234368 HB alive
 1798234580 CKPT preheat rows running on main+spike; writing the charge share snapshot e220bc0b33fa
 1798234625 HB waits for done-preheat
+1798234922 HB waits for done-preheat
