@@ -74,3 +74,4 @@
 1798221447 CKPT selftest step bare-array-expansion rc=0 snapshot 995cbd8c28fc
 1798221530 CKPT selftest step push-names-the-host rc=0 snapshot 938a3b66f5b9
 1798221537 CKPT selftest step sweep-template rc=0 snapshot df15b027808a
+1798221568 CKPT selftest step orchestrator-tick rc=0 snapshot 5dfe1ac483dd
