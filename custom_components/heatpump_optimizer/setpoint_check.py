@@ -12,7 +12,8 @@ from __future__ import annotations
 import logging
 from typing import Any, Callable
 
-from .const import MIXING_VALVE_WRITE_EPSILON
+from . import mixing_valve
+from .const import CONF_FLOOR_RETURN_TEMP_ENTITY, CONF_HEAT_PUMP_RETURN_TEMP_ENTITY, MIXING_VALVE_WRITE_EPSILON
 from .entry_config import EntryConfig
 from .issues import clear_issue, set_issue
 from .inputs import (
@@ -24,7 +25,7 @@ from .inputs import (
     temperature_from_c,
 )
 from .quiet_windows import silent_unenforceable
-from .thermal_model import dhw_start_below_c, dhw_step_target_c
+from .thermal_model import BUFFER_STORE_MIN_VOLUME, dhw_start_below_c, dhw_step_target_c
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -38,6 +39,9 @@ ISSUE_SPACE = "space_setpoint_unreadable"
 #: setup diagram (or SW-4's Modbus schedule) can make.
 ISSUE_QUIET = "quiet_silent_not_enforced"
 ISSUE_DHW_START = "dhw_minimum_above_start"
+#: The pump's return and the floor loop's return name one sensor on a plant
+#: where the two waters differ.
+ISSUE_RETURN_SHARED = "return_sensor_shared"
 
 
 class ConfigNotices:
@@ -112,6 +116,29 @@ def _evaluate(coord: Any, gated: Callable[[float], bool] | None) -> None:
     _dhw_start(hass, config, params, entry_id)
     _space(hass, config, entry_id)
     _quiet(hass, config, entry_id)
+    _return_shared(hass, config, params, entry_id)
+
+
+def _return_shared(hass: Any, config: dict[str, Any], params: Any, entry_id: str | None = None) -> None:
+    """One warning when one sensor is both returns across a store, a valve or hot water.
+
+    Any of the three puts water between the pump and the floor loops, so one
+    sensor cannot read both. A warning only: a pump feeding the floor loops
+    directly is right to use one sensor, and is not told.
+    """
+    entity_id = config.get(CONF_FLOOR_RETURN_TEMP_ENTITY)
+    separated = (
+        mixing_valve.is_throttling(params.mixing_valve_mode)
+        or params.buffer_tank_volume >= BUFFER_STORE_MIN_VOLUME
+        or params.dhw_enabled
+    )
+    set_issue(
+        hass,
+        ISSUE_RETURN_SHARED,
+        bool(separated and entity_id and entity_id == config.get(CONF_HEAT_PUMP_RETURN_TEMP_ENTITY)),
+        placeholders={"entity": entity_id or ""},
+        entry_id=entry_id,
+    )
 
 
 def _dhw_start(hass: Any, config: dict[str, Any], params: Any, entry_id: str | None = None) -> None:
