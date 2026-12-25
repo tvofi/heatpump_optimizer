@@ -40,6 +40,14 @@ second) and refuses, printing one line each:
   UNPLACED/DOUBLE     an in-tree judge survivor (dev/audit/rounds/round*/JUDGE.json,
                       verdict verified or weakened) in no class, or in two;
   UNPARSED            an instance that is not `R<n> <id>`;
+  STATUS              a status `_status` does not define, `open` with a
+                      detector, `detector` without one, or `barriered`
+                      without a barrier;
+  UNCONTROLLED        a `.py` under dev/audit/ that a `detector` cites whose
+                      `--self-test` (run under `python3 -I`, 60 s) does not
+                      exit 0 printing `RESULT self_test planted=<n> null=<n>`
+                      with planted at least 1 and null 0: a zero count does not
+                      tell a clean tree from a dead program;
   DRIFT               rounds, per_round, total, max_per_round or trigger that
                       is not what the instances and status derive (derived, never
                       carried); `refresh` rewrites them, after a barrier PR moves
@@ -147,6 +155,10 @@ BLOCK_BEGIN = "// FINDING-SCHEMA:BEGIN"
 BLOCK_END = "// FINDING-SCHEMA:END"
 RULES_DIR = "dev/governance/rules"
 RULE_FILES = ("CLAUDE.md", "AGENTS.md")
+SELF_TEST_TIMEOUT_S = 60
+SELF_TEST_RESULT = re.compile(r"^RESULT self_test planted=(\d+) null=(\d+)$", re.M)
+#: The statuses `_status` defines.
+STATUSES = ("open", "detector", "barriered", "prototype-only")
 LEADING_PR = re.compile(r"^#(\d+)\b")
 LEADING_TAG = re.compile(r"^(v\d+\.\d+\.\d+)(?![\w.])")
 MERGED_PR = re.compile(r"^Merge pull request #(\d+) from |\(#(\d+)\)$")
@@ -322,6 +334,30 @@ def survivors(root, judge_files=None):
     return out
 
 
+def status_violations(led):
+    for cid, e in classes(led).items():
+        s = e.get("status")
+        if s not in STATUSES:
+            yield f"STATUS: {cid} has status {s!r}, which is none of {', '.join(STATUSES)}"
+        elif s == "open" and _has(e.get("detector")):
+            yield f"STATUS: {cid} is open and names a detector"
+        elif s in ("detector", "barriered") and not _has(e.get("detector" if s == "detector" else "barrier")):
+            yield f"STATUS: {cid} is {s} and names no {'detector' if s == 'detector' else 'barrier'}"
+
+
+def uncontrolled(root, path):
+    """Why the program at `path` does not prove its own detection, or None."""
+    try:
+        r = subprocess.run([sys.executable, "-I", os.path.abspath(os.path.join(root, path)), "--self-test"],
+                           cwd=root, capture_output=True, text=True, timeout=SELF_TEST_TIMEOUT_S)
+    except subprocess.TimeoutExpired:
+        return f"ran over {SELF_TEST_TIMEOUT_S} s"
+    m = SELF_TEST_RESULT.search(r.stdout)
+    if r.returncode == 0 and m and int(m.group(1)) >= 1 and int(m.group(2)) == 0:
+        return None
+    return f"gave rc {r.returncode} and {m.group(0) if m else 'no RESULT self_test line'}"
+
+
 def check(root, ledger_path=None, judge_files=None):
     led = json.load(open(ledger_path or os.path.join(root, LEDGER)))
     bad = []
@@ -370,6 +406,11 @@ def check(root, ledger_path=None, judge_files=None):
         for fld, tok in cited + [("rules", r) for r in e.get("rules", [])]:
             if not os.path.exists(os.path.join(root, tok)):
                 bad.append(f"MISSING-PATH: {cid}.{fld} cites {tok}, which is not at {root}")
+            elif fld == "detector" and tok.startswith("dev/audit/") and tok.endswith(".py"):
+                why = uncontrolled(root, tok)
+                if why:
+                    bad.append(f"UNCONTROLLED: {cid}.detector cites {tok}, whose --self-test {why}")
+    bad += status_violations(led)
     bad += rule_records(root, led)
     arms = _test_scripts(root)
     for cid, e in classes(led).items():
@@ -862,7 +903,7 @@ def self_test():
                 rc = check(t)
             return rc, buf.getvalue()
     gone = _settle({"P1": _entry(["R2 D1-01"], barrier="run tests/gone.py (F3.1/F3.2, handoff/r9-rca-p1@0ade2456)",
-                                 detector="node tests/here.mjs:12"), "_rca": {}})
+                                 detector="node tests/here.mjs:12", status="detector"), "_rca": {}})
     rc, out = run_tree(gone, [("tests/here.mjs", "//\n")])
     expect("a barrier citing a path absent at the root is MISSING-PATH", "MISSING-PATH: P1.barrier cites tests/gone.py" in out)
     rc, out = run_tree(gone, [("tests/here.mjs", "//\n"), ("tests/gone.py", "#\n")])
@@ -870,6 +911,38 @@ def self_test():
            rc == 0 and "MISSING-PATH" not in out)
     rc, out = run_tree(gone, [("tests/gone.py", "#\n")])
     expect("a detector path is resolved the same way, its :line suffix dropped", "MISSING-PATH: P1.detector cites tests/here.mjs" in out)
+    # UNCONTROLLED: a detector program under dev/audit/ proves itself; the stub is the null.
+    stub = "dev/audit/stub.py"
+    cites = _settle({"P1": _entry(["R2 D1-01"], status="detector", detector=f"python3 -I {stub} since <iso>"), "_rca": {}})
+
+    def says(planted, null, rc=0):
+        return (f"import sys\nif sys.argv[1:] == ['--self-test']:\n    print('RESULT self_test planted={planted} null={null}')\n"
+                f"    sys.exit({rc})\n")
+
+    rc, out = run_tree(cites, [(stub, says(1, 0))])
+    expect("null control: a detector whose --self-test finds its plant and nothing on its null passes", rc == 0 and "0 violation" in out)
+    for what, body in (("gutted: it prints nothing and exits 0", ""), ("planted=0", says(0, 0)), ("null=1", says(1, 1)),
+                       ("rc 1", says(1, 0, 1))):
+        rc, out = run_tree(cites, [(stub, body)])
+        expect(f"a detector {what} is UNCONTROLLED, by class and program",
+               rc == 1 and f"UNCONTROLLED: P1.detector cites {stub}" in out and "1 violation" in out)
+    global SELF_TEST_TIMEOUT_S
+    real, SELF_TEST_TIMEOUT_S = SELF_TEST_TIMEOUT_S, 0.5
+    try:
+        rc, out = run_tree(cites, [(stub, "import time\ntime.sleep(5)\n" + says(1, 0))])
+    finally:
+        SELF_TEST_TIMEOUT_S = real
+    expect("a --self-test over the time limit is UNCONTROLLED, however it would have ended",
+           rc == 1 and "UNCONTROLLED: P1.detector" in out and "ran over" in out)
+    # STATUS: the status and the fields it claims agree.
+    for what, kw in (("open with a detector", {"status": "open", "detector": "a command"}),
+                     ("detector without one", {"status": "detector"}),
+                     ("barriered without a barrier", {"status": "barriered", "detector": "a command"}),
+                     ("an undefined status", {"status": "closed"})):
+        rc, out = run_tree(_settle({"P1": _entry(["R2 D1-01"], **kw), "_rca": {}}))
+        expect(f"{what} is refused as STATUS", rc == 1 and "STATUS: P1" in out)
+    rc, out = run_tree(_settle({"P1": _entry(["R2 D1-01"], status="prototype-only"), "_rca": {}}))
+    expect("null control: prototype-only with no detector is a defined status", rc == 0 and "STATUS" not in out)
     # UNRECORDED-BARRIER: an rca on record, a null barrier and a tests/ arm naming the class.
     doc = {"X": {"level": "class", "in_tree_home": f"{RCA_DIR}/X.md",
                  "process_state": "(c)", "countermeasure": "refusal", "parts_missing": []}}
