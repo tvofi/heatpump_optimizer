@@ -80618,10 +80618,10 @@ R.check(
     f"{_r11awg_tb}",
 )
 R.check(
-    "D16-s2-01 (note 10b) null control: with no tick queued the cycle writes the action cut at the solve (step 0's "
-    "displace 2); the tick is what carries the newer step",
-    _r11ar_ok(_r11awg_tbn, lambda r: r[2].get("displace_value") == 2.0
-              and "2" in str(_r11awb_vals(r[1])[0].get("mqtt:ecl110/displace/set"))),
+    "D16-s2-01 (note 10b): with no tick queued the cycle's own tail cuts again and writes the newer step (displace "
+    "9), not the action cut at the solve; 10c's experiment is the null control",
+    _r11ar_ok(_r11awg_tbn, lambda r: r[2].get("displace_value") == 9.0
+              and "9" in str(_r11awb_vals(r[1])[0].get("mqtt:ecl110/displace/set"))),
     f"{_r11awg_tbn}",
 )
 

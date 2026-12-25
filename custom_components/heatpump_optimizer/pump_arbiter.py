@@ -148,7 +148,7 @@ from __future__ import annotations
 import logging
 import math
 from collections import Counter
-from collections.abc import Awaitable, Callable, Mapping
+from collections.abc import Awaitable, Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Any, NamedTuple, cast
@@ -421,18 +421,13 @@ def _return_unit(config: Any) -> bool:
 def _as_target(config: Any, supply_c: float) -> float:
     """A supply temperature as the space entity's own water target, °C.
 
-    Unchanged for a flow target. A return target (``space_setpoint_unit``
-    ``return``) sits :data:`RETURN_SUPPLY_OFFSET_K` below it: the rated hold
-    :data:`FLOW_HOLD_C` is the W35 point at 30/35 °C, and the weather curve
-    is a supply curve, so written unchanged as a return target each would
-    run the system water that spread hotter than meant. The gate
-    :data:`FLOW_GATE_C` is a supply number too (a 25 °C supply target is
-    below any heated water); as a return target, 25 °C sits above a cooled
-    floor return (the install this was written for reads 23-24 °C after a
-    blocked night), and a controller that modulates on target minus return
-    would then heat on a step meant to be off, so it is moved as well
-    (:func:`_gate_c`). Values already in the entity's own terms -- the
-    measured inlet plus the lift, the configured ceiling -- are not moved.
+    Unchanged for a flow target. A return target sits
+    :data:`RETURN_SUPPLY_OFFSET_K` below it: :data:`FLOW_HOLD_C`, the weather
+    curve and the gate :data:`FLOW_GATE_C` are supply numbers, and written
+    unchanged each would run that spread hotter than meant. A 25 °C gate would
+    sit above a cooled floor return (23-24 °C read after a blocked night) and
+    heat on a step meant to be off. Values already in the entity's own terms --
+    the measured inlet plus the lift, the configured ceiling -- are not moved.
     """
     return supply_c - RETURN_SUPPLY_OFFSET_K if _return_unit(config) else supply_c
 
@@ -585,13 +580,10 @@ def _step_kw(result: Any, now: datetime) -> float | None:
 def _level_kw(inp: ArbiterInputs, now: datetime, boosted: bool) -> float | None:
     """The space level a heating step's flow set-point maps (:func:`_flow_target`), kW.
 
-    The experiment's commanded power where the action is the experiment's
-    (:func:`_experiment_kw`). Under a live space boost or the global boost
-    mode with a ceiling to write (``boosted``, :func:`_boost_ceiling_c`), the
-    band's top: a boost replaces the plan's power for the space channel with
-    the maximum (``boost.overlay``), so the plan's own partial level for the
-    step is not the one served (R10-HOTFIX-BOOST-FLOW-CEILING). Else the
-    plan step's.
+    The experiment's commanded power (:func:`_experiment_kw`); under a boost
+    with a ceiling to write (``boosted``), the band's top, which is what
+    ``boost.overlay`` serves (R10-HOTFIX-BOOST-FLOW-CEILING); else the plan
+    step's.
     """
     if (kw := _experiment_kw(inp)) is not None:
         return kw
@@ -627,20 +619,10 @@ def _band_kw(inp: ArbiterInputs) -> tuple[Any, Any]:
     band = getattr(inp.plan, "solve_band", None) or {}
     if band and _experiment_kw(inp) is None:
         return band["planned_min_kw"], band["planned_max_kw"]
-    params = inp.params
-    thermal_params = getattr(inp.thermal, "params", None)
-    p_min = getattr(params, "min_electrical_power", None)
-    p_max = getattr(params, "max_electrical_power", None)
-    return (
-        (
-            p_min if p_min is not None
-            else getattr(thermal_params, "min_electrical_power", None)
-        ),
-        (
-            p_max if p_max is not None
-            else getattr(thermal_params, "max_electrical_power", None)
-        ),
-    )
+    hubs = (inp.params, getattr(inp.thermal, "params", None))
+    p_min, own_min = (getattr(hub, "min_electrical_power", None) for hub in hubs)
+    p_max, own_max = (getattr(hub, "max_electrical_power", None) for hub in hubs)
+    return own_min if p_min is None else p_min, own_max if p_max is None else p_max
 
 
 #: The controller's lower and upper limit on the space water set-point, as
@@ -684,9 +666,7 @@ def _flow_inlet_c(inp: ArbiterInputs, keys: tuple[str, ...] = flow_anchor.FLOW_I
     reader = _reader(inp.hass, inp.config)
     skip = flow_anchor.RETURN_SKIPPED_RUNG if _return_unit(inp.config) else None
     readings = (reader.read(key) for key in keys if key != skip)
-    return next(
-        (reading.value for reading in readings if reading.ok), None
-    )
+    return next((reading.value for reading in readings if reading.ok), None)
 
 
 def _gate_floor_c(config: Any) -> float:
@@ -724,13 +704,9 @@ class FlowCommand:
 def flow_command(coord: Any) -> FlowCommand | None:
     """The coordinator's held flow set-point as a :class:`FlowCommand`, or ``None``.
 
-    Plumbing only: the inputs and the arbiter's state are read here and the
-    decision is :func:`_flow_command`'s, which is handed neither the
-    coordinator nor anything that reaches into it.
+    The decision is :func:`_flow_command`'s, which is not handed the coordinator.
     """
-    inp = coord.arbiter_inputs()
-    state = state_for(coord)
-    return _flow_command(inp, state)
+    return _flow_command(coord.arbiter_inputs(), state_for(coord))
 
 
 def _flow_command(inp: ArbiterInputs, state: Any) -> FlowCommand | None:
@@ -817,27 +793,18 @@ def _flow_target(
 ) -> float | None:
     """A flow set-point per duty: heat, gate, or the fallback's hold.
 
-    The model's weather curve is a pricing curve, not a set-point: it sizes
-    the emitters to the pump's full output at ``emitter_design_delta_t``, so
-    it runs 22-26 degC and a pump told to hold it barely heats (tvofi,
-    2026-09-26). A step that heats writes a flow that follows the planned
-    level: :data:`FLOW_HEAT_C` (or the configured ceiling, ``flow_heat_c``)
-    at full power, sliding to the measured inlet plus a minimum lift
-    (``thermal_model.start_flow_min_lift_k``: ``flow_min_lift_k``, never
-    below the pump's own heating start hysteresis where one is read) at the
-    modulation floor, so the pump's own water thermostat can realize a
-    lower level. Under a boost (``boosted``) with a ceiling to write
-    (:func:`_boost_ceiling_c`), the level is the band top and the ceiling
-    that one, so a boost writes it on every step: at the band top the level
-    formula gives the ceiling exactly. Through a power-response sweep the
-    floor is the one its first pass read (``sweep_floor_c``,
-    :func:`_hold_sweep`), not the inlet's now.
-    With no inlet reading the floor is the rated :data:`FLOW_HOLD_C`, in
-    return terms on a return target (:func:`_as_target`), as is the
-    fallback's hold below. A fixed ceiling never cycles, and a sub-minimum
-    slot then delivers the modulation floor. A step that does not heat
-    writes the gate. The fallback leaves the pump on its own, so it holds
-    the rated :data:`FLOW_HOLD_C`, or the curve where that is higher.
+    The model's weather curve is a pricing curve, not a set-point: it runs
+    22-26 degC and a pump told to hold it barely heats (tvofi, 2026-09-26). A
+    step that heats follows the planned level: the heating ceiling at full
+    power, sliding to the measured inlet plus the minimum lift
+    (:func:`_floor_lift_k`) at the modulation floor, so the pump's own water
+    thermostat can realize a lower level; with no inlet reading the floor is
+    :data:`FLOW_HOLD_C`. A boost (``boosted``) writes its own ceiling
+    (:func:`_boost_ceiling_c`) on every step, its level being the band top.
+    Through a power-response sweep the floor is the one its first pass read
+    (``sweep_floor_c``, :func:`_hold_sweep`). A step that does not heat writes
+    the gate. The fallback leaves the pump on its own: :data:`FLOW_HOLD_C`, or
+    the curve where that is higher, both as :func:`_as_target`.
     """
     if duty == "space" and inp.mode == MODE_COMFORT:
         duty = None  # comfort has no plan step to map: a hot-water pin leaves its hold (#4452)
@@ -2066,11 +2033,43 @@ def recut_late(held: ArbiterState, inputs: Callable[[], ArbiterInputs], recut: C
         recut()
 
 
+def in_step(held: ArbiterState, inputs: Callable[[], ArbiterInputs], now: datetime) -> bool:
+    """Whether the running action may still be sent at ``now``: the entry is not released, and the
+    action's step runs or nothing newer may be cut."""
+    inp = inputs()
+    return not inp.entry_released and (
+        held.step_cut is None or held.step_cut == plan_step_start(now) or not step_gate(inp, now))
+
+
+async def run_writers(
+    held: ArbiterState, inputs: Callable[[], ArbiterInputs], recut: Callable[[], None],
+    writers: Sequence[Callable[[], Awaitable[Any]]],
+) -> bool:
+    """The step-derived writers in order, each on the action of the step it writes in (D16-s2-01).
+
+    A device call can outlast the step, so each writer is preceded by a re-cut. A step that began
+    after the first writer leaves the earlier ones on the old value and the tick blind to it (the
+    re-cut stamped it), so all run once more. True, and the tick runs the tail again, where a writer
+    still owes its write or the second pass outlasted its step. A released entry ends the loop.
+    """
+    for _pass in range(2):
+        recut_late(held, inputs, recut, dt_util.now())
+        cut, owed = held.step_cut, False
+        for write in writers:
+            if inputs().entry_released:
+                return False
+            recut_late(held, inputs, recut, dt_util.now())
+            owed = bool(await write()) or owed
+        late = held.step_cut != cut or not in_step(held, inputs, dt_util.now())
+        if not late:
+            break  # no step began, or none that may be cut
+    return owed or late
+
+
 def cycle_supply(inp: ArbiterInputs, boosts: Any, on: bool, now: datetime | None = None) -> bool:
     """The cycle's supply: the plan's command for the step it is written in.
 
-    A write ahead of the switch can cross a step boundary :func:`recut_late` did
-    not see, and :func:`note_supply` stamps the switch with the step it lands in.
+    A write ahead of the switch can cross a step boundary :func:`recut_late` did not see.
     ``on`` stands wherever :func:`step_supply` does not speak.
     """
     step = step_supply(inp, boosts, now or dt_util.now())
@@ -2093,14 +2092,14 @@ class SupplyWiring:
     #: Cut the action again for the step covering now, its boost overlay
     #: re-applied; called only where :func:`step_gate` holds.
     recut: Callable[[], None] = lambda: None
-    #: The step-derived writers' one tail; returns whether a writer's rate
-    #: limit refused a target that differs from its record.
+    #: The step-derived writers' one tail (:func:`run_writers`); returns
+    #: whether a write is still owed.
     tail: Callable[..., Awaitable[bool]] | None = None
 
 
 def note_supply(held: ArbiterState, wiring: SupplyWiring, on: bool, now: datetime | None = None) -> None:
-    """Record the cycle's supply command for its step; arm the step tick once,
-    on every install: its step half needs no supply switch.
+    """Record the cycle's supply command for the step it was read in (``now``), so a switch slow past a
+    boundary leaves the new step to the tick; arm the tick once, on every install: its step half needs no switch.
 
     ``wiring.write`` is the coordinator's gated switch write, the cycle's
     own, so the tick passes the same cut-off hold and blocked-mode skip.
