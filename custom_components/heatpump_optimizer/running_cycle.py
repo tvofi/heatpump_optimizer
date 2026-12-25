@@ -20,7 +20,8 @@ STALL_RISE_K = 0.1
 class RunningCycle:
     """A boost followed from its start: its peak and the programme switch."""
 
-    def __init__(self, started: datetime | None, now: datetime | None = None, programme_on: bool = False) -> None:
+    def __init__(self, started: datetime | None, now: datetime | None = None, programme_on: bool = False,
+                 programme_off: bool = False) -> None:
         self.started = started
         self.peak: float | None = None
         #: The newest new peak, and when it was made.
@@ -30,7 +31,7 @@ class RunningCycle:
         self.read_at: datetime | None = None
         #: The configured programme switch read ON, and then OFF by itself.
         self.programme_was_on = programme_on
-        self.programme_went_off = False
+        self.programme_went_off = programme_off
 
     def note_peak(self, tank_c: float | None, now: datetime) -> None:
         """Keep the highest reading and when it last climbed."""
