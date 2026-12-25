@@ -49,6 +49,11 @@
     "old": "    if not np.any(share):",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/scenario_savings.py:_apply_backfilled_totals CMP_BOUND ea485592": {
+    "killed_by": "tests/features_plan.py",
+    "old": "    c_coeff = (c_pre / cov_hours / w_mean) * scale_t if c_pre > 0 else 0.0",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`c_coeff = (c_pre / cov_hours / w_mean) * scale_t if c_pre >= 0 else 0.0`) took tests/features_plan.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
   "custom_components/heatpump_optimizer/slab_seed.py:_slab_circuit BOOLOP a85c2fc1": {
     "killed_by": "tests/features_surface.py",
     "old": "    floors = params.two_zone_enabled and not params.nzone_active",

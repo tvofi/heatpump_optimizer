@@ -4,10 +4,10 @@ head=5ea352d5243b89cec7eb167b090b9b2e8453c80e
 main=459a8346896673f7eb0c73476d1fce1da76ff1b0
 shard=2/3
 state=partial
-written=34
+written=35
 survivors=0
 
-46 site(s): 36 killed, 10 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 68 min on 4 workers.
+46 site(s): 37 killed, 9 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 71 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/coordinator.py:2827 BOOLOP -- killed by tests/features_inputs.py: MODE_ENTITY fee unavailable/stale returns None for fee, price, and view; _input_health tracks the slot; rules mode and live 0.40 remain fini
 pinned   custom_components/heatpump_optimizer/ledger.py:232 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
@@ -20,6 +20,7 @@ pinned   custom_components/heatpump_optimizer/plan_slots.py:33 CLAMP_DROP -- kil
 pinned   custom_components/heatpump_optimizer/process_plant.py:222 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/process_plant.py:356 BOOLOP -- killed by tests/features_surface.py: R11-OWNER-SETUP-PROCESS-VIEW P1: each layout's pipe graph names its valve kind, ports and Ts as drawn; one group hangs straight on the tank,
 pinned   custom_components/heatpump_optimizer/pv.py:175 GUARD_OFF -- killed by tests/guard_pins.py: R11-SEAM-cycle-reporting-p2 ab918806 zero-energy interval books no ledger line
+pinned   custom_components/heatpump_optimizer/scenario_savings.py:599 CMP_BOUND -- killed by tests/features_plan.py: no covered hour and nothing to spread books zero energy without dividing
 pinned   custom_components/heatpump_optimizer/slab_seed.py:134 BOOLOP -- killed by tests/features_surface.py: slab_seed.kept(): a slab time constant under an hour restores inside it; a massless slab (tau 0) restores nothing; a kept slab estimate rela
 pinned   custom_components/heatpump_optimizer/slot_drivers.py:99 CLAMP_DROP -- killed by tests/features_surface.py: harsher weather ahead is a rise over the larger of this step's need and the horizon's mean, warm steps needing 0
 pinned   custom_components/heatpump_optimizer/thermal_model.py:410 GUARD_OFF -- killed by tests/features_surface.py: groups lay the plant out: two tanks behind a valve, one without a wood tank, none without a valve, and a group around the valve keeps the wo
@@ -45,8 +46,7 @@ pinned   custom_components/heatpump_optimizer/zone_physics.py:221 GUARD_OFF -- k
 pinned   custom_components/heatpump_optimizer/zone_physics.py:252 CLAMP_DROP -- killed by tests/features_surface.py: a full tank takes no more: each stands at its ceiling and books what it refused
 pinned   custom_components/heatpump_optimizer/zone_physics.py:252 CLAMP_DROP -- killed by tests/features_surface.py: a wood fire under the tank's ceiling warms it by all the heat it does not give away
 pinned   custom_components/heatpump_optimizer/zone_physics.py:278 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
-OPEN custom_components/heatpump_optimizer/process_plant.py:222 BOOLOP -- table's own verdict: killed by tests/features_surface.py; crash: {'tests/features_surface.py': 'IndexError AT THE MUTATED LINE, to be read: IndexError: list index out of range'}; time limit: none; cannot judge: ['tests/entities.py']; not run: 26 
-OPEN custom_components/heatpump_optimizer/scenario_savings.py:599 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 27 
+OPEN custom_components/heatpump_optimizer/process_plant.py:222 BOOLOP -- table's own verdict: killed by tests/features_surface.py; crash: {'tests/features_surface.py': 'IndexError AT THE MUTATED LINE, to be read: IndexError: list index out of range'}; time limit: none; cannot judge: ['tests/entities.py']; not run: 25 
 OPEN custom_components/heatpump_optimizer/thermal_model.py:273 GUARD_OFF -- table's own verdict: killed by tests/features_model.py; crash: {'tests/features_model.py': 'numpy.linalg.LinAlgError: Last 2 dimensions of the array must be square', 'tests/features_surface.py': 'numpy.linalg.LinAlgError: Last 2 dimensions of the array must be square'}; time limit: none; cannot judge: ['tests/entities.py']; not run: 14 
 OPEN custom_components/heatpump_optimizer/thermal_model.py:2113 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 32 
 OPEN custom_components/heatpump_optimizer/thermal_model.py:4064 RETURN_DEL -- table's own verdict: killed by tests/features_surface.py; crash: {'tests/features_surface.py': "KeyError: 'zone_air'"}; time limit: none; cannot judge: ['tests/entities.py']; not run: 32 
@@ -56,5 +56,5 @@ OPEN custom_components/heatpump_optimizer/valve_store.py:988 GUARD_OFF -- table'
 OPEN custom_components/heatpump_optimizer/valve_store.py:1034 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 28 
 OPEN custom_components/heatpump_optimizer/valve_store.py:1034 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 28 
 
-still running: custom_components/heatpump_optimizer/process_plant.py:222 BOOLOP tests/features_plan.py for 14 min; base tests/features_plan.py for 14 min; custom_components/heatpump_optimizer/scenario_savings.py:599 CMP_BOUND tests/features_plan.py for 13 min; custom_components/heatpump_optimizer/thermal_model.py:273 GUARD_OFF tests/features_plan.py for 12 min
+still running: custom_components/heatpump_optimizer/thermal_model.py:273 GUARD_OFF tests/features_plan.py for 15 min; custom_components/heatpump_optimizer/process_plant.py:222 BOOLOP tests/boost_drift_replay.py for 1 min; base tests/boost_drift_replay.py for 1 min; custom_components/heatpump_optimizer/thermal_model.py:2113 GUARD_OFF tests/features.py for 0 min
 VERDICT: INCOMPLETE
