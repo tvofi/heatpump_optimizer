@@ -17,3 +17,4 @@
 1798232788 INBOX acked through 1
 1798232794 HALT ended the run 10767
 1798232798 DONE STOPPED: it measures the older head c7515960 and decides nothing now. End now.
+1798232813 DONE stopped by orchestrator STOP; no RESULT pushed by this seat run beyond halt
