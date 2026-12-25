@@ -1,0 +1,75 @@
+cores 4, head 3565a00b8ac29fb4ffc5dd6d56f0026621fd9552, part 0/1
+rows 189 that reach a coil descent 64 incomplete []
+coil 1 d12-installs F: off 982.06 evals 392 descents 1 | b1 +0.00 evals 1.25x | b1r3 +0.00 evals 1.25x | b1r6 +0.00 evals 1.25x
+coil 2 d12-installs F - dhw: off 5.06 evals 319 descents 1 | b1 +0.00 evals 1.18x | b1r3 +0.00 evals 1.25x | b1r6 +0.00 evals 1.25x
+coil 207 no_valve/zones=True/wood=True/dhw=separate + wood coil/buffer=absent/valve=True: off 2020.95 evals 333 descents 1 | b1 +0.00 evals 1.02x | b1r3 +0.00 evals 1.02x | b1r6 +0.00 evals 1.02x
+coil 209 no_valve/zones=True/wood=True/dhw=separate + wood coil/buffer=probe only/valve=True: off 1648.25 evals 49 descents 1 | b1 +0.00 evals 1.18x | b1r3 +0.00 evals 1.18x | b1r6 +0.00 evals 1.18x
+coil 211 no_valve/zones=True/wood=True/dhw=separate + wood coil/buffer=small/valve=True: off 1733.19 evals 180 descents 1 | b1 +0.00 evals 1.14x | b1r3 +0.00 evals 1.14x | b1r6 +0.00 evals 1.14x
+coil 213 no_valve/zones=True/wood=True/dhw=separate + wood coil/buffer=large/valve=True: off 2057.05 evals 42 descents 1 | b1 +0.00 evals 1.17x | b1r3 +0.00 evals 1.17x | b1r6 +0.00 evals 1.17x
+coil 4 d12-installs F - buffer: off 8272.62 evals 289 descents 1 | b1 +0.00 evals 1.16x | b1r3 +0.00 evals 1.16x | b1r6 +0.00 evals 1.16x
+coil 6 d12-installs F - cooling: off 2966.65 evals 330 descents 1 | b1 +0.00 evals 1.06x | b1r3 +0.00 evals 1.06x | b1r6 +0.00 evals 1.06x
+coil 655 two_tank_4way/zones=True/wood=True/dhw=separate + wood coil/buffer=absent/valve=True: off 1619.38 evals 92 descents 1 | b1 +0.00 evals 1.10x | b1r3 +0.00 evals 1.10x | b1r6 +0.00 evals 1.10x
+coil 657 two_tank_4way/zones=True/wood=True/dhw=separate + wood coil/buffer=probe only/valve=True: off 29432.47 evals 39 descents 1 | b1 +0.00 evals 1.05x | b1r3 +0.00 evals 1.05x | b1r6 +0.00 evals 1.05x
+coil 659 two_tank_4way/zones=True/wood=True/dhw=separate + wood coil/buffer=small/valve=True: off 27917.51 evals 135 descents 1 | b1 +0.00 evals 1.07x | b1r3 +0.00 evals 1.07x | b1r6 +0.00 evals 1.07x
+coil 661 two_tank_4way/zones=True/wood=True/dhw=separate + wood coil/buffer=large/valve=True: off 31848.48 evals 31 descents 1 | b1 +0.00 evals 1.06x | b1r3 +0.00 evals 1.06x | b1r6 +0.00 evals 1.06x
+coil 7 d12-installs F - indoor: off 3796.18 evals 182 descents 1 | b1 +0.00 evals 1.11x | b1r3 +0.00 evals 1.11x | b1r6 +0.00 evals 1.11x
+coil 8 d12-installs F - rooms: off 11.08 evals 67 descents 1 | b1 +0.00 evals 1.09x | b1r3 +0.00 evals 1.09x | b1r6 +0.00 evals 1.09x
+coil 879 valve_upper_direct_slab/zones=True/wood=True/dhw=separate + wood coil/buffer=absent/valve=True: off 2037.73 evals 269 descents 1 | b1 +0.00 evals 1.12x | b1r3 -0.02 evals 1.19x | b1r6 -0.02 evals 1.19x
+coil 881 valve_upper_direct_slab/zones=True/wood=True/dhw=separate + wood coil/buffer=probe only/valve=True: off 700.76 evals 211 descents 1 | b1 +0.00 evals 1.06x | b1r3 +0.00 evals 1.06x | b1r6 +0.00 evals 1.06x
+coil 883 valve_upper_direct_slab/zones=True/wood=True/dhw=separate + wood coil/buffer=small/valve=True: off 1609.69 evals 171 descents 1 | b1 +0.00 evals 1.04x | b1r3 +0.00 evals 1.04x | b1r6 +0.00 evals 1.04x
+coil 885 valve_upper_direct_slab/zones=True/wood=True/dhw=separate + wood coil/buffer=large/valve=True: off 1568.65 evals 328 descents 1 | b1 +0.00 evals 1.05x | b1r3 +0.00 evals 1.05x | b1r6 +0.00 evals 1.05x
+coil 964 two tank + wood coil: off 4600.14 evals 173 descents 1 | b1 +0.00 evals 1.02x | b1r3 +0.00 evals 1.02x | b1r6 +0.00 evals 1.02x
+coil 974 two tank + wood coil, 100 L wood tank: off 1267.66 evals 53 descents 1 | b1 +0.00 evals 1.13x | b1r3 +0.00 evals 1.13x | b1r6 +0.00 evals 1.13x
+coil 985 two tank + tanks separate, inlet buffer_bottom, wood coil: off 408.06 evals 428 descents 1 | b1 -0.36 evals 1.15x | b1r3 -0.36 evals 1.17x | b1r6 -0.36 evals 1.17x
+coil 987 two tank + tanks separate, inlet joining_pipe, wood coil: off 241.45 evals 370 descents 1 | b1 +0.00 evals 1.09x | b1r3 +0.00 evals 1.10x | b1r6 +0.00 evals 1.10x
+coil 989 two tank + tanks joined, inlet buffer_bottom, wood coil: off 1307.89 evals 647 descents 1 | b1 +0.00 evals 1.15x | b1r3 +0.00 evals 1.19x | b1r6 +0.00 evals 1.19x
+coil 991 two tank + tanks joined, inlet joining_pipe, wood coil: off 2139.43 evals 465 descents 1 | b1 +0.00 evals 1.13x | b1r3 +0.00 evals 1.21x | b1r6 +0.00 evals 1.21x
+synthetic 00: off 1789.96 evals 492 descents 1 | b1 -2.50 evals 1.24x | b1r3 -3.04 evals 1.36x | b1r6 -3.04 evals 1.36x
+synthetic 01: off 1800.84 evals 362 descents 1 | b1 -0.04 evals 1.12x | b1r3 -0.10 evals 1.29x | b1r6 -0.10 evals 1.29x
+synthetic 02: off 1799.09 evals 547 descents 1 | b1 +0.00 evals 1.07x | b1r3 +0.00 evals 1.07x | b1r6 +0.00 evals 1.07x
+synthetic 03: off 1796.65 evals 600 descents 1 | b1 +0.00 evals 1.10x | b1r3 +0.00 evals 1.22x | b1r6 +0.00 evals 1.24x
+synthetic 04: off 1789.17 evals 415 descents 1 | b1 +0.00 evals 1.09x | b1r3 -0.57 evals 1.30x | b1r6 -0.69 evals 1.45x
+synthetic 05: off 1784.32 evals 446 descents 1 | b1 +0.00 evals 1.14x | b1r3 -0.29 evals 1.20x | b1r6 -0.29 evals 1.23x
+synthetic 06: off 1803.34 evals 560 descents 1 | b1 -0.03 evals 1.23x | b1r3 -0.03 evals 1.23x | b1r6 -0.03 evals 1.23x
+synthetic 07: off 1800.35 evals 434 descents 1 | b1 -0.17 evals 1.19x | b1r3 -0.17 evals 1.26x | b1r6 -0.17 evals 1.26x
+synthetic 08: off 1792.48 evals 627 descents 1 | b1 -0.78 evals 1.16x | b1r3 -0.81 evals 1.22x | b1r6 -0.81 evals 1.22x
+synthetic 09: off 1802.14 evals 470 descents 1 | b1 +0.00 evals 1.10x | b1r3 -0.35 evals 1.17x | b1r6 -0.35 evals 1.17x
+synthetic 10: off 1793.55 evals 528 descents 1 | b1 +0.00 evals 1.18x | b1r3 -0.06 evals 1.21x | b1r6 -0.06 evals 1.21x
+synthetic 11: off 1796.81 evals 522 descents 1 | b1 -0.84 evals 1.13x | b1r3 -0.84 evals 1.48x | b1r6 -0.95 evals 1.55x
+synthetic 12: off 1787.64 evals 602 descents 1 | b1 +0.00 evals 1.03x | b1r3 +0.00 evals 1.13x | b1r6 +0.00 evals 1.13x
+synthetic 13: off 1797.10 evals 550 descents 1 | b1 +0.00 evals 1.13x | b1r3 +0.00 evals 1.17x | b1r6 +0.00 evals 1.17x
+synthetic 14: off 1792.25 evals 466 descents 1 | b1 -0.54 evals 1.12x | b1r3 -0.54 evals 1.21x | b1r6 -0.54 evals 1.21x
+synthetic 15: off 1786.55 evals 478 descents 1 | b1 +0.00 evals 1.06x | b1r3 +0.00 evals 1.15x | b1r6 +0.00 evals 1.15x
+synthetic 16: off 1794.39 evals 505 descents 1 | b1 -0.09 evals 1.17x | b1r3 -0.13 evals 1.29x | b1r6 -0.13 evals 1.29x
+synthetic 17: off 1789.57 evals 622 descents 1 | b1 +0.00 evals 1.12x | b1r3 +0.00 evals 1.23x | b1r6 +0.00 evals 1.23x
+synthetic 18: off 1788.36 evals 629 descents 1 | b1 -0.05 evals 1.12x | b1r3 -0.05 evals 1.24x | b1r6 -0.05 evals 1.29x
+synthetic 19: off 1785.96 evals 542 descents 1 | b1 +0.00 evals 1.23x | b1r3 -0.27 evals 1.39x | b1r6 -0.80 evals 1.46x
+synthetic 20: off 1791.76 evals 725 descents 1 | b1 +0.00 evals 1.12x | b1r3 +0.00 evals 1.16x | b1r6 +0.00 evals 1.16x
+synthetic 21: off 1800.63 evals 494 descents 1 | b1 +0.00 evals 1.10x | b1r3 -0.54 evals 1.20x | b1r6 -0.56 evals 1.23x
+synthetic 22: off 1796.28 evals 636 descents 1 | b1 +0.00 evals 1.09x | b1r3 +0.00 evals 1.31x | b1r6 +0.00 evals 1.33x
+synthetic 23: off 1788.99 evals 506 descents 1 | b1 +0.00 evals 1.09x | b1r3 -0.07 evals 1.19x | b1r6 -0.07 evals 1.23x
+synthetic 24: off 986.91 evals 612 descents 1 | b1 +0.00 evals 1.06x | b1r3 +0.00 evals 1.15x | b1r6 +0.00 evals 1.15x
+synthetic 25: off 1390.19 evals 662 descents 1 | b1 +0.00 evals 1.04x | b1r3 +0.00 evals 1.07x | b1r6 +0.00 evals 1.07x
+synthetic 26: off 1797.52 evals 465 descents 1 | b1 -0.15 evals 1.14x | b1r3 -0.15 evals 1.20x | b1r6 -0.15 evals 1.20x
+synthetic 27: off 1797.08 evals 414 descents 1 | b1 +0.00 evals 1.15x | b1r3 -0.05 evals 1.21x | b1r6 -0.05 evals 1.21x
+synthetic 28: off 1790.59 evals 529 descents 1 | b1 +0.00 evals 1.07x | b1r3 +0.00 evals 1.16x | b1r6 -0.55 evals 1.23x
+synthetic 29: off 1789.04 evals 454 descents 1 | b1 +0.00 evals 1.17x | b1r3 +0.00 evals 1.21x | b1r6 +0.00 evals 1.21x
+synthetic 30: off 1787.36 evals 485 descents 1 | b1 +0.00 evals 1.06x | b1r3 +0.00 evals 1.11x | b1r6 +0.00 evals 1.11x
+synthetic 31: off 1796.15 evals 420 descents 1 | b1 -0.22 evals 1.10x | b1r3 -0.22 evals 1.18x | b1r6 -0.22 evals 1.18x
+synthetic 32: off 1805.22 evals 369 descents 1 | b1 +0.00 evals 1.16x | b1r3 +0.00 evals 1.23x | b1r6 +0.00 evals 1.23x
+synthetic 33: off 1806.35 evals 732 descents 1 | b1 +0.00 evals 1.11x | b1r3 +0.00 evals 1.17x | b1r6 +0.00 evals 1.17x
+synthetic 34: off 1793.29 evals 552 descents 1 | b1 +0.00 evals 1.07x | b1r3 +0.00 evals 1.12x | b1r6 +0.00 evals 1.12x
+synthetic 35: off 1798.82 evals 566 descents 1 | b1 +0.00 evals 1.12x | b1r3 +0.00 evals 1.17x | b1r6 +0.00 evals 1.17x
+synthetic 36: off 1795.25 evals 545 descents 1 | b1 +0.00 evals 1.11x | b1r3 +0.00 evals 1.15x | b1r6 +0.00 evals 1.15x
+synthetic 37: off 1795.08 evals 588 descents 1 | b1 -0.20 evals 1.08x | b1r3 -0.20 evals 1.08x | b1r6 -0.20 evals 1.08x
+synthetic 38: off 1800.18 evals 593 descents 1 | b1 +0.00 evals 1.12x | b1r3 +0.00 evals 1.27x | b1r6 +0.00 evals 1.27x
+synthetic 39: off 1787.66 evals 553 descents 1 | b1 -0.24 evals 1.14x | b1r3 -0.24 evals 1.18x | b1r6 -0.24 evals 1.18x
+synthetic off: rows 40, lower by over 0.01 in 0, higher in 0, sum 0.00, best 0.00, worst 0.00, evaluations 1.00x, dearest row 1.00x, cpu 1.00x
+synthetic b1: rows 40, lower by over 0.01 in 13, higher in 0, sum -5.85, best -2.50, worst 0.00, evaluations 1.12x, dearest row 1.24x, cpu 1.23x
+synthetic b1r3: rows 40, lower by over 0.01 in 21, higher in 0, sum -8.71, best -3.04, worst 0.00, evaluations 1.21x, dearest row 1.48x, cpu 1.49x
+synthetic b1r6: rows 40, lower by over 0.01 in 22, higher in 0, sum -10.03, best -3.04, worst 0.00, evaluations 1.22x, dearest row 1.55x, cpu 1.55x
+coil off: rows 24, lower by over 0.01 in 0, higher in 0, sum 0.00, best 0.00, worst 0.00, evaluations 1.00x, dearest row 1.00x, cpu 1.00x
+coil b1: rows 24, lower by over 0.01 in 1, higher in 0, sum -0.36, best -0.36, worst 0.00, evaluations 1.12x, dearest row 1.25x, cpu 1.26x
+coil b1r3: rows 24, lower by over 0.01 in 2, higher in 0, sum -0.38, best -0.36, worst 0.00, evaluations 1.14x, dearest row 1.25x, cpu 1.30x
+coil b1r6: rows 24, lower by over 0.01 in 2, higher in 0, sum -0.38, best -0.36, worst 0.00, evaluations 1.14x, dearest row 1.25x, cpu 1.30x
+SERIES END solves 381
