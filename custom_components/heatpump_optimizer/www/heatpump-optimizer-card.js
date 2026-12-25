@@ -16258,9 +16258,8 @@ class ExpandedDialog {
    * then has nothing to size itself from.
    */
   scaleFont() {
-    const root = this.host.shadowRoot;
-    if (!root || !this.expanded) return;
-    const dlg = root.querySelector("dialog");
+    if (!this.expanded) return;
+    const dlg = inCard(this.host, "dialog");
     if (!dlg || typeof dlg.getBoundingClientRect !== "function") return;
     const rect = dlg.getBoundingClientRect();
     const width = (rect && Number(rect.width)) || 0;
@@ -16515,8 +16514,7 @@ class ManualPlan {
   }
 
   updateDelta() {
-    const root = this.host.shadowRoot;
-    const box = root && root.querySelector(".wi-delta");
+    const box = inCard(this.host, ".wi-delta");
     if (box) box.innerHTML = this.deltaHtml();
   }
 
@@ -18138,8 +18136,8 @@ class WhatIfPanel {
     const draft = this.draft();
     const before = this.draftSignature();
 
-    const dayStart = root.querySelector(".wi-day-start");
-    const dayEnd = root.querySelector(".wi-day-end");
+    const dayStart = inCard(this.host, ".wi-day-start");
+    const dayEnd = inCard(this.host, ".wi-day-end");
     if (dayStart) draft.dayStart = hourOf(dayStart.value, draft.dayStart);
     // 00:00 ends the day. A stored 0 is shown as an empty field, which is no time.
     const end = dayEnd ? hourOf(dayEnd.value, null) : null;
@@ -18162,7 +18160,7 @@ class WhatIfPanel {
       })
     );
     // On the slider's own edit only: it rounds a stored fraction to its step.
-    const fracEl = root.querySelector(".wi-quiet-frac");
+    const fracEl = inCard(this.host, ".wi-quiet-frac");
     if (fracEl && ev && ev.currentTarget === fracEl) {
       const frac = Number(fracEl.value);
       if (Number.isFinite(frac)) draft.silentFraction = frac;
@@ -18249,9 +18247,8 @@ class WhatIfPanel {
     stop(ev);
     this.onSlotEdit(ev);
 
-    const root = this.host.shadowRoot;
-    const out = root && root.querySelector(".wi-result");
-    const button = root && root.querySelector(".wi-save");
+    const out = inCard(this.host, ".wi-result");
+    const button = inCard(this.host, ".wi-save");
     if (!out || !button) return;
 
     if (!canCall(this.host.hass)) {
@@ -22025,7 +22022,7 @@ class LayoutEditor {
     const root = this.host.shadowRoot;
     if (!root) return;
     const topo = setupTopology(this.host.plan);
-    const canvas = root.querySelector(".setup-canvas");
+    const canvas = inCard(this.host, ".setup-canvas");
     if (canvas && topo && Array.isArray(topo.slots)) {
       // A keyboard move or connect redraws the canvas the same way a drag's
       // pointermove does, and `canvas.innerHTML =` below throws away
@@ -22049,16 +22046,16 @@ class LayoutEditor {
       }
     }
     const ed = this.edit;
-    const verdict = root.querySelector(".layout-verdict");
+    const verdict = inCard(this.host, ".layout-verdict");
     if (verdict) {
       verdict.textContent = (ed && ed.verdict) || "";
       if (verdict.classList) {
         verdict.classList.toggle("match", !!(ed && ed.match));
       }
     }
-    const save = root.querySelector(".layout-save");
+    const save = inCard(this.host, ".layout-save");
     if (save) save.disabled = !this.saveable();
-    const undo = root.querySelector(".layout-undo");
+    const undo = inCard(this.host, ".layout-undo");
     if (undo) undo.disabled = !this.undoable();
   }
 
