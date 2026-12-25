@@ -9,3 +9,4 @@
 1798207322 INBOX acked through 1
 1798207329 DONE STOPPED: Replaced by rows9: your published numbers are kept; end now, start nothing more.
 1798207330 CKPT STOP received (CMD 1, replaced by rows9): ending; published numbers kept snapshot 6b3578d1e6af
+1798207343 DONE STOPPED (CMD 1, replaced by rows9): box no_states killed at 76 runs; wip ref kept, no RESULT.md published
