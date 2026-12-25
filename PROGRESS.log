@@ -50,3 +50,5 @@
 1798225178 HB waits for done-mut
 1798225218 HB waits for done-mut
 1798225222 HB waits for done-sc
+1798225516 HB alive
+1798225516 CKPT fix done, mutants proved; removing one literal clone snapshot 9d3c21af72b1
