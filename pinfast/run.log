@@ -97,3 +97,4 @@
 02:22:51 crash only custom_components/heatpump_optimizer/valve_store.py:1273 CLAMP_DROP under tests/features_surface.py: TypeError: cannot accumulate on a scalar
 02:23:04 crash only custom_components/heatpump_optimizer/zone_physics.py:216 GUARD_OFF under tests/features_model.py: TypeError: cannot unpack non-iterable NoneType object
 02:23:37 KILLED custom_components/heatpump_optimizer/valve_store.py:1272 CLAMP_DROP by tests/features_surface.py (197s): a 50 Wh/K room behind 0.5 kW/K climbs to its 45 °C flow and never past it; taken in one sub-step it passes 60 °C; a circuit heats its slab or its air by its emi
+02:23:51 crash only custom_components/heatpump_optimizer/zone_physics.py:246 GUARD_OFF under tests/features_model.py: ZeroDivisionError: division by zero
