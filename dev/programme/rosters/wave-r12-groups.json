@@ -2279,7 +2279,7 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "handoff",
+    "stage": "carries-open",
     "branch": "handoff/r12-fix-config-validation-p2",
     "commit": "11c3a7a8e3da1c4aa9ae067263f3901d81c2b93b",
     "last_step": null,
@@ -4472,7 +4472,8 @@
     "round12 register D5-s3-10",
     "round12 register D5-s3-04, comment half only: the const.py comments beside FLOW_UNIT_TO_KG_S that still read wrong on main; the value itself is already right there.",
     "From the void finding D5-s4-19 (handoff/audit-r12-judge-d5d6-late-c 118d903a): the comment on DhwLegionella.async_load in store.py is false and in no issue. The rest of that finding is in #4387 and D5-s4-05.",
-    "Plan revision 4 placement (85eb16f2). Finding ids this group holds, not in its findings list: D5-s4-01, D5-s4-03, D5-s4-04, D5-s4-06, D5-s4-09, D5-s4-10, D5-s4-11, D5-s4-12, D5-s4-13, D5-s4-14, D5-s4-15, D5-s4-16, D5-s4-17, D5-s4-20."
+    "Plan revision 4 placement (85eb16f2). Finding ids this group holds, not in its findings list: D5-s4-01, D5-s4-03, D5-s4-04, D5-s4-06, D5-s4-09, D5-s4-10, D5-s4-11, D5-s4-12, D5-s4-13, D5-s4-14, D5-s4-15, D5-s4-16, D5-s4-17, D5-s4-20.",
+    "From the design of R12-OWNER-CARD-MODULES (design/r12-owner-card-modules 708cb9a61a): the card file gets one heading comment per subject cut the study made; write them when the card comments are corrected, after that group's part C and R12-NZONE-CARD-DOCS."
    ],
    "wave": 12,
    "resume": {
@@ -10868,7 +10869,7 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "handoff",
+    "stage": "carries-open",
     "branch": "handoff/r12-fix-services-repairs-f-r3",
     "commit": "307e469a09beaac736c71c52c8321c0d6a01cccf",
     "last_step": null,
@@ -11476,7 +11477,7 @@
     "last_step": null,
     "next_step": "dispatch designer.md",
     "pr": null,
-    "note": "Parts handed off: p2 c9ce21c9 (handoff/r12-fix-m5-card-split-p2), p3 cbadac2f (-p3), p4 864e26b6 (-p4), each on the one before; p1 has a merge verdict at 23463626; reviews of p2, p3, p4 queued or running."
+    "note": "Parts handed off: p2 c9ce21c9 (handoff/r12-fix-m5-card-split-p2), p3 cbadac2f (-p3), p4 864e26b6 (-p4), each on the one before; p1 has a merge verdict at 23463626; reviews of p2, p3, p4 queued or running. Merge verdicts: part 2 c9ce21c9 (79cab46b), part 3 cbadac2f (5171d90b); part 4 864e26b6 blocked, repair fix-r12-m5-card-split-r2; parts 2 to 4 join the card batch after part 4."
    },
    "prework": {
     "4480": "no STATUS line",
