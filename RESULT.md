@@ -1,4 +1,4 @@
-VERDICT: INCOMPLETE (scripts run so far: see the list)
+VERDICT: RED (head rc not 0): tests_entities.py tests_env_drift.py_--all tests_doc_claims.py 
 head=8ddde99af53744278ed3fa97a22652e512f0be38
 base=57ec0ec716c147909e3b89b72167431607a68a48 (red scripts only)
 tree=7579e60700fca9098c782e320e64cc25004cb472
