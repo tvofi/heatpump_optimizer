@@ -46,3 +46,6 @@
 {"site": "custom_components/heatpump_optimizer/valve_store.py:167 GUARD_OFF", "driver": "tests/features_inputs.py", "seconds": 26.9, "verdict": "crash", "detail": "AttributeError: 'NoneType' object has no attribute 'buffer_tank_thermal_mass'", "rc": 1, "failed": 1, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/valve_store.py:167 GUARD_OFF", "driver": "tests/manual_plan.py", "seconds": 16.8, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/valve_store.py:167 GUARD_OFF", "driver": "tests/config_flow_steps.py", "seconds": 35.0, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/valve_store.py:167 GUARD_OFF", "driver": "tests/features_surface.py", "seconds": 72.3, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/valve_store.py:167 GUARD_OFF", "driver": "tests/features_actuation.py", "seconds": 85.3, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/valve_store.py:167 GUARD_OFF", "driver": "tests/finite_boundary.py", "seconds": 128.3, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
