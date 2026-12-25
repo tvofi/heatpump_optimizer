@@ -83,3 +83,8 @@
 05:19:55 KILLED custom_components/heatpump_optimizer/optimizer.py:3712 GUARD_OFF by tests/edge.py (34s): [room lift named] room_floor 0 with the lift, 0 on the margins alone, 0 unlifted; plan equal True
 05:20:13 harmless comment under tests/config_flow_steps.py: LIVES 31s
 05:20:13 KILLED custom_components/heatpump_optimizer/comfort_band.py:121 BOOLOP by tests/config_flow_steps.py (32s): clearing solar_radiation_entity sticks once the manager validates the post; the same clear without the schema call clears solar_radiation_entity (the old path);
+05:21:31 harmless comment under tests/features_inputs.py: LIVES 53s
+05:21:31 KILLED custom_components/heatpump_optimizer/external_heat.py:184 GUARD_OFF by tests/features_inputs.py (51s): an observation built without the refusal flags refuses nothing (both default False), and a rise exactly at min_rise_c_per_h (1.5) is still evidence while 1.2 is
+05:21:31 crash only custom_components/heatpump_optimizer/external_heat.py:460 RETURN_DEL under tests/features_inputs.py: TypeError: cannot unpack non-iterable NoneType object
+05:21:31 KILLED custom_components/heatpump_optimizer/inputs.py:1591 GUARD_OFF by tests/features_inputs.py (53s): MODE_ENTITY fee unavailable/stale returns None for fee, price, and view; _input_health tracks the slot; rules mode and live 0.40 remain finite
+05:21:40 KILLED custom_components/heatpump_optimizer/quiet_windows.py:247 BOOLOP by tests/features_inputs.py (54s): a whole day is no window the registers hold: the next one that is stands, and a row of it alone is not enforced

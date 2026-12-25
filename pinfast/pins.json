@@ -9,6 +9,11 @@
     "old": "    return np.minimum(low, high - BAND_GAP_C), comfort, mold",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/edge.py from rc=0 failed=0 to rc=1 failed=2."
   },
+  "custom_components/heatpump_optimizer/external_heat.py:ExternalHeatObservation.pump_idle GUARD_OFF dd992bf0": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "        if self.measured_power_kw is not None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=10."
+  },
   "custom_components/heatpump_optimizer/heat_price.py:_per_cop_curve RETURN_DEL 9fe847cb": {
     "killed_by": "tests/guard_pins.py",
     "old": "    return at",
@@ -18,6 +23,11 @@
     "killed_by": "tests/guard_pins.py",
     "old": "    return at(end_c) - at(start_c)",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=3."
+  },
+  "custom_components/heatpump_optimizer/inputs.py:record_secondary GUARD_OFF df93df73": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "    if live_fee:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
   },
   "custom_components/heatpump_optimizer/lockstep.py:_drive GUARD_OFF 331f662a": {
     "killed_by": "tests/guard_pins.py",
@@ -93,6 +103,11 @@
     "killed_by": "tests/guard_pins.py",
     "old": "    return {\"space_plan\": space_plan, \"dhw_plan\": cast(DhwPlan, view(dhw, space, result.dhw_reasons, active[1]))}",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/quiet_windows.py:gchv_fits_pump BOOLOP a9086875": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "    return wall_clock(first[0]) != wall_clock(first[1]) and all(day[0] == first for day in days)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return wall_clock(first[0]) != wall_clock(first[1]) or all(day[0] == first for day in days)`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
   },
   "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.dhw_everyday_max_c RETURN_DEL ee48a4aa": {
     "killed_by": "tests/block_duty.py",
