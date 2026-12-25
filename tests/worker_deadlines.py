@@ -427,9 +427,11 @@ def shortened_solves(R, make_coord):
         finally:
             mod._await_optimize = saved
 
-    told = [_asyncio.run(_pressed(["kill", "ok"])), _asyncio.run(_pressed(["kill"]))]
+    told = [_asyncio.run(_pressed(["kill", "ok"])), _asyncio.run(_pressed(["kill"])), _asyncio.run(_pressed(["ok"]))]
+    asked_now._prices = []
+    told.append(_asyncio.run(_pressed([])))
     R.check("Optimize Now reports no failure where the shortened solve that followed the killed one left a plan, and does where none did",
-            told == [None, "solve_failed"], f"{told}")
+            told == [None, "solve_failed", None, "no_prices"], f"{told}")
     quick = _fresh(True)
     before = time.monotonic()
     _slow_cycles(quick, mod, ["ok"], minutes=20)

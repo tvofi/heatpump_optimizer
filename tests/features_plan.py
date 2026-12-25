@@ -13445,6 +13445,31 @@ R.check(
     f"{float(np.max(_wk_total[_WK_NIGHT])):.3f} kW, miss {_wk_silent.dhw_breach_cost}",
 )
 
+# The rule by itself: 60 units a second, so 5000 s for a full solve, and 65536 units in 1200 s of it.
+_wk_never = _wk.Pace(300000.0, 60.0)
+_wk_waits = []
+for _wk_kills in (1, 2, 3, 4, 5):
+    _wk_n = 0
+    while _wk.budget(_wk_never._replace(kills=_wk_kills, waited=_wk_n), 30.0, "") is not None:
+        _wk_n += 1
+    _wk_waits.append(_wk_n)
+_wk_fits = _wk.Pace(108000.0, 60.0)  # exactly the deadline
+R.check(
+    "a full solve that does not fit is tried again after 2, 4, 8, then every 24 hours of shortened plans; one that just fits is trusted "
+    "four kills running; an unknown computer starts at 75000 units; the minimum is 18750; a refused house is never asked",
+    _wk_waits == [4, 8, 16, 48, 48]
+    and [_wk.budget(_wk_fits._replace(kills=k), 30.0, "") for k in (0, 4, 5)] == [None, None, 65536.0]
+    and _wk.budget(_wk_fits._replace(need=108001.0, kills=1), 30.0, "") == 65536.0
+    and _wk.budget(_wk.Pace(kills=1, row=1), 30.0, "") == 75000.0 and _wk.budget(_wk_never._replace(kills=2, row=2), 30.0, "") == 18750.0
+    and _wk.budget(_wk.Pace(30000.0, 60.0, 1, 1), 30.0, "") == 18750.0 and _wk.budget(_wk.Pace(100000.0, 60.0, 1, 1), 30.0, "") == 50000.0
+    and _wk.budget(_wk_never._replace(kills=2, row=2), 30.0, "quiet_hours") is None
+    and _wk.after_timeout(_wk.Pace(kills=1, row=1, waited=3), None) == _wk.Pace(kills=2, row=2)
+    and _wk.after_timeout(_wk.Pace(kills=1, waited=3), 65536.0) == _wk.Pace(kills=1, row=2, waited=3)
+    and _wk.after_solve(_wk.Pace(1.0, 1.0, 3, 1, 9), None, 600.0, 10.0) == _wk.Pace(600.0, 60.0)
+    and _wk.after_solve(_wk.Pace(1.0, 1.0, 3, 1, 9), 18750.0, 600.0, 10.0) == _wk.Pace(1.0, 60.0, 3, 0, 10),
+    f"{_wk_waits}",
+)
+
 R.section("The background's room behind a slow solve, and the tiles that wait")
 from heatpump_optimizer import price_tiles as _wk_tiles  # noqa: E402
 
