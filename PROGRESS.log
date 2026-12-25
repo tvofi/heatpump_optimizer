@@ -1,3 +1,4 @@
 1798213735 INIT r12-review-r12-owner-batch-builder-r2-fd9bd9ad
 1798213747 HB alive
 1798213872 HB waits for done-unshallow
+1798213901 HB delta read; replaying round 1 harness
