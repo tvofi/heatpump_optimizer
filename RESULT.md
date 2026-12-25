@@ -4,14 +4,14 @@ head=553583e71d003bddf1037d011f6f9ae34596063e
 main=4c8394524d74a8aa1228baface554ea3921ca99e
 shard=2/2
 state=partial
-written=0
+written=2
 survivors=0
 
-23 site(s): 0 killed, 23 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 18 min on 4 workers.
+23 site(s): 2 killed, 21 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 21 min on 4 workers.
 
-OPEN custom_components/heatpump_optimizer/lockstep.py:71 GUARD_OFF -- table's own verdict: SKIP-TIMED-OUT; crash: none; time limit: ['tests/guard_pins.py']; cannot judge: ['tests/entities.py']; not run: 25 
-OPEN custom_components/heatpump_optimizer/sysid.py:455 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 27 
-OPEN custom_components/heatpump_optimizer/sysid.py:1971 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 28 
+pinned   custom_components/heatpump_optimizer/sysid.py:455 GUARD_OFF -- killed by tests/features_model.py: a step is bounded by the hottest group: a light second group moves the peak though the first is heavy; null control, even groups
+pinned   custom_components/heatpump_optimizer/sysid.py:1971 GUARD_OFF -- killed by tests/features_model.py: the fit is refused by name on several groups; a probe is not, and one group is fitted as one zone
+OPEN custom_components/heatpump_optimizer/lockstep.py:71 GUARD_OFF -- table's own verdict: SKIP-TIMED-OUT; crash: none; time limit: ['tests/guard_pins.py']; cannot judge: ['tests/entities.py']; not run: 21 
 OPEN custom_components/heatpump_optimizer/thermal_model.py:704 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 33 
 OPEN custom_components/heatpump_optimizer/zone_solver.py:33 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 20 
 OPEN custom_components/heatpump_optimizer/zone_solver.py:91 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 32 
@@ -31,7 +31,7 @@ OPEN custom_components/heatpump_optimizer/zone_solver.py:378 GUARD_OFF -- table'
 OPEN custom_components/heatpump_optimizer/zone_solver.py:392 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
 OPEN custom_components/heatpump_optimizer/zone_solver.py:414 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 24 
 OPEN custom_components/heatpump_optimizer/zone_solver.py:419 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 33 
-OPEN custom_components/heatpump_optimizer/zone_solver.py:515 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 27 
+OPEN custom_components/heatpump_optimizer/zone_solver.py:515 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 25 
 
-still running: custom_components/heatpump_optimizer/lockstep.py:71 GUARD_OFF tests/features_model.py for 2 min; custom_components/heatpump_optimizer/sysid.py:455 GUARD_OFF tests/features_model.py for 2 min; custom_components/heatpump_optimizer/sysid.py:1971 GUARD_OFF tests/features_model.py for 1 min; custom_components/heatpump_optimizer/zone_solver.py:515 GUARD_OFF tests/features_inputs.py for 0 min
+still running: custom_components/heatpump_optimizer/thermal_model.py:704 BOOLOP tests/features_model.py for 2 min; custom_components/heatpump_optimizer/zone_solver.py:33 GUARD_OFF tests/features_model.py for 2 min; custom_components/heatpump_optimizer/lockstep.py:71 GUARD_OFF tests/backtest.py for 1 min; custom_components/heatpump_optimizer/zone_solver.py:276 GUARD_OFF tests/features_model.py for 0 min
 VERDICT: INCOMPLETE
