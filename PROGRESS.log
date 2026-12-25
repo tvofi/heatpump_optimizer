@@ -185,3 +185,4 @@
 1798226797 CKPT selftest step ci-predictor rc=0 snapshot 30d33208d323
 1798226804 CKPT selftest step local-alert-lister rc=0 snapshot 33d3a93d5e95
 1798226811 CKPT selftest step alert-lister-mutants rc=0 snapshot 318a3704ad89
+1798226818 CKPT selftest step prepr rc=2 snapshot 218f5d50e1cb
