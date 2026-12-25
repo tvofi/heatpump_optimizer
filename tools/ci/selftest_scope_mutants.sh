@@ -3,8 +3,11 @@
 # selftest_step.sh is pinned by selftest_scope.py's self-test: one mutant per
 # rule, written to a temporary directory, and the self-test must refuse it
 # (R10-HOTFIX-SELFTEST-SCOPE-HANG). A selftest_scope.py mutant runs as the real
-# path's source, so its ROOT is the checkout; a wrapper mutant is handed to the
-# unmutated self-test through --wrapper.
+# path's source, so its ROOT is the checkout, in the real __main__, where the
+# fork pool's worker is looked up by name (in a namespace of its own every
+# mutant died of a PicklingError, which read as a refusal). The null, a mutant
+# that changes a comment, runs the same way and must pass. A wrapper mutant is
+# handed to the unmutated self-test through --wrapper.
 # Run from a checkout: sh tools/ci/selftest_scope_mutants.sh [--self-test]. The
 # flag only names the run for selftest_wiring.py's rule; there is no other mode.
 set -u
@@ -14,6 +17,12 @@ workflow=.github/workflows/governance.yml
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 python3 -I "$src" --self-test > /dev/null || { echo "BASELINE RED: the unmutated self-test fails"; exit 1; }
+run_scope() { # <mutant source>: its self-test, as the real path's source
+  python3 -I -c 'import sys; f, real = sys.argv[1], sys.argv[2]; sys.argv = [real, "--self-test"]; __file__ = real; exec(compile(open(f).read(), real, "exec"), globals())' \
+    "$1" "$PWD/$src"
+}
+{ cat "$src"; echo "# null"; } > "$tmp/null.py"
+run_scope "$tmp/null.py" > /dev/null 2>&1 || { echo "NULL RED: a mutant that changes only a comment is refused"; exit 1; }
 apply() { # <file> <old> <new> <out>: the file with old, present once, replaced by new
   python3 -I -c 'import sys; s=open(sys.argv[1]).read(); a, b = sys.argv[2], sys.argv[3]; assert s.count(a) == 1, a; open(sys.argv[4], "w").write(s.replace(a, b))' \
     "$1" "$2" "$3" "$4"
@@ -38,8 +47,7 @@ spawn() { # <kind> <label> <old> <new>: one mutant, in the background
     case "$1" in
       scope)
         if apply "$src" "$3" "$4" "$tmp/s.$k.py" 2> /dev/null; then
-          out=$(python3 -I -c 'import sys; f, real = sys.argv[1], sys.argv[2]; sys.argv = [real, "--self-test"]; exec(compile(open(f).read(), real, "exec"), {"__name__": "__main__", "__file__": real})' \
-            "$tmp/s.$k.py" "$PWD/$src" 2>&1); rc=$?
+          out=$(run_scope "$tmp/s.$k.py" 2>&1); rc=$?
           report "$2" "$rc" "$out"
         else echo "MUTANT NOT APPLIED: $2"; fi ;;
       wrapper)
@@ -87,6 +95,8 @@ wrapper_mutant "only launch untraced (the incident's wrapper)" 'case "$UNTRACED"
 wrapper_mutant "no strace exec'd anyway" 'if ! command -v strace > /dev/null 2>&1; then' 'if false; then'
 wrapper_mutant "exit lines suppressed (-qq)" 'exec strace -f -q -y' 'exec strace -f -qq -y'
 wrapper_mutant "drift traced again" 'UNTRACED=" scope strace launch drift absorb unread "' 'UNTRACED=" scope strace launch absorb unread "'
+wrapper_mutant "untraced step runs on past a failure (no -e)" 'exec bash --noprofile --norc -eo pipefail' 'exec bash --noprofile --norc -o pipefail'
+wrapper_mutant "untraced step passes a failed pipe (no pipefail)" 'exec bash --noprofile --norc -eo pipefail' 'exec bash --noprofile --norc -e'
 scope_mutant "prune goes on over an unreadable table" '        if table is None:
             print(f"selftest_scope: UNREADABLE {TABLE}", file=sys.stderr)
             return 1
@@ -115,7 +125,7 @@ scope_mutant "precheck grades no drift" '    refuse = drift(table, measured, ste
     shared = ' '    refuse = []
     shared = '
 scope_mutant "precheck charges the branch main's own drift" 'refuse = broken + [r for r in refuse if r not in shared]' 'refuse = broken + refuse'
-scope_mutant "precheck traces the merge base once for each refusal" 'refuse = broken + [r for r in refuse if r not in shared]' 'refuse = broken + [r for r in refuse if r not in base_drift(root, base, refuse, want)]'
+scope_mutant "precheck traces the merge base once for each refusal" 'refuse = broken + [r for r in refuse if r not in shared]' 'refuse = broken + [r for r in refuse if r not in base_drift([r], based)]'
 scope_mutant "base_drift excuses a refusal the base does not draw" 'measured, was, hit)[0]) & set(refuse)' 'measured, was, hit)[0]) | set(refuse)'
 scope_mutant "base_trace traces the head again" 'trace_steps(root, was, hit, mb)[0]' 'trace_steps(root, was, hit)[0]'
 scope_mutant "base_trace grades the base against the head's table" 'parse_table(git("show", f"{mb}:{TABLE}"))' 'load_table(root / TABLE)'

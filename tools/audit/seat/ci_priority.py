@@ -184,16 +184,50 @@ def _self_test() -> int:
     check("train head and cp-hotfix may not be paused; an instrument may",
           (may_pause("instrument", S), may_pause("instrument", S, train_head=True), may_pause("cp-hotfix", S)) == (True, False, False))
 
-    def refused(mut, key):
+    def why(call):
         try:
-            check_setting({**S, **mut})
-        except SettingError as e:
-            return key in str(e)
-        return False
-    check("a group-keyed map is refused naming the key", refused({"savings_h": {"R10-X": 14}}, "savings_h"))
-    check("a dropped never_cancel floor member is refused", refused({"never_cancel": ["main-push"]}, "never_cancel"))
-    check("a dropped never_pause floor member is refused", refused({"never_pause": ["main-push", "cp-hotfix"]}, "never_pause"))
-    check("a reordered order that demotes main-push is refused", refused({"order": ["cp-hotfix", "main-push", "tier1", "instrument"]}, "order"))
+            call()
+        except (Exception, SystemExit) as e:  # a gutted refusal may crash instead: still a red row
+            return str(e)
+        return ""
+
+    def said(mut):
+        return why(lambda: check_setting({**S, **mut}))
+    check("a setting that is no object is refused", "setting is not an object" in why(lambda: check_setting([])))
+    check("a group-keyed map is refused naming the key", "savings_h: not a knob" in said({"savings_h": {"R10-X": 14}}))
+    check("a wrong type is refused", "wrong type" in said({"order": 3}))
+    KEYS["_map"] = dict  # no real knob is a dict, so only a planted one reaches this refusal
+    try:
+        check("a map for a known knob is refused", "a map is refused" in said({"_map": {}}))
+    finally:
+        del KEYS["_map"]
+    check("a missing knob is refused",
+          "order: missing" in why(lambda: check_setting({k: v for k, v in S.items() if k != "order"})))
+    check("an order of other tiers is refused", "order: must name exactly" in said({"order": ["main-push"]}))
+    check("a reordered order that demotes main-push is refused",
+          "main-push must lead" in said({"order": ["cp-hotfix", "main-push", "tier1", "instrument"]}))
+    check("another tiebreak set is refused", "tiebreak: must name exactly" in said({"tiebreak": []}))
+    check("a dropped never_cancel floor member is refused",
+          "never_cancel: floor members" in said({"never_cancel": ["main-push"]}))
+    check("a dropped never_pause floor member is refused",
+          "never_pause: floor members" in said({"never_pause": ["main-push", "cp-hotfix"]}))
+    check("an unknown tier in a floor is refused", "unknown tier" in said({"never_pause": [*S["never_pause"], "zz"]}))
+    check("a non-positive savings floor is refused", "must be positive" in said({"major_savings_h": 0}))
+    check("an unreadable setting file is refused",
+          ": unreadable:" in why(lambda: load_setting("/nonexistent/setting.json")))
+    import subprocess
+    import time
+    tries = []
+    held = subprocess.run, time.sleep, rl.show_roster, rl.critical_path
+    subprocess.run = lambda cmd, **k: tries.append(cmd) or subprocess.CompletedProcess(cmd, 1, "", "HTTP 502")
+    time.sleep, rl.show_roster, rl.critical_path = lambda s: None, lambda *a: {}, lambda r: []
+    try:
+        said_gh = why(lambda: queue_wait_cli(["--since", "2026-11-11T20:00:00Z", "--until",
+                                              "2026-11-11T21:00:00Z", "--ref", "x"]))
+    finally:
+        subprocess.run, time.sleep, rl.show_roster, rl.critical_path = held
+    check("queue-wait: a gh api that keeps failing is refused after 3 tries",
+          "queue-wait: gh api" in said_gh and "failed: HTTP 502" in said_gh and len(tries) == 3)
     qroster = {"groups": [{"group": "CPG", "resume": {"branch": "fix/cp"}, "class": "instrument"},
                           {"group": "LOW", "resume": {"branch": "fix/low"}, "class": "instrument"}]}
     qruns = [{"id": 1, "head_branch": "fix/cp", "created_at": "2026-11-11T20:00:00Z"},

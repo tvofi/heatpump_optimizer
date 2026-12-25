@@ -5,7 +5,7 @@
         [--queue FILE] [--train-log FILE] [--workers-file FILE]
         [--roster-file PATH | --roster-ref GITREF [--roster-path PATH]]
         [--mandate-id N]
-        [--stall-hours H] [--behind-max N] [--only TRAIN,PRS,WORKERS,PLAN,MAIN]
+        [--stall-hours H] [--behind-max N] [--only TRAIN,PRS,ETA,WORKERS,PLAN,MAIN,STATE,REPLAN,CARRY]
         [--json]
     python3 tools/audit/seat/orchestrator_tick.py --self-test
 
@@ -108,11 +108,13 @@ prints the empty dispatch list and exits 0.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import datetime
 import fnmatch
 import functools
 import hashlib
 import importlib.util
+import io
 import json
 import os
 import re
@@ -2422,10 +2424,10 @@ class Tick:
 
     # -------------------------------------------------------------- REPLAN
     #: A brief path token: a tree path a brief_lint-resolvable citation has
-    #: to look like (slash + known top level, extension or trailing slash).
+    #: to look like: a known top level, a slash, then path characters.
     BRIEF_PATH = re.compile(
         r"\b((?:tests|tools|dev|custom_components|docs|\.github|\.claude)"
-        r"/[\w./-]+)")#: Relative path extraction reused in the docstring example.
+        r"/[\w./-]+)")
     STOP_LINE = re.compile(r"TRAIN STOPPED (\w+): #(\d+)")
     #: The stall class that eats afternoons: green+verdicted queue entries
     #: with no live train and no main progress for this long.
@@ -3604,6 +3606,49 @@ def self_test() -> int:
                                           for x in txt)),
             ("head-move not re-flagged at same head",
                  not any(x.startswith("moved: DONE?") for x in txt)),
+        ])
+        total, failed = total + a, failed + f
+
+        # the grace window: no new CI, inside it and past it
+        gfile = Path(str(wfile) + ".grace")
+        gfile.write_text(json.dumps([
+            {"seat": name, "pr": 21, "head": H2, "agent_kind": "fixer",
+             "dispatched_at": iso(NOW - datetime.timedelta(hours=h))}
+            for name, h in (("inside", 0.2), ("past", 1.0))]))
+        old = NOW - datetime.timedelta(hours=2)
+        t = tick(workers=str(gfile),
+                 runs_at={H2: [run_obj("tests", started=old, done=old)]},
+                 states={21: ("open", H2)})
+        t.workers()
+        txt = [l["text"] for l in t.sections["WORKERS"]]
+        a, f = check("WORKERS grace", [
+            ("inside the window reads the grace line",
+             any(x.startswith("inside: OK") and "CI grace" in x for x in txt)),
+            ("past the window reads STALLED?",
+             any(x.startswith("past: STALLED?") for x in txt)),
+        ])
+        total, failed = total + a, failed + f
+
+        # main() passes --grace-hours to the Tick it builds
+        seen: list = []
+
+        class _SpyTick(Tick):
+            def run(self, only=None):
+                seen.append(self.grace_hours)
+                return {}
+
+        real_tick, real_argv = Tick, sys.argv
+        globals()["Tick"] = _SpyTick
+        try:
+            for extra in (["--grace-hours", "5"], []):
+                sys.argv = [SELF, "--json", *extra]
+                with contextlib.redirect_stdout(io.StringIO()):
+                    main()
+        finally:
+            globals()["Tick"], sys.argv = real_tick, real_argv
+        a, f = check("main --grace-hours", [
+            ("--grace-hours 5 reaches Tick.grace_hours", seen[:1] == [5.0]),
+            ("null control: without the flag it is 0.5", seen[1:] == [0.5]),
         ])
         total, failed = total + a, failed + f
 
@@ -6253,7 +6298,7 @@ def main() -> int:
              roster_ref=a.roster_ref, roster_path=a.roster_path,
              mandate_id=a.mandate_id,
              mandate_since_days=a.mandate_since_days,
-             stall_hours=a.stall_hours, behind_max=a.behind_max,
+             stall_hours=a.stall_hours, grace_hours=a.grace_hours, behind_max=a.behind_max,
              carry_last=a.carry_last, fired_log=a.fired_log, payload_dir=a.payload_dir)
     rep = t.run(only)
     print(json.dumps(rep, indent=1) if a.json else render(rep))
