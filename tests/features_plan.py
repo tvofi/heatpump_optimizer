@@ -13187,6 +13187,12 @@ R.check(
     and len(_hh_asked) == 1 and np.allclose(_hh_asked[0], (0.6, 55.0, 5), atol=1e-2),
     f"{_hh_asked}",
 )
+# A later charge that filled the tank exactly before finds it 0.4 K warmer after the hour's own.
+_hh_later = np.r_[0.0, 0.0, 2.5, 0.0, 0.0, 0.0, 0.0, 0.3]
+_hh_brim = np.r_[np.full(7, 55.0), _hh_walk(_hh_later)[8]]
+R.check("nothing moves where the warmer tank would carry a later charge over its ceiling; the same plan is held where the ceiling has room",
+        _hh_hold(_hh_later, _hh_walk, _HH_NEED, _hh_brim, 0.6, 0.15, lambda *_a: True) is _hh_later
+        and _hh_hold(_hh_later, _hh_walk, _HH_NEED, _hh_brim + np.r_[np.zeros(7), 1.0], 0.6, 0.15, lambda *_a: True)[5] == 0.6, f"{_hh_brim}")
 _hh_walks = []
 
 

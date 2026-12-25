@@ -582,15 +582,17 @@ def hold_to_the_hour(
     A tank filled to its ceiling ahead of the hour cools under it, and the top-up that would hold it is
     less than the pump's lowest level, which no stage may place in a full tank. So the charge before gives
     up what one lowest step at the missed hour puts back (:func:`_held`). Kept only where no step ends further under its
-    need and the gaps together shrink, in a step ``may_charge`` allows on the new plan's own walk.
+    need or further over its ceiling and the gaps together shrink, in a step ``may_charge`` allows on the new plan's own walk.
     """
-    short = np.maximum(need - np.asarray(walk(plan))[1:], 0.0)
+    was = np.asarray(walk(plan))[1:]
+    short = np.maximum(need - was, 0.0)
     for hour in np.flatnonzero(short > SHORTFALL_K)[:_HELD_HOURS]:
         if plan[hour] > 0.0 or short[hour] <= SHORTFALL_K:
             continue
         trial = _held(plan, walk, int(hour), float(ceiling[hour]), lowest_kw)
         temps = np.asarray(walk(trial))
         left = np.maximum(need - temps[1:], 0.0)
-        if trial[hour] >= least_kw and may_charge(trial, temps, int(hour)) and np.all(left <= short + 1e-3) and float(np.sum(left)) < float(np.sum(short)) - 1e-3:
-            plan, short = trial, left
+        sound = np.all(left <= short + 1e-3) and np.all(temps[1:] <= np.maximum(ceiling, was) + 1e-3)
+        if sound and trial[hour] >= least_kw and may_charge(trial, temps, int(hour)) and float(np.sum(left)) < float(np.sum(short)) - 1e-3:
+            plan, short, was = trial, left, temps[1:]
     return plan

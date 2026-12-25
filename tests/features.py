@@ -15678,6 +15678,7 @@ _FR_STORES = {
     "away": "kept: the user's own override",
     "boost": "kept: the user's own override",
     "hybrid_source": "kept: the user's own switches",
+    "solve_pace": "kept: what this computer's solves took, nothing about the house or pump",
     "dhw_legionella": "kept: the last disinfection, a safety fact",
     "notifier": "kept: which notices were sent",
     "pump_duty": "kept: what was last written to the pump, and the duty ledger's closed steps",
@@ -16210,6 +16211,7 @@ async def _src_previous_run():
     await coord._dhw_learner.async_save_draws()
     await coord._async_save_manual_plan()
     await _fr_ds.async_save_record(_fr_ds.record_for(coord))
+    await _src_boost._pace_store(coord).async_save({"need": 150000.0, "speed": 30.0, "kills": 1, "row": 0, "waited": 2})
 
 
 def _src_restart(disk, *, race, refresh=True, only=None):
@@ -17715,8 +17717,8 @@ R.check(
     np.array_equal(_coil_off_dhw, _coil_null_dhw)
     # 6.531307 before R8-P3 (#1530): the tank now pays the buffer's Carnot lift
     # under this valve, so the same plan buys more hot-water electricity.
-    and abs(float(np.sum(_coil_off_dhw) * _coil_dt) - 7.082905) < 1e-6,
-    f"off {float(np.sum(_coil_off_dhw)*_coil_dt):.6f} kWh vs HEAD 7.082905; "
+    and abs(float(np.sum(_coil_off_dhw) * _coil_dt) - 7.209834) < 1e-6,
+    f"off {float(np.sum(_coil_off_dhw)*_coil_dt):.6f} kWh vs HEAD 7.209834; "
     f"max|diff|={float(np.max(np.abs(_coil_off_dhw - _coil_null_dhw)))}",
 )
 
@@ -30787,11 +30789,15 @@ R.check(
 # check above genuinely depends on the repair, not on planner luck.
 _FlOpt = DhwPlanner
 _fl_orig = _FlOpt._repair_dhw_floor
+_fl_dc = sys.modules["heatpump_optimizer.dhw_charges"]
+_fl_hold = _fl_dc.hold_to_the_hour
 try:
     _FlOpt._repair_dhw_floor = lambda self, ctx, *, plan, **kw: plan
+    _fl_dc.hold_to_the_hour = lambda plan, *a: plan
     _fl_mutant = _fl_worst(_fl_opt)
 finally:
     _FlOpt._repair_dhw_floor = _fl_orig
+    _fl_dc.hold_to_the_hour = _fl_hold
 R.check(
     "neutering the floor repair reopens the breach (mutation check)",
     _fl_mutant > 0.5,
@@ -58031,7 +58037,7 @@ class _T6Worker2:
         if self.stdin is not None:
             self.stdin.flush = lambda: None
 
-    def poll(self):
+    def wait(self, timeout=None):
         return self._rc
 
 
@@ -74405,7 +74411,7 @@ from heatpump_optimizer.thermal_model import (  # noqa: E402
 # -- in the fused gradient, the ``eps`` option or both -- moves only the fused
 # arm and the exact null below refuses it (review O2).
 def _r10s_scalar_valued_run(objective, batch_objective, x0, bounds, args,
-                            maxiter, memo=None):
+                            maxiter, memo=None, cap=None):
     """The pre-fusion run: ``f`` from the scalar, the gradient from the batch."""
     if batch_objective is None:
         return _r10s_optmod._scoped_minimize(

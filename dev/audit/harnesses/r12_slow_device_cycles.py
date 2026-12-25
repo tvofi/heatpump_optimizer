@@ -55,7 +55,9 @@ def readable(w):
         c = c["config"]
     if "config" in c or not {"heat_pump_max_power", "target_temperature"} <= set(c):
         raise SystemExit(f"a config this harness cannot read: {sorted(c)[:6]}")
-    return {**w, "config": c}
+    # The house is what the product is told: a window area nobody entered is the product's own, in the plant too.
+    from heatpump_optimizer.const import CONF_WINDOW_AREA, DEFAULT_WINDOW_AREA
+    return {**w, "config": {CONF_WINDOW_AREA: DEFAULT_WINDOW_AREA, **c}}
 
 
 def load_plant():
