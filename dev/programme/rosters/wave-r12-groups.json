@@ -3129,9 +3129,9 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "not-started",
-    "branch": null,
-    "commit": null,
+    "stage": "handoff",
+    "branch": "handoff/gov-scan-coverage",
+    "commit": "fedb7f04fae3213cbeea0944badaad4ff467c5d8",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016) | set-files files ['tools/audit/seat/tmp_paths.py', '.github/workflows', 'dev/governance/roles/fixer.md', 'dev/audit/harnesses/closing_keyword_ownership.py', 'tools/audit/seat/ref_privacy.py', '.github/workflows/governance.yml', 'tests/harness_headers.py', 'tools/audit/check_scopes.py', 'dev/audit/config/scopes.json', 'dev/audit/harnesses/r11_comments_ratchet_mutants.py', 'tests/comment_ratchet.py', 'dev/audit/harnesses/mutant_guard.py', 'dev/audit/harnesses/r10_hotfix_train_policy_mandate_mutants.py', 'dev/audit/config/bugclasses.json', 'tools/audit/fold_ledger.py', 'dev/audit/harnesses/r10_rca_flush_dispatch.py'] -> ['tools/audit/seat/tmp_paths.py', '.github/workflows', 'dev/governance/roles/fixer.md', 'dev/audit/harnesses/closing_keyword_ownership.py', 'tools/audit/seat/ref_privacy.py', '.github/workflows/governance.yml', 'tests/harness_headers.py', 'tools/audit/check_scopes.py', 'dev/audit/config/scopes.json', 'dev/audit/harnesses/r11_comments_ratchet_mutants.py', 'tests/comment_ratchet.py', 'dev/audit/harnesses/mutant_guard.py', 'dev/audit/harnesses/r10_hotfix_train_policy_mandate_mutants.py', 'dev/audit/config/bugclasses.json', 'tools/audit/fold_ledger.py', 'dev/audit/harnesses/r10_rca_flush_dispatch.py', 'tools/audit/classes/i2_scope_divergence.py', 'tools/audit/classes/n_silent_zero.py', 'tools/audit/classes/p2_fact_twice.py']"
@@ -3258,9 +3258,9 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "not-started",
-    "branch": null,
-    "commit": null,
+    "stage": "handoff",
+    "branch": "handoff/gov-selftest-seat",
+    "commit": "7e9b1872065ec69f87e831337e06ea628af5601c",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016) | set-files files ['tools/audit/fold_ledger.py', 'tools/audit/seat/agy_dispatch_brief.py', 'tools/audit/seat/agy_compact_done.sh', 'tools/audit/seat/ci_pause.py', 'tools/audit/seat/ci_probe.py', 'tools/audit/seat/agy_cloud_dispatch.py', 'tools/audit/text_ledger.py', 'tools/audit/seat/instruments/text_ledger.py', 'tools/audit/seat/plan_audit.py', 'tools/audit/seat/instruments/plan_audit.py', 'tools/audit/worktree_gc.sh', 'tools/audit/seat/instruments/worktree_gc.sh', 'tools/audit/seat/r10_roster_sync_mutants.py', 'tools/audit/seat/r10_disinfection_setpoint_mutants.py', 'tools/audit/seat/r10_deeplink_mutants.py', 'tools/audit/seat/scorecard.py', 'tools/audit/seat/merge_pr.sh', 'tools/audit/seat/bus.sh', 'tools/audit/seat/ci_rerun.py', 'tools/audit/seat/selftest_wiring.py', 'tools/audit/seat/orchestrator_tick.py'] -> ['tools/audit/fold_ledger.py', 'tools/audit/seat/agy_dispatch_brief.py', 'tools/audit/seat/agy_compact_done.sh', 'tools/audit/seat/ci_pause.py', 'tools/audit/seat/ci_probe.py', 'tools/audit/seat/agy_cloud_dispatch.py', 'tools/audit/text_ledger.py', 'tools/audit/seat/instruments/text_ledger.py.md', 'tools/audit/seat/plan_audit.py', 'tools/audit/seat/instruments/plan_audit.py.md', 'tools/audit/worktree_gc.sh', 'tools/audit/seat/instruments/worktree_gc.sh.md', 'tools/audit/seat/r10_roster_sync_mutants.py', 'tools/audit/seat/r10_disinfection_setpoint_mutants.py', 'tools/audit/seat/r10_deeplink_mutants.py', 'tools/audit/seat/scorecard.py', 'tools/audit/seat/merge_pr.sh', 'tools/audit/seat/bus.sh', 'tools/audit/seat/ci_rerun.py', 'tools/audit/seat/selftest_wiring.py', 'tools/audit/seat/orchestrator_tick.py', 'tools/audit/seat/ci_priority.py', 'tools/audit/seat/handoff_push.sh', 'tools/audit/seat/body_push.sh', 'tools/pr/push.sh', 'tools/ci/selftest_step.sh', 'tools/ci/selftest_scope.py', 'tools/audit/seat/mutant_run.py', 'tools/audit/seat/instruments/mutant_run.py.md'] | set-files files ['tools/audit/fold_ledger.py', 'tools/audit/seat/agy_dispatch_brief.py', 'tools/audit/seat/agy_compact_done.sh', 'tools/audit/seat/ci_pause.py', 'tools/audit/seat/ci_probe.py', 'tools/audit/seat/agy_cloud_dispatch.py', 'tools/audit/text_ledger.py', 'tools/audit/seat/instruments/text_ledger.py.md', 'tools/audit/seat/plan_audit.py', 'tools/audit/seat/instruments/plan_audit.py.md', 'tools/audit/worktree_gc.sh', 'tools/audit/seat/instruments/worktree_gc.sh.md', 'tools/audit/seat/r10_roster_sync_mutants.py', 'tools/audit/seat/r10_disinfection_setpoint_mutants.py', 'tools/audit/seat/r10_deeplink_mutants.py', 'tools/audit/seat/scorecard.py', 'tools/audit/seat/merge_pr.sh', 'tools/audit/seat/bus.sh', 'tools/audit/seat/ci_rerun.py', 'tools/audit/seat/selftest_wiring.py', 'tools/audit/seat/orchestrator_tick.py', 'tools/audit/seat/ci_priority.py', 'tools/audit/seat/handoff_push.sh', 'tools/audit/seat/body_push.sh', 'tools/pr/push.sh', 'tools/ci/selftest_step.sh', 'tools/ci/selftest_scope.py', 'tools/audit/seat/mutant_run.py', 'tools/audit/seat/instruments/mutant_run.py.md'] -> ['tools/audit/fold_ledger.py', 'tools/audit/seat/agy_dispatch_brief.py', 'tools/audit/seat/agy_compact_done.sh', 'tools/audit/seat/ci_pause.py', 'tools/audit/seat/ci_probe.py', 'tools/audit/seat/agy_cloud_dispatch.py', 'tools/audit/text_ledger.py', 'tools/audit/seat/instruments/text_ledger.py.md', 'tools/audit/seat/plan_audit.py', 'tools/audit/seat/instruments/plan_audit.py.md', 'tools/audit/worktree_gc.sh', 'tools/audit/seat/instruments/worktree_gc.sh.md', 'tools/audit/seat/r10_roster_sync_mutants.py', 'tools/audit/seat/r10_disinfection_setpoint_mutants.py', 'tools/audit/seat/r10_deeplink_mutants.py', 'tools/audit/seat/scorecard.py', 'tools/audit/seat/merge_pr.sh', 'tools/audit/seat/bus.sh', 'tools/audit/seat/ci_rerun.py', 'tools/audit/seat/selftest_wiring.py', 'tools/audit/seat/orchestrator_tick.py', 'tools/audit/seat/ci_priority.py', 'tools/audit/seat/handoff_push.sh', 'tools/audit/seat/body_push.sh', 'tools/pr/push.sh', 'tools/ci/selftest_step.sh', 'tools/ci/selftest_scope.py', 'tools/audit/seat/mutant_run.py', 'tools/audit/seat/instruments/mutant_run.py.md', 'dev/audit/config/class_ratchet.json', '.github/workflows/nightly.yml']"
@@ -3351,9 +3351,9 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
-    "branch": null,
-    "commit": null,
+    "stage": "handoff",
+    "branch": "handoff/r12-gov-selftest-policy",
+    "commit": "e60a7d78d35299bff178e0c47d185e79e9274137",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016) Verdict audit 25 December, batch tools body source: e60a7d78 probe/pre-gov-selftest-policy-e60a7d78-local: merge unless said."
@@ -6883,7 +6883,8 @@
     "Open note of the cycle-mean-draw review (bbcb9d6fb2): the sensor-gap advisor subtracts a mean peak from a reading peak (topology.py, peak_miss_sek).",
     "From the R12-P3-REPLAN placement check: D12-s3-03, D1-s2-75, D1-s3-09, D1-s3-80, D16-s1-03, D16-s1-04 (plan: R12-SEAM-actuation-step) and D14-s3-04 (plan: R12-SEAM-learners-admission-F) are accepted register findings named in no roster row: verify each against main, build or dismiss with the measurement.",
     "From batch D2 (aa6518b50e56b0732), ruled by the orchestrator: when a due disinfection cycle releases held-off steps of a manual plan, the reason shown is safety, the same as for a cold room or tank. Give it its own reason, disinfection, in three places: the card texts slots.released_one and slots.released_other (www/heatpump-optimizer-card.js), the plan sensors manual_override attribute (released_dhw, manual_plan.py record_solve), and the event heatpump_optimizer_manual_plan_released (notifier.py _manual, which reads only the first released row). Texts in all six languages and the event row in docs/automations.md. main behaves the same for a separate tank today.",
-    "Product defect, urgent among these carries (special-case audit part A3): fabric learning's joint fold of heat loss and gains averages the hourly gains before clipping them while the sampled hours are clipped; the difference is added again at every step, so hours never sampled in the dark climb to the ceiling (0.9 kW learned against a true 0.2 kW at day 60, installs with internal-gains learning on). Averaging the clipped gains cuts the day-60 one-day room error from 0.187 to 0.042 K, 18 of 18 cells, null 0.009 to 0.012. Failing test first, two-zone and plant mismatch rows added. Evidence: the file fabric/report_fg.txt on the audit ref of part A3 at a128625b63."
+    "Product defect, urgent among these carries (special-case audit part A3): fabric learning's joint fold of heat loss and gains averages the hourly gains before clipping them while the sampled hours are clipped; the difference is added again at every step, so hours never sampled in the dark climb to the ceiling (0.9 kW learned against a true 0.2 kW at day 60, installs with internal-gains learning on). Averaging the clipped gains cuts the day-60 one-day room error from 0.187 to 0.042 K, 18 of 18 cells, null 0.009 to 0.012. Failing test first, two-zone and plant mismatch rows added. Evidence: the file fabric/report_fg.txt on the audit ref of part A3 at a128625b63.",
+    "Two product findings from special-case audit part A1 (audit ref of part A1 at 47dd676827): (1) series_error, the form\u2019s price check, reads the entity without the VAT, surcharge and currency the cycle uses. (2) The golden row flat_prices publishes a 20 % saving where decision 0018 puts a saving on a flat price at zero: find the cause."
    ],
    "wave": 12,
    "resume": {
@@ -7039,7 +7040,8 @@
     "In read_bundle of tools/audit/regret_oracle.py. (M9-1) The metered cost reads 0.00 as if real: the power and price sensors are looked up only in the entry\u2019s data, while an install keeps them in options. Synthetic: 24.00, and 0.00 once the same settings move to options.",
     "In read_bundle of tools/audit/regret_oracle.py. (M9-2) The planned cost of a 24 h window that crosses midnight counts both dates\u2019 whole promises. Synthetic: 20.00 from midnight to midnight, 40.00 when moved one hour.",
     "In read_bundle of tools/audit/regret_oracle.py. (M9-3) The real cost is never read on an install older than the window, since the energy counter is a running total; the comparison then examines 0 install-days. Its perturbation is owed: a dated counter in the bundle, or M9-1 cured and used as the source.",
-    "Policy text for dev/governance/roles/fix-review.md and dev/governance/roles/designer.md: a solver or control change is simple and general, a special case without a general reason blocks, the handoff lists each added rule with its reason, an ablation and the architecture score at both ends; owner order of 2026-12-25; tvofi reads the text before it merges."
+    "Policy text for dev/governance/roles/fix-review.md and dev/governance/roles/designer.md: a solver or control change is simple and general, a special case without a general reason blocks, the handoff lists each added rule with its reason, an ablation and the architecture score at both ends; owner order of 2026-12-25; tvofi reads the text before it merges.",
+    "Model routing as policy text in standing-dispatch.md and the audit playbook, with the queue check as a tracked instrument, so round 13 starts with three queues; tvofi reads the text before it merges."
    ],
    "wave": 12,
    "resume": {
@@ -8935,7 +8937,7 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "not-started",
+    "stage": "review",
     "branch": null,
     "commit": null,
     "last_step": null,
@@ -10961,9 +10963,9 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
-    "branch": null,
-    "commit": null,
+    "stage": "handoff",
+    "branch": "handoff/gov-inherited-red",
+    "commit": "35456b78f33bf9b38ccff489d4f4340f9d4c042f",
     "last_step": null,
     "next_step": "dispatch fixer.md; merge after #4887",
     "pr": null,
@@ -11259,9 +11261,9 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
-    "branch": null,
-    "commit": null,
+    "stage": "handoff",
+    "branch": "handoff/gov-ledger-tools",
+    "commit": "326e712f4ce452a5308a99227724ec0fd764050e",
     "last_step": null,
     "next_step": "dispatch fixer.md after #4887, #4888 and #4870 have merged",
     "pr": null,
@@ -11439,7 +11441,8 @@
    "source": "audit",
    "carry": [
     "Text rule (owner, 2026-12-23; ADR-R12-049): when this diff changes what a sentence of these findings describes, write the sentence to the new behaviour in this same pull request and name the finding in the body. The finding stays with its text group, which corrects what is left. A finding here only shares a file with this group until your diff says more: D5-s4-12, D5-s4-14, D5-s9-01, D6-s5-14, D6-s6-13, D6-s6-14, D6-s9-01, D6-s10-01, D6-s11-08, D6-s11-14, #4423, #4521, #4367, #4368, #4369, #4370, #4388, #4393, #4527. Table: dev/audit/rounds/round12/plan/TEXT-PLACEMENT.md at 7f2d990df5.",
-    "Design verdict's notes for the fixer (design-verdict of this group): If the decision is yes, add that case to check 1, and one where a slot that was shown is emptied while its switch is turned off in the same submit, which clears it today. | The expert page's exception for the COP map has to be said in the field's own help too, not only in the docs."
+    "Design verdict's notes for the fixer (design-verdict of this group): If the decision is yes, add that case to check 1, and one where a slot that was shown is emptied while its switch is turned off in the same submit, which clears it today. | The expert page's exception for the COP map has to be said in the field's own help too, not only in the docs.",
+    "From the delta review of d802c2075e (merge): (1) the D6 claims harness of round 4 prints three true claims as false (C69 to C71, the ECL110 topics), because it reads the raw default of a row that is now a suggested-value wrapper; this group causes it. (2) No pull-request body for this head was found on the published refs; the newest names 3fa3a388."
    ],
    "wave": 12,
    "resume": {
@@ -12778,7 +12781,7 @@
    ],
    "brief": "Owner group (tvofi, 24 December), production, high, hotfix class, design first. Seam: physical model, emitter heat. The conductance from stored water to the radiators and floor circuit is derived from the pump's nameplate and no setting or learner writes it, so the plan can believe a cold room is warm. One owner for emitter conductance, a value that comes from the house, the valve law reading the configured outlet sensor; a first part that stops the harm lands on its own. Files also: the learner that will own the value. The round does not close without it. Design at design/r12-owner-emitter-conductance.\n\nOwner, 2026-12-25: \"When you do optimizations like this, be sure that the solutions is simple, general and doesn\u2019t create unnecessary complexity by special case handling, aligned with the audit generality dimension, the objective function and the architecture dimension.\" In practice: no gate, threshold or branch that exists because one test row failed; a limit comes from physics, a user setting or a measured budget; one judgement of a plan, not one per arm; the handoff lists every rule and constant it adds with its reason and what happens without it, and the architecture score before and after. Review blocks on a special case without a general reason.",
    "resume": {
-    "stage": "in-progress",
+    "stage": "design",
     "note": "overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-verify-comments): Owner item found 24 December | set-size L -> XL"
    },
    "carry": [
@@ -12982,7 +12985,9 @@
    ],
    "brief": "OWNER order (tvofi, 2026-12-25 ~11:55Z): where building a batch takes no judgement, a tracked mechanical tool does it. Lane C, exempt from the instrument freeze. Tool tools/audit/seat/batch_build.py with --self-test, instrument page and INSTRUMENTS.md line. plan: reads the roster and the verdict refs; takes every head with a merge verdict that is not in main and not in another batch (by ancestry), orders members by after edges and real containment, tries the merges with merge-tree and this repository's drivers, proposes the largest batch that joins without a conflict, plus what each left-out member collides with (file, other member) or waits for. build: one merge commit per member with its sha and verdict in the message; stops at the first conflict and names it; never resolves one, hands the seat a short packet (both sides' hunks, both verdicts) and resumes after the seat's commit. check: every member an ancestor of the head, every verdict line read, repair commits listed separately as needing review, budgets and ledger rows of the join, the scripts the files reach and their box list, one real start of Home Assistant as an ordered job, the body's member table. Reuse batch_tree_check.py (5ca0af74), the join findings of batches B, C, D, D1 and tools, whole.py's box list; no copy of a rule another tool owns. Proof: replay on the member lists of batches B, C, D1 and tools: the same members and the conflicts that were met, a planted unreviewed member refused; null: one member alone.",
    "resume": {
-    "stage": "not-started"
+    "stage": "in-progress",
+    "branch": "handoff/owner-batch-builder",
+    "commit": "a0696d341ccd6dae9575012a23a762b24d7eeb49"
    }
   },
   {
