@@ -31,3 +31,4 @@
 1798184441 CKPT heartbeat: combi run still going snapshot 00c4d6994665
 1798184450 HB alive
 1798184686 CKPT heartbeat: combi run still going snapshot 7bdf7ea5da3a
+1798184734 CKPT published RESULT.md to ciproxy/job-d12-combi-0b8e18b7-p4 at 318e745e (VERDICT: PASS, rc 0) snapshot f3d45c6bef3a
