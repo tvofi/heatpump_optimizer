@@ -2,3 +2,4 @@
 1798219936 HB INIT fix review of 00860f72
 1798219940 HB alive
 1798220206 CKPT tests, finder harness at both ends and revert mutants started snapshot 1ca37f886f99
+1798220213 HB waits for done-fab-wt
