@@ -204,7 +204,10 @@
    "site": "custom_components/heatpump_optimizer/optimizer.py:413 CLAMP_DROP",
    "anchor": "custom_components/heatpump_optimizer/optimizer.py:_store_short CLAMP_DROP 8befce1e",
    "new": "short = [float(np.sum((0.0))) for row in np.atleast_2d(temps)]",
-   "passed": [],
+   "passed": [
+    "tests/features_model.py",
+    "tests/features_surface.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -232,9 +235,7 @@
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/harness_headers.py",
@@ -254,7 +255,8 @@
    "anchor": "custom_components/heatpump_optimizer/optimizer.py:_held_at_limit CLAMP_DROP adc266b8",
    "new": "high = tank[1:] - (limit)",
    "passed": [
-    "tests/features_dhw.py"
+    "tests/features_dhw.py",
+    "tests/features_model.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -282,7 +284,6 @@
     "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
@@ -355,6 +356,7 @@
    "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._deferred_energy_cost GUARD_OFF ba8831de",
    "new": "if False:",
    "passed": [
+    "tests/features_model.py",
     "tests/guard_pins.py",
     "tests/manual_plan.py",
     "tests/plan_view.py"
@@ -386,7 +388,6 @@
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
