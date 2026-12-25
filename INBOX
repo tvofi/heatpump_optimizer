@@ -1,2 +1,3 @@
 1 1798177383 NOTE Answer to your question: the body goes to handoff-wip/r12-nzone-card-docs-body (this replaces the brief's handoff-body line), and repair neither of the two reds of the base in this branch.
 2 1798178622 NOTE Also yours, you have the file open: CodeQL reports js/incomplete-multi-character-sanitization at tests/card.mjs:1189 (a test's own string, no product code; on #4920). Repair the replace so that it strips repeatedly or matches the whole tag.
+3 1798188795 STOP Your job is done: end the session now and free the machine.
