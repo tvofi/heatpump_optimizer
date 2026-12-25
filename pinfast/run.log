@@ -105,3 +105,4 @@
 05:45:16 harmless comment under tests/features_dhw.py: LIVES 69s
 05:45:16 KILLED custom_components/heatpump_optimizer/disinfection.py:93 BOOLOP by tests/features_dhw.py (66s): a stored lost record keeps its entity ids and drops the rest; a malformed one reads as none
 05:45:16 KILLED custom_components/heatpump_optimizer/optimizer.py:2189 CMP_BOUND by tests/features_dhw.py (66s): the hot-water charge is cut at each step over the limit in turn, by the heat over it, off under the pump's lowest draw, and not up to a disinfection cycle's ste
+05:45:43 KILLED custom_components/heatpump_optimizer/optimizer.py:5890 GUARD_OFF by tests/features_dhw.py (70s): with no disinfection cycle due neither side of the pump charges a combi store over the user's limit, hot water that would coast through an idle step before a wi
