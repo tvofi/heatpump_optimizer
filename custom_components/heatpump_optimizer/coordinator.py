@@ -10149,7 +10149,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 simulated = await _await_optimize(self.hass, scratch, inputs)
                 # A schedule change is priced by the thermostat's day energy on both
                 # sides, at this instant on these arrays; anything else by the pair.
-                days = whatif.schedule_days(*await _await_off_loop(self.hass, whatif.reference_days, _scratch({})[:2], (scratch, inputs))) if steady else None  # D9-s1-04
+                days = whatif.schedule_days(*whatif.reference_days(_scratch({})[:2], (scratch, inputs))) if steady else None  # D9-s1-04
             except Exception as err:  # noqa: BLE001 - a what-if must never break ops
                 _LOGGER.warning("What-if simulation failed: %s", err)
                 return {"error": str(err), "rate_limited": False}
