@@ -1,3 +1,4 @@
 1798204726 INIT r12-ciproxy-d2-abl-pipe
 1798204855 HB alive
 1798204867 CKPT d2 ablation run started detached (run.sh abl python3 IS 3 piping a18) at c158aae snapshot 8c3ca94b439d
+1798204874 HB waits for done-ciproxy-d2-abl-pipe
