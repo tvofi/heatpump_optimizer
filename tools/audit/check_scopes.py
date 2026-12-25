@@ -1342,6 +1342,17 @@ def main():
         cov["--warn-cap still exits 1 on an uncovered path"] = (run_unc.returncode == 1
             and "in no universe and not excluded: blueprints/" in run_unc.stdout)
         print(f"   cap switch arms: without rc={run_cap.returncode}, with rc={run_warn.returncode}, uncovered with rc={run_unc.returncode}")
+        # A second defect beside the cap, and one with no cap breach: the switch forgives neither.
+        second, shared = copy.deepcopy(small), copy.deepcopy(twice)
+        second["D6"]["static"]["no/such/**.md"] = "perturbation: names nothing"
+        shared["D5"].pop("ledger")
+        run_two, run_own = default_run(second, "--warn-cap"), default_run(shared, "--warn-cap")
+        cov["--warn-cap still exits 1 on a second defect in the over-cap dimension"] = (run_two.returncode == 1
+            and "\n::warning::" + over_line in run_two.stdout
+            and "static entry matches no classified path: no/such/**.md" in run_two.stdout)
+        cov["--warn-cap still exits 1 on a cell owned twice, no cap breached"] = (run_own.returncode == 1
+            and "owned twice " in run_own.stdout and "::warning::" not in run_own.stdout)
+        print(f"   cap switch beside a defect: second defect rc={run_two.returncode}, owned twice rc={run_own.returncode}")
         # An undecodable file: refused by name under a text suffix, one `file` unit otherwise (null control).
         from throwaway_git import throwaway_git_init
         with tempfile.TemporaryDirectory() as d:
