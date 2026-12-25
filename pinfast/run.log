@@ -86,3 +86,6 @@
 10:44:56 unchanged tests/features.py: rc=0 failed=0 1322s
 10:45:00 harmless comment under tests/features.py: LIVES 1321s
 10:45:16 KILLED custom_components/heatpump_optimizer/dhw_start.py:95 BOOLOP by tests/features_actuation.py (95s): #3529 (ssss): a reload ends with the select on the plan's mode, never Heating + DHW, and the row armed for the first plan; null control: with no unload the sele
+10:46:22 KILLED custom_components/heatpump_optimizer/dhw_start.py:95 CLAMP_DROP by tests/features_actuation.py (97s): the tank is evidence of a charge from under its start temperature to the set-point or a fall of 1 K; a stopped or switched-off pump and a mode without hot water
+10:46:34 KILLED custom_components/heatpump_optimizer/dhw_start.py:95 CMP_BOUND by tests/features_actuation.py (98s): the tank is evidence of a charge from under its start temperature to the set-point or a fall of 1 K; a stopped or switched-off pump and a mode without hot water
+10:46:38 KILLED custom_components/heatpump_optimizer/dhw_start.py:95 CMP_BOUND by tests/features_actuation.py (98s): the tank is evidence of a charge from under its start temperature to the set-point or a fall of 1 K; a stopped or switched-off pump and a mode without hot water

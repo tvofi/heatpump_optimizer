@@ -4,10 +4,10 @@ head=d3cb080479f2160a16a0ce7a7cdfcaa0eff27a13
 main=84146f56781945bdeee9616d78bf26a05749903f
 shard=1/1
 state=partial
-written=22
+written=24
 survivors=0
 
-46 site(s): 22 killed, 24 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 26 min on 4 workers.
+46 site(s): 25 killed, 21 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 27 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/dhw_start.py:80 CMP_BOUND -- killed by tests/features_actuation.py: a planned hot-water run opens on a tank under its start temperature, on either of those unread, or on a charge the pump, its climate or its 
 pinned   custom_components/heatpump_optimizer/dhw_start.py:80 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[empty-body] did not grow; the pinned census passed under HPO_TYPING_PYTHON
@@ -15,6 +15,9 @@ pinned   custom_components/heatpump_optimizer/dhw_start.py:93 BOOLOP -- killed b
 pinned   custom_components/heatpump_optimizer/dhw_start.py:93 CMP_BOUND -- killed by tests/features_actuation.py: the tank is evidence of a charge from under its start temperature to the set-point or a fall of 1 K; a stopped or switched-off pump and a mo
 pinned   custom_components/heatpump_optimizer/dhw_start.py:93 GUARD_OFF -- killed by tests/features_actuation.py: the tank is evidence of a charge from under its start temperature to the set-point or a fall of 1 K; a stopped or switched-off pump and a mo
 pinned   custom_components/heatpump_optimizer/dhw_start.py:95 BOOLOP -- killed by tests/features_actuation.py: #3529 (ssss): a reload ends with the select on the plan's mode, never Heating + DHW, and the row armed for the first plan; null control: wit
+pinned   custom_components/heatpump_optimizer/dhw_start.py:95 CLAMP_DROP -- killed by tests/features_actuation.py: the tank is evidence of a charge from under its start temperature to the set-point or a fall of 1 K; a stopped or switched-off pump and a mo
+pinned   custom_components/heatpump_optimizer/dhw_start.py:95 CMP_BOUND -- killed by tests/features_actuation.py: the tank is evidence of a charge from under its start temperature to the set-point or a fall of 1 K; a stopped or switched-off pump and a mo
+pinned   custom_components/heatpump_optimizer/dhw_start.py:95 CMP_BOUND -- killed by tests/features_actuation.py: the tank is evidence of a charge from under its start temperature to the set-point or a fall of 1 K; a stopped or switched-off pump and a mo
 pinned   custom_components/heatpump_optimizer/dhw_start.py:95 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/dhw_start.py:101 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/duty_switch.py:854 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
@@ -33,9 +36,6 @@ pinned   custom_components/heatpump_optimizer/pump_arbiter.py:1930 RETURN_DEL --
 pinned   custom_components/heatpump_optimizer/pump_arbiter.py:1938 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 OPEN custom_components/heatpump_optimizer/dhw_start.py:84 CONST -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 21 
 OPEN custom_components/heatpump_optimizer/dhw_start.py:91 GUARD_OFF -- table's own verdict: killed by tests/features_actuation.py; crash: {'tests/features_actuation.py': "TypeError: '<' not supported between instances of 'NoneType' and 'float'"}; time limit: none; cannot judge: ['tests/entities.py']; not run: 28 
-OPEN custom_components/heatpump_optimizer/dhw_start.py:95 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
-OPEN custom_components/heatpump_optimizer/dhw_start.py:95 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
-OPEN custom_components/heatpump_optimizer/dhw_start.py:95 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
 OPEN custom_components/heatpump_optimizer/dhw_start.py:100 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
 OPEN custom_components/heatpump_optimizer/duty_switch.py:863 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 25 
 OPEN custom_components/heatpump_optimizer/duty_switch.py:863 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 25 
@@ -56,5 +56,5 @@ OPEN custom_components/heatpump_optimizer/freq_control.py:280 RETURN_DEL -- tabl
 OPEN custom_components/heatpump_optimizer/pump_arbiter.py:1923 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 27 
 OPEN custom_components/heatpump_optimizer/pump_arbiter.py:1923 GUARD_OFF -- table's own verdict: killed by tests/guard_pins.py; crash: {'tests/guard_pins.py': 'TypeError: list indices must be integers or slices, not NoneType'}; time limit: none; cannot judge: ['tests/entities.py']; not run: 27 
 
-still running: custom_components/heatpump_optimizer/dhw_start.py:95 CLAMP_DROP tests/features_actuation.py for 1 min; custom_components/heatpump_optimizer/dhw_start.py:95 CMP_BOUND tests/features_actuation.py for 1 min; custom_components/heatpump_optimizer/dhw_start.py:95 CMP_BOUND tests/features_actuation.py for 1 min; custom_components/heatpump_optimizer/dhw_start.py:100 CMP_BOUND tests/features_actuation.py for 0 min
+still running: custom_components/heatpump_optimizer/dhw_start.py:100 CMP_BOUND tests/features_actuation.py for 2 min; custom_components/heatpump_optimizer/duty_switch.py:863 BOOLOP tests/features_actuation.py for 0 min; custom_components/heatpump_optimizer/duty_switch.py:863 GUARD_OFF tests/features_actuation.py for 0 min; custom_components/heatpump_optimizer/duty_switch.py:870 GUARD_OFF tests/features_actuation.py for 0 min
 VERDICT: INCOMPLETE
