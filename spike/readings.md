@@ -206,3 +206,132 @@ hangs: 'blank-skip space' (the space removed from the blank-skip set) exceeded 1
 
 ## Adaptations to the harnesses (copies only)
 G4_* and G2_1/2/9, replace_drive, empty_drive, gate_missing, probes: run unchanged from private trees. k3-2/3/4 edits written from the issue text. judge.md now lives under dev/governance/roles/; the linter reports it as tools/audit/briefs/judge.md. app_push.sh sweep, hook sweep and G2_2 'perturbed' are new scripts. k3-5 ran in a private shared clone with one throwaway commit, origin/main set to the source's origin/main.
+
+## Round 2: the two hooks round 1 did not name
+`python3 spike/hook_sweep.py` at the base:
+```
+pre-edit.sh unmutated: (0, 0, ['31 passed, 0 failed'])
+stop-selfcheck.sh unmutated: (0, 0, ['35 passed, 0 failed'])
+killed   pre-edit.sh        key "new_string" (rc 2, 1 failed)
+SURVIVES pre-edit.sh        key "content" (rc 0, 0 failed)
+SURVIVES pre-edit.sh        key "new_source" (rc 0, 0 failed)
+killed   pre-edit.sh        edits[*] text (rc 2, 3 failed)
+SURVIVES pre-edit.sh        edits: list guard (rc 0, 0 failed)
+killed   pre-edit.sh        edits: dict filter (rc 2, 1 failed)
+killed   pre-edit.sh        one value per line (rc 2, 1 failed)
+SURVIVES pre-edit.sh        heading lstrip (rc 0, 0 failed)
+killed   pre-edit.sh        STAMPED VERSION (rc 2, 1 failed)
+killed   pre-edit.sh        STAMPED manifest (rc 2, 1 failed)
+killed   pre-edit.sh        STAMPED main exemption (rc 2, 1 failed)
+SURVIVES pre-edit.sh        NOTES main exemption (rc 0, 0 failed)
+SURVIVES pre-edit.sh        notebook_path (rc 0, 0 failed)
+killed   pre-edit.sh        prefix .claude/rules/ (rc 2, 3 failed)
+killed   pre-edit.sh        prefix .cursor/rules/ (rc 2, 3 failed)
+killed   pre-edit.sh        prefix .agents/skills/ (rc 2, 3 failed)
+killed   pre-edit.sh        .agents/hooks.json (rc 2, 2 failed)
+SURVIVES pre-edit.sh        realpath of the file (rc 0, 0 failed)
+SURVIVES pre-edit.sh        CLAUDE_PROJECT_DIR in decide (rc 0, 0 failed)
+SURVIVES pre-edit.sh        DETACHED default (rc 0, 0 failed)
+killed   pre-edit.sh        no git fails open (rc 2, 1 failed)
+killed   pre-edit.sh        final exit 2 (rc 2, 4 failed)
+killed   stop-selfcheck.sh  prefix CLAUDE.md (rc 2, 4 failed)
+killed   stop-selfcheck.sh  prefix AGENTS.md (rc 2, 2 failed)
+killed   stop-selfcheck.sh  prefix .claude/ (rc 2, 5 failed)
+killed   stop-selfcheck.sh  prefix .cursor/ (rc 2, 1 failed)
+killed   stop-selfcheck.sh  prefix tools/audit/ (rc 2, 1 failed)
+killed   stop-selfcheck.sh  prefix dev/audit/README.md (rc 2, 2 failed)
+killed   stop-selfcheck.sh  prefix tests/README.md (rc 2, 2 failed)
+killed   stop-selfcheck.sh  prefix docs/HANDOVER.md (rc 2, 1 failed)
+killed   stop-selfcheck.sh  prefix .github/ (rc 2, 2 failed)
+killed   stop-selfcheck.sh  prefix dev/governance/ (rc 2, 3 failed)
+killed   stop-selfcheck.sh  prefix dev/programme/ (rc 2, 2 failed)
+killed   stop-selfcheck.sh  stop_hook_active exit (rc 2, 1 failed)
+killed   stop-selfcheck.sh  active: except arm (rc 2, 1 failed)
+killed   stop-selfcheck.sh  dirty: ' M' (rc 2, 1 failed)
+SURVIVES stop-selfcheck.sh  dirty: 'M ' (rc 0, 0 failed)
+SURVIVES stop-selfcheck.sh  dirty: 'MM' (rc 0, 0 failed)
+SURVIVES stop-selfcheck.sh  source committed (rc 0, 0 failed)
+killed   stop-selfcheck.sh  source worktree (rc 2, 1 failed)
+killed   stop-selfcheck.sh  source index (rc 2, 2 failed)
+killed   stop-selfcheck.sh  source untracked (rc 2, 1 failed)
+SURVIVES stop-selfcheck.sh  --no-renames committed (rc 0, 0 failed)
+SURVIVES stop-selfcheck.sh  --no-renames worktree (rc 0, 0 failed)
+SURVIVES stop-selfcheck.sh  --no-renames index (rc 0, 0 failed)
+killed   stop-selfcheck.sh  touches_policy gate (rc 2, 2 failed)
+SURVIVES stop-selfcheck.sh  no merge base fails open (rc 0, 0 failed)
+SURVIVES stop-selfcheck.sh  no node fails open (rc 0, 0 failed)
+SURVIVES stop-selfcheck.sh  tools/policy linter path (rc 0, 0 failed)
+killed   stop-selfcheck.sh  green linter exits 0 (rc 2, 1 failed)
+killed   stop-selfcheck.sh  final exit 2 (rc 2, 4 failed)
+pre-edit.sh: 22 mutants, 9 survive
+stop-selfcheck.sh: 29 mutants, 9 survive
+```
+With `spike/hooks_spike.patch` applied:
+```
+pre-edit.sh unmutated: (0, 0, ['37 passed, 0 failed'])
+killed   pre-edit.sh        key "new_string" (rc 2, 2 failed)
+killed   pre-edit.sh        key "content" (rc 2, 1 failed)
+killed   pre-edit.sh        key "new_source" (rc 2, 1 failed)
+killed   pre-edit.sh        edits[*] text (rc 2, 3 failed)
+SURVIVES pre-edit.sh        edits: list guard (rc 0, 0 failed)
+killed   pre-edit.sh        edits: dict filter (rc 2, 1 failed)
+killed   pre-edit.sh        one value per line (rc 2, 1 failed)
+killed   pre-edit.sh        heading lstrip (rc 2, 1 failed)
+killed   pre-edit.sh        STAMPED VERSION (rc 2, 3 failed)
+killed   pre-edit.sh        STAMPED manifest (rc 2, 1 failed)
+killed   pre-edit.sh        STAMPED main exemption (rc 2, 1 failed)
+killed   pre-edit.sh        NOTES main exemption (rc 2, 1 failed)
+killed   pre-edit.sh        notebook_path (rc 2, 1 failed)
+killed   pre-edit.sh        prefix .claude/rules/ (rc 2, 3 failed)
+killed   pre-edit.sh        prefix .cursor/rules/ (rc 2, 3 failed)
+killed   pre-edit.sh        prefix .agents/skills/ (rc 2, 3 failed)
+killed   pre-edit.sh        .agents/hooks.json (rc 2, 2 failed)
+killed   pre-edit.sh        realpath of the file (rc 2, 1 failed)
+SURVIVES pre-edit.sh        CLAUDE_PROJECT_DIR in decide (rc 0, 0 failed)
+killed   pre-edit.sh        DETACHED default (rc 2, 2 failed)
+killed   pre-edit.sh        no git fails open (rc 2, 1 failed)
+killed   pre-edit.sh        final exit 2 (rc 2, 6 failed)
+pre-edit.sh: 22 mutants, 2 survive
+stop-selfcheck.sh unmutated: (0, 0, ['43 passed, 0 failed'])
+killed   stop-selfcheck.sh  prefix CLAUDE.md (rc 2, 8 failed)
+killed   stop-selfcheck.sh  prefix AGENTS.md (rc 2, 2 failed)
+killed   stop-selfcheck.sh  prefix .claude/ (rc 2, 5 failed)
+killed   stop-selfcheck.sh  prefix .cursor/ (rc 2, 1 failed)
+killed   stop-selfcheck.sh  prefix tools/audit/ (rc 2, 1 failed)
+killed   stop-selfcheck.sh  prefix dev/audit/README.md (rc 2, 2 failed)
+killed   stop-selfcheck.sh  prefix tests/README.md (rc 2, 2 failed)
+killed   stop-selfcheck.sh  prefix docs/HANDOVER.md (rc 2, 1 failed)
+killed   stop-selfcheck.sh  prefix .github/ (rc 2, 2 failed)
+killed   stop-selfcheck.sh  prefix dev/governance/ (rc 2, 3 failed)
+killed   stop-selfcheck.sh  prefix dev/programme/ (rc 2, 2 failed)
+killed   stop-selfcheck.sh  stop_hook_active exit (rc 2, 1 failed)
+killed   stop-selfcheck.sh  active: except arm (rc 2, 1 failed)
+killed   stop-selfcheck.sh  dirty: ' M' (rc 2, 1 failed)
+killed   stop-selfcheck.sh  dirty: 'M ' (rc 2, 1 failed)
+killed   stop-selfcheck.sh  dirty: 'MM' (rc 2, 1 failed)
+killed   stop-selfcheck.sh  source committed (rc 2, 1 failed)
+killed   stop-selfcheck.sh  source worktree (rc 2, 3 failed)
+killed   stop-selfcheck.sh  source index (rc 2, 3 failed)
+killed   stop-selfcheck.sh  source untracked (rc 2, 1 failed)
+killed   stop-selfcheck.sh  --no-renames committed (rc 2, 1 failed)
+killed   stop-selfcheck.sh  --no-renames worktree (rc 2, 1 failed)
+killed   stop-selfcheck.sh  --no-renames index (rc 2, 1 failed)
+killed   stop-selfcheck.sh  touches_policy gate (rc 2, 2 failed)
+killed   stop-selfcheck.sh  no merge base fails open (rc 2, 1 failed)
+killed   stop-selfcheck.sh  no node fails open (rc 2, 1 failed)
+killed   stop-selfcheck.sh  tools/policy linter path (rc 2, 1 failed)
+killed   stop-selfcheck.sh  green linter exits 0 (rc 2, 1 failed)
+killed   stop-selfcheck.sh  final exit 2 (rc 2, 8 failed)
+stop-selfcheck.sh: 29 mutants, 0 survive
+```
+
+## Round 2: ledger growth on the revised `spike/lint_spike.patch`
+Full clone, origin/main at the base.
+
+| tree | command | rc | printed |
+|---|---|---|---|
+| spike alone (null) | default run | 0 | 0 errors, 5 of 5 known-bad |
+| spike alone (null) | `--record-known-bad` | 0 | +0 -0 ~0, no warning; only `recorded_at` differs from the spike's file |
+| a planted `gh issue` line in `designer.md` | `--record-known-bad` | 0 | +1, one `the next run REFUSES this [ledger-growth]` line |
+| the same, after that reseed | default run | 1 | one `[ledger-growth]`; two `[budgets]`, the planted line's own size |
+| merge base without the ledger file | default run | 1 | five `[ledger-growth]`, one per entry |
