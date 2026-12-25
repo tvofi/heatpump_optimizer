@@ -17,7 +17,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R12-SEAM-solver-objective (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-SEAM-solver-dhw-legs (stage handoff, branch `handoff/r12-fix-solver-dhw-legs-r2`): `git fetch origin handoff/r12-fix-solver-dhw-legs-r2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SEAM-actuation-lifecycle (stage handoff, branch `handoff/r12-fix-actuation-lifecycle`): `git fetch origin handoff/r12-fix-actuation-lifecycle && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R12-SEAM-actuation-feedback (stage in-progress, branch `handoff/r12-fix-actuation-feedback-p1`): `git fetch origin handoff/r12-fix-actuation-feedback-p1 && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R12-SEAM-actuation-feedback (stage handoff, branch `handoff/r12-fix-actuation-feedback-p1`): `git fetch origin handoff/r12-fix-actuation-feedback-p1 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SEAM-config-flow-input (stage handoff): no branch pushed yet, so nothing to fetch
 - R12-SEAM-test-barriers (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-GOV-selftest-policy (stage in-progress): no branch pushed yet, so nothing to fetch
@@ -26,7 +26,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R12-EVAL-COVERAGE (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-CATCHUP-D15-M9 (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-CLASS-CLOSE-PRODUCT (stage in-progress, branch `handoff/r12-class-close-product-p1`): `git fetch origin handoff/r12-class-close-product-p1 && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R12-NZONE-LEARNER (stage in-progress, branch `design/r12-nzone-learner`): `git fetch origin design/r12-nzone-learner && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R12-NZONE-LEARNER (stage handoff, branch `handoff/r12-fix-nzone-learner-p2`): `git fetch origin handoff/r12-fix-nzone-learner-p2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-NZONE-PHYSICS (stage handoff, branch `handoff/r12-fix-nzone-physics-r2`): `git fetch origin handoff/r12-fix-nzone-physics-r2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-NZONE-SOLVER (stage handoff, branch `handoff/r12-fix-nzone-solver`): `git fetch origin handoff/r12-fix-nzone-solver && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-NZONE-CYCLE-SURFACE (stage in-progress, branch `handoff-wip/r12-fix-nzone-cycle-surface-p1`): `git fetch origin handoff-wip/r12-fix-nzone-cycle-surface-p1 && git worktree add --detach $SEAT/wt FETCH_HEAD`
