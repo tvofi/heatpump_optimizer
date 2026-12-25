@@ -12093,6 +12093,32 @@ R.check(
     and _nz_two._breach_width_k == _nz_o3._breach_width_k == 0.0,
     repr(_nz_moves),
 )
+
+
+def _nz_raising(x, *rest):
+    if x[0] > 2.5:
+        raise ValueError("no descent from here")
+    return _nz_descends(x, *rest)
+
+
+_nz_descends = lambda x, *rest: SimpleNamespace(x=x)
+with _sa_mk.patch.object(_dsp_om, "_lbfgsb_run", lambda f, g, x, *rest: _nz_raising(x, *rest)):
+    _nz_left = _dsp_om._with_continuation(_nz_o3, (np.sum, _nz_priced), [(0.0, 4.0)] * 3, _nz_starts[::2], 9)
+R.check("a start whose descent raises is left out, and the others are handed on",
+        [x.tolist() for x in _nz_left] == [[1.5] * 3], repr(_nz_left))
+_nz_movers = {}
+for _nz_name, _nz_house in (("floors", dict(two_zone=True)), ("groups", dict(zone_groups=_nz_stored(_nz_three)))):
+    for _nz_hot in (False, True):
+        _nz_seen_by, _nz_real_msm = [], _dsp_om._multi_start_minimize
+        _nz_stored_as = _nz_plant(dhw=_nz_hot, **_nz_house)
+        _nz_po = _DspOpt(_DspTM(_DspTP.from_config(_nz_stored_as)), _DspCfg.from_mapping(_nz_stored_as))
+        _nz_po.model.params.dhw_enabled = _nz_hot
+        with _sa_mk.patch.object(_dsp_om, "_multi_start_minimize", lambda *a, **k: (
+                _nz_seen_by.append(getattr(k.get("move_starts"), "func", None)), _nz_real_msm(*a, **k))[1]):
+            _nz_solve(_nz_po, n=16)
+        _nz_movers[_nz_name, _nz_hot] = set(_nz_seen_by)
+R.check("every solve of several zones moves its starts by the one continuation: floors and groups, hot water beside them or not",
+        all(movers == {_dsp_om._with_continuation} for movers in _nz_movers.values()), repr(_nz_movers))
 _nz_lit3 = {zone: _nz_warmed(_nz_o3, _nz_stove(_nz_o3, zone, _nz_three)) for zone in ("c", "upper", "lower", "both", "gone")}
 _nz_where = {zone: (gain[:, -1] > 0.1).tolist() for zone, gain in _nz_lit3.items()}
 R.check(
