@@ -4,3 +4,4 @@
 1798172809 CKPT heartbeat: entities.py running (11 min) snapshot 8acebcbe94db
 1798172817 HALT ended the run 31532
 1798172820 DONE STOPPED: claim the next job: your head is replaced. Publish what you have, then claim the next job from the queue.
+1798172890 DONE stopped: entities run ended by STOP, INCOMPLETE published
