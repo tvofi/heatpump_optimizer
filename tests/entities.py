@@ -49634,6 +49634,8 @@ _R10_LOG_ALLOWED_BY_REASON = {
         # Once per unload, or per setup, that work outlives its bound.
         ("entry_tasks.py", "end"): 1, ("entry_tasks.py", "settled"): 1,
         ("off_restore.py", "_warn_waiting"): 1,
+        # Once per stop or removal the switch did not answer, and once per setup after one.
+        ("off_restore.py", "async_let_go"): 1, ("off_restore.py", "async_setup"): 1,
         # R10-GENERIC-HEAT-CURVE-PERSISTENT (C4): once per baseline still
         # owed when the entry is removed, and (ADR-004) once per neutral
         # restore still owed.
