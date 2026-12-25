@@ -8,9 +8,9 @@ tree=9f1831d230df8e4f2cc24d6d6488a61fceba621c
 structure rc=0 (173 s, logs/000.log)
 class_ratchet rc=0 (81 s, logs/001.log)
 doc_claims rc=0 (402 s, logs/002.log)
-features_plan: NOT RUN to its end yet: running for 15 min, last line: ok   the solved plan charges the tank and the combi store up to the outlet and no further; null: none entered, past it
-config_flow_steps: NOT RUN
-features_surface: NOT RUN
+features_plan rc=0 (925 s, logs/003.log)
+config_flow_steps rc=0 (45 s, logs/004.log)
+features_surface rc=0 (104 s, logs/005.log)
 typing_ruler: NOT RUN
 self-test launch: NOT RUN
 self-test policy-lint-mutants: NOT RUN
