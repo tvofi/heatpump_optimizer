@@ -165,7 +165,7 @@ async def _one(hour):
         for row in coord._weather_forecast:
             if dt_util.parse_datetime(row["datetime"]).date() > day0:
                 row["temperature"] = -5.0 + STEP
-    coord._fuse_advisor_at = dt_util.now()
+    coord._fuse_advisor_due = dt_util.now() + timedelta(days=7)
     await coord.async_run_optimization()
     dt_util.freeze(dt_util.now() + timedelta(minutes=15 * AGE))
     record = _solve_record_now(coord)  # noqa: F821

@@ -7,7 +7,7 @@ from heatpump_optimizer.fuse_advisor import FuseWatch
 
 FIELDS = {"_optimization_result": "result", "_last_optimization": "solved_at", "_solve_failures": "failures",
           "_next_optimization": "next_at", "_current_action": "action"}
-FUSE = {"_fuse_advisor": "verdict", "_fuse_advisor_at": "at"}
+FUSE = {"_fuse_advisor": "verdict", "_fuse_advisor_due": "due"}
 PRODUCTION = {name: vars(_Coord)[name] for name in (*FIELDS, *FUSE)}
 
 
