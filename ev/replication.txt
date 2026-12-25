@@ -1,0 +1,12 @@
+eve/loss1.25 draws 36 base 41.01
+    head-base +0.184 (se 1.341, median -0.036, better/worse>0.1 9/8)
+    null-base +0.287 (se 0.789, median +0.004, better/worse>0.1 8/10)
+    exact-truth-base -0.929 (se 0.840, median -0.009, better/worse>0.1 9/10)
+    draws with no step under the floor 28 head-base +0.007 (se 0.060, median -0.031, better/worse>0.1 3/6) null +0.030 (se 0.045, median +0.004, better/worse>0.1 4/6)
+    steps under, mean base/null/head/truth 0.92 0.75 0.97 0.89 | kWh-bill+end head-base 0.187
+eve/mass0.7 draws 36 base 50.93
+    head-base +1.405 (se 4.229, median +0.024, better/worse>0.1 13/15)
+    null-base -3.784 (se 2.685, median -0.002, better/worse>0.1 13/9)
+    exact-truth-base +7.576 (se 5.155, median +1.696, better/worse>0.1 7/28)
+    draws with no step under the floor 11 head-base +0.016 (se 0.071, median +0.002, better/worse>0.1 4/3) null -0.036 (se 0.036, median +0.002, better/worse>0.1 1/0)
+    steps under, mean base/null/head/truth 3.28 2.69 3.0 3.72 | kWh-bill+end head-base -0.051

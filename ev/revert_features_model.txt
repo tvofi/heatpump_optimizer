@@ -1,0 +1,8 @@
+  FAIL #4668: a never-sampled hour sits within 0.01 kW of the sampled hours' mean  [sampled=0.3817 unsampled=0.0004]
+  FAIL one zone: a never-sampled hour of the gains sits within 0.01 kW of the sampled hours' mean  [gap=-0.3813 unsampled=1]
+  FAIL two zones: a never-sampled hour of the gains sits within 0.01 kW of the sampled hours' mean  [gap=-0.0299 unsampled=1]
+  FAIL three zone groups: a never-sampled hour of the gains sits within 0.01 kW of the sampled hours' mean  [gap=-0.3813 unsampled=1]
+  FAIL an evening above the ceiling: after 360 days the hours never sampled, which all started alike, sit within 0.01 kW of the mean the fold solved for, and have not run off to a clip bound  [solved 0.4476, unsampled [0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9]]
+  FAIL a night below zero: after 360 days the hours never sampled, which all started alike, sit within 0.01 kW of the mean the fold solved for, and have not run off to a clip bound  [solved 0.3240, unsampled [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]]
+6 of 689 FEATURE CHECKS (MODEL SEAM) FAILED
+6 of 689 FEATURE CHECKS (MODEL SEAM) FAILED
