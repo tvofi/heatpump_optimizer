@@ -20,7 +20,7 @@ expected scripts:
 012-Show-the-token-ledger-keying-usage-per-seat-and-leaving-an-unledgered- rc=0 seconds=27
 013-Show-the-session-reads-counting-rule-loads-refusals-with-their-outcome rc=0 seconds=8
 014-Show-planted-defect-recall-refusing-an-unsound-plant-and-reading-unrea rc=0 seconds=3
-015-Show-the-two-finder-overlap-estimate-counting-after-the-judge-and-read NOT RUN YET
+015-Show-the-two-finder-overlap-estimate-counting-after-the-judge-and-read rc=0 seconds=1
 016-Show-the-owner-only-launcher-s-probe-refusing-an-account-that-can-publ NOT RUN YET
 017-Show-the-corpus-mirror-pausing-at-its-cursor-under-a-rate-limit-and-re NOT RUN YET
 018-Show-the-leak-detectors-firing-on-a-planted-twin-and-quiet-once-it-is- NOT RUN YET
