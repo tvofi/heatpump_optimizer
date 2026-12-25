@@ -1944,6 +1944,38 @@ _r12_table(
 )
 
 
+_r12_table("R12: a whole-interval mark is read back only beside the attempt it spaces",
+           lambda stored: _dh_leg_mod.read_record(stored).attempt_whole,
+           (({"last_attempt_whole": True},), False),
+           (({"last_attempt": _R12_T0.isoformat()},), False),
+           (({"last_attempt": _R12_T0.isoformat(), "last_attempt_whole": True},), True))
+
+
+def _r12_late_bound():
+    """The hours a timed-out notice names, the close coming well after the bound."""
+    rig = _r12_piped("layout, no combi", "r12_late_bound").start(50.0)
+    for hour in range(1, 12):
+        rig.at(hour - 0.1, 50.0 + hour * 0.5)
+    rig.at(15.0, 56.5)
+    return [i[2]["translation_placeholders"]["hours"] for i in rig.hass.issues
+            if i[1] == "dhw_legionella_unreachable"]
+
+
+_r12_table("R12: only the piping notice counts the hours the cycle ran", _r12_late_bound, ((), ["12"]))
+
+
+def _r12_write_failed(failed, raised):
+    """(state returned, notices created) for a switch whose write ``failed``."""
+    hass = FakeHass()
+    switch = SimpleNamespace(failed=failed, failed_entity=_DH_SWITCH)
+    said = _dh_leg_mod.legionella_notices.write_failed(hass, "r12_write", switch, raised)
+    return said, len(getattr(hass, "issues", []))
+
+
+_r12_table("R12: a write failure is said once and returned as it stands", _r12_write_failed,
+           ((True, False), (True, 1)), ((True, True), (True, 0)), ((False, True), (False, 0)))
+
+
 def _r12_spacing(plant, how, after_h, restart=False):
     """Hours left to the next cycle ``after_h`` after a cycle that fell short."""
     hass = FakeHass()

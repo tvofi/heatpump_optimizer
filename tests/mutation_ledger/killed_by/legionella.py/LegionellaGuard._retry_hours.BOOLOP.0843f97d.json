@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/legionella.py:LegionellaGuard._retry_hours BOOLOP 0843f97d",
+  "killed_by": "tests/features_dhw.py",
+  "old": "        whole = not self._has_probe() or (self.attempt_whole and self._params().combi_slab_unvalved)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`whole = not self._has_probe() or (self.attempt_whole or self._params().combi_slab_unvalved)`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=1."
+}

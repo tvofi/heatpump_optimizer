@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.combi_slab_unvalved BOOLOP ba7441bf",
+  "killed_by": "tests/features_dhw.py",
+  "old": "        return self.combi_tank_active and self.slab_fed_direct",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return self.combi_tank_active or self.slab_fed_direct`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=4."
+}
