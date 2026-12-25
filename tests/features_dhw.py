@@ -2090,6 +2090,11 @@ _r12_table("R12: with no cycle open the minute reading alone credits another hea
            ((60, False, True), (False, False)))
 
 
+_r12_table("R12: the hold band's edges: half a kelvin under is hot, one and a half under keeps the minutes",
+           lambda reading: _dh_leg_mod.held_after(10.0, None, None, reading, 60.0, _R12_T0),
+           ((59.5,), (10.0, _R12_T0)), ((58.5,), (10.0, None)), ((58.49,), (0.0, None)))
+
+
 def _r12_saves(*seconds):
     """How often the record is written over a hot reading at each of ``seconds``."""
     guard = _r12_free_rig(f"r12_saves_{seconds}").guard
