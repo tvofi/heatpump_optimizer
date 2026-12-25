@@ -67,6 +67,25 @@ class FeedbackRun:
 
 
 @dataclass
+class IntervalMark:
+    """Whether something happened in the cycle interval still open or the one just closed.
+
+    A learner asks at a cycle about the interval since the last one, which
+    every baseline it differences spans, so this is the learners' freeze.
+    """
+
+    open: bool = False
+    closed: bool = False
+
+    def roll(self, still: bool = False) -> None:
+        """A cycle begins: the open interval closes; ``still`` carries over what has not ended."""
+        self.closed, self.open = self.open, still
+
+    def __bool__(self) -> bool:
+        return self.open or self.closed
+
+
+@dataclass
 class ArbiterState:
     """Per-coordinator record: what was written, and what did not hold."""
 
@@ -116,8 +135,10 @@ class ArbiterState:
     stop_gap_k: float | None = None
     #: A supply write ``supply_hold`` held back; the step tick retries it.
     supply_held: bool = False
-    #: Until when (UTC) the learners freeze after ``supply_hold`` held a write.
-    held_until: datetime | None = None
+    #: The cycle intervals a held write, and a pump ``frost_hold`` kept
+    #: running, overlap; ``supply_hold.cycle_pass`` rolls both. Never persisted.
+    held_in: "IntervalMark" = field(default_factory=lambda: IntervalMark())
+    ran_in: "IntervalMark" = field(default_factory=lambda: IntervalMark())
     #: A switch-on was refused in this cooling episode (the step tick retries
     #: it); ``supply_hold.ISSUE_COOLING`` is raised for it with the return off.
     cooling_asked: bool = False

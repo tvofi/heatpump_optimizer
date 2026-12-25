@@ -3293,7 +3293,7 @@ def _fh_gate(seq, value=False, **kw):
     """``gate``'s answer to ``value`` after each reading in ``seq``, and the hold flag."""
     held, got = _sa_pa.ArbiterState(), []
     for out in seq:
-        got.append((_fh.gate(held, lambda o=out: _fh_inp(o, **kw), value, _SA_T0), held.frost_holding))
+        got.append((_fh.gate(held, lambda o=out: _fh_inp(o, **kw), value), held.frost_holding))
     return got
 
 
@@ -3354,15 +3354,17 @@ class _FhBare:
 
 def _fh_take(out, enabled=True, switch="switch.hp"):
     held = _sa_pa.ArbiterState()
-    return _fh.take_off(held, _fh_inp(out, enabled=enabled, switch=switch), _SA_T0), held.frost_holding
+    return _fh.take_off(held, _fh_inp(out, enabled=enabled, switch=switch)), held.frost_holding
 
 
-def _fh_freeze(power, out=-3.0, at=10, later=None, mode="auto"):
-    """The freeze reason ``at`` minutes after a held OFF; ``later`` is the draw read then."""
+def _fh_freeze(power, out=-3.0, rolls=0, later=None, mode="auto"):
+    """The freeze reason ``rolls`` cycle boundaries after a held OFF; ``later`` is the draw read then."""
     host = _FhHost(_fh_inp(out, power=power, mode=mode))
-    _fh.gate(_sa_pa.state_for(host), host.arbiter_inputs, False, _SA_T0)
+    _fh.gate(_sa_pa.state_for(host), host.arbiter_inputs, False)
     host.inp = _fh_inp(out, power=power if later is None else later, mode=mode)
-    return _fh.freeze_reason(host, _SA_T0 + timedelta(minutes=at))
+    for _ in range(rolls):
+        _sa_pa.state_for(host).ran_in.roll()
+    return _fh.freeze_reason(host)
 
 
 # The meter's run threshold for these inputs: a draw at it is a run (``>=``).
@@ -3370,14 +3372,14 @@ _FH_RAN_KW = _sa_pa.ran_kw(_fh_inp(-3.0))
 
 
 def _fh_take_freeze(mode):
-    """The freeze reason 10 minutes after the cut-off asked at -3 °C, no meter, in ``mode``.
+    """The freeze reason after the cut-off asked at -3 °C, no meter, in ``mode``.
 
     ``take_off`` sets the latch whatever the mode; ``holding`` is never true
     while the optimizer is Off, so no run is noted and no learner freezes.
     """
     host = _FhHost(_fh_inp(-3.0, mode=mode))
-    _fh.take_off(_sa_pa.state_for(host), host.inp, _SA_T0)
-    return _fh.freeze_reason(host, _SA_T0 + timedelta(minutes=10))
+    _fh.take_off(_sa_pa.state_for(host), host.inp)
+    return _fh.freeze_reason(host)
 
 
 for _fh_name, _fh_got, _fh_want in (
@@ -3395,10 +3397,10 @@ for _fh_name, _fh_got, _fh_want in (
     # The optimizer Off holds nothing (``holding``), so a latched OFF notes no run.
     ("the optimizer Off: a latched OFF with no meter does not freeze them", _fh_freeze(None, mode="off"), None),
     ("null control: a write passed above the threshold does not", _fh_freeze(None, out=4.0), None),
-    ("a run seen at 06:00 still freezes at 06:59, the meter idle since", _fh_freeze(1.5, at=59, later=0.0), _fh.FREEZE_FROST),
-    ("the freeze ends two intervals after the run was last seen", _fh_freeze(1.5, at=60, later=0.0), None),
-    ("a hold still running at 07:01 keeps the learners frozen", _fh_freeze(1.5, at=61), _fh.FREEZE_FROST),
-    ("no hold on, a host with no inputs builder is not frozen and is not read", _fh.freeze_reason(_FhBare(), _SA_T0), None),
+    ("a run still freezes at the next cycle, the meter idle since", _fh_freeze(1.5, rolls=1, later=0.0), _fh.FREEZE_FROST),
+    ("the freeze ends at the second cycle boundary after the run was last seen", _fh_freeze(1.5, rolls=2, later=0.0), None),
+    ("a hold still running two cycles on keeps the learners frozen", _fh_freeze(1.5, rolls=2), _fh.FREEZE_FROST),
+    ("no hold on, a host with no inputs builder is not frozen and is not read", _fh.freeze_reason(_FhBare()), None),
     ("a held pump drawing exactly the meter's run threshold (ran_kw) runs and freezes the learners",
      _fh_freeze(_FH_RAN_KW), _fh.FREEZE_FROST),
     ("null control: a held pump drawing just under ran_kw does not", _fh_freeze(_FH_RAN_KW - 1e-6), None),
@@ -3587,7 +3589,7 @@ _fh_events = {m: _FH_DAY[m // 15] == "s" for m in range(0, 1440, 30)}
 _fh_latched = set()
 _fh_day = _asyncio.run(_fh_run(_FH_DAY, ("off", -60), _fh_events, _fh_out, until=1439, latched=_fh_latched))
 _fh_day_null = _asyncio.run(_fh_run(_FH_DAY, ("off", -60), _fh_events, _fh_out, until=1439, extra={"frost_hold": False}))
-_fh_gate_real, _sh_coord_mod.frost_hold.gate = _sh_coord_mod.frost_hold.gate, (lambda _h, _i, value, now=None: value)
+_fh_gate_real, _sh_coord_mod.frost_hold.gate = _sh_coord_mod.frost_hold.gate, (lambda _h, _i, value: value)
 try:
     _fh_day_main = _asyncio.run(_fh_run(_FH_DAY, ("off", -60), _fh_events, _fh_out, until=1439))
 finally:
