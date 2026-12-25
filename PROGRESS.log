@@ -3,3 +3,5 @@
 1798236300 CKPT setup: unshallow fetch and detached checkout of 0bb87ad2 running snapshot ad9c79a25ae8
 1798236326 CKPT arch_score.py and arch_score_head.py started detached snapshot 3493595d5807
 1798236332 HB waits for done-batchf
+1798236609 HALT ended the run 10553
+1798236609 CKPT STOP received: batch F has a new head; nothing further published snapshot 9593af3f882d
