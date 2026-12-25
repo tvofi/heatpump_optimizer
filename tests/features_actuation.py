@@ -7189,4 +7189,14 @@ for _ms_name, _ms_got, _ms_want in (
     R.check(f"freeze_reason: {_ms_name}", tuple(_ms_got.values()) == _ms_want, f"{_ms_got!r}")
 
 
+# The same pass rolls the frost hold's mark: a run noted before one cycle is gone after the next.
+_ca_ran = _ca_pa.ArbiterState()
+_ca_ran.ran_in.open = True
+_ca_kept = []
+for _ca_cycle in range(2):
+    _asyncio.run(_ca_sh.cycle_pass(None, _ca_ran, _sh_inputs(0, state="on")(), _sh_cool))
+    _ca_kept.append(bool(_ca_ran.ran_in))
+R.check("cycle_pass rolls the frost hold's mark: frozen for the closed interval, not the one after",
+        _ca_kept == [True, False], f"{_ca_kept}")
+
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))
