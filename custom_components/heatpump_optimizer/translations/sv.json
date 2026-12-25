@@ -1238,7 +1238,7 @@
             "data_description": {
               "dhw_wood_coil_enabled": "Varmvattenberedarens kallvatteninlopp går genom en slinga i vedbuffertanken, så påfyllningsvattnet kommer in förvärmt när den tanken är varm. Får bara effekt när vedtanken modelleras som ett eget lager.",
               "external_heat_decay_minutes": "Hur länge upptäckt extern värme antas fortsätta bidra efter att bevisen klingat av. Längre tid håller tillbaka planen längre efter att en brasa brunnit ut.",
-              "external_heat_detection_enabled": "Upptäcker att tankarna blir varmare utan att värmepumpen går. Under tiden hålls planerad eldriven varmvattenberedning tillbaka — att betala för att värma vatten som redan värms gratis är det dyraste misstag som finns.",
+              "external_heat_detection_enabled": "Upptäcker att tankarna blir varmare medan en effektmätare eller frekvenssensor visar att värmepumpen står still, eller snabbare än värmepumpen kunde värma dem. Under tiden hålls planerad eldriven varmvattenberedning tillbaka — att betala för att värma vatten som redan värms gratis är det dyraste misstag som finns.",
               "external_heat_entity": "Har du en rökgastermostat eller en brytare på pannan, använd den. Den litas på framför den automatiska upptäckten åt båda hållen — den kan säga att en eld brinner, och den kan säga att den inte gör det. En brytare eller ett hjälpobjekt litas på tills du ändrar det. En rökgasgivare som rapporterar en temperatur litas på i en timme efter sin senaste rapport: en givare som fastnat på ett högt värde med tomt batteri skulle annars hålla tillbaka värmen i all evighet.",
               "external_heat_min_rise": "Höj om normal drift utlöser den. Att missa en brasa kostar en onödig uppvärmningscykel; att felaktigt anta en kan lämna dig utan varmvatten.",
               "valve_outlet_temp_entity": "Temperaturen på det blandade flödet som lämnar ventilen som blandar ved- och värmepumpsvatten. Tillsammans med tankgivarna talar den om hur stor del av uppvärmningen en brasa täcker just nu, så att elvärmen kan stå tillbaka lika mycket i stället för allt eller inget. Utan tvåtanksmodellen läses blandningens värmepumpssida från buffertankens temperaturgivare: saknas den ger en brasa ingen avräkning, om inte en kombitanks varmvattengivare ger ett värde.",
@@ -3514,7 +3514,7 @@
         },
         "silent_mode_power_fraction": {
           "name": "Tyst effektfaktor",
-          "description": "Andelen av märkeffekten som värmepumpen behåller inom ett tyst fönster, 0,6 till 1,0 (ett lägre värde höjs till 0,6); ett uppmätt tystlägestak, där pumpen har ett, används i stället. 1,0 begränsar inget."
+          "description": "Andelen av märkeffekten som värmepumpen behåller inom ett tyst fönster, 0,6 till 1,0 (ett lägre värde avvisas); ett uppmätt tystlägestak, där pumpen har ett, används i stället. 1,0 begränsar inget."
         },
         "entry_id": {
           "name": "Konfigurationspost",
@@ -3600,7 +3600,7 @@
         },
         "silent_mode_power_fraction": {
           "name": "Tyst effektfaktor",
-          "description": "Andelen av märkeffekten som värmepumpen behåller inom ett tyst fönster, 0,6 till 1,0 (ett lägre värde höjs till 0,6); ett uppmätt tystlägestak, där pumpen har ett, används i stället. 1,0 begränsar inget; utelämna fältet för att räkna med den sparade andelen."
+          "description": "Andelen av märkeffekten som värmepumpen behåller inom ett tyst fönster, 0,6 till 1,0 (ett lägre värde avvisas); ett uppmätt tystlägestak, där pumpen har ett, används i stället. 1,0 begränsar inget; utelämna fältet för att räkna med den sparade andelen."
         }
       }
     },
@@ -3702,7 +3702,7 @@
         },
         "silent_mode_power_fraction": {
           "name": "Tyst effektfaktor",
-          "description": "Andelen av märkeffekten som värmepumpen behåller inom ett tyst fönster, 0,6 till 1,0 (ett lägre värde höjs till 0,6); ett uppmätt tystlägestak, där pumpen har ett, används i stället. 1,0 begränsar inget, och att skicka det ersätter en sparad lägre andel; utelämna fältet för att behålla den sparade."
+          "description": "Andelen av märkeffekten som värmepumpen behåller inom ett tyst fönster, 0,6 till 1,0 (ett lägre värde avvisas); ett uppmätt tystlägestak, där pumpen har ett, används i stället. 1,0 begränsar inget, och att skicka det ersätter en sparad lägre andel; utelämna fältet för att behålla den sparade."
         },
         "dhw_setpoint": {
           "name": "Varmvattenbörvärde",

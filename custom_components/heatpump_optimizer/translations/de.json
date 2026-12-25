@@ -1238,7 +1238,7 @@
             "data_description": {
               "dhw_wood_coil_enabled": "Der Kaltwasserzulauf des Warmwasserspeichers führt durch eine Rohrschlange im Holz-Pufferspeicher, sodass das Nachfüllwasser vorgewärmt ankommt, wenn dieser Speicher heiß ist. Wirkt nur, wenn der Holzspeicher als eigener Speicher modelliert ist.",
               "external_heat_decay_minutes": "Wie lange erkannte Fremdwärme nach dem Abklingen des Hinweises weiter als Beitrag angenommen wird. Länger hält den Plan nach dem Herunterbrennen eines Feuers weiter zurück.",
-              "external_heat_detection_enabled": "Erkennt, wenn sich die Speicher erwärmen, während die Wärmepumpe nicht läuft. Solange das geschieht, wird geplantes elektrisches Warmwasser zurückgehalten – dafür zu bezahlen, Wasser zu erhitzen, das schon kostenlos erhitzt wird, wäre der teuerste mögliche Fehler.",
+              "external_heat_detection_enabled": "Erkennt, wenn sich die Speicher erwärmen, während ein Leistungsmesser oder Frequenzsensor die Wärmepumpe als ausgeschaltet zeigt, oder schneller, als die Wärmepumpe sie erwärmen könnte. Solange das geschieht, wird geplantes elektrisches Warmwasser zurückgehalten – dafür zu bezahlen, Wasser zu erhitzen, das schon kostenlos erhitzt wird, wäre der teuerste mögliche Fehler.",
               "external_heat_entity": "Wenn du einen Abgasthermostat oder einen Ofenschalter hast, verwende ihn. Ihm wird mehr vertraut als der automatischen Erkennung, in beide Richtungen – er kann sagen, dass ein Feuer brennt, und auch, dass keines brennt. Einem Schalter oder Helfer-Umschalter wird vertraut, bis du ihn änderst. Einem Abgasfühler, der eine Temperatur meldet, wird eine Stunde nach seiner letzten Meldung vertraut: Ein Fühler, der mit leerer Batterie heiß anzeigt, würde die Heizung sonst unbegrenzt zurückhalten.",
               "external_heat_min_rise": "Erhöhe den Wert, wenn der Normalbetrieb ihn auslöst. Ein verpasstes Feuer kostet einen unnötigen Heizzyklus; fälschlich eines anzunehmen kann dich ohne Warmwasser lassen.",
               "valve_outlet_temp_entity": "Temperatur des gemischten Vorlaufs, der das Ventil verlässt, das Holz- und Wärmepumpenwasser mischt. Zusammen mit den Speichersensoren sagt sie dem Plan, wie viel der Heizung ein Feuer gerade abdeckt, sodass die elektrische Heizung um genau diesen Anteil zurückfahren kann, statt ganz oder gar nicht. Ohne Zwei-Speicher-Modell kommt die Wärmepumpenseite dieser Mischung vom Temperaturfühler des Pufferspeichers: fehlt er, rechnet der Plan einem Feuer nichts an, außer der Warmwasserfühler eines Kombispeichers liefert einen Wert.",
@@ -3514,7 +3514,7 @@
         },
         "silent_mode_power_fraction": {
           "name": "Leistungsanteil im Flüstermodus",
-          "description": "Der Anteil der elektrischen Nennleistung, den die Wärmepumpe innerhalb eines Ruhezeitraums beibehält, 0,6 bis 1,0 (ein kleinerer Wert wird auf 0,6 angehoben); eine gemessene Flüstermodus-Obergrenze, sofern die Pumpe eine liefert, tritt an ihre Stelle. 1,0 begrenzt nichts."
+          "description": "Der Anteil der elektrischen Nennleistung, den die Wärmepumpe innerhalb eines Ruhezeitraums beibehält, 0,6 bis 1,0 (ein kleinerer Wert wird abgelehnt); eine gemessene Flüstermodus-Obergrenze, sofern die Pumpe eine liefert, tritt an ihre Stelle. 1,0 begrenzt nichts."
         },
         "entry_id": {
           "name": "Konfigurationseintrag",
@@ -3600,7 +3600,7 @@
         },
         "silent_mode_power_fraction": {
           "name": "Leistungsanteil im Flüstermodus",
-          "description": "Der Anteil der elektrischen Nennleistung, den die Wärmepumpe innerhalb eines Ruhezeitraums beibehält, 0,6 bis 1,0 (ein kleinerer Wert wird auf 0,6 angehoben); eine gemessene Flüstermodus-Obergrenze, sofern die Pumpe eine liefert, tritt an ihre Stelle. 1,0 begrenzt nichts; lassen Sie das Feld weg, um mit dem gespeicherten Anteil zu rechnen."
+          "description": "Der Anteil der elektrischen Nennleistung, den die Wärmepumpe innerhalb eines Ruhezeitraums beibehält, 0,6 bis 1,0 (ein kleinerer Wert wird abgelehnt); eine gemessene Flüstermodus-Obergrenze, sofern die Pumpe eine liefert, tritt an ihre Stelle. 1,0 begrenzt nichts; lassen Sie das Feld weg, um mit dem gespeicherten Anteil zu rechnen."
         }
       }
     },
@@ -3702,7 +3702,7 @@
         },
         "silent_mode_power_fraction": {
           "name": "Leistungsanteil im Flüstermodus",
-          "description": "Der Anteil der elektrischen Nennleistung, den die Wärmepumpe innerhalb eines Ruhezeitraums beibehält, 0,6 bis 1,0 (ein kleinerer Wert wird auf 0,6 angehoben); eine gemessene Flüstermodus-Obergrenze, sofern die Pumpe eine liefert, tritt an ihre Stelle. 1,0 begrenzt nichts, und ihn zu senden ersetzt einen gespeicherten kleineren Anteil; lassen Sie das Feld weg, um den gespeicherten zu behalten."
+          "description": "Der Anteil der elektrischen Nennleistung, den die Wärmepumpe innerhalb eines Ruhezeitraums beibehält, 0,6 bis 1,0 (ein kleinerer Wert wird abgelehnt); eine gemessene Flüstermodus-Obergrenze, sofern die Pumpe eine liefert, tritt an ihre Stelle. 1,0 begrenzt nichts, und ihn zu senden ersetzt einen gespeicherten kleineren Anteil; lassen Sie das Feld weg, um den gespeicherten zu behalten."
         },
         "dhw_setpoint": {
           "name": "Warmwasser-Sollwert",

@@ -8,6 +8,9 @@ above, chosen between the store program's plan (:class:`_StoreProgram`)
 and the lifted one. Each is kept only where the pump would start its
 charges under the same start condition.
 
+Also the work a combi store's solve repeats: the builds kept (:func:`known_build`), the walk to the
+first shortfall and the rounds of a cap repair (:func:`repair_caps`).
+
 Pure computation over arrays and the planner's own tank walk; the planner
 is passed in, never imported at run time.
 """
@@ -32,6 +35,14 @@ if TYPE_CHECKING:
 #: How far under a floor a tank may read and still hold it, K: the planners'
 #: shortfall tolerance (``DhwPlanner._dhw_shortfall``) and the commit's.
 SHORTFALL_K = 0.05
+#: Steps the greedy planner's tank walk takes at a time on its way to the
+#: first shortfall. Work only: any length buys the same charges.
+WALK_STEPS = 8
+#: What the cap repair of a plan the serving arm made may spend before it stops starting solves. It is counted in the
+#: descents' evaluations, against all this ``optimize`` made before it: a pinned day's earlier solves, a valve
+#: schedule's trial. A count, never a clock: the plan does not depend on the machine's speed. A backstop, past what the measured houses spend:
+#: a lower one falls among the places their rounds end, where a price's last digit would decide the plan.
+CAP_REPAIR_WORK = 3.8
 
 #: The store program's temperature cell, K, and the spacing of its COP table.
 #: Constants from the contributor's spike on one install, not measured
@@ -334,6 +345,99 @@ class _StoreProgram:
                 break
             may_start[fitted[1]] = False
         return None
+
+
+def known_build(build: Callable[..., Any], planner: DhwPlanner, h: Any, p_max: float, **extra: Any) -> Any:
+    """``build(planner, h, p_max, **extra)``, or the one already made from the same inputs. The key holds every one of
+    them: what the planner's view of the horizon declares (``READS``), what ``optimizer._dhw_build`` adds from
+    it, the parameters, all the planner holds and the call's own. Two serving arms of a solve, and the rounds of a cap
+    repair, whose lowered space ceilings a build does not read, meet the same inputs again."""
+    key = pickle.dumps((
+        [getattr(h, name) for name in (*planner.READS, "power_caps_extra", "dhw_blocked", "off_steps")], planner.model.params,
+        {name: value for name, value in vars(planner).items() if name not in ("model", "builds")}, p_max, sorted(extra.items())))
+    if key not in planner.builds:
+        planner.builds[key] = build(planner, h, p_max, **extra)
+    return planner.builds[key]
+
+
+def walk_to_shortfall(
+    planner: DhwPlanner, ctx: _DhwPlanContext, temps: np.ndarray, start: int, plan: np.ndarray, draw_rates: np.ndarray,
+    requirement: np.ndarray, unreachable: set[int],
+) -> int | None:
+    """Refresh ``temps`` after ``start`` as far as the first step short of ``requirement`` and not ``unreachable``, all a
+    round of the greedy planner reads; that step, or ``None`` with the whole horizon walked. ``temps`` up to ``start``
+    holds, with no such step before it."""
+    while start < plan.size:
+        end = min(start + WALK_STEPS, plan.size)
+        planner._dhw_extend_temps(
+            temps, start, plan[:end], ctx.outdoor_temps, draw_rates, ctx.dt, ctx.humidity, ctx.tank_exo_kw)
+        for i in np.flatnonzero(requirement[start:end] - temps[start + 1 : end + 1] > SHORTFALL_K):
+            if start + int(i) not in unreachable:
+                return start + int(i)
+        start = end
+    return None
+
+
+def cap_round(
+    solve: Callable[..., Any], starts: tuple[np.ndarray, np.ndarray], unpriced: np.ndarray | None,
+    better: Callable[[Any, Any], Any], spent: Callable[[], bool],
+) -> Any:
+    """One round's re-solve under lowered ceilings, from ``(shipped plan, price-ranked)`` starts.
+    Where a serving arm made the plan (``unpriced_space``), the ordinary arms do not see its hot-water shortfall
+    and lose to it again. So that arm alone is re-solved, from the shipped plan and the ``unpriced`` one, and the
+    ordinary arms run only where it leaves a miss and the repair's work is not ``spent``."""
+    if unpriced is None:
+        return solve(starts)
+    plan = solve((unpriced,), serve_from=starts[0])
+    plan.unpriced_space = unpriced
+    return plan if plan.dhw_breach_cost <= 0.0 or spent() else better(plan, solve())
+
+
+def repair_caps(
+    result: Any, rounds: int, tighten: Callable[..., bool], starts_of: Callable[[Any], tuple[np.ndarray, np.ndarray]],
+    solve: Callable[..., Any], better: Callable[[Any, Any], Any], evaluations: Callable[[], int],
+) -> Any:
+    """``result``, or what ships of up to ``rounds`` re-solves after ``tighten`` lowered its ceilings (``cap_round``).
+
+    A plan the serving arm made that heats on after its last charge gets one round without a lowered ceiling, and of
+    such a plan's rounds the best ships: a later one can miss hot water an earlier one served. No such round, nor its
+    ordinary arms, starts once the repair has spent ``CAP_REPAIR_WORK``.
+    """
+    best, first = result, evaluations()
+
+    def spent() -> bool:
+        return evaluations() - first >= CAP_REPAIR_WORK * first
+    for repaired in range(rounds):
+        served = result.unpriced_space is not None
+        if repaired and served and spent():
+            break
+        if not tighten(result=result) and (
+                repaired or not served or off_after_charges(result.power_schedule, result.dhw_power_schedule) is None):
+            break
+        result = cap_round(solve, starts_of(result), result.unpriced_space, better, spent)
+        best = better(result, best) if served else result
+    return best
+
+
+def off_after_charges(space: Any, charges: Any, lows: Any = 0.0) -> np.ndarray | None:
+    """``space`` at ``lows`` after the last hot-water charge, ``None`` where it is that already or nothing charges.
+
+    A space descent that starts from missed hot water raises every step against the miss, those after the
+    last charge too, and once the store is served nothing takes them back: the store ends the day heated
+    for nothing. This is the start no other seed gives such a solve.
+    """
+    served = np.flatnonzero(np.asarray(charges) > 1e-6)
+    if not len(served):
+        return None
+    quiet = np.where(np.arange(len(space)) > served[-1], lows, space)
+    return None if np.allclose(quiet, space, rtol=0.0, atol=1e-3) else quiet
+
+
+def descend_quietened(descend: Callable[[list[np.ndarray]], Any], starts: list[np.ndarray], charges: np.ndarray, lows: Any) -> Any:
+    """``descend``'s result from ``starts``, or the lower one it finds from that result ``off_after_charges``."""
+    res = descend(starts)
+    quiet = off_after_charges(res.x, charges, lows)
+    return res if quiet is None else min(res, descend([quiet]), key=lambda found: found.fun)
 
 
 def commit_charges(

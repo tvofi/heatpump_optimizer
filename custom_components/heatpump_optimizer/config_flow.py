@@ -882,18 +882,9 @@ class _StoredValuesAlwaysFit:
         # Forward only the arguments the caller passed. The test stub (and the
         # real manager) splat the kwargs into the result dict; a key whose
         # value is None is not the same as an omitted key.
-        forwarded: dict[str, Any] = {
-            key: value
-            for key, value in (
-                ("step_id", step_id),
-                ("data_schema", data_schema),
-                ("errors", errors),
-                ("description_placeholders", description_placeholders),
-                ("last_step", last_step),
-                ("preview", preview),
-            )
-            if value is not None
-        }
+        given = {"step_id": step_id, "data_schema": data_schema, "errors": errors, "last_step": last_step,
+                 "description_placeholders": description_placeholders, "preview": preview}
+        forwarded: dict[str, Any] = {key: value for key, value in given.items() if value is not None}
         fitted, widened = _fit_stored_values(data_schema)
         if widened:
             forwarded["data_schema"] = fitted
@@ -3835,11 +3826,8 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
 
     async def _grid_fee_errors(self, submit: dict[str, Any], current: dict[str, Any]) -> dict[str, str]:
         errors = live_price_errors(self.hass, submit, current, CONF_GRID_FEE_ENTITY, grid_fee.reads_entity)
-        fee_problem = grid_fee.spec_problem(
-            submit.get(CONF_GRID_FEE_RULES, ""),
-            figure_currency(self.hass, price_feed(current), adopted_currency(getattr(self, "_entry", None))),
-        )
-        if fee_problem is not None:
+        currency = figure_currency(self.hass, price_feed(current), adopted_currency(getattr(self, "_entry", None)))
+        if (fee_problem := grid_fee.spec_problem(submit.get(CONF_GRID_FEE_RULES, ""), currency)) is not None:
             errors[CONF_GRID_FEE_RULES] = fee_problem
         return errors
 

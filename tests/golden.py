@@ -554,6 +554,7 @@ SCENARIOS: dict[str, dict] = {
         dhw=False,
         config_overrides={
             "mixing_valve_mode": "smart_write",
+            "mixing_valve_write_entity": "number.valve_write",
             "buffer_tank_volume": 750.0,
             "buffer_max_temperature": 70.0,
         },
@@ -587,6 +588,7 @@ SCENARIOS: dict[str, dict] = {
         dhw=False,
         config_overrides={
             "mixing_valve_mode": "smart_write",
+            "mixing_valve_write_entity": "number.valve_write",
             "buffer_tank_volume": 750.0,
             "buffer_max_temperature": 70.0,
             "wood_tank_top_entity": "sensor.wood_top",

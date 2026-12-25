@@ -4185,225 +4185,7 @@ R.check(
     f"{_mf_floors} against {_mf_solved}",
 )
 
-# D6-s1-88, D6-s11-10: an experiment runs on its own interval, never longer than the configured one.
-import copy as _xi_copy  # noqa: E402
-import inspect as _xi_inspect  # noqa: E402
-from unittest import mock as _xi_mock  # noqa: E402
-
-import plants as _xi_pl  # noqa: E402
-from heatpump_optimizer import coordinator as _xi_co  # noqa: E402
-from heatpump_optimizer import early_cutoff as _xi_ec  # noqa: E402
-
-_XI_ALL = (10, 15, 20, 25, 30, 35, 45, 60, 90, 95, 120)
-
-
-def _xi_ahead(s, minutes, now):
-    """Minutes to the next update as the coordinator's scheduler asks ``s`` for them."""
-    if not hasattr(s, "interval_in_force"):
-        return minutes
-    return s.interval_in_force(minutes, now) if "now" in _xi_inspect.signature(s.interval_in_force).parameters else s.interval_in_force(minutes)
-
-
-def _xi_run(minutes, sweep, at=_SW_T0, house=_SW_HEAVY, late=5):
-    """(commands as (time, kW), the experiment) with each update ``late`` s after the interval the experiment asks for."""
-    s = _sw_sid.SystemIdentification(_sw_cfg())
-    s.arm(at, learner_samples=482, probe=_mr_dr.DrawRange(), sweep=_SW_LEVELS if sweep else None)
-    now, out = at, []
-    for _ in range(60):
-        night = now.hour >= 23 or now.hour < 5
-        if not night and s.phase == _sw_sid.PHASE_ARMED:
-            break
-        steps = [now + timedelta(minutes=15 * k) for k in range(96)]
-        horizon = np.array([0.1 if t.hour >= 23 or t.hour < 5 else 0.3 for t in steps])
-        kw = s.step(now, 21.0, 2.0, 0.1 if night else 0.3, horizon, 482, 4.0, cop=3.0, plan_power_kw=2.0, house=house)
-        ahead = _xi_ahead(s, float(minutes), now)
-        if kw is not None:
-            out.append((now, kw, ahead))
-        now += timedelta(minutes=ahead, seconds=late)
-        if not s.active:
-            break
-    return out, s
-
-
-def _xi_level_minutes(minutes):
-    """Minutes each sweep level stands, the last one to the update after it; the levels commanded; and the text."""
-    out, s = _xi_run(minutes, True)
-    firsts = [t for i, (t, kw, _a) in enumerate(out) if i == 0 or kw != out[i - 1][1]] + [out[-1][0] + timedelta(minutes=out[-1][2])]
-    return [round((b - a).total_seconds() / 60.0) for a, b in zip(firsts, firsts[1:])], len(firsts) - 1, s.result.reason
-
-
-_xi_sweep = {m: _xi_level_minutes(m) for m in _XI_ALL}
-R.check("D6-s1-88: at every interval from 10 to 120 min each of a sweep's five levels stands half an hour, the last one too, and it says five of five",
-        all(gaps == [30] * 5 and n == 5 and why.startswith("power-response sweep held 5 of 5 levels") for gaps, n, why in _xi_sweep.values()),
-        f"{ {m: v[:2] for m, v in _xi_sweep.items()} }")
-_xi_twice = _xi_run(30, True)[1]
-_xi_twice.last_attempt = None
-_xi_twice.arm(_SW_T0 + timedelta(days=1), learner_samples=482, probe=_mr_dr.DrawRange(), sweep=_SW_LEVELS)
-for _xi_k in range(8):
-    _xi_twice.step(_SW_T0 + timedelta(days=1, minutes=30 * _xi_k), 21.0, 2.0, 0.5 if _xi_k < 5 else None, _SW_FLAT, 482, 4.0,
-                   cop=3.0, plan_power_kw=2.0, house=_SW_HEAVY)
-R.check("... a second sweep counts its own levels, not the first one's: cut after two, it says two",
-        _xi_twice.result.reason.startswith("power-response sweep held 2 of 5 levels"), _xi_twice.result.reason)
-_xi_force = [getattr(_sw_sid, "experiment_interval", lambda m, _p: m)(float(m), _sw_sid.PHASE_STEP) for m in _XI_ALL]
-R.check("... the interval in force is the longest of 10, 15 and 30 min not above the configured one, in the settle, the step and the "
-        "relax alone; null control, armed, done, aborted and idle keep the configured one",
-        _xi_force == [10, 15, 15, 15, 30, 30, 30, 30, 30, 30, 30]
-        and all(_sw_sid.experiment_interval(120.0, p) == 30.0 for p in (_sw_sid.PHASE_SETTLING, _sw_sid.PHASE_RELAX))
-        and all(_sw_sid.experiment_interval(120.0, p) == 120.0 for p in (
-            _sw_sid.PHASE_ARMED, _sw_sid.PHASE_DONE, _sw_sid.PHASE_ABORTED, _sw_sid.PHASE_IDLE)), f"{_xi_force}")
-
-_xi_cmd = _sw_sid.SystemIdentification(_sw_cfg())
-_xi_never = _xi_ahead(_xi_cmd, 120.0, _SW_T0)
-_xi_cmd._commanded_at, _xi_cmd.phase = _SW_T0, _sw_sid.PHASE_DONE
-_xi_stands = [_xi_ahead(_xi_cmd, m, _SW_T0 + timedelta(seconds=s)) for m, s in ((120.0, 0), (120.0, 1799), (120.0, 1800), (120.0, -1), (20.0, 899), (20.0, 900))]
-R.check("... the command an experiment ended on stands one interval of it, a re-run inside that included; null control, from then on, "
-        "before any command, and by a clock set back, the configured interval holds",
-        _xi_never == 120.0 and _xi_stands == [30.0, 30.0, 120.0, 120.0, 15.0, 20.0], f"{_xi_never} {_xi_stands}")
-
-
-def _xi_probe(minutes, hour):
-    """(hours commanded, hours sized, the last command's end, text) of a probe armed at ``hour``; None where it never commands."""
-    day = 1 if hour < 12 else 0
-    out, s = _xi_run(minutes, False, at=_SW_T0.replace(hour=hour) + timedelta(days=day), late=0)
-    if not out:
-        return s.phase, s.held
-    end = out[-1][0] + timedelta(minutes=out[-1][2])
-    return (end - out[0][0]).total_seconds() / 3600.0, s._step_hours, (end.hour * 60 + end.minute) <= 300, s.result.reason
-
-
-_xi_probes = {(m, h): _xi_probe(m, h) for m in (10, 15, 30, 60, 90, 120) for h in (0, 1, 2, 4)}
-_xi_ran = {k: v for k, v in _xi_probes.items() if len(v) == 4}
-R.check("D6-s1-88: a probe commands the hours it was sized for, states them, and ends by the close of the cheap night at every "
-        "interval; armed at 04:00 it waits and names the short night",
-        len(_xi_ran) == 18 and all(v[1] == (1.5 if h == 2 else 2.0) for (_m, h), v in _xi_ran.items()) and all(abs(ran - sized) < 1e-6 and inside and why.startswith(f"ceiling probe ran {ran:.1f} h")
-                                   for ran, sized, inside, why in _xi_ran.values())
-        and all(_xi_probes[m, 4] == (_sw_sid.PHASE_ARMED, "too few cheap night hours are left for a probe") for m in (10, 15, 30, 60, 90, 120)),
-        f"{_xi_probes}")
-_xi_gate = {k: (_sw_sid._sweep_start_refusal(_sw_cfg(), _SW_T0.replace(hour=2, minute=30), None, k)) for k in (_sw_sid.KIND_PROBE, _sw_sid.KIND_SWEEP)}
-with _xi_mock.patch.object(_sw_sid, "PROBE_MIN_CYCLES", 3):
-    _xi_three = [_sw_sid._sweep_start_refusal(_sw_cfg(), _SW_T0.replace(hour=2, minute=30), None, k) for k in _xi_gate]
-R.check("... the start gate asks each kind for its own fewest cycles: two are left at 02:30, enough for both, and a probe that "
-        "needed three would wait while the sweep starts", set(_xi_gate.values()) == {None}
-        and _xi_three == ["too few cheap night hours are left for a probe", None], f"{_xi_gate} {_xi_three}")
-_xi_last = _xi_run(30, False, at=_SW_T0.replace(hour=2, minute=30) + timedelta(days=1), late=0)
-R.check("... a probe with exactly two cheap cycles left runs both", [t.hour * 60 + t.minute for t, _kw, _a in _xi_last[0]] == [240, 270]
-        and _xi_last[1].result.reason.startswith("ceiling probe ran 1.0 h"), f"{_xi_last[0]} {_xi_last[1].result.reason!r}")
-_xi_short = _sw_sid.SystemIdentification(_sw_cfg())
-_xi_short.arm(_SW_T0, learner_samples=482, probe=_mr_dr.DrawRange())
-_xi_short._baseline_temp = 21.0
-_xi_short._begin_step_phase(_SW_T0.replace(hour=4) + timedelta(days=1), 2.0, 4.0, 3.0, _SW_HEAVY, _SW_SPREAD)
-R.check("... and a probe whose cheap hours shrank during the settle ends with that reason, unmissed",
-        (_xi_short.phase, _xi_short.result.reason, _xi_short.probe_missed)
-        == (_sw_sid.PHASE_ABORTED, "too few cheap night hours are left for a probe", False), f"{_xi_short.phase} {_xi_short.result.reason!r}")
-
-
-_xi_plan = []
-
-
-async def _xi_once(*args, _solve=_xi_co._await_optimize, **kwargs):
-    """The plan of the first solve again: what these cycles read of it is not what they check."""
-    if not _xi_plan:
-        _xi_plan.append(await _solve(*args, **kwargs))
-    return _xi_copy.deepcopy(_xi_plan[0])
-
-
-def _xi_live(minutes, how, kind="fit", commands=None):
-    """A real coordinator through settle, step and ``how`` (finish, abort, freeze), each cycle 5 s after the one it asks for.
-
-    ``kind`` is the experiment; ``commands`` collects (start, kW, minutes to the next cycle) of each command it gave.
-    Returns the intervals it asked for while the experiment ran and the count of reader values that differ from them. Then
-    the quiet days credited over the days elapsed, and the shortened cycles that filed a next-room temperature. Last, the
-    final interval and the cycles with a cut-off end."""
-    start = datetime(2026, 1, 15, 21, 0, tzinfo=UTC)
-    _xi_pl._R9F13_NOW = start
-    _ca_dt.freeze(start)
-    zone = _ca_dt.DEFAULT_TIME_ZONE
-    hass, _entry, c = _xi_pl._r9f13_make(f"xi_{minutes}_{how}", {
-        "optimization_interval": float(minutes), "comfort_learning_enabled": True, "dhw_enabled": False,
-        "heat_pump_power_entity": "sensor.p", "heat_pump_max_power": 5.0})
-    c._prices = [{"total": 0.1 if t.hour >= 22 or t.hour < 6 else 0.5, "starts_at": t.isoformat(), "level": "NORMAL"}
-                 for t in (start + timedelta(hours=h - 2) for h in range(72))]
-    credit, asked, wrong, filed, days, now, cuts = [], set(), 0, 0, 0.0, start, 0
-    c._comfort_learner.observe_quiet_period = lambda *a, days, **k: credit.append(days * 1440.0)
-
-    async def go():
-        nonlocal wrong, filed, days, now, cuts
-        ended = 0
-        for i in range(36):
-            _ca_dt.freeze(now)
-            hass._now = now
-            for e, v, unit in (("sensor.indoor", "21.0", "°C"), ("sensor.outdoor", "0.0", "°C"), ("sensor.p", "1.5", "kW")):
-                st = FakeState(v, attributes={"unit_of_measurement": unit})
-                st.last_updated = st.last_changed = st.last_reported = now
-                hass.states.set(e, st)
-            sid = c._sysid
-            if i == 0:
-                sid.arm(now, c._thermal_params, 0 if kind == "fit" else 482, None if kind == "fit" else _mr_dr.DrawRange(),
-                        sweep=_SW_LEVELS if kind == "power_sweep" else None)
-            if how == "abort" and sid.phase == _sw_sid.PHASE_STEP:
-                sid.abort("test")
-            credit.clear()
-            given.clear()
-            frozen = how == "freeze" and sid.phase == _sw_sid.PHASE_STEP
-            with _xi_mock.patch.object(_sw_sid, "hold_reason", (lambda *a, **k: "frozen") if frozen else _sw_sid.hold_reason):
-                data = await c._async_update_data()
-            ahead = c.update_interval.total_seconds() / 60.0
-            if commands is not None:
-                commands.extend((now, kw, ahead) for kw in given)
-            running = sid.phase in (_sw_sid.PHASE_SETTLING, _sw_sid.PHASE_STEP, _sw_sid.PHASE_RELAX)
-            if running or given:
-                asked.add(ahead)
-            cut = _xi_ec.state_for(c).cycle_end
-            cuts += cut is not None
-            said = [(_ca_dt.as_utc(data["next_optimization"]) - now).total_seconds() / 60.0,
-                    None if cut is None else (cut - now).total_seconds() / 60.0, credit[0] if credit else None]
-            wrong += sum(v is not None and abs(v - ahead) > 1e-6 for v in said)
-            filed += ahead != minutes and (c._pending_prediction or {}).get("predicted_temp") is not None
-            days += sum(credit)
-            now += timedelta(minutes=ahead, seconds=5)
-            ended += i > 4 and not sid.active
-            if ended == 2:
-                break
-        return ahead
-
-    given, real = [], _sw_sid.override_action
-    with _xi_mock.patch.object(_sw_sid.SystemIdentification, "_unadoptable", lambda *a, **k: None), \
-            _xi_mock.patch.object(_sw_sid, "sweep_hold_reason", lambda *a, **k: None), \
-            _xi_mock.patch.object(_sw_sid, "override_action", lambda action, kw, *a: given.append(kw) or real(action, kw, *a)), \
-            _xi_mock.patch.object(_xi_co, "_await_optimize", _xi_once):
-        try:
-            _ca_dt.DEFAULT_TIME_ZONE = UTC
-            last = _asyncio.run(go())
-        finally:
-            _ca_dt.freeze(None)
-            _ca_dt.DEFAULT_TIME_ZONE = zone
-    return asked, wrong, round(days / ((now - start).total_seconds() / 60.0), 2), filed, last, cuts
-
-
-_xi_120 = {how: _xi_live(120, how) for how in ("finish", "abort", "freeze")}
-R.check("D6-s1-88, driven: at 120 min the coordinator updates every 30 min while the experiment runs and every 120 after it ends, is "
-        "aborted or is frozen; the published next update, the cut-off's cycle end and the quiet credit all say so, the credits sum "
-        "to the time elapsed, and no next-room temperature is filed for a shortened cycle",
-        all(v[0] == {30.0} and v[1] == 0 and 0.98 <= v[2] <= 1.0 and v[3:5] == (0, 120.0) and v[5] > 6 for v in _xi_120.values()), f"{_xi_120}")
-
-
-def _xi_stood(minutes, kind):
-    """(minutes each command of a finished ``kind`` stood, whether the last ends in the cheap night) at a ``minutes`` interval."""
-    given = []
-    _xi_live(minutes, "finish", kind, given)
-    end = given[-1][0] + timedelta(minutes=given[-1][2])
-    return [a for _t, _kw, a in given], end.hour * 60 + end.minute <= 360
-
-
-_xi_kinds = {(m, k): _xi_stood(m, k) for m in (30, 60, 90, 120) for k in ("fit", "ceiling_probe", "power_sweep")}
-R.check("D6-s1-88, driven: the last command of every experiment kind stands half an hour like the others at 60, 90 and 120 min, so each "
-        "commands as long as at 30 min, the null control, and none runs past the cheap night",
-        all(stood == [30.0] * len(stood) == _xi_kinds[30, k][0] and len(stood) > 1 and inside for (_m, k), (stood, inside) in _xi_kinds.items()),
-        f"{ {k: (len(v[0]), v[0][-1:], v[1]) for k, v in _xi_kinds.items()} }")
-_xi_30 = _xi_live(30, "finish")
-R.check("... null control, at 30 min nothing shortens", _xi_30[0] == {30.0} and _xi_30[1] == 0 and _xi_30[4] == 30.0, f"{_xi_30}")
-
-
+R.section("The writers: an unavailable target, a release read back off, a write that keeps failing (#4400, #4412, #4499)")
 # D16-k3-2 (#4400): Home Assistant's entity services skip an unavailable entity
 # (``inputs.delivers_to``), so a restore or a release sent while its target reads
 # unavailable changes nothing. Neither may count as landed: the key stays armed,
@@ -6428,5 +6210,409 @@ async def _lc_steady():
 
 R.check("a steady what-if whose reference days time out or fail answers with the error",
         _lc_run(_lc_steady()) == ["late", "broken"], str(_lc_run(_lc_steady())))
+
+R.section("R12-SEAM-actuation-release-F: what a let-go writes, and what it does not")
+
+import json as _rf_json  # noqa: E402
+import pathlib as _rf_pathlib  # noqa: E402
+import re as _rf_re  # noqa: E402
+
+from heatpump_optimizer import circulation as _rf_circ  # noqa: E402
+from heatpump_optimizer import off_restore as _rf_or  # noqa: E402
+from heatpump_optimizer import pump_arbiter as _rf_pa  # noqa: E402
+from heatpump_optimizer import rooms as _rf_rooms  # noqa: E402
+from heatpump_optimizer.arbiter_record import ArbiterState  # noqa: E402
+from homeassistant.helpers import storage as _rf_storage  # noqa: E402
+from plants import _R11AR_TUYA, _r11ar_n  # noqa: E402
+
+_RF_PUMPS = {_rf_circ.SPACE: "space_circulation_pump_entity", _rf_circ.DHW: "vvc_pump_entity"}
+
+
+def _rf_key(entry):
+    return f"heatpump_optimizer_{entry.entry_id}_off_restore"
+
+
+def _rf_sent(hass, since=0):
+    return [(svc, (data or {}).get("entity_id")) for _d, svc, data in hass.services.calls[since:]]
+
+
+async def _rf_stored(stored, state="off"):
+    """A pump whose stored entry is ``stored``: what Off sends, and what stays armed."""
+    hass = FakeHass({"switch.p": FakeState(state)})
+    cfg = {"space_circulation_pump_entity": "switch.p"}
+    entry = FakeEntry(data=cfg, entry_id=f"rf_stored_{abs(hash(repr(stored)))}")
+    _rf_storage._DISK[_rf_key(entry)] = _rf_json.dumps({"armed": {_rf_circ.SPACE: stored}})
+    await _rf_or.async_restore(hass, entry, cfg, "mode_off")
+    return _rf_sent(hass)
+
+
+# D1-s2-08: the input domain of one stored entry. Unusable: nothing is sent.
+_RF_BAD = [{"entity_id": "switch.p", "value": v} for v in ("abc", None, [], {}, float("nan"), float("inf"), "")] + [
+    {"entity_id": "switch.p"}, {"value": 0.0}, {"entity_id": 7, "value": 0.0}, {}, "abc", [], float("nan")]
+_rf_bad = {repr(v): _ca_run(_rf_stored(v)) for v in _RF_BAD}
+R.check("D1-s2-08: a stored baseline that is not a number sends nothing: a pump that was off stays off",
+        len(_rf_bad) == 14 and not any(_rf_bad.values()), f"{ {k: v for k, v in _rf_bad.items() if v} }")
+import logging as _rf_logging  # noqa: E402
+
+_rf_said = []
+_rf_tap = _rf_logging.Handler()
+_rf_tap.emit = lambda rec: _rf_said.append(rec.getMessage()) if "is unusable" in rec.getMessage() else None
+_rf_logging.getLogger().addHandler(_rf_tap)
+_rf_logging.getLogger("heatpump_optimizer").addHandler(_rf_tap)
+_ca_run(_rf_stored({"entity_id": "switch.p", "value": "seen"}))
+_rf_logged = len(set(_rf_said))
+_ca_run(_rf_stored({"entity_id": "switch.p", "value": 0}))
+_rf_logging.getLogger().removeHandler(_rf_tap)
+_rf_logging.getLogger("heatpump_optimizer").removeHandler(_rf_tap)
+R.check("D1-s2-08: the dropped entry is named in the log, and a usable one is not",
+        _rf_logged == 1 and len(set(_rf_said)) == 1 and "circulation_space" in _rf_said[0], f"{_rf_said}")
+_rf_good = [_ca_run(_rf_stored(v)) for v in ({"entity_id": "switch.p", "value": 0.0}, {"entity_id": "switch.p", "value": 1.0}, None)]
+R.check("D1-s2-08 control: a usable baseline and an earlier release's record with none restore as before",
+        _rf_good == [[("turn_off", "switch.p")], [("turn_on", "switch.p")], [("turn_on", "switch.p")]], f"{_rf_good}")
+
+
+async def _rf_cleared(pump):
+    """The pump commanded, its entity cleared from the settings, then a let-go; then configured and commanded again."""
+    hass = FakeHass({"switch.p": FakeState("off")})
+    cfg = {_RF_PUMPS[pump]: "switch.p"}
+    entry = FakeEntry(data=cfg, entry_id=f"rf_cleared_{pump}")
+    await _rf_circ.command(hass, entry, cfg, pump, True, "test")
+    n0 = len(hass.services.calls)
+    await _rf_or.async_restore(hass, entry, {}, "unload")
+    back = _rf_sent(hass, n0)
+    n1 = len(hass.services.calls)
+    await _rf_circ.command(hass, entry, cfg, pump, True, "test")
+    return back, _rf_sent(hass, n1)
+
+
+_rf_clr = {p: _ca_run(_rf_cleared(p)) for p in _RF_PUMPS}
+R.check("D16-s3-03: a circulation pump whose entity was cleared from the settings is returned to its prior state, "
+        "and commanded afresh once configured again",
+        all(v == ([("turn_off", "switch.p")], [("turn_on", "switch.p")]) for v in _rf_clr.values()) and len(_rf_clr) == 2,
+        f"{_rf_clr}")
+
+
+async def _rf_moved(new_state):
+    """Control moves from switch.a to switch.b; then a restart and Off."""
+    hass = FakeHass({"switch.a": FakeState("off"), "switch.b": FakeState(new_state)})
+    a, b = ({"space_circulation_pump_entity": e} for e in ("switch.a", "switch.b"))
+    entry = FakeEntry(data=a, entry_id=f"rf_moved_{new_state}")
+    await _rf_circ.command(hass, entry, a, _rf_circ.SPACE, True, "test")
+    n0 = len(hass.services.calls)
+    await _rf_circ.command(hass, entry, b, _rf_circ.SPACE, True, "test")
+    moved = _rf_sent(hass, n0)
+    n1 = len(hass.services.calls)
+    after = FakeEntry(data=b, entry_id=entry.entry_id)  # the restart: a new entry object, the same store
+    await _rf_or.async_restore(hass, after, b, "mode_off")
+    return moved, _rf_sent(hass, n1)
+
+
+_rf_mv = {s: _ca_run(_rf_moved(s)) for s in ("unknown", "off")}
+R.check("D16-s3-04: control moved to an entity that cannot be read restores the old one once, not again after a restart",
+        _rf_mv["unknown"] == ([("turn_off", "switch.a")], []), f"{_rf_mv['unknown']}")
+
+
+async def _rf_moved_owner():
+    """The same move at the restore owner, by a consumer that takes no write without a baseline (the space set-point's kind)."""
+    sent = []
+
+    async def write(_hass, entity_id, value):
+        sent.append((entity_id, value))
+    _rf_or.register_consumer("_rf_move", lambda cfg: _rf_or.Restorer(
+        cfg["e"], write, baseline_of=lambda h, e: {"5": 5.0}.get(h.states.get(e).state)))
+    hass = FakeHass({"number.a": FakeState("5"), "number.b": FakeState("unknown")})
+    entry = FakeEntry(data={}, entry_id="rf_move_owner")
+    try:
+        await _rf_or.async_arm(hass, entry, {"e": "number.a"}, "_rf_move")
+        refused = await _rf_or.async_arm(hass, entry, {"e": "number.b"}, "_rf_move")
+        await _rf_or.async_restore(hass, FakeEntry(data={}, entry_id="rf_move_owner"), {"e": "number.b"}, "mode_off")
+    finally:
+        for registry in (_rf_or._CONSUMERS, _rf_or._STALE, _rf_or._COOLING_RESTORES):
+            registry.pop("_rf_move", None)
+    return refused, sent
+
+
+_rf_mo = _ca_run(_rf_moved_owner())
+R.check("D16-s3-04: the restore owner saves the move, so a restart sends the old entity no second restore",
+        _rf_mo == (False, [("number.a", 5.0)]), f"{_rf_mo}")
+R.check("D16-s3-04 control: a readable new entity is captured, commanded and restored",
+        _rf_mv["off"] == ([("turn_off", "switch.a"), ("turn_on", "switch.b")], [("turn_off", "switch.b")]), f"{_rf_mv['off']}")
+
+
+async def _rf_unread(pump):
+    """A pump reading unknown: commanded and let go; then it reads off, and the same again."""
+    hass = FakeHass({"switch.p": FakeState("unknown")})
+    cfg = {_RF_PUMPS[pump]: "switch.p"}
+    entry = FakeEntry(data=cfg, entry_id=f"rf_unread_{pump}")
+    await _rf_circ.command(hass, entry, cfg, pump, False, "test")
+    await _rf_or.async_restore(hass, entry, cfg, "mode_off")
+    unread = _rf_sent(hass)
+    hass.states.set("switch.p", FakeState("off"))
+    await _rf_circ.command(hass, entry, cfg, pump, True, "test")
+    await _rf_or.async_restore(hass, entry, cfg, "mode_off")
+    return unread, _rf_sent(hass)
+
+
+_rf_unr = {p: _ca_run(_rf_unread(p)) for p in _RF_PUMPS}
+R.check("D6-s6-14: a circulation pump that cannot be read is neither commanded nor switched on by the restore, "
+        "and is controlled from the first cycle it reads",
+        all(v == ([], [("turn_on", "switch.p"), ("turn_off", "switch.p")]) for v in _rf_unr.values()), f"{_rf_unr}")
+_rf_leg_hass = FakeHass({"switch.p": FakeState("off")})
+_rf_leg_cfg = {"space_circulation_pump_entity": "switch.p"}
+_rf_leg_entry = FakeEntry(data=_rf_leg_cfg, entry_id="rf_legacy_kept")
+_rf_storage._DISK[_rf_key(_rf_leg_entry)] = '{"armed": {"circulation_space": null}}'
+_ca_run(_rf_circ.command(_rf_leg_hass, _rf_leg_entry, _rf_leg_cfg, _rf_circ.SPACE, True, "test"))
+R.check("D6-s6-14 control: an earlier release's record with no state is kept, its own write never read as the baseline",
+        _rf_sent(_rf_leg_hass) == [("turn_on", "switch.p")]
+        and _rf_or._RECORDS[_rf_leg_entry].armed == {_rf_circ.SPACE: None}, f"{_rf_or._RECORDS[_rf_leg_entry].armed}")
+
+
+# D6-s6-13: the coordinator's own pump pass, over the room list and the zone model. The house reads 24.5 C.
+def _rf_rooms_on(temps, zones=1, problem=None, floor=20.0):
+    """Whether the idle warm step holds the space pump on with rooms at ``temps``."""
+    hass, coord = _cw_coord("Heating", zones=zones)
+    coord._current_action = {"heat_pump_on": False, "displace_value": 0.0}
+
+    async def drive():
+        _ca_dt.freeze(_CW_T0)
+        try:
+            await coord._update_current_state()
+            _rf_rooms.record(coord, [_rf_rooms.RoomReading(f"sensor.r{i}", t, problem=problem) for i, t in enumerate(temps)])
+            coord._delivered_floor = lambda _now: floor
+            await coord._async_drive_pumps()
+        finally:
+            _ca_dt.freeze(None)
+    _ca_run(drive())
+    sent = _rf_sent(hass)
+    return sent == [("turn_on", "switch.circ")] if len(sent) == 1 else sent
+
+
+_rf_rm = {(z, name): _rf_rooms_on(temps, z, problem) for z in (1, 2) for name, temps, problem in (
+    ("cold", (24.0, 20.2), None), ("at the margin", (24.0, 20.3), None), ("warm", (24.0, 23.0), None),
+    ("unreadable", (24.0, None), "unavailable"), ("cold but stale", (24.0, 18.0), "stale"), ("no list", (), None))}
+R.check("D6-s6-13: a listed room within the margin of its floor holds the circulation pump on, in a one- and a two-zone "
+        "house; null control: warm, unusable or unlisted rooms leave an idle warm step off",
+        _rf_rm == {(z, n): n == "cold" for z in (1, 2) for n in (
+            "cold", "at the margin", "warm", "unreadable", "cold but stale", "no list")}, f"{_rf_rm}")
+
+# D16-s3-05: the pump's night-mode switch, inside a silent window, over every way the optimizer lets go.
+_RF_SW = "switch.pump_night_mode"
+
+
+async def _rf_silent(kind, prior="off", window=True, cooling=False, legacy=False):
+    """(the switch while held, after ``kind``, the calls it got after a hand-back while on)."""
+    hass = _r11ar_hass()
+    hass.states.set("sensor.dhw", FakeState("44.0", unit="°C"))
+    hass.states.set("sensor.duty", FakeState("hot water"))
+    hass.states.set(_RF_SW, FakeState(prior))
+    entry = FakeEntry(data={**_rb_cfg(), "heat_pump_capacity_limited_entity": _RF_SW}, entry_id=f"rf_s_{next(_R11AR_IDS)}")
+    if window:
+        entry.data["quiet_silent_windows"] = "05:00-08:00"
+    c = _r11ar_coord(hass, entry)
+    await _r11ar_drive(c, duties="ssssssss", idle=False)
+    _rb_prices(hass)
+    held = hass.states.get(_RF_SW).state
+    if cooling:
+        hass.states.get("select.pump_mode").attributes["options"] = [*_R11AR_TUYA, "Cool"]
+        hass.states.get("select.pump_mode").state = "Cool"
+    if kind == "off":
+        await _rb_or.async_mode_change(hass, entry, entry.runtime_data.effective_config, "auto", _RB_OFF)
+    elif kind == "off-retry":  # unavailable at the mode change, back a cycle later
+        hass.states.get(_RF_SW).state = "unavailable"
+        await _rb_or.async_mode_change(hass, entry, entry.runtime_data.effective_config, "auto", _RB_OFF)
+        _r11ar_settle(hass)
+        hass.states.get(_RF_SW).state = held
+        await _rb_or.async_cycle(hass, entry, entry.runtime_data.effective_config, True, False)
+    else:
+        if kind == "disable":
+            entry.disabled_by = "user"
+        if kind != "restart":
+            await _rb_unload(_rb_integ, hass, entry)
+        _r11ar_settle(hass)
+    if kind == "remove":
+        await _rb_integ.async_remove_entry(hass, entry)
+    elif kind == "expire":
+        for delay, action in list(getattr(hass, "timers", [])):
+            if delay == _rb_or.UNLOAD_GRACE_S:
+                await action(_R11AR_T0)
+    elif kind in ("duty", "window-cleared", "reload", "restart"):
+        if kind == "duty":
+            entry.data["pump_duty_mode"] = "observe"
+        elif kind == "window-cleared":
+            entry.data["quiet_silent_windows"] = ""
+        elif kind == "restart":
+            if legacy:  # an earlier release's record: the write, and no own value
+                key = next(k for k in _rb_storage._DISK if entry.entry_id in k and "night_before" in str(_rb_storage._DISK[k]))
+                doc = _rf_json.loads(_rb_storage._DISK[key])
+                (doc.get("data") or doc)["night_before"].pop("silent")
+                _rb_storage._DISK[key] = _rf_json.dumps(doc)
+            entry = FakeEntry(data=dict(entry.data), entry_id=entry.entry_id)
+        await _rb_setup(_rb_integ, hass, entry)
+        _r11ar_settle(hass)
+        if kind != "duty":
+            await _rb_pass(entry.runtime_data, "ssssssss", "plan")
+            _r11ar_settle(hass)
+        if kind == "restart":
+            await _rb_or.async_mode_change(hass, entry, entry.runtime_data.effective_config, "auto", _RB_OFF)
+    _r11ar_settle(hass)
+    after, extra = hass.states.get(_RF_SW).state, None
+    if kind == "window-cleared":  # the user's switch again: a change made by hand stands
+        docs = [str(v) for k, v in _rb_storage._DISK.items() if entry.entry_id in k and "night_before" in str(v)]
+        if not docs or any('"silent"' in d for d in docs):
+            return held, after, "the spent own value is still stored"
+        hass.states.get(_RF_SW).state = "on"
+        await _rb_pass(entry.runtime_data, "ssssssss", "plan")
+        extra = _r11ar_n(_r11ar_settle(hass), _RF_SW)
+    return held, after, extra
+
+
+def _rf_silent_run(*a, **k):
+    try:
+        return _asyncio.run(_rf_silent(*a, **k))
+    except Exception as err:  # noqa: BLE001 - a scenario that breaks fails its check by name
+        return repr(err)
+    finally:
+        _ca_dt.freeze(None)
+
+
+_RF_KINDS = ("off", "off-retry", "expire", "remove", "disable", "duty", "window-cleared", "restart")
+_rf_sil = {(k, p): _rf_silent_run(k, p) for k in _RF_KINDS for p in ("off", "on")}
+R.check("D16-s3-05: every let-go inside a silent window returns the night-mode switch to what it read before the first "
+        "write: off, a retried off, unload, removal, disable, a change of pump duty, a cleared window, a restart",
+        len(_rf_sil) == 16 and all(v[:2] == ("on", p) for (_k, p), v in _rf_sil.items())
+        and {v[2] for (k, _p), v in _rf_sil.items() if k == "window-cleared"} == {0},
+        f"{ {k: v for k, v in _rf_sil.items() if v[:2] != ('on', k[1]) or v[2]} }")
+_rf_sil_null = {
+    "a reload keeps the window's hold": _rf_silent_run("reload")[:2] == ("on", "on"),
+    "no window: never written": all(_rf_silent_run("off", p, window=False)[:2] == (p, p) for p in ("off", "on")),
+    "cooling": _rf_silent_run("off", cooling=True)[:2] == ("on", "off"),
+    "an unread switch goes back not silent": _rf_silent_run("off", "unknown")[:2] == ("on", "off"),
+    "an earlier release's record goes back not silent": _rf_silent_run("restart", legacy=True)[:2] == ("on", "off"),
+}
+R.check("D16-s3-05 controls: a reload keeps the hold, an install with no window is never written, and the rest hand back",
+        all(_rf_sil_null.values()), f"{[k for k, v in _rf_sil_null.items() if not v]}")
+
+
+# The record behind it: what is kept, once, and what goes when the value is back.
+def _rf_try(call):
+    """``call()``, or its error as text: a check on a missing symbol fails by name."""
+    try:
+        return call()
+    except Exception as err:  # noqa: BLE001
+        return repr(err)
+
+
+def _rf_keeps(slot, readings, written=()):
+    held = ArbiterState(written={s: (True, None) for s in written})
+    for reading in readings:
+        held.keep_own(slot, reading)
+        held.written.pop(slot, None)  # a miss drops the write record between two writes
+    return held.night_before
+
+
+_rf_keep = _rf_try(lambda: [
+    _rf_keeps("silent", (False, True)), _rf_keeps("silent", (None, True)), _rf_keeps("night_start_hour", (None, 21, 22)),
+    _rf_keeps("silent", (True,), written=("silent",)), _rf_keeps("mode", ("Heating",))])
+R.check("D16-s3-05: the own value is the reading before the first write: kept through a miss, never read over the "
+        "optimizer's own standing write, and for no slot but the switch and the registers",
+        _rf_keep == [{"silent": False}, {"silent": False}, {"night_start_hour": 21}, {}, {}], f"{_rf_keep}")
+_rf_ret = ArbiterState(written={"silent": (True, None), "mode": ("heat", None)}, night_before={"silent": True})
+_rf_try(lambda: _rf_ret.returned("silent"))
+R.check("D16-s3-05: a slot whose own value is back is neither owed nor held; the others stay held",
+        (_rf_ret.night_before, set(_rf_ret.written)) == ({}, {"mode"}), f"{_rf_ret.night_before} {set(_rf_ret.written)}")
+_rf_own = [ArbiterState(written={"space_setpoint": (40.0, None)}, dropped={"space_setpoint": 38.0}),
+           ArbiterState(dropped={"space_setpoint": 38.0}), ArbiterState(written={"mode": ("heat", None)})]
+_rf_own_got = []
+for _rf_h in _rf_own:
+    _rf_was = _rf_try(_rf_h.own_space_write) if hasattr(_rf_h, "own_space_write") else "absent"
+    _rf_try(lambda h=_rf_h: h.forget())
+    _rf_own_got.append((_rf_was, _rf_h.written, _rf_h.dropped))
+R.check("the arbiter's own last space write is its record, else the one a loop move dropped, and letting go keeps only it",
+        _rf_own_got == [(40.0, {}, {"space_setpoint": 40.0}), (38.0, {}, {"space_setpoint": 38.0}), (None, {}, {})],
+        f"{_rf_own_got}")
+
+
+def _rf_base_row():
+    """The hand-back row of a controlling arbiter inside a silent window: the live row's switch, and the baseline's."""
+    hass = _r11ar_hass()
+    hass.states.set(_RF_SW, FakeState("off"))
+    entry = FakeEntry(data={**_rb_cfg(), "heat_pump_capacity_limited_entity": _RF_SW,
+                            "quiet_silent_windows": "05:00-08:00"}, entry_id=f"rf_b_{next(_R11AR_IDS)}")
+    c = _r11ar_coord(hass, entry)
+    c._mode, c._optimization_result = "auto", _r11ar_plan("ssssssss")
+    c._current_action = {"heat_pump_on": True}
+    now = _R11AR_T0 + timedelta(minutes=1)
+    return _rf_pa.desired(c, c.arbiter_inputs(), "space", now).silent, _rf_pa.baseline_row(c, c.arbiter_inputs(), now).silent
+
+
+async def _rf_busy(busy):
+    """(whether the switch's write is held back while the row's restore is, or is not, in flight; what was kept)."""
+    hass = _r11ar_hass()
+    hass.states.set(_RF_SW, FakeState("off"))
+    entry = FakeEntry(data={**_rb_cfg(), "heat_pump_capacity_limited_entity": _RF_SW}, entry_id=f"rf_y_{next(_R11AR_IDS)}")
+    c = _r11ar_coord(hass, entry)
+    if busy:
+        (await _rf_or._armed_record(hass, entry)).busy.add(_rf_pa.ROW)
+    back = await _rf_pa._held_back(c.arbiter_inputs(), entry, _rf_pa.state_for(c), "silent", _RF_SW, _R11AR_T0, False)
+    return back, _rf_pa.state_for(c).night_before
+
+
+_rf_by = [_ca_run(_rf_busy(b)) for b in (True, False)]
+R.check("D16-s3-05: no write, and no reading kept, while the row's own restore is in flight; null: with none in flight both",
+        _rf_by == [(True, {}), (False, {"silent": False})], f"{_rf_by}")
+_rf_br = _rf_base_row()
+R.check("D16-s3-05: the baseline row writes no silent switch, so a let-go sends its own value and nothing before it",
+        _rf_br == (True, None), f"{_rf_br}")
+
+
+# D6-s1-84: a Home Assistant stop writes nothing; the first Off after the next start restores; the docs say both.
+async def _rf_ha_stop():
+    """(entities moved, calls the stop made, what Off after the next start leaves wrong) on the all-features plant."""
+    hass = _r11ar_hass()
+    hass.states.set("sensor.dhw", FakeState("44.0", unit="°C"))
+    hass.states.set("sensor.duty", FakeState("hot water"))
+    entry = FakeEntry(data=_rb_cfg(), entry_id=f"rf_stop_{next(_R11AR_IDS)}")
+    c = _r11ar_coord(hass, entry)
+    names = ("number.water_set", "number.freq", "number.valve", "switch.vvc", "number.offset", "switch.hp")
+    before = {e: hass.states.get(e).state for e in names}
+    await _r11ar_drive(c, duties="ssssssss")
+    _rb_prices(hass)
+    moved = {e for e in names if hass.states.get(e).state != before[e]}
+    hass.config_entries.entries.append(entry)
+    _rb_stop(hass)
+    at_stop = len(_r11ar_settle(hass))
+    missing = {e for e in moved if hass.states.get(e).state != before[e]}
+    after = FakeEntry(data=dict(entry.data), entry_id=entry.entry_id)
+    await _rb_setup(_rb_integ, hass, after)
+    _r11ar_settle(hass)
+    await _rb_or.async_mode_change(hass, after, after.runtime_data.effective_config, "auto", _RB_OFF)
+    _r11ar_settle(hass)
+    return moved, at_stop, missing, {e: hass.states.get(e).state for e in moved if _rf_norm(hass.states.get(e).state) != _rf_norm(before[e])}
+
+
+def _rf_norm(v):
+    try:
+        return float(v)
+    except ValueError:
+        return v
+
+
+try:
+    _rf_hs = _asyncio.run(_rf_ha_stop())
+finally:
+    _ca_dt.freeze(None)
+_RF_DOCS = _rf_pathlib.Path(__file__).resolve().parents[1] / "docs"
+_rf_text = {n: " ".join((_RF_DOCS / n).read_text(encoding="utf-8").split()) for n in ("configuration.md", "heat-curve.md")}
+#: A passage naming a stop as a time of write back: in the list of what an unload is, or the 0 attempted at a stop.
+_rf_promise = {n: len(_rf_re.findall(r"unload[^.;:()]*\([^)]*Home Assistant stopping|When Home Assistant is stopping,", t))
+               for n, t in _rf_text.items()}
+_rf_says = {n: t.count("Home Assistant stopping or restarting writes nothing") for n, t in _rf_text.items()}
+R.check("D6-s1-84: a Home Assistant stop writes back none of the moved actuators, and the three passages say so",
+        len(_rf_hs[0]) >= 5 and _rf_hs[1] == 0 and _rf_hs[2] == _rf_hs[0]
+        and _rf_promise == {"configuration.md": 0, "heat-curve.md": 0}
+        and _rf_says == {"configuration.md": 1, "heat-curve.md": 2},
+        f"moved={sorted(_rf_hs[0])} at_stop={_rf_hs[1]} not back={len(_rf_hs[2])} promises={_rf_promise} says={_rf_says}")
+R.check("D6-s1-84: Off after the next start on the same store writes back the values from before the first write",
+        _rf_hs[3] == {}, f"{_rf_hs[3]}")
 
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))

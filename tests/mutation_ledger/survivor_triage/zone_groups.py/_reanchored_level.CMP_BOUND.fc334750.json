@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_groups.py:_reanchored_level CMP_BOUND fc334750",
+  "old": "    return (root - lin) / (2.0 * prior) if lin <= 0 else -2.0 * const / (lin + root)",
+  "reason": "Equivalent (CMP_BOUND, `lin <= 0` -> `lin < 0`). The comparison only picks which of two algebraically identical forms of the same non-negative root is evaluated: (root - lin) / (2 * prior) and -2 * const / (lin + root). The mutant differs only at lin == 0, where both forms give sqrt(-4 * prior * const) / (2 * prior) (to rounding) whenever const != 0. The one input where they part is lin == 0 with const == 0, a zero total of every zone at full confidence, where the mutant divides 0 by 0. The law never sees it: zone_anchor_pair refuses a total at or below 1e-9 on either side, and the stored scale is clipped to [0.3, 3.0] by _apply_house_heat_loss_scale. The line is reanchor_heat_loss's, whose survival `mutation_table.py --pin-killed` measured, with the zone count generalised.",
+  "verdict": "equivalent"
+}

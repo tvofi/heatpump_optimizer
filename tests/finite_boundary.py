@@ -1474,6 +1474,7 @@ def _a4_seed(enrich=None) -> dict[str, dict]:
         "mode": (sorted(record.OWN_MODES)[0], t0), "dhw_setpoint": (55.0, t0),
         "space_setpoint": (21.0, t0), "silent": (True, t0),
         **{key: (1, t0) for key in sorted(record.NIGHT_KEYS)}})
+    arbiter.state_for(coord).night_before["silent"] = False  # stored beside the switch's first write
     run(arbiter._persist(coord))
     duty = importlib.import_module("heatpump_optimizer.duty_switch")
     duty.record_for(coord).learner.directions["dhw_space"].book(t0, True, 480.0)
@@ -3310,6 +3311,74 @@ def _load_admission_arm(by_name) -> None:
     _storage._DISK.clear()
 
 
+def _bounded_waits() -> None:
+    """A wait repeated 1000 times by one store raises, so a peek that never stops asking fails its check and does not hang the script."""
+    real = QuarantiningStore.async_wait_for_read
+
+    async def wait(self):
+        self.waits = getattr(self, "waits", 0) + 1
+        if self.waits > 1000:
+            raise RuntimeError(f"{self._store_key}: waited 1000 times for one read")
+        await real(self)
+
+    QuarantiningStore.async_wait_for_read = wait
+
+
+async def _peek_alone(read_first: bool) -> object:
+    """How often a peek waits when no read is in flight, or how it failed."""
+    store = QuarantiningStore(FakeHass(), 1, "heatpump_optimizer_peek")
+    if read_first:
+        await store.async_load()
+    before = getattr(store, "waits", 0)
+    try:
+        await store.async_peek()
+    except Exception as err:  # noqa: BLE001 -- the outcome is the check
+        return repr(err)
+    return getattr(store, "waits", 0) - before
+
+
+async def _beside_a_read(call) -> tuple[bool, int, str]:
+    """(done before the read in flight landed, waits, how it ended) of one ``call`` made during a read."""
+    from homeassistant.helpers.storage import Store as _BaseStore
+
+    store, real, gate = QuarantiningStore(FakeHass(), 1, "heatpump_optimizer_peek"), _BaseStore.async_load, asyncio.Event()
+
+    async def _slow(self):
+        await gate.wait()
+        return await real(self)
+
+    _BaseStore.async_load = _slow
+    try:
+        reading = asyncio.create_task(store.async_load())
+        await asyncio.sleep(0)
+        other = asyncio.create_task(call(store))
+        for _ in range(5):
+            await asyncio.sleep(0)
+        early = other.done()
+        gate.set()
+        ended = (await asyncio.gather(reading, other, return_exceptions=True))[1]
+    finally:
+        _BaseStore.async_load = real
+    return early, getattr(store, "waits", 0), repr(ended) if isinstance(ended, Exception) else "landed"
+
+
+def _peek_waits_arm() -> None:
+    """A peek or a save waits for a read in flight, once, and for no other (#1869, D1-s2-74)."""
+    key = "heatpump_optimizer_peek"
+    for name, run, want in (
+        ("a peek after a landed read does not wait for it again (#1869)", lambda: _peek_alone(True), 0),
+        ("a peek before any read does not wait for one (#1869)", lambda: _peek_alone(False), 0),
+        ("a peek during a read waits for it, once (#1869)", lambda: _beside_a_read(lambda s: s.async_peek()), (False, 1, "landed")),
+        ("a save during a read waits for it, once (D1-s2-74)", lambda: _beside_a_read(lambda s: s.async_save({"x": 1})), (False, 1, "landed")),
+    ):
+        _store._READS.clear()
+        _storage._DISK[key] = json.dumps({"y": 2})
+        got = asyncio.run(run())
+        R.check(name, got == want, str(got))
+    _store._READS.clear()
+    _storage._DISK.pop(key, None)
+
+
 def _migrating_peek_arm(by_name) -> None:
     """A peek that migrates a document saves from inside its own read, with the owner's load parked on it (#1869, #4496)."""
     from homeassistant.helpers.storage import Store as _BaseStore
@@ -3329,7 +3398,7 @@ def _migrating_peek_arm(by_name) -> None:
     async def _both():
         store = _store.LedgerStore(FakeHass(), 2, key)
         tasks = [asyncio.create_task(read()) for read in (store.async_peek, store.async_load)]
-        return len((await asyncio.wait(tasks, timeout=2))[0])
+        return sum(t.exception() is None for t in (await asyncio.wait(tasks, timeout=2))[0])
 
     _BaseStore.async_load = _shared
     try:
@@ -3990,7 +4059,8 @@ def _version_arm(by_name) -> None:
         )
         return warned, issued
 
-    tap, log = _Tap(), _store._LOGGER
+    # The package's logger: a latched warning is ``log_latch``'s own record.
+    tap, log = _Tap(), logging.getLogger(_store.__package__)
     old, floor = log.level, logging.root.manager.disable
     logging.disable(logging.NOTSET)
     log.addHandler(tap)
@@ -4404,6 +4474,8 @@ def _version_concurrent_reads() -> None:
 
 
 def _main() -> int:
+    _bounded_waits()
+    _peek_waits_arm()
     disk = _healthy_payloads()
     by_name = {}
     for k, v in disk.items():

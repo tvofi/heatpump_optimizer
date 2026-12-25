@@ -257,6 +257,27 @@ def _options_catalogue(lang: str = "en") -> dict[str, str]:
     return flat
 
 
+def test_small_guards_fail_by_name() -> None:
+    """Runs first: a later section reaches these guards too, and there a raise ends the script unnamed."""
+    from heatpump_optimizer import assistant, settings_index
+
+    R.section("0. Guards whose loss raises")
+
+    def _outcome(fn, *args, **kwargs):
+        """What ``fn`` returns, or the name of what it raises."""
+        try:
+            return fn(*args, **kwargs)
+        except Exception as err:  # noqa: BLE001 - the name is the reading
+            return type(err).__name__
+
+    on_grid = _outcome(assistant._is_on_step_grid, math.inf, 0.0, 0.5)
+    R.check("an infinite value is on no step grid", on_grid is False, repr(on_grid))
+    shown = _outcome(assistant._shown_value, 1.5)
+    R.check("a refused float is shown as it was given", shown == 1.5, repr(shown))
+    ranged = _outcome(settings_index.named_range, "A", low=0.0)
+    R.check("a range with a lower end only reads from it", ranged == "A (\u2265 0)", repr(ranged))
+
+
 def test_registry_and_assertions():
     R.section("1. Registry suggestible marks and assertion")
     has_suggest = hasattr(config_flow._F, "_fields") and "suggest" in config_flow._F._fields
@@ -2314,6 +2335,7 @@ def test_hostile_answers() -> None:
 
 
 def main() -> int:
+    test_small_guards_fail_by_name()
     test_registry_and_assertions()
     test_catalog_gates_and_shape_guard()
     test_brief_privacy_and_caps()

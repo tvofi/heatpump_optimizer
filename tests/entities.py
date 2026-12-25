@@ -57,7 +57,7 @@ from harness import (
     Results,
     ha_setup_component,
     ha_setup_entry,
-    ha_unload_entry,
+    ha_unload_entry, horizon, with_rows,
     learn_lower,
     lower_split,
 )
@@ -512,7 +512,7 @@ DATA = {
     "solar_source": "open_meteo",
     "solar_forecast": [{"t": "2026-02-01T10:00:00", "ghi": 210.0}],
     "space_plan": {},
-    "dhw_plan": {},
+    "dhw_plan": {}, "horizon": {},
     # The horizon the plan sensors publish (#4): the projection attribute
     # reads it off the optimizer's own configuration.
     "horizon_hours": 24.0,
@@ -2933,7 +2933,7 @@ from heatpump_optimizer.coordinator import (
     COP_LEARNING_MAX_STEP,
     PLAN_STALE_FLOOR_MINUTES,
     SOLVE_FAILURE_ISSUE_COUNT,
-    house_loss_confidence,
+    house_loss_converged,
 )
 R.check(
     "facade symbols stay importable from heatpump_optimizer.coordinator",
@@ -2941,7 +2941,7 @@ R.check(
     and COP_LEARNING_MAX_STEP == coordinator_module.COP_LEARNING_MAX_STEP
     and PLAN_STALE_FLOOR_MINUTES == coordinator_module.PLAN_STALE_FLOOR_MINUTES
     and SOLVE_FAILURE_ISSUE_COUNT == coordinator_module.SOLVE_FAILURE_ISSUE_COUNT
-    and house_loss_confidence is coordinator_module.house_loss_confidence,
+    and house_loss_converged is coordinator_module.house_loss_converged,
 )
 # S2 of #193: zero-state series / headroom / plan math at existing
 # coordinator.py module level. Pins AST location (module FunctionDef,
@@ -4637,6 +4637,13 @@ def _p2_registry(sources):
                  "wood_fuel.py::_wood_override_fuel":
                      "a simulation's override is the caller's; the stored fallback beside it is EntryConfig's",
              }),
+        # D17-s1-01: a DSO product's fields are written when the chosen product
+        # changes; a second writer would put them back over the user's edits.
+        dict(fact="dso_product_write", finding="D17-s1-01",
+             match=_p2_match_node(
+                 (ast.Call,), r"apply_catalog\(",
+                 lambda n: getattr(n.func, "attr", getattr(n.func, "id", None)) == "apply_catalog"),
+             owners=["config_flow.py::_apply_dso_catalog"], dispositions={}),
         # #4709: one savings percentage. The plan and the settled rows each
         # divided by their own baseline, clipped and guarded differently.
         dict(fact="savings_percentage", finding="#4709",
@@ -5610,6 +5617,8 @@ _EC_RESIDUAL = {
                         "rebuilt only by set_thermal_params",
     "topology.py": "describe_setup and rank_sensor_gaps also describe the setup flow's answers",
     "process_plant.py": "describe_plant reads the same mapping describe_setup is handed",
+    "zone_learning.py": "swapped compares the outdoor sensor the thermal store recorded with the "
+                        "one in force, both as learner_entities keeps them, not the entry's mapping",
     "wood_fuel.py": "the wood readers also judge the options form's answers, and layer "
                     "the service's overrides on the mapping",
 }
@@ -5699,6 +5708,8 @@ P6_UPSTREAM_PROBES = {
     "TEMPERATURE_DELTA",
     # HomeAssistant core and EntityRegistry Entry attributes probed by scenario_offer.
     "config_entries", "is_running", "entity_category", "config_entry_id",
+    # scipy's OptimizeResult: the evaluations a run used, read by the solver's work limit.
+    "nfev",
 }
 #: Home Assistant's own climate presets (climate/const.py PRESET_*), which the
 #: climate component translates and icons itself.
@@ -6367,10 +6378,8 @@ R.check(
 )
 
 # The floor return is the case availability exists for: a sensor that WAS
-# configured and has stopped reporting. The coordinator holds the last good
-# number -- 27.5 all spring -- so only the reading flag can tell the two
-# apart, and the climate attribute has to read the flag rather than test the
-# value for None.
+# configured and has stopped reporting. The coordinator clears the number with
+# the reading (D1-s2-04), so no consumer meets 27.5 all spring.
 _d801_stale_hass, _d801_stale_entry, _d801_stale_coord = _d801_coordinator(
     {**_FLOW_CONFIG, const.CONF_FLOOR_RETURN_TEMP_ENTITY: "sensor.ret"}
 )
@@ -6390,12 +6399,12 @@ try:
 finally:
     dt_util.freeze(None)
 R.check(
-    "a stale floor return still publishes its last number in the payload",
-    _d801_stale_data.get("floor_return_temperature") == 27.5,
+    "a stale floor return publishes no number in the payload",
+    _d801_stale_data.get("floor_return_temperature") is None,
     f'{_d801_stale_data.get("floor_return_temperature")!r}',
 )
 R.check(
-    "but the climate attribute reports it as unknown, not as current",
+    "and the climate attribute reports it as unknown, not as current",
     _climate_platform.HeatPumpOptimizerClimate(
         FakeCoordinator(_d801_stale_data), ENTRY
     ).extra_state_attributes.get("floor_return_temperature")
@@ -7027,7 +7036,7 @@ _ux7_wait = {
     "no_plan": _ux7_attrs(_ux7_p_off).get("waiting_for"),
     "not_in_control": _ux7_attrs(
         _ux7_pred_cls(FakeCoordinator(
-            {**DATA, "space_plan": {"forecast": [{"room": 21.0}]}},
+            {**DATA, "space_plan": {"slots": []}, "horizon": horizon(space=[{"room": 21.0}])},
             _predicted_next_room_temp=lambda: None), ENTRY)
     ).get("waiting_for") if _ux7_pred_cls else None,
 }
@@ -7940,12 +7949,12 @@ def _plan_covering_now(outdoor, stale=False):
     now = dt_util.utcnow()
     return {
         "plan_stale": stale,
-        "space_plan": {
-            "forecast": [
+        "horizon": horizon(
+            space=[
                 {"t": (now - timedelta(minutes=5)).isoformat(), "outdoor": outdoor},
                 {"t": (now + timedelta(minutes=10)).isoformat(), "outdoor": 20.0},
             ]
-        },
+        ),
     }
 
 
@@ -8071,7 +8080,7 @@ _stale_coord, _stale_entity = _breach_sensor(
 )
 _unplanned_coord, _unplanned_entity = _breach_sensor(_breach_config, _breach_states)
 _unplanned_coord.data = {
-    k: v for k, v in _unplanned_coord.data.items() if k != "space_plan"
+    k: v for k, v in _unplanned_coord.data.items() if k not in ("space_plan", "horizon")
 }
 # The step covering now, not the plan's first: now falls in the second step,
 # whose -3 °C forecast fires the cold damp room, while the first step's
@@ -8079,11 +8088,11 @@ _unplanned_coord.data = {
 # at the second step's outdoor.
 _later_coord, _later_entity = _breach_sensor(_breach_config, _breach_states)
 _later_now = dt_util.utcnow()
-_later_coord.data["space_plan"]["forecast"] = [
+_later_coord.data["horizon"] = horizon(space=[
     {"t": (_later_now - timedelta(minutes=20)).isoformat(), "outdoor": 20.0},
     {"t": (_later_now - timedelta(minutes=5)).isoformat(), "outdoor": -3.0},
     {"t": (_later_now + timedelta(minutes=10)).isoformat(), "outdoor": 20.0},
-]
+])
 _later_expected = _later_coord._mold_floor_series(_np_breach.array([-3.0]))
 _later_attrs = _later_entity.extra_state_attributes
 R.check(
@@ -8107,7 +8116,7 @@ R.check(
 # A plan step whose label does not parse covers no instant: no floor, and no
 # crash (the entity sweeps' contract for a malformed payload).
 _unlabelled_coord, _unlabelled_entity = _breach_sensor(_breach_config, _breach_states)
-_unlabelled_coord.data["space_plan"]["forecast"][0]["t"] = None
+_unlabelled_coord.data["horizon"]["t"][0] = None
 R.check(
     "a plan step with no parseable label publishes no floor",
     _unlabelled_entity.extra_state_attributes["floor_c"] is None,
@@ -8131,11 +8140,11 @@ _edge_coord, _edge_entity = _breach_sensor(_breach_config, _breach_states)
 # Taken after the humidity reading is stamped: a clock frozen before that
 # stamp reads the reading as from the future, which publishes no floor.
 _edge_now = dt_util.utcnow()
-_edge_coord.data["space_plan"]["forecast"] = [
+_edge_coord.data["horizon"] = horizon(space=[
     {"t": (_edge_now - timedelta(minutes=15)).isoformat(), "outdoor": 20.0},
     {"t": _edge_now.isoformat(), "outdoor": -3.0},
     {"t": (_edge_now + timedelta(minutes=15)).isoformat(), "outdoor": 20.0},
-]
+])
 _edge_expected = _edge_coord._mold_floor_series(_np_breach.array([-3.0]))
 dt_util.freeze(_edge_now)
 try:
@@ -8246,7 +8255,7 @@ try:
     _thermometer_floor = _solve_series(_np_breach.array([8.0]))
 finally:
     dt_util.freeze(None)
-_solve_forecast = (_solve_coord.data.get("space_plan") or {}).get("forecast") or []
+_solve_forecast = (with_rows(_solve_coord.data).get("space_plan") or {}).get("forecast") or []
 _solve_index = next(
     (
         i
@@ -12811,7 +12820,7 @@ _UT_NUMBER_CLAIMS = [
      _ut_const.DHW_COOLING_REFERENCE_DELTA, "const.DHW_COOLING_REFERENCE_DELTA"),
     ("services.set_thermal_parameters.fields.dhw_legionella_temperature.description", "55 to 70 °C", 70,
      ThermalParameters(dhw_setpoint=90.0).dhw_hard_max_temp, "ThermalParameters.dhw_hard_max_temp"),
-    *((f"services.{s}.fields.silent_mode_power_fraction.description", "raised to 0.6", 0.6,
+    *((f"services.{s}.fields.silent_mode_power_fraction.description", "window, 0.6 to 1.0", 0.6,
        _ut_const.CAPACITY_FLOOR_FRACTION, "const.CAPACITY_FLOOR_FRACTION")
       for s in ("set_thermal_parameters", "simulate_plan", "apply_schedule")),
     ("services.set_thermal_parameters.fields.slab_heat_transfer.description", "a fifth of a floor slab's", 0.2,
@@ -14091,7 +14100,7 @@ def _numpy_twin(value):
 
 
 _np_data = _numpy_twin(DATA)
-_np_data["schedule"] = [
+_np_data["horizon"] = horizon(schedule=[
     {
         "time": "2026-01-15T00:00:00",
         "power": _np.float64(1.5),
@@ -14100,7 +14109,7 @@ _np_data["schedule"] = [
         "solar_gain": _np.float64(0.25),
         "heat_pump_on": _np.bool_(True),
     }
-]
+])
 # Round-5 D3-07 (#1315): one real ndarray in the payload, because every other
 # numpy leaf above is a SCALAR -- an array that fell through _finite's ndarray
 # arm returned raw and nothing observed it (the mutant disabling that arm
@@ -14854,11 +14863,17 @@ _ATTR_RICH = {
     # total_energy_kwh, total_cost, active_now); two slots with
     # ``active_now`` so ``next_slot_start`` resolves through the
     # ``slots[1]`` arm rather than staying None on an empty list.
-    "space_plan": {
-        "forecast": [
+    "horizon": horizon(
+        space=[
             {"t": "2026-02-01T10:00:00", "price": 1.2, "space_power": 1.4},
             {"t": "2026-02-01T11:00:00", "price": 0.9, "space_power": 0.0},
         ],
+        dhw=[
+            {"t": "2026-02-01T10:00:00", "price": 1.2, "dhw_power": 2.0},
+            {"t": "2026-02-01T11:00:00", "price": 0.9, "dhw_power": 0.0},
+        ],
+    ),
+    "space_plan": {
         "slots": [
             {"start": "2026-02-01T10:00:00", "end": "2026-02-01T11:00:00"},
             {"start": "2026-02-01T14:00:00", "end": "2026-02-01T15:00:00"},
@@ -14868,10 +14883,6 @@ _ATTR_RICH = {
         "active_now": True,
     },
     "dhw_plan": {
-        "forecast": [
-            {"t": "2026-02-01T10:00:00", "price": 1.2, "dhw_power": 2.0},
-            {"t": "2026-02-01T11:00:00", "price": 0.9, "dhw_power": 0.0},
-        ],
         "slots": [
             {"start": "2026-02-01T05:00:00", "end": "2026-02-01T06:00:00"},
         ],
@@ -18941,7 +18952,7 @@ R.check(
 )
 
 # D6-03 (#274): inter_zone_heat_transfer and window_area admitted 0 on three
-# surfaces the set_thermal_parameters schema's own ``_positive()`` already
+# surfaces the set_thermal_parameters schema's own floor already
 # rejected -- the services.yaml selectors, the two config-flow forms that
 # ask for these fields (initial setup and options/preset), and a value
 # stored before any validation ran. Widening every surface to the same
@@ -18956,7 +18967,7 @@ _zero_ok, _ = _example_passes(
 R.check(
     "the set_thermal_parameters schema still rejects 0 for both fields",
     not _zero_ok,
-    "0 was accepted -- _positive()'s floor moved",
+    "0 was accepted -- the options range's floor moved",
 )
 
 _yaml_selectors = {
@@ -19994,7 +20005,7 @@ def _gl_auto_lease() -> tuple[bool, str]:
         seconds, rolling = Path(td) / "c.run", Path(td) / "d.run"
         scoped.write_text("tests/entities.py\n")
         stress.write_text("tests/entities.py\ntests/stress.py\n")
-        seconds.write_text("tests/structure.py\n")
+        seconds.write_text("tests/open_meteo.py\n")
         rolling.write_text("tests/rolling.py\n")
         need = [_gate_lock.needs_lease(s)
                 for s in ("", str(stress), str(scoped), str(seconds), str(rolling))]
@@ -22061,6 +22072,7 @@ R.check(
     and set(_nightly.A4_INSIDE)
     == {
         "a4:bridged",
+        "a4:ended_refused",
         "a4:failed",
         "a4:unavailable",
         "a4:buttons",
@@ -22084,19 +22096,86 @@ R.check(
     and "send_response(401)" not in _a4_serve_src,
     "A4 must go through the Tibber counterparty (E57), not the FakeCoordinator poke",
 )
-# The price source is exhausted at the counterparty (a 200 with an ended curve,
-# which pull_prices accepts), never by writing the coordinator's prices.
+# The published prices run out on the clock while the source is broken, never by
+# writing the coordinator's prices. An ended curve is served too, and refused.
 _a4_end_src = _inspect.getsource(_nightly.end_price_curve)
 R.check(
-    "A4 exhausts the published prices at the counterparty, not the coordinator",
+    "A4 lets the published prices run out in an outage, not in the coordinator",
     "end_price_curve(True)" in _a4_walk_src
     and "end_price_curve(False)" in _a4_walk_src
+    and "clock_ahead(_ENDED_CURVE_AGE)" in _a4_walk_src
     and "_prices" not in _a4_walk_src
     and "_PRICE_CURVE_ENDED" in _a4_end_src
     and "_PRICE_CURVE_ENDED" in _a4_serve_src
     and "_ENDED_CURVE_AGE" in _a4_serve_src
     and _nightly._ENDED_CURVE_AGE >= _nightly.timedelta(days=1),
-    "A4 phase 2 must reach UpdateFailed through the fake Tibber's ended curve",
+    "A4 must reach UpdateFailed through an outage longer than the published curve",
+)
+
+
+R.check(
+    "the nightly driver loads no unittest, which would leave out Home Assistant's blocking-call checks",
+    not re.search(r"^\s*(import|from) unittest", _inspect.getsource(_nightly), re.M),
+    "tests/nightly_ha.py must not import unittest: log:blocking_positive_control goes blind",
+)
+
+
+def _nightly_a4_outage(endless: bool = False) -> dict:
+    """``_async_check_a4``'s verdicts over the real price fetch of a real coordinator.
+
+    The fake Tibber's answer is parsed as production parses it, a broken source
+    is a failed pull, and an entity is published while the last update
+    succeeded, as ``CoordinatorEntity.available`` reads it. ``endless`` leaves
+    the bridge up whatever the clock says: the defect a4 exists to catch.
+    """
+    from heatpump_optimizer import price_model as _pm
+
+    hass = FakeHass()
+    hass.async_block_till_done = lambda wait_background_tasks=False: asyncio.sleep(0)
+    real = HeatPumpOptimizerCoordinator(hass, FakeEntry(data={}))
+    if endless:
+        real._known_prices_for = lambda starts: [1.0] * len(starts)
+
+    async def _pull(*args, **kwargs):
+        if _nightly._PRICE_SOURCE_BROKEN:
+            return "fail", _pm.PriceFailure("Tibber API error: 500", "http_status", 500)
+        age = _nightly._ENDED_CURVE_AGE if _nightly._PRICE_CURVE_ENDED else _nightly.timedelta(0)
+        body = _nightly._tibber_body(_nightly.datetime.now().astimezone() - age)
+        return "ok", _pm.prices_from_tibber_payload(json.loads(body), "SEK")
+
+    async def _refresh():
+        try:
+            await real._fetch_tibber_prices()
+            walk.last_update_success = True
+        except coordinator_module.UpdateFailed:
+            walk.last_update_success = False
+
+    walk = _types.SimpleNamespace(last_update_success=True, async_refresh=_refresh)
+    checks = _nightly.Checks()
+    with _hs_mock.patch.object(coordinator_module, "pull_prices", _pull), \
+            _hs_mock.patch.object(coordinator_module, "async_get_clientsession", lambda hass: None), \
+            _hs_mock.patch.object(_nightly, "_a4_issue_raised", lambda hass, key: any(i[1] == key for i in hass.issues)), \
+            _hs_mock.patch.object(_nightly, "_a4_records", lambda hass, entry: [
+                {"entity_id": e, "state": "1" if walk.last_update_success else "unavailable"} for e in ("sensor.a", "button.b")]), \
+            _hs_mock.patch.object(sys, "stdout", _io.StringIO()):
+        asyncio.run(_refresh())
+        asyncio.run(_nightly._async_check_a4(checks, hass, _types.SimpleNamespace(runtime_data=walk, entry_id="e")))
+    return {name: verdict[0] for name, verdict in checks.results.items()}
+
+
+# #4918: a4 went past the bridge on an ended curve, which the fetch refuses since
+# #4489, so the nightly lane alone saw it. Its walk runs here on the real fetch.
+_a4_real, _a4_endless = _nightly_a4_outage(), _nightly_a4_outage(endless=True)
+R.check(
+    "a price outage longer than the last good prices fails the update and takes every entity down; a broken or ended answer before that takes none",
+    _a4_real == dict.fromkeys(_nightly.A4_INSIDE, True),
+    repr(_a4_real),
+)
+R.check(
+    "null control: with a bridge that never ends the same walk is red on the update, the entities and the buttons",
+    {name for name, ok in _a4_endless.items() if not ok}
+    == {"a4:failed", "a4:unavailable", "a4:buttons", "a4:no_stale"},
+    repr(_a4_endless),
 )
 _a4_bridge_before = [
     {"entity_id": "sensor.a", "state": "1"},
@@ -31145,8 +31224,8 @@ _ux7_entry.runtime_data.data = {
         *DATA["problem_messages"], f"{_UX7_PERSON}: unavailable",
         f"{_UX7_TRACKER}: unavailable",
     ],
+    "horizon": horizon(space=[dict(_UX7_STEP) for _ in range(4)]),
     "space_plan": {
-        "forecast": [dict(_UX7_STEP) for _ in range(4)],
         "slots": [{"start": "2026-02-01T10:00:00+01:00", "kwh": 1.5}],
         "total_energy_kwh": 6.2,
         "total_cost": 8.4,
@@ -31381,10 +31460,10 @@ R.section("#284 singular schedule and plan states")
 _dhw_one = sensor.DHWScheduleSensor(
     FakeCoordinator(
         {
-            "dhw_schedule": [
+            "horizon": horizon(dhw_schedule=[
                 {"dhw_power": 1.0},
                 {"dhw_power": 0.0},
-            ],
+            ]),
             "dhw_plan": {"slots": [{"start": "t0"}]},
         }
     ),
@@ -31398,11 +31477,11 @@ R.check(
 _dhw_two = sensor.DHWScheduleSensor(
     FakeCoordinator(
         {
-            "dhw_schedule": [
+            "horizon": horizon(dhw_schedule=[
                 {"dhw_power": 1.0},
                 {"dhw_power": 0.0},
                 {"dhw_power": 1.0},
-            ],
+            ]),
             "dhw_plan": {"slots": [{"start": "t0"}, {"start": "t2"}]},
         }
     ),
@@ -31456,12 +31535,12 @@ R.check(
 # reads the plan's own slot list, so the two cannot diverge. Null control:
 # the #284 checks above, whose single-step periods agree at both countings.
 _multi_run_payload = {
-    "dhw_schedule": [
+    "horizon": horizon(dhw_schedule=[
         {"dhw_power": 2.0},
         {"dhw_power": 1.5},
         {"dhw_power": 0.0},
         {"dhw_power": 1.0},
-    ],
+    ]),
     # What the coordinator itself builds for this schedule: a three-step
     # run collapses to one slot, the trailing step is a second
     # (plan_slots.plan_slots, merged on thermal_model.channel_heating_steps).
@@ -31484,7 +31563,7 @@ R.check(
     "and a schedule with no plan dict has no period count: unknown, not a "
     "count from raw draws (#1644, D8-s1-01)",
     sensor.DHWScheduleSensor(
-        FakeCoordinator({"dhw_schedule": [{"dhw_power": 2.0}, {"dhw_power": 1.5}]}),
+        FakeCoordinator({"horizon": horizon(dhw_schedule=[{"dhw_power": 2.0}, {"dhw_power": 1.5}])}),
         ENTRY,
     ).native_value
     is None,
@@ -32674,9 +32753,9 @@ R.section("#558 D6 numeric schedule companion")
 # is that the shipped value did not move.
 _SHIPPED_SCHEDULE_STATES = (
     (None, "no schedule"),
-    ({"schedule": []}, "no schedule"),
-    ({"schedule": [{"hour": 0}]}, "1 steps"),
-    ({"schedule": [{"hour": _h} for _h in range(24)]}, "24 steps"),
+    ({"horizon": horizon(schedule=[])}, "no schedule"),
+    ({"horizon": horizon(schedule=[{"time": 0}])}, "1 steps"),
+    ({"horizon": horizon(schedule=[{"time": _h} for _h in range(24)])}, "24 steps"),
 )
 _shipped_moved = []
 for _data, _want in _SHIPPED_SCHEDULE_STATES:
@@ -32693,16 +32772,16 @@ R.check(
 R.check(
     "including the ungrammatical '1 steps', which is shipped and so is frozen",
     sensor.ScheduleSensor(
-        FakeCoordinator({"schedule": [{"hour": 0}]}), ENTRY
+        FakeCoordinator({"horizon": horizon(schedule=[{"time": 0}])}), ENTRY
     ).native_value
     == "1 steps",
 )
 
 _steps_cases = (
     (None, None),
-    ({"schedule": []}, 0),
-    ({"schedule": [{"hour": 0}]}, 1),
-    ({"schedule": [{"hour": _h} for _h in range(24)]}, 24),
+    ({"horizon": horizon(schedule=[])}, 0),
+    ({"horizon": horizon(schedule=[{"time": 0}])}, 1),
+    ({"horizon": horizon(schedule=[{"time": _h} for _h in range(24)])}, 24),
 )
 _steps_wrong = []
 for _data, _want in _steps_cases:
@@ -32721,25 +32800,25 @@ R.check(
     "and separates no-data from an empty schedule, which the sentence cannot",
     sensor.ScheduleStepsSensor(FakeCoordinator(None), ENTRY).native_value is None
     and sensor.ScheduleStepsSensor(
-        FakeCoordinator({"schedule": []}), ENTRY
+        FakeCoordinator({"horizon": horizon(schedule=[])}), ENTRY
     ).native_value
     == 0
     and sensor.ScheduleSensor(FakeCoordinator(None), ENTRY).native_value
     == sensor.ScheduleSensor(
-        FakeCoordinator({"schedule": []}), ENTRY
+        FakeCoordinator({"horizon": horizon(schedule=[])}), ENTRY
     ).native_value,
 )
 
 # Both read the same coordinator key, so they cannot drift apart into two
 # answers about one schedule.
 _steps_entity = sensor.ScheduleStepsSensor(
-    FakeCoordinator({"schedule": [{"hour": _h} for _h in range(7)]}), ENTRY
+    FakeCoordinator({"horizon": horizon(schedule=[{"time": _h} for _h in range(7)])}), ENTRY
 )
 R.check(
     "the two sensors describe the same schedule",
     f"{_steps_entity.native_value} steps"
     == sensor.ScheduleSensor(
-        FakeCoordinator({"schedule": [{"hour": _h} for _h in range(7)]}), ENTRY
+        FakeCoordinator({"horizon": horizon(schedule=[{"time": _h} for _h in range(7)])}), ENTRY
     ).native_value,
 )
 # A count that is nearly always the horizon would write one identical
@@ -40287,6 +40366,7 @@ def _ruleset_reader_fixture():
             stub.write_text(
                 '#!/bin/bash\ncase "$*" in\n'
                 '  */rules/branches/main) cat "$STUB_DIR/branch.json" ;;\n'
+                '  */rulesets|*/rulesets\\?*) echo \'[{"id": 1}]\' ;;\n'
                 '  */rulesets/*) cat "$STUB_DIR/ruleset.json" ;;\n'
                 '  *) echo "stub gh: unhandled $*" >&2; exit 9 ;;\nesac\n')
             stub.chmod(0o755)
@@ -41356,6 +41436,17 @@ R.check(
     and not hasattr(_mut, "NON_VIOLATION_EXITS"),
     "rc 2 with no failing check reads the same from every driver; a FAIL "
     "line beside it is a kill whatever the status",
+)
+
+# P808: the structure ratchet's rules for a row main never recorded, driven
+# through throwaway repositories. They run here and not in structure.py's own
+# self-check, which must count in a tree that lacks throwaway_git.py.
+_ROW_RULES = _s5_structure.unsettled_row_self_check()
+_ROW_BROKEN = [_name for _name, _ok in _ROW_RULES if not _ok]
+R.check(
+    "the structure ratchet's unsettled-row rules hold in real repositories",
+    bool(_ROW_RULES) and not _ROW_BROKEN,
+    f"{len(_ROW_RULES)} rules driven, {len(_ROW_BROKEN)} broken: {_ROW_BROKEN}",
 )
 
 # The ratchet-finite class (#1583's review). Python's json reads NaN,
@@ -49488,7 +49579,7 @@ _R10_LOG_ALLOWED_BY_REASON = {
     "rollback per alarm, a malformed month closed so it is not retried)": {
         # One line per learner reset, on a load or a restore whose stored
         # anchors the coordinator hands in; the anchors it then saves gate the next.
-        ("fabric_learning.py", "reanchor_learned"): 2,
+        ("fabric_learning.py", "reanchor_zones"): 2,
         # One line per learner dropped at a load or a restore whose sensor was
         # swapped; the ids the next save writes gate the next.
         ("fabric_learning.py", "without_swapped"): 1, ("dhw_learning.py", "_other_tank"): 1,
@@ -49530,7 +49621,7 @@ _R10_LOG_ALLOWED_BY_REASON = {
         ("store.py", "_scrubbed"): 2, ("room_record.py", "_load"): 1,
         # #4496: one line per factory reset asked for over an unread store.
         ("store.py", "async_read_landed"): 1,
-        ("store.py", "_surface_version"): 1, ("tariff.py", "from_dict"): 1,
+        ("tariff.py", "from_dict"): 1,
         # R11-OWNER-FLOW-METER-HEAT-P2: an options-flow save's pump-probe warning.
         ("flow_meter.py", "house_meter_page"): 1,
         ("thermal_model.py", "from_config"): 1, ("grid_fee.py", "from_config"): 1,
@@ -51706,6 +51797,7 @@ _R11_CL_REGISTRY = {
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._learner_snapshot_payloads'): ('non_parameter', 'snapshot serializer/reader; learns no parameter'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._learning_frozen'): ('non_parameter', 'freeze gate helper; reads learning_freeze rules and updates no parameter'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._learning_view'): ('non_parameter', 'diagnostic learning summary view; learns no parameter'),
+    ('coordinator.py', 'HeatPumpOptimizerCoordinator._load_scalar_learners'): ('no_fold', _R11_CL_WHY["restore"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._load_t4b_learners'): ('no_fold', _R11_CL_WHY["restore"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._maybe_refresh_price_tile'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._maybe_run_fuse_advisor'): ('non_parameter', _R11_CL_WHY["orch"]),
@@ -51715,7 +51807,7 @@ _R11_CL_REGISTRY = {
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._power_headroom'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._pv_forecast'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._pv_surplus_series'): ('non_parameter', _R11_CL_WHY["orch"]),
-    ('coordinator.py', 'HeatPumpOptimizerCoordinator._reanchor_house_heat_loss_scale'): ('no_fold', 're-expresses the stored scale against the configured nameplate; folds no interval'),
+    ('coordinator.py', '_reanchor_heat_loss'): ('no_fold', 're-expresses the stored scale against the configured nameplate; folds no interval'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._record_accuracy'): ('guarded', ('_accuracy_freeze_allows_sample(indoor_frozen, unplanned)', 'pairs_interval', 'power_frozen in'), 'features_model.py', 'R11-N-CONFOUNDED-LEARNER'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._run_system_identification'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._settle_defrost'): ('guarded', ('unplanned_charge=unplanned', 'in_frost_band', '_cop_fold_blocked'), 'features_model.py', 'R11-N-CONFOUNDED-LEARNER'),
@@ -51757,10 +51849,11 @@ _R11_CL_REGISTRY = {
     ('coordinator.py', '_replay_gate'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', '_settle_interval_diag'): ('routed', (('heat_energy.py', 'HeatEnergyMeter.booked_dhw_share'),), 'books space power at the meter share booked_dhw_share leaves, none on an unplanned charge'),
     ('coordinator.py', '_space_evidence'): ('routed', (('heat_energy.py', 'HeatEnergyMeter.unplanned_charge'),), "the freeze evidence is the meter's unplanned-charge verdict"),
+    ('coordinator.py', '_space_interval'): ('routed', (('heat_energy.py', 'HeatEnergyMeter.slab_space_split'),), "the interval's draw is the meter's slab split of the commanded power; None without a usable reading, unless planned: then the commanded draw, for the slab carry alone, never a learner"),
     ('coordinator.py', 'async_adopt_heat_loss_refit'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'async_factory_reset'): ('no_fold', 'resets the learners; folds no interval'),
     ('coordinator.py', 'async_factory_reset.voided'): ('no_fold', 'stores the undo point, then resets the learners; folds no interval'),
-    ('coordinator.py', 'learner_progress_view'): ('non_parameter', 'read-only sensor progress view; learns no parameter'),
+    ('learner_progress.py', 'learner_progress_view'): ('non_parameter', 'read-only sensor progress view; learns no parameter'),
     ('curve_learning.py', 'CurveLearner._step_down'): ('learner', _R11_CL_WHY["learn"]),
     ('curve_learning.py', 'CurveLearner.from_dict'): ('no_fold', _R11_CL_WHY["restore"]),
     ('curve_learning.py', 'CurveLearner.observe'): ('learner', _R11_CL_WHY["learn"]),
@@ -51938,6 +52031,7 @@ _R11_CL_REGISTRY = {
     ('sysid.py', 'SystemIdentification.step'): ('non_parameter', _R11_CL_WHY["sysid"]),
     ('tariff.py', 'PeakTracker._keep_ranked'): ('non_parameter', _R11_CL_WHY["ledger"]),
     ('tariff.py', 'PeakTracker.observe'): ('non_parameter', 'billing peak-power tariff tracker; learns no physical parameter'),
+    ('zone_learning.py', 'GroupWatch.observe'): ('non_parameter', "keeps one cycle's thermometer readings and calls for the interval that ends later; fold_splits judges them"),
     ('zone_learning.py', 'fold_splits'): ('guarded', ('np.isfinite(residual)', 'loss_residual_rejected'), 'features_model.py', 'fold_splits'),
     ('thermal_model.py', 'learner_newton_step'): ('guarded', ('base_u <= 1e-06', 'np.isfinite(target)'), 'features.py', 'learner_newton_step'),
     ('thermal_model.py', 'learner_room_unread'): ('non_parameter', 'room-sensor availability predicate upstream of learners'),

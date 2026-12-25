@@ -1238,7 +1238,7 @@
             "data_description": {
               "dhw_wood_coil_enabled": "Käyttövesivaraajan kylmävesisisääntulo kulkee puuvaraajan kierukan läpi, joten täyttövesi saapuu esilämmitettynä, kun varaaja on kuuma. Tulee voimaan vain, kun puuvaraaja mallinnetaan omana varastonaan.",
               "external_heat_decay_minutes": "Kuinka kauan havaitun ulkoisen lämmön oletetaan jatkavan vaikutustaan todisteiden hälvettyä. Pidempi aika pidättelee suunnitelmaa pidempään tulen palettua loppuun.",
-              "external_heat_detection_enabled": "Havaitsee varaajien lämpenemisen, kun lämpöpumppu ei käy. Sen aikana suunniteltu sähköinen lämmin vesi pidätetään — maksaminen veden lämmityksestä, jota jo lämmitetään ilmaiseksi, on kallein mahdollinen virhe.",
+              "external_heat_detection_enabled": "Havaitsee varaajien lämpenemisen, kun tehomittari tai taajuusanturi osoittaa, ettei lämpöpumppu käy, tai kun ne lämpenevät nopeammin kuin lämpöpumppu pystyisi lämmittämään. Sen aikana suunniteltu sähköinen lämmin vesi pidätetään — maksaminen veden lämmityksestä, jota jo lämmitetään ilmaiseksi, on kallein mahdollinen virhe.",
               "external_heat_entity": "Jos sinulla on savukaasutermostaatti tai kamiinan kytkin, käytä sitä. Siihen luotetaan automaattista tunnistusta enemmän molempiin suuntiin — se voi kertoa tulen palavan ja se voi kertoa, ettei se pala. Kytkimeen tai apukytkimeen luotetaan, kunnes muutat sitä. Lämpötilaa ilmoittavaan savukaasuanturiin luotetaan tunnin viimeisestä ilmoituksesta: tyhjään paristoon jumittunut kuumaa lukeva anturi pidättäisi muuten lämmitystä loputtomiin.",
               "external_heat_min_rise": "Nosta tätä, jos normaali toiminta laukaisee sen. Tulen ohittaminen maksaa yhden tarpeettoman lämmityskierron; sen virheellinen olettaminen voi jättää sinut ilman lämmintä vettä.",
               "valve_outlet_temp_entity": "Puun ja lämpöpumpun veden sekoittavasta venttiilistä poistuvan sekoitetun virran lämpötila. Varaajien anturien kanssa se kertoo suunnitelmalle, kuinka suuren osan lämmityksestä tuli juuri nyt kattaa, jolloin sähkölämpö voi vetäytyä sen verran kaikki tai ei mitään -periaatteen sijaan. Ilman kahden varaajan mallia sekoituksen lämpöpumppupuoli luetaan puskurivaraajan lämpötila-anturista: jos sitä ei ole asetettu, tuli ei saa hyvitystä, ellei yhdistelmävaraajan käyttövesianturi anna lukemaa.",
@@ -3514,7 +3514,7 @@
         },
         "silent_mode_power_fraction": {
           "name": "Äänettömän tilan tehon osuus",
-          "description": "Osuus tyyppikilven sähkötehosta, jolla lämpöpumppu käy äänettömän jakson sisällä, 0,6–1,0 (pienempi arvo nostetaan arvoon 0,6); mitattu äänettömän tilan katto, jos pumppu tarjoaa sellaisen, korvaa tämän. 1,0 ei rajoita mitään."
+          "description": "Osuus tyyppikilven sähkötehosta, jolla lämpöpumppu käy äänettömän jakson sisällä, 0,6–1,0 (pienempi arvo hylätään); mitattu äänettömän tilan katto, jos pumppu tarjoaa sellaisen, korvaa tämän. 1,0 ei rajoita mitään."
         },
         "entry_id": {
           "name": "Määrityskohde",
@@ -3600,7 +3600,7 @@
         },
         "silent_mode_power_fraction": {
           "name": "Äänettömän tilan tehon osuus",
-          "description": "Osuus tyyppikilven sähkötehosta, jolla lämpöpumppu käy äänettömän jakson sisällä, 0,6–1,0 (pienempi arvo nostetaan arvoon 0,6); mitattu äänettömän tilan katto, jos pumppu tarjoaa sellaisen, korvaa tämän. 1,0 ei rajoita mitään; jätä kenttä pois hinnoitellaksesi tallennetun osuuden."
+          "description": "Osuus tyyppikilven sähkötehosta, jolla lämpöpumppu käy äänettömän jakson sisällä, 0,6–1,0 (pienempi arvo hylätään); mitattu äänettömän tilan katto, jos pumppu tarjoaa sellaisen, korvaa tämän. 1,0 ei rajoita mitään; jätä kenttä pois hinnoitellaksesi tallennetun osuuden."
         }
       }
     },
@@ -3702,7 +3702,7 @@
         },
         "silent_mode_power_fraction": {
           "name": "Äänettömän tilan tehon osuus",
-          "description": "Osuus tyyppikilven sähkötehosta, jolla lämpöpumppu käy äänettömän jakson sisällä, 0,6–1,0 (pienempi arvo nostetaan arvoon 0,6); mitattu äänettömän tilan katto, jos pumppu tarjoaa sellaisen, korvaa tämän. 1,0 ei rajoita mitään, ja sen lähettäminen korvaa tallennetun pienemmän osuuden; jätä kenttä pois säilyttääksesi tallennetun."
+          "description": "Osuus tyyppikilven sähkötehosta, jolla lämpöpumppu käy äänettömän jakson sisällä, 0,6–1,0 (pienempi arvo hylätään); mitattu äänettömän tilan katto, jos pumppu tarjoaa sellaisen, korvaa tämän. 1,0 ei rajoita mitään, ja sen lähettäminen korvaa tallennetun pienemmän osuuden; jätä kenttä pois säilyttääksesi tallennetun."
         },
         "dhw_setpoint": {
           "name": "Lämpimän veden asetusarvo",

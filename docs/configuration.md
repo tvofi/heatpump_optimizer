@@ -1068,8 +1068,11 @@ writes, at every 15-minute plan step:
 - **Turning it off restores your space set-point.** Before its first write
   to the space-heating set-point entity, the optimizer reads the value there
   and keeps it, across restarts too. Turning **Optimizer active** off, and
-  every unload (a reload after an options change, a disable, Home Assistant
-  stopping), writes that value back. A value you set on the pump while the
+  every unload (a reload after an options change, or a disable), writes that
+  value back. Home Assistant stopping or restarting writes nothing: the pump
+  keeps the last values it was sent, and your own value is kept for the next
+  time you turn the optimizer off or it unloads. Before a long planned stop,
+  turn **Optimizer active** off first. A value you set on the pump while the
   optimizer is on becomes the one restored, though the optimizer still writes
   over it until you turn it off (outside the entity's own minimum and
   maximum, the nearest value it takes); a value set while it is off is read again
@@ -1083,13 +1086,16 @@ writes, at every 15-minute plan step:
 - **Turning it off hands the rest back too.** Turning **Optimizer active** off,
   and every unload, sets the pump's mode back to heating both circuits and the
   hot-water set-point back to the one you configured, switches the heat pump's
-  power switch and the circulation pumps back on, and writes the compressor
-  frequency and the mixing-valve target back to what they read before the
-  optimizer's first write; one that read nothing then is still written, and is
-  left as the optimizer set it. An unload waits five minutes before it writes
-  the mode and the hot-water set-point back: when the integration is set up
+  power switch back on, and returns the circulation pumps, the pump's own
+  night-mode switch and its night-mode schedule, the compressor frequency and
+  the mixing-valve target to what they read before the optimizer's first write.
+  A frequency or valve target that read nothing then is still written, and is
+  left as the optimizer set it; a circulation pump that reads neither on nor
+  off is not switched at all until it does. Clearing the silent windows hands
+  the night-mode switch and schedule back too. An unload waits five minutes
+  before it writes the mode, the hot-water set-point and the night mode back: when the integration is set up
   again within them (a reload, or the next start when Home Assistant stops
-  inside them), in any mode but Off and with pump duty on control, both stay as the last plan set them until
+  inside them), in any mode but Off and with pump duty on control, they stay as the last plan set them until
   the first new plan takes over, so a reload does not switch the pump to
   heating both circuits for the minutes before that plan. Removing or disabling
   the integration writes them back at once, and so does a setup in observe or
@@ -1306,7 +1312,7 @@ catalog below keys off.
 | Wood tank volume | 500 L | 50–3000, 50 steps | Bounds how much free heat a fire can still deliver. The Quick setup question **Wood buffer tank** answers this with one toggle. |
 | Hot water refilled through the wood tank | off | on/off | The hot water tank's cold inlet passes through a coil in the wood tank, so refill water arrives preheated. Only takes effect when the wood tank is modelled as its own store. |
 | Wood furnace | off, unless a wood tank, coil or flue sensor is already set | on/off | Off hides the wood probes, detection and the four fuel-price fields; stored values are kept. A lone 500 L tank volume does not turn this on. |
-| Detect a wood furnace or other heat source | off | on/off | Watches the hot-water and buffer tanks for warming the heat pump cannot explain: rising while the compressor is off, or faster than the pump could deliver. While a source is believed active, planned electric hot water is held back — paying to heat water already being heated for free is the most expensive mistake available. Two consecutive confirming samples are needed before it acts. |
+| Detect a wood furnace or other heat source | off | on/off | Watches the hot-water and buffer tanks for warming the heat pump cannot explain: rising while the heat pump power meter or the compressor-frequency sensor shows the compressor off, or faster than the pump could deliver. With neither sensor, only the second counts, because the heat pump may be running on its own. While a source is believed active, planned electric hot water is held back — paying to heat water already being heated for free is the most expensive mistake available. Two consecutive confirming samples are needed before it acts. |
 | Stove or flue sensor (optional) | none | a `sensor`, `binary_sensor`, `switch` or `input_boolean` | A flue thermostat or stove switch you already have. Trusted over the automatic detection in both directions — it can say a fire is lit, and it can say one is not. A switch stays trusted until you change it; a temperature probe is trusted for an hour after its last report, so one stuck reading hot on a flat battery cannot hold heating back forever. A number is read by its unit: a temperature means a fire above 30 °C; a power sensor (W or kW) means one above 100 W, so a boiler's standby draw reads off; a number with no unit reads 1 as on and is otherwise taken as a flue temperature, so a power sensor must carry its unit. |
 | Temperature rise that counts as evidence | 1.5 °C/h | 0.5–10, 0.1 steps | The tank-warming rate above which something is judged to be heating the tank. Below it, sensor quantisation and thermosiphon drift dominate. Raise it if normal operation triggers detection. |
 | How long to keep assuming it after it stops | 90 min | 15–360, 15 steps | After the evidence fades, the assumption decays over this window rather than clearing — re-planning a full charge the instant a fire burns down is the wrong move. A sensed wood tank can shorten the window, never extend it. |
@@ -1587,7 +1593,7 @@ Tank size, daily draw, inlet water and the disinfection extras. The
 | Let the anti-legionella cycle pick a cheap day | off | on/off | Allows the cycle to run a day or two early when electricity is unusually cheap. The deadline is still always honoured. |
 | Earliest anti-legionella re-run | 5 days | 1–14 | A floor on how close together cycles may run, however cheap the day. |
 | Pump's disinfection switch | none | `switch` / `input_boolean` | A switch or helper that starts the heat pump's own anti-legionella program. Its state is read on every update and published on the hot water sensor's attributes as `dhw_disinfection_switch`; the attribute is absent while no switch is set. |
-| Disinfection switch mode | observe | observe / control | **Observe** reads the switch and never writes it. **Control** turns it on when the plan's anti-legionella boost starts and off when that boost ends — including when the boost is cut off after 12 hours or disinfection is switched off mid-cycle. It never turns the switch on while the pump's mode makes no hot water, read on the same update rather than from the last plan. It only turns off a switch it turned on itself: a switch that was already on when the cycle began is left alone. **One limit:** if you turn the switch on by hand while a cycle the optimizer started is running, it is turned off when that cycle ends, because the two cannot be told apart. What the optimizer turned on is remembered across restarts and turned off again from the switch's real state — after a restart or reload mid-cycle, after switching this setting to observe, to another switch or to none, and when the integration is unloaded (a switch whose unload OFF the switch itself read back as off is forgotten, so a program you start while the integration is unloaded is left alone; one whose OFF failed is remembered and turned off at the next start). OFF is re-sent on each update while that switch still reads on. A switch it turned on that cannot be read for half an hour after being renamed, removed or replaced here is given up with a repair notice saying it may still be on. Every write waits for Home Assistant to finish the service call, for at most 10 seconds, and counts only when the switch reads back the state it was asked for; a switch with no state at all is never written to, and its record is kept. A write that fails, times out or does not read back raises a repair notice, is retried on the next update, and the notice clears on the first write that goes through. Control without a switch is refused when you save. |
+| Disinfection switch mode | observe | observe / control | **Observe** reads the switch and never writes it. **Control** turns it on when the plan's anti-legionella boost starts and off when that boost ends — including when the boost is cut off after 12 hours or disinfection is switched off mid-cycle. It never turns the switch on while the pump's mode makes no hot water, read on the same update rather than from the last plan. It only turns off a switch it turned on itself: a switch that was already on when the cycle began is left alone. **One limit:** if you turn the switch on by hand while a cycle the optimizer started is running, it is turned off when that cycle ends, because the two cannot be told apart. What the optimizer turned on is remembered across restarts and turned off again from the switch's real state — after a restart or reload mid-cycle, after switching this setting to observe, to another switch or to none, and when the integration is unloaded (a switch whose unload OFF the switch itself read back as off is forgotten, so a program you start while the integration is unloaded is left alone; one whose OFF failed is remembered and turned off at the next start). OFF is re-sent on each update while that switch still reads on. A switch it turned on that cannot be read for half an hour after being renamed, removed or replaced here is given up with a repair notice saying it may still be on. Once that switch reads on or off again the notice clears, and if it reads on, the optimizer turns it off. Every write waits for Home Assistant to finish the service call, for at most 10 seconds, and counts only when the switch reads back the state it was asked for; a switch with no state at all is never written to, and its record is kept. A write that fails, times out or does not read back raises a repair notice, is retried on the next update, and the notice clears on the first write that goes through. Control without a switch is refused when you save. |
 | Shower flow rate | 8.0 L/min | 4–20, 0.5 steps | Only used to translate the tank's contents into shower minutes on the DHW Mixed Water sensor (`sensor.heat_pump_optimizer_dhw_mixed_water`). |
 
 ### Hot water circulation
@@ -1965,36 +1971,34 @@ than physics: they are stored and take effect on the next solve. Naming them
 or `dhw_windows` is refused where an off window, given or stored, would overlap
 a hot-water window, the same rule `apply_schedule`, `simulate_plan` and the
 **Hot water** options page apply. An entry without hot water has no such window. The ranges below are the
-physics bounds rather than the UI's convenience sliders, so several are wider
-than the options pages allow — an automation calling with a zero thermal mass
-would otherwise divide by zero inside the model:
+ones the options pages offer, and a value outside its range is refused:
 
-- **House and slab:** `house_thermal_mass` and `slab_thermal_mass` (each
-  0.1–200), `house_heat_loss_coefficient` (0.01–10), `slab_heat_transfer`
-  (0.01–50).
-- **Heat pump:** `heat_pump_cop_nominal` (1.0–8.0).
+- **House and slab:** `house_thermal_mass` and `slab_thermal_mass` (0.5–80 and
+  0.1–60), `house_heat_loss_coefficient` (0.01–1), `slab_heat_transfer`
+  (0.02–5).
+- **Heat pump:** `heat_pump_cop_nominal` (1.5–6).
 - **Two zones:** `upper_floor_thermal_mass`, `lower_floor_thermal_mass`
-  (0.1–200), `inter_zone_heat_transfer` (0.01–50), `radiator_power_fraction`
+  (0.25–60), `inter_zone_heat_transfer` (0.01–3), `radiator_power_fraction`
   (0–1).
-- **Solar:** `window_area` (0.01–500), `solar_heat_gain_coefficient` (0–1).
-- **Hot water:** `dhw_tank_volume` (0.01–2000), `dhw_setpoint` (30–75),
-  `dhw_min_temperature` (10–70), `dhw_daily_consumption` (0.01–2000),
-  `dhw_cooling_rate` (0.01–5), `buffer_cooling_rate` (0.01–50),
-  `dhw_schedule_enabled`, `dhw_windows`, `dhw_idle_min_temperature` (5–60),
+- **Solar:** `window_area` (0.01–50), `solar_heat_gain_coefficient` (0.1–1).
+- **Hot water:** `dhw_tank_volume` (50–1500), `dhw_setpoint` (40–65),
+  `dhw_min_temperature` (35–55), `dhw_daily_consumption` (50–1500),
+  `dhw_cooling_rate` (0.05–3), `buffer_cooling_rate` (0.01–50),
+  `dhw_schedule_enabled`, `dhw_windows`, `dhw_idle_min_temperature` (10–55),
   `dhw_legionella_enabled`, `dhw_legionella_temperature` (55–70),
-  `dhw_legionella_interval_days` (0.01–60).
-- **Weather:** `wind_sensitivity_factor` (0–1),
-  `rain_heat_loss_multiplier` (1–2).
-- **Heat curve:** `ecl110_pid_time_constant_hours` (0.01–24),
+  `dhw_legionella_interval_days` (1–30).
+- **Weather:** `wind_sensitivity_factor` (0–0.5),
+  `rain_heat_loss_multiplier` (1–1.5).
+- **Heat curve:** `ecl110_pid_time_constant_hours` (0.25–6),
   `ecl110_displace_min` (−30–0), `ecl110_displace_max` (0–30).
 
 **`simulate_plan`** prices a hypothetical comfort choice against the current
 forecast without disturbing operation, and returns the answer directly. Fields,
 all optional: `target_temp`, `min_temp`, `max_temp`, `comfort_weight`,
 `comfort_temp_day`, `comfort_temp_night`, `dhw_setpoint`,
-`dhw_min_temperature`, `day_start_hour` (0–23), `day_end_hour` (0–24),
+`dhw_min_temperature`, `day_start_hour` (0–23), `day_end_hour` (1–24),
 `dhw_windows`, `quiet_silent_windows`, `quiet_off_windows`,
-`silent_mode_power_fraction` (0–1), `wood_type`, `wood_packing`,
+`silent_mode_power_fraction` (0.6–1), `wood_type`, `wood_packing`,
 `wood_price_sek_m3`, `wood_furnace_efficiency`, `wood_slots`. An empty
 `dhw_windows` string is meaningful: it simulates having
 no guaranteed hot water periods at all. The underlying solve is rate-limited,

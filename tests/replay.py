@@ -3695,7 +3695,9 @@ def run_fixture(path: Path, step_minutes: int | None, inject: str | None = None)
 
 def away_observation(data: dict, t: datetime) -> dict:
     """One cycle's away view and the space heating its plan buys."""
-    schedule = data.get("schedule") or []
+    from heatpump_optimizer import plan_rows  # the tree under replay's own
+
+    schedule = plan_rows.schedule_rows(plan_rows.horizon_of(data))
     step_h = 0.25
     if len(schedule) > 1:
         step_h = (_ts(schedule[1]["time"]) - _ts(schedule[0]["time"])).total_seconds() / 3600
@@ -3714,7 +3716,9 @@ def _plan_step(data: dict, t: datetime) -> tuple[float, float] | None:
     """(space, DHW) kW of the plan's step covering ``t``: space from the
     current action, DHW from the plan's own DHW forecast -- not the action's
     ``dhw_power``, which is what the published power reads."""
-    forecast = ((data.get("dhw_plan") or {}).get("forecast")) or []
+    from heatpump_optimizer import plan_rows  # the tree under replay's own
+
+    forecast = plan_rows.dhw_forecast(plan_rows.horizon_of(data))
     dhw = 0.0
     for row in forecast:
         start = _ts(row.get("t"))
@@ -3859,8 +3863,8 @@ KERNEL_ARMS = {"base": (_SYNTHETIC, 3.0), "fallback": (_SYNTHETIC, 3.0),
 
 def kernel_routes(arm: str, fixture: str, hours: float) -> dict:
     """Kernel calls per route over ``hours`` of ``fixture``'s day, in this process."""
-    import threading
     from collections import Counter
+    from contextvars import ContextVar
 
     import harness
     from heatpump_optimizer import coordinator as cm
@@ -3868,7 +3872,20 @@ def kernel_routes(arm: str, fixture: str, hours: float) -> dict:
     from heatpump_optimizer import sysid
     from heatpump_optimizer import thermal_model as tm
 
-    tl = threading.local()
+    flags: ContextVar[dict] = ContextVar("flags", default={})
+
+    class _Flags:
+        """The route's flags, by context: a thread the solver starts takes its starter's (``lockstep``)."""
+        def __getattr__(self, name):
+            try:
+                return flags.get()[name]
+            except KeyError:
+                raise AttributeError(name) from None
+
+        def __setattr__(self, name, value):
+            flags.set({**flags.get(), name: value})
+
+    tl = _Flags()
     counts: Counter = Counter()
     sites: Counter = Counter()
     worker_sites: Counter = Counter()

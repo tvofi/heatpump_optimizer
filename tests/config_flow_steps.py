@@ -5149,6 +5149,37 @@ async def residual_statement_branches():
         f"mode={entry.options.get(const.CONF_GRID_FEE_MODE)!r}",
     )
 
+    # D17-s1-01: the catalog writes when the product changes, never when the
+    # page is saved again with the product already in force.
+    edits = {
+        const.CONF_GRID_FEE_RULES: "06:00-08:00 = 0.5",
+        const.CONF_GRID_FEE_MODE: config_flow.grid_fee.MODE_ENTITY,
+        const.CONF_PEAK_TARIFF_PRICE: 33.0,
+        const.CONF_PEAK_TARIFF_HOURS: "07:00-20:00",
+    }
+    products = list(config_flow.grid_fee.SWEDEN_CATALOG)
+    resaves = [(p, p) for p in products] + [(p, "none") for p in products]
+    changes = [(was, p) for p in products for was in (None, "none", "retired_dso_2020", *products) if was != p]
+    for name, pairs, kept in (
+        ("a page saved again with the product in force, or with none, keeps the user's edits", resaves, True),
+        ("a newly chosen DSO product writes over the earlier edits", changes, False),
+    ):
+        wrong = []
+        for was, now in pairs:
+            stored = {**edits, const.CONF_GRID_FEE_ENTITY: "sensor.fee"}
+            if was is not None:
+                stored[const.CONF_DSO_PRODUCT] = was
+            flow, entry, hass = fresh_options(stored)
+            hass.states.set("sensor.fee", FakeState("0.2"))
+            page = {k: v for k, v in stored.items() if k.startswith("grid_fee")}
+            # A refused submit first: it must not make the new product the one in force.
+            refused = await submit(flow, "grid_fees", {**page, const.CONF_GRID_FEE_RULES: "bad", const.CONF_DSO_PRODUCT: now})
+            result = await submit(flow, "grid_fees", {**page, const.CONF_DSO_PRODUCT: now})
+            same = [k for k, v in edits.items() if entry.options.get(k) == v]
+            if not refused.get("errors") or not shows_menu(result, "menu_grid") or len(same) != (len(edits) if kept else 0):
+                wrong.append((was, now, same, result.get("errors")))
+        check("opt_grid_fees", "happy", name, pairs and not wrong, f"{wrong!r}")
+
 
 # ---------------------------------------------------------------------------
 # #304: the pages re-rendered over configuration that is already stored.
@@ -10294,16 +10325,17 @@ def stored_options_of_the_wrong_type() -> None:
 
     # The measured quiet-window ceiling, off a compressor-frequency reading.
     def states(entity_id):
-        return FakeState("60") if entity_id == "sensor.hz" else None
+        return {"sensor.hz": FakeState("60"), "switch.silent": FakeState("on")}.get(entity_id)
+    silent = {const.CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY: "switch.silent", const.CONF_COMPRESSOR_FREQ_SENSOR: "sensor.hz"}
     for key in (const.CONF_COMPRESSOR_FREQ_MIN_HZ, const.CONF_COMPRESSOR_FREQ_MAX_HZ):
         def ceiling(v, key=key):
             return quiet_windows.measured_ceiling_kw(
-                {key: v, const.CONF_COMPRESSOR_FREQ_SENSOR: "sensor.hz"}, states, 9.0)
+                {key: v, **silent}, states, 9.0)
         same(ceiling, quiet_windows.measured_ceiling_kw(
-            {const.CONF_COMPRESSOR_FREQ_SENSOR: "sensor.hz"}, states, 9.0),
+            silent, states, 9.0),
              f"quiet_windows.measured_ceiling_kw on stored {key}")
     hz = quiet_windows.measured_ceiling_kw(
-        {const.CONF_COMPRESSOR_FREQ_MAX_HZ: 120.0, const.CONF_COMPRESSOR_FREQ_SENSOR: "sensor.hz"},
+        {const.CONF_COMPRESSOR_FREQ_MAX_HZ: 120.0, **silent},
         states, 9.0)
     R.check("R11-LATE-P1-OPTIONS: null -- a well-typed stored max Hz scales the ceiling",
             hz is not None and abs(hz - 4.5) < 1e-9, f"{hz!r}")
@@ -11875,6 +11907,22 @@ async def money_fields_take_the_currency():
                   and (scale > 1) is (currency == "HUF"), f"{config}")
 
 
+async def page_texts_get_their_values():
+    """The gaps in an options page's text: filled by the page's own function, and none for a page without one."""
+    async def opened(page):
+        entry = FakeEntry(data={"tibber_token": "x", "weather_entity": "weather.home"})
+        try:
+            form = await getattr(_options_flow_over(FakeHass(), entry), f"async_step_{page}")()
+        except TypeError as err:
+            return repr(err)
+        return form.get("description_placeholders")
+
+    got = {page: await opened(page) for page in ("hot_water", "building")}
+    R.check("the hot water page's text gets the shortest window from the function the page registers",
+            got["hot_water"] == dict(config_flow._WINDOW_PLACEHOLDERS), repr(got))
+    R.check("null control: a page registered without values opens, and its text gets none", not got["building"], repr(got))
+
+
 async def main() -> int:
     if "--self-check" in sys.argv:
         return await self_check()
@@ -11885,6 +11933,7 @@ async def main() -> int:
     sink.emit = lambda record: None
     logging.getLogger().addHandler(sink)
 
+    await page_texts_get_their_values()
     LEDGER.install_tracker()
     pin_number_selector_convention()
     await token_surfaces_agree()

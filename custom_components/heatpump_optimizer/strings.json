@@ -1238,7 +1238,7 @@
             "data_description": {
               "dhw_wood_coil_enabled": "The hot water tank's cold-water inlet passes through a coil in the wood buffer tank, so refill water arrives preheated when that tank is hot. Only takes effect when the wood tank is modelled as its own store.",
               "external_heat_decay_minutes": "How long detected external heat is assumed to keep contributing after the evidence fades. Longer holds the plan back further after a fire burns down.",
-              "external_heat_detection_enabled": "Spots the tanks warming up when the heat pump is not running. While that is happening, planned electric hot water is held back — paying to heat water that is already being heated for free is the most expensive mistake available.",
+              "external_heat_detection_enabled": "Spots the tanks warming up while a power meter or a frequency sensor shows the heat pump off, or faster than the heat pump could warm them. While that is happening, planned electric hot water is held back — paying to heat water that is already being heated for free is the most expensive mistake available.",
               "external_heat_entity": "If you have a flue thermostat or a stove switch, use it. It is trusted over the automatic detection in both directions — it can say a fire is lit, and it can say one is not. A switch or a helper toggle stays trusted until you change it. A flue probe reporting a temperature is trusted for an hour after it last reported: a probe stuck reading hot on a flat battery would otherwise hold heating back indefinitely.",
               "external_heat_min_rise": "Raise this if normal operation triggers it. Missing a fire costs one unnecessary heating cycle; wrongly assuming one can leave you without hot water.",
               "valve_outlet_temp_entity": "Temperature of the blended flow leaving the valve that mixes wood and heat-pump water. With the tank sensors it tells the plan how much of the heating a fire is covering right now, so electric heat can stand down by that much instead of all-or-nothing. Without the two-tank model the heat-pump side of that mix comes from the buffer tank temperature sensor: if it is not set, a fire earns no credit unless a combi tank's hot water probe reads.",
@@ -3514,7 +3514,7 @@
         },
         "silent_mode_power_fraction": {
           "name": "Silent power fraction",
-          "description": "The fraction of nameplate electrical power the heat pump keeps inside a silent window, 0.6 to 1.0 (a lower value is raised to 0.6); a measured silent-mode ceiling, where the pump exposes one, takes its place. 1.0 caps nothing."
+          "description": "The fraction of nameplate electrical power the heat pump keeps inside a silent window, 0.6 to 1.0 (a lower value is refused); a measured silent-mode ceiling, where the pump exposes one, takes its place. 1.0 caps nothing."
         },
         "entry_id": {
           "name": "Config entry",
@@ -3600,7 +3600,7 @@
         },
         "silent_mode_power_fraction": {
           "name": "Silent power fraction",
-          "description": "The fraction of nameplate electrical power the heat pump keeps inside a silent window, 0.6 to 1.0 (a lower value is raised to 0.6); a measured silent-mode ceiling, where the pump exposes one, takes its place. 1.0 caps nothing; leave the field out to price the stored fraction."
+          "description": "The fraction of nameplate electrical power the heat pump keeps inside a silent window, 0.6 to 1.0 (a lower value is refused); a measured silent-mode ceiling, where the pump exposes one, takes its place. 1.0 caps nothing; leave the field out to price the stored fraction."
         }
       }
     },
@@ -3702,7 +3702,7 @@
         },
         "silent_mode_power_fraction": {
           "name": "Silent power fraction",
-          "description": "The fraction of nameplate electrical power the heat pump keeps inside a silent window, 0.6 to 1.0 (a lower value is raised to 0.6); a measured silent-mode ceiling, where the pump exposes one, takes its place. 1.0 caps nothing, and sending it replaces a stored lower fraction; leave the field out to keep the stored one."
+          "description": "The fraction of nameplate electrical power the heat pump keeps inside a silent window, 0.6 to 1.0 (a lower value is refused); a measured silent-mode ceiling, where the pump exposes one, takes its place. 1.0 caps nothing, and sending it replaces a stored lower fraction; leave the field out to keep the stored one."
         },
         "dhw_setpoint": {
           "name": "Hot water setpoint",

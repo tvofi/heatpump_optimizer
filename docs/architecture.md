@@ -141,7 +141,8 @@ custom_components/heatpump_optimizer/
 │                         #   them, and what a stop at one costs the plan
 ├── runs.py               # What a compressor start is in a plan, which runs of
 │                         #   a relaxed plan ship, and the shortest run and pause
-├── published_plan.py     # The solved half of the payload: the plan's forecasts, slots, totals and schedule rows
+├── published_plan.py     # The solved half of the payload: the plan's horizon, slots and totals
+├── plan_rows.py          # The horizon's steps as the row lists the plan sensors publish
 ├── plan_slots.py         # A channel's step schedule as the heating slots a plan publishes
 ├── slot_drivers.py       # Why each step runs or idles: five signed driver weights,
 │                         #   and the current step's "why now" for the card
@@ -149,6 +150,8 @@ custom_components/heatpump_optimizer/
 ├── dhw_start.py          # The pump's hot-water start condition: which planned charges it starts
 ├── dhw_charges.py        # The plan committed as charges that run at the pump's floor or above
 ├── batchmath.py          # The batched row reduction every batch twin owes its scalar
+├── lockstep.py           # A multi-start's descents side by side, their gradient batches
+│                         # evaluated as one; same results as one after the other
 ├── fd_gradient.py        # The solver's finite-difference gradient, one batch per point
 ├── process_worker.py     # One-shot interpreter for GIL-bound solves
 ├── worker_pipe.py        # The parent's end of that worker's pipe: a job and a reply, each under a deadline
@@ -211,6 +214,8 @@ custom_components/heatpump_optimizer/
 ├── fabric_learning.py    # The fabric learners' folds as functions of interval
 │                         #   values: buffer cooling, hourly gains, the house
 │                         #   heat-loss step and its re-anchor
+├── zone_learning.py      # Each zone group's own loss ratio: who called for heat, what holds a
+│                         #   ratio back, and the slabs carried between cycles
 ├── draw_range.py         # The metered running draw, and the range it clamps a plan to
 ├── approach.py           # The draw by age after a space run's entry and end (Bankaifan)
 ├── diagnosis.py          # One-input-at-a-time attribution of the last interval's error
@@ -229,6 +234,8 @@ custom_components/heatpump_optimizer/
 ├── zone_physics.py       # The zone groups' step: any number of zones solved together, at any step
 │                         #   length; and the older step of two floors
 ├── zone_learning.py      # Each zone's own share of the house's heat loss, learned from its own thermometer
+├── zone_solver.py        # The solver's arithmetic per zone: each group's own comfort, the breach cost, the
+│                         #   stored heat and the reference thermostat, over one table of zones
 ├── room_source.py        # Room-side heat sources outside the hydronic loop (#4244)
 ├── setpoint_check.py     # Disinfection set-point consistency: configured vs live
 ├── slab_keep.py          # The slab estimate kept across an unload and a setup, its store, saved hourly and at unload

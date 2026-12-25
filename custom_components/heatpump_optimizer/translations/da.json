@@ -1238,7 +1238,7 @@
             "data_description": {
               "dhw_wood_coil_enabled": "Varmtvandsbeholderens indløb for koldt vand går gennem en spiral i brændebuffertanken, så genopfyldningsvandet ankommer forvarmet, når den tank er varm. Virker kun, når brændetanken er modelleret som sit eget lager.",
               "external_heat_decay_minutes": "Hvor længe registreret ekstern varme antages at blive ved med at bidrage, efter at tegnene aftager. Længere holder planen mere tilbage, efter at et bål er brændt ned.",
-              "external_heat_detection_enabled": "Opdager, at tankene bliver varmere, når varmepumpen ikke kører. Mens det sker, holdes planlagt elektrisk varmt vand tilbage — at betale for at varme vand, der allerede bliver varmet gratis, er den dyreste fejl, der findes.",
+              "external_heat_detection_enabled": "Opdager, at tankene bliver varmere, mens en effektmåler eller frekvenssensor viser, at varmepumpen står stille, eller hurtigere end varmepumpen kunne varme dem. Mens det sker, holdes planlagt elektrisk varmt vand tilbage — at betale for at varme vand, der allerede bliver varmet gratis, er den dyreste fejl, der findes.",
               "external_heat_entity": "Hvis du har en røgtermostat eller en kontakt på ovnen, så brug den. Den er mere troværdig end den automatiske registrering i begge retninger — den kan sige, at der er tændt op, og den kan sige, at der ikke er. En kontakt eller en hjælpeomskifter forbliver troværdig, indtil du ændrer den. En røgføler, der rapporterer en temperatur, er troværdig i en time efter sidste rapport: en føler, der sidder fast på varm med et fladt batteri, ville ellers holde opvarmningen tilbage på ubestemt tid.",
               "external_heat_min_rise": "Hæv denne, hvis normal drift udløser den. At overse et bål koster én unødvendig opvarmningscyklus; forkert at antage et kan efterlade dig uden varmt vand.",
               "valve_outlet_temp_entity": "Temperaturen på den blandede strøm, der forlader ventilen, som blander vand fra brænde og varmepumpe. Sammen med tanksensorerne fortæller den planen, hvor meget af opvarmningen et bål dækker lige nu, så elvarmen kan træde tilbage med netop så meget i stedet for alt eller intet. Uden totankmodellen hentes varmepumpesiden af blandingen fra buffertankens temperatursensor: er den ikke sat, giver et bål ingen kredit, medmindre en kombitanks varmtvandsføler giver en værdi.",
@@ -3514,7 +3514,7 @@
         },
         "silent_mode_power_fraction": {
           "name": "Lydsvag effektandel",
-          "description": "Den andel af typeskiltets elektriske effekt, varmepumpen beholder inden for et lydsvagt tidsrum, 0,6 til 1,0 (en lavere værdi hæves til 0,6); et målt loft for lydsvag tilstand, hvor pumpen udstiller et, træder i stedet. 1,0 begrænser intet."
+          "description": "Den andel af typeskiltets elektriske effekt, varmepumpen beholder inden for et lydsvagt tidsrum, 0,6 til 1,0 (en lavere værdi afvises); et målt loft for lydsvag tilstand, hvor pumpen udstiller et, træder i stedet. 1,0 begrænser intet."
         },
         "entry_id": {
           "name": "Konfigurationspost",
@@ -3600,7 +3600,7 @@
         },
         "silent_mode_power_fraction": {
           "name": "Lydsvag effektandel",
-          "description": "Den andel af typeskiltets elektriske effekt, varmepumpen beholder inden for et lydsvagt tidsrum, 0,6 til 1,0 (en lavere værdi hæves til 0,6); et målt loft for lydsvag tilstand, hvor pumpen udstiller et, træder i stedet. 1,0 begrænser intet; udelad feltet for at prissætte den gemte andel."
+          "description": "Den andel af typeskiltets elektriske effekt, varmepumpen beholder inden for et lydsvagt tidsrum, 0,6 til 1,0 (en lavere værdi afvises); et målt loft for lydsvag tilstand, hvor pumpen udstiller et, træder i stedet. 1,0 begrænser intet; udelad feltet for at prissætte den gemte andel."
         }
       }
     },
@@ -3702,7 +3702,7 @@
         },
         "silent_mode_power_fraction": {
           "name": "Lydsvag effektandel",
-          "description": "Den andel af typeskiltets elektriske effekt, varmepumpen beholder inden for et lydsvagt tidsrum, 0,6 til 1,0 (en lavere værdi hæves til 0,6); et målt loft for lydsvag tilstand, hvor pumpen udstiller et, træder i stedet. 1,0 begrænser intet, og at sende den erstatter en gemt lavere andel; udelad feltet for at beholde den gemte."
+          "description": "Den andel af typeskiltets elektriske effekt, varmepumpen beholder inden for et lydsvagt tidsrum, 0,6 til 1,0 (en lavere værdi afvises); et målt loft for lydsvag tilstand, hvor pumpen udstiller et, træder i stedet. 1,0 begrænser intet, og at sende den erstatter en gemt lavere andel; udelad feltet for at beholde den gemte."
         },
         "dhw_setpoint": {
           "name": "Setpunkt for varmt vand",

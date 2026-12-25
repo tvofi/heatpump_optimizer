@@ -32,7 +32,8 @@ from scipy.optimize import linprog
 from . import pv
 from .const import DHW_QUANTILE_MIN_EVENTS
 from .dhw_charges import (
-    SHORTFALL_K, ChargeRuns, walk_beside, beside_series, commit_charges, refill_premium, run_levels, whole_charges)
+    SHORTFALL_K, ChargeRuns, walk_beside, beside_series, commit_charges, refill_premium, run_levels, walk_to_shortfall,
+    whole_charges)
 from .dhw_draws import window_label as draw_window_label
 from .dhw_schedule import (
     FULL_DAY,
@@ -54,8 +55,8 @@ from .thermal_model import (
     ThermalParameters,
     ThermalState,
     WeatherSeries,
-    _mean_humidity,
-    _step_humidity,
+    mean_humidity,
+    step_humidity,
     dhw_coil_draw_reduction,
     dhw_draw_scale,
     dhw_added_power_kw,
@@ -396,6 +397,9 @@ class DhwPlanner:
     only at a part-load derate.
     """
 
+    #: What a build may read of the horizon: the view above, which the type check holds it to.
+    READS = tuple(name for name, read in vars(_Horizon).items() if isinstance(read, property))
+
     def __init__(
         self,
         model: ThermalModel,
@@ -410,6 +414,7 @@ class DhwPlanner:
         self.config = config
         self._pv_surplus = pv_surplus
         self._price_known = price_known
+        self.builds: dict[bytes, Any] = {}  # of this ``optimize``, for ``dhw_charges.known_build``
         self.charge_runs = charge_runs
         self._beside_kw = beside_kw
 
@@ -463,7 +468,7 @@ class DhwPlanner:
         p = self.model.params
         cop_dhw = max(
             self.model.marginal_cop(
-                float(np.mean(outdoor_temps)), "dhw", dhw_setpoint, _mean_humidity(humidity)),
+                float(np.mean(outdoor_temps)), "dhw", dhw_setpoint, mean_humidity(humidity)),
             1e-3,
         )
         store = p.dhw_store
@@ -732,7 +737,7 @@ class DhwPlanner:
                 nxt = m + 1
                 cop = max(
                     self.model.marginal_cop(
-                        float(outdoor_temps[nxt]), "dhw", need, _step_humidity(humidity, nxt)),
+                        float(outdoor_temps[nxt]), "dhw", need, step_humidity(humidity, nxt)),
                     0.5,
                 )
                 rise = dhw_heat_kw(params, cop, need, p_dhw_run, p_dhw_run + _exo_at(self._beside_kw, nxt)) * dt / c_dhw
@@ -1326,7 +1331,7 @@ class DhwPlanner:
                 max(
                     1.0,
                     self.model.marginal_cop(
-                        float(outdoor_temps[i]), "dhw", float(tank_temps[i]), _step_humidity(humidity, i)),
+                        float(outdoor_temps[i]), "dhw", float(tank_temps[i]), step_humidity(humidity, i)),
                 )
                 for i in range(len(outdoor_temps))
             ]
@@ -1727,7 +1732,7 @@ class DhwPlanner:
                 cop_j = max(
                     self.model.marginal_cop(
                         float(outdoor_temps[j]), "dhw", store_temp=float(temps[j]),
-                        humidity=_step_humidity(humidity, j),
+                        humidity=step_humidity(humidity, j),
                     ),
                     0.5,
                 )
@@ -1743,7 +1748,7 @@ class DhwPlanner:
                 cop_room = max(
                     cop_j,
                     self.model.marginal_cop(
-                        float(outdoor_temps[j]), "dhw", float(temps[j]), _step_humidity(humidity, j)),
+                        float(outdoor_temps[j]), "dhw", float(temps[j]), step_humidity(humidity, j)),
                 )
                 room_kw = dhw_added_power_kw(
                     params, float(temps[j]), plan[j], float(room_c[j_local]) * c_dhw / (dt * cop_room), cop_room,
@@ -1837,7 +1842,7 @@ class DhwPlanner:
 
         for i in range(len(plan)):
             cop = max(
-                self.model.marginal_cop(float(outdoor_temps[i]), "dhw", temp, _step_humidity(humidity, i)),
+                self.model.marginal_cop(float(outdoor_temps[i]), "dhw", temp, step_humidity(humidity, i)),
                 0.1,
             )
             # Headroom in kW electrical: how much may be delivered this step
@@ -2074,16 +2079,13 @@ class DhwPlanner:
         loss_rate_per_hour = ctx.store.ua_kw_per_c / c_dhw
 
         unreachable: set[int] = set()
-        temps: np.ndarray | None = None
+        temps, walk_from = np.full(n_steps + 1, float(initial_temp)), 0
         for _ in range(400):
-            temps, gaps, k = self._dhw_shortfall(
-                temps, plan, initial_temp, outdoor_temps, draw_rates, dt,
-                humidity, requirement, unreachable, ctx.tank_exo_kw,
-            )
+            k = walk_to_shortfall(self, ctx, temps, walk_from, plan, draw_rates, requirement, unreachable)
             if k is None:
                 break
 
-            needed_kwh = float(gaps[k]) * c_dhw
+            needed_kwh = float(requirement[k] - temps[k + 1]) * c_dhw
 
             # The tank may not be planned above its ceiling, except that a
             # requirement (an anti-legionella cycle, typically) always has to
@@ -2109,6 +2111,7 @@ class DhwPlanner:
                 # Nothing can fix this step; move on rather than abandoning the
                 # rest of the horizon.
                 unreachable.add(k)
+                walk_from = k + 1
                 continue
 
             def retained_fraction(j: int) -> float:
@@ -2126,7 +2129,7 @@ class DhwPlanner:
                 cop = max(
                     1.0,
                     self.model.marginal_cop(
-                        float(outdoor_temps[j]), "dhw", float(requirement[k]), _step_humidity(humidity, j)),
+                        float(outdoor_temps[j]), "dhw", float(requirement[k]), step_humidity(humidity, j)),
                 )
                 beside = _exo_at(self._beside_kw, j)
                 full, now = (dhw_heat_kw(params, cop, float(temps[j]), q, q + beside)
@@ -2157,13 +2160,14 @@ class DhwPlanner:
                     plan[j] = min_run_power
                 added = take
                 # Charging one slot changes every later tank temperature, so
-                # re-simulate before choosing the next one. This is what keeps
-                # the plan from overshooting the tank's maximum temperature.
-                self._dhw_extend_temps(temps, j, plan, outdoor_temps, draw_rates, dt, humidity, exo_kw=ctx.tank_exo_kw)
+                # the next round walks on from it. This is what keeps the plan
+                # from overshooting the tank's maximum temperature.
+                walk_from = j
                 break
 
             if added <= 1e-9:
                 # No candidate could absorb energy for this step either.
                 unreachable.add(k)
+                walk_from = k + 1
 
         return np.clip(plan, 0.0, p_dhw_max)

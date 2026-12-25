@@ -1238,7 +1238,7 @@
             "data_description": {
               "dhw_wood_coil_enabled": "Varmtvannsberederens kaldtvannstilløp går gjennom en spiral i vedbuffertanken, slik at påfyllingsvannet kommer forvarmet når tanken er varm. Gjelder bare når vedtanken er modellert som sitt eget lager.",
               "external_heat_decay_minutes": "Hvor lenge oppdaget ekstern varme antas å fortsette å bidra etter at beviset forsvinner. Lengre holder planen tilbake lenger etter at et bål har brent ned.",
-              "external_heat_detection_enabled": "Oppdager at tankene varmes opp når varmepumpen ikke går. Mens det skjer holdes planlagt elektrisk varmtvann tilbake — å betale for å varme vann som allerede varmes gratis er den dyreste feilen en kan gjøre.",
+              "external_heat_detection_enabled": "Oppdager at tankene varmes opp mens en effektmåler eller frekvenssensor viser at varmepumpen står stille, eller raskere enn varmepumpen kunne varmet dem. Mens det skjer holdes planlagt elektrisk varmtvann tilbake — å betale for å varme vann som allerede varmes gratis er den dyreste feilen en kan gjøre.",
               "external_heat_entity": "Har du en røykgasstermostat eller en ovnsbryter, bruk den. Den stoles på fremfor den automatiske oppdagelsen i begge retninger — den kan si at et bål er tent, og den kan si at det ikke er det. En bryter eller en hjelperbryter stoles på til du endrer den. En røykgassføler som melder en temperatur stoles på i én time etter siste melding: en føler som står fast på varm med flatt batteri ville ellers holdt oppvarmingen tilbake på ubestemt tid.",
               "external_heat_min_rise": "Øk denne hvis normal drift utløser den. Å gå glipp av et bål koster én unødvendig oppvarmingssyklus; å feilaktig anta ett kan etterlate deg uten varmtvann.",
               "valve_outlet_temp_entity": "Temperaturen på den blandede strømmen som forlater ventilen som blander vann fra ved og varmepumpe. Sammen med tanksensorene forteller den planen hvor mye av oppvarmingen et bål dekker akkurat nå, slik at elektrisk varme kan trekke seg tilbake med akkurat så mye i stedet for alt eller ingenting. Uten totankmodellen hentes varmepumpesiden av blandingen fra temperatursensoren for buffertanken: er den ikke satt, gir et bål ingen kreditt med mindre en kombitanks varmtvannsføler gir en verdi.",
@@ -3514,7 +3514,7 @@
         },
         "silent_mode_power_fraction": {
           "name": "Stille effektandel",
-          "description": "Andelen av typeskiltets elektriske effekt varmepumpen beholder innenfor et stille tidsrom, 0,6 til 1,0 (en lavere verdi heves til 0,6); et målt tak for stille modus, der pumpen oppgir ett, tar dens plass. 1,0 begrenser ingenting."
+          "description": "Andelen av typeskiltets elektriske effekt varmepumpen beholder innenfor et stille tidsrom, 0,6 til 1,0 (en lavere verdi avvises); et målt tak for stille modus, der pumpen oppgir ett, tar dens plass. 1,0 begrenser ingenting."
         },
         "entry_id": {
           "name": "Konfigurasjonsoppføring",
@@ -3600,7 +3600,7 @@
         },
         "silent_mode_power_fraction": {
           "name": "Stille effektandel",
-          "description": "Andelen av typeskiltets elektriske effekt varmepumpen beholder innenfor et stille tidsrom, 0,6 til 1,0 (en lavere verdi heves til 0,6); et målt tak for stille modus, der pumpen oppgir ett, tar dens plass. 1,0 begrenser ingenting; utelat feltet for å prise den lagrede andelen."
+          "description": "Andelen av typeskiltets elektriske effekt varmepumpen beholder innenfor et stille tidsrom, 0,6 til 1,0 (en lavere verdi avvises); et målt tak for stille modus, der pumpen oppgir ett, tar dens plass. 1,0 begrenser ingenting; utelat feltet for å prise den lagrede andelen."
         }
       }
     },
@@ -3702,7 +3702,7 @@
         },
         "silent_mode_power_fraction": {
           "name": "Stille effektandel",
-          "description": "Andelen av typeskiltets elektriske effekt varmepumpen beholder innenfor et stille tidsrom, 0,6 til 1,0 (en lavere verdi heves til 0,6); et målt tak for stille modus, der pumpen oppgir ett, tar dens plass. 1,0 begrenser ingenting, og å sende den erstatter en lagret lavere andel; utelat feltet for å beholde den lagrede."
+          "description": "Andelen av typeskiltets elektriske effekt varmepumpen beholder innenfor et stille tidsrom, 0,6 til 1,0 (en lavere verdi avvises); et målt tak for stille modus, der pumpen oppgir ett, tar dens plass. 1,0 begrenser ingenting, og å sende den erstatter en lagret lavere andel; utelat feltet for å beholde den lagrede."
         },
         "dhw_setpoint": {
           "name": "Settpunkt for varmtvann",
