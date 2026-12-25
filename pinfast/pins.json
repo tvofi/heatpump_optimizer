@@ -84,6 +84,11 @@
     "old": "    if 0.0 <= age_min < keep or duty_legs.short_of(_kept_minutes(legs, start, now, wanted, late_min), need):",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if 0.0 < age_min < keep or duty_legs.short_of(_kept_minutes(legs, start, now, wanted, late_min), need):`) took tests/features_plan.py from rc=0 failed=0 to a failed check, at which the run was ended. Each of the 2 sites under this anchor was killed."
   },
+  "custom_components/heatpump_optimizer/duty_switch.py:_kept_minutes CMP_BOUND 5079d122": {
+    "killed_by": "tests/features_plan.py",
+    "old": "        elif at + minutes > elapsed:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`elif at + minutes >= elapsed:`) took tests/features_plan.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
   "custom_components/heatpump_optimizer/external_heat.py:_split_wood_energy BOOLOP fb3ec331": {
     "killed_by": "tests/features_inputs.py",
     "old": "    if e is None and wood_coupled(obs.plant):",
