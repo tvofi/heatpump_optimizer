@@ -7,7 +7,7 @@ state=partial
 written=0
 survivors=0
 
-23 site(s): 0 killed, 23 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 0 min on 0 workers.
+23 site(s): 0 killed, 23 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 4 min on 4 workers.
 
 OPEN custom_components/heatpump_optimizer/optimizer.py:312 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
 OPEN custom_components/heatpump_optimizer/optimizer.py:899 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
@@ -33,5 +33,5 @@ OPEN custom_components/heatpump_optimizer/published_plan.py:137 GUARD_OFF -- tab
 OPEN custom_components/heatpump_optimizer/published_plan.py:164 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
 OPEN custom_components/heatpump_optimizer/published_plan.py:195 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
 
-still running: 
+still running: base tests/features_actuation.py for 0 min; base tests/guard_pins.py for 0 min; base tests/manual_plan.py for 0 min; base tests/features_dhw.py for 0 min
 VERDICT: INCOMPLETE
