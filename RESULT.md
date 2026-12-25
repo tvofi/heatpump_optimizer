@@ -16,7 +16,7 @@ self-test ci-prelude rc=0 (0 s, logs/007.log)
 self-test cloud-relay rc=0 (255 s, logs/008.log)
 self-test critical-path-and-flow rc=0 (2 s, logs/009.log)
 self-test mutant-router rc=0 (0 s, logs/010.log)
-self-test prepr: NOT RUN to its end yet: running for 3 min, last line: no output yet
+self-test prepr: NOT RUN to its end yet: running for 6 min, last line: no output yet
 self-test push-script-decisions: NOT RUN
 self-test record-row-generator: NOT RUN
 self-test review-carry: NOT RUN
