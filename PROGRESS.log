@@ -3,3 +3,4 @@
 1798235566 CKPT trees built; score, structure and bit comparison running snapshot e1e152abe1df
 1798235575 HB waits for done-vec-head
 1798235725 CKPT score and structure reproduced; extra installs and test-name sweep delegated snapshot 7e95292a212f
+1798235730 HB waits for never
