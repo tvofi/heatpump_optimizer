@@ -1,4 +1,34 @@
 {
+  "custom_components/heatpump_optimizer/ledger.py:_refilled RETURN_DEL 7ac04094": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return row",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/ledger.py:interval_parts RETURN_DEL 6bb7fbd2": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return parts",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/plan_slots.py:price_basis RETURN_DEL 7689a7b4": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return {\"pv_export_price\": round(result.pv_export_price, 4)}",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/scenario_offer.py:_row_unit RETURN_DEL 0a76cd27": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return _STAT_UNITS.get(unit_class or \"\", unit)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/slot_drivers.py:harsher_ahead RETURN_DEL 99957f3e": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return ahead",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.several_zones RETURN_DEL efe78b9e": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return len(self.zone_groups) > 1 if self.nzone_active else self.two_zone_enabled",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.topology_layout GUARD_OFF 2279f5e9": {
     "killed_by": "tests/guard_pins.py",
     "old": "        elif self.several_zones and self.wood_tank_configured:",

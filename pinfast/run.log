@@ -57,3 +57,10 @@
 01:33:57 harmless comment under tests/guard_pins.py: LIVES 31s
 01:33:57 KILLED custom_components/heatpump_optimizer/thermal_model.py:421 GUARD_OFF by tests/guard_pins.py (30s): a wood-coil install captions the hot-water tank
 01:34:33 KILLED custom_components/heatpump_optimizer/valve_store.py:1027 GUARD_OFF by tests/guard_pins.py (30s): R11-D3-mutant-survivors 4f3bbbac unbacked tanks deliver nothing
+01:36:16 harmless comment under tests/typing_ruler.py: LIVES 50s
+01:36:16 KILLED custom_components/heatpump_optimizer/ledger.py:303 RETURN_DEL by tests/typing_ruler.py (58s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+01:36:16 KILLED custom_components/heatpump_optimizer/ledger.py:359 RETURN_DEL by tests/typing_ruler.py (54s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+01:36:16 KILLED custom_components/heatpump_optimizer/plan_slots.py:56 RETURN_DEL by tests/typing_ruler.py (52s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+01:36:16 KILLED custom_components/heatpump_optimizer/scenario_offer.py:502 RETURN_DEL by tests/typing_ruler.py (52s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+01:36:24 KILLED custom_components/heatpump_optimizer/slot_drivers.py:101 RETURN_DEL by tests/typing_ruler.py (57s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+01:36:32 KILLED custom_components/heatpump_optimizer/thermal_model.py:639 RETURN_DEL by tests/typing_ruler.py (54s): errors did not grow; by_code[empty-body] did not grow; the pinned census passed under HPO_TYPING_PYTHON
