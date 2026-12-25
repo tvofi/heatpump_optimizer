@@ -32,3 +32,4 @@
 1798219943 HB waits for done-arch
 1798220021 CKPT head committed; whole test scripts on it; body written snapshot 697337a4221e
 1798220028 HB waits for done-last
+1798220230 HB waits for done-gate
