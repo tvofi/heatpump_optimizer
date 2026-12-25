@@ -288,7 +288,7 @@ R.check("an idle quarter of an hour teaches the standby loss; null: a shorter on
 _sm_got = [_sm_idle(*a)[0] for a in ((5.5, 5.0, 1.0), (7.5, 7.0, 1.0), (5.5, 4.9, 1.0))]
 R.check("a tank still 5 K above its room teaches it; null: one that ends 4.9 K above does not", _sm_got == [1, 1, 0], str(_sm_got))
 _sm_got = _sm_idle(30.0, 29.0, 1.0)
-R.check("a faster loss moves the rate by 2 %", _sm_got[0] == 1 and _sm_near(_sm_got[1], 0.98 * 0.4 + 0.02 * _sm_loss(30.0, 29.0, 1.0)), str(_sm_got))
+R.check("a faster loss moves the rate by 2 %", _sm_got[0] == 1 and _sm_near(_sm_got[1], 0.40895077583784073), str(_sm_got))
 _sm_got = _sm_idle(30.0, 15.0, 1.0), _sm_idle(30.0, 30.0, 1.0), _sm_idle(30.0, 31.0, 1.0), _sm_idle(float("nan"), 30.0, 1.0)
 R.check("a loss past the bounds, none, a rise and an unreadable reading teach nothing", _sm_got == ((0, 0.4),) * 4, str(_sm_got))
 
