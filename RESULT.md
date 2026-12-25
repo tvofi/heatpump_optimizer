@@ -1,4 +1,4 @@
-VERDICT: INCOMPLETE
+VERDICT: FAIL
 head=a077656d12704a9ab9fdadc1281d587965e509ce
 target=88b4b39842505cf7c2b084d1c38ee3a5de9623ee
 main=88b4b39842505cf7c2b084d1c38ee3a5de9623ee
@@ -40,3 +40,6 @@ arch_score_head rc=0 seconds=128
 closure_derive rc=2 seconds=0
     |   heavy slot: taken slot=0 label=derive-12274 expires_at=2026-12-25T08:29:20.374767+00:00
     | lane-plan: duplicate script in the lane plan input: );
+closure_check rc=1 seconds=1
+    | closure: no fresh recordings to check against
+all planned steps ran
