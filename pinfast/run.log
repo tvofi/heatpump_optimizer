@@ -55,3 +55,4 @@
 02:13:53 KILLED custom_components/heatpump_optimizer/sysid.py:1641 CMP_BOUND by tests/features_actuation.py (90s): the sweep's start gate: two levels must fit the cheap night hours left once the settle and the cycle after it are over (02:30 starts, 03:00 does not); a dear qu
 02:15:42 tests/features_model.py: this box's own unchanged run is needed for custom_components/heatpump_optimizer/coordinator.py:1097 CMP_BOUND
 02:15:57 KILLED custom_components/heatpump_optimizer/coordinator.py:1289 GUARD_OFF by tests/features_model.py (131s): the learner folds and saves on the tenth sample; no thermometer in the zone answers False and notes nothing; a frozen input is noted and folds nothing; a sunlit
+02:16:30 KILLED custom_components/heatpump_optimizer/coordinator.py:1097 CMP_BOUND by tests/features_model.py (146s): ... a span of no length replays nothing; null control, a minute does
