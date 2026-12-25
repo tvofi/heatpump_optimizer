@@ -15,3 +15,4 @@
 1798204561 CKPT HANDOFF p1 handoff/gov-scan-coverage fedb7f04fae3213cbeea0944badaad4ff467c5d8; p2 WIP handoff-wip/gov-scan-coverage-p2 e183b398607836c465d61c6213a35104054e0928 snapshot 8594376d1ff4
 1798204887 HB p2 entities run finishing
 1798205335 CKPT DONE p1 handoff/gov-scan-coverage fedb7f04fae3213cbeea0944badaad4ff467c5d8 body handoff-body/gov-scan-coverage; p2 e183b398607836c465d61c6213a35104054e0928 on handoff-wip/gov-scan-coverage-p2 (body: -p2-body) waits for p1. DECISION owed: frontier ratio readings on the CI runner and an arm64 Mac, code on handoff-wip/gov-scan-coverage-frontier. #3761 to be closed by hand after p1 merges. snapshot 554c4eaa501e
+1798205338 DONE finished
