@@ -267,7 +267,8 @@ def run(config: dict, kinds: tuple[str, str, str], source: str, zones: bool, nul
     truth = ThermalParameters.from_config(stored)
     if LOW_CEILING:
         planned_from = {**stored, c.CONF_ZONE_GROUPS: [
-            {**g, "comfort_max_c": 14.0} if g["emitter_share"] == 0.0 else g for g in stored[c.CONF_ZONE_GROUPS]]}
+            {**g, "comfort_min_c": CELLAR_C + c.DEFAULT_MIN_TEMP - c.DEFAULT_COMFORT_TEMP_NIGHT, "comfort_max_c": 14.0}
+            if g["emitter_share"] == 0.0 else g for g in stored[c.CONF_ZONE_GROUPS]]}
     else:
         planned_from = stored
     plant = Plant(truth, 0.05 * null)

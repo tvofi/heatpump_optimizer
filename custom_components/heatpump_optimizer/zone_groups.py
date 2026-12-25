@@ -16,6 +16,7 @@ import re
 from collections.abc import Collection, Iterable, Mapping, Sequence
 from dataclasses import asdict, dataclass, replace
 from functools import lru_cache, reduce
+from itertools import combinations
 from operator import add
 from typing import TYPE_CHECKING, Any, Literal
 
@@ -39,6 +40,11 @@ _NOT_NEGATIVE = (
     "ua_share", "emitter_share", "solar_share", "exposure_factor", "slab_mass_kwh_per_k", "slab_transfer_kw_per_k",
 )
 _COMFORT = ("comfort_day_c", "comfort_night_c", "comfort_min_c", "comfort_max_c")
+#: What a ``from_house`` group never stores: the house's, read anew (``in_plant``, ``in_house``, ``zone_solver.with_house_band``).
+_HOUSES_OWN = (
+    "thermal_mass_kwh_per_k", "slab_mass_kwh_per_k", "slab_transfer_kw_per_k", "adjacency", "bypasses_valve",
+    "comfort_min_c", "comfort_max_c",
+)
 
 
 def is_valid_group_id(value: object) -> bool:
@@ -77,7 +83,8 @@ class ZoneGroupSpec:
     fields are above 0 for a slab and 0 without one. A circuit that
     ``bypasses_valve`` drinks raw tank water; the entry's plumbing layout says which
     do whenever it is read (``in_plant``), whatever was stored. A comfort temperature of ``None`` is
-    the house's own. ``adjacency`` is ``(peer group id, kW/K)``.
+    the house's own. ``adjacency`` is ``(peer group id, kW/K)``. ``from_house``:
+    ``_HOUSES_OWN`` are the house's and never stored, as in every group the zone editor saves.
     """
 
     group_id: str
@@ -100,6 +107,7 @@ class ZoneGroupSpec:
     comfort_max_c: float | None = None
     adjacency: tuple[tuple[str, float], ...] = ()
     actuation_slot: ZoneActuationSlot | None = None
+    from_house: bool = False
 
 
 def _number(item: Mapping[str, Any], key: str) -> float:
@@ -177,10 +185,11 @@ def _read_group(item: Mapping[str, Any]) -> ZoneGroupSpec:
         read["rooms"] = _entity_list(item["rooms"], "rooms")
     if "emitter_kind" in item:
         read["emitter_kind"] = _one_of(item["emitter_kind"], "emitter_kind", ("direct", "slab"))
-    if "bypasses_valve" in item:
-        if not isinstance(item["bypasses_valve"], bool):
-            raise ValueError("bypasses_valve is not a flag")
-        read["bypasses_valve"] = item["bypasses_valve"]
+    for key in ("bypasses_valve", "from_house"):
+        if key in item:
+            if not isinstance(item[key], bool):
+                raise ValueError(f"{key} is not a flag")
+            read[key] = item[key]
     if item.get("sensor_entity") is not None:
         read["sensor_entity"] = _entity(item["sensor_entity"], "sensor_entity")
     if "adjacency" in item:
@@ -195,7 +204,7 @@ def _check_group(group: ZoneGroupSpec) -> None:
     for key, value in (
         ("slab_mass_kwh_per_k", group.slab_mass_kwh_per_k), ("slab_transfer_kw_per_k", group.slab_transfer_kw_per_k),
     ):
-        if (value > 0.0) is not slab:
+        if not group.from_house and (value > 0.0) is not slab:
             raise ValueError(f"{key} is above 0 for a slab emitter and 0 for a direct one")
     band = [c for c in (group.comfort_min_c, group.comfort_night_c, group.comfort_max_c) if c is not None]
     day = [c for c in (group.comfort_min_c, group.comfort_day_c, group.comfort_max_c) if c is not None]
@@ -212,8 +221,11 @@ def _stored(value: Any) -> Any:
 
 
 def serialize_zone_groups(groups: Sequence[ZoneGroupSpec]) -> list[dict[str, Any]]:
-    """``groups`` as ``CONF_ZONE_GROUPS`` stores them, which ``deserialize_zone_groups`` reads back equal."""
-    return [_stored(asdict(group)) for group in groups]
+    """``groups`` as ``CONF_ZONE_GROUPS`` stores them, which ``deserialize_zone_groups`` reads
+    back equal, but for what a ``from_house`` group leaves to the house."""
+    return [
+        {key: value for key, value in _stored(asdict(group)).items() if not (group.from_house and key in _HOUSES_OWN)}
+        for group in groups]
 
 
 def _lost_keys(stored: Mapping[str, Any], back: Mapping[str, Any]) -> list[str]:
@@ -261,6 +273,8 @@ def _check_house(groups: Sequence[ZoneGroupSpec]) -> None:
     """The rules between groups: one id, one place per room, shares of something."""
     if len({group.group_id for group in groups}) != len(groups):
         raise ValueError("two groups share a group_id")
+    if len({group.from_house for group in groups}) > 1:
+        raise ValueError("some groups split the house's own masses and some state theirs")
     rooms = [room for group in groups for room in group.rooms]
     if len(set(rooms)) != len(rooms):
         raise ValueError("a room is in two groups, or in one twice")
@@ -333,6 +347,32 @@ def in_plant(
     direct = layout == TOPOLOGY_VALVE_UPPER_DIRECT_SLAB and topology_layout_valid(
         layout, two_zone=len(groups) > 1, throttling=throttling, wood_probe=wood_tank)
     return tuple(replace(group, bypasses_valve=direct and group.emitter_kind == "slab") for group in groups)
+
+
+def in_house(groups: tuple[ZoneGroupSpec, ...], p: ThermalParameters) -> tuple[ZoneGroupSpec, ...]:
+    """``from_house`` groups with the figures ``p`` has now: its air mass and slab by
+    floor area, and its one inter-zone conductance over the pairs of zones by the
+    product of their areas, so two zones get exactly the two-floor model's.
+
+    Read once ``p`` has floored its own figures. Groups that state theirs are
+    returned as they are.
+    """
+    if not all(group.from_house for group in groups):
+        return groups
+    air = p.upper_floor_thermal_mass + p.lower_floor_thermal_mass if p.two_zone_enabled else p.room_thermal_mass
+    area = sum(group.area_share for group in groups)
+    slab_area = sum(group.area_share for group in groups if group.emitter_kind == "slab")
+    pairs = {(a.group_id, b.group_id): a.area_share * b.area_share for a, b in combinations(groups, 2)}
+    total = sum(pairs.values())
+
+    def slab(group: ZoneGroupSpec, whole: float) -> float:
+        return whole * (group.area_share / slab_area) if group.emitter_kind == "slab" else 0.0
+
+    return tuple(replace(
+        group, thermal_mass_kwh_per_k=air * group.area_share / area,
+        slab_mass_kwh_per_k=slab(group, p.slab_thermal_mass), slab_transfer_kw_per_k=slab(group, p.slab_heat_transfer),
+        adjacency=tuple((b, p.inter_zone_transfer * weight / total) for (a, b), weight in pairs.items() if a == group.group_id),
+    ) for group in groups)
 
 
 def legacy_zone_groups(p: ThermalParameters) -> tuple[ZoneGroupSpec, ...]:
@@ -466,10 +506,10 @@ def zone_anchor_pair(
 
     ``stored`` and ``live`` are ``(house total, the zones after the first)`` as
     saved and as configured now, a zone the store does not know at 0. A ratio
-    multiplies its zone's configured loss, so the ratios are re-anchored only
+    multiplies its zone's configured loss. So the ratios are re-anchored only
     when a known zone's loss moved past ``step`` against the first zone's (or
-    the evidence is ``void``); otherwise the total is re-expressed as one zone,
-    the ratios kept -- the law blends toward the configuration at partial
+    the evidence is ``void``). Otherwise the total is re-expressed as one zone,
+    the ratios kept: the law blends toward the configuration at partial
     confidence, so re-anchoring an unmoved split would pull a zone off its
     measurement. ``None``: below ``step`` everywhere, or a total not positive
     on either side (a store with no anchor), keep the store: a small edit the learner closes on its own.
@@ -510,7 +550,7 @@ def reanchor_zone_losses(
     ``then`` and ``now`` are the losses the learners were fitted against and
     those configured now, the first zone's apart; ``confidence`` is the scale's
     and each ratio's ``house_loss_confidence``. The scale owns the level of all
-    zones and a ratio its own zone's share, so a store of K ratios holds K + 1
+    zones and a ratio its own zone's share. A store of K ratios thus holds K + 1
     measurements: the house total ``scale * (U + sum(L * ratio))`` and each
     zone's ``scale * L * ratio``. The law, from the recorded decisions (issue
     #86), held on all at once (#2239):
@@ -520,7 +560,7 @@ def reanchor_zone_losses(
     on the total with the scale's phi, and on each zone with its ratio's, whose
     prior is the zone's configured loss at the new scale (ratio 1). Every zone
     keeps its measurement at convergence and its configuration at zero
-    evidence, where round 1 did its damage; between them a chain of edits
+    evidence, where round 1 did its damage. Between them a chain of edits
     blends toward each intermediate configuration and lands elsewhere than the
     one edit (the #86 law's own property). The set solves one quadratic in the
     scale with one non-negative root, which is 1 at zero scale confidence.
