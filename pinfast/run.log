@@ -110,3 +110,4 @@
 01:50:18 KILLED custom_components/heatpump_optimizer/valve_store.py:1095 GUARD_OFF by tests/edge.py (34s): [two-tank null] an unusable 5 C wood tank changed the schedule
 01:52:56 harmless comment under tests/features.py: LIVES, from ciproxy/pinfast-bases-5ea352d5
 01:53:37 crash only custom_components/heatpump_optimizer/valve_store.py:1262 GUARD_OFF under tests/features_surface.py: TypeError: cannot accumulate on a scalar
+01:54:04 KILLED custom_components/heatpump_optimizer/zone_physics.py:127 GUARD_OFF by tests/features_surface.py (74s): the sub-steps are the tanks' draw plus the joined tanks' g x (1/C_buf + 1/C_wood), over the step; the lighter of the two tanks sets the draw's sub-steps, the wo
