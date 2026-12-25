@@ -1,3 +1,4 @@
 1798198682 INIT r12-ciproxy-emitter-rows5-2fd88b5e-first
 1798198696 CKPT box started: proto/box.sh first at 2fd88b5e snapshot 0d369157ffff
 1798198726 HB alive
+1798199001 CKPT heartbeat: box first running, waiting snapshot 0d40aa72fc8d
