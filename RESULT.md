@@ -13,7 +13,7 @@ self-test lane-skip-decision rc=0 (0 s, logs/004.log)
 self-test probe-bridge rc=0 (0 s, logs/005.log)
 self-test plan-public rc=0 (0 s, logs/006.log)
 self-test toolchain rc=0 (1 s, logs/007.log)
-self-test round-metrics: NOT RUN
+self-test round-metrics rc=0 (48 s, logs/008.log)
 self-test session-yield: NOT RUN
 self-test plant-recall: NOT RUN
 self-test finder-overlap: NOT RUN
