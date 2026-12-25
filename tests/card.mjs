@@ -20047,6 +20047,108 @@ const cardOwner = (name) => { try { return fn(name); } catch (_) { return () => 
   check("each of the panel's buttons keeps its press and reads what the open fields say", pressed.length === 0, pressed.join("; "));
 }
 
+// R12-OWNER-CARD-MODULES, part 2: what the card reads and draws, one owner for each rule.
+{
+  ruleSites({
+    "the states Home Assistant has sent": [/(?<![\w.])[\w.]*hass\.states\b/g, 8,
+      "PlanSource's two answers before the first states, the away strip's three found entities and the process view, which hands them on"],
+    "a state's attributes": [/\.attributes\b/g, 6, "four readers of a state they have already found"],
+    "the attributes of a statistic": [/attrsOf\((?:this|host\.plan|plan)\.statEntity\(/g, 1],
+    "a sensor silent since Home Assistant started": [/restored === true/g, 1],
+    "the optimizer switch's mode": [/"_optimizer_active"/g, 1],
+    "the ids of the away entities": [/"(?:switch|datetime|binary_sensor)\.heat_pump_optimizer_away\w*"/g, 3, "one line for each of the three"],
+    "an id derived from a plan sensor's": [/planId\.slice\(0, -planSuffix\.length\)/g, 1],
+    "a forecast row's time": [/Date\.parse\(p\.t\);\s*return Number\.isNaN/g, 1],
+    "where the lanes' strip lies": [/plotB - laneInset - /g, 2, "renderChart, which decides it"],
+    "a part of a kind": [/plant\.parts\.(?:find|some)\(\((\w)\) => \1\.kind === [\w"]+\)/g, 1],
+    "the plant's zones": [/\.filter\(\((\w)\) => \1\.kind === "zone"\)/g, 1],
+    "a zone group nothing heats": [/\.heated [!=]== (?:true|false)/g, 1],
+    "a flow that moves": [/PROCESS_GRID\.minFlowVis/g, 1],
+    "the pump's place on the coupled tanks": [/PLUMBING_CHOICES\.pump_inlet\[0\]/g, 1],
+    "a flow meter's unit": [/PROCESS_FLOW_UNITS\[/g, 1],
+    "a value held between two fixed ends": [/Math\.(?:min|max)\((?:-?[\d.]+|\w+_MAX), *Math\.(?:min|max)\(-?[\d.]+,/g, 0],
+    "a time of day in words": [/hour: "2-digit"/g, 1],
+    "a series that is on the chart": [/s\.visible && s\.hasData/g, 1],
+    "the power of a running step": [/[<>=,(]\s*0\.05\b/g, 1],
+    "the length of a planning step": [/\b15 \* 60(?:000| \* 1000)\b|\b900000\b/g, 1],
+    "a temperature in the process view": [/fmtTemp\(Math\.round\(/g, 1],
+    "two spans that share a moment": [/end <= \w[\w.]* \|\| \w+(?:\.\w+)*\.start >=|end > \w+ && \w+(?:\.\w+)*\.start < /g, 1],
+    "what an event landed on": [/\(ev\.target \|\| \{\}\)\.dataset/g, 1],
+    "the time under the pointer": [/timeAtClientX\([^;]*geomOfChart\(/g, 1],
+    "the least size of a target": [/_targetMinPx\(\) \* unitsPerPx/g, 3, "a port's radius and the chart, which has a scale of its own"],
+    "the share of a boost still ahead": [/\(win\.end - now\) \/ \(win\.end - win\.start\)/g, 1],
+    "a grade out of a hundred": [/\)\}\/100`/g, 1],
+    "a list of days": [/\^\[a-z\]\{2\}\(\?:\[-,\]/g, 1],
+    "the fields of a window's row": [/L\("whatif\.window_start_aria"/g, 1],
+    "the button that drops a window": [/L\("whatif\.remove_window_aria"/g, 1],
+    "an entity id": [/typeof [\w.]+ [!=]== "string" (?:&&|\|\|) !?[\w.]+\.includes\("\."\)/g, 1],
+  });
+  const html = (c) => collect(c.shadowRoot).join("\n");
+
+  // Away: each of the three entities answers for itself, under its own id and under a renamed one.
+  const away = (ids) => {
+    const st = mkStates(DEFAULT_SPACE, DEFAULT_DHW, true);
+    st[ids[0]] = { state: "on", attributes: { unique_id: "entry_away" } };
+    st[ids[1]] = { state: "2026-01-20T17:30:00Z", attributes: { unique_id: "entry_away_return" } };
+    st[ids[2]] = { state: "off", attributes: { unique_id: "entry_away_mode" } };
+    const c = build(st);
+    c._onCardClick({});
+    return (/data-away-return value="([^"]*)"/.exec(html(c)) || [])[1];
+  };
+  const back = [["switch.heat_pump_optimizer_away", "datetime.heat_pump_optimizer_away_return", "binary_sensor.heat_pump_optimizer_away_mode"],
+    ["switch.gone", "datetime.home_again", "binary_sensor.nobody_in"]].map(away).join();
+  check("the away strip shows the return time of its own entity, renamed or not", back === "2026-01-20T17:30,2026-01-20T17:30", back);
+
+  // A statistic is derived from a plan sensor Home Assistant has sent, never from a configured name alone.
+  const advisor = "sensor.other_house_dhw_setpoint_advisor", own = "sensor.other_house_plan_space_heating";
+  const derived = [{}, { [own]: mkStates(DEFAULT_SPACE, DEFAULT_DHW, true)[DEFAULT_SPACE] }].map((sent) =>
+    (build({ [advisor]: { state: "50", attributes: {} }, ...sent }, { space_entity: own }).plan.statEntity("_dhw_setpoint_advisor") || {}).state).join();
+  check("a statistic is not derived from a plan sensor that is not published, and is from one that is", derived === ",50", derived);
+
+  // The process view's meters: 0.6 m³ an hour is 10 litres a minute.
+  const plant = plan.zone_groups[0].setup_topology.plant, net = fn("processNetwork")(plant);
+  const flowsOf = (key, state, unit) => {
+    const topo = { slots: [{ key, entity: "sensor.meter" }] };
+    return JSON.stringify(fn("processFlows")(plant, net, fn("processReader")(topo, { "sensor.meter": { state, attributes: { unit_of_measurement: unit } } }), {}));
+  };
+  const metered = ["flow_meter_entity", "house_flow_meter_entity"].map((key) =>
+    [flowsOf(key, "0.6", "m³/h") === flowsOf(key, "10", "L/min"), flowsOf(key, "0.6", "L/min") === flowsOf(key, "10", "L/min")].join()).join(" ");
+  check("a flow meter in m³/h and one in L/min give the same flow, and the unit is read", metered === "true,false true,false", metered);
+  const warm = (state) => {
+    const text = fn("processTempText")(Number(state)), slots = [{ key: "outdoor_temp_entity", entity: "sensor.out" }];
+    const read = fn("processReader")({ slots }, { "sensor.out": { state, attributes: { unit_of_measurement: "°C" } } });
+    const tiles = fn("processTilesHtml")(plant, { ...fn("processFlows")(plant, net, read, {}), segments: net.segments }, read, {});
+    return `${text} ${(/tile-n">([^<]*)</.exec(tiles) || [])[1]}`;
+  };
+  const degrees = ["21.04", "21.06"].map(warm).join(" | ");
+  check("a reading is written to one decimal, in its vessel and in its tile", degrees === "21 °C 21 | 21.1 °C 21.1", degrees);
+
+  // A step runs above 0.05 kW: in the chart's runs, in the editor's own slots and in its cost estimate.
+  const rows = [0, 0.05, 0.05, 2, 2, 0.05].map((kw, i) => ({ t: plan.space_plan.forecast[i].t, price: 1, space_power: kw, dhw_power: 0 }));
+  const dim = structuredClone(slotStates);
+  dim[DEFAULT_SPACE].attributes.forecast = rows;
+  dim[DEFAULT_DHW].attributes.forecast = [];
+  const faint = build(dim, { what_if: true });
+  const spans = (runs) => runs.map((r) => (r.end - r.start) / 900000).join();
+  const running = [spans(Card.slots.runsFrom(rows, "space_power")), spans(faint.manual.draft().space), String(Card.slots.typicalPower(rows, "space_power")), String(faint.manual.costDelta().planned)].join(" ");
+  check("a step at 0.05 kW is not running: in the runs, the editor's slots, the typical power and the cost", running === "2 2 2 1", running);
+
+  const days = ["mo", "tu-fr", "sa, su", "mo,", "monday", ""].map((w) => String(cardOwner("dayList")(w))).join("|");
+  check("dayList: two-letter days, singly, in a list or as a span, and null for any other word", days === "mo|tu-fr|sa,su|null|null|null", days);
+
+  const panel = build(slotStates, { what_if: true });
+  panel._onCardClick({});
+  panel.whatIf.onAddQuietWindow({ stopPropagation() {} });
+  panel.whatIf.onAddQuietWindow({ stopPropagation() {} });
+  const named = ["wi-remove", "wi-quiet-remove"].map((cls) =>
+    [...html(panel).matchAll(new RegExp(`class="${cls}" data-index="(\\d+)"\\s+title="[^"]*" aria-label="([^"]*)"`, "g"))].map((m) => `${m[1]}:${/\d+/.exec(m[2])}`).join()).join(" ");
+  check("the button beside a window names that window, to the reader and to the card", named === "0:1,1:2 0:1,1:2", named);
+
+  const house = fn("processZones")({ parts: ["zone", "buffer", "zone"].map((kind, id) => ({ kind, id })) }).map((p) => p.id).join();
+  const unheated = [{ heated: false }, { heated: true }, {}].map((r) => fn("isUnheated")(r)).join();
+  check("a plant's zones keep the order they are piped in, and a group that does not say is heated", house === "0,2" && unheated === "true,false,false", `${house} ${unheated}`);
+}
+
 console.log(fails ? `\n${fails} CARD CHECK(S) FAILED` : "\nALL CARD CHECKS PASSED");
 process.exit(fails?1:0);
 
