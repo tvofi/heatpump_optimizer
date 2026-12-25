@@ -454,6 +454,98 @@ tvofi at `2026-12-22T01:26Z` for `R12-DESIGN-REVIEW-READINESS` (design r3
   require `@tvofi` approving review under `main-protect` code-owner review.
 - 2026-12-22, as recorded (round 12 plan, "Target spread rule: option (c)"; ADR-R12-042): the 40% cap on one metric's share of the round's dS stays recorded as unmet; no weight is edited; a round-end proposal (`proposal-triage.md`) re-weighs the scored metrics.
 
+## Round 12 rulings, 2026-12-23 to 2026-12-25
+
+Text in parentheses before or after a quote says what it answers or binds.
+
+- 2026-12-25: "Do not defer work to round 13, even if it means delaying round
+  closure. That is always the rule. But try to optimize the plan first"
+- 2026-12-24: "I mean that a feature should never negatively affect any type of
+  setup in the combination matrix of heat system installs. This is always the
+  rule, for every feature (it is the generality dimension of the audit
+  programme)"
+- 2026-12-25: "When you do optimizations like this, be sure that the solutions
+  is simple, general and doesn't create unnecessary complexity by special case
+  handling, aligned with the audit generality dimension, the objective function
+  and the architecture dimension" (moves to policy with CLASS-CLOSE-GOV).
+- 2026-12-25: "Call all test scripts what they are actually named"
+- 2026-12-25: "Can you make sure to cleanup the tree to maximum 4 branches"
+- 2026-12-25: "At round end, same as last round"
+- 2026-12-25: "Archives of past work history should not be classified as dead"
+- 2026-12-25: "Also look for dead documents that should be cleaned up"
+- 2026-12-25: "Yes, remove the Cursor copy of the rules"
+- 2026-12-25, on hung cloud test seats: "Stop them, you may always do that when
+  you need."
+- 2026-12-24: "Remember that the planner architect can plan refactorings and
+  deduplications that are not related to bug fixes, the judge will have to take
+  that into account." (`architect-planner.md` step 6 states refactor groups
+  only where findings fall short of the target, and `judge.md` states neither.)
+- 2026-12-25, on making the designs of round 13's per-room zones now, with the
+  building left in round 13: "Yes, do as you recommend"
+- 2026-12-25, on the loop-call budget raise of v11.1.1: "Yes it is ok provided
+  the slow machine update fixes it"
+- 2026-12-25: "Please make sure the playbook is stateless and applicable on any
+  future round"
+- 2026-12-25: "It is key that bankaifans install remains at least as good as
+  today, since it is the one known live installation. Under the generality rule
+  it should also work for any combination of a common combi tank setup and other
+  piping and heat pumps."
+- 2026-12-25: "Is there such a thing as mixed combi tanks on the market? If there
+  is, i suggestion an option to setup whether you have a separated or mixed
+  combi tank. If you set separated, it behaves similarly or the same as two
+  tanks but is visualized correctly in the process flow tab."
+- 2026-12-25: "Agreed, and also ask whether it is a tank in tank, which would
+  behave like a tank with no difference between too and bottom (assumption)"
+- 2026-12-23: "Make sure to plan any docs and texts fixes in an optimal way
+  during the round, since some of our planned groups might change the behaviour
+  the docs describe."
+- 2026-12-24, on the architecture-score study: "Change of plan. I want the
+  architecture score study done as soon as possible"
+- 2026-12-25, on the setup assistant: "No, hold that off for a while. I want an
+  investigation of the AI assistant functionality, so that it makes full use of
+  all useful available data to enable the user to set an optimal configuration
+  for their install, in general, absolutely not only tied to combi tanks"
+  (orchestrator's reading: nothing of the assistant is built before he has
+  decided on the report).
+- 2026-12-25: "Also, you have many seats ongoing (not a problem per se), please
+  make sure their tasks are not overlapping or redundant"
+  (orchestrator's reading: before a job is published its files and its question
+  are compared with every live and queued job; a shared question gets one owner,
+  named in both texts).
+- 2026-12-25 (`R12-OWNER-NIGHT-MINIMUM`): "If the planner allows the same colder
+  temperature today at night for everyone and that is intended, make that offset
+  configurable."
+- 2026-12-25, answers to seven numbered questions: "1. Yes. 2. Yes. 3. Yes, it
+  can also suggest figures based on sensor data, if possible and truly helpful.
+  4. Yes, in those conditions. 5. Go by your recommendation. 6. Yes. 7. Show me
+  the list first." What they decide, by number: (1) a new group
+  `R12-OWNER-ASSISTANT-GUIDE`, part 1 (a weekly set-up check in the house and a
+  page of outcomes, no model); (2) part 2 (the model turns the user's words into
+  set-up answers and explains findings); (3) it may suggest figures from sensor
+  data only where truly helpful, and part 3 (trying values for price against
+  comfort) only if the ten-house test and the time on a small computer hold;
+  (4) the policy texts of `R12-CLASS-CLOSE-GOV` (simplicity, model routing), the
+  round playbook, the merge method and the Cursor removal may merge after an
+  approving review without tvofi reading them first, under mandate 7995383668;
+  (6) tank in tank ships as an option once the design is approved; (7) dead
+  documents: the list first, nothing deleted before.
+- 2026-12-25 (`R12-OWNER-ASSISTANT-GUIDE`): "Have the AI do things where it is
+  truly helpful. Anything that can be made mechanically should be mechanical. I
+  would, however, want it to be able to point out likely misconfigurations, such
+  as setting a heat pump return temperature as a floor loop return temperature
+  on an install when these temperatures would not be the same, if possible."
+- 2026-12-25: "the general rule from now on should be that the AI should only do
+  things no reasonably simple mechanical check can do"
+- 2026-12-25, on the button that asks the model for tuning proposals: "Yes,
+  remove the button once the setup check replaces it"
+- 2026-12-25 (`R12-OWNER-STATELESS-DOCS`, `R12-OWNER-ROUND-PLAYBOOK`; the first
+  2 are `web-decomp-stage.js`, and `codeql-triage-poll.sh` with its page): "You
+  may delete the first 2. Pictures and logos stay, since they define the
+  integrations visual design voice. I agree with moving round 9-11 to the
+  archive, I also suggest archiving round documentation as permanent round
+  closeout action to be added to the playbook"
+- 2026-12-25 (`R12-OWNER-STATELESS-DOCS`): "Yes, I still use antigravity"
+
 ## Superseded, spent or expired
 
 - 2026-11-15, tvofi on the orchestrator's list: "Retire your candidates". Each
@@ -550,3 +642,6 @@ tvofi at `2026-12-22T01:26Z` for `R12-DESIGN-REVIEW-READINESS` (design r3
     `dev/governance/rules/defect-root-cause.md`.
   - 2026-09-17 session grant duration:
     `dev/governance/decisions/0007-after-this-session-owner-approval-per-pull-request.md`.
+- 2026-12-24, the architecture-score study at the end of round 12, before the
+  round 13 baseline: superseded the same day by "Change of plan. I want the
+  architecture score study done as soon as possible".
