@@ -3728,9 +3728,6 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
             # the priced flow; the model refuses the curve lift there too, so
             # saving it would be a switch that does nothing.
             errors[CONF_FLOW_CURVE_COP_ENABLED] = "flow_curve_needs_direct_plant"
-        if merged.get(CONF_DHW_COMBI_TANK_ENABLED) and not params.combi_tank_active:
-            # #3225: judged by the model's own predicate, never a copy of it.
-            errors[CONF_DHW_COMBI_TANK_ENABLED] = "combi_needs_store"
         if refused := hy.refusal(merged):
             errors[CONF_HYBRID_SOURCE_ENABLED] = refused  # D7 (#4001)
         errors.update(rs.refusal(merged))

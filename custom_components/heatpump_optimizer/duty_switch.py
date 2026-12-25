@@ -140,21 +140,19 @@ class SwitchContext:
     plan_stays: bool = False
 
     #: The hot-water approach's readings (:func:`approach_inputs`): supply and
-    #: tank in °C, each with its age and whether its source was seen polling,
-    #: and whether a combi store is active.
+    #: tank in °C, each with its age and whether its source was seen polling.
     supply_c: float | None = None
     supply_age_min: float | None = None
     supply_polls: bool = False
     tank_c: float | None = None
     tank_age_min: float | None = None
     tank_polls: bool = False
-    combi: bool = False
 
     def approach_void(self) -> bool:
         """Whether a hot-water approach episode is dropped: :meth:`void_cause`
         but the power-feedback loop, which moves the space target and not a
-        hot-water leg's supply, or a combi store."""
-        return self.combi or self.void_cause() not in (None, "feedback_loop")
+        hot-water leg's supply."""
+        return self.void_cause() not in (None, "feedback_loop")
 
     def void_cause(self) -> str | None:
         """The first reading that could stop the compressor by itself."""
@@ -516,12 +514,11 @@ class _Record:
     #: Whether the compressor read settled stopped as that solve started: its step 0 is entered from a stop.
     solve_stopped: bool = False
     #: The open hot-water approach episode (memory only: a restart drops it),
-    #: the approach latched at the last solve (0 on a combi store), the
-    #: hot-water minimum it served, and whether the last pass read combi.
+    #: the approach latched at the last solve, and the
+    #: hot-water minimum it served.
     approach_ep: dhw_approach.Episode | None = None
     approach_min: float = 0.0
     served_dhw_min: float = 0.0
-    combi: bool = False
 
     def drop_episodes(self) -> None:
         """Drop the open switch and approach episodes uncounted."""
@@ -584,7 +581,6 @@ async def note_pass(rec: _Record, when: datetime, ctx: SwitchContext) -> None:
     await _load(rec)
     running_signal.confirm(rec.signal, when)
     rec.dirty = rec.learner.note_pass(when, ctx, rec.signal.tracker.pending is not None) or rec.dirty
-    rec.combi = ctx.combi
     _approach_pass(rec, when, ctx)
     if rec.dirty:
         await _persist(rec)
@@ -594,7 +590,7 @@ def _approach_write(rec: _Record, when: datetime, new: Any, entering: bool, ctx:
     """A mode write leaving hot water books the open episode censored at its duration; entering it may open one.
 
     An episode opens with a hot-water minimum served (0 with the configured
-    one off), no combi store, nothing in :meth:`SwitchContext.approach_void`,
+    one off), nothing in :meth:`SwitchContext.approach_void`,
     and the supply read below the tank.
     """
     ep = rec.approach_ep
@@ -625,16 +621,14 @@ def _approach_pass(rec: _Record, when: datetime, ctx: SwitchContext) -> None:
         rec.dirty = True
 
 
-def approach_inputs(reader: Any, params: Any) -> dict[str, Any]:
+def approach_inputs(reader: Any) -> dict[str, Any]:
     """The :class:`SwitchContext` fields of the approach, read through ``reader`` (°C, #961).
 
-    The tank is the configured hot-water probe, the potable tank wherever an
-    episode can open (a combi store opens none).
+    The tank is the configured hot-water probe.
     """
     supply, tank = reader.read(CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY), reader.read(CONF_DHW_TEMP_ENTITY)
     return {"supply_c": supply.ok_value, "supply_age_min": supply.age_minutes, "supply_polls": _polls(reader, supply),
-            "tank_c": tank.ok_value, "tank_age_min": tank.age_minutes, "tank_polls": _polls(reader, tank),
-            "combi": bool(getattr(params, "combi_tank_active", False))}
+            "tank_c": tank.ok_value, "tank_age_min": tank.age_minutes, "tank_polls": _polls(reader, tank)}
 
 
 def _polls(reader: Any, reading: Any) -> bool:
@@ -872,7 +866,7 @@ def _fields(rec: _Record | None, cfg: Any) -> dict[str, Any]:
     fields: dict[str, Any] = (rec.learner if rec is not None else DutySwitchLearner()).config_fields()
     before = duty_legs.IDLE if rec is None or rec.leg is None else _LEG_CODE.get(rec.leg[0], duty_legs.IDLE)
     stopped = rec is not None and running_signal.running_now(rec.signal) is False
-    approach = 0.0 if rec is None or rec.combi else rec.learner.approach.minutes
+    approach = 0.0 if rec is None else rec.learner.approach.minutes
     if rec is not None:
         rec.solve_before, rec.solve_stopped, rec.approach_min = before, stopped, approach
         rec.served_dhw_min = duty_legs.entry_rule(duty_legs.DEFAULT_RULE, cfg, before, stopped, approach).dhw_min

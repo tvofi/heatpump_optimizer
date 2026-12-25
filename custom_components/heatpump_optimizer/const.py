@@ -1065,12 +1065,15 @@ CONF_DHW_ELASTIC_LEGIONELLA_ENABLED: Final = "dhw_elastic_legionella_enabled"
 DEFAULT_DHW_ELASTIC_LEGIONELLA_ENABLED: Final = False
 CONF_DHW_LEGIONELLA_MIN_INTERVAL_DAYS: Final = "dhw_legionella_min_interval_days"
 DEFAULT_DHW_LEGIONELLA_MIN_INTERVAL_DAYS: Final = 5.0
-#: #3225 (R10-COMBI-TANK) — the buffer store is also the hot water tank: hot
+#: #3225 — a combi store: one volume is both the buffer and the hot water tank: hot
 #: water is made through an exchanger in the heating water. The model reads
 #: two numbers only, the exchanger effectiveness eps = (T_tap - T_in) /
 #: (T_store - T_in) at the typical draw flow and the litres of potable water
 #: held inside the store; the type select is the options flow's pre-fill of
 #: those two numbers and nothing reads it below the flow.
+#: ``combi_zones`` splits the store into the buffer tank and the hot-water tank.
+#: Share of a combi store's volume above the heating return (the hot-water zone).
+COMBI_UPPER_SHARE: Final = 0.5
 CONF_DHW_COMBI_TANK_ENABLED: Final = "dhw_combi_tank_enabled"
 DEFAULT_DHW_COMBI_TANK_ENABLED: Final = False
 CONF_DHW_COMBI_TANK_TYPE: Final = "dhw_combi_tank_type"

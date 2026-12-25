@@ -28,7 +28,7 @@ import numpy as np
 from . import mixing_valve
 from .const import WOOD_TANK_MAX_TEMP
 from .valve_store import (
-    SourceStep, buffer_capacity, buffer_loss_kw, combi_net_floored_kw, coupling_phi, coupling_spread_k,
+    SourceStep, buffer_capacity, buffer_loss_kw, coupling_phi, coupling_spread_k,
     direct_excess_kw, floor_weighted_room, lift_delivery, nzone_flow_set, nzone_valve_delivery, source_lifts,
     step_two_zone_excess, tank_charge_rate, tanks_coupled, two_tank_active, two_tank_coupling_kw, two_tank_rates, two_zone_flow_set,
     valve_two_zone_delivery, valve_ua,
@@ -154,12 +154,11 @@ class NZoneRun(NamedTuple):
 class _Horizon(NamedTuple):
     """A trajectory's weather as the zone groups take it over ``n`` steps, a
     series not given at its neutral 0. ``ext`` is the free hydronic heat, never
-    negative, and ``exo`` a combi store's signed flux, kW. ``free`` is ``[n, K]``
+    negative, kW. ``free`` is ``[n, K]``
     kW, ``room`` the part of it from rooms' own sources, ``loss`` ``[n, K]`` kW/K."""
 
     outdoor: list[float]
     ext: list[float]
-    exo: list[float]
     free: np.ndarray
     room: np.ndarray | None
     loss: np.ndarray
@@ -175,16 +174,15 @@ def _horizon(
     free, room = _free_heat(model, zones, series(weather.solar_radiation), hours, weather.room_heat_kw)
     return _Horizon(
         series(weather.outdoor_temps), [max(0.0, kw) for kw in series(weather.external_heat_kw)],
-        series(weather.buffer_exo_kw), free, room,
+        free, room,
         zone_loss(model, series(weather.wind_speeds), series(weather.precipitation)))
 
 
 class _Step(NamedTuple):
-    """What one horizon step holds for all of its sub-steps: ``_Horizon``'s ``ext`` and
-    ``exo``, the valve's curve in degC, and the second source."""
+    """What one horizon step holds for all of its sub-steps: ``_Horizon``'s ``ext``,
+    the valve's curve in degC, and the second source."""
 
     ext: float
-    exo: float
     flow_set: float
     source: SourceStep | None
 
@@ -236,8 +234,7 @@ def _valved_flows(
     is its own store takes the free heat, and the coupling flux where the two are joined."""
     c_buf, c_w = buffer_capacity(p), p.wood_tank_thermal_mass
     modelled = wood if two_tank else None
-    exo = step.exo if step.exo >= 0.0 else combi_net_floored_kw(p.dhw_store, buffer, step.exo, dt)
-    charge = pump_kw + (0.0 if two_tank else step.ext) + exo
+    charge = pump_kw + (0.0 if two_tank else step.ext)
     got = nzone_valve_delivery(
         p, node, (buffer, modelled), step.flow_set, charge, step.ext, dt, step.source, emitter_factor=emitter_factor)
     drawn, loss = sum_groups(got.stores), buffer_loss_kw(p, buffer)
@@ -310,7 +307,7 @@ def simulate_nzone(
     airs, slabs, buffers, woods = [air], [slab], [buffer], [wood]
     booked = np.zeros((6, rows, n))
     for i in range(n):
-        step = _Step(sky.ext[i], sky.exo[i], curve[i], None if lift is None else lift.at(i))
+        step = _Step(sky.ext[i], curve[i], None if lift is None else lift.at(i))
         for _ in range(n_sub):
             node, pump_kw = zones.node(air, slab), pump_heat(i, buffer)
             flows = _valved_flows(
@@ -374,20 +371,19 @@ def first_row(tracks: Mapping[str, Any]) -> tuple[Any, ...]:
 
 
 def step_legacy_two_zone(
-    model: ThermalModel, state: ThermalState, heat_kw: tuple[float, float, float],
+    model: ThermalModel, state: ThermalState, heat_kw: tuple[float, float],
     air: tuple[float, float, float | None, tuple[float, float] | None], dt_hours: float, zone_loss_kw_k: tuple[float, float], valve_target: float | None = None,
     source: SourceStep | None = None, limits: tuple[float, float, float] | None = None, metered: bool = False,
 ) -> ThermalState:
     """One explicit step of the two floors and their tanks, for a house that stores no zone groups.
 
-    ``heat_kw`` is the pump's, the free hydronic and a combi store's net
-    hot-water heat; ``air`` the outdoor temperature, the sun in W/m2, the hour of
+    ``heat_kw`` is the pump's and the free hydronic heat; ``air`` the outdoor temperature, the sun in W/m2, the hour of
     the internal gains and each floor's own room heat; ``zone_loss_kw_k`` the floors' weather-adjusted
     losses. ``metered`` says a meter read the pump's heat. It books the step's
     refusals and flows on ``model`` as ``simulate_step`` reads them. Every
     expression keeps its order: its floats are the two-zone goldens'.
     """
-    pump_heat_kw, ext, buffer_exo_kw = heat_kw
+    pump_heat_kw, ext = heat_kw
     outdoor_temp, solar_radiation, hour_of_day, room_heat_kw = air
     u_upper, u_lower = zone_loss_kw_k
     p = model.params
@@ -396,8 +392,6 @@ def step_legacy_two_zone(
     wood_temp = state.wood_tank_temperature
     two_tank = throttled and two_tank_active(p, state)
     thermal_power = pump_heat_kw + (0.0 if two_tank else ext)
-    if throttled and buffer_exo_kw:
-        thermal_power += buffer_exo_kw
 
     area_ratio = p.upper_floor_area_ratio
 

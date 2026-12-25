@@ -43,6 +43,7 @@ from .const import (
     TOPOLOGY_VALVE_UPPER_DIRECT_SLAB,
     topology_layout_valid,
     CONF_BUFFER_TANK_TEMP_ENTITY,
+    CONF_DHW_COMBI_TANK_ENABLED,
     CONF_DHW_TEMP_ENTITY,
     CONF_FLOOR_RETURN_TEMP_ENTITY,
     CONF_HOUSE_POWER_ENTITY,
@@ -960,7 +961,6 @@ def layout_edges(
     wood: bool,
     dhw_coil: bool = False,
     dhw: bool = False,
-    combi: bool = False,
     zone_groups: Sequence[ZoneGroupSpec] = (),
 ) -> list[tuple[str, str]]:
     """The drawn edge set of a layout under this configuration's flags.
@@ -1028,10 +1028,8 @@ def layout_edges(
     # pipe entirely, leaving the tank floating unconnected (#40 feedback,
     # item 2) — with a coil, the only pipe shown was the wood one, which
     # implied the tank had no electric heat source at all.
-    # A combi store (#3225) makes hot water from the buffer's own water, so the
-    # hot water edge leaves the buffer, not the pump.
     if dhw:
-        edges.append(("buffer_tank" if combi else "heat_pump", "dhw_tank"))
+        edges.append(("heat_pump", "dhw_tank"))
     return edges
 
 
@@ -1130,7 +1128,6 @@ def describe_setup(
         wood=wood,
         dhw_coil=p.dhw_coil_active,
         dhw=p.dhw_enabled,
-        combi=p.combi_tank_active,
         zone_groups=p.zone_groups,
     )
     catalog = [
@@ -1158,7 +1155,6 @@ def describe_setup(
                 wood=wood,
                 dhw_coil=p.dhw_coil_active,
                 dhw=p.dhw_enabled,
-                combi=p.combi_tank_active,
                 zone_groups=p.zone_groups,
             )],
         }
@@ -1169,9 +1165,8 @@ def describe_setup(
         "language": language,
         "two_zone": p.two_zone_enabled,
         "dhw": p.dhw_enabled,
-        # Where hot water is made (#3225): "combi" is the buffer store through
-        # its exchanger, "tank" the separate hot water tank.
-        "dhw_source": "combi" if p.combi_tank_active else "tank",
+        # Whether the two tanks are one combi store's zones (#3225).
+        "dhw_source": "combi" if config.get(CONF_DHW_COMBI_TANK_ENABLED) else "tank",
         "valve_mode": p.mixing_valve_mode,
         # Additive (issue #40): the layout key the model resolved to, and
         # whether it runs the two-tank physics. Both renderers key off these
@@ -1415,14 +1410,10 @@ def dhw_coast_miss_sek(extra_kwh: float, price: float) -> float:
 
 
 def _combi_store_probed(config: Mapping[str, Any]) -> bool:
-    """A combi store's buffer probe already reads the hot water's store (#3225).
-
-    One node: the seed takes the buffer probe for both levels, so a DHW probe
-    adds no information and its miss prices nothing.
+    """A combi store's buffer probe alone already seeds the hot water (#3225),
+    so a DHW probe's miss prices nothing.
     """
-    return bool(config.get(CONF_BUFFER_TANK_TEMP_ENTITY)) and (
-        ThermalParameters.from_config(config).combi_tank_active
-    )
+    return bool(config.get(CONF_BUFFER_TANK_TEMP_ENTITY) and config.get(CONF_DHW_COMBI_TANK_ENABLED))
 
 
 def rank_sensor_gaps(

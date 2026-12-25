@@ -321,10 +321,8 @@ def build(
         )
     )
 
-    # A combi store is the `buffer_tank` component below (combi implies
-    # `buffer_is_store`), so a `dhw_tank` beside it would count it twice.
     store = params.dhw_store
-    if params.dhw_enabled and not store.combi:
+    if params.dhw_enabled:
         components.append(
             StorageComponent(
                 name="dhw_tank",

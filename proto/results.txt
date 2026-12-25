@@ -1,0 +1,170 @@
+KEY
+A: split = two tanks entered by hand (option off); top = combi option today, probe high up; mean = the same, mean of two probes; zones1/zones2 = the split,
+   one/two probes; whole1 = the split, whole coil to the upper zone; +kind = a refused hot-water step heats the rooms. The table's figures are 24 h lives.
+B-F: today1 = combi option today; law1/law2 = the split, one/two probes; split1/split2 = the same without the series coil law; law1@.8 = share 0.8 in the plan.
+   plants: lay35/50/65 = true upper share; whole = no diverter; mixed = fully mixed. miss = kWh of tap heat short; cold = kWh tapped under the minimum less 1 K;
+   low = K h of room under its minimum; net = cost less end heat (a level, only differences mean anything); cpu = s per solve.
+D and E: d12-N is the N-th combi install of combi.json, not its row name: d12-35 = install 105, d12-385 = install 719, d12-455 = install 837.
+TOTALS (today / split): B, the 21 layered runs without "wood": miss 4.28 / 1.49, low 147.1 / 12.1, cpu 108.4 / 124.3. D, 15 installs: miss 12.5 / 5.18 of 156.0,
+   low 80.5 / 64.6, cpu 30.7 / 48.4.
+
+A. ACCEPTANCE HARNESS (d12_layered at 3cd943a77b, proto/live.py), 24 h, starts 6 and 18
+sum over the starts; room is a mean, room_min the lowest; null: the widest gap one start's money makes under moved prices
+fully mixed | split | main  | even=92.78 bill=107.62 kwh_hot=51.46 kwh_heat=29.26 under=0.00 over=0.23 room=23.59 gap=0.00 room_min=22.84 lowtop=420.07 short_kwh=0.81 cut_kwh=1.63 starts=14.00 | null=0.00 | even by start 48.4 44.3
+fully mixed | top   | main  | even=92.76 bill=107.30 kwh_hot=77.85 kwh_heat=5.52 under=0.00 over=0.10 room=23.71 gap=0.00 room_min=22.90 lowtop=192.02 short_kwh=0.70 cut_kwh=13.51 starts=23.00 | null=0.00 | even by start 44.8 47.9
+fully mixed | whole1| spike | even=93.62 bill=107.59 kwh_hot=48.14 kwh_heat=32.21 under=0.00 over=0.23 room=23.57 gap=0.00 room_min=22.80 lowtop=416.40 short_kwh=0.80 cut_kwh=0.46 starts=15.00 | null=0.00 | even by start 50.0 43.6
+fully mixed | zones1| spike | even=98.00 bill=112.53 kwh_hot=48.73 kwh_heat=31.94 under=0.00 over=0.25 room=23.59 gap=0.00 room_min=22.79 lowtop=381.56 short_kwh=0.78 cut_kwh=2.34 starts=14.00 | null=0.00 | even by start 51.3 46.7
+fully mixed | zones2| spike | even=97.15 bill=109.65 kwh_hot=56.32 kwh_heat=20.96 under=0.00 over=0.22 room=23.59 gap=0.00 room_min=22.80 lowtop=421.86 short_kwh=0.78 cut_kwh=0.50 starts=15.00 | null=0.00 | even by start 49.6 47.5
+layered 10 K | split | main  | even=61.83 bill=70.00 kwh_hot=15.16 kwh_heat=55.26 under=0.39 over=0.00 room=22.63 gap=16.10 room_min=21.81 lowtop=38.28 short_kwh=0.00 cut_kwh=5.94 starts=25.00 | null=0.00 | even by start 33.9 27.9
+layered 10 K | top   | main  | even=65.26 bill=61.59 kwh_hot=20.52 kwh_heat=34.49 under=45.84 over=0.00 room=21.11 gap=20.55 room_min=19.90 lowtop=8.56 short_kwh=0.00 cut_kwh=46.43 starts=26.00 | null=0.00 | even by start 33.2 32.0
+layered 10 K | whole1| spike | even=62.48 bill=69.89 kwh_hot=15.38 kwh_heat=51.44 under=0.00 over=0.00 room=22.64 gap=16.00 room_min=22.04 lowtop=35.57 short_kwh=0.00 cut_kwh=4.72 starts=22.00 | null=0.00 | even by start 33.9 28.6
+layered 10 K | zones1| spike | even=65.17 bill=72.80 kwh_hot=15.59 kwh_heat=51.14 under=0.00 over=0.00 room=22.65 gap=16.00 room_min=22.05 lowtop=37.44 short_kwh=0.00 cut_kwh=5.92 starts=22.00 | null=0.00 | even by start 34.6 30.6
+layered 10 K | zones2| spike | even=66.75 bill=75.46 kwh_hot=16.38 kwh_heat=52.88 under=0.00 over=0.00 room=22.72 gap=16.15 room_min=22.06 lowtop=29.31 short_kwh=0.00 cut_kwh=8.84 starts=26.00 | null=0.00 | even by start 36.2 30.6
+layered 21 K | split | main  | even=55.11 bill=62.76 kwh_hot=5.29 kwh_heat=62.53 under=1.12 over=0.00 room=22.58 gap=17.25 room_min=21.71 lowtop=0.03 short_kwh=0.00 cut_kwh=6.34 starts=22.00 | null=0.07 | even by start 30.7 24.5
+layered 21 K | top   | main  | even=54.50 bill=54.86 kwh_hot=7.25 kwh_heat=52.16 under=35.11 over=0.00 room=21.37 gap=21.35 room_min=20.06 lowtop=0.00 short_kwh=0.00 cut_kwh=38.62 starts=12.00 | null=0.32 | even by start 26.7 27.8
+layered 21 K | top+kind| main  | even=40.34 bill=47.87 kwh_hot=2.21 kwh_heat=33.65 under=1.16 over=0.00 room=22.68 gap=18.30 room_min=21.55 lowtop=0.00 short_kwh=0.00 cut_kwh=0.00 starts=10.00 | null=0.00 | even by start 40.3
+layered 21 K | whole1| spike | even=57.47 bill=63.49 kwh_hot=5.69 kwh_heat=57.24 under=0.17 over=0.00 room=22.53 gap=17.20 room_min=21.93 lowtop=0.56 short_kwh=0.00 cut_kwh=10.85 starts=31.00 | null=0.00 | even by start 31.0 26.5
+layered 21 K | zones1| spike | even=60.77 bill=66.66 kwh_hot=5.05 kwh_heat=57.40 under=0.13 over=0.00 room=22.56 gap=18.80 room_min=21.91 lowtop=0.07 short_kwh=0.00 cut_kwh=9.97 starts=35.00 | null=0.10 | even by start 33.4 27.4
+layered 21 K | zones1+kind| spike | even=35.87 bill=41.68 kwh_hot=2.37 kwh_heat=32.58 under=0.00 over=0.00 room=22.72 gap=17.00 room_min=22.32 lowtop=0.10 short_kwh=0.00 cut_kwh=0.00 starts=11.00 | null=0.00 | even by start 35.9
+layered 21 K | zones2| spike | even=61.67 bill=68.96 kwh_hot=5.03 kwh_heat=60.06 under=0.08 over=0.00 room=22.64 gap=18.75 room_min=21.94 lowtop=0.56 short_kwh=0.00 cut_kwh=12.36 starts=34.00 | null=0.00 | even by start 33.9 27.8
+two ordinary tanks | split | main  | even=31.08 bill=38.35 kwh_hot=2.21 kwh_heat=36.10 under=0.51 over=0.00 room=22.51 gap=17.80 room_min=21.75 lowtop=2.21 short_kwh=0.00 cut_kwh=3.08 starts=8.00 | null=0.00 | even by start 31.1
+36 lives of 36, 0 failed: COMPLETE
+
+On the house's own pipes (own1, own2: series coil; ownw: whole coil), store limit 55 C
+sum over the starts; room is a mean, room_min the lowest; null: the widest gap one start's money makes under moved prices
+fully mixed | own1  | spike | even=94.11 bill=108.89 kwh_hot=53.07 kwh_heat=27.68 under=0.00 over=0.25 room=23.61 gap=0.00 room_min=22.83 lowtop=406.05 short_kwh=0.78 cut_kwh=0.50 starts=12.00 | null=0.00 | even by start 49.3 44.9
+fully mixed | ownw  | spike | even=93.30 bill=108.13 kwh_hot=50.59 kwh_heat=30.05 under=0.00 over=0.26 room=23.59 gap=0.00 room_min=22.79 lowtop=420.73 short_kwh=0.79 cut_kwh=0.41 starts=13.00 | null=0.00 | even by start 50.1 43.2
+layered 10 K | own1  | spike | even=68.23 bill=77.24 kwh_hot=16.50 kwh_heat=54.74 under=0.30 over=0.00 room=22.64 gap=16.55 room_min=21.83 lowtop=26.50 short_kwh=0.00 cut_kwh=8.50 starts=28.00 | null=0.00 | even by start 36.5 31.7
+layered 10 K | ownw  | spike | even=64.71 bill=73.55 kwh_hot=15.99 kwh_heat=54.29 under=0.35 over=0.00 room=22.62 gap=16.00 room_min=21.81 lowtop=38.25 short_kwh=0.00 cut_kwh=3.68 starts=24.00 | null=0.00 | even by start 34.3 30.4
+layered 21 K | own1  | spike | even=61.73 bill=69.89 kwh_hot=5.05 kwh_heat=63.06 under=1.04 over=0.00 room=22.57 gap=18.90 room_min=21.74 lowtop=0.55 short_kwh=0.00 cut_kwh=11.73 starts=35.00 | null=0.23 | even by start 33.8 28.0
+layered 21 K | own2  | spike | even=61.73 bill=69.89 kwh_hot=5.05 kwh_heat=63.06 under=1.04 over=0.00 room=22.57 gap=18.90 room_min=21.74 lowtop=0.55 short_kwh=0.00 cut_kwh=11.73 starts=35.00 | null=0.00 | even by start 33.8 28.0
+layered 21 K | ownw  | spike | even=58.21 bill=65.63 kwh_hot=4.59 kwh_heat=62.18 under=1.11 over=0.00 room=22.52 gap=17.45 room_min=21.72 lowtop=0.65 short_kwh=0.00 cut_kwh=11.70 starts=27.00 | null=0.00 | even by start 31.5 26.8
+15 lives of 15, 0 failed: COMPLETE
+
+Null, option off, spike tree
+sum over the starts; room is a mean, room_min the lowest; null: the widest gap one start's money makes under moved prices
+two ordinary tanks | split | spike | even=31.08 bill=38.35 kwh_hot=2.21 kwh_heat=36.10 under=0.51 over=0.00 room=22.51 gap=17.80 room_min=21.75 lowtop=2.21 short_kwh=0.00 cut_kwh=3.08 starts=8.00 | null=0.00 | even by start 31.1
+2 lives of 2, 0 failed: COMPLETE
+
+B. proto/layered.py, plan every 6 h (wood and wood4 modelled no wood tank: they repeat mod and count for nothing)
+lay35 cold        law1       kwh  75.3 cost  98.32 net  -65.01 miss 0.11 cold 1.26 low  3.08 room 19.97 top[52.2, 57.5, 59.9] bot[25.4, 31.8, 34.7] st1 cpu5.8 optimal
+lay35 cold        today1     kwh  65.5 cost  81.45 net  -75.83 miss 0.08 cold 0.76 low 11.15 room 19.64 top[49.8, 59.3, 59.9] bot[24.0, 31.0, 33.7] st5 cpu6.18 optimal
+lay35 field       law1       kwh  30.1 cost  34.04 net -121.21 miss  0.4 cold 4.42 low  0.25 room 20.53 top[51.8, 56.2, 59.9] bot[21.2, 27.5, 37.8] st7 cpu7.19 optimal
+lay35 field       today1     kwh  22.8 cost  26.29 net -120.39 miss 0.31 cold 4.09 low  8.16 room 19.83 top[49.6, 59.2, 59.9] bot[21.1, 24.7, 38.6] st11 cpu6.22 optimal
+lay35 novalve     law1       kwh  25.4 cost  28.85 net -120.73 miss 0.33 cold  4.4 low  0.36 room 20.58 top[51.9, 57.2, 59.9] bot[27.0, 27.0, 27.0] st7 cpu1.63 optimal
+lay35 novalve     today1     kwh  23.4 cost  27.02 net -121.61 miss 1.32 cold  6.5 low  0.36 room 20.57 top[42.9, 47.0, 50.4] bot[27.0, 27.0, 27.0] st5 cpu1.68 optimal
+lay50 april       law1       kwh   5.3 cost   6.39 net -144.67 miss  0.0 cold  0.0 low   0.0 room 20.72 top[52.7, 58.5, 59.9] bot[18.7, 20.9, 24.7] st5 cpu3.2 optimal
+lay50 april       today1     kwh   5.0 cost   6.81 net -143.52 miss  0.0 cold  0.0 low   0.0 room 20.64 top[49.8, 59.4, 59.9] bot[18.6, 20.6, 24.7] st7 cpu2.11 optimal
+lay50 cold        law1       kwh  75.7 cost   98.5 net  -66.16 miss  0.0 cold  0.0 low  2.65 room 19.99 top[51.5, 53.7, 58.4] bot[25.1, 32.0, 35.1] st2 cpu5.57 optimal
+lay50 cold        today1     kwh  66.6 cost  83.04 net  -75.77 miss  0.0 cold  0.0 low 11.45 room 19.63 top[49.9, 59.4, 59.9] bot[24.0, 31.3, 33.9] st3 cpu5.42 optimal
+lay50 field       law1       kwh  31.0 cost  35.42 net -121.44 miss  0.0 cold  0.0 low  0.26 room 20.54 top[51.5, 55.9, 59.4] bot[21.1, 27.3, 39.6] st7 cpu6.0 optimal
+lay50 field       today1     kwh  24.6 cost  28.33 net  -121.0 miss  0.0 cold  0.0 low  8.82 room  19.8 top[49.7, 59.1, 59.9] bot[21.1, 24.7, 40.3] st9 cpu7.23 optimal
+lay50 field_nowin law1       kwh  31.4 cost  35.59 net -121.72 miss 0.01 cold 0.06 low  0.26 room 20.52 top[51.5, 57.0, 59.9] bot[22.1, 28.7, 39.4] st8 cpu6.98 optimal
+lay50 field_nowin today1     kwh  23.7 cost   27.2 net -120.74 miss  0.0 cold 0.04 low  8.63 room 19.81 top[49.9, 59.5, 59.9] bot[21.3, 24.6, 40.0] st11 cpu6.1 optimal
+lay50 large       law1       kwh  33.1 cost  36.95 net -128.27 miss  0.0 cold  0.0 low  0.29 room 20.53 top[52.9, 56.1, 59.9] bot[22.0, 28.8, 39.6] st5 cpu5.05 optimal
+lay50 large       today1     kwh  21.5 cost  24.26 net -127.27 miss  0.0 cold  0.0 low  14.7 room 19.53 top[49.6, 59.6, 59.9] bot[20.1, 23.4, 38.3] st5 cpu4.3 optimal
+lay50 manual      law1       kwh  31.7 cost  35.65 net -121.76 miss  0.0 cold  0.0 low  0.29 room 20.53 top[53.1, 57.3, 59.9] bot[21.7, 27.6, 39.5] st5 cpu3.57 optimal
+lay50 manual      today1     kwh  24.5 cost  28.62 net -120.41 miss  0.0 cold  0.0 low  8.28 room 19.82 top[49.6, 59.3, 59.9] bot[21.0, 24.6, 39.7] st8 cpu2.82 optimal
+lay50 mod         law1       kwh  31.7 cost  35.65 net -121.76 miss  0.0 cold  0.0 low  0.29 room 20.53 top[53.1, 57.3, 59.9] bot[21.7, 27.6, 39.5] st5 cpu6.07 optimal
+lay50 mod         law2       kwh  31.7 cost  35.72 net -121.65 miss  0.0 cold  0.0 low  0.29 room 20.53 top[53.1, 57.2, 59.9] bot[21.8, 27.8, 39.5] st5 cpu6.24 optimal
+lay50 mod         today1     kwh  24.2 cost  27.98 net -120.56 miss  0.0 cold  0.0 low  8.15 room 19.83 top[49.7, 59.3, 59.9] bot[21.0, 24.8, 40.3] st6 cpu6.63 optimal
+lay50 mod         todaymean  kwh  27.3 cost  32.69 net -119.39 miss  0.0 cold  0.0 low  3.31 room 20.06 top[54.4, 59.5, 59.9] bot[22.2, 26.0, 40.7] st7 cpu6.37 optimal
+lay50 nested      law1       kwh  29.6 cost  33.24 net -124.95 miss  0.0 cold  0.0 low  0.31 room 20.54 top[45.7, 49.0, 51.3] bot[21.7, 28.3, 38.9] st6 cpu5.28 optimal
+lay50 nested      today1     kwh  23.5 cost  27.01 net -122.85 miss  0.0 cold  0.0 low  9.85 room 19.75 top[49.6, 59.3, 59.9] bot[20.5, 24.3, 39.5] st8 cpu5.6 optimal
+lay50 novalve     law1       kwh  26.6 cost  30.03 net -121.31 miss  0.0 cold  0.0 low  0.36 room 20.58 top[52.6, 55.8, 59.9] bot[27.0, 27.0, 27.0] st6 cpu1.5 optimal
+lay50 novalve     today1     kwh  23.5 cost  27.16 net -122.08 miss 0.86 cold  6.5 low  0.36 room 20.58 top[42.9, 46.2, 50.0] bot[27.0, 27.0, 27.0] st5 cpu1.28 optimal
+lay50 outlet55    law1       kwh  29.8 cost  33.82 net  -122.0 miss 0.22 cold 3.24 low   0.3 room 20.52 top[48.7, 52.5, 53.7] bot[21.8, 27.8, 39.6] st7 cpu6.06 optimal
+lay50 outlet55    today1     kwh  45.2 cost  60.85 net  -88.39 miss 0.03 cold 0.24 low  6.98 room 19.88 top[49.7, 54.1, 54.9] bot[21.4, 25.6, 39.9] st5 cpu6.75 optimal
+lay50 small       law1       kwh  30.2 cost  34.69 net -116.06 miss 0.01 cold  0.0 low  0.25 room 20.53 top[49.5, 57.5, 59.9] bot[20.0, 27.7, 39.9] st6 cpu10.56 optimal
+lay50 small       today1     kwh  27.3 cost  32.99 net -114.35 miss  0.0 cold  0.0 low  1.93 room 20.14 top[49.7, 59.0, 59.9] bot[21.5, 25.9, 43.0] st7 cpu6.96 optimal
+lay50 solar       law1       kwh  27.8 cost  31.42 net -124.86 miss  0.0 cold  0.0 low   0.0 room 20.69 top[53.1, 57.3, 59.9] bot[21.8, 26.9, 42.2] st6 cpu7.1 optimal
+lay50 solar       today1     kwh  21.1 cost  24.13 net -124.89 miss  0.0 cold  0.0 low  3.87 room 20.01 top[49.7, 59.3, 59.9] bot[21.1, 24.9, 40.3] st7 cpu7.87 optimal
+lay50 station     law1       kwh  31.7 cost  36.04 net -120.77 miss 0.41 cold 5.19 low  0.29 room 20.53 top[53.7, 59.3, 59.9] bot[21.8, 27.0, 39.8] st5 cpu5.49 optimal
+lay50 station     today1     kwh  24.1 cost  27.69 net  -120.2 miss 0.46 cold 5.89 low  7.17 room 19.87 top[49.6, 59.4, 59.9] bot[20.8, 24.2, 40.7] st7 cpu5.67 optimal
+lay50 summer      law1       kwh   3.4 cost   4.29 net -181.72 miss  0.0 cold  0.0 low   0.0 room 23.86 top[52.6, 58.4, 59.9] bot[18.7, 20.8, 27.0] st5 cpu0.22 optimal
+lay50 summer      today1     kwh   1.3 cost    1.7 net -181.74 miss 0.71 cold 4.66 low   0.0 room 23.86 top[42.6, 51.2, 56.9] bot[18.6, 20.8, 27.0] st3 cpu0.4 optimal
+lay50 twozone     law1       kwh  26.5 cost  32.85 net -119.22 miss  0.0 cold  0.0 low   0.0 room 20.61 top[52.6, 57.2, 59.9] bot[20.5, 23.6, 37.7] st9 cpu22.47 optimal
+lay50 twozone     today1     kwh  15.4 cost   20.2 net -120.17 miss  0.0 cold  0.0 low 16.79 room 19.43 top[49.9, 59.3, 59.9] bot[18.5, 21.0, 32.9] st8 cpu12.43 optimal
+lay50 wood        law1       kwh  31.7 cost  35.65 net -121.76 miss  0.0 cold  0.0 low  0.29 room 20.53 top[53.1, 57.3, 59.9] bot[21.7, 27.6, 39.5] st5 cpu6.9 optimal
+lay50 wood        today1     kwh  24.2 cost  27.98 net -120.56 miss  0.0 cold  0.0 low  8.15 room 19.83 top[49.7, 59.3, 59.9] bot[21.0, 24.8, 40.3] st6 cpu7.33 optimal
+lay65 cold        law1       kwh  75.9 cost  98.81 net  -66.52 miss  0.0 cold  0.0 low  2.23 room 20.01 top[50.2, 54.7, 58.2] bot[24.8, 32.0, 34.9] st1 cpu6.71 optimal
+lay65 cold        today1     kwh  67.8 cost   84.3 net  -75.99 miss  0.0 cold  0.0 low 11.11 room 19.65 top[49.9, 59.5, 59.9] bot[23.9, 31.6, 34.0] st4 cpu6.09 optimal
+lay65 field       law1       kwh  32.0 cost  36.88 net -121.77 miss  0.0 cold  0.0 low  0.24 room 20.52 top[50.2, 55.2, 59.5] bot[21.8, 27.8, 42.2] st8 cpu6.44 optimal
+lay65 field       today1     kwh  25.1 cost  29.05 net -121.05 miss  0.0 cold  0.0 low  9.02 room 19.79 top[49.7, 59.2, 59.9] bot[21.0, 24.3, 42.9] st7 cpu5.3 optimal
+lay65 novalve     law1       kwh  27.3 cost  31.01 net -121.33 miss  0.0 cold  0.0 low  0.36 room 20.57 top[52.1, 56.0, 59.0] bot[27.0, 27.0, 27.0] st7 cpu1.38 optimal
+lay65 novalve     today1     kwh  23.6 cost   27.3 net -122.61 miss 0.51 cold 5.49 low  0.36 room 20.57 top[43.2, 45.8, 50.0] bot[27.0, 27.0, 27.0] st6 cpu1.36 optimal
+mixed cold        law1       kwh  75.8 cost  98.53 net  -67.79 miss 2.49 cold  6.5 low   0.0 room 20.41 top[28.1, 33.1, 39.4] bot[28.1, 33.1, 39.4] st3 cpu7.48 optimal
+mixed cold        today1     kwh  86.3 cost 110.17 net  -62.95 miss 1.76 cold  6.5 low   0.0 room 20.67 top[27.3, 36.5, 43.0] bot[27.3, 36.5, 43.0] st2 cpu6.41 optimal
+mixed field       law1       kwh  30.8 cost   38.0 net -119.65 miss 2.45 cold  6.5 low   0.0 room 20.99 top[24.9, 30.6, 41.0] bot[24.9, 30.6, 41.0] st7 cpu4.13 optimal
+mixed field       today1     kwh  45.5 cost  61.59 net -107.96 miss 0.21 cold 2.56 low   0.0 room  21.2 top[25.9, 41.3, 45.0] bot[25.9, 41.3, 45.0] st8 cpu4.45 optimal
+mixed mod         law2       kwh  30.7 cost  37.64 net -119.58 miss 2.54 cold  6.5 low   0.0 room 20.98 top[24.9, 30.6, 40.8] bot[24.9, 30.6, 40.8] st7 cpu5.61 optimal
+mixed mod         todaymean  kwh  46.3 cost  61.55 net -107.72 miss 0.22 cold 2.76 low   0.0 room  21.3 top[28.4, 41.5, 45.0] bot[28.4, 41.5, 45.0] st3 cpu5.18 optimal
+mixed novalve     law1       kwh  26.0 cost  29.35 net -123.54 miss  0.0 cold  0.0 low  0.36 room 20.56 top[40.7, 45.5, 48.5] bot[40.7, 45.5, 48.5] st6 cpu1.29 optimal
+mixed novalve     today1     kwh  25.1 cost  29.37 net -122.67 miss 0.46 cold 4.55 low  0.36 room 20.58 top[38.2, 41.9, 45.9] bot[38.2, 41.9, 45.9] st7 cpu1.27 optimal
+whole cold        law1       kwh  77.3 cost 101.37 net   -64.4 miss 0.96 cold 6.32 low  1.09 room 20.16 top[38.5, 44.5, 50.0] bot[27.4, 32.4, 40.3] st2 cpu6.91 optimal
+whole cold        today1     kwh  86.0 cost 110.08 net  -59.21 miss 0.61 cold 5.67 low   0.0 room 20.36 top[41.2, 45.4, 50.0] bot[25.9, 34.0, 44.8] st3 cpu5.33 optimal
+whole field       law1       kwh  32.2 cost  38.06 net -119.83 miss 1.11 cold 5.49 low   0.0 room 20.72 top[37.9, 44.7, 50.0] bot[23.6, 29.4, 41.1] st8 cpu5.8 optimal
+whole field       today1     kwh  43.4 cost  59.12 net -106.45 miss 0.57 cold 5.19 low   0.0 room 20.82 top[41.6, 44.8, 50.0] bot[22.8, 34.9, 45.1] st9 cpu4.23 optimal
+whole novalve     law1       kwh  31.9 cost  38.09 net -110.15 miss 1.25 cold  6.5 low  0.36 room 20.54 top[37.6, 44.2, 50.0] bot[27.0, 27.0, 27.0] st7 cpu1.5 optimal
+whole novalve     today1     kwh  23.8 cost  27.69 net -120.32 miss 1.25 cold  6.5 low  0.36 room 20.58 top[37.6, 44.2, 50.0] bot[27.0, 27.0, 27.0] st6 cpu1.23 optimal
+
+C. the same, plan every hour (whole, mixed, field); wood4 and direct every 6 h
+lay50 direct      law1       kwh  69.7 cost  88.69 net   -71.1 miss  0.0 cold  0.0 low   0.0 room 20.53 top[53.0, 56.2, 59.9] bot[23.9, 28.6, 32.0] st1 cpu20.09 optimal
+lay50 direct      today1     kwh  60.0 cost  74.13 net  -80.51 miss  0.0 cold  0.0 low  7.88 room 19.97 top[50.0, 59.9, 59.9] bot[20.4, 26.1, 30.7] st3 cpu15.67 optimal
+lay50 direct_mild law1       kwh  26.3 cost  32.44 net -119.54 miss  0.0 cold  0.0 low   0.0 room 20.61 top[52.5, 57.2, 59.9] bot[20.9, 23.7, 36.5] st2 cpu19.65 optimal
+lay50 direct_mild today1     kwh  18.3 cost  24.64 net -118.93 miss  0.0 cold  0.0 low 10.08 room  19.7 top[50.0, 59.5, 59.9] bot[19.5, 21.9, 30.8] st6 cpu15.92 optimal
+lay50 field       law1       kwh  31.2 cost  35.06 net -122.03 miss  0.0 cold  0.0 low  0.27 room 20.54 top[52.5, 55.8, 59.9] bot[21.8, 26.9, 39.1] st9 cpu7.42 optimal
+lay50 field       today1     kwh  16.8 cost  22.31 net -119.12 miss  0.0 cold  0.0 low 24.82 room 19.07 top[49.3, 55.2, 58.5] bot[20.4, 23.0, 31.2] st7 cpu7.13 optimal
+lay50 wood4       law1       kwh  31.7 cost  35.65 net -121.76 miss  0.0 cold  0.0 low  0.29 room 20.53 top[53.1, 57.3, 59.9] bot[21.7, 27.6, 39.5] st5 cpu8.31 optimal
+lay50 wood4       today1     kwh  24.2 cost  27.98 net -120.56 miss  0.0 cold  0.0 low  8.15 room 19.83 top[49.7, 59.3, 59.9] bot[21.0, 24.8, 40.3] st6 cpu8.99 optimal
+mixed field       law1       kwh  48.2 cost  62.66 net  -109.1 miss 0.21 cold 2.95 low   0.0 room 21.21 top[26.0, 41.8, 49.1] bot[26.0, 41.8, 49.1] st9 cpu5.86 optimal
+mixed field       law1@.8    kwh  46.1 cost  59.56 net -111.51 miss  0.5 cold 5.01 low   0.0 room  21.2 top[25.9, 39.8, 47.0] bot[25.9, 39.8, 47.0] st11 cpu11.56 optimal
+mixed field       today1     kwh  50.6 cost  66.97 net -107.25 miss 0.08 cold  0.3 low   0.0 room 21.42 top[29.3, 42.9, 45.6] bot[29.3, 42.9, 45.6] st8 cpu4.82 optimal
+whole field       law1       kwh  44.3 cost  57.12 net -109.16 miss 0.67 cold  4.6 low   0.0 room  20.9 top[39.8, 46.2, 50.2] bot[25.2, 32.4, 45.7] st11 cpu5.59 optimal
+whole field       law1@.8    kwh  38.9 cost  49.87 net -114.05 miss 0.91 cold 5.49 low   0.0 room  20.8 top[39.3, 44.7, 50.0] bot[23.7, 30.9, 39.9] st11 cpu12.33 optimal
+whole field       today1     kwh  35.6 cost  53.36 net -105.71 miss 0.41 cold 6.32 low  4.78 room 19.93 top[43.8, 44.9, 50.0] bot[22.3, 27.9, 40.9] st10 cpu7.18 optimal
+
+D. D12 installs, every 35th of 514, plan every 6 h
+lay50 d12-0       law1       kwh   3.9 cost   6.49 net -165.48 miss 0.06 cold 9.87 low   0.0 room 20.55 top[49.9, 56.6, 59.9] bot[27.0, 27.0, 27.0] st9 cpu1.02 optimal
+lay50 d12-0       today1     kwh   2.9 cost   4.48 net -167.22 miss 0.77 cold 9.87 low   0.0 room 20.55 top[40.6, 52.7, 59.9] bot[27.0, 27.0, 27.0] st7 cpu1.03 optimal
+lay50 d12-105     law1       kwh   3.4 cost    5.5 net -191.56 miss  0.0 cold 1.24 low   0.0 room 24.36 top[44.7, 57.3, 59.9] bot[15.8, 20.9, 27.0] st5 cpu2.36 optimal
+lay50 d12-105     today1     kwh   2.5 cost   2.62 net -193.33 miss 0.14 cold 5.58 low   0.0 room 24.36 top[42.4, 48.2, 59.9] bot[15.1, 20.9, 27.0] st6 cpu0.64 optimal
+lay50 d12-140     law1       kwh  10.6 cost    0.4 net   -28.8 miss  0.0 cold 1.14 low   0.0 room 20.91 top[47.8, 58.0, 59.9] bot[27.0, 27.0, 27.0] st8 cpu1.02 optimal
+lay50 d12-140     today1     kwh   9.8 cost  -0.14 net  -29.36 miss 0.23 cold  5.6 low   0.0 room 20.91 top[38.8, 58.0, 60.0] bot[27.0, 27.0, 27.0] st8 cpu1.09 optimal
+lay50 d12-175     law1       kwh   4.0 cost   5.38 net -177.01 miss  0.0 cold 0.76 low   0.0 room 23.84 top[46.7, 57.5, 59.9] bot[15.5, 19.1, 27.0] st5 cpu0.48 optimal
+lay50 d12-175     today1     kwh   2.8 cost   3.78 net -176.83 miss 0.19 cold 3.96 low   0.0 room 23.84 top[41.5, 57.4, 59.9] bot[15.3, 19.3, 27.0] st8 cpu0.45 optimal
+lay50 d12-210     law1       kwh   4.2 cost   5.03 net -121.28 miss 0.74 cold10.44 low  0.23 room 20.41 top[53.3, 57.7, 59.9] bot[25.7, 26.3, 27.0] st13 cpu1.79 optimal
+lay50 d12-210     today1     kwh   3.2 cost   3.85 net -122.83 miss  2.0 cold10.44 low  0.23 room 20.41 top[39.8, 53.0, 59.9] bot[25.7, 26.3, 27.0] st8 cpu1.92 optimal
+lay50 d12-245     law1       kwh   2.0 cost   1.25 net  -52.01 miss 3.32 cold10.44 low   0.0 room 23.77 top[40.2, 50.1, 59.9] bot[10.6, 12.9, 21.5] st14 cpu10.18 optimal
+lay50 d12-245     today1     kwh   1.3 cost   0.67 net  -52.59 miss 4.91 cold10.44 low   0.0 room 23.77 top[15.5, 52.7, 60.0] bot[10.5, 12.3, 21.5] st10 cpu3.42 optimal
+lay50 d12-280     law1       kwh  19.2 cost  28.35 net -136.35 miss 0.06 cold 9.87 low 15.77 room 19.52 top[48.8, 51.7, 59.9] bot[27.0, 27.0, 27.0] st8 cpu0.92 optimal
+lay50 d12-280     today1     kwh  18.0 cost   25.9 net -138.36 miss 0.81 cold 9.87 low 15.89 room 19.53 top[40.4, 49.0, 59.9] bot[27.0, 27.0, 27.0] st4 cpu0.93 optimal
+lay50 d12-315     law1       kwh   3.4 cost   4.39 net -118.32 miss 0.26 cold10.44 low   0.0 room 23.81 top[49.7, 54.5, 59.9] bot[13.0, 17.3, 26.9] st8 cpu1.04 optimal
+lay50 d12-315     today1     kwh   3.7 cost   4.52 net -118.45 miss 0.33 cold10.44 low   0.0 room 23.81 top[49.5, 56.4, 59.9] bot[13.1, 17.4, 26.9] st9 cpu0.63 optimal
+lay50 d12-35      law1       kwh  59.9 cost  41.37 net  -60.52 miss 0.11 cold 8.84 low 15.62 room 19.52 top[47.5, 55.2, 59.9] bot[17.6, 25.6, 36.0] st7 cpu8.2 optimal
+lay50 d12-35      today1     kwh  56.2 cost  39.11 net  -60.49 miss  0.0 cold 9.53 low 19.85 room 19.29 top[49.7, 57.3, 59.9] bot[17.6, 23.9, 34.2] st4 cpu4.85 optimal
+lay50 d12-350     law1       kwh  17.6 cost  26.21 net -261.48 miss 0.02 cold 9.87 low 10.49 room 20.05 top[49.0, 56.9, 59.9] bot[25.8, 26.4, 27.0] st8 cpu2.18 optimal
+lay50 d12-350     today1     kwh  16.0 cost  16.77 net -269.16 miss 0.54 cold 9.87 low 10.67 room 20.04 top[44.6, 49.3, 59.9] bot[25.8, 26.4, 27.0] st5 cpu2.46 optimal
+lay50 d12-385     law1       kwh  22.5 cost  19.85 net -128.19 miss 0.32 cold10.15 low  6.83 room 20.22 top[48.6, 51.5, 59.9] bot[13.8, 19.8, 49.2] st9 cpu5.93 optimal
+lay50 d12-385     today1     kwh  21.1 cost   20.5 net -125.33 miss  0.0 cold10.15 low  9.92 room 19.94 top[54.8, 58.3, 59.9] bot[13.9, 19.7, 50.2] st8 cpu3.98 optimal
+lay50 d12-420     law1       kwh   2.4 cost   0.82 net   -32.9 miss 0.17 cold10.44 low   0.0 room 23.79 top[42.3, 56.2, 59.9] bot[27.0, 27.0, 27.0] st11 cpu0.16 optimal
+lay50 d12-420     today1     kwh   1.5 cost   0.43 net  -33.33 miss 2.07 cold10.15 low   0.0 room 23.79 top[26.7, 56.8, 60.0] bot[26.7, 26.7, 27.0] st9 cpu0.16 optimal
+lay50 d12-455     law1       kwh  16.7 cost  18.97 net -115.71 miss  0.1 cold10.44 low 15.69 room 19.61 top[49.9, 58.2, 59.9] bot[14.1, 17.7, 36.2] st9 cpu10.44 optimal
+lay50 d12-455     today1     kwh  12.7 cost  15.56 net -114.28 miss  0.0 cold10.44 low  23.9 room 19.15 top[49.9, 58.8, 59.9] bot[13.9, 17.4, 36.6] st6 cpu6.41 optimal
+lay50 d12-490     law1       kwh   3.2 cost   3.81 net -155.45 miss  0.0 cold 0.76 low   0.0 room 23.76 top[45.4, 57.3, 59.9] bot[25.9, 26.4, 27.0] st6 cpu0.11 optimal
+lay50 d12-490     today1     kwh   2.9 cost   3.48 net -155.82 miss  0.0 cold 4.08 low   0.0 room 23.76 top[45.1, 50.0, 59.9] bot[25.9, 26.4, 27.0] st9 cpu0.14 optimal
+lay50 d12-70      law1       kwh   5.4 cost  13.35 net -296.78 miss 0.02 cold 9.87 low   0.0 room 20.56 top[49.1, 57.2, 59.9] bot[25.8, 26.4, 27.0] st8 cpu2.53 optimal
+lay50 d12-70      today1     kwh   4.4 cost   6.14 net -303.21 miss 0.51 cold 9.87 low   0.0 room 20.62 top[44.6, 50.2, 59.9] bot[25.8, 26.4, 27.0] st7 cpu2.63 optimal
+
+E. three of them, plan every hour
+lay50 d12-35      law1       kwh  61.1 cost  44.02 net  -58.69 miss 0.04 cold 9.18 low  18.3 room 19.37 top[49.7, 55.3, 59.9] bot[17.9, 26.1, 35.0] st8 cpu8.72 optimal
+lay50 d12-35      today1     kwh  48.0 cost  34.97 net  -59.97 miss  0.0 cold 9.07 low  30.1 room 18.82 top[49.7, 58.2, 59.9] bot[16.6, 22.6, 32.6] st10 cpu4.86 optimal
+lay50 d12-385     law1       kwh  22.1 cost  19.59 net -128.51 miss 0.31 cold10.15 low  7.71 room 20.15 top[49.1, 54.8, 59.9] bot[13.8, 19.7, 37.3] st13 cpu7.6 optimal
+lay50 d12-385     today1     kwh  14.2 cost  16.29 net -121.19 miss  0.0 cold10.44 low  22.2 room 19.23 top[54.8, 58.5, 59.9] bot[13.5, 18.5, 42.3] st12 cpu5.01 optimal
+lay50 d12-455     law1       kwh  17.4 cost  19.58 net -116.37 miss  0.1 cold10.44 low 15.28 room 19.66 top[49.9, 56.8, 59.9] bot[14.1, 17.9, 37.0] st13 cpu11.43 optimal
+lay50 d12-455     today1     kwh  13.6 cost  16.53 net -114.71 miss  0.0 cold10.44 low 23.63 room 19.18 top[49.9, 59.8, 59.9] bot[13.9, 17.5, 36.3] st13 cpu7.54 optimal
+
+F. the coil law: split1 gives the upper zone the whole coil, law1 the series coil; plan every 4 h
+lay50 field       law1       kwh  31.1 cost  34.89 net -122.14 miss 0.01 cold  0.0 low  0.26 room 20.52 top[51.6, 55.2, 59.9] bot[21.9, 28.2, 39.6] st8 cpu7.25 optimal
+lay50 field       split1     kwh  29.4 cost  33.98 net -121.88 miss 0.35 cold 4.22 low  0.27 room 20.52 top[47.9, 49.4, 52.8] bot[21.9, 27.9, 39.5] st8 cpu7.31 optimal
+lay50 field       today1     kwh  25.4 cost  31.91 net -119.03 miss  0.0 cold  0.0 low  9.77 room 19.74 top[49.7, 59.0, 59.9] bot[22.3, 24.4, 33.9] st7 cpu6.8 optimal

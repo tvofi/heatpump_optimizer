@@ -33,7 +33,7 @@ from .const import (
 from .coordinator import HeatPumpOptimizerConfigEntry, HeatPumpOptimizerCoordinator
 from .entity import HeatPumpOptimizerEntity, action_heating, action_mode, commanded_power_kw, publish_then_refresh
 from .entity import dhw_setpoint, effective_outdoor, live_mode, payload_number, published_displace, zone_setpoint_attributes
-from .entity import PayloadFlagMixin, dhw_split_attributes
+from .entity import PayloadFlagMixin
 from . import heat_curve
 from .entry_config import EntryConfig
 
@@ -103,9 +103,6 @@ class HeatPumpOptimizerClimate(PayloadFlagMixin, HeatPumpOptimizerEntity, Climat
     _attr_name = None
     _attr_translation_key = "heat_pump_optimizer"
     _platform_domain = "climate"
-    # The combi split's static documentation, as ``split_method`` is on the
-    # lifetime sensors: shown, never recorded.
-    _unrecorded_attributes = frozenset({"dhw_split"})
     _attr_native_temperature_unit = UnitOfTemperature.CELSIUS
     _attr_hvac_modes = [HVACMode.OFF, HVACMode.HEAT, HVACMode.AUTO]
     _attr_supported_features = (
@@ -244,7 +241,6 @@ class HeatPumpOptimizerClimate(PayloadFlagMixin, HeatPumpOptimizerEntity, Climat
             "solar_radiation_wm2": data.get("solar_radiation"),
             "dhw_setpoint": dhw_setpoint(data),
             **zone_setpoint_attributes(action),
-            **dhw_split_attributes(getattr(self.coordinator, "thermal_params", None)),
         }
         for key, absent in _PUBLISHED_AS_IS.items():
             attrs[key] = data.get(key, absent)

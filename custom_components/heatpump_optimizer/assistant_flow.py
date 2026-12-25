@@ -192,14 +192,13 @@ def page_gates() -> dict[str, Callable[[Mapping[str, Any]], bool]]:
     return assistant.build_page_gates(two_zone_from_config, dhw_enabled_from_config)
 
 
-def shape_tuple(config: Mapping[str, Any]) -> tuple[bool, bool, bool, bool, bool]:
-    """Plant shape 5-tuple from ``ThermalParameters.from_config`` and ``wood_furnace_on``."""
+def shape_tuple(config: Mapping[str, Any]) -> tuple[bool, bool, bool, bool]:
+    """Plant shape 4-tuple from ``ThermalParameters.from_config`` and ``wood_furnace_on``."""
     params = ThermalParameters.from_config(config)
     return (
         bool(params.dhw_enabled),
         bool(params.two_zone_enabled),
         bool(params.buffer_is_store),
-        bool(params.combi_tank_active),
         bool(wood_furnace_on(config)),
     )
 

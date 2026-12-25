@@ -26,7 +26,7 @@ from .zone_groups import (
 )
 
 if TYPE_CHECKING:
-    from .thermal_model import DhwStore, ThermalModel, ThermalParameters, ThermalState
+    from .thermal_model import ThermalModel, ThermalParameters, ThermalState
 
 def buffer_capacity(p: ThermalParameters) -> float:
     """The buffer tank's heat capacity, kWh/K, as every step integrates it:
@@ -46,16 +46,6 @@ def floor_weighted_room(upper: Any, lower: Any, area_ratio: Any) -> Any:
     """The two-zone room temperature: the floors weighted by area, for the
     scalar step, its batch twin and the valve equilibrium."""
     return upper * area_ratio + lower * (1.0 - area_ratio)
-
-
-def combi_net_floored_kw(store: DhwStore, temp: Any, net_kw: Any, dt_hours: float) -> Any:
-    """A combi store's net hot-water flux ``net_kw`` at ``temp``, the draw in
-    it held to what the store has over ``dt_hours`` above ``store_step``'s
-    cold-water floor (#4649): its own float where that floor is not reached.
-    Elementwise for the batch twin."""
-    held = np.maximum(temp - min(store.inlet_c, store.ambient_c), 0.0) * store.capacity_kwh_per_c
-    loss = store.ua_kw_per_c * (temp - store.ambient_c)
-    return np.maximum(net_kw, np.minimum(loss - held / max(dt_hours, 1e-6), 0.0))
 
 
 def dhw_coil_debit(
@@ -195,8 +185,8 @@ def tank_charge_rate(
     refuse, kW: the one clamp of every throttled step, scalar or batch.
 
     All heat stops at ``buffer_max_temp``. The pump's part, ``pump_kw``, also
-    stops at its maximum outlet; what warms the tank without it (a wood fire, a
-    combi store's hot-water side) does not. Of the pump's heat,
+    stops at its maximum outlet; what warms the tank without it (a wood fire) does
+    not. Of the pump's heat,
     ``crossed_kw`` has left ``dT_buf`` for a joined wood tank and is not this
     tank's to refuse. Only the charging direction is
     clamped: a tank read above a ceiling cools at its physical rate, its excess

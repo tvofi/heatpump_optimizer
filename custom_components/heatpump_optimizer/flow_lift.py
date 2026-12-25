@@ -131,8 +131,7 @@ def curve_supply_temp(
 #: spread is not priced.
 CHARGE_OFFSET_SPACE_PRIOR_K = 5.0
 #: Hot water through a jacket or coil (a separate tank, a wood coil): the usual
-#: exchanger approach at rated heat, K. A combi store is charged directly and takes
-#: the space prior.
+#: exchanger approach at rated heat, K.
 CHARGE_OFFSET_COIL_PRIOR_K = 10.0
 #: The learned offsets' bounds, K: the space and the hot-water median.
 CHARGE_OFFSET_SPACE_MAX_K = 15.0
@@ -158,15 +157,14 @@ def _stored_window(data: Any, high: float) -> list[float]:
 
 def charge_offset_priors(supply: bool, p: ThermalParameters) -> tuple[float, float]:
     """``(space, hot water)`` charging offsets, K, before any sample, for an
-    install with (``supply``) or without a supply probe. The ACTIVE combi store
-    takes the store's own prior; a combi switch the plant cannot use does not.
+    install with (``supply``) or without a supply probe.
 
     Both 0 with no supply probe, but a configured pump ceiling opts the hot
     water into the taper at its documented default."""
     space = CHARGE_OFFSET_SPACE_PRIOR_K if supply else 0.0
     if not supply and p.pump_max_outlet_c is None:
         return space, 0.0
-    return space, CHARGE_OFFSET_SPACE_PRIOR_K if p.combi_tank_active else CHARGE_OFFSET_COIL_PRIOR_K
+    return space, CHARGE_OFFSET_COIL_PRIOR_K
 
 
 @dataclass
