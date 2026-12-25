@@ -20,7 +20,7 @@ self-test finder-overlap rc=0 (1 s, logs/011.log)
 self-test owner-only-launcher rc=0 (71 s, logs/012.log)
 self-test corpus-mirror rc=0 (90 s, logs/013.log)
 self-test owner-only-channel rc=0 (80 s, logs/014.log)
-self-test loop-ledger: NOT RUN
+self-test loop-ledger rc=0 (24 s, logs/015.log)
 self-test field-coverage: NOT RUN
 self-test comment-poster: NOT RUN
 self-test push-script-decisions: NOT RUN
