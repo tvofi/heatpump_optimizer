@@ -7743,7 +7743,7 @@ def _r12_scen_seam_and_pins():
                 _h_g = FakeHass({"sensor.sc": FakeState("1.0", attributes={"unit_of_measurement": _u, "raw_today": _rows24})})
                 _cfg_g = _EC.from_mapping({_c.CONF_SCENARIO_SOURCE: _c.SCENARIO_SOURCE_EXTERNAL, _c.CONF_SCENARIO_CURRENCY_FACTOR: _f})
                 _v1 = _c.CONF_SCENARIO_CURRENCY_FACTOR in _so.validate_entity_selection(_h_g, "sensor.sc", _c.SCENARIO_SOURCE_TEMPLATE, "SEK", _f)
-                _v2 = _ss._entity_price_check({"unit_of_measurement": _u, "raw_today": _rows24}, None, "SEK", _cfg_g, owner=None)[1] == "currency_mismatch"
+                _v2 = _ss._entity_price_check({"unit_of_measurement": _u, "raw_today": _rows24}, None, "SEK", _cfg_g)[1] == "currency_mismatch"
                 _v3 = _ss._hourly_entity_status(_cfg_g, {"scenario_currency": _dc(_u, {})}, "SEK") == "currency_mismatch"
                 _vw = _mm_fn(_dc(_u, {}), "SEK", _f)
                 if not (_v1 == _v2 == _v3 == _vw):
@@ -7752,7 +7752,7 @@ def _r12_scen_seam_and_pins():
     _base_cfg_bf = _EC.from_mapping({_c.CONF_SCENARIO_SOURCE: _c.SCENARIO_SOURCE_EXTERNAL})
     for _bf in (0.0, -1.0, float("nan"), float("inf")):
         _cfg_bf_f = _replace(_base_cfg_bf, scenario_currency_factor=_bf)
-        _s1 = _ss._entity_price_check({"unit_of_measurement": "EUR/kWh", "raw_today": _rows24}, None, "SEK", _cfg_bf_f, owner=None)[1]
+        _s1 = _ss._entity_price_check({"unit_of_measurement": "EUR/kWh", "raw_today": _rows24}, None, "SEK", _cfg_bf_f)[1]
         _s2 = _ss._hourly_entity_status(_cfg_bf_f, {"scenario_currency": "EUR"}, "SEK")
         if _s1 != "entity_unavailable" or _s2 != "entity_unavailable":
             _bad_factors_ok = False
@@ -7793,8 +7793,8 @@ def _r12_scen_seam_and_pins():
     _ss.clear_scenario_month(_led_clr, "2026-10")
 
     # _entity_price_check, _resolve_template_price, _resolve_entity_price
-    _ep_none = _ss._entity_price_check(None, None, "SEK", _cfg_ext, owner=None)
-    _ep_empty = _ss._entity_price_check({}, None, "SEK", _cfg_ext, owner=None)
+    _ep_none = _ss._entity_price_check(None, None, "SEK", _cfg_ext)
+    _ep_empty = _ss._entity_price_check({}, None, "SEK", _cfg_ext)
     _tp_zero = _ss._resolve_template_price(_cfg_flat_z := _replace(_cfg_flat, scenario_flat_price=0.0), 1.0)
     _tp_neg = _ss._resolve_template_price(_replace(_cfg_flat, scenario_flat_price=-0.01), 1.0)
     _tp_nan = _ss._resolve_template_price(_replace(_cfg_flat, scenario_flat_price=float("nan")), 1.0)
@@ -7965,9 +7965,9 @@ def _r12_scen_seam_and_pins():
     _ss._set_meta(_led_mc3, _m_oct, _ss.SCENARIO_BASIS_META, float(_ss.scenario_basis(_cfg_flat)))
     _mr_half = _ss._merge_one_row({"month": "2026-10", "estimated": False}, _led_mc3, _ss.scenario_basis(_cfg_flat), "2026-12", _now, False, False)
 
-    # _pre_cutoff_hours excludes exact cutoff, _hourly_fee MODE_ENTITY, _hourly_total_rate missing fee, backfill_from_hourly off/skip
+    # _pre_cutoff_hours excludes exact cutoff, current_fee MODE_ENTITY, _hourly_total_rate missing fee, backfill_from_hourly off/skip
     _pch = _ss._pre_cutoff_hours(_m_oct, _m_oct + _td(hours=2))
-    _hf_ent = _ss._hourly_fee(_gf.GridFeeSchedule(mode=_gf.MODE_ENTITY, fixed=0.25), {_h0: 0.75}, _h0, _m_oct)
+    _hf_ent = _gf.GridFeeSchedule(mode=_gf.MODE_ENTITY, fixed=0.25).current_fee(_m_oct, 0.75)
     _htr_nofee = _ss._hourly_total_rate(_ss.BackfillContext(cfg=_cfg_flat, schedule=_gf.GridFeeSchedule(mode=_gf.MODE_ENTITY, fixed=0.25), opt_config=_oc_p, thermal_model=_tm_p), {"grid_fee": {}}, _h0, _m_oct)
     _led_ba_off = _led.MonthlyLedger()
     _led_ba_off.add(_m_oct, "savings_baseline", kwh=5.0, sek=5.0)
@@ -8127,7 +8127,7 @@ def _r12_scen_seam_and_pins():
         and _ewf == {_h0: 2.0}
         and _sc_cur == "EUR" and set(_sc_ser) == {_h0, _h1}
         and _math.isclose(_hm_ent["spot_price"][_h0], 1.5, abs_tol=1e-9)
-        and _math.isclose(_hm_ent["spot_price"][_h1], 1.9, abs_tol=1e-9)
+        and _h1 not in _hm_ent["spot_price"]  # its fee is unknown, so its spot is too
         and _math.isclose(_hm_raw["spot_price"][_h0], 12.6, abs_tol=1e-9)
         and _res_np == "ok" and _saves_np == [1] and _refs_np == [1]
         and _res_b2 == "ok"
@@ -10164,13 +10164,13 @@ R.check(
 _ms_dst = [(_ms_at(3, 29, 1, 45), 1.0, 0.0, None), (_ms_at(3, 29, 3), 5.0, 0.0, None)]
 _ms_parts = _ms_l.interval_parts(_ms_pending(_ms_at(3, 29, 1, 45), _ms_dst), 0.5)
 R.check("the DST night is cut in real minutes", _ms_parts[0].spot == 3.0, repr(_ms_parts))
-# 0.0001 h does not survive the trip through seconds: 0.0001 * 3600 / 3600 != 0.0001.
 _ms_parts = _ms_l.interval_parts(_ms_pending(_ms_t, _ms_hourly), 0.0001)
-R.check("an interval left whole carries the elapsed hours exactly", _ms_parts[0].hours == 0.0001, repr(_ms_parts))
+R.check("an interval left whole carries the elapsed hours", _ms_close(_ms_parts[0].hours, 0.0001), repr(_ms_parts))
 _ms_p = _ms_l.interval_parts(_ms_pending(_ms_t, _ms_hourly), 0.5)[0]
 R.check(
-    "without a surplus a part is priced as one stretch at its own mean, plus its mean fee",
-    _ms_p.priced() == ((0.5, _ms_p.spot + _ms_p.fee, None),),
+    "a part is priced per stretch at its own price plus fee, which comes to its mean price plus its mean fee",
+    len(_ms_p.priced()) == 2 and all(s is None for _, _, s in _ms_p.priced())
+    and _ms_close(_ms_l.drawn(_ms_p.priced(), None, 1.0)[0], _ms_p.spot + _ms_p.fee),
     repr(_ms_p.priced()),
 )
 

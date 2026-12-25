@@ -1697,7 +1697,8 @@ def _pin_b539d450():
 
 
 def _mts_cov(start, end, **rule):
-    return grid_fee_mod.FeeRule(rate=1.0, **rule).coverage(start, end)
+    return grid_fee_mod.GridFeeSchedule(
+        mode=grid_fee_mod.MODE_RULES, rules=[grid_fee_mod.FeeRule(rate=1.0, **rule)]).interval_fee(start, end)
 
 
 def _mts_near(got, want):
@@ -1710,7 +1711,7 @@ def _mts_pin_coverage_windows():
         def at(day, hour, minute=0):
             return datetime(2026, 3, day, hour, minute, tzinfo=tz)
         day = {"hours": ((6.0, 12.0),)}
-        night = {"hours": ((22.0, 6.0),)}
+        night = {"hours": ((0.0, 6.0), (22.0, 24.0))}  # as parse_rules stores a wrapped window
         got = [
             _mts_cov(at(2, 5, 30), at(2, 6, 30), **day), _mts_cov(at(2, 11, 30), at(2, 12, 30), **day),
             _mts_cov(at(2, 7), at(2, 8), **day), _mts_cov(at(2, 13), at(2, 14), **day),
@@ -1778,14 +1779,16 @@ def _mts_pin_price_bound():
 
 
 def _mts_pin_price_rows_logged():
-    """#4502: non-numbers are dropped, and the warning names the largest magnitude refused."""
+    """#4502: the warning counts the rows refused and names the largest magnitude; the ingress takes no other non-number."""
     class Owner:
         pass
     owner = Owner()
-    rows = [{"total": t} for t in (True, "5", None, float("nan"), 1.5, -7000.0, 3000.0)]
-    kept = price_model_mod._keep_plausible_rows(rows, 1000.0, owner=owner)
+    rows = [{"start": f"2026-03-02T{h:02d}:00:00+01:00", "value": v}
+            for h, v in enumerate((True, "x", None, float("nan"), 1.5, -7000.0, 3000.0))]
+    kept = price_model_mod.prices_from_entity_attributes(
+        {"unit_of_measurement": "SEK/kWh", "raw_today": rows}, currency="SEK", owner=owner)
     text = log_latch_mod._HELD_CONDITIONS[owner]["implausible_price_rows"]
-    return kept == [{"total": 1.5}] and "Dropped 6 " in text and "7e+03" in text
+    return [r["total"] for r in kept] == [1.5] and "Dropped 2 " in text and "7e+03" in text
 
 
 def _mts_pin_tracker():
