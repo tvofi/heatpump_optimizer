@@ -151,3 +151,4 @@
 1798224963 HB waits for done-selftests
 1798225236 HB waits for done-selftests
 1798225395 CKPT selftest step beat-job-rows rc=1 snapshot bc52e2b6f4ce
+1798225409 CKPT selftest step selftest-absorb rc=0 snapshot d92359e276eb
