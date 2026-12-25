@@ -6,6 +6,7 @@
    "new": "return zones[1] if zone == \"lower\" or len(zones) > 1 else (zones or [\"upper_zone\"])[0]",
    "passed": [
     "tests/config_flow_steps.py",
+    "tests/features.py",
     "tests/features_inputs.py"
    ],
    "crash": {
@@ -29,7 +30,6 @@
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/env_drift.py",
-    "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_dhw.py",
@@ -52,6 +52,7 @@
    "anchor": "custom_components/heatpump_optimizer/scenario_savings.py:_apply_backfilled_totals CMP_BOUND ea485592",
    "new": "c_coeff = (c_pre / cov_hours / w_mean) * scale_t if c_pre >= 0 else 0.0",
    "passed": [
+    "tests/features.py",
     "tests/features_surface.py"
    ],
    "crash": {},
@@ -74,7 +75,6 @@
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/env_drift.py",
-    "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_dhw.py",

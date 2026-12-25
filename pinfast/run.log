@@ -105,3 +105,4 @@
 01:55:17 KILLED custom_components/heatpump_optimizer/zone_physics.py:123 GUARD_OFF by tests/features_surface.py (85s): without a valve one step serves any house, however stiff; behind one a light room's own circuit counts; without a valve the one group half a kelvin under the ho
 01:56:15 harmless comment under tests/features.py: LIVES, from ciproxy/pinfast-bases-5ea352d5
 01:56:21 KILLED custom_components/heatpump_optimizer/zone_physics.py:135 CLAMP_DROP by tests/features_surface.py (78s): a 50 Wh/K room behind 0.5 kW/K climbs to its 45 °C flow and never past it; taken in one sub-step it passes 60 °C; the sub-steps are the tanks' draw plus the joi
+02:15:40 unchanged tests/features.py: rc=0 failed=0 1269s
