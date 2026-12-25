@@ -81,3 +81,5 @@
 04:38:27 crash only custom_components/heatpump_optimizer/optimizer.py:3423 CLAMP_DROP under tests/features_surface.py: TypeError: object of type 'float' has no len()
 04:38:39 KILLED custom_components/heatpump_optimizer/optimizer.py:6199 GUARD_OFF by tests/features_model.py (38s): flat-price 1z valved: the settlement prices a tank charge at the COP of each kelvin it spans
 04:39:05 KILLED custom_components/heatpump_optimizer/optimizer.py:6425 GUARD_OFF by tests/features_model.py (38s): flat-price 1z valved (carnot=True): stored heat is credited near the COP it was charged at
+04:45:31 KILLED custom_components/heatpump_optimizer/optimizer.py:5904 GUARD_OFF by tests/features_dhw.py (96s): a combi store's plan that fills the store to its limit pays for no heat the full store refuses
+04:45:31 9 site(s) not killed by the first drivers; the rest of the table's drivers follow

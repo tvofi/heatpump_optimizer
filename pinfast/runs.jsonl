@@ -106,3 +106,8 @@
 {"site": "custom_components/heatpump_optimizer/published_plan.py:127 CMP_BOUND", "driver": "tests/features_model.py", "seconds": 250.7, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/published_plan.py:176 GUARD_OFF", "driver": "tests/features_dhw.py", "seconds": 111.0, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/published_plan.py:176 GUARD_OFF", "driver": "tests/features_model.py", "seconds": 252.7, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/published_plan.py:176 GUARD_OFF", "driver": "tests/validate.py", "seconds": 37.4, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/published_plan.py:176 GUARD_OFF", "driver": "tests/edge.py", "seconds": 47.8, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:5904 GUARD_OFF", "driver": "tests/features_inputs.py", "seconds": 86.7, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:5904 GUARD_OFF", "driver": "tests/features_surface.py", "seconds": 153.7, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:5904 GUARD_OFF", "driver": "tests/features_dhw.py", "seconds": 96.5, "verdict": "killed", "detail": "a combi store's plan that fills the store to its limit pays for no heat the full store refuses", "rc": 1, "failed": 1, "ended_early": false}
