@@ -1,0 +1,165 @@
+<stdin>:23: DeprecationWarning: 'maxsplit' is passed as positional argument
+$ docker run --rm --add-host api.tibber.com:127.0.0.1 -e TZ=Europe/Stockholm -v <tmp> -v <tmp> --entrypoint python3 local-2026.12.3 /opt/hpo/nightly_ha.py --inside --plan-budget 240.0
+$ docker run --rm --add-host api.tibber.com:127.0.0.1 -e TZ=Europe/Stockholm -v <tmp> -v <tmp> --entrypoint python3 local-2026.12.3 /opt/hpo/nightly_ha.py --inside --plan-budget 240.0 --a3e-only
+$ docker run --rm --add-host api.tibber.com:127.0.0.1 -e TZ=Europe/Stockholm -v <tmp> -v <tmp> --cap-add SYS_PTRACE --entrypoint python3 local-2026.12.3 /opt/hpo/nightly_ha.py --inside --plan-budget 240.0 --heartbeat-only
+  ok   run:driver_reported  [1 result markers in the container's output]
+--- inside the container ---
+  ok   shape:package_at_config_path  [/config/custom_components/heatpump_optimizer is not an integration]
+  ok   shape:no_tests_sibling  [a tests/ sibling puts _worker_env on the branch no install takes]
+  ok   shape:inherited_pythonpath_cannot_mask  [inherited PYTHONPATH already resolves custom_components: []]
+  ok   contract:real_provider  [exit 0; features filter naming ai_task is refused exactly where the module cannot be imported
+  ok   walker refuses a NumberSelector built outside _number
+  ok   walker accepts _number and _widen_to_fit
+  ok   walker refuses _number that omits mode
+  ok   walker refuses description={advanced: True}
+  ok   contract:stub_provider  [exit 0; ator.REQUEST_REFRESH_DEFAULT_COOLDOWN
+  ok   walker refuses a NumberSelector built outside _number
+  ok   walker accepts _number and _widen_to_fit
+  ok   walker refuses _number that omits mode
+  ok   walker refuses description={advanced: True}
+  ok   the two reports are one stub run and one real run
+  ok   every member of components.binary_sensor.BinarySensorDeviceClass exists upstream with the same value
+  ok   every member of components.climate.ClimateEntityFeature exists upstream with the same value
+  ok   every member of components.climate.HVACAction exists upstream with the same value
+  ok   every member of components.climate.HVACMode exists upstream with the same value
+  ok   components.diagnostics.REDACTED equals upstream's
+  ok   every entry of components.sensor.DEVICE_CLASS_STATE_CLASSES matches upstream's
+  ok   every member of components.sensor.NON_NUMERIC_DEVICE_CLASSES exists upstream with the same value
+  ok   every member of components.sensor.SensorDeviceClass exists upstream with the same value
+  ok   every member of components.sensor.SensorStateClass exists upstream with the same value
+  ok   every member of config_entries.ConfigEntryState exists upstream with the same value
+  ok   config_entries.SOURCE_RECONFIGURE equals upstream's
+  ok   every member of const.Platform exists upstream with the same value
+  ok   every member of const.units exists upstream with the same value
+  ok   every member of core.SupportsResponse exists upstream with the same value
+  ok   every member of helpers.device_registry.DeviceEntryType exists upstream with the same value
+  ok   every member of helpers.entity.EntityCategory exists upstream with the same value
+  ok   every member of helpers.issue_registry.IssueSeverity exists upstream with the same value
+  ok   every member of helpers.selector.NumberSelectorMode exists upstream with the same value
+  ok   every member of helpers.selector.SelectSelectorMode exists upstream with the same value
+  ok   every member of helpers.selector.TextSelectorType exists upstream with the same value
+  ok   helpers.storage: how a stored document decodes equals upstream's
+  ok   contract:probes_agree  [exit 0; ity component. nightly_ha.py reaches it through the real package to resolve an entity object; no lane here needs one.
+  ok   ha:home_assistant_is_real  [bootstrap returned None]
+  ok   ha:core_running  [core state is RUNNING]
+  ok   entry:loaded  [entry state is ConfigEntryState.LOADED (reason: None)]
+  ok   a6:loaded  [entry loaded after corrupt stores]
+  ok   a6:list  [corrupt payload dropped]
+  ok   a6:string  [corrupt payload dropped]
+  ok   a6:number  [corrupt payload dropped]
+  ok   a12:migrates  [after=7 expected=7]
+  ok   a13:currency  [coordinator='EUR' instance='EUR']
+  ok   entities:registered  [55 enabled entities across ['binary_sensor', 'button', 'climate', 'datetime', 'sensor', 'switch']]
+  ok   entities:coordinator_healthy  [last_update_success is False: every entity is unavailable at once]
+  ..   84 registered, 29 disabled by default, 7 unavailable, 7 of those self-gated
+  ok   entities:none_unavailable_by_coordinator  [0 unavailable without gating themselves: []]
+  ok   a3:roster  [84 registered, 84 in the committed collect() roster; missing=[]; extra=[]]
+  ok   a3:orjson  [0 failed HA json_bytes]
+  ok   a3:finite  [0 non-finite]
+  ok   a3:device_class_state_class  [0 forbidden pair(s)]
+  ok   a10:no_credential  [no demanded token in payload]
+  ok   a10:no_precise_location  [0 coordinate(s) beyond 2 dp]
+  ok   a16:debug_inline  [the download 8063708B against the 8388608B cap; 63358 row(s) inline]
+  ok   a16:debug_capped  [bundle 9338824B against the 8388608B cap; the download 37944B]
+  ok   plan:optimization_result  [no solve completed; solve_failures=0]
+  ok   plan:last_optimization_published  [the payload's last_optimization is the repair notice's em-dash]
+  ok   plan:current_action_published  [current_action={'power': 0.0, 'setpoint': 19.0, 'mode': 'off', 'price': 0.6, 'power_normalized': 0.0, 'heat_pump_on': False, 'displace_value': -3.3, 'space_reason': 'idle_coasting', 'dhw_reason': None, 'why_now': {'t': '2026-12-25T23:30:00+01:00', 'drivers': [{'code': 'price_rank', 'direction': 'run', 'weight': 55.7}, {'code': 'forecast', 'direction': 'run', 'weight': 33.0}, {'code': 'comfort_floor', 'direction': 'idle', 'weight': -11.3}, {'code': 'mold_guard', 'direction': 'neutral', 'weight': 0.0}, {'code': 'away', 'direction': 'neutral', 'weight': 0.0}]}, 'upper_setpoint': 19.0, 'lower_setpoint': 19.0, 'solar_gain_kw': 0.0, 'stored_kw_th': -2.464608176857382, 'comfort_kw': -0.03363547851562502, 'steady_cop': 3.15, 'baseline_kw': 0.7096176751928287, 'solar_reduction_factor': np.float64(1.0), 'wind_anticipation_factor': 1.02, 'pre_heat_urgency': np.float64(0.07)}]
+  ok   plan:setpoints_non_empty  [96 setpoints in the plan]
+  ok   plan:no_solve_repair  [solve-route repairs raised: []; everything raised: ['lower_floor_modelled']]
+  ok   a4:bridged  [bridged: last_update_success=True, price_feed_stale raised, 52 entities available]
+  ok   a4:ended_refused  [bridged: last_update_success=True, price_feed_stale raised, 52 entities available]
+  ok   a4:failed  [last_update_success=False]
+  ok   a4:unavailable  [55 unavailable]
+  ok   a4:buttons  [6 button(s) unavailable]
+  ok   a4:no_stale  [52 pre-break value(s) gone]
+  ok   a4:recovered  [recovered 52 after last_update_success=True]
+  ok   a5:pages_ok  [39 step(s) save-or-menu]
+  ok   a5:byte_unchanged  [6102B identical]
+  ok   a5:service_examples  [10 example(s) accepted]
+  ok   a5:service_bounds  [98 bound(s) accepted]
+  ok   a9:reload_loaded  [5 of 5 reload(s) loaded (need 5)]
+  ok   a9:roster_unchanged  [84 id(s) unchanged]
+  ok   a9:no_growth  [ceiling tasks=1 listeners=94 stop=58; max t/l/s=1/94/58]
+  ok   a11:invalid  [service raised]
+  ok   a11:no_entry  [service raised]
+  ok   a11:run_failed  [service raised]
+  ok   a8:already_configured  [duplicate setup aborted as 'already_configured']
+  ok   a8:register_once  [18 registered after two entries; catalog 18; extra=[]; missing=[]]
+  ok   a8:deregister  [18 registered after unload; catalog 18; extra=[]; missing=[]]
+  ok   a3:no_constructor_defaults  [0 constructor default(s) published as available]
+  ..   hb:positive_control| stall >= 254 ms; loop thread:
+  ..   hb:positive_control|   File "/opt/hpo/nightly_ha.py", line 3854, in <module>
+  ..   hb:positive_control|   File "/opt/hpo/nightly_ha.py", line 3850, in main
+  ..   hb:positive_control|   File "/opt/hpo/nightly_ha.py", line 3237, in _run_inside
+  ..   hb:positive_control|   File "<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
+  ..   hb:positive_control|   File "<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
+  ..   hb:positive_control|   File "<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 706, in run_until_complete
+  ..   hb:positive_control|   File "<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 677, in run_forever
+  ..   hb:positive_control|   File "<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2056, in _run_once
+  ..   hb:positive_control|   File "<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
+  ..   hb:positive_control|   File "/opt/hpo/nightly_ha.py", line 2135, in _hb_spin
+  ..   hb:positive_control| sampler rc=0:
+  ..   hb:positive_control| Thread 25613
+  ..   hb:positive_control|     Popen._execute_child (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/subprocess.py:1949)
+  ..   hb:positive_control|     Popen.__init__ (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/subprocess.py:1039)
+  ..   hb:positive_control| Thread 25599
+  ..   hb:positive_control| Thread 25600
+  ..   hb:positive_control|     _ChannelShutdownManager._run_safe_shutdown_loop (<home>/.cache/hpo/nightly-ha-2026.12.3-py314/lib/python3.14/site-packages/pycares/__init__.py:445)
+  ..   hb:positive_control| Thread 25587
+  ..   hb:positive_control|     _worker (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:positive_control|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:positive_control| Thread 25586
+  ..   hb:positive_control|     _worker (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:positive_control|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:positive_control| Thread 25585
+  ..   hb:positive_control|     _worker (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:positive_control|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:positive_control| Thread 25584
+  ..   hb:positive_control|     _worker (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:positive_control|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:positive_control| Thread 25583
+  ..   hb:positive_control|     EpollSelector.select (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/selectors.py:452)
+  ..   hb:positive_control|     reply_ready (/config/custom_components/heatpump_optimizer/worker_pipe.py:58)
+  ..   hb:positive_control|     read_reply (/config/custom_components/heatpump_optimizer/worker_pipe.py:151)
+  ..   hb:positive_control|     _run_in_process (/config/custom_components/heatpump_optimizer/coordinator.py:2007)
+  ..   hb:positive_control|     WorkerContext.run (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:73)
+  ..   hb:positive_control|     _WorkItem.run (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:86)
+  ..   hb:positive_control|     _worker (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:119)
+  ..   hb:positive_control|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:positive_control| Thread 25582
+  ..   hb:positive_control|     _worker (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:positive_control|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:positive_control| Thread 25580
+  ..   hb:positive_control|     _worker (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:positive_control|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:positive_control| Thread 25579
+  ..   hb:positive_control|     _worker (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:positive_control|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:positive_control| Thread 25578
+  ..   hb:positive_control|     QueueListener.dequeue (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/logging/handlers.py:1559)
+  ..   hb:positive_control|     QueueListener._monitor (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/logging/handlers.py:1613)
+  ..   hb:positive_control| Thread 25577
+  ..   hb:positive_control|     _worker (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:positive_control|     Thread.run (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:positive_control| Thread 25573
+  ..   hb:positive_control|     _PollLikeSelector.select (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/selectors.py:398)
+  ..   hb:positive_control|     BaseServer.serve_forever (<home>/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/socketserver.py:235)
+  ..   hb:positive_control| Thread 25542
+  ..   hb:positive_control|     _hb_spin (/opt/hpo/nightly_ha.py:2135)
+  ok   hb:positive_control  [a 600 ms spin read as 600.6 ms; dump names the spin: True; sampler rc=0 names it: True; try 1 of 1 (at most 3)]
+  ok   hb:untouched_exit  [max gap 21.8 ms over 2549 tick(s), bound 1000 ms; 0 dump(s); reloaded=False (want False)]
+  ok   hb:changed_save  [max gap 34.8 ms over 4599 tick(s), bound 1000 ms; 0 dump(s); reloaded=True (want True)]
+  ok   hb:menu_saves  [max gap 34.1 ms over 4988 tick(s), bound 1000 ms; 0 dump(s); reloaded=True (want True)]
+  ok   run:exit_status  [the container exited 0]
+  ok   log:no_module_not_found  [0 line(s)]
+  ok   log:no_worker_exit  [0 line(s)]
+  ok   log:no_deprecated_member  [0 line(s)]
+  ok   log:no_integration_traceback  [0 traceback(s) naming heatpump_optimizer]
+  ok   log:blocking_report_parsed  [0 report(s) blame this package, 0 unparsed]
+  ok   log:no_new_blocking_call  [0 offender(s) seen; new: []]
+  ok   log:blocking_pin_not_stale  [0 pinned; fixed but still pinned: []]
+  ok   log:blocking_positive_control  [1 report(s) inside the probe window: [('import_module', 'custom_components/heatpump_optimizer/__init__.py', '"""Heat Pump Cost Optimizer integration for Home Assistant.')]]
+  ok   run:all_checks_ran  [67 of 67 ran; missing: []; undeclared: []]
+
+ALL 67 checks PASSED
+RC=0
