@@ -5,7 +5,7 @@ Two records changes for the next records pull request: the self-test reads #4898
 
 ## Head
 
-`d13623459d241c4b38e5ff2e9f78a6dc02f02758`
+`7cce02cd93a95c02afe1c24fffeb4eb8f1b1917f`
 
 ## Mutation proof
 
