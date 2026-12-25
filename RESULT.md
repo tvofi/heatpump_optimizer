@@ -22,7 +22,7 @@ The command completed with exit 0, so the box's verdict is PASS. The script wrot
 | groups, shoulder, bath 0.1, behind it, limit 50 | suboptimal (ABNORMAL) | 49.76 | 38.8334 | 51.176 | 51.17 | true |
 | groups, shoulder, bath 0.1, behind it, limit 55 | optimal | 12.14 | 33.0421 | 55.0 | 55.0 | true |
 
-A third line in out/descents-rows.jsonl (limited: true, limit 55, status optimal, cpu 7.03, bill 41.5875) is the entry the script wrote as the final row of the run; its values are in the file as written.
+A third entry (limited: true, limit 55, status optimal, cpu 7.03, bill 41.5875) appears in the per-run summary lines of out/descents-head.txt, not in descents-rows.jsonl, which holds the two rows above.
 
 The `ABNORMAL` tags in out/descents-head.txt and out/descents-join.txt are solver termination statuses from the multi-start descents, not script errors. They appear on several starts of the same solve, and the row above that carries them is marked suboptimal.
 
