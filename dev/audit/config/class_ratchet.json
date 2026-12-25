@@ -26,6 +26,14 @@
     ],
     "base": "null"
    },
+   "refuse": [
+    {
+     "args": [
+      "--broken"
+     ],
+     "says": "tools/broken.py"
+    }
+   ],
    "gate_self_test": true,
    "count": 0
   },
@@ -80,6 +88,14 @@
      "expect": 14
     }
    ],
+   "refuse": [
+    {
+     "args": [
+      "--broken"
+     ],
+     "says": "broken.py"
+    }
+   ],
    "gate_self_test": true,
    "count": 0
   },
@@ -108,6 +124,14 @@
     ],
     "base": "null"
    },
+   "refuse": [
+    {
+     "args": [
+      "--broken"
+     ],
+     "says": "broken.js"
+    }
+   ],
    "gate_self_test": true,
    "count": 0
   },
@@ -702,6 +726,14 @@
       "D2"
      ],
      "base": "null"
+    }
+   ],
+   "refuse": [
+    {
+     "args": [
+      "--broken"
+     ],
+     "says": "broken.py"
     }
    ],
    "gate_self_test": true,
@@ -1816,6 +1848,14 @@
     "key": "perturb_not_plus_one",
     "expect": 0
    },
+   "refuse": [
+    {
+     "args": [
+      "--broken"
+     ],
+     "says": "broken.py"
+    }
+   ],
    "gate_self_test": false,
    "count": 33
   },
