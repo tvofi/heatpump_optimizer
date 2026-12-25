@@ -2,3 +2,4 @@
 1798185642 CKPT comms init; fetch unshallow and pinned checkout in progress snapshot 5c93e0352173
 1798185657 HB alive
 1798185783 INBOX acked through 1
+1798185792 DONE STOPPED: the head you test was replaced. Push what you have as VERDICT: INCOMPLETE, post done finished, stop every Monitor and background task, and end
