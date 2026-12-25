@@ -68,3 +68,9 @@
 07:55:10 KILLED custom_components/heatpump_optimizer/published_plan.py:98 BOOLOP by tests/guard_pins.py (15s): R11-SEAM-cycle-reporting-p2 4498461f valve hold schedule in the space plan
 07:55:12 KILLED custom_components/heatpump_optimizer/published_plan.py:142 GUARD_OFF by tests/guard_pins.py (14s): R11-SEAM-cycle-reporting-p2 3304e65b zero-step result publishes empty plans
 07:55:14 KILLED custom_components/heatpump_optimizer/sysid.py:1968 BOOLOP by tests/guard_pins.py (12s): R11-D3-PINS-sysid b4f7503c one-state UA half-width main path (D3-wave-b4f7503c6959449d); R11-D3-PINS-sysid f6016f6a one-state UA half-width covariance branch (D
+07:56:08 harmless comment under tests/typing_ruler.py: LIVES 29s
+07:56:08 KILLED custom_components/heatpump_optimizer/inputs.py:1571 RETURN_DEL by tests/typing_ruler.py (30s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+07:56:08 KILLED custom_components/heatpump_optimizer/published_plan.py:137 RETURN_DEL by tests/typing_ruler.py (32s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+07:56:08 KILLED custom_components/heatpump_optimizer/published_plan.py:162 RETURN_DEL by tests/typing_ruler.py (32s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+07:56:08 KILLED custom_components/heatpump_optimizer/thermal_model.py:645 RETURN_DEL by tests/typing_ruler.py (30s): errors did not grow; by_code[empty-body] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+07:56:20 KILLED custom_components/heatpump_optimizer/thermal_model.py:653 RETURN_DEL by tests/typing_ruler.py (38s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON

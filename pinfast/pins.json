@@ -24,6 +24,11 @@
     "old": "    return now if stamp is not None and utc_elapsed_seconds(now, stamp) < 0.0 else stamp",
     "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return now if stamp is not None or utc_elapsed_seconds(now, stamp) < 0.0 else stamp`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=3."
   },
+  "custom_components/heatpump_optimizer/inputs.py:_entity_state_reading RETURN_DEL 7238ed2c": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return reading, state",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/legionella.py:LegionellaGuard._drive_switch GUARD_OFF 3f0d0687": {
     "killed_by": "tests/features_dhw.py",
     "old": "        if (switch.dump(), self.switch_latched) != self._switch_saved:",
@@ -39,6 +44,11 @@
     "old": "    if not n:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/published_plan.py:plan_horizon RETURN_DEL 5149471e": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return horizon",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/published_plan.py:plan_horizon.column BOOLOP 60e75c29": {
     "killed_by": "tests/guard_pins.py",
     "old": "        have = plain_types(list(values[offset:offset + n])) if values is not None and len(values) else []",
@@ -49,9 +59,24 @@
     "old": "    if not h:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/published_plan.py:plan_views RETURN_DEL e3b48e0c": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return {\"space_plan\": space_plan, \"dhw_plan\": cast(DhwPlan, view(dhw, space, result.dhw_reasons, active[1]))}",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/sysid.py:SystemIdentification.seed_from_plant BOOLOP 069266fc": {
     "killed_by": "tests/guard_pins.py",
     "old": "        self._two_zone_plant = replace(plant) if plant is not None and (plant.two_zone_enabled or plant.several_zones) else None",
     "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`self._two_zone_plant = replace(plant) if plant is not None or (plant.two_zone_enabled or plant.several_zones) else None`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=16."
+  },
+  "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.zone_heat_losses RETURN_DEL 278bf53d": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return tuple(base * ratio for base, ratio in zip(self.zone_loss_bases, self.zone_loss_ratios))",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.zone_loss_bases RETURN_DEL c61ec3c0": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return tuple(house * g.ua_share / shares for g in self.zone_groups)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   }
 }
