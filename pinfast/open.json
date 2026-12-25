@@ -55,6 +55,7 @@
    "anchor": "custom_components/heatpump_optimizer/optimizer.py:_baseline_targets GUARD_OFF 644ea2ea",
    "new": "if False:",
    "passed": [
+    "tests/backtest.py",
     "tests/block_duty.py",
     "tests/config_flow_steps.py",
     "tests/debug_collect.py",
@@ -79,7 +80,6 @@
    "not_run": [
     "tests/arch_score_head.py",
     "tests/assistant.py",
-    "tests/backtest.py",
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
@@ -105,6 +105,7 @@
    "anchor": "custom_components/heatpump_optimizer/optimizer.py:_settlement_schedule CMP_BOUND 88f65941",
    "new": "if buffer_temps is not None and len(buffer_temps) >= h.n_steps:",
    "passed": [
+    "tests/backtest.py",
     "tests/block_duty.py",
     "tests/config_flow_steps.py",
     "tests/debug_collect.py",
@@ -129,7 +130,6 @@
    "not_run": [
     "tests/arch_score_head.py",
     "tests/assistant.py",
-    "tests/backtest.py",
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
@@ -155,11 +155,17 @@
    "anchor": "custom_components/heatpump_optimizer/optimizer.py:_level_held_state GUARD_OFF 271bcd6f",
    "new": "if False:",
    "passed": [
+    "tests/config_flow_steps.py",
+    "tests/debug_collect.py",
+    "tests/features_actuation.py",
+    "tests/features_dhw.py",
+    "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_surface.py",
     "tests/guard_pins.py",
     "tests/manual_plan.py",
-    "tests/plan_view.py"
+    "tests/plan_view.py",
+    "tests/validate.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -176,18 +182,13 @@
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
     "tests/cycle_lane.py",
-    "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
     "tests/env_drift.py",
     "tests/features.py",
-    "tests/features_actuation.py",
     "tests/features_cycle.py",
-    "tests/features_dhw.py",
-    "tests/features_inputs.py",
     "tests/features_plan.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
@@ -196,7 +197,6 @@
     "tests/stress.py",
     "tests/structure.py",
     "tests/typing_ruler.py",
-    "tests/validate.py",
     "tests/wood_advisor.py"
    ]
   },
@@ -253,7 +253,9 @@
    "site": "custom_components/heatpump_optimizer/optimizer.py:1969 GUARD_OFF",
    "anchor": "custom_components/heatpump_optimizer/optimizer.py:_combi_flux_exchange GUARD_OFF d7c71970",
    "new": "if False:",
-   "passed": [],
+   "passed": [
+    "tests/features_model.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -281,7 +283,6 @@
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
@@ -352,7 +353,9 @@
    "site": "custom_components/heatpump_optimizer/optimizer.py:2211 CLAMP_DROP",
    "anchor": "custom_components/heatpump_optimizer/optimizer.py:_unrefused CLAMP_DROP a27edec6",
    "new": "taken[i] = (space[i])",
-   "passed": [],
+   "passed": [
+    "tests/features_model.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -380,7 +383,6 @@
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
@@ -401,7 +403,9 @@
    "site": "custom_components/heatpump_optimizer/optimizer.py:2211 CLAMP_DROP",
    "anchor": "custom_components/heatpump_optimizer/optimizer.py:_unrefused CLAMP_DROP a27edec6",
    "new": "taken[i] = min(space[i], (floor))",
-   "passed": [],
+   "passed": [
+    "tests/features_model.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -429,7 +433,6 @@
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
