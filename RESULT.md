@@ -6,7 +6,7 @@ main=659aa761a9d82437857193287e2270798c9fe431
 tree=bbab5654b6d7020ab63e604602055de208552c0e
 
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_inputs.py rc=1 (47 s, logs/000.log)
-GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_dhw.py: NOT RUN
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_dhw.py rc=1 (178 s, logs/001.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/doc_claims.py: NOT RUN
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/assistant.py: NOT RUN
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/ha_contract.py: NOT RUN
@@ -62,6 +62,60 @@ GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/closure.py selftest: NOT RU
     |   ok   a version told once is told again after a read that landed; null: not while it stands
     | 
     | 1 of 289 FEATURE CHECKS (inputs) FAILED
+    FAIL a combi store's plan that fills the store to its limit pays for no heat the full store refuses  [0.000 kWh refused in 96 steps, store to 53.69 C]
+    FAIL with no disinfection cycle due neither side of the pump charges a combi store over the user's limit, hot water that would coast through an idle step before a window included  [cheap night 53.69 C, one price 53.69 C]
+    ok   where a combi store's hot water, charged in the cheap night, takes the rooms over their maximum, the plan that charges as late as the tap allows ships: rooms less over, less heat bought, a lower price and no more hot water missed, for at most 80 more walks
+    ok   and it leaves no room longer under its minimum: with the minimum close under the target the rooms stand no colder than the plan it replaces allows, found in as few walks
+    FAIL with no disinfection cycle due neither side of the pump charges a combi store over the user's limit, hot water that would coast through an idle step before a window included  [cheap night 53.69 C, one price 53.69 C]
+    ok   where a combi store's hot water, charged in the cheap night, takes the rooms over their maximum, the plan that charges as late as the tap allows ships: rooms less over, less heat bought, a lower price and no more hot water missed, for at most 80 more walks
+    ok   and it leaves no room longer under its minimum: with the minimum close under the target the rooms stand no colder than the plan it replaces allows, found in as few walks
+    ok   null controls: with a separate tank no latest-charge plan is built and the plan is the same to the bit; where every descent failed the one built never ships in place of the plan that stood
+    FAIL and serves every step of the day where the limits leave it a way; null: with no hot water allowed none is made  [{'free': 0.005, 'hot water held off': 0.004, 'hot water held on': 0.005, 'heating held off': 0.005, 'heating held on': 0.005, 'an Off window': 0.004, 'a cap under the least draw': 0.
+    ok   with a disinfection cycle due the latest charge takes the store to 60 C and holds it there for the cycle; null: without one it stays at the limit
+    ok   a step no charge can serve is passed over: with hot water held off through the morning window that one is missed and the evening's is served in full
+    ok   where the store takes less than a start brings, the pump starts and the step after it brings that much less: the day is served, no limit broken (one start lost missed 0.3 to 1.3 K)
+    the last lines:
+    |   ok   a floor circuit piped straight to a store that also makes the hot water is told so, as the lower floor or as a zone group
+    |   ok   null control: with a valve before the floor, a hot-water tank of its own, one zone or no hot water nothing is said
+    |   ok   where the emitters need water over the user's limit the pump's space heat goes to that and no further, never over the pump's outlet or the buffer's maximum; a need under the limit moves nothing
+    |   ok   small radiators that need 47.8 C water keep the rooms as warm under a hot-water limit of 40, 45 or 50 C as without one (0.94, 0.52 and 0.21 kelvin-hours a day under the minimum, each within 0.1, where a strict limit of 40 gives 1.20), and the store goes no higher than they need or the limit
+    |   ok   emitters that need cooler water than the limit leave the store at the limit through the cheap night
+    |   ok   at a step whose hot water asks for a disinfection cycle's 60 C the pump's space heat goes to that and no further, never over the pump's outlet; null: a need of 50 C, or none, leaves the user's limit
+    |   ok   the scalar, the batched and the joint walk of a plan let the pump's space heat take a combi store over the limit of 55 C at the steps a cycle asks for it, and at no other step; null: without the request none does
+    |   ok   at -8 C, where the radiators take nearly all the pump makes, a due disinfection cycle in a combi store with a limit of 55 C reaches 60 C and holds it on no more than the pump's 6 kW, missing no hot water, with one efficiency for heating and hot water; the published hour is the shipped cycle
+    |   ok   every step that asks the store for more than the limit is hot water with the cycle's reason, which writes 60 C to the pump, and no other step has it
+    |   ok   a cycle that waits for a cheap spell on a day at -8 C starts its run-up in time: from 50 C the store meets what every step of it asks, reaches 60 C and holds it
+    |   ok   a cycle that waits for a cheap spell on a day at -8 C starts its run-up in time: from 45 C the store meets what every step of it asks, reaches 60 C and holds it
+    |   ok   a plan whose cheapest steps open on an Off hour runs its due disinfection cycle where the whole hold fits: 60 C for three steps, asked of the store at no Off step, and the pump rests through the Off hour
+    |   ok   with a disinfection cycle due, every plan of a combi store keeps to the mode, the user's pins, the off windows and the pump's 6 kW, and lifts the store over the limit at no step the cycle may not run at
+    |   ok   a mode without hot water plans no cycle and claims none, pinned or not, and releases nothing; nor does an Off window release a step
+    |   ok   a manual plan holds a cycle's time only: beside the held slots where a stretch before its deadline fits, releasing none; else it takes the fewest of them, says so in released_dhw and reaches 60 C
+    |   ok   nor does heating pinned on hold a cycle back past its deadline, and beside it the cycle takes other steps
+    |   ok   no step of a combi store's plan asks a 6 kW pump for more than 6 kW, heating and hot water together: at one price, pinned on for both, with a least draw, and through a disinfection cycle
+    |   ok   where every third step is Off no stretch holds a cycle: none is planned, none is claimed, and nothing goes over the user's limit; the timer still runs, so it stays due
+    |   ok   a cycle is placed where the pump may run for its whole hold: with steps 3 and 7 Off a hold of two more steps starts at 0 or 4 alone; a tank already hot may finish its hold at step 0; no such stretch, no start; null: a tank of its own, or no Off window, is asked as before
+    |   ok   the batch walks a combi store to the same limit as the scalar step, one zone, two and zone groups: over the user's only for small radiators in the cold
+    |   FAIL a combi store's plan that fills the store to its limit pays for no heat the full store refuses  [0.000 kWh refused in 96 steps, store to 53.69 C]
+    |   FAIL with no disinfection cycle due neither side of the pump charges a combi store over the user's limit, hot water that would coast through an idle step before a window included  [cheap night 53.69 C, one price 53.69 C]
+    |   ok   where a combi store's hot water, charged in the cheap night, takes the rooms over their maximum, the plan that charges as late as the tap allows ships: rooms less over, less heat bought, a lower price and no more hot water missed, for at most 80 more walks
+    |   ok   and it leaves no room longer under its minimum: with the minimum close under the target the rooms stand no colder than the plan it replaces allows, found in as few walks
+    |   ok   null controls: with a separate tank no latest-charge plan is built and the plan is the same to the bit; where every descent failed the one built never ships in place of the plan that stood
+    |   ok   a pump that runs at its least draw of 2 kW or not at all, with a price on each start and with the least one there is, is offered the latest charge as any other: no step of the plan that ships runs under 2 kW, and it costs no more, starts included, and misses no more hot water than without t
+    |   ok   the latest charge keeps every limit of the horizon on both sides: a mode, an Off window, a cap under the pump's least draw and the user's pins, with hot water and with heating
+    |   FAIL and serves every step of the day where the limits leave it a way; null: with no hot water allowed none is made  [{'free': 0.005, 'hot water held off': 0.004, 'hot water held on': 0.005, 'heating held off': 0.005, 'heating held on': 0.005, 'an Off window': 0.004, 'a cap under the least draw'
+    |   ok   with a disinfection cycle due the latest charge takes the store to 60 C and holds it there for the cycle; null: without one it stays at the limit
+    |   ok   a step no charge can serve is passed over: with hot water held off through the morning window that one is missed and the evening's is served in full
+    |   ok   where the store takes less than a start brings, the pump starts and the step after it brings that much less: the day is served, no limit broken (one start lost missed 0.3 to 1.3 K)
+    |   ok   a walk taken up at the first step its plans change equals the whole walk to the bit, in one zone, two, two groups, with a cycle due and with the pump derated, for well under all the steps
+    | Traceback (most recent call last):
+    |   File "./tests/features_dhw.py", line 1152, in <module>
+    |     _lim_passed = {k: _lim_pass(*plans, limits, **house) for k, (plans, limits, house) in {
+    |                       ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "./tests/features_dhw.py", line 1148, in _lim_pass
+    |     need[:96] > opt.model.params.dhw_store.charge_max_temp + 1e-6, got[3])
+    |                                                                    ~~~^^^
+    | IndexError: tuple index out of range
 NOTE the plan names no closures, no coverage, no mutation: ask another record or GitHub for these
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_inputs.py rc=1: FAIL combi recount (solve): the published fraction is heat_energy's rule over the space flux the last hot-water build was handed, the settled one, bitwise -- and that day's first round and its sign-flipped flux each give a
+REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_dhw.py rc=1: FAIL a combi store's plan that fills the store to its limit pays for no heat the full store refuses  [0.000 kWh refused in 96 steps, store to 53.69 C]
 VERDICT: INCOMPLETE

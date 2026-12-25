@@ -1,0 +1,111 @@
+
+=== Feature modules: the dhw seam ===
+
+-- R11-DHW-DISINFECTION-RETRY: a refused or reverted disinfection ON, the planned cycle block and the held boost
+The disinfection switch switch.pump_disinfection was switched back off by the device after the optimizer turned it on; the heat pump may only accept it in a hot-water mode
+  ok   R11: a switch the device reverts is written ON at most ON_ATTEMPTS_PER_BOOST times a boost
+  ok   R11: the published view carries the reverted flag
+  ok   R11: past ON_ATTEMPTS_PER_BOOST turn_on reports False and writes nothing
+  ok   R11: end_boost clears the memo, the attempt count and the reverted flag
+  ok   …and the next boost, after end_boost, may write again
+  ok   R11: the revert warning is logged once over ten revert cycles
+  ok   R11 null control: a device that keeps the switch on is written once and is not unhonoured
+  ok   R11 null control: observe mode writes nothing
+Could not turn_on the disinfection switch switch.pump_disinfection: device refuses
+  ok   R11: a device that raises on every ON is written ON_ATTEMPTS_PER_BOOST times, not every cycle
+  ok   R11: an owned Heating mode is not the planner's block but does make no hot water
+  ok   R11 null controls: an owned DHW-capable mode, and an unobserved mode, make no block
+Not turning on the disinfection switch switch.pump_disinfection: the heat pump's mode makes no hot water
+Not turning on the disinfection switch switch.pump_disinfection: the heat pump's mode makes no hot water
+  ok   R11: through the coordinator, an owned Heating mode (makes no hot water) blocks the commanded boost's ON
+  ok   R11 null control: through the coordinator, an owned Heating + DHW mode lets the commanded boost turn ON
+  ok   R11: _legionella_block is the powered run holding the step; empty for an unpowered or absent step
+  ok   R11: _legionella_block of a run that starts at step 0 is exactly that run
+  ok   R11: a step drawing exactly the threshold (above the default channel floor) is not powered, so it ends the legionella run
+  ok   R11: classify_dhw_steps labels the whole powered run, and only it, as the legionella cycle
+DHW anti-legionella cycle reached only 54.0 °C with its disinfection switch not on; retried within a day
+  ok   R11: a refused switch raises the refusal notice and no 'cannot reach temperature' notice, and the attempt is still recorded
+DHW anti-legionella cycle reached only 54.0 °C against a 60 °C target; the tank is not being disinfected
+  ok   R11 null control: the same shortfall with the switch honoured still raises 'cannot reach temperature'
+DHW anti-legionella boost has been commanded for 12 h without completing; recording what it achieved
+DHW anti-legionella cycle reached only 54.0 °C against a 60 °C target; the tank is not being disinfected
+  ok   R11 null control: a refusal that held the switch ON still raises 'cannot reach temperature', not the refusal notice
+  ok   R11: with a probe and a held switch, a started boost stays open while the plan has moved on, and tracks the peak
+  ok   R11: the observer's credit closes the held boost with no attempt and no 'cannot reach temperature' notice
+DHW anti-legionella cycle commanded but cannot be verified: no tank temperature sensor is configured, so nothing confirms the tank reached 60 °C
+  ok   R11 null control: with no probe the boost closes at the first follow the plan moved on, and records an attempt
+DHW anti-legionella boost has been commanded for 12 h without completing; recording what it achieved
+DHW anti-legionella cycle reached only 54.0 °C against a 60 °C target; the tank is not being disinfected
+  ok   R11: a held boost is closed by DHW_LEGIONELLA_BOOST_MAX_HOURS and records an attempt with the peak
+DHW anti-legionella cycle reached only 47.0 °C with its disinfection switch not on; retried within a day
+  ok   R11 null control: probe and control but the switch did not hold closes at the first idle follow, with an attempt
+DHW anti-legionella cycle reached only 47.0 °C against a 60 °C target; the tank is not being disinfected
+  ok   R11 null control: probe in observe mode closes at the first idle follow, with an attempt
+  ok   R11: a boost closed by the idle plan starts the next one clean, so its ON is written again
+  ok   R11: the refusal repair is recorded when raised and cleared once an ON holds
+  ok   R11: a credit at the boost-start instant counts; one before it does not
+  ok   #4724: with spare capacity at every step and a flat price the plan's program carries no contention block (two rows per step)
+  ok   #4724 null control: cheap steps with the pump already full keep the block (three rows per step)
+  ok   #4724: when raising every weak slot at once fits, the repair simulates the plan and the joint raise and checks no slot alone
+  ok   #4724 null control: a tank at its ceiling takes the per-slot loop, one check per weak slot
+  ok   #4437: a set-back solve's hot-water fields are the floors and no draws, learned target or margin
+  ok   #4437 null control: at home and recovering the fields are the two configured floors alone
+  ok   #4437 (separate tank, one zone): away, a 40 C tank over a 20 C away minimum plans no hot water
+  ok   #4437 null control (separate tank, one zone): the same house at home plans hot water
+  ok   #4437 (separate tank, one zone): away, a tank under the away minimum is still charged to it
+  ok   #4437 (separate tank, one zone): away, a due legionella cycle reaches a temperature that credits it, on less energy than at home
+  ok   #4437 (separate tank, two zones): away, a 40 C tank over a 20 C away minimum plans no hot water
+  ok   #4437 null control (separate tank, two zones): the same house at home plans hot water
+  ok   #4437 (separate tank, two zones): away, a tank under the away minimum is still charged to it
+  ok   #4437 (separate tank, two zones): away, a due legionella cycle reaches a temperature that credits it, on less energy than at home
+  ok   #4437 (combi store): away, a 40 C tank over a 20 C away minimum plans no hot water
+  ok   #4437 null control (combi store): the same house at home plans hot water
+  ok   #4437 (combi store): away, a tank under the away minimum is still charged to it
+  ok   #4437 (combi store): away, a due legionella cycle reaches a temperature that credits it, on less energy than at home
+  ok   #4437 (wood tank with coil): away, a 40 C tank over a 20 C away minimum plans no hot water
+  ok   #4437 null control (wood tank with coil): the same house at home plans hot water
+  ok   #4437 (wood tank with coil): away, a tank under the away minimum is still charged to it
+  ok   #4437 (wood tank with coil): away, a due legionella cycle reaches a temperature that credits it, on less energy than at home
+  ok   a combi store after its disinfection cycle: no step without a hot-water charge warms it over the user's 55 C limit
+  ok   the pump's space heat stops a combi store at the user's limit, or at the pump's outlet or the buffer's maximum where that is lower; other heat passes the limit up to the buffer's maximum; a store already above it cools as it would
+  ok   null control: a separate hot-water tank leaves the buffer its own maximum
+  ok   a floor circuit piped straight to a store that also makes the hot water is told so, as the lower floor or as a zone group
+  ok   null control: with a valve before the floor, a hot-water tank of its own, one zone or no hot water nothing is said
+  ok   where the emitters need water over the user's limit the pump's space heat goes to that and no further, never over the pump's outlet or the buffer's maximum; a need under the limit moves nothing
+  ok   small radiators that need 47.8 C water keep the rooms as warm under a hot-water limit of 40, 45 or 50 C as without one (0.94, 0.52 and 0.21 kelvin-hours a day under the minimum, each within 0.1, where a strict limit of 40 gives 1.20), and the store goes no higher than they need or the limit
+  ok   emitters that need cooler water than the limit leave the store at the limit through the cheap night
+  ok   at a step whose hot water asks for a disinfection cycle's 60 C the pump's space heat goes to that and no further, never over the pump's outlet; null: a need of 50 C, or none, leaves the user's limit
+  ok   the scalar, the batched and the joint walk of a plan let the pump's space heat take a combi store over the limit of 55 C at the steps a cycle asks for it, and at no other step; null: without the request none does
+  ok   at -8 C, where the radiators take nearly all the pump makes, a due disinfection cycle in a combi store with a limit of 55 C reaches 60 C and holds it on no more than the pump's 6 kW, missing no hot water, with one efficiency for heating and hot water; the published hour is the shipped cycle's
+  ok   every step that asks the store for more than the limit is hot water with the cycle's reason, which writes 60 C to the pump, and no other step has it
+  ok   a cycle that waits for a cheap spell on a day at -8 C starts its run-up in time: from 50 C the store meets what every step of it asks, reaches 60 C and holds it
+  ok   a cycle that waits for a cheap spell on a day at -8 C starts its run-up in time: from 45 C the store meets what every step of it asks, reaches 60 C and holds it
+  ok   a plan whose cheapest steps open on an Off hour runs its due disinfection cycle where the whole hold fits: 60 C for three steps, asked of the store at no Off step, and the pump rests through the Off hour
+  ok   with a disinfection cycle due, every plan of a combi store keeps to the mode, the user's pins, the off windows and the pump's 6 kW, and lifts the store over the limit at no step the cycle may not run at
+  ok   a mode without hot water plans no cycle and claims none, pinned or not, and releases nothing; nor does an Off window release a step
+  ok   a manual plan holds a cycle's time only: beside the held slots where a stretch before its deadline fits, releasing none; else it takes the fewest of them, says so in released_dhw and reaches 60 C
+  ok   nor does heating pinned on hold a cycle back past its deadline, and beside it the cycle takes other steps
+  ok   no step of a combi store's plan asks a 6 kW pump for more than 6 kW, heating and hot water together: at one price, pinned on for both, with a least draw, and through a disinfection cycle
+  ok   where every third step is Off no stretch holds a cycle: none is planned, none is claimed, and nothing goes over the user's limit; the timer still runs, so it stays due
+  ok   a cycle is placed where the pump may run for its whole hold: with steps 3 and 7 Off a hold of two more steps starts at 0 or 4 alone; a tank already hot may finish its hold at step 0; no such stretch, no start; null: a tank of its own, or no Off window, is asked as before
+  ok   the batch walks a combi store to the same limit as the scalar step, one zone, two and zone groups: over the user's only for small radiators in the cold
+  FAIL a combi store's plan that fills the store to its limit pays for no heat the full store refuses  [0.000 kWh refused in 96 steps, store to 53.69 C]
+  FAIL with no disinfection cycle due neither side of the pump charges a combi store over the user's limit, hot water that would coast through an idle step before a window included  [cheap night 53.69 C, one price 53.69 C]
+  ok   where a combi store's hot water, charged in the cheap night, takes the rooms over their maximum, the plan that charges as late as the tap allows ships: rooms less over, less heat bought, a lower price and no more hot water missed, for at most 80 more walks
+  ok   and it leaves no room longer under its minimum: with the minimum close under the target the rooms stand no colder than the plan it replaces allows, found in as few walks
+  ok   null controls: with a separate tank no latest-charge plan is built and the plan is the same to the bit; where every descent failed the one built never ships in place of the plan that stood
+  ok   a pump that runs at its least draw of 2 kW or not at all, with a price on each start and with the least one there is, is offered the latest charge as any other: no step of the plan that ships runs under 2 kW, and it costs no more, starts included, and misses no more hot water than without the offer
+  ok   the latest charge keeps every limit of the horizon on both sides: a mode, an Off window, a cap under the pump's least draw and the user's pins, with hot water and with heating
+  FAIL and serves every step of the day where the limits leave it a way; null: with no hot water allowed none is made  [{'free': 0.005, 'hot water held off': 0.004, 'hot water held on': 0.005, 'heating held off': 0.005, 'heating held on': 0.005, 'an Off window': 0.004, 'a cap under the least draw': 0.005, 'a mode without hot water': 33.84, 'a cycle due': 0.124, "the pump's outlet limited": 0.005, 'two zones': 0.005}]
+  ok   with a disinfection cycle due the latest charge takes the store to 60 C and holds it there for the cycle; null: without one it stays at the limit
+  ok   a step no charge can serve is passed over: with hot water held off through the morning window that one is missed and the evening's is served in full
+  ok   where the store takes less than a start brings, the pump starts and the step after it brings that much less: the day is served, no limit broken (one start lost missed 0.3 to 1.3 K)
+  ok   a walk taken up at the first step its plans change equals the whole walk to the bit, in one zone, two, two groups, with a cycle due and with the pump derated, for well under all the steps
+Traceback (most recent call last):
+  File "./tests/features_dhw.py", line 1152, in <module>
+    _lim_passed = {k: _lim_pass(*plans, limits, **house) for k, (plans, limits, house) in {
+                      ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./tests/features_dhw.py", line 1148, in _lim_pass
+    need[:96] > opt.model.params.dhw_store.charge_max_temp + 1e-6, got[3])
+                                                                   ~~~^^^
+IndexError: tuple index out of range
