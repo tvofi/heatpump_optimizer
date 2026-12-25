@@ -7,6 +7,8 @@
 # LEVELS: free (a step books 0 or any level from the pump's lowest draw to its highest) or whole (0 or the first plan's).
 # HAND: 1, a solve books the step in hand anew, as the product's (`plan_step_start`); 0, from the next step on.
 # AGAIN: a run the solver has ended is started again only for this many of its steps' kWh, its price on a start; 0, always.
+# REST=1: a pump the arbiter rests inside a booked run counts as at rest, so the price on a start is asked again; 0, as going on.
+# IDLE: kW the meter shows at rest and on top of the pump's own draw.
 # PHASE: minute of the half hour the solve lands on. METER as m4_done.py's.
 # Metric, per run from its first step to the next run's: kWh drawn; kWh booked, what the plan in force as the run opens holds for
 #   the whole run (`booked`), and the first plan's (`plan`); starts with the pause before; the house on the drawn heat less that on the plan's, K.
@@ -18,6 +20,7 @@ import argparse
 import json
 import multiprocessing as mp
 import os
+import random
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -27,6 +30,8 @@ runs, rate, arms, m4, pa = done.runs, done.rate, done.arms, done.m4, done.pa
 TOLD, LEVELS, PHASE = os.environ.get("TOLD", "mean"), os.environ.get("LEVELS", "free"), int(os.environ.get("PHASE", "0"))
 HAND = int(os.environ.get("HAND", "1"))
 AGAIN = int(os.environ.get("AGAIN", "2"))
+IDLE = float(os.environ.get("IDLE", "0.1"))
+REST = os.environ.get("REST", "1") == "1"
 CYCLE, SLACK, STEP_H = 30, float(os.environ.get("SLACK", "3")), m4.STEP_MIN / 60
 FLOOR, ROOM, JOIN, LOSS = 6.0, 4.0, 1.0, 0.15  # kWh/K, kWh/K, kW/K, kW/K; HOUSE of m4_runs.py in two parts
 SETS = {**runs.SETS, "first": runs.RUNS}
@@ -63,6 +68,24 @@ def booked(first, k, kwh, whole_kw):
     while kwh / (n * STEP_H) > m4.P_KW:
         n += 1
     return [max(m4.F_KW, kwh / (n * STEP_H))] * n
+
+
+def number(log, plan, name, flat=False):
+    """What the row costs: the bill, the product's comfort terms at its defaults (optimizer.py `_comfort_terms_batch`: weight 5, 21 °C between
+    19 and 23, a step's undershoot u and overshoot o as 5 (10 u^2 + 2 u + 5 o^2), the pull 0.125 (d / 2)^2), less the heat the house holds
+    more than the plan's at the end, at the price of making it again (the lower quartile, `_refill_price`). The price moves each hour, lower
+    in the hours the plan books than in the others; ``flat``: 1 in every hour."""
+    rng, house, bill, comfort = random.Random("price" + name), House(), 0.0, 0.0
+    hours = [(rng.uniform(0.5, 1.0) if any(plan[h * 60:h * 60 + 60]) else rng.uniform(1.0, 2.0)) for h in range(len(log) // 60 + 1)]
+    hours = [1.0] * len(hours) if flat else hours
+    for m, ((_n, kw, _q), p) in enumerate(zip(log, plan)):
+        house.minute(kw - p)
+        house.seen = house.floor
+        bill += kw / 60 * hours[m // 60]
+        if m % m4.STEP_MIN == m4.STEP_MIN - 1:
+            u, o = max(0.0, -2.0 - house.room), max(0.0, house.room - 2.0)
+            comfort += 5 * (10 * u * u + 2 * u + 5 * o * o) + 0.125 * (house.room / 2) ** 2
+    return bill + comfort - house.surplus_kwh() * sorted(hours)[len(hours) // 4]
 
 
 def coord(make, first, book):
@@ -108,7 +131,10 @@ def coord(make, first, book):
             left = i * m4.STEP_MIN - m  # minutes of the step in hand still to run as booked, or, below 0, gone of it
             under_way = left / 60 * (sched[i - 1] - first[i - 1]) if left > 0 else 0.0
             need = level * ((a + k - at) * STEP_H + (left / 60 if left < 0 and at == i else 0.0)) - self.house.surplus_kwh() - under_way
-            if at > a and not (sched[at] if m > at * m4.STEP_MIN else sched[at - 1]) and need < AGAIN * level * STEP_H:
+            state = self.pump.held.__dict__
+            rests = REST and ((state.get("_done") or {}).get("done", False) or state.get("_tail", False))
+            begun = m > a * m4.STEP_MIN if rests else at > a and not (sched[at] if m > at * m4.STEP_MIN else sched[at - 1])
+            if begun and need < AGAIN * level * STEP_H:
                 need = 0.0
             sched[at:a + k + 8] = ([*booked(first, a + k - at, need, level), *[0.0] * (k + 16)])[:a + k + 8 - at]
             self.plan._solve = m
@@ -137,7 +163,7 @@ def series(job):
             c.pump = self
     arms.Pump = Pump
     try:
-        rate.run(unit, "each1", arms.CELLS[cell], idle=0.1, space=space, log=log)
+        rate.run(unit, "each1", arms.CELLS[cell], idle=IDLE, space=space, log=log)
     finally:
         arms.Coord, arms.Pump = kept, pump_cls
     plan, edges = [0.0] * len(log), [a * m4.STEP_MIN for a, _n in runs.RUNS] + [len(log)]
@@ -150,7 +176,7 @@ def series(job):
     out = []
     for i, (a, b) in enumerate(zip(edges, edges[1:])):
         out.append((round(sum(k for _n, k, _q in log[a:b]) / 60, 3), sum(n for n, _k, _q in log[a:b]), round(book.get(i, 0.0), 3), runs.RUNS[i][1] * level * STEP_H))
-    return "|".join(map(str, job)), {"runs": out, "least": round(least, 2), "most": round(most, 2), "top": PUMPS[pump][1]}
+    return "|".join(map(str, job)), {"runs": out, "least": round(least, 2), "most": round(most, 2), "cost": round(number(log, plan, "|".join(map(str, job))), 3), "flat": round(number(log, plan, "", True), 3), "top": PUMPS[pump][1]}
 
 
 def bar(row, base, ref):
