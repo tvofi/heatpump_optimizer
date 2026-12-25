@@ -4,3 +4,4 @@
 1798203506 CKPT checked out b473372f, starting d2_late run snapshot d15b63109221
 1798203518 CKPT d2_late run installs started detached snapshot 48cd69f2c2aa
 1798203545 HB waits for done-d2-installs
+1798203787 HB waits for done-d2-installs
