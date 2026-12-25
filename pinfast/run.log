@@ -71,3 +71,5 @@
 23:59:59 KILLED custom_components/heatpump_optimizer/pump_schedule.py:93 GUARD_OFF by tests/features_actuation.py (118s): a house without groups and one with three each have a floor for every heated zone, a standing loss and a cut-off threshold; with three groups the power guard, t
 00:00:08 KILLED custom_components/heatpump_optimizer/thermal_model.py:632 RETURN_DEL by tests/features_actuation.py (117s): R11-D12-no-indoor-house: the cold rails read a stand-in house as unknown -- below -10 degC the lease hands space heat back, the space block releases cold and th
 00:00:08 KILLED custom_components/heatpump_optimizer/pump_schedule.py:132 GUARD_OFF by tests/features_actuation.py (117s): with three groups the power guard, the space pump and a comfort pin each see the group under its own floor; a cold store no emitter heats asks for nothing; a li
+00:01:45 harmless comment under tests/features_surface.py: LIVES 110s
+00:01:45 crash only custom_components/heatpump_optimizer/early_cutoff.py:341 GUARD_OFF under tests/features_surface.py: NameError: name 'room' is not defined
