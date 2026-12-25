@@ -962,13 +962,13 @@ def _lim_boom(*_a, **_k):
     raise RuntimeError("boom")
 
 
-def _lim_late(late=True, floor=19.5, ceiling=22.0, limits=None, descends=True, **over):
+def _lim_late(late=True, floor=19.5, ceiling=22.0, limits=None, descends=True, planned=None, **over):
     """A mild day in a small well-insulated house, hot water from a combi store at 30 C, a cheap night before the tap's windows: the solver's price of the plan,
     kelvin-hours over the rooms' maximum and under their ``floor``, hot water missed, the walks each latest-charge plan took, and the plan, kW; without the
-    latest charge where not ``late``, every descent raising where not ``descends``."""
+    latest charge where not ``late``, every descent raising where not ``descends``, its config with ``planned``."""
     params = ThermalParameters(**{
         **_aw_base, "dhw_daily_consumption": 200.0, "max_electrical_power": 6.0, "heat_loss_coefficient": 0.12, **_aw_setups["combi store"], **over})
-    opt, built = HeatPumpOptimizer(ThermalModel(params), OptimizationConfig(min_temp=floor, max_temp=ceiling, target_temp=21.0)), []
+    opt, built = HeatPumpOptimizer(ThermalModel(params), OptimizationConfig(min_temp=floor, max_temp=ceiling, target_temp=21.0, **(planned or {}))), []
     real, arms = _lim_om._latest_charges, _lim_om._shipped_arm
 
     def counted(o, *a):
@@ -1005,6 +1005,15 @@ _lim_same = {k: (_lim_late(False, **over), _lim_late(**over)) for k, over in _li
 R.check(
     "null controls: with a separate tank no latest-charge plan is built and the plan is the same to the bit; where every descent failed the one built never ships in place of the plan that stood",
     _lim_same["a tank of its own"][1][4] == [] and all(np.array_equal(a[5], b[5]) for a, b in _lim_same.values()), repr({k: b[:5] for k, (_, b) in _lim_same.items()}))
+
+
+_lim_whole = {cost: [_lim_late(late, planned={"clamp_planned_levels": True, "cycling_cost": cost}, min_electrical_power=2.0) for late in (False, True)] for cost in (0.0, 1.0)}
+R.check(
+    "a pump that runs at its least draw of 2 kW or not at all, with a price on each start and with the least one there is, is offered the latest charge as any other: no step of the "
+    "plan that ships runs under 2 kW, and it costs no more, starts included, and misses no more hot water than without the offer",
+    all(len(b[4]) == 1 and a[4] == [] and all(t == 0.0 or t >= 2.0 - 1e-6 for t in b[5].reshape(2, -1).sum(axis=0).tolist()) and b[5].sum() > 0.0
+        and b[0] + b[3] <= a[0] + a[3] + 1e-6 and b[3] <= a[3] + 1e-9 for a, b in _lim_whole.values()),
+    repr({cost: (a[:5], b[:5]) for cost, (a, b) in _lim_whole.items()}))
 
 
 class _LimStop(Exception):

@@ -264,17 +264,6 @@ def _off_for_a_cycle(off: np.ndarray | None, hold: int, hot: bool) -> np.ndarray
     return taken
 
 
-def _drop_off_steps(mask: np.ndarray, off: np.ndarray | None) -> np.ndarray:
-    """``mask`` with Off steps removed. The same array when there is no window."""
-    if off is None:
-        return mask
-    # The numpy stub types ``&`` of two unparameterised ndarrays as ``Any``.
-    # The annotated name is what ``-> np.ndarray`` returns; a bare return of
-    # the expression is the ruler's ``no-any-return``.
-    kept: np.ndarray = mask & ~off
-    return kept
-
-
 class _DhwLegionellaPlan(NamedTuple):
     """What the anti-legionella stage decides, and the ceilings it sets."""
 
@@ -677,7 +666,8 @@ class DhwPlanner:
                 # `reach_step`, shared with the hard-deadline branch above
                 # so the two can never disagree about what is reachable.
                 known_mask[: min(reach_step, n_steps)] = False
-                known_mask = _drop_off_steps(known_mask, off)
+                if off is not None:
+                    known_mask[off] = False
                 candidates = np.where(known_mask)[0]
                 if candidates.size:
                     idx = int(candidates[np.argmin(dhw_prices[candidates])])
