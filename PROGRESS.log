@@ -1,3 +1,4 @@
 1798197398 INIT r12-fix-r12-text-tools-stable-r2
 1798197411 HB alive
 1798197443 CKPT verdict read; sweep of the 18 files started snapshot 96b56f1e24f3
+1798197666 CKPT four blocks but review_packet repaired; replan, ci_predict, classes swept snapshot 270988b94db7
