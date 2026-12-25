@@ -12877,6 +12877,38 @@
    "carry": [
     "Owner's clarification of the stretch target, 25 December: \"my stretch target should be read as stop where the code truly is optimal, dont reduce further if it results in worse code\"."
    ]
+  },
+  {
+   "group": "R12-OWNER-DISINFECTION-CYCLE",
+   "lane": "CORE",
+   "size": "M",
+   "model": "opus",
+   "source": "user",
+   "class": "production",
+   "after": [
+    "R12-SEAM-cycle-lifecycle",
+    "R12-SEAM-money-settlement",
+    "R12-SEAM-solver-dhw-legs",
+    "R12-MOVE-M1-INPUT-BOUNDARY",
+    "R12-NZONE-PHYSICS",
+    "R12-SEAM-learners-sysid-F",
+    "R12-SEAM-modes-F"
+   ],
+   "files": [
+    "custom_components/heatpump_optimizer/disinfection.py",
+    "custom_components/heatpump_optimizer/legionella.py",
+    "custom_components/heatpump_optimizer/coordinator.py",
+    "tests/features_dhw.py",
+    "docs/configuration.md"
+   ],
+   "brief": "Owner order 2026-12-25 (tvofi): a started disinfection must finish. The duty is held until the credit rule is met or the cycle's upper time bound passes; the climb uses the learned or a cautious rate; the credit allows for the sensor's own step and follows the sensor's own updates between two solves; reached hold time survives a restart; a new installation reads never disinfected; the notice names which side ended the charge; the pump programme's switch falling off is told. Part 2: a missing tank reading counts as a hot tank: the last real reading is stored with its time and cooled for the time passed; with none stored the level is unknown, the plan assumes a tank that needs heat, nothing is published as read, and it never counts toward the credit; the buffer tank's start value follows the same rule or says with a number why not. Own small pull request right behind batch C. Review by a local reviewer with a harness the fixer never sees; no cloud review. Plan deviation: added on the owner order.",
+   "issues": [],
+   "fixes": [],
+   "resume": {
+    "stage": "in-progress",
+    "branch": null,
+    "note": "overlap admitted (R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-NZONE-CARD-DOCS, R12-TEXT-verify-strings, R12-TEXT-verify-comments, R12-TEXT-verify-docs): Plan deviation: added on the owner order 2026-12-25; urgent owner item, lands right behind batch C."
+   }
   }
  ]
 }
