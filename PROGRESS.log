@@ -14,3 +14,6 @@
 1798207332 HB alive
 1798207334 HB waits for done-ciproxy-d2-abl-cycle2
 1798207459 INBOX acked through 1
+1798207465 HALT ended the run 2419
+1798207466 HALT ciproxy/d2-abl-cycle2 stays as the box published it, 3d101bc38062
+1798207466 DONE STOPPED: First push the cyc-*.jsonl and whatever d2_late/out holds to your result ref, then end now.
