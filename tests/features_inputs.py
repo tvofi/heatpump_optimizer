@@ -6309,4 +6309,106 @@ R.check("a version told once is told again after a read that landed; null: not w
         (_al_told((2, 2, 1, 2)), _al_told((2, 2, 2)), _al_told((1, 1))) == (2, 1, 0),
         f"{_al_told((2, 2, 1, 2))} {_al_told((2, 2, 2))} {_al_told((1, 1))}")
 
+R.section("a clock set back mid span: the heat meter, the cycle's reads and the dwell")
+from types import SimpleNamespace as _SbNs  # noqa: E402
+from zoneinfo import ZoneInfo as _SbZone  # noqa: E402
+
+_SB_KW, _SB_ELEC_KW, _SB_T0 = 4.0, 1.25, datetime(2026, 2, 1, 12, 0, tzinfo=timezone.utc)
+
+
+def _sb_run(back_at=None, start=_SB_T0, zone=timezone.utc, back_h=1.0, cycles=16, unread=(), duty=None):
+    """Constant heat and power read every 30 min; from cycle ``back_at`` the clock reads ``back_h`` early."""
+    m, out = heat_energy.HeatEnergyMeter(), []
+    for k in range(cycles):
+        off = back_h if back_at is not None and k >= back_at else 0.0
+        at = (start + timedelta(hours=0.5 * k - off)).astimezone(zone)
+        heat = _SbNs(ok=k not in unread, value=100.0 + _SB_KW * 0.5 * k, entity_id="sensor.heat")
+        m.observe_cycle(at, replace(PumpSignals(), duty=duty), heat, 50.0 + _SB_ELEC_KW * 0.5 * k, 30.0, _CS_BOUNDS,
+                        _SbNs(max_electrical_power=10.0, cop_nominal_floored=3.0), sees_dhw=True)
+        e = m.closed
+        step = m.dhw_heat_step((0.0, 1.0))
+        row = _SbNs(span=None if e is None else (round(e.hours, 3), e.heat_kwh, e.elec_kwh), refusal=m.refusal,
+                    dhw=None if e is None else e.dhw_kwh, with_power=m.cycle_elec_kwh(3.0), no_power=m.cycle_elec_kwh(None),
+                    step=None if step is None else (step.dhw_kwh, step.hours), turned=m.span_turned)
+        ev = m.settle({"cop": True}, (2.0, 0.0), ("state", at))
+        row.plan = None if ev is None else ev.plan_kwh
+        out.append(row)
+    return out
+
+
+def _sb_kw(rows):
+    return [round(r.span[1] / r.span[0], 2) for r in rows if r.span]
+
+
+_sb_plain = _sb_run()
+_sb_close = next(i for i, r in enumerate(_sb_plain) if r.span)
+_sb_wrong = {b: (kw, [r.span for r in rows if r.span]) for b in range(2, 14)
+             if (kw := _sb_kw(rows := _sb_run(b))) and set(kw) != {_SB_KW}}
+R.check("a clock set back an hour, at any cycle, leaves every closed span at the pump's 4 kW",
+        not _sb_wrong, repr(dict(list(_sb_wrong.items())[:2])))
+_sb_back = _sb_run(_sb_close + 2)
+_sb_at = _sb_back[_sb_close + 2]
+R.check("the span open at the set-back is refused once, with no span closed, and the next one closes",
+        _sb_at.span is None and _sb_at.refusal == heat_energy.SPAN_REFUSED_LONG and _sb_at.turned
+        and [r.refusal for r in _sb_back if r.refusal] == [heat_energy.SPAN_REFUSED_LONG]
+        and len(_sb_kw(_sb_back[_sb_close + 3:])) >= 2, f"{_sb_at.span} {_sb_at.refusal} {_sb_kw(_sb_back)}")
+R.check("the reversed cycle books the electric counter's step, not negative power times hours",
+        _sb_at.with_power == _sb_at.no_power == _SB_ELEC_KW * 0.5, f"{_sb_at.with_power} {_sb_at.no_power}")
+R.check("the reversed cycle has no hot-water heat step, and the next cycle has one again",
+        _sb_at.step is None and _sb_back[_sb_close + 3].step == (_SB_KW * 0.5, 0.5),
+        f"{_sb_at.step} next {_sb_back[_sb_close + 3].step}")
+_sb_asked = _sb_back[_sb_close + 2].plan
+R.check("the reversed cycle adds no commanded energy to the refused span",
+        _sb_asked is not None and _sb_asked[0] == 2.0 * 0.5, repr(_sb_asked))
+R.check("every span closed after it carries the electric counter's figure from the same instants",
+        [r.span[2] for r in _sb_back[_sb_close + 3:] if r.span]
+        == [_SB_ELEC_KW * r.span[0] for r in _sb_back[_sb_close + 3:] if r.span],
+        str([r.span for r in _sb_back if r.span]))
+_sb_tap = _sb_run(_sb_close + 2, duty="dhw")[_sb_close + 3:]
+R.check("and the hot water of its own steps alone, none carried over from the refused span",
+        [r.dhw for r in _sb_tap if r.span] == [r.span[1] for r in _sb_tap if r.span]
+        and any(r.span for r in _sb_tap), str([(r.dhw, r.span) for r in _sb_tap if r.span]))
+_sb_bare = heat_energy.HeatEnergyMeter()
+for _sb_h in (1.0, 0.0):
+    _sb_bare.observe_counters(_SB_T0 + timedelta(hours=_sb_h), None, None, configured=False, cadence_h=0.5,
+                              bounds_h=_CS_BOUNDS, max_heat_kw=30.0)
+R.check("a set-back with no span open refuses nothing", _sb_bare.refusal is None, str(_sb_bare.refusal))
+_sb_gap = _sb_run(_sb_close + 2, unread=(_sb_close + 2,))
+R.check("unread at the set-back, the span is still refused and the next one opens on the new clock",
+        _sb_gap[_sb_close + 2].refusal == heat_energy.SPAN_REFUSED_LONG and set(_sb_kw(_sb_gap)) == {_SB_KW},
+        f"{_sb_gap[_sb_close + 2].refusal} {[r.span for r in _sb_gap if r.span]}")
+_sb_hidden = _sb_run(_sb_close + 2, back_h=0.4)
+R.check("stated limit: a set-back under the cadence leaves the instants in order and is not seen",
+        not any(r.refusal for r in _sb_hidden), str([r.refusal for r in _sb_hidden]))
+_sb_st = _SbZone("Europe/Stockholm")
+_sb_dst = _sb_run(start=datetime(2026, 10, 25, 0, 0, tzinfo=timezone.utc), zone=_sb_st)
+R.check("null: the autumn DST wall clock going back is no set-back, and without one nothing changes",
+        _sb_dst == _sb_plain and not any(r.refusal for r in _sb_plain) and set(_sb_kw(_sb_plain)) == {_SB_KW},
+        f"{_sb_kw(_sb_dst)} {_sb_kw(_sb_plain)}")
+_sb_same = heat_energy.HeatEnergyMeter()
+for _sb_e in (50.0, 50.5):
+    _sb_same.observe_counters(_SB_T0, 100.0, _sb_e, configured=True, cadence_h=0.5,
+                              bounds_h=_CS_BOUNDS, max_heat_kw=30.0)
+R.check("two reads at one instant are no set-back: the span stays open and the power reading books 0 kWh",
+        _sb_same.refusal is None and not _sb_same.span_turned and _sb_same.cycle_elec_kwh(3.0) == 0.0,
+        f"{_sb_same.refusal} {_sb_same.cycle_elec_kwh(3.0)}")
+
+
+def _sb_dwell(*reads):
+    d = heat_energy.ModeDwell()
+    for mins, duty in reads:
+        d.observe(_SB_T0 + timedelta(minutes=mins), duty, None)
+    return d
+
+
+_sb_d = _sb_dwell((0, heat_energy.SPACE), (30, heat_energy.SPACE), (60, heat_energy.DHW),
+                  (90, heat_energy.DHW), (30, heat_energy.SPACE), (60, heat_energy.SPACE))
+_sb_got = _sb_d.shares(_SB_T0 + timedelta(minutes=30), _SB_T0 + timedelta(minutes=60))
+R.check("duty read before a set-back does not weigh the windows after it",
+        _sb_got == (0.5, 0.0) and all(s.start <= _SB_T0 + timedelta(minutes=60) for s in _sb_d.segments),
+        f"{_sb_got} {_sb_d.segments}")
+_sb_d = _sb_dwell((0, heat_energy.SPACE), (30, heat_energy.SPACE), (30, heat_energy.SPACE))
+_sb_got = _sb_d.shares(_SB_T0, _SB_T0 + timedelta(minutes=30))
+R.check("null: two duty reads at one instant keep the history", _sb_got == (0.5, 0.0), f"{_sb_got}")
+
 sys.exit(R.close("FEATURE CHECKS (inputs)"))

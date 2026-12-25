@@ -88,6 +88,11 @@ def _hours(newer: datetime, older: datetime) -> float:
     return utc_elapsed_seconds(newer, older) / 3600.0
 
 
+def _set_back(previous: datetime | None, at: datetime) -> bool:
+    """Whether ``at`` reads before ``previous``: the clock was set back between them."""
+    return previous is not None and _after(previous, at)
+
+
 @dataclass
 class CounterDelta:
     """One counter over the open span: where it opened, its latest read, its step.
@@ -192,8 +197,11 @@ class ModeDwell:
     seen_at: datetime | None = None
 
     def observe(self, at: datetime, duty: str | None, changed_at: datetime | None) -> None:
-        """Fold one cycle's mode read; ``changed_at`` ahead of the read is the read."""
+        """Fold one cycle's mode read; ``changed_at`` ahead of the read is the read.
+        A read before the last one drops the history."""
         seen, self.seen_at = self.seen_at, at
+        if _set_back(seen, at):
+            self.segments.clear()
         if changed_at is not None and _after(changed_at, at):
             changed_at = at
         if not self.segments or seen is None:
@@ -677,7 +685,7 @@ class HeatEnergyMeter:
         ``max_heat_kw`` the thermal nameplate the rollover bound scales.
         """
         self.closed = self.refusal = None
-        self.counter, self.cycle = configured, (self.cycle[1], at)
+        self.counter, self.cycle = configured, (_previous_read(self, at), at)
         start, start_at = self.heat.start, self.heat.start_at
         self._fold_dhw_step(heat_kwh, at, start is not None)
         self.heat.observe(heat_kwh, at)
@@ -791,6 +799,23 @@ class HeatEnergyMeter:
     def spans_own_scale(self) -> bool:
         """Whether the heat-loss scale folds at span close alone (point B)."""
         return self.counter and self.earned
+
+
+def _previous_read(meter: HeatEnergyMeter, at: datetime) -> datetime | None:
+    """The instant the cycle read at ``at`` opens on; ``None`` after a set-back.
+
+    The open span then mixes two clocks, so its length is unknowable: it is
+    refused and dropped, and the next read opens one. A set-back shorter than
+    the cycle leaves the instants in order and cannot be seen from them.
+    """
+    previous = meter.cycle[1]
+    if not _set_back(previous, at):
+        return previous
+    if meter.heat.start is not None:
+        meter.refusal = SPAN_REFUSED_LONG
+    meter.heat.start = meter.heat.start_at = meter.elec.start = meter.elec.start_at = None
+    meter._dhw_kwh, meter._dhw_seen, meter._unseen = 0.0, False, False
+    return None
 
 
 def close_span(
