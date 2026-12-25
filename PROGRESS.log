@@ -9,3 +9,4 @@
 1798165101 CKPT mutation table run per NOTE 1; last mutant gap closed at 326e712f snapshot 10e045a550c7
 1798165507 HB alive
 1798166112 HB alive
+1798167354 CKPT BLOCKED at body_push, not by this diff. Code is at handoff/gov-ledger-tools 326e712f4ce452a5308a99227724ec0fd764050e, prepr rc=0. review_packet refuses 'structure': origin/main 0e6d4a5b alone gets the same refusal, because tests/structure.py on a git archive of main reads inherited_excess_loc 810 against budget 811 as unrecorded, while in a checkout it passes. Every body_push meets it until main records 810. The body is kept at handoff-wip/gov-ledger-tools-body 64e30417. Question: will main record the row, or how shall this body be published? I retry when main moves. snapshot 3712c0cc3415
