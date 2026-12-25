@@ -50,3 +50,6 @@
 02:05:18 KILLED custom_components/heatpump_optimizer/fabric_learning.py:404 CMP_BOUND by tests/features_model.py (25s): #4667: fold_joint_heat_loss_and_gains recovers both true UA scale (1.25) and genuine internal gains (0.80 kW)
 02:06:40 unchanged tests/features_model.py: rc=0 failed=0 136s
 02:06:40 KILLED custom_components/heatpump_optimizer/coordinator.py:5330 GUARD_OFF by tests/features_model.py (122s): the house learner takes a residual inside the shared 1 K gate and refuses one outside it on either side; the lower floor reads learned from its first sample on
+02:07:07 KILLED custom_components/heatpump_optimizer/sysid.py:137 GUARD_OFF by tests/features_model.py (130s): ... a defrost window of an experiment's half-hour cycle, and the configured one that closes at its start, teach the derate; null control, a stub, a short window
+02:07:08 KILLED custom_components/heatpump_optimizer/fabric_learning.py:411 GUARD_OFF by tests/features_model.py (133s): a stored gains profile loads where it holds 24 numbers, each at least 0; an absent or short one keeps the profile held, an unreadable one leaves none
+02:07:29 KILLED custom_components/heatpump_optimizer/sysid.py:2716 CMP_BOUND by tests/features_model.py (131s): ... a fit is metered where every heating sample was, the relax's zero needing no meter; one estimated sample leaves it unmetered, a faint one too
