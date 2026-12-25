@@ -903,8 +903,8 @@ class _BrLoader:
 
 
 async def _br_reloaded(found):
-    """The offer's task ended by an unload in the middle of its lookup, then the next run's: what that lookup says,
-    "nothing" where it does not end, and how often the disk was read; the last figure is what was logged as lost."""
+    """An unload ends the offer's task in the middle of its lookup, then the next run asks. Whether the task was cancelled,
+    what the second lookup says ("nothing" where it does not end), how often the disk was read, and what was logged as lost."""
     loader, hass, lost = _BrLoader(found), FakeHass(), []
     _br_aio.get_running_loop().set_exception_handler(lambda _loop, context: lost.append(context["message"]))
     hass.async_create_task = lambda coro, *_args, **_kw: _br_aio.ensure_future(coro)
