@@ -14,3 +14,4 @@
 1798238761 HB alive
 1798238763 HB waits for done-batchf-gate-2of4
 1798239036 HB waits for done-batchf-gate-2of4
+1798239311 CKPT DONE batchf gate 2/4 head ac02a021: VERDICT: FAIL (not PART-PASS). rc not 0: tests/arch_score_head.py NOT RUN (BOX: missing memory, signal 9); tests/stress.py rc=1 (1 of 136 checks FAILED: no scenario exceeds its own recorded cost; winter/tariff+cycle 263.9x vs budget 207.3x). Last line of run log: VERDICT: FAIL. Result ref ciproxy/batchf-ac02a021-gate-2of4 holds RESULT.md. snapshot 51db131872a1
