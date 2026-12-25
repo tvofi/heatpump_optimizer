@@ -16,3 +16,4 @@
 1798237516 HB waits for done-ciproxy-batchf-0bb87ad2-gate-4of4
 1798237789 HB waits for done-ciproxy-batchf-0bb87ad2-gate-4of4
 1798237852 HB alive
+1798238062 CKPT gate 4/4: tests/harness_headers.py rc=1 (other lines rc=0 so far); run continues snapshot 9511801453ea
