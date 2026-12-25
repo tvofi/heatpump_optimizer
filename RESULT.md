@@ -11,7 +11,7 @@ self-test policy-lint-mutants rc=0 (179 s, logs/002.log)
 self-test fragment-check rc=0 (0 s, logs/003.log)
 self-test lane-skip-decision rc=0 (0 s, logs/004.log)
 self-test probe-bridge rc=0 (0 s, logs/005.log)
-self-test plan-public: NOT RUN
+self-test plan-public rc=0 (0 s, logs/006.log)
 self-test toolchain: NOT RUN
 self-test round-metrics: NOT RUN
 self-test session-yield: NOT RUN
