@@ -1,4 +1,4 @@
-VERDICT: INCOMPLETE
+VERDICT: PASS
 # ciproxy-d2-vecgrow: which metric of the architecture score does not end on batch D's tree
 
 Question: which metric of the architecture score does not end on batch D's tree (decision: does the repair go into the score tool, or does batch D's code cause it).
@@ -53,3 +53,20 @@ Rows (metric | tree | ablate | rc | wall | peak RSS | value, or the last line of
 - **unread_private_globals** | tree=null | ablate=unset | rc=0 | wall=4s | peak_rss=178MB | {"_inlined_bases": 0, "unread_private_globals": 0}
 - **unread_private_globals** | tree=D | ablate=unset | rc=0 | wall=4s | peak_rss=183MB | {"_inlined_bases": 0, "unread_private_globals": 0}
 - **unread_private_globals** | tree=DC15 | ablate=C15 | rc=0 | wall=4s | peak_rss=183MB | {"_inlined_bases": 0, "unread_private_globals": 0}
+
+## Summary
+- **structure** ends on D (rc 0).
+- **hub_solve_writes** ends on D (rc 0).
+- **shared_inplace_writes** ends on D (rc 0).
+- **footprint** ends on D (rc 0).
+- **untyped_payload_keys** ends on D (rc 0).
+- **family_splits** ends on D (rc 0).
+- **public_unused** ends on D (rc 0).
+- **layering** ends on D (rc 0).
+- **literal_clone_copies** ends on D (rc 0).
+- **card** ends on D (rc 0).
+- **shape_copies** ends on D (rc 0).
+- **reflective_writes** ends on D (rc 0).
+- **computed_attr_access** ends on D (rc 0).
+- **family_orphan_overrides** ends on D (rc 0).
+- **unread_private_globals** ends on D (rc 0).
