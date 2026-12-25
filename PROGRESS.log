@@ -11,3 +11,4 @@
 1798234557 HB waits for done-mut
 1798234761 HB alive
 1798234802 CKPT fixes, tests, mutants done; merged main; checks running snapshot 64cf1439e814
+1798234807 HB waits for done-chk
