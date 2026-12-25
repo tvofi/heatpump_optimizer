@@ -9,3 +9,4 @@
 1798211058 CKPT d1m: structure rc=0 snapshot b261246c6c88
 1798211275 CKPT d1m: harness_headers rc=0 snapshot 35a3a8010cce
 1798211280 HB waits for done-ciproxy-d1m-checks
+1798211410 CKPT d1m: env_drift rc=0 snapshot 9929735fbf0b
