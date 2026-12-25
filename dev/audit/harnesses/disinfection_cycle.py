@@ -1,12 +1,14 @@
 """The hot-water disinfection cycle in closed loop over the D12 rows, and the first plan after a restart.
 
-    python3 dev/audit/harnesses/disinfection_cycle.py [--tree <path>] [--hours 6] [--only <substring,...>] [--jobs 2] [--restart]
+    python3 dev/audit/harnesses/disinfection_cycle.py [--tree <path>] [--hours 6] [--only <substring,...>] [--jobs 2] [--restart] [--null-plan]
 
 Metric: per row of plant x configuration, each minute of --hours: the first minute the boost is active and the minute the
 cycle is credited, the minutes of hot-water and space duty, the tank peak, the lowest and mean room temperature, and a
 digest of the planned actions at each solve; ``on`` marks a combi store (C) or a wood coil (W), ``s`` is wall seconds.
 Second metric (--restart): per stored state of the tank reading, the level the first plan uses, the level published and
 the hot water planned over 3 h and 24 h.
+Third metric (--null-plan): per state of tank, outdoor and days since the cycle, a hash of the whole first plan, with
+the full climb rate learned and with nothing learned.
 Null control: the rows named NULL (full rate in mild weather; cycle not due), and "reading 40" under --restart.
 --tree runs another checkout's production code and plants; --only keeps the rows whose name holds any substring.
 """
@@ -121,6 +123,22 @@ def restart(kind):
     print(f"{kind:18s} level used {co._ctx._current_state.dhw_temperature:5.1f}  published {d.get('dhw_temperature')}  hot water planned, first 3 h {sum(k[:12])*.25:.2f} kWh, 24 h {sum(k)*.25:.2f} kWh")
 
 
+def null_plan(T,out,days,learned):
+    import hashlib
+    from datetime import timedelta
+    from plants import _r9f13_make,_R9F13_NOW as N
+    from harness import FakeState
+    from homeassistant.util import dt
+    dt.freeze(N); hass,entry,co=_r9f13_make(f"np{T}{out}{days}{learned}",{"dhw_enabled":True,"dhw_temp_entity":"sensor.tank"})
+    for w in co._weather_forecast: w["temperature"]=float(out)
+    hass.states.set("sensor.outdoor",FakeState(str(float(out)))); hass.states.set("sensor.tank",FakeState(str(T)))
+    g=co._legionella; g.last_cycle=N-timedelta(days=days)
+    if learned and hasattr(g,"top_climb"): g.top_climb.rate=1000.0
+    asyncio.run(co._async_update_data()); r=co._optimization_result
+    b=repr([[float(x) for x in r.dhw_power_schedule],[float(x) for x in r.power_schedule],list(r.dhw_reasons)])
+    return hashlib.sha1(b.encode()).hexdigest()[:10]
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--tree", type=Path, default=repo_root(__file__))
@@ -128,12 +146,18 @@ def main() -> int:
     ap.add_argument("--only")
     ap.add_argument("--jobs", type=int, default=2)
     ap.add_argument("--restart", action="store_true")
+    ap.add_argument("--null-plan", action="store_true")
     args = ap.parse_args()
     tree = args.tree.resolve()
     if args.restart:
         enter(tree)
         for k in("reading 40","kept 40, 1 h old","nothing stored"):
             restart(k)
+        return 0
+    if args.null_plan:
+        enter(tree)
+        for T,out,days in((45.0,-12,8),(52.0,8,8),(48.0,-3,6.5),(50.0,0,1)):
+            print(T,out,days,"learned full",null_plan(T,out,days,True),"| unlearned",null_plan(T,out,days,False),flush=True)
         return 0
     rows = [r for r in ROWS if not args.only or any(o in r[0] for o in args.only.split(","))]
     with ProcessPoolExecutor(args.jobs, initializer=enter, initargs=(tree,)) as p:
