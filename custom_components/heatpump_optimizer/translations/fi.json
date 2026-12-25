@@ -2603,7 +2603,7 @@
     },
     "return_sensor_shared": {
       "title": "Pumpun paluu ja lattiapiirin paluu ovat sama anturi",
-      "description": "{entity} on valittu sekä lämpöpumpun paluuksi että lattiapiirin paluuksi. Laitteistossa on lämpöpumpun ja lattian välissä puskurisäiliö, sekoitusventtiili tai lämmin käyttövesi, joten lämpötilat voivat olla erilaiset eikä yksi anturi voi mitata molempia. Silloin lattialaatta voidaan arvioida todellista lämpimämmäksi tai kylmemmäksi ja lämmitys suunnitellaan väärin. Tyhjennä anturiasetuksissa lattiapiirin paluulämpötilan kenttä tai valitse anturi itse lattiapiiristä. Jos lämpöpumppu syöttää lattiapiirejä suoraan, yksi anturi on oikein eikä tästä tarvitse välittää."
+      "description": "{entity} on valittu sekä lämpöpumpun paluuksi että lattiapiirin paluuksi. Laitteistossa on lämpöpumpun ja lattian välissä puskurisäiliö tai sekoitusventtiili, joten lämpötilat voivat olla erilaiset eikä yksi anturi voi mitata molempia. Silloin lattialaatta voidaan arvioida todellista lämpimämmäksi tai kylmemmäksi ja lämmitys suunnitellaan väärin. Tyhjennä anturiasetuksissa lattiapiirin paluulämpötilan kenttä tai valitse anturi itse lattiapiiristä. Jos lämpöpumppu syöttää lattiapiirejä suoraan, yksi anturi on oikein eikä tästä tarvitse välittää."
     },
     "floor_return_implausible": {
       "title": "Lattian paluuanturi lukee paljon lämpimämpää kuin mikään lattiapiiri",

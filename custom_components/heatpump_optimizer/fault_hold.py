@@ -137,7 +137,7 @@ def gate(entry: Any, held_state: Any, inp: Any, value: bool | None) -> bool | No
     """
     if value is not False or not consult(entry, inp):
         return value
-    held_state.supply_held = True
+    held_state.note_held(True)
     _LOGGER.debug("Not switching the pump off: its fault alarm holds actuation")
     return None
 

@@ -65,7 +65,7 @@ class FrostRecord:
 
     #: The latch (:func:`_active`); ``None`` unset or opted out.
     latched: bool | None = None
-    #: When a held run was last seen (UTC), for the diagnostics.
+    #: When a held run was last seen (UTC): what the learners' samples are judged by.
     ran_at: datetime | None = None
 
 
@@ -154,7 +154,7 @@ def holding(held: ArbiterState, inp: ArbiterInputs) -> bool:
 
 
 def _note_run(held: ArbiterState, inp: ArbiterInputs) -> None:
-    """Mark the open interval for the learners where the held pump runs, or may.
+    """Note the instant for the learners where the held pump runs, or may.
 
     A run is the meter's (``pump_arbiter.ran_kw``); with no reading the pump
     may have run, which is the fail-closed side.
@@ -163,21 +163,16 @@ def _note_run(held: ArbiterState, inp: ArbiterInputs) -> None:
         return
     power = inp.measured_power_kw
     if power is None or float(power) >= ran_kw(inp):
-        held.ran_in.open = True
         _record(held).ran_at = dt_util.utcnow()
 
 
-def freeze_reason(coord: Any) -> str | None:
-    """:data:`FREEZE_FROST` while a learner's interval may hold a held run, else ``None``."""
-    return _freeze(state_for(coord), lambda: coord.arbiter_inputs())
-
-
-def _freeze(held: ArbiterState, inputs: Callable[[], ArbiterInputs]) -> str | None:
-    """:func:`freeze_reason` on the record; ``inputs`` is built only while a hold is
-    on, to note a run seen now."""
+def departed(coord: Any) -> datetime | None:
+    """The last instant (UTC) a held run was seen, or may have been; the inputs
+    are built only while a hold is on, to note a run seen now."""
+    held = state_for(coord)
     if held.frost_holding:
-        _note_run(held, inputs())
-    return FREEZE_FROST if held.ran_in else None
+        _note_run(held, coord.arbiter_inputs())
+    return _record(held).ran_at
 
 
 def diagnostics_view(held: ArbiterState, inp: ArbiterInputs) -> dict[str, Any]:
@@ -192,6 +187,5 @@ def diagnostics_view(held: ArbiterState, inp: ArbiterInputs) -> dict[str, Any]:
         "latched": rec.latched,
         "holding": on,
         "cause": cause,
-        "learners_frozen": bool(held.ran_in),
         "last_held_run": None if rec.ran_at is None else rec.ran_at.isoformat(),
     }

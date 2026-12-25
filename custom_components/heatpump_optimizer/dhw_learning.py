@@ -658,13 +658,13 @@ class DhwProfileLearner:
         self.last_sample_time = now
         self.heating_since_sample = heating
 
-        frozen = self._frozen(CONF_DHW_TEMP_ENTITY, sample=Sample.PLANT)
+        frozen = self._frozen(CONF_DHW_TEMP_ENTITY, sample=Sample.PLANT, since=previous_time)
         if frozen:
             await self._learn_released(self.unflagged.end())
             return frozen
         # The usage hours and the draws are the occupied house's: an away
         # period holds them, never the tank's standby loss (D7-s2-01).
-        occupied = self._frozen(CONF_DHW_TEMP_ENTITY, sample=Sample.TANK_DRAW)
+        occupied = self._frozen(CONF_DHW_TEMP_ENTITY, sample=Sample.TANK_DRAW, since=previous_time)
 
         if previous_temp is None or previous_time is None:
             return occupied

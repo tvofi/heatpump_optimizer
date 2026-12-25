@@ -67,27 +67,6 @@ class FeedbackRun:
 
 
 @dataclass
-class IntervalMark:
-    """Whether something happened in the cycle interval still open or the one just closed.
-
-    A learner asks at a cycle about the interval since the last one, which
-    every baseline it differences spans, so this is the learners' freeze.
-    ``ArbiterState`` holds one for a held write, one for a held run;
-    ``supply_hold.cycle_pass`` rolls both. Never persisted.
-    """
-
-    open: bool = False
-    closed: bool = False
-
-    def roll(self, still: bool = False) -> None:
-        """A cycle begins: the open interval closes; ``still`` carries over what has not ended."""
-        self.closed, self.open = self.open, still
-
-    def __bool__(self) -> bool:
-        return self.open or self.closed
-
-
-@dataclass
 class ArbiterState:
     """Per-coordinator record: what was written, and what did not hold."""
 
@@ -137,8 +116,11 @@ class ArbiterState:
     stop_gap_k: float | None = None
     #: A supply write ``supply_hold`` held back; the step tick retries it.
     supply_held: bool = False
-    held_in: "IntervalMark" = field(default_factory=lambda: IntervalMark())
-    ran_in: "IntervalMark" = field(default_factory=lambda: IntervalMark())
+    #: The last instant (UTC) a write was held; :meth:`note_held` keeps both. Never persisted.
+    held_at: datetime | None = None
+    #: Where the interval the fabric learners last closed opened: the start of a sample
+    #: with no baseline of its own (``coordinator._learning_frozen``). Never persisted.
+    interval_from: datetime | None = None
     #: A switch-on was refused in this cooling episode (the step tick retries
     #: it); ``supply_hold.ISSUE_COOLING`` is raised for it with the return off.
     cooling_asked: bool = False
@@ -165,6 +147,16 @@ class ArbiterState:
     tail_lock: asyncio.Lock = field(default_factory=asyncio.Lock)
     #: :data:`OWN_VALUE_SLOTS` slot -> its reading before the first write; persisted.
     night_before: dict[str, Any] = field(default_factory=dict)
+
+    def note_held(self, on: bool, now: datetime | None = None) -> None:
+        """A supply write is held (``on``) or the hold ends, landed or dead: it lasted until ``now``."""
+        if on or self.supply_held:
+            self.held_at = dt_util.as_utc(now or dt_util.now())
+        self.supply_held = on
+
+    def departed(self) -> datetime | None:
+        """The last instant a write was held: now while one is."""
+        return dt_util.utcnow() if self.supply_held else self.held_at
 
     def keep_own(self, slot: str, reading: Any) -> None:
         """Before the first write to one of :data:`OWN_VALUE_SLOTS`: keep what it reads, for the release to return

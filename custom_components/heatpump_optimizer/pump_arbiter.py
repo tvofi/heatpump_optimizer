@@ -2146,7 +2146,7 @@ async def _supply_half(held: ArbiterState, wiring: SupplyWiring, step: datetime,
     if on is None and held.supply_held and not inp.entry_released:
         on = _action_supply(inp)  # a held write the plan does not speak for
     if on is None:
-        held.supply_held = False  # a held write dies with its command
+        held.note_held(False, now)  # a held write dies with its command
         return
     last, held.supply = held.supply[1], (step, on)
     if on != last or retry:
@@ -2368,7 +2368,8 @@ def _supply_restored(entry: Any, _entity_id: str, _value: float) -> None:
     held = None if coord is None else _STATES.get(coord)
     if held is not None:
         release_supply(held)
-        held.supply, held.supply_held = None, False
+        held.supply = None
+        held.note_held(False)
 
 
 def _restorer(config: Any) -> off_restore.Restorer | None:

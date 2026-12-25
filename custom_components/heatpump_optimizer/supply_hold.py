@@ -56,10 +56,10 @@ an unreadable switch pass unchanged. Both minimums sit below the plan's step,
 so a write on a step boundary after a step-long run or pause is never held.
 
 **The learners.** A held interval ran other than the plan commanded, so
-:func:`freeze_reason` freezes it through ``_learning_frozen``
+its samples are frozen through ``_learning_frozen``
 (:data:`FREEZE_HELD`), as ``early_cutoff`` freezes a cut one. Frozen is every
-cycle interval the hold overlaps, from the first held attempt until the write
-lands or dies, and none after it (``arbiter_record.IntervalMark``).
+sample the hold overlaps, from the first held attempt until the write lands or
+dies, and none opened after it (``ArbiterState.note_held``, ``learning_freeze.departed``).
 
 The minimums are constants, not options, for the reason ``early_cutoff``
 gives for its margin; they are ``runs``', which ``early_cutoff`` and the
@@ -104,23 +104,18 @@ def hold_supply(held: ArbiterState, inputs: Any, boosts: Any, value: bool | None
     ``inputs`` is the coordinator's ``arbiter_inputs`` builder, called only
     for a write that is not ``None``.
     """
-    held.supply_held = False
+    now = dt_util.as_utc(now or dt_util.now())
+    held.note_held(False, now)
     if value is None:
         return value
-    now = dt_util.as_utc(now or dt_util.now())
     inp = inputs()
     age = _held_for(inp, value, now)
     if age is None or _passes(inp, boosts, now):
         return value
     wait = (age < MIN_PAUSE or _ends_soon(inp, boosts, now)) if value else age < MIN_RUN
     if wait:
-        held.supply_held = held.held_in.open = True
+        held.note_held(True, now)
     return None if wait else value
-
-
-def freeze_reason(held: ArbiterState) -> str | None:
-    """:data:`FREEZE_HELD` while a learner's interval had a write held, else ``None``."""
-    return FREEZE_HELD if held.held_in else None
 
 
 def tank_reason(inp: ArbiterInputs) -> str | None:
@@ -252,13 +247,9 @@ def note_cooling(held: ArbiterState, inp: ArbiterInputs, signals: Any, asks_heat
 
 
 async def cycle_pass(entry: Any, held: ArbiterState, inp: ArbiterInputs, signals: Any) -> None:
-    """The cycle's pass, run before any learner asks. The freeze marks roll to the
-    new interval. Then the cooling pass runs, :func:`return_heating`
-    where due, then :func:`note_cooling` asking no heat, which clears the notices;
+    """The cycle's pass, run before any learner asks. :func:`return_heating` where due, then :func:`note_cooling` asking no heat, which clears the notices;
     in cooling the space circuit's writers hand back what they armed (``off_restore``'s
     ``cooling=True`` keys), which a latched fault holds."""
-    held.held_in.roll(held.supply_held)
-    held.ran_in.roll()
     await return_heating(entry, held, inp)
     if note_cooling(held, inp, signals) is not None and not fault_hold.held(entry):
         await off_restore.async_cycle(inp.hass, entry, inp.config, off=False, stale=False, cooling=True)

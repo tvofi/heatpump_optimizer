@@ -2603,7 +2603,7 @@
     },
     "return_sensor_shared": {
       "title": "The pump return and the floor loop return are the same sensor",
-      "description": "{entity} is set both as the heat pump's return and as the floor loop's return. This plant has a buffer tank, a mixing valve or hot water between the heat pump and the floor, so the two can be at different temperatures and one sensor cannot read both. The floor slab may then be judged warmer or colder than it is, and heating planned wrong. Under the sensor options, clear the floor loop return field, or pick a sensor in the floor loop itself. If the heat pump feeds the floor loops directly, one sensor is right and you can ignore this."
+      "description": "{entity} is set both as the heat pump's return and as the floor loop's return. This plant has a buffer tank or a mixing valve between the heat pump and the floor, so the two can be at different temperatures and one sensor cannot read both. The floor slab may then be judged warmer or colder than it is, and heating planned wrong. Under the sensor options, clear the floor loop return field, or pick a sensor in the floor loop itself. If the heat pump feeds the floor loops directly, one sensor is right and you can ignore this."
     },
     "floor_return_implausible": {
       "title": "The floor return sensor reads far warmer than any floor loop",
