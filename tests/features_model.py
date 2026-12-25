@@ -51,7 +51,6 @@ from heatpump_optimizer import dhw_planner as _tr_dp
 from heatpump_optimizer import mixing_valve as _tr_mv
 from heatpump_optimizer import optimizer as _tr_opt
 from heatpump_optimizer import sysid as _tr_sysid
-from heatpump_optimizer import tank_memory as _tr_tank_memory
 from heatpump_optimizer import thermal_model as _tr_tm
 from heatpump_optimizer import valve_store as _tr_vs
 from heatpump_optimizer import zone_groups as _tr_zg  # noqa: E402
@@ -66,6 +65,100 @@ from homeassistant.util import dt as _tr_dt
 from heatpump_optimizer.thermal_model import ThermalModel as _CmTM, ThermalParameters as _CmTP, ThermalState
 
 R = Results("Feature modules: the model seam")
+
+R.section("Batch C: an experiment's steps, a write's marks and a group's floors")
+
+# First in this script on purpose: with one of these rules broken the sections
+# below stop on a None or a shape before a check speaks.
+from dataclasses import replace as _br_replace
+from heatpump_optimizer import inputs as _br_inputs
+from heatpump_optimizer import off_restore as _br_restore
+from heatpump_optimizer import sysid as _br_sysid
+from heatpump_optimizer import thermal_model as _br_tm
+import asyncio as _asyncio
+from plants import (  # the shared fixture plants, not local copies
+    _BrSwap,
+    _R9F13_NOW,
+    _br_answer,
+    _br_cfg,
+    _br_min,
+    _br_rads,
+    _br_slab,
+    _br_tables,
+)
+
+_br_table = _br_tables(R)
+
+_br_table("an experiment asks for the longest part of its half hour that is no longer than the set interval, and only while it runs",
+          _br_sysid.experiment_interval, ((60.0, _br_sysid.PHASE_STEP), 30.0), ((20.0, _br_sysid.PHASE_STEP), 15.0),
+          ((15.0, _br_sysid.PHASE_SETTLING), 15.0), ((5.0, _br_sysid.PHASE_STEP), 5.0), ((60.0, "idle"), 60.0))
+
+
+def _br_levels(*hours):
+    """The power a sweep of 1 and 2 kW commands at each hour elapsed, its first command at the first of them."""
+    held = SimpleNamespace(_sweep=((0, 1.0), (1, 2.0)), kind=_br_sysid.KIND_SWEEP, _first_command=None, config=_br_cfg, _levels_held=set())
+    with _BrSwap(_br_sysid, _hour_price_refusal=lambda *_args: None):
+        return [(_br_sysid._sweep_level(held, _R9F13_NOW, hour, 1.0, None), held._step_power)[1] for hour in hours]
+
+
+_br_table("a sweep holds each level for a cycle from its first command, and its last one after that",
+          _br_levels, ((7.0, 7.3, 7.5, 9.0), [1.0, 1.0, 2.0, 2.0]))
+
+
+def _br_probe_begins(left):
+    """How long a probe steps at most with ``left`` cheap cycles ahead, h; its reason where it is called off."""
+    asked, told = [], []
+    held = SimpleNamespace(_baseline_temp=21.0, kind=_br_sysid.KIND_PROBE, config=_br_replace(_br_cfg, step_hours=4.0),
+                           _two_zone_plant=False, abort=told.append)
+    house = SimpleNamespace(delivered_heat=lambda cop, kw: cop * kw)
+    with _BrSwap(_br_sysid, cheap_night_cycles=lambda *_args: left,
+                 probe_step_hours=lambda *args: asked.append(args[-1].step_hours) or 1.0):
+        _br_sysid._begin_bounded(held, _R9F13_NOW, 0.0, 5.0, 3.0, house, None)
+    return asked + told
+
+
+_br_table("a probe steps no longer than the cheap night left or its own setting, and is called off a cycle short of the least",
+          _br_probe_begins, ((_br_sysid.PROBE_MIN_CYCLES,), [_br_sysid.PROBE_MIN_CYCLES * _br_sysid.CYCLE_HOURS]), ((99,), [4.0]),
+          ((_br_sysid.PROBE_MIN_CYCLES - 1,), [_br_sysid.TOO_FEW_HOURS_REASONS[_br_sysid.KIND_PROBE]]))
+
+
+def _br_starts(kind, ok, refusal):
+    held = SimpleNamespace(kind=kind, config=_br_cfg, last_run=None, held="before", conditions_met=lambda *_args: (ok, "met" if ok else "no"))
+    with _BrSwap(_br_sysid, _sweep_start_refusal=lambda *_args: refusal):
+        return _br_sysid._may_start(held, _R9F13_NOW, 0.0, 1.0, None, 0), held.held
+
+
+_br_table("a probe or a sweep waits where too little of the night is left; a fit does not, nor is one asked whose conditions are not met",
+          _br_starts, ((_br_sysid.KIND_SWEEP, True, "late"), ((False, "late"), "late")), ((_br_sysid.KIND_SWEEP, True, None), ((True, "met"), None)),
+          ((_br_sysid.KIND_FIT, True, "late"), ((True, "met"), None)), ((_br_sysid.KIND_SWEEP, False, "late"), ((False, "no"), None)))
+_br_table("a finished run says how long it ran at what power, or how many of its levels it held",
+          lambda kind: _br_sysid._run_reason(SimpleNamespace(
+              kind=kind, phase_started=_br_min(-90), _step_power=2.5, _levels_held={0, 1}, _step_hours=1.5), _R9F13_NOW),
+          ((_br_sysid.KIND_PROBE,), "ceiling probe ran 1.5 h at 2.50 kW"),
+          ((_br_sysid.KIND_SWEEP,), "power-response sweep held 2 of 3 levels; per-level yield in the draw diagnostics"))
+
+
+async def _br_writers():
+    """Whether a key is marked: under two writers, once the inner is done, and once both are."""
+    held, seen = SimpleNamespace(writing={}), []
+    with _BrSwap(_br_restore, _armed_record=lambda *_args: _br_answer(held)):
+        async with _br_restore.writing(None, None, "k"):
+            async with _br_restore.writing(None, None, "k"):
+                seen.append("k" in held.writing)
+            seen.append("k" in held.writing)
+    return [*seen, "k" in held.writing]
+
+
+_br_table("a key stays marked as written until its last writer is done, and not after",
+          lambda: _asyncio.run(_br_writers()), ((), [True, True, False]))
+_br_table("a reading's age runs from its stamp, and is not known without one",
+          lambda stamp: _br_inputs.state_age(SimpleNamespace(last_reported=stamp, last_updated=stamp, last_changed=stamp), _R9F13_NOW),
+          ((_br_min(-10),), timedelta(minutes=10)), ((None,), None))
+_br_table("a group's masses are held off zero, a radiator has no slab, and a loss ratio missing for one group is 1 for all",
+          lambda ratios: (lambda p: ([(g.thermal_mass_kwh_per_k > 0.0, g.slab_mass_kwh_per_k > 0.0) for g in p.zone_groups], p.zone_loss_ratios))(
+              _br_tm.ThermalParameters(zone_loss_ratios=ratios, zone_groups=(
+                  _br_replace(_br_slab, thermal_mass_kwh_per_k=0.0, slab_mass_kwh_per_k=0.0), _br_replace(_br_rads, thermal_mass_kwh_per_k=0.0)))),
+          (((1.4,),), ([(True, True), (True, False)], (1.0, 1.0))), (((1.4, 0.8),), ([(True, True), (True, False)], (1.4, 0.8))))
 
 R.section("a user performance map prices COP (R11-OUTSIDE-COP-SOURCE, #4002)")
 
@@ -1760,9 +1853,10 @@ _TR_DRIVERS = {
 def _tr_stand_in(room):
     """A buffer reading of 50 °C, kept for ten hours with no reading and no plan since."""
     now = datetime(2026, 1, 1, 12, 0, tzinfo=UTC)
-    memory = _tr_tank_memory.TankMemory(None, "tr")
-    memory.records["buffer"] = _tr_tank_memory._Kept(50.0, now - timedelta(hours=10), "sensor.buffer")
+    memory = _tr_coord(room, f"trm{room}")._ctx.tanks
     config = SimpleNamespace(dhw_temp_entity=None, buffer_tank_temp_entity="sensor.buffer")
+    asyncio.run(memory.async_note(now - timedelta(hours=10), (
+        (SimpleNamespace(ok=False, value=None), None), (SimpleNamespace(ok=True, value=50.0), "sensor.buffer"))))
     return memory.stand_in(_tr_params(room, mixing_valve_mode="manual"), config, now)("buffer")[0]
 # No hot-water tank: the sweep reads no room (it answers nothing). Stored or
 # seeded learner state reads none either: a rate learned before the option was
