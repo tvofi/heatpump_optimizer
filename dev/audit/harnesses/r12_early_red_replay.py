@@ -35,15 +35,13 @@ import tempfile
 from datetime import datetime
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
-ROOT = HERE.parents[2]
+_spec = importlib.util.spec_from_file_location("hpo_d14_gh_inputs", Path(__file__).with_name("r12_d14_gh_inputs.py"))
+gh_inputs = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(gh_inputs)
+ROOT = gh_inputs.repo_root(__file__)
 sys.path.insert(0, str(ROOT / "tools/audit/seat"))
 import merge_train as mt  # noqa: E402
 import review_strength  # noqa: E402
-
-_spec = importlib.util.spec_from_file_location("hpo_d14_gh_inputs", HERE / "r12_d14_gh_inputs.py")
-gh_inputs = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(gh_inputs)
 
 PROMPT = re.compile(r"PR #(\d+) of \S+, at head ([0-9a-f]{40})\. Bus nonce: ([0-9a-f]{32})\.")
 RUN_KEYS = ("name", "status", "conclusion", "started_at", "completed_at")
