@@ -8,13 +8,15 @@ above, chosen between the store program's plan (:class:`_StoreProgram`)
 and the lifted one. Each is kept only where the pump would start its
 charges under the same start condition.
 
-Also the greedy planner's walk to the first shortfall (:func:`walk_to_shortfall`).
+Also the greedy planner's walk to the first shortfall (:func:`walk_to_shortfall`), what no plan
+of a horizon may break (:class:`PlanLimits`) and a combi store's latest charges (:class:`LatestCharges`).
 
 Pure computation over arrays and the planner's own tank walk; the planner
 is passed in, never imported at run time.
 """
 from __future__ import annotations
 
+import math
 import pickle
 import time
 from dataclasses import dataclass
@@ -25,6 +27,7 @@ from weakref import WeakKeyDictionary
 import numpy as np
 
 from . import runs
+from .const import DHW_LEGIONELLA_HOLD_MINUTES
 from .dhw_start import STARTABLE_ROUNDS, drop_unstartable, startable_steps
 from .thermal_model import dhw_heat_kw, dhw_heat_per_cop_kw, dhw_power_kw
 
@@ -158,7 +161,7 @@ def padded(values: Any, n: int) -> np.ndarray:
 
 @dataclass(frozen=True)
 class PlanLimits:
-    """What no plan of a horizon may break, per step, read off it once (``of``): the planner places a disinfection cycle by it, the
+    """What no plan of a horizon may break, per step, read off it once (``of``). The planner places a disinfection cycle by it, the
     walks heat a store by it, and the published plan of a combi store is held to it. What a store must reach is no limit of the
     horizon: each build asks it (``asked``)."""
 
@@ -197,6 +200,173 @@ class PlanLimits:
             return None
         need: np.ndarray = np.where(self.hot_shut, 0.0, requirement[:self.hot_shut.size])
         return need
+
+
+def hold_steps(store: DhwStore, dt: float) -> int:
+    """The steps after a disinfection cycle's own that its charge stays on for the hold it is credited on: a combi store's,
+    which the heating draws down within the hour."""
+    return math.ceil(DHW_LEGIONELLA_HOLD_MINUTES / 60.0 / dt) if store.limited else 0
+
+
+def _forced_off_with(
+    forced_off: np.ndarray | None, off_steps: Any, n_steps: int
+) -> np.ndarray:
+    """``forced_off`` with the quiet Off window's steps OR'd in (#1910).
+
+    The one place the off mask is fitted to the horizon: cut to
+    ``n_steps``, padded False, and merged with whatever pins and blocks
+    already forced off. All-zero on no off steps is fine — the callers
+    gate on ``off_steps is not None`` for the semantics, not the mask.
+    """
+    mask = np.asarray(off_steps, dtype=bool)[:n_steps]
+    if mask.size < n_steps:
+        mask = np.concatenate(
+            [mask, np.zeros(n_steps - mask.size, dtype=bool)]
+        )
+    if forced_off is None:
+        return mask
+    return forced_off | mask
+
+
+def _with_placement_ban(
+    forced_off: np.ndarray | None, ban: np.ndarray | None, n_steps: int
+) -> np.ndarray | None:
+    """``forced_off`` with a caller's placement ban OR'd in; unchanged with none.
+
+    The optimizer's duty-switch candidate enters here and nowhere else: unlike
+    ``off_steps`` a ban moves no disinfection step, and a manual force-on pin
+    inside it still wins, because the pins are overlaid after the placement.
+    """
+    return forced_off if ban is None else _forced_off_with(forced_off, ban, n_steps)
+
+
+def _legionella_off_mask(off_steps: Any, n_steps: int) -> np.ndarray | None:
+    """The Off window as a horizon mask, or None when there is no window."""
+    if off_steps is None:
+        return None
+    return _forced_off_with(None, off_steps, n_steps)
+
+
+def _legionella_charge(
+    n_steps: int, p_dhw_run: float, off: np.ndarray | None
+) -> np.ndarray:
+    """Flat-out DHW power for the reach simulation, zero on Off steps.
+
+    The tank cannot heat during an Off window. A reach computed as if
+    those steps ran would call a step reachable that the window then
+    deletes, and the cycle would never be bought.
+    """
+    power = np.full(n_steps, p_dhw_run)
+    if off is None:
+        return power
+    # ``np.where(None, ...)`` is the full array, so this guard would be
+    # equivalent to its absence. Indexing None is not, and that is the
+    # difference the reach is refusing: no window is not an Off mask.
+    off = off.astype(bool)
+    return np.where(off, 0.0, power)
+
+
+def _place_legionella_step(
+    prices: np.ndarray, first: int, limit: int, off: np.ndarray | None
+) -> int | None:
+    """Cheapest step in ``[first, limit)`` the Off window leaves runnable.
+
+    When that slice is entirely off, the earliest later free step: the
+    cycle is bought in the steps that remain. None when none remain.
+    With no window this is ``first + argmin(prices[first:limit])``.
+    """
+    if off is None:
+        return first + int(np.argmin(prices[first:limit]))
+    window = off[first:limit]
+    if bool(np.all(window)):
+        later = np.flatnonzero(~off[first:])
+        if later.size == 0:
+            return None
+        return first + int(later[0])
+    scored = np.array(prices[first:limit], dtype=float, copy=True)
+    scored[window] = np.inf
+    return first + int(np.argmin(scored))
+
+
+def off_for_a_cycle(off: np.ndarray | None, hold: int, hot: bool) -> np.ndarray | None:
+    """The Off steps, and those a cycle cannot start at because one of its ``hold`` steps after it is Off. ``hot``: the
+    tank already stands at the cycle's temperature, so the first step may still finish a hold begun before it."""
+    if off is None or not hold:
+        return off
+    taken = off.astype(bool)
+    for k in range(1, min(hold, off.size - 1) + 1):
+        taken[:-k] |= off[k:].astype(bool)
+    taken[0] = bool(off[0]) if hot else taken[0]
+    return taken
+
+
+#: How far under what is asked of it a room or the store may end a step and still be served by :class:`LatestCharges`, K.
+_SERVED_K = 0.005
+
+
+class LatestCharges:
+    """Space and hot-water plans that charge a combi store as late as what is asked of it and the rooms' minimum allow, and heat for nothing else.
+
+    The store feeds the rooms, more the hotter it stands, so heat charged for the tap in a cheap hour is gone into them by the
+    time the tap asks. Placed by price alone it is bought twice, and on a mild day it takes the rooms over their maximum. Each round
+    walks the plan and serves the first step still short from the latest steps with power left, none over the store's limit or under
+    the pump's lowest draw. A store that is short asks for the heat it lacks, a room for the heat its own mass lacks. Where the store
+    takes less than a start brings, the step after it brings that much less. A step no other can
+    serve stays short, and the price says what that costs. Behind the pump's outlet limit the heating side carries the charge: the
+    hot-water side's stops at what lifts the store to the limit with no heat drawn meanwhile."""
+
+    def __init__(
+        self, limits: PlanLimits, p: ThermalParameters, need: np.ndarray, pinned_kw: float, power_for: Callable[..., float],
+    ) -> None:
+        """``need``: the hot-water requirement. ``pinned_kw``: what heating held on draws. ``power_for``: the draw at a step that warms
+        the store by so many kelvin, from its temperature, beside the hot water's draw and the heating's."""
+        self._limits, self._store, self._least, self._need, self._power_for = limits, p.dhw_store, p.min_electrical_power, need, power_for
+        self._outlet = p.pump_max_outlet_c is not None
+        #: Heating and hot water, kW: the plan, and the most either may still be charged to.
+        self._legs = np.stack([np.where(limits.heat_on, np.minimum(limits.heat_kw, pinned_kw), 0.0),
+                               np.where(limits.hot_on & ~limits.hot_shut, np.minimum(limits.top_kw, self._least), 0.0)])
+        self._left = np.stack([np.where(limits.heat_held, 0.0, limits.heat_kw), np.where(limits.hot_shut | limits.hot_held, 0.0, limits.top_kw)])
+
+    def plan(self, walked: Callable[..., tuple[np.ndarray, np.ndarray]], masses: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        """The two plans. ``walked``: the store's temperature under both and how far each room is under its minimum, ``[rooms, n]``.
+        ``masses``: the rooms', kWh/K."""
+        store, need, n = self._store, self._need, self._legs.shape[1]
+        lost = np.zeros(n, dtype=bool)
+        for _ in range(3 * n):  # a bound on the work: a day that is served takes a tenth to a third of it
+            tank, colder = walked(*self._legs)
+            cold = np.any(colder > _SERVED_K, axis=0)
+            short = np.flatnonzero(((need[:n] - tank[1:] > _SERVED_K) | cold) & ~lost)
+            if not short.size:
+                break
+            k = int(short[0])
+            head = np.minimum.accumulate((np.maximum(store.charge_max_temp, need[:k + 1]) - tank[1:k + 2])[::-1])[::-1]  # each step's, under every later limit
+            lacks = max(float(need[k] - tank[k + 1]), float(masses @ colder[:, k]) / store.capacity_kwh_per_c)
+            lost[k] = not self._charged_before(k, tank, head, lacks, bool(cold[k]))
+        return self._legs[0], self._legs[1]
+
+    def _charged_before(self, k: int, tank: np.ndarray, head: np.ndarray, lacks: float, cold: bool) -> bool:
+        """Put the ``lacks`` kelvin step ``k`` is short of into the plan, at the latest step that has power left and room
+        ``head`` in the store; False where none has. ``cold``: a room asks, so heating brings it."""
+        legs, left, need, limit, least = self._legs, self._left, self._need, self._store.charge_max_temp, self._least
+        heating = cold or self._outlet and bool(need[k] <= limit)
+        for j in np.flatnonzero(head[:k + 1] > _SERVED_K)[::-1]:
+            side = 0 if heating and (cold or left[0, j] > 0.0) else 1
+            here = float(tank[j]), float(legs[1, j]), float(legs[0, j])
+            free = min(float(left[side, j] - legs[side, j]), float(self._limits.top_kw[j]) - sum(here[1:]))
+            if free <= 1e-3:
+                continue
+            fits, start = min(free, self._power_for(j, float(head[j]), *here)), max(least - sum(here[1:]), 0.0)
+            if fits >= start:
+                legs[side, j] += min(max(self._power_for(j, lacks, *here), start), fits)
+                return True
+            if j < k and start <= free and left[side, j + 1] > 0.0:  # a start brings more than fits: the step after it brings that much less
+                rise, then = float(head[j]) * start / fits, legs[:, j + 1]
+                less = self._power_for(j + 1, rise - lacks, float(tank[j + 1]), float(then[1]), float(then[0]))
+                if rise <= max(limit, float(need[j])) - tank[j + 1] and less <= then[side] and float(then.sum()) - less >= least:
+                    legs[side, j] += start
+                    then[side] -= less
+                    return True
+        return False
 
 
 def run_levels(

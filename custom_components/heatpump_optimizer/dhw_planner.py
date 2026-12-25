@@ -21,7 +21,6 @@ attribute after construction: everything it decides is in what it returns
 from __future__ import annotations
 
 import logging
-import math
 from dataclasses import dataclass
 from datetime import datetime
 from functools import partial
@@ -31,10 +30,12 @@ import numpy as np
 from scipy.optimize import linprog
 
 from . import pv
-from .const import DHW_LEGIONELLA_HOLD_MINUTES, DHW_QUANTILE_MIN_EVENTS
+from .const import DHW_QUANTILE_MIN_EVENTS
 from .dhw_charges import (
-    SHORTFALL_K, ChargeRuns, PlanLimits, walk_beside, beside_series, commit_charges, refill_premium, run_levels, walk_to_shortfall,
-    whole_charges)
+    beside_series, ChargeRuns, commit_charges, _forced_off_with, hold_steps, _legionella_charge, _legionella_off_mask,
+    off_for_a_cycle, _place_legionella_step, PlanLimits, refill_premium, run_levels, SHORTFALL_K, walk_beside,
+    walk_to_shortfall, whole_charges, _with_placement_ban,
+)
 from .dhw_draws import window_label as draw_window_label
 from .dhw_schedule import (
     FULL_DAY,
@@ -178,104 +179,6 @@ def hot_water_breach_cost(requirement: Any, temps: Any, prices: np.ndarray) -> f
     return shortfall_price(prices) * float(np.sum(short)) if short.size else 0.0
 
 
-def _forced_off_with(
-    forced_off: np.ndarray | None, off_steps: Any, n_steps: int
-) -> np.ndarray:
-    """``forced_off`` with the quiet Off window's steps OR'd in (#1910).
-
-    The one place the off mask is fitted to the horizon: cut to
-    ``n_steps``, padded False, and merged with whatever pins and blocks
-    already forced off. All-zero on no off steps is fine — the callers
-    gate on ``off_steps is not None`` for the semantics, not the mask.
-    """
-    mask = np.asarray(off_steps, dtype=bool)[:n_steps]
-    if mask.size < n_steps:
-        mask = np.concatenate(
-            [mask, np.zeros(n_steps - mask.size, dtype=bool)]
-        )
-    if forced_off is None:
-        return mask
-    return forced_off | mask
-
-
-def _with_placement_ban(
-    forced_off: np.ndarray | None, ban: np.ndarray | None, n_steps: int
-) -> np.ndarray | None:
-    """``forced_off`` with a caller's placement ban OR'd in; unchanged with none.
-
-    The optimizer's duty-switch candidate enters here and nowhere else: unlike
-    ``off_steps`` a ban moves no disinfection step, and a manual force-on pin
-    inside it still wins, because the pins are overlaid after the placement.
-    """
-    return forced_off if ban is None else _forced_off_with(forced_off, ban, n_steps)
-
-
-def _legionella_off_mask(off_steps: Any, n_steps: int) -> np.ndarray | None:
-    """The Off window as a horizon mask, or None when there is no window."""
-    if off_steps is None:
-        return None
-    return _forced_off_with(None, off_steps, n_steps)
-
-
-def _legionella_charge(
-    n_steps: int, p_dhw_run: float, off: np.ndarray | None
-) -> np.ndarray:
-    """Flat-out DHW power for the reach simulation, zero on Off steps.
-
-    The tank cannot heat during an Off window. A reach computed as if
-    those steps ran would call a step reachable that the window then
-    deletes, and the cycle would never be bought.
-    """
-    power = np.full(n_steps, p_dhw_run)
-    if off is None:
-        return power
-    # ``np.where(None, ...)`` is the full array, so this guard would be
-    # equivalent to its absence. Indexing None is not, and that is the
-    # difference the reach is refusing: no window is not an Off mask.
-    off = off.astype(bool)
-    return np.where(off, 0.0, power)
-
-
-def _place_legionella_step(
-    prices: np.ndarray, first: int, limit: int, off: np.ndarray | None
-) -> int | None:
-    """Cheapest step in ``[first, limit)`` the Off window leaves runnable.
-
-    When that slice is entirely off, the earliest later free step: the
-    cycle is bought in the steps that remain. None when none remain.
-    With no window this is ``first + argmin(prices[first:limit])``.
-    """
-    if off is None:
-        return first + int(np.argmin(prices[first:limit]))
-    window = off[first:limit]
-    if bool(np.all(window)):
-        later = np.flatnonzero(~off[first:])
-        if later.size == 0:
-            return None
-        return first + int(later[0])
-    scored = np.array(prices[first:limit], dtype=float, copy=True)
-    scored[window] = np.inf
-    return first + int(np.argmin(scored))
-
-
-def _hold_steps(store: DhwStore, dt: float) -> int:
-    """The steps after a disinfection cycle's own that its charge stays on for the hold it is credited on: a combi store's,
-    which the heating draws down within the hour."""
-    return math.ceil(DHW_LEGIONELLA_HOLD_MINUTES / 60.0 / dt) if store.limited else 0
-
-
-def _off_for_a_cycle(off: np.ndarray | None, hold: int, hot: bool) -> np.ndarray | None:
-    """The Off steps, and those a cycle cannot start at because one of its ``hold`` steps after it is Off. ``hot``: the
-    tank already stands at the cycle's temperature, so the first step may still finish a hold begun before it."""
-    if off is None or not hold:
-        return off
-    taken = off.astype(bool)
-    for k in range(1, min(hold, off.size - 1) + 1):
-        taken[:-k] |= off[k:].astype(bool)
-    taken[0] = bool(off[0]) if hot else taken[0]
-    return taken
-
-
 class _DhwLegionellaPlan(NamedTuple):
     """What the anti-legionella stage decides, and the ceilings it sets."""
 
@@ -394,6 +297,8 @@ class _Horizon(Protocol):
     def humidity(self) -> np.ndarray | None: ...
     @property
     def dhw_pins(self) -> np.ndarray | None: ...
+    @property
+    def cycle_exo_kw(self) -> np.ndarray | None: ...
     @property
     def step_weekdays(self) -> np.ndarray | None: ...
     @property
@@ -606,8 +511,8 @@ class DhwPlanner:
                 _legionella_charge(n_steps, p_dhw_run, off),
                 float(initial_state.dhw_temperature), outdoor_temps, draw_rates, dt, humidity, exo_kw)
             reach_step = int(np.argmax(np.append(ramp[1:] >= params.dhw_legionella_temp - 1e-6, True)))  # n_steps where none is
-            off = _off_for_a_cycle(
-                off, _hold_steps(params.dhw_store, dt), float(initial_state.dhw_temperature) >= params.dhw_legionella_temp - 0.5)
+            off = off_for_a_cycle(
+                off, hold_steps(params.dhw_store, dt), float(initial_state.dhw_temperature) >= params.dhw_legionella_temp - 0.5)
             if deadline_step < n_steps:
                 # The hard deadline is inside this horizon: place the cycle
                 # at the cheapest hour before it, elastic or not. Hygiene
@@ -731,7 +636,7 @@ class DhwPlanner:
             if store.limited:
                 # The heating draws a combi store down within the hour: the
                 # charge stays on for the hold a cycle is credited on.
-                held = np.arange(n_steps)[legionella_step + 1:legionella_step + 1 + _hold_steps(store, dt)]
+                held = np.arange(n_steps)[legionella_step + 1:legionella_step + 1 + hold_steps(store, dt)]
                 off = _legionella_off_mask(off_steps, n_steps)
                 held = held if off is None else held[~off[held].astype(bool)]
                 max_temp[held] = runup_temps[held] = boost_top
@@ -790,7 +695,7 @@ class DhwPlanner:
         exo_kw: np.ndarray | None, idle: np.ndarray | None = None,
     ) -> Iterator[tuple[int, float]]:
         """The coolest the tank may be at the end of each step before a cycle at ``step`` and still be at ``top_c`` by it, the last
-        step first: the tank recursion inverted along a charge flat out, less the ``idle`` steps, where one is given. It ends where
+        step first. The tank recursion is inverted along a charge flat out, less the ``idle`` steps, where one is given. It ends where
         even a tank at ``top_c`` could not carry the ramp: nothing earlier can help, and demanding it would only buy heat the cycle
         cannot use."""
         store, dt = params.dhw_store, h.dt
@@ -815,7 +720,7 @@ class DhwPlanner:
     ) -> np.ndarray:
         """How many ``pinned`` steps a cycle at each step takes: those of the climb it needs from a tank left alone until then, with the
         ``shut`` steps idle, its own and its hold's."""
-        hold, top = _hold_steps(params.dhw_store, h.dt), float(params.dhw_legionella_temp)
+        hold, top = hold_steps(params.dhw_store, h.dt), float(params.dhw_legionella_temp)
         alone = self._dhw_plan_temps(
             np.zeros(h.n_steps), float(h.initial_state.dhw_temperature), h.outdoor_temps, draw_rates, h.dt, h.humidity, exo_kw)[1:]
         taken = np.zeros(h.n_steps)
@@ -971,7 +876,7 @@ class DhwPlanner:
         adds. A readiness asked for above that is short at every charge but one in the last step. A window's own floor stands."""
         if not store.limited:
             return ready
-        cop = self.model.marginal_cop(float(np.mean(h.outdoor_temps)), "dhw", store.charge_max_temp)
+        cop = self.model.marginal_cop(float(np.mean(h.outdoor_temps)), "dhw", store.charge_max_temp, mean_humidity(h.humidity))
         full = store.charge_max_temp - least_kw * cop * h.dt / store.capacity_kwh_per_c
         capped: np.ndarray = np.minimum(ready, max(full, float(np.max(floors))))
         return capped

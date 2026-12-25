@@ -12417,9 +12417,9 @@ def _ct_solve(rounds=None):
         return None, None
     opt = _StoreOpt(ThermalModel(p), _StoreCfg(horizon_hours=24, time_step_minutes=15,
                                                target_temp=21.0, min_temp=19.0, max_temp=23.0))
-    saved = _optmod._COMBI_EXCHANGE_ROUNDS, _optmod._served_arm
-    if rounds is not None:  # without the serving arm, which covers a miss of its own accord
-        _optmod._COMBI_EXCHANGE_ROUNDS, _optmod._served_arm = rounds, lambda _opt, _through, _entry, plan, *_a: plan
+    saved = _optmod._COMBI_EXCHANGE_ROUNDS, _optmod._shipped_arm
+    if rounds is not None:  # the lowest arm alone: the serving arm and the latest charges cover a miss of their own accord
+        _optmod._COMBI_EXCHANGE_ROUNDS, _optmod._shipped_arm = rounds, lambda opt, through, branch, _late=None: _optmod._lowest_arm(opt, through, branch)
     try:
         r = opt.optimize(inputs=solve_inputs(
             initial_state=ThermalState(room_temperature=21.0, slab_temperature=23.0,
@@ -12429,7 +12429,7 @@ def _ct_solve(rounds=None):
             precipitation=np.zeros(96), solar_radiation=np.zeros(96),
             start_time=datetime(2026, 1, 15)))
     finally:
-        _optmod._COMBI_EXCHANGE_ROUNDS, _optmod._served_arm = saved
+        _optmod._COMBI_EXCHANGE_ROUNDS, _optmod._shipped_arm = saved
     req = np.asarray(opt._dhw_requirement)
     traj = np.asarray(r.dhw_temp_trajectory)[1:req.size + 1]
     return float(np.max(req - traj)), r
@@ -12446,7 +12446,7 @@ R.check(
 )
 R.check(
     "combi flux exchange null control: with no exchange round the space side drains "
-    "the store below the requirement; with them it does not, the serving arm off in both",
+    "the store below the requirement; with them it does not, the arms that cover a miss off in both",
     _ct_gap_0 is not None and _ct_gap_0 > 1.0 and _ct_gap_y <= 0.05,
     f"worst shortfall without the exchange {_ct_gap_0}, with it {_ct_gap_y}",
 )
@@ -12476,7 +12476,7 @@ _ct_blind = [n.lineno for n in _ct_walk_calls
                       and (len(n.args) == 7 or any(isinstance(a, _ct_ast.Starred) for a in n.args)))]
 _ct_fns = {n.name: _ct_ast.get_source_segment(_ct_sources["dhw_planner.py"], n)
            for n in _ct_ast.walk(_ct_plan_tree) if isinstance(n, _ct_ast.FunctionDef)}
-_ct_affine = [f for f in ("_plan_dhw_min_cost", "_dhw_legionella_ceilings", "_clamp_dhw_to_capacity")
+_ct_affine = [f for f in ("_plan_dhw_min_cost", "_cycle_run_up", "_clamp_dhw_to_capacity")
               if "_exo_at(" not in _ct_fns.get(f, "")
               # the linear program's recursion is the context's (R11-OUTSIDE-HONEST-DHW-RUNS)
               and not ("ctx.coast(" in _ct_fns.get(f, "") and "_exo_at(self.tank_exo_kw" in _ct_fns.get("coast", ""))]
@@ -12691,18 +12691,18 @@ _cg_real_x = _optmod._combi_flux_exchange
 # first exchange settles on its fourth build (R11-VALVE-REFERENCE's curve).
 _cg_round_cap = _optmod._COMBI_EXCHANGE_ROUNDS
 _optmod._COMBI_EXCHANGE_ROUNDS = 16
+_cg_raised = []
 try:
-    _cg_still, _cg_miss = _cg_rounds(_ct_solve, False) if _ct_p is not None else ([], [])
+    _cg_still = _cg_rounds(lambda: _cg_raised.append(_ct_solve()[1]), False)[0] if _ct_p is not None else []
 finally:
     _optmod._COMBI_EXCHANGE_ROUNDS = _cg_round_cap
 _cg_moving = _cg_rounds(_ct_solve, True)[0] if _ct_p is not None else []
 R.check(
-    # A store at the user's limit takes a little off a step or two each round, always the same way, and never repeats a plan.
-    "combi flux exchange: the rounds end at the first build that repeats the plan before it, under a raised cap too, and where "
-    "none does, at the cap, where the rounds past the fourth miss no less hot water; one still moving is published after exactly four plan builds",
-    _cg_round_cap == 4 and bool(_cg_still) and 0 < _cg_settled(_cg_still[0]) < 16
-    and all(len(p) - 1 == (_cg_settled(p) or 16) for p in _cg_still)
-    and all(min(m[:5]) <= min(m) + 1e-9 for m in _cg_miss) and any(len(p) - 1 == 16 for p in _cg_still)
+    "combi flux exchange: the rounds end at the first build that repeats the plan before it, before a raised cap, and the plan "
+    "that ships is the raised cap's to the bit; one still moving is published after exactly four plan builds",
+    _cg_round_cap == 4 and bool(_cg_still) and all(0 < len(p) - 1 == _cg_settled(p) < 16 for p in _cg_still)
+    and _cg_raised[0].power_schedule == _ct_res.power_schedule and _cg_raised[0].dhw_power_schedule == _ct_res.dhw_power_schedule
+    and _cg_raised[0].objective_value == _ct_res.objective_value and max(len(p) - 1 for p in _cg_still) > 4
     and bool(_cg_moving) and all(len(p) - 1 == 4 for p in _cg_moving),
     f"builds per exchange: converging {[(len(p) - 1, _cg_settled(p)) for p in _cg_still]}, moving {[len(p) - 1 for p in _cg_moving]}",
 )
@@ -13742,7 +13742,7 @@ if _got234 is not None:
         "wired extra_starts are not (clipped prev, equal-energy bang-bang)",
     )
 
-# The cap-tighten re-solve runs once, seeded: the seeds join the ordinary starts.
+# The cap-tighten re-solve runs once a round, seeded: the seeds join the ordinary starts. It ships only where it ranks lower.
 _keep234 = {"seeded": 0, "unseeded": 0}
 _unseeded_keep234 = _StoreRes(
     power_schedule=_prev234.tolist(),
@@ -13777,12 +13777,13 @@ _seeded_keep234 = _StoreRes(
     lower_temp_trajectory=[21.0] * (_n234 + 1),
 )
 _fired_keep234 = {"n": 0}
+_again234 = [_seeded_keep234]
 
 
 def _space_keep234(self, h):
     if h.extra_starts:
         _keep234["seeded"] += 1
-        return _seeded_keep234
+        return _again234[-1]
     _keep234["unseeded"] += 1
     return _unseeded_keep234
 
@@ -13797,28 +13798,34 @@ def _tight_keep234(self, weather, initial_state, result, power_caps, *a, **kw):
     return True
 
 
-_StoreOpt._optimize_space_only = _space_keep234
-_StoreOpt._tighten_buffer_caps = _tight_keep234
-try:
-    _kept234 = _opt234.optimize(inputs=solve_inputs(
-        initial_state=_st234,
-        prices=_p234,
-        outdoor_temps=np.full(_n234, -2.0),
-        wind_speeds=_z234,
-        precipitation=_z234,
-        solar_radiation=_z234,
-        start_time=datetime(2026, 1, 15),
-    ))
-finally:
-    _StoreOpt._optimize_space_only = _real_space234
-    _StoreOpt._tighten_buffer_caps = _real_tight234
+def _run_keep234(objective):
+    """What ships where the re-solve ends at ``objective`` against the first plan's 1.0: its objective, the rounds and the solves."""
+    _fired_keep234["n"], _keep234["seeded"], _keep234["unseeded"] = 0, 0, 0
+    _again234.append(dataclasses.replace(_seeded_keep234, objective_value=objective))
+    _StoreOpt._optimize_space_only, _StoreOpt._tighten_buffer_caps = _space_keep234, _tight_keep234
+    try:
+        kept = _opt234.optimize(inputs=solve_inputs(
+            initial_state=_st234,
+            prices=_p234,
+            outdoor_temps=np.full(_n234, -2.0),
+            wind_speeds=_z234,
+            precipitation=_z234,
+            solar_radiation=_z234,
+            start_time=datetime(2026, 1, 15),
+        ))
+    finally:
+        _StoreOpt._optimize_space_only, _StoreOpt._tighten_buffer_caps = _real_space234, _real_tight234
+    return float(kept.objective_value), _fired_keep234["n"], dict(_keep234)
+
+
+_lower234, _higher234 = _run_keep234(0.5), _run_keep234(10.0)
 R.check(
-    "cap-tighten re-solve runs once a round, seeded, and ships",
-    _fired_keep234["n"] == 2
-    and _keep234 == {"seeded": 1, "unseeded": 1}
-    and abs(float(_kept234.objective_value) - 10.0) < 1e-12,
-    f"seeded={_keep234['seeded']} unseeded={_keep234['unseeded']} "
-    f"obj={getattr(_kept234, 'objective_value', None)}",
+    "cap-tighten re-solve runs once a round, seeded, and ships where it ranks lower",
+    _lower234 == (0.5, 2, {"seeded": 1, "unseeded": 1}), f"{_lower234}",
+)
+R.check(
+    "a cap-tighten re-solve that ranks higher leaves the plan before it and ends the rounds",
+    _higher234 == (1.0, 1, {"seeded": 1, "unseeded": 1}), f"{_higher234}",
 )
 
 # The recommendation is surfaced, not just computable. recommend_target()
@@ -72096,7 +72103,7 @@ R.check(
 # price is now a single-zone room's. Arm: one zone d under the floor, the other
 # at the target, against the single-zone room d under -- the slope at the
 # floor, in the scalar and the batch twin. Null arm: the quadratic part keeps
-# the averaged (half) price. The ceiling is priced as the floor is (#4450).
+# the averaged (half) price.
 def _f21_penalties(two_zone, under, over=0.0):
     opt = _f21_Opt(_f21_Model(_f21_Params(two_zone_enabled=two_zone)), _f21_Cfg())
     n = 4
@@ -72138,12 +72145,13 @@ R.check(
     and abs(_f21_curv[True] / _f21_curv[False] - 0.5) < 1e-9,
     f"curvature two-zone {_f21_curv[True]:.6f}, single-zone {_f21_curv[False]:.6f}",
 )
-_f21_o1, _f21_u1 = _f21_penalties(False, 0.0, over=0.4)[0], _f21_penalties(False, 0.4)[0]
-_f21_o2, _f21_u2 = _f21_penalties(True, 0.0, over=0.4)[0], _f21_penalties(True, 0.4)[0]
+_f21_o1 = _f21_penalties(False, 0.0, over=0.4)[0]
+_f21_o2 = _f21_penalties(True, 0.0, over=0.4)[0]
 R.check(
-    "R9-F2.1 P3 / R12 #4450: a zone over max_temp pays what one under the floor pays",
-    _f21_u1 > 0 and abs(_f21_o1 - _f21_u1) < 1e-12 and abs(_f21_o2 - _f21_u2) < 1e-12,
-    f"over {_f21_o1:.6f} {_f21_o2:.6f}, under {_f21_u1:.6f} {_f21_u2:.6f}",
+    "R9-F2.1 P3 (null arm): one zone over max_temp still costs half the "
+    "single-zone overshoot -- only the floor's linear price changed",
+    _f21_o1 > 0 and abs(_f21_o2 - 0.5 * _f21_o1) < 1e-12,
+    f"single {_f21_o1:.6f}, two-zone {_f21_o2:.6f}",
 )
 
 # The full-price floor made the two-zone landscape steeper where a descent

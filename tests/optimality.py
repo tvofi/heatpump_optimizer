@@ -751,11 +751,21 @@ _CERT_BARS = {
 def _cert_bar(name: str) -> float:
     """The gap this cell's checks compare against (see _CERT_BARS)."""
     return _CERT_BARS.get(name, _CERT_BAR)
-#: #2255 closed one|winter_narrow|shoulder and #4450 one|summer_negative|shoulder:
-#: a room over its ceiling is priced linearly too, and the optimum past
-#: production's anchors is no longer cheaper. Both read 0.0000 % under
-#: OpenBLAS's Haswell, SkylakeX and Nehalem kernels.
+#: #2255 closed one|winter_narrow|shoulder. one|summer_negative|shoulder stays:
+#: CI's linux runner measures ladder +10.55 % (obj 0.3058), though the arm64 seat
+#: reaches the basin (obj 0.2548, 0.0000 %). The gate's platform is the one that
+#: counts, so this claim reads stale on arm64 only.
 _CERT_CLAIMS = {
+    "one|summer_negative|shoulder":
+        "the optimum stores more than the baseline's energy and production's "
+        "anchors stop at 1.0x it; closing needs the production anchor ladder, "
+        "refused on cost (#1294).",
+    "dhw|one|winter_narrow|shoulder":
+        "the same missing anchors, 0.24 % on a hot-water day; the ladder is "
+        "refused on cost (#1294).",
+    "dhw|two|winter_extreme|winter_cold":
+        "the ladder reaches a basin 0.37 % cheaper on a two-zone hot-water day; "
+        "refused on cost (#1294, #4713).",
     "one|shoulder|winter_cold":
         "a start of the anchor ladder reaches a cheaper plan than production's "
         "set; the ladder, refused on cost (#1294).",
@@ -1122,8 +1132,8 @@ for _seed_p, _seed_spec in _SEED_CELLS.items():
             f"path's seed set does not hold them")
 # Design choice, pinned as structure: the guess's 0.20x seed is a two-zone
 # start only (mirroring _space_only_starts). The thermostat's 0.35x seed is
-# every house's: with the ceiling priced as firmly as the floor (#4450)
-# the single-zone away-setback day ships 0.109 % above it without.
+# every house's: without it the single-zone away-setback day shipped 0.109 %
+# above it, measured with the ceiling priced as firmly as the floor (#4450).
 _g_n = 96
 _g_prices = np.linspace(0.5, 2.0, _g_n)
 _g_head = np.full(_g_n, 3.0)

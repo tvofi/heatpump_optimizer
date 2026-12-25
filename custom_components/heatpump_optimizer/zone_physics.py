@@ -165,6 +165,32 @@ class _Horizon(NamedTuple):
     loss: np.ndarray
 
 
+class WalkTrail:
+    """A walk kept so that the next one, of the same day under other plans, goes on from the first step they change instead of from the
+    start. The steps before it read nothing that changed, so what they led to is the same to the bit."""
+
+    def __init__(self) -> None:
+        self.states: list[ThermalState] = []
+        self._plans: np.ndarray | None = None
+        self._tracks: list[np.ndarray] = []
+
+    def taken_up(self, space: np.ndarray, dhw: np.ndarray, tracks: list[np.ndarray], start: ThermalState) -> int:
+        """The first step ``space`` or ``dhw`` changes, with ``tracks`` filled and ``states`` cut to it; 0, at ``start``, without an earlier walk."""
+        if self._plans is None:
+            self.states = [start]
+            return 0
+        changed = np.flatnonzero(np.any(self._plans != np.stack([space, dhw]), axis=0))
+        first = int(changed[0]) if changed.size else len(space)
+        for track, kept in zip(tracks, self._tracks, strict=True):
+            track[:first + 1] = kept[:first + 1]
+        del self.states[first + 1:]
+        return first
+
+    def keep(self, space: np.ndarray, dhw: np.ndarray, tracks: list[np.ndarray]) -> None:
+        """This walk, for the next one."""
+        self._plans, self._tracks = np.stack([space, dhw]).astype(float), tracks
+
+
 def _horizon(
     model: ThermalModel, zones: ZoneArrays, weather: WeatherSeries, n: int, hours: Sequence[float] | np.ndarray | None,
 ) -> _Horizon:
@@ -310,7 +336,8 @@ def simulate_nzone(
     airs, slabs, buffers, woods = [air], [slab], [buffer], [wood]
     booked = np.zeros((6, rows, n))
     for i in range(n):
-        step, held = _Step(sky.ext[i], sky.exo[i], curve[i], None if lift is None else lift.at(i)), limits_at(limits, weather.store_need_c, i)
+        step = _Step(sky.ext[i], sky.exo[i], curve[i], None if lift is None else lift.at(i))
+        held = limits if weather.store_need_c is None else limits_at(limits, weather.store_need_c, i)
         for _ in range(n_sub):
             node, pump_kw = zones.node(air, slab), pump_heat(i, buffer)
             flows = _valved_flows(
