@@ -158,10 +158,22 @@ def hot_water_gaps(requirement: Any, temps: Any) -> np.ndarray:
     return req[:steps] - planned[:steps]
 
 
+class Requirement(np.ndarray):
+    """What a build asks the tank to hold at the end of each step, degC. ``owed`` is that less a disinfection cycle's run-up:
+    the way to the cycle, which each build places by itself, so no plan pays for the way, only for the cycle it misses."""
+
+    owed: np.ndarray
+
+
+def owed_gaps(requirement: Any, temps: Any) -> np.ndarray:
+    """``hot_water_gaps`` under what a plan pays for missing (``Requirement.owed``), a plain requirement as it stands."""
+    return hot_water_gaps(getattr(requirement, "owed", requirement), temps)
+
+
 def hot_water_breach_cost(requirement: Any, temps: Any, prices: np.ndarray) -> float:
     """A walk's hot-water shortfall at ``shortfall_price``: each step short by more than
     ``SHORTFALL_K`` pays its gap, K, as the cost LP's slack does; zero where every step holds."""
-    gaps = hot_water_gaps(requirement, temps)
+    gaps = owed_gaps(requirement, temps)
     short = gaps[gaps > SHORTFALL_K]
     return shortfall_price(prices) * float(np.sum(short)) if short.size else 0.0
 
@@ -1190,7 +1202,9 @@ class DhwPlanner:
         # cooling rate drives it, so a well-insulated tank is allowed to
         # pre-heat much further ahead than a leaky one.
         max_lead_hours = self.model.dhw_hold_hours()
-        requirement = np.maximum(np.maximum(floor_temps, ready_temps), runup_temps)
+        owed = np.maximum(floor_temps, ready_temps)
+        requirement = np.maximum(owed, runup_temps).view(Requirement)
+        requirement.owed = owed
 
         # Steps a manual plan forces off. The planners must know these up
         # front: overlaying the pins on a finished schedule deleted the energy

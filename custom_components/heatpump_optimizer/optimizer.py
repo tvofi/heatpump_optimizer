@@ -66,7 +66,7 @@ from .const import (
 from .batchmath import row_sums
 from .zone_groups import sum_groups
 from .dhw_charges import ChargeRuns, PlanLimits, padded as _padded, run_levels
-from .dhw_planner import DhwPlanner, hot_water_breach_cost, hot_water_gaps, shortfall_price
+from .dhw_planner import DhwPlanner, hot_water_breach_cost, hot_water_gaps, owed_gaps, shortfall_price
 from .drift import utc_step_starts
 from .ledger import savings_pct
 from .plan_slots import restate_dhw_cost
@@ -389,7 +389,7 @@ def _store_short(requirement: np.ndarray | None, temps: np.ndarray, prices: np.n
     row's of a batch; ``None`` where nothing is priced. No dead band of ``SHORTFALL_K``: a descent stops on its step."""
     if requirement is None:
         return None
-    short = [float(np.sum(np.maximum(0.0, hot_water_gaps(requirement, row)))) for row in np.atleast_2d(temps)]
+    short = [float(np.sum(np.maximum(0.0, owed_gaps(requirement, row)))) for row in np.atleast_2d(temps)]
     return shortfall_price(prices) * (short[0] if temps.ndim == 1 else np.array(short))
 
 
