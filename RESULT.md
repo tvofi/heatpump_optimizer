@@ -5,7 +5,7 @@ target=33c99700d5764e059b58e93a7dda4eccb2647d99
 main=659aa761a9d82437857193287e2270798c9fe431
 tree=3e9a65a09ee81cd9faec487215b4c78c65cb9784
 
-GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/arch_score_head.py: NOT RUN
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/arch_score_head.py rc=0 (121 s, logs/000.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/validate.py: NOT RUN
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/edge.py: NOT RUN
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/backtest.py: NOT RUN
