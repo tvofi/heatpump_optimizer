@@ -4,3 +4,4 @@
 1798229430 CKPT NOTE applied: skip batch_build_selftest and the two read-set/detached-status steps; fetched head ac80e01d snapshot 2c2f402b5e87
 1798229534 HB waits for done-ciproxy-tb17
 1798229544 INBOX acked through 2
+1798229587 CKPT tb17 step beat-job-rows rc=1 published snapshot d5943c795773
