@@ -34,3 +34,4 @@
 1798178665 CKPT ran tests/config_flow_steps.py rc=0 snapshot fb1e8ea89f18
 1798178899 CKPT ran tests/cycle_lane.py rc=0 snapshot 5dcee0bd5909
 1798178912 CKPT ran tests/debug_collect.py rc=0 snapshot c946d2e402ee
+1798178927 CKPT ran tests/deployment_shape.py rc=0 snapshot daeddfddc928
