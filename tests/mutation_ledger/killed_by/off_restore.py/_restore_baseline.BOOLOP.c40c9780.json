@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/off_restore.py:_restore_baseline BOOLOP c40c9780",
+  "killed_by": "tests/features_cycle.py",
+  "old": "    if landed and restored is not None:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if landed or restored is not None:`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=4."
+}
