@@ -171,3 +171,4 @@
 1798226110 CKPT selftest step ci-prelude rc=0 snapshot c09bd38ffb51
 1798226118 CKPT selftest step ci-shards rc=1 snapshot c6e3d14e8ba5
 1798226124 CKPT selftest step gate-predicate rc=0 snapshot 4dd1fcdbf4cf
+1798226132 CKPT selftest step gate-sweep rc=0 snapshot 1aa1b7075f48
