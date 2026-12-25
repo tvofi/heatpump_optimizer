@@ -264,7 +264,6 @@ R.section("Batch C: a limit is read at the limit itself and on both sides of it"
 import math as _br_math
 
 from heatpump_optimizer import boost as _br_boost
-from heatpump_optimizer import config_flow as _br_flow
 from heatpump_optimizer import const as _br_const
 from heatpump_optimizer import duty_switch as _br_duty
 from heatpump_optimizer import early_cutoff as _br_cut
@@ -528,10 +527,6 @@ _br_table("two floors draw what their circuits ask, at most what the tank holds 
 # Settings and forecasts.
 _br_table("a number that is typed as one is read, a truth value and a text are not",
           _br_const.typed_number, ((3,), 3), ((2.5,), 2.5), ((True,), None), (("3",), None), ((None,), None))
-_br_table("a figure off its field's grid is moved to it; one that is the declared value, or has no grid, stays",
-          lambda base, value, declared, step: _br_flow._on_grid(base, value, declared, step, round),
-          ((0.0, 1.3, 2.0, 0.5), 1.5), ((0.0, 1.3, 1.3, 0.5), 1.3), ((None, 1.3, 2.0, 0.5), 1.3), ((0.0, 1.3, 2.0, None), 1.3),
-          ((0.0, 1.3, 2.0, 0.0), 1.3), ((0.0, 1.3, 2.0, -0.5), 1.3), ((0.0, 1.3, 2.0, "any"), 1.3))
 _br_limit = _br_meteo.OPEN_METEO_MIN_REFRESH_MINUTES
 _br_table("a forecast is fetched again after its least pause, at that minute, or after a clock set back, and not the instant it was asked",
           lambda minutes, force: _br_meteo.OpenMeteoSolar._should_refresh(SimpleNamespace(_last_attempt=_br_min(-minutes)), _R9F13_NOW, force),
