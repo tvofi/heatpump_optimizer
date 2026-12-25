@@ -2,3 +2,4 @@
 1798203131 CKPT claimed hf1111 nightly-r1; setting up snapshot bdf3f8c80cb1
 1798203144 HB alive
 1798203144 HB waits for done-ciproxy-nightly-r1
+1798203149 HB waits for never-appears-ciproxy-nightly-r1-wake
