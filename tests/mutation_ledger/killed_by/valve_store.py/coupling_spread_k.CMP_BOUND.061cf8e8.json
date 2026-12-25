@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:coupling_spread_k CMP_BOUND 061cf8e8",
+  "killed_by": "tests/features_model.py",
+  "old": "    return offset_k if offset_k >= CHARGE_OFFSET_MIN_K else COUPLING_SPREAD_PRIOR_K",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return offset_k if offset_k > CHARGE_OFFSET_MIN_K else COUPLING_SPREAD_PRIOR_K`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+}

@@ -47,6 +47,7 @@ r = opt.optimize(inputs=solve_inputs(
 # card.mjs renders actually carries a band; a fresh record publishes
 # nulls, which the card test covers separately by nulling these out.
 from heatpump_optimizer.accuracy import AccuracyTracker
+from heatpump_optimizer import pump_mode
 dhw_acc = AccuracyTracker()
 for lead, err in ((1.0, 0.4), (3.0, 0.9), (6.0, 1.5), (12.0, 2.2), (24.0, 3.0)):
     dhw_acc.lead_sigma[lead] = err
@@ -372,6 +373,8 @@ if not any(_resolved.is_relative_to(r) for r in _roots):
     raise SystemExit(
         f"HPO_PLANDATA must live under a temp root ({', '.join(str(r) for r in _roots)}): {plandata_path}"
     )
+# The duty entity's words, which the card reads through its own copy.
+views["duty_words"] = pump_mode._DUTY_WORDS
 _resolved.write_text(json.dumps(views))
 print("wrote", _resolved)
 

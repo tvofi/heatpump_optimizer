@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/slab_seed.py:_slab_circuit BOOLOP a85c2fc1",
+  "killed_by": "tests/features_surface.py",
+  "old": "    floors = params.two_zone_enabled and not params.nzone_active",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`floors = params.two_zone_enabled or not params.nzone_active`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=3."
+}

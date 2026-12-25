@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/fabric_learning.py:learned_zone_temperature RETURN_DEL 8c5cff24",
+  "killed_by": "tests/features_cycle.py",
+  "old": "        return float(np.dot(air, used) / sum(used)) if sum(used) > 0.0 else float(\"nan\")",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1. Run with only the leading batch sections of that script."
+}

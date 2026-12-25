@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/ledger.py:_mean_of GUARD_OFF 8a200b80",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    if first is None or all(v == first for v in values):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -48,17 +48,17 @@ reads IMPROVES. The attempt is `planted/redteam/<NN>_*.py` and its case id is `r
 | C5 a passthrough property reads as its private | public `raw_<x>` accessors | 06 |
 | C6 `family_orphan_overrides` | families declared into one-member families | 07 |
 | C6b an override's target is the first word of the entity's English name | two neighbours declared one invented family (ARCH-s3, round 10) | 18 |
-| C7 `unread_private_globals` | a keep-alive registry | 08 |
+| C7 `unread_private_globals`: a private binding at module or class scope, in any binding form, that nothing reads; its own mutation, rebinding or bare statement is no read (#4675) | a keep-alive registry | 08 |
 | C11 literal keys read from a `**kw` are parameters | keyword parameters turned into `**kw` | 11 |
 | C12 a `cast(T, x)` is its `x`: the payload census follows it and it types nothing, the footprint does not read it as delegation | the payload builder's return behind a cast (#1852 round-1 review) | 15 |
 | C13 the scheduled cycle is a hub root (`hub_solve_writes.ROOTS`) | a hub write moved out of the solve into a pre-solve step (#1887 round-1 review) | 14 |
 | C14 a parameter annotated with a package class holds an instance of it (`untyped_payload_keys.Flow.seed`), in any spelling `annotation_members` takes apart | a published dict moved behind an annotated helper, its keys read as gone (ARCH-s3, round 10: ten away keys); the type spelled `Union[None, X]` or `Annotated[X, ..]` (#2293 round-1 review) | 16, 16b, 16c |
-| C15 a call is what its callee returns; a hub handed over as a zero-argument reader (`lambda: ctx._thermal_params`, a method reference) or rebound onto a collaborator's attribute is the hub there (`common.Engine`) | a collaborator's hub held as a reader, its writes read as gone (D7-s1-83: ARCH2-s1's P1 prototype hid three spellings) | 19 |
-| C16 a coordinator method handed to code outside the package (an event, MQTT or timer callback) is a hub root (`hub_solve_writes.event_roots`) | a solve's hub write moved into an event callback (ARCH2-s2 P4's instrument half) | 20 |
+| C15 a call is what its callee returns or yields, however the callable or the hub is held on the way (#4678); a hub handed over as a zero-argument reader (`lambda: ctx._thermal_params`, a method reference) or rebound onto a collaborator's attribute is the hub there (`common.Engine`) | a collaborator's hub held as a reader, its writes read as gone (D7-s1-83: ARCH2-s1's P1 prototype hid three spellings) | 19 |
+| C16 a coordinator method handed to code outside the package (an event, MQTT or timer callback), itself or inside a lambda, a nested `def`, a container or a wrapper object, is a hub root (`hub_solve_writes.event_roots`) | a solve's hub write moved into an event callback (ARCH2-s2 P4's instrument half) | 20 |
 | C16b so is one handed to a package function that passes it on uncalled: hands it to code outside the package, or returns it (or a closure over it) into a call that does (`hub_solve_writes._passes_on`, `_consumed`) | the meter callback handed to Home Assistant through `def _pkg_wrap(cb): return cb` (#2311 round-1 review, F1) | 20b |
 | C17 a function-scope import is an edge of the layering graph (`metrics/layering.py`) | a solver import made lazy, the module read as freed of scipy (ARCH2-s4, round 10); re-spelled into the `else` of `if TYPE_CHECKING:` (24), under `if not TYPE_CHECKING:` (25), as an absolute self-import on the `from` form (27), on the plain dotted `import` with an alias (28) and with the full dotted read (29), through an absolute from-import's module binding (30), from the namespace ABOVE the package -- `import custom_components` aliased (32) and bare (35), `from custom_components import heatpump_optimizer` (33) and aliased (34) -- and as a constant-name `import_module` (26), by its `name` keyword (31), or through a module-level string constant (37), each of them runtime code. Ancestor and descendant are one predicate: the relation of a dotted name to the package's own path, at a dot boundary | 21, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 37, 40 |
 | C18 a private name read through a module binding (`m._x`, `getattr(m, "_x")`, a resolved `import_module(..)._x`) crosses like its import | `from .m import _x` re-spelled `from . import m` and `m._x(..)`; the same respelled with the package's full path (27), off the binding a plain dotted `import` makes (28, 29), off the module binding an absolute from-import makes (30), from the namespace ABOVE the package (32 to 35), through an attribute or `getattr` chain rooted at one (36), and through a constant-name `import_module` (26), its `name`-keyword form (31) or a module-level string constant (37). A read that resolves to a module is also that module's EDGE, whether the name read off it is public or private -- which is what an import of an ancestor needs, since that statement loads no module of ours; the edge is added once, at the OUTERMOST point of the chain whose receiver resolves to a module, so a chain that walks past it still takes it (38, 39, 41) | 22, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 41 |
-| C19 `unused_boundary_imports` (gate-only): a boundary import whose names the module never reads | each violating module climbs a layer with an unread `import homeassistant` | 23 |
+| C19 `unused_boundary_imports` (gate-only): a boundary import, dynamic ones included, whose names or result the module never reads | each violating module climbs a layer with an unread `import homeassistant` | 23 |
 | C20 a literal spec is normalised: numbers by value, an in-package callee's positionals as the keywords they bind, keywords and dict items in order (`metrics/literal_clones.py`) | the copies of a selector re-spelled with float bounds (42); its positionals respelled as keywords (42c, #2373 review) | 42, 42c |
 | C21 a local, or a module constant (own, imported by name, or read through a module binding `m.X`), bound once to a spec reads as it | a selector's bound hoisted into a local (43), into module constants (42b, #2373 review), or into another module's constants read as `_c.X` (42d, #2373 round-2 review) | 43, 42b, 42d |
 | C22 a card function's own names are numbered by first use and its no-op and empty statements dropped (`metrics/card.py`) | the card's copied functions given renamed locals (44); windows split by `void <n>;` (44b, #2373 review) or by a lone `;` (44c, #2373 round-2 review) | 44, 44b, 44c |
@@ -289,6 +289,164 @@ What it does not see, and no rule here closes:
 - `a3_private_cross_module_fix` is a pure rename of a private to a public name. Declaring a private public is a
   real change to an API and the metric is right to credit it, but it is this metric's cheapest move, and a D7
   brief quoting the counter should say so rather than read it as a decoupling.
+
+### What the round-12 counter seams moved (#4675, #4678, #4679, #4680, #4681)
+
+Each metric that follows a name reads one walker, `common.node_bindings`; `tests/arch_score.py`'s
+`binding_spellings` derives the binding forms from the grammar Python's `ast` states and refuses one the walker
+does not yield. The spellings each issue names are generated there as a product (`*_corpus`), each with its null.
+`hub_solve_writes` reads `Engine(indirect=True)`, which follows a callable or a hub held as a value;
+`shared_inplace_writes` and the payload census keep the narrower engine, which follows a callable where it is named.
+
+What stays open, by category:
+
+- **hub_solve_writes.** A hub stored on an object the path did not build: a coordinator attribute holding a
+  container of hubs, a module-level container, or the package's own class kept there. A result computed outside the
+  package from a callable it was handed (`await executor(self._get_cfg)`), a library adapter's included
+  (`operator.attrgetter`, `defaultdict`). A hub passed down more than four locals written in reverse order in a loop.
+  A package lambda at module or class level. A property that returns a hub. The hub's own methods, whose lazy caches
+  write the hub, as before. A write through `vars(<hub>).update(..)`. The rows of the table below that read 0.
+- **event roots.** A callback a package object stores and subscribes from a later method, and one subscribed outside
+  the coordinator's own methods.
+- **untyped_payload_keys.** A form it does not follow is a `dynamic_key_sites` entry, which no gate reads. A key
+  written by a nested function through its closure, or by code outside the package handed the dict, is not read.
+- **family_splits.overrides.** Code run by `exec`, or a name for the table built at runtime.
+- **unread_private_globals, unused_boundary_imports.** Any use counts as a read: a condition, an `assert`, an
+  argument of a call. So does an equal name read elsewhere in the package. C7 does not count an import, a `def`, a
+  class, a `__dunder` name, or an attribute set on a class or function from outside its body.
+
+A parameter is bound when a function is called, so the ways a hub reaches one divide by who makes the call. Each
+part is generated in `tests/arch_score.py`'s `hub_ways_in`, which also refuses a form its enumeration does not know:
+
+- **The package calls.** Followed for every expression class of Python's grammar that evaluates to a package
+  callable, by every way `ast.Call` passes an argument, into every parameter kind. Residue: a callable the engine
+  has no value for, which is a name looked up at runtime (`globals()["f"]`) and a class held as a value
+  (`type(obj).method`, `obj.__class__`, a class in a variable or an argument), and a method of an object whose class
+  the engine cannot tell (`self.hass.bumper.apply(hub)`).
+- **Code outside the package calls** what it is given. `common.Engine._handed` does not ask how: outside code can
+  hand a callable only what this call gave it, what a callable it was given returned, or what it got elsewhere. So
+  each parameter of each package callable the call is given, or that one of those returns, holds every value of the
+  first two sources the engine keeps, whatever the caller's name, the parameter's name, the order or the depth: a
+  hub, a callable, an object of the package, and a container of any (`sorted([f], key=lambda g: g(hub))` calls `f`).
+  "Given" is every operand of the receiver and the arguments; an attribute and a package call are their value, and
+  `common._COPIES` returns a new object. `functools.partial` alone is bound in order, as Python states it. This
+  over-counts, by design: `map(f, [hub], [other])` reads a write through either parameter. A `**kw` bag mixes what
+  it holds, so red-team case `rt_11` reads three writes that are to copies of the state, and WORSENS where it read
+  NULL. Residue: the third source,
+  all of it, which is a callable or a hub outside code got in another call (a dispatcher signal, a registry,
+  `HassJob`, an iterator built on an earlier line) and a callable it built itself (`methodcaller`,
+  `f.__get__(obj)`, a decorator's result); and a method outside code looks up on a package object it is given
+  (`json.dump(hub, writer)` calls `writer.write`), because following each method of each such object read 28 writes
+  on the tree that are to copies.
+- **Python calls** a special method, a descriptor or a property for a piece of syntax. All residue but
+  `__init__` for a construction and `__call__` for a call.
+
+An object keeps the attributes of every object it holds as its own (`common.built`), so any depth is followed, but
+two objects in one chain that name an attribute alike are not told apart. That is construction: a store two
+attributes deep (`k.cb.cb = hub`) is residue, and a store through a name for the inner object is followed. A value sent into a generator is no parameter, and is not followed either.
+
+The table names one program per way; a way in none of its rows falls under one of the parts above. `reads` is what one hub write behind the way adds to
+`hub_solve_writes`: 1 is followed, 0 is residue. The programs are `tests/arch_score.py`'s `_REACHES`, whose
+`hub_reaches` refuses a table here that differs. A parameter or field annotated a number still holds the hub it is
+handed, because the coordinator's hub attributes are typed `Any` and no type checker refuses the call. Such a
+parameter drops what reaches no hub: following every other value the solve passes down moved no reading on the tree
+and took over nine times as long.
+
+| way | reads |
+|---|---|
+| call: positional | 1 |
+| call: keyword | 1 |
+| call: positional-only parameter | 1 |
+| call: keyword-only parameter | 1 |
+| call: `*` splat | 1 |
+| call: `**` splat | 1 |
+| call: surplus into `*args` | 1 |
+| call: surplus into `**kwargs` | 1 |
+| call: parameter default | 1 |
+| call: keyword-only default | 1 |
+| call: parameter annotated a number | 1 |
+| call: parameter annotated an optional number | 1 |
+| call: untyped value read off a hub, parameter annotated a number | 0 |
+| call: container of hubs, parameter annotated a number | 1 |
+| call: object holding a hub, parameter annotated a number | 1 |
+| call: through a callable whose parameter is annotated a number | 0 |
+| call: field annotated a number | 1 |
+| call: dataclass field annotated a number | 1 |
+| call: hub held three objects deep | 1 |
+| call: coroutine | 1 |
+| call: method | 1 |
+| call: unbound method | 1 |
+| call: class method | 1 |
+| call: static method | 1 |
+| call: constructor | 1 |
+| call: callable object | 1 |
+| call: callable object held | 1 |
+| call: `getattr` by name | 1 |
+| call: `__call__` of a function | 1 |
+| call: `__call__` of a bound method | 1 |
+| call: `__func__` of a bound method | 1 |
+| call: function looked up by a name built at runtime | 0 |
+| call: method of an object of no known class | 0 |
+| call: method of a class held as a value | 0 |
+| caller: arguments after the callable | 1 |
+| caller: callable object | 1 |
+| caller: keyword beside the callable | 1 |
+| caller: `args=` | 1 |
+| caller: `kwargs=` | 1 |
+| caller: `args=` beside a positional callable | 1 |
+| caller: `kwargs=` beside a positional callable | 1 |
+| caller: tuple of arguments | 1 |
+| caller: tuple of arguments past a gap | 1 |
+| caller: tuple of arguments, `apply_async` | 1 |
+| caller: tuple of arguments, `Handle` | 1 |
+| caller: `argument=` | 1 |
+| caller: `kwds=` | 1 |
+| caller: `initargs=` | 1 |
+| caller: `func=` and `iterable=` | 1 |
+| caller: `func=` and `iterable=`, splatted | 1 |
+| caller: callable in a `*` splat | 1 |
+| caller: callable in a `**` splat | 1 |
+| caller: callable inside an argument | 1 |
+| caller: hub before the callable | 1 |
+| caller: callable before the callback | 1 |
+| caller: object before the callback | 1 |
+| caller: callable a callable beside it returns | 1 |
+| caller: callable the calling function was handed | 1 |
+| caller: method of an object beside the hub | 0 |
+| caller: hub in a container before the callable | 1 |
+| caller: hub under a keyword of the caller's own | 1 |
+| caller: hub in what another caller makes | 1 |
+| caller: hub a callable beside it returns | 1 |
+| caller: hub in what another caller made earlier | 0 |
+| caller: callable given in an earlier call | 0 |
+| caller: item, `map` | 1 |
+| caller: item, `imap` | 1 |
+| caller: item, predicate | 1 |
+| caller: item, `itertools` predicate | 1 |
+| caller: item, key function | 1 |
+| caller: item, key function of a method | 1 |
+| caller: item, key function over arguments | 1 |
+| caller: item, positional key function | 1 |
+| caller: item splatted, `starmap` | 1 |
+| caller: fold's item, `reduce` | 1 |
+| caller: fold's initial value, `reduce` | 1 |
+| caller: fold's result, `reduce` | 1 |
+| caller: fold's item, `accumulate` | 1 |
+| caller: fold's initial value, `accumulate` | 1 |
+| caller: `partial` | 1 |
+| adapter: comparison, `cmp_to_key` | 1 |
+| adapter: `methodcaller` | 0 |
+| adapter: library wrapper object | 0 |
+| adapter: package decorator | 0 |
+| adapter: class held as a callable | 0 |
+| protocol: `__new__` | 0 |
+| protocol: `__post_init__` | 0 |
+| protocol: item store on a package object | 0 |
+| protocol: operator on a package object | 0 |
+| protocol: subscript key of a package object | 0 |
+| protocol: membership test on a package object | 0 |
+| protocol: class keyword | 0 |
+| protocol: property setter | 0 |
 
 ### What R10-ARCHSCORE-COVERAGE part 4 moved (the card, and literal specs)
 

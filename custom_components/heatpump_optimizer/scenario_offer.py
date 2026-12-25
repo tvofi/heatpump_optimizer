@@ -1,6 +1,7 @@
 """HA boundary bridge for Scenario savings offers, external source filtering, and D1 backfill."""
 from __future__ import annotations
 
+import asyncio
 from collections.abc import Callable, Coroutine, Mapping
 from datetime import datetime, timezone
 import math
@@ -117,11 +118,16 @@ async def _external_installed(hass: HomeAssistant) -> bool:
     entries = getattr(hass, "config_entries", None)
     if entries is not None and entries.async_entries(EXTERNAL_INTEGRATION_DOMAIN):
         return True
-    try:
-        integration = await async_get_integration(hass, EXTERNAL_INTEGRATION_DOMAIN)
-        return integration is not None
-    except Exception:  # noqa: BLE001 - optional external integration detection
-        return False
+
+    async def on_disk() -> bool:
+        try:
+            integration = await async_get_integration(hass, EXTERNAL_INTEGRATION_DOMAIN)
+            return integration is not None
+        except Exception:  # noqa: BLE001 - optional external integration detection
+            return False
+
+    # Shielded: the loader's later callers wait for its first one, so an unload that cancels that one stops them for good.
+    return await asyncio.shield(on_disk())
 
 
 def _state_attrs(hass: HomeAssistant, entity_id: str) -> dict[str, Any] | None:

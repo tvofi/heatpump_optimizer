@@ -1,3 +1,88 @@
+## v11.2.0
+
+**Held devices are handed back when the optimizer lets go, setup pages keep your answers, and sensors that stop working are reported.**
+
+**Do first:** nothing is required. No setting is renamed and no published attribute changes.
+
+**Handing back:** when the optimizer stops steering a switch, pump or number, it now puts back your own value once, and no longer switches a pump on from a value it could not read. Stopping Home Assistant still writes nothing.
+
+**Setup pages:** a page saves only the fields it showed, "Continue setup" keeps the answers from Quick setup and the pre-fill, and saving the grid-fee page again no longer overwrites your edited fee rules with the catalogue's.
+
+**Sensors:** a secondary sensor that stops reporting is now listed as an input problem.
+
+### Integration changes
+
+- #4923 This merge holds the changes below.
+  - Devices: every held device is returned to its own value when the optimizer lets go; a repair or notice goes away when its cause ends; a compressor frequency range that is empty or reversed is refused.
+  - Setup: each price source asks its own required field on its own page; Quick setup suggests the wood furnace that runs; the card sends only the settings you changed.
+  - Inputs: secondary sensors join the input health check; a lost floor return clears; setting the clock back no longer stretches how old a plan may be.
+  - Planning: a "what if" run while away keeps the mold floor the live plan uses.
+  - Lighter: the plan is held once instead of four times; the sensors show the same rows as before.
+  - Groundwork for more than two heating zones, including what each zone learns. No form writes it yet, so nothing changes.
+
+## v11.1.1
+
+**The plan is shown and acted on as soon as it is ready after a restart.**
+
+**Do first:** nothing is required.
+
+**Fixed:** after a restart the card could show "Fallback: pump's own curve" for half an hour or more although a plan was ready. The plan now shows and acts as soon as it is ready, the extra price calculations wait their turn, and a calculation that fails says so again instead of giving a plan without heating.
+
+### Integration changes
+
+- #4922 A finished plan is published and acted on at once after a restart; the extra price calculations no longer hold it back; a failed calculation is reported as failed.
+
+## v11.1.0
+
+**A dashboard card that states what it knows, the process view as a card of its own, and fixes to away recovery, cost and savings figures, learning and hot-water planning.**
+
+**Do first:** nothing is required. No setting is renamed or removed. If a card or the card picker looks unchanged after the update, reload the browser without its cache.
+
+**New card:** the process view can now be placed on a dashboard, as the card type `custom:heatpump-optimizer-process-card` ("Heat Pump Optimizer Process Card" in the picker). It is optional, has no controls, and like the view on the Setup tab it is BETA.
+
+**Away with a return time:** the house stays set back longer and can be cooler at the return than before. It is planned to be at the minimum temperature an hour before the return.
+
+**Changed sensors:** choosing another outdoor, supply, buffer, hot-water or wood tank sensor empties what was learned from the old one; a restart or an unavailable sensor empties nothing. Measurement experiments now recalculate at least every 30 minutes, whatever *Recalculate every* says.
+
+**Restart and reload:** unloading now waits for a command that is still on its way before the pump is handed back, so a slow switch can make a reload take longer.
+
+**Known issue:** a combi tank can still plan too little hot water when it is cold. The repair comes in the next releases.
+
+### Integration changes
+
+- #4919 This merge holds the changes below.
+  - Away, manual plan and failed solves: heat for a return is bought in the cheap hours before it; a pinned step that could not run and a shortened expiry are said; a failed plan never replaces one that solved.
+  - Cost and savings: a settled interval is priced quarter by quarter and booked in its own month; a kWh taken from a solar surplus costs the export compensation it gave up, in the bill lines, the savings, the plan cost and the summary text; the savings percentage is unknown when the thermostat cost is 0.01 or less, and is no longer clipped.
+  - Hot water: where the integration commands the pump's duty, the plan no longer books a heating draw that no leg ran; while away, no hot-water draws are planned, and the legionella cycle stays; a hot-water block runs at 0.8 of nameplate or at the pump's minimum, whichever is higher.
+  - Learning: heat loss and internal gains are fitted per hour of day, and each sample limit follows the update interval.
+  - Inputs and clock: after the clock is set back, the external-heat fade and the early cut-off's hold no longer outlast their windows.
+  - Unload and reload: every write in flight lands, the entry's other work ends, and only then is the pump handed back.
+  - Groundwork for any number of heating zones. No form writes it yet, so nothing changes.
+- #4920 The dashboard card states what it knows: the what-if money range has its signs, a missing minimum prints nothing instead of 0.0 °C, yesterday's replay compares cost and promise over the same intervals and says how much of the day was measured, a failed history request is retried, and the card editor does not save a refused value. In the process view the valves show which ways are open, each in the colour of its pipe, and water is no longer drawn running backwards through the hot-water coil or out of a mixing valve's inlet. The process view can be placed on a dashboard as its own card.
+
+### CI, governance, and tooling
+
+- #4862 Six blind spots of the architecture score are closed.
+
+## v11.0.9
+
+**Price and grid-fee handling, setup forms that check what they store, repair notices that say what happened, and corrected texts.**
+
+**Do first:** nothing is required. Two changes can show up after the update: saving options, re-authenticating or assigning an entity is now refused when it would copy another entry's heat pump; and with frequency control on a compressor declared on/off, or with the older "clamp planned levels" option on, the integration stops writing a compressor frequency and the pump goes on under its own control. If your compressor is an inverter and you want frequency control back, set "Compressor runs below min power" (options, thermal model) to "Yes: modulating".
+
+**Planning with a cost per compressor start:** every candidate plan is now compared with its starts counted, so the chosen plan can differ. With a capacity tariff as well, planning took between 0.6 and 1.5 times as many calculations as before in our tests.
+
+### Integration changes
+
+- #4918 This merge holds the four changes below and these. Setup and options: each price source is read the way the planning cycle reads it, and an unreadable one is a form error; an entry that duplicates another's plant is refused; refused values are named by label and accepted range in all six languages; hot-water windows kept from device pre-fill switch hot-water planning on. Repairs and services: with two entries, one no longer clears the other's repair notices; a repair states the temperature it actually writes, and warns when the set-point entity's maximum is too low; refusals name the cause in your language; overlapping hot-water and quiet windows are refused by every way of writing them; manual hot-water slots are refused without hot water; a refused Tibber sign-in is reported as that; repeated publish and write failures log once.
+- #4809 Money, tariffs and prices: the capacity peak is charged against the right peak of the month, the capacity estimate no longer jumps with the number of peaks, the learned capacity limit is compared at the efficiency it was measured at, grid fees are priced across their boundaries and rate lines are read separately, and a price reply that does not cover the present, or holds absurd values, is no longer used.
+- #4912 Twelve texts that could lead you to act on a wrong fact are corrected, in all languages: among them what Off and Observe write, what a factory reset keeps, the disinfection interval, and that the main-fuse amperes cap nothing until the guard is on.
+- #4910 Groundwork for more than two heating zones. No form writes it and no model reads it yet, so nothing changes.
+
+### CI, governance, and tooling
+
+- #4858 The structure checks count every spelling their descriptions claim.
+
 ## v11.0.8
 
 **What the pump is told and shows, comfort warnings, learner input checks, and joined tanks.**

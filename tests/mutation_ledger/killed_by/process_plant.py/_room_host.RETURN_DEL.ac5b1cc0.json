@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/process_plant.py:_room_host RETURN_DEL ac5b1cc0",
+  "killed_by": "tests/typing_ruler.py",
+  "old": "    return zones[1] if zone == \"lower\" and len(zones) > 1 else (zones or [\"upper_zone\"])[0]",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+}

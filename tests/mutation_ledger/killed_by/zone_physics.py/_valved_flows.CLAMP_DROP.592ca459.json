@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:_valved_flows CLAMP_DROP 592ca459",
+  "killed_by": "tests/features_surface.py",
+  "old": "        held = np.minimum(wood_rate, np.maximum(0.0, WOOD_TANK_MAX_TEMP - modelled) / dt)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`held = (wood_rate)`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2. Each of the 2 sites under this anchor was killed."
+}

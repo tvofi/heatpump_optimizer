@@ -45,7 +45,7 @@ from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError, 
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.device_registry import DeviceEntryType
 from homeassistant.helpers.entity import DeviceInfo
-from homeassistant.helpers.event import async_track_state_change_event
+from homeassistant.helpers.event import async_call_later, async_track_state_change_event
 from homeassistant.helpers.update_coordinator import REQUEST_REFRESH_DEFAULT_COOLDOWN, DataUpdateCoordinator, Debouncer, UpdateFailed
 from .entity import action_heating_channels, device_naming
 from .payload import (
@@ -2626,9 +2626,9 @@ def _interval_in_force(coord: Any) -> float:
     return float(coord._sysid.interval_in_force(_ctx_of(coord)._config.optimization_interval, dt_util.now()))
 
 
-def _schedule_next_cycle(coord: Any) -> None:
-    """Hand Home Assistant's scheduler the interval in force (``Any``: its published stub reads the property as read-only)."""
-    coord.update_interval = timedelta(minutes=_interval_in_force(coord))
+def _schedule_next_cycle(coord: Any, used_s: float = 0.0) -> None:
+    """Hand Home Assistant's scheduler the interval in force less the ``used_s`` a what-if took (``Any``: its published stub reads the property as read-only)."""
+    coord.update_interval = timedelta(seconds=max(60.0 * _interval_in_force(coord) - used_s, 1.0))
 
 
 def _live_reader(coord: Any) -> InputReader:
@@ -4007,9 +4007,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         service (a cloud API plus the user's own entities), not a physical
         device, so ``entry_type`` says so (#305).
         """
-        return DeviceInfo(
-            identifiers={(DOMAIN, self.entry.entry_id)},
-            **device_naming(self.entry.title),
+        info: Callable[..., DeviceInfo] = DeviceInfo
+        return info(
+            identifiers={(DOMAIN, self.entry.entry_id)}, **device_naming(self.entry.title),
             manufacturer="tvofi", model="MPC Optimizer",
             sw_version=self.integration_version,
             entry_type=DeviceEntryType.SERVICE,
@@ -5346,6 +5346,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # #237: the handle ``async_shutdown`` cancels; dropped in the finally
         # below, because on the inline path it is the CALLER's task (#533).
         self._refresh_task = asyncio.current_task()
+        _schedule_next_cycle(self)  # a what-if's time came off the last wait
         actuated = False
         try:
             await self._async_read_inputs()
@@ -5363,7 +5364,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 _LOGGER.debug("Shutdown requested mid-cycle; not actuating")
                 return self._build_data_dict()
 
-            await self._actuate_plan()
+            extras = await self._actuate_plan()
             actuated = True
             # #3616 phase 3a, before the pairing replaces the settled interval's split.
             await _best_effort_cycle_step(lambda: room_record.async_note_and_refresh(self, dt_util.now(), rooms.readings_of(self), room_record.House(_ctx_of(self)._current_state.outdoor_temperature, self._floor_return_temp,
@@ -5388,6 +5389,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             await _best_effort_cycle_step(
                 self._async_watch_learning_drift, "Snapshot heartbeat skipped: %s")
 
+            _schedule_next_cycle(self, await solve_gate.async_what_if(solve_gate.gate_for(self), extras, functools.partial(_publish_uncycled, self), _best_effort_cycle_step, _interval_in_force(self)))
             self._next_optimization = utc_shift(dt_util.now(), timedelta(minutes=_interval_in_force(self)))
 
             return await _with_sensor_advisor(self, self._build_data_dict())
@@ -5409,14 +5411,16 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             if solve_gate.take_trailing(solve_gate.gate_for(self)) and not self._entry_released:
                 self.entry.async_create_background_task(self.hass, self.async_refresh(), name=f"{DOMAIN}_refresh", eager_start=False)  # direct, once this returns: a debouncer running it holds its lock till then
 
-    async def _actuate_plan(self) -> None:
-        """Overlay on the plan base, cut again past a step boundary, apply the action, then run the step tail."""
+    async def _actuate_plan(self) -> solve_gate.Steps:
+        """Overlay on the plan base, cut again past a step boundary, publish a plan just solved, apply the action, then run the step tail."""
         held = pump_arbiter.state_for(self)
         pump_arbiter.recut_late(held, self.arbiter_inputs, self._cut_action, dt_util.now())
         self._overlay_boost()
+        extras = await solve_gate.async_publish_solved(self, self._build_data_dict, functools.partial(_publish_uncycled, self), _best_effort_cycle_step)
         await self._apply_action()
         async with held.tail_lock:
             await held.run_tail(self._async_step_tail)
+        return extras
 
     async def async_apply_held(self) -> None:
         """A timed duty switch's toggle: actuate and publish the plan in hand (N-solve-recompute)."""
@@ -5474,7 +5478,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 "First refresh completed without a solve; the real solve "
                 "follows in the background"
             )
-            return solve_gate.mark_first_solve_pending(self._build_data_dict(), self.update_interval)
+            late = functools.partial(solve_gate.async_warn_unplanned, solve_gate.gate_for(self), lambda: self._mode, 2.0 * _interval_in_force(self))
+            self.entry.async_on_unload(async_call_later(self.hass, 120.0 * _interval_in_force(self), late))
+            return solve_gate.mark_first_solve_pending(self._build_data_dict(), timedelta(minutes=_interval_in_force(self), seconds=PROCESS_REPLY_TIMEOUT_S))
         except (UpdateFailed, ConfigEntryAuthFailed):
             raise  # #216, as in _async_update_data: the price latch logged it once
         except Exception as err:
@@ -5732,17 +5738,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             _schedule_next_cycle(self)
             self._adopt_system_identification()
 
-            # The monthly fuse right-sizing what-if (#3); rate-limited to
-            # weekly inside, and never allowed to break the cycle.
-            await _best_effort_cycle_step(
-                functools.partial(self._maybe_run_fuse_advisor, record),
-                "Fuse advisor skipped: %s")
-
-            # T6 #39 (gated): one price tile per scheduled solve, and only
-            # here — the tiles must never run on demand.
-            await _best_effort_cycle_step(
-                functools.partial(self._maybe_refresh_price_tile, record),
-                "Price tile skipped: %s")
+            # Run once the plan is out: the weekly fuse advisor (#3), else one price tile (T6 #39).
+            solve_gate.gate_for(self).extras = ((functools.partial(self._maybe_run_fuse_advisor, record), "Fuse advisor skipped: %s"),
+                                                (functools.partial(self._maybe_refresh_price_tile, record), "Price tile skipped: %s"))
 
             # #1644 (D1-s2-51): the quiet learner is the solve's own
             # best-effort tail, not a failed solve.
@@ -5769,13 +5767,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             _note_solve_failure(self, err)
             return "solve_failed"
         finally:
-            rerun = solve_gate.end_solve(solve_gate.gate_for(self))
+            solve_gate.end_solve(solve_gate.gate_for(self), self._mode)
             if not self._entry_released:
                 self.async_update_listeners()
-                # #1754: a request during the solve re-runs it ONCE; skipped once the
-                # entry is released, dropped where a fixed mode superseded it (D1-s1-02).
-                if rerun and not solve_gate.mode_superseded(solve_gate.gate_for(self), self._mode):
-                    await self.async_run_optimization()
+
     async def async_set_mode(self, mode: str, *, refresh: bool = True) -> None:
         """Set the operation mode, once a startup load has landed (R6)."""
         await self._accuracy_store.async_wait_for_read()
@@ -9028,6 +9023,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                     outdoor_temp=pending.get("outdoor"),
                     humidity=pending.get("humidity"),
                     solar_radiation=pending.get("solar"),  # #2223, refit's gate
+                    interval_h=elapsed,
                 )
                 # T4a: observed-minus-modelled COP rides on the sample, so
                 # the snapshots' accuracy tags and #12's history both see
@@ -9039,7 +9035,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                     )
                 except Exception:  # noqa: BLE001 - tag is best-effort
                     _LOGGER.debug("COP residual tag skipped", exc_info=True)
-                    sample.cop_residual = None
                 # D7-03/D7-05: skip the accuracy sample when ``indoor_frozen``
                 # above is set — open window, external heat, pump fault, or
                 # an unusable indoor sensor. Energy below is still

@@ -66,6 +66,100 @@ from heatpump_optimizer.thermal_model import ThermalModel as _CmTM, ThermalParam
 
 R = Results("Feature modules: the model seam")
 
+R.section("Batch C: an experiment's steps, a write's marks and a group's floors")
+
+# First in this script on purpose: with one of these rules broken the sections
+# below stop on a None or a shape before a check speaks.
+from dataclasses import replace as _br_replace
+from heatpump_optimizer import inputs as _br_inputs
+from heatpump_optimizer import off_restore as _br_restore
+from heatpump_optimizer import sysid as _br_sysid
+from heatpump_optimizer import thermal_model as _br_tm
+import asyncio as _asyncio
+from plants import (  # the shared fixture plants, not local copies
+    _BrSwap,
+    _R9F13_NOW,
+    _br_answer,
+    _br_cfg,
+    _br_min,
+    _br_rads,
+    _br_slab,
+    _br_tables,
+)
+
+_br_table = _br_tables(R)
+
+_br_table("an experiment asks for the longest part of its half hour that is no longer than the set interval, and only while it runs",
+          _br_sysid.experiment_interval, ((60.0, _br_sysid.PHASE_STEP), 30.0), ((20.0, _br_sysid.PHASE_STEP), 15.0),
+          ((15.0, _br_sysid.PHASE_SETTLING), 15.0), ((5.0, _br_sysid.PHASE_STEP), 5.0), ((60.0, "idle"), 60.0))
+
+
+def _br_levels(*hours):
+    """The power a sweep of 1 and 2 kW commands at each hour elapsed, its first command at the first of them."""
+    held = SimpleNamespace(_sweep=((0, 1.0), (1, 2.0)), kind=_br_sysid.KIND_SWEEP, _first_command=None, config=_br_cfg, _levels_held=set())
+    with _BrSwap(_br_sysid, _hour_price_refusal=lambda *_args: None):
+        return [(_br_sysid._sweep_level(held, _R9F13_NOW, hour, 1.0, None), held._step_power)[1] for hour in hours]
+
+
+_br_table("a sweep holds each level for a cycle from its first command, and its last one after that",
+          _br_levels, ((7.0, 7.3, 7.5, 9.0), [1.0, 1.0, 2.0, 2.0]))
+
+
+def _br_probe_begins(left):
+    """How long a probe steps at most with ``left`` cheap cycles ahead, h; its reason where it is called off."""
+    asked, told = [], []
+    held = SimpleNamespace(_baseline_temp=21.0, kind=_br_sysid.KIND_PROBE, config=_br_replace(_br_cfg, step_hours=4.0),
+                           _two_zone_plant=False, abort=told.append)
+    house = SimpleNamespace(delivered_heat=lambda cop, kw: cop * kw)
+    with _BrSwap(_br_sysid, cheap_night_cycles=lambda *_args: left,
+                 probe_step_hours=lambda *args: asked.append(args[-1].step_hours) or 1.0):
+        _br_sysid._begin_bounded(held, _R9F13_NOW, 0.0, 5.0, 3.0, house, None)
+    return asked + told
+
+
+_br_table("a probe steps no longer than the cheap night left or its own setting, and is called off a cycle short of the least",
+          _br_probe_begins, ((_br_sysid.PROBE_MIN_CYCLES,), [_br_sysid.PROBE_MIN_CYCLES * _br_sysid.CYCLE_HOURS]), ((99,), [4.0]),
+          ((_br_sysid.PROBE_MIN_CYCLES - 1,), [_br_sysid.TOO_FEW_HOURS_REASONS[_br_sysid.KIND_PROBE]]))
+
+
+def _br_starts(kind, ok, refusal):
+    held = SimpleNamespace(kind=kind, config=_br_cfg, last_run=None, held="before", conditions_met=lambda *_args: (ok, "met" if ok else "no"))
+    with _BrSwap(_br_sysid, _sweep_start_refusal=lambda *_args: refusal):
+        return _br_sysid._may_start(held, _R9F13_NOW, 0.0, 1.0, None, 0), held.held
+
+
+_br_table("a probe or a sweep waits where too little of the night is left; a fit does not, nor is one asked whose conditions are not met",
+          _br_starts, ((_br_sysid.KIND_SWEEP, True, "late"), ((False, "late"), "late")), ((_br_sysid.KIND_SWEEP, True, None), ((True, "met"), None)),
+          ((_br_sysid.KIND_FIT, True, "late"), ((True, "met"), None)), ((_br_sysid.KIND_SWEEP, False, "late"), ((False, "no"), None)))
+_br_table("a finished run says how long it ran at what power, or how many of its levels it held",
+          lambda kind: _br_sysid._run_reason(SimpleNamespace(
+              kind=kind, phase_started=_br_min(-90), _step_power=2.5, _levels_held={0, 1}, _step_hours=1.5), _R9F13_NOW),
+          ((_br_sysid.KIND_PROBE,), "ceiling probe ran 1.5 h at 2.50 kW"),
+          ((_br_sysid.KIND_SWEEP,), "power-response sweep held 2 of 3 levels; per-level yield in the draw diagnostics"))
+
+
+async def _br_writers():
+    """Whether a key is marked: under two writers, once the inner is done, and once both are."""
+    held, seen = SimpleNamespace(writing={}), []
+    with _BrSwap(_br_restore, _armed_record=lambda *_args: _br_answer(held)):
+        async with _br_restore.writing(None, None, "k"):
+            async with _br_restore.writing(None, None, "k"):
+                seen.append("k" in held.writing)
+            seen.append("k" in held.writing)
+    return [*seen, "k" in held.writing]
+
+
+_br_table("a key stays marked as written until its last writer is done, and not after",
+          lambda: _asyncio.run(_br_writers()), ((), [True, True, False]))
+_br_table("a reading's age runs from its stamp, and is not known without one",
+          lambda stamp: _br_inputs.state_age(SimpleNamespace(last_reported=stamp, last_updated=stamp, last_changed=stamp), _R9F13_NOW),
+          ((_br_min(-10),), timedelta(minutes=10)), ((None,), None))
+_br_table("a group's masses are held off zero, a radiator has no slab, and a loss ratio missing for one group is 1 for all",
+          lambda ratios: (lambda p: ([(g.thermal_mass_kwh_per_k > 0.0, g.slab_mass_kwh_per_k > 0.0) for g in p.zone_groups], p.zone_loss_ratios))(
+              _br_tm.ThermalParameters(zone_loss_ratios=ratios, zone_groups=(
+                  _br_replace(_br_slab, thermal_mass_kwh_per_k=0.0, slab_mass_kwh_per_k=0.0), _br_replace(_br_rads, thermal_mass_kwh_per_k=0.0)))),
+          (((1.4,),), ([(True, True), (True, False)], (1.0, 1.0))), (((1.4, 0.8),), ([(True, True), (True, False)], (1.4, 0.8))))
+
 R.section("a user performance map prices COP (R11-OUTSIDE-COP-SOURCE, #4002)")
 
 # Outdoor -7, 2, 7 °C; supply 35 and 55 °C. The (-7, 35) node is 2.0.
@@ -9745,6 +9839,79 @@ R.check(
     f"kept={sorted(_a3_ret.promises)!r}",
 )
 
+R.section("R12-SEAM-card-visual-F: the replay sets measured cost against the promise for the same intervals")
+
+from heatpump_optimizer.accuracy import (  # noqa: E402
+    AccuracySample as _rp_Sample,
+    AccuracyTracker as _rp_Tracker,
+)
+
+_rp_mid = datetime(2026, 3, 15, 0, 0, tzinfo=UTC)
+#: A promise of 1.0 per hour in 15-minute steps, so a span's promise is its length.
+_rp_promise = {"start": _rp_mid.isoformat(), "step_minutes": 15.0,
+               "room": [21.0] * 97, "cost": [i / 4 for i in range(97)]}
+
+
+def _rp_measured(rows):
+    """``replay``'s measured block for ``(end hour, cost, length)`` rows."""
+    tracker = _rp_Tracker(promises={"2026-03-15": _rp_promise})
+    for hour, cost, length in rows:
+        tracker.record(_rp_Sample(when=_rp_mid + timedelta(hours=hour), actual_temp=20.5,
+                                  actual_cost=cost, interval_h=length))
+    return tracker.replay(_rp_mid + timedelta(days=1, hours=8))["measured"]
+
+
+_rp_two = _rp_measured([(0.25, 0.4, 0.25), (0.5, 0.4, 0.25)])
+R.check("replay: 2 of 96 samples publish their lengths, 0.5 h measured and 0.5 of the promise",
+        (_rp_two.get("h"), _rp_two.get("hours"), _rp_two.get("promised")) == ([0.25, 0.25], 0.5, 0.5), f"{_rp_two}")
+_rp_gap = _rp_measured([(1.0, 1.0, 1.0), (12.0, 1.0, 1.0)])
+R.check("replay: across a 10 h gap the promise is summed over the two intervals, not to the last hour",
+        (_rp_gap.get("hours"), _rp_gap.get("promised")) == (2.0, 2.0), f"{_rp_gap}")
+_rp_un = _rp_measured([(0.5, 1.0, 0.5), (1.0, None, 0.5), (1.5, 2.0, 0.5)])
+R.check("replay: an unpriced sample is None in the cost, and outside hours and promise",
+        (_rp_un["cost"], _rp_un.get("hours"), _rp_un.get("promised")) == ([1.0, None, 3.0], 1.0, 1.0), f"{_rp_un}")
+_rp_old = _rp_measured([(0.5, 1.0, None), (1.0, 1.0, 0.5)])
+R.check("replay: a priced sample without a length leaves no hours and no promise",
+        _rp_old["cost"] == [1.0, 2.0] and "promised" in _rp_old
+        and (_rp_old["hours"], _rp_old["promised"]) == (None, None), f"{_rp_old}")
+_rp_bare = _rp_measured([(0.5, 1.0, 0.5), (1.0, None, None)])
+R.check("replay null: an unpriced sample without a length does not withhold the promise",
+        (_rp_bare.get("hours"), _rp_bare.get("promised")) == (0.5, 0.5), f"{_rp_bare}")
+_rp_dry = _rp_measured([(0.5, None, 0.5), (1.0, None, 0.5)])
+R.check("replay: without a power meter there is no cost, no measured hours and no promise to compare",
+        (_rp_dry["cost"], _rp_dry["hours"], _rp_dry["promised"], _rp_dry["h"]) == (None, None, None, [0.5, 0.5]),
+        f"{_rp_dry}")
+_rp_fine = _rp_measured([(0.3337, 0.12345, 0.33372)])
+R.check("replay: cost, length and measured hours are published to three decimals",
+        (_rp_fine["cost"], _rp_fine["h"], _rp_fine["hours"]) == ([0.123], [0.334], 0.334), f"{_rp_fine}")
+_rp_stored = _rp_Sample(when=_rp_mid, actual_cost=1.0, interval_h=0.5).as_dict()
+_rp_prev = {k: v for k, v in _rp_stored.items() if k != "interval_h"}
+R.check("replay: a sample's length survives the store",
+        _rp_Sample.from_dict(_rp_stored).interval_h == 0.5)
+R.check("replay: a sample stored by the previous release loads, without a length",
+        _rp_Sample.from_dict(_rp_prev) is not None and _rp_Sample.from_dict(_rp_prev).interval_h is None
+        and _rp_Sample.from_dict(_rp_prev).actual_cost == 1.0)
+from heatpump_optimizer import store as _rp_store  # noqa: E402
+
+R.check("replay: the store admits a sample's length, and a null one",
+        [_rp_store.in_domain(_rp_store._ACCURACY["samples/#/interval_h"], v) for v in (0.5, None, 0.0, -1.0)]
+        == [True, True, False, False])
+_rp_bad = [_rp_Sample.from_dict({**_rp_stored, "interval_h": v}).interval_h
+           for v in (0.0, -0.5, float("nan"), float("inf"), "x", None)]
+R.check("replay: a stored length that is not finite and positive is dropped",
+        _rp_bad == [None] * 6, f"{_rp_bad}")
+
+from homeassistant.util import dt as _rp_dt  # noqa: E402
+from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as _rp_Coord  # noqa: E402
+
+_rp_coord = _rp_Coord(FakeHass(), FakeEntry(data={"tibber_token": "x", "weather_entity": "weather.home"}))
+_rp_coord._pending_prediction = {"when": _rp_dt.now() - timedelta(minutes=30), "price": 1.0}
+_rp_coord._record_accuracy()
+R.check("replay: the coordinator's sample carries the length of the interval it settled",
+        [round(s.interval_h or 0.0, 2) for s in _rp_coord._accuracy.samples] == [0.5],
+        f"{[s.interval_h for s in _rp_coord._accuracy.samples]}")
+
+
 # --- R12-SEAM-learners-admission-F: one admission predicate, and learned state that names its sensor -------
 R.section("R12-SEAM-learners-admission-F: confounded and partial-window evidence at the admission seam")
 import asyncio as _la_aio  # noqa: E402
@@ -11700,7 +11867,7 @@ def _xi_live(minutes, how, kind="fit", commands=None):
             frozen = how == "freeze" and sid.phase == _sw_sid.PHASE_STEP
             with _xi_mock.patch.object(_sw_sid, "hold_reason", (lambda *a, **k: "frozen") if frozen else _sw_sid.hold_reason):
                 data = await c._async_update_data()
-            ahead = c.update_interval.total_seconds() / 60.0
+            ahead = round(c.update_interval.total_seconds() / 60.0, 1)  # a what-if step's milliseconds come off the wait
             if commands is not None:
                 commands.extend((now, kw, ahead) for kw in given)
             running = sid.phase in (_sw_sid.PHASE_SETTLING, _sw_sid.PHASE_STEP, _sw_sid.PHASE_RELAX)

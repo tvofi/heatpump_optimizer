@@ -111,6 +111,7 @@ import asyncio
 import contextlib
 import dataclasses
 import importlib
+import functools
 import io
 import json
 import math
@@ -3852,8 +3853,9 @@ SYSID_KERNELS = ("identify", "identify_slab", "_size_step_power", "_unadoptable"
 #: shut, so the interval replay runs; ``whatif`` replays the recorded day,
 #: whose steady plan prices the fuse advisor's what-if reference days
 #: (``whatif.reference_days``), a seam the DHW-only day never reaches
-#: (D14-s3-03); its first cycle prices them, so half an hour (one cycle at the
-#: 30-minute step) reaches the seam. Each arm: (fixture, hours replayed).
+#: (D14-s3-03). It starts past its first plan, whose cycle runs no what-if, so
+#: half an hour (one cycle at the 30-minute step) reaches the seam. Each arm:
+#: (fixture, hours replayed).
 _SYNTHETIC = "synthetic-dhw-only.json"
 KERNEL_ARMS = {"base": (_SYNTHETIC, 3.0), "fallback": (_SYNTHETIC, 3.0),
                "sysid": (_SYNTHETIC, 6.0), "away": (_SYNTHETIC, 3.0),
@@ -4023,6 +4025,8 @@ def kernel_routes(arm: str, fixture: str, hours: float) -> dict:
         # power on a DHW-only day) are their business, not this arm's.
         cm.HeatPumpOptimizerCoordinator._learning_frozen = lambda self, *a, **k: None
         cm.HeatPumpOptimizerCoordinator._interval_space_power = lambda self: 3.0
+    elif arm == "whatif":
+        cm.solve_gate.SolveGate = functools.partial(cm.solve_gate.SolveGate, landed=True)
     src = json.loads((FIXTURES / fixture).read_text())
     start = datetime.fromisoformat(src["window"]["start"])
     src["window"]["end"] = (start + timedelta(hours=hours)).isoformat()

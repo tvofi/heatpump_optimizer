@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/process_plant.py:_room_host GUARD_OFF 5bca1734",
+  "killed_by": "tests/features_surface.py",
+  "old": "    if zone_place(zone) in zones:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+}

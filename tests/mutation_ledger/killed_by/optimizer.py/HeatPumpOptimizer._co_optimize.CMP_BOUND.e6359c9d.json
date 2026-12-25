@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._co_optimize CMP_BOUND e6359c9d",
+  "killed_by": "tests/features_surface.py",
+  "old": "            shared = self.model.params.cop_partload_derate and np.any((dhw_power > 1e-6) & (space_power > 1e-6))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`shared = self.model.params.cop_partload_derate and np.any((dhw_power >= 1e-6) & (space_power > 1e-6))`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
+}

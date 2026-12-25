@@ -271,9 +271,57 @@ def functions(toks: list[str]) -> list[tuple[str, int, int, int]]:
     return out
 
 
-def definitions(toks: list[str]) -> list[str]:
-    """Names the card defines at top level or as class members."""
-    names, depth, cls_depth = [], 0, []
+def _arrow_end(toks: list[str], start: int, stop: int) -> int:
+    """End token index of an arrow body starting at ``start`` (block or expression)."""
+    if start < len(toks) and toks[start] == "{":
+        return _matching(toks, start)
+    depth = 0
+    for k in range(start, min(stop, len(toks))):
+        tk = toks[k]
+        if tk in ("(", "[", "{"):
+            depth += 1
+        elif tk in (")", "]", "}"):
+            if depth == 0:
+                return k - 1
+            depth -= 1
+        elif tk == ";" and depth == 0:
+            return k
+    return min(stop, len(toks)) - 1
+
+
+def _member_rhs_end(toks: list[str], eq_idx: int, stop: int) -> int | None:
+    """End token index when ``toks[eq_idx + 1:]`` begins an arrow or function expression, else None."""
+    k = eq_idx + 1
+    if k < len(toks) and toks[k] == "async":
+        k += 1
+    if k >= len(toks):
+        return None
+    if toks[k] == "function":
+        k += 1
+        if k < len(toks) and toks[k] == "*":
+            k += 1
+        if k < len(toks) and _IDENT.fullmatch(toks[k]):
+            k += 1
+        if k < len(toks) and toks[k] == "(":
+            close = _matching(toks, k)
+            if close + 1 < len(toks) and toks[close + 1] == "{":
+                return _matching(toks, close + 1)
+        return None
+    if toks[k] == "(":
+        close = _matching(toks, k)
+        if close + 1 < len(toks) and toks[close + 1] == "=>":
+            return _arrow_end(toks, close + 2, stop)
+        return None
+    if _IDENT.fullmatch(toks[k]) and k + 1 < len(toks) and toks[k + 1] == "=>":
+        return _arrow_end(toks, k + 2, stop)
+    return None
+
+
+def _def_entries(toks: list[str]) -> list[tuple[str, int, int]]:
+    """``(name, span_start, span_end)`` for each top-level or class-member definition.
+    ES2022 private members carry their leading ``#`` so they never collide with public names."""
+    entries: list[tuple[str, int, int]] = []
+    depth, cls_depth, n = 0, [], len(toks)
     for i, t in enumerate(toks):
         if t == "{":
             if i >= 2 and (toks[i - 2] == "class" or (i >= 4 and toks[i - 4] == "class" and toks[i - 2] == "extends")):
@@ -285,23 +333,62 @@ def definitions(toks: list[str]) -> list[str]:
                 cls_depth.pop()
             depth -= 1
             continue
-        nxt = toks[i + 1] if i + 1 < len(toks) else ""
-        if depth == 0 and t in ("function", "class") and _IDENT.fullmatch(nxt):
-            names.append(nxt)
+        nxt = toks[i + 1] if i + 1 < n else ""
+        if depth == 0 and t == "function":
+            j = i + 2 if nxt == "*" else i + 1
+            if j < n and _IDENT.fullmatch(toks[j]):
+                end = j
+                if j + 1 < n and toks[j + 1] == "(":
+                    after = _matching(toks, j + 1) + 1
+                    if after < n and toks[after] == "{":
+                        end = _matching(toks, after)
+                entries.append((toks[j], j, end))
+        elif depth == 0 and t == "class" and _IDENT.fullmatch(nxt):
+            j = i + 2
+            while j < n and toks[j] != "{":
+                j += 1
+            end = _matching(toks, j) if j < n else i + 1
+            entries.append((nxt, i + 1, end))
         elif depth == 0 and t in ("const", "let", "var") and _IDENT.fullmatch(nxt):
-            names.append(nxt)
-        elif cls_depth and depth == cls_depth[-1] and _IDENT.fullmatch(t) and nxt == "(" \
-                and toks[i - 1] in (";", "}", "{", "static", "get", "set", "async", "*"):
-            if toks[_matching(toks, i + 1) + 1:_matching(toks, i + 1) + 2] == ["{"]:
-                names.append(t)
-    return names
+            end = i + 1
+            if i + 2 < n and toks[i + 2] == "=":
+                rhs = _member_rhs_end(toks, i + 2, n)
+                if rhs is not None:
+                    end = rhs
+            entries.append((nxt, i + 1, end))
+        elif cls_depth and depth == cls_depth[-1] and _IDENT.fullmatch(t) and t != "function" \
+                and (i == 0 or toks[i - 1] not in (".", "function", "=")):
+            is_priv = i > 0 and toks[i - 1] == "#"
+            key = "#" + t if is_priv else t
+            start = i - 1 if is_priv else i
+            if nxt == "(":
+                after = _matching(toks, i + 1) + 1
+                if after < n and toks[after] == "{":
+                    entries.append((key, start, _matching(toks, after)))
+            elif nxt == "=":
+                rhs = _member_rhs_end(toks, i + 1, n)
+                if rhs is not None:
+                    entries.append((key, start, rhs))
+    return entries
+
+
+def definitions(toks: list[str]) -> list[str]:
+    """Names the card defines at top level or as class members."""
+    return [name for name, _start, _end in _def_entries(toks)]
 
 
 def dead_definitions(toks: list[str]) -> list[str]:
-    seen: dict[str, int] = defaultdict(int)
-    for t in toks:
-        seen[t] += 1
-    return sorted({d for d in definitions(toks) if d not in HOOKS and seen[d] <= 1})
+    spans_by_name: dict[str, list[tuple[int, int]]] = defaultdict(list)
+    for name, start, end in _def_entries(toks):
+        spans_by_name[name].append((start, end))
+    occ: dict[str, list[int]] = defaultdict(list)
+    for k, t in enumerate(toks):
+        key = "#" + t if k > 0 and toks[k - 1] == "#" else t
+        occ[key].append(k)
+    return sorted(
+        d for d, spans in spans_by_name.items()
+        if d not in HOOKS and not any(not any(a <= idx <= b for a, b in spans) for idx in occ[d])
+    )
 
 
 def drop_noops(body: list[str]) -> list[str]:

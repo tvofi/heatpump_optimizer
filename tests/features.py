@@ -821,7 +821,7 @@ def _next_main_solve(coord):
     what-if a test drives next is admitted, as a cycle's would be (D9-s1-02)."""
     gate = solve_gate.gate_for(coord)
     solve_gate.begin_solve(gate)
-    solve_gate.end_solve(gate)
+    solve_gate.end_solve(gate, "")
 
 
 def _fi_fuse_held(stamp, gate):
@@ -1495,7 +1495,7 @@ def _f15_fence_site(name):
     frozen on the rig's own NOW: unfrozen, its price rows are months stale
     and the solve-side sites never run."""
     _, _, coord = _r9f13_make(f"f15_fence_{name}")
-
+    solve_gate.gate_for(coord).landed = True  # the first plan's cycle adds no what-if, so its two fences need a later one
     async def _boom(*_a, **_k):
         raise TypeError(f"F1.5 fence fault {name}")
 
@@ -32175,8 +32175,8 @@ async def _g1754_arm(*, swap, nested):
         nested.append("returned" if done else "blocked")
     hass.release.set()
     await task
-    if swap:
-        await second
+    if solve_gate.take_trailing(solve_gate.gate_for(coord)):
+        await coord.async_run_optimization()  # as the trailing refresh does
     return seen, o1, o2
 
 
@@ -32188,7 +32188,7 @@ _g1754_noswap_seen, _g1754_noswap_o1, _ = _asyncio.run(_g1754_arm(swap=False, ne
 _g1754_steps = lambda o: [r["step"] for r in o.released_space]  # noqa: E731
 
 R.check(
-    "a run request during an in-flight solve returns at once, recorded as its re-run, "
+    "a run request during an in-flight solve returns at once, recorded as a trailing refresh, "
     "never a second solve started beside it (#1754, the solve gate)",
     _g1754_nested == ["returned"],
     f"nested request {_g1754_nested}; 'blocked' is a second solve waiting on the gate "
@@ -76098,10 +76098,9 @@ R.check(
     f"bands {_r9egb1_bands}; configured {_r9egb1_h2_e[1]}, {_r9egb1_h2_a[1]}",
 )
 
-# The what-ifs: a price tile, run in the solve's tail, prices against the
-# plan it follows -- the setback included -- and its target tiles perturb
-# that plan's target. The card's what-if honours the same active setback
-# (R9-UX-5), and without one it prices the configured band.
+# The what-ifs: a price tile, run after the plan is out, prices against that
+# plan -- the setback included -- and its target tiles perturb its target. The card's
+# what-if honours the same setback (R9-UX-5); without one it prices the configured band.
 def _r9egb1_whatifs():
     coord = _r9egb1_coord(away=True)
     with_config(coord, {_r9egb1_const.CONF_PRICE_TILES_ENABLED: True})
@@ -76115,6 +76114,8 @@ def _r9egb1_whatifs():
 
     async def _go():
         reason = await coord.async_run_optimization()
+        for step, _skipped in solve_gate.gate_for(coord).extras:  # as the cycle runs them, once it has published
+            await step()
         _coord_mod.whatif.state_for(coord).last_at = None
         card = await coord.async_simulate({})
         return reason, card
@@ -76135,8 +76136,7 @@ R.check(
     _r9egb1_w_reason is None
     and "error" not in _r9egb1_w_card
     and len(_r9egb1_w_seen) == 3
-    # #2257: a degree tile moves the setback's whole schedule, not the
-    # target alone -- the schedule is what the setback plan heats to.
+    # #2257: a degree tile moves the setback's whole schedule, which its plan heats to, not the target alone.
     and [c.comfort_temp_day for c in _r9egb1_w_seen]
     == [_r9egb1_w_away, round(_r9egb1_w_away - 1.0, 1), _r9egb1_w_away]
     and _r9egb1_w_seen[1].target_temp == round(min(21.0, _r9egb1_w_away) - 1.0, 1)
@@ -86671,13 +86671,13 @@ R.check(
 _ls_drop, _ls_drop_n = _ls_aio.run(_ls_mode_midsolve(_LS_COMFORT, rerun=True))
 _ls_trip, _ls_trip_n = _ls_aio.run(
     _ls_mode_midsolve(_LS_COMFORT, rerun=True, back_to=_LS_AUTO))
+_ls_trails = [solve_gate.take_trailing(solve_gate.gate_for(c)) for c in (_ls_drop, _ls_trip)]
 R.check(
-    "a re-run requested mid-solve is dropped when a fixed mode superseded the "
-    "solve, and kept across an AUTO -> COMFORT -> AUTO round trip",
-    _ls_drop_n == 1 and _ls_drop._current_action.get("mode") == _LS_COMFORT
-    and _ls_trip_n == 2 and _ls_trip._optimization_result is not None,
-    f"superseded solves={_ls_drop_n} mode={_ls_drop._current_action.get('mode')}; "
-    f"round trip solves={_ls_trip_n}",
+    "a request made mid-solve is dropped when a fixed mode superseded the solve, and is one "
+    "trailing refresh across an AUTO -> COMFORT -> AUTO round trip; neither solves again inside",
+    _ls_drop_n == 1 and _ls_drop._current_action.get("mode") == _LS_COMFORT and _ls_trails == [False, True]
+    and _ls_trip_n == 1 and _ls_trip._optimization_result is not None,
+    f"superseded solves={_ls_drop_n} mode={_ls_drop._current_action.get('mode')}; round trip solves={_ls_trip_n}; {_ls_trails}",
 )
 
 
@@ -94369,7 +94369,7 @@ R.check(
     f"view {_cpd_empty_view} arbiter {_cpd_top_nostamp} vs {_cpd_top_none} err {_cpd_nostamp_err}",
 )
 _cpd_status = _CpStatus.__new__(_CpStatus)
-_cpd_status._data = lambda: {"pump_max_power": _CPD_LEARNED}
+_cpd_status.coordinator, _cpd_status._data = _CpNS(effective_config={}), lambda: {"pump_max_power": _CPD_LEARNED}
 _cpd_attrs = _CpStatus.extra_state_attributes.fget(_cpd_status)
 _cpd_status._data = lambda: {}
 _cpd_attrs_none = _CpStatus.extra_state_attributes.fget(_cpd_status)
@@ -94434,7 +94434,7 @@ R.check(
 # #2808: the outcome is recorded. The bulky view stays unrecorded; a compact
 # outcome row beside it is recorded, so a refusal has a history.
 _cp_status = _CpStatus.__new__(_CpStatus)
-_cp_status._data = lambda: {"system_identification": _cp_none.as_dict()}
+_cp_status.coordinator, _cp_status._data = _CpNS(effective_config={}), lambda: {"system_identification": _cp_none.as_dict()}
 _cp_attrs = _CpStatus.extra_state_attributes.fget(_cp_status)
 R.check(
     "the recorded outcome names the kind, the phase, the refusal and the last press, "
@@ -102652,16 +102652,16 @@ from heatpump_optimizer import whatif as _sg_whatif  # noqa: E402
 
 _sg_g = solve_gate.SolveGate()
 _sg_idle = solve_gate.absorb_request(_sg_g, False)
-_sg_idle_flags = (_sg_g.rerun, _sg_g.trailing)
+_sg_idle_flags = (_sg_g.trailing, _sg_g.solving)
 _sg_refreshing = solve_gate.absorb_request(_sg_g, True)
-_sg_first, _sg_second = solve_gate.begin_solve(_sg_g), solve_gate.begin_solve(_sg_g)
-_sg_ends = (solve_gate.end_solve(_sg_g), solve_gate.end_solve(_sg_g))
 _sg_trails = (solve_gate.take_trailing(_sg_g), solve_gate.take_trailing(_sg_g))
+_sg_first, _sg_second = solve_gate.begin_solve(_sg_g), solve_gate.begin_solve(_sg_g)
+_sg_ends = (solve_gate.end_solve(_sg_g, ""), solve_gate.take_trailing(_sg_g))
 R.check(
     "solve_gate: an idle request is not absorbed and sets nothing; one during a refresh "
-    "trails it once; a second solve start is refused and recorded as one re-run, taken once",
+    "trails it once; a second solve start is refused and recorded the same way",
     _sg_idle is False and _sg_idle_flags == (False, False) and _sg_refreshing is True
-    and (_sg_first, _sg_second) == (True, False) and _sg_ends == (True, False)
+    and (_sg_first, _sg_second) == (True, False) and _sg_ends == (None, True)
     and _sg_trails == (True, False) and not _sg_g.solving,
     f"idle={_sg_idle} {_sg_idle_flags} refreshing={_sg_refreshing} starts={(_sg_first, _sg_second)} "
     f"ends={_sg_ends} trails={_sg_trails}",
@@ -102669,7 +102669,7 @@ R.check(
 _sg_b = solve_gate.SolveGate()
 solve_gate.begin_solve(_sg_b)
 _sg_bg = [solve_gate.admit_background(_sg_b), solve_gate.admit_background(_sg_b)]
-solve_gate.end_solve(_sg_b)
+solve_gate.end_solve(_sg_b, "")
 solve_gate.begin_solve(_sg_b)
 _sg_bg.append(solve_gate.admit_background(_sg_b))
 R.check(
@@ -102759,17 +102759,17 @@ async def _sg_requests():
     await coord.async_request_refresh()
     during_refresh = (len(calls), gate.trailing)
     coord._refresh_task = None
-    gate.solving = True
+    gate.solving, gate.trailing = True, False
     await coord.async_request_refresh()
-    during_solve = (len(calls), gate.rerun)
-    gate.solving = gate.rerun = gate.trailing = False
+    during_solve = (len(calls), gate.trailing)
+    gate.solving = gate.trailing = False
     await coord.async_request_refresh()
     return during_refresh, during_solve, len(calls)
 
 
 _sg_req = _sg_aio.run(_sg_requests())
 R.check(
-    "D1-s1-03: a request during a refresh trails it, one during a solve re-runs it, and only an "
+    "D1-s1-03: a request during a refresh trails it, one during a solve trails it too, and only an "
     "idle one reaches the debouncer -- which drops a call made while it executes",
     _sg_req == ((0, True), (0, True), 1),
     f"{_sg_req}",
@@ -102819,7 +102819,7 @@ R.check(
 # N-solve-recompute (carry, R11-SEAM-cycle-solve): a timed duty switch's toggle is laid on the plan in
 # hand. Boost and block state is no solve input: the overlay is applied after the solve. So the toggle
 # actuates and publishes the adopted plan without a fetch or a solve. It requests a refresh only with no
-# plan base, or with a refresh or solve in flight, whose trailing refresh or re-run lays the overlay after.
+# plan base, or with a refresh or solve in flight, whose trailing refresh lays the overlay after.
 async def _sg_duty(based=True, refreshing=False, solving=False, released=False):
     """One toggle through ``async_apply_held``: (solves, debouncer calls, actuations, published, action, gate)."""
     _r9f13_dt.freeze(_R9F13_NOW)
@@ -102851,7 +102851,7 @@ async def _sg_duty(based=True, refreshing=False, solving=False, released=False):
     await coord.async_apply_held()
     _r9f13_dt.freeze(None)
     return (n["solve"], n["call"], n["act"], n["pub"] if coord.data is not before else -n["pub"],
-            dict(coord._current_action or {}), (gate.trailing, gate.rerun))
+            dict(coord._current_action or {}), gate.trailing)
 
 
 _sg_held = _sg_aio.run(_sg_duty())
@@ -102866,12 +102866,12 @@ _sg_unbased = _sg_aio.run(_sg_duty(based=False))
 _sg_inflight = (_sg_aio.run(_sg_duty(refreshing=True)), _sg_aio.run(_sg_duty(solving=True)))
 _sg_released = _sg_aio.run(_sg_duty(released=True))
 R.check(
-    "N-solve-recompute: with no plan base the toggle is an ordinary request; with a refresh in flight it "
-    "trails it, with a solve in flight it re-runs it; a released entry writes nothing (#237) -- and none "
+    "N-solve-recompute: with no plan base the toggle is an ordinary request; with a refresh or a solve in "
+    "flight one refresh trails it; a released entry writes nothing (#237) -- and none "
     "of the four actuates beside them",
     _sg_unbased[:4] == (0, 1, 0, 0) and _sg_released[2:4] == (0, 0)
-    and _sg_inflight[0][:4] == (0, 0, 0, 0) and _sg_inflight[0][5] == (True, False)
-    and _sg_inflight[1][:4] == (0, 0, 0, 0) and _sg_inflight[1][5] == (False, True),
+    and _sg_inflight[0][:4] == (0, 0, 0, 0) and _sg_inflight[0][5] is True
+    and _sg_inflight[1][:4] == (0, 0, 0, 0) and _sg_inflight[1][5] is True,
     f"unbased {_sg_unbased[:4]}, refreshing {_sg_inflight[0][:4]} {_sg_inflight[0][5]}, "
     f"solving {_sg_inflight[1][:4]} {_sg_inflight[1][5]}",
 )

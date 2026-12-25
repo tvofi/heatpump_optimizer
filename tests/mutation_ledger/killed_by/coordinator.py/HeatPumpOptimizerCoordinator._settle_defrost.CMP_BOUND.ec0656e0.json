@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._settle_defrost CMP_BOUND ec0656e0",
+  "killed_by": "tests/guard_pins.py",
+  "old": "            if 0.25 * _interval_in_force(self) <= window.seconds / 60.0 <= 3.0 * _ctx_of(self)._config.optimization_interval:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if 0.25 * _interval_in_force(self) < window.seconds / 60.0 <= 3.0 * _ctx_of(self)._config.optimization_interval:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
+}

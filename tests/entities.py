@@ -3929,8 +3929,8 @@ _P2_CYCLE = {"_async_update_data", "async_run_optimization", "_apply_action"}
 _P2_FENCED = {
     "pump_arbiter.apply", "self._async_drive_pumps", "self._async_save_accuracy",
     "self._async_save_energy_totals", "self._async_watch_learning_drift",
-    "self._command_frequency", "self._maybe_refresh_price_tile",
-    "self._maybe_run_fuse_advisor", "self._record_accuracy",
+    "self._command_frequency",
+    "self._record_accuracy",
     "self._record_quiet_comfort_period", "self._track_realised_peak",
 }
 
@@ -6943,7 +6943,7 @@ R.check(
     "UX-7: the model status reads the learned heat loss in W/K, and each learner's evidence",
     _ux7_s is not None
     and _ux7_a.get("heat_loss_w_per_k") == 142.0
-    and _ux7_a.get("heat_loss") == {"scale": 1.08, "samples": 21, "learned": True}
+    and _ux7_a.get("heat_loss") == {"scale": 1.08, "samples": 21, "learned": True, "observable": False}
     and _ux7_a.get("lower_floor") == {"ratio": 0.38, "samples": 14, "learned": True}
     and _ux7_a.get("tank_cooling")
     == {"rate_c_per_h": 0.9, "samples": 30, "learned": True}
@@ -6957,6 +6957,51 @@ R.check(
     (_ux7_a.get("solar_aperture") or {}).get("needed")
     == const.SOLAR_APERTURE_MIN_SAMPLES,
     f"{_ux7_a.get('solar_aperture')!r}",
+)
+# The card reads two predicates the backend owns: whether a meter makes the
+# heat loss observable, and whether anything can control the pump (rows 5-7).
+from heatpump_optimizer.thermal_model import FLOW_HEAT_KEYS as _CF_FLOW_KEYS
+_cf_probe = {k: "sensor.x" for k in _CF_FLOW_KEYS}
+_cf_switch = {const.CONF_HEAT_PUMP_SWITCH_ENTITY: "switch.hp"}
+_cf_setp = {const.CONF_SPACE_SETPOINT_ENTITY: "number.sp"}
+_cf_freq = {const.CONF_COMPRESSOR_FREQ_ENTITY: "number.hz"}
+#: name: (stored configuration, observable, control connected)
+_CF_ROWS = {
+    "nothing assigned": ({}, False, False),
+    "switch alone": (_cf_switch, False, True),
+    "set-point alone": (_cf_setp, False, True),
+    "switch and set-point": ({**_cf_switch, **_cf_setp}, False, True),
+    "on/off switch": ({**_cf_switch, const.CONF_COMPRESSOR_MODULATION: const.COMPRESSOR_MODULATION_ON_OFF}, False, True),
+    "electric energy counter alone": ({const.CONF_ENERGY_ENTITY: "sensor.kwh"}, False, False),
+    "power meter": ({const.CONF_POWER_ENTITY: "sensor.p"}, True, False),
+    "estimate power sensor": ({const.CONF_POWER_ENTITY: "sensor.p", const.CONF_POWER_SOURCE: const.METER_SOURCE_ESTIMATE}, True, False),
+    "heat energy meter": ({const.CONF_HEAT_ENERGY_ENTITY: "sensor.h"}, True, False),
+    "thermal power meter": ({const.CONF_THERMAL_POWER_ENTITY: "sensor.tp"}, True, False),
+    "flow with both probes": (_cf_probe, True, False),
+    "flow with both probes and control": ({**_cf_probe, **_cf_switch}, True, True),
+    "flow with one probe": (dict(list(_cf_probe.items())[:-1]), False, False),
+    "frequency control": ({**_cf_freq, const.CONF_FREQ_CONTROL_MODE: "control"}, False, True),
+    "frequency observed only": ({**_cf_freq, const.CONF_FREQ_CONTROL_MODE: "observe"}, False, False),
+}
+for _cf_name, (_cf_cfg, _cf_obs, _cf_ctl) in _CF_ROWS.items():
+    _cf_coord = FakeCoordinator(DATA, _config=_cf_cfg)
+    _cf_hl = _ux7_attrs(_ux7_status_cls(_cf_coord, ENTRY)).get("heat_loss") or {}
+    _cf_st = _ux7_attrs(sensor.OptimizationStatusSensor(_cf_coord, ENTRY))
+    R.check(
+        f"S2: {_cf_name}: heat loss observable is {_cf_obs}, control connected is {_cf_ctl}",
+        _cf_hl.get("observable") is _cf_obs and _cf_st.get("control_connected") is _cf_ctl,
+        f"observable={_cf_hl.get('observable')!r} control={_cf_st.get('control_connected')!r}",
+    )
+# Before the first refresh the status sensor says so and has no attributes; a
+# refresh that lacks the counts reads them as nothing found.
+_cf_none, _cf_thin = (sensor.OptimizationStatusSensor(FakeCoordinator(d), ENTRY) for d in ({}, {"solved": 1}))
+R.check(
+    "S2: the status sensor before the first refresh, and one whose data lacks its counts",
+    (_cf_none.native_value, _cf_none.extra_state_attributes, _cf_thin.native_value) == ("not_run", {}, "not_run")
+    and _cf_thin.extra_state_attributes == {
+        "solve_time_ms": 0, "prices_available": 0, "weather_forecast_available": 0,
+        "two_zone_enabled": False, "control_connected": False},
+    f"{_cf_none.native_value!r} {_cf_none.extra_state_attributes!r} {_cf_thin.extra_state_attributes!r}",
 )
 _ux7_states = {
     "learned": _ux7_s.native_value if _ux7_s else None,
@@ -15641,8 +15686,8 @@ _PUBLISHED_ATTRS: dict[str, frozenset[str]] = {
     }),
     "OptimizationScoreSensor": frozenset(),  # scores + price_tiles; #405
     "OptimizationStatusSensor": frozenset({
-        "prices_available", "solve_time_ms", "two_zone_enabled",
-        "weather_forecast_available"
+        "control_connected", "prices_available", "solve_time_ms",
+        "two_zone_enabled", "weather_forecast_available"
     }),
     "OptimizerEnableSwitch": frozenset({"mode", "optimization_status"}),
     "ExternalHeatIgnoreBlockSwitch": frozenset({"block_ignored"}),
@@ -16159,20 +16204,10 @@ _FAM_ROWS = [
     for _plat, _ents in _ENTITY_STRINGS.items()
     for _key in _ents
 ]
-_FAM_SV_TAIL = str.maketrans({"å": "z\u0001", "ä": "z\u0002", "ö": "z\u0003"})
-_FAM_NO_TAIL = str.maketrans({"æ": "z\u0001", "ø": "z\u0002", "å": "z\u0003"})
-_FAM_COLLATION = {
-    "en": lambda _n: _n.casefold(),
-    "sv": lambda _n: _n.casefold().translate(_FAM_SV_TAIL),
-    # DIN 5007-1, the order HA's de frontend gives: an umlaut sorts as its
-    # base vowel (casefold already folds ß to ss).
-    "de": lambda _n: _n.casefold().translate(str.maketrans("äöü", "aou")),
-    # The Finnish alphabet ends z, å, ä, ö (as Swedish); Norwegian and Danish
-    # end z, æ, ø, å.
-    "fi": lambda _n: _n.casefold().translate(_FAM_SV_TAIL),
-    "nb": lambda _n: _n.casefold().translate(_FAM_NO_TAIL),
-    "da": lambda _n: _n.casefold().translate(_FAM_NO_TAIL),
-}
+_ARCH_AUDIT_DIR = str(Path(__file__).resolve().parent.parent / "tools" / "audit")
+if _ARCH_AUDIT_DIR not in sys.path:
+    sys.path.insert(0, _ARCH_AUDIT_DIR)
+from archscore.metrics.family_splits import COLLATION as _FAM_COLLATION  # noqa: E402
 R.check(
     "every shipped language has a collation for the family check",
     set(_FAM_COLLATION) == set(SHIPPED_LANGS),
@@ -18764,7 +18799,8 @@ R.check(
 # The class barrier: every on_unload registration in the package hands HA a
 # callback that returns None, or an unsubscribe factory's result.
 _R11UL_HA_UNSUB = {"async_listen_once", "add_update_listener", "async_add_listener",
-                   "async_track_time_interval", "async_track_state_change_event"}
+                   "async_track_time_interval", "async_track_state_change_event",
+                   "async_call_later"}  # Home Assistant's own, each -> CALLBACK_TYPE
 _R11UL_MIN_SITES = 10  # measured: 12 sites on this tree
 
 
@@ -49589,6 +49625,9 @@ _R10_LOG_ALLOWED_BY_REASON = {
         # R11 D14-s2-03: a fit that raises ends the experiment in the same
         # call (phase done, a refusal published), so it logs once per night armed.
         ("sysid.py", "_finish"): 1,
+        # v11.1.1: one timer per start, armed by the light first refresh and
+        # cancelled at unload; it fires once, and only where no plan is out.
+        ("solve_gate.py", "async_warn_unplanned"): 1,
         # R11-OWNER-COOLING-GUARD: the warning raises ``ISSUE_COOLING`` and
         # sets ``cooling_asked`` in the same call; it logs again only after
         # the mode has left cooling and the flag cleared.
@@ -50875,8 +50914,10 @@ def _ffz_stmt(text, name):
 _FFZ_PLANTS = (_FFZ_ROOT / _ffz.PLANTS).read_text()
 _FFZ_PLAN_PATH = "tests/features_plan.py"
 _FFZ_PLAN = (_FFZ_ROOT / _FFZ_PLAN_PATH).read_text()
+# Planted ahead of the last section: there it moves no section's measured home.
+_ffz_before, _ffz_last, _ffz_after = _FFZ_PLAN.rpartition("R.section(")
 _ffz_r_planted = _ffz.refusals(
-    _FFZ_SRC, _FFZ_MAN, {_FFZ_PLAN_PATH: _FFZ_PLAN + "\n\n" + _ffz_stmt(_FFZ_PLANTS, "_PaCoord")[2]},
+    _FFZ_SRC, _FFZ_MAN, {_FFZ_PLAN_PATH: _ffz_before + _ffz_stmt(_FFZ_PLANTS, "_PaCoord")[2] + "\n\n" + _ffz_last + _ffz_after},
     plants_source=_FFZ_PLANTS)
 _ffz_arb_first, _ffz_arb_last, _ = _ffz_stmt(_FFZ_PLAN, "_DsArb")
 _ffz_plan_lines = _FFZ_PLAN.splitlines(keepends=True)

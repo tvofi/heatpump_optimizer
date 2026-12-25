@@ -427,6 +427,7 @@ _ACCURACY: dict[str, Domain | str] = {
     # #1935: whether a boost overlay governed the interval -- the exclusion
     # tag a post-drift recommendation reads.
     "samples/#/boost_space": _FLAG,
+    "samples/#/interval_h": Domain("real", _POS, null=True),
     "lead_sigma/~": Domain("choice", choices=_LEADS), "lead_sigma/*": _Z,
     "lead_counts/~": Domain("choice", choices=_LEADS), "lead_counts/*": Domain("int", 1),
     # A promise falls due at its lead: up to the longest bucket ahead (D1-s2-01).

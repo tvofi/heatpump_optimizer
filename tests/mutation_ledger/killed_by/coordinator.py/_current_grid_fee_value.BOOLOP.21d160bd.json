@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:_current_grid_fee_value BOOLOP 21d160bd",
+  "killed_by": "tests/features_inputs.py",
+  "old": "    if schedule.mode == MODE_ENTITY and entity_value is None:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if schedule.mode == MODE_ENTITY or entity_value is None:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=7."
+}

@@ -890,6 +890,10 @@ INERT_EXCEPT = (
     "docs/img/card/plan-dark.png",
     "docs/img/card/plan-light.png",
     "docs/img/card/plan-why-dark.png",
+    "docs/img/card/process-card-dark.png",
+    "docs/img/card/process-card-light.png",
+    "docs/img/card/process-valves-dark.png",
+    "docs/img/card/process-valves-light.png",
     "docs/img/card/savings-dark.png",
     "docs/img/card/savings-light.png",
     "docs/img/card/setup-dark.png",
@@ -1240,17 +1244,17 @@ def _is_header_corpus(rel: str) -> bool:
 
 
 def _is_archscore(rel: str) -> bool:
-    """The architecture score's own files, all but its prose (R9-EG-A1).
+    """The architecture score's own files (R9-EG-A1).
 
     ``tests/arch_score.py`` imports the code, measures through
     ``tests/structure.py``, reads the stored corpus vectors and the pinned
     verdicts, and runs every planted and red-team script, so each of them is a
     dependency of that script and none is inert. Stated as the directory's shape
     and not as one line per file: the corpus alone is a vector per commit, and a
-    list nobody keeps honest is what ``_is_header_corpus`` replaced. The prose
-    (``ABOUT.md``) is read by nothing and stays under the ``tools/audit/`` prefix.
+    list nobody keeps honest is what ``_is_header_corpus`` replaced. ``ABOUT.md`` is
+    one of them: ``hub_reaches`` holds its reach table to the script's own.
     """
-    return rel.startswith("tools/audit/archscore/") and not rel.endswith(".md")
+    return rel.startswith("tools/audit/archscore/")
 
 
 def _is_class_ratchet(rel: str) -> bool:

@@ -64,6 +64,173 @@ from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as Coord
 
 R = Results("Feature modules: the actuation seam")
 
+R.section("Batch D: what the arbiter reads back, holds and returns")
+
+from plants import _BrSwap, _R9F13_NOW, _br_at_noon, _bb_later, _br_tables  # noqa: E402
+
+from heatpump_optimizer import pump_arbiter as _bb_arb  # noqa: E402
+
+_br_table = _br_tables(R)
+_bb_ns = SimpleNamespace
+
+
+# The band and the flow it reads.
+def _bb_band(stamp=None, low=0.5, high=3.0, mode="space"):
+    hub = lambda low, high: _bb_ns(min_electrical_power=low, max_electrical_power=high)
+    return _bb_arb._band_kw(_bb_ns(plan=_bb_ns(solve_band=stamp), params=hub(low, high), thermal=_bb_ns(params=hub(0.75, 4.0)), action={"mode": mode, "power": 1.0}))
+
+
+_bb_stamp = {"planned_min_kw": 1.0, "planned_max_kw": 2.0}
+_br_table("a step's power is read on the band its plan was solved on, an experiment's or an unstamped one's on the house's, else the model's",
+          lambda case: _bb_band(**case), (({"stamp": _bb_stamp},), (1.0, 2.0)), (({},), (0.5, 3.0)), (({"low": None, "high": None},), (0.75, 4.0)),
+          (({"high": None},), (0.5, 4.0)), (({"stamp": _bb_stamp, "mode": "system_identification"},), (0.5, 3.0)))
+
+
+def _bb_inlet(readings, returns=False):
+    skipped = _bb_arb.flow_anchor.RETURN_SKIPPED_RUNG
+    reader = _bb_ns(read=lambda key: _bb_ns(ok=readings.get(key) is not None, value=readings.get(key)))
+    with _BrSwap(_bb_arb, _reader=lambda *_args: reader, _return_unit=lambda _config: returns):
+        return _bb_arb._flow_inlet_c(_bb_ns(hass=None, config={}), (skipped, "b", "c"))
+
+
+_bb_first = _bb_arb.flow_anchor.RETURN_SKIPPED_RUNG
+_br_table("the water's temperature is the first usable reading in their order, without the one a return target skips; none is none",
+          _bb_inlet, (({_bb_first: 30.0, "b": 31.0},), 30.0), (({"b": 31.0, "c": 32.0},), 31.0), (({_bb_first: 30.0, "b": 31.0}, True), 31.0), (({},), None))
+
+
+class _BbOwner:
+    """A coordinator, as the arbiter's side table keys on it."""
+
+
+def _bb_owner(**fields):
+    """A coordinator whose record holds ``fields``."""
+    owner = _BbOwner()
+    owner.hass = owner.entry = None
+    owner.arbiter_inputs = lambda: _bb_ns(hass=None, config={}, entry_id="e")
+    for name, value in fields.items():
+        setattr(_bb_arb.state_for(owner), name, value)
+    return owner
+
+
+def _bb_commanded(written):
+    owner = _bb_owner(written=written)
+    with _BrSwap(_bb_arb, _flow_command=lambda inp, state: (inp.entry_id, state.written)):
+        return _bb_arb.flow_command(owner)
+
+
+_br_table("the flow in force is read off the coordinator's own inputs and its own record", _bb_commanded, (({"space_setpoint": 1},), ("e", {"space_setpoint": 1})), (({},), ("e", {})))
+
+
+# A write that does not hold.
+def _bb_unheld(passes, reads="off"):
+    """The warnings after ``passes`` passes that each wrote ``auto`` a minute before, and whether it is still on record."""
+    told, owner = [], _bb_owner()
+    held = _bb_arb.state_for(owner)
+    with _BrSwap(_bb_arb, _settled=lambda *_args: True, _send_again=lambda *_args: None, _observed=lambda *_args: reads, _clamp_cut=lambda *_args: False,
+                 _differs=lambda _slot, seen, value: seen != value, _slot_entity=lambda *_args: "select.m", _not_held=lambda *_args: told.append(1)):
+        for _pass in range(passes):
+            held.written["mode"] = ("auto", _R9F13_NOW - timedelta(minutes=1))
+            _bb_arb.hold(owner, _R9F13_NOW)
+    return len(told), "mode" in held.written
+
+
+_br_table("a write the pump does not hold is sent again at once, and warned about from the second time in a row on",
+          _bb_unheld, ((1,), (0, False)), ((2,), (1, False)), ((3,), (2, False)), ((3, "auto"), (0, True)))
+
+
+# Its own values, kept and given back.
+def _bb_kept_own(armed):
+    held = _bb_arb.state_for(_bb_owner())
+    with _BrSwap(_bb_arb, _observed=lambda *_args: True), _BrSwap(_bb_arb.off_restore, async_arm=_bb_later(armed)):
+        return _br_at_noon(lambda: _bb_arb._held_back(_bb_ns(hass=None, config={}), None, held, "silent", "switch.s", _R9F13_NOW)), held.night_before
+
+
+_br_table("a switch is written once its restore is armed, with what it read kept for the return; until then it waits and nothing is kept",
+          _bb_kept_own, ((True,), (False, {"silent": True})), ((False,), (True, {})))
+
+
+def _bb_returned(*refused):
+    """Whether every own value was given back, and those still owed."""
+    owner = _bb_owner(night_before={"silent": True, "night_start_hour": 22})
+
+    async def write(_coord, _inp, slot, *_args, **_kw):
+        return slot not in refused
+
+    with _BrSwap(_bb_arb, _write=write):
+        return _br_at_noon(lambda: _bb_arb._return_own(owner, None, _R9F13_NOW)), sorted(_bb_arb.state_for(owner).night_before)
+
+
+_br_table("every value of the pump's own is given back in turn, and one it does not take stays owed with those after it",
+          _bb_returned, ((), (True, [])), (("night_start_hour",), (False, ["night_start_hour"])), (("silent",), (False, ["night_start_hour", "silent"])))
+
+
+def _bb_night(kept, windows):
+    """How often a pass gives the night registers their own values back."""
+    given = []
+    owner = _bb_owner(night_before=kept)
+
+    async def back(*_args):
+        given.append(1)
+
+    with _BrSwap(_bb_arb, _return_own=back, _persist=_bb_later(None), EntryConfig=_bb_ns(from_mapping=lambda _config: _bb_ns(quiet_silent_windows=windows))), \
+            _BrSwap(_bb_arb.quiet_windows, gchv_schedule_ready=lambda *_args: False):
+        _br_at_noon(lambda: _bb_arb._write_night_schedule(owner, _bb_ns(config={}, hass=_bb_ns(states=_bb_ns(get=None))), _R9F13_NOW))
+    return len(given)
+
+
+_br_table("the night registers get their own values back where the silent windows were cleared, and only what was kept",
+          _bb_night, (({"night_start_hour": 22}, ""), 1), (({"night_start_hour": 22}, "22:00-06:00"), 0), (({}, ""), 0), (({}, "22:00-06:00"), 0))
+
+
+# One step's writers.
+def _bb_writers(running=(True,), owes=(), released_after=None):
+    """The writers run, ``running`` telling after each pass whether its step still runs, and whether a write is owed."""
+    ran, steps = [], list(running)
+
+    def writer(name):
+        async def write():
+            ran.append(name)
+            return name in owes
+        return write
+
+    with _BrSwap(_bb_arb, recut_late=lambda *_args: None, in_step=lambda *_args: steps.pop(0)):
+        owed = _br_at_noon(lambda: _bb_arb.run_writers(
+            _bb_ns(step_cut=None), lambda: _bb_ns(entry_released=len(ran) == released_after), None, [writer("a"), writer("b")]))
+    return "".join(ran), owed
+
+
+_br_table("a step's writers run once, once more where their step ended meanwhile, and stop at a released entry; what is owed or late is told",
+          lambda case: _bb_writers(**case), (({},), ("ab", False)), (({"owes": "a"},), ("ab", True)), (({"running": (False, True)},), ("abab", False)),
+          (({"running": (False, False)},), ("abab", True)), (({"released_after": 0},), ("", False)), (({"released_after": 1},), ("a", False)))
+
+
+# The hand-back.
+def _bb_baseline(disinfecting):
+    asked = []
+    inp = _bb_arb.ArbiterInputs(**{**dict.fromkeys(("hass", "plan", "state", "thermal", "params", "measured_power_kw")), "config": {}, "mode": "auto",
+                                   "plan_stale": False, "entry_released": False, "disinfecting": disinfecting, "action": {"dhw_reason": "legionella", "power": 1.0}})
+    row = _bb_arb.PumpCommand("auto", 45.0, 30.0, True)
+    with _BrSwap(_bb_arb, desired=lambda _coord, inp, duty, _now: asked.append((inp.disinfecting, inp.action, duty)) or row):
+        got = _bb_arb.baseline_row(None, inp, _R9F13_NOW)
+    return (got.mode, got.dhw_setpoint, got.space_setpoint, got.silent), asked
+
+
+_bb_plain_row = (("auto", 45.0, None, None), [(False, {"power": 1.0}, None)])
+_br_table("the pump is handed back on the row of no duty, without a cycle's hold and without the two values it has of its own",
+          _bb_baseline, ((True,), _bb_plain_row), ((False,), _bb_plain_row))
+
+
+def _bb_released(row=True, own=True):
+    """Whether the hand-back is done, and which records it leaves."""
+    owner = _bb_owner(written={"mode": ("auto", _R9F13_NOW), "space_setpoint": (30.0, _R9F13_NOW)})
+    with _BrSwap(_bb_arb, _load=_bb_later(None), _pump_off=lambda *_args: False, baseline_row=lambda *_args: None, _command=_bb_later(row), _return_own=_bb_later(own)):
+        done = _br_at_noon(lambda: _bb_arb._release_row(None, _bb_ns(runtime_data=owner), None, "off"))
+    return done, sorted(_bb_arb.state_for(owner).written)
+
+
+_br_table("a hand-back is done once the pump took the row and its own values, and forgets the row then only",
+          _bb_released, ((), (True, ["space_setpoint"])), ((True, False), (False, ["mode", "space_setpoint"])), ((False, True), (False, ["mode", "space_setpoint"])))
+
 R.section("R11-OWNER-COOLING-AUTORETURN: a cooling mode returned to heating with no cooling circuit")
 # Each check's null control is the option off or the guard's own case; the
 # select's ``select_option`` sets its state (``ack``) or leaves it, the lag of
@@ -6126,7 +6293,7 @@ R.check("a disinfection turn-on that raises withdraws its record; control: one t
 
 
 async def _lc_rerun():
-    """The solves run for a request made during one, and whether a store start hands its task back."""
+    """The solves run for a request made during one, the refresh left to follow, and whether a store start hands its task back."""
     _hass, _entry, coord, _landed = await _lc_setup()
     solves, going, go = [], _asyncio.Event(), _asyncio.Event()
 
@@ -6143,11 +6310,11 @@ async def _lc_rerun():
         await first
     save = coord._spawn(_asyncio.sleep(0))
     await save
-    return len(solves), save.done()
+    return len(solves), _lc_cm.solve_gate.take_trailing(_lc_cm.solve_gate.gate_for(coord)), save.done()
 
 
 _lc_got = _lc_run(_lc_rerun())
-R.check("a request during a solve runs it once more, and a store start hands back its task", _lc_got == (2, True), str(_lc_got))
+R.check("a request during a solve leaves one refresh to follow it, and a store start hands back its task", _lc_got == (1, True, True), str(_lc_got))
 
 
 async def _lc_circulation():

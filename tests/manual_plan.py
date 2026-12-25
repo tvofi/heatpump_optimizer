@@ -1811,8 +1811,8 @@ def test_first_solve_marker(R: Results) -> None:
         f"keys: {[k for k in keys if k in light]}",
     )
     R.check(
-        "marker bound equals the coordinator's update interval and is positive",
-        bound == coord.update_interval.total_seconds() and bound > 0,
+        "marker bound is the update interval and the longest a solve may take",
+        bound == coord.update_interval.total_seconds() + 1800.0,
         f"bound={bound}",
     )
     R.check(

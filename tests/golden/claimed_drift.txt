@@ -65,9 +65,9 @@
 # about one release's diff, it does not expire with the stamp and is not part
 # of the inherited-claims comparison.
 #
-# claims-for: 11.0.8
+# claims-for: 11.2.0
 #
-# v11.0.8: Pump commands and state that match, comfort-floor warnings, learner input checks and joined tanks. The stamp empties the list; the
+# v11.2.0: Held devices are handed back when the optimizer lets go, setup pages keep your answers, and sensors that stop working are reported. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
 #
@@ -948,3 +948,8 @@ wood_two_tank_smart_write  # baseline_cost down (129.251 -> 128.251): R12-SEAM-s
 # two-floor fixture's reference opens where the plant holds its floors, which
 # moves baseline_cost; a valved store's plan moves with the price of the span.
 # No one-floor fixture without a valve moves, and no coordinator capture.
+# R12-SEAM-card-visual-F: ADD-ONLY, base -> head, two leaves on each of the six
+# coordinator captures: sensors.model_status heat_loss.observable and
+# sensors.optimization_status control_connected, the two predicates the card
+# reads instead of guessing from slots. The committed files gain exactly those
+# leaves; every other leaf, and every plan and solver fixture, is untouched.

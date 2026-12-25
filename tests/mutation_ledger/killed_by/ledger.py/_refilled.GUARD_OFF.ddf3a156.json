@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/ledger.py:_refilled GUARD_OFF ddf3a156",
+  "killed_by": "tests/features_cycle.py",
+  "old": "    if spot is None and (known := reads.spots([start])):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=2."
+}

@@ -1210,9 +1210,8 @@ class ThermalParameters:
         values["dhw_day_windows"] = parse_day_overrides(config)
 
         params = cls(**values)
-        params.charge_offset_space_k, params.charge_offset_dhw_k = charge_offset_priors(
-            bool(config.get(const.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY)), params)
-        return params
+        space_k, dhw_k = charge_offset_priors(bool(config.get(const.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY)), params)
+        return replace(params, charge_offset_space_k=space_k, charge_offset_dhw_k=dhw_k)
 
 #: The fields only one topology reads. On two zones every reader takes the
 #: floors' masses and losses instead of the whole house's (D17-s1-03,

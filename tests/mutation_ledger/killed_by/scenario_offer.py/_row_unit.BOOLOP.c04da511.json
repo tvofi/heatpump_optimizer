@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/scenario_offer.py:_row_unit BOOLOP c04da511",
+  "killed_by": "tests/features_surface.py",
+  "old": "    unit_class = pair[1].get(\"unit_class\") if pair and isinstance(pair[1], Mapping) else None",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`unit_class = pair[1].get(\"unit_class\") if pair or isinstance(pair[1], Mapping) else None`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+}

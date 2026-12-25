@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/slot_drivers.py:solar_steps CMP_BOUND f79fe9b0",
+  "killed_by": "tests/features_surface.py",
+  "old": "        out[: len(sun)] = (sun > 1e-6) & (sun >= 0.5 * np.asarray(draw, dtype=float)[: len(sun)])",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`out[: len(sun)] = (sun >= 1e-6) & (sun >= 0.5 * np.asarray(draw, dtype=float)[: len(sun)])`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2. Each of the 2 sites under this anchor was killed."
+}
