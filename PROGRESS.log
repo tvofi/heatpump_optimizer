@@ -1,3 +1,4 @@
 1798217876 INIT r12-fix-r12-simplify-p07
 1798217883 HB alive
 1798217949 CKPT audit rows read; design in hand snapshot fe11d5e6e40c
+1798218205 CKPT QUESTION (work goes on): the audit names no value for the one answer to an unreadable grid fee. Default taken: missing stays missing for price and books (#4487, a4 KEEP rows 6785/7291), owned by GridFeeSchedule; the plan keeps its number. Send a NOTE to choose zero for the shown price instead snapshot ca6a7e573a5f
