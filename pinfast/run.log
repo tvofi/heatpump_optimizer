@@ -31,3 +31,6 @@
 02:07:08 PASS no working copy is left behind 
 02:07:08 SELF-TEST PASS
 02:07:16 borrowed from ciproxy/pinfast-bases-5ea352d5: 28 drivers timed or traced, 9 unchanged runs, 28 harmless runs
+02:07:52 24 site(s), 37 drivers, 24 of them traced first; 4 workers; harmless edit at custom_components/heatpump_optimizer/accuracy.py:66
+02:08:31 unchanged tests/guard_pins.py: rc=0 failed=0 15s
+02:08:31 KILLED custom_components/heatpump_optimizer/coordinator.py:1280 GUARD_OFF by tests/guard_pins.py (16s): R11-MUTPIN-coordinator 16fff8db a NaN lower-floor residual is not oversized

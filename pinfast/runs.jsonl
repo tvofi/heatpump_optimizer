@@ -1,0 +1,18 @@
+{"site": "custom_components/heatpump_optimizer/const.py:1621 BOOLOP", "driver": "tests/solar_alignment.py", "seconds": 4.2, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/const.py:1621 BOOLOP", "driver": "tests/debug_collect.py", "seconds": 3.0, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:4333 CMP_BOUND", "driver": "tests/plan_view.py", "seconds": 7.3, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:4333 CMP_BOUND", "driver": "tests/plan_view.py", "seconds": 7.3, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/duty_legs.py:429 GUARD_OFF", "driver": "tests/plan_view.py", "seconds": 7.6, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/coordinator.py:9317 GUARD_OFF", "driver": "tests/guard_pins.py", "seconds": 14.5, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/duty_legs.py:429 GUARD_OFF", "driver": "tests/guard_pins.py", "seconds": 14.4, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/const.py:1621 BOOLOP", "driver": "tests/guard_pins.py", "seconds": 15.0, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/coordinator.py:9317 GUARD_OFF", "driver": "tests/features_cycle.py", "seconds": 1.7, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/const.py:1621 BOOLOP", "driver": "tests/assistant.py", "seconds": 4.6, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/const.py:1621 BOOLOP", "driver": "tests/plan_view.py", "seconds": 3.3, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/const.py:1621 BOOLOP", "driver": "tests/features_cycle.py", "seconds": 1.8, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:4333 CMP_BOUND", "driver": "tests/guard_pins.py", "seconds": 15.3, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/optimizer.py:4333 CMP_BOUND", "driver": "tests/guard_pins.py", "seconds": 15.3, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/coordinator.py:1280 GUARD_OFF", "driver": "tests/guard_pins.py", "seconds": 16.4, "verdict": "killed", "detail": "R11-MUTPIN-coordinator 16fff8db a NaN lower-floor residual is not oversized", "rc": 1, "failed": 1, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/sysid.py:1486 CMP_BOUND", "driver": "tests/guard_pins.py", "seconds": 14.2, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/sysid.py:1486 CMP_BOUND", "driver": "tests/guard_pins.py", "seconds": 14.4, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/const.py:1621 BOOLOP", "driver": "tests/block_duty.py", "seconds": 19.7, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
