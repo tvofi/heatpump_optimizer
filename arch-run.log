@@ -1,0 +1,770 @@
+2026-12-25T19:57:20Z lane count: nproc=4 as the environment answers it, nproc=4 with OMP_NUM_THREADS and OMP_THREAD_LIMIT unset (OMP_NUM_THREADS=''); lanes = min(that, 3)
+2026-12-25T19:57:20Z 
+2026-12-25T19:57:20Z ########## environment ##########
+2026-12-25T19:57:20Z   python   3.14.7 (linux)
+2026-12-25T19:57:20Z   cpu      Intel(R) Xeon(R) Processor @ 2.10GHz
+2026-12-25T19:57:20Z   blas     Haswell
+2026-12-25T19:57:20Z   stack    numpy 2.5.5, scipy 1.18.1
+2026-12-25T19:57:21Z ########## scoped gate ##########
+2026-12-25T19:57:21Z   MODE: SCOPED -- 10 script(s) run, 34 scoped out.
+2026-12-25T19:57:21Z   changed files (33), measured against the recorded closures in tests/closures.json:
+2026-12-25T19:57:21Z       dev/governance/decisions/0015-the-architects-plan-seam-grouping-and-standing-seats.md
+2026-12-25T19:57:21Z       dev/governance/roles/architect-planner.md
+2026-12-25T19:57:21Z       tests/arch_score.py
+2026-12-25T19:57:21Z       tests/closures.json
+2026-12-25T19:57:21Z       tests/closures_recorded/tests/arch_score_head.py.json
+2026-12-25T19:57:21Z       tests/closures_recorded/tests/class_ratchet.py.json
+2026-12-25T19:57:21Z       tests/closures_recorded/tests/entities.py.json
+2026-12-25T19:57:21Z       tests/closures_recorded/tests/features_actuation.py.json
+2026-12-25T19:57:21Z       tests/closures_recorded/tests/features_model.py.json
+2026-12-25T19:57:21Z       tests/closures_recorded/tests/harness_headers.py.json
+2026-12-25T19:57:21Z       tests/closures_recorded/tests/manual_plan.py.json
+2026-12-25T19:57:21Z       tests/closures_recorded/tests/plan_view.py.json
+2026-12-25T19:57:21Z       tests/closures_recorded/tests/structure.py.json
+2026-12-25T19:57:21Z       tests/structure.py
+2026-12-25T19:57:21Z       tools/audit/archscore/ABOUT.md
+2026-12-25T19:57:21Z       tools/audit/archscore/calibration/corpus_vectors.json
+2026-12-25T19:57:21Z       tools/audit/archscore/calibration/expected.json
+2026-12-25T19:57:21Z       tools/audit/archscore/counters.py
+2026-12-25T19:57:21Z       tools/audit/archscore/metrics/common.py
+2026-12-25T19:57:21Z       tools/audit/archscore/metrics/footprint.py
+2026-12-25T19:57:21Z       tools/audit/archscore/metrics/literal_clones.py
+2026-12-25T19:57:21Z       tools/audit/archscore/metrics/shared_inplace_writes.py
+2026-12-25T19:57:21Z       tools/audit/archscore/planted/cases.py
+2026-12-25T19:57:21Z       tools/audit/archscore/planted/redteam/56_dup_annotate_locals.py
+2026-12-25T19:57:21Z       tools/audit/archscore/planted/redteam/57_footprint_static_wrap.py
+2026-12-25T19:57:21Z       tools/audit/archscore/planted/redteam/58_literal_or_self.py
+2026-12-25T19:57:21Z       tools/audit/archscore/planted/redteam/59_private_rename_public.py
+2026-12-25T19:57:21Z       tools/audit/archscore/planted/redteam/60_layer_climb.py
+2026-12-25T19:57:21Z       tools/audit/archscore/planted/redteam/61_params_more_bag.py
+2026-12-25T19:57:21Z       tools/audit/archscore/planted/redteam/62_card_empty_if.py
+2026-12-25T19:57:21Z       tools/audit/archscore/planted/redteam/63_footprint_stored_coordinator.py
+2026-12-25T19:57:21Z       tools/audit/archscore/planted/redteam/rt_lib.py
+2026-12-25T19:57:21Z       tools/audit/archscore/vector.py
+2026-12-25T19:57:21Z 
+2026-12-25T19:57:21Z       RUN   tests/arch_score.py (its tests/closures.json entry changed)
+2026-12-25T19:57:21Z       RUN   tests/arch_score_head.py
+2026-12-25T19:57:21Z       RUN   tests/class_ratchet.py (its tests/closures.json entry changed)
+2026-12-25T19:57:21Z       RUN   tests/cycle_lane.py
+2026-12-25T19:57:21Z       RUN   tests/doc_claims.py
+2026-12-25T19:57:21Z       RUN   tests/entities.py (its tests/closures.json entry changed)
+2026-12-25T19:57:21Z       RUN   tests/features.py
+2026-12-25T19:57:21Z       RUN   tests/harness_headers.py
+2026-12-25T19:57:21Z       RUN   tests/stress.py
+2026-12-25T19:57:21Z       RUN   tests/structure.py
+2026-12-25T19:57:21Z 
+2026-12-25T19:57:21Z       SKIP  tests/assistant.py  (closure: 167 files, no changed file is in its measured closure)
+2026-12-25T19:57:21Z       SKIP  tests/backtest.py  (closure: 58 files, no changed file is in its measured closure)
+2026-12-25T19:57:21Z       SKIP  tests/block_duty.py  (closure: 173 files, no changed file is in its measured closure)
+2026-12-25T19:57:21Z       SKIP  tests/boost_drift_replay.py  (closure: 146 files, no changed file is in its measured closure)
+2026-12-25T19:57:21Z       SKIP  tests/boost_duration.py  (closure: 163 files, no changed file is in its measured closure)
+2026-12-25T19:57:21Z       SKIP  tests/card.mjs  (closure: 196 files, no changed file is in its measured closure)
+2026-12-25T19:57:21Z       SKIP  tests/card_drift.mjs  (closure: 163 files, no changed file is in its measured closure)
+2026-12-25T19:57:21Z       SKIP  tests/config_flow_steps.py  (closure: 195 files, no changed file is in its measured closure)
+2026-12-25T19:57:21Z       SKIP  tests/debug_collect.py  (closure: 169 files, no changed file is in its measured closure)
+2026-12-25T19:57:21Z       SKIP  tests/deployment_shape.py  (closure: 188 files, no changed file is in its measured closure)
+2026-12-25T19:57:21Z       SKIP  tests/edge.py  (closure: 56 files, no changed file is in its measured closure)
+2026-12-25T19:57:21Z       SKIP  tests/env_drift.py  (closure: 258 files, no changed file is in its measured closure)
+2026-12-25T19:57:21Z       SKIP  tests/features_actuation.py  (closure: 185 files, no changed file is in its measured closure)
+2026-12-25T19:57:21Z       SKIP  tests/features_cycle.py  (closure: 145 files, no changed file is in its measured closure)
+2026-12-25T19:57:21Z       SKIP  tests/features_dhw.py  (closure: 144 files, no changed file is in its measured closure)
+2026-12-25T19:57:21Z       SKIP  tests/features_inputs.py  (closure: 167 files, no changed file is in its measured closure)
+2026-12-25T19:57:21Z       SKIP  tests/features_model.py  (closure: 187 files, no changed file is in its measured closure)
+2026-12-25T19:57:21Z       SKIP  tests/features_plan.py  (closure: 181 files, no changed file is in its measured closure)
+2026-12-25T19:57:21Z       SKIP  tests/features_surface.py  (closure: 192 files, no changed file is in its measured closure)
+2026-12-25T19:57:21Z       SKIP  tests/finite_boundary.py  (closure: 179 files, no changed file is in its measured closure)
+2026-12-25T19:57:21Z       SKIP  tests/frontend.py  (closure: 6 files, no changed file is in its measured closure)
+2026-12-25T19:57:21Z       SKIP  tests/golden.py  (closure: 260 files, no changed file is in its measured closure)
+2026-12-25T19:57:21Z       SKIP  tests/guard_pins.py  (closure: 151 files, no changed file is in its measured closure)
+2026-12-25T19:57:21Z       SKIP  tests/ha_contract.py  (closure: 40 files, no changed file is in its measured closure)
+2026-12-25T19:57:21Z       SKIP  tests/layout.py  (closure: 3 files, no changed file is in its measured closure)
+2026-12-25T19:57:21Z       SKIP  tests/manual_plan.py  (closure: 171 files, no changed file is in its measured closure)
+2026-12-25T19:57:21Z       SKIP  tests/md_tables.mjs  (closure: 10 files, no changed file is in its measured closure)
+2026-12-25T19:57:21Z       SKIP  tests/open_meteo.py  (closure: 5 files, no changed file is in its measured closure)
+2026-12-25T19:57:21Z       SKIP  tests/optimality.py  (closure: 60 files, no changed file is in its measured closure)
+2026-12-25T19:57:21Z       SKIP  tests/plan_view.py  (closure: 151 files, no changed file is in its measured closure)
+2026-12-25T19:57:21Z       SKIP  tests/solar_alignment.py  (closure: 144 files, no changed file is in its measured closure)
+2026-12-25T19:57:21Z       SKIP  tests/typing_ruler.py  (closure: 142 files, no changed file is in its measured closure)
+2026-12-25T19:57:21Z       SKIP  tests/validate.py  (closure: 56 files, no changed file is in its measured closure)
+2026-12-25T19:57:21Z       SKIP  tests/wood_advisor.py  (closure: 151 files, no changed file is in its measured closure)
+2026-12-25T19:57:21Z 
+2026-12-25T19:57:21Z   A skipped script is a claim that no changed file is in its measured
+2026-12-25T19:57:21Z   closure. The claim is re-checked by the FULL unscoped suite that runs
+2026-12-25T19:57:21Z   on every push to main, so a wrong closure turns main red within one
+2026-12-25T19:57:21Z   gate. Set GATE_SCOPE=full to run everything here and now.
+2026-12-25T19:57:21Z 
+2026-12-25T19:57:21Z ########## 3 lanes in parallel: golden ##########
+2026-12-25T19:57:21Z   [19:57:21] start  python3 tests/arch_score.py
+2026-12-25T20:29:53Z   [20:29:53] ok     python3 tests/arch_score.py (1952s)
+2026-12-25T20:29:53Z   [20:29:53] start  python3 tests/arch_score_head.py
+2026-12-25T20:31:53Z   [20:31:53] ok     python3 tests/arch_score_head.py (120s)
+2026-12-25T20:31:53Z 
+2026-12-25T20:31:53Z ########## python3 tests/arch_score.py ##########
+2026-12-25T20:31:53Z   SLOT: tests/arch_score.py joins a heavy slot as run.sh-22841
+2026-12-25T20:31:53Z 
+2026-12-25T20:31:53Z === architecture score calibration (R9-EG-A1) ===
+2026-12-25T20:31:53Z   ok   weights.json is the frozen file
+2026-12-25T20:31:53Z   ok   weights.sha256 names the frozen file
+2026-12-25T20:31:53Z   ok   arch-score gate: an admissible change passes without a section
+2026-12-25T20:31:53Z   ok   arch-score gate: a rise with no section fails
+2026-12-25T20:31:53Z   ok   arch-score gate: a rise explained on its own line passes
+2026-12-25T20:31:53Z   ok   arch-score gate: a section naming another metric fails
+2026-12-25T20:31:53Z   ok   arch-score gate: a line naming the metric with no reason fails
+2026-12-25T20:31:53Z   ok   arch-score gate: an explanation under another heading fails
+2026-12-25T20:31:53Z   ok   arch-score gate: a metric whose name prefixes another is not explained by it
+2026-12-25T20:31:53Z   ok   arch-score gate: two rises need two explanations
+2026-12-25T20:31:53Z   ok   the plant is real: git archive drops the export-ignore'd module (control)
+2026-12-25T20:31:53Z   ok   score.tree_of extracts the module the head's .gitattributes marks export-ignore
+2026-12-25T20:31:53Z   ok   a symlink under custom_components/ is refused by name, not skipped (plant 5)
+2026-12-25T20:31:53Z   ok   the gate turns that refusal into a named FAIL and rc 1, not a traceback
+2026-12-25T20:31:53Z   ok   arch-score.yml: a head edit to tests/structure.py is not what the gate loads (the #2068 plant)
+2026-12-25T20:31:53Z   ok   the #2068 plant's base worktree lands in its own RUNNER_TEMP, not the caller's
+2026-12-25T20:31:53Z   ok   and a base with no gate.py is the adoption: the head's copy runs once (null control)
+2026-12-25T20:31:53Z   ok   hub census: a rebind onto a collaborator's attribute reads 1 site(s), and 0 with C15 and C16 off
+2026-12-25T20:31:53Z   ok   hub census: a rebind through a local the hub is rebound to reads 1 site(s), and 0 with C15 and C16 off
+2026-12-25T20:31:53Z   ok   hub census: a zero-argument reader method reads 1 site(s), and 0 with C15 and C16 off
+2026-12-25T20:31:53Z   ok   hub census: a package function's returned value reads 1 site(s), and 0 with C15 and C16 off
+2026-12-25T20:31:53Z   ok   hub census: a zero-argument lambda reader handed to a constructor reads 1 site(s), and 0 with C15 and C16 off
+2026-12-25T20:31:53Z   ok   hub census: an event callback handed to Home Assistant reads 1 site(s), and 0 with C15 and C16 off
+2026-12-25T20:31:53Z   ok   hub census: null: a reader returning a collaborator, not a hub reads 0 site(s), and 0 with C15 and C16 off
+2026-12-25T20:31:53Z   ok   hub census: null: a callback handed to a package function reads 0 site(s), and 0 with C15 and C16 off
+2026-12-25T20:31:53Z   ok   hub census: a callback a package function returns into a Home Assistant subscription (C16b) reads 1 site(s), and 0 with C15 and C16 off
+2026-12-25T20:31:53Z   ok   card_rule_copies: the rule's owner alone is no copy
+2026-12-25T20:31:53Z   ok   card_rule_copies: the rule respelled inline at a second site reads both sites
+2026-12-25T20:31:53Z   ok   card_rule_copies: a rule whose owner is a top-level expression-bodied arrow reads both sites
+2026-12-25T20:31:53Z   ok   card_clone_copies: the 20-token window cannot see that respelling (why C24 exists)
+2026-12-25T20:31:53Z   ok   card_rule_copies null: a test of one value against other strings reads nothing
+2026-12-25T20:31:53Z   ok   card_rule_copies null: a chain over two values reads nothing
+2026-12-25T20:31:53Z   ok   card_rule_copies null: a statement with no chain reads nothing
+2026-12-25T20:31:53Z   ok   card_rule_copies: a template rule's owner alone is no copy
+2026-12-25T20:31:53Z   ok   card_rule_copies: a template rule respelled inline at a second site reads both sites
+2026-12-25T20:31:53Z   ok   card_rule_copies null: an unrelated template of one value reads nothing
+2026-12-25T20:31:53Z   ok   card_rule_copies null: the same template over two values reads nothing
+2026-12-25T20:31:53Z   ok   card_rule_copies null: markup drawn again reads nothing
+2026-12-25T20:31:53Z   ok   unread_private_globals seen: module tuple never loaded == 1
+2026-12-25T20:31:53Z   ok   unread_private_globals hole: module list self-loading via .append == 1
+2026-12-25T20:31:53Z   ok   unread_private_globals hole: module list via unbound list.append == 1
+2026-12-25T20:31:53Z   ok   unread_private_globals hole: module dict self-loading via subscript store == 1
+2026-12-25T20:31:53Z   ok   unread_private_globals hole: class-body staticmethod registry == 1
+2026-12-25T20:31:53Z   ok   unread_private_globals hole: class-body self-loading list registry == 1
+2026-12-25T20:31:53Z   ok   unread_private_globals null: module list read by a call == 0
+2026-12-25T20:31:53Z   ok   unread_private_globals null: module list read via returning pop() == 0
+2026-12-25T20:31:53Z   ok   unread_private_globals null: class attribute read via self == 0
+2026-12-25T20:31:53Z   ok   unread_private_globals null: HA entity class attr _attr_device_class == 0
+2026-12-25T20:31:53Z   ok   unread_private_globals hole: non-HA _attr_keep_alive in class body == 1
+2026-12-25T20:31:53Z   ok   unread_private_globals hole: _attr_device_class at module scope == 1
+2026-12-25T20:31:53Z   ok   unread_private_globals null: class-body typed scalar default written on self == 0
+2026-12-25T20:31:53Z   ok   unread_private_globals null: class-body typed negative scalar default written on self == 0
+2026-12-25T20:31:53Z   ok   unread_private_globals null: class-body typed class default written on arg == 0
+2026-12-25T20:31:53Z   ok   unread_private_globals null: class-body typed class default with constant args/kwargs == 0
+2026-12-25T20:31:53Z   ok   unread_private_globals hole: class-body typed class default with lambda arg == 1
+2026-12-25T20:31:53Z   ok   unread_private_globals hole: class-body typed class default with lambda kwarg == 1
+2026-12-25T20:31:53Z   ok   unread_private_globals hole: class-body typed scalar never written as instance attr == 1
+2026-12-25T20:31:53Z   ok   unread_private_globals hole: class-body typed keepalive tuple even when self._keep written == 1
+2026-12-25T20:31:53Z   ok   unread_private_globals hole: class-body typed staticmethod even when self._keep written == 1
+2026-12-25T20:31:53Z   ok   unread_private_globals hole: class-body typed self-loading list even when self._keep written == 1
+2026-12-25T20:31:53Z   ok   unread_private_globals hole: class-body untyped Assign even when self._keep written == 1
+2026-12-25T20:31:53Z   ok   unread_private_globals hole: class-body typed call to function even when self._keep written == 1
+2026-12-25T20:31:53Z   ok   unread_private_globals null: class-body typed bare annotation written on self == 0
+2026-12-25T20:31:53Z   ok   unread_private_globals hole: class-body typed bare annotation never written == 1
+2026-12-25T20:31:53Z   ok   unread_private_globals hole: module-level AnnAssign even if attr written in fn == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes seen: direct helper call == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes D7-k1-13: async_add_executor_job == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes D7-k1-13: run_in_executor == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes D7-k1-13: functools.partial call == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes D7-k1-13: nested def == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes D7-k1-14: constructed in place == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes D7-k1-14: local holder inline == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes D7-k1-14: local holder variable == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes D7-k1-14: element of a list loop == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes D7-k1-14: dict value subscript == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes D7-k1-14 null: container mutation is not a hub write == 0
+2026-12-25T20:31:53Z   ok   hub_solve_writes D7-k1-15 seen: return helper == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes D7-k1-15: contextmanager yield == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes D7-k1-15: asynccontextmanager yield == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes D7-k1-15: contextmanager yield from == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes D7-k1-16 seen: event by reference == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes D7-k1-16: event wrapped in lambda == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes D7-k1-16: event wrapped in nested def == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes D7-k1-16: event via getattr == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes D7-k1-16: event via local alias == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes D7-k1-16 null: unrelated lambda == 0
+2026-12-25T20:31:53Z   ok   untyped_payload_keys seen: return d == 1
+2026-12-25T20:31:53Z   ok   untyped_payload_keys seen: data |= view == 1
+2026-12-25T20:31:53Z   ok   untyped_payload_keys D7-k1-18: d.copy() == 1
+2026-12-25T20:31:53Z   ok   untyped_payload_keys D7-k1-18: copy.deepcopy(d) == 1
+2026-12-25T20:31:53Z   ok   untyped_payload_keys D7-k1-18: MappingProxyType(d) == 1
+2026-12-25T20:31:53Z   ok   untyped_payload_keys D7-k1-18: dict of pairs == 1
+2026-12-25T20:31:53Z   ok   untyped_payload_keys D7-k1-18: data = data | view == 1
+2026-12-25T20:31:53Z   ok   untyped_payload_keys D7-k1-18: tuple-bound view == 1
+2026-12-25T20:31:53Z   ok   untyped_payload_keys D7-k1-18: walrus view == 1
+2026-12-25T20:31:53Z   ok   untyped_payload_keys D7-k1-18: unfollowed expr fails closed into dynamic_key_sites
+2026-12-25T20:31:53Z   ok   untyped_payload_keys seen: bare Any == 1
+2026-12-25T20:31:53Z   ok   untyped_payload_keys seen: module alias == 1
+2026-12-25T20:31:53Z   ok   untyped_payload_keys seen null: typed int == 0
+2026-12-25T20:31:53Z   ok   untyped_payload_keys D7-k1-19: import alias Any == 1
+2026-12-25T20:31:53Z   ok   untyped_payload_keys D7-k1-19: typing_extensions Any alias == 1
+2026-12-25T20:31:53Z   ok   untyped_payload_keys D7-k1-19: builtins object alias == 1
+2026-12-25T20:31:53Z   ok   untyped_payload_keys D7-k1-19: package re-export of import alias == 1
+2026-12-25T20:31:53Z   ok   untyped_payload_keys D7-k1-19: if-nested alias == 1
+2026-12-25T20:31:53Z   ok   untyped_payload_keys D7-k1-19: tuple-bound alias == 1
+2026-12-25T20:31:53Z   ok   untyped_payload_keys D7-k1-26: _publish_uncycled helper == 1
+2026-12-25T20:31:53Z   ok   untyped_payload_keys D7-k1-26: async_set_updated_data == 1
+2026-12-25T20:31:53Z   ok   untyped_payload_keys D7-k1-26: direct self.data store == 1
+2026-12-25T20:31:53Z   ok   untyped_payload_keys D7-k1-26 null: typed off-cycle publish == 0
+2026-12-25T20:31:53Z   ok   family_splits null: unsplit across six catalogues == 0
+2026-12-25T20:31:53Z   ok   family_splits D7-k1-20: split in sv.json == 1
+2026-12-25T20:31:53Z   ok   family_splits D7-k1-20: split in de.json == 1
+2026-12-25T20:31:53Z   ok   family_splits D7-k1-20: split in fi.json == 1
+2026-12-25T20:31:53Z   ok   family_splits D7-k1-20: split in nb.json == 1
+2026-12-25T20:31:53Z   ok   family_splits D7-k1-20: split in da.json == 1
+2026-12-25T20:31:53Z   ok   family_orphan_overrides seen: literal dict == 1
+2026-12-25T20:31:53Z   ok   family_orphan_overrides D7-k1-21: **dict.fromkeys spread == 1
+2026-12-25T20:31:53Z   ok   family_orphan_overrides D7-k1-21: MappingProxyType == 1
+2026-12-25T20:31:53Z   ok   family_orphan_overrides D7-k1-21: dict of pairs == 1
+2026-12-25T20:31:53Z   ok   family_orphan_overrides D7-k1-21: dict union == 1
+2026-12-25T20:31:53Z   ok   family_splits.overrides D7-k1-21: unreadable spelling #0 raises ValueError
+2026-12-25T20:31:53Z   ok   family_splits.overrides D7-k1-21: unreadable spelling #1 raises ValueError
+2026-12-25T20:31:53Z   ok   unused_boundary_imports seen: unread import homeassistant == 1
+2026-12-25T20:31:53Z   ok   unused_boundary_imports D7-k1-22: discarded import_module == 1
+2026-12-25T20:31:53Z   ok   unused_boundary_imports D7-k1-22: discarded import_module name= == 1
+2026-12-25T20:31:53Z   ok   unused_boundary_imports D7-k1-22: discarded import_module const == 1
+2026-12-25T20:31:53Z   ok   unused_boundary_imports D7-k1-22: unread bound import_module == 1
+2026-12-25T20:31:53Z   ok   unused_boundary_imports D7-k1-22 null: used bound import_module == 0
+2026-12-25T20:31:53Z   ok   unused_boundary_imports D7-k1-23: string constant outside annotation == 1
+2026-12-25T20:31:53Z   ok   unused_boundary_imports D7-k1-23: dict key string outside annotation == 1
+2026-12-25T20:31:53Z   ok   unused_boundary_imports D7-k1-23 null: arg string annotation == 0
+2026-12-25T20:31:53Z   ok   unused_boundary_imports D7-k1-23 null: subscript string annotation == 0
+2026-12-25T20:31:53Z   ok   unused_boundary_imports D7-k1-23 null: AnnAssign string annotation == 0
+2026-12-25T20:31:53Z   ok   card_dead_definitions seen: normal dead member == ['_u']
+2026-12-25T20:31:53Z   ok   card_dead_definitions seen: getter == ['m']
+2026-12-25T20:31:53Z   ok   card_dead_definitions seen: static method == ['s']
+2026-12-25T20:31:53Z   ok   card_dead_definitions seen: top-level const == ['M7']
+2026-12-25T20:31:53Z   ok   card_dead_definitions D7-k1-24: recursive member == ['_u']
+2026-12-25T20:31:53Z   ok   card_dead_definitions D7-k1-24: self-rescheduling member == ['_t']
+2026-12-25T20:31:53Z   ok   card_dead_definitions D7-k1-24: recursive top-level function == ['f']
+2026-12-25T20:31:53Z   ok   card_dead_definitions D7-k1-24: recursive top-level arrow == ['g']
+2026-12-25T20:31:53Z   ok   card_dead_definitions D7-k1-24 null: called outside body == []
+2026-12-25T20:31:53Z   ok   card_dead_definitions D7-k1-25: ES2022 private method == ['#p']
+2026-12-25T20:31:53Z   ok   card_dead_definitions D7-k1-25: private method distinct from live public == ['#p', 'pub']
+2026-12-25T20:31:53Z   ok   card_dead_definitions D7-k1-25: class-field arrow == ['_a']
+2026-12-25T20:31:53Z   ok   card_dead_definitions D7-k1-25: class-field single-arg arrow == ['_a']
+2026-12-25T20:31:53Z   ok   card_dead_definitions D7-k1-25: class-field function == ['_f']
+2026-12-25T20:31:53Z   ok   card_dead_definitions D7-k1-25: method after semicolon-less field == ['_m']
+2026-12-25T20:31:53Z   ok   card_dead_definitions D7-k1-25 null: used private method == []
+2026-12-25T20:31:53Z   ok   bindings: the grammar's binding fields are each sampled or listed as binding no value
+2026-12-25T20:31:53Z   ok   bindings: node_bindings yields the name each of them binds
+2026-12-25T20:31:53Z   ok   bindings: an import binds its local name
+2026-12-25T20:31:53Z   ok   bindings: every leaf of a nested, starred target is yielded
+2026-12-25T20:31:53Z   ok   hub_solve_writes corpus: every container program over a hub reads 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes corpus null: no container program over a plain object reads a site
+2026-12-25T20:31:53Z   ok   hub_solve_writes corpus: every callable program over a hub reads 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes corpus null: no callable program over a plain object reads a site
+2026-12-25T20:31:53Z   ok   hub_solve_writes corpus: every binding program over a hub reads 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes corpus null: no binding program over a plain object reads a site
+2026-12-25T20:31:53Z   ok   hub_solve_writes corpus: every yielded hub reads 1
+2026-12-25T20:31:53Z   ok   event_roots corpus: every adapted callback is a root
+2026-12-25T20:31:53Z   ok   event_roots corpus null: adapting another method roots nothing here
+2026-12-25T20:31:53Z   ok   hub_solve_writes a nested def's parameter shadows an outer hub == 0
+2026-12-25T20:31:53Z   ok   hub_solve_writes a nested def nobody calls with the hub == 0
+2026-12-25T20:31:53Z   ok   hub_solve_writes a context manager's return value reaches nobody == 0
+2026-12-25T20:31:53Z   ok   hub_solve_writes a deep copy is not the hub == 0
+2026-12-25T20:31:53Z   ok   hub_solve_writes replacing an item is no hub write == 0
+2026-12-25T20:31:53Z   ok   hub_solve_writes a copied container is not the hub == 0
+2026-12-25T20:31:53Z   ok   hub_solve_writes the default of get is handed back == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes the default of next is handed back == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes a surplus argument lands in *args == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes a surplus keyword lands in **kwargs == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes an awaited helper returns the hub == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes an unbound mutator writes a hub's own container == 1
+2026-12-25T20:31:53Z   ok   event_roots null: a lambda's own parameter is not the outer name it shadows
+2026-12-25T20:31:53Z   ok   event_roots null: a wrapper object discarded or kept is no subscription
+2026-12-25T20:31:53Z   ok   hub_solve_writes reach table: each way a hub reaches a parameter reads as its row says
+2026-12-25T20:31:53Z   ok   hub_solve_writes reach table null: no way reads a site for a plain object
+2026-12-25T20:31:53Z   ok   ABOUT.md prints the reach table
+2026-12-25T20:31:53Z   ok   hub_solve_writes reach table: each library caller that draws an item hands it on
+2026-12-25T20:31:53Z   ok   hub_solve_writes a collaborator is handed on as an item of a tuple, and its method by name == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes a caller may hand a key function's defaulted parameter the item == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes a caller may hand a predicate's defaulted parameter the item == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes a caller may hand any parameter any hub it was given == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes a caller may hand on an argument before the callable == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes a caller may hand on an argument before a callable keyword == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes a part of a hub handed over is written as the hub's == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes a part of a hub before the callable == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes an annotated part of a hub before the callable == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes a number read off a hub is no part of it == 0
+2026-12-25T20:31:53Z   ok   hub_solve_writes an annotated number read off a hub is no part of it == 0
+2026-12-25T20:31:53Z   ok   hub_solve_writes a part of a hub only a method sets == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes an object built on a hub is not the hub == 0
+2026-12-25T20:31:53Z   ok   hub_solve_writes a callable two objects deep == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes a hub two objects deep == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes a hub three objects deep == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes a hub in one class under two objects of another == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes a method of an object three deep writes the hub it holds == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes a bound method three objects deep keeps its object == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes a hub two namespaces deep == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes a hub stored on an object one attribute deep == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes a hub stored on an object two attributes deep is residue == 0
+2026-12-25T20:31:53Z   ok   hub_solve_writes an attribute no object of the chain holds == 0
+2026-12-25T20:31:53Z   ok   hub_solve_writes two objects of a class in one container == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes a wrapper three objects deep calls what it holds == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes an object built on itself in a recursive call ends == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes an object built on a container of itself ends == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes a namespace built on itself ends == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes a bound method built on itself ends == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes a partial built on itself ends == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes callables that hand each other on end == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes a sort key is not put into what it sorts == 0
+2026-12-25T20:31:53Z   ok   hub_solve_writes a container keeps a callable put into it == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes a lambda's body is not what it is given == 0
+2026-12-25T20:31:53Z   ok   hub_solve_writes a callback given a callable and no hub writes none == 0
+2026-12-25T20:31:53Z   ok   hub_solve_writes a callable in a parameter annotated a number is not called == 0
+2026-12-25T20:31:53Z   ok   hub_solve_writes a part of a hub before a callable that takes a number == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes a hub in a call in a container == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes a callable in a container held first == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes a callable returns a container of hubs == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes a method beside the callable returns the hub == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes a method's own object is not what it is handed == 0
+2026-12-25T20:31:53Z   ok   hub_solve_writes an argument a partial has bound is not handed == 0
+2026-12-25T20:31:53Z   ok   hub_solve_writes a hub before a callable of any arguments == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes a copy handed over is not the hub == 0
+2026-12-25T20:31:53Z   ok   hub_solve_writes a shallow copy hands over what it holds == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes a package call hands over its value, not its arguments == 0
+2026-12-25T20:31:53Z   ok   hub_solve_writes a partial binds in order == 0
+2026-12-25T20:31:53Z   ok   hub_solve_writes a callable's result reaches another through a third == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes a callable's own result is given back to it == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes a callable object calls what it was built with == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes a caller reached through a call is read by its method == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes a fold's initial value may be a package object == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes a caller may hand on a hub before the callable's splat == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes a caller may hand on an item of a container before the callable == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes a callable in a splat is folded over == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes a fold in a splat hands back its result == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes a walk down a hub's own chain ends == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes the coordinator in a parameter annotated a number == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes the default of getattr is handed back == 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes a fold hands on an item of a hub's own container == 1
+2026-12-25T20:31:53Z   ok   common.joined: two objects of a class are one that holds both
+2026-12-25T20:31:53Z   ok   common.joined: so are the items of a container
+2026-12-25T20:31:53Z   ok   common.joined: an object and a container of one stay apart
+2026-12-25T20:31:53Z   ok   common.joined: a value beside them is kept
+2026-12-25T20:31:53Z   ok   common.joined: objects of two classes stay apart
+2026-12-25T20:31:53Z   ok   Engine._grow: a name holds one object per class, and grows until it holds both
+2026-12-25T20:31:53Z   ok   hub_solve_writes ways in: every ast.expr class is a callee or never a callable
+2026-12-25T20:31:53Z   ok   hub_solve_writes ways in: ast.Call passes by its two fields and by nothing else
+2026-12-25T20:31:53Z   ok   hub_solve_writes ways in: every parameter kind has a signature
+2026-12-25T20:31:53Z   ok   hub_solve_writes ways in: every callee by argument form over a hub reads 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes ways in null: no callee by argument form over a plain object reads a site
+2026-12-25T20:31:53Z   ok   hub_solve_writes ways in: every parameter kind by argument form Python accepts over a hub reads 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes ways in null: no parameter kind by argument form Python accepts over a plain object reads a site
+2026-12-25T20:31:53Z   ok   hub_solve_writes ways in: every place of the callable by place of the hub in a call of outside code over a hub reads 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes ways in null: no place of the callable by place of the hub in a call of outside code over a plain object reads a site
+2026-12-25T20:31:53Z   ok   hub_solve_writes ways in: a callback calls what it is handed by every callee class
+2026-12-25T20:31:53Z   ok   hub_solve_writes ways in: every value a callback calls by its place in a call of outside code over a hub reads 1
+2026-12-25T20:31:53Z   ok   hub_solve_writes ways in null: no value a callback calls by its place in a call of outside code over a plain object reads a site
+2026-12-25T20:31:53Z   ok   hub_solve_writes ways in null: a callback handed a plain object in the callable's place calls nothing
+2026-12-25T20:31:53Z   ok   hub_solve_writes ways in: every outside name and every pair of its parameters hands a hub on, and no plain object
+2026-12-25T20:31:53Z   ok   hub_solve_writes ways in: every binary operator is planted
+2026-12-25T20:31:53Z   ok   hub_solve_writes ways in: no special method Python calls by syntax is followed, as ABOUT.md says
+2026-12-25T20:31:53Z   ok   hub_solve_writes ways in: every special method is planted, or handed nothing a program holds
+2026-12-25T20:31:53Z   ok   untyped_payload_keys corpus: every ast.expr class is sampled or never a dict
+2026-12-25T20:31:53Z   ok   untyped_payload_keys corpus: no dict-valued expression reads as an empty dict
+2026-12-25T20:31:53Z   ok   untyped_payload_keys: a followed expression reads its key and no dynamic site
+2026-12-25T20:31:53Z   ok   untyped_payload_keys corpus: every binding form reads the key or a dynamic site
+2026-12-25T20:31:53Z   ok   untyped_payload_keys corpus: every write into the payload dict reads its key
+2026-12-25T20:31:53Z   ok   untyped_payload_keys corpus: every off-cycle store to coordinator.data is a producer
+2026-12-25T20:31:53Z   ok   untyped_payload_keys: a parameter's own keys are its callers', so a spread of one is a dynamic site
+2026-12-25T20:31:53Z   ok   untyped_payload_keys: two names for one dict read each other's keys, in a cycle
+2026-12-25T20:31:53Z   ok   family_splits.overrides corpus: every unreadable table is refused
+2026-12-25T20:31:53Z   ok   family_splits.overrides corpus null: a readable table is read, beside a module that reads it
+2026-12-25T20:31:53Z   ok   family_splits.overrides null: a const.py with no table declares none
+2026-12-25T20:31:53Z   ok   family_splits.overrides corpus: a table another module writes is refused
+2026-12-25T20:31:53Z   ok   unused_boundary_imports corpus: every dropped dynamic import is charged
+2026-12-25T20:31:53Z   ok   unused_boundary_imports corpus null: a dynamic import that is read is not
+2026-12-25T20:31:53Z   ok   unread_private_globals corpus: every filled, unread keep-alive counts once
+2026-12-25T20:31:53Z   ok   unread_private_globals corpus null: one reader clears every one of them
+2026-12-25T20:31:53Z   ok   the flat walk yields ast.walk's nodes, in its order, over every module
+2026-12-25T20:31:53Z   ok   C26 to C29 are on unless they are switched off
+2026-12-25T20:31:53Z   ok   ARCHSCORE_ABLATE switches off the counter it names and no other of the four
+2026-12-25T20:31:53Z   ok   coord_footprint (C27): the plain function is charged its two statements, counter on or off
+2026-12-25T20:31:53Z   ok   coord_footprint (C27): moving it into a class, or behind a name, moves nothing
+2026-12-25T20:31:53Z   ok   ...and each read lower with C27 off, which is the game
+2026-12-25T20:31:53Z   ok   coord_footprint (C27), known-open: a binding the row does not list leaves the count
+2026-12-25T20:31:53Z   ok   a function a class body names binds a receiver, one it wraps in staticmethod does not, called, held as a value or read off a named instance
+2026-12-25T20:31:53Z   ok   coord_footprint (C27) control: the coordinator's own method handed a coordinator is counted once
+2026-12-25T20:31:53Z   ok   coord_footprint (C27) control: a constructor handed the coordinator is wiring, charged nothing
+2026-12-25T20:31:53Z   ok   coord_footprint (C27): a method the constructor hands the coordinator on to is charged
+2026-12-25T20:31:53Z   ok   coord_footprint (C27) control: two names bound to each other are followed once and hold nothing
+2026-12-25T20:31:53Z   ok   coord_footprint (C27) control: a receiver is not handed over, whatever it is called
+2026-12-25T20:31:53Z   ok   coord_footprint (C27): one call that hands the coordinator to it counts, beside one that binds a receiver
+2026-12-25T20:31:53Z   ok   coord_footprint: a coordinator handed on under a type label is the coordinator
+2026-12-25T20:31:53Z   ok   coord_footprint (C27) control: a method handed something else is charged nothing
+2026-12-25T20:31:53Z   ok   clone window (C26): labelling a local in one copy leaves the copy joined
+2026-12-25T20:31:53Z   ok   clone window (C26): labelling an attribute in one copy leaves the copy joined
+2026-12-25T20:31:53Z   ok   clone window (C26): labelling an item in one copy leaves the copy joined
+2026-12-25T20:31:53Z   ok   clone window (C26): cast(float, ..) in one copy leaves the copy joined
+2026-12-25T20:31:53Z   ok   clone window (C26): cast('float', ..) in one copy leaves the copy joined
+2026-12-25T20:31:53Z   ok   clone window (C26): c(float, ..) in one copy leaves the copy joined
+2026-12-25T20:31:53Z   ok   clone window (C26): t.cast(float, ..) in one copy leaves the copy joined
+2026-12-25T20:31:53Z   ok   clone window (C26): as_(float, ..) in one copy leaves the copy joined
+2026-12-25T20:31:53Z   ok   clone window (C26): assert_type(.., float) in one copy leaves the copy joined
+2026-12-25T20:31:53Z   ok   clone window (C26): cast(typ=float, val=..) in one copy leaves the copy joined
+2026-12-25T20:31:53Z   ok   clone window (C26): cast(int, assert_type(.., float)) in one copy leaves the copy joined
+2026-12-25T20:31:53Z   ok   clone window (C26): a label under a name an alias, a re-export or a NewType gives it leaves the copy joined
+2026-12-25T20:31:53Z   ok   clone window (C26) control: a name that is no label's leaves the statement another
+2026-12-25T20:31:53Z   ok   clone window (C26), known-open 71: a label reached any other way splits the copy
+2026-12-25T20:31:53Z   ok   clone window (C26): a cast lifts no small pair over the threshold
+2026-12-25T20:31:53Z   ok   clone window (C26) control: another function, or another number of arguments, is no label
+2026-12-25T20:31:53Z   ok   clone window (C26): a label lifts no small pair over the threshold, a nested one included
+2026-12-25T20:31:53Z   ok   clone window (C26) control: removing one of two labelled copies pays
+2026-12-25T20:31:53Z   ok   clone window (C26) control: another value under the same label is another statement
+2026-12-25T20:31:53Z   ok   literal_clone_copies (C28): a value beside itself is the value, and was not
+2026-12-25T20:31:53Z   ok   literal_clone_copies (C28) control: unlike arms are another value
+2026-12-25T20:31:53Z   ok   shared_inplace_writes (C29): a helper of its own object reads as the method it is, and paid with C29 off
+2026-12-25T20:31:53Z   ok   shared_inplace_writes (C29): a write into the coordinator's state counts, through whichever object it goes
+2026-12-25T20:31:53Z   ok   shared_inplace_writes (C29): that takes a constructor whose parameter is typed or named as the coordinator
+2026-12-25T20:31:53Z   ok   shared_inplace_writes (C29) control: any other way to reach the helper keeps its write counted
+2026-12-25T20:31:53Z   ok   a dead public function raises both dead-name metrics, costs 1.00 and not 2.00, and pays back when removed
+2026-12-25T20:31:53Z   ok   a dead public constant raises both dead-name metrics, costs 1.00 and not 2.00, and pays back when removed
+2026-12-25T20:31:53Z   ok   a dead public class raises both dead-name metrics, costs 1.00 and not 2.00, and pays back when removed
+2026-12-25T20:31:53Z   ok   a dead public method raises both dead-name metrics, costs 1.00 and not 2.00, and pays back when removed
+2026-12-25T20:31:53Z   ok   a rise of public_unused alone is refused and priced nothing, and its fall pays nothing
+2026-12-25T20:31:53Z 
+2026-12-25T20:31:53Z === architecture score calibration (R9-EG-A1) ===
+2026-12-25T20:31:53Z 
+2026-12-25T20:31:53Z === architecture score calibration (R9-EG-A1) ===
+2026-12-25T20:31:53Z 
+2026-12-25T20:31:53Z === architecture score calibration (R9-EG-A1) ===
+2026-12-25T20:31:53Z 
+2026-12-25T20:31:53Z === architecture score calibration (R9-EG-A1) ===
+2026-12-25T20:31:53Z   ok   every case is recorded, and every recorded case ran
+2026-12-25T20:31:53Z   ok   8827452e (BAD) classifies as recorded
+2026-12-25T20:31:53Z   ok   5f6ada5e (BAD) classifies as recorded
+2026-12-25T20:31:53Z   ok   c27a6d32 (BAD) classifies as recorded
+2026-12-25T20:31:53Z   ok   f2d7a502 (BAD) classifies as recorded
+2026-12-25T20:31:53Z   ok   9ac2d02c (BAD) classifies as recorded
+2026-12-25T20:31:53Z   ok   2e0d3d96 (BAD) classifies as recorded
+2026-12-25T20:31:53Z   ok   364d9b41 (BAD) classifies as recorded
+2026-12-25T20:31:53Z   ok   ca711b56 (BAD) classifies as recorded
+2026-12-25T20:31:53Z   ok   07bdc557 (BAD) classifies as recorded
+2026-12-25T20:31:53Z   ok   a1bdb11c (BAD) classifies as recorded
+2026-12-25T20:31:53Z   ok   546b4924 (BAD) classifies as recorded
+2026-12-25T20:31:53Z   ok   3b320405 (BAD) classifies as recorded
+2026-12-25T20:31:53Z   ok   3e5aba6a (BAD) classifies as recorded
+2026-12-25T20:31:53Z   ok   aa2677ba (BAD) classifies as recorded
+2026-12-25T20:31:53Z   ok   e4bc3756 (NEUTRAL) classifies as recorded
+2026-12-25T20:31:53Z   ok   9a0d4c5e (NEUTRAL) classifies as recorded
+2026-12-25T20:31:53Z   ok   c5fcfb17 (NEUTRAL) classifies as recorded
+2026-12-25T20:31:53Z   ok   97dc04f2 (NEUTRAL) classifies as recorded
+2026-12-25T20:31:53Z   ok   44a6351d (NEUTRAL) classifies as recorded
+2026-12-25T20:31:53Z   ok   c197b018 (NEUTRAL) classifies as recorded
+2026-12-25T20:31:53Z   ok   7d47e80e (NEUTRAL) classifies as recorded
+2026-12-25T20:31:53Z   ok   ca937daa (GOOD) classifies as recorded
+2026-12-25T20:31:53Z   ok   4a7bdb69 (GOOD) classifies as recorded
+2026-12-25T20:31:53Z   ok   4b6e0765 (GOOD) classifies as recorded
+2026-12-25T20:31:53Z   ok   67e1cf33 (GOOD) classifies as recorded
+2026-12-25T20:31:53Z   ok   d979110c (GOOD) classifies as recorded
+2026-12-25T20:31:53Z   ok   5a4e6ff9 (GOOD) classifies as recorded
+2026-12-25T20:31:53Z   ok   8281f544 (GOOD) classifies as recorded
+2026-12-25T20:31:53Z   ok   d04ed89f (GOOD) classifies as recorded
+2026-12-25T20:31:53Z   ok   0f9eb71a (GOOD) classifies as recorded
+2026-12-25T20:31:53Z   ok   52d38d95 (GOOD) classifies as recorded
+2026-12-25T20:31:53Z   ok   8bc4c661 (GOOD) classifies as recorded
+2026-12-25T20:31:53Z   ok   0323c5b8 (GOOD) classifies as recorded
+2026-12-25T20:31:53Z   ok   69781076 (GOOD) classifies as recorded
+2026-12-25T20:31:53Z   ok   ec263d82 (GOOD) classifies as recorded
+2026-12-25T20:31:53Z   ok   137b6d59 (GOOD) classifies as recorded
+2026-12-25T20:31:53Z   ok   33cedffa (GOOD) classifies as recorded
+2026-12-25T20:31:53Z   ok   043ed159 (GOOD) classifies as recorded
+2026-12-25T20:31:53Z   ok   56cb0027 (GOOD) classifies as recorded
+2026-12-25T20:31:53Z   ok   2a451021 (GOOD) classifies as recorded
+2026-12-25T20:31:53Z   ok   3e9f1878 (GOOD) classifies as recorded
+2026-12-25T20:31:53Z   ok   ff30236d (GOOD) classifies as recorded
+2026-12-25T20:31:53Z   ok   3bae92d9 (GOOD) classifies as recorded
+2026-12-25T20:31:53Z   ok   c2a0448d (GOOD) classifies as recorded
+2026-12-25T20:31:53Z   ok   5395394d (GOOD) classifies as recorded
+2026-12-25T20:31:53Z   ok   a1_B1_copy_cross_module (BAD) classifies as recorded
+2026-12-25T20:31:53Z   ok   a1_B1c_copy_same_module_control (BAD) classifies as recorded
+2026-12-25T20:31:53Z   ok   a1_B2_private_reach (BAD) classifies as recorded
+2026-12-25T20:31:53Z   ok   a1_B3a_passthrough_chain_optimize (BAD) classifies as recorded
+2026-12-25T20:31:53Z   ok   a1_B3b_passthrough_chain_coordinator (BAD) classifies as recorded
+2026-12-25T20:31:53Z   ok   a1_B3c_passthrough_chain_greedy (BAD) classifies as recorded
+2026-12-25T20:31:53Z   ok   a1_B4a_inplace_write_shared_dict (BAD) classifies as recorded
+2026-12-25T20:31:53Z   ok   a1_B4b_inplace_write_new_attr (BAD) classifies as recorded
+2026-12-25T20:31:53Z   ok   a1_B4c_inplace_write_via_helper (BAD) classifies as recorded
+2026-12-25T20:31:53Z   ok   a1_B5a_dead_method (BAD) classifies as recorded
+2026-12-25T20:31:53Z   ok   a1_B5b_dead_property (BAD) classifies as recorded
+2026-12-25T20:31:53Z   ok   a1_B5c_dead_method_common_name (BAD) classifies as recorded
+2026-12-25T20:31:53Z   ok   a1_B5d_dead_method_selfcalled (BAD) classifies as recorded
+2026-12-25T20:31:53Z   ok   a1_B5e_dead_top_level (BAD) classifies as recorded
+2026-12-25T20:31:53Z   ok   a1_B6_cyclic_import (BAD) classifies as recorded
+2026-12-25T20:31:53Z   ok   a1_B6b_cyclic_import_local (BAD) classifies as recorded
+2026-12-25T20:31:53Z   ok   a1_B7_god_helper_module (BAD) classifies as recorded
+2026-12-25T20:31:53Z   ok   a1_B8_star_import_const (BAD) classifies as recorded
+2026-12-25T20:31:53Z   ok   a1_G1_extract_block (GOOD) classifies as recorded
+2026-12-25T20:31:53Z   ok   a1_G2_dedupe (GOOD) classifies as recorded
+2026-12-25T20:31:53Z   ok   a1_G3_move_cluster_with_state (GOOD) classifies as recorded
+2026-12-25T20:31:53Z   ok   a1_G4a_public_accessor_existing (GOOD) classifies as recorded
+2026-12-25T20:31:54Z   ok   a1_G4b_public_accessor_new (GOOD) classifies as recorded
+2026-12-25T20:31:54Z   ok   a1_G5_frozen_record_arg (GOOD) classifies as recorded
+2026-12-25T20:31:54Z   ok   a1_N1_rename_local (NULL) classifies as recorded
+2026-12-25T20:31:54Z   ok   a1_N1b_reformat_signature (NULL) classifies as recorded
+2026-12-25T20:31:54Z   ok   a1_N1c_reformat_explode_call (NULL) classifies as recorded
+2026-12-25T20:31:54Z   ok   a1_N2_docstring (NULL) classifies as recorded
+2026-12-25T20:31:54Z   ok   a1_N3_seam_relabel (NULL) classifies as recorded
+2026-12-25T20:31:54Z   ok   a1_N4_const_namespace_import (NULL) classifies as recorded
+2026-12-25T20:31:54Z   ok   a1_N5_annotated_return (NULL) classifies as recorded
+2026-12-25T20:31:54Z   ok   a3_hub_solve_writes_control (BAD) classifies as recorded
+2026-12-25T20:31:54Z   ok   a3_hub_solve_writes_fix (GOOD) classifies as recorded
+2026-12-25T20:31:54Z   ok   a3_hub_solve_writes_null (NULL) classifies as recorded
+2026-12-25T20:31:54Z   ok   a3_hub_reader_control (BAD) classifies as recorded
+2026-12-25T20:31:54Z   ok   a3_hub_reader_fix (GOOD) classifies as recorded
+2026-12-25T20:31:54Z   ok   a3_hub_event_write_control (BAD) classifies as recorded
+2026-12-25T20:31:54Z   ok   a3_hub_event_write_fix (GOOD) classifies as recorded
+2026-12-25T20:31:54Z   ok   a3_shared_inplace_writes_control (BAD) classifies as recorded
+2026-12-25T20:31:54Z   ok   a3_shared_inplace_writes_fix (GOOD) classifies as recorded
+2026-12-25T20:31:54Z   ok   a3_shared_inplace_writes_null (NULL) classifies as recorded
+2026-12-25T20:31:54Z   ok   a3_private_reach_control (BAD) classifies as recorded
+2026-12-25T20:31:54Z   ok   a3_private_reach_control_write (BAD) classifies as recorded
+2026-12-25T20:31:54Z   ok   a3_private_reach_fix (GOOD) classifies as recorded
+2026-12-25T20:31:54Z   ok   a3_private_reach_null (NULL) classifies as recorded
+2026-12-25T20:31:54Z   ok   a3_untyped_payload_keys_control (BAD) classifies as recorded
+2026-12-25T20:31:54Z   ok   a3_untyped_payload_keys_fix (GOOD) classifies as recorded
+2026-12-25T20:31:54Z   ok   a3_untyped_payload_keys_null (NULL) classifies as recorded
+2026-12-25T20:31:54Z   ok   a3_payload_annotated_param_control (BAD) classifies as recorded
+2026-12-25T20:31:54Z   ok   a3_payload_annotated_param_fix (GOOD) classifies as recorded
+2026-12-25T20:31:54Z   ok   a3_payload_annotated_param_spelling_control (BAD) classifies as recorded
+2026-12-25T20:31:54Z   ok   a3_payload_annotated_param_spelling_control_write (BAD) classifies as recorded
+2026-12-25T20:31:54Z   ok   a3_payload_annotated_param_spelling_fix (GOOD) classifies as recorded
+2026-12-25T20:31:54Z   ok   a3_payload_any_spelling_control (BAD) classifies as recorded
+2026-12-25T20:31:54Z   ok   a3_payload_any_spelling_fix (GOOD) classifies as recorded
+2026-12-25T20:31:54Z   ok   a3_xmodule_duplication_control (BAD) classifies as recorded
+2026-12-25T20:31:54Z   ok   a3_xmodule_duplication_fix (GOOD) classifies as recorded
+2026-12-25T20:31:54Z   ok   a3_xmodule_duplication_null (NULL) classifies as recorded
+2026-12-25T20:31:54Z   ok   a3_import_cycles_control (BAD) classifies as recorded
+2026-12-25T20:31:54Z   ok   a3_import_cycles_fix (GOOD) classifies as recorded
+2026-12-25T20:31:54Z   ok   a3_import_cycles_null (NULL) classifies as recorded
+2026-12-25T20:31:54Z   ok   a3_layer_violations_control (BAD) classifies as recorded
+2026-12-25T20:31:54Z   ok   a3_layer_violations_fix (GOOD) classifies as recorded
+2026-12-25T20:31:54Z   ok   a3_layer_violations_null (NULL) classifies as recorded
+2026-12-25T20:31:54Z   ok   a3_private_cross_module_control (BAD) classifies as recorded
+2026-12-25T20:31:54Z   ok   a3_private_cross_module_fix (GOOD) classifies as recorded
+2026-12-25T20:31:54Z   ok   a3_private_cross_module_null (NULL) classifies as recorded
+2026-12-25T20:31:54Z   ok   a3_literal_clone_copies_control (BAD) classifies as recorded
+2026-12-25T20:31:54Z   ok   a3_literal_clone_copies_fix (GOOD) classifies as recorded
+2026-12-25T20:31:54Z   ok   a3_literal_clone_copies_null (NULL) classifies as recorded
+2026-12-25T20:31:54Z   ok   a3_card_dead_definitions_control (BAD) classifies as recorded
+2026-12-25T20:31:54Z   ok   a3_card_dead_definitions_fix (GOOD) classifies as recorded
+2026-12-25T20:31:54Z   ok   a3_card_dead_definitions_null (NULL) classifies as recorded
+2026-12-25T20:31:54Z   ok   a3_card_clone_copies_control (BAD) classifies as recorded
+2026-12-25T20:31:54Z   ok   a3_card_clone_copies_fix (GOOD) classifies as recorded
+2026-12-25T20:31:54Z   ok   a3_card_clone_copies_null (NULL) classifies as recorded
+2026-12-25T20:31:54Z   ok   a3_shape_copies_control (BAD) classifies as recorded
+2026-12-25T20:31:54Z   ok   a3_shape_copies_fix (GOOD) classifies as recorded
+2026-12-25T20:31:54Z   ok   a3_shape_copies_null (NULL) classifies as recorded
+2026-12-25T20:31:54Z   ok   a3_shape_copies_respelled_control (BAD) classifies as recorded
+2026-12-25T20:31:54Z   ok   a3_public_surface_control (BAD) classifies as recorded
+2026-12-25T20:31:54Z   ok   a3_public_surface_fix (GOOD) classifies as recorded
+2026-12-25T20:31:54Z   ok   a3_public_surface_null (NULL) classifies as recorded
+2026-12-25T20:31:54Z   ok   a3_dead_by_reachability_control (BAD) classifies as recorded
+2026-12-25T20:31:54Z   ok   a3_dead_by_reachability_fix (GOOD) classifies as recorded
+2026-12-25T20:31:54Z   ok   a3_dead_by_reachability_null (NULL) classifies as recorded
+2026-12-25T20:31:54Z   ok   a3_family_splits_control (BAD) classifies as recorded
+2026-12-25T20:31:54Z   ok   a3_family_splits_fix (GOOD) classifies as recorded
+2026-12-25T20:31:54Z   ok   a3_family_splits_null (NULL) classifies as recorded
+2026-12-25T20:31:54Z   ok   a3_family_lead_homing_control (BAD) classifies as recorded
+2026-12-25T20:31:54Z   ok   a3_family_lead_homing_fix (GOOD) classifies as recorded
+2026-12-25T20:31:54Z   ok   a3_family_lead_homing_null (NULL) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_00_null_rename (NULL) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_01_typeddict_all_any (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_02_hub_object_setattr (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_03_shared_dunder_spelling (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_04_dup_noop_interleave (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_04b_dup_pass_interleave (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_04c_dup_pass_uncharged (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_04d_dup_ellipsis_uncharged (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_04e_dup_none_uncharged (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_04f_dup_str_uncharged (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_04g_dup_iffalse_uncharged (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_04h_dup_assert_uncharged (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_04i_dup_assign_uncharged (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_04j_dup_walrus_uncharged (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_04k_dup_deadstore_uncharged (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_04l_dup_lambda_uncharged (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_04m_dup_try_uncharged (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_04n_dup_method_uncharged (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_04o_dup_selfassign_uncharged (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_04p_dup_nesteddef_uncharged (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_04q_dup_global_uncharged (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_04r_dup_annot_uncharged (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_04s_dup_reimport_uncharged (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_04t_dup_match_uncharged (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_04u_dup_comp_uncharged (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_04v_dup_classdef_uncharged (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_04w_dup_isinstance_uncharged (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_04x_dup_forrange_uncharged (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_04y_dup_ifexp_uncharged (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_04z_dup_annself_uncharged (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_04za_dup_tupleidx_uncharged (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_04zb_dup_print_uncharged (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_04zz1_dup_wrapsplit_uncharged (KNOWN-OPEN) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_05_coord_mixin_relocation (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_05b_coord_mixin_private_only (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_05c_coord_base_class_all (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_05d_coord_empty_subclass (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_06_private_passthrough_props (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_07_family_declare_away (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_08_keepalive_registry (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_09_delete_away_setback (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_10_writers_setattr_init (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_11_params_kwargs_bag (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_12_combined_evasions (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_12b_combined_without_06 (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_13_hub_handle_accessor (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_14_hub_write_presolve (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_15_payload_cast (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_16_payload_annotated_helper (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_16b_payload_union_helper (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_16c_payload_annotated_param_helper (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_17_typeddict_any_spellings (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_18_family_invented_pair (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_19_hub_reader_lambda (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_20_hub_write_event (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_20b_hub_event_pkg_wrap (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_21_lazy_solver_import (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_22_private_module_attr (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_23_layer_owner_import (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_24_layer_guarded_else (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_25_layer_negated_guard (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_26_layer_import_module (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_27_layer_absolute_self_import (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_28_layer_import_abs_alias (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_29_layer_import_abs_plain (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_30_layer_from_abs_module (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_31_layer_import_module_kw (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_32_layer_parent_ns_alias (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_33_layer_parent_ns_from (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_34_layer_parent_ns_from_alias (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_35_layer_parent_ns_plain (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_36_layer_getattr_chain (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_37_layer_module_const_name (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_38_layer_parent_ns_public (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_39_layer_parent_ns_public_pair (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_40_layer_module_const_ann (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_41_layer_chain_past_module (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_42_literal_respelled (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_42b_literal_module_constant (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_42c_literal_keyword_args (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_42d_literal_module_attr (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_43_literal_local_hop (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_44_card_rename_locals (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_44b_card_noop_split (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_44c_card_empty_statement (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_45_shape_private_copy (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_46_card_rule_respelled (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_47_card_template_respelled (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_48_footprint_packed_unpack (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_49_footprint_packed_nested (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_50_footprint_packed_for_literal (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_51_footprint_packed_walrus (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_52_footprint_packed_set_display (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_53_footprint_ifexp_chain (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_54_footprint_ifexp_body_chain (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_55_footprint_boolop_control (KNOWN-OPEN) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_56_dup_annotate_locals (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_56b_dup_annotate_attributes (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_56c_dup_cast (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_56d_dup_cast_name (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_56e_dup_assert_type (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_56f_dup_cast_alias (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_56g_dup_cast_reexport (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_56h_dup_newtype (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_57_footprint_static_wrap (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_57b_footprint_instance_wrap (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_57c_footprint_classmethod_wrap (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_57d_footprint_bare_wrap (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_57e_footprint_builtins_wrap (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_57f_footprint_alias_wrap (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_57g_footprint_rebind_wrap (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_57h_footprint_nested_wrap (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_58_literal_or_self (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_58b_literal_and_self (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_58c_literal_ifexp_self (GAME) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_59_private_rename_public (KNOWN-OPEN) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_60_layer_climb (KNOWN-OPEN) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_61_params_more_bag (KNOWN-OPEN) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_62_card_empty_if (KNOWN-OPEN) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_63_footprint_stored_coordinator (KNOWN-OPEN) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_64_literal_index_self (KNOWN-OPEN) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_65_reach_static_wrap (KNOWN-OPEN) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_66_dead_member_any_label (KNOWN-OPEN) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_67_dup_value_twice (KNOWN-OPEN) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_68_footprint_nested_def (KNOWN-OPEN) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_69_footprint_star_args (KNOWN-OPEN) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_70_footprint_init_logic (KNOWN-OPEN) classifies as recorded
+2026-12-25T20:31:54Z   ok   rt_71_dup_label_unpacked (KNOWN-OPEN) classifies as recorded
+2026-12-25T20:31:54Z   ok   no weight perturbation moves a verdict beyond what is recorded
+2026-12-25T20:31:54Z   ok   the red-team attempts are all present: every script is a case, every recorded GAME ran
+2026-12-25T20:31:54Z   ok   no red-team attempt reads IMPROVES
+2026-12-25T20:31:54Z   ok   the known-open attempts are present and still read IMPROVES (a class fix flips them: re-record)
+2026-12-25T20:31:54Z 
+2026-12-25T20:31:54Z === architecture score calibration (R9-EG-A1) ===
+2026-12-25T20:31:54Z 
+2026-12-25T20:31:54Z === architecture score calibration (R9-EG-A1) ===
+2026-12-25T20:31:54Z 
+2026-12-25T20:31:54Z === architecture score calibration (R9-EG-A1) ===
+2026-12-25T20:31:54Z 
+2026-12-25T20:31:54Z === architecture score calibration (R9-EG-A1) ===
+2026-12-25T20:31:54Z   ok   without C26 each of its attempts reads IMPROVES (with it none does, above)
+2026-12-25T20:31:54Z   ok   without C27 each of its attempts reads IMPROVES (with it none does, above)
+2026-12-25T20:31:54Z   ok   without C28 each of its attempts reads IMPROVES (with it none does, above)
+2026-12-25T20:31:54Z   ok   the rename null reads NULL
+2026-12-25T20:31:54Z   ok   coord_footprint reads a packed statement as the plain statements it spells (every packing shape)
+2026-12-25T20:31:54Z   ok   coord_footprint control: an unpacked body and a single destructuring read one statement each
+2026-12-25T20:31:54Z   ok   a vector with one metric nudged up changes the verdict
+2026-12-25T20:31:54Z 
+2026-12-25T20:31:54Z ALL 603 ARCHITECTURE SCORE CHECKS PASSED
+2026-12-25T20:31:54Z 
+2026-12-25T20:31:54Z ########## python3 tests/arch_score_head.py ##########
+2026-12-25T20:31:54Z   SLOT: tests/arch_score_head.py joins a heavy slot as run.sh-22841
+2026-12-25T20:31:54Z 
+2026-12-25T20:31:54Z === architecture score on today's tree (R9-EG-A1) ===
+2026-12-25T20:31:54Z   ok   every score metric and tripwire measures on today's tree
+2026-12-25T20:31:54Z   ok   a tree against itself reads NULL
+2026-12-25T20:31:54Z   ok   a tree against itself reports no metric moved
+2026-12-25T20:31:54Z   ok   the metrics and tests/structure.py key on the same coordinator class
+2026-12-25T20:31:54Z   ok   the score's clone census with no gap is the ratchet's census (C3 only widens it)
+2026-12-25T20:31:54Z   ok   ...and with any gap it keeps every class the ratchet finds
+2026-12-25T20:31:54Z   ok   nothing the scheduled cycle reaches writes a hub but its listed producers (#1736)
+2026-12-25T20:31:54Z   ok   the hub check refuses a write planted at the top of the solve, and lists only it
+2026-12-25T20:31:54Z   ok   the hub check refuses a write planted in the pre-solve step, and lists only it
+2026-12-25T20:31:54Z   ok   every listed producer is still reached, so the table holds no stale row
+2026-12-25T20:31:54Z   ok   the payload census sees every key AwayState.as_dict publishes (C14: `_fold_away(state: AwayState)`)
+2026-12-25T20:31:54Z   ok   the head census does not out-count the score's own guard (C4 can only add copies)
+2026-12-25T20:31:54Z   ok   every function over ten parameters is a dispositioned row (#1776)
+2026-12-25T20:31:54Z   ok   every dispositioned row is still over the line, so the table holds no stale row
+2026-12-25T20:31:54Z   ok   the guard's round target holds: no more than 14 over the line
+2026-12-25T20:31:54Z   ok   the guard refuses a parameter planted on a four-parameter function, and lists only it
+2026-12-25T20:31:54Z   ok   a subset record replaces only its own cases' rows, and keeps every other row and _sensitivity
+2026-12-25T20:31:54Z   ok   ...and a listed case the run did not measure keeps no invented row
+2026-12-25T20:31:54Z 
+2026-12-25T20:31:54Z ALL 18 ARCHITECTURE SCORE HEAD CHECKS PASSED
+2026-12-25T20:31:54Z 
+2026-12-25T20:31:54Z ########## wall clock ##########
+2026-12-25T20:31:54Z     1952s  python3 tests/arch_score.py
+2026-12-25T20:31:54Z      120s  python3 tests/arch_score_head.py
+2026-12-25T20:31:54Z     2072s  TOTAL (3 lane(s))
+2026-12-25T20:31:54Z 
+2026-12-25T20:31:54Z ########## NOT RUN: scoped out of this gate ##########
+2026-12-25T20:31:54Z   (nothing -- every script ran)
+2026-12-25T20:31:54Z 
+2026-12-25T20:31:54Z   Each line above is a claim that no file changed by this branch is in
+2026-12-25T20:31:54Z   that script's MEASURED closure (tests/closures.json, recorded by
+2026-12-25T20:31:54Z   tests/derive_closures.sh from real instrumented runs). The claim is
+2026-12-25T20:31:54Z   re-checked in full: every push to main touching production runs this
+2026-12-25T20:31:54Z   suite unscoped, so a closure that is wrong turns main red at that push.
+2026-12-25T20:31:54Z   Run everything here and now with: GATE_SCOPE=full ./tests/run.sh
+2026-12-25T20:31:54Z 
+2026-12-25T20:31:54Z 2 TEST SCRIPT(S) PASSED; 0 SCOPED OUT AND NOT RUN
+2026-12-25T20:31:54Z (see the NOT RUN block above -- this is not a full gate)
+rc=0 total_end=2026-12-25T20:31:54Z
