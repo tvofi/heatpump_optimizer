@@ -23,3 +23,4 @@
 1798218547 CKPT selftest step bottleneck-alert rc=0 snapshot 47624c897ff5
 1798218563 CKPT selftest step scorecard rc=0 snapshot 231813932ef0
 1798218577 CKPT selftest step toolchain rc=0 snapshot 938fe8c90a37
+1798218583 CKPT selftest step replay_draws rc=0 snapshot f3a6857b6a8a
