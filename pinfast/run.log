@@ -67,3 +67,4 @@
 01:27:04 KILLED custom_components/heatpump_optimizer/coordinator.py:9041 CMP_BOUND by tests/guard_pins.py (12s): R11-D3-PINS-fabric 0c99189b duty window of 3 intervals observed
 01:27:15 KILLED custom_components/heatpump_optimizer/dhw_planner.py:1421 CLAMP_DROP by tests/guard_pins.py (14s): R11-D3-PINS-solver b1a8d305 negative space demand prices as zero
 01:27:15 KILLED custom_components/heatpump_optimizer/fd_gradient.py:40 GUARD_OFF by tests/guard_pins.py (13s): R11-D3-PINS-solver the cheapest end with its starts priced ships; R11-D3-PINS-solver both solve paths commit every end
+01:27:44 KILLED custom_components/heatpump_optimizer/zone_learning.py:72 GUARD_OFF by tests/guard_pins.py (15s): R11-MUTPIN-coordinator 16fff8db a NaN lower-floor residual is not oversized
