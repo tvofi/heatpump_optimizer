@@ -1,0 +1,441 @@
+<stdin>:23: DeprecationWarning: 'maxsplit' is passed as positional argument
+$ docker run --rm --add-host api.tibber.com:127.0.0.1 -e TZ=Europe/Stockholm -v <host-path> -v <host-path> --entrypoint python3 local-2026.12.3 /opt/hpo/nightly_ha.py --inside --plan-budget 240.0
+$ docker run --rm --add-host api.tibber.com:127.0.0.1 -e TZ=Europe/Stockholm -v <host-path> -v <host-path> --entrypoint python3 local-2026.12.3 /opt/hpo/nightly_ha.py --inside --plan-budget 240.0 --a3e-only
+$ docker run --rm --add-host api.tibber.com:127.0.0.1 -e TZ=Europe/Stockholm -v <host-path> -v <host-path> --cap-add SYS_PTRACE --entrypoint python3 local-2026.12.3 /opt/hpo/nightly_ha.py --inside --plan-budget 240.0 --heartbeat-only
+  ok   run:driver_reported  [1 result markers in the container's output]
+--- inside the container ---
+  ok   shape:package_at_config_path  [/config/custom_components/heatpump_optimizer is not an integration]
+  ok   shape:no_tests_sibling  [a tests/ sibling puts _worker_env on the branch no install takes]
+  ok   shape:inherited_pythonpath_cannot_mask  [inherited PYTHONPATH already resolves custom_components: []]
+  ok   contract:real_provider  [exit 0; features filter naming ai_task is refused exactly where the module cannot be imported
+  ok   walker refuses a NumberSelector built outside _number
+  ok   walker accepts _number and _widen_to_fit
+  ok   walker refuses _number that omits mode
+  ok   walker refuses description={advanced: True}
+  ok   contract:stub_provider  [exit 0; ator.REQUEST_REFRESH_DEFAULT_COOLDOWN
+  ok   walker refuses a NumberSelector built outside _number
+  ok   walker accepts _number and _widen_to_fit
+  ok   walker refuses _number that omits mode
+  ok   walker refuses description={advanced: True}
+  ok   the two reports are one stub run and one real run
+  ok   every member of components.binary_sensor.BinarySensorDeviceClass exists upstream with the same value
+  ok   every member of components.climate.ClimateEntityFeature exists upstream with the same value
+  ok   every member of components.climate.HVACAction exists upstream with the same value
+  ok   every member of components.climate.HVACMode exists upstream with the same value
+  ok   components.diagnostics.REDACTED equals upstream's
+  ok   every entry of components.sensor.DEVICE_CLASS_STATE_CLASSES matches upstream's
+  ok   every member of components.sensor.NON_NUMERIC_DEVICE_CLASSES exists upstream with the same value
+  ok   every member of components.sensor.SensorDeviceClass exists upstream with the same value
+  ok   every member of components.sensor.SensorStateClass exists upstream with the same value
+  ok   every member of config_entries.ConfigEntryState exists upstream with the same value
+  ok   config_entries.SOURCE_RECONFIGURE equals upstream's
+  ok   every member of const.Platform exists upstream with the same value
+  ok   every member of const.units exists upstream with the same value
+  ok   every member of core.SupportsResponse exists upstream with the same value
+  ok   every member of helpers.device_registry.DeviceEntryType exists upstream with the same value
+  ok   every member of helpers.entity.EntityCategory exists upstream with the same value
+  ok   every member of helpers.issue_registry.IssueSeverity exists upstream with the same value
+  ok   every member of helpers.selector.NumberSelectorMode exists upstream with the same value
+  ok   every member of helpers.selector.SelectSelectorMode exists upstream with the same value
+  ok   every member of helpers.selector.TextSelectorType exists upstream with the same value
+  ok   helpers.storage: how a stored document decodes equals upstream's
+  ok   contract:probes_agree  [exit 0; ity component. nightly_ha.py reaches it through the real package to resolve an entity object; no lane here needs one.
+  ok   ha:home_assistant_is_real  [bootstrap returned None]
+  ok   ha:core_running  [core state is RUNNING]
+  ok   entry:loaded  [entry state is ConfigEntryState.LOADED (reason: None)]
+  ok   a6:loaded  [entry loaded after corrupt stores]
+  ok   a6:list  [corrupt payload dropped]
+  ok   a6:string  [corrupt payload dropped]
+  ok   a6:number  [corrupt payload dropped]
+  ok   a12:migrates  [after=7 expected=7]
+  ok   a13:currency  [coordinator='EUR' instance='EUR']
+  ok   entities:registered  [55 enabled entities across ['binary_sensor', 'button', 'climate', 'datetime', 'sensor', 'switch']]
+  ok   entities:coordinator_healthy  [last_update_success is False: every entity is unavailable at once]
+  ..   84 registered, 29 disabled by default, 7 unavailable, 7 of those self-gated
+  ok   entities:none_unavailable_by_coordinator  [0 unavailable without gating themselves: []]
+  ok   a3:roster  [84 registered, 84 in the committed collect() roster; missing=[]; extra=[]]
+  ok   a3:orjson  [0 failed HA json_bytes]
+  ok   a3:finite  [0 non-finite]
+  ok   a3:device_class_state_class  [0 forbidden pair(s)]
+  ok   a10:no_credential  [no demanded token in payload]
+  ok   a10:no_precise_location  [0 coordinate(s) beyond 2 dp]
+  ok   a16:debug_inline  [the download 8063640B against the 8388608B cap; 63357 row(s) inline]
+  ok   a16:debug_capped  [bundle 9338687B against the 8388608B cap; the download 37953B]
+  ok   plan:optimization_result  [no solve completed; solve_failures=0]
+  ok   plan:last_optimization_published  [the payload's last_optimization is the repair notice's em-dash]
+  ok   plan:current_action_published  [current_action={'power': 0.0, 'setpoint': 19.0, 'mode': 'off', 'price': 0.95, 'power_normalized': 0.0, 'heat_pump_on': False, 'displace_value': -3.3, 'space_reason': 'idle_dearer', 'dhw_reason': None, 'why_now': {'t': '2026-12-25T15:45:00+01:00', 'drivers': [{'code': 'price_rank', 'direction': 'idle', 'weight': -100.0}, {'code': 'comfort_floor', 'direction': 'neutral', 'weight': 0.0}, {'code': 'mold_guard', 'direction': 'neutral', 'weight': 0.0}, {'code': 'away', 'direction': 'neutral', 'weight': 0.0}, {'code': 'forecast', 'direction': 'neutral', 'weight': 0.0}]}, 'upper_setpoint': 19.0, 'lower_setpoint': 19.0, 'solar_gain_kw': 0.0, 'stored_kw_th': -2.112858176857344, 'comfort_kw': 5.592105263163227e-05, 'steady_cop': 3.3249999999999997, 'baseline_kw': 0.635446068227792, 'solar_reduction_factor': np.float64(1.0), 'wind_anticipation_factor': 1.0, 'pre_heat_urgency': 0.0}]
+  ok   plan:setpoints_non_empty  [96 setpoints in the plan]
+  ok   plan:no_solve_repair  [solve-route repairs raised: []; everything raised: ['lower_floor_modelled']]
+  ok   a4:bridged  [bridged: last_update_success=True, price_feed_stale raised, 52 entities available]
+  ok   a4:ended_refused  [bridged: last_update_success=True, price_feed_stale raised, 52 entities available]
+  ok   a4:failed  [last_update_success=False]
+  ok   a4:unavailable  [55 unavailable]
+  ok   a4:buttons  [6 button(s) unavailable]
+  ok   a4:no_stale  [52 pre-break value(s) gone]
+  ok   a4:recovered  [recovered 52 after last_update_success=True]
+  ok   a5:pages_ok  [39 step(s) save-or-menu]
+  ok   a5:byte_unchanged  [6102B identical]
+  ok   a5:service_examples  [10 example(s) accepted]
+  ok   a5:service_bounds  [98 bound(s) accepted]
+  ok   a9:reload_loaded  [5 of 5 reload(s) loaded (need 5)]
+  ok   a9:roster_unchanged  [84 id(s) unchanged]
+  ok   a9:no_growth  [ceiling tasks=1 listeners=93 stop=57; max t/l/s=1/93/57]
+  ok   a11:invalid  [service raised]
+  ok   a11:no_entry  [service raised]
+  ok   a11:run_failed  [service raised]
+  ok   a8:already_configured  [duplicate setup aborted as 'already_configured']
+  ok   a8:register_once  [18 registered after two entries; catalog 18; extra=[]; missing=[]]
+  ok   a8:deregister  [18 registered after unload; catalog 18; extra=[]; missing=[]]
+  ok   a3:no_constructor_defaults  [0 constructor default(s) published as available]
+  ..   hb:positive_control| stall >= 255 ms; loop thread:
+  ..   hb:positive_control|   File "/opt/hpo/nightly_ha.py", line 3854, in <module>
+  ..   hb:positive_control|   File "/opt/hpo/nightly_ha.py", line 3850, in main
+  ..   hb:positive_control|   File "/opt/hpo/nightly_ha.py", line 3237, in _run_inside
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 707, in run_until_complete
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 678, in run_forever
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2057, in _run_once
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
+  ..   hb:positive_control|   File "/opt/hpo/nightly_ha.py", line 2138, in _hb_spin
+  ..   hb:positive_control| sampler rc=0:
+  ..   hb:positive_control| Thread 5569
+  ..   hb:positive_control|     _BaseExitStack._create_cb_wrapper.<locals>._exit_wrapper (/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/contextlib.py:482)
+  ..   hb:positive_control|     ExitStack.__exit__ (/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/contextlib.py:604)
+  ..   hb:positive_control|     Popen._close_pipe_fds (/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/subprocess.py:1304)
+  ..   hb:positive_control|     Popen._execute_child (/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/subprocess.py:1935)
+  ..   hb:positive_control|     Popen.__init__ (/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/subprocess.py:1039)
+  ..   hb:positive_control| Thread 5553
+  ..   hb:positive_control| Thread 5554
+  ..   hb:positive_control|     _ChannelShutdownManager._run_safe_shutdown_loop (<host-path>
+  ..   hb:positive_control| Thread 5537
+  ..   hb:positive_control|     _worker (/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:positive_control|     Thread.run (/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:positive_control| Thread 5536
+  ..   hb:positive_control|     EpollSelector.select (/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/selectors.py:452)
+  ..   hb:positive_control|     reply_ready (/config/custom_components/heatpump_optimizer/worker_pipe.py:58)
+  ..   hb:positive_control|     read_reply (/config/custom_components/heatpump_optimizer/worker_pipe.py:151)
+  ..   hb:positive_control|     _run_in_process (/config/custom_components/heatpump_optimizer/coordinator.py:2006)
+  ..   hb:positive_control|     WorkerContext.run (/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:73)
+  ..   hb:positive_control|     _WorkItem.run (/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:86)
+  ..   hb:positive_control|     _worker (/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:119)
+  ..   hb:positive_control|     Thread.run (/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:positive_control| Thread 5535
+  ..   hb:positive_control|     _worker (/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:positive_control|     Thread.run (/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:positive_control| Thread 5534
+  ..   hb:positive_control|     _worker (/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:positive_control|     Thread.run (/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:positive_control| Thread 5533
+  ..   hb:positive_control|     _worker (/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:positive_control|     Thread.run (/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:positive_control| Thread 5532
+  ..   hb:positive_control|     _worker (/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:positive_control|     Thread.run (/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:positive_control| Thread 5530
+  ..   hb:positive_control|     _worker (/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:positive_control|     Thread.run (/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:positive_control| Thread 5529
+  ..   hb:positive_control|     _worker (/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:positive_control|     Thread.run (/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:positive_control| Thread 5528
+  ..   hb:positive_control|     QueueListener.dequeue (/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/logging/handlers.py:1559)
+  ..   hb:positive_control|     QueueListener._monitor (/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/logging/handlers.py:1613)
+  ..   hb:positive_control| Thread 5527
+  ..   hb:positive_control|     _worker (/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:positive_control|     Thread.run (/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:positive_control| Thread 5525
+  ..   hb:positive_control|     _PollLikeSelector.select (/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/selectors.py:398)
+  ..   hb:positive_control|     BaseServer.serve_forever (/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/socketserver.py:235)
+  ..   hb:positive_control| Thread 5494
+  ..   hb:positive_control|     _hb_spin (/opt/hpo/nightly_ha.py:2135)
+  ok   hb:positive_control  [a 600 ms spin read as 600.7 ms; dump names the spin: True; sampler rc=0 names it: True; try 1 of 1 (at most 3)]
+  ok   hb:untouched_exit  [max gap 3.1 ms over 2579 tick(s), bound 1000 ms; 0 dump(s); reloaded=False (want False)]
+  ok   hb:changed_save  [max gap 31.3 ms over 3757 tick(s), bound 1000 ms; 0 dump(s); reloaded=True (want True)]
+  ok   hb:menu_saves  [max gap 34.0 ms over 4099 tick(s), bound 1000 ms; 0 dump(s); reloaded=True (want True)]
+  ok   run:exit_status  [the container exited 0]
+  ok   log:no_module_not_found  [0 line(s)]
+  ok   log:no_worker_exit  [0 line(s)]
+  ok   log:no_deprecated_member  [0 line(s)]
+  FAIL log:no_integration_traceback  [6 traceback(s) naming heatpump_optimizer; first:
+Traceback (most recent call last):
+  File "<host-path>", line 91, in __init__
+    TurboJPEGSingleton.__instance = TurboJPEG()
+                                    ~~~~~~~~~^^
+  File "<host-path>", line 301, in __init__
+    self.__find_turbojpeg() if lib_path is None else lib_path)
+    ~~~~~~~~~~~~~~~~~~~~~^^
+  File "<host-path>", line 996, in __find_turbojpeg
+    raise RuntimeError(
+  ]
+  ok   log:blocking_report_parsed  [0 report(s) blame this package, 0 unparsed]
+  ok   log:no_new_blocking_call  [0 offender(s) seen; new: []]
+  ok   log:blocking_pin_not_stale  [0 pinned; fixed but still pinned: []]
+  ok   log:blocking_positive_control  [1 report(s) inside the probe window: [('import_module', 'custom_components/heatpump_optimizer/__init__.py', '"""Heat Pump Cost Optimizer integration for Home Assistant.')]]
+  ok   run:all_checks_ran  [67 of 67 ran; missing: []; undeclared: []]
+
+--- container output ---
+_optimizer_learning_observed_cop = unavailable
+       sensor.heat_pump_optimizer_lifetime_cost_total_heating = 0.0
+       sensor.heat_pump_optimizer_lifetime_space_heating_cost = 0.0
+       sensor.heat_pump_optimizer_lifetime_space_heating_energy = 0.0
+       sensor.heat_pump_optimizer_lifetime_total_energy = 0.0
+       sensor.heat_pump_optimizer_lower_floor_temperature = <no state>
+       sensor.heat_pump_optimizer_measured_power = <no state>
+       sensor.heat_pump_optimizer_model_restart_advisor = 1.0
+       sensor.heat_pump_optimizer_next_optimization = 2026-12-25T15:21:16+00:00
+       sensor.heat_pump_optimizer_optimal_setpoint = 19.0
+       sensor.heat_pump_optimizer_optimization_mode = auto
+       sensor.heat_pump_optimizer_optimization_schedule = 96 steps
+       sensor.heat_pump_optimizer_optimization_schedule_steps = 96
+       sensor.heat_pump_optimizer_optimization_status = optimal
+       sensor.heat_pump_optimizer_outdoor_temperature_optimizer = unknown
+       sensor.heat_pump_optimizer_plan_dhw_heating = <no state>
+       sensor.heat_pump_optimizer_plan_monthly_savings = unavailable
+       sensor.heat_pump_optimizer_plan_narrative = cheap_price
+       sensor.heat_pump_optimizer_plan_optimization_score = unknown
+       sensor.heat_pump_optimizer_plan_predicted_savings = 10.28
+       sensor.heat_pump_optimizer_plan_savings_percentage = 53.6
+       sensor.heat_pump_optimizer_plan_space_heating = 8 slots planned
+       sensor.heat_pump_optimizer_prediction_accuracy = unavailable
+       sensor.heat_pump_optimizer_predictive_optimization_insight = normal
+       sensor.heat_pump_optimizer_recommended_power = 0.0
+       sensor.heat_pump_optimizer_sensor_gap_advisor = 0.0
+       sensor.heat_pump_optimizer_slab_temperature_estimated = <no state>
+       sensor.heat_pump_optimizer_solar_heat_gain = 0.0
+       sensor.heat_pump_optimizer_solar_irradiance = 0.0
+       sensor.heat_pump_optimizer_solar_surplus_forecast = <no state>
+       sensor.heat_pump_optimizer_thermal_battery_charge = unavailable
+       sensor.heat_pump_optimizer_thermal_battery_energy = unavailable
+       sensor.heat_pump_optimizer_upper_floor_temperature = <no state>
+       sensor.heat_pump_optimizer_valve_target_recommendation = <no state>
+       sensor.heat_pump_optimizer_wood_burn_advisor = <no state>
+       switch.heat_pump_optimizer_away = off
+       switch.heat_pump_optimizer_block_dhw = <no state>
+       switch.heat_pump_optimizer_block_space = off
+       switch.heat_pump_optimizer_boost_space = off
+       switch.heat_pump_optimizer_dhw_boost = <no state>
+       switch.heat_pump_optimizer_external_heat_ignore_block = off
+       switch.heat_pump_optimizer_optimizer_active = on
+  ok   entities:none_unavailable_by_coordinator  [0 unavailable without gating themselves: []]
+  ok   a3:roster  [84 registered, 84 in the committed collect() roster; missing=[]; extra=[]]
+  ok   a3:orjson  [0 failed HA json_bytes]
+  ok   a3:finite  [0 non-finite]
+  ok   a3:device_class_state_class  [0 forbidden pair(s)]
+  ok   a10:no_credential  [no demanded token in payload]
+  ok   a10:no_precise_location  [0 coordinate(s) beyond 2 dp]
+  ok   a16:debug_inline  [the download 8063640B against the 8388608B cap; 63357 row(s) inline]
+  ok   a16:debug_capped  [bundle 9338687B against the 8388608B cap; the download 37953B]
+  a16: the download writer judged was diagnostics._async_get_json_file_response; 63357 row(s) inline
+  ok   plan:optimization_result  [no solve completed; solve_failures=0]
+  ok   plan:last_optimization_published  [the payload's last_optimization is the repair notice's em-dash]
+  ok   plan:current_action_published  [current_action={'power': 0.0, 'setpoint': 19.0, 'mode': 'off', 'price': 0.95, 'power_normalized': 0.0, 'heat_pump_on': False, 'displace_value': -3.3, 'space_reason': 'idle_dearer', 'dhw_reason': None, 'why_now': {'t': '2026-12-25T15:45:00+01:00', 'drivers': [{'code': 'price_rank', 'direction': 'idle', 'weight': -100.0}, {'code': 'comfort_floor', 'direction': 'neutral', 'weight': 0.0}, {'code': 'mold_guard', 'direction': 'neutral', 'weight': 0.0}, {'code': 'away', 'direction': 'neutral', 'weight': 0.0}, {'code': 'forecast', 'direction': 'neutral', 'weight': 0.0}]}, 'upper_setpoint': 19.0, 'lower_setpoint': 19.0, 'solar_gain_kw': 0.0, 'stored_kw_th': -2.112858176857344, 'comfort_kw': 5.592105263163227e-05, 'steady_cop': 3.3249999999999997, 'baseline_kw': 0.635446068227792, 'solar_reduction_factor': np.float64(1.0), 'wind_anticipation_factor': 1.0, 'pre_heat_urgency': 0.0}]
+  ok   plan:setpoints_non_empty  [96 setpoints in the plan]
+  ok   plan:no_solve_repair  [solve-route repairs raised: []; everything raised: ['lower_floor_modelled']]
+  ok   a4:bridged  [bridged: last_update_success=True, price_feed_stale raised, 52 entities available]
+  ok   a4:ended_refused  [bridged: last_update_success=True, price_feed_stale raised, 52 entities available]
+  ok   a4:failed  [last_update_success=False]
+  ok   a4:unavailable  [55 unavailable]
+  ok   a4:buttons  [6 button(s) unavailable]
+  ok   a4:no_stale  [52 pre-break value(s) gone]
+  ok   a4:recovered  [recovered 52 after last_update_success=True]
+  ok   a5:pages_ok  [39 step(s) save-or-menu]
+  ok   a5:byte_unchanged  [6102B identical]
+  ok   a5:service_examples  [10 example(s) accepted]
+  ok   a5:service_bounds  [98 bound(s) accepted]
+  ok   a9:reload_loaded  [5 of 5 reload(s) loaded (need 5)]
+  ok   a9:roster_unchanged  [84 id(s) unchanged]
+  ok   a9:no_growth  [ceiling tasks=1 listeners=93 stop=57; max t/l/s=1/93/57]
+  ok   a11:invalid  [service raised]
+  ok   a11:no_entry  [service raised]
+  ok   a11:run_failed  [service raised]
+  ok   a8:already_configured  [duplicate setup aborted as 'already_configured']
+  ok   a8:register_once  [18 registered after two entries; catalog 18; extra=[]; missing=[]]
+  ok   a8:deregister  [18 registered after unload; catalog 18; extra=[]; missing=[]]
+<<<nightly-ha-blocking-probe-begin>>>
+<<<nightly-ha-blocking-probe-end>>>
+  ok   a3:no_constructor_defaults  [0 constructor default(s) published as available]
+  ..   hb:positive_control| stall >= 255 ms; loop thread:
+  ..   hb:positive_control|   File "/opt/hpo/nightly_ha.py", line 3854, in <module>
+  ..   hb:positive_control|   File "/opt/hpo/nightly_ha.py", line 3850, in main
+  ..   hb:positive_control|   File "/opt/hpo/nightly_ha.py", line 3237, in _run_inside
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 707, in run_until_complete
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 678, in run_forever
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2057, in _run_once
+  ..   hb:positive_control|   File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
+  ..   hb:positive_control|   File "/opt/hpo/nightly_ha.py", line 2138, in _hb_spin
+  ..   hb:positive_control| sampler rc=0:
+  ..   hb:positive_control| Thread 5569
+  ..   hb:positive_control|     _BaseExitStack._create_cb_wrapper.<locals>._exit_wrapper (/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/contextlib.py:482)
+  ..   hb:positive_control|     ExitStack.__exit__ (/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/contextlib.py:604)
+  ..   hb:positive_control|     Popen._close_pipe_fds (/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/subprocess.py:1304)
+  ..   hb:positive_control|     Popen._execute_child (/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/subprocess.py:1935)
+  ..   hb:positive_control|     Popen.__init__ (/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/subprocess.py:1039)
+  ..   hb:positive_control| Thread 5553
+  ..   hb:positive_control| Thread 5554
+  ..   hb:positive_control|     _ChannelShutdownManager._run_safe_shutdown_loop (<host-path>
+  ..   hb:positive_control| Thread 5537
+  ..   hb:positive_control|     _worker (/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:positive_control|     Thread.run (/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:positive_control| Thread 5536
+  ..   hb:positive_control|     EpollSelector.select (/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/selectors.py:452)
+  ..   hb:positive_control|     reply_ready (/config/custom_components/heatpump_optimizer/worker_pipe.py:58)
+  ..   hb:positive_control|     read_reply (/config/custom_components/heatpump_optimizer/worker_pipe.py:151)
+  ..   hb:positive_control|     _run_in_process (/config/custom_components/heatpump_optimizer/coordinator.py:2006)
+  ..   hb:positive_control|     WorkerContext.run (/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:73)
+  ..   hb:positive_control|     _WorkItem.run (/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:86)
+  ..   hb:positive_control|     _worker (/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:119)
+  ..   hb:positive_control|     Thread.run (/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:positive_control| Thread 5535
+  ..   hb:positive_control|     _worker (/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:positive_control|     Thread.run (/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:positive_control| Thread 5534
+  ..   hb:positive_control|     _worker (/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:positive_control|     Thread.run (/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:positive_control| Thread 5533
+  ..   hb:positive_control|     _worker (/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:positive_control|     Thread.run (/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:positive_control| Thread 5532
+  ..   hb:positive_control|     _worker (/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:positive_control|     Thread.run (/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:positive_control| Thread 5530
+  ..   hb:positive_control|     _worker (/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:positive_control|     Thread.run (/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:positive_control| Thread 5529
+  ..   hb:positive_control|     _worker (/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:positive_control|     Thread.run (/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:positive_control| Thread 5528
+  ..   hb:positive_control|     QueueListener.dequeue (/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/logging/handlers.py:1559)
+  ..   hb:positive_control|     QueueListener._monitor (/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/logging/handlers.py:1613)
+  ..   hb:positive_control| Thread 5527
+  ..   hb:positive_control|     _worker (/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py:116)
+  ..   hb:positive_control|     Thread.run (/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/threading.py:1024)
+  ..   hb:positive_control| Thread 5525
+  ..   hb:positive_control|     _PollLikeSelector.select (/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/selectors.py:398)
+  ..   hb:positive_control|     BaseServer.serve_forever (/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/socketserver.py:235)
+  ..   hb:positive_control| Thread 5494
+  ..   hb:positive_control|     _hb_spin (/opt/hpo/nightly_ha.py:2135)
+  ok   hb:positive_control  [a 600 ms spin read as 600.7 ms; dump names the spin: True; sampler rc=0 names it: True; try 1 of 1 (at most 3)]
+  ok   hb:untouched_exit  [max gap 3.1 ms over 2579 tick(s), bound 1000 ms; 0 dump(s); reloaded=False (want False)]
+  ok   hb:changed_save  [max gap 31.3 ms over 3757 tick(s), bound 1000 ms; 0 dump(s); reloaded=True (want True)]
+  ok   hb:menu_saves  [max gap 34.0 ms over 4099 tick(s), bound 1000 ms; 0 dump(s); reloaded=True (want True)]
+<<<nightly-ha-json>>>{"shape:package_at_config_path": [true, "/config/custom_components/heatpump_optimizer is not an integration"], "shape:no_tests_sibling": [true, "a tests/ sibling puts _worker_env on the branch no install takes"], "shape:inherited_pythonpath_cannot_mask": [true, "inherited PYTHONPATH already resolves custom_components: []"], "contract:real_provider": [true, "exit 0; features filter naming ai_task is refused exactly where the module cannot be imported\n\nprobes written to <host-path> 80 contracts PASSED\n\n=== #590 NumberSelector / advanced convention ===\n  ok   walker refuses a NumberSelector built outside _number\n  ok   walker accepts _number and _widen_to_fit\n  ok   walker refuses _number that omits mode\n  ok   walker refuses description={advanced: True}\n\nALL 4 convention checks PASSED\nError fetching contract data: source refused\nError fetching contract data: down\nAuthentication failed while fetching contract data: token refused"], "contract:stub_provider": [true, "exit 0; ator.REQUEST_REFRESH_DEFAULT_COOLDOWN\n       holder     homeassistant.util.dt.freeze\n\nprobes written to <host-path> 129 contracts PASSED\n\n=== #590 NumberSelector / advanced convention ===\n  ok   walker refuses a NumberSelector built outside _number\n  ok   walker accepts _number and _widen_to_fit\n  ok   walker refuses _number that omits mode\n  ok   walker refuses description={advanced: True}\n\nALL 4 convention checks PASSED\nError fetching contract data: source refused\nError fetching contract data: down\nAuthentication failed while fetching contract data: token refused"], "contract:probes_agree": [true, "exit 0; ity component. nightly_ha.py reaches it through the real package to resolve an entity object; no lane here needs one.\n       homeassistant.util.loop: Home Assistant's blocking-call detector. It fires TWICE on this integration at every setup and shutdown, and both warnings tell the user to file a bug here (#525) -- invisible to every lane in tests/, found only by the first green run of the real-Home-Assistant lane. Covered by nightly_ha.py's log:no_new_blocking_call, which pins the two known offenders and fails on a third.\n       real provider reported 21 probes\n\nALL 22 probe comparisons PASSED"], "ha:home_assistant_is_real": [true, "bootstrap returned None"], "ha:core_running": [true, "core state is RUNNING"], "entry:loaded": [true, "entry state is ConfigEntryState.LOADED (reason: None)"], "a6:loaded": [true, "entry loaded after corrupt stores"], "a6:list": [true, "corrupt payload dropped"], "a6:string": [true, "corrupt payload dropped"], "a6:number": [true, "corrupt payload dropped"], "a12:migrates": [true, "after=7 expected=7"], "a13:currency": [true, "coordinator='EUR' instance='EUR'"], "entities:registered": [true, "55 enabled entities across ['binary_sensor', 'button', 'climate', 'datetime', 'sensor', 'switch']"], "entities:coordinator_healthy": [true, "last_update_success is False: every entity is unavailable at once"], "entities:none_unavailable_by_coordinator": [true, "0 unavailable without gating themselves: []"], "a3:roster": [true, "84 registered, 84 in the committed collect() roster; missing=[]; extra=[]"], "a3:orjson": [true, "0 failed HA json_bytes"], "a3:finite": [true, "0 non-finite"], "a3:device_class_state_class": [true, "0 forbidden pair(s)"], "a10:no_credential": [true, "no demanded token in payload"], "a10:no_precise_location": [true, "0 coordinate(s) beyond 2 dp"], "a16:debug_inline": [true, "the download 8063640B against the 8388608B cap; 63357 row(s) inline"], "a16:debug_capped": [true, "bundle 9338687B against the 8388608B cap; the download 37953B"], "plan:optimization_result": [true, "no solve completed; solve_failures=0"], "plan:last_optimization_published": [true, "the payload's last_optimization is the repair notice's em-dash"], "plan:current_action_published": [true, "current_action={'power': 0.0, 'setpoint': 19.0, 'mode': 'off', 'price': 0.95, 'power_normalized': 0.0, 'heat_pump_on': False, 'displace_value': -3.3, 'space_reason': 'idle_dearer', 'dhw_reason': None, 'why_now': {'t': '2026-12-25T15:45:00+01:00', 'drivers': [{'code': 'price_rank', 'direction': 'idle', 'weight': -100.0}, {'code': 'comfort_floor', 'direction': 'neutral', 'weight': 0.0}, {'code': 'mold_guard', 'direction': 'neutral', 'weight': 0.0}, {'code': 'away', 'direction': 'neutral', 'weight': 0.0}, {'code': 'forecast', 'direction': 'neutral', 'weight': 0.0}]}, 'upper_setpoint': 19.0, 'lower_setpoint': 19.0, 'solar_gain_kw': 0.0, 'stored_kw_th': -2.112858176857344, 'comfort_kw': 5.592105263163227e-05, 'steady_cop': 3.3249999999999997, 'baseline_kw': 0.635446068227792, 'solar_reduction_factor': np.float64(1.0), 'wind_anticipation_factor': 1.0, 'pre_heat_urgency': 0.0}"], "plan:setpoints_non_empty": [true, "96 setpoints in the plan"], "plan:no_solve_repair": [true, "solve-route repairs raised: []; everything raised: ['lower_floor_modelled']"], "a4:bridged": [true, "bridged: last_update_success=True, price_feed_stale raised, 52 entities available"], "a4:ended_refused": [true, "bridged: last_update_success=True, price_feed_stale raised, 52 entities available"], "a4:failed": [true, "last_update_success=False"], "a4:unavailable": [true, "55 unavailable"], "a4:buttons": [true, "6 button(s) unavailable"], "a4:no_stale": [true, "52 pre-break value(s) gone"], "a4:recovered": [true, "recovered 52 after last_update_success=True"], "a5:pages_ok": [true, "39 step(s) save-or-menu"], "a5:byte_unchanged": [true, "6102B identical"], "a5:service_examples": [true, "10 example(s) accepted"], "a5:service_bounds": [true, "98 bound(s) accepted"], "a9:reload_loaded": [true, "5 of 5 reload(s) loaded (need 5)"], "a9:roster_unchanged": [true, "84 id(s) unchanged"], "a9:no_growth": [true, "ceiling tasks=1 listeners=93 stop=57; max t/l/s=1/93/57"], "a11:invalid": [true, "service raised"], "a11:no_entry": [true, "service raised"], "a11:run_failed": [true, "service raised"], "a8:already_configured": [true, "duplicate setup aborted as 'already_configured'"], "a8:register_once": [true, "18 registered after two entries; catalog 18; extra=[]; missing=[]"], "a8:deregister": [true, "18 registered after unload; catalog 18; extra=[]; missing=[]"], "a3:no_constructor_defaults": [true, "0 constructor default(s) published as available"], "hb:positive_control": [true, "a 600 ms spin read as 600.7 ms; dump names the spin: True; sampler rc=0 names it: True; try 1 of 1 (at most 3)"], "hb:untouched_exit": [true, "max gap 3.1 ms over 2579 tick(s), bound 1000 ms; 0 dump(s); reloaded=False (want False)"], "hb:changed_save": [true, "max gap 31.3 ms over 3757 tick(s), bound 1000 ms; 0 dump(s); reloaded=True (want True)"], "hb:menu_saves": [true, "max gap 34.0 ms over 4099 tick(s), bound 1000 ms; 0 dump(s); reloaded=True (want True)"]}
+
+ackages/turbojpeg.py", line 996, in __find_turbojpeg
+    raise RuntimeError(
+    ...<2 lines>...
+        'e.g. jpeg = TurboJPEG(lib_path)')
+RuntimeError: Unable to locate turbojpeg library automatically. You may specify the turbojpeg library path manually.
+e.g. jpeg = TurboJPEG(lib_path)
+2026-12-25 15:52:09.555+01:00 INFO (MainThread) [custom_components.heatpump_optimizer] Migrating Heat Pump Optimizer config entry from version 6.1 to 7.3
+2026-12-25 15:52:09.555+01:00 WARNING (MainThread) [custom_components.heatpump_optimizer] Stored options that are not numbers: peak_tariff_window_minutes; numeric text is stored as its number, None is dropped and anything else is stored as its default
+2026-12-25 15:52:09.569+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_dhw_profile: 1 stored field(s) off their declared domain: ['']
+2026-12-25 15:52:09.569+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_dhw_draws: 1 stored field(s) off their declared domain: ['']
+2026-12-25 15:52:09.569+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_dhw_legionella: 1 stored field(s) off their declared domain: ['']
+2026-12-25 15:52:09.570+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_thermal_learning: 1 stored field(s) off their declared domain: ['']
+2026-12-25 15:52:09.571+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_price_model: 1 stored field(s) off their declared domain: ['']
+2026-12-25 15:52:09.571+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_accuracy: 1 stored field(s) off their declared domain: ['']
+2026-12-25 15:52:09.571+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_energy: 1 stored field(s) off their declared domain: ['']
+2026-12-25 15:52:09.571+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_ledger: 1 stored field(s) off their declared domain: ['']
+2026-12-25 15:52:09.571+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_snapshots: 1 stored field(s) off their declared domain: ['']
+2026-12-25 15:52:09.571+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_manual_plan: 1 stored field(s) off their declared domain: ['']
+2026-12-25 15:52:09.571+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_duty_switch: 1 stored field(s) off their declared domain: ['']
+2026-12-25 15:52:09.571+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_away: 1 stored field(s) off their declared domain: ['']
+2026-12-25 15:52:09.576+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_boost: 1 stored field(s) off their declared domain: ['']
+2026-12-25 15:52:09.578+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_slab_state: 1 stored field(s) off their declared domain: ['']
+2026-12-25 15:52:09.578+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.learner_progress] No house heat loss sample this cycle: frozen (unavailable:indoor_temp_entity) (the open counter span is spoiled)
+2026-12-25 15:52:09.590+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Fetched 72 price entries
+2026-12-25 15:52:09.591+01:00 WARNING (MainThread) [custom_components.heatpump_optimizer.coordinator] Empty forecast returned for weather.ci_weather. Plans continue on the last forecast, marked stale.
+2026-12-25 15:52:09.593+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] First refresh completed without a solve; the real solve follows in the background
+2026-12-25 15:52:09.597+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Finished fetching heatpump_optimizer data in 0.025 seconds (success: True)
+2026-12-25 15:52:09.598+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_off_restore: 1 stored field(s) off their declared domain: ['']
+2026-12-25 15:52:09.603+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_notifier: 1 stored field(s) off their declared domain: ['']
+2026-12-25 15:52:09.608+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.frontend] Registered Heat Pump Optimizer card resource: /heatpump_optimizer_static/heatpump-optimizer-card.js?v=11.1.0
+2026-12-25 15:52:09.673+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.learner_progress] No house heat loss sample this cycle: frozen (unavailable:indoor_temp_entity) (the open counter span is spoiled)
+2026-12-25 15:52:09.683+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Fetched 72 price entries
+2026-12-25 15:52:09.683+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Weather forecast still failing (Empty forecast returned for weather.ci_weather)
+2026-12-25 15:52:09.684+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Running heat pump optimization (predictive MPC)
+2026-12-25 15:52:09.692+01:00 WARNING (MainThread) [custom_components.heatpump_optimizer.log_latch] No weather forecast available — using current conditions. Predictive optimization will be limited.
+2026-12-25 15:52:09.692+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Forecast data: 96 steps (96 from published prices), wind range=0.0-0.0 m/s, precip range=0.0-0.0 mm/h, solar range=0-0 W/m²
+2026-12-25 15:52:13.026+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Optimization complete: savings=52.786927387800596%, cost=9.83, status=optimal, dhw_enabled=True, starts=13, peak=2.6 kW
+2026-12-25 15:52:13.081+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Finished fetching heatpump_optimizer data in 3.411 seconds (success: True)
+2026-12-25 15:52:13.090+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Debouncer lock is already acquired, waiting
+2026-12-25 15:52:13.092+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.learner_progress] No house heat loss sample this cycle: no space interval (hot water, heater or power unread) (the open counter span is spoiled)
+2026-12-25 15:52:14.349+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Fetched 72 price entries
+2026-12-25 15:52:14.350+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Weather forecast recovered after 2 failed cycle(s)
+2026-12-25 15:52:14.350+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Fetched 48 weather forecast entries (full 24h+ trajectory: temp, wind, rain, solar)
+2026-12-25 15:52:14.369+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Running heat pump optimization (predictive MPC)
+2026-12-25 15:52:14.377+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.log_latch] Resolved: no weather forecast
+2026-12-25 15:52:14.378+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Forecast data: 96 steps (96 from published prices), wind range=0.8-0.8 m/s, precip range=0.0-0.0 mm/h, solar range=0-0 W/m²
+2026-12-25 15:52:17.554+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Finished fetching heatpump_optimizer data in 4.464 seconds (success: False)
+2026-12-25 15:52:17.561+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_dhw_profile: 1 stored field(s) off their declared domain: ['']
+2026-12-25 15:52:17.562+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_dhw_draws: 1 stored field(s) off their declared domain: ['']
+2026-12-25 15:52:17.562+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_ledger: 1 stored field(s) off their declared domain: ['']
+2026-12-25 15:52:17.569+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned buffer_cooling_rate 0.396 (0 samples)
+2026-12-25 15:52:17.569+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned house_heat_loss_scale 1.000 (0 samples)
+2026-12-25 15:52:17.570+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned lower_floor_loss_ratio 1.000 (0 samples)
+2026-12-25 15:52:17.570+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned cop_scale 1.000 (0 samples)
+2026-12-25 15:52:17.574+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_manual_plan: 1 stored field(s) off their declared domain: ['']
+2026-12-25 15:52:17.574+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_duty_switch: 1 stored field(s) off their declared domain: ['']
+2026-12-25 15:52:17.575+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_boost: 1 stored field(s) off their declared domain: ['']
+2026-12-25 15:52:17.576+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] First refresh republishes the pre-reload plan; the real solve follows in the background
+2026-12-25 15:52:17.576+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Finished fetching heatpump_optimizer data in 0.013 seconds (success: True)
+2026-12-25 15:52:17.612+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.learner_progress] No house heat loss sample this cycle: no space interval (hot water, heater or power unread) (the open counter span is spoiled)
+2026-12-25 15:52:17.622+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Fetched 72 price entries
+2026-12-25 15:52:17.622+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Fetched 48 weather forecast entries (full 24h+ trajectory: temp, wind, rain, solar)
+2026-12-25 15:52:17.624+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Running heat pump optimization (predictive MPC)
+2026-12-25 15:52:17.634+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Forecast data: 96 steps (96 from published prices), wind range=0.8-0.8 m/s, precip range=0.0-0.0 mm/h, solar range=0-0 W/m²
+2026-12-25 15:52:21.665+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Optimization complete: savings=46.530121225302054%, cost=15.95, status=optimal, dhw_enabled=True, starts=12, peak=3.6 kW
+2026-12-25 15:52:21.730+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Finished fetching heatpump_optimizer data in 4.122 seconds (success: True)
+2026-12-25 15:52:22.065+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer] Options saved without changes for 01JHPA9NGHTHACNTNR00000001; skipping reload
+2026-12-25 15:52:22.068+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer] Options saved without changes for 01JHPA9NGHTHACNTNR00000001; skipping reload
+2026-12-25 15:52:22.076+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_dhw_profile: 1 stored field(s) off their declared domain: ['']
+2026-12-25 15:52:22.076+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_dhw_draws: 1 stored field(s) off their declared domain: ['']
+2026-12-25 15:52:22.078+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_ledger: 1 stored field(s) off their declared domain: ['']
+2026-12-25 15:52:22.083+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned buffer_cooling_rate 0.396 (0 samples)
+2026-12-25 15:52:22.083+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned house_heat_loss_scale 1.000 (0 samples)
+2026-12-25 15:52:22.083+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned lower_floor_loss_ratio 1.000 (0 samples)
+2026-12-25 15:52:22.083+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned cop_scale 1.000 (0 samples)
+2026-12-25 15:52:22.090+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_manual_plan: 1 stored field(s) off their declared domain: ['']
+2026-12-25 15:52:22.090+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_duty_switch: 1 stored field(s) off their declared domain: ['']
+2026-12-25 15:52:22.094+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_boost: 1 stored field(s) off their declared domain: ['']
+2026-12-25 15:52:22.094+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] First refresh republishes the pre-reload plan; the real solve follows in the background
+2026-12-25 15:52:22.094+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Finished fetching heatpump_optimizer data in 0.016 seconds (success: True)
+2026-12-25 15:52:22.138+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Finished fetching heatpump_optimizer data in 0.009 seconds (success: False)
+2026-12-25 15:52:22.143+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_dhw_profile: 1 stored field(s) off their declared domain: ['']
+2026-12-25 15:52:22.144+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_dhw_draws: 1 stored field(s) off their declared domain: ['']
+2026-12-25 15:52:22.144+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_ledger: 1 stored field(s) off their declared domain: ['']
+2026-12-25 15:52:22.149+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_manual_plan: 1 stored field(s) off their declared domain: ['']
+2026-12-25 15:52:22.153+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_duty_switch: 1 stored field(s) off their declared domain: ['']
+2026-12-25 15:52:22.155+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned buffer_cooling_rate 0.396 (0 samples)
+2026-12-25 15:52:22.155+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned house_heat_loss_scale 1.000 (0 samples)
+2026-12-25 15:52:22.155+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned lower_floor_loss_ratio 1.000 (0 samples)
+2026-12-25 15:52:22.155+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned cop_scale 1.000 (0 samples)
+2026-12-25 15:52:22.158+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_boost: 1 stored field(s) off their declared domain: ['']
+2026-12-25 15:52:22.158+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] First refresh republishes the pre-reload plan; the real solve follows in the background
+2026-12-25 15:52:22.158+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Finished fetching heatpump_optimizer data in 0.013 seconds (success: True)
+2026-12-25 15:52:22.191+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Finished fetching heatpump_optimizer data in 0.007 seconds (success: False)
+2026-12-25 15:52:22.197+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_dhw_profile: 1 stored field(s) off their declared domain: ['']
+2026-12-25 15:52:22.198+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_dhw_draws: 1 stored field(s) off their declared domain: ['']
+2026-12-25 15:52:22.198+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_ledger: 1 stored field(s) off their declared domain: ['']
+2026-12-25 15:52:22.202+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned buffer_cooling_rate 0.396 (0 samples)
+2026-12-25 15:52:22.202+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned house_heat_loss_scale 1.000 (0 samples)
+2026-12-25 15:52:22.202+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned lower_floor_loss_ratio 1.000 (0 samples)
+2026-12-25 15:52:22.202+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned cop_scale 1.000 (0 samples)
+2026-12-25 15:52:22.205+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_manual_plan: 1 stored field(s) off their declared domain: ['']
+2026-12-25 15:52:22.205+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_duty_switch: 1 stored field(s) off their declared domain: ['']
+2026-12-25 15:52:22.211+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_boost: 1 stored field(s) off their declared domain: ['']
+2026-12-25 15:52:22.211+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] First refresh republishes the pre-reload plan; the real solve follows in the background
+2026-12-25 15:52:22.211+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Finished fetching heatpump_optimizer data in 0.012 seconds (success: True)
+2026-12-25 15:52:22.241+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.learner_progress] No house heat loss sample this cycle: no space interval (hot water, heater or power unread) (the open counter span is spoiled)
+2026-12-25 15:52:22.252+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Fetched 72 price entries
+2026-12-25 15:52:22.253+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Fetched 48 weather forecast entries (full 24h+ trajectory: temp, wind, rain, solar)
+2026-12-25 15:52:22.254+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Running heat pump optimization (predictive MPC)
+2026-12-25 15:52:22.266+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Forecast data: 96 steps (96 from published prices), wind range=0.8-0.8 m/s, precip range=0.0-0.0 mm/h, solar range=0-0 W/m²
+2026-12-25 15:52:26.980+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Optimization complete: savings=49.93124236904508%, cost=15.58, status=optimal, dhw_enabled=True, starts=13, peak=3.8 kW
+2026-12-25 15:52:27.016+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Finished fetching heatpump_optimizer data in 4.779 seconds (success: True)
+
+
+FAILED: 1 of 67 checks: ['log:no_integration_traceback']

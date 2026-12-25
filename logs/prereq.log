@@ -1,0 +1,5 @@
+== prereqs
+pip rc=0
+apt-update rc=0
+E: Unable to locate package libturbojpeg0
+apt-install rc=100
