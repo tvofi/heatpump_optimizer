@@ -14,3 +14,4 @@
 1798231089 CKPT partial push at 20 min snapshot 30bbe32b806b
 1798231105 HB alive
 1798231105 HB waits for done-ciproxy
+1798231391 CKPT low run finished rc=0; checking header count snapshot 3d76bc2a49d4
