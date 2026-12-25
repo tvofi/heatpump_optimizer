@@ -19,6 +19,11 @@
     "old": "        return evidence, undecided",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/fabric_learning.py:house_loss_terms GUARD_OFF 514d0ec2": {
+    "killed_by": "tests/features_surface.py",
+    "old": "    if params.nzone_active:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+  },
   "custom_components/heatpump_optimizer/heat_curve.py:write_persistent RETURN_DEL 0f3b5a83": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return await _write_persistent_target(hass, entry, config, state, reading.value, target, seen, still)",
