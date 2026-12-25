@@ -2114,7 +2114,7 @@ def _shipped_arm(
     late: Callable[[], tuple[np.ndarray, np.ndarray]] | None = None,
 ) -> Any:
     """The arm that ships: ``_served_arm`` on the lowest arm, or on the serving arm alone from ``serve_from``, or the plan of ``late``,
-    where a store that also feeds the rooms has one (``_latest_charges``), if it ranks lower.
+    where a store that also feeds the rooms has one (``_latest_charges``), asked what that arm is, if it ranks lower.
     A lowest arm that was replaced leaves its space plan as ``unpriced``."""
     entry = _arm_state(opt)
     if serve_from is not None:
@@ -2123,8 +2123,8 @@ def _shipped_arm(
         lowest = _lowest_arm(opt, through, branch)
         shipped = _served_arm(opt, through, entry, lowest)
         unpriced = None if shipped is lowest else lowest.space
-    if late is not None:
-        _arm_state(opt, entry)
+    if late is not None and not _failed(shipped.status):
+        _arm_state(opt, shipped.kept)
         charges = late()
         opt._space_avail = _stop_availability(opt, *charges, opt.model.params.max_electrical_power)
         shipped = _better_objective(shipped, through(_BOTH, given=charges))
@@ -2148,8 +2148,8 @@ def _rooms(opt: HeatPumpOptimizer, h: _Horizon, walk: Any, space: np.ndarray, dh
 _SERVED_K = 0.005
 
 
-def _latest_charges(opt: HeatPumpOptimizer, h: _Horizon, limits: PlanLimits, draw_rates: Any, need: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    """Space and hot-water plans that charge a combi store as late as ``need`` and the rooms' minimum allow, and heat for nothing else.
+def _latest_charges(opt: HeatPumpOptimizer, h: _Horizon, limits: PlanLimits, draw_rates: Any) -> tuple[np.ndarray, np.ndarray]:
+    """Space and hot-water plans that charge a combi store as late as what is asked of it and the rooms' minimum allow, and heat for nothing else.
 
     The store feeds the rooms, more the hotter it stands, so heat charged for the tap in a cheap hour is gone into them by the
     time the tap asks. Placed by price alone it is bought twice, and on a mild day it takes the rooms over their maximum. Each round
@@ -2162,7 +2162,7 @@ def _latest_charges(opt: HeatPumpOptimizer, h: _Horizon, limits: PlanLimits, dra
     legs = np.stack([np.where(limits.heat_on, np.minimum(limits.heat_kw, opt._pin_on_power(p.max_electrical_power)), 0.0),
                      np.where(limits.hot_on & ~limits.hot_shut, np.minimum(limits.top_kw, least), 0.0)])
     left = np.stack([np.where(limits.heat_held, 0.0, limits.heat_kw), np.where(limits.hot_shut | limits.hot_held, 0.0, limits.top_kw)])
-    lost = np.zeros(n, dtype=bool)
+    need, lost = np.asarray(opt._dhw_requirement), np.zeros(n, dtype=bool)
     for _ in range(3 * n):  # a bound on the work: a day that is served takes a tenth to a third of it
         opt._evaluations += 1
         walk = _joint_walk(opt, h, draw_rates, *legs, trail)
@@ -2358,7 +2358,7 @@ def _within_limits(
     """What every plan of a combi store ships through: ``(space, hot water, heating as received, the steps a full store refused at)``.
 
     It only takes away, so a second pass changes nothing. No hot water where none may run, no step over the most the pump draws, no
-    charge that lifts the store over the user's limit, but for a disinfection cycle up to its last step, and no draw whose heat a full
+    charge at a step the store ends over the user's limit, but for a disinfection cycle up to its last step, and no draw whose heat a full
     store refuses. Each round cuts the first step over the limit, as those after it start cooler for it; one cut under the pump's lowest
     draw is off. At a step a cycle asks the store over the limit, heating is booked as hot water: the heat is the store's either way, but
     only a hot-water step is written the cycle's temperature."""
@@ -2373,24 +2373,30 @@ def _within_limits(
     after, trail = np.cumsum(cycle[::-1])[::-1] == 0, WalkTrail()
     for _ in range(dhw.size):
         walk = _joint_walk(opt, h, draw_rates, heat, dhw, trail)
-        high = walk[4][1:] - np.maximum(store.charge_max_temp, walk[4][:-1])
+        high = walk[4][1:] - store.charge_max_temp
         steps = np.flatnonzero((high > 0.02) & (dhw > 1e-6) & after)
         if not steps.size:
             break
         k = int(steps[0])
         kept = float(dhw[k]) + _power_for(opt, h, k, -float(high[k]), float(walk[4][k]), float(dhw[k]), float(heat[k]))
         dhw = np.where(np.arange(dhw.size) == k, kept if kept >= p.min_electrical_power else 0.0, dhw)
-    space, dhw, heat = _walk_inputs(opt, space, dhw, p_max)
-    walk = _joint_walk(opt, h, draw_rates, heat, dhw, trail)
-    flux = combi_dhw_net_series(opt.model, walk[5], dhw, draw_rates, h.outdoor_temps, h.humidity, dt_hours=h.dt, level_kw=heat + dhw)
-    weather = _with_buffer_exo(opt, WeatherSeries.from_horizon(h), flux, dhw)
-    refused = np.asarray(opt.model.simulate_trajectory(
-        initial_state=h.initial_state, power_schedule=heat, weather=weather, dt_hours=h.dt, valve_targets=h.valve_targets,
-        step_hours=h.step_hours)[5])
-    full, taken, floor = refused > 1e-6, space.copy(), _duty_floor(opt) or 0.0
-    for i in np.flatnonzero(full):
-        taken[i] = min(space[i], max(floor, _taken_kw(opt.model, weather, int(i), float(heat[i]), float(refused[i]), float(dhw[i]))))
-    return (*(_walk_inputs(opt, taken, dhw, p_max) if np.any(full) else (space, dhw, heat)), full)
+    full, floor = np.zeros(dhw.size, dtype=bool), _duty_floor(opt) or 0.0
+    for _ in range(dhw.size):
+        space, dhw, heat = _walk_inputs(opt, space, dhw, p_max)
+        walk = _joint_walk(opt, h, draw_rates, heat, dhw, trail)
+        flux = combi_dhw_net_series(opt.model, walk[5], dhw, draw_rates, h.outdoor_temps, h.humidity, dt_hours=h.dt, level_kw=heat + dhw)
+        weather = _with_buffer_exo(opt, WeatherSeries.from_horizon(h), flux, dhw)
+        refused = np.asarray(opt.model.simulate_trajectory(
+            initial_state=h.initial_state, power_schedule=heat, weather=weather, dt_hours=h.dt, valve_targets=h.valve_targets,
+            step_hours=h.step_hours)[5])
+        taken = space.copy()
+        for i in np.flatnonzero(refused > 1e-6):
+            taken[i] = min(space[i], max(floor, _taken_kw(opt.model, weather, int(i), float(heat[i]), float(refused[i]), float(dhw[i]))))
+        full |= refused > 1e-6
+        if np.max(space - taken) < 1e-6:
+            break
+        space = taken  # cut at an estimate of the step's efficiency: what little is still refused comes off in the next round
+    return space, dhw, heat, full
 
 
 def _published_walk(
@@ -6119,7 +6125,7 @@ class HeatPumpOptimizer:
 
         shipped = _shipped_arm(
             self, arm_through, h.branch_descents, h.serve_from, partial(
-                _latest_charges, self, h, limits, dhw_draw_rates, np.asarray(self._dhw_requirement)) if self.model.params.dhw_store.combi else None)
+                _latest_charges, self, h, limits, dhw_draw_rates) if self.model.params.dhw_store.combi else None)
         optimal_space, optimal_dhw, status, heat_space = shipped.space, shipped.dhw, shipped.status, shipped.heat
         published_end, achieved_objective = shipped.end, shipped.objective_value
         room_temps, slab_temps, upper_temps, lower_temps, dhw_temps, buffer_temps, wood_temps, source_kw = shipped.walk

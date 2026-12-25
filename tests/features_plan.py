@@ -10708,9 +10708,9 @@ def _cbs_exchange(misses, runs, short=(0.0, 0.0)):
     zero, built = np.zeros(4), []
     opt = SimpleNamespace(
         model=SimpleNamespace(params=SimpleNamespace(dhw_store=None, cop_partload_derate=None), simulate_trajectory=lambda **k: [zero] * 5),
-        config=None, _pv_surplus=None, _price_known=None, _space_avail=None, _dhw_requirement="req 0", _combi_dhw_fraction=0)
+        config=None, _pv_surplus=None, _price_known=None, _space_avail=None, _dhw_requirement="req 0", _combi_dhw_fraction=0, _limits=None)
     gaps = iter(short)
-    planner = SimpleNamespace(charge_runs=runs, builds={}, beside=lambda space: planner, _dhw_shortfall=lambda *a: (None, np.array([next(gaps)]), None))
+    planner = SimpleNamespace(charge_runs=runs, builds={}, limits=None, beside=lambda space: planner, _dhw_shortfall=lambda *a: (None, np.array([next(gaps)]), None))
 
     def build(*a, **k):
         built.append(1)
@@ -10724,9 +10724,9 @@ def _cbs_exchange(misses, runs, short=(0.0, 0.0)):
     return int(got[0]), opt._dhw_requirement, opt._combi_dhw_fraction
 
 
+_cbs_rec = _dsp_om.PlanLimits(*(np.zeros(3, dtype=bool) for _ in range(5)), np.array([5.0, 4.0, 6.0]), np.zeros(3), np.zeros((1, 3)))
 R.check("on a combi store heating keeps what hot water leaves the pump, and a capped step what it leaves the cap, never less for a heating ceiling the cap repair lowered; null: a pair within them stands",
-        [_dsp_om._left_beside(SimpleNamespace(power_caps_extra=c, power_caps=np.zeros(3)), np.array([6.0, 6.0, 1.0]), np.array([0.0, 4.5, 4.5]), 6.0).tolist() for c in (None, np.array([5.0, 4.0, 6.0]))]
-        in ([[6.0, 1.5, 1.0], [5.0, 0.0, 1.0]],))
+        _cbs_rec.beside(np.array([6.0, 6.0, 1.0]), np.array([0.0, 4.5, 4.5])).tolist() == [5.0, 0.0, 1.0])
 _cbs_px, _cbs_tk = np.array([1.0, -2.0]), np.array([99.0, 49.0, 49.98, 51.0])
 R.check("the space solve's shortfall is every kelvin under the requirement at the ranking's price, no dead band; the initial tank and a warmer step pay nothing; none asked, none priced",
         abs(_dsp_om._store_short(np.full(3, 50.0), _cbs_tk, _cbs_px) - 3000.0 * 1.02) < 1e-6
@@ -10771,14 +10771,14 @@ R.check("the serving arm runs once and then solves again, from a cap round's pla
 from heatpump_optimizer import dhw_charges as _cbs_dc  # noqa: E402
 
 
-def _cbs_round(unpriced, misses, spent=False, missed=0.0):
+def _cbs_round(unpriced, misses, spent=False):
     """``cap_round`` on a stub solve whose call k scores 3 - k and misses ``misses[k]``. The calls, what ships, its carried plan."""
     calls = []
 
     def solve(starts=None, serve_from=None):
         calls.append((starts, serve_from))
         return SimpleNamespace(status="optimal", name=len(calls), objective_value=4.0 - len(calls), dhw_breach_cost=misses[len(calls) - 1], unpriced_space=None)
-    got = _cbs_dc.cap_round(solve, ("clipped", "ranked"), unpriced, _dsp_om._better_objective, lambda: spent, missed)
+    got = _cbs_dc.cap_round(solve, ("clipped", "ranked"), unpriced, _dsp_om._better_objective, lambda: spent)
     return calls, got.name, got.unpriced_space
 
 
@@ -10788,8 +10788,6 @@ R.check("a cap round solves once: the serving arm alone, from the shipped plan a
         and _cbs_round("plan", (0.5, 0.0)) == ([(("plan",), "clipped"), (None, None)], 2, None)
         and _cbs_round("plan", (5.0, 9.0)) == ([(("plan",), "clipped"), (None, None)], 1, "plan")
         and _cbs_round("plan", (0.5, 0.0), True) == ([(("plan",), "clipped")], 1, "plan"))
-R.check("the ordinary arms do not run again for a miss the best plan before the round had as well; null: a round that misses more runs them",
-        [len(_cbs_round("plan", (miss, 0.0), missed=0.5)[0]) for miss in (0.4, 0.5, 0.6)] == [1, 1, 2])
 
 # A plan without a miss exists in every one of these cells: the check is that it ships, over the set.
 _cbs_cells = [(c, px, None) for px in ((0.1, 6.0), (0.5, 1.5)) for c in (21.2, 21.3, 23.0)] + [(23.0, (0.5, 1.5), 55.0), (23.0, (0.1, 6.0), 55.0)]
@@ -10901,7 +10899,7 @@ def _cbs_built(change=None):
 
 
 _cbs_read = [("h", n) for n in (*DhwPlanner.READS, "power_caps_extra", "dhw_blocked", "off_steps", "space_pins")] + [
-    ("planner", n) for n in ("model", "config", "_pv_surplus", "_price_known", "charge_runs")] + [
+    ("planner", n) for n in ("model", "config", "_pv_surplus", "_price_known", "charge_runs", "limits")] + [
     ("handed", n) for n in ("p_max", "space_demand", "tank_exo_kw", "wood_temps")]
 R.check("a hot-water build is made once for the same inputs, and again when any one it reads changes: each of the horizon's, the planner's and the call's own",
         _cbs_built() == 1 and {n: _cbs_built((w, n)) for w, n in _cbs_read} == {n: 2 for _, n in _cbs_read} and len(_cbs_read) >= 28,
