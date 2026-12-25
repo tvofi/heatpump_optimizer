@@ -1,10 +1,10 @@
 # Part 2: R13-PER-ROOM-ACTUATION-CLIMATE
 
-Contract: `design.md`, C2 to C7, C9 to C12. Base 4a44a6f34277cbe03b5208247b718418bf136c6e. After part 1.
+Contract: `design.md`, C2 to C7, C9 to C14. Base 4a44a6f34277cbe03b5208247b718418bf136c6e. After part 1.
 
 ## Owning seam
 
-`room_actuation.py` (new) owns every write to a room's thermostat, the person's change, the evidence state and the release. Its decisions are a pure function; its writes go through `inputs.write_setpoint_c`. `off_restore.py` keeps the right to restore and is not changed. `coordinator.py` calls it once per cycle, and once when a controlled thermostat's state changes.
+`room_actuation.py` (new) owns every write to a room's thermostat, the person's change, the evidence state and the release. Its decisions are a pure function; its writes go through `inputs.write_setpoint_c`. It also hands the pump's writers the shift of C14; they stay the only writers of the pump. `off_restore.py` keeps the right to restore and is not changed. `coordinator.py` calls it once per cycle, and once when a controlled thermostat's state changes.
 
 ## Shape
 
@@ -28,6 +28,9 @@ Contract: `design.md`, C2 to C7, C9 to C12. Base 4a44a6f34277cbe03b5208247b71841
 8. Rises are written before drops, and drops wait until the rises C9 counts on are reported. A cycle cut short leaves more rooms open, not fewer.
 9. `hvac_mode` is never written.
 10. Scale: command = ceiling + the offset between thermostat and room sensor (E4), rounded up. A person's value is turned back by the same offset.
+
+11. **The pump's command** (C14). `command_shift` of part 1, on the measured temperatures, the reported setpoints and the planned heat of the step, each time `decide` runs. It is added in two places, after today's figure is made and before its own clip: `pump_arbiter.py` `_flow_target` for a flow or return setpoint, ahead of `_feedback`, which then corrects from there; and where `coordinator.py` clips the displacement of the current step, ahead of `heat_curve.publish`. The displacement's own smoothing is not applied to the shift: a room that closed has closed now. `room_left` is read at the same two places and handed to the solver with the inputs of the next plan. A shift the write budget or the settle rule holds back counts as `room_left` 0. When a thermostat's state changes, the shift is made anew in the same call as the lift of C9. Control ended or a stale plan: shift 0, today's command.
+12. **Notes of round 2 taken in.** "Ours" in C6 is compared after the device's own unit and step, so a thermostat in Fahrenheit does not read as a person. The state listener covers the separate room sensor of a controlled room too. `min_flow_share` is bounded 0 to 1 in the validator.
 
 ## The readers that change
 
@@ -68,6 +71,8 @@ One climate in two rooms; the integration's own climate; an entity that is the p
 - **C9 passes the block.** Two rooms, shares of 0.5, both needed. One of them is (a) turned off, (b) made silent, (c) set down by a person, (d) warmer than planned, in the middle of a block just after a write: the other rises in the same call, not at the next cycle or block. Mutations: let a rise wait for the block; use planned instead of measured temperatures; use the command instead of the reported setpoint; drop the state listener.
 - **C3.** Over a night, an away day and a holiday no command is under the bound; Home Assistant is then stopped at each hour of the week in the plant, and no controlled room falls under its day minimum by more than in the same house with its found setpoints. Mutation: bound by the hour's own lower limit.
 - One check per arrow in the diagram and per reason, on `decide` and again through a cycle, an unload, its grace, a restart with stored state, a turn of the wheel while a write is owed, cooling, a stale plan with and without a fault hold, a reload within the grace, and a store left by a crash after saving and before sending.
+- **C14 at the writers.** Without a tank, one of two rooms closes at the thermostat: the flow setpoint, and in a second house the displacement, rises in the same call by the figure of part 1; all open: byte-identical calls. At the end of its scale the command stays there and the next plan refuses the heat. Mutations: add the shift before the smoothing; skip it in `_flow_target`; keep it after control ends.
+- A Fahrenheit thermostat that rounds our command is not a person; a room sensor that warms alone raises the other room in the same call.
 - The trap: a controlled room with a low command does not move `floor_limits`; mutation: put the setpoint back.
 - Order: no moment has less than 1 open by reported setpoints when all can be reached; mutation: drops first.
 - `tests/ha_contract.py`: the call's fields against the real service.
@@ -76,4 +81,4 @@ One climate in two rooms; the integration's own climate; an entity that is the p
 
 ## Order and hot files
 
-Hot: `coordinator.py` (one slot), `rooms.py`, `room_history.py`. The coordinator gains one call and one listener and loses the lines that read the rooms' shortfall for the floor lift, which move behind the module; `coord_footprint` and the class size must not rise. Bug classes to run on the seam: write recorded without delivery (`p11_write_record.py`), and `n_silent_zero.py` on the reasons.
+Hot: `coordinator.py` (one slot), `pump_arbiter.py` (one term in `_flow_target`), `rooms.py`, `room_history.py`. The coordinator gains one call and one listener and loses the lines that read the rooms' shortfall for the floor lift, which move behind the module; `coord_footprint` and the class size must not rise. Bug classes to run on the seam: write recorded without delivery (`p11_write_record.py`), and `n_silent_zero.py` on the reasons.

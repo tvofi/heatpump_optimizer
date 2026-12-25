@@ -1,0 +1,43 @@
+house                  layout found       J first   again   J rule  old cmd  new cmd
+equal rooms            direct open          62.04   -0.00    62.04    62.07    62.07
+equal rooms            direct at wanted     76.25   -0.00    62.07    62.10    62.10
+equal rooms            direct 1 K over      62.72   +0.00    62.04    62.07    62.07
+equal rooms            valve  open          59.65   -0.00    59.65
+equal rooms            valve  at wanted     72.54   -0.00    59.76
+equal rooms            valve  1 K over      59.75   -0.00    59.66
+sun in one room        direct open          68.70   -0.00    57.86    65.96    58.00
+sun in one room        direct at wanted     70.32   -0.00    57.88    66.02    58.02
+sun in one room        direct 1 K over      60.05   +0.00    57.87    65.98    58.00
+sun in one room        valve  open          65.50   -0.00    54.51
+sun in one room        valve  at wanted     66.76   +0.00    54.64
+sun in one room        valve  1 K over      54.83   -0.00    54.67
+one room wanted at 17  direct open         102.55   -0.00    58.83   105.53    59.22
+one room wanted at 17  direct at wanted     67.17   -0.00    57.87   139.61    58.19
+one room wanted at 17  direct 1 K over      62.10   +0.00    57.88   115.09    58.23
+one room wanted at 17  valve  open          96.53   -0.00    56.62
+one room wanted at 17  valve  at wanted     65.36   +0.00    55.26
+one room wanted at 17  valve  1 K over      57.77   -0.00    55.54
+one small emitter      direct open         251.17   -0.00   151.62   267.17   152.94
+one small emitter      direct at wanted    114.04   +0.00   114.04   317.85   114.32
+one small emitter      direct 1 K over     179.41   -0.00   137.74   275.42   141.99
+one small emitter      valve  open         263.03   +0.00   217.79
+one small emitter      valve  at wanted    218.11   +0.00   209.29
+one small emitter      valve  1 K over     257.08   +0.00   214.12
+one leaky room         direct open         378.64   +0.00   248.26   438.39   253.37
+one leaky room         direct at wanted    291.18   +0.00   246.63   453.75   251.83
+one leaky room         direct 1 K over     373.47   +0.00   248.26   438.40   253.37
+one leaky room         valve  open         355.73   +0.00   242.90
+one leaky room         valve  at wanted    287.45   +0.00   242.99
+one leaky room         valve  1 K over     353.12   +0.00   242.91
+two slabs, sun         direct open          53.47   +0.00    51.85    55.88    51.88
+two slabs, sun         direct at wanted     68.87   -0.00    52.74    56.94    52.77
+two slabs, sun         direct 1 K over      55.71   +0.00    52.04    56.44    52.07
+two slabs, sun         valve  open          51.79   -0.00    49.79
+two slabs, sun         valve  at wanted     64.62   +0.00    50.33
+two slabs, sun         valve  1 K over      51.26   +0.00    49.63
+sun, evening fire      direct open          72.03   +0.00    56.40    58.78    56.49
+sun, evening fire      direct at wanted     57.62   -0.00    55.65    57.55    55.83
+sun, evening fire      direct 1 K over      53.61   -0.00    53.61    57.45    53.79
+sun, evening fire      valve  open          52.88   +0.00    44.29
+sun, evening fire      valve  at wanted     54.11   +0.00    44.01
+sun, evening fire      valve  1 K over      44.14   +0.00    44.14
