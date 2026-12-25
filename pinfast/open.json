@@ -102,14 +102,19 @@
    "site": "custom_components/heatpump_optimizer/pv.py:126 GUARD_OFF",
    "anchor": "custom_components/heatpump_optimizer/pv.py:surplus_at GUARD_OFF 64abac10",
    "new": "if False:",
-   "passed": [],
-   "crash": {},
+   "passed": [
+    "tests/features_cycle.py",
+    "tests/manual_plan.py"
+   ],
+   "crash": {
+    "tests/features_inputs.py": "TypeError: 'NoneType' object is not subscriptable"
+   },
    "timed_out": [],
    "cannot_judge": [
     "tests/entities.py"
    ],
    "why": "",
-   "table_says": "undecided",
+   "table_says": "killed by tests/features_inputs.py",
    "not_run": [
     "tests/arch_score_head.py",
     "tests/assistant.py",
@@ -127,16 +132,13 @@
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
-    "tests/features_cycle.py",
     "tests/features_dhw.py",
-    "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/harness_headers.py",
-    "tests/manual_plan.py",
     "tests/optimality.py",
     "tests/plan_view.py",
     "tests/solar_alignment.py",
