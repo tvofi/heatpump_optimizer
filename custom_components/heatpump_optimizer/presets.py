@@ -39,6 +39,7 @@ from .const import (
     DEFAULT_HEATED_AREA,
     finite_float,
 )
+from .emitters import EMITTER_FLOOR, EMITTER_RADIATORS, EMITTERS
 from .entry_config import EntryConfig
 from .thermal_model import ThermalParameters
 
@@ -114,9 +115,6 @@ _ERA_LOSS_W_PER_M2K = {
 }
 
 # --- Emitters --------------------------------------------------------------
-EMITTER_FLOOR = "floor"
-EMITTER_RADIATORS = "radiators"
-EMITTERS: tuple[str, ...] = (EMITTER_FLOOR, EMITTER_RADIATORS)
 
 # A heated screed or slab is a large thermal store that is *actively charged*,
 # so floor heating raises effective thermal mass well beyond the same house
