@@ -98,6 +98,7 @@
    "new": "if False:",
    "passed": [
     "tests/assistant.py",
+    "tests/backtest.py",
     "tests/block_duty.py",
     "tests/config_flow_steps.py",
     "tests/debug_collect.py",
@@ -126,7 +127,6 @@
    "table_says": "killed by tests/features_model.py",
    "not_run": [
     "tests/arch_score_head.py",
-    "tests/backtest.py",
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
@@ -199,8 +199,13 @@
    "new": "if False:",
    "passed": [
     "tests/block_duty.py",
+    "tests/config_flow_steps.py",
+    "tests/features_inputs.py",
+    "tests/features_model.py",
     "tests/guard_pins.py",
-    "tests/plan_view.py"
+    "tests/manual_plan.py",
+    "tests/plan_view.py",
+    "tests/validate.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -216,7 +221,6 @@
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
     "tests/cycle_lane.py",
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
@@ -227,19 +231,15 @@
     "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_dhw.py",
-    "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
-    "tests/manual_plan.py",
     "tests/optimality.py",
     "tests/solar_alignment.py",
     "tests/stress.py",
     "tests/structure.py",
     "tests/typing_ruler.py",
-    "tests/validate.py",
     "tests/wood_advisor.py"
    ]
   },
@@ -298,14 +298,18 @@
    "site": "custom_components/heatpump_optimizer/valve_store.py:464 GUARD_OFF",
    "anchor": "custom_components/heatpump_optimizer/valve_store.py:valve_top_equilibrium GUARD_OFF fad4ad42",
    "new": "if False:",
-   "passed": [],
-   "crash": {},
+   "passed": [
+    "tests/features_model.py"
+   ],
+   "crash": {
+    "tests/features_surface.py": "TypeError: 'NoneType' object is not subscriptable"
+   },
    "timed_out": [],
    "cannot_judge": [
     "tests/entities.py"
    ],
    "why": "",
-   "table_says": "undecided",
+   "table_says": "killed by tests/features_surface.py",
    "not_run": [
     "tests/arch_score_head.py",
     "tests/assistant.py",
@@ -326,9 +330,7 @@
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/harness_headers.py",
@@ -347,7 +349,9 @@
    "site": "custom_components/heatpump_optimizer/valve_store.py:943 CLAMP_DROP",
    "anchor": "custom_components/heatpump_optimizer/valve_store.py:_wood_share_vec CLAMP_DROP f37ca9ce",
    "new": "m = (margin)",
-   "passed": [],
+   "passed": [
+    "tests/features_model.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -375,7 +379,6 @@
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",

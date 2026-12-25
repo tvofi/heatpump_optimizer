@@ -98,3 +98,4 @@
 01:42:07 KILLED custom_components/heatpump_optimizer/valve_store.py:98 CMP_BOUND by tests/features_model.py (25s): charging offset: 0.5 K charges at store + 0.5 with that spread; under it the store and the 5 K prior
 01:42:27 KILLED custom_components/heatpump_optimizer/thermal_model.py:639 CMP_BOUND by tests/features_surface.py (69s): groups lay the plant out: two tanks behind a valve, one without a wood tank, none without a valve, and a group around the valve keeps the wood tank from being i
 01:42:28 KILLED custom_components/heatpump_optimizer/valve_store.py:637 BOOLOP by tests/features_model.py (1s): hybrid source in the kernel, single- and two-zone: zero capacity is the source off bit for bit; an uncapped source books heat and warms the house; the batch twi
+01:45:19 crash only custom_components/heatpump_optimizer/valve_store.py:464 GUARD_OFF under tests/features_surface.py: TypeError: 'NoneType' object is not subscriptable
