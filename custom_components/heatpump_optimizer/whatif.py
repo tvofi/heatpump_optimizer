@@ -285,6 +285,11 @@ def job_key(job: tuple[Any, Any]) -> bytes | None:
     return hashlib.sha256(blob).digest()
 
 
+def _can_bind(overrides: Mapping[str, Any], pump_max_kw: float) -> dict[str, Any]:
+    """``overrides`` without a power cap the pump cannot reach: the solver's bound is the lower of the two, so its problem is the one without it."""
+    return {k: v for k, v in overrides.items() if k != "power_cap_kw" or float(v) < pump_max_kw}
+
+
 async def steady_pair(
     held: WhatIfState, anchor: Any, make_job: Callable[[Mapping[str, Any]], tuple[Any, Any]],
     solve: Callable[[tuple[Any, Any]], Awaitable[Any]], overrides: Mapping[str, Any],
@@ -297,6 +302,7 @@ async def steady_pair(
     the background caller's record: identity, never equality, a re-solve hands
     out a new one) from a job of equal ``job_key``. A job without a key is
     never kept, and nothing is kept from a pair that failed.
+    An ask that cannot change the solver's problem is the live side itself (``_can_bind``).
     """
     kept = held.live_steady
     try:
@@ -306,7 +312,8 @@ async def steady_pair(
             live = kept[2]
         else:
             live = await solve(job)
-        sim = await solve(make_job(overrides))
+        asked = _can_bind(overrides, job[0].model.params.max_electrical_power)
+        sim = await solve(make_job(asked)) if asked else live
     except Exception as err:  # noqa: BLE001 - the figure is dropped, the answer stands
         _LOGGER.debug("What-if steady pair failed: %s", err)
         return None
