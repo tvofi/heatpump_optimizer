@@ -10402,6 +10402,123 @@ R.check("loading the published plan loads neither Home Assistant, the coordinato
         _pub_loaded == [] and {"scipy", "heatpump_optimizer.optimizer"} <= set(_pub_control)
         and "homeassistant" in _pub_loads("accuracy"), f"{_pub_loaded} {_pub_control}")
 
+R.section("R12 hotfix: a finished plan is published before anything else solves")
+
+from plants import _R9F13_NOW as _NP_NOW, _r9f13_make as _np_make  # noqa: E402
+from heatpump_optimizer import coordinator as _np_cm, solve_gate as _np_gate  # noqa: E402
+
+
+async def _np_drive(first=False, ask=None, limit_min=None, waits=True, entity=None):
+    """One cycle of the real coordinator, its what-if waiting for good, and what happened in which order.
+
+    ``first``: no cycle has landed a plan since the start. ``ask``: a refresh is
+    requested during the ``solve`` or the what-if (``tile``). ``limit_min``: the interval.
+    ``entity``: what an entity's listener does with a published plan.
+    """
+    _hass, entry, co = _np_make("np", {"price_tiles_enabled": True, "optimization_interval": 15})
+    seen, gate, real_solve, later = [], _np_gate.gate_for(co), _np_cm._await_optimize, []
+    entry.async_create_background_task = lambda _h, coro, name, **_k: (later.append(name), coro.close())
+
+    def note(what):
+        seen.append((what, (co.data or {}).get("optimization_status")))
+
+    async def solve(*args):
+        note("solve")
+        if ask == "solve" and len(seen) < 4:
+            await co.async_request_refresh()
+        return await real_solve(*args)
+
+    async def tile(_record):
+        note("tile")
+        if ask == "tile":
+            await co.async_request_refresh()
+        if waits:
+            await _asyncio.Event().wait()
+
+    async def act():
+        note("act")
+
+    co._maybe_refresh_price_tile, co._apply_action = tile, act
+    gate.landed = not first
+    if entity:
+        co.async_update_listeners = lambda: entity(co)
+    if limit_min:
+        co._sysid.interval_in_force = lambda *_a: limit_min
+    _np_cm._await_optimize, ended = solve, "returned"
+    try:
+        await _asyncio.wait_for(co._async_update_data(), 20.0)
+    except TimeoutError:
+        ended = "held back"
+    finally:
+        _np_cm._await_optimize = real_solve
+    return seen, ended, later, co.update_interval.total_seconds()
+
+
+def _np_run(**how):
+    _sa_dt.freeze(_NP_NOW)
+    try:
+        return _asyncio.run(_np_drive(**how))
+    finally:
+        _sa_dt.freeze(None)
+
+
+_np_first = _np_run(first=True)
+R.check("the first cycle after a start publishes its plan before the pump is written, and adds no what-if",
+        _np_first[0] == [("solve", None), ("act", "optimal")] and _np_first[1] == "returned", str(_np_first))
+_np_later = _np_run(waits=False)
+R.check("a later cycle publishes its plan first too, then runs one what-if; the next cycle is due one interval on",
+        _np_later[0] == [("solve", None), ("act", "optimal"), ("tile", "optimal")] and _np_later[2] == []
+        and 890.0 < _np_later[3] <= 900.0, str(_np_later))
+_np_asked = _np_run(ask="solve")
+R.check("a refresh asked for during the solve is one cycle of its own after the plan is out: no second solve inside this "
+        "one, and no what-if before it (#1754)",
+        [k for k, _s in _np_asked[0]] == ["solve", "act"] and len(_np_asked[2]) == 1, str(_np_asked))
+_np_gives = _np_run(ask="tile")
+R.check("a refresh asked for during the what-if ends it, and follows",
+        _np_gives[1] == "returned" and len(_np_gives[2]) == 1, str(_np_gives))
+_np_due = _np_run(limit_min=0.02)
+R.check("a what-if ends when the next cycle is due, which then waits no further interval",
+        _np_due[1:] == ("returned", [], 1.0), str(_np_due))
+
+
+def _np_breaks(co):
+    if co.data and not co.optimization_running:
+        raise RuntimeError("an entity's own fault")
+
+
+_np_broken = _np_run(first=True, entity=_np_breaks)
+R.check("an entity that raises on the published plan does not keep the pump from its write",
+        [k for k, _s in _np_broken[0]] == ["solve", "act"] and _np_broken[1] == "returned", str(_np_broken))
+
+
+def _np_late(landed, solving, mode="auto"):
+    """The warning two intervals after a start: what it says."""
+    _hass, _entry, co = _np_make("np_late")
+    gate, said = _np_gate.gate_for(co), []
+    co._mode, gate.landed, gate.solving = mode, landed, solving
+    real, _np_gate._LOGGER = _np_gate._LOGGER, SimpleNamespace(warning=lambda msg, *a: said.append(msg % a))
+    try:
+        _asyncio.run(_np_gate.async_warn_unplanned(co, 30.0, _NP_NOW))
+    finally:
+        _np_gate._LOGGER = real
+    return said
+
+
+async def _np_light():
+    _hass, _entry, co = _np_make("np_light")
+    co._skip_solve_once = True
+    return (await co._async_update_data())["first_solve_pending_bound_s"], [t[0] for t in getattr(co.hass, "timers", [])]
+
+
+_np_said = [_np_late(False, True), _np_late(False, False), _np_late(True, True), _np_late(False, True, "off")]
+R.check("no plan two intervals after a start is said once in the log, and whether the solve still runs; a published plan or "
+        "a mode without plans says nothing",
+        "still running" in _np_said[0][0] and "has not finished" in _np_said[1][0] and _np_said[2:] == [[], []], str(_np_said))
+_np_mark = _asyncio.run(_np_light())
+_np_every = _np_make("np_every")[2].update_interval.total_seconds()
+R.check("the card may say 'calculating the first plan' for as long as a first solve can run, and a start arms the warning",
+        _np_mark[0] == _np_every + _np_cm.PROCESS_REPLY_TIMEOUT_S and 2.0 * _np_every in _np_mark[1], f"{_np_mark} {_np_every}")
+
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))
 
 

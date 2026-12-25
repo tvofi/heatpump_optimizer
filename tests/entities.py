@@ -3932,8 +3932,8 @@ _P2_CYCLE = {"_async_update_data", "async_run_optimization", "_apply_action"}
 _P2_FENCED = {
     "pump_arbiter.apply", "self._async_drive_pumps", "self._async_save_accuracy",
     "self._async_save_energy_totals", "self._async_watch_learning_drift",
-    "self._command_frequency", "self._maybe_refresh_price_tile",
-    "self._maybe_run_fuse_advisor", "self._record_accuracy",
+    "self._command_frequency",
+    "self._record_accuracy",
     "self._record_quiet_comfort_period", "self._track_realised_peak",
 }
 
