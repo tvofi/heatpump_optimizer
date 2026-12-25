@@ -62,3 +62,4 @@
 1798221448 HB merged-head checks: entities and mutation table finishing, then push
 1798222862 HB mutation table on the merged head in its last baseline
 1798224438 HB last mutants on the merged head
+1798224902 HB main took v11.2.0 with 5 conflicts: merged, checks rerunning on the merge
