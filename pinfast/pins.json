@@ -19,6 +19,11 @@
     "old": "    return gained",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/zone_solver.py:binding_room RETURN_DEL ad708638": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return np.concatenate([air[group[:1], 0], air[group, steps + 1]]), floors[group, steps]",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/zone_solver.py:named_tracks GUARD_OFF dc786800": {
     "killed_by": "tests/debug_collect.py",
     "old": "    if not p.nzone_active:",
@@ -38,6 +43,11 @@
     "killed_by": "tests/debug_collect.py",
     "old": "    if not isinstance(target, tuple):",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=5."
+  },
+  "custom_components/heatpump_optimizer/zone_solver.py:zone_caps RETURN_DEL 72ff2d38": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return caps",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
   "custom_components/heatpump_optimizer/zone_solver.py:zone_state RETURN_DEL ba6e8525": {
     "killed_by": "tests/typing_ruler.py",
