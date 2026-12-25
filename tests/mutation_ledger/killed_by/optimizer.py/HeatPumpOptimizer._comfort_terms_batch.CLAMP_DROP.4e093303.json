@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._comfort_terms_batch CLAMP_DROP 4e093303",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        undershoot, overshoot = np.maximum(0, temp_min_bounds - room_t), np.maximum(0, room_t - temp_max_bounds)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`undershoot, overshoot = (0), np.maximum(0, room_t - temp_max_bounds)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=17. Each of the 2 sites under this anchor was killed."
+}

@@ -67,3 +67,9 @@
 05:45:17 KILLED custom_components/heatpump_optimizer/lockstep.py:107 GUARD_OFF by tests/guard_pins.py (21s): R11-D3-PINS-solver runs side by side share a batch and nothing else
 05:45:20 harmless comment under tests/manual_plan.py: LIVES 26s
 05:45:20 KILLED custom_components/heatpump_optimizer/manual_plan.py:299 BOOLOP by tests/manual_plan.py (25s): fixed_mode_manual_pins: comfort and boost honour space pinned off above floor without stale release; fixed_mode_manual_pins: comfort serves each setup's pinned 
+05:45:40 KILLED custom_components/heatpump_optimizer/optimizer.py:2067 RETURN_DEL by tests/guard_pins.py (23s): R11-D3-PINS-solver deb28126 0.1 kW steps not logged active; R11-D3-PINS-solver 4e5a67b9 0.1 kW steps not planned heating hours; R11-D3-PINS-solver ed5e3ec5 0.1 
+05:45:40 KILLED custom_components/heatpump_optimizer/optimizer.py:1139 BOOLOP by tests/guard_pins.py (24s): R11-MUTPIN-optimizer d9b2b8a5 hold candidate 1e-9 better is not adopted
+05:45:40 KILLED custom_components/heatpump_optimizer/optimizer.py:3866 CLAMP_DROP by tests/guard_pins.py (20s): R11-D3-PINS-solver 68ef00f4 manual plan repaired at most three rounds; R11-D3-PINS-solver both solve paths commit every end; R11-D3-PINS-solver deb28126 0.1 kW 
+05:46:03 KILLED custom_components/heatpump_optimizer/optimizer.py:3866 CLAMP_DROP by tests/guard_pins.py (23s): R11-D3-PINS-solver 68ef00f4 manual plan repaired at most three rounds; R11-D3-PINS-solver both solve paths commit every end; R11-D3-PINS-solver deb28126 0.1 kW 
+05:46:04 KILLED custom_components/heatpump_optimizer/optimizer.py:5773 GUARD_OFF by tests/guard_pins.py (24s): R11-MUTPIN-optimizer 45535842 1e-6 kW surplus publishes no series
+05:46:05 KILLED custom_components/heatpump_optimizer/optimizer.py:5305 CMP_BOUND by tests/guard_pins.py (25s): R11-D3-PINS-solver 56de38e4 1e-9 kW refusal not tightened
