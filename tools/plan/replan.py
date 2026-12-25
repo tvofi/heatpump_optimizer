@@ -13,7 +13,8 @@ What it reads
     `git show`; `tools/plan/durations.json` (the measured, cached durations);
     `VERSION` from the checkout. No network and no GitHub state: the same
     inputs produce byte-identical output. `--measure-ci` and `--measure-sizes`
-    reach GitHub; each rewrites the durations file, never a plan. A roster size
+    reach GitHub, the latter not when it replays an existing `--prs-cache`. Each
+    writes the durations file (or `--out-durations`), never a plan. A roster size
     `sizes_hours` does not carry is refused, naming the roster, the group and
     the size: a duration is never invented (the live roster's `XS` has no
     measured sample).
@@ -22,17 +23,20 @@ The schedule
     List scheduling over the roster's `after` edges. The pull-request slots are
     `DEFAULT_CAPS`' unless the command line gives them (`cli_caps`). The owner's
     dispatch priority goes first and longest-remaining-path within a tier. The
-    priority is `dispatch_tier`'s, derived at every replan from the roster alone.
-    It is main, then hotfixes, then the top tier (an outside request or
+    priority is `dispatch_tier`'s, derived at every replan from the roster's
+    fields and this replan's critical path, never from a stored list. It is main, then hotfixes, then the top tier (an outside request or
     `critical_path()`'s output for the graph as it stands, unordered between
-    them), then production, and the other instruments ranked by the roster's
-    `savings` field (absent sorts last). `TIER_LEGEND` names them. Height breaks
-    ties within a tier. A group holds a slot from its start (the PR opens) to
-    its finish (the PR merges). Groups whose fixer is already working
-    (`LIVE_STAGES`, or `--live-refs`/`--in-flight` evidence) were dispatched
-    before the replan. Each starts once its `after` groups have merged, past the
-    slot and coordinator caps, as do a held group with no open carry and a
-    design-only group.
+    them), then production and any work saving `SAVING_TIER_HOURS` or more. The
+    rest come last, ranked by the roster's `savings` field before height (absent
+    sorts last). `TIER_LEGEND` names the tiers. A group holds a slot from its start (the PR opens) to
+    its finish (the PR merges). Groups whose fixer is already working were
+    dispatched before the replan. Without `--live-refs`/`--in-flight` evidence
+    those are the groups in `LIVE_STAGES`. With it, they are the groups with an
+    open pull request, and those in `LIVE_STAGES` with a work ref. Each starts
+    once its `after` groups have merged, past the slot and coordinator caps, as
+    do a held group with no open carry and a design-only group. A
+    post-closure group starts only after the round-close stamp, and a group held
+    behind a deferral is not scheduled.
 
     The coordinator cap is enforced on the groups the PLAN dispatches, apart
     from exempted critical-path groups. The inherited in-progress set can itself
@@ -67,17 +71,19 @@ Why it checks what it checks
     on a planned dispatch while `slots` groups are already in flight or `seats`
     already working. Exempt critical-path groups are not counted. It refuses
     more than `coordinator_cap` PLANNED groups in flight touching
-    `coordinator.py`, exempt ones apart; an inherited coordinator record that is
+    `coordinator.py`, those marked `exempt_coordinator` apart; an inherited coordinator record that is
     missing or disagrees with the groups. It refuses a dependency that finishes
     after its dependent starts. An inherited in-progress group that started
     before its dependency is recorded in
     `generated.inherited_dependency_violations`, not refused -- the replan
     cannot undo it. It refuses a stamp cadence breach; a wave opening with more
-    than `slots` planned groups in flight; a summary that disagrees with the
-    groups it summarises; a STALE plan. A plan is stale when its
-    `generated.roster_blob` is not the roster's blob at its `roster_ref` now
-    (`stale_reason`, the rule the page renderer `tools/audit/seat/plan_page.py`
-    refuses on too). A schedule computed from a roster that has since moved is
+    than `slots` planned groups in flight. It refuses a summary whose
+    `batches`, `stamps`, `groups_open`, `closure_conditions` or `closure`
+    disagrees with the plan, and a STALE plan. A plan is stale when its
+    `generated.roster_blob` is not the roster's blob now, at `--roster-ref` or
+    else the plan's own `roster_ref`. One pinning no blob, or whose roster cannot
+    be read, is refused too (`stale_reason`, the rule the page renderer
+    `tools/audit/seat/plan_page.py` refuses on too). A schedule computed from a roster that has since moved is
     not the plan either, and before this rule `--check` printed PLAN OK on one.
     `--self-test` plants each violation and proves the refusal fires.
 
@@ -91,7 +97,7 @@ Token capacity (tvofi 2026-12-06/07)
     when the wait costs no more than the cut, and its slot goes to the next
     group in priority order. `apply_capacity` then moves every instant past
     the pauses before it and restates the slack in wall hours. No group work
-    lies in a pause. Each group gains `segments`, its wall intervals with the
+    lies in a pause. Each scheduled group gains `segments`, its wall intervals with the
     pauses it crosses cut out, a start at a pause's start moves to its end, and
     a group crossing a pause ends that pause's length later. The plan
     gains `capacity` (pauses, runs, accounts, burn, exhaustion, the closure
@@ -102,12 +108,13 @@ Token capacity (tvofi 2026-12-06/07)
     the plan is byte-identical to one drawn without the option.
 
 plan.json shape
-    It holds `schema`. `generated` is {roster_ref, roster_blob, start, version,
+    The main keys, not all of them: `build_plan` writes more, and `--capacity` and a
+    next round add their own. It holds `schema`. `generated` holds {roster_ref, roster_blob, start, version,
     round, durations, model {sizes_hours, live_remaining_fraction,
     sizes_provenance}, caps, inherited_coordinator,
-    inherited_dependency_violations}. `summary` is {closure, wall_hours,
+    inherited_dependency_violations}. `summary` holds {closure, wall_hours,
     ci_minutes, batches, stamps, ...} and `critical_path` is [group...].
-    `groups` is {name: {wave, start, finish, slot, duration_minutes, size, lane,
+    An open group in `groups` holds {name: {wave, start, finish, slot, duration_minutes, size, lane,
     tier, level, live, inherited, coordinator, batch, stamp, after}}. `waves` is
     [{wave, opens, drains, stamp, batch, groups}]. `batches` is
     [{id, at, groups}] and `stamps` is [{version, at, kind, batch, carries}].
@@ -327,7 +334,7 @@ def roster_lane(group: dict) -> str:
     """The lane a group is drawn in and counted under for the stamp cadence.
 
     Ported from the out-of-tree renderer this replaces, which was the only
-    definition. It reads `kind` first, then the group's own name, then the files
+    definition. It tries rules on the group's name and `kind` first, then the files
     it owns, then a tool-landing kind or roster `class` (the signal
     `work_class` prices). Only a group none of these places is core
     model work (tvofi 2026-11-06: instrument and CI fixes were drawn there).
@@ -388,7 +395,7 @@ def dependency_graph(G: dict, legacy: dict | None = None) -> tuple[dict, set, se
     naming no group in the roster is refused: silently dropping it would make
     a dependency look met when the roster has a typo. A discharged group
     (`roster_lib.discharged` over `legacy`, the roster's cut-over carries) is a
-    merged `carries-open` group every carry of which is marked. It is done here:
+    merged `carries-open` group every carry of which is marked or legacy. It is done here:
     no fixer work is left, so it takes no slot and clears its after-edges
     (tvofi 2026-11-07, proposal 1).
     """
@@ -504,12 +511,12 @@ TIER_LEGEND = {
 def dispatch_tier(group: dict, on_cp: bool, savings: float | None) -> tuple[int, str]:
     """(tier, the roster fields that decided it) for one open group.
 
-    Read from the roster alone. `kind` "main" or a `-MAIN-FIX`/`-MAIN-RED`
+    Read from the group's roster fields and the two arguments. `kind` "main" or a `-MAIN-FIX`/`-MAIN-RED`
     name is main. `roster_lib.is_hotfix` (the `hotfix` flag or a HOTFIX name, of
     any work class) is a hotfix. `on_cp` (`critical_path()`'s output, never a
     stored list) or a `source` of outside (`roster_lib.is_outside`, never a
-    list of names) is the top tier. `work_class` production, or an
-    instrument whose `savings` is at least SAVING_TIER_HOURS, is the
+    list of names) is the top tier. `work_class` production, or
+    any other work whose `savings` is at least SAVING_TIER_HOURS, is the
     production tier; else the instrument tier.
     """
     g, k = group["group"], group.get("kind")
@@ -1074,9 +1081,9 @@ def production_groups_since(commits: list, G: dict) -> list:
     """Production groups with a substantive `custom_components` change since
     the last tag, once each however many pull requests they took.
     `commits`: [{"subject": str, "diff": the change against the first parent
-    of custom_components}]. A group is named by a merge's topic branch, as
-    `topic_evidence` matches one, else by the longest roster group name in the
-    subject (a squash). Main's merges read "Merge pull request #N from
+    of custom_components}]. A group is named by a merge's topic branch, else by
+    the longest roster group name in the subject (a squash, or a branch naming no
+    group's topic). Main's merges read "Merge pull request #N from
     tvofi/fix/<topic>"; a part branch `<topic>-p2` extends its group's topic at
     a `-` boundary."""
     by_topic = {t: n for n in G for t in topics_of(G[n])}

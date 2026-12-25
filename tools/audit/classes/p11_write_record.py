@@ -20,8 +20,8 @@ nothing names counts as a write.
 FLAG: one of those writes has no condition on its own path (an enclosing test, or an earlier
 `if` of an enclosing block that leaves) that refuses it when the target is unavailable.
 Accepted refusals are an "unavailable" / STATE_UNAVAILABLE comparison, `.available`,
-`delivers_to(...)`, or a `number_reading(...)` compared with None. The last is accepted although
-`number_reading` returns None only with no state object, so unavailable is not caught.
+`delivers_to(...)`, or a `number_reading(...)` compared with None or tested for truth. The last is
+accepted although `number_reading` returns None only with no state object, so unavailable is not caught.
 Text after the write, and text in no condition, is no guard.
 Not read, so not claimed: which entity a condition tests, a service called by
 `getattr` or a name computed at run time without `await`, and modules below the package's top level.
