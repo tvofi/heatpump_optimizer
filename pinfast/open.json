@@ -56,6 +56,7 @@
    "new": "CAP_REPAIR_WORK = 7.6",
    "passed": [
     "tests/assistant.py",
+    "tests/backtest.py",
     "tests/block_duty.py",
     "tests/boost_duration.py",
     "tests/config_flow_steps.py",
@@ -84,7 +85,6 @@
    "table_says": "undecided",
    "not_run": [
     "tests/arch_score_head.py",
-    "tests/backtest.py",
     "tests/boost_drift_replay.py",
     "tests/class_ratchet.py",
     "tests/cycle_lane.py",
@@ -206,6 +206,10 @@
    "new": "for i in np.flatnonzero(requirement[start:end] - temps[start + 1 : end + 1] >= SHORTFALL_K):",
    "passed": [
     "tests/block_duty.py",
+    "tests/edge.py",
+    "tests/features_actuation.py",
+    "tests/features_dhw.py",
+    "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_surface.py",
     "tests/guard_pins.py",
@@ -231,13 +235,9 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
-    "tests/edge.py",
     "tests/env_drift.py",
     "tests/features.py",
-    "tests/features_actuation.py",
     "tests/features_cycle.py",
-    "tests/features_dhw.py",
-    "tests/features_inputs.py",
     "tests/features_plan.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
@@ -254,7 +254,11 @@
    "site": "custom_components/heatpump_optimizer/dhw_charges.py:390 GUARD_OFF",
    "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:cap_round GUARD_OFF 6172e408",
    "new": "if False:",
-   "passed": [],
+   "passed": [
+    "tests/features_inputs.py",
+    "tests/features_model.py",
+    "tests/features_surface.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -281,10 +285,7 @@
     "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_dhw.py",
-    "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/harness_headers.py",
@@ -303,7 +304,9 @@
    "site": "custom_components/heatpump_optimizer/dhw_charges.py:394 CMP_BOUND",
    "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:cap_round CMP_BOUND 88a6bb74",
    "new": "return plan if plan.dhw_breach_cost < 0.0 or spent() else better(plan, solve())",
-   "passed": [],
+   "passed": [
+    "tests/features_model.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -331,7 +334,6 @@
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
