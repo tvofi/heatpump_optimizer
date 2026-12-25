@@ -164,3 +164,4 @@
 1798226026 CKPT selftest step carry-check-and-the rc=0 snapshot af3fc519f956
 1798226054 HB waits for done-selftests
 1798226075 CKPT selftest step train-launcher rc=0 snapshot 3d6492319179
+1798226082 CKPT selftest step figure-check rc=0 snapshot ef195de7ded9
