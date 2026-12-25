@@ -2059,6 +2059,24 @@ def _r12_minutely(last):
 _r12_table("R12: readings every minute credit after twenty", _r12_minutely, ((19,), False), ((20,), True))
 
 
+def _r12_saves(*seconds):
+    """How often the record is written over a hot reading at each of ``seconds``."""
+    guard = _r12_free_rig(f"r12_saves_{seconds}").guard
+    written, save = [], guard.async_save
+
+    async def counted():
+        written.append(guard.hold_minutes)
+        await save()
+
+    guard.async_save = counted
+    _r12_hot(guard, *seconds)
+    return len(written)
+
+
+_r12_table("R12: the record is written only as the held minutes grow", _r12_saves,
+           ((0,), 0), ((0, 0), 0), ((0, 60, 60), 1))
+
+
 def _r12_stopped_for(stop_s):
     """(after one reading, after twenty more minutes of them) once six held minutes met a stop of ``stop_s``."""
     hass, name = FakeHass(), f"r12_stop_{stop_s}"
