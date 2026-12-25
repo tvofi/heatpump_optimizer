@@ -25,6 +25,7 @@ pool: run.sh default order, 47 invocations less tests/entities.py and tests/stre
   features_cycle rc=0 seconds=1
   features_dhw rc=1 seconds=8
   block_duty rc=0 seconds=15
+  boost_duration rc=0 seconds=1
 
 == FAIL lines (each with the 3 lines after it)
 
