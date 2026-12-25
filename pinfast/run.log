@@ -67,3 +67,5 @@
 02:44:24 KILLED custom_components/heatpump_optimizer/zone_solver.py:382 RETURN_DEL by tests/typing_ruler.py (32s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 02:44:27 KILLED custom_components/heatpump_optimizer/zone_solver.py:421 RETURN_DEL by tests/typing_ruler.py (28s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 02:44:31 KILLED custom_components/heatpump_optimizer/zone_solver.py:540 RETURN_DEL by tests/typing_ruler.py (26s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+02:47:29 harmless comment under tests/features_actuation.py: LIVES 88s
+02:47:29 KILLED custom_components/heatpump_optimizer/sysid.py:410 CLAMP_DROP by tests/features_actuation.py (89s): the sweep's comfort bound, both sides: on the leaky house at -5 degC five levels at the band top fit 0.8 K but five with no heat do not, so four run (r12's zero
