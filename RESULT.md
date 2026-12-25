@@ -15,7 +15,8 @@ GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/layout.py rc=0 (10 s, logs/
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/arch_score_head.py: NOT RUN
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/boost_drift_replay.py rc=0 (226 s, logs/008.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/stress.py rc=1 (731 s, logs/009.log)
-GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/closure.py selftest: NOT RUN
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/closure.py selftest rc=0 (4 s, logs/010.log)
+instrument self-tests rc=0 (1 of 1 steps)
 
     FAIL no scenario exceeds its own recorded cost by the budget factor  [winter/tariff+cycle at 263.9x its reference vs its own budget 207.3x (recorded 69.1x x 3); confirmed at median 238.7x over 3 re-solves (min 228.0x, max 264.6x); winter/tariff+pv+cycle at 248.0x its reference vs its own budget 212.
     ok   no scenario got dramatically cheaper without a re-record
