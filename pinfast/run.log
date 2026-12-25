@@ -103,3 +103,5 @@
 01:44:06 KILLED custom_components/heatpump_optimizer/valve_store.py:818 GUARD_OFF by tests/features_model.py (14s): no valve: the house meter is not read (the pump's heat is the emitters')
 01:46:48 KILLED custom_components/heatpump_optimizer/thermal_model.py:3693 GUARD_OFF by tests/features_surface.py (68s): each of the 384 setups: a schedule alone, stepped or run whole, is its row of a batch of nine, bit for bit
 01:46:49 crash only custom_components/heatpump_optimizer/thermal_model.py:4059 GUARD_OFF under tests/features_surface.py: KeyError: 'zone_air'
+01:47:37 KILLED custom_components/heatpump_optimizer/valve_store.py:1038 GUARD_OFF by tests/features_model.py (2s): two-zone valve batch twin at the store's floor: a store just above the coldest zone with the pump off gives the emitters nothing, bit for bit as the scalar step
+01:47:38 crash only custom_components/heatpump_optimizer/valve_store.py:1095 GUARD_OFF under tests/features_model.py: TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'
