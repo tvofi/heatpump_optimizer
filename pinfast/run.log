@@ -83,3 +83,6 @@
 01:33:06 harmless comment under tests/features_surface.py: LIVES 87s
 01:33:06 crash only custom_components/heatpump_optimizer/dhw_charges.py:190 GUARD_OFF under tests/features_surface.py: KeyError: b'\x80\x05\x95\xaf\x03\x00\x00\x00\x00\x00\x00(\x8c\x16numpy._core.multiarray\x94\x8c\x06scalar\x94\x93\x94\x8c\x05numpy\x94\x8c\x05dtype\x94\x93\x94\x8c\x02f8\x94\x89\x88\x87\x94R\x94(K\x03
 01:33:06 KILLED custom_components/heatpump_optimizer/scenario_offer.py:625 GUARD_OFF by tests/features_surface.py (84s): a backfill with no month pending ends ok, without judging the hourly inputs
+01:38:26 harmless comment under tests/features_actuation.py: LIVES 100s
+01:38:26 KILLED custom_components/heatpump_optimizer/sysid.py:1418 CMP_BOUND by tests/features_actuation.py (90s): an experiment stamped a day ahead of the clock is no run, so the probe and the fit may arm; null: a run under the new clock, an hour ago or now, waits although 
+01:38:26 crash only custom_components/heatpump_optimizer/sysid.py:1730 GUARD_OFF under tests/features_actuation.py: TypeError: unsupported operand type(s) for -: 'float' and 'NoneType'

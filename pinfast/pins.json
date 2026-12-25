@@ -84,6 +84,11 @@
     "old": "    if not pending:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
   },
+  "custom_components/heatpump_optimizer/sysid.py:_probe_waits CMP_BOUND 86d21173": {
+    "killed_by": "tests/features_actuation.py",
+    "old": "        (t for t in (probe.probe_since(), probe_run and probe_run.timestamp()) if t and t <= now_s),  # one ahead of the clock is no run",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`(t for t in (probe.probe_since(), probe_run and probe_run.timestamp()) if t and t < now_s),  # one ahead of the clock is no run`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2."
+  },
   "custom_components/heatpump_optimizer/valve_store.py:wood_coupled RETURN_DEL 382eb0db": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return p is not None and p.two_tank_modelled and tanks_coupled(p)",
