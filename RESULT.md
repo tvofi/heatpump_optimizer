@@ -30,3 +30,4 @@ Rows (metric | tree | ablate | rc | wall | peak RSS | value, or the last line of
 - **public_unused** | tree=D | ablate=unset | rc=0 | wall=6s | peak_rss=329MB | {"_inlined_bases": 0, "public_unused": 0}
 - **public_unused** | tree=DC15 | ablate=C15 | rc=0 | wall=7s | peak_rss=329MB | {"_inlined_bases": 0, "public_unused": 0}
 - **layering** | tree=null | ablate=unset | rc=0 | wall=9s | peak_rss=318MB | {"_inlined_bases": 0, "layer_violations": 2, "unused_boundary_imports": 0, "private_cross_module": 6}
+- **layering** | tree=D | ablate=unset | rc=0 | wall=7s | peak_rss=329MB | {"_inlined_bases": 0, "layer_violations": 2, "unused_boundary_imports": 0, "private_cross_module": 2}
