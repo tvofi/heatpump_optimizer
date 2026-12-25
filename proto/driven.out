@@ -1,0 +1,3 @@
+rows by the gate: {'mask to play': 441, 'no throttling valve': 512, 'under 100 L': 112} | rows given as a bare tuple, no house to read: 51
+of the rows with a mask, layout as the product reads it: {'single_tank_valve': 303, 'two_tank_4way': 117, 'valve_upper_direct_slab': 21}
+no curve to write to: 10 houses solved, the computed value forces the pump on in 960 of 960 steps

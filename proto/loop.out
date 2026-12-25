@@ -1,0 +1,50 @@
+# first sample: every 9th row, all rules (loop.py ... 50,65 9)
+rows with a mask to play: 49 cases: 98 errors: {}
+null   number      {'better': 38, 'WORSE': 24, 'equal': 36} sum -1132.1
+    +2624.75 install 837 valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_c tank 50 3-way winter_mild real False | bill 95.73->97.40, end -53.22->-54.76, limits 14380.90->17003.85, pull 16.74->18.41, peak 6.94->7.22, still 0.0 h
+    +868.16 install 837 valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_c tank 50 4-way winter_mild real True | bill 75.05->74.41, end -34.92->-35.99, limits 8435.74->9305.17, pull 15.32->15.76, peak 4.62->4.82, still 0.0 h
+    +119.37 install 861 valve_upper_direct_slab/zones=True/wood=False/dhw=combi custom/buf tank 50 3-way summer_warm real True | bill 55.09->55.13, end -56.22->-56.28, limits 28921.86->29041.19, pull 28.46->28.53, peak 7.35->7.36, still 0.0 h
+    +80.36 install 189 no_valve/zones=True/wood=False/dhw=combi custom/buffer=large/valve tank 65 4-way winter_cold real True | bill 93.12->94.18, end -19.37->-19.90, limits 461.78->541.36, pull 5.83->6.06, peak 1.44->1.53, still 0.0 h
+    +73.27 install 357 single_tank_valve/zones=False/wood=True/dhw=combi custom/buffer=la tank 65 4-way winter_mild real False | bill 36.75->38.13, end -14.94->-16.36, limits 120.73->193.62, pull 5.86->6.26, peak 0.91->1.05, still 0.0 h
+    +15.42 install 669 two_tank_4way/zones=True/wood=True/dhw=combi internal_coil/buffer= tank 50 4-way winter_cold real False | bill 75.89->76.33, end -12.59->-13.28, limits 397.81->413.43, pull 5.33->5.39, peak 1.73->1.75, still 0.0 h
+    +11.70 install 501 two_tank_4way/zones=False/wood=False/dhw=combi internal_coil/buffe tank 50 3-way summer_warm real False | bill 15.67->15.69, end -24.66->-24.69, limits 5323.71->5335.43, pull 11.60->11.60, peak 2.35->2.36, still 0.0 h
+    +7.75 install 429 single_tank_valve/zones=True/wood=True/dhw=separate/buffer=large/v tank 50 3-way winter_cold real True | bill 40.52->39.34, end 1.68->2.38, limits 0.00->8.09, pull 3.12->3.25, peak 0.00->0.00, still 0.0 h
+null   cheap price {'equal': 51, 'WORSE': 25, 'better': 22} sum -1128.7
+off    number      {'WORSE': 17, 'better': 62, 'hot water missed more': 4, 'equal': 19} sum -219864.8
+    +27.05 install 597 two_tank_4way/zones=True/wood=False/dhw=separate/buffer=large/valv tank 65 3-way winter_mild real True | bill 11.70->12.02, end 13.71->13.84, limits 0.00->25.73, pull 2.66->3.53, peak 0.00->0.00, still 18.3 h
+    +6.30 install 974 two tank + wood coil, 100 L wood tank tank 65 3-way summer_cool real True | bill 5.46->5.16, end -3.74->4.85, limits 0.00->0.00, pull 2.96->0.96, peak 0.00->0.00, still 24.0 h
+    +1.64 install 717 valve_upper_direct_slab/zones=False/wood=False/dhw=separate + wood tank 65 3-way winter_mild real False | bill 15.51->13.49, end 8.20->11.67, limits 0.00->0.00, pull 1.33->1.53, peak 0.00->0.00, still 18.3 h
+    +1.55 matrix row 72 tank 65 3-way shoulder real False | bill 5.64->4.90, end 4.13->6.37, limits 0.00->0.00, pull 1.06->1.11, peak 0.00->0.00, still 24.0 h
+    +1.47 matrix row 0 tank 50 3-way shoulder real True | bill 10.81->8.97, end 2.42->5.62, limits 0.00->0.00, pull 0.99->1.11, peak 0.00->0.00, still 24.0 h
+    +1.47 install 477 two_tank_4way/zones=False/wood=False/dhw=none/buffer=large/valve=T tank 50 3-way winter_mild real True | bill 16.67->14.75, end 7.18->10.09, limits 0.00->0.00, pull 1.11->1.59, peak 0.00->0.00, still 18.3 h
+    +1.34 matrix row 0 tank 50 4-way shoulder real False | bill 10.52->8.94, end 1.54->4.39, limits 0.00->0.00, pull 0.96->1.03, peak 0.00->0.00, still 24.0 h
+    +1.27 matrix row 72 tank 65 4-way shoulder real True | bill 5.64->4.90, end 3.33->5.45, limits 0.00->0.00, pull 1.14->1.03, peak 0.00->0.00, still 24.0 h
+off    cheap price {'WORSE': 12, 'better': 68, 'hot water missed more': 4, 'equal': 18} sum -220023.1
+rail   number      {'better': 65, 'WORSE': 14, 'hot water missed more': 7, 'equal': 19} sum -88188.8
+    +235.06 install 333 single_tank_valve/zones=False/wood=True/dhw=combi internal_coil/bu tank 65 3-way summer_cool real False | bill 15.31->18.03, end -16.24->-18.41, limits 556.82->791.93, pull 7.23->6.62, peak 0.72->0.88, still 14.2 h
+    +235.06 install 573 two_tank_4way/zones=False/wood=True/dhw=combi external_station/buf tank 65 3-way summer_cool real False | bill 15.31->18.03, end -16.24->-18.41, limits 556.82->791.93, pull 7.23->6.62, peak 0.72->0.88, still 14.2 h
+    +123.44 install 237 no_valve/zones=True/wood=True/dhw=combi external_station/buffer=la tank 50 4-way winter_mild real False | bill 38.16->39.88, end -14.75->-16.33, limits 676.12->800.60, pull 6.91->5.72, peak 2.15->2.33, still 5.0 h
+    +72.78 install 357 single_tank_valve/zones=False/wood=True/dhw=combi custom/buffer=la tank 65 4-way winter_mild real False | bill 36.75->39.73, end -14.94->-16.84, limits 120.73->192.55, pull 5.86->5.73, peak 0.91->1.10, still 3.9 h
+    +36.75 install 525 two_tank_4way/zones=False/wood=False/dhw=combi custom/buffer=large tank 65 3-way shoulder real False | bill 28.40->29.35, end -12.74->-13.46, limits 232.92->269.49, pull 5.54->5.49, peak 0.58->0.61, still 7.6 h
+    +24.34 install 741 valve_upper_direct_slab/zones=False/wood=False/dhw=combi external_ tank 65 3-way summer_warm real True | bill 13.74->13.88, end -21.05->-21.26, limits 3942.71->3967.45, pull 10.25->9.91, peak 2.07->2.09, still 18.0 h
+    +0.83 install 165 no_valve/zones=True/wood=False/dhw=combi internal_coil/buffer=larg tank 65 3-way shoulder real True | bill 31.03->32.02, end -10.19->-9.42, limits 0.00->0.00, pull 3.63->2.70, peak 0.00->0.00, still 10.4 h
+    +0.83 install 405 single_tank_valve/zones=True/wood=False/dhw=combi external_station tank 65 3-way shoulder real True | bill 31.03->32.02, end -10.19->-9.42, limits 0.00->0.00, pull 3.63->2.70, peak 0.00->0.00, still 10.4 h
+rail   cheap price {'equal': 23, 'better': 64, 'hot water missed more': 7, 'WORSE': 11} sum -88207.3
+stop   number      {'equal': 64, 'WORSE': 3, 'better': 31} sum -79228.2
+    +6.16 install 141 no_valve/zones=True/wood=False/dhw=none/buffer=large/valve=True tank 65 3-way summer_warm real False | bill 4.38->4.38, end -10.33->-10.33, limits 2383.84->2390.06, pull 8.96->8.90, peak 2.31->2.31, still 17.5 h
+    +6.16 install 381 single_tank_valve/zones=True/wood=False/dhw=separate + wood coil/b tank 65 3-way summer_warm real False | bill 4.38->4.38, end -10.33->-10.33, limits 2383.84->2390.06, pull 8.96->8.90, peak 2.31->2.31, still 17.5 h
+    +0.41 install 117 no_valve/zones=False/wood=True/dhw=combi tank_in_tank/buffer=large tank 50 3-way winter_mild real False | bill 45.34->46.33, end -20.85->-21.39, limits 0.00->0.00, pull 4.36->4.32, peak 0.00->0.00, still 1.7 h
+stop   cheap price {'equal': 64, 'WORSE': 3, 'better': 31} sum -79247.2
+told   number      {'better': 74, 'WORSE': 2, 'hot water missed more': 19, 'equal': 22} sum -115235.4
+    +0.32 install 45 no_valve/zones=False/wood=False/dhw=separate + wood coil/buffer=lar tank 50 3-way shoulder real True | bill 6.08->5.30, end 8.39->9.56, limits 0.00->0.00, pull 0.97->0.90, peak 0.00->0.00, still 18.8 h
+    +0.20 install 597 two_tank_4way/zones=True/wood=False/dhw=separate/buffer=large/valv tank 65 3-way winter_mild real True | bill 11.70->10.95, end 13.71->14.40, limits 0.00->0.00, pull 2.66->2.93, peak 0.00->0.00, still 11.8 h
+told   cheap price {'equal': 22, 'better': 76, 'hot water missed more': 19} sum -115335.8
+# same rows: today, hold (Part 1)
+rows with a mask to play: 49 cases: 98 errors: {}
+hold   number      {'equal': 64, 'better': 33, 'WORSE': 1} sum -81755.4
+    +0.41 install 117 no_valve/zones=False/wood=True/dhw=combi tank_in_tank/buffer=large tank 50 3-way winter_mild real False | bill 45.34->46.33, end -20.85->-21.39, limits 0.00->0.00, pull 4.36->4.32, peak 0.00->0.00, still 1.7 h
+hold   cheap price {'equal': 64, 'better': 33, 'WORSE': 1} sum -81775.4
+# second sample: every 10th row (loop.py ... 65,50 10)
+rows with a mask to play: 45 cases: 90 errors: {}
+hold   number      {'equal': 64, 'better': 26} sum -50630.9
+hold   cheap price {'equal': 64, 'better': 26} sum -50639.2
