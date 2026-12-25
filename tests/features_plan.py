@@ -10380,6 +10380,34 @@ _pf_re = _pf_ro.model.simulate_trajectory(_pf_rs, _pf_rk, _pf_rx)
 R.check("D2-s2-04: the ceiling repair cuts a refusing step to the power that just fills the tank to the outlet",
         _pf_rc and 0.0 < _pf_rk[0] < 5.0 and abs(float(_pf_re[4][-1]) - _PF_OUTLET) < 0.1, f"{_pf_rk} {float(_pf_re[4][-1])}")
 
+R.section("Grid fee: the mean over an interval, across a window edge and a clock change")
+# A window edge inside an interval with second-level ends: the first and the last minute weigh by their overlap.
+from datetime import datetime, timedelta, timezone  # noqa: E402
+from zoneinfo import ZoneInfo as _gf_ZI  # noqa: E402
+
+from heatpump_optimizer import grid_fee as _gf_mod  # noqa: E402
+
+
+def _gf_mean(rule, start, seconds):
+    """The mean fee over ``seconds`` from the UTC instant ``start``, read in Stockholm."""
+    at = [(start + timedelta(seconds=s)).astimezone(_gf_ZI("Europe/Stockholm")) for s in (0, seconds)]
+    return _gf_mod.GridFeeSchedule(mode=_gf_mod.MODE_RULES, fixed=0.2, rules=_gf_mod.parse_rules(rule)).interval_fee(*at)
+
+
+_gf_means = [
+    _gf_mean("12:15-13:00 = 1", datetime(2026, 1, 15, 11, 7, 23, tzinfo=timezone.utc), 900),  # 7 min 37 s before the edge
+    _gf_mean("12:15-13:00 = 1", datetime(2026, 1, 15, 11, 14, 30, tzinfo=timezone.utc), 40),  # 30 s before it, 10 s after
+    _gf_mean("12:15-13:00 = 1", datetime(2026, 1, 15, 11, 15, 5, tzinfo=timezone.utc), 20),  # inside one minute
+    _gf_mean("03:00-04:00 = 1", datetime(2026, 3, 29, 0, 59, 50, tzinfo=timezone.utc), 40),  # 01:59:50 to 03:00:30
+    _gf_mean("02:30-03:00 = 1", datetime(2026, 10, 25, 0, 59, 50, tzinfo=timezone.utc), 40),  # 02:59:50 to 02:00:30
+]
+R.check(
+    "an interval's fee weighs a rule by the seconds it covers, across both clock changes",
+    all(abs(got - 0.2 - want) < 1e-12 for got, want in zip(_gf_means, (443 / 900, 10 / 40, 1.0, 30 / 40, 10 / 40))),
+    repr(_gf_means),
+)
+
+
 R.section("R12-MOVE-M2: the solved half of the payload is built outside the coordinator")
 import os as _pub_os  # noqa: E402
 import subprocess as _pub_sub  # noqa: E402
@@ -10707,34 +10735,6 @@ _np_mark = _asyncio.run(_np_light())
 _np_every = _np_make("np_every")[2].update_interval.total_seconds()
 R.check("the card may say 'calculating the first plan' for as long as a first solve can run, and a start arms the warning",
         _np_mark[0] == _np_every + _np_cm.PROCESS_REPLY_TIMEOUT_S and 2.0 * _np_every in _np_mark[1], f"{_np_mark} {_np_every}")
-
-
-R.section("Grid fee: the mean over an interval, across a window edge and a clock change")
-# A window edge inside an interval with second-level ends: the first and the last minute weigh by their overlap.
-from datetime import datetime, timedelta, timezone  # noqa: E402
-from zoneinfo import ZoneInfo as _gf_ZI  # noqa: E402
-
-from heatpump_optimizer import grid_fee as _gf_mod  # noqa: E402
-
-
-def _gf_mean(rule, start, seconds):
-    """The mean fee over ``seconds`` from the UTC instant ``start``, read in Stockholm."""
-    at = [(start + timedelta(seconds=s)).astimezone(_gf_ZI("Europe/Stockholm")) for s in (0, seconds)]
-    return _gf_mod.GridFeeSchedule(mode=_gf_mod.MODE_RULES, fixed=0.2, rules=_gf_mod.parse_rules(rule)).interval_fee(*at)
-
-
-_gf_means = [
-    _gf_mean("12:15-13:00 = 1", datetime(2026, 1, 15, 11, 7, 23, tzinfo=timezone.utc), 900),  # 7 min 37 s before the edge
-    _gf_mean("12:15-13:00 = 1", datetime(2026, 1, 15, 11, 14, 30, tzinfo=timezone.utc), 40),  # 30 s before it, 10 s after
-    _gf_mean("12:15-13:00 = 1", datetime(2026, 1, 15, 11, 15, 5, tzinfo=timezone.utc), 20),  # inside one minute
-    _gf_mean("03:00-04:00 = 1", datetime(2026, 3, 29, 0, 59, 50, tzinfo=timezone.utc), 40),  # 01:59:50 to 03:00:30
-    _gf_mean("02:30-03:00 = 1", datetime(2026, 10, 25, 0, 59, 50, tzinfo=timezone.utc), 40),  # 02:59:50 to 02:00:30
-]
-R.check(
-    "an interval's fee weighs a rule by the seconds it covers, across both clock changes",
-    all(abs(got - 0.2 - want) < 1e-12 for got, want in zip(_gf_means, (443 / 900, 10 / 40, 1.0, 30 / 40, 10 / 40))),
-    repr(_gf_means),
-)
 
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))
 
