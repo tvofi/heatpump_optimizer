@@ -4,6 +4,8 @@ An outside user's house heated early at a dear price, rightly: its upper floor w
 
 After each solve `slot_drivers.judge_runs` takes a circuit's first run (the one going on, or the next) out of the plan, plays the rest without solving, and publishes what each term of the plan's own objective loses or saves. The minimum temperature is one row per zone, so the zone the run is for is the row that rises most. Room heating and hot water are judged apart; a step both run on carries both. The card reads: *Heating now so the upper floor stays above 18 °C at 14:00 tomorrow. Without this run the upper floor would be at 16.2 °C at 14:00 tomorrow, and its minimum is 18 °C.* A step no specific reason took and whose run is for a later minimum carries the new reason `later_floor` instead of `scheduled`, in the plan's slots, the reason sensors and the narrative, in all six languages.
 
+**Repaired after the first review.** (1) A row's direction is now the sign of its own published cost, so a row is neutral only at a cost of 0.00; before, a share under 0.5 % of all rows read *no effect now*, and the minimum's penalty pushed the energy row under it (cost -137 in a cold two-zone house). (2) The floor carries `with_c`, the kept plan's own temperature at that time; where it is under the minimum (a pump too small for the day) the card says *Heating now so the upper floor falls less far below 18 °C*, and the reason label no longer says the minimum holds. (3) The Finnish sentences no longer put *kello* before a time that already carries *klo*.
+
 An idle circuit gives its reason and no rows. What heating now would cost needs one more plan to be played, so this judgement does not give it for free and it is left out.
 
 **The rows that go**, each a heuristic beside the objective:
@@ -21,7 +23,7 @@ The inputs only those rows read go too: `SolveLimits.away_floor_drop_c`, `away.f
 
 **Touched in `optimizer.py`** (batch D2 rebuilds the solver beside this): `OptimizationResult`, `_Horizon` and `SolveLimits` (fields), `_build_result` (one argument), `optimize` (three arguments less), `_build_comfort_bounds` (returns the lift alone), `_solve_objectives` (the scalar `objective` names its terms and, asked with `scored=`, hands them out; same operands in the same order), `_optimize_space_only` and `_optimize_with_dhw` (score the shipped plan through the same objective; `arm_through`'s walk is now the closure `played`, moved whole).
 
-**Rules and constants added**: none new. `NEUTRAL_BELOW_PCT` (0.5 %) stays as it was, a display rule: without it a rounding remnant draws an arrow. The run is `channel_heating_steps`, the plan's own running rule. "For a later minimum" means that row rises most, with no threshold.
+**Rules and constants added**: no number. `NEUTRAL_BELOW_PCT` (0.5 %) is removed. New rules: a direction is the sign of the row's cost as published (to 0.01), so solver dust stays neutral; without it a real cost reads as nothing. The card picks the short sentence where the published `with_c` is under the published `limit_c`; without it the card promises a minimum the plan misses. One string key, `time.today`, gives a same-day time its clock word in the why-now sentences (Finnish *klo*); without it that sentence reads *(14.00)*. The run is `channel_heating_steps`, the plan's own running rule. "For a later minimum" means that row rises most, with no threshold.
 
 **Combination matrix.** No setup is worse, because no plan, temperature, write or cost moves: the judgement reads a finished plan. That is measured to the last bit, so an independent plant would play the same schedule and read a difference of exactly 0 in every row.
 
@@ -34,6 +36,8 @@ The inputs only those rows read go too: `SolveLimits.away_floor_drop_c`, `away.f
 | away with and without a return | 2 | `tests/features_actuation.py`: the minimum named is the setback's, and the configured one after a return |
 | start price, power fee, price weight, on/off pump, mode leg minimums | 5 | same check |
 | heating blocked or cooling (no space run) | 1 | own check: the blocked circuit has no account, hot water keeps its own |
+| two zones in the cold, the energy row's share under 0.5 % | 1 | own check in `tests/features_surface.py`: the energy row points to idle |
+| a pump too small for the coldest day | 1 | own check in `tests/features_surface.py` (`with_c` under the minimum) and `tests/card.mjs` (the sentence) |
 | every golden scenario and the reported house | 51 | harness, 0 plans moved |
 | the D12 pairwise rows: sensors present and absent, emitters, layouts, compressors, sources, languages | 73 | harness, 0 plans moved |
 | more than two zone groups | 0 | stays as today: the objective scores the upper and lower zone only, so the account names those |
@@ -42,41 +46,50 @@ Alternatives: a row beside the six was refused, as it leaves five that point the
 
 ## Head
 
-8dd9bac60c14986f0221645672f8d21f9837012c, on batch D1 (`32ae616b`) merged with main `381da76e`. "Base" below is that merge, `04188eb4b5`.
+79ddea0d1ea25951cb6ca6ca799dd565880310de, merge base with main `659aa761`. "Base" below is the first head's base, `04188eb4b5`.
 
 ## Mutation proof
 
 `PROOF later-floor-reads-scheduled: killed by tests/features_surface.py, which the diff changed; green on the head and on an inert edit` (`REASON_LATER_FLOOR` put back to `REASON_SCHEDULED` in `slot_drivers.mark_later_floor`).
 
-All 132 drawn mutants of the added production lines were run against the group's own checks. What those checks leave standing: `payload.py`'s TypedDict fields and docstrings, an unused import and `slot_drivers._drivers`' `or 1.0` (0 divided by anything is 0), none of which changes behaviour. `narrative.py`'s text table is pinned by the language parity checks. Two sites of the comfort floor are killed by `tests/features.py`'s R11-OUTSIDE-ROOMS-3B bounds checks instead: the unclipped 22.8 band, and the lift read per step under a mould floor.
+Each repair put back, one at a time, at this head, fails its test (green without):
+- direction by share again: `tests/features_surface.py`, 2 checks.
+- the card always promising: `tests/card.mjs`, *a minimum the plan itself misses is not promised*.
+- `with_c` replaced by the temperature without the run: `tests/features_surface.py`, 3 checks.
+- *kello {when}* back in Finnish: `tests/card.mjs`, *in no language is the clock word doubled*.
+
+On the first head, all 132 drawn mutants of the added production lines were run against the group's own checks. What those checks leave standing: `payload.py`'s TypedDict fields and docstrings, an unused import and `slot_drivers._drivers`' `or 1.0` (0 divided by anything is 0), none of which changes behaviour. `narrative.py`'s text table is pinned by the language parity checks. Two sites of the comfort floor are killed by `tests/features.py`'s R11-OUTSIDE-ROOMS-3B bounds checks instead: the unclipped 22.8 band, and the lift read per step under a mould floor.
 
 ## Unpinned sites
 
-Each is killed by the why-now span of `tests/features_surface.py` (run by hand or by the shard run above); `mutation-autofix` records the pins.
+The why-now span of `tests/features_surface.py` kills them (the first head's shard run; the two direction sites were re-run here); `mutation-autofix` records the pins.
 
 - `custom_components/heatpump_optimizer/comfort_floor.py:41 CLAMP_DROP`: ` held: np.ndarray = np.minimum(low, high - 0.5)`: killed, pinned by `mutation-autofix`
 - `custom_components/heatpump_optimizer/comfort_floor.py:42 RETURN_DEL`: ` return held`: killed, pinned by `mutation-autofix`
 - `custom_components/heatpump_optimizer/optimizer.py:5076 RETURN_DEL`: ` return comfort_targets, temp_min_bounds, temp_max_bounds, li`: killed, pinned by `mutation-autofix`
 - `custom_components/heatpump_optimizer/optimizer.py:5622 GUARD_OFF`: ` if scored is not None:`: killed, pinned by `mutation-autofix`
 - `custom_components/heatpump_optimizer/optimizer.py:5629 RETURN_DEL`: ` return total`: killed, pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/slot_drivers.py:112 GUARD_OFF`: ` if required is None:`: killed, pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/slot_drivers.py:123 RETURN_DEL`: ` return terms[0]`: killed, pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/slot_drivers.py:161 GUARD_OFF`: ` if True not in heats:`: killed, pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/slot_drivers.py:164 RETURN_DEL`: ` return range(start, heats.index(False, start) if False in he`: killed, pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/slot_drivers.py:170 CLAMP_DROP`: ` short = floor - without_c - np.maximum(floor - with_c, 0.0)`: killed, pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/slot_drivers.py:184 GUARD_OFF`: ` if power is None or run is None:`: killed, pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/slot_drivers.py:193 BOOLOP`: ` _missed_floor(zone, kept, without, times, dt_hours) if term`: killed, pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/slot_drivers.py:193 CMP_BOUND`: ` _missed_floor(zone, kept, without, times, dt_hours) if term`: killed, pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/slot_drivers.py:194 RETURN_DEL`: ` return out`: killed, pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/slot_drivers.py:199 GUARD_OFF`: ` if why is None or why.floor is None:`: killed, pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/slot_drivers.py:202 BOOLOP`: ` REASON_LATER_FLOOR if reason == REASON_SCHEDULED and i in wh`: killed, pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/slot_drivers.py:221 RETURN_DEL`: ` return sorted(rows, key=lambda row: -abs(row["weight"]))`: killed, pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/slot_drivers.py:246 CMP_BOUND`: ` if i >= len(reasons):`: killed, pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/slot_drivers.py:246 GUARD_OFF`: ` if i >= len(reasons):`: killed, pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/slot_drivers.py:250 BOOLOP`: ` if why is not None and i in why.steps:`: killed, pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/slot_drivers.py:250 GUARD_OFF`: ` if why is not None and i in why.steps:`: killed, pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/slot_drivers.py:252 GUARD_OFF`: ` if why.floor is not None:`: killed, pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/slot_drivers.py:255 RETURN_DEL`: ` return {"t": result.timestamps[i].isoformat(), "channels": c`: killed, pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/slot_drivers.py:108 GUARD_OFF`: ` if required is None:`: drawn and killed on the first head's same line; `mutation-autofix` records the pin
+- `custom_components/heatpump_optimizer/slot_drivers.py:119 RETURN_DEL`: ` return terms[0]`: drawn and killed on the first head's same line; `mutation-autofix` records the pin
+- `custom_components/heatpump_optimizer/slot_drivers.py:157 GUARD_OFF`: ` if True not in heats:`: drawn and killed on the first head's same line; `mutation-autofix` records the pin
+- `custom_components/heatpump_optimizer/slot_drivers.py:160 RETURN_DEL`: ` return range(start, heats.index(False, start) if False in he`: drawn and killed on the first head's same line; `mutation-autofix` records the pin
+- `custom_components/heatpump_optimizer/slot_drivers.py:166 CLAMP_DROP`: ` short = floor - without_c - np.maximum(floor - with_c, 0.0)`: drawn and killed on the first head's same line; `mutation-autofix` records the pin
+- `custom_components/heatpump_optimizer/slot_drivers.py:180 GUARD_OFF`: ` if power is None or run is None:`: drawn and killed on the first head's same line; `mutation-autofix` records the pin
+- `custom_components/heatpump_optimizer/slot_drivers.py:189 BOOLOP`: ` _missed_floor(zone, kept, without, times, dt_hours) if term `: drawn and killed on the first head's same line; `mutation-autofix` records the pin
+- `custom_components/heatpump_optimizer/slot_drivers.py:189 CMP_BOUND`: ` _missed_floor(zone, kept, without, times, dt_hours) if term `: drawn and killed on the first head's same line; `mutation-autofix` records the pin
+- `custom_components/heatpump_optimizer/slot_drivers.py:190 RETURN_DEL`: ` return out`: drawn and killed on the first head's same line; `mutation-autofix` records the pin
+- `custom_components/heatpump_optimizer/slot_drivers.py:195 GUARD_OFF`: ` if why is None or why.floor is None:`: drawn and killed on the first head's same line; `mutation-autofix` records the pin
+- `custom_components/heatpump_optimizer/slot_drivers.py:198 BOOLOP`: ` REASON_LATER_FLOOR if reason == REASON_SCHEDULED and i in wh`: drawn and killed on the first head's same line; `mutation-autofix` records the pin
+- `custom_components/heatpump_optimizer/slot_drivers.py:205 GUARD_OFF`: ` if cost == 0:`: killed here by the direction check of `tests/features_surface.py`
+- `custom_components/heatpump_optimizer/slot_drivers.py:207 CMP_BOUND`: ` return "run" if cost > 0 else "idle"`: killed here by the direction check of `tests/features_surface.py`
+- `custom_components/heatpump_optimizer/slot_drivers.py:207 RETURN_DEL`: ` return "run" if cost > 0 else "idle"`: killed here by the direction check of `tests/features_surface.py`
+- `custom_components/heatpump_optimizer/slot_drivers.py:218 RETURN_DEL`: ` return sorted(rows, key=lambda row: -abs(row["weight"]))`: drawn and killed on the first head's same line; `mutation-autofix` records the pin
+- `custom_components/heatpump_optimizer/slot_drivers.py:243 CMP_BOUND`: ` if i >= len(reasons):`: drawn and killed on the first head's same line; `mutation-autofix` records the pin
+- `custom_components/heatpump_optimizer/slot_drivers.py:243 GUARD_OFF`: ` if i >= len(reasons):`: drawn and killed on the first head's same line; `mutation-autofix` records the pin
+- `custom_components/heatpump_optimizer/slot_drivers.py:247 BOOLOP`: ` if why is not None and i in why.steps:`: drawn and killed on the first head's same line; `mutation-autofix` records the pin
+- `custom_components/heatpump_optimizer/slot_drivers.py:247 GUARD_OFF`: ` if why is not None and i in why.steps:`: drawn and killed on the first head's same line; `mutation-autofix` records the pin
+- `custom_components/heatpump_optimizer/slot_drivers.py:249 GUARD_OFF`: ` if why.floor is not None:`: drawn and killed on the first head's same line; `mutation-autofix` records the pin
+- `custom_components/heatpump_optimizer/slot_drivers.py:252 RETURN_DEL`: ` return {"t": result.timestamps[i].isoformat(), "channels": c`: drawn and killed on the first head's same line; `mutation-autofix` records the pin
 
 ## Null control
 
@@ -96,8 +109,8 @@ Each is killed by the why-now span of `tests/features_surface.py` (run by hand o
 
 ## Red checks
 
-`none` predicted; `mutation` stays green with the sites above pinned by its autofix lane. The card state `score_open` moves on the hover text of the **Why now** header and is claimed in `tests/golden/card_claimed_drift.txt`. The body's red history was not read in this box; it is read once per head before the merge.
-- `tests / mutation` at 8dd9bac60c14: red by construction on the 23 site(s) under `## Unpinned sites`; mutation-autofix pins killed sites after the push.
+`none` predicted; `mutation` stays green with the sites above pinned by its autofix lane. The `plan-why` screenshots were regenerated at this head and are byte-identical; they show no driver rows, so no docs image is stale. The card state `score_open` moves on the hover text of the **Why now** header and is claimed in `tests/golden/card_claimed_drift.txt`. The body's red history was not read in this box; it is read once per head before the merge.
+- `tests / mutation` at 8dd9bac60c14: red by construction on the site(s) under `## Unpinned sites`; mutation-autofix pins killed sites after the push.
 
 ## Forward-carry
 
