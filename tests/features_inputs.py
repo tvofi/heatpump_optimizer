@@ -1896,7 +1896,7 @@ def _uf_run(temps, steps, flagged=(), occupied_k=None, external=False, start=Non
     state = {"heating": False, "k": 0}
     lrn = _TrLearner(
         FakeHass(), "uf", **_rc_owner(ThermalParameters(dhw_enabled=True)),
-        frozen=lambda key, sample=_rc_lf.Sample.ROOM_AIR, evidence=_rc_lf.NO_EVIDENCE: (
+        frozen=lambda key, sample=_rc_lf.Sample.ROOM_AIR, evidence=_rc_lf.NO_EVIDENCE, since=None: (
             "away" if state["k"] == occupied_k and sample != _rc_lf.Sample.PLANT
             else "plant" if state["k"] == plant_k and sample == _rc_lf.Sample.PLANT
             else _rc_lf.reason(_rc_lf.Facts(), (key,), sample, evidence)),
@@ -6334,10 +6334,11 @@ for _rs_name, _rs_got, _rs_want in (
     ("a buffer store", _rs_run(**_RS_STORE), True),
     ("a buffer store of exactly the smallest volume that counts", _rs_run(buffer_tank_volume=_rsc.BUFFER_STORE_MIN_VOLUME), True),
     ("a mixing valve", _rs_run(**_RS_VALVE), True),
-    ("hot water", _rs_run(**_RS_DHW), True),
+    ("a direct floor plant with hot water: the tank takes the pump's water in turns", _rs_run(**_RS_DHW), False),
+    ("a buffer store with hot water", _rs_run(**_RS_STORE, **_RS_DHW), True),
     ("null control: two sensors on a plant with all three", _rs_run(floor="sensor.floor", **_RS_STORE, **_RS_VALVE, **_RS_DHW), False),
-    ("null control: no floor loop return", _rs_run(floor=None, **_RS_DHW), False),
-    ("null control: neither return configured", _rs_run(pump=None, floor=None, **_RS_DHW), False),
+    ("null control: no floor loop return", _rs_run(floor=None, **_RS_STORE), False),
+    ("null control: neither return configured", _rs_run(pump=None, floor=None, **_RS_STORE), False),
 ):
     R.check(f"shared return sensor: {_rs_name} -> {'warned' if _rs_want else 'silent'}", _rs_got == _rs_want, f"{_rs_got}")
 

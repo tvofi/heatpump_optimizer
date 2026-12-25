@@ -9874,7 +9874,7 @@ def _la_coord(entry_id="la", **cfg):
 
 def _la_facts(**facts):
     """The cycle's facts as given, whatever the coordinator would read."""
-    return _la_mock.patch.object(_la_cm, "_freeze_facts", lambda _coord: _la_lf.Facts(**facts))
+    return _la_mock.patch.object(_la_cm, "_freeze_facts", lambda _coord, _since=None: _la_lf.Facts(**facts))
 
 
 def _la_unplanned(on):
@@ -9988,8 +9988,8 @@ def _la_settled(split):
     c._pending_prediction = None if split is None else {"when": _LA_T0 - _la_td(minutes=30), "split": split, "power": 3.0}
     _la_dt.freeze(_LA_T0)
     try:
-        with _la_mock.patch.object(_la_cm, "_freq_fold_blocked", lambda _c, s: seen.append(tuple(s)) or True), \
-                _la_mock.patch.object(_la_cm, "_fold_flow_lift", lambda _c, s: seen.append(tuple(s))), \
+        with _la_mock.patch.object(_la_cm, "_freq_fold_blocked", lambda _c, s, *_opened: seen.append(tuple(s)) or True), \
+                _la_mock.patch.object(_la_cm, "_fold_flow_lift", lambda _c, s, *_opened: seen.append(tuple(s))), \
                 _la_mock.patch.object(type(c), "_freq_entity_reading", lambda self: (50.0, 20.0, 90.0, "x")):
             c._record_accuracy()
         return seen, c._commanded_split()

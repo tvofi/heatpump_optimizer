@@ -307,11 +307,12 @@ class AccuracyTracker:
             # that missed its measurement window is unverifiable.
         self.lead_pending = keep
 
-    def void_pending(self) -> None:
-        """Drop every unmatured prediction: the plan that made them stopped
-        being what runs, so scoring them would charge the model with errors
-        it never made."""
-        self.lead_pending.clear()
+    def void_pending(self, by: datetime | None = None) -> None:
+        """Drop every unmatured prediction, or those filed ``by`` then: the plan
+        that made them stopped being what runs, so scoring them would charge
+        the model with errors it never made."""
+        self.lead_pending = [] if by is None else [
+            row for row in self.lead_pending if utc_shift(row[0], -timedelta(hours=row[1])) > by]
 
     def has_lead_history(self) -> bool:
         """Whether any lead bucket has actually scored a pair.

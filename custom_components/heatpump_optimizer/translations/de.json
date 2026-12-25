@@ -2603,7 +2603,7 @@
     },
     "return_sensor_shared": {
       "title": "Pumpenrücklauf und Fußbodenrücklauf sind derselbe Sensor",
-      "description": "{entity} ist sowohl als Rücklauf der Wärmepumpe als auch als Rücklauf des Fußbodenkreises eingetragen. Diese Anlage hat zwischen Wärmepumpe und Fußboden einen Pufferspeicher, ein Mischventil oder Warmwasser, sodass beide verschieden warm sein können und ein Sensor nicht beide messen kann. Der Estrich wird dann womöglich wärmer oder kälter eingeschätzt, als er ist, und die Heizung falsch geplant. Leeren Sie in den Sensoroptionen das Feld für den Fußbodenrücklauf oder wählen Sie einen Sensor im Fußbodenkreis selbst. Speist die Wärmepumpe die Fußbodenkreise direkt, ist ein Sensor richtig und Sie können dies ignorieren."
+      "description": "{entity} ist sowohl als Rücklauf der Wärmepumpe als auch als Rücklauf des Fußbodenkreises eingetragen. Diese Anlage hat zwischen Wärmepumpe und Fußboden einen Pufferspeicher oder ein Mischventil, sodass beide verschieden warm sein können und ein Sensor nicht beide messen kann. Der Estrich wird dann womöglich wärmer oder kälter eingeschätzt, als er ist, und die Heizung falsch geplant. Leeren Sie in den Sensoroptionen das Feld für den Fußbodenrücklauf oder wählen Sie einen Sensor im Fußbodenkreis selbst. Speist die Wärmepumpe die Fußbodenkreise direkt, ist ein Sensor richtig und Sie können dies ignorieren."
     },
     "floor_return_implausible": {
       "title": "Der Fußboden-Rücklaufsensor misst weit wärmer als jeder Fußbodenkreis",

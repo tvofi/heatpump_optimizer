@@ -2603,7 +2603,7 @@
     },
     "return_sensor_shared": {
       "title": "Pumpens returløb og gulvslyngens returløb er samme sensor",
-      "description": "{entity} er valgt både som varmepumpens returløb og som gulvslyngens returløb. Anlægget har en buffertank, en blandeventil eller varmt brugsvand mellem varmepumpen og gulvet, så de to kan have forskellig temperatur, og én sensor kan ikke måle begge. Gulvet kan så vurderes varmere eller koldere, end det er, og varmen planlægges forkert. Tøm feltet for gulvkredsens returtemperatur under sensorindstillingerne, eller vælg en sensor i selve gulvslyngen. Forsyner varmepumpen gulvslyngerne direkte, er én sensor rigtig, og du kan se bort fra dette."
+      "description": "{entity} er valgt både som varmepumpens returløb og som gulvslyngens returløb. Anlægget har en buffertank eller en blandeventil mellem varmepumpen og gulvet, så de to kan have forskellig temperatur, og én sensor kan ikke måle begge. Gulvet kan så vurderes varmere eller koldere, end det er, og varmen planlægges forkert. Tøm feltet for gulvkredsens returtemperatur under sensorindstillingerne, eller vælg en sensor i selve gulvslyngen. Forsyner varmepumpen gulvslyngerne direkte, er én sensor rigtig, og du kan se bort fra dette."
     },
     "floor_return_implausible": {
       "title": "Sensoren for gulvets retur viser langt varmere end nogen gulvslynge",
