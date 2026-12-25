@@ -43,3 +43,7 @@
 02:08:47 KILLED custom_components/heatpump_optimizer/published_plan.py:309 RETURN_DEL by tests/typing_ruler.py (24s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 02:08:56 KILLED custom_components/heatpump_optimizer/zone_learning.py:62 RETURN_DEL by tests/typing_ruler.py (24s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 02:09:10 KILLED custom_components/heatpump_optimizer/thermal_model.py:2543 RETURN_DEL by tests/guard_pins.py (10s): R11-D3-PINS-solver 7da9151a off-pinned lead window bought ahead; R11-D3-PINS-solver 936bcb2d unreachable breach skipped, later one repaired; R11-D3-PINS-solver 
+02:09:26 unchanged tests/config_flow_steps.py: rc=0 failed=0 38s
+02:09:26 crash only custom_components/heatpump_optimizer/config_flow.py:785 GUARD_OFF under tests/config_flow_steps.py: TypeError: unsupported operand type(s) for /: 'float' and 'NoneType'
+02:09:32 unchanged tests/assistant.py: rc=0 failed=0 3s
+02:09:32 crash only custom_components/heatpump_optimizer/config_flow.py:785 GUARD_OFF under tests/assistant.py: TypeError: unsupported operand type(s) for /: 'float' and 'NoneType'
