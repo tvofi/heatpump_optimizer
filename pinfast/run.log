@@ -48,3 +48,5 @@
 02:04:55 KILLED custom_components/heatpump_optimizer/dhw_charges.py:134 CLAMP_DROP by tests/features_model.py (119s): displaced space heat is re-bought within 6 h either side, both ends included, else at the dearest step near
 02:04:57 KILLED custom_components/heatpump_optimizer/dhw_planner.py:1023 GUARD_OFF by tests/features_model.py (108s): a house with hot water and a derate is heated: the arms rank at the hot water as planned, the published tank reads both legs
 02:05:18 KILLED custom_components/heatpump_optimizer/fabric_learning.py:404 CMP_BOUND by tests/features_model.py (25s): #4667: fold_joint_heat_loss_and_gains recovers both true UA scale (1.25) and genuine internal gains (0.80 kW)
+02:06:40 unchanged tests/features_model.py: rc=0 failed=0 136s
+02:06:40 KILLED custom_components/heatpump_optimizer/coordinator.py:5330 GUARD_OFF by tests/features_model.py (122s): the house learner takes a residual inside the shared 1 K gate and refuses one outside it on either side; the lower floor reads learned from its first sample on

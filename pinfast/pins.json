@@ -4,6 +4,11 @@
     "old": "    return 0.05 <= elapsed_h <= longest_h",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._async_learn_house_heat_loss GUARD_OFF 83fc8027": {
+    "killed_by": "tests/features_model.py",
+    "old": "        if loss_residual_rejected(residual, \"house heat loss\"):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
   "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._settle_defrost GUARD_OFF ec0656e0": {
     "killed_by": "tests/guard_pins.py",
     "old": "            if 0.25 * _interval_in_force(self) <= window.seconds / 60.0 <= 3.0 * _ctx_of(self)._config.optimization_interval:",
