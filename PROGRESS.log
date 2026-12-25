@@ -1,1 +1,2 @@
 1798192955 INIT r12-ciproxy-batchd1-d0608f6a-heavy
+1798193078 CKPT setup: unshallow and fetch running in background; checkout of d0608f6a pending snapshot abcbd7f2679c
