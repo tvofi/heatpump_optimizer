@@ -2,3 +2,4 @@
 1798238207 HB alive
 1798238207 CKPT read brief and issues; waiting on outside-learn-freeze-r2 handoff snapshot 66df6325c526
 1798238226 HB waits for --help
+1798238498 HB waits for done-r2ho
