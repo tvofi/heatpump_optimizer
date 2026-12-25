@@ -63,7 +63,7 @@ from collections.abc import AsyncIterator, Awaitable, Callable, Mapping
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
-from typing import Any
+from typing import Any, cast
 from weakref import WeakKeyDictionary
 
 from . import issues
@@ -129,7 +129,11 @@ class Turn:
         value: T = self._pins[name]
         return value
 
-    async def run(self, solve: Callable[[], Awaitable[Any]]) -> Any:
+    def pinned(self, name: str) -> Any:
+        """The input ``name`` where it has been read, else None."""
+        return self._pins.get(name)
+
+    async def solved(self, solve: Callable[[], Awaitable[Any]]) -> Any:
         """The next solve's result: kept, or solved now; ``PartOwed`` where this interval has had its one."""
         self._asked += 1
         if self._asked <= len(self.done):
@@ -178,8 +182,6 @@ class SolveGate:
     took: dict[str, float] = field(default_factory=dict)
     #: The what-ifs with a single solve that ran out of the interval: when, and the time it had.
     cut: dict[str, tuple[float, float]] = field(default_factory=dict)
-    #: Publishes what the cycle knows, before an admitted what-if holds it.
-    ahead: Callable[[], Awaitable[None]] | None = field(default=None, repr=False)
     #: The current main solve's one background what-if has been spent.
     background_taken: bool = False
     #: The last refresh's solve answer: None ran, else its reason code.
@@ -206,6 +208,10 @@ CURRENT: contextvars.ContextVar[SolveGate | None] = contextvars.ContextVar("hpo_
 
 #: The two payload keys :func:`mark_first_solve_pending` adds, read by the plan sensors.
 FIRST_SOLVE_PENDING_KEYS = ("first_solve_pending_since", "first_solve_pending_bound_s")
+
+
+#: Keys a landed plan ends or that are only sometimes published: never carried into the publication of the next plan.
+_LANDING_DROPS = (*FIRST_SOLVE_PENDING_KEYS, "why_now", "manual_plan")
 
 
 def mark_first_solve_pending(payload: Payload, bound: timedelta | None) -> Payload:
@@ -283,7 +289,7 @@ def end_solve(gate: SolveGate, mode: str) -> None:
 
 
 async def async_publish_solved(
-    coord: Any, build: Callable[[], Payload], publish: Callable[..., Awaitable[None]], step: Callable[..., Awaitable[Any]],
+    coord: Any, build: Callable[[Payload], Payload], publish: Callable[..., Awaitable[None]], step: Callable[..., Awaitable[Any]],
 ) -> Steps:
     """Publish the plan this cycle solved, before a write or another solve can hold it; the what-if steps that may follow.
 
@@ -297,39 +303,35 @@ async def async_publish_solved(
         gate.unplanned = not issues.clear_issue(coord.hass, ISSUE_UNPLANNED, gate.entry_id)
     if not extras:
         return ()
-    seen = (coord.data or {}).get("sensor_advisor")  # ranked again at the cycle's end
-    await step(lambda: publish({**build(), **({"sensor_advisor": seen} if seen else {})}),
+    # What the plan does not change stands as last published; the cycle's end, after the write, rebuilds it all.
+    kept = cast(Payload, {k: v for k, v in (coord.data or {}).items() if k not in _LANDING_DROPS})
+    await step(lambda: publish(build(kept)),
                "Publishing the solved plan ahead of the pump's write skipped: %s")
     first, gate.landed = not gate.landed, True
     return extras if coord.last_update_success and not first else ()
 
 
-async def async_what_if(
-    gate: SolveGate, extras: Steps, publish: Callable[[], Awaitable[None]], step: Callable[..., Awaitable[Any]], interval_min: float,
-) -> float:
-    """Run the one background what-if a cycle may add, among ``extras``; the seconds it took off the wait for the next cycle.
+@asynccontextmanager
+async def what_if_time(gate: SolveGate, interval_min: float) -> AsyncIterator[Callable[[], float]]:
+    """The time for the one background what-if a cycle may add; yields the seconds it has taken off the wait for the next cycle.
 
-    An admitted one publishes what the cycle knows first (``admit_background``).
+    One that solves publishes what the cycle knows first (``async_simulate``).
     It ends unfinished, its job stopped, when the next cycle is due or a
     refresh is asked for; only the first says anything about its length.
     """
-    if not extras or gate.trailing:
-        return 0.0
     began = time.monotonic()
-    gate.limit_s, gate.ahead = 60.0 * interval_min, publish
+    gate.limit_s = 60.0 * interval_min
     gate.slow = _slow(gate)
     try:
         async with asyncio.timeout(gate.limit_s) as gate.what_if:
-            for run, skipped in extras:
-                await step(run, skipped)
+            yield lambda: time.monotonic() - began
         _note_ran(gate)
     except TimeoutError:
         if gate.background_taken and not gate.trailing:
             _note_cut(gate)
         _LOGGER.debug("The background what-if gave way to the next cycle")
     finally:
-        gate.what_if = gate.ahead = None
-    return time.monotonic() - began
+        gate.what_if = None
 
 
 def _slow(gate: SolveGate) -> bool:
@@ -382,6 +384,12 @@ def under_way(gate: SolveGate) -> str | None:
     return gate.turn.name if gate.slow and gate.turn is not None and gate.turn.paced and gate.turn.key == gate.asked else None
 
 
+def turn_for(gate: SolveGate, base: Any) -> Turn:
+    """The admitted what-if's turn, for the solves against the record it pinned as ``base``; any other ask's own, unpaced."""
+    turn = gate.turn
+    return turn if turn is not None and base is not None and turn.pinned("base") is base else Turn()
+
+
 def tile_status(gate: SolveGate, enabled: bool, name: str, solves: int) -> str | None:
     """What an ``enabled`` price tile says beside its figure: None where every what-if fits, else why it gets none, or ``"paced"``."""
     return (why_not(gate, name, solves) or "paced") if enabled and gate.slow else None
@@ -404,12 +412,11 @@ def take_trailing(gate: SolveGate) -> bool:
     return trailing
 
 
-async def admit_background(gate: SolveGate, name: str, solves: int = STEADY_SOLVES) -> Turn | None:
+def admit_background(gate: SolveGate, name: str, solves: int = STEADY_SOLVES) -> Turn | None:
     """The turn in which the background what-if ``name`` may solve now, or None: once per main solve.
 
     None too where it is held back, or another one is under way: the budget is
-    then left to that one. The admitted one first
-    publishes what the cycle knows, since the cycle's end now waits for it.
+    then left to that one.
     """
     going = under_way(gate)
     if gate.background_taken or held_back(gate, name, solves) or going not in (None, name):
@@ -419,8 +426,6 @@ async def admit_background(gate: SolveGate, name: str, solves: int = STEADY_SOLV
         gate.turn = Turn(name, gate.asked, gate.slow)
     turn = gate.turn
     turn.resume()
-    if gate.ahead is not None:
-        await gate.ahead()
     return turn
 
 

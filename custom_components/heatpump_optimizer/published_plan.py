@@ -154,24 +154,28 @@ def plan_views(
         other_powers=raw_space,
     )
 
-    def at(values: Any, index: int, fill: Any = None) -> Any:
-        return values[index] if values and index < len(values) else fill
+    def padded(values: Any, fill: Any = None) -> list[Any]:
+        kept = list(values[:n]) if values else []
+        return kept + [fill] * (n - len(kept))
 
-    space_heat, dhw_heat = (heat_price.heat_prices(result.prices, c, n, cooling) for c in (cops(result, params, partload_factor) for cops in (heat_price.space_heat_cops, heat_price.dhw_heat_cops)))
+    known = [bool(v) for v in padded(result.price_known, True)]
+    space_reasons, dhw_reasons, surplus = padded(result.space_reasons), padded(result.dhw_reasons), padded(result.pv_surplus)
+    space_heat, dhw_heat = [heat_price.heat_prices(result.prices, cops(result, params, partload_factor), n, cooling)
+                            for cops in (heat_price.space_heat_cops, heat_price.dhw_heat_cops)]
     space_forecast: list[SpaceForecastStep] = [
         {
             "t": timestamps[i].isoformat(),
             "price": prices[i],
             # Marks where the plan rests on the learned diurnal prior
             # rather than on published market data.
-            "price_known": bool(at(result.price_known, i, True)),
+            "price_known": known[i],
             "outdoor": outdoor[i],
             "space_power": space_power[i],
             "room": room[i],
             "upper": upper[i],
             "lower": lower[i],
-            "reason": at(result.space_reasons, i),
-            "pv_surplus": at(result.pv_surplus, i),
+            "reason": space_reasons[i],
+            "pv_surplus": surplus[i],
             "heat_price": space_heat[i],
             **source_field,
         }
@@ -181,13 +185,13 @@ def plan_views(
         {
             "t": timestamps[i].isoformat(),
             "price": prices[i],
-            "price_known": bool(at(result.price_known, i, True)),
+            "price_known": known[i],
             "outdoor": outdoor[i],
             "dhw_power": dhw_power[i],
             "dhw_temp": dhw_temp[i],
             "dhw_temp_lo": dhw_temp_lo[i],
             "dhw_temp_hi": dhw_temp_hi[i],
-            "reason": at(result.dhw_reasons, i),
+            "reason": dhw_reasons[i],
             "heat_price": dhw_heat[i],
         }
         for i in range(n)

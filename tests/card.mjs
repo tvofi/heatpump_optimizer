@@ -4956,6 +4956,25 @@ const restartStates = (patch = {}) => {
   const ntHtml = mkInbox(noTiles).html();
   check("without price tiles the degree row is offered as enable-to-see, not drawn",
     !/data-act="try_degree"/.test(ntHtml) && /Price of a degree/.test(ntHtml));
+  // A slow machine sends a status per tile (solve_gate.py, THE SLOW MACHINE).
+  const slowTiles = (down, up) => {
+    const st = inboxStates();
+    st[`${PFX}_optimization_score`].attributes.price_tiles = { target_minus_1: down, target_plus_1: up };
+    return mkInbox(st).html().split('class="fact-inbox-row').filter((r) => /degree|Price of a degree/i.test(r)).join("|");
+  };
+  const paced = (delta, at) => ({ overrides: { target_temp: 21 }, monthly_cost_delta: delta, horizon_days: 3, status: "paced", computed_at: at });
+  const older = new Date(Date.now() - 3 * 3600e3), newer = new Date(Date.now() - 1 * 3600e3);
+  const hourOf = (d) => d.toLocaleTimeString("en", { hour: "2-digit", minute: "2-digit" });
+  const timed = slowTiles(paced(-40, newer.toISOString()), paced(45, older.toISOString()));
+  check("on a slow machine the price of a degree says when its older half was calculated",
+    /≈ 40 SEK\/month/.test(timed) && timed.includes("Calculated ") && timed.includes(hourOf(older)) && !timed.includes(hourOf(newer)), timed);
+  const waiting = slowTiles({ status: "calculating" }, paced(45, older.toISOString()));
+  check("before its first figure it says it is being calculated, without the offer to turn it on",
+    /Being calculated/.test(waiting) && !/data-act/.test(waiting) && !/SEK\/month/.test(waiting), waiting);
+  const never = slowTiles({ status: "unfinished" }, { status: "calculating" });
+  check("a tile this machine cannot finish says why", /longer than the time between two plans/.test(never) && !/data-act/.test(never), never);
+  check("null control: tiles without a status say no time",
+    !/Calculated /.test(degreeOf(-60, 62).h) && !/Being calculated/.test(ntHtml));
 
   // Survivors of round 1: the boundaries of each row.
   const gz = inboxStates();
