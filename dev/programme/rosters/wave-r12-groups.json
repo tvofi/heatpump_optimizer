@@ -14628,6 +14628,56 @@
     "pr": null,
     "note": "plan r12 revision 18; overlap admitted (R12-TEXT-comments-production, R12-TEXT-verify-comments, R12-MOVE-M8-LEARNER-STATE, R12-SIMPLIFY-P03, R12-OWNER-COMBI-LAYERED-P0, R12-SIMPLIFY-P04, R12-SIMPLIFY-P06): Plan revision 21 (0a305e1fa3): row added with its edges."
    }
+  },
+  {
+   "group": "R12-MOVE-M7-STORE-SCHEMA",
+   "lane": "CORE",
+   "kind": "refactor",
+   "class": "production",
+   "severity": "low",
+   "size": "M",
+   "issues": [],
+   "fixes": [],
+   "findings": [],
+   "merged": {},
+   "classes": [],
+   "seam": "store",
+   "hot_files": [],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "architect_note": "Version B of revision 15, first half: the store's schema, about 850 lines, moves to a module of its own, so that snapshots.py no longer reads the layer above it. Predicted +0.59. The second half stays refused, by the gate and not by the round: it raises the coordinator's footprint by 4. Starts at the handoff of P05. A move only: every stored file of the tests loads to the same bytes. Shape: ADR-R12-055.",
+   "effort": "medium",
+   "model": {
+    "fixer": "sonnet",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "fixerModel": "sonnet",
+   "reviewerModel": "opus",
+   "after": [
+    "R12-SIMPLIFY-P05"
+   ],
+   "files": [
+    "custom_components/heatpump_optimizer/store.py",
+    "custom_components/heatpump_optimizer/store_schema.py",
+    "custom_components/heatpump_optimizer/snapshots.py",
+    "custom_components/heatpump_optimizer/setpoint_check.py"
+   ],
+   "brief": "R12-MOVE-M7-STORE-SCHEMA (plan/r12 revision 18). Version B of revision 15, first half: the store's schema, about 850 lines, moves to a module of its own, so that snapshots.py no longer reads the layer above it. Predicted +0.59. The second half stays refused, by the gate and not by the round: it raises the coordinator's footprint by 4. Starts at the handoff of P05. A move only: every stored file of the tests loads to the same bytes. Rules: one rule for every supported house; no gate, threshold or branch that exists because one test row failed; no supported setup worse beyond the paired null; a row per setup of the combination matrix, or the reason it stays as today. The text and the comments the diff changes are written in the same pull request (ADR-R12-049). No stop date and no round 13: tvofi, 2026-12-25.",
+   "source": "user",
+   "wave": 12,
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "commit": null,
+    "last_step": null,
+    "next_step": "dispatch fixer.md",
+    "pr": null,
+    "note": "plan r12 revision 18; overlap admitted (R12-TEXT-product-strings, R12-TEXT-comments-production, R12-TEXT-verify-comments): Plan revision 21 (0a305e1fa3): row added with its edges."
+   }
   }
  ]
 }
