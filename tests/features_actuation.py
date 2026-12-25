@@ -7255,4 +7255,32 @@ R.check("D6-s1-84: a Home Assistant stop writes back none of the moved actuators
 R.check("D6-s1-84: Off after the next start on the same store writes back the values from before the first write",
         _rf_hs[3] == {}, f"{_rf_hs[3]}")
 
+
+def _ce_released(value, unit="°C"):
+    """Whether a room reading reaches ``on_room_event``'s work: on an entry handed back it does, and frees the pump."""
+    freed, held = [], _zr_ec.CutoffState(room="sensor.r")
+    wiring = SimpleNamespace(inputs=lambda: SimpleNamespace(hass=FakeHass({}), entry_released=True))
+    with _zr_mock.patch.object(_zr_ec, "release", freed.append):
+        _zr_ec.on_room_event(held, wiring, SimpleNamespace(data={} if value is None else {"new_state": FakeState(value, unit=unit)}))
+    return freed == [held]
+
+
+_ce_reads = {v: _ce_released(v) for v in ("22.0", "unavailable", "600.0", "-90.0", None)}
+R.check("the early cut-off acts on no room reading that is missing, unavailable or no room's; null: on 22 C it acts",
+        _ce_reads == {"22.0": True, "unavailable": False, "600.0": False, "-90.0": False, None: False}, repr(_ce_reads))
+
+
+def _ce_threshold(rooms):
+    """The cut-off's threshold 20 minutes into a plan of three steps whose room trajectory is ``rooms``, the target 21 C."""
+    at = _ZR_NOW - timedelta(minutes=20)
+    inp = SimpleNamespace(opt_config=SimpleNamespace(zones=(), get_comfort_temp=lambda hour, when=None: 21.0),
+                          plan=SimpleNamespace(timestamps=[at + timedelta(minutes=15 * k) for k in range(3)], room_temp_trajectory=rooms))
+    with _zr_mock.patch.object(_zr_ec, "zone_configs", lambda cfg: ()):
+        return _zr_ec.threshold(inp, _ZR_NOW)
+
+
+_ce_limits = [_ce_threshold(r) for r in ([20.0, 21.0, 22.5, 22.5], [20.0, 21.0], [])]
+R.check("the early cut-off's threshold is the target plus the margin where the plan names no room for the step; null: a planned 22.5 C raises it",
+        _ce_limits == [23.0, 21.5, 21.5], repr(_ce_limits))
+
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))

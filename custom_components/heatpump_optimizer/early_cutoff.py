@@ -285,7 +285,7 @@ def threshold(inp: ArbiterInputs, now: datetime) -> float:
     reading: never one held since the arm, which a target or comfort-weight
     change has since replaced (ADR-003).
     """
-    return max(_targets(inp, now)[0], *_planned_room(inp.plan, now, bool(inp.opt_config.zones))) + MARGIN_K
+    return max((_targets(inp, now)[0], *_planned_room(inp.plan, now, bool(inp.opt_config.zones)))) + MARGIN_K
 
 
 def _planned_room(plan: Any, now: datetime, groups: bool = False) -> list[float]:
