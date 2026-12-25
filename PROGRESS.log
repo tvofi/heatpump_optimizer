@@ -1,3 +1,5 @@
 1798175568 INIT r12-ciproxy-pinfast-d-86478969-p5
 1798175572 HB alive
 1798176124 CKPT pinfast p5 running, waiting snapshot 18c145b5f082
+1798176139 HALT ended the run 15730
+1798176143 DONE STOPPED: The pass moves to a repaired head: claim the next job from the queue (pinfast-d-a1980d59-q5 takes your place). Publish what you have first.
