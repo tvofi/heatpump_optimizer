@@ -109,3 +109,4 @@
 02:17:45 harmless comment under tests/features_plan.py: LIVES, from ciproxy/pinfast-bases-5ea352d5
 02:31:58 unchanged tests/features_plan.py: rc=0 failed=0 978s
 02:32:03 KILLED custom_components/heatpump_optimizer/scenario_savings.py:599 CMP_BOUND by tests/features_plan.py (943s): no covered hour and nothing to spread books zero energy without dividing
+02:33:05 harmless comment under tests/boost_drift_replay.py: LIVES, from ciproxy/pinfast-bases-5ea352d5
