@@ -1,3 +1,4 @@
 1798235737 INIT r12-ciproxy-batchf-0bb87ad2-nightly-floor
 1798235744 CKPT claimed ciproxy-batchf-0bb87ad2-nightly-floor; starting setup snapshot 9324c4f728e0
 1798235870 HB waits for done-fetch
+1798236165 CKPT floor-arm run launched detached (HA 2025.6.0, python 3.13 via nightly-ha composite), log in batchf/nightly_floor.log snapshot 4fa032e0a012
