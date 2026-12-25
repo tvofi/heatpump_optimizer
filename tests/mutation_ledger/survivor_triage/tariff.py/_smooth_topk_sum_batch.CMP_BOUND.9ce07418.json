@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/tariff.py:_smooth_topk_sum_batch CMP_BOUND 9ce07418",
+  "old": "        if (mid <= below).all():",
+  "reason": "Equivalent in every answer (`if (mid < below).all():`): A midpoint at the level told is read instead, and reads the side the level was told for. Measured by running the changed function beside the real one on 400 batches (2 to 39 windows, 1 to 11 rows, every count, apart, tied and with an empty row): no answer differs in a bit.",
+  "verdict": "equivalent"
+}
