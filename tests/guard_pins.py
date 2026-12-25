@@ -1750,15 +1750,19 @@ def _mts_pin_coverage_dst():
 
 
 def _mts_pin_interval_fee():
-    """#4665: rules integrate over the interval; an entity fee is its value; no rules leave the fixed fee."""
+    """#4665: rules integrate over the interval; an entity fee is its value; no rules leave the fixed fee.
+
+    The plan's vector is the same mean per step, and the fixed fee where the entity cannot be read."""
     sched = grid_fee_mod.GridFeeSchedule
     span = (datetime(2026, 3, 2, 5, 30), datetime(2026, 3, 2, 6, 30))
     rules = grid_fee_mod.parse_rules("06-12 = 0.4; ; 00-24 = 0.1")
     return _mts_near(
         [sched(mode=grid_fee_mod.MODE_RULES, fixed=0.2, rules=rules).interval_fee(*span),
          sched(mode=grid_fee_mod.MODE_RULES, fixed=0.2, rules=[]).interval_fee(*span),
-         sched(mode=grid_fee_mod.MODE_ENTITY, fixed=0.2, rules=rules).interval_fee(*span, entity_value=0.7)],
-        [0.5, 0.2, 0.9])
+         sched(mode=grid_fee_mod.MODE_ENTITY, fixed=0.2, rules=rules).interval_fee(*span, entity_value=0.7),
+         *sched(mode=grid_fee_mod.MODE_RULES, fixed=0.2, rules=rules).fee_vector([span[0]], step_minutes=60),
+         *sched(mode=grid_fee_mod.MODE_ENTITY, fixed=0.2).fee_vector([span[0]], None)],
+        [0.5, 0.2, 0.9, 0.5, 0.2])
 
 
 def _mts_pin_price_bound():
