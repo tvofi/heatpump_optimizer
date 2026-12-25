@@ -13,7 +13,7 @@ self-test launch rc=0 (0 s, logs/004.log)
 self-test app-push rc=0 (65 s, logs/005.log)
 self-test ci-predictor rc=0 (281 s, logs/006.log)
 self-test ci-prelude rc=0 (0 s, logs/007.log)
-self-test cloud-relay: NOT RUN
+self-test cloud-relay: NOT RUN to its end yet: running for 3 min, last line: ok   and owes no confirm-owed
 self-test critical-path-and-flow: NOT RUN
 self-test mutant-router: NOT RUN
 self-test prepr: NOT RUN
