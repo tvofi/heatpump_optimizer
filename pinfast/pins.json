@@ -214,6 +214,11 @@
     "old": "        return tuple(house * g.ua_share / shares for g in self.zone_groups)",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/thermal_model.py:_combi_step_net_kw GUARD_OFF 00b5afcd": {
+    "killed_by": "tests/features_dhw.py",
+    "old": "    if dhw_power_kw > 0.0 and store.rating_max_temp > store.charge_max_temp and net_of(space_kw=-np.inf) > net_kw:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=2."
+  },
   "custom_components/heatpump_optimizer/zone_solver.py:_exchange_kw RETURN_DEL 5e417a81": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return gained",

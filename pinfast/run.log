@@ -112,3 +112,4 @@
 05:57:01 KILLED custom_components/heatpump_optimizer/pump_schedule.py:95 CMP_BOUND by tests/features_actuation.py (119s): a house without groups and one with three each have a floor for every heated zone, a standing loss and a cut-off threshold; with three groups the power guard, t
 06:02:41 harmless comment under tests/features_dhw.py: LIVES 198s
 06:02:41 KILLED custom_components/heatpump_optimizer/disinfection.py:261 GUARD_OFF by tests/features_dhw.py (179s): a lost disinfection switch that reads on again takes its repair down (control, switch.al_new configured, restarted=False): on is turned off, off is left alone; 
+06:05:06 KILLED custom_components/heatpump_optimizer/thermal_model.py:2355 GUARD_OFF by tests/features_dhw.py (145s): a disinfection cycle that comes due takes a combi store with a limit of 50 C to 60 C and holds it there for the 20 minutes that credit it, while the heating dra
