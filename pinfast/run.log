@@ -48,3 +48,6 @@
 02:40:13 crash only custom_components/heatpump_optimizer/switch.py:95 GUARD_OFF under tests/entities.py: KeyError: 'mode'
 02:41:18 KILLED custom_components/heatpump_optimizer/switch.py:100 RETURN_DEL by tests/entities.py (1752s): and its extra attributes degrade to empty rather than raising
 02:43:31 harmless comment under tests/typing_ruler.py: LIVES 29s
+03:05:03 unchanged tests/features.py: rc=0 failed=0 1464s
+03:05:13 harmless comment under tests/features.py: LIVES 1436s
+03:05:21 ended: STOP from the inbox
