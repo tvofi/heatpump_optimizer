@@ -8,3 +8,4 @@
 1798205267 HB alive
 1798205267 HB waits for done-null3
 1798205293 CKPT DONE: RESULT.md pushed to ciproxy/d2-late-0229c03f-null3 (1804aa58b4), VERDICT INCOMPLETE, rc unrecorded snapshot 814f7b2048d6
+1798205301 DONE ciproxy-d2-late null3 finished: RESULT pushed 1804aa58b4, VERDICT INCOMPLETE; claiming next short job
