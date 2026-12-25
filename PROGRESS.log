@@ -34,3 +34,4 @@
 1798230729 HALT ended the run 8336
 1798230729 HALT ciproxy/pinfast-f-e666b8a2-s1 stays as the box published it, ddc6a8d87858
 1798230729 DONE STOPPED: no longer needed: the last place is pinned by hand at d0c3db902e; end now
+1798230792 CKPT DONE: ciproxy/pinfast-f-e666b8a2-s1 published at ddc6a8d8, VERDICT: INCOMPLETE (7 of 8 killed, 1 open); last place pinned by hand at d0c3db902e per STOP snapshot 08a7de3b3f69
