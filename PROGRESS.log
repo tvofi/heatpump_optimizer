@@ -1,3 +1,4 @@
 1798216404 INIT r12-fix-r12-archscore-c15-growth
 1798216414 HB alive
 1798216414 CKPT start snapshot 52d662601756
+1798216536 HB waits for done-fetch
