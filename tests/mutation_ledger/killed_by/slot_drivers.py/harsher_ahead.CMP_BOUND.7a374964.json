@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/slot_drivers.py:harsher_ahead CMP_BOUND 7a374964",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        ahead[i] = need.max() - now > 0.1 * max(now, mean)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`ahead[i] = need.max() - now >= 0.1 * max(now, mean)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}
