@@ -70,5 +70,17 @@
   "failed": 0,
   "seconds": 303.3,
   "harmless": "LIVES"
+ },
+ "tests/plan_view.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 3.6,
+  "harmless": "LIVES"
+ },
+ "tests/typing_ruler.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 27.5,
+  "harmless": "LIVES"
  }
 }
