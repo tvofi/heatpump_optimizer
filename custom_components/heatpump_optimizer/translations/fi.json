@@ -2567,7 +2567,7 @@
     },
     "dhw_legionella_overdue": {
       "title": "Lämmintä vettä ei ole desinfioitu {days} päivään",
-      "description": "Mitään legionellakiertoa ei ole vahvistettu lämpötilassa {days} päivään, kun väli on {interval_days} päivää, joten varaajaa ei desinfioida. Kiertoa yritetään uudelleen noin päivän kuluttua jokaisesta epäonnistuneesta yrityksestä. Jos varaaja ei koskaan kuumene riittävästi, tavallinen ratkaisu on upotusvastus, joka ottaa viimeiset asteet, tai desinfiointilämpötila, jonka tämä järjestelmä todella pystyy pitämään; jos varaajan lämpötila-anturi on lakannut raportoimasta, mikään ei voi vahvistaa kiertoa, ennen kuin se raportoi. Tämä ilmoitus poistuu heti, kun kierto havaitaan lämpötilassa."
+      "description": "Mitään legionellakiertoa ei ole vahvistettu lämpötilassa {days} päivään, kun väli on {interval_days} päivää, joten varaajaa ei desinfioida. Kiertoa yritetään uudelleen noin päivän kuluttua jokaisesta epäonnistuneesta yrityksestä. Jos pois-ajat eivät jätä pumpulle yhtenäistä jaksoa, joka riittää lämpötilan pitämiseen, kiertoa ei suunnitella ennen kuin sellainen vapautuu: lyhennä pois-aikoja. Jos varaaja ei koskaan kuumene riittävästi, tavallinen ratkaisu on upotusvastus, joka ottaa viimeiset asteet, tai desinfiointilämpötila, jonka tämä järjestelmä todella pystyy pitämään; jos varaajan lämpötila-anturi on lakannut raportoimasta, mikään ei voi vahvistaa kiertoa, ennen kuin se raportoi. Tämä ilmoitus poistuu heti, kun kierto havaitaan lämpötilassa."
     },
     "dhw_legionella_unreachable": {
       "title": "Lämmin vesi ei saavuta desinfiointilämpötilaa",

@@ -7258,8 +7258,8 @@ for _tz_on, _rad, _hot in ((False, 0.5, True), (True, 0.0, True), (True, 0.3, Tr
         _seen.append(1)
         return _law(*a)
 
-    def _ct_uncertified(p: object, dt: float, held: bool = True, _take=_hm_tm.direct_limits) -> tuple[float, float, float]:
-        return (*_take(p, dt, held)[:2], 0.0)
+    def _ct_uncertified(p: object, dt: float, held: bool = True, _take=_hm_tm.direct_limits) -> tuple[float, float, float, float]:
+        return (*_take(p, dt, held)[:2], 0.0, -np.inf)
 
     def _ct_walk(m=_ct_m, s0=_ct_s, w: object = _ct_w, p: np.ndarray = _ct_p) -> list[np.ndarray]:
         rows = [m.simulate_trajectory(s0, row, w, dt_hours=0.25) for row in p]
@@ -7579,9 +7579,14 @@ for _d in (0.0, 0.2):
             if not _ok[0] or abs(_end - (55.0 - _pl_dc._STORE_MARGIN_K)) > 1e-9:
                 _fc_bad.append((_d, _c, _t0, float(_lv[0]), _end))
 R.check("a hot-water fill to the ceiling lands on it at derate 0 and 0.2, a floored COP included", not _fc_bad, repr(_fc_bad))
-_lv_ws = _pl_opt._with_buffer_exo(_lv_w, None, _lv_dw)
+_lv_o = [SimpleNamespace(model=SimpleNamespace(params=SimpleNamespace(dhw_store=SimpleNamespace(combi=_c, charge_max_temp=55.0))), _dhw_requirement=_r)
+         for _c, _r in ((True, None), (True, np.array([40.0, 55.0])), (True, np.array([40.0, 60.0])), (False, np.array([40.0, 60.0])))]
+_lv_ws = _pl_opt._with_buffer_exo(_lv_o[0], _lv_w, None, _lv_dw)
+R.check("a simulation carries the hot-water requirement where a disinfection cycle takes it over a combi store's limit, and only there",
+        [_pl_opt._with_buffer_exo(o, _lv_w, None).store_need_c is o._dhw_requirement and o._dhw_requirement is not None for o in _lv_o] == [False, False, True, False]
+        and all(_pl_opt._with_buffer_exo(o, _lv_w, None) is _lv_w for o in _lv_o[:2] + _lv_o[3:]))
 R.check("the solver hands its simulations the hot-water plan's draw, and nothing where there is none",
-        _lv_ws.dhw_power_kw is _lv_dw and _lv_ws.buffer_exo_kw is None and _pl_opt._with_buffer_exo(_lv_w, None) is _lv_w)
+        _lv_ws.dhw_power_kw is _lv_dw and _lv_ws.buffer_exo_kw is None and _pl_opt._with_buffer_exo(_lv_o[0], _lv_w, None) is _lv_w)
 
 # #4769's sweep: every plant shape at full power for two warm days and at a
 # 60 kW tap, each store against its own ceiling and floor; every COP reader

@@ -2567,7 +2567,7 @@
     },
     "dhw_legionella_overdue": {
       "title": "Das Warmwasser wurde seit {days} Tagen nicht desinfiziert",
-      "description": "Seit {days} Tagen wurde kein Legionellenzyklus bei Solltemperatur bestätigt, bei einem Intervall von {interval_days} Tagen. Der Speicher wird also nicht desinfiziert. Der Zyklus wird etwa einen Tag nach jedem Versuch, der zu kurz greift, erneut versucht. Erreicht der Speicher nie genug Temperatur, ist meist ein Heizstab, der die letzten Grad übernimmt, oder eine Desinfektionstemperatur, die dieses System tatsächlich halten kann, die Lösung; liefert der Speichertemperatursensor keine Werte mehr, kann bis dahin nichts einen Zyklus bestätigen. Dieser Hinweis verschwindet von selbst, sobald ein Zyklus bei Solltemperatur beobachtet wird."
+      "description": "Seit {days} Tagen wurde kein Legionellenzyklus bei Solltemperatur bestätigt, bei einem Intervall von {interval_days} Tagen. Der Speicher wird also nicht desinfiziert. Der Zyklus wird etwa einen Tag nach jedem Versuch, der zu kurz greift, erneut versucht. Lassen Auszeiten der Pumpe keinen zusammenhängenden Zeitraum, der zum Halten der Temperatur reicht, wird kein Zyklus geplant, bis sich einer ergibt: Verkürzen Sie die Auszeiten. Erreicht der Speicher nie genug Temperatur, ist meist ein Heizstab, der die letzten Grad übernimmt, oder eine Desinfektionstemperatur, die dieses System tatsächlich halten kann, die Lösung; liefert der Speichertemperatursensor keine Werte mehr, kann bis dahin nichts einen Zyklus bestätigen. Dieser Hinweis verschwindet von selbst, sobald ein Zyklus bei Solltemperatur beobachtet wird."
     },
     "dhw_legionella_unreachable": {
       "title": "Das Warmwasser erreicht die Desinfektionstemperatur nicht",

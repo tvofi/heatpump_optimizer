@@ -2567,7 +2567,7 @@
     },
     "dhw_legionella_overdue": {
       "title": "Varmvattnet har inte desinficerats på {days} dygn",
-      "description": "Ingen legionellacykel har bekräftats vid temperatur på {days} dygn, mot ett intervall på {interval_days} dygn, så tanken desinficeras inte. Cykeln provas igen ungefär ett dygn efter varje försök som inte räcker. Om tanken aldrig blir tillräckligt varm är det vanliga svaret en elpatron som tar de sista graderna, eller en desinfektionstemperatur som systemet faktiskt klarar; om tankens temperaturgivare har slutat rapportera kan ingenting bekräfta en cykel förrän den gör det igen. Meddelandet försvinner av sig självt så snart en cykel observeras vid temperatur."
+      "description": "Ingen legionellacykel har bekräftats vid temperatur på {days} dygn, mot ett intervall på {interval_days} dygn, så tanken desinficeras inte. Cykeln provas igen ungefär ett dygn efter varje försök som inte räcker. Där av-fönster inte ger pumpen en sammanhängande stund som räcker för att hålla temperaturen planeras ingen cykel förrän en sådan finns: korta av-fönstren. Om tanken aldrig blir tillräckligt varm är det vanliga svaret en elpatron som tar de sista graderna, eller en desinfektionstemperatur som systemet faktiskt klarar; om tankens temperaturgivare har slutat rapportera kan ingenting bekräfta en cykel förrän den gör det igen. Meddelandet försvinner av sig självt så snart en cykel observeras vid temperatur."
     },
     "dhw_legionella_unreachable": {
       "title": "Varmvattnet når inte desinfektionstemperaturen",

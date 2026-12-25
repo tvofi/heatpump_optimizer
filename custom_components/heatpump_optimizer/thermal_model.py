@@ -46,7 +46,7 @@ from . import cop_law
 from . import mixing_valve
 from .valve_store import (
     MeteredStep, SecondSource, SourceStep, buffer_capacity, buffer_loss_kw, combi_net_floored_kw, dhw_coil_debit,
-    direct_excess_kw, direct_limits, floor_weighted_room, metered_step, single_valve_rates,
+    StepLimits, direct_excess_kw, direct_limits, floor_weighted_room, limits_at, metered_step, single_valve_rates,
     source_lifts, source_steps, source_track, tank_charge_rate, two_tank_active, two_zone_lift, two_zone_uas, valve_flow_set,
     valve_ua, charging_outlet_c, dhw_heat_cap_kw, tanks_coupled, two_tank_coupling_kw, PLUMBING_ANSWERS,
     direct_two_zone_excess, two_tank_rates, valve_two_zone_batch, nzone_flow_set, zone_bypasses_valve,
@@ -2852,6 +2852,9 @@ class WeatherSeries:
     dhw_power_kw: np.ndarray | None = None
     #: The joint walk derates its hot-water leg at that leg's own draw, as it was planned.
     dhw_alone: bool = False
+    #: What the hot water asks of a combi store at each step, degC, where a disinfection cycle asks for more than its
+    #: everyday limit: the pump's space heat may charge the store that far then too. ``None`` without a cycle.
+    store_need_c: np.ndarray | None = None
 
     @classmethod
     def from_horizon(cls, h: Any) -> "WeatherSeries":
@@ -3438,7 +3441,7 @@ class ThermalModel:
         _q_solar: float | None = None,
         room_heat_kw: tuple[float, float] | None = None,
         level_kw: float | None = None,
-        limits: tuple[float, float, float] | None = None,
+        limits: StepLimits | None = None,
     ) -> ThermalState:
         """Simulate one step with the original single-zone model.
 
@@ -3472,7 +3475,7 @@ class ThermalModel:
         q_solar = self.compute_solar_gain(solar_radiation) if _q_solar is None else _q_solar
 
         if not throttled and measured_heat_kw is None and electrical_power:  # a pump at rest has nothing to refuse
-            ua, ceiling_c, _ = limits or direct_limits(p, dt_hours)
+            ua, ceiling_c, *_ = limits or direct_limits(p, dt_hours)
             self._step_buffer_refused = direct_excess_kw(
                 pump_heat_kw, state.slab_temperature, ua, ceiling_c, p.slab_thermal_mass, dt_hours)
             pump_heat_kw -= self._step_buffer_refused
@@ -3483,7 +3486,7 @@ class ThermalModel:
             q_slab, dT_buf, refused, source_kw = single_valve_rates(
                 p, new_buf, state.slab_temperature, thermal_power + buffer_exo_kw,
                 outdoor_temp, u_eff, valve_target, dt_hours, source,
-                emitter_factor=self._emitter_factor, room_heat_kw=room_heat_kw, pump_kw=pump_heat_kw,
+                emitter_factor=self._emitter_factor, room_heat_kw=room_heat_kw, pump_kw=pump_heat_kw, limits=limits,
             )
             thermal_power, new_buf = float(q_slab), float(new_buf + dT_buf * dt_hours)
             self._step_emitter_kwh += thermal_power * dt_hours
@@ -3534,7 +3537,7 @@ class ThermalModel:
         source: SourceStep | None = None,
         room_heat_kw: tuple[float, float] | None = None,
         level_kw: float | None = None,
-        limits: tuple[float, float, float] | None = None,
+        limits: StepLimits | None = None,
     ) -> ThermalState:
         """Simulate one step with the two-zone model including buffer tank.
 
@@ -3589,7 +3592,7 @@ class ThermalModel:
         house_heat_kw: float | None = None,
         room_heat_kw: tuple[float, float] | None = None,
         level_kw: float | None = None,
-        limits: tuple[float, float, float] | None = None,
+        limits: StepLimits | None = None,
     ) -> ThermalState:
         """Simulate one time step (dispatches to single or two-zone).
 
@@ -3896,7 +3899,8 @@ class ThermalModel:
                 humidity=float(humidity[i]) if humidity is not None else None,
                 hour_of_day=float(gains_clock[i]) % 24.0 if gains_clock is not None else None,
                 buffer_exo_kw=0.0 if buffer_exo is None else float(buffer_exo[i]),
-                source=lift[i], room_heat_kw=None if room_kw is None else (float(room_kw[i, 0]), float(room_kw[i, 1])), level_kw=level[i], limits=limits,
+                source=lift[i], room_heat_kw=None if room_kw is None else (float(room_kw[i, 0]), float(room_kw[i, 1])), level_kw=level[i],
+                limits=limits_at(limits, weather.store_need_c, i),
             )
             room_temps[i + 1], slab_temps[i + 1] = state.room_temperature, state.slab_temperature
             upper_temps[i + 1], lower_temps[i + 1] = state.upper_floor_temperature, state.lower_floor_temperature
@@ -4042,7 +4046,7 @@ class ThermalModel:
         C_buf = buffer_capacity(p)
         rad_fraction = p.radiator_power_fraction
         area_ratio = p.upper_floor_area_ratio
-        limits = ua, ceiling_c, sure = direct_limits(p, dt_hours, held)
+        limits = ua, ceiling_c, sure, _ = direct_limits(p, dt_hours, held)
         store = p.dhw_store
         ua_rad, ua_floor = two_zone_uas(p)
         direct = p.slab_fed_direct
@@ -4076,6 +4080,7 @@ class ThermalModel:
             room_i = None if room_kw is None else (float(room_kw[i, 0]), float(room_kw[i, 1]))
             src_i = lift.at(i) if lift is not None and lifts else None
             source_acc: Any = 0.0  # the second source's kW, summed over sub-steps
+            need_i = limits_at(limits, weather.store_need_c, i)
             hour_i = float(gains_clock[i]) % 24.0 if gains_clock is not None else None
 
             n_sub, u_first, u_second = self._substeps_and_loss(wind_i, rain_i, dt_hours, ua_valve, C_buf)
@@ -4133,7 +4138,7 @@ class ThermalModel:
                         dT_buf = (thermal_power - q_rad - q_floor - q_buf_loss) / C_buf
                     if throttled:
                         # Accumulated per substep, averaged at record time, as the scalar path does.
-                        dT_buf, refused_sub = tank_charge_rate(p, dT_buf, pump_heat_i, T_buf, C_buf, dt, flow_set, q_x)
+                        dT_buf, refused_sub = tank_charge_rate(p, dT_buf, pump_heat_i, T_buf, C_buf, dt, flow_set, q_x, need_i)
                         refused_acc = refused_acc + refused_sub
                     if src_i is not None:
                         q_rad = q_rad + src_rad
@@ -4169,7 +4174,7 @@ class ThermalModel:
                         # production-call channel exempts.
                         q_slab, dT_sub, refused_sub, source_sub = single_valve_rates(
                             p, T_buf, T_slab, thermal_power + exo_sub, out_i,
-                            u_first, vt, dt, src_i, room_heat_kw=room_i, pump_kw=pump_heat_i,
+                            u_first, vt, dt, src_i, room_heat_kw=room_i, pump_kw=pump_heat_i, limits=need_i,
                         )
                         refused_acc = refused_acc + refused_sub
                         source_acc = source_acc + source_sub
@@ -4236,7 +4241,7 @@ class ThermalModel:
         """
         # astuple: the arrays by reference, in the record's field order.
         (outdoor_temps, wind_speeds, precipitation, solar_radiation,
-         humidity, external_heat_kw, _, _, room_kw, _, dhw_alone) = astuple(weather)
+         humidity, external_heat_kw, _, _, room_kw, _, dhw_alone, _) = astuple(weather)
         n_steps = len(space_power_schedule)
 
         wind_speeds, precipitation, solar_radiation = weather_or_calm(n_steps, wind_speeds, precipitation, solar_radiation)
@@ -4277,7 +4282,7 @@ class ThermalModel:
                 ext_kw[i], targets[i],
                 hum_i, float(hours[i]) if gains_hours_matter else None, source=lift[i],
                 room_heat_kw=None if room_kw is None else tuple(room_kw[i].tolist()),
-                level_kw=level, limits=limits)
+                level_kw=level, limits=limits_at(limits, weather.store_need_c, i))
             exo_i = 0.0
             if store is not None:
                 net_of = partial(

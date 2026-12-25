@@ -10715,14 +10715,17 @@ def _cbs_exchange(misses, runs, short=(0.0, 0.0)):
         built.append(1)
         return SimpleNamespace(schedule=np.full(4, float(len(built)))), f"req {len(built)}"
     with mock.patch.multiple(
-            _dsp_om, _dhw_build=build, known_build=lambda make, *a, **k: make(*a, **k), _COMBI_EXCHANGE_ROUNDS=3, _combi_dhw_exo=lambda *a, **k: zero, _with_buffer_exo=lambda w, *a: w,
+            _dsp_om, _dhw_build=build, known_build=lambda make, *a, **k: make(*a, **k), _COMBI_EXCHANGE_ROUNDS=3, _combi_dhw_exo=lambda *a, **k: zero, _with_buffer_exo=lambda o, w, *a: w, _cycle_flux=lambda *a: None,
             combi_space_net_kw=lambda *a: zero, WeatherSeries=mock.MagicMock(), DhwPlanner=lambda *a: planner,
             _walked_breach=lambda o, h, d, sp, plan, req: misses[int(plan[0])]), \
             mock.patch.object(_dsp_om.heat_energy, "combi_dhw_fraction", lambda *a: len(built) + 1):
-        got = _dsp_om._combi_flux_exchange(opt, mock.MagicMock(dt=0.25), planner, zero, zero.copy(), zero, 5.0)
+        got = _dsp_om._combi_flux_exchange(opt, mock.MagicMock(dt=0.25, power_caps=None), planner, zero, zero.copy(), zero, 5.0)
     return int(got[0]), opt._dhw_requirement, opt._combi_dhw_fraction
 
 
+R.check("on a combi store heating keeps what hot water leaves the pump, and a capped step what it leaves the cap; null: a pair within them stands",
+        [_dsp_om._left_beside(SimpleNamespace(power_caps=c), np.array([6.0, 6.0, 1.0]), np.array([0.0, 4.5, 4.5]), 6.0).tolist() for c in (None, np.array([5.0, 4.0, 6.0]))]
+        in ([[6.0, 1.5, 1.0], [5.0, 0.0, 1.0]],))
 _cbs_px, _cbs_tk = np.array([1.0, -2.0]), np.array([99.0, 49.0, 49.98, 51.0])
 R.check("the space solve's shortfall is every kelvin under the requirement at the ranking's price, no dead band; the initial tank and a warmer step pay nothing; none asked, none priced",
         abs(_dsp_om._store_short(np.full(3, 50.0), _cbs_tk, _cbs_px) - 3000.0 * 1.02) < 1e-6

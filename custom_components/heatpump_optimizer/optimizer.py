@@ -65,7 +65,7 @@ from .const import (
 )
 from .batchmath import row_sums
 from .zone_groups import sum_groups
-from .dhw_charges import ChargeRuns, descend_quietened, known_build, repair_caps
+from .dhw_charges import ChargeRuns, descend_quietened, known_build, repair_caps, run_levels
 from .dhw_planner import DhwPlanner, hot_water_breach_cost, hot_water_gaps, shortfall_price
 from .drift import utc_step_starts
 from .ledger import savings_pct
@@ -1868,13 +1868,21 @@ def _multi_start_minimize(
 PRICE_MEAN_GUESS_EPS = 1e-3
 
 
+def _cycle_need(opt: HeatPumpOptimizer) -> np.ndarray | None:
+    """The hot-water requirement where a disinfection cycle takes it over a combi store's everyday limit, else ``None``."""
+    store, need = opt.model.params.dhw_store, opt._dhw_requirement
+    return need if store.combi and need is not None and float(np.max(need)) > store.charge_max_temp else None
+
+
 def _with_buffer_exo(
-    weather: WeatherSeries, buffer_exo_kw: np.ndarray | None, dhw_power_kw: np.ndarray | None = None,
+    opt: HeatPumpOptimizer, weather: WeatherSeries, buffer_exo_kw: np.ndarray | None, dhw_power_kw: np.ndarray | None = None,
 ) -> WeatherSeries:
-    """``weather`` carrying the hot-water plan's draw and a combi store's flux, or as it is with neither."""
-    if buffer_exo_kw is None and dhw_power_kw is None:
+    """``weather`` carrying the hot-water plan's draw, a combi store's flux and what a disinfection cycle asks of it, or as
+    it is with none of them."""
+    need = _cycle_need(opt)
+    if buffer_exo_kw is None and dhw_power_kw is None and need is None:
         return weather
-    return replace(weather, buffer_exo_kw=buffer_exo_kw, dhw_power_kw=dhw_power_kw)
+    return replace(weather, buffer_exo_kw=buffer_exo_kw, dhw_power_kw=dhw_power_kw, store_need_c=need)
 
 
 def _combi_dhw_exo(
@@ -1909,6 +1917,33 @@ _COMBI_EXCHANGE_ROUNDS = 12
 _COMBI_COMMIT_SLACK_K = 0.05
 
 
+def _left_beside(h: _Horizon, space: np.ndarray, dhw: np.ndarray, p_max: float) -> np.ndarray:
+    """The space plan ``dhw`` leaves the pump, and a step's own power cap, the power for: on a combi store the heat is the same
+    store's either way."""
+    top = p_max if h.power_caps is None else np.minimum(p_max, h.power_caps[:space.size])
+    kept: np.ndarray = np.minimum(space, np.maximum(0.0, top - dhw[:space.size]))
+    return kept
+
+
+def _cycle_flux(opt: HeatPumpOptimizer, h: _Horizon, space: np.ndarray, draw_rates: np.ndarray, p_max: float) -> np.ndarray | None:
+    """The space side's net flux into a combi store while hot water runs at a block's full power in every step and ``space`` takes
+    what that leaves the pump: how soon a disinfection cycle can be hot. ``None`` where no cycle goes over the everyday limit."""
+    model, store = opt.model, opt.model.params.dhw_store
+    if store.rating_max_temp <= store.charge_max_temp:
+        return None
+    dhw = np.full(space.size, run_levels(
+        p_max, model.params.min_electrical_power, opt.config.clamp_planned_levels, h.power_caps_extra, h.off_steps)[0])
+    if h.off_steps is not None:
+        dhw = np.where(_padded(h.off_steps, space.size) > 0.0, 0.0, dhw)
+    left = _left_beside(h, space, dhw, p_max)
+    tank = model.simulate_trajectory_with_dhw(
+        initial_state=h.initial_state, space_power_schedule=left, dhw_power_schedule=dhw, dt_hours=h.dt, step_hours=h.step_hours,
+        weather=replace(WeatherSeries.from_horizon(h), store_need_c=np.full(space.size, store.rating_max_temp)),
+        dhw_draw_rates=draw_rates, valve_targets=h.valve_targets)[5]
+    return combi_space_net_kw(store, tank, combi_dhw_net_series(
+        model, tank, dhw, draw_rates, h.outdoor_temps, h.humidity, dt_hours=h.dt, level_kw=left + dhw), h.dt)
+
+
 def _combi_flux_exchange(
     opt: HeatPumpOptimizer, h: _Horizon, planner: DhwPlanner, space_power: np.ndarray,
     dhw_power: np.ndarray, draw_rates: np.ndarray, p_max: float,
@@ -1937,24 +1972,30 @@ def _combi_flux_exchange(
     model, store = opt.model, opt.model.params.dhw_store
     weather = WeatherSeries.from_horizon(h)
 
+    def beside(schedule: np.ndarray) -> np.ndarray:
+        """The space plan ``schedule`` leaves the pump the power for."""
+        return _left_beside(h, space_power, schedule, p_max)
+
     def net_under(schedule: np.ndarray, prior: np.ndarray | None) -> np.ndarray:
         """The space side's net flux into the store beside ``schedule``."""
-        dhw_exo = _combi_dhw_exo(model, h, schedule, draw_rates, prior, space_kw=space_power)
+        dhw_exo = _combi_dhw_exo(model, h, schedule, draw_rates, prior, space_kw=beside(schedule))
         buffer_temps = model.simulate_trajectory(
-            initial_state=h.initial_state, power_schedule=space_power,
-            weather=_with_buffer_exo(weather, dhw_exo, schedule), dt_hours=h.dt,
+            initial_state=h.initial_state, power_schedule=beside(schedule),
+            weather=_with_buffer_exo(opt, weather, dhw_exo, schedule), dt_hours=h.dt,
             valve_targets=h.valve_targets, step_hours=h.step_hours)[4]
         return combi_space_net_kw(store, buffer_temps, dhw_exo, h.dt)
 
     def build(by: DhwPlanner, space_net: np.ndarray) -> np.ndarray:
         opt._combi_dhw_fraction = heat_energy.combi_dhw_fraction(draw_rates, space_net, h.dt)
-        plan, opt._dhw_requirement = known_build(_dhw_build, by, h, p_max, space_demand=space_power, tank_exo_kw=space_net)
+        plan, opt._dhw_requirement = known_build(
+            _dhw_build, by, h, p_max, space_demand=space_power, tank_exo_kw=space_net, cycle_exo_kw=fastest)
         return np.asarray(plan.schedule)
 
     def walked(schedule: np.ndarray) -> tuple[float, np.ndarray, tuple[Any, ...]]:
         """A plan's priced shortfall beside the space plan, the plan and the state its build left."""
-        return _walked_breach(opt, h, draw_rates, space_power, schedule, opt._dhw_requirement), schedule, _arm_state(opt)
+        return _walked_breach(opt, h, draw_rates, beside(schedule), schedule, opt._dhw_requirement), schedule, _arm_state(opt)
 
+    fastest = _cycle_flux(opt, h, space_power, draw_rates, p_max)
     levels = DhwPlanner(opt.model, opt.config, opt._pv_surplus, opt._price_known)
     levels.builds = planner.builds
     space_net, best = None, walked(dhw_power)
@@ -2075,7 +2116,7 @@ def _walked_breach(opt: HeatPumpOptimizer, h: _Horizon, draw_rates: Any, space: 
     space, dhw = _realize_joint(opt.config.clamp_planned_levels, space, dhw, p.min_electrical_power, p.max_electrical_power)
     tank = opt.model.simulate_trajectory_with_dhw(
         initial_state=h.initial_state, space_power_schedule=space, dhw_power_schedule=dhw, dt_hours=h.dt,
-        weather=WeatherSeries.from_horizon(h), step_hours=h.step_hours, dhw_draw_rates=draw_rates,
+        weather=_with_buffer_exo(opt, WeatherSeries.from_horizon(h), None), step_hours=h.step_hours, dhw_draw_rates=draw_rates,
         valve_targets=h.valve_targets)[4]
     return hot_water_breach_cost(requirement, tank, h.prices) * opt.config.price_weight
 
@@ -2182,7 +2223,7 @@ def _held_at_limit(opt: HeatPumpOptimizer, h: _Horizon, draw_rates: Any, space: 
     limit, top = p.dhw_store.charge_max_temp, p.dhw_store.rating_max_temp
     cycle = np.flatnonzero(np.asarray(opt._dhw_requirement, dtype=float) >= top - 1e-6) if top > limit else ()
     first, dhw = int(cycle[-1]) + 1 if len(cycle) else 0, dhw.copy()
-    weather = WeatherSeries.from_horizon(h)
+    weather = _with_buffer_exo(opt, WeatherSeries.from_horizon(h), None)
     for _ in range(dhw.size):
         tank = opt.model.simulate_trajectory_with_dhw(
             initial_state=h.initial_state, space_power_schedule=space, dhw_power_schedule=dhw, weather=weather,
@@ -2199,11 +2240,45 @@ def _held_at_limit(opt: HeatPumpOptimizer, h: _Horizon, draw_rates: Any, space: 
     return dhw
 
 
+def _shipped_cycle(opt: HeatPumpOptimizer, plan: Any, hours: np.ndarray) -> Any:
+    """The entry hot-water ``plan`` with the disinfection step and hour of the plan that ships: a combi store's cycle moves with
+    the flux exchange, and its last requirement holds it."""
+    need = _cycle_need(opt)
+    if need is None:
+        return plan
+    step = int(np.argmax(np.asarray(need) >= float(np.max(need)) - 1e-6))
+    return replace(plan, legionella_due=True, legionella_step=step, legionella_hour=float(hours[step] % 24.0))
+
+
+def _cycle_reasons(opt: HeatPumpOptimizer, reasons: list[str], dhw: np.ndarray | None) -> list[str]:
+    """``reasons`` with a combi store's disinfection on the charging steps that take it over the everyday limit, and on no other: what
+    a step's reason writes to the pump is the cycle's temperature, and a run may go on long after the cycle."""
+    need = _cycle_need(opt)
+    if need is None or dhw is None:
+        return reasons
+    limit = opt.model.params.dhw_store.charge_max_temp + 1e-6
+    return [REASON_LEGIONELLA if level > CHANNEL_ACTIVE_KW and asked > limit else reason
+            for reason, level, asked in zip(reasons, dhw, need, strict=False)]
+
+
+def _cycle_as_hot_water(opt: HeatPumpOptimizer, h: _Horizon, space: np.ndarray, dhw: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """``space`` and ``dhw`` with the heating draw at the steps a disinfection cycle asks a combi store over its everyday
+    limit booked as hot water. The heat is the store's either way, at the store's own efficiency; but heating is written the water
+    the emitters need, and only a hot-water step the cycle's temperature. A step the user pinned on for heating stays heating."""
+    need = _cycle_need(opt)
+    if need is None:
+        return space, dhw
+    over = np.asarray(need[:space.size]) > opt.model.params.dhw_store.charge_max_temp + 1e-6
+    if h.space_pins is not None:
+        over &= ~(np.nan_to_num(_padded(h.space_pins, space.size)) >= 0.5)
+    return np.where(over, 0.0, space), np.where(over, dhw + space, dhw)
+
+
 def _unrefused(opt: HeatPumpOptimizer, h: _Horizon, space: np.ndarray, heat: np.ndarray, dhw: np.ndarray, flux: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     """``space`` less the draw whose heat a combi store at its limit refuses beside ``dhw``, and the steps it refuses at.
     The descents leave some: the store stands at its limit either way, so only the price moves, and beside a miss that is
     small. No step goes under a clamped pump's floor."""
-    weather = _with_buffer_exo(WeatherSeries.from_horizon(h), flux, dhw)
+    weather = _with_buffer_exo(opt, WeatherSeries.from_horizon(h), flux, dhw)
     refused = opt.model.simulate_trajectory(
         initial_state=h.initial_state, power_schedule=heat, weather=weather, dt_hours=h.dt, valve_targets=h.valve_targets,
         step_hours=h.step_hours)[5]
@@ -4248,10 +4323,10 @@ class HeatPumpOptimizer:
                 h.space_blocked,
             ),
             space_drivers=slot_drivers.space_drivers(judged, room, params.max_electrical_power),
-            dhw_reasons=_dhw_reason_list(
+            dhw_reasons=_cycle_reasons(self, _dhw_reason_list(
                 h, space_power, dhw_power, dhw_temps, dhw_in_window, dhw_ready,
-                dhw_legionella_step, dhw_floors, self._pv_surplus, idle_caps,
-            ),
+                None if _cycle_need(self) is not None else dhw_legionella_step, dhw_floors, self._pv_surplus, idle_caps,
+            ), dhw_power),
             price_known=self._price_known_list(h.n_steps),
             projected_peak_kw=grid["peak_kw"],
             peak_cost=grid["peak_cost"],
@@ -4304,8 +4379,9 @@ class HeatPumpOptimizer:
                 credited = planner._dhw_planner_draws(raw, wood_temps, h.dt)
                 coil_replan = not np.allclose(credited, raw, atol=1e-9)
             if draw_rates is not None and self.model.params.dhw_store.combi:
-                return space_power, _held_at_limit(self, h, draw_rates, space_power, _combi_flux_exchange(
-                    self, h, planner, space_power, dhw_power, draw_rates, p_max)), status
+                dhw_power = _combi_flux_exchange(self, h, planner, space_power, dhw_power, draw_rates, p_max)
+                space_power = _left_beside(h, space_power, dhw_power, p_max)
+                return space_power, _held_at_limit(self, h, draw_rates, space_power, dhw_power), status
             # At a part-load derate a charge beside space heat is resized too.
             shared = self.model.params.cop_partload_derate and np.any((dhw_power > 1e-6) & (space_power > 1e-6))
             if not bool(np.any(pinned)) and not coil_replan and not shared:
@@ -5297,7 +5373,7 @@ class HeatPumpOptimizer:
         dhw = np.asarray(getattr(result, "dhw_power_schedule", None) or np.zeros_like(schedule), dtype=float)
         _, _, _, _, _, refused, _, _ = self.model.simulate_trajectory(
             initial_state=initial_state, power_schedule=schedule, dt_hours=dt, valve_targets=valve_targets,
-            weather=_with_buffer_exo(weather, None, dhw if dhw.any() else None),
+            weather=_with_buffer_exo(self, weather, None, dhw if dhw.any() else None),
             # The internal gains the objective was scored under (#53).
             step_hours=step_hours,
         ) if full is None else (None,) * 5 + (0.0 * schedule, None, None)
@@ -5500,7 +5576,7 @@ class HeatPumpOptimizer:
             return self.model.simulate_trajectory(
                 initial_state=initial_state,
                 power_schedule=power_schedule,
-                weather=_with_buffer_exo(weather, buffer_exo_kw, dhw_kw),
+                weather=_with_buffer_exo(self, weather, buffer_exo_kw, dhw_kw),
                 dt_hours=dt,
                 valve_targets=h.valve_targets,
                 step_hours=h.step_hours,
@@ -5576,7 +5652,7 @@ class HeatPumpOptimizer:
             traj = self.model.simulate_trajectory_batch(
                 initial_state=initial_state,
                 power_matrix=heat_matrix,
-                weather=_with_buffer_exo(weather, buffer_exo_kw, dhw_plan_power),
+                weather=_with_buffer_exo(self, weather, buffer_exo_kw, dhw_plan_power),
                 dt_hours=dt,
                 valve_targets=h.valve_targets,
                 step_hours=h.step_hours,
@@ -5609,7 +5685,7 @@ class HeatPumpOptimizer:
         if not self.model.params.nzone_active:
             return None
         rows = self.model.simulate_trajectory_batch(
-            h.initial_state, heat_power[None], _with_buffer_exo(WeatherSeries.from_horizon(h), buffer_exo_kw, dhw_power),
+            h.initial_state, heat_power[None], _with_buffer_exo(self, WeatherSeries.from_horizon(h), buffer_exo_kw, dhw_power),
             dt_hours=h.dt, valve_targets=h.valve_targets, step_hours=h.step_hours)
         return rows["zone_air"][0], rows["zone_slab"][0]
 
@@ -5869,7 +5945,7 @@ class HeatPumpOptimizer:
                 p_max,
                 init_base, anchor_power,
                 *_at_exo(exo, serve, self._dhw_requirement, objective, objective_batch),
-                *((arm, memos.setdefault(_beside_key(exo, serve, self._dhw_requirement), {})) if h.branch_descents
+                *((arm, memos.setdefault(_beside_key(exo, serve or _cycle_need(self) is not None, self._dhw_requirement), {})) if h.branch_descents
                   else () if arm == _BOTH else (arm,)),
             )
 
@@ -5897,13 +5973,17 @@ class HeatPumpOptimizer:
             space, dhw, heat, status = published
             combi, end, full = self.model.params.dhw_store.combi, list[ThermalState](), None
             if combi:
+                space, dhw = _cycle_as_hot_water(self, h, _left_beside(h, space, dhw, p_max), dhw)
+                space, dhw, heat = _walk_inputs(self, space, dhw, p_max)
                 held = _held_at_limit(self, h, dhw_draw_rates, heat, dhw)
                 if not np.array_equal(held, dhw):
                     space, dhw, heat = _walk_inputs(self, space, held, p_max)
 
+            sky = _with_buffer_exo(self, weather, None)
+
             def walk_of(**more: Any) -> Any:
                 return self.model.simulate_trajectory_with_dhw(**{**dict(
-                    initial_state=initial_state, space_power_schedule=heat, dhw_power_schedule=dhw, weather=weather, step_hours=step_hours,
+                    initial_state=initial_state, space_power_schedule=heat, dhw_power_schedule=dhw, weather=sky, step_hours=step_hours,
                     dt_hours=dt, dhw_draw_rates=dhw_draw_rates, valve_targets=h.valve_targets), **more})
 
             def flux_of(walk: Any) -> np.ndarray:
@@ -5918,7 +5998,7 @@ class HeatPumpOptimizer:
                     walk = walk_of(end_state=end)
             # The achieved objective, ranking valve schedules and descent arms (combi: at the published walk's flux). The priced
             # shortfall beside it reads the hot water as planned, at its own draw: a shared step's loss would outbid comfort.
-            tank = walk_of(weather=replace(weather, dhw_alone=True))[4] if self.model.params.cop_partload_derate else walk[4]
+            tank = walk_of(weather=replace(sky, dhw_alone=True))[4] if self.model.params.cop_partload_derate else walk[4]
             flux = flux_of(walk) if combi else None
             return SimpleNamespace(
                 flux=flux, full=full, space=space, dhw=dhw, status=status, heat=heat, walk=walk, end=end,
@@ -5962,6 +6042,7 @@ class HeatPumpOptimizer:
 
         t_elapsed = (_time_mod.monotonic() - t_start) * 1000
 
+        dhw_plan = _shipped_cycle(self, dhw_plan, step_hours)
         dhw_active_steps = int(np.sum(optimal_dhw > 0.1))
         _LOGGER.info(
             "DHW+Space optimization completed in %.0fms: cost=%.2f (DHW=%.2f in "
