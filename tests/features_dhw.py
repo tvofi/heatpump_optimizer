@@ -1224,4 +1224,494 @@ _r12_w = _r12_watch()
 R.check("R12: the minute reading follows a cycle that stopped being held and asks one refresh",
         _r12_w == (1, [False], 1), f"{_r12_w}")
 
+# --- R12: each bound of the held cycle, at the limit and one step past -------
+from heatpump_optimizer import dhw_planner as _r12_dp  # noqa: E402
+from heatpump_optimizer import legionella_notices as _r12_notices  # noqa: E402
+from heatpump_optimizer import tank_memory as _r12_mem  # noqa: E402
+from heatpump_optimizer import tank_top as _r12_top  # noqa: E402
+
+
+def _r12_say(ask, args):
+    """``ask(*args)`` on a clock frozen at T0; a raise is its own answer."""
+    _dh_dt.freeze(_R12_T0)
+    try:
+        got = ask(*args)
+        return _asyncio.run(got) if _asyncio.iscoroutine(got) else got
+    except Exception as err:  # noqa: BLE001 - a mutant that raises reads otherwise
+        return type(err).__name__
+    finally:
+        _dh_dt.freeze(None)
+
+
+def _r12_table(name, ask, *rows):
+    """One check over ``(arguments, wanted)`` rows; the rows that read otherwise are its detail."""
+    wrong = [(args, got, want) for args, want in rows
+             for got in (_r12_say(ask, args),) if repr(got) != repr(want)]
+    R.check(name, not wrong, repr(wrong)[:600])
+
+
+def _r12_h(hours):
+    return _R12_T0 + timedelta(hours=hours)
+
+
+def _r12_reach_at(ramp, target, learned, reach):
+    return _r12_top.reach_step_at_top(np.array(ramp, dtype=float), target, 1.0 if len(ramp) == 3 else 0.25,
+                                      learned, reach, None)
+
+
+_R12_UP = [float(t) for t in range(45, 110, 2)]
+_r12_table(
+    "R12: the reach step at the top: no climb to slow, the band's edge, the target's edge and a climb that does not fit",
+    _r12_reach_at,
+    (([45.0], 60.0, None, 0), 0),
+    (([50.0] * 9, 60.0, -1.0, 3), 3),
+    ((_R12_UP, 60.0, 8.0, 3), 3),
+    (([float(t) for t in range(50, 90, 2)], 60.0, 4.0, 5), 9),
+    ((_R12_UP[:20], 60.0, 4.0, 7), 12),
+    ((_R12_UP[:20], 60.0, 0.1, 7), 19),
+    (([50.0, 70.0, 90.0], 60.0, (60.0 - 1e-6) - 50.0, 0), 0),
+)
+
+
+def _r12_climb(*readings):
+    """(moved, rate) after ``(tank, hours, charging)`` readings toward 60 °C."""
+    top = _r12_top.TopClimb()
+    moved = [top.observe(tank, 60.0, _r12_h(hours), charging) for tank, hours, charging in readings]
+    return moved[-1], None if top.rate is None else round(top.rate, 6)
+
+
+_r12_table(
+    "R12: the top climb is learned over 3 K in at most 2 h, from the band under the target, while charging",
+    _r12_climb,
+    (((50.0, 0, True), (53.0, 1, True)), (True, 3.0)),
+    (((49.9, 0, True), (53.0, 1, True)), (False, None)),
+    (((50.0, 0, True), (52.0, 1, True)), (False, None)),
+    (((50.0, 0, True), (53.0, 2, True)), (True, 1.5)),
+    (((50.0, 0, True), (53.0, 2.5, True)), (False, None)),
+    (((50.0, 0, True), (53.0, 0, True)), (False, None)),
+    (((53.0, 0, False), (56.0, 1, False)), (False, None)),
+    (((50.0, 0, False), (53.0, 1, True)), (False, None)),
+    (((50.0, 0, True), (50.0, 1, True), (53.0, 2, True)), (True, 1.5)),
+    (((50.0, 0, True), (53.0, 1, True), (59.0, 2, True)), (True, 3.9)),
+)
+
+
+def _r12_step_of(*readings):
+    step = _r12_top.SensorStep()
+    for value in readings:
+        step.observe(value)
+    return step.step_c
+
+
+_r12_table("R12: one whole reading is not a whole-degree sensor, and the unlearned climb is capped",
+           lambda what: _r12_step_of(54.0) if what == "one" else _r12_top.climb_rate(40.0, None),
+           (("one",), 0.0), (("cap",), 10.0))
+
+
+def _r12_place(reach, limit, cheap):
+    prices = np.full(8, 2.0)
+    prices[cheap] = 1.0
+    return _r12_dp._place_due_step(prices, reach, limit, None)
+
+
+_r12_table("R12: a due cycle is placed from the reach step to its limit, and at once where no step reaches",
+           _r12_place, ((8, 8, 7), 0), ((2, 6, 4), 4), ((5, 3, 7), 5))
+
+
+def _r12_runup():
+    """The run-up floor of the step before a cycle whose ceiling is exactly the top band's edge."""
+    planner = _sc_planner()
+    params = ThermalParameters(dhw_enabled=True, dhw_legionella_enabled=True, dhw_legionella_temp=60.0,
+                               dhw_setpoint=40.0, dhw_cycle_headroom_c=-10.0, dhw_top_climb_c_per_h=0.5)
+    horizon = SimpleNamespace(n_steps=8, dt=0.25, outdoor_temps=np.full(8, 5.0), humidity=None)
+    plan = planner._dhw_legionella_ceilings(
+        horizon, params=params, draw_rates=np.zeros(8), floor_temps=np.zeros(8), p_dhw_run=3.0,
+        legionella_due=True, legionella_hour=1.0, legionella_step=4)
+    return bool(50.0 - plan.runup_temps[3] > 1.0)
+
+
+_r12_table("R12: the run-up is not slowed by the top rate at the band's edge itself", _r12_runup, ((), True))
+
+
+def _r12_guard(free=False, **over):
+    rig = _R12Rig(f"r12_rows_{next(_dh_ids)}", config={"dhw_free_disinfection_enabled": free, **over})
+    return rig, rig.guard
+
+
+async def _r12_stored(guard):
+    return await guard.store.async_load()
+
+
+def _r12_cause(why, expired, peak_age_min, went_off=False):
+    guard = _r12_guard()[1]
+    guard.programme_went_off = went_off
+    guard.peak_at = _R12_T0 - timedelta(minutes=peak_age_min)
+    return guard._cause(why, expired, _R12_T0)
+
+
+_r12_table(
+    "R12: what ended a boost: a hand, a cut-off, the programme, a plan moved on, a stall of an hour or the bound",
+    _r12_cause,
+    (("hand", True, 90), "hand"), (("cut_off", True, 90), "moved"), ((None, True, 90, True), "programme_off"),
+    ((None, False, 90), "moved"), ((None, True, 60), "stopped"), ((None, True, 59), "bound"),
+)
+
+
+def _r12_peak(second):
+    guard = _r12_guard()[1]
+    guard._note_peak(50.0, _R12_T0)
+    guard._note_peak(second, _r12_h(1))
+    return guard.peak_at == _r12_h(1)
+
+
+_r12_table("R12: a peak 0.1 K over the last is new, one under it is not",
+           _r12_peak, ((50.15,), True), ((50.0 + 0.1 - 1e-9,), True), ((50.05,), False))
+
+
+async def _r12_hold(what):
+    rig, guard = _r12_guard(free=True)
+    if what == "no countdown":
+        await guard.async_save()
+        return await guard.store.async_load()
+    guard.counted_from = _R12_T0
+    await guard.async_track(60.0)
+    if what == "first":
+        return "hold_minutes" in ((await _r12_stored(guard)) or {})
+    _dh_dt.freeze(_R12_T0 + timedelta(minutes=5))
+    await guard.async_track(60.0)
+    if what == "saved":
+        return (await _r12_stored(guard)).get("hold_minutes")
+    await guard.async_track(50.0)
+    return (await _r12_stored(guard)).get("hold_minutes")
+
+
+_r12_table("R12: held minutes are saved every five, gone from the record once the tank falls, and nothing is saved "
+           "before a countdown", _r12_hold,
+           (("no countdown",), None), (("first",), False), (("saved",), 5.0), (("fallen",), None))
+
+
+async def _r12_boost_run(what):
+    rig, guard = _r12_guard()
+    guard.counted_from = _R12_T0 - timedelta(days=8)
+    rig.action = {"dhw_reason": _DH_LEG}
+    await guard.async_track_cycle(50.0)
+    if what == "opened":
+        return "cycle_started" in ((await _r12_stored(guard)) or {})
+    if what in ("holding at the bound", "closed at the bound"):
+        _dh_dt.freeze(_r12_h(DHW_LEGIONELLA_BOOST_MAX_HOURS))
+        if what == "holding at the bound":
+            return guard.holding
+        said = []
+        handler = _dh_logging.Handler()
+        handler.emit = lambda record: said.append("has run for" in record.getMessage())
+        _dh_leg_mod._LOGGER.addHandler(handler)
+        try:
+            await guard.async_track_cycle(50.0)
+        finally:
+            _dh_leg_mod._LOGGER.removeHandler(handler)
+        return guard.boost_active, any(said)
+    rig.why = "cut_off" if what == "cut off" else "hand"
+    await guard.async_track_cycle(50.0)
+    if what == "cut off":
+        return guard.switch_latched
+    rig.why = None
+    await guard.async_track_cycle(50.0)
+    return guard.boost_active
+
+
+_r12_table("R12: an opened boost is stored, ends exactly at its bound and says so, a cut-off does not latch and a "
+           "passed hand interrupt lets the next command open", _r12_boost_run,
+           (("opened",), True), (("holding at the bound",), False), (("closed at the bound",), (False, True)),
+           (("cut off",), False), (("hand gone",), True))
+
+
+async def _r12_tick(what):
+    if what == "no probe":
+        rig, guard = _r12_guard(dhw_temp_entity="")
+        ticks = []
+        real = _dh_leg_mod.async_track_time_interval
+        _dh_leg_mod.async_track_time_interval = lambda hass, tick, every: ticks.append(tick) or (lambda: None)
+        try:
+            _dh_leg_mod.watch_tank(rig.hass, FakeEntry(), guard, _asyncio.Lock, None)
+        finally:
+            _dh_leg_mod.async_track_time_interval = real
+        return len(ticks)
+    rig, guard = _r12_guard()
+    if what == "idle duty":
+        return guard.cycle_duty
+    if what == "silent probe":
+        rig.tank = None
+        return await guard.async_sample()
+    if what == "programme":
+        service = _DhService()
+        service.states[_DH_SWITCH] = "on"
+        guard.disinfect = _dh_dis.DisinfectionSwitch({_DH_ENTITY: _DH_SWITCH}, service, service.read_state)
+        guard.boost_active, guard.boost_started = True, _R12_T0
+        await guard.async_observe(None, _DhReader(service))
+        return guard.programme_was_on, guard.programme_went_off
+    if what == "steps":
+        for value in (55.0, 56.0, 57.0):
+            await guard.async_observe(value, _DhReader(_DhService()))
+        return guard.sensor_step.step_c
+    guard.counted_from = _R12_T0
+    await guard.async_sample()
+    _dh_dt.freeze(_r12_h(1))
+    rig.tank = 53.0
+    await guard.async_sample()
+    return guard.top_climb.rate, (await _r12_stored(guard)).get("top_climb")
+
+
+_r12_table("R12: the reading between solves: none without a probe, a silent one does nothing, a climb is learned and "
+           "stored, and an idle guard asks no duty", _r12_tick,
+           (("no probe",), 0), (("idle duty",), None), (("silent probe",), None), (("programme",), (True, False)),
+           (("steps",), 1.0), (("climb",), (3.0, 3.0)))
+
+
+def _r12_deadline(days_ago):
+    guard = _r12_guard()[1]
+    guard.counted_from = None if days_ago is None else _R12_T0 - timedelta(days=days_ago)
+    return guard.deadline()
+
+
+_r12_table("R12: the next cycle is due one interval after the anchor, and none before the countdown starts",
+           _r12_deadline, ((None,), None), ((1,), _R12_T0 + timedelta(days=6)))
+
+
+def _r12_periods(interval, anchored, standing):
+    rig, guard = _r12_guard()
+    rig.params = _dh_replace(rig.params, dhw_legionella_interval_days=interval)
+    guard.last_cycle = _R12_T0 - timedelta(days=3) if anchored else None
+    guard.overdue_periods = standing
+    guard.check_overdue()
+    return guard.overdue_periods, guard._unsaved
+
+
+_r12_table("R12: overdue periods count whole intervals of at least a day, and are only rewritten on a change with "
+           "an anchor", _r12_periods, ((0.5, True, 0), (3, True)), ((7.0, True, 0), (0, False)),
+           ((7.0, False, 3), (3, False)))
+
+
+async def _r12_reload(record):
+    guard = _r12_guard()[1]
+    await guard.store.async_save(record)
+    await guard.async_load()
+    return (guard.boost_active, guard.attempt is not None, guard.attempt_peak, guard.top_climb.rate)
+
+
+def _r12_iso(hours):
+    return _r12_h(hours).isoformat()
+
+
+_r12_table(
+    "R12: a stored attempt, its peak and the top rate come back, and a boost resumes from its start to its bound",
+    _r12_reload,
+    (({"last_attempt": _r12_iso(-1), "last_attempt_peak": 55.0, "top_climb": 4.5},), (False, True, 55.0, 4.5)),
+    (({"cycle_started": _r12_iso(0)},), (True, False, None, None)),
+    (({"cycle_started": _r12_iso(-DHW_LEGIONELLA_BOOST_MAX_HOURS)},), (False, False, None, None)),
+)
+
+
+def _r12_written(fields):
+    guard = _r12_guard()[1]
+    for name, value in fields:
+        if name == "rate":
+            guard.top_climb.rate = value
+        elif name == "owned":
+            guard.disinfect.owned = value
+        else:
+            setattr(guard, name, value)
+    return {key: value for key, value in _dh_leg_mod._record(guard).items()}
+
+
+_r12_table(
+    "R12: the stored record holds each thing the guard has and nothing it has not",
+    _r12_written,
+    (((),), {}),
+    (((("boost_started", _R12_T0), ("hold_last", _R12_T0)),), {}),
+    (((("last_cycle", _R12_T0), ("rate", 4.0), ("owned", [_DH_SWITCH]), ("switch_latched", True),
+       ("attempt", _R12_T0), ("attempt_peak", 55.0)),),
+     {"last_cycle": _R12_T0.isoformat(), "confirmed": True, "top_climb": 4.0, "disinfection_owned": [_DH_SWITCH],
+      "disinfection_latched": True, "last_attempt": _R12_T0.isoformat(), "last_attempt_peak": 55.0}),
+)
+
+
+def _r12_judged(peak, why="moved", probe=True, pending=None):
+    """(attempt's age in hours, its peak, the notice) after one uncredited boost judged at T0."""
+    rig, guard = _r12_guard(**({} if probe else {"dhw_temp_entity": ""}))
+    guard.counted_from = _R12_T0 - timedelta(days=8)
+    if pending is not None:
+        guard.attempt, guard.attempt_peak = _R12_T0 - timedelta(hours=pending), 50.0
+    _dh_leg_mod._judge(guard, _R12_T0, peak, _R12_T0, None, why, False)
+    age = None if guard.attempt is None else (_R12_T0 - guard.attempt).total_seconds() / 3600.0
+    return age, guard.attempt_peak, rig.notice(), rig.notice("dhw_legionella_unverified")
+
+
+_R12_SHORT = _R12_KEY + "moved"
+_r12_table(
+    "R12: an uncredited boost: short only under one degree below, a retry inside a day is the same attempt and keeps "
+    "the higher peak, and no probe is unverified",
+    _r12_judged,
+    ((50.0,), (0.0, 50.0, _R12_SHORT, None)),
+    ((59.0,), (0.0, 59.0, None, None)),
+    ((59.5,), (0.0, 59.5, None, None)),
+    ((None,), (0.0, None, None, None)),
+    ((55.0, "moved", False), (0.0, None, None, "dhw_legionella_unverified")),
+    ((55.0, "moved", True, 1), (1.0, 55.0, None, None)),
+    ((45.0, "moved", True, 1), (1.0, 50.0, None, None)),
+    ((55.0, "moved", True, 24), (0.0, 55.0, _R12_SHORT, None)),
+)
+
+
+def _r12_ceiling(dhw, setpoint, again=False):
+    hass = FakeHass()
+    params = ThermalParameters(dhw_enabled=dhw, dhw_legionella_enabled=True, dhw_legionella_temp=60.0,
+                               dhw_setpoint=setpoint)
+    raised = _r12_notices.ceiling(hass, "r12_ceiling", params, None)
+    if again:
+        hass.issues.clear()
+        _r12_notices.ceiling(hass, "r12_ceiling", params, raised)
+    return raised is not None, len(getattr(hass, "issues", []))
+
+
+_r12_table("R12: the charge-limit notice: only with hot water on and the cycle above the set-point, and once",
+           _r12_ceiling, ((True, 52.0), (True, 1)), ((False, 52.0), (False, 0)), ((True, 60.0), (False, 0)),
+           ((True, 52.0, True), (True, 0)))
+
+
+def _r12_supply():
+    coord = _dh_coord()
+    inp = _dh_replace(coord.arbiter_inputs(), cycle_duty=None)
+    return _r12_arb.step_supply(inp, _r12_boost.held_for(coord), _R12_T0)
+
+
+_r12_table("R12: with no held cycle and no plan the supply is nobody's", _r12_supply, ((), None))
+
+
+def _r12_kept(seconds):
+    """The stored hot water level after a reading at T0 and another ``seconds`` later."""
+    hass = FakeHass()
+    memory = _r12_mem.TankMemory(hass, f"r12_mem_{next(_dh_ids)}")
+
+    async def run():
+        for level, at in ((40.0, 0), (41.0, seconds)):
+            await memory.async_note(_R12_T0 + timedelta(seconds=at),
+                                    ((SimpleNamespace(ok=True, value=level), "sensor.tank"),))
+        store = memory.store()
+        return (await store.async_load())["dhw"]["level_c"], store._version
+
+    return run()
+
+
+_r12_table("R12: the kept reading is saved at most every quarter hour, in the version 1 store",
+           _r12_kept, ((0,), (40.0, 1)), ((899,), (40.0, 1)), ((900,), (41.0, 1)))
+
+
+def _r12_restored(record):
+    memory = _r12_mem.TankMemory(FakeHass(), f"r12_restore_{next(_dh_ids)}")
+
+    async def run():
+        await memory.store().async_save(record)
+        await memory.async_restore()
+        return {tank: kept.level_c for tank, kept in memory.records.items()}
+
+    return run()
+
+
+_R12_LEVEL = {"level_c": 40.0, "at": _R12_T0.isoformat(), "entity_id": "sensor.tank"}
+_r12_table("R12: a restore keeps each whole record and skips what is not one", _r12_restored,
+           (({"dhw": 5, "buffer": _R12_LEVEL},), {"buffer": 40.0}), (({"dhw": _R12_LEVEL},), {"dhw": 40.0}))
+
+
+def _r12_levels(combi, dhw, buffer, plan_c=None):
+    plan = None if plan_c is None else SimpleNamespace(
+        timestamps=[_R12_T0 + timedelta(minutes=15)], dhw_temp_trajectory=[plan_c], buffer_temp_trajectory=[plan_c])
+    readings = [SimpleNamespace(ok=v is not None, value=v) for v in (dhw, buffer)]
+    return tuple(_r12_mem.tank_levels(combi, *readings, plan, _R12_T0))
+
+
+_r12_table("R12: a tank reads its probe, else a plan starting within one step; a combi store has one level",
+           _r12_levels,
+           ((False, 50.0, 40.0), (50.0, 40.0, "read", "read")),
+           ((False, None, None, 44.0), (44.0, 44.0, "plan", "plan")),
+           ((True, 50.0, 40.0), (40.0, 40.0, "read", "read")))
+
+
+def _r12_stand(tank, params=None, at=0, **fields):
+    """What ``tank`` reads with 50 °C kept ``at`` hours ago on ``fields``' tank."""
+    memory = _r12_mem.TankMemory(FakeHass(), "r12_stand")
+    for name in fields.get("kept", ()):
+        memory.records[name] = _r12_mem._Kept(50.0, _r12_h(-at), f"sensor.{name}")
+    made = ThermalParameters(dhw_enabled=True, dhw_legionella_enabled=True)
+    for name, value in (params or {}).items():
+        setattr(made, name, value)
+    config = SimpleNamespace(dhw_temp_entity="sensor.dhw", buffer_tank_temp_entity="sensor.buffer")
+    level, source = memory.stand_in(made, config, _R12_T0)(tank)
+    return source, None if level is None else level == 50.0
+
+
+def _r12_stood(tank, params, at, kept):
+    return _r12_stand(tank, dict(params), at, kept=kept)
+
+
+_r12_table(
+    "R12: a tank with nothing to read stands in: kept and cooled, else assumed, and unknown where not modelled",
+    _r12_stood,
+    (("dhw", (), 0, ("dhw",)), ("kept", True)),
+    (("dhw", (), 1, ("dhw",)), ("kept", False)),
+    (("dhw", (), -1, ("dhw",)), ("assumed", False)),
+    (("dhw", (), 0, ()), ("assumed", False)),
+    (("dhw", (("dhw_enabled", False),), 0, ()), (None, None)),
+    (("dhw", (("dhw_tank_volume", 0.0),), 0, ()), (None, None)),
+    (("dhw", (), 0, ("buffer",)), ("assumed", False)),
+    (("buffer", (("two_zone_enabled", True), ("buffer_tank_volume", 0.0)), 0, ()), (None, None)),
+)
+
+
+def _r12_combi_stand():
+    memory = _r12_mem.TankMemory(FakeHass(), "r12_combi")
+    memory.records["buffer"] = _r12_mem._Kept(50.0, _R12_T0, "sensor.buffer")
+    made = ThermalParameters(dhw_enabled=True, dhw_combi_tank_enabled=True, buffer_tank_volume=300.0,
+                             mixing_valve_mode="manual")
+    config = SimpleNamespace(dhw_temp_entity="sensor.dhw", buffer_tank_temp_entity="sensor.buffer")
+    return made.combi_tank_active, memory.stand_in(made, config, _R12_T0)("dhw")
+
+
+_r12_table("R12: a combi store's hot water stands in from the buffer's record", _r12_combi_stand,
+           ((), (True, (50.0, "kept"))))
+
+
+def _r12_published(source):
+    """What a level of ``source`` publishes as, through the coordinator's own record."""
+    coord = _dh_coord()
+
+    async def run():
+        fallback = await _r12_mem.async_fallback(
+            coord, coord._config, coord._thermal_params, SimpleNamespace(ok=False, value=None),
+            SimpleNamespace(ok=False, value=None))
+        _r12_mem.adopted(coord, _r12_mem.TankLevels(45.0, None, source, None))
+        coord._current_state.dhw_temperature = 45.0
+        return (callable(fallback), _r12_mem.measured(coord, 0, 45.0),
+                coord._dhw_mixed_water().get("tank_temperature"))
+
+    return run()
+
+
+_r12_table("R12: a kept or assumed level is not published as measured; a read one is", _r12_published,
+           (("read",), (True, 45.0, 45.0)), (("assumed",), (True, None, None)))
+
+
+def _r12_running():
+    """Whether an idle guard's cycle reaches the planner as running."""
+    coord = _dh_coord()
+
+    async def run():
+        await coord._update_current_state()
+        return coord._current_state.dhw_cycle_running
+
+    return run()
+
+
+_r12_table("R12: no held cycle is not a running one", _r12_running, ((), False))
+
+
 sys.exit(R.close("FEATURE CHECKS (DHW SEAM)"))

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/dhw_planner.py:_place_due_step RETURN_DEL bbacbdb4",
-  "killed_by": "tests/features_dhw.py",
-  "old": "    return _place_legionella_step(prices, first, max(first + 1, min(limit, n_steps)), off)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=7."
-}

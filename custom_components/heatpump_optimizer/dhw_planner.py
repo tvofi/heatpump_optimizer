@@ -267,8 +267,7 @@ def _place_due_step(
     n_steps = len(prices)
     if reach_step >= n_steps:
         return _place_legionella_step(prices, 0, 1, off)
-    first = min(max(reach_step, 0), n_steps - 1)
-    return _place_legionella_step(prices, first, max(first + 1, min(limit, n_steps)), off)
+    return _place_legionella_step(prices, reach_step, max(reach_step + 1, limit), off)
 
 
 class _DhwLegionellaPlan(NamedTuple):
