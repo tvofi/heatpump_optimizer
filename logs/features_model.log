@@ -1,4 +1,0 @@
-Traceback (most recent call last):
-  File "<repo>/tests/features_model.py", line 43, in <module>
-    from harness import FakeEntry, FakeHass, FakeState, Results, learn_lower, lower_split, with_rows
-ModuleNotFoundError: No module named 'harness'

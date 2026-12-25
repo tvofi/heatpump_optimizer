@@ -1,7 +1,0 @@
-Traceback (most recent call last):
-  File "<repo>/tests/block_duty.py", line 22, in <module>
-    from harness import FakeEntry, FakeHass, FakeState, Results  # noqa: E402
-    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "<repo>/tests/harness.py", line 31, in <module>
-    from homeassistant.config_entries import ConfigEntry, ConfigEntryState
-ModuleNotFoundError: No module named 'homeassistant'
