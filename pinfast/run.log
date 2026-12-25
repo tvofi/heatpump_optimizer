@@ -34,3 +34,9 @@
 02:01:42 19 site(s), 36 drivers, 23 of them traced first; 4 workers; harmless edit at custom_components/heatpump_optimizer/accuracy.py:66
 02:01:51 unchanged tests/plan_view.py: rc=0 failed=0 3s
 02:01:51 KILLED custom_components/heatpump_optimizer/duty_legs.py:392 GUARD_OFF by tests/plan_view.py (6s): - next_slot_start does not follow the plan's own first slot: {('opens', True): '2026-01-15T00:15:00', ('opens', False): '2026-01-15T00:15:00', ('late', True): '
+02:02:13 unchanged tests/guard_pins.py: rc=0 failed=0 14s
+02:02:13 KILLED custom_components/heatpump_optimizer/coordinator.py:892 GUARD_OFF by tests/guard_pins.py (17s): R11-D3-PINS-inputs 845155d3 gap of exactly OUTAGE_GAP_MINUTES is no outage
+02:02:13 crash only custom_components/heatpump_optimizer/thermal_model.py:870 BOOLOP under tests/guard_pins.py: TypeError AT THE MUTATED LINE, to be read: TypeError: 'NoneType' object is not subscriptable
+02:02:15 unchanged tests/solar_alignment.py: rc=0 failed=0 1s
+02:02:15 crash only custom_components/heatpump_optimizer/thermal_model.py:870 BOOLOP under tests/solar_alignment.py: TypeError AT THE MUTATED LINE, to be read: TypeError: 'NoneType' object is not subscriptable
+02:02:16 crash only custom_components/heatpump_optimizer/thermal_model.py:870 BOOLOP under tests/plan_view.py: TypeError AT THE MUTATED LINE, to be read: TypeError: 'NoneType' object is not subscriptable

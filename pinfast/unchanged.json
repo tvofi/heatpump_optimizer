@@ -53,6 +53,12 @@
   "seconds": 0.1,
   "harmless": "LIVES"
  },
+ "tests/guard_pins.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 14.4,
+  "harmless": "LIVES"
+ },
  "tests/optimality.py": {
   "rc": 0,
   "failed": 0,
@@ -63,6 +69,12 @@
   "rc": 0,
   "failed": 0,
   "seconds": 2.6,
+  "harmless": "LIVES"
+ },
+ "tests/solar_alignment.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 0.9,
   "harmless": "LIVES"
  }
 }
