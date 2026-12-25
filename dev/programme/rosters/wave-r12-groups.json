@@ -3531,7 +3531,8 @@
    "fixerModel": "opus",
    "reviewerModel": "opus",
    "after": [
-    "R12-INSTR-CLASS-BARRIERS"
+    "R12-INSTR-CLASS-BARRIERS",
+    "R12-GOV-selftest-policy"
    ],
    "files": [
     "dev/audit/rounds/round4/D11/dora_keys.py",
@@ -3562,7 +3563,8 @@
     "#3706, recurring friction `tools/audit/briefs/fixer.md`, from R12-TRIAGE-FRICTION (#4884, merged): measure the key against the repair of #4081 and close the issue with the figure, or build its countermeasure here (root-cause.md). Routing it out of round 12 is not an outcome.",
     "#3922, recurring friction `tests-red`, from R12-TRIAGE-FRICTION (#4884, merged): measure the key against the repair of #4081 and close the issue with the figure, or build its countermeasure here (root-cause.md). Routing it out of round 12 is not an outcome.",
     "#3961, recurring friction `head-moved (rework)`, from R12-TRIAGE-FRICTION (#4884, merged): measure the key against the repair of #4081 and close the issue with the figure, or build its countermeasure here (root-cause.md). Routing it out of round 12 is not an outcome.",
-    "Plan revision 4 placement (85eb16f2). Finding ids this group holds, not in its findings list: D13-s1-01, D13-s2-04, D13-s3-01, D13-s3-05, D14-s1-82, D14-s1-83, D14-s1-84."
+    "Plan revision 4 placement (85eb16f2). Finding ids this group holds, not in its findings list: D13-s1-01, D13-s2-04, D13-s3-01, D13-s3-05, D14-s1-82, D14-s1-83, D14-s1-84.",
+    "R12-GOV-selftest-policy lands before this group: both change tools/policy/policy_lint.mjs and tools/pr/app_comment.sh."
    ],
    "wave": 12,
    "resume": {
@@ -12682,7 +12684,8 @@
    },
    "carry": [
     "Owner order, 24 December: every zone chooses radiators or floor heating freely, no zone locked to one kind, and each zone gets its own emitter learner; it lands on today's one- and two-zone model first, ahead of the zone-group model. Two parts: part 1, right start values per zone and emitter type; part 2, learners per zone, for radiators and floor heating. R12-NZONE-CONFIG-FLOW and the open part of R12-NZONE-LEARNER come after part 1 only where they share the emitter code: the designer says where before any edge is set.",
-    "Owner order, 25 December: every feature must behave correctly in any supported combination of install: a combination matrix taken from the code and the forms (zones, emitter kinds, valves, stores, heat sources, actuators, heating and cooling, each optional sensor), a test per row or the named reason it stays as today, and the null control (byte-identical without the feature's inputs). A feature must never negatively affect ANY setup in the combination matrix of heating installs (dimension D12), always, for every feature. Compare before and after per row of the D12 matrix (check_scopes.py --population, enumerate.py d12-cells --pairs, tests/generality_matrix.py), in an independent plant: hours under the minimum, overshoot, cost with the store's end heat priced, starts, hot water. No row may get worse beyond the harness's measured noise; a worse row blocks, or the feature stays off there and behaves as today. Design review and fix review block on it."
+    "Owner order, 25 December: every feature must behave correctly in any supported combination of install: a combination matrix taken from the code and the forms (zones, emitter kinds, valves, stores, heat sources, actuators, heating and cooling, each optional sensor), a test per row or the named reason it stays as today, and the null control (byte-identical without the feature's inputs). A feature must never negatively affect ANY setup in the combination matrix of heating installs (dimension D12), always, for every feature. Compare before and after per row of the D12 matrix (check_scopes.py --population, enumerate.py d12-cells --pairs, tests/generality_matrix.py), in an independent plant: hours under the minimum, overshoot, cost with the store's end heat priced, starts, hot water. No row may get worse beyond the harness's measured noise; a worse row blocks, or the feature stays off there and behaves as today. Design review and fix review block on it.",
+    "The dividing line between the two learners (from the circulation design's review): with the room over its set point, one sample moves one learner, never both."
    ]
   },
   {
