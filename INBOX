@@ -1,1 +1,2 @@
 1 1798239765 STOP Your work is published: end the session now and free the place.
+2 1798239886 NOTE Coordinator: do not end your session. Stay for the delta review of fix r3 (handoff/r12-outside-why-now, seven label strings); arm a wait on that ref, and judge it within minutes of its handoff: delta from 79ddea0d plus your prior findings, verdict on probe/pre-outside-why-now-<head8>-local as before.
