@@ -1,0 +1,18 @@
+VERDICT: INCOMPLETE
+# ciproxy-batchd1-d0608f6a-seams
+head=d0608f6a78aa0d12cc005fe601b4fa17eeb3a5b7
+main=638ef80fdb1f990188cb8d0341f410251e81b5bf
+tree=5e113dd9801d3e33656f6b8a70be9ce15b9380e0
+
+Planned commands (rc or NOT RUN / ABSENT):
+tests/features_actuation.py rc=0 seconds=257
+tests/features_cycle.py NOT RUN
+tests/features_dhw.py NOT RUN
+tests/features_inputs.py NOT RUN
+tests/block_duty.py NOT RUN
+tests/guard_pins.py NOT RUN
+tests/golden.py NOT RUN
+tests/env_drift.py NOT RUN
+tests/typing_ruler.py NOT RUN
+
+Failing scripts (rc != 0): FAIL lines with the 3 after, then the last 40 log lines, each behind '    | '.

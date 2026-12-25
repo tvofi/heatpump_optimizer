@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/curve_learning.py:CurveLearner.observe CLAMP_DROP 24491e14",
-  "killed_by": "tests/features.py",
-  "old": "        self.open_worst = margin_c if self.open_worst is None else min(self.open_worst, margin_c)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`self.open_worst = margin_c if self.open_worst is None else (self.open_worst)`) took tests/features.py from rc=0 failed=0 to rc=1 failed=2."
-}

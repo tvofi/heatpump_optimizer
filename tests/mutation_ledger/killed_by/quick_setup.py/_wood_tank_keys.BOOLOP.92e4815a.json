@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/quick_setup.py:_wood_tank_keys BOOLOP 92e4815a",
-  "killed_by": "tests/features_surface.py",
-  "old": "    if said and not tank:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if said or not tank:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2. Run with only the leading batch sections of that script."
-}

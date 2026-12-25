@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/notifier.py:_comfort GUARD_OFF 23c39a0d",
-  "killed_by": "tests/features_surface.py",
-  "old": "    if floor is None or \"horizon\" not in data:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1. Run with only the leading batch sections of that script."
-}
