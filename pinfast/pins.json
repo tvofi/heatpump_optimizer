@@ -4,6 +4,11 @@
     "old": "        if self._fuse_kw() is None or smaller is None:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features.py from rc=0 failed=0 to a failed check, at which the run was ended."
   },
+  "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._observe_frequency CMP_BOUND 6620000d": {
+    "killed_by": "tests/features.py",
+    "old": "                planned_draw_runs(pump_arbiter.served_kw(self, self._commanded_split())) and reported >= hz_min",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`planned_draw_runs(pump_arbiter.served_kw(self, self._commanded_split())) and reported > hz_min`) took tests/features.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
   "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator.async_run_optimization RETURN_DEL 4b04735e": {
     "killed_by": "tests/features_cycle.py",
     "old": "        return await self._pipeline.run_solve()",

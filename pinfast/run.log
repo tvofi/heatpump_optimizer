@@ -63,3 +63,6 @@
 19:41:06 KILLED custom_components/heatpump_optimizer/coordinator.py:677 GUARD_OFF by tests/features.py (4s): D1-s4-02: a returned plan whose status starts 'failed' is a failed solve -- refused, counted, and never published
 19:41:06 KILLED custom_components/heatpump_optimizer/coordinator.py:7813 GUARD_OFF by tests/features.py (1038s): UX-5 the price tile and the card's what-if both price the active setback
 19:44:51 KILLED custom_components/heatpump_optimizer/freq_control.py:280 RETURN_DEL by tests/features.py (225s): the recommendation is the LOWEST evidenced frequency that delivers
+19:45:20 unchanged tests/features_surface.py: rc=0 failed=0 120s
+19:46:55 harmless comment under tests/features_surface.py: LIVES 123s
+19:48:31 KILLED custom_components/heatpump_optimizer/coordinator.py:9423 CMP_BOUND by tests/features.py (815s): the watchdog's two bounds: the floor is exclusive, the minimum inclusive
