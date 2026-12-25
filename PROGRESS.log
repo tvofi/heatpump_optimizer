@@ -5,3 +5,5 @@
 1798192790 CKPT published RESULT.md ciproxy/job-d12-first-07fa5c7b-p1 (VERDICT: DIFFERENT), read back from origin; claiming next short job snapshot 57603dd354f8
 1798192968 HB alive
 1798193216 INBOX acked through 1
+1798193223 HALT ended the run 28706
+1798193227 DONE STOPPED: Your work is published: end the session now and free the place.
