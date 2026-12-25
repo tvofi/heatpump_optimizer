@@ -1,3 +1,4 @@
 1798217226 INIT r12-ciproxy-tb15-checks
 1798217359 HB alive
 1798217362 CKPT unshallow and pinned main fetched; heartbeat loop started snapshot 73e8a6525cb5
+1798217498 CKPT checked out head d731a13 detached; starting the script list snapshot 5294077b7d70
