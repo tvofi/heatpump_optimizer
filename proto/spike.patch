@@ -1,16 +1,58 @@
+diff --git a/custom_components/heatpump_optimizer/dhw_charges.py b/custom_components/heatpump_optimizer/dhw_charges.py
+index 478644bca4..349c97c93f 100644
+--- a/custom_components/heatpump_optimizer/dhw_charges.py
++++ b/custom_components/heatpump_optimizer/dhw_charges.py
+@@ -24,6 +24,7 @@ from weakref import WeakKeyDictionary
+ 
+ import numpy as np
+ 
++from . import work
+ from . import runs
+ from .dhw_start import STARTABLE_ROUNDS, drop_unstartable, startable_steps
+ from .thermal_model import dhw_heat_kw, dhw_heat_per_cop_kw, dhw_power_kw
+@@ -415,6 +416,9 @@ def repair_caps(
+         if not tighten(result=result) and (
+                 repaired or not served or off_after_charges(result.power_schedule, result.dhw_power_schedule) is None):
+             break
++        meter = work.current()
++        if not meter.affords("repair", meter.arm if repaired or meter.budget is None else 0.2 * meter.budget):
++            break
+         result = cap_round(solve, starts_of(result), result.unpriced_space, better, spent)
+         best = better(result, best) if served else result
+     return best
+diff --git a/custom_components/heatpump_optimizer/dhw_planner.py b/custom_components/heatpump_optimizer/dhw_planner.py
+index 26a43dd59d..397f9d2952 100644
+--- a/custom_components/heatpump_optimizer/dhw_planner.py
++++ b/custom_components/heatpump_optimizer/dhw_planner.py
+@@ -29,6 +29,7 @@ from typing import Any, Callable, NamedTuple, Protocol
+ import numpy as np
+ from scipy.optimize import linprog
+ 
++from . import work
+ from . import pv
+ from .const import DHW_QUANTILE_MIN_EVENTS
+ from .dhw_charges import (
+@@ -1482,6 +1483,7 @@ class DhwPlanner:
+                 + [(0.0, None)] * n_extra
+             )
+ 
++            work.current().charge(n_steps / 2)
+             try:
+                 result = linprog(
+                     objective, A_ub=a_ub, b_ub=b_ub, bounds=bounds, method="highs"
 diff --git a/custom_components/heatpump_optimizer/optimizer.py b/custom_components/heatpump_optimizer/optimizer.py
-index 4faa6fcaf5..486618e13f 100644
+index 3f4d69f2e0..be83fe4dc2 100644
 --- a/custom_components/heatpump_optimizer/optimizer.py
 +++ b/custom_components/heatpump_optimizer/optimizer.py
 @@ -146,6 +146,7 @@ from .tariff import (
  from .dhw_schedule import format_resolved_day_spec, weekdays_before_steps
  from . import duty_legs, heat_energy, plan_breach, runs
- from .lockstep import run_in_order
+ from .lockstep import evaluations_in_order, ranked_starts, run_in_order
 +from . import work
  
  _LOGGER = logging.getLogger(__name__)
  
-@@ -773,7 +774,7 @@ def _best_runs(
+@@ -767,7 +768,7 @@ def _best_runs(
          scoped = [(np.clip(x, *_stage_box(opt, sc[0], dhw)[:2]), sc) for x, sc in zip(plans, scopes)]
          scores = np.array([float(sc[1](x, *args)) for x, sc in scoped])
      order = np.argsort(scores, kind="stable")
@@ -19,18 +61,18 @@ index 4faa6fcaf5..486618e13f 100644
      return min([(float(scores[order[0]]), *scoped[order[0]]), *([resolved] if resolved else [])], key=lambda c: c[0])
  
  
-@@ -1476,7 +1477,9 @@ def _scoped_minimize(*args: Any, **kwargs: Any) -> Any:
+@@ -1470,7 +1471,9 @@ def _scoped_minimize(*args: Any, **kwargs: Any) -> Any:
      threaded, which is precisely why the threads were pure overhead.
      """
      with _one_blas_thread():
 -        return minimize(*args, **kwargs)
 +        res = minimize(*args, **kwargs)
-+    work.current().charge(int(getattr(res, "nfev", 0)) * len(args[1]))
++    work.current().ran(int(getattr(res, "nfev", 0)), len(args[1]), (kwargs.get("options") or {}).get("maxfun"))
 +    return res
  
  
  def _fused_value_and_gradient(
-@@ -1524,6 +1527,7 @@ def _lbfgsb_run(
+@@ -1518,6 +1521,7 @@ def _lbfgsb_run(
      args: tuple[Any, ...],
      maxiter: int,
      memo: dict[bytes, Any] | None = None,
@@ -38,7 +80,7 @@ index 4faa6fcaf5..486618e13f 100644
  ) -> Any:
      """One L-BFGS-B run from ``x0``, on the fused batch wherever it can serve.
  
-@@ -1552,6 +1556,8 @@ def _lbfgsb_run(
+@@ -1546,6 +1550,8 @@ def _lbfgsb_run(
      difference's base -- until R10 D9-s1-01; bitwise the batched row, so
      fusing them moved no iterate.
      """
@@ -47,7 +89,7 @@ index 4faa6fcaf5..486618e13f 100644
      fun: Callable[..., Any] = objective
      jac: bool | None = None
      if batch_objective is not None and _bounds_supported_by_batch(bounds):
-@@ -1561,7 +1567,7 @@ def _lbfgsb_run(
+@@ -1555,7 +1561,7 @@ def _lbfgsb_run(
          jac = True
      return _run_once(  # ``memo`` marks a run whose objective is fixed: not one moving a start
          _scoped_minimize, batch_objective if jac and memo is not None else None, fun, x0, args=args, jac=jac, method="L-BFGS-B", bounds=bounds,
@@ -56,7 +98,7 @@ index 4faa6fcaf5..486618e13f 100644
      )
  
  
-@@ -1723,7 +1729,8 @@ class _Descents:
+@@ -1717,7 +1723,8 @@ class _Descents:
      (#4859). With no ``law`` batch there is nothing to lift, and scipy
      differences ``objective`` itself."""
  
@@ -66,46 +108,37 @@ index 4faa6fcaf5..486618e13f 100644
          self.objective, self.law, self.scope = objective, law, (bounds, args, maxiter)
          self.batch = law if law is None or free is None or not _bounds_supported_by_batch(bounds) else free
          self.memo: dict[bytes, Any] = {}
-@@ -1732,9 +1739,10 @@ class _Descents:
+@@ -1726,11 +1733,12 @@ class _Descents:
      def run(self, x0: np.ndarray) -> Any:
          bounds, args, maxiter = self.scope
          while True:
 -            res = _lbfgsb_run(self.objective, self.batch, x0, bounds, args, maxiter, self.memo)
 +            res = _lbfgsb_run(self.objective, self.batch, x0, bounds, args, maxiter, self.memo, self.maxfun)
-             self.evaluations += int(getattr(res, "nfev", 0))
+             evaluations = int(getattr(res, "nfev", 0))
+             self.lifted, self.lawful = (
+                 (self.lifted, self.lawful + evaluations) if self.batch is self.law else (self.lifted + evaluations, self.lawful))
 -            res = _lbfgsb_restart(res, self.objective, bounds, args, maxiter, self.batch, self.memo)
 +            if self.maxfun is None or res.nfev < self.maxfun:
 +                res = _lbfgsb_restart(res, self.objective, bounds, args, maxiter, self.batch, self.memo)
              if self.batch is self.law:
                  return res
              # The memo's value, not ``res.fun``: after a failed line search that is another point's.
-@@ -1867,9 +1875,14 @@ def _multi_start_minimize(
-     starts = _ranked_starts(lambda guess: float(memoized(guess, *args)), candidates)
+@@ -1845,11 +1853,13 @@ def _multi_start_minimize(
+         return _memo_val
+ 
+     starts = ranked_starts(lambda guess: float(memoized(guess, *args)), candidates)
++    taken, maxfun = work.current().descents(len(starts), len(starts[0]))
++    starts = starts[:taken]
+ 
+     kept: dict[int, _Descents] = {}  # by start: one that runs again takes the place of its first run
  
      def descend(index: int, law: bool, shared: Any) -> tuple[Any, bool]:
--        own = _Descents(memoized, shared(batch_objective), None if law else shared(free_batch), bounds, args, maxiter)
-+        own = _Descents(memoized, shared(batch_objective), None if law else shared(free_batch), bounds, args, maxiter, maxfun)
+-        own = kept[index] = _Descents(memoized, shared(batch_objective), None if law else shared(free_batch), bounds, args, maxiter)
++        own = kept[index] = _Descents(memoized, shared(batch_objective), None if law else shared(free_batch), bounds, args, maxiter, maxfun)
          batch = own.batch
--        return own.run(starts[index]), law or own.batch is not batch
-+        res = own.run(starts[index])
-+        tally.append(own.evaluations)
-+        return res, law or own.batch is not batch
-+    tally: list[int] = []
-+    kept, maxfun = work.current().descents(len(starts), len(starts[0]))
-+    starts = starts[:kept]
+         return own.run(starts[index]), law or own.batch is not batch
  
-     ended: list[tuple[float, Any]] = []
-     last_error: Exception | None = None
-@@ -1892,7 +1905,7 @@ def _multi_start_minimize(
-     ended.sort(key=lambda end: end[0])
-     best = ended[0][1]
-     best.fun = ended[0][0]  # a failed line search leaves another point's value
--    best.evaluations = descents.evaluations
-+    best.evaluations = sum(tally)
-     best.ends = np.array(_unique_starts([np.asarray(res.x, dtype=float) for _, res in ended]))
-     return best
- 
-@@ -1995,12 +2008,15 @@ def _combi_flux_exchange(
+@@ -1977,12 +1987,15 @@ def _combi_flux_exchange(
      levels = DhwPlanner(opt.model, opt.config, opt._pv_surplus, opt._price_known)
      levels.builds = planner.builds
      space_net, best = None, walked(dhw_power)
@@ -121,7 +154,7 @@ index 4faa6fcaf5..486618e13f 100644
          if settled:
              break
      if best[1] is not dhw_power:
-@@ -2082,8 +2098,13 @@ def _lowest_arm(opt: HeatPumpOptimizer, through: Callable[[str], Any], branch: b
+@@ -2050,8 +2063,13 @@ def _lowest_arm(opt: HeatPumpOptimizer, through: Callable[[str], Any], branch: b
      entry = _arm_state(opt)
      off = through(_OFF)
      _arm_state(opt, entry)
@@ -135,7 +168,7 @@ index 4faa6fcaf5..486618e13f 100644
          _arm_state(opt, entry)
          shipped = _better_objective(shipped, through(arm))
      shipped = shipped if off is None else _better_objective(shipped, off)
-@@ -2099,9 +2120,11 @@ def _served_arm(opt: HeatPumpOptimizer, through: Callable[..., Any], entry: tupl
+@@ -2067,9 +2085,11 @@ def _served_arm(opt: HeatPumpOptimizer, through: Callable[..., Any], entry: tupl
      A ``served`` plan came from the first of them, which is not run twice."""
      for again in (False, True) if opt.model.params.combi_tank_active else ():
          if shipped.dhw_breach_cost > 0.0 and (again or not served):
@@ -147,7 +180,7 @@ index 4faa6fcaf5..486618e13f 100644
      return shipped
  
  
-@@ -2111,7 +2134,10 @@ def _shipped_arm(opt: HeatPumpOptimizer, through: Callable[..., Any], branch: bo
+@@ -2079,7 +2099,10 @@ def _shipped_arm(opt: HeatPumpOptimizer, through: Callable[..., Any], branch: bo
      entry = _arm_state(opt)
      if serve_from is not None:
          return _served_arm(opt, through, entry, through(_BOTH, serve=serve_from), True)
@@ -158,7 +191,7 @@ index 4faa6fcaf5..486618e13f 100644
      shipped = _served_arm(opt, through, entry, lowest)
      if shipped is not lowest:
          shipped.unpriced = lowest.space
-@@ -4734,6 +4760,7 @@ class HeatPumpOptimizer:
+@@ -4699,6 +4722,7 @@ class HeatPumpOptimizer:
          space_pins = self._normalise_pins(space_pins, n_steps)
          dhw_pins = self._normalise_pins(dhw_pins, n_steps)
          self._dhw_requirement, self._evaluations = None, 0
@@ -166,21 +199,12 @@ index 4faa6fcaf5..486618e13f 100644
          released_space: set[int] = set()
          released_dhw: set[int] = set()
  
-@@ -5353,6 +5380,8 @@ class HeatPumpOptimizer:
-         for repaired in range(_SAFETY_REPAIR_ROUNDS):
-             if repaired and result.unpriced_space is not None and spent():
-                 break
-+            if not self.work.affords("repair", getattr(self.work, "arm", 1.0) if repaired or self.work.budget is None else 0.2 * self.work.budget):
-+                break
-             lowered = self._tighten_buffer_caps(
-                 weather, initial_state, result, power_caps, dt, valve_targets=valve_targets, step_hours=step_hours)
-             if not lowered and (repaired or result.unpriced_space is None or off_after_charges(
 diff --git a/custom_components/heatpump_optimizer/work.py b/custom_components/heatpump_optimizer/work.py
 new file mode 100644
-index 0000000000..6143cf332b
+index 0000000000..1f640145c3
 --- /dev/null
 +++ b/custom_components/heatpump_optimizer/work.py
-@@ -0,0 +1,62 @@
+@@ -0,0 +1,68 @@
 +"""SPIKE. What one optimize may spend, counted, never timed. A unit is one horizon step of one objective batch."""
 +from __future__ import annotations
 +
@@ -197,7 +221,13 @@ index 0000000000..6143cf332b
 +    def __init__(self, budget: float | None = None) -> None:
 +        self.budget, self.spent, self.dropped = budget, 0.0, {}
 +        self.least = 2  # evaluations any run may take however little is left; more while hot water is served
++        self.arm = 1.0  # what the first arm of this solve cost
 +        self.reserve = 0.0  # kept from the ordinary arms for the hot water's service on a combi store
++
++    def ran(self, evaluations: int, n: int, maxfun: int | None) -> None:
++        self.spent += evaluations * n
++        if maxfun is not None and evaluations >= maxfun:
++            self.dropped["evaluations"] = self.dropped.get("evaluations", 0) + 1
 +
 +    def charge(self, units: float) -> None:
 +        self.spent += units

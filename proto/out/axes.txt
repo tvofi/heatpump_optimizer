@@ -1,0 +1,40 @@
+{('admitted', 'not worse'): 112, ('no heating needed', 'not worse'): 18, ('no heating needed', 'worse'): 2, ('pump too small', 'not worse'): 7, ('flat prices', 'worse'): 10, ('flat prices', 'not worse'): 24, ('negative prices', 'not worse'): 18, ('store makes hot water', 'not worse'): 7, ('store makes hot water', 'worse'): 8, ('negative prices', 'worse'): 6, ('pump too small', 'worse'): 1}
+away: 2 rows, better 0, worse 0
+grid fee: 3 rows, better 3, worse 0
+hot water, own tank: 79 rows, better 79, worse 0
+house loss 0.15: 106 rows, better 104, worse 0
+house loss 1.00: 6 rows, better 6, worse 0
+no hot water: 33 rows, better 31, worse 0
+no store: 77 rows, better 75, worse 0
+no valve: 61 rows, better 59, worse 0
+no wood: 66 rows, better 64, worse 0
+no_valve: 61 rows, better 59, worse 0
+one zone: 84 rows, better 82, worse 0
+own solar: 3 rows, better 3, worse 0
+pins: 6 rows, better 6, worse 0
+power tariff: 4 rows, better 4, worse 0
+pump better: 2 rows, better 2, worse 0
+pump worse: 4 rows, better 4, worse 0
+pv: 2 rows, better 2, worse 0
+quiet hours: 3 rows, better 3, worse 0
+second source: 3 rows, better 3, worse 0
+shoulder: 56 rows, better 52, worse 0
+single_tank_valve: 37 rows, better 37, worse 0
+start price: 4 rows, better 4, worse 0
+store: 35 rows, better 35, worse 0
+summer_cool: 21 rows, better 21, worse 0
+summer_typical: 22 rows, better 22, worse 0
+summer_warm: 2 rows, better 2, worse 0
+throttling valve: 51 rows, better 51, worse 0
+two days: 2 rows, better 2, worse 0
+two zones: 28 rows, better 28, worse 0
+two_tank_4way: 13 rows, better 13, worse 0
+valve_upper_direct_slab: 1 rows, better 1, worse 0
+winter_cold: 27 rows, better 27, worse 0
+winter_extreme: 22 rows, better 22, worse 0
+winter_mild: 29 rows, better 29, worse 0
+winter_moderate: 25 rows, better 25, worse 0
+winter_narrow: 2 rows, better 2, worse 0
+winter_typical: 18 rows, better 18, worse 0
+wood: 46 rows, better 46, worse 0
+second source/pv rows [('install', '919 minimal + hybrid', ''), ('install', '920 minimal + pv', 'flat prices'), ('install', '923 minimal + masonry heater', ''), ('install', '924 minimal + masonry heater, lower zone', ''), ('install', '934 minimal + every part at 3000 L', 'flat prices'), ('install', '956 two tank + hybrid', ''), ('install', '957 two tank + pv', ''), ('install', '960 two tank + masonry heater', 'flat prices'), ('install', '961 two tank + masonry heater, lower zone', ''), ('install', '971 two tank + every part at 3000 L', '')]

@@ -1,0 +1,27 @@
+700 s, killed once         today         335 full    0 short    1 killed, no valid plan    0.0 h, longest gap    58 min, first plan    11 min
+700 s, killed once         first round   333 full    2 short    1 killed, no valid plan    0.0 h, longest gap    53 min, first plan    11 min
+700 s, killed once         rule          334 full    1 short    1 killed, no valid plan    0.0 h, longest gap    53 min, first plan    11 min
+1300 s, killed once        today         335 full    0 short    1 killed, no valid plan    0.0 h, longest gap    56 min, first plan    20 min
+1300 s, killed once        first round     5 full  330 short    1 killed, no valid plan    0.0 h, longest gap    47 min, first plan    20 min
+1300 s, killed once        rule          334 full    1 short    1 killed, no valid plan    0.0 h, longest gap    47 min, first plan    20 min
+1500 s, spread 1.36        today         265 full    0 short   71 killed, no valid plan    2.8 h, longest gap   188 min, first plan    22 min
+1500 s, spread 1.36        first round    13 full  322 short    1 killed, no valid plan    0.0 h, longest gap    51 min, first plan    22 min
+1500 s, spread 1.36        rule          218 full   70 short   48 killed, no valid plan    0.0 h, longest gap    68 min, first plan    22 min
+1700 s, spread 1.36        today         213 full    0 short  123 killed, no valid plan   10.3 h, longest gap   210 min, first plan    25 min
+1700 s, spread 1.36        first round     2 full  322 short   12 killed, no valid plan    0.0 h, longest gap    55 min, first plan    25 min
+1700 s, spread 1.36        rule          144 full  122 short   70 killed, no valid plan    0.0 h, longest gap    69 min, first plan    25 min
+2000 s, spread 1.36        today         117 full    0 short  219 killed, no valid plan   50.7 h, longest gap   540 min, first plan    30 min
+2000 s, spread 1.36        first round     2 full  333 short    1 killed, no valid plan    0.0 h, longest gap    46 min, first plan    30 min
+2000 s, spread 1.36        rule           29 full  268 short   39 killed, no valid plan    0.0 h, longest gap    69 min, first plan    30 min
+2600 s, never measured     today           0 full    0 short  336 killed, no valid plan  166.5 h, longest gap     0 min, first plan    -1 min
+2600 s, never measured     first round     0 full  335 short    1 killed, no valid plan    0.0 h, longest gap    49 min, first plan    49 min
+2600 s, never measured     rule            0 full  326 short   10 killed, no valid plan    0.0 h, longest gap    70 min, first plan    49 min
+5000 s, never measured     today           0 full    0 short  336 killed, no valid plan  166.5 h, longest gap     0 min, first plan    -1 min
+5000 s, never measured     first round     0 full  334 short    2 killed, no valid plan    0.0 h, longest gap    71 min, first plan    71 min
+5000 s, never measured     rule            0 full  325 short   11 killed, no valid plan    0.0 h, longest gap    71 min, first plan    71 min
+20000 s, never measured    today           0 full    0 short  336 killed, no valid plan  166.5 h, longest gap     0 min, first plan    -1 min
+20000 s, never measured    first round     0 full    0 short  336 killed, no valid plan  166.5 h, longest gap     0 min, first plan    -1 min
+20000 s, never measured    rule            0 full    0 short  336 killed, no valid plan  166.5 h, longest gap     0 min, first plan    -1 min
+300 s                      today         336 full    0 short    0 killed, no valid plan    0.0 h, longest gap    33 min, first plan     4 min
+300 s                      first round   336 full    0 short    0 killed, no valid plan    0.0 h, longest gap    33 min, first plan     4 min
+300 s                      rule          336 full    0 short    0 killed, no valid plan    0.0 h, longest gap    33 min, first plan     4 min

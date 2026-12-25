@@ -1,0 +1,17 @@
+{"row": "matrix row 0", "cpu": 2.63, "units": 11000, "speed": 4178, "linprog": 0.012, "n": 2, "ms": 16.23, "program": 0.0, "programs": 0}
+{"row": "install 24 no_valve/zones=False/wood=False/dhw=none/buffer=p", "cpu": 0.86, "units": 13742, "speed": 16066, "linprog": 0.049, "n": 4, "ms": 10.55, "program": 0.0, "programs": 0}
+{"row": "install 121 no_valve/zones=False/wood=True/dhw=combi externa", "cpu": 5.31, "units": 27546, "speed": 5190, "linprog": 0.161, "n": 60, "ms": 14.25, "program": 0.0, "programs": 0}
+{"row": "install 218 no_valve/zones=True/wood=True/dhw=combi internal", "cpu": 0.25, "units": 1826, "speed": 7407, "linprog": 0.11, "n": 2, "ms": 13.59, "program": 0.0, "programs": 0}
+{"row": "install 315 single_tank_valve/zones=False/wood=True/dhw=sepa", "cpu": 9.28, "units": 11974, "speed": 1290, "linprog": 0.012, "n": 4, "ms": 28.41, "program": 0.0, "programs": 0}
+{"row": "install 412 single_tank_valve/zones=True/wood=False/dhw=comb", "cpu": 1.44, "units": 10980, "speed": 7646, "linprog": 0.025, "n": 2, "ms": 18.23, "program": 0.0, "programs": 0}
+{"row": "install 509 two_tank_4way/zones=False/wood=False/dhw=combi t", "cpu": 6.09, "units": 36596, "speed": 6014, "linprog": 0.178, "n": 74, "ms": 14.65, "program": 0.0, "programs": 0}
+{"row": "install 606 two_tank_4way/zones=True/wood=False/dhw=combi in", "cpu": 1.45, "units": 10780, "speed": 7439, "linprog": 0.018, "n": 2, "ms": 13.23, "program": 0.0, "programs": 0}
+{"row": "install 703 valve_upper_direct_slab/zones=False/wood=False/d", "cpu": 0.39, "units": 2216, "speed": 5632, "linprog": 0.068, "n": 2, "ms": 13.4, "program": 0.0, "programs": 0}
+{"row": "install 800 valve_upper_direct_slab/zones=False/wood=True/dh", "cpu": 0.87, "units": 12172, "speed": 13924, "linprog": 0.023, "n": 2, "ms": 9.92, "program": 0.0, "programs": 0}
+{"row": "install 897 valve_upper_direct_slab/zones=True/wood=True/dhw", "cpu": 9.5, "units": 29140, "speed": 3068, "linprog": 0.079, "n": 40, "ms": 18.84, "program": 0.0, "programs": 0}
+{"row": "extra minimal, start price", "cpu": 1.32, "units": 13248, "speed": 10061, "linprog": 0.0, "n": 0, "ms": 0.0, "program": 0.0, "programs": 0}
+{"row": "extra minimal + pump outlet 55 C, combi, start price", "cpu": 0.69, "units": 6624, "speed": 9649, "linprog": 0.0, "n": 0, "ms": 0.0, "program": 0.0, "programs": 0}
+{"row": "extra minimal + tanks 120/120/60 L, start price", "cpu": 1.32, "units": 13248, "speed": 10061, "linprog": 0.0, "n": 0, "ms": 0.0, "program": 0.0, "programs": 0}
+{"row": "extra two tank + wood coil, start price", "cpu": 0.93, "units": 6624, "speed": 7093, "linprog": 0.0, "n": 0, "ms": 0.0, "program": 0.0, "programs": 0}
+{"row": "extra two tank + valve smart_write, start price", "cpu": 1.37, "units": 13248, "speed": 9637, "linprog": 0.0, "n": 0, "ms": 0.0, "program": 0.0, "programs": 0}
+{"row": "extra no_valve/zones=True/wood=False/dhw=separate/buffer=abs", "cpu": 0.87, "units": 6624, "speed": 7618, "linprog": 0.0, "n": 0, "ms": 0.0, "program": 0.0, "programs": 0}

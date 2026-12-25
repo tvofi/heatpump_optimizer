@@ -1,0 +1,55 @@
+--- spike/custom_components/heatpump_optimizer/dhw_planner.py
++++ cure/custom_components/heatpump_optimizer/dhw_planner.py
+@@ -1233,6 +1233,8 @@
+             forced_off=forced_off,
+         ), running)
+         schedule = commit_charges(self, schedule, tank, (requirement, max_temp), forced_off, start_below, space_demand, running)
++        if not params.combi_tank_active:  # a combi store's plan is the serving arm's: moving its charge missed hot water in 2 of 47 houses
++            schedule = work.hold_to_the_hour(schedule, partial(self._ctx_temps, *tank), *_within_ceiling(requirement, max_temp), min_run_power, forced_off, start_below)
+         # Not re-clamped here: the repair clamps inside its own loop, sizing its room on the END of a
+         # step as the clamp does, so a block placed to close a breach is never deleted by the clamp.
+ 
+--- spike/custom_components/heatpump_optimizer/work.py
++++ cure/custom_components/heatpump_optimizer/work.py
+@@ -66,3 +66,41 @@
+ 
+ def options(base: dict[str, Any], maxfun: int | None) -> dict[str, Any]:
+     return base if maxfun is None else {**base, "maxfun": maxfun}
++
++
++def hold_to_the_hour(plan, walk, need, ceiling, least, forced_off, start_below):
++    """SPIKE of the cure for the 0.4 K miss. A tank filled to its ceiling ahead of the hour cools under it, and the top-up that would
++    hold it is less than the pump's lowest level, so no stage may place it. Make room instead: the charge before gives up what one
++    whole lowest-level step at the missed hour puts back. Kept only where every gap is no larger and the sum of gaps is less."""
++    import numpy as np
++    plan = np.asarray(plan, dtype=float)
++    if least <= 0.0:
++        return plan
++    gaps = lambda t: np.maximum(need - np.asarray(t)[1:len(need) + 1], 0.0)
++    temps = walk(plan)
++    before = gaps(temps)
++    for b in np.flatnonzero(before > 0.05)[:8]:
++        if before[b] <= 0.05 or plan[b] > 0.0 or (forced_off is not None and forced_off[b]):
++            continue
++        ran = np.flatnonzero(plan[:b] > 0.0)
++        if not ran.size:
++            continue
++        j = int(ran[-1])
++        over = lambda q: float(np.max(np.asarray(walk(q))[b + 1:b + 2] - ceiling[b]))
++        trial = plan.copy(); trial[b] = least
++        lo, hi = min(least, plan[j]), plan[j]
++        trial[j] = lo
++        if over(trial) > 0.0:
++            trial[j] = 0.0
++            if over(trial) > 0.0:
++                continue
++        else:
++            for _ in range(20):
++                mid = (lo + hi) / 2
++                trial[j] = mid
++                lo, hi = (mid, hi) if over(trial) <= 0.0 else (lo, mid)
++            trial[j] = lo
++        t = walk(trial); after = gaps(t)
++        if np.all(after <= before + 1e-3) and after.sum() < before.sum() - 1e-3 and (start_below is None or t[b] <= start_below[b]):
++            plan, temps, before = trial, t, after
++    return plan
