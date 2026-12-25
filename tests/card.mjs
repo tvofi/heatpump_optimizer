@@ -19522,6 +19522,161 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     touched === "outer" && edits.length === 0 && fire(field, "change").kept === "" && edits.length === 1, `${touched} ${edits.length}`);
 }
 
+// R12-NZONE-CARD-DOCS: a house of zone groups. The setups are the real `describe_setup`'s and the
+// rows the fixture `tests/zone_rows.py` holds to the producer's declared shape.
+{
+  const PLACE = "zone_", places = (z) => Object.keys(z.setup_topology.zone_emitters);
+  const card = (z, page, { rows = true, zones, series, learner = true } = {}) => {
+    const states = mkStates(DEFAULT_SPACE, DEFAULT_DHW, true);
+    Object.assign(states[DEFAULT_SPACE].attributes, { setup_topology: z.setup_topology },
+      rows ? { zones: zones || z.zones, zone_forecast: series || z.zone_forecast } : {});
+    states["sensor.heat_pump_optimizer_learning_model_status"] = { state: "learning", attributes: {
+      heat_loss_w_per_k: 180, heat_loss: { observable: true, samples: 3 },
+      learner_progress: { house: { phase: "counting", progress: 0.3, samples: 3 }, ...(learner ? z.learner_progress : {}) } } };
+    const c = build(states);
+    if (page) { c._onCardClick({}); c.dialog.page = page; c._render(); }
+    return c;
+  };
+  const html = (c) => collect(c.shadowRoot).join("\n");
+  const cases = plan.zone_groups;
+  const byK = (k) => cases.find((z) => z.k === k);
+  check("zone groups: the fixtures reach every layout a house of groups can have, from one group to the most it can store",
+    cases.every((z) => z.layout === z.want) && new Set(cases.map((z) => z.layout)).size === 4 && [1, 2, 3, 5, 32].every((k) => byK(k)),
+    cases.map((z) => `${z.k} ${z.want}=${z.layout}`).join(", "));
+
+  // The chart: one more trace per group in the house-temperature series, under its own name.
+  const house = (c) => c._buildSeries().series.find((s) => s.key === "house_temp");
+  const extras = (c) => { const s = house(c); return fn("extraFields")(s).map((l) => [l.field, fn("lineLabel")(s, l, () => false), l.points.length]); };
+  const drawnWrong = cases.map((z) => {
+    const got = extras(card(z));
+    const want = z.zones.map((r) => [`${PLACE}${r.group_id}`, r.measured ? r.label : `${r.label} (modelled)`]);
+    return JSON.stringify(got.map((g) => g.slice(0, 2))) === JSON.stringify(want) && got.every((g) => g[2] > 1) ? "" : `${z.k} ${z.layout}: ${JSON.stringify(got)}`;
+  }).filter(Boolean);
+  check("zone groups: the chart draws one named trace per group, and says which are modelled", !drawnWrong.length, drawnWrong[0]);
+  const three = byK(3), first = card(three);
+  const at = house(first).lines.find((l) => l.field === "zone_g1").points[4];
+  const tips = fn("tooltipRows")(first._buildSeries().series, at.t, { seriesUnit: () => "", isLowerModelled: () => false }).rows;
+  check("zone groups: the tooltip reads each group's own planned value at the pointer",
+    three.zones.every((r) => tips.some((t) => t.label === r.label && t.dashed
+      && t.value === three.zone_forecast[r.group_id][plan.space_plan.forecast.findIndex((p) => fn("parseStamp")(p) === at.t)])), JSON.stringify(tips));
+  const short = extras(card(three, null, { series: { ...three.zone_forecast, g1: three.zone_forecast.g1.slice(1) } })).map((g) => g[0]);
+  check("zone groups: a series that is not one value per forecast row is not drawn, and its neighbours are",
+    short.join() === "zone_g0,zone_g2", short.join());
+  const same = Object.fromEntries(Object.keys(byK(1).zone_forecast).map((id) => [id, plan.space_plan.forecast.map((p) => p.room)]));
+  check("zone groups: one group whose plan is the house's adds no second line", extras(card(byK(1), null, { series: same })).length === 0);
+  check("zone groups null control: nothing published about the groups' plan draws the chart of a house without them",
+    JSON.stringify(house(card(three, null, { rows: false }))) === JSON.stringify(house(build(mkStates(DEFAULT_SPACE, DEFAULT_DHW, true)))));
+
+  // Panned into the recorded past, the axes also span the live plan, the groups' traces with it.
+  const panned = card(three), live = panned._buildSeries();
+  panned.histSource.overlays = () => ({ space: [], dhw: [], solar: [] });
+  panned.view.apply = () => ({ start: live.windowStart - 3600e3, end: live.windowEnd - 3600e3 });
+  const scale = (panned._buildSeries().scaleWith || []).find((s) => s.key === "house_temp") || { lines: [] };
+  check("zone groups: a chart panned into the past keeps the scale the groups' plan needs",
+    three.zones.every((r) => scale.lines.some((l) => l.field === `${PLACE}${r.group_id}`)), scale.lines.map((l) => l.field).join());
+
+  // The setup drawing: a box per group, each piped as the layout says.
+  const boxTitles = (text) => [...text.matchAll(/<text class="setup-title"[^>]*>([^<]*)</g)].map((m) => m[1]);
+  const piped = (text) => [...text.matchAll(/data-edge="([^"]*)"/g)].map((m) => m[1].replace("&gt;", ">"));
+  const setupWrong = cases.flatMap((z) => {
+    const c = card(z, "setup"), text = html(c), titles = boxTitles(text);
+    const unheated = z.zones.filter((r) => !r.heated).map((r) => `${PLACE}${r.group_id}`);
+    const want = z.setup_topology.edges.filter((e) => !unheated.includes(e[1])).map((e) => e.join(">"));
+    const boxes = c.layoutEditor.boxes.map((b) => b.place);
+    return [
+      z.zones.every((r) => titles.filter((t) => t === r.label).length === 1) || "a group has no box, or two",
+      titles.filter((t) => t === "House").length === 1 && !titles.some((t) => /slab|radiators/.test(t)) || `the house's box: ${titles}`,
+      places(z).every((p) => boxes.includes(p)) || "a box is not at its place",
+      piped(text).join() === want.join() || `pipes ${piped(text)} for ${want}`,
+    ].filter((r) => r !== true).map((r) => `${z.k} ${z.layout}: ${r}`);
+  });
+  check("zone groups: the setup drawing has the house, one box per group and the layout's own pipes, none to a zone nothing heats",
+    !setupWrong.length, setupWrong[0]);
+  const five = html(card(byK(5), "setup"));
+  const inBox = (text, title) => (text.split("<g><title>").find((g) => g.startsWith(title)) || "");
+  check("zone groups: a box says its temperature, who gave it, what it is held to, and that nothing heats it",
+    /20\.9 °C, measured/.test(inBox(five, "Ground floor")) && /Target 21\.0 °C, lowest 19\.0 °C/.test(inBox(five, "Ground floor"))
+    && /19\.1 °C, from the model/.test(inBox(five, "Annex")) && !/measured/.test(inBox(five, "Annex"))
+    && /Nothing heats this zone/.test(inBox(five, "Store")) && !/Nothing heats/.test(inBox(five, "Annex")), inBox(five, "Annex"));
+  check("zone groups: a box's disc is its own emitter, and neither the house nor an unheated zone has one",
+    /data-type="slab"/.test(inBox(five, "Ground floor")) && /data-type="radiator"/.test(inBox(five, "Upper floor"))
+    && !/data-type/.test(inBox(five, "Store")) && !/data-type/.test(inBox(five, "House")));
+  const floored = cases.find((z) => z.setup_topology.slots.some((s) => s.place === "lower_zone"));
+  check("zone groups: an input the stored floors still ask for stays reachable, in the house's box",
+    !!floored && inBox(html(card(floored, "setup")), "House").includes("lower_floor_temp_entity"));
+  const editor = card(byK(5), "setup");
+  editor.layoutEditor.toggle(byK(5).setup_topology);
+  editor._render();
+  check("zone groups: the layout editor draws every pipe of the layout, the unheated zone's too, so an edit still matches it",
+    piped(html(editor)).filter((e, i, all) => all.indexOf(e) === i).sort().join() === byK(5).setup_topology.edges.map((e) => e.join(">")).sort().join(), piped(html(editor)).join());
+  check("zone groups: a pipe's name says the group's, not its id",
+    fn("edgeLabel")("buffer_tank>zone_g1", fn("withZoneGroups")(three.setup_topology, three.zones)).endsWith("→ Upper floor"));
+  const bare = html(card(three, "setup", { rows: false }));
+  check("zone groups: before their rows are published the boxes stand under the ids, with no reading claimed",
+    ["g0", "g1", "g2"].every((id) => boxTitles(bare).includes(id) && !/ °C/.test(inBox(bare, id))) && piped(bare).includes("buffer_tank>zone_g2"));
+  const evil = `<img src=x onerror="1">`;
+  const named = ["setup", "health", "plan"].map((page) => html(card(three, page, { zones: three.zones.map((r) => ({ ...r, label: evil })) })));
+  check("zone groups: a name someone typed is text on every page", named.every((t) => !t.includes("<img")) && named[0].includes("&lt;img") && named[1].includes("&lt;img"));
+
+  // The process view: the parts come in the order they are piped, so each is matched by its id.
+  const flowWrong = cases.map((z) => {
+    const topo = fn("withZoneGroups")(z.setup_topology, z.zones), net = fn("processNetwork")(topo.plant);
+    const read = { temp: () => null, num: () => null, unit: () => "", on: () => null, duty: () => null, str: () => "", present: () => false };
+    const f = fn("processFlows")(topo.plant, net, read, {});
+    const zones = topo.plant.parts.filter((p) => p.kind === "zone");
+    const flow = (p) => f.flows[net.segments.find((s) => s.to === `${p.id}.in`).id] || 0;
+    const titles = zones.map((p, i) => fn("processTitle")(p, i, topo.plant));
+    const wanted = zones.map((p) => z.zones.find((r) => `${PLACE}${r.group_id}` === p.id).label);
+    const moving = zones.map(flow).filter((m) => m > 1e-6);
+    return titles.join() !== wanted.join() ? `titles ${titles}` : zones.some((p) => !p.group.row.heated && Math.abs(flow(p)) > 1e-9) ? "an unheated zone takes flow"
+      : !moving.length || Math.max(...moving) - Math.min(...moving) > 1e-6 ? `flows ${zones.map(flow)}` : f.residualMax > 1e-9 ? `residual ${f.residualMax}` : "";
+  }).map((why, i) => (why ? `${cases[i].k} ${cases[i].layout}: ${why}` : "")).filter(Boolean);
+  check("zone groups: the process view names each group, shares the pump's flow evenly over the heated ones it reaches, and conserves it",
+    !flowWrong.length, flowWrong[0]);
+
+  const seen = (z, rows) => {
+    const states = card(z, null, { zones: rows })._hass.states;
+    states["sensor.indoor"] = { state: "20.7", attributes: { unit_of_measurement: "°C" } };
+    const own = new (ctx.customElements.get("heatpump-optimizer-process-card"))();
+    own.setConfig({});
+    own.hass = { states, language: "en" };
+    return collect(own.shadowRoot).join("\n");
+  };
+  const drawnZone = (text, id) => (text.split(`data-part="${PLACE}${id}"`)[1] || "").split("data-part=")[0];
+  const plant = seen(byK(5));
+  check("zone groups: the process view shows a thermometer's reading and no figure of the model's, and no tile names a floor",
+    /20\.9/.test(drawnZone(plant, "g0")) && !/19\.1/.test(drawnZone(plant, "g3")) && drawnZone(plant, "g3").includes("Annex")
+    && /20\.7/.test(plant.split('class="tiles pv-kpi"')[1] || "") && !(plant.split('class="tiles pv-kpi"')[1] || "").split("pv-svg")[0].includes("Upper floor"),
+    `${drawnZone(plant, "g0").slice(0, 200)} | ${drawnZone(plant, "g3").slice(0, 200)}`);
+
+  // Health: one learner row per group.
+  const row = (text, id) => (text.match(new RegExp(`<div class="health-row model-row" data-model-row="${PLACE}${id}"[\\s\\S]*?</div>`)) || [""])[0];
+  const health = html(card(byK(5), "health"));
+  check("zone groups: every group has one learner row, under its name, with how often its rooms call for heat",
+    byK(5).zones.every((r) => row(health, r.group_id).includes(`>${r.label}<`)) && /Calls 42 %/.test(row(health, "g0")) && !/Calls/.test(row(health, "g2")));
+  check("zone groups: a row says what its ratio is learned from or why it is held, once, and names the other zone",
+    /learned as the house's\. Its heating can be told apart/.test(row(health, "g0"))
+    && /at the same times as this zone: Ground floor/.test(row(health, "g1")) && !/Paused until its inputs/.test(row(health, "g1"))
+    && /Learning: 40 % of the samples it needs\. About 9 days/.test(row(health, "g2")) && /Nothing heats this zone/.test(row(health, "g2"))
+    && /its thermometer does not read/.test(row(health, "g3")) && !/the temperature is the model's/.test(row(health, "g3")), row(health, "g1"));
+  check("zone groups: a held row gives its reason once, the first group's bar is the house's, and the hover says what the figure is",
+    row(health, "g1").split('"fact-sub"')[1].split("at the same times as").length === 2 && /width:30%/.test(row(health, "g0"))
+    && byK(5).zones.every((r) => /title="One zone of the house:/.test(row(health, r.group_id))), row(health, "g0"));
+  const mute = { ...three, learner_progress: { zone_g1: { phase: "frozen", progress: 0, waiting_for: "calling_unknown:g1" }, zone_g2: { phase: "frozen", progress: 0, waiting_for: "calling_unknown:gone" } } };
+  const muted = html(card(mute, "health"));
+  check("zone groups: a reason about the zone itself names it, and one about a zone that is gone says another zone",
+    /this zone calls for heat: Upper floor\./.test(row(muted, "g1")) && /this zone calls for heat: another zone\./.test(row(muted, "g2")), row(muted, "g1"));
+  const silent = html(card(byK(5), "health", { learner: false }));
+  check("zone groups: a zone no thermometer reads says so where nothing else has", /the temperature is the model's/.test(row(silent, "g3"))
+    && byK(5).zones.filter((r) => r.measured).every((r) => !/the temperature is the model's/.test(row(silent, r.group_id))));
+  const boosted = { ...byK(2), learner_progress: { zone_g1: { phase: "frozen", progress: 0, waiting_for: "boost_space", frozen_until: null } } };
+  check("zone groups: a hold that is the house's own keeps its own words", /Paused while a boost runs/.test(row(html(card(boosted, "health")), "g1")));
+  const lang = fn("STRINGS");
+  const codes = Object.keys(lang.en).filter((k) => k.startsWith("health.zone_why_")).map((k) => k.slice("health.zone_why_".length)).sort();
+  check("zone groups: every reason the learner can give has words here, and no other does (null control: an unknown code is silent)",
+    codes.join() === [...plan.zone_codes].sort().join() && fn("zoneWhy")("made_up") === "", `${codes} | ${plan.zone_codes}`);
+}
+
 // R12-MOVE-M5-CARD-SPLIT, part 3: a schedule draft and the service call that writes it have one owner each.
 {
   const owner = (name) => { try { return fn(name); } catch (_) { return () => `${name} is not defined`; } };

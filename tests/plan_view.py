@@ -375,6 +375,12 @@ if not any(_resolved.is_relative_to(r) for r in _roots):
     )
 # The duty entity's words, which the card reads through its own copy.
 views["duty_words"] = pump_mode._DUTY_WORDS
+# The zone groups' setups, rows and series (zone_rows.py says whose shape they are).
+import zone_rows
+from heatpump_optimizer.topology import describe_setup
+views["zone_groups"] = zone_rows.cases(describe_setup, len(views["space_plan"]["forecast"]))
+from heatpump_optimizer import room_history, zone_learning
+views["zone_codes"] = zone_rows.codes(*(pathlib.Path(m.__file__).read_text(encoding="utf-8") for m in (room_history, zone_learning)))
 _resolved.write_text(json.dumps(views))
 print("wrote", _resolved)
 
