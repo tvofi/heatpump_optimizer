@@ -2,3 +2,4 @@
 1798186332 CKPT comms init; starting batch D1 nightly HA setup snapshot 0b714cde5333
 1798186340 HB alive
 1798186608 CKPT checked out 66f87cfe detached; origin/main ref set; choosing venvs for stable 2026.12.3 and floor snapshot 5097abac287d
+1798186690 CKPT batch D1 driver started detached (stable 2026.12.3 on py3.14 venv; floor 2025.6.0 from hacs.json via script) snapshot 67f5ca4f0006
