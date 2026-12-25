@@ -2059,7 +2059,7 @@ def _served_arm(opt: HeatPumpOptimizer, through: Callable[..., Any], entry: tupl
     """``shipped``, or a lower arm that prices what it misses. On a combi store the space side fills the store
     the hot water draws from and its solve does not see the requirement. So where ``shipped`` misses it, an arm
     from the ``entry`` state and ``shipped``'s space plan prices the shortfall there and competes; where a miss is
-    left, it solves ``again`` from where it stood, beside the exchanged hot water, whose planner misreads the shared store.
+    left, one that solves ``again`` beside the exchanged hot water, whose planner misreads the shared store.
     None runs where a circuit drinks the store's water around the valve (``combi_store_limited``)."""
     p = opt.model.params
     served = None
@@ -5987,7 +5987,7 @@ class HeatPumpOptimizer:
             return self._solve_space(
                 dhw_plan,
                 warm_start,
-                replace(h, extra_starts=None) if serve else h,  # a served solve starts from the plan it is to serve
+                h,
                 p_max,
                 init_base, anchor_power,
                 *_at_exo(exo, serve, self._dhw_requirement, objective, objective_batch),
@@ -6004,14 +6004,14 @@ class HeatPumpOptimizer:
             arm: str, serve: np.ndarray | None = None, again: SimpleNamespace | None = None, given: tuple[np.ndarray, np.ndarray] | None = None,
         ) -> SimpleNamespace | None:
             """One descent arm through every stage call, the hot-water re-plans and the published walk; ``given`` plans go
-            straight to the walk, and an arm that solves ``again`` goes on from where that one stood before its walk."""
+            straight to the walk. An arm that solves ``again`` does so beside the exchanged hot water; from the plan ``again``
+            served, its first solve is that one's."""
             if given is not None:
                 return publish((*_walk_inputs(self, *given, p_max), "optimal"))
             space_of = partial(solve_space, arm=arm, serve=serve is not None)
-            if again is not None:
-                space, dhw, state = again.stood
+            if again is not None and again.first[0] is serve:
+                _, space, dhw, status, state = again.first
                 _arm_state(self, state)
-                space, status, _ = space_of(dhw, space)
             else:
                 space, status, best_score = space_of(optimal_dhw, serve)
                 dhw = optimal_dhw
@@ -6020,12 +6020,14 @@ class HeatPumpOptimizer:
                         h, space_power=space, dhw_power=optimal_dhw, status=status, best_score=best_score,
                         solve_space=space_of, p_max=p_max, planner=planner, draw_rates=dhw_draw_rates,
                     )
-            stood = space, dhw, _arm_state(self)
+            first = serve, space, dhw, status, _arm_state(self)
+            if again is not None:
+                space, status, _ = space_of(dhw, space)
             if (published := _published_walk(
                     self, h, planner, space_of, objective, p_max, (space, dhw, status), arm, entry_wood)) is None:
                 return None
             walked = publish(published)
-            walked.stood = stood
+            walked.first = first
             return walked
 
         def publish(published: tuple[np.ndarray, np.ndarray, np.ndarray, str]) -> SimpleNamespace:

@@ -10987,29 +10987,27 @@ R.check("the serving arm runs after the ordinary arms, from their plan, and then
 
 
 def _cbs_goes_on():
-    """A combi day whose plan charges a full store, both served solves run on each pass: the space solves handed further starts among the ordinary arms'
-    and among the served ones', and per second served arm its space solves and whether they start at the plans the first stood at."""
-    solve, ordinary, handed, second, seen = _dsp_om.HeatPumpOptimizer._solve_space, [], [], [], []
+    """A combi day whose plan charges a full store, both served solves run on each pass: per second served arm its space solves, those of the same
+    arm asked from a copy of the first's start, and whether the two plans are one to the bit."""
+    solve, solves, second = _dsp_om.HeatPumpOptimizer._solve_space, [], []
 
-    def solving(self, dhw, warm, h, *rest):
-        seen.append((dhw, warm, h.extra_starts))
-        return solve(self, dhw, warm, h, *rest)
+    def solving(*args):
+        solves.append(1)
+        return solve(*args)
 
     def both(opt, through, entry, shipped):
-        ordinary.extend(seen)
-        seen.clear()
-        first = through("both", serve=shipped.space, again=None)
-        handed.extend(seen)
-        seen.clear()
-        through("both", serve=shipped.space, again=first)
-        second.append((len(seen), seen[0][0] is first.stood[1] and seen[0][1] is first.stood[0]))
-        handed.extend(seen)
-        seen.clear()
+        def arm(serve, again):
+            _dsp_om._arm_state(opt, entry)
+            solves.clear()
+            return through("both", serve=serve, again=again), len(solves)
+        first, _ = arm(shipped.space, None)
+        (on, took), (anew, whole) = arm(shipped.space, first), arm(shipped.space.copy(), first)
+        second.append((took, whole, on.space.tobytes() + on.dhw.tobytes() == anew.space.tobytes() + anew.dhw.tobytes()))
         _dsp_om._arm_state(opt, shipped.kept)
         return shipped
     with _sa_mk.patch.object(_dsp_om.HeatPumpOptimizer, "_solve_space", solving), _sa_mk.patch.object(_dsp_om, "_served_arm", both):
         _cbs_solve(21.2, (0.1, 6.0), 55.0)
-    return sum(x[2] is not None for x in ordinary), sum(x[2] is not None for x in handed), second
+    return second
 
 
 def _cbs_cycle_need(combi):
@@ -11030,8 +11028,8 @@ R.check("a plan pays for the hold a combi store's cycle is credited on as for th
 
 
 _cbs_on = _cbs_goes_on()
-R.check("a served solve starts from the plan it is to serve alone, where the cap repair hands the ordinary arms more starts; a second goes on from where the first stood, in one solve",
-        _cbs_on[0] > 0 and not _cbs_on[1] and len(_cbs_on[2]) > 1 and not set(_cbs_on[2]) - {(1, True)}, repr(_cbs_on))
+R.check("a second served arm asked from the plan the first served takes the first's own solve and one more, from another start both; the plan is the same to the bit",
+        bool(_cbs_on) and all(took == 1 < whole and same for took, whole, same in _cbs_on), repr(_cbs_on))
 
 
 from heatpump_optimizer import dhw_charges as _cbs_dc  # noqa: E402
