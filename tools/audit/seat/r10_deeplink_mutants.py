@@ -122,8 +122,11 @@ applies. Each plant's node
 runs with `--max-old-space-size=4096`, because the census's live set is past
 node's default old space (`run()` records the measurement).
 """
+import contextlib
+import io
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -671,8 +674,6 @@ def bad_plants(results):
     a stale anchor. A GREEN plant must be rc 0 with no FAIL; an X plant is only
     reported, unless it crashes without a FAIL; any other needs rc and a FAIL."""
     def bad(name, rc, fails):
-        if rc == "ERR":
-            return True
         if name in GREEN:
             return rc != 0 or bool(fails)
         if name.startswith("X"):
@@ -717,6 +718,44 @@ def run(name, edits):
         sys.stdout.flush()
 
 
+def _drive_checks(ck):
+    """run() over a scratch root, and main()'s exits over a stubbed run()."""
+    held = {k: globals()[k] for k in ("ROOT", "run", "modified")}
+    quiet = contextlib.redirect_stdout(io.StringIO())
+    with tempfile.TemporaryDirectory() as d, quiet, contextlib.redirect_stderr(io.StringIO()):
+        try:
+            globals()["ROOT"] = Path(d)
+            p = Path(d, TEST)
+            p.parent.mkdir(parents=True)
+            p.write_text('const x = 1;\nif (x !== 1) { console.log("  FAIL x"); process.exit(1); }\n')
+            ran = [run("null", []), run("kill", [(TEST, 'x = 1;', 'x = 2;')]), run("stale", [(TEST, "gone", "x")])]
+            restored = p.read_text() == 'const x = 1;\nif (x !== 1) { console.log("  FAIL x"); process.exit(1); }\n'
+        finally:
+            globals().update(held)
+        exits = {}
+        try:
+            first, unplanted, dirty = list(PLANTS)[0], (0, 0), ""
+            globals()["modified"] = lambda: dirty
+            for label, argv, plant, unplanted, dirty in (
+                    ("clean kill", [first], (1, 2), (0, 0), ""), ("survivor", [first], (0, 0), (0, 0), ""),
+                    ("null green", ["--null"], None, (0, 0), ""), ("null red", ["--null"], None, (1, 1), ""),
+                    ("unknown", ["no-such-plant"], (1, 2), (0, 0), ""), ("dirty", [first], (1, 2), (0, 0), " M x"),
+                    ("unplanted red", [first], (1, 2), (1, 1), "")):
+                globals()["run"] = lambda name, edits: (name, *(unplanted if name == "NULL_no_plant" else plant))
+                try:
+                    exits[label] = main(argv)
+                except SystemExit as e:
+                    exits[label] = str(e.code).split(":")[0]
+        finally:
+            globals().update(held)
+    ck("run(): the unplanted run is green, a plant is killed with its FAIL, a stale anchor is ERR",
+       ran == [("null", 0, 0), ("kill", 1, 1), ("stale", "ERR", 0)])
+    ck("run(): the file is restored", restored)
+    for label, want in [("clean kill", 0), ("survivor", 1), ("null green", 0), ("null red", 1), ("unknown", 2), ("dirty", "refusing"),
+                        ("unplanted red", 2)]:
+        ck(f"main(): {label} exits {want}", exits[label] == want)
+
+
 def self_test():
     passed = failed = 0
 
@@ -744,6 +783,7 @@ def self_test():
                                 ("an X plant left green", ("X0", 0, 0), []),
                                 ("an X plant crashing", ("X0", 1, 0), ["X0"])):
         ck(f"exit rows: {label}", bad_plants([result]) == want)
+    _drive_checks(ck)
     print(f"r10_deeplink_mutants self-test: {passed + failed} checks, {failed} failed")
     return 1 if failed else 0
 

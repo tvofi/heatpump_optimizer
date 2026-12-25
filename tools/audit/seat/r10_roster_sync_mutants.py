@@ -77,8 +77,11 @@ Plants:
                               so a legacy-only group projects carries-open,
                               owns its own issue, and is never held.
 """
+import contextlib
+import io
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -208,7 +211,9 @@ def run(name, edits):
                       f"    anchor not unique in {f}: {old[:70]!r} ({s.count(old)})")
                 return name, "ERR", 0
             (ROOT / f).write_text(s.replace(old, new))
-        r = subprocess.run([sys.executable, "-c", RUN], cwd=ROOT, capture_output=True,
+        # -B: a plant of its anchor's length, written in the same second, would
+        # run the bytecode cached for the file it replaced.
+        r = subprocess.run([sys.executable, "-B", "-c", RUN], cwd=ROOT, capture_output=True,
                            text=True, timeout=900)
         lines = (r.stdout + r.stderr).splitlines()
         fails = [ln for ln in lines if ln.startswith("FAIL")]
@@ -223,6 +228,42 @@ def run(name, edits):
         for f, s in orig.items():
             (ROOT / f).write_bytes(s)
         sys.stdout.flush()
+
+
+def _drive_checks(ck):
+    """run() over a scratch root, and main()'s exits over a stubbed run()."""
+    held = {k: globals()[k] for k in ("ROOT", "run", "modified")}
+    quiet = contextlib.redirect_stdout(io.StringIO())
+    with tempfile.TemporaryDirectory() as d, quiet, contextlib.redirect_stderr(io.StringIO()):
+        try:
+            globals()["ROOT"] = Path(d)
+            p = Path(d, SRC)
+            p.parent.mkdir(parents=True)
+            p.write_text("def run_self_test():\n    x = 1\n    if x != 1:\n        print('FAIL x')\n    return int(x != 1)\n")
+            ran = [run("null", []), run("kill", [(SRC, 'x = 1\n', 'x = 2\n')]), run("stale", [(SRC, "gone", "x")])]
+            restored = p.read_text() == "def run_self_test():\n    x = 1\n    if x != 1:\n        print('FAIL x')\n    return int(x != 1)\n"
+        finally:
+            globals().update(held)
+        exits = {}
+        try:
+            first, unplanted, dirty = list(PLANTS)[0], (0, 0), ""
+            globals()["modified"] = lambda: dirty
+            for label, argv, plant, unplanted, dirty in (
+                    ("clean kill", [first], (1, 2), (0, 0), ""), ("survivor", [first], (0, 0), (0, 0), ""),
+                    ("null green", ["--null"], None, (0, 0), ""), ("null red", ["--null"], None, (1, 1), ""),
+                    ("unknown", ["no-such-plant"], (1, 2), (0, 0), ""), ("dirty", [first], (1, 2), (0, 0), " M x")):
+                globals()["run"] = lambda name, edits: (name, *(unplanted if name == "NULL_no_plant" else plant))
+                try:
+                    exits[label] = main(argv)
+                except SystemExit as e:
+                    exits[label] = str(e.code).split(":")[0]
+        finally:
+            globals().update(held)
+    ck("run(): the unplanted run is green, a plant is killed with its FAIL, a stale anchor is ERR",
+       ran == [("null", 0, 0), ("kill", 1, 1), ("stale", "ERR", 0)])
+    ck("run(): the file is restored", restored)
+    for label, want in [("clean kill", 0), ("survivor", 1), ("null green", 0), ("null red", 1), ("unknown", 2), ("dirty", "refusing")]:
+        ck(f"main(): {label} exits {want}", exits[label] == want)
 
 
 def self_test():
@@ -252,6 +293,7 @@ def self_test():
                                 ("a crash without FAIL", ("p", 1, 0), ["p"]),
                                 ("a clean kill", ("p", 1, 2), [])):
         ck(f"exit rows: {label}", bad_plants([result]) == want)
+    _drive_checks(ck)
     print(f"r10_roster_sync_mutants self-test: {passed + failed} checks, {failed} failed")
     return 1 if failed else 0
 
