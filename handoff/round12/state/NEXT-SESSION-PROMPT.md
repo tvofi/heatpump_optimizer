@@ -26,7 +26,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R12-NZONE-LEARNER (stage handoff, branch `handoff/r12-fix-nzone-learner-p2`): `git fetch origin handoff/r12-fix-nzone-learner-p2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-NZONE-SOLVER (stage handoff, branch `handoff/r12-fix-nzone-solver`): `git fetch origin handoff/r12-fix-nzone-solver && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-NZONE-CYCLE-SURFACE (stage in-progress, branch `handoff-wip/r12-fix-nzone-cycle-surface-p1`): `git fetch origin handoff-wip/r12-fix-nzone-cycle-surface-p1 && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R12-NZONE-CONFIG-FLOW (stage in-progress, branch `handoff/r12-fix-nzone-config-flow`): `git fetch origin handoff/r12-fix-nzone-config-flow && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R12-NZONE-CONFIG-FLOW (stage handoff, branch `handoff/r12-fix-nzone-config-flow-r3`): `git fetch origin handoff/r12-fix-nzone-config-flow-r3 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-NZONE-CARD-DOCS (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-MOVE-M3-DUPLICATION (stage in-progress, branch `handoff/r12-fix-m3-duplication`): `git fetch origin handoff/r12-fix-m3-duplication && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SEAM-money-tariff-F (stage handoff, branch `handoff/r12-fix-money-tariff-f`): `git fetch origin handoff/r12-fix-money-tariff-f && git worktree add --detach $SEAT/wt FETCH_HEAD`
@@ -37,7 +37,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R12-SEAM-structure-counters-F (stage handoff, branch `handoff/seam-structure-counters-f`): `git fetch origin handoff/seam-structure-counters-f && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-GOV-inherited-red (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-GOV-merge-classes (stage handoff): no branch pushed yet, so nothing to fetch
-- R12-TEXT-tools-stable (stage in-progress): no branch pushed yet, so nothing to fetch
+- R12-TEXT-tools-stable (stage handoff, branch `handoff/text-tools-stable-r2`): `git fetch origin handoff/text-tools-stable-r2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-GOV-ledger-tools (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-MOVE-M4-OPTIONS-SCHEMA (stage handoff, branch `handoff/r12-move-m4-options-schema`): `git fetch origin handoff/r12-move-m4-options-schema && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-MOVE-M5-CARD-SPLIT (stage review, branch `handoff/r12-fix-m5-card-split-p4`): `git fetch origin handoff/r12-fix-m5-card-split-p4 && git worktree add --detach $SEAT/wt FETCH_HEAD`
@@ -51,8 +51,9 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R12-OWNER-CARD-MODULES (stage handoff, branch `handoff/r12-owner-card-modules`): `git fetch origin handoff/r12-owner-card-modules && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-OWNER-DISINFECTION-CYCLE (stage in-progress): no branch pushed yet, so nothing to fetch
 - R13-PREP-PER-ROOM-DESIGNS (stage design): no branch pushed yet, so nothing to fetch
+- R12-OWNER-SPECIAL-CASE-AUDIT (stage in-progress): no branch pushed yet, so nothing to fetch
 
-Ready next (after-edges satisfied; nothing open constrains them): R12-EVAL-COVERAGE, R12-EVAL-COVERAGE-READ, R12-EVAL-REGRET-INSTALLS-F, R12-GOV-inherited-red, R12-GOV-ledger-tools, R12-GOV-merge-classes, R12-GOV-selftest-policy, R12-LEDGERED-SURVIVORS, R12-MOVE-M2-SOLVE-PIPELINE, R12-MOVE-M3-DUPLICATION, R12-MOVE-M5-CARD-SPLIT, R12-NZONE-LEARNER, R12-OWNER-BATCH-BUILDER, R12-OWNER-CIRCULATION-PLANNING, R12-OWNER-DISINFECTION-CYCLE, R12-OWNER-EMITTER-CONDUCTANCE, R12-OWNER-POWER-SWITCH-ON-STOP, R12-SEAM-actuation-feedback, R12-SEAM-actuation-lifecycle, R12-SEAM-actuation-release-F, R12-SEAM-config-flow-input, R12-SEAM-inputs-freshness-F, R12-SEAM-money-tariff-F, R12-SEAM-solver-objective, R12-SEAM-structure-counters-F, R12-SEAM-test-barriers, R12-SEAM-test-gates-F, R12-TEXT-tools-stable, R13-PREP-PER-ROOM-DESIGNS
+Ready next (after-edges satisfied; nothing open constrains them): R12-EVAL-COVERAGE, R12-EVAL-COVERAGE-READ, R12-EVAL-REGRET-INSTALLS-F, R12-GOV-inherited-red, R12-GOV-ledger-tools, R12-GOV-merge-classes, R12-GOV-selftest-policy, R12-LEDGERED-SURVIVORS, R12-MOVE-M2-SOLVE-PIPELINE, R12-MOVE-M3-DUPLICATION, R12-MOVE-M5-CARD-SPLIT, R12-NZONE-LEARNER, R12-OWNER-BATCH-BUILDER, R12-OWNER-CIRCULATION-PLANNING, R12-OWNER-DISINFECTION-CYCLE, R12-OWNER-EMITTER-CONDUCTANCE, R12-OWNER-POWER-SWITCH-ON-STOP, R12-OWNER-SPECIAL-CASE-AUDIT, R12-SEAM-actuation-feedback, R12-SEAM-actuation-lifecycle, R12-SEAM-actuation-release-F, R12-SEAM-config-flow-input, R12-SEAM-inputs-freshness-F, R12-SEAM-money-tariff-F, R12-SEAM-solver-objective, R12-SEAM-structure-counters-F, R12-SEAM-test-barriers, R12-SEAM-test-gates-F, R12-TEXT-tools-stable, R13-PREP-PER-ROOM-DESIGNS
 
 ## Resume steps
 
