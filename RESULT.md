@@ -15,3 +15,4 @@ Rows (metric | tree | ablate | rc | wall | peak RSS | value, or the last line of
 - **hub_solve_writes** | tree=D | ablate=unset | rc=0 | wall=367s | peak_rss=4049MB | {"_inlined_bases": 0, "_hub_solve_writes_error": "MemoryError: ", "hub_solve_writes": null}
 - **hub_solve_writes** | tree=DC15 | ablate=C15 | rc=0 | wall=9s | peak_rss=348MB | {"_inlined_bases": 0, "hub_solve_writes": 0}
 - **shared_inplace_writes** | tree=null | ablate=unset | rc=0 | wall=13s | peak_rss=358MB | {"_inlined_bases": 0, "shared_inplace_writes": 2}
+- **shared_inplace_writes** | tree=D | ablate=unset | rc=0 | wall=11s | peak_rss=371MB | {"_inlined_bases": 0, "shared_inplace_writes": 2}
