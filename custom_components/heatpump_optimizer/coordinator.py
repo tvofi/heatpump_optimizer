@@ -4013,9 +4013,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         service (a cloud API plus the user's own entities), not a physical
         device, so ``entry_type`` says so (#305).
         """
-        return DeviceInfo(
-            identifiers={(DOMAIN, self.entry.entry_id)},
-            **device_naming(self.entry.title),
+        info: Callable[..., DeviceInfo] = DeviceInfo
+        return info(
+            identifiers={(DOMAIN, self.entry.entry_id)}, **device_naming(self.entry.title),
             manufacturer="tvofi", model="MPC Optimizer",
             sw_version=self.integration_version,
             entry_type=DeviceEntryType.SERVICE,
