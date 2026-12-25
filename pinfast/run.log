@@ -50,3 +50,15 @@
 05:16:02 unchanged tests/boost_duration.py: rc=0 failed=0 1s traced
 05:16:02 unchanged tests/wood_advisor.py: rc=0 failed=0 1s traced
 05:16:03 unchanged tests/solar_alignment.py: rc=0 failed=0 1s traced
+05:16:40 unchanged tests/features_actuation.py: rc=0 failed=0 83s traced
+05:16:47 unchanged tests/typing_ruler.py: rc=1 failed=1 23s -- errors did not grow  [recorded 0, measured 1 (+1)]; by_code[misc] did not grow  [recorded 0, measured 1 (+1)]; the pinned census passed under HPO_TYPING_PYTHON  [/opt/hpo/venv-ha/bin/python exited 1; its own output is above. A non-zero exit is the census growing, or guard 2 refusing an unpinned inte
+05:17:17 unchanged tests/features_dhw.py: rc=0 failed=0 92s traced
+05:17:19 harmless comment under tests/features_cycle.py: LIVES 1s
+05:17:19 KILLED custom_components/heatpump_optimizer/off_restore.py:462 BOOLOP by tests/features_cycle.py (1s): #4398 (D16-k1-1): a cycle failing in its reads under the update-failure hold, the plan stale, returns the supply switch to on and the frequency and valve to the
+05:17:20 harmless comment under tests/plan_view.py: LIVES 2s
+05:17:20 crash only custom_components/heatpump_optimizer/optimizer.py:1126 RETURN_DEL under tests/plan_view.py: AttributeError: 'NoneType' object has no attribute 'room_temperature'
+05:17:20 KILLED custom_components/heatpump_optimizer/optimizer.py:1835 RETURN_DEL by tests/plan_view.py (1s): - next_slot_start does not follow the plan's own first slot: {('opens', True): None, ('opens', False): None, ('late', True): None, ('late', False): None, ('open
+05:17:39 harmless comment under tests/debug_collect.py: LIVES 2s
+05:17:39 KILLED custom_components/heatpump_optimizer/zone_solver.py:486 RETURN_DEL by tests/debug_collect.py (17s): one committed solve records exactly one issued forecast with its source, step, staleness, length and the raw pre-transform weather; with no collector registered
+05:17:49 harmless comment under tests/block_duty.py: LIVES 14s
+05:17:49 KILLED custom_components/heatpump_optimizer/thermal_model.py:959 RETURN_DEL by tests/block_duty.py (14s): a combi store at or under the potable limit runs no cycle: a booked or held step writes the everyday set-point, unless the cycle is forced (#3398's predicate, r

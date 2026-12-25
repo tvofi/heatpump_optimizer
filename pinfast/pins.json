@@ -1,1 +1,22 @@
-{}
+{
+  "custom_components/heatpump_optimizer/off_restore.py:_restore_baseline BOOLOP c40c9780": {
+    "killed_by": "tests/features_cycle.py",
+    "old": "    if landed and restored is not None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if landed or restored is not None:`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=4."
+  },
+  "custom_components/heatpump_optimizer/optimizer.py:_multi_start_minimize.descend RETURN_DEL adaa159d": {
+    "killed_by": "tests/plan_view.py",
+    "old": "        return own.run(starts[index]), law or own.batch is not batch",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/plan_view.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.dhw_everyday_max_c RETURN_DEL ee48a4aa": {
+    "killed_by": "tests/block_duty.py",
+    "old": "        return max(self.dhw_max_temp, min(70.0, inlet + (self.dhw_min_temp - inlet) / _combi_effectiveness(self)))",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/block_duty.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/zone_solver.py:shortfall_kw RETURN_DEL 5c5e2a63": {
+    "killed_by": "tests/debug_collect.py",
+    "old": "    return short",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=5."
+  }
+}
