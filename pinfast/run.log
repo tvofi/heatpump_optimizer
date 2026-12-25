@@ -80,3 +80,6 @@
 01:30:37 KILLED custom_components/heatpump_optimizer/external_heat.py:310 BOOLOP by tests/features_inputs.py (48s): wood provenance (d): fading, joined, pump heat into the wood tank while it is debited: the booking is below the f = 1 one and sums to the fire-origin share of t
 01:31:25 harmless comment under tests/config_flow_steps.py: LIVES 47s
 01:31:25 KILLED custom_components/heatpump_optimizer/config_flow.py:2605 GUARD_OFF by tests/config_flow_steps.py (46s): a computed value kept while its source changes is stored; kept with its source unchanged it stays unstored; the same location over a working hass is dropped as 
+01:33:06 harmless comment under tests/features_surface.py: LIVES 87s
+01:33:06 crash only custom_components/heatpump_optimizer/dhw_charges.py:190 GUARD_OFF under tests/features_surface.py: KeyError: b'\x80\x05\x95\xaf\x03\x00\x00\x00\x00\x00\x00(\x8c\x16numpy._core.multiarray\x94\x8c\x06scalar\x94\x93\x94\x8c\x05numpy\x94\x8c\x05dtype\x94\x93\x94\x8c\x02f8\x94\x89\x88\x87\x94R\x94(K\x03
+01:33:06 KILLED custom_components/heatpump_optimizer/scenario_offer.py:625 GUARD_OFF by tests/features_surface.py (84s): a backfill with no month pending ends ok, without judging the hourly inputs

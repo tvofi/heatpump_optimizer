@@ -188,13 +188,15 @@
    "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:_cop_column GUARD_OFF a52d76ef",
    "new": "if False:",
    "passed": [],
-   "crash": {},
+   "crash": {
+    "tests/features_surface.py": "KeyError: b'\\x80\\x05\\x95\\xaf\\x03\\x00\\x00\\x00\\x00\\x00\\x00(\\x8c\\x16numpy._core.multiarray\\x94\\x8c\\x06scalar\\x94\\x93\\x94\\x8c\\x05numpy\\x94\\x8c\\x05dtype\\x94\\x93\\x94\\x8c\\x02f8\\x94\\x89\\x88\\x87\\x94R\\x94(K\\x03"
+   },
    "timed_out": [],
    "cannot_judge": [
     "tests/entities.py"
    ],
    "why": "",
-   "table_says": "undecided",
+   "table_says": "killed by tests/features_surface.py",
    "not_run": [
     "tests/arch_score_head.py",
     "tests/assistant.py",
@@ -217,7 +219,6 @@
     "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/harness_headers.py",
@@ -240,6 +241,7 @@
     "tests/block_duty.py",
     "tests/features_cycle.py",
     "tests/features_inputs.py",
+    "tests/features_surface.py",
     "tests/guard_pins.py",
     "tests/manual_plan.py",
     "tests/plan_view.py"
@@ -270,7 +272,6 @@
     "tests/features_dhw.py",
     "tests/features_model.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
     "tests/optimality.py",
@@ -551,7 +552,10 @@
    "site": "custom_components/heatpump_optimizer/fabric_learning.py:314 CLAMP_DROP",
    "anchor": "custom_components/heatpump_optimizer/fabric_learning.py:longest_sample_hours CLAMP_DROP 1e6877e3",
    "new": "return (floor)",
-   "passed": [],
+   "passed": [
+    "tests/features_surface.py",
+    "tests/manual_plan.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -579,11 +583,9 @@
     "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/harness_headers.py",
-    "tests/manual_plan.py",
     "tests/plan_view.py",
     "tests/solar_alignment.py",
     "tests/structure.py",
@@ -863,50 +865,6 @@
     "tests/structure.py",
     "tests/typing_ruler.py",
     "tests/validate.py",
-    "tests/wood_advisor.py"
-   ]
-  },
-  {
-   "site": "custom_components/heatpump_optimizer/scenario_offer.py:625 GUARD_OFF",
-   "anchor": "custom_components/heatpump_optimizer/scenario_offer.py:async_backfill_entry GUARD_OFF 6476ae0a",
-   "new": "if False:",
-   "passed": [],
-   "crash": {},
-   "timed_out": [],
-   "cannot_judge": [
-    "tests/entities.py"
-   ],
-   "why": "",
-   "table_says": "undecided",
-   "not_run": [
-    "tests/arch_score_head.py",
-    "tests/assistant.py",
-    "tests/block_duty.py",
-    "tests/boost_drift_replay.py",
-    "tests/boost_duration.py",
-    "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
-    "tests/cycle_lane.py",
-    "tests/debug_collect.py",
-    "tests/deployment_shape.py",
-    "tests/doc_claims.py",
-    "tests/env_drift.py",
-    "tests/features.py",
-    "tests/features_actuation.py",
-    "tests/features_cycle.py",
-    "tests/features_dhw.py",
-    "tests/features_inputs.py",
-    "tests/features_model.py",
-    "tests/features_plan.py",
-    "tests/features_surface.py",
-    "tests/finite_boundary.py",
-    "tests/guard_pins.py",
-    "tests/harness_headers.py",
-    "tests/manual_plan.py",
-    "tests/plan_view.py",
-    "tests/solar_alignment.py",
-    "tests/structure.py",
-    "tests/typing_ruler.py",
     "tests/wood_advisor.py"
    ]
   },
