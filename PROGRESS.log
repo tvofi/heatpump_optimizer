@@ -16,3 +16,4 @@
 1798192898 HB alive
 1798193504 HB alive
 1798193522 CKPT still blocked at 638ef80fdb; question in handoff-wip/text-tools-stable BLOCKED.md snapshot 0a1077088228
+1798193527 DONE BLOCKED: head ad26e30f7ed0564a622475e4924f473c87b22924 finished; body refused only for main's unrecorded inherited_excess_loc 811->810
