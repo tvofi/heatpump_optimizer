@@ -13336,7 +13336,10 @@
    "resume": {
     "stage": "in-progress",
     "note": "overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-comments-production, R12-TEXT-verify-comments): An owner group of 25 December; the text and docs groups that share its files are ordered after it."
-   }
+   },
+   "carry": [
+    "tvofi, 25 December, verbatim, on the button that asks the model for tuning proposals: \"Yes, remove the button once the setup check replaces it\". In R12-OWNER-ASSISTANT-GUIDE: part 1 (set-up check and page of outcomes) and the removal of the button with everything that serves only it (prompt building, parse of the reply, service field, texts in six languages, docs, tests) land in ONE release, never the removal first; the design lists what goes and what the free-text part still uses; archscore before and after. A release line tells users what replaces it. Part 0 is only the 200-character fault, and only if the free text survives."
+   ]
   }
  ]
 }
