@@ -13253,7 +13253,10 @@
    "resume": {
     "stage": "not-started",
     "note": "added 2026-12-25; overlap admitted (R12-TEXT-tests-readme, R12-TEXT-verify-dev): owner group 25 December: stale and dead documents"
-   }
+   },
+   "carry": [
+    "Rulings on the survey audit/r12-stateless-docs 23fe5d9eac (2026-12-25, coordinator):\n- Move, not mark: superseded pages go to dev/archive with text unchanged; every reader and test that names a moved path is edited in the same change.\n- Before any move, each still-owed item in the handover and the carry files gets its owner on the roster.\n- Three rules with no home (no git stash, no killing by name pattern, commit author set in the environment) get one home in policy.\n- The six permanent rulings of R3 are promoted; none is cut before its new home has landed.\n- Nothing is deleted: the R7 list waits for the owner's word. Q1 (Antigravity) stands until answered.\n- Parts: moves and labels (sonnet) after the text groups, in plan order; the handover rewrite last."
+   ]
   },
   {
    "group": "R12-OWNER-ROUND-PLAYBOOK",
