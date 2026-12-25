@@ -403,7 +403,7 @@ const STRINGS = {
     "advisor.optin_frequency": "Compressor frequency",
     "advisor.optin_sensor_off": "then turn on its sensor in the entity settings: it is off by default",
     "advisor.optin_sensor_only": "Turn on its sensor in the entity settings: it is off by default",
-    // The options-flow step each opt-in is turned on in (ADVISOR_OPT_IN_STEP).
+    // The options-flow step each opt-in is turned on in (ADVISOR_OPT_IN, or tuning).
     "advisor.step_tuning": "Configure → Savings, grid & solar → Savings vs comfort",
     "advisor.step_building": "Configure → Heating system & building → Heating system and heat storage",
     "advisor.step_grid": "Configure → Savings, grid & solar → Grid tariffs & fuse protection → Grid peak tariff, then Savings, grid & solar → Grid tariffs & fuse protection → Fuse and peak guards",
@@ -13244,15 +13244,8 @@ function tooltipHtml(rows, whyHtml) {
  * hover would otherwise show nothing at all, and "the optimizer chose not
  * to" is exactly the wrong reading of a mode the unit itself enforces.
  */
-const IDLE_FAMILY = new Set([
-  "idle", "idle_other_channel", "idle_fuse", "idle_silent_mode", "idle_capacity", "idle_solar",
-  "idle_dearer", "idle_coasting",
-]);
-// Most telling first: fitWhy drops the last line, so this is what a small
-// card keeps.
-const IDLE_SUB_ORDER = [
-  "idle_fuse", "idle_silent_mode", "idle_capacity", "idle_other_channel", "idle_solar", "idle_dearer", "idle_coasting",
-];
+// Each idle sub-code and its line, most telling first: fitWhy drops the last
+// line, so this is the order a small card keeps them in.
 const IDLE_SUB_LINE = {
   idle_fuse: "why.sub_fuse",
   idle_silent_mode: "why.sub_silent",
@@ -13262,6 +13255,8 @@ const IDLE_SUB_LINE = {
   idle_dearer: "why.sub_dearer",
   idle_coasting: "why.sub_coasting",
 };
+const IDLE_SUB_ORDER = Object.keys(IDLE_SUB_LINE);
+const IDLE_FAMILY = new Set(["idle", ...IDLE_SUB_ORDER]);
 
 function reasonHtml(rows) {
   const out = [];
@@ -14610,16 +14605,25 @@ const ADVISOR_SUFFIXES = {
   valve: "_valve_target_recommendation",
   restart: "_model_restart_advisor",
 };
-const ADVISOR_OPT_IN = ["wood", "fuse", "frequency"];
 // The options-flow step each opt-in needs: it turns "degree" on (shown only
 // while the score sensor publishes no price_tiles: their switch is off), and
 // is the settings page of the three ADVISOR_OPT_IN advisors, whose sensors
 // no step turns on: they stay disabled until the user enables them, and the
-// row says so (`advisor.optin_sensor_off`); `optInProgress` drops a step or
-// the row once the install has taken it. Home
+// row says so (`advisor.optin_sensor_off`). `on` is true once the advisor is
+// there, which drops the row; `configured` once only the sensor is still off,
+// which drops the step. Home
 // Assistant has no URL into a step, so the button opens the entry, whose
 // Configure starts the flow, and the row names the step (R10-DEEPLINK).
-const ADVISOR_OPT_IN_STEP = { degree: "tuning", wood: "building", fuse: "grid", frequency: "metering" };
+const ADVISOR_OPT_IN = {
+  wood: { step: "building", on: (plan) => plan.statEntity("_wood_burn_advisor"),
+    configured: (topo) => topo && topo.wood && topo.wood.present },
+  fuse: { step: "grid", on: (plan) => {
+    const st = plan.statEntity("_cost_monthly_peak_power");
+    return st && st.attributes && st.attributes.fuse_advisor;
+  } },
+  frequency: { step: "metering", on: (plan) => plan.statEntity("_compressor_frequency_advisor"),
+    configured: (topo) => (topoSlot(topo, "compressor_freq_sensor") || {}).entity },
+};
 const SETTINGS_PATH = "/config/integrations/integration/heatpump_optimizer";
 const DAYS_PER_MONTH = 30;
 
@@ -14846,36 +14850,17 @@ function feedbackRowHtml(gaps) {
     </div>`;
 }
 
-/** How far this install already is with an opt-in advisor: "on" (its advice is
- * there, so nothing to offer), "configured" (only its sensor is still off) or
- * "" (both steps to go). Asks whether it exists, never what it says. */
-function optInProgress(plan, id) {
-  const topo = setupTopology(plan);
-  if (id === "wood") {
-    if (plan.statEntity("_wood_burn_advisor")) return "on";
-    return topo && topo.wood && topo.wood.present ? "configured" : "";
-  }
-  if (id === "frequency") {
-    if (plan.statEntity("_compressor_frequency_advisor")) return "on";
-    const slot = topoSlot(topo, "compressor_freq_sensor");
-    return slot && slot.entity ? "configured" : "";
-  }
-  if (id === "fuse") {
-    const st = plan.statEntity("_cost_monthly_peak_power");
-    return st && st.attributes && st.attributes.fuse_advisor ? "on" : "";
-  }
-  return "";
-}
-
 function advisorInboxHtml(host) {
   const rows = advisorRows(host);
   const feedback = feedbackGaps(host.plan);
-  const optIn = (priceTiles(host.plan) ? ADVISOR_OPT_IN : ["degree", ...ADVISOR_OPT_IN]).map((id) => {
-    const progress = optInProgress(host.plan, id);
-    if (progress === "on") return "";
-    const steps = progress === "configured" ? L("advisor.optin_sensor_only") : [
-      L(`advisor.step_${ADVISOR_OPT_IN_STEP[id]}`),
-      ADVISOR_OPT_IN.includes(id) ? L("advisor.optin_sensor_off") : "",
+  const ids = Object.keys(ADVISOR_OPT_IN);
+  const optIn = (priceTiles(host.plan) ? ids : ["degree", ...ids]).map((id) => {
+    const advisor = ADVISOR_OPT_IN[id];
+    if (advisor && advisor.on(host.plan)) return "";
+    const configured = advisor && advisor.configured && advisor.configured(setupTopology(host.plan));
+    const steps = configured ? L("advisor.optin_sensor_only") : [
+      L(`advisor.step_${advisor ? advisor.step : "tuning"}`),
+      advisor ? L("advisor.optin_sensor_off") : "",
     ].filter(Boolean).join("; ");
     return `<div class="fact-inbox-row">
       <span class="fact-text">${esc(L(`advisor.optin_${id}`))}<span class="fact-sub">${esc(steps)}</span></span>
@@ -15949,7 +15934,6 @@ function scenarioBannerHtml(status) {
 }
 
 function attachScenarioToggle(host, root) {
-  if (!root) return;
   onButton(root, "[data-scenario-toggle]", () => {
     const next = !scenarioShown(host);
     try {

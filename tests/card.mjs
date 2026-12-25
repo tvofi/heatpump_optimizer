@@ -15998,7 +15998,7 @@ check("without an indoor reading the corner now label is absent",
     return at >= 0 && /_attr_entity_registry_enabled_default = False/.test(sensorPy.slice(at, next < 0 ? undefined : next));
   };
   const optClass = { wood: "WoodBurnAdvisorSensor", fuse: "MonthlyPeakSensor", frequency: "FrequencyAdvisorSensor" };
-  const optInIds = fn("ADVISOR_OPT_IN");
+  const optInIds = Object.keys(fn("ADVISOR_OPT_IN"));
   const optBad = [];
   for (const id of optInIds) if (!offByDefault(optClass[id])) optBad.push(`${id}: ${optClass[id]} is not disabled by default`);
   for (const lang of langs) {
