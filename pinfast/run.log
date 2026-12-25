@@ -61,3 +61,10 @@
 07:54:54 KILLED custom_components/heatpump_optimizer/disinfection.py:261 BOOLOP by tests/features_dhw.py (8s): recover owns again only a switch that reads on, and that once; one still unread stays lost
 07:54:54 KILLED custom_components/heatpump_optimizer/disinfection.py:261 GUARD_OFF by tests/features_dhw.py (8s): a lost disinfection switch that reads on again takes its repair down (control, switch.al_new configured, restarted=False): on is turned off, off is left alone; 
 07:54:54 KILLED custom_components/heatpump_optimizer/legionella.py:548 GUARD_OFF by tests/features_dhw.py (8s): a lost disinfection switch that reads off again takes its repair down (control, switch.al_new configured, restarted=False): on is turned off, off is left alone;
+07:55:10 harmless comment under tests/guard_pins.py: LIVES 13s
+07:55:10 KILLED custom_components/heatpump_optimizer/disinfection.py:243 GUARD_OFF by tests/guard_pins.py (12s): R12-SEAM-kernel-time disinfection release boundary
+07:55:10 KILLED custom_components/heatpump_optimizer/drift.py:108 BOOLOP by tests/guard_pins.py (13s): R11-SEAM-cycle-reporting-p2 ac6bedc7 active override publishes manual_plan; R11-D3-PINS-inputs 349b2e11 stale wood probe warns once; R11-D3-PINS-inputs 8ab42c4a
+07:55:10 KILLED custom_components/heatpump_optimizer/published_plan.py:94 GUARD_OFF by tests/guard_pins.py (14s): R11-SEAM-cycle-reporting-p2 3304e65b zero-step result publishes empty plans
+07:55:10 KILLED custom_components/heatpump_optimizer/published_plan.py:98 BOOLOP by tests/guard_pins.py (15s): R11-SEAM-cycle-reporting-p2 4498461f valve hold schedule in the space plan
+07:55:12 KILLED custom_components/heatpump_optimizer/published_plan.py:142 GUARD_OFF by tests/guard_pins.py (14s): R11-SEAM-cycle-reporting-p2 3304e65b zero-step result publishes empty plans
+07:55:14 KILLED custom_components/heatpump_optimizer/sysid.py:1968 BOOLOP by tests/guard_pins.py (12s): R11-D3-PINS-sysid b4f7503c one-state UA half-width main path (D3-wave-b4f7503c6959449d); R11-D3-PINS-sysid f6016f6a one-state UA half-width covariance branch (D

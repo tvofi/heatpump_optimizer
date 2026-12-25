@@ -9,10 +9,20 @@
     "old": "            if self._readings[entity_id][0] and entity_id not in self.owned:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=9."
   },
+  "custom_components/heatpump_optimizer/disinfection.py:DisinfectionSwitch.release GUARD_OFF 8706b0e1": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "            if owned not in self.lost:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/disinfection.py:_entity_ids BOOLOP 4d48ba12": {
     "killed_by": "tests/features_dhw.py",
     "old": "    return [e for e in stored if isinstance(e, str) and e] if isinstance(stored, list) else current",
     "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return [e for e in stored if isinstance(e, str) or e] if isinstance(stored, list) else current`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/drift.py:not_ahead BOOLOP aa37dfd4": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "    return now if stamp is not None and utc_elapsed_seconds(now, stamp) < 0.0 else stamp",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return now if stamp is not None or utc_elapsed_seconds(now, stamp) < 0.0 else stamp`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=3."
   },
   "custom_components/heatpump_optimizer/legionella.py:LegionellaGuard._drive_switch GUARD_OFF 3f0d0687": {
     "killed_by": "tests/features_dhw.py",
@@ -23,5 +33,25 @@
     "killed_by": "tests/features_cycle.py",
     "old": "    if landed and restored is not None:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if landed or restored is not None:`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=4."
+  },
+  "custom_components/heatpump_optimizer/published_plan.py:plan_horizon GUARD_OFF 73214d0d": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "    if not n:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/published_plan.py:plan_horizon.column BOOLOP 60e75c29": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "        have = plain_types(list(values[offset:offset + n])) if values is not None and len(values) else []",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`have = plain_types(list(values[offset:offset + n])) if values is not None or len(values) else []`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/published_plan.py:plan_views GUARD_OFF 5840daca": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "    if not h:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/sysid.py:SystemIdentification.seed_from_plant BOOLOP 069266fc": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "        self._two_zone_plant = replace(plant) if plant is not None and (plant.two_zone_enabled or plant.several_zones) else None",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`self._two_zone_plant = replace(plant) if plant is not None or (plant.two_zone_enabled or plant.several_zones) else None`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=16."
   }
 }
