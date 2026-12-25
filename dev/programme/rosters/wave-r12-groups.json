@@ -10781,7 +10781,7 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "carries-open",
+    "stage": "done",
     "branch": "handoff/r12-fix-inputs-freshness-f",
     "commit": "e404079adf98ea003934175514dabc22ca56fb77",
     "last_step": null,
