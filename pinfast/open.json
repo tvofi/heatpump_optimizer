@@ -142,7 +142,8 @@
    "new": "if False:",
    "passed": [],
    "crash": {
-    "tests/features_model.py": "NameError: name 'total' is not defined"
+    "tests/features_model.py": "NameError: name 'total' is not defined",
+    "tests/features.py": "NameError: name 'total' is not defined"
    },
    "timed_out": [],
    "cannot_judge": [
@@ -163,7 +164,6 @@
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/env_drift.py",
-    "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_dhw.py",
