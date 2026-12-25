@@ -1,3 +1,15 @@
+## v11.1.1
+
+**The plan is shown and acted on as soon as it is ready after a restart.**
+
+**Do first:** nothing is required.
+
+**Fixed:** after a restart the card could show "Fallback: pump's own curve" for half an hour or more although a plan was ready. The plan now shows and acts as soon as it is ready, the extra price calculations wait their turn, and a calculation that fails says so again instead of giving a plan without heating.
+
+### Integration changes
+
+- #4922 A finished plan is published and acted on at once after a restart; the extra price calculations no longer hold it back; a failed calculation is reported as failed.
+
 ## v11.1.0
 
 **A dashboard card that states what it knows, the process view as a card of its own, and fixes to away recovery, cost and savings figures, learning and hot-water planning.**

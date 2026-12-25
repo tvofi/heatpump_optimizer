@@ -19,9 +19,9 @@
 #
 # The state names are the ones `node tests/card_drift.mjs --list` prints.
 #
-# claims-for: 11.1.0
+# claims-for: 11.1.1
 #
-# v11.1.0: A dashboard card that states what it knows, the process view as a card of its own, and fixes to away recovery, cost and savings figures, learning and hot-water planning. The stamp empties the list; the
+# v11.1.1: The plan is shown and acted on as soon as it is ready after a restart. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
 

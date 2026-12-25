@@ -13,7 +13,7 @@ const CARD_TAG = "heatpump-optimizer-card";
 const EDITOR_TAG = "heatpump-optimizer-card-editor";
 const PROCESS_CARD_TAG = "heatpump-optimizer-process-card";
 const PROCESS_EDITOR_TAG = "heatpump-optimizer-process-card-editor";
-const CARD_VERSION = "11.1.0";
+const CARD_VERSION = "11.1.1";
 
 // Home Assistant's default --primary-color (#03a9f4) is 2.63:1 on a white
 // card — too light for text or for white label text on a filled button.
