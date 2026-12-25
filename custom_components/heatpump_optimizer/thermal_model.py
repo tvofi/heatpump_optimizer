@@ -371,14 +371,11 @@ class ThermalParameters:
             and self.two_tank_modelled
         )
 
-    # The user's stored layout choice (v3.16.0, CONF_TOPOLOGY_LAYOUT).
-    # None = derive the default below, which is every pre-editor install.
+    # The stored layout choice (CONF_TOPOLOGY_LAYOUT); None derives the default.
     topology_layout_override: str | None = None
 
     #: Memo for `topology_layout`, keyed on its inputs like the UA caches:
-    #: the step function asks `two_tank_modelled`/`slab_fed_direct` once
-    #: per step, a few million times per solve, and re-deriving a constant
-    #: there is the exact mistake the buffer-UA profiling found.
+    #: the step function reads the layout once per step.
     _layout_cache: tuple[tuple[Any, ...], str] | None = field(
         default=None, init=False, repr=False, compare=False
     )
@@ -432,12 +429,10 @@ class ThermalParameters:
 
     @property
     def slab_fed_direct(self) -> bool:
-        """Whether the slab circuit bypasses the valve (v3.16.0 layout).
+        """Whether the slab circuit bypasses the valve, drinking raw tank water.
 
-        The layout the pre-v3.14.1 drawing showed, and some houses have:
-        the valve throttles the radiator circuit while the slab drinks raw
-        tank water. Its validity predicate excludes a wood probe, so this
-        can never be true together with ``two_tank_modelled``.
+        Its validity predicate excludes a wood probe, so this is never true
+        together with ``two_tank_modelled``.
         """
         return self.topology_layout == TOPOLOGY_VALVE_UPPER_DIRECT_SLAB
 
