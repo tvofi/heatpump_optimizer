@@ -6,3 +6,4 @@ cycle_lane rc=1 seconds=179
 guard_pins rc=0 seconds=11
 config_flow_steps rc=0 seconds=45
 golden rc=0 seconds=328
+typing_ruler rc=0 seconds=21
