@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/room_source.py:fold_coefficient GUARD_OFF 1dea9e32",
-  "killed_by": "tests/features_inputs.py",
-  "old": "    if dt_h <= 0.0 or capacity_kwh_per_k <= 0.0 or not math.isfinite(residual_k):",
-  "reason": "Recorded by a drive of every unpinned site of the module (#4700) with `mutation_table.py`'s own kill rule: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
-}

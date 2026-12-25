@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/zone_learning.py:GroupWatch._rows BOOLOP 1f92bcb0",
-  "killed_by": "tests/features_surface.py",
-  "old": "        rows = [c for i, c in enumerate(self.cycles) if i >= opened and (i <= opened or c.at < end)]",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`rows = [c for i, c in enumerate(self.cycles) if i >= opened or (i <= opened or c.at < end)]`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1. Run with only the leading batch sections of that script."
-}

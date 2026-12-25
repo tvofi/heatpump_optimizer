@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/heat_price.py:_heat_cops RETURN_DEL 625b0448",
-  "killed_by": "tests/wood_advisor.py",
-  "old": "    return derated_cops(out, levels)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/wood_advisor.py from rc=0 failed=0 to rc=1 failed=1."
-}

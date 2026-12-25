@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalModel.simulate_step CMP_BOUND e2894f77",
-  "killed_by": "tests/features_model.py",
-  "old": "            exo_kw = buffer_exo_kw if buffer_exo_kw >= 0.0 else float(",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`exo_kw = buffer_exo_kw if buffer_exo_kw > 0.0 else float(`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/duty_legs.py:<module> CONST 4d75cf1e",
-  "killed_by": "tests/features_surface.py",
-  "old": "_SERVED_ROUNDS = 3",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CONST (`_SERVED_ROUNDS = 6`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/scenario_offer.py:_collect_stat_targets BOOLOP 345250ef",
-  "killed_by": "tests/features_surface.py",
-  "old": "        scen_ent_id and cfg.scenario_source == c.SCENARIO_SOURCE_EXTERNAL",
-  "reason": "Recorded by a drive of every unpinned site of the module (#4700) with `mutation_table.py`'s own kill rule: BOOLOP (`scen_ent_id or cfg.scenario_source == c.SCENARIO_SOURCE_EXTERNAL`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=3."
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/config_flow.py:_surface_section_errors BOOLOP 82b2e546",
-  "killed_by": "tests/config_flow_steps.py",
-  "old": "        if inner is not None and codes:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if inner is not None or codes:`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=1."
-}

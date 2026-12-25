@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/accuracy.py:_measured_cost GUARD_OFF 4f204c89",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    if all(c is None for c in costs):",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

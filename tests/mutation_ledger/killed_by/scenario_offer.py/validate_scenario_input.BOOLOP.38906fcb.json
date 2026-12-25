@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/scenario_offer.py:validate_scenario_input BOOLOP 38906fcb",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    kept = was.scenario_entity if was.scenario_savings_enabled and _reads_entity(was) else None",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`kept = was.scenario_entity if was.scenario_savings_enabled or _reads_entity(was) else None`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

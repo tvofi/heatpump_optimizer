@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/scenario_savings.py:_backfill_single_month BOOLOP 8d2043c9",
-  "killed_by": "tests/features_surface.py",
-  "old": "    live_ts = cutoff_utc.timestamp() if (month == open_m and ledger.meta_mean(month, SCENARIO_LIVE_START_META) is None) else None",
-  "reason": "Recorded by a drive of every unpinned site of the module (#4700) with `mutation_table.py`'s own kill rule: BOOLOP (`live_ts = cutoff_utc.timestamp() if (month == open_m or ledger.meta_mean(month, SCENARIO_LIVE_START_META) is None) else None`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
-}

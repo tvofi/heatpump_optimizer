@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_terminal_row_cost.row_cost CLAMP_DROP 25079036",
-  "killed_by": "tests/guard_pins.py",
-  "old": "            bought = deficit / max(cop_end, 1e-6) + buffer_deficit / max(cop_buffer, 1e-6)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`bought = deficit / (cop_end) + buffer_deficit / max(cop_buffer, 1e-6)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
-}

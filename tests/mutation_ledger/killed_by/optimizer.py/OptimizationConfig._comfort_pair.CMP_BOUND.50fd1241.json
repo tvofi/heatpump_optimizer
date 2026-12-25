@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/optimizer.py:OptimizationConfig._comfort_pair CMP_BOUND 50fd1241",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        elif when is not None and when.weekday() >= 5:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`elif when is not None and when.weekday() > 5:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
-}

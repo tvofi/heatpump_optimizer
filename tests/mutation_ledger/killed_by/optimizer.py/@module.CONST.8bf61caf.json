@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/optimizer.py:<module> CONST 8bf61caf",
-  "killed_by": "tests/features_plan.py",
-  "old": "_DESCENDED_PRICING_ROUNDS = 6  #: outer space+dhw rounds for descended arms before fixed-space re-pricing",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CONST (`_DESCENDED_PRICING_ROUNDS = 12  #: outer space+dhw rounds for descended arms before fixed-space re-pricing`) took tests/features_plan.py from rc=0 failed=0 to rc=1 failed=3."
-}
