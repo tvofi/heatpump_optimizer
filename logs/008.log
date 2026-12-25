@@ -1,156 +1,3 @@
-tools/audit/seat/cloud_relay.sh: line 1451: /tmp/cloud_relay_st.Wj2WvG/fa.order: No such file or directory
-  ok   a promotion of a seat path past the relay's checkout: one RELAY-STALE line naming STALE CHECKOUT, and no arm runs
-tools/audit/seat/cloud_relay.sh: line 1451: /tmp/cloud_relay_st.Wj2WvG/fa.order: No such file or directory
-  ok   a stale --loop never exits on it: two passes, two RELAY-STALE lines, no arm, ended only by the loop's own sleep
-  ok   HPO_ALLOW_STALE_TOOLS=1: the NOTICE is printed and every arm runs
-  ok   null control: the checkout moved to the promoted ref runs every arm again
-tools/audit/seat/cloud_relay.sh: line 1451: /tmp/cloud_relay_st.Wj2WvG/fa.order: No such file or directory
-  ok   an absent toolchain/stable is RELAY-STALE naming the init command, never a pass
-  ok   the fixture never materialises a name (work tree empty)
-  ok   refused before any write: nothing was extracted (tar never ran)
-  ok   and no scratch directory was created (TMPDIR still empty)
-  ok   null control: distinct names do run the extract
-  ok   ev_case_collision names both, from the commit alone
-  ok   ev/HEAD.txt and ev/head.txt are refused rc 2
-  ok   naming both files
-  ok   with nothing pushed
-  ok   a file ev/A and a directory ev/a/x are refused rc 2
-  ok   distinct names relay (null control)
-  ok   a ref with no dispatch record is left alone
-  ok   a watch pass relays a dispatched ref once
-  ok   a second pass relays nothing
-  ok   a refused ref is noted once and not retried
-  ok   --interval 0 is refused
-  ok   --once makes one pass and returns
-  ok   a watch pass with --confirm confirms and logs POSTED
-  ok   a transient push failure is not refused
-  ok   and the next pass retries and relays it
-  ok   a push failing every pass is refused on the third try
-  ok   and prints REFUSED with the ref and its reason
-  ok   and is not tried a fourth time
-  ok   the refusal is owed in the level file, once, with its reason
-  ok   a refusal of the ref itself (rc 2) is refused at once, with its reason
-ledger: dispose wrote to /tmp/cloud_relay_st.Wj2WvG, not the default home; the tick reads /tmp/cloud_relay_st.Wj2WvG/state
-  ok   a disposed refusal is not owed
-  ok   with the real bus.sh push-verdict the relay passes
-  ok   and confirms the remote tip as carrying its verdict tree
-  ok   a relayed zz-word is posted as written, in one pass
-  ok   and named, with the taught list
-  ok   and no try is spent on it
-  ok   and no probe-refused line opens
-  ok   a relayed alias is posted as written
-  ok   and named with its taught word
-  ok   a relayed taught word is posted (null control)
-  ok   and prints no VERDICT-CLASS line
-  ok   a relayed merge is posted (null control)
-  ok   and prints no VERDICT-CLASS line: a merge has no class word
-  ok   a non-rev probe ref is OWED in the level file with ref and sha
-  ok   a rev ref is relayed, not OWED (null control)
-  ok   after three passes it is owed once (a level is rewritten, never appended)
-  ok   and the probe arm leaves the handoff arm's level lines alone
-  ok   the event log carries no level line
-  ok   a failed listing leaves the level as it was (unknown is not 'nothing owed')
-  ok   dispose refuses a ref outside probe/ and handoff
-  ok   dispose refuses a short sha
-  ok   dispose takes a probe ref at its sha
-  ok   and drops its level line at once, not at the next pass
-  ok   a disposed ref is not owed
-  ok   a disposed ref that moved is OWED again at its new sha
-  ok   dispose --log FILE (the CLI) takes the ref
-  ok   and drops its line from the level beside that log
-  ok   null control: an undisposed rev- ref is relayed (pushed for #5)
-ledger: dispose wrote to /tmp/cloud_relay_st.Wj2WvG, not the default home; the tick reads /tmp/cloud_relay_st.Wj2WvG/state
-  ok   a rev- ref disposed at its sha is not relayed: nothing pushed, review/5 unmoved
-  ok   null control: a disposed ref whose tip moved is relayed at the new sha
-  ok   a handoff verdict whose topic has no pull request is reported HELD-NOPR
-  ok   and is owed on the level as handoff-verdict-held, every pass
-  ok   and is never posted: nothing pushed, nothing relayed
-  ok   a PR head that does not carry (a conflict resolution) is HELD-STALE, naming the re-dispatch
-  ok   the stale verdict is posted nowhere: nothing pushed
-  ok   and is refused with its reason in the level until disposed
-  ok   the held level line is gone once the PR opened (a level is rewritten)
-  ok   the stale reason names the verdict's kind (merge)
-  ok     null control: a stale merge verdict is not the fixer's (no fixer-round line)
-  ok   a stale blocked verdict is refused naming blocked
-  ok     and reaches the fixer queue: fixer-round at the ref, naming #71 and both heads (mut:stalefixer)
-  ok     and stays there on the next pass, from the recorded refusal, once
-ledger: dispose wrote to /tmp/cloud_relay_st.Wj2WvG, not the default home; the tick reads /tmp/cloud_relay_st.Wj2WvG/state
-  ok     until disposed at its sha: neither line owed
-  ok   an undecidable range retries next pass: not relayed, not refused
-  ok   null control: the same verdict over a head that carries is relayed at the handoff head, on #71
-  ok   and the carry predicate was asked handoff-head then PR-head
-  ok   and its ref and sha are recorded as relayed
-ledger: dispose wrote to /tmp/cloud_relay_st.Wj2WvG, not the default home; the tick reads /tmp/cloud_relay_st.Wj2WvG/state
-  ok   Carry 30: a revt- ref disposed at its sha is not relayed either
-  ok   and a disposed revt- ref that moved is relayed at its new sha (null control)
-  ok   a pending-ci draft over a WAIT head is held (rc 75), one HELD-PENDING-CI line naming the context
-  ok   and nothing is pushed or recorded while it is held
-  ok   classify was asked the head, PR, --stage train, and --json (never --stage verdict)
-  ok   a pending-ci draft over a RED head is held (rc 75), naming the red, not refused (R10-REVIEW-DISPATCH-RESIDUE carry 23)
-  ok   a pending-ci draft whose PR head moved is refused (rc 2), naming both heads, though CI is green
-  ok   an unreadable classify holds the draft (rc 75), never reads it as green
-  ok   null control: the same draft over a GREEN head at the same head relays on #72
-  ok   null control: a verdict with no pending-ci line never asks classify (a WAIT head still relays)
-  ok   moved head + review_carry CARRY + GREEN at the live head posts on #72, saying the verdict was carried
-  ok   and review_carry was asked drafted head then live head, and classify the live head
-  ok   moved head + review_carry FRESH-REVIEW + GREEN refuses (rc 2), posts nothing, owes the re-dispatch
-  ok   moved head + review_carry CANNOT DECIDE refuses as today (rc 2)
-  ok   moved head + CARRY + WAIT at the live head holds (rc 75), naming the live head
-  ok   moved head + CARRY + RED at the live head posts nothing (held rc 75, the red is not the carry's to post over)
-  ok   null control: the same head + GREEN posts as today and never asks review_carry
-  ok   RED records its first read in the state dir, keyed ref sha head
-  ok   a second RED pass holds again and keeps the first read (one record)
-  ok   RED, then GREEN at the same head, posts on #72 and clears the record
-  ok   a WAIT read between two REDs clears the record (a check ran, so the clock restarts)
-  ok   RED past the bound refuses (rc 2), prints the OWED re-dispatch line, posts nothing
-  ok   and the first RED read never refuses, whatever the bound (null control: nothing to age yet)
-  ok   a non-numeric HPO_RELAY_PENDING_RED_SECS holds the pending-ci draft (rc 75), says why, and posts nothing even at GREEN
-  ok   null control: a numeric bound at the same GREEN head posts
-  ok   a handoff with no body ref does nothing
-  ok   and is owed HELD-NOBODY on the level, never skipped in silence (#3358)
-  ok   a handoff ahead of its PR runs update_pr with branch and code sha
-  ok   the issues come from the body's closing keywords
-  ok   the body handed to update_pr is the handoff-body BODY.md
-  ok   the body update_pr gets passes prepr's body-path check (not directly in a shared root)
-  ok   and that body's directory is removed after the update
-  ok   held runs are approved on the branch
-  ok   dispatch runs at the NEW head
-  ok   reviewer-fire is opened in the ledger with pr, head and nonce
-  ok   and the log carries no OWED line
-  ok   a handoff already merged into its PR does nothing (null control)
-  ok   #3358's shape: fix/<t>-pr behind handoff/<t>-pr, handoff/<t> an older tip in its head, runs update_pr at handoff/<t>-pr
-  ok   #3358's null control: a head holding handoff/<t>-pr has neither an update nor a level line nor a skip line
-  ok   a held PR whose handoff is already in its head prints no HELD (nothing to hold)
-  ok   a held PR whose handoff is ahead is not updated
-  ok   and prints HELD with the handoff tip it did not apply
-  ok   the HELD line is printed once per pass
-  ok   and owes handoff-held HOLD on the level, never skipped in silence (#3358)
-  ok   and the held pass dispatches no reviewer
-  ok   a held PR whose handoff tip moved is still not updated
-  ok   and HELD names the moved tip
-  ok   a hold outranks a recorded failed update: still HELD
-  ok   an unheld PR is updated as before (null control)
-  ok   and prints no HELD
-  ok   a held #141 does not hold #41 (whole-line match)
-  ok   and prints no HELD
-  ok   an empty hold file holds nothing
-  ok   comments and blank lines are allowed and hold nothing
-  ok   no hold file holds nothing
-  ok   held <pr> says held (rc 0) for a listed PR
-  ok   held <pr> says not held (rc 1) for an unlisted PR
-  ok   held <pr> matches the whole line (#4 is not #41)
-  ok   held refuses a non-number
-  ok   the CLI 'cloud_relay.sh held' says held (rc 0)
-  ok   the CLI 'cloud_relay.sh held' says not held (rc 1)
-  ok   a well-formed hold file owes no refusal (null control)
-  ok   a malformed hold file ('41 99') refuses the pass (rc 2)
-  ok   and holds none: the PR is not updated
-  ok   and holds all: no HELD line
-  ok   and names the refusal
-  ok   and owes handoff-hold-malformed in the level file
-  ok   once after two passes (rewritten, never appended)
-  ok   and the event log carries no refusal line
-  ok   and held refuses it too
   ok   and the CLI 'cloud_relay.sh held' refuses it (rc 2)
   ok   a malformed hold file ('abc') refuses the pass (rc 2)
   ok   and holds none: the PR is not updated
@@ -398,3 +245,156 @@ ledger: dispose wrote to /tmp/cloud_relay_st.Wj2WvG, not the default home; the t
   ok   a review posted by hand after that leaves the level
   ok   a relayed review on a closed PR is skipped by the confirm arm with one line, confirmed no further (P332)
   ok   and owes no confirm-owed
+  ok   null control: with the open-PR listing failed, the same shape on #68 stays owed
+  ok   a verdict returned before the pass is POSTED before handoff_arm starts
+  ok   null control: with no new probe ref the second pass posts nothing more
+  ok   and handoff_arm still ran once per pass
+  ok   the pass leaves no listing file behind
+  ok   pass --confirm runs the arms probe, confirm, handoff, carry_fold, stuck, noreturn in that order
+  ok   null control: without --confirm the same order holds with confirm_arm absent
+  ok   one pass under --confirm lists the open PRs once (handoff_arm and confirm_arm reuse the listing)
+  ok   null control: a lone handoff_arm lists for itself, once
+  ok   a relay pass returns with its update's whole tree alive, a job outside the relay's tree (was: a relay TERMed mid-update leaves none of it alive)
+  ok   a job's update TERMed ends its own child before anything else does, and no process of the job survives; its status records 143 (was: a relay TERMed mid-update TERMs the update alone first)
+  ok   with no stub, the relay launches the levelled tree's update_pr.sh as a job and returns, the slot's lock held by the job; a TERM ends the update in its own order and frees the slot (was: runs update_pr.sh beside it as the lead)
+  ok   a TERM to the relay's whole process group reaches neither the job's wrapper nor its update: it finishes, status 0 (was: reaches the update only through the relay's reap)
+  ok   a KILL to the relay's whole process group leaves the in-flight update to finish under its own lock, and its wrapper records status 0
+  ok   P12 hold-all (2026-11-11): a verdict returning while an update runs is relayed on the next pass (probe_arm ran with the job live)
+  ok   P12 long prepr (2026-11-13T08:49Z, 57 min): the same, the pass never inside the update
+  ok   P12 conflict on main (2026-11-13T18:00Z): the same, and the failed job's tail runs only at its reap
+  ok     ... whose refusal is then owed handoff-update, retry class, as an update that ran in the pass was
+  ok   a PR whose update runs is owed '#<pr> UPDATING pid=<p> <age>s' on the level (#3358: never skipped in silence)
+  ok   and is not launched twice, and its tail has not run (no dispatch)
+  ok   once its status is written the next pass reaps it: REAPED #41 rc=0 after <s> s, then the reviewer dispatch
+  ok     (mut:reapfirst: with the reap gone no job is ever reaped; this row reads its REAPED line)
+  ok   with no $BASHPID the job's pid file holds its live wrapper's pid: the running update's parent
+  ok     and job_live reads the running job live (a: no reap before its status; c: it fills the slot)
+  ok     and job_locks names its branch lock (e: the job bound, not the 900 s bound)
+  ok     and the recorded process ends with the job
+  ok   a PR past the slot bound is not launched and is owed QUEUED on the level
+  ok   null control: with HPO_RELAY_UPDATE_SLOTS=2 the same PR launches beside it
+  ok   a job whose status is partial is kept, not reaped: its PR stays UPDATING and nothing is relaunched
+  ok   a job whose wrapper is gone with no status is reaped rc 1 (REAPED), owed 'update ended without status', retry class
+  ok   a held branch lock aged 901 s by its recorded start is STUCK, naming branch, run pid and age
+  ok   and it is push-stuck on the level, where the tick reads it
+  ok   a held lock aged 899 s is not reported
+  ok   a released lock aged 5000 s is not reported, whatever its text
+  ok   once every lock is released nothing is reported, and the level holds no push-stuck line
+  ok   a live relay job's lock held 20 min is not STUCK: its bound is HPO_RELAY_JOB_STUCK_SECS (mut:jobbound: 900 s reports it)
+  ok   null control: a hand run's lock held 20 min is STUCK at 900 s, as before
+  ok   a hand run whose lock name shares the live job's prefix (fix-job-2) keeps 900 s: jobs match by recorded name
+  ok   a live relay job's lock past the job bound is STUCK ... relay-job, carry 5's bound line
+  ok   and push-stuck on the level with that why
+  ok   a fixer dispatched 3 h ago with no return ref is SEAT ENDED NO RETURN (P-E)
+  ok   and owed seat-no-return on the level
+  ok   a seat whose handoff-wip moved after its dispatch is not reported (null control: it returned)
+  ok   a seat whose pull request's head moved after its dispatch is not reported
+  ok   a dispatch younger than the bound is not reported
+  ok   a dispatch past the window is not reported (its refs may be gone with a merged branch)
+  ok   a return ref older than the dispatch (an earlier round's) does not count as a return
+  ok   carry 0: code pushed 61 min ago with no body since the fire is owed NO BODY ... continuation
+  ok   carry 0: a body pushed 30 min ago, after the fire, is a return: silent
+  ok   carry 0: code 30 min old, under the bound, is silent
+  ok   carry 0: a body older than the fire is not a return: owed
+  ok   carry 0: a stop whose kept body's REFUSAL names CARRY-LANDED alone is owed as the pending fold, its BLOCKED.md indented
+  ok   null control: the same BLOCKED.md with no kept body is no pending fold (carry_fold_arm folds only a kept REFUSAL)
+  ok   carry 0: a fire past HPO_RELAY_NORETURN_WINDOW_SECS stays silent (the win fall-off, dr-nobody-gate)
+  ok   carry 0: none of these is also SEAT ENDED NO RETURN (each moved code after its fire)
+  ok   a seat that returned only on handoff/<topic>-p1 after its dispatch is not reported (topic family)
+  ok   a bare -<N> topic is no family member: handoff/r10-roster-ops-2 moving still fires r10-roster-ops
+  ok   a sibling topic is no family member by prefix: handoff/r10-deeplink-census moving still fires r10-deeplink
+  ok   null control: a family that moved nothing since the dispatch still fires
+  ok   deleting the dispatch ref takes its line off the level (the disposal)
+  ok   a pass runs the no-return arm
+  ok   Carry 7: reviewer #3339 dispatched 100 min ago with no probe/rev ref is SEAT ENDED NO RETURN
+  ok   Carry 7: reviewer #3350 dispatched 100 min ago with no probe/rev ref is SEAT ENDED NO RETURN
+  ok   Carry 7: reviewer #3297 dispatched 100 min ago with no probe/rev ref is SEAT ENDED NO RETURN
+  ok   Carry 7: reviewer #3325 dispatched 100 min ago with no probe/rev ref is SEAT ENDED NO RETURN
+  ok   and owed seat-no-return on the level
+  ok   Carry 7: reviewer #3352 whose probe/rev-3352-<n8> came back is silent
+  ok   Carry 7: reviewer #3353 whose probe/rev-3353-<n8> came back is silent
+  ok   Carry 7: reviewer #3304 whose probe/rev-3304-<n8> came back is silent
+  ok   Carry 7: reviewer #3359 whose probe/rev-3359-<n8> came back is silent
+  ok   a reviewer whose PR head moved since the dispatch is silent
+  ok   a reviewer dispatched 4000 s ago (under 5400 s) is silent
+  ok   the bounds are distinct: a fixer dispatched 6000 s ago (under 7200 s) is silent beside the reviewers
+  ok   a reviewer dispatched past HPO_RELAY_NORETURN_WINDOW_SECS (172800 s) is silent (null control: #3339 at 6000 s fires)
+  ok   a reviewer whose verdict came back as a handoff probe/revt-<topic>-<n8> is silent (null control: #3339 has no return ref)
+  ok   null control for both: the unreturned in-window reviewer #3339 still fires in the same pass
+  ok   a failed return listing owes no reviewer (unknown is not owed; null control: the same dispatches fire in the pass above)
+  ok   null control (carry 14): a sequential fold pushes the body from a worktree at handoff/cf-a's tip
+  ok   a CARRY-LANDED-only block is folded by carry_fold.py on the kept body
+  ok   ... and body_push.sh re-runs on the same body
+  ok   ... and the arm says FOLDED
+  ok   null control: the push ran while the private fold ref refs/hpo-relay/fold/cf-a stood
+  ok   ... which the pass deleted after the push (carry 14)
+  ok   a folded (topic, body) whose wip ref moved is not folded again
+  ok   a folded body is not folded twice (same topic and body sha)
+  ok   null control: CARRY-LANDED plus another refusal folds nothing
+  ok   ... runs no body_push.sh
+  ok   ... and prints its tick line naming both kinds
+  ok   ... which is on the level
+  ok   a kept REFUSAL with no refusal line (head-stale) folds nothing and prints its line
+  ok   ... and ran no fold
+  ok   a fold that fails (rc 1) re-runs no body_push.sh and stays owed
+  ok   ... with no body_push
+  ok   a fold with a concurrent fetch of main before its worktree add still pushes from handoff/cf-e's tip (carry 14)
+  ok   ... and never from main's tip
+  ok   a fold worktree that lands off the handoff tip is OWED with both heads (carry 14)
+  ok   ... runs no body_push.sh
+  ok   ... and is on the level
+  ok   an unchanged nothing-folded ref is not fetched again (carry 22)
+  ok   ... and its OWED level line still stands
+  ok   ... as does a failed fold's, inside its retry bound
+  ok   ... and a mislanded worktree's
+  ok   ... and no judged topic is folded again
+  ok   null control: a moved wip ref is judged again
+  ok   ... as is a moved body ref
+  ok   a body push that fails after the fold is OWED
+  ok   ... and not retried before its memo entry is an hour old
+  ok   ... while its OWED line stands
+  ok   ... and retried once it is
+  ok   the production body_push.sh line runs the script on the kept body (carry 14)
+  ok   ... inside the worktree at handoff/cf-i's tip, not the relay's own checkout
+  ok   ... and never at main's tip
+  ok   a CARRY-LANDED topic with no handoff/<topic> is OWED
+  ok   ... on the level
+  ok   ... with no cloud-folded entry
+  ok   ... no FOLDED announcement
+  ok   ... and no body_push.sh run
+  ok   null control (carry 17): a stop with no record runs body_push.sh as today
+  ok   the train-residue shape: the refused body is kept again as a new commit with the same BODY.md blob
+  ok   ... and is not pushed again (same stop, blob and handoff tip)
+  ok   ... the tick line says OWED, unchanged since the first failure
+  ok   ... and its OWED level line still stands
+  ok   a changed BODY.md blob runs body_push.sh again
+  ok   null control: the edited body kept again as a new commit is skipped
+  ok   a moved handoff/<topic> tip with the same blob runs body_push.sh again
+  ok   a record an hour old no longer stands over a new kept commit
+  ok   a failed carry_fold.py (fold-failed) stands over a re-kept body with the same blob and handoff tip
+  ok   ... its tick line says OWED, unchanged
+  ok   ... and the standing record keeps its first epoch, so the retry bound runs from the first failure
+  ok   a memo record from before the blob and tip fields is judged again, not read with shifted fields
+  ok   a stop with a later handoff-body/<topic> leaves the carry-fold level (P642)
+  ok   ... and prints no OWED line
+  ok   a stop whose fix/<topic>-pr merged into origin/main leaves the level
+  ok   ... and folds nothing, though its stop is CARRY-LANDED alone with a kept body
+  ok   null control: a handoff-body older than the stop keeps its OWED line
+  ok   null control: a stop with no handoff-body and no merge keeps its OWED line
+  ok   a PREDICTOR refusal naming an owed red: the carry-fold level line names the owed red text for the seat's next message
+  ok   ... which carries the check's name, conclusion and error lines, read at PR #77's head
+  ok   null control: a PREDICTOR refusal naming no owed red adds no text and reads no check
+  ok   a kept REFUSAL naming CARRY-LANDED alone folds under an indented BLOCKED.md quote (#3481's shape, carry 7)
+  ok   ... and under a BLOCKED.md of prose naming no refusal line (the r10-standing-contracts-p2 shape)
+  ok   null control: a kept body with no REFUSAL folds nothing, though its BLOCKED.md names CARRY-LANDED at column 0
+  ok   ... and is one predates line on the level, folded by hand
+  ok   an indented refusal line with no kept body is read for the level line (carry 7)
+  ok   ... and folds nothing
+  ok   a wip tip with no BLOCKED.md (a step push) folds nothing beside a kept REFUSAL
+  ok   ... and is not on the level
+  ok   job_run defaults to PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1 when PREPR_FULL is unset
+  ok   job_run passes PREPR_FULL='<reason>' without injecting skips
+  ok   job_run clears inherited PREPR_SKIP_CODE/PREPR_SKIP_CLOSURES under PREPR_FULL
+  ok   job_run refuses blank PREPR_FULL (status 2)
+  ok   job_run refuses empty PREPR_SKIP_CODE without PREPR_FULL (status 2)
+cloud_relay self-test: 601 checks, 0 failed
