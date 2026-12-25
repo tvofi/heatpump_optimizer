@@ -17,3 +17,4 @@
 1798189870 CKPT batch D1 driver still running snapshot 25c3d0091a99
 1798190149 CKPT batch D1 driver still running snapshot 62696695d7d6
 1798190432 CKPT batch D1 driver still running; reading state snapshot c002337013db
+1798190499 CKPT batch D1: jobs 1 and 2 published (FAIL recorded); extra and job 3 running snapshot 782b05ffe639
