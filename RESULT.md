@@ -37,6 +37,6 @@ FAIL lines of features_plan.py, each with the 3 lines after it (shown behind '  
     |   ok   a group's own figures take the rules of economy, an open window, away and a holiday; the group that stores none is the house in each (null)
 
 Not read here: the red-history walk of the body lint (boxlint.sh, UNCHECKED); nothing in this result depends on it.
-Note: origin/main is 4c8394524d74a8aa1228baface554ea3921ca99e per the brief; fetched main matched.
+Note: the local origin/main ref reads 0e6d4a5b3dc46736cc1c44fd2aa97953acb7012c, not 4c8394524d74a8aa1228baface554ea3921ca99e as the brief names; the fetch of main did not move it. The run used the pinned head 86a1a305, so this does not change the result. The main= line above is that local ref.
 
 VERDICT: FAIL
