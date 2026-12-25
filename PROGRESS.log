@@ -23,3 +23,4 @@
 1798185403 CKPT merged main, recorded one budget row down; scoped gate at the final head snapshot 8575bc7eeef3
 1798185665 CKPT final gate and prepr running snapshot 322d67b6f5fe
 1798185801 HB alive
+1798186299 CKPT entities at the final head still running; prepr done snapshot ee3216a49f2e
