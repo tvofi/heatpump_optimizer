@@ -11,7 +11,7 @@ GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_actuation.py rc=0 
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/block_duty.py rc=0 (15 s, logs/003.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/wood_advisor.py rc=0 (0 s, logs/004.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/open_meteo.py rc=0 (0 s, logs/005.log)
-GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/env_drift.py --all "$PINNED": NOT RUN to its end yet: running for 3 min, last line: captured 57 scenarios from branch
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/env_drift.py --all "$PINNED" rc=1 (307 s, logs/006.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/edge.py: NOT RUN
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/rolling.py: NOT RUN
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/harness_headers.py: NOT RUN
@@ -147,7 +147,49 @@ GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/finite_boundary.py: NOT RUN
     |     return float(np.sum(res.power_schedule[np.flatnonzero(np.asarray(res.dhw_power_schedule) > 1e-6)[-1] + 1:]) / 4)
     |                                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^
     | IndexError: index -1 is out of bounds for axis 0 with size 0
+    the last lines:
+    |   3. do NOT re-add this fixture's claim -- it cannot make the drift
+    |      real where it was absent, and only re-fails the gate. Count the
+    |      recorded instances with `python3 tests/issue996_count.py`.
+    | 
+    | RUNNER-CONDITIONAL CANDIDATE (#996 class): this branch's own
+    | claim for summer_dhw_only matched nothing the capture found against 659aa761a9d82437857193287e2270798c9fe431.
+    | If a dev box showed drift for it, that drift is BLAS-build-conditional,
+    | not a property of the diff (issue #996). DECISION TREE, pre-agreed:
+    |   1. remove the claim -- the runner is the judge of record. If the
+    |      drift has ONE direction on every host and only the SET of
+    |      fixtures it lands on varies, claim its shape instead: one
+    |      `shape: <leaf paths> <from> -> <to>` line
+    |      (claim-files.md), which holds whichever fixtures move;
+    |   2. post the instance on issue #996 with BOTH captures' numbers
+    |      (the dev box's and the runner's), one marker line per
+    |      instance, at column 0: 996-instance:
+    |      <scenario> -- <numbers>;
+    |   3. do NOT re-add this fixture's claim -- it cannot make the drift
+    |      real where it was absent, and only re-fails the gate. Count the
+    |      recorded instances with `python3 tests/issue996_count.py`.
+    | 
+    | 13 STALE CLAIM(S) vs 659aa761a9d82437857193287e2270798c9fe431
+    | Nothing drifted for these -- they are entries in
+    | tests/golden/claimed_drift.txt that matched no scenario:
+    |   away_setback: deferred_energy_cost down (30.540 -> 29.526): #4450
+    |   config_flow: the setup and options pages of R12-SEAM-config-flow-input, as listed above
+    |   cool_rainy_summer: one slab temperature by 1e-6: #4450
+    |   coord_all_features: data/schedule and data/dhw_schedule (both []) leave, data/horizon ({}) enters: the payload carries each planned step once (D9-s2-01)
+    |   coord_dhw: data/schedule and data/dhw_schedule (both []) leave, data/horizon ({}) enters: the payload carries each planned step once (D9-s2-01)
+    |   coord_grid_fee: data/schedule and data/dhw_schedule (both []) leave, data/horizon ({}) enters: the payload carries each planned step once (D9-s2-01)
+    |   coord_minimal: data/schedule and data/dhw_schedule (both []) leave, data/horizon ({}) enters: the payload carries each planned step once (D9-s2-01)
+    |   coord_pv_forecast_sensor: data/schedule and data/dhw_schedule (both []) leave, data/horizon ({}) enters: the payload carries each planned step once (D9-s2-01)
+    |   coord_two_zone: data/schedule and data/dhw_schedule (both []) leave, data/horizon ({}) enters: the payload carries each planned step once (D9-s2-01)
+    |   dhw_cold_tank: deferred_energy_cost up (32.862 -> 32.877): #4450
+    |   horizon_48h: deferred_energy_cost up (32.608 -> 32.779): #4450
+    |   start_above_band: deferred_energy_cost up (44.883 -> 46.006): #4450
+    |   summer_dhw_only: A: savings_percentage 5.881915->13.965207, predicted_savings 0.138044->0.327752, deferred_energy_cost 1.375384->1.185675; C: dhw_heating_cost 0.833493->0.833564
+    | A claim nothing uses would silently excuse the next
+    | accidental drift, so it fails. Delete these lines; the
+    | behaviour they describe is already gone or never came.
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/structure.py rc=1: FAIL class_excess_loc 15539 > 15430 (+109)
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_plan.py rc=1: FAIL combi: the committed build ships where the store under its own flux holds what the last round's plan held, with no step under the floor but a charge's last; refused (the slack taken away), the last round's plan ships, a
+REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/env_drift.py --all "$PINNED" rc=1: behaviour they describe is already gone or never came.
 VERDICT: INCOMPLETE

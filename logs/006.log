@@ -16,3 +16,377 @@ DRIFT BASELINE CACHE MISS (no entry for this key) -- capturing 659aa761a9d824378
     sensitive        541346c5f2b4
 ==========================================================================
   captured 57 scenarios from branch
+  captured 57 scenarios from baseline
+  cached   the 659aa761a9d82437857193287e2270798c9fe431 baseline under key cab9408341b692e8 in ~/.cache/heatpump_optimizer/drift-baseline/cab9408341b692e81b6ab738e34d699f5d7a508e6c0fbf7604e0e8cc61ec2930.json
+
+########## committed fixtures: staleness (#347) ##########
+  57 fixture(s) compared against this tree's capture; 1 of them float-free and compared exactly.
+
+  values (reported, never failed): 56 fixture(s), 35919 leaf/leaves differ from the committed files in value alone.
+  A float-bearing fixture can only be re-recorded honestly in the environment
+  that records them all; a dev box would poison it. Nothing here is failed on.
+  no committed fixture is stale
+  ok    away_setback is byte-identical to 659aa761a9d82437857193287e2270798c9fe431 here
+  ok    building_preset is byte-identical to 659aa761a9d82437857193287e2270798c9fe431 here
+  ok    capacity_curve is byte-identical to 659aa761a9d82437857193287e2270798c9fe431 here
+  ok    capacity_tariff is byte-identical to 659aa761a9d82437857193287e2270798c9fe431 here
+  may-drift capacity_tariff_15min: did not move here (#1207 keep-gate (2e-2 -> 2e-5), owner)
+  may-drift confidence_margins: did not move here (#4183 runner-conditional (SkylakeX kernel), mandate 6893738184, pending owner confirmation)
+  ok    config_flow is byte-identical to 659aa761a9d82437857193287e2270798c9fe431 here
+  ok    cool_rainy_summer is byte-identical to 659aa761a9d82437857193287e2270798c9fe431 here
+  ok    coord_all_features is byte-identical to 659aa761a9d82437857193287e2270798c9fe431 here
+  ok    coord_dhw is byte-identical to 659aa761a9d82437857193287e2270798c9fe431 here
+  ok    coord_grid_fee is byte-identical to 659aa761a9d82437857193287e2270798c9fe431 here
+  ok    coord_minimal is byte-identical to 659aa761a9d82437857193287e2270798c9fe431 here
+  ok    coord_pv_forecast_sensor is byte-identical to 659aa761a9d82437857193287e2270798c9fe431 here
+  ok    coord_two_zone is byte-identical to 659aa761a9d82437857193287e2270798c9fe431 here
+  ok    cop_scale_learned is byte-identical to 659aa761a9d82437857193287e2270798c9fe431 here
+  may-drift cycling_cost: did not move here (#1207 keep-gate (2e-2 -> 2e-5), owner directive)
+  ok    dhw_cold_tank is byte-identical to 659aa761a9d82437857193287e2270798c9fe431 here
+  ok    dhw_large_tank is byte-identical to 659aa761a9d82437857193287e2270798c9fe431 here
+  ok    dhw_learned_windows is byte-identical to 659aa761a9d82437857193287e2270798c9fe431 here
+  ok    dhw_schedule_off is byte-identical to 659aa761a9d82437857193287e2270798c9fe431 here
+  MAY-DRIFT direct_flow_carnot: 3 leaves moved (#1207 keep-gate (2e-2 -> 2e-5), widened)
+         direct_flow_carnot.deferred_energy_cost: 73.118862 vs 70.933221
+         direct_flow_carnot.predicted_savings: -58.287699 vs -56.102058
+         direct_flow_carnot.savings_percentage: -48.605015 vs -46.78245
+  CLAIMED everything_on: 4 leaves moved (baseline_cost down (137.182 -> 131.565): R12-SEAM-solver-tank-credit)
+         everything_on.baseline_cost: 137.181655 vs 131.565146
+         everything_on.deferred_energy_cost: 13.621799 vs 8.175507
+         everything_on.predicted_savings: 62.220086 vs 62.049869
+  ok    external_heat_active is byte-identical to 659aa761a9d82437857193287e2270798c9fe431 here
+  ok    extreme_prices is byte-identical to 659aa761a9d82437857193287e2270798c9fe431 here
+  may-drift flat_prices: did not move here (#1208 polish-every-candidate, owner ruling #1208 comment 208bed25)
+  may-drift fuse_guard: did not move here (#1207 keep-gate (2e-2 -> 2e-5), widened to the)
+  ok    horizon_48h is byte-identical to 659aa761a9d82437857193287e2270798c9fe431 here
+  ok    horizon_6h is byte-identical to 659aa761a9d82437857193287e2270798c9fe431 here
+  ok    legionella_due is byte-identical to 659aa761a9d82437857193287e2270798c9fe431 here
+  ok    legionella_due_low_setpoint is byte-identical to 659aa761a9d82437857193287e2270798c9fe431 here
+  ok    legionella_off is byte-identical to 659aa761a9d82437857193287e2270798c9fe431 here
+  ok    mild_windy_rain is byte-identical to 659aa761a9d82437857193287e2270798c9fe431 here
+  may-drift narrow_band: did not move here (#1207 keep-gate (2e-2 -> 2e-5), owner directive)
+  ok    negative_prices is byte-identical to 659aa761a9d82437857193287e2270798c9fe431 here
+  ok    peak_masked is byte-identical to 659aa761a9d82437857193287e2270798c9fe431 here
+  may-drift precip_snow: did not move here (#1207 keep-gate (2e-2 -> 2e-5), widened to the)
+  ok    price_risk is byte-identical to 659aa761a9d82437857193287e2270798c9fe431 here
+  may-drift shoulder: did not move here (#1207 keep-gate (2e-2 -> 2e-5), owner directive)
+  CLAIMED shoulder_two_zone: 4 leaves moved (baseline_cost down (23.546 -> 22.728): R12-SEAM-solver-tank-credit)
+         shoulder_two_zone.baseline_cost: 23.545608 vs 22.727951
+         shoulder_two_zone.deferred_energy_cost: 4.122536 vs 3.107849
+         shoulder_two_zone.predicted_savings: 10.325971 vs 10.523002
+  ok    start_above_band is byte-identical to 659aa761a9d82437857193287e2270798c9fe431 here
+  ok    start_below_band is byte-identical to 659aa761a9d82437857193287e2270798c9fe431 here
+  ok    summer_dhw_only is byte-identical to 659aa761a9d82437857193287e2270798c9fe431 here
+  CLAIMED tariff_plus_two_zone: 4 leaves moved (baseline_cost down (153.879 -> 147.516): R12-SEAM-solver-tank-credit)
+         tariff_plus_two_zone.baseline_cost: 153.879316 vs 147.515574
+         tariff_plus_two_zone.deferred_energy_cost: 10.069566 vs 3.806276
+         tariff_plus_two_zone.predicted_savings: 61.53633 vs 61.435878
+  CLAIMED valve_storage: 594 leaves moved (baseline_cost down (129.251 -> 128.251): R12-SEAM-solver-tank-credit)
+         valve_storage.baseline_cost: 129.250849 vs 128.251414
+         valve_storage.buffer_temp_trajectory[3]: 32.944015 vs 32.94379
+         valve_storage.buffer_temp_trajectory[4]: 33.293556 vs 33.298366
+  CLAIMED valve_storage_flat_prices: 886 leaves moved (A: savings_percentage 19.427001->16.196762, predicted_savings 20.886603->17.413668, deferred_energy_cost -2.671827->0.801108; B: space_reasons cheap_price 73->68, preheat_weather 0->5; deferred_energy_cost down (-2.672 -> -2.838): #4450; baseline_cost up (107.513 -> 107.701), tank no longer charged: R12-SEAM-solver-tank-credit; deferred_energy_cost down (-2.672 -> -2.838): #4450; baseline_cost up (107.513 -> 107.701), tank no longer charged: R12-SEAM-solver-tank-credit)
+         valve_storage_flat_prices.baseline_cost: 107.513268 vs 107.700926
+         valve_storage_flat_prices.buffer_temp_trajectory[1]: 31.400331 vs 32.281585
+         valve_storage_flat_prices.buffer_temp_trajectory[2]: 30.610182 vs 32.596782
+  CLAIMED valve_storage_low_target: 641 leaves moved (A: savings_percentage 45.47343->45.957524, predicted_savings 58.157361->58.776483, deferred_energy_cost 26.052591->25.433468; baseline_cost up (127.893 -> 128.110): R12-SEAM-solver-tank-credit)
+         valve_storage_low_target.baseline_cost: 127.893059 vs 128.109572
+         valve_storage_low_target.buffer_temp_trajectory[1]: 33.075559 vs 33.193944
+         valve_storage_low_target.buffer_temp_trajectory[2]: 34.101185 vs 34.009943
+  CLAIMED valve_storage_small_tank: 801 leaves moved (baseline_cost up (127.884 -> 128.183): R12-SEAM-solver-tank-credit)
+         valve_storage_small_tank.baseline_cost: 127.884068 vs 128.182543
+         valve_storage_small_tank.buffer_temp_trajectory[1]: 31.832139 vs 34.379291
+         valve_storage_small_tank.buffer_temp_trajectory[2]: 32.096499 vs 34.270494
+  CLAIMED valve_storage_smart_write: 595 leaves moved (baseline_cost down (129.251 -> 128.251): R12-SEAM-solver-tank-credit)
+         valve_storage_smart_write.baseline_cost: 129.250849 vs 128.251414
+         valve_storage_smart_write.buffer_temp_trajectory[1]: 32.281225 vs 32.283412
+         valve_storage_smart_write.buffer_temp_trajectory[2]: 32.597131 vs 32.599803
+  CLAIMED valve_upper_direct_slab: 557 leaves moved (baseline_cost down (126.301 -> 126.207): R12-SEAM-solver-tank-credit)
+         valve_upper_direct_slab.baseline_cost: 126.300702 vs 126.206839
+         valve_upper_direct_slab.buffer_temp_trajectory[20]: 32.722322 vs 32.723085
+         valve_upper_direct_slab.buffer_temp_trajectory[21]: 30.161316 vs 30.236633
+  ok    wide_band is byte-identical to 659aa761a9d82437857193287e2270798c9fe431 here
+  ok    winter_single_dhw is byte-identical to 659aa761a9d82437857193287e2270798c9fe431 here
+  ok    winter_single_no_dhw is byte-identical to 659aa761a9d82437857193287e2270798c9fe431 here
+  CLAIMED winter_two_zone_dhw: 4 leaves moved (baseline_cost down (153.879 -> 147.516): R12-SEAM-solver-tank-credit)
+         winter_two_zone_dhw.baseline_cost: 153.879316 vs 147.515574
+         winter_two_zone_dhw.deferred_energy_cost: 17.022958 vs 10.759669
+         winter_two_zone_dhw.predicted_savings: 67.831141 vs 67.730688
+  CLAIMED winter_two_zone_no_dhw: 559 leaves moved (baseline_cost down (139.048 -> 132.684): R12-SEAM-solver-tank-credit; the plan moves too, its starts refined over rounded comfort corners)
+         winter_two_zone_no_dhw.baseline_cost: 139.048153 vs 132.684411
+         winter_two_zone_no_dhw.deferred_energy_cost: 17.076639 vs 11.293238
+         winter_two_zone_no_dhw.displace_schedule[20]: 16.6 vs 16.8
+  CLAIMED wood_coil: 739 leaves moved (baseline_cost down (144.082 -> 143.083): R12-SEAM-solver-tank-credit)
+         wood_coil.baseline_cost: 144.082013 vs 143.082577
+         wood_coil.buffer_temp_trajectory[1]: 31.986588 vs 32.862813
+         wood_coil.buffer_temp_trajectory[2]: 35.39745 vs 36.278087
+  CLAIMED wood_two_tank: 664 leaves moved (baseline_cost down (129.251 -> 128.251): R12-SEAM-solver-tank-credit)
+         wood_two_tank.baseline_cost: 129.250849 vs 128.251414
+         wood_two_tank.buffer_temp_trajectory[1]: 35.452724 vs 35.437292
+         wood_two_tank.buffer_temp_trajectory[2]: 38.836657 vs 38.814679
+  CLAIMED wood_two_tank_smart_write: 733 leaves moved (baseline_cost down (129.251 -> 128.251): R12-SEAM-solver-tank-credit)
+         wood_two_tank_smart_write.baseline_cost: 129.250849 vs 128.251414
+         wood_two_tank_smart_write.buffer_temp_trajectory[1]: 35.448142 vs 35.447068
+         wood_two_tank_smart_write.buffer_temp_trajectory[2]: 38.829511 vs 38.831368
+  STALE claim for away_setback: nothing drifted, remove it
+  STALE claim for config_flow: nothing drifted, remove it
+  STALE claim for cool_rainy_summer: nothing drifted, remove it
+  STALE claim for coord_all_features: nothing drifted, remove it
+  STALE claim for coord_dhw: nothing drifted, remove it
+  STALE claim for coord_grid_fee: nothing drifted, remove it
+  STALE claim for coord_minimal: nothing drifted, remove it
+  STALE claim for coord_pv_forecast_sensor: nothing drifted, remove it
+  STALE claim for coord_two_zone: nothing drifted, remove it
+  STALE claim for dhw_cold_tank: nothing drifted, remove it
+  STALE claim for horizon_48h: nothing drifted, remove it
+  STALE claim for start_above_band: nothing drifted, remove it
+  STALE claim for summer_dhw_only: nothing drifted, remove it
+
+1 MAY-DRIFT SCENARIO(S) MOVED, plan only
+These fixtures are non-reproducible across BLAS builds; only
+diffs outside MAY_DRIFT_JUDGED_KEYS are exempt. Plan drift
+is printed rather than judged:
+  direct_flow_carnot: #1207 keep-gate (2e-2 -> 2e-5), widened
+Read the leaf diffs above. Never re-record them on a
+machine where golden.py already reports them as DIFF.
+
+RUNNER-CONDITIONAL CANDIDATE (#996 class): this branch's own
+claim for away_setback matched nothing the capture found against 659aa761a9d82437857193287e2270798c9fe431.
+If a dev box showed drift for it, that drift is BLAS-build-conditional,
+not a property of the diff (issue #996). DECISION TREE, pre-agreed:
+  1. remove the claim -- the runner is the judge of record. If the
+     drift has ONE direction on every host and only the SET of
+     fixtures it lands on varies, claim its shape instead: one
+     `shape: <leaf paths> <from> -> <to>` line
+     (claim-files.md), which holds whichever fixtures move;
+  2. post the instance on issue #996 with BOTH captures' numbers
+     (the dev box's and the runner's), one marker line per
+     instance, at column 0: 996-instance:
+     <scenario> -- <numbers>;
+  3. do NOT re-add this fixture's claim -- it cannot make the drift
+     real where it was absent, and only re-fails the gate. Count the
+     recorded instances with `python3 tests/issue996_count.py`.
+
+RUNNER-CONDITIONAL CANDIDATE (#996 class): this branch's own
+claim for config_flow matched nothing the capture found against 659aa761a9d82437857193287e2270798c9fe431.
+If a dev box showed drift for it, that drift is BLAS-build-conditional,
+not a property of the diff (issue #996). DECISION TREE, pre-agreed:
+  1. remove the claim -- the runner is the judge of record. If the
+     drift has ONE direction on every host and only the SET of
+     fixtures it lands on varies, claim its shape instead: one
+     `shape: <leaf paths> <from> -> <to>` line
+     (claim-files.md), which holds whichever fixtures move;
+  2. post the instance on issue #996 with BOTH captures' numbers
+     (the dev box's and the runner's), one marker line per
+     instance, at column 0: 996-instance:
+     <scenario> -- <numbers>;
+  3. do NOT re-add this fixture's claim -- it cannot make the drift
+     real where it was absent, and only re-fails the gate. Count the
+     recorded instances with `python3 tests/issue996_count.py`.
+
+RUNNER-CONDITIONAL CANDIDATE (#996 class): this branch's own
+claim for cool_rainy_summer matched nothing the capture found against 659aa761a9d82437857193287e2270798c9fe431.
+If a dev box showed drift for it, that drift is BLAS-build-conditional,
+not a property of the diff (issue #996). DECISION TREE, pre-agreed:
+  1. remove the claim -- the runner is the judge of record. If the
+     drift has ONE direction on every host and only the SET of
+     fixtures it lands on varies, claim its shape instead: one
+     `shape: <leaf paths> <from> -> <to>` line
+     (claim-files.md), which holds whichever fixtures move;
+  2. post the instance on issue #996 with BOTH captures' numbers
+     (the dev box's and the runner's), one marker line per
+     instance, at column 0: 996-instance:
+     <scenario> -- <numbers>;
+  3. do NOT re-add this fixture's claim -- it cannot make the drift
+     real where it was absent, and only re-fails the gate. Count the
+     recorded instances with `python3 tests/issue996_count.py`.
+
+RUNNER-CONDITIONAL CANDIDATE (#996 class): this branch's own
+claim for coord_all_features matched nothing the capture found against 659aa761a9d82437857193287e2270798c9fe431.
+If a dev box showed drift for it, that drift is BLAS-build-conditional,
+not a property of the diff (issue #996). DECISION TREE, pre-agreed:
+  1. remove the claim -- the runner is the judge of record. If the
+     drift has ONE direction on every host and only the SET of
+     fixtures it lands on varies, claim its shape instead: one
+     `shape: <leaf paths> <from> -> <to>` line
+     (claim-files.md), which holds whichever fixtures move;
+  2. post the instance on issue #996 with BOTH captures' numbers
+     (the dev box's and the runner's), one marker line per
+     instance, at column 0: 996-instance:
+     <scenario> -- <numbers>;
+  3. do NOT re-add this fixture's claim -- it cannot make the drift
+     real where it was absent, and only re-fails the gate. Count the
+     recorded instances with `python3 tests/issue996_count.py`.
+
+RUNNER-CONDITIONAL CANDIDATE (#996 class): this branch's own
+claim for coord_dhw matched nothing the capture found against 659aa761a9d82437857193287e2270798c9fe431.
+If a dev box showed drift for it, that drift is BLAS-build-conditional,
+not a property of the diff (issue #996). DECISION TREE, pre-agreed:
+  1. remove the claim -- the runner is the judge of record. If the
+     drift has ONE direction on every host and only the SET of
+     fixtures it lands on varies, claim its shape instead: one
+     `shape: <leaf paths> <from> -> <to>` line
+     (claim-files.md), which holds whichever fixtures move;
+  2. post the instance on issue #996 with BOTH captures' numbers
+     (the dev box's and the runner's), one marker line per
+     instance, at column 0: 996-instance:
+     <scenario> -- <numbers>;
+  3. do NOT re-add this fixture's claim -- it cannot make the drift
+     real where it was absent, and only re-fails the gate. Count the
+     recorded instances with `python3 tests/issue996_count.py`.
+
+RUNNER-CONDITIONAL CANDIDATE (#996 class): this branch's own
+claim for coord_grid_fee matched nothing the capture found against 659aa761a9d82437857193287e2270798c9fe431.
+If a dev box showed drift for it, that drift is BLAS-build-conditional,
+not a property of the diff (issue #996). DECISION TREE, pre-agreed:
+  1. remove the claim -- the runner is the judge of record. If the
+     drift has ONE direction on every host and only the SET of
+     fixtures it lands on varies, claim its shape instead: one
+     `shape: <leaf paths> <from> -> <to>` line
+     (claim-files.md), which holds whichever fixtures move;
+  2. post the instance on issue #996 with BOTH captures' numbers
+     (the dev box's and the runner's), one marker line per
+     instance, at column 0: 996-instance:
+     <scenario> -- <numbers>;
+  3. do NOT re-add this fixture's claim -- it cannot make the drift
+     real where it was absent, and only re-fails the gate. Count the
+     recorded instances with `python3 tests/issue996_count.py`.
+
+RUNNER-CONDITIONAL CANDIDATE (#996 class): this branch's own
+claim for coord_minimal matched nothing the capture found against 659aa761a9d82437857193287e2270798c9fe431.
+If a dev box showed drift for it, that drift is BLAS-build-conditional,
+not a property of the diff (issue #996). DECISION TREE, pre-agreed:
+  1. remove the claim -- the runner is the judge of record. If the
+     drift has ONE direction on every host and only the SET of
+     fixtures it lands on varies, claim its shape instead: one
+     `shape: <leaf paths> <from> -> <to>` line
+     (claim-files.md), which holds whichever fixtures move;
+  2. post the instance on issue #996 with BOTH captures' numbers
+     (the dev box's and the runner's), one marker line per
+     instance, at column 0: 996-instance:
+     <scenario> -- <numbers>;
+  3. do NOT re-add this fixture's claim -- it cannot make the drift
+     real where it was absent, and only re-fails the gate. Count the
+     recorded instances with `python3 tests/issue996_count.py`.
+
+RUNNER-CONDITIONAL CANDIDATE (#996 class): this branch's own
+claim for coord_pv_forecast_sensor matched nothing the capture found against 659aa761a9d82437857193287e2270798c9fe431.
+If a dev box showed drift for it, that drift is BLAS-build-conditional,
+not a property of the diff (issue #996). DECISION TREE, pre-agreed:
+  1. remove the claim -- the runner is the judge of record. If the
+     drift has ONE direction on every host and only the SET of
+     fixtures it lands on varies, claim its shape instead: one
+     `shape: <leaf paths> <from> -> <to>` line
+     (claim-files.md), which holds whichever fixtures move;
+  2. post the instance on issue #996 with BOTH captures' numbers
+     (the dev box's and the runner's), one marker line per
+     instance, at column 0: 996-instance:
+     <scenario> -- <numbers>;
+  3. do NOT re-add this fixture's claim -- it cannot make the drift
+     real where it was absent, and only re-fails the gate. Count the
+     recorded instances with `python3 tests/issue996_count.py`.
+
+RUNNER-CONDITIONAL CANDIDATE (#996 class): this branch's own
+claim for coord_two_zone matched nothing the capture found against 659aa761a9d82437857193287e2270798c9fe431.
+If a dev box showed drift for it, that drift is BLAS-build-conditional,
+not a property of the diff (issue #996). DECISION TREE, pre-agreed:
+  1. remove the claim -- the runner is the judge of record. If the
+     drift has ONE direction on every host and only the SET of
+     fixtures it lands on varies, claim its shape instead: one
+     `shape: <leaf paths> <from> -> <to>` line
+     (claim-files.md), which holds whichever fixtures move;
+  2. post the instance on issue #996 with BOTH captures' numbers
+     (the dev box's and the runner's), one marker line per
+     instance, at column 0: 996-instance:
+     <scenario> -- <numbers>;
+  3. do NOT re-add this fixture's claim -- it cannot make the drift
+     real where it was absent, and only re-fails the gate. Count the
+     recorded instances with `python3 tests/issue996_count.py`.
+
+RUNNER-CONDITIONAL CANDIDATE (#996 class): this branch's own
+claim for dhw_cold_tank matched nothing the capture found against 659aa761a9d82437857193287e2270798c9fe431.
+If a dev box showed drift for it, that drift is BLAS-build-conditional,
+not a property of the diff (issue #996). DECISION TREE, pre-agreed:
+  1. remove the claim -- the runner is the judge of record. If the
+     drift has ONE direction on every host and only the SET of
+     fixtures it lands on varies, claim its shape instead: one
+     `shape: <leaf paths> <from> -> <to>` line
+     (claim-files.md), which holds whichever fixtures move;
+  2. post the instance on issue #996 with BOTH captures' numbers
+     (the dev box's and the runner's), one marker line per
+     instance, at column 0: 996-instance:
+     <scenario> -- <numbers>;
+  3. do NOT re-add this fixture's claim -- it cannot make the drift
+     real where it was absent, and only re-fails the gate. Count the
+     recorded instances with `python3 tests/issue996_count.py`.
+
+RUNNER-CONDITIONAL CANDIDATE (#996 class): this branch's own
+claim for horizon_48h matched nothing the capture found against 659aa761a9d82437857193287e2270798c9fe431.
+If a dev box showed drift for it, that drift is BLAS-build-conditional,
+not a property of the diff (issue #996). DECISION TREE, pre-agreed:
+  1. remove the claim -- the runner is the judge of record. If the
+     drift has ONE direction on every host and only the SET of
+     fixtures it lands on varies, claim its shape instead: one
+     `shape: <leaf paths> <from> -> <to>` line
+     (claim-files.md), which holds whichever fixtures move;
+  2. post the instance on issue #996 with BOTH captures' numbers
+     (the dev box's and the runner's), one marker line per
+     instance, at column 0: 996-instance:
+     <scenario> -- <numbers>;
+  3. do NOT re-add this fixture's claim -- it cannot make the drift
+     real where it was absent, and only re-fails the gate. Count the
+     recorded instances with `python3 tests/issue996_count.py`.
+
+RUNNER-CONDITIONAL CANDIDATE (#996 class): this branch's own
+claim for start_above_band matched nothing the capture found against 659aa761a9d82437857193287e2270798c9fe431.
+If a dev box showed drift for it, that drift is BLAS-build-conditional,
+not a property of the diff (issue #996). DECISION TREE, pre-agreed:
+  1. remove the claim -- the runner is the judge of record. If the
+     drift has ONE direction on every host and only the SET of
+     fixtures it lands on varies, claim its shape instead: one
+     `shape: <leaf paths> <from> -> <to>` line
+     (claim-files.md), which holds whichever fixtures move;
+  2. post the instance on issue #996 with BOTH captures' numbers
+     (the dev box's and the runner's), one marker line per
+     instance, at column 0: 996-instance:
+     <scenario> -- <numbers>;
+  3. do NOT re-add this fixture's claim -- it cannot make the drift
+     real where it was absent, and only re-fails the gate. Count the
+     recorded instances with `python3 tests/issue996_count.py`.
+
+RUNNER-CONDITIONAL CANDIDATE (#996 class): this branch's own
+claim for summer_dhw_only matched nothing the capture found against 659aa761a9d82437857193287e2270798c9fe431.
+If a dev box showed drift for it, that drift is BLAS-build-conditional,
+not a property of the diff (issue #996). DECISION TREE, pre-agreed:
+  1. remove the claim -- the runner is the judge of record. If the
+     drift has ONE direction on every host and only the SET of
+     fixtures it lands on varies, claim its shape instead: one
+     `shape: <leaf paths> <from> -> <to>` line
+     (claim-files.md), which holds whichever fixtures move;
+  2. post the instance on issue #996 with BOTH captures' numbers
+     (the dev box's and the runner's), one marker line per
+     instance, at column 0: 996-instance:
+     <scenario> -- <numbers>;
+  3. do NOT re-add this fixture's claim -- it cannot make the drift
+     real where it was absent, and only re-fails the gate. Count the
+     recorded instances with `python3 tests/issue996_count.py`.
+
+13 STALE CLAIM(S) vs 659aa761a9d82437857193287e2270798c9fe431
+Nothing drifted for these -- they are entries in
+tests/golden/claimed_drift.txt that matched no scenario:
+  away_setback: deferred_energy_cost down (30.540 -> 29.526): #4450
+  config_flow: the setup and options pages of R12-SEAM-config-flow-input, as listed above
+  cool_rainy_summer: one slab temperature by 1e-6: #4450
+  coord_all_features: data/schedule and data/dhw_schedule (both []) leave, data/horizon ({}) enters: the payload carries each planned step once (D9-s2-01)
+  coord_dhw: data/schedule and data/dhw_schedule (both []) leave, data/horizon ({}) enters: the payload carries each planned step once (D9-s2-01)
+  coord_grid_fee: data/schedule and data/dhw_schedule (both []) leave, data/horizon ({}) enters: the payload carries each planned step once (D9-s2-01)
+  coord_minimal: data/schedule and data/dhw_schedule (both []) leave, data/horizon ({}) enters: the payload carries each planned step once (D9-s2-01)
+  coord_pv_forecast_sensor: data/schedule and data/dhw_schedule (both []) leave, data/horizon ({}) enters: the payload carries each planned step once (D9-s2-01)
+  coord_two_zone: data/schedule and data/dhw_schedule (both []) leave, data/horizon ({}) enters: the payload carries each planned step once (D9-s2-01)
+  dhw_cold_tank: deferred_energy_cost up (32.862 -> 32.877): #4450
+  horizon_48h: deferred_energy_cost up (32.608 -> 32.779): #4450
+  start_above_band: deferred_energy_cost up (44.883 -> 46.006): #4450
+  summer_dhw_only: A: savings_percentage 5.881915->13.965207, predicted_savings 0.138044->0.327752, deferred_energy_cost 1.375384->1.185675; C: dhw_heating_cost 0.833493->0.833564
+A claim nothing uses would silently excuse the next
+accidental drift, so it fails. Delete these lines; the
+behaviour they describe is already gone or never came.
