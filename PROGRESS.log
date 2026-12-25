@@ -1,3 +1,5 @@
 1798167872 INIT r12-ciproxy-pinfast-d-86a1a305-o2
 1798167886 HB alive
 1798168133 INBOX acked through 1
+1798168145 HALT ended the run 6179
+1798168149 DONE STOPPED: This job is withdrawn (the head changes). After publishing, claim the next job from the queue (allowed here although after a STOP; the seat is healthy).
