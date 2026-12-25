@@ -1,3 +1,4 @@
 1798173977 INIT r12-ciproxy-batchc-f212c4b1-entities
 1798173988 HB alive
 1798173988 CKPT started: checkout f212c4b1 and run tests/entities.py snapshot 97e91a8a83ae
+1798174220 CKPT entities driver started detached (venv-ci install, then tests/entities.py) snapshot 8877464f1cba
