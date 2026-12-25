@@ -10,5 +10,6 @@ tests/guard_pins.py|0|20
 tests/debug_collect.py|0|3
 tests/finite_boundary.py|0|203
 tests/class_ratchet.py|0|107
+tests/layout.py|0|17
 
 
