@@ -66,3 +66,11 @@
 {"site": "custom_components/heatpump_optimizer/zone_solver.py:455 GUARD_OFF", "driver": "tests/features_surface.py", "seconds": 123.5, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/zone_solver.py:418 GUARD_OFF", "driver": "tests/features_surface.py", "seconds": 129.9, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/zone_solver.py:150 GUARD_OFF", "driver": "tests/features_actuation.py", "seconds": 113.1, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/thermal_model.py:695 BOOLOP", "driver": "tests/features_dhw.py", "seconds": 107.9, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/zone_solver.py:418 GUARD_OFF", "driver": "tests/features_actuation.py", "seconds": 121.0, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/zone_solver.py:455 GUARD_OFF", "driver": "tests/features_actuation.py", "seconds": 127.3, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/zone_solver.py:503 GUARD_OFF", "driver": "tests/features_surface.py", "seconds": 135.1, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/thermal_model.py:695 BOOLOP", "driver": "tests/backtest.py", "seconds": 149.8, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/zone_solver.py:455 GUARD_OFF", "driver": "tests/features_dhw.py", "seconds": 112.0, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/zone_solver.py:503 GUARD_OFF", "driver": "tests/features_actuation.py", "seconds": 118.5, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/zone_solver.py:455 GUARD_OFF", "driver": "tests/validate.py", "seconds": 41.2, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
