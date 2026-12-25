@@ -8,5 +8,25 @@
     "killed_by": "tests/debug_collect.py",
     "old": "        if isinstance(lane.outcome, BaseException) and not isinstance(lane.outcome, Exception):",
     "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if isinstance(lane.outcome, BaseException) or not isinstance(lane.outcome, Exception):`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=5."
+  },
+  "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.pump_heat_stop_c RETURN_DEL 383f1c75": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return min(stop, self.pump_max_outlet_c or stop)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/zone_solver.py:comfort_terms RETURN_DEL 5f1cc552": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return weight * quadratic + weight * linear * breach_price, pull * weight * near",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/zone_solver.py:stored_heat_kwh.capped RETURN_DEL 07077b0a": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return value if cap is None else min(value, cap)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/zone_solver.py:zone_away_drops RETURN_DEL 63db5347": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return drops",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   }
 }

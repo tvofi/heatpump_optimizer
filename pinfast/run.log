@@ -59,3 +59,8 @@
 02:44:16 KILLED custom_components/heatpump_optimizer/lockstep.py:162 BOOLOP by tests/debug_collect.py (2s): one committed solve records exactly one issued forecast with its source, step, staleness, length and the raw pre-transform weather; with no collector registered
 02:44:46 harmless comment under tests/guard_pins.py: LIVES 16s
 02:44:46 KILLED custom_components/heatpump_optimizer/lockstep.py:178 GUARD_OFF by tests/guard_pins.py (15s): R11-D3-PINS-solver 9aa50bd3 no usable starting point
+02:46:11 harmless comment under tests/typing_ruler.py: LIVES 36s
+02:46:11 KILLED custom_components/heatpump_optimizer/thermal_model.py:698 RETURN_DEL by tests/typing_ruler.py (24s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+02:46:11 KILLED custom_components/heatpump_optimizer/zone_solver.py:242 RETURN_DEL by tests/typing_ruler.py (25s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+02:46:11 KILLED custom_components/heatpump_optimizer/zone_solver.py:359 RETURN_DEL by tests/typing_ruler.py (36s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+02:46:11 KILLED custom_components/heatpump_optimizer/zone_solver.py:374 RETURN_DEL by tests/typing_ruler.py (27s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
