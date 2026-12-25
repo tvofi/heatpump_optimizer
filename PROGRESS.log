@@ -1,3 +1,4 @@
 1798227806 INIT r12-ciproxy-d1-replay-q1
 1798227811 CKPT INIT: setup starting, batch D1 replay pair snapshot 7319fc87b5fa
 1798227819 HB alive
+1798227841 CKPT setup: canonical environment lookup delegated to scout; script next snapshot fbd87d6e3941
