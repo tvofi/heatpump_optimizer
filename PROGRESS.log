@@ -1,3 +1,4 @@
 1798242185 INIT r12-ciproxy-job-d12-preheat-64246a40
 1798242313 HB alive
 1798242316 CKPT setup: identity pinned, handoff-wip fetched, unshallow running in background snapshot 22f6dd053d25
+1798242328 CKPT run started: HOURS=48 layered.sh detached at 31f55bdb snapshot 7e9d73d064ac
