@@ -2517,6 +2517,10 @@
       "title": "Optimaliseringen feiler gjentatte ganger; planen blir utdatert",
       "description": "De siste {count} optimaliseringskjøringene feilet, så integrasjonen viser fortsatt — og handlet inntil nylig på — en plan beregnet {last_success}. Når planen er eldre enn noen få oppdateringsintervaller, overlates varmepumpen til sin egen varmekurve i stedet for å styres fra en utdatert plan. De vanlige mistenkte er tapt pris- eller værforbindelse, eller en feil i loggen fra selve løseren. Dette varselet fjernes ved neste vellykkede optimalisering."
     },
+    "solve_shortened": {
+      "title": "Denne datamaskinen er for treg til en full plan",
+      "description": "De siste 48 varmeplanene ble forkortet, fordi en full beregning ikke blir ferdig på denne datamaskinen innen 30 minutter. Planene er komplette og holder temperaturene og varmtvannet ditt, men de kan koste litt mer. Annet tungt arbeid på samme datamaskin, eller et tregt minnekort, kan være årsaken; en raskere datamaskin løser det. Dette varselet fjernes av seg selv med den første fulle planen."
+    },
     "solve_worker_fallback": {
       "title": "Planleggingen falt tilbake til den trege løseren i samme prosess",
       "description": "Den separate løserprosessen kunne ikke brukes, så optimaliseringen kjørte inne i Home Assistants egen tolk i stedet. Planen er riktig, men løsningen holder tolkens lås mens den kjører, så Home Assistant kan føles kort uresponsiv ved hver optimalisering. Meldt årsak, teknisk detalj: {cause}. Legg ved den linjen og loggen i en rapport. Dette varselet fjernes når en løsning igjen fullføres i den separate prosessen."

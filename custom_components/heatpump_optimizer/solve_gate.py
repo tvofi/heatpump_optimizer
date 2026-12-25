@@ -18,6 +18,17 @@ tile) per main solve, so a cycle never stacks them (D9-s1-02). The debug
 collection's finalize self-test is exempt: it runs once per finalize, never
 per cycle, and exists to answer.
 
+THE PACE (``work``). A main solve the worker's deadline killed gives the next one a
+budget of counted work, set here from the entry's :class:`work.Pace` and carried as a solve
+input. No budget is asked for before a first kill, so an install that never had one solves
+as it always did. A house ``work.refusal`` names is solved in full every cycle. Where no plan
+stands yet the shortened solve follows the killed one at once.
+
+THE BACKGROUND'S ROOM. Behind a main solve of a minute or more a background job must
+fit before the next cycle of any entry, as they share one worker: whole, or, for the three
+solves of a steady figure, each under the same budget. Its reply is waited for that long
+only. What it does never reaches the pace.
+
 THE USER'S SLOT. One user what-if solving and the newest one waiting: an ask
 overtaken by a newer one while it waits is answered from the held answer,
 unsolved (D9-s1-03), so a burst of K asks solves at most two.
@@ -44,15 +55,19 @@ from __future__ import annotations
 
 import asyncio
 import contextvars
-from collections.abc import AsyncIterator, Mapping
-from contextlib import asynccontextmanager
-from dataclasses import dataclass, field
+import math
+import time
+from collections.abc import AsyncIterator, Iterator, Mapping
+from contextlib import asynccontextmanager, contextmanager
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, timedelta
-from typing import Any
+from typing import Any, NamedTuple
 from weakref import WeakKeyDictionary
 
 from .const import DOMAIN, MODE_AUTO, MODE_ECONOMY
+from . import work
 from .payload import Payload
+from .worker_pipe import SolveDeadline
 
 #: ``hass.data`` key, set when Home Assistant stops: a solve the reap breaks is
 #: neither a worker fault nor a solve failure (D1-s1-01).
@@ -85,6 +100,16 @@ class SolveGate:
     entry_id: Any = None
     #: Consecutive solves the worker did not carry (#783).
     worker_fallbacks: int = 0
+    #: What this entry's solves took, and how many were killed (``work``).
+    pace: work.Pace = work.Pace()
+    #: Why the shortened solve now due is withheld, or "" (``work.refusal``).
+    refused: str = ""
+    #: Shortened plans in a row.
+    shortened: int = 0
+    #: The record of the main solve in flight, as it was sent.
+    record: Any = None
+    #: When this entry's next cycle is due, on the monotonic clock; None before its first solve.
+    due: float | None = None
 
 
 _GATES: WeakKeyDictionary[Any, SolveGate] = WeakKeyDictionary()
@@ -164,7 +189,7 @@ def worker_stopping(hass: Any) -> bool:
 
 def end_solve(gate: SolveGate) -> bool:
     """End the main solve; whether a re-run was recorded during it (taken)."""
-    gate.solving = False
+    gate.solving, gate.record = False, None
     rerun, gate.rerun = gate.rerun, False
     return rerun
 
@@ -175,15 +200,106 @@ def take_trailing(gate: SolveGate) -> bool:
     return trailing
 
 
-def admit_background(gate: SolveGate) -> bool:
-    """Whether a background what-if may run: once per main solve.
+def paced(gate: SolveGate, record: Any, minutes: float) -> Any:
+    """The main solve's ``record`` under the budget its entry's pace asks for, a cycle every ``minutes``.
+
+    ``record`` itself where none is due or the house is refused. The refusal is judged only where one is due.
+    """
+    gate.due = time.monotonic() + minutes * 60.0
+    due = work.budget(gate.pace, minutes, "")
+    gate.refused = "" if due is None else work.refusal(record.params, record.config, record.inputs)
+    gate.record = record if due is None or gate.refused else _under(record, due)
+    return gate.record
+
+
+def _under(record: Any, budget: float) -> Any:
+    return replace(record, inputs=replace(record.inputs, limits=replace(record.inputs.limits, work_budget=budget)))
+
+
+def solve_finished(gate: SolveGate, result: Any) -> None:
+    """The main solve ended with ``result``: what it spent sets the pace of the next."""
+    gate.pace = work.after_solve(gate.pace, result.work_budget, result.work_spent, result.solve_time_ms / 1000.0)
+    gate.shortened = gate.shortened + 1 if result.work_dropped else 0
+
+
+def solve_failed(gate: SolveGate, error: BaseException, has_plan: bool) -> None:
+    """The main solve raised ``error``. Only the worker's own deadline counts as a kill.
+
+    With no plan to stand on, the shortened solve is due at once and not at the next cycle: once, as a
+    killed shortened one waits its turn, and in no house that is refused.
+    """
+    if gate.record is None or not isinstance(error.__cause__, SolveDeadline):
+        return
+    was = gate.record.inputs.limits.work_budget
+    gate.pace = work.after_timeout(gate.pace, was)
+    if not has_plan and was is None and not work.refusal(gate.record.params, gate.record.config, gate.record.inputs):
+        gate.rerun = True
+
+
+class Room(NamedTuple):
+    """What a background job may take behind this main solve."""
+
+    #: The budget of each of its solves; None for whole ones.
+    budget: float | None = None
+    #: How long its replies may take together, seconds; None for the worker's own deadline.
+    seconds: float | None = None
+
+
+#: A main solve under this many seconds leaves the background as free as it always was.
+_QUICK_SOLVE_S = 60.0
+#: The share of the time left that a shortened background job is planned into.
+_BACKGROUND_SHARE = 0.8
+
+
+def background_room(gate: SolveGate, solves: int) -> Room | None:
+    """The room for a background job of ``solves`` solves, or None where it may not start now."""
+    if gate.background_taken:
+        return None
+    pace = gate.pace
+    whole_s = pace.need / pace.speed if pace.need > 0.0 and pace.speed > 0.0 else 0.0 if pace == work.Pace() else math.inf
+    if whole_s < _QUICK_SOLVE_S:
+        return Room()
+    left_s = min((other.due for other in list(_GATES.values()) if other.due is not None), default=0.0) - time.monotonic()
+    if solves * whole_s <= left_s:
+        return Room(None, left_s)
+    units = pace.speed * _BACKGROUND_SHARE * left_s / solves
+    return Room(units, left_s) if solves > 1 and units >= work.LEAST_UNITS else None
+
+
+def admit_background(gate: SolveGate, solves: int = 1) -> Room | None:
+    """:func:`background_room`, taken: once per main solve.
 
     Asked before the caller chooses its work, so a denied price tile moves no rotation.
     """
-    if gate.background_taken:
-        return False
-    gate.background_taken = True
-    return True
+    room = background_room(gate, solves)
+    gate.background_taken = gate.background_taken or room is not None
+    return room
+
+
+#: The room of the background job this task runs, and when it ends on the monotonic clock; None for any other job.
+_ROOM: contextvars.ContextVar[tuple[Room, float] | None] = contextvars.ContextVar("hpo_background_room", default=None)
+
+
+@contextmanager
+def answering_within(room: Room) -> Iterator[None]:
+    """The solves inside share ``room``: each gets its budget, and they its seconds together."""
+    token = _ROOM.set((room, time.monotonic() + (math.inf if room.seconds is None else room.seconds)))
+    try:
+        yield
+    finally:
+        _ROOM.reset(token)
+
+
+def background_budget() -> float | None:
+    """What a what-if solve built in this task may spend; None for a whole one, as every user's is."""
+    held = _ROOM.get()
+    return None if held is None else held[0].budget
+
+
+def reply_timeout(standard_s: float) -> float:
+    """How long the job this task submits now may take: ``standard_s``, or what is left of its room."""
+    held = _ROOM.get()
+    return standard_s if held is None else min(standard_s, max(1.0, held[1] - time.monotonic()))
 
 
 @asynccontextmanager

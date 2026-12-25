@@ -2517,6 +2517,10 @@
       "title": "Optimeringen fortsätter att misslyckas; planen börjar bli inaktuell",
       "description": "De senaste {count} optimeringskörningarna misslyckades, så integrationen visar fortfarande — och agerade tills nyligen på — en plan beräknad {last_success}. När planen är äldre än några uppdateringsintervall lämnas värmepumpen tillbaka till sin egen värmekurva i stället för att styras efter ett föråldrat schema. De vanliga misstänkta är en tappad pris- eller väderanslutning, eller ett fel i loggen från själva lösaren. Meddelandet försvinner vid nästa lyckade optimering."
     },
+    "solve_shortened": {
+      "title": "Den här datorn är för långsam för en full plan",
+      "description": "De senaste 48 värmeplanerna kortades, eftersom en full beräkning inte blir klar på den här datorn inom 30 minuter. Planerna är kompletta och håller dina temperaturer och ditt varmvatten, men de kan kosta något mer. Annat tungt arbete på samma dator, eller ett långsamt minneskort, kan vara orsaken; en snabbare dator löser det. Meddelandet försvinner av sig självt med den första fulla planen."
+    },
     "solve_worker_fallback": {
       "title": "Planeringen föll tillbaka på den långsamma lösaren i samma process",
       "description": "Den separata lösarprocessen kunde inte användas, så optimeringen kördes i Home Assistants egen tolk i stället. Planen är korrekt, men lösningen håller tolklåset medan den körs, så Home Assistant kan kännas kortvarigt trögt vid varje optimering. Rapporterad orsak, teknisk detalj: {cause}. Bifoga gärna den raden och loggen i en rapport. Meddelandet försvinner när en lösning åter slutförs i den separata processen."

@@ -45,6 +45,14 @@ class ProcessWorkerTimeout(ProcessWorkerUnavailable):
     """
 
 
+class SolveDeadline(ProcessWorkerTimeout):
+    """The worker ran the job for the whole deadline: the job was too much for this machine.
+
+    A stalled send or a stalled reply frame is a :class:`ProcessWorkerTimeout`
+    and not this: neither says anything about how long the job takes.
+    """
+
+
 def reply_ready(stream: Any, timeout_s: float) -> bool:
     """Whether ``stream`` turns readable within ``timeout_s``.
 
@@ -149,7 +157,7 @@ def read_reply(stdout: IO[bytes], timeout_s: float) -> Any:
     except (AttributeError, OSError, ValueError):
         return pickle.load(stdout)
     if not reply_ready(stdout, timeout_s):
-        raise ProcessWorkerTimeout(
+        raise SolveDeadline(
             f"process worker gave no reply within {timeout_s:g} s"
         )
     return pickle.load(frame_reader(fd, REPLY_FRAME_TIMEOUT_S))
