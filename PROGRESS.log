@@ -5,3 +5,4 @@
 1798203149 HB waits for never-appears-ciproxy-nightly-r1-wake
 1798203224 HB waits for done-ciproxy-nightly-r1b
 1798203264 HB waits for never-appears-ciproxy-nightly-r1-wake2
+1798203333 CKPT DONE: nightly r1 result pushed; VERDICT FAIL (environment: no docker, libturbojpeg0 absent after apt update, nightly_ha needs /opt/hpo/seed.json) snapshot 03b6da8c8494
