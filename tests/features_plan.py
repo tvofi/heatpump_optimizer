@@ -10831,10 +10831,12 @@ for _why_name, _why_p, _why_l, _why_c in _why_cells:
         _why_errs.append(abs(sum(r for (_t, z), r in _why_run.rises.items() if z != "hot_water") - (_why_w.total - _why_kept.total)))
         _why_seen |= {_why_circ, *(z for (_t, z) in _why_run.rises if z)}
     _why_zones = {z for (_t, z) in _why_kept.terms if z} - {"hot_water"}
-    if not (_why_same_plan(_why_a, _why_b) and _why_a.objective_value == _why_kept.total and _why_gap < 1e-6 and "space" in _why_out
+    _why_tank = 0.0 if "hot_water" not in _why_kept.held else float(np.max(np.abs(
+        _why_kept.held["hot_water"][0] - _why_a.dhw_temp_trajectory[1:])))  # the tank's own, not another store's
+    if not (_why_same_plan(_why_a, _why_b) and _why_a.objective_value == _why_kept.total and max(_why_gap, _why_tank - 3.0) < 1e-6 and "space" in _why_out
             and max(_why_errs) < 1e-6 and _why_zones == ({"upper", "lower"} if _why_p.get("two_zone_enabled") else {"house"})
             and ("hot_water" in _why_out) == bool(_why_p.get("dhw_enabled"))):
-        _why_bad[_why_name] = (_why_same_plan(_why_a, _why_b), _why_gap, _why_errs, _why_zones, sorted(_why_out))
+        _why_bad[_why_name] = (_why_same_plan(_why_a, _why_b), _why_gap, _why_tank, _why_errs, _why_zones, sorted(_why_out))
 R.check(f"on {len(_why_cells)} kinds of house the account is the objective's own, every circuit that heats has one, "
         "and no plan, cost or temperature moves for it",
         not _why_bad and _why_seen == {"space", "hot_water", "house", "upper", "lower"} and len(_why_cells) == 23, f"{_why_bad} {_why_seen}")
@@ -10922,7 +10924,11 @@ R.check("the time of the missed minimum is the step's real end across the autumn
         == "2026-10-25T02:00:00+01:00", "")
 _why_flat = _why_judge(_why.PlanScore(1.0, {("floor", "house"): 1.0}, {"house": (np.full(4, 19.0), np.full(4, 18.0))}),
                        kept=_why.PlanScore(1.0, {("floor", "house"): 1.0}, {"house": (np.full(4, 19.0), np.full(4, 18.0))}))[0]
-R.check("a minimum that costs nothing more without the run is not what the run is for", _why_flat["space"].floor is None, str(_why_flat))
+_why_bit = _why_judge(_why.PlanScore(1.5, {("floor", "house"): 1.5}, {"house": (np.full(4, 17.96), np.full(4, 18.04))}),
+                      kept=_why.PlanScore(1.0, {("floor", "house"): 1.0}, {"house": (np.full(4, 19.0), np.full(4, 18.04))}))[0]
+R.check("a minimum that costs nothing more without the run is not what the run is for; one that costs a little more is, to a tenth",
+        _why_flat["space"].floor is None and (_why_bit["space"].floor["limit_c"], _why_bit["space"].floor["without_c"]) == (18.0, 18.0),
+        f"{_why_flat} {_why_bit}")
 _why_codes = ["scheduled", "scheduled", "cheap_price", "scheduled"]
 R.check("only a judged run's unexplained steps are named for the later floor, and none without one",
         _why.mark_later_floor(_why_codes, _why.RunWhy(range(1, 3), {}, _why_floor)) == ["scheduled", "later_floor", "cheap_price", "scheduled"]
@@ -10943,7 +10949,8 @@ _why_zs = [_why.zone_scores(
     True, np.full(2, 18.0), np.full(2, 23.0), {"energy": 4.0}, 7.25)]
 R.check("the penalty is split into each zone's own minimum and what is over the ceiling",
         _why_zs[0].terms == {("energy", ""): 4.0, ("comfort", ""): 0.25, ("floor", "upper"): 1.0, ("floor", "lower"): 2.0, ("ceiling", ""): 1.0}
-        and list(_why_zs[0].held) == ["upper", "lower"], str(_why_zs[0].terms))
+        and {z: (t.tolist(), f.tolist()) for z, (t, f) in _why_zs[0].held.items()}
+        == {"upper": ([17.0, 24.0], [18.0, 18.0]), "lower": ([20.0, 16.0], [18.0, 18.0])}, str(_why_zs[0]))
 
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))
 

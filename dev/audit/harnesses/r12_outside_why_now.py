@@ -3,8 +3,10 @@
     PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r12_outside_why_now.py run OUT.json [--jobs N] [--only A,B]
     python3 dev/audit/harnesses/r12_outside_why_now.py compare BASE.json HEAD.json
 
-``run`` solves every golden scenario of the tree it stands in, unrounded, and
-the outside report's house, and writes each plan with the judgement's account.
+``run`` solves every golden scenario of the tree it stands in, unrounded, the
+outside report's house, and one short plan per row of the D12 combination
+matrix (``tests/generality_matrix.py``'s pairwise rows). It writes each plan
+with the judgement's account; ``--only`` names scenarios, ``matrix`` the rows.
 ``compare`` prints per scenario whether plan, trajectories, costs and switches
 are the same to the last bit, which reason labels changed, and the judgement's
 share of the solve. The null control is ``compare`` of two runs of one tree.
@@ -41,6 +43,17 @@ def _reported():
         forecast=ForecastSeries(prices=prices, outdoor_temps=np.full(96, 4.0))))
 
 
+def _matrix_row(index: int) -> None:
+    """One pairwise row of the D12 matrix, solved as its own smoke does."""
+    import generality_matrix as gm
+
+    axes, _, spec = gm.load_population(ROOT)
+    ok, detail, _ = gm.execute_row(
+        index, gm.generate_covering_array(axes)[index], spec, horizon_h=gm.DEFAULT_HORIZON_H, step_min=gm.DEFAULT_STEP_MIN)
+    if not ok:
+        raise RuntimeError(f"row {index}: {detail}")
+
+
 def _scenario(name: str) -> tuple[str, dict]:
     import golden
     from heatpump_optimizer import slot_drivers
@@ -61,12 +74,17 @@ def _scenario(name: str) -> tuple[str, dict]:
     t0 = time.perf_counter()
     if name == "outside_report":
         _reported()
+    elif name.startswith("d12 row "):
+        _matrix_row(int(name[8:]))
     else:
         golden.capture(name, golden.SCENARIOS[name])
     wall = time.perf_counter() - t0
     if real is not None:
         slot_drivers.judge_runs = real
     HeatPumpOptimizer.optimize = solve
+    if not kept:  # a documented refusal: the row's form is not accepted, so nothing is planned
+        return name, {"plan": "refused", "space_reasons": [], "dhw_reasons": [], "why": {}, "wall_s": wall, "judge_s": 0.0,
+                      "term_gap": 0.0}
     res = kept[-1]
     plan = {k: v for k, v in vars(res).items() if k not in (
         "space_reasons", "dhw_reasons", "solve_time_ms", "space_drivers", "run_why", "timestamps", "prices")}
@@ -80,7 +98,10 @@ def _scenario(name: str) -> tuple[str, dict]:
 
 def run(out: str, jobs: int, only: list[str]) -> None:
     import golden
-    names = only or [*golden.SCENARIOS, "outside_report"]
+    import generality_matrix as gm
+    rows_n = len(gm.generate_covering_array(gm.load_population(ROOT)[0]))
+    matrix = [f"d12 row {i}" for i in range(rows_n)]
+    names = [n for o in only for n in (matrix if o == "matrix" else [o])] or [*golden.SCENARIOS, "outside_report", *matrix]
     with ProcessPoolExecutor(jobs) as pool:
         rows = dict(pool.map(_scenario, names))
     Path(out).write_text(json.dumps(rows))
