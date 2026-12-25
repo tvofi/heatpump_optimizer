@@ -69,9 +69,19 @@
     "old": "            steps = min(planned.size, floors.size)",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`steps = (planned.size)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._zone_walk RETURN_DEL 26ed8b14": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return rows[\"zone_air\"][0], rows[\"zone_slab\"][0]",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/optimizer.py:_baseline_target RETURN_DEL 4e303512": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return target",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/optimizer.py:_comfort_bounds RETURN_DEL 43426d26": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return comfort_targets, temp_min_bounds, temp_max_bounds, (comfort_floors, mold_floors, lifts)",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
   "custom_components/heatpump_optimizer/optimizer.py:_level_held_state RETURN_DEL 7cb5653d": {
@@ -104,9 +114,34 @@
     "old": "    return [np.asarray(best.x, dtype=float), cands[first]]",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/plan_rows.py:horizon_of RETURN_DEL afa8db81": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return held or {}",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/published_plan.py:plan_views GUARD_OFF 5840daca": {
     "killed_by": "tests/guard_pins.py",
     "old": "    if not h:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/pump_schedule.py:floor_rails RETURN_DEL 0573cad7": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return [(float(z), floors[0]) for z in zones if z is not None]",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/quiet_windows.py:_runs_silent RETURN_DEL 93ba3ba9": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return bool(limited.flag) and (limited.ok or limited.quiet)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/sysid.py:_predict_step_excursion_plant RETURN_DEL a75f41d6": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return peak, off()",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.two_floors RETURN_DEL b6bf8e3b": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return self.two_zone_enabled and not self.nzone_active",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   }
 }

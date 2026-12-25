@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._zone_walk RETURN_DEL 26ed8b14",
+  "killed_by": "tests/typing_ruler.py",
+  "old": "        return rows[\"zone_air\"][0], rows[\"zone_slab\"][0]",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+}
