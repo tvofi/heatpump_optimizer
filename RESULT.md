@@ -1,4 +1,4 @@
-VERDICT: INCOMPLETE
+VERDICT: FAIL
 ciproxy-tb15-checks  head=d731a13c80846eefca38470371d63e41a70608d5  main=381da76e7e8f303993c2fafa6b79775b8ae1e422  tree=ddf829b35e9a858365e590d44a31c9b767fc2cd2
 planned: plan_view golden card card_drift archscore structure class_ratchet doc_claims harness_headers cycle_lane finite_boundary env_drift layout typing_ruler mutation_table policy_lint policy_lint_hooks agreement budget_raise_gate_selftest
 expected scripts: 19; ran: 19
