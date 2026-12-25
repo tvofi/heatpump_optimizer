@@ -1,1 +1,14 @@
-{}
+{
+ "tests/config_flow_steps.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 40.3,
+  "harmless": "not needed"
+ },
+ "tests/edge.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 36.0,
+  "harmless": "not needed"
+ }
+}
