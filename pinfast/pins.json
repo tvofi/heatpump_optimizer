@@ -1,4 +1,9 @@
 {
+  "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._publish_breach_reports CLAMP_DROP afd5405c": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "            steps = min(planned.size, floors.size)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`steps = (planned.size)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/optimizer.py:_multi_start_minimize GUARD_OFF f5f1af71": {
     "killed_by": "tests/guard_pins.py",
     "old": "        if isinstance(outcome, Exception):",
@@ -8,5 +13,15 @@
     "killed_by": "tests/guard_pins.py",
     "old": "    if requirement is None:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=17."
+  },
+  "custom_components/heatpump_optimizer/published_plan.py:dhw_plan_info CMP_BOUND a381f1ee": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "    params, in_window, heats = model.params, plan.in_window, schedule > 0.1",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`params, in_window, heats = model.params, plan.in_window, schedule >= 0.1`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=4."
+  },
+  "custom_components/heatpump_optimizer/published_plan.py:plan_horizon.column BOOLOP 60e75c29": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "        have = plain_types(list(values[offset:offset + n])) if values is not None and len(values) else []",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`have = plain_types(list(values[offset:offset + n])) if values is not None or len(values) else []`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
   }
 }

@@ -58,3 +58,6 @@
 04:10:23 harmless comment under tests/guard_pins.py: LIVES 17s
 04:10:23 KILLED custom_components/heatpump_optimizer/optimizer.py:411 GUARD_OFF by tests/guard_pins.py (17s): R11-D3-PINS-solver 68ef00f4 manual plan repaired at most three rounds; R11-D3-PINS-solver both solve paths commit every end; R11-D3-PINS-solver deb28126 0.1 kW 
 04:10:23 KILLED custom_components/heatpump_optimizer/optimizer.py:1842 GUARD_OFF by tests/guard_pins.py (18s): R11-D3-PINS-solver 92e6a72a all solves failed raises
+04:11:13 KILLED custom_components/heatpump_optimizer/optimizer.py:5128 CLAMP_DROP by tests/guard_pins.py (15s): R11-D3-mutant-survivors dd84d80c an empty floor-bound set breaches by 0
+04:11:29 KILLED custom_components/heatpump_optimizer/published_plan.py:100 BOOLOP by tests/guard_pins.py (16s): R11-SEAM-cycle-reporting-p2 4498461f valve hold schedule in the space plan
+04:11:33 KILLED custom_components/heatpump_optimizer/published_plan.py:191 CMP_BOUND by tests/guard_pins.py (16s): R11-D3-PINS-solver 4e5a67b9 0.1 kW steps not planned heating hours; R11-D3-PINS-solver ed5e3ec5 0.1 kW steps count no pre-heat; R11-MUTPIN-optimizer ac159d7b 0.

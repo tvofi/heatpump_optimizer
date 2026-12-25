@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/published_plan.py:plan_horizon.column BOOLOP 60e75c29",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        have = plain_types(list(values[offset:offset + n])) if values is not None and len(values) else []",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`have = plain_types(list(values[offset:offset + n])) if values is not None or len(values) else []`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}
