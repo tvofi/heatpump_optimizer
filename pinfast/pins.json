@@ -84,6 +84,11 @@
     "old": "    return tank",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/duty_switch.py:run_open BOOLOP 37d8a5a6": {
+    "killed_by": "tests/features_actuation.py",
+    "old": "        was_open = was_open and 0.0 <= utc_elapsed_seconds(step, was) <= PLAN_STEP_MINUTES * 60.0",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`was_open = was_open or 0.0 <= utc_elapsed_seconds(step, was) <= PLAN_STEP_MINUTES * 60.0`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=13."
+  },
   "custom_components/heatpump_optimizer/duty_switch.py:run_open CMP_BOUND f7b6fc67": {
     "killed_by": "tests/features_actuation.py",
     "old": "    if not dhw_kw > 0.0:",
@@ -94,10 +99,20 @@
     "old": "    if rec.dhw_run is None or rec.dhw_run[0] != step:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=5."
   },
+  "custom_components/heatpump_optimizer/duty_switch.py:run_open GUARD_OFF f7b6fc67": {
+    "killed_by": "tests/features_actuation.py",
+    "old": "    if not dhw_kw > 0.0:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2."
+  },
   "custom_components/heatpump_optimizer/duty_switch.py:run_open RETURN_DEL 21baf545": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return rec.dhw_run[1]",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/duty_switch.py:run_open RETURN_DEL 355fcbc3": {
+    "killed_by": "tests/features_actuation.py",
+    "old": "        return True",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2."
   },
   "custom_components/heatpump_optimizer/duty_switch.py:solve_fields BOOLOP 901accae": {
     "killed_by": "tests/debug_collect.py",

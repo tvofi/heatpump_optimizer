@@ -152,141 +152,6 @@
    ]
   },
   {
-   "site": "custom_components/heatpump_optimizer/duty_switch.py:880 GUARD_OFF",
-   "anchor": "custom_components/heatpump_optimizer/duty_switch.py:run_open GUARD_OFF f7b6fc67",
-   "new": "if False:",
-   "passed": [
-    "tests/block_duty.py",
-    "tests/features_cycle.py",
-    "tests/features_inputs.py",
-    "tests/features_surface.py",
-    "tests/guard_pins.py"
-   ],
-   "crash": {},
-   "timed_out": [],
-   "cannot_judge": [
-    "tests/entities.py"
-   ],
-   "why": "",
-   "table_says": "undecided",
-   "not_run": [
-    "tests/arch_score_head.py",
-    "tests/assistant.py",
-    "tests/boost_drift_replay.py",
-    "tests/boost_duration.py",
-    "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
-    "tests/cycle_lane.py",
-    "tests/debug_collect.py",
-    "tests/deployment_shape.py",
-    "tests/doc_claims.py",
-    "tests/env_drift.py",
-    "tests/features.py",
-    "tests/features_actuation.py",
-    "tests/features_dhw.py",
-    "tests/features_model.py",
-    "tests/features_plan.py",
-    "tests/finite_boundary.py",
-    "tests/harness_headers.py",
-    "tests/manual_plan.py",
-    "tests/plan_view.py",
-    "tests/solar_alignment.py",
-    "tests/structure.py",
-    "tests/typing_ruler.py",
-    "tests/wood_advisor.py"
-   ]
-  },
-  {
-   "site": "custom_components/heatpump_optimizer/duty_switch.py:882 RETURN_DEL",
-   "anchor": "custom_components/heatpump_optimizer/duty_switch.py:run_open RETURN_DEL 355fcbc3",
-   "new": "pass",
-   "passed": [
-    "tests/features_cycle.py",
-    "tests/features_inputs.py",
-    "tests/features_surface.py",
-    "tests/guard_pins.py",
-    "tests/typing_ruler.py"
-   ],
-   "crash": {},
-   "timed_out": [],
-   "cannot_judge": [
-    "tests/entities.py"
-   ],
-   "why": "",
-   "table_says": "undecided",
-   "not_run": [
-    "tests/arch_score_head.py",
-    "tests/assistant.py",
-    "tests/block_duty.py",
-    "tests/boost_drift_replay.py",
-    "tests/boost_duration.py",
-    "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
-    "tests/cycle_lane.py",
-    "tests/debug_collect.py",
-    "tests/deployment_shape.py",
-    "tests/doc_claims.py",
-    "tests/env_drift.py",
-    "tests/features.py",
-    "tests/features_actuation.py",
-    "tests/features_dhw.py",
-    "tests/features_model.py",
-    "tests/features_plan.py",
-    "tests/finite_boundary.py",
-    "tests/harness_headers.py",
-    "tests/manual_plan.py",
-    "tests/plan_view.py",
-    "tests/solar_alignment.py",
-    "tests/structure.py",
-    "tests/wood_advisor.py"
-   ]
-  },
-  {
-   "site": "custom_components/heatpump_optimizer/duty_switch.py:885 BOOLOP",
-   "anchor": "custom_components/heatpump_optimizer/duty_switch.py:run_open BOOLOP 37d8a5a6",
-   "new": "was_open = was_open or 0.0 <= utc_elapsed_seconds(step, was) <= PLAN_STEP_MINUTES * 60.0",
-   "passed": [
-    "tests/block_duty.py",
-    "tests/features_cycle.py"
-   ],
-   "crash": {},
-   "timed_out": [],
-   "cannot_judge": [
-    "tests/entities.py"
-   ],
-   "why": "",
-   "table_says": "undecided",
-   "not_run": [
-    "tests/arch_score_head.py",
-    "tests/assistant.py",
-    "tests/boost_drift_replay.py",
-    "tests/boost_duration.py",
-    "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
-    "tests/cycle_lane.py",
-    "tests/debug_collect.py",
-    "tests/deployment_shape.py",
-    "tests/doc_claims.py",
-    "tests/env_drift.py",
-    "tests/features.py",
-    "tests/features_actuation.py",
-    "tests/features_dhw.py",
-    "tests/features_inputs.py",
-    "tests/features_model.py",
-    "tests/features_plan.py",
-    "tests/features_surface.py",
-    "tests/finite_boundary.py",
-    "tests/guard_pins.py",
-    "tests/harness_headers.py",
-    "tests/manual_plan.py",
-    "tests/plan_view.py",
-    "tests/solar_alignment.py",
-    "tests/structure.py",
-    "tests/typing_ruler.py",
-    "tests/wood_advisor.py"
-   ]
-  },
-  {
    "site": "custom_components/heatpump_optimizer/duty_switch.py:885 CMP_BOUND",
    "anchor": "custom_components/heatpump_optimizer/duty_switch.py:run_open CMP_BOUND 37d8a5a6",
    "new": "was_open = was_open and 0.0 < utc_elapsed_seconds(step, was) <= PLAN_STEP_MINUTES * 60.0",
@@ -605,13 +470,15 @@
    "anchor": "custom_components/heatpump_optimizer/freq_control.py:FrequencyMap.recommend GUARD_OFF 46f9d1cd",
    "new": "if False:",
    "passed": [],
-   "crash": {},
+   "crash": {
+    "tests/features_actuation.py": "TypeError: 'NoneType' object is not subscriptable"
+   },
    "timed_out": [],
    "cannot_judge": [
     "tests/entities.py"
    ],
    "why": "",
-   "table_says": "undecided",
+   "table_says": "killed by tests/features_actuation.py",
    "not_run": [
     "tests/arch_score_head.py",
     "tests/assistant.py",
@@ -628,7 +495,6 @@
     "tests/edge.py",
     "tests/env_drift.py",
     "tests/features.py",
-    "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
