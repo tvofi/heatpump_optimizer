@@ -8,6 +8,7 @@ planned: features.py, features_plan.py, features_dhw.py, features_actuation.py, 
 ## commands
 features.py rc=1 seconds=875
 features_plan.py rc=0 seconds=971
+features_dhw.py rc=0 seconds=96
 
 ## FAIL lines and failing output
     | features.py: 107:Traceback (most recent call last):
