@@ -14,10 +14,20 @@
     "old": "    return [*dhw[:i], *([0.0] * (end - i)), *dhw[end:]]",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/duty_switch.py:_class_charge RETURN_DEL ea4bda4e": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return True if running and mode.known and not mode.space_heat and reads_back(rec.hass, mode_id) else None",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/duty_switch.py:forget_closed BOOLOP 80c58fa8": {
     "killed_by": "tests/features_cycle.py",
     "old": "    rec.dhw_run = rec.dhw_run if rec.dhw_run and rec.dhw_run[1] else None",
     "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`rec.dhw_run = rec.dhw_run if rec.dhw_run or rec.dhw_run[1] else None`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/duty_switch.py:note_charge RETURN_DEL 36f18188": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return tank",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
   "custom_components/heatpump_optimizer/duty_switch.py:run_open GUARD_OFF d14ad449": {
     "killed_by": "tests/features_cycle.py",
