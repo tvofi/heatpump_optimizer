@@ -1,0 +1,57 @@
+# Part 3: R13-PER-ROOM-FLOW-CARD
+
+Contract: `design.md`, C1, C2, C9, C10. Base 4a44a6f34277cbe03b5208247b718418bf136c6e. After part 2. This part makes control selectable, so it merges last.
+
+## Owning seam
+
+The group editor of R12-NZONE-CONFIG-FLOW owns the form; `payload.py` `ZoneView` (R12-NZONE-CYCLE-SURFACE) owns what is shown; the card draws it. None is in the base commit: this note is read again against both when they have merged, and revised if the editor's page or `ZoneView` differs from what is said here.
+
+## Shape
+
+1. **Form**, on the page of a group with one room only:
+   - thermostat: one climate entity. If the room's listed entity is itself a climate it is the default;
+   - control: "Show only" (stored as "monitor", default) or "Let the optimizer set this thermostat" (stored as "climate"). A stored "valve" is shown as "Show only" and kept as stored;
+   - share of the pump's minimum flow, in percent, asked only where C9 needs it, with a sentence that says without it the room is not controlled.
+   A group with several rooms shows one line: split it to control its rooms. Splitting keeps the first group's id, so its history stays.
+   The refusals of part 2 are errors on the field they concern.
+2. **`ZoneView`** gains `control`: absent for a group without a "climate" slot. Fields: `state` (watching, planned, person, let_go), `reason` (C10's or C5 to C7's code), `wanted_c`, `ceiling_c`, `command_c`, `person_until`, and for watching `days` of E7. No new entity and no new device: the attributes sit on the group's temperature sensor.
+3. **Card**, setup tab, one row per selected room: name, temperature, wanted temperature, and one sentence for the state. In the plan chart the ceiling is a thin stepped line on that room's series, shown when the room is picked.
+
+   | state | sentence |
+   |---|---|
+   | watching | "Measuring. Not controlled yet: " and the reason |
+   | planned | "Takes heat up to 21.5 °C" |
+   | person | "Set in the room to 22 °C, until 22:00" |
+   | let go | "Not controlled: " and the reason |
+
+   Six languages. Each reason code has one string, and a check compares the set of codes in `room_actuation.py` with the strings, so a new code without words fails.
+4. **Repair notice** for `other_controller` and `ignored`, naming the room and what to do. Room names are redacted in diagnostics as the group labels are.
+5. **Docs**: `docs/configuration.md`, `docs/how-it-works.md`, `docs/dashboard-card.md`, `ROADMAP.md`. They say plainly that rooms that behave alike gain nothing, and that without a tank the shares are needed.
+
+## Invariants
+
+The card holds no rule: state, reason and figures come from the payload. A house without selected rooms has the same card, payload and form pages as before.
+
+## Alternatives that lost
+
+- **A switch entity per room.** It would be a second writer of the choice beside the options, and up to 32 more entities.
+- **Hide the reason and show only "on" or "off".** Most houses will stay in watching for ten days or more; without the reason that reads as broken.
+- **Ask for the share always.** With a store tank it is not used.
+- **Set the wanted temperature on the card.** The thermostat in the room does it already (C6), and the group page holds the lasting one.
+
+## Sibling sites
+
+`git grep -ln "zone_groups" -- custom_components/heatpump_optimizer`, plus `assistant.py` and `assistant_flow.py`: the suggested setup may propose a thermostat, never the "climate" mode. `services.py` gains nothing.
+
+## Evidence
+
+- Failing first: `tests/entities.py` or the flow's own script, the one-room page has no thermostat field today; and `tests/card.mjs`, a payload with `control` draws no row today.
+- Form round trip: a stored slot, "valve" included, survives a save of any other page, byte for byte.
+- Null control: `tests/golden/config_flow.json` moves only on the one-room group page, declared in the claim file; card golden files of houses without rooms unchanged.
+- Strings: six languages, the code set check above; mutation: drop one string.
+- Screens at the head: light and dark, desktop and phone, for each of the four states, one and 32 rooms.
+- D12: the form offers control only where the umbrella's row says R; one check per T row that the reason shown is the row's.
+
+## Order and hot files
+
+Hot: `config_flow.py`, `custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js`, `strings.json` and the six translations. No coordinator slot. `card_clone_copies` and `card_rule_copies` must not rise: the row reuses the learner-health row of R12-NZONE-CARD-DOCS.
