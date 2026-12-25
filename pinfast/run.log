@@ -38,3 +38,19 @@
 19:00:35 unchanged tests/finite_boundary.py: rc=0 failed=0 192s traced
 19:00:43 unchanged tests/validate.py: rc=0 failed=0 42s traced
 19:01:01 unchanged tests/block_duty.py: rc=0 failed=0 18s traced
+19:01:04 unchanged tests/typing_ruler.py: rc=0 failed=0 29s traced
+19:01:06 unchanged tests/config_flow_steps.py: rc=0 failed=0 51s traced
+19:01:13 unchanged tests/guard_pins.py: rc=0 failed=0 12s traced
+19:01:13 unchanged tests/features_dhw.py: rc=0 failed=0 8s traced
+19:01:14 unchanged tests/features_inputs.py: rc=0 failed=0 75s traced
+19:01:17 unchanged tests/deployment_shape.py: rc=0 failed=0 3s traced
+19:01:17 unchanged tests/debug_collect.py: rc=0 failed=0 2s traced
+19:01:17 unchanged tests/assistant.py: rc=0 failed=0 4s traced
+19:01:18 unchanged tests/boost_duration.py: rc=0 failed=0 1s traced
+19:01:18 unchanged tests/wood_advisor.py: rc=0 failed=0 1s traced
+19:01:19 unchanged tests/solar_alignment.py: rc=0 failed=0 1s traced
+19:01:19 unchanged tests/plan_view.py: rc=0 failed=0 3s traced
+19:01:21 unchanged tests/features_cycle.py: rc=0 failed=0 4s traced
+19:01:22 unchanged tests/manual_plan.py: rc=0 failed=0 17s traced
+19:02:36 harmless comment under tests/features_cycle.py: LIVES 4s
+19:02:36 crash only custom_components/heatpump_optimizer/coordinator.py:7813 GUARD_OFF under tests/features_cycle.py: TypeError: unsupported operand type(s) for *: 'NoneType' and 'int'

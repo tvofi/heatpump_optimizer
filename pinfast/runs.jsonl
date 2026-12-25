@@ -1,0 +1,3 @@
+{"site": "custom_components/heatpump_optimizer/coordinator.py:5569 RETURN_DEL", "driver": "tests/typing_ruler.py", "seconds": 24.5, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/coordinator.py:5708 BOOLOP", "driver": "tests/features_inputs.py", "seconds": 70.1, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/coordinator.py:7813 GUARD_OFF", "driver": "tests/features_cycle.py", "seconds": 3.2, "verdict": "crash", "detail": "TypeError: unsupported operand type(s) for *: 'NoneType' and 'int'", "rc": 1, "failed": 1, "ended_early": false}
