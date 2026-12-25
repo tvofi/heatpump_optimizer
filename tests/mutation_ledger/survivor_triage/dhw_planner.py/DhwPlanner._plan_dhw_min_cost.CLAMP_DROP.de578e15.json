@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._plan_dhw_min_cost CLAMP_DROP de578e15",
+  "old": "                slope = np.divide(g(p_dhw_max) - g(np.minimum(headroom, p_dhw_max)), over,",
+  "reason": "Equivalent on every input of the line itself (`np.minimum(headroom, p_dhw_max)` -> `headroom`): the two differ only in steps whose headroom is over the run power, and np.divide writes no such step, because `where=over > 0` is false there and `out` keeps its 1.0. Measured at fcc82e023d7a9c2d1dcb7313f6e47c72653dde74 by running the mutated function beside the real one: 1000 slopes with and without a part-load derate, 2677 steps with headroom over the run power, every result equal bit for bit; the control, the run power in place of the headroom, differs in 998 of 1000.",
+  "verdict": "equivalent"
+}

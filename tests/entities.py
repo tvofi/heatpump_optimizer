@@ -16137,20 +16137,10 @@ _FAM_ROWS = [
     for _plat, _ents in _ENTITY_STRINGS.items()
     for _key in _ents
 ]
-_FAM_SV_TAIL = str.maketrans({"å": "z\u0001", "ä": "z\u0002", "ö": "z\u0003"})
-_FAM_NO_TAIL = str.maketrans({"æ": "z\u0001", "ø": "z\u0002", "å": "z\u0003"})
-_FAM_COLLATION = {
-    "en": lambda _n: _n.casefold(),
-    "sv": lambda _n: _n.casefold().translate(_FAM_SV_TAIL),
-    # DIN 5007-1, the order HA's de frontend gives: an umlaut sorts as its
-    # base vowel (casefold already folds ß to ss).
-    "de": lambda _n: _n.casefold().translate(str.maketrans("äöü", "aou")),
-    # The Finnish alphabet ends z, å, ä, ö (as Swedish); Norwegian and Danish
-    # end z, æ, ø, å.
-    "fi": lambda _n: _n.casefold().translate(_FAM_SV_TAIL),
-    "nb": lambda _n: _n.casefold().translate(_FAM_NO_TAIL),
-    "da": lambda _n: _n.casefold().translate(_FAM_NO_TAIL),
-}
+_ARCH_AUDIT_DIR = str(Path(__file__).resolve().parent.parent / "tools" / "audit")
+if _ARCH_AUDIT_DIR not in sys.path:
+    sys.path.insert(0, _ARCH_AUDIT_DIR)
+from archscore.metrics.family_splits import COLLATION as _FAM_COLLATION  # noqa: E402
 R.check(
     "every shipped language has a collation for the family check",
     set(_FAM_COLLATION) == set(SHIPPED_LANGS),
@@ -19972,7 +19962,7 @@ def _gl_auto_lease() -> tuple[bool, str]:
         seconds, rolling = Path(td) / "c.run", Path(td) / "d.run"
         scoped.write_text("tests/entities.py\n")
         stress.write_text("tests/entities.py\ntests/stress.py\n")
-        seconds.write_text("tests/structure.py\n")
+        seconds.write_text("tests/open_meteo.py\n")
         rolling.write_text("tests/rolling.py\n")
         need = [_gate_lock.needs_lease(s)
                 for s in ("", str(stress), str(scoped), str(seconds), str(rolling))]
@@ -22039,6 +22029,7 @@ R.check(
     and set(_nightly.A4_INSIDE)
     == {
         "a4:bridged",
+        "a4:ended_refused",
         "a4:failed",
         "a4:unavailable",
         "a4:buttons",
@@ -22062,19 +22053,86 @@ R.check(
     and "send_response(401)" not in _a4_serve_src,
     "A4 must go through the Tibber counterparty (E57), not the FakeCoordinator poke",
 )
-# The price source is exhausted at the counterparty (a 200 with an ended curve,
-# which pull_prices accepts), never by writing the coordinator's prices.
+# The published prices run out on the clock while the source is broken, never by
+# writing the coordinator's prices. An ended curve is served too, and refused.
 _a4_end_src = _inspect.getsource(_nightly.end_price_curve)
 R.check(
-    "A4 exhausts the published prices at the counterparty, not the coordinator",
+    "A4 lets the published prices run out in an outage, not in the coordinator",
     "end_price_curve(True)" in _a4_walk_src
     and "end_price_curve(False)" in _a4_walk_src
+    and "clock_ahead(_ENDED_CURVE_AGE)" in _a4_walk_src
     and "_prices" not in _a4_walk_src
     and "_PRICE_CURVE_ENDED" in _a4_end_src
     and "_PRICE_CURVE_ENDED" in _a4_serve_src
     and "_ENDED_CURVE_AGE" in _a4_serve_src
     and _nightly._ENDED_CURVE_AGE >= _nightly.timedelta(days=1),
-    "A4 phase 2 must reach UpdateFailed through the fake Tibber's ended curve",
+    "A4 must reach UpdateFailed through an outage longer than the published curve",
+)
+
+
+R.check(
+    "the nightly driver loads no unittest, which would leave out Home Assistant's blocking-call checks",
+    not re.search(r"^\s*(import|from) unittest", _inspect.getsource(_nightly), re.M),
+    "tests/nightly_ha.py must not import unittest: log:blocking_positive_control goes blind",
+)
+
+
+def _nightly_a4_outage(endless: bool = False) -> dict:
+    """``_async_check_a4``'s verdicts over the real price fetch of a real coordinator.
+
+    The fake Tibber's answer is parsed as production parses it, a broken source
+    is a failed pull, and an entity is published while the last update
+    succeeded, as ``CoordinatorEntity.available`` reads it. ``endless`` leaves
+    the bridge up whatever the clock says: the defect a4 exists to catch.
+    """
+    from heatpump_optimizer import price_model as _pm
+
+    hass = FakeHass()
+    hass.async_block_till_done = lambda wait_background_tasks=False: asyncio.sleep(0)
+    real = HeatPumpOptimizerCoordinator(hass, FakeEntry(data={}))
+    if endless:
+        real._known_prices_for = lambda starts: [1.0] * len(starts)
+
+    async def _pull(*args, **kwargs):
+        if _nightly._PRICE_SOURCE_BROKEN:
+            return "fail", _pm.PriceFailure("Tibber API error: 500", "http_status", 500)
+        age = _nightly._ENDED_CURVE_AGE if _nightly._PRICE_CURVE_ENDED else _nightly.timedelta(0)
+        body = _nightly._tibber_body(_nightly.datetime.now().astimezone() - age)
+        return "ok", _pm.prices_from_tibber_payload(json.loads(body), "SEK")
+
+    async def _refresh():
+        try:
+            await real._fetch_tibber_prices()
+            walk.last_update_success = True
+        except coordinator_module.UpdateFailed:
+            walk.last_update_success = False
+
+    walk = _types.SimpleNamespace(last_update_success=True, async_refresh=_refresh)
+    checks = _nightly.Checks()
+    with _hs_mock.patch.object(coordinator_module, "pull_prices", _pull), \
+            _hs_mock.patch.object(coordinator_module, "async_get_clientsession", lambda hass: None), \
+            _hs_mock.patch.object(_nightly, "_a4_issue_raised", lambda hass, key: any(i[1] == key for i in hass.issues)), \
+            _hs_mock.patch.object(_nightly, "_a4_records", lambda hass, entry: [
+                {"entity_id": e, "state": "1" if walk.last_update_success else "unavailable"} for e in ("sensor.a", "button.b")]), \
+            _hs_mock.patch.object(sys, "stdout", _io.StringIO()):
+        asyncio.run(_refresh())
+        asyncio.run(_nightly._async_check_a4(checks, hass, _types.SimpleNamespace(runtime_data=walk, entry_id="e")))
+    return {name: verdict[0] for name, verdict in checks.results.items()}
+
+
+# #4918: a4 went past the bridge on an ended curve, which the fetch refuses since
+# #4489, so the nightly lane alone saw it. Its walk runs here on the real fetch.
+_a4_real, _a4_endless = _nightly_a4_outage(), _nightly_a4_outage(endless=True)
+R.check(
+    "a price outage longer than the last good prices fails the update and takes every entity down; a broken or ended answer before that takes none",
+    _a4_real == dict.fromkeys(_nightly.A4_INSIDE, True),
+    repr(_a4_real),
+)
+R.check(
+    "null control: with a bridge that never ends the same walk is red on the update, the entities and the buttons",
+    {name for name, ok in _a4_endless.items() if not ok}
+    == {"a4:failed", "a4:unavailable", "a4:buttons", "a4:no_stale"},
+    repr(_a4_endless),
 )
 _a4_bridge_before = [
     {"entity_id": "sensor.a", "state": "1"},
@@ -40264,6 +40322,7 @@ def _ruleset_reader_fixture():
             stub.write_text(
                 '#!/bin/bash\ncase "$*" in\n'
                 '  */rules/branches/main) cat "$STUB_DIR/branch.json" ;;\n'
+                '  */rulesets|*/rulesets\\?*) echo \'[{"id": 1}]\' ;;\n'
                 '  */rulesets/*) cat "$STUB_DIR/ruleset.json" ;;\n'
                 '  *) echo "stub gh: unhandled $*" >&2; exit 9 ;;\nesac\n')
             stub.chmod(0o755)
@@ -41333,6 +41392,17 @@ R.check(
     and not hasattr(_mut, "NON_VIOLATION_EXITS"),
     "rc 2 with no failing check reads the same from every driver; a FAIL "
     "line beside it is a kill whatever the status",
+)
+
+# P808: the structure ratchet's rules for a row main never recorded, driven
+# through throwaway repositories. They run here and not in structure.py's own
+# self-check, which must count in a tree that lacks throwaway_git.py.
+_ROW_RULES = _s5_structure.unsettled_row_self_check()
+_ROW_BROKEN = [_name for _name, _ok in _ROW_RULES if not _ok]
+R.check(
+    "the structure ratchet's unsettled-row rules hold in real repositories",
+    bool(_ROW_RULES) and not _ROW_BROKEN,
+    f"{len(_ROW_RULES)} rules driven, {len(_ROW_BROKEN)} broken: {_ROW_BROKEN}",
 )
 
 # The ratchet-finite class (#1583's review). Python's json reads NaN,
