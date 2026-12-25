@@ -2,3 +2,4 @@
 1798235154 CKPT conditions 1, 2, 3 measured and met; replay, features_plan and the fast day run detached snapshot 626ed5f01fa3
 1798235167 INBOX acked through 1
 1798235192 HB waits for done-day
+1798235265 HB waits for done-gsyn
