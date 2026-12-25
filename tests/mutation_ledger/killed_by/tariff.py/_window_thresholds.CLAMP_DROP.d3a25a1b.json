@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/tariff.py:_window_thresholds CLAMP_DROP d3a25a1b",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    today = days[np.minimum(np.arange(n_windows), days.size - 1)] == day_ord",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`today = days[(np.arange(n_windows))] == day_ord`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

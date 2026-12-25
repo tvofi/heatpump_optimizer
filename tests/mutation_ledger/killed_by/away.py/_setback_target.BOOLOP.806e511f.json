@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/away.py:_setback_target BOOLOP 806e511f",
-  "killed_by": "tests/features_actuation.py",
-  "old": "    if state.recovery_active and _planned_end(opt_config, state) is None:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if state.recovery_active or _planned_end(opt_config, state) is None:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=5."
-}

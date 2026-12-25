@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/tariff.py:PeakTracker.threshold_kw CLAMP_DROP eccfe964",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        base = float(self.peaks[min(n, len(self.peaks)) - 1])",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`base = float(self.peaks[(n) - 1])`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
-}

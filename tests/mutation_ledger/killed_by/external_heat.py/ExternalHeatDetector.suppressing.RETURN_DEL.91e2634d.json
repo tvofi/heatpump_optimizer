@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/external_heat.py:ExternalHeatDetector.suppressing RETURN_DEL 91e2634d",
-  "killed_by": "tests/features.py",
-  "old": "        return self.state.active or self.state.fading",
-  "reason": "Recorded by `mutation_table.py --drain`: RETURN_DEL (`pass`) took tests/features.py from rc=0 failed=0 to rc=1 failed=8."
-}

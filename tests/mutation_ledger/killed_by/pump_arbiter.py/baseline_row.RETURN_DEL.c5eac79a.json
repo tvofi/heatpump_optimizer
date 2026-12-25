@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:baseline_row RETURN_DEL c5eac79a",
-  "killed_by": "tests/features_actuation.py",
-  "old": "    return replace(desired(coord, replace(inp, disinfecting=False, action=action), None, now), space_setpoint=None, silent=None)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1. Run with only the leading batch sections of that script."
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/inputs.py:live_price_errors BOOLOP ec987dc4",
-  "killed_by": "tests/config_flow_steps.py",
-  "old": "    new = entity_id != current.get(key) or (reads(merged) and not reads(current))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`new = entity_id != current.get(key) or (reads(merged) or not reads(current))`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=7."
-}

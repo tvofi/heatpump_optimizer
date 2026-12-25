@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/process_plant.py:_tank_port BOOLOP ff9cde02",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    if b.parts[tank][\"kind\"] == \"buffer\" and b.parts[tank][\"presence\"] == BUFFER_ABSENT:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if b.parts[tank][\"kind\"] == \"buffer\" or b.parts[tank][\"presence\"] == BUFFER_ABSENT:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

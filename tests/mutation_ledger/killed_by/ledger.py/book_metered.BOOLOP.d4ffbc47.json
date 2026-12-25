@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/ledger.py:book_metered BOOLOP d4ffbc47",
-  "killed_by": "tests/features_surface.py",
-  "old": "        fee_sek = energy * (price - at_spot) if share and part.spot is not None else bought * part.fee",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`fee_sek = energy * (price - at_spot) if share or part.spot is not None else bought * part.fee`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=3."
-}

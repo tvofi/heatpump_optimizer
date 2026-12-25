@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/assistant.py:build_catalog BOOLOP eb2cbb43",
-  "killed_by": "tests/assistant.py",
-  "old": "    marked_keys = frozenset(row.key for row in rows if getattr(row, \"suggest\", False) and row.key)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`marked_keys = frozenset(row.key for row in rows if getattr(row, \"suggest\", False) or row.key)`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=4."
-}

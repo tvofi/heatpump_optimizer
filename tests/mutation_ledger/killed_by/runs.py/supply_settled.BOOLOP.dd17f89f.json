@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/runs.py:supply_settled BOOLOP dd17f89f",
-  "killed_by": "tests/features_actuation.py",
-  "old": "    return on is True and (age is None or age.total_seconds() >= SUPPLY_SETTLE_S)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return on is True or (age is None or age.total_seconds() >= SUPPLY_SETTLE_S)`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=5."
-}

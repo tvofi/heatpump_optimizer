@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:_settled_groups CMP_BOUND 8d344196",
-  "old": "        open_ua = np.where(water > zones.node(air, slab), ua, 0.0)",
-  "reason": "Equivalent (CMP_BOUND, `>` -> `>=`). The two differ only where a circuit's water stands at exactly its group's temperature. Its draw is `ua * (water - node)`, 0 there, so an open and a shut circuit give the same steady state.",
-  "verdict": "equivalent"
-}
