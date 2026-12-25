@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:duty_cycle_realizable RETURN_DEL 63e6dbbd",
-  "killed_by": "tests/features_inputs.py",
-  "old": "    return declared_modulation(cfg) is True or cap.fully_metered() or cap.can_duty_cycle()",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
-}

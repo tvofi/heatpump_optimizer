@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/issued_forecasts.py:price_spread RETURN_DEL 79e8e155",
-  "killed_by": "tests/debug_collect.py",
-  "old": "    return 0.0 if diff <= eps else float(diff)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=3."
-}
