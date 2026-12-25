@@ -6216,18 +6216,20 @@ def _wh_value(service, data):
 
 
 async def _wh_run(at=None, arm=None, *, minute=15, jumps=None, release=None, unload=False, off=False, case=None,
-                  ticks=0, start=(14, 50), **config):
+                  returns=False, ticks=0, start=(14, 50), **config):
     """One write half from minute 14:50 of step 0, then the minute tick to ``ticks``.
 
     The clock passes the quarter while the device takes the cycle's ``at``-th call, or while the ``arm``-th
-    restore is saved; ``jumps`` maps a call to the minute it lasts to, the tick running beside it. Returns
+    restore is saved; ``jumps`` maps a call to the minute it lasts to, the tick running beside it. ``returns``
+    plans step 0's values again from step 2, the pump off in step 1. Returns
     ([minute, output, value] per send, the sends of the cycle, the outputs sent after the release).
     """
     hass = _r11ar_hass()
     c = _r11ar_coord(hass, FakeEntry(data={**_r11ar_config(), **config}, entry_id=f"wh_{next(_R11AR_IDS)}"))
     c._mode, held = _PA_AUTO, _ca_pa.state_for(c)
-    on = [True] + [not off] * 3
-    plan = _wh_replace(_r11ar_plan("ssss"), displace_schedule=_WH_D, valve_target_schedule=_WH_V,
+    on = [True, not (off or returns)] + [not off] * 2
+    d, v = (s[:2] + s[:1] * 2 if returns else s for s in (_WH_D, _WH_V))
+    plan = _wh_replace(_r11ar_plan("ssss"), displace_schedule=d, valve_target_schedule=v,
                        heat_pump_on_schedule=on, power_schedule=[1.5 if o else 0.0 for o in on])
     c._freq_map.recommend = lambda *_a, **_k: _WH_F.get((c._current_action or {}).get("displace_value"), 40.0)
     sent, after, down, n, inner, real_arm = [], [], [], Counter(), hass.services.async_call, _wh_or.async_arm
@@ -6362,6 +6364,44 @@ R.check("D16-s2-01: ... and over the 32 pairs the wrong output-minutes fall belo
         sum(now for now, _was in _wh_two.values()) < 1516 == sum(was for _now, was in _wh_two.values()),
         str(sum(now for now, _was in _wh_two.values())))
 
+_WH_ALL = {**_wh_want(0), "switch.hp": 1.0}
+
+
+def _wh_back(call, **setup):
+    """Outputs not on step 0's value at the end of step 2, which plans it again, where ``call`` of the run lasts to minute 30."""
+    stood = {k: v for _m, k, v in _as(_wh_run, returns=True, jumps={call: 30}, ticks=45, **setup)[0]}
+    return {k: stood[k] for k, v in _WH_ALL.items() if k in stood and stood[k] != v}
+
+
+_WH_ARMS = {"both topics": {}, "set topic": {"ecl110_command_topic": ""}, "JSON topic": {"ecl110_displace_set_topic": ""},
+            "topics, no entity": {"heat_curve_displace_entity": None}}
+_wh_backs = {(name, i): _wh_back(i, **setup) for name, setup in _WH_ARMS.items()
+             for i in (99, *range(10, 13 if setup else 21))}
+R.check("a value that returns: a call that lasts through the step between leaves no output on that step's value, whichever "
+        "of the tick's calls it is and whichever arms are configured; null: no slow call",
+        not any(_wh_backs.values()), str({k: v for k, v in _wh_backs.items() if v}))
+
+
+async def _wh_refused(landed):
+    """Displaces 2, 9, 2, 2 at boundaries where the 9 reaches the first topic only, or both: what the first topic took."""
+    hass = FakeHass({})
+    c, real = _rb_coord(ecl110_displace_set_topic="ecl/set", ecl110_command_topic="ecl/cmd"), hass.services.async_call
+
+    async def _call(domain, service, data=None, **kw):
+        if data["topic"] == "ecl/cmd" and '"displace": 9' in data["payload"] and not landed:
+            raise RuntimeError("broker")
+        return await real(domain, service, data, **kw)
+    c.hass, hass.services.async_call = hass, _call
+    for value in (2.0, 9.0, 2.0, 2.0):
+        await c.async_publish_ecl110_command(value, True, boundary=True)
+    return [d["payload"] for _d, _s, d in hass.services.calls if d["topic"] == "ecl/set"]
+
+
+R.check("a displace one topic refused is not in force on the other: the value before it is sent again when it returns, "
+        "and once; null: the same where both took it",
+        [_as(_wh_refused, landed) for landed in (False, True)] == [["2", "9", "2"]] * 2,
+        str([_as(_wh_refused, landed) for landed in (False, True)]))
+
 _wh_rel = {(i, at): _as(_wh_run, at, release=i)[2] for i in range(1, 11) for at in (i, None)}
 R.check("a release in any call, at a boundary or not, is followed by no send of the tail",
         not any(set(v) & {*_WH_TAIL, "switch.vvc"} for v in _wh_rel.values()), str(_wh_rel))
@@ -6409,23 +6449,40 @@ R.check("a publish outside the tail (a mode change, the peak guard) asks no step
         _as(_wh_answers)[1] == 2, str(_as(_wh_answers)))
 
 
+async def _wh_held():
+    data = {**_r11ar_config(), "compressor_freq_entity": None}  # with one the plan writes the power itself
+    c = _r11ar_coord(_r11ar_hass(), FakeEntry(data=data, entry_id=f"wh_{next(_R11AR_IDS)}"))
+    c._mode, c._optimization_result = _PA_AUTO, _r11ar_plan("ssss")
+    _ca_dt.freeze(_R11AR_T0)
+    c._last_optimization = _ca_dt.now()
+    before = _ca_pa.flow_command(c)
+    c._cut_action()
+    await c._actuate_plan()
+    sent = [d["value"] for _d, _s, d in c.hass.services.calls if _r11ar_key(d) == "number.water_set"]
+    return before, sent, getattr(_ca_pa.flow_command(c), "written_c", None)
+
+
+R.check("the held flow set-point is the one the cycle sent; null: before a write there is none",
+        (lambda before, sent, held: before is None and sent == [held])(*_as(_wh_held)), str(_as(_wh_held)))
+
+
 async def _wh_ahead(ends):
     """The persistent arm: the step ends while its record, written ahead, is saved, or does not."""
-    hass, running = _r11ar_hass(), [True]
+    hass, running, stored = _r11ar_hass(), [True], []
     entry = FakeEntry(data={**_r11ar_config(), "heat_curve_target_kind": "persistent"}, entry_id=f"wh_{next(_R11AR_IDS)}")
     real = _wh_or.async_save_state
 
     async def _save(*args):
         running[0] = not ends
         await real(*args)
+        stored[:] = sorted(_wh_or.consumer_state(entry, _wh_hc.CONSUMER))
     with _lc_mock.patch.object(_wh_or, "async_save_state", _save):
         out = await _wh_hc.write_persistent(hass, entry, EntryConfig.from_mapping(entry.data), 2, lambda: running[0])
-    state = _wh_or.consumer_state(entry, _wh_hc.CONSUMER)
-    return out, len(hass.services.calls), sorted(set(state) - {"day", "misses", "previous", "written_at"}), _wh_hc.state_for(entry).send_failed
+    return out, len(hass.services.calls), sorted(set(stored) - {"day", "misses", "previous", "written_at"}), _wh_hc.state_for(entry).send_failed
 
 
-R.check("a persistent curve write whose step ends while its record is saved sends nothing, keeps the record before it "
-        "and stays owed; null: with the step running it is sent and recorded",
+R.check("a persistent curve write whose step ends while its record is saved sends nothing, stores the record before it "
+        "again and stays owed; null: with the step running it is sent and recorded",
         (_as(_wh_ahead, True), _as(_wh_ahead, False))
         == ((False, 0, ["entity_id"], True), (True, 1, ["count", "entity_id", "written"], False)),
         f"{_as(_wh_ahead, True)} {_as(_wh_ahead, False)}")
@@ -6433,7 +6490,10 @@ R.check("a persistent curve write whose step ends while its record is saved send
 
 async def _wh_raised(prior):
     """The record after a call that never reached the entity, and how often it was saved."""
-    entry, state, saves = FakeEntry(data={}, entry_id=f"wh_{next(_R11AR_IDS)}"), {**prior, "misses": 7}, []
+    hass, saves = _r11ar_hass(), []
+    entry = FakeEntry(data={**_r11ar_config(), "heat_curve_target_kind": "persistent"}, entry_id=f"wh_{next(_R11AR_IDS)}")
+    state = await _wh_or.async_consumer_state(hass, entry, _wh_hc.CONSUMER)
+    state.update(prior, entity_id="number.offset")
 
     async def _save(*_a):
         saves.append(state["misses"])
@@ -6441,11 +6501,11 @@ async def _wh_raised(prior):
     async def _send(*_a):
         return False
     with _lc_mock.patch.object(_wh_or, "async_save_state", _save), _lc_mock.patch.object(_wh_hc, "_send", _send):
-        return await _wh_hc._send_recorded(None, entry, "number.x", 2.0, state, prior, lambda: True), saves
+        return await _wh_hc.write_persistent(hass, entry, EntryConfig.from_mapping(entry.data), 2), saves
 
 
 R.check("a persistent write that never reached the entity is no miss: the count before it is saved again",
-        [_as(_wh_raised, prior) for prior in ({"misses": 1}, {})] == [(False, [7, 1]), (False, [7, 0])],
+        [_as(_wh_raised, prior) for prior in ({"misses": 1}, {})] == [(False, [0, 1]), (False, [0, 0])],
         str([_as(_wh_raised, prior) for prior in ({"misses": 1}, {})]))
 
 

@@ -6805,11 +6805,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             reason, heat_pump_on, displace_int, self._current_action
         )
 
+        self._ecl110_last_payload = {}  # one held back or failed, or sent in part, leaves no displace known in force: owed
         if await heat_curve.publish(
             self.hass, self.entry, getattr(self, "_ctx", self)._config, displace_int, legacy_payload,
             mode_off=self._mode == MODE_OFF, released=self._entry_released, still=still,
         ):
-            # One held back or failed by an arm stays owed, and is not the displace in force.
             self._ecl110_last_payload = legacy_payload
             self._ecl110_current_displace = float(displace_int)
 

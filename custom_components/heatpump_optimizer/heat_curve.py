@@ -662,25 +662,26 @@ async def _write_persistent_target(
         prior = dict(state)
         _record_write(state, target, now, reading)
         state["misses"] = int(retry)
-        return await _send_recorded(hass, entry, entity_id, target, state, prior, still)
+        if not await _saved_ahead(hass, entry, state, prior, still):
+            return False
+        if await _send(hass, entry, entity_id, target):
+            return True
+        state["misses"] = prior.get("misses", 0)  # raised call never reached entity: no miss, dwell/count kept
+        await off_restore.async_save_state(hass, entry)
+        return False
 
 
-async def _send_recorded(
-    hass: Any, entry: Any, entity_id: str, target: float, state: dict[str, Any], prior: dict[str, Any],
-    still: Callable[[], bool],
+async def _saved_ahead(
+    hass: Any, entry: Any, state: dict[str, Any], prior: dict[str, Any], still: Callable[[], bool]
 ) -> bool:
-    """Save the record written ahead, then send; True when sent. ``prior`` is the record before this write."""
+    """Save the record written ahead of its send; False, with ``prior`` put back, once the step ended meanwhile."""
     await off_restore.async_save_state(hass, entry)
-    if not still():  # the step ended while the record was saved: nothing is sent, so nothing is recorded
+    if not (running := still()):
         state.clear()
         state.update(prior)
         state_for(entry).send_failed = True
-    elif await _send(hass, entry, entity_id, target):
-        return True
-    else:
-        state["misses"] = int(prior.get("misses") or 0)  # raised call never reached entity: no miss, dwell/count kept
-    await off_restore.async_save_state(hass, entry)
-    return False
+        await off_restore.async_save_state(hass, entry)
+    return running
 
 
 def diagnostics(entry: Any, config: Any) -> dict[str, Any]:
