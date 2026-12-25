@@ -10,3 +10,5 @@
 1798181723 CKPT half 1/2 status check in progress snapshot dd96548dda34
 1798181794 CKPT heartbeat: half 1/2 still running, checking process liveness snapshot dde02db94d0e
 1798182139 CKPT half 1/2 finished; reading result before publishing snapshot 24f4a6f7e2c2
+1798182233 HB alive
+1798182233 CKPT heartbeat: half 1/2 still running (chain pid alive, part 1/4 workers); done-h1 not yet written snapshot f852133fa458
