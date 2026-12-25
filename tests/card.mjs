@@ -5000,41 +5000,6 @@ const restartStates = (patch = {}) => {
   check("without price tiles the degree row is offered as enable-to-see, not drawn",
     !/data-act="try_degree"/.test(ntHtml) && /Price of a degree/.test(ntHtml));
 
-  // A computer too slow to refresh a degree tile says so (`waiting`), and
-  // without that key the rows above stay as they are.
-  const slowStates = (down, up) => {
-    const s = inboxStates();
-    s[`${PFX}_optimization_score`].attributes.price_tiles = { target_minus_1: down, target_plus_1: up };
-    return s;
-  };
-  const slowRow = (h) => h.split('class="fact-inbox-row').find((r) => /Price of a degree|a degree cooler/.test(r)) || "";
-  const figure = (target, delta, computed_at) =>
-    ({ overrides: { target_temp: target }, monthly_cost_delta: delta, horizon_days: 30, computed_at });
-  const slow = { waiting: "slow_computer" };
-  for (const [name, down, up] of [["both tiles", slow, slow],
-    ["only the warmer tile", figure(20, -90, "2026-03-01T03:00:00+00:00"), slow],
-    ["only the cooler tile", slow, figure(22, 95, "2026-03-01T03:00:00+00:00")]]) {
-    const h = mkInbox(slowStates(down, up)).html();
-    const row = slowRow(h);
-    check(`degree row, ${name} waiting with no pair of figures: a waiting row, not an opt-in`,
-      /^ fact-waiting"/.test(row) && /Price of a degree<span class="fact-sub">This computer is too slow to work this out between two plans\./.test(row)
-      && !/open_options|try_degree|Still learning/.test(row)
-      && !/Configure → Savings, grid &amp; solar → Savings vs comfort/.test(h), row);
-  }
-  const older = "2026-03-01T03:00:00+00:00", newer = "2026-03-02T09:00:00+00:00";
-  const since = `Last worked out ${fn("fmtExpiry")(new Date(older))}: this computer is too slow to refresh it.`;
-  const kept = slowRow(mkInbox(slowStates(figure(20, -90, newer), { ...figure(22, 95, older), ...slow })).html());
-  check("degree row, a waiting tile with figures: the figures stay and the older date is named",
-    /≈ 90 SEK\/month/.test(kept) && /data-act="try_degree"/.test(kept)
-    && kept.includes(`(a 30-day average). ${since}</span>`), kept);
-  const keptOff = slowRow(mkInbox(slowStates({ ...figure(20, -60, older), ...slow }, figure(22, -3, newer))).html())
-    || mkInbox(slowStates({ ...figure(20, -60, older), ...slow }, figure(22, -3, newer))).html();
-  check("degree row, an unsettled pair waiting: the unsettled sentence gets the date too",
-    keptOff.includes(`the order heating does. ${since}</span>`), keptOff.slice(0, 600));
-  const plain = mkInbox(slowStates(figure(20, -90, older), figure(22, 95, newer))).html();
-  check("degree row without `waiting`: the computed_at changes nothing in the render",
-    plain === mkInbox(tileStates(-90, 95)).html() && !/too slow/.test(plain));
-
   // Survivors of round 1: the boundaries of each row.
   const gz = inboxStates();
   gz[`${PFX}_sensor_gap_advisor`].state = "0";

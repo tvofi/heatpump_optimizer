@@ -380,8 +380,6 @@ class PriceTile(TypedDict, total=False):
     horizon_days: int
     min_room_temperature: float | None
     computed_at: str
-    #: ``slow_computer``: its job does not fit before the next cycle here.
-    waiting: str
 
 
 class FreqMapBucket(TypedDict):

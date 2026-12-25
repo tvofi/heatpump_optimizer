@@ -2673,7 +2673,6 @@ from heatpump_optimizer import (  # noqa: E402
     open_meteo as _kt_om,
     plan_slots as _kt_slots,
     price_tiles as _kt_tiles,
-    solve_gate as _kt_gate,
     pump_arbiter as _kt_arb,
     slab_seed as _kt_slab,
     supply_hold as _kt_sup,
@@ -2738,7 +2737,7 @@ _kt_rot = _kt_tiles.Rotation(
     steady_taken=datetime(2026, 3, 29, 0, 0, tzinfo=timezone.utc).astimezone(STHLM),
 )
 _kt_t_in = _kt_drift.utc_shift(_kt_rot.steady_taken, timedelta(hours=_kt_tiles.STEADY_REFRESH_HOURS - 0.5))
-_kt_t_got = _kt_tiles.take(_kt_rot, [("cap", {"power_cap_kw": 3.0})], _kt_t_in, _kt_gate.SolveGate())
+_kt_t_got = _kt_tiles.take(_kt_rot, [("cap", {"power_cap_kw": 3.0})], _kt_t_in)
 R.check(
     "price_tiles.take: steady tile clock uses true elapsed time across spring DST",
     _kt_t_got is None,

@@ -8907,16 +8907,16 @@ def _r12_kernel_time_pins() -> dict[str, bool]:
     )
 
     # price_tiles.py: take bounds (0.0 <= elapsed < STEADY_REFRESH_HOURS * 3600)
-    specs, gate_of = [("cap", {"power_cap_kw": 3.0})], tiles_mod.solve_gate.SolveGate
+    specs = [("cap", {"power_cap_kw": 3.0})]
     tiles_ok = (
-        tiles_mod.take(tiles_mod.Rotation(cursor=0, steady_taken=t0), specs, t0, gate_of()) is None
+        tiles_mod.take(tiles_mod.Rotation(cursor=0, steady_taken=t0), specs, t0) is None
         and tiles_mod.take(
             tiles_mod.Rotation(cursor=0, steady_taken=t0), specs,
-            drift_mod.utc_shift(t0, timedelta(hours=tiles_mod.STEADY_REFRESH_HOURS)), gate_of(),
+            drift_mod.utc_shift(t0, timedelta(hours=tiles_mod.STEADY_REFRESH_HOURS)),
         ) is not None
         and tiles_mod.take(
             tiles_mod.Rotation(cursor=0, steady_taken=t0), specs,
-            drift_mod.utc_shift(t0, timedelta(seconds=-1)), gate_of(),
+            drift_mod.utc_shift(t0, timedelta(seconds=-1)),
         ) is not None
     )
 

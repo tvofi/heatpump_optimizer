@@ -150,7 +150,7 @@ def check_profile_filter() -> None:
         _C["calls"], _C["in_solve"] = saved_calls, saved_in_solve
 
 
-def _inline_run(fn, a, _cancelled=None, _answer_by=None):
+def _inline_run(fn, a, _cancelled=None):
     """Run the worker call inline. In the memory pass the solves recorded by
     the counting pass are replayed instead: tracemalloc slows a solve ~13x
     and the retained bytes concern the coordinator, not the solver. Bytes a

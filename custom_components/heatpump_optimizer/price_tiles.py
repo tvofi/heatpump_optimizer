@@ -63,17 +63,15 @@ so the coordinator class does not hold state it never computes with.
 from __future__ import annotations
 
 import math
-from collections.abc import Callable, Iterable, Mapping
-from dataclasses import dataclass, field, replace
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass, replace
 from datetime import date, datetime, timedelta
 from typing import Any, TypedDict, cast
 from weakref import WeakKeyDictionary
 
-from . import solve_gate
 from .const import finite_float
 from .drift import stored_instant, utc_elapsed_seconds
 from .payload import PriceTile
-from .whatif import STEADY_SOLVES
 from .zone_solver import schedule_targets
 
 #: The owner's horizon (#2257 item 6): "a 30-day rolling average".
@@ -122,10 +120,6 @@ class Rotation:
     cursor: int = 0
     #: When the steady tile last took its turn, or first came up for one.
     steady_taken: datetime | None = None
-    #: The day each tile last started behind a slow main solve.
-    started: dict[str, date] = field(default_factory=dict)
-    #: The tiles whose job does not fit before the next cycle on this computer.
-    waiting: set[str] = field(default_factory=set)
 
 
 _ROTATIONS: WeakKeyDictionary[Any, Rotation] = WeakKeyDictionary()
@@ -137,35 +131,6 @@ def rotation(owner: Any) -> Rotation:
 
 
 def take(
-    turn: Rotation, specs: list[tuple[str, dict[str, float]]], now: datetime, gate: solve_gate.SolveGate,
-) -> tuple[str, dict[str, float], solve_gate.Room] | None:
-    """The tile to refresh behind this main solve and the room its job has, or None.
-
-    A quick main solve leaves every tile room, and the rotation gives the next (:func:`_next_quick`).
-    Behind a slow one a tile starts at most once a day, and one whose job does not fit keeps its turn, is
-    published as waiting, and lets the next one try.
-    """
-    if (room := solve_gate.background_room(gate, 1)) is not None and room.seconds is None:
-        turn.waiting.clear()
-        spec = _next_quick(turn, specs, now) if solve_gate.admit_background(gate) is not None else None
-        return None if spec is None else (*spec, room)
-    if gate.background_taken:
-        return None
-    for index in range(turn.cursor, turn.cursor + len(specs)):
-        name, overrides = specs[index % len(specs)]
-        if turn.started.get(name) == now.date():
-            continue
-        room = solve_gate.admit_background(gate, STEADY_SOLVES if "power_cap_kw" in overrides else 1)
-        if room is None:
-            turn.waiting.add(name)
-            continue
-        turn.cursor, turn.started[name] = index + 1, now.date()
-        turn.waiting.discard(name)
-        return name, overrides, room
-    return None
-
-
-def _next_quick(
     turn: Rotation, specs: list[tuple[str, dict[str, float]]], now: datetime,
 ) -> tuple[str, dict[str, float]] | None:
     """The rotation's next spec, or None on the turn of a steady tile still
@@ -331,11 +296,9 @@ def record(
     }
 
 
-def published(tiles: Mapping[str, Mapping[str, Any]], today: date, waiting: Iterable[str] = ()) -> dict[str, PriceTile]:
+def published(tiles: Mapping[str, Mapping[str, Any]], today: date) -> dict[str, PriceTile]:
     """Each tile as the sensor publishes it: the horizon mean as its monthly
-    figure, how many days that mean covers, and no per-day book. A tile among
-    the ``waiting`` says that this computer is too slow for its job, beside its
-    last figure or, where it has none, alone."""
+    figure, how many days that mean covers, and no per-day book."""
     out: dict[str, PriceTile] = {}
     for name, tile in tiles.items():
         days = _within(list(tile.get("days") or []), today)
@@ -344,8 +307,6 @@ def published(tiles: Mapping[str, Mapping[str, Any]], today: date, waiting: Iter
         mean = sum(d["sum"] / d["count"] for d in days) / len(days)
         view = {k: v for k, v in tile.items() if k != "days"}
         out[name] = cast(PriceTile, {**view, "monthly_cost_delta": round(mean, 2), "horizon_days": len(days)})
-    for name in waiting:
-        out[name] = {**out.get(name, {}), "waiting": "slow_computer"}
     return out
 
 

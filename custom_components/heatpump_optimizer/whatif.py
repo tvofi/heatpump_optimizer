@@ -235,10 +235,6 @@ def job_key(job: tuple[Any, Any]) -> bytes | None:
     return hashlib.sha256(blob).digest()
 
 
-#: Solves behind a steady figure: the what-if itself and the held pair (:func:`steady_pair`).
-STEADY_SOLVES = 3
-
-
 async def steady_pair(
     held: WhatIfState, anchor: Any, make_job: Callable[[Mapping[str, Any]], tuple[Any, Any]],
     solve: Callable[[tuple[Any, Any]], Awaitable[Any]], overrides: Mapping[str, Any],

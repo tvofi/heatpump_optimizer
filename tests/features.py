@@ -33012,7 +33012,7 @@ async def _st_tiles():
                                      price_tiles.book(coord)["power_cap_75"]["computed_at"] != stamp)
         # A turn stamped ahead of the reading clock, on a rotation of its own.
         turn, cap = price_tiles.Rotation(), [("power_cap_75", {"power_cap_kw": 1.0})]
-        out["clock_behind"] = [price_tiles.take(turn, cap, start + age, solve_gate.SolveGate()) is not None for age in (
+        out["clock_behind"] = [price_tiles.take(turn, cap, start + age) is not None for age in (
             timedelta(0), -timedelta(seconds=1), timedelta(0))]
     return out
 
@@ -102685,7 +102685,7 @@ _sg_bg.append(solve_gate.admit_background(_sg_b))
 R.check(
     "D9-s1-02: one background what-if per main solve -- the second is denied, and the next "
     "solve opens a fresh budget",
-    [room is not None for room in _sg_bg] == [True, False, True],
+    _sg_bg == [True, False, True],
     f"admissions {_sg_bg}",
 )
 

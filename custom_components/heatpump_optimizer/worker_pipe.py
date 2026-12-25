@@ -94,15 +94,6 @@ def broken(
     return ProcessWorkerUnavailable(f"process worker exited rc={code}: {error}")
 
 
-def time_left(answer_by: float, most_s: float) -> float:
-    """How long a job may take that must have answered at ``answer_by`` on the monotonic clock, at most ``most_s``.
-    Asked once the worker is this job's: what it waited for the worker is gone. None left raises, and nothing is sent."""
-    left_s = min(answer_by - time.monotonic(), most_s)
-    if left_s <= 0.0:
-        raise ProcessWorkerTimeout("the job's time was over before the process worker was free")
-    return left_s
-
-
 def reply_ready(stream: Any, timeout_s: float) -> bool:
     """Whether ``stream`` turns readable within ``timeout_s``.
 

@@ -10766,7 +10766,7 @@ async def _wm_floors(state, more={}):
         handed.append(inputs)
         raise RuntimeError("the inputs are the measurement")
     with _wm_mock.patch.object(_mt_coord, "_await_optimize", _keep), \
-            _wm_mock.patch.object(_wm_gate, "admit_background", lambda _gate, _solves=1: _wm_gate.Room()):
+            _wm_mock.patch.object(_wm_gate, "admit_background", lambda _gate: True):
         for ask in ({"power_cap_kw": 9.0}, {"target_temp": 18.0}):
             await c.async_simulate(ask, limited=False)
         for turn in range(3):
@@ -13244,7 +13244,7 @@ R.check(
 
 R.section("A solve's budget: what it drops, what it never drops, and the houses no shortened plan enters")
 import plant_cells as _wk_cells  # noqa: E402
-from heatpump_optimizer import solve_gate as _wk_gate, work as _wk  # noqa: E402
+from heatpump_optimizer import work as _wk  # noqa: E402
 
 _WK_HOUSE = {"topology_layout": "no_valve", "dhw_enabled": True, "dhw_tank_volume": 200.0, "dhw_temp_entity": "sensor.tank",
              "dhw_windows": "06:00-08:30, 17:00-22:00"}
@@ -13307,7 +13307,6 @@ for _wk_arm in _wk_m.affordable("arms", ("a", "b", "c")):
     _wk_ran.append(_wk_arm)
     _wk_m.charge(300.0 if _wk_arm == "a" else 0.0)
 _wk_edge = _wk.Work(100.0)
-_wk_held = _wk.Work(100.0)
 R.check(
     "an optional stage starts only where what is left covers its like, the edge included; the first repair round asks a fifth of the budget",
     _wk_ran == ["a"] and _wk_m.dropped == {"arms": 1} and _wk_edge.affords("x", 100.0) and not _wk_edge.affords("x", 100.1)
@@ -13316,15 +13315,6 @@ R.check(
     and [(m.as_arm(lambda: m.charge(60.0)), m.affords_repair(False), m.affords_repair(True))[1:] for m in (_wk.Work(100.0),)] == [(False, True)],
     f"{_wk_ran} {_wk_m.dropped}",
 )
-with _wk_held.serving():
-    _wk_served = _wk.Work(1.0).cap(96), _wk_held.cap(96)
-R.check(
-    "what must follow is held back from the arms before it and given back after, and a run that serves hot water keeps 40 evaluations",
-    _wk_held.holding_back(0.5, lambda: _wk_held.unspent) == 50.0 and _wk_held.unspent == 100.0 and _wk_served == (2, 40) and _wk_held.cap(96) == 2
-    and _wk_plain.holding_back(0.5, lambda: _wk_plain.unspent) == float("inf"),
-    f"{_wk_served} {_wk_held.unspent}",
-)
-
 # The hot-water side is charged too: a walked step a quarter of a unit, a linear program one unit a step.
 from heatpump_optimizer import dhw_planner as _wk_dp  # noqa: E402
 _wk_programs, _wk_linprog, _wk_charge, _wk_charges = [], _wk_dp.linprog, _wk.Work.charge, []
@@ -13350,7 +13340,7 @@ R.check("the tank's walks, its linear programs and its priced charge program are
         and _wk_charges.count(_wk.PROGRAM_STEP_UNITS) >= 96, f"{_wk_one} {len(_wk_programs)} {_wk_charges.count(96)}")
 
 # The stages that ask the meter, each at its own seam.
-from heatpump_optimizer import dhw_charges as _wk_dc, optimizer as _wk_om  # noqa: E402
+from heatpump_optimizer import dhw_charges as _wk_dc  # noqa: E402
 
 
 def _wk_rounds(budget, spent):
@@ -13368,13 +13358,8 @@ _wk_repairs = [_wk_rounds(None, 40.0), _wk_rounds(100.0, 40.0), _wk_rounds(100.0
 R.check("a cap repair starts a round only where the budget covers it, and every round without one",
         _wk_repairs == [(3, {}), (1, {"repair": 1}), (0, {"repair": 1})], f"{_wk_repairs}")
 
-_wk_seen, _wk_kept_fns = [], (_wk_om._lowest_arm, _wk_om._served_arm, _wk_om._arm_state, _wk_dc.commit_charges, _wk_dc.hold_to_the_hour)
+_wk_kept_fns = (_wk_dc.commit_charges, _wk_dc.hold_to_the_hour)
 try:
-    _wk_om._arm_state, _wk_om._served_arm = lambda _opt, state=None: (), lambda _o, _t, _e, lowest, served=False: lowest
-    _wk_om._lowest_arm = lambda _o, _t, _b: _wk_seen.append(_wk.current().unspent)
-    for _wk_combi in (True, False):
-        _wk.begin(100.0)
-        _wk_om._shipped_arm(SimpleNamespace(model=SimpleNamespace(params=SimpleNamespace(combi_tank_active=_wk_combi))), None, False, None)
     _wk_dc.commit_charges = lambda _planner, plan, *_a: plan
     _wk_dc.hold_to_the_hour = lambda _p, _w, _n, _c, lowest, least, _may, _clamp: (lowest, least)
     _wk_ship = []
@@ -13384,9 +13369,7 @@ try:
         _wk_ship.append(_wk_dc.ship_charges(_wk_pl, "plan", (SimpleNamespace(p_dhw_max=4.0, min_run_power=0.6), 50.0, None),
                                             (np.zeros(2), np.zeros(2)), None, None, None))
 finally:
-    (_wk_om._lowest_arm, _wk_om._served_arm, _wk_om._arm_state, _wk_dc.commit_charges, _wk_dc.hold_to_the_hour) = _wk_kept_fns
-    _wk.begin(None)
-R.check("a combi store's service keeps half the budget from the arms before it, any other house's arms have it all", _wk_seen == [50.0, 100.0], f"{_wk_seen}")
+    _wk_dc.commit_charges, _wk_dc.hold_to_the_hour = _wk_kept_fns
 R.check("the hour is held at the planner's lowest level, at the pump's floor where runs are planned, and not on a combi store",
         _wk_ship == ["plan", (0.6, 0.15), (1.0, 1.0)], f"{_wk_ship}")
 
@@ -13517,119 +13500,6 @@ R.check(
     and _wk.after_solve(_wk.Pace(1.0, 1.0, 3, 1, 9), None, 600.0, 10.0) == _wk.Pace(600.0, 60.0)
     and _wk.after_solve(_wk.Pace(1.0, 1.0, 3, 1, 9), 18750.0, 600.0, 10.0) == _wk.Pace(1.0, 60.0, 3, 0, 10),
     f"{_wk_waits}",
-)
-
-R.section("The background's room behind a slow solve, and the tiles that wait")
-from heatpump_optimizer import price_tiles as _wk_tiles  # noqa: E402
-
-
-def _wk_gate_of(pace, left_s=1274.0, taken=False):
-    """A gate behind a finished main solve, its next cycle ``left_s`` away."""
-    _wk_gate._GATES.clear()
-    owner = _WkOwner()
-    gate = _wk_gate.gate_for(owner)
-    gate.pace, gate.due, gate.background_taken = pace, _wk_time.monotonic() + left_s, taken
-    return owner, gate
-
-
-class _WkOwner:
-    entry = None
-
-
-import time as _wk_time  # noqa: E402
-
-_WK_P = _wk.Pace
-_wk_quick, _wk_slow = _WK_P(need=150000.0, speed=150000.0 / 59.0), _WK_P(need=150000.0, speed=150000.0 / 526.0)
-_wk_rooms = {}
-for _wk_name, _wk_pace, _wk_solves, _wk_left in (
-        ("no solve yet", _WK_P(), 3, 5.0), ("59 s", _wk_quick, 3, 5.0), ("61 s", _WK_P(150000.0, 150000.0 / 61.0), 3, 100.0),
-        ("526 s, a degree", _wk_slow, 1, 1274.0), ("526 s, a pair", _wk_slow, 3, 1274.0), ("526 s, no time", _wk_slow, 1, 500.0),
-        ("too little for a pair", _wk_slow, 3, 150.0), ("never finished", _WK_P(0.0, 30.0, 1, 0, 3), 1, 1274.0)):
-    _wk_owner, _wk_g = _wk_gate_of(_wk_pace, _wk_left)
-    _wk_rooms[_wk_name] = _wk_gate.background_room(_wk_g, _wk_solves)
-_wk_pair = _wk_rooms["526 s, a pair"]
-R.check(
-    "under a minute the background is as free as ever; behind a 526 s solve a degree tile runs whole, a steady pair's three solves run "
-    "each on the same budget of a third of four fifths of the time left, and what does not fit does not start",
-    _wk_rooms["no solve yet"] == _wk_rooms["59 s"] == _wk_gate.Room(None, None)
-    and _wk_rooms["526 s, a degree"].budget is None and 1270 < _wk_rooms["526 s, a degree"].seconds <= 1274
-    and abs(_wk_pair.budget * 526.0 / 150000.0 - 0.8 * 1274.0 / 3) < 1.0 and _wk_pair.seconds is not None
-    and _wk_rooms["61 s"].budget is not None and [_wk_rooms[k] for k in ("526 s, no time", "too little for a pair", "never finished")] == [None] * 3,
-    f"{_wk_rooms}",
-)
-_wk_owner, _wk_g = _wk_gate_of(_wk_slow)
-_wk_other = _WkOwner()
-_wk_gate.gate_for(_wk_other).due = _wk_time.monotonic() + 100.0
-R.check(
-    "the job is sized to the nearest due cycle of every entry, and one background job is taken a solve, a refused one costing nothing",
-    _wk_gate.background_room(_wk_g, 1) is None and _wk_gate.admit_background(_wk_g, 1) is None and not _wk_g.background_taken
-    and _wk_gate.admit_background(_wk_g, 2) is None and _wk_gate.gate_for(_wk_other) is not _wk_g,
-    f"{_wk_g}",
-)
-_wk_idle = []
-for _wk_due, _wk_solving in ((-100.0, False), (-100.0, True), (2000.0, False)):
-    _wk_owner, _wk_g = _wk_gate_of(_wk_slow)
-    _wk_gate.gate_for(_wk_other).due, _wk_gate.gate_for(_wk_other).solving = _wk_time.monotonic() + _wk_due, _wk_solving
-    _wk_g.solving = True
-    _wk_idle.append(_wk_gate.background_room(_wk_g, 1) is not None)
-R.check("an entry that solves no more holds up nobody's background, nor one due later; one that is waiting for the worker does",
-        _wk_idle == [True, False, True], f"{_wk_idle}")
-with _wk_gate.answering_within(_wk_gate.Room(20000.0, 100.0)):
-    _wk_inside = (_wk_gate.background_budget(), _wk_gate.answer_by() - _wk_time.monotonic())
-_wk_after = (_wk_gate.background_budget(), _wk_gate.answer_by())
-with _wk_gate.answering_within(_wk_gate.Room()):
-    _wk_free = (_wk_gate.background_budget(), _wk_gate.answer_by())
-R.check(
-    "a background job's solves share its budget and its seconds; any other job has neither",
-    _wk_inside[0] == 20000.0 and 99.0 < _wk_inside[1] <= 100.0 and _wk_free == (None, np.inf)
-    and _wk_after == (None, np.inf),
-    f"{_wk_inside} {_wk_free}",
-)
-
-_wk_owner, _wk_g = _wk_gate_of(_wk_slow)
-_wk_twice = [_wk_gate.admit_background(_wk_g, n) for n in (1, 1, 3)]
-R.check("behind one slow solve one job starts, and the next waits for the next solve",
-        _wk_twice[0] is not None and _wk_twice[1:] == [None, None], f"{_wk_twice}")
-
-_WK_SPECS = [("target_minus_1", {"target_temp": 20.0}), ("target_plus_1", {"target_temp": 22.0}), ("power_cap_75", {"power_cap_kw": 3.0})]
-_WK_NOW = datetime(2026, 1, 15, 8, tzinfo=UTC)
-
-
-def _wk_turns(pace, left_s, count, now=_WK_NOW, turn=None, taken=False):
-    turn, names = turn or _wk_tiles.Rotation(), []
-    for _ in range(count):
-        _wk_kept, gate = _wk_gate_of(pace, left_s, taken)
-        got = _wk_tiles.take(turn, _WK_SPECS, now, gate)
-        names.append(None if got is None else got[0])
-    return turn, names
-
-
-_wk_turn, _wk_names = _wk_turns(_wk_slow, 1274.0, 4)
-_wk_next_day = _wk_turns(_wk_slow, 1274.0, 1, _WK_NOW + timedelta(days=1), _wk_turn)[1]
-_wk_wait, _wk_waits = _wk_turns(_wk_slow, 500.0, 2)
-_wk_shut = _wk_turns(_wk_slow, 30.0, 1)[0]
-_wk_again = set(_wk_turns(_wk_quick, 1274.0, 1, turn=_wk_shut)[0].waiting)
-R.check(
-    "behind a slow solve each tile starts once a day and in turn; a degree that does not fit waits and lets the cap tile's smaller job go, "
-    "and nothing waits once the computer is quick",
-    _wk_names == ["target_minus_1", "target_plus_1", "power_cap_75", None] and _wk_next_day == ["target_minus_1"]
-    and _wk_waits == ["power_cap_75", None] and _wk_wait.waiting == {"target_minus_1", "target_plus_1"} and _wk_again == set(),
-    f"{_wk_names} {_wk_next_day} {_wk_waits} {_wk_wait.waiting}",
-)
-_wk_other_job, _wk_none_left = _wk_turns(_wk_slow, 500.0, 1, taken=True)
-_wk_fits_now, _wk_first = _wk_turns(_wk_slow, 1274.0, 1, turn=_wk_turns(_wk_slow, 30.0, 1)[0])
-R.check("a tile whose turn meets another job already running is not called waiting, and one that fits again no longer is",
-        (_wk_none_left, _wk_other_job.waiting) == ([None], set()) and _wk_first == ["target_minus_1"]
-        and _wk_fits_now.waiting == {"target_plus_1", "power_cap_75"}, f"{_wk_other_job.waiting} {_wk_first} {_wk_fits_now.waiting}")
-_wk_day = {"target_minus_1": {"overrides": {"target_temp": 20.0}, "days": [{"day": "2026-01-14", "sum": -30.0, "count": 1}],
-                              "computed_at": "2026-01-14T08:00:00+00:00"}}
-_wk_seen = _wk_tiles.published(_wk_day, _WK_NOW.date(), ["target_minus_1", "target_plus_1"])
-R.check(
-    "a waiting tile is published with its last figure and its age, or alone where it never had one; with none waiting nothing is added",
-    _wk_seen["target_minus_1"]["waiting"] == _wk_seen["target_plus_1"]["waiting"] == "slow_computer"
-    and _wk_seen["target_minus_1"]["monthly_cost_delta"] == -30.0 and _wk_seen["target_minus_1"]["computed_at"] == "2026-01-14T08:00:00+00:00"
-    and set(_wk_seen["target_plus_1"]) == {"waiting"} and "waiting" not in _wk_tiles.published(_wk_day, _WK_NOW.date())["target_minus_1"],
-    f"{_wk_seen}",
 )
 
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))

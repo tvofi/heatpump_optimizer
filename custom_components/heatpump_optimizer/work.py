@@ -23,7 +23,6 @@ from __future__ import annotations
 import contextvars
 import math
 from collections.abc import Callable, Iterable, Iterator, Mapping
-from contextlib import contextmanager
 from typing import Any, NamedTuple, TypeVar
 
 import numpy as np
@@ -39,8 +38,8 @@ EVALUATIONS_PER_START = 40
 TANK_STEP_UNITS = 0.25
 #: One step of the priced hot-water charge program (``dhw_charges._StoreProgram``), by its time beside a unit's: 465 to 623 µs, 36 to 41 µs.
 PROGRAM_STEP_UNITS = 14.0
-#: The evaluations a run may take however little is left: more where hot water is being served.
-_LEAST_EVALUATIONS, _LEAST_SERVING = 2, 40
+#: The evaluations a run may take however little is left.
+_LEAST_EVALUATIONS = 2
 
 #: The worker's deadline, seconds, which ``coordinator.PROCESS_REPLY_TIMEOUT_S`` derives.
 DEADLINE_S = 1800.0
@@ -62,7 +61,6 @@ class Work:
         self.dropped: dict[str, int] = {}
         #: What one whole arm of this solve cost: the estimate for the next.
         self.arm = 0.0
-        self._reserve, self._least = 0.0, _LEAST_EVALUATIONS
 
     def charge(self, units: float) -> None:
         """Count ``units`` spent."""
@@ -80,8 +78,8 @@ class Work:
 
     @property
     def unspent(self) -> float:
-        """What may still be spent, less what is held back for the hot water's service."""
-        return math.inf if self.budget is None else max(0.0, self.budget - self.spent - self._reserve)
+        """What may still be spent."""
+        return math.inf if self.budget is None else max(0.0, self.budget - self.spent)
 
     def _drop(self, stage: str, count: int = 1) -> None:
         self.dropped[stage] = self.dropped.get(stage, 0) + count
@@ -99,7 +97,7 @@ class Work:
 
     def cap(self, variables: int) -> int | None:
         """The evaluations a run outside a multi-start may take: a quarter of what is left."""
-        return None if self.budget is None else max(self._least, int(self.unspent / 4.0 / variables))
+        return None if self.budget is None else max(_LEAST_EVALUATIONS, int(self.unspent / 4.0 / variables))
 
     def descents(self, wanted: int, variables: int) -> tuple[int, int | None]:
         """How many of ``wanted`` ranked descents run, and the evaluations each may take: half of what is left, shared."""
@@ -109,7 +107,7 @@ class Work:
         kept = min(wanted, max(1, int(evaluations // EVALUATIONS_PER_START)))
         if kept < wanted:
             self._drop("starts", wanted - kept)
-        return kept, max(self._least, int(evaluations // kept))
+        return kept, max(_LEAST_EVALUATIONS, int(evaluations // kept))
 
     def options(self, base: dict[str, Any], variables: int, cap: int | None) -> dict[str, Any]:
         """scipy's options for one run: ``base``, and the evaluations it may take, ``cap`` or this meter's own."""
@@ -129,23 +127,6 @@ class Work:
         result = run()
         self.arm = self.spent - before
         return result
-
-    def holding_back(self, share: float, run: Callable[[], _T]) -> _T:
-        """``run()`` with ``share`` of what is left out of its reach, kept for what must come after it."""
-        self._reserve = share * self.unspent if self.budget is not None else 0.0
-        try:
-            return run()
-        finally:
-            self._reserve = 0.0
-
-    @contextmanager
-    def serving(self) -> Iterator[None]:
-        """The runs inside serve hot water: no budget may leave them without a real descent."""
-        self._least = _LEAST_SERVING
-        try:
-            yield
-        finally:
-            self._least = _LEAST_EVALUATIONS
 
 
 #: The solve this context runs under. A lane of ``lockstep`` copies the context and so charges the same meter;

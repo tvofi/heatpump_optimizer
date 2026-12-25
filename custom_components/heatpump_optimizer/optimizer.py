@@ -2037,8 +2037,7 @@ def _served_arm(opt: HeatPumpOptimizer, through: Callable[..., Any], entry: tupl
     for again in (False, True) if opt.model.params.combi_tank_active else ():
         if shipped.dhw_breach_cost > 0.0 and (again or not served):
             _arm_state(opt, entry)
-            with work.current().serving():
-                shipped = _better_objective(shipped, through(_BOTH, serve=shipped.space, again=again))
+            shipped = _better_objective(shipped, through(_BOTH, serve=shipped.space, again=again))
             _arm_state(opt, shipped.kept)
     return shipped
 
@@ -2049,8 +2048,7 @@ def _shipped_arm(opt: HeatPumpOptimizer, through: Callable[..., Any], branch: bo
     entry = _arm_state(opt)
     if serve_from is not None:
         return _served_arm(opt, through, entry, through(_BOTH, serve=serve_from), True)
-    held = 0.5 if opt.model.params.combi_tank_active else 0.0
-    lowest = work.current().holding_back(held, lambda: _lowest_arm(opt, through, branch))
+    lowest = _lowest_arm(opt, through, branch)
     shipped = _served_arm(opt, through, entry, lowest)
     if shipped is not lowest:
         shipped.unpriced = lowest.space

@@ -1952,7 +1952,7 @@ def async_register_worker_shutdown(hass: HomeAssistant, entry: HeatPumpOptimizer
     )
 
 
-def _run_in_process(fn: Callable[..., Any], args: tuple[Any, ...], cancelled: threading.Event | None = None, answer_by: float = math.inf) -> Any:
+def _run_in_process(fn: Callable[..., Any], args: tuple[Any, ...], cancelled: threading.Event | None = None) -> Any:
     """Run ``fn(*args)`` in the process worker. ``fn`` must be picklable.
 
     The translating try opens at the SPAWN, not after it (D1-s2-55): a
@@ -1982,14 +1982,13 @@ def _run_in_process(fn: Callable[..., Any], args: tuple[Any, ...], cancelled: th
             stdin, stdout = worker.stdin, worker.stdout
             if stdin is None or stdout is None:
                 raise ProcessWorkerUnavailable("process worker pipes missing")
-            reply_s = worker_pipe.time_left(answer_by, PROCESS_REPLY_TIMEOUT_S)
             with _JOB_LOCK:
                 if cancelled is not None and cancelled.is_set():
                     raise ProcessWorkerUnavailable("job cancelled before it reached the worker")
                 _JOB_IN_WORKER = None if cancelled is None else (cancelled, worker)
             try:
                 worker_pipe.send_job(stdin, job)
-                status, payload = worker_pipe.read_reply(stdout, reply_s)
+                status, payload = worker_pipe.read_reply(stdout, PROCESS_REPLY_TIMEOUT_S)
             except ProcessWorkerTimeout:
                 _PROCESS_WORKER = None
                 worker_pipe.reap_killed(worker, _SHUTDOWN_LOCK_TIMEOUT_S)
@@ -2030,7 +2029,7 @@ async def _await_process(hass: HomeAssistant, fn: Callable[..., Any], *args: Any
     """
     cancelled = threading.Event()
     try:
-        return await hass.async_add_executor_job(_run_in_process, fn, args, cancelled, solve_gate.answer_by())
+        return await hass.async_add_executor_job(_run_in_process, fn, args, cancelled)
     except asyncio.CancelledError:
         with _JOB_LOCK:
             cancelled.set()
@@ -5732,8 +5731,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             )
 
             _LOGGER.info(
-                "Optimization complete: savings=%s%%, cost=%.2f, status=%s, "
-                "dhw_enabled=%s, starts=%d, peak=%.1f kW",
+                "Optimization complete: savings=%s%%, cost=%.2f, status=%s, dhw_enabled=%s, starts=%d, peak=%.1f kW",
                 result.savings_percentage,
                 result.predicted_cost,
                 result.status,
@@ -7995,14 +7993,14 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             and (dt_util.as_utc(now) - dt_util.as_utc(self._fuse_advisor_at)
             ).total_seconds() < 7 * 24 * 3600.0
             and self._fuse_advisor.get("month") == month_key(now)
-        ) or (room := solve_gate.admit_background(solve_gate.gate_for(self), whatif.STEADY_SOLVES)) is None:  # D9-s1-02
+        ) or not solve_gate.admit_background(solve_gate.gate_for(self)):  # D9-s1-02
             return
 
         candidate_kw = self.effective_config.fuse_kw_at(smaller)
         baseline_now = float(self._baseline_house_load(1)[0])
         cap_kw = max(0.0, candidate_kw - baseline_now)
-        with solve_gate.answering_within(room):  # the background path (#1753)
-            simulated = await self.async_simulate({"power_cap_kw": cap_kw}, limited=False, base=record, steady=True)
+        # The background path (#1753).
+        simulated = await self.async_simulate({"power_cap_kw": cap_kw}, limited=False, base=record, steady=True)
         echoed = (simulated.get("overrides") or {}).get("power_cap_kw")
         if "error" in simulated or echoed != cap_kw:
             # Failed what-if: retry tomorrow, keep last verdict. (A
@@ -9569,13 +9567,14 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             price_tiles.book(self).clear()
             return
         specs = price_tiles.specs(record.config, record.params.max_electrical_power)
-        if (spec := price_tiles.take(price_tiles.rotation(self), specs, dt_util.now(), solve_gate.gate_for(self))) is None:
+        if not solve_gate.admit_background(solve_gate.gate_for(self)) or (
+                spec := price_tiles.take(price_tiles.rotation(self), specs, dt_util.now())) is None:
             return
-        name, overrides, room = spec
+        name, overrides = spec
         try:
-            with solve_gate.answering_within(room):
-                answer = await self.async_simulate(
-                    dict(overrides), limited=False, base=price_tiles.tile_base(record, overrides), steady="power_cap_kw" in overrides)
+            answer = await self.async_simulate(
+                dict(overrides), limited=False, base=price_tiles.tile_base(record, overrides), steady="power_cap_kw" in overrides
+            )
         except Exception as err:  # noqa: BLE001 - tiles are decoration
             _LOGGER.debug("Price tile %s failed: %s", name, err)
             return
@@ -9601,7 +9600,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             "monthly_report": (
                 reports[max(reports)] if reports else None
             ),
-            "price_tiles": price_tiles.published(price_tiles.book(self), dt_util.now().date(), price_tiles.rotation(self).waiting),
+            "price_tiles": price_tiles.published(price_tiles.book(self), dt_util.now().date()),
             "last_diagnosis": self._last_diagnosis,
         }
 
@@ -10110,7 +10109,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 min_temp_floors=snap.capped_mold_floors(snap.mold_cap_c(overrides)),
                 space_blocked=snap.space_blocked,
                 dhw_blocked=snap.dhw_blocked,
-                off_steps=_quiet.off_steps, work_budget=solve_gate.background_budget(),
+                off_steps=_quiet.off_steps,
                 quiet_actions=_quiet.actions,
             ),
         ), wood_sek
