@@ -5,7 +5,7 @@ structure rc=0 seconds=185
 harness_headers rc=0 seconds=210
 env_drift rc=0 seconds=127
 golden rc=0 seconds=341
-card ABSENT-OR-NOT-RUN
+card rc=1 seconds=0
 card_drift ABSENT-OR-NOT-RUN
 arch_score_head ABSENT-OR-NOT-RUN
 
@@ -22,5 +22,7 @@ arch_score_head ABSENT-OR-NOT-RUN
     | 68-  ok   two anchor-free documents with one page name are red, naming the collision (not only through a dead anchor)
     | 69-  ok   a tree with no tracked-file list is red
     | 70-  ok   a missing build script is red with no page built
+### card
+    | 1:FAIL: plan payload /tmp/plandata-456ec4289a59.json not found — run tests/plan_view.py first
 
 VERDICT: INCOMPLETE
