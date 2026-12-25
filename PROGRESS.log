@@ -1,3 +1,4 @@
 1798170329 INIT r12-ciproxy-batchc-56c57cc7-light
 1798170342 HB alive
 1798170342 CKPT INIT: fetching history and checking out head 56c57cc7 with main merge snapshot 4cf2856ce286
+1798170617 CKPT waiting on unshallow fetch snapshot f89d667583e0
