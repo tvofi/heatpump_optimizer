@@ -5,3 +5,4 @@
 1798203518 CKPT d2_late run installs started detached snapshot 48cd69f2c2aa
 1798203545 HB waits for done-d2-installs
 1798203787 HB waits for done-d2-installs
+1798203881 DONE D2 late installs published: VERDICT PASS (rc 0, no FAIL lines) at a555ecdd on ciproxy/d2-late-b473372f-installs
