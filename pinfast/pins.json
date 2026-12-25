@@ -4,6 +4,11 @@
     "old": "    return config",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/batchmath.py:rounded_hinge GUARD_OFF 655e7c24": {
+    "killed_by": "tests/features_actuation.py",
+    "old": "    if width <= 0.0:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=3."
+  },
   "custom_components/heatpump_optimizer/disinfection.py:DisinfectionSwitch.dump RETURN_DEL 82b46ca7": {
     "killed_by": "tests/typing_ruler.py",
     "old": "        return {key: list(ids) for key, ids in record.items() if ids}",
