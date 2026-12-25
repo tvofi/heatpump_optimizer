@@ -1,3 +1,4 @@
 1798202069 INIT r12-ciproxy-d2-late-428c21fb-arms-null2
 1798202082 HB alive
 1798202082 HB waits for done-fetch
+1798202232 CKPT checked out head 428c21fb and fetched probe refs snapshot e90123dc2a3d
