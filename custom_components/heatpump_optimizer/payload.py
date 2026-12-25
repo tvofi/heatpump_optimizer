@@ -1156,6 +1156,10 @@ class SolvedSlice(TypedDict, total=False):
     deferred_energy_cost: float | None
     optimization_status: str
     solve_time_ms: float
+    #: The solve ran under a budget that made it drop part of its search (``work``).
+    plan_shortened: bool
+    #: Why no shortened plan enters this house though one was due (``work.refusal``).
+    plan_shortened_refused: str | None
     dhw_heating_cost: float
     dhw_heating_active: bool
     predictive_info: dict[str, object]

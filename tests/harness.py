@@ -861,6 +861,27 @@ class SleepyOptimizer:
         return ("slept", os.getpid(), inputs)
 
 
+class TooSlowOptimizer:
+    """Sleeps past the reply deadline on any job over ``units`` of counted work, and solves the rest.
+
+    Stands in for a computer on which a full solve never finishes: a job without a budget is over any limit.
+    """
+
+    def __init__(self, inner, units: float, seconds: float) -> None:
+        self.inner, self.units, self.seconds = inner, units, seconds
+
+    def optimize(self, *, inputs):
+        import time
+
+        budget = inputs.limits.work_budget
+        if budget is None or budget > self.units:
+            time.sleep(self.seconds)
+        return self.inner.optimize(inputs=inputs)
+
+    def get_current_action(self, *args):
+        return self.inner.get_current_action(*args)
+
+
 def split_reply(pause_s: float, finish: bool = True) -> None:
     """Write a reply frame in two halves ``pause_s`` apart, then end the child.
 

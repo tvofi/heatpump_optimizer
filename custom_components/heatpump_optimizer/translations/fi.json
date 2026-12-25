@@ -2517,6 +2517,10 @@
       "title": "Optimointi epäonnistuu jatkuvasti; suunnitelma vanhenee",
       "description": "Viimeiset {count} optimointiajoa epäonnistuivat, joten integraatio näyttää — ja vielä äskettäin toimi — ajalla {last_success} lasketun suunnitelman mukaan. Kun suunnitelma on vanhempi kuin muutama päivitysväli, lämpöpumppu luovutetaan takaisin omalle lämmityskäyrälleen sen sijaan, että sitä ajettaisiin vanhentuneen aikataulun mukaan. Tavallisia syitä ovat menetetty hinta- tai sääyhteys tai virhe lokissa itse ratkaisimesta. Tämä ilmoitus poistuu seuraavan onnistuneen optimoinnin yhteydessä."
     },
+    "solve_shortened": {
+      "title": "Tämä tietokone on liian hidas täyteen suunnitelmaan",
+      "description": "Viimeiset 48 lämmityssuunnitelmaa lyhennettiin, koska täysi laskenta ei valmistu tällä tietokoneella 30 minuutissa. Suunnitelmat ovat kokonaisia ja pitävät lämpötilasi ja lämpimän veden, mutta ne voivat maksaa hieman enemmän. Syynä voi olla muu raskas työ samalla tietokoneella tai hidas muistikortti; nopeampi tietokone korjaa asian. Tämä ilmoitus poistuu itsestään ensimmäisen täyden suunnitelman myötä."
+    },
     "solve_worker_fallback": {
       "title": "Suunnittelu palasi hitaaseen prosessinsisäiseen ratkaisimeen",
       "description": "Erillistä ratkaisinprosessia ei voitu käyttää, joten optimointi ajettiin Home Assistantin omassa tulkissa. Suunnitelma on oikea, mutta ratkaisu pitää tulkin lukkoa käynnissä ollessaan, joten Home Assistant voi tuntua hetkellisesti reagoimattomalta jokaisen optimoinnin aikana. Ilmoitettu syy, tekninen tieto: {cause}. Liitä tämä rivi ja loki raporttiin. Tämä ilmoitus poistuu, kun ratkaisu taas valmistuu erillisessä prosessissa."

@@ -24,7 +24,7 @@ from weakref import WeakKeyDictionary
 
 import numpy as np
 
-from . import runs
+from . import runs, work
 from .dhw_start import STARTABLE_ROUNDS, drop_unstartable, startable_steps
 from .thermal_model import dhw_heat_kw, dhw_heat_per_cop_kw, dhw_power_kw
 
@@ -162,13 +162,13 @@ def run_levels(
 
     The block runs at 0.8 of nameplate, or at the pump's minimum where that is
     higher; a minimum over nameplate raises nothing. It is planned down to 0.6
-    of the floor (at least 0.15 kW), and the commit stage lifts a clamped
+    of the floor (at least ``runs.LEAST_HOT_WATER_KW``), and the commit stage lifts a clamped
     install's charges onto its floor (:func:`commit_charges`). A step capped under the floor (clamped)
     or under that lowest level is off for hot water, its energy bought
     elsewhere. The rest bound the run by their minimum (never over the line),
     and the 0.1 kW planning floor still wins below it.
     """
-    lowest = max(0.15, p_min * 0.6)
+    lowest = max(runs.LEAST_HOT_WATER_KW, p_min * 0.6)
     off = runs.off_under_floor(off_steps, caps, p_min if clamped else lowest)
     run = max(0.1, p_max * 0.8, p_min if p_min <= p_max else 0.0)
     usable = np.asarray([] if caps is None else caps, dtype=float)
@@ -308,6 +308,7 @@ class _StoreProgram:
         for k in range(n):
             if not k % 8:
                 time.sleep(0)  # lets other threads in, as ``optimizer._gil_yield`` does
+            work.current().charge(work.PROGRAM_STEP_UNITS)
 
             def place(t: np.ndarray, charged: bool, k: int = k) -> tuple[np.ndarray, np.ndarray]:
                 j = np.rint((t - self.lo) / _STORE_GRID_K).astype(np.int64)
@@ -415,6 +416,8 @@ def repair_caps(
             break
         if not tighten(result=result) and (
                 repaired or not served or off_after_charges(result.power_schedule, result.dhw_power_schedule) is None):
+            break
+        if not work.current().affords_repair(first=not repaired):
             break
         result = cap_round(solve, starts_of(result), result.unpriced_space, better, spent)
         gained = better(best, result) is result
