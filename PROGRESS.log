@@ -1,2 +1,3 @@
 1798167639 INIT r12-ciproxy-pinfast-d-86a1a305-z5
 1798167642 CKPT DONE: pinfast shard 5/7 published at ciproxy/pinfast-d-86a1a305-z5 (9cd335f3); 10 killed and pinned, 12 open, 0 survivors; VERDICT: INCOMPLETE snapshot b26ecd825e14
+1798167647 DONE finished
