@@ -34,3 +34,4 @@
 1798232050 DONE STOPPED: no longer needed: the question is settled by counts (probe/diag-r12-d1-speed). End now.
 1798232165 CKPT published INCOMPLETE stage=warmup-d snapshot ec36e63e8e54
 1798232169 CKPT warm-up done snapshot 2481e7054c20
+1798232174 CKPT run 1 of 4 published: MAIN install-away rc=1 snapshot 50908ca52a64
