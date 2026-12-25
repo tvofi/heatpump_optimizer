@@ -55,3 +55,6 @@
 03:32:20 unchanged tests/features_dhw.py: rc=0 failed=0 85s traced
 03:32:23 harmless comment under tests/features_cycle.py: LIVES 2s
 03:32:23 crash only custom_components/heatpump_optimizer/zone_solver.py:165 GUARD_OFF under tests/features_cycle.py: TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'
+03:32:57 harmless comment under tests/guard_pins.py: LIVES 16s
+03:32:57 KILLED custom_components/heatpump_optimizer/lockstep.py:123 GUARD_OFF by tests/guard_pins.py (17s): R11-D3-PINS-solver 1e3d6835 GIL yield between starts
+03:32:57 KILLED custom_components/heatpump_optimizer/lockstep.py:162 GUARD_OFF by tests/guard_pins.py (17s): R11-D3-PINS-solver runs side by side leave no thread behind
