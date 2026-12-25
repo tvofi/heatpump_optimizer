@@ -1,2 +1,3 @@
 1798204305 INIT r12-ciproxy-d2-late-0229c03f-null3
 1798204313 HB alive
+1798204433 CKPT checked out pinned head 0229c03f, python 3.14.7; starting d2_late/run.sh null3 snapshot 147e22ea1d95
