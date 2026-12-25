@@ -1,2 +1,3 @@
 1798178955 INIT r12-ciproxy-batchd-9573bbe7-features
 1798178962 CKPT brief read, comms initialised; starting checkout of 9573bbe7 and the features.py run snapshot 28c8c2e872a3
+1798179094 CKPT fetch unshallow and checkout running in background snapshot eab15ed6615f
