@@ -26,3 +26,4 @@
 1798157958 HB alive
 1798157965 INBOX acked through 2
 1798158570 HB alive
+1798158714 CKPT DONE ref=ciproxy/pinfast-c-ff89bc11-money-s3 head=ff89bc1165cafd48c54dc1a6c671b9c6b1c30ed0 VERDICT: INCOMPLETE (sites left open; pins written) snapshot 9c3ef3d01a26
