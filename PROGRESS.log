@@ -3,3 +3,4 @@
 1798176124 CKPT pinfast p5 running, waiting snapshot 18c145b5f082
 1798176139 HALT ended the run 15730
 1798176143 DONE STOPPED: The pass moves to a repaired head: claim the next job from the queue (pinfast-d-a1980d59-q5 takes your place). Publish what you have first.
+1798176204 DONE STOPPED by owner: pinfast p5 partial, RESULT published, no re-claim
