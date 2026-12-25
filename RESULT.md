@@ -4,10 +4,10 @@ head=79676ccdc0c1c6ec6f6a15619e385ca2af0e18e9
 main=ba761dca0eb1a6d86cfaad6dbaa9696eb397ae89
 shard=1/1
 state=partial
-written=66
+written=67
 survivors=0
 
-78 site(s): 72 killed, 6 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 8 min on 4 workers.
+78 site(s): 73 killed, 5 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 9 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/config_flow.py:785 GUARD_OFF -- killed by tests/features_inputs.py: a figure off its field's grid is moved to it; one that is the declared value, or has no grid, stays
 pinned   custom_components/heatpump_optimizer/coordinator.py:1097 GUARD_OFF -- killed by tests/features_cycle.py: no interval is settled without a prediction, its time, an opening state and time, or over a gap or no time at all; the half hour a predictio
@@ -33,6 +33,7 @@ pinned   custom_components/heatpump_optimizer/external_heat.py:295 GUARD_OFF -- 
 pinned   custom_components/heatpump_optimizer/external_heat.py:299 GUARD_OFF -- killed by tests/features_inputs.py: R11-D12-no-indoor-house: one real input read writes the house to the room and the upper floor; the climate entity's flag stays the indoor th
 pinned   custom_components/heatpump_optimizer/external_heat.py:310 BOOLOP -- killed by tests/features_inputs.py: wood provenance (d): fading, joined, pump heat into the wood tank while it is debited: the booking is below the f = 1 one and sums to the fi
 pinned   custom_components/heatpump_optimizer/external_heat.py:310 GUARD_OFF -- killed by tests/features_inputs.py: wood provenance: a joined plant keeps its split through one cycle without any one of the four readings, and credits again after it (D14-s3-9
+pinned   custom_components/heatpump_optimizer/external_heat.py:602 GUARD_OFF -- killed by tests/features_inputs.py: external heat: a clock set back 60 minutes restarts the fade at full confidence, never above it, and it ends one window later (D1-s2-10); nu
 pinned   custom_components/heatpump_optimizer/fabric_learning.py:99 CONST -- killed by tests/features_cycle.py: a room up to 1 K off its forecast teaches the heat loss, one further off either way does not; the lower floor's loss follows its own tempera
 pinned   custom_components/heatpump_optimizer/fabric_learning.py:116 RETURN_DEL -- killed by tests/features_cycle.py: a room up to 1 K off its forecast teaches the heat loss, one further off either way does not; the lower floor's loss follows its own tempera
 pinned   custom_components/heatpump_optimizer/fabric_learning.py:330 CMP_BOUND -- killed by tests/features_cycle.py: the joint fit folds an interval only after one that opened before it and no more than a cycle and a quarter back
@@ -81,12 +82,11 @@ pinned   custom_components/heatpump_optimizer/zone_physics.py:216 GUARD_OFF -- k
 pinned   custom_components/heatpump_optimizer/zone_physics.py:246 GUARD_OFF -- killed by tests/features_cycle.py: a batch over a house of two groups gives each group its own air and slab, and heat warms the buffer they share; one schedule of that house i
 pinned   custom_components/heatpump_optimizer/zone_physics.py:273 GUARD_OFF -- killed by tests/features_cycle.py: a batch over a house of two groups gives each group its own air and slab, and heat warms the buffer they share; one schedule of that house i
 pinned   custom_components/heatpump_optimizer/zone_physics.py:276 GUARD_OFF -- killed by tests/features_cycle.py: a stove's heat handed in per group stays in its group; handed in for other rooms it spreads by floor area
-OPEN custom_components/heatpump_optimizer/external_heat.py:602 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
 OPEN custom_components/heatpump_optimizer/valve_store.py:902 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 32 
 OPEN custom_components/heatpump_optimizer/valve_store.py:905 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 33 
 OPEN custom_components/heatpump_optimizer/valve_store.py:937 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 33 
 OPEN custom_components/heatpump_optimizer/valve_store.py:941 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 33 
 OPEN custom_components/heatpump_optimizer/valve_store.py:943 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 33 
 
-still running: custom_components/heatpump_optimizer/external_heat.py:602 GUARD_OFF tests/features_inputs.py for 1 min; custom_components/heatpump_optimizer/valve_store.py:902 CMP_BOUND tests/features_model.py for 0 min; custom_components/heatpump_optimizer/valve_store.py:905 CLAMP_DROP tests/features_model.py for 0 min; custom_components/heatpump_optimizer/valve_store.py:937 CMP_BOUND tests/features_model.py for 0 min
+still running: custom_components/heatpump_optimizer/valve_store.py:902 CMP_BOUND tests/features_model.py for 1 min; custom_components/heatpump_optimizer/valve_store.py:905 CLAMP_DROP tests/features_model.py for 1 min; custom_components/heatpump_optimizer/valve_store.py:937 CMP_BOUND tests/features_model.py for 1 min; custom_components/heatpump_optimizer/valve_store.py:941 CLAMP_DROP tests/features_model.py for 0 min
 VERDICT: INCOMPLETE
