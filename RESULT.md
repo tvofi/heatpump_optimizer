@@ -125,7 +125,7 @@ expected scripts:
 117-Show-the-code-scanning-alert-lister-tools-ci-alert-list-py-refusing-it rc=0 seconds=0
 118-Show-the-ruleset-cut-over-instrument-tools-ci-ruleset-cutover-py-refus rc=0 seconds=0
 119-Show-the-sweep-driver-tools-audit-seat-sweep-driver-py-refusing-its-ow rc=0 seconds=0
-120-Show-the-beat-s-Gantt-verdict-audit-owed-watch-and-churn-guard-instrum NOT RUN YET
+120-Show-the-beat-s-Gantt-verdict-audit-owed-watch-and-churn-guard-instrum rc=0 seconds=29
 121-Show-the-survivor-list-check-tools-audit-seat-survivor-list-py-refusin NOT RUN YET
 122-Show-the-mutant-router-tools-audit-seat-mutant-router-py-refusing-its- NOT RUN YET
 123-Show-the-CI-probe-instrument-tools-audit-seat-ci-probe-py-refusing-its NOT RUN YET
