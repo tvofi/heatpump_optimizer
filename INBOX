@@ -1,0 +1,1 @@
+1 1798257874 NOTE Line 1 of your verdict must carry the full 40-character head (Fix review: merge <40 hex> or blocked <40 hex> ...), not the short one your job text shows: the batch builder refuses a short head.
