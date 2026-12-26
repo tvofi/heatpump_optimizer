@@ -969,8 +969,8 @@ def _apply_perturbation(name: str | None):
     if name == "energy-sign-invert":
         orig = tm_mod.ThermalModel._single_zone_rates
 
-        def _bad_rates(self, q_slab_to_room, q_loss, q_internal, q_solar, thermal_power, room_kw=None):
-            return orig(self, q_slab_to_room, -q_loss, q_internal, q_solar, thermal_power, room_kw)
+        def _bad_rates(self, q_slab_to_room, q_loss, q_internal, q_solar, thermal_power, *rest):
+            return orig(self, q_slab_to_room, -q_loss, q_internal, q_solar, thermal_power, *rest)
 
         with mock.patch.object(tm_mod.ThermalModel, "_single_zone_rates", _bad_rates):
             yield

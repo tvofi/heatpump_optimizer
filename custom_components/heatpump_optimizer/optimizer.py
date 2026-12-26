@@ -121,7 +121,7 @@ from .thermal_model import (
     power_for_heat_kw,
     added_power_for_heat_per_cop_kw,
 )
-from .emitters import circuit_nodes, floor_slabs, held_slabs, slab_parts, slabs
+from .emitters import House, circuit_nodes, held_slabs, house_emitters, opened_house, slab_parts, slabs
 from .valve_store import (
     SecondSource, buffer_loss_kw, cap_deferred_cost, end_price, fuel_cost, fuel_report, priced_source,
     source_planned_sek, valve_charge_demand, valve_hold_temperature, valve_top_draw, valve_top_equilibrium,
@@ -1057,12 +1057,12 @@ def _wood_covered_share(model: ThermalModel, state: ThermalState, reference_kwh:
 
 def _held_zones(
     model: ThermalModel, state: ThermalState, weather0: tuple[float, float, float, float],
-    temp: float,
+    temp: float, house: House,
 ) -> ThermalState:
     """``state`` with the zones at ``temp`` and each slab at the temperature that
     delivers its part of its own floor's steady demand there -- the thermostat's slab target
     with no pull-back."""
-    parts = slab_parts(model.params)
+    parts = slab_parts(house)
     warm: dict[str, Any] = {
         slab.field: temp + max(0.0, _floor_demand_at_target(model, temp, *weather0, zone=slab.zone)) * parts[slab.zone] / slab.transfer
         for slab in slabs(model.params)}
@@ -1104,17 +1104,18 @@ def _thermostat_held_state(
     weather0 = (outdoor, wind, rain, solar)
     humidity = None if weather.humidity is None else float(weather.humidity[0])
     p = model.params
+    house = house_emitters(p)
     valved = mixing_valve.is_throttling(p.mixing_valve_mode)
 
     def need(h: ThermalState) -> float:
         # Zones level at their own temperature: no pull-back, the steady need.
-        return _emitter_need(model, h, h.room_temperature, *weather0, 0.25)
+        return _emitter_need(model, h, h.room_temperature, *weather0, 0.25, house)
 
     def held_at(temp: float) -> ThermalState:
-        h = _held_zones(model, state, weather0, temp)
+        h = _held_zones(model, state, weather0, temp, house)
         if valved and (h_need := need(h)) > 0.0:
             h.buffer_tank_temperature = valve_hold_temperature(
-                model, h, h_need, outdoor, wind, rain)
+                model, h, h_need, outdoor, wind, rain, house)
         return h
 
     def unreachable(h: ThermalState) -> bool:
@@ -1239,6 +1240,7 @@ def _emitter_need(
     precipitation: float,
     solar_radiation: float,
     dt: float,
+    house: House | None = None,
 ) -> float:
     """Thermal power the emitters must get for a thermostat to hold ``target`` this step.
 
@@ -1250,7 +1252,8 @@ def _emitter_need(
     temperatures, and the exchange between them pulls them back together.
     """
     p = model.params
-    floors = floor_slabs(p)
+    house = house or house_emitters(p)
+    floors = house.floors
     exchange: tuple[float, ...] = (0.0,)
     stores: tuple[tuple[float, float], ...] = ((state.room_temperature, p.room_thermal_mass),)
     if p.two_zone_enabled:
@@ -1259,7 +1262,7 @@ def _emitter_need(
         exchange = (-between, between)
         stores = ((upper, p.upper_floor_thermal_mass), (lower, p.lower_floor_thermal_mass))
     need = 0.0
-    for zone, (slab, part, node, gives, (air, mass)) in enumerate(zip(floors, slab_parts(p), circuit_nodes(floors, state), exchange, stores)):
+    for zone, (slab, part, node, gives, (air, mass)) in enumerate(zip(floors, slab_parts(house), circuit_nodes(floors, state), exchange, stores)):
         demand = _floor_demand_at_target(
             model, target, outdoor_temp, wind_speed, precipitation, solar_radiation, zone) + gives
         # Radiators reach the air within the step: the demand and the
@@ -1284,6 +1287,7 @@ def _thermostat_demand(
     precipitation: float,
     solar_radiation: float,
     dt: float,
+    house: House | None = None,
 ) -> float:
     """Thermal power the reference thermostat's pump makes this step.
 
@@ -1296,11 +1300,11 @@ def _thermostat_demand(
     p = model.params
     need = _emitter_need(
         model, state, target, outdoor_temp, wind_speed, precipitation,
-        solar_radiation, dt,
+        solar_radiation, dt, house,
     )
     if mixing_valve.is_throttling(p.mixing_valve_mode):
         return valve_charge_demand(
-            model, state, need, outdoor_temp, wind_speed, precipitation, dt
+            model, state, need, outdoor_temp, wind_speed, precipitation, dt, house
         )
     if p.two_zone_enabled:
         need += max(0.0, buffer_loss_kw(p, state.buffer_tank_temperature))
@@ -6365,12 +6369,13 @@ class HeatPumpOptimizer:
         hums = [None] * n_steps if humidity is None else np.asarray(humidity, float).tolist()
         state = start if start is not None else _thermostat_held_state(
             self.model, initial_state, weather, targets[0])
+        house, state = opened_house(p, state)
 
         for i in range(n_steps):
             target = targets[i]
             required_thermal = max(0.0, _thermostat_demand(
                 self.model, state, target, outdoor_temps[i], wind_speeds[i],
-                precipitation[i], solar_radiation[i], dt,
+                precipitation[i], solar_radiation[i], dt, house,
             ))
 
             hum_i = hums[i]
@@ -6384,7 +6389,7 @@ class HeatPumpOptimizer:
             state = self.model.simulate_step(
                 state, power, outdoor_temps[i],
                 wind_speeds[i], precipitation[i], solar_radiation[i], dt,
-                humidity=hum_i,
+                humidity=hum_i, house=house,
             )
 
         return baseline_power, state
@@ -6511,7 +6516,7 @@ class HeatPumpOptimizer:
             weather.second_source, getattr(weather, "room_heat_kw", None))
         wind_speeds, precipitation, solar_radiation = weather_or_calm(
             len(power_schedule), weather.wind_speeds, weather.precipitation, weather.solar_radiation)
-        state = initial_state
+        house, state = opened_house(self.model.params, initial_state)
         for i in range(len(power_schedule)):
             state = self.model.simulate_step(
                 state, float(power_schedule[i]), outdoor_temps[i],
@@ -6520,7 +6525,7 @@ class HeatPumpOptimizer:
                 valve_target=float(valve_targets[i]) if valve_targets is not None else None,
                 humidity=step_humidity(humidity, i),
                 source=None if second_source is None else second_source.at(i),
-                room_heat_kw=None if room_heat_kw is None else (float(room_heat_kw[i, 0]), float(room_heat_kw[i, 1])),
+                room_heat_kw=None if room_heat_kw is None else (float(room_heat_kw[i, 0]), float(room_heat_kw[i, 1])), house=house,
             )
         return state
 

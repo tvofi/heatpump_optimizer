@@ -310,6 +310,11 @@ def read_fields(p: ThermalParameters) -> tuple[str, ...]:
     return tuple(field for field in slab_fields(p) if len(slabs(p)) < 2 or field == "slab_temperature")
 
 
+def stepped_nodes(floors: Floors, air: tuple[Any, Any], nodes: tuple[Any, Any], rates: tuple[Any, Any], dt_hours: float) -> list[Any]:
+    """What the two floors' circuits heat after a step of ``rates``: each slab moved on, else the floor's ``air`` as it now is."""
+    return [now if slab is None else node + rate * dt_hours for slab, now, node, rate in zip(floors, air, nodes, rates)]
+
+
 def kept_slabs(floors: Floors, nodes: tuple[Any, Any], held: Any) -> tuple[Any, Any]:
     """The two floors' slabs of what their circuits heat, as the state and the tracks keep them, ``(slab, upper_slab)``:
     the first is the lower floor's, or the upper's where only that exists, and ``held`` where there is none."""
@@ -357,7 +362,7 @@ class House(NamedTuple):
 
     By circuit: ``places``, where what it heats stands among the zones' air and then their nodes
     (:func:`heated_by`); ``direct``, whether it drinks raw tank water, around the valve; ``masses`` it heats, kWh/K.
-    ``alone`` where each zone has one circuit, so its heat is the zone's.
+    ``alone`` where each zone has one circuit, so its heat is the zone's. ``bend`` is the largest of theirs.
 
     ``ua`` is every circuit's conductance behind a valve, kW/K, and ``curve_ua`` the one the trajectory's curve
     is asked with, which ``through`` carries to each zone's air. ``c_buf`` is the tank's capacity, kWh/K.
@@ -370,12 +375,13 @@ class House(NamedTuple):
     direct: tuple[bool, ...]
     masses: tuple[float, ...]
     alone: bool
+    bend: float
     ua: float
     curve_ua: float
     through: tuple[float, ...]
     c_buf: float
-    stiffness: float
-    air: tuple[tuple[float, float], ...]
+    stiffness: float = 0.0
+    air: tuple[tuple[float, float], ...] = ()
     today: House | None = None
 
 
@@ -465,10 +471,10 @@ def moved(p: ThermalParameters) -> bool:
     return bool(p.still_fans) or (p.emitter_evidence > 0.0 and evidence_stay(p) is None)
 
 
-def valve_ua(p: ThermalParameters) -> float:
+def valve_ua(p: ThermalParameters, circuits: tuple[Circuit, ...] | None = None) -> float:
     """Every emitter's conductance behind a valve, kW/K, backed out of the nameplate output at the
     design flow-to-zone difference until the house's own evidence moves it (:func:`emitter_circuits`)."""
-    return sum(c.ua for c in emitter_circuits(p)) if moved(p) else nameplate_ua(p)
+    return sum(c.ua for c in circuits or emitter_circuits(p)) if moved(p) else nameplate_ua(p)
 
 
 def circuit_total(terms: Sequence[Any]) -> Any:
@@ -490,26 +496,39 @@ def buffer_capacity(p: ThermalParameters) -> float:
 
 def house_emitters(p: ThermalParameters) -> House:
     """This house's :class:`House`. A slab feeds around the valve in the layout that says so."""
-    floors, circuits, c_buf = floor_slabs(p), emitter_circuits(p), buffer_capacity(p)
-    ua = sum(c.ua for c in circuits) if moved(p) else nameplate_ua(p)
-    direct, throttled = p.slab_fed_direct, p.mixing_valve_mode in mixing_valve.THROTTLING_MODES
+    floors, circuits, direct = floor_slabs(p), emitter_circuits(p), p.slab_fed_direct
+    ua = valve_ua(p, circuits)
     curve_ua = circuit_total([c.ua for c in circuits]) if p.two_zone_enabled else ua
     house = House(
         floors, circuits, tuple([c.zone if c.slab is None else len(floors) + c.zone for c in circuits]),
         tuple([direct and c.slab is not None for c in circuits]), tuple(circuit_masses(p, circuits)),
-        len(circuits) == len(floors), ua, curve_ua, (), c_buf, 0.0, ())
-    # Each circuit's steepest slope behind the valve. Without one the tank passes the heat on and nothing depends on it.
-    straight = [c.share * ua if throttled else 0.0 for c in circuits]
-    slopes = [steepest_slope(kw_k, c.bend, p.buffer_max_temp) for kw_k, c in zip(straight, circuits)]
-    drawn, beside = zone_heat(house, slopes)
-    rows = [(ua + circuit_total([slope - kw_k for slope, kw_k in zip(slopes, straight)])) / c_buf if throttled else 0.0]
-    rows += [(slab.transfer + (ua_zone - ua_air)) / slab.mass for slab, ua_zone, ua_air in zip(floors, drawn, beside) if slab is not None]
-    mass = (p.upper_floor_thermal_mass, p.lower_floor_thermal_mass) if p.two_zone_enabled else (p.room_thermal_mass,)
-    air = [(ua_zone if slab is None else slab.transfer + ua_air, c) for slab, ua_zone, ua_air, c in zip(floors, drawn, beside, mass)]
+        len(circuits) == len(floors), max([c.bend for c in circuits]), ua, curve_ua, (), buffer_capacity(p))
+    stiffness, air = _stiffness(p, house)
     written = p.valve_flow_written and p.emitter_evidence > 0.0
     return house._replace(
-        through=tuple(through_slabs(house, [c.share * curve_ua for c in circuits])), stiffness=max(rows), air=tuple(air),
+        through=tuple(through_slabs(house, [c.share * curve_ua for c in circuits])), stiffness=stiffness, air=air,
         today=house_emitters(replace(p, emitter_evidence=0.0)) if written else None)
+
+
+def _stiffness(p: ThermalParameters, house: House) -> tuple[float, tuple[tuple[float, float], ...]]:
+    """:class:`House`'s ``stiffness`` and ``air``, by each circuit's steepest slope behind the valve. Without
+    a valve the tank passes the heat on, so nothing depends on what the circuits heat."""
+    ua = house.ua if p.mixing_valve_mode in mixing_valve.THROTTLING_MODES else 0.0
+    straight = [c.share * ua for c in house.circuits]
+    slopes = [steepest_slope(kw_k, c.bend, p.buffer_max_temp) for kw_k, c in zip(straight, house.circuits)]
+    worst, air = (ua + circuit_total([slope - kw_k for slope, kw_k in zip(slopes, straight)])) / house.c_buf, []
+    masses = (p.upper_floor_thermal_mass, p.lower_floor_thermal_mass) if p.two_zone_enabled else (p.room_thermal_mass,)
+    for slab, ua_zone, ua_air, mass in zip(house.floors, *zone_heat(house, slopes), masses):
+        if slab is not None:
+            worst, ua_zone = max(worst, (slab.transfer + (ua_zone - ua_air)) / slab.mass), slab.transfer + ua_air
+        air.append((ua_zone, mass))
+    return worst, tuple(air)
+
+
+def opened_house(p: ThermalParameters, state: ThermalState) -> tuple[House, ThermalState]:
+    """This house's emitters and ``state`` with its slabs: what a caller that steps the model itself takes once before its loop."""
+    house = house_emitters(p)
+    return house, with_upper_slab(house.floors, state)
 
 
 def heated_by(house: House, air: tuple[Any, ...], nodes: tuple[Any, ...]) -> list[Any]:
@@ -532,9 +551,13 @@ def zone_heat(house: House, heats: Any) -> tuple[list[Any], list[Any]]:
     return every, beside
 
 
-def slab_parts(p: ThermalParameters) -> list[float]:
+def split_heat(house: House, heats: list[Any]) -> tuple[list[Any], list[Any] | None]:
+    """:func:`zone_heat` for a step: None where no circuit heats the air beside a slab."""
+    return (heats, None) if house.alone else zone_heat(house, heats)
+
+
+def slab_parts(house: House) -> list[float]:
     """The part of each zone's heat that goes into its slab: all of it but for what other kinds beside the slab give."""
-    house = house_emitters(p)
     return [1.0 - air / kw if kw else 1.0 for kw, air in zip(*zone_heat(house, [c.share for c in house.circuits]))]
 
 

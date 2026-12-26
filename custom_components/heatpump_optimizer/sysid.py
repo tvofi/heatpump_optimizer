@@ -57,8 +57,10 @@ from .thermal_model import (
     planned_draw_runs,
     power_for_heat_kw,
 )
-from .emitters import BENT_MIN_K, BENT_REPEATS, bent, house_emitters, kept_slabs, slabs, through_slabs, zone_conductances, zone_heat
-from .valve_store import floor_weighted_room, valve_ua
+from .emitters import (
+    BENT_MIN_K, BENT_REPEATS, House, bent, house_emitters, kept_slabs, opened_house, slabs, through_slabs, zone_conductances, zone_heat,
+)
+from .valve_store import floor_weighted_room
 from .zone_groups import with_zone_temperatures, zone_arrays, zone_loss
 
 _LOGGER = logging.getLogger(__name__)
@@ -270,9 +272,9 @@ def _held_equilibrium(model: ThermalModel, observed: float, outdoor: float) -> t
         upper_kw, slab = every[0] - beside[0], lower + (every[1] - beside[1]) / k_slab
         tank = ThermalState.buffer_tank_temperature
     else:
-        ua, k_b = valve_ua(p), p.buffer_tank_heat_loss_coefficient
+        ua, k_b = house.ua, p.buffer_tank_heat_loss_coefficient
         uas = [c.share * ua for c in house.circuits]
-        for _ in range(BENT_REPEATS if any(c.bend for c in house.circuits) else 1):  # a bent circuit's at the last answer
+        for _ in range(BENT_REPEATS if house.bend else 1):  # a bent circuit's at the last answer
             (_, a_f), (_, a_l) = zone_heat(house, uas)  # the lower floor's circuits: all, and those into its air beside a slab
             a_r, a_f = through_slabs(house, uas)[0], a_f - a_l
             (q_hold, lower, slab, tank), *_ = np.linalg.lstsq(
@@ -362,7 +364,7 @@ def _valve_regulates(
 
 def _valve_drive(
     model: ThermalModel, state: ThermalState, q: float, outdoor: float, dt: float,
-    measured: bool = False,
+    measured: bool = False, house: House | None = None,
 ) -> ThermalState:
     """One step of recorded thermal power ``q`` into the candidate plant.
 
@@ -376,11 +378,11 @@ def _valve_drive(
     if not is_throttling(model.params.mixing_valve_mode):
         return model.simulate_step(
             state, electrical_power=0.0, outdoor_temp=outdoor, dt_hours=dt,
-            external_heat_kw=q,
+            external_heat_kw=q, house=house,
         )
     return model.simulate_step(
         state, electrical_power=power_for_heat_kw(model.params, model.compute_cop(outdoor), q),
-        outdoor_temp=outdoor, dt_hours=dt, measured_heat_kw=q if measured else None,
+        outdoor_temp=outdoor, dt_hours=dt, measured_heat_kw=q if measured else None, house=house,
     )
 
 
@@ -419,7 +421,7 @@ def _predict_step_excursion_plant(
         model = _sizing_model(
             ua, capacity, gains, slab_thermal_mass, slab_heat_transfer
         )
-    state = _held_state(model, baseline, outdoor)
+    house, state = opened_house(model.params, _held_state(model, baseline, outdoor))
     held = state.zone_temperatures or (baseline,)
 
     def off() -> float:
@@ -429,7 +431,7 @@ def _predict_step_excursion_plant(
     for q, remaining in ((step_thermal_kw, step_hours), (0.0, relax_hours)):
         while remaining > 1e-12:
             dt = min(dt_hours, remaining)
-            state = _valve_drive(model, state, q, outdoor, dt)
+            state = _valve_drive(model, state, q, outdoor, dt, house=house)
             peak = max(peak, off())
             remaining -= dt
     return peak, off()
@@ -848,13 +850,13 @@ def _simulate_slab_path(
     flags the entries of ``thermal_kw`` that are metered heat (:func:`_valve_drive`).
     """
     model = _candidate_model(ua, room_cap, gains, *slab_pair, two_zone)
-    state = _held_state(model, first_room_c, float(outdoor_c[0]))
+    house, state = opened_house(model.params, _held_state(model, first_room_c, float(outdoor_c[0])))
     rooms = [state.upper_floor_temperature]
     flags = np.zeros(len(thermal_kw), dtype=bool) if measured is None else measured
     for q, out, dt, flag in zip(thermal_kw, outdoor_c, dt_hours, flags):
         n_sub = max(1, int(np.ceil(float(dt) / SYSID_ROLLOUT_STEP_HOURS - 1e-9)))
         for _ in range(n_sub):
-            state = _valve_drive(model, state, float(q), float(out), float(dt) / n_sub, bool(flag))
+            state = _valve_drive(model, state, float(q), float(out), float(dt) / n_sub, bool(flag), house)
         rooms.append(state.upper_floor_temperature)
     return np.asarray(rooms)
 

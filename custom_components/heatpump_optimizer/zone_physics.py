@@ -21,15 +21,17 @@ from __future__ import annotations
 import math
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
-from typing import TYPE_CHECKING, Any, NamedTuple, cast
+from typing import TYPE_CHECKING, Any, NamedTuple
 
 import numpy as np
 
 from . import mixing_valve
 from .const import WOOD_TANK_MAX_TEMP
-from .emitters import House, heated_by, house_emitters, kept_slabs, zone_conductances, zone_heat
+from .emitters import (
+    House, buffer_capacity, circuit_nodes, circuit_total, heated_by, house_emitters, kept_slabs, split_heat, zone_conductances,
+)
 from .valve_store import (
-    SourceStep, buffer_capacity, circuit_total, buffer_loss_kw, combi_net_floored_kw, coupling_phi, coupling_spread_k,
+    SourceStep, buffer_loss_kw, combi_net_floored_kw, coupling_phi, coupling_spread_k,
     direct_excess_kw, floor_weighted_room, less_heats, lift_delivery, nzone_flow_set, nzone_valve_delivery, shared_heat, source_lifts,
     step_two_zone_excess, tank_charge_rate, tanks_coupled, two_tank_active, two_tank_coupling_kw, two_tank_rates, two_zone_flow_set,
     valve_two_zone_delivery, valve_ua,
@@ -423,9 +425,8 @@ def step_legacy_two_zone(
 
     house = house or house_emitters(p)
     floors, circuits, C_buf = house.floors, house.circuits, house.c_buf
-    above, below = floors
     T_upper, T_lower = state.upper_floor_temperature, state.lower_floor_temperature
-    nodes = (T_upper if above is None else cast(float, state.upper_slab_temperature), T_lower if below is None else state.slab_temperature)
+    nodes = circuit_nodes(floors, state)
     heated = heated_by(house, (T_upper, T_lower), nodes)
     T_buf = state.buffer_tank_temperature
 
@@ -447,10 +448,8 @@ def step_legacy_two_zone(
         model._step_emitter_kwh += circuit_total([*heats, *lifted]) * dt_hours
     else:
         over = step_two_zone_excess(p, limits, metered, pump_heat_kw, heated, dt_hours, house)
-        heats = shared_heat(circuits, thermal_power, over)
-        if over is not None:
-            refused = circuit_total(over)
-            thermal_power -= refused
+        heats, refused = shared_heat(circuits, thermal_power, over)
+        thermal_power -= refused
 
     new_wood, q_x = state.wood_tank_temperature, None
     # Reset before the wood block, whose booking must survive it, and so that a
@@ -476,11 +475,12 @@ def step_legacy_two_zone(
     if throttled:
         dT_buf, model._step_buffer_refused = map(float, tank_charge_rate(
             p, dT_buf, pump_heat_kw, T_buf, C_buf, dt_hours, q_x))
-    model._step_source_kw = circuit_total(lifted) if lifted else 0.0
+    model._step_source_kw = 0.0
     if lifted:
+        model._step_source_kw = circuit_total(lifted)
         heats = [store + source_kw for store, source_kw in zip(heats, lifted)]
 
-    every, beside = (heats, None) if house.alone else zone_heat(house, heats)
+    every, beside = split_heat(house, heats)
     d_upper, d_lower, d_above, d_below = model._two_zone_rates(
         floors, (T_upper, T_lower), nodes, outdoor_temp, every,
         (u_upper, u_lower), solar_radiation, hour_of_day, room_heat_kw, beside,

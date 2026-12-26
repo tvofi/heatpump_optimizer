@@ -13309,7 +13309,7 @@ for _kl_two in (True, False):
     _kl_end = _sh_opt(_kl_p)._compute_baseline_power(_kl_still, _kl_from, 0.25)[1]
     _kl_drift = {k: getattr(_kl_end, k) - getattr(_kl_held, k) for k in _SH_AIR[_kl_two] + tuple(slab.field for slab in _oe_em.slabs(_kl_p))}
     R.check(f"radiators beside floor heating, {'two floors' if _kl_two else 'one zone'}: the reference thermostat holds the air at the target, each slab steady",
-            max(map(abs, _kl_drift.values())) < 1e-9 and 0.0 < _oe_em.slab_parts(_kl_p)[0] < 1.0, f"{_kl_drift}")
+            max(map(abs, _kl_drift.values())) < 1e-9 and 0.0 < _oe_em.slab_parts(_oe_em.house_emitters(_kl_p))[0] < 1.0, f"{_kl_drift}")
 
 
 # The return from an absence and the diagnosis of an interval step the house they are given: both its slabs count there.

@@ -25,10 +25,11 @@ from .const import (
     CONF_VALVE_OUTLET_TEMP_ENTITY, CONF_WOOD_TANK_BOTTOM_ENTITY, CONF_WOOD_TANK_TOP_ENTITY,
 )
 from .emitters import (
-    LAWS, SERIES_CAP, configured_loss, emitter_circuits, emitter_ends, evidence_stay, floor_kinds, heat_shares, slabs, steepening,
+    LAWS, SERIES_CAP, buffer_capacity, configured_loss, emitter_circuits, emitter_ends, evidence_stay, floor_kinds, heat_shares, slabs,
+    steepening,
 )
 from .external_heat import wood_surplus_k
-from .valve_store import buffer_capacity, buffer_loss_kw
+from .valve_store import buffer_loss_kw
 
 if TYPE_CHECKING:
     from .heat_energy import Attribution

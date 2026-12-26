@@ -23,6 +23,7 @@ from __future__ import annotations
 
 from collections.abc import Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace as dataclass_replace
+from functools import partial
 from typing import Any, Final
 
 import numpy as np
@@ -871,6 +872,12 @@ def _zone_places(
     return floors if two_zone else floors[:1], floors, valved, around
 
 
+def _floors_kinds(p: ThermalParameters) -> Sequence[Collection[str]]:
+    """What :func:`layout_edges` draws the two floors by; one zone draws as an unanswered house's."""
+    zones = [[one.kind for one in zone] for zone in zone_entries(p)]
+    return zones if len(zones) == 2 else ((EMITTER_RADIATORS,), (EMITTER_FLOOR,))
+
+
 def _feeding(source: str, places: Sequence[str]) -> list[tuple[str, str]]:
     return [(source, place) for place in places]
 
@@ -1056,17 +1063,17 @@ def describe_setup(
     # no longer diverge (v3.16.0). The editor matches edited edge sets
     # against `catalog`, whose entries carry each layout's edges under THIS
     # configuration's flags, plus whether the configuration could store it.
-    kinds = [[one.kind for one in zone] for zone in zone_entries(p)] if p.two_zone_enabled else ((EMITTER_RADIATORS,), (EMITTER_FLOOR,))
-    active_edges = layout_edges(
-        p.topology_layout,
+    drawn_edges = partial(
+        layout_edges,
         two_zone=p.two_zone_enabled,
         wood=wood,
         dhw_coil=p.dhw_coil_active,
         dhw=p.dhw_enabled,
         combi=p.combi_tank_active,
         zone_groups=p.zone_groups,
-        kinds=kinds,
+        kinds=_floors_kinds(p),
     )
+    active_edges = drawn_edges(p.topology_layout)
     catalog = [
         {
             "key": layout.key,
@@ -1086,16 +1093,7 @@ def describe_setup(
                 throttling=valve,
                 wood_probe=p.wood_tank_configured,
             ),
-            "edges": [list(e) for e in layout_edges(
-                layout.key,
-                two_zone=p.two_zone_enabled,
-                wood=wood,
-                dhw_coil=p.dhw_coil_active,
-                dhw=p.dhw_enabled,
-                combi=p.combi_tank_active,
-                zone_groups=p.zone_groups,
-                kinds=kinds,
-            )],
+            "edges": [list(e) for e in drawn_edges(layout.key)],
         }
         for layout in LAYOUTS.values()
     ]
