@@ -48,22 +48,19 @@ destroyed the very budget table they were recording. Measure the scope:
   * otherwise  ->  Run the scripts scope.run names, directly.
 
 run.sh is GATE_SCOPE=auto (or full) GOLDEN_MODE=drift
-GOLDEN_REF=$(git merge-base origin/main HEAD) ./tests/run.sh: it leases each
-stress.py run alone and releases it after, so every other script runs
-unleased. The queue, the wait bound and holding the lease by hand across
-commands (tests/gate_lock.py, HPO_GATE_LOCK_LABEL) are
-.claude/rules/gate-scoping.md's; never remove a lock you did not create.
-Print the concurrent process count beside every timing RESULT.
+GOLDEN_REF=$(git merge-base origin/main HEAD) ./tests/run.sh: it leases
+stress.py and harness_headers.py, and slots heavy scripts (open_meteo.py:
+none). The queue, wait bound and hand lease (tests/gate_lock.py,
+HPO_GATE_LOCK_LABEL) are .claude/rules/gate-scoping.md's; never remove
+another's lock. Print the concurrent process count beside every timing RESULT.
 
-CI IS THE AUTHORITY EITHER WAY. Its fast, closures and browser jobs run the
-same run.sh in the same drift mode against the same merge base, on a runner
-that is not competing with you -- so wait for them with actions_list and let
-them be the verdict. What you run locally is the evidence CI structurally
-CANNOT produce, and that is the reason to run it: the mutation proof (delete
-the production line, run the closure, paste the failing check names,
-restore), the failing test at the merge base before the fix exists, and the
-finder's harness before and after. CI only ever runs the committed tree, and
-tools/ is INERT so no CI job runs a harness at all.
+CI IS THE AUTHORITY EITHER WAY. Its fast and arch-instrument jobs run run.sh
+(fast skips stress.py on PRs), on a runner not competing with you -- wait for
+CI and let it decide. Run locally what CI cannot produce: the mutation proof
+(delete the production line, run the closure, paste failing check names,
+restore), the failing test at the merge base, and the finder's harness before
+and after. CI runs only the committed tree; governance.yml runs seat --self-test
+steps, and no CI job runs a finder harness.
 
 Browser lane: NODE_PATH=/opt/node22/lib/node_modules
 PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers node tests/card_browser.mjs
