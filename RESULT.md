@@ -8,7 +8,7 @@ tree=6427c058c2fc9b649c63a12b0eaac5863dfaef59
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/structure.py rc=1 (31 s, logs/000.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_model.py rc=1 (216 s, logs/001.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_dhw.py rc=0 (144 s, logs/002.log)
-GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/typing_ruler.py: NOT RUN
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/typing_ruler.py rc=1 (17 s, logs/003.log)
 mypy-1: NOT RUN
 mypy-2: NOT RUN
 mypy-3: NOT RUN
@@ -107,7 +107,55 @@ mypy-3: NOT RUN
     |   ok   a rounded corner is the hinge outside its width, w/8 above it at the bound, its slope continuous; width 0 is the hinge bit for bit
     | 
     | 1 of 683 FEATURE CHECKS (MODEL SEAM) FAILED
+    FAIL errors did not grow  [recorded 0, measured 1 (+1)]
+    FAIL by_code[type-var] did not grow  [recorded 0, measured 1 (+1)]
+    ok   type_ignores did not grow
+    
+    FAIL by_code[type-var] did not grow  [recorded 0, measured 1 (+1)]
+    ok   type_ignores did not grow
+    
+    2 of 10 typing-ruler checks FAILED
+    FAIL the pinned census passed under HPO_TYPING_PYTHON  [/opt/hpo/venv-ha/bin/python exited 1; its own output is above. A non-zero exit is the census growing, or guard 2 refusing an unpinned interpreter]
+    
+    1 of 12 typing-ruler source checks FAILED
+    the last lines:
+    | 
+    | === typing ruler, source-only (no toolchain needed) ===
+    |   ok   every recorded typing count is a finite non-negative integer
+    |   ok   type_ignores did not grow
+    |   ok   the typing job's hashed lock installs the recorded pins
+    |   ok   no mypy configuration exists to suppress error codes from
+    |   ..   census recorded  [0 errors across 0 codes at d8c47a7b02be]
+    |   ok   guard 5: a failing pinned run reddens a check here
+    |   ok   guard 5: a passing pinned run does not
+    |   ok   guard 5: guard 2 refuses an unpinned interpreter rather than measuring
+    |   ok   the budget barrier refuses every non-finite or malformed count
+    |   ok   and both lanes refuse a NaN budget before comparing
+    |   ok   the lock check refuses a lock that disagrees with the budget
+    |   ok   guard 5: unset prints how to enable it and fails nothing
+    | 
+    | === typing ruler (mypy 2.4.1, homeassistant-stubs 2026.9.3, stub-free) ===
+    |   ok   every recorded typing count is a finite non-negative integer
+    |   ok   interpreter is at least Python 3.14.2
+    |   ok   mypy is pinned at 2.4.1
+    |   ok   homeassistant-stubs is pinned at 2026.9.3
+    |   ..   third-party resolution (chosen by the stubs, recorded not asserted)  [aiohttp==3.14.5, numpy==2.5.5, scipy-stubs==1.18.1.1, threadpoolctl==3.8.0, voluptuous==0.16.0]
+    |   ok   every third-party requirement is installed
+    |   ok   mypy exited 0 or 1 (clean, or errors found)
+    |   ok   production-only by construction: every error line is under custom_components/heatpump_optimizer/
+    | 
+    | ########## errors by module (reported, not ratcheted) ##########
+    |   optimizer.py                        1
+    |   FAIL errors did not grow  [recorded 0, measured 1 (+1)]
+    |   FAIL by_code[type-var] did not grow  [recorded 0, measured 1 (+1)]
+    |   ok   type_ignores did not grow
+    | 
+    | 2 of 10 typing-ruler checks FAILED
+    |   FAIL the pinned census passed under HPO_TYPING_PYTHON  [/opt/hpo/venv-ha/bin/python exited 1; its own output is above. A non-zero exit is the census growing, or guard 2 refusing an unpinned interpreter]
+    | 
+    | 1 of 12 typing-ruler source checks FAILED
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/structure.py rc=1: FAIL class_excess_loc 15539 > 15430 (+109)
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_model.py rc=1: FAIL the census drives exactly the readers the AST enumerates (no reader undriven, no driver stale)  [[('thermal_model', 'combi_space_net_kw')]]
+REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/typing_ruler.py rc=1: FAIL errors did not grow  [recorded 0, measured 1 (+1)]
 VERDICT: INCOMPLETE
