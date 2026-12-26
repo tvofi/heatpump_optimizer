@@ -20,7 +20,7 @@ card_drift rc=0 (5 s, logs/011.log)
 entities rc=0 (1647 s, inside tests/run.sh, logs/012.log)
 check_scopes rc=0 (34 s, logs/013.log)
 ha-floor rc=2 (15 s, logs/014.log)
-derive_closures: NOT RUN to its end yet: running for 30 min, last line: [08:07:10] record tests/boost_drift_replay.py
+derive_closures: NOT RUN to its end yet: running for 33 min, last line: [08:09:59] record tests/optimality.py
 closure-check: NOT RUN
 self-test launch: NOT RUN
 self-test policy-lint-mutants: NOT RUN
