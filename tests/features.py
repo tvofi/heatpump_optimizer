@@ -18238,11 +18238,11 @@ _ent = _gf.GridFeeSchedule(mode=_gf.MODE_ENTITY, fixed=0.1)
 R.check(
     "entity mode holds the live value flat across the horizon",
     np.allclose(_ent.fee_vector([_winter_day, _july_noon], 0.4), 0.5)
-    and abs(_ent.current_fee(_winter_day, None) - 0.1) < 1e-9,
+    and _ent.current_fee(_winter_day, None) is None and np.allclose(_ent.fee_vector([_winter_day, _july_noon], None), 0.1),
 )
 R.check(
     "an entity value that arrives non-finite prices as absent, not as NaN",
-    abs(_ent.current_fee(_winter_day, float("nan")) - 0.1) < 1e-9,
+    _ent.current_fee(_winter_day, float("nan")) is None,
     f"{_ent.current_fee(_winter_day, float('nan'))}",
 )
 
@@ -55331,7 +55331,7 @@ def _t4_adopt(*, two_zone=False, ua=None, upper=None, lower=None,
         c._thermal_params.lower_floor_heat_loss = lower
     c._sysid.result = _dc_replace(
         c._sysid.result,
-        completed=completed, heat_metered=True,
+        completed=completed,
         ua_profile_halfwidth=halfwidth,
         heat_loss_kw_per_c=heat_loss,
     )
@@ -55550,7 +55550,7 @@ def _adopt942(*, slab_mult=1.0, ua=None):
     if ua is not None:
         c._thermal_params.heat_loss_coefficient = ua
     c._sysid.result = _dc_replace(
-        c._sysid.result, completed=True, heat_metered=True, ua_profile_halfwidth=0.0,
+        c._sysid.result, completed=True, ua_profile_halfwidth=0.0,
         heat_loss_kw_per_c=0.30,
     )
     c._t4_escaped = _t4_call(c._adopt_system_identification)
@@ -64926,8 +64926,8 @@ R.check(
 # taught as usage on the settle interval; a fix that drops every
 # charge-affected interval instead loses the real draw. "dip" recovers; "draw"
 # is the same fall that stays down: it must keep what main booked. "edge" dips
-# on the interval ending exactly DHW_CHARGE_SETTLE_HOURS after the heated
-# sample, still inside the window. "space": a compressor start for SPACE
+# on the interval ending exactly 30 min (twice DHW_CHARGE_SETTLE_HOURS) after
+# the charge's end, still inside the window. "space": a compressor start for SPACE
 # heating never sets the plan's DHW flag, the learner's only heating input,
 # so the dip is learned exactly as on main -- the null control.
 def _chg_seq(temps, charged=True, start_hm=(8, 0), heated_at=(1,), saturday=False, step_min=5):
@@ -64974,10 +64974,10 @@ def _chg_seq(temps, charged=True, start_hm=(8, 0), heated_at=(1,), saturday=Fals
 
 
 _chg_dip = _chg_seq((50.0, 50.0, 48.0, 47.0, 48.5, 50.0, 50.0))
-_chg_draw = _chg_seq((50.0, 50.0, 48.0, 47.0, 47.0, 47.0, 47.0))
-_chg_edge = _chg_seq((50.0, 50.0, 50.0, 50.0, 48.0, 49.5, 50.0, 50.0))
+_chg_draw = _chg_seq((50.0, 50.0, 48.0) + (47.0,) * 7)
+_chg_edge = _chg_seq((50.0,) * 8 + (48.0, 49.5, 50.0, 50.0))
 _chg_space = _chg_seq((50.0, 50.0, 48.0, 47.0, 48.5, 50.0, 50.0), charged=False)
-_chg_space_draw = _chg_seq((50.0, 50.0, 48.0, 47.0, 47.0, 47.0, 47.0), charged=False)
+_chg_space_draw = _chg_seq((50.0, 50.0, 48.0) + (47.0,) * 7, charged=False)
 # The recovery crosses midnight: the rise in the tick that opens the next
 # day's occurrence still reaches the dip in the day it closes, and a later
 # rise takes nothing from the new day (a closed occurrence is final).
@@ -64997,12 +64997,12 @@ _chg_heated_rise = _chg_seq(
 )
 # A 3 K settle drop that recovers only 1 K: the usage learner still learns
 # the 2 K left, at the interval's own length, once the charge closes.
-_chg_partial = _chg_seq((50.0, 50.0, 50.0, 47.0, 48.0, 48.0, 48.0))
+_chg_partial = _chg_seq((50.0, 50.0, 50.0, 47.0) + (48.0,) * 6)
 # "draw", then a later 1 K rise after the charge has closed: a closed charge
 # takes nothing back.
 # The same partial recovery on a Saturday teaches the weekend day type.
-_chg_partial_sat = _chg_seq((50.0, 50.0, 50.0, 47.0, 48.0, 48.0, 48.0), saturday=True)
-_chg_late = _chg_seq((50.0, 50.0, 48.0, 47.0, 47.0, 47.0, 47.0, 48.0))
+_chg_partial_sat = _chg_seq((50.0, 50.0, 50.0, 47.0) + (48.0,) * 6, saturday=True)
+_chg_late = _chg_seq((50.0, 50.0, 48.0) + (47.0,) * 7 + (48.0,))
 _chg_reheat_ctl = _chg_seq((50.0, 47.0, 47.0, 47.0, 47.0, 47.0, 47.0), heated_at=(2,))
 # The learner runs once per coordinator refresh, optimization_interval: 30 min
 # by default, 10-120 min. At those cadences the interval ENDING at the first
@@ -74454,7 +74454,7 @@ R.check(
 import inspect as _r9p5_inspect  # noqa: E402
 
 _r9p5_band = round(_SysIdModule._Z_975 * _SysIdModule.SLAB_INTERCEPT_PRIOR_SD_KW, 3)
-_r9p5_cop_band = round(_SysIdModule._Z_975 * _SysIdModule.COP_PRIOR_LOG_SD, 4)
+_r9p5_cop_band = 0.0196  # told wrong by about 2 %: no width prices it, the bar holds it
 _r9p5_out_band = round(_SysIdModule._Z_975 * _SysIdModule.OUTDOOR_BIAS_PRIOR_SD_K, 4)
 _R9P5_AXES = {
     "house_ua": ("true_ua", (1.15,)), "house_capacity": ("true_mass", (1.5,)),
@@ -74466,11 +74466,11 @@ _R9P5_AXES = {
 _R9P5_MEASURED = {"drift": (0.1,)}  # a reading bias, not a declared quantity
 # Non-told step params (room_temp is in _R9P5_MEASURED; house expands to house_*).
 _R9P5_STEP_NON_TOLD = {"self", "now", "room_temp", "price", "price_horizon", "learner_samples", "max_power_kw", "plan_power_kw", "house"}
-# The fit estimates UA and the zone mass (they only seed it); each told quantity names its width.
+# The fit estimates UA and the zone mass (they only seed it); a told quantity names its width, or none where the sweep below holds the bar without one.
 _R9P5_ROLES = {
     "house_ua": None, "house_capacity": None, "house_gains": "SLAB_INTERCEPT_PRIOR_SD_KW",
     "house_slab_mass": "SLAB_PAIR_PRIOR_LOG_SD", "house_slab_transfer": "SLAB_PAIR_PRIOR_LOG_SD",
-    "cop": "COP_PRIOR_LOG_SD", "outdoor_temp": "OUTDOOR_BIAS_PRIOR_SD_K", "house_pump": "COP_PRIOR_LOG_SD",  # a derate scales heat as a COP does
+    "cop": None, "outdoor_temp": "OUTDOOR_BIAS_PRIOR_SD_K", "house_pump": None,  # a derate scales heat as a COP does
 }
 _r9p5_told = {f"house_{k}" for k in _r9p5_inspect.signature(_SysIdModule.HousePlant).parameters} | (
     set(_r9p5_inspect.signature(_SysIdModule.SystemIdentification.step).parameters) - _R9P5_STEP_NON_TOLD)
@@ -81501,8 +81501,8 @@ from heatpump_optimizer.accuracy import pairs_interval as _cg_pairs  # noqa: E40
 R.check(
     "a pending prediction pairs with the interval that closed from 3 minutes to "
     "2 hours old, both ends included; a re-run sooner or a gap longer pairs nothing",
-    _cg_pairs(0.05) and _cg_pairs(2.0) and _cg_pairs(1.0)
-    and not _cg_pairs(0.049) and not _cg_pairs(2.001),
+    _cg_pairs(0.05, 2.0) and _cg_pairs(2.0, 2.0) and _cg_pairs(1.0, 2.0)
+    and not _cg_pairs(0.049, 2.0) and not _cg_pairs(2.001, 2.0),
 )
 
 
