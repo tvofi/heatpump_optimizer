@@ -22,7 +22,7 @@ self-test record-row-generator rc=0 (0 s, logs/013.log)
 self-test review-carry rc=0 (4 s, logs/014.log)
 self-test review-packet rc=0 (5 s, logs/015.log)
 self-test review-strength-enumerator rc=0 (7 s, logs/016.log)
-self-test round-metrics: NOT RUN
+self-test round-metrics: NOT RUN to its end yet: running for 3 min, last line: no output yet
 self-test selftest-absorb: NOT RUN
 self-test survivor-list: NOT RUN
 self-test verdict-bus: NOT RUN
