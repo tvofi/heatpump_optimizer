@@ -57,3 +57,4 @@
 00:24:35 KILLED custom_components/heatpump_optimizer/optimizer.py:5076 RETURN_DEL by tests/features_surface.py (14s): simulate_plan with wood slots (50.0 l, no wood fuel configured) is refused as simulate_plan_wood_fuel_not_ready (#3798)
 00:24:35 KILLED custom_components/heatpump_optimizer/optimizer.py:5629 RETURN_DEL by tests/features_surface.py (14s): simulate_plan with wood slots (50.0 l, no wood fuel configured) is refused as simulate_plan_wood_fuel_not_ready (#3798)
 00:24:35 KILLED custom_components/heatpump_optimizer/slot_drivers.py:157 GUARD_OFF by tests/features_surface.py (61s): a pump mode that makes no hot water is on the hot-water plan sensor and in its own notice, and names no room
+00:25:03 KILLED custom_components/heatpump_optimizer/slot_drivers.py:190 RETURN_DEL by tests/features_surface.py (28s): simulate_plan with wood slots (50.0 l, no wood fuel configured) is refused as simulate_plan_wood_fuel_not_ready (#3798)
