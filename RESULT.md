@@ -138,7 +138,7 @@ self-test survivor-list rc=0 (0 s, logs/129.log)
 self-test mutant-router rc=0 (0 s, logs/130.log)
 self-test ci-probe-instrument rc=0 (2 s, logs/131.log)
 self-test code-scanning-wait rc=0 (0 s, logs/132.log)
-self-test ci-predictor: NOT RUN to its end yet: running for 3 min, last line: no output yet
+self-test ci-predictor rc=1 (234 s, logs/133.log)
 self-test local-alert-lister: NOT RUN
 self-test alert-lister-mutants: NOT RUN
 self-test prepr: NOT RUN
@@ -152,5 +152,63 @@ self-test selftest-scope: NOT RUN
 self-test selftest-scope-mutants: NOT RUN
 self-test unread: NOT RUN
 
+    FAIL a grammar the base tip shares and registers, under a HEAD that only edits the lane, is predicted green (CI merges HEAD into the tip) (rc 1)
+    PREDICT governance / wave-script AGREEMENT REFUSED       merge-subject-pr 53d493072 "Merge the solve pipeline's part P4 at its reviewed head": a merge commit whose subject is not GitHub's template. Merge through merge_train.py or merge_pr.sh, which pass no --subject; history cannot be rewritten, so 
+    PREDICT governance / wave-script AGREEMENT REFUSED       merge-subject-pr 606b8c724 "Merge the zone learner's second part (R12-NZONE-LEARNER)": a merge commit whose subject is not GitHub's template. Merge through merge_train.py or merge_pr.sh, which pass no --subject; history cannot be rewritten, so
+    PREDICT governance / wave-script AGREEMENT REFUSED       merge-subject-pr a7f5ae05a "Merge R12-CLASS-CLOSE-PRODUCT part 1 into batch D, first part": a merge commit whose subject is not GitHub's template. Merge through merge_train.py or merge_pr.sh, which pass no --subject; history cannot be rewritte
+    FAIL a lane edit under a branch merge, main already past it, is predicted green (null control: CI's origin/main is the base) (rc 1)
+    PREDICT governance / wave-script AGREEMENT REFUSED       merge-subject-pr 53d493072 "Merge the solve pipeline's part P4 at its reviewed head": a merge commit whose subject is not GitHub's template. Merge through merge_train.py or merge_pr.sh, which pass no --subject; history cannot be rewritten, so 
+    PREDICT governance / wave-script AGREEMENT REFUSED       merge-subject-pr 606b8c724 "Merge the zone learner's second part (R12-NZONE-LEARNER)": a merge commit whose subject is not GitHub's template. Merge through merge_train.py or merge_pr.sh, which pass no --subject; history cannot be rewritten, so
+    PREDICT governance / wave-script AGREEMENT REFUSED       merge-subject-pr a7f5ae05a "Merge R12-CLASS-CLOSE-PRODUCT part 1 into batch D, first part": a merge commit whose subject is not GitHub's template. Merge through merge_train.py or merge_pr.sh, which pass no --subject; history cannot be rewritte
+    FAIL a comment in the lane is predicted green (null control) (rc 1)
+    PREDICT governance / wave-script AGREEMENT REFUSED       merge-subject-pr 53d493072 "Merge the solve pipeline's part P4 at its reviewed head": a merge commit whose subject is not GitHub's template. Merge through merge_train.py or merge_pr.sh, which pass no --subject; history cannot be rewritten, so 
+    PREDICT governance / wave-script AGREEMENT REFUSED       merge-subject-pr 606b8c724 "Merge the zone learner's second part (R12-NZONE-LEARNER)": a merge commit whose subject is not GitHub's template. Merge through merge_train.py or merge_pr.sh, which pass no --subject; history cannot be rewritten, so
+    PREDICT governance / wave-script AGREEMENT REFUSED       merge-subject-pr a7f5ae05a "Merge R12-CLASS-CLOSE-PRODUCT part 1 into batch D, first part": a merge commit whose subject is not GitHub's template. Merge through merge_train.py or merge_pr.sh, which pass no --subject; history cannot be rewritte
+    FAIL a head copy of the lane that exits 1 is predicted green (null control: CI runs the base's) (rc 1)
+    PREDICT governance / wave-script AGREEMENT REFUSED       merge-subject-pr 53d493072 "Merge the solve pipeline's part P4 at its reviewed head": a merge commit whose subject is not GitHub's template. Merge through merge_train.py or merge_pr.sh, which pass no --subject; history cannot be rewritten, so 
+    PREDICT governance / wave-script AGREEMENT REFUSED       merge-subject-pr 606b8c724 "Merge the zone learner's second part (R12-NZONE-LEARNER)": a merge commit whose subject is not GitHub's template. Merge through merge_train.py or merge_pr.sh, which pass no --subject; history cannot be rewritten, so
+    PREDICT governance / wave-script AGREEMENT REFUSED       merge-subject-pr a7f5ae05a "Merge R12-CLASS-CLOSE-PRODUCT part 1 into batch D, first part": a merge commit whose subject is not GitHub's template. Merge through merge_train.py or merge_pr.sh, which pass no --subject; history cannot be rewritte
+    the last lines:
+    |   ok   null control: a script with no recording adds 0 s
+    |   ok   class-ratchet: every class in class_ratchet.json declares its `reads`
+    |   ok   class-ratchet: class-ratchet runs under --record-self-tests and by name, never on a default call
+    |   ok   class-ratchet: select: the config selects every ratcheted class
+    |   ok   class-ratchet: select: a tests/hastub module selects the three classes that import the package, and N-finally-return
+    |   ok   class-ratchet: select: a translation selects only N-leaf-imports-solver
+    |   ok   class-ratchet: select: tools/audit/enumerate.py and a round's D1/s3/out file select N-swallowed-failure
+    |   ok   class-ratchet: select: manifest.json selects the three classes that find the tree by it
+    |   ok   class-ratchet: select: a nested package .py selects the recursive classes and no top-level-only one
+    |   ok   class-ratchet: domain: every tracked file the 25 quick enumerators open selects its class
+    |   ok   class-ratchet: domain null: a read outside every scope, and a class the hook read nothing for, are named
+    |   ok   class-ratchet: domain: the hook follows a child process given a PYTHONPATH of its own
+    |   ok   class-ratchet: select: empty and non-py docs diffs select no class
+    |   ok   class-ratchet: select: www JS selects N-finally-return, and N-step-grid only without --no-card
+    |   ok   class-ratchet: select: tools/other.py selects only N-finally-return
+    |   ok   class-ratchet: select: tools/replay/export.py selects N-finally-return and N-silent-zero
+    |   ok   class-ratchet: select: services.yaml selects only N-step-grid
+    |   ok   class-ratchet: select: top-level package .py selects every known class
+    |   ok   class-ratchet: select: touching an enumerator selects that class and N-finally-return
+    |   ok   class-ratchet: select: touching ratchet.py selects every known class
+    |   ok   class-ratchet: select: a round-directory read selects its class with no round hardcoded
+    |   ok   class-ratchet: select: a class with no `reads`, or one that is no list, fails closed on any non-empty diff
+    |   ok   class-ratchet: null control 1 (non-production diff) skips enumerators even when tree holds a seam
+    |   ok   class-ratchet: null control 2 (clean production diff) runs selected classes and passes
+    |   ok   class-ratchet: positive control (planted +1 seam) predicts fast refusal
+    |   ok   class-ratchet: repairs() names tests/class_ratchet.py on a CLASS RATCHET prediction only
+    |   ok   class-ratchet: drop control emits advisory note and keeps rc=0
+    |   ok   class-ratchet: pure deletion of a production file is selected by predict() (not dropped by tracked filter)
+    |   ok   class-ratchet: silent enumerator predicts refusal
+    |   ok   class-ratchet: a seam line the count does not hold predicts refusal
+    |   ok   class-ratchet: a timed-out enumerator is silent, never a count
+    |   ok   class-ratchet: a timed-out enumerator predicts refusal
+    |   ok   class-ratchet: an enumerator failing on `import voluptuous` is a note
+    |   ok   class-ratchet: an enumerator failing on `import heatpump_optimizer.gone` is a refusal
+    |   ok   class-ratchet: a missing enumerator is named missing
+    |   ok   class-ratchet: a diff deleting the config predicts refusal; a tree without one, untouched, does not
+    |   ok   class-ratchet: a config-only diff recording a count below the tree predicts refusal
+    |   ok   class-ratchet: unreadable class_ratchet.json predicts refusal
+    |   ok   every JOB value is a name gate.REQUIRED owes
+    | ci_predict self-test: 4 failed
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
+REASON: self-test ci-predictor rc=1: FAIL a grammar the base tip shares and registers, under a HEAD that only edits the lane, is predicted green (CI merges HEAD into the tip) (rc 1)
 VERDICT: INCOMPLETE
