@@ -204,6 +204,7 @@
 /tests/plan_view.py                       @tvofi
 /tests/profiles.py                        @tvofi
 /tests/run.sh                             @tvofi
+/tests/solve_state.py                     @tvofi
 /tests/stress.py                          @tvofi
 # Budget graders tests/run.sh executes from the pull request's copy (#4595):
 # loosening what one counts loosens its cap with no budget-file edit, so each

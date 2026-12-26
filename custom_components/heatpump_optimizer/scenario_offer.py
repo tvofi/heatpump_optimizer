@@ -136,7 +136,7 @@ def _state_attrs(hass: HomeAssistant, entity_id: str) -> dict[str, Any] | None:
     return attrs if isinstance(attrs, dict) else None
 
 
-def _is_excluded_er(entry: Any, hass: HomeAssistant) -> bool:
+def _is_excluded_er(entry: er.RegistryEntry, hass: HomeAssistant) -> bool:
     if getattr(entry, "entity_category", None) is not None:
         return True
     if str(getattr(entry, "unique_id", "") or "").endswith(("_status", "_actual")):
@@ -444,7 +444,7 @@ def _backfill_cutoffs(
     return cutoffs, earliest
 
 
-def _collect_stat_targets(hass: HomeAssistant, entry: Any, cfg: EntryConfig) -> dict[str, Any]:
+def _collect_stat_targets(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, cfg: EntryConfig) -> dict[str, Any]:
     eid = getattr(entry, "entry_id", "")
     tot_id = _er_entity_by_suffix(hass, eid, "_total_energy") or "sensor.hpo_total_energy"
     eng_id = cfg.heat_pump_energy_entity if cfg.heat_pump_energy_entity != tot_id else None
@@ -596,8 +596,8 @@ def _build_hourly_maps(
     spot_map: dict[int, float] = {}
     for ts, total_p in _extract_series(stats, meta, targets["cur_price_id"], "mean").items():
         h_local = datetime.fromtimestamp(ts, tz=timezone.utc).astimezone(local_tz)
-        fee_h = (fee_schedule.fixed + fee_map[ts]) if (fee_schedule.mode == "entity" and ts in fee_map) else fee_schedule.current_fee(h_local)
-        spot_map[ts] = total_p - fee_h
+        if (fee_h := fee_schedule.current_fee(h_local, fee_map.get(ts))) is not None:
+            spot_map[ts] = total_p - fee_h
     raw_pid = targets["raw_price_id"]
     if raw_pid and raw_pid in stats:
         scale_r = normalize_price_per_kwh(1.0, _meta_unit(meta, raw_pid)) or 1.0
@@ -616,7 +616,7 @@ def _build_hourly_maps(
 async def async_backfill_entry(
     *,
     hass: HomeAssistant,
-    entry: Any,
+    entry: HeatPumpOptimizerConfigEntry,
     ledger: MonthlyLedger,
     ctx: scenario_savings.BackfillContext,
     utc_now: datetime,

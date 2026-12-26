@@ -49,7 +49,10 @@ class FloorBreach(TypedDict):
 
 @dataclass(frozen=True)
 class Limits:
-    """The limits one solve ran under. ``floor_kw`` is the least a pump that cannot modulate runs at, else ``None``."""
+    """The limits one solve ran under, its arrays covering every step of the plan.
+
+    ``floor_kw`` is the least a pump that cannot modulate runs at, else ``None``.
+    """
 
     caps_kw: np.ndarray | None
     cap_reasons: np.ndarray | None
@@ -60,14 +63,13 @@ class Limits:
 
 def _held_by(step: int, planned_kw: float, limits: Limits) -> str | None:
     """The limit holding the pump back at ``step``, or ``None``: an Off window, else a ceiling the plan runs at or cannot start under."""
-    if limits.off_steps is not None and step < len(limits.off_steps) and limits.off_steps[step]:
+    if limits.off_steps is not None and limits.off_steps[step]:
         return CAUSE_QUIET_OFF
-    if limits.caps_kw is None or step >= len(limits.caps_kw):
+    if limits.caps_kw is None:
         return None
     cap = float(limits.caps_kw[step])
-    if cap >= limits.max_kw - _AT_CEILING_KW:
-        return None
-    if cap >= (limits.floor_kw or 0.0) and planned_kw < cap - _AT_CEILING_KW:
+    room_left = (limits.floor_kw or 0.0) <= cap and planned_kw < cap - _AT_CEILING_KW
+    if room_left or cap >= limits.max_kw - _AT_CEILING_KW:
         return None
     return REASON_IDLE_FUSE if limits.cap_reasons is None else str(limits.cap_reasons[step])
 

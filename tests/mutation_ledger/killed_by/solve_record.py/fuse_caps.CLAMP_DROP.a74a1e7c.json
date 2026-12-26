@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/solve_record.py:fuse_caps CLAMP_DROP a74a1e7c",
+  "killed_by": "tests/features_cycle.py",
+  "old": "    return None if fuse_kw is None else np.clip(fuse_kw - house_kw, 0.0, None)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`return None if fuse_kw is None else (fuse_kw - house_kw)`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=3."
+}

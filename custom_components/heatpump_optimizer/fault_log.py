@@ -342,7 +342,7 @@ def _release(rec: _Record) -> bool:
     return True
 
 
-async def async_close(entry: Any) -> None:
+async def async_close(entry: HeatPumpOptimizerConfigEntry) -> None:
     """Unsubscribe, cancel the deferred save, then save; a second call does nothing."""
     rec = _RECORDS.get(entry)
     if rec is not None and _release(rec):
@@ -353,7 +353,7 @@ def _iso(seconds: int) -> str:
     return datetime.fromtimestamp(seconds, timezone.utc).isoformat()
 
 
-def diagnostics_view(entry: Any) -> dict[str, Any] | None:
+def diagnostics_view(entry: HeatPumpOptimizerConfigEntry) -> dict[str, Any] | None:
     """The download's section: ``None`` with no source configured."""
     rec = _RECORDS.get(entry)
     if rec is None:

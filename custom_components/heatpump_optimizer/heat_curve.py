@@ -54,7 +54,7 @@ from collections import deque
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from weakref import WeakKeyDictionary
 
 from homeassistant.util import dt as dt_util
@@ -66,6 +66,9 @@ from .entry_config import EntryConfig
 from .payload import CurrentAction, Ecl110Payload
 from .inputs import NumberReading, number_reading, setpoint_step, write_setpoint
 from .log_latch import log_held
+
+if TYPE_CHECKING:
+    from .coordinator import HeatPumpOptimizerConfigEntry
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -114,7 +117,7 @@ class HeatCurveState:
 _STATES: WeakKeyDictionary[Any, HeatCurveState] = WeakKeyDictionary()
 
 
-def state_for(entry: Any) -> HeatCurveState:
+def state_for(entry: HeatPumpOptimizerConfigEntry) -> HeatCurveState:
     held = _STATES.get(entry)
     if held is None:
         held = _STATES[entry] = HeatCurveState()
@@ -142,7 +145,7 @@ def _restorer(config: Any) -> off_restore.Restorer | None:
     return off_restore.Restorer(entity_id, write_setpoint, neutral=0.0, restored=_restore_recorded)
 
 
-def _restore_recorded(entry: Any, _entity_id: str, value: float) -> None:
+def _restore_recorded(entry: HeatPumpOptimizerConfigEntry, _entity_id: str, value: float) -> None:
     """The restore wrote ``value``: the entity's last instruction, a new target.
 
     W2 and W3 then judge the next publish against the restore's write, never
@@ -160,7 +163,7 @@ def _baseline_reading(hass: Any, entity_id: str) -> float | None:
     return None if reading is None else reading.value
 
 
-def _persistent_restored(entry: Any, entity_id: str, value: float) -> None:
+def _persistent_restored(entry: HeatPumpOptimizerConfigEntry, entity_id: str, value: float) -> None:
     """The restore wrote the baseline: the last write, counted to its local day.
 
     Persisted by the restore's own save. A restore of an entity this record
@@ -233,7 +236,7 @@ def ecl110_legacy_payload(
     }
 
 
-def lag_hours(entry: Any, now: datetime, interval_minutes: float) -> float:
+def lag_hours(entry: HeatPumpOptimizerConfigEntry, now: datetime, interval_minutes: float) -> float:
     """Hours the modelled lag advances by: since the last call, else (none yet, or a clock that ran back) one interval."""
     held = state_for(entry)
     last, held.lag_at = held.lag_at, now
@@ -319,7 +322,7 @@ async def publish_ecl110_topics(
 
 async def publish(
     hass: Any,
-    entry: Any,
+    entry: HeatPumpOptimizerConfigEntry,
     config: Any,
     displace_int: int,
     legacy_payload: Ecl110Payload,
@@ -422,7 +425,7 @@ def write_cap_per_day(config: Any) -> int:
 
 
 async def write_displace(
-    hass: Any, entry: Any, config: Any, displace_int: int, still: Callable[[], bool] = lambda: True
+    hass: Any, entry: HeatPumpOptimizerConfigEntry, config: Any, displace_int: int, still: Callable[[], bool] = lambda: True
 ) -> bool:
     """The entity arm: write ``displace_int`` K to the offset entity; True when sent.
 
@@ -470,7 +473,7 @@ async def write_displace(
     return True
 
 
-async def _send(hass: Any, entry: Any, entity_id: str, target: float) -> bool:
+async def _send(hass: Any, entry: HeatPumpOptimizerConfigEntry, entity_id: str, target: float) -> bool:
     """The one service call of either kind's arm; a failure latched, never raised.
 
     Read again here: Home Assistant drops a call to an entity that stopped
@@ -581,7 +584,7 @@ def _persistent_refusal(entity_id: str, reading: NumberReading | None) -> tuple[
 
 
 async def write_persistent(
-    hass: Any, entry: Any, config: Any, displace_int: int, still: Callable[[], bool] = lambda: True
+    hass: Any, entry: HeatPumpOptimizerConfigEntry, config: Any, displace_int: int, still: Callable[[], bool] = lambda: True
 ) -> bool:
     """Kind persistent's arm: write baseline + ``displace_int`` K; True when sent.
 
@@ -624,7 +627,7 @@ async def write_persistent(
 
 
 async def _write_persistent_target(
-    hass: Any, entry: Any, config: Any, state: dict[str, Any], reading: float, target: float, seen: str,
+    hass: Any, entry: HeatPumpOptimizerConfigEntry, config: Any, state: dict[str, Any], reading: float, target: float, seen: str,
     still: Callable[[], bool] = lambda: True,
 ) -> bool:
     """W1, the dwell, the W3 latch and the day's budget, then arm and write ahead."""
@@ -672,7 +675,7 @@ async def _write_persistent_target(
 
 
 async def _saved_ahead(
-    hass: Any, entry: Any, state: dict[str, Any], prior: dict[str, Any], still: Callable[[], bool]
+    hass: Any, entry: HeatPumpOptimizerConfigEntry, state: dict[str, Any], prior: dict[str, Any], still: Callable[[], bool]
 ) -> bool:
     """Save the record written ahead of its send; False, with ``prior`` put back, once the step ended meanwhile."""
     await off_restore.async_save_state(hass, entry)
@@ -684,7 +687,7 @@ async def _saved_ahead(
     return running
 
 
-def diagnostics(entry: Any, config: Any) -> dict[str, Any]:
+def diagnostics(entry: HeatPumpOptimizerConfigEntry, config: Any) -> dict[str, Any]:
     """The entity arm's record, for the diagnostics bundle.
 
     Counts and numbers only: the entity, kind and band are the config

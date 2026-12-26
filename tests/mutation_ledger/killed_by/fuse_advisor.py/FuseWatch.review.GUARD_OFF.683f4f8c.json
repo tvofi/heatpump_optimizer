@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/fuse_advisor.py:FuseWatch.review GUARD_OFF 683f4f8c",
+  "killed_by": "tests/features_cycle.py",
+  "old": "        if blocked is not None:  # a suppressed channel is not evidence about the house's demand",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:  # a suppressed channel is not evidence about the house's demand`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=3."
+}

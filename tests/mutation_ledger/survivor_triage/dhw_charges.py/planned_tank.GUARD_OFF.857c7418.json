@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:planned_tank GUARD_OFF 857c7418",
+  "old": "    if walk is not None and not alone:",
+  "reason": "Equivalent (GUARD_OFF): the guard returns only with cop_partload_derate off. With the guard off the tank is walked again: a shared one by the same joint walk with dhw_alone set, which only picks the level the derate prices; an unshared one alone, on the same plan and draws. The compressor level prices nothing without the derate, so both give the tank the plan walk holds.",
+  "verdict": "equivalent"
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/off_restore.py:_stop_switches RETURN_DEL 32936452",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    return {key: restorer for key, restorer in made.items() if restorer is not None and restorer.switch}",
+  "reason": "Measured by running tests/features_actuation.py on a clone at 4312b86e91 with the line replaced by the ledger's own RETURN_DEL mutant (`pass`): rc=0 failed=0 to rc=1, the script stopping with an error in the first setup, before its checks are counted."
+}

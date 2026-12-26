@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/off_restore.py:async_let_go GUARD_OFF d341190f",
+  "old": "    if not any(_STOP_RESTORES.get(key) for key in held.armed.keys() | held.writing.keys()):",
+  "reason": "Equivalent (GUARD_OFF, `if not any(_STOP_RESTORES.get(key) for key in held.armed.keys() | held.writing.keys()):` -> `if False:`): with no stop-armed key armed or being written, `async_restore(only=_STOP_RESTORES)` skips every key, so it writes and saves nothing, and the `let_go_by` set on the way is read only here and cleared by the next setup (tests/features_actuation.py whole, on the mutant: survived).",
+  "verdict": "equivalent"
+}

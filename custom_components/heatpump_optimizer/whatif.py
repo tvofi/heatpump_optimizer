@@ -67,7 +67,6 @@ from .const import (
 )
 from .dhw_schedule import DHWWindowError, parse_weekly_windows, parse_windows
 from .drift import utc_elapsed_seconds
-from .payload import FuseAdvisor
 from .plan_slots import plan_slots
 from .quiet_windows import state_snapshot
 from .thermal_model import WeatherSeries, mold_safe_room_floor
@@ -224,31 +223,6 @@ def reference_cost(optimizer: Any, inputs: Any) -> float:
     except _ReferencePriced as priced:
         return float(priced.args[0])
     raise RuntimeError("the solve ended before its reference was priced")
-
-
-def fuse_advice_stands(advice: Mapping[str, Any], at: datetime | None, now: datetime) -> bool:
-    """Whether what the fuse advisor was told ``at`` still stands: asked this month and this week, or within a day where the ask failed."""
-    days = 1 if "error" in advice else 7
-    return at is not None and (at.year, at.month) == (now.year, now.month) and utc_elapsed_seconds(now, at) < days * 24 * 3600.0
-
-
-def fuse_advice(answer: Mapping[str, Any], month: str, fuse_a: float, candidate_a: float, candidate_kw: float) -> FuseAdvisor:
-    """The fuse advisor's verdict on ``candidate_a``, from the what-if solved under its cap."""
-    breach = float(answer.get("power_cap_breach_c") or 0.0)
-    # Blame the cap only for extra cold vs the uncapped baseline.
-    base_cold, sim_cold = answer.get("baseline_min_room_temperature"), answer.get("min_room_temperature")
-    if base_cold is not None and sim_cold is not None:
-        breach = max(0.0, min(breach, float(base_cold) - float(sim_cold)))
-    return {
-        "month": month,
-        "current_fuse_a": int(fuse_a),
-        "candidate_fuse_a": int(candidate_a),
-        "candidate_kw": round(candidate_kw, 2),
-        "feasible": breach <= 0.05,
-        "comfort_shortfall_c": round(breach, 2),
-        "worst_margin_kw": round(candidate_kw - float(answer.get("projected_peak_kw") or 0.0), 2),
-        "cost_delta_sek_month": answer.get(STEADY_KEY),
-    }
 
 
 def reference_days(live: tuple[Any, Any], sim: tuple[Any, Any]) -> tuple[Any, Any]:

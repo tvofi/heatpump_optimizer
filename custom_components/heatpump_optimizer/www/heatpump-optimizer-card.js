@@ -13,7 +13,7 @@ const CARD_TAG = "heatpump-optimizer-card";
 const EDITOR_TAG = "heatpump-optimizer-card-editor";
 const PROCESS_CARD_TAG = "heatpump-optimizer-process-card";
 const PROCESS_EDITOR_TAG = "heatpump-optimizer-process-card-editor";
-const CARD_VERSION = "11.2.0";
+const CARD_VERSION = "11.3.0";
 
 // Home Assistant's default --primary-color (#03a9f4) is 2.63:1 on a white
 // card — too light for text or for white label text on a filled button.
@@ -621,6 +621,7 @@ const STRINGS = {
     "reasons.room_floor": "Lifting the floor for a room below its target",
     "reasons.cheap_price": "Cheapest hours",
     "reasons.preheat_weather": "Pre-heating before colder weather",
+    "reasons.later_floor": "Heating ahead of a later minimum temperature",
     "reasons.scheduled": "Keeping the house at target",
     "reasons.terminal_value": "Leaving the house warm past the horizon",
     "reasons.solar_surplus": "Using solar surplus",
@@ -827,6 +828,7 @@ const STRINGS = {
 
     // expiry prose
     "time.tomorrow": "{time} tomorrow",
+    "time.today": "{time}",
     "time.on_weekday": "{time} on {weekday}",
 
     // setup page
@@ -1112,31 +1114,33 @@ const STRINGS = {
     "fold.hint": "Click to show or hide the details.",
     "whynow.title": "Why now",
     "whynow.metric":
-      "The reasons weighing on this hour's plan. Each row is one reason: the arrow shows whether it pushes the heat pump to run or to idle, and the percentage is its share of the total push this hour. A high share means that reason pushes hardest; the plan weighs the whole day's hours together, so the heat pump can still do the opposite this hour. No data means the optimizer has no plan for this hour yet, for example before the first solve or while the price forecast is missing.",
+      "What the plan would gain or lose without the run going on now. The optimizer takes this run out, plays the rest of the plan again and compares: ↑ means the plan is worse off without the run on that point, ↓ means it would save there. The percentage is that point's share of all the differences. No data means there is no plan for this hour yet, for example before the first solve or while the price forecast is missing.",
     "whynow.no_data": "No data",
     "whynow.all_neutral": "No effect now from any reason.",
     "whynow.dir_run": "pushes toward running",
     "whynow.dir_idle": "pushes toward idle",
     "whynow.dir_neutral": "no effect now",
     "whynow.weight": "{sign}{w}%",
-    "whynow.driver_price_rank": "Price rank",
-    "whynow.explain_price_rank":
-      "How cheap this slot is against the rest of the plan: the cheapest slot pushes fully toward running, the most expensive toward idle.",
-    "whynow.driver_comfort_floor": "Comfort floor",
-    "whynow.explain_comfort_floor":
-      "How far the room is from the middle of its comfort band, above the comfort floor: below the middle pushes toward running, above it toward idle.",
-    "whynow.driver_room_lift": "Room lift",
-    "whynow.explain_room_lift":
-      "How far a room below its target lifts the comfort floor in this slot; it only ever pushes toward running.",
-    "whynow.driver_mold_guard": "Mold guard",
-    "whynow.explain_mold_guard":
-      "How far the mold guard lifts the lowest allowed temperature above the comfort minimum in this slot; it only ever pushes toward running.",
-    "whynow.driver_away": "Away",
-    "whynow.explain_away":
-      "How far away mode or the holiday schedule lowers the lowest allowed temperature; it only ever pushes toward idle.",
-    "whynow.driver_forecast": "Forecast",
-    "whynow.explain_forecast":
-      "This slot's weather against the next 8 hours: colder, windier or wetter ahead pushes toward running now, more sun ahead toward idle.",
+    "whynow.later_floor": "Heating now so {zone} stays above {limit} °C at {when}.",
+    "whynow.later_floor_short": "Heating now so {zone} falls less far below {limit} °C at {when}.",
+    "whynow.without": "Without this run {zone} would be at {without} °C at {when}, and its minimum is {limit} °C.",
+    "whynow.zone_house": "the house",
+    "whynow.zone_upper": "the upper floor",
+    "whynow.zone_lower": "the lower floor",
+    "whynow.zone_hot_water": "the hot water",
+    "whynow.driver_energy": "Energy cost",
+    "whynow.explain_energy":
+      "What the run's electricity and fuel cost. It normally pushes toward idle; it pushes toward running only when the price is below zero.",
+    "whynow.driver_grid": "Starts and peaks",
+    "whynow.explain_grid": "What the run adds in compressor starts and in the power fee.",
+    "whynow.driver_end_heat": "Heat left at the end",
+    "whynow.explain_end_heat": "What it would cost to make the stored heat again after the plan ends.",
+    "whynow.driver_comfort": "Closeness to the target",
+    "whynow.explain_comfort": "How much further the rooms would be from their target temperature.",
+    "whynow.driver_ceiling": "Too warm",
+    "whynow.explain_ceiling": "How much the run heats above the highest allowed temperature.",
+    "whynow.driver_floor": "Minimum temperature",
+    "whynow.explain_floor": "How far below its lowest allowed temperature this part would fall later in the plan.",
     // The tile row and the header's status pill (R9-UI-3, #1791).
     "tiles.price_now": "Price now",
     "tiles.planned": "Planned heating",
@@ -1745,6 +1749,7 @@ const STRINGS = {
     "reasons.room_floor": "Lyfter golvet för ett rum under sin måltemperatur",
     "reasons.cheap_price": "Billigaste timmarna",
     "reasons.preheat_weather": "Förvärmer inför kallare väder",
+    "reasons.later_floor": "Värmer i förväg för en senare lägstatemperatur",
     "reasons.scheduled": "Håller huset på önskad temperatur",
     "reasons.terminal_value": "Lämnar huset varmt bortom horisonten",
     "reasons.solar_surplus": "Använder solöverskott",
@@ -1943,6 +1948,7 @@ const STRINGS = {
       "{edited}&nbsp;{currency}, uppskattat)",
 
     "time.tomorrow": "{time} i morgon",
+    "time.today": "{time}",
     "time.on_weekday": "{time} på {weekday}",
 
     "setup.not_published":
@@ -2210,31 +2216,34 @@ const STRINGS = {
     "fold.hint": "Klicka för att visa eller dölja detaljerna.",
     "whynow.title": "Varför nu",
     "whynow.metric":
-      "Skälen som väger på den här timmens plan. Varje rad är ett skäl: pilen visar om det driver värmepumpen att gå eller vila, och procenten är dess andel av den totala påverkan den här timmen. Hög andel betyder att skälet driver hårdast; planen väger hela dygnets timmar mot varandra, så värmepumpen kan ändå göra tvärtom den här timmen. Ingen data betyder att optimeraren ännu inte har någon plan för timmen, till exempel före första beräkningen eller när prisprognosen saknas.",
+      "Vad planen skulle vinna eller förlora utan körningen som pågår nu. Optimeraren tar bort körningen, spelar upp resten av planen igen och jämför: ↑ betyder att planen blir sämre på den punkten utan körningen, ↓ att den skulle spara där. Procenten är punktens andel av alla skillnader. Ingen data betyder att det ännu inte finns någon plan för timmen, till exempel före första beräkningen eller när prisprognosen saknas.",
     "whynow.no_data": "Ingen data",
     "whynow.all_neutral": "Ingen påverkan nu från något skäl.",
     "whynow.dir_run": "driver mot drift",
     "whynow.dir_idle": "driver mot vila",
     "whynow.dir_neutral": "ingen påverkan nu",
     "whynow.weight": "{sign}{w} %",
-    "whynow.driver_price_rank": "Prisrang",
-    "whynow.explain_price_rank":
-      "Hur billig luckan är mot resten av planen: den billigaste luckan driver helt mot drift, den dyraste mot vila.",
-    "whynow.driver_comfort_floor": "Komfortgolv",
-    "whynow.explain_comfort_floor":
-      "Hur långt rummet ligger från mitten av sitt komfortintervall, ovanför komfortgolvet: under mitten driver mot drift, över mot vila.",
-    "whynow.driver_room_lift": "Rumslyft",
-    "whynow.explain_room_lift":
-      "Hur mycket ett rum under sin måltemperatur lyfter komfortgolvet i luckan; det driver bara mot drift.",
-    "whynow.driver_mold_guard": "Mögelskydd",
-    "whynow.explain_mold_guard":
-      "Hur mycket mögelskyddet lyfter den lägsta tillåtna temperaturen över komfortminimum i luckan; det driver bara mot drift.",
-    "whynow.driver_away": "Bortaläge",
-    "whynow.explain_away":
-      "Hur mycket bortaläget eller helgschemat sänker den lägsta tillåtna temperaturen; det driver bara mot vila.",
-    "whynow.driver_forecast": "Prognos",
-    "whynow.explain_forecast":
-      "Luckans väder mot de kommande 8 timmarna: kallare, blåsigare eller blötare framöver driver mot drift nu, mer sol framöver mot vila.",
+    "whynow.later_floor": "Värmer nu för att {zone} ska hålla sig över {limit} °C kl. {when}.",
+    "whynow.later_floor_short": "Värmer nu för att {zone} inte ska falla lika långt under {limit} °C kl. {when}.",
+    "whynow.without":
+      "Utan den här körningen skulle {zone} ligga på {without} °C kl. {when}, och lägsta tillåtna är {limit} °C.",
+    "whynow.zone_house": "huset",
+    "whynow.zone_upper": "övre plan",
+    "whynow.zone_lower": "nedre plan",
+    "whynow.zone_hot_water": "varmvattnet",
+    "whynow.driver_energy": "Energikostnad",
+    "whynow.explain_energy":
+      "Vad körningens el och bränsle kostar. Det driver normalt mot vila; bara när priset är under noll driver det mot drift.",
+    "whynow.driver_grid": "Starter och effekttoppar",
+    "whynow.explain_grid": "Vad körningen lägger till i kompressorstarter och effektavgift.",
+    "whynow.driver_end_heat": "Värme kvar vid slutet",
+    "whynow.explain_end_heat": "Vad det skulle kosta att göra den lagrade värmen igen efter planens slut.",
+    "whynow.driver_comfort": "Närhet till målet",
+    "whynow.explain_comfort": "Hur mycket längre från sin måltemperatur rummen skulle hamna.",
+    "whynow.driver_ceiling": "För varmt",
+    "whynow.explain_ceiling": "Hur mycket körningen värmer över den högsta tillåtna temperaturen.",
+    "whynow.driver_floor": "Lägsta temperatur",
+    "whynow.explain_floor": "Hur långt under sin lägsta tillåtna temperatur den här delen skulle falla senare i planen.",
     // The tile row and the header's status pill (R9-UI-3, #1791).
     "tiles.price_now": "Pris nu",
     "tiles.planned": "Planerad uppvärmning",
@@ -2810,6 +2819,7 @@ const STRINGS = {
     "reasons.room_floor": "Untergrenze für einen Raum unter seiner Zieltemperatur anheben",
     "reasons.cheap_price": "Günstigste Stunden",
     "reasons.preheat_weather": "Vorheizen vor kälterem Wetter",
+    "reasons.later_floor": "Heizt voraus für eine spätere Mindesttemperatur",
     "reasons.scheduled": "Haus auf Zieltemperatur halten",
     "reasons.terminal_value": "Haus über den Planungshorizont hinaus warm halten",
     "reasons.solar_surplus": "Solarüberschuss nutzen",
@@ -2955,6 +2965,7 @@ const STRINGS = {
     "stats.delta_detail": "{verdict} als der gespeicherte Plan ({planned} → {edited}&nbsp;{currency}, geschätzt)",
     "stats.delta_detail_same": "gleich wie der gespeicherte Plan ({planned} → {edited}&nbsp;{currency}, geschätzt)",
     "time.tomorrow": "{time} morgen",
+    "time.today": "{time}",
     "time.on_weekday": "{time} am {weekday}",
     "setup.not_published": "Die Anlagenbeschreibung wurde noch nicht veröffentlicht. Sie erscheint mit den Plan-Sensoren, nachdem die Integration geladen ist.",
     "setup.editing_hint": "Zieh ein Kästchen, um es zu verschieben, zieh einen Anschluss, um zwei Kästchen zu verbinden, oder klicke auf eine Leitung, um sie zu entfernen. Nur eine Zeichnung, die einem unterstützten Aufbau entspricht, kann gespeichert werden.",
@@ -3140,31 +3151,34 @@ const STRINGS = {
     "fold.hint": "Klicken, um die Details ein- oder auszublenden.",
     "whynow.title": "Warum jetzt",
     "whynow.metric":
-      "Die Gründe, die den Plan dieser Stunde bestimmen. Jede Zeile ist ein Grund: Der Pfeil zeigt, ob er die Wärmepumpe zum Laufen oder zum Pausieren drängt, und der Prozentwert ist sein Anteil am gesamten Einfluss in dieser Stunde. Ein hoher Anteil bedeutet, dass dieser Grund am stärksten drängt; der Plan wägt alle Stunden des Tages gegeneinander ab, daher kann die Wärmepumpe in dieser Stunde trotzdem das Gegenteil tun. Keine Daten bedeutet, dass der Optimierer für diese Stunde noch keinen Plan hat, zum Beispiel vor der ersten Berechnung oder solange die Preisprognose fehlt.",
+      "Was der Plan ohne den gerade laufenden Lauf gewinnen oder verlieren würde. Der Optimierer nimmt diesen Lauf heraus, spielt den Rest des Plans noch einmal durch und vergleicht: ↑ bedeutet, dass der Plan in diesem Punkt ohne den Lauf schlechter wäre, ↓, dass er dort sparen würde. Der Prozentwert ist der Anteil dieses Punktes an allen Unterschieden. Keine Daten bedeutet, dass es für diese Stunde noch keinen Plan gibt, zum Beispiel vor der ersten Berechnung oder solange die Preisprognose fehlt.",
     "whynow.no_data": "Keine Daten",
     "whynow.all_neutral": "Derzeit wirkt kein Grund.",
     "whynow.dir_run": "drängt zum Laufen",
     "whynow.dir_idle": "drängt zum Pausieren",
     "whynow.dir_neutral": "derzeit ohne Einfluss",
     "whynow.weight": "{sign}{w} %",
-    "whynow.driver_price_rank": "Preisrang",
-    "whynow.explain_price_rank":
-      "Wie günstig dieses Zeitfenster im Vergleich zum Rest des Plans ist: Das günstigste Zeitfenster drängt voll zum Laufen, das teuerste zum Pausieren.",
-    "whynow.driver_comfort_floor": "Komfortuntergrenze",
-    "whynow.explain_comfort_floor":
-      "Wie weit der Raum von der Mitte seines Komfortbereichs entfernt ist, oberhalb der Komfortuntergrenze: Unterhalb der Mitte drängt es zum Laufen, darüber zum Pausieren.",
-    "whynow.driver_room_lift": "Raumanhebung",
-    "whynow.explain_room_lift":
-      "Wie weit ein Raum unter seiner Zieltemperatur die Komfortuntergrenze in diesem Zeitfenster anhebt; sie drängt immer nur zum Laufen.",
-    "whynow.driver_mold_guard": "Schimmelschutz",
-    "whynow.explain_mold_guard":
-      "Wie weit der Schimmelschutz die niedrigste zulässige Temperatur in diesem Zeitfenster über das Komfortminimum anhebt; er drängt immer nur zum Laufen.",
-    "whynow.driver_away": "Abwesenheit",
-    "whynow.explain_away":
-      "Wie weit der Abwesenheitsmodus oder das Feiertagsprofil die niedrigste zulässige Temperatur absenkt; er drängt immer nur zum Pausieren.",
-    "whynow.driver_forecast": "Prognose",
-    "whynow.explain_forecast":
-      "Das Wetter dieses Zeitfensters im Vergleich zu den nächsten 8 Stunden: Kälter, windiger oder nasser in Zukunft drängt jetzt zum Laufen, mehr Sonne in Zukunft zum Pausieren.",
+    "whynow.later_floor": "Heizt jetzt, damit {zone} um {when} über {limit} °C bleibt.",
+    "whynow.later_floor_short": "Heizt jetzt, damit {zone} um {when} weniger weit unter {limit} °C fällt.",
+    "whynow.without": "Ohne diesen Lauf läge {zone} um {when} bei {without} °C, und das Minimum ist {limit} °C.",
+    "whynow.zone_house": "das Haus",
+    "whynow.zone_upper": "das Obergeschoss",
+    "whynow.zone_lower": "das Untergeschoss",
+    "whynow.zone_hot_water": "das Warmwasser",
+    "whynow.driver_energy": "Energiekosten",
+    "whynow.explain_energy":
+      "Was Strom und Brennstoff des Laufs kosten. Das drängt normalerweise zum Pausieren; nur bei einem Preis unter null drängt es zum Laufen.",
+    "whynow.driver_grid": "Starts und Lastspitzen",
+    "whynow.explain_grid": "Was der Lauf an Verdichterstarts und Leistungsentgelt hinzufügt.",
+    "whynow.driver_end_heat": "Wärme am Planende",
+    "whynow.explain_end_heat": "Was es kosten würde, die gespeicherte Wärme nach dem Planende neu zu erzeugen.",
+    "whynow.driver_comfort": "Nähe zum Ziel",
+    "whynow.explain_comfort": "Wie viel weiter die Räume von ihrer Zieltemperatur entfernt wären.",
+    "whynow.driver_ceiling": "Zu warm",
+    "whynow.explain_ceiling": "Wie weit der Lauf über die höchste zulässige Temperatur heizt.",
+    "whynow.driver_floor": "Mindesttemperatur",
+    "whynow.explain_floor":
+      "Wie weit dieser Teil später im Plan unter seine niedrigste zulässige Temperatur fallen würde.",
     "tiles.price_now": "Preis jetzt",
     "tiles.planned": "Geplante Heizung",
     "tiles.planned_title": "Strom, den der aktuelle Plan über seinen Horizont zum Heizen verbraucht.",
@@ -3725,6 +3739,7 @@ const STRINGS = {
     "reasons.room_floor": "Nostetaan lattiaa huoneelle, joka on tavoitteensa alapuolella",
     "reasons.cheap_price": "Halvimmat tunnit",
     "reasons.preheat_weather": "Esilämmitys ennen kylmenevää säätä",
+    "reasons.later_floor": "Lämmitetään ennakkoon myöhempää vähimmäislämpötilaa varten",
     "reasons.scheduled": "Pidetään talo tavoitelämpötilassa",
     "reasons.terminal_value": "Jätetään talo lämpimäksi ennustejakson yli",
     "reasons.solar_surplus": "Käytetään aurinkoylijäämää",
@@ -3870,6 +3885,7 @@ const STRINGS = {
     "stats.delta_detail": "{verdict} kuin tallennettu suunnitelma ({planned} → {edited}&nbsp;{currency}, arvio)",
     "stats.delta_detail_same": "sama kuin tallennettu suunnitelma ({planned} → {edited}&nbsp;{currency}, arvio)",
     "time.tomorrow": "huomenna klo {time}",
+    "time.today": "klo {time}",
     "time.on_weekday": "{weekday} klo {time}",
     "setup.not_published": "Asennuksen kuvausta ei ole vielä julkaistu. Se tulee näkyviin suunnitelma-antureiden kanssa, kun integraatio on latautunut.",
     "setup.editing_hint": "Siirrä laatikkoa vetämällä, yhdistä kaksi laatikkoa vetämällä porttia tai poista putki napsauttamalla sitä. Vain tuettua asettelua vastaava piirros voidaan tallentaa.",
@@ -4054,25 +4070,35 @@ const STRINGS = {
     "fold.narrative_total": "{kwh} kWh · {cost} yhteensä",
     "fold.hint": "Näytä tai piilota tiedot napsauttamalla.",
     "whynow.title": "Miksi nyt",
-    "whynow.metric": "Syyt, jotka vaikuttavat tämän tunnin suunnitelmaan. Jokainen rivi on yksi syy: nuoli näyttää, työntääkö se lämpöpumppua käymään vai lepäämään, ja prosenttiosuus on sen osuus tämän tunnin kokonaistyönnöstä. Suuri osuus tarkoittaa, että syy työntää voimakkaimmin; suunnitelma punnitsee koko vuorokauden tunnit yhdessä, joten lämpöpumppu voi silti tehdä tällä tunnilla päinvastoin. Ei tietoja tarkoittaa, ettei optimoijalla ole vielä suunnitelmaa tälle tunnille, esimerkiksi ennen ensimmäistä ratkaisua tai kun hintaennuste puuttuu.",
+    "whynow.metric":
+      "Mitä suunnitelma voittaisi tai häviäisi ilman nyt käynnissä olevaa käyntijaksoa. Optimoija poistaa jakson, laskee muun suunnitelman uudelleen ja vertaa: ↑ tarkoittaa, että suunnitelma olisi tässä kohdassa huonompi ilman jaksoa, ↓ että se säästäisi siinä. Prosentti on kohdan osuus kaikista eroista. Ei tietoja tarkoittaa, ettei tälle tunnille ole vielä suunnitelmaa, esimerkiksi ennen ensimmäistä ratkaisua tai kun hintaennuste puuttuu.",
     "whynow.no_data": "Ei tietoja",
     "whynow.all_neutral": "Mikään syy ei vaikuta nyt.",
     "whynow.dir_run": "työntää käymään",
     "whynow.dir_idle": "työntää lepäämään",
     "whynow.dir_neutral": "ei vaikutusta nyt",
     "whynow.weight": "{sign}{w} %",
-    "whynow.driver_price_rank": "Hintajärjestys",
-    "whynow.explain_price_rank": "Kuinka halpa tämä jakso on suunnitelman muihin nähden: halvin jakso työntää täysin käymään, kallein lepäämään.",
-    "whynow.driver_comfort_floor": "Mukavuuden alaraja",
-    "whynow.explain_comfort_floor": "Kuinka kaukana huone on mukavuusalueensa keskikohdasta mukavuuden alarajan yläpuolella: keskikohdan alapuolella työntää käymään, yläpuolella lepäämään.",
-    "whynow.driver_room_lift": "Huoneen nosto",
-    "whynow.explain_room_lift": "Kuinka paljon tavoitteensa alapuolella oleva huone nostaa mukavuuden alarajaa tässä jaksossa; se työntää aina vain käymään.",
-    "whynow.driver_mold_guard": "Homesuoja",
-    "whynow.explain_mold_guard": "Kuinka paljon homesuoja nostaa alinta sallittua lämpötilaa mukavuuden vähimmäisrajan yläpuolelle tässä jaksossa; se työntää aina vain käymään.",
-    "whynow.driver_away": "Poissa",
-    "whynow.explain_away": "Kuinka paljon poissaolotila tai lomaaikataulu laskee alinta sallittua lämpötilaa; se työntää aina vain lepäämään.",
-    "whynow.driver_forecast": "Ennuste",
-    "whynow.explain_forecast": "Tämän jakson sää verrattuna seuraaviin 8 tuntiin: kylmempi, tuulisempi tai märempi edessä työntää nyt käymään, enemmän aurinkoa edessä lepäämään.",
+    "whynow.later_floor": "Lämmitetään nyt, jotta {zone} pysyy yli {limit} °C:n lämpötilassa ({when}).",
+    "whynow.later_floor_short": "Lämmitetään nyt, jotta {zone} putoaa vähemmän alle {limit} °C:n ({when}).",
+    "whynow.without": "Ilman tätä jaksoa {zone} olisi {without} °C:ssa ({when}), ja alaraja on {limit} °C.",
+    "whynow.zone_house": "talo",
+    "whynow.zone_upper": "yläkerta",
+    "whynow.zone_lower": "alakerta",
+    "whynow.zone_hot_water": "käyttövesi",
+    "whynow.driver_energy": "Energian hinta",
+    "whynow.explain_energy":
+      "Mitä jakson sähkö ja polttoaine maksavat. Se työntää yleensä lepäämään; käymään se työntää vain, kun hinta on alle nollan.",
+    "whynow.driver_grid": "Käynnistykset ja tehohuiput",
+    "whynow.explain_grid": "Mitä jakso lisää kompressorin käynnistyksiin ja tehomaksuun.",
+    "whynow.driver_end_heat": "Lämpöä jäljellä lopussa",
+    "whynow.explain_end_heat": "Mitä varastoidun lämmön tekeminen uudelleen maksaisi suunnitelman päätyttyä.",
+    "whynow.driver_comfort": "Läheisyys tavoitteeseen",
+    "whynow.explain_comfort": "Kuinka paljon kauempana huoneet olisivat tavoitelämpötilastaan.",
+    "whynow.driver_ceiling": "Liian lämmin",
+    "whynow.explain_ceiling": "Kuinka paljon jakso lämmittää yli korkeimman sallitun lämpötilan.",
+    "whynow.driver_floor": "Vähimmäislämpötila",
+    "whynow.explain_floor":
+      "Kuinka paljon alle alimman sallitun lämpötilansa tämä osa putoaisi myöhemmin suunnitelmassa.",
     "tiles.price_now": "Hinta nyt",
     "tiles.planned": "Suunniteltu lämmitys",
     "tiles.planned_title": "Sähkö, jota nykyinen suunnitelma käyttää lämmitykseen aikajänteellään.",
@@ -4633,6 +4659,7 @@ const STRINGS = {
     "reasons.room_floor": "Løfter gulvet for et rom under sin måltemperatur",
     "reasons.cheap_price": "Billigste timer",
     "reasons.preheat_weather": "Forvarmer før kaldere vær",
+    "reasons.later_floor": "Varmer i forkant av en senere minstetemperatur",
     "reasons.scheduled": "Holder huset på ønsket temperatur",
     "reasons.terminal_value": "Lar huset være varmt forbi horisonten",
     "reasons.solar_surplus": "Bruker solenergioverskudd",
@@ -4778,6 +4805,7 @@ const STRINGS = {
     "stats.delta_detail": "{verdict} sammenlignet med den lagrede planen ({planned} → {edited}&nbsp;{currency}, anslått)",
     "stats.delta_detail_same": "uendret sammenlignet med den lagrede planen ({planned} → {edited}&nbsp;{currency}, anslått)",
     "time.tomorrow": "{time} i morgen",
+    "time.today": "{time}",
     "time.on_weekday": "{time} på {weekday}",
     "setup.not_published": "Anleggsbeskrivelsen er ikke publisert ennå. Den vises sammen med plansensorene etter at integrasjonen er lastet.",
     "setup.editing_hint": "Dra en boks for å flytte den, dra i en port for å koble sammen to bokser, eller klikk på et rør for å fjerne det. Bare en tegning som tilsvarer en støttet layout kan lagres.",
@@ -4962,25 +4990,35 @@ const STRINGS = {
     "fold.narrative_total": "{kwh} kWh · {cost} totalt",
     "fold.hint": "Klikk for å vise eller skjule detaljene.",
     "whynow.title": "Hvorfor nå",
-    "whynow.metric": "Årsakene som veier på denne timens plan. Hver rad er én årsak: pilen viser om den presser varmepumpen til å gå eller hvile, og prosenten er dens andel av den totale påvirkningen denne timen. En høy andel betyr at årsaken presser hardest; planen veier hele døgnets timer mot hverandre, så varmepumpen kan likevel gjøre det motsatte denne timen. Ingen data betyr at optimalisatoren ennå ikke har noen plan for denne timen, for eksempel før første beregning eller når prisprognosen mangler.",
+    "whynow.metric":
+      "Hva planen ville vinne eller tape uten kjøringen som pågår nå. Optimalisatoren tar ut kjøringen, spiller resten av planen på nytt og sammenligner: ↑ betyr at planen blir dårligere på det punktet uten kjøringen, ↓ at den ville spare der. Prosenten er punktets andel av alle forskjellene. Ingen data betyr at det ennå ikke finnes noen plan for denne timen, for eksempel før første beregning eller når prisprognosen mangler.",
     "whynow.no_data": "Ingen data",
     "whynow.all_neutral": "Ingen påvirkning nå fra noen årsak.",
     "whynow.dir_run": "presser mot drift",
     "whynow.dir_idle": "presser mot hvile",
     "whynow.dir_neutral": "ingen påvirkning nå",
     "whynow.weight": "{sign}{w} %",
-    "whynow.driver_price_rank": "Prisrangering",
-    "whynow.explain_price_rank": "Hvor billig denne perioden er mot resten av planen: den billigste perioden presser helt mot drift, den dyreste mot hvile.",
-    "whynow.driver_comfort_floor": "Komfortgrense",
-    "whynow.explain_comfort_floor": "Hvor langt rommet ligger fra midten av komfortområdet, over komfortgrensen: under midten presser mot drift, over midten mot hvile.",
-    "whynow.driver_room_lift": "Romløft",
-    "whynow.explain_room_lift": "Hvor mye et rom under måltemperaturen løfter komfortgrensen i denne perioden; det presser bare mot drift.",
-    "whynow.driver_mold_guard": "Muggvern",
-    "whynow.explain_mold_guard": "Hvor mye muggvernet løfter den laveste tillatte temperaturen over komfortminimum i denne perioden; det presser bare mot drift.",
-    "whynow.driver_away": "Borte",
-    "whynow.explain_away": "Hvor mye bortemodus eller feriekalenderen senker den laveste tillatte temperaturen; det presser bare mot hvile.",
-    "whynow.driver_forecast": "Prognose",
-    "whynow.explain_forecast": "Været i denne perioden mot de neste 8 timene: kaldere, mer vind eller mer nedbør fremover presser mot drift nå, mer sol fremover mot hvile.",
+    "whynow.later_floor": "Varmer nå for at {zone} skal holde seg over {limit} °C kl. {when}.",
+    "whynow.later_floor_short": "Varmer nå for at {zone} skal falle mindre under {limit} °C kl. {when}.",
+    "whynow.without":
+      "Uten denne kjøringen ville {zone} ligget på {without} °C kl. {when}, og laveste tillatte er {limit} °C.",
+    "whynow.zone_house": "huset",
+    "whynow.zone_upper": "øvre etasje",
+    "whynow.zone_lower": "nedre etasje",
+    "whynow.zone_hot_water": "varmtvannet",
+    "whynow.driver_energy": "Energikostnad",
+    "whynow.explain_energy":
+      "Hva strømmen og brenselet til kjøringen koster. Det presser vanligvis mot hvile; bare når prisen er under null presser det mot drift.",
+    "whynow.driver_grid": "Starter og effekttopper",
+    "whynow.explain_grid": "Hva kjøringen legger til i kompressorstarter og effektledd.",
+    "whynow.driver_end_heat": "Varme igjen ved slutten",
+    "whynow.explain_end_heat": "Hva det ville koste å lage den lagrede varmen på nytt etter at planen er slutt.",
+    "whynow.driver_comfort": "Nærhet til målet",
+    "whynow.explain_comfort": "Hvor mye lenger unna måltemperaturen rommene ville vært.",
+    "whynow.driver_ceiling": "For varmt",
+    "whynow.explain_ceiling": "Hvor mye kjøringen varmer over den høyeste tillatte temperaturen.",
+    "whynow.driver_floor": "Minstetemperatur",
+    "whynow.explain_floor": "Hvor langt under sin laveste tillatte temperatur denne delen ville falle senere i planen.",
     "tiles.price_now": "Pris nå",
     "tiles.planned": "Planlagt oppvarming",
     "tiles.planned_title": "Strøm som gjeldende plan bruker til oppvarming over horisonten sin.",
@@ -5541,6 +5579,7 @@ const STRINGS = {
     "reasons.room_floor": "Hæver bunden for et rum under sit mål",
     "reasons.cheap_price": "Billigste timer",
     "reasons.preheat_weather": "Forvarmer inden koldere vejr",
+    "reasons.later_floor": "Varmer på forhånd til en senere mindstetemperatur",
     "reasons.scheduled": "Holder huset på målet",
     "reasons.terminal_value": "Efterlader huset varmt ud over horisonten",
     "reasons.solar_surplus": "Bruger solcelleoverskud",
@@ -5686,6 +5725,7 @@ const STRINGS = {
     "stats.delta_detail": "{verdict} end den gemte plan ({planned} → {edited}&nbsp;{currency}, estimeret)",
     "stats.delta_detail_same": "det samme som den gemte plan ({planned} → {edited}&nbsp;{currency}, estimeret)",
     "time.tomorrow": "{time} i morgen",
+    "time.today": "{time}",
     "time.on_weekday": "{time} på {weekday}",
     "setup.not_published": "Beskrivelsen af opsætningen er endnu ikke udgivet. Den vises sammen med plansensorerne, når integrationen er indlæst.",
     "setup.editing_hint": "Træk en boks for at flytte den, træk en port for at forbinde to bokse, eller klik på et rør for at fjerne det. Kun en tegning, der svarer til et understøttet layout, kan gemmes.",
@@ -5870,25 +5910,35 @@ const STRINGS = {
     "fold.narrative_total": "{kwh} kWh · {cost} i alt",
     "fold.hint": "Klik for at vise eller skjule detaljerne.",
     "whynow.title": "Hvorfor nu",
-    "whynow.metric": "De årsager, der vejer på denne times plan. Hver række er én årsag: pilen viser, om den skubber varmepumpen til at køre eller til at hvile, og procenten er dens andel af det samlede skub i denne time. En høj andel betyder, at årsagen skubber hårdest; planen afvejer hele dagens timer samlet, så varmepumpen stadig kan gøre det modsatte i denne time. Ingen data betyder, at optimeringen endnu ikke har nogen plan for denne time, for eksempel før den første beregning, eller mens prisprognosen mangler.",
+    "whynow.metric":
+      "Hvad planen ville vinde eller tabe uden den kørsel, der er i gang nu. Optimeringen tager kørslen ud, afspiller resten af planen igen og sammenligner: ↑ betyder, at planen er dårligere stillet på det punkt uden kørslen, ↓ at den ville spare der. Procenten er punktets andel af alle forskelle. Ingen data betyder, at der endnu ikke er nogen plan for denne time, for eksempel før den første beregning, eller mens prisprognosen mangler.",
     "whynow.no_data": "Ingen data",
     "whynow.all_neutral": "Ingen af årsagerne har effekt nu.",
     "whynow.dir_run": "skubber mod at køre",
     "whynow.dir_idle": "skubber mod at hvile",
     "whynow.dir_neutral": "ingen effekt nu",
     "whynow.weight": "{sign}{w} %",
-    "whynow.driver_price_rank": "Prisrang",
-    "whynow.explain_price_rank": "Hvor billigt dette tidsrum er i forhold til resten af planen: det billigste tidsrum skubber helt mod at køre, det dyreste mod at hvile.",
-    "whynow.driver_comfort_floor": "Komfortbund",
-    "whynow.explain_comfort_floor": "Hvor langt rummet er fra midten af sit komfortbånd, over komfortbunden: under midten skubber mod at køre, over den mod at hvile.",
-    "whynow.driver_room_lift": "Rumløft",
-    "whynow.explain_room_lift": "Hvor meget et rum under sit mål løfter komfortbunden i dette tidsrum; det skubber kun mod at køre.",
-    "whynow.driver_mold_guard": "Skimmelbeskyttelse",
-    "whynow.explain_mold_guard": "Hvor meget skimmelbeskyttelsen løfter den laveste tilladte temperatur over komfortminimummet i dette tidsrum; det skubber kun mod at køre.",
-    "whynow.driver_away": "Ude",
-    "whynow.explain_away": "Hvor meget fraværstilstanden eller ferieskemaet sænker den laveste tilladte temperatur; det skubber kun mod at hvile.",
-    "whynow.driver_forecast": "Prognose",
-    "whynow.explain_forecast": "Dette tidsrums vejr i forhold til de næste 8 timer: koldere, blæsende eller vådere vejr forude skubber mod at køre nu, mere sol forude mod at hvile.",
+    "whynow.later_floor": "Varmer nu, så {zone} bliver over {limit} °C kl. {when}.",
+    "whynow.later_floor_short": "Varmer nu, så {zone} falder mindre under {limit} °C kl. {when}.",
+    "whynow.without":
+      "Uden denne kørsel ville {zone} være {without} °C kl. {when}, og det laveste tilladte er {limit} °C.",
+    "whynow.zone_house": "huset",
+    "whynow.zone_upper": "øverste etage",
+    "whynow.zone_lower": "underetagen",
+    "whynow.zone_hot_water": "det varme vand",
+    "whynow.driver_energy": "Energipris",
+    "whynow.explain_energy":
+      "Hvad kørslens strøm og brændsel koster. Det skubber normalt mod at hvile; kun når prisen er under nul, skubber det mod at køre.",
+    "whynow.driver_grid": "Starter og effektspidser",
+    "whynow.explain_grid": "Hvad kørslen lægger til i kompressorstarter og effektbetaling.",
+    "whynow.driver_end_heat": "Varme tilbage til sidst",
+    "whynow.explain_end_heat": "Hvad det ville koste at lave den lagrede varme igen, efter at planen slutter.",
+    "whynow.driver_comfort": "Nærhed til målet",
+    "whynow.explain_comfort": "Hvor meget længere rummene ville være fra deres måltemperatur.",
+    "whynow.driver_ceiling": "For varmt",
+    "whynow.explain_ceiling": "Hvor meget kørslen varmer over den højeste tilladte temperatur.",
+    "whynow.driver_floor": "Mindstetemperatur",
+    "whynow.explain_floor": "Hvor langt under sin laveste tilladte temperatur denne del ville falde senere i planen.",
     "tiles.price_now": "Pris nu",
     "tiles.planned": "Planlagt opvarmning",
     "tiles.planned_title": "Elektricitet, som den nuværende plan bruger til opvarmning over sin horisont.",
@@ -5996,6 +6046,10 @@ const planState = (plan, kind) => plan.stateOf(plan.resolveEntity(kind));
 
 /** The system layout the integration publishes, or null before it does. */
 const setupTopology = (plan) => plan.attrRaw("setup_topology", null);
+
+/** Whether an entity id is a sensor's and ends in `suffix`. */
+const isSensorNamed = (id, suffix) =>
+  id.startsWith("sensor.") && id.endsWith(suffix);
 
 /** The line a failed service call shows, in the viewer's language
  * (D4-s3-01). Home Assistant formats a raised integration exception's
@@ -6598,32 +6652,24 @@ function targetMembers(data) {
   if (data && data.index !== undefined) return [Number(data.index)];
   return null;
 }
-const _coarsePointer = () => {
+/** Whether a media query holds; false where there is no browser to ask. */
+function mediaMatches(query) {
   try {
     return !!(
       typeof window !== "undefined" &&
       window.matchMedia &&
-      window.matchMedia("(pointer: coarse)").matches
+      window.matchMedia(query).matches
     );
   } catch (err) {
     return false;
   }
-};
+}
+const _coarsePointer = () => mediaMatches("(pointer: coarse)");
 // The card's only animation is a decorative fade on the zoom controls; a user
 // who asked the OS for reduced motion gets none of it. Read at render time
 // (the style block is rebuilt on every render), with a CSS media query as the
 // belt to this suspender for changes between renders.
-const _reducedMotion = () => {
-  try {
-    return !!(
-      typeof window !== "undefined" &&
-      window.matchMedia &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    );
-  } catch (err) {
-    return false;
-  }
-};
+const _reducedMotion = () => mediaMatches("(prefers-reduced-motion: reduce)");
 const PLAN_STEP_MS = 15 * 60000;
 
 // The headline row's sensors, found by entity-id suffix. Unlike the plan
@@ -7165,6 +7211,7 @@ const REASON_LABELS = {
   room_floor: "reasons.room_floor",
   cheap_price: "reasons.cheap_price",
   preheat_weather: "reasons.preheat_weather",
+  later_floor: "reasons.later_floor",
   scheduled: "reasons.scheduled",
   terminal_value: "reasons.terminal_value",
   solar_surplus: "reasons.solar_surplus",
@@ -7219,6 +7266,44 @@ function stop(ev) {
   if (ev && typeof ev.stopPropagation === "function") ev.stopPropagation();
 }
 
+/** A gesture the card has answered: no browser default, no outer handler. */
+function consume(ev) {
+  if (ev.preventDefault) ev.preventDefault();
+  stop(ev);
+}
+
+/** The keys that press a button: Enter and Space. */
+const isPressKey = (ev) => ev.key === "Enter" || ev.key === " ";
+
+/** Every element `sel` finds under `root` answers `type` with `handler`. */
+function listen(root, sel, type, handler) {
+  root.querySelectorAll(sel).forEach((el) => el.addEventListener(type, handler));
+}
+
+/** Every native button `sel` finds: its click stays inside the panel and runs
+ * `run(button, ev)`, whose promise the click returns. */
+function onButton(root, sel, run) {
+  root.querySelectorAll(sel).forEach((el) =>
+    el.addEventListener("click", (ev) => { stop(ev); return run(el, ev); }));
+}
+
+/** A drawn element that acts as a button: a click, Enter and Space run
+ * `run(ev, viaKeyboard)`, and none of them reaches the card. */
+function onPress(el, run) {
+  el.addEventListener("click", (ev) => { stop(ev); run(ev, false); });
+  el.addEventListener("keydown", (ev) => {
+    if (!isPressKey(ev)) return;
+    consume(ev);
+    run(ev, true);
+  });
+}
+
+/** A form field inside the panel: its click stays there, a change is an edit. */
+function onField(root, sel, onEdit) {
+  listen(root, sel, "click", stop);
+  listen(root, sel, "change", onEdit);
+}
+
 /** True when two measured widths differ enough to be worth re-rendering for.
  *
  * Sub-pixel jitter from fractional layout would otherwise re-render on every
@@ -7263,16 +7348,22 @@ function endOfDayAsMidnight(value) {
   return String(value).trim() === "24:00" ? "00:00" : value;
 }
 
+/** A day selector's lower-case form, with the spellings of "daily" and
+ * "weekend" folded; `daySelector` and `daysNamed` read the rest of it. */
+function dayWord(selector) {
+  const t = String(selector || "").trim().toLowerCase();
+  if (!t || t === "everyday" || t === "all") return "daily";
+  return t === "weekends" ? "weekend" : t;
+}
+
 /** The day selector a window carries, canonicalised the way the integration's
  * `dhw_schedule` reads it: "daily" (the default, and what a range without one
  * means), "weekdays", "weekend", or a day list such as "Tu-Fr" or "Sa,Su" --
  * kept, capitalised as the integration renders it. `null` for anything else. */
 const DAY_TOKENS = ["mo", "tu", "we", "th", "fr", "sa", "su"];
 function daySelector(token) {
-  const t = String(token || "").trim().toLowerCase();
-  if (!t || t === "daily" || t === "everyday" || t === "all") return "daily";
-  if (t === "weekdays") return "weekdays";
-  if (t === "weekend" || t === "weekends") return "weekend";
+  const t = dayWord(token);
+  if (["daily", "weekdays", "weekend"].includes(t)) return t;
   const compact = t.replace(/\s+/g, "");
   if (!/^[a-z]{2}(?:[-,][a-z]{2})*$/.test(compact)) return null;
   if (!compact.split(/[-,]/).every((d) => DAY_TOKENS.includes(d))) return null;
@@ -7336,17 +7427,51 @@ function formatWindows(windows) {
     .join(", ");
 }
 
+/** The draft's quiet rows as the two specs the integration stores. */
+function quietSpecs(draft) {
+  const spec = (keep) => formatWindows((draft.quietWindows || []).filter(keep));
+  return {
+    silent: spec((w) => w.action !== "off"),
+    off: spec((w) => w.action === "off"),
+  };
+}
+
+/** Why a draft's windows cannot be sent, in words, or "" when they can. */
+function windowProblemText(draft) {
+  const untimed = (w) => hourOf(w.start, null) === null || hourOf(w.end, null) === null;
+  const invalid = draft.dhwWindows.concat(draft.quietWindows || []).find(untimed);
+  if (invalid) {
+    return L("errors.invalid_window_time", { window: windowRange(invalid) });
+  }
+  const { silent, off } = quietSpecs(draft);
+  const clash = quietOverlapProblem(silent, off, formatWindows(draft.dhwWindows));
+  return clash ? quietOverlapText(clash) : "";
+}
+
+/** A windows spec as editor rows, a day's end shown as midnight. */
+const windowRows = (spec) =>
+  parseWindows(spec).map((w) => ({
+    days: w.days,
+    start: endOfDayAsMidnight(w.start),
+    end: endOfDayAsMidnight(w.end),
+  }));
+
+/** True when Home Assistant can take a service call. */
+const canCall = (hass) => !!hass && typeof hass.callService === "function";
+
+/** The line `key` with a failed service call's reason in it; the older lines
+ * name that place `{err}`, the advisor's `{error}`. */
+function failedCall(hass, key, err) {
+  const reason = serviceFailureText(hass, err);
+  return L(key, { err: reason, error: reason });
+}
+
 /** Quiet specs the service call should send. Empty strings are the clear:
  * `_canonical_quiet_updates({})` is `{}` (an omitted key leaves the stored
  * spec), and both specs as `""` writes those empties. Same as `dhw_windows`
  * in `overrides()`: an empty draft is the user removing the last window. */
 function quietServiceFields(draft) {
-  const silent = formatWindows(
-    (draft.quietWindows || []).filter((w) => w.action !== "off")
-  );
-  const off = formatWindows(
-    (draft.quietWindows || []).filter((w) => w.action === "off")
-  );
+  const { silent, off } = quietSpecs(draft);
   return {
     quiet_silent_windows: silent,
     quiet_off_windows: off,
@@ -7470,12 +7595,10 @@ function hhmmToHour(value) {
 
 /** Monday-first weekday indices for a `parseWindows` day selector. */
 function daysNamed(selector) {
-  const t = String(selector || "").trim().toLowerCase();
-  if (!t || t === "daily" || t === "everyday" || t === "all") {
-    return [0, 1, 2, 3, 4, 5, 6];
-  }
+  const t = dayWord(selector);
+  if (t === "daily") return [0, 1, 2, 3, 4, 5, 6];
   if (t === "weekdays") return [0, 1, 2, 3, 4];
-  if (t === "weekend" || t === "weekends") return [5, 6];
+  if (t === "weekend") return [5, 6];
   const compact = t.replace(/\s+/g, "");
   const tokens = DAY_TOKENS;
   if (!/^[a-z]{2}(?:[-,][a-z]{2})*$/.test(compact)) return [];
@@ -7719,6 +7842,9 @@ function clampNum(v, lo, hi) {
   return v < lo ? lo : v > hi ? hi : v;
 }
 
+/** Whether two dates fall on one calendar day, in the browser's zone. */
+const sameDay = (a, b) => a.toDateString() === b.toDateString();
+
 /** An expiry for prose.
  *
  * A pinned plan now lasts 20 hours from the moment it is applied, so the expiry
@@ -7729,29 +7855,36 @@ function clampNum(v, lo, hi) {
  * Dates are formatted in ACTIVE_LANG, not the browser locale: this string is
  * embedded in prose translated per hass.language, and a browser set to
  * another language would otherwise yield "Låst till 17:00 på Friday".
+ *
+ * `todayKey` words a same-day time for a sentence whose language needs its
+ * clock word there; the other days' strings already carry it.
  */
-function fmtExpiry(when) {
+function fmtExpiry(when, todayKey) {
   const time = when.toLocaleTimeString(ACTIVE_LANG, {
     hour: "2-digit",
     minute: "2-digit",
   });
   const today = new Date();
-  const sameDay =
-    when.getFullYear() === today.getFullYear() &&
-    when.getMonth() === today.getMonth() &&
-    when.getDate() === today.getDate();
-  if (sameDay) return time;
+  if (sameDay(when, today)) return todayKey ? L(todayKey, { time }) : time;
   const tomorrow = new Date(today);
   tomorrow.setDate(tomorrow.getDate() + 1);
-  const isTomorrow =
-    when.getFullYear() === tomorrow.getFullYear() &&
-    when.getMonth() === tomorrow.getMonth() &&
-    when.getDate() === tomorrow.getDate();
-  if (isTomorrow) return L("time.tomorrow", { time });
+  if (sameDay(when, tomorrow)) return L("time.tomorrow", { time });
   return L("time.on_weekday", {
     time,
     weekday: when.toLocaleDateString(ACTIVE_LANG, { weekday: "long" }),
   });
+}
+
+/** When a pinned plan ends, in words, or "" with no readable expiry. */
+function expiryText(stamp) {
+  const until = stamp ? new Date(stamp) : null;
+  return until && !Number.isNaN(until.getTime()) ? fmtExpiry(until) : "";
+}
+
+/** The "until ..." a pinned plan's messages end with, or "" with no expiry. */
+function untilSuffix(stamp) {
+  const expiry = expiryText(stamp);
+  return expiry ? L("slots.until_suffix", { expiry }) : "";
 }
 
 /** A temperature for prose: no trailing ".0" on whole degrees. */
@@ -10769,17 +10902,14 @@ class PlanSource {
 
   bindAwayStrip(root) {
     const hass = this.hass;
-    const call =
-      hass && typeof hass.callService === "function"
-        ? hass.callService.bind(hass)
-        : null;
+    const call = canCall(hass) ? hass.callService.bind(hass) : null;
     const toggle =
       root.querySelector("[data-away-toggle]") ||
       root.querySelector(".away-strip input[type=\"checkbox\"]");
     if (toggle) {
-      toggle.addEventListener("click", (ev) => ev.stopPropagation());
+      toggle.addEventListener("click", stop);
       toggle.addEventListener("change", (ev) => {
-        ev.stopPropagation();
+        stop(ev);
         this.host._awayOptimisticActive = !!toggle.checked;
         if (call) {
           call("heatpump_optimizer", "set_away", {
@@ -10793,9 +10923,9 @@ class PlanSource {
       root.querySelector("[data-away-return]") ||
       root.querySelector(".away-strip input[type=\"datetime-local\"]");
     if (ret) {
-      ret.addEventListener("click", (ev) => ev.stopPropagation());
+      ret.addEventListener("click", stop);
       ret.addEventListener("change", (ev) => {
-        ev.stopPropagation();
+        stop(ev);
         if (call) {
           call("heatpump_optimizer", "set_away", {
             return_time: ret.value || "",
@@ -11135,7 +11265,7 @@ class PlanSource {
     // `resolveEntity()` makes.
     for (const cand of candidates) {
       for (const id of Object.keys(states).sort()) {
-        if (!id.startsWith("sensor.") || !id.endsWith(cand)) continue;
+        if (!isSensorNamed(id, cand)) continue;
         this.statCache[suffix] = id;
         delete this.statMissAt[suffix];
         return states[id];
@@ -11303,7 +11433,7 @@ class HistorySource {
       if (!shapes[suffix]) return null;
       for (const form of forms) {
         for (const id of Object.keys(states).sort()) {
-          if (!id.startsWith("sensor.") || !id.endsWith(form)) continue;
+          if (!isSensorNamed(id, form)) continue;
           if (shapes[suffix](((states[id] || {}).attributes) || {})) return id;
         }
       }
@@ -11774,6 +11904,10 @@ function chartWidthPx(host, expanded) {
   return hostW > CARD_CHROME_PX ? hostW - CARD_CHROME_PX : 0;
 }
 
+/** The first element `sel` finds in a card's own markup, or null. */
+const inCard = (host, sel) =>
+  (host && host.shadowRoot ? host.shadowRoot.querySelector(sel) : null);
+
 /** The width the setup diagram is drawn at, in CSS px (D4-01).
  *
  * The row-target floor converts CSS px to viewBox units through the same
@@ -11785,8 +11919,7 @@ function chartWidthPx(host, expanded) {
  * width (the chart's #256 contract).
  */
 function setupWidthPx(host) {
-  const root = host && host.shadowRoot;
-  const svg = root && root.querySelector(".setup-svg");
+  const svg = inCard(host, ".setup-svg");
   if (svg && typeof svg.getBoundingClientRect === "function") {
     const r = svg.getBoundingClientRect();
     if (r && r.width) return r.width;
@@ -12037,8 +12170,7 @@ class ViewWindow {
     const sideways = Math.abs(ev.deltaX) > Math.abs(ev.deltaY);
     const panning = !zooming && (ev.shiftKey || sideways);
     if (!zooming && !panning) return;
-    if (ev.preventDefault) ev.preventDefault();
-    stop(ev);
+    consume(ev);
 
     if (zooming) {
       const at = timeAtClientX(ev.currentTarget, ev.clientX, geomOfChart(this.host, ev.currentTarget));
@@ -12138,16 +12270,9 @@ class ViewWindow {
       svg.addEventListener("wheel", this.onWheel, { passive: false });
       svg.addEventListener("pointerdown", this.onPanDown);
     });
-    const wire = (sel, fn) =>
-      root.querySelectorAll(sel).forEach((el) =>
-        el.addEventListener("click", (ev) => {
-          stop(ev);
-          fn();
-        })
-      );
-    wire(".vc-in", () => this.zoom(1 / VIEW_ZOOM_STEP, null));
-    wire(".vc-out", () => this.zoom(VIEW_ZOOM_STEP, null));
-    wire(".vc-reset", () => this.reset());
+    onButton(root, ".vc-in", () => this.zoom(1 / VIEW_ZOOM_STEP, null));
+    onButton(root, ".vc-out", () => this.zoom(VIEW_ZOOM_STEP, null));
+    onButton(root, ".vc-reset", () => this.reset());
   }
 }
 
@@ -12968,21 +13093,20 @@ function pathPoint(p) {
   return `${p.x.toFixed(2)} ${p.y.toFixed(2)}`;
 }
 
+/** A polyline's segments, as pairs of points. */
+const layoutSegments = (pts) => pts.slice(1).map((p, i) => [pts[i], p]);
+
+/** Straight strokes through `pts`, as path data. */
+const straightLine = (pts) => `M ${pts.map(pathPoint).join(" L ")}`;
+
+/** Each value held until the next point's time, then stepped. */
 function steppedLine(pts) {
-  let d = `M ${pathPoint(pts[0])}`;
-  for (let i = 1; i < pts.length; i++) {
-    d += ` L ${pathPoint({ x: pts[i].x, y: pts[i - 1].y })}`;
-    d += ` L ${pathPoint(pts[i])}`;
-  }
-  return d;
+  return straightLine(pts.flatMap((p, i) =>
+    (i ? [{ x: p.x, y: pts[i - 1].y }, p] : [p])));
 }
 
 function smoothLine(pts) {
-  if (pts.length < 3) {
-    let d = `M ${pathPoint(pts[0])}`;
-    for (let i = 1; i < pts.length; i++) d += ` L ${pathPoint(pts[i])}`;
-    return d;
-  }
+  if (pts.length < 3) return straightLine(pts);
   let d = `M ${pathPoint(pts[0])}`;
   for (let i = 0; i < pts.length - 1; i++) {
     const p0 = pts[i - 1] || pts[i];
@@ -13454,12 +13578,8 @@ class Legend {
 
   /** Wire every chip in `root` -- both copies, when the dialog is open. */
   attach(root) {
-    root
-      .querySelectorAll(".chip")
-      .forEach((el) => {
-        el.addEventListener("click", this.onChipClick);
-        el.addEventListener("focus", this.onChipFocus);
-      });
+    listen(root, ".chip", "click", this.onChipClick);
+    listen(root, ".chip", "focus", this.onChipFocus);
   }
 
   /** The phone's one-row legend scrolls sideways, and focus alone leaves a
@@ -13615,7 +13735,7 @@ class Legend {
   onChipClick(ev) {
     // A legend click must not also count as a click on the card, or toggling a
     // series would open the expanded view every time.
-    if (ev && typeof ev.stopPropagation === "function") ev.stopPropagation();
+    stop(ev);
     const el = ev.currentTarget;
     const key = el.getAttribute("data-key");
     if (!key) return;
@@ -14064,22 +14184,19 @@ class BoostStrip {
 
   /** Wire the strip's buttons inside `root`. A tap never opens the dialog. */
   bind(root) {
-    for (const strip of root.querySelectorAll(".boost-strip")) {
-      strip.addEventListener("click", (ev) => ev.stopPropagation());
-    }
-    for (const btn of [...root.querySelectorAll(".boost-pill"), ...root.querySelectorAll(".boost-act")]) {
-      btn.addEventListener("click", (ev) => {
-        ev.stopPropagation();
-        const start = btn.getAttribute("data-boost-start");
-        if (start) {
-          this.press(start, { duration: Number(btn.getAttribute("data-boost-minutes")) });
-        } else if (btn.getAttribute("data-boost-extend")) {
-          this.press(btn.getAttribute("data-boost-extend"), { extend: BOOST_EXTEND_MIN });
-        } else {
-          this.press(btn.getAttribute("data-boost-stop"), { active: false });
-        }
-      });
-    }
+    listen(root, ".boost-strip", "click", stop);
+    const pressed = (btn) => {
+      const start = btn.getAttribute("data-boost-start");
+      if (start) {
+        this.press(start, { duration: Number(btn.getAttribute("data-boost-minutes")) });
+      } else if (btn.getAttribute("data-boost-extend")) {
+        this.press(btn.getAttribute("data-boost-extend"), { extend: BOOST_EXTEND_MIN });
+      } else {
+        this.press(btn.getAttribute("data-boost-stop"), { active: false });
+      }
+    };
+    onButton(root, ".boost-pill", pressed);
+    onButton(root, ".boost-act", pressed);
   }
 
   /** One `set_boost` call for `channel`, scoped to this card's entry. A
@@ -14087,7 +14204,7 @@ class BoostStrip {
    * (its text shown at once), or BOOST_START_TIMEOUT_MS passes. */
   async press(channel, fields) {
     const hass = this.plan.hass;
-    if (!hass || typeof hass.callService !== "function") return;
+    if (!canCall(hass)) return;
     delete this.errors[channel];
     if (fields.duration !== undefined) this._wait(channel, fields.duration);
     this.host.renderForced();
@@ -14172,10 +14289,9 @@ class BoostStrip {
 function statusPill(plan, now) {
   const manual = plan.manualOverride();
   if (manual) {
-    const until = manual.expires_at ? new Date(manual.expires_at) : null;
-    const known = !!until && !Number.isNaN(until.getTime());
+    const time = expiryText(manual.expires_at);
     return { key: "manual", tone: "accent", title: "",
-      text: known ? L("status.manual", { time: fmtExpiry(until) }) : L("status.manual_open") };
+      text: time ? L("status.manual", { time }) : L("status.manual_open") };
   }
   const usable = (st) => hasNoState(st) ? null : st;
   const space = usable(planState(plan, "space"));
@@ -14340,40 +14456,55 @@ function breakdownRow({ key, label, valueText, muted = false, barPct = null, sub
   );
 }
 
-/** The "Why now" block (R10-WHY-NOW-WIDGET): the current step's drivers as
- * the space-plan sensor publishes them in `why_now`, one row each with its
- * direction mark and signed share of the push; one line when every driver
- * is neutral, the no-data line when the attribute is absent. Derives
- * nothing: the weights and directions are the solver's. */
+/** The "Why now" block (R10-WHY-NOW-WIDGET), from the space-plan sensor's
+ * `why_now` alone: each circuit's reason, what its run is for, and one row per
+ * term of the plan's objective with what the plan loses (↑) or saves (↓)
+ * without the run. A circuit not running has its reason and no rows. Derives
+ * nothing: the figures are the solver's. */
 function whyNowParts(plan) {
   const why = plan.attrRaw("why_now", null);
-  const drivers = knownCodes(why && why.drivers, "whynow.driver_");
+  const channels = why && Array.isArray(why.channels) ? why.channels : [];
   const mark = { run: "↑", idle: "↓" };
   const weightOf = (d) => Math.round(Number(d.weight) || 0);
   const valueOf = (d) => `${mark[d.direction] || "·"} ${L("whynow.weight", {
     sign: weightOf(d) > 0 ? "+" : weightOf(d) < 0 ? "−" : "", w: Math.abs(weightOf(d)) })}`;
-  // The folded line: the driver pushing hardest, else what the rows would say.
-  const lead = drivers.filter((d) => mark[d.direction])
-    .reduce((a, d) => (!a || Math.abs(weightOf(d)) > Math.abs(weightOf(a)) ? d : a), null);
-  const summary = !drivers.length ? L("whynow.no_data")
-    : lead ? `${L(`whynow.driver_${lead.code}`)} ${valueOf(lead)}` : L("whynow.all_neutral");
-  const rows = !drivers.length
-    ? `<div class="sb-text">${esc(L("whynow.no_data"))}</div>`
-    : drivers.every((d) => d.direction === "neutral")
-      ? `<div class="sb-text">${esc(L("whynow.all_neutral"))}</div>`
-      : drivers.map((d) => {
-        const label = L(`whynow.driver_${d.code}`);
-        const valueText = valueOf(d);
-        const dir = L(`whynow.dir_${mark[d.direction] ? d.direction : "neutral"}`);
-        return breakdownRow({
-          key: d.code, label, valueText, muted: d.direction === "neutral",
-          barPct: Math.abs(weightOf(d)), sub: [["sb-text", dir]],
-          title: `${label}: ${dir}, ${valueText}\n${L(`whynow.explain_${d.code}`)}\n${L("whynow.metric")}`,
-        });
-      }).join("");
+  const zone = (z) => L(`whynow.zone_${z}`);
+  const floorText = (key, f) => L(key, { zone: zone(f.zone), limit: fmtTemp(Number(f.limit_c)),
+    without: fmtTemp(Number(f.without_c)), when: fmtExpiry(new Date(f.at), "time.today") });
+  // The plan itself can miss the minimum (a pump too small for the day): then
+  // the run only makes the miss smaller, and the sentence says so.
+  const reasonOf = (ch) => (ch.reason === "later_floor" && ch.floor
+    ? floorText(Number(ch.floor.with_c) < Number(ch.floor.limit_c) ? "whynow.later_floor_short" : "whynow.later_floor", ch.floor)
+    : IDLE_SUB_LINE[ch.reason]
+      ? `${L(ch.channel === "space" ? "why.space_off" : "why.dhw_off")}: ${L(IDLE_SUB_LINE[ch.reason])}`
+      : L(REASON_LABELS[ch.reason] || "whynow.no_data"));
+  const text = (s) => `<div class="sb-text">${esc(s)}</div>`;
+  const row = (d) => {
+    const label = d.zone ? `${L(`whynow.driver_${d.code}`)}: ${zone(d.zone)}` : L(`whynow.driver_${d.code}`);
+    const dir = L(`whynow.dir_${mark[d.direction] ? d.direction : "neutral"}`);
+    return breakdownRow({
+      key: d.zone ? `${d.code}_${d.zone}` : d.code, label, valueText: valueOf(d), muted: d.direction === "neutral",
+      barPct: Math.abs(weightOf(d)), sub: [["sb-text", dir]],
+      title: `${label}: ${dir}, ${valueOf(d)}\n${L(`whynow.explain_${d.code}`)}\n${L("whynow.metric")}`,
+    });
+  };
+  const section = (ch) => {
+    const drivers = knownCodes(ch.drivers, "whynow.driver_");
+    return [
+      channels.length > 1 ? `<div class="sb-head"><span class="sb-name">${
+        esc(L(ch.channel === "space" ? "errors.diag_space" : "errors.diag_dhw"))}</span></div>` : "",
+      text(reasonOf(ch)),
+      ch.floor ? text(floorText("whynow.without", ch.floor)) : "",
+      ...(drivers.length && drivers.every((d) => d.direction === "neutral")
+        ? [text(L("whynow.all_neutral"))] : drivers.map(row)),
+    ].join("");
+  };
+  // The folded line: the circuit that runs, space heating first.
+  const lead = channels.find((ch) => ch.drivers) || channels[0];
   return {
-    summary,
-    body: `<div class="score-breakdown why-now" data-block="why-now" title="${esc(L("whynow.metric"))}">${rows}</div>`,
+    summary: lead ? reasonOf(lead) : L("whynow.no_data"),
+    body: `<div class="score-breakdown why-now" data-block="why-now" title="${esc(L("whynow.metric"))}">${
+      channels.length ? channels.map(section).join("") : text(L("whynow.no_data"))}</div>`,
   };
 }
 
@@ -15190,10 +15321,10 @@ function learnerPhase(p) {
   if (p.phase === "off") return null;
   if (p.phase === "frozen") {
     // Held by a boost, an open window or an unusable reading: only the boost has an end and a line of its own.
-    const until = p.frozen_until ? new Date(p.frozen_until) : null;
+    const until = expiryText(p.frozen_until);
     const boost = p.waiting_for === "boost_space";
     return { text: !boost ? L("health.learner_frozen_other")
-      : until && !isNaN(until) ? L("health.learner_frozen", { time: fmtExpiry(until) }) : L("health.learner_frozen_any"),
+      : until ? L("health.learner_frozen", { time: until }) : L("health.learner_frozen_any"),
       share: (pct || 0) / 100 };
   }
   if (p.phase === "waiting") {
@@ -15662,14 +15793,11 @@ function advisorPageHtml(host) {
  * lane the card already owns, rather than a second one grown here. */
 function attachAdvisorPage(host, root) {
   attachAdvisorInbox(host, root);
-  for (const row of root.querySelectorAll(".fact-row")) {
-    row.addEventListener("click", (ev) => {
-      stop(ev);
-      const key = row.dataset.key;
-      if (!key) return;
-      openSetupSlot(host, key, ev);
-    });
-  }
+  onButton(root, ".fact-row", (row, ev) => {
+    const key = row.dataset.key;
+    if (!key) return;
+    openSetupSlot(host, key, ev);
+  });
 }
 
 const ASSISTANT_CSS = `
@@ -15828,8 +15956,7 @@ function attachSetupAssistant(host, root) {
   };
   // One call at a time, every terminal path rendered: the busy state lives on
   // the host, so a render while the call runs keeps it.
-  const runAction = async (ev, cls, handler, busyText) => {
-    stop(ev);
+  const runAction = async (cls, handler, busyText) => {
     if (host._asstBusy) return;
     if (aiSel && aiSel.value) host._asstAiEntity = aiSel.value;
     host._asstAnswer = readAnswer();
@@ -15839,7 +15966,7 @@ function attachSetupAssistant(host, root) {
     try {
       await handler();
     } catch (err) {
-      host._asstStatus = L("setup.assistant_err", { err: serviceFailureText(host.hass, err) });
+      host._asstStatus = failedCall(host.hass, "setup.assistant_err", err);
       host._asstReveal = true;
     } finally {
       host._asstBusy = "";
@@ -15847,7 +15974,7 @@ function attachSetupAssistant(host, root) {
     host._render();
   };
   const wireAction = (cls, handler, busyText) => {
-    box.querySelector(`.${cls}`)?.addEventListener("click", (ev) => runAction(ev, cls, handler, busyText));
+    onButton(box, `.${cls}`, () => runAction(cls, handler, busyText));
   };
   wireAction("asst-export", async () => {
     const out = await call("export_tuning_brief", {});
@@ -15862,7 +15989,7 @@ function attachSetupAssistant(host, root) {
     await suggest({ ai_task_entity: askEntity(), stage: false }, "ai_task");
   }, () => L("setup.assistant_busy_ask", { entity: askEntity() }));
   if (host._asstResult && Array.isArray(host._asstResult.accepted) && host._asstResult.accepted.length) {
-    box.querySelector(".asst-apply")?.addEventListener("click", (ev) => runAction(ev, "asst-apply", async () => {
+    onButton(box, ".asst-apply", () => runAction("asst-apply", async () => {
       const answer = host._asstSource === "ai_task"
         ? JSON.stringify({
           format: "hpo-suggest/1",
@@ -15933,10 +16060,8 @@ function scenarioBannerHtml(status) {
 }
 
 function attachScenarioToggle(host, root) {
-  const btn = root && root.querySelector("[data-scenario-toggle]");
-  if (!btn) return;
-  btn.addEventListener("click", (ev) => {
-    stop(ev);
+  if (!root) return;
+  onButton(root, "[data-scenario-toggle]", () => {
     const next = !scenarioShown(host);
     try {
       if (typeof localStorage !== "undefined" && host.config && host.legend) {
@@ -15970,83 +16095,80 @@ function attachAdvisorInbox(host, root) {
     const out = root.querySelector(".setup-result");
     if (out) out.textContent = text;
   };
-  for (const btn of root.querySelectorAll(".fact-act")) {
-    btn.addEventListener("click", async (ev) => {
-      stop(ev);
-      const act = btn.dataset.act;
-      if (act === "assign") {
-        openSetupSlot(host, btn.dataset.key, ev);
-        return;
-      } else if (act === "apply_dhw") {
-        const to = Number(btn.dataset.target);
-        if (!Number.isFinite(to)) return;
-        try {
-          await host.hass.callService("heatpump_optimizer", "apply_schedule", {
-            dhw_setpoint: to,
-          });
-          note(L("advisor.applied_setpoint", { to }));
-        } catch (err) {
-          note(L("advisor.apply_failed", { error: serviceFailureText(host.hass, err) }));
-        }
-        return;
-      } else if (act === "try_degree") {
-        // Seed the what-if slider with the tile's target and run it.
-        const to = Number(btn.dataset.target);
-        if (Number.isFinite(to)) host.whatIf.draft().comfort = Math.min(24, Math.max(16, to));
-        host.dialog.page = "plan";
-        host.dialog.scroll = 0;
-        host._render();
-        host.whatIf.run();
-        return;
-      } else if (act === "dismiss_feedback") {
-        dismissFeedback();
-        host._render();
-        return;
-      } else if (act === "open_options") {
-        openHaLink(host, "options", null);
-        return;
-      } else if (act === "show_entities") {
-        openHaLink(host, "entities", null);
-        return;
-      } else if (act === "diagnostics") {
-        await downloadDiagnostics(host);
-        return;
-      } else if (act === "debug_start") {
-        // A finished collection is discarded by a start: the first press only
-        // says so (#2815).
-        if ((host._debug || {}).final && Number(host._debug.rows) > 0 && !host._debugArmed) {
-          host._debugArmed = true;
-          host._render();
-          return;
-        }
-        host._debugArmed = false;
-        await healthDebugRefresh(host, "start");
-        return;
-      } else if (act === "apply_valve") {
-        const to = Number(btn.dataset.target);
-        try {
-          await host.hass.callService("heatpump_optimizer", "assign_entity", {
-            key: "mixing_valve_target_entity", entity_id: "", manual_setpoint: to,
-          });
-          note(L("advisor.applied", { to }));
-        } catch (err) {
-          note(L("advisor.apply_failed", { error: serviceFailureText(host.hass, err) }));
-        }
-        return;
-      } else if (act === "adopt_refit" || act === "restore_snapshot") {
-        try {
-          await host.hass.callService("heatpump_optimizer", "restore_learned_snapshot",
-            act === "adopt_refit" ? { source: "refit" } : {});
-          note(L("advisor.restarted"));
-        } catch (err) {
-          note(L("advisor.apply_failed", { error: serviceFailureText(host.hass, err) }));
-        }
-        return;
+  onButton(root, ".fact-act", async (btn, ev) => {
+    const act = btn.dataset.act;
+    if (act === "assign") {
+      openSetupSlot(host, btn.dataset.key, ev);
+      return;
+    } else if (act === "apply_dhw") {
+      const to = Number(btn.dataset.target);
+      if (!Number.isFinite(to)) return;
+      try {
+        await host.hass.callService("heatpump_optimizer", "apply_schedule", {
+          dhw_setpoint: to,
+        });
+        note(L("advisor.applied_setpoint", { to }));
+      } catch (err) {
+        note(failedCall(host.hass, "advisor.apply_failed", err));
       }
+      return;
+    } else if (act === "try_degree") {
+      // Seed the what-if slider with the tile's target and run it.
+      const to = Number(btn.dataset.target);
+      if (Number.isFinite(to)) host.whatIf.draft().comfort = Math.min(24, Math.max(16, to));
+      host.dialog.page = "plan";
       host.dialog.scroll = 0;
       host._render();
-    });
-  }
+      host.whatIf.run();
+      return;
+    } else if (act === "dismiss_feedback") {
+      dismissFeedback();
+      host._render();
+      return;
+    } else if (act === "open_options") {
+      openHaLink(host, "options", null);
+      return;
+    } else if (act === "show_entities") {
+      openHaLink(host, "entities", null);
+      return;
+    } else if (act === "diagnostics") {
+      await downloadDiagnostics(host);
+      return;
+    } else if (act === "debug_start") {
+      // A finished collection is discarded by a start: the first press only
+      // says so (#2815).
+      if ((host._debug || {}).final && Number(host._debug.rows) > 0 && !host._debugArmed) {
+        host._debugArmed = true;
+        host._render();
+        return;
+      }
+      host._debugArmed = false;
+      await healthDebugRefresh(host, "start");
+      return;
+    } else if (act === "apply_valve") {
+      const to = Number(btn.dataset.target);
+      try {
+        await host.hass.callService("heatpump_optimizer", "assign_entity", {
+          key: "mixing_valve_target_entity", entity_id: "", manual_setpoint: to,
+        });
+        note(L("advisor.applied", { to }));
+      } catch (err) {
+        note(failedCall(host.hass, "advisor.apply_failed", err));
+      }
+      return;
+    } else if (act === "adopt_refit" || act === "restore_snapshot") {
+      try {
+        await host.hass.callService("heatpump_optimizer", "restore_learned_snapshot",
+          act === "adopt_refit" ? { source: "refit" } : {});
+        note(L("advisor.restarted"));
+      } catch (err) {
+        note(failedCall(host.hass, "advisor.apply_failed", err));
+      }
+      return;
+    }
+    host.dialog.scroll = 0;
+    host._render();
+  });
 }
 
 // ---- ExpandedDialog -------------------------------------------------------
@@ -16162,17 +16284,14 @@ class ExpandedDialog {
     // Page tabs. Switching re-renders so the hidden page is genuinely gone
     // from the DOM, and the scroll offset is reset because carrying the plan
     // page's position into a differently sized setup page lands nowhere.
-    for (const tab of dlg.querySelectorAll(".dlg-tab")) {
-      tab.addEventListener("click", (ev) => {
-        ev.stopPropagation();
-        const page = ev.currentTarget.dataset.page;
-        if (page && page !== this.page) {
-          this.page = page;
-          this.scroll = 0;
-          onPageChange();
-        }
-      });
-    }
+    onButton(dlg, ".dlg-tab", (tab) => {
+      const { page } = tab.dataset;
+      if (page && page !== this.page) {
+        this.page = page;
+        this.scroll = 0;
+        onPageChange();
+      }
+    });
 
     if (this.expanded && !dlg.open) {
       // showModal promotes the dialog to the top layer, which is what keeps it
@@ -16190,7 +16309,7 @@ class ExpandedDialog {
   }
 
   onDialogClick(ev) {
-    const dlg = this.host.shadowRoot && this.host.shadowRoot.querySelector("dialog");
+    const dlg = inCard(this.host, "dialog");
     if (!dlg) return;
     // A click on the dialog element itself is a click on the backdrop: the
     // content sits in child elements, so anything else has a deeper target.
@@ -16228,7 +16347,7 @@ class ExpandedDialog {
 
   /** Dismiss the dialog without re-rendering, for teardown paths. */
   closeQuietly() {
-    const dlg = this.host.shadowRoot && this.host.shadowRoot.querySelector("dialog");
+    const dlg = inCard(this.host, "dialog");
     this.expanded = false;
     if (dlg && dlg.open && typeof dlg.close === "function") {
       dlg.close(); // triggers onDialogClose, which is idempotent
@@ -16250,9 +16369,8 @@ class ExpandedDialog {
    * then has nothing to size itself from.
    */
   scaleFont() {
-    const root = this.host.shadowRoot;
-    if (!root || !this.expanded) return;
-    const dlg = root.querySelector("dialog");
+    if (!this.expanded) return;
+    const dlg = inCard(this.host, "dialog");
     if (!dlg || typeof dlg.getBoundingClientRect !== "function") return;
     const rect = dlg.getBoundingClientRect();
     const width = (rect && Number(rect.width)) || 0;
@@ -16507,8 +16625,7 @@ class ManualPlan {
   }
 
   updateDelta() {
-    const root = this.host.shadowRoot;
-    const box = root && root.querySelector(".wi-delta");
+    const box = inCard(this.host, ".wi-delta");
     if (box) box.innerHTML = this.deltaHtml();
   }
 
@@ -16531,11 +16648,7 @@ class ManualPlan {
   overrideHtml() {
     const info = this.host.plan.manualOverride();
     if (!info) return "";
-    const until = info.expires_at ? new Date(info.expires_at) : null;
-    const when =
-      until && !Number.isNaN(until.getTime())
-        ? L("slots.until_suffix", { expiry: fmtExpiry(until) })
-        : "";
+    const when = untilSuffix(info.expires_at);
     const note =
       this.pinNote(info, "released", "slots.released_one", "slots.released_other") +
       this.pinNote(info, "not_run", "slots.not_run_one", "slots.not_run_other");
@@ -16555,7 +16668,7 @@ class ManualPlan {
    * since the backend frees every step past the expiry itself.
    */
   apply() {
-    if (!this.host.hass || !this.host.hass.callService) return;
+    if (!canCall(this.host.hass)) return;
     const lo = this.editFloor();
     const hi = this.ceilingParts().applyEnd - APPLY_CLOCK_SKEW_MS;
     const runs = this.draft();
@@ -16594,13 +16707,7 @@ class ManualPlan {
         const applied = Object.values(
           (response && response.response && response.response.applied) || {}
         )[0];
-        const until = applied && applied.expires_at
-          ? new Date(applied.expires_at)
-          : null;
-        const when =
-          until && !Number.isNaN(until.getTime())
-            ? L("slots.until_suffix", { expiry: fmtExpiry(until) })
-            : "";
+        const when = untilSuffix(applied && applied.expires_at);
         // Deliberately not a promise that these slots will run: the optimizer
         // releases a pin that would take the house or the tank below its
         // limits, and saying otherwise would be a lie the user acts on.
@@ -16608,14 +16715,14 @@ class ManualPlan {
       })
       .catch((err) => {
         this.slotResult(
-          L("errors.could_not_apply", { err: serviceFailureText(this.host.hass, err) }),
+          failedCall(this.host.hass, "errors.could_not_apply", err),
           "dearer"
         );
       });
   }
 
   clear() {
-    if (!this.host.hass || !this.host.hass.callService) return;
+    if (!canCall(this.host.hass)) return;
     this.slotResult(L("slots.clearing"));
     Promise.resolve(
       this.host.hass.callService("heatpump_optimizer", "clear_manual_plan", {})
@@ -16627,7 +16734,7 @@ class ManualPlan {
       })
       .catch((err) => {
         this.slotResult(
-          L("errors.could_not_clear", { err: serviceFailureText(this.host.hass, err) }),
+          failedCall(this.host.hass, "errors.could_not_clear", err),
           "dearer"
         );
       });
@@ -16636,34 +16743,17 @@ class ManualPlan {
   /** Wire the buttons that act on today's hand-arranged slots, and the
    * zoom-limit hint's show-the-whole-plan button that sits among them. */
   attach(root) {
-    const viewReset = root.querySelector(".wi-viewreset");
-    if (viewReset) viewReset.addEventListener("click", () => this.host.view.reset());
-    const pin = root.querySelector(".wi-pin");
-    if (pin) {
-      pin.addEventListener("click", (ev) => {
-        stop(ev);
-        this.apply();
-      });
-    }
-    const revert = root.querySelector(".wi-revert");
-    if (revert) {
-      revert.addEventListener("click", (ev) => {
-        stop(ev);
-        this.reset();
-        this.host.render();
-      });
-    }
-    const auto = root.querySelector(".wi-auto");
-    if (auto) {
-      auto.addEventListener("click", (ev) => {
-        stop(ev);
-        this.clear();
-      });
-    }
+    listen(root, ".wi-viewreset", "click", () => this.host.view.reset());
+    onButton(root, ".wi-pin", () => this.apply());
+    onButton(root, ".wi-revert", () => {
+      this.reset();
+      this.host.render();
+    });
+    onButton(root, ".wi-auto", () => this.clear());
   }
 
   slotResult(message, cls) {
-    const box = this.host.shadowRoot && this.host.shadowRoot.querySelector(".wi-pin-result");
+    const box = inCard(this.host, ".wi-pin-result");
     if (box) box.innerHTML = `<span class="${cls || ""}">${esc(message)}</span>`;
   }
 
@@ -17177,9 +17267,8 @@ class LaneEditor {
     // also be caught at the document (registered below, removed on close).
     const onEscape = (ev) => {
       if (ev.key !== "Escape") return;
-      stop(ev);
       // Or the same key also closes the enlarged view behind the menu.
-      if (ev.preventDefault) ev.preventDefault();
+      consume(ev);
       const origin = this.menuOrigin;
       this.closeMenu();
       // Nothing re-rendered, but a keyboard-opened menu moved focus into
@@ -17352,8 +17441,7 @@ class LaneEditor {
       window.addEventListener("pointercancel", winUp);
       // Remembered so `disconnect` can take them off again (#137).
       this.gesture = { move: winMove, up: winUp };
-      stop(ev);
-      if (ev.preventDefault) ev.preventDefault();
+      consume(ev);
     };
 
     const svgAt = (index) => {
@@ -17487,8 +17575,7 @@ class LaneEditor {
       if (!data.channel) return;
       const at = timeAtClientX(svg, ev.clientX, geomOfChart(this.host, svg));
       if (at === null) return;
-      if (ev.preventDefault) ev.preventDefault();
-      stop(ev);
+      consume(ev);
       this.openMenu(
         data.channel, at, ev.clientX, ev.clientY, svg, false, targetMembers(data)
       );
@@ -17506,13 +17593,12 @@ class LaneEditor {
       if (!data.channel) return;
       const key = ev.key;
       const wantsMenu =
-        key === "Enter" || key === " " || key === "ContextMenu";
+        isPressKey(ev) || key === "ContextMenu";
       const wantsRemove = key === "Delete" || key === "Backspace";
       if (!wantsMenu && !wantsRemove) return;
       const geom = geomOfChart(this.host, svg);
       if (!geom) return;
-      if (ev.preventDefault) ev.preventDefault();
-      stop(ev);
+      consume(ev);
 
       const channel = data.channel;
       const runs = this.host.manual.draft()[channel] || [];
@@ -17951,12 +18037,7 @@ class WhatIfPanel {
   }
 
   onRemoveWood(ev) {
-    stop(ev);
-    this.onWoodEdit(ev);
-    const index = Number(ev.currentTarget.getAttribute("data-index"));
-    const draft = this.draft();
-    if (Number.isFinite(index)) draft.woodSlots.splice(index, 1);
-    this.host.renderForced();
+    this.removeRow(ev, (e) => this.onWoodEdit(e), "woodSlots");
   }
 
   /** Current comfort target, as the optimizer itself is planning against.
@@ -18013,23 +18094,14 @@ class WhatIfPanel {
       typeof attrs.dhw_windows_spec === "string" && attrs.dhw_windows_spec.trim()
         ? attrs.dhw_windows_spec
         : attrs.dhw_windows;
-    return parseWindows(spec).map((w) => ({
-      days: w.days,
-      start: endOfDayAsMidnight(w.start),
-      end: endOfDayAsMidnight(w.end),
-    }));
+    return windowRows(spec);
   }
 
   currentQuietWindows() {
     const silent = this.host.plan.attrRaw("quiet_silent_windows_spec", "") || "";
     const off = this.host.plan.attrRaw("quiet_off_windows_spec", "") || "";
     const asRows = (spec, action) =>
-      parseWindows(spec).map((w) => ({
-        days: w.days,
-        start: endOfDayAsMidnight(w.start),
-        end: endOfDayAsMidnight(w.end),
-        action,
-      }));
+      windowRows(spec).map((w) => ({ ...w, action }));
     return asRows(silent, "silent").concat(asRows(off, "off"));
   }
 
@@ -18123,49 +18195,22 @@ class WhatIfPanel {
     // solves race on one service call, and the delta would end up reporting the
     // price of whichever drag happened to land second.
     [".wi-temp", ".wi-dhw-min"].forEach((sel) => {
-      root.querySelectorAll(sel).forEach((slider) => {
-        slider.addEventListener("input", this.onInput);
-        slider.addEventListener("click", stop);
-      });
+      listen(root, sel, "input", this.onInput);
+      listen(root, sel, "click", stop);
     });
-    root.querySelectorAll("input[type=time]").forEach((el) => {
-      el.addEventListener("click", stop);
-      el.addEventListener("change", this.onSlotEdit);
-    });
-    const add = root.querySelector(".wi-add");
-    if (add) add.addEventListener("click", this.onAddWindow);
-    const addQuiet = root.querySelector(".wi-add-quiet");
-    if (addQuiet) addQuiet.addEventListener("click", this.onAddQuietWindow);
-    root
-      .querySelectorAll(".wi-quiet-remove")
-      .forEach((el) => el.addEventListener("click", this.onRemoveQuietWindow));
-    root.querySelectorAll(".wi-quiet-days, .wi-quiet-action").forEach((el) => {
-      el.addEventListener("click", stop);
-      el.addEventListener("change", this.onSlotEdit);
-    });
-    const frac = root.querySelector(".wi-quiet-frac");
-    if (frac) {
-      frac.addEventListener("click", stop);
-      frac.addEventListener("change", this.onSlotEdit);
-    }
-    const addWood = root.querySelector(".wi-add-wood");
-    if (addWood) addWood.addEventListener("click", this.onAddWood);
-    root
-      .querySelectorAll(".wi-remove-wood")
-      .forEach((el) => el.addEventListener("click", this.onRemoveWood));
-    root.querySelectorAll(".wi-wood-start, .wi-wood-end, .wi-wood-liters").forEach((el) => {
-      el.addEventListener("click", stop);
-      el.addEventListener("change", this.onWoodEdit);
-    });
-    root
-      .querySelectorAll(".wi-remove")
-      .forEach((el) => el.addEventListener("click", this.onRemoveWindow));
-    const apply = root.querySelector(".wi-apply");
-    if (apply) apply.addEventListener("click", this.onApplySlots);
-    const save = root.querySelector(".wi-save");
-    if (save) save.addEventListener("click", this.onSaveSchedule);
-    const reset = root.querySelector(".wi-reset");
-    if (reset) reset.addEventListener("click", this.onReset);
+    onField(root, "input[type=time]", this.onSlotEdit);
+    listen(root, ".wi-add", "click", this.onAddWindow);
+    listen(root, ".wi-add-quiet", "click", this.onAddQuietWindow);
+    listen(root, ".wi-quiet-remove", "click", this.onRemoveQuietWindow);
+    onField(root, ".wi-quiet-days, .wi-quiet-action", this.onSlotEdit);
+    onField(root, ".wi-quiet-frac", this.onSlotEdit);
+    listen(root, ".wi-add-wood", "click", this.onAddWood);
+    listen(root, ".wi-remove-wood", "click", this.onRemoveWood);
+    onField(root, ".wi-wood-start, .wi-wood-end, .wi-wood-liters", this.onWoodEdit);
+    listen(root, ".wi-remove", "click", this.onRemoveWindow);
+    listen(root, ".wi-apply", "click", this.onApplySlots);
+    listen(root, ".wi-save", "click", this.onSaveSchedule);
+    listen(root, ".wi-reset", "click", this.onReset);
   }
 
   onInput(ev) {
@@ -18185,9 +18230,8 @@ class WhatIfPanel {
     // Each readout carries its own class. There are two `.wi-value` spans now,
     // so a lookup on the shared class would keep rewriting whichever came
     // first regardless of which slider actually moved.
-    const label = this.host.shadowRoot.querySelector(
-      isDhw ? ".wi-dhw-value" : ".wi-comfort-value"
-    );
+    const label = inCard(this.host,
+      isDhw ? ".wi-dhw-value" : ".wi-comfort-value");
     if (label) label.textContent = `${value.toFixed(1)}\u00a0°C`;
 
     // Debounce so a drag does not fire a solve per pixel. The coordinator
@@ -18203,8 +18247,8 @@ class WhatIfPanel {
     const draft = this.draft();
     const before = this.draftSignature();
 
-    const dayStart = root.querySelector(".wi-day-start");
-    const dayEnd = root.querySelector(".wi-day-end");
+    const dayStart = inCard(this.host, ".wi-day-start");
+    const dayEnd = inCard(this.host, ".wi-day-end");
     if (dayStart) draft.dayStart = hourOf(dayStart.value, draft.dayStart);
     // 00:00 ends the day. A stored 0 is shown as an empty field, which is no time.
     const end = dayEnd ? hourOf(dayEnd.value, null) : null;
@@ -18227,7 +18271,7 @@ class WhatIfPanel {
       })
     );
     // On the slider's own edit only: it rounds a stored fraction to its step.
-    const fracEl = root.querySelector(".wi-quiet-frac");
+    const fracEl = inCard(this.host, ".wi-quiet-frac");
     if (fracEl && ev && ev.currentTarget === fracEl) {
       const frac = Number(fracEl.value);
       if (Number.isFinite(frac)) draft.silentFraction = frac;
@@ -18254,13 +18298,19 @@ class WhatIfPanel {
     this.host.renderForced();
   }
 
-  onRemoveWindow(ev) {
+  /** Drop the row a remove button names from the draft's `key` list, the
+   * edits still in the fields read first by `edited`. */
+  removeRow(ev, edited, key) {
     stop(ev);
-    this.onSlotEdit(ev);
+    edited(ev);
     const index = Number(ev.currentTarget.getAttribute("data-index"));
-    const draft = this.draft();
-    if (Number.isFinite(index)) draft.dhwWindows.splice(index, 1);
+    const rows = this.draft()[key];
+    if (Number.isFinite(index)) rows.splice(index, 1);
     this.host.renderForced();
+  }
+
+  onRemoveWindow(ev) {
+    this.removeRow(ev, (e) => this.onSlotEdit(e), "dhwWindows");
   }
 
   onAddQuietWindow(ev) {
@@ -18278,12 +18328,7 @@ class WhatIfPanel {
   }
 
   onRemoveQuietWindow(ev) {
-    stop(ev);
-    this.onSlotEdit(ev);
-    const index = Number(ev.currentTarget.getAttribute("data-index"));
-    const draft = this.draft();
-    if (Number.isFinite(index)) draft.quietWindows.splice(index, 1);
-    this.host.renderForced();
+    this.removeRow(ev, (e) => this.onSlotEdit(e), "quietWindows");
   }
 
   onApplySlots(ev) {
@@ -18313,38 +18358,21 @@ class WhatIfPanel {
     stop(ev);
     this.onSlotEdit(ev);
 
-    const root = this.host.shadowRoot;
-    const out = root && root.querySelector(".wi-result");
-    const button = root && root.querySelector(".wi-save");
+    const out = inCard(this.host, ".wi-result");
+    const button = inCard(this.host, ".wi-save");
     if (!out || !button) return;
 
-    if (!this.host.hass || typeof this.host.hass.callService !== "function") {
+    if (!canCall(this.host.hass)) {
       out.className = "wi-result dearer";
       out.textContent = L("errors.not_connected");
       return;
     }
 
     const draft = this.draft();
-    const invalid = draft.dhwWindows.find(
-      (w) => hourOf(w.start, null) === null || hourOf(w.end, null) === null
-    ) || (draft.quietWindows || []).find(
-      (w) => hourOf(w.start, null) === null || hourOf(w.end, null) === null
-    );
-    if (invalid) {
+    const problem = windowProblemText(draft);
+    if (problem) {
       out.className = "wi-result dearer";
-      out.textContent = L("errors.invalid_window_time", {
-        window: windowRange(invalid),
-      });
-      return;
-    }
-    const clash = quietOverlapProblem(
-      formatWindows((draft.quietWindows || []).filter((w) => w.action !== "off")),
-      formatWindows((draft.quietWindows || []).filter((w) => w.action === "off")),
-      formatWindows(draft.dhwWindows)
-    );
-    if (clash) {
-      out.className = "wi-result dearer";
-      out.textContent = quietOverlapText(clash);
+      out.textContent = problem;
       return;
     }
     const changes = this.changes();
@@ -18392,9 +18420,7 @@ class WhatIfPanel {
       this.values = null;
     } catch (err) {
       out.className = "wi-result dearer";
-      out.textContent = L("errors.could_not_save", {
-        err: serviceFailureText(this.host.hass, err),
-      });
+      out.textContent = failedCall(this.host.hass, "errors.could_not_save", err);
     } finally {
       button.disabled = false;
     }
@@ -18404,8 +18430,7 @@ class WhatIfPanel {
     clearTimeout(this.saveTimer);
     this.saveTimer = null;
     this.pendingSave = false;
-    const button =
-      this.host.shadowRoot && this.host.shadowRoot.querySelector(".wi-save");
+    const button = inCard(this.host, ".wi-save");
     if (button) {
       button.textContent = L("whatif.save_schedule");
       button.classList.remove("confirm");
@@ -18448,31 +18473,15 @@ class WhatIfPanel {
   }
 
   async run() {
-    const out = this.host.shadowRoot && this.host.shadowRoot.querySelector(".wi-result");
-    if (!out || !this.host.hass || typeof this.host.hass.callService !== "function") {
+    const out = inCard(this.host, ".wi-result");
+    if (!out || !canCall(this.host.hass)) {
       return;
     }
     const draft = this.draft();
-    const invalid = draft.dhwWindows.find(
-      (w) => hourOf(w.start, null) === null || hourOf(w.end, null) === null
-    ) || (draft.quietWindows || []).find(
-      (w) => hourOf(w.start, null) === null || hourOf(w.end, null) === null
-    );
-    if (invalid) {
+    const problem = windowProblemText(draft);
+    if (problem) {
       out.className = "wi-result dearer";
-      out.textContent = L("errors.invalid_window_time", {
-        window: windowRange(invalid),
-      });
-      return;
-    }
-    const clash = quietOverlapProblem(
-      formatWindows((draft.quietWindows || []).filter((w) => w.action !== "off")),
-      formatWindows((draft.quietWindows || []).filter((w) => w.action === "off")),
-      formatWindows(draft.dhwWindows)
-    );
-    if (clash) {
-      out.className = "wi-result dearer";
-      out.textContent = quietOverlapText(clash);
+      out.textContent = problem;
       return;
     }
 
@@ -18501,9 +18510,7 @@ class WhatIfPanel {
       out.innerHTML = this.summary(first);
     } catch (err) {
       out.className = "wi-result dearer";
-      out.textContent = L("errors.could_not_simulate", {
-        err: serviceFailureText(this.host.hass, err),
-      });
+      out.textContent = failedCall(this.host.hass, "errors.could_not_simulate", err);
     }
   }
 
@@ -18984,9 +18991,12 @@ function processNetwork(plant) {
   return { parts, junctions, segments: segs };
 }
 
+/** The published answers of a two-tank plant's coupling; undefined with one tank. */
+const tankCoupling = (plant) => (plant.templates || {}).coupling;
+
 /** Joined tanks: top U-pipe in U, and bottom U-pipe Ts in L (supporting Option B). */
 function processCouple(plant, parts, junctions, segs, add) {
-  const coupling = (plant.templates || {}).coupling;
+  const coupling = tankCoupling(plant);
   if (!coupling || coupling.tanks !== "joined") return;
   const stores = plant.parts.filter((p) => (processPlace(p, plant) || {}).store);
   const second = stores.find((p) => processPlace(p, plant).store === "secondary");
@@ -19101,7 +19111,7 @@ function processInsertManifolds(plant, parts, junctions, segs, add) {
     reroutePort(ref, `j_port_${pid}_${pname}`, side, PROCESS_LANE[side] || PROCESS_LANE.bottom);
   }
   // Paired-tee splits to hold junction degree <= 4 and avoid north/south mixing:
-  const isTwoTank = (plant.templates || {}).coupling != null;
+  const isTwoTank = tankCoupling(plant) != null;
   const mv = parts.get("mixing_valve");
   const isVuds = !isTwoTank && mv && hasSeg(segs, "j_buf_top", "lower_zone.in");
   const isShunt = !isTwoTank && mv && hasSeg(segs, "j_buf_top", "slab_shunt.a");
@@ -19212,7 +19222,7 @@ function processInsertManifolds(plant, parts, junctions, segs, add) {
 function processTagRouting(plant, parts, junctions, segs) {
   const L = PROCESS_LANE;
   const jById = byId(junctions);
-  const isTwoTank = (plant.templates || {}).coupling != null;
+  const isTwoTank = tankCoupling(plant) != null;
   const hasMv = parts.has("mixing_valve");
   const hasWood = parts.has("wood_tank");
   const hasBufStored = parts.has("buffer_tank") && parts.get("buffer_tank").presence !== "absent";
@@ -20066,7 +20076,7 @@ function processOrder(net, paths) {
 
 /** Proper orthogonal crossings away from shared junctions: later rank bridges earlier. */
 function processCrossings(net, paths, jpos) {
-  const pieces = (id) => (paths[id] || []).slice(1).map((p, i) => [paths[id][i], p]);
+  const pieces = (id) => layoutSegments(paths[id] || []);
   const order = processOrder(net, paths);
   const out = [];
   const jlist = Object.values(jpos);
@@ -20115,7 +20125,7 @@ function processRoundedPath(pts, radius) {
 function processBridgePaths(segId, pts, crossings, pad) {
   const hits = crossings.filter((c) => c.over === segId);
   if (!hits.length) return "";
-  const segs = pts.slice(1).map((p, i) => [pts[i], p]);
+  const segs = layoutSegments(pts);
   const out = [];
   for (const h of hits) {
     for (const [a, b] of segs) {
@@ -20132,7 +20142,7 @@ function processBridgePaths(segId, pts, crossings, pad) {
 function processChevron(pts, m) {
   if (Math.abs(m) < PROCESS_GRID.minFlowVis) return "";
   const size = PROCESS_STROKES.chevron;
-  const runs = pts.slice(1).map((b, i) => ({ a: pts[i], b, len: ptDist(pts[i], b) }));
+  const runs = layoutSegments(pts).map(([a, b]) => ({ a, b, len: ptDist(a, b) }));
   const longest = Math.max(size * 6, ...runs.map((run) => run.len));
   return runs.filter((run) => run.len === longest || run.len >= PROCESS_STROKES.chevronRun).map(({ a, b }) => {
     const turn = (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI + (m < 0 ? 180 : 0);
@@ -20765,7 +20775,7 @@ function processViewHtml(topo, states, opts = {}) {
   const geom = processGeometry(plant, net);
   const tMax = processMaxTemp(topo);
   const svg = processSvgHtml(plant, net, geom, flows, read, { ...opts, topo, tMax });
-  const typical = ((plant.templates || {}).coupling || {}).typical || plant.parts.some((p) => p.typical);
+  const typical = (tankCoupling(plant) || {}).typical || plant.parts.some((p) => p.typical);
   const valves = processValveTexts(plant, net, flows);
   return `${opts.stats === false ? "" : processTilesHtml(plant, flows, read, opts)}`
     + `<p class="pv-scroll-hint" hidden>${esc(L("process.scroll_hint"))}</p>`
@@ -20801,12 +20811,9 @@ function fitProcessHint(root) {
 
 /** Wire the switch: a click picks the mode and re-renders. */
 function attachProcessSwitch(host, dlg) {
-  dlg.querySelectorAll("[data-setup-view]").forEach((btn) => {
-    btn.addEventListener("click", (ev) => {
-      ev.stopPropagation();
-      host.setupView = btn.dataset.setupView;
-      host._render();
-    });
+  onButton(dlg, "[data-setup-view]", (btn) => {
+    host.setupView = btn.dataset.setupView;
+    host._render();
   });
 }
 
@@ -20820,7 +20827,7 @@ const PLUMBING_CHOICES = {
 /** The answers this plant offers, as the coordinator published them. */
 function plumbingAnswers(plant) {
   const out = {};
-  const coupling = (plant.templates || {}).coupling;
+  const coupling = tankCoupling(plant);
   if (coupling) {
     out.tank_coupling = { value: coupling.tanks, typical: !!coupling.typical };
     out.pump_inlet = { value: coupling.inlet || PLUMBING_CHOICES.pump_inlet[0], typical: !("inlet" in coupling) };
@@ -20833,7 +20840,7 @@ function plumbingAnswers(plant) {
 /** The plant with the unsaved answers drawn in; mirrors PR 1 Option B `pump_inlet` tees live before Save. */
 function plumbingDrawn(plant, draft) {
   if (!Object.keys(draft).length) return plant;
-  const coupling = (plant.templates || {}).coupling;
+  const coupling = tankCoupling(plant);
   const templates = { ...(plant.templates || {}) };
   let pipes = plant.pipes;
   let junctions = plant.junctions;
@@ -21046,10 +21053,8 @@ class SetupPage {
   pickerModel(slot) {
     const domains = slot.domains || [];
     const states = (this.host.hass && this.host.hass.states) || {};
-    const nameOf = (id) => {
-      const st = states[id];
-      return (st && st.attributes && st.attributes.friendly_name) || id;
-    };
+    const attrOf = (id, name) => ((states[id] || {}).attributes || {})[name];
+    const nameOf = (id) => attrOf(id, "friendly_name") || id;
     // A slot that wants a temperature says so; a matching device class is
     // ranked first so the probe the slot is for is near the top before a
     // single character is typed. Ranking only -- nothing is hidden by it,
@@ -21061,10 +21066,7 @@ class SetupPage {
     // no test touched and which would have gone quietly stale the first time
     // a slot was added.
     const want = slot.device_class || null;
-    const classOf = (id) => {
-      const st = states[id];
-      return (st && st.attributes && st.attributes.device_class) || "";
-    };
+    const classOf = (id) => attrOf(id, "device_class") || "";
     const all = Object.keys(states).filter((id) =>
       domains.includes(id.split(".")[0])
     );
@@ -21202,8 +21204,7 @@ class SetupPage {
   /** Disarm it and put the Assign button back the way it was. */
   disarmClear(picker) {
     this.cancelPendingClear();
-    const root = picker || (this.host.shadowRoot && this.host.shadowRoot.querySelector(
-      ".setup-picker"));
+    const root = picker || inCard(this.host, ".setup-picker");
     const save = root && root.querySelector(".sp-save");
     if (save) {
       save.textContent = L("setup.assign");
@@ -21351,16 +21352,16 @@ class SetupPage {
   /** The tab's one write: `apply_topology` with `data`, the outcome on the status line. */
   async applyTopology(data, labelKey, onSaved = () => {}) {
     const hass = this.host.hass;
-    if (!hass || typeof hass.callService !== "function") return;
+    if (!canCall(hass)) return;
     try {
       await hass.callService("heatpump_optimizer", "apply_topology", data);
       onSaved();
       this.note = L("setup.saved_reloading", { label: L(labelKey) });
     } catch (err) {
-      this.note = L("errors.could_not_save_layout", { err: serviceFailureText(hass, err) });
+      this.note = failedCall(hass, "errors.could_not_save_layout", err);
     }
     this.host.render();
-    const note = this.host.shadowRoot && this.host.shadowRoot.querySelector(".setup-result");
+    const note = inCard(this.host, ".setup-result");
     if (note) note.textContent = this.note || "";
   }
 
@@ -21385,32 +21386,25 @@ class SetupPage {
       if (t && t.classList && t.classList.contains("setup-hit")) return;
       this.blurRow();
     });
-    root.querySelectorAll("[data-tank]").forEach((btn) => {
-      btn.addEventListener("click", (ev) => {
-        ev.stopPropagation();
-        const topo = setupTopology(this.host.plan) || {};
-        const { tank } = btn.dataset;
-        const on = tank === "dhw" ? !!topo.dhw : !!(topo.wood && topo.wood.present);
-        this.persistTank(tank, !on);
-      });
+    onButton(root, "[data-tank]", (btn) => {
+      const topo = setupTopology(this.host.plan) || {};
+      const { tank } = btn.dataset;
+      const on = tank === "dhw" ? !!topo.dhw : !!(topo.wood && topo.wood.present);
+      this.persistTank(tank, !on);
     });
     // The Process view's plumbing answers: a click is an unsaved edit, Save writes them.
-    for (const answer of root.querySelectorAll("[data-plumbing]")) {
-      answer.addEventListener("click", (ev) => {
-        stop(ev);
-        this.plumbingDraft = { ...this.plumbingDraft, [answer.dataset.plumbing]: answer.dataset.value };
-        this.host.render();
-      });
-    }
-    for (const save of root.querySelectorAll(".plumbing-save")) save.addEventListener("click", (ev) => { stop(ev); return this.persistPlumbing(); });
+    onButton(root, "[data-plumbing]", (answer) => {
+      this.plumbingDraft = { ...this.plumbingDraft, [answer.dataset.plumbing]: answer.dataset.value };
+      this.host.render();
+    });
+    onButton(root, ".plumbing-save", () => this.persistPlumbing());
     // The diagram's own controls first: the folded unset-inputs block, whose
     // line opens that box's unset rows in place, and its Configure chip,
     // which is the ONE route out of the card to the options flow that owns
     // them (`openHaLink`, R10-DEEPLINK's builder), so the copy that points
     // at a step has to name it -- the chip's aria-label does.
     for (const fold of root.querySelectorAll(".setup-fold-hit")) {
-      const toggle = (ev) => {
-        stop(ev);
+      onPress(fold, (ev) => {
         const keys = String((ev.currentTarget.dataset || {}).fold || "")
           .split(",").filter(Boolean);
         // What the label offers: it reads "Hide" with any row open.
@@ -21420,45 +21414,22 @@ class SetupPage {
           else this.unsetOpen.delete(k);
         }
         this.host.render();
-      };
-      fold.addEventListener("click", toggle);
-      fold.addEventListener("keydown", (ev) => {
-        if (ev.key !== "Enter" && ev.key !== " ") return;
-        if (ev.preventDefault) ev.preventDefault();
-        toggle(ev);
       });
     }
     for (const btn of root.querySelectorAll(".setup-chip-hit[data-configure]")) {
-      const follow = (ev) => {
-        stop(ev);
-        openHaLink(this.host, "options", null);
-      };
-      btn.addEventListener("click", follow);
-      btn.addEventListener("keydown", (ev) => {
-        if (ev.key !== "Enter" && ev.key !== " ") return;
-        if (ev.preventDefault) ev.preventDefault();
-        follow(ev);
-      });
+      onPress(btn, () => openHaLink(this.host, "options", null));
     }
     for (const hit of root.querySelectorAll(".setup-hit")) {
-      hit.addEventListener("click", (ev) => {
-        ev.stopPropagation();
-        openPicker(ev.currentTarget.dataset.key, false);
-      });
       // The hits are focusable buttons (role="button"), so Enter and Space
       // must do what a click does.
-      hit.addEventListener("keydown", (ev) => {
-        if (ev.key !== "Enter" && ev.key !== " ") return;
-        if (ev.preventDefault) ev.preventDefault();
-        stop(ev);
-        openPicker(ev.currentTarget.dataset.key, true);
-      });
+      onPress(hit, (ev, viaKeyboard) =>
+        openPicker(ev.currentTarget.dataset.key, viaKeyboard));
     }
     const picker = root.querySelector(".setup-picker");
     if (!picker) return;
     // Every control stops propagation: the dialog closes on a click that
     // lands on its backdrop, and a click inside the picker is not that.
-    picker.addEventListener("click", (ev) => ev.stopPropagation());
+    picker.addEventListener("click", stop);
     // Escape backs out of the picker without assigning, from any of its
     // controls — the keyboard twin of the Cancel button. Closing re-renders,
     // which destroys whichever picker control held focus, so focus is
@@ -21467,8 +21438,7 @@ class SetupPage {
     // preventDefault, or the same key also closes the enlarged view.
     const onEscape = (ev) => {
       if (ev.key !== "Escape" || !this.pickerKey) return;
-      stop(ev);
-      if (ev.preventDefault) ev.preventDefault();
+      consume(ev);
       const key = this.pickerKey;
       this.closePicker();
       this.host.render();
@@ -21511,27 +21481,22 @@ class SetupPage {
         if (this.pendingClear) this.disarmClear(picker);
       });
     }
-    const cancel = picker.querySelector(".sp-cancel");
-    if (cancel) {
-      cancel.addEventListener("click", (ev) => {
-        ev.stopPropagation();
-        const key = this.pickerKey;
-        const viaKeyboard = this.pickerViaKeyboard;
-        this.closePicker();
-        this.host.render();
-        // A keyboard user must land back on the row they came from, or they
-        // are dropped at the top of the dialog. A mouse user must NOT: the
-        // row would light up with a focus ring around a field they have
-        // just backed out of, and clicking elsewhere does not always take
-        // it off an SVG element again.
-        if (viaKeyboard) this.restoreFocus(key);
-        else this.blurRow();
-      });
-    }
+    onButton(picker, ".sp-cancel", () => {
+      const key = this.pickerKey;
+      const viaKeyboard = this.pickerViaKeyboard;
+      this.closePicker();
+      this.host.render();
+      // A keyboard user must land back on the row they came from, or they
+      // are dropped at the top of the dialog. A mouse user must NOT: the
+      // row would light up with a focus ring around a field they have
+      // just backed out of, and clicking elsewhere does not always take
+      // it off an SVG element again.
+      if (viaKeyboard) this.restoreFocus(key);
+      else this.blurRow();
+    });
     const save = picker.querySelector(".sp-save");
     if (save) {
-      const assign = async (ev) => {
-        ev.stopPropagation();
+      const assign = async () => {
         const select = picker.querySelector(".sp-select");
         const key = this.pickerKey;
         const slot = this.openSlot();
@@ -21558,7 +21523,7 @@ class SetupPage {
           picked !== null ? picked
             : fromDom !== null ? fromDom
               : (slot && slot.entity) || "";
-        const note = this.host.shadowRoot.querySelector(".setup-result");
+        const note = inCard(this.host, ".setup-result");
         // Assigning nothing to a slot that HAS something is a deletion: it
         // writes the config entry and reloads the integration, and the user
         // usually got here believing they were fixing a slot rather than
@@ -21605,9 +21570,7 @@ class SetupPage {
               ? L("setup.setpoint_reloading", { n: payload.manual_setpoint })
               : L("setup.cleared_reloading");
         } catch (err) {
-          this.note = L("errors.could_not_assign", {
-            err: serviceFailureText(this.host.hass, err),
-          });
+          this.note = failedCall(this.host.hass, "errors.could_not_assign", err);
           // The picker stays open, and the render below rebuilds it.
           this.pickerFocus = true;
         }
@@ -21618,14 +21581,12 @@ class SetupPage {
         // failure keeps the picker open and focuses its list.
         if (this.pickerKey === null) this.restoreFocus(key);
       };
-      save.addEventListener("click", assign);
+      onButton(picker, ".sp-save", assign);
       // Enter on the select assigns the chosen entity — the picker's one
       // "submit" action, without a Tab trip to the button.
       if (select) {
         select.addEventListener("keydown", (ev) => {
-          if (ev.key !== "Enter") return;
-          if (ev.preventDefault) ev.preventDefault();
-          assign(ev);
+          if (ev.key === "Enter") { consume(ev); assign(); }
         });
       }
     }
@@ -21745,20 +21706,9 @@ function layoutSegCross(ax, ay, bx, by, cx, cy, dx, dy) {
 }
 
 function layoutPolylinesCross(ptsA, ptsB) {
-  for (let i = 1; i < ptsA.length; i++) {
-    for (let j = 1; j < ptsB.length; j++) {
-      const a0 = ptsA[i - 1];
-      const a1 = ptsA[i];
-      const b0 = ptsB[j - 1];
-      const b1 = ptsB[j];
-      if (
-        layoutSegCross(a0.x, a0.y, a1.x, a1.y, b0.x, b0.y, b1.x, b1.y)
-      ) {
-        return true;
-      }
-    }
-  }
-  return false;
+  return layoutSegments(ptsA).some(([a0, a1]) =>
+    layoutSegments(ptsB).some(([b0, b1]) =>
+      layoutSegCross(a0.x, a0.y, a1.x, a1.y, b0.x, b0.y, b1.x, b1.y)));
 }
 
 function layoutSegHitsRect(x1, y1, x2, y2, rx, ry, rw, rh) {
@@ -21780,22 +21730,13 @@ function layoutSegHitsRect(x1, y1, x2, y2, rx, ry, rw, rh) {
 }
 
 function layoutPolylineHitsRect(pts, box) {
-  for (let i = 1; i < pts.length; i++) {
-    const a = pts[i - 1];
-    const b = pts[i];
-    if (layoutSegHitsRect(a.x, a.y, b.x, b.y, box.x, box.y, box.w, box.h)) {
-      return true;
-    }
-  }
-  return false;
+  return layoutSegments(pts).some(([a, b]) =>
+    layoutSegHitsRect(a.x, a.y, b.x, b.y, box.x, box.y, box.w, box.h));
 }
 
 function layoutPolylineLength(pts) {
-  let len = 0;
-  for (let i = 1; i < pts.length; i++) {
-    len += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
-  }
-  return len;
+  return layoutSegments(pts).reduce(
+    (len, [a, b]) => len + Math.hypot(b.x - a.x, b.y - a.y), 0);
 }
 
 /** Weighted crossing cost for one box layout and edge list. */
@@ -21903,22 +21844,27 @@ class LayoutEditor {
 
   /** True while the layout editor is open. */
   editing() {
-    return !!(this.edit && this.edit.active);
+    return !!this.openEdit();
+  }
+
+  /** The edit in progress, or null while the editor is closed. */
+  openEdit() {
+    return this.edit && this.edit.active ? this.edit : null;
   }
 
   /** True when there is an edit worth writing: a change, and a layout to
    * name it. Either alone is not something to offer to save. */
   saveable() {
-    const ed = this.edit;
-    return !!(ed && ed.active && ed.match && ed.dirty);
+    const ed = this.openEdit();
+    return !!(ed && ed.match && ed.dirty);
   }
 
   /** True when there is something to take back: a change made since the
    * editor opened. An untouched drawing already IS the layout in use, so
    * Undo would do nothing and must not pretend otherwise. */
   undoable() {
-    const ed = this.edit;
-    return !!(ed && ed.active && ed.dirty && ed.baseline);
+    const ed = this.openEdit();
+    return !!(ed && ed.dirty && ed.baseline);
   }
 
   /** A position map copied down to its coordinate pairs. */
@@ -21956,7 +21902,7 @@ class LayoutEditor {
     const match = active && ed.match ? ed.match : null;
     return `
       <div class="layout-bar">
-        <button type="button" class="layout-edit-toggle${active ? " on" : ""}"
+        <button type="button" class="layout-edit-toggle${active ? " on" : ""}" data-layout-edit="1"
           aria-pressed="${active}">${
             active ? esc(L("setup.done_editing")) : esc(L("setup.edit_layout"))
           }</button>
@@ -22002,37 +21948,14 @@ class LayoutEditor {
    * listeners live on the wrapper, which survives.
    */
   attach(root) {
-    const toggle = root.querySelector(".layout-edit-toggle");
-    if (toggle) {
-      toggle.addEventListener("click", (ev) => {
-        stop(ev);
-        this.toggle();
-      });
-    }
-    const save = root.querySelector(".layout-save");
-    if (save) {
-      // Returns the promise so a caller (and the tests) can await the call.
-      save.addEventListener("click", (ev) => {
-        stop(ev);
-        return this.save();
-      });
-    }
-    const undo = root.querySelector(".layout-undo");
-    if (undo) {
-      // A plain <button>, so the browser already turns Enter and Space into
-      // this same click; nothing keyboard-specific is needed here.
-      undo.addEventListener("click", (ev) => {
-        stop(ev);
-        this.undo();
-      });
-    }
-    const tidy = root.querySelector(".layout-tidy");
-    if (tidy) {
-      tidy.addEventListener("click", (ev) => {
-        stop(ev);
-        this.tidy();
-      });
-    }
+    // Its own mark: a lit tank or plumbing button wears the same class.
+    onButton(root, "[data-layout-edit]", () => this.toggle());
+    // Returns the promise so a caller (and the tests) can await the call.
+    onButton(root, ".layout-save", () => this.save());
+    // A plain <button>, so the browser already turns Enter and Space into
+    // this same click; nothing keyboard-specific is needed here.
+    onButton(root, ".layout-undo", () => this.undo());
+    onButton(root, ".layout-tidy", () => this.tidy());
     const canvas = root.querySelector(".setup-canvas");
     if (!canvas) return;
     canvas.addEventListener("pointerdown", this.onDown);
@@ -22210,7 +22133,7 @@ class LayoutEditor {
     const root = this.host.shadowRoot;
     if (!root) return;
     const topo = setupTopology(this.host.plan);
-    const canvas = root.querySelector(".setup-canvas");
+    const canvas = inCard(this.host, ".setup-canvas");
     if (canvas && topo && Array.isArray(topo.slots)) {
       // A keyboard move or connect redraws the canvas the same way a drag's
       // pointermove does, and `canvas.innerHTML =` below throws away
@@ -22220,10 +22143,8 @@ class LayoutEditor {
       // gone, but the place or edge name it stood for is not) and refocus
       // it once the new markup is in.
       const active = root.activeElement;
-      const focusedPlace =
-        active && canvas.contains(active) ? (active.dataset || {}).place : null;
-      const focusedEdge =
-        active && canvas.contains(active) ? (active.dataset || {}).edge : null;
+      const { place: focusedPlace, edge: focusedEdge } =
+        (active && canvas.contains(active) && active.dataset) || {};
       const drawn = this.host.setup.svg(topo, { editing: this.editing(), edit: this.edit });
       this.boxes = drawn.boxes;
       canvas.innerHTML = drawn.html;
@@ -22236,23 +22157,22 @@ class LayoutEditor {
       }
     }
     const ed = this.edit;
-    const verdict = root.querySelector(".layout-verdict");
+    const verdict = inCard(this.host, ".layout-verdict");
     if (verdict) {
       verdict.textContent = (ed && ed.verdict) || "";
       if (verdict.classList) {
         verdict.classList.toggle("match", !!(ed && ed.match));
       }
     }
-    const save = root.querySelector(".layout-save");
+    const save = inCard(this.host, ".layout-save");
     if (save) save.disabled = !this.saveable();
-    const undo = root.querySelector(".layout-undo");
+    const undo = inCard(this.host, ".layout-undo");
     if (undo) undo.disabled = !this.undoable();
   }
 
   /** Pointer client coordinates as viewBox units on the setup diagram. */
   point(ev) {
-    const root = this.host.shadowRoot;
-    const svg = root && root.querySelector(".setup-svg");
+    const svg = inCard(this.host, ".setup-svg");
     if (!svg || !svg.getBoundingClientRect || !ev) return null;
     const rect = svg.getBoundingClientRect();
     if (!rect || !rect.width) return null;
@@ -22277,8 +22197,8 @@ class LayoutEditor {
   }
 
   onDown(ev) {
-    const ed = this.edit;
-    if (!ed || !ed.active) return;
+    const ed = this.openEdit();
+    if (!ed) return;
     const pt = this.point(ev);
     if (!pt) return;
     // A new gesture cancels any click still owed from the last one. The click
@@ -22310,13 +22230,12 @@ class LayoutEditor {
         dy: pt.y - box.y,
       };
     }
-    stop(ev);
-    if (ev.preventDefault) ev.preventDefault();
+    consume(ev);
   }
 
   onMove(ev) {
-    const ed = this.edit;
-    if (!ed || !ed.active || !ed.drag) return;
+    const ed = this.openEdit();
+    if (!ed || !ed.drag) return;
     const pt = this.point(ev);
     if (!pt) return;
     ed.drag.moved = true;
@@ -22336,8 +22255,8 @@ class LayoutEditor {
   }
 
   onUp(ev) {
-    const ed = this.edit;
-    if (!ed || !ed.active || !ed.drag) return;
+    const ed = this.openEdit();
+    if (!ed || !ed.drag) return;
     const drag = ed.drag;
     ed.drag = null;
     if (drag.kind === "edge") {
@@ -22358,8 +22277,8 @@ class LayoutEditor {
   }
 
   onClick(ev) {
-    const ed = this.edit;
-    if (!ed || !ed.active) return;
+    const ed = this.openEdit();
+    if (!ed) return;
     if (ed.suppressClick) {
       ed.suppressClick = false;
       stop(ev);
@@ -22384,17 +22303,16 @@ class LayoutEditor {
    * connecting anything.
    */
   onKeyDown(ev) {
-    const ed = this.edit;
-    if (!ed || !ed.active) return;
+    const ed = this.openEdit();
+    if (!ed) return;
     const target = ev.target;
     const data = (target && target.dataset) || {};
     if (data.edge) {
-      if (ev.key !== "Enter" && ev.key !== " " &&
+      if (!isPressKey(ev) &&
           ev.key !== "Delete" && ev.key !== "Backspace") {
         return;
       }
-      if (ev.preventDefault) ev.preventDefault();
-      stop(ev);
+      consume(ev);
       this.removeEdge(data.edge);
       return;
     }
@@ -22405,15 +22323,13 @@ class LayoutEditor {
     const place = data.place;
     if (ev.key === "Escape") {
       if (!ed.kbConnectFrom) return;
-      if (ev.preventDefault) ev.preventDefault();
-      stop(ev);
+      consume(ev);
       ed.kbConnectFrom = null;
       this.refresh();
       return;
     }
-    if (ev.key === "Enter" || ev.key === " ") {
-      if (ev.preventDefault) ev.preventDefault();
-      stop(ev);
+    if (isPressKey(ev)) {
+      consume(ev);
       const pending = ed.kbConnectFrom;
       if (!pending) {
         ed.kbConnectFrom = place;
@@ -22437,8 +22353,7 @@ class LayoutEditor {
     if (!dx && !dy) return;
     const box = (this.boxes || []).find((b) => b.place === place);
     if (!box) return;
-    if (ev.preventDefault) ev.preventDefault();
-    stop(ev);
+    consume(ev);
     // Cosmetic only, same as a drag's onMove: an arrow key never changes
     // which edges are drawn, so it can't change which layout the drawing
     // matches (`evaluate()` reads edges, not positions).
@@ -22509,8 +22424,8 @@ class LayoutEditor {
    * over in-column permutations (at most 72), not a heuristic.
    */
   tidy() {
-    const ed = this.edit;
-    if (!ed || !ed.active) return;
+    const ed = this.openEdit();
+    if (!ed) return;
     const arranged = layoutArrange(this.boxes, ed.edges);
     ed.positions = arranged;
     ed.dirty = true;
@@ -22527,8 +22442,8 @@ class LayoutEditor {
   async save() {
     const ed = this.edit;
     if (!this.saveable()) return;
-    if (!this.host.hass || typeof this.host.hass.callService !== "function") return;
-    const note = this.host.shadowRoot.querySelector(".setup-result");
+    if (!canCall(this.host.hass)) return;
+    const note = inCard(this.host, ".setup-result");
     const label = ed.match.label;
     try {
       await this.host.hass.callService("heatpump_optimizer", "apply_topology", {
@@ -22541,9 +22456,7 @@ class LayoutEditor {
       this.host.setup.note = L("setup.saved_reloading", { label });
       this.edit = null;
     } catch (err) {
-      this.host.setup.note = L("errors.could_not_save_layout", {
-        err: serviceFailureText(this.host.hass, err),
-      });
+      this.host.setup.note = failedCall(this.host.hass, "errors.could_not_save_layout", err);
     }
     this.host.render();
     if (note) note.textContent = this.host.setup.note || "";
@@ -23218,15 +23131,7 @@ class HeatpumpOptimizerCard extends PlanCard {
       scoreStat.setAttribute(
         "aria-label", `${L("headline.score")} — ${L("headline.score_click_hint")}`
       );
-      scoreStat.addEventListener("click", (ev) => {
-        ev.stopPropagation();
-        this._scoreOpen = !this._scoreOpen;
-        this._render();
-      });
-      scoreStat.addEventListener("keydown", (ev) => {
-        if (ev.key !== "Enter" && ev.key !== " ") return;
-        ev.preventDefault();
-        ev.stopPropagation();
+      onPress(scoreStat, () => {
         this._scoreOpen = !this._scoreOpen;
         this._render();
       });
@@ -23238,7 +23143,7 @@ class HeatpumpOptimizerCard extends PlanCard {
     const heads = [...this.shadowRoot.querySelectorAll("[data-fold]")];
     heads.forEach((foldHead, i) => {
       foldHead.addEventListener("click", (ev) => {
-        ev.stopPropagation();
+        stop(ev);
         const key = foldHead.getAttribute("data-fold");
         this._folds = { ...this._folds, [key]: !this._folds[key] };
         this._render();
@@ -23589,7 +23494,7 @@ class HeatpumpOptimizerCard extends PlanCard {
   }
 
   _onExpandClick(ev) {
-    if (ev && typeof ev.stopPropagation === "function") ev.stopPropagation();
+    stop(ev);
     this.dialog.open();
   }
 

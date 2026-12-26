@@ -8,8 +8,11 @@ from __future__ import annotations
 import asyncio
 import logging
 from collections.abc import Awaitable, Coroutine
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from weakref import WeakKeyDictionary, WeakSet
+
+if TYPE_CHECKING:
+    from .coordinator import HeatPumpOptimizerConfigEntry
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -25,7 +28,7 @@ _ABANDONED: WeakSet[asyncio.Future[Any]] = WeakSet()
 class EntryTasks:
     """The tasks of one run of one entry: at its end store work is awaited, ``stop`` work cancelled."""
 
-    def __init__(self, hass: Any, entry: Any) -> None:
+    def __init__(self, hass: Any, entry: HeatPumpOptimizerConfigEntry) -> None:
         self._hass, self._entry = hass, entry
         #: Every task still running, and the ones of them the end cancels.
         self._kept: set[Any] = set()
@@ -114,7 +117,7 @@ def _names(tasks: set[Any]) -> str:
     return ", ".join(sorted(t.get_coro().__qualname__ for t in tasks))
 
 
-async def settled(entry: Any) -> None:
+async def settled(entry: HeatPumpOptimizerConfigEntry) -> None:
     """Before a setup reads a store: wait, bounded, for what the last run left.
 
     Past the bound the setup goes on. What it stops waiting for may still

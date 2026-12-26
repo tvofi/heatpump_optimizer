@@ -9,6 +9,8 @@ Obsolete records, kept because something still cites them. Each line says what t
 - `audits/audit-2026-08.md` — the August 2026 full-codebase review. Superseded by `docs/audit-2026-09.md`.
 ## Backlog
 - `backlog.md` — the archive of reasoning through v3.16.0, not a worklist. Three entries still read as open when this file was archived and are marked closed here: options back navigation (#123, `4daf8c51`), the wizard's no-tank answer (`3110b24d`, `ed2318e6`) and the heat-loss re-anchor (#110, `cca2b115`). Later work is the plan of record.
+## Rulings
+- `rulings-spent-2026-12.md` — spent, superseded and repeated entries cut verbatim from `dev/programme/RULINGS.md`, which holds what is in force.
 ## Rosters
 - `rosters/wave-4-groups.json` — wave 4. Every group is `resume.stage: done`.
 - `rosters/wave-5-groups.json` — wave 5. Every group is `resume.stage: done`.

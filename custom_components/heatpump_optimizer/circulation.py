@@ -20,7 +20,7 @@ so the restore reaches it with no coordinator.
 from __future__ import annotations
 
 import logging
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from weakref import WeakKeyDictionary
 
 from homeassistant.core import HomeAssistant
@@ -28,6 +28,9 @@ from homeassistant.core import HomeAssistant
 from . import off_restore
 from .entry_config import EntryConfig
 from .inputs import delivers_to
+
+if TYPE_CHECKING:
+    from .coordinator import HeatPumpOptimizerConfigEntry
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -40,7 +43,7 @@ _ENTITY_OF = {SPACE: lambda c: c.space_circulation_pump_entity, DHW: lambda c: c
 _COMMANDED: WeakKeyDictionary[Any, dict[str, bool]] = WeakKeyDictionary()
 
 
-def commanded(entry: Any) -> dict[str, bool]:
+def commanded(entry: HeatPumpOptimizerConfigEntry) -> dict[str, bool]:
     """The entry's record: what each pump was last told, empty before any command."""
     return _COMMANDED.setdefault(entry, {})
 
@@ -51,7 +54,7 @@ async def _send(hass: HomeAssistant, entity_id: str, on: float) -> None:
     )
 
 
-async def command(hass: HomeAssistant, entry: Any, config: Any, pump: str, on: bool, reason: str) -> None:
+async def command(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: Any, pump: str, on: bool, reason: str) -> None:
     """Switch ``pump`` (:data:`SPACE` or :data:`DHW`) where ``on`` is a change; never raises.
 
     Recorded only after the call succeeded: a command that failed (entity
@@ -79,7 +82,7 @@ def _reading(hass: HomeAssistant, entity_id: str) -> float | None:
     return {"on": 1.0, "off": 0.0}.get(str(getattr(hass.states.get(entity_id), "state", "")))
 
 
-def _pump_restored(entry: Any, entity_id: str, _value: float) -> None:
+def _pump_restored(entry: HeatPumpOptimizerConfigEntry, entity_id: str, _value: float) -> None:
     """The restore returned the pump to its prior state: the record of it goes."""
     commanded(entry).pop(entity_id, None)
 

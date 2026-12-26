@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/off_restore.py:_reads_off RETURN_DEL 1b874aab",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    return restorer.switch and switch_reads(hass, restorer.entity_id) is False",
+  "reason": "Measured by running tests/features_actuation.py on a clone at 05b0909199 with the line replaced by the ledger's own RETURN_DEL mutant (`pass`): rc=0 failed=0 to rc=1 failed=6."
+}

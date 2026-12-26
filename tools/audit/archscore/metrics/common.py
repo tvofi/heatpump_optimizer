@@ -21,10 +21,11 @@ expression evaluates to, as far as the coordinator is concerned:
   ("elem", role)          a container holding ``role``, at any depth
   ("fn", qual, selfrole)  a package callable that is not being called: a function or bound method
   ("def", id)             the same for a nested ``def`` or a lambda (``Engine.defs``)
-  ("part", role, n)       a callable role whose first ``n`` positional arguments ``partial`` has bound
+  ("part", role, n)       a callable role a ``partial`` was made of, its first ``n`` positional arguments bound; the
+                          reading ``_PARTIAL`` of the callable holds what they are
 
-Roles flow into callees through arguments (context-insensitive: a parameter's
-role set is the union over every analysed call site) and through local
+Roles flow into callees through arguments (a parameter's role set is the union
+over every analysed call site that hands the function the same callable) and through local
 aliases (flow-insensitive: ``x = self._a`` makes ``x`` an alias everywhere in
 that function). That is the whole abstraction; its blind spots are listed in
 new_metrics.md.
@@ -755,8 +756,8 @@ COORD = ("coord",)
 COORD_NAMES = frozenset({"coord", "coordinator"})
 EMPTY: frozenset = frozenset()
 _CALLABLE = ("fn", "def", "part")
-#: The most positional arguments a ``partial`` of a ``partial`` is followed through.
-MAX_BOUND = 8
+#: The reading of a function that every ``partial`` of it joins (``Engine._reading``).
+_PARTIAL = ("partial",)
 #: The calls outside the package that return a new object in place of their first argument.
 _COPIES = frozenset({"dataclasses.replace", "copy.copy", "copy.deepcopy", "copy.replace"})
 
@@ -1139,7 +1140,7 @@ class Engine:
         return self._returns_memo[key]
 
     def _callable_roles(self, e: ast.AST, env: dict, mod: str, cls, bare: bool = False) -> list[tuple[tuple, int]]:
-        return self._called(self.ev(e, env, mod, cls, bare))
+        return [(r, off) for r, off, _at in self._called(self.ev(e, env, mod, cls, bare))]
 
     def _imports(self, mod: str) -> dict[str, str]:
         if mod not in self._ext:
@@ -1180,11 +1181,10 @@ class Engine:
         given = [self.ev(a.value if isinstance(a, ast.Starred) else a, env, mod, cls, bare) for a in e.args]
         kwargs = [(k.arg, self.ev(k.value, env, mod, cls, bare)) for k in e.keywords]
         if last == "partial":
-            if given and (n := len(e.args) - 1):
-                out |= {("part", r[1], min(r[2] + n, MAX_BOUND)) if r[0] == "part" else ("part", r, min(n, MAX_BOUND))
-                        for r in given[0] if r[0] in _CALLABLE}
-            elif given:
-                out |= {r for r in given[0] if r[0] in _CALLABLE}
+            for role, off, _at in self._called(given[0]) if given else ():
+                a = self._node(role).args
+                room = len(a.posonlyargs) + len(a.args) - self._takes_self(role)  # past it, all go to ``*args``
+                out.add(("part", role, min(off + len(e.args) - 1, room)))
             return frozenset(out)
         if last == "SimpleNamespace":
             return frozenset({built(("types", last), {(k, r) for k, rs in kwargs if k for r in rs})})
@@ -1565,6 +1565,10 @@ class Engine:
 
     def callees(self, fn: Fn, call: ast.Call, env: dict) -> list[tuple[str, frozenset | None, int]]:
         """[(qual, self_roles or None, arg offset)] for a call expression."""
+        return [c[:3] for c in self._callees(fn, call, env)]
+
+    def _callees(self, fn: Fn, call: ast.Call, env: dict) -> list[tuple]:
+        """``callees``, each one reached through a value followed by the reading a ``partial`` of it joins, or ``()``."""
         pkg, f, out = self.pkg, call.func, []
         if isinstance(f, ast.Name):
             r = pkg.resolve_name(fn.mod, f.id)
@@ -1604,9 +1608,8 @@ class Engine:
                     if q:
                         out += self._running(q, key, pkg.binds(key, m, q), frozenset({r}), call)
         if not out:  # reached through a value: an alias, a parameter, a container, a ``partial``
-            for (kind, *who), off in self._callable_roles(f, env, fn.mod, fn.cls):
-                if kind == "fn":
-                    out.append((who[0], frozenset({who[1]}) if who[1] else None, off + self._takes_self((kind, *who))))
+            out = [(r[1], frozenset({r[2]}) if r[2] else None, off + self._takes_self(r), at)
+                   for r, off, at in self._called(self.ev(f, env, fn.mod, fn.cls)) if r[0] == "fn"]
         return out
 
     def references(self, fn: Fn, node: ast.AST, env: dict) -> list[tuple[str, frozenset | None]]:
@@ -1687,8 +1690,20 @@ class Engine:
                 return isinstance(s.value, ast.Constant) and isinstance(s.value.value, (int, float))
         return False
 
-    def _handed(self, call: ast.Call, env: dict, mod: str, cls) -> list[tuple[tuple, dict[str, frozenset]]]:
-        """``(callable, what each of its parameters may hold)`` for each package callable a call outside the
+    def _stores(self, mod: str, call: ast.Call) -> bool:
+        """Whether ``call`` only keeps what it is given: it builds a package class none of whose own code runs there. That
+        is one with no base outside the package, no ``__new__`` or ``__post_init__``, no metaclass, and no decorator but
+        ``dataclass`` (``_ctor_role`` reads its fields)."""
+        r = self.pkg.resolve_expr_static(mod, call.func)
+        if not r or r[0] != "class" or self.pkg.attrs_of(r[1]) is None:
+            return False
+        nodes = [(k[0], self.pkg.classes[k].node) for k in self.pkg.mro(r[1])]
+        return not any(self.pkg.member(r[1], m) for m in ("__init__", "__new__", "__post_init__")) and all(
+            not c.keywords and all(dotted(d.func if isinstance(d, ast.Call) else d, self._imports(m)) == "dataclasses.dataclass"
+                                   for d in c.decorator_list) for m, c in nodes)
+
+    def _handed(self, call: ast.Call, env: dict, mod: str, cls) -> list[tuple[tuple, dict[str, frozenset], tuple]]:
+        """``(callable, what each of its parameters may hold, _PARTIAL or ())`` for each package callable a call outside the
         package is given, at any depth of its arguments, or that one of those returns. Outside code hands a callable
         what this call gave it, what a callable it was given returned, or what it got elsewhere, which is not
         followed; nor is a method it looks up on an object it was given. Which of the first two reaches which
@@ -1696,12 +1711,13 @@ class Engine:
         hub, a callable, an object of the package, a container of one (``_kept``). A value it does not keep, a number
         to a reader of hubs, goes where it stands: what follows the callable, as it is and as its items."""
         got = self._given(call, env, mod, cls)
-        called = set(self._called(got))
+        in_order = (dotted(call.func, self._imports(mod)) or "").split(".")[-1] == "partial"  # Python says which, and where each goes
+        given = [*call.args, *call.keywords]
+        called = set(self._called(self.ev(call.args[0], env, mod, cls) if in_order and call.args else got))
         if not called:
             return []
-        in_order = (dotted(call.func, self._imports(mod)) or "").split(".")[-1] == "partial"  # Python says where each goes
         rest: dict[tuple, dict[str, frozenset]] = {}
-        for at, a in enumerate([*call.args, *call.keywords]):
+        for at, a in enumerate(given[:1] if in_order else given):
             others = [k for k in call.keywords if k is not a]
             whole = [*call.args[at + 1:], *others]
             spread = [ast.Starred(value=x.value if isinstance(x, ast.keyword) else x, ctx=ast.Load()) for x in whole]
@@ -1714,14 +1730,14 @@ class Engine:
         pool = joined(frozenset(self._kept(got)))
         while True:  # what the callables return is given to each, and called, until it adds nothing
             out, had = [], (pool, len(called))
-            for role, off in called:
+            for role, off, at in called:
                 bound = {} if in_order else self._filled(role, off, pool)
                 for p, r in rest.get((role, off), {}).items():
                     bound[p] = bound.get(p, EMPTY) | r
-                out.append((role, bound))
+                out.append((role, bound, _PARTIAL if in_order else at))
             if in_order:
                 return out
-            for (kind, *who), bound in out:
+            for (kind, *who), bound, _at in out:
                 if kind == "fn":
                     back = self._returns(who[0], frozenset({who[1]}) if who[1] else None, bound)
                 else:
@@ -1733,16 +1749,16 @@ class Engine:
             if (pool, len(called)) == had:
                 return out
 
-    def _called(self, roles) -> list[tuple[tuple, int]]:
-        """``(("fn", ..) or ("def", ..) role, positional arguments already bound)`` for each package callable
-        among ``roles``."""
+    def _called(self, roles) -> list[tuple[tuple, int, tuple]]:
+        """``(("fn", ..) or ("def", ..) role, positional arguments already bound, _PARTIAL if a partial or ())`` for
+        each package callable among ``roles``."""
         out = []
         for r in roles:
-            r, off = r[1:] if r[0] == "part" else (r, 0)
+            r, off, at = (*r[1:], _PARTIAL) if r[0] == "part" else (r, 0, ())
             if r[0] in ("self", "inst") and (q := self.pkg.member(r[1], "__call__")):
                 r = ("fn", q, r)
             if r[0] in _CALLABLE:
-                out.append((r, off))
+                out.append((r, off, at))
         return out
 
     def _node(self, role: tuple) -> ast.AST:
@@ -1763,59 +1779,92 @@ class Engine:
 
     def _propagate(self, roots):
         pkg = self.pkg
-        penv: dict[str, dict] = {}
+        #: One environment per function and reading of it (``_reading``).
+        envs: dict[str, dict[tuple, dict]] = {}
         if roots is None:
             roots = {q: self.seed_env(fn) for q, fn in pkg.funcs.items()}
         else:
             roots = {q: {**self.seed_env(pkg.funcs[q]), **{k: frozenset(v) for k, v in e.items()}}
                      for q, e in roots.items()}
-        work = dict.fromkeys(roots)  # an ordered set: one visit answers every change made since the last
+        work = dict.fromkeys((q, ()) for q in roots)  # an ordered set: one visit answers every change since the last
         for q, e in roots.items():
-            penv[q] = dict(e)
+            envs[q] = {(): dict(e)}
 
-        def reach(role, bound) -> None:
-            """Give the callable ``role`` what ``bound`` says of each parameter, and queue what that changed."""
+        def reach(role, bound, at=(), of=()) -> None:
+            """Give the callable ``role`` what ``bound`` says of each parameter, and queue what that changed, in
+            the reading ``at`` or the one ``bound`` joins from the reading ``of``, the caller's."""
             if role[0] == "def":
-                node, owner = self.defs[role[1]]
-                cq, tag = owner.qual, f"{role[1]}:"
-                if cq not in penv:
+                cq, tag = self.defs[role[1]][1].qual, f"{role[1]}:"
+                if cq not in envs:
                     return
+                into = envs[cq]
             else:
                 cq, tag = role[1], ""
-                node = pkg.funcs[cq].node
-            changed = cq not in penv
-            new = penv.setdefault(cq, self.seed_env(pkg.funcs[cq])) if changed else penv[cq]
-            if role[0] == "fn" and role[2] and pkg.funcs[cq].kind in ("method", "function") and pkg.funcs[cq].params:
-                self.received.add(cq)
-                changed |= self._grow(new, pkg.funcs[cq].params[0], role[2])
-            if not tag:
-                self.argued.setdefault(cq, set()).update(p for p, r in bound.items() if COORD in r)
-            for p, r in bound.items():
-                if tag:  # a value of no known type off a non-hub path is a number to a closure over the solve
-                    r = frozenset(x for x in r if _contained(x) or x[1][0] in HUBS)
-                changed |= self._grow(new, tag + p, r)
-            if changed:
-                work[cq] = None
+                ours, by = envs.setdefault(cq, {}), at or self._reading(bound, of)
+                into = {by: ours.get(by)}
+                if into[by] is None:  # what its nested functions were handed is the same in each
+                    into[by] = ours[by] = {**self.seed_env(pkg.funcs[cq]), **{
+                        k: r for e in ours.values() for k, r in e.items() if ":" in k}}
+                    work[cq, by] = None
+            for by, new in into.items():
+                changed = False
+                if role[0] == "fn" and role[2] and pkg.funcs[cq].kind in ("method", "function") and pkg.funcs[cq].params:
+                    self.received.add(cq)
+                    changed |= self._grow(new, pkg.funcs[cq].params[0], role[2])
+                if not tag:
+                    self.argued.setdefault(cq, set()).update(p for p, r in bound.items() if COORD in r)
+                for p, r in bound.items():
+                    if tag:  # a value of no known type off a non-hub path is a number to a closure over the solve
+                        r = frozenset(x for x in r if _contained(x) or x[1][0] in HUBS)
+                    changed |= self._grow(new, tag + p, r)
+                if changed:
+                    work[cq, by] = None
 
-        guard = 0
-        while work and guard < 200000:
-            guard += 1
-            q, _ = work.popitem()
+        while work:
+            (q, by), _ = work.popitem()
             fn = pkg.funcs[q]
             called_funcs = set()
-            for n, env in self.scoped(fn, self._local_env(fn.node, penv[q], fn.cls, fn.mod)):
+            for n, env in self.scoped(fn, self._local_env(fn.node, envs[q][by], fn.cls, fn.mod)):
                 if isinstance(n, ast.Call):
                     called_funcs.add(id(n.func))
-                    cs = [(("fn", cq, selfroles), off) for cq, selfroles, off in self.callees(fn, n, env)]
-                    cs += [(r, off) for r, off in self._callable_roles(n.func, env, fn.mod, fn.cls) if r[0] == "def"]
-                    for role, off in cs:
-                        reach(role, self._bound(self._node(role), off, n.args, n.keywords, env, fn.mod, fn.cls))
-                    for role, held_ in () if cs else self._handed(n, env, fn.mod, fn.cls):
-                        reach(role if role[0] == "def" else ("fn", role[1], role[2] and frozenset({role[2]})), held_)
+                    cs = [(("fn", *c[:2]), *c[2:]) for c in self._callees(fn, n, env)]
+                    cs += [c for c in self._called(self.ev(n.func, env, fn.mod, fn.cls)) if c[0][0] == "def"]
+                    for role, off, *had in cs:
+                        reach(role, self._bound(self._node(role), off, n.args, n.keywords, env, fn.mod, fn.cls), *had or ((),), by)
+                    for role, held_, at in () if cs or self._stores(fn.mod, n) else self._handed(n, env, fn.mod, fn.cls):
+                        reach(role if role[0] == "def" else ("fn", role[1], role[2] and frozenset({role[2]})), held_, at, by)
                 elif id(n) not in called_funcs and isinstance(n, (ast.Attribute, ast.Name)):
                     for cq, selfroles in self.references(fn, n, env):
                         reach(("fn", cq, selfroles), {})
+        penv: dict[str, dict] = {}
+        for q, ours in envs.items():
+            penv[q] = {}
+            for env in ours.values():
+                for name, r in env.items():
+                    self._grow(penv[q], name, r)
         return penv, set(penv)
+
+    @staticmethod
+    def _reading(bound: dict[str, frozenset], of: tuple = ()) -> tuple:
+        """Which reading of a function a call joins: ``(parameter, callable)`` for a parameter that holds exactly one
+        callable, the first by name. A function that forwards one with its arguments, ``run(fn, *args)``, is read once
+        per callable: read once for all its callers it would hand each callable the arguments of every other. A call that
+        hands over none joins ``()``. One that hands over several in each parameter that has any does so for the callable
+        its own function is read for, in the reading ``of``, and joins ``("several", callable)``. What a ``partial``
+        binds and what its later call hands over join ``_PARTIAL``, whichever comes first and whatever they hold. So a
+        function has at most one reading per callable of the package and parameter, one more per callable, and two."""
+        several = False
+        for p, roles in sorted(bound.items()):
+            who = set()
+            for r in roles:
+                while r[0] == "part":
+                    r = r[1]
+                if r[0] in _CALLABLE:
+                    who.add(r[:2])
+            if len(who) == 1:
+                return (p, *who)
+            several |= bool(who)
+        return ("several", *of[1:]) if several else ()
 
     # -- write sites -------------------------------------------------------------
     def write_sites(self, fn: Fn, env: dict, own_params: frozenset = frozenset()) -> list[dict]:

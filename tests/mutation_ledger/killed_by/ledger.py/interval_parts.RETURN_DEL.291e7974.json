@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/ledger.py:interval_parts RETURN_DEL 291e7974",
+  "killed_by": "tests/features_cycle.py",
+  "old": "    return [_part_of(pieces) for pieces in groups.values()]",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+}

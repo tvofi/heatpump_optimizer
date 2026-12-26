@@ -41,6 +41,7 @@ from . import quiet_windows, room_source
 from . import settings_index
 from . import setup_slots
 from . import topology, valve_store
+from .currency import MAX_MONEY_SCALE
 from .drift import utc_shift
 from .const import (
     DOMAIN,
@@ -173,7 +174,8 @@ SERVICE_SCHEMA_SIMULATE_PLAN = vol.Schema(
         vol.Optional("wood_slots"): [dict],
         vol.Optional("wood_type"): vol.In(WOOD_TYPES),
         vol.Optional("wood_packing"): vol.In(WOOD_PACKINGS),
-        vol.Optional("wood_price_sek_m3"): vol.Coerce(float),
+        # The options page's money bound follows the home's currency; the schema takes the widest.
+        vol.Optional("wood_price_sek_m3"): _float_range(0, 10000 * MAX_MONEY_SCALE),
     }
 )
 

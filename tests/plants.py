@@ -9,6 +9,7 @@ from datetime import datetime, timedelta, timezone
 from harness import FakeHass, FakeState, Results, UTC, SHIPPED_CATALOGUES, TRANSLATED_LANGS, minutes_ago, with_config, with_rows, _LC_DATA
 import numpy as np
 from heatpump_optimizer.entry_config import EntryConfig
+import solve_state  # noqa: E402,F401  (setters for the pipeline's read-only names)
 from heatpump_optimizer import flow_lift, published_plan, pump_mode, pump_signals
 from heatpump_optimizer.accuracy import AccuracyTracker
 from heatpump_optimizer.pump_signals import PumpSignals
@@ -363,6 +364,26 @@ def _r11ar_plan(duties, start=_R11AR_T0):
 
 
 _SA_T0 = datetime(2026, 1, 10, 6, 0, tzinfo=UTC)
+
+
+from homeassistant.util import dt as _sh_dt_util  # noqa: E402
+
+
+class _ShClock:
+    """``dt_util.now`` and ``utcnow`` at a minute of the day; the one patch."""
+
+    def __enter__(self):
+        self.real = _sh_dt_util.now, _sh_dt_util.utcnow
+        self.to(0)
+        return self
+
+    def to(self, minute):
+        self.at = _SA_T0 + timedelta(minutes=minute)
+        _sh_dt_util.now = lambda *a, **k: self.at
+        _sh_dt_util.utcnow = lambda: self.at
+
+    def __exit__(self, *_exc):
+        _sh_dt_util.now, _sh_dt_util.utcnow = self.real
 
 
 # Rule three: an ON that starts a run the plan ends within MIN_RUN is skipped,

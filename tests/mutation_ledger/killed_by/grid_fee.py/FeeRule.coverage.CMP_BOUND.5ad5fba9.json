@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/grid_fee.py:FeeRule.coverage CMP_BOUND 5ad5fba9",
-  "killed_by": "tests/guard_pins.py",
-  "old": "            if lo < hi and (self.months is None or day.month in self.months) and (",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if lo <= hi and (self.months is None or day.month in self.months) and (`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

@@ -23,6 +23,7 @@ import numpy as np
 from homeassistant.util import dt as dt_util
 
 from heatpump_optimizer import const
+import solve_state  # noqa: E402,F401  (setters for the pipeline's read-only names)
 from heatpump_optimizer import (
     _handover_stamps,
     _plan_handovers,
@@ -109,14 +110,14 @@ coord._prices = [
 ]
 
 # The solve's optimizer, wrapped so the plan echoes the inputs it was handed.
-from heatpump_optimizer import coordinator as _dst_cmod  # noqa: E402
+from heatpump_optimizer.solve_pipeline import SolvePipeline as _DstPipeline  # noqa: E402
 
-_dst_warm = _dst_cmod._warm_seeded
-_dst_cmod._warm_seeded = lambda c, opt: CapturingOptimizer(_dst_warm(c, opt))
+_dst_warm = _DstPipeline._optimizer
+_DstPipeline._optimizer = lambda p, record: CapturingOptimizer(_dst_warm(p, record))
 try:
     asyncio.run(coord.async_run_optimization())
 finally:
-    _dst_cmod._warm_seeded = _dst_warm
+    _DstPipeline._optimizer = _dst_warm
 result = coord._optimization_result
 
 R.check(
@@ -2674,6 +2675,7 @@ from heatpump_optimizer import (  # noqa: E402
     plan_slots as _kt_slots,
     price_tiles as _kt_tiles,
     pump_arbiter as _kt_arb,
+    pump_slots as _kt_slotmod,
     slab_seed as _kt_slab,
     supply_hold as _kt_sup,
     tariff as _kt_tariff,
@@ -3060,7 +3062,7 @@ _kt_slab_edge = _kt_try(
     SimpleNamespace(slab_thermal_mass=5.0, slab_heat_transfer_floored=0.8, two_zone_enabled=False),
 )
 _kt_wf_edge = _kt_try(_wood_fuel._as_dt, _kt_edge_lo, [_kt_mp_now])
-with _kt_mock.patch.object(_kt_arb, "_slot_entity", return_value="number.night_start"):
+with _kt_mock.patch.object(_kt_slotmod, "slot_entity", return_value="number.night_start"):
     _kt_night_got = _kt_try(_kt_arb._observed, _kt_night_inp, "night_start_hour")
 R.check(
     "external instant and number parsers reject unrepresentable edge values without OverflowError",

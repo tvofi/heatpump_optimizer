@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/issued_forecasts.py:_encode_cols BOOLOP b226dbd4",
+  "killed_by": "tests/debug_collect.py",
+  "old": "        if (raw := cols_in.get(key)) is not None and (values := list(raw))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if (raw := cols_in.get(key)) is not None or (values := list(raw))`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=8."
+}
