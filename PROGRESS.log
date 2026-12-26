@@ -59,3 +59,4 @@
 1798246057 HB waits for done-ent2
 1798246188 HB waits for done-ent2
 1798246196 CKPT entities 3357 green; stress and the score job by job are left snapshot cf4c8aafd531
+1798246200 HB waits for done-stress
