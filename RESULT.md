@@ -111,7 +111,7 @@ self-test record-row-generator rc=0 (0 s, logs/102.log)
 self-test gh-read-run rc=0 (0 s, logs/103.log)
 self-test resume-renderer rc=0 (0 s, logs/104.log)
 self-test review-packet rc=0 (5 s, logs/105.log)
-self-test review-carry: NOT RUN
+self-test review-carry rc=0 (5 s, logs/106.log)
 self-test roster-editor: NOT RUN
 self-test roster-ops-mutation-harness: NOT RUN
 self-test stamp-round-close-mutation: NOT RUN
