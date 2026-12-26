@@ -7,7 +7,7 @@ state=partial
 written=0
 survivors=0
 
-13 site(s): 0 killed, 13 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 0 min on 0 workers.
+13 site(s): 0 killed, 13 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 4 min on 4 workers.
 
 OPEN custom_components/heatpump_optimizer/comfort_floor.py:41 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
 OPEN custom_components/heatpump_optimizer/optimizer.py:5076 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
@@ -23,5 +23,5 @@ OPEN custom_components/heatpump_optimizer/slot_drivers.py:243 GUARD_OFF -- table
 OPEN custom_components/heatpump_optimizer/slot_drivers.py:247 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
 OPEN custom_components/heatpump_optimizer/slot_drivers.py:247 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
 
-still running: 
+still running: base tests/features_actuation.py for 1 min
 VERDICT: INCOMPLETE
