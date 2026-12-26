@@ -14951,7 +14951,8 @@
    },
    "carry": [
     "Design review 5de7b8d89d, item order-with-part-2: starts on part 2's head; limits 30 s for every house a user can set up and median at most 1.1 times main's.",
-    "Design review 5de7b8d89d, item scalar-callers: two more single callers of simulate_step, diagnosis.py 56 and flow_lift.py 239."
+    "Design review 5de7b8d89d, item scalar-callers: two more single callers of simulate_step, diagnosis.py 56 and flow_lift.py 239.",
+    "Coordinator's ruling, relayed by D2's fixer a7974e5e5e61a22c2: 'D2 (R12-class batch D) added _unit_stride_minimize in optimizer.py: a descent runs in the unit where its slope at the start has length one, so its first step does not depend on the currency. D2 uses it only where a combi store\u2019s hot-water shortfall is priced. Use the same function for every descent, in every house, and keep no second form. Reason: plans of houses without a combi store depend on the currency too, already in v11.2.0. Matrix row 43\u2019s bill is 12.967 with money as it is and 12.928 to 12.960 with money divided by 0.1, 10 and 64 (one draw each, on D2\u2019s head). Condition: measured over the whole matrix, with no row worse.'"
    ]
   },
   {
