@@ -6,8 +6,8 @@ Read at `origin/main` `659aa761a9` (its code equals `ab7f45c2ad`). Paths without
 **In short**
 
 - **A combi store is planned as the ordinary hot-water tank plus the ordinary buffer tank.** The one-node store and its special code go. On the two clearly layered acceptance stores the released option leaves rooms 141 and 145 K·h under the minimum (four starts, 36 h each); the split leaves 0.0 and 1.4, for 3 % more than two tanks entered by hand.
-- **The whole coil counts for the upper zone.** Nothing is booked as preheat until it is learned or measured. Counting on it, as revision 2 did, costs 9 to 15 % more and gives no more hot water, whatever share the lower part really has.
-- **One number says where a hot-water charge goes**: the share that warms the lower zone. 0 on a layered store, 0.7 on one without a clear difference. With it a fully mixed store stays at today's hot water, or above it, for a slightly lower bill.
+- **The whole coil counts for the upper zone.** Nothing is booked as preheat until it is learned or measured. Counting on it, as revision 2 did, costs 10 to 15 % more and gives no more hot water, whatever share the lower part really has.
+- **One number says where a hot-water charge goes**: the share that warms the lower zone. 0 on a layered store, 0.7 on one without a clear difference. With it a fully mixed store misses about as much hot water as today, for a slightly lower bill: 0.78 against 0.70 of 13.3 kWh in the acceptance house, all of it in the first 12 hours, and 0.11 against 0.44 of 6.5 kWh in the second plant.
 - **The set-point the pump gets is the user's own**, raised only where the tap minimum needs it, and never over the store's or the pump's limit.
 - **The migration touches only stores the program plans as combi stores today**: 194 of the 514 combi installs of the D12 set. The other 320 keep their plans.
 - **Four acceptance cells stay slightly worse than today**, each named in section 5. **Still not done:** pictures in dark and mobile (N3).
