@@ -17,7 +17,7 @@ self-test cloud-relay rc=0 (255 s, logs/008.log)
 self-test critical-path-and-flow rc=0 (2 s, logs/009.log)
 self-test mutant-router rc=0 (0 s, logs/010.log)
 self-test prepr rc=2 (2812 s, logs/011.log)
-self-test push-script-decisions: NOT RUN
+self-test push-script-decisions rc=0 (1 s, logs/012.log)
 self-test record-row-generator: NOT RUN
 self-test review-carry: NOT RUN
 self-test review-packet: NOT RUN
