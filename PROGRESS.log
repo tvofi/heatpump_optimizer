@@ -113,3 +113,4 @@
 1798264477 INBOX acked through 2
 1798264521 HB alive
 1798264523 HB waits for done-held
+1798264812 CKPT part 1's handoff 2cfa042c taken as the new base; joined when package B is done snapshot 8a5d613b310f
