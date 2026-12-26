@@ -169,3 +169,4 @@
 1798283947 CKPT merged r12-batch-g-join, fuse part ported to fuse_advisor.py, one copy; adapting tests snapshot a271b3ae29e8
 1798283958 HB waits for done-merge
 1798284166 HB alive
+1798284236 HB waits for done-merge
