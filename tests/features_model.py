@@ -1782,8 +1782,16 @@ def _tr_groups(room, mode):
     """One zone group's day under a pump at rest, its tank opening at 50 °C."""
     model = _tr_tm.ThermalModel(_tr_params(room, zone_groups=_TR_GROUPS, mixing_valve_mode=mode, buffer_tank_volume=750.0))
     return _tr_zp.simulate_nzone(
-        model, _tr_tm.ThermalState(buffer_tank_temperature=50.0), lambda _i, tank: 0.0 * tank,
+        model, _tr_tm.ThermalState(buffer_tank_temperature=50.0), lambda _i, tank, _rows: 0.0 * tank,
         _tr_tm.WeatherSeries(outdoor_temps=np.full(8, 0.0)), (1, 8), 0.25)
+
+
+def _tr_delivery(p):
+    """The draw of one zone group's circuit over six hours from a 45 °C tank."""
+    tank = np.array([45.0])
+    return _tr_vs.nzone_valve_delivery(
+        p, _tr_vs.zone_circuits(p, emitter_factor=1.0), np.array([[20.0]]), (tank, None), 40.0,
+        (np.array([0.5]), _tr_vs.buffer_loss_kw(p, tank), 0.0), 6.0, None).stores[0, 0]
 
 
 _TR_DRIVERS = {
@@ -1813,11 +1821,6 @@ _TR_DRIVERS = {
         lambda r: _tr_walks[(r, "two zones, no valve")][0][4][-1], "less"),
     ("zone_physics", "_unvalved_flows"): (lambda r: _tr_groups(r, "none").buffer[0, -1], "less"),
     ("zone_physics", "_valved_flows"): (lambda r: _tr_groups(r, "manual").buffer[0, -1], "less"),
-    # A long step on the small default tank: what it holds less its loss is all the circuit gets.
-    ("valve_store", "nzone_valve_delivery"): (
-        lambda r: _tr_vs.nzone_valve_delivery(
-            _tr_params(r, zone_groups=_TR_GROUPS), np.array([[20.0]]), (np.array([45.0]), None), 40.0,
-            np.array([0.5]), 0.0, 6.0, None).stores[0, 0], "less"),
     ("thermal_model", "ThermalModel.simulate_trajectory_batch"): (
         lambda r: _tr_walks[(r, "two zones, valve, wood tank")][1]["buffer"][0][-1], "less"),
     ("valve_store", "_stores_backing"): (
@@ -1991,7 +1994,6 @@ _TR_FOLLOWS = {
     ("zone_physics", "step_legacy_two_zone"),
     ("zone_physics", "_unvalved_flows"),
     ("zone_physics", "_valved_flows"),
-    ("valve_store", "nzone_valve_delivery"),
     ("thermal_model", "ThermalModel.simulate_trajectory_batch"),
     ("optimizer", "_thermostat_demand"),
     ("optimizer", "HeatPumpOptimizer._buffer_survival"),
@@ -2020,6 +2022,12 @@ for _tr_k, (_tr_d, _tr_way) in _TR_DRIVERS.items():
         _tr_pbad[_tr_k] = _tr_bad_row
 R.check("a live buffer-room probe moves exactly the buffer's readers the number's way; a 20 °C probe is no probe, bit for bit",
         not _tr_pbad and set(_TR_FOLLOWS) <= set(_TR_DRIVERS), f"{_tr_pbad} {set(_TR_FOLLOWS) - set(_TR_DRIVERS)}")
+# The groups' delivery reads no room itself: it is handed the tank's loss. A long
+# step on the small default tank: what it holds less that loss is all the circuit gets.
+_tr_draws = [float(_tr_delivery(_tr_params(r, zone_groups=_TR_GROUPS))) for r in (*_TR_ROOMS, _TR_PROBE20, _TR_PROBE8)]
+R.check("the groups' circuit gets less from a tank losing to an 8 °C room, set or probed, and the same at 20 °C as unset",
+        _tr_draws[0] == _tr_draws[1] == _tr_draws[3] and _tr_draws[2] < _tr_draws[1] and _tr_draws[4] < _tr_draws[0],
+        f"{_tr_draws}")
 # The follow set is the readers of ``buffer_room_temp`` (and the combi store's
 # ``ambient_c``), never a hand list drifting from the code: each one the AST sees
 # reading the probe's property is in it, and each one in it reads it.

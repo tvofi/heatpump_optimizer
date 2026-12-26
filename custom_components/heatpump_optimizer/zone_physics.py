@@ -55,8 +55,8 @@ EULER_MONOTONE_MAX_RATIO: float = 1.0
 #: The pump's heat, kW, at a step, the tank temperatures it charges, and the rows of the batch they are.
 PumpHeat = Callable[[int, np.ndarray, Any], np.ndarray]
 
-#: Steps between two looks at which schedules of a batch have parted (``_spans``). Each look costs about half a step of a
-#: one-zone house, and until the next one a row that parts early is walked beside its twin.
+#: Steps between two looks at which schedules of a batch have parted (``_spans``); until the next look a row that parts is walked
+#: from the span's start. 4, 8 and 16 take the same time within the noise. With no look at all a gradient of 32 groups takes half as long again.
 _SPAN_STEPS = 8
 
 

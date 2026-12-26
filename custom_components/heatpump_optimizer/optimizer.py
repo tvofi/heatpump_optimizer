@@ -112,6 +112,7 @@ from .thermal_model import (
     ThermalParameters,
     ThermalState,
     WeatherSeries,
+    end_state,
     mean_humidity,
     step_humidity,
     channel_heating_draw, channel_heating_steps,
@@ -6418,25 +6419,11 @@ class HeatPumpOptimizer:
         state consistent with the model in both single and two-zone mode.
         ``weather`` is the plan's, its free heat and priced source included.
         """
-        outdoor_temps, external_heat_kw, humidity, second_source, room_heat_kw = (
-            weather.outdoor_temps, weather.external_heat_kw, weather.humidity,
-            weather.second_source, getattr(weather, "room_heat_kw", None))
-        wind_speeds, precipitation, solar_radiation = weather_or_calm(
-            len(power_schedule), weather.wind_speeds, weather.precipitation, weather.solar_radiation)
-        state = initial_state
-        room_rows: Any = [None] * len(power_schedule) if room_heat_kw is None else [
-            tuple(row) for row in np.asarray(room_heat_kw, dtype=float).tolist()]
-        for i in range(len(power_schedule)):
-            state = self.model.simulate_step(
-                state, float(power_schedule[i]), outdoor_temps[i],
-                wind_speeds[i], precipitation[i], solar_radiation[i], dt,
-                external_heat_kw=float(external_heat_kw[i]) if external_heat_kw is not None else 0.0,
-                valve_target=float(valve_targets[i]) if valve_targets is not None else None,
-                humidity=step_humidity(humidity, i),
-                source=None if second_source is None else second_source.at(i),
-                room_heat_kw=room_rows[i],
-            )
-        return state
+        calm = weather_or_calm(len(power_schedule), weather.wind_speeds, weather.precipitation, weather.solar_radiation)
+        alone = replace(weather, wind_speeds=calm[0], precipitation=calm[1], solar_radiation=calm[2],
+                        dhw_power_kw=None, buffer_exo_kw=None, store_need_c=None)
+        return end_state(initial_state, self.model.simulate_trajectory_batch(
+            initial_state, np.asarray(power_schedule, dtype=float)[None], alone, dt_hours=dt, valve_targets=valve_targets), alone)
 
     def _power_to_setpoints(
         self, power_schedule: np.ndarray, times: Sequence[datetime | None]

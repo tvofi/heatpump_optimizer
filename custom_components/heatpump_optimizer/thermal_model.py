@@ -2887,6 +2887,42 @@ class WeatherSeries:
         )
 
 
+def end_state(start: ThermalState, run: Mapping[str, Any], weather: WeatherSeries) -> ThermalState:
+    """The house at the end of a batch's first schedule (``simulate_trajectory_batch``) that opened at ``start``."""
+    last = {name: float(run[name][0, -1]) for name in ("room", "slab", "upper", "lower", "buffer")}
+    sun, at = weather.solar_radiation, run["room"].shape[1] - 2
+    zones = {} if "zone_air" not in run else {
+        "zone_temperatures": tuple(run["zone_air"][0, :, -1].tolist()), "zone_slab_temperatures": tuple(run["zone_slab"][0, :, -1].tolist())}
+    return replace(
+        start, room_temperature=last["room"], slab_temperature=last["slab"], upper_floor_temperature=last["upper"],
+        lower_floor_temperature=last["lower"], buffer_tank_temperature=last["buffer"],
+        outdoor_temperature=float(weather.outdoor_temps[at]), solar_radiation=0.0 if sun is None else float(sun[at]),
+        wood_tank_temperature=start.wood_tank_temperature if run["wood"] is None else float(run["wood"][0, -1]), **zones)
+
+
+def _sides_apart(
+    model: ThermalModel, start: ThermalState, plans: tuple[np.ndarray, np.ndarray], weather: WeatherSeries, hours: np.ndarray,
+    dt_hours: float, draw_rates: np.ndarray, valve_targets: np.ndarray | None, trail: WalkTrail | None,
+) -> Tracks:
+    """:meth:`ThermalModel.simulate_trajectory_with_dhw` of a house whose hot-water tank neither feeds the rooms nor draws on the wood tank.
+
+    Its two sides share the compressor's level alone, which the plans state. So the rooms' side is one trajectory, and the
+    hot-water tank is walked beside it. ``trail`` is left with the end alone: nothing here is worth taking up."""
+    space, dhw = (np.asarray(plan, dtype=float) for plan in plans)
+    run = model.simulate_trajectory_batch(
+        start, space[None], replace(weather, dhw_power_kw=dhw), dt_hours=dt_hours, valve_targets=valve_targets, step_hours=hours)
+    temps = np.zeros(len(space) + 1)
+    temps[0] = temp = start.dhw_temperature
+    for i, (dw_i, level) in enumerate(zip(dhw.tolist(), (dhw if weather.dhw_alone else space + dhw).tolist())):
+        temps[i + 1] = temp = model.simulate_dhw_step(
+            dhw_temp=temp, hour_of_day=float(hours[i]), dt_hours=dt_hours, draw_power=float(draw_rates[i]),
+            dhw_power_thermal=dhw_charge_kw(model, temp, dw_i, weather.outdoor_temps[i], step_humidity(weather.humidity, i), level))
+    if trail is not None:
+        trail.states = [replace(end_state(start, run, weather), dhw_temperature=temp)]
+    room, slab, upper, lower, buffer, _, wood, source = first_row(run)
+    return room, slab, upper, lower, temps, buffer, wood, source
+
+
 class ThermalModel:
     """Thermal model supporting single-zone, two-zone, and DHW operation."""
 
@@ -4284,6 +4320,10 @@ class ThermalModel:
         # Combi: one node. The hot-water side's net flux joins the space
         # step's tank input, so the two trajectories are one (R10-COMBI-TANK).
         store, limits = combi_store_of(self.params), direct_limits(self.params, dt_hours)
+        if store is None and not coil:
+            return _sides_apart(self, initial_state, (space_power_schedule, dhw_power_schedule), replace(
+                weather, wind_speeds=wind_speeds, precipitation=precipitation, solar_radiation=solar_radiation),
+                hours, dt_hours, dhw_draw_rates, valve_targets, trail)
         ext_kw, targets, rooms = _step_floats(n_steps, external_heat_kw), _step_floats(n_steps, valve_targets, None), _step_floats(n_steps, room_kw, None)
         tracks = [room_temps, slab_temps, upper_temps, lower_temps, dhw_temps, buffer_temps, source_kw, *(() if wood_temps is None else (wood_temps,))]
         trail = trail or WalkTrail()
