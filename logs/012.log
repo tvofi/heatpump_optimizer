@@ -1,0 +1,15 @@
+lane plan: 4 lane(s) for 45 script(s), bound 4
+  lane 1 (4064.8s recorded): tests/entities.py
+  lane 2 (2292.5s recorded): tests/features.py, tests/dst_checks.py, tests/optimality.py, tests/cycle_lane.py, tests/features_surface.py, tests/backtest.py, tests/validate.py, tests/guard_pins.py, tests/block_duty.py, tests/md_tables.mjs
+  lane 3 (2292.4s recorded): tests/stress.py, tests/harness_headers.py, tests/arch_score.py, tests/arch_score_head.py, tests/class_ratchet.py, tests/features_actuation.py, tests/edge.py, tests/features_inputs.py, tests/manual_plan.py, tests/features_dhw.py, tests/assistant.py, tests/boost_duration.py, tests/golden.py, tests/solar_alignment.py, tests/wood_advisor.py, tests/ha_contract.py, tests/open_meteo.py
+  lane 4 (2292.4s recorded): tests/features_plan.py, tests/doc_claims.py, tests/boost_drift_replay.py, tests/features_model.py, tests/plan_view.py, tests/card.mjs, tests/card_drift.mjs, tests/finite_boundary.py, tests/config_flow_steps.py, tests/structure.py, tests/layout.py, tests/deployment_shape.py, tests/debug_collect.py, tests/typing_ruler.py, tests/env_drift.py, tests/features_cycle.py, tests/frontend.py
+  heavy slot: taken slot=0 label=derive-29338 expires_at=2026-12-26T04:39:25.291212+00:00
+lane plan: 4 lane(s) for 45 script(s), bound 4
+  lane 1 (4064.8s recorded): tests/entities.py
+  lane 2 (2292.5s recorded): tests/features.py, tests/dst_checks.py, tests/optimality.py, tests/cycle_lane.py, tests/features_surface.py, tests/backtest.py, tests/validate.py, tests/guard_pins.py, tests/block_duty.py, tests/md_tables.mjs
+  lane 3 (2292.4s recorded): tests/stress.py, tests/harness_headers.py, tests/arch_score.py, tests/arch_score_head.py, tests/class_ratchet.py, tests/features_actuation.py, tests/edge.py, tests/features_inputs.py, tests/manual_plan.py, tests/features_dhw.py, tests/assistant.py, tests/boost_duration.py, tests/golden.py, tests/solar_alignment.py, tests/wood_advisor.py, tests/ha_contract.py, tests/open_meteo.py
+  lane 4 (2292.4s recorded): tests/features_plan.py, tests/doc_claims.py, tests/boost_drift_replay.py, tests/features_model.py, tests/plan_view.py, tests/card.mjs, tests/card_drift.mjs, tests/finite_boundary.py, tests/config_flow_steps.py, tests/structure.py, tests/layout.py, tests/deployment_shape.py, tests/debug_collect.py, tests/typing_ruler.py, tests/env_drift.py, tests/features_cycle.py, tests/frontend.py
+  [04:09:25] record tests/entities.py 
+  [04:09:25] record tests/stress.py 
+  [04:09:25] record tests/features_plan.py 
+  [04:09:25] record tests/features.py 
