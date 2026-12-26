@@ -12081,6 +12081,10 @@ _ox_row = _ox_zg.zone_arrays(tuple(_ox_spec(f"r{k}", 5.0, 0.1, joined=((f"r{k - 
 _ox_far = _ox_zp.build_step_operators(_ox_row, np.full((1, 32), 0.01), 0.25)
 R.check("32 rooms in a row: what one end gets of the other in a quarter-hour is under the rounding, and never negative",
         _ox_far.phi.min() >= 0.0 and _ox_far.gain.min() >= 0.0 and _ox_far.phi[0, 0, 31] < 1e-15 < _ox_far.phi[0, 0, 1], f"{_ox_far.phi.min()} {_ox_far.gain.min()}")
+_ox_again = [_ox_zp.build_step_operators(_ox_row, np.full((1, 32), loss), dt) for loss, dt in ((0.01, 0.25), (0.02, 0.25), (0.01, 0.5))]
+R.check("the same weather is solved once, and another loss or another length anew",
+        [ops is _ox_far for ops in _ox_again] == [True, False, False]
+        and _ox_again[1].phi[0, 0, 0] < _ox_far.phi[0, 0, 0] > _ox_again[2].phi[0, 0, 0])
 
 
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))

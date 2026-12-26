@@ -5,7 +5,7 @@ step solves all of them together and exactly, for heat and weather held over
 it, so it is monotone at any step length and any mass: no group leaves the
 envelope of its neighbours, its slab, the outdoor air and its own heat.
 ``StepOperators`` holds the solve, built once per horizon step and shared by
-every row of a batch.
+every row of a batch and every simulation of the same weather.
 
 The plant stays outside it. ``simulate_nzone`` is handed the pump's heat, and
 ``valve_store`` splits it over the circuits. Only that split is explicit, so it
@@ -22,6 +22,7 @@ from __future__ import annotations
 import math
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
+from functools import lru_cache
 from typing import TYPE_CHECKING, Any, NamedTuple
 
 import numpy as np
@@ -79,8 +80,15 @@ def build_step_operators(zones: ZoneArrays, u_eff: np.ndarray, dt_hours: float) 
     follow ``C x' = q - G x``. ``G`` is symmetric, so ``C^-1/2 G C^-1/2`` is too, and
     in its eigenvectors each part decays on its own at its rate. No entry off
     ``G``'s diagonal is positive, which is what makes the step monotone; an
-    entry under 0 is rounding.
+    entry under 0 is rounding. A solve asks for one day's weather at every
+    simulation, so the last few answers are kept.
     """
+    return _operators(zones, u_eff.tobytes(), dt_hours)
+
+
+@lru_cache(maxsize=4)
+def _operators(zones: ZoneArrays, losses: bytes, dt_hours: float) -> StepOperators:
+    u_eff = np.frombuffer(losses).reshape(-1, len(zones.c_air))
     k, slabs = len(zones.c_air), np.flatnonzero(zones.is_slab)
     air, node = np.arange(k), k + np.arange(len(slabs))
     g = np.zeros((len(u_eff), k + len(slabs), k + len(slabs)))
