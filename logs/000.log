@@ -98,3 +98,6 @@ lane plan: 4 lane(s) for 45 script(s), bound 4
   [02:15:26] done   tests/typing_ruler.py (exit 0)
   [02:15:26] record tests/open_meteo.py 
   [02:15:26] done   tests/open_meteo.py (exit 0)
+  [02:18:30] done   tests/entities.py (exit 0)
+
+recorded into $TMP/rt/closures; tests/closures.json left untouched (--record-only)
