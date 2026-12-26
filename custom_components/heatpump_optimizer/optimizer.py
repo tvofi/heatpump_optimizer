@@ -373,24 +373,22 @@ def _with_stop_availability(
 
 
 def _at_exo(
-    exo: np.ndarray | None, serve: bool, requirement: np.ndarray | None,
+    exo: np.ndarray | None, short_price: float | None, requirement: np.ndarray | None,
     scalar: Callable[..., float], batch: Callable[..., np.ndarray],
 ) -> tuple[Callable[..., float], Callable[..., np.ndarray]]:
     """An objective and its twin beside a combi store's exogenous flux, the store's shortfall under the hot-water
-    ``requirement`` priced where the solve is to ``serve`` it. As they stand without a flux."""
+    ``requirement`` priced at ``short_price`` a kelvin and step where the solve is to serve it. As they stand without a flux."""
     if exo is None:
         return scalar, batch
-    beside = {"buffer_exo_kw": exo, "store_requirement": requirement if serve else None}
+    beside = {"buffer_exo_kw": exo, "store_short": None if short_price is None else partial(_store_short, requirement, short_price)}
     return partial(scalar, **beside), partial(batch, **beside)
 
 
-def _store_short(requirement: np.ndarray | None, temps: np.ndarray, prices: np.ndarray) -> Any:
-    """A combi store's shortfall under the hot-water ``requirement`` at the ranking's price: one walk's, or each
-    row's of a batch; ``None`` where nothing is priced. No dead band of ``SHORTFALL_K``: a descent stops on its step."""
-    if requirement is None:
-        return None
+def _store_short(requirement: np.ndarray | None, price: float, temps: np.ndarray) -> Any:
+    """A combi store's shortfall under the hot-water ``requirement`` at ``price`` a kelvin and step: one walk's, or
+    each row's of a batch. No dead band of ``SHORTFALL_K``: a descent stops on its step."""
     short = [float(np.sum(np.maximum(0.0, owed_gaps(requirement, row)))) for row in np.atleast_2d(temps)]
-    return shortfall_price(prices) * (short[0] if temps.ndim == 1 else np.array(short))
+    return price * (short[0] if temps.ndim == 1 else np.array(short))
 
 
 def _plus_term(total: Any, term: Any) -> Any:
@@ -2054,29 +2052,6 @@ def _lowest_arm(opt: HeatPumpOptimizer, through: Callable[[str], Any], branch: b
     return shipped
 
 
-def _served_arm(opt: HeatPumpOptimizer, through: Callable[..., Any], entry: tuple[Any, ...], shipped: Any) -> Any:
-    """``shipped``, or a lower arm that prices what it misses. On a combi store the space side fills the store
-    the hot water draws from and its solve does not see the requirement. So where ``shipped`` misses it, an arm
-    from the ``entry`` state and ``shipped``'s space plan prices the shortfall there and competes; where a miss is
-    left, one that solves ``again`` beside the exchanged hot water, whose planner misreads the shared store.
-    None runs where a circuit drinks the store's water around the valve (``combi_store_limited``)."""
-    p = opt.model.params
-    served = None
-    for _ in range(2) if p.dhw_store.limited else ():
-        if shipped.dhw_breach_cost > 0.0:
-            _arm_state(opt, entry)
-            served = through(_BOTH, serve=shipped.space, again=served)
-            shipped = _better_objective(shipped, served)
-            _arm_state(opt, shipped.kept)
-    return shipped
-
-
-def _shipped_arm(opt: HeatPumpOptimizer, through: Callable[..., Any], branch: bool) -> Any:
-    """The arm that ships: ``_served_arm`` on the lowest arm."""
-    entry = _arm_state(opt)
-    return _served_arm(opt, through, entry, _lowest_arm(opt, through, branch))
-
-
 def _walked_breach(opt: HeatPumpOptimizer, h: _Horizon, draw_rates: Any, space: Any, dhw: Any, requirement: Any) -> float:
     """The priced hot-water shortfall under ``requirement`` of the tank walk ``space`` and ``dhw`` realize together."""
     p = opt.model.params
@@ -2216,6 +2191,20 @@ def _joint_walk(opt: HeatPumpOptimizer, h: _Horizon, draw_rates: Any, space: Any
         initial_state=h.initial_state, space_power_schedule=space, dhw_power_schedule=dhw, dt_hours=h.dt,
         weather=_with_buffer_exo(opt, WeatherSeries.from_horizon(h), None), step_hours=h.step_hours, dhw_draw_rates=draw_rates,
         valve_targets=h.valve_targets, trail=trail)
+
+
+def _joint_flux(opt: HeatPumpOptimizer, h: _Horizon, draw_rates: Any, space: Any, dhw: Any) -> np.ndarray:
+    """The hot-water side's net flux into a combi store along the walk of both plans."""
+    return combi_dhw_net_series(
+        opt.model, _joint_walk(opt, h, draw_rates, space, dhw)[5], dhw, draw_rates, h.outdoor_temps, h.humidity, dt_hours=h.dt,
+        level_kw=space + dhw)
+
+
+def _heat_price(opt: HeatPumpOptimizer, h: _Horizon) -> float:
+    """What a kelvin of the store costs to heat in the day's dearest step."""
+    store = opt.model.params.dhw_store
+    cop = opt.model.marginal_cop(float(np.mean(h.outdoor_temps)), "dhw", store.charge_max_temp, mean_humidity(h.humidity))
+    return float(np.max(np.abs(h.prices))) * store.capacity_kwh_per_c / cop
 
 
 def _within_limits(
@@ -5548,7 +5537,7 @@ class HeatPumpOptimizer:
             buffer_exo_kw: np.ndarray | None = None,
             avail: np.ndarray | None = None,
             descent: str | None = None,
-            store_requirement: np.ndarray | None = None,
+            store_short: Callable[[np.ndarray], Any] | None = None,
         ) -> float:
             """Compute the total cost with predictive weather anticipation."""
             if self.model.params.nzone_active:
@@ -5577,7 +5566,7 @@ class HeatPumpOptimizer:
                 # peaks relative to the electricity they trade against.
                 + float(_plus_term(_plus_term(
                     _plus_term(capacity(combined, descent), start_cost(combined, descent)),
-                    switch_cost(space_power, dhw_plan_power, descent)), _store_short(store_requirement, buffer_temps, prices)))
+                    switch_cost(space_power, dhw_plan_power, descent)), None if store_short is None else store_short(buffer_temps)))
                 * self.config.price_weight
                 + terminal_cost(
                     room_temps,
@@ -5595,7 +5584,7 @@ class HeatPumpOptimizer:
             avail: np.ndarray | None = None,
             descent: str | None = None,
             held: bool = True,
-            store_requirement: np.ndarray | None = None,
+            store_short: Callable[[np.ndarray], Any] | None = None,
         ) -> np.ndarray:
             """The same objective, for B schedules at once (issue #97).
 
@@ -5624,7 +5613,7 @@ class HeatPumpOptimizer:
                 level_cost=_plus_term(_plus_term(
                     _plus_term(capacity_batch(grid_power, descent), start_cost(grid_power, descent)),
                     switch_cost(space_matrix, dhw_plan_power, descent)),
-                    _store_short(store_requirement, traj["buffer"], prices)),
+                    None if store_short is None else store_short(traj["buffer"])),
                 energy_cost_of=energy_cost_of,
                 terminal_cost_batch=terminal_cost_batch,
                 comfort=comfort,
@@ -5893,16 +5882,17 @@ class HeatPumpOptimizer:
 
         def solve_space(
             dhw_plan: np.ndarray, warm_start: np.ndarray | None,
-            tank_exo_kw: np.ndarray | None = None, arm: str = _BOTH, serve: bool = False,
+            arm: str = _BOTH, short_price: float | None = None,
         ) -> tuple[np.ndarray, str, float]:
-            exo = _combi_dhw_exo(self.model, h, dhw_plan, dhw_draw_rates, tank_exo_kw)
+            exo = _combi_dhw_exo(self.model, h, dhw_plan, dhw_draw_rates) if short_price is None or warm_start is None else _joint_flux(
+                self, h, dhw_draw_rates, warm_start, dhw_plan)
             return self._solve_space(
                 dhw_plan,
                 warm_start,
                 h,
                 p_max,
                 init_base, anchor_power,
-                *_at_exo(exo, serve, self._dhw_requirement, objective, objective_batch),
+                *_at_exo(exo, short_price, self._dhw_requirement, objective, objective_batch),
                 *(() if arm == _BOTH else (arm,)),
             )
 
@@ -5912,32 +5902,27 @@ class HeatPumpOptimizer:
         # begins (see _multi_start_minimize). No effect on any result.
         _time_mod.sleep(0.002)
 
-        def arm_through(
-            arm: str, serve: np.ndarray | None = None, again: SimpleNamespace | None = None,
-        ) -> SimpleNamespace | None:
-            """One descent arm through every stage call, the hot-water re-plans and the published walk. An arm that
-            solves ``again`` does so beside the exchanged hot water; from the plan ``again`` served, its first solve is that one's."""
-            space_of = partial(solve_space, arm=arm, serve=serve is not None)
-            if again is not None and again.first[0] is serve:
-                _, space, dhw, status, state = again.first
-                _arm_state(self, state)
-            else:
-                space, status, best_score = space_of(optimal_dhw, serve)
-                dhw = optimal_dhw
-                if _coopt_due(arm, entry_wood):
-                    space, dhw, status = self._co_optimize(
-                        h, space_power=space, dhw_power=optimal_dhw, status=status, best_score=best_score,
-                        solve_space=space_of, p_max=p_max, planner=planner, draw_rates=dhw_draw_rates,
-                    )
-            first = serve, space, dhw, status, _arm_state(self)
-            if again is not None:
+        def arm_through(arm: str) -> SimpleNamespace | None:
+            """One descent arm through every stage call, the hot-water re-plans and the published walk. On a combi store the space
+            side fills the store the hot water draws from (``combi_store_limited``), so a descent prices what the store misses:
+            first at what its heat costs, then beside the hot water it exchanged from there to the full price in even ratios.
+            At the full price alone a descent stops where it first serves, whatever that costs."""
+            heat, full = _heat_price(self, h) if arm != _OFF and self.model.params.dhw_store.limited else None, shortfall_price(prices)
+            space_of = partial(solve_space, arm=arm, short_price=heat)
+            space, status, best_score = space_of(optimal_dhw, None)
+            dhw = optimal_dhw
+            if _coopt_due(arm, entry_wood):
+                space, dhw, status = self._co_optimize(
+                    h, space_power=space, dhw_power=optimal_dhw, status=status, best_score=best_score,
+                    solve_space=space_of, p_max=p_max, planner=planner, draw_rates=dhw_draw_rates,
+                )
+            for price in () if heat is None else np.geomspace(heat, full, _COMBI_EXCHANGE_ROUNDS):
+                space_of = partial(solve_space, arm=arm, short_price=float(price))
                 space, status, _ = space_of(dhw, space)
             if (published := _published_walk(
                     self, h, planner, space_of, objective, p_max, (space, dhw, status), arm, entry_wood)) is None:
                 return None
-            walked = publish(published)
-            walked.first = first
-            return walked
+            return publish(published)
 
         def publish(published: tuple[np.ndarray, np.ndarray, np.ndarray, str]) -> SimpleNamespace:
             """The published walk of an arm's plans, and its price."""
@@ -5967,7 +5952,7 @@ class HeatPumpOptimizer:
                     space, dhw, flux, self._space_avail,
                 )), dhw_breach_cost=hot_water_breach_cost(self._dhw_requirement, tank, prices) * self.config.price_weight)
 
-        shipped = _shipped_arm(self, arm_through, h.branch_descents)
+        shipped = _lowest_arm(self, arm_through, h.branch_descents)
         optimal_space, optimal_dhw, status, heat_space = shipped.space, shipped.dhw, shipped.status, shipped.heat
         optimized_end, achieved_objective = shipped.end, shipped.objective_value
         room_temps, slab_temps, upper_temps, lower_temps, dhw_temps, buffer_temps, wood_temps, source_kw = shipped.walk
