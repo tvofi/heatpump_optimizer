@@ -246,7 +246,7 @@ from . import cop_law
 from . import driving_grade
 from . import battery as battery_view
 from . import comfort_band
-from . import draw_range
+from . import draw_range, emitter_evidence
 from . import heat_energy
 from . import hybrid_source, learning_freeze, room_source
 from . import heat_curve
@@ -1189,6 +1189,22 @@ async def _propagated_slab(coord: Any, prior: Any, prior_at: datetime | None, in
     return _open_loop_plan_value(coord._optimization_result, "slab_temp_trajectory", dt_util.now())
 
 
+async def _async_learn_emitters(coord: Any, reader: Any) -> None:
+    """This cycle into the emitters' evidence, and its position into the model (R12-OWNER-EMITTER-CONDUCTANCE)."""
+    ctx, split = _ctx_of(coord), coord._commanded_split()
+    reading = emitter_evidence.read(
+        reader, coord._thermal_model, ctx._current_state, ctx._config.min_temperature, dt_util.now().timestamp() / 3600.0,
+        functools.partial(pump_heat_now_kw, coord._thermal_model, coord._flow_bias.heat_output_kw, ctx._current_state.outdoor_temperature, coord._measured_power),
+        heat_energy.meter_of(coord).attribution(split))
+    refused = coord._immersion_active or slab_seed.loop_stopped(reader) or not _store_admitted(coord, split, CONF_BUFFER_TANK_TEMP_ENTITY)
+    record = emitter_evidence.record_of(coord)
+    closed = record.observe(ctx._thermal_params, reading._replace(refused=reading.refused or refused))
+    if record.position != ctx._thermal_params.emitter_evidence:
+        _publish_params(coord, emitter_evidence=record.position)
+    if closed:
+        await coord._async_save_thermal_learning()
+
+
 def _observe_heat_energy(coord: Any, reader: Any, at: datetime) -> None:
     """This cycle's mode and counter reads into the heat-energy meter (#2261).
 
@@ -1603,7 +1619,7 @@ _FACTORY_VOID: Final[tuple[tuple[str, tuple[str, ...] | None], ...]] = (
         "buffer_cooling_rate", "buffer_cooling_samples", _COP_STORE_KEY, "cop_samples",
         "vent_cusum", _COP_BASELINE_KEY, _COP_HEALTH_CUSUM_KEY, "immersion_events",
         "capacity_envelope", "solar_aperture", "internal_gains_profile",
-        "curve_learner", "freq_map", "flow_bias",
+        "curve_learner", "freq_map", "flow_bias", "emitter_evidence",
     )),
     ("dhw_profile", None),
     ("dhw_draws", None),
@@ -3380,6 +3396,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             config, thermal_params, self.hass, current_state, opt_config)
         self._init_dhw_learning(hass, entry)
         self._init_thermal_learning(hass, entry)
+        self._clear_additive_learners()
         self._init_measurements()
         self._init_grid(hass, entry)
         self._init_frequency()
@@ -3504,21 +3521,21 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         self._snow_accum_cm: float = 0.0
         self._snow_accum_last: datetime | None = None
         self._last_heavy_snow: datetime | None = None
-        # T4b learners (#17 #36 #53 #2), each fully behind its own flag —
-        # learning AND application, so a config change never suddenly
-        # applies weeks of evidence gathered while nobody was looking.
+
+    def _clear_additive_learners(self) -> None:
+        """The additive learners' inert state: at construction, and before a restore."""
+        # T4b learners (#17 #36 #53 #2), each fully behind its own flag — learning
+        # AND application, so a config change never applies unwatched evidence.
         #: #17: per-3 °C-bucket upper envelope of delivered thermal kW.
         self._capacity_envelope: dict[int, list[float]] = {}
-        #: #36: EWMA regression moments of (modelled Q_solar, implied
-        #: residual power) and the scale they currently support.
-        self._solar_aperture: dict[str, float] = {
-            "n": 0.0, "mx": 0.0, "my": 0.0, "cov": 0.0, "var": 0.0,
-            "scale": 1.0,
-        }
+        #: #36: EWMA moments of (modelled Q_solar, implied residual), and the scale.
+        self._solar_aperture: dict[str, float] = {"n": 0.0, "mx": 0.0, "my": 0.0, "cov": 0.0, "var": 0.0, "scale": 1.0}
         #: #53: learned per-hour internal gains, kW; None until first fold.
         self._internal_gains_profile: list[float] | None = None
         #: #2: the standing heat-curve displace bias.
         self._curve_learner = CurveLearner()
+        # T7, #1067: read off the machine rather than off the house.
+        self._freq_map, self._flow_bias = FrequencyMap(), FlowCurveBias()
 
     # -- construction, one concern at a time ---------------------------------
 
@@ -3754,10 +3771,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # Observe learns; control actuates only on explicit opt-in, and the
         # watchdog's stand-down latch survives restarts via the thermal
         # learning store.
-        self._freq_map = FrequencyMap()
-        # #1067's learner rides this init and the same store: it is the
-        # other thing read off the machine rather than off the house.
-        self._flow_bias = FlowCurveBias()
         self._freq_watchdog = FrequencyWatchdog()
         self._freq_fallback = False
         # Stamped at init rather than None: the rate limit is in-memory,
@@ -4419,13 +4432,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if isinstance(raw_ap, dict):
             for key, lo in (("n", 0.0), ("mx", 0.0), ("my", -np.inf), ("cov", -np.inf), ("var", 0.0), ("scale", -np.inf)):
                 self._solar_aperture[key] = _at_least(raw_ap.get(key), lo, self._solar_aperture[key])
-            self._solar_aperture["scale"] = float(
-                np.clip(
-                    self._solar_aperture["scale"],
-                    SOLAR_APERTURE_MIN,
-                    SOLAR_APERTURE_MAX,
-                )
-            )
+            self._solar_aperture["scale"] = float(np.clip(self._solar_aperture["scale"], SOLAR_APERTURE_MIN, SOLAR_APERTURE_MAX))
         self._internal_gains_profile = restored_gains_profile(stored.get("internal_gains_profile"), self._internal_gains_profile)
         raw_curve = stored.get("curve_learner")
         if isinstance(raw_curve, dict) and heat_curve.commanded(getattr(self, "_ctx", self)._config):
@@ -4436,6 +4443,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         raw_flow = stored.get("flow_bias")
         if isinstance(raw_flow, dict):
             self._flow_bias = FlowCurveBias.from_dict(raw_flow)
+        record = emitter_evidence.record_of(self)  # kept: a cycle may have run while the store was read
+        record.load(stored.get("emitter_evidence"), _ctx_of(self)._thermal_params)
+        _publish_params(self, emitter_evidence=record.position)
 
     def _thermal_learning_payload(self) -> dict[str, Any]:
         """The thermal-learning store's exact save shape.
@@ -4464,10 +4474,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # Under _COP_BASELINE_KEY, so a downgrade reads no baseline and
             # starts afresh, never one mixing measured and inferred samples.
             _COP_BASELINE_KEY: {
-                cop_law.baseline_key(k): [
-                    round(v[0], 4),
-                    int(v[1]),
-                ]
+                cop_law.baseline_key(k): [round(v[0], 4), int(v[1])]
                 for k, v in self._cop_baseline.items()
             },
             _COP_HEALTH_CUSUM_KEY: self._cop_health_cusum.as_dict(),
@@ -4507,6 +4514,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             "freq_fallback": bool(self._freq_fallback),
             # #1067: additive, so no store version bump; absent, it stays inert.
             "flow_bias": self._flow_bias.as_dict(),
+            "emitter_evidence": emitter_evidence.record_of(self).as_dict(),
             "updated_at": dt_util.now().isoformat(),
         }
 
@@ -5265,7 +5273,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if self._house_heat_loss_samples % 10 == 0:
             await self._async_save_thermal_learning()
         return clean
-    async def _async_learn_interval(self, prior: ThermalState, *, slab_unsensed: bool) -> dict[str, Any]:
+    async def _async_learn_interval(self, prior: ThermalState, *, slab_unsensed: bool, reader: Any = None) -> dict[str, Any]:
         """The elapsed interval's learners; the state's fields the replays seed, by name.
 
         The interval is closed once, before either fabric learner (``FabricInterval``,
@@ -5278,6 +5286,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         await _observe_hybrid_interval(self, interval, opening, prior_at)
         clean = {"lower": await _async_learn_splits(self, interval)}
         clean["house"] = await self._async_learn_house_heat_loss(interval)
+        if reader is not None:
+            await _async_learn_emitters(self, reader)  # here: its admission consult is not the state read's
 
         # Observed COP (a power entity only), saved on the house learner's
         # every-10-samples cadence: both share the thermal learning store.
@@ -6065,7 +6075,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 dt_util.now(), _ctx_of(self)._current_state, _ctx_of(self)._thermal_params)
             _ctx_of(self).publish(self, slab_temperature=first_seed)
         # The fabric model refined by how the interval went: last, on the full state.
-        seeds = await self._async_learn_interval(prior, slab_unsensed=not slab_sensed)
+        seeds = await self._async_learn_interval(prior, slab_unsensed=not slab_sensed, reader=reader)
 
         state = replace(_ctx_of(self)._current_state, **seeds)
         # Update ECL110 effective displace state (PID/PI lag approximation), by the time since the last cycle
@@ -8539,28 +8549,15 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             learners, thermal = without_swapped(learners, *sensors), without_swapped(thermal, *sensors)
             if (tracker := getattr(self, "_accuracy", None)) is not None: tracker.restart_evidence(dt_util.now())  # #1936
             self._load_scalar_learners(thermal)  # the loader's parser: sample counts roll back too
-            # T4b learners roll back through the same parser the store
-            # loader uses, cleared first so a restore is a restore, not a
-            # merge with the drifted state it replaces — ALL of them: a
-            # pre-T4b snapshot without these keys must restore to inert,
-            # not keep whatever drifted in since.
-            self._capacity_envelope = {}
-            self._cop_baseline = {}
-            self._internal_gains_profile = None
+            # T4b learners roll back through the store loader's parser, cleared
+            # first — ALL of them — so a restore is not a merge with the drifted
+            # state: a pre-T4b snapshot without these keys restores to inert.
             reset_joint_gains_moments(self)
-            self._solar_aperture = {
-                "n": 0.0, "mx": 0.0, "my": 0.0, "cov": 0.0, "var": 0.0,
-                "scale": 1.0,
-            }
             today = self._curve_learner
-            self._curve_learner = CurveLearner()
-            # T7: the frequency map rolls back with its fellow learners; a
-            # pre-T7 snapshot restores it to inert. The fallback latch does
-            # NOT ride this path — see _async_load_thermal_learning.
-            self._freq_map = FrequencyMap()
-            # #1067: the flow-curve bias too, for the reason above: a snapshot
-            # without ``flow_bias`` restores it inert, not drifted.
-            self._flow_bias = FlowCurveBias()
+            # The frequency fallback latch does NOT ride this path — see
+            # _async_load_thermal_learning.
+            self._clear_additive_learners()
+            self._cop_baseline = {}
             self._load_t4b_learners(thermal)
             # The open day is this day's reading, not the snapshot's week-old one.
             self._curve_learner.open_day, self._curve_learner.open_worst = today.open_day, today.open_worst
@@ -8595,9 +8592,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # consumes the derate through this reference, and without it
             # the restored object trains while an orphan keeps serving.
             _publish_params(self, defrost_derate=self._defrost)
-        if isinstance(room := learners.get("room_source"), dict):
+        room = learners.get("room_source")
+        if isinstance(room, dict):
             room_source.restore_learned(room_source.states_for(self), room)
-        if isinstance(duty := learners.get("duty_switch"), dict):
+        duty = learners.get("duty_switch")
+        if isinstance(duty, dict):
             duty_switch.restore_learned(duty_switch.record_for(self), duty)
         # The peak tracker is deliberately NOT restored: the month's
         # realised peaks are billed facts — the DSO already metered them —

@@ -1535,14 +1535,16 @@ def _water_space_setpoint(config: Mapping[str, Any]) -> bool:
     unit is not a water unit here, as it is not to ``EntryConfig``, which
     parses it to the indoor default.
     """
-    return (
-        config.get(CONF_SPACE_SETPOINT_UNIT, DEFAULT_SPACE_SETPOINT_UNIT)
-        in SPACE_SETPOINT_WATER_UNITS
-    )
+    return config.get(CONF_SPACE_SETPOINT_UNIT, DEFAULT_SPACE_SETPOINT_UNIT) in SPACE_SETPOINT_WATER_UNITS
+
+
+def _valve_without_wood(config: Mapping[str, Any]) -> bool:
+    return mixing_valve.is_throttling(config.get(CONF_MIXING_VALVE_MODE)) and not wood_furnace_on(config)  # wood: its own block asks
 
 
 _KIND_SELECT = _select(list(ROOM_SOURCE_KINDS), "room_source_kind")
 _ZONE_SELECT = _select(list(ROOM_SOURCE_ZONES), "room_source_zone")
+_VALVE_OUTLET_SELECT = _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_VALVE_OUTLET_TEMP_ENTITY]))
 
 
 def _rs_when(slot: str, pred: Callable[[str | None], bool], tag: str) -> Callable[[dict[str, Any]], bool]:
@@ -1756,6 +1758,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("building", CONF_MIXING_VALVE_WRITE_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_MIXING_VALVE_WRITE_ENTITY])), group="valve"),
     _F("building", CONF_MIXING_VALVE_WRITE_TARGET_KIND, DEFAULT_MIXING_VALVE_WRITE_TARGET_KIND, _select(list(mixing_valve.WRITE_TARGET_KINDS), 'mixing_valve_write_target_kind'), group="valve"),
     _F("building", CONF_FLOW_CURVE_COP_ENABLED, DEFAULT_FLOW_CURVE_COP_ENABLED, selector.BooleanSelector(), group="valve", suggest=True),
+    _F("building", CONF_VALVE_OUTLET_TEMP_ENTITY, _STORED, _VALVE_OUTLET_SELECT, when=_valve_without_wood, group="valve"),
     _F("building", CONF_BUFFER_TANK_VOLUME, DEFAULT_BUFFER_TANK_VOLUME, _number(10, 1500, 5, 'L'), group="buffer"),
     _F("building", CONF_BUFFER_MAX_TEMP, DEFAULT_BUFFER_MAX_TEMP, _number(40, 90, 1, '°C', slider=True), group="buffer"),
     _F("building", CONF_TANK_ROOM_TEMP, DEFAULT_TANK_ROOM_TEMP, _number(-10, 35, 0.5, '°C'), group="plant_room", suggest=True),
@@ -1766,7 +1769,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("building", CONF_COMBI_POTABLE_VOLUME_L, DEFAULT_COMBI_POTABLE_VOLUME_L, _number(0, 500, 1, 'L'), group="combi"),
     _F("building", CONF_DHW_COMBI_LEGIONELLA_FORCE, DEFAULT_DHW_COMBI_LEGIONELLA_FORCE, selector.BooleanSelector(), group="combi"),
     _F("building", CONF_WOOD_FURNACE_ENABLED, _Computed(lambda cur, hass: wood_furnace_on(cur)), bool, group="wood"),
-    _F("building", CONF_VALVE_OUTLET_TEMP_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_VALVE_OUTLET_TEMP_ENTITY])), when=wood_furnace_on, group="wood"),
+    _F("building", CONF_VALVE_OUTLET_TEMP_ENTITY, _STORED, _VALVE_OUTLET_SELECT, when=wood_furnace_on, group="wood"),
     _F("building", CONF_WOOD_TANK_TOP_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_WOOD_TANK_TOP_ENTITY])), when=wood_furnace_on, group="wood"),
     _F("building", CONF_WOOD_TANK_BOTTOM_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_WOOD_TANK_BOTTOM_ENTITY])), when=wood_furnace_on, group="wood"),
     _F("building", CONF_WOOD_TANK_VOLUME, DEFAULT_WOOD_TANK_VOLUME, _number(50, 3000, 50, 'L', slider=True), when=wood_furnace_on, group="wood"),
@@ -2706,6 +2709,7 @@ async def _setup_overview_form(
         for row in _OPTION_FIELDS
         if isinstance(row.widget, (selector.EntitySelector, _EntityByHass))
         and row.key not in drawn and data.get(row.key)
+        and not (row.key == CONF_VALVE_OUTLET_TEMP_ENTITY and row.group == "wood" and _valve_without_wood(data))
     }
     return flow.async_show_form(
         step_id="setup_overview",
