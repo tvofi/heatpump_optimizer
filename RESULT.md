@@ -8,4 +8,4 @@ tree=85ff3af25581a6f113f35f0dc1d8be7b4cdf492a
 arch_score rc=0 (1821 s, logs/000.log)
 
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
-VERDICT: INCOMPLETE
+VERDICT: PART-PASS ciproxy-c15speed-7d02d97e, the plan lacks run.sh, structure, class_ratchet, policy_lint, no-copies, fold_ledger, @wave, @selftests
