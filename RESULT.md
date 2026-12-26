@@ -21,7 +21,7 @@ doc_claims rc=0 (358 s, logs/012.log)
 edge rc=0 (49 s, logs/013.log)
 entities rc=1 (1595 s, logs/014.log)
 env_drift rc=0 (117 s, logs/015.log)
-features: NOT RUN to its end yet: running for 3 min, last line: ok   #2223: the detector is fed the interval even when the heat-loss fold refuses it
+features: NOT RUN to its end yet: running for 6 min, last line: ok   #1753: the background callers' steady pairs leave the user's slot and cached answer alone
 features_actuation: NOT RUN
 features_cycle: NOT RUN
 features_dhw: NOT RUN
