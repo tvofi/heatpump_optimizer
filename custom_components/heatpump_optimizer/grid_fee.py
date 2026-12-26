@@ -32,11 +32,10 @@ only decides what it means.
 from __future__ import annotations
 
 import logging
-import math
 import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field
-from datetime import datetime, time, timedelta, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 import numpy as np
@@ -56,12 +55,13 @@ from .const import (
     DEFAULT_GRID_FEE_MODE,
     DEFAULT_PEAK_TARIFF_OFFPEAK_FACTOR,
     DEFAULT_PEAK_TARIFF_WINDOW,
+    finite_float,
 )
 from .currency import money_scale
 from .dhw_schedule import (
     DHWWindowError, Window, cyclic_span, hour_in_windows, parse_windows,
 )
-from .drift import utc_elapsed_seconds
+from .drift import utc_instant, utc_shift
 from .plan_step import PLAN_STEP_MINUTES
 
 _LOGGER = logging.getLogger(__name__)
@@ -125,7 +125,7 @@ def peak_window_shown(current: Mapping[str, Any]) -> str:
     try:
         minutes = float(stored)
     except (TypeError, ValueError):
-        minutes = math.nan
+        minutes = float("nan")
     shown = str(int(minutes)) if minutes.is_integer() else ""
     return shown if shown in PEAK_WINDOW_OPTIONS else str(DEFAULT_PEAK_TARIFF_WINDOW)
 
@@ -214,57 +214,6 @@ class FeeRule:
             if not hour_in_windows(hour, list(self.hours)):
                 return False
         return True
-
-    def coverage(self, start: datetime, end: datetime) -> float:
-        """Fraction of ``[start, end)`` covered by this rule, exact at window edges (#4665)."""
-        tz = start.tzinfo or timezone.utc
-        cur, stop = (t.replace(tzinfo=t.tzinfo or tz).astimezone(timezone.utc) for t in (start, end))
-        total_s = utc_elapsed_seconds(stop, cur)
-        if total_s <= 0.0:
-            return 1.0 if self.applies(start) else 0.0
-        covered_s = 0.0
-        first = cur.astimezone(tz).date()
-        for n in range((stop.astimezone(tz).date() - first).days + 1):
-            day = first + timedelta(days=n)
-            midnight, following = (
-                datetime.combine(d, time(), tz).astimezone(timezone.utc) for d in (day, day + timedelta(days=1))
-            )
-            lo, hi = max(cur, midnight), min(stop, following)
-            if lo < hi and (self.months is None or day.month in self.months) and (
-                self.days is None or day.weekday() in self.days
-            ):
-                covered_s += _segment_covered_seconds(self.hours, lo, hi, tz)
-        return covered_s / total_s
-
-
-def _segment_covered_seconds(
-    hours: tuple[Window, ...] | None, start: datetime, end: datetime, tz: Any
-) -> float:
-    """Seconds of non-empty single-day UTC ``[start, end)`` inside ``hours``.
-
-    A segment whose first and last instants differ in UTC offset is halved
-    until the DST change falls between two halves.
-    """
-    local, last = start.astimezone(tz), (end - timedelta(microseconds=1)).astimezone(tz)
-    if local.utcoffset() == last.utcoffset():
-        return _day_covered_seconds(hours, local, utc_elapsed_seconds(end, start))
-    mid = start + (end - start) // 2
-    return _segment_covered_seconds(hours, start, mid, tz) + _segment_covered_seconds(hours, mid, end, tz)
-
-
-def _day_covered_seconds(
-    hours: tuple[Window, ...] | None, local: datetime, seg_s: float
-) -> float:
-    """Seconds of one constant-offset, single-day segment starting at ``local`` inside ``hours``."""
-    if hours is None:
-        return seg_s
-    h0 = local.hour + local.minute / 60.0 + local.second / 3600.0 + local.microsecond / 3_600_000_000.0
-    h1 = h0 + seg_s / 3600.0
-    hit_h = 0.0
-    for lo, hi in hours:
-        for s_lo, s_hi in (((lo, 24.0), (0.0, hi)) if hi < lo else ((lo, hi),)):
-            hit_h += max(0.0, min(h1, s_hi) - max(h0, s_lo))
-    return min(seg_s, hit_h * 3600.0)
 
 
 def _parse_rule(line: str) -> FeeRule:
@@ -395,33 +344,34 @@ class GridFeeSchedule:
             return True
         return False
 
-    def current_fee(self, when: datetime, entity_value: float | None = None) -> float:
-        """SEK/kWh fee at one instant."""
+    def _rules_fee(self, when: datetime) -> float:
+        return self.fixed + sum(rule.rate for rule in self.rules if rule.applies(when))
+
+    def current_fee(self, when: datetime, entity_value: float | None = None) -> float | None:
+        """SEK/kWh fee at one instant; ``None`` when the fee entity has no readable value (#4487)."""
         if self.mode == MODE_ENTITY:
-            value = entity_value if entity_value is not None else 0.0
-            if not np.isfinite(value):
-                value = 0.0
-            return self.fixed + float(value)
-        if self.mode == MODE_RULES:
-            return self.fixed + sum(
-                rule.rate for rule in self.rules if rule.applies(when)
-            )
-        return 0.0
+            value = finite_float(entity_value)
+            return None if value is None else self.fixed + value
+        return self._rules_fee(when) if self.mode == MODE_RULES else 0.0
 
     def interval_fee(
         self, start: datetime, end: datetime, entity_value: float | None = None
-    ) -> float:
-        """Time-mean SEK/kWh fee over ``[start, end)`` (#4665)."""
+    ) -> float | None:
+        """Time-mean SEK/kWh fee over ``[start, end)``, ``current_fee`` where they are equal (#4665).
+
+        Windows are whole minutes, so the fee is constant within one: each
+        minute, walked in UTC, weighs by its overlap with the interval.
+        """
         if self.mode != MODE_RULES:
             return self.current_fee(start, entity_value)
-        return self.fixed + sum(rule.rate * rule.coverage(start, end) for rule in self.rules)
-
-    def settled_fee(
-        self, start: datetime, end: datetime, point: float, entity_value: float | None = None
-    ) -> float:
-        """``interval_fee``, or ``point`` itself where they agree to rounding."""
-        mean = self.interval_fee(start, end, entity_value)
-        return point if math.isclose(mean, point, rel_tol=1e-9) else mean
+        at, stop = utc_instant(start), utc_instant(end)
+        span, minute = stop - at, timedelta(minutes=1)
+        first = at.replace(second=0, microsecond=0)
+        cuts = sorted({at, *(min(stop, first + minute * n) for n in range(1, span // minute + 3))})
+        mean = point = self._rules_fee(start)
+        for lo, hi in zip(cuts, cuts[1:]):
+            mean += (self._rules_fee(lo.astimezone(start.tzinfo or timezone.utc)) - point) * ((hi - lo) / span)
+        return mean
 
     def fee_vector(
         self,
@@ -429,30 +379,16 @@ class GridFeeSchedule:
         entity_value: float | None = None,
         step_minutes: float = PLAN_STEP_MINUTES,
     ) -> np.ndarray:
-        """SEK/kWh per step of a grid, piecewise time-mean over each step (#4665).
+        """SEK/kWh per step of a grid, the time-mean over each step (#4665).
 
         In entity mode the current value is held flat across the horizon:
         an entity reports now, not tomorrow, and holding flat is honest
-        about knowing nothing better.
+        about knowing nothing better. A solve needs a number, so a fee that
+        cannot be read leaves the fixed component, the part that is known.
         """
-        n = len(step_starts)
-        if self.mode == MODE_NONE or n == 0:
-            return np.zeros(n, dtype=float)
-        if self.mode == MODE_ENTITY:
-            return np.full(n, self.current_fee(step_starts[0], entity_value))
         step = timedelta(minutes=step_minutes)
-        return np.asarray(
-            [
-                self.interval_fee(
-                    when,
-                    when + step
-                    if when.tzinfo is None
-                    else (when.astimezone(timezone.utc) + step).astimezone(when.tzinfo),
-                )
-                for when in step_starts
-            ],
-            dtype=float,
-        )
+        fees = (self.interval_fee(when, utc_shift(when, step), entity_value) for when in step_starts)
+        return np.asarray([self.fixed if fee is None else fee for fee in fees], dtype=float)
 
 
 def max_abs_component(

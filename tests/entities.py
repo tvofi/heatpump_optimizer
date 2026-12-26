@@ -4414,8 +4414,6 @@ def _p2_registry(sources):
                      "an elapsed time in hours (the pairing window's lower edge), not a power",
                  "dhw_learning.py::DhwProfileLearner.async_learn_usage":
                      "a tank draw intensity in K/h, not a power",
-                 "dhw_learning.py::_is_falling":
-                     "a tank cooling margin in K/h above standby, not a power",
                  "ledger.py::freeze_month_report":
                      "a month-report reconciliation tolerance in kWh and SEK, not a power",
                  "narrative.py::build":
@@ -50124,8 +50122,6 @@ _R10_COVERING_ALLOWED = {
     ("plan_step.py", "covering_index"): (1, "the helper: its end bound is `now < starts[i] + span`"),
     ("coordinator.py", "_weather_series"): (1, "builds the future horizon; padding past the last "
                                                "entry is documented extrapolation, never published as current"),
-    ("sysid.py", "_probe_waits"): (1, "the newest run's start, no entry in force: its age in days is compared "
-                                      "with the wait on the next line"),
     ("sysid.py", "experiment_interval"): (1, "the longest of three step lengths that fits the interval; no instants"),
     ("zone_learning.py", "_rows"): (1, "every interval asked about starts at one of the record's own cycles "
                                        "(_close_fabric_interval sets the baseline and closes the watch with the same "
@@ -50940,7 +50936,7 @@ R.check(
     not _r12_owner_verdict(_r12_owners)
     # non-vacuity: the relays are found by the rule, the scenario path's among them
     and {"_keep_plausible_rows", "prices_from_entity_attributes", "apply_price_adjustments",
-         "_entity_price_check", "_resolve_entity_price", "resolve_live_price", "entry_live_scenario_state",
+         "_resolve_entity_price", "resolve_live_price", "entry_live_scenario_state",
          "pending_scenario_field", "grid_view_bundle", "pull_prices", "save_held"} <= set(_r12_owners[0])
     # null control: held() names its owner at every relay; each other planted caller is refused
     # and every allowed owner is in use, so the list holds no spare spelling
@@ -52899,7 +52895,7 @@ _R11_CL_REGISTRY = {
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._pv_forecast'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._pv_surplus_series'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', '_reanchor_heat_loss'): ('no_fold', 're-expresses the stored scale against the configured nameplate; folds no interval'),
-    ('coordinator.py', 'HeatPumpOptimizerCoordinator._record_accuracy'): ('guarded', ('_accuracy_freeze_allows_sample(indoor_frozen, unplanned)', "pending is not None and pending.get('split') is not None and pairs_interval(_utc_age_seconds(now, pending['when']) / 3600.0, _longest_h(self, PAIR_MAX_H))", 'pairs_interval(elapsed, ', 'power_frozen in'), 'features_model.py', 'R11-N-CONFOUNDED-LEARNER'),
+    ('coordinator.py', 'HeatPumpOptimizerCoordinator._record_accuracy'): ('guarded', ('_accuracy_freeze_allows_sample(indoor_frozen, unplanned)', "pending is not None and pending.get('split') is not None", 'pairs_interval(elapsed, ', 'power_frozen in'), 'features_model.py', 'R11-N-CONFOUNDED-LEARNER'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._run_system_identification'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._settle_defrost'): ('guarded', ('unplanned_charge=unplanned', 'in_frost_band', '_cop_fold_blocked'), 'features_model.py', 'R11-N-CONFOUNDED-LEARNER'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._solve_hubs'): ('non_parameter', _R11_CL_WHY["orch"]),
@@ -52996,7 +52992,7 @@ _R11_CL_REGISTRY = {
     ('driving_grade.py', 'fold'): ('non_parameter', 'daily driving-grade score aggregator; learns no model parameter'),
     ('duty_ledger.py', 'observe'): ('non_parameter', 'heat/DHW duty fraction counter for telemetry; learns no parameter'),
     ('duty_switch.py', '_persist'): ('non_parameter', _R11_CL_WHY["sink"]),
-    ('fabric_learning.py', 'fold_buffer_cooling'): ('guarded', ('BUFFER_COOLING_MIN_SAMPLE_HOURS', 'BUFFER_COOLING_MAX_SAMPLE_HOURS'), 'features_surface.py', 'fold_buffer_cooling'),
+    ('fabric_learning.py', 'fold_buffer_cooling'): ('guarded', ('BUFFER_COOLING_MIN_SAMPLE_HOURS', 'longest_h'), 'features_surface.py', 'fold_buffer_cooling'),
     ('fabric_learning.py', 'fold_house_heat_loss'): ('routed', (('thermal_model.py', 'learner_newton_step'),), 'one trust-region Newton step'),
     ('fabric_learning.py', 'fold_house_heat_loss_step'): ('routed', (('fabric_learning.py', 'fold_joint_heat_loss_and_gains'), ('fabric_learning.py', 'fold_house_heat_loss')), 'dispatches to joint (dT, z) OLS when enabled and ready, else the legacy gains and heat-loss folds'),
     ('fabric_learning.py', 'fold_internal_gains'): ('guarded', ('np.isfinite(y)', 'capacity <= 1e-06'), 'features.py', 'fold_internal_gains'),
@@ -53047,6 +53043,7 @@ _R11_CL_REGISTRY = {
     ('heat_energy.py', 'ModeDwell.unseen_within'): ('non_parameter', _R11_CL_WHY["split"]),
     ('heat_energy.py', '_after'): ('non_parameter', _R11_CL_WHY["split"]),
     ('heat_energy.py', '_hours'): ('non_parameter', _R11_CL_WHY["split"]),
+    ('heat_energy.py', '_set_back'): ('non_parameter', 'pure comparison of two clock instants; folds nothing into a learner'),
     ('heat_energy.py', 'attribution'): ('non_parameter', _R11_CL_WHY["split"]),
     ('heat_energy.py', 'close_after_h'): ('non_parameter', _R11_CL_WHY["split"]),
     ('heat_energy.py', 'close_span'): ('routed', (('heat_energy.py', 'span_heat'),), "closes the span through span_heat's hot-water refusal"),

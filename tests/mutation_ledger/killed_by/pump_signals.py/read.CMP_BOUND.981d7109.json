@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pump_signals.py:read CMP_BOUND 981d7109",
+  "killed_by": "tests/features_inputs.py",
+  "old": "            or 0.0 <= last_good_age_minutes <= MODE_LAST_GOOD_MAX_AGE_MINUTES",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`or 0.0 < last_good_age_minutes <= MODE_LAST_GOOD_MAX_AGE_MINUTES`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
+}

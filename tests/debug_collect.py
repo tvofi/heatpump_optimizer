@@ -3723,6 +3723,21 @@ R.check(
 )
 
 
+_ifc_meta_col.record_solve(T0.replace(year=1970), _ifc_hzn(), price_source="tibber", step_minutes=15)
+R.check(
+    "a horizon the reader refuses, as an unset clock's year, is not recorded and raises nothing into the solve",
+    len(_ifc_meta_col.issued_forecasts) == 1,
+    str(_ifc_meta_col.issued_forecasts),
+)
+
+
+R.check(
+    "a whole-number staleness is stored as the float the reader reads back",
+    type(_ifc_enc(weather_stale_h=2)["weather_stale_h"]) is float,
+    str(_ifc_enc(weather_stale_h=2)),
+)
+
+
 def _ifc_admit(**over):
     return admitted("debug", {"issued_forecasts": [{**_ifc_s1, **over}]})
 
@@ -3735,19 +3750,15 @@ R.check(
 
 # Manifest summary, price spread and the log line
 _ifc_sum = _ifc.horizon_summary([
-    {"t": "2026-01-12T03:00:00+05:00", "n": 3, "cols": {"b": ""}},
-    {"t": "2026-01-11T23:00:00+00:00", "n": True, "cols": None},
-    {"t": "junk", "n": "9", "cols": {"a": ""}},
-    {"t": 5},
+    {**_ifc_s1, "t": "2026-01-12T03:00:00+05:00"},
+    {**_ifc_enc(3), "t": "2026-01-11T23:00:00+00:00"},
 ])
 R.check(
-    "the issued_forecasts summary orders stamps by instant and ignores unreadable stamps, counts and columns",
-    _ifc_sum == {"rows": 4, "first_t": "2026-01-12T03:00:00+05:00", "last_t": "2026-01-11T23:00:00+00:00",
-                 "min_steps": 3, "max_steps": 3, "columns": ["a", "b"]}
+    "the issued_forecasts summary orders stamps by instant and takes the step range and columns of its rows",
+    _ifc_sum == {"rows": 2, "first_t": "2026-01-12T03:00:00+05:00", "last_t": "2026-01-11T23:00:00+00:00",
+                 "min_steps": 1, "max_steps": 3, "columns": sorted(_ifc_s1["cols"])}
     and _ifc.horizon_summary([]) == {"rows": 0, "first_t": None, "last_t": None, "min_steps": None,
-                             "max_steps": None, "columns": []}
-    and _ifc.horizon_summary([{}]) == {"rows": 1, "first_t": None, "last_t": None, "min_steps": None,
-                               "max_steps": None, "columns": []},
+                             "max_steps": None, "columns": []},
     str(_ifc_sum),
 )
 _ifc_two = _ifc_enc(2, cols=_ifc_cols(2, prices=[1.0, 1.5]))

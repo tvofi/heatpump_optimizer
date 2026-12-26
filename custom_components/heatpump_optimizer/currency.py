@@ -39,6 +39,8 @@ _UNITS_PER_SEK = {
     "KZT": 100, "NGN": 200, "PHP": 10, "PKR": 50, "RSD": 20,
     "RUB": 10, "THB": 5, "TWD": 5, "UAH": 5, "VND": 5000,
 }
+#: The widest ``money_scale``: what a validator with no instance to ask spans.
+MAX_MONEY_SCALE = max(_UNITS_PER_SEK.values())
 
 
 def resolve_currency(hass: HomeAssistant) -> str:

@@ -33,6 +33,7 @@ from heatpump_optimizer import fabric_learning as f
 
 CASES = 20000
 BOUNDS = (0.0, 1e9)
+LONGEST_H = 3.0
 
 SRC = inspect.getsource(f.fold_buffer_cooling)
 assert SRC.count("if observed < rate") == 1, "mutation site not found exactly once"
@@ -48,20 +49,20 @@ def main() -> None:
     for _ in range(CASES):
         prev = rng.uniform(f.DEFAULT_TANK_ROOM_TEMP + f.BUFFER_COOLING_MIN_DELTA + 1.0, 90.0)
         cur = rng.uniform(f.DEFAULT_TANK_ROOM_TEMP + f.BUFFER_COOLING_MIN_DELTA, prev)
-        dt = rng.uniform(f.BUFFER_COOLING_MIN_SAMPLE_HOURS, f.BUFFER_COOLING_MAX_SAMPLE_HOURS)
-        first = f.fold_buffer_cooling(1.0, prev, cur, dt, BOUNDS)
+        dt = rng.uniform(f.BUFFER_COOLING_MIN_SAMPLE_HOURS, LONGEST_H)
+        first = f.fold_buffer_cooling(1.0, prev, cur, dt, BOUNDS, longest_h=LONGEST_H)
         if first is None:
             continue
         obs = first[0]
-        head = f.fold_buffer_cooling(obs, prev, cur, dt, BOUNDS)
-        mut = MUT(obs, prev, cur, dt, BOUNDS)
+        head = f.fold_buffer_cooling(obs, prev, cur, dt, BOUNDS, longest_h=LONGEST_H)
+        mut = MUT(obs, prev, cur, dt, BOUNDS, longest_h=LONGEST_H)
         ties += 1
         if head != mut:
             tie_diff += 1
             max_ulps = max(max_ulps, round(abs(head[1] - mut[1]) / math.ulp(head[1])))
         for rate in (math.nextafter(obs, math.inf), math.nextafter(obs, -math.inf)):
             ctl += 1
-            if f.fold_buffer_cooling(rate, prev, cur, dt, BOUNDS) != MUT(rate, prev, cur, dt, BOUNDS):
+            if f.fold_buffer_cooling(rate, prev, cur, dt, BOUNDS, longest_h=LONGEST_H) != MUT(rate, prev, cur, dt, BOUNDS, longest_h=LONGEST_H):
                 ctl_diff += 1
     print(f"ties={ties} tie_differing={tie_diff} one_ulp_nonties={ctl}")
     print(f"RESULT tie_max_ulps={max_ulps}")
