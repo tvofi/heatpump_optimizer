@@ -25,3 +25,4 @@
 1798272605 HB alive
 1798272674 HB waits for done-whole
 1798272681 CKPT PROGRESS rc!=0: mutant-driver-anchors rc=1 (whole.log line 38, per extractor read); run ended VERDICT: FAIL with no reason line above it (line above is 'self-test unread rc=0'); all other 40 steps rc=0 snapshot 72db546eee17
+1798272685 CKPT DONE ciproxy-4935-abdbc164-selftests39 at abdbc164: VERDICT FAIL. Only the named self-tests ran (only.py, PART-PASS scope). One rc=1 step: mutant-driver-anchors. The record is on the result ref above. No further claims. snapshot 26c52ec21488
