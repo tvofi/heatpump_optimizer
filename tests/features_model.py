@@ -8298,15 +8298,48 @@ R.check(
 )
 _no_between = [_no_judged(18.5)[0], _no_judged(18.8)[0], _no_judged(18.0, **{_no_off: 1.0})[0]]
 R.check(
-    "from the night limit up to the minimum the night temperature is comfort_outside_band",
-    _no_between == [_no_outside] * 3,
+    "from the night limit up to the minimum the night temperature is accepted",
+    _no_between == [{}] * 3,
     repr(_no_between),
 )
 _no_float = _no_judged(18.9, **{_no_off: 0.1})[0]
 R.check(
     "a night temperature on a limit that rounds in binary (19 - 0.1) is not below it",
-    _no_float == _no_outside,
+    _no_float == {},
     repr(_no_float),
+)
+_no_day = _no_judged(18.8, key=_md_const.CONF_COMFORT_TEMP_DAY, **{_md_const.CONF_COMFORT_TEMP_NIGHT: 18.8})[0]
+R.check(
+    "the day temperature under the minimum is refused as before, whatever the night may do",
+    _no_day == {_md_const.CONF_COMFORT_TEMP_DAY: "comfort_outside_band"},
+    repr(_no_day),
+)
+_no_over = _no_judged(23.5, **{_md_const.CONF_COMFORT_TEMP_DAY: 23.5})[0]
+R.check(
+    "a night temperature over the maximum is still comfort_outside_band",
+    _no_over == {_md_const.CONF_COMFORT_TEMP_DAY: "comfort_outside_band", _no_night: "comfort_outside_band"},
+    repr(_no_over),
+)
+# The night limit also bounds a zone group's night figure and the house's inside it.
+_no_group_cfg = OptimizationConfig.from_mapping({
+    "min_temperature": 19.0, "comfort_temp_night": 18.6, "comfort_temp_day": 18.6, "night_min_offset": 0.5,
+    "zone_groups": _no_stored([
+        _NoSpec("a", "a"), _NoSpec("b", "b", comfort_night_c=18.5, comfort_day_c=18.6),
+        _NoSpec("c", "c", comfort_night_c=17.0), _NoSpec("d", "d", comfort_min_c=19.0),
+    ]),
+})
+_no_group_zones = _no_zs.zone_configs(_no_group_cfg)
+_no_group_nights = [z.comfort_temp_night for z in _no_group_zones]
+R.check(
+    "a zone group keeps a night figure down to the night limit, stored or the house's, and no lower",
+    _no_group_nights == [18.6, 18.5, 18.5, 18.6],
+    repr(_no_group_nights),
+)
+_no_group_days = [z.comfort_temp_day for z in _no_group_zones]
+R.check(
+    "a zone group's day figure is still kept at the minimum",
+    _no_group_days == [18.6, 19.0, 18.6, 19.0],
+    repr(_no_group_days),
 )
 _no_clean = [_no_judged(19.0)[0], _no_judged(16.0, key=_md_const.CONF_HOLIDAY_COMFORT_NIGHT)[0]]
 R.check(

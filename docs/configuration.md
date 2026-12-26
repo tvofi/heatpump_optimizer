@@ -211,8 +211,9 @@ Weekend and holiday comfort are not asked here; set them later on
 The form refuses the combinations that would leave the plan permanently in
 violation: a minimum above the target, a maximum below it, a night temperature
 above the day temperature, a day window that never opens (start at or after
-end), and a daytime or night comfort temperature outside the coldest-to-warmest
-band. The same checks run on the options page later, where the weekend and
+end), a daytime comfort temperature outside the coldest-to-warmest band, and a
+night comfort temperature above that band or under the night limit (the minimum
+less *Allowed drop below the minimum at night*). The same checks run on the options page later, where the weekend and
 holiday pairs get them too, except that a holiday pair may sit below the
 coldest acceptable temperature.
 

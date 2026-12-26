@@ -1503,11 +1503,6 @@ async def temperature_error_branches():
             {const.CONF_COMFORT_TEMP_DAY: "comfort_outside_band"},
         ),
         (
-            "comfort_outside_band (night)",
-            {const.CONF_COMFORT_TEMP_NIGHT: 18.5},
-            {const.CONF_COMFORT_TEMP_NIGHT: "comfort_outside_band"},
-        ),
-        (
             "night_below_limit",
             {const.CONF_COMFORT_TEMP_NIGHT: 18.0},
             {const.CONF_COMFORT_TEMP_NIGHT: "night_below_limit"},
@@ -1563,9 +1558,11 @@ def comfort_band_edges():
          {c.CONF_COMFORT_TEMP_DAY: 19.0, c.CONF_COMFORT_TEMP_NIGHT: 19.0}, []),
         ("night on the minimum passes", {c.CONF_COMFORT_TEMP_NIGHT: 19.0}, []),
         ("day on the maximum passes", {c.CONF_COMFORT_TEMP_DAY: 23.0}, []),
-        ("night below a minimum at the selector top refused",
-         {**at_top, c.CONF_COMFORT_TEMP_NIGHT: top - 0.5},
-         [(c.CONF_COMFORT_TEMP_NIGHT, "comfort_outside_band")]),
+        ("night on the night limit under a minimum at the selector top passes",
+         {**at_top, c.CONF_COMFORT_TEMP_NIGHT: top - 0.5}, []),
+        ("night on the limit passes, the minimum just past the selector top",
+         {**at_top, c.CONF_MIN_TEMP: top + 0.5, c.CONF_TARGET_TEMP: top + 0.5,
+          c.CONF_COMFORT_TEMP_DAY: top + 0.5, c.CONF_COMFORT_TEMP_NIGHT: top}, []),
         ("night below the night limit refused",
          {**at_top, c.CONF_COMFORT_TEMP_NIGHT: top - 1},
          [(c.CONF_COMFORT_TEMP_NIGHT, "night_below_limit")]),
@@ -1581,12 +1578,13 @@ def comfort_band_edges():
         ("weekend day on the maximum passes", {c.CONF_COMFORT_TEMP_DAY_WEEKEND: 23.0}, []),
         ("weekend day and night on the maximum pass",
          {c.CONF_COMFORT_TEMP_DAY_WEEKEND: 23.0, c.CONF_COMFORT_TEMP_NIGHT_WEEKEND: 23.0}, []),
-        ("weekend night below the band refused", {c.CONF_COMFORT_TEMP_NIGHT_WEEKEND: 18.5},
-         [(c.CONF_COMFORT_TEMP_NIGHT_WEEKEND, "comfort_outside_band")]),
-        ("weekend night below a minimum at the selector top refused",
+        ("weekend night on the night limit passes under the minimum",
+         {c.CONF_COMFORT_TEMP_NIGHT_WEEKEND: 18.5}, []),
+        ("weekend night under the night limit refused", {c.CONF_COMFORT_TEMP_NIGHT_WEEKEND: 18.4},
+         [(c.CONF_COMFORT_TEMP_NIGHT_WEEKEND, "night_below_limit")]),
+        ("weekend night on the night limit passes",
          {**at_top, c.CONF_COMFORT_TEMP_DAY_WEEKEND: top,
-          c.CONF_COMFORT_TEMP_NIGHT_WEEKEND: top - 0.5},
-         [(c.CONF_COMFORT_TEMP_NIGHT_WEEKEND, "comfort_outside_band")]),
+          c.CONF_COMFORT_TEMP_NIGHT_WEEKEND: top - 0.5}, []),
         ("weekend night below the night limit refused",
          {**at_top, c.CONF_COMFORT_TEMP_DAY_WEEKEND: top,
           c.CONF_COMFORT_TEMP_NIGHT_WEEKEND: top - 1},
@@ -3970,7 +3968,7 @@ async def options_comfort_holiday_setback():
         f"{result.get('type')} {sorted(result.get('data') or {})}",
     )
 
-    # The weekend pair is everyday comfort and keeps the floor.
+    # The weekend pair is everyday comfort: its night may go to the night limit.
     flow, entry, _ = fresh_options()
     result = await submit(flow, "comfort", {
         **raised, const.CONF_COMFORT_TEMP_DAY_WEEKEND: 21.0, const.CONF_COMFORT_TEMP_NIGHT_WEEKEND: 19.0,
@@ -3978,14 +3976,13 @@ async def options_comfort_holiday_setback():
     })
     check(
         "opt_comfort",
-        "error",
-        "a weekend night below the everyday minimum is still refused, on the weekend night",
-        shows(result, "comfort")
-        and (result.get("errors") or {}).get(const.CONF_COMFORT_TEMP_NIGHT_WEEKEND) == "comfort_outside_band",
-        str(result.get("errors")),
+        "happy",
+        "a weekend night on the night limit, under the everyday minimum, saves",
+        result.get("type") == "create_entry",
+        f"{result.get('type')} {result.get('errors')}",
     )
 
-    # Further down, under the night limit, the refusal names the limit.
+    # Under the night limit, the refusal names the limit.
     flow, entry, _ = fresh_options()
     result = await submit(flow, "comfort", {
         **raised, const.CONF_COMFORT_TEMP_DAY_WEEKEND: 21.0, const.CONF_COMFORT_TEMP_NIGHT_WEEKEND: 18.0,

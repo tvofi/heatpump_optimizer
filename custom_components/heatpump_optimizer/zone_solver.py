@@ -112,18 +112,19 @@ def own_figures(
     low, high = zone.min_c, zone.max_c
     bottom, top = _band_edges(config, zone)
 
-    def inside(value: float) -> float:
-        return min(max(value, bottom), top)
+    def inside(value: float, under: float = 0.0) -> float:
+        return min(max(value, bottom - under), top)
 
     out: dict[str, float] = {} if low is None else {"min_temp": low}
     house = schedule_targets(config)
-    for own, (everyday, weekend, holiday, *day_only) in ((zone.day_c, _DAY_TARGETS), (zone.night_c, _NIGHT_TARGETS)):
+    for own, names in ((zone.day_c, _DAY_TARGETS), (zone.night_c, _NIGHT_TARGETS)):
+        everyday, weekend, holiday, *day_only = names
         if own is None:
             continue
-        moved = own - house[everyday]
-        out[everyday] = inside(own)
+        moved, under = own - house[everyday], config.night_min_offset if names == _NIGHT_TARGETS else 0.0
+        out[everyday] = inside(own, under)
         if weekend in house:
-            out[weekend] = inside(house[weekend] + moved)
+            out[weekend] = inside(house[weekend] + moved, under)
         if holiday in house:
             out[holiday] = min(house[holiday], out[everyday])
         for name in day_only:
@@ -182,7 +183,8 @@ def _zone_fields(config: OptimizationConfig, zone: ZoneComfort, entry: Mapping[s
         if (value := house.get(name)) is None:
             return None
         asked = value - shift
-        floor = -math.inf if low is None or name.startswith("holiday") else low
+        under = config.night_min_offset if name in _NIGHT_TARGETS else 0.0
+        floor = -math.inf if low is None or name.startswith("holiday") else low - under
         inside = min(max(asked, floor), math.inf if high is None else high)
         return float(value if inside == asked else inside + shift)
 

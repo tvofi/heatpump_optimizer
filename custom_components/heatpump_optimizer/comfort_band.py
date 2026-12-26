@@ -189,10 +189,11 @@ def _pair_violations(
     # savings are computed against the comfort reference in force, so an
     # out-of-band day or night leaves the plan essentially unchanged while
     # the savings figure is measured against a comfort the user cannot
-    # actually experience (issue #92). The night lower edge is demanded
-    # only while the night selector can express it: `minimum` reaches 25
-    # on its own slider while night stops at 24, and demanding the
-    # impossible would dead-end every form that pair reaches -- the trap
+    # actually experience (issue #92). The night's lower edge is the night
+    # limit, the lowest the plan's night floor goes. It is demanded only
+    # while the night selector can express it: `minimum` reaches 25 on its
+    # own slider while night stops at 24, and demanding the impossible
+    # would dead-end every form that pair reaches -- the trap
     # the first attempt at this rule fell into. The joint satisfiability
     # sweep in tests/entities.py pins the whole rule set against exactly
     # that, at every slider extreme.
@@ -206,9 +207,8 @@ def _pair_violations(
                 _band(day, minimum, maximum),
             )
         )
-    night_low = floored and night < minimum and minimum <= COMFORT_TEMP_NIGHT_SELECTOR_MAX
     # Under the night limit the plan can never aim there: say that.
-    if night_low and night < night_limit:
+    if floored and night < night_limit <= COMFORT_TEMP_NIGHT_SELECTOR_MAX:
         found.append(
             BandViolation(
                 night_key,
@@ -218,7 +218,7 @@ def _pair_violations(
                 {"night": f"{night:g}", "limit": f"{night_limit:g}"},
             )
         )
-    elif night_low or night > maximum:
+    elif night > maximum:
         found.append(
             BandViolation(
                 night_key,
