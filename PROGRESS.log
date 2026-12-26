@@ -102,3 +102,4 @@
 1798263010 CKPT wood matrix: last run; own emitters being built in a second tree snapshot a3ce9703005a
 1798263020 HB waits for done-wood
 1798263120 HB waits for done-wood
+1798263145 CKPT wood matrix complete: 31 rows, 13 move, 12 better, 1 within noise, none worse; other starts of held cold rows queued
