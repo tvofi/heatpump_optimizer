@@ -60,3 +60,4 @@
 1798261558 HB alive
 1798261679 HB waits for done-fin
 1798261916 HB waits for done-fin
+1798261964 HB PROGRESS second cut af6f667b7d (local, on ca2af75a): D2's plan ships untouched; only a cycle the plan shows reached and held is held; all else goes as in D2. Against D2 alone: 853 identical in every figure (10 h); 413 even 20.57/20.37, 301 (16 h) 93.23/92.91, same hot water. Matrix: tank with a slow top credited after 68 min, never in 4 h on D2. ONE ROW COSTS MORE: a pump that tops out at 57 C while the plan believes 60: over 13 h 193 min hot water against 113, room minimum 18.15 against 19.01; without the stall rule 721 min and 13.96. Deleted as needed by no row: learned top climb, slab case, second solve. Ready for D2's new head when you name it.
