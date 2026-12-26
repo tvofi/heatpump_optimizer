@@ -88,3 +88,16 @@ OK       0.1s gh-read-run
 OK       0.2s resume-renderer
 OK       7.3s review-packet
 OK      20.2s review-carry
+OK     146.4s roster-editor
+OK       5.1s roster-ops-mutation-harness
+OK       0.5s stamp-round-close-mutation
+OK       2.4s ledger-mutation-harness
+OK       0.2s mandate-guard-mutation-harness
+OK       6.5s roster-library
+OK      11.3s roster-sync-reconciler
+OK       0.1s twin-run-reader
+OK       2.1s seat-venv-recipe
+OK      32.0s gh-call-log-shim
+OK       1.2s cloud-setup-profile
+OK      38.2s state-doc-writer
+OK       7.4s outside-contract
