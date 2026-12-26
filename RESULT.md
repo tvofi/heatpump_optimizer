@@ -89,8 +89,8 @@ self-test gh-call-log-shim rc=0 (8 s, logs/080.log)
 self-test state-doc-writer rc=0 (14 s, logs/081.log)
 self-test outside-contract rc=0 (5 s, logs/082.log)
 self-test tick-loop rc=0 (115 s, logs/083.log)
-self-test selftest-absorb: NOT RUN
-self-test hooks-setup: NOT RUN
+self-test selftest-absorb rc=0 (3 s, logs/084.log)
+self-test hooks-setup rc=0 (145 s, logs/085.log)
 self-test agy-local-ports: NOT RUN
 self-test throwaway-git-helper: NOT RUN
 self-test merge-train: NOT RUN
