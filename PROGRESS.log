@@ -2,3 +2,6 @@
 1798278818 HB alive
 1798278818 CKPT setup: full history fetch and detached checkout snapshot cd8977656908
 1798278868 HB waits for done-setup
+1798279018 CKPT setup done: checkout b18e730 with both commits present snapshot 52173779af2c
+1798279060 CKPT started units/go.sh 0/3 detached snapshot 451b9ecfa256
+1798279098 HB waits for done-units
