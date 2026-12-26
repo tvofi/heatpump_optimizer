@@ -97,19 +97,19 @@ self-test resume-renderer rc=0 (0 s, logs/088.log)
 self-test review-packet rc=0 (4 s, logs/089.log)
 self-test review-carry rc=0 (4 s, logs/090.log)
 self-test roster-editor rc=0 (26 s, logs/091.log)
-self-test roster-ops-mutation-harness: NOT RUN
-self-test stamp-round-close-mutation: NOT RUN
-self-test ledger-mutation-harness: NOT RUN
-self-test mandate-guard-mutation-harness: NOT RUN
-self-test roster-library: NOT RUN
-self-test roster-sync-reconciler: NOT RUN
-self-test twin-run-reader: NOT RUN
-self-test seat-venv-recipe: NOT RUN
-self-test gh-call-log-shim: NOT RUN
-self-test cloud-setup-profile: NOT RUN
-self-test state-doc-writer: NOT RUN
-self-test outside-contract: NOT RUN
-self-test tick-loop: NOT RUN
+self-test roster-ops-mutation-harness rc=0 (5 s, logs/092.log)
+self-test stamp-round-close-mutation rc=0 (0 s, logs/093.log)
+self-test ledger-mutation-harness rc=0 (1 s, logs/094.log)
+self-test mandate-guard-mutation-harness rc=0 (0 s, logs/095.log)
+self-test roster-library rc=0 (4 s, logs/096.log)
+self-test roster-sync-reconciler rc=0 (2 s, logs/097.log)
+self-test twin-run-reader rc=0 (0 s, logs/098.log)
+self-test seat-venv-recipe rc=0 (0 s, logs/099.log)
+self-test gh-call-log-shim rc=0 (7 s, logs/100.log)
+self-test cloud-setup-profile rc=0 (0 s, logs/101.log)
+self-test state-doc-writer rc=0 (12 s, logs/102.log)
+self-test outside-contract rc=0 (4 s, logs/103.log)
+self-test tick-loop rc=0 (113 s, logs/104.log)
 self-test heartbeat-andon: NOT RUN
 self-test beat-job-rows: NOT RUN
 self-test selftest-absorb: NOT RUN
