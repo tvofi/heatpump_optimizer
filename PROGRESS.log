@@ -18,3 +18,4 @@
 1798250257 HALT ended the run 4335
 1798250257 HALT ciproxy/d2-ca2af75a-gate-4of4 stays as the box published it, 36d5bfd04a7e
 1798250257 DONE STOPPED: Stop: this tree is replaced and the gate runs again on the new sha.
+1798250262 DONE STOPPED by orchestrator: tree replaced; gate part 4/4 partial, harness_headers.py rc=1
