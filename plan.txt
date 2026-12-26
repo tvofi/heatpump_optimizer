@@ -1,0 +1,7 @@
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/structure.py
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_model.py
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_dhw.py
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/typing_ruler.py
+mypy-1 :: env -u MYPYPATH -u PYTHONPATH /opt/hpo/venv-ha/bin/python -m mypy --strict --warn-unused-ignores --show-error-codes --no-error-summary --no-incremental --cache-dir /tmp/mypy-d2next --python-version 3.14 custom_components/heatpump_optimizer > /tmp/mypy-d2next.txt 2>&1; rc=$?; wc -l /tmp/mypy-d2next.txt; head -n 390 /tmp/mypy-d2next.txt; exit $rc
+mypy-2 :: tail -n +391 /tmp/mypy-d2next.txt | head -n 390
+mypy-3 :: tail -n +781 /tmp/mypy-d2next.txt | head -n 390
