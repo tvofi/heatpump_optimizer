@@ -1,0 +1,51 @@
+ok   empty input yields 0 briefs (json, rc=0)
+ok   clean killed/equivalent-only log yields 0 briefs
+ok   empty input renders 0-module markdown header
+ok   multi-module alpha keeps top-5 ranked guard/branch/boundary/clamp first
+ok   multi-module beta keeps all 3 ranked correctly
+ok   markdown brief emits top-5 header and omitted count
+ok   --changed-files filters cleanly to beta only
+ok   --changed-files null control (empty list) yields 0 briefs
+ok   malformed text line fails closed (rc=2, no silent zero)
+ok   --warn-malformed warns on stderr and keeps valid rows
+ok   malformed JSON shape fails closed (rc=2)
+ok   dedups twin txt+json, drops ledger killed_by/equivalent and stale entries
+ok   null control: two untriaged operators on one line are both active
+ok   a triaged CMP_BOUND leaves GUARD_OFF on the same line active
+ok   mutation_table.py's captured empty-scope stdout routes to 0 briefs
+ok   every line the table and --diff modes print is read, a run without a verdict refused []
+ok   the helpers' pin and budget report is read, its three unmeasured sites counted
+ok   null control: a pinned site is not a survivor
+ok   a pinned site the run reports PIN NOT REPRODUCED stays active
+ok   --diff rows show the source line
+ok   a --diff row and its table twin are one survivor
+ok   a ledger-equivalent site is excluded from --diff input too
+ok   null control: a `gap` triage excludes nothing
+ok   an operator only mutant_run draws keeps its source line
+ok   null control: the table's own row there is equivalent
+ok   a --diff edit the table does not make is not excused by the table's triage
+ok   stale: a table operator
+ok   stale: a --diff row of another text
+ok   stale: a line past the end
+ok   null control: --no-stale-check keeps it
+ok   null control: an operator no producer here draws cannot be judged stale
+ok   a spec-mode survivor names no site, so it is refused
+ok   every operator either producer draws has a rank
+ok   the markdown brief is exactly this
+ok   a merged survivor names each source once
+ok   a text line holding an anchor is a survivor
+ok   KIND_RISK's order
+ok   a malformed line is named by file and line
+ok   refused: invalid JSON
+ok   refused: a bad anchor key
+ok   refused: a non-object value
+ok   refused: a non-string owner
+ok   refused: no input
+ok   refused: --top 0
+ok   refused: an unreadable input
+ok   refused: an unreadable --changed-files
+ok   null control: --top 1 is accepted, and cuts to one
+ok   mutation_table.py defines SURVIVOR_LINE
+ok   mutation_table.py writes survivors.txt and survived.json
+ok   survivor_list.py defines TRIAGED
+mutant_router self-test: 50 checks, 0 failed
