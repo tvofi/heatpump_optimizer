@@ -1,0 +1,15 @@
+{
+  "id": "review-r12-owner-install-replay-58a1c10d",
+  "role": "fixer",
+  "model": "flash",
+  "topic": "review-r12-owner-install-replay-58a1c10d",
+  "pr": null,
+  "head": "58a1c10d0c072911b93a259113092c1e6f05e98d",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/review-r12-owner-install-replay-58a1c10d.md",
+  "return_refs": [
+    "refs/heads/handoff/review-r12-owner-install-replay-58a1c10d",
+    "refs/heads/handoff-body/review-r12-owner-install-replay-58a1c10d"
+  ],
+  "created_at": "2026-12-26T18:16:14Z"
+}
