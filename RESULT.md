@@ -45,7 +45,8 @@ self-test seat-controls rc=0 (3 s, logs/036.log)
 self-test mutant-driver-anchors rc=1 (1 s, logs/037.log)
 self-test selftest-scope rc=0 (14 s, logs/038.log)
 self-test selftest-scope-mutants rc=0 (129 s, logs/039.log)
-self-test unread: NOT RUN
+self-test unread rc=0 (0 s, logs/040.log)
+instrument self-tests rc=1 (41 of 41 steps)
 
     FAIL R6_more_info_instead_of_nav: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
     ok   R6_more_info_instead_of_nav: the plant changes the text
