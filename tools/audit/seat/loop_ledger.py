@@ -4,6 +4,8 @@
     python3 -I loop_ledger.py [--repo DIR] [--roster-ref REF] [--runs DIR]
                               [--require-recorded [--round N]]
     python3 -I loop_ledger.py --dir DIR [--runs DIR] [--require-recorded [--round N]]
+    python3 -I loop_ledger.py --propose-cause BASE HEAD (--files P,P | --group G)
+    python3 -I loop_ledger.py --backfill N [--seed FILE] [--tip REF]
     python3 -I loop_ledger.py --self-test
 
 Report-only unless `--require-recorded` is passed (R11-PRE-ROUND-METRICS part 2;
@@ -95,6 +97,7 @@ from __future__ import annotations
 
 import argparse
 import collections
+import concurrent.futures
 import contextlib
 import datetime
 import io
@@ -253,16 +256,18 @@ def entered(blame: str) -> dict:
     return out
 
 
-def load_ref(repo: str, ref: str) -> tuple[list, dict | None]:
-    """[(round, path, roster)] at `ref`, and each group's entry time (None when blame fails)."""
+def load_ref(repo: str, ref: str, weeks: bool = True) -> tuple[list, dict | None]:
+    """[(round, path, roster)] at `ref`, and each group's entry time (None when blame fails, or not asked for)."""
     r = roster_lib._git(repo, "ls-tree", "--name-only", ref, roster_lib.ROSTERS_DIR + "/")
     paths = sorted((p for p in r.stdout.split() if roster_lib.newest_roster([p])), key=roster_lib.roster_round)
     out, when = [], {}
     for p in paths:
         out.append((roster_lib.roster_round(p), p, json.loads(roster_lib._git(repo, "show", f"{ref}:{p}").stdout)))
+        if not weeks:
+            continue
         b = roster_lib._git(repo, "blame", "--line-porcelain", ref, "--", p)
         when = None if when is None or b.returncode else {**entered(b.stdout), **when}
-    return out, when
+    return out, when if weeks else None
 
 
 def load_dir(d: Path) -> list:
@@ -291,7 +296,7 @@ def report(rosters: list, when: dict | None) -> list[str]:
     return out
 
 
-def close_refusal(rosters: list, only_round: int | None = None, root=None) -> list[str]:
+def close_refusal(rosters: list, only_round: int | None = None, root=None, registers=None) -> list[str]:
     """Refusal lines while any target roster holds an unrecorded owing group (or none is loaded)."""
     if not rosters:
         return ["loop_ledger: REFUSED no wave-r<N>-groups.json roster"]
@@ -299,12 +304,271 @@ def close_refusal(rosters: list, only_round: int | None = None, root=None) -> li
     if not targets:
         return [f"loop_ledger: REFUSED no wave-r{only_round}-groups.json roster"]
     names = {g["group"] for _, _, ro in rosters for g in roster_lib.groups_of(ro).values()}
-    return [
+    out = [
         f"loop_ledger: REFUSED round {n} ({path}) {name} unrecorded: {', '.join(bad)} "
         f"(repair: roster_edit.py set-field {name} <field> <value>)"
         for n, path, ro in targets
         for name, bad in unrecorded(list(roster_lib.groups_of(ro).values()), names, root)
     ]
+    rows = bug_rows([g for _, _, ro in rosters for g in roster_lib.groups_of(ro).values()])
+    for n, _, ro in targets:
+        if n < BUG_ROUND:
+            continue
+        register, own = (registers or {}).get(n), list(roster_lib.groups_of(ro).values())
+        out += (bug_refusal(register, own, names, root, rows) if register is not None else
+                [f"loop_ledger: REFUSED round {n} has no verdict register ({register_path(n)})"])
+    return out
+
+
+# ------------------------------------------------------------------ per-bug causes
+
+BUG_ROUND = 12  # the first round whose close owes a cause for every verified bug
+BUG_VERDICTS = ("verified", "weakened")
+_HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+")
+
+
+def register_path(n: int) -> str:
+    return f"dev/audit/rounds/round{n}/plan/REGISTER-r{n}.json"
+
+
+def load_register(repo: str, n: int, refs) -> "list | None":
+    for ref in refs:
+        r = roster_lib._git(repo, "show", f"{ref}:{register_path(n)}")
+        if r.returncode == 0:
+            return json.loads(r.stdout)["verdicts"]
+    return None
+
+
+def bug_dim(key: str, row: dict) -> str:
+    return row.get("owned_by") or (key.split("-")[0] if key.startswith("D") else "no-dimension")
+
+
+def owed_bugs(register: list, groups: list) -> dict:
+    """Key -> dimension (or None) of every bug owing a row: the register's verified
+    or weakened `bug` rows (an earlier round's ids included, as the register holds
+    them), and each issue of an escape group of `groups`, the round's own roster, that
+    holds no finding: an earlier round's escape is owed at that round's close, not here."""
+    out = {r["id"]: r.get("dimension") for r in register
+           if r.get("verdict") in BUG_VERDICTS and r.get("stop_rule_class") == "bug"}
+    for g in groups:
+        if is_escape(g) and not g.get("findings"):
+            for i in g.get("fixes") or g.get("issues") or []:
+                out.setdefault(f"#{i}", None)
+    return out
+
+
+def bug_rows(groups: list) -> dict:
+    """Key -> (group, row); a later group's row for a key wins, as a carried group does."""
+    return {k: (g["group"], row) for g in groups for k, row in (g.get("bugs") or {}).items()}
+
+
+def bug_refusal(register: list, groups: list, names, root=None, rows=None) -> list[str]:
+    """One line per bug `groups` (the round's own) owes with no whole row; `rows` are every loaded round's."""
+    rows = bug_rows(groups) if rows is None else rows
+    out = []
+    for key in sorted(owed_bugs(register, groups)):
+        group, row = rows.get(key, (None, None))
+        if row is None:
+            out.append(f"loop_ledger: REFUSED bug {key} has no cause row (repair: roster_edit.py set-bug <group> {key} <row>)")
+        elif not roster_lib.bug_recorded(key, row, names, group, root):
+            why = roster_lib.bug_why(key, row, names, group, root) or "found_by, owned_by or a confirmed caused_by missing"
+            out.append(f"loop_ledger: REFUSED bug {key} ({group}) {why}")
+    return out
+
+
+def _cause_of(key, group, row, names) -> tuple:
+    """(state, cause): confirmed, proposed (blame only), or unread."""
+    if isinstance(row, dict) and roster_lib.bug_why(key, row, names, group) is None:
+        if "caused_by" in row:
+            return "confirmed", row["caused_by"]["cause"]
+        if "proposed" in row:
+            return "proposed", row["proposed"]["cause"]
+    return "unread", None
+
+
+def injected_lines(register: list, groups: list, names, rows=None) -> list[str]:
+    """`injected` (a cause that is a pull request or a group) over every bug the round's own
+    `groups` owe, whole and per dimension, confirmed and blame-only apart; the unread are
+    listed, never guessed. `rows` as in `bug_refusal`."""
+    own, owed_ = bug_rows(groups), owed_bugs(register, groups)
+    rows = own if rows is None else rows
+    owed_.update({k: None for k in own if k not in owed_})  # a recorded escape the register lacks counts too
+    tally, unread = collections.defaultdict(collections.Counter), []
+    for key, dim in owed_.items():
+        group, row = rows.get(key, (None, {}))
+        state, cause = _cause_of(key, group, row, names)
+        kind = state if state == "unread" else state + " " + (cause if cause in roster_lib.CAUSES else "injected")
+        for d in ("all", bug_dim(key, row) if row else dim or "no-dimension"):
+            tally[d]["bugs"] += 1
+            tally[d][kind] += 1
+        if state == "unread":
+            unread.append(key)
+
+    def line(d):
+        c = tally[d]
+        return (f"injected {c['confirmed injected'] + c['proposed injected']} of {c['bugs']} "
+                f"(confirmed {c['confirmed injected']}, proposed-unconfirmed {c['proposed injected']}; "
+                f"original {c['confirmed original'] + c['proposed original']}, "
+                f"external {c['confirmed external'] + c['proposed external']}, unread {c['unread']})")
+    unclassed = sum(1 for r in register if r.get("verdict") in BUG_VERDICTS and not r.get("stop_rule_class"))
+    out = [f"bugs {len(owed_)} with or owing a cause; {unclassed} verified register rows carry no class "
+           "and are not counted as bugs", "bugs " + line("all")]
+    out += [f"bugs {d} {line(d)}" for d in sorted(tally, key=lambda x: (len(x), x)) if d != "all"]
+    return out + [f"bugs unread: {', '.join(sorted(unread)) or 'none'}"]
+
+
+def _history(repo: str, tip: str) -> tuple:
+    """(main's first-parent chain at `tip`, oldest first; commit -> index of the
+    first chain commit that holds it): one walk, each commit visited once."""
+    chain = roster_lib._git(repo, "rev-list", "--first-parent", "--reverse", tip).stdout.split()
+    parents = {ln.split()[0]: ln.split()[1:] for ln in
+               roster_lib._git(repo, "rev-list", "--parents", tip).stdout.splitlines()}
+    held = {}
+    for i, c in enumerate(chain):
+        stack = [c]
+        while stack:
+            x = stack.pop()
+            if x not in held:
+                held[x] = i
+                stack.extend(parents.get(x, ()))
+    return chain, held
+
+
+def _pr_of(subject: str) -> "str | None":
+    m = topic_grammar.MERGE_SUBJECT.match(subject) or re.search(r"\(#(\d+)\)$", subject)
+    return f"#{m.group(1)}" if m else None
+
+
+def generated(repo: str, paths) -> set:
+    """The paths a tool writes, which carry no cause of their own: a copy under policy_lint.mjs's
+    GENERATED_PREFIX, and a ledger .gitattributes gives to the ledgermerge driver."""
+    lint = (roster_lib._ROOT / "tools/policy/policy_lint.mjs").read_text()
+    prefixes = tuple(json.loads(re.search(r"^const GENERATED_PREFIX = (\[.*?\])", lint, re.M | re.S).group(1).replace("'", '"')))
+    paths = sorted(paths)
+    attrs = roster_lib._git(repo, "check-attr", "merge", "--", *paths).stdout.splitlines() if paths else []
+    return ({p for p in paths if p.startswith(prefixes)}
+            | {ln.rsplit(": merge: ", 1)[0] for ln in attrs if ln.endswith(": merge: ledgermerge")})
+
+
+def _holds(files, path: str) -> bool:
+    """Whether a roster `files` list (paths, and directories ending in `/`) holds `path`."""
+    return any(path == f or (f.endswith("/") and path.startswith(f)) for f in files)
+
+
+def _spans(diff: str) -> list:
+    """(old path, first line, count) of each hunk that removes or replaces lines; a removed
+    line that itself reads `--- a/...` sits in a hunk, not in a file header."""
+    out, path, header = [], None, False
+    for ln in diff.splitlines():
+        if ln.startswith("diff --git "):
+            path, header = None, True
+        elif header and ln.startswith("--- "):
+            path = ln[6:] if ln.startswith("--- a/") else None
+        elif m := _HUNK.match(ln):
+            header = False
+            if path and m.group(2) != "0":
+                out.append((path, int(m.group(1)), int(m.group(2) or 1)))
+    return out
+
+
+def propose_cause(repo: str, base: str, head: str, files, others=(), bugs: int = 1) -> dict:
+    """The cause the fix's own changed lines suggest, or {cause: None, why}: blame at the merge
+    base each line the fix removed or replaced in `files`, the bug's own (generated copies out),
+    to its introducing pull request; a strict majority proposes. Whitespace alone is no change.
+
+    Nothing is proposed where the lines cannot be told apart: `bugs` is what the group fixed, and
+    `others` the files of the groups that landed in the same merge. A shallow clone is refused:
+    blame stops at its edge and names the wrong pull request."""
+    def none(why, **kw):
+        return {"cause": None, "candidates": [], "lines": 0, "why": why, **kw}
+    if roster_lib._git(repo, "rev-parse", "--is-shallow-repository").stdout.strip() != "false":
+        return none("REFUSED: a shallow clone, or no repository; git fetch --unshallow origin first", refused=True)
+    if bugs != 1:
+        return none(f"the group fixed {bugs} findings and issues; their lines cannot be told apart")
+    mb = roster_lib._git(repo, "merge-base", base, head).stdout.strip()
+    diff = roster_lib._git(repo, "-c", "core.quotePath=false", "diff", "-w", "-U0", "--no-renames", "--no-color",
+                           "--no-ext-diff", "--src-prefix=a/", "--dst-prefix=b/", mb, head, "--")
+    if not mb or diff.returncode:
+        return none("the fix's diff is unreadable")
+    spans = [x for x in _spans(diff.stdout) if _holds(files, x[0])]
+    made = generated(repo, {p for p, _, _ in spans})
+    spans = [x for x in spans if x[0] not in made]
+    if shared := sorted({p for p, _, _ in spans if _holds(others, p)}):
+        return none(f"another group of the same merge owns {', '.join(shared)}; the lines cannot be told apart")
+    shas, ranges = collections.Counter(), collections.defaultdict(list)
+    for path, start, n in spans:
+        ranges[path] += ["-L", f"{start},+{n}"]
+    for path, lines in ranges.items():  # one walk per file, however many hunks
+        b = roster_lib._git(repo, "blame", "-w", "--porcelain", *lines, mb, "--", path)
+        shas.update(ln.split()[0] for ln in b.stdout.splitlines() if re.match(r"[0-9a-f]{40} \d+ \d+", ln))
+    if not shas:
+        return none("the fix removes or replaces no line of its own files")
+    chain, held = _history(repo, mb)
+    subjects = dict(ln.split("\t", 1) for ln in roster_lib._git(
+        repo, "log", "--first-parent", "--format=%H%x09%s", mb).stdout.splitlines())
+    first_pr = next((i for i, c in enumerate(chain) if _pr_of(subjects.get(c, ""))), len(chain))
+    by = collections.Counter()
+    for sha, n in shas.items():
+        i = held[sha]  # before the first pull request is the original code; a later unnamed commit is unread
+        by[_pr_of(subjects.get(chain[i], "")) or ("original" if i < first_pr else None)] += n
+    out = {"cause": None, "candidates": sorted(c for c in by if c), "lines": sum(by.values())}
+    top, n = by.most_common(1)[0]
+    if top and 2 * n > out["lines"]:
+        return {**out, "cause": top}
+    return {**out, "why": "no one pull request holds most of the lines"}
+
+
+def items(g: dict, issue_of: dict) -> set:
+    """What a group fixed: its findings and issues, a finding and the issue it was filed as once."""
+    return ({f"#{i}" for f in ("issues", "fixes") for i in g.get(f) or []}
+            | {f"#{issue_of[k]}" if issue_of.get(k) else k for k in g.get("findings") or []})
+
+
+def landing(g: dict, merges: dict) -> "str | None":
+    """The merge on main a merged group landed in (`merges`: commit -> pull request, main's first
+    parents): its recorded commit, else its pull request's; None while it has not landed."""
+    r = g.get("resume") or {}
+    if r.get("stage") not in MERGED:
+        return None
+    if r.get("commit") in merges:
+        return r["commit"]
+    return next((c for c, pr in merges.items() if r.get("pr") and pr == f"#{r['pr']}"), None)
+
+
+def group_cause(repo: str, groups: list, name: str, register: list, base: str, head: str, landed=()) -> dict:
+    """`propose_cause` for a roster group's fix; `landed` names the groups of the same merge."""
+    by = {g["group"]: g for g in groups}
+    n = len(items(by[name], {r["id"]: r.get("issue") for r in register})) or 1  # a row's own key is its one bug
+    return propose_cause(repo, base, head, by[name].get("files") or [],
+                         [f for o in landed if o != name for f in by[o].get("files") or []], n)
+
+
+def backfill(repo: str, tip: str, groups: list, register: list, seed: dict) -> dict:
+    """{group: {key: row}} for every owed bug a group of this round holds, and every row of `seed`
+    (its proposals dropped and read again): the data `roster_edit.py set-bugs` writes. A finding
+    two groups hold gets one row, where it already has one, else in the later group."""
+    dims = {k: d for k, d in owed_bugs(register, groups).items() if d}
+    merges = {c: pr for c, s in (ln.split("\t", 1) for ln in roster_lib._git(
+        repo, "log", "--first-parent", "--format=%H%x09%s", tip).stdout.splitlines()) if (pr := _pr_of(s))}
+    at = {g["group"]: landing(g, merges) for g in groups}
+    home = {k: g["group"] for g in groups for k in g.get("findings") or []}
+    home.update({k: name for name, rows in [(g["group"], g.get("bugs") or {}) for g in groups] + list(seed.items()) for k in rows})
+    out = {}
+    for g in groups:
+        name = g["group"]
+        rows = {k: {f: v for f, v in row.items() if f != "proposed"}
+                for k, row in {**(g.get("bugs") or {}), **seed.get(name, {})}.items()}
+        rows.update({k: {"found_by": dims[k], "owned_by": dims[k]} for k in g.get("findings") or []
+                     if k in dims and k not in rows and home[k] == name})
+        if rows and at[name]:
+            got = group_cause(repo, groups, name, register, f"{at[name]}^1", at[name],
+                              [o for o in at if at[o] == at[name]])
+            if got["cause"] and len(rows) == 1:
+                for row in rows.values():
+                    row["proposed"] = {k: got[k] for k in ("cause", "candidates", "lines")}
+        if rows:
+            out[name] = rows
+    return out
 
 
 # ------------------------------------------------------------------ gate reds
@@ -460,6 +724,11 @@ def git_subject(repo: str):
     return subject
 
 
+def _print_cause(got: dict) -> int:
+    print(json.dumps(got))
+    return 2 if got.get("refused") else 0
+
+
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--repo", default=".")
@@ -470,11 +739,24 @@ def main(argv: list[str]) -> int:
                     help="with --require-recorded, check only round N's roster (names span all loaded rosters)")
     ap.add_argument("--require-recorded", action="store_true",
                     help="exit 2 refusing while any owing group is unrecorded (or no roster is loaded)")
+    ap.add_argument("--register", help="the round's REGISTER file (default: read at --register-ref)")
+    ap.add_argument("--register-ref", help="ref holding dev/audit/rounds/round<N>/plan/REGISTER-r<N>.json")
+    ap.add_argument("--propose-cause", nargs=2, metavar=("BASE", "HEAD"),
+                    help="print the cause the fix BASE...HEAD suggests, for its reviewer to confirm")
+    ap.add_argument("--files", help="with --propose-cause: the one bug's own files, comma-separated")
+    ap.add_argument("--group", help="with --propose-cause: the roster group whose files and bug count to read instead")
+    ap.add_argument("--backfill", type=int, metavar="N", help="print round N's bug rows, proposals read at --tip")
+    ap.add_argument("--seed", help="with --backfill: a {group: {key: row}} file whose rows are kept, proposals re-read")
+    ap.add_argument("--tip", default=roster_lib.MAIN_REF, help="with --backfill: main (default: %(default)s)")
     ap.add_argument("--self-test", action="store_true")
     ap.add_argument("--no-mutants", action="store_true", help=argparse.SUPPRESS)  # a mutant copy runs the checks alone
     a = ap.parse_args(argv)
     if a.self_test:
         return self_test(not a.no_mutants)
+    if a.propose_cause and bool(a.files) == bool(a.group):
+        ap.error("--propose-cause needs --files or --group: a cause is read from the bug's own lines")
+    if a.propose_cause and a.files:
+        return _print_cause(propose_cause(a.repo, *a.propose_cause, files=a.files.split(",")))
     if a.round is not None and not a.require_recorded:
         ap.error("--round requires --require-recorded")
     if a.round is not None and a.round < 1:
@@ -482,9 +764,42 @@ def main(argv: list[str]) -> int:
     if a.dir:
         rosters, when = load_dir(Path(a.dir)), None
     else:
-        rosters, when = load_ref(a.repo, roster_lib.reader_ref(a.repo, a.roster_ref))
-    lines = report(rosters, when) + red_lines(Path(a.runs) if a.runs else None, git_subject(a.repo))
-    if a.require_recorded and (refusals := close_refusal(rosters, a.round)):
+        ref = roster_lib.reader_ref(a.repo, a.roster_ref)
+        rosters, when = load_ref(a.repo, ref, weeks=not a.propose_cause and a.backfill is None)
+    registers = {}
+    for n, _, _ in rosters:
+        if n < BUG_ROUND:
+            continue
+        if a.register:
+            registers[n] = json.loads(Path(a.register).read_text())["verdicts"]
+        elif not a.dir:
+            refs = [a.register_ref] if a.register_ref else [ref, "origin/main", f"origin/plan/r{n}"]
+            if (got := load_register(a.repo, n, refs)) is not None:
+                registers[n] = got
+    own = {n: list(roster_lib.groups_of(ro).values()) for n, _, ro in rosters}
+    every = {g["group"]: g for gs in own.values() for g in gs}
+    if a.propose_cause:
+        n = max((n for n, gs in own.items() if any(g["group"] == a.group for g in gs)), default=None)
+        if n not in registers:
+            ap.error(f"--group {a.group}: no loaded roster holds it with its round's register")
+        head = roster_lib._git(a.repo, "rev-parse", "--verify", f"{a.propose_cause[1]}^{{commit}}").stdout.strip()
+        merges = {head: _pr_of(git_subject(a.repo)(head) or "")} if head else {}
+        pr = (every[a.group].get("resume") or {}).get("pr")
+        landed = [g["group"] for g in own[n]
+                  if (head and landing(g, merges) == head) or (pr and (g.get("resume") or {}).get("pr") == pr)]
+        return _print_cause(group_cause(a.repo, own[n], a.group, registers[n], *a.propose_cause, landed))
+    if a.backfill is not None:
+        if a.backfill not in registers:
+            ap.error(f"--backfill {a.backfill}: no roster and register of that round")
+        if (shallow := propose_cause(a.repo, a.tip, a.tip, [])).get("refused"):
+            return _print_cause(shallow)
+        seed = json.loads(Path(a.seed).read_text()) if a.seed else {}
+        print(json.dumps(backfill(a.repo, a.tip, own[a.backfill], registers[a.backfill], seed), indent=1, sort_keys=True))
+        return 0
+    bug_report = [ln for n in sorted(registers) for ln in [f"round {n} bug causes"]
+                  + injected_lines(registers[n], own[n], set(every), bug_rows(list(every.values())))]
+    lines = report(rosters, when) + bug_report + red_lines(Path(a.runs) if a.runs else None, git_subject(a.repo))
+    if a.require_recorded and (refusals := close_refusal(rosters, a.round, registers=registers)):
         print("\n".join(lines + refusals))
         return 2
     print("\n".join(lines))
@@ -852,11 +1167,53 @@ MUTANTS = {
     "close_refusal cross-round names": ('names = {g["group"] for _, _, ro in rosters for g in roster_lib.groups_of(ro).values()}',
                                         'names = {g["group"] for _, _, ro in targets for g in roster_lib.groups_of(ro).values()}',
                                         "close_refusal: --round filters target rosters while resolving cross-round cause names"),
-    "main require_recorded exit": ("if a.require_recorded and (refusals := close_refusal(rosters, a.round)):",
+    "main require_recorded exit": ("if a.require_recorded and (refusals := close_refusal(rosters, a.round, registers=registers)):",
                                    "if False:",
                                    "CLI --require-recorded: empty dir, unrecorded round, and missing round exit 2"),
     "main round requires flag": ("if a.round is not None and not a.require_recorded:", "if False:",
                                  "CLI --round without --require-recorded is refused"),
+    "bugs: escapes of the target round": ("bug_refusal(register, own, names, root, rows)",
+                                          "bug_refusal(register, [g for _, _, r in rosters for g in "
+                                          "roster_lib.groups_of(r).values()], names, root, rows)",
+                                          "bugs: a close owes the target round's escapes"),
+    "bugs: rows of every round": ("bug_refusal(register, own, names, root, rows)", "bug_refusal(register, own, names, root)",
+                                  "bugs: a row kept on another round's group"),
+    "bugs: weakened owes": ('BUG_VERDICTS = ("verified", "weakened")', 'BUG_VERDICTS = ("verified",)',
+                            "NULL: a deleted weakened row reddens"),
+    "bugs: escape issues owe": ('if is_escape(g) and not g.get("findings"):', "if False:",
+                                "bugs: a close owes the target round's escapes"),
+    "propose: shallow refused": ('"--is-shallow-repository").stdout.strip() != "false":', '"--is-shallow-repository").stdout.strip() == "x":',
+                                 "propose: a shallow clone is refused"),
+    "propose: several bugs": ("if bugs != 1:", "if False:", "propose: a group of several bugs"),
+    "propose: own files": ("if _holds(files, x[0])]", "]", "propose: only the bug's own files are read"),
+    "propose: a directory of files": ('(f.endswith("/") and path.startswith(f))', "False", "propose: a files entry ending in / holds"),
+    "propose: generated copies": ("if x[0] not in made]", "]", "propose: a generated copy and a merged ledger"),
+    "propose: generated ledger": ('if ln.endswith(": merge: ledgermerge")', "if False", "propose: a generated copy and a merged ledger"),
+    "propose: a shared file": ("if _holds(others, p)}):", "if False}):", "propose: a file another group of the merge owns"),
+    "propose: whitespace in the diff": ('"diff", "-w",', '"diff",', "propose: a re-indented line"),
+    "propose: whitespace in the blame": ('"blame", "-w",', '"blame",', "propose: a re-indented line"),
+    "propose: a header in a hunk": ('elif header and ln.startswith("--- "):', 'elif ln.startswith("--- "):',
+                                    "propose: a removed line that reads as a file header"),
+    "propose: a strict majority": ('2 * n > out["lines"]', '2 * n >= out["lines"]', "propose: the replaced line's merge"),
+    "propose: unnamed later commit": ('("original" if i < first_pr else None)', '"original"', "propose: a later commit that names no"),
+    "propose: an issue and its finding": ('f"#{issue_of[k]}" if issue_of.get(k) else k for', "k for",
+                                          "backfill: one bug alone in its file"),
+    "backfill: shared landing": ("[o for o in at if at[o] == at[name]]", "[]", "backfill: groups of one merge"),
+    "backfill: a merged stage": ('if r.get("stage") not in MERGED:', "if False:", "backfill: a group not merged"),
+    "backfill: the recorded commit": ('if r.get("commit") in merges:', "if False:", "backfill: one bug alone in its file"),
+    "backfill: an old proposal": ('for f, v in row.items() if f != "proposed"}', "for f, v in row.items()}",
+                                  "backfill: a seeded row keeps"),
+    "backfill: one home": (" and home[k] == name})", "})", "backfill: a finding two groups hold"),
+    "backfill: one row": ('if got["cause"] and len(rows) == 1:', 'if got["cause"]:', "backfill: two rows"),
+    "main: files or group": ("if a.propose_cause and bool(a.files) == bool(a.group):", "if False:",
+                             "CLI --propose-cause: refused without the bug's own files"),
+    "main: shared landing": ('if (head and landing(g, merges) == head) or (pr and (g.get("resume") or {}).get("pr") == pr)]',
+                             'if pr and (g.get("resume") or {}).get("pr") == pr]',
+                             "CLI --propose-cause --group: a batch merge sibling with a different or null resume.pr refuses"),
+    "main: non-pr merge landing": ('merges = {head: _pr_of(git_subject(a.repo)(head) or "")} if head else {}',
+                                   'merges = {head: p} if head and (p := _pr_of(git_subject(a.repo)(head) or "")) else {}',
+                                   "CLI --propose-cause --group: a non-PR batch merge sibling refuses"),
+    "main: shallow exit": ('return 2 if got.get("refused") else 0', "return 0", "propose: a shallow clone is refused"),
     "main round positive": ("if a.round is not None and a.round < 1:", "if False:",
                             "CLI --round < 1 is refused"),
 }
@@ -870,18 +1227,25 @@ def _mutants(check) -> None:
     here = Path(__file__).resolve()
     head, tail = here.read_text().split("\nMUTANTS = {", 1)  # the code above the table, and the rest
     dirs = [str(here.parent), str(here.parents[2] / "ci"), str(here.parents[3] / "tests")]
-    for name, (old, new, case) in MUTANTS.items():
+
+    def run(row):
+        old, new, _ = row
         if head.count(old) != 1:
-            check(f"mutant {name}: its needle occurs once above the table", False)
-            continue
+            return None
         with tempfile.TemporaryDirectory() as td:
             copy = Path(td, "tools", "audit", "seat", here.name)
             copy.parent.mkdir(parents=True)
             copy.write_text(head.replace(old, new) + "\nMUTANTS = {" + tail)
-            p = subprocess.run([sys.executable, "-I", "-c", _MUTANT_RUN, str(copy), *dirs],
-                               capture_output=True, text=True, timeout=120)
-        check(f"mutant killed: {name} (by '{case}')",
-              p.returncode != 0 and any(ln.startswith("FAIL") and case in ln for ln in p.stdout.splitlines()))
+            return subprocess.run([sys.executable, "-I", "-c", _MUTANT_RUN, str(copy), *dirs],
+                                  capture_output=True, text=True, timeout=120)
+
+    with concurrent.futures.ThreadPoolExecutor(min(4, os.cpu_count() or 1)) as pool:
+        for (name, (_, _, case)), p in zip(MUTANTS.items(), pool.map(run, MUTANTS.values())):
+            if p is None:
+                check(f"mutant {name}: its needle occurs once above the table", False)
+                continue
+            check(f"mutant killed: {name} (by '{case}')",
+                  p.returncode != 0 and any(ln.startswith("FAIL") and case in ln for ln in p.stdout.splitlines()))
 
 
 def self_test(mutants: bool = True) -> int:
@@ -993,10 +1357,215 @@ def self_test(mutants: bool = True) -> int:
               report(load_dir(rdir), None)[-1].startswith("weeks unread"))
         _self_test_reds(check, Path(tmp), repo)
         _self_test_close(check, Path(tmp))
+        _self_test_bugs(check, Path(tmp))
     if mutants:
         _mutants(check)
     print(f"loop_ledger self-test: {len(fails)} failed")
     return 1 if fails else 0
+
+
+def _self_test_bugs(check, tmp: Path) -> None:
+    """Per-bug causes: a planted wrong cause is refused, a deleted row reddens, blame proposes."""
+    ok = {"found_by": "D7", "owned_by": "D7", "proposed": {"cause": "#5", "candidates": ["#5"]},
+          "caused_by": {"cause": "#5", "confirmed_by": "reviewer:verdict/9@abcdef1"}}
+    register = [{"id": "D7-a", "verdict": "verified", "stop_rule_class": "bug", "dimension": "D7"},
+                {"id": "D1-b", "verdict": "weakened", "stop_rule_class": "bug", "dimension": "D1"},
+                {"id": "D1-h", "verdict": "verified", "stop_rule_class": "hygiene", "dimension": "D1"},
+                {"id": "D1-u", "verdict": "verified", "stop_rule_class": None, "dimension": "D1"}]
+    g = {"group": "R12-A", "bugs": {"D7-a": ok, "D1-b": {**ok, "found_by": "D1", "owned_by": "D1"}}}
+    ro = [(12, "r12.json", {"groups": [g]})]
+    check("bugs: every verified or weakened bug recorded passes; hygiene and unclassed rows owe nothing",
+          close_refusal(ro, registers={12: register}) == [])
+
+    def gap(row):
+        rows = {**g["bugs"], "D7-a": row} if row is not None else {"D1-b": g["bugs"]["D1-b"]}
+        return close_refusal([(12, "r12.json", {"groups": [{**g, "bugs": rows}]})], registers={12: register})
+
+    check("NULL: a deleted bug row reddens, naming it", len(gap(None)) == 1 and "bug D7-a has no cause row" in gap(None)[0])
+    wrong = {**ok, "caused_by": {"cause": "#99999", "confirmed_by": "reviewer:verdict/9@abcdef1"}}
+    check("NULL: a planted cause blame did not propose is refused without a note",
+          len(gap(wrong)) == 1 and "needs a note" in gap(wrong)[0]
+          and gap({**wrong, "caused_by": {**wrong["caused_by"], "note": "the revert of #5"}}) == [])
+    check("bugs: a cause confirmed by the fixer, or not confirmed, or an rca that names no file, is refused",
+          all(len(gap(r)) == 1 for r in (
+              {**ok, "caused_by": {"cause": "#5", "confirmed_by": "fixer:x@abcdef1"}},
+              {k: v for k, v in ok.items() if k != "caused_by"},
+              {**ok, "caused_by": {"cause": "#5", "confirmed_by": "rca:no-such-record"}})))
+    check("bugs: a round at BUG_ROUND with no register refuses; an earlier round owes none",
+          "no verdict register" in close_refusal(ro)[0]
+          and close_refusal([(11, "r11.json", {"groups": [{"group": "R11-P"}]})]) == [])
+    half = {"D7-a": {**ok, "caused_by": None}}
+    half["D7-a"].pop("caused_by")
+    lines = injected_lines(register, [{"group": "R12-A", "bugs": half}], {"R12-A"})
+    check("injected: a blame-only cause counts apart from a confirmed one, and the unread are listed",
+          "bugs injected 1 of 2 (confirmed 0, proposed-unconfirmed 1; original 0, external 0, unread 1)" in lines
+          and lines[-1] == "bugs unread: D1-b" and "1 verified register rows carry no class" in lines[0])
+
+    later = {"group": "R12-A2", "bugs": {"D7-a": ok}}
+    split = [(12, "r12.json", {"groups": [{**g, "bugs": {"D1-b": g["bugs"]["D1-b"]}}]}), (13, "r13.json", {"groups": [later]})]
+    check("bugs: a row kept on another round's group still records the bug",
+          close_refusal(split, 12, registers={12: register}) == [])
+    weak = {**g, "bugs": {"D7-a": ok}}
+    check("NULL: a deleted weakened row reddens, naming it",
+          "bug D1-b has no cause row" in "".join(close_refusal([(12, "r12.json", {"groups": [weak]})], registers={12: register})))
+    esc = {"source": "outside", "found_by": "outside", "owned_by": "none", "caused_by": {"cause": "original"}}
+    two = [(11, "r11.json", {"groups": [{**esc, "group": "R11-ESC", "issues": [3117]}]}),
+           (12, "r12.json", {"groups": [g, {**esc, "group": "R12-ESC", "issues": [4000]}]})]
+    got = [ln for ln in close_refusal(two, 12, registers={12: register}) if "REFUSED bug" in ln]
+    check("bugs: a close owes the target round's escapes, and no earlier round's",
+          len(got) == 1 and "bug #4000 has no cause row" in got[0])
+    _self_test_propose(check, tmp / "blame")
+
+
+def _self_test_propose(check, repo: Path) -> None:
+    """The rules that decide a proposal, each on a repository where dropping it proposes something else."""
+    repo.mkdir()
+    from throwaway_git import throwaway_git_environ, throwaway_git_init
+    X, Y, MD, COPY, LEDGER = "tools/x.py", "docs/y.md", "dev/governance/rules/r.md", ".cursor/rules/r.mdc", "tests/ledger.json"
+    now = {}
+
+    def git(*args):
+        return subprocess.run(["git", "-C", str(repo), *args], check=True, capture_output=True, text=True).stdout.strip()
+
+    def commit(message, **_files):
+        for p, text in _files.items():
+            (repo / p).parent.mkdir(parents=True, exist_ok=True)
+            (repo / p).write_text(text)
+        git("add", "-A")
+        git("commit", "-q", "-m", message)
+
+    def branch(name, files, n=None):
+        git("checkout", "-q", "-b", name, "main")
+        commit(name, **files)
+        if n:
+            git("checkout", "-q", "main")
+            git("merge", "-q", "--no-ff", "-m", f"Merge pull request #{n} from o/{name}", name)
+            now[name] = git("rev-parse", "HEAD")
+
+    def read(head, *files, **kw):
+        return propose_cause(str(repo), "main", head, files, **kw)
+
+    with throwaway_git_environ():
+        throwaway_git_init(repo, "-q", "-b", "main")
+        commit("root", **{X: "a\nb\nc\nd\n", Y: "p\nq\n", ".gitattributes": f"{LEDGER} merge=ledgermerge\n"})
+        branch("one", {X: "a\nB1\nc\nd\n", COPY: "k1\nk2\nk3\n", LEDGER: "1\n2\n3\n"}, 1)
+        branch("two", {X: "a\nB1\nC2\nd\n", Y: "P2\nQ2\n", MD: "m\n"}, 2)
+        git("checkout", "-q", "main")
+        commit("no pull request named", **{X: "a\nB1\nC2\nD3\n"})
+        branch("indent", {X: "a\n    B1\nC2\nD3\n-- a/docs/y.md\nz4\nz5\n"}, 4)
+        base = "a\n    B1\nC2\nD3\n-- a/docs/y.md\nz4\nz5\n"
+        for name, files in {
+                "fix": {X: base.replace("C2", "fixed")}, "old": {X: base.replace("a\n", "A\n", 1)},
+                "both": {X: base.replace("    B1\nC2", "x\ny")}, "add": {X: base + "more\n"},
+                "late": {X: base.replace("D3", "e")}, "reindent": {X: base.replace("C2", "  C2")},
+                "indented": {X: base.replace("    B1", "x")},
+                "wide": {X: base.replace("C2", "fixed"), LEDGER: "7\n8\n9\n", COPY: "x\ny\nz\n"},
+                "strange": {X: base.replace("-- a/docs/y.md\n", "").replace("z5", "f")},
+                "docs": {X: base.replace("    B1", "x"), Y: "P\nQ\n"}}.items():
+            branch(name, files)
+        check("propose: the replaced line's merge; the original code; no majority and an additions-only fix read none",
+              read("fix", X)["cause"] == "#2" and read("old", X)["cause"] == "original"
+              and read("both", X)["cause"] is None and read("both", X)["candidates"] == ["#1", "#2"]
+              and read("add", X)["cause"] is None and read("add", X)["lines"] == 0)
+        check("propose: a later commit that names no pull request is unread, never original",
+              read("late", X)["cause"] is None and read("late", X)["lines"] == 1)
+        check("propose: a re-indented line is no changed line, and blame reads past a re-indent",
+              read("reindent", X)["lines"] == 0 and read("indented", X)["cause"] == "#1")
+        check("propose: a removed line that reads as a file header stays in its own file",
+              [p for p, _, _ in _spans(git("diff", "-U0", "main", "strange", "--"))] == [X, X])
+        check("propose: only the bug's own files are read, a doc as much as code",
+              read("docs", X)["cause"] == "#1" and read("docs", Y)["cause"] == "#2" and read("docs", MD)["lines"] == 0)
+        check("propose: a files entry ending in / holds the files under it, any other only itself",
+              read("docs", "docs/")["cause"] == "#2" and read("docs", "docs")["lines"] == 0)
+        check("propose: a generated copy and a merged ledger are left out",
+              read("wide", X, COPY)["cause"] == "#2" and read("wide", X, LEDGER)["cause"] == "#2")
+        check("propose: a file another group of the merge owns proposes nothing; an untouched one does not matter",
+              "cannot be told apart" in read("docs", X, Y, others=[Y]).get("why", "")
+              and read("fix", X, Y, others=[Y])["cause"] == "#2")
+        check("propose: a group of several bugs proposes nothing", "2 findings" in read("fix", X, bugs=2).get("why", ""))
+
+        shallow = repo.parent / "shallow"
+        subprocess.run(["git", "clone", "-q", "--depth", "2", f"file://{repo}", str(shallow)], check=True, capture_output=True)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = main(["--repo", str(shallow), "--propose-cause", "HEAD^1", "HEAD", "--files", X])
+        check("propose: a shallow clone is refused, exit 2, with no cause",
+              code == 2 and json.loads(out.getvalue())["cause"] is None and "shallow" in out.getvalue())
+        with contextlib.redirect_stderr(io.StringIO()):
+            codes = []
+            for extra in ([], ["--files", X, "--group", "G"]):
+                try:
+                    codes.append(main(["--repo", str(repo), "--propose-cause", "main", "fix", *extra]))
+                except SystemExit as e:
+                    codes.append(e.code)
+        check("CLI --propose-cause: refused without the bug's own files, and with both", codes == [2, 2])
+
+        # the backfill: `fix` lands alone as #5; `docs` lands two groups as #6
+        branch("alone", {X: base.replace("C2", "fixed")}, 5)
+        branch("batch", {X: base.replace("C2", "fixed").replace("    B1", "x"), Y: "P\nQ\n"}, 6)
+
+        def grp(name, files, findings, land, **kw):
+            return {"group": name, "files": files, "findings": findings,
+                    "resume": {"stage": "done", "commit": now[land], "pr": None}, **kw}
+        reg = [{"id": f"D7-{k}", "verdict": "verified", "stop_rule_class": "bug", "dimension": "D7", "issue": i}
+               for k, i in (("a", 41), ("b", None), ("c", None), ("d", None), ("e", None), ("f", None))]
+        solo = grp("R12-S", [X], ["D7-a"], "alone", issues=[41])
+        pair = [grp("R12-P", [X], ["D7-b"], "batch"), grp("R12-Q", [X, Y], ["D7-c"], "batch")]
+        row = {"found_by": "D7", "owned_by": "D7"}
+
+        def fill(groups, seed=None):
+            return backfill(str(repo), "main", groups, reg, seed or {})
+        got = fill([solo])
+        check("backfill: one bug alone in its file, its issue counted once, is proposed at the recorded commit",
+              got == {"R12-S": {"D7-a": {**row, "proposed": {"cause": "#2", "candidates": ["#2"], "lines": 1}}}})
+        check("backfill: the pull request's merge answers for a commit main lacks",
+              fill([{**solo, "resume": {"stage": "done", "commit": "0" * 40, "pr": 5}}]) == got)
+        check("backfill: groups of one merge that share a file get rows and no proposal",
+              fill(pair) == {"R12-P": {"D7-b": row}, "R12-Q": {"D7-c": row}})
+        check("backfill: a group not merged gets a row and no proposal",
+              fill([{**solo, "resume": {**solo["resume"], "stage": "handoff"}}]) == {"R12-S": {"D7-a": row}})
+        twice = [{**solo, "issues": []}, {**solo, "group": "R12-T", "resume": {}}]
+        check("backfill: a finding two groups hold gets one row, the later group's unless another has it",
+              fill(twice) == {"R12-T": {"D7-a": row}} and list(fill(twice, {"R12-S": {"D7-a": row}})) == ["R12-S"])
+        kept = {"found_by": "owner", "caused_by": {"cause": "original"}}
+        stale = {**kept, "proposed": {"cause": "#9", "candidates": ["#9"]}}
+        check("backfill: a seeded row keeps its fields and loses its old proposal",
+              fill([{**pair[0], "findings": []}, pair[1]], {"R12-P": {"#9": stale}})["R12-P"] == {"#9": kept})
+        check("backfill: two rows of one group get no proposal",
+              fill([{**solo, "bugs": {"#9": kept}}])["R12-S"] == {"#9": kept, "D7-a": row})
+
+        git("checkout", "-q", "-b", "batch-c", "main")
+        commit("batch-c", **{X: base.replace("C2", "fixed2").replace("    B1", "x2"), Y: "P2\nQ2\n"})
+        git("checkout", "-q", "main")
+        git("merge", "-q", "--no-ff", "-m", "Merge batch C into main", "batch-c")
+        now["batch-c"] = git("rev-parse", "HEAD")
+        rdir = repo.parent / "rosters"
+        rdir.mkdir()
+        regf = repo.parent / "reg.json"
+        regf.write_text(json.dumps({"verdicts": reg}))
+
+        def cli_group(groups, base_ref, head_ref, group_name):
+            (rdir / "wave-r12-groups.json").write_text(json.dumps({"groups": groups}))
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                rc = main(["--repo", str(repo), "--dir", str(rdir), "--register", str(regf),
+                           "--propose-cause", base_ref, head_ref, "--group", group_name])
+            return rc, json.loads(out.getvalue())
+
+        diff_pr = [{**pair[0], "resume": {"stage": "done", "commit": now["batch"], "pr": 601}},
+                   {**pair[1], "resume": {"stage": "done", "commit": now["batch"], "pr": 602}}]
+        null_pr = [diff_pr[0], {**pair[1], "resume": {"stage": "done", "commit": now["batch"], "pr": None}}]
+        non_pr = [grp("R12-P", [X], ["D7-b"], "batch-c"), grp("R12-Q", [X, Y], ["D7-c"], "batch-c")]
+        rc1, got1 = cli_group(diff_pr, f"{now['batch']}^1", now["batch"], "R12-P")
+        rc2, got2 = cli_group(null_pr, f"{now['batch']}^1", now["batch"], "R12-P")
+        rc3, got3 = cli_group(non_pr, f"{now['batch-c']}^1", now["batch-c"], "R12-P")
+        rc0, got0 = cli_group([solo, null_pr[1]], f"{now['alone']}^1", now["alone"], "R12-S")
+        check("CLI --propose-cause --group: a batch merge sibling with a different or null resume.pr refuses",
+              rc1 == 0 and got1["cause"] is None and "another group of the same merge owns" in got1.get("why", "")
+              and rc2 == 0 and got2["cause"] is None and "another group of the same merge owns" in got2.get("why", ""))
+        check("CLI --propose-cause --group: a non-PR batch merge sibling refuses, while a solo group proposes",
+              rc3 == 0 and got3["cause"] is None and "another group of the same merge owns" in got3.get("why", "")
+              and rc0 == 0 and got0["cause"] == "#2")
 
 
 def _self_test_close(check, tmp: Path) -> None:
@@ -1033,7 +1602,7 @@ def _self_test_close(check, tmp: Path) -> None:
     (d_mixed / "wave-r10-groups.json").write_text(json.dumps({"groups": bad}))
     d_plain = tmp / "close_plain"
     d_plain.mkdir()
-    (d_plain / "wave-r12-groups.json").write_text(json.dumps({"groups": [{"group": "R12-PLAIN"}]}))
+    (d_plain / "wave-r11-groups.json").write_text(json.dumps({"groups": [{"group": "R11-PLAIN"}]}))
 
     def run_cli(*args):
         buf = io.StringIO()
