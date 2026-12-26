@@ -345,17 +345,29 @@ def run_row(tree: Path, doc: dict, work: Path, stores: dict | None = None) -> di
     return out
 
 
+def _entry_config(doc: dict) -> dict | None:
+    """Merged ``data`` and ``options`` from ``doc['entry']``; None when malformed."""
+    entry = doc.get("entry")
+    if not isinstance(entry, dict):
+        return None
+    data, options = entry.get("data"), entry.get("options")
+    if not isinstance(data, dict) or (options is not None and not isinstance(options, dict)):
+        return None
+    return {**data, **(options if isinstance(options, dict) else {})}
+
+
 def proved_row(tree: Path, doc: dict, work: Path, keys: Iterable[str],
                stores: dict | None = None, *, unread: Iterable[str] = ()) -> dict:
     """One fixture replayed in ``tree``, refused when any stored key in ``keys``
     (outside ``unread``) was never read or solved with another value."""
+    cfg = _entry_config(doc)
+    if cfg is None:
+        return {"not_run": "settings not read: entry is missing or malformed"}
+    if not cfg:
+        return {"not_run": "settings not read: entry holds no stored settings"}
     out = run_row(tree, doc, work, stores)
     if "not_run" in out:
         return out
-    entry = doc.get("entry") or {}
-    cfg = {**(entry.get("data") or {}), **(entry.get("options") or {})}
-    if not cfg:
-        return {"not_run": "settings not read: entry holds no stored settings"}
     ignored = set(unread)
     problems = settings_proof_from(out, cfg, [k for k in keys if k not in ignored])
     if problems:
@@ -380,8 +392,9 @@ def bundle_row(tree: Path, bundle: dict, work: Path, *, unread: Iterable[str] = 
     if not bundle.get("replay"):
         return {"not_run": "the bundle holds no replay half"}
     doc = {**bundle["replay"], "measure": True}
-    entry = doc.get("entry") or {}
-    cfg = {**(entry.get("data") or {}), **(entry.get("options") or {})}
+    cfg = _entry_config(doc)
+    if cfg is None:
+        return {"not_run": "settings not read: entry is missing or malformed"}
     return proved_row(tree, doc, work, sorted(cfg), bundle.get("stores"), unread=unread)
 
 
