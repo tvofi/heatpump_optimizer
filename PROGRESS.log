@@ -16,3 +16,4 @@
 1798253244 CKPT run A at 2dffeb3f finished rc=1 (2 cycle_cost FAILs); partial result pushed to ciproxy/batchf2-2dffeb3f-replay; run B at origin/main running snapshot f29959aab439
 1798253248 HB waits for done-batchf2
 1798253522 HB waits for done-batchf2
+1798253538 HB alive
