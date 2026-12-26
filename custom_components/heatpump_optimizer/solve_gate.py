@@ -20,8 +20,9 @@ a refresh is asked for. The debug collection's finalize self-test is exempt:
 it runs once per finalize, never per cycle, and exists to answer.
 
 THE SLOW MACHINE. One measured rule: a machine is slow while a what-if of the
-last ``MEASURED_FOR_S`` took the whole interval. Else each runs whole, as often
-as ever. On a slow one a what-if is cut into its single solves, at most one per
+last ``MEASURED_FOR_S`` took the whole interval, or while ``TURN_SOLVES`` times
+the last main solve would, which paces it before a first what-if is cut. Else
+each runs whole, as often as ever. On a slow one a what-if is cut into its single solves, at most one per
 interval: a ``Turn`` pins the inputs at its start and keeps each finished solve,
 so its parts always speak of the same moment. A changed key (the prices' last
 day, the mode, the comfort asked for) starts it over. The turn is in memory: a
@@ -78,6 +79,9 @@ WORKER_STOPPING = f"{DOMAIN}_worker_stopping"
 
 #: How long a what-if's measured time counts: a day, whose prices and weather it was measured over.
 MEASURED_FOR_S = 24.0 * 3600.0
+
+#: The solves of a whole what-if: the ask and its steady pair.
+TURN_SOLVES = 3
 
 #: Fenced steps: what each runs and its log line if skipped.
 type Steps = tuple[tuple[Callable[[], Any], str], ...]
@@ -148,6 +152,9 @@ class SolveGate:
 
     #: A main solve is in flight.
     solving: bool = False
+    #: When the current main solve started, and the seconds the last one took.
+    solve_began: float = 0.0
+    plan_s: float = 0.0
     #: The mode the current main solve started in.
     entry_mode: str = ""
     #: A request landed during a solve or the refresh around it; one refresh follows, once that has published.
@@ -244,6 +251,7 @@ def begin_solve(gate: SolveGate, mode: str = "") -> bool:
     if absorb_request(gate, False):
         return False
     gate.solving = True
+    gate.solve_began = time.monotonic()
     gate.entry_mode = mode
     gate.background_taken = False
     gate.extras = ()
@@ -265,6 +273,7 @@ def worker_stopping(hass: Any) -> bool:
 def end_solve(gate: SolveGate, mode: str) -> None:
     """End the main solve; a request made during it is dropped where a fixed ``mode`` superseded it (D1-s1-02)."""
     gate.solving = False
+    gate.plan_s = time.monotonic() - gate.solve_began
     if mode_superseded(gate, mode):
         gate.trailing = False
 
@@ -304,7 +313,7 @@ async def what_if_time(gate: SolveGate, interval_min: float) -> AsyncIterator[Ca
     """
     began, gate.background_taken = time.monotonic(), False
     gate.limit_s = 60.0 * interval_min
-    gate.slow = any(_took_interval(gate, name) for name in gate.took)
+    gate.slow = TURN_SOLVES * gate.plan_s >= gate.limit_s or any(_took_interval(gate, name) for name in gate.took)
     try:
         async with asyncio.timeout(None) as gate.what_if:
             yield lambda: time.monotonic() - began if gate.background_taken else 0.0

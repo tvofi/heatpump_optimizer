@@ -3,13 +3,14 @@
 
 Metric: ``fit`` prints, per plant, the seconds of each what-if solve over the main
     solve's and whether the descent-free reference equals the solve's baseline cost;
-    ``day`` prints, for 24 simulated hours, the plans landed and the longest wait
-    between two, the what-if solves started and finished, and the refreshes per tile;
+    ``day`` prints, for ``--hours`` simulated hours, the plans landed and the longest wait
+    between two, the what-if solves started, finished and cut, the most started in one
+    interval, and the refreshes per tile;
     ``matrix`` prints, per install row of ``tests/generality_matrix.py``, a hash of the plan
     and one of the published payload, and whether each tile's paced figure is the whole solve's.
 Source: the real coordinator of ``--repo`` on ``tests/plants.py``'s injected series. In
     ``day`` a solve is one real result handed back after its simulated seconds.
-Run: PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r12_whatif_fit.py fit|day|matrix [--repo DIR] [--shard K/N] [--plan-min 9] [--fuse] [--dhw] [--wood]
+Run: PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r12_whatif_fit.py fit|day|matrix [--repo DIR] [--shard K/N] [--plan-min 9] [--hours 24] [--interval-min 15] [--fuse] [--dhw] [--wood]
 Expect: ``fit`` every ``same=True``; ``day`` every tile
     refreshed and no wait above plan + interval at a head with the paced what-if, and at v11.1.1 no cooler tile;
     ``matrix`` equal hashes at both ends and every ``paced=same``.
@@ -38,6 +39,8 @@ args = argparse.ArgumentParser()
 args.add_argument("arm", choices=("fit", "day", "matrix"))
 args.add_argument("--repo", default=str(Path(__file__).resolve().parents[3]))
 args.add_argument("--plan-min", type=float, default=9.0)
+args.add_argument("--hours", type=float, default=24.0)
+args.add_argument("--interval-min", type=int, default=15)
 args.add_argument("--solve-ratio", type=float, default=11.0 / 9.0, help="one what-if solve over the plan's")
 args.add_argument("--cooler-ratio", type=float, default=33.0 / 9.0, help="the degree-cooler solve over the plan's")
 args.add_argument("--shard", default="1/1")
@@ -137,7 +140,7 @@ def prices(now):
 def day() -> None:
     dt_util.freeze(NOW)
     extra = {**(FUSE if OPT.fuse else {}), **(DHW if OPT.dhw else {}), **(WOOD if OPT.wood else {})}
-    coord = make("day", {**TILES, **extra})[2]
+    coord = make("day", {**TILES, "optimization_interval": OPT.interval_min, **extra})[2]
     real, kept, seen, plans, gate = cm.optimize_in_process, {}, Counter(), [], solve_gate.gate_for(coord)
     plan_s = 60.0 * OPT.plan_min
 
@@ -181,9 +184,13 @@ def day() -> None:
     loop = SimulatedLoop()
     solve_gate.time = SimpleNamespace(monotonic=loop.time)
 
+    per_interval = []
+
     async def cycles():
-        while loop.time() < 24 * 3600.0:
+        while loop.time() < OPT.hours * 3600.0:
+            before = seen["started"]
             coord.data = await coord._async_update_data()
+            per_interval.append(seen["started"] - before)
             await asyncio.sleep(coord.update_interval.total_seconds())
 
     loop.run_until_complete(cycles())
@@ -191,6 +198,7 @@ def day() -> None:
     fuse = "candidate_kw" in coord._fuse_advisor
     print(f"DAY plan_min={OPT.plan_min} fuse={OPT.fuse} dhw={OPT.dhw} wood={OPT.wood} plans={len(plans)} longest_wait_min={max(waits) / 60:.1f} "
           f"what_if_solves={seen['started']} finished={seen['finished']} "
+          f"cut={seen['started'] - seen['finished']} most_solves_per_interval={max(per_interval)} "
           + " ".join(f"{n}={seen[n]}" for n in price_tiles.TILE_NAMES) + f" fuse_advice={fuse}", flush=True)
     for name, tile in (coord.data["insight"]["price_tiles"] or {}).items():
         print("TILE", name, {k: tile.get(k) for k in ("status", "computed_at", *(() if name == "power_cap_75" else ("monthly_cost_delta",)))})

@@ -11068,6 +11068,35 @@ try:
             _sm_nran == [["solve"], ["solve"], []] and not _sm_null.gate.slow
             and _sm_nview == _sm_tiles.published(_sm_tiles.book(_sm_null.co), _NP_NOW.date()) and len(_sm_nview) == 2
             and all("status" not in t for t in _sm_nview.values()), f"{_sm_nran} {_sm_nview}")
+
+    # The plan's own time says a machine is slow, before any what-if has been measured.
+    _sm_own = _SmHouse("sm_own", 540.0, 660.0, {"main_fuse_amperes": 25, "heat_pump_max_power": 16.0})
+    _sm_own.gate.took.clear()
+
+    def _sm_half_day():
+        """Cycles over 12 hours: the most solves one ran, the what-ifs booked as cut, the tiles and the fuse advice finished."""
+        _sm_tiles.rotation(_sm_own.co).ended.clear()
+        _sm_tiles.book(_sm_own.co).clear()
+        _sm_own.co._fuse_advisor, _sm_own.co._fuse_advisor_at = {}, None
+        end, ran = _sm_own.at + 12 * 3600.0, []
+        while _sm_own.at < end:
+            ran += _sm_own.run(1)
+        return (max(len([w for w in r if w != "reference"]) for r in ran), [n for n, v in _sm_own.gate.took.items() if v[0] == 900.0],
+                sorted(_sm_tiles.rotation(_sm_own.co).ended), _sm_own.co._fuse_advisor.get("candidate_fuse_a"), _sm_own.gate.slow)
+
+    _sm_want = 1, [], sorted(_sm_tiles.TILE_NAMES), 20, True
+    _sm_first_day = _sm_half_day()
+    R.check("a 9-minute plan paces the what-ifs before the first one: one solve per interval, none cut, every tile and the fuse advice finished",
+            _sm_first_day == _sm_want, str(_sm_first_day))
+    _sm_own.at += _np_gate.MEASURED_FOR_S + 1.0
+    _sm_later = _sm_half_day()
+    R.check("once the measured what-ifs are too old to count, the plan's time still paces the machine and nothing is cut",
+            _sm_later == _sm_want, str(_sm_later))
+
+    _sm_ten = _SmHouse("sm_ten", 10.0, 12.0, {"main_fuse_amperes": 25, "heat_pump_max_power": 16.0})
+    _sm_tran = _sm_ten.run(2)
+    R.check("a 10-second plan is not slow and its fuse advice runs whole in one cycle",
+            _sm_tran == [["solve", "held", "held"], ["solve"]] and not _sm_ten.gate.slow, f"{_sm_tran} {_sm_ten.gate.plan_s}")
     _sm_view = _sm_a.co._insight_view()["price_tiles"]
     _sa_dt.freeze(_NP_NOW + timedelta(hours=24))
     _sm_old = _sm_a.co._insight_view()["price_tiles"]
@@ -11219,6 +11248,17 @@ _sm_slows = [_asyncio.run(_sm_slow_at(*a)) for a in ((899.0,), (900.0,), (900.0,
 R.check("slow is one measurement: a what-if of the last day took the interval",
         _sm_slows == [(False, None, None, None), (True, "paced", "paced", None), (True, "too_slow", "paced", None), (True, "paced", "paced", None),
                       (False, None, None, None), (False, None, None, None)], str(_sm_slows))
+
+
+async def _sm_slow_plan(plan_s):
+    gate = _np_gate.SolveGate(plan_s=plan_s)
+    async with _np_gate.what_if_time(gate, 15.0):
+        pass
+    return gate.slow
+
+
+_sm_plans = [_asyncio.run(_sm_slow_plan(s)) for s in (299.99, 300.0)]
+R.check("slow by the plan alone where three of its solves take the interval, not just under it", _sm_plans == [False, True], str(_sm_plans))
 
 
 _sm_gate = _np_gate.SolveGate(slow=True, asked="k", took={"slow": (900.0, _np_gate.time.monotonic(), True)}, limit_s=900.0)
