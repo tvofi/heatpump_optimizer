@@ -15365,6 +15365,49 @@
     "next_step": "dispatch fixer.md",
     "note": "overlap admitted (R12-TEXT-comments-production, R12-TEXT-verify-comments, R12-OWNER-EMITTER-P2, R12-OWNER-EMITTER-P3, R12-ONE-ENGINE): plan r12 split of R12-ONE-ENGINE into four parts (coordinator, 26 December); the shared files are part of the approved designs order"
    }
+  },
+  {
+   "group": "R12-OWNER-INSTALL-REPLAY",
+   "lane": "IN",
+   "kind": "instrument",
+   "class": "process",
+   "severity": "medium",
+   "size": "M",
+   "wave": 12,
+   "issues": [],
+   "fixes": [],
+   "findings": [],
+   "after": [],
+   "files": [
+    "tests/replay.py",
+    "tools/replay/install_replay.py"
+   ],
+   "hot_files": [],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "medium",
+   "model": {
+    "fixer": "sonnet",
+    "rca": null,
+    "record": "sonnet",
+    "reviewer": "opus",
+    "runner": "haiku"
+   },
+   "fixerModel": "sonnet",
+   "reviewerModel": "opus",
+   "architect_note": "",
+   "source": "user",
+   "brief": "Owner order (tvofi, 26 December): built this round, a freeze exception. One command replays every entry of the install register (dev/audit/config/bundles.json, configuration only, opaque labels) in its own configuration, today's tree against a named previous release, both on one machine, and prints per install: plan price, missed hot water, rooms under and over their limits, starts, and NOT RUN with the reason. It extends tests/replay.py and tools/replay/, no second replay path; described setups without a bundle become synthetic houses built through the program's own configuration path. First check what exists (tests/backtest.py, tests/stress.py, tools/replay) and extend; a self-test; inert or closure classification. Sonnet with a written spec, opus review.",
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "commit": null,
+    "last_step": null,
+    "next_step": "dispatch fixer.md",
+    "pr": null,
+    "note": "added 2026-12-26 on the owner's order; starts once the install catalogue is in (local seat af521accaf34b6a4c)"
+   }
   }
  ]
 }
