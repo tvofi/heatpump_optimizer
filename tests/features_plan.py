@@ -10968,6 +10968,26 @@ _cbs_ex = [_cbs_exchange(m, None) for m in ((9.0, 5.0, 1.0, 3.0), (0.0, 5.0, 1.0
 _cbs_cm = [_cbs_exchange((9.0, 5.0, 1.0, 3.0, c), "runs", g)[0] for c, g in ((1.0, (0.0, 0.0)), (1.5, (0.0, 0.0)), (1.0, (0.06, 0.0)))]
 R.check("the flux exchange takes the round that misses least, the entry plan among them and the latest on a tie, with its state; the committed plan ships only where it misses no more and holds the slack",
         _cbs_ex == [(2, "req 2"), (0, "req 0"), (3, "req 3")] and _cbs_cm == [4, 2, 2], repr((_cbs_ex, _cbs_cm)))
+
+
+def _cbs_descent(money, priced):
+    """Where one descent stands at each evaluation, a day 0.4 kW short of its store in ``money`` a krona: the shortfall at 9 000 a kW, the energy at 1 to 2."""
+    stood = []
+
+    def day(rows, **_):
+        stood.append(rows[0].copy())
+        return money * (rows @ np.linspace(1.0, 2.0, 8) + 9000.0 * np.maximum(0.0, 8.4 - rows.sum(axis=1)))
+    batch = _dsp_om.partial(day, store_short=None if priced is None else _dsp_om._store_short)
+    start, box = np.r_[np.ones(7), 1.0], [(0.0, 6.0)] * 7 + [(0.0, 1.0)]
+    res = _dsp_om._lbfgsb_run(lambda x: float(batch(x[None])[0]), batch, start, box, (), 300, {})
+    return stood, float(res.fun), float(batch(np.asarray(res.x)[None])[0]), max(float(np.linalg.norm(x - start)) for x in stood[:3])
+
+
+_cbs_un = [_cbs_descent(money, "priced") for money in (1.0, 64.0, 0.125)]
+R.check("a descent that prices a store's shortfall opens with a stride of one kW however steep the price, and stands at the same plans in every currency, its value in its own; "
+        "null: one that prices none opens at the bounds",
+        all(np.array_equal(got[0], _cbs_un[0][0]) and abs(got[1] - got[2]) <= 1e-9 * abs(got[2]) for got in _cbs_un)
+        and abs(_cbs_un[0][3] - 1.0) < 1e-3 and _cbs_descent(1.0, None)[3] > 10.0, repr([(len(got[0]), got[1:]) for got in _cbs_un + [_cbs_descent(1.0, None)]]))
 _cbs_two = SimpleNamespace(model=SimpleNamespace(params=SimpleNamespace(several_zones=True)), _breach_width_k=0.0)
 _cbs_seen, _cbs_run = [], _dsp_om._lbfgsb_run
 _dsp_om._lbfgsb_run = lambda f, g, x, b, a, m: (_cbs_seen.append((f, g, b, a, m, _cbs_two._breach_width_k)), SimpleNamespace(x=x + 1.0))[1]

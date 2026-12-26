@@ -467,6 +467,8 @@ def validate_optimizer_result(
     res: Any, *, n_steps: int, max_power_kw: float
 ) -> tuple[bool, str]:
     """Check finiteness, bounds, and schedule lengths on an optimizer result."""
+    if str(res.status).startswith("failed"):
+        return False, f"not_solved:{res.status}"
     pw = np.asarray(res.power_schedule, dtype=float)
     if len(pw) != n_steps:
         return False, f"power_len={len(pw)}!={n_steps}"
@@ -498,6 +500,13 @@ def validate_optimizer_result(
         return False, f"savings_oob={sav:.2f}"
 
     return True, f"status={res.status} sav={sav}"
+
+
+def check_reference_cost(res: Any, step_h: float) -> tuple[bool, str]:
+    """The reference's cost, which the saving is a share of, is its own power at the day's prices."""
+    due = float(np.dot(res.baseline_power_schedule, res.prices)) * step_h
+    ok = math.isclose(res.baseline_cost, due, abs_tol=1e-3)
+    return ok, "" if ok else f"reference_cost={res.baseline_cost:.4f} for power worth {due:.4f}"
 
 
 #: The plants whose hot water comes from the store the heating draws on: every layout of theirs, a circuit piped straight to the store
@@ -688,12 +697,16 @@ def execute_row(
         )
 
     res = solved(st)
-    # The reference burns no wood, so a saving over 100 % is a full wood tank's heat: the same day with that tank at room temperature stays at or under it.
-    if params.wood_tank_configured and (res.savings_percentage or 0.0) > 100.0:
+    # Heat a fire stored before the day began was free to the plan and no part of the reference, which burns no wood, so on so short a day the saving may pass
+    # 100 %: the bound is held on the same day without that heat.
+    if (res.savings_percentage or 0.0) > 100.0 and (st.wood_tank_temperature or 0.0) > st.room_temperature:
         res = solved(replace(st, wood_tank_temperature=st.room_temperature))
     ok_opt, opt_detail = validate_optimizer_result(
         res, n_steps=n_steps, max_power_kw=params.max_electrical_power
     )
+    if ok_opt:
+        ok_opt, cost_detail = check_reference_cost(res, step_min / 60.0)
+        opt_detail = cost_detail or opt_detail
     if ok_opt and params.dhw_store.combi:
         ok_opt, store_detail = check_combi_plan(res, params, start_c=50.0, cycle_due=since_h > 300.0)
         opt_detail = f"{opt_detail} {store_detail}"
@@ -955,12 +968,18 @@ def run_self_test() -> int:
             self.dhw_power_schedule = None
             self.optimal_setpoints = [21.0] * len(pw)
             self.savings_percentage = sav
+            self.baseline_power_schedule, self.prices, self.baseline_cost = [2.0] * len(pw), [1.5] * len(pw), 3.0 * len(pw)
             self.status = status
 
     arm("output check accepts valid result", validate_optimizer_result(_StubRes([1.0, 2.0], 5.0), n_steps=2, max_power_kw=5.0)[0])
+    arm("null control: a day that was not solved is caught", not validate_optimizer_result(_StubRes([1.0, 1.0], 5.0, "failed (x)"), n_steps=2, max_power_kw=5.0)[0])
     arm("null control: NaN power caught", not validate_optimizer_result(_StubRes([float("nan"), 1.0], 5.0), n_steps=2, max_power_kw=5.0)[0])
     arm("null control: negative power caught", not validate_optimizer_result(_StubRes([-0.1, 1.0], 5.0), n_steps=2, max_power_kw=5.0)[0])
     arm("null control: over-max power caught", not validate_optimizer_result(_StubRes([6.0, 1.0], 5.0), n_steps=2, max_power_kw=5.0)[0])
+    arm("output check accepts a reference cost that is its power at the day's prices", check_reference_cost(_StubRes([1.0, 1.0], 5.0), 1.0)[0])
+    doubled = _StubRes([1.0, 1.0], 5.0)
+    doubled.baseline_cost *= 2.0
+    arm("null control: a reference cost doubled is caught", not check_reference_cost(doubled, 1.0)[0])
     arm("null control: savings out of range caught", not validate_optimizer_result(_StubRes([1.0, 1.0], 150.0), n_steps=2, max_power_kw=5.0)[0])
 
     # 4. Emitted witness ledger parses cleanly through enumerate.py d12-cells --pairs.

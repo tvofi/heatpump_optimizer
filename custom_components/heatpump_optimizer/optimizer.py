@@ -1430,6 +1430,26 @@ def _scoped_minimize(*args: Any, **kwargs: Any) -> Any:
         return minimize(*args, **kwargs)
 
 
+def _unit_stride_minimize(fun: Callable[..., Any], x0: np.ndarray, **settings: Any) -> Any:
+    """:func:`_scoped_minimize` on ``fun`` in the unit where its slope at ``x0`` has length one.
+
+    L-BFGS-B opens with a stride of one over the slope's length, but on bounded steps with the whole slope. A store's
+    priced shortfall slopes by thousands a kW, so that stride threw every hour of a nearly served day to its bound, and
+    the same day in another currency to other plans. A slope that only leaves the bounds moves nothing and counts nothing."""
+    args, (low, high) = settings["args"], np.array(settings["bounds"], dtype=float).T
+    start = np.clip(x0, low, high)
+    slope = fun(start, *args)[1]
+    unit = float(np.linalg.norm(slope[np.where(slope > 0.0, start > low, start < high)])) or 1.0
+
+    def scaled(x: np.ndarray, *a: Any) -> tuple[float, np.ndarray]:
+        value, grad = fun(x, *a)
+        return value / unit, grad / unit
+
+    res = _scoped_minimize(scaled, start, **settings)
+    res.fun *= unit
+    return res
+
+
 def _fused_value_and_gradient(
     batch_objective: Callable[..., Any],
     bounds: list[tuple[float, float]],
@@ -1510,8 +1530,9 @@ def _lbfgsb_run(
             batch_objective, bounds, _LBFGSB_FD_EPS, memo,
         )
         jac = True
+    short = getattr(getattr(batch_objective, "asks", batch_objective), "keywords", {}).get("store_short")
     return _run_once(  # ``memo`` marks a run whose objective is fixed: not one moving a start
-        _scoped_minimize, batch_objective if jac and memo is not None else None, fun, x0, args=args, jac=jac, method="L-BFGS-B", bounds=bounds,
+        _unit_stride_minimize if jac and short is not None else _scoped_minimize, batch_objective if jac and memo is not None else None, fun, x0, args=args, jac=jac, method="L-BFGS-B", bounds=bounds,
         options={"maxiter": maxiter, "ftol": 1e-6, "eps": _LBFGSB_FD_EPS},
     )
 
@@ -1739,7 +1760,9 @@ def _with_group_continuation(
     params = opt.model.params
     if not params.several_zones:
         return cands
-    batch = lambda *a, **k: pair[1](*a, **k)  # its own, or ``run_once`` answers the full price with these descents
+    law = partial(pair[1])
+    # Its own function, or ``run_once`` answers the full price with these descents.
+    batch = partial(lambda *a, **k: law.func(*a, **k), *law.args, **law.keywords)
     opt._floor_l1_scale = 1.0 / len(zone_table(params))
     try:
         best = _multi_start_minimize(pair[0], cands, bounds, args, maxiter, batch, free_batch=partial(batch, held=False))
