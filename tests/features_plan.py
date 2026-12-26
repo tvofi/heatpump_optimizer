@@ -10969,7 +10969,7 @@ _cbs_ex = [_cbs_exchange(m, None) for m in ((9.0, 5.0, 1.0, 3.0), (0.0, 5.0, 1.0
 _cbs_cm = [_cbs_exchange((9.0, 5.0, 1.0, 3.0, c), "runs", g)[0] for c, g in ((1.0, (0.0, 0.0)), (1.5, (0.0, 0.0)), (1.0, (0.06, 0.0)))]
 R.check("the flux exchange takes the round that misses least, the entry plan among them and the latest on a tie, with its state; the committed plan ships only where it misses no more and holds the slack",
         _cbs_ex == [(2, "req 2"), (0, "req 0"), (3, "req 3")] and _cbs_cm == [4, 2, 2], repr((_cbs_ex, _cbs_cm)))
-_cbs_two = SimpleNamespace(model=SimpleNamespace(params=SimpleNamespace(several_zones=True)), _breach_width_k=0.0)
+_cbs_two = SimpleNamespace(model=SimpleNamespace(params=SimpleNamespace(several_zones=True, dhw_store=SimpleNamespace(combi=False))), _breach_width_k=0.0)
 _cbs_seen, _cbs_run = [], _dsp_om._lbfgsb_run
 _cbs_zones, _dsp_om.zone_table = _dsp_om.zone_table, lambda p: (0, 1)
 _dsp_om._lbfgsb_run = lambda f, g, x, b, a, m: (_cbs_seen.append((f, getattr(g, "asks", g).func, getattr(g, "asks", g).keywords, b, a, m, _cbs_two._breach_width_k)), SimpleNamespace(x=x + 1.0))[1]
@@ -10979,9 +10979,9 @@ try:
     _cbs_st = _dsp_om._with_continuation(_cbs_two, (np.sum, _cbs_exchange), "b", [np.zeros(2)], 7)
 finally:
     _dsp_om._lbfgsb_run, _dsp_om.zone_table = _cbs_run, _cbs_zones
-R.check("the continuation moves every two-floor start over corners 0.05 and then 0.0125 K wide a zone, leaves them sharp and hands on the lowest two; null: a one-floor start stands",
-        [m.tolist() for m in _cbs_mv] == [[k, k] for k in (2.0, 3.0)]
-        and _cbs_seen == [(np.sum, _cbs_exchange, {"held": False}, "b", (), 7, width) for width in (0.1, 0.025) for _ in range(4)]
+R.check("the continuation moves every two-floor start over corners 0.05 K wide a zone, leaves them sharp and hands on the lowest two; null: a one-floor start stands",
+        [m.tolist() for m in _cbs_mv] == [[k, k] for k in (1.0, 2.0)]
+        and _cbs_seen == [(np.sum, _cbs_exchange, {"held": False}, "b", (), 7, 0.1) for _ in range(4)]
         and _cbs_two._breach_width_k == 0.0 and _dsp_om.HeatPumpOptimizer._breach_width_k == 0.0 and _cbs_st[0].tolist() == [0.0, 0.0], repr(_cbs_seen))
 
 
@@ -12102,10 +12102,26 @@ R.check(
     "two floors and three groups move their starts alike: beside a hot-water plan, on corners as much wider as the floors' "
     "linear price is steeper with every zone, the best two kept, and the true corners are back after it",
     all(len(_nz_moves[name]) == _dsp_om._CONTINUATION_KEPT == 2 and np.allclose(_nz_moves[name], at, atol=1e-2)
-        for name, at in (("floors", 2.125), ("groups", 2.1875)))
+        for name, at in (("floors", 2.5), ("groups", 2.75)))
     and _nz_two._breach_width_k == _nz_o3._breach_width_k == 0.0,
     repr(_nz_moves),
 )
+
+
+_nz_stores = {}
+with _sa_mk.patch.object(_dsp_om, "_lbfgsb_run", lambda f, g, x, *rest: SimpleNamespace(x=x + 1.0)):
+    for _nz_name, _nz_house in (("floors", dict(two_zone=True)), ("groups", dict(zone_groups=_nz_stored(_nz_three)))):
+        for _nz_combi in (True, False):
+            _nz_stored_as = _nz_plant(dhw=True, dhw_combi_tank_enabled=_nz_combi, mixing_valve_mode="smart_write",
+                                      mixing_valve_write_entity="number.valve_write", buffer_tank_volume=504.0, **_nz_house)
+            _nz_po = _DspOpt(_DspTM(_DspTP.from_config(_nz_stored_as)), _DspCfg.from_mapping(_nz_stored_as))
+            _nz_po.model.params.dhw_enabled = True
+            _nz_leads = [np.full(3, 2.0), np.full(3, 1.0)]
+            _nz_got = _dsp_om._with_continuation(_nz_po, (np.sum, _nz_priced), [(0.0, 4.0)] * 3, _nz_leads, 9)
+            _nz_stores[_nz_name, _nz_combi] = (_nz_po.model.params.dhw_store.combi, _nz_got is _nz_leads, [x.tolist()[0] for x in _nz_got])
+R.check("a combi store's house keeps its own starts, two floors and zone groups alike; null: with a separate hot-water tank they move",
+        all(_nz_stores[name, True] == (True, True, [2.0, 1.0]) and _nz_stores[name, False] == (False, False, [2.0, 3.0])
+            for name in ("floors", "groups")), repr(_nz_stores))
 
 
 def _nz_raising(x, *rest):
