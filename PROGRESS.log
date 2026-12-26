@@ -12,3 +12,4 @@
 1798277907 HB waits for done-dl-head1
 1798278181 HB waits for done-dl-head1
 1798278224 CKPT head1 run finished (DONE, recorded 30); final publish with verdict blocked by auto mode; result ref holds the earlier partial record snapshot c92a6881bad8
+1798278229 DONE head1 run finished; final record not published (publish step blocked)
