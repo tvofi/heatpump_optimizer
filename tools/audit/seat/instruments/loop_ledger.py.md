@@ -71,14 +71,29 @@
   `caused_by` `{cause, confirmed_by, note?}`, written only by `roster_edit.py
   set-bug <group> <key> <row>` (or `set-bugs ALL @<file>`, all or none).
 
-      python3 -I tools/audit/seat/loop_ledger.py --propose-cause <base> <head> [--unanimous]
+      python3 -I tools/audit/seat/loop_ledger.py --propose-cause <base> <head> --files <the bug's files, comma-separated>
+      python3 -I tools/audit/seat/loop_ledger.py --propose-cause <base> <head> --group <roster group>
 
-  blames the lines the fix removed or replaced to their introducing pull
-  request (`original` before the first one); `--unanimous` for a fix of several
-  bugs. An additions-only fix proposes nothing. The fix reviewer (or the
-  root-cause seat) confirms or corrects, never the fixer: `confirmed_by` is
-  `reviewer:<verdict ref>@<sha>` or `rca:<id>`, and a cause blame did not
-  propose needs a `note`. `--require-recorded` refuses a round close while a
-  verified or weakened `bug` row of `REGISTER-r<N>.json` (`--register`, or
-  `--register-ref`) has no whole row. The report prints `injected` whole and per
-  owning dimension, confirmed and blame-only apart, and lists the unread.
+  blames the lines the fix removed or replaced in the bug's own files to their
+  introducing pull request (`original` before the first one) and proposes the
+  one holding most of them. Whitespace, generated copies (`GENERATED_PREFIX` in
+  `policy_lint.mjs`) and `ledgermerge` ledgers are left out. It proposes
+  nothing for an additions-only fix, for a `--group` that fixed more than one
+  finding or issue, and where another group with the same `resume.pr` owns a
+  changed file; `--files` is for the reader who can say which files are one
+  bug's. A shallow clone exits 2. Code a refactor moved is blamed to the move.
+
+  `--backfill <N> [--seed <rows file>]` prints round N's rows for `set-bugs`:
+  a row per owed bug a group holds, the seed's rows kept, every proposal read
+  again from the merge the group landed in. No proposal is an answer.
+
+  The fix reviewer (or the root-cause seat) confirms or corrects, never the
+  fixer: `confirmed_by` is `reviewer:<verdict/, probe/ or review/ ref>@<sha>` or
+  `rca:<id>`, and any cause but `proposed.cause` needs a `note`. `proposed` is
+  taken as written: no check reads it again from the fix, so the confirmer runs
+  the command. `--require-recorded` refuses a round close while a verified or
+  weakened `bug` row of `REGISTER-r<N>.json` (`--register`, or
+  `--register-ref`), or an issue of an escape group on round N's own roster, has
+  no whole row; an earlier round's escapes are not owed there. The report prints
+  `injected` whole and per owning dimension, confirmed and blame-only apart, and
+  lists the unread.

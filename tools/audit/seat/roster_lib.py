@@ -1115,13 +1115,16 @@ def is_cause(cause, names, me=None) -> bool:
 #: reviewer or the root-cause seat, never the fixer's.
 BUG_KEY = re.compile(r"\A(?:D(?:\d{1,2}|X0)-[\w.-]+|#[1-9]\d*)\Z")
 BUG_ROW_FIELDS = ("found_by", "owned_by", "proposed", "caused_by")
-_CONFIRM = re.compile(r"\A(?:reviewer:[\w./-]+@[0-9a-f]{7,40}|rca:[A-Za-z0-9][\w.-]*)\Z")
+#: a verdict's ref: the branches the fix reviewers push (never handoff/ or fix/, which the fixer pushes)
+_CONFIRM = re.compile(r"\A(?:reviewer:(?:refs/heads/)?(?:verdict|probe|review)/[\w./-]+@[0-9a-f]{7,40}"
+                      r"|rca:[A-Za-z0-9][\w.-]*)\Z")
 
 
 def bug_why(key: str, row, names, me=None, root=None) -> "str | None":
     """Why `row` is no admissible bug record under `key`, else None. A confirmed
-    cause the blame did not propose needs a `note` saying why it is corrected, so a
-    planted cause is refused; `rca:` must name a file under dev/audit/rca/."""
+    cause other than `proposed.cause`, a minority candidate included, needs a `note`
+    saying why; `rca:` must name a file under dev/audit/rca/. `proposed` is taken as
+    written, not read again from the fix."""
     root = root or _ROOT
     if not BUG_KEY.match(key or ""):
         return f"bug key {key!r} is neither a finding id D<n>-... nor an issue #<n>"
@@ -1142,11 +1145,11 @@ def bug_why(key: str, row, names, me=None, root=None) -> "str | None":
         return f"{key}: caused_by.cause is a pull request #<n>, a roster group, external or original"
     who = cb.get("confirmed_by")
     if not (isinstance(who, str) and _CONFIRM.match(who)):
-        return f"{key}: caused_by.confirmed_by is reviewer:<verdict ref>@<sha> or rca:<id>, never the fixer"
+        return f"{key}: caused_by.confirmed_by is reviewer:<verdict/, probe/ or review/ ref>@<sha> or rca:<id>, never the fixer"
     if who.startswith("rca:") and not (root / "dev/audit/rca" / f"{who[4:]}.md").is_file():
         return f"{key}: confirmed_by {who} names no file under dev/audit/rca/"
-    if cb["cause"] not in ((prop or {}).get("candidates") or []) and not str(cb.get("note") or "").strip():
-        return f"{key}: cause {cb['cause']} is not one blame proposed; a correction needs a note"
+    if cb["cause"] != (prop or {}).get("cause") and not str(cb.get("note") or "").strip():
+        return f"{key}: cause {cb['cause']} is not the one blame proposed; a correction needs a note"
     return None
 
 
@@ -1747,6 +1750,29 @@ def _self_test() -> int:
                   ("owned_by", "D12", "D1x"), ("family", "N-log-flood", "N-no-such-class"),
                   ("cm_kind", "new-refusal", "refusal"), ("parent", "R10-P", "R10-C"),
                   ("follows", "R10-P", "R10-ZZ"))))
+        def bug(cause="#5", who="reviewer:verdict/9@abcdef1", proposed=("#5", ["#5", "#6"]), key="D3-a", **kw):
+            row = {"found_by": "D3", "owned_by": "D3", "caused_by": {"cause": cause, "confirmed_by": who, **kw}}
+            if proposed:
+                row["proposed"] = dict(zip(("cause", "candidates"), proposed))
+            return bug_why(key, row, cn, "R10-C", froot) or ""
+        check("bug: the proposed cause is confirmed with no note", bug() == "", bug())
+        check("bug: any other cause needs a note: a minority candidate, a planted one, one with no proposal",
+              all("needs a note" in bug(**kw) and bug(**kw, note="reverts #5") == "" for kw in (
+                  {"cause": "#6"}, {"cause": "#99999"}, {"proposed": None})))
+        check("bug: a proposed cause outside its own candidates is refused",
+              "among the candidates" in bug("#9", proposed=("#9", ["#5"])))
+        check("bug: a verdict, probe or review ref confirms; a ref the fixer pushes, or no sha, does not",
+              all(bug(who=f"reviewer:{r}@abcdef1") == "" for r in (
+                  "verdict/9", "probe/pre-x-local", "review/x", "refs/heads/verdict/9"))
+              and all("never the fixer" in bug(who=w) for w in (
+                  "reviewer:handoff/x@abcdef1", "reviewer:refs/heads/handoff/x@abcdef1", "reviewer:handoff-wip/x@abcdef1",
+                  "reviewer:handoff-body/x@abcdef1", "reviewer:fix/x@abcdef1", "reviewer:main@abcdef1",
+                  "reviewer:handoff/verdict/x@abcdef1", "reviewer:verdict/9", "fixer:verdict/9@abcdef1")))
+        check("bug: rca: names a record under dev/audit/rca/",
+              bug(who="rca:R10-N-log-flood") == "" and "names no file" in bug(who="rca:R10-NONE"))
+        check("bug: the key is a finding id or an issue, and a row holds the four fields alone",
+              bug(key="#7") == "" and "bug key" in bug(key="R10-C")
+              and "holds only" in (bug_why("D3-a", {"cause": "#5"}, cn) or ""))
         check("convergence: caused_by needs a root-cause record of the group, so the fixer cannot name it",
               cw("caused_by", {"cause": "#3520", "rca": "R10-N-log-flood"}) is None
               and cw("caused_by", {"cause": "R10-P", "rca": "R10-N-log-flood"}) is None
