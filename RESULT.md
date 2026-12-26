@@ -11,7 +11,7 @@ nightly_ha stable rc=1 (1 s, logs/002.log)
 features_actuation rc=0 (133 s, logs/003.log)
 derive_closures rc=0 (3334 s, logs/004.log)
 closure-check rc=0 (0 s, logs/005.log)
-stress: NOT RUN to its end yet: running for 12 min, last line: ok   the empty probe's peak stays within 1.5x of the baseline tree's on this host (D9-s3-04)
+stress rc=1 (875 s, logs/006.log)
 
     FAIL run:driver_reported  [0 result markers in the container's output]
     --- inside the container ---
@@ -93,7 +93,53 @@ stress: NOT RUN to its end yet: running for 12 min, last line: ok   the empty pr
     | 
     | 
     | FAILED: 4 of 11 checks: ['run:driver_reported', 'run:exit_status', 'log:blocking_positive_control', 'run:all_checks_ran']
+    FAIL no scenario exceeds its own recorded cost by the budget factor  [winter/tariff+cycle at 254.4x its reference vs its own budget 207.3x (recorded 69.1x x 3); confirmed at median 255.9x over 3 re-solves (min 253.5x, max 258.3x); winter/tariff+pv+cycle at 261.5x its reference vs its own budget 212.
+    ok   no scenario got dramatically cheaper without a re-record
+    no scenario in the kernel doubt band
+    ok   every scenario in the kernel doubt band was re-measured on both trees (round-5 D9-07)
+    the last lines:
+    |   ok   no probed scenario's memory got dramatically cheaper without a re-record
+    |   ok   every memory-pass scenario has recorded peaks
+    |   ok   the memory pass retains less than 512 MiB of RSS in the parent
+    |   whole sweep: 123.2 s of solver CPU against 1.6 s of reference CPU = 75.39x; same-host sweep CPU: 123.2 s vs baseline 120.7 s = 1.0207x over 54 scenario(s); factor is 1.414x (reference ratio 75.39x vs fallback 68.54x)
+    |   ok   the sweep as a whole costs what it has always cost, relative to this machine
+    |   detection against the RECORDED costs: per-scenario ceiling 1.38x, sweep budget 1.48x, per-scenario table 3.00x -- the smallest of those is the smallest UNIFORM regression this gate can see where it was recorded; a regression confined to one scenario is seen at 1.80x of that scenario's recorded s
+    |   detection for MEMORY: attributable-RSS budget 1.50x, traced budget 1.50x of the recorded peak, over the 54 scenario(s) this pass probes -- a regression smaller than these multiples passes the memory section green
+    |   detection on THIS machine: per-scenario ceiling 1.20x (352x x 1.1 wobble), sweep budget 0.91x -- these move with the machine because the reference solve does not scale with the real ones (measured 1.7x of ratio compression between an M1 and a CI runner); re-record here to get the figures above
+    |   ok   the budgets are tight enough to see a 2x regression, uniform or confined to one scenario
+    |   thread factor (process CPU / this-thread CPU): reference 1.000, scenarios 1.000 -- these must match for the ratio above to be a pure work ratio that travels to another machine
+    |   ok   the reference and the scenarios are parallelised alike, so the thread factor cancels in the ratio
+    |   ok   no scenario hits the absolute pathological-solve ceiling
+    | 
+    | -- Economics
+    |   ok   winter: cheaper than holding the setpoint
+    |   ok   winter_extreme: cheaper than holding the setpoint
+    |   ok   shoulder: cheaper than holding the setpoint
+    |   ok   a flat price curve produces no fictitious saving
+    |   ok   a flat price curve still respects comfort
+    |   ok   a wider price spread yields a larger saving
+    |   ok   a higher comfort weight is warmer, across the documented range
+    |   ok   a higher comfort weight saves less, across the documented range
+    |   ok   the README's comfort-weight table still holds
+    |   ok   solver noise under an economically nil perturbation stays small
+    |   ok   a capacity tariff lowers the projected peak
+    |   ok   and does not wreck comfort doing it
+    |   ok   a cycling cost reduces compressor starts
+    |   ok   PV surplus is self-consumed
+    |   ok   a more efficient heat pump is never worse, and is better somewhere
+    |   ok   a leakier, larger house costs more to heat
+    | 
+    | -- Edge conditions
+    |   ok   all 17 edge conditions produce a sound plan
+    |   ok   an undersized pump runs flat out rather than giving up
+    |   ok   negative prices are exploited rather than ignored
+    |   ok   the baseline scenario plans electric hot water inside the 2 h horizon
+    |   ok   an external heat source suppresses electric hot water
+    |   ok   suppression lowers total electric DHW energy, not just moves it
+    | 
+    | 1 of 139 STRESS CHECKS FAILED
 NOTE the plan names no coverage, no mutation: ask another record or GitHub for these
 REASON: nightly_ha floor rc=1: FAIL run:driver_reported  [0 result markers in the container's output]
 REASON: nightly_ha stable rc=1: FAIL run:driver_reported  [0 result markers in the container's output]
+REASON: stress rc=1: FAIL no scenario exceeds its own recorded cost by the budget factor  [winter/tariff+cycle at 254.4x its reference vs its own budget 207.3x (recorded 69.1x x 3); confirmed at median 255.9x over 3 re-solves (min 253.5x, max 258.3x); winter/tariff+pv+cycle at 261.5x its reference vs its ow
 VERDICT: INCOMPLETE
