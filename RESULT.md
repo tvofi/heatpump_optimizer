@@ -118,7 +118,7 @@ self-test stamp-round-close-mutation rc=0 (0 s, logs/109.log)
 self-test ledger-mutation-harness rc=0 (2 s, logs/110.log)
 self-test mandate-guard-mutation-harness rc=0 (0 s, logs/111.log)
 self-test roster-library rc=0 (4 s, logs/112.log)
-self-test roster-sync-reconciler: NOT RUN
+self-test roster-sync-reconciler rc=0 (2 s, logs/113.log)
 self-test twin-run-reader: NOT RUN
 self-test seat-venv-recipe: NOT RUN
 self-test gh-call-log-shim: NOT RUN
