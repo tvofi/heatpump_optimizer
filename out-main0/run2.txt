@@ -1,0 +1,8 @@
+R7d_setAttribute_at_click 1 0 0 []
+X2_card_gains_an_act_branch 1 0 0 []
+N4_location_assign_bare 1 0 0 []
+H5_Object_assign_unrendered 1 0 0 []
+K1b_navigation_name_built 1 0 0 []
+RD6_anchor_built_href_outside_root_click_driven 1 0 0 []
+W3_unicode_global 1 0 0 []
+X16RD7_made_tracking_is_what_closes_RD7 1 0 0 []
