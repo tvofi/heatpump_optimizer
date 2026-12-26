@@ -43,7 +43,7 @@ self-test push-names-the-host rc=0 (28 s, logs/034.log)
 self-test orchestrator-tick rc=0 (4 s, logs/035.log)
 self-test review-strength-enumerator rc=0 (6 s, logs/036.log)
 self-test critical-path-and-flow rc=0 (1 s, logs/037.log)
-self-test body-patch: NOT RUN
+self-test body-patch rc=0 (37 s, logs/038.log)
 self-test regret-oracle: NOT RUN
 self-test self-tests-outside-seat: NOT RUN
 self-test cloud-dispatcher: NOT RUN
