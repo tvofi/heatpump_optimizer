@@ -1,0 +1,6 @@
+{"site": "custom_components/heatpump_optimizer/arbiter_record.py:156 RETURN_DEL", "driver": "tests/typing_ruler.py", "seconds": 25.1, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/coordinator.py:6089 RETURN_DEL", "driver": "tests/typing_ruler.py", "seconds": 26.0, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/coordinator.py:1221 RETURN_DEL", "driver": "tests/typing_ruler.py", "seconds": 27.3, "verdict": "killed", "detail": "errors did not grow; by_code[empty-body] did not grow; the pinned census passed under HPO_TYPING_PYTHON", "rc": 1, "failed": 1, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/arbiter_record.py:156 RETURN_DEL", "driver": "tests/solar_alignment.py", "seconds": 1.2, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/coordinator.py:6089 RETURN_DEL", "driver": "tests/solar_alignment.py", "seconds": 1.0, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/coordinator.py:6089 RETURN_DEL", "driver": "tests/features_cycle.py", "seconds": 1.4, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}

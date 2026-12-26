@@ -4,17 +4,17 @@ head=e27af03c614afeafd98aec02fe38c9a745801e41
 main=659aa761a9d82437857193287e2270798c9fe431
 shard=1/1
 state=partial
-written=0
+written=1
 survivors=0
 
-6 site(s): 0 killed, 6 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 4 min on 4 workers.
+6 site(s): 1 killed, 5 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 6 min on 4 workers.
 
-OPEN custom_components/heatpump_optimizer/arbiter_record.py:151 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 30 
-OPEN custom_components/heatpump_optimizer/arbiter_record.py:156 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 30 
-OPEN custom_components/heatpump_optimizer/coordinator.py:1221 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 30 
-OPEN custom_components/heatpump_optimizer/coordinator.py:6089 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 30 
-OPEN custom_components/heatpump_optimizer/dhw_learning.py:712 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 30 
-OPEN custom_components/heatpump_optimizer/drift.py:109 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 36 
+pinned   custom_components/heatpump_optimizer/coordinator.py:1221 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[empty-body] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+OPEN custom_components/heatpump_optimizer/arbiter_record.py:151 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
+OPEN custom_components/heatpump_optimizer/arbiter_record.py:156 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 27 
+OPEN custom_components/heatpump_optimizer/coordinator.py:6089 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 26 
+OPEN custom_components/heatpump_optimizer/dhw_learning.py:712 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
+OPEN custom_components/heatpump_optimizer/drift.py:109 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 35 
 
-still running: base tests/features_actuation.py for 1 min
+still running: custom_components/heatpump_optimizer/arbiter_record.py:151 GUARD_OFF tests/features.py for 1 min; base tests/features.py for 1 min; null tests/features.py for 1 min; custom_components/heatpump_optimizer/arbiter_record.py:156 RETURN_DEL tests/guard_pins.py for 0 min
 VERDICT: INCOMPLETE
