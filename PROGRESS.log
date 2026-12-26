@@ -3,3 +3,4 @@
 1798275625 HB waits for done-dl
 1798275912 CKPT SWITCHED: main1 run stopped by PID, head1 run starting (out-head1, ref ciproxy/deeplink-all-head1-r3) snapshot 4c7dc79f31e4
 1798275926 HB waits for done-dl-head1
+1798276231 HB waits for done-dl-head1
