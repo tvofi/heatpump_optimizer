@@ -14639,13 +14639,13 @@
    "source": "user",
    "wave": 12,
    "resume": {
-    "stage": "handoff",
+    "stage": "in-progress",
     "branch": "handoff/r12-simplify-p04",
     "commit": "6b75d3c366d0ee9e184fd24ca472318bad797254",
     "last_step": null,
     "next_step": "dispatch fixer.md",
     "pr": null,
-    "note": "plan r12 revision 16; overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-verify-comments, R12-MOVE-M8-LEARNER-STATE, R12-SIMPLIFY-P03, R12-OWNER-COMBI-LAYERED-P0): Plan revision 21 (0a305e1fa3): row added with its edges."
+    "note": "Fix review blocked 6b75d3c366d0ee9e184fd24ca472318bad797254 setup-worse (probe/pre-simplify-p04-6b75d3c3-local e762cc57); repair queued as fix-r12-simplify-p04-r2."
    }
   },
   {
