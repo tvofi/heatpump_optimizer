@@ -16034,6 +16034,9 @@ function attachAdvisorInbox(host, root) {
       host._debugArmed = false;
       await healthDebugRefresh(host, "start");
       return;
+    } else if (act === "navigate_home") {
+      navigateTo(SETTINGS_PATH);
+      return;
     } else if (act === "apply_valve") {
       const to = Number(btn.dataset.target);
       try {
