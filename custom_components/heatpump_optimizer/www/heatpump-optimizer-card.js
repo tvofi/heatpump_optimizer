@@ -417,31 +417,6 @@ const STRINGS = {
     "advisor.feedback_frequency": "compressor frequency",
     "advisor.feedback_flow": "water mass flow",
     "advisor.act_dismiss": "Dismiss",
-    "setup.assistant_title": "AI setup assistant",
-    "setup.assistant_disclaimer": "Suggestions may be wrong. You review every change on the settings page before anything is saved. When copying and pasting, only the anonymized setup brief leaves Home Assistant to whichever assistant you paste it into; comfort and hot-water temperatures are never proposed.",
-    "setup.assistant_btn_export": "Show what is sent",
-    "setup.assistant_answer_ph": "Paste the assistant's hpo-suggest/1 JSON reply here...",
-    "setup.assistant_btn_validate": "Validate",
-    "setup.assistant_btn_apply": "Apply",
-    "setup.assistant_stage_hint": "Apply stages the proposal for 5 minutes and opens the integration settings — press Configure to review and save. Single-use; a proposal not opened within 5 minutes or opened elsewhere must be applied again.",
-    "setup.assistant_col_setting": "Setting",
-    "setup.assistant_col_current": "Current",
-    "setup.assistant_col_proposed": "Proposed",
-    "setup.assistant_col_reason": "Reason",
-    "setup.assistant_refused_head": "Refused",
-    "setup.assistant_unchanged_head": "Already at suggested value",
-    "setup.assistant_empty": "No changes to apply.",
-    "setup.assistant_applied": "Proposal staged for 5 minutes. Opening settings — press Configure to review and save.",
-    "setup.assistant_ai_task_label": "Or ask an AI Task entity",
-    "setup.assistant_btn_ask": "Ask",
-    "setup.assistant_ai_task_disclaimer": "Home Assistant sends the text shown here to the AI Task entity you choose; its provider, or your own local model, receives it and applies its own retention.",
-    "setup.assistant_err": "Could not run assistant action: {err}",
-    "setup.assistant_busy": "Working…",
-    "setup.assistant_busy_ask": "Asking {entity} — this can take up to a minute…",
-    "setup.assistant_result": "Suggestions: {n} — review them below, then press Apply.",
-    "setup.assistant_result_refused": "Suggestions: {n}, refused: {m} — review them below, then press Apply.",
-    "setup.assistant_none_usable": "No usable suggestion: all {m} were refused (listed below).",
-    "setup.assistant_no_items": "The answer proposed no settings.",
     "savings.col_month": "Month",
     "savings.col_baseline": "Baseline",
     "savings.col_actual": "Actual",
@@ -1558,31 +1533,6 @@ const STRINGS = {
     "advisor.feedback_frequency": "kompressorfrekvens",
     "advisor.feedback_flow": "vattenmassflöde",
     "advisor.act_dismiss": "Avfärda",
-    "setup.assistant_title": "AI-installationsassistent",
-    "setup.assistant_disclaimer": "Förslag kan vara felaktiga. Du granskar varje ändring på inställningssidan innan något sparas. Vid kopiera och klistra in lämnar endast det anonymiserade konfigurationstextunderlaget Home Assistant till den assistent du klistrar in det i; komfort- och varmvattentemperaturer föreslås aldrig.",
-    "setup.assistant_btn_export": "Visa vad som skickas",
-    "setup.assistant_answer_ph": "Klistra in assistentens hpo-suggest/1 JSON-svar här...",
-    "setup.assistant_btn_validate": "Validera",
-    "setup.assistant_btn_apply": "Använd",
-    "setup.assistant_stage_hint": "Använd förbereder förslaget i 5 minuter och öppnar Integrationsinställningar — tryck på Konfigurera för att granska och spara. Engångsbruk; ett förslag som inte öppnas inom 5 minuter eller öppnas någon annanstans måste användas igen.",
-    "setup.assistant_col_setting": "Inställning",
-    "setup.assistant_col_current": "Nuvarande",
-    "setup.assistant_col_proposed": "Föreslaget",
-    "setup.assistant_col_reason": "Motivering",
-    "setup.assistant_refused_head": "Avvisade",
-    "setup.assistant_unchanged_head": "Redan som föreslaget",
-    "setup.assistant_empty": "Inga ändringar att tillämpa.",
-    "setup.assistant_applied": "Förslag förberett i 5 minuter. Öppnar inställningar — tryck på Konfigurera för att granska och spara.",
-    "setup.assistant_ai_task_label": "Eller fråga en AI Task-entitet",
-    "setup.assistant_btn_ask": "Fråga",
-    "setup.assistant_ai_task_disclaimer": "Home Assistant skickar texten som visas här till den AI Task-entitet du väljer; dess leverantör, eller din egen lokala modell, tar emot den och tillämpar sin egen lagringstid.",
-    "setup.assistant_err": "Kunde inte köra assistentåtgärden: {err}",
-    "setup.assistant_busy": "Arbetar…",
-    "setup.assistant_busy_ask": "Frågar {entity} — det kan ta upp till en minut…",
-    "setup.assistant_result": "Förslag: {n} — granska dem nedan och tryck sedan på Använd.",
-    "setup.assistant_result_refused": "Förslag: {n}, avvisade: {m} — granska dem nedan och tryck sedan på Använd.",
-    "setup.assistant_none_usable": "Inget användbart förslag: alla {m} avvisades (listade nedan).",
-    "setup.assistant_no_items": "Svaret föreslog inga inställningar.",
     "savings.col_month": "Månad",
     "savings.col_baseline": "Referens",
     "savings.col_actual": "Faktisk",
@@ -2637,31 +2587,6 @@ const STRINGS = {
     "advisor.feedback_frequency": "Verdichterfrequenz",
     "advisor.feedback_flow": "Wassermassenstrom",
     "advisor.act_dismiss": "Verwerfen",
-    "setup.assistant_title": "KI-Einrichtungsassistent",
-    "setup.assistant_disclaimer": "Vorschläge können fehlerhaft sein. Sie prüfen jeden Wert auf der Einstellungsseite vor dem Speichern selbst. Beim Kopieren und Einfügen verlässt nur die anonymisierte Konfigurationszusammenfassung Home Assistant zu dem von Ihnen gewählten Assistenten; Komfort- und Warmwassertemperaturen werden niemals vorgeschlagen.",
-    "setup.assistant_btn_export": "Anzeigen, was gesendet wird",
-    "setup.assistant_answer_ph": "JSON-Antwort des Assistenten (hpo-suggest/1) hier einfügen...",
-    "setup.assistant_btn_validate": "Prüfen",
-    "setup.assistant_btn_apply": "Anwenden",
-    "setup.assistant_stage_hint": "Anwenden merkt den Vorschlag 5 Minuten vor und öffnet die Integrationseinstellungen — tippen Sie dort auf Konfigurieren, um zu prüfen und zu speichern. Einmalig nutzbar; ein nicht innerhalb von 5 Minuten oder woanders geöffneter Vorschlag muss erneut angewendet werden.",
-    "setup.assistant_col_setting": "Einstellung",
-    "setup.assistant_col_current": "Aktuell",
-    "setup.assistant_col_proposed": "Vorgeschlagen",
-    "setup.assistant_col_reason": "Begründung",
-    "setup.assistant_refused_head": "Abgelehnt",
-    "setup.assistant_unchanged_head": "Bereits wie vorgeschlagen",
-    "setup.assistant_empty": "Keine Änderungen anzuwenden.",
-    "setup.assistant_applied": "Vorschlag 5 Minuten vorgemerkt. Einstellungen werden geöffnet — tippen Sie auf Konfigurieren.",
-    "setup.assistant_ai_task_label": "Oder eine AI-Task-Entität fragen",
-    "setup.assistant_btn_ask": "Fragen",
-    "setup.assistant_ai_task_disclaimer": "Home Assistant sendet den hier gezeigten Text an die von Ihnen gewählte AI-Task-Entität; deren Anbieter oder Ihr eigenes lokales Modell erhält ihn und wendet eigene Aufbewahrungsfristen an.",
-    "setup.assistant_err": "Assistentenaktion fehlgeschlagen: {err}",
-    "setup.assistant_busy": "Wird ausgeführt…",
-    "setup.assistant_busy_ask": "{entity} wird gefragt — das kann bis zu einer Minute dauern…",
-    "setup.assistant_result": "Vorschläge: {n} — prüfen Sie sie unten und drücken Sie dann Übernehmen.",
-    "setup.assistant_result_refused": "Vorschläge: {n}, abgelehnt: {m} — prüfen Sie sie unten und drücken Sie dann Übernehmen.",
-    "setup.assistant_none_usable": "Kein verwendbarer Vorschlag: alle {m} wurden abgelehnt (unten aufgeführt).",
-    "setup.assistant_no_items": "Die Antwort schlug keine Einstellungen vor.",
     "savings.col_month": "Monat",
     "savings.col_baseline": "Referenz",
     "savings.col_actual": "Tatsächlich",
@@ -3551,31 +3476,6 @@ const STRINGS = {
     "advisor.feedback_frequency": "kompressorin taajuus",
     "advisor.feedback_flow": "veden massavirta",
     "advisor.act_dismiss": "Hylkää",
-    "setup.assistant_title": "Tekoälyavusteinen määritys",
-    "setup.assistant_disclaimer": "Ehdotukset voivat olla virheellisiä. Tarkistat jokaisen muutoksen asetussivulla ennen tallennusta. Kopioitaessa ja liitettäessä vain anonymisoitu tiivistelmä poistuu Home Assistantista valitsemaasi avustajaan; mukavuus- tai käyttövesilämpötiloja ei ehdoteta koskaan.",
-    "setup.assistant_btn_export": "Näytä mitä lähetetään",
-    "setup.assistant_answer_ph": "Liitä avustajan hpo-suggest/1 JSON-vastaus tähän...",
-    "setup.assistant_btn_validate": "Tarkista",
-    "setup.assistant_btn_apply": "Käytä",
-    "setup.assistant_stage_hint": "Käytä valmistelee ehdotuksen 5 minuutiksi ja avaa integraation asetukset — paina Määritä tarkistaaksesi ja tallentaaksesi. Kertakäyttöinen; yli 5 minuutissa vanhentunut tai muualla avattu ehdotus on käytettävä uudelleen.",
-    "setup.assistant_col_setting": "Asetus",
-    "setup.assistant_col_current": "Nykyinen",
-    "setup.assistant_col_proposed": "Ehdotus",
-    "setup.assistant_col_reason": "Perustelu",
-    "setup.assistant_refused_head": "Hylätty",
-    "setup.assistant_unchanged_head": "Jo ehdotetussa arvossa",
-    "setup.assistant_empty": "Ei sovellettavia muutoksia.",
-    "setup.assistant_applied": "Ehdotus valmisteltu 5 minuutiksi. Avataan asetukset — paina Määritä tarkistaaksesi ja tallentaaksesi.",
-    "setup.assistant_ai_task_label": "Tai kysy AI Task -entiteetiltä",
-    "setup.assistant_btn_ask": "Kysy",
-    "setup.assistant_ai_task_disclaimer": "Home Assistant lähettää tässä näytetyn tekstin valitsemallesi AI Task -entiteetille; sen palveluntarjoaja tai oma paikallinen mallisi vastaanottaa sen ja noudattaa omaa säilytysaikaansa.",
-    "setup.assistant_err": "Avustajan toiminto epäonnistui: {err}",
-    "setup.assistant_busy": "Käsitellään…",
-    "setup.assistant_busy_ask": "Kysytään {entity} — tämä voi kestää minuutin…",
-    "setup.assistant_result": "Ehdotuksia: {n} — tarkista ne alta ja paina sitten Käytä.",
-    "setup.assistant_result_refused": "Ehdotuksia: {n}, hylätty: {m} — tarkista ne alta ja paina sitten Käytä.",
-    "setup.assistant_none_usable": "Ei käyttökelpoista ehdotusta: kaikki {m} hylättiin (lueteltu alla).",
-    "setup.assistant_no_items": "Vastaus ei ehdottanut asetuksia.",
     "savings.col_month": "Kuukausi",
     "savings.col_baseline": "Vertailukohta",
     "savings.col_actual": "Toteutunut",
@@ -4456,31 +4356,6 @@ const STRINGS = {
     "advisor.feedback_frequency": "kompressorfrekvens",
     "advisor.feedback_flow": "vannmassestrøm",
     "advisor.act_dismiss": "Avvis",
-    "setup.assistant_title": "AI-oppsettsassistent",
-    "setup.assistant_disclaimer": "Forslag kan være feil. Du gjennomgår hver endring på innstillingssiden før noe lagres. Ved kopiering og liming forlater bare det anonymiserte oppsettsgrunnlaget Home Assistant til assistenten du limer det inn i; komfort- og varmtvannstemperaturer foreslås aldri.",
-    "setup.assistant_btn_export": "Vis hva som sendes",
-    "setup.assistant_answer_ph": "Lim inn assistentens hpo-suggest/1 JSON-svar her...",
-    "setup.assistant_btn_validate": "Valider",
-    "setup.assistant_btn_apply": "Bruk",
-    "setup.assistant_stage_hint": "Bruk klargjør forslaget i 5 minutter og åpner Integrasjonsinnstillinger — trykk Konfigurer for å gjennomgå og lagre. Engangsbruk; et forslag som ikke åpnes innen 5 minutter eller åpnes et annet sted må brukes på nytt.",
-    "setup.assistant_col_setting": "Innstilling",
-    "setup.assistant_col_current": "Nåværende",
-    "setup.assistant_col_proposed": "Foreslått",
-    "setup.assistant_col_reason": "Begrunnelse",
-    "setup.assistant_refused_head": "Avvist",
-    "setup.assistant_unchanged_head": "Allerede som foreslått",
-    "setup.assistant_empty": "Ingen endringer å bruke.",
-    "setup.assistant_applied": "Forslag klargjort i 5 minutter. Åpner innstillinger — trykk Konfigurer for å gjennomgå og lagre.",
-    "setup.assistant_ai_task_label": "Eller spør en AI Task-entitet",
-    "setup.assistant_btn_ask": "Spør",
-    "setup.assistant_ai_task_disclaimer": "Home Assistant sender teksten som vises her til AI Task-entiteten du velger; leverandøren, eller din egen lokale modell, mottar den og bruker sin egen lagringstid.",
-    "setup.assistant_err": "Kunne ikke kjøre assistenthandlingen: {err}",
-    "setup.assistant_busy": "Arbeider…",
-    "setup.assistant_busy_ask": "Spør {entity} — dette kan ta opptil ett minutt…",
-    "setup.assistant_result": "Forslag: {n} — se gjennom dem nedenfor, og trykk deretter Bruk.",
-    "setup.assistant_result_refused": "Forslag: {n}, avvist: {m} — se gjennom dem nedenfor, og trykk deretter Bruk.",
-    "setup.assistant_none_usable": "Ingen brukbare forslag: alle {m} ble avvist (oppført nedenfor).",
-    "setup.assistant_no_items": "Svaret foreslo ingen innstillinger.",
     "savings.col_month": "Måned",
     "savings.col_baseline": "Referanse",
     "savings.col_actual": "Faktisk",
@@ -5361,31 +5236,6 @@ const STRINGS = {
     "advisor.feedback_frequency": "kompressorfrekvens",
     "advisor.feedback_flow": "vandmassestrøm",
     "advisor.act_dismiss": "Afvis",
-    "setup.assistant_title": "AI-opsætningsassistent",
-    "setup.assistant_disclaimer": "Forslag kan være forkerte. Du gennemgår hver ændring på indstillingssiden, før noget gemmes. Ved kopiering og indsættelse forlader kun det anonymiserede opsætningsgrundlag Home Assistant til den assistent, du indsætter det i; komfort- og varmtvandstemperaturer foreslås aldrig.",
-    "setup.assistant_btn_export": "Vis hvad der sendes",
-    "setup.assistant_answer_ph": "Indsæt assistentens hpo-suggest/1 JSON-svar her...",
-    "setup.assistant_btn_validate": "Validér",
-    "setup.assistant_btn_apply": "Anvend",
-    "setup.assistant_stage_hint": "Anvend klargør forslaget i 5 minutter og åbner Integrationsindstillinger — tryk på Konfigurér for at gennemgå og gemme. Engangsbrug; et forslag der ikke åbnes inden 5 minutter eller åbnes et andet sted skal anvendes igen.",
-    "setup.assistant_col_setting": "Indstilling",
-    "setup.assistant_col_current": "Nuværende",
-    "setup.assistant_col_proposed": "Foreslået",
-    "setup.assistant_col_reason": "Begrundelse",
-    "setup.assistant_refused_head": "Afvist",
-    "setup.assistant_unchanged_head": "Allerede som foreslået",
-    "setup.assistant_empty": "Ingen ændringer at anvende.",
-    "setup.assistant_applied": "Forslag klargjort i 5 minutter. Åbner indstillinger — tryk på Konfigurér for at gennemgå og gemme.",
-    "setup.assistant_ai_task_label": "Eller spørg en AI Task-entitet",
-    "setup.assistant_btn_ask": "Spørg",
-    "setup.assistant_ai_task_disclaimer": "Home Assistant sender teksten vist her til den AI Task-entitet, du vælger; dens udbyder, eller din egen lokale model, modtager den og anvender sin egen opbevaringstid.",
-    "setup.assistant_err": "Kunne ikke køre assistenthandlingen: {err}",
-    "setup.assistant_busy": "Arbejder…",
-    "setup.assistant_busy_ask": "Spørger {entity} — det kan tage op til et minut…",
-    "setup.assistant_result": "Forslag: {n} — gennemgå dem nedenfor, og tryk derefter på Anvend.",
-    "setup.assistant_result_refused": "Forslag: {n}, afvist: {m} — gennemgå dem nedenfor, og tryk derefter på Anvend.",
-    "setup.assistant_none_usable": "Intet brugbart forslag: alle {m} blev afvist (vist nedenfor).",
-    "setup.assistant_no_items": "Svaret foreslog ingen indstillinger.",
     "savings.col_month": "Måned",
     "savings.col_baseline": "Baseline",
     "savings.col_actual": "Faktisk",
@@ -15630,217 +15480,6 @@ function attachAdvisorPage(host, root) {
   }
 }
 
-const ASSISTANT_CSS = `
-.setup-assistant {
-  margin-top: var(--hpo-space-4, 16px);
-  padding-top: var(--hpo-space-3, 12px);
-  border-top: 1px solid var(--hpo-divider, #e0e0e0);
-}
-.setup-assistant .asst-head { margin: 0 0 6px; font-size: 1em; font-weight: 600; color: var(--hpo-text, #212121); }
-.setup-assistant .asst-note { margin: 6px 0; font-size: var(--hpo-text-sm, 13px); color: var(--hpo-text-2, #727272); line-height: 1.4; }
-.setup-assistant .asst-row { display: flex; flex-wrap: wrap; gap: var(--hpo-space-2, 8px); margin: var(--hpo-space-2, 8px) 0; }
-.setup-assistant .asst-btn {
-  min-height: 44px; min-width: 44px; box-sizing: border-box;
-  padding: 8px 14px; border-radius: var(--hpo-radius-s, 6px);
-  border: 1px solid var(--hpo-divider, #e0e0e0);
-  background: var(--hpo-surface-2, #f7f9fb); color: var(--hpo-ink, #212121);
-  font-family: inherit; font-size: var(--hpo-text-sm, 13px); font-weight: 500; cursor: pointer;
-}
-.setup-assistant .asst-btn:disabled {
-  background: var(--hpo-surface, #ffffff); color: var(--hpo-text-2, #727272);
-  border-style: dashed; cursor: default;
-}
-.setup-assistant .asst-answer {
-  width: 100%; box-sizing: border-box; min-height: 88px; padding: 8px;
-  font-family: monospace; font-size: var(--hpo-text-sm, 13px);
-  border: 1px solid var(--hpo-divider, #e0e0e0); border-radius: var(--hpo-radius-s, 6px);
-  background: var(--hpo-surface, #ffffff); color: var(--hpo-text, #212121);
-}
-.setup-assistant .asst-brief {
-  max-height: 220px; overflow: auto; padding: 8px; white-space: pre-wrap;
-  word-break: break-word; font-size: var(--hpo-text-xs, 12px);
-  border: 1px solid var(--hpo-divider, #e0e0e0); border-radius: var(--hpo-radius-s, 6px);
-  background: var(--hpo-surface-2, #f7f9fb); color: var(--hpo-ink, #212121);
-}
-.setup-assistant .asst-table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: var(--hpo-text-sm, 13px); }
-.setup-assistant .asst-table th, .setup-assistant .asst-table td {
-  text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--hpo-divider, #e0e0e0); vertical-align: top;
-}
-.setup-assistant .asst-status { margin-top: 6px; font-size: var(--hpo-text-sm, 13px); color: var(--hpo-text, #212121); }
-`;
-
-function aiTaskEntities(hass) {
-  if (!hass || !hass.services || !hass.services.ai_task || !hass.services.ai_task.generate_data) return [];
-  return Object.keys(hass.states || {})
-    .filter((id) => id.startsWith("ai_task.") && (Number(hass.states[id].attributes?.supported_features) || 0) & 1)
-    .sort();
-}
-
-function setupAssistantHtml(host) {
-  if (!isAdmin(host.hass)) return "";
-  const res = host._asstResult;
-  const escL = (k) => esc(L(k));
-  const list = (k) => (res && Array.isArray(res[k]) && res[k]) || [];
-  const accepted = list("accepted");
-  const refused = list("refused");
-  const unchanged = list("unchanged");
-  const table = accepted.length
-    ? `<table class="asst-table"><thead><tr>
-        ${[
-          "setup.assistant_col_setting",
-          "setup.assistant_col_current",
-          "setup.assistant_col_proposed",
-          "setup.assistant_col_reason",
-        ]
-          .map((k) => `<th>${escL(k)}</th>`)
-          .join("")}
-      </tr></thead><tbody>${accepted.map((item) => `<tr>
-        <td><code>${esc(String(item.key || ""))}</code></td>
-        <td>${esc(String(item.current ?? ""))}</td>
-        <td>${esc(String(item.value ?? ""))}</td>
-        <td>${esc(String(item.reason || ""))}</td>
-      </tr>`).join("")}</tbody></table>`
-    : "";
-  const refBlock = refused.length
-    ? `<p class="asst-note"><strong>${escL("setup.assistant_refused_head")}:</strong> ${refused.map(
-        (r) => `${esc(String(r.key || ""))} (${esc(String(r.reason_class || ""))})`
-      ).join(", ")}</p>`
-    : "";
-  const unchBlock = unchanged.length
-    ? `<p class="asst-note"><strong>${escL("setup.assistant_unchanged_head")}:</strong> ${unchanged.map((k) => esc(String(k))).join(", ")}</p>`
-    : "";
-  const aiEntities = aiTaskEntities(host.hass);
-  // While one call runs every control is disabled and the clicked one says so.
-  const busy = host._asstBusy || "";
-  const btn = (cls, key, off) => `<button type="button" class="asst-btn ${cls}"${busy || off ? ' disabled=""' : ""}${
-    busy === cls ? ' aria-busy="true"' : ""}>${escL(busy === cls ? "setup.assistant_busy" : key)}</button>`;
-  const aiBlock = aiEntities.length
-    ? `
-      <p class="asst-note">${escL("setup.assistant_ai_task_label")}</p>
-      <div class="asst-row">
-        <select class="asst-ai-entity"${busy ? ' disabled=""' : ""}>${aiEntities.map((id) => `<option value="${esc(id)}"${id === host._asstAiEntity ? " selected" : ""}>${esc(id)}</option>`).join("")}</select>
-        ${btn("asst-ask", "setup.assistant_btn_ask")}
-      </div>
-      <p class="asst-note">${escL("setup.assistant_ai_task_disclaimer")}</p>`
-    : "";
-  const dark = isDarkMode(host.hass);
-  return `<style>${themeFallbacks(ASSISTANT_CSS, dark)}</style>
-    <div class="setup-assistant">
-      <h3 class="asst-head">${escL("setup.assistant_title")}</h3>
-      <p class="asst-note">${escL("setup.assistant_disclaimer")}</p>
-      <div class="asst-row">
-        ${btn("asst-export", "setup.assistant_btn_export")}
-      </div>${aiBlock}
-      ${host._asstPrompt ? `<pre class="asst-brief">${esc(host._asstPrompt)}</pre>` : ""}
-      <textarea class="asst-answer" rows="5" placeholder="${escL("setup.assistant_answer_ph")}">${esc(host._asstAnswer || "")}</textarea>
-      <div class="asst-row">
-        ${btn("asst-validate", "setup.assistant_btn_validate")}
-        ${btn("asst-apply", "setup.assistant_btn_apply", !accepted.length)}
-      </div>
-      <p class="asst-note">${escL("setup.assistant_stage_hint")}</p>
-      <div class="asst-status" role="status">${esc(host._asstStatus || "")}</div>
-      ${table}${refBlock}${unchBlock}
-    </div>`;
-}
-
-/** The status a suggest_settings result leaves: what the table below holds,
- * or why it is empty -- no usable item (every one refused), nothing to change
- * (every item already at its value), or no item at all. */
-function assistantOutcomeText(out) {
-  const n = (k) => (Array.isArray(out && out[k]) ? out[k].length : 0);
-  const acc = n("accepted"), ref = n("refused");
-  if (acc) return ref ? L("setup.assistant_result_refused", { n: acc, m: ref }) : L("setup.assistant_result", { n: acc });
-  if (ref) return L("setup.assistant_none_usable", { m: ref });
-  return n("unchanged") ? L("setup.assistant_empty") : L("setup.assistant_no_items");
-}
-
-function attachSetupAssistant(host, root) {
-  const box = root.querySelector(".setup-assistant");
-  if (!box) return;
-  const ta = box.querySelector(".asst-answer");
-  ta?.addEventListener("input", (ev) => {
-    host._asstAnswer = (ev.target && ev.target.value) || "";
-  });
-  const aiSel = box.querySelector(".asst-ai-entity");
-  const call = async (svc, payload) => {
-    const entryId = await configEntryId(host);
-    const args = entryId ? { entry_id: entryId, ...payload } : payload;
-    const res = await host.hass.callService("heatpump_optimizer", svc, args, undefined, false, true);
-    return (res && res.response) || res || {};
-  };
-  // The render ending an outcome brings its status line, and the result table
-  // under it, into view: both sit below the brief and the answer field.
-  if (host._asstReveal && !host._asstBusy) {
-    host._asstReveal = false;
-    const st = box.querySelector(".asst-status");
-    if (st && typeof st.scrollIntoView === "function") st.scrollIntoView({ block: "start", behavior: "smooth" });
-  }
-  const readAnswer = () => (ta && ta.value) || host._asstAnswer || "";
-  // Validate and Ask render the same result; the source decides what Apply re-sends.
-  const suggest = async (payload, source) => {
-    const out = await call("suggest_settings", payload);
-    host._asstResult = out;
-    host._asstSource = source;
-    host._asstStatus = assistantOutcomeText(out);
-    host._asstReveal = true;
-  };
-  // One call at a time, every terminal path rendered: the busy state lives on
-  // the host, so a render while the call runs keeps it.
-  const runAction = async (ev, cls, handler, busyText) => {
-    stop(ev);
-    if (host._asstBusy) return;
-    if (aiSel && aiSel.value) host._asstAiEntity = aiSel.value;
-    host._asstAnswer = readAnswer();
-    host._asstBusy = cls;
-    host._asstStatus = busyText ? busyText() : L("setup.assistant_busy");
-    host._render();
-    try {
-      await handler();
-    } catch (err) {
-      host._asstStatus = L("setup.assistant_err", { err: serviceFailureText(host.hass, err) });
-      host._asstReveal = true;
-    } finally {
-      host._asstBusy = "";
-    }
-    host._render();
-  };
-  const wireAction = (cls, handler, busyText) => {
-    box.querySelector(`.${cls}`)?.addEventListener("click", (ev) => runAction(ev, cls, handler, busyText));
-  };
-  wireAction("asst-export", async () => {
-    const out = await call("export_tuning_brief", {});
-    host._asstPrompt = out.prompt || "";
-    host._asstStatus = "";
-  });
-  wireAction("asst-validate", async () => {
-    await suggest({ answer: readAnswer(), stage: false }, "paste");
-  });
-  const askEntity = () => host._asstAiEntity || aiTaskEntities(host.hass)[0] || "";
-  wireAction("asst-ask", async () => {
-    await suggest({ ai_task_entity: askEntity(), stage: false }, "ai_task");
-  }, () => L("setup.assistant_busy_ask", { entity: askEntity() }));
-  if (host._asstResult && Array.isArray(host._asstResult.accepted) && host._asstResult.accepted.length) {
-    box.querySelector(".asst-apply")?.addEventListener("click", (ev) => runAction(ev, "asst-apply", async () => {
-      const answer = host._asstSource === "ai_task"
-        ? JSON.stringify({
-          format: "hpo-suggest/1",
-          items: host._asstResult.accepted.map((i) => ({ key: i.key, value: i.value, reason: i.reason })),
-        })
-        : readAnswer();
-      const out = await call("suggest_settings", { answer, stage: true });
-      host._asstReveal = true;
-      if (out && out.staged === false) {
-        host._asstStatus = L("setup.assistant_empty");
-        return;
-      }
-      host._asstStatus = L("setup.assistant_applied");
-      host._asstBusy = "";
-      host._render();
-      await openHaLink(host, "options", null);
-    }));
-  }
-}
-
 /** The deep link into the Setup tab: that slot's assign picker, open. The
  * one owner of "take me to this sensor", for every tab that offers it (the
  * advisor ranking, the inbox's Assign, the Health checklist's Assign); the
@@ -23220,7 +22859,6 @@ class HeatpumpOptimizerCard extends PlanCard {
         this.setup.applyNote(dlg);
         attachAdvisorPage(this, dlg);
         attachScenarioToggle(this, dlg);
-        attachSetupAssistant(this, dlg);
         attachProcessSwitch(this, dlg);
       },
       // Leaving the setup page abandons a half-made assignment rather than
@@ -23494,8 +23132,7 @@ class HeatpumpOptimizerCard extends PlanCard {
         editing ? L("setup.editing_hint")
           : isAdmin(this._hass) ? L("setup.assign_hint") : ""
       }</div>
-      <div class="setup-result" role="status"></div>
-      ${setupAssistantHtml(this)}</div>`;
+      <div class="setup-result" role="status"></div></div>`;
   }
 
   // ---- The layout editor (v3.16.0, issue #40) ----------------------------

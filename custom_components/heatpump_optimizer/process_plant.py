@@ -16,7 +16,7 @@ from __future__ import annotations
 
 from collections import Counter
 from collections.abc import Mapping, Sequence
-from typing import Any
+from typing import Any, NamedTuple
 
 from . import hybrid_source, pump_mode, room_source
 from .const import (
@@ -42,6 +42,7 @@ from .const import (
     WATER_KG_PER_L,
 )
 from .entry_config import EntryConfig
+from .mixing_valve import is_throttling
 from .thermal_model import ThermalParameters
 from .zone_groups import is_zone_place, zone_place
 
@@ -52,6 +53,24 @@ BUFFER_PASS_THROUGH = "pass_through"
 BUFFER_STORE = "store"
 
 _VALVES = ("mixing_valve", "slab_shunt")
+
+
+class Apart(NamedTuple):
+    """Whether the entries prove two waters between the pump's pair and the house's; False: one water, or not known."""
+
+    supply: bool
+    ret: bool
+
+
+def waters_apart(config: Mapping[str, Any], p: ThermalParameters) -> Apart:
+    """Which of the pump's two pipes holds other water than the house's (the pre-fill's and the setup check's one answer).
+
+    A probed tank stands between both. A valve blends the supply of every circuit behind it and none beside it
+    (``valve_upper_direct_slab``), and what it sends back is the loops' own return water. A volume says that a tank
+    exists, not which pipe it sits in.
+    """
+    tank = bool(config.get(CONF_BUFFER_TANK_TEMP_ENTITY))
+    return Apart(tank or (is_throttling(p.mixing_valve_mode) and not p.slab_fed_direct), tank)
 
 
 def buffer_presence(config: Mapping[str, Any], p: ThermalParameters) -> str:
