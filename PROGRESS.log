@@ -10,3 +10,4 @@
 1798316913 CKPT judge still running snapshot 4b8750ac1280
 1798317107 CKPT archscore dS +0.0000 NULL (excl hub_solve_writes); mutation proof 15/16 killed (1 equiv); running HEAD 57-capture + D12 matrix snapshot 4fb1ce238f04
 1798317240 CKPT judge finished snapshot 1ee83cb15186
+1798317260 HB alive
