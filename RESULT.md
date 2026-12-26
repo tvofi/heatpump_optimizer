@@ -62,9 +62,9 @@ self-test governance-cost rc=0 (3 s, logs/053.log)
 self-test body-patch rc=0 (31 s, logs/054.log)
 self-test regret-oracle rc=0 (38 s, logs/055.log)
 self-test self-tests-outside-seat rc=0 (443 s, logs/056.log)
-self-test ci-watcher: NOT RUN
-self-test cloud-dispatcher: NOT RUN
-self-test cloud-relay: NOT RUN
+self-test ci-watcher rc=0 (2 s, logs/057.log)
+self-test cloud-dispatcher rc=0 (13 s, logs/058.log)
+self-test cloud-relay: NOT RUN to its end yet: running for 3 min, last line: ok   a PR past the slot bound is not launched and is owed QUEUED on the level
 self-test obligations-ledger: NOT RUN
 self-test post-merge-record-line: NOT RUN
 self-test post-merge-bookkeeping: NOT RUN
