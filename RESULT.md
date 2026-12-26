@@ -6,7 +6,7 @@ main=5b44b10d9568a950a21596fb828b72a1576135c3
 tree=19d29c373cf002c72ab5a6ea465e54eb511ed947
 
 class_ratchet rc=0 (79 s, logs/000.log)
-structure: NOT RUN
+structure rc=0 (99 s, logs/001.log)
 arch_score_head: NOT RUN
 assistant: NOT RUN
 backtest: NOT RUN
