@@ -537,12 +537,16 @@ def reanchor_zone_losses(
 
 
 def zone_temperatures(p: ThermalParameters, state: ThermalState) -> tuple[np.ndarray, np.ndarray]:
-    """Each group's air and slab temperature in ``state``, ``[K]`` each.
+    """Each zone's air and slab temperature in ``state``, ``[K]`` each.
 
-    A state that holds none, or holds them for another number of groups, puts
-    every group at the house's one room and one slab temperature.
+    One zone and two floors stand in the house's own fields. A state that holds
+    no group's, or holds them for another number of groups, puts every group at
+    the house's one room and one slab temperature.
     """
-    k = len(p.zone_groups)
+    k = len(p.zones)
+    if not p.zone_groups:
+        floors = (state.room_temperature,) if k == 1 else (state.upper_floor_temperature, state.lower_floor_temperature)
+        return np.array(floors, dtype=np.float64), np.full(k, float(state.slab_temperature))
 
     def read(values: tuple[float, ...] | None, house: float) -> np.ndarray:
         return np.full(k, house) if values is None or len(values) != k else np.array(values, dtype=np.float64)
