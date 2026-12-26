@@ -70,3 +70,4 @@
 1798264072 HB waits for done-mut
 1798264343 HB waits for done-mut
 1798265237 CKPT DONE handoff/r12-move-m7-store-schema c8a1628830c2c28df3cc8ffdd92db43a9795744a; body 714fa7e78eec197e23c2c7cf0c71a70debd1f96e; note: tests/stress.py tariff+cycle rows red at P05 base bee65f63dc too snapshot 64eb178ff915
+1798265241 DONE finished
