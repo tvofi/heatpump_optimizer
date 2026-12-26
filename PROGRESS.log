@@ -15,3 +15,4 @@
 1798284170 HB waits for done-whole
 1798284285 CKPT container restarted mid-run; relaunched full plan on same head snapshot 25eb0d9ca820
 1798284295 HB alive
+1798284297 HB waits for done-whole
