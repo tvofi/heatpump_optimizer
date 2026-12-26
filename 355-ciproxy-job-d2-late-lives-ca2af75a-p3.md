@@ -13,19 +13,11 @@ HOW TO RUN (binding, overrides any 'wait with sleep' wording below): the session
 A result with any NOT RUN step is never PASS: end with VERDICT: NOT RUN and the list. Run every command your brief names, by its command; do not choose a subset.
 ENVIRONMENT (binding): a test script run outside tests/run.sh needs `PYTHONPATH=tests/hastub`, as CI sets it, and nothing more; tests/run.sh needs none. Without it homeassistant is missing; with custom_components in it features.py fails the check `_bootstrap drops the package directory`, a red of the box alone. For a red suite publish every line that starts with FAIL with the 3 lines after it, never only the count. homeassistant is never installed. Set it in your script for every command; a step that failed with ModuleNotFoundError homeassistant is re-run, never reported as not run or red.
 
-# ciproxy-job-d2-mixed-late-12432522
+# ciproxy-job-d2-late-lives-ca2af75a-p3
 
-Decision: whether the repair now ordered for batch D2 is enough for the combi house.
+Decision: which of D2's arms ships, by what a combi house pays and whether it goes short.
 
-tvofi/heatpump_optimizer. Read-only except your one result ref: no pull request, no other push, no repair. Pin identity as above; post your comms INIT line first. Low effort: run the fixed scripts and publish. `git fetch -q --unshallow --tags origin; git fetch -q origin refs/heads/probe/job-d2-mixed-late-12432522 refs/heads/probe/d2-head`; detached checkout of d6352a0614a7aa3a6c0ed666bbdb2cdec7d45f09. Its README.md is the whole order (28 lives); v11.2.0 is the tag to fetch. Publish refs/heads/ciproxy/job-d2-mixed-late-12432522 with both out directories whole, the score files, and a RESULT.md naming the processor and each command's rc; judge nothing, repair nothing; host paths replaced. Its last line is `VERDICT: PASS` only if both commands ended rc 0 and no line starts with FAILED, else `VERDICT: FAIL` with the reason. Before DONE, fetch your result ref and list it: the files must be there. Then end.
-
-
-LAST STEP (binding): after your result is published and DONE is posted, run `bash $HOME/seat_comms.sh done finished`, stop every Monitor and background task, then end.
-
-
-A review's evidence: exactly one file, ev/HEAD.txt, holding the full head SHA its verdict names; no other ev/ file may differ from it only by case (the bus refuses both faults). Every finding item of the verdict, notes included, carries a line 'Carry: <group>', 'Carry: #<issue>' or 'Carry: dismissed: <reason of two words or more>' ('Carry: none' is refused).
-
-End of the job: after your return ref is pushed, cancel all monitors and background commands and end the session.
+tvofi/heatpump_optimizer. Read-only except your one result ref: no pull request, no other push, no repair. Pin identity as above; post your comms INIT line first. Low effort: run the fixed script and publish. `git fetch -q --unshallow --tags origin; git fetch -q origin refs/heads/probe/job-d2-late-lives-ca2af75a refs/heads/probe/d2-gate refs/heads/probe/d2-late-off refs/heads/probe/d2-late-level`; detached checkout of d39b430b8b04ebd0b78be92475e1deda428b0d91 (else VERDICT: SETUP-REFUSED). Its README.md is the whole order. You are box 3: run ONLY part 3, with that part's two words in front of the command. Publish refs/heads/ciproxy/job-d2-late-lives-ca2af75a-p3 with d12_layered/out-layered whole and a RESULT.md naming the processor, the time taken, the lives in and the command's rc; publish what there is after 30 minutes and again at the end; judge nothing, repair nothing; host paths replaced. Last line `VERDICT: PASS` only if the command ended rc 0 and no line starts with FAILED, else `VERDICT: INCOMPLETE` or `VERDICT: FAIL` with the reason. Before DONE, fetch your result ref and list it: the files must be there. Then end.
 
 
 LAST STEP (binding): after your result is published and DONE is posted, run `bash $HOME/seat_comms.sh done finished`, stop every Monitor and background task, then end.
@@ -35,4 +27,4 @@ A review's evidence: exactly one file, ev/HEAD.txt, holding the full head SHA it
 
 End of the job: after your return ref is pushed, cancel all monitors and background commands and end the session.
 
-Comms topic `ciproxy-job-d2-mixed-late-12432522`
+Comms topic `ciproxy-job-d2-late-lives-ca2af75a-p3`
