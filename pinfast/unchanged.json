@@ -117,7 +117,7 @@
   "rc": 0,
   "failed": 0,
   "seconds": 21.4,
-  "harmless": "not needed"
+  "harmless": "LIVES"
  },
  "tests/validate.py": {
   "rc": 0,
