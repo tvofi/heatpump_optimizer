@@ -1,0 +1,228 @@
+ROW table [300.0, 0.2, 0.0, 'wide steps', 24, 21.5, 55.0] draw 0 dear None div 1.0
+  whole solve 1
+    space price None s 0.0 arm off warm False value 20266.036 optimal runs 0 nit 0 nfev 0 []
+    space price None s 3.17 arm both warm False value 193.981 optimal runs 10 nit 161 nfev 630 [(21, 94, 'CONVERGENCE:', 195.47, 0.39), (6, 37, 'CONVERGENCE:', 195.074, 0.15), (15, 63, 'CONVERGENCE:', 194.687, 0.26), (1, 7, 'CONVERGENCE:', 194.686, 0.03), (38, 151, 'CONVERGENCE:', 193.981, 0.82), (1, 8, 'CONVERGENCE:', 193.981, 0.04), (29, 86, 'CONVERGENCE:', 195.932, 0.48), (6, 42, 'CONVERGENCE:', 195.632, 0.22), (35, 105, 'CONVERGENCE:', 195.928, 0.57), (9, 37, 'CONVERGENCE:', 194.289, 0.17)]
+  whole solve 1 ends, s 5.48 value 738.676
+ROW ends: s 5.48 whole solves 1 space solves 2 taking s 3.17 descents 10 iterations 161 evaluations 630
+ROW table [300.0, 0.2, 0.0, 'wide steps', 24, 21.5, 55.0] draw 1 dear None div 1.0
+  whole solve 1
+    space price None s 0.0 arm off warm False value 20271.918 optimal runs 0 nit 0 nfev 0 []
+    space price None s 2.91 arm both warm False value 193.949 optimal runs 10 nit 133 nfev 595 [(19, 76, 'CONVERGENCE:', 195.56, 0.34), (1, 8, 'CONVERGENCE:', 195.56, 0.04), (26, 147, 'CONVERGENCE:', 193.957, 0.7), (3, 21, 'CONVERGENCE:', 193.949, 0.11), (25, 92, 'CONVERGENCE:', 194.566, 0.51), (1, 15, 'CONVERGENCE:', 194.566, 0.07), (29, 99, 'CONVERGENCE:', 195.553, 0.47), (0, 20, 'ABNORMAL:', 195.553, 0.09), (28, 97, 'CONVERGENCE:', 194.458, 0.44), (1, 20, 'CONVERGENCE:', 194.458, 0.1)]
+  whole solve 1 ends, s 5.34 value 625.224
+ROW ends: s 5.35 whole solves 1 space solves 2 taking s 2.91 descents 10 iterations 133 evaluations 595
+ROW table [300.0, 0.2, 0.0, 'wide steps', 24, 21.5, 55.0] draw 2 dear None div 1.0
+  whole solve 1
+    space price None s 0.0 arm off warm False value 20269.739 optimal runs 0 nit 0 nfev 0 []
+    space price None s 2.53 arm both warm False value 194.09 optimal runs 10 nit 116 nfev 486 [(15, 60, 'CONVERGENCE:', 196.236, 0.29), (0, 21, 'ABNORMAL:', 196.236, 0.11), (20, 74, 'CONVERGENCE:', 194.09, 0.37), (1, 18, 'CONVERGENCE:', 194.09, 0.08), (21, 118, 'CONVERGENCE:', 194.51, 0.61), (9, 30, 'CONVERGENCE:', 194.409, 0.16), (31, 87, 'CONVERGENCE:', 195.636, 0.49), (0, 21, 'ABNORMAL:', 195.636, 0.1), (18, 53, 'CONVERGENCE:', 196.03, 0.27), (1, 4, 'CONVERGENCE:', 196.03, 0.02)]
+  whole solve 1 ends, s 4.99 value 588.789
+ROW ends: s 4.99 whole solves 1 space solves 2 taking s 2.53 descents 10 iterations 116 evaluations 486
+ROW table [300.0, 0.2, 0.0, 'wide steps', 24, 21.5, 55.0] draw 3 dear None div 1.0
+  whole solve 1
+    space price None s 0.0 arm off warm False value 20235.161 optimal runs 0 nit 0 nfev 0 []
+    space price None s 2.53 arm both warm False value 194.037 optimal runs 10 nit 150 nfev 531 [(37, 118, 'CONVERGENCE:', 194.257, 0.63), (0, 21, 'ABNORMAL:', 194.257, 0.11), (11, 47, 'CONVERGENCE:', 194.783, 0.28), (9, 29, 'CONVERGENCE:', 194.524, 0.15), (29, 93, 'CONVERGENCE:', 195.615, 0.41), (11, 51, 'CONVERGENCE:', 194.158, 0.2), (26, 78, 'CONVERGENCE:', 194.1, 0.33), (4, 25, 'CONVERGENCE:', 194.037, 0.1), (22, 61, 'CONVERGENCE:', 196.008, 0.26), (1, 8, 'CONVERGENCE:', 196.008, 0.03)]
+  whole solve 1 ends, s 4.74 value 703.792
+ROW ends: s 4.74 whole solves 1 space solves 2 taking s 2.53 descents 10 iterations 150 evaluations 531
+ROW table [300.0, 0.18, 9.0, 'steps', 24, 21.2, 55.0] draw 0 dear None div 1.0
+  whole solve 1
+    space price None s 0.0 arm off warm False value 536.788 optimal runs 0 nit 0 nfev 0 []
+    space price None s 2.58 arm both warm False value 41.484 optimal runs 10 nit 127 nfev 511 [(36, 144, 'CONVERGENCE:', 41.57, 0.68), (1, 7, 'CONVERGENCE:', 41.57, 0.04), (15, 38, 'CONVERGENCE:', 70.264, 0.21), (1, 20, 'CONVERGENCE:', 70.264, 0.1), (12, 56, 'CONVERGENCE:', 42.262, 0.3), (1, 9, 'CONVERGENCE:', 42.262, 0.05), (24, 99, 'CONVERGENCE:', 41.818, 0.55), (0, 19, 'ABNORMAL:', 41.818, 0.08), (36, 112, 'CONVERGENCE:', 41.484, 0.5), (1, 7, 'CONVERGENCE:', 41.484, 0.04)]
+  whole solve 1 ends, s 5.28 value 1634.978
+ROW ends: s 5.28 whole solves 1 space solves 2 taking s 2.58 descents 10 iterations 127 evaluations 511
+ROW table [300.0, 0.18, 9.0, 'steps', 24, 21.2, 55.0] draw 1 dear None div 1.0
+  whole solve 1
+    space price None s 0.0 arm off warm False value 535.513 optimal runs 0 nit 0 nfev 0 []
+    space price None s 2.14 arm both warm False value 41.459 optimal runs 10 nit 99 nfev 463 [(25, 96, 'CONVERGENCE:', 41.767, 0.51), (1, 16, 'CONVERGENCE:', 41.767, 0.08), (27, 90, 'CONVERGENCE:', 41.604, 0.42), (1, 8, 'CONVERGENCE:', 41.604, 0.04), (11, 45, 'CONVERGENCE:', 41.459, 0.19), (0, 21, 'ABNORMAL:', 41.459, 0.08), (12, 62, 'CONVERGENCE:', 42.223, 0.27), (1, 8, 'CONVERGENCE:', 42.223, 0.03), (21, 96, 'CONVERGENCE:', 42.466, 0.39), (0, 21, 'ABNORMAL:', 42.466, 0.09)]
+  whole solve 1 ends, s 4.93 value 1631.896
+ROW ends: s 4.94 whole solves 1 space solves 2 taking s 2.14 descents 10 iterations 99 evaluations 463
+ROW table [500.0, 0.2, 5.0, 'two dips', 24, 21.2, 55.0] draw 0 dear None div 1.0
+  whole solve 1
+    space price None s 0.0 arm off warm False value 4046.834 optimal runs 0 nit 0 nfev 0 []
+    space price None s 4.4 arm both warm False value 37.521 optimal runs 10 nit 364 nfev 818 [(70, 148, 'CONVERGENCE:', 38.052, 0.65), (1, 8, 'CONVERGENCE:', 38.052, 0.03), (41, 79, 'CONVERGENCE:', 38.798, 0.43), (60, 137, 'CONVERGENCE:', 37.634, 0.77), (44, 100, 'CONVERGENCE:', 38.848, 0.57), (9, 27, 'CONVERGENCE:', 38.605, 0.14), (78, 170, 'CONVERGENCE:', 37.539, 0.94), (9, 22, 'CONVERGENCE:', 37.521, 0.12), (50, 117, 'CONVERGENCE:', 38.009, 0.66), (2, 10, 'CONVERGENCE:', 38.009, 0.05)]
+  whole solve 1 ends, s 6.25 value 918.397
+ROW ends: s 6.25 whole solves 1 space solves 2 taking s 4.4 descents 10 iterations 364 evaluations 818
+ROW table [500.0, 0.2, 5.0, 'two dips', 24, 21.2, 55.0] draw 1 dear None div 1.0
+  whole solve 1
+    space price None s 0.0 arm off warm False value 3919.237 optimal runs 0 nit 0 nfev 0 []
+    space price None s 2.78 arm both warm False value 37.63 optimal runs 10 nit 201 nfev 548 [(39, 68, 'CONVERGENCE:', 38.162, 0.29), (1, 5, 'CONVERGENCE:', 38.162, 0.02), (38, 110, 'ABNORMAL:', 39.353, 0.62), (0, 21, 'ABNORMAL:', 39.353, 0.0), (50, 105, 'CONVERGENCE:', 37.63, 0.6), (0, 21, 'ABNORMAL:', 37.63, 0.11), (37, 82, 'CONVERGENCE:', 39.107, 0.47), (1, 7, 'CONVERGENCE:', 39.107, 0.04), (35, 108, 'ABNORMAL:', 38.515, 0.6), (0, 21, 'ABNORMAL:', 38.515, 0.0)]
+  whole solve 1 ends, s 4.58 value 942.859
+ROW ends: s 4.58 whole solves 1 space solves 2 taking s 2.79 descents 10 iterations 201 evaluations 548
+ROW table [300.0, 0.22, 3.0, 'two dips', 24, 21.3, None] draw 0 dear None div 1.0
+  whole solve 1
+    space price None s 0.0 arm off warm False value 15803.068 optimal runs 0 nit 0 nfev 0 []
+    space price None s 3.24 arm both warm False value 44.52 optimal runs 10 nit 154 nfev 585 [(24, 63, 'CONVERGENCE:', 45.867, 0.33), (2, 18, 'CONVERGENCE:', 45.866, 0.08), (38, 126, 'CONVERGENCE:', 45.462, 0.71), (2, 11, 'CONVERGENCE:', 45.46, 0.06), (23, 125, 'ABNORMAL:', 44.52, 0.76), (0, 21, 'ABNORMAL:', 44.52, 0.0), (17, 74, 'CONVERGENCE:', 46.17, 0.4), (1, 8, 'CONVERGENCE:', 46.17, 0.05), (47, 118, 'CONVERGENCE:', 45.066, 0.71), (0, 21, 'ABNORMAL:', 45.066, 0.11)]
+  whole solve 1 ends, s 3.49 value 113.428
+ROW ends: s 3.49 whole solves 1 space solves 2 taking s 3.24 descents 10 iterations 154 evaluations 585
+ROW table [300.0, 0.22, 3.0, 'two dips', 24, 21.3, None] draw 1 dear None div 1.0
+  whole solve 1
+    space price None s 0.0 arm off warm False value 15816.857 optimal runs 0 nit 0 nfev 0 []
+    space price None s 3.09 arm both warm False value 44.512 optimal runs 10 nit 201 nfev 631 [(26, 61, 'CONVERGENCE:', 44.512, 0.32), (1, 8, 'CONVERGENCE:', 44.512, 0.03), (33, 116, 'CONVERGENCE:', 45.625, 0.57), (0, 21, 'ABNORMAL:', 45.625, 0.11), (38, 116, 'CONVERGENCE:', 44.6, 0.48), (1, 19, 'CONVERGENCE:', 44.6, 0.09), (36, 85, 'CONVERGENCE:', 46.507, 0.44), (1, 7, 'CONVERGENCE:', 46.507, 0.03), (61, 169, 'CONVERGENCE:', 44.539, 0.87), (4, 29, 'CONVERGENCE:', 44.535, 0.11)]
+  whole solve 1 ends, s 3.32 value 141.69
+ROW ends: s 3.32 whole solves 1 space solves 2 taking s 3.09 descents 10 iterations 201 evaluations 631
+ROW table [300.0, 0.22, 3.0, 'two dips', 24, 21.3, None] draw 0 dear 0.05 div 1.0
+  whole solve 1
+    space price None s 0.0 arm off warm False value 17127.617 optimal runs 0 nit 0 nfev 0 []
+    space price None s 4.08 arm both warm False value 10.029 optimal runs 13 nit 124 nfev 761 [(23, 98, 'CONVERGENCE:', 8.292, 0.46), (5, 43, 'CONVERGENCE:', 8.024, 0.17), (32, 150, 'CONVERGENCE:', 7.52, 0.77), (1, 9, 'CONVERGENCE:', 7.52, 0.04), (24, 98, 'CONVERGENCE:', 8.106, 0.53), (2, 11, 'CONVERGENCE:', 8.105, 0.05), (14, 107, 'CONVERGENCE:', 8.425, 0.56), (0, 20, 'ABNORMAL:', 8.425, 0.09), (16, 122, 'CONVERGENCE:', 8.139, 0.63), (1, 11, 'CONVERGENCE:', 8.139, 0.06), (3, 42, 'CONVERGENCE:', 10.029, 0.22), (3, 29, 'CONVERGENCE:', 10.054, 0.16), (0, 21, 'ABNORMAL:', 10.029, 0.09)]
+  whole solve 1 ends, s 4.47 value 117.531
+ROW ends: s 4.47 whole solves 1 space solves 2 taking s 4.08 descents 13 iterations 124 evaluations 761
+ROW matrix  draw 0 dear 0.05 div 1.0
+  whole solve 1
+    space price None s 0.0 arm off warm False value 10.198 optimal runs 0 nit 0 nfev 0 []
+    space price None s 4.43 arm both warm False value 4.848 optimal runs 15 nit 236 nfev 458 [(34, 55, 'CONVERGENCE:', 2.626, 0.43), (5, 23, 'CONVERGENCE:', 2.626, 0.2), (27, 51, 'CONVERGENCE:', 2.626, 0.48), (1, 4, 'CONVERGENCE:', 2.626, 0.03), (19, 38, 'CONVERGENCE:', 2.629, 0.36), (26, 46, 'CONVERGENCE:', 2.621, 0.44), (37, 84, 'CONVERGENCE:', 2.627, 0.83), (19, 35, 'CONVERGENCE:', 2.624, 0.31), (42, 66, 'CONVERGENCE:', 2.622, 0.61), (1, 3, 'CONVERGENCE:', 2.622, 0.02), (8, 16, 'CONVERGENCE:', 4.854, 0.14), (7, 16, 'CONVERGENCE:', 4.886, 0.14), (1, 4, 'CONVERGENCE:', 4.854, 0.03), (8, 15, 'CONVERGENCE:', 4.848, 0.13)]
+  whole solve 1 ends, s 4.53 value 4.848
+ROW ends: s 4.53 whole solves 1 space solves 2 taking s 4.44 descents 15 iterations 236 evaluations 458
+ROW table [300.0, 0.22, 3.0, 'two dips', 24, 21.3, None] draw 0 dear 0.01 div 1.0
+  whole solve 1
+    space price None s 0.0 arm off warm False value 17126.083 optimal runs 0 nit 0 nfev 0 []
+    space price None s 2.73 arm both warm False value 7.495 optimal runs 13 nit 90 nfev 620 [(9, 51, 'CONVERGENCE:', 7.976, 0.21), (4, 29, 'CONVERGENCE:', 7.976, 0.12), (13, 100, 'CONVERGENCE:', 6.538, 0.4), (1, 20, 'CONVERGENCE:', 6.538, 0.08), (1, 2, 'CONVERGENCE:', 814.658, 0.01), (1, 2, 'CONVERGENCE:', 814.657, 0.01), (12, 72, 'CONVERGENCE:', 7.445, 0.29), (1, 9, 'CONVERGENCE:', 7.445, 0.03), (19, 125, 'CONVERGENCE:', 7.058, 0.51), (1, 17, 'CONVERGENCE:', 7.058, 0.06), (11, 75, 'CONVERGENCE:', 7.496, 0.31), (14, 87, 'CONVERGENCE:', 7.61, 0.35), (3, 31, 'CONVERGENCE:', 7.495, 0.12)]
+  whole solve 1 ends, s 3.06 value 222.503
+ROW ends: s 3.06 whole solves 1 space solves 2 taking s 2.73 descents 13 iterations 90 evaluations 620
+ROW matrix  draw 0 dear 0.01 div 1.0
+  whole solve 1
+    space price None s 0.0 arm off warm False value 9.157 optimal runs 0 nit 0 nfev 0 []
+    space price None s 5.81 arm both warm False value 3.699 optimal runs 13 nit 211 nfev 656 [(16, 42, 'CONVERGENCE:', 1.583, 0.3), (31, 82, 'CONVERGENCE:', 1.578, 0.72), (23, 92, 'CONVERGENCE:', 1.586, 0.81), (18, 37, 'CONVERGENCE:', 1.58, 0.26), (18, 35, 'CONVERGENCE:', 1.649, 0.31), (19, 112, 'CONVERGENCE:', 1.584, 0.83), (34, 88, 'CONVERGENCE:', 1.581, 0.78), (1, 20, 'CONVERGENCE:', 1.581, 0.17), (29, 76, 'CONVERGENCE:', 1.58, 0.69), (1, 14, 'CONVERGENCE:', 1.58, 0.11), (13, 40, 'CONVERGENCE:', 3.699, 0.33), (7, 10, 'CONVERGENCE:', 3.699, 0.09), (1, 8, 'CONVERGENCE:', 3.699, 0.06)]
+  whole solve 1 ends, s 5.89 value 3.699
+ROW ends: s 5.89 whole solves 1 space solves 2 taking s 5.81 descents 13 iterations 211 evaluations 656
+ROW table [300.0, 0.22, 3.0, 'two dips', 24, 21.3, None] draw 0 dear 0 div 1.0
+  whole solve 1
+    space price None s 0.0 arm off warm False value 16966.5 optimal runs 0 nit 0 nfev 0 []
+    space price None s 1.24 arm both warm False value 7.494 optimal runs 13 nit 45 nfev 206 [(11, 16, 'CONVERGENCE:', 78.596, 0.09), (2, 9, 'CONVERGENCE:', 78.596, 0.04), (12, 54, 'CONVERGENCE:', 8.352, 0.28), (0, 21, 'ABNORMAL:', 8.352, 0.1), (0, 1, 'CONVERGENCE:', 814.114, 0.01), (0, 1, 'CONVERGENCE:', 814.114, 0.0), (1, 2, 'CONVERGENCE:', 814.114, 0.01), (0, 1, 'CONVERGENCE:', 814.114, 0.0), (1, 2, 'CONVERGENCE:', 814.114, 0.01), (0, 1, 'CONVERGENCE:', 814.114, 0.0), (13, 74, 'CONVERGENCE:', 7.494, 0.39), (4, 17, 'CONVERGENCE:', 10.476, 0.09), (1, 7, 'CONVERGENCE:', 7.494, 0.03)]
+  whole solve 1 ends, s 1.72 value 499.659
+ROW ends: s 1.72 whole solves 1 space solves 2 taking s 1.24 descents 13 iterations 45 evaluations 206
+ROW matrix  draw 0 dear 0 div 1.0
+  whole solve 1
+    space price None s 0.0 arm off warm False value 8.897 optimal runs 0 nit 0 nfev 0 []
+    space price None s 1.66 arm both warm False value 3.233 optimal runs 15 nit 96 nfev 176 [(2, 3, 'CONVERGENCE:', 1.466, 0.02), (0, 1, 'CONVERGENCE:', 1.466, 0.0), (12, 21, 'CONVERGENCE:', 1.313, 0.17), (1, 16, 'CONVERGENCE:', 1.313, 0.11), (15, 27, 'CONVERGENCE:', 1.313, 0.2), (1, 3, 'CONVERGENCE:', 1.313, 0.02), (32, 47, 'CONVERGENCE:', 1.313, 0.36), (1, 2, 'CONVERGENCE:', 1.313, 0.01), (0, 1, 'CONVERGENCE:', 25.913, 0.01), (0, 1, 'CONVERGENCE:', 25.913, 0.0), (13, 19, 'CONVERGENCE:', 3.237, 0.17), (12, 15, 'CONVERGENCE:', 3.328, 0.13), (1, 2, 'CONVERGENCE:', 3.237, 0.01), (5, 14, 'CONVERGENCE:', 3.233, 0.1)]
+  whole solve 1 ends, s 1.75 value 3.233
+ROW ends: s 1.76 whole solves 1 space solves 2 taking s 1.66 descents 15 iterations 96 evaluations 176
+ROW table [300.0, 0.22, 3.0, 'two dips', 24, 21.3, None] draw 0 dear -0.3 div 1.0
+  whole solve 1
+    space price None s 0.0 arm off warm False value 16804.699 optimal runs 0 nit 0 nfev 0 []
+    space price None s 1.63 arm both warm False value -3.982 optimal runs 13 nit 71 nfev 345 [(9, 48, 'CONVERGENCE:', 58.74, 0.19), (1, 8, 'CONVERGENCE:', 58.74, 0.04), (23, 86, 'CONVERGENCE:', -6.572, 0.45), (1, 8, 'CONVERGENCE:', -6.572, 0.04), (3, 4, 'CONVERGENCE:', 778.114, 0.02), (0, 1, 'CONVERGENCE:', 778.114, 0.0), (7, 54, 'CONVERGENCE:', 778.114, 0.23), (0, 1, 'CONVERGENCE:', 778.114, 0.0), (6, 47, 'CONVERGENCE:', 778.114, 0.2), (0, 1, 'CONVERGENCE:', 778.114, 0.0), (17, 22, 'CONVERGENCE:', -3.982, 0.09), (4, 64, 'CONVERGENCE:', -2.341, 0.24), (0, 1, 'CONVERGENCE:', -3.982, 0.0)]
+  whole solve 1 ends, s 2.17 value 698.396
+ROW ends: s 2.18 whole solves 1 space solves 2 taking s 1.63 descents 13 iterations 71 evaluations 345
+ROW matrix  draw 0 dear -0.3 div 1.0
+  whole solve 1
+    space price None s 0.0 arm off warm False value 0.786 optimal runs 0 nit 0 nfev 0 []
+    space price None s 2.84 arm both warm False value -31.842 optimal runs 13 nit 169 nfev 312 [(34, 73, 'CONVERGENCE:', -26.138, 0.65), (1, 2, 'CONVERGENCE:', -26.138, 0.01), (63, 84, 'CONVERGENCE:', -23.935, 0.72), (1, 2, 'CONVERGENCE:', -23.935, 0.01), (40, 97, 'CONVERGENCE:', -27.024, 0.74), (0, 1, 'CONVERGENCE:', -27.024, 0.0), (26, 39, 'CONVERGENCE:', -33.842, 0.37), (0, 1, 'CONVERGENCE:', -33.842, 0.0), (4, 9, 'CONVERGENCE:', -17.287, 0.08), (0, 1, 'CONVERGENCE:', -17.287, 0.0), (0, 1, 'CONVERGENCE:', -31.842, 0.01), (0, 1, 'CONVERGENCE:', -31.664, 0.01), (0, 1, 'CONVERGENCE:', -31.842, 0.0)]
+    space price None s 0.21 arm both warm True value -31.979 optimal runs 5 nit 8 nfev 16 [(6, 10, 'CONVERGENCE:', -33.979, 0.1), (0, 1, 'CONVERGENCE:', -33.979, 0.0), (0, 1, 'CONVERGENCE:', -31.979, 0.01), (2, 3, 'CONVERGENCE:', -18.891, 0.03), (0, 1, 'CONVERGENCE:', -31.979, 0.0)]
+  whole solve 1 ends, s 3.23 value -31.979
+  whole solve 2
+    space price None s 0.0 arm off warm False value 0.786 optimal runs 0 nit 0 nfev 0 []
+    space price None s 5.43 arm both warm False value -15.314 optimal runs 13 nit 334 nfev 630 [(56, 121, 'CONVERGENCE:', -17.122, 0.84), (1, 21, 'CONVERGENCE:', -17.122, 0.17), (48, 73, 'CONVERGENCE:', -17.918, 0.66), (1, 6, 'CONVERGENCE:', -17.918, 0.05), (58, 97, 'CONVERGENCE:', -15.887, 0.87), (10, 50, 'CONVERGENCE:', -15.896, 0.34), (49, 85, 'CONVERGENCE:', -15.419, 0.78), (0, 21, 'ABNORMAL:', -15.419, 0.17), (36, 65, 'CONVERGENCE:', -17.599, 0.54), (41, 50, 'CONVERGENCE:', -17.683, 0.43), (13, 17, 'CONVERGENCE:', -15.314, 0.16), (20, 22, 'CONVERGENCE:', -15.281, 0.21), (1, 2, 'CONVERGENCE:', -15.314, 0.01)]
+  whole solve 2 ends, s 5.53 value -15.314
+  whole solve 3
+    space price None s 0.0 arm off warm False value 0.786 optimal runs 0 nit 0 nfev 0 []
+    space price None s 6.49 arm both warm False value -15.314 optimal runs 17 nit 423 nfev 802 [(5, 9, 'CONVERGENCE:', -15.364, 0.08), (0, 1, 'CONVERGENCE:', -15.364, 0.0), (83, 156, 'CONVERGENCE:', -17.695, 1.18), (1, 6, 'CONVERGENCE:', -17.695, 0.05), (56, 121, 'CONVERGENCE:', -17.122, 1.05), (1, 21, 'CONVERGENCE:', -17.122, 0.14), (48, 73, 'CONVERGENCE:', -17.918, 0.57), (1, 6, 'CONVERGENCE:', -17.918, 0.04), (58, 97, 'CONVERGENCE:', -15.887, 0.81), (10, 50, 'CONVERGENCE:', -15.896, 0.34), (49, 85, 'CONVERGENCE:', -15.419, 0.73), (0, 21, 'ABNORMAL:', -15.419, 0.15), (36, 65, 'CONVERGENCE:', -17.599, 0.44), (41, 50, 'CONVERGENCE:', -17.683, 0.34)]
+  whole solve 3 ends, s 6.59 value -15.314
+  whole solve 4
+    space price None s 0.0 arm off warm False value 0.786 optimal runs 0 nit 0 nfev 0 []
+    space price None s 4.43 arm both warm False value -12.596 optimal runs 13 nit 230 nfev 503 [(37, 94, 'CONVERGENCE:', -16.175, 0.74), (1, 21, 'CONVERGENCE:', -16.175, 0.14), (37, 70, 'CONVERGENCE:', -16.366, 0.51), (10, 30, 'CONVERGENCE:', -16.387, 0.22), (47, 103, 'CONVERGENCE:', -15.85, 0.96), (1, 14, 'CONVERGENCE:', -15.85, 0.11), (49, 79, 'CONVERGENCE:', -14.474, 0.68), (0, 21, 'ABNORMAL:', -14.474, 0.19), (29, 45, 'CONVERGENCE:', -15.026, 0.41), (1, 2, 'CONVERGENCE:', -15.026, 0.01), (13, 17, 'CONVERGENCE:', -12.596, 0.16), (5, 6, 'CONVERGENCE:', -12.149, 0.06), (0, 1, 'CONVERGENCE:', -12.596, 0.0)]
+  whole solve 4 ends, s 4.52 value -12.596
+  whole solve 5
+    space price None s 0.0 arm off warm False value 0.786 optimal runs 0 nit 0 nfev 0 []
+    space price None s 6.07 arm both warm False value -13.515 optimal runs 17 nit 323 nfev 728 [(30, 42, 'CONVERGENCE:', -15.011, 0.39), (1, 2, 'CONVERGENCE:', -15.011, 0.01), (48, 139, 'ABNORMAL:', -16.431, 1.21), (0, 21, 'ABNORMAL:', -16.431, 0.0), (37, 94, 'CONVERGENCE:', -16.175, 0.73), (1, 21, 'CONVERGENCE:', -16.175, 0.17), (37, 70, 'CONVERGENCE:', -16.366, 0.57), (10, 30, 'CONVERGENCE:', -16.387, 0.22), (47, 103, 'CONVERGENCE:', -15.85, 0.81), (1, 14, 'CONVERGENCE:', -15.85, 0.09), (49, 79, 'CONVERGENCE:', -14.474, 0.64), (0, 21, 'ABNORMAL:', -14.474, 0.18), (29, 45, 'CONVERGENCE:', -15.026, 0.39), (1, 2, 'CONVERGENCE:', -15.026, 0.01)]
+  whole solve 5 ends, s 6.18 value -13.515
+ROW ends: s 26.06 whole solves 5 space solves 11 taking s 25.48 descents 78 iterations 1487 evaluations 2991
+ROW table [300.0, 0.22, 3.0, 'two dips', 24, 21.3, None] draw 0 dear 0.05 div 10.0
+  whole solve 1
+    space price None s 0.0 arm off warm False value 1712.762 optimal runs 0 nit 0 nfev 0 []
+    space price None s 3.48 arm both warm False value 0.872 optimal runs 13 nit 114 nfev 687 [(21, 101, 'CONVERGENCE:', 0.967, 0.47), (18, 72, 'CONVERGENCE:', 0.861, 0.34), (21, 133, 'CONVERGENCE:', 0.81, 0.7), (0, 21, 'ABNORMAL:', 0.81, 0.11), (1, 2, 'CONVERGENCE:', 81.683, 0.01), (1, 2, 'CONVERGENCE:', 81.683, 0.01), (17, 98, 'CONVERGENCE:', 0.827, 0.46), (0, 21, 'ABNORMAL:', 0.827, 0.08), (13, 100, 'CONVERGENCE:', 0.82, 0.41), (2, 21, 'CONVERGENCE:', 0.82, 0.09), (12, 71, 'CONVERGENCE:', 0.872, 0.36), (7, 34, 'CONVERGENCE:', 0.9, 0.17), (1, 11, 'CONVERGENCE:', 0.872, 0.05)]
+  whole solve 1 ends, s 3.87 value 18.803
+ROW ends: s 3.87 whole solves 1 space solves 2 taking s 3.48 descents 13 iterations 114 evaluations 687
+ROW matrix  draw 0 dear 0.05 div 10.0
+  whole solve 1
+    space price None s 0.0 arm off warm False value 1.02 optimal runs 0 nit 0 nfev 0 []
+    space price None s 3.31 arm both warm False value 0.485 optimal runs 15 nit 177 nfev 343 [(30, 50, 'CONVERGENCE:', 0.263, 0.46), (1, 2, 'CONVERGENCE:', 0.263, 0.01), (18, 48, 'CONVERGENCE:', 0.263, 0.45), (11, 19, 'CONVERGENCE:', 0.263, 0.17), (27, 35, 'CONVERGENCE:', 0.262, 0.33), (1, 2, 'CONVERGENCE:', 0.262, 0.01), (21, 56, 'CONVERGENCE:', 0.263, 0.5), (7, 10, 'CONVERGENCE:', 0.263, 0.08), (30, 68, 'CONVERGENCE:', 0.263, 0.61), (1, 2, 'CONVERGENCE:', 0.263, 0.01), (10, 13, 'CONVERGENCE:', 0.485, 0.11), (17, 32, 'CONVERGENCE:', 0.487, 0.25), (1, 2, 'CONVERGENCE:', 0.485, 0.01), (1, 2, 'CONVERGENCE:', 0.485, 0.02)]
+  whole solve 1 ends, s 3.41 value 0.485
+ROW ends: s 3.42 whole solves 1 space solves 2 taking s 3.32 descents 15 iterations 177 evaluations 343
+ROW table [300.0, 0.22, 3.0, 'two dips', 24, 21.3, None] draw 0 dear 0.01 div 10.0
+  whole solve 1
+    space price None s 0.0 arm off warm False value 1712.608 optimal runs 0 nit 0 nfev 0 []
+    space price None s 3.4 arm both warm False value 0.751 optimal runs 13 nit 130 nfev 688 [(17, 81, 'CONVERGENCE:', 0.859, 0.38), (17, 111, 'CONVERGENCE:', 0.716, 0.52), (20, 57, 'CONVERGENCE:', 0.759, 0.26), (0, 21, 'ABNORMAL:', 0.759, 0.11), (1, 2, 'CONVERGENCE:', 81.466, 0.01), (1, 2, 'CONVERGENCE:', 81.466, 0.01), (34, 146, 'CONVERGENCE:', 0.692, 0.68), (0, 21, 'ABNORMAL:', 0.692, 0.1), (9, 76, 'CONVERGENCE:', 0.775, 0.34), (0, 21, 'ABNORMAL:', 0.775, 0.1), (12, 61, 'CONVERGENCE:', 0.751, 0.27), (17, 68, 'CONVERGENCE:', 0.751, 0.31), (2, 21, 'CONVERGENCE:', 0.751, 0.1)]
+  whole solve 1 ends, s 3.77 value 27.383
+ROW ends: s 3.77 whole solves 1 space solves 2 taking s 3.4 descents 13 iterations 130 evaluations 688
+ROW matrix  draw 0 dear 0.01 div 10.0
+  whole solve 1
+    space price None s 0.0 arm off warm False value 0.916 optimal runs 0 nit 0 nfev 0 []
+    space price None s 3.44 arm both warm False value 0.366 optimal runs 13 nit 158 nfev 379 [(21, 41, 'CONVERGENCE:', 0.158, 0.36), (1, 2, 'CONVERGENCE:', 0.158, 0.01), (20, 71, 'CONVERGENCE:', 0.159, 0.5), (1, 2, 'CONVERGENCE:', 0.159, 0.01), (40, 88, 'CONVERGENCE:', 0.158, 0.81), (1, 2, 'CONVERGENCE:', 0.158, 0.01), (12, 49, 'CONVERGENCE:', 0.16, 0.41), (1, 2, 'CONVERGENCE:', 0.16, 0.01), (33, 84, 'CONVERGENCE:', 0.158, 0.75), (1, 2, 'CONVERGENCE:', 0.158, 0.01), (16, 22, 'CONVERGENCE:', 0.366, 0.19), (10, 12, 'CONVERGENCE:', 0.367, 0.1), (1, 2, 'CONVERGENCE:', 0.366, 0.01)]
+  whole solve 1 ends, s 3.53 value 0.366
+ROW ends: s 3.53 whole solves 1 space solves 2 taking s 3.44 descents 13 iterations 158 evaluations 379
+ROW table [300.0, 0.22, 3.0, 'two dips', 24, 21.3, None] draw 0 dear 0 div 10.0
+  whole solve 1
+    space price None s 0.0 arm off warm False value 1696.65 optimal runs 0 nit 0 nfev 0 []
+    space price None s 1.87 arm both warm False value 0.747 optimal runs 13 nit 67 nfev 331 [(12, 42, 'CONVERGENCE:', 7.857, 0.22), (0, 21, 'ABNORMAL:', 7.857, 0.11), (15, 65, 'CONVERGENCE:', 0.831, 0.3), (0, 21, 'ABNORMAL:', 0.831, 0.09), (0, 1, 'CONVERGENCE:', 81.411, 0.01), (0, 1, 'CONVERGENCE:', 81.411, 0.0), (1, 2, 'CONVERGENCE:', 81.411, 0.01), (0, 1, 'CONVERGENCE:', 81.411, 0.0), (1, 2, 'CONVERGENCE:', 81.411, 0.01), (0, 1, 'CONVERGENCE:', 81.411, 0.0), (30, 92, 'CONVERGENCE:', 0.747, 0.49), (7, 68, 'CONVERGENCE:', 1.236, 0.33), (1, 14, 'CONVERGENCE:', 0.747, 0.06)]
+  whole solve 1 ends, s 2.36 value 78.253
+ROW ends: s 2.36 whole solves 1 space solves 2 taking s 1.87 descents 13 iterations 67 evaluations 331
+ROW matrix  draw 0 dear 0 div 10.0
+  whole solve 1
+    space price None s 0.0 arm off warm False value 0.89 optimal runs 0 nit 0 nfev 0 []
+    space price None s 1.31 arm both warm False value 0.314 optimal runs 15 nit 68 nfev 122 [(2, 3, 'CONVERGENCE:', 0.147, 0.03), (0, 1, 'CONVERGENCE:', 0.147, 0.0), (11, 20, 'CONVERGENCE:', 0.131, 0.19), (0, 18, 'ABNORMAL:', 0.131, 0.13), (12, 14, 'CONVERGENCE:', 0.131, 0.13), (1, 2, 'CONVERGENCE:', 0.131, 0.01), (18, 29, 'CONVERGENCE:', 0.131, 0.28), (1, 2, 'CONVERGENCE:', 0.131, 0.01), (0, 1, 'CONVERGENCE:', 2.591, 0.01), (0, 1, 'CONVERGENCE:', 2.591, 0.0), (8, 9, 'CONVERGENCE:', 0.327, 0.06), (13, 17, 'CONVERGENCE:', 0.315, 0.12), (0, 1, 'CONVERGENCE:', 0.315, 0.0), (1, 2, 'CONVERGENCE:', 0.314, 0.01)]
+  whole solve 1 ends, s 1.41 value 0.314
+ROW ends: s 1.41 whole solves 1 space solves 2 taking s 1.31 descents 15 iterations 68 evaluations 122
+ROW table [300.0, 0.22, 3.0, 'two dips', 24, 21.3, None] draw 0 dear -0.3 div 10.0
+  whole solve 1
+    space price None s 0.0 arm off warm False value 1680.47 optimal runs 0 nit 0 nfev 0 []
+    space price None s 2.54 arm both warm False value -0.282 optimal runs 13 nit 115 nfev 510 [(10, 80, 'ABNORMAL:', 5.87, 0.42), (0, 17, 'ABNORMAL:', 5.87, 0.0), (24, 106, 'CONVERGENCE:', -0.705, 0.57), (1, 20, 'CONVERGENCE:', -0.705, 0.1), (3, 4, 'CONVERGENCE:', 77.811, 0.02), (0, 1, 'CONVERGENCE:', 77.811, 0.0), (30, 108, 'CONVERGENCE:', 77.811, 0.53), (0, 1, 'CONVERGENCE:', 77.811, 0.0), (18, 30, 'CONVERGENCE:', 77.811, 0.12), (0, 1, 'CONVERGENCE:', 77.811, 0.0), (9, 47, 'CONVERGENCE:', -0.279, 0.23), (15, 62, 'CONVERGENCE:', -0.195, 0.28), (5, 33, 'CONVERGENCE:', -0.282, 0.14)]
+  whole solve 1 ends, s 3.07 value 41.259
+ROW ends: s 3.07 whole solves 1 space solves 2 taking s 2.54 descents 13 iterations 115 evaluations 510
+ROW matrix  draw 0 dear -0.3 div 10.0
+  whole solve 1
+    space price None s 0.0 arm off warm False value 0.079 optimal runs 0 nit 0 nfev 0 []
+    space price None s 3.43 arm both warm False value -3.18 optimal runs 13 nit 250 nfev 392 [(59, 81, 'CONVERGENCE:', -2.89, 0.62), (1, 2, 'CONVERGENCE:', -2.89, 0.01), (76, 108, 'CONVERGENCE:', -2.577, 1.01), (1, 2, 'CONVERGENCE:', -2.577, 0.01), (45, 96, 'CONVERGENCE:', -3.277, 0.9), (27, 33, 'CONVERGENCE:', -3.326, 0.22), (36, 59, 'CONVERGENCE:', -3.38, 0.41), (1, 2, 'CONVERGENCE:', -3.38, 0.01), (2, 3, 'CONVERGENCE:', -1.729, 0.02), (0, 1, 'CONVERGENCE:', -1.729, 0.0), (1, 2, 'CONVERGENCE:', -3.18, 0.01), (0, 1, 'CONVERGENCE:', -3.126, 0.01), (1, 2, 'CONVERGENCE:', -3.18, 0.01)]
+    space price None s 0.39 arm both warm True value -3.225 optimal runs 5 nit 20 nfev 38 [(20, 34, 'CONVERGENCE:', -3.425, 0.29), (0, 1, 'CONVERGENCE:', -3.425, 0.0), (0, 1, 'CONVERGENCE:', -3.225, 0.01), (0, 1, 'CONVERGENCE:', -1.974, 0.01), (0, 1, 'CONVERGENCE:', -3.225, 0.0)]
+  whole solve 1 ends, s 3.98 value -3.225
+  whole solve 2
+    space price None s 0.0 arm off warm False value 0.079 optimal runs 0 nit 0 nfev 0 []
+    space price None s 4.63 arm both warm False value -1.286 optimal runs 15 nit 278 nfev 534 [(19, 59, 'CONVERGENCE:', -1.684, 0.41), (1, 5, 'CONVERGENCE:', -1.684, 0.03), (52, 96, 'CONVERGENCE:', -1.791, 0.88), (14, 36, 'CONVERGENCE:', -1.811, 0.33), (72, 139, 'CONVERGENCE:', -1.752, 1.13), (7, 17, 'CONVERGENCE:', -1.752, 0.13), (97, 146, 'CONVERGENCE:', -1.518, 1.18), (5, 15, 'CONVERGENCE:', -1.518, 0.11), (7, 11, 'CONVERGENCE:', 0.165, 0.09), (0, 1, 'CONVERGENCE:', 0.165, 0.0), (2, 3, 'CONVERGENCE:', -1.286, 0.03), (2, 3, 'CONVERGENCE:', -1.287, 0.03), (0, 1, 'CONVERGENCE:', -1.287, 0.0), (0, 1, 'CONVERGENCE:', -1.286, 0.01)]
+    space price None s 0.53 arm both warm True value -1.304 optimal runs 7 nit 16 nfev 54 [(15, 44, 'CONVERGENCE:', -1.521, 0.38), (1, 5, 'CONVERGENCE:', -1.521, 0.04), (0, 1, 'CONVERGENCE:', -1.304, 0.01), (0, 1, 'CONVERGENCE:', -1.298, 0.01), (0, 1, 'CONVERGENCE:', -1.304, 0.0), (0, 1, 'CONVERGENCE:', -1.304, 0.01), (0, 1, 'CONVERGENCE:', -1.304, 0.0)]
+  whole solve 2 ends, s 5.33 value -1.304
+  whole solve 3
+    space price None s 0.0 arm off warm False value 0.079 optimal runs 0 nit 0 nfev 0 []
+    space price None s 6.51 arm both warm False value -1.286 optimal runs 19 nit 372 nfev 730 [(17, 20, 'CONVERGENCE:', -1.538, 0.19), (0, 1, 'CONVERGENCE:', -1.538, 0.0), (31, 82, 'CONVERGENCE:', -1.678, 0.74), (46, 93, 'CONVERGENCE:', -1.789, 0.74), (19, 59, 'CONVERGENCE:', -1.684, 0.54), (1, 5, 'CONVERGENCE:', -1.684, 0.03), (52, 96, 'CONVERGENCE:', -1.791, 0.74), (14, 36, 'CONVERGENCE:', -1.811, 0.33), (72, 139, 'CONVERGENCE:', -1.752, 1.29), (7, 17, 'CONVERGENCE:', -1.752, 0.15), (97, 146, 'CONVERGENCE:', -1.518, 1.22), (5, 15, 'CONVERGENCE:', -1.518, 0.1), (7, 11, 'CONVERGENCE:', 0.165, 0.08), (0, 1, 'CONVERGENCE:', 0.165, 0.0)]
+    space price None s 1.7 arm both warm True value -1.304 optimal runs 11 nit 94 nfev 168 [(17, 21, 'CONVERGENCE:', -1.537, 0.2), (0, 1, 'CONVERGENCE:', -1.537, 0.0), (15, 44, 'CONVERGENCE:', -1.521, 0.39), (1, 5, 'CONVERGENCE:', -1.521, 0.03), (60, 86, 'CONVERGENCE:', -1.8, 0.83), (1, 6, 'CONVERGENCE:', -1.8, 0.05), (0, 1, 'CONVERGENCE:', -1.304, 0.01), (0, 1, 'CONVERGENCE:', -1.298, 0.01), (0, 1, 'CONVERGENCE:', -1.304, 0.0), (0, 1, 'CONVERGENCE:', -1.304, 0.01), (0, 1, 'CONVERGENCE:', -1.304, 0.0)]
+  whole solve 3 ends, s 8.41 value -1.304
+  whole solve 4
+    space price None s 0.0 arm off warm False value 0.079 optimal runs 0 nit 0 nfev 0 []
+    space price None s 5.66 arm both warm False value -1.448 optimal runs 13 nit 331 nfev 641 [(39, 77, 'CONVERGENCE:', -1.652, 0.65), (2, 8, 'CONVERGENCE:', -1.652, 0.07), (62, 125, 'CONVERGENCE:', -1.748, 1.11), (1, 46, 'ABNORMAL:', -1.748, 0.39), (78, 123, 'CONVERGENCE:', -1.69, 1.12), (12, 40, 'CONVERGENCE:', -1.693, 0.3), (63, 92, 'CONVERGENCE:', -1.479, 0.64), (34, 68, 'CONVERGENCE:', -1.482, 0.57), (29, 45, 'CONVERGENCE:', -1.685, 0.44), (1, 2, 'CONVERGENCE:', -1.685, 0.01), (10, 13, 'CONVERGENCE:', -1.448, 0.12), (0, 1, 'CONVERGENCE:', -1.364, 0.01), (0, 1, 'CONVERGENCE:', -1.448, 0.0)]
+  whole solve 4 ends, s 5.78 value -1.448
+  whole solve 5
+    space price None s 0.0 arm off warm False value 0.079 optimal runs 0 nit 0 nfev 0 []
+    space price None s 7.29 arm both warm False value -1.448 optimal runs 17 nit 394 nfev 792 [(28, 60, 'CONVERGENCE:', -1.482, 0.57), (1, 4, 'CONVERGENCE:', -1.482, 0.03), (33, 81, 'CONVERGENCE:', -1.693, 0.68), (1, 6, 'CONVERGENCE:', -1.693, 0.04), (39, 77, 'CONVERGENCE:', -1.652, 0.67), (2, 8, 'CONVERGENCE:', -1.652, 0.07), (62, 125, 'CONVERGENCE:', -1.748, 1.16), (1, 46, 'ABNORMAL:', -1.748, 0.39), (78, 123, 'CONVERGENCE:', -1.69, 1.15), (12, 40, 'CONVERGENCE:', -1.693, 0.34), (63, 92, 'CONVERGENCE:', -1.479, 0.78), (34, 68, 'CONVERGENCE:', -1.482, 0.55), (29, 45, 'CONVERGENCE:', -1.685, 0.41), (1, 2, 'CONVERGENCE:', -1.685, 0.01)]
+  whole solve 5 ends, s 7.4 value -1.448
+  whole solve 6
+    space price None s 0.0 arm off warm False value 0.079 optimal runs 0 nit 0 nfev 0 []
+    space price None s 4.25 arm both warm False value -1.233 optimal runs 13 nit 206 nfev 458 [(38, 75, 'CONVERGENCE:', -1.595, 0.61), (0, 21, 'ABNORMAL:', -1.595, 0.19), (36, 82, 'CONVERGENCE:', -1.604, 0.75), (1, 18, 'CONVERGENCE:', -1.604, 0.15), (42, 84, 'CONVERGENCE:', -1.567, 0.67), (1, 5, 'CONVERGENCE:', -1.567, 0.04), (46, 88, 'CONVERGENCE:', -1.468, 0.83), (1, 18, 'CONVERGENCE:', -1.468, 0.15), (40, 62, 'CONVERGENCE:', -1.466, 0.58), (1, 2, 'CONVERGENCE:', -1.466, 0.01), (0, 1, 'CONVERGENCE:', -1.233, 0.01), (0, 1, 'CONVERGENCE:', -1.177, 0.01), (0, 1, 'CONVERGENCE:', -1.233, 0.0)]
+  whole solve 6 ends, s 4.35 value -1.233
+  whole solve 7
+    space price None s 0.0 arm off warm False value 0.079 optimal runs 0 nit 0 nfev 0 []
+    space price None s 5.56 arm both warm False value -1.233 optimal runs 17 nit 311 nfev 642 [(11, 16, 'CONVERGENCE:', -1.455, 0.13), (23, 27, 'CONVERGENCE:', -1.457, 0.25), (64, 111, 'CONVERGENCE:', -1.598, 0.78), (2, 24, 'CONVERGENCE:', -1.598, 0.16), (38, 75, 'CONVERGENCE:', -1.595, 0.67), (0, 21, 'ABNORMAL:', -1.595, 0.19), (36, 82, 'CONVERGENCE:', -1.604, 0.69), (1, 18, 'CONVERGENCE:', -1.604, 0.15), (42, 84, 'CONVERGENCE:', -1.567, 0.77), (1, 5, 'CONVERGENCE:', -1.567, 0.04), (46, 88, 'CONVERGENCE:', -1.468, 0.82), (1, 18, 'CONVERGENCE:', -1.468, 0.14), (40, 62, 'CONVERGENCE:', -1.466, 0.43), (1, 2, 'CONVERGENCE:', -1.466, 0.01)]
+  whole solve 7 ends, s 5.65 value -1.233
+ROW ends: s 40.91 whole solves 7 space solves 17 taking s 39.96 descents 130 iterations 2272 evaluations 4449
+ROW matrix  draw 0 dear -0.3 div 100.0
+  whole solve 1
+    space price None s 0.0 arm off warm False value 0.03 optimal runs 0 nit 0 nfev 0 []
+    space price None s 1.03 arm both warm False value -0.092 optimal runs 13 nit 204 nfev 344 [(1, 2, 'CONVERGENCE:', -0.067, 0.01), (1, 2, 'CONVERGENCE:', -0.067, 0.0), (44, 79, 'CONVERGENCE:', -0.123, 0.19), (1, 2, 'CONVERGENCE:', -0.123, 0.0), (38, 68, 'CONVERGENCE:', -0.123, 0.17), (1, 2, 'CONVERGENCE:', -0.123, 0.0), (52, 71, 'CONVERGENCE:', -0.122, 0.17), (1, 2, 'CONVERGENCE:', -0.122, 0.0), (9, 33, 'CONVERGENCE:', -0.106, 0.08), (30, 39, 'CONVERGENCE:', -0.123, 0.09), (11, 18, 'CONVERGENCE:', -0.092, 0.04), (14, 24, 'CONVERGENCE:', -0.092, 0.05), (1, 2, 'CONVERGENCE:', -0.092, 0.0)]
+    space price None s 0.15 arm both warm True value -0.102 optimal runs 5 nit 30 nfev 44 [(1, 2, 'CONVERGENCE:', -0.122, 0.01), (1, 2, 'CONVERGENCE:', -0.122, 0.0), (26, 36, 'CONVERGENCE:', -0.102, 0.08), (1, 2, 'CONVERGENCE:', -0.092, 0.01), (1, 2, 'CONVERGENCE:', -0.102, 0.0)]
+  whole solve 1 ends, s 1.36 value -0.102
+ROW ends: s 1.37 whole solves 1 space solves 3 taking s 1.18 descents 18 iterations 234 evaluations 388
+ROW matrix  draw 1 dear -0.3 div 100.0
+  whole solve 1
+    space price None s 0.0 arm off warm False value 0.03 optimal runs 0 nit 0 nfev 0 []
+    space price None s 1.2 arm both warm False value -0.097 optimal runs 13 nit 272 nfev 421 [(34, 61, 'CONVERGENCE:', -0.121, 0.15), (35, 43, 'CONVERGENCE:', -0.123, 0.1), (38, 68, 'CONVERGENCE:', -0.122, 0.16), (1, 2, 'CONVERGENCE:', -0.122, 0.0), (25, 36, 'CONVERGENCE:', -0.121, 0.09), (1, 2, 'CONVERGENCE:', -0.121, 0.0), (42, 55, 'CONVERGENCE:', -0.122, 0.13), (1, 2, 'CONVERGENCE:', -0.122, 0.0), (9, 33, 'CONVERGENCE:', -0.106, 0.08), (34, 42, 'CONVERGENCE:', -0.122, 0.1), (21, 33, 'CONVERGENCE:', -0.097, 0.07), (30, 42, 'CONVERGENCE:', -0.097, 0.09), (1, 2, 'CONVERGENCE:', -0.097, 0.0)]
+    space price None s 0.24 arm both warm True value -0.102 optimal runs 5 nit 58 nfev 85 [(30, 37, 'CONVERGENCE:', -0.123, 0.09), (1, 2, 'CONVERGENCE:', -0.123, 0.0), (23, 37, 'CONVERGENCE:', -0.102, 0.08), (3, 7, 'CONVERGENCE:', -0.093, 0.02), (1, 2, 'CONVERGENCE:', -0.102, 0.0)]
+  whole solve 1 ends, s 1.62 value -0.102
+ROW ends: s 1.62 whole solves 1 space solves 3 taking s 1.44 descents 18 iterations 330 evaluations 506
+ROW matrix  draw 2 dear -0.3 div 100.0
+  whole solve 1
+    space price None s 0.0 arm off warm False value 0.03 optimal runs 0 nit 0 nfev 0 []
+    space price None s 1.01 arm both warm False value -0.101 optimal runs 13 nit 230 nfev 356 [(48, 72, 'CONVERGENCE:', -0.122, 0.16), (1, 2, 'CONVERGENCE:', -0.122, 0.0), (13, 38, 'CONVERGENCE:', -0.103, 0.08), (17, 25, 'CONVERGENCE:', -0.122, 0.05), (59, 75, 'CONVERGENCE:', -0.122, 0.18), (1, 2, 'CONVERGENCE:', -0.122, 0.0), (33, 42, 'CONVERGENCE:', -0.122, 0.1), (1, 2, 'CONVERGENCE:', -0.122, 0.0), (9, 33, 'CONVERGENCE:', -0.106, 0.08), (34, 41, 'CONVERGENCE:', -0.122, 0.1), (10, 17, 'CONVERGENCE:', -0.101, 0.04), (3, 5, 'CONVERGENCE:', -0.092, 0.01), (1, 2, 'CONVERGENCE:', -0.101, 0.0)]
+    space price None s 0.23 arm both warm True value -0.1 optimal runs 5 nit 67 nfev 95 [(12, 17, 'CONVERGENCE:', -0.122, 0.04), (29, 37, 'CONVERGENCE:', -0.123, 0.08), (11, 19, 'CONVERGENCE:', -0.1, 0.04), (14, 20, 'CONVERGENCE:', -0.093, 0.04), (1, 2, 'CONVERGENCE:', -0.1, 0.0)]
+  whole solve 1 ends, s 1.41 value -0.1
+ROW ends: s 1.42 whole solves 1 space solves 3 taking s 1.24 descents 18 iterations 297 evaluations 451
+ROW matrix  draw 3 dear -0.3 div 100.0
+  whole solve 1
+    space price None s 0.0 arm off warm False value 0.03 optimal runs 0 nit 0 nfev 0 []
+    space price None s 1.0 arm both warm False value -0.101 optimal runs 13 nit 257 nfev 404 [(28, 50, 'CONVERGENCE:', -0.121, 0.11), (1, 2, 'CONVERGENCE:', -0.121, 0.0), (40, 72, 'CONVERGENCE:', -0.122, 0.13), (1, 2, 'CONVERGENCE:', -0.122, 0.0), (32, 45, 'CONVERGENCE:', -0.12, 0.08), (10, 14, 'CONVERGENCE:', -0.122, 0.03), (20, 29, 'CONVERGENCE:', -0.113, 0.05), (44, 65, 'CONVERGENCE:', -0.122, 0.12), (9, 33, 'CONVERGENCE:', -0.106, 0.07), (39, 47, 'CONVERGENCE:', -0.122, 0.1), (7, 11, 'CONVERGENCE:', -0.101, 0.03), (25, 32, 'CONVERGENCE:', -0.091, 0.07), (1, 2, 'CONVERGENCE:', -0.101, 0.0)]
+    space price None s 0.18 arm both warm True value -0.1 optimal runs 5 nit 44 nfev 58 [(19, 25, 'CONVERGENCE:', -0.124, 0.06), (1, 2, 'CONVERGENCE:', -0.124, 0.0), (22, 27, 'CONVERGENCE:', -0.1, 0.06), (1, 2, 'CONVERGENCE:', -0.093, 0.01), (1, 2, 'CONVERGENCE:', -0.1, 0.0)]
+  whole solve 1 ends, s 1.35 value -0.1
+ROW ends: s 1.35 whole solves 1 space solves 3 taking s 1.18 descents 18 iterations 301 evaluations 462
