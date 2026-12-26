@@ -74,7 +74,7 @@ The harness gives a held cycle the pump's whole hot-water power, so 0.2 and 0.3 
 
 ## Head
 
-7cfd2424bca48adc7983eb3b405c2523bd5371c2, on D2's head ca2af75a9dacc7068d1746f81383be35eba31db9, v11.2.0 fa4cebecc866c65898c444af7b823637e8886d04 and `main` 959b258ff49d51b2a8e3d45f9c74910b8077b85f. `main` conflicted with D2 itself in `tests/features_cycle.py` and `tests/features_frozen_budgets.json`; both sections are kept here. The coordinator has said that D2's head changes: this group then merges the new one. Stamped 2026-12-26 06:26 UTC.
+280ed640370b8339408a700dd5c7aa3b65419275, on D2's head ca2af75a9dacc7068d1746f81383be35eba31db9, v11.2.0 fa4cebecc866c65898c444af7b823637e8886d04 and `main` 959b258ff49d51b2a8e3d45f9c74910b8077b85f. `main` conflicted with D2 itself in `tests/features_cycle.py` and `tests/features_frozen_budgets.json`; both sections are kept here. The coordinator has said that D2's head changes: this group then merges the new one. Stamped 2026-12-26 06:26 UTC.
 
 The production code was measured at 24a4ee00164a54f394c85775ec9e2f30f91d1a51; what came after it is the merge with `main`, comments in the checks and, where named, the scope lines.
 
@@ -85,6 +85,10 @@ The production code was measured at 24a4ee00164a54f394c85775ec9e2f30f91d1a51; wh
 `PROOF custom_components/heatpump_optimizer/coordinator.py:3886 LINE_REVERT: killed by tests/features_dhw.py, which the diff changed; green on the head and on an inert edit`
 
 By hand: a load of the stored record that drops the lost switches turns 10 of 173 checks of `tests/features_dhw.py` red. `RunningCycle.given_up` answering `False` is measured in the table of rules (721 min).
+
+## Unpinned sites
+
+The predictor counts 542 sites the diff adds against `main`. All but 36 lie in files this group does not edit or edits only at its own call sites, and are D2's. This group's are in `legionella.py` (16), `running_cycle.py` (16), `legionella_notices.py` (2) and part of `dhw_charges.py` and `coordinator.py`: pinned by `mutation-autofix`. A pinning run here was stopped twice, once because the code changed and once for the merge with `main`; it recorded nothing.
 
 ## Null control
 
@@ -111,6 +115,8 @@ By hand: a load of the stored record that drops the lost switches turns 10 of 17
 ## Red checks
 
 `tests/entities.py` is red at this head, by four lines that D2 alone shows too: the unpinned mutation sites (1002 on D2, 1042 at the last count here, cap 779) and the confounded-learner census with its two controls (stale entries for `optimizer.py`). Two reds of this group's own were repaired (the registry of logged warnings, the home of the check section). Its architecture-score checks did not run, for the reason above. The 40 sites this group adds are left to `mutation-autofix`. The red history was not read in this box: the body lint prints it as skipped and UNCHECKED.
+
+The CI predictor names one more red: `published_plan.py`, a new import of D2's `optimizer.py`, is missing from the recorded closures of `backtest.py`, `edge.py`, `optimality.py`, `stress.py` and `validate.py`. Recording that many is the orchestrator's by the predictor's own rule, and it is asked for.
 
 The scope check refuses D5 s2 at 4558 units, cap 4500: 86 of the 89 units over `main` are D2's comments in `tests/features_plan.py` and `features_model.py`. The lines of 69b4891c are already on `main` and later cuts replaced them, so taking them would revert `main`; `scopes.json` is untouched. D2's next head has to answer it.
 

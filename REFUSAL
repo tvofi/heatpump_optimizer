@@ -1,6 +1,4 @@
 PREDICT tests / closures UNDER-SCOPED custom_components/heatpump_optimizer/published_plan.py: read by 5 script(s) whose closure omits it (tests/backtest.py, tests/edge.py, tests/optimality.py, ...), a new import from custom_components/heatpump_optimizer/optimizer.py
-PREDICT ledger   STALE PIN custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._stored_thermal_energy GUARD_OFF 229437f6: disposition names no site the inventory generates (old pin '        if include_dhw and not (p.dhw_store.combi and mixing_valve.buffer_modelled(p.two_zone_enabled, p.mixing_valve_mode)):')
-PREDICT ledger   STALE PIN custom_components/heatpump_optimizer/room_source.py:fold_coefficient GUARD_OFF 3b6da3ac: disposition names no site the inventory generates (old pin '    if sum(_is_releasing(st) for _spec, st, _wu, _wl in rows) != 1:')
 PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/away.py:404 GUARD_OFF: if not opt_config.zones:
 PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/away.py:407 RETURN_DEL: return tuple(delivered_floor_c(own, state, when, holidays, o
 PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/away.py:440 RETURN_DEL: return {**config, "unwidened_min_temp": floor, "min_temp": w
@@ -543,10 +541,9 @@ PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zon
 PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:527 RETURN_DEL: return sum(ua * own for ua, own in zip(losses, target)) / su
 PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:539 RETURN_DEL: return np.concatenate([air[group[:1], 0], air[group, steps +
 PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_solver.py:548 RETURN_DEL: return picked
-CI PREDICT: a STALE PIN's file under tests/mutation_ledger/ is deleted by hand; `mutation-autofix` never drops one, and pins the edited line afresh once it is gone
 CI PREDICT: 542 unpinned site(s) the diff adds -- a warning; the body owes each a line under ## Unpinned sites
 CI PREDICT: an UNDER-SCOPED closure is re-recorded in the diff, one script at a time: tests/derive_closures.sh --single tests/backtest.py; tests/derive_closures.sh --single tests/edge.py; tests/derive_closures.sh --single tests/optimality.py; tests/derive_closures.sh --single tests/stress.py; tests/derive_closures.sh --single tests/validate.py (CI's last recordings of the 5 took 1398 s in all); that many is the orchestrator's to record on Linux, asked for before the handoff
-CI PREDICT: 3 predicted red(s) on ledger, tests / closures against 959b258ff49d -- repair before the handoff; the lines above name each arm's repair
+CI PREDICT: 1 predicted red(s) on tests / closures against 959b258ff49d -- repair before the handoff; the lines above name each arm's repair
 body_push: the predictor refuses this head (above); repair it, push the code, then the body
 body_push: REFUSED PREDICTOR
 exit 1
