@@ -5,13 +5,13 @@ target=cd26e81cee22e81ae2d9e7a8e0e7f8adc3568bb1
 main=959b258ff49d51b2a8e3d45f9c74910b8077b85f
 tree=0c1fa5c9ff1443aabc386227f02efc64363e3d9b
 
-fold_ledger check: NOT RUN
-wave-script: Restore the check source from the base commit: NOT RUN
-wave-script: Drive the wave script's branching: NOT RUN
-wave-script: Refuse two readers of one concept that disagree: NOT RUN
-wave-script: Show the agreement lane refusing each shape it exists to refuse: NOT RUN
-wave-script: Check the bug-class register against the rounds in the tree: NOT RUN
-brief_lint: NOT RUN
+fold_ledger check rc=0 (1 s, logs/000.log)
+wave-script: Restore the check source from the base commit rc=0 (0 s, logs/001.log)
+wave-script: Drive the wave script's branching rc=0 (2 s, logs/002.log)
+wave-script: Refuse two readers of one concept that disagree rc=0 (19 s, logs/003.log)
+wave-script: Show the agreement lane refusing each shape it exists to refuse rc=0 (0 s, logs/004.log)
+wave-script: Check the bug-class register against the rounds in the tree rc=0 (1 s, logs/005.log)
+brief_lint rc=0 (121 s, logs/006.log)
 policy_lint: NOT RUN
 run.sh: NOT RUN
 self-test launch: NOT RUN
@@ -66,6 +66,7 @@ self-test mutant-driver-anchors: NOT RUN
 self-test selftest-scope: NOT RUN
 self-test selftest-scope-mutants: NOT RUN
 self-test unread: NOT RUN
+wave-script rc=0 (5 of 5 steps)
 
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
 VERDICT: INCOMPLETE
