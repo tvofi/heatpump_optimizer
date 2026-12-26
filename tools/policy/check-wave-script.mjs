@@ -1149,10 +1149,10 @@ await block('the scoped round driver', async () => {
     const carry = D.seatCarry(args.rotation, args.round, seat)
     return seat.steps.map((m) => ({ step: `${seat.dim}.${m}`, enumerator: 'stub-enumerator', universe: 1, examined: 1, not_reached: [], redispatched: carry.filter((c) => c.step === m).map((c) => ({ item: c.id, state: 'examined' })), evidence: 'stub' }))
   }
-  const drive = async (args, { prep = {}, report = () => ({}), nullSeats = [], leadsOut = {}, gather } = {}) => {
+  const drive = async (args, { prep = {}, report = () => ({}), nullSeats = [], leadsOut = {}, gather, src = rbody } = {}) => {
     const calls = []
     const agent = async (prompt, o) => {
-      calls.push({ label: o.label, prompt, schema: o.schema })
+      calls.push({ label: o.label, model: o.model, prompt, schema: o.schema })
       if (o.label === 'prepare') return { ...PREP, ...prep }
       if (o.label === 'gather' && gather) return gather(prompt)
       if (o.label === 'gather') return { reports: Object.fromEntries(fileSeats.map((id) => [id, { dimension: id.split('-')[0], report_path: `/r/${id}`, coverage: closed(id, args), unfinished: [], findings: [], non_findings: [], harnesses: [], leads: [], ...report(id) }])), absent_boxes: [] }
@@ -1163,7 +1163,7 @@ await block('the scoped round driver', async () => {
       if (o.label.startsWith('collect-')) return { branch: 'b', commit: 'c' }
       return { dimension: o.label.split('-')[0], report_path: `/r/${o.label}`, coverage: closed(o.label, args), unfinished: [], findings: [], non_findings: [], harnesses: [], leads: [], ...report(o.label) }
     }
-    const fn = new Function('agent', 'log', 'phase', 'pipeline', 'args', `return (async () => { ${rbody} })()`)
+    const fn = new Function('agent', 'log', 'phase', 'pipeline', 'args', `return (async () => { ${src} })()`)
     let out, error = ''
     const logs = []
     try { out = await fn(agent, (m) => logs.push(m), () => {}, (items, f) => Promise.all(items.map((x) => f(x))), args) } catch (e) { error = e.message }
@@ -1466,9 +1466,17 @@ await block('the scoped round driver', async () => {
       d1s1.includes('D1-s1-01, -02') && d1s1Twin.includes('71..99') && d1s1Twin.includes('D1/s1-twin/REPORT') && d1s1Twin.includes('Read dev/governance/dimensions/D1.md, then dev/audit/README.md, then dev/governance/roles/COMMON.md') && d1s1Twin.includes('D1/s1/') && d0s1.includes('/w/D0-s1') && d0s1Twin.includes('/w/D0-s1-twin'),
       d1s1Twin.slice(0, 400))
     const diffModels = await drive({ ...base, round: 13, pair_models: { 'D1-s1': { a: 'opus', b: 'sonnet' } } }, { prep: twinPrep })
-    const diffTwin = diffModels.calls.find((c) => c.label === 'D1-s1-twin')?.prompt ?? ''
+    const diffA = diffModels.calls.find((c) => c.label === 'D1-s1')
+    const diffTwinCall = diffModels.calls.find((c) => c.label === 'D1-s1-twin')
+    const diffTwin = diffTwinCall?.prompt ?? ''
     t('...and keeps normal brief/step order when pair_models assigns distinct models (null control)',
       diffTwin.includes('Read dev/governance/roles/COMMON.md, then dev/governance/dimensions/D1.md, then dev/audit/README.md') && diffTwin.includes('71..99'), diffTwin.slice(0, 400))
+    t('pair_models passes configured model option to agent() for both seat A and twin, and leaves unpaired/default seats unset',
+      diffA?.model === 'opus' && diffTwinCall?.model === 'sonnet' &&
+      diffModels.calls.find((c) => c.label === 'D5-s1')?.model === undefined &&
+      r13.calls.find((c) => c.label === 'D1-s1')?.model === undefined &&
+      r13.calls.find((c) => c.label === 'D1-s1-twin')?.model === undefined,
+      J({ a: diffA?.model, b: diffTwinCall?.model, d5: diffModels.calls.find((c) => c.label === 'D5-s1')?.model }))
     const askD5 = await drive({ ...base, round: 13, ask_two: ['D5', 'DX0'] }, { prep: twinPrep })
     const d5Twins = askD5.labels.filter((l) => l.startsWith('D5-') && l.endsWith('-twin'))
     t('ask_two pairs D5 seats when requested, and never pairs owner-only DX0',
@@ -1478,6 +1486,50 @@ await block('the scoped round driver', async () => {
     t('a twin finding rejected unless numbered 71..99 under scope, keeping twin ids disjoint from seat A',
       J(badTwinId.out?.intake_rejected?.map((r) => r.id) ?? []) === J(['D1-s1-01']) || badTwinId.calls.find((c) => c.label === 'intake')?.prompt.includes('"id":"D1-s1-01"') && /must be numbered 71\.\.99/.test(badTwinId.calls.find((c) => c.label === 'intake')?.prompt ?? ''),
       badTwinId.calls.find((c) => c.label === 'intake')?.prompt.slice(-400) ?? badTwinId.error)
+    const fObj = (fid, title = 't') => ({ id: fid, scope: 'D1-s1', class_guess: 'new', step: 'D1.M1', severity: 'low', title })
+    const accJson = (res) => JSON.parse(res.calls.find((c) => c.label === 'intake')?.prompt.match(/The accepted findings: (\[.*?\]); the reports:/)?.[1] ?? '[]')
+    const badSeatAId = await drive({ ...base, round: 13 }, {
+      prep: twinPrep,
+      report: (l) => (l === 'D1-s1' ? { findings: [fObj('D1-s1-71', 'from-a')] } : l === 'D1-s1-twin' ? { findings: [fObj('D1-s1-71', 'from-b')] } : {}),
+    })
+    const accA = accJson(badSeatAId)
+    t('seat A finding ids >= TWIN_FROM (71) are rejected at intake, preventing seat A vs twin id collisions',
+      badSeatAId.out?.rejected?.length === 1 && badSeatAId.out?.rejected?.[0]?.seat === 'D1-s1' &&
+      badSeatAId.out?.rejected?.[0]?.id === 'D1-s1-71' && /01\.\.70/.test(badSeatAId.out?.rejected?.[0]?.reason ?? '') &&
+      accA.length === 1 && accA[0].seat === 'D1-s1-twin' && accA[0].title === 'from-b',
+      J({ rejected: badSeatAId.out?.rejected, accA }))
+    const dupId = await drive({ ...base, round: 13 }, {
+      prep: twinPrep,
+      report: (l) => (l === 'D1-s1' ? { findings: [fObj('D1-s1-01', 'first'), fObj('D1-s1-01', 'second')] } : {}),
+    })
+    const accDup = accJson(dupId)
+    t('duplicate finding ids are rejected at intake rather than forwarded twice',
+      dupId.out?.rejected?.length === 1 && dupId.out?.rejected?.[0]?.id === 'D1-s1-01' &&
+      /duplicate|collides/i.test(dupId.out?.rejected?.[0]?.reason ?? '') &&
+      accDup.length === 1 && accDup[0].title === 'first',
+      J({ rejected: dupId.out?.rejected, accDup }))
+    const mutNoModel = await drive({ ...base, round: 13, pair_models: { 'D1-s1': { a: 'opus', b: 'sonnet' } } }, {
+      prep: twinPrep,
+      src: rbody.replace('...(model ? { model } : {}), label: seat.id', 'label: seat.id'),
+    })
+    t('mutant killed: omitting model option in agent() drops pair_models model forwarding',
+      mutNoModel.calls.find((c) => c.label === 'D1-s1')?.model === undefined &&
+      mutNoModel.calls.find((c) => c.label === 'D1-s1-twin')?.model === undefined,
+      J(mutNoModel.calls.find((c) => c.label === 'D1-s1')?.model))
+    const mutNoSeatABound = await drive({ ...base, round: 13 }, {
+      prep: twinPrep,
+      src: rbody.replace('!s.isTwin && !(Number.isInteger(num) && num >= 1 && num < TWIN_FROM)', 'false'),
+      report: (l) => (l === 'D1-s1' ? { findings: [fObj('D1-s1-71', 'from-a')] } : {}),
+    })
+    t('mutant killed: dropping seat A id < TWIN_FROM check admits D1-s1-71 from seat A',
+      (mutNoSeatABound.out?.rejected ?? []).length === 0, J(mutNoSeatABound.out?.rejected))
+    const mutNoDupCheck = await drive({ ...base, round: 13 }, {
+      prep: twinPrep,
+      src: rbody.replace('else if (seenIds.has(f.id))', 'else if (false)'),
+      report: (l) => (l === 'D1-s1' ? { findings: [fObj('D1-s1-01', 'first'), fObj('D1-s1-01', 'second')] } : {}),
+    })
+    t('mutant killed: dropping seenIds check admits duplicate finding ids',
+      (mutNoDupCheck.out?.rejected ?? []).length === 0, J(mutNoDupCheck.out?.rejected))
 
   })
 })

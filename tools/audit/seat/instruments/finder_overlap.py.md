@@ -24,7 +24,7 @@
   - **Join findings for the judge (optional isolation step):**
 
         python3 -I tools/audit/seat/finder_overlap.py join --scopes dev/audit/config/scopes.json \
-          --pair ../audit-r<N>-overlap.json --reports-a ... --reports-b ... --out ../audit-r<N>-joined.json
+          --pair ../audit-r<N>-overlap.json (--reports-dir <dir> | --report-a ... --report-b ...) --out ../audit-r<N>-joined.json
 
   - **Estimate, after the judge (single pair or full `--all` plan):**
 
@@ -50,4 +50,4 @@
     never printing paths or counts). `--self-test` covers seating, same-model
     brief reordering, `D5/D6/D11/D13` single-finder defaults + `ask_two`, judge
     `join`, per-area/per-dim `estimate` + unseen bugs, `ledger` `unread`/measured
-    arms, `owner_only` canary arms, null controls, and 29 mutants.
+    arms, `owner_only` canary arms, null controls, and 33 mutants.

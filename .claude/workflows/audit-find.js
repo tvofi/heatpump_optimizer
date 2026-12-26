@@ -411,13 +411,13 @@ if (prep.scopes_rc !== 0) throw new Error(`check_scopes.py --ref ${baseline} exi
 log(`round ${round}${box ? ` box ${box}` : ''}: ${PUBLIC.length} dimension(s), ${RUN.length} finder seat(s) here of ${SEATS.length}: ${RUN.map((s) => `${s.id} [${s.steps.join('+')}]`).join(', ') || '(intake only)'}`)
 
 const workdir = (s) => (ISOLATED.has(s.dim) ? prep.worktrees[s.id] : prep.exportDir)
-const finder = (seat) => { const dim = seat.dim; const baseId = seat.baseId ?? seat.id; const b = boxOf(baseId); const carry = CARRY[baseId] ?? []; const paired = PAIRED_DIMS.has(dim); const otherDir = `${ROUND_DIR}/${dim}/${seat.isTwin ? seat.key : `${seat.key}-twin`}/`; const readOrder = seat.isTwin && seat.sameModel ? `Read dev/governance/dimensions/${dim}.md, then dev/audit/README.md, then dev/governance/roles/COMMON.md, and follow them exactly. Run your method steps in this reordered sequence (one model runs both finders): ${seat.steps.map((m) => `${dim}.${m}`).join(', ')}.` : `Read dev/governance/roles/COMMON.md, then dev/governance/dimensions/${dim}.md, then dev/audit/README.md, and follow them exactly. The brief's numbered method steps are ${dim}.M1, ${dim}.M2, ... in order.`; const idRule = seat.isTwin ? `Number your findings ${baseId}-${TWIN_FROM}, -${TWIN_FROM + 1}, ... (${baseId}-${TWIN_FROM}..99, never colliding with ${baseId}-01..50); every finding carries scope "${baseId}"` : `Number your findings ${baseId}-01, -02, ... (finding.schema.json's id pattern); every finding carries scope "${baseId}"`; return agent(
+const finder = (seat) => { const dim = seat.dim; const baseId = seat.baseId ?? seat.id; const b = boxOf(baseId); const carry = CARRY[baseId] ?? []; const paired = PAIRED_DIMS.has(dim); const pm = paired ? (pairModels[baseId] ?? pairModels.default ?? {}) : {}; const model = String((seat.isTwin ? (seat.modelB || pm.b) : (seat.modelA || pm.a)) ?? '').trim(); const otherDir = `${ROUND_DIR}/${dim}/${seat.isTwin ? seat.key : `${seat.key}-twin`}/`; const readOrder = seat.isTwin && seat.sameModel ? `Read dev/governance/dimensions/${dim}.md, then dev/audit/README.md, then dev/governance/roles/COMMON.md, and follow them exactly. Run your method steps in this reordered sequence (one model runs both finders): ${seat.steps.map((m) => `${dim}.${m}`).join(', ')}.` : `Read dev/governance/roles/COMMON.md, then dev/governance/dimensions/${dim}.md, then dev/audit/README.md, and follow them exactly. The brief's numbered method steps are ${dim}.M1, ${dim}.M2, ... in order.`; const idRule = seat.isTwin ? `Number your findings ${baseId}-${TWIN_FROM}, -${TWIN_FROM + 1}, ... (${baseId}-${TWIN_FROM}..99, never colliding with ${baseId}-01..50); every finding carries scope "${baseId}"` : `Number your findings ${baseId}-01, -02, ... (finding.schema.json's id pattern); every finding carries scope "${baseId}"`; return agent(
   `You are finder seat ${seat.id}${seat.isTwin ? ` (independent twin of ${baseId}${seat.modelB ? `, model ${seat.modelB} vs ${seat.modelA}` : ''})` : ''} of audit round ${round}, dimension ${dim}, on box ${b} (${BOXES[b].heavy.includes(baseId) ? 'a compute-heavy seat: at most three share this box' : 'a light seat'}${CHROMIUM.has(baseId) ? '; the Chromium seat, alone on its box' : ''}). Work only in ${workdir(seat)} (an export/worktree of baseline ${baseline}; ${LEDGER_DIMS.has(dim) ? 'your brief is the exception to the earlier-findings wall: read dev/audit/config/bugclasses.json and the git history of the instances it lists (their pre-fix commits, from this worktree\'s .git), and record what you read under exposure' : 'the earlier-round files left in it are the ones the gate reads, not a record for you, and you must not go looking for earlier findings'}; ${API_DIMS.has(dim) ? 'your brief is the one exception to the GitHub wall -- read the history and the API it names, and record what you read under exposure' : 'do not run gh'}). Use the interpreter ${prep.python} with PYTHONPATH=tests/hastub from that directory's root.${BUNDLE_DIMS.has(dim) ? ` ${debugBundles.length ? `The real bundles are ${debugBundles.join(', ')}${debugExport ? ` and its export.py document ${debugExport}` : ' (no export.py document was named, so the timeline replay is unfinished)'}: read them in place, never copy one into a tree. A line \`python3 tools/audit/enumerate.py d15-installs\` prints with no bundle here is not_reached, its reason that the task named none.` : 'No real bundle was named: rehearse on the synthetic week and report every step unfinished, with no finding.'}` : ''}${paired ? ` Work independently: do not read or inspect your paired finder's directory (${otherDir}).` : ''}
 ${readOrder}
 YOUR CELLS. Your scope is ${baseId} in dev/audit/config/scopes.json: ${JSON.stringify(seat.blocks)}. List them resolved with \`python3 ${repo}/tools/audit/check_scopes.py --repo ${repo} --ref ${baseline} --seat ${baseId}\` (one line per step set, axis value set and file). Every step you own is a deep focus: ${seat.steps.map((m) => `${dim}.${m}`).join(', ')}. Measure only these cells, and ALL of them: a step ranges over everything its enumerator prints, not over a sample. ${carry.length ? `FIRST WORK, before anything else -- what the round before left not reached in your steps: ${JSON.stringify(carry.map((c) => ({ id: c.id, step: `${dim}.${c.step}`, item: c.item, ...(c.overdue ? { overdue: true } : {}) })))}. Answer each by its id under its step's redispatched, examined or not_reached; an item marked overdue has reached its rotation's bound and a report leaving it not_reached is refused. An item in a cell another seat of the step holds is not_reached in yours: that seat's answer decides it.` : 'The round before handed your steps nothing not reached.'} Outside your cells, do not measure and write no harness: record a lead {owner_seat, file, symbol, what} in your report's leads, owner_seat being the seat whose cells hold it (\`--seat\` lists any seat's) or "unknown". Leads go to the leads seat after the fan-out.
 Write your harnesses under ${seatDir(seat)}/ and your report to ${seatDir(seat)}/REPORT.md. Every finding needs an executed number from a committed harness that hooks a named production symbol and moves under a named perturbation; a finding without those cannot be returned. Mark any wall/CPU/RSS number provisional: true -- the judge's batch re-runner re-takes it on a quiet container.
 Return the JSON report described by dev/audit/config/finding.schema.json (fields: dimension, baseline_sha, report_path, exposure, coverage, unfinished, findings, non_findings, harnesses, leads). ${idRule} and class_guess (an id in dev/audit/config/bugclasses.json, or "new"); coverage carries exactly one row per step of yours -- its enumerator (the command that prints the step's universe), universe (the lines it printed), examined, not_reached (every item not examined, by name; empty only when examined equals universe), redispatched and evidence -- and a report whose rows are missing or do not close is refused and the seat re-run; unfinished names each step you could not finish and what is left; every finding names its step.`,
-  { label: seat.id, schema: reportSchema },
+  { ...(model ? { model } : {}), label: seat.id, schema: reportSchema },
 ) }
 
 const reports = {}
@@ -521,19 +521,23 @@ const REPORTED = ALL_SEATS.map((s) => s.id).filter((id) => reports[id])
 // reason, never repaired.
 const rejected = []
 const accepted = []
+const seenIds = new Set()
 for (const id of REPORTED) {
   const s = allSeatById[id]
   const ownScope = s.baseId ?? id
   for (const f of reports[id].findings ?? []) {
-    const num = Number(String(f.id ?? '').split('-').pop())
+    const tail = String(f.id ?? '').split('-').pop()
+    const num = /^\d{2}$/.test(tail) ? Number(tail) : NaN
     const why = [
       f.scope !== ownScope && `scope ${JSON.stringify(f.scope)} is not the seat that returned it (${ownScope})`,
-      !(typeof f.id === 'string' && f.id.startsWith(`${ownScope}-`)) && `id ${JSON.stringify(f.id)} is not numbered under ${ownScope}`,
+      !(typeof f.id === 'string' && f.id === `${ownScope}-${tail}` && /^\d{2}$/.test(tail)) && `id ${JSON.stringify(f.id)} is not numbered under ${ownScope}`,
       s.isTwin && !(Number.isInteger(num) && num >= TWIN_FROM && num <= 99) && `twin id ${JSON.stringify(f.id)} must be numbered ${TWIN_FROM}..99`,
+      !s.isTwin && !(Number.isInteger(num) && num >= 1 && num < TWIN_FROM) && `id ${JSON.stringify(f.id)} must be numbered 01..${TWIN_FROM - 1}`,
       !CLASS_GUESS.test(String(f.class_guess ?? '')) && `class_guess ${JSON.stringify(f.class_guess)} is neither a ledger id nor "new"`,
     ].filter(Boolean)
     if (why.length) rejected.push({ id: f.id ?? `${id}-?`, seat: id, reason: why.join('; ') })
-    else accepted.push({ ...f, seat: id })
+    else if (seenIds.has(f.id)) rejected.push({ id: f.id, seat: id, reason: `duplicate finding id ${JSON.stringify(f.id)} collides with an earlier finding` })
+    else { seenIds.add(f.id); accepted.push({ ...f, seat: id }) }
   }
 }
 
@@ -555,8 +559,11 @@ Write your report to ${ROUND_DIR}/LEADS.md. Return JSON {report_path, findings (
   if (!leadsSeat) log('the leads seat returned null; its leads are registered unconverted')
   for (const f of leadsSeat?.findings ?? []) {
     const owner = f.scope
-    if (!seatById[owner] || !(typeof f.id === 'string' && f.id.startsWith(`${owner}-`)) || !CLASS_GUESS.test(String(f.class_guess ?? ''))) rejected.push({ id: f.id ?? 'leads-?', seat: 'leads', reason: `a converted lead must carry an owner seat as scope, an id under it, and a class_guess; got scope ${JSON.stringify(f.scope)} id ${JSON.stringify(f.id)}` })
-    else accepted.push({ ...f, seat: owner, from_lead: true })
+    const tail = String(f.id ?? '').split('-').pop()
+    const num = /^\d{2}$/.test(tail) ? Number(tail) : NaN
+    if (!seatById[owner] || !(typeof f.id === 'string' && f.id === `${owner}-${tail}` && Number.isInteger(num) && num >= 1 && num < TWIN_FROM) || !CLASS_GUESS.test(String(f.class_guess ?? ''))) rejected.push({ id: f.id ?? 'leads-?', seat: 'leads', reason: `a converted lead must carry an owner seat as scope, an id under it (01..${TWIN_FROM - 1}), and a class_guess; got scope ${JSON.stringify(f.scope)} id ${JSON.stringify(f.id)}` })
+    else if (seenIds.has(f.id)) rejected.push({ id: f.id, seat: 'leads', reason: `duplicate finding id ${JSON.stringify(f.id)} collides with an earlier finding` })
+    else { seenIds.add(f.id); accepted.push({ ...f, seat: owner, from_lead: true }) }
   }
 }
 

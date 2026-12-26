@@ -397,15 +397,16 @@ def ledger_summary(scopes: dict, token_rows: list[dict] | None = None, since: st
     win = [r for r in token_rows if since <= r.get("t", "") and (not until or r.get("t", "") < until)]
     finder_rows: list[tuple[str, str, int]] = []
     for r in win:
+        if r.get("role") != "finder":
+            continue
         m = SEAT_RE.match(r.get("seat") or "")
         dim = r.get("dimension") if ADMITTED_DIM_RE.fullmatch(r.get("dimension") or "") or r.get("dimension") == "DX0" else (m.group(1) if m else "")
-        if r.get("role") == "finder" or m or dim:
-            try:
-                tok = int(r["tokens"])
-            except (KeyError, TypeError, ValueError):
-                return out + ["tokens without/with pairing: unread (non-integer token field in finder row)"]
-            seat_name = r.get("seat") or "-"
-            finder_rows.append((dim or "-", seat_name, tok))
+        try:
+            tok = int(r["tokens"])
+        except (KeyError, TypeError, ValueError):
+            return out + ["tokens without/with pairing: unread (non-integer token field in finder row)"]
+        seat_name = r.get("seat") or "-"
+        finder_rows.append((dim or "-", seat_name, tok))
     if not finder_rows:
         classes = ",".join(sorted({r.get("seat_class", "?") for r in win})) or "none"
         cloud_n = sum(1 for r in win if r.get("seat_class") == "cloud")
@@ -413,24 +414,28 @@ def ledger_summary(scopes: dict, token_rows: list[dict] | None = None, since: st
             f"tokens without/with pairing: unread (0 finder rows in ledger window; "
             f"window_rows={len(win)}, classes={classes}, cloud_rows={cloud_n})"
         ]
+    pub_dims = prod_dims + single_dims
+    pub_set = set(pub_dims)
     by_dim_seat: dict[str, dict[str, int]] = {}
     for dim, seat_name, tok in finder_rows:
+        if dim not in scopes:
+            return out + ["tokens without/with pairing: unread (finder row missing valid dimension)"]
         base = seat_name[:-5] if seat_name.endswith("-twin") else seat_name
         by_dim_seat.setdefault(dim, {})[base] = by_dim_seat.get(dim, {}).get(base, 0) + tok
-        # If both primary and twin ran in the recorded round, track primary/twin count per base
     by_dim_single: dict[str, int] = {}
     for dim, seat_map in by_dim_seat.items():
-        # Count distinct finder passes recorded in `finder_rows` for this dim to average per-seat pass
-        passes = {}
+        passes: set[str] = set()
+        expected_seats = len((scopes.get(dim) or {}).get("seats") or {})
         for d, s_name, _ in finder_rows:
             if d == dim:
-                passes.setdefault(s_name, 0)
-                passes[s_name] += 1
+                if dim in pub_set and expected_seats > 1 and not SEAT_RE.match(s_name):
+                    return out + [
+                        f"tokens without/with pairing: unread (ambiguous seat {s_name!r} in multi-seat dimension {dim})"
+                    ]
+                passes.add(s_name)
         pass_count = max(1, len(passes))
         dim_total = sum(seat_map.values())
-        expected_seats = len((scopes.get(dim) or {}).get("seats") or {})
         by_dim_single[dim] = round(dim_total * expected_seats / pass_count) if expected_seats else dim_total
-    pub_dims = prod_dims + single_dims
     missing_dims = [d for d in pub_dims if d not in by_dim_single]
     if missing_dims:
         return out + [
@@ -520,6 +525,22 @@ def load_tsv(path: Path | None) -> list[dict] | None:
     return list(csv.DictReader(io.StringIO(text), delimiter="\t"))
 
 
+def parse_ask_pair(raw: list[str], scopes: dict) -> tuple[set[str], str]:
+    tokens = [part.strip() for item in raw for part in str(item).split(",")]
+    if any(not tok for tok in tokens):
+        return set(), "empty dimension token in --ask-pair"
+    own = owner_only(scopes)
+    singles = single_finder(scopes)
+    for tok in tokens:
+        if tok in own:
+            return set(), f"{tok} is an owner-only dimension"
+        if tok not in singles:
+            if tok in scopes and not tok.startswith("_"):
+                return set(), f"{tok} is not a single-finder dimension"
+            return set(), f"{tok!r} is not a known single-finder dimension in scopes.json"
+    return set(tokens), ""
+
+
 def main(argv: list[str]) -> int:
     if argv[:1] == ["--self-test"]:
         return self_test(Path(__file__), mutants="--no-mutants" not in argv)
@@ -551,7 +572,11 @@ def main(argv: list[str]) -> int:
         if not isinstance(scopes, dict) or not a.out or a.round < 1:
             print("seat: REFUSED --scopes (readable), --round and --out are required")
             return 2
-        ask_two = set(a.ask_pair) | ask_two_from_estimate(load(a.prior_estimate))
+        cli_ask, awhy = parse_ask_pair(a.ask_pair, scopes)
+        if awhy:
+            print("seat: REFUSED " + awhy)
+            return 1
+        ask_two = cli_ask | ask_two_from_estimate(load(a.prior_estimate))
         if a.all:
             doc, why = seat_round(scopes, a.model_a, a.model_b, a.round, ask_two=ask_two)
             if not doc:
@@ -778,6 +803,34 @@ def cases(m) -> dict[str, bool]:
         l_ok[3] == "tokens with pairing: 6500 (product 6000, single 500, +3000 twin tokens)"
     l_part = m.ledger_summary(mini, mini_tok[:2])
     r["ledger null: partial dimension coverage prints unread"] = "unread (missing finder ledger rows for D5)" in l_part[2]
+    l_nonfinder = m.ledger_summary(mini, mini_tok + [
+        {"t": "2026-12-22T00:00:00Z", "seat_class": "cloud", "tokens": "999", "role": "verifier", "dimension": "D0", "seat": "-"},
+        {"t": "2026-12-22T00:00:00Z", "seat_class": "cloud", "tokens": "9999", "role": "fixer", "dimension": "D0", "seat": "D0-s1"},
+        {"t": "2026-12-22T00:00:00Z", "seat_class": "cloud", "tokens": "888", "role": "judge", "dimension": "D5", "seat": "D5-s1"},
+    ])
+    l_only_other = m.ledger_summary(mini, [
+        {"t": "2026-12-22T00:00:00Z", "seat_class": "cloud", "tokens": "999", "role": "verifier", "dimension": "D0", "seat": "-"},
+        {"t": "2026-12-22T00:00:00Z", "seat_class": "cloud", "tokens": "9999", "role": "fixer", "dimension": "D0", "seat": "D0-s1"},
+    ])
+    r["ledger: ignores non-finder verifier/fixer/judge rows even with dimension or seat"] = \
+        l_nonfinder[2] == "tokens without pairing: 3500 (product 3000, single 500)" and \
+        l_nonfinder[3] == "tokens with pairing: 6500 (product 6000, single 500, +3000 twin tokens)" and \
+        l_only_other[2].startswith("tokens without/with pairing: unread (0 finder rows")
+    l_ambig = m.ledger_summary(mini, [
+        {"t": "2026-12-22T00:00:00Z", "seat_class": "cloud", "tokens": "1000", "role": "finder", "dimension": "D0", "seat": "-"},
+        {"t": "2026-12-22T00:00:00Z", "seat_class": "cloud", "tokens": "1000", "role": "finder", "dimension": "D0", "seat": "-"},
+        {"t": "2026-12-22T00:00:00Z", "seat_class": "cloud", "tokens": "500", "role": "finder", "dimension": "D5", "seat": "D5-s1"},
+    ])
+    r["ledger null: ambiguous seat '-' on multi-seat dimension prints unread (never double-counts)"] = \
+        "unread" in l_ambig[2] and "4500" not in l_ambig[2]
+    l_dup_seat = m.ledger_summary(mini, [
+        {"t": "2026-12-22T00:00:00Z", "seat_class": "cloud", "tokens": "400", "role": "finder", "dimension": "D0", "seat": "D0-s1"},
+        {"t": "2026-12-23T00:00:00Z", "seat_class": "cloud", "tokens": "600", "role": "finder", "dimension": "D0", "seat": "D0-s1"},
+        {"t": "2026-12-22T00:00:00Z", "seat_class": "cloud", "tokens": "2000", "role": "finder", "dimension": "D0", "seat": "D0-s2"},
+        {"t": "2026-12-22T00:00:00Z", "seat_class": "cloud", "tokens": "500", "role": "finder", "dimension": "D5", "seat": "D5-s1"},
+    ])
+    r["ledger: multiple rows for one named seat aggregate without double-counting passes"] = \
+        l_dup_seat[2] == "tokens without pairing: 3500 (product 3000, single 500)"
 
     with tempfile.TemporaryDirectory() as td:
         d = Path(td)
@@ -829,6 +882,23 @@ def cases(m) -> dict[str, bool]:
         r["cli round: seat --all -> join -> estimate writes joined findings and dimension estimate"] = \
             rc_all == 0 and rc_j == 0 and rc_e == 0 and len(json.loads((d / "joined.json").read_text())) == 8 and \
             "overlap dimension D0:" in e_txt and json.loads((d / "est.json").read_text())["dimensions"]["D0"]["n1"] == 3
+        (d / "real.json").write_text(json.dumps(real_scopes))
+        rc_comma, txt_comma = run_main(m, ["seat", "--scopes", str(d / "real.json"), "--all", "--model-a", "opus", "--model-b", "sonnet",
+                                          "--round", "13", "--ask-pair", "D5,D6", "--out", str(d / "p_comma.json")])
+        p_comma = json.loads((d / "p_comma.json").read_text()) if (d / "p_comma.json").exists() else {}
+        r["seat --all: --ask-pair D5,D6 splits comma-separated dimensions"] = \
+            rc_comma == 0 and "66 pair(s), 10 single-finder" in txt_comma and \
+            len(p_comma.get("pairs") or []) == 66 and len(p_comma.get("single_finder") or []) == 10
+        rc_bad1, txt_bad1 = run_main(m, ["seat", "--scopes", str(d / "real.json"), "--all", "--model-a", "opus", "--model-b", "sonnet",
+                                        "--round", "13", "--ask-pair", "BOGUS", "--out", str(d / "p_bad1.json")])
+        rc_bad2, txt_bad2 = run_main(m, ["seat", "--scopes", str(d / "real.json"), "--all", "--model-a", "opus", "--model-b", "sonnet",
+                                        "--round", "13", "--ask-pair", "D0", "--out", str(d / "p_bad2.json")])
+        rc_bad3, txt_bad3 = run_main(m, ["seat", "--scopes", str(d / "real.json"), "--all", "--model-a", "opus", "--model-b", "sonnet",
+                                        "--round", "13", "--ask-pair", "D5,DX0", "--out", str(d / "p_bad3.json")])
+        r["seat --all: --ask-pair refuses unknown, product, and owner-only tokens"] = \
+            rc_bad1 == 1 and "REFUSED" in txt_bad1 and \
+            rc_bad2 == 1 and "REFUSED" in txt_bad2 and \
+            rc_bad3 == 1 and "REFUSED" in txt_bad3 and "owner-only" in txt_bad3
     r.update(owner_only_cases(m))
     return r
 
@@ -950,6 +1020,18 @@ MUTANTS = {
                         '        print(f"{a.cmd}: REFUSED --scopes (readable) is required: it names the owner-only dimensions")\n        scopes = {}',
                         "no --scopes is refused"),
     "round required": ('ap.add_argument("--round", type=int, default=0)', 'ap.add_argument("--round", type=int, default=1)', "no --round"),
+    "ledger strict finder role": ('        if r.get("role") != "finder":\n            continue',
+                                  '        if r.get("role") != "finder" and not r.get("dimension"):\n            continue',
+                                  "ignores non-finder verifier/fixer/judge rows"),
+    "ledger ambiguous dash seat": ('if dim in pub_set and expected_seats > 1 and not SEAT_RE.match(s_name):',
+                                   'if False:',
+                                   "ambiguous seat '-' on multi-seat dimension"),
+    "ask-pair comma split": ('tokens = [part.strip() for item in raw for part in str(item).split(",")]',
+                             'tokens = [str(item).strip() for item in raw]',
+                             "splits comma-separated dimensions"),
+    "ask-pair refuse unknown": ('if tok not in singles:',
+                                'if False:',
+                                "refuses unknown, product, and owner-only tokens"),
 }
 
 
