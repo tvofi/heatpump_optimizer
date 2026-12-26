@@ -1,61 +1,12 @@
 {
  "open": [
   {
-   "site": "custom_components/heatpump_optimizer/drift.py:109 CMP_BOUND",
-   "anchor": "custom_components/heatpump_optimizer/drift.py:departed CMP_BOUND ab2df1c6",
-   "new": "return next((why for why, at in marks if at is not None and (since is None or utc_elapsed_seconds(at, since) > 0.0)), None)",
-   "passed": [
-    "tests/features.py",
-    "tests/features_inputs.py",
-    "tests/guard_pins.py",
-    "tests/manual_plan.py"
-   ],
-   "crash": {},
-   "timed_out": [],
-   "cannot_judge": [
-    "tests/entities.py"
-   ],
-   "why": "",
-   "table_says": "undecided",
-   "not_run": [
-    "tests/arch_score_head.py",
-    "tests/assistant.py",
-    "tests/backtest.py",
-    "tests/block_duty.py",
-    "tests/boost_drift_replay.py",
-    "tests/boost_duration.py",
-    "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
-    "tests/cycle_lane.py",
-    "tests/debug_collect.py",
-    "tests/deployment_shape.py",
-    "tests/doc_claims.py",
-    "tests/edge.py",
-    "tests/env_drift.py",
-    "tests/features_actuation.py",
-    "tests/features_cycle.py",
-    "tests/features_dhw.py",
-    "tests/features_model.py",
-    "tests/features_plan.py",
-    "tests/features_surface.py",
-    "tests/finite_boundary.py",
-    "tests/harness_headers.py",
-    "tests/open_meteo.py",
-    "tests/optimality.py",
-    "tests/plan_view.py",
-    "tests/solar_alignment.py",
-    "tests/stress.py",
-    "tests/structure.py",
-    "tests/typing_ruler.py",
-    "tests/validate.py",
-    "tests/wood_advisor.py"
-   ]
-  },
-  {
    "site": "custom_components/heatpump_optimizer/pump_arbiter.py:2368 GUARD_OFF",
    "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_supply_restored GUARD_OFF 1d241a86",
    "new": "if False:",
-   "passed": [],
+   "passed": [
+    "tests/features_cycle.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -78,7 +29,6 @@
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
-    "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_model.py",
