@@ -1,6 +1,10 @@
 {
   "job_id": "review-r12-rca-combi-plan-faults-c9110dfb",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-26T12:09:47Z"
+  "updated_at": "2026-12-26T12:31:02Z",
+  "pushed_refs": [
+    "refs/heads/probe/pre-rca-combi-plan-faults-c9110dfb-local"
+  ],
+  "note": "Fix review: merge c9110dfb3e4e57b07e761cea6abf70a6e0c7d8e2 (b98cef7510dfb476f80dd3e767d1faf51a3715cd)"
 }
