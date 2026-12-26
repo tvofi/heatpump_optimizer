@@ -1,0 +1,15 @@
+{
+  "id": "ciproxy-d2-judge-270a5ff0",
+  "role": "fixer",
+  "model": "flash",
+  "topic": "d2-judge-270a5ff0",
+  "pr": null,
+  "head": null,
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/ciproxy-d2-judge-270a5ff0.md",
+  "return_refs": [
+    "refs/heads/handoff/d2-judge-270a5ff0",
+    "refs/heads/handoff-body/d2-judge-270a5ff0"
+  ],
+  "created_at": "2026-12-26T19:52:30Z"
+}
