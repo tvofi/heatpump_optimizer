@@ -98,3 +98,6 @@ lane plan: 4 lane(s) for 45 script(s), bound 4
   [04:08:38] done   tests/env_drift.py (exit 0)
   [04:08:38] record tests/md_tables.mjs 
   [04:08:38] done   tests/md_tables.mjs (exit 0)
+  [04:13:43] done   tests/entities.py (exit 0)
+
+recorded into $TMP/rt/closures; tests/closures.json left untouched (--record-only)

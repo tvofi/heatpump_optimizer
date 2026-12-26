@@ -9,7 +9,7 @@ structure rc=0 (92 s, logs/000.log)
 arch_score rc=0 (1694 s, logs/001.log)
 arch_score_head rc=0 (103 s, logs/002.log)
 entities rc=0 (1462 s, logs/003.log)
-derive_closures: NOT RUN to its end yet: running for 45 min, last line: [04:08:38] done   tests/md_tables.mjs (exit 0)
+derive_closures rc=0 (2851 s, logs/004.log)
 closure-check: NOT RUN
 
 NOTE the plan names no coverage, no stress, no mutation: ask another record or GitHub for these
