@@ -22,6 +22,7 @@ from typing import TYPE_CHECKING, Any, Literal
 import numpy as np
 
 from .const import finite_float
+from .emitters import Slab, floor_slabs, heat_shares
 
 if TYPE_CHECKING:
     from .thermal_model import ThermalModel, ThermalParameters, ThermalState
@@ -327,27 +328,33 @@ def legacy_zone_groups(p: ThermalParameters) -> tuple[ZoneGroupSpec, ...]:
     nothing is lost: a loss coefficient is its own weight, in kW/K. The learned
     corrections are not here; they apply to these as to configured groups.
     """
+    slabs = floor_slabs(p)
     if not p.two_zone_enabled:
         return (ZoneGroupSpec(
             group_id="house", label="house", thermal_mass_kwh_per_k=p.room_thermal_mass,
-            ua_share=p.heat_loss_coefficient, emitter_kind="slab",
-            slab_mass_kwh_per_k=p.slab_thermal_mass, slab_transfer_kw_per_k=p.slab_heat_transfer,
+            ua_share=p.heat_loss_coefficient, **_emitter_fields(slabs[0]),
         ),)
+    above, below = heat_shares(p)
     upper = ZoneGroupSpec(
         group_id="upper", label="upper", thermal_mass_kwh_per_k=p.upper_floor_thermal_mass,
-        ua_share=p.upper_floor_heat_loss, emitter_share=p.radiator_power_fraction,
+        ua_share=p.upper_floor_heat_loss, emitter_share=above, **_emitter_fields(slabs[0], p.slab_fed_direct),
         solar_share=p.solar_upper_fraction, area_share=p.upper_floor_area_ratio,
         adjacency=(("lower", p.inter_zone_transfer),),
     )
     lower = ZoneGroupSpec(
         group_id="lower", label="lower", thermal_mass_kwh_per_k=p.lower_floor_thermal_mass,
-        ua_share=p.lower_floor_heat_loss, emitter_share=1.0 - p.radiator_power_fraction, emitter_kind="slab",
-        slab_mass_kwh_per_k=p.slab_thermal_mass, slab_transfer_kw_per_k=p.slab_heat_transfer,
-        bypasses_valve=p.slab_fed_direct, solar_share=1.0 - p.solar_upper_fraction,
+        ua_share=p.lower_floor_heat_loss, emitter_share=below, **_emitter_fields(slabs[1], p.slab_fed_direct),
+        solar_share=1.0 - p.solar_upper_fraction,
         area_share=1.0 - p.upper_floor_area_ratio,
         exposure_factor=0.5,  # partly underground: half the wind and rain, as ``_zone_loss`` takes it
     )
     return upper, lower
+
+
+def _emitter_fields(slab: Slab | None, fed_direct: bool = False) -> dict[str, Any]:
+    """A group's emitter fields: its slab, fed around the valve where the layout does so, or radiators' none."""
+    return {} if slab is None else {
+        "emitter_kind": "slab", "slab_mass_kwh_per_k": slab.mass, "slab_transfer_kw_per_k": slab.transfer, "bypasses_valve": fed_direct}
 
 
 @dataclass(frozen=True, slots=True, eq=False)
