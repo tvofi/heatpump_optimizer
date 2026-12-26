@@ -218,3 +218,66 @@
   ok   ... also inside double quotes in that body
   ok   an escaped delimiter (<<\X) hides its body (null control)
   ok   a quoted heredoc hides its body and the scan resumes after it
+  ok   a row-only diff skips mutants (the arm the mutation rows redden)
+  ok   and mutants's skip line names the disjointness
+  ok   a row-only diff skips field coverage (the arm the mutation rows redden)
+  ok   and field coverage's skip line names the disjointness
+  ok   a row-only diff skips register check (the arm the mutation rows redden)
+  ok   and register check's skip line names the disjointness
+  ok   the agreement lane is never skipped: it reads the branch's own merge-subject history
+  ok   and says that no provable read-set exists for it
+  ok   a diff to a measured gate script runs mutants
+  ok   a diff to a measured gate script runs field coverage
+  ok   a diff to a measured gate script runs register check
+  ok   and the run reason names the gate script
+  ok   a file no measured table knows runs mutants (fail open, never skip)
+  ok   a file no measured table knows runs field coverage (fail open, never skip)
+  ok   a file no measured table knows runs register check (fail open, never skip)
+  ok   and the run reason is the closure derivation's own
+  ok   MUTATION nospec: deleting one step's read-set reddens arm (a) -- no skip without its proof
+  ok   MUTATION notouch: deleting the gate-script guard reddens arm (b) -- the unproven skip fires
+  ok   MUTATION nocase: deleting the unscopable-diff guard reddens arm (c) -- the unproven skip fires
+  ok   an override that cannot parse the tree is refused, never skipped past
+  ok   and that refusal names the override, so it is not read as a missing venv
+  ok   an override that parses the tree wins over every candidate behind it
+  ok   a parsing seat venv outranks a parsing ambient
+  ok   a venv that cannot parse is skipped for a parsing ambient: the guard is the parse, not the path
+  ok   a parsing ambient is used as-is, so a recording under it is byte-unchanged (null control)
+  ok   no candidate parsing the tree is refused before anything is recorded
+  ok   and that refusal names the venv build command, not the recording
+  ok   6a refuses a branch that edited the claim file and kept main's list, naming --drop-inherited
+  ok   6a passes a branch that never edited the claim file it inherited (R9-F10.8)
+  ok   6a passes a row-only branch forked before main claimed (the fork point, not the tip)
+  ok   6a passes a branch that writes its own claim (null control)
+  ok   pr-body exempts a main-graded red when the diff only ADDS its own delivery row
+  ok   and still owes it when the diff edits a row the base had (null control)
+  ok   under a read required set, delivery-status is owed nothing even on an edited base row (tvofi 2026-11-07)
+  ok   6b passes a scoped script its committed closure covers (null control)
+  ok   6b refuses a scoped script that reads an unlisted file as UNDER-SCOPED
+  ok   6b refuses a recording that exited non-zero as failed, not UNDER-SCOPED
+  ok   6b skips a diff that reaches no selectable script, recording nothing
+  ok   6b leaves a scoped diff's recordings to CI off Linux by default, owing no recorder interpreter
+  ok   and the skip line names the CI context and the autofix job that own them
+  ok   and names the opt-in that records locally instead
+[1]-  Done                    "$@" >> "$log" 2>&1
+  ok   6b's opt-in records off Linux for a lane that needs a first-green head
+[1]-  Done                    "$@" >> "$log" 2>&1
+  ok   and the opt-in still refuses a closure its recording does not cover (null control)
+  ok   and PREPR_RECORD_CLOSURES=0 is no opt-in: the recordings stay CI's
+[1]-  Done                    "$@" >> "$log" 2>&1
+  ok   6b on Linux still records and still refuses an uncovered closure (null control)
+  ok   6b skips a diff it cannot scope (full), recording nothing
+  ok   and the full case's line is byte-identical to the one it printed before the platform decision
+  ok   and a skip-case diff still skips
+  ok   and the skip case's line is byte-identical too
+  ok   a KILL to the prepr leaves no recorder or recorder lane running behind it (the orphan the watchdog closes)
+  ok   a TERM to the prepr alone ends it, its recorder and the recorder's lane at once, not when the recording finishes
+  ok   a TERM to the prepr's process group ends it, its recorder and the recorder's lane
+  ok   6b drives the scoped set through the --scripts-from lane runner
+  ok   and makes no serial --single call beside it (the merge-base arm's failure)
+  ok   6b records under the interpreter the resolution chose (the R9-FR-3/R9-WEB-5 arm)
+  ok   and the recorder received that interpreter as $PYTHON
+  ok   6b refuses an override that cannot parse the tree instead of recording under it
+  ok   and the step's refusal names the venv build command
+  ok   and nothing recorded under the refused interpreter
+  ok   the fixture's origin/main is cut from a breached budget table, so its re-record runs on every host (the body_push block's precondition)
