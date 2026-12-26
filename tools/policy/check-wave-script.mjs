@@ -1075,7 +1075,7 @@ await block('the scoped round driver', async () => {
   if (!blk) return
   t('the dispatch block draws on no randomness and no clock', !/Math\.random|Date\b|performance\.now|crypto/.test(blk[0]), 'found one')
   t('and no planSeats: seats come from the scopes, not a rotation over the ledger', !/planSeats/.test(rd), 'audit-find.js still names planSeats')
-  const D = new Function(`${blk[0]}\nreturn { seatsFromScopes, BOXES, CHROMIUM, boxGaps, ownerOnlyOf: typeof ownerOnlyOf === 'function' ? ownerOnlyOf : undefined, carryOf: typeof carryOf === 'function' ? carryOf : undefined, seatCarry: typeof seatCarry === 'function' ? seatCarry : undefined, denominatorGaps: typeof denominatorGaps === 'function' ? denominatorGaps : undefined }`)()
+  const D = new Function(`${blk[0]}\nreturn { seatsFromScopes, BOXES, CHROMIUM, boxGaps, pairedDimsOf: typeof pairedDimsOf === 'function' ? pairedDimsOf : undefined, ownerOnlyOf: typeof ownerOnlyOf === 'function' ? ownerOnlyOf : undefined, carryOf: typeof carryOf === 'function' ? carryOf : undefined, seatCarry: typeof seatCarry === 'function' ? seatCarry : undefined, denominatorGaps: typeof denominatorGaps === 'function' ? denominatorGaps : undefined }`)()
   // The denominator is unconditional (COMMON.md; tvofi 2026-11-13): the schema's
   // coverage rows require it AND the driver enforces it. Each half is read from
   // its own file, so dropping `enumerator` from the schema and the driver's
@@ -1143,7 +1143,8 @@ await block('the scoped round driver', async () => {
   const PREP = { exportDir: '/x', worktrees: Object.fromEntries(fileSeats.filter((id) => isoDims.has(id.split('-')[0])).map((id) => [id, `/w/${id}`])), python: 'py', rotation_ok: true, scopes_ok: true, scopes_rc: 0, scopes_out: 'ok' }
   // A closed denominator for a seat: one row per step it owns, every carried item answered examined.
   const closed = (id, args) => {
-    const seat = D.seatsFromScopes(args.scopes, id.split('-')[0]).find((x) => x.id === id)
+    const baseId = String(id).replace(/-twin$/, '')
+    const seat = D.seatsFromScopes(args.scopes, baseId.split('-')[0]).find((x) => x.id === baseId)
     if (!seat) return []
     const carry = D.seatCarry(args.rotation, args.round, seat)
     return seat.steps.map((m) => ({ step: `${seat.dim}.${m}`, enumerator: 'stub-enumerator', universe: 1, examined: 1, not_reached: [], redispatched: carry.filter((c) => c.step === m).map((c) => ({ item: c.id, state: 'examined' })), evidence: 'stub' }))
@@ -1441,6 +1442,42 @@ await block('the scoped round driver', async () => {
     t(`a carried item of a step ${sh?.ss.length} seats own (${sh?.d}.${sh?.m}) leaves the ledger once the seat holding its cell (${last}) examined it`,
       !!sh && held.error === '' && J(held.missing) === J([]) && J(held.nr) === J([]), J(held))
     t('...and stays, once, when no owner examined it (null control)', !!sh && none1.error === '' && J(none1.nr) === J([sh.item]), J(none1))
+
+    // Two-finder pairing from round 13 (tvofi 2026-12-26; finder_overlap.py):
+    // product dimensions dispatch an isolated twin per area (`<seat>-twin`),
+    // D5/D6/D11/D13 keep one finder unless `ask_two` requests them, DX0 never pairs.
+    const pairedDims = D.pairedDimsOf(scopes)
+    const expectedPaired = pubDims.filter((d) => !['D5', 'D6', 'D11', 'D13'].includes(d))
+    t('pairedDimsOf selects product dimensions only and excludes D5, D6, D11, D13 and owner_only DX0',
+      J(pairedDims) === J(expectedPaired.sort()), J(pairedDims))
+    const twinWorktrees = Object.fromEntries(fileSeats.filter((id) => isoDims.has(id.split('-')[0])).map((id) => [`${id}-twin`, `/w/${id}-twin`]))
+    const twinPrep = { worktrees: { ...PREP.worktrees, ...twinWorktrees } }
+    const expectedTwins = pairedDims.flatMap((d) => Object.keys(scopes[d].seats).map((k) => `${d}-${k}-twin`))
+    const r13 = await drive({ ...base, round: 13 }, { prep: twinPrep })
+    const twins13 = r13.labels.filter((l) => l.endsWith('-twin'))
+    t(`round 13 dispatches ${expectedTwins.length} twin finder(s) across product dims, and none for D5/D6/D11/D13/DX0`,
+      r13.error === '' && J([...twins13].sort()) === J([...expectedTwins].sort()) && !twins13.some((l) => /^(D5|D6|D11|D13|DX0)-/.test(l)),
+      r13.error || J(twins13))
+    const d1s1 = r13.calls.find((c) => c.label === 'D1-s1')?.prompt ?? ''
+    const d1s1Twin = r13.calls.find((c) => c.label === 'D1-s1-twin')?.prompt ?? ''
+    const d0s1 = r13.calls.find((c) => c.label === 'D0-s1')?.prompt ?? ''
+    const d0s1Twin = r13.calls.find((c) => c.label === 'D0-s1-twin')?.prompt ?? ''
+    t('twin receives reversed brief and step order under same-model default, independent directory, separate worktree if isolated, and ids 71..99',
+      d1s1.includes('D1-s1-01, -02') && d1s1Twin.includes('71..99') && d1s1Twin.includes('D1/s1-twin/REPORT') && d1s1Twin.includes('Read dev/governance/dimensions/D1.md, then dev/audit/README.md, then dev/governance/roles/COMMON.md') && d1s1Twin.includes('D1/s1/') && d0s1.includes('/w/D0-s1') && d0s1Twin.includes('/w/D0-s1-twin'),
+      d1s1Twin.slice(0, 400))
+    const diffModels = await drive({ ...base, round: 13, pair_models: { 'D1-s1': { a: 'opus', b: 'sonnet' } } }, { prep: twinPrep })
+    const diffTwin = diffModels.calls.find((c) => c.label === 'D1-s1-twin')?.prompt ?? ''
+    t('...and keeps normal brief/step order when pair_models assigns distinct models (null control)',
+      diffTwin.includes('Read dev/governance/roles/COMMON.md, then dev/governance/dimensions/D1.md, then dev/audit/README.md') && diffTwin.includes('71..99'), diffTwin.slice(0, 400))
+    const askD5 = await drive({ ...base, round: 13, ask_two: ['D5', 'DX0'] }, { prep: twinPrep })
+    const d5Twins = askD5.labels.filter((l) => l.startsWith('D5-') && l.endsWith('-twin'))
+    t('ask_two pairs D5 seats when requested, and never pairs owner-only DX0',
+      askD5.error === '' && d5Twins.length === Object.keys(scopes.D5.seats).length && !askD5.labels.some((l) => l.startsWith('DX0-')),
+      askD5.error || J(d5Twins))
+    const badTwinId = await drive({ ...base, round: 13 }, { prep: twinPrep, report: (l) => (l === 'D1-s1-twin' ? { findings: [{ id: 'D1-s1-01', scope: 'D1-s1', class_guess: 'new', step: 'D1.M1', severity: 'low', title: 'collide' }] } : {}) })
+    t('a twin finding rejected unless numbered 71..99 under scope, keeping twin ids disjoint from seat A',
+      J(badTwinId.out?.intake_rejected?.map((r) => r.id) ?? []) === J(['D1-s1-01']) || badTwinId.calls.find((c) => c.label === 'intake')?.prompt.includes('"id":"D1-s1-01"') && /must be numbered 71\.\.99/.test(badTwinId.calls.find((c) => c.label === 'intake')?.prompt ?? ''),
+      badTwinId.calls.find((c) => c.label === 'intake')?.prompt.slice(-400) ?? badTwinId.error)
 
   })
 })

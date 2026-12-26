@@ -1,5 +1,5 @@
 {
- "_rule": "Finder scopes: three seats per dimension from round 10 (tvofi 2026-10-14), each a theme of its dimension's brief, plus the seats a step needs where a seat stopped short of a universe it was handed whole (card E12-COVERAGE, accepted 2026-12-20): that step's universe at the cut over the count one seat examined, so a step's seats partition its rows by file; D5 and D6 as many as their `ledger.max_units` needs, so each seat's text units are finishable (tvofi 2026-11-13). A seat is a list of blocks {files, steps, axis?}; files are globs over `git ls-tree -r --name-only <baseline>` (`*` stops at `/`, `**` crosses it) or the word \"rest\" (every universe file no seat of the dimension names explicitly for those steps). mode \"cells\": every (file, step, axis value) in universe x steps x axis is owned by exactly one seat. mode \"files\": every universe file by exactly one seat, every step by at least one. check_scopes.py enforces both and prints each seat's LOC; re-run it at the baseline, never carry its numbers.",
+ "_rule": "Finder scopes: three seats per dimension from round 10 (tvofi 2026-10-14), each a theme of its dimension's brief, plus the seats a step needs where a seat stopped short of a universe it was handed whole (card E12-COVERAGE, accepted 2026-12-20): that step's universe at the cut over the count one seat examined, so a step's seats partition its rows by file; D5 and D6 as many as their `ledger.max_units` needs, so each seat's text units are finishable (tvofi 2026-11-13). From round 13 every seat of a product dimension is paired (two independent finders, tvofi 2026-12-26); D5, D6, D11 and D13 declare `finder_pairs: false` (one finder unless their own estimate asks for two), and `owner_only: true` dimensions are never paired. A seat is a list of blocks {files, steps, axis?}; files are globs over `git ls-tree -r --name-only <baseline>` (`*` stops at `/`, `**` crosses it) or the word \"rest\" (every universe file no seat of the dimension names explicitly for those steps). mode \"cells\": every (file, step, axis value) in universe x steps x axis is owned by exactly one seat. mode \"files\": every universe file by exactly one seat, every step by at least one. check_scopes.py enforces both and prints each seat's LOC; re-run it at the baseline, never carry its numbers.",
  "_pkg": "custom_components/heatpump_optimizer",
  "_coverage_excluded": {
   "_rule": "Tracked paths no dimension measures, each with its reason; check_scopes.py refuses a path in no universe and not here, an entry here that also names a covered path, and an entry that names nothing.",
@@ -337,6 +337,7 @@
  },
  "D5": {
   "mode": "cells",
+  "finder_pairs": false,
   "universe": [
    "README.md",
    "docs/{CONTRIBUTING,architecture,automations,configuration,dashboard-card,ecl110,heat-curve,how-it-works,setup}.md",
@@ -542,6 +543,7 @@
  },
  "D6": {
   "mode": "files",
+  "finder_pairs": false,
   "universe": [
    "README.md",
    "ROADMAP.md",
@@ -1017,6 +1019,7 @@
  },
  "D11": {
   "mode": "cells",
+  "finder_pairs": false,
   "universe": [
    ".github/**",
    ".claude/**",
@@ -1176,6 +1179,7 @@
  },
  "D13": {
   "mode": "cells",
+  "finder_pairs": false,
   "universe": [],
   "steps": [
    "M1",
