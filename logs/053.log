@@ -1,0 +1,22 @@
+ok: head: every execution once, a job a re-run carried over not again, sweep-self governance
+ok: earlier_heads: the other listed commits, one two pull requests list counted once
+ok: main: push and workflow_run suites, a direct push's too, over merges; a schedule's never
+ok: body_rounds: executed pr-contract runs, never a skipped row
+ok: no row is a total of the others
+ok: head: n/a when commits/head1/check-runs was not read
+ok: and main is read as before (control)
+ok: earlier_heads: n/a when pulls/2/commits was not read
+ok: and main is read as before (control)
+ok: earlier_heads: n/a when commits/early/check-runs was not read
+ok: and main is read as before (control)
+ok: main: n/a when actions/runs[?]head_sha= was not read
+ok: and earlier_heads is read as before (control)
+ok: main: n/a when commits/M1/check-runs.*f was not read
+ok: and earlier_heads is read as before (control)
+ok: head: n/a over no merge
+ok: earlier_heads: n/a over no merge
+ok: main: n/a over no merge
+ok: main: a merge at the window's first and last second is in it
+ok: the commits of a pull request, and the runs at a commit, are read to the last page
+ok: main: n/a when origin/main does not hold a merge of the window
+governance_cost self-test: 21 checks, 0 failed
