@@ -1251,9 +1251,8 @@ def _thermostat_demand(
 _COMFORT_FLOOR_L1 = 2.0
 
 #: The rounding of the bounds' corners a start is moved over, K a zone: each zone pays the linear price whole.
-#: A sharper one after it rides the minimum closer, which a house losing more than planned pays for.
 _CONTINUATION_WIDTH_K = 0.05
-#: How many moved starts descend on the true objective, the lowest first.
+#: How many moved starts descend beside the originals, the lowest first.
 _CONTINUATION_KEPT = 2
 
 # Strength of the pull towards the comfort *target*, as distinct from the
@@ -1630,29 +1629,31 @@ def _with_continuation(
 ) -> list[np.ndarray]:
     """Continuation for the starts of a solve with several zones, two floors or groups (R9-F2.1).
 
-    A comfort bound's price has a corner at the bound, and a cheap plan
-    rides the floor for hours, so a descent stops where some step's
-    corner refuses the joint move that would pay, a different stop from
-    each start. Every start is therefore first refined with the corners
-    rounded (``_CONTINUATION_WIDTH_K`` a zone; one L-BFGS-B run each in the multi-start's
-    budget, side by side; one that raises is left out). The true objective descends from the lowest
-    ``_CONTINUATION_KEPT`` and alone judges what ships. A combi store keeps its own starts: this
-    objective leaves out the hot water it owes, so a start moved deeper into it is no better.
+    A comfort bound's price has a corner at the bound, and a cheap plan rides the floor for hours, so a
+    descent stops where some step's corner refuses the joint move that would pay, a different stop from
+    each start. So every start is first moved where breaches are eased (one L-BFGS-B run each in the
+    multi-start's budget, side by side; one that raises is left out): the corners rounded over
+    ``_CONTINUATION_WIDTH_K`` a zone where the space plan is the whole plan; beside hot water, which
+    this objective does not place, K zones at the K-th part of their linear price, as one zone is priced.
+    The lowest ``_CONTINUATION_KEPT`` descend beside the originals, never in their place.
     """
-    if not opt.model.params.several_zones or opt.model.params.dhw_store.combi:
+    params = opt.model.params
+    if not params.several_zones:
         return cands
+    zones = len(zone_table(params))
     batch = partial(pair[1], held=False)
 
     def move(start: np.ndarray, shared: Any) -> np.ndarray:
         return np.asarray(_lbfgsb_run(pair[0], shared(batch), start, bounds, args, maxiter).x, dtype=float)
 
     try:
-        opt._breach_width_k = _CONTINUATION_WIDTH_K * len(zone_table(opt.model.params))
+        opt._breach_width_k, opt._breach_price_share = (
+            (0.0, 1.0 / zones) if params.dhw_enabled else (_CONTINUATION_WIDTH_K * zones, 1.0))
         with _one_blas_thread():
-            cands = [x for x in run_together([partial(move, start) for start in cands]) if not isinstance(x, Exception)]
+            moved = [x for x in run_together([partial(move, start) for start in cands]) if not isinstance(x, Exception)]
     finally:
-        opt._breach_width_k = 0.0
-    return sorted(cands, key=lambda x: float(pair[0](x, *args)))[:_CONTINUATION_KEPT]
+        opt._breach_width_k, opt._breach_price_share = 0.0, 1.0
+    return [*cands, *sorted(moved, key=lambda x: float(pair[0](x, *args)))[:_CONTINUATION_KEPT]]
 
 
 def _gil_yield() -> None:
@@ -3697,9 +3698,8 @@ def _comfort_bounds(
 class HeatPumpOptimizer:
     """MPC-based heat pump cost optimizer with predictive weather anticipation and DHW."""
 
-    #: The width a comfort breach's kink is rounded over, K: none, but for the
-    #: run that moves a start (``_with_continuation``).
-    _breach_width_k = 0.0
+    #: How ``_with_continuation`` eases a breach: the width its corner is rounded over, K, and its linear price's share.
+    _breach_width_k, _breach_price_share = 0.0, 1.0
 
     def __init__(
         self,
@@ -3835,7 +3835,7 @@ class HeatPumpOptimizer:
         if zone_air is not None:
             return comfort_terms(
                 zone_air[:, :, 1:], (comfort_targets, temp_min_bounds, temp_max_bounds, comfort_band),
-                zone_table(params), weight, (_COMFORT_FLOOR_L1, _COMFORT_PULL),
+                zone_table(params), weight, (_COMFORT_FLOOR_L1 * self._breach_price_share, _COMFORT_PULL),
                 self._breach_width_k)
 
         room_t = room_temps[:, 1:]

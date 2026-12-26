@@ -10976,13 +10976,14 @@ _dsp_om._lbfgsb_run = lambda f, g, x, b, a, m: (_cbs_seen.append((f, getattr(g, 
 try:
     _cbs_mv = _dsp_om._with_continuation(_cbs_two, (np.sum, _cbs_exchange), "b", [np.full(2, k) for k in (3.0, 0.0, 2.0, 1.0)], 7)
     _cbs_two.model.params.several_zones = False
-    _cbs_st = _dsp_om._with_continuation(_cbs_two, (np.sum, _cbs_exchange), "b", [np.zeros(2)], 7)
+    _cbs_one = [np.zeros(2)]
+    _cbs_st = _dsp_om._with_continuation(_cbs_two, (np.sum, _cbs_exchange), "b", _cbs_one, 7)
 finally:
     _dsp_om._lbfgsb_run, _dsp_om.zone_table = _cbs_run, _cbs_zones
-R.check("the continuation moves every two-floor start over corners 0.05 K wide a zone, leaves them sharp and hands on the lowest two; null: a one-floor start stands",
-        [m.tolist() for m in _cbs_mv] == [[k, k] for k in (1.0, 2.0)]
+R.check("the continuation moves every two-floor start over corners 0.05 K wide a zone, leaves them sharp and adds the lowest two after the starts, unchanged and in order; null: a one-floor list stands",
+        [m.tolist() for m in _cbs_mv] == [[k, k] for k in (3.0, 0.0, 2.0, 1.0, 1.0, 2.0)]
         and _cbs_seen == [(np.sum, _cbs_exchange, {"held": False}, "b", (), 7, 0.1) for _ in range(4)]
-        and _cbs_two._breach_width_k == 0.0 and _dsp_om.HeatPumpOptimizer._breach_width_k == 0.0 and _cbs_st[0].tolist() == [0.0, 0.0], repr(_cbs_seen))
+        and _cbs_two._breach_width_k == 0.0 and _dsp_om.HeatPumpOptimizer._breach_width_k == 0.0 and _cbs_st is _cbs_one, repr(_cbs_seen))
 
 
 def _cbs_ship():
@@ -12100,8 +12101,9 @@ for _nz_name, _nz_house in (("floors", _nz_two), ("groups", _nz_o3)):
         _nz_house, (lambda x, plan: float(_nz_priced(x, plan)[0]), _nz_priced), [(0.0, 4.0)] * 3, _nz_starts, 200, args=(np.full(3, 2.0),))
 R.check(
     "two floors and three groups move their starts alike: beside a hot-water plan, on corners as much wider as the floors' "
-    "linear price is steeper with every zone, the best two kept, and the true corners are back after it",
-    all(len(_nz_moves[name]) == _dsp_om._CONTINUATION_KEPT == 2 and np.allclose(_nz_moves[name], at, atol=1e-2)
+    "linear price is steeper with every zone, the best two added after the starts, and the true corners are back after it",
+    all(len(_nz_moves[name][3:]) == _dsp_om._CONTINUATION_KEPT == 2 and np.allclose(_nz_moves[name][3:], at, atol=1e-2)
+        and [x.tolist() for x in _nz_moves[name][:3]] == [[k] * 3 for k in (1.5, 0.5, 3.0)]
         for name, at in (("floors", 2.5), ("groups", 2.75)))
     and _nz_two._breach_width_k == _nz_o3._breach_width_k == 0.0,
     repr(_nz_moves),
@@ -12119,8 +12121,8 @@ with _sa_mk.patch.object(_dsp_om, "_lbfgsb_run", lambda f, g, x, *rest: SimpleNa
             _nz_leads = [np.full(3, 2.0), np.full(3, 1.0)]
             _nz_got = _dsp_om._with_continuation(_nz_po, (np.sum, _nz_priced), [(0.0, 4.0)] * 3, _nz_leads, 9)
             _nz_stores[_nz_name, _nz_combi] = (_nz_po.model.params.dhw_store.combi, _nz_got is _nz_leads, [x.tolist()[0] for x in _nz_got])
-R.check("a combi store's house keeps its own starts, two floors and zone groups alike; null: with a separate hot-water tank they move",
-        all(_nz_stores[name, True] == (True, True, [2.0, 1.0]) and _nz_stores[name, False] == (False, False, [2.0, 3.0])
+R.check("a combi store's house keeps its own starts, two floors and zone groups alike; null: with a separate hot-water tank moved ones join them",
+        all(_nz_stores[name, True] == (True, True, [2.0, 1.0]) and _nz_stores[name, False] == (False, False, [2.0, 1.0, 2.0, 3.0])
             for name in ("floors", "groups")), repr(_nz_stores))
 
 
@@ -12130,11 +12132,13 @@ def _nz_raising(x, *rest):
     return _nz_descends(x, *rest)
 
 
-_nz_descends = lambda x, *rest: SimpleNamespace(x=x)
+_nz_descends = lambda x, *rest: SimpleNamespace(x=x + 0.25)
 with _sa_mk.patch.object(_dsp_om, "_lbfgsb_run", lambda f, g, x, *rest: _nz_raising(x, *rest)):
-    _nz_left = _dsp_om._with_continuation(_nz_o3, (np.sum, _nz_priced), [(0.0, 4.0)] * 3, _nz_starts[::2], 9)
-R.check("a start whose descent raises is left out, and the others are handed on",
-        [x.tolist() for x in _nz_left] == [[1.5] * 3], repr(_nz_left))
+    _nz_left, _nz_none = (_dsp_om._with_continuation(_nz_o3, (np.sum, _nz_priced), [(0.0, 4.0)] * 3, starts, 9)
+                          for starts in (_nz_starts[::2], [np.full(3, 3.0), np.full(3, 4.0)]))
+R.check("a start whose descent raises adds no moved one and stays itself; where every descent raises the starts alone are handed on",
+        [x.tolist() for x in _nz_left] == [[k] * 3 for k in (1.5, 3.0, 1.75)]
+        and [x.tolist() for x in _nz_none] == [[3.0] * 3, [4.0] * 3], repr((_nz_left, _nz_none)))
 _nz_movers = {}
 for _nz_name, _nz_house in (("floors", dict(two_zone=True)), ("groups", dict(zone_groups=_nz_stored(_nz_three)))):
     for _nz_hot in (False, True):
