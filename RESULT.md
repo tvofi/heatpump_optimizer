@@ -14,7 +14,7 @@ wave-script: Check the bug-class register against the rounds in the tree rc=0 (1
 closure-no-copies rc=0 (11 s, logs/006.log)
 policy_lint rc=0 (72 s, logs/007.log)
 features_surface rc=0 (105 s, logs/008.log)
-harness_headers: NOT RUN
+harness_headers rc=0 (179 s, logs/009.log)
 entities: NOT RUN
 guard_pins: NOT RUN
 derive_closures: NOT RUN
