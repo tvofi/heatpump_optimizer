@@ -1,6 +1,11 @@
 {
   "job_id": "fix-r12-text-tests-readme-r2",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-26T16:31:18Z"
+  "updated_at": "2026-12-26T16:48:55Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-text-tests-readme@774b040d771f1d5b9d899f9531fbd7d50408d48b",
+    "refs/heads/handoff-wip/r12-text-tests-readme-body@206202051e7cc280585c598f15d2d0d09c495571"
+  ],
+  "note": "Merged origin/main d8f38327b872 resolving tools/ci/selftest_closures.json as clean union (144 steps). git merge-tree, ci_predict, selftest_scope, env_drift --claims-only, and ref_privacy all exit 0. body_push.sh exited 1 (REFUSED BODY-LINT: carry_line checked audit-r11-roster instead of audit-r12-roster); body saved at handoff-wip/r12-text-tests-readme-body."
 }
