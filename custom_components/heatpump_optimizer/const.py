@@ -179,6 +179,8 @@ FAULT_TEXT_ENTITIES_MAX: Final = 4
 #     the ones it would show unconstrained.
 CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY: Final = "heat_pump_backup_heater_entity"
 CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY: Final = "heat_pump_dhw_booster_entity"
+#: The user's one answer to the setup check: does the power meter see the electric heaters.
+CONF_HEATER_ON_POWER_METER: Final = "heater_on_power_meter"
 CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY: Final = (
     "heat_pump_capacity_limited_entity"
 )
@@ -758,9 +760,6 @@ SERVICE_DEBUG_COLLECT: Final = "debug_collect"
 SERVICE_RESET_HEAT_LOSS: Final = "reset_heat_loss_learners"
 #: R10-FACTORY-RESET — one entry's settings, learners or both to their defaults.
 SERVICE_FACTORY_RESET: Final = "factory_reset"
-#: R11-AI-SETUP-ASSISTANT — export tuning brief and validate pasted assistant suggestions.
-SERVICE_EXPORT_TUNING_BRIEF: Final = "export_tuning_brief"
-SERVICE_SUGGEST_SETTINGS: Final = "suggest_settings"
 MANUAL_PLAN_STORE_VERSION: Final = 1
 # A full solve is seconds of CPU. Dragging a slider must not trigger one per
 # pixel, so simulation requests are rate-limited to this interval.
