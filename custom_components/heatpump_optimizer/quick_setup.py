@@ -48,14 +48,18 @@ from typing import Any, Final
 from . import presets
 from .const import (
     BUFFER_STORE_MIN_VOLUME,
+    CONF_BUFFER_TANK_TEMP_ENTITY,
     CONF_BUFFER_TANK_VOLUME,
     CONF_BUILDING_ERA,
     CONF_BUILDING_FOUNDATION,
     CONF_BUILDING_PRESET_ENABLED,
     CONF_BUILDING_STRUCTURE,
     CONF_DHW_ENABLED,
+    CONF_DHW_TEMP_ENTITY,
+    CONF_DHW_WINDOWS,
     CONF_HEATED_AREA,
     CONF_LOWER_EMITTER,
+    CONF_LOWER_FLOOR_TEMP_ENTITY,
     CONF_TWO_ZONE_MODE,
     CONF_UPPER_EMITTER,
     CONF_WOOD_FURNACE_ENABLED,
@@ -115,6 +119,21 @@ SHIPPED_ANSWERS: Final[dict[str, bool]] = {
     FIELD_WOOD_FURNACE: False,
     FIELD_WOOD_BUFFER_TANK: False,
 }
+
+
+#: The settings that answer a question by being there, picked before the page or on it.
+_ANSWERED_BY: Final[dict[str, tuple[str, ...]]] = {
+    FIELD_TWO_ZONE: (CONF_LOWER_FLOOR_TEMP_ENTITY,),
+    FIELD_BUFFER_TANK: (CONF_BUFFER_TANK_TEMP_ENTITY,),
+    FIELD_DHW_TANK: (CONF_DHW_TEMP_ENTITY, CONF_DHW_WINDOWS),
+    FIELD_WOOD_FURNACE: WOOD_PROBES,
+    FIELD_WOOD_BUFFER_TANK: WOOD_PROBES,
+}
+
+
+def proposed_answers(chosen: Mapping[str, Any]) -> dict[str, str]:
+    """The questions the chosen settings answer with yes, each with the value that does. The page shows them; only its submit writes."""
+    return {field: str(chosen[found]) for field, keys in _ANSWERED_BY.items() if (found := next((key for key in keys if chosen.get(key)), None))}
 
 
 def stored_answers(current: Mapping[str, Any]) -> dict[str, bool]:

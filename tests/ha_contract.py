@@ -713,6 +713,15 @@ INVENTORY: dict[str, Entry] = {
         "removes by (domain, issue_id) and is a no-op when absent. Upstream's "
         "needs the same hass-backed store"
     ),
+    "homeassistant.helpers.issue_registry.IssueRegistry": S(
+        "the raised issues under upstream's key, (domain, issue_id); the values are the "
+        "stub's recorded kwargs, not upstream's IssueEntry, and nothing reads them",
+        absent=("async_get_or_create", "async_ignore"),
+    ),
+    "homeassistant.helpers.issue_registry.async_get": U(
+        "a view over what async_create_issue recorded on the hass; upstream's returns "
+        "the hass-backed registry"
+    ),
     # -- helpers.selector ---------------------------------------------------
     "homeassistant.helpers.selector.SelectSelectorConfig": H("a dict subclass"),
     "homeassistant.helpers.selector.SelectSelectorMode": H("string constants, probed"),
@@ -2679,6 +2688,26 @@ def _issue_delete():
     async_create_issue(hass, "d", "j")
     async_delete_issue(hass, "d", "i")
     assert [issue[1] for issue in hass.issues] == ["j"]
+
+
+@contract(
+    "homeassistant.helpers.issue_registry.async_get",
+    "the registry lists the raised issues by (domain, issue_id), and no deleted one",
+    cite="helpers/issue_registry.py -- IssueRegistry.issues: dict[tuple[str, str], IssueEntry]",
+    expect="stub",
+)
+def _issue_registry_lists():
+    from homeassistant.helpers.issue_registry import async_create_issue, async_delete_issue, async_get
+
+    class _Hass:
+        pass
+
+    hass = _Hass()
+    assert list(async_get(hass).issues) == []
+    async_create_issue(hass, "d", "i")
+    async_create_issue(hass, "e", "i")
+    async_delete_issue(hass, "d", "i")
+    assert list(async_get(hass).issues) == [("e", "i")]
 
 
 @contract(

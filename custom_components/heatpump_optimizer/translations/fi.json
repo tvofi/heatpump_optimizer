@@ -307,7 +307,7 @@
           "solar_radiation_entity": "Valinnainen. Talollasi mitattu auringonpaiste yksikössä W/m². Se kertoo optimoijalle, kuinka paljon aurinkolämpöä talo saa juuri nyt, ja sitä käytetään nykytilaan ja oppimiseen. Odotettu aurinko myöhemmin päivällä tulee Auringonsäteilyn lähde -asetuksesta, ei tästä anturista.",
           "solar_forecast_source": "Mistä auringonsäteily haetaan. \"Sääentiteetti\" käyttää sääintegraatiotasi, joka ei usein julkaise säteilyä lainkaan. \"Open-Meteo\" hakee ilmaisen ennusteen alla olevalle sijainnille; tiliä ei tarvita.",
           "solar_location": "Open-Meteon säteilyennusteessa käytettävä koordinaatti. Oletuksena Home Assistantin kotisijaintisi. Käytössä vain, kun lähteenä on Open-Meteo.",
-          "floor_return_temp_entity": "Valinnainen. Anturi itse lattialämmityspiirissä (alakerrassa, jota lämmitetään pattereilla, patteripiirissä): tästä piiristä palaava vesi mahdollisen puskurivaraajan tai sekoitusventtiilin jälkeen. Se mittaa, kuinka paljon lämpöä tämä piiri pitää sisällään. Älä käytä lämpöpumpun omaa paluuanturia: puskurivaraajallisessa järjestelmässä se lukee lämpöpumpun piiriä, joka on paljon tätä piiriä lämpimämpi, ja suunnitelma uskoisi piirin olevan jo täynnä eikä suunnittelisi lämmitystä. Yli 12 K huonetta korkeampi lukema ohitetaan ja siitä tulee korjausilmoitus. Jätä tyhjäksi, jos tässä piirissä ei ole anturia.",
+          "floor_return_temp_entity": "Valinnainen. Anturi itse lattialämmityspiirissä (alakerrassa, jota lämmitetään pattereilla, patteripiirissä): tästä piiristä palaava vesi mahdollisen puskurivaraajan tai sekoitusventtiilin jälkeen. Se mittaa, kuinka paljon lämpöä tämä piiri pitää sisällään. Älä käytä lämpöpumpun omaa paluuanturia: puskurivaraajallisessa järjestelmässä se lukee lämpöpumpun piiriä, joka on paljon tätä piiriä lämpimämpi, ja suunnitelma uskoisi piirin olevan jo täynnä eikä suunnittelisi lämmitystä. Yli 12 K huonetta korkeampi lukema ohitetaan, ja asetusten tarkistus kysyy siitä. Jätä tyhjäksi, jos tässä piirissä ei ole anturia.",
           "lower_floor_temp_entity": "Valinnainen, vain kaksivyöhykkeisille. Todellinen lämpömittari alavyöhykkeellä. Ilman sitä alakerta suunnitellaan ja piirretään päähuoneanturin lukeman mukaan, joten alakerta, joka on yläkertaa lämpimämpi tai viileämpi, jää näkymättömiin.",
           "dhw_temp_entity": "Valinnainen mutta suositeltava. Todellinen varaajan lämpötila. Antaa myös käsin tehdyn lämpimän veden tehostuksen nollata legionellaajastimen.",
           "buffer_tank_temp_entity": "Valinnainen. Kun asetettu, integraatio oppii, kuinka nopeasti puskurivaraaja menettää lämpöä, sen sijaan että luottaisi määritettyyn arvioon. Jos käytössä on puukattila eikä kahden varaajan mallia, tämä anturi on myös puusekoituksen lämpöpumppupuoli: ilman sitä tuli ei saa hyvitystä suunnitelmassa, ellei puskuri ole yhdistelmävaraaja, jonka käyttövesianturi antaa lukeman.",
@@ -357,7 +357,7 @@
             "data_description": {
               "buffer_tank_temp_entity": "Valinnainen. Kun asetettu, integraatio oppii, kuinka nopeasti puskurivaraaja menettää lämpöä, sen sijaan että luottaisi määritettyyn arvioon. Jos käytössä on puukattila eikä kahden varaajan mallia, tämä anturi on myös puusekoituksen lämpöpumppupuoli: ilman sitä tuli ei saa hyvitystä suunnitelmassa, ellei puskuri ole yhdistelmävaraaja, jonka käyttövesianturi antaa lukeman.",
               "dhw_temp_entity": "Valinnainen mutta suositeltava. Todellinen varaajan lämpötila. Antaa myös käsin tehdyn lämpimän veden tehostuksen nollata legionellaajastimen.",
-              "floor_return_temp_entity": "Valinnainen. Anturi itse lattialämmityspiirissä (alakerrassa, jota lämmitetään pattereilla, patteripiirissä): tästä piiristä palaava vesi mahdollisen puskurivaraajan tai sekoitusventtiilin jälkeen. Se mittaa, kuinka paljon lämpöä tämä piiri pitää sisällään. Älä käytä lämpöpumpun omaa paluuanturia: puskurivaraajallisessa järjestelmässä se lukee lämpöpumpun piiriä, joka on paljon tätä piiriä lämpimämpi, ja suunnitelma uskoisi piirin olevan jo täynnä eikä suunnittelisi lämmitystä. Yli 12 K huonetta korkeampi lukema ohitetaan ja siitä tulee korjausilmoitus. Jätä tyhjäksi, jos tässä piirissä ei ole anturia.",
+              "floor_return_temp_entity": "Valinnainen. Anturi itse lattialämmityspiirissä (alakerrassa, jota lämmitetään pattereilla, patteripiirissä): tästä piiristä palaava vesi mahdollisen puskurivaraajan tai sekoitusventtiilin jälkeen. Se mittaa, kuinka paljon lämpöä tämä piiri pitää sisällään. Älä käytä lämpöpumpun omaa paluuanturia: puskurivaraajallisessa järjestelmässä se lukee lämpöpumpun piiriä, joka on paljon tätä piiriä lämpimämpi, ja suunnitelma uskoisi piirin olevan jo täynnä eikä suunnittelisi lämmitystä. Yli 12 K huonetta korkeampi lukema ohitetaan, ja asetusten tarkistus kysyy siitä. Jätä tyhjäksi, jos tässä piirissä ei ole anturia.",
               "heat_pump_defrost_entity": "Valinnainen. Päällä, kun pumppu kääntää kiertosuunnan sulattaakseen huurteen ulkoyksikön kennolta. Sulatuksen aikana ostettu sähkö menee kennoon eikä taloon. Huomaa, että monia pumppuja luetaan vain muutaman minuutin välein, joten lyhyet sulatukset jäävät kokonaan huomaamatta: tämä on otos sulatustoiminnasta, ei sekuntikello.",
               "heat_pump_fault_entity": "Valinnainen. Päällä, kun pumppu ilmoittaa viasta. Optimoija keskeyttää oppimisen sen ollessa päällä. Ilman Vikateksti-entiteettiä kunkin vian alku ja loppu tallennetaan kohtaan Lataa diagnostiikkatiedot, ja numeerisen lukeman koodi heksana. Kun Vikalukitus on päällä (oletus), 10 minuuttia päällä ollut vika keskeyttää myös ohjauksen, kunnes se poistuu.",
               "heat_pump_mode_entity": "Valinnainen. Pumpun oma tilavalitsin - jäähdytys, lämmitys, lämmin vesi tai kahden yhdistelmä. Vain luku, ellei Pumpun toimintatilan ohjaus ole tilassa Ohjaus tai Ei jäähdytyspiiriä ole päällä. Jäähdytys- tai vain lämminvesitilassa oleva pumppu ei voi lämmittää taloa, eikä vain lämmitystilassa oleva voi tehdä lämmintä vettä, joten ilman tätä suunnitelma voi luvata lämpöä, jota pumppu ei juuri nyt pysty tuottamaan. Jos tyhjä, optimoija olettaa pumpun osaavan kaiken.",
@@ -381,7 +381,7 @@
       },
       "quick_setup": {
         "title": "Pika-asennus",
-        "description": "Kerro optimoijalle, mikä järjestelmäsi on, niin se hoitaa loput. Seuraavalla sivulla tarjotaan lämpöpumppulaitteen entiteettien lukemista: valitse laite ja lähetä nähdäksesi ehdotukset, joita voit muokata, tai jätä tyhjäksi ohittaaksesi. Kaikki tässä pois jätetty lähtee järkevästä oletuksesta, jota voit tarkentaa myöhemmin kohdassa Asetukset.",
+        "description": "Kerro optimoijalle, mikä järjestelmäsi on, niin se hoitaa loput. Vastaus, jonka valitsemasi anturi jo antaa, on kytketty päälle, ja se tallennetaan vasta, kun lähetät. Kaikki tässä pois jätetty lähtee järkevästä oletuksesta, jota voit tarkentaa myöhemmin kohdassa Asetukset.\n\n**Kytketty päälle valintojesi perusteella**\n{proposed}",
         "data": {
           "two_zone": "Kaksivyöhykkeinen talo",
           "buffer_tank": "Puskurivaraaja",
@@ -399,17 +399,17 @@
         },
         "data_description": {
           "two_zone": "Päällä talolle, jossa on kaksi erikseen lämmitettyä kerrosta, pois yhden kerroksen talolle. Kaksivyöhykkeisessä talossa optimoija voi tasapainottaa laattalämmitteisen alakerran ja yläkerran.",
-          "buffer_tank": "Lämpöpumpun ja lämmityspiirien välinen varaaja, joka on riittävän suuri varastoimaan lämpöä. Päällä tallentaa varastokokoisen tilavuuden (500 litraa; toimitettu oletus 35 litraa mallintaa pientä hydraulista erotinta, joka ei voi varastoida yön lämpöä). Optimoija suunnittelee sen varastona vasta, kun asetuksissa on otettu käyttöön myös kuristava sekoitusventtiili; ilman sitä tämä vain mitoittaa varaajan mallissa.",
+          "buffer_tank": "Lämpöpumpun ja lämmityspiirien välinen varaaja, joka on riittävän suuri varastoimaan lämpöä. Päällä tallentaa varastokokoisen tilavuuden (500 litraa; toimitettu oletus 35 litraa mallintaa pientä hydraulista erotinta, joka ei voi varastoida yön lämpöä). Optimoija suunnittelee sen varastona vasta, kun asetuksissa on otettu käyttöön myös kuristava sekoitusventtiili; ilman sitä tämä vain mitoittaa varaajan mallissa. Kytke pois, jos varaaja on pieni: alle 100 litraa ei varaa mitään.",
           "dhw_tank": "Varaaja, jonka lämpöpumppu pitää täynnä lämmintä käyttövettä. Jätä päälle, jos lämpöpumppusi tekee lämmintä vettä.",
-          "wood_furnace": "Puukattila, joka lämmittää samaa vesikiertoa. Päällä tallentaa kattilan ja sen puuasetukset. Optimoija suunnittelee tulen lämmön varaan vasta, kun asetuksissa on otettu käyttöön myös kuristava sekoitusventtiili, ja se pysäyttää pumpun tulen palaessa vasta, kun Tunnista puukattila tai muu lämmönlähde on siellä kytketty päälle.",
+          "wood_furnace": "Puukattila, joka lämmittää samaa vesikiertoa. Päällä tallentaa kattilan ja sen puuasetukset. Optimoija suunnittelee tulen lämmön varaan vasta, kun asetuksissa on otettu käyttöön myös kuristava sekoitusventtiili, ja se pysäyttää pumpun tulen palaessa vasta, kun Tunnista puukattila tai muu lämmönlähde on siellä kytketty päälle. Tällä tarkoitetaan itse sytytettävää kattilaa samassa vedessä.",
           "wood_buffer_tank": "Toinen varaaja, jota puukattila lämmittää, erillinen lämpöpumpun puskurista. Sen lämpötila-anturit valitaan alla. Optimoija käyttää kahden varaajan mallia vasta, kun anturi on määritetty ja asetuksissa on otettu käyttöön myös kuristava sekoitusventtiili; ilman sitä tämä vain tallentaa varaajan.",
           "wood_tank_top_entity": "Yhdessä alaanturin kanssa tämä kertoo puuvaraajaan jääneen lämmön: kahden lukeman keskiarvo, joka lasketaan vain puskurivaraajan lämpötilan plus 2 °C yläpuolella olevasta osasta. Pelkällä yläanturilla keskiarvo oletetaan 5 °C sen alapuolelle.",
           "wood_tank_bottom_entity": "Katso yläanturi. Pelkkä yläanturi riittää jäljellä olevan energian arvioon, joka luetaan varovaisesti; pelkkä alaanturi ei anna arviota.",
-          "building_structure": "Eristeen sisäpuolella olevat raskaat materiaalit varaavat lämpöä, minkä ansiosta optimoija voi ostaa sen halvalla ja käyttää myöhemmin.",
-          "building_era": "Rakennusaika kertoo hyvin eristystasosta ja on paljon parempi lähtökohta kuin yksi oletusarvo.",
-          "building_foundation": "Ryömintätila lisää lämpöhäviötä; lämmitetty kellari lisää sekä häviöpinta-alaa että lämpömassaa.",
-          "heated_area_m2": "Kaikki skaalautuu tällä, joten tämä on se luku, jonka kannattaa olla mahdollisimman oikea.",
-          "upper_floor_emitter": "Patterit reagoivat minuuteissa, lattialämmitys tunneissa. Käytetään vain kaksivyöhykkeisessä talossa, jossa se määrittää yläkerran lämpövaraston ja sen, miten lämpö luovutetaan. Yksivyöhykkeinen talo mallinnetaan pelkästään alakerran lämmönluovutusta koskevan vastauksen perusteella.",
+          "building_structure": "Eristeen sisäpuolella olevat raskaat materiaalit varaavat lämpöä, minkä ansiosta optimoija voi ostaa sen halvalla ja käyttää myöhemmin. Koputa ulkoseinään: ontto ääni tarkoittaa puuta. Piirustuksessa se on seinäleikkaus.",
+          "building_era": "Rakennusaika kertoo hyvin eristystasosta ja on paljon parempi lähtökohta kuin yksi oletusarvo. Vuosi on energiatodistuksessa tai kauppakirjassa. Täyden lisäeristyksen jälkeen valitse aikakausi, jonka tason talo nyt täyttää.",
+          "building_foundation": "Ryömintätila lisää lämpöhäviötä; lämmitetty kellari lisää sekä häviöpinta-alaa että lämpömassaa. Tuuletusaukot matalalla ulkoseinissä tarkoittavat ryömintätilaa.",
+          "heated_area_m2": "Kaikki skaalautuu tällä, joten tämä on se luku, jonka kannattaa olla mahdollisimman oikea. Se on energiatodistuksen lämmitetty pinta-ala, kellari mukaan lukien, jos se on lämmitetty.",
+          "upper_floor_emitter": "Patterit reagoivat minuuteissa, lattialämmitys tunneissa. Käytetään vain kaksivyöhykkeisessä talossa, jossa se määrittää yläkerran lämpövaraston ja sen, miten lämpö luovutetaan. Yksivyöhykkeinen talo mallinnetaan pelkästään alakerran lämmönluovutusta koskevan vastauksen perusteella. Lämmin lattia ilman pattereita yläkerrassa on lattialämmitys.",
           "lower_floor_emitter": "Lämmitetty laatta on suuri varasto, jota ladataan aktiivisesti, joten se tekee esilämmityksestä sekä arvokkaampaa että tarpeellisempaa."
         }
       },
@@ -806,6 +806,7 @@
         "description": "Katso järjestelmäsi nykyiset asetukset, käynnistä pika-asennus, esitäytä arvot lämpöpumppulaitteesta tai selaa kaikkia asetuksia tekstinä.",
         "menu_options": {
           "setup_overview": "Järjestelmäsi sellaisena kuin se on määritetty",
+          "setup_check": "Asetusten tarkistus",
           "quick_setup": "Pika-asennus",
           "modbus_prefill": "Esitäytä lämpöpumppulaitteesta",
           "assistant": "Tekoälyavusteinen määritys",
@@ -900,6 +901,10 @@
         "title": "Järjestelmäsi sellaisena kuin se on määritetty",
         "description": "Mitä optimoija nykyisen määrityksen perusteella uskoo järjestelmäsi olevan. Tyhjä paikka näytetään tyhjänä tarkoituksella — se on anturi, jota tämä asennus voisi käyttää mutta jota sillä ei ole.\n\n{setup_summary}"
       },
+      "setup_check": {
+        "title": "Asetusten tarkistus",
+        "description": "Mitä antureiden viimeisten kymmenen päivän historia kertoo asetuksista. Täällä ei muuteta mitään. Kysymys kertoo, mikä ei täsmää; lähetä avataksesi sivut, joita se koskee.\n\n**Kysymykset**\n{question}\n\n**Täsmää**\n{fits}\n\n**Ei arvioitu, ja miksi**\n{unchecked}"
+      },
       "find_setting": {
         "title": "Etsi asetus",
         "description": "Kirjoita sana asetuksen nimestä tai valitse asetus luettelosta. Sivut, joilla on osuma, luetellaan osuvine asetuksineen; avaa sivu valitsemalla se.",
@@ -976,7 +981,7 @@
             "data_description": {
               "buffer_tank_temp_entity": "Valinnainen. Kun asetettu, integraatio oppii, kuinka nopeasti puskurivaraaja menettää lämpöä, sen sijaan että luottaisi määritettyyn arvioon. Jos käytössä on puukattila eikä kahden varaajan mallia, tämä anturi on myös puusekoituksen lämpöpumppupuoli: ilman sitä tuli ei saa hyvitystä suunnitelmassa, ellei puskuri ole yhdistelmävaraaja, jonka käyttövesianturi antaa lukeman.",
               "dhw_temp_entity": "Valinnainen mutta suositeltava. Todellinen varaajan lämpötila. Antaa myös käsin tehdyn lämpimän veden tehostuksen nollata legionellaajastimen.",
-              "floor_return_temp_entity": "Valinnainen. Anturi itse lattialämmityspiirissä (alakerrassa, jota lämmitetään pattereilla, patteripiirissä): tästä piiristä palaava vesi mahdollisen puskurivaraajan tai sekoitusventtiilin jälkeen. Se mittaa, kuinka paljon lämpöä tämä piiri pitää sisällään. Älä käytä lämpöpumpun omaa paluuanturia: puskurivaraajallisessa järjestelmässä se lukee lämpöpumpun piiriä, joka on paljon tätä piiriä lämpimämpi, ja suunnitelma uskoisi piirin olevan jo täynnä eikä suunnittelisi lämmitystä. Yli 12 K huonetta korkeampi lukema ohitetaan ja siitä tulee korjausilmoitus. Jätä tyhjäksi, jos tässä piirissä ei ole anturia.",
+              "floor_return_temp_entity": "Valinnainen. Anturi itse lattialämmityspiirissä (alakerrassa, jota lämmitetään pattereilla, patteripiirissä): tästä piiristä palaava vesi mahdollisen puskurivaraajan tai sekoitusventtiilin jälkeen. Se mittaa, kuinka paljon lämpöä tämä piiri pitää sisällään. Älä käytä lämpöpumpun omaa paluuanturia: puskurivaraajallisessa järjestelmässä se lukee lämpöpumpun piiriä, joka on paljon tätä piiriä lämpimämpi, ja suunnitelma uskoisi piirin olevan jo täynnä eikä suunnittelisi lämmitystä. Yli 12 K huonetta korkeampi lukema ohitetaan, ja asetusten tarkistus kysyy siitä. Jätä tyhjäksi, jos tässä piirissä ei ole anturia.",
               "heat_pump_switch_entity": "Valinnainen. Kytkin, jolla lämpöpumppu sammutetaan kalliiksi tunneiksi.",
               "lower_floor_temp_entity": "Valinnainen, vain kaksivyöhykkeisille. Todellinen lämpömittari alavyöhykkeellä. Ilman sitä alakerta suunnitellaan ja piirretään päähuoneanturin lukeman mukaan, joten alakerta, joka on yläkertaa lämpimämpi tai viileämpi, jää näkymättömiin."
             }
@@ -1618,17 +1623,17 @@
         },
         "data_description": {
           "two_zone": "Päällä talolle, jossa on kaksi erikseen lämmitettyä kerrosta, pois yhden kerroksen talolle. Kaksivyöhykkeisessä talossa optimoija voi tasapainottaa laattalämmitteisen alakerran ja yläkerran.",
-          "buffer_tank": "Lämpöpumpun ja lämmityspiirien välinen varaaja, joka on riittävän suuri varastoimaan lämpöä. Päällä tallentaa varastokokoisen tilavuuden (500 litraa; toimitettu oletus 35 litraa mallintaa pientä hydraulista erotinta, joka ei voi varastoida yön lämpöä). Optimoija suunnittelee sen varastona vasta, kun asetuksissa on otettu käyttöön myös kuristava sekoitusventtiili; ilman sitä tämä vain mitoittaa varaajan mallissa.",
+          "buffer_tank": "Lämpöpumpun ja lämmityspiirien välinen varaaja, joka on riittävän suuri varastoimaan lämpöä. Päällä tallentaa varastokokoisen tilavuuden (500 litraa; toimitettu oletus 35 litraa mallintaa pientä hydraulista erotinta, joka ei voi varastoida yön lämpöä). Optimoija suunnittelee sen varastona vasta, kun asetuksissa on otettu käyttöön myös kuristava sekoitusventtiili; ilman sitä tämä vain mitoittaa varaajan mallissa. Kytke pois, jos varaaja on pieni: alle 100 litraa ei varaa mitään.",
           "dhw_tank": "Varaaja, jonka lämpöpumppu pitää täynnä lämmintä käyttövettä. Jätä päälle, jos lämpöpumppusi tekee lämmintä vettä.",
-          "wood_furnace": "Puukattila, joka lämmittää samaa vesikiertoa. Päällä tallentaa kattilan ja sen puuasetukset. Optimoija suunnittelee tulen lämmön varaan vasta, kun asetuksissa on otettu käyttöön myös kuristava sekoitusventtiili, ja se pysäyttää pumpun tulen palaessa vasta, kun Tunnista puukattila tai muu lämmönlähde on siellä kytketty päälle.",
+          "wood_furnace": "Puukattila, joka lämmittää samaa vesikiertoa. Päällä tallentaa kattilan ja sen puuasetukset. Optimoija suunnittelee tulen lämmön varaan vasta, kun asetuksissa on otettu käyttöön myös kuristava sekoitusventtiili, ja se pysäyttää pumpun tulen palaessa vasta, kun Tunnista puukattila tai muu lämmönlähde on siellä kytketty päälle. Tällä tarkoitetaan itse sytytettävää kattilaa samassa vedessä.",
           "wood_buffer_tank": "Toinen varaaja, jota puukattila lämmittää, erillinen lämpöpumpun puskurista. Sen lämpötila-anturit valitaan alla. Optimoija käyttää kahden varaajan mallia vasta, kun anturi on määritetty ja asetuksissa on otettu käyttöön myös kuristava sekoitusventtiili; ilman sitä tämä vain tallentaa varaajan.",
           "wood_tank_top_entity": "Yhdessä alaanturin kanssa tämä kertoo puuvaraajaan jääneen lämmön: kahden lukeman keskiarvo, joka lasketaan vain puskurivaraajan lämpötilan plus 2 °C yläpuolella olevasta osasta. Pelkällä yläanturilla keskiarvo oletetaan 5 °C sen alapuolelle.",
           "wood_tank_bottom_entity": "Katso yläanturi. Pelkkä yläanturi riittää jäljellä olevan energian arvioon, joka luetaan varovaisesti; pelkkä alaanturi ei anna arviota.",
-          "building_structure": "Eristeen sisäpuolella olevat raskaat materiaalit varaavat lämpöä, minkä ansiosta optimoija voi ostaa sen halvalla ja käyttää myöhemmin.",
-          "building_era": "Rakennusaika kertoo hyvin eristystasosta ja on paljon parempi lähtökohta kuin yksi oletusarvo.",
-          "building_foundation": "Ryömintätila lisää lämpöhäviötä; lämmitetty kellari lisää sekä häviöpinta-alaa että lämpömassaa.",
-          "heated_area_m2": "Kaikki skaalautuu tällä, joten tämä on se luku, jonka kannattaa olla mahdollisimman oikea.",
-          "upper_floor_emitter": "Patterit reagoivat minuuteissa, lattialämmitys tunneissa. Käytetään vain kaksivyöhykkeisessä talossa, jossa se määrittää yläkerran lämpövaraston ja sen, miten lämpö luovutetaan. Yksivyöhykkeinen talo mallinnetaan pelkästään alakerran lämmönluovutusta koskevan vastauksen perusteella.",
+          "building_structure": "Eristeen sisäpuolella olevat raskaat materiaalit varaavat lämpöä, minkä ansiosta optimoija voi ostaa sen halvalla ja käyttää myöhemmin. Koputa ulkoseinään: ontto ääni tarkoittaa puuta. Piirustuksessa se on seinäleikkaus.",
+          "building_era": "Rakennusaika kertoo hyvin eristystasosta ja on paljon parempi lähtökohta kuin yksi oletusarvo. Vuosi on energiatodistuksessa tai kauppakirjassa. Täyden lisäeristyksen jälkeen valitse aikakausi, jonka tason talo nyt täyttää.",
+          "building_foundation": "Ryömintätila lisää lämpöhäviötä; lämmitetty kellari lisää sekä häviöpinta-alaa että lämpömassaa. Tuuletusaukot matalalla ulkoseinissä tarkoittavat ryömintätilaa.",
+          "heated_area_m2": "Kaikki skaalautuu tällä, joten tämä on se luku, jonka kannattaa olla mahdollisimman oikea. Se on energiatodistuksen lämmitetty pinta-ala, kellari mukaan lukien, jos se on lämmitetty.",
+          "upper_floor_emitter": "Patterit reagoivat minuuteissa, lattialämmitys tunneissa. Käytetään vain kaksivyöhykkeisessä talossa, jossa se määrittää yläkerran lämpövaraston ja sen, miten lämpö luovutetaan. Yksivyöhykkeinen talo mallinnetaan pelkästään alakerran lämmönluovutusta koskevan vastauksen perusteella. Lämmin lattia ilman pattereita yläkerrassa on lattialämmitys.",
           "lower_floor_emitter": "Lämmitetty laatta on suuri varasto, jota ladataan aktiivisesti, joten se tekee esilämmityksestä sekä arvokkaampaa että tarpeellisempaa.",
           "after_save": "Tallennus kirjoitetaan heti; tämä valitsee, minne dialogi siirtyy seuraavaksi."
         }
@@ -1774,6 +1779,7 @@
           "heat_pump_backup_heater_entity": "Tilalämmityksen lisälämmitin",
           "heat_pump_duty_entity": "Käynnissä oleva toiminto",
           "heat_pump_dhw_booster_entity": "Käyttövesivaraajan tehostin",
+          "heater_on_power_meter": "Sähkövastus tehomittarissa",
           "heat_pump_capacity_limited_entity": "Kapasiteetti rajoitettu (yötila)",
           "heat_pump_supply_temp_entity": "Menoveden lämpötila",
           "heat_pump_return_temp_entity": "Paluuveden lämpötila",
@@ -1795,6 +1801,7 @@
           "heat_pump_backup_heater_entity": "Valinnainen. Päällä, kun pumpun oma sähköinen lisälämmitin toimii tilalämmityspiirissä. Mittarin resistiiviset kilowatit eivät ole kompressorin tehottomuutta, joten tämän ollessa päällä optimoija lakkaa lukemasta mittaria hyötysuhdemittauksena. Lämpö lasketaan silti: se on todellista lämpöä taloon, ja talon oppijat jatkavat toimintaansa. Hyödyllinen lähinnä, jos pumppusi ei julkaise tehomittaria, jolloin vastusta ei muuten voi huomata lainkaan.",
           "heat_pump_duty_entity": "Valinnainen. Pumpun toimintatila-anturi, joka kertoo, mitä tehtävää pumppu hoitaa juuri nyt: lämmitys, lämmin vesi (hot_water), sulatus tai lepo (no_request). Jätä tyhjäksi, jos pumpussasi ei ole sellaista. Kun Pumpun toimintatilan ohjaus on Ohjaus-asennossa ja lämmintä vettä on suunniteltu, pumpun itse aloittama käyttövesilataus saa jatkua lyhimmän käyttövesijakson ajan sen sijaan, että seuraava lämmityksen kirjoitus katkaisisi sen, ja se päättyy heti, kun tämä anturi lakkaa näyttämästä lämmintä vettä.",
           "heat_pump_dhw_booster_entity": "Valinnainen. Päällä, kun käyttövesivaraajan sähkövastus on käynnissä. Käsitellään samoin kuin yllä oleva lisälämmitin, ja aina kun se kytkeytyy päälle, se tallennetaan myös lämpimän veden pelastuksena - jos niitä tulee toistuvasti ja olet ottanut käyttöön upotusvastuksen palautteen asetuksen, suunnitelma alkaa lämmittää varaajaa hieman aiemmin sen sijaan, että maksaisi erotuksesta vastushintoja.",
+          "heater_on_power_meter": "Onko tämän mittarin takana sähkövastus, jolla ei ole omaa signaalia? Asetusten tarkistus vertaa mittaria asettamaasi suurimpaan tehoon vain, kun mittarissa ei voi olla tällaista vastusta. Jätä tyhjäksi, jos et tiedä.",
           "heat_pump_capacity_limited_entity": "Valinnainen. Päällä, kun pumppu toimii alennetulla kompressorin nopeudella, jota useimmat yksiköt kutsuvat yötilaksi tai hiljaiseksi tilaksi. Sen silloin ottama ja tuottama teho ei ole sitä, mitä se tekisi rajoittamatta, joten optimoija lakkaa oppimasta hyötysuhdetta ja kapasiteettia näiltä jaksoilta. Se käyttää edelleen mitattua tehoa kustannus- ja lämpölaskentaan, koska nopeusrajoitettu kompressori ottaa silti täsmälleen sen, mitä mittari sanoo.",
           "heat_pump_supply_temp_entity": "Valinnainen. Veden lämpötila, jota pumppu lähettää lämmitysjärjestelmään. Optimoija lukee sen ja oppii, kuinka kaukana järjestelmäsi on omasta säätökäyrästään, esimerkiksi mallin käyrää jyrkemmäksi asetettu käyrä. Anturin määrittäminen muuttaa myös lämpimän veden suunniteltua hyötysuhdetta ja kustannusta, koska suunnitelma olettaa silloin pumpun veden olevan kuumempaa kuin varaaja, jota se lataa. Yksinään opittu poikkeama vain tallennetaan. Se muuttaa suunnitelmia ja kustannuksia vain, kun lämmitysjärjestelmäsivun \"Hinnoittele menoveden lämpötilan nosto\" on päällä; muuten opittu hyötysuhde imee silti kuumemman veden työntämisen lisätyön. Hyödyllisin järjestelmässä ilman puskurivaraajaa, jossa pumppu syöttää patterit tai lattiapiirit suoraan.",
           "heat_pump_return_temp_entity": "Valinnainen. Pumppuun palaavan veden lämpötila. Huomaa, mikä putki tämä on: se on pumpun oma paluu. Järjestelmässä, jossa pumppu syöttää lattiapiirit suoraan, se on myös lattian paluu ja voi olla sama anturi, jonka jo valitsit lattialämmityksen paluuveden lämpötilaksi. Puskurivaraajan tai sekoitusventtiilin takana se on aivan eri vettä, ja pumpun paluun laittaminen lattian paluun kenttään antaa väärän arvion laatan lämpötilasta.",
@@ -2590,6 +2597,51 @@
         "slab": "Lattialämmitys",
         "none": "Ei lämmönluovutinta"
       }
+    },
+    "heater_on_power_meter": {
+      "options": {
+        "yes": "Kyllä",
+        "no": "Ei"
+      }
+    },
+    "setup_check_rule": {
+      "options": {
+        "same_sensor": "Yksi anturi kahdelle vedelle",
+        "order": "Lämpimämpi ja viileämpi puoli",
+        "hot_water_answer": "Reaktio käyttöveden lämmityksen alkaessa",
+        "loop_level": "Lattiapiirin lämpötila",
+        "tank_level": "Käyttöveden lämpötila",
+        "building": "Lämpöhäviö, opittu suhteessa vastattuun",
+        "power": "Suurin teho"
+      }
+    },
+    "setup_check_reason": {
+      "options": {
+        "too_few_hours": "liian vähän tallennettuja tunteja",
+        "too_few_hours_since_change": "liian vähän tunteja siitä, kun asetusta tai termostaattia viimeksi muutettiin",
+        "too_few_runs": "liian vähän tallennettuja käyttöveden lämmityksen aloituksia",
+        "may_be_one_water": "voi olla samaa vettä: onko anturi ennen varaajaa tai venttiiliä vai sen jälkeen?",
+        "two_circuits": "alempi piiri ohittaa venttiilin, joten piirejä on kaksi",
+        "no_power_sensor": "vaatii lämpöpumpun tehoanturin",
+        "no_tank_sensor": "vaatii käyttövesianturin",
+        "cooling_not_known": "ei tiedetä, milloin pumppu jäähdyttää",
+        "duty_not_known": "ei tiedetä, milloin pumppu lämmittää käyttövettä: valitse käynnissä olevan tehtävän anturi",
+        "no_floor_loop": "piiriä ei ole ilmoitettu lattialämmitykseksi",
+        "unblended_tank_water": "piiri saa varaajan vettä sekoittamatta, joten se saa olla lämmin",
+        "not_known_when_asked": "ei tiedetä, milloin käyttövettä pyydettiin",
+        "ask_heater": "vastaa ensin, onko sähkövastus tehomittarin takana",
+        "heater_on_meter": "sähkövastus on saman tehomittarin takana",
+        "heat_loss_typed": "lämpöhäviö on syötetty käsin, ei taloa koskevista vastauksista",
+        "still_learning": "lämpöhäviötä opitaan vielä",
+        "near_the_end": "lähellä opittavan alueen rajaa, ei uutta kysymystä",
+        "any_room": "huone: mikä tahansa huone voi olla viilein",
+        "blended_water": "kahden veden sekoitus: mikä tahansa arvo niiden välissä on oikea",
+        "fire_heated": "tuli lämmittää sitä, ei pumppu",
+        "mains_water": "kylmä vesi seuraa maaperää, mikään ei testaa sitä",
+        "plant_room_air": "varaajan ympärillä oleva ilma voi olla lämmintä tai yhtä kylmää kuin ulkona",
+        "set_point": "asetusarvo, ei mitattu lämpötila",
+        "fire_not_recorded": "tulisija: palamisaikaa ei tallenneta"
+      }
     }
   },
   "issues": {
@@ -2733,9 +2785,33 @@
       "title": "Määritetty verkkomaksu on negatiivinen",
       "description": "Verkkomaksukerros sisältää hinnan {rate} {currency}/kWh (lähteestä {source}). Siirtomaksu on veloitus, joten negatiivinen on lähes aina etumerkkivirhe — ja suunnitelma hinnoittelee jokaisen tunnin, jota se koskee, tuettuna, suosien juuri niitä tunteja, joista verkkoyhtiö veloittaa. Mitään ei muuteta tai rajata: suunnitelma hinnoittelee edelleen täsmälleen määritetyllä arvolla. Korjaa arvo \"Siirtomaksut ja sopimus\" -asetussivulla (tai korjaa maksuanturi), niin tämä ilmoitus poistuu seuraavalla suunnittelukierroksella."
     },
-    "floor_return_implausible": {
-      "title": "Lattian paluuanturi lukee paljon lämpimämpää kuin mikään lattiapiiri",
-      "description": "{entity} lukee {reading} °C huoneen ollessa {room} °C, yli {bound} K sen yläpuolella. Lattiapiiristä palaava vesi on muutaman kelvinin lämmitettyä huonetta lämpimämpää, joten tämä on lähes aina lämpöpumpun oma paluu tai puskurivaraajan anturi, joka on määritetty lattian paluun kenttään. Integraatio arvioi, kuinka paljon lämpöä lattialaatta pitää sisällään, tästä kentästä: näin lämmin lukema sai suunnitelman uskomaan laatan olevan jo täynnä ja suunnittelemaan vähän tai ei lainkaan lämmitystä huoneiden ollessa tavoitteen alapuolella. Kunnes tämä poistuu, lukema ohitetaan ja laatta arvioidaan mallilla, kuten ilman anturia. Valitse anturiasetuksista anturi itse lattiapiiristä, mahdollisen puskurivaraajan tai sekoitusventtiilin jälkeen, tai jätä kenttä tyhjäksi; tämä ilmoitus poistuu seuraavalla kierroksella, kun lukema on uskottava."
+    "setup_check_same_sensor": {
+      "title": "Sama anturi on valittu kahdelle eri vedelle",
+      "description": "{sensors}: sama anturi on kahdessa paikassa, joissa on kuvaamassasi järjestelmässä eri vesi tai eri ilma. Onko toinen niistä väärä anturi, vai eikö välissä ole varaajaa tai venttiiliä? Mitään ei ole muutettu. Asetusten sivu Asetusten tarkistus näyttää kaikki havainnot; ilmoitus poistuu, kun asetusta muutetaan tai lukemat täsmäävät."
+    },
+    "setup_check_order": {
+      "title": "Kaksi lämpötila-anturia näyttää vaihtuneen keskenään",
+      "description": "{sensors}: kun pumppu lämmittää, ensimmäisen pitäisi olla lämpimämpi, mutta se on ollut viileämpi (tyypillinen ero {value}). Ovatko ne vaihtuneet, vai onko toinen niistä jokin muu anturi? Mitään ei ole muutettu. Asetusten sivu Asetusten tarkistus näyttää kaikki havainnot; ilmoitus poistuu, kun asetusta muutetaan tai lukemat täsmäävät."
+    },
+    "setup_check_hot_water_answer": {
+      "title": "Anturi ei reagoi käyttöveden lämmitykseen paikkansa mukaisesti",
+      "description": "{sensors} muuttuu tyypillisesti {value}, kun pumppu alkaa lämmittää käyttövettä. Pumpun omien antureiden ja käyttövesivaraajan pitäisi silloin lämmetä, varaajan tai venttiilin takana olevan lämmityspiirin tai puskurivaraajan ei. Onko anturi oikea, ja onko sen ja pumpun välissä varaaja tai venttiili? Mitään ei ole muutettu. Asetusten sivu Asetusten tarkistus näyttää kaikki havainnot; ilmoitus poistuu, kun asetusta muutetaan tai lukemat täsmäävät."
+    },
+    "setup_check_loop_level": {
+      "title": "Lattiapiiri on lämpimämpi kuin lattialämmitys",
+      "description": "{sensors}: piirin paluu on tyypillisesti {value} huonetta lämpimämpi. Onko piiri lattialämmitystä? Jos se syöttää pattereita, muuta alakerran lämmönluovutuksen vastaus. Jos se on lattialämmitystä, anturi voi olla pumpun omassa vedessä tai varaajassa. Mitään ei ole muutettu. Asetusten sivu Asetusten tarkistus näyttää kaikki havainnot; ilmoitus poistuu, kun asetusta muutetaan tai lukemat täsmäävät."
+    },
+    "setup_check_tank_level": {
+      "title": "Käyttövesianturi näyttää paljon alle asettamasi minimin",
+      "description": "{sensors} on tyypillisesti {value} käyttöveden vähimmäislämpötilasta niinä tunteina, joina haluat lämmintä vettä. Onko se käyttövesivaraajan anturi, ja onko minimi oikein? Mitään ei ole muutettu. Asetusten sivu Asetusten tarkistus näyttää kaikki havainnot; ilmoitus poistuu, kun asetusta muutetaan tai lukemat täsmäävät."
+    },
+    "setup_check_building": {
+      "title": "Talo ei menetä lämpöä taloa koskevien vastausten mukaisesti",
+      "description": "Opittu lämpöhäviö on {value} se, minkä pinta-ala, rakennusaika, perustus ja rakenne yhdessä antavat, eikä ohjelma voi oppia pidemmälle. Ovatko nämä neljä vastausta oikein? Remontoitu talo kuuluu aikakauteen, jonka tason se nyt täyttää. Myös anturittoman tulisijan tai monien ihmisten ja laitteiden lämpö saa opitun häviön näyttämään pieneltä. Mitään ei ole muutettu. Asetusten sivu Asetusten tarkistus näyttää kaikki havainnot; ilmoitus poistuu, kun asetusta muutetaan tai lukemat täsmäävät."
+    },
+    "setup_check_power": {
+      "title": "Lämpöpumppu ottaa enemmän tehoa kuin asetettu suurin teho",
+      "description": "{sensors} on näyttänyt {value} pumpun käydessä, enemmän kuin asettamasi suurin teho. Onko luku pumpun sähköteho, ja käyttääkö jokin muu samaa mittaria? Mitään ei ole muutettu. Asetusten sivu Asetusten tarkistus näyttää kaikki havainnot; ilmoitus poistuu, kun asetusta muutetaan tai lukemat täsmäävät."
     },
     "lower_floor_modelled": {
       "title": "Alakerran lämpötila on mallinnettu, ei mitattu",

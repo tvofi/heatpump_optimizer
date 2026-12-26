@@ -6,7 +6,7 @@ YAML — the integration is configured entirely through Home Assistant's UI, and
 this page follows the same order the UI does.
 
 - [Initial setup](#initial-setup) — the questions asked once, when you add the integration
-- [Changing settings later](#changing-settings-later) — the 30 options pages in a three-level menu
+- [Changing settings later](#changing-settings-later) — the 31 options pages in a three-level menu
 - [The hydronic layout catalog](#the-hydronic-layout-catalog) — which plumbing arrangements are modelled
 - [Services](#services) — every service and its fields
 
@@ -27,10 +27,10 @@ how far to go now, and after the temperatures a second branch chooses how the
 thermal model gets its starting values. The whole flow is drawn once, under the
 [README's Quick start](../README.md#quick-start--the-first-30-minutes).
 
-The menu's **Quick setup (recommended)** answers five house toggles plus the
-same building questionnaire as *Continue setup* below, then offers to read the
-heat pump's own entities off a detected device (see [setup.md](setup.md)), and
-returns to this same menu; **Finish setup now** moves straight to the review
+The menu's **Quick setup (recommended)** first offers to read
+the heat pump's own entities off a detected device (see [setup.md](setup.md)),
+then asks five house toggles plus the same building questionnaire as *Continue
+setup* below, and returns to this same menu; **Finish setup now** moves straight to the review
 with shipped defaults for everything past the opening screens;
 **Continue setup** walks the numbered screens below. (The same pre-fill page
 can also appear right after the optional-sensors screen, before this menu,
@@ -379,11 +379,11 @@ opens this screen. Enter a valid token and price updates resume.
 
 **Settings → Devices & services → Heat Pump Optimizer → Configure.**
 
-There are **30 pages** in a three-level menu whose first level has seven
+There are **31 pages** in a three-level menu whose first level has seven
 entries: six groups and *Find a setting*. A group opens a menu of its pages,
 and three groups hold a further group, so a page can sit two levels down; every
-menu below the first ends with a *Back* entry. Three of the pages save
-nothing — *Your system, as configured* and *All settings as text* are
+menu below the first ends with a *Back* entry. Four of the pages save
+nothing — *Your system, as configured*, *Set-up check* and *All settings as text* are
 read-only, and *Find a setting* only opens another page — and one more,
 *Reset to factory defaults*, is an action behind a confirmation rather than
 settings. Each page saves on its own, so changing one setting never touches
@@ -399,6 +399,7 @@ Each first-level entry and the pages it opens (a page two levels down is noted i
 | System overview & setup | What lives there |
 |---|---|
 | Your system, as configured | A read-only picture of your setup, drawn from the same description the card's setup tab uses |
+| Set-up check | What ten days of your sensors' history say about what is entered: what does not fit, what fits, and what cannot be judged and why |
 | Quick setup | The one-page house questions from [initial setup](#initial-setup), pre-filled with this entry's own answers: change one and submit to re-derive the thermal model; untouched, nothing is written |
 | Pre-fill from a heat pump device | Suggested values read from the pump's own device entities or a GCHV pump's Modbus package, edited before they are saved |
 | AI setup assistant | Copy a redacted brief to an external assistant, or ask an AI Task entity directly, and review the `hpo-suggest/1` suggestions before saving |
@@ -454,6 +455,25 @@ the tanks, the valve, and every sensor slot with what is assigned to it. Empty
 slots are shown as empty on purpose — the point is to reveal what is missing.
 An entity assigned to a setting the picture has no slot for is listed after it,
 under *Also assigned*.
+
+### Set-up check
+
+No fields, and nothing is changed. It compares what is entered with the last ten
+days of your sensors' history, on your own computer. **Questions** names what
+does not fit, and *Submit* opens the pages a question is about;
+**Fits** and **Not judged, and why** list the rest. The same check runs after each
+start and once a week, and raises one repair notice per sensor it asks about. A
+notice goes once the entry is changed or the readings fit; an ignored one stays
+ignored until then.
+
+It needs Home Assistant's recorder. It asks about: one sensor chosen for two
+different waters; two sensors that look swapped; a sensor that does not react to
+hot water as its place should; a floor loop warmer than floor heating gets; a hot
+water sensor far under your minimum in the hours you ask for hot water; a learned
+heat loss the building answers cannot give; and a power draw over the entered
+highest power. Where the entries do not say enough it stays silent and says why.
+The hot water hours are counted since the last change of any setting, a changed
+thermostat included.
 
 ### Find a setting
 
@@ -800,6 +820,7 @@ the compressor's frequency.
 | Fault text | none | 1 to 4 `sensor` / `text` / `input_text` entities | The pump's fault description: `OK`, or a comma list of codes such as `E5, P3`. Each fault's codes, start and end are kept for the last 200 faults, across restarts, and appear under `fault_log` in Download diagnostics; a fault that clears inside a minute is still recorded. A state of `OK`, `normal`, `none`, `no fault`, empty, or an off or idle word is no fault; **any other text is recorded as a code**, whatever the entity is, a status sensor or your own `input_text` included, so pick a fault description. On the Tuya integration this is the *Fault Description* sensor (pre-filled). On the GCHV Modbus package pick its four *HP Alarm bitmap 1–4* sensors: each reads `OK` or the names of its set bits, ending in the code, such as `IPM protection (P6)`. |
 | Fault hold (`fault_hold`) | On | on / off | Once the fault alarm has been on for 10 minutes, the optimizer stops changing the pump's mode, set-points, compressor frequency and heat-curve offset and never switches it off, until the alarm clears. A fault entity that also reports non-blocking warnings holds too: turn this off to keep writing through them. |
 | Space backup heater | none | a flag entity | On while the pump's own electric backup heater runs in the space heating circuit. Those kilowatts are not the compressor, so the optimizer stops reading the meter as an efficiency measurement while it is on — but the heat still counts, because it is real heat into the house. Worth filling in mainly on a pump that publishes no power meter, where there is otherwise no way to notice the element at all. |
+| Electric heater on the power meter | not answered | Yes / No | Is an electric heater without a signal of its own on this meter? The set-up check compares the meter with the highest power you entered only when no such heater can be on it. It changes no plan. |
 | Hot water tank booster | none | a flag entity | On while the electric heater in the hot water tank runs. Treated like the backup heater above, and each switch-on is also recorded as a hot water rescue: if those recur and you have turned on immersion feedback, the plan starts heating the tank a little earlier. |
 | Capacity limited (night mode) | none | a flag entity | On while the pump runs at a reduced compressor speed — night or silent mode on most units. Efficiency and capacity are not learned from those intervals, because what the machine shows then is the cap's. Cost and heat accounting still use the measured power: a speed-capped compressor draws exactly what the meter says. |
 | Duty under way | none | a `sensor` / `select` / `input_select` | The pump's operating-state sensor: the duty it serves this minute — heating, hot water (`hot_water`), defrost or idle (`no_request`). With **Pump duty control** at Control and hot water planned, a hot-water charge the pump started on its own (after a restart, say) is kept for the shortest hot-water leg instead of being cut by the next heating write, and is let go as soon as the sensor leaves hot water. It also decides what the duty ledger counts as a hot-water run (see *A mode select that shows its own write*). Left empty, the optimizer judges the duty from the mode it wrote. |

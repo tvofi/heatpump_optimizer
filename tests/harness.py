@@ -590,6 +590,8 @@ class FakeEntry:
         # handlers act only on LOADED entries, so a test that calls one must
         # have gone through that path rather than ``async_setup_entry`` alone.
         self.state = ConfigEntryState.NOT_LOADED
+        # Upstream's ``modified_at``: when the entry was last written, here long ago.
+        self.modified_at = datetime(2020, 1, 1, tzinfo=timezone.utc)
         # Upstream's ``disabled_by``: None on an enabled entry.
         self.disabled_by = None
         self._on_unload = []

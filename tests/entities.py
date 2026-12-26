@@ -4139,6 +4139,10 @@ def _p2_registry(sources):
                      "seeds the latch from the fault alarm's last_changed, the "
                      "instant its VALUE turned on; state_stamp answers when the "
                      "entity was last heard from, which a re-reported 'on' resets",
+                 # R12-OWNER-ASSISTANT-GUIDE: recorded states on a grid, no age.
+                 "setup_history.py::_steps":
+                     "places a recorded state at the instant the recorder stamped it, on the setup check's "
+                     "15-minute grid; no age is taken, and a recorded row carries no last_reported",
                  "pump_signals.py::read_duty":
                      "the actual-duty role's last_changed is the instant the pump entered its duty (#3529), which "
                      "the minimum legs age a kept charge from; state_stamp answers when the entity was last heard "
@@ -4494,6 +4498,10 @@ def _p2_registry(sources):
                  # The flat set itself, and whether a schedule is in force.
                  "thermal_model.py::ThermalParameters.dhw_demand_windows":
                      "defines the flat every-day set windows_in_force's chain ends in",
+                 "setup_history.py::_tank_hours":
+                     "whether the windows are learned (none entered); the hours themselves are windows_in_force's",
+                 "setup_history.py::_evidence":
+                     "names the schedule as entered in a finding's id; no instant",
                  "thermal_model.py::ThermalParameters.dhw_windows_active":
                      "whether a schedule is configured at all; no instant",
                  # The 24-hour draw profile, a day-agnostic mask.
@@ -5135,6 +5143,10 @@ _FW_DISPOSITIONS = {
         "publishes the spec text; no instant",
     "coordinator.py::HeatPumpOptimizerCoordinator._dhw_view -> labels_for":
         "publishes the per-window stats; no instant",
+    "setup_history.py::_tank_hours -> <UnaryOp>":
+        "whether the windows are learned (none entered); no instant",
+    "setup_history.py::_evidence -> <Tuple>":
+        "names the entered schedule in a finding's id; no instant",
     "coordinator.py::HeatPumpOptimizerCoordinator.configured_dhw_windows -> format_windows":
         "formats the configured spec for display; no instant",
     "optimizer.py::_dhw_resolved_publish -> format_resolved_day_spec":
@@ -5591,6 +5603,8 @@ _EC_RESIDUAL = {
     "debugger.py": "the collector switch is an options-only flag, read from the entry's own "
                    "options at setup and written back through an options update; EntryConfig "
                    "does not declare it",
+    "setup_history.py": "the setup check reads whole tables of slots by key (setup_check.ROLES), and what the user "
+                        "typed rather than what the parse makes of it: whether a heat loss is entered",
     "dhw_schedule.py": "day_overrides_enabled also judges the options form's answers",
     "flow_meter.py": "read_heat_output_kw .gets the heat-counter and thermal-entity keys off "
                      "the config mapping it is handed and passes that mapping to probe_install; "
@@ -12313,7 +12327,10 @@ for _name, _handler in sorted(_setup_steps.items()):
     _lflow = config_flow.HeatPumpOptimizerConfigFlow()
     _lflow.hass = FakeHass()
     try:
-        _collect_flow_form("config", asyncio.run(_handler(_lflow, None)))
+        _form = asyncio.run(_handler(_lflow, None))
+        if _name == "async_step_quick_setup":  # opens on the device page; left empty, its own form follows
+            _form = asyncio.run(_lflow.async_step_device_prefill({}))
+        _collect_flow_form("config", _form)
     except Exception as err:  # noqa: BLE001 - reported below, never swallowed
         _setup_render_errors.append(f"{_name}: {type(err).__name__}: {err}")
 _lrc_hass = FakeHass()
@@ -18504,9 +18521,9 @@ R.check(
     isinstance(getattr(_reg_entry, "runtime_data", None), HeatPumpOptimizerCoordinator),
 )
 R.check(
-    "an entry's setup defers the first solve to one entry background task, "
-    "which Home Assistant cancels at unload",
-    _reg_entry.background_tasks == ["heatpump_optimizer_first_solve"],
+    "an entry's setup defers the first solve to one entry background task, and runs the "
+    "set-up check in another, which Home Assistant cancels at unload",
+    _reg_entry.background_tasks == ["heatpump_optimizer_first_solve", "heatpump_optimizer_setup_check"],
     str(_reg_entry.background_tasks),
 )
 class _StartupHass(FakeHass):
@@ -18557,7 +18574,8 @@ async def _startup_setup():
             await asyncio.gather(*hass.running, return_exceptions=True)
 
     await ha_setup_entry(integration, hass, entry)
-    light = entry.runtime_data.data is not None and not hass.background[1:]
+    # The set-up check reads the recorder and solves nothing.
+    light = entry.runtime_data.data is not None and [n for n in hass.background[1:] if n != "async_repairs"] == []
     await settle()
     coord, steps = entry.runtime_data, {}
     mark = len(hass.names)

@@ -62,6 +62,11 @@ class EntityRegistry:
         self.entities[entity_id] = entry
         return entry
 
+    def async_get_entity_id(self, domain: str, platform: str, unique_id: str) -> str | None:
+        """Upstream's lookup by (entity platform, integration, unique id)."""
+        return next((e.entity_id for e in self.entities.values()
+                     if (e.domain, e.platform, e.unique_id) == (domain, platform, unique_id)), None)
+
     def async_remove(self, entity_id: str) -> None:
         self.entities.pop(entity_id, None)
         self.removed.append(entity_id)
