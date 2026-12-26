@@ -17590,6 +17590,20 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
   const pvOnWall = (g) => Object.entries(g.paths).filter(([, p]) => p.slice(1).some((b, i) => p[i][0] === b[0]
     && Object.values(g.boxes).some((x) => /tank/.test(x.id) && [x.x, x.x + x.w].some((side) => Math.abs(b[0] - side) < 4)
       && Math.min(Math.max(p[i][1], b[1]), x.y + x.h) - Math.max(Math.min(p[i][1], b[1]), x.y) > 4))).map(([id]) => id);
+  // Every pipe end at a port, and the first leg of that pipe: it leaves the face outward, square to it.
+  const pvPlace = vm.runInContext("processPlace", ctx);
+  const PV_FACE = { left: [-1, 0], right: [1, 0], top: [0, -1], bottom: [0, 1] };
+  const skewBad = { pump: [], other: [] };
+  const pvSkew = (plant, net, g) => net.segments.flatMap((s) => [s.from, s.to].flatMap((ref, end) => {
+    if (!ref.includes(".")) return [];
+    const [id, port] = ref.split(".");
+    const part = net.parts.get(id);
+    const [nx, ny] = PV_FACE[pvPlace(part, plant).ports[port][0]];
+    const pts = end ? [...g.paths[s.id]].reverse() : g.paths[s.id];
+    const next = pts.find(([x, y]) => Math.hypot(x - pts[0][0], y - pts[0][1]) > 0.5);
+    const [dx, dy] = [next[0] - pts[0][0], next[1] - pts[0][1]];
+    return Math.abs(dx * ny - dy * nx) < 0.5 && dx * nx + dy * ny > 0 ? [] : [{ pump: part.kind === "pump", ref, seg: `${s.from}->${s.to}` }];
+  }));
   for (const lang of ["en", "sv", "de", "fi", "nb", "da"]) {
     pvSetLang(lang);
     for (const c of pvCells) {
@@ -17617,6 +17631,8 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
         : topo.layout === "single_tank_valve" ? (hasWood ? 6 : 4)
           : topo.layout === "two_tank_4way" ? (cp && cp.inlet === "joining_pipe" ? 4 : cp && cp.tanks === "joined" ? 7 : 6)
             : 7;
+      // mixing_valve.a is old: the same pipe met it sideways before the drawing was simplified.
+      for (const e of pvSkew(topo.plant, net, g).filter((x) => x.ref !== "mixing_valve.a")) skewBad[e.pump ? "pump" : "other"].push(`${c.label}: ${e.ref} (${e.seg})`);
       const side = pvBeside(g.paths);
       if (side.length) besideBad.push(`${c.label}: ${side[0]}`);
       const wall = pvOnWall(g);
@@ -17640,6 +17656,10 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     topoBad.length === 0, topoBad.slice(0, 4).join(" | "));
   check("process view crossing bounds: every layout family stays within its §8.A.2 crossing cap",
     crossBad.length === 0, crossBad.slice(0, 4).join(" | "));
+  check("process view: a pump's pipes meet it on its own axis, in every cell", skewBad.pump.length === 0,
+    `${skewBad.pump.length}: ${skewBad.pump.slice(0, 4).join(" | ")}`);
+  check("process view: every pipe but the one into mixing_valve.a (old) meets its port square to the port's face, in every cell", skewBad.other.length === 0,
+    `${skewBad.other.length}: ${[...new Set(skewBad.other.map((x) => x.split(": ")[1]))].slice(0, 6).join(" | ")}`);
   check("process view: no two pipes run side by side closer than 8 px and none runs down a tank's wall, in every cell", besideBad.length === 0, besideBad.slice(0, 4).join(" | "));
   check("process view mass balance: every junction, tank and part sums to zero in every cell and run state (incl. vvcOff/vvcOn)",
     balBad.length === 0, balBad.slice(0, 3).join(" | "));
@@ -18757,6 +18777,24 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
       if (got !== want) offerBad.push(`${c.label}: ${got} != ${want}`);
       if (drawnOf(topo.plant, {}) !== topo.plant) offerBad.push(`${c.label}: an empty edit redraws`);
     }
+    // A card updated before Home Assistant restarts gets no `other_inlet`: the saved pipes stay drawn.
+    const oldBad = [];
+    let oldAsked = 0;
+    for (const c of pvCells) {
+      const plant = c.setup_topology.plant;
+      if (!plant || !answersOf(plant).pump_inlet) continue;
+      const { other_inlet: _, ...old } = plant;
+      for (const pump_inlet of ["buffer_bottom", "joining_pipe"]) {
+        if (pump_inlet === answersOf(plant).pump_inlet.value) continue;
+        oldAsked++;
+        try {
+          const drawn = drawnOf(old, { pump_inlet });
+          if (drawn.pipes !== old.pipes || drawn.junctions !== old.junctions) oldBad.push(`${c.label}: not the saved pipes`);
+        } catch (e) { oldBad.push(`${c.label}: ${e.message}`); }
+      }
+    }
+    check("(e) plumbing editor: a plant without other_inlet keeps its saved pipes when the other pump inlet is picked",
+      oldAsked > 0 && oldBad.length === 0, `${oldBad.length} of ${oldAsked}: ${oldBad.slice(0, 2).join(" | ")}`);
     check(`(e) plumbing editor census: over ${pvCells.length} cells, the answers offered are exactly the layout's and the tank's, and an unedited plant is drawn as published`,
       pvCells.length > 0 && offerBad.length === 0, offerBad.slice(0, 4).join(" | "));
     const typ = answersOf(two.plant);
