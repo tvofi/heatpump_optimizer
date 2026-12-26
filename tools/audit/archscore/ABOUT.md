@@ -36,7 +36,7 @@ not one: structure's `CoordinatorRoles` answers "is this value the coordinator",
 ## The counters
 
 The red team raised the score with 13 of 16 moves that left the architecture no better. Each counter
-closes one, and `ARCHSCORE_ABLATE=C1,C3,...` switches a counter off to show the game it closes then
+closes one, and `ARCHSCORE_ABLATE=C1,C3,...` switches off each counter that has an ablation switch (`C2b` shares `C2`, while `C12` and `C13` are unconditional in `vector.py`) to show the game it closes then
 reads IMPROVES. The attempt is `planted/redteam/<NN>_*.py`, or a row of `VARIANTS` in `planted/cases.py` that runs one with an argument; its case id is `rt_<NN>_*`.
 
 | counter | closes | attempt |
@@ -273,10 +273,10 @@ What it does not see, and no rule here closes:
 - a name COMPUTED at runtime: `importlib.import_module(f".{module}", __package__)` (the package's own is
   `__init__.py`'s loader), `exec`, and an import bound by a rebind rather than an import statement. A name
   held by a MODULE-LEVEL string constant is NOT in this list: it is statically readable, in either spelling,
-  `_MOD = ".optimizer"` or `_MOD: str = ".optimizer"` (attempts 37, 40). The census counts the computed
-  form as `dynamic:computed` rather than leaving it out.
+  `_MOD = ".optimizer"` or `_MOD: str = ".optimizer"` (attempts 37, 40). `layering._dynamic_name`
+  returns `None` for a computed name, leaving it out.
 - a module-level string constant bound by UNPACKING, `_MOD, _X = ".optimizer", 1`: `Pkg.tops` records a
-  binding only when the target is an `ast.Name` (`common.py:275`), and the same construct read as
+  binding only when the target is an `ast.Name` (`common.py:263`), and the same construct read as
   `_MOD = ".optimizer"` or `_MOD: str = ".optimizer"` IS closed (attempts 37, 40). Dispositioned rather than
   closed because the fix is in `metrics/common.py`, a module every architecture metric shares: widening its
   index to tuple targets moves the whole instrument, which a folding counter should not do (#2320 round 5).
@@ -656,14 +656,14 @@ A copy keeps its original's statements in order, so whatever is interleaved -- a
 with an effect or without -- leaves the original's pairs intact and the clone joined.
 
 - Its adjacent pairs are exactly the shared census, and `tests/arch_score_head.py` checks the two agree,
-  so the score's count is a superset of the ratchet's: 59 shared copies read 87 at `origin/main`.
-- Every interleaving attempt reads NULL: 04 and 04b to 04zb, i.e. every spelling an enumeration was
+  so the score's count is a superset of the ratchet's: at `origin/main`, 1 shared copy in `tests/structure_budgets.json` reads 3 gap-tolerant copies in `vector.py` (at an earlier tree, 59 shared copies read 87).
+- Every interleaving attempt except `rt_04b` reads NULL: 04 and 04c to 04zb (`rt_04b_dup_pass_interleave` reads WORSENS because `coord_footprint` rises), i.e. every spelling an enumeration was
   shown (the round-3 KNOWN-OPEN three, the two review rounds' seven, the seat's probes), and an
   effectful `print` that no rule dropping dead statements could ever drop.
 - It replaced the statement-dropping C3 of the first rounds, which each review beat with a spelling
   outside its grammar.
 
-One planted verdict moved with it: `a1_G2_dedupe` (GOOD) reads NULL, not IMPROVES. G2 moves the two
+One planted verdict moved when C3 landed: `a1_G2_dedupe` (GOOD) then read NULL, not IMPROVES (under C25 it now reads IMPROVES, with only its `duplication_copies` term unchanged). G2 moves the two
 fabric learners' shared replay block into a helper, but the learners still share 12 ordered statement
 pairs (the guard, the `dt_h` line, the replay call, the finiteness check), so under any gap they stay one
 clone class and the copy count does not fall; the adjacent census lost its only window and read the
@@ -679,7 +679,7 @@ to share two statements anywhere in a function. Until then a reviewer reads such
 restructuring with no change in logic.
 
 The converse of a known limit below: a count credits a partial repair, but under the gap census a
-partial dedupe that leaves a pair sharing any two statements in order reads NULL (`a1_G2_dedupe`).
+partial dedupe that leaves a pair sharing any two statements in order gets no `duplication_copies` credit (as `a1_G2_dedupe`'s duplication term stayed unchanged even though C25 moved its overall verdict to IMPROVES).
 
 Known limits, so a reader does not credit the score with more than it does:
 

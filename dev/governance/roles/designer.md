@@ -13,7 +13,7 @@ merges. Time box: 1 h of seat time for L, 2 h for XL.
    the predecessor's handoff head if one exists, otherwise at `origin/main`;
    name both SHAs.
 2. **Name the owning seam**: the module that owns the change and the modules
-   that only call it, by step 17's rules and `tests/seam_map.json`. A change
+   that call it, by `fixer.md` step 17's rules and `tests/seam_map.json`. A change
    that needs two owners is a design finding: report and stop, never split the
    concern.
 3. **Write the shape**: the interfaces that change (signatures, payload keys,

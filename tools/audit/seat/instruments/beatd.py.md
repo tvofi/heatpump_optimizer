@@ -22,6 +22,6 @@
   REFUSE`, zero jobs run): an unknown or missing key, a watch job under 60 s,
   an unreadable table; a first `git` on `PATH` that is absent, a shim, or does
   not answer `git version`. A second `run` exits 75, `ALREADY RUNNING`.
-  `--self-test` drives cases (a)1-8 under `/bin/bash`, each with its null
+  `--self-test` drives cases (a)1-9 under `/bin/bash`, each with its null
   control, and plants each `MUTANTS` entry (at least one per case) in a temp
   copy, four at a time; a crashing mutant fails, it is never a kill.
