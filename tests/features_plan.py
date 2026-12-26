@@ -9497,8 +9497,8 @@ async def _r12sc_cap_case(extra, ask, rule=True):
         coord = _r12sc_wi_coord(now, pool, extra)[1]
         top = _r12sc_cm._ctx_of(coord)._thermal_params.max_electrical_power
         with _r12sc_mock.patch.multiple(_r12sc_cm, _await_process=_no_worker, optimize_in_process=_counted), \
-                _r12sc_mock.patch.object(_r12sc_cm.whatif, "_can_bind",
-                                         _r12sc_cm.whatif._can_bind if rule else lambda asked, _top: dict(asked)):
+                _r12sc_mock.patch.object(_r12sc_cm.whatif, "can_bind",
+                                         _r12sc_cm.whatif.can_bind if rule else lambda asked, _top: dict(asked)):
             answer = await coord.async_simulate(ask(top), limited=False, steady=True)
         return len(held), {k: v for k, v in answer.items() if k != "solve_time_ms"}
     finally:
@@ -11040,7 +11040,7 @@ try:
         load = float(house.co._baseline_house_load(1)[0])
         ask = house.co.async_simulate
         house.co.async_simulate = lambda overrides, **how: (asked.append(dict(overrides)), ask(overrides, **how))[1]
-        with mock.patch.object(_sm_whatif, "_can_bind", _sm_whatif._can_bind if rule else lambda o, _top: dict(o)):
+        with mock.patch.object(_sm_whatif, "can_bind", _sm_whatif.can_bind if rule else lambda o, _top: dict(o)):
             ran = house.run(4)
         cap = house.co.effective_config.fuse_kw_at(20) - load
         return ran, house.co._fuse_advisor, asked, cap, _np_cm._ctx_of(house.co)._thermal_params.max_electrical_power
@@ -11123,7 +11123,7 @@ finally:
 async def _ur_ask(name, extra, rule=True, *, amps=25, away=False, mode=None, top=None, tile=False):
     """One main solve of a house with an ``amps`` A main fuse, then one fuse-advisor pass as that cycle runs it.
 
-    ``top`` overrides the record's pump maximum with ``top(cap)``; ``rule`` False makes ``whatif._can_bind`` keep every ask.
+    ``top`` overrides the record's pump maximum with ``top(cap)``; ``rule`` False makes ``whatif.can_bind`` keep every ask.
     ``solves`` counts both kinds: the what-if's in the worker and the steady pair's held ones.
     """
     house = _SmHouse(name, 1.0, 1.0, {"main_fuse_amperes": amps, **extra})
@@ -11154,7 +11154,7 @@ async def _ur_ask(name, extra, rule=True, *, amps=25, away=False, mode=None, top
         return fn(*args)
 
     co.async_simulate = ask
-    off = contextlib.nullcontext() if rule else mock.patch.object(_sm_whatif, "_can_bind", lambda o, _top: dict(o))
+    off = contextlib.nullcontext() if rule else mock.patch.object(_sm_whatif, "can_bind", lambda o, _top: dict(o))
     with off, mock.patch.object(_np_cm, "_await_optimize", solve), mock.patch.object(_np_cm, "_await_off_loop", off_loop), \
             mock.patch.object(_np_cm, "_publish_uncycled", mock.AsyncMock()):
         async with _np_gate.what_if_time(house.gate, 15.0):

@@ -291,7 +291,7 @@ def job_key(job: tuple[Any, Any]) -> bytes | None:
     return hashlib.sha256(blob).digest()
 
 
-def _can_bind(overrides: Mapping[str, Any], pump_max_kw: float) -> dict[str, Any]:
+def can_bind(overrides: Mapping[str, Any], pump_max_kw: float) -> dict[str, Any]:
     """``overrides`` without a power cap the pump cannot reach: the solver's bound is the lower of the two, so its problem is the one without it."""
     return {k: v for k, v in overrides.items() if k != "power_cap_kw" or float(v) < pump_max_kw}
 

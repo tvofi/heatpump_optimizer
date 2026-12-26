@@ -7518,7 +7518,7 @@ def _fs_pair(ask):
         ran.append(1)
         return len(ran)
 
-    pair = _fs_whatif.steady_pair(_fs_whatif.WhatIfState(), job, lambda _asked: job, solve, _fs_whatif._can_bind(ask, 4.0), "plan")
+    pair = _fs_whatif.steady_pair(_fs_whatif.WhatIfState(), job, lambda _asked: job, solve, _fs_whatif.can_bind(ask, 4.0), "plan")
     live, sim = asyncio.run(pair)
     return len(ran), live == sim
 

@@ -2762,6 +2762,11 @@ def _view(name: str) -> property:
     return property(attrgetter(name))
 
 
+def _with_current_fee(coord: Any, spot: float | None) -> float | None:
+    """``spot`` plus the fee in force now; None where either is unknown."""
+    return None if spot is None or (fee := coord._current_grid_fee(dt_util.now())) is None else spot + fee
+
+
 def _grid_fee_entity_value(hass: HomeAssistant, config: Mapping[str, Any]) -> float | None:
     """The live fee entity's value per kWh, in its own unit (#1513)."""
     return reading_price(entry_reader(hass, EntryConfig.from_mapping(config), now=dt_util.utcnow).read(CONF_GRID_FEE_ENTITY))
@@ -6606,16 +6611,16 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             SNOW_ROOF_DAYS * 86400.0
         )
 
-    def _get_current_price(self, spot: float | None = None) -> float | None:
+    def _get_current_price(self) -> float | None:
         """The current price of a consumed kWh: spot plus the DSO fee.
 
         The second of the fee chokepoint's three sites (#1): everything that
         prices the present — the published current price, the comfort
         learner's relative price — goes through here, so the fee can never diverge between them. None when no
-        published price covers now. A caller that has read the spot hands it over.
+        published price covers now.
         """
-        spot = self._current_spot_price() if spot is None else spot
-        return None if spot is None or (fee := self._current_grid_fee(dt_util.now())) is None else spot + fee
+        spot = self._current_spot_price()
+        return _with_current_fee(self, spot)
 
     def _current_spot_price(self) -> float | None:
         """The current spot price alone, or None when no entry covers now.
@@ -6719,9 +6724,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         mixing_valve.audit_target(self._config_notices, self.hass, ctx._thermal_params)
 
     def _current_grid_fee(self, when: datetime, until: datetime | None = None) -> float | None:
-        schedule = self._grid_fee_schedule()
-        entity_value = _grid_fee_entity_value(self.hass, getattr(self, "_ctx", self)._config) if schedule.mode == MODE_ENTITY else None
-        return _current_grid_fee_value(schedule, when, entity_value, until)
+        schedule = self._grid_fee_schedule()  # the entity is read in the one mode that prices with it
+        return _current_grid_fee_value(
+            schedule, when, _grid_fee_entity_value(self.hass, getattr(self, "_ctx", self)._config) if schedule.mode == MODE_ENTITY else None, until)
 
     async def async_publish_ecl110_command(
         self,
@@ -7102,7 +7107,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         tariff = self._capacity_tariff()
         forecast, spot = self._weather_forecast, self._current_spot_price()
         return {
-            "current_price": self._get_current_price(spot),
+            "current_price": _with_current_fee(self, spot),
             # The level the advisors' monthly figures are priced at (#2257).
             "recent_kwh_price": self._ledger.recent_kwh_price(dt_util.now()),
             "prices_available": len(self._prices),
@@ -8991,7 +8996,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             "dhw_reason": self._current_action.get("dhw_reason"),
             # The third fee-chokepoint site (#1): the settlement books spot
             # and fee as separate lines, so the ledger can itemise the bill.
-            "spot_price": (spot := (steps := price_steps(now, _price_reads(self)))[0][1]),
+            "spot_price": (steps := price_steps(now, _price_reads(self)))[0][1],
             "grid_fee": self._current_grid_fee(now),
             **pv_model.step_snapshot(steps, self._pv_surplus, self._pv_config()),
             "predicted_temp": self._predicted_next_room_temp(),
@@ -9006,7 +9011,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             "diag": self._capture_diagnosis_inputs(), **{k: self._current_action.get(k) for k in SETTLEMENT_KEYS},
             # On a wood house, whether wood heats it and, where it does, its fuel.
             **wood_settlement(ctx._config, self._external_heat.state.heating(), self._external_heat.state.free_heat_kw),
-            **scenario_offer.pending_scenario_field(self.hass, ctx._config, spot, now, owner=self.entry),
+            **scenario_offer.pending_scenario_field(self.hass, ctx._config, steps[0][1], now, owner=self.entry),
             **hybrid_source.pending_settlement(ctx._config, hybrid_source.flags_of(self), _live_reader(self), cooling=bool(self._pump_signals.mode.cooling)),
         }
     def _dhw_probe_temperature(self) -> float | None:
@@ -9961,7 +9966,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 scratch, inputs, wood_sek = _scratch(overrides)
             except whatif.Refused as err:
                 return {"error": str(err), "rate_limited": False, **err.detail}
-            binds = whatif._can_bind(overrides, scratch.model.params.max_electrical_power)  # empty: nothing asked can change a plan
+            binds = whatif.can_bind(overrides, scratch.model.params.max_electrical_power)  # empty: nothing asked can change a plan
             if limited:  # the slot is spent when a solve starts (#1448, #1753)
                 held.last_at = now
             try:
@@ -9987,12 +9992,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             figure = {} if days is None else price_tiles.schedule_figure(
                 *days, float(np.mean(inputs.forecast.prices)), wood_sek, horizon_hours,
                 price_tiles.realised_price(simulated, dt_hours))
-            delta = simulated.predicted_cost - result.predicted_cost + wood_sek
-
             payload = {
                 "baseline_cost": round(result.predicted_cost, 2),
                 "simulated_cost": round(simulated.predicted_cost + wood_sek, 2),
-                "cost_delta": round(delta, 2),
+                "cost_delta": round(simulated.predicted_cost - result.predicted_cost + wood_sek, 2),
                 **({"wood_sek": round(wood_sek, 2)} if "wood_slots" in overrides else {}),
                 **price_tiles.monthly_deltas(result, simulated, wood_sek, horizon_hours, pair),
                 **figure,
