@@ -55,11 +55,17 @@ from plants import (  # the shared fixture plants, not local copies
     _pa_run,
     _pa_settled,
     _PaCoord,
+    _SA_T0,
+    _sh_inputs,
+    _ShClock,
+    _sh_none,
+    _t2_coord,
 )
 
 from heatpump_optimizer import boost as _ca_boost
 from heatpump_optimizer import pump_arbiter as _ca_pa
 from heatpump_optimizer import pump_mode as _ca_pm
+from heatpump_optimizer.drift import departed
 from heatpump_optimizer import supply_hold as _ca_sh
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as Coord
 
@@ -4168,15 +4174,20 @@ def _mf_state(hours, **over):
         "return_time": _MF_T0 + timedelta(hours=hours), "hours_until_return": float(hours), **over})
 
 
-def _mf_solve(house, bands):
-    """kWh in the first 2 h (priced 10x), and the room at the 14:00 return."""
+def _mf_plan(house, bands):
+    """The house's parameters and its day's plan: 0 °C out, the first 2 h priced 10x."""
     params = ThermalParameters.from_config({"heat_pump_max_power": 5.0, **house})
     price = np.ones(96)
     price[:8] = 10.0
     start = ThermalState(room_temperature=18.6, slab_temperature=19.6, outdoor_temperature=0.0,
                          upper_floor_temperature=18.6, lower_floor_temperature=18.6, dhw_temperature=50.0)
-    plan = _mf_opt.HeatPumpOptimizer(ThermalModel(params), replace(_MF_BASE, **bands)).optimize(
+    return params, _mf_opt.HeatPumpOptimizer(ThermalModel(params), replace(_MF_BASE, **bands)).optimize(
         inputs=_mf_inputs(initial_state=start, prices=price, outdoor_temps=np.zeros(96), start_time=_MF_T0))
+
+
+def _mf_solve(house, bands):
+    """kWh in the first 2 h (priced 10x), and the room at the 14:00 return."""
+    params, plan = _mf_plan(house, bands)
     rooms = plan.sensor_trajectory(params.two_zone_enabled)
     return float(np.sum(plan.power_schedule[:8])) * 0.25, float(rooms[24])
 
@@ -4220,16 +4231,16 @@ _mf_edges = {
 }
 _mf_edge_rows = {
     k: ((b := _mf_away.solve_bands(_MF_BASE, _MF_DHW, st))[0]["min_temp"], "away_until" in b[0], b[1]["dhw_min_temp"],
-        _mf_away.floor_drop_c(_MF_BASE, st))
+        _mf_away.setback_floor_c(_MF_BASE, st))
     for k, st in _mf_edges.items()
 }
 R.check(
     "a return the plan cannot see, or that has passed, keeps one band; hot water returns with recovery",
     _mf_edge_rows == {
-        "home": (19.0, False, 45.0, None), "away, no return": (16.0, False, 20.0, 3.0),
-        "return past the plan": (16.0, False, 20.0, 3.0), "past the plan, recovering": (19.0, False, 45.0, None),
-        "margin reached": (19.0, False, 45.0, None), "half an hour to the margin": (19.0, True, 45.0, 3.0), "return passed": (19.0, False, 45.0, None),
-        "at the plan's end": (19.0, True, 45.0, 3.0), "in the plan, not recovering": (19.0, True, 20.0, 3.0)},
+        "home": (19.0, False, 45.0, None), "away, no return": (16.0, False, 20.0, 16.0),
+        "return past the plan": (16.0, False, 20.0, 16.0), "past the plan, recovering": (19.0, False, 45.0, None),
+        "margin reached": (19.0, False, 45.0, None), "half an hour to the margin": (19.0, True, 45.0, 16.0), "return passed": (19.0, False, 45.0, None),
+        "at the plan's end": (19.0, True, 45.0, 16.0), "in the plan, not recovering": (19.0, True, 20.0, 16.0)},
     f"{_mf_edge_rows}",
 )
 R.check(
@@ -4243,28 +4254,27 @@ R.check(
     [_mf_wide.in_force_at(_MF_T0 + timedelta(hours=h)).get_temp_bounds(12.0)[0] for h in (0, 6)] == [15.0, 17.5],
     f"{_mf_wide.away_band} then {_mf_wide.min_temp}",
 )
-_mf_times = [_MF_T0 + timedelta(hours=h) for h in (0, 4, 5, 6)]
-_mf_drops = _mf_sd.away_floor_drops(_mf_cfg, np.array([8.0, 12.0, 13.0, 14.0]), _mf_times, 3.0)
 _mf_rail = [
     _mf_away.delivered_floor_c(_MF_BASE, st, _MF_T0, frozenset(), 0.0, lambda _o: None)
     for st in (_mf_state(6), _mf_state(1.0), _mf_away.AwayState())]
 R.check(
-    "the why-now away drop and the rails' floor follow the same setback",
-    list(_mf_drops) == [3.0, 3.0, 0.0, 0.0] and _mf_rail == [16.0, 19.0, 19.0]
+    "the rails' floor and the what-if's bands follow the same setback",
+    _mf_rail == [16.0, 19.0, 19.0]
     and [_mf_coord._whatif_banded(st) for st in (
         _mf_state(6), _mf_state(-2), _mf_state(0), _mf_state(6, hours_until_return=None), _mf_away.AwayState())]
     == [True, False, False, False, False],
-    f"drops {_mf_drops}, rails {_mf_rail}",
+    f"rails {_mf_rail}",
 )
-_mf_day = _MF_T0.replace(hour=8)
-_mf_hol = replace(_mf_cfg, day_start_hour=6, holiday_day_start_hour=10, holiday_dates=frozenset({_mf_day.date()}))
-_mf_hol_drops = [
-    _mf_sd.away_floor_drops(cfg, np.array([8.0]), [_mf_day], drop).tolist()
-    for cfg, drop in ((replace(_mf_hol, away_until=None), None), (_mf_hol, 0.4), (_mf_cfg, 0.4))]
+_mf_why = {}
+for _mf_name, _mf_st in (("return in the plan", _mf_state(6)), ("no return", _mf_edges["away, no return"])):
+    _, _mf_day = _mf_plan(_MF_HOUSES["space only"], _mf_away.solve_bands(_MF_BASE, _MF_DHW, _mf_st)[0])
+    _mf_run = _mf_day.run_why[_mf_sd.SPACE]
+    _mf_why[_mf_name] = _mf_sd.why_now_at(_mf_day, _mf_run.steps.start)["channels"][0]["floor"]
 R.check(
-    "a holiday step on the night floor adds its 0.5 C to the setback's own drop, set back or not",
-    np.allclose(_mf_hol_drops, [[0.5], [0.9], [0.4]]),
-    f"{_mf_hol_drops}",
+    "why now names the minimum the plan holds while away: the setback's own with no return, the configured one after it with one",
+    _mf_why["no return"]["limit_c"] == 16.0 and _mf_why["return in the plan"]["limit_c"] == 19.0
+    and datetime.fromisoformat(_mf_why["return in the plan"]["at"]) > _MF_T0 + timedelta(hours=5),
+    f"{_mf_why}",
 )
 _mf_resolved = [asyncio.run(_mf_away.resolve(
     _mf_away.AwayConfig(away_temperature=15.5, presence_entity="calendar.away"), now=_MF_T0, presence_raw=raw,
@@ -8247,5 +8257,78 @@ R.check("a pass outside Control forgets the run and the charge; one under it doe
         _al_stays == ((_FB_T0, True), True) and (_al_left.dhw_run, _al_left.charge, _al_left.charge_peak_c) == (None, None, None),
         f"{_al_stays}")
 
+
+
+
+R.section("The learners' freeze over a held supply write")
+# A sample is frozen where a held write overlaps it, from the first held attempt
+# until the write lands or dies, however many cycles the sample spans.
+_SH_FREEZE = _ca_sh.FREEZE_HELD
+
+
+def _sh_day(cycles, attempts, gone=None):
+    """Freeze reason at each cycle minute of a sample opened at the cycle before; ``attempts`` are the OFF writes tried."""
+    held, inputs = _ca_pa.ArbiterState(), _sh_inputs(0, state="on")
+    inputs().hass.states.set("switch.hp", FakeState("on", last_updated=_SA_T0 + timedelta(minutes=10)))
+    got, opened = [], _SA_T0
+    with _ShClock() as clock:
+        for minute in range(0, max(cycles) + 1):
+            clock.to(minute)
+            if minute in cycles:
+                got.append(departed(((_SH_FREEZE, held.departed()),), opened))
+                opened = clock.at
+            if minute in attempts:
+                _ca_sh.hold_supply(held, inputs, _sh_none, False, clock.at)
+            if minute == gone:
+                held.end_hold()
+    return tuple(got)
+
+
+# Minute 17 is 14:17: the switch ran from 14:10, so the OFF is held to 14:25.
+_SH_CYCLES = (17, 47, 77)
+for _ms_name, _ms_got, _ms_want in (
+    ("held 14:17, landed 14:25: the 14:47 replan is frozen, the 15:17 one not",
+     _sh_day(_SH_CYCLES, range(17, 26)), (None, _SH_FREEZE, None)),
+    ("a switch that never follows the landed write freezes no later interval",
+     _sh_day((17, 47, 77, 107), range(17, 26)), (None, _SH_FREEZE, None, None)),
+    ("null control: no held write, every interval folds", _sh_day(_SH_CYCLES, ()), (None, None, None)),
+    ("a write that dies with its command: its interval only",
+     _sh_day(_SH_CYCLES, range(17, 20), gone=20), (None, _SH_FREEZE, None)),
+    ("still held at a replan: that interval and the one the write lands in",
+     _sh_day((12, 20, 50, 80), (*range(17, 20), 25)), (None, _SH_FREEZE, _SH_FREEZE, None)),
+    ("still held, with no retry since: every replan", _sh_day((12, 20, 50, 80), (17,)), (None, _SH_FREEZE, _SH_FREEZE, _SH_FREEZE)),
+    ("held to the last tick before a replan and dead after it: both",
+     _sh_day((12, 20, 50, 80), range(17, 20), gone=22), (None, _SH_FREEZE, _SH_FREEZE, None)),
+):
+    R.check(f"held write: {_ms_name}", _ms_got == _ms_want, f"{_ms_got!r}")
+
+# The dead command and the restore end a hold through the same record.
+for _sh_name, _sh_on in (("a restore ends it", True), ("null control: nothing was held", False)):
+    _sh_entry = FakeEntry(data={})
+    _sh_entry.runtime_data = _sh_host = _t2_coord()
+    _sh_rec = _ca_pa.state_for(_sh_host)
+    with _ShClock() as _sh_clock:
+        _sh_rec.supply_held = _sh_on
+        _sh_clock.to(5)
+        _ca_pa._supply_restored(_sh_entry, "switch.hp", 1.0)
+        _sh_want = _sh_clock.at if _sh_on else None
+    R.check(f"held write: {_sh_name}", (_sh_rec.supply_held, _sh_rec.held_at) == (False, _sh_want), f"{_sh_rec.held_at}")
+
+_sh_bare = []
+for _sh_data in (None, _t2_coord()):
+    _sh_entry = FakeEntry(data={})
+    _sh_entry.runtime_data = _sh_data
+    _ca_pa._STATES.pop(_sh_data, None) if _sh_data is not None else None
+    _sh_bare.append(_ca_pa._supply_restored(_sh_entry, "switch.hp", 1.0))
+R.check("a restore with no coordinator, or one the arbiter keeps no record for, ends nothing", _sh_bare == [None, None], f"{_sh_bare}")
+
+# The step tick drops a held write whose command is gone: the hold lasted until then.
+_sh_rec = _ca_pa.ArbiterState(supply=(_SA_T0, False), supply_held=True)
+with _ShClock() as _sh_clock:
+    _sh_clock.to(9)
+    _sh_gone = replace(_sh_inputs(0, state="on")(), entry_released=True)
+    _asyncio.run(_ca_pa._supply_half(_sh_rec, SimpleNamespace(inputs=lambda: _sh_gone, boosts=_sh_none), _SA_T0, _sh_clock.at))
+R.check("held write: the step tick drops one whose command is gone, held until then",
+        (_sh_rec.supply_held, _sh_rec.held_at) == (False, _SA_T0 + timedelta(minutes=9)), f"{_sh_rec.held_at}")
 
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))

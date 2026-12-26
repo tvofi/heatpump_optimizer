@@ -244,8 +244,7 @@ try:
     check("room lift named", _r3_lim["room_lifts"] is not None
           and _r3_on.power_schedule == _r3_margins_only.power_schedule
           and _r3_n(_r3_on, "room_floor") > 0 and _r3_n(_r3_margins_only, "room_floor") == 0
-          and _r3_n(_r3_off, "room_floor") == 0 and "room_lift" in _r3_on.space_drivers
-          and "room_lift" not in _r3_off.space_drivers
+          and _r3_n(_r3_off, "room_floor") == 0
           and _r3_n(_r3_on, "room_floor") + _r3_n(_r3_on, "comfort_floor")
           == _r3_n(_r3_margins_only, "comfort_floor"),
           f"room_floor {_r3_n(_r3_on, 'room_floor')} with the lift, "

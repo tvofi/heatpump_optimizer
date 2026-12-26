@@ -242,10 +242,10 @@ two sections that start folded:
   leaves idle. The lines are the narrative sensor's own, already in Home
   Assistant's language. Folded, its header shows the total kWh and cost of
   those rows, or the first line when the sensor publishes no figures to add.
-- **Why now** lists the reasons weighing on the current hour's plan — price
-  rank, comfort floor, forecast, mold guard, away — each with an arrow for
-  whether it pushes the heat pump to run or to idle and its share of the
-  push. Folded, its header shows the reason pushing hardest.
+- **Why now** says why the heat pump heats now, for example *Heating now so
+  the upper floor stays above 18 °C at 15:00 tomorrow*, and lists what the
+  plan would lose or save without the run going on. Folded, its header shows
+  the reason alone.
 
 Click a header, or focus it and press Enter or Space, to open or fold that
 section; each opens on its own, and screen readers hear whether it is
@@ -266,17 +266,23 @@ its line and says what that part measures. The drivers come from the score
 sensor's `machine_drivers`, `operation_drivers` and `envelope_drivers`
 attributes, and the evidence from `machine_evidence`.
 
-The row also carries **Why now**: the reasons weighing on the current hour's
-plan, one line each, largest first, read from the space-heating plan
-sensor's `why_now` attribute. Each line names the reason — **Price rank**,
-**Comfort floor**, **Room lift** (when a room below its target lifts the
-comfort floor), **Mold guard**, **Away** or **Forecast** — with an arrow
-(↑ pushes the heat pump toward running, ↓ toward idle, · no effect now) and its
-share of the hour's total push in percent; hovering a line explains the
-reason. The plan weighs the whole day's hours together, so the heat pump can
-still do the opposite of the strongest push this hour. *No data* means the
-optimizer has no plan for this hour yet, before the first solve or while the
-price forecast is missing.
+The row also carries **Why now**, read from the space-heating plan sensor's
+`why_now` attribute. After each solve the optimizer takes the run going on (or
+the next one) out of the plan, plays the rest again without solving, and
+compares the two on every point the plan is judged by. Room heating and hot
+water are judged apart, each with its own reason. Where the run keeps a zone or
+the tank above its lowest allowed temperature, a line says how cold it would
+get without the run and when; where the plan itself misses that temperature,
+as a pump too small for the coldest day does, the reason says the zone or tank
+falls less far below it, not that it stays above. Then one line per point, largest first: **Minimum
+temperature** (one per zone, and one for the hot water), **Closeness to the
+target**, **Too warm**, **Heat left at the end**, **Starts and peaks** and
+**Energy cost**. The arrow is ↑ where the plan would be worse off without the
+run, ↓ where it would save, and · where nothing changes; the percentage is that
+line's share of all the differences; hovering a line explains it. A circuit at
+rest shows its reason and no lines. *No data* means the optimizer has no plan
+for this hour yet, before the first solve or while the price forecast is
+missing.
 
 Every part is optional, because every source sensor is. The score has no
 value until enough history exists, the savings sensors go blank between
@@ -304,7 +310,8 @@ it costs the chart no axis width. Hovering gives its value in W/m².
 ### Reason codes and estimated prices
 
 Hovering a planned slot shows why it was chosen: cheapest hours, holding the
-minimum temperature, pre-heating before colder weather, using solar surplus, the
+minimum temperature, heating ahead of a later minimum temperature,
+pre-heating before colder weather, using solar surplus, the
 anti-legionella cycle, and so on — or simply keeping the house at target, which
 is what an ordinary slot says; it never borrows the weather pre-heat label. Without this an unexpected slot is indistinguishable from a
 bug.

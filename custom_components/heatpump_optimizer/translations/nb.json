@@ -2601,6 +2601,10 @@
       "title": "En konfigurert nettavgift er negativ",
       "description": "Nettavgiftslaget inneholder en sats på {rate} {currency}/kWh (fra inndata {source}). En overføringsavgift er en kostnad, så en negativ er nesten alltid en fortegnsfeil — og planen priser hver time den gjelder for som subsidiert, noe som favoriserer akkurat timene nettselskapet tar betalt for. Ingenting endres eller begrenses: planen fortsetter å prise med akkurat verdien som er konfigurert. Rett verdien på alternativsiden \"Overføringsavgifter og avtale\" (eller fiks avgiftssensoren), så fjernes dette varselet ved neste planleggingssyklus."
     },
+    "return_sensor_shared": {
+      "title": "Pumpens retur og gulvkretsens retur er samme føler",
+      "description": "{entity} er valgt både som varmepumpens retur og som gulvkretsens retur. Anlegget har en buffertank eller en shunt mellom varmepumpen og gulvet, så de to kan ha ulik temperatur, og én føler kan ikke måle begge. Da kan gulvet bedømmes som varmere eller kaldere enn det er, og varmen planlegges feil. Tøm feltet for gulvkretsens returtemperatur under sensorinnstillingene, eller velg en føler i selve gulvkretsen. Mater varmepumpen gulvkretsene direkte, er én føler riktig, og du kan se bort fra dette."
+    },
     "floor_return_implausible": {
       "title": "Gulvreturføleren viser langt varmere enn noen gulvkrets",
       "description": "{entity} viser {reading} °C mens rommet er på {room} °C, mer enn {bound} K over det. Vann som kommer tilbake fra en gulvkrets ligger noen få kelvin over rommet det varmer, så dette er nesten alltid varmepumpens egen retur eller en buffertanksensor konfigurert i feltet for gulvretur. Integrasjonen anslår hvor mye varme gulvplaten holder ut fra det feltet: en så varm avlesning fikk planen til å tro at platen allerede var full, og planlegge lite eller ingen oppvarming mens rommene var under målet. Frem til dette er løst ignoreres avlesningen, og platen anslås av modellen, slik det gjøres uten sensor. Under sensoralternativene, velg en sensor i selve gulvkretsen, etter eventuell buffertank eller shuntventil, eller la feltet stå tomt; dette varselet fjernes ved neste syklus når avlesningen er plausibel."
@@ -2978,6 +2982,7 @@
           "preheat_weather": "Forvarmer før kaldere vær",
           "pump_mode": "Blokkert av varmepumpens modus",
           "room_floor": "Løfter gulvet for et rom under målet",
+          "later_floor": "Varmer i forkant av en senere minstetemperatur",
           "scheduled": "Holder huset på målet",
           "solar_surplus": "Dekket av solenergioverskudd",
           "terminal_value": "Lar huset være varmt",

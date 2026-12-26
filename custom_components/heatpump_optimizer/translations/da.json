@@ -2601,6 +2601,10 @@
       "title": "Et konfigureret nettransportgebyr er negativt",
       "description": "Laget for nettransportgebyr indeholder en sats på {rate} {currency}/kWh (fra inputtet {source}). Et transportgebyr er en afgift, så et negativt er næsten altid en fortegnsfejl — og planen prissætter hver time, det gælder for, som subsidieret og favoriserer præcis de timer, netselskabet opkræver for. Intet ændres eller begrænses: planen bliver ved med at prissætte med præcis den konfigurerede værdi. Ret værdien på indstillingssiden \"Nettransport og aftale\" (eller ret gebyrsensoren), så forsvinder denne meddelelse ved næste planlægningscyklus."
     },
+    "return_sensor_shared": {
+      "title": "Pumpens returløb og gulvslyngens returløb er samme sensor",
+      "description": "{entity} er valgt både som varmepumpens returløb og som gulvslyngens returløb. Anlægget har en buffertank eller en blandeventil mellem varmepumpen og gulvet, så de to kan have forskellig temperatur, og én sensor kan ikke måle begge. Gulvet kan så vurderes varmere eller koldere, end det er, og varmen planlægges forkert. Tøm feltet for gulvkredsens returtemperatur under sensorindstillingerne, eller vælg en sensor i selve gulvslyngen. Forsyner varmepumpen gulvslyngerne direkte, er én sensor rigtig, og du kan se bort fra dette."
+    },
     "floor_return_implausible": {
       "title": "Sensoren for gulvets retur viser langt varmere end nogen gulvslynge",
       "description": "{entity} viser {reading} °C med rummet på {room} °C, mere end {bound} K over det. Vand, der vender tilbage fra en gulvslynge, ligger nogle få kelvin over det rum, det opvarmer, så dette er næsten altid varmepumpens egen retur eller en sensor i buffertanken, der er konfigureret i feltet for gulvretur. Integrationen estimerer, hvor meget varme gulvpladen rummer, ud fra det felt: en så varm måling fik planen til at tro, at pladen allerede var fuld, og planlægge ringe eller ingen opvarmning, mens rummene var under målet. Indtil dette forsvinder, ignoreres målingen, og pladen estimeres af modellen, som når der ikke er nogen sensor. Under sensorindstillingerne skal du vælge en sensor i selve gulvslyngen, efter en eventuel buffertank eller blandeventil, eller lade feltet stå tomt; denne meddelelse forsvinder ved næste cyklus, når målingen er plausibel."
@@ -2978,6 +2982,7 @@
           "preheat_weather": "Forvarmer før koldere vejr",
           "pump_mode": "Blokeret af varmepumpens tilstand",
           "room_floor": "Hæver gulvet, fordi et rum er under sit mål",
+          "later_floor": "Varmer på forhånd til en senere mindstetemperatur",
           "scheduled": "Holder huset på målet",
           "solar_surplus": "Dækket af solcelleoverskud",
           "terminal_value": "Efterlader huset varmt",

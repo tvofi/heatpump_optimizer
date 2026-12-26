@@ -70,6 +70,9 @@ REASON_PREHEAT_WEATHER = "preheat_weather"
 #: was read as evidence that the optimizer was chasing weather it had not been
 #: shown.
 REASON_SCHEDULED = "scheduled"
+#: A ``scheduled`` step of a run without which a zone or the tank would fall
+#: under its minimum later (``slot_drivers.judge_runs``).
+REASON_LATER_FLOOR = "later_floor"
 REASON_TERMINAL_VALUE = "terminal_value"
 REASON_SOLAR_SURPLUS = "solar_surplus"
 REASON_DHW_WINDOW = "dhw_window"
@@ -173,16 +176,37 @@ RESISTIVE_LINES = (LINE_IMMERSION, LINE_DHW_BOOSTER, LINE_BACKUP_HEATER)
 
 
 class WhyNowDriver(TypedDict):
-    code: str
+    code: str  # a term of the objective
+    zone: str  # "house", "upper", "lower" or "hot_water" on a "floor" row, else ""
     direction: str  # "run", "idle" or "neutral"
-    weight: float  # signed percent of the step's push; magnitudes sum to 100
+    weight: float  # signed percent of all rows' magnitudes
+    cost: float  # what the objective's term rises by without the run
+
+
+class WhyNowFloor(TypedDict):
+    """The minimum a run is for, where its absence would miss it most."""
+
+    zone: str
+    limit_c: float
+    with_c: float  # the kept plan's own temperature then, under limit_c where it misses the minimum too
+    without_c: float
+    at: str
+
+
+class WhyNowChannel(TypedDict):
+    """One circuit at the current step; the run's account only while it runs."""
+
+    channel: str
+    reason: str
+    drivers: NotRequired[list[WhyNowDriver]]
+    floor: NotRequired[WhyNowFloor]
 
 
 class WhyNow(TypedDict):
-    """``slot_drivers.why_now_at``: the current step's drivers, largest first."""
+    """``slot_drivers.why_now_at``: the current step, space heating first."""
 
     t: str
-    drivers: list[WhyNowDriver]
+    channels: list[WhyNowChannel]
 
 
 class CurrentAction(TypedDict, total=False):
