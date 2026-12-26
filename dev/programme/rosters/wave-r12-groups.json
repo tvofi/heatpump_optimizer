@@ -14073,14 +14073,17 @@
    "source": "user",
    "wave": 12,
    "resume": {
-    "stage": "in-review",
+    "stage": "review",
     "branch": null,
     "commit": null,
     "last_step": null,
     "next_step": "dispatch fixer.md",
     "pr": null,
     "note": "plan r12 revision 17; overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-verify-comments, R12-SIMPLIFY-P08): Plan revision 21 (0a305e1fa3): row added with its edges."
-   }
+   },
+   "carry": [
+    "Fix review: merge 6dab17757ca6c7319dd732a2d0f36baa07d5731e (probe/pre-simplify-p11-1d69846f-local 5d613011; pending-ci: gate; base D2 candidate ca2af75a). Owed before landing: delta review and rerun on D2's named head after its own merge of main (tests/entities.py _fold_flow_lift row keeps main's two tokens); survivor keys _wood_share_vec renamed wood_share; architecture score diff on a box above 16 GB (not measured by seat or reviewer)."
+   ]
   },
   {
    "group": "R12-SIMPLIFY-P12",
