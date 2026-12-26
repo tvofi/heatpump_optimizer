@@ -503,14 +503,27 @@ Text in parentheses before or after a quote says what it answers or binds.
 - 2026-12-26 (`R12-OWNER-ASSISTANT-GUIDE`), asked whether the AI pre-filling of
   the 11 answers in the first set-up goes too: "Yes, remove it."; and: "But it
   also means that the simple checks have to be built"
-- 2026-12-26 (`R12-CLASS-CLOSE-GOV`), on the audit dimensions: the architecture
-  dimension enumerates every special case, threshold and exception, each owing a
-  general reason and a measured benefit: "Yes."; D15 replays every known real
-  install as configured, D9 compares with the previous release, D0 runs days
-  off the forecast, D2 tests money scaling and odd prices, D8 judges a reading by
-  its role, test houses take the program's configuration path: "Yes"; and:
-  "Make sure to identify any more known installs, there are multiple users that
+- 2026-12-26 (`R12-CLASS-CLOSE-GOV`), asked whether simplification should be an
+  audit dimension or be clarified in the architecture dimension: the
+  architecture dimension enumerates every special case, threshold and exception,
+  each owing a general reason and a measured benefit, and the generality
+  dimension guards every simplification over the setup matrix: "Yes."
+- 2026-12-26 (`R12-CLASS-CLOSE-GOV`), on the generality dimension (every feature
+  helps a setup, leaves its plan alone, or is off there with the reason; every
+  level, every pair, known real installs, shared stores), asked whether wider or
+  narrower, beside the ruling of 2026-12-24 on the combination matrix: "Good.
+  Make sure to identify any more known installs, there are multiple users that
   has described their setup and submitted diagnostics files"
+- 2026-12-26 (`R12-CLASS-CLOSE-GOV`), to six clarifications (D15 replays every
+  known real install as configured, D9 compares with the previous release, D0
+  runs days off the forecast, D2 tests money scaling and odd prices, D8 judges a
+  reading by its role, test houses take the program's configuration path): "Yes"
+- 2026-12-26 (`R12-OWNER-INSTALL-REPLAY`, `R12-OWNER-RELEASE-SPEED`,
+  `R12-OWNER-PROPOSAL-TRIAGE`): "These tools go in during the tool freeze. Also,
+  I like the round end proposals to be triaged and instrument group(s) for what
+  makes the cut for the next round done before round end"
+- 2026-12-26 (`R12-OWNER-PROPOSAL-BUILD`), asked whether the approved tool groups
+  are also built before the round ends, not only planned: "Yes"
 - 2026-12-25, on the button that asks the model for tuning proposals: "Yes,
   remove the button once the setup check replaces it"
 - 2026-12-25 (`R12-OWNER-STATELESS-DOCS`, `R12-OWNER-ROUND-PLAYBOOK`; the first
