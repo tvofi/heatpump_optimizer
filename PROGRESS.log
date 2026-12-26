@@ -25,3 +25,4 @@
 1798264822 HB waits for done-whole
 1798265094 HB waits for done-whole
 1798265367 HB waits for done-whole
+1798265603 DONE finished: batch G part published at ciproxy/batchg-03d37f3a-behaviour, VERDICT FAIL: entities rc=1 (4 of 3401 entity checks failed, a3 roster/orjson/finite/device_class/no_constructor_defaults); 38 scripts run, tests/stress.py left out (sweep, not under ten minutes)
