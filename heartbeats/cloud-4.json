@@ -1,15 +1,14 @@
 {
   "worker": "cloud-4",
-  "updated_at": "2026-12-26T15:48:09Z",
+  "updated_at": "2026-12-26T16:08:34Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
-    "fix-r12-text-comments-tooling-tools-r2",
     "fix-r12-owner-circulation-planning-r2",
     "review-r12-gov-selftest-refusals-76bdc701"
   ],
-  "load_avg": "10.03",
-  "mem_free_mb": 616,
-  "note": "full (3/3 active)"
+  "load_avg": "4.13",
+  "mem_free_mb": 12937,
+  "note": "completed fix-r12-text-comments-tooling-tools-r2; 2/3 active"
 }

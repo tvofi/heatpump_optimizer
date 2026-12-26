@@ -1,7 +1,12 @@
 {
   "id": "fix-r12-text-comments-tooling-tools-r2",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-4",
-  "updated_at": "2026-12-26T15:04:58Z",
-  "note": "claimed by cloud-4"
+  "updated_at": "2026-12-26T16:08:34Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-text-comments-tooling-tools",
+    "refs/heads/handoff-wip/r12-text-comments-tooling-tools-body"
+  ],
+  "commit": "fe39ece68414a81d92d21b2bced6230bc0b520a2",
+  "note": "Merged origin/main (2 conflicts resolved cleanly); structure/selftest_scope/policy_lint/ref_privacy/body-check rc 0; body kept on handoff-wip due to 2 pre-existing stacked-base INERT READS"
 }
