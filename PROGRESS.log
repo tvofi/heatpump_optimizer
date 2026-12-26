@@ -4,3 +4,4 @@
 1798271509 HB waits for done-setup
 1798271662 CKPT six alternating replay runs launched detached (MAIN/HEAD x3) snapshot 64f37b885bc4
 1798271669 HB waits for done-replay
+1798271942 HB waits for done-replay
