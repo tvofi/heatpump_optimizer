@@ -1,6 +1,10 @@
 {
   "job_id": "fix-r12-batch-h-join-r2",
   "worker": "cloud-3",
-  "state": "claimed",
-  "updated_at": "2026-12-26T18:56:26Z"
+  "state": "done",
+  "updated_at": "2026-12-26T19:31:48Z",
+  "pushed_refs": [
+    "refs/heads/handoff-wip/r12-batch-h-v1131@2dfa950385717b205e8ffc45c00babe68fe5f3a7"
+  ],
+  "note": "Fixed B1-B4 in one commit (FF onto 1c21543d): B1 _store_admitted(coord, split, None, CONF_BUFFER_TANK_TEMP_ENTITY) with frost-mark & unavailable-health tests (both mutants killed); B2 deleted 3 stale frozen() pins and restored 3 origin/main admitted() pins; B3 unified mixing-valve label from line 1120 across strings/translations/card.js (card_drift exit 0); B4 added pump_arbiter.py::_adopt disposition. structure halves, env_drift, batch_build check, ref_privacy guard all exit 0. Note: mutation_table cleared all 3 _fold_flow_lift pins but unmasked 30 pre-existing ADDED UNPINNED sites on 1c21543d (dhw_learning, duty_switch, presets, slab_seed)."
 }
