@@ -1,7 +1,8 @@
 {
   "job_id": "fix-r12-owner-disinfection-cycle-r9",
-  "state": "claimed",
+  "state": "failed",
   "worker": "cloud-4",
-  "claimed_at": "2026-12-26T19:22:41Z",
-  "updated_at": "2026-12-26T19:22:41Z"
+  "pushed_refs": {},
+  "note": "Blocked after removing 6 stale killed_by pins: (1) mutation_table.py refused 951 unpinned sites vs 405 base (550 added by unmerged D2/solver-series ancestry), (2) merge-tree conflict in tests/features_dhw.py vs live origin/main 60032bc8ebd4, (3) ci_predict.py UNDER-SCOPED on published_plan.py.",
+  "updated_at": "2026-12-26T19:43:39Z"
 }
