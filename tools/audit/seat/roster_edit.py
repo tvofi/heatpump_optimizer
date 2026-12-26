@@ -1880,6 +1880,9 @@ def _self_test() -> int:
             why.append(str(e))
     check("set-bug records a row; a planted wrong cause is refused and nothing is written",
           ros["groups"][0]["bugs"] == {"D7-a": row} and len(why) == 2 and "needs a note" in why[0], (ros, why))
+    got = parse_op(["set-bug", "R12-A", "D7-a", "{}", "--worktree", "."])
+    check("set-bug's command line reads the group, the key and the row",
+          (got[0].group, got[1], got[2]) == ("R12-A", "D7-a", ["{}"]), got)
     op_set_bug(ros, "R12-A", "D7-a", "-")
     check("set-bug - drops the row", ros["groups"][0]["bugs"] == {}, ros)
 
