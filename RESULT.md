@@ -8,7 +8,7 @@ tree=bf742a9df5440a30573cd97892c8cc1b6e0380de
 structure rc=0 (92 s, logs/000.log)
 arch_score rc=0 (1694 s, logs/001.log)
 arch_score_head rc=0 (103 s, logs/002.log)
-entities: NOT RUN to its end yet: running for 6 min, last line: ok   and it stays stable when nothing about the ruleset moved (null control)
+entities: NOT RUN to its end yet: running for 9 min, last line: ok   the CI ratchet's main() refuses a script-run count above its budget
 derive_closures: NOT RUN
 closure-check: NOT RUN
 
