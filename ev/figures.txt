@@ -1,0 +1,2 @@
+parents 5fb7274c056762f4f5d487efa63cbc50039c9732 and fdd988437eeb0462e2dd830e177cd9eb86f04535; merge bases 9cd84063b9e1374a75d9b33ff33722224c736f11 and fa4cebecc866c65898c444af7b823637e8886d04
+budgets, outside / batch F / result: class_excess_loc 15582 / 15429 / 15414; max_class_loc 6811 / 6637 / 6630; module_excess_loc 20043 / 19791 / 19764; every other row: the lower of the two parents
