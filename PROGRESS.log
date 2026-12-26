@@ -15,3 +15,6 @@
 1798249704 HB waits for done-ciproxy-d2-ca2af75a-gate-4of4
 1798249977 HB waits for done-ciproxy-d2-ca2af75a-gate-4of4
 1798250253 CKPT STOP received: tree replaced; runs ended, RESULT published as it stands snapshot 74f11050b4d7
+1798250257 HALT ended the run 4335
+1798250257 HALT ciproxy/d2-ca2af75a-gate-4of4 stays as the box published it, 36d5bfd04a7e
+1798250257 DONE STOPPED: Stop: this tree is replaced and the gate runs again on the new sha.
