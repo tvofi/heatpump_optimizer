@@ -2,3 +2,4 @@
 1798261111 CKPT started detached yardstick run for main own settings snapshot 81ea7f944221
 1798261122 HB waits for done-ciproxy-job-yardstick-own-settings-fa4cebec
 1798261396 HB waits for done-ciproxy-job-yardstick-own-settings-fa4cebec
+1798261596 DONE published ref ciproxy/job-yardstick-own-settings-fa4cebec at 0e994765, VERDICT PASS (rc 2, 20 of 20 rows)
