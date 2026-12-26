@@ -121,7 +121,7 @@ self-test roster-library rc=0 (4 s, logs/112.log)
 self-test roster-sync-reconciler rc=0 (2 s, logs/113.log)
 self-test twin-run-reader rc=0 (0 s, logs/114.log)
 self-test seat-venv-recipe rc=0 (0 s, logs/115.log)
-self-test gh-call-log-shim: NOT RUN
+self-test gh-call-log-shim rc=0 (8 s, logs/116.log)
 self-test cloud-setup-profile: NOT RUN
 self-test state-doc-writer: NOT RUN
 self-test outside-contract: NOT RUN
