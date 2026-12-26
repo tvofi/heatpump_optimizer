@@ -2,3 +2,4 @@
 1798283733 HB alive
 1798283735 HB waits for done-batch-h-pre
 1798283878 CKPT batch-h-pre: setup-typing rc= snapshot 392b91b6ac3d
+1798283891 CKPT batch-h-pre: setup-ci rc= snapshot a91450f82f83
