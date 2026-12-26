@@ -139,7 +139,7 @@ self-test batch-build rc=0 (9 s, logs/130.log)
 self-test carry-check-and-the rc=0 (0 s, logs/131.log)
 self-test train-launcher rc=0 (8 s, logs/132.log)
 self-test figure-check rc=0 (0 s, logs/133.log)
-self-test figure-census: NOT RUN
+self-test figure-census rc=0 (0 s, logs/134.log)
 self-test pin-rule: NOT RUN
 self-test github-rest-client: NOT RUN
 self-test ci-prelude: NOT RUN
