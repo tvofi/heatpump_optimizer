@@ -37,7 +37,7 @@ md_tables rc=0 (0 s, logs/028.log)
 optimality rc=0 (240 s, logs/029.log)
 plan_view rc=0 (2 s, logs/030.log)
 card rc=0 (239 s, logs/031.log)
-card_drift: NOT RUN
+card_drift rc=0 (4 s, logs/032.log)
 solar_alignment: NOT RUN
 typing_ruler: NOT RUN
 validate: NOT RUN
