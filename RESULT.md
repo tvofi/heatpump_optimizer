@@ -49,7 +49,7 @@ self-test field-coverage rc=0 (20 s, logs/040.log)
 self-test day-chart rc=0 (0 s, logs/041.log)
 self-test comment-poster rc=0 (0 s, logs/042.log)
 self-test record-predicate-sweep rc=0 (0 s, logs/043.log)
-self-test push-script-decisions: NOT RUN
+self-test push-script-decisions rc=0 (1 s, logs/044.log)
 self-test app-push: NOT RUN
 self-test app-approval: NOT RUN
 self-test merge-main-bot: NOT RUN
