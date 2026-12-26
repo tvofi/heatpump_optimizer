@@ -1,0 +1,852 @@
+{
+"SECURITY.md": [
+"skip",
+[],
+true
+],
+"dev/README.md": [
+"scoped",
+[
+"tests/doc_claims.py"
+],
+false
+],
+"dev/archive/README.md": [
+"skip",
+[],
+true
+],
+"dev/archive/audits/audit-2026-08.md": [
+"skip",
+[],
+true
+],
+"dev/archive/carries/carry-1067.json": [
+"skip",
+[],
+true
+],
+"dev/archive/experiments/ledger-layout/demo_merge.py": [
+"scoped",
+[
+"tests/class_ratchet.py"
+],
+true
+],
+"dev/archive/handoff/r9-f2-solver-4/README.md": [
+"scoped",
+[
+"tests/class_ratchet.py"
+],
+true
+],
+"dev/archive/handoff/r9-f2-solver-5/README.md": [
+"scoped",
+[
+"tests/class_ratchet.py"
+],
+true
+],
+"dev/archive/handoff/r9-frictions/handoff_inert_harness.py": [
+"scoped",
+[
+"tests/class_ratchet.py"
+],
+true
+],
+"dev/archive/handoff/round9/plan-table-live.md": [
+"scoped",
+[
+"tests/class_ratchet.py"
+],
+true
+],
+"dev/archive/plans/plan-1067-rotenso-inputs.md": [
+"skip",
+[],
+true
+],
+"dev/archive/rosters/wave-4-groups.json": [
+"skip",
+[],
+true
+],
+"dev/audit/README.md": [
+"scoped",
+[
+"tests/class_ratchet.py",
+"tests/entities.py",
+"tests/harness_headers.py"
+],
+false
+],
+"dev/audit/config/bugclasses.json": [
+"scoped",
+[
+"tests/class_ratchet.py",
+"tests/entities.py",
+"tests/harness_headers.py"
+],
+false
+],
+"dev/audit/harnesses/agreement_two_pr.mjs": [
+"scoped",
+[
+"tests/class_ratchet.py",
+"tests/entities.py",
+"tests/harness_headers.py"
+],
+true
+],
+"dev/audit/harnesses/ci-version-edit/pr_contract_shapes.py": [
+"scoped",
+[
+"tests/class_ratchet.py",
+"tests/entities.py",
+"tests/harness_headers.py"
+],
+true
+],
+"dev/audit/harnesses/dhw_short_charge/contrib-2026-12-05-to-07.json": [
+"scoped",
+[
+"tests/class_ratchet.py",
+"tests/entities.py",
+"tests/features_plan.py",
+"tests/harness_headers.py"
+],
+false
+],
+"dev/audit/harnesses/r10_ci_layout_p1/c1_consumers.sh": [
+"scoped",
+[
+"tests/class_ratchet.py",
+"tests/entities.py",
+"tests/harness_headers.py"
+],
+true
+],
+"dev/audit/harnesses/r10_ci_layout_p2_u1u2u7/arch_score_map.json": [
+"scoped",
+[
+"tests/class_ratchet.py",
+"tests/entities.py",
+"tests/harness_headers.py"
+],
+true
+],
+"dev/audit/harnesses/r10_ci_layout_u0c/ci_map.json": [
+"scoped",
+[
+"tests/class_ratchet.py",
+"tests/entities.py",
+"tests/harness_headers.py"
+],
+true
+],
+"dev/audit/harnesses/r10_ci_layout_u10/map.json": [
+"scoped",
+[
+"tests/class_ratchet.py",
+"tests/entities.py",
+"tests/harness_headers.py"
+],
+true
+],
+"dev/audit/harnesses/r10_ci_layout_u11/map.json": [
+"scoped",
+[
+"tests/class_ratchet.py",
+"tests/entities.py",
+"tests/harness_headers.py"
+],
+true
+],
+"dev/audit/harnesses/r10_ci_layout_u3/map.json": [
+"scoped",
+[
+"tests/class_ratchet.py",
+"tests/entities.py",
+"tests/harness_headers.py"
+],
+true
+],
+"dev/audit/harnesses/r10_ci_layout_u4/map.json": [
+"scoped",
+[
+"tests/class_ratchet.py",
+"tests/entities.py",
+"tests/harness_headers.py"
+],
+true
+],
+"dev/audit/harnesses/r10_ci_layout_u5/run_part.py": [
+"scoped",
+[
+"tests/class_ratchet.py",
+"tests/entities.py",
+"tests/harness_headers.py"
+],
+false
+],
+"dev/audit/harnesses/r10_ci_layout_u6/pc_map.json": [
+"scoped",
+[
+"tests/class_ratchet.py",
+"tests/entities.py",
+"tests/harness_headers.py"
+],
+true
+],
+"dev/audit/harnesses/r10_ci_layout_u8/map.json": [
+"scoped",
+[
+"tests/class_ratchet.py",
+"tests/entities.py",
+"tests/harness_headers.py"
+],
+true
+],
+"dev/audit/harnesses/r10_ci_slim/c2_replay.py": [
+"scoped",
+[
+"tests/class_ratchet.py",
+"tests/entities.py",
+"tests/harness_headers.py"
+],
+true
+],
+"dev/audit/harnesses/r10_gate_stale_jobs/harness.py": [
+"scoped",
+[
+"tests/class_ratchet.py",
+"tests/entities.py",
+"tests/harness_headers.py"
+],
+true
+],
+"dev/audit/harnesses/r10_hotfix_ci_critpath_3/replay.py": [
+"scoped",
+[
+"tests/class_ratchet.py",
+"tests/entities.py",
+"tests/harness_headers.py"
+],
+true
+],
+"dev/audit/harnesses/r10_hotfix_ci_critpath_4/bridge.json": [
+"scoped",
+[
+"tests/class_ratchet.py",
+"tests/entities.py",
+"tests/harness_headers.py"
+],
+true
+],
+"dev/audit/harnesses/r10_mutant_skip/matrix.tsv": [
+"scoped",
+[
+"tests/class_ratchet.py",
+"tests/entities.py",
+"tests/harness_headers.py"
+],
+true
+],
+"dev/audit/harnesses/r10_rca_ci_critpath_3/ci_logs.json": [
+"scoped",
+[
+"tests/class_ratchet.py",
+"tests/entities.py",
+"tests/harness_headers.py"
+],
+true
+],
+"dev/audit/harnesses/r11_seam_docs/carry1_valve_target.py": [
+"scoped",
+[
+"tests/class_ratchet.py",
+"tests/entities.py",
+"tests/harness_headers.py"
+],
+true
+],
+"dev/audit/intake/4239/TRIAGE.md": [
+"scoped",
+[
+"tests/class_ratchet.py",
+"tests/entities.py",
+"tests/harness_headers.py"
+],
+true
+],
+"dev/audit/rca/1985/entries.txt": [
+"scoped",
+[
+"tests/class_ratchet.py",
+"tests/entities.py",
+"tests/harness_headers.py"
+],
+true
+],
+"dev/audit/rca/2028/contract_runs.txt": [
+"scoped",
+[
+"tests/class_ratchet.py",
+"tests/entities.py",
+"tests/harness_headers.py"
+],
+true
+],
+"dev/audit/rca/N-orphaned-handoff.md": [
+"scoped",
+[
+"tests/class_ratchet.py",
+"tests/entities.py",
+"tests/harness_headers.py"
+],
+true
+],
+"dev/audit/rca/bugclasses/conflicts_since_0920.tsv": [
+"scoped",
+[
+"tests/class_ratchet.py",
+"tests/entities.py",
+"tests/harness_headers.py"
+],
+true
+],
+"dev/audit/rca/ci-red/entries.py": [
+"scoped",
+[
+"tests/class_ratchet.py",
+"tests/entities.py",
+"tests/harness_headers.py"
+],
+true
+],
+"dev/audit/rca/claim-false/items.tsv": [
+"scoped",
+[
+"tests/class_ratchet.py",
+"tests/entities.py",
+"tests/harness_headers.py"
+],
+true
+],
+"dev/audit/rca/gate-scoping/friction_lines.py": [
+"scoped",
+[
+"tests/class_ratchet.py",
+"tests/entities.py",
+"tests/harness_headers.py"
+],
+true
+],
+"dev/audit/rca/harness-friction/blocked_rounds.tsv": [
+"scoped",
+[
+"tests/class_ratchet.py",
+"tests/entities.py",
+"tests/harness_headers.py"
+],
+true
+],
+"dev/audit/rca/headmoved/hm.py": [
+"scoped",
+[
+"tests/class_ratchet.py",
+"tests/entities.py",
+"tests/harness_headers.py"
+],
+true
+],
+"dev/audit/rca/instrument-selftest-main-red/d5units.py": [
+"scoped",
+[
+"tests/class_ratchet.py",
+"tests/entities.py",
+"tests/harness_headers.py"
+],
+true
+],
+"dev/audit/rca/merge-subject-class-open/differential.mjs": [
+"scoped",
+[
+"tests/class_ratchet.py",
+"tests/entities.py",
+"tests/harness_headers.py"
+],
+true
+],
+"dev/audit/rca/mutation-survivor/mutblocks.py": [
+"scoped",
+[
+"tests/class_ratchet.py",
+"tests/entities.py",
+"tests/harness_headers.py"
+],
+true
+],
+"dev/audit/rca/owed-unactioned/live.sh": [
+"scoped",
+[
+"tests/class_ratchet.py",
+"tests/entities.py",
+"tests/harness_headers.py"
+],
+true
+],
+"dev/audit/rca/prepr-head-graders/attribute.sh": [
+"scoped",
+[
+"tests/class_ratchet.py",
+"tests/entities.py",
+"tests/harness_headers.py"
+],
+true
+],
+"dev/audit/rca/r11-carries-open/build_cases.py": [
+"scoped",
+[
+"tests/class_ratchet.py",
+"tests/entities.py",
+"tests/harness_headers.py"
+],
+true
+],
+"dev/audit/rca/r11-cired-inherited/blocked.in": [
+"scoped",
+[
+"tests/class_ratchet.py",
+"tests/entities.py",
+"tests/harness_headers.py"
+],
+true
+],
+"dev/audit/rca/r11-class-open-axis/blocks.py": [
+"scoped",
+[
+"tests/class_ratchet.py",
+"tests/entities.py",
+"tests/harness_headers.py"
+],
+true
+],
+"dev/audit/rca/r11-codeql-cap/census.out": [
+"scoped",
+[
+"tests/class_ratchet.py",
+"tests/entities.py",
+"tests/harness_headers.py"
+],
+true
+],
+"dev/audit/rca/r11-friction-families/agg.txt": [
+"scoped",
+[
+"tests/class_ratchet.py",
+"tests/entities.py",
+"tests/harness_headers.py"
+],
+true
+],
+"dev/audit/rca/r11-rca-class-i1/drain_logs_index.txt": [
+"scoped",
+[
+"tests/class_ratchet.py",
+"tests/entities.py",
+"tests/harness_headers.py"
+],
+true
+],
+"dev/audit/rca/r12-early-red/dispatches.json": [
+"scoped",
+[
+"tests/class_ratchet.py",
+"tests/entities.py",
+"tests/harness_headers.py"
+],
+true
+],
+"dev/audit/rca/r12-friction-keys/absorb-verify.txt": [
+"scoped",
+[
+"tests/class_ratchet.py",
+"tests/entities.py",
+"tests/harness_headers.py"
+],
+true
+],
+"dev/audit/rca/regression/items.tsv": [
+"scoped",
+[
+"tests/class_ratchet.py",
+"tests/entities.py",
+"tests/harness_headers.py"
+],
+true
+],
+"dev/audit/rounds/round10/CATCHUP-JUDGE.json": [
+"scoped",
+[
+"tests/class_ratchet.py",
+"tests/entities.py",
+"tests/harness_headers.py"
+],
+true
+],
+"dev/audit/rounds/round11/ISSUES.json": [
+"scoped",
+[
+"tests/class_ratchet.py",
+"tests/entities.py",
+"tests/harness_headers.py"
+],
+true
+],
+"dev/audit/rounds/round12/sweep_coverage.json": [
+"scoped",
+[
+"tests/class_ratchet.py",
+"tests/entities.py",
+"tests/harness_headers.py"
+],
+true
+],
+"dev/audit/rounds/round4/RESUME.md": [
+"scoped",
+[
+"tests/class_ratchet.py",
+"tests/entities.py",
+"tests/harness_headers.py"
+],
+true
+],
+"dev/audit/rounds/round6/BASELINE.md": [
+"scoped",
+[
+"tests/class_ratchet.py",
+"tests/entities.py",
+"tests/harness_headers.py"
+],
+true
+],
+"dev/audit/rounds/round7/BASELINE.md": [
+"scoped",
+[
+"tests/class_ratchet.py",
+"tests/entities.py",
+"tests/harness_headers.py"
+],
+true
+],
+"dev/audit/rounds/round8/BASELINE.md": [
+"scoped",
+[
+"tests/class_ratchet.py",
+"tests/entities.py",
+"tests/harness_headers.py"
+],
+true
+],
+"dev/audit/rounds/round9/BASELINE-B10.md": [
+"scoped",
+[
+"tests/class_ratchet.py",
+"tests/entities.py",
+"tests/harness_headers.py"
+],
+true
+],
+"dev/audit/waves/w5-g5-195-coverage/coverage_suite.sh": [
+"scoped",
+[
+"tests/class_ratchet.py",
+"tests/entities.py",
+"tests/harness_headers.py"
+],
+true
+],
+"dev/audit/yardstick/round10/OBJECTIVE.json": [
+"scoped",
+[
+"tests/class_ratchet.py",
+"tests/entities.py",
+"tests/harness_headers.py"
+],
+true
+],
+"dev/audit/yardstick/round11/EVALUATION.json": [
+"scoped",
+[
+"tests/class_ratchet.py",
+"tests/entities.py",
+"tests/harness_headers.py"
+],
+true
+],
+"dev/audit/yardstick/round12/EVALUATION.json": [
+"scoped",
+[
+"tests/class_ratchet.py",
+"tests/entities.py",
+"tests/harness_headers.py"
+],
+true
+],
+"dev/governance/config/cfr_exclusions.json": [
+"scoped",
+[
+"tests/entities.py"
+],
+false
+],
+"dev/governance/config/corpus_excluded.json": [
+"skip",
+[],
+true
+],
+"dev/governance/config/machinery_budgets.json": [
+"scoped",
+[
+"tests/entities.py"
+],
+false
+],
+"dev/governance/config/machinery_target_budgets.json": [
+"skip",
+[],
+true
+],
+"dev/governance/config/new_file.json": [
+"skip",
+[],
+true
+],
+"dev/governance/config/outside_contributors.json": [
+"skip",
+[],
+true
+],
+"dev/governance/config/policy_budgets.json": [
+"skip",
+[],
+true
+],
+"dev/governance/config/policy_known_bad.json": [
+"scoped",
+[
+"tests/entities.py"
+],
+false
+],
+"dev/governance/decisions/0001-session-policy-merge-grant.md": [
+"skip",
+[],
+true
+],
+"dev/governance/dimensions/D0.md": [
+"scoped",
+[
+"tests/entities.py"
+],
+false
+],
+"dev/governance/dimensions/criteria/D10-criteria.md": [
+"scoped",
+[
+"tests/entities.py"
+],
+false
+],
+"dev/governance/roles/COMMON.md": [
+"scoped",
+[
+"tests/entities.py"
+],
+false
+],
+"dev/governance/rules/brief-citations.md": [
+"skip",
+[],
+true
+],
+"dev/programme/HANDOVER.md": [
+"scoped",
+[
+"tests/entities.py",
+"tests/harness_headers.py"
+],
+false
+],
+"dev/programme/carries/carry-1645.json": [
+"scoped",
+[
+"tests/entities.py",
+"tests/harness_headers.py"
+],
+false
+],
+"dev/programme/delivery/1059.md": [
+"scoped",
+[
+"tests/harness_headers.py"
+],
+true
+],
+"dev/programme/register/audit-2026-09.md": [
+"scoped",
+[
+"tests/harness_headers.py"
+],
+true
+],
+"dev/programme/rosters/critical-path.json": [
+"scoped",
+[
+"tests/entities.py",
+"tests/harness_headers.py"
+],
+false
+],
+"dev/programme/round10/rechain/rechain-adds.json": [
+"scoped",
+[
+"tests/harness_headers.py"
+],
+true
+],
+"dev/programme/round10/state/FLOW-BOARD.md": [
+"scoped",
+[
+"tests/harness_headers.py"
+],
+true
+],
+"dev/programme/round11/phases.json": [
+"scoped",
+[
+"tests/harness_headers.py"
+],
+true
+],
+"dev/programme/round11/state/FLOW-BOARD.md": [
+"scoped",
+[
+"tests/harness_headers.py"
+],
+true
+],
+"dev/programme/round9/state/NEXT-SESSION-PROMPT.md": [
+"scoped",
+[
+"tests/harness_headers.py"
+],
+true
+],
+"dev/programme/triage/r10-round-end.md": [
+"scoped",
+[
+"tests/harness_headers.py"
+],
+true
+],
+"docs/CONTRIBUTING.md": [
+"scoped",
+[
+"tests/class_ratchet.py",
+"tests/doc_claims.py",
+"tests/harness_headers.py"
+],
+false
+],
+"docs/design/2026-09-05-away-plan-toggle/design.md": [
+"scoped",
+[
+"tests/doc_claims.py"
+],
+true
+],
+"docs/design/2026-09-05-monthly-savings-history/design.md": [
+"scoped",
+[
+"tests/doc_claims.py"
+],
+true
+],
+"docs/design/2026-09-05-wood-furnace-economics/design.md": [
+"scoped",
+[
+"tests/doc_claims.py"
+],
+true
+],
+"docs/design/2026-11-10-duty-switch-restart-learning/design.md": [
+"scoped",
+[
+"tests/doc_claims.py"
+],
+true
+],
+"docs/design/2026-11-12-honest-starts-and-runs/design.md": [
+"scoped",
+[
+"tests/doc_claims.py"
+],
+true
+],
+"docs/img/brand/coffee.svg": [
+"scoped",
+[
+"tests/class_ratchet.py",
+"tests/doc_claims.py"
+],
+false
+],
+"docs/img/card/advisor-dark.png": [
+"scoped",
+[
+"tests/class_ratchet.py",
+"tests/doc_claims.py"
+],
+false
+],
+"docs/img/model/card-dhw-band-weekly.png": [
+"scoped",
+[
+"tests/class_ratchet.py",
+"tests/doc_claims.py"
+],
+false
+],
+"docs/img/readme/banner.png": [
+"scoped",
+[
+"tests/class_ratchet.py",
+"tests/doc_claims.py"
+],
+true
+],
+"docs/img/setup/01-first-screen.png": [
+"scoped",
+[
+"tests/class_ratchet.py",
+"tests/doc_claims.py"
+],
+false
+],
+"docs/site/docs.css": [
+"scoped",
+[
+"tests/doc_claims.py"
+],
+false
+],
+"docs/site/fonts/OFL-Outfit.txt": [
+"scoped",
+[
+"tests/doc_claims.py"
+],
+true
+]
+}
