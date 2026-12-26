@@ -63,3 +63,8 @@
 03:53:50 unchanged tests/features_model.py: rc=0 failed=0 251s
 03:54:49 harmless comment under tests/features_model.py: LIVES 230s
 03:54:49 KILLED custom_components/heatpump_optimizer/sysid.py:1945 GUARD_OFF by tests/features_model.py (13s): every cause arm_refusal answers is reached from real inputs, and is the key the census names (precondition: the census drives each of ARM_REFUSAL_KEYS); the swi
+04:26:59 unchanged tests/features.py: rc=0 failed=0 2060s
+04:27:50 harmless comment under tests/features.py: LIVES 2040s
+04:27:50 crash only custom_components/heatpump_optimizer/coordinator.py:8736 GUARD_OFF under tests/features.py: ZeroDivisionError: division by zero
+04:27:50 KILLED custom_components/heatpump_optimizer/coordinator.py:8738 BOOLOP by tests/features.py (209s): the setup census's preconditions: every store built is read at startup, every read lands a previous run's payload, and the loads assign state
+04:27:50 KILLED custom_components/heatpump_optimizer/coordinator.py:8810 GUARD_OFF by tests/features.py (911s): the derate still counts the duty from the interval that defrosted
