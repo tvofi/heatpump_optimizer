@@ -1,3 +1,4 @@
 1798270264 INIT r12-ciproxy-d2-form-once-0
 1798270277 HB alive
 1798270409 HB waits for done-setup
+1798270430 CKPT setup done: detached at 168c1981, three commits present; about to run d2_late/form.sh once-0 snapshot 98ef13d5609a
