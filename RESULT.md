@@ -7,7 +7,7 @@ state=partial
 written=7
 survivors=0
 
-16 site(s): 7 killed, 9 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 22 min on 4 workers.
+16 site(s): 7 killed, 9 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 26 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/coordinator.py:7879 CMP_BOUND -- killed by tests/guard_pins.py: R11-D3-PINS-actuation fd1cc23d room at the floor is not below it
 pinned   custom_components/heatpump_optimizer/zone_solver.py:83 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[empty-body] did not grow; the pinned census passed under HPO_TYPING_PYTHON
@@ -27,5 +27,5 @@ OPEN custom_components/heatpump_optimizer/zone_solver.py:457 CLAMP_DROP -- table
 OPEN custom_components/heatpump_optimizer/zone_solver.py:518 RETURN_DEL -- table's own verdict: killed by tests/features_model.py; crash: {'tests/features_model.py': 'ValueError: The truth value of an array with more than one element is ambiguous. Use a.any() or a.all()'}; time limit: none; cannot judge: ['tests/entities.py']; not run: 32 
 UNCHANGED RUN RED tests/features_dhw.py: small radiators that need 47.8 C water keep the rooms as warm under a hot-water limit of 40, 45 or 50 C as without one, to 0.1 kelvin-hours a day under the minimum of the same day solved without it an
 
-still running: base tests/features_plan.py for 11 min; null tests/features_plan.py for 11 min; custom_components/heatpump_optimizer/zone_solver.py:116 CLAMP_DROP tests/features_plan.py for 4 min; custom_components/heatpump_optimizer/zone_solver.py:139 GUARD_OFF tests/features_plan.py for 4 min
+still running: base tests/features_plan.py for 15 min; null tests/features_plan.py for 15 min; custom_components/heatpump_optimizer/zone_solver.py:152 GUARD_OFF tests/features_plan.py for 1 min; custom_components/heatpump_optimizer/zone_solver.py:161 GUARD_OFF tests/features_plan.py for 1 min
 VERDICT: INCOMPLETE
