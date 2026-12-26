@@ -1,13 +1,11 @@
 {
   "worker": "cloud-7",
-  "updated_at": "2026-12-26T17:21:29Z",
-  "state": "busy",
+  "updated_at": "2026-12-26T17:51:23Z",
+  "state": "polling",
   "max_slots": 3,
-  "free_slots": 2,
-  "active_jobs": [
-    "fix-r12-one-engine-cpu"
-  ],
-  "load_avg": 126.36,
-  "mem_free_mb": 1191,
-  "note": "partial p3 pushed & requeued; 1 pro job active (avoiding extra load)"
+  "free_slots": 3,
+  "active_jobs": [],
+  "load_avg": 122.5,
+  "mem_free_mb": 1361,
+  "note": "done fix-r12-one-engine-cpu; 3 free slots"
 }

@@ -1,7 +1,11 @@
 {
   "job_id": "fix-r12-one-engine-cpu",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-7",
-  "updated_at": "2026-12-26T15:24:14Z",
-  "note": "claimed"
+  "pushed_refs": [
+    "refs/heads/handoff/r12-one-engine-cpu",
+    "refs/heads/handoff-body/r12-one-engine-cpu"
+  ],
+  "updated_at": "2026-12-26T17:51:23Z",
+  "note": "PASS: pushed 6e1387eb316c1159e4592fe2410ebe06327e1cff + body c5747a8fc604a39c9316d267de850b28f4f8d6b1; bitwise parity verified; full-repo checks owed on unloaded box"
 }
