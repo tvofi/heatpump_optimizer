@@ -307,7 +307,7 @@
           "solar_radiation_entity": "Optional. Sunshine in W/m² measured at your house. It tells the optimizer how much solar heat the house is getting right now, which it uses for the current state and for learning. Expected sun later in the day comes from the Solar irradiance source, not from this sensor.",
           "solar_forecast_source": "Where to get solar irradiance from. \"Weather entity\" uses your weather integration, which often does not publish irradiance at all. \"Open-Meteo\" fetches a free forecast for the location below; no account is needed.",
           "solar_location": "Coordinate used for the Open-Meteo irradiance forecast. Defaults to your Home Assistant home location. Only used when the source is Open-Meteo.",
-          "floor_return_temp_entity": "Optional. A sensor in the floor loop itself (on a lower floor heated by radiators, in the radiator loop): the water coming back from that loop, after any buffer tank or mixing valve. It gauges how much heat that loop is holding. Do not use the heat pump's own return sensor: on a plant with a buffer tank it reads the heat pump's circuit, far warmer than that loop, and the plan would believe it is already full and plan no heating. A reading more than 12 K above the room is ignored and raises a repair notice. Leave empty if there is no sensor in that loop.",
+          "floor_return_temp_entity": "Optional. A sensor in the floor loop itself (on a lower floor heated by radiators, in the radiator loop): the water coming back from that loop, after any buffer tank or mixing valve. It gauges how much heat that loop is holding. Do not use the heat pump's own return sensor: on a plant with a buffer tank it reads the heat pump's circuit, far warmer than that loop, and the plan would believe it is already full and plan no heating. A reading more than 12 K above the room is ignored, and the set-up check asks about it. Leave empty if there is no sensor in that loop.",
           "lower_floor_temp_entity": "Optional, two-zone only. A real thermometer in the lower zone. Without one the lower floor is planned and plotted at whatever the main room sensor reads, so a downstairs that runs warmer or cooler than upstairs is invisible.",
           "dhw_temp_entity": "Optional but recommended. The real tank temperature. Also lets a manual hot water boost reset the anti-legionella timer.",
           "buffer_tank_temp_entity": "Optional. When set, the integration learns how fast the buffer tank loses heat instead of relying on the configured estimate. With a wood furnace and no two-tank model, this probe is also the heat-pump side of the wood mix: without it a fire earns no credit in the plan, unless the buffer is a combi tank whose hot water probe reads.",
@@ -357,7 +357,7 @@
             "data_description": {
               "buffer_tank_temp_entity": "Optional. When set, the integration learns how fast the buffer tank loses heat instead of relying on the configured estimate. With a wood furnace and no two-tank model, this probe is also the heat-pump side of the wood mix: without it a fire earns no credit in the plan, unless the buffer is a combi tank whose hot water probe reads.",
               "dhw_temp_entity": "Optional but recommended. The real tank temperature. Also lets a manual hot water boost reset the anti-legionella timer.",
-              "floor_return_temp_entity": "Optional. A sensor in the floor loop itself (on a lower floor heated by radiators, in the radiator loop): the water coming back from that loop, after any buffer tank or mixing valve. It gauges how much heat that loop is holding. Do not use the heat pump's own return sensor: on a plant with a buffer tank it reads the heat pump's circuit, far warmer than that loop, and the plan would believe it is already full and plan no heating. A reading more than 12 K above the room is ignored and raises a repair notice. Leave empty if there is no sensor in that loop.",
+              "floor_return_temp_entity": "Optional. A sensor in the floor loop itself (on a lower floor heated by radiators, in the radiator loop): the water coming back from that loop, after any buffer tank or mixing valve. It gauges how much heat that loop is holding. Do not use the heat pump's own return sensor: on a plant with a buffer tank it reads the heat pump's circuit, far warmer than that loop, and the plan would believe it is already full and plan no heating. A reading more than 12 K above the room is ignored, and the set-up check asks about it. Leave empty if there is no sensor in that loop.",
               "heat_pump_defrost_entity": "Optional. On while the pump reverses to melt frost off the outdoor coil. The electricity bought during a defrost goes into the coil rather than into the house. Note that many pumps are only polled every few minutes, so short defrosts are missed entirely: this is a sample of defrost activity, not a stopwatch.",
               "heat_pump_fault_entity": "Optional. On while the pump is reporting a fault. The optimizer pauses its learning while it is on. Without a Fault text entity, each fault's start and end are kept for Download diagnostics, with a numeric reading's code in hex. With Fault hold on (the default), a fault on for 10 minutes also suspends actuation until it clears.",
               "heat_pump_mode_entity": "Optional. The pump's own mode selector - cooling, heating, hot water, or a combination of two. Read only, unless Pump duty control is set to Control or No cooling circuit is on. A pump in a cooling or hot-water-only mode cannot heat the house, and one in a heating-only mode cannot make hot water, so without this the plan can promise heat the pump is not currently able to deliver. Left empty, the optimizer assumes the pump can do everything.",
@@ -381,7 +381,7 @@
       },
       "quick_setup": {
         "title": "Quick setup",
-        "description": "Tell the optimizer what your system is and it does the rest. The next screen offers to read a heat pump device's entities: pick the device and submit to see suggestions you can edit, or leave it empty to skip. Anything left out here starts from a sensible default you can refine later in Options.",
+        "description": "Tell the optimizer what your system is and it does the rest. An answer that a sensor you chose already gives is switched on, and only your submit saves it. Anything left out here starts from a sensible default you can refine later in Options.\n\n**Switched on because of what you chose**\n{proposed}",
         "data": {
           "two_zone": "Two-zone house",
           "buffer_tank": "Buffer tank",
@@ -399,17 +399,17 @@
         },
         "data_description": {
           "two_zone": "On for a house with two separately heated floors, off for one. A two-zone house lets the optimizer balance the slab-heated lower floor against the upper floor.",
-          "buffer_tank": "A tank between the heat pump and the heating circuits, large enough to store heat. On records a store-sized volume (500 litres; the shipped default of 35 litres models a small hydraulic separator, which cannot store a night's heat). The optimizer only plans around it as a store once a throttling mixing valve is set up too, in Options; without one this only sizes the tank in the model.",
+          "buffer_tank": "A tank between the heat pump and the heating circuits, large enough to store heat. On records a store-sized volume (500 litres; the shipped default of 35 litres models a small hydraulic separator, which cannot store a night's heat). The optimizer only plans around it as a store once a throttling mixing valve is set up too, in Options; without one this only sizes the tank in the model. Switch it off if the tank is small: under 100 litres it stores nothing.",
           "dhw_tank": "A tank the heat pump keeps full of domestic hot water. Leave on if your heat pump makes hot water.",
-          "wood_furnace": "A wood furnace that heats the same water loop. On records the furnace and its wood settings. The optimizer only plans around the fire's heat once a throttling mixing valve is set up too, in Options, and it only stands the pump down while the fire is lit once Detect a wood furnace or other heat source is switched on there.",
+          "wood_furnace": "A wood furnace that heats the same water loop. On records the furnace and its wood settings. The optimizer only plans around the fire's heat once a throttling mixing valve is set up too, in Options, and it only stands the pump down while the fire is lit once Detect a wood furnace or other heat source is switched on there. This means a boiler you light yourself, on the same water.",
           "wood_buffer_tank": "A second tank the wood furnace heats, separate from the heat pump's buffer. Its temperature probes are picked below. The optimizer only plans with the two-tank model once a probe is assigned and a throttling mixing valve is set up too, in Options; without one this only records the tank.",
           "wood_tank_top_entity": "Together with the bottom sensor this gives the heat left in the wood tank: the average of the two readings, counted only above the buffer tank temperature plus 2 °C. With this top sensor alone the average is taken as 5 °C below it.",
           "wood_tank_bottom_entity": "See the top sensor. The top sensor alone is enough for the remaining-energy estimate, read conservatively; the bottom sensor alone gives no estimate.",
-          "building_structure": "Heavy materials inside the insulation store heat, which is what lets the optimizer buy it cheaply and use it later.",
-          "building_era": "Construction era is a good proxy for insulation standard, and a far better starting point than a single default.",
-          "building_foundation": "A crawl space adds heat loss; a heated basement adds both loss area and thermal mass.",
-          "heated_area_m2": "Everything is scaled by this, so it is the number worth getting closest to right.",
-          "upper_floor_emitter": "Radiators respond in minutes, floor heating in hours. Only used for a two-zone house, where it sets the upper floor's heat store and how its heat is delivered. A single-zone house is modelled from the lower floor heating answer alone.",
+          "building_structure": "Heavy materials inside the insulation store heat, which is what lets the optimizer buy it cheaply and use it later. Knock on an outer wall: hollow is timber. On the drawing it is the wall section.",
+          "building_era": "Construction era is a good proxy for insulation standard, and a far better starting point than a single default. The year is on the energy declaration or the deed. After a full re-insulation, choose the period whose standard the house now meets.",
+          "building_foundation": "A crawl space adds heat loss; a heated basement adds both loss area and thermal mass. Vents low in the outer walls mean a crawl space.",
+          "heated_area_m2": "Everything is scaled by this, so it is the number worth getting closest to right. It is the heated area on the energy declaration, basement included if it is heated.",
+          "upper_floor_emitter": "Radiators respond in minutes, floor heating in hours. Only used for a two-zone house, where it sets the upper floor's heat store and how its heat is delivered. A single-zone house is modelled from the lower floor heating answer alone. A warm floor and no radiators upstairs is floor heating.",
           "lower_floor_emitter": "A heated slab is a large store that gets actively charged, so it makes pre-heating both more valuable and more necessary."
         }
       },
@@ -806,6 +806,7 @@
         "description": "See your system as configured, run quick setup, prefill from a heat pump device, or browse every setting as text.",
         "menu_options": {
           "setup_overview": "Your system, as configured",
+          "setup_check": "Set-up check",
           "quick_setup": "Quick setup",
           "modbus_prefill": "Pre-fill from a heat pump device",
           "assistant": "AI setup assistant",
@@ -900,6 +901,10 @@
         "title": "Your system, as configured",
         "description": "What the optimizer believes your system is, from the current configuration. An empty slot is shown as empty on purpose — it is a sensor this setup could use and does not have.\n\n{setup_summary}"
       },
+      "setup_check": {
+        "title": "Set-up check",
+        "description": "What your sensors' history of the last ten days says about what is entered. Nothing is changed here. A question names what does not fit; the pages it concerns are listed below.\n\n**Questions**\n{question}\n\n**Fits**\n{fits}\n\n**Not judged, and why**\n{unchecked}"
+      },
       "find_setting": {
         "title": "Find a setting",
         "description": "Type a word from a setting's name, or pick the setting from the list. The pages holding a match are listed with the matching settings; pick one to open it.",
@@ -976,7 +981,7 @@
             "data_description": {
               "buffer_tank_temp_entity": "Optional. When set, the integration learns how fast the buffer tank loses heat instead of relying on the configured estimate. With a wood furnace and no two-tank model, this probe is also the heat-pump side of the wood mix: without it a fire earns no credit in the plan, unless the buffer is a combi tank whose hot water probe reads.",
               "dhw_temp_entity": "Optional but recommended. The real tank temperature. Also lets a manual hot water boost reset the anti-legionella timer.",
-              "floor_return_temp_entity": "Optional. A sensor in the floor loop itself (on a lower floor heated by radiators, in the radiator loop): the water coming back from that loop, after any buffer tank or mixing valve. It gauges how much heat that loop is holding. Do not use the heat pump's own return sensor: on a plant with a buffer tank it reads the heat pump's circuit, far warmer than that loop, and the plan would believe it is already full and plan no heating. A reading more than 12 K above the room is ignored and raises a repair notice. Leave empty if there is no sensor in that loop.",
+              "floor_return_temp_entity": "Optional. A sensor in the floor loop itself (on a lower floor heated by radiators, in the radiator loop): the water coming back from that loop, after any buffer tank or mixing valve. It gauges how much heat that loop is holding. Do not use the heat pump's own return sensor: on a plant with a buffer tank it reads the heat pump's circuit, far warmer than that loop, and the plan would believe it is already full and plan no heating. A reading more than 12 K above the room is ignored, and the set-up check asks about it. Leave empty if there is no sensor in that loop.",
               "heat_pump_switch_entity": "Optional. A switch used to turn the heat pump off during expensive hours.",
               "lower_floor_temp_entity": "Optional, two-zone only. A real thermometer in the lower zone. Without one the lower floor is planned and plotted at whatever the main room sensor reads, so a downstairs that runs warmer or cooler than upstairs is invisible."
             }
@@ -1618,17 +1623,17 @@
         },
         "data_description": {
           "two_zone": "On for a house with two separately heated floors, off for one. A two-zone house lets the optimizer balance the slab-heated lower floor against the upper floor.",
-          "buffer_tank": "A tank between the heat pump and the heating circuits, large enough to store heat. On records a store-sized volume (500 litres; the shipped default of 35 litres models a small hydraulic separator, which cannot store a night's heat). The optimizer only plans around it as a store once a throttling mixing valve is set up too, in Options; without one this only sizes the tank in the model.",
+          "buffer_tank": "A tank between the heat pump and the heating circuits, large enough to store heat. On records a store-sized volume (500 litres; the shipped default of 35 litres models a small hydraulic separator, which cannot store a night's heat). The optimizer only plans around it as a store once a throttling mixing valve is set up too, in Options; without one this only sizes the tank in the model. Switch it off if the tank is small: under 100 litres it stores nothing.",
           "dhw_tank": "A tank the heat pump keeps full of domestic hot water. Leave on if your heat pump makes hot water.",
-          "wood_furnace": "A wood furnace that heats the same water loop. On records the furnace and its wood settings. The optimizer only plans around the fire's heat once a throttling mixing valve is set up too, in Options, and it only stands the pump down while the fire is lit once Detect a wood furnace or other heat source is switched on there.",
+          "wood_furnace": "A wood furnace that heats the same water loop. On records the furnace and its wood settings. The optimizer only plans around the fire's heat once a throttling mixing valve is set up too, in Options, and it only stands the pump down while the fire is lit once Detect a wood furnace or other heat source is switched on there. This means a boiler you light yourself, on the same water.",
           "wood_buffer_tank": "A second tank the wood furnace heats, separate from the heat pump's buffer. Its temperature probes are picked below. The optimizer only plans with the two-tank model once a probe is assigned and a throttling mixing valve is set up too, in Options; without one this only records the tank.",
           "wood_tank_top_entity": "Together with the bottom sensor this gives the heat left in the wood tank: the average of the two readings, counted only above the buffer tank temperature plus 2 °C. With this top sensor alone the average is taken as 5 °C below it.",
           "wood_tank_bottom_entity": "See the top sensor. The top sensor alone is enough for the remaining-energy estimate, read conservatively; the bottom sensor alone gives no estimate.",
-          "building_structure": "Heavy materials inside the insulation store heat, which is what lets the optimizer buy it cheaply and use it later.",
-          "building_era": "Construction era is a good proxy for insulation standard, and a far better starting point than a single default.",
-          "building_foundation": "A crawl space adds heat loss; a heated basement adds both loss area and thermal mass.",
-          "heated_area_m2": "Everything is scaled by this, so it is the number worth getting closest to right.",
-          "upper_floor_emitter": "Radiators respond in minutes, floor heating in hours. Only used for a two-zone house, where it sets the upper floor's heat store and how its heat is delivered. A single-zone house is modelled from the lower floor heating answer alone.",
+          "building_structure": "Heavy materials inside the insulation store heat, which is what lets the optimizer buy it cheaply and use it later. Knock on an outer wall: hollow is timber. On the drawing it is the wall section.",
+          "building_era": "Construction era is a good proxy for insulation standard, and a far better starting point than a single default. The year is on the energy declaration or the deed. After a full re-insulation, choose the period whose standard the house now meets.",
+          "building_foundation": "A crawl space adds heat loss; a heated basement adds both loss area and thermal mass. Vents low in the outer walls mean a crawl space.",
+          "heated_area_m2": "Everything is scaled by this, so it is the number worth getting closest to right. It is the heated area on the energy declaration, basement included if it is heated.",
+          "upper_floor_emitter": "Radiators respond in minutes, floor heating in hours. Only used for a two-zone house, where it sets the upper floor's heat store and how its heat is delivered. A single-zone house is modelled from the lower floor heating answer alone. A warm floor and no radiators upstairs is floor heating.",
           "lower_floor_emitter": "A heated slab is a large store that gets actively charged, so it makes pre-heating both more valuable and more necessary.",
           "after_save": "Saving writes through immediately; this chooses where the dialog goes next."
         }
@@ -1774,6 +1779,7 @@
           "heat_pump_backup_heater_entity": "Space backup heater",
           "heat_pump_duty_entity": "Duty under way",
           "heat_pump_dhw_booster_entity": "Hot water tank booster",
+          "heater_on_power_meter": "Electric heater on the power meter",
           "heat_pump_capacity_limited_entity": "Capacity limited (night mode)",
           "heat_pump_supply_temp_entity": "Supply (flow) water temperature",
           "heat_pump_return_temp_entity": "Return water temperature",
@@ -1795,6 +1801,7 @@
           "heat_pump_backup_heater_entity": "Optional. On while the pump's own electric backup heater is running in the space heating circuit. Resistive kilowatts on the meter are not the compressor being inefficient, so while this is on the optimizer stops reading the meter as an efficiency measurement. The heat still counts: it is real heat into the house, and the house learners keep running. Useful mainly if your pump publishes no power meter, where there is otherwise no way to notice the element at all.",
           "heat_pump_duty_entity": "Optional. The pump's operating-state sensor, which reports the duty it is serving this minute: heating, hot water (hot_water), defrost or idle (no_request). Leave it empty if your pump has none. With Pump duty control at Control and hot water planned, a hot-water charge the pump started on its own is kept for the shortest hot-water leg instead of being cut by the next heating write, and it ends as soon as this sensor leaves hot water.",
           "heat_pump_dhw_booster_entity": "Optional. On while the electric heater in the hot water tank is running. Treated the same way as the backup heater above, and each time it switches on it is also recorded as a hot water rescue - if those keep recurring, and you have turned on the immersion feedback option, the plan starts heating the tank a little earlier instead of paying resistive prices for the difference.",
+          "heater_on_power_meter": "Is an electric heater without a signal of its own on this meter? The set-up check compares the meter with the highest power you entered only when no such heater can be on it. Leave empty if you do not know.",
           "heat_pump_capacity_limited_entity": "Optional. On while the pump is running at a reduced compressor speed, which most units call night mode or silent mode. What the pump draws and delivers then is not what it would do unconstrained, so the optimizer stops learning efficiency and capacity from those intervals. It keeps using the measured power for cost and heat accounting, because a speed-capped compressor still draws exactly what the meter says.",
           "heat_pump_supply_temp_entity": "Optional. The water temperature the pump is sending out to the heating system. The optimizer reads it and learns how far your system runs from its own weather curve, for example a curve set steeper than the model's. Assigning the sensor also changes the planned hot water efficiency and cost, because the plan then counts on the pump's water being hotter than the tank it charges. On its own the learned offset is recorded only. It changes plans and costs only when \"Price the supply temperature lift\" on the heating system page is on; otherwise the learned efficiency still absorbs the extra work of pushing hotter water. Most useful on a system with no buffer tank, where the pump feeds the radiators or floor loops directly.",
           "heat_pump_return_temp_entity": "Optional. The water temperature coming back to the pump. Note which pipe this is: it is the pump's own return. On a system where the pump feeds the floor loops directly, that is also the floor's return and may be the same sensor you already chose for the floor return temperature. Behind a buffer tank or a mixing valve it is different water entirely, and putting the pump's return into the floor return field will give a wrong estimate of the slab temperature.",
@@ -2590,6 +2597,51 @@
         "slab": "Underfloor heating",
         "none": "No emitter"
       }
+    },
+    "heater_on_power_meter": {
+      "options": {
+        "yes": "Yes",
+        "no": "No"
+      }
+    },
+    "setup_check_rule": {
+      "options": {
+        "same_sensor": "One sensor for two waters",
+        "order": "Warmer and cooler side",
+        "hot_water_answer": "Reaction when hot water starts",
+        "loop_level": "Floor loop temperature",
+        "tank_level": "Hot water temperature",
+        "building": "Heat loss, learned over answered",
+        "power": "Highest power"
+      }
+    },
+    "setup_check_reason": {
+      "options": {
+        "too_few_hours": "too few hours recorded",
+        "too_few_hours_since_change": "too few hours since the last change of a setting or of the thermostat",
+        "too_few_runs": "too few hot water starts recorded",
+        "may_be_one_water": "may be the same water: does this sensor sit before or after a tank or valve?",
+        "two_circuits": "the lower circuit runs beside the valve, so these are two circuits",
+        "no_power_sensor": "needs a power sensor for the heat pump",
+        "no_tank_sensor": "needs a hot water sensor",
+        "cooling_not_known": "not known when the pump cools",
+        "duty_not_known": "not known when the pump makes hot water: choose the Duty under way sensor",
+        "no_floor_loop": "the loop is not answered as floor heating",
+        "unblended_tank_water": "the loop gets tank water that no valve blends, so it may be warm",
+        "not_known_when_asked": "not known when hot water was asked for",
+        "ask_heater": "answer first whether an electric heater is on the power meter",
+        "heater_on_meter": "an electric heater is on the same power meter",
+        "heat_loss_typed": "the heat loss is typed in, not taken from the building answers",
+        "still_learning": "the heat loss is still being learned",
+        "near_the_end": "close to the end of what can be learned, no new question",
+        "any_room": "a room: any room may be the cooler one",
+        "blended_water": "a blend of two waters: any value between them is right",
+        "fire_heated": "heated by a fire, not by the pump",
+        "mains_water": "cold water follows the ground, nothing here tests it",
+        "plant_room_air": "the air around the tank may be warm or as cold as outdoors",
+        "set_point": "a set-point, not a measured temperature",
+        "fire_not_recorded": "a stove: when the fire burns is not recorded"
+      }
     }
   },
   "issues": {
@@ -2733,9 +2785,33 @@
       "title": "A configured grid fee is negative",
       "description": "The grid fee layer contains a rate of {rate} {currency}/kWh (from the {source} input). A transfer fee is a charge, so a negative one is almost always a sign slip — and the plan is pricing every hour it applies to as subsidised, favouring exactly the hours the grid company charges for. Nothing is changed or capped: the plan keeps pricing with exactly the value configured. Correct the value on the \"Transfer fees and contract\" options page (or fix the fee sensor) and this notice clears on the next planning cycle."
     },
-    "floor_return_implausible": {
-      "title": "The floor return sensor reads far warmer than any floor loop",
-      "description": "{entity} reads {reading} °C with the room at {room} °C, more than {bound} K above it. Water returning from a floor loop runs a few kelvin above the room it heats, so this is almost always the heat pump's own return or a buffer-tank sensor configured in the floor return field. The integration estimates how much heat the floor slab holds from that field: a reading this warm made the plan believe the slab was already full, and plan little or no heating while the rooms were below target. Until this clears, the reading is ignored and the slab is estimated by the model, as it is with no sensor. Under the sensor options, pick a sensor in the floor loop itself, after any buffer tank or mixing valve, or leave the field empty; this notice clears on the next cycle once the reading is plausible."
+    "setup_check_same_sensor": {
+      "title": "One sensor is chosen for two different waters",
+      "description": "{sensors}: the same sensor stands in two places that hold different water, or different air, in the system you described. Is one of them the wrong sensor, or is there no tank or valve between them? Nothing has been changed. The Set-up check page in the options shows every finding; this notice goes once the entry is changed or the readings fit."
+    },
+    "setup_check_order": {
+      "title": "Two temperature sensors look swapped",
+      "description": "{sensors}: while the pump heats, the first should be the warmer one, but it has been the cooler one (typical difference {value}). Are the two swapped, or is one of them another sensor? Nothing has been changed. The Set-up check page in the options shows every finding; this notice goes once the entry is changed or the readings fit."
+    },
+    "setup_check_hot_water_answer": {
+      "title": "A sensor does not react to hot water as its place should",
+      "description": "{sensors} typically moves {value} when the pump starts to make hot water. The pump's own sensors and the hot water tank should warm then; a heating loop or buffer tank behind a tank or valve should not. Is it the right sensor, and is there a tank or valve between it and the pump? Nothing has been changed. The Set-up check page in the options shows every finding; this notice goes once the entry is changed or the readings fit."
+    },
+    "setup_check_loop_level": {
+      "title": "A floor loop is warmer than floor heating gets",
+      "description": "{sensors}: the loop's return is typically {value} above the room. Is this loop floor heating? If it feeds radiators, change the lower floor heating answer. If it is floor heating, the sensor may sit in the pump's own water or in a tank. Nothing has been changed. The Set-up check page in the options shows every finding; this notice goes once the entry is changed or the readings fit."
+    },
+    "setup_check_tank_level": {
+      "title": "The hot water sensor reads far under your minimum",
+      "description": "{sensors} is typically {value} from your minimum hot water temperature in the hours you ask for hot water. Is it the sensor in the hot water tank, and is the minimum right? Nothing has been changed. The Set-up check page in the options shows every finding; this notice goes once the entry is changed or the readings fit."
+    },
+    "setup_check_building": {
+      "title": "The house does not lose heat as the building answers say",
+      "description": "The learned heat loss is {value} the one that area, building era, foundation and structure give together, the furthest the program can learn. Are the four answers right? A renovated house belongs in the period whose standard it now meets. Heat from a stove without a sensor, or from many people and appliances, also makes the learned loss look small. Nothing has been changed. The Set-up check page in the options shows every finding; this notice goes once the entry is changed or the readings fit."
+    },
+    "setup_check_power": {
+      "title": "The heat pump draws more than its entered highest power",
+      "description": "{sensors} has shown {value} while the pump ran, more than the highest power you entered. Is the figure the pump's electrical power, and does something else use the same meter? Nothing has been changed. The Set-up check page in the options shows every finding; this notice goes once the entry is changed or the readings fit."
     },
     "lower_floor_modelled": {
       "title": "The downstairs temperature is modelled, not measured",

@@ -307,7 +307,7 @@
           "solar_radiation_entity": "Valgfritt. Solskinn i W/m² målt ved huset ditt. Den forteller optimalisereren hvor mye solvarme huset får akkurat nå, som brukes til nåværende tilstand og til læring. Forventet sol senere på dagen kommer fra Kilde for solinnstråling, ikke fra denne sensoren.",
           "solar_forecast_source": "Hvor solinnstrålingen hentes fra. \"Værentitet\" bruker værintegrasjonen din, som ofte ikke publiserer innstråling i det hele tatt. \"Open-Meteo\" henter en gratis prognose for stedet nedenfor; ingen konto trengs.",
           "solar_location": "Koordinat som brukes til innstrålingsprognosen fra Open-Meteo. Standard er hjemmestedet ditt i Home Assistant. Brukes bare når kilden er Open-Meteo.",
-          "floor_return_temp_entity": "Valgfritt. En sensor i selve gulvkretsen (i en nedre etasje varmet av radiatorer, i radiatorkretsen): vannet som kommer tilbake fra den kretsen, etter eventuell buffertank eller shuntventil. Den måler hvor mye varme den kretsen holder. Ikke bruk varmepumpens egen returføler: på et anlegg med buffertank viser den varmepumpens krets, langt varmere enn den kretsen, og planen ville tro at den allerede er full og ikke planlegge noen oppvarming. En måling mer enn 12 K over rommet ignoreres og gir et reparasjonsvarsel. La feltet stå tomt hvis det ikke finnes sensor i den kretsen.",
+          "floor_return_temp_entity": "Valgfritt. En sensor i selve gulvkretsen (i en nedre etasje varmet av radiatorer, i radiatorkretsen): vannet som kommer tilbake fra den kretsen, etter eventuell buffertank eller shuntventil. Den måler hvor mye varme den kretsen holder. Ikke bruk varmepumpens egen returføler: på et anlegg med buffertank viser den varmepumpens krets, langt varmere enn den kretsen, og planen ville tro at den allerede er full og ikke planlegge noen oppvarming. En måling mer enn 12 K over rommet ignoreres, og oppsettskontrollen spør om den. La feltet stå tomt hvis det ikke finnes sensor i den kretsen.",
           "lower_floor_temp_entity": "Valgfritt, bare for to soner. Et ekte termometer i nedre sone. Uten ett planlegges og tegnes nedre etasje med det hovedromssensoren viser, så en underetasje som er varmere eller kaldere enn oppe blir usynlig.",
           "dhw_temp_entity": "Valgfritt, men anbefalt. Den faktiske tanktemperaturen. Lar også en manuell varmtvannsboost nullstille antilegionella-timeren.",
           "buffer_tank_temp_entity": "Valgfritt. Når den er satt, lærer integrasjonen hvor raskt buffertanken mister varme, i stedet for å stole på det konfigurerte anslaget. Med vedkjel og uten totankmodellen er denne føleren også varmepumpesiden av vedblandingen: uten den gir et bål ingen kreditt i planen, med mindre bufferen er en kombitank med en varmtvannsføler som gir en verdi.",
@@ -357,7 +357,7 @@
             "data_description": {
               "buffer_tank_temp_entity": "Valgfritt. Når den er satt, lærer integrasjonen hvor raskt buffertanken mister varme, i stedet for å stole på det konfigurerte anslaget. Med vedkjel og uten totankmodellen er denne føleren også varmepumpesiden av vedblandingen: uten den gir et bål ingen kreditt i planen, med mindre bufferen er en kombitank med en varmtvannsføler som gir en verdi.",
               "dhw_temp_entity": "Valgfritt, men anbefalt. Den faktiske tanktemperaturen. Lar også en manuell varmtvannsboost nullstille antilegionella-timeren.",
-              "floor_return_temp_entity": "Valgfritt. En sensor i selve gulvkretsen (i en nedre etasje varmet av radiatorer, i radiatorkretsen): vannet som kommer tilbake fra den kretsen, etter eventuell buffertank eller shuntventil. Den måler hvor mye varme den kretsen holder. Ikke bruk varmepumpens egen returføler: på et anlegg med buffertank viser den varmepumpens krets, langt varmere enn den kretsen, og planen ville tro at den allerede er full og ikke planlegge noen oppvarming. En måling mer enn 12 K over rommet ignoreres og gir et reparasjonsvarsel. La feltet stå tomt hvis det ikke finnes sensor i den kretsen.",
+              "floor_return_temp_entity": "Valgfritt. En sensor i selve gulvkretsen (i en nedre etasje varmet av radiatorer, i radiatorkretsen): vannet som kommer tilbake fra den kretsen, etter eventuell buffertank eller shuntventil. Den måler hvor mye varme den kretsen holder. Ikke bruk varmepumpens egen returføler: på et anlegg med buffertank viser den varmepumpens krets, langt varmere enn den kretsen, og planen ville tro at den allerede er full og ikke planlegge noen oppvarming. En måling mer enn 12 K over rommet ignoreres, og oppsettskontrollen spør om den. La feltet stå tomt hvis det ikke finnes sensor i den kretsen.",
               "heat_pump_defrost_entity": "Valgfritt. På mens pumpen snur kretsen for å smelte frost av utedelens batteri. Strømmen som kjøpes under en avriming går til batteriet, ikke til huset. Merk at mange pumper bare leses av hvert par minutter, så korte avrimingene går helt upåaktet hen: dette er en stikkprøve av avrimingsaktiviteten, ikke en stoppeklokke.",
               "heat_pump_fault_entity": "Valgfritt. På mens pumpen melder en feil. Optimalisereren pauser læringen så lenge den er på. Uten en Feiltekst-entitet lagres hver feils start og slutt for Last ned diagnostikk, med kode for en numerisk måling i hex. Med Feilholding på (standard) setter en feil som varer i 10 minutter også styringen på pause til den er borte.",
               "heat_pump_mode_entity": "Valgfritt. Pumpens egen modusvelger - kjøling, oppvarming, varmtvann eller en kombinasjon av to. Bare lesing, med mindre Styring av pumpedrift er satt til Styr eller Ingen kjølekrets er på. En pumpe i en modus med bare kjøling eller bare varmtvann kan ikke varme huset, og en i en modus med bare oppvarming kan ikke lage varmtvann, så uten dette kan planen love varme pumpen for øyeblikket ikke kan levere. Hvis feltet står tomt, antar optimalisereren at pumpen kan alt.",
@@ -381,7 +381,7 @@
       },
       "quick_setup": {
         "title": "Hurtigoppsett",
-        "description": "Fortell optimalisereren hva anlegget ditt er, så ordner den resten. Neste skjermbilde tilbyr å lese entitetene til en varmepumpeenhet: velg enheten og send inn for å se forslag du kan redigere, eller la feltet stå tomt for å hoppe over. Alt som utelates her starter fra en fornuftig standardverdi du kan finjustere senere i Alternativer.",
+        "description": "Fortell optimalisereren hva anlegget ditt er, så ordner den resten. Et svar som en sensor du har valgt allerede gir, er slått på, og lagres først når du sender inn. Alt som utelates her starter fra en fornuftig standardverdi du kan finjustere senere i Alternativer.\n\n**Slått på på grunn av valgene dine**\n{proposed}",
         "data": {
           "two_zone": "Hus med to soner",
           "buffer_tank": "Buffertank",
@@ -399,17 +399,17 @@
         },
         "data_description": {
           "two_zone": "På for et hus med to etasjer som varmes opp hver for seg, av for ett. Med to soner kan optimalisereren balansere nedre etasje med platevarme mot øvre etasje.",
-          "buffer_tank": "En tank mellom varmepumpen og varmekretsene, stor nok til å lagre varme. På registrerer et volum som passer for et lager (500 liter; standardverdien på 35 liter modellerer en liten hydraulisk skillemodul, som ikke kan lagre en natts varme). Optimalisereren planlegger bare rundt den som et lager når en strupende shuntventil også er satt opp, i Alternativer; uten en slik ventil bestemmer dette bare størrelsen på tanken i modellen.",
+          "buffer_tank": "En tank mellom varmepumpen og varmekretsene, stor nok til å lagre varme. På registrerer et volum som passer for et lager (500 liter; standardverdien på 35 liter modellerer en liten hydraulisk skillemodul, som ikke kan lagre en natts varme). Optimalisereren planlegger bare rundt den som et lager når en strupende shuntventil også er satt opp, i Alternativer; uten en slik ventil bestemmer dette bare størrelsen på tanken i modellen. Slå av hvis tanken er liten: under 100 liter lagrer den ingenting.",
           "dhw_tank": "En tank varmepumpen holder full av varmtvann. La den stå på hvis varmepumpen lager varmtvann.",
-          "wood_furnace": "En vedkjel som varmer samme vannkrets. På registrerer kjelen og vedinnstillingene. Optimalisereren planlegger bare rundt varmen fra ilden når en strupende shuntventil også er satt opp, i Alternativer, og den setter bare pumpen på vent mens det brenner når Registrer vedkjel eller annen varmekilde er slått på der.",
+          "wood_furnace": "En vedkjel som varmer samme vannkrets. På registrerer kjelen og vedinnstillingene. Optimalisereren planlegger bare rundt varmen fra ilden når en strupende shuntventil også er satt opp, i Alternativer, og den setter bare pumpen på vent mens det brenner når Registrer vedkjel eller annen varmekilde er slått på der. Det gjelder en kjel du fyrer i selv, på det samme vannet.",
           "wood_buffer_tank": "En ekstra tank som vedkjelen varmer, atskilt fra varmepumpens buffer. Temperaturføler velges nedenfor. Optimalisereren planlegger bare med totankmodellen når en føler er tildelt og en strupende shuntventil også er satt opp, i Alternativer; uten en slik ventil registrerer dette bare tanken.",
           "wood_tank_top_entity": "Sammen med sensoren nederst gir denne varmen som er igjen i vedtanken: gjennomsnittet av de to målingene, regnet bare over buffertankens temperatur pluss 2 °C. Med bare denne sensoren øverst regnes gjennomsnittet som 5 °C under den.",
           "wood_tank_bottom_entity": "Se sensoren øverst. Sensoren øverst alene er nok til anslaget over gjenværende energi, lest forsiktig; sensoren nederst alene gir ikke noe anslag.",
-          "building_structure": "Tunge materialer innenfor isolasjonen lagrer varme, og det er det som lar optimalisereren kjøpe den billig og bruke den senere.",
-          "building_era": "Byggeår sier mye om isolasjonsstandarden, og er et langt bedre utgangspunkt enn én enkelt standardverdi.",
-          "building_foundation": "Et kryperom gir økt varmetap; en oppvarmet kjeller gir både større tapsflate og mer termisk masse.",
-          "heated_area_m2": "Alt skaleres etter dette, så det er tallet det er verdt å komme nærmest mulig riktig på.",
-          "upper_floor_emitter": "Radiatorer reagerer på minutter, gulvvarme på timer. Brukes bare for et hus med to soner, der det bestemmer varmelageret i øvre etasje og hvordan varmen avgis. Et hus med én sone modelleres ut fra svaret om oppvarming i nedre etasje alene.",
+          "building_structure": "Tunge materialer innenfor isolasjonen lagrer varme, og det er det som lar optimalisereren kjøpe den billig og bruke den senere. Bank på en yttervegg: hul lyd betyr tre. På tegningen er det veggsnittet.",
+          "building_era": "Byggeår sier mye om isolasjonsstandarden, og er et langt bedre utgangspunkt enn én enkelt standardverdi. Året står i energiattesten eller skjøtet. Etter full etterisolering velger du perioden med standarden huset nå oppfyller.",
+          "building_foundation": "Et kryperom gir økt varmetap; en oppvarmet kjeller gir både større tapsflate og mer termisk masse. Ventiler lavt i ytterveggene betyr kryperom.",
+          "heated_area_m2": "Alt skaleres etter dette, så det er tallet det er verdt å komme nærmest mulig riktig på. Det er det oppvarmede arealet i energiattesten, med kjelleren hvis den er oppvarmet.",
+          "upper_floor_emitter": "Radiatorer reagerer på minutter, gulvvarme på timer. Brukes bare for et hus med to soner, der det bestemmer varmelageret i øvre etasje og hvordan varmen avgis. Et hus med én sone modelleres ut fra svaret om oppvarming i nedre etasje alene. Varmt gulv og ingen radiatorer oppe er gulvvarme.",
           "lower_floor_emitter": "En oppvarmet plate er et stort lager som lades aktivt, så den gjør forvarming både mer verdifull og mer nødvendig."
         }
       },
@@ -806,6 +806,7 @@
         "description": "Se systemet slik det er satt opp, kjør hurtigoppsett, forhåndsutfyll fra en varmepumpeenhet eller bla gjennom alle innstillinger som tekst.",
         "menu_options": {
           "setup_overview": "Anlegget ditt, slik det er konfigurert",
+          "setup_check": "Oppsettskontroll",
           "quick_setup": "Hurtigoppsett",
           "modbus_prefill": "Forhåndsutfyll fra en varmepumpeenhet",
           "assistant": "AI-oppsettsassistent",
@@ -900,6 +901,10 @@
         "title": "Anlegget ditt, slik det er konfigurert",
         "description": "Hva optimalisereren tror anlegget ditt er, ut fra gjeldende konfigurasjon. En tom plass vises som tom med vilje — det er en sensor dette oppsettet kunne brukt og ikke har.\n\n{setup_summary}"
       },
+      "setup_check": {
+        "title": "Oppsettskontroll",
+        "description": "Hva sensorhistorikken for de siste ti dagene sier om det som er lagt inn. Ingenting endres her. Et spørsmål viser hva som ikke stemmer; sidene det gjelder står nedenfor.\n\n**Spørsmål**\n{question}\n\n**Stemmer**\n{fits}\n\n**Ikke vurdert, og hvorfor**\n{unchecked}"
+      },
       "find_setting": {
         "title": "Finn en innstilling",
         "description": "Skriv et ord fra navnet på en innstilling, eller velg innstillingen i listen. Sidene med treff vises med innstillingene som passer; velg en for å åpne den.",
@@ -976,7 +981,7 @@
             "data_description": {
               "buffer_tank_temp_entity": "Valgfritt. Når den er satt, lærer integrasjonen hvor raskt buffertanken mister varme, i stedet for å stole på det konfigurerte anslaget. Med vedkjel og uten totankmodellen er denne føleren også varmepumpesiden av vedblandingen: uten den gir et bål ingen kreditt i planen, med mindre bufferen er en kombitank med en varmtvannsføler som gir en verdi.",
               "dhw_temp_entity": "Valgfritt, men anbefalt. Den faktiske tanktemperaturen. Lar også en manuell varmtvannsboost nullstille antilegionella-timeren.",
-              "floor_return_temp_entity": "Valgfritt. En sensor i selve gulvkretsen (i en nedre etasje varmet av radiatorer, i radiatorkretsen): vannet som kommer tilbake fra den kretsen, etter eventuell buffertank eller shuntventil. Den måler hvor mye varme den kretsen holder. Ikke bruk varmepumpens egen returføler: på et anlegg med buffertank viser den varmepumpens krets, langt varmere enn den kretsen, og planen ville tro at den allerede er full og ikke planlegge noen oppvarming. En måling mer enn 12 K over rommet ignoreres og gir et reparasjonsvarsel. La feltet stå tomt hvis det ikke finnes sensor i den kretsen.",
+              "floor_return_temp_entity": "Valgfritt. En sensor i selve gulvkretsen (i en nedre etasje varmet av radiatorer, i radiatorkretsen): vannet som kommer tilbake fra den kretsen, etter eventuell buffertank eller shuntventil. Den måler hvor mye varme den kretsen holder. Ikke bruk varmepumpens egen returføler: på et anlegg med buffertank viser den varmepumpens krets, langt varmere enn den kretsen, og planen ville tro at den allerede er full og ikke planlegge noen oppvarming. En måling mer enn 12 K over rommet ignoreres, og oppsettskontrollen spør om den. La feltet stå tomt hvis det ikke finnes sensor i den kretsen.",
               "heat_pump_switch_entity": "Valgfritt. En bryter som brukes til å slå av varmepumpen i dyre timer.",
               "lower_floor_temp_entity": "Valgfritt, bare for to soner. Et ekte termometer i nedre sone. Uten ett planlegges og tegnes nedre etasje med det hovedromssensoren viser, så en underetasje som er varmere eller kaldere enn oppe blir usynlig."
             }
@@ -1618,17 +1623,17 @@
         },
         "data_description": {
           "two_zone": "På for et hus med to etasjer som varmes opp hver for seg, av for ett. Med to soner kan optimalisereren balansere nedre etasje med platevarme mot øvre etasje.",
-          "buffer_tank": "En tank mellom varmepumpen og varmekretsene, stor nok til å lagre varme. På registrerer et volum som passer for et lager (500 liter; standardverdien på 35 liter modellerer en liten hydraulisk skillemodul, som ikke kan lagre en natts varme). Optimalisereren planlegger bare rundt den som et lager når en strupende shuntventil også er satt opp, i Alternativer; uten en slik ventil bestemmer dette bare størrelsen på tanken i modellen.",
+          "buffer_tank": "En tank mellom varmepumpen og varmekretsene, stor nok til å lagre varme. På registrerer et volum som passer for et lager (500 liter; standardverdien på 35 liter modellerer en liten hydraulisk skillemodul, som ikke kan lagre en natts varme). Optimalisereren planlegger bare rundt den som et lager når en strupende shuntventil også er satt opp, i Alternativer; uten en slik ventil bestemmer dette bare størrelsen på tanken i modellen. Slå av hvis tanken er liten: under 100 liter lagrer den ingenting.",
           "dhw_tank": "En tank varmepumpen holder full av varmtvann. La den stå på hvis varmepumpen lager varmtvann.",
-          "wood_furnace": "En vedkjel som varmer samme vannkrets. På registrerer kjelen og vedinnstillingene. Optimalisereren planlegger bare rundt varmen fra ilden når en strupende shuntventil også er satt opp, i Alternativer, og den setter bare pumpen på vent mens det brenner når Registrer vedkjel eller annen varmekilde er slått på der.",
+          "wood_furnace": "En vedkjel som varmer samme vannkrets. På registrerer kjelen og vedinnstillingene. Optimalisereren planlegger bare rundt varmen fra ilden når en strupende shuntventil også er satt opp, i Alternativer, og den setter bare pumpen på vent mens det brenner når Registrer vedkjel eller annen varmekilde er slått på der. Det gjelder en kjel du fyrer i selv, på det samme vannet.",
           "wood_buffer_tank": "En ekstra tank som vedkjelen varmer, atskilt fra varmepumpens buffer. Temperaturføler velges nedenfor. Optimalisereren planlegger bare med totankmodellen når en føler er tildelt og en strupende shuntventil også er satt opp, i Alternativer; uten en slik ventil registrerer dette bare tanken.",
           "wood_tank_top_entity": "Sammen med sensoren nederst gir denne varmen som er igjen i vedtanken: gjennomsnittet av de to målingene, regnet bare over buffertankens temperatur pluss 2 °C. Med bare denne sensoren øverst regnes gjennomsnittet som 5 °C under den.",
           "wood_tank_bottom_entity": "Se sensoren øverst. Sensoren øverst alene er nok til anslaget over gjenværende energi, lest forsiktig; sensoren nederst alene gir ikke noe anslag.",
-          "building_structure": "Tunge materialer innenfor isolasjonen lagrer varme, og det er det som lar optimalisereren kjøpe den billig og bruke den senere.",
-          "building_era": "Byggeår sier mye om isolasjonsstandarden, og er et langt bedre utgangspunkt enn én enkelt standardverdi.",
-          "building_foundation": "Et kryperom gir økt varmetap; en oppvarmet kjeller gir både større tapsflate og mer termisk masse.",
-          "heated_area_m2": "Alt skaleres etter dette, så det er tallet det er verdt å komme nærmest mulig riktig på.",
-          "upper_floor_emitter": "Radiatorer reagerer på minutter, gulvvarme på timer. Brukes bare for et hus med to soner, der det bestemmer varmelageret i øvre etasje og hvordan varmen avgis. Et hus med én sone modelleres ut fra svaret om oppvarming i nedre etasje alene.",
+          "building_structure": "Tunge materialer innenfor isolasjonen lagrer varme, og det er det som lar optimalisereren kjøpe den billig og bruke den senere. Bank på en yttervegg: hul lyd betyr tre. På tegningen er det veggsnittet.",
+          "building_era": "Byggeår sier mye om isolasjonsstandarden, og er et langt bedre utgangspunkt enn én enkelt standardverdi. Året står i energiattesten eller skjøtet. Etter full etterisolering velger du perioden med standarden huset nå oppfyller.",
+          "building_foundation": "Et kryperom gir økt varmetap; en oppvarmet kjeller gir både større tapsflate og mer termisk masse. Ventiler lavt i ytterveggene betyr kryperom.",
+          "heated_area_m2": "Alt skaleres etter dette, så det er tallet det er verdt å komme nærmest mulig riktig på. Det er det oppvarmede arealet i energiattesten, med kjelleren hvis den er oppvarmet.",
+          "upper_floor_emitter": "Radiatorer reagerer på minutter, gulvvarme på timer. Brukes bare for et hus med to soner, der det bestemmer varmelageret i øvre etasje og hvordan varmen avgis. Et hus med én sone modelleres ut fra svaret om oppvarming i nedre etasje alene. Varmt gulv og ingen radiatorer oppe er gulvvarme.",
           "lower_floor_emitter": "En oppvarmet plate er et stort lager som lades aktivt, så den gjør forvarming både mer verdifull og mer nødvendig.",
           "after_save": "Lagring skrives umiddelbart; dette velger hvor dialogen går videre."
         }
@@ -1774,6 +1779,7 @@
           "heat_pump_backup_heater_entity": "Tilleggsvarme for rom",
           "heat_pump_duty_entity": "Pågående drift",
           "heat_pump_dhw_booster_entity": "Booster for varmtvannsbereder",
+          "heater_on_power_meter": "Elkolbe på effektmåleren",
           "heat_pump_capacity_limited_entity": "Kapasitetsbegrenset (nattmodus)",
           "heat_pump_supply_temp_entity": "Turvanntemperatur",
           "heat_pump_return_temp_entity": "Returtemperatur",
@@ -1795,6 +1801,7 @@
           "heat_pump_backup_heater_entity": "Valgfritt. På mens pumpens egen elektriske tilleggsvarme går i romoppvarmingskretsen. Resistive kilowatt på måleren er ikke at kompressoren er ineffektiv, så mens denne er på slutter optimalisereren å lese måleren som en effektivitetsmåling. Varmen teller fortsatt: den er ekte varme inn i huset, og husets lærere fortsetter å kjøre. Nyttig hovedsakelig hvis pumpen din ikke publiserer noen effektmåler, der det ellers ikke er noen måte å merke elementet på i det hele tatt.",
           "heat_pump_duty_entity": "Valgfritt. Pumpens driftstilstandssensor, som viser hvilken oppgave den utfører akkurat nå: oppvarming, varmtvann (hot_water), avriming eller hvile (no_request). La den stå tom hvis pumpen din ikke har en. Med Styring av pumpedrift satt til Styr og varmtvann planlagt får en varmtvannslading som pumpen selv startet fortsette den korteste varmtvannsperioden i stedet for å bli avbrutt av neste skriving for oppvarming, og den avsluttes så snart denne sensoren forlater varmtvann.",
           "heat_pump_dhw_booster_entity": "Valgfritt. På mens den elektriske varmeren i varmtvannsberederen går. Behandles på samme måte som tilleggsvarmen ovenfor, og hver gang den slår seg på registreres den også som en varmtvannsredning - hvis de fortsetter å gjenta seg, og du har slått på alternativet for elkolbe-tilbakekobling, begynner planen å varme tanken litt tidligere i stedet for å betale resistive priser for differansen.",
+          "heater_on_power_meter": "Er det en elkolbe uten eget signal på denne måleren? Oppsettskontrollen sammenligner måleren med den høyeste effekten du har oppgitt bare når ingen slik elkolbe kan være på den. La feltet stå tomt hvis du ikke vet.",
           "heat_pump_capacity_limited_entity": "Valgfritt. På mens pumpen går med redusert kompressorhastighet, som de fleste enheter kaller nattmodus eller stille modus. Det pumpen trekker og leverer da er ikke det den ville gjort uten begrensning, så optimalisereren slutter å lære effektivitet og kapasitet fra de intervallene. Den fortsetter å bruke den målte effekten til kostnads- og varmeregnskap, fordi en kompressor med begrenset hastighet fortsatt trekker akkurat det måleren sier.",
           "heat_pump_supply_temp_entity": "Valgfritt. Vanntemperaturen pumpen sender ut til varmesystemet. Optimalisereren leser den og lærer hvor langt systemet ditt avviker fra sin egen værkurve, for eksempel en kurve satt brattere enn modellens. Å tilordne sensoren endrer også den planlagte effektiviteten og kostnaden for varmtvann, fordi planen da regner med at pumpens vann er varmere enn tanken det varmer. Alene registreres det lærte avviket bare. Det endrer planer og kostnader bare når \"Prissett løftet i turtemperatur (ingen shuntventil)\" på siden for varmesystemet er på; ellers absorberer den lærte effektiviteten fortsatt det ekstra arbeidet med å presse varmere vann. Mest nyttig på et system uten buffertank, der pumpen mater radiatorene eller gulvslyngene direkte.",
           "heat_pump_return_temp_entity": "Valgfritt. Vanntemperaturen som kommer tilbake til pumpen. Merk hvilket rør dette er: det er pumpens egen retur. På et system der pumpen mater gulvslyngene direkte er det også gulvets retur og kan være samme sensor du allerede valgte for returtemperatur for gulvvarme. Bak en buffertank eller en shuntventil er det helt annet vann, og å sette pumpens retur i feltet for gulvretur gir et feil estimat av platetemperaturen.",
@@ -2590,6 +2597,51 @@
         "slab": "Gulvvarme",
         "none": "Ingen varmeavgiver"
       }
+    },
+    "heater_on_power_meter": {
+      "options": {
+        "yes": "Ja",
+        "no": "Nei"
+      }
+    },
+    "setup_check_rule": {
+      "options": {
+        "same_sensor": "Én sensor for to vann",
+        "order": "Varmere og kaldere side",
+        "hot_water_answer": "Reaksjon når varmtvann starter",
+        "loop_level": "Gulvsløyfens temperatur",
+        "tank_level": "Varmtvannets temperatur",
+        "building": "Varmetap, lært mot besvart",
+        "power": "Høyeste effekt"
+      }
+    },
+    "setup_check_reason": {
+      "options": {
+        "too_few_hours": "for få timer registrert",
+        "too_few_hours_since_change": "for få timer siden en innstilling eller termostaten sist ble endret",
+        "too_few_runs": "for få varmtvannsstarter registrert",
+        "may_be_one_water": "kan være det samme vannet: sitter sensoren før eller etter en tank eller ventil?",
+        "two_circuits": "den nedre kretsen går utenom ventilen, så dette er to kretser",
+        "no_power_sensor": "krever en effektsensor for varmepumpen",
+        "no_tank_sensor": "krever en varmtvannssensor",
+        "cooling_not_known": "ukjent når pumpen kjøler",
+        "duty_not_known": "ukjent når pumpen lager varmtvann: velg sensoren for pågående oppgave",
+        "no_floor_loop": "sløyfen er ikke oppgitt som gulvvarme",
+        "unblended_tank_water": "sløyfen får tankvann som ingen ventil blander, så den kan være varm",
+        "not_known_when_asked": "ukjent når det ble bedt om varmtvann",
+        "ask_heater": "svar først på om en elkolbe er på effektmåleren",
+        "heater_on_meter": "en elkolbe er på den samme effektmåleren",
+        "heat_loss_typed": "varmetapet er skrevet inn, ikke tatt fra svarene om huset",
+        "still_learning": "varmetapet læres fortsatt",
+        "near_the_end": "nær grensen for hva som kan læres, ikke noe nytt spørsmål",
+        "any_room": "et rom: hvilket som helst rom kan være kjøligst",
+        "blended_water": "en blanding av to vann: alle verdier mellom er riktige",
+        "fire_heated": "varmes av ved, ikke av pumpen",
+        "mains_water": "kaldtvannet følger bakken, ingenting her prøver det",
+        "plant_room_air": "luften rundt tanken kan være varm eller like kald som ute",
+        "set_point": "et settpunkt, ikke en målt temperatur",
+        "fire_not_recorded": "en ovn: når det brenner, registreres ikke"
+      }
     }
   },
   "issues": {
@@ -2733,9 +2785,33 @@
       "title": "En konfigurert nettavgift er negativ",
       "description": "Nettavgiftslaget inneholder en sats på {rate} {currency}/kWh (fra inndata {source}). En overføringsavgift er en kostnad, så en negativ er nesten alltid en fortegnsfeil — og planen priser hver time den gjelder for som subsidiert, noe som favoriserer akkurat timene nettselskapet tar betalt for. Ingenting endres eller begrenses: planen fortsetter å prise med akkurat verdien som er konfigurert. Rett verdien på alternativsiden \"Overføringsavgifter og avtale\" (eller fiks avgiftssensoren), så fjernes dette varselet ved neste planleggingssyklus."
     },
-    "floor_return_implausible": {
-      "title": "Gulvreturføleren viser langt varmere enn noen gulvkrets",
-      "description": "{entity} viser {reading} °C mens rommet er på {room} °C, mer enn {bound} K over det. Vann som kommer tilbake fra en gulvkrets ligger noen få kelvin over rommet det varmer, så dette er nesten alltid varmepumpens egen retur eller en buffertanksensor konfigurert i feltet for gulvretur. Integrasjonen anslår hvor mye varme gulvplaten holder ut fra det feltet: en så varm avlesning fikk planen til å tro at platen allerede var full, og planlegge lite eller ingen oppvarming mens rommene var under målet. Frem til dette er løst ignoreres avlesningen, og platen anslås av modellen, slik det gjøres uten sensor. Under sensoralternativene, velg en sensor i selve gulvkretsen, etter eventuell buffertank eller shuntventil, eller la feltet stå tomt; dette varselet fjernes ved neste syklus når avlesningen er plausibel."
+    "setup_check_same_sensor": {
+      "title": "Én sensor er valgt for to ulike vann",
+      "description": "{sensors}: den samme sensoren står to steder som har ulikt vann, eller ulik luft, i anlegget du har beskrevet. Er en av dem feil sensor, eller er det ingen tank eller ventil imellom? Ingenting er endret. Siden Oppsettskontroll i Alternativer viser alle funn; varselet forsvinner når innstillingen endres eller målingene stemmer."
+    },
+    "setup_check_order": {
+      "title": "To temperatursensorer ser ut til å være byttet om",
+      "description": "{sensors}: når pumpen varmer, skal den første være den varmeste, men den har vært den kaldeste (typisk forskjell {value}). Er de byttet om, eller er en av dem en annen sensor? Ingenting er endret. Siden Oppsettskontroll i Alternativer viser alle funn; varselet forsvinner når innstillingen endres eller målingene stemmer."
+    },
+    "setup_check_hot_water_answer": {
+      "title": "En sensor reagerer ikke på varmtvann slik plassen tilsier",
+      "description": "{sensors} endrer seg typisk {value} når pumpen begynner å lage varmtvann. Pumpens egne sensorer og varmtvannsberederen skal da bli varmere; en varmesløyfe eller buffertank bak en tank eller ventil skal ikke det. Er det riktig sensor, og er det en tank eller ventil mellom den og pumpen? Ingenting er endret. Siden Oppsettskontroll i Alternativer viser alle funn; varselet forsvinner når innstillingen endres eller målingene stemmer."
+    },
+    "setup_check_loop_level": {
+      "title": "En gulvsløyfe er varmere enn gulvvarme blir",
+      "description": "{sensors}: returen fra sløyfen er typisk {value} over rommet. Er sløyfen gulvvarme? Går den til radiatorer, endre svaret om oppvarming i nedre etasje. Er den gulvvarme, kan sensoren sitte i pumpens eget vann eller i en tank. Ingenting er endret. Siden Oppsettskontroll i Alternativer viser alle funn; varselet forsvinner når innstillingen endres eller målingene stemmer."
+    },
+    "setup_check_tank_level": {
+      "title": "Varmtvannssensoren viser langt under minimumet ditt",
+      "description": "{sensors} ligger typisk {value} fra den laveste varmtvannstemperaturen din i timene du vil ha varmtvann. Er det sensoren i varmtvannsberederen, og er minimumet riktig? Ingenting er endret. Siden Oppsettskontroll i Alternativer viser alle funn; varselet forsvinner når innstillingen endres eller målingene stemmer."
+    },
+    "setup_check_building": {
+      "title": "Huset taper ikke varme slik svarene om huset sier",
+      "description": "Det lærte varmetapet er {value} det som areal, byggeår, fundament og konstruksjon gir til sammen, så langt programmet kan lære. Er de fire svarene riktige? Et renovert hus hører til perioden med standarden det nå oppfyller. Varme fra en ovn uten sensor, eller fra mange mennesker og apparater, får også det lærte tapet til å se lite ut. Ingenting er endret. Siden Oppsettskontroll i Alternativer viser alle funn; varselet forsvinner når innstillingen endres eller målingene stemmer."
+    },
+    "setup_check_power": {
+      "title": "Varmepumpen trekker mer enn den oppgitte høyeste effekten",
+      "description": "{sensors} har vist {value} mens pumpen gikk, mer enn den høyeste effekten du har oppgitt. Er tallet pumpens elektriske effekt, og bruker noe annet den samme måleren? Ingenting er endret. Siden Oppsettskontroll i Alternativer viser alle funn; varselet forsvinner når innstillingen endres eller målingene stemmer."
     },
     "lower_floor_modelled": {
       "title": "Temperaturen i underetasjen er modellert, ikke målt",
