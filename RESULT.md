@@ -7,7 +7,8 @@ tree=fa1d3ea98d93eb2ece93ee824d1b7f0aff71d8dc
 
 selftest-record rc=1 (8441 s, logs/000.log)
 selftest-grows rc=1 (0 s, logs/001.log)
-selftest-static: NOT RUN
+selftest-static rc=0 (0 s, logs/002.log)
+instrument self-tests rc=1 (3 of 3 steps)
 
     FAIL     0.0s prepr
     push:* caller defaults to PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1
