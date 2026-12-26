@@ -5,3 +5,4 @@
 1798278758 CKPT batch G stable run launched detached (driver /root/driver-batchg.sh) snapshot 5721d2f1aafb
 1798278765 HB waits for done-batchg
 1798278908 CKPT first run failed on missing scipy/threadpoolctl in test venv (my pre-built venv skipped the manifest install); installed them, re-running driver snapshot 69baa92a53c4
+1798278919 HB waits for done-batchg
