@@ -1,2 +1,3 @@
 1798266752 INIT r12-ciproxy-job-special-days-120-p10
 1798266762 HB alive
+1798266765 CKPT claimed job, comms init done; starting unshallow fetch and probe refs snapshot 0ee3af2f5eb8
