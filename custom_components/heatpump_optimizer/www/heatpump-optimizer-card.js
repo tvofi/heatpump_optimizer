@@ -19478,8 +19478,10 @@ function processGeometry(plant, net) {
     } else if (a.col !== undefined) {
       jx[j.id] = gutterX(a.col, a.order || 0);
     } else {
-      const touch = net.segments.filter((s) => s.from === j.id || s.to === j.id);
-      const ref = touch.map((s) => (s.from === j.id ? s.to : s.from)).find((r) => portX(r) != null);
+      // A port on a top or bottom face can only be met upright, so the tee stands over it; else off the first port.
+      const refs = net.segments.filter((s) => s.from === j.id || s.to === j.id)
+        .map((s) => (s.from === j.id ? s.to : s.from)).filter((r) => portX(r) != null);
+      const ref = refs.find((r) => !isSideFace(portCoord(r))) || refs[0];
       jx[j.id] = ref ? clearX(portCoord(ref)) : leadX;
     }
   }
@@ -20398,7 +20400,8 @@ function plumbingAnswers(plant) {
   return out;
 }
 
-/** The plant with the unsaved answers drawn in; the coordinator publishes the pipes of the pump inlet not answered. */
+/** The plant with the unsaved answers drawn in; the coordinator publishes the pipes of the pump inlet not answered. An
+ * older one publishes none, so the saved pipes stay drawn. */
 function plumbingDrawn(plant, draft) {
   if (!Object.keys(draft).length) return plant;
   const coupling = tankCoupling(plant);
@@ -20408,7 +20411,7 @@ function plumbingDrawn(plant, draft) {
     templates.coupling = { ...coupling, tanks: draft.tank_coupling || coupling.tanks };
     if (draft.tank_coupling) templates.coupling.typical = false;
     if (draft.pump_inlet) templates.coupling.inlet = draft.pump_inlet;
-    if (draft.pump_inlet && draft.pump_inlet !== plumbingAnswers(plant).pump_inlet.value) piped = plant.other_inlet;
+    if (draft.pump_inlet && draft.pump_inlet !== plumbingAnswers(plant).pump_inlet.value) piped = plant.other_inlet || plant;
   }
   const parts = plant.parts.map((p) => (p.kind === "dhw_tank" && p.exchanger && draft.dhw_exchanger
     ? { ...p, exchanger: draft.dhw_exchanger, typical: false } : p));
