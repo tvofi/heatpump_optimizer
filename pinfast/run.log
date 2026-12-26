@@ -75,3 +75,7 @@
 04:19:27 harmless comment under tests/features_model.py: LIVES 141s
 04:31:35 unchanged tests/boost_drift_replay.py: rc=0 failed=0 254s
 04:32:56 unchanged tests/features_plan.py: rc=0 failed=0 809s
+04:34:13 harmless comment under tests/features_plan.py: LIVES 809s
+04:35:45 harmless comment under tests/boost_drift_replay.py: LIVES 250s
+04:35:45 1 site(s) not killed by the first drivers; the rest of the table's drivers follow
+04:35:53 ended: --minutes 40 are over; each open site lists the drivers not run

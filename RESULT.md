@@ -7,7 +7,7 @@ state=partial
 written=10
 survivors=0
 
-12 site(s): 11 killed, 1 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 40 min on 4 workers.
+12 site(s): 11 killed, 1 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 42 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/coordinator.py:8738 GUARD_OFF -- killed by tests/features.py: a hot-water dwell under a space plan folds no running-draw sample; an all-space dwell and an unobserved interval fold one each (nulls)
 pinned   custom_components/heatpump_optimizer/coordinator.py:8799 GUARD_OFF -- killed by tests/features_inputs.py: the settled interval of a pump that rests at every read holds the cycle's mean draw, not the one reading; the settled interval of a pump tha
@@ -22,5 +22,5 @@ pinned   custom_components/heatpump_optimizer/sysid.py:1955 RETURN_DEL -- killed
 pinned   custom_components/heatpump_optimizer/sysid.py:2726 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 OPEN custom_components/heatpump_optimizer/sysid.py:1430 CLAMP_DROP -- table's own verdict: killed by tests/features_actuation.py; crash: {'tests/features_actuation.py': 'ValueError AT THE MUTATED LINE, to be read: ValueError: year must be in 1..9999, not -3166904'}; time limit: none; cannot judge: ['tests/entities.py']; not run: 23 
 
-still running: null tests/features_plan.py for 13 min; null tests/boost_drift_replay.py for 2 min
+ENDED: --minutes 40 are over; each open site lists the drivers not run
 VERDICT: INCOMPLETE
