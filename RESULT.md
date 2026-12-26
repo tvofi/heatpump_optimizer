@@ -85,7 +85,7 @@ self-test gantt-and-verdict-audit rc=0 (24 s, logs/076.log)
 self-test survivor-list rc=0 (0 s, logs/077.log)
 self-test mutant-router rc=0 (0 s, logs/078.log)
 self-test ci-probe-instrument rc=0 (2 s, logs/079.log)
-self-test ci-predictor: NOT RUN to its end yet: running for 3 min, last line: no output yet
+self-test ci-predictor rc=0 (202 s, logs/080.log)
 self-test prepr: NOT RUN
 self-test open-pr: NOT RUN
 self-test pr-args: NOT RUN
