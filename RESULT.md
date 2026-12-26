@@ -8,8 +8,8 @@ tree=19d29c373cf002c72ab5a6ea465e54eb511ed947
 class_ratchet rc=0 (79 s, logs/000.log)
 structure rc=0 (99 s, logs/001.log)
 arch_score_head rc=0 (110 s, logs/002.log)
-assistant: NOT RUN
-backtest: NOT RUN
+assistant rc=0 (3 s, logs/003.log)
+backtest rc=0 (81 s, logs/004.log)
 block_duty: NOT RUN
 boost_drift_replay: NOT RUN
 boost_duration: NOT RUN
