@@ -46,3 +46,9 @@ OK      61.1s push-names-the-host
 OK       0.6s sweep-template
 OK      13.7s orchestrator-tick
 OK      56.3s selftest-wiring
+OK      43.7s review-strength-enumerator
+OK      12.2s critical-path-and-flow
+OK       1.4s d11lib
+OK       6.7s dora-keys
+OK       8.4s governance-cost
+OK      83.7s body-patch
