@@ -328,11 +328,11 @@ gantt
 | R12-SIMPLIFY-P06 | CORE | 2 | handoff | - | opus/opus | - | R12-SIMPLIFY-P06 (plan/r12 revision 18). |  |
 | R12-SIMPLIFY-P09 | CORE | 5 | not-started | - | sonnet/opus | - | R12-SIMPLIFY-P09 (plan/r12 revision 18). |  |
 | R12-SIMPLIFY-P09-SHORTFALL | CORE | 5 | not-started | - | opus/opus | - | R12-SIMPLIFY-P09-SHORTFALL (plan/r12 revision 18). |  |
-| R12-SIMPLIFY-P17 | CORE | 3 | in-progress | - | opus/opus | yes: tvofi's word on pictures before and after | R12-SIMPLIFY-P17 (plan/r12 revision 18). |  |
+| R12-SIMPLIFY-P17 | CORE | 3 | in-review | - | opus/opus | yes: tvofi's word on pictures before and after | R12-SIMPLIFY-P17 (plan/r12 revision 18). |  |
 | R12-ONE-ENGINE-CPU | CORE | 7 | not-started | - | opus/opus | - | R12-ONE-ENGINE-CPU (plan/r12 revision 18). |  |
 | R12-OWNER-ARCHSCORE-RECALIBRATION | IN | 1 | done | - | opus/opus | - | R12-OWNER-ARCHSCORE-RECALIBRATION (plan/r12 revision 21). |  |
 | R12-SEAM-actuation-feedback-P2 | CORE | 4 | not-started | #4402, #4403, #4747 | claude-fable-5-2/claude-fable-5-2 | - | R12-SEAM-actuation-feedback-P2 (plan/r12 revision 18). |  |
-| R12-MOVE-M7-STORE-SCHEMA | CORE | 2 | in-review | - | sonnet/opus | - | R12-MOVE-M7-STORE-SCHEMA (plan/r12 revision 18). |  |
+| R12-MOVE-M7-STORE-SCHEMA | CORE | 2 | in-progress | - | sonnet/opus | - | R12-MOVE-M7-STORE-SCHEMA (plan/r12 revision 18). |  |
 | R12-OWNER-EMITTER-P3 | CORE | 5 | not-started | - | opus/opus | - | R12-OWNER-EMITTER-P3 (plan/r12 revision 18). |  |
 | R12-ONE-ENGINE | CORE | 8 | not-started | - | opus/opus | - | R12-ONE-ENGINE (plan/r12 revision 18). |  |
 | R12-OWNER-STATELESS-DOCS-P2-MOVES | IN | 1 | in-progress | - | sonnet/opus | - | Part 2 of the approved cut of R12-OWNER-STATELESS-DOCS (coordinator, 26 December): move closed carry files, the finished roster file and built design folders... |  |

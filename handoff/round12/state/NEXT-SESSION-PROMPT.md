@@ -60,7 +60,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R12-SIMPLIFY-P05 (stage handoff): no branch pushed yet, so nothing to fetch
 - R12-SIMPLIFY-P06 (stage handoff, branch `handoff/r12-simplify-p06`): `git fetch origin handoff/r12-simplify-p06 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SIMPLIFY-P17 (stage in-progress): no branch pushed yet, so nothing to fetch
-- R12-MOVE-M7-STORE-SCHEMA (stage in-review): no branch pushed yet, so nothing to fetch
+- R12-MOVE-M7-STORE-SCHEMA (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-OWNER-STATELESS-DOCS-P2-MOVES (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-ONE-ENGINE-P1 (stage in-review): no branch pushed yet, so nothing to fetch
 - R12-OWNER-BUG-CAUSE (stage in-progress): no branch pushed yet, so nothing to fetch
