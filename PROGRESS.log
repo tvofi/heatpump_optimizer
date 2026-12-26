@@ -96,3 +96,4 @@
 1798280535 HB waits for done-m2
 1798280723 HB waits for done-m3
 1798280763 HB alive
+1798280959 CKPT 32 draws show rounding hurts cold groups beside hot water (30/32 poorer basin, base 11/32); testing the move chosen by hot-water coupling snapshot 02bb0628f809
