@@ -42,8 +42,8 @@ dev/
     dimensions/        one brief per audit dimension
     decisions/         the ADRs: identity, merge boundary, verdicts, process
     config/            policy_budgets.json, policy_known_bad.json, corpus exclusions
-  programme/           plan of record, living state, and delivery record
-    plan-2026-09-open-issues.md   the plan of record
+  programme/           living state, delivery record and the September worklist
+    plan-2026-09-open-issues.md   the September 2026 worklist, frozen; scripts read its path
     HANDOVER.md                   the one living handover (state, not policy)
     delivery/                     one row per pull request: <N>.md
     carries/                      forward-carry files: carry-<N>.json

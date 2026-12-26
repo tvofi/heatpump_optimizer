@@ -15,7 +15,7 @@ Obsolete records, kept because something still cites them. Each line says what t
 - `rosters/wave-d11-groups.json` — the D11 governance wave. Every group is `resume.stage: done`.
 - `rosters/wave-r8-groups.json` — round 8. Every group is `resume.stage: done`.
 - `rosters/wave-ux-groups.json` — the UX wave. Every group is `resume.stage: done`.
-`wave-3l-groups.json` stays under `.claude/workflows/`: one group is `blocked`, and `done` in that roster means merged.
+- `rosters/wave-3l-groups.json` — wave 3L. Its issues are closed; one group, for #457, still reads `blocked` and was never delivered.
 ## Carries
 A carry whose destination issue is closed. Nothing dispatches it.
 - `carries/carry-681.json` — destination #681 is closed.
@@ -37,6 +37,7 @@ A carry whose destination issue is closed. Nothing dispatches it.
 - `carries/carry-1463.json` — destination #1463 is closed.
 - `carries/carry-1617.json` — destination #1617 is closed.
 - `carries/carry-1644.json` — destination #1644 is closed.
+- `carries/carry-1645.json` — both items built (16e8fef927).
 - `carries/carry-1646.json` — destination #1646 is closed.
 - `carries/carry-1647.json` — destination #1647 is closed.
 - `carries/carry-1648.json` — destination #1648 is closed.
@@ -55,6 +56,12 @@ A carry whose destination issue is closed. Nothing dispatches it.
 - `carries/carry-1757.json` — destination #1757 is closed.
 - `carries/carry-1776.json` — destination #1776 is closed.
 - `carries/carry-1791.json` — destination #1791 is closed.
+- `carries/carry-1921.json` — both items built (#2015).
+- `carries/carry-4239.json` — built (#4251).
+## Designs
+Both designs were built in full.
+- `design/2026-09-05-away-plan-toggle/` — the plan-page away toggle and return time.
+- `design/2026-09-05-monthly-savings-history/` — the monthly savings history card page.
 ## Handoff
 - `handoff/r9-f2-solver-4/` — transport for the solver fix that merged. Nothing live reads it.
 - `handoff/r9-f2-solver-5/` — the same, for the following solver fix.
