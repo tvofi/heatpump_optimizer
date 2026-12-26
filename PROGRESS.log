@@ -6,3 +6,4 @@
 1798260910 CKPT rewriting rules: per-pair water, strict mode words, schedule hours snapshot 37e1a27075cc
 1798260990 CKPT old 37 rows hold; running the axes snapshot 74755235e0ee
 1798261159 CKPT assistant fully removed in the spike, form proposals driven, axes running snapshot c90eb1d0c63e
+1798261170 HB waits for done-axes
