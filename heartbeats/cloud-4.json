@@ -1,15 +1,14 @@
 {
   "worker": "cloud-4",
-  "updated_at": "2026-12-26T16:32:37Z",
+  "updated_at": "2026-12-26T16:38:39Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
     "fix-r12-owner-circulation-planning-r2",
-    "review-r12-batch-tools-2-cdaeb417",
-    "review-r12-text-dev-docs-a98364af"
+    "review-r12-batch-tools-2-cdaeb417"
   ],
-  "load_avg": "3.30",
-  "mem_free_mb": 14245,
-  "note": "full (3/3 active)"
+  "load_avg": "4.75",
+  "mem_free_mb": 14506,
+  "note": "completed review-r12-text-dev-docs-a98364af (blocked); 2/3 active"
 }
