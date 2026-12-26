@@ -1,0 +1,1 @@
+ack 1 1798250813 NOTE Slots are the bottleneck. If all that keeps your session is waiting for a long test of your own with more than 30 minutes left and your state is pushed: put the test, exact sha and commands, in a PROGRESS line as a haiku job request and end. If you are still changing code, carry on.
