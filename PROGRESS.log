@@ -1,3 +1,4 @@
 1798278738 INIT r12-ciproxy-batch-tools-selftests-72367521
 1798278748 HB alive
 1798278749 CKPT plan and only.py written; order checked snapshot bc4df330285f
+1798278762 CKPT only.py run started detached snapshot c568b33aebea
