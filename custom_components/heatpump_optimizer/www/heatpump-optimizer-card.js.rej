@@ -1,0 +1,9 @@
+diff a/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js b/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js	(rejected hunks)
+@@ -18993,7 +18988,6 @@ function processInsertManifolds(plant, parts, junctions, segs, add) {
+   const isTwoTank = (plant.templates || {}).coupling != null;
+   const mv = parts.get("mixing_valve");
+   const isVuds = !isTwoTank && mv && hasSeg(segs, "j_buf_top", "lower_zone.in");
+-  const isShunt = !isTwoTank && mv && hasSeg(segs, "j_buf_top", "slab_shunt.a");
+   const combi = segs.some((s) => s.to === "dhw_tank.coil_in" && s.from.startsWith("j_buf_"));
+   const degOf = (id) => segs.filter((s) => s.from === id || s.to === id).length;
+ 
