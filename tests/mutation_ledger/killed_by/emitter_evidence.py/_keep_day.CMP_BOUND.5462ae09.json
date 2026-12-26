@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitter_evidence.py:_keep_day CMP_BOUND 5462ae09",
+  "killed_by": "tests/features_model.py",
+  "old": "    rows[:] = [kept for kept in rows if kept[0] > row[0] - DAY_H] + [row]",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`rows[:] = [kept for kept in rows if kept[0] >= row[0] - DAY_H] + [row]`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -9179,14 +9179,14 @@ class _LearnPersist:
     _async_save_thermal_learning = Coord._async_save_thermal_learning
     _load_scalar_learners = Coord._load_scalar_learners
     _async_load_thermal_learning = Coord._async_load_thermal_learning
-    # The save path serialises through the same producer the snapshots
-    # use (T4a); a stub with its own dict would test a second format.
+    # The snapshots' own producer (T4a): a stub's dict would test a second format.
     _thermal_learning_payload = Coord._thermal_learning_payload
     _load_t4b_learners = Coord._load_t4b_learners
     _apply_cop_scale = Coord._apply_cop_scale
     _heat_loss_anchors = Coord._heat_loss_anchors
     _void_heat_loss_learners = Coord._void_heat_loss_learners
     _apply_learner_payloads = Coord._apply_learner_payloads
+    _clear_additive_learners = Coord._clear_additive_learners
     _refresh_model_corrections = lambda self: None  # no live sensors here; features_model.py pins the publish
 
     def __init__(self, store) -> None:
@@ -10345,7 +10345,7 @@ runtime_only = {
     "dhw_legionella_price_ceiling",  # from the price prior, set per solve
     "dhw_ready_margin_c",       # #11 feedback, set per solve from events
     "solar_aperture_scale",     # #36 learned, set per solve when gated on
-    "flow_curve_bias", "charge_offset_space_k", "charge_offset_dhw_k",  # learned by flow_lift
+    "flow_curve_bias", "charge_offset_space_k", "charge_offset_dhw_k", "emitter_evidence",  # learned by flow_lift and emitter_evidence
     "internal_gains_profile",   # #53 learned per-hour, set per solve
     "cop_scale",                # learned from measured power
     "cop_reference_temp",       # a property of the COP curve, not the house
@@ -10364,7 +10364,7 @@ runtime_only = {
 # Fields that *are* configurable but cannot be probed by substituting a
 # sentinel, because the mapping validates them. They get an explicit check
 # below instead of being quietly exempted.
-validated_enums = {"mixing_valve_mode", "topology_layout_override", "cop_map", "tank_coupling", "pump_inlet", "zone_groups"}  # cop_map, zone_groups: tests/features_model.py
+validated_enums = {"mixing_valve_mode", "topology_layout_override", "cop_map", "tank_coupling", "pump_inlet", "zone_groups", "upper_floor_emitter", "lower_floor_emitter"}  # cop_map, zone_groups, emitters: tests/features_model.py
 
 def reachable(name: str) -> str | None:
     """Find a config key that actually changes ``name``, or None.
@@ -10396,9 +10396,9 @@ def reachable(name: str) -> str | None:
     return None
 
 
-# Volume is gated on the furnace toggle (#463): a lone CONF_WOOD_TANK_VOLUME
+# Decided by several keys together (the written flow by mode, entity and kind); volume by the furnace toggle (#463): a lone CONF_WOOD_TANK_VOLUME
 # does not infer a tank, so the single-key probe cannot see it.
-toggle_gated = {"wood_tank_volume"}
+toggle_gated = {"wood_tank_volume", "valve_flow_written"}
 probe = {name: reachable(name) for name in declared - runtime_only - validated_enums}
 # R10-COMBI-TANK (PR B, #3225) wires the combi store PR A landed as test-only
 # fields: each is reached by its own option key, never by another's. PR A's
@@ -70714,7 +70714,7 @@ _P5_DISPOSED = {
     "_apply_split": "clamp setter; its evidence caller is a feeder",
     "_apply_learner_payloads": "restores a stored snapshot (drift rollback)",
     "_async_load_thermal_learning": "restore from the store",
-    "_load_t4b_learners": "restore from the store",
+    "_load_t4b_learners": "restore from the store", "_clear_additive_learners": "the inert state, at construction and before a restore",
     "_load_scalar_learners": "restore from the store or a snapshot: the one parser of the four scalar learners",
     "_reanchor_heat_loss": "re-expresses a restored scale (#86)",
     "_void_heat_loss_learners": "voids evidence (a sensor swap, a nameplate edit, "

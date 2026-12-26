@@ -126,7 +126,8 @@ SEAMS = {
     "inputs": "inputs pump_signals pump_mode running_signal flow_meter heat_energy open_meteo external_heat "
               "setpoint_check rooms room_history room_record entry_config",
     "model": "thermal_model sysid accuracy comfort_learning curve_learning dhw_learning defrost learner_progress "
-             "learning_freeze slab_seed drift flow_lift heat_curve presets batchmath cop_law",
+             "learning_freeze slab_seed drift flow_lift heat_curve presets batchmath cop_law emitters "
+             "emitter_evidence",
     "plan": "optimizer tariff price_model price_tiles pv pv_forecast battery grid_fee currency solve_gate plan_slots plan_step published_plan plan_rows "
             "whatif early_cutoff comfort_band comfort_floor quiet_windows silent_mode freq_control duty_ledger "
             "duty_legs duty_switch dhw_approach wear runs driving_grade process_worker",
