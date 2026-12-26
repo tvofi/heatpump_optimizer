@@ -1,6 +1,10 @@
 {
   "job_id": "desrev-r12-owner-assistant-guide-figures-4bf475e2",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-26T16:25:50Z"
+  "updated_at": "2026-12-26T16:30:56Z",
+  "pushed_refs": [
+    "refs/heads/design-verdict/r12-owner-assistant-guide-figures@358ab96189611ee66d70beb8246fded4b78d28da"
+  ],
+  "note": "Design review: revise 4bf475e28aca9f9ab5b44169f2ce5fde7a71617b architecture-unsound (5 findings, all with Carry: R12-OWNER-ASSISTANT-GUIDE; open owner/orchestrator decisions routed). ref_privacy passed."
 }

@@ -2,13 +2,12 @@
   "worker": "cloud-3",
   "state": "working",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
     "fix-r12-text-comments-tooling-tests",
-    "fix-r12-owner-install-replay-r2",
-    "desrev-r12-owner-assistant-guide-figures-4bf475e2"
+    "fix-r12-owner-install-replay-r2"
   ],
-  "updated_at": "2026-12-26T16:28:05Z",
-  "load_avg": 4.45,
-  "mem_free_mb": 14688
+  "updated_at": "2026-12-26T16:30:56Z",
+  "load_avg": 4.58,
+  "mem_free_mb": 14677
 }
