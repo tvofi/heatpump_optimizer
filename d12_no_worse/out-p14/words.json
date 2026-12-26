@@ -1,0 +1,14 @@
+{
+"extra minimal, power tariff": "equal",
+"extra minimal + vvc pump, power tariff": "equal",
+"extra minimal + pump outlet 55 C, combi, power tariff": "equal",
+"extra minimal + emitters radiators/floor, power tariff": "equal",
+"extra minimal + tanks 120/120/60 L, power tariff": "equal",
+"extra two tank, power tariff": "equal",
+"extra two tank + wood coil, power tariff": "equal",
+"extra two tank + tanks 3000/3000/1500 L, power tariff": "equal",
+"extra two tank + valve smart_write, power tariff": "equal",
+"extra minimal + hybrid, power tariff": "equal",
+"extra no_valve/zones=True/wood=False/dhw=separate/buffer=absent/valve=False, power tariff": "equal",
+"extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, power tariff": "equal"
+}
