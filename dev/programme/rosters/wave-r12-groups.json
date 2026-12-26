@@ -15028,7 +15028,9 @@
     4403,
     4747
    ],
-   "fixes": [],
+   "fixes": [
+    4654
+   ],
    "findings": [
     "D16-k2-1",
     "D16-k2-2"
@@ -15090,7 +15092,8 @@
     "Routed from R12-SEAM-actuation-feedback (merged in #4935): A run judged open on a low tank with nothing judged for hours still reads open; drop_run clears it only outside Control.",
     "Routed from R12-SEAM-actuation-feedback (merged in #4935): Failing test first over class unsettled / stopped / running and the three modes, plus the no-probe cell through a re-solve; correct the row in section 3 of the note.",
     "Routed from R12-SEAM-actuation-feedback (merged in #4935): Three start-count checks in tests/features.py went from exactly 1 to at most 2; one start on the 2.0 K hysteresis cells could still be pinned.",
-    "Routed from R12-SEAM-actuation-feedback (merged in #4935): Round 13 carry: part 2, the power loop. Stopped by the coordinator after the fourth note: real harm remains in four of fourteen rows measured with pairs. Evidence: design/r12-seam-actuation-feedback-p2 13fb915239, verdict 85c562af6c on design-verdict/r12-seam-actuation-feedback-p2; measure it the paired way again. #4402, #4403, #4747 stay open. Part 1b's and the other carries that need part 2 go with it."
+    "Routed from R12-SEAM-actuation-feedback (merged in #4935): Round 13 carry: part 2, the power loop. Stopped by the coordinator after the fourth note: real harm remains in four of fourteen rows measured with pairs. Evidence: design/r12-seam-actuation-feedback-p2 13fb915239, verdict 85c562af6c on design-verdict/r12-seam-actuation-feedback-p2; measure it the paired way again. #4402, #4403, #4747 stay open. Part 1b's and the other carries that need part 2 go with it.",
+    "Coordinator ruling 26 December: #4654 is this group's (same seam: pump_arbiter's level and feedback target against duty_legs' leg model). Re-verify at today's main first (batch F, #4935, changed _level_kw and the frequency map; harness on refs/heads/r12pre/find/D2-k2), then the design says how a two-leg step's heating leg is commanded at the level the leg really runs at, with its row in the Flow, Return and frequency table; if today's main no longer shows it, close it with the figure."
    ]
   },
   {
