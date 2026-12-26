@@ -1,3 +1,4 @@
 1798274738 INIT r12-ciproxy-job-stress-pair-outside-1ef62960
 1798274908 HB alive
 1798274912 CKPT whole run started detached with the pair driver snapshot 3e00960e6fe8
+1798274917 HB waits for done-whole
