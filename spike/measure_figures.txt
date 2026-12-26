@@ -1,0 +1,114 @@
+
+=== 1. heat_pump_max_power (kW): draw_range.learned_max_kw & raw meter p99 ===
+  ceiling_store | modulating, probe ran, cold (true 6.0 kW)      | meas=6.09 true=6.00 err=+1.4%
+  ceiling_store | modulating, probe ran, mild (-10% cap)         | meas=5.41 true=6.00 err=-9.9%
+  ceiling_store | modulating, probe ran, very mild (-25% cap)    | meas=4.52 true=6.00 err=-24.7%
+  ceiling_store | on/off pump (fixed 4.0 kW)                     | meas=4.02 true=4.00 err=+0.5%
+  raw_p99       | cold winter, right entry (6.0), no unseen heater | meas=6.13 true=6.00 err=+2.1% (entered=6.0)
+  raw_p99       | cold winter, entered half (3.0, latched)       | meas=6.13 true=6.00 err=+2.1% (entered=3.0)
+  raw_p99       | cold winter, entered double (12.0)             | meas=6.12 true=6.00 err=+2.0% (entered=12.0)
+  raw_p99       | mild shoulder (peaks 3.6 kW = 60% load)        | meas=3.73 true=6.00 err=-37.8% (entered=6.0)
+  raw_p99       | summer DHW only (peaks 4.2 kW = 70% load)      | meas=4.37 true=6.00 err=-27.1% (entered=6.0)
+  raw_p99       | on/off fixed 4.0 kW, entered 6.0               | meas=4.22 true=4.00 err=+5.6% (entered=6.0)
+  raw_p99       | cold winter, unseen heater, unanswered         | REFUSED (unchecked: heater_unseen)
+  raw_p99       | cold winter, unseen heater, metered=True       | REFUSED (unchecked: heater_unseen)
+  raw_p99       | cold winter, unseen heater, user says no       | meas=6.11 true=6.00 err=+1.8% (entered=6.0)
+  raw_p99       | cold winter, unflagged 3 kW heater on meter!   | meas=9.09 true=6.00 err=+51.6% (entered=6.0)
+
+=== 2. heat_pump_min_power (kW): draw_range.floor_kw vs raw p10 ===
+  mild, true 1.2, entered right (1.2)        | floor_kw=None               | p10=1.22 (+1.8%)
+  mild, true 1.2, entered too low (0.5)      | floor_kw=1.15 (-3.8%)       | p10=1.15 (-4.0%)
+  mild, true 1.2, entered too high (2.5)     | floor_kw=None               | p10=2.53 (+111.1%)
+  cold, true 1.2, entered too low (0.5)      | floor_kw=None               | p10=3.42 (+185.4%)
+  cold, true 1.2, entered right (1.2)        | floor_kw=None               | p10=3.42 (+184.7%)
+  on/off 4.0 kW, entered 1.0 (wide asks)     | floor_kw=None               | p10=3.94 (-1.6%)
+  on/off 4.0 kW, entered 1.0 (low asks)      | floor_kw=3.94 (-1.5%)       | p10=3.93 (-1.7%)
+
+=== 3. dhw_cooling_rate (°C/h at dT=25K): dhw_learning.StandbyCooling ===
+  NULL: right seed (0.30), noise 0.0 C     | n~ 400 meas=0.300 true=0.30 err= -0.0% [p10/p90 -0.0/-0.0%] @n30=-0.0%
+  NULL: seed 2x high (0.60), noise 0.0 C   | n~ 400 meas=0.300 true=0.30 err= -0.0% [p10/p90 -0.0/-0.0%] @n30=+0.0%
+  right seed (0.30), noise 0.1 C, clean    | n~ 334 meas=0.186 true=0.30 err=-38.1% [p10/p90 -50.3/-23.6%] @n30=-35.1%
+  seed 2x high (0.60 -> 0.30), clean       | n~ 337 meas=0.195 true=0.30 err=-35.0% [p10/p90 -44.9/-27.2%] @n30=-31.9%
+  seed 2x low (0.15 -> 0.30), clean        | n~ 337 meas=0.186 true=0.30 err=-37.9% [p10/p90 -48.8/-28.4%] @n30=-39.8%
+  high loss (0.80), default seed 0.30      | n~ 399 meas=0.533 true=0.80 err=-33.4% [p10/p90 -38.8/-24.7%] @n30=-37.2%
+  low loss (0.15), default seed 0.30       | n~ 265 meas=0.169 true=0.15 err=+12.7% [p10/p90 +1.9/+35.7%] @n30=-2.2%
+  true 0.30, 15% unheated small draws      | n~ 326 meas=0.250 true=0.30 err=-16.8% [p10/p90 -23.0/-11.0%] @n30=-17.8%
+  true 0.30, 15% draws, seed 0.60          | n~ 330 meas=0.257 true=0.30 err=-14.3% [p10/p90 -25.9/-2.4%] @n30=-11.5%
+  true 0.30, room 10 C (entered 20 C!)     | n~ 369 meas=0.237 true=0.30 err=-21.1% [p10/p90 -31.5/-9.8%] @n30=-17.6%
+  true 0.30, room 26 C (entered 20 C!)     | n~ 309 meas=0.172 true=0.30 err=-42.5% [p10/p90 -50.8/-31.6%] @n30=-43.1%
+  true 0.30, noisy sensor 0.3 C            | n~ 249 meas=0.319 true=0.30 err= +6.5% [p10/p90 -13.2/+25.9%] @n30=+16.6%
+  true 0.30, default 0.30, 0.5 C quant     | n~ 138 meas=0.785 true=0.30 err=+161.6% [p10/p90 +161.6/+161.6%] @n30=+83.9%
+  true 0.30, default 0.30, 0.1 C quant     | n~ 400 meas=0.209 true=0.30 err=-30.4% [p10/p90 -30.4/-30.4%] @n30=-16.8%
+
+=== 4. dhw_daily_consumption (L/day): DrawStats window energy converted to L/day ===
+  NULL: 100 L/d, full day, no heat/noise         | meas=   74 true=100 err=-26.0% (reheat_skip=14%)
+  200 L/d, full day, right inlet, no overlap     | meas=  121 true=200 err=-39.5% (reheat_skip=45%)
+  200 L/d, 06-08:30,17-22, 20% outside win       | meas=   85 true=200 err=-57.3% (reheat_skip=40%)
+  200 L/d, 06-08:30,17-22, 25% heated overlap    | meas=   86 true=200 err=-57.1% (reheat_skip=52%)
+  200 L/d, full day, inlet 10 vs true 4 C        | meas=  126 true=200 err=-36.9% (reheat_skip=49%)
+  200 L/d, full day, greywater 0.35 vs 0         | meas=   98 true=200 err=-50.8% (reheat_skip=36%)
+  350 L/d, 06-08:30,17-22, 20% out + 20% heat    | meas=  117 true=350 err=-66.6% (reheat_skip=52%)
+
+=== 5. house_heat_loss_coefficient (kW/°C): fabric_learning.fold_house_heat_loss_step ===
+  NULL: right (1.0x), gains 0.3, noise 0.0   | n=5400 meas=0.2000 true=0.2000 err= +0.0% @n50= +0.0% @n150= +0.0% @n200= +0.0%
+  NULL: true 2.0x, gains 0.3, noise 0.0      | n=5400 meas=0.4000 true=0.4000 err= +0.0% @n50=-21.8% @n150= -2.9% @n200= -1.1%
+  right entry (1.0x), gains 0.3 kW           | n=5400 meas=0.1987 true=0.2000 err= -0.6% @n50= -0.7% @n150= +2.6% @n200= -0.9%
+  true UA 0.5x entered, gains 0.3 kW         | n=5400 meas=0.0999 true=0.1000 err= -0.1% @n50=+43.5% @n150=+15.2% @n200= +6.6%
+  true UA 2.0x entered, gains 0.3 kW         | n=5400 meas=0.3987 true=0.4000 err= -0.3% @n50=-23.5% @n150= -1.6% @n200= -1.8%
+  true UA 2.5x entered, gains 0.3 kW         | n=5400 meas=0.4988 true=0.5000 err= -0.2% @n50=-34.7% @n150= -3.5% @n200= -2.2%
+  right entry, people 0.7 kW (legacy)        | n=5400 meas=0.1823 true=0.2000 err= -8.8% @n50= -6.7% @n150= -8.3% @n200=-12.2%
+  right entry, people 0.7 kW (joint OLS)     | n=5400 meas=0.2032 true=0.2000 err= +1.6% @n50= -6.3% @n150= -6.6% @n200=-10.2%
+  right entry, 2 kW evening stove (legacy)   | n=5400 meas=0.1724 true=0.2000 err=-13.8% @n50=-11.2% @n150= -5.8% @n200=-12.1%
+  right entry, 2 kW stove (joint OLS)        | n=5400 meas=0.2033 true=0.2000 err= +1.7% @n50=-10.7% @n150= -5.8% @n200=-11.6%
+  renovated pre-1960 (0.35x), gains 0.3      | n=5400 meas=0.0704 true=0.0700 err= +0.6% @n50=+89.1% @n150=+33.1% @n200=+18.2%
+  renovated (0.35x), 0.7 kW (legacy)         | n=5400 meas=0.0607 true=0.0700 err=-13.3% @n50=+81.9% @n150=+13.6% @n200= -4.4%
+  renovated (0.35x), 0.7 kW (joint OLS)      | n=5400 meas=0.0731 true=0.0700 err= +4.5% @n50=+84.7% @n150=+39.8% @n200=+27.9%
+  right entry, wrong C_r 0.5x                | n=5400 meas=0.2053 true=0.2000 err= +2.7% @n50= +1.1% @n150= +7.9% @n200= +5.7%
+  right entry, wrong C_r 2.0x                | n=5400 meas=0.1943 true=0.2000 err= -2.8% @n50= -1.5% @n150= -5.2% @n200= -7.8%
+  right entry, unmeasured COP +20% bias      | n=5400 meas=0.1693 true=0.2000 err=-15.3% @n50= -7.0% @n150= -8.4% @n200=-12.6%
+  right entry, unmeasured COP -20% bias      | n=5400 meas=0.2432 true=0.2000 err=+21.6% @n50= +9.1% @n150=+19.2% @n200=+16.8%
+  true UA 1.5x, unmeasured COP +20% bias     | n=5400 meas=0.2527 true=0.3000 err=-15.8% @n50=-20.8% @n150=-12.2% @n200=-14.5%
+
+=== 6. lower_floor_heat_loss (kW/°C): zone_learning.fold_splits ===
+  NULL: right (1.0x), noise 0.0            | n=2700 meas=0.0900 true=0.0900 err= +0.0% (scale=1.00, ratio=1.00)
+  right entry (1.0x), right upper & iz     | n=2700 meas=0.0830 true=0.0900 err= -7.7% (scale=0.94, ratio=0.98)
+  true lower 0.6x, right upper             | n=2700 meas=0.0484 true=0.0540 err=-10.4% (scale=0.96, ratio=0.56)
+  true lower 1.8x, right upper             | n=2700 meas=0.1575 true=0.1620 err= -2.8% (scale=0.99, ratio=1.76)
+  true lower 1.0x, wrong upper 1.5x        | n=2700 meas=0.0789 true=0.0900 err=-12.3% (scale=1.42, ratio=0.62)
+  true lower 1.0x, wrong iz 0.5x           | n=2700 meas=0.0692 true=0.0900 err=-23.1% (scale=1.17, ratio=0.65)
+  true lower 1.0x, wrong iz 2.0x           | n=2700 meas=0.1000 true=0.0900 err=+11.1% (scale=0.89, ratio=1.25)
+  true lower 1.0x, 0.5 kW lower gains      | n=2700 meas=0.0711 true=0.0900 err=-21.0% (scale=1.03, ratio=0.77)
+
+=== 7. house_thermal_mass (kWh/°C) & UA: sysid.SystemIdentification.identify_slab ===
+  NULL: matched slab & gains, clean        | admit=True  | UA=-0.0%   | mass=+50.0% (vs C_r) / -0.0% (vs C_tot)
+  matched slab, true C_r 0.6x, noise 0.03  | admit=False | UA=-17.2%  | mass=+136.9% (vs C_r) / +29.2% (vs C_tot)
+  matched slab, true C_r 1.6x, noise 0.03  | admit=False | UA=-10.2%  | mass=+36.1% (vs C_r) / +3.7% (vs C_tot)
+  wrong C_s 0.5x & k_s 0.5x, true C_r 1.0  | admit=False | UA=-36.9%  | mass=+87.5% (vs C_r) / +50.0% (vs C_tot)
+  wrong C_s 2.0x & k_s 2.0x, true C_r 1.0  | admit=False | UA=+24.2%  | mass=+35.2% (vs C_r) / -32.4% (vs C_tot)
+  unmodelled gains 0.6 kW (prior 0.3)      | admit=False | UA=-15.5%  | mass=+56.3% (vs C_r) / +4.2% (vs C_tot)
+  unmeasured heat COP 1.15x                | admit=False | UA=-8.4%   | mass=+12.2% (vs C_r) / -25.2% (vs C_tot)
+
+=== 8. heat_pump_cop_nominal: flow_meter.cop_evidence + cop_scale_step ===
+  heat metered, true COP 1.0x              | meas_nom=3.49 true_nom=3.50 err= -0.2% (scale=0.998)
+  heat metered, true COP 0.75x (bad spec)  | meas_nom=2.63 true_nom=2.62 err= +0.4% (scale=0.753)
+  heat metered, true COP 1.25x (bad spec)  | meas_nom=4.37 true_nom=4.38 err= -0.0% (scale=1.250)
+  heat metered, supply 10 K hotter unmod.  | meas_nom=2.91 true_nom=3.50 err=-16.7% (scale=0.833)
+  heat metered, 15% unflagged defrost      | meas_nom=2.99 true_nom=3.50 err=-14.6% (scale=0.854)
+  NO heat meter, true COP 0.75x            | meas_nom=3.48 true_nom=2.62 err=+32.4% (scale=0.993)
+  NO heat meter, true COP 1.25x            | meas_nom=3.52 true_nom=4.38 err=-19.6% (scale=1.005)
+
+=== 9. window_area & solar_heat_gain_coeff: solar_aperture EWMA regression ===
+  right A*SHGC (1.0x), noise 0.05 C          | scale=0.949 true=1.00 err= -5.1% (A vs SHGC unidentifiable)
+  true A*SHGC 0.5x, noise 0.05 C             | scale=0.619 true=0.50 err=+23.7% (A vs SHGC unidentifiable)
+  true A*SHGC 2.0x, noise 0.05 C             | scale=2.000 true=2.00 err= +0.0% (A vs SHGC unidentifiable)
+  true A*SHGC 2.0x (10m2*0.6 vs 20m2*0.3)    | scale=2.000 true=2.00 err= +0.0% (A vs SHGC unidentifiable)
+
+=== 10. heat_pump_max_outlet_temp (°C): DHW stop under standing set-point ===
+  ceiling-limited (true 55, set 60, clean)     | offered=55.1 C true=55.0 C err=+0.1 C
+  ceiling-limited (true 55, set 60, 1.5C ramp) | offered=55.2 C true=55.0 C err=+0.2 C
+  NOT limited (true 65, set 55)                | SILENT (not ceiling-limited; reached setpoint)
+
+=== 11. Sensor-only settings (no learner): inlet temp, tank room, freq min/max ===
+  dhw_inlet_temp     | Jan 10-d=7.1 C (err -2.9 C), Jul 10-d=12.7 C (err +2.7 C) vs annual 10.0 C; live sensor wins
+  tank_room_temp     | buffer sensor=0 C outdoors vs DHW indoor=20 C -> err -20.0 C (sensor overrides buffer only)
+  mode_leg_dhw_min   | dhw_approach KM median=7.0 min vs true 7.0 min (err +0.0 min; auto-applied)
