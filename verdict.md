@@ -32,7 +32,7 @@ Round 1 of this handoff. Base: bee65f63dc89236c981610813abc9e9b350405c3. All mea
 - Null control re-derived: 23 stores, 354121 characters, sha256 ceaa6676abc8c23b2f2f8fc507001df63e663f9fca88f1126974bedb7bcee517 at both ends (the repr of `DOMAINS` followed by that of the trie).
 - Mutation proof re-run: `from .store import off_domain` appended to `snapshots.py` fails `tests/doc_claims.py` on the D7-s1-06 check, naming `snapshots`; the score against the head reads `layer_violations 1 -> 2`, WORSENS.
 - Architecture score base to head: `layer_violations 2 -> 1`, dS +0.5850. The mutant returns it to NULL, so the import direction earns it.
-- Pass at the head: `structure.py`, `finite_boundary.py` (164), `debug_collect.py`, `boost_duration.py`, `features_inputs.py`, `features_model.py`, `features_dhw.py`, `features_actuation.py`, `features_plan.py`. `doc_claims.py` prints no failed check.
+- Pass at the head: `structure.py`, `finite_boundary.py` (164), `debug_collect.py`, `boost_duration.py`, `features_inputs.py`, `features_model.py`, `features_dhw.py`, `features_actuation.py`, `features_plan.py`. `doc_claims.py` run to its end: exit 0, no failed check.
 - `enumerate.py d1-stores` exits 0 at both ends.
 - `VERSION`, the manifest, the release notes, the golden fixtures and both claim files are unchanged from the base. The head merges into main without conflict.
 
