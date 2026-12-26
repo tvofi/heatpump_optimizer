@@ -43,7 +43,7 @@ self-test corpus-mirror rc=0 (120 s, logs/034.log)
 self-test leak-detectors rc=0 (1 s, logs/035.log)
 self-test owner-only-channel rc=0 (102 s, logs/036.log)
 self-test d14-gh-inputs rc=0 (2 s, logs/037.log)
-self-test early-red-replay: NOT RUN
+self-test early-red-replay rc=0 (0 s, logs/038.log)
 self-test loop-ledger: NOT RUN
 self-test field-coverage: NOT RUN
 self-test day-chart: NOT RUN
