@@ -12,3 +12,6 @@ r10_deeplink_mutants self-test: 615 checks, 0 failed
 plants 6 expected green 10
 worker 2 rc 0
 worker 3 rc 0
+worker 0 rc 0
+worker 1 rc 0
+recorded 6
