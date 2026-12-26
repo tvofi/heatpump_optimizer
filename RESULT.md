@@ -30,16 +30,16 @@ self-test figure-block rc=0 (0 s, logs/021.log)
 self-test dependency-graph-census rc=0 (0 s, logs/022.log)
 self-test app-verdict-poster rc=0 (12 s, logs/023.log)
 self-test verdict-bus rc=0 (167 s, logs/024.log)
-self-test budget-raise-gate: NOT RUN
-self-test machinery-ratchet: NOT RUN
-self-test codeql-leg-scope: NOT RUN
-self-test merge-fast-path: NOT RUN
-self-test p3-move-ledger-and: NOT RUN
-self-test temp-or-machine-path: NOT RUN
-self-test bare-array-expansion: NOT RUN
-self-test push-names-the-host: NOT RUN
-self-test orchestrator-tick: NOT RUN
-self-test selftest-wiring: NOT RUN
+self-test budget-raise-gate rc=0 (9 s, logs/025.log)
+self-test machinery-ratchet rc=0 (7 s, logs/026.log)
+self-test codeql-leg-scope rc=0 (0 s, logs/027.log)
+self-test merge-fast-path rc=0 (0 s, logs/028.log)
+self-test p3-move-ledger-and rc=0 (0 s, logs/029.log)
+self-test temp-or-machine-path rc=0 (1 s, logs/030.log)
+self-test bare-array-expansion rc=0 (2 s, logs/031.log)
+self-test push-names-the-host rc=0 (31 s, logs/032.log)
+self-test orchestrator-tick rc=0 (4 s, logs/033.log)
+self-test selftest-wiring rc=0 (45 s, logs/034.log)
 self-test review-strength-enumerator: NOT RUN
 self-test critical-path-and-flow: NOT RUN
 self-test dora-keys: NOT RUN
