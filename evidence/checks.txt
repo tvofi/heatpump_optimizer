@@ -1,0 +1,21 @@
+Pinned refs:
+- base: 60032bc8ebd4111caea1bf870c59f3c9be7a737d
+- head: 1db04a2340101747752d3600b8be5f239c4ef12e
+- body: 78cfb3c7a92003139353f0ad9246d83700396ba8
+- design: 40810414ff427966bb50d2bd6d5de59c5a650f43
+- design-verdict: 55079a21fbc8396a25cb22ac947e2c5f82ea24ee
+- live origin/main: aa618b5ad1461b66b60f3ced11609eff1dbfab0d
+- merge-tree(origin/main, 1db04a23): 0559f4e35eea1c0d5d658d72e7689110e890341b (CLEAN)
+
+Bounded fast checks (full tests/entities.py skipped per light-seat adjustment):
+- PYTHONPATH=tests/hastub python3 tests/house_plant.py --self-test -> SELF-TEST passed (9 arms) [RC=0]
+- PYTHONPATH=tests/hastub python3 tests/generality_matrix.py --self-test -> SELF-TEST passed (40 arms) [RC=0]
+- PYTHONPATH=tests/hastub python3 tests/setup_outcomes.py --self-test --allow-known-d2-red ->
+  EXPECTED_RED_D2 combi_4942={"rows": [{"row": 6, "p_max": 5.0, "cap_kw": 3.0, "max_tot": 4.0, "over_cap": 1.0, "over_max": -1.0, "ok": false}], "ok": false}
+  SELF-TEST passed (22 arms) [RC=0]
+- python3 tests/structure.py -> STRUCTURE RATCHET PASSED [RC=0]
+- python3 tests/closure.py selftest -> ALL 137 closure shrink pins PASSED [RC=0]
+- node tools/policy/policy_lint.mjs -> TOTAL: 0 error(s) across 58 policy file(s) [RC=0]
+- python3 -I tools/audit/seat/ref_privacy.py guard --ref refs/heads/handoff/r12-owner-setup-tests-p1 --commits 1db04a2340101747752d3600b8be5f239c4ef12e --over 60032bc8ebd4111caea1bf870c59f3c9be7a737d -> [RC=0]
+- python3 -I tools/audit/seat/tmp_paths.py --check -> tmp_paths: 0 refused, 0 stale allow entries at HEAD, ledger lines added since 60032bc8ebd4 [RC=0]
+- node tools/policy/policy_lint.mjs --verdict-class harness -> [RC=0]

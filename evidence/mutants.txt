@@ -1,0 +1,16 @@
+Isolated temp-copy predicate mutants (detached worktree untouched):
+- gm_drop_sum_check: rc=1
+  FAIL null control: heating+DHW sum over max caught:
+  SELF-TEST failed (1/40 arms)
+- gm_drop_companion_after_loop: rc=1
+  FAIL SWITCH_COMPANIONS applied after switch loop:
+  SELF-TEST failed (1/40 arms)
+- gm_keep_grid_fee_mode_in_base: rc=1
+  FAIL grid_fee_mode moved from base_axes to day:
+  SELF-TEST failed (1/40 arms)
+- so_disable_copy_filter:
+  {'ok': False, 'after_copies': ['dhw_tank_volume', 'totally_unused_fake_key'], 'after_real_read': ['dhw_tank_volume', 'totally_unused_fake_key']}
+- so_drop_module_constant_rule:
+  detected=False old='' new=''
+- nightly_gate_drop_setup_outcomes:
+  raised KeyError: 'setup-outcomes'

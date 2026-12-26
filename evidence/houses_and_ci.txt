@@ -1,0 +1,49 @@
+=== generality_matrix.houses() ===
+houses: 163 plants: 150 accepted: 1800
+dropped_base_axes: ['grid_fee_mode'] base_axes_count: 93
+shipped_off: 30 shipped_on: 5 switch_axes: 31
+refused: 0 twin_confounded: 0
+companion_clobber: {'elastic_on_leg_off': 0, 'free_on_leg_off': 0}
+grid_fee_mode_counts: {'none': 123, 'entity': 20, 'rules': 20}
+dropped_switches_total: {'flow_curve_cop_enabled': 68, 'dhw_wood_coil_enabled': 1}
+impossible_total: 42 slab_shunt: 23 other: 19
+unmet: 281
+combi+wood_coil+wood_tank+mode rows:
+  (ref) i=37 hw=combi wood_top=absent coil=True layout=single_tank_valve dropped=[]
+  (ref) i=51 hw=combi wood_top=absent coil=True layout=single_tank_valve dropped=['flow_curve_cop_enabled']
+  (ref) i=93 hw=combi wood_top=absent coil=True layout=single_tank_valve dropped=['flow_curve_cop_enabled']
+  (ref) i=114 hw=combi wood_top=absent coil=False layout=two_tank_4way dropped=['flow_curve_cop_enabled', 'dhw_wood_coil_enabled']
+  i=150 layout=single_tank_valve mode=smart_write day=grid_fee_entity dropped=['flow_curve_cop_enabled']
+all dropped wood_coil rows: [114]
+valve_store/TM exports: True True 0.5
+zero-on switches: []
+zero-off switches: []
+
+=== closure.py setup-outcomes-reach ===
+README.md -> setup_outcomes=false
+dev/audit/config/objective.json -> setup_outcomes=true
+custom_components/heatpump_optimizer/tariff.py -> setup_outcomes=true
+tests/house_plant.py -> setup_outcomes=true
+tests/setup_outcomes.py -> setup_outcomes=true
+tests/generality_matrix.py -> setup_outcomes=true
+tests/harness.py -> setup_outcomes=false
+
+=== nightly/tests YAML + workflow invariants ===
+nightly top perms: {'contents': 'read'}
+nightly jobs with perms override: []
+nightly setup-outcomes timeout: 120
+nightly setup-outcomes in gate-record needs: True
+nightly_status REQUIRED_LANES has setup-outcomes: True
+nightly_gate LANES has setup-outcomes: True
+nightly_lanes.json setup-outcomes paths: ['custom_components/*', 'tests/setup_outcomes.py', 'tests/house_plant.py', 'tests/generality_matrix.py', 'tests/harness.py', 'tests/profiles.py', 'dev/audit/config/objective.json', 'tests/hastub/*']
+tests top perms: {'contents': 'read'}
+tests fast perms: None
+tests setup-outcomes perms: {'contents': 'read', 'actions': 'read'}
+tests setup-outcomes HPO_JOB_GRADES: nothing
+tests setup-outcomes in closure-scope outputs: True
+NOT_A_TEST has both: True True
+tests.yml _NS_OVERRIDES: ['ci-ratchet', 'claims-autofix', 'closures', 'closures-autofix', 'mutation-autofix', 'nightly-status', 'setup-outcomes']
+run.sh skip parity:
+  house_plant.py occurrences in run.sh: 2
+  setup_outcomes.py occurrences in run.sh: 2
+class_ratchet.py.json delta: rc 1 -> 0 (seconds 156.8)

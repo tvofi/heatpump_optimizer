@@ -1,0 +1,24 @@
+=== PROBE 1: TrackedRaw items()/values()/dict/{**}/iter ===
+after dict/unpack/iter: []
+after raw.items(): ['unused_a', 'unused_b']
+after raw.values(): ['unused_a', 'unused_b']
+
+=== PROBE 2: EntryConfig without tr_items/tr_values (confirms why EC patches are needed) ===
+ec after copies (no tr_itms/tr_vals): ['k_first', 'k_second']
+
+=== PROBE 3: ReachRecorder across two consecutive runs (DISABLE persists across free_tool_id) ===
+house0_hits= 35 house1_hits= 0
+r1==r2: False
+
+=== PROBE 4: _top_level_symbol_map on class constant edit ===
+class Foo:
+    BAR = 1 -> BAR = 2
+funcs eq: True mod eq: True class const detected: False
+
+=== PROBE 5: _top_level_symbol_map on module constant edit ===
+DEFAULT_X = 1 -> DEFAULT_X = 2
+module const detected: True
+
+=== PROBE 6: --select with stub reach map on PR diff 60032bc8...1db04a23 ===
+SELECT_WITH_REACH_MAP rc=0 stdout='reached 0, run 0, left to the night 0' stderr=''
+diff_changed_symbols(60032bc8...1db04a23): (False, set(), [])
