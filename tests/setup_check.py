@@ -797,6 +797,12 @@ def shared_tank() -> None:
                 params.combi_tank_active is combi and got == ([sc.UNCHECKED] if combi else [Q]), str(got))
 
 
+def figures() -> None:
+    for rule, value, want in (("hot_water_answer", -0.04, "0.0 °C"), ("power", 3.26, "3.3 kW"), ("building", 0.3, "0.30×"), ("order", None, "-")):
+        got = sc.measured(sc.Verdict(rule, (), Q, value=value))
+        R.check(f"{rule} {value} is shown as {want}", got == want, got)
+
+
 def waters_apart() -> None:
     """The design's table, and the pre-fill that reads it."""
     probe, volume, valve = {C.CONF_BUFFER_TANK_TEMP_ENTITY: "sensor.b"}, {C.CONF_BUFFER_TANK_VOLUME: 200.0}, {C.CONF_MIXING_VALVE_MODE: "manual"}
@@ -811,7 +817,7 @@ def main() -> int:
     full = "--full" in sys.argv
     sections = [right_and_wrong_entries, lambda: crossed_axes(full), wrong_readings, limits, building_and_other_heat, life_of_a_finding,
                 tables_are_complete, texts_in_six_languages, lambda: asyncio.run(_first_setup()), lambda: asyncio.run(_device_first()),
-                lambda: asyncio.run(_options_page()), the_heater_answer, lambda: asyncio.run(_repairs()), lambda: asyncio.run(_reader()), shared_tank, waters_apart]
+                lambda: asyncio.run(_options_page()), the_heater_answer, lambda: asyncio.run(_repairs()), lambda: asyncio.run(_reader()), shared_tank, waters_apart, figures]
     for section in sections:
         try:
             section()

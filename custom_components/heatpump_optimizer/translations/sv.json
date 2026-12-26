@@ -2606,7 +2606,7 @@
     },
     "setup_check_rule": {
       "options": {
-        "same_sensor": "En givare för två vatten",
+        "same_sensor": "Egen givare för varje vatten",
         "order": "Varmare och kallare sida",
         "hot_water_answer": "Reaktion när varmvatten startar",
         "loop_level": "Golvslingans temperatur",

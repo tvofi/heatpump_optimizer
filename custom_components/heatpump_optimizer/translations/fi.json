@@ -2606,7 +2606,7 @@
     },
     "setup_check_rule": {
       "options": {
-        "same_sensor": "Yksi anturi kahdelle vedelle",
+        "same_sensor": "Oma anturi kullekin vedelle",
         "order": "Lämpimämpi ja viileämpi puoli",
         "hot_water_answer": "Reaktio käyttöveden lämmityksen alkaessa",
         "loop_level": "Lattiapiirin lämpötila",

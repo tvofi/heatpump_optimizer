@@ -2606,7 +2606,7 @@
     },
     "setup_check_rule": {
       "options": {
-        "same_sensor": "Én sensor for to vann",
+        "same_sensor": "Egen sensor for hvert vann",
         "order": "Varmere og kaldere side",
         "hot_water_answer": "Reaksjon når varmtvann starter",
         "loop_level": "Gulvsløyfens temperatur",

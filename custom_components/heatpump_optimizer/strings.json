@@ -2606,7 +2606,7 @@
     },
     "setup_check_rule": {
       "options": {
-        "same_sensor": "One sensor for two waters",
+        "same_sensor": "Own sensor for each water",
         "order": "Warmer and cooler side",
         "hot_water_answer": "Reaction when hot water starts",
         "loop_level": "Floor loop temperature",

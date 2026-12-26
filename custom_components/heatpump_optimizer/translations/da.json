@@ -2606,7 +2606,7 @@
     },
     "setup_check_rule": {
       "options": {
-        "same_sensor": "Én sensor til to slags vand",
+        "same_sensor": "Egen sensor til hver slags vand",
         "order": "Varmere og koldere side",
         "hot_water_answer": "Reaktion, når varmt vand starter",
         "loop_level": "Gulvkredsens temperatur",

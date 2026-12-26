@@ -59,14 +59,14 @@ def check_step(nodes: Sequence[Any], fields: Sequence[Any]) -> Callable[..., Awa
         rules, reasons = await _phrases(flow.hass, "setup_check_rule"), await _phrases(flow.hass, "setup_check_reason")
         rows = {state: setup_check.lines(evidence, verdicts, state, rules, reasons) for state in _STATES}
         rows[setup_check.UNCHECKED] += _not_judged(flow._current, reasons)
-        # The menu this page stands in is the way back.
-        wanted = {page_of.get(key) for key in setup_check.settings_asked(verdicts)} | {settings_index.parent_of(nodes, STEP)}
+        wanted = {page_of.get(key) for key in setup_check.settings_asked(verdicts)}
         wanted |= {_BUILDING for v in verdicts if v.state == setup_check.QUESTION and v.rule in ("loop_level", "building")}
         wanted |= {_METER for v in verdicts if v.why == "ask_heater"}
         options: dict[str, str] = {}
-        for node in nodes:
-            if node.step in wanted:
-                options |= await settings_index.translated_menu(flow.hass, "options", node.menu, {node.step: node.label})
+        # The menu this page stands in is the way back, last.
+        back = settings_index.parent_of(nodes, STEP)
+        for node in (*(n for n in nodes if n.step in wanted), *(n for n in nodes if n.step == back)):
+            options |= await settings_index.translated_menu(flow.hass, "options", node.menu, {node.step: node.label})
         flow._setup_check = options, {state: "\n".join(found) or "-" for state, found in rows.items()}
         return flow.async_show_form(
             step_id=STEP, data_schema=vol.Schema({}), last_step=False, description_placeholders=flow._setup_check[1])

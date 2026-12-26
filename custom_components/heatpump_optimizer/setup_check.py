@@ -325,7 +325,8 @@ def measured(verdict: Verdict) -> str:
     """The figure a verdict was judged on, with its unit."""
     if verdict.value is None:
         return "-"
-    return f"{verdict.value:.{2 if verdict.rule == 'building' else 1}f}{_UNITS.get(verdict.rule, ' °C')}"
+    digits = 2 if verdict.rule == "building" else 1
+    return f"{round(verdict.value, digits) + 0.0:.{digits}f}{_UNITS.get(verdict.rule, ' °C')}"
 
 
 def sensors(evidence: Evidence, verdict: Verdict) -> str:

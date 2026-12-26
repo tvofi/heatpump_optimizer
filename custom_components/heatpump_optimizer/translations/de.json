@@ -2606,7 +2606,7 @@
     },
     "setup_check_rule": {
       "options": {
-        "same_sensor": "Ein Sensor für zwei Wasser",
+        "same_sensor": "Eigener Sensor für jedes Wasser",
         "order": "Wärmere und kühlere Seite",
         "hot_water_answer": "Reaktion beim Start von Warmwasser",
         "loop_level": "Temperatur des Fußbodenkreises",
