@@ -10,14 +10,20 @@
 #   prices and weather. The pump's lowest and highest draw are the house's. The pump's water node still loses heat to a
 #   fixed 21 degC room (m4_effect.ROOM_C), not to the simulated one; its size per setup is m4_bar.PLANTS'. A hot-water
 #   charge draws m4_effect's 2 kW (an on/off compressor: its full power). A throttling valve follows the plan's targets.
-#   The set-point entity's unit is return and its minimum is m4_bar.py's 15 degC, so the gate is 20.
+#   The set-point entity's minimum is m4_bar.py's 15 degC, so the gate is 20 degC on return (20 - 3 = 17 < 21, no idle
+#   gate starts) and 25 degC on flow (pump_arbiter._gate_floor_c is hardcoded 25 degC; with space_hyst=3.0 and
+#   ROOM_C=21.0, 25 - 3 = 22 > 21, so idle flow water cooling to 22 degC causes synthetic-plant gate starts, reported
+#   separately as gate_starts).
 # Metric: one number a run: sum(kWh * price), plus the optimizer's own comfort terms at its default weights on the true
 #   room at the end of each 15-minute step, less the heat left in slab, room, buffer and tank over what main left at the
 #   same phase, at optimizer._refill_price(prices) * heat / COP (the model's COP at the mean outdoor temperature).
 #   Per row the mean of d = cost(arm) - cost(main) over the phases and its standard error, as m5_level.py's: WORSE: mean >
-#   se and mean > 0.0005; BETTER: mean < -se. `starts`: compressor starts. `absdev_kw`: mean |kW drawn - kW booked| per
-#   15-minute step, booked being the plan in force in each minute. `maxroom`: highest K over the maximum / under the
-#   minimum. `under_h`: hours under the minimum. `dhw`: lowest tank temperature / hours under the hot-water minimum.
+#   se and mean > 0.0005; BETTER: mean < -se. `starts`: compressor starts (`gstarts`: subset started at the gate).
+#   `qual`: qualifying_passes/active_passes (on=True / on=True with power>=ran_kw); rows with active_passes=0 print
+#   VACUOUS and do not count as partial-load coverage. `psteps`: 15-min steps booked strictly between 0 and max kW on
+#   duty "space". `absdev_kw`: mean |kW drawn - kW booked| per 15-minute step, booked being the plan in force in each
+#   minute. `maxroom`: highest K over the maximum / under the minimum. `under_h`: hours under the minimum. `dhw`:
+#   lowest tank temperature / hours under the hot-water minimum.
 #   On the arm's line, total is the sum of the row means; starts, under_h, kwh and dhw hours are sums over rows and phases.
 # Command (repository root):
 #   PYTHONPATH=tests/hastub python3 dev/audit/harnesses/m6_solver.py --arm p [--row 'floor/*' ...] [--phases 0,5,10]
@@ -40,6 +46,7 @@ import multiprocessing as mp  # noqa: E402
 import statistics  # noqa: E402
 import sys  # noqa: E402
 import time  # noqa: E402
+import weakref  # noqa: E402
 from datetime import datetime, timedelta, timezone  # noqa: E402
 
 import numpy as np  # noqa: E402
@@ -179,7 +186,7 @@ class Coord(m4.Coord):
 
     def __init__(self, model, config, state, cfg):
         super().__init__(None, water=28.0, tank=state.dhw_temperature)
-        self.hass.states.get(m4.SET).attributes["min"] = arms.BASE["entity_min"]  # as m4_bar.py's rows: 15
+        self.hass.states.get(m4.SET).attributes["min"] = int(os.environ.get("ENTITY_MIN", "15"))  # m4_bar.py's 15
         if UNIT[0] == "flow":
             self.hass.states._states[arms.SUP] = arms.FakeState("28.00", unit="°C")
         self.config = EntryConfig.from_mapping(cfg)
@@ -190,8 +197,40 @@ class Coord(m4.Coord):
                                    state=self.state, opt_config=self.opt_config)
 
 
+def _capture_caches(coord):
+    """Collect module-level WeakKeyDictionary entries keyed on coord, coord.entry, or coord.hass."""
+    keys = (coord, coord.entry, coord.hass)
+    seen, found = set(), []
+    for mod in list(sys.modules.values()):
+        if mod is None or not getattr(mod, "__name__", "").startswith("heatpump_optimizer."):
+            continue
+        for val in list(vars(mod).values()):
+            if not isinstance(val, weakref.WeakKeyDictionary) or id(val) in seen:
+                continue
+            seen.add(id(val))
+            for role, key in enumerate(keys):
+                if key in val:
+                    found.append((val, role, val[key]))
+    return found
+
+
+def _clone_snapshot(coord, pump, state, caches):
+    """Deep-copy (coord, pump, state) and re-register their WeakKeyDictionary entries without os.fork()."""
+    memo = {}
+    for _wkd, _role, val in caches:
+        st = getattr(val, "store", None)
+        if st is not None and id(st) not in memo:
+            memo[id(st)] = st  # store holds unpicklable asyncio stub state; follow() only mutates in-memory fields
+    bundle = copy.deepcopy({"coord": coord, "pump": pump, "state": state, "vals": [v for _, _, v in caches]}, memo)
+    c2, p2, s2, vals = bundle["coord"], bundle["pump"], bundle["state"], bundle["vals"]
+    keys = (c2, c2.entry, c2.hass)
+    for (wkd, role, _orig), v2 in zip(caches, vals):
+        wkd[keys[role]] = v2
+    return c2, p2, s2
+
+
 def one(job):
-    """One row at one solve phase: a settling time under main, then each law from that same moment in a process of its own."""
+    """One row at one solve phase: a settling time under main, then each law from a deep-copied snapshot."""
     tags, name, phase, hours, settle, UNIT[0], CYCLE[0] = job
     row = ROWS[name]
     setup, dhw = row["setup"], SETUPS[row["setup"]][1]
@@ -201,14 +240,18 @@ def one(job):
     m4.F_KW, m4.P_KW = params.min_electrical_power, params.max_electrical_power
     m4.Pump.KI, m4.Pump.STOP_MARGIN, m4.Pump.CV = ki, margin, "supply" if UNIT[0] == "flow" else "return"
     m4.Pump.C_W, m4.Pump.UA = bar.PLANTS[SETUPS[setup][2]][:2]
-    if setup in ("on_off", "combi"):
-        m4.Pump.DHW_KW = m4.P_KW
+    m4.Pump.DHW_KW = m4.P_KW if setup in ("on_off", "combi") else 2.0
 
-    law, errors = [m5.install("main")], []
+    law, errors, q_stats = [m5.install("main")], [], [0, 0]
 
     def feedback(*a):
+        if len(a) >= 5 and a[4]:
+            q_stats[0] += 1
+            pw = pa.finite_float(a[1].measured_power_kw)
+            if pw is not None and pw >= pa.ran_kw(a[1]):
+                q_stats[1] += 1
         try:
-            return law[0](*a)
+            return law[0](*a) if law[0] is m5.MAIN else law[0](*a[:5])
         except Exception as err:  # the arbiter may swallow it, and the run would read as a result
             errors.append(repr(err))
             raise
@@ -231,18 +274,20 @@ def one(job):
                                               cooling=False)
 
     store = 50.0 if combi else 35.0
-    state = ThermalState(room_temperature=target, slab_temperature=target + 1.0, outdoor_temperature=float(outdoor[0]),
-                         upper_floor_temperature=target, lower_floor_temperature=target,
-                         dhw_temperature=store if combi else 52.0, buffer_tank_temperature=store,
-                         wood_tank_temperature=40.0 if params.wood_tank_configured else None,
-                         dhw_start_hysteresis_k=5.0 if dhw else None)
-    coord = Coord(ThermalModel(params), solve_config(cfg), state, cfg)
-    pump = Pump(coord, water=28.0, tank=state.dhw_temperature, space_hyst=3.0, dhw_hyst=5.0 if dhw else 1e9)
+    state0 = ThermalState(room_temperature=target, slab_temperature=target + 1.0, outdoor_temperature=float(outdoor[0]),
+                          upper_floor_temperature=target, lower_floor_temperature=target,
+                          dhw_temperature=store if combi else 52.0, buffer_tank_temperature=store,
+                          wood_tank_temperature=40.0 if params.wood_tank_configured else None,
+                          dhw_start_hysteresis_k=5.0 if dhw else None)
+    coord0 = Coord(ThermalModel(params), solve_config(cfg), state0, cfg)
+    pump0 = Pump(coord0, water=28.0, tank=state0.dhw_temperature, space_hyst=3.0, dhw_hyst=5.0 if dhw else 1e9)
     bounds_of = solve_config(cfg)
+    gate_c = pa._gate_c(coord0.arbiter_inputs())
 
-    def follow(begin, end):
+    def follow(coord, pump, state, begin, end):
         """The closed loop from minute ``begin`` to ``end``; what it cost, its tracks and its counts."""
-        started, starts = time.monotonic(), pump.starts
+        q_stats[0] = q_stats[1] = 0
+        started, starts, gate_starts, partial_steps = time.monotonic(), pump.starts, 0, 0
         steps, k0 = (end - begin) // STEP, begin // STEP
         booked, drawn, setpoints, plans = np.zeros(steps), np.zeros(steps), np.zeros(steps), []
         ends = {k: [] for k in ("room", "upper", "lower")}
@@ -276,10 +321,16 @@ def one(job):
                 solves += 1
             plan, now = coord.plan, START + timedelta(minutes=m)
             i = int((now - plan.timestamps[0]).total_seconds() // (STEP * 60))
-            want = plan.power_schedule[i] + (plan.dhw_power_schedule[i] if dhw else 0.0)
+            sp_kw = float(plan.power_schedule[i])
+            want = sp_kw + (plan.dhw_power_schedule[i] if dhw else 0.0)
             if m % STEP == 0:
                 plans.append(round(float(want), 3))
+                if 0.0 < sp_kw < m4.P_KW and pa.step_duty(plan, now) == "space":
+                    partial_steps += 1
+            prev_starts = pump.starts
             pump.minute(m)
+            if pump.starts > prev_starts and pump.sp <= gate_c + 1e-6:
+                gate_starts += pump.starts - prev_starts
             space_kw, dhw_kw = pump.space_e, pump.dhw_e  # kW*min over one minute: the minute's mean kW
             total = space_kw + dhw_kw
             booked[k - k0] += want / STEP
@@ -343,7 +394,10 @@ def one(job):
             heat += p.wood_tank_thermal_mass * state.wood_tank_temperature
         cop = plant.compute_cop(float(np.mean(outdoor[k0:k0 + steps])))
         return {"bill": float(bill), "comfort": float(penalty + pull), "heat": float(heat),
-                "heat_price": float(_refill_price(price[k0:k0 + steps]) / cop), "kwh": float(kwh), "starts": pump.starts - starts,
+                "heat_price": float(_refill_price(price[k0:k0 + steps]) / cop), "kwh": float(kwh),
+                "starts": pump.starts - starts, "gate_starts": gate_starts,
+                "qualifying_passes": q_stats[0], "active_passes": q_stats[1],
+                "partial_booked_steps": partial_steps,
                 "under_h": under_h, "above": float(over), "below": float(below), "dhw_min": float(dhw_min) if dhw else None,
                 "dhw_under_h": dhw_under_h if dhw else None, "gap_sum": float(np.abs(drawn - booked).sum()), "gap_steps": steps,
                 "booked": [round(float(x), 3) for x in booked], "drawn": [round(float(x), 3) for x in drawn],
@@ -353,34 +407,19 @@ def one(job):
                 "room_end": float(state.room_temperature), "slab_end": float(state.slab_temperature)}
 
     if first:
-        at = follow(0, first)
+        at = follow(coord0, pump0, state0, 0, first)
         settled = {"settled_room": at["room_end"], "settled_slab": at["slab_end"]}
     else:
         settled = {}
-    out, procs = [], []
+    caches = _capture_caches(coord0)
+    out = []
     for tag, spec in tags.items():
-        got, put = os.pipe()
-        child = os.fork()
-        if not child:  # the same house, pump and arbiter, handed to one law
-            os.close(got)
-            try:
-                fresh_loop()
-                law[0] = m5.install(spec)
-                word = {**follow(first, minutes), **settled}
-            except BaseException as err:  # noqa: BLE001 - the parent raises it
-                word = {"failed": repr(err)}
-            with os.fdopen(put, "w") as f:
-                json.dump(word, f)
-            os._exit(0)
-        os.close(put)
-        procs.append((tag, spec, got, child))
-    for tag, spec, got, child in procs:
-        with os.fdopen(got) as f:
-            res = json.load(f)
-        os.waitpid(child, 0)
-        if "failed" in res:
-            raise RuntimeError(f"{spec} {name} phase {phase}: {res['failed']}")
-        out.append((tag, name, phase, res))
+        c2, p2, s2 = _clone_snapshot(coord0, pump0, state0, caches)
+        fresh_loop()
+        law[0] = m5.install(spec)
+        errors.clear()
+        word = {**follow(c2, p2, s2, first, minutes), **settled}
+        out.append((tag, name, phase, word))
     return out
 
 
@@ -424,16 +463,24 @@ def report(name, judged, mine, main):
           f" sum_mean={sum(r['mean'] for r in rows):+.3f}"
           f" total main={sum(r['cost_main'] for r in rows):.3f} arm={sum(r['cost_arm'] for r in rows):.3f}"
           f" starts main={total(main, 'starts')} arm={total(mine, 'starts')}"
+          f" gstarts main={total(main, 'gate_starts')} arm={total(mine, 'gate_starts')}"
+          f" qual main={total(main, 'qualifying_passes')}/{total(main, 'active_passes')}"
+          f" arm={total(mine, 'qualifying_passes')}/{total(mine, 'active_passes')}"
           f" absdev_kw main={gap(main):.3f} arm={gap(mine):.3f} maxroom main={room(main)} arm={room(mine)} K"
           f" under_h main={total(main, 'under_h'):.2f} arm={total(mine, 'under_h'):.2f}"
           f" dhw main={tank(main)} arm={tank(mine)} kwh main={total(main, 'kwh'):.2f} arm={total(mine, 'kwh'):.2f}")
     for k, r in judged.items():
-        word = "WORSE" if r["worse"] else "BETTER" if r["better"] else "same"
         got, base = [v for (n, _), v in mine.items() if n == k], [v for (n, _), v in main.items() if n == k]
-        print(f"  {word:6s} {k} mean={r['mean']:+.3f} se={r['se']:.3f} "
+        q_m, a_m = sum(x["qualifying_passes"] for x in base), sum(x["active_passes"] for x in base)
+        q_a, a_a = sum(x["qualifying_passes"] for x in got), sum(x["active_passes"] for x in got)
+        p_m, p_a = sum(x["partial_booked_steps"] for x in base), sum(x["partial_booked_steps"] for x in got)
+        g_m, g_a = sum(x["gate_starts"] for x in base), sum(x["gate_starts"] for x in got)
+        word = "VACUOUS" if (a_m == 0 and a_a == 0) else "WORSE" if r["worse"] else "BETTER" if r["better"] else "same"
+        print(f"  {word:7s} {k} mean={r['mean']:+.3f} se={r['se']:.3f} "
               + " ".join(f"{p}={r['parts'][p]:+.3f}" for p in m5.PARTS)
               + f" cost main={r['cost_main']:.3f} arm={r['cost_arm']:.3f}"
-              + f" starts main={r['starts_main']} arm={r['starts_arm']}"
+              + f" starts main={r['starts_main']} arm={r['starts_arm']} gstarts={g_m}/{g_a}"
+              + f" qual={q_m}/{a_m}:{q_a}/{a_a} psteps={p_m}/{p_a}"
               + "".join(f" {f} main={statistics.fmean(x[f] for x in base):.2f} arm={statistics.fmean(x[f] for x in got):.2f}"
                         for f in ("under_h", "above", "kwh"))
               + (f" dhw main={min(x['dhw_min'] for x in base):.1f}C/{statistics.fmean(x['dhw_under_h'] for x in base):.2f}h"
@@ -476,7 +523,7 @@ def main():
     tags = {"main": "main", **{n: n for n in names}, **({"null": "main"} if a.null else {})}
     jobs = [(tags, r, p, a.hours, a.settle, a.unit, a.cycle) for r in rows for p in phases]
     got = {tag: {} for tag in tags}
-    with mp.get_context("fork").Pool(a.jobs, maxtasksperchild=1) as pool:
+    with mp.get_context("spawn").Pool(a.jobs, maxtasksperchild=1) as pool:
         for runs_ in pool.imap_unordered(one, jobs, chunksize=1):
             for tag, key, phase, res in runs_:
                 got[tag][key, phase] = res
