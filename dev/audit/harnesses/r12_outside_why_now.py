@@ -5,7 +5,8 @@
 
 ``run`` solves every golden scenario of the tree it stands in, unrounded, the
 outside report's house, and one short plan per row of the D12 combination
-matrix (``tests/generality_matrix.py``'s pairwise rows). It writes each plan
+matrix (``tests/generality_matrix.py``'s pairwise rows), with one plan that
+heats the tank beside them, since none of theirs does. It writes each plan
 with the judgement's account; ``--only`` names scenarios, ``matrix`` the rows.
 ``compare`` prints per scenario whether plan, trajectories, costs and switches
 are the same to the last bit, which reason labels changed, and the judgement's
@@ -27,7 +28,7 @@ ROOT = Path.cwd()
 sys.path[:0] = [str(ROOT / "custom_components"), str(ROOT / "tests" / "hastub"), str(ROOT / "tests")]
 
 
-def _reported():
+def _reported(tank_c: float = 50.0, **plant):
     """Two zones, no valve, 500 L, an 18 C setback with no return, prices 3.00, 2.33, then 2.10."""
     from datetime import datetime, timezone
 
@@ -38,11 +39,11 @@ def _reported():
     hour = (14 + np.arange(96) / 4) % 24
     prices = np.where((hour >= 14) & (hour < 22), 3.0, np.where((hour >= 10) & (hour < 14), 2.1, 2.33))
     opt = HeatPumpOptimizer(
-        ThermalModel(ThermalParameters(two_zone_enabled=True, buffer_tank_volume=500.0)),
+        ThermalModel(ThermalParameters(two_zone_enabled=True, buffer_tank_volume=500.0, **plant)),
         OptimizationConfig(horizon_hours=24, time_step_minutes=15, target_temp=18.0, min_temp=18.0, max_temp=23.0))
     return opt.optimize(inputs=SolveInputs(
         state=ThermalState(room_temperature=19.0, upper_floor_temperature=19.0, lower_floor_temperature=19.2,
-                           slab_temperature=22.0, outdoor_temperature=4.0),
+                           slab_temperature=22.0, outdoor_temperature=4.0, dhw_temperature=tank_c),
         start_time=datetime(2026, 1, 15, 14, 0, tzinfo=timezone.utc),
         forecast=ForecastSeries(prices=prices, outdoor_temps=np.full(96, 4.0))))
 
@@ -78,6 +79,8 @@ def _scenario(name: str) -> tuple[str, dict]:
     t0, cpu0, th0 = time.perf_counter(), time.process_time(), time.thread_time()
     if name == "outside_report":
         _reported()
+    elif name == "hot water":
+        _reported(42.0, dhw_enabled=True, cop_partload_derate=0.3)
     elif name.startswith("d12 row "):
         _matrix_row(int(name[8:]))
     else:
@@ -105,7 +108,7 @@ def run(out: str, jobs: int, only: list[str]) -> None:
     import golden
     import generality_matrix as gm
     rows_n = len(gm.generate_covering_array(gm.load_population(ROOT)[0]))
-    matrix = [f"d12 row {i}" for i in range(rows_n)]
+    matrix = [f"d12 row {i}" for i in range(rows_n)] + ["hot water"]  # no d12 row's plan heats the tank
     names = [n for o in only for n in (matrix if o == "matrix" else [o])] or [*golden.SCENARIOS, "outside_report", *matrix]
     with ProcessPoolExecutor(jobs) as pool:
         rows = dict(pool.map(_scenario, names))

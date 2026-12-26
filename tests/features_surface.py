@@ -13187,16 +13187,19 @@ R.check("the account walks the whole plan again only where the tank shares a sto
         _why_whole == {"combi store", "wood tank and coil"}, str(sorted(_why_whole)))
 _why_tanks = []
 for _why_derate in (0.0, 0.3):
-    _why_m = _WhyTM(_WhyTP(dhw_enabled=True, cop_partload_derate=_why_derate))
+    _why_m = _WhyTM(_WhyTP(dhw_enabled=True, cop_partload_derate=_why_derate,
+                           defrost_derate=SimpleNamespace(factor=lambda out, humidity: 1.0 - (humidity or 50.0) / 500.0)))
     _why_hw, _why_dr, _why_od = np.where(np.arange(8) % 3 == 0, 1.5, 0.0), np.linspace(0.0, 0.7, 8), np.linspace(-9.0, 8.0, 8)
-    _why_tanks.append((
-        _why_m.simulate_dhw_only(48.0, _why_hw, _why_od, _why_dr, 0.25, np.full(8, 85.0)).tolist(),
-        _why_m.simulate_trajectory_with_dhw(
-            _WhyState(dhw_temperature=48.0), np.full(8, 1.0), _why_hw,
-            _br_tm.WeatherSeries(outdoor_temps=_why_od, humidity=np.full(8, 85.0), dhw_alone=True),
-            dt_hours=0.25, dhw_draw_rates=_why_dr)[4].tolist()))
-R.check("a tank of its own reads the same to the bit walked alone and walked with the house, with a part-load derate and without",
-        all(alone == whole for alone, whole in _why_tanks) and _why_tanks[0] != _why_tanks[1], str(_why_tanks)[:300])
+    _why_air = _br_tm.WeatherSeries(outdoor_temps=_why_od, humidity=np.full(8, 95.0))
+    _why_walks = [_why_m.simulate_trajectory_with_dhw(
+        _WhyState(dhw_temperature=48.0), np.full(8, 1.0), _why_hw, _why_replace(_why_air, **own), dt_hours=0.25, dhw_draw_rates=_why_dr)
+        for own in (dict(dhw_alone=True), {}, dict(dhw_alone=True, humidity=None))]
+    _why_tanks.append(([w[4].tolist() for w in _why_walks], [
+        _br_charges.planned_tank(_why_m, walk, None, _why_hw, _why_air, 48.0, _why_dr, 0.25).tolist() for walk in (None, _why_walks[1])]))
+R.check("a tank of its own is read to the bit as the house's walk has it at the hot water's own level and in the forecast's humidity, "
+        "with a published walk and without, with a part-load derate and without",
+        all(read == [walks[0]] * 2 and walks[2] != walks[0] for walks, read in _why_tanks)
+        and [walks[1] == walks[0] for walks, _ in _why_tanks] == [True, False], str(_why_tanks)[:300])
 
 _, _why_off = _why_solve(_why_wave, -8.0, 19.6, _WHY_HOME, 42.0, dict(space_blocked=True), dhw_enabled=True)
 R.check("a blocked circuit has no run to account for, and the other keeps its own",
