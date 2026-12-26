@@ -84,4 +84,4 @@ wave-script rc=0 (5 of 5 steps)
     | 3 of 136 STRESS CHECKS FAILED
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
 REASON: run.sh rc=1: FAIL no scenario exceeds its own recorded cost by the budget factor  [winter/tariff+cycle at 261.7x its reference vs its own budget 207.3x (recorded 69.1x x 3); confirmed at median 265.9x over 3 re-solves (min 260.5x, max 275.2x); winter/tariff+pv+cycle at 267.9x its reference vs its ow
-VERDICT: INCOMPLETE
+VERDICT: FAIL
