@@ -1,8 +1,12 @@
 {
   "worker": "cloud-2",
-  "state": "polling",
+  "state": "busy",
   "max_slots": 3,
-  "free_slots": 3,
-  "active_jobs": [],
-  "updated_at": "2026-12-26T16:55:46Z"
+  "free_slots": 0,
+  "active_jobs": [
+    "fix-r12-owner-disinfection-cycle-r8",
+    "fix-r12-owner-combi-layered",
+    "review-r12-owner-circulation-planning-2ccf35eb"
+  ],
+  "updated_at": "2026-12-26T16:58:49Z"
 }
