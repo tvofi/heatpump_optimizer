@@ -15292,9 +15292,10 @@
    ],
    "brief": "R12-ONE-ENGINE-P1 (split of R12-ONE-ENGINE, coordinator 26 December). Part 1, the list: the zone forks in zone_heat_losses, zone_loss_bases, house_heat_loss_base and envelope_thermal_mass; the display rows first (D1-141, 147 to 149, 152, 154); split_zones over the list. Plans must not move for any house: null. The four coordinator rows (stored_splits, read_groups, reanchored; D1-133, 415, 425, 426) are part 4's. Starts at the handoff of R12-SIMPLIFY-P08. Design: design/r12-one-engine 819eae91ebd7, approved (probe/design-review-r12-one-engine-819eae91-local 5de7b8d89d); section 4 holds the four parts. Acceptance, every part: the one-number rule of 25 December, per matrix row, in the independent plant; a null is equal to the bit. Rules: one rule for every supported house; no gate, threshold or branch that exists because one test row failed; no supported setup worse beyond the paired null; a row per setup of the combination matrix, or the reason it stays as today. The text and the comments the diff changes are written in the same pull request (ADR-R12-049). No stop date and no round 13: tvofi, 2026-12-25.",
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "next_step": "dispatch fixer.md",
-    "note": "overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-verify-comments, R12-OWNER-EMITTER-P2, R12-ONE-ENGINE-CPU, R12-ONE-ENGINE): plan r12 split of R12-ONE-ENGINE into four parts (coordinator, 26 December); the shared files are part of the approved designs order"
+    "note": "overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-verify-comments, R12-OWNER-EMITTER-P2, R12-ONE-ENGINE-CPU, R12-ONE-ENGINE): plan r12 split of R12-ONE-ENGINE into four parts (coordinator, 26 December); the shared files are part of the approved designs order",
+    "commit": "1ddb1da33f2b6f308417bd1cb553607bc7cea85b"
    },
    "carry": [
     "Design review 5de7b8d89d, item null-coordinator-goldens: the null covers the six coordinator golden scenarios (coord_*) as well as the 50."
