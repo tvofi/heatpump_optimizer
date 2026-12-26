@@ -3,3 +3,4 @@
 1798274455 CKPT INIT and heartbeat posted; fetching and checking out head 29f5879b snapshot 3bc1ce8882d4
 1798274579 HB waits for done-setup
 1798274853 CKPT head 29f5879b checked out; reading nightly.yml pins snapshot 33b5b45dc6a8
+1798274871 HB waits for done-setup-b
