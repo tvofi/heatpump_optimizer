@@ -54,7 +54,7 @@ DUNDER_WRITES = {"__setattr__", "__delattr__", "__setitem__", "__delitem__"}
 
 
 def trees(root: Path) -> dict[str, ast.Module]:
-    return {p.stem: ast.parse(p.read_text()) for p in sorted((Path(root) / PKG).glob("*.py"))}
+    return {p.stem: C.parsed(p, Path(root)) for p in sorted((Path(root) / PKG).glob("*.py"))}
 
 
 # ---------------------------------------------------------------- C2
@@ -71,42 +71,55 @@ def _outside_dunders(t: ast.AST):
         todo.extend(ast.iter_child_nodes(n))
 
 
+def _reflective(t: ast.Module) -> int:
+    n = 0
+    for x in _outside_dunders(t):
+        if isinstance(x, ast.Call):
+            f = x.func
+            if isinstance(f, ast.Attribute) and f.attr in DUNDER_WRITES:
+                n += 1
+            elif isinstance(f, ast.Name) and f.id in ("setattr", "delattr"):
+                n += 1
+            elif isinstance(f, ast.Attribute) and isinstance(f.value, ast.Call) \
+                    and isinstance(f.value.func, ast.Name) and f.value.func.id == "type":
+                n += 1
+            elif isinstance(f, ast.Attribute) and isinstance(f.value, ast.Name) \
+                    and f.value.id in BUILTIN_TYPES and f.attr in C.MUTATORS and x.args:
+                n += 1
+            elif isinstance(f, ast.Call) and isinstance(f.func, ast.Name) and f.func.id == "getattr":
+                n += 1
+            elif isinstance(f, ast.Attribute) and f.attr in ("setitem", "delitem") \
+                    and isinstance(f.value, ast.Name) and f.value.id == "operator":
+                n += 1
+        tg = []
+        if isinstance(x, (ast.Assign, ast.Delete)):
+            tg = x.targets
+        elif isinstance(x, (ast.AugAssign, ast.AnnAssign)):
+            tg = [x.target]
+        for s in tg:
+            if isinstance(s, ast.Subscript):
+                v = s.value
+                if (isinstance(v, ast.Call) and isinstance(v.func, ast.Name) and v.func.id == "vars") or \
+                        (isinstance(v, ast.Attribute) and v.attr == "__dict__"):
+                    n += 1
+    return n
+
+
 def reflective_writes(ts: dict[str, ast.Module]) -> int:
     """Writes and mutations spelled reflectively: explicit ``__setattr__``-family calls,
     ``setattr``/``delattr`` (any name), ``type(x).m(...)``, unbound builtin mutators
     (``list.append(x, ..)``), ``vars(x)[k] =`` / ``x.__dict__[k] =``, ``getattr(o, n)(..)`` and
     ``operator.setitem``/``delitem``."""
+    return sum(C.remembered(t, "reflective_writes", lambda: _reflective(t)) for t in ts.values())
+
+
+def _computed_names(t: ast.Module) -> int:
     n = 0
-    for t in ts.values():
-        for x in _outside_dunders(t):
-            if isinstance(x, ast.Call):
-                f = x.func
-                if isinstance(f, ast.Attribute) and f.attr in DUNDER_WRITES:
-                    n += 1
-                elif isinstance(f, ast.Name) and f.id in ("setattr", "delattr"):
-                    n += 1
-                elif isinstance(f, ast.Attribute) and isinstance(f.value, ast.Call) \
-                        and isinstance(f.value.func, ast.Name) and f.value.func.id == "type":
-                    n += 1
-                elif isinstance(f, ast.Attribute) and isinstance(f.value, ast.Name) \
-                        and f.value.id in BUILTIN_TYPES and f.attr in C.MUTATORS and x.args:
-                    n += 1
-                elif isinstance(f, ast.Call) and isinstance(f.func, ast.Name) and f.func.id == "getattr":
-                    n += 1
-                elif isinstance(f, ast.Attribute) and f.attr in ("setitem", "delitem") \
-                        and isinstance(f.value, ast.Name) and f.value.id == "operator":
-                    n += 1
-            tg = []
-            if isinstance(x, (ast.Assign, ast.Delete)):
-                tg = x.targets
-            elif isinstance(x, (ast.AugAssign, ast.AnnAssign)):
-                tg = [x.target]
-            for s in tg:
-                if isinstance(s, ast.Subscript):
-                    v = s.value
-                    if (isinstance(v, ast.Call) and isinstance(v.func, ast.Name) and v.func.id == "vars") or \
-                            (isinstance(v, ast.Attribute) and v.attr == "__dict__"):
-                        n += 1
+    for x in _outside_dunders(t):
+        if isinstance(x, ast.Call) and isinstance(x.func, ast.Name) \
+                and x.func.id in ("getattr", "hasattr", "setattr", "delattr") and len(x.args) >= 2 \
+                and not isinstance(x.args[1], ast.Constant):
+            n += 1
     return n
 
 
@@ -114,14 +127,7 @@ def computed_attr_access(ts: dict[str, ast.Module]) -> int:
     """C2b: ``getattr``/``hasattr``/``setattr``/``delattr`` whose NAME is not a literal. A
     computed-name read is how a hub handle escapes the role engine without any reflective
     write (red-team attempt 13's ``_live(name)``)."""
-    n = 0
-    for t in ts.values():
-        for x in _outside_dunders(t):
-            if isinstance(x, ast.Call) and isinstance(x.func, ast.Name) \
-                    and x.func.id in ("getattr", "hasattr", "setattr", "delattr") and len(x.args) >= 2 \
-                    and not isinstance(x.args[1], ast.Constant):
-                n += 1
-    return n
+    return sum(C.remembered(t, "computed_attr_access", lambda: _computed_names(t)) for t in ts.values())
 
 
 # ---------------------------------------------------------------- C3
@@ -169,6 +175,36 @@ def _window_size(n: ast.AST, imports: dict[str, str]) -> int:
     return 1 + sum(_window_size(c, imports) for c in ast.iter_child_nodes(n) if c is not label)
 
 
+def _windows(S, tree: ast.Module, rel: str, imports: dict[str, str], gap: int | None):
+    """(digest, owner) of every window of ``gapped_clones`` in one module."""
+    modalias = S._module_aliases(tree)
+    for fn in S.all_functions(tree):
+        local, owner, stack = S._local_names(fn), (rel, fn.name, fn.lineno), [fn]
+        while stack:
+            node = stack.pop()
+            stack += [c for c in ast.iter_child_nodes(node)
+                      if not isinstance(c, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda, ast.ClassDef))]
+            blocks = [getattr(node, f) for f in ("body", "orelse", "finalbody")
+                      if isinstance(getattr(node, f, None), list) and getattr(node, f)
+                      and isinstance(getattr(node, f)[0], ast.stmt)]
+            for block in blocks + [h.body for h in getattr(node, "handlers", []) or []]:
+                block = [s for s in block if not S._is_docstring(s)
+                         and not isinstance(s, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))]
+                size = [_window_size(s, imports) for s in block]
+                form: dict[int, str] = {}
+                for i in range(len(block)):
+                    for j in range(i + 1, len(block) if gap is None else min(len(block), i + 2 + gap)):
+                        if size[i] + size[j] < S.DUP_MIN_NODES:
+                            continue
+                        for k in (i, j):
+                            if k not in form:
+                                form[k] = _statement_form(S, block[k], local, modalias, imports)
+                        names: dict[str, str] = {}
+                        key = _LOCAL.sub(lambda m: names.setdefault(m.group(1), f"v{len(names)}"),
+                                         form[i] + form[j])
+                        yield hashlib.sha1(key.encode()).hexdigest(), owner
+
+
 def gapped_clones(S, trees, gap: int | None = None) -> list[list[tuple[str, str, int]]]:
     """``S.duplicate_clones`` with a window of ANY two statements of a block, in order, instead of two
     adjacent ones. A copy keeps every statement of its original in order, so whatever is interleaved
@@ -182,32 +218,10 @@ def gapped_clones(S, trees, gap: int | None = None) -> list[list[tuple[str, str,
     windows: dict[str, set] = defaultdict(set)
     imported = package_imports(dict(trees))
     for path, tree in trees:
-        rel, modalias, imports = str(path.relative_to(S.REPO_ROOT)), S._module_aliases(tree), imported[path]
-        for fn in S.all_functions(tree):
-            local, owner, stack = S._local_names(fn), (rel, fn.name, fn.lineno), [fn]
-            while stack:
-                node = stack.pop()
-                stack += [c for c in ast.iter_child_nodes(node)
-                          if not isinstance(c, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda, ast.ClassDef))]
-                blocks = [getattr(node, f) for f in ("body", "orelse", "finalbody")
-                          if isinstance(getattr(node, f, None), list) and getattr(node, f)
-                          and isinstance(getattr(node, f)[0], ast.stmt)]
-                for block in blocks + [h.body for h in getattr(node, "handlers", []) or []]:
-                    block = [s for s in block if not S._is_docstring(s)
-                             and not isinstance(s, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))]
-                    size = [_window_size(s, imports) for s in block]
-                    form: dict[int, str] = {}
-                    for i in range(len(block)):
-                        for j in range(i + 1, len(block) if gap is None else min(len(block), i + 2 + gap)):
-                            if size[i] + size[j] < S.DUP_MIN_NODES:
-                                continue
-                            for k in (i, j):
-                                if k not in form:
-                                    form[k] = _statement_form(S, block[k], local, modalias, imports)
-                            names: dict[str, str] = {}
-                            key = _LOCAL.sub(lambda m: names.setdefault(m.group(1), f"v{len(names)}"),
-                                             form[i] + form[j])
-                            windows[hashlib.sha1(key.encode()).hexdigest()].add(owner)
+        rel, imports = str(path.relative_to(S.REPO_ROOT)), imported[path]
+        key = "windows", rel, gap, S.DUP_MIN_NODES, ANNOTATED_AS_PLAIN, frozenset(imports.items())
+        for digest, owner in C.remembered(tree, key, lambda: list(_windows(S, tree, rel, imports, gap))):
+            windows[digest].add(owner)
     parent: dict = {}
 
     def find(x):
@@ -359,7 +373,7 @@ def unread_private_globals(ts: dict[str, ast.Module]) -> int:
     attr_stored: set[str] = set()
     class_names: set[str] = set()
     for t in ts.values():
-        skip = _unread_ids(t)
+        skip = C.remembered(t, "unread", lambda: _unread_ids(t))
         for x in ast.walk(t):
             if isinstance(x, ast.ClassDef):
                 class_names.add(x.name)

@@ -148,7 +148,7 @@ def _mentions(tree: ast.AST, name: str) -> list[ast.AST]:
 def _refuse_written_elsewhere(pkg_dir: Path) -> None:
     """No other module may write the table: a store to it, a delete of it, or a mutating call on it."""
     for p in sorted(pkg_dir.rglob("*.py")):
-        tree = ast.parse(p.read_text())
+        tree = C.parsed(p, pkg_dir.parents[1])
         if p == pkg_dir / "const.py" or not _mentions(tree, TABLE):
             continue
         imports = C.external_imports(tree)
@@ -172,7 +172,7 @@ def overrides(root: Path) -> dict[str, str]:
     p = Path(root) / C.PKG_REL / "const.py"
     if not p.exists():
         return {}
-    tree = ast.parse(p.read_text())
+    tree = C.parsed(p, Path(root))
     mentions = _mentions(tree, TABLE)
     if not mentions:
         if any(isinstance(n, ast.alias) and n.name == "*" for n in C.walk(tree)):

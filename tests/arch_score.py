@@ -1456,13 +1456,62 @@ def flat_walk() -> None:
     """``vector._walk`` stands in for ``ast.walk`` in a measurement: the same nodes in the same order. Read on the
     pinned package, so a change to the integration cannot move the result."""
     import cases
+    from archscore.metrics import common
     with tempfile.TemporaryDirectory(prefix="archscore-walk-") as tmp:
         mods = sorted((cases.extract_pin(Path(tmp)) / "custom_components" / "heatpump_optimizer").glob("*.py"))
         bad = [p.name for p in mods
                for tree in [ast.parse(p.read_text())]
                if [id(n) for n in vector._walk(tree)] != [id(n) for n in vector.STDLIB_WALK(tree)]]
+        kids = [p.name for p in mods for tree in [ast.parse(p.read_text())]
+                if any([id(c) for c in vector._children(n)] != [id(c) for c in vector.STDLIB_CHILDREN(n)] for n in vector.STDLIB_WALK(tree))]
+        kept = [p.name for p in mods for tree in [common.parsed(p, Path(tmp))] for n in vector.STDLIB_WALK(tree) if isinstance(n, vector._WALKED)
+                for _twice in "ab" if [id(x) for x in vector._walk(n)] != [id(x) for x in vector.STDLIB_WALK(n)]]
     R.check("the flat walk yields ast.walk's nodes, in its order, over every module", mods and not bad,
             f"{len(mods)} modules {bad[:5]}")
+    R.check("the flat children are ast.iter_child_nodes's, in its order, of every node", not kids, f"{kids[:5]}")
+    R.check("a remembered walk is the walk, the first time and the second", not kept, f"{kept[:5]}")
+
+
+def remembered_trees() -> None:
+    """What a process keeps of a parsed module is the module's alone: a tree measured after another reads as it does first."""
+    from archscore.metrics import common
+    body = "def {f}(xs, key):\n    total = sum(x * 2 for x in xs if x)\n    print(total, key, len(xs), sep=', ')\n    return total + len(key)\n"
+    plain = {"coordinator": _FOOT_PKG % "pass", "a": body.format(f="one"), "b": body.format(f="two"), "c": body.format(f="one")}
+    trees = [plain, {**plain, "b": "X = 1\n"}, {**plain, "a": "_gone = 1\n" + plain["a"]}, {**plain, "c": plain["b"]}, plain]
+
+    def read(sources: dict[str, str]) -> dict:
+        with tempfile.TemporaryDirectory(prefix="archscore-kept-") as tmp:
+            pkg = Path(tmp) / "custom_components" / "heatpump_optimizer"
+            pkg.mkdir(parents=True)
+            for name, text in sources.items():
+                (pkg / f"{name}.py").write_text(text)
+            return {k: v for k, v in vector.measure(Path(tmp)).items() if not k.startswith("_")}  # an error names the folder
+
+    def forget() -> None:
+        common._PARSED.clear()
+        common._REMEMBERED.clear()
+
+    fresh = []
+    for t in trees:
+        forget()
+        fresh.append(read(t))
+    forget()
+    after = [read(t) for t in trees]
+    was, common.MAX_PARSED = common.MAX_PARSED, 3
+    try:
+        forget()
+        full = [read(t) for t in trees]
+        held = len(common._PARSED)
+    finally:
+        common.MAX_PARSED = was
+    with tempfile.TemporaryDirectory(prefix="archscore-kept-") as one, tempfile.TemporaryDirectory(prefix="archscore-kept-") as two:
+        for root in (one, two):
+            for name in ("a.py", "b.py"):
+                (Path(root) / name).write_text("X = 1\n")
+        a, b, again = (common.parsed(Path(root) / name, Path(root)) for root, name in ((one, "a.py"), (one, "b.py"), (two, "a.py")))
+    R.check("one module in two trees is parsed once, and two modules of one text are two", a is again and a is not b)
+    R.check("a tree measured after others reads as it does alone", after == fresh and len({str(v) for v in fresh}) >= 3, f"{len({str(v) for v in fresh})} {after} {fresh}")
+    R.check("and so it does when the store of parsed modules is full and starts anew", full == fresh and held <= 3, f"{held} {full} {fresh}")
 
 
 def counter_switches() -> None:
@@ -2593,6 +2642,7 @@ def main() -> int:
     boundary_corpus()
     private_global_corpus()
     flat_walk()
+    remembered_trees()
     counter_switches()
     footprint_methods()
     annotated_clones()

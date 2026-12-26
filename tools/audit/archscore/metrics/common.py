@@ -144,6 +144,37 @@ def is_scalar(ann: ast.AST | None) -> bool:
     return ann is not None and set(ast.unparse(ann).strip("'\"").split(" | ")) <= SCALARS
 
 
+#: (path in the tree, text) -> the parsed module; id of a module, class or function in one -> what is remembered of it.
+#: A process that measures the red-team cases reads some sixty modules per case, of which a case changes one or two.
+_PARSED: dict[tuple[str, str], ast.Module] = {}
+_REMEMBERED: dict[int, dict] = {}
+MAX_PARSED = 200
+
+
+def parsed(path: Path, root: Path) -> ast.Module:
+    """The module at ``path``, one tree for every reader of that text at that path: no metric changes a tree it did not
+    copy. The path is in the key because two modules of one text are two modules to a reader keyed by node."""
+    key = Path(path).relative_to(root).as_posix(), Path(path).read_text()
+    if key not in _PARSED:
+        if len(_PARSED) >= MAX_PARSED:
+            _PARSED.clear()
+            _REMEMBERED.clear()
+        tree = _PARSED[key] = ast.parse(key[1], filename=key[0])
+        _REMEMBERED.update((id(n), {}) for n in walk(tree) if isinstance(n, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)))
+    return _PARSED[key]
+
+
+def remembered(node: ast.AST, key, make):
+    """``make()``, kept while ``node`` is a module, class or function of a parsed tree, and made anew of any other node.
+    ``key`` names what is made and holds all it depends on beside the node."""
+    kept = _REMEMBERED.get(id(node))
+    if kept is None:
+        return make()
+    if key not in kept:
+        kept[key] = make()
+    return kept[key]
+
+
 def walk(node: ast.AST) -> list:
     """``ast.walk`` as a memoized list (the trees are never mutated)."""
     hit = _WALK.get(id(node))
@@ -437,7 +468,7 @@ class Pkg:
             rel = path.relative_to(self.root).as_posix()
             name = path.relative_to(self.dir).as_posix()[:-3].replace("/", ".")
             src = path.read_text()
-            self.mods[name] = Mod(name, path, rel, ast.parse(src, filename=rel), src.splitlines())
+            self.mods[name] = Mod(name, path, rel, parsed(path, self.root), src.splitlines())
         self.type_checking_imports: set[int] = set()
         for m in self.mods.values():
             self.type_checking_imports |= _in_type_checking(m.tree)
