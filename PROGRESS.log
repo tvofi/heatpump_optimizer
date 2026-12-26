@@ -58,3 +58,4 @@
 1798262449 HB alive
 1798262545 HB waits for done-pp
 1798263030 HB waits for done-bp
+1798263187 CKPT RETURN: code fe7e676c978386b7284d0729b72779488c4e51a4 on handoff/r12-simplify-p03; body REFUSED PREDICTOR (r10_deeplink_mutants anchor, inherited from batch F3), kept at handoff-wip/r12-simplify-p03-body 587b9c5f; check_scopes D5 s2 also inherited (base 4552, max 4500) snapshot a7e11cea188a
