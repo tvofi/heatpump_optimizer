@@ -1,0 +1,30 @@
+
+=== Stress and economics ===
+shoulder/tariff+pv+cycle: cpu 9913.7 ms ref 29.3 ms ratio 337.992 evals 3194 simulate 14401704
+winter/tariff+cycle: cpu 7779.4 ms ref 30.5 ms ratio 254.881 evals 2618 simulate 11870834
+winter/tariff+pv+cycle: cpu 7907.2 ms ref 29.4 ms ratio 268.95 evals 2618 simulate 11870834
+
+=== Stress and economics ===
+shoulder/tariff+pv+cycle: cpu 10804.6 ms ref 32.0 ms ratio 337.557 evals 3194 simulate 14401704
+winter/tariff+cycle: cpu 8220.5 ms ref 34.4 ms ratio 238.752 evals 2618 simulate 11870834
+winter/tariff+pv+cycle: cpu 7990.8 ms ref 34.9 ms ratio 229.108 evals 2618 simulate 11870834
+
+=== Stress and economics ===
+shoulder/tariff+pv+cycle: cpu 9939.1 ms ref 30.1 ms ratio 330.019 evals 3194 simulate 14401704
+winter/tariff+cycle: cpu 7984.2 ms ref 35.0 ms ratio 228.134 evals 2618 simulate 11870834
+winter/tariff+pv+cycle: cpu 7922.5 ms ref 31.2 ms ratio 253.97 evals 2618 simulate 11870834
+
+=== Stress and economics ===
+shoulder/tariff+pv+cycle: cpu 10509.5 ms ref 61.3 ms ratio 171.324 evals 3194 simulate 14401704
+winter/tariff+cycle: cpu 8640.2 ms ref 34.6 ms ratio 249.536 evals 2618 simulate 11870834
+winter/tariff+pv+cycle: cpu 8519.6 ms ref 29.4 ms ratio 290.239 evals 2618 simulate 11870834
+
+=== Stress and economics ===
+shoulder/tariff+pv+cycle: cpu 10555.4 ms ref 30.5 ms ratio 345.944 evals 3194 simulate 14401704
+winter/tariff+cycle: cpu 8064.0 ms ref 30.7 ms ratio 262.507 evals 2618 simulate 11870834
+winter/tariff+pv+cycle: cpu 7996.0 ms ref 29.5 ms ratio 271.045 evals 2618 simulate 11870834
+
+=== Stress and economics ===
+shoulder/tariff+pv+cycle: cpu 9864.7 ms ref 29.4 ms ratio 335.365 evals 3194 simulate 14401704
+winter/tariff+cycle: cpu 7568.7 ms ref 28.9 ms ratio 261.535 evals 2618 simulate 11870834
+winter/tariff+pv+cycle: cpu 7570.7 ms ref 29.8 ms ratio 254.328 evals 2618 simulate 11870834
