@@ -12173,7 +12173,7 @@ from heatpump_optimizer import pump_arbiter as _lb_pa  # noqa: E402
 from heatpump_optimizer import supply_hold as _lb_sh  # noqa: E402
 from heatpump_optimizer import sysid as _lb_sysid  # noqa: E402
 from plants import _SA_T0, _ShClock  # noqa: E402
-from heatpump_optimizer.accuracy import LEAD_BUCKETS as _LB_LEADS  # noqa: E402
+from heatpump_optimizer.const import LEAD_BUCKETS as _LB_LEADS  # noqa: E402
 
 
 
