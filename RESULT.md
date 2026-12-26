@@ -34,7 +34,7 @@ guard_pins rc=0 (11 s, logs/025.log)
 harness_headers rc=0 (174 s, logs/026.log)
 manual_plan rc=0 (16 s, logs/027.log)
 md_tables rc=0 (0 s, logs/028.log)
-optimality: NOT RUN
+optimality: NOT RUN to its end yet: running for 3 min, last line: ok   one|shoulder|winter_cold: every candidate is refined (refined == candidates)
 plan_view: NOT RUN
 card: NOT RUN
 card_drift: NOT RUN
