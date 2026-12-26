@@ -1,0 +1,51 @@
+# RESULT: 4935-abdbc164-selftests39
+
+head=abdbc16458d5510bbc7f9ced2303a442cac5e439
+target=abdbc16458d5510bbc7f9ced2303a442cac5e439
+main=959b258ff49d51b2a8e3d45f9c74910b8077b85f
+tree=352f28698ff6eff0e34764dc57263bfa0f9c9368
+
+self-test launch: NOT RUN
+self-test tick-loop: NOT RUN
+self-test heartbeat-andon: NOT RUN
+self-test beat-job-rows: NOT RUN
+self-test selftest-absorb: NOT RUN
+self-test hooks-setup: NOT RUN
+self-test offline-spy: NOT RUN
+self-test agy-local-ports: NOT RUN
+self-test throwaway-git-helper: NOT RUN
+self-test merge-train: NOT RUN
+self-test head-readiness: NOT RUN
+self-test batch-build: NOT RUN
+self-test carry-check-and-the: NOT RUN
+self-test train-launcher: NOT RUN
+self-test github-rest-client: NOT RUN
+self-test ci-prelude: NOT RUN
+self-test ci-shards: NOT RUN
+self-test gate-predicate: NOT RUN
+self-test gate-sweep: NOT RUN
+self-test code-scanning-alert-lister: NOT RUN
+self-test ruleset-cut-over-instrument: NOT RUN
+self-test sweep-driver: NOT RUN
+self-test gantt-and-verdict-audit: NOT RUN
+self-test survivor-list: NOT RUN
+self-test mutant-router: NOT RUN
+self-test ci-probe-instrument: NOT RUN
+self-test code-scanning-wait: NOT RUN
+self-test ci-predictor: NOT RUN
+self-test local-alert-lister: NOT RUN
+self-test alert-lister-mutants: NOT RUN
+self-test prepr: NOT RUN
+self-test open-pr: NOT RUN
+self-test pr-args: NOT RUN
+self-test beatd: NOT RUN
+self-test update-pr: NOT RUN
+self-test dev-controls: NOT RUN
+self-test seat-controls: NOT RUN
+self-test mutant-driver-anchors: NOT RUN
+self-test selftest-scope: NOT RUN
+self-test selftest-scope-mutants: NOT RUN
+self-test unread: NOT RUN
+
+NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
+VERDICT: INCOMPLETE
