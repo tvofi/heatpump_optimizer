@@ -144,7 +144,7 @@ self-test pin-rule rc=0 (0 s, logs/135.log)
 self-test github-rest-client rc=0 (0 s, logs/136.log)
 self-test ci-prelude rc=0 (0 s, logs/137.log)
 self-test ci-shards rc=0 (0 s, logs/138.log)
-self-test gate-predicate: NOT RUN
+self-test gate-predicate rc=0 (0 s, logs/139.log)
 self-test gate-sweep: NOT RUN
 self-test code-scanning-alert-lister: NOT RUN
 self-test ruleset-cut-over-instrument: NOT RUN
