@@ -5,7 +5,7 @@ target=2dffeb3f1e5022e6c2fa3585d9fccf45140bed30
 main=fa4cebecc866c65898c444af7b823637e8886d04
 tree=800bbddbf6b0ec7063756ce062738a6fcf3dce7b
 
-entities: NOT RUN
+entities: NOT RUN to its end yet: running for 3 min, last line: ok   a branch that edited the claim file and kept main's list is still inherited
 python3 tests/features_cycle.py: NOT RUN
 python3 tests/features.py: NOT RUN
 python3 tests/features_inputs.py: NOT RUN
