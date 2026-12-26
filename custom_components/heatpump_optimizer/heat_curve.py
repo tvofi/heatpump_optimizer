@@ -51,7 +51,7 @@ import logging
 import math
 import time
 from collections import deque
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any
@@ -260,17 +260,19 @@ async def publish_ecl110_topics(
     retain: Any,
     displace_int: int,
     legacy_payload: Ecl110Payload,
+    still: Callable[[], bool] = lambda: True,
 ) -> bool:
     """Write the displace command to whichever ECL110 topics are configured.
 
     Each arm swallows its own MQTT failure, so a broken legacy topic never
     suppresses the direct ``/set`` write that supersedes it. True when every
-    configured topic took its publish.
+    configured topic took its publish. ``still`` is asked before each send:
+    False once the step this displace belongs to has ended.
     """
-    sent = True
+    sent = still()
 
     # Preferred path: write plain numeric payload directly to /set topic.
-    if set_topic:
+    if set_topic and sent:
         try:
             await hass.services.async_call(
                 "mqtt",
@@ -291,6 +293,8 @@ async def publish_ecl110_topics(
             log_held(hass, f"ecl110_set_topic:{set_topic}", False)
 
     # Backward compatibility path: optional legacy JSON command topic.
+    if not still():
+        return False
     if command_topic:
         try:
             await hass.services.async_call(
@@ -322,6 +326,7 @@ async def publish(
     *,
     mode_off: bool = False,
     released: bool = False,
+    still: Callable[[], bool] = lambda: True,
 ) -> bool:
     """Fan one displace out: the MQTT arms first, then the entity arm.
 
@@ -351,10 +356,11 @@ async def publish(
             config.ecl110_mqtt_retain,
             displace_int,
             legacy_payload,
+            still,
         )
     if config.heat_curve_displace_entity and not mode_off:
         persistent = config.heat_curve_target_kind == HEAT_CURVE_KIND_PERSISTENT
-        await (write_persistent if persistent else write_displace)(hass, entry, config, displace_int)
+        await (write_persistent if persistent else write_displace)(hass, entry, config, displace_int, still)
         held = state_for(entry)
         failed, held.send_failed = held.send_failed, False
         sent = sent and not failed
@@ -415,7 +421,9 @@ def write_cap_per_day(config: Any) -> int:
     return int(2 * 1440 / max(1.0, float(config.optimization_interval)))
 
 
-async def write_displace(hass: Any, entry: Any, config: Any, displace_int: int) -> bool:
+async def write_displace(
+    hass: Any, entry: Any, config: Any, displace_int: int, still: Callable[[], bool] = lambda: True
+) -> bool:
     """The entity arm: write ``displace_int`` K to the offset entity; True when sent.
 
     Every failure is latched on ``entry`` and swallowed: the cycle and the
@@ -452,7 +460,7 @@ async def write_displace(hass: Any, entry: Any, config: Any, displace_int: int) 
                 "Heat-curve entity %s: %d writes in 24 h reached the guard, refused", entity_id, cap):
         return False
     async with off_restore.writing(hass, entry, CONSUMER):  # armed and sent before any restore of it
-        if not await off_restore.async_arm(hass, entry, config, CONSUMER):
+        if not (await off_restore.async_arm(hass, entry, config, CONSUMER) and still()):
             held.send_failed = True
             return False
         if not await _send(hass, entry, entity_id, target):
@@ -572,7 +580,9 @@ def _persistent_refusal(entity_id: str, reading: NumberReading | None) -> tuple[
     return per_k, None
 
 
-async def write_persistent(hass: Any, entry: Any, config: Any, displace_int: int) -> bool:
+async def write_persistent(
+    hass: Any, entry: Any, config: Any, displace_int: int, still: Callable[[], bool] = lambda: True
+) -> bool:
     """Kind persistent's arm: write baseline + ``displace_int`` K; True when sent.
 
     Every failure is latched on ``entry`` and swallowed, as the offset arm's.
@@ -610,11 +620,12 @@ async def write_persistent(hass: Any, entry: Any, config: Any, displace_int: int
     log_held(entry, "heat_curve_saturated", saturated,
              "Heat-curve entity %s range narrower than the displace %s K: sending %s",
              entity_id, displace_int, target)
-    return await _write_persistent_target(hass, entry, config, state, reading.value, target, seen)
+    return await _write_persistent_target(hass, entry, config, state, reading.value, target, seen, still)
 
 
 async def _write_persistent_target(
-    hass: Any, entry: Any, config: Any, state: dict[str, Any], reading: float, target: float, seen: str
+    hass: Any, entry: Any, config: Any, state: dict[str, Any], reading: float, target: float, seen: str,
+    still: Callable[[], bool] = lambda: True,
 ) -> bool:
     """W1, the dwell, the W3 latch and the day's budget, then arm and write ahead."""
     entity_id = config.heat_curve_displace_entity
@@ -645,18 +656,32 @@ async def _write_persistent_target(
         return False
     async with off_restore.writing(hass, entry, CONSUMER):  # armed and sent before any restore of it
         if not await off_restore.async_arm(hass, entry, config, CONSUMER) \
-                or (still := number_reading(hass, entity_id)) is None or still.value is None:
+                or (after := number_reading(hass, entity_id)) is None or after.value is None:
             state_for(entry).send_failed = True
             return False  # refused, or gone while the arm saved: nothing recorded, no dwell or day's write spent
-        misses = int(state.get("misses") or 0)
+        prior = dict(state)
         _record_write(state, target, now, reading)
         state["misses"] = int(retry)
-        await off_restore.async_save_state(hass, entry)
+        if not await _saved_ahead(hass, entry, state, prior, still):
+            return False
         if await _send(hass, entry, entity_id, target):
             return True
-        state["misses"] = misses  # raised call never reached entity: no miss, dwell/count kept
+        state["misses"] = prior.get("misses", 0)  # raised call never reached entity: no miss, dwell/count kept
         await off_restore.async_save_state(hass, entry)
         return False
+
+
+async def _saved_ahead(
+    hass: Any, entry: Any, state: dict[str, Any], prior: dict[str, Any], still: Callable[[], bool]
+) -> bool:
+    """Save the record written ahead of its send; False, with ``prior`` put back, once the step ended meanwhile."""
+    await off_restore.async_save_state(hass, entry)
+    if not (running := still()):
+        state.clear()
+        state.update(prior)
+        state_for(entry).send_failed = True
+        await off_restore.async_save_state(hass, entry)
+    return running
 
 
 def diagnostics(entry: Any, config: Any) -> dict[str, Any]:

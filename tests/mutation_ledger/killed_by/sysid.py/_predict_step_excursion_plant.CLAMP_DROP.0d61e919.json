@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:_predict_step_excursion_plant CLAMP_DROP 0d61e919",
+  "killed_by": "tests/features_actuation.py",
+  "old": "            peak = max(peak, off())",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`peak = (peak)`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=7."
+}

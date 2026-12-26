@@ -214,17 +214,17 @@ published first and are never affected by it. When a plan goes stale, both the
 entity arm and the MQTT topics hand back to 0, as on off or unload.
 
 **Turning it off.** Switching the optimizer to off writes 0 to the entity,
-and so does unloading the integration (a reload after an options change, a
-disable, or Home Assistant stopping), so the curve is back where the
-controller had it. Only a value the optimizer wrote is restored; an install
+and so does unloading the integration (a reload after an options change, or a
+disable), so the curve is back where the controller had it. Home Assistant
+stopping or restarting writes nothing: the last offset stays until the
+optimizer runs again. Only a value the optimizer wrote is restored; an install
 that never wrote leaves the entity alone. The MQTT topics get the same:
 once the optimizer has published to them, off and unload publish displace 0
 to each configured topic, retained when retain is on. While off, nothing
 else is written.
-A write the optimizer made before a crash is restored at the next start's
-first off or unload. When Home Assistant is stopping, the controller's own
-integration may already be gone; the 0 is then attempted, the failure logged,
-and the restore kept for the next off or unload.
+A write made before a crash or a Home Assistant stop is restored at the first
+off or unload after the next start. A write back that fails is logged and kept
+for the next off or unload.
 
 **Example: a Luxtronik controller with the SHI interface** (alpha innotec,
 Novelan and others). python-luxtronik (Bouni/python-luxtronik at
@@ -289,10 +289,11 @@ offset kind's 24-hour loop guard does not apply to this kind; the daily cap
 replaces it.
 
 **Turning it off.** Switching the optimizer off, and every unload (a reload
-after an options change, a disable, Home Assistant stopping), writes the
-baseline back to the entity it was read from, even if you have since named
-another entity or cleared it; the new entity is only read and written after
-that. A write back that fails is logged, kept, and tried again at the next off
+after an options change, or a disable), writes the baseline back to the entity
+it was read from, even if you have since named another entity or cleared it;
+the new entity is only read and written after that. Home Assistant stopping or
+restarting writes nothing: the entity keeps the last value, and the baseline is
+kept for the next off or unload. A write back that fails is logged, kept, and tried again at the next off
 or unload. Removing the integration writes nothing: if a baseline is still
 owed then, a warning names the entity and the value to set by hand.
 

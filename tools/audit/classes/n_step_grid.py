@@ -89,11 +89,11 @@ def selector_seams():
 # Each card input: the class it is found by, and the legal stored value its
 # value binding can carry (the backend validator that admits it).
 CARD_BINDINGS = {
-    "wi-temp": (21.3, "comfort_temp_day: services._COMFORT_TEMP_C = _float_range(5, 30), any float"),
-    "wi-dhw-min": (45.3, "dhw_min_temperature: services._DHW_MIN_TEMP_C, any float; max = published "
+    "wi-temp": (21.3, "comfort_temp_day: option_range = 16..26, any float"),
+    "wi-dhw-min": (45.3, "dhw_min_temperature: option_range = 35..55, any float; max = published "
                    "dhw_min_temperature_max = round(dhw_setpoint - 5.0, 1), dhw_setpoint any float"),
-    "wi-quiet-frac": (0.62, "silent_mode_power_fraction: apply_schedule vol.Range(0.0, 1.0), any float"),
-    "sp-setpoint": (21.3, "manual_setpoint: assign_entity vol.Range(0, 30), any float"),
+    "wi-quiet-frac": (0.62, "silent_mode_power_fraction: apply_schedule option_range = 0.6..1.0, any float"),
+    "sp-setpoint": (21.3, "manual_setpoint: assign_entity option_range = 0..30, any float"),
     "wi-wood-liters": (None, "liters only ever from this input's own value or the constant 50 (card :12869, :12880)"),
 }
 CARD_MAX_OVERRIDE = {"wi-dhw-min": 50.3}  # ceiling for a stored dhw_setpoint of 55.3

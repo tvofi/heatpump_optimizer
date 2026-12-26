@@ -343,8 +343,8 @@ simulate_plan:
     target_temp:
       selector:
         number:
-          min: 5
-          max: 30
+          min: 15
+          max: 28
           step: 0.5
           unit_of_measurement: °C
     min_temp:
@@ -370,8 +370,8 @@ simulate_plan:
     comfort_temp_day:
       selector:
         number:
-          min: 5
-          max: 30
+          min: 16
+          max: 26
           step: 0.5
           unit_of_measurement: °C
     comfort_temp_night:
@@ -384,8 +384,8 @@ simulate_plan:
     dhw_setpoint:
       selector:
         number:
-          min: 30
-          max: 75
+          min: 40
+          max: 65
           step: 1
           unit_of_measurement: °C
     dhw_min_temperature:
@@ -404,7 +404,7 @@ simulate_plan:
     day_end_hour:
       selector:
         number:
-          min: 0
+          min: 1
           max: 24
           step: 1
     dhw_windows:
@@ -515,7 +515,7 @@ apply_schedule:
     day_end_hour:
       selector:
         number:
-          min: 0
+          min: 1
           max: 24
           step: 1
     dhw_windows:
@@ -536,22 +536,22 @@ apply_schedule:
     comfort_temp_day:
       selector:
         number:
-          min: 5
-          max: 30
+          min: 16
+          max: 26
           step: 0.5
           unit_of_measurement: °C
     dhw_setpoint:
       selector:
         number:
-          min: 30
-          max: 75
+          min: 40
+          max: 65
           step: 1
           unit_of_measurement: °C
     target_temperature:
       selector:
         number:
-          min: 5
-          max: 30
+          min: 15
+          max: 28
           step: 0.5
           unit_of_measurement: °C
     dhw_min_temperature:

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/disinfection.py:_entity_ids BOOLOP 4d48ba12",
+  "killed_by": "tests/features_dhw.py",
+  "old": "    return [e for e in stored if isinstance(e, str) and e] if isinstance(stored, list) else current",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return [e for e in stored if isinstance(e, str) or e] if isinstance(stored, list) else current`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=1."
+}

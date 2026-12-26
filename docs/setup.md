@@ -122,7 +122,7 @@ Optimizer** (from the Home Assistant Marketplace on 2026.11 and later, from
 HACS before it, or a manual install; see the
 [README](../README.md#installation) for all three).
 
-The first two screens are the only required answers in the whole flow. After
+The opening screens hold the only required answers in the whole flow. After
 them, the flow asks how you want to finish, and each of the three answers
 still ends with a working entry. The whole flow, as the integration walks it,
 is drawn under the [README's Quick start](../README.md#quick-start--the-first-30-minutes).
@@ -132,7 +132,7 @@ what creates the entry.
 
 ## Screen 1 · Price source and weather
 
-![The first screen: the experimental, no-warranty notice, a name, the electricity price source, a Tibber token field, a price-sensor picker and the required weather forecast picker](img/setup/01-first-screen.png)
+![The first screen: the experimental, no-warranty notice, a name, the electricity price source and the required weather forecast picker](img/setup/01-first-screen.png)
 
 *A name, where prices come from, and the weather forecast — the two required
 answers of the whole flow.*
@@ -141,10 +141,16 @@ answers of the whole flow.*
 |---|---|
 | Name for this integration | The title of this entry under Devices & services. Entity display names use this entry's title (default Heat Pump Optimizer); use distinct titles when adding multiple entries (Home Assistant appends _2 to a second entry's entity IDs). |
 | Electricity price source | `Tibber` uses your API token; `Price entity (Nord Pool or similar)` reads a Home Assistant price sensor. |
-| Tibber API token | Required only when the source is Tibber. Checked against Tibber before the flow continues — a network failure is reported as a connection problem, not as a bad token. |
-| Price sensor (Nord Pool or similar) | Required only when the source is an entity. |
 | Weather forecast | Required. Where the outdoor temperature, wind and rain forecast comes from. |
-| Configure optional scenario savings | Optional. When checked, inserts a `scenario_savings` step right after Screen 1 to configure counterfactual scenario comparisons (does not affect optimization or primary ledgers). |
+| Configure optional scenario savings | Optional. When checked, inserts a `scenario_savings` step after the price source's own page to configure counterfactual scenario comparisons (does not affect optimization or primary ledgers). |
+
+The next page asks for the one field the chosen source needs, and it is
+required there:
+
+| Setting | What it asks |
+|---|---|
+| Tibber API token | With `Tibber`. Checked against Tibber before the flow continues — a network failure is reported as a connection problem, not as a bad token. |
+| Price sensor (Nord Pool or similar) | With `Price entity (Nord Pool or similar)`. Read before the flow continues; a sensor with no price series is refused. |
 
 ## Screen 2 · Optional sensors
 
@@ -162,7 +168,7 @@ optimizer trusts its own model of the room, which drifts over time.
 
 ## The choice: how to finish
 
-After the two required screens the flow asks **Finish setup now?** — a menu
+After the opening screens the flow asks **Finish setup now?** — a menu
 with up to five answers (Quick setup and both AI setup assistant entries are
 offered only until the house has been described, and the AI Task entry only when
 an AI Task entity can generate data):
@@ -196,8 +202,8 @@ Two things worth knowing about this menu:
   submit without changing anything and nothing is written. The device
   pre-fill is not offered there, because an existing entry's entity slots
   are already answered — that read stays on the **Pre-fill from a heat
-  pump device** page. **Reconfigure** reopens only the first
-  screen and saves back onto the same entry.
+  pump device** page. **Reconfigure** reopens only the opening
+  screens and saves back onto the same entry.
 
 ## Quick setup (recommended)
 

@@ -9,7 +9,6 @@ by that harness's module table, is the `surface` seam.
 from __future__ import annotations
 
 
-
 def _spawn_on(hass):  # EntryTasks.spawn for a hass built by hand
     return lambda coro, **_k: hass.async_create_task(coro)
 
@@ -128,7 +127,6 @@ from plants import (  # the shared fixture plants, not local copies
 )
 
 _br_table = _br_tables(R)
-
 
 
 # Money: which interval is settled, and what it cost.
@@ -590,6 +588,19 @@ _br_table("an hour with its own fit moves to it, one without moves with the leve
           (({"gain": 0.2},), (1.0, 0.2, 0.2)), (({"gain": 0.2, "taken": False},), None),
           (({"gain": 1e6},), _br_say(_br_folded, _br_most)), (({"gain": -5.0},), _br_say(_br_folded, 0.0)),
           (({"gain": 0.0, "held": _br_ragged},), (1.0, _br_round(0.5 * (1.0 - _br_fabric.HOUSE_LOSS_ALPHA)), 0.0)))
+
+
+def _br_vast(size):
+    """What eight days of half hours fold to, the readings' differences ``size`` on one day and twice that on the next."""
+    moments, got, at = _br_fabric.JointGainsMoments(), None, _R9F13_NOW.replace(hour=0)
+    for step in range(384):
+        got = _br_fabric.fold_joint_heat_loss_and_gains(moments, 1.0, None, _br_plain, at + timedelta(minutes=30 * step), 0.0, size * (1 + step // 48 % 2), 0.5)
+    return got if got is None else all(_br_np.isfinite([got[0], *got[1]]))
+
+
+_br_table("a fit that is no number teaches neither the loss nor the gains", lambda case: _br_folded(**case),
+          (({"gain": float("nan")},), None), (({"gain": float("inf")},), None), (({"gain": 0.2, "ua": float("nan")},), None))
+_br_table("eight days of readings are a fit, and differences too vast to square are none", _br_vast, ((10.0,), True), ((1e160,), None))
 _br_table("stored gains come back hour for hour, none below zero; without a whole day's the held ones stay",
           _br_fabric.restored_gains_profile, ((None, [1.0]), [1.0]), (([0.1] * 23, [1.0]), [1.0]), (([0.1] * 23 + ["x"], [1.0]), None),
           (([0.1] * 23 + [-0.1], None), [0.1] * 23 + [0.0]))
@@ -926,6 +937,919 @@ async def _br_reloaded(found):
 
 _br_table("the unload ends the offer's task, its lookup ends by itself, and the next setup hears whether the integration is installed",
           lambda found: _br_aio.run(_br_reloaded(found)), ((None,), (True, False, 1, [])), (("found",), (True, True, 1, [])))
+
+R.section("Batch D: what the zone groups learn, carry and hold back")
+
+from collections import defaultdict
+
+
+_bd_floor = _br_replace(_br_slab, sensor_entity="sensor.s", rooms=("climate.a", "climate.b"))
+_bd_hall = _br_replace(_br_rads, sensor_entity="sensor.r", rooms=("climate.c", "sensor.d"))
+_bd_attic = _br_zg.ZoneGroupSpec("t", "t", thermal_mass_kwh_per_k=2.0, sensor_entity="sensor.t")
+_bd_house = _br_replace(_br_house, zone_groups=(_bd_floor, _bd_hall))
+_bd_three = _br_replace(_br_house, zone_groups=(_bd_floor, _bd_hall, _bd_attic), zone_loss_ratios=(1.0, 1.0, 1.0))
+_bd_air = _br_replace(_br_start, zone_temperatures=(21.0, 19.0), zone_slab_temperatures=(26.0, 19.0))
+
+
+_br_table("a group after the first is read by its own air where the state has it, and any other zone by the lower floor's",
+          lambda place, airs: _br_zl.SplitZone("z", 0.1, 2.0, (), place).air_c(_br_replace(_bd_air, zone_temperatures=airs, lower_floor_temperature=17.0)),
+          ((1, (21.0, 19.0)), 19.0), ((0, (21.0, 19.0)), 17.0), ((1, None), 17.0))
+
+
+def _bd_named(r, groups=(_bd_floor, _bd_hall)):
+    """What the report says of two groups whose calling moves together by ``r``."""
+    rooms = SimpleNamespace(rooms={name: {"call": [0.0, 1.0], "t": [20.0, 21.0]} for name in ("climate.a", "climate.c")})
+    with _BrSwap(_br_zl, room_history=SimpleNamespace(
+            identifiability_report=lambda _history: {"rows": 2}, call_fractions=_br_np.array, separability=lambda *_a: {"code": "-"},
+            correlations=lambda _calls: _br_np.array([[float("nan"), r], [r, float("nan")]]))):
+        said = _br_zl.group_identifiability_report(rooms, groups)
+    return said.get("collinear_pairs"), sorted(said)
+
+
+_br_table("two groups that call together from seven tenths on are named as a pair, and a house without groups has the rooms' report alone",
+          _bd_named, ((0.7,), ([{"a": "s", "b": "r", "r": 0.7}], ["collinear_pairs", "groups", "rows"])), ((0.69,), ([], ["collinear_pairs", "groups", "rows"])),
+          ((0.9, ()), (None, ["rows"])))
+
+
+def _bd_reanchored(live, stored, held=("r",)):
+    """What the law was asked with, and the splits a store's come back as."""
+    asked = []
+    with _BrSwap(_br_zl, reanchor_zones=lambda level, splits, then, now, void: asked.append((then, now, void)) or (level, {zone: (0.5, 2) for zone in splits})):
+        new = _br_zl.reanchored((1.0, 3), {zone: _br_zl.Split(1.0, 4) for zone in held}, {zone: 1.0 for zone in held},
+                                {"house_heat_loss_anchor": 0.2, **stored}, {"house_heat_loss_anchor": 0.3, "house_heat_loss_basis": _br_tm.const.HEAT_LOSS_BASES[-1], **live})
+    return asked, new
+
+
+_br_table("a house's losses are moved zone by zone against those stored, the groups' where it has them, else the lower floor's",
+          _bd_reanchored, (({"zone_loss_anchors": {"r": 0.1}}, {"zone_loss_anchors": {"r": 0.08}}),
+                           ([((0.2, (0.08,)), (0.3, (0.1,)), False)], ((1.0, 3), {"r": _br_zl.Split(0.5, 2)}))),
+          (({"lower_floor_loss_anchor": 0.1}, {"lower_floor_loss_anchor": 0.07}, (_br_zl.LOWER,)),
+           ([((0.2, (0.07,)), (0.3, (0.1,)), False)], ((1.0, 3), {_br_zl.LOWER: _br_zl.Split(0.5, 2)}))))
+_br_table("a house without groups saves none of their figures", _br_zl.saved_splits, ((_br_two, {}), {}))
+
+
+class _BdDevice:
+    """A device info that cannot be unpacked, as Home Assistant's own from 2027.12 on."""
+
+    def __init__(self, **own):
+        self.own = own
+
+
+def _bd_device(title):
+    """The name fields of a house's device."""
+    from heatpump_optimizer import coordinator, entity
+    house = SimpleNamespace(entry=SimpleNamespace(entry_id="e", title=title), integration_version="1")
+    with _BrSwap(coordinator, DeviceInfo=_BdDevice), _BrSwap(entity, DeviceInfo=_BdDevice):
+        own = coordinator.HeatPumpOptimizerCoordinator.device_info.fget(house).own
+    return own["name"], own.get("translation_key"), len(own)
+
+
+_br_table("a device is named by the entry's title, or in the user's language where that is the default, without unpacking a device info",
+          _bd_device, (("North House",), ("North House", None, 7)), (("Heat Pump Optimizer",), ("Heat Pump Optimizer", "heat_pump_optimizer", 8)),
+          ((None,), ("Heat Pump Optimizer", "heat_pump_optimizer", 8)))
+
+
+# Which zones an interval teaches.
+def _bd_open(outdoor=0.0, **more):
+    zones = _br_zl.split_zones(more.pop("params", _bd_house), _br_probe)
+    return [z.zone_id for z in _br_zl.measurable(zones, _br_replace(_bd_air, outdoor_temperature=outdoor, lower_floor_temperature=30.0), **more)]
+
+
+_br_table("a group after the first with a thermometer learns, from six degrees over the outdoor air in its own air on, unless it is held back",
+          lambda case: _bd_open(**case),
+          (({},), ["r"]), (({"outdoor": 13.0},), ["r"]), (({"outdoor": 13.1},), []), (({"held": {"r": "unread:r"}},), []), (({"held": {"s": "x"}},), ["r"]),
+          (({"params": _br_replace(_bd_house, zone_groups=(_bd_floor, _br_rads))},), []))
+
+
+def _bd_folded(seen, model, was=None):
+    """The splits one interval folds where the second group's air ends at ``seen`` and the model's at ``model``."""
+    zones = _br_zl.split_zones(_bd_house, _br_probe)
+    end = lambda t: _br_replace(_bd_air, zone_temperatures=(21.0, t))
+    got = _br_zl.fold_splits(zones, {} if was is None else {"r": was}, 1.0, _bd_air, end(seen), end(model), 1.0)
+    return [(name, split.samples, _br_round(residual), "less" if split.ratio < 1.0 else "more") for name, split, residual, _target in got]
+
+
+_br_table("a group warmer than its replay learns a smaller loss and a colder one a larger; one off by a degree or not a number teaches nothing",
+          _bd_folded, ((19.2, 19.0), [("r", 1, 0.2, "less")]), ((18.8, 19.0, _br_zl.Split(1.0, 4)), [("r", 5, -0.2, "more")]),
+          ((21.0, 19.0), []), ((float("nan"), 19.0), []))
+
+
+# The cycles' record.
+def _bd_watched(start, end, calls=((0.0, 1.0), (1.0, 1.0), (0.5, None)), opened=(0, 30, 60), read=((True, True),) * 3, now=(True, False)):
+    """Each group's calling between two minutes, after cycles opened at ``opened``."""
+    watch = _br_zl.GroupWatch()
+    for at, call, seen in zip(opened, calls, read):
+        watch.calls, watch.read = call, seen
+        watch.close(_br_min(at))
+    watch.read = now
+    got = watch.over(_br_min(start), _br_min(end))
+    return [None if c is None else _br_round(c) for c in got[0]], list(got[1])
+
+
+_br_table("a group's calling over an interval is each cycle's by the time it held; unknown in a part is unknown, and before the record all is",
+          _bd_watched, ((0, 30), ([0.0, 1.0], [True, False])), ((0, 60), ([0.5, 1.0], [True, False])), ((15, 45), ([0.5, 1.0], [True, False])),
+          ((30, 60), ([1.0, 1.0], [True, False])), ((30, 90), ([0.75, None], [True, False])), ((60, 60), ([0.5, None], [True, False])),
+          ((30, 30), ([1.0, 1.0], [True, False])), ((-1, 30), ([None, None], [False, False])))
+_br_table("a group's thermometer counts as read over an interval where it read at its opening and at its end",
+          lambda first, last: _bd_watched(0, 30, read=(first,) * 3, now=last)[1],
+          (((True, True), (True, True)), [True, True]), (((True, False), (True, True)), [True, False]), (((False, True), (True, False)), [False, False]))
+
+
+def _bd_reading(entity, calling, problem=None):
+    return SimpleNamespace(entity_id=entity, calling=calling, problem=problem)
+
+
+_br_table("a group calls by the part of its thermostats that do; a silent or faulty one leaves it unknown, and one without an emitter always counts",
+          lambda *readings: _br_zl.group_calls((_bd_floor, _bd_hall, _br_replace(_bd_attic, emitter_share=0.0)), readings),
+          ((_bd_reading("climate.a", True), _bd_reading("climate.b", False), _bd_reading("climate.c", True)), (0.5, 1.0, 1.0)),
+          ((_bd_reading("climate.a", True), _bd_reading("climate.c", None)), (None, None, 1.0)),
+          ((_bd_reading("climate.a", True), _bd_reading("climate.b", True, "stale"), _bd_reading("climate.c", False)), (None, 0.0, 1.0)))
+
+
+def _bd_observed(params, temps):
+    watch, state = _br_zl.GroupWatch(), _br_replace(_bd_air)
+    watch.observe(state, params, temps, [_bd_reading("climate.c", True)])
+    return state.zone_temperatures, watch.read, watch.calls
+
+
+_br_table("a cycle's readings go onto the state, a group nothing reads keeps its own, and a house without groups takes none",
+          _bd_observed, ((_bd_house, (20.5, None)), ((20.5, 19.0), (True, False), (None, 1.0))), ((_br_floors, (20.5, None)), ((21.0, 19.0), (), ())))
+
+
+class _BdOwner:
+    """A coordinator, as the record is kept under."""
+
+
+def _bd_kept(params):
+    owner = _BdOwner()
+    first = _br_zl.watch_of(owner, params)
+    first.calls = (1.0,)
+    return _br_zl.watch_of(owner, params).calls
+
+
+_br_table("a house of groups keeps one record of its cycles, any other an empty one", _bd_kept, ((_bd_house,), (1.0,)), ((_br_floors,), ()))
+_br_table("a hold is kept for the card, and a house without groups holds nothing",
+          lambda params: (lambda watch: (watch.hold(params, _br_min(0), _br_min(30), None), watch.held))(_br_zl.GroupWatch()),
+          ((_br_floors,), ({}, {})))
+
+
+# A replay's heat, split by who called.
+def _bd_weighed(calls, mode="manual"):
+    params = _br_replace(_bd_house, mixing_valve_mode=mode)
+    got = _br_zl.replay_params(params, calls)
+    return ([_br_round(g.emitter_share) for g in got.zone_groups], _br_round(got.emitter_design_delta_t / params.emitter_design_delta_t), got is params)
+
+
+_bd_own = [_br_round(g.emitter_share) for g in _bd_house.zone_groups]
+_br_table("a replay weighs each group's heat by its calling, a valve's design spread by the open part; unknown or nobody calling, as configured",
+          _bd_weighed, (((1.0, 0.0),), ([_bd_own[0], 0.0], _br_round(sum(_bd_own) / _bd_own[0]), False)),
+          (((0.5, 0.5),), ([_br_round(0.5 * kw) for kw in _bd_own], 2.0, False)), (((0.5, 0.5), "none"), ([_br_round(0.5 * kw) for kw in _bd_own], 1.0, False)),
+          (((None, 1.0),), (_bd_own, 1.0, True)), (((0.0, 0.0),), (_bd_own, 1.0, True)))
+
+
+def _bd_replayed(params):
+    owner, model = _BdOwner(), _br_tm.ThermalModel(params)
+    watch = _br_zl.watch_of(owner, params)
+    watch.calls, watch.read = (1.0, 0.0), (True, True)
+    watch.close(_br_min(0))
+    got = _br_zl.replay_model(owner, model, SimpleNamespace(start=_br_min(0), dt_h=0.5))
+    return got is not model and [_br_round(g.emitter_share) for g in got.params.zone_groups]
+
+
+_br_table("an interval is replayed on a copy of the model, a house of groups with the calling its record holds",
+          _bd_replayed, ((_bd_house,), [_bd_own[0], 0.0]), ((_br_floors,), []))
+
+
+# What the replays give the state.
+def _bd_carried(end, read=(True, False)):
+    got = _br_zl.carried(_bd_house, _bd_air, end, read)
+    return got.zone_temperatures, got.zone_slab_temperatures
+
+
+_br_table("the state takes every slab and the unread groups' air from the replay; without one it keeps its air and has the one slab again",
+          _bd_carried, ((_br_replace(_bd_air, zone_temperatures=(22.0, 18.0), zone_slab_temperatures=(27.0, 18.0)),), ((21.0, 18.0), (27.0, 18.0))),
+          ((None,), ((21.0, 19.0), None)), ((_br_start,), ((21.0, 19.0), None)))
+_br_table("an interval gives the state the house's slab where one was fitted, and the groups' temperatures where it has groups",
+          lambda params, base, slab: _br_zl.carry(params, base, slab),
+          ((_br_floors, _bd_air, 25.0), {"slab_temperature": 25.0}), ((_br_floors, _bd_air, None), {}), ((_bd_house, None, None), {}),
+          ((_bd_house, _bd_air, None), {"zone_temperatures": (21.0, 19.0), "zone_slab_temperatures": (26.0, 19.0)}))
+_br_table("the groups' slabs read as the one slab there is; none without groups, without a state and before one is carried",
+          _br_zl.house_slab_c, ((_bd_house, _bd_air), 26.0), ((_br_floors, _bd_air), None), ((_bd_house, None), None), ((_bd_house, _br_start), None))
+
+
+# Why a group's ratio stands still.
+_bd_told = {"groups": {"r": {"verdict": "separable"}, "t": {"verdict": "collinear", "collinear_with": "r"}}}
+
+
+def _bd_held(calls=(1.0, 1.0, 1.0), read=(True, True, True), report=_bd_told, **group):
+    params = _br_replace(_bd_three, zone_groups=(_bd_floor, _br_replace(_bd_hall, **group), _bd_attic))
+    return _br_zl.held_back(params, calls, read, report)
+
+
+_br_table("a group learns once its report says it separates; else it is held by the first cause: no sensor, unread, a neighbour unread, calling unknown",
+          lambda case: _bd_held(**case),
+          (({},), {"t": "collinear:r"}), (({"report": None},), {"r": "short_history:r", "t": "short_history:t"}),
+          (({"sensor_entity": ""},), {"r": "no_sensor:r", "t": "collinear:r"}), (({"read": (True, False, True)},), {"r": "unread:r", "t": "collinear:r"}),
+          (({"read": (False, True, True)},), {"t": "collinear:r"}), (({"read": (False, True, True), "adjacency": (("s", 0.1),)},), {"r": "neighbour_unread:s", "t": "collinear:r"}),
+          (({"calls": (None, 1.0, 1.0)},), {"r": "calling_unknown:s", "t": "calling_unknown:s"}),
+          (({"report": None, "emitter_share": 0.0},), {"t": "short_history:t"}))
+_br_table("rooms are averaged where they have a value, and where none has one there is none",
+          lambda *columns: [None if _br_math.isnan(v) else v for v in _br_zl._mean_of([_br_np.array(c) for c in columns]).tolist()],
+          (([20.0, float("nan"), float("nan")], [22.0, 21.0, float("nan")]), [21.0, 21.0, None]))
+_br_table("a group without a room's history says so, by what it has: rooms or none, a thermometer or none",
+          lambda group: (lambda row: (row["verdict"], row["source"], row["pairs"], row["t"]))(_br_zl._group_row(None, group, [], {}, None)),
+          ((_bd_hall,), ("no_history", "sensor_only", 0, None)), ((_br_rads,), ("no_rooms", "none", 0, None)))
+
+
+# The store.
+def _bd_read_back(ratios, samples):
+    return tuple(_br_zl.stored_splits({"zone_loss_ratios": ratios, "zone_loss_samples": samples}, _bd_house.zone_groups)["r"])
+
+
+_br_table("a group's split comes back from the store within its bounds; an unreadable one, or a count no fold could write, starts unlearned",
+          _bd_read_back, (({"r": 1.4}, {"r": 7}), (1.4, 7)), (({"r": 9.0}, {"r": 7}), (3.0, 7)), (({"r": 1.4}, {}), (1.4, 0)), (({"r": 1.4}, {"r": 0}), (1.4, 0)),
+          (({"r": 1.4}, {"r": 2**31}), (1.4, 2**31)), (({"r": 1.4}, {"r": 2**31 + 1}), (1.0, 0)), (({"r": 1.4}, {"r": -1}), (1.0, 0)),
+          (({}, {"r": 7}), (1.0, 0)), ((None, {"r": 7}), (1.0, 0)), (({"r": 1.4}, [7]), (1.4, 0)), (({"r": "x"}, {"r": 7}), (1.0, 0)))
+_bd_out = _br_const.CONF_OUTDOOR_TEMP_ENTITY
+
+
+def _bd_swaps(outdoor="sensor.o", was=None, house=None):
+    live = {"heat_loss_zone_entities": defaultdict(str, {_bd_out: "sensor.o"}), "zone_loss_entities": {"r": "sensor.r", "t": "sensor.t"}}
+    return _br_zl.swapped({"heat_loss_zone_entities": {_bd_out: outdoor} if house is None else house,
+                           "zone_loss_entities": {"r": "sensor.r", "t": "sensor.t"} if was is None else was}, live)[1]
+
+
+_br_table("a group's ratio is void on another thermometer of its own or outdoors, and stands where the store does not say",
+          lambda case: _bd_swaps(**case),
+          (({},), []), (({"was": {"r": "sensor.old", "t": "sensor.t"}},), ["r"]), (({"outdoor": "sensor.old"},), ["r", "t"]),
+          (({"was": "none"},), []), (({"house": "none"},), []))
+
+
+# The groups as arrays, and the losses re-anchored.
+_br_table("a zone's place is told from any other part of the plant's", _br_zg.is_zone_place, (("upper_zone",), True), (("lower_zone",), True),
+          (("zone_r",), True), (("buffer",), False))
+_br_table("the groups' arrays are read-only and hold a group's slab where it has one",
+          lambda groups: (lambda a: (a.node(_br_np.array([1.0, 2.0]), _br_np.array([3.0, 4.0])).tolist(), a.c_air.flags.writeable, a.c_air.tolist()))(_br_zg.zone_arrays(groups)),
+          ((_bd_house.zone_groups,), ([3.0, 2.0], False, [3.0, 2.0])))
+_br_table("the losses are summed from the left, and none is none", lambda values: _br_zg._in_order(values), (([0.1, 0.2, 0.3],), 0.6000000000000001), (([],), 0.0))
+
+
+def _bd_pair(stored, live, void=False, ratios=(1.0,)):
+    got = _br_zg.zone_anchor_pair(stored, live, ratios, void=void, step=0.05)
+    return None if got is None else [(_br_round(first), [_br_round(z) for z in zones]) for first, zones in got]
+
+
+_br_table("losses are re-anchored zone by zone where a known zone moved against the first, as one house where only the total did, else not at all",
+          _bd_pair, (((0.2, (0.1,)), (0.2, (0.1,))), None), (((0.2, (0.1,)), (0.25, (0.15,))), [(0.1, [0.1]), (0.1, [0.15])]),
+          (((0.2, (0.1,)), (0.4, (0.2,))), [(0.2, [0.0]), (0.4, [0.0])]), (((0.2, (0.0,)), (0.2, (0.1,))), None),
+          (((0.2, (0.0,)), (0.4, (0.1,))), [(0.2, [0.0]), (0.4, [0.0])]), (((0.2, (0.1,)), (0.2, (0.1,)), True), [(0.1, [0.1]), (0.1, [0.1])]),
+          (((0.0, (0.0,)), (0.2, (0.1,))), None), (((0.1, (0.1,)), (0.3, (0.1,))), [(0.1, [0.0]), (0.3, [0.0])]),
+          (((0.2, (0.1,)), (0.1, (0.0,))), [(0.2, [0.0]), (0.1, [0.0])]))
+
+
+def _bd_anchored(then, now, scale=1.0, ratios=(1.0,), confidence=(1.0, (1.0,)), scales=(0.5, 2.0), bounds=(0.25, 4.0)):
+    rounds, real = iter(range(9)), _br_zg._reanchored_level
+    with _BrSwap(_br_zg, _reanchored_level=lambda *args: (next(rounds), real(*args))[1]):  # each round voids one learner more, so nine never come
+        level, new, reset, voided = _br_zg.reanchor_zone_losses(then, now, scale, ratios, confidence, scale_bounds=scales, ratio_bounds=bounds)
+    return _br_round(level), [_br_round(r) for r in new], reset, sorted(voided)
+
+
+_bd_same = (0.1, (0.1,))
+_br_table("a learned house keeps its total and each zone its own loss; a value at its bound stands, one past it is void and starts at 1",
+          lambda case: _bd_anchored(**{"then": _bd_same, "now": _bd_same, **case}),
+          (({},), (1.0, [1.0], False, [])), (({"now": (0.2, (0.2,))},), (0.5, [1.0], False, [])),
+          (({"now": (0.4, (0.4,))},), (1.0, [0.25], True, [])), (({"now": (0.05, (0.05,))},), (2.0, [1.0], False, [])),
+          (({"now": (0.1, (0.05,))},), (1.0, [2.0], False, [])), (({"now": (0.1, (0.025,))},), (1.0, [4.0], False, [])),
+          (({"now": (0.1, (0.02,))},), (_br_round(0.2 / 0.12), [1.0], False, [0])), (({"now": (0.1, (0.4,))},), (1.0, [0.25], False, [])),
+          (({"now": (0.1, (0.5,))},), (1.0, [1.0], True, [0])),
+          (({"then": (0.125, (0.125,)), "now": (0.125, (0.03125,)), "confidence": (0.0, (1.0,))},), (1.0, [4.0], False, [])),
+          (({"then": (0.125, (0.125,)), "now": (0.125, (0.5,)), "confidence": (0.0, (1.0,))},), (1.0, [0.25], False, [])),
+          (({"now": (0.1, (0.0,)), "ratios": (5.0,), "confidence": (0.0, (1.0,))},), (1.0, [5.0], False, [])),
+          (({"confidence": (0.0, (0.0,)), "now": (0.4, (0.4,)), "ratios": (1.5,)},), (1.0, [1.0], False, [])))
+
+_bd_tiny = 1e-9 * (1.0 + 2.0 ** -50)  # a loss just over the least one told from none, and beside it a first zone at that very one
+_br_table("a store is expressed again zone by zone where a zone's loss moved past the step against the first zone's, else as one zone where the house's did",
+          lambda stored, live: _br_zg.zone_anchor_pair(stored, live, (1.0,), void=False, step=0.5),
+          (((2.0, (1.0,)), (3.0, (2.0,))), ((1.0, (1.0,)), (1.0, (2.0,)))), (((2.0, (1.0,)), (2.5, (1.5,))), None),
+          (((2.0, (1.0,)), (4.0, (2.0,))), ((2.0, (0.0,)), (4.0, (0.0,)))), (((3.0, (1.0,)), (1.0, (1.0,))), ((3.0, (0.0,)), (1.0, (0.0,)))),
+          (((1.0, (1e-9,)), (1.0, (1e-6,))), None), (((_bd_tiny + 1e-9, (_bd_tiny,)), (_bd_tiny + 1e-9, (_bd_tiny / 4.0,))), None))
+
+
+R.section("Batch D: what a plan's step is for, what the rooms ask, and what the tank refuses")
+
+from heatpump_optimizer import room_source as _bd_source
+
+_bd_bits = lambda flags: "".join("x" if flag else "." for flag in flags)
+
+# Why a step heats.
+_br_table("a step stores heat where the room ends it more than a hundredth of a degree warmer", lambda temps, n: _bd_bits(_br_drivers.stores_heat(temps, n)),
+          (([20.0, 20.005, 20.1, 20.0], 4), ".x.."), (([0.0, 0.01, 0.03], 2), ".x"))
+
+
+def _bd_ahead(outdoor, factors=(), targets=20.0):
+    n = 8 if outdoor is None else len(outdoor)
+    return _bd_bits(_br_drivers.harsher_ahead(_br_np.array(factors), None if outdoor is None else _br_np.array(outdoor, dtype=float),
+                                              None if targets is None else _br_np.full(n, targets), n, 1.0))
+
+
+_br_table("a step runs ahead of harsher weather for the twelve hours before it, where the need grows by over a tenth of the larger of now and the mean",
+          _bd_ahead, (([0.0] * 13 + [-5.0] + [0.0] * 6,), "." + "x" * 12 + "." * 7), (([30.0] * 6,), "......"),
+          (([-20.0] * 3 + [60.0] * 3 + [19.0, 18.0],), "...xxx.."), (([0.0] * 4, (1.0, 1.5)), "x..."), (([0.0] * 4, (1.0,)), "...."),
+          (([0.0] * 4, (1.0, 1.0, 1.0, 1.0, 9.0)), "...."), ((None,), "........"), (([0.0] * 4, (), None), "...."))
+
+
+# A room source's heat.
+
+
+def _bd_slot(kw, slot="a", weights=(0.6, 0.4), unknown=False):
+    return SimpleNamespace(slot=slot, zone="both", coeff_learned=True), _bd_source.SlotState(mean_kw=kw, mean_excess_k=10.0, unknown=unknown), weights
+
+
+def _bd_slots(**states):
+    with _BrSwap(_bd_source, specs=lambda _config: [_bd_slot(0.0, slot)[0] for slot in ("a", "b")], learned_spec=lambda spec, _st: spec):
+        return [spec.slot for spec, _st, _w in _bd_source._active_weighted({}, states, None)]
+
+
+_br_table("a source counts where its state is held and known", _bd_slots, ((), []))
+
+
+# The tank's two ceilings, and the warmest house a plant holds.
+
+
+_br_table("a pump's heat reaches the wood tank only where both tanks are modelled and joined", _br_vs.wood_coupled,
+          ((_br_joined,), True), ((_br_replace(_br_joined, tank_coupling=None),), False), ((_br_floors,), False), ((None,), False))
+
+
+_br_table("a circuit that would have to draw from water colder than its zone ends the settled state at the curve's top",
+          lambda sun: _br_vs.valve_top_equilibrium(_br_model, _br_start, -5.0, 0.0, 0.0, sun) is None, ((0.0,), False), ((1e5,), True))
+_br_table("a circuit round the valve settles at the hottest the tank is charged to, never without a bound",
+          lambda: all(_br_math.isfinite(t) for t in _br_vs.valve_top_equilibrium(_br_tm.ThermalModel(
+              _br_replace(_br_house, zone_groups=_br_bypass)), _br_start, -5.0, 0.0, 0.0, 0.0).zone_temperatures), ((), True))
+
+
+def _bd_split(wood_c, buffer_c, curve_c=40.0, zone_c=20.0, margin=_br_vs.WOOD_TANK_MIN_MARGIN):
+    """The wood tank's part of the draw, one time and in a batch's row."""
+    row = _br_vs._wood_share_vec(_br_np.array([wood_c, 60.0]), _br_np.array([buffer_c, 30.0]), curve_c, _br_np.array([zone_c, 20.0]), margin)
+    return _br_round(_br_vs.wood_share(wood_c, buffer_c, curve_c, zone_c, margin)), _br_round(row[0])
+
+
+_br_table("the wood tank gives all from the curve's own temperature up, a blend beside a hotter buffer, nothing at or under the zones, and all of it only where it is the hotter one under the curve",
+          _bd_split, ((40.0, 40.0), (1.0, 1.0)), ((40.0, 60.0), (1.0, 1.0)), ((39.0, 41.0), (0.475, 0.475)), ((20.0, 60.0), (0.0, 0.0)), ((15.0, 60.0), (0.0, 0.0)),
+          ((30.0, 40.0), (0.0, 0.0)), ((30.0, 20.0), (1.0, 1.0)), ((20.0, 30.0), (0.0, 0.0)), ((30.0, 60.0, 40.0, 40.0), (0.0, 0.0)),
+          ((15.0, 60.0, 20.0, 20.0), (0.0, 0.0)), ((30.0, 20.0, 40.0, 20.0, 0.0), (1.0, 1.0)), ((30.0, 30.0, 40.0, 20.0, 0.0), (0.0, 0.0)))
+
+
+def _bd_wood_part(wood_c, buffer_c):
+    """What the wood tank gives of the groups' draw beside a buffer at ``buffer_c``, as a part of it."""
+    got = _br_vs.nzone_valve_delivery(_br_house, _br_np.full((1, 2), 20.0), (_br_np.array([buffer_c]), None if wood_c is None else _br_np.array([wood_c])), 40.0,
+                                      _br_np.array([50.0]), 0.0, 0.25, None)
+    part = float(_br_np.sum(got.wood_draw) / _br_np.sum(got.stores))
+    return "none" if part == 0.0 else "all" if part > 0.999 else "a part" if part > 0.05 else part
+
+
+_br_table("a hot wood tank gives the draw beside a buffer under the curve, and one no warmer than the zones leaves it to the buffer",
+          _bd_wood_part, ((None, 45.0), "none"), ((60.0, 30.0), "all"), ((20.0, 45.0), "none"))
+
+
+R.section("Batch D: what an interval's prices settle, and what the ledger books of them")
+
+_ba_month = _R9F13_NOW.strftime("%Y-%m")
+_ba_nan = float("nan")
+
+
+def _ba_lines(ledger, *names):
+    """The month's lines of ``names`` that were booked, as (kWh, money)."""
+    lines = ledger.months.get(_ba_month, {}).get("lines", {})
+    return {name: (_br_round(lines[name]["kwh"]), _br_round(lines[name]["sek"])) for name in names if name in lines}
+
+
+# A stretch and its price.
+def _ba_priced(surplus=None, spot=(1.0, 2.0, 1.5), **ask):
+    """An hour of two halves at a spot of 1 and 2, a fee of 0.25 and scenario prices of 3 and 4, priced."""
+    halves = tuple(_br_ledger.Piece(0.5, spot[i], 0.25, 3.0 + i, surplus) for i in (0, 1))
+    return _br_ledger.SettledPart(_R9F13_NOW, 1.0, spot[2], 0.25, 3.5, halves).priced(**ask)
+
+
+_br_table("a part is priced at its own mean with the fee on top, stretch by stretch only where a surplus was read, and at no number where its price is unknown",
+          lambda case: _ba_priced(**case),
+          (({},), ((1.0, 1.75, None),)), (({"fee": False},), ((1.0, 1.5, None),)), (({"scenario": True},), ((1.0, 3.75, None),)),
+          (({"surplus": 0.0},), ((0.5, 1.25, 0.0), (0.5, 2.25, 0.0))), (({"spot": (None, None, None)},), ((1.0, _ba_nan, None),)),
+          (({"surplus": 2.0, "spot": (None, 2.0, None)},), ((0.5, _ba_nan, 2.0), (0.5, 2.25, 2.0))))
+_br_table("a constant draw pays each stretch by that stretch's own surplus, and has no covered share where no surplus was read",
+          lambda triples: _br_ledger.drawn(triples, 1.0, 2.0),
+          ((((0.5, 2.0, 1.0), (0.5, 4.0, 0.0)),), (2.75, 0.25)), ((((0.5, 2.0, None), (0.5, 4.0, None)),), (3.0, None)))
+_br_table("a mean is weighed by the hours; equal values are the mean themselves, over no time too, and an unknown one leaves it unknown",
+          _br_ledger._mean_of, (([1.0, 3.0], [0.25, 0.75]), 2.5), (([0.1, 0.1], [0.0, 0.0]), 0.1), (([None, 3.0], [0.5, 0.5]), None))
+
+
+# The price rows of an interval.
+def _ba_reads(*spots):
+    """Price sources that know ``spots`` now, no fee, and a scenario price of the spot plus 1."""
+    return _br_ledger.PriceReads(lambda starts: list(spots), lambda start, end: None, lambda spot, when: spot + 1.0)
+
+
+def _ba_rows(spot, reads, steps=True):
+    pending = {"when": 0, "spot_price": 7.0, "scenario_price": 8.0, "price_steps": [(0, spot, 0.5, None, 0.2)] if steps else []}
+    return _br_ledger._rows_of(pending, reads)
+
+
+_br_table("a price unknown when the plan was made is looked up once more; a known one stands, and a snapshot without price rows is its own one row",
+          _ba_rows, ((None, _ba_reads(2.0)), [(0, 2.0, 0.5, 3.0, 0.2)]), ((1.0, _ba_reads(2.0)), [(0, 1.0, 0.5, None, 0.2)]),
+          ((None, _ba_reads()), [(0, None, 0.5, None, 0.2)]), ((None, None), [(0, None, 0.5, None, 0.2)]), ((1.0, None, False), [(0, 7.0, 0.0, 8.0, None)]))
+
+
+def _ba_parts(hours, second=3.0):
+    """The parts of ``hours`` from now, at a spot of 1 for a quarter and ``second`` from there on: hours, spot and pieces."""
+    pending = {"when": _R9F13_NOW, "price_steps": [(_br_min(15 * i), spot, 0.5, None, None) for i, spot in enumerate((1.0, second))]}
+    return [(part.hours, part.spot, len(part.pieces)) for part in _br_ledger.interval_parts(pending, hours)]
+
+
+_br_table("a price holds from its own quarter's start until the next; one part has the interval's own hours to the last bit, and an unknown price a part of its own",
+          _ba_parts, ((0.25,), [(0.25, 1.0, 1)]), ((0.5,), [(0.5, 2.0, 2)]), ((0.285, 1.0), [(0.285, 1.0, 2)]),
+          ((0.5, None), [(0.25, 1.0, 1), (0.25, None, 1)]))
+
+
+def _ba_paid(*parts):
+    parts = [_br_ledger.SettledPart(_R9F13_NOW, hours, spot, fee, None) for hours, spot, fee in parts]
+    return _br_ledger.interval_paid_price({}, parts, 2.0)
+
+
+_br_table("an interval's paid price is its parts' by the hours, fee included, and there is none where one part's spot or fee is unknown",
+          _ba_paid, (((0.25, 1.0, 0.5), (0.75, 3.0, 0.5)), 3.0), (((0.25, 1.0, 0.5), (0.75, None, 0.5)), None), (((0.25, 1.0, None),), None))
+
+
+# What a settled interval books.
+def _ba_settled(dt=0.5, before=False, **terms):
+    ledger = _br_ledger.MonthlyLedger()
+    if before:
+        ledger.add(_R9F13_NOW, "savings_baseline", kwh=1.0, sek=1.0)
+    booked = ledger.add_savings_settlement(_R9F13_NOW, baseline_kw=4.0, actual_kwh=1.0, spot=2.0, dt=dt, planned_kw=3.0,
+                                           terms=_br_ledger.SettleTerms(**terms))
+    return booked, _ba_lines(ledger, "savings_actual", *_br_ledger.SAVINGS_WOOD_FREE_LINES)
+
+
+_ba_plan, _ba_actual = _br_ledger.SAVINGS_WOOD_FREE_LINES
+_br_table("an interval no wood heated books its plan and its meter a second time, and one without a length still books its metered energy",
+          lambda case: _ba_settled(**case),
+          (({},), (True, {"savings_actual": (1.0, 2.0)})), (({"dt": 0.0},), (True, {"savings_actual": (1.0, 2.0)})),
+          (({"wood_free": True},), (True, {"savings_actual": (1.0, 2.0), _ba_plan: (1.5, 3.0), _ba_actual: (1.0, 2.0)})))
+
+
+def _ba_account(before):
+    """Whether the month says its fuel is accounted for, once an interval settled."""
+    ledger = _br_ledger.MonthlyLedger()
+    if before:
+        ledger.add(_R9F13_NOW, "savings_baseline", kwh=1.0, sek=1.0)
+    settled = ledger.observe_spot_and_settle_savings(_R9F13_NOW, 2.0, {"baseline_kw": 4.0, "power": 3.0}, 1.0, 0.5)
+    return settled, ledger.meta_mean(_ba_month, _br_ledger.FUEL_ACCOUNT_META)
+
+
+_br_table("a month accounts for its fuel from its first settled interval on; one whose savings began without it never does",
+          _ba_account, ((False,), (True, 1.0)), ((True,), (True, None)))
+
+
+def _ba_old(basis):
+    """Whether a stored month booked at ``basis`` is withheld as one of an older reference."""
+    ledger = _br_ledger.MonthlyLedger()
+    ledger.add(_R9F13_NOW, "savings_baseline", kwh=1.0, sek=1.0)
+    ledger._entry(_R9F13_NOW, "meta", _br_ledger.REFERENCE_BASIS_META, {"sum": basis, "count": 1})
+    return _br_ledger.build_savings_row(ledger, _ba_month, _br_min(60 * 24 * 40))["old_basis"]
+
+
+# The basis is a figure in the users' stores: this row moves only with a new one.
+_br_table("a stored month of the fifth reference states its saving, and one of any other is of an old basis",
+          _ba_old, ((5.0,), False), ((4.0,), True), ((6.0,), True))
+
+
+def _ba_memo(share):
+    ledger = _br_ledger.MonthlyLedger()
+    _br_ledger.book_priced(ledger, _R9F13_NOW, "savings_actual", 2.0, (1.5, share), 0.4)
+    return _ba_lines(ledger, "savings_actual", "savings_actual" + _br_ledger.COVERED_SUFFIX)
+
+
+_br_table("a line's covered energy is noted beside it at the export price, and nothing is noted where the sun covered none",
+          _ba_memo, ((0.5,), {"savings_actual": (2.0, 3.0), "savings_actual_covered": (1.0, 0.4)}), ((0.0,), {"savings_actual": (2.0, 3.0)}),
+          ((None,), {"savings_actual": (2.0, 3.0)}))
+
+_ba_rod = _br_ledger.RESISTIVE_LINES[0]
+
+
+def _ba_booked(surplus, spot=1.0, fee=0.5, rod=_ba_rod):
+    """2 kWh drawn at 2 kW, half a kWh of it hot water and half a kWh the rod's: the fee, rod and surplus lines, and the costs told."""
+    ledger = _br_ledger.MonthlyLedger()
+    part = _br_ledger.SettledPart(_R9F13_NOW, 1.0, spot, fee, None, (_br_ledger.Piece(1.0, spot, fee, None, surplus),))
+    costs = _br_ledger.book_metered(ledger, part, _br_ledger.Metered(2.0, 0.5, 0.25, (rod, 0.5 if rod else 0.0), 2.0), 1.0,
+                                    {"pv_export_price": None if surplus is None else 0.4})
+    return _ba_lines(ledger, "grid_fee", rod, _br_ledger.SURPLUS_LINE), {name: _br_round(cost) for name, cost in costs.items()}
+
+
+_ba_all = lambda space, dhw, total: {"space_cost": space, "dhw_cost": dhw, "total_cost": total}
+_br_table("metered energy books the fee on what was bought, the rod on its line and the sun's share at the export price, and an unpriced interval tells no cost",
+          _ba_booked,
+          ((None,), ({"grid_fee": (2.0, 1.0), _ba_rod: (0.5, 0.5)}, _ba_all(2.25, 0.75, 3.0))),
+          ((0.0,), ({"grid_fee": (2.0, 1.0), _ba_rod: (0.5, 0.5)}, _ba_all(2.25, 0.75, 3.0))),
+          ((1.0,), ({"grid_fee": (1.0, 0.5), _ba_rod: (0.5, 0.35), "surplus_covered": (1.0, 0.4)}, _ba_all(1.425, 0.475, 1.9))),
+          ((2.0,), ({_ba_rod: (0.5, 0.2), "surplus_covered": (2.0, 0.8)}, _ba_all(0.6, 0.2, 0.8))),
+          ((1.0, None), ({"grid_fee": (1.0, 0.5)}, {})), ((None, 1.0, 0.0, ""), ({}, _ba_all(1.5, 0.5, 2.0))))
+_br_table("hours the sun covered whole are the sun's alone, hours it covered in part are shared, and hours it covered nothing of are none of its",
+          lambda covered: _br_reasons(2.0, 0.0, _br_ledger.REASON_SOLAR_SURPLUS, covered),
+          ((1.0,), [("solar_surplus", 2.0)]), ((0.75,), [("scheduled", 0.5), ("solar_surplus", 1.5)]), ((0.0,), [("scheduled", 2.0)]))
+
+
+R.section("Batch D: a plan's price step by step, and the scenario's covered energy")
+
+
+# Three steps at 1, 2 and 3, the heat 1, 0 and 2 kW, the hot water 1 kW in the first two.
+def _ba_plan_of(surplus=(1.0, 5.0)):
+    return SimpleNamespace(prices=[1.0, 2.0, 3.0], power_schedule=[1.0, 0.0, 2.0], dhw_power_schedule=[1.0, 1.0], pv_surplus=list(surplus),
+                           pv_export_price=0.5, combi_dhw_fraction=None, dhw_heating_cost="kept")
+
+
+_br_table("a series is cut to the plan's steps, a short one is zero past its end, and none is zero all through",
+          lambda values, n: _br_slots._aligned(values, n).tolist(),
+          (([1.0, 2.0], 3), [1.0, 2.0, 0.0]), (([1.0, 2.0, 3.0], 2), [1.0, 2.0]), (([], 2), [0.0, 0.0]), ((None, 2), [0.0, 0.0]))
+_br_table("the sun's share of a step is of both channels' draw together, never over the whole, and nothing past the surplus series",
+          lambda surplus: _br_slots.solar_share(_ba_plan_of(surplus)), (((1.0, 5.0),), [0.5, 1.0, 0.0]), (((),), [0.0, 0.0, 0.0]))
+_br_table("a plan carries the export price to the card only where it has a surplus",
+          lambda surplus, price: _br_slots.price_basis(SimpleNamespace(pv_surplus=surplus, pv_export_price=price)),
+          (([1.0], 0.12344), {"pv_export_price": 0.1234}), (([], 0.12344), {}), ((None, 0.12344), {}))
+_br_table("a covered kWh costs the export price and a bought one the market's; without a surplus the prices are the market's",
+          lambda surplus, space: _br_slots.paid_prices(_ba_plan_of(surplus), space),
+          (((1.0, 5.0), None), [0.75, 0.5, 3.0]), (((1.0, 5.0), [0.0, 0.0, 0.0]), [0.5, 0.5, 3.0]), (((), None), [1.0, 2.0, 3.0]))
+_br_table("a schedule costs its power times its price times the step's hours", _br_slots.spend, (([1.0, 2.0], [3.0, 4.0], 0.5), 5.5), (([], [], 0.5), 0.0))
+_br_table("the hot water's cost is its own draw at the prices paid; without a surplus it is the planner's",
+          lambda surplus: _br_slots.restate_dhw_cost(_ba_plan_of(surplus), 0.5).dhw_heating_cost, (((1.0, 5.0),), 0.625), (((),), "kept"))
+
+
+# Two hours at a rate of 1 and 3, each line 4 kWh before them.
+def _ba_filled(before=(4.0, 4.0, 4.0), covered=(0.0, 0.0), metered=1.0):
+    ledger = _br_ledger.MonthlyLedger()
+    _br_saved._apply_backfilled_totals(ledger, _R9F13_NOW, _ba_month, [(1.0, metered, 1.0), (3.0, metered, 1.0)], 2.0, before,
+                                       [dict(zip(("kwh", "sek"), covered))] * 3)
+    return list(_ba_lines(ledger, _br_saved.SCENARIO_BASELINE_LINE, _br_saved.SCENARIO_ACTUAL_LINE, _br_saved.SCENARIO_COMFORT_LINE).values())
+
+
+_br_table("a filled-in line pays the hours' rates for what was bought and keeps the covered part's money; a line of nothing is booked but for the comfort's",
+          lambda case: _ba_filled(**case),
+          (({},), [(4.0, 8.0)] * 3), (({"covered": (2.0, 1.0)},), [(4.0, 5.0)] * 3), (({"covered": (6.0, 1.0)},), [(4.0, 1.0)] * 3),
+          (({"covered": (0.0, 1.0)},), [(4.0, 8.0)] * 3), (({"before": (4.0, 0.0, 0.0), "covered": (2.0, 1.0)},), [(4.0, 5.0), (0.0, 0.0)]),
+          (({"covered": (2.0, 1.0), "metered": 0.0},), [(4.0, 5.0), (0.0, 0.0), (4.0, 5.0)]))
+
+
+def _ba_left(live_hours, live):
+    """What stays of the baseline's 3 covered kWh at 1.5 in all, with ``live`` kWh at 0.5 in all booked live."""
+    ledger = _br_ledger.MonthlyLedger()
+    ledger.add(_R9F13_NOW, "savings_baseline" + _br_ledger.COVERED_SUFFIX, kwh=3.0, sek=1.5)
+    ledger.add(_R9F13_NOW, _br_saved.SCENARIO_BASELINE_LINE + _br_ledger.COVERED_SUFFIX, kwh=live, sek=0.5)
+    return _br_saved._pre_covered(ledger, _ba_month, live_hours)[0]
+
+
+_br_table("the covered energy left to fill in is what live booking does not hold, never under none, and all of it where nothing was booked live",
+          _ba_left, ((1.0, 1.0), {"kwh": 2.0, "sek": 1.0}), ((1.0, 4.0), {"kwh": 0.0, "sek": 1.0}), ((0.0, 1.0), {"kwh": 3.0, "sek": 1.5}))
+
+
+R.section("Batch D: what an answer of the quick setup writes over a stored house")
+
+import asyncio
+
+from heatpump_optimizer import config_flow as _br_cf
+import asyncio
+from types import SimpleNamespace
+
+from heatpump_optimizer import quick_setup as _ba_qs
+
+
+def _ba_say(ask, *args):
+    """What ``ask`` answers, a coroutine run to its end, or the name of what stopped it."""
+    try:
+        got = ask(*args)
+        return asyncio.run(got) if asyncio.iscoroutine(got) else got
+    except Exception as err:  # noqa: BLE001 - a stop is an answer here, and never the right one
+        return f"stopped: {type(err).__name__}: {err}"
+
+
+def _ba_table(name, ask, *rows):
+    """One check over ``(arguments, wanted)`` rows; the rows that read otherwise are its detail."""
+    wrong = [(args, got, want) for args, want in rows for got in (_ba_say(ask, *args),) if repr(got) != repr(want)]
+    R.check(name, not wrong, repr(wrong)[:300])
+
+
+def _ba_later(answer):
+    """A coroutine function that answers what ``answer`` does."""
+    async def later(*args, **kwargs):
+        return answer(*args, **kwargs)
+    return later
+
+
+_ba_volume, _ba_wood = _br_const.CONF_BUFFER_TANK_VOLUME, _br_const.CONF_WOOD_TANK_VOLUME
+_ba_top, _ba_bottom = _ba_qs.WOOD_PROBES
+_ba_hot = {_br_const.CONF_DHW_ENABLED: True}
+_ba_wooden = {**_ba_hot, _ba_wood: 750.0, _ba_top: "sensor.top"}
+
+
+def _ba_changed(current, **answers):
+    return _ba_qs.changed_answers({**_ba_qs.suggested_answers(current), _ba_top: current.get(_ba_top), **answers}, current)
+
+
+_ba_table("a tank's answer is written where it differs from the stored house, as a store or the small default; the same answer writes nothing",
+          lambda current, field, answer: _ba_changed(current, **{field: answer}),
+          ((_ba_hot, "dhw_tank", False), {"dhw_enabled": False}), ((_ba_hot, "dhw_tank", True), {}),
+          ((_ba_hot, "buffer_tank", True), {_ba_volume: 500.0}), (({**_ba_hot, _ba_volume: 750.0}, "buffer_tank", True), {}),
+          (({**_ba_hot, _ba_volume: 750.0}, "buffer_tank", False), {_ba_volume: _br_const.DEFAULT_BUFFER_TANK_VOLUME}))
+_ba_table("a no to the wood tank clears what is stored of it, a yes keeps it or gives it the default volume, and a probe left out is cleared alone",
+          lambda current, answers: _ba_changed(current, **answers),
+          ((_ba_wooden, {"wood_buffer_tank": False}), {_ba_wood: None, _ba_top: None}), ((_ba_wooden, {"wood_buffer_tank": True}), {}),
+          ((_ba_hot, {"wood_buffer_tank": True}), {_ba_wood: _br_const.DEFAULT_WOOD_TANK_VOLUME}), ((_ba_hot, {"wood_buffer_tank": False}), {}),
+          ((_ba_wooden, {"wood_buffer_tank": True, _ba_top: None}), {_ba_top: None}))
+
+
+def _ba_reanswered(submitted, current=_ba_wooden):
+    """None for a submit that writes nothing, else whether the hot water's flag is derived, and the changed answers."""
+    got = _ba_qs.reanswer(submitted, current, _br_cf._QUESTIONNAIRE_DEFAULTS, lambda one, other: one == other)
+    return got and ("dhw_enabled" in got[0], got[1])
+
+
+_ba_table("a page sent back as shown writes nothing; a changed answer is written, the hot water's only where it is the one changed",
+          _ba_reanswered, (({},), None), (({"dhw_tank": True, _ba_top: "sensor.top"},), None),
+          (({"dhw_tank": False, _ba_top: "sensor.top"},), (True, {"dhw_enabled": False})), (({"buffer_tank": True, _ba_top: "sensor.top"},), (False, {_ba_volume: 500.0})),
+          (({"heated_area_m2": 91.0},), (False, {})), (({"dhw_tank": True},), (False, {_ba_top: None})))
+
+
+R.section("Batch D: which page a flow shows next, and what an option page saves")
+
+_ba_token, _ba_price, _ba_source = _br_const.CONF_TIBBER_TOKEN, _br_const.CONF_PRICE_ENTITY, _br_const.CONF_PRICE_SOURCE
+
+
+def _ba_flow(stored=None):
+    """A setup flow, of a stored entry where ``stored`` is its data."""
+    flow = _br_cf.HeatPumpOptimizerConfigFlow()
+    flow.hass = FakeHass()
+    flow._reconfigure_entry = None if stored is None else SimpleNamespace(data=stored, options={"b": 2})
+    return flow
+
+
+def _ba_keys(schema):
+    return [str(getattr(key, "schema", key)) for key in schema.schema]
+
+
+_ba_table("the first screens' fields are the weather, both price sources and the sensors, and none of the building's",
+          lambda key: key in _ba_keys(_br_cf._first_screen_schema(FakeHass())), ((_br_const.CONF_WEATHER_ENTITY,), True), ((_ba_token,), True),
+          ((_ba_price,), True), ((_br_const.CONF_INDOOR_TEMP_ENTITY,), True), ((_br_const.CONF_HEATED_AREA,), False))
+
+
+async def _ba_after_user(source):
+    page = await _ba_flow().async_step_user({"name": "House", _ba_source: source})
+    return page["step_id"], _ba_keys(page["data_schema"])
+
+
+_ba_table("the page after the first is the chosen price source's own, and asks for that source's field",
+          _ba_after_user, (("tibber",), ("price_tibber", [_ba_token])), ((_br_const.PRICE_SOURCE_ENTITY,), ("price_sensor", [_ba_price])))
+_ba_table("a flow over a stored entry has that entry's answers, and a fresh one none",
+          lambda stored: _ba_flow(stored)._reconfigured, (({"a": 1, "b": 1},), {"a": 1, "b": 2}), ((None,), {}))
+
+
+async def _ba_priced(submit, error, stored=None):
+    """The fields and the refusal a price page shows, or the answers it hands on."""
+    flow, real = _ba_flow(stored), _br_cf.scenario_offer.after_user_step
+    flow._first_screen = {"name": "House"}
+    _br_cf.scenario_offer.after_user_step = _ba_later(lambda _flow, answers: answers)
+    try:
+        page = await flow._price_page("price_tibber", _ba_token, _ba_price, submit, error)
+    finally:
+        _br_cf.scenario_offer.after_user_step = real
+    return (_ba_keys(page["data_schema"]), page["errors"]) if "errors" in page else page
+
+
+_ba_table("a price page goes on once its answer is accepted, comes back with a refusal, and shows the other source's field only where that one is stored",
+          _ba_priced, ((None, None), ([_ba_token], {})), (({_ba_token: "t"}, None), {"name": "House", _ba_token: "t"}),
+          (({_ba_token: "t"}, "cannot_connect"), ([_ba_token], {_ba_token: "cannot_connect"})),
+          ((None, None, {_ba_price: "sensor.p"}), ([_ba_token, _ba_price], {})), ((None, None, {_ba_token: "t"}), ([_ba_token], {})))
+
+
+async def _ba_overview(step, flow):
+    """What the overview page is asked to show, and whether as the last one."""
+    real = _br_cf._setup_overview_form
+    _br_cf._setup_overview_form = _ba_later(lambda _flow, data, last_step=None: (data, last_step))
+    try:
+        return await step(flow, None)
+    finally:
+        _br_cf._setup_overview_form = real
+
+
+_ba_options = _br_cf.HeatPumpOptimizerOptionsFlow
+_ba_table("the overview shows the setup's answers as its last page, and the stored house among the options",
+          _ba_overview, ((_br_cf.HeatPumpOptimizerConfigFlow.async_step_setup_overview, SimpleNamespace(_data={"a": 1})), ({"a": 1}, True)),
+          ((_ba_options.async_step_setup_overview, SimpleNamespace(_current={"a": 1})), ({"a": 1}, None)))
+_ba_table("an option page says its own figures from the stored house, and one without figures says none",
+          lambda figures: _br_cf._registry_step("grid", figures)(SimpleNamespace(
+              hass="hass", _current={"a": 1}, _shown=lambda current: {**current, "shown": True},
+              _page=_ba_later(lambda step, submit, placeholders: (step, submit, placeholders))), {"x": 1}),
+          ((None,), ("grid", {"x": 1}, None)), ((lambda hass, shown: (hass, shown),), ("grid", {"x": 1}, ("hass", {"a": 1, "shown": True}))))
+
+
+def _ba_quick(submit):
+    """Where a submit of the quick setup over a house with hot water ends."""
+    return _ba_options.async_step_quick_setup(SimpleNamespace(
+        _current=_ba_hot, _save=lambda options: ("closed", options), _parent_menu=_ba_later(lambda step: ("menu", step)),
+        _save_or_menu=_ba_later(lambda written, answered: ("saved", written.get(_br_const.CONF_AFTER_SAVE), answered))), submit)
+
+
+_ba_close = {_br_const.CONF_AFTER_SAVE: _br_const.AFTER_SAVE_CLOSE}
+_ba_table("a changed quick setup is saved with the choice of what comes after; an unchanged one saves nothing and closes or goes back as chosen",
+          _ba_quick, (({"dhw_tank": False, **_ba_close},), ("saved", _br_const.AFTER_SAVE_CLOSE, {"dhw_enabled": False})),
+          (({"dhw_tank": False},), ("saved", None, {"dhw_enabled": False})), (({"dhw_tank": True, **_ba_close},), ("closed", {})),
+          (({"dhw_tank": True},), ("menu", "quick_setup")))
+_ba_table("a figure is the same setting whatever type a form gives it, and a switch is never the same as a number",
+          _br_cf._same_setting, ((21.0, 21), True), (("a", "a"), True), (("21", 21), True), ((21.0, 22), False), ((True, True), True), ((True, 1), False))
+_ba_grid = next(iter(_br_cf.grid_fee.SWEDEN_CATALOG))
+_ba_table("a grid company's rules are written when it is chosen; one that was chosen already leaves the typed rules alone",
+          lambda chosen, stored: _br_cf._apply_dso_catalog({_br_const.CONF_DSO_PRODUCT: chosen, _br_const.CONF_GRID_FEE_RULES: "typed"}, {}, stored)[
+              _br_const.CONF_GRID_FEE_RULES] == "typed",
+          ((_ba_grid, {}), False), ((_ba_grid, {_br_const.CONF_DSO_PRODUCT: _ba_grid}), True), (("none", {}), True))
+_ba_table("a transfer fee under zero is refused on its own field, and one at zero is taken",
+          lambda rules: _ba_options._grid_fee_errors(SimpleNamespace(hass=FakeHass()), {_br_const.CONF_GRID_FEE_RULES: rules}, {}),
+          (("= -0.1",), {_br_const.CONF_GRID_FEE_RULES: "grid_fee_rules_negative"}), (("= 0",), {}), (("",), {}))
+_ba_table("a page shows the stored house with the currency the running entry took, and none before it runs",
+          lambda running: _ba_options._shown(SimpleNamespace(_entry=SimpleNamespace(runtime_data=running)), {"a": 1}),
+          ((SimpleNamespace(currency="NOK"),), {"a": 1, _br_cf.ADOPTED_KEY: "NOK"}), ((None,), {"a": 1, _br_cf.ADOPTED_KEY: None}))
+
+
+def _og_put(base, value, declared, step):
+    """What the field's grid makes of ``value``, or the name of what stopped it."""
+    try:
+        return _br_cf._on_grid(base, value, declared, step, round)
+    except Exception as err:  # noqa: BLE001 - a stop is an answer here, and never the right one
+        return type(err).__name__
+
+
+_og_cases = [((0.0, 1.3, 2.0, 0.5), 1.5), ((0.0, 1.3, 1.3, 0.5), 1.3), ((None, 1.3, 2.0, 0.5), 1.3), ((0.0, 1.3, 2.0, None), 1.3),
+             ((0.0, 1.3, 2.0, 0.0), 1.3), ((0.0, 1.3, 2.0, -0.5), 1.3), ((0.0, 1.3, 2.0, "any"), 1.3)]
+_og_wrong = [(case, got, want) for case, want in _og_cases if (got := _og_put(*case)) != want]
+R.check("a figure off its field's grid is moved to it; one that is the declared value, or has no grid, stays", not _og_wrong, repr(_og_wrong))
+
+
+R.section("Batch D: what the readers of a plan, a record and a store make of what is missing")
+
+import asyncio as _br_aio  # noqa: E402
+from dataclasses import replace as _br_replace  # noqa: E402
+
+import numpy as _br_np  # noqa: E402
+
+from heatpump_optimizer import heat_curve as _bd_curve  # noqa: E402
+from heatpump_optimizer import off_restore as _bd_kept  # noqa: E402
+from heatpump_optimizer import plan_rows as _bd_plan  # noqa: E402
+from heatpump_optimizer import room_history as _bd_history  # noqa: E402
+from heatpump_optimizer import sensor as _bd_sensor  # noqa: E402
+from heatpump_optimizer import sysid as _bd_sysid  # noqa: E402
+from heatpump_optimizer import thermal_model as _bd_tm  # noqa: E402
+from harness import FakeEntry as _BlEntry  # noqa: E402
+from plants import _BrSwap, _br_answer, _br_rads, _br_slab, _br_start, _br_two  # noqa: E402
+
+_bd_groups = _bd_tm.ThermalParameters(zone_groups=(_br_slab, _br_rads), mixing_valve_mode="manual", buffer_tank_volume=750.0)
+_bd_single = _bd_tm.ThermalParameters(internal_gains=0.2)
+
+_br_table("a plan with no horizon has no rows", _bd_plan.space_forecast, (({},), []))
+_br_table("the next slot is the second where the first opens the plan, the first where it does not, and none where no other follows",
+          lambda opens, count: _bd_sensor._next_slot_start({"t": [opens, "b"]}, [{"start": s} for s in ("a", "c")][:count]),
+          (("a", 2), "c"), (("z", 2), "a"), (("a", 1), None), (("z", 1), "a"), (("z", 0), None))
+_br_table("rooms no one has called for have no pairs", lambda: _bd_history.correlations({}).shape, ((), (0, 0)))
+_br_table("a house of groups is held at rest by every group's own balance, and one of one zone by the house's",
+          lambda params: _bd_sysid._held_equilibrium(_bd_tm.ThermalModel(params), 21.0, 0.0)[0].zone_temperatures is None, ((_bd_groups,), False), ((_bd_single,), True))
+
+
+def _bd_written_ahead(runs):
+    """Whether a curve's record stays written ahead of its send, and what it says, the step still running or not."""
+    state, entry = {"target": 2.0}, _BlEntry()
+    with _BrSwap(_bd_kept, async_save_state=lambda *_args: _br_answer(None)):
+        return _br_aio.run(_bd_curve._saved_ahead(FakeHass(), entry, state, {"target": 1.0}, lambda: runs)), state
+
+
+_br_table("a curve's record written ahead of its send stays while the step runs, and is put back where it ended meanwhile",
+          _bd_written_ahead, ((True,), (True, {"target": 2.0})), ((False,), (False, {"target": 1.0})))
+
+from heatpump_optimizer import optimizer as _bl_om  # noqa: E402
+from heatpump_optimizer import published_plan as _bl_pub  # noqa: E402
+from plants import _br_min  # noqa: E402
+
+
+def _bl_flat(n, value=0.0):
+    return _br_np.full(n, float(value))
+
+
+_bl_plain = _bd_tm.ThermalParameters(mixing_valve_mode="manual", buffer_tank_volume=50.0)
+
+
+def _bl_result(steps=2, **own):
+    """A plan of ``steps`` half-hours, every series flat but the ones given."""
+    return _bl_om.OptimizationResult(**{**dict(
+        power_schedule=[1.0] * steps, room_temp_trajectory=[20.0] * (steps + 1), slab_temp_trajectory=[25.0] * (steps + 1),
+        timestamps=[_br_min(30 * i) for i in range(steps)], prices=[1.0] * steps, predicted_cost=1.0, baseline_cost=1.0,
+        predicted_savings=0.0, savings_percentage=0.0, optimal_setpoints=[20.0] * steps, status="optimal"), **own})
+
+
+def _bl_forecast(rows):
+    """The room sources' heat of a three-step solve, from a forecast of ``rows``."""
+    kw = _bl_om._horizon_weather(_bl_om.ForecastSeries(prices=_bl_flat(3), outdoor_temps=_bl_flat(3), room_heat_kw=_br_np.array(rows)), 3).room_heat_kw
+    return kw if kw is None else kw.tolist()
+
+
+_br_table("the forecast heat of each zone's own source is taken as far as it reaches, never under nothing, and none after it",
+          _bl_forecast, (([[1.0, -2.0], [0.0, 3.0]],), [[1.0, 0.0], [0.0, 3.0], [0.0, 0.0]]), (([[0.0, 0.0]],), None))
+
+
+def _bl_on(own):
+    """Whether the pump runs at each of three published steps."""
+    return _bl_pub.plan_horizon(_bl_result(3, **own), params=_bl_plain, dt_hours=0.5, dhw_accuracy=SimpleNamespace(has_lead_history=lambda: False),
+                                source_field={}, cooling=False)["heat_pump_on"]
+
+
+_br_table("the pump runs at the steps the plan has a draw for and none after them, whatever its switch says there", _bl_on,
+          (({},), [True] * 3), (({"power_schedule": [1.0, 0.0]},), [True, False, False]),
+          (({"power_schedule": [1.0], "heat_pump_on_schedule": [False, True, True]},), [False] * 3))
+
+from heatpump_optimizer import fabric_learning as _bl_fl  # noqa: E402
+from heatpump_optimizer import learner_progress as _bl_lp, notifier as _bl_no  # noqa: E402
+
+_br_table("a heat-loss fold waits for colder air, then for the dark", lambda air, sun: _bl_lp._loss_wait(_br_replace(_br_start, solar_radiation=sun), air),
+          ((-5.0, 0.0), "colder"), ((20.0, 500.0), "darker"), ((20.0, 0.0), None))
+_br_table("a zone group has a row of its own once it learns", lambda groups: sorted(_bl_lp._group_rows(_br_start, _bd_groups, groups, {"zone_s": 0.1, "zone_r": 0.1})),
+          (({"s": (3, None)},), ["zone_s"]), (({},), []))
+_br_table("a plan too cold is told from the floor and the rooms, and nothing is without either", _bl_no._comfort,
+          (({"min_temperature": None, "horizon": {"t": ["now"], "room": [18.0], "space_reason": [""]}},), None), (({"min_temperature": 20.0},), None), (({"min_temperature": 20.0, "horizon": {}},), {}))
+_br_table("groups' losses anchor on their own sum, two floors' on the lower one at its ratio", lambda params: round(_bl_fl.house_heat_loss_anchor(params, 2.0), 6),
+          ((_br_replace(_bd_groups, two_zone_enabled=True, upper_floor_heat_loss=0.3, lower_floor_heat_loss=0.1),), 0.4), ((_br_replace(_br_two, upper_floor_heat_loss=0.3),), 0.44))
+
+
+def _bl_moved_losses(*now):
+    """The level's count and the ratio of a zone whose losses are now ``now``; the solver of the new set finds its ratio out of bounds."""
+    with _BrSwap(_bl_fl, reanchor_zone_losses=lambda *_a, **_k: (1.0, (1.0,), False, frozenset({0}))):
+        got = _bl_fl.reanchor_zones((1.0, 40), {"r": (1.5, 30)}, (0.2, [0.1]), now, False)
+    return got and (got[0][1], got[1])
+
+
+_br_table("a zone's ratio stands while the losses it was learned against do, and one the new losses cannot express is reset with its count",
+          _bl_moved_losses, ((0.2, [0.1]), None), ((0.2, [0.01]), (40, {"r": (1.0, 0)})))
+
+from heatpump_optimizer import plan_rows as _bl_pr, room_history as _bl_rh, sensor as _bl_se  # noqa: E402
+from heatpump_optimizer import store as _bl_st, sysid as _bl_sy, zone_groups as _bl_zg  # noqa: E402
+
+_br_table("no plan has no rows in any of its attributes", lambda: [rows({}) for rows in (_bl_pr.schedule_rows, _bl_pr.dhw_schedule_rows, _bl_pr.space_forecast, _bl_pr.dhw_forecast)],
+          ((), [[], [], [], []]))
+_br_table("a hot-water row needs both its draw and its temperature",
+          lambda: _bl_pr.dhw_schedule_rows({"t": [1, 2, 3], "dhw_power": [1.0, None, 2.0], "dhw_temp": [50.0, 50.0, None]}), ((), [{"time": 1, "dhw_power": 1.0, "dhw_temp": 50.0}]))
+
+
+def _bl_twins(found):
+    """What a room whose calling share stands beside another's is told, ``found`` the pair."""
+    shares = _br_np.tile([0.0, 1.0], 400)
+    with _BrSwap(_bl_rh, _step_pairs=lambda *_a: [(i, i + 1) for i in range(799)], _collinear=lambda *_a: found):
+        return _bl_rh.separability(None, "a", [2000] * 800, {"a": shares, "b": shares}, None)
+
+
+_br_table("a room that calls when another does is not told apart from it", _bl_twins, ((("b", 0.99),), {"code": "collinear", "with": "b", "r": 0.99}))
+
+
+def _bl_reads(sensor, data):
+    return sensor.native_value.fget(SimpleNamespace(coordinator=SimpleNamespace(data=data)))
+
+
+_br_table("the schedule sensor counts the plan's steps, the hot-water one its periods where it draws at all, and tells none where none are published", _bl_reads,
+          ((_bl_se.ScheduleSensor, {"horizon": {"schedule_steps": 4}}), "4 steps"), ((_bl_se.ScheduleSensor, {"horizon": {}}), "no schedule"), ((_bl_se.ScheduleSensor, None), "no schedule"),
+          ((_bl_se.DHWScheduleSensor, {"horizon": {"dhw_power": [None]}}), "no schedule"), ((_bl_se.DHWScheduleSensor, {"horizon": {"dhw_power": [1.0]}}), None),
+          ((_bl_se.DHWScheduleSensor, {"horizon": {"dhw_power": [1.0]}, "dhw_plan": {"slots": [1, 2]}}), "2 heating periods"))
+
+
+def _bl_landed(kept):
+    """Whether a store's document counts as read, and how often its owner is warned."""
+    told = []
+
+    async def done():
+        return None
+    with _BrSwap(_bl_st._LOGGER, warning=lambda *_a: told.append(1)):
+        return _br_aio.run(_bl_st.QuarantiningStore.async_read_landed(SimpleNamespace(async_wait_for_read=done, keeps_document=lambda: kept, _store_key="k"))), len(told)
+
+
+_br_table("a document that was not read refuses a factory reset with a warning, one that was says nothing", _bl_landed, ((True,), (False, 1)), ((False,), (True, 0)))
+
+
+def _bl_steady(mode):
+    """What the held groups of a house and their tank lose over what they are given, kW, the first one's air, and whether the tank is warmer than it."""
+    params = _br_replace(_bd_groups, mixing_valve_mode=mode)
+    model = _bd_tm.ThermalModel(params)
+    state, heat = _bl_sy._held_groups(model, 20.0, -5.0)
+    air = _br_np.array(state.zone_temperatures)
+    lost = float(_br_np.sum(_bl_zg.zone_loss(model, [0.0], [0.0])[0] * (air + 5.0))) - params.internal_gains
+    stood = params.buffer_tank_heat_loss_coefficient * (state.buffer_tank_temperature - params.buffer_room_temp) if mode == "manual" else 0.0
+    return abs(round(lost + stood - heat, 6)), round(float(air[0]), 6), bool(state.buffer_tank_temperature > 20.0)
+
+
+_br_table("a house of groups held at a temperature loses what it is given, behind a valve and without one", _bl_steady, (("manual",), (0.0, 20.0, True)), (("none",), (0.0, 20.0, True)))
+_br_table("a house's plant weighs its groups where it has several, else its floors or its rooms",
+          lambda params: round(_bl_sy.HousePlant.of_params(params).capacity, 6), ((_bd_groups,), 5.0), ((_br_two,), round(_br_two.upper_floor_thermal_mass + 4.0, 6)),
+          ((_br_replace(_bd_groups, zone_groups=(_br_slab,), room_thermal_mass=7.0),), 7.0))
+_br_table("a house of several groups has no fit of its own, and says so", lambda kind: _bl_sy.SystemIdentification.seed_from_plant(SimpleNamespace(), kind, _bd_groups),
+          ((_bl_sy.KIND_FIT,), _bl_sy.ArmCause("zone_groups")), (("other",), None))
+
 
 R.section("The pump's fault record (R11-OWNER-FAULT-TEXT)")
 import asyncio as _fl_aio  # noqa: E402
@@ -2184,9 +3108,9 @@ R.check(
     "clip",
 )
 # `ThermalParameters` floors a thermal mass, so the mass gate is driven with a
-# stand-in carrying the three fields the fold reads.
+# stand-in carrying the fields the fold reads.
 _FAB_MASSLESS = _fab_ns(
-    two_zone_enabled=False, heat_loss_coefficient=0.15, room_thermal_mass=1e-6, internal_gains=0.3
+    two_zone_enabled=False, nzone_active=False, heat_loss_coefficient=0.15, room_thermal_mass=1e-6, internal_gains=0.3
 )
 R.check(
     "fabric: no interval start, no elapsed time or no thermal mass hands the profile back unseeded",
@@ -2242,22 +3166,31 @@ def _fab_live(total, lower=None, basis="commanded"):
     }
 
 
-_FabL = _fab.HeatLossLearned
+def _fab_reanchor(learned, then, basis, live):
+    """The lower floor's way through the one re-anchoring: ``(scale, its count, ratio, its count)``, or None below the gate."""
+    from heatpump_optimizer import zone_learning as zl
+
+    split = zl.Split(*learned[2:])
+    new = zl.reanchored(learned[:2], {zl.LOWER: split}, {zl.LOWER: split.ratio}, {
+        "house_heat_loss_anchor": then[0], "lower_floor_loss_anchor": then[1], "house_heat_loss_basis": basis}, live)
+    return new and (*new[0], *new[1][zl.LOWER])
+
+
 _fab_ra = {
-    "below the gate": _fab.reanchor_learned(_FabL(1.3, 200, 1.0, 0), (0.15, 0.0), "commanded", _fab_live(0.156)),
-    "no stored anchor": _fab.reanchor_learned(_FabL(1.3, 200, 1.0, 0), (0.0, 0.0), "commanded", _fab_live(0.30)),
-    "unmoved, same basis": _fab.reanchor_learned(_FabL(1.3, 200, 1.0, 50), (0.15, 0.0), "commanded", _fab_live(0.15)),
-    "unmoved, later basis": _fab.reanchor_learned(
-        _FabL(1.3, 200, 1.0, 50), (0.15, 0.0), "commanded", _fab_live(0.15, basis="measured_heat")
+    "below the gate": _fab_reanchor((1.3, 200, 1.0, 0), (0.15, 0.0), "commanded", _fab_live(0.156)),
+    "no stored anchor": _fab_reanchor((1.3, 200, 1.0, 0), (0.0, 0.0), "commanded", _fab_live(0.30)),
+    "unmoved, same basis": _fab_reanchor((1.3, 200, 1.0, 50), (0.15, 0.0), "commanded", _fab_live(0.15)),
+    "unmoved, later basis": _fab_reanchor(
+        (1.3, 200, 1.0, 50), (0.15, 0.0), "commanded", _fab_live(0.15, basis="measured_heat")
     ),
-    "doubled": _fab.reanchor_learned(_FabL(1.3, 200, 1.0, 0), (0.15, 0.0), "commanded", _fab_live(0.30)),
-    "doubled, no evidence": _fab.reanchor_learned(_FabL(1.3, 0, 1.0, 0), (0.15, 0.0), "commanded", _fab_live(0.30)),
-    "scale inexpressible": _fab.reanchor_learned(_FabL(1.3, 2000, 1.0, 0), (0.15, 0.0), "commanded", _fab_live(0.015)),
-    "two zones, lower doubled": _fab.reanchor_learned(
-        _FabL(1.2, 300, 1.5, 300), (0.08 + 0.07 * 1.5, 0.07), "commanded", _fab_live(0.08 + 0.14 * 1.5, 0.14)
+    "doubled": _fab_reanchor((1.3, 200, 1.0, 0), (0.15, 0.0), "commanded", _fab_live(0.30)),
+    "doubled, no evidence": _fab_reanchor((1.3, 0, 1.0, 0), (0.15, 0.0), "commanded", _fab_live(0.30)),
+    "scale inexpressible": _fab_reanchor((1.3, 2000, 1.0, 0), (0.15, 0.0), "commanded", _fab_live(0.015)),
+    "two zones, lower doubled": _fab_reanchor(
+        (1.2, 300, 1.5, 300), (0.08 + 0.07 * 1.5, 0.07), "commanded", _fab_live(0.08 + 0.14 * 1.5, 0.14)
     ),
-    "ratio inexpressible": _fab.reanchor_learned(
-        _FabL(1.2, 3000, 2.5, 3000), (0.08 + 0.07 * 2.5, 0.07), "commanded", _fab_live(0.08 + 0.002 * 2.5, 0.002)
+    "ratio inexpressible": _fab_reanchor(
+        (1.2, 3000, 2.5, 3000), (0.08 + 0.07 * 2.5, 0.07), "commanded", _fab_live(0.08 + 0.002 * 2.5, 0.002)
     ),
 }
 _FAB_RA_WANT = {
@@ -2278,7 +3211,7 @@ _fab_ra_wrong = sorted(
         want is not None
         and not (
             _fab_near(_fab_ra[label], want)
-            and (_fab_ra[label].scale_samples, _fab_ra[label].ratio_samples) == (want[1], want[3])
+            and (_fab_ra[label][1], _fab_ra[label][3]) == (want[1], want[3])
         )
     )
 )
@@ -2303,11 +3236,11 @@ from heatpump_optimizer import coordinator as _fab_coord  # noqa: E402
 
 R.check(
     "fabric: the coordinator holds the module's own objects, not copies",
-    _fab_coord.house_loss_confidence is _fab.house_loss_confidence
+    _fab_coord.house_loss_converged is _fab.house_loss_converged
     and _fab_coord._house_loss_terms is _fab.house_loss_terms
     and _fab_coord._zone_capacity is _fab.zone_capacity
     and _fab_coord._learned_zone_temperature is _fab.learned_zone_temperature
-    and _fab_coord.HOUSE_LOSS_ALPHA == _fab.HOUSE_LOSS_ALPHA == 0.02
+    and _fab.HOUSE_LOSS_ALPHA == 0.02
     and _fab.HOUSE_LOSS_MAX_STEP == 0.05
     and not hasattr(_fab_coord, "HOUSE_LOSS_MAX_STEP")
     and _fab.LEARNER_TRUST_REGION == 0.5
@@ -5120,16 +6053,17 @@ def _s4694_ends(schema, field, low, high, step):
 _s4694_thermal = _cr_svc.SERVICE_SCHEMA_SET_THERMAL_PARAMS
 _s4694_schedule = _cr_svc.SERVICE_SCHEMA_APPLY_SCHEDULE
 _s4694_ranges = [
-    (_s4694_schedule, "day_start_hour", 0, 23, 1), (_s4694_schedule, "day_end_hour", 0, 24, 1),
-    (_s4694_schedule, "silent_mode_power_fraction", 0.0, 1.0, 0.01),
+    (_s4694_schedule, "day_start_hour", 0, 23, 1), (_s4694_schedule, "day_end_hour", 1, 24, 1),
+    (_s4694_schedule, "silent_mode_power_fraction", 0.6, 1.0, 0.01),
     (_s4694_thermal, "radiator_power_fraction", 0.0, 1.0, 0.01),
-    (_s4694_thermal, "solar_heat_gain_coefficient", 0.0, 1.0, 0.01),
-    (_s4694_thermal, "wind_sensitivity_factor", 0.0, 1.0, 0.01),
-    (_s4694_thermal, "heat_pump_cop_nominal", 1.0, 8.0, 0.1),
-    (_s4694_thermal, "dhw_min_temperature", 10, 70, 0.5),
-    (_s4694_thermal, "dhw_idle_min_temperature", 5, 60, 0.5),
+    (_s4694_thermal, "solar_heat_gain_coefficient", 0.1, 1.0, 0.01),
+    (_s4694_thermal, "wind_sensitivity_factor", 0.0, 0.5, 0.01),
+    (_s4694_thermal, "heat_pump_cop_nominal", 1.5, 6.0, 0.1),
+    (_s4694_thermal, "dhw_min_temperature", 35, 55, 0.5),
+    (_s4694_thermal, "dhw_idle_min_temperature", 10, 55, 0.5),
     (_s4694_thermal, "dhw_legionella_temperature", 55, 70, 0.5),
-    (_s4694_thermal, "rain_heat_loss_multiplier", 1.0, 2.0, 0.01),
+    (_s4694_thermal, "rain_heat_loss_multiplier", 1.0, 1.5, 0.01),
+    (_s4694_thermal, "buffer_cooling_rate", 0.01, 50, 0.005),
     (_s4694_thermal, "ecl110_displace_min", -30, 0, 0.5),
     (_s4694_thermal, "ecl110_displace_max", 0, 30, 0.5),
 ]
@@ -5141,6 +6075,111 @@ if not _s4694_ends(_cr_svc.vol.Schema(_s4694_valve), "manual_setpoint", 0, 30, 0
 R.check(
     "#4694: every range spelled through a shared validator takes both its ends and refuses a step beyond each",
     _s4694_moved == [], f"moved={_s4694_moved}",
+)
+
+# -- D7-s3-03: a service takes a setting's number exactly where the options page does --
+import yaml as _or_yaml  # noqa: E402
+from heatpump_optimizer import config_flow as _or_cf  # noqa: E402
+
+_OR_ALIAS = {"target_temp": "target_temperature", "min_temp": "min_temperature", "max_temp": "max_temperature",
+             "manual_setpoint": "mixing_valve_target"}
+#: Number fields no options number field owns: a length, a rate derived from the
+#: tank, and the price whose options maximum follows the instance's currency.
+_OR_OWN = {"buffer_cooling_rate", "wood_price_sek_m3", "duration", "extend", "away_setpoint"}
+
+
+def _or_schema_ranges(schema):
+    """Each number field of a service schema with the ``(min, max)`` it takes, None where it states none."""
+    out = {}
+    for key, rule in schema.schema.items():
+        kinds = getattr(rule, "validators", (rule,))
+        if any(isinstance(k, _cr_svc.vol.Coerce) for k in kinds):
+            out[str(key)] = next(((k.min, k.max) for k in kinds if isinstance(k, _cr_svc.vol.Range)), None)
+    return out
+
+
+def _or_differs(service, taken, selectors):
+    """The fields of one service whose schema or form range is not the options page's, and the fields compared."""
+    bad, seen = [], 0
+    for field, took in taken.items():
+        if field in _OR_OWN:
+            continue
+        seen += 1
+        offered = _or_cf.option_range(_OR_ALIAS.get(field, field))
+        form = selectors[field]["selector"]["number"]
+        if took != offered or (form["min"], form["max"]) != offered:
+            bad.append((service, field, took, (form["min"], form["max"]), offered))
+    return bad, seen
+
+
+_or_yaml_doc = _or_yaml.safe_load((_CR_PKG / "services.yaml").read_text(encoding="utf-8"))
+_or_forms = {}
+for _or_name, _or_doc in _or_yaml_doc.items():
+    _or_forms[_or_name] = {}
+    for _or_key, _or_row in ((_or_doc or {}).get("fields") or {}).items():
+        _or_forms[_or_name].update(_or_row["fields"] if "fields" in _or_row else {_or_key: _or_row})
+_or_schemas = {
+    "apply_schedule": _cr_svc.SERVICE_SCHEMA_APPLY_SCHEDULE, "simulate_plan": _cr_svc.SERVICE_SCHEMA_SIMULATE_PLAN,
+    "assign_entity": _cr_svc.SERVICE_SCHEMA_ASSIGN_ENTITY,
+    "set_thermal_parameters": _cr_svc.SERVICE_SCHEMA_SET_THERMAL_PARAMS,
+}
+_or_reads = {n: _or_differs(n, _or_schema_ranges(s), _or_forms[n]) for n, s in _or_schemas.items()}
+R.check(
+    "D7-s3-03: every number field a service shares with the options page takes exactly the options page's range, "
+    "and its Developer Tools form offers the same",
+    not any(bad for bad, _n in _or_reads.values()) and sum(n for _b, n in _or_reads.values()) >= 40,
+    f"{_or_reads}",
+)
+R.check(
+    "null control: a copied range that drifts from the options page is seen",
+    _or_differs("apply_schedule", {"dhw_setpoint": (30, 75)}, _or_forms["apply_schedule"])[0] != [],
+)
+
+# The card shows the published fraction, so it is the one a silent row runs at:
+# a stored 0.4 plans at 0.6, whatever wrote it (D7-s3-03).
+from types import SimpleNamespace as _HfNs  # noqa: E402
+from heatpump_optimizer import climate as _hf_climate, sensor as _hf_sensor, silent_mode as _hf_silent  # noqa: E402
+from heatpump_optimizer.entry_config import EntryConfig as _HfConfig  # noqa: E402
+
+
+def _hf_published(fraction, spec="22:00-06:00"):
+    return _hf_sensor._quiet_windows_attributes(_HfNs(
+        configured_quiet_windows=lambda: {"quiet_silent_windows_spec": spec},
+        effective_config=_HfConfig.from_mapping({"silent_mode_power_fraction": fraction})), {})
+
+
+_hf_read = {f: _hf_published(f)["silent_mode_power_fraction"] for f in (0.0, 0.4, 0.6, 0.8, 1.0, "unreadable")}
+R.check(
+    "D7-s3-03: the plan sensor publishes the silent fraction the integration runs at, not a lower stored one",
+    _hf_read == {0.0: 0.6, 0.4: 0.6, 0.6: 0.6, 0.8: 0.8, 1.0: 1.0, "unreadable": None}
+    and all(_hf_silent.ceiling_kw(f, 5.0) == p * 5.0 for f, p in _hf_read.items() if p is not None)
+    and _hf_published(0.4, "") == {},
+    f"{_hf_read}",
+)
+
+
+def _ca_attributes(data):
+    """The climate entity's attributes over one published payload."""
+    entity = object.__new__(_hf_climate.HeatPumpOptimizerClimate)
+    entity.coordinator = _HfNs(data=data, effective_config=_HfConfig.from_mapping({}), thermal_params=None)
+    return entity.extra_state_attributes
+
+
+_ca_flags = {"dhw_temperature": True, "slab_temperature": False}
+_ca_full = _ca_attributes({
+    "current_price": 1.5, "optimization_status": "optimal", "dhw_enabled": True, "dhw_temperature": 48.0,
+    "slab_temperature": 24.0, "reading_ok": _ca_flags, "predictive_info": {"pre_heat_urgency": 0.3},
+})
+_ca_bare = _ca_attributes({"current_action": {}})
+R.check(
+    "D7-s1-07: the climate attributes copy the payload, show a temperature only where one was measured, "
+    "and read an absent flag as off",
+    [_ca_full[k] for k in ("current_price", "optimization_status", "dhw_enabled", "dhw_temperature",
+                           "slab_temperature", "pre_heat_urgency", "wind_anticipation_factor", "two_zone_enabled")]
+    == [1.5, "optimal", True, 48.0, None, 0.3, None, False]
+    and _ca_bare["dhw_enabled"] is False and _ca_bare["dhw_heating_cost"] == 0.0 and _ca_bare["current_price"] is None
+    and "pre_heat_urgency" not in _ca_bare and _ca_attributes(None) == {},
+    f"{_ca_full}",
 )
 
 import json as _tk_json  # noqa: E402
@@ -11530,10 +12569,10 @@ def _sf_mass_refused(value):
     return refused
 
 
-_sf_masses = {value: len(_sf_mass_refused(value)) for value in (0.01, 0.099, 0.1, 200, 200.5)}
+_sf_masses = {value: len(_sf_mass_refused(value)) for value in (0.099, 0.1, 0.3, 0.5, 60, 80, 80.5)}
 R.check(
-    "lead 6: set_thermal_parameters refuses each thermal mass the model would raise to its own floor, and takes the floor",
-    _sf_masses == {0.01: 4, 0.099: 4, 0.1: 0, 200: 0, 200.5: 4}, f"{_sf_masses}",
+    "lead 6: set_thermal_parameters refuses each thermal mass the model would raise to its own floor, and each its own options page would",
+    _sf_masses == {0.099: 4, 0.1: 3, 0.3: 1, 0.5: 0, 60: 0, 80: 3, 80.5: 4}, f"{_sf_masses}",
 )
 R.check(
     "lead 5 (does not reproduce): a what-if refuses a wood price or efficiency the options page would, on any fire",
@@ -11754,6 +12793,237 @@ with _lc_mock.patch.object(_lc_wp, "REPLY_FRAME_TIMEOUT_S", 0.3):
     _lc_got = [_lc_send(2 << 20, False), _lc_send(2 << 20, True)]
 R.check("a 2 MiB job to a worker that reads nothing times out; control: one that reads gets it whole",
         _lc_got == [("timeout", False), ("sent", True)], str(_lc_got))
+
+
+R.section("R12-NZONE-LEARNER: zone groups learn their level and their shares on the coordinator's own cycle")
+
+import math as _zn_math  # noqa: E402
+from dataclasses import replace as _zn_replace  # noqa: E402
+from unittest import mock as _zn_mock  # noqa: E402
+
+import numpy as np  # noqa: E402
+
+from homeassistant.util import dt as _zn_dt  # noqa: E402
+
+from heatpump_optimizer import coordinator as _zn_cm  # noqa: E402
+from heatpump_optimizer import room_record as _zn_rr  # noqa: E402
+from heatpump_optimizer import zone_groups as _zn_zg  # noqa: E402
+from heatpump_optimizer import zone_learning as _zn_zl  # noqa: E402
+from heatpump_optimizer.thermal_model import ThermalModel as _ZnModel, ThermalState as _ZnState  # noqa: E402
+
+_ZN_OFF, _ZN_RIGHT = (1.0, 0.7, 1.4, 1.0), (1.0,) * 4
+
+
+def _zn_groups(k=4, kinds=("direct", "slab"), **last):
+    """``k`` groups of one house, each with a thermostat and a thermometer, joined in a row; ``last`` edits the last one."""
+    out = [_zn_zg.ZoneGroupSpec(
+        f"g{i}", f"Label {i}", rooms=(f"climate.r{i}",), thermal_mass_kwh_per_k=8.0 / k, emitter_kind=kind,
+        slab_mass_kwh_per_k=8.0 / k if kind == "slab" else 0.0, slab_transfer_kw_per_k=2.0 / k if kind == "slab" else 0.0,
+        sensor_entity=f"sensor.g{i}", adjacency=((f"g{i + 1}", 0.05),) if i + 1 < k else (),
+    ) for i, kind in enumerate((kinds * k)[:k])]
+    return (*out[:-1], _zn_replace(out[-1], **last))
+
+
+def _zn_house(groups, rooms=(), **more):
+    """A coordinator with ``groups`` (none: the two floors ``more`` names) and their rooms, or ``rooms``."""
+    return Coord(FakeHass({}), FakeEntry(data={
+        "tibber_token": "x", "weather_entity": "weather.home", "indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor",
+        "heat_loss_coefficient": 0.2, "internal_gains": 0.3, "room_temperature_entities": [r for g in groups for r in g.rooms] or list(rooms),
+        **({"zone_groups": _zn_zg.serialize_zone_groups(groups)} if groups else {}), **more}))
+
+
+def _zn_open(params, calls):
+    """The plant itself: a closed loop takes nothing, and behind a valve the tank then sees the open ones alone."""
+    part = np.maximum(calls if calls.any() else np.ones(len(calls)), 1e-9)
+    shares = np.array([g.emitter_share for g in params.zone_groups])
+    valved = params.mixing_valve_mode != "none"
+    return _zn_replace(
+        params, emitter_design_delta_t=params.emitter_design_delta_t * (float(shares.sum() / (shares * part).sum()) if valved else 1.0),
+        zone_groups=tuple(_zn_replace(g, emitter_share=float(kw)) for g, kw in zip(params.zone_groups, shares * part)))
+
+
+async def _zn_inline(_hass, job, *args):
+    return job(*args)
+
+
+def _zn_run(coord, true, days=4, seed=1, sets=None, known=lambda day: True, verdict="separable", window=None, dead=(), apart=True, worker=False):
+    """The cycle over a plant of the model's own step: ``(ratio errors, level error, the days the detector was open, each day's ratios)``.
+
+    ``sets``: a set-point per group, whose thermostat opens its own loop; without
+    it each group calls at random, by a duty of its own, or, not ``apart``, all the time. ``dead`` sensors do not read.
+    The replays run in place unless ``worker``: the pipe to the process costs more than the job.
+    """
+    params = coord._thermal_params
+    if not params.zone_groups:
+        params = _zn_replace(params, zone_groups=_zn_zg.legacy_zone_groups(params), zone_loss_ratios=())
+    keys = [g.group_id if coord._thermal_params.zone_groups else _zn_cm.LOWER for g in params.zone_groups]
+    k, rng = len(keys), np.random.default_rng(seed)
+    plant = _zn_replace(params, zone_loss_ratios=tuple(true[:k]))
+    state = _ZnState(room_temperature=21.0, outdoor_temperature=0.0, buffer_tank_temperature=32.0,
+                     zone_temperatures=tuple(sets or [21.0] * k), zone_slab_temperatures=(24.0,) * k)
+    calls, walk, tripped, course = np.ones(k), 0.0, set(), []
+    report = {"groups": {g.group_id: {"verdict": verdict} for g in params.zone_groups}}
+    process, cycles = _zn_cm._await_process if worker else _zn_inline, int(days * 48)
+    with _zn_mock.patch.object(_zn_rr, "report_of", lambda _coord: report), _zn_mock.patch.object(_zn_cm, "_await_process", process), _asyncio.Runner() as loop:
+        for i in range(cycles):
+            _zn_dt.freeze(datetime(2026, 1, 1, tzinfo=timezone.utc) + timedelta(minutes=30 * i))
+            hour, air = (i / 2) % 24, np.array(state.zone_temperatures)
+            walk = 0.99 * walk + rng.normal(0, 0.35)
+            out, seen = -2 + 4 * _zn_math.sin(2 * _zn_math.pi * (hour - 9) / 24) + walk, air + rng.normal(0, 0.05, k)
+            if sets:
+                calls = (air < np.array(sets)).astype(float)
+            elif apart and i % 3 == 0:
+                calls = (rng.random(k) < np.resize((0.5, 0.3, 0.7, 0.5), k)).astype(float)
+            heat = 5.2 / k * calls.sum() if sets else min(6.0, max(0.0, 0.2 * (21 - out) - 0.3 + 1.5 * (21 - air.mean())))
+            if params.mixing_valve_mode != "none":
+                heat = min(9.0, heat + max(0.0, 0.3 * (32 - state.buffer_tank_temperature)))
+            coord.hass.states._states.update({
+                name: FakeState("unavailable" if name in dead else str(value), unit=unit) for name, value, unit in (
+                    ("sensor.indoor", seen[0], "°C"), ("sensor.outdoor", out, "°C"), ("sensor.tank", state.buffer_tank_temperature, "°C"),
+                    *((f"sensor.g{z}", t, "°C") for z, t in enumerate(seen)))})
+            coord.hass.states._states.update({f"climate.r{z}": FakeState("heat", attributes={
+                "current_temperature": float(seen[z]), "temperature": 21.0,
+                **({"hvac_action": "heating" if calls[z] else "idle"} if known(i / 48) else {})}) for z in range(k)})
+            loop.run(coord._update_current_state())
+            # The cycle after reads the heat of the interval between the two, as a meter does.
+            coord.hass.states._states["sensor.heat"] = FakeState(str(heat), unit="kW")
+            power = heat / coord._thermal_model.compute_cop(out)
+            coord.hass.states._states["sensor.power"] = FakeState(str(power), unit="kW")
+            coord._current_action = {"power": power}
+            now = plant
+            if window is not None and i in range(164, 170):
+                now = _zn_replace(plant, zone_loss_ratios=tuple(r * (8.0 if z == window else 1.0) for z, r in enumerate(plant.zone_loss_ratios)))
+            state = _ZnModel(_zn_open(now, calls)).simulate_step(
+                state, 0.0, out, 0.0, 0.0, 0.0, 0.5, hour_of_day=hour, measured_heat_kw=heat)
+            if coord._vent_cusum.tripped:
+                tripped.add(i // 48)
+            if i % 48 == 47 or i == cycles - 1:
+                course.append(tuple(coord._splits[key].ratio for key in keys[1:]))
+    _zn_dt.freeze(None)
+    return np.array(course[-1]) - np.array(true[1:k]), coord._house_heat_loss_scale - 1.0, tripped, course
+
+
+def _zn_worst(run):
+    return round(float(np.abs(run[0]).max()), 3)
+
+
+_zn_apart = {name: _zn_run(_zn_house(groups), true) for name, groups, true in (
+    ("four groups, ratios off", _zn_groups(), _ZN_OFF),
+    ("radiators", _zn_groups(kinds=("direct",)), _ZN_OFF), ("slabs", _zn_groups(kinds=("slab",)), _ZN_OFF),
+    ("null control, the configuration right", _zn_groups(), _ZN_RIGHT))}
+R.check("rooms that call apart: every ratio within 0.05 and the level within 0.04 after four days, on radiators, slabs and both",
+        all(_zn_worst(run) < 0.05 and abs(run[1]) < 0.04 for run in _zn_apart.values()),
+        f"{ {n: (_zn_worst(r), round(r[1], 3)) for n, r in _zn_apart.items()} }")
+_zn_eight = _zn_house(_zn_groups(8))
+_zn_wide = _zn_run(_zn_eight, _ZN_OFF * 2, days=3)
+R.check("eight groups: every ratio within 0.05 after three days, and what is configured of a group, its conductances too, stays as it was",
+        _zn_worst(_zn_wide) < 0.05 and _zn_eight._thermal_params.zone_groups == _zn_groups(8), f"{_zn_worst(_zn_wide)} {_zn_wide[1]:.3f}")
+with _zn_mock.patch.object(_zn_zl, "replay_params", lambda params, _calls: params):
+    _zn_fixed = _zn_run(_zn_house(_zn_groups()), _ZN_OFF, days=2)
+R.check("... null control: with the heat split as configured whoever calls, the same house is over 0.25 wrong",
+        _zn_worst(_zn_fixed) > 0.25, f"{_zn_worst(_zn_fixed)}")
+
+_zn_silent = {name: _zn_run(_zn_house(_zn_groups()), _ZN_RIGHT, sets=sets, days=3, known=lambda day: False) for name, sets in (
+    ("first group 2.5 K warmer", [23.5, 21.0, 21.0, 21.0]), ("first group 2.5 K cooler", [18.5, 21.0, 21.0, 21.0]))}
+R.check("own thermostats that report no calling: the level stays within 0.04 of the truth whatever the first group's set-point, "
+        "the open-window detector stays shut, and every ratio stays exactly 1.0",
+        all(abs(run[1]) < 0.04 and not run[2] and _zn_worst(run) == 0.0 for run in _zn_silent.values()),
+        f"{ {n: (round(r[1], 3), r[2], _zn_worst(r)) for n, r in _zn_silent.items()} }")
+_zn_real_mean = _zn_cm._learned_zone_temperature
+
+
+def _zn_first_alone(state, params, read=None, by_loss=False):
+    return _zn_real_mean(state, params, read and (True, False, False, False), by_loss=by_loss)
+
+
+with _zn_mock.patch.object(_zn_cm, "_learned_zone_temperature", _zn_first_alone):
+    _zn_first = _zn_run(_zn_house(_zn_groups()), _ZN_RIGHT, sets=[23.5, 21.0, 21.0, 21.0], known=lambda day: False)
+R.check("... null control: read on the first group alone, the level of the warmer house is over 0.12 wrong",
+        abs(_zn_first[1]) > 0.12, f"{_zn_first[1]:.3f}")
+
+_zn_joint = {name: _zn_run(_zn_house(_zn_groups()), true, sets=[23.5, 21.0, 21.0, 21.0], days=3) for name, true in (
+    ("ratios off", _ZN_OFF), ("null control, right", _ZN_RIGHT))}
+R.check("first group warmer, calling reported: the level within 0.08 and the ratios within 0.15, learned together with the slabs carried",
+        all(abs(run[1]) < 0.08 and _zn_worst(run) < 0.15 for run in _zn_joint.values()),
+        f"{ {n: (round(r[1], 3), _zn_worst(r)) for n, r in _zn_joint.items()} }")
+
+_zn_gap = _zn_run(_zn_house(_zn_groups()), _ZN_OFF, known=lambda day: not 143 / 48 <= day < 4, days=5)
+_zn_course = _zn_gap[3]
+R.check("a day without calling reports: the ratios stand still through it, and learn on undisturbed after it",
+        _zn_course[3] == _zn_course[2] != _zn_course[1] and _zn_course[4] != _zn_course[3] and _zn_worst(_zn_gap) < 0.06,
+        f"{_zn_course[1:]} {_zn_worst(_zn_gap)}")
+
+_zn_draughts = {z: _zn_run(_zn_house(_zn_groups()), _ZN_RIGHT, sets=[21.0] * 4, window=z) for z in (2, None)}
+R.check("a window open for three hours in one group trips the detector; null control, no window does not",
+        _zn_draughts[2][2] and not _zn_draughts[None][2], f"{[r[2] for r in _zn_draughts.values()]}")
+
+
+def _zn_still(groups=None, days=1, **how):
+    """The ratios, their counts and the level's count after a day, why each ratio stood still, and the coordinator."""
+    coord = _zn_house(groups or _zn_groups())
+    ratios = _zn_run(coord, _ZN_OFF, days=days, **how)[3][-1]
+    counts = [coord._splits[f"g{z}"].samples for z in (1, 2, 3)]
+    return ratios, counts, coord._house_heat_loss_samples, _zn_zl.watch_of(coord, coord._thermal_params).held, coord
+
+
+_zn_every = {
+    "a group without rooms": (_zn_still(_zn_groups(rooms=())), "calling_unknown:g3"),
+    "a group with a plain sensor only": (_zn_still(_zn_groups(rooms=("sensor.g3",))), "calling_unknown:g3"),
+    "no thermostat reports": (_zn_still(known=lambda day: False), "calling_unknown:g0"),
+    **{code: (_zn_still(verdict=code), f"{code}:") for code in ("collinear", "short_history")}}
+R.check("one group whose calling is unknown, or a verdict other than separable: every ratio stays exactly 1.0 with no sample, "
+        "each says why, and the level learns on",
+        all(got[0] == (1.0,) * 3 and got[1] == [0, 0, 0] and got[2] > 40 and len(got[3]) == 3
+            and all(why.startswith(want) for why in got[3].values()) for got, want in _zn_every.values()),
+        f"{ {n: (*g[:4], w) for n, (g, w) in _zn_every.items()} }")
+_zn_reported = _zn_still(worker=True)
+R.check("... null control: the same house, every group reporting and separable, learns all three",
+        min(_zn_reported[1]) > 40 and _zn_reported[3] == {} and 1.0 not in _zn_reported[0], f"{_zn_reported[:4]}")
+_zn_dead, _zn_none = _zn_still(dead=("sensor.g3",)), _zn_still(_zn_groups(sensor_entity=None))
+R.check("a thermometer that does not read, or none at all, holds its own group and the neighbour that borders it; the third learns",
+        _zn_dead[0][1:] == _zn_none[0][1:] == (1.0, 1.0) and min(_zn_dead[1][0], _zn_none[1][0]) > 40
+        and _zn_dead[3] == {"g2": "neighbour_unread:g3", "g3": "unread:g3"} and _zn_none[3] == {"g2": "neighbour_unread:g3", "g3": "no_sensor:g3"},
+        f"{_zn_dead[:4]} {_zn_none[:4]}")
+_zn_blind = _zn_still(dead=("sensor.outdoor",))
+R.check("no outdoor reading freezes level and ratios by the lower floor's own reason",
+        _zn_blind[0] == (1.0,) * 3 and _zn_blind[2] == 0 and dict(_zn_blind[4]._learner_freezes).get("lower", "").endswith(":outdoor_temp_entity"),
+        f"{_zn_blind[:4]} {dict(_zn_blind[4]._learner_freezes)}")
+
+_zn_valve = {"mixing_valve_mode": "manual", "mixing_valve_target": 22.0, "buffer_tank_volume": 500, "buffer_tank_temp_entity": "sensor.tank"}
+_zn_valved = _zn_run(_zn_house(_zn_groups(), thermal_power_entity="sensor.heat", **_zn_valve), _ZN_OFF, days=3)
+R.check("behind a mixing valve with the pump's heat metered, the ratios are within 0.05",
+        _zn_worst(_zn_valved) < 0.05, f"{_zn_worst(_zn_valved)} level {_zn_valved[1]:.3f}")
+
+_ZN_FLOORS = {"two_zone_mode": "on", "upper_floor_thermal_mass": 3.0, "lower_floor_thermal_mass": 8.0, "lower_floor_temp_entity": "sensor.g1",
+              "heat_pump_power_entity": "sensor.power"}
+_zn_stated = tuple(_zn_replace(g, rooms=(f"climate.r{z}",), sensor_entity=f"sensor.g{z}")
+                   for z, g in enumerate(_zn_zg.legacy_zone_groups(_zn_house((), **_ZN_FLOORS)._thermal_params)))
+_zn_two = {true: [_zn_run(_zn_house(groups, **_ZN_FLOORS), (1.0, true), apart=False, days=days)[3][-1][0] for groups in ((), _zn_stated)]
+           for true, days in ((1.15, 5), (1.0, 2))}
+R.check("two floors stated as two groups that report calling learn the lower floor's own ratio to 0.06, off by 1.15 and right",
+        all(abs(floors - groups) < 0.05 and abs(groups - true) < 0.06 for true, (floors, groups) in _zn_two.items()), f"{_zn_two}")
+
+_zn_facts = _zn_cm._freeze_facts
+
+
+def _zn_frozen(groups, more=(), **facts):
+    """(ratios, their counts, the reason noted) after half a day whose cycles all carry ``facts``."""
+    coord = _zn_house(groups, **{**(_ZN_FLOORS if not groups else {}), **dict(more)})
+    with _zn_mock.patch.object(_zn_cm, "_freeze_facts", lambda c: _zn_replace(_zn_facts(c), **facts)):
+        _zn_run(coord, _ZN_OFF, days=0.5, apart=bool(groups))
+    learned = [split for zone, split in coord._splits.items() if (zone == _zn_cm.LOWER) is not bool(groups)]
+    return {s.ratio for s in learned}, {s.samples for s in learned}, dict(coord._learner_freezes).get("lower")
+
+
+_zn_whys = {name: [_zn_frozen(groups, **facts) for groups in ((), _zn_groups())] for name, facts in (
+    ("defrost", {"defrosting": True}), ("a stove", {"external_heat": True}), ("a window", {"ventilation": True}), ("cooling", {"signals": "cooling"}))}
+R.check("what freezes the lower floor's ratio freezes every group's, by the same reason: defrost, a stove, a window, cooling",
+        all(floors == groups == ({1.0}, {0}, floors[2]) and floors[2] for floors, groups in _zn_whys.values()), f"{_zn_whys}")
+_zn_free = {name: [_zn_frozen(groups, more, **facts) for groups in ((), _zn_groups())] for name, more, facts in (
+    ("nothing", (), {}), ("away", (), {"away": True}), ("a valve, no meter", {**_zn_valve, "heat_pump_power_entity": None}, {}))}
+R.check("... null control: a day without any of them teaches both, and so does one that stops neither: away, or a valve on the commanded heat",
+        all(1.0 not in ratios and 0 not in counts and why is None for pair in _zn_free.values() for ratios, counts, why in pair), f"{_zn_free}")
+
 
 
 R.section("R12-SEAM-card-visual-F: the status sensor has no attributes before the first refresh")

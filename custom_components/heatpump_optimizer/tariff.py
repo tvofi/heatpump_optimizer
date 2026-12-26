@@ -972,6 +972,23 @@ def threshold_excess(
     return soft
 
 
+def _bills_nothing(bill: PeakBilling) -> bool:
+    """A disabled tariff: no price, or no finite threshold."""
+    return bool(bill.price_per_kw <= 0 or not np.isfinite(bill.threshold_kw))
+
+
+def _billed_excess(
+    windows: np.ndarray, bill: PeakBilling, hinge_kw: float | None
+) -> np.ndarray:
+    """Window means to excess: billed-equivalent kW (#13), over each window's threshold.
+
+    Each window's average counts at its hour's factor, against a threshold the
+    tracker keeps in the same terms. One plan or a [B, W] batch.
+    """
+    windows = billed_windows(windows, bill.window_factors)
+    return threshold_excess(windows, _window_thresholds(bill, windows.shape[-1]), hinge_kw)
+
+
 def _peak_excess(
     total_power_kw: np.ndarray,
     baseline_load_kw: np.ndarray,
@@ -980,16 +997,14 @@ def _peak_excess(
 ) -> np.ndarray | None:
     """The per-window excess above the threshold both peak charges share.
 
-    One helper so the exact and the smooth charge (and only those two --
-    the batch twin replicates this scaffolding columnwise, #948/R9 F2.5)
-    cannot drift on the
-    scaffolding: same guards, same window means, same billed-equivalent
-    factors (#13), same order of operations, so both scalars are bit-for-bit
-    what they were when each carried its own copy. ``None`` is the shared
+    One helper so the exact and the smooth charge cannot drift on the
+    scaffolding: same guards, same window means, same order of operations.
+    The guard and the billing of the window means are shared with the batch
+    twin (``_bills_nothing``, ``_billed_excess``). ``None`` is the shared
     "nothing is chargeable" answer (disabled tariff, empty plan, no window
     above the threshold).
     """
-    if bill.price_per_kw <= 0 or not np.isfinite(bill.threshold_kw):
+    if _bills_nothing(bill):
         return None
     house = np.asarray(total_power_kw, dtype=float) + np.asarray(
         baseline_load_kw, dtype=float
@@ -997,10 +1012,7 @@ def _peak_excess(
     if house.size == 0:
         return None
     windows = metering_windows(house, bill.window_minutes, bill.dt_hours, bill.offset_steps)
-    # Billed-equivalent kW (#13): each window's average counts at its hour's
-    # factor, against a threshold the tracker keeps in the same terms.
-    windows = billed_windows(windows, bill.window_factors)
-    excess = threshold_excess(windows, _window_thresholds(bill, windows.shape[-1]), hinge_kw)
+    excess = _billed_excess(windows, bill, hinge_kw)
     if not np.any(excess > 0):
         return None
     return excess
@@ -1300,15 +1312,14 @@ def peak_cost_batch(
     """
     matrix = np.asarray(total_power_kw, dtype=float)
     n_rows = matrix.shape[0]
-    if bill.price_per_kw <= 0 or not np.isfinite(bill.threshold_kw):
+    if _bills_nothing(bill):
         return np.zeros(n_rows)
     baseline = np.asarray(baseline_load_kw, dtype=float)
     houses = matrix + baseline
     windows = _window_means_batch(
         houses, bill.window_minutes, bill.dt_hours, bill.offset_steps
     )
-    windows = billed_windows(windows, bill.window_factors)  # #13; see ``peak_cost``
-    excess = threshold_excess(windows, _window_thresholds(bill, windows.shape[-1]), hinge_kw)
+    excess = _billed_excess(windows, bill, hinge_kw)
     out = np.zeros(n_rows)
     above = _rows_with_positive(excess)
     if above.size == 0:

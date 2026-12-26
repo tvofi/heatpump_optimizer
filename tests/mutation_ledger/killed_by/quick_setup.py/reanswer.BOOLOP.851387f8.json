@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/quick_setup.py:reanswer BOOLOP 851387f8",
+  "killed_by": "tests/features_surface.py",
+  "old": "    cleared = {key for key in WOOD_PROBES if answered and not submitted.get(key)}",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`cleared = {key for key in WOOD_PROBES if answered or not submitted.get(key)}`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1. Run with only the leading batch sections of that script."
+}

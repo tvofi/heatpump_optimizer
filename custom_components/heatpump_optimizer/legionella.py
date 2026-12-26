@@ -17,7 +17,7 @@ from __future__ import annotations
 import asyncio
 import logging
 from datetime import datetime, timedelta
-from typing import TYPE_CHECKING, Any, Awaitable, Callable, NamedTuple, cast
+from typing import TYPE_CHECKING, Any, Awaitable, Callable, Mapping, NamedTuple, cast
 
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import issue_registry as ir
@@ -139,7 +139,8 @@ class CycleRecord(NamedTuple):
     cycle_peak: float | None = None
     top_climb: float | None = None
     overdue_periods: int = 0
-    owned: tuple[str, ...] | None = None
+    #: ``DisinfectionSwitch.dump``'s part: the owned and the lost switches.
+    switch: Mapping[str, Any] = {}
     latched: bool = False
     attempt: datetime | None = None
     attempt_peak: float | None = None
@@ -156,7 +157,7 @@ def read_record(stored: dict[str, Any]) -> CycleRecord:
         return stored_instant(stored.get(key), zone)
 
     last, confirmed = instant("last_cycle"), stored.get("confirmed") is True
-    periods, owned = stored.get("overdue_periods"), stored.get("disinfection_owned")
+    periods = stored.get("overdue_periods")
     attempt = instant("last_attempt")
     return CycleRecord(
         last_cycle=last if confirmed else None,
@@ -165,7 +166,7 @@ def read_record(stored: dict[str, Any]) -> CycleRecord:
         cycle_peak=typed_number(stored.get("cycle_peak")),
         top_climb=typed_number(stored.get("top_climb")),
         overdue_periods=periods if type(periods) is int else 0,
-        owned=tuple(o for o in owned if isinstance(o, str) and o) if isinstance(owned, list) else None,
+        switch=stored,
         latched=stored.get("disinfection_latched") is True,
         attempt=attempt,
         attempt_peak=None if attempt is None else typed_number(stored.get("last_attempt_peak")),
@@ -194,8 +195,7 @@ def stored_form(record: CycleRecord) -> dict[str, Any]:
         payload["top_climb"] = round(record.top_climb, 3)
     if record.overdue_periods:
         payload["overdue_periods"] = record.overdue_periods
-    if record.owned:
-        payload["disinfection_owned"] = list(record.owned)
+    payload.update(record.switch)
     if record.latched:
         payload["disinfection_latched"] = True
     if record.attempt is not None:
@@ -316,8 +316,8 @@ class LegionellaGuard:
         #: Set when the bound closed a boost the plan still commands; the
         #: switch is not turned back on until the plan stops commanding it.
         self.switch_latched: bool = False
-        #: The (owned switches, latch) pair as last written to the store.
-        self._switch_saved: tuple[tuple[str, ...], bool] = ((), False)
+        #: The (switch record, latch) pair as last written to the store.
+        self._switch_saved: tuple[dict[str, list[str]], bool] = ({}, False)
         #: The last CONFIRMED completion, and where the countdown runs from before one.
         self.last_cycle: datetime | None = None
         self.counted_from: datetime | None = None
@@ -406,12 +406,11 @@ class LegionellaGuard:
     def _adopt(self, record: CycleRecord) -> None:
         """Take a stored record as this guard's state."""
         self.last_cycle, self.counted_from = record.last_cycle, record.counted_from
-        # The switches a previous run turned on and never saw off, and whether
-        # the boost bound's latch was holding them off.
-        if record.owned is not None:
-            self.disinfect.owned = list(record.owned)
+        # The switches a previous run turned on and never saw off, lost or not,
+        # and whether the boost bound's latch was holding them off.
+        self.disinfect.load(record.switch)
         self.switch_latched = record.latched
-        self._switch_saved = (tuple(self.disinfect.owned), record.latched)
+        self._switch_saved = (self.disinfect.dump(), record.latched)
         # A cycle that ran but fell short is remembered separately, so a
         # restart cannot turn a failed attempt back into an overdue timer
         # that pins a boost on every plan.
@@ -432,7 +431,7 @@ class LegionellaGuard:
             last_cycle=self.last_cycle, counted_from=self.counted_from,
             cycle_started=self.boost_started, cycle_peak=self.boost_peak,
             top_climb=self.top_climb.rate, overdue_periods=self.overdue_periods,
-            owned=tuple(self.disinfect.owned), latched=self.switch_latched,
+            switch=self.disinfect.dump(), latched=self.switch_latched,
             attempt=self.attempt, attempt_peak=self.attempt_peak, attempt_whole=self.attempt_whole,
             programme_on=self.cycle is not None and self.cycle.programme_was_on,
             programme_off=self.cycle is not None and self.cycle.programme_went_off,
@@ -444,7 +443,7 @@ class LegionellaGuard:
             return
         payload = stored_form(self._snapshot())
         self._unsaved = False
-        self._switch_saved = (tuple(self.disinfect.owned), self.switch_latched)
+        self._switch_saved = (self.disinfect.dump(), self.switch_latched)
         await save_held(self.store, "DHW legionella timestamp", lambda: self.store.async_save(payload))
 
     async def async_track(self, dhw_temp: float) -> None:
@@ -616,10 +615,14 @@ class LegionellaGuard:
         older record never blocks the configured switch. The record and the
         latch are persisted whenever they change. A write that raised raises
         a repair, and the next write that lands takes it down; a record
-        dropped as unreadable raises its own.
+        dropped as unreadable raises its own, taken down once that switch
+        reads a state again (``DisinfectionSwitch.recover``).
         """
         switch = self.disinfect
         now = dt_util.now()
+        for entity_id in switch.recover():
+            clear_issue(self.hass, f"dhw_disinfection_switch_lost_{entity_id}", self.entry_id)
+        reported = list(switch.lost)
         # The pump's own programme that ran and ended itself is not restarted.
         ended = self.cycle is not None and self.cycle.programme_went_off
         if on and not self.switch_latched and switch.controlling:
@@ -629,23 +632,23 @@ class LegionellaGuard:
         else:
             switch.end_boost()
             await switch.release(now)
-        if (tuple(switch.owned), self.switch_latched) != self._switch_saved:
-            await self.async_save()
-        lost, switch.lost = switch.lost, []
-        for entity_id in lost:
+        for entity_id in (e for e in switch.lost if e not in reported):
             create_issue(
                 self.hass,
                 DOMAIN,
                 f"dhw_disinfection_switch_lost_{entity_id}",
                 is_fixable=False,
-                # Persistent: the record is gone, so nothing would raise it
-                # again after a restart, and the switch may still be on.
+                # Persistent: the switch may still be on after a restart, and
+                # nothing raises it again until ``recover`` takes it down.
                 is_persistent=True,
                 severity=ir.IssueSeverity.WARNING,
                 translation_key="dhw_disinfection_switch_lost",
                 translation_placeholders={"entity_id": entity_id},
                 entry_id=self.entry_id,
             )
+        # After the repairs, so a record saved as lost has its repair up.
+        if (switch.dump(), self.switch_latched) != self._switch_saved:
+            await self.async_save()
         if not ended:
             self.reverted_notice = legionella_notices.reverted(
                 self.hass, self.entry_id, switch, self.reverted_notice)
