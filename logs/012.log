@@ -98,3 +98,6 @@ lane plan: 4 lane(s) for 45 script(s), bound 4
   [04:54:29] done   tests/features_cycle.py (exit 0)
   [04:54:29] record tests/frontend.py 
   [04:54:29] done   tests/frontend.py (exit 0)
+  [04:59:11] done   tests/entities.py (exit 0)
+
+recorded into $TMP/rt/closures; tests/closures.json left untouched (--record-only)
