@@ -73,7 +73,7 @@ self-test selftest-wiring rc=0 (50 s, logs/064.log)
 self-test review-strength-enumerator rc=0 (7 s, logs/065.log)
 self-test critical-path-and-flow rc=0 (2 s, logs/066.log)
 self-test d11lib rc=0 (0 s, logs/067.log)
-self-test dora-keys: NOT RUN
+self-test dora-keys rc=0 (3 s, logs/068.log)
 self-test governance-cost: NOT RUN
 self-test body-patch: NOT RUN
 self-test regret-oracle: NOT RUN
