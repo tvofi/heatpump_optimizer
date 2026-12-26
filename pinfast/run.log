@@ -30,3 +30,24 @@
 03:03:20 PASS a run that hits its limit is no kill and no survivor 
 03:03:20 PASS no working copy is left behind 
 03:03:20 SELF-TEST PASS
+03:03:51 5 site(s), 35 drivers, 21 of them traced first; 4 workers; harmless edit at custom_components/heatpump_optimizer/dhw_charges.py:34
+03:04:35 unchanged tests/config_flow_steps.py: rc=0 failed=0 44s traced
+03:05:19 unchanged tests/backtest.py: rc=0 failed=0 88s traced
+03:05:27 unchanged tests/edge.py: rc=0 failed=0 52s traced
+03:06:04 unchanged tests/features_inputs.py: rc=0 failed=0 45s traced
+03:06:06 unchanged tests/validate.py: rc=0 failed=0 39s traced
+03:06:19 unchanged tests/block_duty.py: rc=0 failed=0 15s traced
+03:06:23 unchanged tests/finite_boundary.py: rc=0 failed=0 152s traced
+03:06:25 unchanged tests/features_model.py: rc=0 failed=0 155s traced
+03:06:31 unchanged tests/guard_pins.py: rc=0 failed=0 12s traced
+03:06:33 unchanged tests/features_dhw.py: rc=0 failed=0 8s traced
+03:06:35 unchanged tests/assistant.py: rc=0 failed=0 4s traced
+03:06:36 unchanged tests/deployment_shape.py: rc=0 failed=0 3s traced
+03:06:37 unchanged tests/debug_collect.py: rc=0 failed=0 2s traced
+03:06:38 unchanged tests/features_cycle.py: rc=0 failed=0 1s traced
+03:06:39 unchanged tests/plan_view.py: rc=0 failed=0 3s traced
+03:06:39 unchanged tests/solar_alignment.py: rc=0 failed=0 1s traced
+03:06:39 unchanged tests/manual_plan.py: rc=0 failed=0 17s traced
+03:06:40 unchanged tests/wood_advisor.py: rc=0 failed=0 1s traced
+03:06:40 unchanged tests/boost_duration.py: rc=0 failed=0 1s traced
+03:07:04 unchanged tests/typing_ruler.py: rc=0 failed=0 25s traced
