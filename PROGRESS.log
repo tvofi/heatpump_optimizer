@@ -29,3 +29,4 @@
 1798243660 HALT ended the run 24458
 1798243660 HALT ciproxy/batchf-65b93716-replay-pair stays as the box published it, a598f987a5fe
 1798243660 DONE STOPPED: The question is answered: end now.
+1798243661 DONE STOP received; whole run ended by orchestrator; batchf-1 and main-1 rc=1
