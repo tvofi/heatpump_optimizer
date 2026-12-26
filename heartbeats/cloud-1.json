@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-26T20:22:36Z",
+  "updated_at": "2026-12-26T20:26:40Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,7 +9,7 @@
     "ciproxy-d2-judge-270a5ff0",
     "review-r12-class-close-product-p2b-8fa0b155"
   ],
-  "load_avg": "10.19",
-  "mem_free_mb": 13962,
-  "note": "polling queue; 3 active, 3 unclaimed"
+  "load_avg": "10.51",
+  "mem_free_mb": 13883,
+  "note": "polling queue; 3 active, 2 unclaimed"
 }
