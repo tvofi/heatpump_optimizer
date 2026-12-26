@@ -1,15 +1,14 @@
 {
   "worker": "cloud-6",
-  "updated_at": "2026-12-26T19:47:19Z",
+  "updated_at": "2026-12-26T20:25:18Z",
   "state": "busy",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
     "prepr-r12-gov-policy-dedup-v2",
-    "fix-r12-owner-setup-tests-p1",
     "fix-r12-batch-h-pins-and-main"
   ],
-  "load_avg": 7.29,
-  "mem_free_mb": 13666,
-  "note": "3 active jobs running"
+  "load_avg": 1.15,
+  "mem_free_mb": 15133,
+  "note": "completed fix-r12-owner-setup-tests-p1; 2 active"
 }

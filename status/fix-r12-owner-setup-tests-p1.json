@@ -1,7 +1,11 @@
 {
   "job_id": "fix-r12-owner-setup-tests-p1",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-6",
-  "updated_at": "2026-12-26T19:29:32Z",
-  "note": "claimed"
+  "pushed_refs": [
+    "refs/heads/handoff/r12-owner-setup-tests-p1",
+    "refs/heads/handoff-body/r12-owner-setup-tests-p1"
+  ],
+  "updated_at": "2026-12-26T20:25:18Z",
+  "note": "p1 complete at 1db04a2340101747752d3600b8be5f239c4ef12e; body 78cfb3c7a92003139353f0ad9246d83700396ba8; 7/7 mutants killed"
 }
