@@ -1,3 +1,4 @@
 1798258616 INIT r12-fix-r12-class-close-product-p2b-replay
 1798258619 HB alive
 1798258666 CKPT three trees checked out; diagnosis and review read snapshot 1f24786cb480
+1798258730 HB waits for done-counts
