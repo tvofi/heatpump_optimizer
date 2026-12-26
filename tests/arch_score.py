@@ -1941,6 +1941,10 @@ def _off_loop(hass, fn, *args):
     hass.run(fn, *args)
 
 
+def _in_worker(fn, args):
+    pickle.dumps((fn, args))
+
+
 def _off_named(cfg, fn):
     fn(cfg)
 
@@ -1961,6 +1965,10 @@ def _later(fn, cfg):
 
 def _run(fn, cfg):
     return fn(cfg)
+
+
+def _idle(fn, cfg):
+    return None
 
 
 def _run_last(cfg, fn):
@@ -1990,6 +1998,42 @@ class _Post(_Plain):
 class _Lib(threading.Thread):
     cb: object = None
     cfg: object = None
+
+
+@dataclasses.dataclass
+class _Setting:
+    cfg: object
+    cb: object
+
+    def __setattr__(self, name, value):
+        object.__setattr__(self, name, value)
+        if name == "cb":
+            value(self.cfg)
+
+
+class _Runs:
+    def __set__(self, held, value):
+        value(held.cfg)
+
+
+@dataclasses.dataclass
+class _Described:
+    cfg: object
+    cb: object = _Runs()
+
+
+@dataclasses.dataclass
+class _Setter:
+    cfg: object
+    cb: object
+
+    @property
+    def cb(self):
+        return None
+
+    @cb.setter
+    def cb(self, value):
+        value(self.cfg)
 
 
 class _New:
@@ -2028,7 +2072,8 @@ class _Kept:
 
 #: Building a class runs what it is given only through code of its own, or code outside the package.
 _BUILT = [("which only keeps them", 0, "_Plain(_bump, {H})"), ("which a method calls later", 1, "_Plain(_bump, {H}).go()"),
-          ("in __post_init__", 1, "_Post(_bump, {H})"), ("in __new__", 1, "_New(_bump, {H})"),
+          ("in __post_init__", 1, "_Post(_bump, {H})"), ("in __new__", 1, "_New(_bump, {H})"), ("in __setattr__", 1, "_Setting({H}, _bump)"),
+          ("by a descriptor", 1, "_Described({H}, _bump)"), ("by a property", 1, "_Setter({H}, _bump)"),
           ("over a library's base", 1, "_Lib(_bump, {H})"), ("by a metaclass", 1, "_Metaclassed(_bump, {H})"),
           ("by a decorator", 1, "_Decorated(_bump, {H})")]
 
@@ -2041,6 +2086,7 @@ _PARTIALS = {
     "called on a later line": "run = functools.partial(_run, _bump)\nrun({H})",
     "returned by a helper": "_made(_bump)({H})",
     "kept on an object": "_Kept(functools.partial(_run, _bump)).go({H})",
+    "the hub bound and the callable from outside code": "run = functools.partial(_run_last, {H})\nself.hass.run(run, _bump)",
     "a partial of a partial": "functools.partial(functools.partial(_run, _bump), {H})()",
     "a value that is a callable too": "functools.partial(_run, _bump, cfg={H})()",
 }
@@ -2058,6 +2104,8 @@ def hub_forwarders() -> None:
             ("a call", "_off(_reads, {A})", "_off(_bump, {B})"),
             ("two calls deep", "_off_twice(_reads, {A})", "_off_twice(_bump, {B})"),
             ("a caller outside the package", "_off_loop(self.hass, _reads, {A})", "_off_loop(self.hass, _bump, {B})"),
+            ("a forwarder outside code runs", "self.hass.run(_in_worker, _reads, ({A},))",
+             "self.hass.run(_in_worker, _bump, ({B},))"),
             ("keywords", "_off_named({A}, fn=_reads)", "_off_named({B}, fn=_bump)"),
             ("a nested def", "_within(_reads, {A})", "_later(_bump, {B})"),
             ("a nested def another callable was read through first", "_later(_bump, {B})", "_within(_reads, {A})")):
@@ -2090,11 +2138,18 @@ def hub_forwarders() -> None:
     for label, prog in _PARTIALS.items():
         got = sites(prog)
         R.check(f"hub_solve_writes forwarder through a partial, {label} == 1", got == 1, f"got {got}")
+    for label, call in (("the executor", "await self.hass.async_add_executor_job({F}, {H})"),
+                        ("a forwarder the executor runs", "await self.hass.async_add_executor_job(_in_worker, {F}, ({H},))")):
+        for job, fn in (("a function", "_bump"), ("a lambda that calls one", "lambda cfg: _bump(cfg)")):
+            got = sites(call.replace("{F}", fn))
+            R.check(f"hub_solve_writes: a job given to {label}, {job}, writes the hub == 1", got == 1, f"got {got}")
     for label, want, call in _BUILT:
         got = sites(call)
         R.check(f"hub_solve_writes: a class built of a writer and a hub, {label} == {want}", got == want, f"got {got}")
-    got = sites("functools.partial(_run, _bump)(object())")
-    R.check("hub_solve_writes forwarder through a partial that is handed no hub == 0", got == 0, f"got {got}")
+    for label, call in (("a forwarder that is handed no hub", "functools.partial(_run, _bump)(object())"),
+                        ("a function that calls nothing, and a writer beside the hub", "functools.partial(_idle, _bump, {H})()")):
+        got = sites(call)
+        R.check(f"hub_solve_writes: a partial of {label} == 0", got == 0, f"got {got}")
 
 
 #: One callable of the package per ``ast.expr`` class a call can name it by; None is a class that never

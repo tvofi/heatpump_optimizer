@@ -342,10 +342,13 @@ part is generated in `tests/arch_score.py`'s `hub_ways_in`, which also refuses a
   each parameter of each package callable the call is given, or that one of those returns, holds every value of the
   first two sources the engine keeps, whatever the caller's name, the parameter's name, the order or the depth: a
   hub, a callable, an object of the package, and a container of any (`sorted([f], key=lambda g: g(hub))` calls `f`).
+  Only the callable itself is not among them, unless it is also given behind itself (`run(f, f)`): code that calls
+  `f(f)` of its own accord is residue.
   "Given" is every operand of the receiver and the arguments; an attribute and a package call are their value, and
   `common._COPIES` returns a new object. `functools.partial` alone is bound in order, as Python states it, and
   a dataclass of the package calls nothing it is given unless code of its own runs there
-  (`__post_init__`, `__new__`, a metaclass, another decorator, a base outside the package). This
+  (`__post_init__`, `__new__`, `__setattr__`, a property setter, a default that
+  may be a descriptor, a metaclass, another decorator, a base outside the package). This
   over-counts, by design: `map(f, [hub], [other])` reads a write through either parameter. Residue: the third source,
   all of it, which is a callable or a hub outside code got in another call (a dispatcher signal, a registry,
   `HassJob`, an iterator built on an earlier line) and a callable it built itself (`methodcaller`,

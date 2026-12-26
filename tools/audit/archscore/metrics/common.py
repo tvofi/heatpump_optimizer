@@ -1691,16 +1691,28 @@ class Engine:
         return False
 
     def _stores(self, mod: str, call: ast.Call) -> bool:
-        """Whether ``call`` only keeps what it is given: it builds a package class none of whose own code runs there. That
-        is one with no base outside the package, no ``__new__`` or ``__post_init__``, no metaclass, and no decorator but
-        ``dataclass`` (``_ctor_role`` reads its fields)."""
+        """Whether ``call`` only keeps what it is given: it builds a dataclass of the package, and no code but the dataclass's
+        runs there (``_ctor_role`` reads its fields). So no base outside the package, no metaclass, no other decorator, no
+        special method that has a part in building, no property setter, and no default that may be a descriptor."""
         r = self.pkg.resolve_expr_static(mod, call.func)
         if not r or r[0] != "class" or self.pkg.attrs_of(r[1]) is None:
             return False
-        nodes = [(k[0], self.pkg.classes[k].node) for k in self.pkg.mro(r[1])]
-        return not any(self.pkg.member(r[1], m) for m in ("__init__", "__new__", "__post_init__")) and all(
-            not c.keywords and all(dotted(d.func if isinstance(d, ast.Call) else d, self._imports(m)) == "dataclasses.dataclass"
-                                   for d in c.decorator_list) for m, c in nodes)
+
+        def named(m: str, e: ast.AST) -> str | None:
+            return dotted(e.func if isinstance(e, ast.Call) else e, self._imports(m))
+        if any(self.pkg.member(r[1], m) for m in ("__init__", "__new__", "__post_init__", "__setattr__")):
+            return False
+        for k in self.pkg.mro(r[1]):
+            c = self.pkg.classes[k].node
+            if c.keywords or any(named(k[0], d) != "dataclasses.dataclass" for d in c.decorator_list):
+                return False
+            for n in c.body:
+                if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    if any(isinstance(d, ast.Attribute) and d.attr == "setter" for d in n.decorator_list):
+                        return False
+                elif (v := getattr(n, "value", None)) and not isinstance(v, ast.Constant) and named(k[0], v) != "dataclasses.field":
+                    return False
+        return True
 
     def _handed(self, call: ast.Call, env: dict, mod: str, cls) -> list[tuple[tuple, dict[str, frozenset], tuple]]:
         """``(callable, what each of its parameters may hold, _PARTIAL or ())`` for each package callable a call outside the
@@ -1713,7 +1725,7 @@ class Engine:
         got = self._given(call, env, mod, cls)
         in_order = (dotted(call.func, self._imports(mod)) or "").split(".")[-1] == "partial"  # Python says which, and where each goes
         given = [*call.args, *call.keywords]
-        called = set(self._called(self.ev(call.args[0], env, mod, cls) if in_order and call.args else got))
+        called = set(self._called(got))
         if not called:
             return []
         rest: dict[tuple, dict[str, frozenset]] = {}
@@ -1770,8 +1782,11 @@ class Engine:
         return kind == "classmethod" or (role[0] == "fn" and kind != "staticmethod" and role[2] is not None)
 
     def _filled(self, role: tuple, off: int, roles: frozenset) -> dict[str, frozenset]:
-        """``roles`` in every parameter of the callable ``role`` past the first ``off``."""
-        node = self._node(role)
+        """``roles`` in every parameter of the callable ``role`` past the first ``off``, but not ``role`` itself: outside code
+        hands a callable to itself only where it stands among what follows it, which ``_handed`` reads apart."""
+        def itself(r: tuple) -> bool:
+            return r == role or (r[0] in ("elem", "part") and itself(r[1]))
+        roles, node = frozenset(r for r in roles if not itself(r)), self._node(role)
         names, vararg, kwarg = self._signature(node, off + self._takes_self(role))
         hubs = frozenset(filter(self._of_hub, roles))
         given = {p: self._fits(node, p, roles) | hubs for p in names} | {p: boxed(roles) for p in (vararg, kwarg) if p}
