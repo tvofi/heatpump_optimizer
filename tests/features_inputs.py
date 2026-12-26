@@ -6393,8 +6393,8 @@ R.check("#4930: a reading set aside for hot water, a defrost or a stopped pump i
         f"{_fr_aside}")
 R.check("#4930 null: rooms heated, 48 C raises and 26 C clears; an unreadable sensor clears in any mode",
         _fr_judge(48.0) == (False, ["sensor.ret"]) and _fr_judge(26.0) == (True, [None])
-        and _fr_judge(None, dhw=True) == (False, [None]),
-        f"{_fr_judge(48.0)} {_fr_judge(26.0)} {_fr_judge(None, dhw=True)}")
+        and _fr_judge(None, dhw=True) == (False, [None]) and _fr_judge(33.0) == (True, [None]),
+        f"{_fr_judge(48.0)} {_fr_judge(26.0)} {_fr_judge(None, dhw=True)} {_fr_judge(33.0)}")
 
 
 
