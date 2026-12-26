@@ -80,9 +80,9 @@ def charge_open(was_open: bool, tank_c: float | None, start_below_c: float | Non
     return was_open or charging or tank_c is None or start_below_c is None or tank_c < start_below_c
 
 
-#: A tank this far below its highest reading since a charge began is not being charged, K. It is more than a tap
-#: takes while a charge runs, for a charge read as over there loses the rest of its planned run; and a pump that stops
-#: on its own sensor may never show the set-point on this one, so without a fall the charge would have no end.
+#: A tank this far below its highest reading since a charge began is not being charged, K. A pump that stops
+#: on its own sensor may never show the set-point on this one, and the fall is then the charge's only end. It leaves
+#: room for a tap opened in a charge, because a charge read as over loses the rest of its planned run.
 CHARGE_FALL_K = 1.0
 
 

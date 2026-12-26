@@ -522,9 +522,9 @@ class _Record:
     approach_min: float = 0.0
     served_dhw_min: float = 0.0
     combi: bool = False
-    #: Whether the planned hot-water run being served is one the pump makes (``None``: no run) and the plan step it was
-    #: judged on; whether a charge runs (``None`` outside Control) and the tank's highest reading in it, °C.
-    #: :func:`note_charge` writes all four; memory only.
+    #: Written by :func:`note_charge`, memory only. Whether the planned hot-water run being served is one the pump makes
+    #: (``None``: no run), and the plan step it was judged on. Whether a charge runs (``None`` outside Control), and the
+    #: tank's highest reading in it, °C.
     run_open: bool | None = None
     run_step: datetime | None = None
     charge: bool | None = None
