@@ -1,3 +1,4 @@
 1798266201 INIT r12-review-r12-move-m7-store-schema-c8a16288
 1798266204 HB alive
 1798266212 HB waits for done-fetch
+1798266629 CKPT move compared by AST: identical; running local checks snapshot 2c8c4b306f53
