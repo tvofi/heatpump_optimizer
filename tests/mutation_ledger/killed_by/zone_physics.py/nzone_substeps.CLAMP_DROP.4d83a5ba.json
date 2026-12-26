@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:nzone_substeps CLAMP_DROP 4d83a5ba",
-  "killed_by": "tests/features_surface.py",
-  "old": "    worst = max(tanks, float((ua * zones.emitter_share / zones.c_node).max()))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`worst = (tanks)`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/quiet_windows.py:_runs_silent BOOLOP 93ba3ba9",
-  "killed_by": "tests/features_inputs.py",
-  "old": "    return bool(limited.flag) and (limited.ok or limited.quiet)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return bool(limited.flag) or (limited.ok or limited.quiet)`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
-}

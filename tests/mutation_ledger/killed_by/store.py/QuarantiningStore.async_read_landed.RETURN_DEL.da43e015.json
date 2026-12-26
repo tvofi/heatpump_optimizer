@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/store.py:QuarantiningStore.async_read_landed RETURN_DEL da43e015",
-  "killed_by": "tests/typing_ruler.py",
-  "old": "        return not self.keeps_document()",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
-}

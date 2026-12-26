@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/ledger.py:interval_parts CMP_BOUND d3475544",
-  "killed_by": "tests/features_surface.py",
-  "old": "        row = next((r for r, x in zip(reversed(rows), reversed(offsets)) if x <= lo), rows[0])",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`row = next((r for r, x in zip(reversed(rows), reversed(offsets)) if x < lo), rows[0])`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=4."
-}

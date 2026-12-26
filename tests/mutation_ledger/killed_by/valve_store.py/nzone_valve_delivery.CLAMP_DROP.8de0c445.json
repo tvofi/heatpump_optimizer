@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:nzone_valve_delivery CLAMP_DROP 8de0c445",
-  "killed_by": "tests/features_surface.py",
-  "old": "            [(np.maximum(0.0, ua[k] * (flow_set - node[:, k])) * emitter_factor, node[:, k]) for k in range(len(ua))],",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`[((0.0) * emitter_factor, node[:, k]) for k in range(len(ua))],`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
-}

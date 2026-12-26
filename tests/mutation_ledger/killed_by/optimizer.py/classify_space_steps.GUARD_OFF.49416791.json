@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/optimizer.py:classify_space_steps GUARD_OFF 49416791",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        if harsher[i] and not prices[i] <= cheap_cut < dearest:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

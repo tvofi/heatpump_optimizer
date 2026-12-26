@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._record_accuracy BOOLOP b13a7cf3",
-  "killed_by": "tests/features_surface.py",
-  "old": "                        if self._measured_power is not None and paid is not None",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if self._measured_power is not None or paid is not None`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
-}

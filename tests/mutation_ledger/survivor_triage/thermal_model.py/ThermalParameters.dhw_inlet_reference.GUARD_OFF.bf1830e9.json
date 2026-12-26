@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.dhw_inlet_reference GUARD_OFF bf1830e9",
-  "old": "        if (cached := self._dhw_inlet_cache) is not None and cached[0] == key:",
-  "reason": "Equivalent in every answer (`if False:`): the cached value is a pure function of the key it is stored under (the sensor's value, its class and the annual mean), so computing it again returns a float that compares equal; only the work differs. Measured at fcc82e023d7a9c2d1dcb7313f6e47c72653dde74 by running the mutated function beside the real one: 22 readings, numbers, text, a boolean, NaN and None, read once, again and with the cache emptied, none told apart; the control, a cache that ignores its key, differs in 14.",
-  "verdict": "equivalent"
-}

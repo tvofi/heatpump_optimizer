@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/zone_groups.py:zone_anchor_pair CLAMP_DROP 3d9082c4",
-  "killed_by": "tests/features_surface.py",
-  "old": "    if min(first_then, first_now) > 1e-9 and any(",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`if (first_then) > 1e-9 and any(`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1. Run with only the leading batch sections of that script."
-}

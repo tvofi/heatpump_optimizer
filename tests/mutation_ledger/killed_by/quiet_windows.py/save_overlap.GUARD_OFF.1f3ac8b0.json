@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/quiet_windows.py:save_overlap GUARD_OFF 1f3ac8b0",
-  "killed_by": "tests/features_surface.py",
-  "old": "    if not quiet and _hot_water_week(after) == _hot_water_week(stored):",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=4."
-}
