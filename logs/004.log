@@ -1,0 +1,55 @@
+  PASS  identical base skips at level 1
+  PASS  no recorded green runs
+  PASS  an inert-only delta skips at level 2
+  PASS  a delta file in a selected script's closure runs
+  PASS  the script's own file in the delta runs
+  PASS  a delta file only an unselected script reads skips
+  PASS  a planted defect inside a selected closure runs
+  PASS  the integration belt runs env_drift on a package delta
+  PASS  a recorded inert read of the delta runs its owner
+  PASS  a gate file in the delta runs
+  PASS  an unmeasured delta file runs
+  PASS  tests/run.sh in the delta runs
+  PASS  a full-mode plan still runs on a closure hit
+  PASS  browser skips only on the identical base
+  PASS  browser runs when the base moves
+  PASS  browser skips a roster-and-row diff at level 0 with no proof
+  PASS  browser skips a row-only diff at level 0
+  PASS  browser runs when one non-record file joins (null control)
+  PASS  browser runs on dev/programme/delivery/notes.md: not a canonical record path
+  PASS  browser runs on dev/programme/delivery/2380.md.bak: not a canonical record path
+  PASS  browser runs on dev/programme/carries/carry-2232.json: not a canonical record path
+  PASS  browser runs on dev/programme/HANDOVER.md: not a canonical record path
+  PASS  browser runs on dev/programme/rosters/../../../tests/run.sh: not a canonical record path
+  PASS  browser runs on an empty diff list
+  PASS  coverage skips a roster-and-row diff at level 0 with no proof
+  PASS  coverage skips a row-only diff at level 0
+  PASS  coverage runs when one non-record file joins (null control)
+  PASS  coverage runs on dev/programme/delivery/notes.md: not a canonical record path
+  PASS  coverage runs on dev/programme/delivery/2380.md.bak: not a canonical record path
+  PASS  coverage runs on dev/programme/carries/carry-2232.json: not a canonical record path
+  PASS  coverage runs on dev/programme/HANDOVER.md: not a canonical record path
+  PASS  coverage runs on dev/programme/rosters/../../../tests/run.sh: not a canonical record path
+  PASS  coverage runs on an empty diff list
+  PASS  typing skips a roster-and-row diff at level 0 with no proof
+  PASS  typing skips a row-only diff at level 0
+  PASS  typing runs when one non-record file joins (null control)
+  PASS  typing runs on dev/programme/delivery/notes.md: not a canonical record path
+  PASS  typing runs on dev/programme/delivery/2380.md.bak: not a canonical record path
+  PASS  typing runs on dev/programme/carries/carry-2232.json: not a canonical record path
+  PASS  typing runs on dev/programme/HANDOVER.md: not a canonical record path
+  PASS  typing runs on dev/programme/rosters/../../../tests/run.sh: not a canonical record path
+  PASS  typing runs on an empty diff list
+  PASS  browser runs on a rename from production onto a delivery row
+  PASS  coverage runs on a rename from production onto a delivery row
+  PASS  typing runs on a rename from production onto a delivery row
+  PASS  the rename-detecting porcelain list would skip (null control)
+  PASS  fast never skips at level 0: it holds the run_always lines
+  PASS  fast still takes level 1 on a record diff
+  PASS  no diff list given is no level 0 (the old call shape)
+  PASS  a well-formed state file reads back
+  PASS  a malformed state file is no state
+  PASS  a foreign state version is no state
+  PASS  a missing state file is no state
+  PASS  a state for another lane is no state for this one
+lane_skip self-test: 54/54 pins passed

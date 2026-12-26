@@ -7,14 +7,14 @@ tree=d979ceb9bc9dd9f65b7e4931a67126734337a280
 
 self-test launch rc=0 (0 s, logs/000.log)
 self-test mutant-driver-anchors rc=0 (1 s, logs/001.log)
-self-test policy-lint-mutants: NOT RUN to its end yet: running for 3 min, last line: no output yet
-self-test fragment-check: NOT RUN
-self-test lane-skip-decision: NOT RUN
-self-test probe-bridge: NOT RUN
-self-test plan-public: NOT RUN
-self-test outside-intake: NOT RUN
-self-test bottleneck-alert: NOT RUN
-self-test scorecard: NOT RUN
+self-test policy-lint-mutants rc=0 (231 s, logs/002.log)
+self-test fragment-check rc=0 (0 s, logs/003.log)
+self-test lane-skip-decision rc=0 (0 s, logs/004.log)
+self-test probe-bridge rc=0 (0 s, logs/005.log)
+self-test plan-public rc=0 (0 s, logs/006.log)
+self-test outside-intake rc=0 (9 s, logs/007.log)
+self-test bottleneck-alert rc=0 (0 s, logs/008.log)
+self-test scorecard rc=0 (2 s, logs/009.log)
 self-test toolchain: NOT RUN
 self-test replay_draws: NOT RUN
 self-test round-metrics: NOT RUN
