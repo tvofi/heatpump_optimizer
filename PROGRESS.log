@@ -9,3 +9,4 @@
 1798274256 HB alive
 1798274258 HB waits for done-whole
 1798274531 HB waits for done-whole
+1798274693 CKPT DONE ciproxy-4935-d678adf5-anchors1: entities rc=0, VERDICT PART-PASS (plan lacks whole-test steps), record ref ciproxy/4935-d678adf5-anchors1 9ce51da4 snapshot 352a3a184ac1
