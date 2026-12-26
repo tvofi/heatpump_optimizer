@@ -25,3 +25,4 @@
 1798258115 HB waits for done-whole
 1798258387 HB waits for done-whole
 1798258441 CKPT RESULT published at ciproxy/batchf3-b747001e (368167cd), read back; VERDICT PART-PASS snapshot c8bed7333776
+1798258445 DONE DONE: batchf3-b747001e part test, record ciproxy/batchf3-b747001e, VERDICT PART-PASS (plan lacks run.sh, class_ratchet, policy_lint, no-copies, fold_ledger, @wave, @selftests)
