@@ -33,3 +33,8 @@ lane count: nproc=4 as the environment answers it, nproc=4 with OMP_NUM_THREADS 
   [04:45:49] start  python3 tests/frontend.py
   [04:45:49] ok     python3 tests/frontend.py (0s)
   [04:45:49] start  node tests/card.mjs
+  [04:50:18] ok     node tests/card.mjs (269s)
+  [04:50:18] start  node tests/setup_qa_render.mjs
+  [04:50:18] ok     node tests/setup_qa_render.mjs (0s)
+  [04:50:18] start  node tests/card_drift.mjs 5b44b10d9568a950a21596fb828b72a1576135c3
+  [04:50:27] ok     node tests/card_drift.mjs 5b44b10d9568a950a21596fb828b72a1576135c3 (9s)
