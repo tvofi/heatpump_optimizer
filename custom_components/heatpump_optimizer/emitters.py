@@ -145,13 +145,45 @@ def zone_ids(two_zone: bool) -> tuple[str, ...]:
     return ("upper", "lower") if two_zone else ("house",)
 
 
-def zone_entries(p: ThermalParameters) -> tuple[tuple[Emitter, ...], ...]:
-    """Each zone's emitters: the configured list, else the one kind its floor's answer names."""
-    kinds = floor_kinds(p)
-    if p.nzone_active or not p.zone_emitters:
-        return tuple([(Emitter(kind),) for kind in kinds])
+#: Each zone's emitters, in zone order.
+Told = tuple[tuple[Emitter, ...], ...]
+
+
+def told_entries(p: ThermalParameters) -> Told:
+    """What the house says each zone has: the configured list, else the one kind its floor's answer names.
+
+    A house that never answered for both floors has radiators above and floor heating
+    below; one zone without an answer has floor heating. So has a house of zone
+    groups whatever it answered: each group carries its own kind."""
+    kinds: tuple[str, ...] = (EMITTER_RADIATORS, EMITTER_FLOOR) if p.two_zone_enabled else (p.lower_floor_emitter or EMITTER_FLOOR,)
+    if p.nzone_active:
+        return tuple([(Emitter(kind),) for kind in kinds[:-1] + (EMITTER_FLOOR,)])
+    if p.two_zone_enabled and p.upper_floor_emitter is not None and p.lower_floor_emitter is not None:
+        kinds = p.upper_floor_emitter, p.lower_floor_emitter
     listed = dict(p.zone_emitters)
     return tuple([listed.get(zone) or (Emitter(kind),) for zone, kind in zip(zone_ids(p.two_zone_enabled), kinds)])
+
+
+def floor_kinds(told: Told) -> Told:
+    """What the model runs each zone on: what it is ``told``, but for two floors with the same one kind.
+
+    Those keep the model of before, radiators above and floor heating below. It leaves one floor
+    without heat, and only a strength learned for each floor can replace it without making houses
+    colder. Part 3 (R12-OWNER-EMITTER-CONDUCTANCE) learns that and deletes this condition."""
+    if len(told) == 2 and [one.kind for one in told[0]] == [one.kind for one in told[1]] and len(told[0]) == 1:
+        return (Emitter(EMITTER_RADIATORS),), (Emitter(EMITTER_FLOOR),)
+    return told
+
+
+def zone_entries(p: ThermalParameters) -> Told:
+    """Each zone's emitters as the model runs them (:func:`floor_kinds`)."""
+    return floor_kinds(told_entries(p))
+
+
+def runs_as_told(p: ThermalParameters) -> bool:
+    """Whether the model runs the emitters the house says it has."""
+    told = told_entries(p)
+    return floor_kinds(told) == told
 
 
 def _form_places(two_zone: bool) -> dict[str, str]:
@@ -224,19 +256,6 @@ def _weights(entries: tuple[Emitter, ...]) -> list[float]:
     return [kw / sum(given) for kw in given] if all(given) else [1.0 / len(entries)] * len(entries)
 
 
-def floor_kinds(p: ThermalParameters) -> tuple[str, ...]:
-    """Each zone's answer: the upper floor's kind and the lower's, or the one zone's.
-
-    A house that never answered for both floors has radiators above and floor
-    heating below; one zone without an answer has floor heating. So has a house of
-    zone groups whatever it answered: each group carries its own kind."""
-    if not p.two_zone_enabled:
-        return (EMITTER_FLOOR if p.nzone_active else p.lower_floor_emitter or EMITTER_FLOOR,)
-    if p.nzone_active or p.upper_floor_emitter is None or p.lower_floor_emitter is None:
-        return EMITTER_RADIATORS, EMITTER_FLOOR
-    return p.upper_floor_emitter, p.lower_floor_emitter
-
-
 class Slab(NamedTuple):
     """One heated slab: the zone it stands in, its mass, kWh/K, what it passes on to
     that zone's air, kW/K, the :class:`ThermalState` field it is kept in, and its settlement cap's key."""
@@ -256,21 +275,14 @@ def floor_slabs(p: ThermalParameters) -> Floors:
     """The one answer to which floor has a slab; zone groups carry their own.
 
     The lower slab is the stored pair. The upper one follows from its floor's area, scaled
-    as a fit scaled the stored pair: one sensor cannot tell two slabs apart. Memoised on
-    its inputs, as the parameters' own are: a valved step asks for it."""
-    key = (p.two_zone_enabled, p.nzone_active, p.upper_floor_emitter, p.lower_floor_emitter, p.slab_thermal_mass,
-           p.slab_heat_transfer, p.heated_area_m2, p.upper_floor_area_ratio, p.upper_slab_fit, p.zone_emitters)
-    if p._slabs_memo is not None and p._slabs_memo[0] == key:
-        return p._slabs_memo[1]
+    as a fit scaled the stored pair: one sensor cannot tell two slabs apart."""
     zones = zone_entries(p)
     m2, (mass_fit, transfer_fit) = p.heated_area_m2 * p.upper_floor_area_ratio, p.upper_slab_fit
     every = (
         Slab(0, max(SLAB_MASS_PER_M2 * m2 * mass_fit, THERMAL_MASS_FLOOR), max(SLAB_TRANSFER_PER_M2 * m2 * transfer_fit, 1e-6),
              "upper_slab_temperature", "upper_slab"),
         Slab(len(zones) - 1, p.slab_thermal_mass, p.slab_heat_transfer_floored, "slab_temperature", "slab"))
-    floors = tuple(slab if any(one.kind == EMITTER_FLOOR for one in zone) else None for zone, slab in zip(zones, every[-len(zones):]))
-    p._slabs_memo = (key, floors)
-    return floors
+    return tuple([slab if any(one.kind == EMITTER_FLOOR for one in zone) else None for zone, slab in zip(zones, every[-len(zones):])])
 
 
 def slabs(p: ThermalParameters) -> tuple[Slab, ...]:
@@ -329,6 +341,17 @@ def heat_shares(p: ThermalParameters) -> tuple[float, ...]:
     return (p.radiator_power_fraction, 1.0 - p.radiator_power_fraction) if p.two_zone_enabled else (1.0,)
 
 
+def setup_heat_share(ratio: float, upper: str, lower: str) -> float:
+    """The share the setup stores for the upper floor with ``ratio`` of the area: its part of the heat where the
+    model runs both floors as told, else the radiators' part, as the model of before reads it."""
+    told = (Emitter(upper),), (Emitter(lower),)
+    return ratio if floor_kinds(told) == told else _radiators_part(ratio, (upper, lower))
+
+
+def _radiators_part(ratio: float, kinds: tuple[str | None, str | None]) -> float:
+    return sum([part for part, kind in zip((ratio, 1.0 - ratio), kinds) if kind == EMITTER_RADIATORS], 0.0)
+
+
 def upper_heat_share(stored: float, ratio: float, answers: tuple[str | None, str | None]) -> float:
     """The upper floor's part of the heat, from the stored share and that floor's part of the area.
 
@@ -337,8 +360,7 @@ def upper_heat_share(stored: float, ratio: float, answers: tuple[str | None, str
     reads as the area's part, rounded as the setup stores it. Any other number is the user's."""
     if None in answers:
         return stored
-    old = sum(part for part, kind in zip((ratio, 1.0 - ratio), answers) if kind == EMITTER_RADIATORS)
-    return round(ratio, 2) if stored in (0.0, 1.0, round(old, 2)) else stored
+    return round(ratio, 2) if stored in (0.0, 1.0, round(_radiators_part(ratio, answers), 2)) else stored
 
 
 class Circuit(NamedTuple):
@@ -399,6 +421,7 @@ def evidence_stay(p: ThermalParameters) -> str | None:
         ("second_source", p.second_source),
         ("emitters_unanswered", p.two_zone_enabled and bool(unanswered)),
         ("several_kinds", any(len(zone) > 1 for zone in zone_entries(p))),
+        ("one_kind_two_floors", not runs_as_told(p)),
     ) if stays), None)
 
 
@@ -589,8 +612,8 @@ def still_fans(reader: Any, p: ThermalParameters) -> tuple[str, ...]:
     a fan with no entity, or none that can be read, is taken as running."""
     if p.nzone_active:
         return ()
-    reads = [(zone, reader.read_bool(FAN_ENTITIES[zone])) for zone in zone_ids(p.two_zone_enabled)
-             if any(one.kind == EMITTER_FAN_CONVECTORS for one in dict(p.zone_emitters).get(zone, ()))]
+    reads = [(zone, reader.read_bool(FAN_ENTITIES[zone])) for zone, entries in zip(zone_ids(p.two_zone_enabled), zone_entries(p))
+             if any(one.kind == EMITTER_FAN_CONVECTORS for one in entries)]
     return tuple(zone for zone, read in reads if read.ok and read.flag is False)
 
 

@@ -11858,6 +11858,11 @@ _oe_two = _oe_P(
     upper_floor_emitter="radiators", lower_floor_emitter="floor")
 _oe_one = _oe_replace(_oe_two, two_zone_enabled=False, heat_loss_coefficient=0.18, slab_heat_transfer=1.5, slab_thermal_mass=8.0)
 
+# Two floors of one kind run the model of before until Part 3 (``emitters.floor_kinds``; the check at the end of this file).
+# The physics of all four combinations is driven below that condition here: the model takes the kinds it is told.
+_oe_told = mock.patch.object(_oe_em, "floor_kinds", lambda told: told)
+_oe_told.start()
+
 
 def _oe_uas(p):
     """Each circuit's conductance, the upper floor's first."""
@@ -12033,9 +12038,9 @@ _oe_strong, _ = _oe_done(true=(0.35, 0.35), p=_oe_replace(_oe_two, max_electrica
 R.check("emitters as strong as the nameplate says stay under 0.3", _oe_strong.position < 0.3 and _oe_strong.windows >= 3, f"{_oe_strong.position}")
 # Every combination, behind the valve and with the slabs fed around it. The valve holds its outlet 6 K under the tank.
 _oe_large = dict(max_electrical_power=6.0, cop_nominal=4.0)
-_oe_told = {k: [_oe_done(p=_oe_replace(p, **_oe_large), law=law, outlet=lambda h, tank: tank - 6.0)[0].position for law in (1.0, 0.0)] for k, p in _oe_all_four.items()}
+_oe_judged_by = {k: [_oe_done(p=_oe_replace(p, **_oe_large), law=law, outlet=lambda h, tank: tank - 6.0)[0].position for law in (1.0, 0.0)] for k, p in _oe_all_four.items()}
 R.check("weak emitters are told from the nameplate's in every combination, each circuit judged by the water it gets, the tank's own around the valve",
-        all(weak >= 0.8 and strong <= 0.2 for weak, strong in _oe_told.values()), f"{_oe_told}")
+        all(weak >= 0.8 and strong <= 0.2 for weak, strong in _oe_judged_by.values()), f"{_oe_judged_by}")
 _oe_around = _oe_replace(_oe_all_four["floor", "floor", True], **_oe_large)
 _oe_dry, _ = _oe_done(p=_oe_around, law=1.0, outlet=lambda h, tank: 24.0)
 R.check("where every circuit goes around the valve, an outlet no water passes follows nothing and the house stays",
@@ -12780,7 +12785,7 @@ R.check("the one list: which floor has a slab, under which name",
             (_FL_RAD, _FL_RAD): [], (_FL_RAD, _FL_FLOOR): [(1, "slab_temperature", "slab")],
             (_FL_FLOOR, _FL_RAD): [(0, "upper_slab_temperature", "upper_slab")],
             (_FL_FLOOR, _FL_FLOOR): [(0, "upper_slab_temperature", "upper_slab"), (1, "slab_temperature", "slab")]}
-        and [_oe_em.floor_kinds(_oe_P(two_zone_enabled=t, upper_floor_emitter=u, lower_floor_emitter=l)) for t, u, l in (
+        and [tuple(e.kind for zone in _oe_em.told_entries(_oe_P(two_zone_enabled=t, upper_floor_emitter=u, lower_floor_emitter=l)) for e in zone) for t, u, l in (
             (True, None, None), (True, _FL_FLOOR, None), (True, None, _FL_RAD), (False, _FL_RAD, None), (False, None, _FL_RAD))]
         == [(_FL_RAD, _FL_FLOOR)] * 3 + [(_FL_FLOOR,), (_FL_RAD,)])
 R.check("the house as zone groups: each floor's own kind, and only a slab goes around the valve",
@@ -12988,6 +12993,11 @@ from homeassistant.util import dt as _sh_dt
 _SH_T0 = datetime(2026, 12, 10, 12, 0, tzinfo=UTC)
 
 
+async def _sh_here(_hass, fn, *args):
+    """A replay in this process, which drives all four combinations (``_oe_told``); a worker would run the product's own."""
+    return fn(*args)
+
+
 def _sh_life(kinds, saved=None, returned=None, cycles=1, plan=None, two=True):
     """A house's coordinator after ``cycles`` half hours at 2 kW, its floors at 21 and 19 degC, ``saved`` on disk beforehand:
     the state's slabs after each, what the thermal view says of them, and the record on disk."""
@@ -13010,7 +13020,8 @@ def _sh_life(kinds, saved=None, returned=None, cycles=1, plan=None, two=True):
             _sh_dt.freeze(at)
             for key, state in list(hass.states._states.items()):
                 hass.states._states[key] = FakeState(state.state, attributes=state.attributes, last_updated=at)
-            asyncio.run(coord._update_current_state())
+            with mock.patch.object(_sh_cm, "_await_off_loop", _sh_here):
+                asyncio.run(coord._update_current_state())
             state = coord._ctx._current_state
             out.append((state.slab_temperature, state.upper_slab_temperature))
         view = coord._thermal_view()
@@ -13356,6 +13367,49 @@ R.check("a diagnosed interval predicts the upper floor over its own warm slab, a
         all(r["predicted"] == round(_sh_ahead[warm, 2.0], 2) and r["contributions"] == {"electrical_power": round(_sh_ahead[warm, 4.0] - _sh_ahead[warm, 2.0], 3)}
             for warm, r in _sh_record.items()) and _sh_record[27.0]["predicted"] > _sh_record[17.0]["predicted"] + 0.5
         and _sh_record[17.0]["contributions"]["electrical_power"] > 0.05, f"{_sh_record}")
+
+
+_oe_told.stop()
+R.section("R12-OWNER-EMITTER-CONDUCTANCE part 2: two floors of one kind run the model of before until Part 3")
+_P3 = ("PART 3 DELETES THE CONDITION IN emitters.floor_kinds AND THIS CHECK TOGETHER: with a strength learned for each floor all four "
+       "combinations run as told. Drop the `_oe_told` patch above as well, and its four-combination checks hold for the product")
+_p3_rng, _p3_moved = np.random.default_rng(83), []
+
+
+def _p3_walk(p, weather, power, start):
+    model = _oe_Model(p)
+    rows = [np.asarray(track, dtype=float) for track in model.simulate_trajectory(start, power, weather) if track is not None]
+    held = _tr_opt._thermostat_held_state(model, start, weather, 21.0)
+    batch = model.simulate_trajectory_batch(start, power[None], weather)
+    return [*rows, *(np.asarray(v, dtype=float) for v in batch.values() if v is not None),
+            np.array([held.slab_temperature, held.buffer_tank_temperature, _oe_sys._held_equilibrium(model, 20.0, -5.0)[1]])]
+
+
+for _p3_k in range(48):
+    _p3_u = lambda lo, hi: float(_p3_rng.uniform(lo, hi))  # noqa: E731
+    _p3_kind = (_FL_FLOOR, _FL_RAD)[_p3_k % 2]
+    _p3_p = _fl_house(_p3_kind, _p3_kind, radiator_power_fraction=(0.0, 1.0, _p3_u(0.1, 0.9))[_p3_k // 2 % 3], max_electrical_power=_p3_u(1.0, 6.0),
+                      emitter_evidence=_p3_u(0.0, 1.0), zone_emitters=() if _p3_k % 5 else tuple((z, (_oe_em.Emitter(_p3_kind, _p3_u(3.0, 60.0)),)) for z in ("upper", "lower")),
+                      **list(_FL_PLANTS.values())[_p3_k % 3])
+    _p3_weather = _fl_W(outdoor_temps=_p3_rng.uniform(-15.0, 8.0, 12), wind_speeds=_p3_rng.uniform(0.0, 9.0, 12), precipitation=np.zeros(12), solar_radiation=_p3_rng.uniform(0.0, 200.0, 12))
+    _p3_start = _oe_State(**{**_FL_START, "slab_temperature": _p3_u(20.0, 28.0), "buffer_tank_temperature": _p3_u(25.0, 50.0)})
+    # The twin that never answered is the model of before: radiators above, floor heating below, the share as stored, the nameplate figure.
+    _p3_twin = _oe_replace(_p3_p, upper_floor_emitter=None, lower_floor_emitter=None, zone_emitters=(), emitter_evidence=0.0)
+    _p3_got, _p3_want = (_p3_walk(p, _p3_weather, _p3_rng_power, _p3_start) for _p3_rng_power in (_p3_rng.uniform(0.0, 3.0, 12),) for p in (_p3_p, _p3_twin))
+    _p3_same = len(_p3_got) == len(_p3_want) and all(np.array_equal(a, b) for a, b in zip(_p3_got, _p3_want))
+    if not (_p3_same and [s.cap for s in _oe_em.slabs(_p3_p)] == ["slab"] and _oe_em.evidence_stay(_p3_p) == ("no_valve" if _p3_k % 3 == 0 else "one_kind_two_floors")):
+        _p3_moved.append(_p3_k)
+R.check("one emitter kind on both floors: 48 random houses run today's bits, scalar, batch and held, and name the stay one_kind_two_floors",
+        not _p3_moved, f"{_p3_moved}. {_P3}")
+_p3_setup = {c: _fl_entry(*c) for c in ((_FL_FLOOR, _FL_FLOOR), (_FL_RAD, _FL_RAD))}
+R.check("the setup stores today's share for such a house, 0 for floor heating and 1 for radiators, and it is read as stored, the mass with it",
+        [e["radiator_power_fraction"] for e in _p3_setup.values()] == [0.0, 1.0]
+        and all((p := _oe_P.from_config({**e, "radiator_power_fraction": share})).radiator_power_fraction == share
+                and p.upper_floor_thermal_mass == e["upper_floor_thermal_mass"] for e in _p3_setup.values() for share in (0.0, 1.0, 0.3)), _P3)
+R.check("null: two kinds, one on each floor, run as told",
+        all(_oe_em.evidence_stay(_fl_house(*c, **_FL_VALVE)) is None and _oe_em.runs_as_told(_fl_house(*c)) for c in ((_FL_RAD, _FL_FLOOR), (_FL_FLOOR, _FL_RAD))))
+R.check("the condition does not outlive the strength learned for each floor (emitter_learning.py)",
+        not (Path(_oe_em.__file__).parent / "emitter_learning.py").exists(), _P3)
 
 
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))

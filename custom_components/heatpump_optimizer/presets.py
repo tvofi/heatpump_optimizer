@@ -42,7 +42,8 @@ from .const import (
     finite_float,
 )
 from .emitters import (
-    SLAB_MASS_PER_M2 as _EMITTER_SLAB_MASS_PER_M2, SLAB_TRANSFER_PER_M2 as _EMITTER_SLAB_TRANSFER_PER_M2, upper_heat_share,
+    SLAB_MASS_PER_M2 as _EMITTER_SLAB_MASS_PER_M2, SLAB_TRANSFER_PER_M2 as _EMITTER_SLAB_TRANSFER_PER_M2, runs_as_told,
+    setup_heat_share, upper_heat_share,
 )
 from .entry_config import EntryConfig, two_zone_from_config
 
@@ -281,9 +282,9 @@ def derive(preset: BuildingPreset) -> dict[str, Any]:
                 "upper_floor_heat_loss": round(loss * upper_ratio, 4),
                 "lower_floor_heat_loss": round(loss * lower_ratio, 4),
                 "upper_floor_area_ratio": round(upper_ratio, 2),
-                # The upper floor's part of the heat, whatever each floor's
-                # emitters are: the model knows what each of them heats.
-                "radiator_power_fraction": round(upper_ratio, 2),
+                "radiator_power_fraction": round(
+                    setup_heat_share(upper_ratio, preset.upper_emitter, preset.lower_emitter), 2
+                ),
             }
         )
 
@@ -322,9 +323,10 @@ def setup_floors(params: ThermalParameters, config: Mapping[str, Any]) -> dict[s
 
     The share is the upper floor's part of the heat (:func:`emitters.upper_heat_share`). An upper slab's
     mass, which :func:`derive` puts in that floor's air, leaves it only where the stored figure is
-    :func:`derive`'s own: a mass the user typed is kept."""
+    :func:`derive`'s own: a mass the user typed is kept. A house the model does not run as told
+    (:func:`emitters.floor_kinds`) keeps them all as stored."""
     answers = (params.upper_floor_emitter, params.lower_floor_emitter)
-    if not params.two_zone_enabled or params.nzone_active or None in answers:
+    if not params.two_zone_enabled or params.nzone_active or None in answers or not runs_as_told(params):
         return {}
     preset, air = preset_from_config(config, config), params.upper_floor_thermal_mass
     if preset.upper_emitter == EMITTER_FLOOR and air == derive(preset)["upper_floor_thermal_mass"]:

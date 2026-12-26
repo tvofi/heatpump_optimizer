@@ -25,7 +25,7 @@ from .const import (
     CONF_VALVE_OUTLET_TEMP_ENTITY, CONF_WOOD_TANK_BOTTOM_ENTITY, CONF_WOOD_TANK_TOP_ENTITY,
 )
 from .emitters import (
-    LAWS, SERIES_CAP, buffer_capacity, configured_loss, emitter_circuits, emitter_ends, evidence_stay, floor_kinds, heat_shares,
+    LAWS, SERIES_CAP, buffer_capacity, configured_loss, emitter_circuits, emitter_ends, evidence_stay, heat_shares,
     house_emitters, slabs, steepening,
 )
 from .external_heat import wood_surplus_k
@@ -254,7 +254,7 @@ class EmitterEvidence:
         nodes_c = [self._slabs_c.get(at, room_c) for at, room_c in enumerate(rooms_c)]
         kw = [float(k) * max(0.0, water - node_c) for k, water, node_c in zip(ua, water_c, nodes_c)]
         for slab in slabs(p):
-            at = slab.zone + 2 - len(floor_kinds(p))
+            at = slab.zone + 2 - len(heat_shares(p))
             drawn = configured_loss(p) * max(0.0, rooms_c[at] - r.outdoor_c) if self._drawn_kw is None else self._drawn_kw
             if at not in self._slabs_c:
                 nodes_c[at] = rooms_c[at] + heat_shares(p)[slab.zone] * drawn / slab.transfer

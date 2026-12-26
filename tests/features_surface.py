@@ -11018,10 +11018,10 @@ for _nz_up, _nz_low in (("radiators", "floor"), ("floor", "radiators"), ("floor"
         "two_zone_mode": "on", **_nz_valved, "topology_layout": "valve_upper_direct_slab", "upper_floor_emitter": _nz_up, "lower_floor_emitter": _nz_low})
     _nz_fed[_nz_up, _nz_low] = {zone: source for source, zone in _nz_drawn["edges"] if zone.endswith("_zone")} if [
         e["edges"] for e in _nz_drawn["catalog"] if e["key"] == _nz_drawn["layout"]] == [_nz_drawn["edges"]] else _nz_drawn
-R.check("the layout that feeds the slab around the valve draws the floor with floor heating there, above or below",
+R.check("the layout that feeds the slab around the valve draws the floor with floor heating there, above or below; one kind on both draws as it runs",
         _nz_fed == {(up, low): dict(zip(("upper_zone", "lower_zone"), fed)) for (up, low), fed in {
             ("radiators", "floor"): ("mixing_valve", "buffer_tank"), ("floor", "radiators"): ("buffer_tank", "mixing_valve"),
-            ("floor", "floor"): ("buffer_tank",) * 2, ("radiators", "radiators"): ("mixing_valve", "buffer_tank")}.items()}, repr(_nz_fed)[:300])
+            **dict.fromkeys((("floor", "floor"), ("radiators", "radiators")), ("mixing_valve", "buffer_tank"))}.items()}, repr(_nz_fed)[:300])
 _nz_mixed = _nz_topo.describe_setup({
     "two_zone_mode": "on", **_nz_valved, "topology_layout": "valve_upper_direct_slab", "zone_emitters": {
         "lower": [{"kind": "radiators"}, {"kind": "floor"}]}})["edges"]
