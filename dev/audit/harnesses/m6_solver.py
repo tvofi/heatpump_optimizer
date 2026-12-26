@@ -1,0 +1,388 @@
+# Set-point control laws judged in a closed loop with the real planner.
+#
+# Loop, one process per row, law and solve phase, in one-minute passes. At minute 0 and every 30 minutes at the phase
+#   minute, HeatPumpOptimizer solves from the house's current true state, on the row's price and weather series (15-minute
+#   steps, 24 h horizon, from the step containing now), told whether the pump's compressor runs. That result is the
+#   coordinator's plan for the production pump_arbiter._arbitrate, with the arm's law as pa._feedback. The synthetic pump of
+#   m4_effect.py (integrating speed loop, return control, start hysteresis, water node) answers, and its mean electrical kW
+#   over the minute is what the house gets: a second ThermalModel, advanced one minute, hot water too where the row has it.
+#   So the house is the product's own model, the pump and its water loop are independent of it, and planner and house share
+#   prices and weather. The pump's lowest and highest draw are the house's. The pump's water node still loses heat to a
+#   fixed 21 degC room (m4_effect.ROOM_C), not to the simulated one; its size per setup is m4_bar.PLANTS'. A hot-water
+#   charge draws m4_effect's 2 kW (an on/off compressor: its full power). A throttling valve follows the plan's targets.
+#   The set-point entity's unit is return and its minimum is m4_bar.py's 15 degC, so the gate is 20.
+# Metric: one number a run: sum(kWh * price), plus the optimizer's own comfort terms at its default weights on the true
+#   room at the end of each 15-minute step, less the heat left in slab, room, buffer and tank over what main left at the
+#   same phase, at optimizer._refill_price(prices) * heat / COP (the model's COP at the mean outdoor temperature).
+#   Per row the mean of d = cost(arm) - cost(main) over the phases and its standard error, as m5_level.py's: WORSE: mean >
+#   se and mean > 0.0005; BETTER: mean < -se. `starts`: compressor starts. `absdev_kw`: mean |kW drawn - kW booked| per
+#   15-minute step, booked being the plan in force in each minute. `maxroom`: highest K over the maximum / under the
+#   minimum. `under_h`: hours under the minimum. `dhw`: lowest tank temperature / hours under the hot-water minimum.
+#   On the arm's line, total is the sum of the row means; starts, under_h, kwh and dhw hours are sums over rows and phases.
+# Command (repository root):
+#   PYTHONPATH=tests/hastub python3 dev/audit/harnesses/m6_solver.py --arm p [--row 'floor/*' ...] [--phases 0,5,10]
+#       [--hours N] [--jobs N] [--json FILE] [--null]
+#   --arm takes m5_level.py's laws. --row is a fnmatch pattern over the row names (all rows without it).
+# Controls: --null runs main against main and every d must be exactly 0. --arm bad must come out WORSE. Exit 1 where a
+#   control does not do that. A setup the configuration cannot build is printed as SKIPPED.
+import os
+
+for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
+    os.environ[_v] = "1"
+
+import argparse  # noqa: E402
+import asyncio  # noqa: E402
+import copy  # noqa: E402
+import dataclasses  # noqa: E402
+import fnmatch  # noqa: E402
+import json  # noqa: E402
+import multiprocessing as mp  # noqa: E402
+import statistics  # noqa: E402
+import sys  # noqa: E402
+import time  # noqa: E402
+from datetime import datetime, timedelta, timezone  # noqa: E402
+
+import numpy as np  # noqa: E402
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import m5_level as m5  # noqa: E402
+
+arms, pa, bar, m4 = m5.arms, m5.pa, m5.bar, m5.arms.m4
+# m4_rate.py, imported on the way, pins the arbiter's reader to a fixed clock; this loop keeps production's.
+pa._reader = pa._reader.__defaults__[0]
+
+from profiles import house, prices, solve_inputs, weather  # noqa: E402
+
+from heatpump_optimizer.entry_config import EntryConfig  # noqa: E402
+from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig, _refill_price  # noqa: E402
+from heatpump_optimizer.presets import (  # noqa: E402
+    EMITTER_FLOOR, EMITTER_RADIATORS, STRUCTURE_MASONRY, STRUCTURE_TIMBER_CRAWLSPACE, STRUCTURE_TIMBER_SLAB,
+    BuildingPreset, derive)
+from heatpump_optimizer.thermal_model import (  # noqa: E402
+    ThermalModel, ThermalParameters, ThermalState, WeatherSeries, direct_limits)
+
+START = datetime(2026, 1, 15, 0, 0, tzinfo=timezone.utc)
+STEP = 15  # minutes
+HORIZON = 96
+
+
+def _derived(structure=STRUCTURE_TIMBER_SLAB, emitter=EMITTER_FLOOR):
+    return derive(BuildingPreset(structure=structure, lower_emitter=emitter))
+
+
+#: name -> (house() arguments, has hot water, m4_bar plant for the pump's water node, what the built model must say)
+SETUPS = {
+    "floor": (_derived(), False, "floor", {}),
+    "radiators": (_derived(emitter=EMITTER_RADIATORS), False, "radiators", {}),
+    "two_zone": (dict(two_zone=True), False, "zones shut", {"two_zone_enabled": True}),
+    "buffer": (dict(_derived(), buffer_tank_volume=500.0), False, "buffer", {"buffer_is_store": False}),
+    "buffer_valve": (dict(_derived(), buffer_tank_volume=500.0, mixing_valve_mode="smart_write"), False, "buffer",
+                     {"buffer_is_store": True}),
+    "light": (_derived(STRUCTURE_TIMBER_CRAWLSPACE), False, "light house", {}),
+    "heavy": (_derived(STRUCTURE_MASONRY), False, "heavy house", {}),
+    "on_off": (dict(_derived(), compressor_modulation="on_off", heat_pump_min_power=5.99), False, "on/off", {}),
+    "floor_dhw": (_derived(), True, "floor", {"dhw_enabled": True}),
+}
+SERIES = (("winter_typical", "winter_cold"), ("winter_moderate", "winter_mild"), ("shoulder", "shoulder"))
+#: (Ki kW/(K min), stop margin K, the set-point entity's step K)
+CELLS = ((0.04, 0.5, 0.5), (0.08, 2.0, 0.1), (0.2, 1.0, 0.5))
+ROWS = {f"{name}/{price}": {"setup": name, "price": price, "weather": wx, "cell": CELLS[(s + i) % 3]}
+        for s, name in enumerate(SETUPS) for i, (price, wx) in enumerate(SERIES)}
+
+
+def build(setup):
+    """The setup's configuration and the model's parameters from it; ValueError where the model is not the one named."""
+    over, dhw, _plant, must = SETUPS[setup]
+    cfg = house(**over)
+    params = ThermalParameters.from_config(cfg)
+    params.dhw_enabled = dhw
+    for key, want in must.items():
+        if getattr(params, key) != want:
+            raise ValueError(f"{key} is {getattr(params, key)}, not {want}")
+    return cfg, params
+
+
+class Pump(m4.Pump):
+    """m4_effect's pump, also summing the electrical energy of each leg over a minute."""
+
+    def minute(self, m):
+        self.space_e = self.dhw_e = 0.0
+        super().minute(m)
+
+    def _sub(self, dt):
+        super()._sub(dt)
+        self.space_e += self.s * dt if self.run else 0.0
+        self.dhw_e += self.DHW_KW * dt if self.dhw_run else 0.0
+
+
+class Coord(m4.Coord):
+    """m4_effect's install with the true state and the model's own parameters handed to the arbiter."""
+
+    def __init__(self, model, config, state, dhw):
+        super().__init__(None, water=28.0, tank=state.dhw_temperature)
+        self.hass.states.get(m4.SET).attributes["min"] = arms.BASE["entity_min"]  # as m4_bar.py's rows: 15
+        if not dhw:
+            self.config = EntryConfig.from_mapping({**dict(self.config), "dhw_setpoint_entity": None})
+        self.model, self.params, self.state, self.opt_config = model, model.params, state, config
+
+    def arbiter_inputs(self):
+        return dataclasses.replace(super().arbiter_inputs(), thermal=self.model, params=self.params,
+                                   state=self.state, opt_config=self.opt_config)
+
+
+def one(job):
+    """One row under one law at one solve phase."""
+    started = time.monotonic()
+    tag, spec, name, phase, hours = job
+    row = ROWS[name]
+    setup, dhw = row["setup"], SETUPS[row["setup"]][1]
+    cfg, params = build(setup)
+    loop = asyncio.new_event_loop()
+    asyncio.run = loop.run_until_complete
+    m4.T0 = START
+    m4.UNIT[0], (ki, margin, m4.ENTITY_STEP[0]) = "return", row["cell"]
+    m4.F_KW, m4.P_KW = params.min_electrical_power, params.max_electrical_power
+    m4.Pump.KI, m4.Pump.STOP_MARGIN, m4.Pump.CV = ki, margin, "return"
+    m4.Pump.C_W, m4.Pump.UA = bar.PLANTS[SETUPS[setup][2]][:2]
+    if setup == "on_off":
+        m4.Pump.DHW_KW = m4.P_KW
+
+    law, errors = m5.install(spec), []
+
+    def feedback(*a):
+        try:
+            return law(*a)
+        except Exception as err:  # the arbiter may swallow it, and the run would read as a result
+            errors.append(repr(err))
+            raise
+    pa._feedback = feedback
+
+    # The planner and the house each have their own model of the same parameters.
+    opt_config = OptimizationConfig.from_mapping(cfg)
+    optimizer = HeatPumpOptimizer(ThermalModel(copy.deepcopy(params)), opt_config)
+    plant = ThermalModel(params)
+    target = cfg["target_temperature"]
+    minutes = int(hours * 60)
+    span = minutes // STEP + HORIZON + 1
+    price = np.tile(prices(row["price"], START), span // HORIZON + 1)[:span]
+    outdoor, wind, rain, solar = (np.tile(a, span // HORIZON + 1)[:span] for a in weather(row["weather"], START))
+
+    state = ThermalState(room_temperature=target, slab_temperature=target + 1.0, outdoor_temperature=float(outdoor[0]),
+                         upper_floor_temperature=target, lower_floor_temperature=target, dhw_temperature=52.0,
+                         buffer_tank_temperature=35.0, dhw_start_hysteresis_k=5.0 if dhw else None)
+    coord = Coord(ThermalModel(params), opt_config, state, dhw)
+    pump = Pump(coord, water=28.0, tank=state.dhw_temperature, space_hyst=3.0, dhw_hyst=5.0 if dhw else 1e9)
+
+    steps = minutes // STEP
+    booked, drawn, setpoints, plans = np.zeros(steps), np.zeros(steps), np.zeros(steps), []
+    ends = {k: [] for k in ("room", "upper", "lower")}
+    bill = kwh = under_h = over = below = dhw_under_h = 0.0
+    dhw_min, solve_s, solves, plan = state.dhw_temperature, 0.0, 0, None
+    for m in range(minutes):
+        k = m // STEP
+        state.outdoor_temperature, state.solar_radiation = float(outdoor[k]), float(solar[k])
+        pump.tank = state.dhw_temperature
+        if m == 0 or m % 30 == phase:
+            began = time.monotonic()
+            state.dhw_charge_under_way = pump.dhw_run
+            cut = slice(k, k + HORIZON)
+            plan = optimizer.optimize(inputs=dataclasses.replace(solve_inputs(
+                initial_state=copy.copy(state), prices=price[cut], outdoor_temps=outdoor[cut], wind_speeds=wind[cut],
+                precipitation=rain[cut], solar_radiation=solar[cut], start_time=START + timedelta(minutes=k * STEP)),
+                compressor_running=pump.run))
+            coord.plan = plan
+            solve_s += time.monotonic() - began
+            solves += 1
+        now = START + timedelta(minutes=m)
+        i = int((now - plan.timestamps[0]).total_seconds() // (STEP * 60))
+        want = plan.power_schedule[i] + (plan.dhw_power_schedule[i] if dhw else 0.0)
+        if m % STEP == 0:
+            plans.append(round(float(want), 3))
+        pump.minute(m)
+        space_kw, dhw_kw = pump.space_e, pump.dhw_e  # kW*min over one minute: the minute's mean kW
+        booked[k] += want / STEP
+        drawn[k] += (space_kw + dhw_kw) / STEP
+        setpoints[k] += pump.sp / STEP
+        bill += (space_kw + dhw_kw) / 60.0 * price[k]
+        kwh += (space_kw + dhw_kw) / 60.0
+
+        valve = float(plan.valve_target_schedule[i]) if plan.valve_target_schedule else None
+        hour = now.hour + now.minute / 60.0
+        if dhw:
+            end = []
+            plant.simulate_trajectory_with_dhw(
+                state, np.array([space_kw]), np.array([dhw_kw]),
+                WeatherSeries(outdoor_temps=outdoor[k:k + 1], wind_speeds=wind[k:k + 1], precipitation=rain[k:k + 1],
+                              solar_radiation=solar[k:k + 1]),
+                step_hours=np.array([hour]), dt_hours=1 / 60,
+                valve_targets=None if valve is None else np.array([valve]), end_state=end)
+            new = end[0]
+        else:
+            new = plant.simulate_step(
+                state=state, electrical_power=space_kw, outdoor_temp=float(outdoor[k]), wind_speed=float(wind[k]),
+                precipitation=float(rain[k]), solar_radiation=float(solar[k]), dt_hours=1 / 60, valve_target=valve,
+                hour_of_day=hour if params.internal_gains_profile is not None else None, level_kw=space_kw,
+                limits=direct_limits(params, 1 / 60))
+        for f in ("room_temperature", "slab_temperature", "upper_floor_temperature", "lower_floor_temperature",
+                  "buffer_tank_temperature", "dhw_temperature"):
+            setattr(state, f, float(getattr(new, f)))
+
+        zones = ((state.upper_floor_temperature, state.lower_floor_temperature) if params.two_zone_enabled
+                 else (state.room_temperature,))
+        low_c, high_c = opt_config.get_temp_bounds(hour, now)
+        under_h += (min(zones) < low_c) / 60.0
+        below, over = max(below, low_c - min(zones)), max(over, max(zones) - high_c)
+        if dhw:
+            dhw_min = min(dhw_min, state.dhw_temperature)
+            dhw_under_h += (state.dhw_temperature < params.dhw_min_temp) / 60.0
+        if m % STEP == STEP - 1:
+            ends["room"].append(state.room_temperature)
+            ends["upper"].append(state.upper_floor_temperature)
+            ends["lower"].append(state.lower_floor_temperature)
+    if errors:
+        raise RuntimeError(f"{spec} {name} phase {phase}: {errors[:3]}")
+
+    # the optimizer's own comfort terms over the true trajectory, one sample at the end of each step
+    whens = [START + timedelta(minutes=STEP * k) for k in range(steps)]
+    hod = [w.hour + w.minute / 60.0 for w in whens]
+    targets = np.array([opt_config.get_comfort_temp(h, w) for h, w in zip(hod, whens)])
+    bounds = np.array([opt_config.get_temp_bounds(h, w) for h, w in zip(hod, whens)])
+    penalty, pull = optimizer._comfort_terms(
+        *(np.array([target] + ends[z]) for z in ("room", "upper", "lower")),
+        targets, bounds[:, 0], bounds[:, 1], np.maximum(targets - bounds[:, 0], 1.0))
+
+    p = params
+    heat = p.slab_thermal_mass * state.slab_temperature + p.buffer_tank_thermal_mass * state.buffer_tank_temperature
+    if p.two_zone_enabled:
+        heat += (p.upper_floor_thermal_mass * state.upper_floor_temperature
+                 + p.lower_floor_thermal_mass * state.lower_floor_temperature)
+    else:
+        heat += p.room_thermal_mass * state.room_temperature
+    if dhw:
+        heat += p.dhw_tank_thermal_mass * state.dhw_temperature
+    cop = plant.compute_cop(float(np.mean(outdoor[:steps])))
+    res = {"bill": float(bill), "comfort": float(penalty + pull), "heat": float(heat),
+           "heat_price": float(_refill_price(price[:steps]) / cop), "kwh": float(kwh), "starts": pump.starts,
+           "under_h": under_h, "above": float(over), "below": float(below), "dhw_min": float(dhw_min) if dhw else None,
+           "dhw_under_h": dhw_under_h if dhw else None, "gap_sum": float(np.abs(drawn - booked).sum()), "gap_steps": steps,
+           "booked": [round(float(x), 3) for x in booked], "drawn": [round(float(x), 3) for x in drawn],
+           "setpoints": [round(float(x), 2) for x in setpoints], "plan_at_step_start": plans,
+           "room": [round(float(x), 3) for x in ends["room"]], "clamped": bool(opt_config.clamp_planned_levels),
+           "solves": solves, "solve_s": solve_s / solves, "seconds": time.monotonic() - started}
+    return tag, name, phase, res
+
+
+def judge(mine, main, keys, phases):
+    """Per row: mean and se of d, the parts' mean change, starts; each run's cost is filled in on the way."""
+    out = {}
+    for k in keys:
+        a, b = [mine[k, p] for p in phases], [main[k, p] for p in phases]
+        for x, y in zip(a + b, b + b):
+            x["end"] = -(x["heat"] - y["heat"]) * y["heat_price"]
+            x["cost"] = x["bill"] + x["comfort"] + x["end"]
+        d = [x["cost"] - y["cost"] for x, y in zip(a, b)]
+        mean, se = m5.stat(d)
+        out[k] = {"d": d, "mean": mean, "se": se, "worse": mean > se and mean > 0.0005, "better": mean < -se,
+                  "parts": {n: statistics.fmean(x[n] - y[n] for x, y in zip(a, b)) for n in m5.PARTS},
+                  "starts_main": sum(x["starts"] for x in b), "starts_arm": sum(x["starts"] for x in a),
+                  "cost_main": statistics.fmean(x["cost"] for x in b), "cost_arm": statistics.fmean(x["cost"] for x in a)}
+    return out
+
+
+def report(name, judged, mine, main):
+    def total(got, field):
+        return sum(r[field] for r in got.values())
+
+    def room(got):
+        return f"+{max(r['above'] for r in got.values()):.2f}/-{max(r['below'] for r in got.values()):.2f}"
+
+    def tank(got):
+        wet = [r for r in got.values() if r["dhw_min"] is not None]
+        return f"{min(r['dhw_min'] for r in wet):.1f}C/{sum(r['dhw_under_h'] for r in wet):.2f}h" if wet else "none"
+
+    def gap(got):
+        return total(got, "gap_sum") / max(1, total(got, "gap_steps"))
+    rows = judged.values()
+    print(f"RESULT arm={name} rows={len(judged)}"
+          f" worse={sum(r['worse'] for r in rows)} better={sum(r['better'] for r in rows)}"
+          f" sum_mean={sum(r['mean'] for r in rows):+.3f}"
+          f" total main={sum(r['cost_main'] for r in rows):.3f} arm={sum(r['cost_arm'] for r in rows):.3f}"
+          f" starts main={total(main, 'starts')} arm={total(mine, 'starts')}"
+          f" absdev_kw main={gap(main):.3f} arm={gap(mine):.3f} maxroom main={room(main)} arm={room(mine)} K"
+          f" under_h main={total(main, 'under_h'):.2f} arm={total(mine, 'under_h'):.2f}"
+          f" dhw main={tank(main)} arm={tank(mine)} kwh main={total(main, 'kwh'):.2f} arm={total(mine, 'kwh'):.2f}")
+    for k, r in judged.items():
+        word = "WORSE" if r["worse"] else "BETTER" if r["better"] else "same"
+        got, base = [v for (n, _), v in mine.items() if n == k], [v for (n, _), v in main.items() if n == k]
+        print(f"  {word:6s} {k} mean={r['mean']:+.3f} se={r['se']:.3f} "
+              + " ".join(f"{p}={r['parts'][p]:+.3f}" for p in m5.PARTS)
+              + f" cost main={r['cost_main']:.3f} arm={r['cost_arm']:.3f}"
+              + f" starts main={r['starts_main']} arm={r['starts_arm']}"
+              + "".join(f" {f} main={statistics.fmean(x[f] for x in base):.2f} arm={statistics.fmean(x[f] for x in got):.2f}"
+                        for f in ("under_h", "above", "kwh"))
+              + (f" dhw main={min(x['dhw_min'] for x in base):.1f}C/{statistics.fmean(x['dhw_under_h'] for x in base):.2f}h"
+                 f" arm={min(x['dhw_min'] for x in got):.1f}C/{statistics.fmean(x['dhw_under_h'] for x in got):.2f}h"
+                 if base[0]["dhw_min"] is not None else ""))
+
+
+def main():
+    began = time.monotonic()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--arm", action="append", default=[])
+    ap.add_argument("--row", action="append", help="fnmatch over the row names, repeatable")
+    ap.add_argument("--phases", default="0,5,10,15,20,25")
+    ap.add_argument("--hours", type=float, default=24.0)
+    ap.add_argument("--null", action="store_true")
+    ap.add_argument("--json")
+    ap.add_argument("--jobs", type=int, default=os.cpu_count())
+    a = ap.parse_args()
+    names = list(dict.fromkeys(a.arm))
+    for spec in names:  # an unknown law fails here, not in a worker
+        kept = [getattr(arms, g) for g in m5.GLOBALS]
+        m5.install(spec)
+        for g, v in zip(m5.GLOBALS, kept):
+            setattr(arms, g, v)
+    rows = [n for n in ROWS if not a.row or any(fnmatch.fnmatch(n, pat) for pat in a.row)]
+    for setup in dict.fromkeys(ROWS[n]["setup"] for n in rows):
+        try:
+            build(setup)
+        except ValueError as err:
+            print(f"SKIPPED {setup} {err}")
+            rows = [n for n in rows if ROWS[n]["setup"] != setup]
+    if not rows:
+        sys.exit("no rows")
+    phases = [int(p) for p in a.phases.split(",")]
+    tags = {"main": "main", **{n: n for n in names}, **({"null": "main"} if a.null else {})}
+    jobs = [(tag, spec, r, p, a.hours) for tag, spec in tags.items() for r in rows for p in phases]
+    got = {tag: {} for tag in tags}
+    with mp.get_context("fork").Pool(a.jobs, maxtasksperchild=1) as pool:
+        for tag, key, phase, res in pool.imap_unordered(one, jobs, chunksize=1):
+            got[tag][key, phase] = res
+    failed, out = 0, {}
+    for tag in tags:
+        if tag == "main" and len(tags) > 1:
+            continue
+        judged = judge(got[tag], got["main"], rows, phases)
+        report(tag, judged, got[tag], got["main"])
+        out[tag] = judged
+        if tag == "null":
+            nonzero = sum(d != 0 for r in judged.values() for d in r["d"])
+            print(f"RESULT null: {nonzero} of {len(rows) * len(phases)} d are not exactly 0")
+            failed += nonzero > 0
+        if tag == "bad":
+            red = any(r["worse"] for r in judged.values())
+            print(f"RESULT control bad: {'WORSE, as it must' if red else 'NOT worse: the control failed'}")
+            failed += not red
+    runs = [r for tag in got.values() for r in tag.values()]
+    print(f"TIME wall={time.monotonic() - began:.1f}s row-runs={len(runs)}"
+          f" s_per_row_run={statistics.fmean(r['seconds'] for r in runs):.2f}"
+          f" s_per_solve={statistics.fmean(r['solve_s'] for r in runs):.2f} processes={a.jobs}")
+    if a.json:
+        with open(a.json, "w") as f:
+            json.dump({"phases": phases, "hours": a.hours, "rows": {r: ROWS[r] for r in rows}, "judged": out,
+                       "runs": {tag: {f"{k}@{p}": r for (k, p), r in runs_.items()} for tag, runs_ in got.items()}}, f)
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
