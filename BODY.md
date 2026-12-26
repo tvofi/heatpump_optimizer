@@ -120,7 +120,7 @@ The four seams the round-1 verdict names against that branch, answered for whoev
 
 ## Head
 
-e469fd153cedbdaa23b6ccb256aa2cb02306e846, round 5 on 2a6d5846fddaf71f6361e6d1a7b8c54ed9c9e455; merge base with `main` 95d258172f6954be06457e459bf3642b65434a26. Not merged with v11.2.0, which conflicts (see Round 5). Run at the code of this head: `tests/structure.py`, `class_ratchet`, `features*`, `doc_claims`, `manual_plan`, `cycle_lane`, `env_drift`, `entities` pass; `golden` drift, `typing_ruler`, `comment_ratchet`, `finite_boundary`, `guard_pins` pass. `stress.py` and `harness_headers.py` are left to CI.
+0a477715245e54be7e549f284d8e42e5744c7806, round 5 on 2a6d5846fddaf71f6361e6d1a7b8c54ed9c9e455; merge base with `main` 95d258172f6954be06457e459bf3642b65434a26. Not merged with v11.2.0, which conflicts (see Round 5). The head's last commit adds only closure entries for the new harness files. Run at the code of this head: `tests/structure.py`, `class_ratchet`, `features*`, `doc_claims`, `manual_plan`, `cycle_lane`, `env_drift`, `entities` pass; `golden` drift, `typing_ruler`, `comment_ratchet`, `finite_boundary`, `guard_pins` pass. `stress.py` and `harness_headers.py` are left to CI.
 
 ## Mutation proof
 
