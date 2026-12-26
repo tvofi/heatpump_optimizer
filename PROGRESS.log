@@ -42,3 +42,4 @@
 1798254081 CKPT p2: rebased onto p1 head, ABOUT redo and gate running snapshot c5f640383c02
 1798254093 HB waits for done-gate
 1798254142 HB alive
+1798254365 HB waits for done-gate
