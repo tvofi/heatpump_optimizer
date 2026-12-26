@@ -1758,10 +1758,10 @@ READING_SOURCES: dict[str, str] = {
 
 def _slab_view(params: ThermalParameters, state: ThermalState) -> ThermalView:
     """The modelled slabs as published: the lower floor's, or the only one's, and the upper floor's where both have one."""
-    view: ThermalView = {"slab_temperature": state.slab_temperature}
+    out: ThermalView = {"slab_temperature": state.slab_temperature}
     if len(slabs(params)) > 1:
-        view["upper_slab_temperature"] = state.upper_slab_temperature
-    return view
+        out["upper_slab_temperature"] = state.upper_slab_temperature
+    return out
 
 
 def _readings_ok(coord: Any, params: ThermalParameters) -> dict[str, bool]:
