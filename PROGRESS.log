@@ -16,3 +16,5 @@
 1798282430 HB waits for done-never-57c
 1798282524 HB waits for done-never-57c
 1798282526 HB alive
+1798282595 CKPT DONE: ciproxy/disinfection-57c-setting published 239c56e227, VERDICT PASS snapshot 9d697a10f6ef
+1798282629 DONE ciproxy-disinfection-57c-setting published 239c56e227, VERDICT PASS
