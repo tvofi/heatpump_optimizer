@@ -2,3 +2,4 @@
 1798262362 CKPT claimed; reading r4's state snapshot 7870e39c7863
 1798262373 HB alive
 1798262590 CKPT C15 dropped: the product's own loss learner in every arm cures the cells; full tables running snapshot ef166353a363
+1798262682 HB waits for done-loop6
