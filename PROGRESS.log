@@ -1,2 +1,3 @@
 1798279364 INIT r12-ciproxy-d2-units-2
 1798279493 HB alive
+1798279496 HB waits for done-ciproxy-fetch
