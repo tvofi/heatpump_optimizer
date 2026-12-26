@@ -5,8 +5,8 @@ target=abdbc16458d5510bbc7f9ced2303a442cac5e439
 main=959b258ff49d51b2a8e3d45f9c74910b8077b85f
 tree=352f28698ff6eff0e34764dc57263bfa0f9c9368
 
-self-test launch: NOT RUN
-self-test tick-loop: NOT RUN
+self-test launch rc=0 (0 s, logs/000.log)
+self-test tick-loop rc=0 (118 s, logs/001.log)
 self-test heartbeat-andon: NOT RUN
 self-test beat-job-rows: NOT RUN
 self-test selftest-absorb: NOT RUN
