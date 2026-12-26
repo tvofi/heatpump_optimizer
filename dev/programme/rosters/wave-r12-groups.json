@@ -15519,7 +15519,10 @@
     "next_step": "dispatch fixer.md",
     "pr": null,
     "note": "added 2026-12-26 on the owner's order; starts once the install catalogue is in (local seat af521accaf34b6a4c)"
-   }
+   },
+   "carry": [
+    "Install-replay review of 9d7b2d4cc93b1567df16c0f3fc390270bd25d5fc, notes 3 to 8, not in the repair round (verdict.md on refs/heads/probe/pre-owner-install-replay-9d7b2d4c-local): default baseline is a tag outside the tree and a run comparing no row exits 0; four of five self-test mutants survive; issue-3225 register entry differs from its public text; made-up sizes not marked in the register; --install with an unknown label exits 0; the register file is outside the recorded reads of tests/entities.py."
+   ]
   },
   {
    "group": "R12-OWNER-RELEASE-SPEED",
