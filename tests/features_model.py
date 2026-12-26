@@ -12345,7 +12345,8 @@ else:
         "topology.describe_setup, _combi_store_probed and assistant row gate read combi_store / one_store (F4e)",
         _cl_desc["dhw_source"] == "combi"
         and _cl_topo._combi_store_probed({**_cl_mig, "buffer_tank_temp_entity": "sensor.buf"}) is True
-        and _cl_rg(_cl_mig) is True and _cl_rg({}) is False,
+        and _cl_rg(_cl_mig) is True and _cl_rg({}) is False
+        and _cl_const.COMBI_STORE_SEPARATE in _cl_asst._FALLBACK_SELECT_OPTIONS[_cl_const.CONF_COMBI_STORE],
         f"src={_cl_desc['dhw_source']} probed={_cl_topo._combi_store_probed({**_cl_mig, 'buffer_tank_temp_entity': 'sensor.buf'})}",
     )
 
@@ -12444,6 +12445,130 @@ R.check(
     "F5 matrix: hybrid, disinfection switch, VVC pump and cooling mode keep one_store and buffer_room_temp ambient",
     not _clr_f5_bad,
     repr(_clr_f5_bad),
+)
+
+# R12-OWNER-COMBI-LAYERED r2: outlet_bounded_kw clips before buffer_charged (Blocking #1)
+_clr_b1_bad = []
+for _clr_off, _clr_dt, _clr_dhwt in ((5.0, 1.0, 50.0), (0.0, 0.25, 54.5)):
+    _clr_b1_p = replace(
+        _cl_tm.ThermalParameters.from_config({
+            _clr_c.CONF_DHW_ENABLED: True,
+            _clr_c.CONF_DHW_TANK_VOLUME: 150.0,
+            _clr_c.CONF_BUFFER_TANK_VOLUME: 150.0,
+            _clr_c.CONF_MIXING_VALVE_MODE: "manual",
+            _clr_c.CONF_COMBI_STORE: _clr_c.COMBI_STORE_UNIFORM,
+            _clr_c.CONF_COMBI_CHARGE_BELOW: 0.7,
+            _clr_c.CONF_BUFFER_MAX_TEMP: 60.0,
+            _clr_c.CONF_HEAT_PUMP_MAX_POWER: 5.0,
+            _clr_c.CONF_HEAT_PUMP_MAX_OUTLET_TEMP: 55.0,
+        }),
+        charge_offset_dhw_k=_clr_off,
+    )
+    _clr_b1_m = _cl_tm.ThermalModel(_clr_b1_p)
+    _clr_b1_s = _cl_tm.ThermalState(room_temperature=21.0, slab_temperature=23.0, outdoor_temperature=0.0, dhw_temperature=_clr_dhwt, buffer_tank_temperature=35.0)
+    _clr_b1_w = _cl_tm.WeatherSeries(outdoor_temps=np.zeros(1), dhw_alone=True)
+    _clr_b1_raw = _cl_tm.dhw_charge_kw(_clr_b1_m, _clr_dhwt, 4.0, 0.0, None, 4.0)
+    _clr_b1_bnd = _cl_tm.outlet_bounded_kw(_clr_b1_p, _clr_b1_p.dhw_store, _clr_b1_raw, _clr_dhwt, _clr_dt)
+    _clr_b1_on = _clr_b1_m.simulate_trajectory_with_dhw(_clr_b1_s, np.zeros(1), np.array([4.0]), _clr_b1_w, dt_hours=_clr_dt, dhw_draw_rates=np.zeros(1))
+    _clr_b1_off = _clr_b1_m.simulate_trajectory_with_dhw(_clr_b1_s, np.zeros(1), np.zeros(1), _clr_b1_w, dt_hours=_clr_dt, dhw_draw_rates=np.zeros(1))
+    _clr_b1_dhw_e = (_clr_b1_on[4][1] - _clr_b1_off[4][1]) * _clr_b1_p.dhw_store.capacity_kwh_per_c
+    _clr_b1_buf_e = (_clr_b1_on[5][1] - _clr_b1_off[5][1]) * _cl_tm.buffer_capacity(_clr_b1_p)
+    _clr_b1_want_buf_e = _cl_tm.charge_below_kw(_clr_b1_p, _clr_b1_bnd) * _clr_dt
+    _clr_b1_share = _clr_b1_buf_e / (_clr_b1_buf_e + _clr_b1_dhw_e)
+    if not (
+        _clr_b1_bnd < _clr_b1_raw
+        and abs(_clr_b1_buf_e - _clr_b1_want_buf_e) < 1e-6
+        and abs(_clr_b1_dhw_e - _clr_b1_bnd * _clr_dt) < 1e-6
+        and abs(_clr_b1_share - 0.7) < 1e-6
+    ):
+        _clr_b1_bad.append((_clr_off, _clr_dt, _clr_dhwt, _clr_b1_raw, _clr_b1_bnd, _clr_b1_buf_e, _clr_b1_want_buf_e, _clr_b1_share))
+R.check(
+    "simulate_trajectory_with_dhw clips charge via outlet_bounded_kw before buffer_charged so upper/lower share stays 0.7",
+    not _clr_b1_bad,
+    repr(_clr_b1_bad),
+)
+
+# R12-OWNER-COMBI-LAYERED r2: objective_batch passes space_power_kw under cop_partload_derate (Blocking #2)
+_clr_b2_p = _cl_tm.ThermalParameters(
+    dhw_enabled=True, dhw_tank_volume=150.0, buffer_tank_volume=150.0,
+    mixing_valve_mode="manual", one_store=True, dhw_charge_below=0.7,
+    dhw_effectiveness=0.85, min_electrical_power=1.0, max_electrical_power=5.0,
+    cop_partload_derate=0.25, buffer_max_temp=60.0,
+)
+_clr_b2_m = _cl_tm.ThermalModel(_clr_b2_p)
+_clr_b2_opt = _cl_opt.HeatPumpOptimizer(_clr_b2_m, _cl_opt.OptimizationConfig(horizon_hours=1.0, time_step_minutes=15))
+_clr_b2_s = _cl_tm.ThermalState(room_temperature=21.0, slab_temperature=23.0, outdoor_temperature=0.0, dhw_temperature=50.0, buffer_tank_temperature=35.0)
+_clr_b2_dhw = np.array([1.5, 0.0, 2.0, 0.0])
+_clr_b2_mat = np.array([[2.0, 2.0, 1.5, 0.0], [0.5, 2.0, 3.0, 0.0]])
+_clr_b2_cap = {}
+
+
+def _clr_b2_spy(objective, candidates, bounds, args=(), batch_objective=None, **kwargs):
+    _clr_b2_cap["obj"] = objective
+    _clr_b2_cap["batch"] = batch_objective
+    return SimpleNamespace(x=candidates[0], fun=float(objective(candidates[0], *args)), success=True, nit=0, nfev=1)
+
+
+with _clr_mock.patch.object(_cl_opt, "_multi_start_minimize", _clr_b2_spy):
+    _clr_b2_opt.optimize(inputs=_cl_opt.SolveInputs(
+        state=_clr_b2_s,
+        forecast=_cl_opt.ForecastSeries(prices=np.array([1.0, 2.0, 1.5, 1.0]), outdoor_temps=np.zeros(4)),
+        start_time=datetime(2026, 1, 14, 0, 0, tzinfo=UTC),
+    ))
+_clr_b2_sc = np.array([_clr_b2_cap["obj"](row, _clr_b2_dhw) for row in _clr_b2_mat])
+_clr_b2_bt = np.asarray(_clr_b2_cap["batch"](_clr_b2_mat, _clr_b2_dhw))
+_clr_b2_nz_p = replace(_clr_b2_p, zone_groups=(_cl_zg.ZoneGroupSpec("0", "0", emitter_kind="slab", slab_mass_kwh_per_k=4.0, slab_transfer_kw_per_k=0.5), _cl_zg.ZoneGroupSpec("1", "1")), zone_loss_ratios=(1.0, 1.0))
+_clr_b2_nz_m = _cl_tm.ThermalModel(_clr_b2_nz_p)
+_clr_b2_nz_w = _cl_opt._with_dhw_power(_cl_tm.WeatherSeries(outdoor_temps=np.zeros(4)), _clr_b2_dhw, _clr_b2_nz_m, space_power_kw=_clr_b2_mat)
+_clr_b2_nz_bt = _clr_b2_nz_m.simulate_trajectory_batch(_clr_b2_s, _clr_b2_mat, _clr_b2_nz_w)["buffer"]
+_clr_b2_nz_sc = _clr_b2_nz_m.simulate_trajectory(_clr_b2_s, _clr_b2_mat[0], _cl_opt._with_dhw_power(_cl_tm.WeatherSeries(outdoor_temps=np.zeros(4)), _clr_b2_dhw, _clr_b2_nz_m, space_power_kw=_clr_b2_mat[0]))[4]
+R.check(
+    "objective_batch matches objective and 2-group simulate_nzone matches scalar under cop_partload_derate=0.25 and dhw_charge_below=0.7",
+    bool(np.allclose(_clr_b2_sc, _clr_b2_bt, atol=1e-12, rtol=1e-12))
+    and _clr_b2_nz_w.store_below_kw.shape == (2, 4)
+    and bool(np.allclose(_clr_b2_nz_bt[0], _clr_b2_nz_sc, atol=1e-12, rtol=1e-12)),
+    f"sc={_clr_b2_sc} bt={_clr_b2_bt} diff={_clr_b2_bt - _clr_b2_sc} nz_diff={float(np.max(np.abs(_clr_b2_nz_bt[0] - _clr_b2_nz_sc)))}",
+)
+
+# R12-OWNER-COMBI-LAYERED r2: coordinator skips _dhw_learner on uniform, tank_in_tank, and direct dhw_charge_below > 0 (Blocking #4)
+_clr_b4_at = datetime(2026, 1, 14, 12, 0, tzinfo=UTC)
+_clr_b4_calls = {}
+for _clr_b4_mode in ("separate", "layered", "unasked", "uniform", "tank_in_tank", "direct_below"):
+    _clr_b4_cfg = {
+        "tibber_token": "x", "weather_entity": "weather.home",
+        "indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor",
+        "optimization_interval": 30.0, "dhw_enabled": True,
+        "dhw_temp_entity": "sensor.tank", "mixing_valve_mode": "manual",
+        "buffer_tank_volume": 300.0, "dhw_tank_volume": 300.0,
+    }
+    if _clr_b4_mode in ("layered", "unasked", "uniform", "tank_in_tank"):
+        _clr_b4_cfg[_clr_c.CONF_COMBI_STORE] = _clr_b4_mode
+        _clr_b4_cfg[_clr_c.CONF_COMBI_CHARGE_BELOW] = 0.7 if _clr_b4_mode == "uniform" else 0.0
+    _clr_b4_c = _cl_coord.HeatPumpOptimizerCoordinator(FakeHass(), FakeEntry(data=_clr_b4_cfg))
+    _clr_b4_c._snapshots_loaded = True
+    if _clr_b4_mode == "direct_below":
+        _clr_b4_c._ctx = replace(_clr_b4_c._ctx, _thermal_params=replace(_clr_b4_c._ctx._thermal_params, one_store=True, dhw_charge_below=0.7, combi_read_lower_probe=True))
+    _clr_b4_got = []
+
+    async def _clr_b4_spy(temp, heat=None, _got=_clr_b4_got):
+        _got.append(temp)
+
+    _clr_b4_c._dhw_learner.async_learn_dynamics = _clr_b4_spy
+    try:
+        _cs_dt.freeze(_clr_b4_at)
+        for _clr_b4_e, _clr_b4_v in (("sensor.indoor", "21.0"), ("sensor.outdoor", "5.0"), ("sensor.tank", "48.0")):
+            _clr_b4_c.hass.states.set(_clr_b4_e, FakeState(_clr_b4_v, last_updated=_clr_b4_at, unit="°C"))
+        _clr_aio.run(_clr_b4_c._update_current_state())
+    finally:
+        _cs_dt.freeze(None)
+    _clr_b4_calls[_clr_b4_mode] = _clr_b4_got
+R.check(
+    "coordinator skips DHW dynamics learning on uniform, tank_in_tank, and direct dhw_charge_below > 0 while learning separate/layered/unasked",
+    _clr_b4_calls == {
+        "separate": [48.0], "layered": [48.0], "unasked": [48.0],
+        "uniform": [], "tank_in_tank": [], "direct_below": [],
+    },
+    repr(_clr_b4_calls),
 )
 
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))

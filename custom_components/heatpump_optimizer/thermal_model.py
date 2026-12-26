@@ -4104,7 +4104,7 @@ class ThermalModel:
                 if wood is not None:
                     wood[:, i + 1] = T_wood
             if weather.store_below_kw is not None:
-                T_buf, _over = buffer_charged(p, T_buf, float(weather.store_below_kw[i]), dt_hours)
+                T_buf, _over = buffer_charged(p, T_buf, weather.store_below_kw[:, i] if weather.store_below_kw.ndim == 2 else float(weather.store_below_kw[i]), dt_hours)
                 buf[:, i + 1] = T_buf
             if source is not None:
                 source[:, i] = source_acc / n_sub
@@ -4173,6 +4173,7 @@ class ThermalModel:
         # profile exists — hoisted for the same reason as the coil flag.
         gains_hours_matter = self.params.internal_gains_profile is not None
         limits = direct_limits(self.params, dt_hours)
+        store = self.params.dhw_store
         ext_kw, targets = _step_floats(n_steps, external_heat_kw), _step_floats(n_steps, valve_targets, None)
         self._step_store_below_refused = 0.0
 
@@ -4183,6 +4184,8 @@ class ThermalModel:
             level = sp_i + dw_i
             dhw_level = dw_i if dhw_alone else level
             charge = dhw_charge_kw(self, state.dhw_temperature, dw_i, outdoor_temps[i], hum_i, dhw_level)
+            if self.params.pump_max_outlet_c is not None:
+                charge = outlet_bounded_kw(self.params, store, charge, state.dhw_temperature, dt_hours)
             state = self.simulate_step(
                 state, sp_i, outdoor_temps[i], wind_speeds[i], precipitation[i], solar_radiation[i], dt_hours,
                 ext_kw[i], targets[i],
@@ -4205,13 +4208,7 @@ class ThermalModel:
                 draw_i = self.apply_dhw_coil(state, draw_i, state.dhw_temperature, dt_hours)
 
             # DHW simulation (runs in parallel with space heating)
-            new_dhw = self.simulate_dhw_step(
-                dhw_temp=state.dhw_temperature,
-                dhw_power_thermal=charge,
-                hour_of_day=float(hours[i]),
-                dt_hours=dt_hours,
-                draw_power=draw_i,
-            )
+            new_dhw = self.simulate_dhw_step(state.dhw_temperature, charge, float(hours[i]), dt_hours, draw_i, store)
             state.dhw_temperature = new_dhw
 
             room_temps[i + 1] = state.room_temperature

@@ -393,7 +393,7 @@ def expected_refusals(cfg: Mapping[str, Any], params: ThermalParameters) -> dict
     ):
         want[const.CONF_FLOW_CURVE_COP_ENABLED] = "flow_curve_needs_direct_plant"
 
-    if cfg.get(const.CONF_COMBI_STORE) in const.COMBI_STORE_VALUES and params.buffer_max_temp < params.dhw_setpoint:
+    if params.one_store and params.buffer_max_temp < params.dhw_setpoint:
         want[const.CONF_BUFFER_MAX_TEMP] = "combi_store_max_below_dhw"
 
     layout = cfg.get(const.CONF_TOPOLOGY_LAYOUT)

@@ -2842,6 +2842,27 @@ async def options_advanced_pages():
         f"errors={result.get('errors')} options={sorted(entry.options)}",
     )
     await recover(flow, "building", {**BUILDING_PAGE_ANSWERS, **SAVE_CLOSE})
+    # Inactive combi config (dhw_enabled=False -> params.one_store=False) must NOT refuse.
+    flow, entry, _ = fresh_options({const.CONF_DHW_ENABLED: False, const.CONF_DHW_SETPOINT: 55.0})
+    await flow.async_step_building(None)
+    _inact_res = await submit(
+        flow,
+        "building",
+        {
+            **BUILDING_PAGE_ANSWERS,
+            const.CONF_MIXING_VALVE_MODE: config_flow.mixing_valve.MODE_MANUAL,
+            const.CONF_BUFFER_TANK_VOLUME: 252.0,
+            const.CONF_BUFFER_MAX_TEMP: 40.0,
+            const.CONF_COMBI_STORE: const.COMBI_STORE_UNIFORM,
+        },
+    )
+    check(
+        "opt_building",
+        "happy",
+        "an inactive combi store (dhw_enabled=False) is not refused when buffer max is below dhw_setpoint",
+        not shows(_inact_res, "building") and not _inact_res.get("errors"),
+        f"errors={_inact_res.get('errors')}",
+    )
     # Null control: a valid combi store is saved, writes share 0.7 for uniform
     # and resets to 0.0 when switched back to layered or tank_in_tank (F4b).
     flow, entry, _ = fresh_options({const.CONF_DHW_ENABLED: True})
