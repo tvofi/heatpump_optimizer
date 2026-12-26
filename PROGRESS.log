@@ -21,3 +21,4 @@
 1798258092 HB waits for done-g7
 1798258476 CKPT PROGRESS both causes repaired: row 21 is 0 K short on the right day and 54.8 against 61.3 on the colder one; rows 52, 12, 1 and 72 at 0.3 to 1.0 kW/K all better there. Part 0 now runs only in a shortened solve. The whole matrix is playing again (about 3 h). Open: two houses given a 1 K comfort band are 2 dearer on the colder day, better on a right one snapshot 7eca696569b9
 1798258514 HB waits for done-drift
+1798258804 HB alive
