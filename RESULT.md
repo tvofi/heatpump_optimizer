@@ -72,20 +72,20 @@ self-test pr-merger rc=0 (22 s, logs/063.log)
 self-test moved-path-reader rc=0 (0 s, logs/064.log)
 self-test plan-page rc=0 (0 s, logs/065.log)
 self-test open-driver rc=0 (1 s, logs/066.log)
-self-test ref-pruner: NOT RUN
-self-test round-closeout: NOT RUN
-self-test record-row-generator: NOT RUN
-self-test review-packet: NOT RUN
-self-test review-carry: NOT RUN
-self-test roster-editor: NOT RUN
-self-test roster-ops-mutation-harness: NOT RUN
-self-test stamp-round-close-mutation: NOT RUN
-self-test ledger-mutation-harness: NOT RUN
-self-test mandate-guard-mutation-harness: NOT RUN
-self-test roster-library: NOT RUN
-self-test roster-sync-reconciler: NOT RUN
-self-test seat-venv-recipe: NOT RUN
-self-test gh-call-log-shim: NOT RUN
+self-test ref-pruner rc=0 (1 s, logs/067.log)
+self-test round-closeout rc=0 (1 s, logs/068.log)
+self-test record-row-generator rc=0 (0 s, logs/069.log)
+self-test review-packet rc=0 (4 s, logs/070.log)
+self-test review-carry rc=0 (4 s, logs/071.log)
+self-test roster-editor rc=0 (28 s, logs/072.log)
+self-test roster-ops-mutation-harness rc=0 (4 s, logs/073.log)
+self-test stamp-round-close-mutation rc=0 (0 s, logs/074.log)
+self-test ledger-mutation-harness rc=0 (2 s, logs/075.log)
+self-test mandate-guard-mutation-harness rc=0 (0 s, logs/076.log)
+self-test roster-library rc=0 (3 s, logs/077.log)
+self-test roster-sync-reconciler rc=0 (2 s, logs/078.log)
+self-test seat-venv-recipe rc=0 (0 s, logs/079.log)
+self-test gh-call-log-shim rc=0 (8 s, logs/080.log)
 self-test state-doc-writer: NOT RUN
 self-test outside-contract: NOT RUN
 self-test tick-loop: NOT RUN
