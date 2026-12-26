@@ -162,7 +162,7 @@ gantt
 | R12-TEXT-docs-setup | DOCS | 9 | not-started | #4367, #4368, #4373, #4375, #4376, #4432, #4455, #4475, #4519, #4520, #4521, #4523, #4529, #4537, #4576 | opus/opus | - | README.md, docs/setup.md, docs/configuration.md and docs/CONTRIBUTING.md state the shipped flow (4520 merged into 4367: the finish menu's count in two places). |  |
 | R12-TEXT-docs-mechanics | DOCS | 9 | not-started | #4369, #4370, #4371, #4372, #4526, #4522, #4525, #4377, #4378, #4379, #4535, #4536, #4534 | opus/opus | - | docs/how-it-works.md, heat-curve.md, dashboard-card.md, architecture.md and the blueprint pages state the mechanics the code runs, with every figure's basis;... |  |
 | R12-TEXT-comments-production | DOCS | 9 | not-started | #4387, #4388, #4389, #4381 | opus/opus | - | Production comments that contradict code or name dead references, and sentences over 40 words, in the card and the package (4388 merged into 4387). |  |
-| R12-TEXT-comments-tooling | DOCS | 2 | in-progress | #4390, #4391, #4392, #4382, #4383, #4385, #4386, #4396, #4397 | opus/opus | - | Comments in tools/, dev/audit/harnesses, tests/hastub and the test suite that contradict code or name dead references, and sentences over 40 words (4392 into... |  |
+| R12-TEXT-comments-tooling | DOCS | 2 | in-review | #4390, #4391, #4392, #4382, #4383, #4385, #4386, #4396, #4397 | opus/opus | - | Comments in tools/, dev/audit/harnesses, tests/hastub and the test suite that contradict code or name dead references, and sentences over 40 words (4392 into... |  |
 | R12-TEXT-dev-docs | DOCS | 5 | in-progress | #4538, #4539, #4541, #4543, #4530, #4607, #4542, #4477, #4524 | opus/opus | yes: owner approving review (policy, CODEOWNERS or workflow path) | Development-record text states the tree: dimension briefs, policy citations, HANDOVER.md traps, dev/README and dev/audit/README, the plan-2026-09 page, tests... |  |
 | R12-ARCHSCORE-COUNTERS | IN | 1 | done | #4675, #4678, #4679, #4680, #4681, #4682 | opus/opus | - | The six archscore counter blind spots (unread_private_globals, hub_solve_writes, untyped_payload_keys, family_splits, unused_boundary_imports, card_dead_defi... |  |
 | R12-GOV-identity-exemption | C | 1 | done | #4609 | opus/opus | yes: approved by the orchestrator under mandate 7761231887 (scope all, to 2027-01-15T06:14Z) once its reviewer returns merge; no owner-review wait. Relayed ruling: tvofi 2026-12-20, round-11 session chat, 'You approve under the mandate', relayed by the round-11 orchestrator through the round-12 coordinator (ADR-R12-024) | CLAUDE.md Identity records an exemption naming the two commit classes that reach main without a pull request: the stamp push over the deploy key and the reco... |  |
@@ -314,7 +314,7 @@ gantt
 | R12-SIMPLIFY-P07 | CORE | 1 | handoff | - | opus/opus | - | R12-SIMPLIFY-P07 (plan/r12 revision 18). |  |
 | R12-SIMPLIFY-P08 | CORE | 4 | in-progress | - | sonnet/opus | - | R12-SIMPLIFY-P08 (plan/r12 revision 18). |  |
 | R12-SIMPLIFY-P10 | CORE | 4 | in-progress | - | opus/opus | - | R12-SIMPLIFY-P10 (plan/r12 revision 18). |  |
-| R12-SIMPLIFY-P11 | CORE | 4 | in-progress | - | sonnet/opus | - | R12-SIMPLIFY-P11 (plan/r12 revision 18). |  |
+| R12-SIMPLIFY-P11 | CORE | 4 | in-review | - | sonnet/opus | - | R12-SIMPLIFY-P11 (plan/r12 revision 18). |  |
 | R12-SIMPLIFY-P12 | CORE | 2 | handoff | - | opus/opus | - | R12-SIMPLIFY-P12 (plan/r12 revision 18). |  |
 | R12-SIMPLIFY-P14 | CORE | 6 | handoff | - | opus/opus | - | R12-SIMPLIFY-P14 (plan/r12 revision 18). |  |
 | R12-SIMPLIFY-P15 | CORE | 1 | handoff | - | sonnet/opus | - | R12-SIMPLIFY-P15 (plan/r12 revision 18). |  |
@@ -328,22 +328,22 @@ gantt
 | R12-SIMPLIFY-P06 | CORE | 2 | handoff | - | opus/opus | - | R12-SIMPLIFY-P06 (plan/r12 revision 18). |  |
 | R12-SIMPLIFY-P09 | CORE | 5 | not-started | - | sonnet/opus | - | R12-SIMPLIFY-P09 (plan/r12 revision 18). |  |
 | R12-SIMPLIFY-P09-SHORTFALL | CORE | 5 | not-started | - | opus/opus | - | R12-SIMPLIFY-P09-SHORTFALL (plan/r12 revision 18). |  |
-| R12-SIMPLIFY-P17 | CORE | 3 | not-started | - | opus/opus | yes: tvofi's word on pictures before and after | R12-SIMPLIFY-P17 (plan/r12 revision 18). |  |
+| R12-SIMPLIFY-P17 | CORE | 3 | in-progress | - | opus/opus | yes: tvofi's word on pictures before and after | R12-SIMPLIFY-P17 (plan/r12 revision 18). |  |
 | R12-ONE-ENGINE-CPU | CORE | 7 | not-started | - | opus/opus | - | R12-ONE-ENGINE-CPU (plan/r12 revision 18). |  |
 | R12-OWNER-ARCHSCORE-RECALIBRATION | IN | 1 | done | - | opus/opus | - | R12-OWNER-ARCHSCORE-RECALIBRATION (plan/r12 revision 21). |  |
 | R12-SEAM-actuation-feedback-P2 | CORE | 4 | not-started | #4402, #4403, #4747 | claude-fable-5-2/claude-fable-5-2 | - | R12-SEAM-actuation-feedback-P2 (plan/r12 revision 18). |  |
-| R12-MOVE-M7-STORE-SCHEMA | CORE | 2 | in-progress | - | sonnet/opus | - | R12-MOVE-M7-STORE-SCHEMA (plan/r12 revision 18). |  |
+| R12-MOVE-M7-STORE-SCHEMA | CORE | 2 | in-review | - | sonnet/opus | - | R12-MOVE-M7-STORE-SCHEMA (plan/r12 revision 18). |  |
 | R12-OWNER-EMITTER-P3 | CORE | 5 | not-started | - | opus/opus | - | R12-OWNER-EMITTER-P3 (plan/r12 revision 18). |  |
 | R12-ONE-ENGINE | CORE | 8 | not-started | - | opus/opus | - | R12-ONE-ENGINE (plan/r12 revision 18). |  |
 | R12-OWNER-STATELESS-DOCS-P2-MOVES | IN | 1 | in-progress | - | sonnet/opus | - | Part 2 of the approved cut of R12-OWNER-STATELESS-DOCS (coordinator, 26 December): move closed carry files, the finished roster file and built design folders... |  |
-| R12-ONE-ENGINE-P1 | CORE | 5 | in-progress | - | opus/opus | - | R12-ONE-ENGINE-P1 (split of R12-ONE-ENGINE, coordinator 26 December). |  |
+| R12-ONE-ENGINE-P1 | CORE | 5 | in-review | - | opus/opus | - | R12-ONE-ENGINE-P1 (split of R12-ONE-ENGINE, coordinator 26 December). |  |
 | R12-ONE-ENGINE-P2 | CORE | 6 | not-started | - | opus/opus | - | R12-ONE-ENGINE-P2 (split of R12-ONE-ENGINE, coordinator 26 December). |  |
 | R12-ONE-ENGINE-P3 | CORE | 7 | not-started | - | opus/opus | - | R12-ONE-ENGINE-P3 (split of R12-ONE-ENGINE, coordinator 26 December). |  |
 | R12-OWNER-INSTALL-REPLAY | IN | 1 | not-started | - | sonnet/opus | - | Owner order (tvofi, 26 December): built this round, a freeze exception. |  |
 | R12-OWNER-RELEASE-SPEED | IN | 1 | not-started | - | sonnet/opus | - | Owner order (tvofi, 26 December): built this round, a freeze exception. |  |
 | R12-OWNER-PROPOSAL-TRIAGE | IN | 1 | not-started | - | opus/opus | - | Owner order (tvofi, 26 December): every round-12 proposal is triaged under dev/governance/roles/proposal-triage.md before the round ends, then the instrument... |  |
 | R12-OWNER-PROPOSAL-BUILD | IN | 2 | not-started | - | sonnet/opus | - | Owner order (tvofi, 26 December: "Yes" to building them before the round ends): the groups cut from R12-OWNER-PROPOSAL-TRIAGE's ACCEPTs are built this round,... |  |
-| R12-OWNER-BUG-CAUSE | IN | 1 | not-started | - | sonnet/opus | - | Owner order (tvofi, 26 December): "I want you to add recording the cause of every bug". |  |
+| R12-OWNER-BUG-CAUSE | IN | 1 | in-progress | - | sonnet/opus | - | Owner order (tvofi, 26 December): "I want you to add recording the cause of every bug". |  |
 | R12-OWNER-FINDER-PAIRS | IN | 2 | not-started | - | sonnet/opus | - | Owner order (tvofi, 26 December): "two independent finders per area". |  |
 | R12-OWNER-SETUP-TESTS | IN | 5 | not-started | - | sonnet/opus | - | Owner order (tvofi, 26 December): "automated tests across all setups (to a reasonable/realistic degree)". |  |
 | R12-GOV-selftest-refusals | IN | 1 | not-started | - | sonnet/opus | - | One shape in #4616, #4621 to #4629 and #4631: a self-test stays green with a refusal neutered. |  |
