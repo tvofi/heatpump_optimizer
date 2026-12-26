@@ -12946,7 +12946,8 @@
    "carry": [
     "combi store ships a plan with an avoidable hot-water breach (main and 1a9285d3: dhw_breach_cost 6827 at a 23 C ceiling, prices 0.5/1.5; 0 for the same plant and start at 0.1/6.0); failing test first, general repair, nulls: no hot water, separate tank, no ceiling. The review checks those cells; the next stamp's notes name it as known if it has not landed by then.",
     "Ruling (orchestrator, 2026-12-24): no stamp carries #4871 without the hot-water repair of fix-solver-tank-credit-r2 (the #4871 seat measured it worse in 4 of 8 combi cells on Haswell, better in 2).",
-    "Release condition (tvofi, 25 December, the same condition as R12-OWNER-COMBI-LAYERED): no release for combi houses before reviewer 2 has compared the one known live combi installation (coil store, single_tank_valve, smart_write, one probe high up, on_off pump with a high running floor) on a layered plant that matches its CSV, not worse than v11.2.0."
+    "Release condition (tvofi, 25 December, the same condition as R12-OWNER-COMBI-LAYERED): no release for combi houses before reviewer 2 has compared the one known live combi installation (coil store, single_tank_valve, smart_write, one probe high up, on_off pump with a high running floor) on a layered plant that matches its CSV, not worse than v11.2.0.",
+    "Owner ruling, 2026-12-26, on batch D2, quoted for what it decides, to be recorded in dev/programme/RULINGS.md by the next records branch: \"maybe go with the version that works the best for the largest number of/most realistic houses and keep an open issue for the house that is not optimal?\" Reading: D2 ships the best version for the realistic houses; a rare house that stays worse is an open issue with an owner group; the general rule of 2026-12-24 stands for everything else."
    ],
    "wave": 12,
    "resume": {
