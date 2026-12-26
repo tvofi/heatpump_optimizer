@@ -6057,8 +6057,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if buffer_reading.ok and (buffer_value := buffer_reading.value) is not None:
             await self._async_learn_buffer_cooling(buffer_value)
 
-        slab_sensed = slab_seed.judge(self._config_notices, self.hass, floor_return,
-                                      _ctx_of(self)._current_state.room_temperature, self._pump_signals, loop_stopped)
+        slab_sensed = slab_seed.judge(floor_return, _ctx_of(self)._current_state.room_temperature, self._pump_signals, loop_stopped)
         # Seed Cycle 0 before _async_learn_interval snapshots _last_house_sample (#4239, R11-D12-TWOZONE-LEARNER-P2).
         if not slab_sensed and self.slab_keep.noted is None:
             first_seed = await self.slab_keep.async_first_seed(
