@@ -7,7 +7,7 @@ values for the roster row R12-OWNER-PROCESS-FLOW-OVERHAUL.
 | issue | cause in one line | state | countermeasure |
 |---|---|---|---|
 | #4931 | #4919 made a stopped worker's job raise; the two replays log every raise since #4812 | (c) | one test over all callers of the worker, built with the repair |
-| #4932 | the design argued that layers cost money only; it looked at the tap, not at the rooms | (c) | the separated-tank test in the repair's own proof; a standing gate is refused |
+| #4932 | the design argued that layers cost money only; it looked at the tap, not at the rooms | (c) | the nightly layered-tank check that F3 of `R12-released-heat-defects.md` proposes; a gate on every change is refused |
 | #4934 | **not established** | (a), provisional | none yet; the run over the matrix comes first |
 
 ## #4931: a replay cut off by the stop is logged as a failure
@@ -87,6 +87,10 @@ worker gone, no stop  (all three)        warnings=0     warnings=0
 
 ## #4932: a clearly separated combi tank leaves the rooms cold
 
+**This fault already has a record.** It is F3 of `dev/audit/rca/R12-released-heat-defects.md` (branch `handoff/rca-r12-released-heat-defects`), written before the issue was
+filed. The first version of this file, `3b2136c255`, did not know it. Both reached the same cause and state apart from each other. That record is the one to cite;
+this section adds a run at the release, the request's own warning and the price of a gate on every change.
+
 **Cause.** The plan holds a combi tank as one mixed node, so heat at the top counts as heat for the rooms. The rooms' circuit takes
 from the lower part. This is a decision of the design (`a605014bff`, "Stratification and mixing"), not a slip in the code. It kept one node
 because the error's direction was "bounded": "a cost error, never a cold tap". That sentence is about the tap. For the rooms it says only that
@@ -116,7 +120,7 @@ probe reads high. It gives an average of two probes as the remedy. That corrects
 "a multifunction or hygiene store" as the case to turn the option on for.
 
 **Class search.** The design's wordings ("cost error, never", "never a cold", "errs towards") have no hit in the product, its docs, `dev/governance` or `dev/programme` at v11.2.0.
-That search finds wording, not reasoning. By reading `dev/audit/config/bugclasses.json`, no class fits: P2 needs two copies and N-wrong-law a wrong operator. One instance does not make a class.
+That search finds wording, not reasoning. The class is P11, as F3 has it: the only oracle for an outside counterpart, here the tank, was written from what the code needed. P11 is barriered, and its barrier looks at Home Assistant's interface only. The first version of this file said that no class fits; that was wrong.
 Not searched: the separate hot-water tank and the wood tank, which are also single nodes.
 
 **Cost test**, in minutes per 30 days, for a standing gate that lives these tanks on every change of the tank model.
@@ -126,9 +130,9 @@ Not searched: the separate hot-water tank and the wood tank, which are also sing
 - P(recurrence): one instance in the 45 days since the option shipped, 0.67 per 30 days.
 - 0.67 x 313 = 209 min against 406. It does not pay at that price. One run per merge would (135 min), before induced work.
 
-**Countermeasure.** The separated-tank run is part of the repair's proof, as "Done when" of #4932 already asks. The two groups that own it are
-R12-OWNER-COMBI-LAYERED-P0 and R12-OWNER-COMBI-LAYERED. **A standing gate is refused** with the number above. **A rule** ("a design that calls an error
-one-sided measures both sides") is refused too: each design would answer it, for one instance. A second instance reopens both.
+**Countermeasure.** F3's nightly check, landing with the repair. The separated-tank run is also part of the repair's proof, as "Done when" of #4932 already asks. The two groups that own it are
+R12-OWNER-COMBI-LAYERED-P0 and R12-OWNER-COMBI-LAYERED. **A gate on every change is refused** with the number above. F3's check is another shape and stands: 12 hours of the layered tank and its mixed null once a night, 39 min per 30 days. An instance of a barriered class owes such a barrier. **A rule** ("a design that calls an error
+one-sided measures both sides") is refused too: each design would answer it, for one instance.
 
 **For the plan.** #4932 names R12-SEAM-solver-tank-credit for "the plan". That row (`4474babf6c`) prices stored heat and repairs the savings reference. It does not mention
 a separated store, and it cannot meet the second point of "Done when" by what it now says. The combi rows can.
