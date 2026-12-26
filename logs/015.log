@@ -1,0 +1,36 @@
+==========================================================================
+DRIFT BASELINE CACHE MISS (no entry for this key) -- capturing origin/main from scratch
+  key       43159bb2f093099bd7345c188d5843d44d6cde2a1c5098026e0180e5aa2a4c7b
+  entry     ~/.cache/heatpump_optimizer/drift-baseline/43159bb2f093099bd7345c188d5843d44d6cde2a1c5098026e0180e5aa2a4c7b.json
+    baseline_commit  9141196ed8ea
+    baseline_tree    fd306898e65c
+    cache_format     391552c099c1
+    driver_sha256    29e6a4436cb4
+    environment      6c0b911d7e89
+    interpreter      2c0d5a52c59a
+    mode             294c1d09adfd
+    numeric_probe    554d2f4cd907
+    numpy_build      706d9da04a53
+    packages         bfa001fc65da
+    platform         d18bc0c43a77
+    sensitive        541346c5f2b4
+==========================================================================
+  captured 5 scenarios from branch
+  captured 5 scenarios from baseline
+  cached   the origin/main baseline under key 43159bb2f093099b in ~/.cache/heatpump_optimizer/drift-baseline/43159bb2f093099bd7345c188d5843d44d6cde2a1c5098026e0180e5aa2a4c7b.json
+
+########## committed fixtures: staleness (#347) ##########
+  5 fixture(s) compared against this tree's capture; 0 of them float-free and compared exactly.
+
+  values (reported, never failed): 5 fixture(s), 4285 leaf/leaves differ from the committed files in value alone.
+  A float-bearing fixture can only be re-recorded honestly in the environment
+  that records them all; a dev box would poison it. Nothing here is failed on.
+  no committed fixture is stale
+  may-drift valve_storage_smart_write: did not move here (machine-sensitive; the DHW plan can reach it, per local optimum)
+  may-drift valve_upper_direct_slab: did not move here (machine-sensitive; the DHW plan can reach it, per local optimum)
+  may-drift wood_coil: did not move here (machine-sensitive; the DHW plan can reach it, per local optimum)
+  may-drift wood_two_tank: did not move here (machine-sensitive; the DHW plan can reach it, per local optimum)
+  may-drift wood_two_tank_smart_write: did not move here (machine-sensitive; the DHW plan can reach it, per local optimum)
+
+NO UNCLAIMED DRIFT: 5 scenario(s) checked against origin/main
+NO STALE FIXTURE: 5 committed fixture(s) still match what this tree computes
