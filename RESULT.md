@@ -18,7 +18,7 @@ self-test toolchain rc=0 (1 s, logs/009.log)
 self-test round-metrics rc=0 (58 s, logs/010.log)
 self-test session-yield rc=0 (10 s, logs/011.log)
 self-test plant-recall rc=0 (3 s, logs/012.log)
-self-test owner-only-launcher: NOT RUN
+self-test owner-only-launcher rc=0 (77 s, logs/013.log)
 self-test corpus-mirror: NOT RUN
 self-test owner-only-channel: NOT RUN
 self-test loop-ledger: NOT RUN
