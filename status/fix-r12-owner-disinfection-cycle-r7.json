@@ -1,6 +1,11 @@
 {
   "job_id": "fix-r12-owner-disinfection-cycle-r7",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-26T12:09:18Z"
+  "updated_at": "2026-12-26T15:04:41Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-owner-disinfection-cycle@cd29bc73e965740c809f062f37530d6ad6dfc6fe",
+    "refs/heads/handoff-wip/r12-owner-disinfection-cycle-body@ab137e8a8c81d8943eb145f0497d37ddcd39a381"
+  ],
+  "note": "Code pushed to handoff/r12-owner-disinfection-cycle (cd29bc73e965; 2 stale pins dropped). body_push.sh exited 1 (REFUSED PREDICTOR: 0 stale pins; remaining 2 reds are pre-existing AGREEMENT UNMERGED per Ruling 5 and UNDER-SCOPED published_plan.py); body saved at handoff-wip/r12-owner-disinfection-cycle-body (ab137e8a8c81). 225/225 features_dhw, structure.py, 5/5 hand mutations, ref_privacy all green."
 }

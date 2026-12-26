@@ -2,13 +2,12 @@
   "worker": "cloud-3",
   "state": "working",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
-    "fix-r12-owner-disinfection-cycle-r7",
     "fix-r12-gov-selftest-refusals",
     "fix-r12-text-tests-readme"
   ],
-  "updated_at": "2026-12-26T15:03:30Z",
-  "load_avg": 2.98,
-  "mem_free_mb": 12134
+  "updated_at": "2026-12-26T15:04:41Z",
+  "load_avg": 2.42,
+  "mem_free_mb": 12857
 }
