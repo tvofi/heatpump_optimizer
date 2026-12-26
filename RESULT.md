@@ -21,7 +21,7 @@ doc_claims rc=0 (358 s, logs/012.log)
 edge rc=0 (49 s, logs/013.log)
 entities rc=1 (1595 s, logs/014.log)
 env_drift rc=0 (117 s, logs/015.log)
-features: NOT RUN to its end yet: running for 18 min, last line: ok   null control: a plausible floor-loop return still seeds the slab, to the return + 1 K fixed point, and raises no repair
+features rc=0 (1142 s, logs/016.log)
 features_actuation: NOT RUN
 features_cycle: NOT RUN
 features_dhw: NOT RUN
