@@ -3,3 +3,4 @@
 1798247542 CKPT p2: waiting on p1-moves ref; carry table and design/ruling checks running snapshot 804d390afb2e
 1798247590 HB waits for done-never
 1798247813 CKPT p2: rulings cut committed snapshot b86b75c911a7
+1798248018 HB waits for done-never
