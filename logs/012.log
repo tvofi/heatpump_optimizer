@@ -101,3 +101,5 @@ lane count: nproc=4 as the environment answers it, nproc=4 with OMP_NUM_THREADS 
 
 ########## alone on the box: stress, then harness_headers ##########
   [05:56:14] start  python3 tests/stress.py
+  [06:08:32] FAILED python3 tests/stress.py (738s)
+  [06:08:32] start  python3 tests/harness_headers.py
