@@ -6,3 +6,4 @@
 1798265472 CKPT null, coverage, generality, model checks pass; own rows running snapshot 4bccbdc02322
 1798265482 HB waits for done-jobs1
 1798265750 HB alive
+1798265761 HB waits for done-jobs1
