@@ -12033,6 +12033,7 @@ R.check("a two-floor store loads, publishes the ratio it learned to the model, a
 R.section("R12-ONE-ENGINE-P2: the zone groups' step is exact for heat and weather held over it")
 
 from heatpump_optimizer import zone_groups as _ox_zg, zone_physics as _ox_zp  # noqa: E402
+from heatpump_optimizer.thermal_model import WeatherSeries  # noqa: E402
 
 
 def _ox_spec(name, air, ua, slab=0.0, transfer=0.0, joined=()):
@@ -12052,6 +12053,7 @@ _ox_model = ThermalModel(ThermalParameters(zone_groups=_ox_four))
 _ox_runs = [_ox_model.simulate_trajectory_batch(
     ThermalState(room_temperature=21.0, slab_temperature=23.0), np.repeat(np.where(_ox_t % 16 < 8, 1.5, 0.0), cut)[None],
     WeatherSeries(outdoor_temps=np.repeat(-5.0 + 5.0 * np.sin(_ox_t / 15.0), cut),
+                  wind_speeds=np.repeat(4.0 + 4.0 * np.cos(_ox_t / 5.0), cut),
                   solar_radiation=np.repeat(np.maximum(0.0, 300.0 * np.sin(_ox_t / 15.0 - 1.0)), cut)), dt_hours=0.25 / cut) for cut in (1, 90)]
 _ox_err = {k: float(np.abs(_ox_runs[0][k] - _ox_runs[1][k][:, :, ::90]).max()) for k in ("zone_air", "zone_slab")}
 R.check("four groups without a valve end a day of quarter-hours within 0.001 K of the same day in 10 s steps",

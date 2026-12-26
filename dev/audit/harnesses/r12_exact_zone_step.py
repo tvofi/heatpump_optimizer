@@ -4,6 +4,7 @@
     PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r12_exact_zone_step.py run OUT.jsonl PART/OF ROWS [VARIANTS]
     PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r12_exact_zone_step.py read OUT.jsonl...
     PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r12_exact_zone_step.py time GROUPS...
+    PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r12_exact_zone_step.py follow OUT.jsonl HOUSE STEPS VARIANTS
 
 ``run`` takes the first ROWS (``all``) of the installs of ``tests/plant_cells.py`` that between them meet every option level of its population, gives each stored zone groups, lets a thermostat run the
 house for five days, solves a day with either step, and plays both plans in one plant of 30 s steps. That plant moves by the OLD step, so its
@@ -12,6 +13,8 @@ at the product's weights, starts and end heat. VARIANTS solves run at prices mov
 A stored key that changes neither the solver's parameters nor its settings is named; a row whose groups were not read is refused.
 ``read`` marks a row worse when the new step's mean rises over the old one's by more than the spread of either arm, and names houses whose numbers
 are the same. ``time`` prints the CPU seconds of a whole solve for that many groups under either step.
+``follow`` lives a day of a ``FOLLOWED`` house in the same plant, planning anew from the plant's state every STEPS quarter-hours (2 is the product's
+own interval, 8 the form's longest), and scores what was run; its lines are ``read``'s rows.
 """
 import os
 
@@ -24,7 +27,8 @@ import random
 import sys
 import time
 import warnings
-from datetime import datetime
+from datetime import datetime, timedelta
+from types import SimpleNamespace
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(ROOT / "tests"), str(ROOT / "tests" / "hastub"), str(ROOT / "custom_components")]
@@ -33,7 +37,7 @@ import plant_cells  # noqa: E402
 from profiles import prices as price_day, solve_inputs, weather as weather_day  # noqa: E402
 
 from heatpump_optimizer import optimizer as O, thermal_model as TM, zone_physics as ZP  # noqa: E402
-from heatpump_optimizer.zone_groups import ZoneGroupSpec, serialize_zone_groups  # noqa: E402
+from heatpump_optimizer.zone_groups import ZoneGroupSpec, serialize_zone_groups, with_zone_temperatures  # noqa: E402
 
 START, N, CUT = datetime(2026, 1, 15), 96, 30
 NEW = ZP.build_step_operators, ZP.step_air_slab
@@ -217,6 +221,49 @@ def run(out, part, rows, variants=5):
             print(json.dumps(d), file=f, flush=True)
 
 
+#: Houses without hot water, whose tanks and rooms the plant alone moves.
+FOLLOWED = {"no valve": {}, "valve": {"mixing_valve_mode": "smart_write", "buffer_tank_volume": 300.0},
+            "direct slab": {"topology_layout": "valve_upper_direct_slab", "mixing_valve_mode": "manual", "buffer_tank_volume": 300.0}}
+
+
+def follow(out, name, steps, variants=5):
+    O.HeatPumpOptimizer._solve_objectives = _spy
+    every = int(steps)
+    problem, unread = problem_of(FOLLOWED[name], groups(4, random.Random(4), name == "direct slab"), "winter_cold", "winter_typical")
+    params, cfg, start, px, w = problem
+    fine = Fine(params)
+    d = {"row": 1000 + 10 * list(FOLLOWED).index(name) + every, "label": f"{name}, followed, planned every {every * 15} min", "unread": unread,
+         "valve": params.mixing_valve_mode, "dhw": False}
+    h = None
+    for v in range(int(variants)):
+        for arm, law in (("old", OLD), ("new", NEW)):
+            state, space, valve, cpu = start, np.zeros(N), np.full(N, np.nan), 0.0
+            for at in range(0, N, every):
+                ahead = (params, cfg, state, np.roll(px, -at), [np.roll(x, -at) for x in w])
+                use(law)
+                moved = ahead[3] * (1.0 + 1e-6 * np.random.default_rng(1000 * v + at).uniform(-1, 1, N) * (v > 0))
+                opt = O.HeatPumpOptimizer(TM.ThermalModel(params), cfg)
+                t = time.process_time()
+                plan = opt.optimize(inputs=solve_inputs(initial_state=state, prices=moved, outdoor_temps=ahead[4][0], wind_speeds=ahead[4][1],
+                                                        precipitation=ahead[4][2], solar_radiation=ahead[4][3], start_time=START + timedelta(hours=at / 4)))
+                cpu, h = cpu + time.process_time() - t, h or SEEN[0]
+                space[at:at + every] = np.asarray(plan.power_schedule, float)[:every]
+                targets = np.asarray(plan.valve_target_schedule, float)[:every] if len(plan.valve_target_schedule or ()) else np.full(every, np.nan)
+                valve[at:at + every] = targets
+                use(OLD)
+                run = fine.simulate_trajectory_batch(
+                    state, space[None, at:at + every], TM.WeatherSeries(outdoor_temps=w[0][at:at + every], wind_speeds=w[1][at:at + every],
+                                                                        precipitation=w[2][at:at + every], solar_radiation=w[3][at:at + every]),
+                    dt_hours=0.25, valve_targets=None if np.isnan(targets).any() else targets)
+                state = dataclasses.replace(with_zone_temperatures(params, state, run["zone_air"][0, :, -1], run["zone_slab"][0, :, -1]),
+                                            buffer_tank_temperature=float(run["buffer"][0, -1]), outdoor_temperature=float(w[0][(at + every) % N]))
+            lived = SimpleNamespace(power_schedule=space, dhw_power_schedule=(), dhw_temp_trajectory=None, room_temp_trajectory=np.zeros(N),
+                                    valve_target_schedule=() if np.isnan(valve).any() else valve)
+            d.setdefault(arm, []).append({"cpu": round(cpu, 2), "status": "followed", **judge(lived, h, problem), "miss_k": 0.0})
+    with open(out, "a", encoding="utf-8") as f:
+        print(json.dumps(d), file=f, flush=True)
+
+
 def read(*paths):
     rows = sorted((json.loads(line) for path in paths for line in open(path, encoding="utf-8")), key=lambda d: d["row"])
     print("| row | setup | valve | number old | new - old | spread old / new | cold K.h old / new | hot K.h old / new | plan off by, K old / new | verdict |\n" + "|---" * 10 + "|")
@@ -259,7 +306,7 @@ def timing(*counts):
 
 if __name__ == "__main__":
     warnings.simplefilter("ignore")
-    modes = {"run": run, "read": read, "time": timing}
+    modes = {"run": run, "follow": follow, "read": read, "time": timing}
     if len(sys.argv) < 3 or sys.argv[1] not in modes:
         sys.exit(__doc__)
     modes[sys.argv[1]](*sys.argv[2:])
