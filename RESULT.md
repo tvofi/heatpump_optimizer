@@ -37,12 +37,12 @@ self-test field-coverage rc=0 (19 s, logs/028.log)
 self-test comment-poster rc=0 (0 s, logs/029.log)
 self-test push-script-decisions rc=0 (1 s, logs/030.log)
 self-test app-push rc=0 (57 s, logs/031.log)
-self-test app-approval: NOT RUN
-self-test merge-main-bot: NOT RUN
-self-test figure-block: NOT RUN
-self-test dependency-graph-census: NOT RUN
-self-test app-verdict-poster: NOT RUN
-self-test verdict-bus: NOT RUN
+self-test app-approval rc=0 (38 s, logs/032.log)
+self-test merge-main-bot rc=0 (0 s, logs/033.log)
+self-test figure-block rc=0 (0 s, logs/034.log)
+self-test dependency-graph-census rc=0 (0 s, logs/035.log)
+self-test app-verdict-poster rc=0 (12 s, logs/036.log)
+self-test verdict-bus rc=0 (161 s, logs/037.log)
 self-test budget-raise-gate: NOT RUN
 self-test machinery-ratchet: NOT RUN
 self-test codeql-leg-scope: NOT RUN
