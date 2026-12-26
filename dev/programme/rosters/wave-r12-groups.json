@@ -13101,7 +13101,7 @@
    ],
    "brief": "Owner group (tvofi, 24 December), production, high, hotfix class, design first. Seam: physical model, emitter heat. The conductance from stored water to the radiators and floor circuit is derived from the pump's nameplate and no setting or learner writes it, so the plan can believe a cold room is warm. One owner for emitter conductance, a value that comes from the house, the valve law reading the configured outlet sensor; a first part that stops the harm lands on its own. Files also: the learner that will own the value. The round does not close without it. Design at design/r12-owner-emitter-conductance.\n\nOwner, 2026-12-25: \"When you do optimizations like this, be sure that the solutions is simple, general and doesn\u2019t create unnecessary complexity by special case handling, aligned with the audit generality dimension, the objective function and the architecture dimension.\" In practice: no gate, threshold or branch that exists because one test row failed; a limit comes from physics, a user setting or a measured budget; one judgement of a plan, not one per arm; the handoff lists every rule and constant it adds with its reason and what happens without it, and the architecture score before and after. Review blocks on a special case without a general reason.",
    "resume": {
-    "stage": "in-review",
+    "stage": "in-progress",
     "note": "overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-verify-comments): Owner item found 24 December | set-size L -> XL 2026-12-25: design approved at b6f41676ae (verdict b6de15e71d); part 1 queued as a fix."
    },
    "carry": [
@@ -13110,7 +13110,8 @@
     "The dividing line between the two learners (from the circulation design's review): with the room over its set point, one sample moves one learner, never both.",
     "From R12-NZONE-LEARNER (not built there): the emitter learner per zone group, on the shared emitter code (owner order, 24 December).",
     "Special-case judge (b752a0e03207): the zone learner\u2019s separability gate stays.",
-    "From the design review of R12-OWNER-COMBI-LAYERED (design-verdict/r12-owner-combi-layered 24d4e7d1), point N12: read it in verdict.md there and answer it in this group."
+    "From the design review of R12-OWNER-COMBI-LAYERED (design-verdict/r12-owner-combi-layered 24d4e7d1), point N12: read it in verdict.md there and answer it in this group.",
+    "Part 1 first fix review, Fix review: blocked 2cfa042c3a9c90bed268f540a48a3fa110d12255 class-open: axis two_zone_mode=off with a stored valve_write_target=flow unenumerated (a one-zone house whose valve nobody writes is treated as written, moves without the store condition, and gets worse). Repair: the field asks for two zones through the coordinator's predicate (job fix-r12-owner-emitter-conductance-p1-r2). Note carried from the same verdict: the body says ten equivalent mutants under tests/mutation_ledger/survivor_triage/, the diff adds nine files."
    ]
   },
   {
