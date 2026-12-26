@@ -61,3 +61,5 @@
 09:42:09 KILLED custom_components/heatpump_optimizer/zone_solver.py:358 RETURN_DEL by tests/typing_ruler.py (22s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 09:42:09 KILLED custom_components/heatpump_optimizer/zone_solver.py:306 RETURN_DEL by tests/typing_ruler.py (23s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 09:42:13 KILLED custom_components/heatpump_optimizer/zone_solver.py:393 RETURN_DEL by tests/typing_ruler.py (22s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+09:48:37 harmless comment under tests/features_model.py: LIVES 254s
+09:48:37 crash only custom_components/heatpump_optimizer/zone_solver.py:518 RETURN_DEL under tests/features_model.py: ValueError: The truth value of an array with more than one element is ambiguous. Use a.any() or a.all()

@@ -75,7 +75,7 @@
   "rc": 0,
   "failed": 0,
   "seconds": 276.9,
-  "harmless": "not needed"
+  "harmless": "LIVES"
  },
  "tests/finite_boundary.py": {
   "rc": 0,
