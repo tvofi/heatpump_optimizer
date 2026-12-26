@@ -15476,9 +15476,10 @@
    ],
    "brief": "R12-ONE-ENGINE-P3 (split of R12-ONE-ENGINE, coordinator 26 December). Part 3, the direct slab's curve: that branch of valve_flow_set goes. Only valve_upper_direct_slab moves, claimed; null elsewhere. Starts on part 2's head. Design: design/r12-one-engine 819eae91ebd7, approved (probe/design-review-r12-one-engine-819eae91-local 5de7b8d89d); section 4 holds the four parts. Acceptance, every part: the one-number rule of 25 December, per matrix row, in the independent plant; a null is equal to the bit. Rules: one rule for every supported house; no gate, threshold or branch that exists because one test row failed; no supported setup worse beyond the paired null; a row per setup of the combination matrix, or the reason it stays as today. The text and the comments the diff changes are written in the same pull request (ADR-R12-049). No stop date and no round 13: tvofi, 2026-12-25.",
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "next_step": "dispatch fixer.md",
-    "note": "overlap admitted (R12-TEXT-comments-production, R12-TEXT-verify-comments, R12-OWNER-EMITTER-P2, R12-OWNER-EMITTER-P3, R12-ONE-ENGINE): plan r12 split of R12-ONE-ENGINE into four parts (coordinator, 26 December); the shared files are part of the approved designs order"
+    "note": "overlap admitted (R12-TEXT-comments-production, R12-TEXT-verify-comments, R12-OWNER-EMITTER-P2, R12-OWNER-EMITTER-P3, R12-ONE-ENGINE): plan r12 split of R12-ONE-ENGINE into four parts (coordinator, 26 December); the shared files are part of the approved designs order",
+    "commit": "01808f99c11c70da77e351c45655c6682aff1b68"
    }
   },
   {
