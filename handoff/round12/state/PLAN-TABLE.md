@@ -336,7 +336,7 @@ gantt
 | R12-OWNER-EMITTER-P3 | CORE | 5 | not-started | - | opus/opus | - | R12-OWNER-EMITTER-P3 (plan/r12 revision 18). |  |
 | R12-ONE-ENGINE | CORE | 8 | not-started | - | opus/opus | - | R12-ONE-ENGINE (plan/r12 revision 18). |  |
 | R12-OWNER-STATELESS-DOCS-P2-MOVES | IN | 1 | in-progress | - | sonnet/opus | - | Part 2 of the approved cut of R12-OWNER-STATELESS-DOCS (coordinator, 26 December): move closed carry files, the finished roster file and built design folders... |  |
-| R12-ONE-ENGINE-P1 | CORE | 5 | not-started | - | opus/opus | - | R12-ONE-ENGINE-P1 (split of R12-ONE-ENGINE, coordinator 26 December). |  |
+| R12-ONE-ENGINE-P1 | CORE | 5 | in-progress | - | opus/opus | - | R12-ONE-ENGINE-P1 (split of R12-ONE-ENGINE, coordinator 26 December). |  |
 | R12-ONE-ENGINE-P2 | CORE | 6 | not-started | - | opus/opus | - | R12-ONE-ENGINE-P2 (split of R12-ONE-ENGINE, coordinator 26 December). |  |
 | R12-ONE-ENGINE-P3 | CORE | 7 | not-started | - | opus/opus | - | R12-ONE-ENGINE-P3 (split of R12-ONE-ENGINE, coordinator 26 December). |  |
 | R12-OWNER-INSTALL-REPLAY | IN | 1 | not-started | - | sonnet/opus | - | Owner order (tvofi, 26 December): built this round, a freeze exception. |  |

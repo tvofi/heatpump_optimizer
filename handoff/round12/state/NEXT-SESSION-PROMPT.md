@@ -61,6 +61,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R12-SIMPLIFY-P06 (stage handoff, branch `handoff/r12-simplify-p06`): `git fetch origin handoff/r12-simplify-p06 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-MOVE-M7-STORE-SCHEMA (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-OWNER-STATELESS-DOCS-P2-MOVES (stage in-progress): no branch pushed yet, so nothing to fetch
+- R12-ONE-ENGINE-P1 (stage in-progress): no branch pushed yet, so nothing to fetch
 
 Ready next (after-edges satisfied; nothing open constrains them): R12-GOV-selftest-refusals, R12-LEDGERED-SURVIVORS, R12-MOVE-M2-SOLVE-PIPELINE, R12-MOVE-M5-CARD-SPLIT, R12-OUTSIDE-REPORT-LEARN-WHY, R12-OWNER-BUG-CAUSE, R12-OWNER-CIRCULATION-PLANNING, R12-OWNER-COMBI-LAYERED-P0, R12-OWNER-DISINFECTION-CYCLE, R12-OWNER-EMITTER-CONDUCTANCE, R12-OWNER-INSTALL-REPLAY, R12-OWNER-LEARNED-EDITS, R12-OWNER-POWER-SWITCH-ON-STOP, R12-OWNER-PROPOSAL-TRIAGE, R12-OWNER-RELEASE-SPEED, R12-OWNER-SPECIAL-CASE-AUDIT, R12-OWNER-STATELESS-DOCS-P2-MOVES, R12-SEAM-actuation-feedback, R12-SEAM-solver-objective, R12-SEAM-structure-counters-F, R12-SIMPLIFY-P01, R12-SIMPLIFY-P02, R12-SIMPLIFY-P05, R12-SIMPLIFY-P07, R12-SIMPLIFY-P15, R13-PREP-PER-ROOM-DESIGNS
 
