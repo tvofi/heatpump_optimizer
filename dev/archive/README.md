@@ -15,7 +15,7 @@ Obsolete records, kept because something still cites them. Each line says what t
 - `rosters/wave-d11-groups.json` — the D11 governance wave. Every group is `resume.stage: done`.
 - `rosters/wave-r8-groups.json` — round 8. Every group is `resume.stage: done`.
 - `rosters/wave-ux-groups.json` — the UX wave. Every group is `resume.stage: done`.
-- `rosters/wave-3l-groups.json` — wave 3L. Its issues are closed; one group, for #457, still reads `blocked` and was never delivered.
+`wave-3l-groups.json` stays under `.claude/workflows/`: it is the last file the `.claude/workflows/*-groups.json` glob of two policy rules matches.
 ## Carries
 A carry whose destination issue is closed. Nothing dispatches it.
 - `carries/carry-681.json` — destination #681 is closed.
