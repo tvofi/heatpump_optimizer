@@ -4,3 +4,4 @@
 1798266065 CKPT step and checks committed snapshot 15d686611566
 1798266343 CKPT closed plans running snapshot 890d6e48b5b0
 1798266431 HB alive
+1798266654 HB waits for done-caps
