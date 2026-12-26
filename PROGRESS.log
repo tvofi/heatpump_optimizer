@@ -26,3 +26,4 @@
 1798243991 HB alive
 1798244202 HB waits for done-gate
 1798244596 HB alive
+1798244961 CKPT DONE 06f04a4fbeb2d11f82e17c71f0d383c0f0a9b6a0 handoff/r12-owner-assistant-guide-p0 (body on handoff-body/r12-owner-assistant-guide-p0); fault 2 only; free text survives button removal; gate not rerun after the typing fix; brief also named handoff/r12-simplify-p16, taken as a paste slip and not used snapshot 5320a96eadff
