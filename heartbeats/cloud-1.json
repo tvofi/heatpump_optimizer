@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-26T14:25:29Z",
+  "updated_at": "2026-12-26T14:28:36Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,7 +9,7 @@
     "ciproxy-d2-cand-0-r2",
     "ciproxy-d2-cand-1-r2"
   ],
-  "load_avg": "8.27",
-  "mem_free_mb": 14448,
+  "load_avg": "9.06",
+  "mem_free_mb": 14437,
   "note": "polling queue; 3 active, 22 unclaimed"
 }
