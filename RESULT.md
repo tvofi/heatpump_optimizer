@@ -16,7 +16,7 @@ closure no-copies rc=0 (11 s, logs/007.log)
 structure rc=0 (45 s, logs/008.log)
 class_ratchet rc=0 (87 s, logs/009.log)
 run.sh rc=1 (7722 s, logs/010.log)
-features: NOT RUN
+features rc=0 (1750 s, inside tests/run.sh, logs/011.log)
 features_actuation: NOT RUN
 features_cycle: NOT RUN
 features_dhw: NOT RUN
