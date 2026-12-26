@@ -81,3 +81,20 @@ lane plan: 4 lane(s) for 45 script(s), bound 4
   [04:51:20] done   tests/open_meteo.py (exit 0)
   [04:51:48] done   tests/finite_boundary.py (exit 0)
   [04:51:48] record tests/config_flow_steps.py 
+  [04:52:32] done   tests/config_flow_steps.py (exit 0)
+  [04:52:32] record tests/structure.py 
+  [04:53:14] done   tests/structure.py (exit 0)
+  [04:53:14] record tests/layout.py 
+  [04:53:39] done   tests/layout.py (exit 0)
+  [04:53:39] record tests/deployment_shape.py 
+  [04:53:44] done   tests/deployment_shape.py (exit 0)
+  [04:53:44] record tests/debug_collect.py 
+  [04:53:48] done   tests/debug_collect.py (exit 0)
+  [04:53:48] record tests/typing_ruler.py 
+  [04:54:23] done   tests/typing_ruler.py (exit 0)
+  [04:54:23] record tests/env_drift.py --cache-key 4fe49cec1b177c99a1ce6b30aefd8552b31e5b49 --all
+  [04:54:24] done   tests/env_drift.py (exit 0)
+  [04:54:24] record tests/features_cycle.py 
+  [04:54:29] done   tests/features_cycle.py (exit 0)
+  [04:54:29] record tests/frontend.py 
+  [04:54:29] done   tests/frontend.py (exit 0)
