@@ -41,3 +41,4 @@
 1798278001 HB waits for done-whole
 1798278274 HB waits for done-whole
 1798278415 DONE DONE ciproxy/batch-tools-table-7d86524f: record on refs/heads/ciproxy/batch-tools-table-7d86524f, VERDICT: FAIL (selftest-grows refused: 51 reads of the old table dropped; selftest-record FAIL in prepr and mutant-driver-anchors)
+1798278422 DONE finished
