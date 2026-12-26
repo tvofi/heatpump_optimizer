@@ -387,4 +387,4 @@ finite_boundary rc=0 (148 s, logs/037.log)
     | 4 of 3401 ENTITY CHECKS FAILED
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
 REASON: entities rc=1: FAIL a3:roster  [1 registered, 84 in the committed collect() roster; missing=['binary_sensor.heat_pump_optimizer_away_mode', 'binary_sensor.heat_pump_optimizer_external_heat_source', 'binary_sensor.heat_pump_optimizer_input_problem', 'binary_sensor.heat_pump_optimizer_mold_floor_breac
-VERDICT: INCOMPLETE
+VERDICT: FAIL
