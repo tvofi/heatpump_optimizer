@@ -125,3 +125,8 @@ OK       0.6s gate-sweep
 OK       0.1s code-scanning-alert-lister
 OK       0.3s ruleset-cut-over-instrument
 OK       0.1s sweep-driver
+OK     100.1s gantt-and-verdict-audit
+OK       0.1s survivor-list
+OK       0.5s mutant-router
+OK       7.6s ci-probe-instrument
+OK       0.2s code-scanning-wait
