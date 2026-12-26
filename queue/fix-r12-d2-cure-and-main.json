@@ -1,0 +1,15 @@
+{
+  "id": "fix-r12-d2-cure-and-main",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "r12-d2-combi-v1133",
+  "pr": null,
+  "head": "270a5ff064f180664d48b41365ca7895a426ceb7",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/fix-r12-d2-cure-and-main.md",
+  "return_refs": [
+    "refs/heads/handoff/r12-d2-combi-v1133",
+    "refs/heads/handoff-body/r12-d2-combi-v1133"
+  ],
+  "created_at": "2026-12-26T20:45:11Z"
+}
