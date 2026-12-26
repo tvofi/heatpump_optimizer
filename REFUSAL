@@ -1,0 +1,5 @@
+review_packet: REFUSE class-ratchet: N-silent-zero: seams=54 above recorded 52 (#3758) -- close the new seam, or name why it is not one
+review-packet handoff: no group at c66202bab19d, 0 live, 0 dispatched carries, 1 refused
+body_push: the review packet refuses this head at the handoff (above); answer each, push the code, then the body
+body_push: REFUSED REVIEW-PACKET
+exit 1
