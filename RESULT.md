@@ -15,9 +15,9 @@ self-test plan-public rc=0 (0 s, logs/006.log)
 self-test outside-intake rc=0 (9 s, logs/007.log)
 self-test bottleneck-alert rc=0 (0 s, logs/008.log)
 self-test scorecard rc=0 (2 s, logs/009.log)
-self-test toolchain: NOT RUN
-self-test replay_draws: NOT RUN
-self-test round-metrics: NOT RUN
+self-test toolchain rc=0 (1 s, logs/010.log)
+self-test replay_draws rc=0 (0 s, logs/011.log)
+self-test round-metrics: NOT RUN to its end yet: running for 3 min, last line: no output yet
 self-test token-ledger: NOT RUN
 self-test session-yield: NOT RUN
 self-test plant-recall: NOT RUN
