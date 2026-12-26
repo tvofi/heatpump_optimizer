@@ -2,3 +2,4 @@
 1798244556 HB waits for done-ciproxy-d2-next-reds2
 1798244830 CKPT rc=1 on the first plan line: GOLDEN_MODE=drift python3 tests/structure.py; run continues snapshot 84bf52144b0b
 1798244837 HB waits for done-ciproxy-d2-next-reds2
+1798245110 CKPT rc!=0 so far: structure.py rc=1, typing_ruler.py rc=1, mypy-1 rc=1; features_model and features_dhw rc=0; run continues snapshot 1fabef8e5c5a
