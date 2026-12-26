@@ -68,3 +68,5 @@
 04:27:50 crash only custom_components/heatpump_optimizer/coordinator.py:8736 GUARD_OFF under tests/features.py: ZeroDivisionError: division by zero
 04:27:50 KILLED custom_components/heatpump_optimizer/coordinator.py:8738 BOOLOP by tests/features.py (209s): the setup census's preconditions: every store built is read at startup, every read lands a previous run's payload, and the loads assign state
 04:27:50 KILLED custom_components/heatpump_optimizer/coordinator.py:8810 GUARD_OFF by tests/features.py (911s): the derate still counts the duty from the interval that defrosted
+04:31:40 harmless comment under tests/guard_pins.py: LIVES 13s
+04:31:40 KILLED custom_components/heatpump_optimizer/coordinator.py:8953 CLAMP_DROP by tests/guard_pins.py (13s): R11-MUTPIN-coordinator 278a1cc1 the next-room read floors the step at 1 min; R11-MUTPIN-coordinator 30397d3b a short trajectory reads its last point
