@@ -56,13 +56,15 @@
    "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_supply_restored BOOLOP 1d241a86",
    "new": "if coord is not None or (held := _STATES.get(coord)) is not None:",
    "passed": [],
-   "crash": {},
+   "crash": {
+    "tests/features_actuation.py": "TypeError: cannot create weak reference to 'NoneType' object"
+   },
    "timed_out": [],
    "cannot_judge": [
     "tests/entities.py"
    ],
    "why": "",
-   "table_says": "undecided",
+   "table_says": "killed by tests/features_actuation.py",
    "not_run": [
     "tests/arch_score_head.py",
     "tests/assistant.py",
@@ -77,7 +79,6 @@
     "tests/doc_claims.py",
     "tests/env_drift.py",
     "tests/features.py",
-    "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",

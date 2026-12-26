@@ -70,3 +70,4 @@
 02:58:11 unchanged tests/features.py: rc=0 failed=0 1105s
 02:59:16 harmless comment under tests/features.py: LIVES 1109s
 02:59:16 KILLED custom_components/heatpump_optimizer/early_cutoff.py:179 GUARD_OFF by tests/features.py (838s): the next cycle resumes: its arm clears the cut and a warm room may cut again
+03:00:33 crash only custom_components/heatpump_optimizer/pump_arbiter.py:2368 BOOLOP under tests/features_actuation.py: TypeError: cannot create weak reference to 'NoneType' object

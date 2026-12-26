@@ -30,3 +30,4 @@
 {"site": "custom_components/heatpump_optimizer/drift.py:109 CMP_BOUND", "driver": "tests/manual_plan.py", "seconds": 15.7, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/drift.py:109 CMP_BOUND", "driver": "tests/features_inputs.py", "seconds": 35.6, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/early_cutoff.py:179 GUARD_OFF", "driver": "tests/features.py", "seconds": 838.3, "verdict": "killed", "detail": "the next cycle resumes: its arm clears the cut and a warm room may cut again", "rc": 1, "failed": 1, "ended_early": true}
+{"site": "custom_components/heatpump_optimizer/pump_arbiter.py:2368 BOOLOP", "driver": "tests/features_actuation.py", "seconds": 77.4, "verdict": "crash", "detail": "TypeError: cannot create weak reference to 'NoneType' object", "rc": 1, "failed": 1, "ended_early": false}
