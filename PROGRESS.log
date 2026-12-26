@@ -22,3 +22,4 @@
 1798281899 DONE finished: result is final
 1798281917 CKPT PROGRESS: self-test ci-predictor rc=1 (run VERDICT: FAIL); selftests otherwise rc=0 through unread; investigating reason snapshot d05064ef43fb
 1798281933 CKPT DONE: record ref ciproxy/batch-tools-selftests-72367521 at 723675217b49b1ca016402b5a909ce778fddc439; VERDICT: FAIL (self-test ci-predictor rc=1, four FAIL lines, all predicted-green) snapshot 17298f7c2df4
+1798281937 DONE VERDICT FAIL: ci-predictor self-test red on tools head 723675217; record published
