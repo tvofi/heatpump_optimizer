@@ -2,3 +2,4 @@
 1798273290 HB alive
 1798273291 HB waits for done-whole
 1798273564 HB waits for done-whole
+1798273818 DONE DONE ciproxy-4935-d678adf5-anchors2: 6 of 6 self-tests rc=0, VERDICT PART-PASS (plan names only @selftests), record on ciproxy/4935-d678adf5-anchors2
