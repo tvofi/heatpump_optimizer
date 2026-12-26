@@ -29,7 +29,7 @@ features_inputs rc=0 (68 s, logs/020.log)
 features_model rc=0 (146 s, logs/021.log)
 features_plan rc=0 (835 s, logs/022.log)
 features_surface rc=0 (87 s, logs/023.log)
-golden: NOT RUN to its end yet: running for 3 min, last line: captured 57 scenarios from branch
+golden rc=0 (321 s, logs/024.log)
 guard_pins: NOT RUN
 harness_headers: NOT RUN
 manual_plan: NOT RUN
