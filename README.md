@@ -488,13 +488,13 @@ flowchart TD
     B --> M{"3 · Finish setup now? A menu:<br/>Quick setup (recommended) ·<br/>AI setup assistant ·<br/>AI setup assistant with an AI Task entity ·<br/>Continue setup · Finish setup now"}
     B -. "only if another entry turned the pre-fill<br/>offer on and a device qualifies" .-> P0["Heat pump entities<br/>read from a device<br/>(leave the pick empty to skip)"]
     P0 --> M
-    M -- "Quick setup (recommended)" --> Q["Quick setup<br/>five house toggles and<br/>the building questionnaire"]
+    M -- "Quick setup (recommended)" --> P["Heat pump entities<br/>read from a device<br/>(leave the pick empty to skip)"]
     M -- "AI setup assistant" --> AI["AI setup assistant<br/>a pasted hpo-suggest/1 reply<br/>pre-fills Quick setup"]
     M -. "AI setup assistant with an AI Task entity" .-> AT["Only when an AI Task entity<br/>can generate data: it answers<br/>the same brief, pre-fills Quick setup"]
-    AI --> Q
-    AT --> Q
-    Q --> P["Heat pump entities<br/>read from a device<br/>(leave the pick empty to skip)"]
-    P -- "back to the menu,<br/>without Quick setup" --> M
+    AI --> P
+    AT --> P
+    P --> Q["Quick setup<br/>five house toggles and<br/>the building questionnaire"]
+    Q -- "back to the menu,<br/>without Quick setup" --> M
     M -- "Finish setup now" --> R["Review and confirm<br/>(read-only summary)"]
     M -- "Continue setup" --> T["4 · Temperatures<br/>target, band, day and night comfort,<br/>day hours"]
     T --> C{"5 · How do you want to<br/>describe your building?"}
@@ -527,9 +527,9 @@ case, in step 3.
 
 **3 · The finish menu: Quick setup, AI setup assistant, Continue setup or Finish setup now.** After
 those screens the flow asks **Finish setup now?** — four choices when you add an entry, all of
-which end with a working install. **Quick setup (recommended)** asks one page of
-questions about the house, reads the heat pump's entities automatically and
-returns to this menu; **AI setup assistant** exports a redacted setup brief
+which end with a working install. **Quick setup (recommended)** reads the heat
+pump's entities, asks one page of questions about the house, with the answers
+your sensors already give switched on, and returns to this menu; **AI setup assistant** exports a redacted setup brief
 and accepts an `hpo-suggest/1` reply to pre-fill **Quick setup** for review
 (comfort and hot-water temperatures are never proposed, and suggestions may be
 wrong); **Continue setup** walks the wizard screens below;
@@ -1020,8 +1020,8 @@ Full theory, with every mechanism and its defaults:
 ## Changing settings after setup
 
 Open the integration and choose **Configure**. Instead of one long form you get a
-menu of 30 pages — 28 with fields to fill in plus two read-only pages, an
-overview of your system and every setting as text — in a three-level menu: seven
+menu of 31 pages — 28 with fields to fill in plus three read-only pages, an
+overview of your system, the set-up check and every setting as text — in a three-level menu: seven
 entries on the first level, six groups of pages and **Find a setting**, and each
 settings page saves independently. **Find a setting** opens the page a setting
 lives on from a word of its name, so you need not know which page holds it.
@@ -1154,7 +1154,13 @@ Each clears itself once the cause is gone.
 - **A configured grid fee is negative** — almost always a sign slip. Correct it on **Transfer fees and contract**.
 - **The downstairs temperature is modelled, not measured** — two-zone planning without a lower-floor thermometer. Assign the *Lower floor temperature sensor* to remove it.
 - **Your comfort temperatures contradict each other** — the stored band cannot all be met at once, for example a target above the warmest acceptable temperature. Fix the band on **Comfort and temperatures**.
-- **The floor return sensor reads far warmer than any floor loop** — the floor return field reads more than 12 K above the room, almost always the heat pump's own return or a buffer-tank sensor. The reading is ignored and the slab is estimated as with no sensor; pick a sensor in the floor loop itself, after any buffer tank or mixing valve, or leave the field empty.
+- **One sensor is chosen for two different waters** — the same sensor stands in two places that hold different water in the system you described. This and the next six come from the [set-up check](docs/configuration.md#set-up-check), which compares what is entered with ten days of your sensors' history and changes nothing. Pick the right sensor, or correct the tank or valve.
+- **Two temperature sensors look swapped** — the one that should be warmer while the pump heats is the cooler one.
+- **A sensor does not react to hot water as its place should** — the pump's own sensors and the tank warm when hot water starts, a loop or buffer tank behind a tank or valve does not. Often the pump's own return chosen as the floor loop's.
+- **A floor loop is warmer than floor heating gets** — the loop's return is typically more than 12 K above the room: it feeds radiators, or the sensor sits in the pump's water or a tank. A reading that far above the room never seeds the slab estimate.
+- **The hot water sensor reads far under your minimum** — more than 15 °C under it in the hours you ask for hot water.
+- **The house does not lose heat as the building answers say** — the learned heat loss stands at the end of what can be learned. Check area, building era, foundation and structure together; a renovation, a stove without a sensor or many people in the house can also explain it.
+- **The heat pump draws more than its entered highest power** — by more than 15 %, with no electric heater on the meter.
 - **Valve target above comfort** — the mixing-valve target is read as the room temperature the circuit holds, not a water temperature, and it is above the top of your comfort band. Nothing is changed (it can be deliberate, for example slab charging); if it is a flow temperature, set the room temperature or 0 on **Mixing valve**.
 - **The heat pump's hot water set-point is below the configured temperature** — the pump's own set-point stops it reaching the disinfection or minimum temperature. The notice's fix writes that temperature to the pump's entity, on the entity's step and within its maximum, and says which value it writes.
 - **The heat pump's hot water set-point cannot reach the configured temperature** — the set-point entity's own maximum is below the disinfection or minimum temperature, so no write can reach it. Raise the maximum on the pump or its integration, or lower the configured temperature.

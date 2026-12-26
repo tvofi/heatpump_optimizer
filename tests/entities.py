@@ -4139,6 +4139,10 @@ def _p2_registry(sources):
                      "seeds the latch from the fault alarm's last_changed, the "
                      "instant its VALUE turned on; state_stamp answers when the "
                      "entity was last heard from, which a re-reported 'on' resets",
+                 # R12-OWNER-ASSISTANT-GUIDE: recorded states on a grid, no age.
+                 "setup_history.py::_steps":
+                     "places a recorded state at the instant the recorder stamped it, on the setup check's "
+                     "15-minute grid; no age is taken, and a recorded row carries no last_reported",
                  "pump_signals.py::read_duty":
                      "the actual-duty role's last_changed is the instant the pump entered its duty (#3529), which "
                      "the minimum legs age a kept charge from; state_stamp answers when the entity was last heard "
@@ -4494,6 +4498,10 @@ def _p2_registry(sources):
                  # The flat set itself, and whether a schedule is in force.
                  "thermal_model.py::ThermalParameters.dhw_demand_windows":
                      "defines the flat every-day set windows_in_force's chain ends in",
+                 "setup_history.py::_tank_hours":
+                     "whether the windows are learned (none entered); the hours themselves are windows_in_force's",
+                 "setup_history.py::_evidence":
+                     "names the schedule as entered in a finding's id; no instant",
                  "thermal_model.py::ThermalParameters.dhw_windows_active":
                      "whether a schedule is configured at all; no instant",
                  # The 24-hour draw profile, a day-agnostic mask.
@@ -5591,6 +5599,8 @@ _EC_RESIDUAL = {
     "debugger.py": "the collector switch is an options-only flag, read from the entry's own "
                    "options at setup and written back through an options update; EntryConfig "
                    "does not declare it",
+    "setup_history.py": "the setup check reads whole tables of slots by key (setup_check.ROLES), and what the user "
+                        "typed rather than what the parse makes of it: whether a heat loss is entered",
     "dhw_schedule.py": "day_overrides_enabled also judges the options form's answers",
     "flow_meter.py": "read_heat_output_kw .gets the heat-counter and thermal-entity keys off "
                      "the config mapping it is handed and passes that mapping to probe_install; "

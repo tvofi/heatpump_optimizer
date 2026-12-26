@@ -1,0 +1,792 @@
+#!/usr/bin/env python3
+"""The set-up check: does what is entered fit what the sensors recorded, and the first set-up's answers.
+
+R12-OWNER-ASSISTANT-GUIDE part 1a (design note 697059b1). The houses come from a
+small plant of this file's own, which shares no line with ``ThermalModel``; every
+fact the rules read passes the product's own reader (``setup_history._evidence``).
+Synthetic: no recorded install stands here. The default run takes every row and an
+even part of the crossed set-ups; ``--full`` takes all of them, on four processes.
+
+    PYTHONPATH=tests/hastub python3 tests/setup_check.py [--full]
+"""
+from __future__ import annotations
+
+import asyncio
+import collections
+import dataclasses
+import itertools
+import json
+import multiprocessing
+import sys
+from datetime import datetime, timedelta
+from pathlib import Path
+from types import SimpleNamespace as NS
+from unittest import mock
+
+sys.path.insert(0, "tests")
+sys.path.insert(0, "custom_components")
+
+import numpy as np  # noqa: E402
+
+from harness import FakeEntry, FakeHass, FakeState, Results  # noqa: E402
+from heatpump_optimizer import config_flow as flow_mod  # noqa: E402
+from heatpump_optimizer import const as C  # noqa: E402
+from heatpump_optimizer import (  # noqa: E402
+    dhw_schedule, fabric_learning, flow_meter, modbus_prefill, presets, process_plant, quick_setup, slab_seed,
+)
+from heatpump_optimizer import setup_check as sc  # noqa: E402
+from heatpump_optimizer import setup_history as sh  # noqa: E402
+from heatpump_optimizer.thermal_model import ThermalParameters, learner_newton_step  # noqa: E402
+
+R = Results("setup check")
+COMPONENT = Path("custom_components/heatpump_optimizer")
+LANGUAGES = ("en", "sv", "da", "nb", "de", "fi")
+Q = sc.QUESTION
+KEY = {role: key for key, role in sc.ROLES.items()} | sh._OTHERS | {"lower_floor": C.CONF_LOWER_FLOOR_TEMP_ENTITY}
+OWN = {"away": "binary_sensor.away", "optimizer": "switch.optimizer"}
+START = datetime(2026, 1, 7)    # a Wednesday: ten days end on a Friday night, five days after a weekend window
+FORMS = {   # every form the hot-water schedule can take: (entries, windows the plan has learned)
+    "off": ({}, None), "two daily": ({C.CONF_DHW_SCHEDULE_ENABLED: True}, None),
+    "one daily": ({C.CONF_DHW_SCHEDULE_ENABLED: True, C.CONF_DHW_WINDOWS: "06:00-08:00"}, None),
+    "weekend": ({C.CONF_DHW_SCHEDULE_ENABLED: True, C.CONF_DHW_WINDOWS: "Sa,Su 08:00-09:30"}, None),
+    "one day": ({C.CONF_DHW_SCHEDULE_ENABLED: True, C.CONF_DHW_WINDOWS: "17:00-22:00", C.CONF_DHW_WINDOWS_BY_DAY: True, **{k: "05:00-05:30" for k in C.CONF_DHW_WINDOWS_DAY[1:]}}, None),
+    "holiday": ({C.CONF_DHW_SCHEDULE_ENABLED: True, C.CONF_DHW_WINDOWS: "06:00-22:00", C.CONF_HOLIDAY_CALENDAR_ENTITY: "calendar.holidays", C.CONF_HOLIDAY_DHW_WINDOWS: "20:00-21:00"}, None),
+    "learned": ({C.CONF_DHW_SCHEDULE_ENABLED: True, C.CONF_DHW_WINDOWS: ""}, "18:00-20:00"),
+}
+WATER = ("pump_supply", "pump_return", "house_supply", "house_return", "loop_return")
+
+
+def plant(seed, days=10, pipe="direct", emitter="floor", dhw=True, tank_sensor=True, onoff=False, wood=False, power=True, water=True, house=True,
+          heater=False, signals=("space_heater", "tank_heater"), answer=None, mode=True, duty=True, cool=False, season="winter", warmer=0., off=0.,
+          two=False, upper=None, lower=None, draw_k=0., away=False, own=True,
+          layout=None, tank="probe", form=None, minimum=42., tank_loss=None, draws=True, status=False, prefill=False, shared=False, holiday=False, loss=None, over=0.):
+    """(configuration, states by entity id). `emitter` is what the loop feeds; `upper` and `lower` are what is answered.
+
+    `pipe`: direct, buffer (tank, no valve), valve (tank and valve), "valve only". `tank`: how a tank is entered, "probe" or "volume".
+    `layout`: the stored topology_layout; with valve_upper_direct_slab the lower circuit drinks tank (or pump) water beside the valve.
+    `form`: a hot-water schedule of FORMS, which the tank is then heated by. `prefill`: the house slots hold what the product suggests.
+    `over`: the tank is charged so far above what the loop needs, as a plan does on cheap hours. `shared`: one sensor on a return pipe that is one water. `status`: the mode slot holds a plain status sensor, which says "heating" in a hot-water run too and "idle" between runs."""
+    r = np.random.default_rng(seed); f = 5; n = days * 24 * 60 // f; t = np.arange(n) * f / 60; dt = f / 60
+    base = {"winter": 0, "mild": 7, "summer": 20}[season] + warmer
+    out = base + 4 * np.sin((t - 9) * np.pi / 12) + np.interp(t, np.arange(0, days * 24 + 24, 24), r.normal(0, 2.5, days + 1))
+    UA = r.uniform(.1, .25); cap = r.uniform(8, 20); Mx = r.uniform(2, 4); Mn = Mx * .3; flow = r.uniform(.9, 1.6)
+    lflow = flow if pipe == "direct" else r.uniform(.7, 1.8); HA = r.uniform(.35, .7) if emitter == "floor" else r.uniform(.15, .3)
+    Vb, Vd = r.choice([100, 200, 300]), r.choice([180, 250, 300]); cb, cd = Vb * .001163, Vd * .001163; m = 3. if emitter == "floor" else .6
+    beside = layout == C.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB; valve = pipe in ("valve", "valve only"); store_ = pipe in ("buffer", "valve")
+    entries, learned = FORMS[form] if form else ({}, None); asks = lambda h: True
+    if form:
+        spec = ThermalParameters.from_config({C.CONF_DHW_ENABLED: True, **entries}); plan = NS(predictive_info={"dhw_windows": learned}); free = (START + timedelta(days=days - 2)).date() if holiday else None
+        opens = {h: dhw_schedule.windows_in_force(spec, plan, START + timedelta(days=h), (free,) if free else ()) for h in range(days)}
+        asks = lambda h: dhw_schedule.hour_in_windows(h % 24, opens[min(int(h // 24), days - 1)]) or dhw_schedule.hour_in_windows((h + 1) % 24, opens[min(int((h + 1) // 24), days - 1)])
+    Ti, Tb, Td, mass, ps, pr, lr, hr = 21., 32., 48., 26., 30., 30., 28., 28.; charge = run = False
+    X = {k: np.zeros(n) for k in sc.ROLES.values()}; E = np.zeros(n); D, K, Hs, Ht = (np.zeros(n, bool) for _ in range(4))
+    taps = set((np.arange(days)[:, None] * 24 + np.array([7, 12, 19, 21])).ravel() * 60 // f)
+    for i in range(n):
+        o = out[i]
+        if dhw and away: Td -= dt * .02 * (Td - 20); charge = False
+        elif dhw:
+            Td -= dt * (.0025 * Vd / 100 / 3 if tank_loss is None else tank_loss / 1000 / cd) * (Td - 20)
+            if draws and i in taps: Td -= r.uniform(4, 9) * 200 / Vd
+            low = minimum if asks(t[i]) else 20.; charge = True if Td < low else False if Td > low + 8 else charge
+        heat = o < 15; chill = cool and o > 21
+        want = np.clip(UA * (21.3 - o) + 3 * (21.1 - Ti), 0, None) if heat else 0.
+        setp = np.clip(24 + want / HA, 22, 55); store = Tb - over if store_ else mass; d = charge and dhw
+        if not d: run = True if store < setp - 2 and heat else False if (store > setp + 2 or not heat) else run
+        q = e = 0.; cold = 1 - draw_k * max(55 - ps, 0)
+        if d: e = Mx * (1 if onoff else .85); q = e * 2.6; ps = Td + q / flow * .6 + 3; pr = ps - q / flow
+        elif chill: e = Mx * .5; q = -e * 3; pr = 20.; ps = pr + q / flow; K[i] = 1
+        elif run: e = (Mx if onoff else np.clip(want / 3.5 * 1.2, Mn, Mx)) * cold; q = e * 3.5
+        Ht[i] = heater and d and Td < 46; Hs[i] = heater and heat and o < -4 and run and not d; extra = 3. * (Ht[i] or Hs[i])
+        if d: Td += dt * (q + extra) / cd
+        emit = 0.
+        if not store_:
+            mass += dt * ((q + extra if run and not d else 0) - HA * (mass - Ti)) / m
+            if run and not d: pr = mass - q / flow * .5; ps = pr + q / flow
+            elif not d and not chill: ps += (mass - ps) * .1; pr += (mass - pr) * .1
+            ls, lr = (ps, pr) if run or d or chill else (mass, mass); emit = HA * (mass - Ti); hr = lr
+            if valve and not beside: ls = max(min(ls, setp), lr) if heat and not d else mass  # a blend lies between its two waters
+        else:
+            ls = min(setp, Tb) if valve else Tb; emit = HA * max(ls - Ti, 0) * .9 if heat else 0.; lr = ls - emit / lflow if heat else lr + (Ti - lr) * .02
+            hr = lr
+            if beside and heat: lr = Tb - HA * max(Tb - Ti, 0) * .5 / lflow; emit += HA * max(Tb - Ti, 0) * .5; hr = (hr + lr) / 2
+            Tb += dt * ((q + extra if run and not d else 0) + (9 if wood and int(t[i]) % 24 in (18, 19, 20) else 0) - emit - .002 * (Tb - 20)) / cb
+            if run and not d: pr = Tb - 1; ps = pr + q / flow
+            elif not d and not chill: ps += (22 - ps) * .03; pr += (22 - pr) * .03
+            if wood: Tb = min(Tb, 85)
+        Ti += dt * (emit + (q * .3 if chill else 0) + .3 - UA * (Ti - o)) / cap
+        E[i] = e + extra; D[i] = d
+        for k, v in zip(X, (ps, pr, ls, hr, lr, Tb, Td, Ti, o)): X[k][i] = v
+    s = slice(None, None, 15 // f); units = {"unit_of_measurement": "°C"}; states, config = {}, {
+        C.CONF_DHW_ENABLED: dhw, C.CONF_HEAT_PUMP_MIN_POWER: Mn, C.CONF_HEAT_PUMP_MAX_POWER: Mx, C.CONF_TWO_ZONE_MODE: "on" if two else "off"}
+    if dhw: config |= {C.CONF_DHW_MIN_TEMP: minimum, C.CONF_DHW_TANK_VOLUME: float(Vd)}
+    if layout: config[C.CONF_TOPOLOGY_LAYOUT] = layout
+    if layout == C.TOPOLOGY_TWO_TANK_4WAY: config |= {C.CONF_WOOD_FURNACE_ENABLED: True, C.CONF_WOOD_TANK_TOP_ENTITY: "sensor.wood_top"}
+    config |= entries
+    if store_: config[C.CONF_BUFFER_TANK_VOLUME] = float(Vb)
+    if valve: config[C.CONF_MIXING_VALVE_MODE] = "manual"
+    if answer is not None: config[C.CONF_HEATER_ON_POWER_METER] = answer
+    if two: config[C.CONF_UPPER_EMITTER] = upper or "radiators"
+    elif upper: config[C.CONF_UPPER_EMITTER] = upper
+    config[C.CONF_LOWER_EMITTER] = lower or emitter
+    def add(role, values, attributes=None):
+        config[KEY[role]] = f"sensor.{role}"
+        states[f"sensor.{role}"] = [NS(state=str(v), entity_id=f"{'binary_' if attributes is None and role.endswith('heater') else ''}sensor.{role}", attributes=attributes or {}) for v in values]
+    skip = set() if store_ and tank == "probe" else {"buffer"}
+    if not dhw or not tank_sensor: skip.add("hot_water")
+    if not water: skip |= set(WATER)
+    if not house: skip |= {"house_supply", "house_return"}
+    for role, wander in zip(X, r.uniform(-off, off, len(X))):
+        if role not in skip: add(role, np.round(X[role][s] + r.normal(0, .15, len(X[role][s])) + wander, 1), units)
+    if power: add("power", np.round(E[s], 3), {"unit_of_measurement": "kW", "device_class": "power"})
+    if duty and dhw: add("duty", np.where(D[s], "hot_water", np.where(K[s], "cooling", "heating")))
+    if status: add("mode", np.where(E[s] <= 0, "idle", np.where(K[s], "cooling", "heating")))
+    elif mode: add("mode", np.where(K[s], "cool", "heat_dhw" if dhw else "heat"))
+    for role, on in (("space_heater", Hs), ("tank_heater", Ht)):
+        if role in signals and (dhw or role != "tank_heater"): add(role, np.where(on[s], "on", "off"))
+    if own:
+        for entity_id, value in zip(OWN.values(), ("on" if away else "off", "on")): states[entity_id] = [NS(state=value, entity_id=entity_id, attributes={})] * len(E[s])
+    if two: add("lower_floor", np.round(X["indoor"][s] - 1, 1), units)
+    if shared: config[KEY["loop_return"]] = config[KEY["house_return"]] = config[KEY["pump_return"]]
+    if prefill:
+        config = {k: v for k, v in config.items() if k not in (KEY["house_supply"], KEY["house_return"])}
+        states["sensor.valve_outlet"] = states.get("sensor.house_supply", [])
+        if valve: config[C.CONF_VALVE_OUTLET_TEMP_ENTITY] = "sensor.valve_outlet"
+        config |= {k: v for k, v in flow_meter.house_probe_suggestions(config).items() if v}
+    if loss is not None: config, live = {**config, **presets.derive(presets.preset_from_config(loss[0], config)), **loss[0]}, {"house_heat_loss_scale": loss[1], "house_heat_loss_learned": True}
+    else: live = {}
+    if learned: live["predictive_info"] = {"dhw_windows": learned}
+    states["live"] = live
+    return config, states
+
+
+def evidence(made, since=None):
+    config, states = made
+    states = dict(states); live = states.pop("live"); n = max(map(len, states.values()))
+    return sh._evidence(config, ThermalParameters.from_config(config), states, [START + timedelta(hours=i * sc.SAMPLE_H) for i in range(n)], {k: v for k, v in OWN.items() if v in states},
+                        options=None if "heating" in {s.state for s in states.get("sensor.mode", ())} else sorted({s.state for s in states.get("sensor.mode", ())}), live=live, since=since)
+
+
+def asked(made): return sorted(f"{v.rule}:{'+'.join(v.roles)}" for v in sc.review(evidence(made)) if v.state == Q)
+
+
+def swap(*pairs):
+    def wrong(made):
+        config = dict(made[0])
+        for a, b in pairs:
+            if KEY[a] not in config or KEY[b] not in config: return None
+            config[KEY[a]], config[KEY[b]] = config[KEY[b]], config[KEY[a]]
+        return config, made[1]
+    return wrong
+
+
+def take(slot, other, same=False):
+    """`slot` is given a sensor of the water `other` reads: another sensor there, or with `same` the very one."""
+    def wrong(made):
+        config, states = dict(made[0]), dict(made[1])
+        if KEY[slot] not in config or KEY[other] not in config: return None
+        source = config[KEY[other]]; config[KEY[slot]] = source if same else source + "_2"; states[source + "_2"] = states[source]
+        return config, states
+    return wrong
+
+
+def half(made): return ({**made[0], **{k: made[0][k] / 2 for k in (C.CONF_HEAT_PUMP_MIN_POWER, C.CONF_HEAT_PUMP_MAX_POWER)}}, made[1]) if KEY["power"] in made[0] else None
+
+
+def floor_answered(made): return ({**made[0], C.CONF_LOWER_EMITTER: "floor"}, made[1]) if made[0][C.CONF_LOWER_EMITTER] == "radiators" else None
+
+
+WRONG = {"pump pair swapped": swap(("pump_supply", "pump_return")), "in/out swapped": swap(("indoor", "outdoor")),
+         "pump return in loop slot": take("loop_return", "pump_return"), "loop return in pump slot": take("pump_return", "loop_return"),
+         "tanks exchanged": swap(("buffer", "hot_water")), "tank sensor outdoors": take("hot_water", "outdoor"), "power at half": half,
+         "one sensor twice": take("loop_return", "pump_return", True), "pump supply in house slot": take("house_supply", "pump_supply"),
+         "house pair swapped": swap(("house_supply", "house_return")), "pump and house pairs exchanged": swap(("pump_supply", "house_supply"), ("pump_return", "house_return")),
+         "pump supply in buffer slot": take("buffer", "pump_supply"), "pump return in buffer slot": take("buffer", "pump_return"), "radiators answered as floor": floor_answered}
+V, B = dict(pipe="valve"), dict(pipe="buffer")
+ROWS = {"direct, floor": {}, "direct, radiators": dict(emitter="radiators"), "buffer, floor": B, "buffer, radiators": dict(B, emitter="radiators"),
+     "valve, floor": V, "valve, radiators": dict(V, emitter="radiators"),
+     "two floors, radiators over floor": dict(V, two=True), "two floors, floor over radiators": dict(V, two=True, emitter="radiators", upper="floor"),
+     "two floors, floor on both": dict(V, two=True, upper="floor"), "one zone, radiators, upper answer left at floor": dict(V, emitter="radiators", upper="floor"),
+     "no hot water": dict(V, dhw=False), "hot water, no tank sensor": dict(V, tank_sensor=False),
+     "hot water, no tank sensor, no duty or mode, summer": dict(V, tank_sensor=False, duty=False, mode=False, season="summer"),
+     "the same, 6 K warmer": dict(V, tank_sensor=False, duty=False, mode=False, season="summer", warmer=6.),
+     "on/off pump": dict(V, onoff=True), "on/off pump, draw 2 %/K lower below 55 °C": dict(V, onoff=True, draw_k=.02), "wood furnace": dict(V, wood=True),
+     "both heaters metered, both signalled": dict(V, heater=True), "both heaters metered, tank heater signalled": dict(V, heater=True, signals=("tank_heater",)),
+     "both heaters metered, space heater signalled": dict(V, heater=True, signals=("space_heater",)), "heaters metered, no signal": dict(V, heater=True, signals=()),
+     "heaters metered, no signal, answered yes": dict(V, heater=True, signals=(), answer="yes"), "no heater, no signal, answered no": dict(V, signals=(), answer="no"),
+     "no power sensor": dict(V, power=False), "no water sensors": dict(V, water=False), "no house sensors": dict(V, house=False), "no pump mode or duty": dict(V, mode=False, duty=False),
+     "cooling, mode known": dict(cool=True, season="summer"), "cooling, no mode or duty": dict(cool=True, season="summer", mode=False, duty=False),
+     "cooling, no mode or duty, no hot water": dict(cool=True, season="summer", mode=False, dhw=False), "cooling, no mode, no water sensors": dict(cool=True, season="summer", mode=False, dhw=False, water=False),
+     "cooling, valve, no mode or duty": dict(V, cool=True, season="summer", mode=False, duty=False), "summer": dict(V, season="summer"), "mild": dict(V, season="mild"), "tank off while away": dict(V, away=True), "away not recorded": dict(V, away=True, own=False), "first day": dict(V, days=1),
+     "tank by volume, no valve": dict(B, tank="volume"), "tank by volume, valve": dict(V, tank="volume"), "valve, no tank": dict(pipe="valve only"), "valve, no tank, one sensor on the shared return": dict(pipe="valve only", shared=True),
+     "valve on the upper floor, slab beside it": dict(V, two=True, layout=C.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB), "the same, tank charged 15 K over the need": dict(V, two=True, layout=C.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB, over=15.), "the same, no tank": dict(pipe="valve only", two=True, layout=C.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB),
+     "two tanks, 4-way valve": dict(V, two=True, wood=True, layout=C.TOPOLOGY_TWO_TANK_4WAY), "status sensor in the mode slot, no duty": dict(V, status=True, duty=False), "the same, direct, summer": dict(status=True, duty=False, season="summer"),
+     **{f"hot water by schedule: {f}": dict(V, form=f, holiday=f == "holiday") for f in FORMS}, "weekend window, tank cools between": dict(V, form="weekend", minimum=50., tank_loss=2., draws=False)}
+
+
+DIRECT, FOUR = C.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB, C.TOPOLOGY_TWO_TANK_4WAY
+PIPES = {"no_valve, no tank": dict(pipe="direct"), "no_valve, tank with probe": dict(pipe="buffer"), "no_valve, tank by volume": dict(pipe="buffer", tank="volume"), "no_valve, tank charged 15 K over the need": dict(pipe="buffer", over=15.)}
+for name, kw in {"single_tank_valve": {}, "single_tank_valve, tank charged 15 K over the need": dict(over=15.), f"{DIRECT}, tank charged 15 K over the need": dict(two=True, layout=DIRECT, over=15.), "single_tank_valve, two floors": dict(two=True), DIRECT: dict(two=True, layout=DIRECT), FOUR: dict(two=True, layout=FOUR, wood=True)}.items():
+    PIPES |= {f"{name}, tank with probe": dict(kw, pipe="valve"), f"{name}, tank by volume": dict(kw, pipe="valve", tank="volume")}
+    if name != FOUR and "charged" not in name: PIPES[f"{name}, no tank"] = dict(kw, pipe="valve only")
+AXES = {"piping": PIPES, "emitter": {"floor": {}, "radiators": dict(emitter="radiators")}, "season": {"winter": {}, "summer": dict(season="summer")},
+        "schedule": {"no hot water": dict(dhw=False), **{f: dict(form=f, minimum=50., tank_loss=2., draws=False, holiday=f == "holiday") for f in FORMS}},
+        "mode": {"select and duty": {}, "status sensor": dict(status=True, duty=False), "none": dict(mode=False, duty=False)},
+        "house slots": {"own sensors": {}, "as the product suggests": dict(prefill=True), "one sensor on a shared return": dict(shared=True)}}
+
+
+
+def merge(c):
+    return {k: v for _, kw in c for k, v in kw.items()}
+
+
+def cell(job):
+    names, kw, seeds = job; kw = {**kw}; judged = collections.Counter(); asked = collections.Counter()
+    for s in seeds:
+        made = plant(s, **kw); want = kw["pipe"] in ("buffer", "valve")
+        if kw.get("shared") and want: continue                 # a tank between: the returns are two waters, so this is no right entry
+        e = evidence(made)
+        got = ThermalParameters.from_config(made[0]).topology_layout; assert got == next(k for k in (DIRECT, FOUR, "single_tank_valve", "no_valve") if names[0].startswith(k)), (names, got)
+        verdicts = sc.review(e); judged["n"] += 1; judged["false"] += any(v.state == Q for v in verdicts)
+        for v in verdicts:
+            judged[v.rule, v.state] += 1
+            if v.state == Q: asked[f"{v.rule}:{'+'.join(v.roles)}"] += 1
+    return names, judged, asked
+
+
+class Spy(dict):
+    def __init__(self, d, seen): super().__init__(d); self.seen = seen
+    def __getitem__(self, k): self.seen.add(k); return super().__getitem__(k)
+    def get(self, k, d=None): self.seen.add(k); return super().get(k, d)
+
+
+def right_and_wrong_entries() -> None:
+    """Every row of the design note: no right entry is questioned, and each kind of wrong one is found somewhere."""
+    asked_right, found = [], collections.Counter()
+    for name, kw in ROWS.items():
+        for seed in (0, 1):
+            made = plant(seed, **kw)
+            asked_right += [(name, seed, a) for a in asked(made)]
+            if seed == 0:
+                found.update(w for w, f in WRONG.items() if (x := f(made)) is not None and asked(x))
+    R.check(f"right entries are never questioned over {len(ROWS)} set-ups", not asked_right, str(asked_right[:4]))
+    # A radiator loop is that hot only in cold weather: some houses, not each.
+    warm = [m for s in range(10) if asked(floor_answered(m := plant(s, pipe="valve", emitter="radiators")))]
+    found.update(["radiators answered as floor"] * len(warm))
+    R.check("every kind of wrong entry is found", set(found) == set(WRONG), str(set(WRONG) - set(found)))
+    direct = asked(take("loop_return", "pump_return")(plant(0)))
+    R.check("a pump return in the loop slot is not questioned where it may be one water", not direct, str(direct))
+    for sensor in (True, False):
+        got = asked(take("loop_return", "pump_return")(plant(0, pipe="valve", tank_sensor=sensor)))
+        R.check(f"and is behind a valve and a probed tank, hot-water sensor {sensor}", "hot_water_answer:loop_return" in got, str(got))
+
+
+def crossed_axes(full: bool) -> None:
+    jobs = [(tuple(n for n, _ in c), merge(c), (0, 1) if full else (0,)) for c in itertools.product(*(a.items() for a in AXES.values()))]
+    if full:
+        with multiprocessing.Pool(4) as pool:
+            cells = list(pool.imap_unordered(cell, jobs, chunksize=16))
+    else:
+        # 37 divides no axis length, so the part taken holds every level of every axis.
+        cells = [cell(job) for job in jobs[::37]]
+        for i, axis in enumerate(AXES):
+            R.check(f"the part taken holds every {axis}", {c[0][i] for c in cells} == set(AXES[axis]))
+    total = sum((n for _, n, _ in cells), collections.Counter())
+    which = dict(sum((a for *_, a in cells), collections.Counter()))
+    R.check(f"crossed set-ups: 0 of {total['n']} right houses questioned", total["n"] > 0 and total["false"] == 0, str(which))
+
+
+def wrong_readings() -> None:
+    """Each fact read wrongly, as an earlier revision of the design did, must turn a right house red."""
+    weekend = [plant(s, pipe="valve", form="weekend", minimum=50.0, tank_loss=2.0, draws=False) for s in range(6)]
+    status = [plant(s, status=True, duty=False, season="summer") for s in range(6)]
+    volume = [plant(s, pipe="buffer", tank="volume", prefill=True) for s in range(4)]
+    beside = [plant(s, pipe="valve", two=True, layout=DIRECT, over=15.0) for s in range(6)]
+    real = sh._evidence
+
+    def told(**facts):
+        return lambda *a, **k: dataclasses.replace(real(*a, **k), **facts)
+
+    def questioned(houses):
+        return sum(bool(asked(m)) for m in houses)
+
+    for name, houses, target, wrong in (
+        ("every hour is held against the minimum", weekend, (sh, "_asked"), lambda *a: True),
+        ("a status word is taken for a mode", status, (sh, "_declared"), lambda state, options: None if state is None else state.state),
+        ("a tank by volume counts as between", volume, (process_plant, "waters_apart"), lambda c, p: process_plant.Apart(True, True)),
+        ("the slab beside the valve is one circuit", beside, (sh, "_evidence"), told(one_circuit=True)),
+    ):
+        R.check(f"as designed: {name.split(' is ')[0].split(' counts ')[0]}, no question", questioned(houses) == 0)
+        with mock.patch.object(*target, wrong):
+            R.check(f"mutant: {name}, right houses are questioned", questioned(houses) > 0)
+
+
+def limits() -> None:
+    """Both sides of each limit."""
+    n = 200
+    base = dict(c={"loop_return": np.full(n, 38.0), "indoor": np.full(n, 21.0)}, entity={"loop_return": "sensor.l", "indoor": "sensor.i"})
+
+    def state(rule, **facts):
+        e = sc.Evidence(**{**base, **facts})
+        return [(v.state, v.why) for v in sc.review(e) if v.rule == rule]
+
+    R.check("a right radiator loop at 38 °C over a 21 °C room raises nothing", state("loop_level", floor_loop=False) == [("unchecked", "no_floor_loop")])
+    R.check("a floor loop 17 K over its room is questioned", state("loop_level", floor_loop=True) == [("question", "")])
+    at = slab_seed.SLAB_SEED_MAX_ABOVE_ROOM_K
+    for over, want in ((at, "fits"), (at + 0.1, "question")):
+        R.check(f"loop {over:g} K over the room: {want}", state("loop_level", floor_loop=True, c={**base["c"], "loop_return": np.full(n, 21.0 + over)})[0][0] == want)
+    # Today's notice was raised in a known hot-water run on a direct floor.
+    run = np.zeros(n); run[-40:] = 1
+    hot = np.where(run == 1, 45.0, 28.0)
+    R.check("a pump return during a known hot-water run on a direct floor raises nothing",
+            state("loop_level", floor_loop=True, dhw=True, hot_water=run, c={**base["c"], "loop_return": hot})[0][0] == "fits")
+    for over, want in ((1.15, "fits"), (1.16, "question")):
+        got = state("power", entity={"power": "sensor.p"}, c={}, kw=np.full(n, 3.0 * over), max_kw=3.0, heater_unseen=False)
+        R.check(f"meter at {over} times the entered highest: {want}", got[0][0] == want, str(got))
+    for metered, want in ((None, "ask_heater"), (True, "heater_on_meter"), (False, "")):
+        got = state("power", c={}, kw=np.full(n, 9.0), max_kw=3.0, heater_unseen=True, heater_metered=metered)
+        R.check(f"a heater without a signal, answer {metered}: {want or 'judged'}", got == [("question" if metered is False else "unchecked", want)], str(got))
+    cold = dict(c={"hot_water": np.full(n, 30.0)}, entity={"hot_water": "sensor.t"}, dhw=True, hot_water_min_c=46.0)
+    for minimum, want in ((45.0, "fits"), (45.1, "question")):
+        R.check(f"tank at 30 °C, minimum {minimum}: {want}", state("tank_level", **{**cold, "hot_water_min_c": minimum}, tank_kept=np.ones(n, bool))[0][0] == want)
+    few = np.zeros(n, bool); few[-8:] = True
+    R.check("too few hours, entry unchanged", state("tank_level", **cold, tank_kept=few) == [("unchecked", "too_few_hours")])
+    R.check("too few hours since a thermostat change is said as such", state("tank_level", **cold, tank_kept=few, tank_new=True) == [("unchecked", "too_few_hours_since_change")])
+    moved = np.r_[np.full(n - 80, 60.0), np.full(80, 28.0)]
+    R.check("a sensor given a new job is judged on its newest 20 hours", state("loop_level", floor_loop=True, c={**base["c"], "loop_return": moved})[0][0] == "fits")
+    # The reader marks the count as new exactly when the entry changed inside the history.
+    made = plant(0, pipe="valve")
+    R.check("the entry's change inside the history is seen", evidence(made, START + timedelta(days=9)).tank_new and not evidence(made, START - timedelta(days=1)).tank_new and not evidence(made).tank_new)
+
+
+def learned(true_u: float, base_u: float, gains_kw: float, stove: bool, seed: int, days: int = 60) -> list[float]:
+    """The learner's own step on a house with other heat than the model's 0.3 kW: its factor at the end of each day."""
+    r = np.random.default_rng(seed)
+    capacity, dt, scale, room, seen, out = 10.0, 0.5, 1.0, 21.0, 21.0, []
+    for i in range(days * 48):
+        hour = i / 2 % 24
+        outdoor = -2 + 4 * np.sin((hour - 9) * np.pi / 12)
+        heat = max(0.0, true_u * (21 - outdoor) + 1.5 * (21 - room))
+        other = gains_kw + (2.0 if stove and 18 <= hour < 21 else 0.0)
+        after = room + dt * (heat + other - true_u * (room - outdoor)) / capacity
+        read = after + r.normal(0, 0.05)
+        delta = seen - outdoor
+        predicted = seen + dt * (heat + 0.3 - base_u * scale * delta) / capacity
+        step = learner_newton_step(scale, base_u, capacity, read - predicted, delta, dt, trust_region=fabric_learning.LEARNER_TRUST_REGION, alpha=fabric_learning.HOUSE_LOSS_ALPHA)
+        if step:
+            scale = float(np.clip(step[1], C.HOUSE_HEAT_LOSS_SCALE_MIN, C.HOUSE_HEAT_LOSS_SCALE_MAX))
+        room, seen = after, read
+        if i % 48 == 47:
+            out.append(scale)
+    return out
+
+
+def _building(scale, **facts):
+    e = sc.Evidence(c={}, entity={}, **{"loss_answered": True, "answers": "a", "loss_scale": scale, **facts})
+    return next(v for v in sc.review(e) if v.rule == "building")
+
+
+def building_and_other_heat() -> None:
+    """Finding 2 of the design's verdict: people, a stove, and noise at the learner's bound."""
+    low, high = C.HOUSE_HEAT_LOSS_SCALE_MIN, C.HOUSE_HEAT_LOSS_SCALE_MAX
+    for scale, want in ((low, "question"), (high, "question"), (low * 1.03, "unchecked"), (high * 0.97, "unchecked"), (low * 1.06, "fits"), (high * 0.94, "fits"), (1.0, "fits")):
+        got = _building(scale)
+        R.check(f"learned factor {scale:.3f}: {want}, and the figure is shown", got.state == want and got.value == scale, str(got))
+    R.check("a typed heat loss is not judged", _building(low, loss_answered=False).why == "heat_loss_typed")
+    R.check("an unsettled one is not judged", _building(None).why == "still_learning")
+    base = {era: presets.derive(presets.BuildingPreset(era=era, heated_area_m2=140))["house_heat_loss_coefficient"] for era in presets.ERAS}
+    right = [(era, area / 140, gains, stove) for era in (presets.ERA_PRE_1960, presets.ERA_1980_2005, presets.ERA_POST_2005) for area in (100, 160) for gains in (0.3, 0.7) for stove in (False, True)]
+    asked_ = [case for case in right for seed in (0, 1)
+              if _building(learned(base[case[0]] * case[1], base[case[0]] * case[1], case[2], case[3], seed)[-1]).state == sc.QUESTION]
+    R.check(f"right answers with other heat: 0 of {2 * len(right)} houses questioned", not asked_, str(asked_[:3]))
+    # The house the note calls right by its year, renovated, with a stove: it stands at the bound and noise lifts it off.
+    days = learned(base[presets.ERA_POST_2005], base[presets.ERA_PRE_1960], 0.7, True, 0, days=120)[60:]
+    states = [_building(scale) for scale in days]
+    R.check("the probe reaches the bound and leaves it", {v.state for v in states} >= {"question", "unchecked"}, str(collections.Counter(v.state for v in states)))
+    raised: set[str] = set(); turns = []
+    for v in states:
+        ask, clear = sc.speak(raised, [v]); now = (raised - clear) | {a.key for a in ask}
+        turns.append((len(now - raised), len(raised - now))); raised = now
+    R.check("noise at the bound raises the question once and never clears it", (sum(a for a, _ in turns), sum(b for _, b in turns)) == (1, 0), str(turns))
+    with mock.patch.object(sc, "HOUSE_LOSS_MAX_STEP", 0.0):
+        raised, turns = set(), 0
+        for scale in days:
+            ask, clear = sc.speak(raised, [_building(scale)]); turns += len(clear); raised = (raised - clear) | {a.key for a in ask}
+    R.check("null control: without the learner's own step it comes and goes", turns > 0, str(turns))
+
+
+def life_of_a_finding() -> None:
+    made = plant(0, pipe="valve", signals=())
+    say = lambda raised, m: sc.speak(raised, sc.review(evidence(m)))  # noqa: E731
+    ids = lambda ask: {v.key for v in ask}  # noqa: E731
+    twin = take("loop_return", "pump_return", True)(made)
+    up = ids(say((), twin)[0])
+    R.check("one sensor in two slots raises one question", len(up) == 1 and next(iter(up)).startswith("same_sensor"), str(up))
+    direct = ({k: v for k, v in twin[0].items() if k not in (C.CONF_MIXING_VALVE_MODE, C.CONF_BUFFER_TANK_VOLUME, KEY["buffer"])}, twin[1])
+    empty = ({k: v for k, v in twin[0].items() if k != KEY["loop_return"]}, twin[1])
+    for name, changed in (("no tank and no valve is answered", direct), ("the slot is emptied", empty)):
+        ask, clear = say(up, changed)
+        R.check(f"{name}: cleared", clear == up and not ids(ask) & up)
+    ask, clear = say(up, twin)
+    R.check("nothing changed: the same question stands", ids(ask) == up and not clear)
+    most = made[0][C.CONF_HEAT_PUMP_MAX_POWER]
+    half_ = ({**made[0], C.CONF_HEAT_PUMP_MAX_POWER: most / 2, C.CONF_HEATER_ON_POWER_METER: "no"}, made[1])
+    up = ids(say((), half_)[0])
+    R.check("the entered highest power at half is questioned", len(up) == 1 and next(iter(up)).startswith("power"), str(up))
+    R.check("the figure is corrected: cleared", say(up, ({**half_[0], C.CONF_HEAT_PUMP_MAX_POWER: most}, half_[1]))[1] == up)
+    R.check("a heater on the meter is reported: cleared", say(up, ({**half_[0], C.CONF_HEATER_ON_POWER_METER: "yes"}, half_[1]))[1] == up)
+    ask, clear = say(up, (half_[0], {**half_[1], "sensor.power": []}))
+    R.check("the meter is not recorded for a while: kept, not raised again", not ask and not clear)
+    R.check("an entry the rule does not read changes: same id", ids(say(up, ({**half_[0], C.CONF_DHW_WINDOWS: "06:00-08:00"}, half_[1]))[0]) == up)
+    cold = take("hot_water", "outdoor")(plant(0, pipe="valve", form="one daily"))
+    up = {v.key for v in sc.review(evidence(cold)) if v.rule == "tank_level" and v.state == Q}
+    new = {v.key for v in sc.review(evidence(({**cold[0], C.CONF_DHW_WINDOWS: "18:00-20:00"}, cold[1]))) if v.rule == "tank_level"}
+    R.check("the hot-water schedule is changed: another id", len(up) == 1 and not up & new)
+    lost = take("loop_return", "pump_supply")(next(m for s in range(20) if len(asked(take("loop_return", "pump_supply")(m := plant(s, pipe="valve")))) > 1))
+    questions = [v for v in sc.review(evidence(lost)) if v.state == Q]
+    heads = [v.roles[0] for v in say((), lost)[0]]
+    R.check("one repair per sensor, though several rules question it", len(questions) > len(heads) == len(set(heads)), f"{asked(lost)} {heads}")
+
+
+def tables_are_complete() -> None:
+    listed = set(sc.ROLES) | set(sc.NOT_JUDGED)
+    forms = {f.key for f in (*flow_mod._SETUP_FIELDS, *flow_mod._OPTION_FIELDS) if "'temperature'" in str(getattr(f.widget, "config", ""))}
+    wanted = forms | set(C.INPUT_PLAUSIBLE_RANGE_C)
+    R.check("every temperature slot has a rule or a reason", len(forms) > 10 and wanted <= listed, str(wanted - listed))
+    R.check("and never both", not set(sc.ROLES) & set(sc.NOT_JUDGED))
+    gaps = set()
+    for kw in (ROWS["valve, floor"], ROWS["direct, floor"], ROWS["no pump mode or duty"], ROWS["both heaters metered, both signalled"]):
+        e = evidence(plant(0, **kw))
+        for rule, (roles, entered) in sc.RULES.items():
+            seen, read, declared = set(), set(), set()
+
+            class Told:
+                def __init__(self, log):
+                    self.__dict__["log"] = log
+
+                def __getattr__(self, k):
+                    self.log.add(k)
+                    v = getattr(e, k)
+                    return Spy(v, seen) if k in ("c", "entity") else v
+
+            named = {r for v in rule(Told(read)) for r in v.roles}
+            entered(Told(declared))
+            # What is measured is no entry; tank_new only words a reason.
+            gaps |= {(rule.__name__, k) for k in read - declared - {"c", "entity", "kw", "hot_water", "cooling", "heater", "tank_kept", "tank_new", "loss_scale"}}
+            gaps |= {(rule.__name__, k) for k in seen - set(roles) - named}
+    R.check("each rule's id names every entry it reads", not gaps, str(sorted(gaps)))
+    pages = {row.key for row in flow_mod._OPTION_FIELDS}
+    every = [sc.Verdict(rule.__name__, (role,), Q) for rule in sc.RULES for role in (*sc.ROLES.values(), "power", "heat_loss")]
+    R.check("every setting a question is about has an options page", set(sc.settings_asked([*every, sc.Verdict("power", ("power",), sc.UNCHECKED, "ask_heater")])) <= pages, str(set(sc.settings_asked(every)) - pages))
+
+
+def _texts(language: str) -> dict:
+    return json.loads((COMPONENT / "translations" / f"{language}.json").read_text(encoding="utf-8"))
+
+
+def _reasons() -> set[str]:
+    """Every reason in the rules' source: the string after ``UNCHECKED``, the two chosen by an expression, and the table's."""
+    import re
+    source = (COMPONENT / "setup_check.py").read_text(encoding="utf-8")
+    said = set(re.findall(r'UNCHECKED, "(\w+)"', source)) | {"ask_heater", "heater_on_meter", "may_be_one_water", "too_few_hours_since_change"}
+    return said | set(sc.NOT_JUDGED.values())
+
+
+def texts_in_six_languages() -> None:
+    rules, reasons = {rule.__name__ for rule in sc.RULES}, _reasons()
+    english = _texts("en")
+    for language in LANGUAGES:
+        t = _texts(language)
+        R.check(f"{language}: a phrase for every rule and every reason, and no other",
+                set(t["selector"]["setup_check_rule"]["options"]) == rules and set(t["selector"]["setup_check_reason"]["options"]) == reasons,
+                str(reasons ^ set(t["selector"]["setup_check_reason"]["options"])))
+        issues = {k: v for k, v in t["issues"].items() if k.startswith("setup_check_")}
+        R.check(f"{language}: a repair for every rule", set(issues) == {f"setup_check_{rule}" for rule in rules})
+        marks = {k: {m for m in ("{sensors}", "{value}") if m in v["description"]} for k, v in issues.items()}
+        R.check(f"{language}: the repairs name what English names", marks == {k: {m for m in ("{sensors}", "{value}") if m in english["issues"][k]["description"]} for k in issues})
+        page = t["options"]["step"]["setup_check"]["description"]
+        R.check(f"{language}: the page has its three lists, the quick page its proposals",
+                all(f"{{{state}}}" in page for state in (sc.QUESTION, sc.FITS, sc.UNCHECKED)) and "{proposed}" in t["config"]["step"]["quick_setup"]["description"])
+        R.check(f"{language}: today's floor-return notice is gone", "floor_return_implausible" not in t["issues"])
+        if language != "en":
+            same = [k for k, v in t["selector"]["setup_check_reason"]["options"].items() if v == english["selector"]["setup_check_reason"]["options"][k]]
+            R.check(f"{language}: translated, not copied", not same, str(same))
+    told = english["issues"]["setup_check_building"]["description"]
+    R.check("the building question names a renovation, a stove and people beside the four answers", all(w in told for w in ("area", "era", "foundation", "structure", "renovated", "stove", "people")))
+
+
+# --- The first set-up ---------------------------------------------------------
+
+SENSORS = {C.CONF_LOWER_FLOOR_TEMP_ENTITY: "sensor.down", C.CONF_BUFFER_TANK_TEMP_ENTITY: "sensor.buffer", C.CONF_DHW_TEMP_ENTITY: "sensor.tank"}
+ANSWERS = {C.CONF_LOWER_FLOOR_TEMP_ENTITY: "two_zone", C.CONF_BUFFER_TANK_TEMP_ENTITY: "buffer_tank", C.CONF_DHW_TEMP_ENTITY: "dhw_tank"}
+
+
+def _flow(data):
+    flow = flow_mod.HeatPumpOptimizerConfigFlow()
+    flow.hass = FakeHass()
+    flow._data = dict(data)
+    return flow
+
+
+def _values(form) -> dict:
+    out = {}
+    for marker in form["data_schema"].schema:
+        default = marker.default() if callable(getattr(marker, "default", None)) else None
+        suggested = (getattr(marker, "description", None) or {}).get("suggested_value")
+        out[str(marker.schema)] = suggested if suggested is not None else default
+    return {k: v for k, v in out.items() if isinstance(v, (bool, str, int, float)) and v != ""}
+
+
+async def _questions(data):
+    flow = _flow(data)
+    first = await flow.async_step_quick_setup()
+    return flow, first, await flow.async_step_device_prefill({})
+
+
+async def _first_setup() -> None:
+    for n in range(4):
+        for keys in itertools.combinations(SENSORS, n):
+            chosen = {k: SENSORS[k] for k in keys}
+            flow, first, form = await _questions(chosen)
+            shown = _values(form)
+            on = {f for f in quick_setup.FIELD_QUESTIONS if shown.get(f)}
+            name = "+".join(ANSWERS[k] for k in keys) or "no sensor"
+            R.check(f"{name}: the device page comes first, then the questions", (first["step_id"], form["step_id"]) == ("device_prefill", "quick_setup"))
+            R.check(f"{name}: exactly its answers are switched on", on == {ANSWERS[k] for k in keys} | {"dhw_tank"}, str(on))
+            R.check(f"{name}: the page names the sensor", all(entity in form["description_placeholders"]["proposed"] for entity in chosen.values()))
+            R.check(f"{name}: nothing is written before the submit", flow._data == chosen, str(flow._data))
+            done = await flow.async_step_quick_setup(shown)
+            params = ThermalParameters.from_config(flow._data)
+            R.check(f"{name}: the untouched submit stores what was shown", done["step_id"] == "finish_setup"
+                    and (params.two_zone_enabled, params.buffer_tank_volume >= C.BUFFER_STORE_MIN_VOLUME, params.dhw_enabled) == ("two_zone" in on, "buffer_tank" in on, True))
+    _, _, form = await _questions({})
+    clean = _values(form)
+    R.check("null control: no sensor chosen, the shipped answers", {f: clean[f] for f in quick_setup.FIELD_QUESTIONS} == quick_setup.SHIPPED_ANSWERS and form["description_placeholders"] == {"proposed": "-"})
+    flow, _, _ = await _questions({})
+    post = {**clean, C.CONF_WOOD_TANK_TOP_ENTITY: "sensor.wood"}
+    again = await flow.async_step_quick_setup(post)
+    shown = _values(again)
+    R.check("a wood probe over two noes: the page returns once with both on", again["step_id"] == "quick_setup" and shown["wood_furnace"] and shown["wood_buffer_tank"] and flow._data == {})
+    R.check("the probe picked is still in the form", shown.get(C.CONF_WOOD_TANK_TOP_ENTITY) == "sensor.wood", str(shown))
+    last = await flow.async_step_quick_setup(post)
+    R.check("the same submit again is taken as it is", last["step_id"] == "finish_setup" and flow._data[C.CONF_WOOD_FURNACE_ENABLED] is False)
+    flow, _, _ = await _questions({})
+    yes = await flow.async_step_quick_setup({**post, "wood_furnace": True, "wood_buffer_tank": True})
+    R.check("a wood probe beside two yeses: no second page", yes["step_id"] == "finish_setup")
+    flow, _, _ = await _questions({C.CONF_DHW_TEMP_ENTITY: "sensor.t"})
+    off = await flow.async_step_quick_setup({**clean, "dhw_tank": False})
+    R.check("a proposal switched off is the user's word", off["step_id"] == "finish_setup" and flow._data[C.CONF_DHW_ENABLED] is False)
+    flow, _, _ = await _questions({C.CONF_DHW_TEMP_ENTITY: "sensor.t"})
+    again = await flow.async_step_quick_setup({**post, "dhw_tank": False})
+    R.check("and stays off when the page returns for another reason", again["step_id"] == "quick_setup" and _values(again)["dhw_tank"] is False)
+
+
+#: A pump whose register says water-temperature control (4109), and its name-plate capacity.
+SNAPSHOT_REGISTERS = {4109: 0, 518: 22, 519: 6}
+
+
+async def _device_first() -> None:
+    """Finding 1 of the design's verdict: the new order must lose no suggestion."""
+    snap = {str(k): (f"sensor.r{k}", str(v), float(v)) for k, v in SNAPSHOT_REGISTERS.items()}
+    water = modbus_prefill._WATER_TEMPERATURE_CONTROL
+    asked_of = lambda s, number: water if number == 4109 else None  # noqa: E731
+    with mock.patch.object(modbus_prefill, "_register", asked_of), \
+            mock.patch.object(flow_mod, "_device_source", lambda hass, device: (NS(roles={}), {})), \
+            mock.patch.object(flow_mod.prefill_offer, "qualifies", lambda resolution: True), \
+            mock.patch.object(flow_mod.modbus_prefill, "snapshot", lambda get, roles: snap):
+        for two in (True, False):
+            flow = _flow({})
+            await flow.async_step_quick_setup()
+            offered = set()
+            page = await flow.async_step_device_prefill({flow_mod._PREFILL_DEVICE: "dev"})
+            offered |= set(flow._device_prefill[0])
+            kept = _values(page)
+            questions = await flow.async_step_device_prefill(kept)
+            R.check(f"two zones {two}: the questions follow the device's suggestions", questions["step_id"] == "quick_setup")
+            after = await flow.async_step_quick_setup({**_values(questions), "two_zone": two})
+            late = after["step_id"] == "device_prefill"
+            if late:
+                offered |= set(flow._device_prefill[0])
+                stored = C.CONF_MIXING_VALVE_WRITE_TARGET_KIND in flow._data
+                R.check("the late suggestion is shown, not written", not stored)
+                after = await flow.async_step_device_prefill(_values(after))
+                R.check("and written once kept", flow._data.get(C.CONF_MIXING_VALVE_WRITE_TARGET_KIND) == flow_mod.mixing_valve.WRITE_TARGET_FLOW)
+            # Main's order: the answers first, then the device's suggestions over them.
+            old = set(flow_mod._suggestions(snap, quick_setup.derive({**_values(questions), "two_zone": two})))
+            R.check(f"two zones {two}: the same proposals as questions first", offered == old and bool(old), f"{offered} {old}")
+            R.check(f"two zones {two}: a second page only where an answer made one fit", late == two)
+            R.check(f"two zones {two}: the path ends at the menu", after["step_id"] == "finish_setup")
+        flow = _flow({})
+        await flow.async_step_quick_setup()
+        await flow.async_step_device_prefill({flow_mod._PREFILL_DEVICE: "dev"})
+        questions = await flow.async_step_device_prefill({})
+        await flow.async_step_quick_setup({**_values(questions), "two_zone": False})
+        R.check("a suggestion the user dropped is not offered again", flow._device_prefill is None)
+        flow = _flow({})
+        await flow.async_step_device_prefill({flow_mod._PREFILL_DEVICE: "dev"})
+        R.check("off the quick path the device page still leads to the menu", (await flow.async_step_device_prefill({}))["step_id"] == "finish_setup")
+    # The other direction (D17-s2-02): windows kept on the device page, then the questions.
+    flow, _, form = await _questions({C.CONF_DHW_WINDOWS: "06:00-08:00"})
+    R.check("windows kept from the device propose the hot-water answer", _values(form)["dhw_tank"] is True and "06:00-08:00" in form["description_placeholders"]["proposed"])
+    await flow.async_step_quick_setup(_values(form))
+    R.check("and the untouched submit plans hot water", ThermalParameters.from_config(flow._data).dhw_enabled)
+
+
+# --- The options page, the repairs and the reader --------------------------------
+
+def _entry(config, **kw):
+    return FakeEntry(data=dict(config), options={}, **kw)
+
+
+async def _options_page() -> None:
+    made = take("loop_return", "pump_return")(plant(0, pipe="valve"))
+    e = evidence(made)
+    entry = _entry({**made[0], C.CONF_VALVE_OUTLET_TEMP_ENTITY: "sensor.outlet"})
+    flow = flow_mod.HeatPumpOptimizerOptionsFlow(entry)
+    flow.hass = FakeHass()
+
+    async def told(hass, asked_entry):
+        return e
+    words = {f"component.{C.DOMAIN}.selector.{block}.options.{k}": v for block in ("setup_check_rule", "setup_check_reason") for k, v in _texts("sv")["selector"][block]["options"].items()}
+
+    async def load(hass, kind):
+        return words if kind == "selector" else {}
+    with mock.patch.object(sh, "async_evidence", told), mock.patch.object(flow_mod.settings_index, "load_translations", load):
+        page = await flow.async_step_setup_check()
+    shown = page["description_placeholders"]
+    R.check("the page is a menu with the page of the questioned sensor and the way back", page["type"] == "menu" and {"entities", "menu_overview_setup"} <= set(page["menu_options"]), str(page["menu_options"]))
+    R.check("the question is in the user's words and names the sensor", "Reaktion när varmvatten startar (sensor.pump_return_2)" in shown["question"], shown["question"])
+    R.check("a slot no rule reads is shown with its reason", "sensor.outlet: en blandning" in shown["unchecked"], shown["unchecked"][-200:])
+    R.check("the page writes nothing", entry.data == {**made[0], C.CONF_VALVE_OUTLET_TEMP_ENTITY: "sensor.outlet"} and entry.options == {})
+    steps = {row.step for row in flow_mod._OPTION_FIELDS} | {node.step for node in flow_mod._MENU_NODES}
+    R.check("every page it can lead to is a step", all(hasattr(flow_mod.HeatPumpOptimizerOptionsFlow, f"async_step_{step}") for step in steps if step in page["menu_options"]))
+
+
+def the_heater_answer() -> None:
+    row = next(r for r in flow_mod._OPTION_FIELDS if r.key == C.CONF_HEATER_ON_POWER_METER)
+    schema = flow_mod._page_schema(row.step, {}, FakeHass()) if flow_mod._page_schema.__code__.co_argcount == 3 else flow_mod._page_schema(row.step, {})
+    marker = next(m for m in _flat(schema) if str(m.schema) == row.key)
+    R.check("the heater question has nothing chosen and no default", not callable(getattr(marker, "default", None)) and not getattr(marker, "description", None))
+    e = evidence(plant(0, pipe="valve", signals=()))
+    R.check("unanswered, the reader says so", e.heater_metered is None and e.heater_unseen)
+    for said, want in (("yes", True), ("no", False)):
+        R.check(f"answered {said}", evidence(plant(0, pipe="valve", signals=(), answer=said)).heater_metered is want)
+
+
+def _flat(schema):
+    for marker, widget in (schema.schema if hasattr(schema, "schema") else schema).items():
+        inner = getattr(widget, "schema", None)
+        if inner is not None and hasattr(inner, "schema"):
+            yield from _flat(inner)
+        else:
+            yield marker
+
+
+async def _repairs() -> None:
+    raised, issues_seen = {}, {}
+    wrong = take("loop_return", "pump_return")(plant(0, pipe="valve"))
+    now = {"made": wrong}
+
+    async def told(hass, entry):
+        return evidence(now["made"])
+
+    def set_issue(hass, issue_id, raise_it, **kw):
+        issues_seen[(C.DOMAIN, issue_id)] = raised[issue_id] = kw
+
+    def clear_issue(hass, issue_id, entry_id=None):
+        issues_seen.pop((C.DOMAIN, issue_id), None)
+
+    entry = _entry({}, entry_id="abc")
+    with mock.patch.object(sh, "async_evidence", told), mock.patch.object(sh.issues, "set_issue", set_issue), \
+            mock.patch.object(sh.issues, "clear_issue", clear_issue), mock.patch.object(sh.ir, "async_get", lambda hass: NS(issues=issues_seen), create=True):
+        issues_seen[(C.DOMAIN, "setup_check_power_x_other")] = {}
+        await sh.async_repairs(FakeHass(), entry)
+        first = dict(raised)
+        R.check("a wrong entry raises a persistent repair of its rule's text", first and all(kw["persistent"] and kw["translation_key"] in _texts("en")["issues"] for kw in first.values()), str(first))
+        R.check("which names its sensor", any("sensor.pump_return_2" in kw["placeholders"]["sensors"] for kw in first.values()))
+        now["made"] = plant(0, pipe="valve")
+        await sh.async_repairs(FakeHass(), entry)
+        R.check("the right entry clears it, and another entry's repair stays", set(issues_seen) == {(C.DOMAIN, "setup_check_power_x_other")}, str(issues_seen))
+
+
+class _Hass(FakeHass):
+    async def async_add_executor_job(self, f, *a):
+        return f(*a)
+
+
+async def _reader() -> None:
+    """One day at a time, on the grid alone; units and words as the product reads them; no recorder is no error."""
+    spans = []
+
+    async def history(hass, start, end, ids):
+        spans.append(end - start)
+        stamps = [start + timedelta(minutes=5 * i) for i in range(int((end - start) / timedelta(minutes=5)))]
+        row = lambda e, v, a: [NS(state=v, entity_id=e, attributes=a, last_updated=s) for s in stamps]  # noqa: E731
+        return {"sensor.power": row("sensor.power", "2000", {"unit_of_measurement": "W", "device_class": "power"}),
+                "sensor.in": row("sensor.in", "68", {"unit_of_measurement": "°F"}), "sensor.duty": row("sensor.duty", "purring", {})}, 1
+
+    config = {C.CONF_POWER_ENTITY: "sensor.power", C.CONF_INDOOR_TEMP_ENTITY: "sensor.in", C.CONF_OUTDOOR_TEMP_ENTITY: "sensor.gone",
+              C.CONF_HEAT_PUMP_DUTY_ENTITY: "sensor.duty", C.CONF_DHW_ENABLED: True}
+    hass = _Hass()
+    entry = _entry(config, entry_id="abc")
+    registry = NS(async_get=lambda hass: NS(async_get_entity_id=lambda *a: None))
+    with mock.patch.object(sh, "async_history", history), mock.patch.object(sh, "er", registry):
+        hass.config.components = {"recorder"}
+        e = await sh.async_evidence(hass, entry)
+        R.check("ten reads of a day each", spans == [timedelta(days=1)] * 10, str(spans))
+        R.check("watts read as kilowatts", len(e.kw) == 960 and np.allclose(e.kw, 2.0))
+        R.check("Fahrenheit read as Celsius", np.allclose(e.c["indoor"], 20.0))
+        R.check("an entity with no history reads nothing", np.isnan(e.c["outdoor"]).all())
+        R.check("a duty word nobody knows is not a duty", np.isnan(e.hot_water).all())
+
+        async def broken(*a):
+            raise RuntimeError("database is locked")
+        with mock.patch.object(sh, "async_history", broken):
+            e = await sh.async_evidence(hass, entry)
+        R.check("an unreadable recorder gives no question", not any(v.state == Q for v in sc.review(e)))
+        hass.config.components = set()
+        spans.clear()
+        e = await sh.async_evidence(hass, entry)
+        R.check("no recorder: nothing is read and nothing questioned", not spans and all(v.state != Q for v in sc.review(e)))
+
+
+def shared_tank() -> None:
+    """Finding 3: a combi house with one probe in both tank slots is a right entry, by the field this base stores."""
+    config = {C.CONF_DHW_ENABLED: True, C.CONF_DHW_COMBI_TANK_ENABLED: True, C.CONF_BUFFER_TANK_VOLUME: 500.0,
+              C.CONF_BUFFER_TANK_TEMP_ENTITY: "sensor.tank", C.CONF_DHW_TEMP_ENTITY: "sensor.tank", C.CONF_MIXING_VALVE_MODE: "manual"}
+    states = {"sensor.tank": [FakeState("52", unit="°C")] * 960}
+    for combi in (True, False):
+        made = {**config, C.CONF_DHW_COMBI_TANK_ENABLED: combi}
+        params = ThermalParameters.from_config(made)
+        e = sh._evidence(made, params, states, [START + timedelta(minutes=15 * i) for i in range(960)], {})
+        got = [v.state for v in sc.review(e) if v.rule == "same_sensor" and v.roles == ("buffer", "hot_water")]
+        R.check(f"one probe in both tank slots, one shared tank {combi}: {'nothing' if combi else 'a question'}",
+                params.combi_tank_active is combi and got == ([sc.UNCHECKED] if combi else [Q]), str(got))
+
+
+def waters_apart() -> None:
+    """The design's table, and the pre-fill that reads it."""
+    probe, volume, valve = {C.CONF_BUFFER_TANK_TEMP_ENTITY: "sensor.b"}, {C.CONF_BUFFER_TANK_VOLUME: 200.0}, {C.CONF_MIXING_VALVE_MODE: "manual"}
+    beside = {**valve, C.CONF_TWO_ZONE_MODE: "on", C.CONF_TOPOLOGY_LAYOUT: C.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB}
+    for name, config, want in (("nothing between", {}, (False, False)), ("a probed tank", probe, (True, True)), ("a tank by volume", volume, (False, False)),
+                               ("a valve", valve, (True, False)), ("a slab beside the valve", beside, (False, False)), ("a valve and a probed tank", {**valve, **probe}, (True, True))):
+        got = tuple(process_plant.waters_apart(config, ThermalParameters.from_config(config)))
+        R.check(f"{name}: supply and return apart {want}", got == want, str(got))
+
+
+def main() -> int:
+    full = "--full" in sys.argv
+    sections = [right_and_wrong_entries, lambda: crossed_axes(full), wrong_readings, limits, building_and_other_heat, life_of_a_finding,
+                tables_are_complete, texts_in_six_languages, lambda: asyncio.run(_first_setup()), lambda: asyncio.run(_device_first()),
+                lambda: asyncio.run(_options_page()), the_heater_answer, lambda: asyncio.run(_repairs()), lambda: asyncio.run(_reader()), shared_tank, waters_apart]
+    for section in sections:
+        try:
+            section()
+        except Exception as exc:  # noqa: BLE001 - a section that raises is red, the rest still run
+            import traceback
+            where = traceback.extract_tb(exc.__traceback__)[-1]
+            R.check(f"a section runs to its end ({exc.__traceback__.tb_next.tb_frame.f_code.co_name})", False, f"{type(exc).__name__}: {exc} at {where.name}:{where.lineno}")
+    return R.close("SETUP CHECK CHECKS")
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
