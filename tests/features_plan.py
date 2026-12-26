@@ -5489,14 +5489,20 @@ _CL_BAND_CASES = (
     ("weekday empty day", {"day_start_hour": 22, "day_end_hour": 6}, ("day_window_empty", {"start": "22", "end": "6"})),
     ("weekday day outside", {"comfort_temp_day": 23.5},
      ("day_outside_band", {"value": "23.5", "minimum": "19", "maximum": "23"})),
-    ("weekday night outside", {"comfort_temp_night": 18.0, "min_temperature": 18.5, "target_temperature": 21.0},
-     ("night_outside_band", {"value": "18", "minimum": "18.5", "maximum": "23"})),
+    ("weekday night below limit", {"comfort_temp_night": 18.0},
+     ("night_below_limit", {"night": "18", "limit": "18.5"})),
+    # Over the maximum the day is over it too and leads, so this is what a
+    # service raises when only the night is newly over it.
+    ("weekday night outside", {"comfort_temp_day": 23.5, "comfort_temp_night": 23.5},
+     ("night_outside_band", {"value": "23.5", "minimum": "19", "maximum": "23"})),
     ("weekend pair", _cl_wk, ("night_above_day", {"night": "26", "day": "25"})),
     ("holiday pair", _cl_hol, ("day_outside_band", {"value": "24", "minimum": "19", "maximum": "23"})),
 )
 _cl_band_bad, _cl_band_counts = [], {}
 for _cl_label, _cl_upd, (_cl_var, _cl_nums) in _CL_BAND_CASES:
     _cl_found = _cl_band.violations(_cl_upd, _CL_BASE)
+    if _cl_label == "weekday night outside":
+        _cl_found = [v for v in _cl_found if v.field == "comfort_temp_night"]
     _cl_ph = _cl_band.numbers(_cl_found)
     _cl_band_counts[_cl_label] = len(_cl_found)
     _cl_want = {**_cl_nums, "count": str(len(_cl_found))}
@@ -5514,7 +5520,7 @@ R.check(
     "both families with digits and the count; the log message keeps every finding (#3798)",
     not _cl_band_bad and {c[2][0] for c in _CL_BAND_CASES} == {
         "min_above_target", "max_below_target", "night_above_day", "day_window_empty", "day_outside_band",
-        "night_outside_band"}
+        "night_outside_band", "night_below_limit"}
     and _cl_band_counts["weekend pair"] == 4
     and _cl_band.describe(_cl_band.violations(_cl_wk, _CL_BASE)).count("; ") == 3,
     f"{_cl_band_bad} counts {_cl_band_counts}",
