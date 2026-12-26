@@ -8,9 +8,9 @@ tree=c8f02a8ce651b2300242019a055c764da1f8bd83
 setup rc=0 (173 s, logs/000.log)
 arch_times_new rc=0 (988 s, logs/001.log)
 arch_vectors_old rc=0 (1422 s, logs/002.log)
-arch_vectors_new: NOT RUN to its end yet: running for 15 min, last line: no output yet
-cmp: NOT RUN
-arch_times_old: NOT RUN
+arch_vectors_new rc=0 (966 s, logs/003.log)
+cmp rc=0 (0 s, logs/004.log)
+arch_times_old: NOT RUN to its end yet: running for 3 min, last line: ok   a rise of public_unused alone is refused and priced nothing, and its fall pays nothing
 arch_score_head: NOT RUN
 
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
