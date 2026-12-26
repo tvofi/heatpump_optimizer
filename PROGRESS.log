@@ -35,3 +35,4 @@
 1798262885 CKPT second round of loop removals under way; equality of published data being checked snapshot 62086dc6d627
 1798262890 HB waits for done-count2
 1798262998 HB waits for done-count2
+1798263002 HB waits for t3.jsonl.done
