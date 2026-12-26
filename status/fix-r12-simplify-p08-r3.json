@@ -1,0 +1,7 @@
+{
+  "job_id": "fix-r12-simplify-p08-r3",
+  "state": "claimed",
+  "worker": "local-orch",
+  "updated_at": "2026-12-26T15:18:18Z",
+  "note": "pulled locally onto Mac for critical path #1"
+}
