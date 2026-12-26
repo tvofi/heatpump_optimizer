@@ -1,7 +1,8 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "a341d4e6f2ddb774bbb798da085e69b0",
-  "updated_at": "2026-12-26T17:10:12Z",
-  "note": "dispatched to cloud-1"
+  "pushed_refs": [],
+  "updated_at": "2026-12-26T17:15:58Z",
+  "note": "revise ref=a8e3ac01b817762d0d842544fc66e9bd0508021 (harness: read proof, grid_fee confound, 2h shard cap)"
 }
