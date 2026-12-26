@@ -46,7 +46,6 @@ import importlib
 import logging
 import math
 import time as _time_mod
-from copy import copy
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timedelta
 from functools import partial
@@ -1897,15 +1896,15 @@ _COMBI_EXCHANGE_ROUNDS = 4
 _COMBI_COMMIT_SLACK_K = 0.05
 
 
-def _cycle_flux(opt: HeatPumpOptimizer, h: _Horizon, space: np.ndarray, draw_rates: np.ndarray, p_max: float) -> np.ndarray | None:
-    """The space side's net flux into a combi store while hot water runs at a block's full power in every step and ``space`` takes
-    what that leaves the pump: how soon a disinfection cycle can be hot. ``None`` where none is due over the everyday limit."""
-    model, store, limits = opt.model, opt.model.params.dhw_store, opt._limits
-    if limits is None or _cycle_need(opt) is None:
+def _cycle_flux(opt: HeatPumpOptimizer, h: _Horizon, limits: PlanLimits, p_max: float) -> np.ndarray | None:
+    """The space side's net flux into a combi store at the pump's most, hot water at a block's full power in every step and heating on
+    the rest: how soon a disinfection cycle can be hot. ``None`` off such a store: no room draws on a hot-water tank of its own."""
+    model, store = opt.model, opt.model.params.dhw_store
+    if not (store.limited and model.params.legionella_cycle_active):
         return None
-    may = ~limits.hot_shut
+    may, draw_rates = ~limits.hot_shut, model.dhw_draw_rates(np.mod(h.step_hours, 24.0))
     dhw = may * run_levels(p_max, model.params.min_electrical_power, opt.config.clamp_planned_levels, h.power_caps_extra, h.off_steps)[0]
-    left = limits.beside(space, dhw)
+    left = may * limits.beside(limits.top_kw, dhw)
     tank = model.simulate_trajectory_with_dhw(
         initial_state=h.initial_state, space_power_schedule=left, dhw_power_schedule=dhw, dt_hours=h.dt, step_hours=h.step_hours,
         weather=replace(WeatherSeries.from_horizon(h), store_need_c=np.where(may, store.rating_max_temp, 0.0)),
@@ -1964,9 +1963,6 @@ def _combi_flux_exchange(
         """A plan's priced shortfall beside the space plan, the plan and the state its build left."""
         return _walked_breach(opt, h, draw_rates, beside(schedule), schedule, opt._dhw_requirement), schedule, _arm_state(opt)
 
-    if (limits := planner.limits) is not None:
-        planner = copy(planner)
-        planner.limits = replace(limits, cycle_exo_kw=_cycle_flux(opt, h, space_power, draw_rates, p_max))
     levels = DhwPlanner(opt.model, opt.config, opt._pv_surplus, opt._price_known, limits=planner.limits)
     space_net: Any = None
     best = walked(dhw_power)
@@ -5855,7 +5851,8 @@ class HeatPumpOptimizer:
         # hot water must be available; outside it there is no requirement, so
         # the only reason to run the pump is to be ready for the *next* window
         # — and the energy-cost term then decides *when* that happens.
-        limits = self._limits = planner.limits = PlanLimits.of(h, self.model.params, self.config.clamp_planned_levels)
+        limits = PlanLimits.of(h, self.model.params, self.config.clamp_planned_levels)
+        limits = self._limits = planner.limits = replace(limits, cycle_exo_kw=_cycle_flux(self, h, limits, p_max))
         entry_wood = planner._dhw_coil_wood_forecast(h)
         dhw_plan, self._dhw_requirement = _dhw_build(planner, h, p_max, wood_temps=entry_wood)
 

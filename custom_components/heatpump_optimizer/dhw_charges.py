@@ -172,8 +172,8 @@ class PlanLimits:
     heat_on: np.ndarray
     #: The most the pump draws, kW.
     top_kw: np.ndarray
-    #: A combi store's net flux from heating while hot water runs at its full power: how fast a disinfection cycle comes up.
-    #: ``None`` reads the flux of the plan in hand.
+    #: A combi store's net flux from heating with the pump at its most: how fast a disinfection cycle comes up.
+    #: One for the whole solve, so no plan places the cycle where the store cannot be hot yet.
     cycle_exo_kw: np.ndarray | None = None
 
     @classmethod

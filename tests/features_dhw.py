@@ -735,12 +735,14 @@ def _lim_cold(limit, **house):
 
 
 _lim_small = {limit: _lim_cold(limit, emitter_design_delta_t=45.0) for limit in (40.0, 45.0, 50.0)}
+with _lim_mock.patch.object(ThermalParameters, "combi_store_limited", False):
+    _lim_free = {limit: _lim_cold(limit, emitter_design_delta_t=45.0)[0] for limit in _lim_small}
 _lim_floor = _lim_cold(45.0)
 R.check(
-    "small radiators that need 47.8 C water keep the rooms as warm under a hot-water limit of 40, 45 or 50 C as without one "
-    "(0.94, 0.52 and 0.21 kelvin-hours a day under the minimum, each within 0.1, where a strict limit of 40 gives 1.20), and the store goes no higher than they need or the limit",
-    all(short < free + 0.1 and top <= max(limit, need) + 0.05 and need > 45.0
-        for (limit, (short, top, need)), free in zip(_lim_small.items(), (0.94, 0.52, 0.21))), repr(_lim_small),
+    "small radiators that need 47.8 C water keep the rooms as warm under a hot-water limit of 40, 45 or 50 C as without one, "
+    "to 0.1 kelvin-hours a day under the minimum of the same day solved without it and of 0.64, 0.69 and 0.75, and the store goes no higher than they need or the limit",
+    all(short < min(_lim_free[limit], bound) + 0.1 and top <= max(limit, need) + 0.05 and need > 45.0
+        for (limit, (short, top, need)), bound in zip(_lim_small.items(), (0.64, 0.69, 0.75))), repr((_lim_small, _lim_free)),
 )
 R.check(
     "emitters that need cooler water than the limit leave the store at the limit through the cheap night",
@@ -901,6 +903,24 @@ _lim_sums = {"flat price": _lim_sum(np.ones(96)), "both pinned on": _lim_sum(np.
              "a due cycle": (round(max(float((np.asarray(f[3].power_schedule) + np.asarray(f[3].dhw_power_schedule)).max()) for f in (_lim_gapped, _lim_none)), 3), 1.0)}
 R.check("no step of a combi store's plan asks a 6 kW pump for more than 6 kW, heating and hot water together: at one price, pinned on for both, with a least draw, and through a disinfection cycle",
         all(top <= 6.001 and hot > 0.0 for top, hot in _lim_sums.values()), repr(_lim_sums))
+
+
+def _lim_most(litres, outdoor, prices, ceiling):
+    """The most a plan of #4938's two houses asks of a 5 kW pump in one step, heating and hot water together, kW."""
+    params = ThermalParameters.from_config({
+        "mixing_valve_mode": "manual", "dhw_enabled": True, "dhw_combi_tank_enabled": True, "buffer_tank_volume": litres, "buffer_max_temperature": 70.0,
+        "house_heat_loss_coefficient": 0.2, "heat_pump_max_outlet_temp": 55.0})
+    r = HeatPumpOptimizer(ThermalModel(params), OptimizationConfig(horizon_hours=24, time_step_minutes=15, target_temp=21.0, min_temp=20.7, max_temp=ceiling)).optimize(
+        inputs=SolveInputs(state=ThermalState(room_temperature=21.0, slab_temperature=24.0, buffer_tank_temperature=50.0, dhw_temperature=50.0, outdoor_temperature=0.0),
+                           forecast=ForecastSeries(prices=prices, outdoor_temps=np.full(96, outdoor), wind_speeds=np.zeros(96), precipitation=np.zeros(96), solar_radiation=np.zeros(96)),
+                           start_time=datetime(2026, 1, 15)))
+    return params.max_electrical_power, round(float(np.max(np.asarray(r.power_schedule) + np.asarray(r.dhw_power_schedule))), 3)
+
+
+_lim_half = _lim_day / 4 % 12
+_lim_mosts = [_lim_most(300.0, 0.0, np.where(_lim_day < 16, 0.1, 6.0), 21.5), _lim_most(500.0, 5.0, np.where((_lim_half > 2) & (_lim_half < 5), 0.4, 1.4), 21.2)]
+R.check("nor a 5 kW pump for more than 5 kW over 300 l with one cheap night or 500 l with two cheap periods a day, where v11.2.0 asked for 7.27 and 8.41 kW (#4938)",
+        all(top == 5.0 and most <= top + 1e-3 for top, most in _lim_mosts), repr(_lim_mosts))
 R.check(
     "where every third step is Off no stretch holds a cycle: none is planned, none is claimed, and nothing goes over the user's limit; the timer still runs, so it stays due",
     _lim_none[3].predictive_info["dhw_legionella_due"] is False and _lim_none[4].size == 0 and _lim_none[0].max() < 55.1, f"top {_lim_none[0].max():.2f}, asked at {_lim_none[4].tolist()}")
@@ -995,8 +1015,6 @@ def _lim_asked(limits=None, since=24.0, outdoor=5.0, start=30.0, **house):
     opt, got = HeatPumpOptimizer(model, OptimizationConfig(min_temp=19.5, max_temp=23.0, target_temp=21.0)), []
 
     def stop(o, h, limits, draws, *_plan):
-        if since > 100.0:  # the exchange places a cycle beside the heating's own draw; the entry plan knows none
-            _lim_om._combi_flux_exchange(o, h, _lim_pl.DhwPlanner(o.model, o.config, limits=o._limits), np.zeros(96), np.zeros(96), draws, 6.0)
         got.extend([o, h, limits, draws, o._dhw_requirement])
         raise _LimStop
     with _lim_mock.patch.object(_lim_om, "_within_limits", stop):

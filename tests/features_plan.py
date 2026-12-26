@@ -3413,11 +3413,13 @@ for _sa_name, _sa_p, _sa_kw in _SA_ROWS:
     )
 # On the combi store's row the all-off arm scores lower than every descended arm, and its walk falls short of
 # its hot-water requirement. Priced beside the score (R11-D0-COMBI-DHW-BREACH-PRICE), that shortfall ranks a
-# descended arm first, so every row draws (D0-s3-02, D12). Null: unpriced, the all-off lower bound ships there,
+# descended arm first, so every row draws (D0-s3-02, D12). Null: unpriced, in the ranking and in the descents, the all-off lower bound ships there,
 # with the flux exchange cut at four rounds; settled, the all-off arm buys its hot water and is no longer cheap.
 _sa_off_rows = sorted(name for name, (*_, s1, s0) in _sa_plants.items() if not np.any(s1.space))
 _sa_cb = _sa_plants["combi hot-water store"]
+_sa_exo = _sa_om._at_exo
 with _sa_mk.patch.object(_sa_om, "hot_water_breach_cost", lambda *_a: 0.0), \
+        _sa_mk.patch.object(_sa_om, "_at_exo", lambda exo, _price, *rest: _sa_exo(exo, None, *rest)), \
         _sa_mk.patch.object(_sa_om, "_COMBI_EXCHANGE_ROUNDS", 4):
     _sa_cb_unpriced = _sa_solve(_sa_cb[3], _sa_cb[0])
 R.check(
@@ -7260,25 +7262,50 @@ def _bp_solve(plant, priced=True, serve=True):
     return calls, [short for walk, short in calls if np.array_equal(walk, tank)], res
 
 
-# #4183's combi house: the fixed valve target's solve falls 14.988 K under its requirement, the smart-write
-# hold candidate's 18.874 K where the space solve does not price the miss, and on electricity alone the hold candidate ranked lower and shipped. Priced,
-# the published plan is the one least under it. The fixture must separate the two (a precondition it
-# asserts); null: the price zeroed ships the hold candidate again.
 _bp_combi = {"dhw_combi_tank_enabled": True, "combi_dhw_effectiveness": 0.85, "combi_potable_volume_l": 40.0,
              "buffer_tank_volume": 504.0, "mixing_valve_mode": "smart_write", "valve_write_configured": True}
-_bp_c1, _bp_s1, _bp_cr1 = _bp_solve(_bp_combi, serve=False)
-_bp_c0, _bp_s0, _ = _bp_solve(_bp_combi, priced=False, serve=False)
+_bp_cr1 = _bp_solve(_bp_combi, serve=False)[2]
 _bp_sv = _bp_solve(_bp_combi)[2]
 R.check("the same house is served in full once the space solve prices the miss", _bp_sv.dhw_breach_cost == 0.0, repr(_bp_sv.dhw_breach_cost))
-_bp_least = min((short for _, short in _bp_c1), default=None)
+
+
+def _bp_hold(serve=True, better=None, combi=True):
+    """#4183's question on two floors over a 750 l combi store, or that buffer and a tank of its own for hot water, at -10 C with two price peaks: the plan at the fixed valve target and
+    the one that holds the store for the peak, each ``(objective, its hot-water miss as priced)``, and whether the hold plan ships.
+    ``serve=False`` leaves the miss out of the space solves' own price, ``better`` takes the place of the ranking of those two."""
+    opt = _dsp_om.HeatPumpOptimizer(_dsp_om.ThermalModel(_dsp_om.ThermalParameters(
+        two_zone_enabled=True, buffer_tank_volume=750.0, mixing_valve_mode="smart_write", valve_write_configured=True, buffer_max_temp=70.0,
+        cop_flow_carnot=True, max_electrical_power=6.0, dhw_enabled=True, dhw_tank_volume=200.0, dhw_combi_tank_enabled=combi, combi_dhw_effectiveness=0.85)),
+        _dsp_om.OptimizationConfig(horizon_hours=24, time_step_minutes=15, target_temp=21.0, min_temp=17.0, max_temp=23.0))
+    hours, sides, real, at_exo = np.arange(96) / 4, [], _dsp_om._better_objective, _dsp_om._at_exo
+
+    def ranked(left, right):
+        if isinstance(right, _dsp_om.OptimizationResult):
+            sides.extend((r.objective_value, r.dhw_breach_cost) for r in (left, right))
+            return (better or real)(left, right)
+        return real(left, right)
+    prices = np.select([hours < 5, (hours >= 7) & (hours < 10), (hours >= 16) & (hours < 20)], [0.9, 4.8, 7.4], 1.8)
+    state = _dsp_om.ThermalState(room_temperature=21.0, slab_temperature=24.0, upper_floor_temperature=21.0, lower_floor_temperature=21.0,
+                                 buffer_tank_temperature=35.0, dhw_temperature=45.0, outdoor_temperature=-10.0)
+    with _sa_mk.patch.object(_dsp_om, "_better_objective", ranked), \
+            _sa_mk.patch.object(_dsp_om, "_at_exo", at_exo if serve else lambda exo, _price, *rest: at_exo(exo, None, *rest)):
+        plan = opt.optimize(inputs=solve_inputs(initial_state=state, prices=prices, outdoor_temps=np.full(96, -10.0), start_time=datetime(2026, 1, 15)))
+    return sides, bool(plan.valve_target_schedule)
+
+
+_bp_wins, _bp_missing = _bp_hold(), _bp_hold(serve=False)
+_bp_cheap = _bp_hold(serve=False, better=lambda left, right: right if right.objective_value < left.objective_value - 1e-9 else left)
 R.check(
-    "combi store at 0 C: the published plan is the candidate that misses least of its hot-water requirement, as it is priced "
-    "(null: unpriced, the hold candidate that misses more ships)",
-    len(_bp_c1) >= 2 and max(s for _, s in _bp_c1) > 1.01 * _bp_least
-    and len(_bp_s1) == 1 and _bp_s1[0] <= 1.001 * _bp_least
-    and len(_bp_s0) == 1 and _bp_s0[0] > 1.01 * _bp_least,
-    f"calls {[round(s, 3) for _, s in _bp_c1]} published {_bp_s1} unpriced {_bp_s0}",
-)
+    "a valve the plan may write holds a combi store for the peak where that is cheaper, no hot water missed either way",
+    _bp_wins[1] and len(_bp_wins[0]) == 2 and _bp_wins[0][1][0] < 0.95 * _bp_wins[0][0][0] and [miss for _, miss in _bp_wins[0]] == [0.0, 0.0], repr(_bp_wins))
+_bp_own = _bp_hold(combi=False)
+R.check(
+    "and the buffer of a house with a hot-water tank of its own, for the same hot water",
+    _bp_own[1] and len(_bp_own[0]) == 2 and _bp_own[0][1][0] < _bp_own[0][0][0] and abs(_bp_own[0][1][1] - _bp_own[0][0][1]) < 1e-6, repr(_bp_own))
+R.check(
+    "the cheaper of the two that misses more hot water does not ship (null: ranked on cost alone it does)",
+    not _bp_missing[1] and _bp_cheap[1] and len(_bp_missing[0]) == 2 and _bp_missing[0][1][0] < _bp_missing[0][0][0]
+    and _bp_missing[0][1][1] > 1.01 * _bp_missing[0][0][1], repr((_bp_missing, _bp_cheap)))
 
 # The D12 rows where no candidate's walk falls more than SHORTFALL_K under its requirement. There the
 # price adds 0.0, and the plan is byte-identical priced and unpriced. The rows: a separate store with and
@@ -10929,7 +10956,7 @@ def _cbs_exchange(misses, runs, short=(0.0, 0.0)):
     return int(got[0]), opt._dhw_requirement
 
 
-_cbs_rec = _dsp_om.PlanLimits(*(np.zeros(3, dtype=bool) for _ in range(5)), np.array([5.0, 4.0, 6.0]), np.zeros(3), np.zeros((1, 3)))
+_cbs_rec = _dsp_om.PlanLimits(*(np.zeros(3, dtype=bool) for _ in range(3)), np.array([5.0, 4.0, 6.0]))
 R.check("on a combi store heating keeps what hot water leaves the pump, and a capped step what it leaves the cap, never less for a heating ceiling the cap repair lowered; null: a pair within them stands",
         _cbs_rec.beside(np.array([6.0, 6.0, 1.0]), np.array([0.0, 4.5, 4.5])).tolist() == [5.0, 0.0, 1.0])
 _cbs_tk = np.array([99.0, 49.0, 49.98, 51.0])

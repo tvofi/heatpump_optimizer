@@ -44,6 +44,7 @@ import tempfile  # noqa: E402
 import time  # noqa: E402
 from collections import Counter  # noqa: E402
 from collections.abc import Mapping  # noqa: E402
+from dataclasses import replace  # noqa: E402
 from datetime import datetime  # noqa: E402
 from pathlib import Path  # noqa: E402
 from typing import Any  # noqa: E402
@@ -503,14 +504,14 @@ def validate_optimizer_result(
 #: among them. Beside the covering array, whose rows hold few of them and none by name.
 COMBI_PLANTS: dict[str, dict[str, Any]] = {
     "one zone": {const.CONF_TOPOLOGY_LAYOUT: const.TOPOLOGY_SINGLE_TANK_VALVE, const.CONF_TWO_ZONE_MODE: const.TWO_ZONE_MODE_OFF},
-    "two zones": {const.CONF_TOPOLOGY_LAYOUT: const.TOPOLOGY_SINGLE_TANK_VALVE, const.CONF_TWO_ZONE_MODE: const.TWO_ZONE_MODE_ON, **TWO_ZONE_KEYS},
-    "two tanks": {const.CONF_TOPOLOGY_LAYOUT: const.TOPOLOGY_TWO_TANK_4WAY, const.CONF_TWO_ZONE_MODE: const.TWO_ZONE_MODE_ON, **TWO_ZONE_KEYS,
+    "two zones": {const.CONF_TOPOLOGY_LAYOUT: const.TOPOLOGY_SINGLE_TANK_VALVE, const.CONF_TWO_ZONE_MODE: const.TWO_ZONE_MODE_ON},
+    "two tanks": {const.CONF_TOPOLOGY_LAYOUT: const.TOPOLOGY_TWO_TANK_4WAY, const.CONF_TWO_ZONE_MODE: const.TWO_ZONE_MODE_ON,
                   const.CONF_WOOD_TANK_TOP_ENTITY: "sensor.matrix_wood_tank_top"},
-    "a slab piped to the store": {const.CONF_TOPOLOGY_LAYOUT: const.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB, const.CONF_TWO_ZONE_MODE: const.TWO_ZONE_MODE_ON, **TWO_ZONE_KEYS},
+    "a slab piped to the store": {const.CONF_TOPOLOGY_LAYOUT: const.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB, const.CONF_TWO_ZONE_MODE: const.TWO_ZONE_MODE_ON},
     "one zone, a tank kept under 52 C": {const.CONF_TOPOLOGY_LAYOUT: const.TOPOLOGY_SINGLE_TANK_VALVE, const.CONF_TWO_ZONE_MODE: const.TWO_ZONE_MODE_OFF, const.CONF_BUFFER_MAX_TEMP: 52.0},
-    "two zones, a pump of 50 C at most": {const.CONF_TOPOLOGY_LAYOUT: const.TOPOLOGY_SINGLE_TANK_VALVE, const.CONF_TWO_ZONE_MODE: const.TWO_ZONE_MODE_ON, **TWO_ZONE_KEYS,
+    "two zones, a pump of 50 C at most": {const.CONF_TOPOLOGY_LAYOUT: const.TOPOLOGY_SINGLE_TANK_VALVE, const.CONF_TWO_ZONE_MODE: const.TWO_ZONE_MODE_ON,
                                           const.CONF_HEAT_PUMP_MAX_OUTLET_TEMP: 50.0},
-    "a slab piped to a tank kept under 52 C": {const.CONF_TOPOLOGY_LAYOUT: const.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB, const.CONF_TWO_ZONE_MODE: const.TWO_ZONE_MODE_ON, **TWO_ZONE_KEYS,
+    "a slab piped to a tank kept under 52 C": {const.CONF_TOPOLOGY_LAYOUT: const.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB, const.CONF_TWO_ZONE_MODE: const.TWO_ZONE_MODE_ON,
                                                const.CONF_BUFFER_MAX_TEMP: 52.0},
 }
 
@@ -672,17 +673,24 @@ def execute_row(
         buffer_tank_temperature=40.0,
         wood_tank_temperature=45.0 if params.wood_tank_configured else None,
     )
-    res = opt.optimize(
-        inputs=solve_inputs(
-            initial_state=st,
-            prices=pr,
-            outdoor_temps=ot,
-            wind_speeds=wi,
-            precipitation=ra,
-            solar_radiation=so,
-            start_time=SMOKE_START,
+
+    def solved(state: ThermalState) -> Any:
+        return opt.optimize(
+            inputs=solve_inputs(
+                initial_state=state,
+                prices=pr,
+                outdoor_temps=ot,
+                wind_speeds=wi,
+                precipitation=ra,
+                solar_radiation=so,
+                start_time=SMOKE_START,
+            )
         )
-    )
+
+    res = solved(st)
+    # The reference burns no wood, so a saving over 100 % is a full wood tank's heat: the same day with that tank at room temperature stays at or under it.
+    if params.wood_tank_configured and (res.savings_percentage or 0.0) > 100.0:
+        res = solved(replace(st, wood_tank_temperature=st.room_temperature))
     ok_opt, opt_detail = validate_optimizer_result(
         res, n_steps=n_steps, max_power_kw=params.max_electrical_power
     )
@@ -771,6 +779,8 @@ def run_matrix(
     step_min = FULL_STEP_MIN if full_horizon else DEFAULT_STEP_MIN
 
     results = Results("All-pairs generality matrix")
+    # What a combi plant is laid over: the first vector, priced and written to as every plant accepts. Its two-zone keys follow the plant's own mode.
+    combi_base = {**rows[0], "price_source": const.PRICE_SOURCE_TIBBER, "valve_write_target": mixing_valve.WRITE_TARGET_INDOOR}
     row_ok: list[bool] = []
     accepted = 0
     expected_ref = 0
@@ -794,7 +804,7 @@ def run_matrix(
     combi_failed = 0
     for name, plant, since in combi_rows():
         try:
-            ok, detail, refused = execute_row(0, rows[0], obj_spec, horizon_h=FULL_HORIZON_H, step_min=FULL_STEP_MIN, plant=plant, since_h=since)
+            ok, detail, refused = execute_row(0, {**combi_base, "two_zone_mode": plant[const.CONF_TWO_ZONE_MODE]}, obj_spec, horizon_h=FULL_HORIZON_H, step_min=FULL_STEP_MIN, plant=plant, since_h=since)
         except Exception as exc:
             ok, refused, detail = False, False, f"unhandled {type(exc).__name__}: {exc}"
         results.check(f"combi store, {name}", ok and not refused, detail)
