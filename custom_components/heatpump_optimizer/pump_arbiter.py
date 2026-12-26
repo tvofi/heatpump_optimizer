@@ -1592,10 +1592,14 @@ def _switch_context(boosts: Any, held: ArbiterState, inp: ArbiterInputs, now: da
 
 
 async def _adopt(inp: ArbiterInputs, entry: HeatPumpOptimizerConfigEntry, held: ArbiterState, now: datetime) -> None:
-    """A space set-point a person set (:func:`_edited`), on a pump that has :func:`_settled`, becomes the baseline off restores."""
+    """A space set-point a person set (:func:`_edited`), on a pump that has :func:`_settled`, becomes the baseline off restores.
+    A power cut need not show an off: until the pump has settled the reading before the write is unknown, as after
+    :func:`_arm_space`'s own early write, and :func:`_note_taken` has it again once the pump is seen to hold the write."""
     entity = _entities(inp.config)["space_setpoint"]
-    edit = _observed(inp, "space_setpoint")
-    if edit is None or not _settled(inp, now) or not _edited(held, edit, now):
+    edit, settled = _observed(inp, "space_setpoint"), _settled(inp, now)
+    if not settled and held.space_before is not None:
+        held.space_before, held.space_waking = None, True
+    if edit is None or not settled or not _edited(held, edit, now):
         return
     # Off writes the baseline back, so it is the edit inside the entity's own range, on its step
     # (#3402's bound at adoption). A reading implies a state, so _bounded answers a number.

@@ -5545,7 +5545,8 @@ R.check("a draw exactly at the running line counts as a run; null: one under it 
 # The pass the switch-on starts reads a pump that may still show the number it reports while off (25). The
 # entity leaves it ``lag`` seconds after the switch-on: for the early write where the pump took it, else for
 # the pump's own 45. Passes run at the switch-on, at each change of the entity and at each minute tick.
-def _as_wake(lag=3.0, armed=None, takes=True, restart=False, on="on", off="25", flow=True, own="45", switch=True, awake=None, edit=None):
+def _as_wake(lag=3.0, armed=None, takes=True, restart=False, on="on", off="25", flow=True, own="45", switch=True, awake=None, edit=None, cut="off"):
+    # ``cut``: what the switch reads during the power cut; ``None``: the cut falls between two passes
     coord = _PaCoord(_PA_TUYA, duties="s" * 16, flow=flow)
     if switch:
         coord._config = EntryConfig.from_mapping({**coord._config, "heat_pump_switch_entity": "switch.hp"})
@@ -5572,8 +5573,8 @@ def _as_wake(lag=3.0, armed=None, takes=True, restart=False, on="on", off="25", 
         passed(0, True)
         sent.clear()
     t_on = _PA_T0 + timedelta(minutes=10)
-    if switch and not restart:
-        coord.hass.states.set("switch.hp", FakeState("off", last_updated=_PA_T0 + timedelta(minutes=5)))
+    if switch and not restart and cut is not None:
+        coord.hass.states.set("switch.hp", FakeState(cut, last_updated=_PA_T0 + timedelta(minutes=5)))
         coord.device(water, off)
         passed(9, False)
     if restart:  # Home Assistant restarts while the pump is off: a new coordinator reads the stored record
@@ -5656,6 +5657,30 @@ R.check(
     "a person's set-point five minutes after a switch-on becomes the baseline Off restores: with 40 armed, with 45 just "
     "captured, with the entity unread while off, on an indoor set-point, and after a dropped first write",
     [v[0] for k in _as_edits for v in _as_edits[k]] == [47.0] * 8 + [22.0, 47.0], f"{_as_edits}",
+)
+
+
+# A power cut with a set-point armed, over what the switch reads meanwhile (B1 of the review of R12-SIMPLIFY-P04).
+_as_cuts = {
+    f"{unit}, {own}, switch {cut or 'never seen'}": (float(armed), [
+        _as_wake(lag=lag, armed=armed, takes=False, flow=flow, own=own, off=off, cut=cut)[0::2]
+        for lag in (3.0, 25.0) for off in (("25", "unavailable") if flow else ("16", "unavailable"))])
+    for unit, flow, armed, owns in (("water", True, "40", ("45", "30")), ("indoor", False, "21", ("28", "16")))
+    for own in owns for cut in ("off", "unavailable", "unknown", None)
+}
+R.check(
+    "after a power cut the number the pump woke with is never the baseline Off restores: an armed 40 (water) and 21 "
+    "(indoor) stay, whether the switch read off, unavailable, unknown or the cut fell between two passes",
+    len(_as_cuts) == 16 and all(v == [(user, 0)] * 4 for user, v in _as_cuts.values()), f"{_as_cuts}",
+)
+_as_kept = {
+    f"{unit}, switch {cut or 'never seen'}": _as_wake(armed=armed, flow=flow, own=shown, off=shown, edit=edit, cut=cut)[0]
+    for unit, flow, armed, edit in (("water", True, "40", "47"), ("indoor", False, "21", "22"))
+    for shown in (str(_as_wake(armed=armed, flow=flow)[1]),) for cut in ("unavailable", "unknown", None)
+}
+R.check(
+    "a pump that kept the optimizer's number over an unread cut: a person's set-point five minutes on is still adopted",
+    list(_as_kept.values()) == [47.0] * 3 + [22.0] * 3, f"{_as_kept}",
 )
 
 
