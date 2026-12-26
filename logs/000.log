@@ -53,3 +53,6 @@ OK       6.7s dora-keys
 OK       8.4s governance-cost
 OK      83.7s body-patch
 OK      44.5s regret-oracle
+OK    1137.7s self-tests-outside-seat
+OK       4.3s ci-watcher
+OK      65.5s cloud-dispatcher
