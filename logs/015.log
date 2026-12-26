@@ -57,3 +57,44 @@ lane plan: 4 lane(s) for 45 script(s), bound 4
   [08:23:42] record tests/features_inputs.py 
   [08:23:45] done   tests/config_flow_steps.py (exit 0)
   [08:23:45] record tests/manual_plan.py 
+  [08:24:04] done   tests/manual_plan.py (exit 0)
+  [08:24:04] record tests/layout.py 
+  [08:24:26] done   tests/layout.py (exit 0)
+  [08:24:26] record tests/golden.py --only __no_such_scenario__
+  [08:24:27] done   tests/edge.py (exit 0)
+  [08:24:27] record tests/validate.py 
+  [08:24:28] done   tests/golden.py (exit 0)
+  [08:24:28] record tests/wood_advisor.py 
+  [08:24:30] done   tests/wood_advisor.py (exit 0)
+  [08:24:30] record tests/features_cycle.py 
+  [08:24:38] done   tests/features_cycle.py (exit 0)
+  [08:24:38] record tests/frontend.py 
+  [08:24:38] done   tests/frontend.py (exit 0)
+  [08:25:04] done   tests/features_inputs.py (exit 0)
+  [08:25:04] record tests/guard_pins.py 
+  [08:25:10] done   tests/validate.py (exit 0)
+  [08:25:10] record tests/typing_ruler.py 
+  [08:25:31] done   tests/guard_pins.py (exit 0)
+  [08:25:31] record tests/features_dhw.py 
+  [08:25:40] done   tests/features_dhw.py (exit 0)
+  [08:25:40] record tests/assistant.py 
+  [08:25:45] done   tests/assistant.py (exit 0)
+  [08:25:45] record tests/deployment_shape.py 
+  [08:25:50] done   tests/typing_ruler.py (exit 0)
+  [08:25:50] record tests/block_duty.py 
+  [08:25:50] done   tests/deployment_shape.py (exit 0)
+  [08:25:50] record tests/debug_collect.py 
+  [08:25:54] done   tests/debug_collect.py (exit 0)
+  [08:25:54] record tests/env_drift.py --cache-key 959b258ff49d51b2a8e3d45f9c74910b8077b85f --all
+  [08:25:55] done   tests/env_drift.py (exit 0)
+  [08:25:55] record tests/md_tables.mjs 
+  [08:25:55] done   tests/md_tables.mjs (exit 0)
+  [08:26:08] done   tests/block_duty.py (exit 0)
+  [08:26:08] record tests/boost_duration.py 
+  [08:26:10] done   tests/boost_duration.py (exit 0)
+  [08:26:10] record tests/solar_alignment.py 
+  [08:26:12] done   tests/solar_alignment.py (exit 0)
+  [08:26:12] record tests/ha_contract.py 
+  [08:26:13] done   tests/ha_contract.py (exit 0)
+  [08:26:13] record tests/open_meteo.py 
+  [08:26:14] done   tests/open_meteo.py (exit 0)
