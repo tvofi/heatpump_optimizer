@@ -11,7 +11,7 @@ arch_score_head rc=0 (110 s, logs/002.log)
 assistant rc=0 (3 s, logs/003.log)
 backtest rc=0 (81 s, logs/004.log)
 block_duty rc=0 (14 s, logs/005.log)
-boost_drift_replay: NOT RUN to its end yet: running for 3 min, last line: heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-10T06:00:00+00:00 is ahead of the clock; bounded to 2026-01-05T00:00:00+00:00
+boost_drift_replay rc=0 (250 s, logs/006.log)
 boost_duration: NOT RUN
 config_flow_steps: NOT RUN
 cycle_lane: NOT RUN
