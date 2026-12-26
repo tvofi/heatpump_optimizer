@@ -11,11 +11,11 @@ from typing import Any, NamedTuple
 
 from .drift import utc_elapsed_seconds
 
-#: A held cycle whose tank has not climbed this long is stalled and over,
-#: minutes. A climb is more than one step of a sensor that shows whole degrees; at
-#: a slower pace the twelve hours of a cycle would add less than twelve degrees,
-#: and a defrost or a draw, which a climbing store recovers from well within the
-#: hour, does not end it.
+#: A held cycle that climbs slower than a degree in this time is stalled and
+#: over, minutes: at a slower pace the twelve hours of a cycle would add less
+#: than twelve degrees. A sensor that moves in steps must show one step more,
+#: which a reading wavering between two of them never does, and gets the time
+#: that step takes at the same pace.
 STALL_MINUTES = 60
 CLIMB_K = 1.0
 
@@ -30,13 +30,14 @@ class RunningCycle:
         #: The lowest reading since the tank last climbed, and when it did.
         self._low = 0.0
         self.climbed_at = now
-        #: When the tank was last read.
+        #: When the tank was last read, and the step its sensor moves in.
         self.read_at: datetime | None = None
+        self._step_c = 0.0
         #: The configured programme switch read ON, and then OFF by itself.
         self.programme_was_on = programme_on
         self.programme_went_off = programme_off
 
-    def note_peak(self, tank_c: float | None, now: datetime) -> None:
+    def note_peak(self, tank_c: float | None, now: datetime, step_c: float = 0.0) -> None:
         """Keep the highest reading and when the tank last climbed.
 
         A climb counts from the lowest reading, so a tank coming back from a
@@ -44,8 +45,8 @@ class RunningCycle:
         """
         if tank_c is None:
             return
-        tank_c = float(tank_c)
-        if self._silent(now) or tank_c > self._low + CLIMB_K + 1e-9:
+        tank_c, self._step_c = float(tank_c), step_c
+        if self._silent(now) or tank_c >= self._low + CLIMB_K + step_c - 1e-9:
             self._low, self.climbed_at = tank_c, now
         self._low = min(self._low, tank_c)
         self.read_at = now
@@ -60,17 +61,10 @@ class RunningCycle:
         self.programme_was_on = self.programme_was_on or observed is True
         self.programme_went_off = self.programme_went_off or (self.programme_was_on and observed is False)
 
-    def flat(self, now: datetime) -> bool:
-        """No climb for ``STALL_MINUTES``."""
-        return self.climbed_at is not None and utc_elapsed_seconds(now, self.climbed_at) >= STALL_MINUTES * 60.0
-
-    def stalled(self) -> bool:
-        """The readings show the stall; a silent probe says nothing of the store."""
-        return self.read_at is not None and self.flat(self.read_at)
-
-    def given_up(self) -> bool:
-        """A stalled cycle is over on every store: more hours add nothing to the tank."""
-        return self.stalled()
+    def stalled(self, now: datetime) -> bool:
+        """No climb for the time one takes at a degree in ``STALL_MINUTES``: the cycle is over, read or not."""
+        allowed_s = STALL_MINUTES * 60.0 * (CLIMB_K + self._step_c)
+        return self.climbed_at is not None and utc_elapsed_seconds(now, self.climbed_at) >= allowed_s
 
     def cause(self, why: str | None, over: bool, now: datetime, unvalved: bool) -> str | None:
         """What ended an uncredited boost: the notice's text is chosen by it; None when no reading tells."""
@@ -80,8 +74,10 @@ class RunningCycle:
             return "programme_off"
         if not over:
             return "moved"
-        if not self.stalled():
-            return None if self._silent(now) else "bound"
+        if self._silent(now):
+            return None
+        if not self.stalled(now):
+            return "bound"
         return "slab" if unvalved else "stopped"
 
 

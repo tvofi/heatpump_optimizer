@@ -14,6 +14,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 
 from .const import (
+    CREDIT_HOLD_MARGIN_K,
     DEFAULT_DHW_LEGIONELLA_TEMP,
     DEFAULT_DHW_SETPOINT,
     DHW_LEGIONELLA_BOOST_MAX_HOURS,
@@ -29,7 +30,6 @@ from .thermal_model import ThermalParameters
 #: cycle, K: at once, or held for ``DHW_LEGIONELLA_HOLD_MINUTES`` under free
 #: disinfection (#24). ``OffStepNotice`` judges the cycle's own write by the same.
 CREDIT_INSTANT_MARGIN_K = 1.0
-CREDIT_HOLD_MARGIN_K = 0.5
 
 class OffStepNotice:
     """Say so before a cycle runs when the entity's step leaves it uncreditable.

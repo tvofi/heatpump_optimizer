@@ -5967,7 +5967,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if tank is not None and not combi and (frozen := await self._dhw_learner.async_learn_dynamics(tank, heat_energy.meter_of(self).dhw_heat_step(self._commanded_split()))):
             self._learner_freezes.note_freeze("dhw", frozen)
         hours = await self._legionella.async_observe(tank, reader)
-        _ctx_of(self).publish(self, dhw_hours_since_legionella=hours, dhw_cycle_running=self._legionella.holding and not self._legionella.stalled)
+        _ctx_of(self).publish(self, dhw_hours_since_legionella=hours, dhw_cycle_running=self._legionella.holding)
 
         if buffer_reading.ok and (buffer_value := buffer_reading.value) is not None:
             await self._async_learn_buffer_cooling(buffer_value)

@@ -1171,6 +1171,8 @@ DHW_DISINFECTION_LOST_MINUTES: Final = 30.0
 #: #24 — minutes the tank must HOLD the disinfection temperature before the
 #: cycle counts. Momentary blips at temperature kill nothing.
 DHW_LEGIONELLA_HOLD_MINUTES: Final = 20.0
+# How far under the disinfection temperature a tank still counts as held, K.
+CREDIT_HOLD_MARGIN_K: Final = 0.5
 # How long a commanded disinfection boost may stay commanded before the
 # integration stops waiting for it to finish and judges what it achieved. A
 # cycle the plan cannot complete — a pump that tops out below the disinfection

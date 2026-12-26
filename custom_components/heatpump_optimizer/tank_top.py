@@ -3,8 +3,7 @@
 A pump slows down as the tank nears the pump's own top temperature, so the
 last degrees of an anti-legionella cycle take longer than the full charge
 rate says. This module learns the rate over :data:`TOP_BAND_K` below the
-target from the tank's own readings, answers it cautiously before anything is
-learned, and finds the step the readings move in. The guard
+target from the tank's own readings, and finds the step the readings move in. The guard
 (``legionella.py``) feeds and stores it; the planner reads the rate as
 ``ThermalParameters.dhw_top_climb_c_per_h``. No Home Assistant import.
 """
@@ -19,10 +18,6 @@ from .drift import utc_elapsed_seconds
 
 #: How far under the target the slow last stretch reaches, K.
 TOP_BAND_K = 10.0
-#: With nothing learned: this share of the full rate, and never faster than
-#: the ceiling (6 minutes a degree).
-UNLEARNED_SHARE = 0.5
-UNLEARNED_MAX_C_PER_H = 10.0
 #: A rate is taken over at least this rise, so a sensor of whole degrees
 #: misstates it by a third at most, and over no longer than this time.
 SEGMENT_RISE_K = 3.0
@@ -34,10 +29,8 @@ STEP_READINGS = 3
 
 
 def climb_rate(full_c_per_h: float, learned_c_per_h: float | None) -> float:
-    """The climb rate to plan near the top, never above the full rate."""
-    if learned_c_per_h is None:
-        return min(full_c_per_h * UNLEARNED_SHARE, UNLEARNED_MAX_C_PER_H)
-    return min(full_c_per_h, learned_c_per_h)
+    """The climb rate to plan near the top: the learned one, never above the full rate; the full rate before one is learned."""
+    return full_c_per_h if learned_c_per_h is None else min(full_c_per_h, learned_c_per_h)
 
 
 def reach_step_at_top(
@@ -103,21 +96,22 @@ class TopClimb:
 
 
 class SensorStep:
-    """Whether the tank sensor shows whole degrees only."""
+    """The step the tank sensor's readings move in: whole or half degrees, or finer (0.0)."""
 
     def __init__(self) -> None:
         self._seen: set[float] = set()
-        self._decimals = False
+        #: The coarsest step every reading so far fits.
+        self.coarsest_c = 1.0
 
     def observe(self, tank_c: float) -> None:
         """Take one reading."""
-        if math.isclose(tank_c, round(tank_c), abs_tol=1e-6):
-            if len(self._seen) < STEP_READINGS:
-                self._seen.add(round(tank_c))
-        else:
-            self._decimals = True
+        while self.coarsest_c and not math.isclose(
+                tank_c / self.coarsest_c, round(tank_c / self.coarsest_c), abs_tol=1e-6):
+            self.coarsest_c = 0.5 if self.coarsest_c == 1.0 else 0.0
+        if len(self._seen) < STEP_READINGS:
+            self._seen.add(tank_c)
 
     @property
     def step_c(self) -> float:
-        """1.0 once enough readings were all whole degrees, else 0.0."""
-        return 1.0 if len(self._seen) >= STEP_READINGS and not self._decimals else 0.0
+        """The step once enough distinct readings agree on it, else 0.0."""
+        return self.coarsest_c if len(self._seen) >= STEP_READINGS else 0.0

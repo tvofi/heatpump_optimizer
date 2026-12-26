@@ -66,7 +66,7 @@ from .const import (
 )
 from .batchmath import row_sums
 from .zone_groups import sum_groups
-from .dhw_charges import ChargeRuns, LatestCharges, PlanLimits, beside_series, padded as _padded, run_levels
+from .dhw_charges import ChargeRuns, LatestCharges, PlanLimits, beside_series, padded as _padded, run_levels, shows_a_cycle
 from .dhw_planner import DhwPlanner, hot_water_breach_cost, hot_water_gaps, owed_gaps, shortfall_price
 from .drift import utc_step_starts
 from .ledger import savings_pct
@@ -4682,6 +4682,16 @@ class HeatPumpOptimizer:
     # ------------------------------------------------------------------
 
     def optimize(self, *, inputs: SolveInputs) -> OptimizationResult:
+        """The plan for ``inputs``. A disinfection cycle ships only in a plan that shows the tank at its temperature for the
+        whole hold (``shows_a_cycle``); any other is solved again without it, and the cycle stays due."""
+        result, params = self._optimize_once(inputs), self.model.params
+        if REASON_LEGIONELLA not in (result.dhw_reasons or ()) or shows_a_cycle(
+                result.dhw_temp_trajectory, params.dhw_legionella_temp, params.dhw_store, self.config.dt_hours):
+            return result
+        _LOGGER.debug("No disinfection cycle planned: the plan does not hold %.0f °C", params.dhw_legionella_temp)
+        return self._optimize_once(replace(inputs, state=replace(inputs.state, dhw_hours_since_legionella=None)))
+
+    def _optimize_once(self, inputs: SolveInputs) -> OptimizationResult:
         """Run the MPC optimization with predictive weather anticipation.
 
         This is the CORE of true MPC: the optimizer uses the FULL 24-hour

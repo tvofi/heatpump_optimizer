@@ -67,7 +67,7 @@ def live(w, due_in, off, hours):
         if q % 2 == 0:
             now = {"dhw_hours_since_legionella": guard.hours_since()}
             if hasattr(state, "dhw_cycle_running"):
-                now["dhw_cycle_running"] = bool(guard.holding and not guard.stalled)
+                now["dhw_cycle_running"] = bool(guard.holding and not getattr(guard, "stalled", False))
             state = dataclasses.replace(state, **now)
             turn = lambda x: np.roll(x, -q)
             planned_at = t0 + timedelta(minutes=15 * q)

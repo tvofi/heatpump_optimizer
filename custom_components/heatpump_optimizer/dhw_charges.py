@@ -21,13 +21,13 @@ import pickle
 import time
 from dataclasses import dataclass
 from functools import partial
-from typing import TYPE_CHECKING, Any, Callable, NamedTuple
+from typing import TYPE_CHECKING, Any, Callable, NamedTuple, Sequence
 from weakref import WeakKeyDictionary
 
 import numpy as np
 
 from . import runs
-from .const import DHW_LEGIONELLA_HOLD_MINUTES
+from .const import CREDIT_HOLD_MARGIN_K, DHW_LEGIONELLA_HOLD_MINUTES
 from .dhw_start import STARTABLE_ROUNDS, drop_unstartable, startable_steps
 from .thermal_model import dhw_heat_kw, dhw_heat_per_cop_kw, dhw_power_kw
 
@@ -205,10 +205,26 @@ class PlanLimits:
         return need
 
 
+def steps_of_hold(dt: float) -> int:
+    """The steps after a disinfection cycle's own that the hold it is credited on takes."""
+    return math.ceil(DHW_LEGIONELLA_HOLD_MINUTES / 60.0 / dt)
+
+
 def hold_steps(store: DhwStore, dt: float) -> int:
     """The steps after a disinfection cycle's own that its charge stays on for the hold it is credited on: a combi store's,
     which the heating draws down within the hour."""
-    return math.ceil(DHW_LEGIONELLA_HOLD_MINUTES / 60.0 / dt) if store.limited else 0
+    return steps_of_hold(dt) if store.limited else 0
+
+
+def shows_a_cycle(tank_c: Sequence[float], target_c: float, store: DhwStore, dt: float) -> bool:
+    """Whether a plan's own tank reaches the disinfection temperature and holds it as the credit asks. A tank of its own
+    is held by the pump once there; a combi store has the heating's draw in the plan, so the plan must show the hold."""
+    run, wanted = 0, 1 + hold_steps(store, dt)
+    for temp in tank_c[1:]:
+        run = run + 1 if temp >= target_c - CREDIT_HOLD_MARGIN_K else 0
+        if run >= wanted:
+            return True
+    return False
 
 
 def _forced_off_with(
@@ -278,6 +294,8 @@ def _place_legionella_step(
     cycle is bought in the steps that remain. None when none remain.
     With no window this is ``first + argmin(prices[first:limit])``.
     """
+    if first >= len(prices):
+        return None
     if off is None:
         return first + int(np.argmin(prices[first:limit]))
     window = off[first:limit]

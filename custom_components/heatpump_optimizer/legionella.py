@@ -28,6 +28,7 @@ from homeassistant.util import dt as dt_util
 from . import boost, fault_hold, quiet_windows
 from .accuracy import utc_elapsed_seconds
 from .const import (
+    CREDIT_HOLD_MARGIN_K,
     DHW_LEGIONELLA_BOOST_MAX_HOURS,
     DHW_LEGIONELLA_HOLD_MINUTES,
     DOMAIN,
@@ -39,7 +40,7 @@ from .drift import stored_instant
 from .disinfection import DisinfectionSwitch
 from .entry_config import EntryConfig
 from . import legionella_notices
-from .legionella_notices import CREDIT_HOLD_MARGIN_K, CREDIT_INSTANT_MARGIN_K, OffStepNotice
+from .legionella_notices import CREDIT_INSTANT_MARGIN_K, OffStepNotice
 from .payload import REASON_LEGIONELLA, REASON_MANUAL, CurrentAction, LegionellaView
 from .running_cycle import RunningCycle, Verdict, judge
 from .plan_step import PLAN_STEP_MINUTES, plan_step_start
@@ -531,7 +532,7 @@ class LegionellaGuard:
         expired = utc_elapsed_seconds(now, started) >= DHW_LEGIONELLA_BOOST_MAX_HOURS * 3600.0
         credited = self._credited(started)
         cycle = cast(RunningCycle, self.cycle)
-        over = expired or cycle.given_up()
+        over = expired or cycle.stalled(now)
         if not (credited or over or why) and (commanded or (self._has_probe() and params.dhw_enabled)):
             await self._drive_switch(True)
             if opened:
@@ -581,7 +582,7 @@ class LegionellaGuard:
     def _note_peak(self, tank_c: float | None, now: datetime) -> None:
         """Feed a reading to the followed cycle."""
         if self.cycle is not None:
-            self.cycle.note_peak(tank_c, now)
+            self.cycle.note_peak(tank_c, now, self.sensor_step.coarsest_c)
 
     def _carry_out(self, verdict: Verdict, now: datetime, started: datetime) -> None:
         """Record and say what an uncredited close amounts to."""
@@ -696,8 +697,8 @@ class LegionellaGuard:
             return
         await self.async_track(tank)
         self.follower.tank_c = tank
-        self._note_peak(tank, dt_util.now())
         await self._learn(tank)
+        self._note_peak(tank, dt_util.now())
 
     async def _learn(self, tank_c: float) -> None:
         """Feed the top-climb rate and the sensor's step."""
@@ -719,20 +720,13 @@ class LegionellaGuard:
             and params.legionella_cycle_active
             and params.dhw_enabled
             and self._interrupted(started) is None
-            and not (self.cycle is not None and self.cycle.given_up())
+            and not (self.cycle is not None and self.cycle.stalled(dt_util.now()))
         )
 
     @property
-    def stalled(self) -> bool:
-        """A held cycle whose tank has stopped climbing."""
-        return self.holding and self.cycle is not None and self.cycle.flat(dt_util.now())
-
-    @property
     def cycle_duty(self) -> str | None:
-        """The duty a held cycle asks of the pump: hot water, both once stalled."""
-        if not self.holding:
-            return None
-        return "both" if self.stalled else "dhw"
+        """The duty a held cycle asks of the pump: hot water, until it is credited, ended or stalled."""
+        return "dhw" if self.holding else None
 
     @property
     def refused(self) -> bool:
@@ -744,7 +738,9 @@ class LegionellaGuard:
     def headroom_c(self) -> float:
         """How far above the disinfection temperature a cycle is aimed, K."""
         free = EntryConfig.from_mapping(self._config).dhw_free_disinfection_enabled
-        return self.sensor_step.step_c if free else 0.0
+        step_c = self.sensor_step.step_c
+        # A cut no larger than the credit's own margin loses no reading.
+        return step_c if free and step_c > CREDIT_HOLD_MARGIN_K else 0.0
 
     @property
     def anchor(self) -> datetime | None:

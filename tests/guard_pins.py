@@ -4923,9 +4923,9 @@ def _pin_7cd9b966():
 
 
 def _pin_31c18811():
-    """_dhw_legionella_due: a tank exactly on the reach threshold is reachable at step 0; one a kelvin under is not (31c18811)."""
+    """_dhw_legionella_due: a tank exactly on the reach threshold is reachable at step 0; one a kelvin under never is, and gets no cycle (31c18811)."""
     kw = dict(p_run=0.0, lossless=True)  # an idle lossless tank: the ramp is the start temperature
-    return _sve_due(60.0 - 1e-6, 150.0, 5, **kw)[2] == 5 and _sve_due(59.0, 150.0, 5, **kw)[2] == 0
+    return _sve_due(60.0 - 1e-6, 150.0, 5, **kw)[2] == 5 and _sve_due(59.0, 150.0, 5, **kw)[2] is None
 
 
 def _pin_7640e80a():

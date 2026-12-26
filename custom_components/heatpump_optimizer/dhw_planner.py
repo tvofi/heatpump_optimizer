@@ -30,9 +30,9 @@ import numpy as np
 from scipy.optimize import linprog
 
 from . import pv, tank_top
-from .const import DHW_QUANTILE_MIN_EVENTS
+from .const import CREDIT_HOLD_MARGIN_K, DHW_QUANTILE_MIN_EVENTS
 from .dhw_charges import (
-    beside_series, ChargeRuns, commit_charges, _forced_off_with, hold_steps, _legionella_charge, _legionella_off_mask,
+    beside_series, ChargeRuns, commit_charges, _forced_off_with, hold_steps, steps_of_hold, _legionella_charge, _legionella_off_mask,
     off_for_a_cycle, _place_legionella_step, PlanLimits, refill_premium, run_levels, SHORTFALL_K, walk_beside,
     walk_to_shortfall, whole_charges, _with_placement_ban,
 )
@@ -177,21 +177,6 @@ def hot_water_breach_cost(requirement: Any, temps: Any, prices: np.ndarray) -> f
     gaps = owed_gaps(requirement, temps)
     short = gaps[gaps > SHORTFALL_K]
     return shortfall_price(prices) * float(np.sum(short)) if short.size else 0.0
-
-
-def _place_due_step(
-    prices: np.ndarray, reach_step: int, limit: int, off: np.ndarray | None
-) -> int | None:
-    """The cheapest reachable step under ``limit`` for a cycle that is due.
-
-    Never before ``reach_step``, the first step the tank can be at temperature by.
-    Where no step reaches it, the first step the pump may run: the cycle charges
-    and a later solve reaches further. It never waits past its deadline.
-    """
-    n_steps = len(prices)
-    if reach_step >= n_steps:
-        return _place_legionella_step(prices, 0, 1, off)
-    return _place_legionella_step(prices, reach_step, max(reach_step + 1, limit), off)
 
 
 class _DhwLegionellaPlan(NamedTuple):
@@ -506,9 +491,7 @@ class DhwPlanner:
             # temperature by, charging flat out from where it is now. Both
             # branches below need it: a cycle target the tank cannot reach by
             # its step is not a plan, it is a constraint the solver quietly
-            # relaxes. (The elastic branch has always applied this; the hard
-            # deadline used not to, which is what let an overdue cycle pin
-            # step 0 — see below.)
+            # relaxes.
             # Simulated rather than estimated. A closed-form lift ÷ rate
             # ignores the draws and the standby losses the charge has to pay
             # for on the way, and one fixed COP ignores how the same pump
@@ -531,9 +514,12 @@ class DhwPlanner:
                 # A running cycle is due now, whatever the prices.
                 deadline_step = min(deadline_step, reach_step)
             off = off_for_a_cycle(
-                off, hold_steps(params.dhw_store, dt), float(initial_state.dhw_temperature) >= params.dhw_legionella_temp - 0.5)
+                off, steps_of_hold(dt), float(initial_state.dhw_temperature) >= params.dhw_legionella_temp - CREDIT_HOLD_MARGIN_K)
             if deadline_step < n_steps:
-                place_idx = _place_due_step(dhw_prices, reach_step, deadline_step + 1, off)
+                # Hygiene never waits for a better price, and an overdue
+                # cycle runs from the first step the tank can be there. Where
+                # no step can, none is placed: it stays due.
+                place_idx = _place_legionella_step(dhw_prices, reach_step, max(reach_step, deadline_step) + 1, off)
             elif (
                 params.dhw_elastic_legionella_enabled
                 and params.dhw_legionella_price_ceiling is not None
