@@ -121,7 +121,7 @@ def own_figures(
         everyday, weekend, holiday, *day_only = names
         if own is None:
             continue
-        moved, under = own - house[everyday], config.night_min_offset if names == _NIGHT_TARGETS else 0.0
+        moved, under = own - house[everyday], config.night_min_offset if names == _NIGHT_TARGETS and low is not None else 0.0
         out[everyday] = inside(own, under)
         if weekend in house:
             out[weekend] = inside(house[weekend] + moved, under)
@@ -183,8 +183,7 @@ def _zone_fields(config: OptimizationConfig, zone: ZoneComfort, entry: Mapping[s
         if (value := house.get(name)) is None:
             return None
         asked = value - shift
-        under = config.night_min_offset if name in _NIGHT_TARGETS else 0.0
-        floor = -math.inf if low is None or name.startswith("holiday") else low - under
+        floor = -math.inf if low is None or name.startswith("holiday") else low
         inside = min(max(asked, floor), math.inf if high is None else high)
         return float(value if inside == asked else inside + shift)
 

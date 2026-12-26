@@ -8320,7 +8320,7 @@ R.check(
     _no_over == {_md_const.CONF_COMFORT_TEMP_DAY: "comfort_outside_band", _no_night: "comfort_outside_band"},
     repr(_no_over),
 )
-# The night limit also bounds a zone group's night figure and the house's inside it.
+# Groups without comfort_min_c keep bottom unchanged; a group's own comfort_min_c floors house night at comfort_min_c.
 _no_group_cfg = OptimizationConfig.from_mapping({
     "min_temperature": 19.0, "comfort_temp_night": 18.6, "comfort_temp_day": 18.6, "night_min_offset": 0.5,
     "zone_groups": _no_stored([
@@ -8331,8 +8331,8 @@ _no_group_cfg = OptimizationConfig.from_mapping({
 _no_group_zones = _no_zs.zone_configs(_no_group_cfg)
 _no_group_nights = [z.comfort_temp_night for z in _no_group_zones]
 R.check(
-    "a zone group keeps a night figure down to the night limit, stored or the house's, and no lower",
-    _no_group_nights == [18.6, 18.5, 18.5, 18.6],
+    "zone groups without own minimum keep the minimum floor for own night figures; own minimum floors house night",
+    _no_group_nights == [18.6, 19.0, 19.0, 19.0],
     repr(_no_group_nights),
 )
 _no_group_days = [z.comfort_temp_day for z in _no_group_zones]
@@ -8340,6 +8340,32 @@ R.check(
     "a zone group's day figure is still kept at the minimum",
     _no_group_days == [18.6, 19.0, 18.6, 19.0],
     repr(_no_group_days),
+)
+_no_own_cfg = OptimizationConfig(
+    min_temp=19.0, night_min_offset=0.5, comfort_temp_day=19.5, comfort_temp_day_weekend=19.0,
+    comfort_temp_night=19.5, comfort_temp_night_weekend=19.0,
+)
+_no_own_res = {
+    z.group_id: _no_zs.own_figures(_no_own_cfg, z, None, ())
+    for z in (
+        _no_zs.ZoneComfort("wk", min_c=19.0, night_c=19.0),
+        _no_zs.ZoneComfort("ev", min_c=19.0, night_c=18.5),
+        _no_zs.ZoneComfort("low", min_c=19.0, night_c=17.0),
+        _no_zs.ZoneComfort("day", min_c=19.0, day_c=18.6),
+        _no_zs.ZoneComfort("day_wk", min_c=19.0, day_c=19.0),
+        _no_zs.ZoneComfort("max_only", max_c=18.0, night_c=17.0),
+    )
+}
+R.check(
+    "own_figures lowers night everyday and weekend bounds by night_min_offset only when min_c is stored, never day",
+    _no_own_res["wk"]["comfort_temp_night"] == 19.0
+    and _no_own_res["wk"]["comfort_temp_night_weekend"] == 18.5
+    and _no_own_res["ev"]["comfort_temp_night"] == 18.5
+    and _no_own_res["low"]["comfort_temp_night"] == 18.5
+    and _no_own_res["day"]["comfort_temp_day"] == 19.0
+    and _no_own_res["day_wk"]["comfort_temp_day_weekend"] == 19.0
+    and _no_own_res["max_only"]["comfort_temp_night"] == 17.5,
+    repr(_no_own_res),
 )
 _no_clean = [_no_judged(19.0)[0], _no_judged(16.0, key=_md_const.CONF_HOLIDAY_COMFORT_NIGHT)[0]]
 R.check(
