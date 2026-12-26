@@ -80,3 +80,4 @@
 1798277966 HB alive
 1798278112 HB waits for done-whole
 1798278127 CKPT RESULT published at ciproxy/batch-outside-f2-bc3b69f9: VERDICT FAIL (run.sh stress budget, ha-floor box file missing, mutant-driver-anchors) snapshot 297de6ca912a
+1798278132 DONE finished
