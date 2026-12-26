@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/early_cutoff.py:CutoffState.departed RETURN_DEL 489bc051",
+  "killed_by": "tests/features_model.py",
+  "old": "        return dt_util.utcnow() if self.cut_this_cycle else self.cut_end",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+}

@@ -51,51 +51,6 @@
    ]
   },
   {
-   "site": "custom_components/heatpump_optimizer/early_cutoff.py:123 RETURN_DEL",
-   "anchor": "custom_components/heatpump_optimizer/early_cutoff.py:CutoffState.departed RETURN_DEL 489bc051",
-   "new": "pass",
-   "passed": [
-    "tests/block_duty.py",
-    "tests/config_flow_steps.py",
-    "tests/features_actuation.py",
-    "tests/features_cycle.py",
-    "tests/features_inputs.py",
-    "tests/guard_pins.py",
-    "tests/manual_plan.py",
-    "tests/solar_alignment.py",
-    "tests/typing_ruler.py"
-   ],
-   "crash": {},
-   "timed_out": [],
-   "cannot_judge": [
-    "tests/entities.py"
-   ],
-   "why": "",
-   "table_says": "undecided",
-   "not_run": [
-    "tests/arch_score_head.py",
-    "tests/assistant.py",
-    "tests/boost_drift_replay.py",
-    "tests/boost_duration.py",
-    "tests/class_ratchet.py",
-    "tests/cycle_lane.py",
-    "tests/debug_collect.py",
-    "tests/deployment_shape.py",
-    "tests/doc_claims.py",
-    "tests/env_drift.py",
-    "tests/features.py",
-    "tests/features_dhw.py",
-    "tests/features_model.py",
-    "tests/features_plan.py",
-    "tests/features_surface.py",
-    "tests/finite_boundary.py",
-    "tests/harness_headers.py",
-    "tests/plan_view.py",
-    "tests/structure.py",
-    "tests/wood_advisor.py"
-   ]
-  },
-  {
    "site": "custom_components/heatpump_optimizer/early_cutoff.py:179 GUARD_OFF",
    "anchor": "custom_components/heatpump_optimizer/early_cutoff.py:arm GUARD_OFF 837d876a",
    "new": "if False:",

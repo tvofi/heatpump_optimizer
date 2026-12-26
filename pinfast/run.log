@@ -66,3 +66,4 @@
 02:39:46 KILLED custom_components/heatpump_optimizer/frost_hold.py:173 GUARD_OFF by tests/features_surface.py (3s): frost hold: a hold still running keeps a later sample frozen
 02:40:47 harmless comment under tests/features_model.py: LIVES 132s
 02:40:47 KILLED custom_components/heatpump_optimizer/drift.py:109 RETURN_DEL by tests/features_model.py (135s): tank sensor unreadable for one cycle, a write held in the first interval: 0 folded
+02:40:56 KILLED custom_components/heatpump_optimizer/early_cutoff.py:123 RETURN_DEL by tests/features_model.py (131s): early_cutoff: a sample opened two hours before or at its last instant, or at an unknown time, is frozen, one a minute after not
