@@ -25,3 +25,4 @@
 1798243102 HB waits for done-batchf
 1798243375 HB waits for done-batchf
 1798243466 HB alive
+1798243648 CKPT main-1 rc=1 too: batchf-1 and main-1 both non-zero, so the failure is not batch F alone; run continues snapshot 5ca72c032b44
