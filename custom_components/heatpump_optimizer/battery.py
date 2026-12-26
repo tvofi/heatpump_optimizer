@@ -26,10 +26,12 @@ battery person expects it to mean.
 """
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
 
 from .const import WOOD_TANK_MAX_TEMP
+from .emitters import held_slabs
 from .payload import Battery, BatteryComponent
 from .thermal_model import heat_per_cop_kw
 
@@ -181,6 +183,7 @@ COMPONENT_READINGS: dict[str, str] = {
     "upper_floor": "upper_floor_temperature",
     "lower_floor": "lower_floor_temperature",
     "slab": "slab_temperature",
+    "upper_slab": "upper_slab_temperature",
     "dhw_tank": "dhw_temperature",
     "buffer_tank": "buffer_tank_temperature",
 }
@@ -226,12 +229,12 @@ def build(
     dhw_min: float,
     dhw_max: float,
     cop: float,
-    slab_max: float | None = None,
+    slab_max: Mapping[str, float] | None = None,
 ) -> VirtualBattery:
     """Assemble the battery view from the thermal model's parameters and state.
 
-    ``slab_max`` is the slab's useful ceiling — the optimizer's own settlement
-    cap. Optional so the view still assembles without one, in which case it
+    ``slab_max`` is each slab's useful ceiling — the optimizer's own settlement
+    caps. Optional so the view still assembles without one, in which case it
     falls back to the comfort ceiling; every caller in the integration passes
     it.
     """
@@ -281,45 +284,28 @@ def build(
             )
         )
 
-    components.append(
-        StorageComponent(
-            name="slab",
-            capacity_kwh_per_c=params.slab_thermal_mass,
-            temperature=state.slab_temperature,
-            # The slab is only useful down to the room temperature it feeds.
-            min_temperature=comfort_min,
-            # The optimizer's own settlement cap: the slab temperature above
-            # which stored heat is worth nothing, sized from the demand the
-            # weather in front of the house actually creates. This was
-            # `comfort_max + 6.0` — the last magic offset left over from the
-            # v4.0.6 sweep that took `comfort + 20` off the buffer tank. A
-            # fixed 29.0 °C at the default ceiling is not the same number as
-            # the settlement cap in ANY direction. On the default parameters
-            # it is too high (cap 27.4 °C at −15 outdoor). On a radiator
-            # install, where the emitter is weak and the loop must run hot to
-            # sustain the target, it is far too low (cap 48.3 °C). The view is
-            # report-only, so nothing the optimizer does changes; what changes
-            # is that the two numbers now come from one formula.
-            #
-            # Clamped to the plant's own ceiling, and only here. The cap is
-            # `target + demand / slab_heat_transfer`, unbounded above as that
-            # coefficient falls: at the `set_thermal_parameters` schema's
-            # minimum of 0.01 kW/°C it reaches 531 °C, which would publish
-            # 2560 kWh of "usable capacity" for a floor loop. No water-side
-            # store in this system can exceed the tank's rated ceiling, so
-            # that is the bound. It changes no objective — the optimizer
-            # settles against the unclamped cap exactly as before, and that
-            # unboundedness is a real edge case still open against the
-            # optimizer itself.
-            max_temperature=(
-                comfort_max + 6.0
-                if slab_max is None
-                else min(float(slab_max), float(params.buffer_max_temp))
-            ),
-            loss_kw_per_c=0.0,
-            ambient_temperature=state.room_temperature,
+    for slab, slab_c in held_slabs(params, state):
+        components.append(
+            StorageComponent(
+                name=slab.cap,
+                capacity_kwh_per_c=slab.mass,
+                temperature=slab_c,
+                # A slab is only useful down to the room temperature it feeds.
+                min_temperature=comfort_min,
+                # The optimizer's own settlement cap: the temperature above
+                # which heat in this slab is worth nothing, from the demand the
+                # weather in front of its floor actually creates, where a fixed
+                # `comfort_max + 6.0` was wrong in either direction. Never above
+                # the tank's rated ceiling: no water-side store can exceed it.
+                max_temperature=(
+                    comfort_max + 6.0
+                    if slab_max is None
+                    else min(float(slab_max[slab.cap]), float(params.buffer_max_temp))
+                ),
+                loss_kw_per_c=0.0,
+                ambient_temperature=state.room_temperature,
+            )
         )
-    )
 
     # A combi store is the `buffer_tank` component below (combi implies
     # `buffer_is_store`), so a `dhw_tank` beside it would count it twice.

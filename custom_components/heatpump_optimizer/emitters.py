@@ -110,6 +110,12 @@ def circuit_nodes(floors: Floors, state: ThermalState) -> tuple[Any, ...]:
     return tuple([a if slab is None else getattr(state, slab.field) for slab, a in zip(floors, air)])
 
 
+def held_slabs(p: ThermalParameters, state: ThermalState) -> list[tuple[Slab, float]]:
+    """Each slab of the house with its temperature in ``state``: what every reader of stored heat loops over."""
+    nodes = circuit_nodes(floor_slabs(p), state)
+    return [(slab, nodes[slab.zone]) for slab in slabs(p)]
+
+
 def kept_slabs(floors: Floors, nodes: tuple[Any, Any], held: Any) -> tuple[Any, Any]:
     """The two floors' slabs of what their circuits heat, as the state and the tracks keep them, ``(slab, upper_slab)``:
     the first is the lower floor's, or the upper's where only that exists, and ``held`` where there is none."""

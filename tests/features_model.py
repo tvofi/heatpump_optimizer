@@ -1747,7 +1747,7 @@ def _tr_battery(room, plant="two zones, valve, wood tank", **fields):
     """The thermal-battery view's ``{tank: standing loss kW}``, its discharge rate and parameters; tanks at 50/55/70 °C."""
     params = _tr_params(room, **{**_TR_PLANTS[plant], "dhw_enabled": True, **fields})
     view = _tr_bat.build(params, _tr_state(params.wood_tank_configured), comfort_min=20.0, comfort_max=22.0,
-                         dhw_min=40.0, dhw_max=60.0, cop=3.0, slab_max=27.0)
+                         dhw_min=40.0, dhw_max=60.0, cop=3.0, slab_max={"slab": 27.0})
     losses = {c.name: c.standing_loss_kw for c in view.components if c.loss_kw_per_c and "floor" not in c.name}
     return losses, view.discharge_rate_kw, params
 
@@ -1836,7 +1836,7 @@ _TR_DRIVERS = {
         lambda r: _tr_walks[(r, "two zones, valve, wood tank")][1]["wood"][0][-1], "less"),
     ("optimizer", "_thermostat_demand"): (
         lambda r: _tr_opt._thermostat_demand(_tr_tm_model(r, "two zones, no valve"), _tr_state(False), 21.0,
-                                             -5.0, 0.0, 0.0, 0.0, 0.25, 1.0), "more"),
+                                             -5.0, 0.0, 0.0, 0.0, 0.25), "more"),
     ("optimizer", "HeatPumpOptimizer._buffer_survival"): (
         lambda r: _tr_optimizer(r, buffer_tank_volume=750.0)._buffer_survival(np.full(96, 15.0), None, 70.0),
         "less"),
@@ -1947,7 +1947,7 @@ R.check("the planners' shared context decays its store toward the store's own ro
         f"{_tr_ctx.tank_decay}")
 _tr_thermo_m = _tr_tm_model(None, "two zones, no valve")
 _tr_thermo = [_tr_opt._thermostat_demand(_tr_thermo_m, replace(_tr_state(False), buffer_tank_temperature=b), 21.0,
-                                         -5.0, 0.0, 0.0, 0.0, 0.25, 1.0) for b in (20.0, 20.5, 19.0)]
+                                         -5.0, 0.0, 0.0, 0.0, 0.25) for b in (20.0, 20.5, 19.0)]
 R.check("the reference thermostat buys a buffer's loss above its room only: half a kelvin up costs 0.5 UA, below it nothing",
         _tr_thermo[0] == _tr_thermo[2]
         and abs((_tr_thermo[1] - _tr_thermo[0]) - 0.5 * _tr_thermo_m.params.buffer_tank_heat_loss_coefficient) < 1e-12,
@@ -2173,7 +2173,7 @@ def _tr_mx(buffer, probe, number, secondary, dhw, season):
                                                 step_hours=hours, dhw_draw_rates=np.zeros(_TR_W)),
              {c.name: (c.ambient_temperature, c.standing_loss_kw) for c in _tr_bat.build(
                  model.params, st, comfort_min=20.0, comfort_max=22.0, dhw_min=40.0, dhw_max=60.0,
-                 cop=3.0, slab_max=27.0).components if c.name.endswith("_tank")})
+                 cop=3.0, slab_max={"slab": 27.0}).components if c.name.endswith("_tank")})
     return model.params, walks
 
 
@@ -5379,7 +5379,7 @@ _rs_sw = lambda rk: [x["comfort_kw"] for x in _tr_opt._settlement_schedule(  # n
         n_steps=3, humidity=None, comfort_targets=None, dt=0.5, room_heat_kw=rk,
         initial_state=_RsTS(room_temperature=20.0, slab_temperature=20.0),
         outdoor_temps=[10.0] * 3, wind_speeds=[0.0] * 3, precipitation=[0.0] * 3, solar_radiation=[0.0] * 3),
-    ([20.0, 21.0, 24.0, 29.0],) * 4, None, None)]
+    _tr_tm.Tracks(*([20.0, 21.0, 24.0, 29.0],) * 5, None, None, None, None), None, None)]
 _rs_sw_none, _rs_sw_heat = _rs_sw(None), _rs_sw([(0.8, 0.85)] * 3)
 R.check(
     "the settlement's comfort shortfall subtracts room heat from the thermostat demand",
@@ -5464,7 +5464,7 @@ R.check("room heat raises the buffer's charge ceiling, in the settlement caps an
 
 # Two-zone (#4301 review, D12 row two_zone_mode x zone): only the lower column relieves the slab, at both planner sites.
 _tz_p = _tr_params(None, **_TR_PLANTS["two zones, valve"])
-_tz_cap = {k: _tr_opt.slab_settlement_cap(_tz_p, 21.0, -5.0, rk)
+_tz_cap = {k: _tr_opt.slab_settlement_caps(_tz_p, 21.0, -5.0, rk)["slab"]
            for k, rk in (("none", None), ("upper", (2.0, 0.0)), ("lower", (0.0, 2.0)), ("both", (1.0, 1.0)))}
 R.check("two zones: upper-only room heat leaves the slab settlement cap where None leaves it; lower or both lower it",
         _tz_p.two_zone_enabled and _tz_cap["upper"] == _tz_cap["none"]
@@ -5482,7 +5482,7 @@ _rs_sw2 = lambda rk: [x["comfort_kw"] for x in _tr_opt._settlement_schedule(  # 
         initial_state=_RsTS(room_temperature=20.0, slab_temperature=20.0, upper_floor_temperature=20.0,
                             lower_floor_temperature=20.0),
         outdoor_temps=[10.0] * 3, wind_speeds=[0.0] * 3, precipitation=[0.0] * 3, solar_radiation=[0.0] * 3),
-    ([20.0, 21.0, 24.0, 29.0],) * 4, None, None)]
+    _tr_tm.Tracks(*([20.0, 21.0, 24.0, 29.0],) * 5, None, None, None, None), None, None)]
 _tz_sw = {k: _rs_sw2(rk) for k, rk in (("none", None), ("upper", [(1.9, 0.0)] * 3), ("lower", [(0.0, 1.9)] * 3))}
 R.check("two zones: the floor-demand walk ignores upper-only room heat and subtracts lower heat from step 0's demand",
         _tz_sw["upper"] == _tz_sw["none"] and _tz_sw["lower"][0] < _tz_sw["none"][0] - 1e-6, f"{_tz_sw}")
@@ -12792,6 +12792,114 @@ for _fl_c in ((_FL_RAD, _FL_FLOOR), (_FL_FLOOR, _FL_RAD)):
     R.check(f"the evidence predicts each circuit's draw over what it heats: {_fl_c[0]} above, {_fl_c[1]} below",
             abs(float(_fl_e._predict(_fl_p, _fl_reading, 40.0, 0.25)[0]) - _fl_want) < 1e-9, f"{_fl_want}")
 
+
+# Every reader of stored heat counts each slab the house has, once, up to what that slab's own floor can spend.
+_SH_N, _SH_OUT, _SH_TARGET = 8, -5.0, 21.0
+_sh_flat = np.full(_SH_N, _SH_OUT)
+_SH_START = dict(room_temperature=20.5, upper_floor_temperature=20.5, lower_floor_temperature=20.5, slab_temperature=21.5,
+                 upper_slab_temperature=21.5, buffer_tank_temperature=30.0, outdoor_temperature=_SH_OUT)
+_SH_AIR = {True: ("upper_floor_temperature", "lower_floor_temperature"), False: ("room_temperature",)}
+
+
+def _sh_opt(p):
+    return _tr_opt.HeatPumpOptimizer(_oe_Model(p), _tr_opt.OptimizationConfig(
+        horizon_hours=2, time_step_minutes=15, target_temp=_SH_TARGET, min_temp=19.0, max_temp=23.0))
+
+
+def _sh_readers(p, start):
+    """What each reader makes of ``start``, thermal kWh or money: the horizon's end, one row and a batch; the heat
+    stored, bare and capped; the settlement's rows from ``_SH_START`` to it; and the battery view."""
+    opt, s = _sh_opt(p), _oe_State(**{**_SH_START, **start})
+    before = opt.model.simulate_trajectory(_oe_State(**_SH_START), np.zeros(1), _fl_W(outdoor_temps=_sh_flat[:1]))
+    walk = opt.model.simulate_trajectory(s, np.zeros(1), _fl_W(outdoor_temps=_sh_flat[:1]))
+    end = before._replace(**{name: None if track is None else np.array([getattr(before, name)[0], track[0]])
+                             for name, track in walk._asdict().items() if name in ("room", "slab", "upper", "lower", "buffer", "upper_slab")})
+    cost, batch = opt._terminal_cost(np.ones(_SH_N), _sh_flat)
+    row = cost(end.room, end.slab, end.upper, end.lower, end.buffer, end.upper_slab)
+    rows = batch({name: None if track is None else track[None] for name, track in end._asdict().items()})
+    caps = opt._settlement_caps(_sh_flat)
+    h = SimpleNamespace(n_steps=1, humidity=None, comfort_targets=None, dt=1.0, initial_state=_oe_State(**_SH_START), room_heat_kw=None,
+                        outdoor_temps=_sh_flat[:1], wind_speeds=[0.0], precipitation=[0.0], solar_radiation=[0.0])
+    view = _tr_bat.build(p, s, comfort_min=19.0, comfort_max=23.0, dhw_min=45.0, dhw_max=60.0, cop=3.0,
+                         slab_max=_tr_opt.slab_settlement_caps(p, _SH_TARGET, _SH_OUT))
+    return {"horizon end": -row, "horizon end, batch": -float(rows[0]), "stored heat": opt._stored_thermal_energy(s),
+            "stored heat, capped": opt._stored_thermal_energy(s, caps=caps),
+            "settlement row": _tr_opt._settlement_schedule(opt, h, end, end.buffer, None)[0]["stored_kw_th"],
+            "battery": sum(c.stored_kwh for c in view.components)}
+
+
+def _sh_gain(p, field, kwh, **base):
+    """What each reader gains from ``kwh`` more in one store."""
+    mass = {slab.field: slab.mass for slab in _oe_em.slabs(p)}[field]
+    was = {**_SH_START, **base}
+    low, high = _sh_readers(p, base), _sh_readers(p, {**base, field: was[field] + kwh / mass})
+    return {name: high[name] - low[name] for name in low}
+
+
+_sh_like = _fl_house(_FL_FLOOR, _FL_FLOOR)
+_sh_got = {field: _sh_gain(_sh_like, field, 1.0) for field in ("upper_slab_temperature", "slab_temperature")}
+_sh_kwh = {name: 1.0 for name in ("stored heat", "stored heat, capped", "settlement row", "battery")}
+R.check("two like floors with floor heating: 1 kWh in either slab counts alike for every reader, and is 1 kWh",
+        all(abs(up - low) < 1e-9 and up > 0.0 for up, low in zip(*(_sh_got[f].values() for f in _sh_got)))
+        and all(abs(_sh_got[f][name] - kwh) < 1e-9 for f in _sh_got for name, kwh in _sh_kwh.items()), f"{_sh_got}")
+
+_sh_uneven = _fl_house(_FL_FLOOR, _FL_FLOOR, upper_floor_heat_loss=0.05, lower_floor_heat_loss=0.09, upper_floor_area_ratio=0.4,
+                       house_heat_loss_scale=1.2, lower_floor_loss_ratio=1.1, internal_gains=0.3)
+_sh_caps = _tr_opt.slab_settlement_caps(_sh_uneven, _SH_TARGET, _SH_OUT)
+_sh_want = {"upper_slab": 21.0 + (0.05 * 1.2 * 26.0 - 0.3 * 0.4) / (0.010 * 140.0 * 0.4),
+            "slab": 21.0 + (_sh_uneven.lower_floor_heat_loss_learned * 1.2 * 26.0 - 0.3 * 0.6) / 0.7}
+R.check("each slab's cap is what sustains its own floor: that floor's loss, its share of the gains, its own transfer",
+        _sh_caps.keys() == _sh_want.keys() and all(abs(_sh_caps[k] - _sh_want[k]) < 1e-9 for k in _sh_want)
+        and abs(_sh_want["slab"] - _sh_want["upper_slab"]) > 0.5, f"{_sh_caps} {_sh_want}")
+_sh_past = {field: _sh_gain(_sh_uneven, field, 1.0, **{field: _sh_want[cap]})
+            for cap, field in (("upper_slab", "upper_slab_temperature"), ("slab", "slab_temperature"))}
+_sh_under = {field: _sh_gain(_sh_uneven, field, 0.5, **{field: _sh_want[cap] - 0.5 / mass})
+             for cap, field, mass in (("upper_slab", "upper_slab_temperature", 0.045 * 56.0), ("slab", "slab_temperature", 3.15))}
+R.check("unequal floors: each slab counts up to its own cap and nothing past it, but for the bare sum the settlement telescopes",
+        all(abs(got[name]) < 1e-9 for got in _sh_past.values() for name in ("horizon end", "horizon end, batch", "stored heat, capped"))
+        and all(abs(got[name] - 0.5) < 1e-9 for got in _sh_under.values() for name in _sh_kwh) and all(got["horizon end"] > 0.0 for got in _sh_under.values()),
+        f"{_sh_past} {_sh_under}")
+_sh_view = _tr_bat.build(_sh_uneven, _oe_State(**_SH_START), comfort_min=19.0, comfort_max=23.0, dhw_min=45.0, dhw_max=60.0, cop=3.0, slab_max=_sh_caps)
+R.check("the battery view fills each slab to its own cap",
+        {c.name: c.max_temperature for c in _sh_view.components if "slab" in c.name} == _sh_caps, str(_sh_view.components))
+_sh_heat = {rk: _tr_opt.slab_settlement_caps(_sh_like, _SH_TARGET, _SH_OUT, rk) for rk in (None, (0.2, 0.0), (0.0, 0.2))}
+R.check("a floor's own room heat lowers its own slab's cap alone",
+        all(abs(_sh_heat[rk][cap] - (_sh_heat[None][cap] - 0.2 / 0.7 * (cap == down))) < 1e-9
+            for rk, down in (((0.2, 0.0), "upper_slab"), ((0.0, 0.2), "slab")) for cap in ("upper_slab", "slab")), f"{_sh_heat}")
+_sh_tank = {c: _sh_opt(_oe_replace(_sh_uneven, upper_floor_emitter=c[0], lower_floor_emitter=c[1]))._settlement_caps(_sh_flat) for c in _FL_COMBOS}
+R.check("a tank that is no store is capped at the hottest slab, at the room where there is none",
+        [caps["buffer"] for caps in _sh_tank.values()] == [
+            21.0, _sh_caps["slab"], _sh_caps["upper_slab"], max(_sh_caps.values())], f"{_sh_tank}")
+
+# The reference thermostat: each floor by its kind. A tank at its room's temperature loses nothing into the floors,
+# and behind one valve only floors of one kind draw alike.
+for _sh_name, _sh_fields in (("no valve", {}), ("a valve", {**_FL_VALVE, "mixing_valve_target": 40.0, "buffer_max_temp": 90.0, "max_electrical_power": 4.0})):
+    for _sh_kinds, _sh_two in [(c, True) for c in _FL_COMBOS] + [((None, k), False) for k in (_FL_RAD, _FL_FLOOR)]:
+        if _sh_fields and _sh_two and _sh_kinds[0] != _sh_kinds[1]:
+            continue
+        _sh_p = _fl_house(*_sh_kinds, two_zone_enabled=_sh_two, **_sh_fields)
+        _sh_from = _oe_State(**{**_SH_START, "buffer_tank_temperature": _sh_p.buffer_room_temp})
+        _sh_still = _fl_W(outdoor_temps=_sh_flat, **{k: np.zeros(_SH_N) for k in ("wind_speeds", "precipitation", "solar_radiation")})
+        _sh_held = _tr_opt._thermostat_held_state(_oe_Model(_sh_p), _sh_from, _sh_still, _SH_TARGET)
+        _sh_end = _sh_opt(_sh_p)._compute_baseline_power(_sh_still, _sh_from, 0.25)[1]
+        _sh_stores = _SH_AIR[_sh_two] + tuple(slab.field for slab in _oe_em.slabs(_sh_p))
+        _sh_drift = {k: getattr(_sh_end, k) - getattr(_sh_held, k) for k in _sh_stores}
+        R.check(f"{_sh_name}, {_sh_kinds[0] or 'one zone'} and {_sh_kinds[1]}: the reference thermostat holds like floors at the target, each slab steady",
+                max(map(abs, _sh_drift.values())) < 1e-9 and all(abs(getattr(_sh_held, k) - _SH_TARGET) < 1e-9 for k in _SH_AIR[_sh_two]), f"{_sh_drift}")
+
+
+def _sh_need(kinds, r, loss, temps):
+    """The thermostat's need of a house whose floors are ``temps`` = (upper air, lower air, upper slab, lower slab)."""
+    m2 = 140.0 * (1.0 - r)
+    p = _fl_house(*kinds, radiator_power_fraction=r, upper_floor_area_ratio=r, solar_upper_fraction=r, upper_floor_heat_loss=loss[0],
+                  lower_floor_heat_loss=loss[1], slab_thermal_mass=0.045 * m2, slab_heat_transfer=0.010 * m2)
+    s = _oe_State(**dict(zip(("upper_floor_temperature", "lower_floor_temperature", "upper_slab_temperature", "slab_temperature"), temps)))
+    return _tr_opt._thermostat_demand(_oe_Model(p), s, _SH_TARGET, _SH_OUT, 0.0, 0.0, 100.0, 0.25)
+
+
+R.check("swapping the floors, their kinds and temperatures leaves the thermostat's need where it was",
+        all(abs(_sh_need(c, 0.35, (0.05, 0.09), (20.0, 20.8, 23.0, 25.0)) - _sh_need(c[::-1], 0.65, (0.09, 0.05), (20.8, 20.0, 25.0, 23.0))) < 1e-9
+            for c in _FL_COMBOS))
 
 
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))

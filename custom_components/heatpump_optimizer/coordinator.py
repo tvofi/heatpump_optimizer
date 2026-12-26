@@ -415,7 +415,7 @@ from .optimizer import (
     SolveInputs,
     SolveLimits,
     optimize_in_process,
-    slab_settlement_cap,
+    slab_settlement_caps,
 )
 # After every other import: the numbers' restores register behind theirs.
 from . import number_restore
@@ -9959,13 +9959,13 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             dhw_min=params.dhw_min_temp,
             dhw_max=params.dhw_max_temp,
             cop=cop,
-            # The slab's ceiling is the optimizer's settlement cap, not a
+            # Each slab's ceiling is the optimizer's settlement cap, not a
             # comfort offset: heat above the temperature that sustains the
             # target is heat the plan can never spend, so counting it as
             # capacity overstates the store. Read at the outdoor temperature
             # in force now — the view is a snapshot of the house as it stands,
             # like every other figure in it.
-            slab_max=slab_settlement_cap(
+            slab_max=slab_settlement_caps(
                 params,
                 ctx._opt_config.target_temp,
                 ctx._current_state.outdoor_temperature,

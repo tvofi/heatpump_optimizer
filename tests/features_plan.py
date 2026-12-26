@@ -4850,7 +4850,7 @@ def _mb_build(state, *, comfort=(19.0, 23.0), slab_max=None, **fields):
     return _mb_bat.build(
         _mb_om.ThermalParameters(**fields), state,
         comfort_min=comfort[0], comfort_max=comfort[1],
-        dhw_min=45.0, dhw_max=60.0, cop=3.0, slab_max=slab_max,
+        dhw_min=45.0, dhw_max=60.0, cop=3.0, slab_max=None if slab_max is None else {"slab": slab_max},
     )
 
 

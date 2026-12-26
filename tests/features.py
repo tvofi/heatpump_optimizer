@@ -13216,7 +13216,7 @@ def _two_zone_rad_demand():
                        lower_floor_temperature=23.0, slab_temperature=30.0,
                        buffer_tank_temperature=24.0, outdoor_temperature=-5.0)
     return _thermostat_demand(
-        _tm, _ts, 21.0, -5.0, 0.0, 0.0, 0.0, 0.25, _tp.slab_heat_transfer_floored)
+        _tm, _ts, 21.0, -5.0, 0.0, 0.0, 0.0, 0.25)
 
 
 # Unvalved, the two-zone reference still replaces the tank's standing loss
@@ -13232,7 +13232,7 @@ def _two_zone_unvalved_loss():
             _um, ThermalState(room_temperature=21.0, upper_floor_temperature=21.0,
                               lower_floor_temperature=21.0, slab_temperature=25.0,
                               buffer_tank_temperature=tank, outdoor_temperature=-5.0),
-            21.0, -5.0, 0.0, 0.0, 0.0, 0.25, _up.slab_heat_transfer_floored)
+            21.0, -5.0, 0.0, 0.0, 0.0, 0.25)
     return _at(50.0) - _at(20.0), _up.buffer_tank_heat_loss_coefficient * 30.0
 
 
@@ -13261,7 +13261,7 @@ def _single_valve_charge_landing():
     _ss = ThermalState(room_temperature=21.0, slab_temperature=25.0,
                        buffer_tank_temperature=26.0, outdoor_temperature=-5.0)
     _sd = _thermostat_demand(
-        _sm, _ss, 21.0, -5.0, 0.0, 0.0, 0.0, 0.25, _sp.slab_heat_transfer_floored)
+        _sm, _ss, 21.0, -5.0, 0.0, 0.0, 0.0, 0.25)
     _, _sdt, _, _ = single_valve_rates(_sp, 26.0, 25.0, _sd, -5.0, _su, None, 0.25)
     return 26.0 + float(_sdt) * 0.25, valve_flow_set(_sp, None, -5.0, _su, valve_ua(_sp))
 
@@ -34008,7 +34008,7 @@ from heatpump_optimizer.payload import (  # noqa: E402
 )
 from heatpump_optimizer.optimizer import (  # noqa: E402
     classify_space_steps as _classify, slot_drivers as _cl_sd, EndGap as _cl_gap,
-    slab_settlement_cap as _slab_cap,
+    slab_settlement_caps as _slab_caps,
 )
 
 # Ten steps. Prices rise, so the 35th percentile sits low and the later steps
@@ -34178,12 +34178,12 @@ _bat_state = ThermalState(
     outdoor_temperature=-10.0,
     buffer_tank_temperature=None,
 )
-_bat_cap = _slab_cap(_bat_params, 21.0, -10.0)
+_bat_cap = _slab_caps(_bat_params, 21.0, -10.0)["slab"]
 _bat_new = battery_view.build(
     _bat_params, _bat_state,
     comfort_min=19.0, comfort_max=23.0,
     dhw_min=45.0, dhw_max=60.0, cop=3.0,
-    slab_max=_bat_cap,
+    slab_max={"slab": _bat_cap},
 )
 _bat_old = battery_view.build(
     _bat_params, _bat_state,
@@ -34222,7 +34222,7 @@ _rad_cfg.pop("heating_response_hours", None)
 _rad_params = ThermalParameters.from_config(
     {"tibber_token": "x", "weather_entity": "weather.home", **_rad_cfg}
 )
-_rad_cap = _slab_cap(_rad_params, 21.0, -15.0)
+_rad_cap = _slab_caps(_rad_params, 21.0, -15.0)["slab"]
 R.check(
     "a radiator install moves the OTHER way: the cap is above comfort + 6",
     _rad_cap > 23.0 + 6.0,
@@ -34236,12 +34236,12 @@ _tiny = ThermalParameters.from_config(
     {"tibber_token": "x", "weather_entity": "weather.home",
      "slab_heat_transfer": 0.01}
 )
-_tiny_cap = _slab_cap(_tiny, 21.0, -15.0)
+_tiny_cap = _slab_caps(_tiny, 21.0, -15.0)["slab"]
 _tiny_slab = next(
     c
     for c in battery_view.build(
         _tiny, _bat_state, comfort_min=19.0, comfort_max=23.0,
-        dhw_min=45.0, dhw_max=60.0, cop=3.0, slab_max=_tiny_cap,
+        dhw_min=45.0, dhw_max=60.0, cop=3.0, slab_max={"slab": _tiny_cap},
     ).components
     if c.name == "slab"
 )
@@ -34271,7 +34271,7 @@ R.check(
 # ~63 °C, so two checks below pin the bound from both sides: the schema
 # minimum (0.01 kW/°C, raw cap in the hundreds) and a reachable LOW
 # ceiling (45 °C, a low-temperature store) against derive's own worst
-# case. Deleting the `buffer_max_temp` min() in slab_settlement_cap
+# case. Deleting the `buffer_max_temp` min() in slab_settlement_caps
 # fails both.
 _span_transfers = set()
 _span_worst = 0.0
@@ -34308,7 +34308,7 @@ for _structure in (
                                  "weather_entity": "weather.home", **_cfg}
                             )
                             _span_transfers.add(_p.slab_heat_transfer)
-                            _c = _slab_cap(_p, 21.0, -25.0)
+                            _c = _slab_caps(_p, 21.0, -25.0)["slab"]
                             if _c > _span_worst:
                                 _span_worst = _c
                                 _span_worst_cfg = _cfg
@@ -34333,9 +34333,9 @@ _low_p = ThermalParameters.from_config(
 )
 R.check(
     "a low-temperature plant clamps derive's worst case to its own ceiling",
-    abs(_slab_cap(_low_p, 21.0, -25.0) - 45.0) < 1e-9
+    abs(_slab_caps(_low_p, 21.0, -25.0)["slab"] - 45.0) < 1e-9
     and _span_worst > 45.0,
-    f"capped {_slab_cap(_low_p, 21.0, -25.0):.1f} vs unclamped "
+    f"capped {_slab_caps(_low_p, 21.0, -25.0)['slab']:.1f} vs unclamped "
     f"{_span_worst:.1f} °C",
 )
 
@@ -34372,7 +34372,7 @@ for _d2s2_zone in (False, True):
             ThermalState(
                 room_temperature=21.0, upper_floor_temperature=21.0,
                 lower_floor_temperature=21.0, outdoor_temperature=5.0,
-                slab_temperature=_slab_cap(_d2s2_p, 21.0, 5.0),
+                slab_temperature=_slab_caps(_d2s2_p, 21.0, 5.0)["slab"],
             ),
             electrical_power=0.0, outdoor_temp=5.0, dt_hours=1.0 / 60,
         )
@@ -49615,7 +49615,7 @@ def _sw_run(two_zone, buf, base, cop=2.0, n=3, outdoor=0.0):
         solar_radiation=[0.0] * n,
     )
     ramp = lambda k: [float(k * i * i + 20) for i in range(n + 1)]
-    traj = (ramp(1), ramp(2), ramp(3), ramp(4))
+    traj = _sw_types.SimpleNamespace(room=ramp(1), slab=ramp(2), upper=ramp(3), lower=ramp(4), upper_slab=None)
     try:
         return _sw_sched(opt, h, traj, None if buf is None else ramp(5)[: buf], base)
     except Exception as exc:  # a mutant that crashes must fail a named check
