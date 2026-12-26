@@ -5,7 +5,7 @@ target=b747001e5b770c427128ad3aca2a1ecdce9a1e5d
 main=fa4cebecc866c65898c444af7b823637e8886d04
 tree=bf742a9df5440a30573cd97892c8cc1b6e0380de
 
-structure: NOT RUN
+structure rc=0 (92 s, logs/000.log)
 arch_score: NOT RUN
 arch_score_head: NOT RUN
 entities: NOT RUN
