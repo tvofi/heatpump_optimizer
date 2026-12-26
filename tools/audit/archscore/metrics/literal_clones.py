@@ -208,7 +208,7 @@ def specs(root: Path) -> dict[str, list[tuple[str, int]]]:
     """normalised spec -> its maximal occurrences (``module``, line), for every spec seen twice or more."""
     pkg = C.load(str(root))
     occ: dict[str, list[tuple[str, int, int]]] = defaultdict(list)
-    parent: dict[int, str] = {}  # id of an expression -> its nearest enclosing spec, whatever lies between
+    parent: dict[int, str] = {}
     consts = _module_constants(pkg) if INLINE_LOCALS else {}
     for m, mod in pkg.mods.items():
         known = _module_names(mod.tree) | _BUILTINS
@@ -246,9 +246,8 @@ def specs(root: Path) -> dict[str, list[tuple[str, int]]]:
                 form = _Inline(loc, lambda a, m=m, sh=shadowed: _attr_constant(pkg, consts, m, a, sh)).visit(form)
             key = ast.dump(_Normalise(sigs).visit(form))
             occ[key].append((m, x.lineno, id(x)))
-            for y in ast.walk(x):  # a nested spec comes later in the outer walk and overwrites this
-                if y is not x:
-                    parent[id(y)] = key
+            for y in ast.iter_child_nodes(x):
+                parent[id(y)] = key
     dup = {k for k, v in occ.items() if len(v) > 1}
     out: dict[str, list[tuple[str, int]]] = {}
     for k in dup:

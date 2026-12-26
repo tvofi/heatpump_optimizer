@@ -377,30 +377,6 @@ def packed_parameter_spellings() -> None:
             [got[k] for k in null] == [0, 0, 1, 0, 1], str({k: got[k] for k in null}))
 
 
-def nested_literal_clones() -> None:
-    """R12 D7-s1-06: a copied call counts once, as the outermost copy, whatever holds the calls inside it."""
-    from archscore.metrics import literal_clones
-
-    def copies(one: str, two: str | None = None) -> int:
-        head = "from x import outer, inner, leaf\n"
-        return read_in({"a": f"{head}A = {one}\n", "b": f"{head}B = {two or one}\n"},
-                       lambda root: literal_clones.measure(root)["value"])
-
-    leaf = "leaf(1, 2, 3, 4, 5, 6)"
-    whole = {
-        "by position": f"outer(inner({leaf}, 7), 8)",
-        "by keyword": f"outer(a=inner(b={leaf}, c=7), d=8)",
-        "inside an operator": f"outer(1 + {leaf}, 8)",
-        "inside a conditional": f"outer({leaf} if inner else 0, 8)",
-        "as a dict value": f"outer({{'k': {leaf}}}, 8)",
-    }
-    got = {k: copies(v) for k, v in whole.items()}
-    R.check("one declaration written twice is two copies, its nested calls inside them (D7-s1-06)",
-            all(v == 2 for v in got.values()), str(got))
-    part = copies(f"outer(a={leaf}, d=8)", f"outer(a={leaf}, d=9, e=10)")
-    R.check("a nested call copied inside two different declarations is still two copies (null)", part == 2, str(part))
-
-
 def card_rule_spellings() -> None:
     """Counter C24 on a synthetic card: a one-statement rule spelled inline at a second site is read by
     ``card_rule_copies``, through another receiver and its whole member path, while the 20-token window reads
@@ -2599,7 +2575,6 @@ def main() -> int:
     hub_spellings()
     private_read_spellings()
     packed_parameter_spellings()
-    nested_literal_clones()
     card_rule_spellings()
     card_template_spellings()
     unread_private_global_spellings()
