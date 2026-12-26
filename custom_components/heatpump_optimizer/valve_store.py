@@ -1114,30 +1114,30 @@ def valve_two_zone_delivery(
 def valve_two_zone_batch(
     p: ThermalParameters, temps: tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray | None],
     flow_set: float, thermal_power: np.ndarray, q_buf_loss: np.ndarray, ext: Any,
-    dt: float, two_tank: bool, plant: tuple[float, float, float, float, bool], *, emitter_factor: float = 1.0,
+    dt: float, two_tank: bool, plant: tuple[float, float, float, float], *, direct: bool,
 ) -> tuple[np.ndarray, np.ndarray, Any, Any]:
     """The batch twin of ``valve_two_zone_delivery``'s store law.
 
     ``temps`` is the upper floor, slab, tank and wood tank. ``plant`` is the
-    batch's hoisted radiator and floor conductances, tank and wood
-    capacities and ``slab_fed_direct``. Returns ``(q_rad, q_floor, wood_draw, q_wood_loss)``, the
+    batch's hoisted radiator and floor conductances and tank and wood
+    capacities, and ``direct`` its ``slab_fed_direct``. Returns ``(q_rad, q_floor, wood_draw, q_wood_loss)``, the
     last two ``None`` off the two-tank topology. Lifted
     out of ``simulate_trajectory_batch`` unchanged (R11-OUTSIDE-HYBRID-SOURCE,
     #4001, Markus8510), every expression in the scalar's order."""
     T_upper, T_slab, T_buf, T_wood = temps
-    ua_rad, ua_floor, C_buf, C_w, direct = plant
+    ua_rad, ua_floor, C_buf, C_w = plant
     supply = (
         np.maximum(T_wood, T_buf)
         if two_tank and T_wood is not None
         else T_buf
     )
     t_mix = np.minimum(supply, flow_set)
-    q_rad = np.maximum(0.0, ua_rad * (t_mix - T_upper)) * emitter_factor
+    q_rad = np.maximum(0.0, ua_rad * (t_mix - T_upper))
     q_floor = np.maximum(
         0.0,
         ua_floor
         * ((T_buf if direct else t_mix) - T_slab),
-    ) * emitter_factor
+    )
     floor_temp = np.minimum(T_upper, T_slab)
     drawn = q_rad + q_floor
     scale, zero, wood_draw, q_wood_loss = _stores_backing(

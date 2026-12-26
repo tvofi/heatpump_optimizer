@@ -28,7 +28,6 @@ so the restore reaches it with no coordinator.
 from __future__ import annotations
 
 import logging
-import math
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import date, datetime
@@ -83,7 +82,7 @@ _STANDING: WeakKeyDictionary[Any, _Standing] = WeakKeyDictionary()
 _FLOWS: WeakKeyDictionary[Any, _Flow] = WeakKeyDictionary()
 
 
-def _stand_of(entry: Any) -> _Standing:
+def _standing(entry: Any) -> _Standing:
     return _STANDING.setdefault(entry, _Standing())
 
 
@@ -128,7 +127,7 @@ def _reading(hass: HomeAssistant, entity_id: str) -> float | None:
 
 def forget_stop(entry: Any) -> None:
     """The space pump is not ours to stop now: no stop, nor its clock, is remembered."""
-    held = _stand_of(entry)
+    held = _standing(entry)
     held.tank, held.alone = pump_schedule.TankStop(), False
 
 
@@ -167,13 +166,12 @@ def _house(config: EntryConfig, space: SpaceFacts) -> pump_schedule.TankHouse:
         rails=pump_schedule.floor_rails(params, pump_schedule.read_zones(space.state, health, listed, params.two_floors), floors, listed),
         top_c=top_c, target_c=max(target_c, rooms.highest_target_c(listed, top_c)),
         outdoor_c=health.live(CONF_OUTDOOR_TEMP_ENTITY) if config.outdoor_temp_entity else space.forecast_c,
-        fired_c=pump_schedule.fired_store_c(params, config, health, space.external_heat), ceiling_c=params.buffer_max_temp,
-        pays=space.result is not None and space.result.pump_stands)
+        fired_c=pump_schedule.fired_store_c(params, config, health, space.external_heat), ceiling_c=params.buffer_max_temp)
 
 
 async def async_drive_space(hass: HomeAssistant, entry: Any, config: Any, space: SpaceFacts) -> None:
     """The space pump's command: today's answer, less the stop a proven tank adds (``pump_schedule``)."""
-    held = _stand_of(entry)
+    held = _standing(entry)
     on, reason = pump_schedule.space_pump_follows(
         space.result, space.action, space.now, space.opt_config.dt_hours, space.rails,
         space.state.outdoor_temperature)
@@ -185,25 +183,7 @@ async def async_drive_space(hass: HomeAssistant, entry: Any, config: Any, space:
     await command(hass, entry, config, SPACE, on, reason)
 
 
-def planned_stop_of(entry: Any, config: Any, space: SpaceFacts | None) -> pump_schedule.PlannedStop | None:
-    """``SolveInputs.planned_stop``: the tank stop as a plan made now meets it; None where the pump keeps
-    today's answer, or (no ``space``) is not driven."""
-    if not space or not pump_schedule.tank_between(space.params, config) or space.overridden:
-        return None
-    house = _house(EntryConfig.from_mapping(config), space)
-    if not house.rails or house.outdoor_c is None or house.fired_c is None:
-        return None
-    params, health = space.params, space.health or InputHealth()
-    read = pump_schedule.read_zones(space.state, health, space.listed, params.two_floors)
-    zones = (("upper", read.upper_floor_temperature), ("lower", read.lower_floor_temperature)) \
-        if params.two_floors else (("room", read.room_temperature),)
-    return pump_schedule.PlannedStop(
-        was=_stand_of(entry).tank, zones=tuple(name for name, temp in zones if temp is not None),
-        fired=pump_schedule.PlannedStop.fired_store(params) if house.fired_c > -math.inf else None,
-        asked_c=rooms.highest_target_c(space.listed, house.top_c), ceiling_c=house.ceiling_c)
-
-
-def _flow_since(hass: HomeAssistant, config: Any, params: Any, before: _Flow) -> _Flow:
+def _flow(hass: HomeAssistant, config: Any, params: Any, before: _Flow) -> _Flow:
     """What the space pump did since ``before`` was read: the entity's reading, never the command's.
 
     Judged only behind a proven tank; without a pump entity too every sample is judged as if none stood."""
@@ -217,8 +197,8 @@ def _flow_since(hass: HomeAssistant, config: Any, params: Any, before: _Flow) ->
 
 
 def observe_flow(owner: Any, hass: HomeAssistant, config: Any, params: Any) -> None:
-    """Once per cycle, before a learner asks: ``owner``'s (a coordinator's) record of :func:`_flow_since`."""
-    _FLOWS[owner] = _flow_since(hass, config, params, _FLOWS.get(owner, _Flow()))
+    """Once per cycle, before a learner asks: ``owner``'s (a coordinator's) record of :func:`_flow`."""
+    _FLOWS[owner] = _flow(hass, config, params, _FLOWS.get(owner, _Flow()))
 
 
 def flow_of(owner: Any) -> str | None:
@@ -243,7 +223,7 @@ async def async_stop(hass: HomeAssistant, entry: Any, config: Any) -> None:
     :func:`off_restore.async_close` then refuses every later arm. No await lies
     between the two, so this goes out before the entry is closing."""
     await off_restore.async_landed(hass, entry, SPACE)
-    if not _stand_of(entry).alone:
+    if not _standing(entry).alone:
         return
     await command(hass, entry, config, SPACE, True, "Home Assistant is stopping")
     await off_restore.async_close(hass, entry)

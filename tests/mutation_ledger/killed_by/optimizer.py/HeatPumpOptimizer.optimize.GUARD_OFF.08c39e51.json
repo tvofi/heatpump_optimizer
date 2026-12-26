@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer.optimize GUARD_OFF 08c39e51",
-  "killed_by": "tests/manual_plan.py",
-  "old": "                    if rel_s:",
-  "reason": "Measured by the fixer on tests/manual_plan.py, run whole on a mutated copy: GUARD_OFF (`if False:`) took it from no failed check to at least one."
-}

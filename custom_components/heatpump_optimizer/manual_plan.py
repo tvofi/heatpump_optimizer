@@ -25,13 +25,10 @@ Three things carry subtle intent and are worth stating once here:
 """
 from __future__ import annotations
 
-import logging
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Any, NamedTuple
-
-import numpy as np
 
 from .drift import comparable_ts, stored_instant, utc_elapsed_seconds, utc_instant, utc_shift
 from .const import MANUAL_PLAN_WINDOW_HOURS, MODE_BOOST, MODE_COMFORT, MODE_OFF
@@ -40,8 +37,6 @@ from .thermal_model import channel_heating_steps
 
 if TYPE_CHECKING:
     from .optimizer import OptimizationResult
-
-_LOGGER = logging.getLogger(__name__)
 
 # Pin encoding shared with the optimizer's bounds construction. The optimizer
 # reads a per-step float array as: NaN -> free to be chosen, 0 -> forced off,
@@ -61,24 +56,6 @@ Slot = tuple[datetime, datetime]
 def _pin_is_free(pin: float) -> bool:
     """True when a pin leaves the step to the optimizer (NaN)."""
     return pin != pin
-
-
-def free_pins(pins: np.ndarray | None, released: set[int], steps: Iterable[int]) -> None:
-    """Hand ``steps`` of one channel back to the optimizer, in place, and note them in ``released``."""
-    if pins is not None:
-        for i in steps:
-            pins[i] = float("nan")
-            released.add(i)
-
-
-def abandon_forced_off(name: str, pins: np.ndarray | None, released: set[int], rounds: int) -> None:
-    """Free every forced-off step of a channel whose pins ``rounds`` of repair could not make safe."""
-    if pins is None:
-        return
-    free_pins(pins, released, [i for i, value in enumerate(pins.tolist()) if not _pin_is_free(value) and value < 0.5])
-    # Debug: the ``manual_plan_released`` notification tells the user, once (#2337).
-    _LOGGER.debug("Manual %s plan could not be made safe in %d rounds; releasing every forced-off slot on that "
-                  "channel and planning it freely", name, rounds)
 
 
 class ManualPlanError(ValueError):

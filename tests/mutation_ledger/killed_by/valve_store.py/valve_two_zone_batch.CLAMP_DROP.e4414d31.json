@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:valve_two_zone_batch CLAMP_DROP e4414d31",
-  "killed_by": "tests/features_model.py",
-  "old": "    q_rad = np.maximum(0.0, ua_rad * (t_mix - T_upper)) * emitter_factor",
-  "reason": "Measured by the fixer on the span \"keeps the heat in the tank where the pump stands\" of tests/features_model.py, run alone on a mutated copy: CLAMP_DROP (`q_rad = (0.0) * emitter_factor`) took it from no failed check to at least one."
-}

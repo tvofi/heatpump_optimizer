@@ -7443,7 +7443,7 @@ from heatpump_optimizer.thermal_model import ThermalParameters as _TS_Params, Th
 from homeassistant.const import EVENT_HOMEASSISTANT_STOP as _TS_STOP  # noqa: E402
 
 _TS_T0 = datetime(2026, 3, 10, 12, 0, tzinfo=UTC)
-_ts_warm = _ts_ps.TankHouse(True, [(24.0, 20.0), (22.0, 20.0)], 24.0, 21.5, 5.0, -_ts_math.inf, 70.0, pays=True)
+_ts_warm = _ts_ps.TankHouse(True, [(24.0, 20.0), (22.0, 20.0)], 24.0, 21.5, 5.0, -_ts_math.inf, 70.0)
 _ts_none = _ts_ps.TankStop()
 
 
@@ -7496,9 +7496,6 @@ _ts_day = (_ts_after(24 * 60 - 1, True), _ts_after(24 * 60, True), _ts_after(9.9
 R.check("a stand of 24 h is broken for 10 minutes and goes on while the rooms stay warm",
         _ts_day == ((True, False, "kept"), (False, True, "changed"), (False, True, "kept"), (True, False, "changed"),
                     (False, True, "kept"), (True, False, "changed"), (False, False, "changed"), (False, False, "changed")), f"{_ts_day}")
-_ts_idle = [_ts_after(m, h, x, pays=False) for m, h, x in ((99, False, False), (99, True, False), (5, False, True))]
-R.check("a stand that the plan is no lower with never begins, and one that has begun or is exercised stays until the rooms end it",
-        _ts_idle == [(False, False, "kept"), (True, False, "kept"), (False, True, "kept")], f"{_ts_idle}")
 R.check("a clock set back leaves the age unknowable: no wait is counted from it",
         (_ts_after(-60, False), _ts_after(-60, True, **_ts_cool)) == ((True, False, "changed"), (False, False, "changed"))
         and _ts_after(0, False) == (False, False, "kept"), f"{_ts_after(-60, False)}")
@@ -7580,7 +7577,7 @@ def _ts_coord(name, states=None, plan=1.0, **extra):
     coord = Coord(hass, FakeEntry(data={k: v for k, v in cfg.items() if v is not None}, entry_id=f"ts_{name}"))
     coord._mode = "auto"
     coord._optimization_result = SimpleNamespace(power_schedule=[plan] * 96, dhw_power_schedule=[0.0] * 96, optimal_setpoints=[21.0] * 96,
-                                                 room_temp_trajectory=[], pump_stands=True, timestamps=[_TS_T0 + timedelta(minutes=15 * i) for i in range(96)])
+                                                 room_temp_trajectory=[], timestamps=[_TS_T0 + timedelta(minutes=15 * i) for i in range(96)])
     coord._current_action = {"heat_pump_on": plan > 0.05, "displace_value": 0.0}
     coord._plan_is_stale = lambda *a, **k: False
     return hass, coord
@@ -7603,7 +7600,7 @@ def _ts_play(name, states=None, before=None, plan=1.0, away_state=None, **extra)
         coord._away_state = away_state
     coord._ctx._current_state.room_temperature = coord._ctx._current_state.upper_floor_temperature = 24.0
     _ca_run(_ts_pass(coord, before=None if before is None else (lambda: before(coord))))
-    return [svc for svc, entity in _rf_sent(hass) if entity == "switch.circ"], _ts_circ._stand_of(coord.entry).tank.holds
+    return [svc for svc, entity in _rf_sent(hass) if entity == "switch.circ"], _ts_circ._standing(coord.entry).tank.holds
 
 
 def _ts_boost(coord):
@@ -7617,13 +7614,12 @@ def _ts_fault(coord):
 _TS_SAME = {
     "volume not entered": dict(buffer_tank_volume=None), "no throttling valve": dict(mixing_valve_mode="none"), "95 L": dict(buffer_tank_volume=95.0),
     "combi store": dict(dhw_combi_tank_enabled=True, dhw_enabled=True),
+    "a wood tank the plan lacks": dict(wood_furnace_enabled=True, wood_tank_top_entity="sensor.w", states={"sensor.w": FakeState("60", unit="°C")}),
     "0.1 K under the top": dict(states={"sensor.indoor": FakeState("23.9", unit="°C")}),
     "freezing": dict(states={"sensor.outdoor": FakeState("-1.0", unit="°C")}), "outdoor lost": dict(states={"sensor.outdoor": FakeState("unavailable")}),
     "zone lost": dict(states={"sensor.indoor": FakeState("unavailable")}), "comfort mode": dict(before=lambda c: setattr(c, "_mode", "comfort")),
     "boost mode": dict(before=lambda c: setattr(c, "_mode", "boost")), "space boost": dict(before=_ts_boost), "fault held": dict(before=_ts_fault),
     "no plan": dict(before=lambda c: setattr(c, "_optimization_result", None)),
-    "the plan no lower with the stand": dict(before=lambda c: setattr(c._optimization_result, "pump_stands", False)),
-    "a wood tank the plan lacks": dict(wood_furnace_enabled=True, wood_tank_top_entity="sensor.w", states={"sensor.w": FakeState("60", unit="°C")}),
     "source under manual control": dict(before=lambda c: _ts_cm.hybrid_source.adopt(c, _ts_cm.hybrid_source.HybridFlags(manual=True)), hybrid_source_enabled=True),
     "fire, tank over the line": dict(wood_furnace_enabled=True, buffer_tank_temp_entity="sensor.buffer"),
     "fire, no tank thermometer": dict(wood_furnace_enabled=True), "outside heat detected": dict(before=lambda c: setattr(c, "_external_heat_active", True)), "a room near its floor": dict(
@@ -7644,7 +7640,7 @@ R.check("null control: every row that stays as today tells the pump to run, and 
 _ts_nopump = _ts_coord("no_pump", space_circulation_pump_entity=None)
 _ca_run(_ts_pass(_ts_nopump[1]))
 R.check("null control: without a pump entity nothing is written and nothing is remembered",
-        _ts_nopump[0].services.calls == [] and _ts_circ._stand_of(_ts_nopump[1].entry).tank == _ts_none, f"{_ts_nopump[0].services.calls}")
+        _ts_nopump[0].services.calls == [] and _ts_circ._standing(_ts_nopump[1].entry).tank == _ts_none, f"{_ts_nopump[0].services.calls}")
 
 _ts_home_soon = _ts_away.AwayState(active=True, target_temperature=16.0, return_time=_TS_T0 + timedelta(hours=10), hours_until_return=10.0)
 _ts_gone = _ts_replace(_ts_home_soon, return_time=None, hours_until_return=None)
@@ -7674,7 +7670,7 @@ for _ts_heat in (False, True):
                     "sensor.indoor": FakeState(str(_ts_t), unit="°C"), "sensor.outdoor": FakeState(str(_ts_out), unit="°C")}, 1.0 if _ts_heat else 0.0, buffer_tank_volume=_ts_vol)
                 _ca_run(_ts_pass(_ts_c))
                 _ts_today = _ts_heat or _ts_out < 0.0 or _ts_t < 20.3
-                _ts_grid.append((_ts_today, _rf_sent(_ts_h)[-1][0] == "turn_on", _ts_vol, _ts_t, _ts_out, _ts_circ._stand_of(_ts_c.entry).alone))
+                _ts_grid.append((_ts_today, _rf_sent(_ts_h)[-1][0] == "turn_on", _ts_vol, _ts_t, _ts_out, _ts_circ._standing(_ts_c.entry).alone))
 R.check("the new stop only adds a stop: wherever today's rule stops the pump the command is stop, and without the entered volume the two agree",
         len(_ts_grid) == 24 and not any(on and not today for today, on, *_rest in _ts_grid)
         and all(on == today for today, on, vol, *_rest in _ts_grid if vol is None)
@@ -7686,7 +7682,7 @@ async def _ts_let_go(how):
     """A stand, then ``how`` lets the pump go for a day, then a warm heating pass 5 K colder than the top."""
     hass, coord = _ts_coord(f"let_go_{how}")
     await _ts_pass(coord)
-    held = _ts_circ._stand_of(coord.entry).tank.holds
+    held = _ts_circ._standing(coord.entry).tank.holds
     hass.states.set("switch.circ", FakeState("off"))
     hass.states.set("sensor.indoor", FakeState("22.0", unit="°C"))
     if how == "off":
@@ -7700,7 +7696,7 @@ async def _ts_let_go(how):
         coord._mode = "off"
         await _ts_pass(coord, 24 * 60)
         coord._mode = "auto"
-    gone = _ts_circ._stand_of(coord.entry)
+    gone = _ts_circ._standing(coord.entry)
     after = gone.tank, gone.alone
     coord._plan_is_stale = lambda *a, **k: False
     await _ts_pass(coord, 24 * 60 + 5)
@@ -7805,161 +7801,5 @@ async def _ts_asked(pump, tripped=False, **extra):
 _ts_answers = [_ca_run(_ts_asked(*a, **k)) for a, k in ((("off",), {}), (("off", True), {}), (("on", True), {}), (("on",), {}), (("off",), dict(buffer_tank_volume=None)))]
 R.check("a learner of the room is refused while the pump stands, ahead of an open window, so the window detector is not fed; null control: with it running, or no proven tank, it is not",
         _ts_answers == ["space_pump_still", "space_pump_still", "ventilation", None, None], f"{_ts_answers}")
-
-R.section("R12-OWNER-CIRCULATION-PLANNING: the solve is handed the tank stop where the pump may be held")
-from heatpump_optimizer import manual_plan as _tp_mp, optimizer as _tp_opt
-from heatpump_optimizer.thermal_model import ThermalModel as _TP_Model
-
-
-_tp_horizon = _ts_cm.ForecastArrays(*(np.full(96, x) for x in (1.0, 5.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 80.0)))
-
-
-def _tp_stop(coord, now=_TS_T0):
-    return coord._solve_record(now, _tp_horizon).inputs.planned_stop
-
-
-def _tp_of(name, before=lambda c: None, **kw):
-    coord = _ts_coord(f"told_{name}", **kw)[1]
-    before(coord)
-    _ca_run(_ts_pass(coord))
-    return _tp_stop(coord)
-
-
-_tp_same = {k: _tp_of(f"same_{i}", **v) for i, (k, v) in enumerate(_TS_SAME.items())
-            if k in ("volume not entered", "no throttling valve", "95 L", "combi store", "comfort mode", "boost mode", "space boost", "fault held",
-                     "source under manual control", "fire, no tank thermometer", "a wood tank the plan lacks")}
-_tp_plain = _tp_of("plain")
-_tp_two = _tp_of("two", two_zone_mode="on", lower_floor_temp_entity="sensor.lower", states={"sensor.lower": FakeState("23.5", unit="°C")})
-R.check("behind a proven tank the solve is told the stop: the zones that are read, no store without a fire, the buffer's ceiling",
-        _tp_plain is not None and (_tp_plain.zones, _tp_plain.fired, _tp_plain.ceiling_c) == (("room",), None, 70.0)
-        and _tp_two is not None and _tp_two.zones == ("upper", "lower")
-        and _tp_of("two_lost", two_zone_mode="on").zones == ("upper",), f"{_tp_plain} {_tp_two}")
-_tp_same |= {"no pump": _tp_of("nopump", space_circulation_pump_entity=None), "outdoor lost": _tp_of("lost", states={"sensor.outdoor": FakeState("unavailable")}),
-             "rooms lost": _tp_of("rooms", states={"sensor.indoor": FakeState("unavailable")})}
-R.check("null control: a solve in every row that stays as today is told nothing", set(_tp_same.values()) == {None}, f"{_tp_same}")
-_tp_fire = _tp_of("fire", wood_furnace_enabled=True, buffer_tank_temp_entity="sensor.buffer", states={"sensor.buffer": FakeState("66", unit="°C")})
-_tp_wood = _tp_of("wood", wood_furnace_enabled=True, two_zone_mode="on", topology_layout="two_tank_4way", wood_tank_top_entity="sensor.w",
-                  states={"sensor.w": FakeState("60", unit="°C")})
-R.check("a fire's store is read on the plan's own track of it; one whose thermometer is lost tells no plan",
-        (_tp_fire and _tp_fire.fired, _tp_wood and _tp_wood.fired) == ("buffer", "wood")
-        and _tp_of("fire_lost", wood_furnace_enabled=True) is None, f"{_tp_fire} {_tp_wood}")
-_tp_held = _ts_coord("told_held")[1]
-_ca_run(_ts_pass(_tp_held))
-R.check("a stop that holds now is where the plan's own begins", _tp_stop(_tp_held).was == _ts_circ._stand_of(_tp_held.entry).tank
-        and _tp_stop(_tp_held).was.holds)
-
-def _tp_plan(**over):
-    return SimpleNamespace(**{**dict(
-        room_temp_trajectory=[24.0] * 5 + [22.0] * 4, upper_temp_trajectory=[24.0] * 9, lower_temp_trajectory=[23.0] * 9,
-        buffer_temp_trajectory=[80.0] * 9, wood_temp_trajectory=[60.0] * 9), **over})
-
-
-_tp_t0 = datetime(2026, 5, 10, 12, 0, tzinfo=UTC)
-_tp_h = SimpleNamespace(
-    n_steps=8, dt=0.25, timestamps=[_tp_t0 + timedelta(minutes=15 * i) for i in range(8)], comfort_targets=np.full(8, 21.5),
-    temp_min_bounds=np.full(8, 20.0), temp_max_bounds=np.full(8, 24.0), outdoor_temps=np.full(8, 5.0))
-_tp_stop = _ts_ps.PlannedStop(_ts_ps.TankStop(), ("room",), None, -_ts_math.inf, 70.0)
-
-
-def _tp_flow(stop=_tp_stop, h=None, **plan):
-    got = stop.flow(SimpleNamespace(**{**vars(_tp_h), **(h or {})}), _tp_plan(**plan))
-    return None if got is None else got.tolist()
-
-
-_tp_late = np.array([21.5] * 7 + [23.0])
-R.check("the plan's own rooms say where the pump stands: from the top of the band, over the day's highest target",
-        _tp_flow() == [0.0] * 8 and _tp_flow(room_temp_trajectory=[24.0] * 3 + [21.4] * 6) == [0.0] * 3 + [1.0] * 5
-        and _tp_flow(h={"temp_max_bounds": np.array([25.0] * 3 + [24.0] * 5)}) == [1.0] * 3 + [0.0] * 5, str(_tp_flow()))
-R.check("null control: a plan whose rooms never reach the top has no stand, and no second solve",
-        _tp_flow(room_temp_trajectory=[23.9] * 9) is None)
-R.check("a target later in the day, or early in the next, ends a stand now, and a listed room's own does too",
-        _tp_flow(h={"comfort_targets": _tp_late}) == [0.0] * 5 + [1.0] * 3
-        and _tp_flow(h={"comfort_targets": np.array([23.0] + [21.5] * 7)}) == [0.0] * 5 + [1.0] * 3
-        and _tp_flow(_ts_replace(_tp_stop, asked_c=22.5)) == [0.0] * 5 + [1.0] * 3, str(_tp_flow(h={"comfort_targets": _tp_late})))
-R.check("a fire's store is the plan's own: the wood tank where it models one, else the one tank that holds all its heat",
-        [_ts_ps.PlannedStop.fired_store(p) for p in (_ts_replace(_ts_p, two_zone_enabled=True, wood_tank_configured=True), _ts_replace(_ts_p, wood_tank_configured=True), _ts_p)]
-        == ["wood", "buffer", "buffer"])
-_tp_two = _ts_replace(_tp_stop, zones=("upper", "lower"))
-R.check("with two floors the coldest frees the pump; a floor no thermometer reads is not asked",
-        _tp_flow(_tp_two, lower_temp_trajectory=[23.0] * 2 + [21.0] * 7) == [0.0] * 2 + [1.0] * 6
-        and _tp_flow(_ts_replace(_tp_stop, zones=("upper",)), lower_temp_trajectory=[19.0] * 9) == [0.0] * 8)
-R.check("a stop that holds as the plan begins goes on in it, below the top too",
-        _tp_flow(_ts_replace(_tp_stop, was=_ts_ps.TankStop(True, _tp_t0)), room_temp_trajectory=[22.5] * 9) == [0.0] * 8)
-R.check("frost, a floor and a hot fired store end it in the plan as they do in the house; an unmodelled store never lets it begin",
-        [_tp_flow(h={"outdoor_temps": np.full(8, -1.0)}), _tp_flow(h={"temp_min_bounds": np.full(8, 23.8)}),
-         _tp_flow(_ts_replace(_tp_stop, fired="buffer")),
-         _tp_flow(_ts_replace(_tp_stop, fired="wood"), wood_temp_trajectory=[])] == [None] * 4
-        and _tp_flow(_ts_replace(_tp_stop, fired="wood")) == [0.0] * 8)
-
-
-_tp_repaired = []
-
-
-def _tp_with(flow, begun):
-    return type("_TpStop", (_ts_ps.PlannedStop,), {"flow": staticmethod(flow)})(_ts_ps.TankStop(begun), ("room",), None, -_ts_math.inf, 70.0)
-
-
-def _tp_solve(flow, room=25.0, begun=False, **limits):
-    p = _ts_replace(_ts_p, mixing_valve_target=21.0)
-    opt = _tp_opt.HeatPumpOptimizer(_TP_Model(p), _tp_opt.OptimizationConfig(horizon_hours=6.0, time_step_minutes=15))
-    repair = opt._repair_throttled_buffer_caps
-    opt._repair_throttled_buffer_caps = lambda weather, *a: (_tp_repaired.append(weather.space_flow), repair(weather, *a))[1]
-    prices, solve, solves = np.where(np.arange(24) % 12 < 6, 0.5, 2.0), opt._optimize_space_only, []
-
-    def marked(*args):
-        solves.append(solve(*args))
-        opt._space_avail = np.full(24, len(solves))
-        return solves[-1]
-    opt._optimize_space_only = marked
-    plan = opt.optimize(inputs=_tp_opt.SolveInputs(
-        state=_TS_State(room_temperature=room, slab_temperature=room, buffer_tank_temperature=55.0,
-                        outdoor_temperature=8.0, dhw_temperature=50.0), start_time=_tp_t0, planned_stop=flow and _tp_with(flow, begun), limits=_tp_opt.SolveLimits(**limits),
-        forecast=_tp_opt.ForecastSeries(prices=prices, outdoor_temps=np.full(24, 5.0))))
-    plan.left_by = int(opt._space_avail[0])
-    return plan
-
-
-_tp_asked = []
-
-
-def _tp_stand(h, plan):
-    _tp_asked.append((h.space_flow, list(plan.power_schedule)))
-    return np.zeros(h.n_steps)
-
-
-_tp_today, _tp_told = _tp_solve(None), _tp_solve(_tp_stand)
-_tp_calls = len(_tp_asked)
-R.check("the plan is asked once where the pump stands, on the plan made without a stand, and is made again with it",
-        _tp_calls == 1 and _tp_asked[0] == (None, _tp_today.power_schedule)
-        and _tp_told.buffer_temp_trajectory[-1] > _tp_today.buffer_temp_trajectory[-1] + 1.0
-        and _tp_told.room_temp_trajectory[-1] < _tp_today.room_temp_trajectory[-1],
-        str((_tp_calls, _tp_told.buffer_temp_trajectory[-1], _tp_today.buffer_temp_trajectory[-1])))
-R.check("the full tank's repair walks the plan with the water still too; null control: today's without a stand",
-        _tp_repaired[0] is None and _tp_repaired[1] is not None and not _tp_repaired[1].any(), str(_tp_repaired))
-_tp_cold, _tp_cold_told, _tp_left = _tp_solve(None, 20.0), _tp_solve(_tp_stand, 20.0), _tp_repaired[-1]
-R.check("a stand in a warm house ranks under the running pump and ships; in a cold one it does not, and the plan ships as it was, its repair with the water moving",
-        _tp_told.pump_stands and _tp_told.objective_value < _tp_today.objective_value - 1e-9 and not _tp_today.pump_stands
-        and not _tp_cold_told.pump_stands and _tp_left is None and _tp_cold_told.power_schedule == _tp_cold.power_schedule
-        and _tp_cold_told.objective_value == _tp_cold.objective_value, str((_tp_told.objective_value, _tp_today.objective_value, _tp_cold_told.objective_value)))
-R.check("a refused stand leaves what the shipped plan's own solve left: the reports read that; null control: a stand that ships leaves its own",
-        (_tp_cold_told.left_by, _tp_told.left_by, _tp_cold.left_by) == (1, 2, 1), str((_tp_cold_told.left_by, _tp_told.left_by)))
-_tp_calls = len(_tp_asked)
-_tp_ties = [_tp_solve(lambda h, plan: np.ones(h.n_steps), begun=b) for b in (False, True)]
-R.check("no stand begins on a tie, which saves nothing; one that has begun stays on it",
-        [t.pump_stands for t in _tp_ties] == [False, True] and _tp_ties[0].objective_value == _tp_ties[1].objective_value, str([t.objective_value for t in _tp_ties]))
-R.check("a stand that has begun stays in a plan that ranks lower without it: what was planned since counts on its heat",
-        _tp_solve(lambda h, plan: np.zeros(h.n_steps), 20.0, begun=True).pump_stands)
-R.check("a stand's exercise run is part of it", [_ts_ps.TankStop(h, None, x).begun for h, x in ((False, False), (True, False), (False, True))] == [False, True, True])
-R.check("null control: a plan with no stand in it ships as it was, and one pinned by hand is not asked",
-        _tp_solve(lambda h, plan: None).power_schedule == _tp_today.power_schedule
-        and _tp_solve(_tp_stand, space_pins=np.full(24, np.nan)).manual_pins_active
-        and _tp_solve(_tp_stand, dhw_pins=np.full(24, np.nan)).manual_pins_active and len(_tp_asked) == _tp_calls)
-
-_tp_pins, _tp_freed = np.array([0.0, 1.0, np.nan, 0.0]), set()
-_tp_mp.abandon_forced_off("space", _tp_pins, _tp_freed, 3)
-_tp_none = set()
-_tp_mp.abandon_forced_off("hot water", None, _tp_none, 3)
-R.check("a channel that no repair makes safe loses its forced-off pins alone, and one without pins has none to lose",
-        _tp_freed == {0, 3} and _tp_none == set() and [str(v) for v in _tp_pins.tolist()] == ["nan", "1.0", "nan", "nan"], str((_tp_pins, _tp_freed)))
 
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))

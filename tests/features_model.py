@@ -11775,59 +11775,5 @@ R.check("the reason stands behind the inputs' own faults and ahead of an open wi
         _sp_rank == {"ahead of ventilation": "space_pump_still", "ahead of a boost": "space_pump_still", "ahead of away": "space_pump_still",
                      "after an unread input": "stale:k", "after a defrost": "defrosting", "the store answers its own": "hybrid_source"}, f"{_sp_rank}")
 
-R.section("R12-OWNER-CIRCULATION-PLANNING: the plan's model keeps the heat in the tank where the pump stands")
-
-
-def _sf_params(two_zone=False, **over):
-    p = _hy_params(two_zone, litres=500.0)
-    p.two_zone_enabled = two_zone
-    for key, value in over.items():
-        setattr(p, key, value)
-    return p
-
-
-def _sf_state(p, **over):
-    return ThermalState(**{**dict(
-        room_temperature=20.0, upper_floor_temperature=20.0, lower_floor_temperature=20.0, slab_temperature=21.0,
-        buffer_tank_temperature=55.0, wood_tank_temperature=62.0 if p.wood_tank_configured else None,
-        outdoor_temperature=8.0, dhw_temperature=50.0), **over})
-
-
-_sf_n = 24
-_sf_mask = np.array([1.0] * 8 + [0.0] * 8 + [1.0] * 8)
-_sf_power = np.linspace(0.0, 3.0, 2 * _sf_n).reshape(2, _sf_n)
-_sf_src = _hy_vs.SecondSource(capacity_kw=np.full(_sf_n, 2.0), design_spread_k=5.0)
-_sf_cases = {
-    "one zone": (_sf_params(), None), "two zones": (_sf_params(True), None),
-    "two zones, wood tank": (_sf_params(True, wood_tank_configured=True, wood_tank_volume=500.0), None),
-    "two zones, direct slab": (_sf_params(True, topology_layout_override="valve_upper_direct_slab"), None),
-    "one zone, second source": (_sf_params(), _sf_src), "two zones, second source": (_sf_params(True), _sf_src),
-}
-
-
-def _sf_runs(p, source, flow):
-    model, w = ThermalModel(p), _hy_WS(outdoor_temps=np.full(_sf_n, -5.0), second_source=source, space_flow=flow)
-    rows = model.simulate_trajectory_batch(_sf_state(p), _sf_power, w)
-    one = [model.simulate_trajectory(_sf_state(p), row, w) for row in _sf_power]
-    joint = model.simulate_trajectory_with_dhw(_sf_state(p), _sf_power[1], np.zeros(_sf_n), w)
-    return rows, one, joint
-
-
-_sf_bad, _sf_null, _sf_held = [], [], []
-for _sf_name, (_sf_p, _sf_s) in _sf_cases.items():
-    rows, one, joint = _sf_runs(_sf_p, _sf_s, _sf_mask)
-    for b, got in enumerate(one):
-        _sf_bad += [_sf_name for k, name in enumerate(("room", "slab", "upper", "lower", "buffer")) if not np.array_equal(got[k], rows[name][b])]
-    _sf_bad += [_sf_name + ", joint"] * (not np.array_equal(joint[1], one[1][1]) or not np.array_equal(joint[5], one[1][4]))
-    base, ones = _sf_runs(_sf_p, _sf_s, None), _sf_runs(_sf_p, _sf_s, np.ones(_sf_n))
-    _sf_null += [_sf_name for name in ("room", "slab", "buffer") if not np.array_equal(base[0][name], ones[0][name])]
-    store = "buffer" if rows["wood"] is None else "wood"
-    _sf_held += [_sf_name] * (not (rows[store][1][16] > base[0][store][1][16] + 0.5 and rows["slab"][1][16] < base[0]["slab"][1][16] - 0.1))
-R.check("a stand is the same to the last bit in the batch, the step by step and the joint walk: every circuit behind a valve",
-        _sf_bad == [], str(_sf_bad))
-R.check("null control: a flow that never stands is the plant without one, bit for bit", _sf_null == [], str(_sf_null))
-R.check("while the pump stands the tank keeps its heat and the floor gets none, the direct slab and the second source's too",
-        _sf_held == [], str(_sf_held))
-
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
 

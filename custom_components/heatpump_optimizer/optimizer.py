@@ -51,7 +51,7 @@ from datetime import date, datetime, timedelta
 from functools import partial
 from collections.abc import Mapping, Sequence
 from types import SimpleNamespace
-from typing import TYPE_CHECKING, Any, Callable, Iterable, NamedTuple
+from typing import Any, Callable, Iterable, NamedTuple
 
 import numpy as np
 from scipy.optimize import minimize
@@ -73,7 +73,7 @@ from .plan_slots import restate_dhw_cost
 from .published_plan import dhw_plan_info
 from .entry_config import EntryConfig
 from .fd_gradient import batch_fd_gradient as _batch_fd_gradient, run_once as _run_once
-from .manual_plan import _pin_is_free, abandon_forced_off, free_pins
+from .manual_plan import _pin_is_free
 from .comfort_floor import mark_room_floor, raised_floor
 from .payload import (
     CurrentAction,
@@ -147,9 +147,6 @@ from .tariff import (
 from .dhw_schedule import weekdays_before_steps
 from . import duty_legs, heat_energy, plan_breach, runs
 from .lockstep import evaluations_in_order, ranked_starts, run_in_order
-
-if TYPE_CHECKING:
-    from .pump_schedule import PlannedStop
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -2791,7 +2788,6 @@ class OptimizationResult:
     # The walk's hot-water shortfall, money (``hot_water_breach_cost``): ranked beside
     # ``objective_value`` by ``_better_objective``, never in it; zero off a hot-water solve.
     dhw_breach_cost: float = 0.0
-    pump_stands: bool = False  # the space pump's tank stop is in this plan (``pump_schedule.PlannedStop.keeps``)
     # The space plan the ordinary arms shipped where ``_served_arm`` replaced it: the cap repair's start
     # (``dhw_charges.cap_round``). ``None`` where they made this plan.
     unpriced_space: np.ndarray | None = None
@@ -3293,7 +3289,6 @@ class _Horizon:
     branch_descents: bool = False
     #: The space plan a cap repair's round starts the serving arm alone from (``_shipped_arm``).
     serve_from: np.ndarray | None = None
-    space_flow: np.ndarray | None = None  # ``WeatherSeries.space_flow``
 
     @property
     def timestamps(self) -> list[datetime]:
@@ -3391,7 +3386,6 @@ class SolveInputs:
     #: start, in the start term and in the published count alike.
     compressor_running: bool = False
     approach: runs.Approach | None = None  # a run's learned first steps, read as received draw
-    planned_stop: PlannedStop | None = None  # the space pump's tank stop; None where it never holds the pump
 
 
 def _horizon_weather(series: ForecastSeries, n_steps: int) -> WeatherSeries:
@@ -4746,21 +4740,19 @@ class HeatPumpOptimizer:
         )
         repair_caps = power_caps if throttling else None  # lowered in place by the cap repair
 
-        # Per step, set by the hold-candidate pass and the stand's below, read by every solve through the closure.
+        # Per-step valve target schedule, set by the hold-candidate pass below
+        # and read by every solve and re-simulation through the closure.
         valve_targets: np.ndarray | None = None
-        space_flow: np.ndarray | None = None
 
         # Solve, then check the solved trajectory against the hard safety lines,
         # release any forced-off pin that would breach one, and solve again.
         # The comfort and tank floors are *soft* penalties in the objective, so
         # clamping a step off does not actually protect the house or tank — only
         # re-solving with the offending pin freed does.
-        horizon: _Horizon
         def _solve(
             extra_starts: tuple[np.ndarray, ...] | None = None, branch: bool = False,
             serve_from: np.ndarray | None = None,
         ) -> OptimizationResult:
-            nonlocal horizon
             horizon = _Horizon(
                 initial_state=initial_state,
                 prices=prices,
@@ -4805,7 +4797,6 @@ class HeatPumpOptimizer:
                 compressor_running=inputs.compressor_running,
                 branch_descents=branch,
                 serve_from=serve_from,
-                space_flow=space_flow,
             )
             if dhw_enabled:
                 return self._optimize_with_dhw(horizon, planner)
@@ -4840,8 +4831,15 @@ class HeatPumpOptimizer:
                 )
                 if not rel_s and not rel_d:
                     break
-                free_pins(space_pins, released_space, rel_s)
-                free_pins(dhw_pins, released_dhw, rel_d)
+                # Per channel: a caller may pin space and leave hot water unpinned.
+                if space_pins is not None:
+                    for i in rel_s:
+                        space_pins[i] = float("nan")
+                        released_space.add(i)
+                if dhw_pins is not None:
+                    for i in rel_d:
+                        dhw_pins[i] = float("nan")
+                        released_dhw.add(i)
                 result = _solve()
             else:
                 # Out of repair rounds. If anything is still breaching, abandon
@@ -4854,31 +4852,42 @@ class HeatPumpOptimizer:
                 if rel_s or rel_d:
                     # Only the breaching channel is abandoned: the other's pins were never unsafe,
                     # and releasing them would report a safety release that did not happen.
-                    if rel_s:
-                        abandon_forced_off("space", release_space, released_space, _SAFETY_REPAIR_ROUNDS)
-                    if rel_d:
-                        abandon_forced_off("hot water", release_dhw, released_dhw, _SAFETY_REPAIR_ROUNDS)
+                    for name, pins, released, breaching in (
+                        ("space", release_space, released_space, bool(rel_s)),
+                        ("hot water", release_dhw, released_dhw, bool(rel_d)),
+                    ):
+                        if pins is None or not breaching:
+                            continue
+                        for i in range(len(pins)):
+                            value = float(pins[i])
+                            if not _pin_is_free(value) and value < 0.5:
+                                pins[i] = float("nan")
+                                released.add(i)
+                        # Debug: the ``manual_plan_released`` notification tells the user, once (#2337).
+                        _LOGGER.debug(
+                            "Manual %s plan could not be made safe in %d "
+                            "rounds; releasing every forced-off slot on that "
+                            "channel and planning it freely",
+                            name,
+                            _SAFETY_REPAIR_ROUNDS,
+                        )
                     result = _solve()
-
-        # Where the plan's own rooms make the space pump stand, the house is planned once more with the
-        # water still, and one of the two ships (``pump_stands``). A hand-pinned day keeps the plan its pins made.
-        stop, left = inputs.planned_stop, _arm_state(self)
-        if stop and space_pins is None and dhw_pins is None and (space_flow := stop.flow(horizon, result)) is not None:
-            still = _solve((np.asarray(result.power_schedule, dtype=float),))
-            if stop.keeps(result, still, _better_objective):
-                result, weather = still, replace(weather, space_flow=space_flow)
-            else:
-                space_flow = None
-                _arm_state(self, left)
 
         # --- The hold candidate: can a commanded valve wait for the peak? ---
         #
-        # A fixed-curve valve feeds the house as soon as the tank is warmer than the curve. A commanded one
-        # need not: at the comfort floor between charging and the price peak the tank keeps its heat for
-        # when it is worth most. The schedule is guessed from the solved plan's structure, re-solved in
-        # full, and adopted only if it ranks below the fixed target (``_better_objective``). At flat prices
-        # none is proposed: the null control. Gated on smart_write with a write entity (nothing else can
-        # actuate it, #4586), on the tank being a real store, and away from manual pins.
+        # A fixed-curve valve starts feeding the house the moment the tank is
+        # warmer than the curve, so storage mostly shifts the hours right
+        # after charging (measured in v3.10.0 at roughly a fifth of the
+        # analytical value). A valve the optimizer can *command* does not have
+        # to: lower the curve to the comfort floor between charging and the
+        # price peak and the tank holds its heat for when it is worth most.
+        #
+        # The schedule is a derived candidate, not a rule: guessed from the solved plan's structure,
+        # re-solved in full, and adopted only if it ranks below the fixed target (``_better_objective``),
+        # which makes a heuristic safe here. At flat prices no candidate is proposed: the null control.
+        # Gated on smart_write with a write entity (nothing else can actuate it, #4586), on the tank being a real store, and away
+        # from manual pins: the pin-safety loop above has finished, and a hand-pinned day is not the day
+        # to get clever with the valve.
         if (
             self.model.params.mixing_valve_mode == mixing_valve.MODE_SMART_WRITE
             and self.model.params.valve_write_configured
@@ -4906,7 +4915,6 @@ class HeatPumpOptimizer:
                 prices, step_hours, valve_targets, _solve,
             )
 
-        result.pump_stands = space_flow is not None
         result.manual_pins_active = space_pins is not None or dhw_pins is not None
         result.manual_released_space = sorted(released_space)
         result.manual_released_dhw = sorted(released_dhw)
