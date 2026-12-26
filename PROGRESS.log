@@ -48,3 +48,4 @@
 1798272672 CKPT combi with a direct slab misses 1.8 % more hot water with the continuation, 8 of 8 draws; testing it left as the base snapshot e4c2f3fcf975
 1798272678 HB waits for done-plans
 1798272871 HB alive
+1798272898 HB waits for done-builder2
