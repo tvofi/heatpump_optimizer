@@ -8,12 +8,12 @@ tree=cbe48b21516dd66c3e439ede87aaf15c2a8617ca
 self-test launch rc=0 (0 s, logs/000.log)
 self-test mutant-driver-anchors rc=0 (1 s, logs/001.log)
 self-test policy-lint-mutants rc=0 (302 s, logs/002.log)
-self-test fragment-check: NOT RUN
-self-test lane-skip-decision: NOT RUN
-self-test probe-bridge: NOT RUN
-self-test plan-public: NOT RUN
-self-test toolchain: NOT RUN
-self-test round-metrics: NOT RUN
+self-test fragment-check rc=0 (0 s, logs/003.log)
+self-test lane-skip-decision rc=0 (0 s, logs/004.log)
+self-test probe-bridge rc=0 (0 s, logs/005.log)
+self-test plan-public rc=0 (0 s, logs/006.log)
+self-test toolchain rc=0 (1 s, logs/007.log)
+self-test round-metrics: NOT RUN to its end yet: running for 3 min, last line: no output yet
 self-test session-yield: NOT RUN
 self-test plant-recall: NOT RUN
 self-test owner-only-launcher: NOT RUN
