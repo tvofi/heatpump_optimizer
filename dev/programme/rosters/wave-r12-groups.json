@@ -7083,11 +7083,12 @@
    "wave": 12,
    "resume": {
     "stage": "in-progress",
-    "branch": "handoff/r12-class-close-product-p1",
+    "branch": "fix/r12-batch-g",
     "commit": null,
     "last_step": null,
     "next_step": "dispatch when its after edges have merged (revision 5)",
-    "note": "revision 4: catch-up finder pass | move-finding #3764 from R12-SEAM-actuation-step (issues) | move-finding #4761 from R12-SEAM-cycle (issues) | move-finding #4763 from R12-SEAM-actuation-step (issues) Part 1 (handoff/r12-class-close-product-p1 b8a0b437) is contained in batch D 9a52198a. Verdict audit 25 December, batch D body source: b8a0b437 probe/pre-class-close-product-p1-b8a0b437-local: merge unless said. Coordinator 25 December: batch D is split; this group\u2019s part is in D1 (handoff-wip/r12-batch-d1), which goes first, after #4920 and the tools batch. 2026-12-25: v11.1.1 released (#4922 merged ca2ac50516e5, stamped 381da76e7e8f); it had no roster row of its own. Part 2 carries its owner condition and replay condition. Open from the hotfix: a house with no plan gets a log warning only, no Repairs notice. 2026-12-25: rca-no-plan-held-back e6300cdf374 (fix review merge, verdict 0c003997; no row of its own) joins the tools batch; the batch owner merges it before the record box. 2026-12-25: fix review of part 3 blocked at 00860f72 (verdict 9cc00e6a): the matrix lacks a zone-group row for internal-gains learning and a check or named reason per row; no code change expected, no budget rises. | set-field found_by unset -> reviewer | set-field owned_by unset -> D1"
+    "note": "revision 4: catch-up finder pass | move-finding #3764 from R12-SEAM-actuation-step (issues) | move-finding #4761 from R12-SEAM-cycle (issues) | move-finding #4763 from R12-SEAM-actuation-step (issues) Part 1 (handoff/r12-class-close-product-p1 b8a0b437) is contained in batch D 9a52198a. Verdict audit 25 December, batch D body source: b8a0b437 probe/pre-class-close-product-p1-b8a0b437-local: merge unless said. Coordinator 25 December: batch D is split; this group\u2019s part is in D1 (handoff-wip/r12-batch-d1), which goes first, after #4920 and the tools batch. 2026-12-25: v11.1.1 released (#4922 merged ca2ac50516e5, stamped 381da76e7e8f); it had no roster row of its own. Part 2 carries its owner condition and replay condition. Open from the hotfix: a house with no plan gets a log warning only, no Repairs notice. 2026-12-25: rca-no-plan-held-back e6300cdf374 (fix review merge, verdict 0c003997; no row of its own) joins the tools batch; the batch owner merges it before the record box. 2026-12-25: fix review of part 3 blocked at 00860f72 (verdict 9cc00e6a): the matrix lacks a zone-group row for internal-gains learning and a check or named reason per row; no code change expected, no budget rises. | set-field found_by unset -> reviewer | set-field owned_by unset -> D1",
+    "pr": 4940
    },
    "found_by": "reviewer",
    "owned_by": "D1"
@@ -13929,11 +13930,11 @@
    "wave": 12,
    "resume": {
     "stage": "handoff",
-    "branch": "handoff/r12-simplify-p07",
+    "branch": "fix/r12-batch-g",
     "commit": "01919f1c4fa74a330e47b730636ef557b10db859",
     "last_step": null,
     "next_step": "fix review merge; in the simplification batch",
-    "pr": null,
+    "pr": 4940,
     "note": "started on the owner's order of 2026-12-25; overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-verify-comments, R12-MOVE-M8-LEARNER-STATE): Plan revision 21 (0a305e1fa3): row added with its edges."
    }
   },
@@ -14271,11 +14272,11 @@
    "wave": 12,
    "resume": {
     "stage": "handoff",
-    "branch": "handoff/r12-simplify-p15",
+    "branch": "fix/r12-batch-g",
     "commit": "98ce470e4953d1451e6f63e8ee6fc4c5090339bc",
     "last_step": null,
     "next_step": "fix review merge 98ce470e",
-    "pr": null,
+    "pr": 4940,
     "note": "started on the owner's order of 2026-12-25"
    }
   },
@@ -14514,11 +14515,11 @@
    "wave": 12,
    "resume": {
     "stage": "handoff",
-    "branch": "handoff/r12-simplify-p01",
+    "branch": "fix/r12-batch-g",
     "commit": "8ce175257bdc10b1edb7c1b06876b5679939e7e1",
     "last_step": null,
     "next_step": "fix review merge; in the simplification batch",
-    "pr": null,
+    "pr": 4940,
     "note": "started on the owner's order of 2026-12-25; overlap admitted (R12-TEXT-comments-production, R12-TEXT-verify-comments): Plan revision 21 (0a305e1fa3): row added with its edges."
    }
   },
@@ -14560,11 +14561,11 @@
    "wave": 12,
    "resume": {
     "stage": "handoff",
-    "branch": "handoff/r12-simplify-p02",
+    "branch": "fix/r12-batch-g",
     "commit": "a57488aa660b97ab1920cd236e565ca031a7604d",
     "last_step": null,
     "next_step": "fix review merge; in the simplification batch",
-    "pr": null,
+    "pr": 4940,
     "note": "started on the owner's order of 2026-12-25"
    }
   },
@@ -14740,11 +14741,11 @@
    "wave": 12,
    "resume": {
     "stage": "handoff",
-    "branch": "handoff/r12-simplify-p06",
+    "branch": "fix/r12-batch-g",
     "commit": "3b9ffbc5b0c51ccdf1844baa14565500b3113419",
     "last_step": null,
     "next_step": "fix review merge at 3b9ffbc5b0 (00c57b77); member of batch G",
-    "pr": null,
+    "pr": 4940,
     "note": "plan r12 revision 16; overlap admitted (R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-verify-comments, R12-MOVE-M8-LEARNER-STATE, R12-OWNER-COMBI-LAYERED-P0, R12-SIMPLIFY-P04): Plan revision 21 (0a305e1fa3): row added with its edges."
    }
   },
