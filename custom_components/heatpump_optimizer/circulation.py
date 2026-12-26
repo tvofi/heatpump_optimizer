@@ -36,7 +36,7 @@ from typing import TYPE_CHECKING, Any
 from weakref import WeakKeyDictionary
 
 from homeassistant.const import EVENT_HOMEASSISTANT_STOP
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HassJob, HomeAssistant
 
 from . import away, off_restore, pump_schedule, rooms
 from .const import CONF_OUTDOOR_TEMP_ENTITY
@@ -87,7 +87,7 @@ def _stand_of(entry: Any) -> _Standing:
     return _STANDING.setdefault(entry, _Standing())
 
 
-def commanded(entry: Any) -> dict[str, bool]:
+def commanded(entry: HeatPumpOptimizerConfigEntry) -> dict[str, bool]:
     """The entry's record: what each pump was last told, empty before any command."""
     return _COMMANDED.setdefault(entry, {})
 
@@ -98,12 +98,13 @@ async def _send(hass: HomeAssistant, entity_id: str, on: float) -> None:
     )
 
 
-async def command(hass: HomeAssistant, entry: Any, config: Any, pump: str, on: bool, reason: str) -> None:
+async def command(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: Any, pump: str, on: bool, reason: str, *, last: bool = False) -> None:
     """Switch ``pump`` (:data:`SPACE` or :data:`DHW`) where ``on`` is a change; never raises.
 
     Recorded only after the call succeeded: a command that failed (entity
     briefly unavailable) is sent again on the next cycle, not remembered as
-    done. A write the restore cannot be armed for is not sent.
+    done. A write the restore cannot be armed for is not sent. The ``last`` one goes out after
+    arming closed: the pump it starts was armed when it was stopped.
     """
     entity_id = _ENTITY_OF[pump](EntryConfig.from_mapping(config))
     record = commanded(entry)
@@ -111,7 +112,7 @@ async def command(hass: HomeAssistant, entry: Any, config: Any, pump: str, on: b
         return
     try:
         async with off_restore.writing(hass, entry, pump):  # armed and sent before any restore of it
-            if not await off_restore.async_arm(hass, entry, config, pump):
+            if not last and not await off_restore.async_arm(hass, entry, config, pump):
                 return
             await _send(hass, entity_id, on)
     except Exception as err:  # noqa: BLE001 - a pump must never kill the cycle
@@ -228,28 +229,29 @@ def flow_of(owner: Any) -> str | None:
 
 def async_setup(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: Any) -> None:
     """Hand the space pump back at Home Assistant's stop, which unloads no entry (:func:`async_stop`)."""
-    async def _stop(_event: Any) -> None:
+    async def _stop(_event: Any = None) -> None:
         await async_stop(hass, entry, config)
 
     if _ENTITY_OF[SPACE](EntryConfig.from_mapping(config)):
+        entry.async_on_unload(hass.async_add_shutdown_job(HassJob(_stop)))
         entry.async_on_unload(hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP, _stop))
 
 
 async def async_stop(hass: HomeAssistant, entry: Any, config: Any) -> None:
     """Tell a pump that only the tank stop holds to run; then nothing arms any more.
 
-    A command in flight lands first, so the last one it hears is this one: a pass
-    that runs beside it finds the pump already told to stop and sends nothing, and
-    :func:`off_restore.async_close` then refuses every later arm. No await lies
-    between the two, so this goes out before the entry is closing."""
+    Asked twice, as ``off_restore`` asks for the power switch: in a shutdown job, while MQTT, ZHA and Z-Wave JS
+    still answer, and on the stop event where the first try failed. A command in flight lands first, so the last
+    one it hears is this one: a pass that runs beside it finds the pump already told to stop and sends nothing,
+    and after :func:`off_restore.async_close` no later one arms."""
     await off_restore.async_landed(hass, entry, SPACE)
     if not _stand_of(entry).alone:
         return
-    await command(hass, entry, config, SPACE, True, "Home Assistant is stopping")
+    await command(hass, entry, config, SPACE, True, "Home Assistant is stopping", last=True)
     await off_restore.async_close(hass, entry)
 
 
-def _pump_restored(entry: Any, entity_id: str, _value: float) -> None:
+def _pump_restored(entry: HeatPumpOptimizerConfigEntry, entity_id: str, _value: float) -> None:
     """The restore returned the pump to its prior state: the record of it goes."""
     commanded(entry).pop(entity_id, None)
 

@@ -50,7 +50,8 @@ from heatpump_optimizer import pump_arbiter as _sa_pa
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as Coord
 from heatpump_optimizer import running_signal as _ds_rs
 from heatpump_optimizer.entry_config import EntryConfig as _DsConfig
-from heatpump_optimizer.freq_control import FREQ_MIN_SAMPLES
+from heatpump_optimizer import dhw_start as _bl_start
+from heatpump_optimizer.freq_control import FREQ_MIN_SAMPLES, FrequencyMap
 from heatpump_optimizer.optimizer import HeatPumpOptimizer as _DspOpt, OptimizationConfig as _DspCfg
 from heatpump_optimizer.thermal_model import ThermalModel as _DspTM, ThermalParameters as _DspTP, ThermalState as _UnState
 
@@ -195,11 +196,11 @@ def _br_next(interval=30.0, step=15.0, mode="auto", commanded=False):
     return _br_at_noon(lambda: (coord._predicted_next_room_temp(), _br_co._interval_in_force(coord)))
 
 
-_br_table("the next reading is compared with the plan at the end of the interval: at least one step on, and with none in an "
-          "experiment's shorter interval or a mode that plans nothing",
+_br_table("the next reading is compared with the plan at the end of the interval: at least one step on, at the shorter "
+          "interval of an experiment too, and with none in a mode that plans nothing",
           lambda case: _br_next(**case),
           (({},), (2.0, 30.0)), (({"interval": 5.0},), (1.0, 5.0)), (({"step": 0.5},), (30.0, 30.0)), (({"interval": 60.0},), (4.0, 60.0)),
-          (({"interval": 60.0, "commanded": True},), (None, 30.0)), (({"mode": "off"},), (None, 30.0)))
+          (({"interval": 60.0, "commanded": True},), (2.0, 30.0)), (({"mode": "off"},), (None, 30.0)))
 
 # Away.
 _br_table("away lowers the hot water's floors to the holiday's, and never raises one already under it",
@@ -1123,6 +1124,34 @@ _br_table("a room's stored heat counts no higher than its cap", lambda air_c, *c
     _bl_plain, _br_replace(_br_start, room_temperature=air_c), {key: c for c in cap for key in (_bd_zs.zone_table(_bl_plain)[0].air_cap,)})
     - _bd_zs.stored_heat_kwh(_bl_plain, _br_replace(_br_start, room_temperature=20.0), {}), 6),
     ((25.0, 22.0), round(2.0 * _bl_plain.room_thermal_mass, 6)), ((21.0, 22.0), round(_bl_plain.room_thermal_mass, 6)), ((25.0,), round(5.0 * _bl_plain.room_thermal_mass, 6)))
+R.section("Batch D: the peak charge and its batch twin ask one guard and one excess rule")
+
+from heatpump_optimizer import tariff as _bt_tar  # noqa: E402
+
+_bt_plans = np.array([[1.0, 6.0, 2.0, 5.0], [0.5, 0.5, 0.5, 0.5], [7.0, 1.0, 4.0, 3.0]])
+_bt_base = np.array([0.5, 0.5, 1.0, 0.0])
+
+
+def _bt_bill(price, threshold):
+    return _bt_tar.PeakBilling(price_per_kw=price, threshold_kw=threshold, window_minutes=60, dt_hours=1.0,
+                               peaks_averaged=2, window_factors=np.array([1.0, 0.5, 1.0, 1.0]))
+
+
+def _bt_read(bill):
+    """``(each row's scalar charge, the batch's, whether the guard answers, whether the scalar has an excess)``."""
+    return ([_bt_tar.peak_cost_smooth(row, _bt_base, bill) for row in _bt_plans],
+            _bt_tar.peak_cost_batch(_bt_plans, _bt_base, bill).tolist(), _bt_tar._bills_nothing(bill),
+            _bt_tar._peak_excess(_bt_plans[0], _bt_base, bill) is None)
+
+
+_bt_off = {(p, t): _bt_read(_bt_bill(p, t)) for p, t in ((0.0, 2.0), (-5.0, 2.0), (40.0, float("inf")), (40.0, float("nan")))}
+R.check("a tariff with no price, a negative one or no finite threshold bills nothing, plan by plan and in the batch",
+        all(v == ([0.0] * 3, [0.0] * 3, True, True) for v in _bt_off.values()), f"{_bt_off}")
+_bt_on = _bt_read(_bt_bill(40.0, 2.0))
+R.check("a priced tariff bills the windows over the threshold at their hour's factor, bit for bit alike in the batch",
+        _bt_on[0] == _bt_on[1] and _bt_on[2:] == (False, False) and _bt_on[0][1] == 0.0 and min(_bt_on[0][0], _bt_on[0][2]) > 0.0
+        and np.allclose(_bt_tar._billed_excess(_bt_plans[0] + _bt_base, _bt_bill(40.0, 2.0), None), [0.0, 1.25, 1.0, 3.0], atol=0.2),
+        f"{_bt_on} {_bt_tar._billed_excess(_bt_plans[0] + _bt_base, _bt_bill(40.0, 2.0), None)}")
 
 
 R.section("minimum heating and hot-water mode legs (R11-OWNER-MODE-LEGS, #3859)")
@@ -9431,18 +9460,20 @@ _rmt_r_0203 = _rmt_gf.FeeRule(rate=1.0, hours=((2.0, 3.0),))
 _rmt_r_0304 = _rmt_gf.FeeRule(rate=1.0, hours=((3.0, 4.0),))
 _rmt_r_0230_04 = _rmt_gf.FeeRule(rate=1.0, hours=((2.5, 4.0),))
 _rmt_r_0230_0330 = _rmt_gf.FeeRule(rate=1.0, hours=((2.5, 3.5),))
+def _rmt_cov(rule, start, end):
+    return _rmt_gf.GridFeeSchedule(mode=_rmt_gf.MODE_RULES, rules=[rule]).interval_fee(start, end)
 _rmt_dst_vals = (
-    _rmt_r_0304.coverage(_rmt_sf_s, _rmt_sf_e),
-    _rmt_r_0203.coverage(_rmt_sf_s, _rmt_sf_e),
-    _rmt_r_0230_04.coverage(_rmt_sf_s, _rmt_sf_e),
-    _rmt_r_0203.coverage(_rmt_fb_s, _rmt_fb_e),
-    _rmt_r_0230_0330.coverage(_rmt_fb_s, _rmt_fb_e),
-    _rmt_r_0203.coverage(_rmt_fb3_s, _rmt_fb3_e),
-    _rmt_r_0304.coverage(_rmt_fb3_s, _rmt_fb3_e),
+    _rmt_cov(_rmt_r_0304, _rmt_sf_s, _rmt_sf_e),
+    _rmt_cov(_rmt_r_0203, _rmt_sf_s, _rmt_sf_e),
+    _rmt_cov(_rmt_r_0230_04, _rmt_sf_s, _rmt_sf_e),
+    _rmt_cov(_rmt_r_0203, _rmt_fb_s, _rmt_fb_e),
+    _rmt_cov(_rmt_r_0230_0330, _rmt_fb_s, _rmt_fb_e),
+    _rmt_cov(_rmt_r_0203, _rmt_fb3_s, _rmt_fb3_e),
+    _rmt_cov(_rmt_r_0304, _rmt_fb3_s, _rmt_fb3_e),
 )
 _rmt_dst_want = (0.5, 0.0, 0.5, 1.0, 2.0 / 3.0, 120.0 / 140.0, 10.0 / 140.0)
 R.check(
-    "FeeRule.coverage matches exact UTC seconds across Europe/Stockholm DST transitions (#4665)",
+    "interval_fee matches exact UTC seconds across Europe/Stockholm DST transitions (#4665)",
     all(abs(a - b) < 1e-12 for a, b in zip(_rmt_dst_vals, _rmt_dst_want)),
     f"got={_rmt_dst_vals} want={_rmt_dst_want}",
 )
@@ -9464,7 +9495,7 @@ _rmt_pw_today = np.full(48, 6.0)
 _rmt_base = np.full(48, 1.0)
 _rmt_thr = _rmt_tr.threshold_kw(_rmt_ct)
 _rmt_tp = _rmt_tr.today_peak(_rmt_ct, _rmt_start)
-_rmt_fields = _rmt_cm._tariff_fields(_rmt_ct, _rmt_thr, _rmt_tp)
+_rmt_fields = _rmt_cm.solve_record.tariff_fields(_rmt_ct, _rmt_thr, _rmt_tp)
 _rmt_opt = _DspOpt(_DspTM(_DspTP()), _DspCfg(**_rmt_fields, baseline_load_kw=_rmt_base.tolist()))
 _rmt_bill = _rmt_opt._peak_billing(48, 0.25, _rmt_start)
 _rmt_cost_today = _rmt_tf.peak_cost(_rmt_pw_today, _rmt_base, _rmt_bill)
@@ -9553,14 +9584,9 @@ R.check(
 import asyncio as _rmt_asyncio  # noqa: E402
 from types import SimpleNamespace as _RmtNS  # noqa: E402
 
-_rmt_bool_kept = _rmt_pm._keep_plausible_rows(
-    [
-        {"total": True, "starts_at": _rmt_t0.isoformat()},
-        {"total": False, "starts_at": (_rmt_t0 + timedelta(hours=1)).isoformat()},
-        {"total": 1.5, "starts_at": (_rmt_t0 + timedelta(hours=2)).isoformat()},
-    ],
-    1000.0,
-)
+_rmt_bool_kept = _rmt_pm.prices_from_entity_attributes({"raw_today": [
+    {"value": v, "start": (_rmt_t0 + timedelta(hours=h)).isoformat()} for h, v in enumerate((True, False, 1.5))
+]})
 class _RmtResp:
     def __init__(self, status, body):
         self.status, self._body = status, body
@@ -9596,7 +9622,7 @@ _rmt_pull_ent = _rmt_asyncio.run(_rmt_pm.pull_prices(
     currency="VND",
 ))
 R.check(
-    "_keep_plausible_rows rejects bool and pull_prices forwards currency (#4502)",
+    "the price ingress rejects bool and pull_prices forwards currency (#4502)",
     [r["total"] for r in _rmt_bool_kept] == [1.5]
     and _rmt_pull_tib_q[0] == "ok" and [r["total"] for r in _rmt_pull_tib_q[1]] == [2500.0, 3000.0]
     and _rmt_pull_tib_h[0] == "ok" and [r["total"] for r in _rmt_pull_tib_h[1]] == [2500.0, 3000.0]
@@ -10163,8 +10189,8 @@ try:
     _r12sc_fa1 = _r12sc_c_p._forecast_arrays(_r12sc_t0)
     _r12sc_run1 = _r12sc_aio.run(_r12sc_c_p.async_run_optimization())
     _r12sc_c_p._optimization_result = _r12sc_oip(
-        _r12sc_c_p._solve_record(_r12sc_cm.plan_step_start(_r12sc_t0), _r12sc_cm.ForecastArrays(
-            np.ones(8), np.zeros(8), np.zeros(8), np.zeros(8), np.zeros(8), np.ones(8, dtype=bool), np.zeros(8))).optimizer(),
+        _r12sc_c_p._pipeline.reads.optimizer(_r12sc_c_p._solve_record(_r12sc_cm.plan_step_start(_r12sc_t0), _r12sc_cm.ForecastArrays(
+            np.ones(8), np.zeros(8), np.zeros(8), np.zeros(8), np.zeros(8), np.ones(8, dtype=bool), np.zeros(8)))),
         _r12sc_c_p._solve_record(_r12sc_cm.plan_step_start(_r12sc_t0), _r12sc_cm.ForecastArrays(
             np.ones(8), np.zeros(8), np.zeros(8), np.zeros(8), np.zeros(8), np.ones(8, dtype=bool), np.zeros(8))).inputs,
     )
@@ -10204,7 +10230,7 @@ def _r12sc_wi_coord(now, pool, extra={}):
     hass, coord = _r12sc_coord(now, {"indoor_humidity_entity": "sensor.rh", "mold_guard_enabled": True, **extra}, pool)
     hass.states.set("sensor.rh", FakeState("50", last_updated=_sa_dt.utcnow()))
     rec = coord._solve_record(_r12sc_cm.plan_step_start(now), coord._forecast_arrays(now))
-    coord._optimization_result = _r12sc_oip(rec.optimizer(), rec.inputs)
+    coord._optimization_result = _r12sc_oip(coord._pipeline.reads.optimizer(rec), rec.inputs)
     return hass, coord
 
 #: What moves between the two asks of a sequential arm, beside the humidity.
@@ -10705,7 +10731,7 @@ class _MtOwner:
 def _mt_targets(state):
     """Per degree tile, the comfort target its solve reads now and at the return; then whether the cap tile's record is the solve's own."""
     bands, _ = _mt_solve_bands(_MtCfg(), _MtNs(dhw_min_temp=45.0, dhw_idle_min_temp=42.0), state)
-    record, asked = _mt_coord.SolveRecord(
+    record, asked = _mt_coord.solve_record.SolveRecord(
         _mt_replace(_MtCfg(), **bands), _MtNs(max_electrical_power=5.0), None, None), []
     for turn in range(2):
         owner = _MtOwner(asked)
@@ -10778,8 +10804,8 @@ _mt_coord.dt_util.freeze(_MT_T0)
 try:
     _wm_got = {name: _mt_aio.run(_wm_floors(state)) for name, state in _WM_STATES.items()}
     _wm_off = _mt_aio.run(_wm_floors(_WM_STATES["away"], {"mold_guard_enabled": False}))
-    _wm_record = _wm_house(None)[1]
-    _wm_bill = {t: _mt_coord.optimize_in_process(_mt_coord.HeatPumpOptimizer(_wm_record.optimizer().model, _mt_replace(
+    _wm_c, _wm_record = _wm_house(None)
+    _wm_bill = {t: _mt_coord.optimize_in_process(_mt_coord.HeatPumpOptimizer(_wm_c._pipeline.reads.optimizer(_wm_record).model, _mt_replace(
         _wm_record.config, target_temp=t, comfort_temp_day=t, comfort_temp_night=t)), _wm_record.inputs).baseline_cost
         for t in (15.0, 16.0, 17.0, 20.0, 21.0, 22.0)}
 finally:
@@ -11320,6 +11346,51 @@ R.check("#4724 null control: with the home in UTC the same instant reads the nig
         _aw_utc == 19.5, f"{_aw_utc}")
 
 
+
+R.section("R12-SEAM-actuation-feedback: the booked level is the level delivered")
+# D16-k2-8 and D3-k3-4: the frequency between two evidenced mids, and the frequency map's first folds.
+_bl_map = FrequencyMap()
+for _ in range(FREQ_MIN_SAMPLES):
+    _bl_map.observe(45.0, 2.0, 20.0, 120.0)
+    _bl_map.observe(95.0, 6.0, 20.0, 120.0)
+_bl_hz = [_bl_map.recommend(kw, 20.0, 120.0) for kw in (4.0, 3.0, 6.0, 2.0, 1.0, 6.1)]
+R.check(
+    "between two evidenced mids the frequency is their linear crossing (#4405); null control: at a mid, and below "
+    "the lowest, that mid, and above the highest the entity's maximum",
+    _bl_hz == [70.0, 57.5, 95.0, 45.0, 45.0, 120.0],
+    f"{_bl_hz}",
+)
+_bl_fold, _bl_seen = FrequencyMap(), []
+for _kw in (1.0, 2.0, 3.0, 4.0, 5.0, 6.0):
+    _bl_fold.observe(50.0, _kw, 0.0, 100.0)
+    _bl_seen.append(next(iter(_bl_fold.buckets.values()))[0])
+R.check(
+    "a frequency bucket's first five folds are a plain mean and the sixth is its first weighted one (#4728)",
+    FREQ_MIN_SAMPLES == 5 and all(abs(a - b) < 1e-12 for a, b in zip(_bl_seen, (0.02, 0.03, 0.04, 0.05, 0.06)))
+    and 0.06 < _bl_seen[5] < 0.07 - 1e-4,
+    f"{_bl_seen}",
+)
+
+
+_bl_run = [0.0, 2.0, 2.0, 0.0, 2.0]
+R.check(
+    "a dropped run is zero from the step served to its end, and a later run stays",
+    _bl_start.without_run(_bl_run, 1) == [0.0, 0.0, 0.0, 0.0, 2.0] and _bl_start.without_run(_bl_run, 2) == [0.0, 2.0, 0.0, 0.0, 2.0]
+    and _bl_start.without_run(_bl_run, 4) == [0.0, 2.0, 2.0, 0.0, 0.0] and _bl_start.without_run([0.5, 0.5], 0) == [0.0, 0.0],
+)
+_bl_last = [_bl_start.charge_lasts(*a) for a in (
+    (46.0, False, 45.0, 43.0, 48.0), (None, True, 45.0, 43.0, 48.0), (46.0, None, 45.5, 43.0, 48.0), (46.0, None, 45.0, 43.0, 48.0),
+    (46.0, None, None, 43.0, 48.0), (None, None, 42.0, None, 48.0))]
+R.check(
+    "a charge ends on the pump's no, on a fall of 1 K and on an unread tank, starts on its yes, and is not read off a tank with no start temperature",
+    _bl_last == [None, 45.0, 46.0, None, None, None],
+    f"{_bl_last}",
+)
+_bl_mid = FrequencyMap()
+for _ in range(FREQ_MIN_SAMPLES):
+    _bl_mid.observe(10.0, 1.0, 0.0, 33.3)
+R.check("the frequency at an evidenced mid is on one decimal", _bl_mid.recommend(0.5, 0.0, 33.3) in (8.3, 11.7), f"{_bl_mid.recommend(0.5, 0.0, 33.3)}")
+
 R.section("R12-SEAM-plant-shape-F: the solved plan, its repair and the published store stop at the pump's outlet")
 from dataclasses import replace  # noqa: E402
 from datetime import datetime as _pf_dt  # noqa: E402
@@ -11400,6 +11471,95 @@ _pf_rc = _pf_ro._tighten_buffer_caps(_pf_rx, _pf_rs, replace(_pf_rr, power_sched
 _pf_re = _pf_ro.model.simulate_trajectory(_pf_rs, _pf_rk, _pf_rx)
 R.check("D2-s2-04: the ceiling repair cuts a refusing step to the power that just fills the tank to the outlet",
         _pf_rc and 0.0 < _pf_rk[0] < 5.0 and abs(float(_pf_re[4][-1]) - _PF_OUTLET) < 0.1, f"{_pf_rk} {float(_pf_re[4][-1])}")
+
+R.section("Away: a return time is read on the home's own clock")
+
+from zoneinfo import ZoneInfo as _az_zone  # noqa: E402
+
+from heatpump_optimizer import away as _az_away  # noqa: E402
+
+_az_opt = _DspCfg(comfort_temp_day=21.0, comfort_temp_night=19.5, day_start_hour=7, day_end_hour=22)
+_az_return = datetime(2026, 1, 14, 6, 30, tzinfo=UTC)
+
+
+def _az_target(zone):
+    """The comfort target at 06:30Z with the home in ``zone``; the stub's zone is restored."""
+    was = _sa_dt.DEFAULT_TIME_ZONE
+    _sa_dt.DEFAULT_TIME_ZONE = zone
+    try:
+        return _az_away.comfort_lookup(_az_opt, FakeHass(), None, _az_return)(_az_return)
+    finally:
+        _sa_dt.DEFAULT_TIME_ZONE = was
+
+
+_az_read = (_az_target(_az_zone("Europe/Stockholm")), _az_target(_sa_dt.DEFAULT_TIME_ZONE))
+R.check("a return at 06:30Z to a home in Stockholm, 07:30 there, gets the day comfort; in UTC it is still night",
+        _az_read == (21.0, 19.5), f"{_az_read}")
+
+R.section("D15-F4: the duty ledger's idle step is inside the pump-duty store's declaration")
+from datetime import datetime as _id_dt, timedelta as _id_td, timezone as _id_tz  # noqa: E402
+from types import SimpleNamespace as _id_ns  # noqa: E402
+
+from heatpump_optimizer import duty_ledger as _id_dl, store as _id_store  # noqa: E402
+from heatpump_optimizer.arbiter_record import ArbiterState as _id_State  # noqa: E402
+from heatpump_optimizer.plan_step import PLAN_STEP_MINUTES as _id_STEP  # noqa: E402
+
+
+def _id_off(duty):
+    """The paths off the declaration in a row ``duty_ledger.observe`` closed for a step planned ``duty``."""
+    held, inp = _id_State(), _id_ns(state=_id_ns(dhw_temperature=45.0), plan=object())
+    for n in range(2):
+        closed = _id_dl.observe(held, inp, duty, _id_dt(2026, 1, 5, 6, tzinfo=_id_tz.utc) + n * _id_td(minutes=_id_STEP),
+                                ran=False, dhw_mode=False, dhw_echo=False, start_below=None, faulted=False)
+    return closed["planned"], _id_store.off_domain("heatpump_optimizer_e_pump_duty", {"log": [closed]})
+
+
+_id_got = {duty: _id_off(duty) for duty in ("idle", "dhw", "space", "both", None, "cooling")}
+R.check("a closed row planned idle names no path off the store's declaration",
+        _id_got["idle"] == ("idle", []), f"{_id_got['idle']}")
+R.check("... null control: dhw, space, both and no plan are inside too, and an undeclared duty stays outside",
+        all(_id_got[d] == (d, []) for d in ("dhw", "space", "both", None))
+        and _id_got["cooling"] == ("cooling", ["log/0/planned"]), f"{_id_got}")
+
+R.section("A learner replay Home Assistant's stop broke is no fault")
+import asyncio as _rs_asyncio  # noqa: E402
+import logging as _rs_logging  # noqa: E402
+from datetime import datetime as _rs_dt, timedelta as _rs_td, timezone as _rs_tz  # noqa: E402
+from unittest import mock as _rs_mock  # noqa: E402
+
+from harness import FakeEntry as _rs_Entry  # noqa: E402
+
+from heatpump_optimizer import coordinator as _rs_cm, solve_gate as _rs_sg  # noqa: E402
+from heatpump_optimizer.worker_pipe import ProcessWorkerUnavailable as _rs_Unavailable  # noqa: E402
+
+
+def _rs_warnings(stopping):
+    """What ``_replay_interval`` answers, and the WARNING records, when the worker's pipe is closed under it."""
+    coord, records = Coord(FakeHass(), _rs_Entry(data={})), []
+    coord.hass.data[_rs_sg.WORKER_STOPPING] = stopping
+    start = _rs_dt(2026, 1, 5, 6, tzinfo=_rs_tz.utc)
+    interval = _rs_cm.FabricInterval(coord._ctx._current_state, start, start + _rs_td(minutes=30), 0.5, 1.0)
+
+    async def _dead(*_a):  # the worker, and without the mark the executor it degrades to
+        raise _rs_Unavailable("process worker exited rc=None: write to closed file")
+    coord.hass.async_add_executor_job = _dead
+
+    handler = _rs_logging.Handler(_rs_logging.WARNING)
+    handler.emit = lambda record: records.append(record.getMessage())
+    _rs_logging.getLogger("heatpump_optimizer").addHandler(handler)
+    try:
+        with _rs_mock.patch.object(_rs_cm, "_await_process", _dead):
+            got = [_rs_asyncio.run(_rs_cm._replay_interval(coord, interval, "House", None)) for _ in range(2)]
+    finally:
+        _rs_logging.getLogger("heatpump_optimizer").removeHandler(handler)
+    return got, records
+
+
+_rs_stop, _rs_run = _rs_warnings(True), _rs_warnings(False)
+R.check("with the stop's mark set a replay the closed pipe broke logs nothing", _rs_stop == ([None, None], []), f"{_rs_stop}")
+R.check("... null control: without the mark the same failure warns once over two replays",
+        _rs_run == ([None, None], ["House learning simulation failed: process worker exited rc=None: write to closed file"]),
+        f"{_rs_run}")
 
 R.section("R12-MOVE-M2: the solved half of the payload is built outside the coordinator")
 import os as _pub_os  # noqa: E402
@@ -12893,7 +13053,7 @@ R.check(
 _nz_back_cfg = _nz_replace(_nz_k4, **_nz_away.solve_bands(_nz_k4, _NZ_TANK, _nz_return)[0])
 _nz_rows = _nz_sd.away_floor_drops(_nz_back_cfg, _nz_hours, _nz_when, 3.0)
 _nz_drops = _nz_zs.zone_away_drops(_nz_banded(_nz_house(), _nz_return, (1.5,)), 3.0)
-_nz_rec = _mt_coord.SolveRecord(_nz_back_cfg, _nz_k4_opt.model.params, None, None)
+_nz_rec = _mt_coord.solve_record.SolveRecord(_nz_back_cfg, _nz_k4_opt.model.params, None, None)
 _nz_tiled = []
 for _nz_ask in list(dict(_nz_tiles.specs(_nz_back_cfg, 6.0)).values())[:2]:
     _nz_cfg = _nz_whatif.scratch_copies(_nz_tiles.tile_base(_nz_rec, _nz_ask).config, _nz_k4_opt.model.params, _nz_ask)[0]
@@ -13123,5 +13283,161 @@ R.check(
     and _nz_rs.interval_kw({"b": _nz_rs.SlotState()}, _nz_two_on, _nz_o3.model.params) is None and np.all(np.diff(_nz_gained) > 0.0) and _nz_gained[0] > 0.0,
     f"{_nz_past} {_nz_gained}",
 )
+R.section("R12 hotfix: a finished plan is published before anything else solves")
+
+from plants import _R9F13_NOW as _NP_NOW, _r9f13_make as _np_make  # noqa: E402
+from heatpump_optimizer import coordinator as _np_cm, solve_gate as _np_gate  # noqa: E402
+
+
+async def _np_drive(first=False, ask=None, limit_min=None, waits=True, entity=None):
+    """One cycle of the real coordinator, its what-if three seconds long, and what happened in which order.
+
+    ``first``: no cycle has landed a plan since the start. ``ask``: a refresh is
+    requested during the ``solve`` or the what-if (``tile``). ``limit_min``: the interval.
+    ``entity``: what an entity's listener does with a published plan.
+    """
+    _hass, entry, co = _np_make("np", {"price_tiles_enabled": True, "optimization_interval": 15})
+    seen, gate, real_solve, later = [], _np_gate.gate_for(co), _np_cm._await_optimize, []
+    entry.async_create_background_task = lambda _h, coro, name, **_k: (later.append(name), coro.close())
+
+    def note(what):
+        seen.append((what, (co.data or {}).get("optimization_status")))
+
+    async def solve(*args):
+        note("solve")
+        if ask == "solve" and len(seen) < 4:
+            await co.async_request_refresh()
+        return await real_solve(*args)
+
+    async def tile(_record):
+        note("tile")
+        if ask == "tile":
+            await co.async_request_refresh()
+        if waits:
+            await _asyncio.sleep(3.0)
+
+    async def act():
+        note("act")
+
+    co._maybe_refresh_price_tile, co._apply_action = tile, act
+    gate.landed = not first
+    if entity:
+        co.async_update_listeners = lambda: entity(co)
+    if limit_min:
+        co._sysid.interval_in_force = lambda *_a: limit_min
+    _np_cm._await_optimize, ended = solve, "returned"
+    try:
+        await _asyncio.wait_for(co._async_update_data(), 20.0)
+    except TimeoutError:
+        ended = "held back"
+    finally:
+        _np_cm._await_optimize = real_solve
+    return seen, ended, later, co.update_interval.total_seconds()
+
+
+def _np_run(**how):
+    _sa_dt.freeze(_NP_NOW)
+    try:
+        return _asyncio.run(_np_drive(**how))
+    finally:
+        _sa_dt.freeze(None)
+
+
+_np_first = _np_run(first=True)
+R.check("the first cycle after a start publishes its plan before the pump is written, and adds no what-if",
+        _np_first[0] == [("solve", None), ("act", "optimal")] and _np_first[1] == "returned", str(_np_first))
+_np_later = _np_run(waits=False)
+R.check("a later cycle publishes its plan first too, then runs one what-if; the next cycle is due one interval on",
+        _np_later[0] == [("solve", None), ("act", "optimal"), ("tile", "optimal")] and _np_later[2] == []
+        and 890.0 < _np_later[3] <= 900.0, str(_np_later))
+_np_asked = _np_run(ask="solve")
+R.check("a refresh asked for during the solve is one cycle of its own after the plan is out: no second solve inside this "
+        "one, and no what-if before it (#1754)",
+        [k for k, _s in _np_asked[0]] == ["solve", "act"] and len(_np_asked[2]) == 1, str(_np_asked))
+_np_gives = _np_run(ask="tile")
+R.check("a refresh asked for during the what-if ends it, and follows",
+        _np_gives[1] == "returned" and len(_np_gives[2]) == 1, str(_np_gives))
+_np_due = _np_run(limit_min=0.02)
+R.check("a what-if ends when the next cycle is due, which then waits no further interval",
+        _np_due[1:] == ("returned", [], 1.0), str(_np_due))
+
+
+async def _np_same_turn():
+    """Requests made while the what-if runs, twice in a row, and in the loop turn in which its limit runs out."""
+    out = []
+    for limit_s, asks in ((60.0, 2), (0.0, 1)):
+        gate, loop, asked = _np_gate.SolveGate(), _asyncio.get_running_loop(), []
+        began = loop.time()
+        try:
+            async with _asyncio.timeout(limit_s) as gate.what_if:
+                ask = lambda: asked.extend(_np_gate.absorb_request(gate, True) for _ in range(asks))  # noqa: E731, B023
+                while limit_s == 0.0 and not gate.what_if.expired():
+                    loop.call_soon(lambda: gate.what_if.expired() and not asked and ask())  # noqa: B023
+                    await _asyncio.sleep(0)
+                if limit_s:
+                    ask()
+                await _asyncio.Event().wait()
+        except TimeoutError:
+            pass
+        out.append((asked, gate.trailing, loop.time() - began < 5.0))
+    return out
+
+
+_np_turns = _asyncio.run(_np_same_turn())
+R.check("requests in a row end the what-if at once, not at its limit, and one made as that runs out is taken like any other",
+        _np_turns == [([True, True], True, True), ([True], True, True)], str(_np_turns))
+
+
+async def _np_unsolved():
+    """A cycle that solved nothing: what it hands on and publishes, and whether a plan counts as out."""
+    co, sent = _np_make("np_unsolved")[2], []
+
+    async def step(_run, skipped):
+        sent.append(skipped)
+
+    return await _np_gate.async_publish_solved(co, dict, None, step), sent, _np_gate.gate_for(co).landed
+
+
+_np_none = _asyncio.run(_np_unsolved())
+R.check("a cycle that solved nothing publishes nothing early, and no plan counts as out", _np_none == ((), [], False), str(_np_none))
+
+
+def _np_breaks(co):
+    if co.data and not co.optimization_running:
+        raise RuntimeError("an entity's own fault")
+
+
+_np_broken = _np_run(first=True, entity=_np_breaks)
+R.check("an entity that raises on the published plan does not keep the pump from its write",
+        [k for k, _s in _np_broken[0]] == ["solve", "act"] and _np_broken[1] == "returned", str(_np_broken))
+
+
+def _np_late(landed, solving, mode="auto"):
+    """The warning two intervals after a start: what it says."""
+    _hass, _entry, co = _np_make("np_late")
+    gate, said = _np_gate.gate_for(co), []
+    co._mode, gate.landed, gate.solving = mode, landed, solving
+    real, _np_gate._LOGGER = _np_gate._LOGGER, SimpleNamespace(warning=lambda msg, *a: said.append(msg % a))
+    try:
+        _asyncio.run(_np_gate.async_warn_unplanned(gate, lambda: co.mode, 30.0, _NP_NOW))
+    finally:
+        _np_gate._LOGGER = real
+    return said
+
+
+async def _np_light():
+    _hass, _entry, co = _np_make("np_light")
+    co._skip_solve_once = True
+    return (await co._async_update_data())["first_solve_pending_bound_s"], [t[0] for t in getattr(co.hass, "timers", [])]
+
+
+_np_said = [_np_late(False, True), _np_late(False, False), _np_late(True, True), _np_late(False, True, "off")]
+R.check("no plan two intervals after a start is said once in the log, and whether the solve still runs; a published plan or "
+        "a mode without plans says nothing",
+        "still running" in str(_np_said[0]) and "has not finished" in str(_np_said[1]) and _np_said[2:] == [[], []], str(_np_said))
+_np_mark = _asyncio.run(_np_light())
+_np_every = _np_make("np_every")[2].update_interval.total_seconds()
+R.check("the card may say 'calculating the first plan' for as long as a first solve can run, and a start arms the warning",
+        _np_mark[0] == _np_every + _np_cm.PROCESS_REPLY_TIMEOUT_S and 2.0 * _np_every in _np_mark[1], f"{_np_mark} {_np_every}")
 
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))

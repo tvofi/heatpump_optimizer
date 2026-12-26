@@ -7,10 +7,13 @@
   When: a `probe/rev-*` ref appears after dispatching a cloud reviewer. Refusal:
   a nonce that does not match the verdict's `bus-nonce:` line, a ref whose
   commit subject (`verdict <pr> <head>`) or verdict first line names another PR
-  or head, a missing `ev/`, and a ref already relayed (a ledger of
-  `<ref> <sha>` under the state directory, written only after `push-verdict`
-  succeeded, so a re-pushed ref relays again). `--self-test` grades each
-  refusal against a clean ref, offline, with `push-verdict` stubbed. It also
+  or head, a missing `ev/`, and a ref already relayed. The ledger of
+  `<ref> <sha>` under the state directory is written after `push-verdict`
+  succeeded, or by the delivered guard when `review/<pr>` already carries this
+  verdict's tree. It is also written after a push refused non-fast-forward whose
+  fresh tip already carries that tree. A re-pushed ref relays again. `--self-test` grades each
+  refusal against a clean ref, with `push-verdict` stubbed. It is
+  not offline: some rows call `gh pr list` and `gh pr view`. It also
   NORMALISES one shape and logs it (`normalised first line: A -> B`): a blocked
   first line whose tail the reviewer wrapped, `blocked <head> [class: reason]`,
   loses its one outer bracket pair in the relay's temp copy, which is lossless
@@ -48,11 +51,13 @@
   `push-verdict`: after one that passed it runs `bus.sh confirm <pr>
   <review-sha>` (review/<pr>'s tip as `git ls-remote` answers it, when that tip
   carries this verdict's tree: confirm takes only a tip) and appends `POSTED
-  <utc> <pr> <sha>` or `OWED <utc> <pr> <sha|-> <why>`, `<why>` carrying
-  confirm's last output line, to `--log FILE` (default
-  `cloud-relay.log` under the state directory), the file the orchestrator
-  reads; two verdicts once sat relayed and unposted for 20 minutes. Confirm
-  never runs after a refused relay or a failed `push-verdict`, and those write
+  <utc> <pr> <sha>` to `--log FILE` (default `cloud-relay.log` under the state
+  directory), the file the orchestrator reads. An unconfirmed verdict is not
+  logged: stderr gets `UNPOSTED #<pr>: <why> (the verdict stays owed in the
+  ledger)`, `<why>` carrying confirm's last output line when confirm failed.
+  Two verdicts once sat relayed and unposted for 20 minutes. Confirm
+  never runs after a refused relay or a failed `push-verdict` (the
+  non-fast-forward case above, whose tip carries the verdict, is no failure), and those write
   no line (the refusal is printed; `--watch` also keeps it in `.refused`).
   A `push-verdict` refused non-fast-forward (review/<pr> moved under it) is
   run again, three times at most: `bus.sh` re-reads the fresh tip and appends
@@ -87,7 +92,8 @@
   record shows it or `dispose` takes it (`dispose` takes `review/` refs). A tip
   with no dispatch for its PR, head and nonce is owed `undispatched` and never
   confirmed; a tip the relay did not push waits for the orchestrator's own
-  read. It makes no `gh` call (`bus.sh confirm` posts).
+  read. Its only `gh` call is `gh pr list`, made when the pass left no open-PR
+  listing; `bus.sh confirm` posts.
   Handoff arm: for each OPEN pull request, topic = the first of
   `topic_grammar.py handoff-topics <headRefName>` with a `handoff/` ref
   (`fix/<t>-pr` is `<t>-pr`, then `<t>`: review_packet.py's read, so #3358's
@@ -104,9 +110,12 @@
   every ended job, printing `REAPED #<pr> rc=<n> after <s> s` (the enumerator
   of the job bound: `grep -o 'REAPED #[0-9]* rc=[0-9]* after [0-9]* s' <log>`),
   and runs its tail: a BUSY 75 is skipped, a refusal recorded as below, and on
-  success `approve_held_runs.sh` on the branch, then `bus.sh dispatch <pr> <new
-  head> cloud`, and `OWED reviewer-fire <pr> <head40> <nonce> <utc>` in the
-  log (firing the cloud reviewer stays with the orchestrator). A wrapper gone
+  success of a code update `approve_held_runs.sh` on the branch, then `bus.sh
+  dispatch <pr> <new head> cloud`. It then opens `reviewer-fire` for `<pr>` at
+  `<head40>`, with `nonce=<nonce>`, in the ledger, or `dispatch` when the
+  new head could not be read or the dispatch failed. A failed approve opens `approve-held-runs`, and a body-only
+  update does none of this (firing the cloud reviewer stays with the
+  orchestrator). A wrapper gone
   with no status is reaped rc 1, retry class, `update ended without status`; a
   partial status keeps the job. Then it launches up to `HPO_RELAY_UPDATE_SLOTS`
   (default 1) live jobs: a PR with an unreaped job is `handoff-skipped ...
@@ -154,7 +163,9 @@
   `OWED <utc> handoff-held <ref> <tip> #<pr> <why>` in `<log>.level`;
   `cloud-handoff-release` (the hold file's grammar) releases a listed PR from the
   freeze, never from the hold, for new work that voids a merge verdict.
-  A handoff with no body ref does nothing. A body names the code head it was
+  With no body ref, a handoff already inside its PR does nothing; one ahead of
+  the head prints `HELD-NOBODY` and is owed `handoff-held ... NOBODY`.
+  A body names the code head it was
   pushed for in its commit's `Code: <sha>` trailer (`body_push.sh`, V147): one
   naming another head than the handoff tip runs no update, is owed as
   `OWED <utc> handoff-body-stale <ref> <tip> body names <sha12>`, records no
@@ -169,11 +180,11 @@
   nothing (the seed), and a contained body with no `Code:` line is recorded
   and left alone. A handoff ahead of a body that does not name its first 8
   characters is partial work: `cloud_relay: HELD-BODY #<pr> <tip8>`, owed as
-  `handoff-held ... BODY`, retried next pass. Levels `handoff-no-pr`,
-  `handoff-hold-stale` (a hold-file line whose PR is not open) and
-  `handoff-body-unapplied` (`cloud_relay: BODY-ONLY` line: a body-only handoff
-  left unapplied while its body tip is newer than the PR head's commit) are
-  published before the serial update loops, so a slow update cannot delay them.
+  `handoff-held ... BODY`, retried next pass. Levels `handoff-no-pr` and
+  `handoff-hold-stale` (a hold-file line whose PR is not open) are published
+  before the serial per-PR loop. Level `handoff-body-unapplied`
+  (`cloud_relay: BODY-ONLY` line: a body-only handoff left unapplied, by the
+  hold file or for want of a `Code:` line, while its body tip is newer than the PR head's commit) is published after it.
   A failed update is noted in `cloud-handoff-failed` by
   `<topic> <code-sha> <body-sha>` (so a new body re-triggers it), its reason, the update's last `REFUSE` line else
   its last line, kept beside it in `cloud-handoff-failed.why` (tab-separated),
@@ -194,18 +205,22 @@
   refused keys in `cloud-handoff-failed.disposed`, so a disposed refusal is neither rerun nor owed again; a later
   refusal, or a new body, is. A handoff-time verdict held stale is refused as `stale-verdict <merge|blocked|unread>
   ...`, its kind read from the verdict's first line; a blocked one is also `fixer-round <ref> <sha> blocked ...` on
-  the level, the fixer's queue, until disposed. The update runs in a process
-  group of its own, so a signal to the loop's whole group reaches it only
-  through the loop's reap, and a KILL to that group leaves it to finish. The
+  the level, the fixer's queue, until disposed. The update is a
+  detached job outside the relay's process tree. Neither the relay's exit reap
+  nor a signal to its group reaches it, and the first `jobs_reap` after it ends
+  reads its result. The
   `handoff-no-pr` lines in `<log>.level` are `ledger.py level`'s fold of
-  every `handoff/*` and `handoff-body/*` ref, rewritten every pass: owed unless
-  its topic has an open pull request, it is disposed at its sha, or main
-  already carries the change (`ledger.py landed`, the one classifier `bus.sh
-  orphans` asks too: ancestry, clean merges, reverse-apply, content), one line
-  per topic (a body ref rides its code ref's), each
-  with its tip's commit time and last opener attempt; a failed PR listing or
-  ledger read leaves those lines as they were, since an empty list would make
-  every ref look orphaned. Every event the relay owes (`verdict-unposted` at
+  every `handoff/*` and `handoff-body/*` ref, rewritten every pass. A ref is
+  owed unless it is a state ref (`audit-r<N>-plan` or `-roster`), its topic has
+  an open pull request, it is disposed at its sha, or its pull request merged
+  at or after the tip's commit time. Nor is it owed when its code tip is already
+  carried (`ledger.py landed`, the one classifier `bus.sh orphans` asks too): by
+  main or a live `fix/*` head (ancestry, clean merges), or by main's content
+  (reverse-apply, an empty net change, content). There is one line per topic
+  (a body ref rides its code ref's), each with its tip's commit time and, if
+  there was one at that tip, the last opener attempt. A failed PR listing or ledger read leaves those lines as they
+  were, since an empty list would make every ref look orphaned.
+  Every event the relay owes (`verdict-unposted` at
   each passed push-verdict, `reviewer-fire`, `approve-held-runs`, `dispatch`)
   is opened in the ledger, never appended to the log, which keeps only the
   `POSTED` journal.
@@ -252,8 +267,13 @@
   Pending-CI drafts (R10-CLOUD-POOL carry 5, moved to R10-DISPATCH-AT-HANDOFF): a verdict with a
   `pending-ci: <why>` line (a reviewer whose review is done while CI at the head is pending) posts
   only when `merge_train.py classify` reads the head GREEN; WAIT holds it (rc 75, one
-  `HELD-PENDING-CI` line, retried next pass), RED refuses it, and a PR head that moved since the
-  draft refuses it naming both heads. `HPO_CLASSIFY`, read in merge_train.py, replaces the command (for every caller). A fired session
+  `HELD-PENDING-CI` line, retried next pass). RED holds it too (`HELD-PENDING-CI-RED`, rc 75).
+  It is refused only after `HPO_RELAY_PENDING_RED_SECS` (default 21600) since the first RED read
+  at that head, with no pass reading WAIT or GREEN in between. When a PR head moved since the
+  draft and `review_carry.py` answers CARRY, the live head is classified instead,
+  by the same rules. When it moved and the answer is not CARRY, the draft is refused,
+  naming both heads, with `OWED re-dispatch`. `HPO_CLASSIFY`, read in merge_train.py, replaces the command
+  (for every caller). A fired session
   with no return ref after the bounded window is `SEAT ENDED NO RETURN` (the no-return arm above).
 - Owed red text (OWED-RED-TEXT-TO-CLOUD): a cloud seat has no `gh`. When the
   carry-fold arm reads a stop naming

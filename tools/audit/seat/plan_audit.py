@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """P3's two instruments: the move ledger and the round's holdout check.
 
-    python3 tools/audit/seat/plan_audit.py end-to-end --fork SHA [--head REF] [--target 22.7]
+    python3 tools/audit/seat/plan_audit.py end-to-end --fork SHA [--head REF]
     python3 tools/audit/seat/plan_audit.py ledger --plan PLAN.json [--bodies DIR] \\
         --fork SHA --head REF [--tolerance 1.0] [--json OUT]
     python3 tools/audit/seat/plan_audit.py snapshot --ref SHA [--instrument REF] --out FILE

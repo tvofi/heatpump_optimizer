@@ -342,7 +342,8 @@ def separability(history: History, name: str, temps: Sequence[float | None], cal
     share = calls[name]
     if np.isnan(share).all():
         return {"code": "no_action"}
-    pairs = [(i, j) for i, j in _step_pairs(history, temps) if not np.isnan(share[i])]
+    known = (~np.isnan(share)).tolist()
+    pairs = [(i, j) for i, j in _step_pairs(history, temps) if known[i]]
     if len(pairs) < MIN_PAIRS:
         return {"code": "short_history", "pairs": len(pairs)}
     on = float(np.mean(share[~np.isnan(share)] >= CALLING_SHARE / FULL_SHARE))

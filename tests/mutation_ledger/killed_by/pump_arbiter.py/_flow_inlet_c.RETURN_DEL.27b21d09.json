@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_flow_inlet_c RETURN_DEL 27b21d09",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    return next((reading.value for reading in readings if reading.ok), None)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1. Run with only the leading batch sections of that script."
+}

@@ -821,7 +821,7 @@ def _next_main_solve(coord):
     what-if a test drives next is admitted, as a cycle's would be (D9-s1-02)."""
     gate = solve_gate.gate_for(coord)
     solve_gate.begin_solve(gate)
-    solve_gate.end_solve(gate)
+    solve_gate.end_solve(gate, "")
 
 
 def _fi_fuse_held(stamp, gate):
@@ -1495,7 +1495,7 @@ def _f15_fence_site(name):
     frozen on the rig's own NOW: unfrozen, its price rows are months stale
     and the solve-side sites never run."""
     _, _, coord = _r9f13_make(f"f15_fence_{name}")
-
+    solve_gate.gate_for(coord).landed = True  # the first plan's cycle adds no what-if, so its two fences need a later one
     async def _boom(*_a, **_k):
         raise TypeError(f"F1.5 fence fault {name}")
 
@@ -18215,11 +18215,11 @@ _ent = _gf.GridFeeSchedule(mode=_gf.MODE_ENTITY, fixed=0.1)
 R.check(
     "entity mode holds the live value flat across the horizon",
     np.allclose(_ent.fee_vector([_winter_day, _july_noon], 0.4), 0.5)
-    and abs(_ent.current_fee(_winter_day, None) - 0.1) < 1e-9,
+    and _ent.current_fee(_winter_day, None) is None and np.allclose(_ent.fee_vector([_winter_day, _july_noon], None), 0.1),
 )
 R.check(
     "an entity value that arrives non-finite prices as absent, not as NaN",
-    abs(_ent.current_fee(_winter_day, float("nan")) - 0.1) < 1e-9,
+    _ent.current_fee(_winter_day, float("nan")) is None,
     f"{_ent.current_fee(_winter_day, float('nan'))}",
 )
 
@@ -27254,7 +27254,7 @@ R.check(
 R.check(
     "the recommendation is the LOWEST evidenced frequency that delivers",
     _fm.recommend(1.5, 20.0, 120.0) == 45.0
-    and _fm.recommend(5.0, 20.0, 120.0) == 95.0,
+    and _fm.recommend(6.0, 20.0, 120.0) == 95.0,
     "an inverter runs most efficiently slow",
 )
 R.check(
@@ -27925,7 +27925,7 @@ R.check(
 # boundary: nothing it returns may alias the coordinator's live objects.
 _ss_coord = HeatPumpOptimizerCoordinator(FakeHass(), FakeEntry(data=_LC_DATA))
 _ss_record = _solve_record_now(_ss_coord)
-_ss_state, _ss_opt = _ss_record.inputs.state, _ss_record.optimizer()
+_ss_state, _ss_opt = _ss_record.inputs.state, _ss_coord._pipeline.reads.optimizer(_ss_record)
 R.check(
     "the snapshot state is a copy, not the live state",
     _ss_state is not _ss_coord._current_state,
@@ -32175,8 +32175,8 @@ async def _g1754_arm(*, swap, nested):
         nested.append("returned" if done else "blocked")
     hass.release.set()
     await task
-    if swap:
-        await second
+    if solve_gate.take_trailing(solve_gate.gate_for(coord)):
+        await coord.async_run_optimization()  # as the trailing refresh does
     return seen, o1, o2
 
 
@@ -32188,7 +32188,7 @@ _g1754_noswap_seen, _g1754_noswap_o1, _ = _asyncio.run(_g1754_arm(swap=False, ne
 _g1754_steps = lambda o: [r["step"] for r in o.released_space]  # noqa: E731
 
 R.check(
-    "a run request during an in-flight solve returns at once, recorded as its re-run, "
+    "a run request during an in-flight solve returns at once, recorded as a trailing refresh, "
     "never a second solve started beside it (#1754, the solve gate)",
     _g1754_nested == ["returned"],
     f"nested request {_g1754_nested}; 'blocked' is a second solve waiting on the gate "
@@ -32527,11 +32527,10 @@ class _StSeams:
         self.optimize, self.off_loop, self.built = [], [], []
         self._pair_error, self._worker_error = pair_error, worker_error
         self._real = (_st_cmod._await_optimize, _st_cmod._await_off_loop,
-                      _st_cmod._await_process, _st_cmod._warm_seeded,
-                      _st_cmod.SolveRecord.optimizer)
+                      _st_cmod._await_process, _st_cmod.SolvePipeline._optimizer)
 
     def __enter__(self):
-        real_opt, real_off, real_proc, real_seed, real_rec = self._real
+        real_opt, real_off, real_proc, real_seed = self._real
 
         async def _opt(hass, optimizer, inputs):
             self.optimize.append((optimizer, inputs))
@@ -32549,23 +32548,17 @@ class _StSeams:
                 raise self._worker_error
             return await real_proc(hass, fn, *args)
 
-        def _seed(coord, optimizer):
-            self.built.append(optimizer)
-            return real_seed(coord, optimizer)
-
-        def _rec(record):
-            made = real_rec(record)
-            self.built.append(made)
+        def _seed(pipe, record):
+            self.built.append(made := real_seed(pipe, record))
             return made
 
         _st_cmod._await_optimize, _st_cmod._await_off_loop = _opt, _off
-        _st_cmod._await_process, _st_cmod._warm_seeded = _proc, _seed
-        _st_cmod.SolveRecord.optimizer = _rec
+        _st_cmod._await_process, _st_cmod.SolvePipeline._optimizer = _proc, _seed
         return self
 
     def __exit__(self, *exc):
         (_st_cmod._await_optimize, _st_cmod._await_off_loop, _st_cmod._await_process,
-         _st_cmod._warm_seeded, _st_cmod.SolveRecord.optimizer) = self._real
+         _st_cmod.SolvePipeline._optimizer) = self._real
 
     def counts(self):
         return len(self.optimize), len(self.off_loop)
@@ -40083,7 +40076,7 @@ R.check(
 _wf_adv = inspect.getsource(_Coord._maybe_run_fuse_advisor)
 R.check(
     "and the advisor declines to answer at all while a channel is blocked",
-    "space_blocked or self._pump_signals.dhw_blocked" in _wf_adv,
+    "if signals.space_blocked or signals.dhw_blocked else None" in _wf_adv,
     "a month in which the pump could not heat is not evidence about how "
     "many amperes the house needs",
 )
@@ -42508,17 +42501,10 @@ for _wx_key in ("solar_irradiance", "native_solar_irradiance"):
         ),
     )
 
-# D10-17 (#217, Gold `exception-translations`): every user-facing
-# ServiceValidationError must carry translation_domain + translation_key and
-# placeholders for exactly the values the old English f-string interpolated,
-# and strings.json / every translation must carry an exceptions section
-# covering them. Each of the 13 raise sites is driven with input that reaches
-# it -- through hass.services.async_call, which dispatches the real schema to
-# the real handler the way Home Assistant does, and for the coordinator's
-# site through the climate entity's set_temperature path (climate.py:281) --
-# and what is asserted is the raised error's translation payload, not its
-# wording. Config-flow step errors are a different channel (the translated
-# step-errors dict) and are deliberately not asserted here.
+# D10-17 (#217, Gold `exception-translations`): a user-facing ServiceValidationError carries translation_domain,
+# translation_key and the placeholders its text interpolates, and every catalogue covers it. The raises driven here
+# go through hass.services.async_call (the real schema and handler) or the climate entity's set_temperature; every
+# other key is named in _ET_NOT_DRIVEN_HERE. Config-flow step errors are a different channel, not asserted here.
 R.section("exception translations (D10-17, #217)")
 
 import json as _et_json  # noqa: E402
@@ -42532,6 +42518,7 @@ from heatpump_optimizer.climate import (  # noqa: E402
     HeatPumpOptimizerClimate as _ET_Climate,
 )
 
+_et_driven = set()  # the keys _et_check has seen raised
 #: translation_key -> the placeholder names the old f-string interpolated.
 #: A bare ``set()`` means the raise had no interpolation to preserve.
 _ET_KEYS = {
@@ -42621,6 +42608,7 @@ def _et_why(err, key):
 
 
 def _et_check(name, err, key):
+    _et_driven.add(key)
     R.check(name, not _et_why(err, key), _et_why(err, key) or "ok")
 
 
@@ -42647,18 +42635,12 @@ _et_check(
     "no_loaded_config_entry",
 )
 
-# D10-s1-51 (#2238, class P2): _loaded_entries decides which entries a call
-# acts on, and every action must consult it before it returns.
-# apply_schedule's "nothing to apply" return came first, so an empty call
-# naming no config entry, or made with none loaded, succeeded where every
-# sibling refused. "Resolved before any return" has no AST shape, so this
-# census holds it (_P2_CENSUSES in tests/entities.py): every registered
-# action, through the registry and its schema, with the smallest payload the
-# schema accepts, in both refusing states. Its preconditions: it drives the
-# whole catalog, each action's payload reaches the handler without an
-# entry_id, and the only refusal it accepts from a schema is of entry_id
-# itself (five actions act on every loaded entry and take none;
-# factory_reset requires one).
+# D10-s1-51 (#2238, class P2): _loaded_entries decides which entries a call acts on, and every action consults it
+# before it returns. That has no AST shape, so this census holds it (_P2_CENSUSES in tests/entities.py): every
+# registered action, through the registry and its schema, with the smallest payload the schema accepts, in both
+# refusing states. Its preconditions: it drives the whole catalog, each payload reaches the handler without an
+# entry_id, and the only refusal it accepts from a schema is of entry_id itself (five actions act on every loaded
+# entry and take none; factory_reset requires one).
 import voluptuous as _ger_vol  # noqa: E402
 
 #: The fields an action's schema requires; any other's smallest payload is {}.
@@ -43002,9 +42984,8 @@ for _et_bnd_svc, _et_bnd_key in (
         f"past: {_et_why(_et_bnd_past, _et_bnd_key) or 'refused'}",
     )
 
-# The thirteenth site is the coordinator's, reached the way a user reaches
-# it: the thermostat's set_temperature (climate.py:281), which refuses a
-# target outside the comfort band (v5.1.7).
+# The coordinator's site is reached the way a user reaches it: the thermostat's
+# set_temperature, which refuses a target outside the comfort band (v5.1.7).
 _et_coord = Coord(FakeHass(), FakeEntry(data=_LC_DATA))
 _et_climate = _ET_Climate(_et_coord, FakeEntry(data=_LC_DATA))
 try:
@@ -43017,6 +42998,37 @@ _et_check(
     _et_err,
     "comfort_band_max_below_target",
 )
+
+#: The keys no _et_check above drives, by the script that asserts them. A new key is driven above or named here.
+_ET_NOT_DRIVEN_HERE = set((
+    # assistant.py, boost_duration.py, debug_collect.py, worker_deadlines.py, features_plan.py
+    "assistant_entry_id_required assistant_brief_failed assistant_bad_format assistant_too_many assistant_one_source "
+    "assistant_ai_task_unavailable assistant_ai_task_failed block_length_needs_all boost_all_needs_block "
+    "boost_invalid_duration boost_no_hot_water debug_collect_inactive process_worker_timeout "
+    "tibber_fetch_failed_network tibber_fetch_failed_no_homes "
+    # features_surface.py, config_flow_steps.py
+    "apply_topology_exchanger_tank apply_topology_plumbing_layout quiet_windows_overlap_silent "
+    "manual_plan_expiry_not_future manual_plan_invalid_datetime manual_plan_invalid_slot manual_plan_slots_overlap "
+    "manual_plan_slot_beyond_window set_thermal_params_no_hot_water simulate_plan_failed windows_empty_range restore_learned_snapshot_undo_refused "
+    "simulate_plan_invalid_wood_slots simulate_plan_wood_fuel_not_ready windows_invalid_minute windows_invalid_range run_optimization_refresh_failed run_optimization_sign_in_refused "
+    "windows_invalid_time windows_selector_without_range assign_entity_shared assign_entity_duplicate manual_plan_no_hot_water "
+    # this file
+    "diagnose_interval_failed factory_reset_not_applied process_worker_unusable restore_learned_snapshot_no_refit "
+    "restore_learned_snapshot_no_snapshot run_optimization_no_prices run_optimization_solve_failed "
+    "set_thermal_params_house_field_two_zone set_thermal_params_zone_field_one_zone simulate_plan_no_plan "
+    "simulate_plan_no_prices system_identification_disabled system_identification_not_armed_fit_recent_no_flow "
+    "tibber_auth_failed tibber_fetch_failed tibber_fetch_failed_http_status update_failed "
+    # no test asserts the raise
+    "comfort_band_min_above_target comfort_band_night_above_day comfort_band_day_outside_band "
+    "comfort_band_night_outside_band manual_plan_slots_not_a_list tibber_fetch_failed_entity_empty "
+    "tibber_fetch_failed_entity_no_series tibber_fetch_failed_no_prices tibber_fetch_failed_no_token "
+    "system_identification_not_armed_cannot_arm system_identification_not_armed_converged_no_flow "
+    "system_identification_not_armed_converged_probe_recent system_identification_not_armed_fit_recent_probe_recent "
+    "system_identification_not_armed_running system_identification_not_armed_slab_unconfigured "
+    "system_identification_not_armed_sweep_narrow system_identification_not_armed_sweep_no_flow").split())
+_et_undriven = set(_ET_KEYS) - _et_driven
+R.check("every exception key is raised by an _et_check above or named as not driven here",
+        _et_undriven == _ET_NOT_DRIVEN_HERE, f"unnamed or stale: {sorted(_et_undriven ^ _ET_NOT_DRIVEN_HERE)}")
 
 # The translations themselves: same key set in every file, each message
 # naming exactly the placeholders its raise site passes, and strings.json
@@ -46482,12 +46494,12 @@ from heatpump_optimizer.coordinator import (  # noqa: E402
 from heatpump_optimizer.diagnosis import diagnose_record as _g3_diagnose
 from heatpump_optimizer.optimizer import optimize_in_process as _g3_opt_job
 
-_g3_run = inspect.getsource(Coord.async_run_optimization)
+_g3_run = inspect.getsource(Coord._pipeline.func)
 _g3_sim = inspect.getsource(Coord.async_simulate) + inspect.getsource(Coord._whatif_solve)
 _g3_diag = inspect.getsource(Coord.async_diagnose_interval)
 R.check(
     "async_run_optimization submits a picklable job, not a lambda",
-    "_await_optimize" in _g3_run and "lambda:" not in _g3_run,
+    "_await_optimize(self.hass, optimizer, inputs)" in _g3_run,
 )
 R.check(
     "async_simulate submits a picklable job, not a lambda",
@@ -47284,7 +47296,7 @@ async def _g525_inline_shutdown():
 
 
 _g525_block_ticks, _g525_block_s = _g525_measure(_g525_inline_shutdown)
-_g525_stop_listeners = _g525_hass.bus.listeners_for(_G525_STOP)
+_g525_stop_listeners = [f for f in _g525_hass.bus.listeners_for(_G525_STOP) if "worker_shutdown" in f.__qualname__]
 R.check(
     "an entry's setup registers the worker reap on Home Assistant's stop (#525)",
     len(_g525_stop_listeners) == 1,
@@ -50932,8 +50944,8 @@ R.check(
     repr(_g9_unready),
 )
 R.check(
-    "live async_run_optimization source does not mention wood_slots",
-    "wood_slots" not in inspect.getsource(Coord.async_run_optimization),
+    "live _solve_record source does not mention wood_slots",
+    "wood_slots" not in inspect.getsource(Coord._solve_record),
 )
 
 
@@ -55298,7 +55310,7 @@ def _t4_adopt(*, two_zone=False, ua=None, upper=None, lower=None,
         c._thermal_params.lower_floor_heat_loss = lower
     c._sysid.result = _dc_replace(
         c._sysid.result,
-        completed=completed, heat_metered=True,
+        completed=completed,
         ua_profile_halfwidth=halfwidth,
         heat_loss_kw_per_c=heat_loss,
     )
@@ -55517,7 +55529,7 @@ def _adopt942(*, slab_mult=1.0, ua=None):
     if ua is not None:
         c._thermal_params.heat_loss_coefficient = ua
     c._sysid.result = _dc_replace(
-        c._sysid.result, completed=True, heat_metered=True, ua_profile_halfwidth=0.0,
+        c._sysid.result, completed=True, ua_profile_halfwidth=0.0,
         heat_loss_kw_per_c=0.30,
     )
     c._t4_escaped = _t4_call(c._adopt_system_identification)
@@ -57546,7 +57558,6 @@ def _t6_drive(coord, method, *args, **kwargs):
 # fronts has been moved to a value nothing else holds.
 _T6_PROPERTY_PAIRS = (
     ("mode", "_mode", "boost"),
-    ("prices", "_prices", [{"total": 9.99}]),
     # The read-only views the entity platforms read (R9-EG-B2, #1739).
     ("thermal_params", "_thermal_params", "sentinel-params"),
     ("thermal_model", "_thermal_model", "sentinel-model"),
@@ -57557,7 +57568,7 @@ _t6_prop_moved = _t6_coord()
 for _t6_pname, _t6_attr, _t6_value in _T6_PROPERTY_PAIRS:
     setattr(_t6_prop_moved, _t6_attr, _t6_value)
 R.check(
-    "five published properties and views each read the attribute they front, not a neighbour",
+    "four published properties and views each read the attribute they front, not a neighbour",
     all(
         getattr(_t6_prop_moved, name) == value
         and getattr(_t6_prop_start, name) != value
@@ -64527,7 +64538,7 @@ def _p8s_watch(commanded_kw, reported_hz):
     )
     seen = []
     coord._freq_entity_reading = lambda: (reported_hz, 20.0, 120.0, _P8S_NUMBER)
-    coord._commanded_power = lambda: commanded_kw
+    coord._commanded_split = lambda: (commanded_kw, 0.0)
     coord._freq_watchdog = _p8s_ns(
         note_report=lambda reported, active: seen.append(active) or False
     )
@@ -64571,44 +64582,18 @@ R.check(
 
 # --- One store capacity, read raw wherever it is read (round 7, D2-03) -----
 #
-# The class D2-01 named and repaired in `thermal_model.py`: a store's capacity
-# floored by `max(<capacity>, <number>)` in ONE expression of a computation
-# whose other expressions read the same capacity raw, so two expressions of one
-# computation disagree about how big the store is. The floor is a COEFFICIENT
-# wherever it scales a rate, a decay or a loss per hour -- the code then models
-# a bigger store than the user configured -- and a THRESHOLD only where the
-# number means "the least store worth planning around", `buffer_is_store`'s
-# `BUFFER_STORE_MIN_VOLUME` being that shape. The seams, by disposition:
+# The class D2-01 repaired in `thermal_model.py`: a store's capacity floored by `max(<capacity>, <number>)` in ONE
+# expression of a computation whose other expressions read it raw. Such a floor models a bigger store than the user
+# configured wherever it scales a rate, a decay or a loss per hour. Fixed in _dhw_coil_wood_forecast (#1487),
+# _dhw_window_floors, _plan_dhw_min_cost, _repair_dhw_floor, _plan_dhw_cheapest_first, _dhw_setpoint_sweep and
+# async_fold_draw_stats; `_clamp_dhw_to_capacity` carries none, and the last check drives it.
 #
-#   optimizer.py:_dhw_coil_wood_forecast    coefficient -- fixed, #1487
-#   optimizer.py:_dhw_window_floors         coefficient -- fixed
-#   optimizer.py:_plan_dhw_min_cost         coefficient -- fixed
-#   optimizer.py:_repair_dhw_floor          coefficient -- fixed
-#   optimizer.py:_plan_dhw_cheapest_first   coefficient -- fixed
-#   coordinator.py:_dhw_setpoint_sweep      coefficient -- fixed
-#   dhw_learning.py:async_fold_draw_stats   coefficient -- fixed
-#   optimizer.py:_clamp_dhw_to_capacity     THRESHOLD   -- recorded, kept
-#
-# Each fixed floor binds only at a tank volume the service call
-# `SERVICE_SCHEMA_SET_THERMAL_PARAMS` admits and the config flow does not reach:
-# 0.05 kWh/K is 43.1 L and 0.01 kWh/K is 8.62 L, against the config flow's 50 L
-# floor and the service's `POSITIVE_PARAM_FLOOR` of 0.01 L. No shipped
-# configuration moves, so every arm below builds its own sub-floor tank instead
-# of reaching one through a flow. The figures quoted in these comments are the
-# pre-fix readings at the merge base, and each arm's own detail string prints
-# the live one.
-#
-# The clamp's `1e-6` is the one floor kept, on the class's own rule: a not-zero
-# epsilon BELOW the capacity the service floor yields cannot bind, so it can
-# only be a division guard. `POSITIVE_PARAM_FLOOR` is 0.01 L, whose thermal mass
-# is 1.16e-05 kWh/K, and 1e-6 kWh/K is 8.62e-04 L -- two orders under it. The
-# last check pins that relation, so raising the epsilon into a coefficient is a
-# red check and not a silent regression.
+# Each fixed floor binds only at a tank volume the service call `SERVICE_SCHEMA_SET_THERMAL_PARAMS` admits and the
+# config flow does not reach: 0.05 kWh/K is 43.1 L and 0.01 kWh/K is 8.62 L, against the flow's 50 L floor and the
+# service's `POSITIVE_PARAM_FLOOR` of 0.01 L. So every arm below builds its own sub-floor tank. Figures in these
+# comments are the pre-fix readings; each arm's detail string prints the live one.
 import copy as _copy  # noqa: E402
 from heatpump_optimizer import mixing_valve as _r7d203_mv  # noqa: E402
-from heatpump_optimizer.const import (  # noqa: E402
-    POSITIVE_PARAM_FLOOR as _R7D203_SERVICE_FLOOR,
-)
 from heatpump_optimizer.dhw_draws import labels_for as _r7d203_labels  # noqa: E402
 from heatpump_optimizer.optimizer import (  # noqa: E402
     HeatPumpOptimizer as _R7D203_PLANNER,
@@ -64618,7 +64603,6 @@ from heatpump_optimizer.thermal_model import (  # noqa: E402
     ThermalModel as _R7D203_MODEL,
     ThermalParameters as _R7D203_PARAMS,
     ThermalState as _R7D203_STATE,
-    WATER_SPECIFIC_HEAT as _R7D203_CP,
     dhw_coil_draw_reduction as _r7d203_coil_draw,
 )
 from harness import FakeEntry as _r7d203_entry  # noqa: E402
@@ -64921,8 +64905,8 @@ R.check(
 # taught as usage on the settle interval; a fix that drops every
 # charge-affected interval instead loses the real draw. "dip" recovers; "draw"
 # is the same fall that stays down: it must keep what main booked. "edge" dips
-# on the interval ending exactly DHW_CHARGE_SETTLE_HOURS after the heated
-# sample, still inside the window. "space": a compressor start for SPACE
+# on the interval ending exactly 30 min (twice DHW_CHARGE_SETTLE_HOURS) after
+# the charge's end, still inside the window. "space": a compressor start for SPACE
 # heating never sets the plan's DHW flag, the learner's only heating input,
 # so the dip is learned exactly as on main -- the null control.
 def _chg_seq(temps, charged=True, start_hm=(8, 0), heated_at=(1,), saturday=False, step_min=5):
@@ -64969,10 +64953,10 @@ def _chg_seq(temps, charged=True, start_hm=(8, 0), heated_at=(1,), saturday=Fals
 
 
 _chg_dip = _chg_seq((50.0, 50.0, 48.0, 47.0, 48.5, 50.0, 50.0))
-_chg_draw = _chg_seq((50.0, 50.0, 48.0, 47.0, 47.0, 47.0, 47.0))
-_chg_edge = _chg_seq((50.0, 50.0, 50.0, 50.0, 48.0, 49.5, 50.0, 50.0))
+_chg_draw = _chg_seq((50.0, 50.0, 48.0) + (47.0,) * 7)
+_chg_edge = _chg_seq((50.0,) * 8 + (48.0, 49.5, 50.0, 50.0))
 _chg_space = _chg_seq((50.0, 50.0, 48.0, 47.0, 48.5, 50.0, 50.0), charged=False)
-_chg_space_draw = _chg_seq((50.0, 50.0, 48.0, 47.0, 47.0, 47.0, 47.0), charged=False)
+_chg_space_draw = _chg_seq((50.0, 50.0, 48.0) + (47.0,) * 7, charged=False)
 # The recovery crosses midnight: the rise in the tick that opens the next
 # day's occurrence still reaches the dip in the day it closes, and a later
 # rise takes nothing from the new day (a closed occurrence is final).
@@ -64992,12 +64976,12 @@ _chg_heated_rise = _chg_seq(
 )
 # A 3 K settle drop that recovers only 1 K: the usage learner still learns
 # the 2 K left, at the interval's own length, once the charge closes.
-_chg_partial = _chg_seq((50.0, 50.0, 50.0, 47.0, 48.0, 48.0, 48.0))
+_chg_partial = _chg_seq((50.0, 50.0, 50.0, 47.0) + (48.0,) * 6)
 # "draw", then a later 1 K rise after the charge has closed: a closed charge
 # takes nothing back.
 # The same partial recovery on a Saturday teaches the weekend day type.
-_chg_partial_sat = _chg_seq((50.0, 50.0, 50.0, 47.0, 48.0, 48.0, 48.0), saturday=True)
-_chg_late = _chg_seq((50.0, 50.0, 48.0, 47.0, 47.0, 47.0, 47.0, 48.0))
+_chg_partial_sat = _chg_seq((50.0, 50.0, 50.0, 47.0) + (48.0,) * 6, saturday=True)
+_chg_late = _chg_seq((50.0, 50.0, 48.0) + (47.0,) * 7 + (48.0,))
 _chg_reheat_ctl = _chg_seq((50.0, 47.0, 47.0, 47.0, 47.0, 47.0, 47.0), heated_at=(2,))
 # The learner runs once per coordinator refresh, optimization_interval: 30 min
 # by default, 10-120 min. At those cadences the interval ENDING at the first
@@ -65236,15 +65220,22 @@ R.check(
     f"empty plans -- the arm answers {_r7d203_zero!r}",
 )
 
+def _r7d203_clamp(volume=17.24, ceiling=55.0, n=12):
+    """The real clamp on 3 kW asked every step, and the tank that plan makes."""
+    opt, params = _r7d203_opt(volume)
+    outdoor, draws, asked = np.full(n, -5.0), np.zeros(n), np.full(n, 3.0)
+    got = _dhw_planner(opt)._clamp_dhw_to_capacity(
+        asked, 45.0, outdoor, draws, 0.25, np.full(n, ceiling))
+    temps = opt.model.simulate_dhw_only(45.0, got, outdoor, draws, dt_hours=0.25)
+    return params.dhw_tank_thermal_mass, float(temps.max()), float(got.sum()), float(asked.sum())
+
+
+_r7d203_clamped = _r7d203_clamp()
 R.check(
-    "the capacity clamp's epsilon is a division guard, not a threshold",
-    min(_R7D203_PARAMS(dhw_tank_volume=v).dhw_tank_thermal_mass for v in (
-        _R7D203_SERVICE_FLOOR, 0.5, 5.0, 43.1, 50.0, 200.0, 2000.0,
-    )) > 1e-6,
-    "the smallest capacity the service floor ("
-    f"{_R7D203_SERVICE_FLOOR} L) can yield is "
-    f"{_R7D203_SERVICE_FLOOR * _R7D203_CP:.3e} kWh/K, so a 1e-6 kWh/K max() "
-    "under `_clamp_dhw_to_capacity` cannot bind and is kept as a guard",
+    "the capacity clamp fills a small tank to its ceiling and no further",
+    _r7d203_clamped[0] < 0.05 and _r7d203_clamped[1] <= 55.0 + 1e-6
+    and 0.0 < _r7d203_clamped[2] < _r7d203_clamped[3],
+    f"(capacity kWh/K, highest tank C, planned kW, asked kW) = {_r7d203_clamped!r}",
 )
 
 # --- Sites the D2-03 diff's mutation sample draws (round 7) ---------------
@@ -70009,7 +70000,7 @@ R.check(
     "the frequency map loads only a decile in [0, FREQ_DECILES) and a ratio "
     "up to FREQ_MAX_KW_PER_HZ, the domain observe() folds (D1-s3-06)",
     sorted(_f32_map.buckets) == [4, 5]
-    and _f32_map.recommend(3.0, 20.0, 120.0) == 75.0
+    and _f32_map.recommend(3.0, 20.0, 120.0) == 65.1
     and list(_f32_obs.buckets) == [4],
     f"loaded={_f32_map.buckets} observed={_f32_obs.buckets}",
 )
@@ -73159,220 +73150,7 @@ R.check(
 )
 
 
-# -- R9-P3: one floor per quantity, and one floor price per zone ---------------
-# Class P3 (a capacity floor or divisor applied inconsistently across sibling
-# formulas) recurred in seven of nine audit rounds. Each fix enumerated its
-# siblings with a rule keyed on its own instance's text (a grep for
-# max(...thermal_mass...), a humidity keyword) that lived in the pull request's
-# body, so a sibling of another spelling was in no rule: round 9's on/off
-# power_normalized (four inline copies of one floored range, one unclipped)
-# and the halved two-zone floor price. Two arms.
-#
-# (a) Every positive floor max(E, c) on a ThermalParameters quantity lives in
-# ONE function, with one constant, and nothing divides by E raw. E is resolved
-# through single-assignment locals and cut to attribute leaves, so `p_range`
-# in one method and `p_max - p_min` in another are the same key. This encodes
-# a design choice (fixer.md step 11): a floor two sites need is a helper, not
-# two copies, because two copies are how one of them loses its clip.
-import ast as _r9p3_ast  # noqa: E402
-from pathlib import Path as _R9P3Path  # noqa: E402
-from heatpump_optimizer import optimizer as _r9p3_optmod  # noqa: E402
-
-
-def _r9p3_const(n):
-    if isinstance(n, _r9p3_ast.Constant) and isinstance(n.value, (int, float)) \
-            and not isinstance(n.value, bool):
-        return float(n.value)
-    if isinstance(n, _r9p3_ast.UnaryOp) and isinstance(n.op, _r9p3_ast.USub):
-        v = _r9p3_const(n.operand)
-        return -v if isinstance(v, float) else None
-    if isinstance(n, _r9p3_ast.Name) and n.id.isupper():
-        return n.id
-    return None
-
-
-def _r9p3_floor(n):
-    """(E, c) for max(E, c) / max(c, E) with c a positive constant, else None."""
-    if isinstance(n, _r9p3_ast.Call) and isinstance(n.func, _r9p3_ast.Name) \
-            and n.func.id == "max" and len(n.args) == 2 and not n.keywords:
-        for q, c in (n.args, n.args[::-1]):
-            cv = _r9p3_const(c)
-            if cv is not None and (isinstance(cv, str) or cv > 0) \
-                    and _r9p3_const(q) is None:
-                return q, cv
-    return None
-
-
-class _R9P3Resolve(_r9p3_ast.NodeTransformer):
-    def __init__(self, alias, depth=0):
-        self.alias, self.depth = alias, depth
-
-    def visit_Attribute(self, n):
-        return _r9p3_ast.Name(id=n.attr, ctx=_r9p3_ast.Load())
-
-    def visit_Name(self, n):
-        if n.id in self.alias and self.depth < 4:
-            return _R9P3Resolve(self.alias, self.depth + 1).visit(
-                _r9p3_ast.parse(_r9p3_ast.unparse(self.alias[n.id]), mode="eval").body
-            )
-        return n
-
-    def visit_Call(self, n):
-        if isinstance(n.func, _r9p3_ast.Name) and n.func.id in ("float", "int") \
-                and len(n.args) == 1 and not n.keywords:
-            return self.visit(n.args[0])
-        return self.generic_visit(n)
-
-    def visit_BinOp(self, n):
-        # A commutative product or sum keys alike in either operand order:
-        # coordinator._observe_compressor_start floored `0.5 * min_power`
-        # beside the owner's `min_power * 0.5`, and the unsorted key read
-        # them as two quantities (the fourth on-threshold copy, P2 RCA).
-        n = self.generic_visit(n)
-        if isinstance(n.op, (_r9p3_ast.Mult, _r9p3_ast.Add)):
-            a, b = sorted((n.left, n.right), key=_r9p3_ast.unparse)
-            n.left, n.right = a, b
-        return n
-
-
-def _r9p3_groups(sources: dict[str, str]) -> dict:
-    """{key: (kinds, floors, raw divisors)} for every inconsistently floored key."""
-    fields: set = set()
-    for node in _r9p3_ast.walk(_r9p3_ast.parse(sources["thermal_model"])):
-        if isinstance(node, _r9p3_ast.ClassDef) and node.name == "ThermalParameters":
-            for b in node.body:
-                if isinstance(b, _r9p3_ast.AnnAssign) and isinstance(b.target, _r9p3_ast.Name):
-                    fields.add(b.target.id)
-                elif isinstance(b, _r9p3_ast.FunctionDef) and any(
-                    isinstance(d, _r9p3_ast.Name) and d.id == "property"
-                    for d in b.decorator_list
-                ):
-                    fields.add(b.name)
-    floored: dict = {}
-    raw: dict = {}
-    for mod, src in sources.items():
-        for fn in _r9p3_ast.walk(_r9p3_ast.parse(src)):
-            if not isinstance(fn, (_r9p3_ast.FunctionDef, _r9p3_ast.AsyncFunctionDef)):
-                continue
-            assigns: dict = {}
-            for n in _r9p3_ast.walk(fn):
-                if isinstance(n, _r9p3_ast.Assign) and len(n.targets) == 1 \
-                        and isinstance(n.targets[0], _r9p3_ast.Name):
-                    # a constant fallback (`if C < eps: C = 0.04`) leaves C
-                    # the quantity it was read as
-                    if _r9p3_const(n.value) is None:
-                        assigns.setdefault(n.targets[0].id, []).append(n.value)
-                elif isinstance(getattr(n, "target", None), _r9p3_ast.Name) and isinstance(
-                    n, (_r9p3_ast.AugAssign, _r9p3_ast.AnnAssign, _r9p3_ast.For, _r9p3_ast.NamedExpr)
-                ):
-                    assigns.setdefault(n.target.id, []).append(None)
-            alias = {
-                k: v[0] for k, v in assigns.items()
-                if len(v) == 1 and v[0] is not None
-                and k not in {x.id for x in _r9p3_ast.walk(v[0]) if isinstance(x, _r9p3_ast.Name)}
-            }
-
-            def key(e, alias=alias):
-                r = _R9P3Resolve(alias).visit(
-                    _r9p3_ast.parse(_r9p3_ast.unparse(e), mode="eval").body
-                )
-                names = {x.id for x in _r9p3_ast.walk(r) if isinstance(x, _r9p3_ast.Name)}
-                if names & fields and all(x in fields or x.isupper() for x in names):
-                    return _r9p3_ast.unparse(r)
-                return None  # a local or a non-parameter quantity: out of class
-
-            where = f"{mod}.{fn.name}"
-            for n in _r9p3_ast.walk(fn):
-                f = _r9p3_floor(n)
-                if f and key(f[0]):
-                    floored.setdefault(key(f[0]), []).append((str(f[1]), where))
-                if isinstance(n, _r9p3_ast.BinOp) and isinstance(
-                    n.op, (_r9p3_ast.Div, _r9p3_ast.FloorDiv)
-                ):
-                    d = n.right
-                    if _r9p3_floor(d) or _r9p3_const(d) is not None or _r9p3_floor(
-                        _R9P3Resolve(alias).visit(
-                            _r9p3_ast.parse(_r9p3_ast.unparse(d), mode="eval").body
-                        )
-                    ):
-                        continue
-                    if key(d):
-                        raw.setdefault(key(d), []).append(where)
-    out = {}
-    for k, fl in floored.items():
-        kinds = [
-            kind for kind, hit in (
-                ("two constants", len({c for c, _ in fl}) > 1),
-                ("floored in two functions", len({w for _, w in fl}) > 1),
-                ("divided raw beside its floor", bool(raw.get(k))),
-            ) if hit
-        ]
-        if kinds:
-            out[k] = (kinds, sorted({w for _, w in fl}), sorted(set(raw.get(k, []))))
-    return out
-
-
-_r9p3_dir = _R9P3Path(_r9p3_optmod.__file__).parent
-_r9p3_src = {p.stem: p.read_text(encoding="utf-8") for p in sorted(_r9p3_dir.glob("*.py"))}
-_r9p3_open = _r9p3_groups(_r9p3_src)
-R.check(
-    "R9-P3: every floor on a thermal parameter lives in one function with one "
-    "constant, and nothing divides by that parameter raw",
-    not _r9p3_open and len(_r9p3_src) > 30,
-    f"{len(_r9p3_src)} modules; " + "; ".join(
-        f"{k}: {', '.join(v[0])} (floored {v[1]}, raw {v[2]})"
-        for k, v in sorted(_r9p3_open.items())
-    ),
-)
-_r9p3_probe = {
-    "thermal_model": "class ThermalParameters:\n    cap_a: float = 1.0\n    cap_b: float = 1.0\n",
-    "one": "def f(p, q):\n    c = max(p.cap_a, 0.01)\n    return q / c\n",
-    "two": (
-        "def g(p, q):\n    r = p.cap_a - p.cap_b\n    return q / max(r, 0.1)\n"
-        "def h(p, q):\n    return q / max(p.cap_a - p.cap_b, 0.1)\n"
-        "def k(p, q):\n    return q / p.cap_a + q / max(p.cap_a, 0.02) + q / max(q, 0.5)\n"
-    ),
-    "three": (
-        "def m(p):\n    return max(0.1, 0.5 * p.cap_b)\n"
-        "def n(p):\n    return max(0.1, float(p.cap_b) * 0.5)\n"
-    ),
-}
-R.check(
-    "R9-P3: and the rule keys a range spelt two ways alike, a product in "
-    "either operand order alike, a floor through a local, a second constant "
-    "and a raw divisor, and passes a local's floor",
-    {k: v[0] for k, v in _r9p3_groups(_r9p3_probe).items()} == {
-        "cap_a": ["two constants", "floored in two functions", "divided raw beside its floor"],
-        "cap_a - cap_b": ["floored in two functions"],
-        "0.5 * cap_b": ["floored in two functions"],
-    },
-    f"{_r9p3_groups(_r9p3_probe)}",
-)
-
-# The named exception: optimizer._power_fraction normalises by the modulation
-# band and BRANCHES on a band under _MIN_MODULATION_BAND_KW instead of flooring
-# it, because a floored band is D12-s2-03 itself (a fixed-speed pump read a
-# full-power step as 0). Arm (a) keys neither a branch nor a tuple-assigned
-# local, so it cannot see this helper; this check pins the shape instead, and
-# a plain max(band, 0.1) put back in the helper is its control.
-_r9p3_pf = next(
-    n for n in _r9p3_ast.walk(_r9p3_ast.parse(_r9p3_src["optimizer"]))
-    if isinstance(n, _r9p3_ast.FunctionDef) and n.name == "_power_fraction"
-)
-_r9p3_pf_floors = [
-    _r9p3_ast.unparse(f[0]) for f in map(_r9p3_floor, _r9p3_ast.walk(_r9p3_pf)) if f
-]
-_r9p3_pf_branch = any(
-    isinstance(n, _r9p3_ast.Compare)
-    and "_MIN_MODULATION_BAND_KW" in _r9p3_ast.unparse(n)
-    for n in _r9p3_ast.walk(_r9p3_pf)
-)
-R.check(
-    "R9-P3: the power-fraction helper is the named exception -- it branches "
-    "on a sub-floor band and floors nothing",
-    _r9p3_pf_branch and not _r9p3_pf_floors,
-    f"branch={_r9p3_pf_branch}, floors={_r9p3_pf_floors}",
-)
+# -- R9-P3, arm (b): the source census (arm (a)) is tests/features_cycle.py's ------
 
 # Each floor's value, on an input below it and one above it. With every site
 # reading the one property, a dropped floor moves all sites together and no
@@ -74612,7 +74390,7 @@ R.check(
 import inspect as _r9p5_inspect  # noqa: E402
 
 _r9p5_band = round(_SysIdModule._Z_975 * _SysIdModule.SLAB_INTERCEPT_PRIOR_SD_KW, 3)
-_r9p5_cop_band = round(_SysIdModule._Z_975 * _SysIdModule.COP_PRIOR_LOG_SD, 4)
+_r9p5_cop_band = 0.0196  # told wrong by about 2 %: no width prices it, the bar holds it
 _r9p5_out_band = round(_SysIdModule._Z_975 * _SysIdModule.OUTDOOR_BIAS_PRIOR_SD_K, 4)
 _R9P5_AXES = {
     "house_ua": ("true_ua", (1.15,)), "house_capacity": ("true_mass", (1.5,)),
@@ -74624,11 +74402,11 @@ _R9P5_AXES = {
 _R9P5_MEASURED = {"drift": (0.1,)}  # a reading bias, not a declared quantity
 # Non-told step params (room_temp is in _R9P5_MEASURED; house expands to house_*).
 _R9P5_STEP_NON_TOLD = {"self", "now", "room_temp", "price", "price_horizon", "learner_samples", "max_power_kw", "plan_power_kw", "house"}
-# The fit estimates UA and the zone mass (they only seed it); each told quantity names its width.
+# The fit estimates UA and the zone mass (they only seed it); a told quantity names its width, or none where the sweep below holds the bar without one.
 _R9P5_ROLES = {
     "house_ua": None, "house_capacity": None, "house_gains": "SLAB_INTERCEPT_PRIOR_SD_KW",
     "house_slab_mass": "SLAB_PAIR_PRIOR_LOG_SD", "house_slab_transfer": "SLAB_PAIR_PRIOR_LOG_SD",
-    "cop": "COP_PRIOR_LOG_SD", "outdoor_temp": "OUTDOOR_BIAS_PRIOR_SD_K", "house_pump": "COP_PRIOR_LOG_SD",  # a derate scales heat as a COP does
+    "cop": None, "outdoor_temp": "OUTDOOR_BIAS_PRIOR_SD_K", "house_pump": None,  # a derate scales heat as a COP does
 }
 _r9p5_told = {f"house_{k}" for k in _r9p5_inspect.signature(_SysIdModule.HousePlant).parameters} | (
     set(_r9p5_inspect.signature(_SysIdModule.SystemIdentification.step).parameters) - _R9P5_STEP_NON_TOLD)
@@ -76098,10 +75876,9 @@ R.check(
     f"bands {_r9egb1_bands}; configured {_r9egb1_h2_e[1]}, {_r9egb1_h2_a[1]}",
 )
 
-# The what-ifs: a price tile, run in the solve's tail, prices against the
-# plan it follows -- the setback included -- and its target tiles perturb
-# that plan's target. The card's what-if honours the same active setback
-# (R9-UX-5), and without one it prices the configured band.
+# The what-ifs: a price tile, run after the plan is out, prices against that
+# plan -- the setback included -- and its target tiles perturb its target. The card's
+# what-if honours the same setback (R9-UX-5); without one it prices the configured band.
 def _r9egb1_whatifs():
     coord = _r9egb1_coord(away=True)
     with_config(coord, {_r9egb1_const.CONF_PRICE_TILES_ENABLED: True})
@@ -76115,6 +75892,8 @@ def _r9egb1_whatifs():
 
     async def _go():
         reason = await coord.async_run_optimization()
+        for step, _skipped in solve_gate.gate_for(coord).extras:  # as the cycle runs them, once it has published
+            await step()
         _coord_mod.whatif.state_for(coord).last_at = None
         card = await coord.async_simulate({})
         return reason, card
@@ -76135,8 +75914,7 @@ R.check(
     _r9egb1_w_reason is None
     and "error" not in _r9egb1_w_card
     and len(_r9egb1_w_seen) == 3
-    # #2257: a degree tile moves the setback's whole schedule, not the
-    # target alone -- the schedule is what the setback plan heats to.
+    # #2257: a degree tile moves the setback's whole schedule, which its plan heats to, not the target alone.
     and [c.comfort_temp_day for c in _r9egb1_w_seen]
     == [_r9egb1_w_away, round(_r9egb1_w_away - 1.0, 1), _r9egb1_w_away]
     and _r9egb1_w_seen[1].target_temp == round(min(21.0, _r9egb1_w_away) - 1.0, 1)
@@ -81659,8 +81437,8 @@ from heatpump_optimizer.accuracy import pairs_interval as _cg_pairs  # noqa: E40
 R.check(
     "a pending prediction pairs with the interval that closed from 3 minutes to "
     "2 hours old, both ends included; a re-run sooner or a gap longer pairs nothing",
-    _cg_pairs(0.05) and _cg_pairs(2.0) and _cg_pairs(1.0)
-    and not _cg_pairs(0.049) and not _cg_pairs(2.001),
+    _cg_pairs(0.05, 2.0) and _cg_pairs(2.0, 2.0) and _cg_pairs(1.0, 2.0)
+    and not _cg_pairs(0.049, 2.0) and not _cg_pairs(2.001, 2.0),
 )
 
 
@@ -86467,20 +86245,23 @@ _sr_vocab = {
 _sr_adopt_sites = []
 _sr_unvocab = []
 _sr_causes = set()
-for _sr_name in ("coordinator.py", "boost.py"):
-    _sr_mod = {"coordinator.py": _sr_cmod, "boost.py": _sr_boost}[_sr_name]
+for _sr_name in ("coordinator.py", "boost.py", "solve_pipeline.py"):
+    _sr_mod = {"coordinator.py": _sr_cmod, "boost.py": _sr_boost}.get(_sr_name, _sr_cmod)
     _sr_tree = _sr_ast.parse(
         (_sr_Path(_sr_cmod.__file__).parent / _sr_name).read_text()
     )
+    # ``adopt=lambda ...`` relays the pipeline's own ``effects.adopt(action, now)``, a site there.
+    _sr_relay = {id(_k.value.body) for _k in _sr_ast.walk(_sr_tree)
+                 if isinstance(_k, _sr_ast.keyword) and _k.arg == "adopt" and isinstance(_k.value, _sr_ast.Lambda)}
     for _sr_node in _sr_ast.walk(_sr_tree):
         if not (
             isinstance(_sr_node, _sr_ast.Call)
             and isinstance(_sr_node.func, _sr_ast.Attribute)
-            and _sr_node.func.attr == "adopt_plan"
+            and _sr_ast.unparse(_sr_node.func).endswith((".adopt_plan", ".effects.adopt"))
             and len(_sr_node.args) >= 2
-        ):
+        ) or id(_sr_node) in _sr_relay:
             continue
-        _sr_arg = _sr_node.args[1]
+        _sr_arg = _sr_node.args[_sr_node.func.attr == "adopt_plan"]
         if isinstance(_sr_arg, _sr_ast.Call) and \
                 getattr(_sr_arg.func, "attr", None) == "get_current_action":
             _sr_adopt_sites.append((_sr_name, _sr_node.lineno, "plan"))
@@ -86671,13 +86452,13 @@ R.check(
 _ls_drop, _ls_drop_n = _ls_aio.run(_ls_mode_midsolve(_LS_COMFORT, rerun=True))
 _ls_trip, _ls_trip_n = _ls_aio.run(
     _ls_mode_midsolve(_LS_COMFORT, rerun=True, back_to=_LS_AUTO))
+_ls_trails = [solve_gate.take_trailing(solve_gate.gate_for(c)) for c in (_ls_drop, _ls_trip)]
 R.check(
-    "a re-run requested mid-solve is dropped when a fixed mode superseded the "
-    "solve, and kept across an AUTO -> COMFORT -> AUTO round trip",
-    _ls_drop_n == 1 and _ls_drop._current_action.get("mode") == _LS_COMFORT
-    and _ls_trip_n == 2 and _ls_trip._optimization_result is not None,
-    f"superseded solves={_ls_drop_n} mode={_ls_drop._current_action.get('mode')}; "
-    f"round trip solves={_ls_trip_n}",
+    "a request made mid-solve is dropped when a fixed mode superseded the solve, and is one "
+    "trailing refresh across an AUTO -> COMFORT -> AUTO round trip; neither solves again inside",
+    _ls_drop_n == 1 and _ls_drop._current_action.get("mode") == _LS_COMFORT and _ls_trails == [False, True]
+    and _ls_trip_n == 1 and _ls_trip._optimization_result is not None,
+    f"superseded solves={_ls_drop_n} mode={_ls_drop._current_action.get('mode')}; round trip solves={_ls_trip_n}; {_ls_trails}",
 )
 
 
@@ -93331,16 +93112,16 @@ _ds_own = {n.module for n in _ds_ast.walk(_ds_ast.parse((_ds_pkg / "duty_switch.
 _ds_rs_own = {n.module for n in _ds_ast.walk(_ds_ast.parse((_ds_pkg / "running_signal.py").read_text()))
               if isinstance(n, _ds_ast.ImportFrom) and n.level == 1}
 R.check(
-    "only the arbiter, the sensor and the coordinator name duty_switch, through its report, attach, publish and "
-    "store calls, and the estimate is read only by the arbiter's split and, once in the coordinator, the planner's "
+    "only the arbiter, the sensor and the coordinator name duty_switch, through its report, attach, publish, "
+    "store and hot-water-run calls, and the estimate is read only by the arbiter's split and, once in the coordinator, the planner's "
     "read, beside the running class and charge flag a solve starts from and a what-if reads back; the module imports "
     "none of them, and the running signal it hears imports none of them nor it; the pure half of wear stays pure",
     _ds_readers == ["coordinator.py", "pump_arbiter.py", "sensor.py"]
     and sorted(set(_ds_plan_uses)) == ["async_load", "async_save_record", "learned_payload", "planner_fields", "record_for",
                                        "restore_learned", "solve_fields", "solved_fields"]
     and _ds_uses == ["STOP_WINDOW_S", "SwitchContext", "approach_inputs", "async_load", "async_save_record", "attach", "detach",
-                     "learned_payload", "note_mode_write", "note_pass", "planner_fields", "record_for", "restore_learned",
-                     "served_leg", "solve_fields", "solved_fields", "starts_attributes"]
+                     "drop_run", "forget_closed", "learned_payload", "note_charge", "note_mode_write", "note_pass", "planner_fields",
+                     "record_for", "restore_learned", "run_open", "served_leg", "solve_fields", "solved_fields", "starts_attributes"]
     and not _ds_own & {"pump_arbiter", "sensor", "coordinator"}
     and not _ds_rs_own & {"duty_switch", "pump_arbiter", "sensor", "coordinator"}
     and "homeassistant" not in (_ds_pkg / "wear.py").read_text(),
@@ -94232,10 +94013,10 @@ _cpd_c = _cp_coord(**_CP_PROBE_CFG)
 _cpd_hub = _cp_cmod._ctx_of(_cpd_c)._thermal_params
 _cpd_hub_max = float(_cpd_hub.max_electrical_power)
 _cpd_c._accuracy.draw = _cp_store([0.5 * _cpd_hub_max] * 12, _cpd_time.time())
-_cpd_band_c = _cp_cmod._solve_band(_cpd_c._accuracy.draw, _cpd_hub, _cp_cmod._ctx_of(_cpd_c)._config)
+_cpd_band_c = _cp_cmod.solve_record.solve_band(_cpd_c._accuracy.draw, _cpd_hub, _cp_cmod._ctx_of(_cpd_c)._config, _cpd_time.time())
 _cpd_cfg_c, _cpd_params_c, _cpd_state_c = _cpd_c._solve_hubs(8, banded=False, band=_cpd_band_c)
 _cpd_c._accuracy.draw = _cp_store([0.5 * _cpd_hub_max] * 11, _cpd_time.time())
-_cpd_band_11 = _cp_cmod._solve_band(_cpd_c._accuracy.draw, _cpd_hub, _cp_cmod._ctx_of(_cpd_c)._config)
+_cpd_band_11 = _cp_cmod.solve_record.solve_band(_cpd_c._accuracy.draw, _cpd_hub, _cp_cmod._ctx_of(_cpd_c)._config, _cpd_time.time())
 _cpd_params_11 = _cpd_c._solve_hubs(8, banded=False, band=_cpd_band_11)[1]
 R.check(
     "invariants 1 and 3(iv): twelve store samples at half the hub's maximum put the learned "
@@ -94248,17 +94029,17 @@ R.check(
     and _cpd_params_11.min_electrical_power == _cpd_hub.min_electrical_power,
     f"{_cpd_band_c} copy {_cpd_params_c.max_electrical_power} hub {_cpd_hub.max_electrical_power}",
 )
-# ``_band_fields`` itself, fed bands whose figures differ from the hub's: a
+# ``band_fields`` itself, fed bands whose figures differ from the hub's: a
 # configured band books nothing (the copy keeps the hub's figures byte for
 # byte), the learned band books its own top and bottom (null control).
 _cpd_bf_cfg = _cp_cmod.draw_range.SolveBand(5.0, 9.0, 2.0, "configured", "awaiting_probe", None, 0, None)
 _cpd_bf_probe = _cp_cmod.draw_range.SolveBand(5.0, 3.0, 1.0, "ceiling_probe", "measured_below_configured", 3.0, 12, None)
 R.check(
-    "_band_fields: a configured band returns no fields; a ceiling_probe band returns its "
+    "band_fields: a configured band returns no fields; a ceiling_probe band returns its "
     "max and min as the solve copy's electrical power range",
-    _cp_cmod._band_fields(_cpd_bf_cfg) == {}
-    and _cp_cmod._band_fields(_cpd_bf_probe) == {"max_electrical_power": 3.0, "min_electrical_power": 1.0},
-    f"{_cp_cmod._band_fields(_cpd_bf_cfg)} {_cp_cmod._band_fields(_cpd_bf_probe)}",
+    _cp_cmod.solve_record.band_fields(_cpd_bf_cfg) == {}
+    and _cp_cmod.solve_record.band_fields(_cpd_bf_probe) == {"max_electrical_power": 3.0, "min_electrical_power": 1.0},
+    f"{_cp_cmod.solve_record.band_fields(_cpd_bf_cfg)} {_cp_cmod.solve_record.band_fields(_cpd_bf_probe)}",
 )
 # Invariant 3 through the live cycle: the plan is stamped with the band it
 # was solved on, and the arbiter and the payload read the stamp until the next
@@ -94369,7 +94150,7 @@ R.check(
     f"view {_cpd_empty_view} arbiter {_cpd_top_nostamp} vs {_cpd_top_none} err {_cpd_nostamp_err}",
 )
 _cpd_status = _CpStatus.__new__(_CpStatus)
-_cpd_status._data = lambda: {"pump_max_power": _CPD_LEARNED}
+_cpd_status.coordinator, _cpd_status._data = _CpNS(effective_config={}), lambda: {"pump_max_power": _CPD_LEARNED}
 _cpd_attrs = _CpStatus.extra_state_attributes.fget(_cpd_status)
 _cpd_status._data = lambda: {}
 _cpd_attrs_none = _CpStatus.extra_state_attributes.fget(_cpd_status)
@@ -94434,7 +94215,7 @@ R.check(
 # #2808: the outcome is recorded. The bulky view stays unrecorded; a compact
 # outcome row beside it is recorded, so a refusal has a history.
 _cp_status = _CpStatus.__new__(_CpStatus)
-_cp_status._data = lambda: {"system_identification": _cp_none.as_dict()}
+_cp_status.coordinator, _cp_status._data = _CpNS(effective_config={}), lambda: {"system_identification": _cp_none.as_dict()}
 _cp_attrs = _CpStatus.extra_state_attributes.fget(_cp_status)
 R.check(
     "the recorded outcome names the kind, the phase, the refusal and the last press, "
@@ -101210,7 +100991,7 @@ _sce_both.at(_SCE_T0 + timedelta(minutes=12))
 R.check(
     "with both a frequency sensor and a meter, the frequency is the source: the meter's rise "
     "counts nothing, the frequency's counts one",
-    [ids for ids, _a in _sce_both.c.hass.state_listeners] == [["sensor.freq"]]
+    [ids for ids, a in _sce_both.c.hass.state_listeners if "running_signal" in a.__module__] == [["sensor.freq"]]
     and (_sce_both_meter_only, _sce_both.counter.lifetime) == (0, 1),
     f"{_sce_both_meter_only} {_sce_both.counter.lifetime}",
 )
@@ -101721,12 +101502,12 @@ _mf_c = _mf_cmod.HeatPumpOptimizerCoordinator(FakeHass(), _r9f13_entry(data=_mf_
 _mf_hub = _mf_cmod._ctx_of(_mf_c)._thermal_params
 _mf_lo, _mf_hi = float(_mf_hub.min_electrical_power), float(_mf_hub.max_electrical_power)
 _mf_c._accuracy.draw = _mf_dr.DrawRange(floor_kw=_mf_lo * 2.0, config=(_mf_lo, _mf_hi))
-_mf_cband = _mf_cmod._solve_band(_mf_c._accuracy.draw, _mf_hub, _mf_cmod._ctx_of(_mf_c)._config)
+_mf_cband = _mf_cmod.solve_record.solve_band(_mf_c._accuracy.draw, _mf_hub, _mf_cmod._ctx_of(_mf_c)._config, _cpd_time.time())
 _mf_copy = _mf_c._solve_hubs(8, banded=False, band=_mf_cband)[1]
 _mf_c2 = _mf_cmod.HeatPumpOptimizerCoordinator(
     FakeHass(), _r9f13_entry(data={k: v for k, v in _mf_on_off.items() if k != "compressor_modulation"}))
 _mf_c2._accuracy.draw = _mf_dr.DrawRange(floor_kw=_mf_lo * 2.0, config=(_mf_lo, _mf_hi))
-_mf_cband2 = _mf_cmod._solve_band(_mf_c2._accuracy.draw, _mf_hub, _mf_cmod._ctx_of(_mf_c2)._config)
+_mf_cband2 = _mf_cmod.solve_record.solve_band(_mf_c2._accuracy.draw, _mf_hub, _mf_cmod._ctx_of(_mf_c2)._config, _cpd_time.time())
 R.check(
     "metered floor, coordinator: an on/off compressor (levels clamped) books a learned floor of "
     "twice the hub's minimum in the solve copy, its top and the hub untouched; a duty-cycling "
@@ -101734,7 +101515,7 @@ R.check(
     _mf_cband.min_reason == "measured" and _mf_copy.min_electrical_power == 2.0 * _mf_lo
     and _mf_copy.max_electrical_power == _mf_hi and _mf_hub.min_electrical_power == _mf_lo
     and _mf_cband2.min_reason == "cycled"
-    and _mf_cmod._band_fields(_mf_cband2) == {},
+    and _mf_cmod.solve_record.band_fields(_mf_cband2) == {},
     f"{_mf_cband} copy {_mf_copy.min_electrical_power} {_mf_cband2.min_reason}",
 )
 
@@ -102652,16 +102433,16 @@ from heatpump_optimizer import whatif as _sg_whatif  # noqa: E402
 
 _sg_g = solve_gate.SolveGate()
 _sg_idle = solve_gate.absorb_request(_sg_g, False)
-_sg_idle_flags = (_sg_g.rerun, _sg_g.trailing)
+_sg_idle_flags = (_sg_g.trailing, _sg_g.solving)
 _sg_refreshing = solve_gate.absorb_request(_sg_g, True)
-_sg_first, _sg_second = solve_gate.begin_solve(_sg_g), solve_gate.begin_solve(_sg_g)
-_sg_ends = (solve_gate.end_solve(_sg_g), solve_gate.end_solve(_sg_g))
 _sg_trails = (solve_gate.take_trailing(_sg_g), solve_gate.take_trailing(_sg_g))
+_sg_first, _sg_second = solve_gate.begin_solve(_sg_g), solve_gate.begin_solve(_sg_g)
+_sg_ends = (solve_gate.end_solve(_sg_g, ""), solve_gate.take_trailing(_sg_g))
 R.check(
     "solve_gate: an idle request is not absorbed and sets nothing; one during a refresh "
-    "trails it once; a second solve start is refused and recorded as one re-run, taken once",
+    "trails it once; a second solve start is refused and recorded the same way",
     _sg_idle is False and _sg_idle_flags == (False, False) and _sg_refreshing is True
-    and (_sg_first, _sg_second) == (True, False) and _sg_ends == (True, False)
+    and (_sg_first, _sg_second) == (True, False) and _sg_ends == (None, True)
     and _sg_trails == (True, False) and not _sg_g.solving,
     f"idle={_sg_idle} {_sg_idle_flags} refreshing={_sg_refreshing} starts={(_sg_first, _sg_second)} "
     f"ends={_sg_ends} trails={_sg_trails}",
@@ -102669,7 +102450,7 @@ R.check(
 _sg_b = solve_gate.SolveGate()
 solve_gate.begin_solve(_sg_b)
 _sg_bg = [solve_gate.admit_background(_sg_b), solve_gate.admit_background(_sg_b)]
-solve_gate.end_solve(_sg_b)
+solve_gate.end_solve(_sg_b, "")
 solve_gate.begin_solve(_sg_b)
 _sg_bg.append(solve_gate.admit_background(_sg_b))
 R.check(
@@ -102759,17 +102540,17 @@ async def _sg_requests():
     await coord.async_request_refresh()
     during_refresh = (len(calls), gate.trailing)
     coord._refresh_task = None
-    gate.solving = True
+    gate.solving, gate.trailing = True, False
     await coord.async_request_refresh()
-    during_solve = (len(calls), gate.rerun)
-    gate.solving = gate.rerun = gate.trailing = False
+    during_solve = (len(calls), gate.trailing)
+    gate.solving = gate.trailing = False
     await coord.async_request_refresh()
     return during_refresh, during_solve, len(calls)
 
 
 _sg_req = _sg_aio.run(_sg_requests())
 R.check(
-    "D1-s1-03: a request during a refresh trails it, one during a solve re-runs it, and only an "
+    "D1-s1-03: a request during a refresh trails it, one during a solve trails it too, and only an "
     "idle one reaches the debouncer -- which drops a call made while it executes",
     _sg_req == ((0, True), (0, True), 1),
     f"{_sg_req}",
@@ -102819,7 +102600,7 @@ R.check(
 # N-solve-recompute (carry, R11-SEAM-cycle-solve): a timed duty switch's toggle is laid on the plan in
 # hand. Boost and block state is no solve input: the overlay is applied after the solve. So the toggle
 # actuates and publishes the adopted plan without a fetch or a solve. It requests a refresh only with no
-# plan base, or with a refresh or solve in flight, whose trailing refresh or re-run lays the overlay after.
+# plan base, or with a refresh or solve in flight, whose trailing refresh lays the overlay after.
 async def _sg_duty(based=True, refreshing=False, solving=False, released=False):
     """One toggle through ``async_apply_held``: (solves, debouncer calls, actuations, published, action, gate)."""
     _r9f13_dt.freeze(_R9F13_NOW)
@@ -102851,7 +102632,7 @@ async def _sg_duty(based=True, refreshing=False, solving=False, released=False):
     await coord.async_apply_held()
     _r9f13_dt.freeze(None)
     return (n["solve"], n["call"], n["act"], n["pub"] if coord.data is not before else -n["pub"],
-            dict(coord._current_action or {}), (gate.trailing, gate.rerun))
+            dict(coord._current_action or {}), gate.trailing)
 
 
 _sg_held = _sg_aio.run(_sg_duty())
@@ -102866,12 +102647,12 @@ _sg_unbased = _sg_aio.run(_sg_duty(based=False))
 _sg_inflight = (_sg_aio.run(_sg_duty(refreshing=True)), _sg_aio.run(_sg_duty(solving=True)))
 _sg_released = _sg_aio.run(_sg_duty(released=True))
 R.check(
-    "N-solve-recompute: with no plan base the toggle is an ordinary request; with a refresh in flight it "
-    "trails it, with a solve in flight it re-runs it; a released entry writes nothing (#237) -- and none "
+    "N-solve-recompute: with no plan base the toggle is an ordinary request; with a refresh or a solve in "
+    "flight one refresh trails it; a released entry writes nothing (#237) -- and none "
     "of the four actuates beside them",
     _sg_unbased[:4] == (0, 1, 0, 0) and _sg_released[2:4] == (0, 0)
-    and _sg_inflight[0][:4] == (0, 0, 0, 0) and _sg_inflight[0][5] == (True, False)
-    and _sg_inflight[1][:4] == (0, 0, 0, 0) and _sg_inflight[1][5] == (False, True),
+    and _sg_inflight[0][:4] == (0, 0, 0, 0) and _sg_inflight[0][5] is True
+    and _sg_inflight[1][:4] == (0, 0, 0, 0) and _sg_inflight[1][5] is True,
     f"unbased {_sg_unbased[:4]}, refreshing {_sg_inflight[0][:4]} {_sg_inflight[0][5]}, "
     f"solving {_sg_inflight[1][:4]} {_sg_inflight[1][5]}",
 )

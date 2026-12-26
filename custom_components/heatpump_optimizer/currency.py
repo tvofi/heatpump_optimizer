@@ -21,6 +21,8 @@ from typing import TYPE_CHECKING, Any
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
 
+    from .coordinator import HeatPumpOptimizerConfigEntry
+
 FALLBACK_CURRENCY = "SEK"
 
 #: A symbol that names exactly one currency. "kr" and "$" name several.
@@ -37,6 +39,8 @@ _UNITS_PER_SEK = {
     "KZT": 100, "NGN": 200, "PHP": 10, "PKR": 50, "RSD": 20,
     "RUB": 10, "THB": 5, "TWD": 5, "UAH": 5, "VND": 5000,
 }
+#: The widest ``money_scale``: what a validator with no instance to ask spans.
+MAX_MONEY_SCALE = max(_UNITS_PER_SEK.values())
 
 
 def resolve_currency(hass: HomeAssistant) -> str:
@@ -90,7 +94,7 @@ def figure_currency(hass: Any, feed: str | None, adopted: str | None = None) -> 
 ADOPTED_KEY = "_adopted_currency"
 
 
-def adopted_currency(entry: Any) -> str | None:
+def adopted_currency(entry: HeatPumpOptimizerConfigEntry | None) -> str | None:
     """The code ``entry``'s loaded coordinator publishes, or ``None`` unloaded."""
     return getattr(getattr(entry, "runtime_data", None), "currency", None)
 

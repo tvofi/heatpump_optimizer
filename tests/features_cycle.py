@@ -10,12 +10,20 @@ seam as its home, and runs here, in its own process.
 The first span is D1-s1-02 (R11-REINTAKE-test-barriers): the harness's entry
 lifecycle (``harness.ha_setup_entry``, ``harness.ha_unload_entry``) runs the
 ``async_on_unload`` callbacks in Home Assistant's order.
+
+The second is R9-P3's source census: one floor per thermal parameter, in every
+spelling a floor takes (#4567). It parses the package's files and imports none.
 """
 from __future__ import annotations
 
+import ast as _sp_ast
+import ast as _r9p3_ast
 import asyncio as _asyncio
+import inspect as _sp_inspect
 import sys
 from datetime import timedelta
+from pathlib import Path as _sp_Path
+from pathlib import Path as _R9P3Path
 from types import SimpleNamespace
 
 from homeassistant.config_entries import ConfigEntryState as _OU_State
@@ -25,10 +33,9 @@ from homeassistant.exceptions import (
     ConfigEntryNotReady as _OU_NotReady,
 )
 
-from harness import FakeEntry, FakeHass, Results
+from harness import _LC_DATA, FakeEntry, FakeHass, Results
 from harness import ha_setup_entry as _ha_setup_entry, ha_unload_entry as _ha_unload_entry
 from plants import (  # the shared fixture plants, not local copies
-    _LC_DATA,
     _R9F13_NOW,
     _R11AR_FOUR,
     _R11AR_IDS,
@@ -116,7 +123,8 @@ def _bb_space_kw(metered, planned):
                    _ctx=_bb_ns(_thermal_params=_bb_ns(dhw_store=_bb_ns(capacity_kwh_per_c=None))))
     meter = _bb_ns(slab_space_split=lambda *_args: _bb_ns(space=2.0, dhw=0.0, served=0.5))
     with _BrSwap(_br_co, _longest_h=lambda _coord: 1.5), _BrSwap(_br_co.heat_energy, meter_of=lambda _coord: meter), \
-            _BrSwap(_br_co.draw_range, space_draw_kw=lambda *_args, **_kw: metered):
+            _BrSwap(_br_co.draw_range, space_draw_kw=lambda *_args, **_kw: metered), \
+            _BrSwap(_br_co.cycle_draw, mean_kw=lambda _coord, reading_kw: reading_kw):
         got = _br_at_noon(lambda: _br_co._space_interval(coord, "opening", _br_min(-30), planned=planned))
     return None if got is None else got.power
 
@@ -271,21 +279,13 @@ def _bb_energy(draw_kw):
 _br_table("an interval's energy is counted and booked where the pump drew any, and one that drew nothing books no line",
           _bb_energy, ((2.0,), (1.0, [1.0])), ((0.0,), (0.0, [])), ((1e-6,), (5e-7, [5e-7])))
 
+
 R.section("Batch D: what the coordinator prices, publishes and sends")
 
 
-def _bb_coldest(zones, floors=(20.0, 19.0, 18.0)):
-    """The coldest a plan gets: group s with an emitter, group q without."""
-    plan = _bb_ns(zone_temps=zones, **dict(zip(("upper_temp_trajectory", "lower_temp_trajectory", "room_temp_trajectory"), ([t, 25.0] if t else [] for t in floors))))
-    groups = [_bb_ns(group_id=name, emitter_share=share) for name, share in (("s", 0.5), ("q", 0.0)) if name in zones]
-    return _br_co._sim_coldest(plan, _bb_ns(zone_groups=groups))
-
-
-_br_table("the coldest a plan gets is read in the groups an emitter heats, or in the floors and the room",
-          _bb_coldest, (({"s": [21.0, 20.5], "q": [15.0, 15.0]},), 20.5), (({},), 18.0), (({}, (None, None, None)), None))
 _br_table("a fee from an entity is unknown while the entity says nothing, and nothing it says is a fee of its own",
-          lambda mode, value, minutes: _br_co._current_grid_fee_value(
-              _br_co.GridFeeSchedule(mode=mode, fixed=0.25), _R9F13_NOW, value, None if minutes is None else _br_min(minutes)),
+          lambda mode, value, minutes: _br_co.GridFeeSchedule(mode=mode, fixed=0.25).interval_fee(
+              _R9F13_NOW, _br_min(minutes or 0), value),
           ((_br_co.MODE_ENTITY, None, None), None), ((_br_co.MODE_ENTITY, None, 30), None), ((_br_co.MODE_ENTITY, 0.0, None), 0.25),
           ((_br_co.MODE_ENTITY, 0.5, None), 0.75), ((_br_co.MODE_ENTITY, 0.5, 30), 0.75), (("rules", None, None), 0.25), (("rules", None, 30), 0.25))
 
@@ -376,6 +376,10 @@ _br_table("the peak guard is held off by a zone under its floor or a cold tank, 
                   dhw_enabled=True, dhw_min_temp=45.0, dhw_store=_bb_ns(store_temp_for_tap=lambda tap: tap)))))),
           (([(20.0, 20.0)], 45.0), False), (([(21.0, 20.0), (19.9, 20.0)], 45.0), True), (([(21.0, 20.0)], 50.0), False), (([], 50.0), False),
           (([(21.0, 20.0)], 44.9), True))
+_br_table("a plan's age is the minutes since its solve, and there is none before the first",
+          lambda minutes: _br_at_noon(lambda: _bb_co._plan_age_minutes(_bb_ns(_last_optimization=None if minutes is None else _br_min(-minutes)))),
+          ((30,), 30.0), ((0,), 0.0), ((None,), None))
+
 
 R.section("D1-s1-02: the harness runs on_unload callbacks in Home Assistant's order")
 
@@ -983,10 +987,20 @@ R.check(
 _ms_flat = [(_ms_t, 0.3, 0.1, None), (_ms_at(1, 10, 11), 0.3, 0.1, None)]
 _ms_a = _ms_settle(_ms_pending(_ms_t, _ms_flat, baseline_kw=1.7, pv_surplus_kw=None), 0.3137, kw=1.9)
 _ms_b = _ms_settle(_ms_pending(_ms_t, spot_price=0.3, grid_fee=0.1, baseline_kw=1.7), 0.3137, kw=1.9)
+
+
+import json  # noqa: E402
+
+
+def _ms_books(coord):
+    """The coordinator's books at twelve decimals: a mean of equal prices is that price to rounding."""
+    return json.loads(json.dumps([coord._ledger.months, coord._energy_totals]), parse_float=lambda v: round(float(v), 12))
+
+
 R.check(
-    "null control: no PV and a constant price book bit for bit what one price does",
-    _ms_a._ledger.months == _ms_b._ledger.months and _ms_a._energy_totals == _ms_b._energy_totals
-    and _ms_a._energy_totals["total_cost"] == 1.9 * 0.3137 * (0.3 + 0.1),
+    "null control: no PV and a constant price book what one price does",
+    _ms_books(_ms_a) == _ms_books(_ms_b)
+    and _ms_close(_ms_a._energy_totals["total_cost"], 1.9 * 0.3137 * (0.3 + 0.1)),
     repr(_ms_a._energy_totals),
 )
 
@@ -1118,5 +1132,902 @@ R.check("null control: the same rooms in a house of two floors without groups st
 _zl_marked = _zl_limits(_ZL_FOUR, two_zone_mode="on")
 R.check("a house of groups whose old two-floor setting is still on is lifted like any house of groups",
         _zl_marked[0] == _zl_four[0], f"{_zl_marked[0]}")
+R.section("R12-MOVE-M2-SOLVE-PIPELINE: the solve pipeline and its write buffer")
+
+import logging as _sp_log  # noqa: E402
+import os as _sp_os  # noqa: E402
+import subprocess as _sp_proc  # noqa: E402
+from dataclasses import dataclass as _sp_dataclass, replace as _sp_replace  # noqa: E402
+from unittest import mock as _sp_mock  # noqa: E402
+
+import numpy as _sp_np  # noqa: E402
+
+from plants import _r9f13_inline  # noqa: E402
+from heatpump_optimizer.solve_pipeline import SolveEffects, SolvePipeline, SolveReads  # noqa: E402
+
+_SP_PLAN: list = []
+
+
+async def _sp_drive(name, c):
+    """One ``async_run_optimization`` with the disturbance ``name``; the answer and the solves started."""
+    n = [0]
+
+    async def solve(hass, optimizer, inputs):
+        n[0] += 1
+        if name == "solver raises":
+            raise RuntimeError("no plan")
+        if name == "cancelled in the solve":
+            _asyncio.current_task().cancel()
+            await _asyncio.sleep(0)
+        if not _SP_PLAN:
+            _SP_PLAN.append(await _r9f13_inline(hass, optimizer, inputs))
+        if name == "result two steps late":
+            _fh_dt.freeze(_R9F13_NOW + timedelta(minutes=31))
+        if name == "entry released in the solve":
+            c._entry_released = True
+        if name == "fixed mode in the solve":
+            c._mode = "comfort"
+        if name == "request in the solve" and n[0] == 1:
+            await c.async_run_optimization()
+        if name == "solver answers failed":
+            return _sp_replace(_SP_PLAN[0], status="failed (blown)")
+        return _SP_PLAN[0]
+
+    async def experiment(_prices):
+        if name == "experiment raises after the commit":
+            raise RuntimeError("experiment")
+        if name == "cancelled after the commit":
+            _asyncio.current_task().cancel()
+            await _asyncio.sleep(0)
+
+    c._run_system_identification = experiment
+    with _sp_mock.patch.object(_fh_coordinator, "_await_optimize", solve):
+        try:
+            answer = await _asyncio.ensure_future(c.async_run_optimization())
+        except _asyncio.CancelledError:
+            answer = "cancelled"
+    return answer, n[0]
+
+
+def _sp_coord(name):
+    _fh_dt.freeze(_R9F13_NOW)
+    return _r9f13_make("sp_" + name.replace(" ", "_"), {"dhw_enabled": True})[2]
+
+
+def _sp_life(name):
+    c = _sp_coord(name)
+    try:
+        answer, solves = _asyncio.run(_sp_drive(name, c))
+    finally:
+        _fh_dt.freeze(None)
+    cut = _fh_coordinator.pump_arbiter.state_for(c).step_cut
+    return (name, answer, c._optimization_result is not None, c._solve_failures,
+            None if cut is None else round((cut - _R9F13_NOW).total_seconds() / 60),
+            not _fh_coordinator.solve_gate.gate_for(c).solving, solves)
+
+
+# (case, answer, plan taken, failures, step the action was cut for in minutes, gate free, solves)
+_SP_LIFE = [
+    ("plain", None, True, 0, 0, True, 1),
+    ("solver raises", "solve_failed", False, 1, None, True, 1),
+    ("result two steps late", None, True, 0, 30, True, 1),
+    ("entry released in the solve", "shutdown", False, 0, None, True, 1),
+    ("fixed mode in the solve", None, False, 0, None, True, 1),
+    ("request in the solve", None, True, 0, 0, True, 1),
+    ("cancelled in the solve", "cancelled", False, 0, None, True, 1),
+    ("experiment raises after the commit", "solve_failed", True, 1, 0, True, 1),
+    ("cancelled after the commit", "cancelled", True, 0, 0, True, 1),
+]
+_sp_got = [_sp_life(row[0]) for row in _SP_LIFE]
+R.check("the life table: answer, plan, failures, cut step, gate and solves of nine solve lives",
+        _sp_got == _SP_LIFE, f"differing rows (got, want): {[(g, w) for g, w in zip(_sp_got, _SP_LIFE) if g != w]}")
+
+
+def _sp_seeded(name):
+    """The hub before and after one disturbed solve, over a plan, instants and a count already held."""
+    c = _sp_coord(name)
+    old = _sp_replace(_SP_PLAN[0])
+    c._optimization_result, c._solve_failures = old, 2
+    c._last_optimization, c._next_optimization = (_R9F13_NOW - timedelta(hours=1), _R9F13_NOW + timedelta(hours=1))
+    c._current_action = {"mode": "seeded"}
+    before = (c._optimization_result, c._last_optimization, c._next_optimization, c._current_action)
+    try:
+        _asyncio.run(_sp_drive(name, c))
+    finally:
+        _fh_dt.freeze(None)
+    after = (c._optimization_result, c._last_optimization, c._next_optimization, c._current_action)
+    return [b is a for b, a in zip(before, after)], c._solve_failures
+
+
+for _sp_name, _sp_fails in (("entry released in the solve", 2), ("fixed mode in the solve", 2), ("solver raises", 3),
+                            ("solver answers failed", 3), ("cancelled in the solve", 2)):
+    _sp_same, _sp_count = _sp_seeded(_sp_name)
+    # fixed mode replaces the running action and nothing else
+    _sp_ok = _sp_same[:2] == [True, True] and _sp_count == _sp_fails
+    if _sp_name == "fixed mode in the solve":
+        _sp_ok = _sp_ok and _sp_same == [True, True, True, False]
+    elif _sp_fails == 2:
+        _sp_ok = _sp_ok and _sp_same[2]
+    R.check(f"buffer untouched: {_sp_name} keeps the plan and its instant", _sp_ok,
+            f"same (result, solved_at, next_at, action) {_sp_same}, failures {_sp_count}")
+_sp_same, _sp_count = _sp_seeded("plain")
+R.check("null control: a plain solve replaces the plan and zeroes the failures",
+        _sp_same[:2] == [False, False] and _sp_count == 0, f"same {_sp_same}, failures {_sp_count}")
+
+
+@_sp_dataclass
+class _SpResult:
+    status: str = "optimal"
+    power_schedule: object = None
+    solve_band: object = None
+    savings_percentage: float = 0.0
+    predicted_cost: float = 0.0
+    compressor_starts: int = 0
+    projected_peak_kw: float = 0.0
+
+
+class _SpOwner:
+    """What the gate is keyed on."""
+
+
+def _sp_rig(*, stopping=False, enough=True, during=None, release=None):
+    """A pipeline over fakes; ``calls`` collects the effects by name. ``during`` runs inside the first solve
+    and may flip ``state``."""
+    calls, got, owner = [], {}, _SpOwner()
+    state = {"released": False, "mode": "auto", "solves": 0}
+    record = SimpleNamespace(
+        optimizer=lambda: SimpleNamespace(get_current_action=lambda r, now: {"by": "record"}),
+        inputs=SimpleNamespace(limits=None), band=SimpleNamespace(as_dict=lambda: {"top": 1.0}),
+        params=SimpleNamespace(dhw_enabled=False))
+    horizon = SimpleNamespace(has_min_prices=lambda: enough, prices=_sp_np.zeros(4), price_known=_sp_np.ones(4),
+                              wind_speeds=[0.0], precipitation=[0.0], solar_radiation=[0.0])
+
+    def note(name):
+        return lambda *a: calls.append(name)
+
+    async def prepare():
+        calls.append("prepare")
+
+    async def solve(optimizer, inputs):
+        calls.append("solve")
+        state["solves"] += 1
+        if during is not None and state["solves"] == 1:
+            await during(pipeline, state)
+        return got.setdefault("result", _SpResult())
+
+    def releasing(result, pinned):
+        calls.append("release")
+        if release is not None:
+            release()
+
+    async def experiment(prices):
+        await _asyncio.sleep(0)
+        calls.append("experiment")
+        got["prices"] = prices
+
+    async def tail(record_):
+        calls.append("tail")
+        got["tail"] = record_
+
+    pipeline = SolvePipeline(SolveReads(
+        clock=lambda: _R9F13_NOW, gate=lambda: _fh_coordinator.solve_gate.gate_for(owner),
+        mode=lambda: state["mode"], released=lambda: state["released"], stopping=lambda: stopping,
+        horizon=lambda now: horizon, provenance=lambda: None, pinned=lambda: None,
+        build_record=lambda start, h: record, optimizer=lambda r: r.optimizer(),
+        cutter=lambda: SimpleNamespace(get_current_action=lambda r, now: {"by": "cutter"}),
+    ), SolveEffects(
+        announce=note("announce"), prepare=prepare, planning=note("planning"), run_solver=solve,
+        fixed_mode=note("fixed_mode"), note_release=releasing, issued=note("issued"), landed=note("landed"),
+        adopt=lambda action, now: (calls.append("adopt"), got.__setitem__("action", action)),
+        stamp=note("stamp"), overlay=note("overlay"), experiment=experiment, tail=tail, failed=note("failed")))
+    got["given"] = (horizon.prices, record)
+    return pipeline, calls, state, got
+
+
+_SP_ORDER = ["announce", "prepare", "planning", "solve", "release", "issued", "landed", "adopt", "stamp",
+             "experiment", "tail", "announce"]
+_sp_later: list = []
+_sp_p, _sp_calls, _, _sp_seen = _sp_rig(
+    release=lambda: _asyncio.get_running_loop().call_soon(lambda: _sp_later.append(list(_sp_calls))))
+_sp_answer = _asyncio.run(_sp_p.run_solve())
+R.check("order: one plain run causes its effects in the one order, cut by the solving optimizer",
+        _sp_answer is None and _sp_calls == _SP_ORDER and _sp_seen.get("action") == {"by": "record"},
+        f"{_sp_answer!r} {_sp_calls} {_sp_seen.get('action')}")
+R.check("order: the experiment is given the horizon's prices and the tail the record",
+        _sp_seen["prices"] is _sp_seen["given"][0] and _sp_seen["tail"] is _sp_seen["given"][1], repr(_sp_seen))
+R.check("order: nothing else runs between the release and the step stamp (no await between commit and cut)",
+        len(_sp_later) == 1 and "stamp" in _sp_later[0], f"the queued callback saw {_sp_later}")
+R.check("band: the committed plan carries the record's band, the solver's own result untouched",
+        _sp_p.hub.result.solve_band == {"top": 1.0} and _sp_seen["result"].solve_band is None,
+        f"{_sp_p.hub.result.solve_band} {_sp_seen['result'].solve_band}")
+
+
+def _sp_boom():
+    raise RuntimeError("release")
+
+
+_sp_p, _sp_calls, _, _ = _sp_rig(release=_sp_boom)
+_sp_old = _sp_p.hub.result = _SpResult()
+_sp_answer = _asyncio.run(_sp_p.run_solve())
+R.check("a release that raises leaves the old plan: nothing adopted or stamped, gate free",
+        _sp_answer == "solve_failed" and _sp_p.hub.result is _sp_old and "failed" in _sp_calls
+        and not {"adopt", "stamp"} & set(_sp_calls)
+        and not _sp_p.reads.gate().solving, f"{_sp_answer!r} {_sp_calls}")
+
+
+def _sp_request(**flip):
+    """A run with a second request inside the solve, then ``flip`` applied to the hub; last, whether a refresh trails it."""
+    inner = []
+
+    async def during(pipeline, state):
+        inner.append(await pipeline.run_solve())
+        state.update(flip)
+
+    pipeline, calls, state, _ = _sp_rig(during=during)
+    answer = _asyncio.run(pipeline.run_solve())
+    trails = _fh_coordinator.solve_gate.take_trailing(pipeline.reads.gate())
+    return answer, inner, state["solves"], calls.count("announce"), calls.count("fixed_mode"), trails
+
+
+R.check("request: one made during the solve is no second solve inside it; one refresh trails it",
+        _sp_request() == (None, [None], 1, 2, 0, True), repr(_sp_request()))
+R.check("request: an entry released during the solve gets no second announce",
+        _sp_request(released=True) == ("shutdown", [None], 1, 1, 0, True), repr(_sp_request(released=True)))
+R.check("request: a fixed mode set during the solve drops the request, and still announces",
+        _sp_request(mode="comfort") == (None, [None], 1, 2, 1, False), repr(_sp_request(mode="comfort")))
+
+
+async def _sp_raise(pipeline, state):
+    raise RuntimeError("worker gone")
+
+
+_sp_p, _sp_calls, _, _ = _sp_rig(during=_sp_raise, stopping=True)
+_sp_answer = _asyncio.run(_sp_p.run_solve())
+R.check("a solve the stop killed answers shutdown and counts no failure",
+        _sp_answer == "shutdown" and "failed" not in _sp_calls, f"{_sp_answer!r} {_sp_calls}")
+_sp_p, _sp_calls, _, _ = _sp_rig()
+
+
+def _sp_listener():
+    raise RuntimeError("listener")
+
+
+_sp_first = iter([_sp_listener])
+_sp_p.effects = _sp_replace(_sp_p.effects, announce=lambda: next(_sp_first, lambda: None)())
+_sp_answer = _asyncio.run(_sp_p.run_solve())
+R.check("a listener raising on the first announce is a failed solve and still frees the gate",
+        _sp_answer == "solve_failed" and not _sp_p.reads.gate().solving, f"{_sp_answer!r} {_sp_calls}")
+_sp_p, _sp_calls, _, _ = _sp_rig(enough=False)
+_sp_answer = _asyncio.run(_sp_p.run_solve())
+R.check("too few published prices answers no_prices before anything is prepared or solved",
+        _sp_answer == "no_prices" and _sp_calls == ["announce", "announce"], f"{_sp_answer!r} {_sp_calls}")
+
+_sp_p, _sp_calls, _, _sp_seen = _sp_rig()
+_sp_p.cut()
+_sp_empty = list(_sp_calls)
+_sp_calls.clear()
+_sp_p.hub.result = _SpResult()
+_sp_p.cut()
+R.check("a re-cut stamps and re-lays the boost; it adopts only where a plan is held, cut by the hub's cutter",
+        _sp_empty == ["stamp", "overlay"] and _sp_calls == ["adopt", "stamp", "overlay"]
+        and _sp_seen["action"] == {"by": "cutter"}, f"{_sp_empty} {_sp_calls} {_sp_seen.get('action')}")
+
+_sp_record = SimpleNamespace(optimizer=SimpleNamespace)
+_sp_p = _sp_rig()[0]
+_sp_cold = hasattr(_sp_p._optimizer(_sp_record), "_prev_shipped_plan")
+_sp_p.hub.result = _SpResult(power_schedule=_sp_np.array([1.0, 2.0]))
+_sp_seed = _sp_p._optimizer(_sp_record)._prev_shipped_plan
+_sp_was = _sp_seed.tolist()
+_sp_seed[0] = 9.0
+R.check("warm start: a held plan seeds the optimizer with a copy; a cold one is left unset",
+        not _sp_cold and _sp_was == [1.0, 2.0] and _sp_p.hub.result.power_schedule.tolist() == [1.0, 2.0],
+        f"cold set {_sp_cold}, seed {_sp_was}, plan {_sp_p.hub.result.power_schedule}")
+
+
+def _sp_child(code):
+    env = dict(_sp_os.environ, PYTHONPATH=_sp_os.pathsep.join(_sp_os.path.abspath(p) for p in sys.path if p))
+    run = _sp_proc.run([sys.executable, "-c", code], env=env, capture_output=True, text=True, timeout=60)
+    return run.returncode, (run.stdout + run.stderr).strip()[-600:]
+
+
+_sp_rc, _sp_out = _sp_child("""
+import sys
+from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as C
+c = object.__new__(C)
+for name in ("_optimization_result", "_last_optimization", "_solve_failures", "_next_optimization",
+             "_current_action", "_fuse_advisor", "_fuse_advisor_at"):
+    try:
+        setattr(c, name, None)
+    except AttributeError:
+        continue
+    print("writable", name)
+c.ordinary = 1
+print(c.ordinary, "solve_state" in sys.modules)
+""")
+R.check("read-only: production's names for what a solve leaves take no assignment (an ordinary one does)",
+        _sp_rc == 0 and _sp_out.splitlines()[-1:] == ["1 False"] and "writable" not in _sp_out, f"{_sp_rc} {_sp_out}")
+for _sp_module in ("solve_pipeline", "fuse_advisor"):
+    _sp_rc, _sp_out = _sp_child(f"import sys, heatpump_optimizer.{_sp_module}\n"
+                                "print('heatpump_optimizer.coordinator' in sys.modules)")
+    R.check(f"imports: {_sp_module} loads without the coordinator", (_sp_rc, _sp_out) == (0, "False"),
+            f"{_sp_rc} {_sp_out}")
+
+
+R.section("R12-MOVE-M2-SOLVE-PIPELINE: the fuse advisor")
+
+from heatpump_optimizer.fuse_advisor import FuseQuestion, FuseWatch  # noqa: E402
+
+_FA_OK = {"power_cap_breach_c": 0.0, "projected_peak_kw": 3.0, "min_room_temperature": 20.0,
+          "baseline_min_room_temperature": 20.0}
+_FA_COLD = {**_FA_OK, "power_cap_breach_c": 2.0, "min_room_temperature": 18.5}
+_FA_OLD = {"candidate_kw": 3.68, "feasible": True, "month": "2020-01"}
+_FA_THIS = {**_FA_OLD, "month": "2026-01"}
+
+
+def _fa_house(name, answer, verdict=None, age=0, *, amps=22, blocked=False, admit=True, stored=None):
+    """One ``_maybe_run_fuse_advisor`` on a coordinator: (verdict, days since its instant, caps asked, loads)."""
+    _fh_dt.freeze(_R9F13_NOW)
+    c = _r9f13_make("fa_" + name.replace(" ", "_").replace(",", ""), {
+        "fuse_guard_enabled": True, "main_fuse_amperes": amps, "main_fuse_phases": 1})[2]
+    c._measured_house_power, c._measured_power = 1.0, 0.0
+    asked, loads = [], []
+
+    async def simulate(overrides, **_kw):
+        asked.append(round(overrides["power_cap_kw"], 3))
+        return {"overrides": dict(overrides), **answer}
+
+    async def load(_store):
+        loads.append(1)
+        return None if stored is None else (dict(stored[0]), _R9F13_NOW - timedelta(days=stored[1]))
+
+    c.async_simulate = simulate
+    if verdict is not None:
+        c._fuse_advisor, c._fuse_advisor_at = dict(verdict), _R9F13_NOW - timedelta(days=age)
+    if blocked:
+        c._pump_signals = SimpleNamespace(space_blocked=True, dhw_blocked=False, mode=c._pump_signals.mode)
+    try:
+        with _sp_mock.patch.object(_fh_coordinator, "_stored_fuse_advisor", load), \
+                _sp_mock.patch.object(_fh_coordinator.solve_gate, "admit_background", lambda _gate: admit):
+            _asyncio.run(c._maybe_run_fuse_advisor(None))
+    finally:
+        _fh_dt.freeze(None)
+    at = c._fuse_advisor_at
+    return c._fuse_advisor, None if at is None else (at - _R9F13_NOW) / timedelta(days=1), asked, len(loads)
+
+
+def _fa_verdict(feasible=True, shortfall=0.0):
+    return {"candidate_fuse_a": 20, "candidate_kw": 4.6, "comfort_shortfall_c": shortfall,
+            "cost_delta_sek_month": None, "current_fuse_a": 22, "feasible": feasible, "month": "2026-01",
+            "worst_margin_kw": 1.6}
+
+
+_FA_FAILED = {"candidate_fuse_a": 20, "error": "boom", "month": "2026-01"}
+_FA_CASES = [  # name, arguments, (verdict, instant in days from now, caps asked)
+    ("first, feasible", (_FA_OK,), {}, (_fa_verdict(), 0, [3.6])),
+    ("first, too cold", (_FA_COLD,), {}, (_fa_verdict(False, 1.5), 0, [3.6])),
+    ("first, fails", ({"error": "boom"},), {}, (_FA_FAILED, -6, [3.6])),
+    ("fails with a verdict in hand", ({"error": "boom"}, _FA_OLD, 8), {}, (_FA_OLD, -6, [3.6])),
+    ("cap not echoed", ({**_FA_OK, "overrides": {}}, _FA_OLD, 8), {}, (_FA_OLD, -6, [3.6])),
+    ("fresh this month", (_FA_OK, _FA_THIS, 2), {}, (_FA_THIS, -2, [])),
+    ("a week old", (_FA_OK, _FA_THIS, 8), {}, (_fa_verdict(), 0, [3.6])),
+    ("month turned", (_FA_OK, _FA_OLD, 2), {}, (_fa_verdict(), 0, [3.6])),
+    ("channel blocked", (_FA_OK, _FA_OLD, 8), {"blocked": True}, (_FA_OLD, -8, [])),
+    ("not admitted", (_FA_OK, _FA_OLD, 8), {"admit": False}, (_FA_OLD, -8, [])),
+    ("stored verdict, fresh", (_FA_OK,), {"stored": (_FA_THIS, 1)}, (_FA_THIS, -1, [])),
+    ("stored verdict, old", (_FA_OK,), {"stored": (_FA_OLD, 9)}, (_fa_verdict(), 0, [3.6])),
+    ("no fuse", (_FA_OK,), {"amps": 0}, ({}, None, [])),
+    ("smallest fuse", (_FA_OK,), {"amps": 6}, ({}, None, [])),
+]
+_fa_bad = [(name, got, want) for name, args, kw, want in _FA_CASES
+           if (got := _fa_house(name, *args, **kw)[:3]) != want]
+R.check("the fuse advisor's fourteen cases: verdict, instant and caps asked", not _fa_bad,
+        f"differing (case, got, want): {_fa_bad}")
+_fa_got = _fa_house("no fuse stored", _FA_OK, amps=0, stored=(_FA_OLD, 9))
+R.check("a house with no fuse asks nothing, not even the store", _fa_got == ({}, None, [], 0), repr(_fa_got))
+_fa_got = _fa_house("verdict over store", _FA_OK, _FA_THIS, 2, stored=(_FA_OLD, 9))
+R.check("a verdict in hand is not replaced from the store", _fa_got == (_FA_THIS, -2, [], 0), repr(_fa_got))
+
+
+def _fa_run(answer=_FA_OK, verdict=None, age=None, *, baseline=1.0, blocked=None):
+    """``FuseWatch.review`` alone: the watch and the caps asked. ``age`` is a timedelta."""
+    watch, asked = FuseWatch(), []
+    if verdict is not None:
+        watch.verdict, watch.at = dict(verdict), _R9F13_NOW - age
+
+    async def load():
+        return None
+
+    async def simulate(cap):
+        asked.append(cap)
+        return {"overrides": {"power_cap_kw": cap}, **answer}
+
+    _asyncio.run(watch.review(FuseQuestion(
+        now=_R9F13_NOW, amps=22, smaller=20, candidate_kw=4.6, stored=load, may_solve=lambda: True,
+        baseline_kw=lambda: baseline, simulate=simulate, steady_key="steady"), blocked=blocked))
+    return watch, asked
+
+
+_fa_w = _fa_run({"error": "boom"}, _FA_OLD, timedelta(days=8))[0]
+R.check("a failed what-if keeps the verdict in hand and moves only the instant, to six days back",
+        _fa_w.verdict == _FA_OLD and _fa_w.at == _R9F13_NOW - timedelta(days=6), f"{_fa_w.verdict} {_fa_w.at}")
+_fa_w = _fa_run({"error": "again"}, _FA_FAILED, timedelta(days=8))[0]
+R.check("a stored failure is no verdict: the next failure replaces it",
+        _fa_w.verdict == {**_FA_FAILED, "error": "again"}, repr(_fa_w.verdict))
+_fa_asks = [len(_fa_run(verdict=_FA_THIS, age=a)[1]) for a in (timedelta(days=7), timedelta(days=7, seconds=-1))]
+R.check("a verdict of this month is fresh one second short of seven days and due at seven", _fa_asks == [1, 0],
+        f"asks at 7 d and 7 d less 1 s: {_fa_asks}")
+_fa_feasible = [_fa_run({"power_cap_breach_c": b})[0].verdict["feasible"] for b in (0.05, 0.0501)]
+R.check("a breach of exactly 0.05 C is feasible, above it is not", _fa_feasible == [True, False], repr(_fa_feasible))
+_fa_caps = _fa_run(baseline=6.0)[1]
+R.check("a house alone above the candidate fuse is asked a cap of 0, never below", _fa_caps == [0.0], repr(_fa_caps))
+_fa_short = [_fa_run({"power_cap_breach_c": b, "baseline_min_room_temperature": base, "min_room_temperature": low})
+             [0].verdict["comfort_shortfall_c"]
+             for b, base, low in ((2.0, 20.0, 19.5), (0.3, 20.0, 18.5), (2.0, 20.0, 20.5),
+                                  (2.0, None, 19.5), (2.0, 20.0, None))]
+R.check("the shortfall is the lesser of the breach and the extra cold, 0 when warmer, the breach unmeasured",
+        _fa_short == [0.5, 0.3, 0.0, 2.0, 2.0], repr(_fa_short))
+
+
+class _FaLog(_sp_log.Handler):
+    lines: list = []
+
+    def emit(self, record):
+        self.lines.append((record.levelno, record.getMessage()))
+
+
+_fa_logger = _sp_log.getLogger(FuseWatch.__module__)
+_fa_handler, _fa_level = _FaLog(), _fa_logger.level
+_fa_logger.addHandler(_fa_handler)
+_fa_logger.setLevel(_sp_log.DEBUG)
+try:
+    _fa_asked = _fa_run(blocked="defrost")[1]
+finally:
+    _fa_logger.removeHandler(_fa_handler)
+    _fa_logger.setLevel(_fa_level)
+R.check("a blocked channel asks nothing and says at debug level which mode blocked it",
+        not _fa_asked and any(lv == _sp_log.DEBUG and "defrost" in msg for lv, msg in _FaLog.lines),
+        f"{_fa_asked} {_FaLog.lines}")
+
+
+R.section("R12-MOVE-M2-SOLVE-PIPELINE: the solve record's pure rules")
+
+from heatpump_optimizer.solve_record import band_fields, fuse_caps, tariff_fields  # noqa: E402
+
+
+def _sr_caps(guard, fuse_kw, house):
+    caps = fuse_caps(SimpleNamespace(fuse_guard_enabled=guard, fuse_kw=lambda: fuse_kw), _sp_np.array(house))
+    return None if caps is None else caps.tolist()
+
+
+_sr_caps_got = [_sr_caps(False, 5.0, [2.0]), _sr_caps(True, None, [2.0]), _sr_caps(True, 5.0, [8.0, 5.0]),
+                _sr_caps(True, 5.0, [2.0, 1.5])]
+R.check("fuse caps: none with the guard off or no fuse, else what the house leaves, never negative",
+        _sr_caps_got == [None, None, [0.0, 0.0], [3.0, 3.5]], repr(_sr_caps_got))
+_SR_MAP = {"peak_price_per_kw": "marginal_price_per_kw", "peak_window_minutes": "window_minutes",
+           "peak_count": "peaks_averaged", "peak_distinct_days": "distinct_days", "peak_months": "months",
+           "peak_hours": "peak_hours", "peak_weekdays_only": "weekdays_only",
+           "peak_offpeak_factor": "offpeak_factor"}
+_sr_tariff = SimpleNamespace(**{a: f"<{a}>" for a in _SR_MAP.values()})
+_sr_got = tariff_fields(_sr_tariff, 3.5, (4, 2.5))
+_sr_want = {**{k: f"<{a}>" for k, a in _SR_MAP.items()}, "peak_threshold_kw": 3.5, "peak_today": (4, 2.5)}
+R.check("tariff fields: every tariff attribute under its own field, threshold and today's peak passed through",
+        _sr_got == _sr_want and tariff_fields(_sr_tariff, 3.5)["peak_today"] is None, repr(_sr_got))
+_sr_bands = [band_fields(SimpleNamespace(source=top, min_source=low, max_kw=3.0, min_kw=0.6))
+             for top, low in (("configured", "configured"), ("learned", "configured"), ("configured", "learned"))]
+_sr_both = {"max_electrical_power": 3.0, "min_electrical_power": 0.6}
+R.check("band fields: none while both ends are configured, both keys once either is learned",
+        _sr_bands == [{}, _sr_both, _sr_both], repr(_sr_bands))
+
+
+
+def _sp_ladder(amps):
+    """The candidate the advisor asks about on a house whose fuse is ``amps``."""
+    _fh_dt.freeze(_R9F13_NOW)
+    coord, seen = _r9f13_make(f"ladder_{amps}", {"main_fuse_amperes": amps, "main_fuse_phases": 3})[2], []
+
+    async def review(ask, *, blocked):
+        seen.append(ask.smaller)
+
+    coord._fuse.review = review
+    _asyncio.run(coord._maybe_run_fuse_advisor(None))
+    return seen
+
+
+R.check(
+    "a fuse standing on a ladder rating is asked about the rating below it, never about itself; the smallest asks nothing",
+    (_sp_ladder(25), _sp_ladder(22), _sp_ladder(16)) == ([20], [20], []),
+    repr((_sp_ladder(25), _sp_ladder(22), _sp_ladder(16))),
+)
+
+
+# ``solve_state`` gives the suites a setter, so a production line that still assigned one of
+# these names would pass every suite and raise in Home Assistant. The source is read instead.
+_SP_VIEWS = {"_optimization_result", "_last_optimization", "_solve_failures", "_next_optimization",
+             "_current_action", "_fuse_advisor", "_fuse_advisor_at"}
+
+
+def _sp_view_stores(source):
+    """Lines that store or delete a read-only name on an object, by attribute or by ``setattr``."""
+    return [n.lineno for n in _sp_ast.walk(_sp_ast.parse(source))
+            if (isinstance(n, _sp_ast.Attribute) and not isinstance(n.ctx, _sp_ast.Load) and n.attr in _SP_VIEWS)
+            or (isinstance(n, _sp_ast.Call) and getattr(n.func, "id", "") in ("setattr", "delattr") and len(n.args) > 1
+                and isinstance(n.args[1], _sp_ast.Constant) and n.args[1].value in _SP_VIEWS)]
+
+
+_sp_pkg = _sp_Path(_sp_inspect.getfile(type(_r9f13_make("stores", {})[2]))).parent
+_sp_stores = {f.name: lines for f in sorted(_sp_pkg.glob("*.py")) if (lines := _sp_view_stores(f.read_text()))}
+R.check(
+    "no production line assigns a name the write buffer or the fuse watch owns; five planted stores are each found",
+    _sp_stores == {} and _sp_view_stores(
+        "c._current_action = {}\nc._solve_failures += 1\nc._fuse_advisor: dict = {}\ndel c._last_optimization\n"
+        "setattr(c, '_next_optimization', 1)\nx = c._current_action\nc._current_action_x = 1\n") == [1, 2, 3, 4, 5],
+    repr(_sp_stores),
+)
+
+
+def _sp_run_time_imports(source):
+    """Package modules ``source`` imports outside an ``if TYPE_CHECKING:`` body."""
+    tree = _sp_ast.parse(source)
+    typed = {id(n) for g in _sp_ast.walk(tree) if isinstance(g, _sp_ast.If) and getattr(g.test, "id", "") == "TYPE_CHECKING"
+             for b in g.body for n in _sp_ast.walk(b)}
+    return {m for n in _sp_ast.walk(tree) if isinstance(n, _sp_ast.ImportFrom) and n.level and id(n) not in typed
+            for m in ([n.module] if n.module else [a.name for a in n.names])}
+
+
+_sp_reached = {f: _sp_run_time_imports((_sp_pkg / f"{f}.py").read_text()) for f in ("solve_pipeline", "solve_record")}
+R.check(
+    "the pipeline and the record name the solver's types for the type checker only: a run-time import would load the solver",
+    _sp_reached == {"solve_pipeline": {"issued_forecasts", "solve_gate", "payload", "plan_step"},
+                    "solve_record": {"draw_range", "entry_config", "tariff", "thermal_model"}}
+    and _sp_run_time_imports("if False:\n    from .optimizer import X\n") == {"optimizer"},
+    repr(_sp_reached),
+)
+
+
+R.section("R9-P3: one floor per thermal parameter, read off the package source")
+
+# Class P3 (a capacity floor or divisor applied inconsistently across sibling
+# formulas) recurred in seven of nine audit rounds. Each fix enumerated its
+# siblings with a rule keyed on its own instance's text, such as a grep for
+# max(...thermal_mass...) or a humidity keyword. That rule lived in the pull
+# request's body, so a sibling of another spelling was in none: round 9's on/off
+# power_normalized (four inline copies of one floored range, one unclipped)
+# and the halved two-zone floor price. This is arm (a), over the source; arm (b),
+# over the behaviour, is in tests/features.py.
+#
+# (a) Every positive floor max(E, c) on a ThermalParameters quantity lives in
+# ONE function, with one constant, and nothing divides by E raw. E is resolved
+# through single-assignment locals and cut to attribute leaves, so `p_range`
+# in one method and `p_max - p_min` in another are the same key. This encodes
+# a design choice (fixer.md step 11): a floor two sites need is a helper, not
+# two copies, because two copies are how one of them loses its clip.
+
+
+def _r9p3_const(n, consts=None):
+    if isinstance(n, _r9p3_ast.Constant) and isinstance(n.value, (int, float)) \
+            and not isinstance(n.value, bool):
+        return float(n.value)
+    if isinstance(n, _r9p3_ast.UnaryOp) and isinstance(n.op, _r9p3_ast.USub):
+        v = _r9p3_const(n.operand, consts)
+        return -v if isinstance(v, float) else None
+    if isinstance(n, _r9p3_ast.Name):
+        if consts and n.id in consts:
+            return consts[n.id]
+        if n.id.isupper():
+            return n.id
+    return None
+
+
+def _r9p3_np_call(func, attr):
+    return (isinstance(func, _r9p3_ast.Attribute) and func.attr == attr
+            and isinstance(func.value, _r9p3_ast.Name) and func.value.id in ("np", "numpy"))
+
+
+def _r9p3_max_args(n):
+    """What ``n`` is the largest of: ``max``, ``np.maximum``, or the conditional
+    expression that yields the larger side of its own comparison; else None."""
+    if isinstance(n, _r9p3_ast.Call) and not n.keywords and (
+            isinstance(n.func, _r9p3_ast.Name) and n.func.id == "max"
+            or _r9p3_np_call(n.func, "maximum")):
+        return n.args
+    if (isinstance(n, _r9p3_ast.IfExp) and isinstance(n.test, _r9p3_ast.Compare)
+            and len(n.test.ops) == 1):
+        sides = [n.test.left, n.test.comparators[0]]
+        larger_first = {_r9p3_ast.Gt: sides, _r9p3_ast.GtE: sides,
+                        _r9p3_ast.Lt: sides[::-1], _r9p3_ast.LtE: sides[::-1]}.get(type(n.test.ops[0]), [])
+        if [_r9p3_ast.unparse(x) for x in larger_first] == [
+                _r9p3_ast.unparse(n.body), _r9p3_ast.unparse(n.orelse)]:
+            return sides
+    return None
+
+
+def _r9p3_floor(n, consts=None):
+    """(E, c) for a positive floor on E (max, np.maximum, np.clip lower, IfExp), else None."""
+    def is_pos(v):
+        return v is not None and (isinstance(v, str) or v > 0)
+
+    args = _r9p3_max_args(n)
+    if args is not None:
+        vals = [_r9p3_const(a, consts) for a in args]
+        pos = [v for v in vals if is_pos(v)]
+        non_c = [a for a, v in zip(args, vals) if v is None]
+        if pos and len(non_c) == 1:
+            strs = [v for v in pos if isinstance(v, str)]
+            return non_c[0], strs[0] if strs else max(pos)
+    elif isinstance(n, _r9p3_ast.Call) and _r9p3_np_call(n.func, "clip") and n.args:
+        lo = (n.args[1] if len(n.args) >= 2
+              else next((k.value for k in n.keywords if k.arg == "a_min"), None))
+        cv = _r9p3_const(lo, consts)
+        if is_pos(cv) and _r9p3_const(n.args[0], consts) is None:
+            return n.args[0], cv
+    return None
+
+
+class _R9P3Resolve(_r9p3_ast.NodeTransformer):
+    def __init__(self, alias, depth=0):
+        self.alias, self.depth = alias, depth
+
+    def visit_Attribute(self, n):
+        return _r9p3_ast.Name(id=n.attr, ctx=_r9p3_ast.Load())
+
+    def visit_Name(self, n):
+        if n.id in self.alias and self.depth < 4:
+            return _R9P3Resolve(self.alias, self.depth + 1).visit(
+                _r9p3_ast.parse(_r9p3_ast.unparse(self.alias[n.id]), mode="eval").body
+            )
+        return n
+
+    def visit_Call(self, n):
+        if isinstance(n.func, _r9p3_ast.Name) and n.func.id in ("float", "int") \
+                and len(n.args) == 1 and not n.keywords:
+            return self.visit(n.args[0])
+        return self.generic_visit(n)
+
+    def visit_BinOp(self, n):
+        # A commutative product or sum keys alike in either operand order:
+        # coordinator._observe_compressor_start floored `0.5 * min_power`
+        # beside the owner's `min_power * 0.5`, and the unsorted key read
+        # them as two quantities (the fourth on-threshold copy, P2 RCA).
+        n = self.generic_visit(n)
+        if isinstance(n.op, (_r9p3_ast.Mult, _r9p3_ast.Add)):
+            a, b = sorted((n.left, n.right), key=_r9p3_ast.unparse)
+            n.left, n.right = a, b
+        return n
+
+
+def _r9p3_groups(sources: dict[str, str]) -> dict:
+    """{key: (kinds, floors, raw divisors)} for every inconsistently floored key."""
+    fields: set = set()
+    for node in _r9p3_ast.walk(_r9p3_ast.parse(sources["thermal_model"])):
+        if isinstance(node, _r9p3_ast.ClassDef) and node.name == "ThermalParameters":
+            for b in node.body:
+                if isinstance(b, _r9p3_ast.AnnAssign) and isinstance(b.target, _r9p3_ast.Name):
+                    fields.add(b.target.id)
+                elif isinstance(b, _r9p3_ast.FunctionDef) and any(
+                    isinstance(d, _r9p3_ast.Name) and d.id == "property"
+                    for d in b.decorator_list
+                ):
+                    fields.add(b.name)
+    floored: dict = {}
+    raw: dict = {}
+    for mod, src in sources.items():
+        tree = _r9p3_ast.parse(src)
+        mod_assigns: dict = {}
+        for st in tree.body:
+            if isinstance(st, _r9p3_ast.Assign) and len(st.targets) == 1 \
+                    and isinstance(st.targets[0], _r9p3_ast.Name):
+                mod_assigns.setdefault(st.targets[0].id, []).append(st.value)
+            elif isinstance(getattr(st, "target", None), _r9p3_ast.Name) and isinstance(
+                st, (_r9p3_ast.AugAssign, _r9p3_ast.AnnAssign)
+            ):
+                val = st.value if isinstance(st, _r9p3_ast.AnnAssign) else None
+                mod_assigns.setdefault(st.target.id, []).append(val)
+        mod_consts = {}
+        for k, vals in mod_assigns.items():
+            if len(vals) == 1 and vals[0] is not None:
+                cv = _r9p3_const(vals[0])
+                if isinstance(cv, float):
+                    mod_consts[k] = cv
+        for fn in _r9p3_ast.walk(tree):
+            if not isinstance(fn, (_r9p3_ast.FunctionDef, _r9p3_ast.AsyncFunctionDef)):
+                continue
+            assigns: dict = {}
+            const_assigns: dict = {}
+            for n in _r9p3_ast.walk(fn):
+                if isinstance(n, _r9p3_ast.Assign) and len(n.targets) == 1 \
+                        and isinstance(n.targets[0], _r9p3_ast.Name):
+                    # a constant fallback (`if C < eps: C = 0.04`) leaves C
+                    # the quantity it was read as
+                    name_id = n.targets[0].id
+                    cv = _r9p3_const(n.value, mod_consts)
+                    if cv is None:
+                        assigns.setdefault(name_id, []).append(n.value)
+                        const_assigns.setdefault(name_id, []).append(None)
+                    else:
+                        const_assigns.setdefault(name_id, []).append(cv)
+                elif isinstance(getattr(n, "target", None), _r9p3_ast.Name) and isinstance(
+                    n, (_r9p3_ast.AugAssign, _r9p3_ast.AnnAssign, _r9p3_ast.For, _r9p3_ast.NamedExpr)
+                ):
+                    name_id = n.target.id
+                    assigns.setdefault(name_id, []).append(None)
+                    cv = (_r9p3_const(n.value, mod_consts)
+                          if isinstance(n, _r9p3_ast.AnnAssign) and n.value is not None else None)
+                    const_assigns.setdefault(name_id, []).append(cv)
+            consts = dict(mod_consts)
+            for k, vals in const_assigns.items():
+                if len(vals) == 1 and isinstance(vals[0], float):
+                    consts[k] = vals[0]
+                else:
+                    consts.pop(k, None)
+            alias = {
+                k: v[0] for k, v in assigns.items()
+                if len(v) == 1 and v[0] is not None
+                and k not in {x.id for x in _r9p3_ast.walk(v[0]) if isinstance(x, _r9p3_ast.Name)}
+            }
+
+            def key(e, alias=alias):
+                r = _R9P3Resolve(alias).visit(
+                    _r9p3_ast.parse(_r9p3_ast.unparse(e), mode="eval").body
+                )
+                names = {x.id for x in _r9p3_ast.walk(r) if isinstance(x, _r9p3_ast.Name)}
+                if names & fields and all(x in fields or x.isupper() for x in names):
+                    return _r9p3_ast.unparse(r)
+                return None  # a local or a non-parameter quantity: out of class
+
+            where = f"{mod}.{fn.name}"
+            for n in _r9p3_ast.walk(fn):
+                f = _r9p3_floor(n, consts)
+                if f and key(f[0]):
+                    floored.setdefault(key(f[0]), []).append((str(f[1]), where))
+                if isinstance(n, _r9p3_ast.BinOp) and isinstance(
+                    n.op, (_r9p3_ast.Div, _r9p3_ast.FloorDiv)
+                ):
+                    d = n.right
+                    if _r9p3_floor(d, consts) or _r9p3_const(d, consts) is not None or _r9p3_floor(
+                        _R9P3Resolve(alias).visit(
+                            _r9p3_ast.parse(_r9p3_ast.unparse(d), mode="eval").body
+                        ),
+                        consts,
+                    ):
+                        continue
+                    if key(d):
+                        raw.setdefault(key(d), []).append(where)
+    out = {}
+    for k, fl in floored.items():
+        kinds = [
+            kind for kind, hit in (
+                ("two constants", len({c for c, _ in fl}) > 1),
+                ("floored in two functions", len({w for _, w in fl}) > 1),
+                ("divided raw beside its floor", bool(raw.get(k))),
+            ) if hit
+        ]
+        if kinds:
+            out[k] = (kinds, sorted({w for _, w in fl}), sorted(set(raw.get(k, []))))
+    return out
+
+
+_r9p3_dir = _R9P3Path(__file__).resolve().parents[1] / "custom_components" / "heatpump_optimizer"
+_r9p3_src = {p.stem: p.read_text(encoding="utf-8") for p in sorted(_r9p3_dir.glob("*.py"))}
+_r9p3_open = _r9p3_groups(_r9p3_src)
+R.check(
+    "R9-P3: every floor on a thermal parameter lives in one function with one "
+    "constant, and nothing divides by that parameter raw",
+    not _r9p3_open and len(_r9p3_src) > 30,
+    f"{len(_r9p3_src)} modules; " + "; ".join(
+        f"{k}: {', '.join(v[0])} (floored {v[1]}, raw {v[2]})"
+        for k, v in sorted(_r9p3_open.items())
+    ),
+)
+_r9p3_probe = {
+    "thermal_model": "class ThermalParameters:\n    cap_a: float = 1.0\n    cap_b: float = 1.0\n",
+    "one": "def f(p, q):\n    c = max(p.cap_a, 0.01)\n    return q / c\n",
+    "two": (
+        "def g(p, q):\n    r = p.cap_a - p.cap_b\n    return q / max(r, 0.1)\n"
+        "def h(p, q):\n    return q / max(p.cap_a - p.cap_b, 0.1)\n"
+        "def k(p, q):\n    return q / p.cap_a + q / max(p.cap_a, 0.02) + q / max(q, 0.5)\n"
+    ),
+    "three": (
+        "def m(p):\n    return max(0.1, 0.5 * p.cap_b)\n"
+        "def n(p):\n    return max(0.1, float(p.cap_b) * 0.5)\n"
+    ),
+}
+R.check(
+    "R9-P3: and the rule keys a range spelt two ways alike, a product in "
+    "either operand order alike, a floor through a local, a second constant "
+    "and a raw divisor, and passes a local's floor",
+    {k: v[0] for k, v in _r9p3_groups(_r9p3_probe).items()} == {
+        "cap_a": ["two constants", "floored in two functions", "divided raw beside its floor"],
+        "cap_a - cap_b": ["floored in two functions"],
+        "0.5 * cap_b": ["floored in two functions"],
+    },
+    f"{_r9p3_groups(_r9p3_probe)}",
+)
+_r9p3_spellings = {
+    "max(E, 0.5)": ("", "max(params.cop_nominal, 0.5)"),
+    "max(0.5, E)": ("", "max(0.5, params.cop_nominal)"),
+    "np.maximum(E, 0.5)": ("", "float(np.maximum(params.cop_nominal, 0.5))"),
+    "numpy.maximum(E, 0.5)": ("", "numpy.maximum(params.cop_nominal, 0.5)"),
+    "max(E, 2)": ("", "max(params.cop_nominal, 2)"),
+    "max(E, COP_MIN)": ("", "max(params.cop_nominal, COP_MIN)"),
+    "max(E, COP_MIN, 0.5)": ("", "max(params.cop_nominal, COP_MIN, 0.5)"),
+    "max(E, 0.5, 0.0)": ("", "max(params.cop_nominal, 0.5, 0.0)"),
+    # a conditional expression: each comparison, the constant on either side
+    **{f"IfExp {left} {op} {right}": ("", f"({left} if {left} {op} {right} else {right})" if op[0] == ">"
+                                      else f"({right} if {left} {op} {right} else {left})")
+       for left, right in (("params.cop_nominal", "0.5"), ("0.5", "params.cop_nominal"))
+       for op in (">", ">=", "<", "<=")},
+    "local_floor": ("    _cop_floor = 0.5\n", "max(params.cop_nominal, _cop_floor)"),
+    "np.clip_pos": ("", "float(np.clip(params.cop_nominal, 0.5, None))"),
+    "np.clip_kw": ("", "float(np.clip(params.cop_nominal, a_min=0.5, a_max=None))"),
+    "local_annotated": ("    _cop_floor: float = 0.5\n", "max(params.cop_nominal, _cop_floor)"),
+    "mod_const_lc": ("cop_min = 0.5\n", "max(params.cop_nominal, cop_min)"),
+    "mod_const_annotated": ("cop_min: float = 0.5\n", "max(params.cop_nominal, cop_min)"),
+}
+_r9p3_missed = []
+for _sp_name, (_sp_pre, _sp_expr) in _r9p3_spellings.items():
+    _sp_src = {
+        "thermal_model": "class ThermalParameters:\n    cop_nominal: float = 3.0\n"
+                         "def owner(p):\n    return max(p.cop_nominal, 1.0)\n",
+        "plant": (
+            (_sp_pre if _sp_name.startswith("mod_const") else "")
+            + "def f(params):\n"
+            + ("" if _sp_name.startswith("mod_const") else _sp_pre)
+            + f"    return {_sp_expr}\n"
+        ),
+    }
+    if "cop_nominal" not in _r9p3_groups(_sp_src):
+        _r9p3_missed.append(_sp_name)
+_r9p3_null_src = {
+    "thermal_model": "class ThermalParameters:\n    cop_nominal: float = 3.0\n"
+                     "def owner(p):\n    return max(p.cop_nominal, 1.0)\n",
+    "ok": "def f(params, target):\n    return (max(params.cop_nominal, 0.0), "
+          "np.clip(params.cop_nominal, None, 5.0), max(params.cop_nominal, target), "
+          "np.clip(), np.minimum(params.cop_nominal, 0.5), other.maximum(params.cop_nominal, 0.5), "
+          "params.np.clip(params.cop_nominal, 0.5), max(params.cop_nominal, target, 0.5), "
+          "max(params.cop_nominal, 0.5, key=abs), np.maximum(params.cop_nominal, 0.5, where=target), "
+          "params.cop_nominal if params.cop_nominal > 0.5 > target else 0.5, "
+          "0.5 if params.cop_nominal > 0.5 else params.cop_nominal, "
+          "params.cop_nominal if params.cop_nominal < 0.5 else 0.5, "
+          "params.cop_nominal if params.cop_nominal > 0.5 else target, "
+          "target if params.cop_nominal > 0.5 else 0.5, "
+          "params.cop_nominal if params.cop_nominal > 0.0 else 0.0, "
+          "params.cop_nominal if params.cop_nominal != 0.5 else 0.5)\n",
+    # a name bound twice, in a function or at module level, is no constant
+    "rebound": "lo = 0.5\nlo = pick()\nhi = 0.5\nhi += pick()\n"
+               "def f(params):\n    return max(params.cop_nominal, lo), max(params.cop_nominal, hi)\n"
+               "def g(params, target):\n    c = 0.5\n    c = target\n    return max(params.cop_nominal, c)\n"
+               "def h(params, target):\n    c = 0.5\n    c += target\n    return max(params.cop_nominal, c)\n",
+}
+R.check(
+    "R9-P3: every floor spelling (np.maximum, np.clip, n-ary max, IfExp, local/module const) "
+    "is keyed while non-positive, upper-only clip, dynamic targets, and calls that floor nothing pass",
+    not _r9p3_missed and not _r9p3_groups(_r9p3_null_src),
+    f"missed={_r9p3_missed} null={_r9p3_groups(_r9p3_null_src)}",
+)
+
+# The named exception: optimizer._power_fraction normalises by the modulation
+# band and BRANCHES on a band under _MIN_MODULATION_BAND_KW instead of flooring
+# it, because a floored band is D12-s2-03 itself (a fixed-speed pump read a
+# full-power step as 0). Arm (a) keys neither a branch nor a tuple-assigned
+# local, so it cannot see this helper; this check pins the shape instead, and
+# a plain max(band, 0.1) put back in the helper is its control.
+_r9p3_pf = next(
+    n for n in _r9p3_ast.walk(_r9p3_ast.parse(_r9p3_src["optimizer"]))
+    if isinstance(n, _r9p3_ast.FunctionDef) and n.name == "_power_fraction"
+)
+_r9p3_pf_floors = [
+    _r9p3_ast.unparse(f[0]) for f in map(_r9p3_floor, _r9p3_ast.walk(_r9p3_pf)) if f
+]
+_r9p3_pf_branch = any(
+    isinstance(n, _r9p3_ast.Compare)
+    and "_MIN_MODULATION_BAND_KW" in _r9p3_ast.unparse(n)
+    for n in _r9p3_ast.walk(_r9p3_pf)
+)
+R.check(
+    "R9-P3: the power-fraction helper is the named exception -- it branches "
+    "on a sub-floor band and floors nothing",
+    _r9p3_pf_branch and not _r9p3_pf_floors,
+    f"branch={_r9p3_pf_branch}, floors={_r9p3_pf_floors}",
+)
 
 sys.exit(R.close("FEATURE CHECKS (CYCLE SEAM)"))

@@ -19,6 +19,7 @@ from typing import TYPE_CHECKING, Any
 from weakref import WeakKeyDictionary
 
 from .const import DOMAIN
+from .solve_gate import worker_stopping
 
 if TYPE_CHECKING:
     from .coordinator import HeatPumpOptimizerConfigEntry
@@ -112,11 +113,15 @@ def _configured(entry: HeatPumpOptimizerConfigEntry) -> set[str]:
 async def async_call_held(
     owner: Any, key: str, msg: str, call: Callable[[], Awaitable[Any]],
 ) -> Any:
-    """Await ``call()``, latching exceptions via :func:`log_held` and clearing on success (#4500)."""
+    """Await ``call()``, latching exceptions via :func:`log_held` and clearing on success (#4500).
+
+    A failure once Home Assistant's stop has reaped the worker is no fault: nothing is logged or latched.
+    """
     try:
         result = await call()
     except Exception as err:  # noqa: BLE001
-        log_held(owner, key, True, msg, err)
+        if not worker_stopping(getattr(owner, "hass", None)):
+            log_held(owner, key, True, msg, err)
         return None
     log_held(owner, key, False)
     return result

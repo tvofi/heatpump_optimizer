@@ -411,10 +411,23 @@ def silver() -> None:
 
 
 # ----------------------------------------------------------------- Gold ----
+def builds(t: ast.Module, cls: str) -> bool:
+    """Whether a function of ``t`` calls ``cls``, by its name or by a local name bound to it."""
+    for f in ast.walk(t):
+        if isinstance(f, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            names = {cls}
+            for n in ast.walk(f):
+                if isinstance(n, (ast.Assign, ast.AnnAssign)) and isinstance(n.value, ast.Name) and n.value.id == cls:
+                    names |= {x.id for x in (n.targets if isinstance(n, ast.Assign) else [n.target]) if isinstance(x, ast.Name)}
+            if any(isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id in names for n in ast.walk(f)):
+                return True
+    return False
+
+
 def gold() -> None:
-    dev = "DeviceInfo(" in src(PKG / "coordinator.py")
+    dev = builds(tree(PKG / "coordinator.py"), "DeviceInfo")
     rule("devices", "gold", "done" if dev else "todo",
-         "grep 'DeviceInfo(' coordinator.py",
+         "AST: a function of coordinator.py calls DeviceInfo, by its name or a local one",
          f"one DeviceInfo built on the coordinator, served to every entity via "
          f"HeatPumpOptimizerEntity.device_info={dev}")
 

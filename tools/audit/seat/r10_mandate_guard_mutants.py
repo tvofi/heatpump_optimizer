@@ -5,7 +5,7 @@ Metric, one line per plant: `RESULT mutant=<name> rc=<rc> fails=<n>`, then the
 failing check names. Each plant is one exact one-occurrence replacement in
 tools/pr/gh_comment.py or tools/policy/budget_raise_gate.py; the driver applies
 it, runs both files' self-tests, and restores the file byte for byte (on an
-exception or SIGTERM too). It refuses to start when either file differs from
+exception, SIGTERM or SIGINT too). It refuses to start when either file differs from
 HEAD, so a restore cannot overwrite work. Expected: every plant rc=1 with
 fails>=1 -- a FAIL line, not a crash (a crash is rc=1 with fails=0 and prints
 its tail).
@@ -29,12 +29,14 @@ Null control: `--null` runs both self-tests with no plant, which must print
 rc=0 fails=0. `--self-test` does not run the plants: it pins that every
 anchor occurs exactly once in its target and that each planted text compiles.
 """
-import signal
+import ast
 import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "dev" / "audit" / "harnesses"))
+import mutant_guard  # noqa: E402 -- restores on a kill and refuses a leftover mutant
 GHC = "tools/pr/gh_comment.py"
 GATE = "tools/policy/budget_raise_gate.py"
 SELF_TESTS = ((GHC, "self-test"), (GATE, "--self-test"))
@@ -106,7 +108,12 @@ def self_test():
             ok = False
         failed += not ok
         print(f"  {'ok  ' if ok else 'FAIL'} {name}: its anchor occurs exactly once and the plant compiles")
-    print(f"r10_mandate_guard_mutants self-test: {len(PLANTS)} checks, {failed} failed")
+    src = Path(__file__).read_text()
+    ok = (not mutant_guard.defects(ast.parse(src))
+          and "guard" in mutant_guard.defects(ast.parse(src.replace("mutant_guard.arm(", "str("))))
+    failed += not ok
+    print(f"  {'ok  ' if ok else 'FAIL'} main keeps its guard and selector (#4635, #4636), and an unarmed copy is seen (planted)")
+    print(f"r10_mandate_guard_mutants self-test: {len(PLANTS) + 1} checks, {failed} failed")
     return 1 if failed else 0
 
 
@@ -117,16 +124,12 @@ def main(argv):
         rc, fails, tail = run_self_tests()
         report("null", rc, fails, tail)
         return 1 if rc or fails else 0
-    names = argv or list(PLANTS)
-    unknown = [n for n in names if n not in PLANTS]
-    if unknown:
-        print(f"unknown plant(s): {' '.join(unknown)}", file=sys.stderr)
-        return 2
+    names = mutant_guard.select(PLANTS, argv)
     dirty = [t for t in (GHC, GATE) if not clean(t)]
     if dirty:
         print(f"refused: {', '.join(dirty)} differs from HEAD; commit it first", file=sys.stderr)
         return 2
-    signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))  # the finally above restores
+    mutant_guard.arm([GHC, GATE], root=ROOT)
     killed = [plant(n) for n in names]
     print(f"RESULT plants={len(names)} killed={sum(killed)}")
     return 0 if all(killed) else 1

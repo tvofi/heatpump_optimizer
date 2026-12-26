@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/off_restore.py:_named RETURN_DEL bff285f9",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    return context is not None and context.user_id is not None",
+  "reason": "Measured by running tests/features_actuation.py on a clone at 4312b86e91 with the line replaced by the ledger's own RETURN_DEL mutant (`pass`): rc=0 failed=0 to rc=1 failed=20."
+}

@@ -2029,8 +2029,8 @@ def _arm_state(opt: HeatPumpOptimizer, state: tuple[Any, ...] | None = None) -> 
 
 def _lowest_arm(opt: HeatPumpOptimizer, through: Callable[[str], Any], branch: bool) -> Any:
     """Runs the all-off arm, then the both arm ``through`` every stage call and, on a ``branch``, each arm
-    alone. The lowest ships, its ``_arm_state`` restored; ties go to a descended arm, among them to the both
-    arm, and a withdrawn all-off arm is not ranked (R11-SEAM-solver-coopt, D0-s3-02)."""
+    alone. The lowest ships, its ``_arm_state`` restored; ties go to a descended arm, first the both arm. The
+    all-off arm never descends, so it ranks only beside a descent that solved (R11-SEAM-solver-coopt, D0-s3-02)."""
     entry = _arm_state(opt)
     off = through(_OFF)
     _arm_state(opt, entry)
@@ -2038,7 +2038,7 @@ def _lowest_arm(opt: HeatPumpOptimizer, through: Callable[[str], Any], branch: b
     for arm in (_OPERAND, _UNPRICED) if branch else ():
         _arm_state(opt, entry)
         shipped = _better_objective(shipped, through(arm))
-    shipped = shipped if off is None else _better_objective(shipped, off)
+    shipped = shipped if off is None or shipped.status.startswith("failed") else _better_objective(shipped, off)
     _arm_state(opt, shipped.kept)
     return shipped
 
@@ -4931,7 +4931,7 @@ class HeatPumpOptimizer:
 
         The optimizer keeps no memory of its own solves, so this is an input:
         ``_prev_shipped_plan`` is set by the caller that knows the previous
-        plan -- in production ``coordinator._warm_seeded``, which rebuilds this
+        plan -- in production ``solve_pipeline.SolvePipeline._optimizer``, which rebuilds this
         optimizer every solve and so is the only seat that can carry the plan
         across an MPC cycle. L-BFGS-B is then restarted from that point, a lead
         no structural seed reproduces. It is the previous plan on its own

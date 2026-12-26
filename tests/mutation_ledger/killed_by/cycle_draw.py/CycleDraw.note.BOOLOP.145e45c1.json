@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/cycle_draw.py:CycleDraw.note BOOLOP 145e45c1",
+  "killed_by": "tests/features_inputs.py",
+  "old": "        if self._kw is not None and self._at is not None:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if self._kw is not None or self._at is not None:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+}

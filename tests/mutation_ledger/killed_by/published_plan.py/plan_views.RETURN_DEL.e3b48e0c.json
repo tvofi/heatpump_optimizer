@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/published_plan.py:plan_views RETURN_DEL e3b48e0c",
+  "killed_by": "tests/typing_ruler.py",
+  "old": "    return {\"space_plan\": space_plan, \"dhw_plan\": cast(DhwPlan, view(dhw, space, result.dhw_reasons, active[1]))}",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+}

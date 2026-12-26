@@ -27,6 +27,7 @@ from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 
 from harness import FakeEntry, FakeHass
+import solve_state  # noqa: E402,F401  (setters for the pipeline's read-only names)
 from homeassistant.util import dt as dt_util
 
 from custom_components.heatpump_optimizer import coordinator as cm

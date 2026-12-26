@@ -24,6 +24,7 @@ from homeassistant.util import dt as _dh_dt
 from harness import FakeEntry, FakeHass, FakeState, Results, UTC, with_config
 
 from heatpump_optimizer import away as _dh_away
+import solve_state  # noqa: E402,F401  (setters for the pipeline's read-only names)
 from heatpump_optimizer import disinfection as _dh_dis
 from heatpump_optimizer import legionella as _dh_leg_mod
 from heatpump_optimizer import pump_mode as _dh_pm

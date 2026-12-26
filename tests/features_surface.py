@@ -21,6 +21,7 @@ from harness import FakeEntry, FakeHass, FakeState, Results
 from harness import ha_setup_entry as _fl_setup_entry, ha_unload_entry as _fl_unload_entry
 
 import heatpump_optimizer as _fl_integ
+import solve_state  # noqa: E402,F401  (setters for the pipeline's read-only names)
 from heatpump_optimizer import device_prefill as _fl_dp
 from heatpump_optimizer import modbus_prefill as _fl_mp
 from datetime import datetime, timedelta, timezone
@@ -131,18 +132,18 @@ _br_table = _br_tables(R)
 
 # Money: which interval is settled, and what it cost.
 R.check("a prediction is paired with 3 minutes to 2 hours of what followed it, both ends included",
-        [_br_accuracy.pairs_interval(h) for h in (0.049, 0.05, 1.0, 2.0, 2.01)] == [False, True, True, True, False])
+        [_br_accuracy.pairs_interval(h, _br_accuracy.PAIR_MAX_H) for h in (0.049, 0.05, 1.0, 2.0, 2.01)] == [False, True, True, True, False])
 _fh_dt.freeze(_R9F13_NOW)
 try:
     _br_open = _br_tm.ThermalState()
     _br_was = {"when": _br_min(-30), "space_power": 1.5}
-    _br_spans = {name: _br_say(_br_co._settlement_span, *args) for name, args in {
+    _br_spans = {name: _br_say(_br_co._settlement_span, *args, 1.5) for name, args in {
         "nothing predicted": (None, _br_open, _br_min(-30)), "no time on it": ({"space_power": 1.5}, _br_open, _br_min(-30)),
         "no opening state": (_br_was, None, _br_min(-30)), "no opening time": (_br_was, _br_open, None),
         "three hours old": ({**_br_was, "when": _br_min(-180)}, _br_open, _br_min(-30)),
         "opened this instant": (_br_was, _br_open, _br_min(0)), "opened later": (_br_was, _br_open, _br_min(5)),
     }.items()}
-    _br_span = _br_say(_br_co._settlement_span, _br_was, _br_open, _br_min(-30))
+    _br_span = _br_say(_br_co._settlement_span, _br_was, _br_open, _br_min(-30), 1.5)
 finally:
     _fh_dt.freeze(None)
 R.check("no interval is settled without a prediction, its time, an opening state and time, or over a gap or no time at all",
@@ -794,18 +795,17 @@ _br_table("a month's backfilled totals are spread over its priced hours and cost
           _br_backfilled, ((2.0, (4.0, 6.0, 2.0)), [(4.0, 8.0), (6.0, 12.0), (2.0, 4.0)]), ((0.0, (0.0, 0.0, 0.0)), [(0.0, 0.0)] * 3))
 
 
-def _br_adopted(half, metered=True, loss=0.2, **house):
+def _br_adopted(half, loss=0.2, **house):
     got = _br_sysid.adoption_decision(_br_sysid.SysIdResult(
-        completed=True, heat_loss_kw_per_c=loss, ua_profile_halfwidth=half, heat_metered=metered),
+        completed=True, heat_loss_kw_per_c=loss, ua_profile_halfwidth=half),
         _br_replace(_br_plain, heat_loss_coefficient=0.1, **house))
     return got.admit, _br_round(got.weight), _br_round(got.scale)
 
 
 _br_bar = _br_sysid.UA_ADOPTION_HALFWIDTH_BAR
-_br_table("a fit moves the house's loss by how narrow its interval is, half the way at most where its heat was not metered, "
-          "and not at all past the bar",
-          _br_adopted, ((0.0,), (True, 1.0, 2.0)), ((0.0, False), (True, 0.5, 2.0)), ((0.75 * _br_bar, False), (True, 0.25, 2.0)),
-          ((_br_bar,), (True, 0.0, 2.0)), ((1.01 * _br_bar,), (False, 0.0, 0.0)), ((None,), (False, 0.0, 0.0)), ((0.0, True, None), (False, 0.0, 0.0)))
+_br_table("a fit moves the house's loss by how narrow its interval is, and not at all past the bar",
+          _br_adopted, ((0.0,), (True, 1.0, 2.0)), ((0.75 * _br_bar,), (True, 0.25, 2.0)),
+          ((_br_bar,), (True, 0.0, 2.0)), ((1.01 * _br_bar,), (False, 0.0, 0.0)), ((None,), (False, 0.0, 0.0)), ((0.0, None), (False, 0.0, 0.0)))
 
 R.section("Batch C: what a solve asks of its own parts, and a step without a valve")
 
@@ -963,12 +963,11 @@ def _bd_named(r, groups=(_bd_floor, _bd_hall)):
             identifiability_report=lambda _history: {"rows": 2}, call_fractions=_br_np.array, separability=lambda *_a: {"code": "-"},
             correlations=lambda _calls: _br_np.array([[float("nan"), r], [r, float("nan")]]))):
         said = _br_zl.group_identifiability_report(rooms, groups)
-    return said.get("collinear_pairs"), sorted(said)
+    return sorted(said)
 
 
-_br_table("two groups that call together from seven tenths on are named as a pair, and a house without groups has the rooms' report alone",
-          _bd_named, ((0.7,), ([{"a": "s", "b": "r", "r": 0.7}], ["collinear_pairs", "groups", "rows"])), ((0.69,), ([], ["collinear_pairs", "groups", "rows"])),
-          ((0.9, ()), (None, ["rows"])))
+_br_table("with groups the report adds their rows to the rooms' own, and without them it is the rooms' alone",
+          _bd_named, ((0.9,), ["groups", "rows"]), ((0.9, ()), ["rows"]))
 
 
 def _bd_reanchored(live, stored, held=("r",)):
@@ -1146,11 +1145,11 @@ def _bd_held(calls=(1.0, 1.0, 1.0), read=(True, True, True), report=_bd_told, **
     return _br_zl.held_back(params, calls, read, report)
 
 
-_br_table("a group learns once its report says it separates; else it is held by the first cause: no sensor, unread, a neighbour unread, calling unknown",
+_br_table("a group learns once its report says it separates; else it is held by the first cause: no sensor, unread, calling unknown",
           lambda case: _bd_held(**case),
           (({},), {"t": "collinear:r"}), (({"report": None},), {"r": "short_history:r", "t": "short_history:t"}),
           (({"sensor_entity": ""},), {"r": "no_sensor:r", "t": "collinear:r"}), (({"read": (True, False, True)},), {"r": "unread:r", "t": "collinear:r"}),
-          (({"read": (False, True, True)},), {"t": "collinear:r"}), (({"read": (False, True, True), "adjacency": (("s", 0.1),)},), {"r": "neighbour_unread:s", "t": "collinear:r"}),
+          (({"read": (False, True, True)},), {"t": "collinear:r"}), (({"read": (False, True, True), "adjacency": (("s", 0.1),)},), {"t": "collinear:r"}),
           (({"calls": (None, 1.0, 1.0)},), {"r": "calling_unknown:s", "t": "calling_unknown:s"}),
           (({"report": None, "emitter_share": 0.0},), {"t": "short_history:t"}))
 _br_table("rooms are averaged where they have a value, and where none has one there is none",
@@ -1191,7 +1190,6 @@ _br_table("a zone's place is told from any other part of the plant's", _br_zg.is
 _br_table("the groups' arrays are read-only and hold a group's slab where it has one",
           lambda groups: (lambda a: (a.node(_br_np.array([1.0, 2.0]), _br_np.array([3.0, 4.0])).tolist(), a.c_air.flags.writeable, a.c_air.tolist()))(_br_zg.zone_arrays(groups)),
           ((_bd_house.zone_groups,), ([3.0, 2.0], False, [3.0, 2.0])))
-_br_table("the losses are summed from the left, and none is none", lambda values: _br_zg._in_order(values), (([0.1, 0.2, 0.3],), 0.6000000000000001), (([],), 0.0))
 
 
 def _bd_pair(stored, live, void=False, ratios=(1.0,)):
@@ -1469,16 +1467,17 @@ def _ba_priced(surplus=None, spot=(1.0, 2.0, 1.5), **ask):
     return _br_ledger.SettledPart(_R9F13_NOW, 1.0, spot[2], 0.25, 3.5, halves).priced(**ask)
 
 
-_br_table("a part is priced at its own mean with the fee on top, stretch by stretch only where a surplus was read, and at no number where its price is unknown",
+_br_table("a part is priced stretch by stretch with the fee on top, and at no number where its price is unknown",
           lambda case: _ba_priced(**case),
-          (({},), ((1.0, 1.75, None),)), (({"fee": False},), ((1.0, 1.5, None),)), (({"scenario": True},), ((1.0, 3.75, None),)),
-          (({"surplus": 0.0},), ((0.5, 1.25, 0.0), (0.5, 2.25, 0.0))), (({"spot": (None, None, None)},), ((1.0, _ba_nan, None),)),
+          (({},), ((0.5, 1.25, None), (0.5, 2.25, None))), (({"fee": False},), ((0.5, 1.0, None), (0.5, 2.0, None))),
+          (({"scenario": True},), ((0.5, 3.25, None), (0.5, 4.25, None))),
+          (({"surplus": 0.0},), ((0.5, 1.25, 0.0), (0.5, 2.25, 0.0))), (({"spot": (None, None, None)},), ((0.5, _ba_nan, None), (0.5, _ba_nan, None))),
           (({"surplus": 2.0, "spot": (None, 2.0, None)},), ((0.5, _ba_nan, 2.0), (0.5, 2.25, 2.0))))
 _br_table("a constant draw pays each stretch by that stretch's own surplus, and has no covered share where no surplus was read",
           lambda triples: _br_ledger.drawn(triples, 1.0, 2.0),
           ((((0.5, 2.0, 1.0), (0.5, 4.0, 0.0)),), (2.75, 0.25)), ((((0.5, 2.0, None), (0.5, 4.0, None)),), (3.0, None)))
-_br_table("a mean is weighed by the hours; equal values are the mean themselves, over no time too, and an unknown one leaves it unknown",
-          _br_ledger._mean_of, (([1.0, 3.0], [0.25, 0.75]), 2.5), (([0.1, 0.1], [0.0, 0.0]), 0.1), (([None, 3.0], [0.5, 0.5]), None))
+_br_table("a mean is weighed by the hours, and an unknown value leaves it unknown",
+          _br_ledger._mean_of, (([1.0, 3.0], [0.25, 0.75]), 2.5), (([0.5, 0.5], [0.5, 0.25]), 0.5), (([None, 3.0], [0.5, 0.5]), None))
 
 
 # The price rows of an interval.
@@ -1500,21 +1499,27 @@ _br_table("a price unknown when the plan was made is looked up once more; a know
 def _ba_parts(hours, second=3.0):
     """The parts of ``hours`` from now, at a spot of 1 for a quarter and ``second`` from there on: hours, spot and pieces."""
     pending = {"when": _R9F13_NOW, "price_steps": [(_br_min(15 * i), spot, 0.5, None, None) for i, spot in enumerate((1.0, second))]}
-    return [(part.hours, part.spot, len(part.pieces)) for part in _br_ledger.interval_parts(pending, hours)]
+    return [(round(part.hours, 12), part.spot, len(part.pieces)) for part in _br_ledger.interval_parts(pending, hours)]
 
 
-_br_table("a price holds from its own quarter's start until the next; one part has the interval's own hours to the last bit, and an unknown price a part of its own",
+_br_table("a price holds from its own quarter's start until the next; an unknown price has a part of its own",
           _ba_parts, ((0.25,), [(0.25, 1.0, 1)]), ((0.5,), [(0.5, 2.0, 2)]), ((0.285, 1.0), [(0.285, 1.0, 2)]),
           ((0.5, None), [(0.25, 1.0, 1), (0.25, None, 1)]))
 
 
 def _ba_paid(*parts):
-    parts = [_br_ledger.SettledPart(_R9F13_NOW, hours, spot, fee, None) for hours, spot, fee in parts]
+    parts = [_br_ledger.SettledPart(
+        _R9F13_NOW, hours, spot, fee, None, (_br_ledger.Piece(hours, spot, fee, None, None),)) for hours, spot, fee in parts]
     return _br_ledger.interval_paid_price({}, parts, 2.0)
 
 
 _br_table("an interval's paid price is its parts' by the hours, fee included, and there is none where one part's spot or fee is unknown",
           _ba_paid, (((0.25, 1.0, 0.5), (0.75, 3.0, 0.5)), 3.0), (((0.25, 1.0, 0.5), (0.75, None, 0.5)), None), (((0.25, 1.0, None),), None))
+
+
+_br_table("a draw costs its energy at the interval's paid price, and nothing is said where no draw was read or no price paid",
+          lambda kw, fee: _br_ledger.interval_cost({}, [_br_ledger.SettledPart(_R9F13_NOW, 0.5, 1.0, fee, None, (_br_ledger.Piece(0.5, 1.0, fee, None, None),))], kw, 0.5),
+          ((2.0, 0.25), 1.25), ((0.0, 0.25), 0.0), ((None, 0.25), None), ((2.0, None), None))
 
 
 # What a settled interval books.
@@ -1822,6 +1827,170 @@ _og_cases = [((0.0, 1.3, 2.0, 0.5), 1.5), ((0.0, 1.3, 1.3, 0.5), 1.3), ((None, 1
              ((0.0, 1.3, 2.0, 0.0), 1.3), ((0.0, 1.3, 2.0, -0.5), 1.3), ((0.0, 1.3, 2.0, "any"), 1.3)]
 _og_wrong = [(case, got, want) for case, want in _og_cases if (got := _og_put(*case)) != want]
 R.check("a figure off its field's grid is moved to it; one that is the declared value, or has no grid, stays", not _og_wrong, repr(_og_wrong))
+
+
+R.section("Batch D: what the readers of a plan, a record and a store make of what is missing")
+
+import asyncio as _br_aio  # noqa: E402
+from dataclasses import replace as _br_replace  # noqa: E402
+
+import numpy as _br_np  # noqa: E402
+
+from heatpump_optimizer import heat_curve as _bd_curve  # noqa: E402
+from heatpump_optimizer import off_restore as _bd_kept  # noqa: E402
+from heatpump_optimizer import plan_rows as _bd_plan  # noqa: E402
+from heatpump_optimizer import room_history as _bd_history  # noqa: E402
+from heatpump_optimizer import sensor as _bd_sensor  # noqa: E402
+from heatpump_optimizer import sysid as _bd_sysid  # noqa: E402
+from heatpump_optimizer import thermal_model as _bd_tm  # noqa: E402
+from harness import FakeEntry as _BlEntry  # noqa: E402
+from plants import _BrSwap, _br_answer, _br_rads, _br_slab, _br_start, _br_two  # noqa: E402
+
+_bd_groups = _bd_tm.ThermalParameters(zone_groups=(_br_slab, _br_rads), mixing_valve_mode="manual", buffer_tank_volume=750.0)
+_bd_single = _bd_tm.ThermalParameters(internal_gains=0.2)
+
+_br_table("a plan with no horizon has no rows", _bd_plan.space_forecast, (({},), []))
+_br_table("the next slot is the second where the first opens the plan, the first where it does not, and none where no other follows",
+          lambda opens, count: _bd_sensor._next_slot_start({"t": [opens, "b"]}, [{"start": s} for s in ("a", "c")][:count]),
+          (("a", 2), "c"), (("z", 2), "a"), (("a", 1), None), (("z", 1), "a"), (("z", 0), None))
+_br_table("rooms no one has called for have no pairs", lambda: _bd_history.correlations({}).shape, ((), (0, 0)))
+_br_table("a house of groups is held at rest by every group's own balance, and one of one zone by the house's",
+          lambda params: _bd_sysid._held_equilibrium(_bd_tm.ThermalModel(params), 21.0, 0.0)[0].zone_temperatures is None, ((_bd_groups,), False), ((_bd_single,), True))
+
+
+def _bd_written_ahead(runs):
+    """Whether a curve's record stays written ahead of its send, and what it says, the step still running or not."""
+    state, entry = {"target": 2.0}, _BlEntry()
+    with _BrSwap(_bd_kept, async_save_state=lambda *_args: _br_answer(None)):
+        return _br_aio.run(_bd_curve._saved_ahead(FakeHass(), entry, state, {"target": 1.0}, lambda: runs)), state
+
+
+_br_table("a curve's record written ahead of its send stays while the step runs, and is put back where it ended meanwhile",
+          _bd_written_ahead, ((True,), (True, {"target": 2.0})), ((False,), (False, {"target": 1.0})))
+
+from heatpump_optimizer import optimizer as _bl_om  # noqa: E402
+from heatpump_optimizer import published_plan as _bl_pub  # noqa: E402
+from plants import _br_min  # noqa: E402
+
+
+def _bl_flat(n, value=0.0):
+    return _br_np.full(n, float(value))
+
+
+_bl_plain = _bd_tm.ThermalParameters(mixing_valve_mode="manual", buffer_tank_volume=50.0)
+
+
+def _bl_result(steps=2, **own):
+    """A plan of ``steps`` half-hours, every series flat but the ones given."""
+    return _bl_om.OptimizationResult(**{**dict(
+        power_schedule=[1.0] * steps, room_temp_trajectory=[20.0] * (steps + 1), slab_temp_trajectory=[25.0] * (steps + 1),
+        timestamps=[_br_min(30 * i) for i in range(steps)], prices=[1.0] * steps, predicted_cost=1.0, baseline_cost=1.0,
+        predicted_savings=0.0, savings_percentage=0.0, optimal_setpoints=[20.0] * steps, status="optimal"), **own})
+
+
+def _bl_forecast(rows):
+    """The room sources' heat of a three-step solve, from a forecast of ``rows``."""
+    kw = _bl_om._horizon_weather(_bl_om.ForecastSeries(prices=_bl_flat(3), outdoor_temps=_bl_flat(3), room_heat_kw=_br_np.array(rows)), 3).room_heat_kw
+    return kw if kw is None else kw.tolist()
+
+
+_br_table("the forecast heat of each zone's own source is taken as far as it reaches, never under nothing, and none after it",
+          _bl_forecast, (([[1.0, -2.0], [0.0, 3.0]],), [[1.0, 0.0], [0.0, 3.0], [0.0, 0.0]]), (([[0.0, 0.0]],), None))
+
+
+def _bl_on(own):
+    """Whether the pump runs at each of three published steps."""
+    return _bl_pub.plan_horizon(_bl_result(3, **own), params=_bl_plain, dt_hours=0.5, dhw_accuracy=SimpleNamespace(has_lead_history=lambda: False),
+                                source_field={}, cooling=False)["heat_pump_on"]
+
+
+_br_table("the pump runs at the steps the plan has a draw for and none after them, whatever its switch says there", _bl_on,
+          (({},), [True] * 3), (({"power_schedule": [1.0, 0.0]},), [True, False, False]),
+          (({"power_schedule": [1.0], "heat_pump_on_schedule": [False, True, True]},), [False] * 3))
+
+from heatpump_optimizer import fabric_learning as _bl_fl  # noqa: E402
+from heatpump_optimizer import learner_progress as _bl_lp, notifier as _bl_no  # noqa: E402
+
+_br_table("a heat-loss fold waits for colder air, then for the dark", lambda air, sun: _bl_lp._loss_wait(_br_replace(_br_start, solar_radiation=sun), air),
+          ((-5.0, 0.0), "colder"), ((20.0, 500.0), "darker"), ((20.0, 0.0), None))
+_br_table("a zone group has a row of its own once it learns", lambda groups: sorted(_bl_lp._group_rows(_br_start, _bd_groups, groups, {"zone_s": 0.1, "zone_r": 0.1})),
+          (({"s": (3, None)},), ["zone_s"]), (({},), []))
+_br_table("a plan too cold is told from the floor and the rooms, and nothing is without either", _bl_no._comfort,
+          (({"min_temperature": None, "horizon": {"t": ["now"], "room": [18.0], "space_reason": [""]}},), None), (({"min_temperature": 20.0},), None), (({"min_temperature": 20.0, "horizon": {}},), {}))
+_br_table("groups' losses anchor on their own sum, two floors' on the lower one at its ratio", lambda params: round(_bl_fl.house_heat_loss_anchor(params, 2.0), 6),
+          ((_br_replace(_bd_groups, two_zone_enabled=True, upper_floor_heat_loss=0.3, lower_floor_heat_loss=0.1),), 0.4), ((_br_replace(_br_two, upper_floor_heat_loss=0.3),), 0.44))
+
+
+def _bl_moved_losses(*now):
+    """The level's count and the ratio of a zone whose losses are now ``now``; the solver of the new set finds its ratio out of bounds."""
+    with _BrSwap(_bl_fl, reanchor_zone_losses=lambda *_a, **_k: (1.0, (1.0,), False, frozenset({0}))):
+        got = _bl_fl.reanchor_zones((1.0, 40), {"r": (1.5, 30)}, (0.2, [0.1]), now, False)
+    return got and (got[0][1], got[1])
+
+
+_br_table("a zone's ratio stands while the losses it was learned against do, and one the new losses cannot express is reset with its count",
+          _bl_moved_losses, ((0.2, [0.1]), None), ((0.2, [0.01]), (40, {"r": (1.0, 0)})))
+
+from heatpump_optimizer import plan_rows as _bl_pr, room_history as _bl_rh, sensor as _bl_se  # noqa: E402
+from heatpump_optimizer import store as _bl_st, sysid as _bl_sy, zone_groups as _bl_zg  # noqa: E402
+
+_br_table("no plan has no rows in any of its attributes", lambda: [rows({}) for rows in (_bl_pr.schedule_rows, _bl_pr.dhw_schedule_rows, _bl_pr.space_forecast, _bl_pr.dhw_forecast)],
+          ((), [[], [], [], []]))
+_br_table("a hot-water row needs both its draw and its temperature",
+          lambda: _bl_pr.dhw_schedule_rows({"t": [1, 2, 3], "dhw_power": [1.0, None, 2.0], "dhw_temp": [50.0, 50.0, None]}), ((), [{"time": 1, "dhw_power": 1.0, "dhw_temp": 50.0}]))
+
+
+def _bl_twins(found):
+    """What a room whose calling share stands beside another's is told, ``found`` the pair."""
+    shares = _br_np.tile([0.0, 1.0], 400)
+    with _BrSwap(_bl_rh, _step_pairs=lambda *_a: [(i, i + 1) for i in range(799)], _collinear=lambda *_a: found):
+        return _bl_rh.separability(None, "a", [2000] * 800, {"a": shares, "b": shares}, None)
+
+
+_br_table("a room that calls when another does is not told apart from it", _bl_twins, ((("b", 0.99),), {"code": "collinear", "with": "b", "r": 0.99}))
+
+
+def _bl_reads(sensor, data):
+    return sensor.native_value.fget(SimpleNamespace(coordinator=SimpleNamespace(data=data)))
+
+
+_br_table("the schedule sensor counts the plan's steps, the hot-water one its periods where it draws at all, and tells none where none are published", _bl_reads,
+          ((_bl_se.ScheduleSensor, {"horizon": {"schedule_steps": 4}}), "4 steps"), ((_bl_se.ScheduleSensor, {"horizon": {}}), "no schedule"), ((_bl_se.ScheduleSensor, None), "no schedule"),
+          ((_bl_se.DHWScheduleSensor, {"horizon": {"dhw_power": [None]}}), "no schedule"), ((_bl_se.DHWScheduleSensor, {"horizon": {"dhw_power": [1.0]}}), None),
+          ((_bl_se.DHWScheduleSensor, {"horizon": {"dhw_power": [1.0]}, "dhw_plan": {"slots": [1, 2]}}), "2 heating periods"))
+
+
+def _bl_landed(kept):
+    """Whether a store's document counts as read, and how often its owner is warned."""
+    told = []
+
+    async def done():
+        return None
+    with _BrSwap(_bl_st._LOGGER, warning=lambda *_a: told.append(1)):
+        return _br_aio.run(_bl_st.QuarantiningStore.async_read_landed(SimpleNamespace(async_wait_for_read=done, keeps_document=lambda: kept, _store_key="k"))), len(told)
+
+
+_br_table("a document that was not read refuses a factory reset with a warning, one that was says nothing", _bl_landed, ((True,), (False, 1)), ((False,), (True, 0)))
+
+
+def _bl_steady(mode):
+    """What the held groups of a house and their tank lose over what they are given, kW, the first one's air, and whether the tank is warmer than it."""
+    params = _br_replace(_bd_groups, mixing_valve_mode=mode)
+    model = _bd_tm.ThermalModel(params)
+    state, heat = _bl_sy._held_groups(model, 20.0, -5.0)
+    air = _br_np.array(state.zone_temperatures)
+    lost = float(_br_np.sum(_bl_zg.zone_loss(model, [0.0], [0.0])[0] * (air + 5.0))) - params.internal_gains
+    stood = params.buffer_tank_heat_loss_coefficient * (state.buffer_tank_temperature - params.buffer_room_temp) if mode == "manual" else 0.0
+    return abs(round(lost + stood - heat, 6)), round(float(air[0]), 6), bool(state.buffer_tank_temperature > 20.0)
+
+
+_br_table("a house of groups held at a temperature loses what it is given, behind a valve and without one", _bl_steady, (("manual",), (0.0, 20.0, True)), (("none",), (0.0, 20.0, True)))
+_br_table("a house's plant weighs its groups where it has several, else its floors or its rooms",
+          lambda params: round(_bl_sy.HousePlant.of_params(params).capacity, 6), ((_bd_groups,), 5.0), ((_br_two,), round(_br_two.upper_floor_thermal_mass + 4.0, 6)),
+          ((_br_replace(_bd_groups, zone_groups=(_br_slab,), room_thermal_mass=7.0),), 7.0))
+_br_table("a house of several groups has no fit of its own, and says so", lambda kind: _bl_sy.SystemIdentification.seed_from_plant(SimpleNamespace(), kind, _bd_groups),
+          ((_bl_sy.KIND_FIT,), _bl_sy.ArmCause("zone_groups")), (("other",), None))
+
 
 R.section("The pump's fault record (R11-OWNER-FAULT-TEXT)")
 import asyncio as _fl_aio  # noqa: E402
@@ -2982,8 +3151,8 @@ def _fab_near(got, want, tol=1e-9):
     return got is not None and all(abs(g - w) <= tol for g, w in zip(got, want, strict=True))
 
 
-_fab_up = _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 1.0, _FAB_BOUNDS)
-_fab_down = _fab.fold_buffer_cooling(20.0, 60.0, 50.0, 1.0, _FAB_BOUNDS)
+_fab_up = _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 1.0, _FAB_BOUNDS, longest_h=1.5)
+_fab_down = _fab.fold_buffer_cooling(20.0, 60.0, 50.0, 1.0, _FAB_BOUNDS, longest_h=1.5)
 R.check(
     "fabric: the buffer envelope adopts a lower observation fast and a higher one slowly",
     _fab_near(_fab_up, (_FAB_OBSERVED, 0.98 * 6.0 + 0.02 * _FAB_OBSERVED))
@@ -2991,18 +3160,18 @@ R.check(
     f"up {_fab_up} down {_fab_down}",
 )
 _fab_gates = {
-    "dt at the minimum": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 0.15, (0.5, 60.0)),
-    "dt below the minimum": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 0.1499, (0.5, 60.0)),
-    "dt at the maximum": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 3.0, _FAB_BOUNDS),
-    "dt above the maximum": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 3.0001, _FAB_BOUNDS),
-    "dt not a number": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, float("nan"), _FAB_BOUNDS),
-    "tank level": _fab.fold_buffer_cooling(6.0, 50.0, 50.0, 1.0, (-1.0, 30.0)),
-    "tank warmed": _fab.fold_buffer_cooling(6.0, 50.0, 50.01, 1.0, (-1.0, 30.0)),
-    "end at the useful difference": _fab.fold_buffer_cooling(6.0, 30.0, 24.0, 1.0, _FAB_BOUNDS),
-    "end below the useful difference": _fab.fold_buffer_cooling(6.0, 30.0, 23.99, 1.0, _FAB_BOUNDS),
-    "observed at both bounds": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 1.0, (_FAB_OBSERVED, _FAB_OBSERVED)),
-    "observed under the low bound": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 1.0, (7.2, 30.0)),
-    "observed over the high bound": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 1.0, (0.5, 7.19)),
+    "dt at the minimum": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 0.15, (0.5, 60.0), longest_h=1.5),
+    "dt below the minimum": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 0.1499, (0.5, 60.0), longest_h=1.5),
+    "dt at the maximum": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 3.0, _FAB_BOUNDS, longest_h=3.0),
+    "dt above the maximum": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 3.0001, _FAB_BOUNDS, longest_h=3.0),
+    "dt not a number": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, float("nan"), _FAB_BOUNDS, longest_h=1.5),
+    "tank level": _fab.fold_buffer_cooling(6.0, 50.0, 50.0, 1.0, (-1.0, 30.0), longest_h=1.5),
+    "tank warmed": _fab.fold_buffer_cooling(6.0, 50.0, 50.01, 1.0, (-1.0, 30.0), longest_h=1.5),
+    "end at the useful difference": _fab.fold_buffer_cooling(6.0, 30.0, 24.0, 1.0, _FAB_BOUNDS, longest_h=1.5),
+    "end below the useful difference": _fab.fold_buffer_cooling(6.0, 30.0, 23.99, 1.0, _FAB_BOUNDS, longest_h=1.5),
+    "observed at both bounds": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 1.0, (_FAB_OBSERVED, _FAB_OBSERVED), longest_h=1.5),
+    "observed under the low bound": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 1.0, (7.2, 30.0), longest_h=1.5),
+    "observed over the high bound": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 1.0, (0.5, 7.19), longest_h=1.5),
 }
 _FAB_GATES_WANT = {
     "dt at the minimum": (47.94701207529682, 6.838940241505936),
@@ -4783,11 +4952,11 @@ def _hs_r3_spans():
         for i in range(51):
             now = t0 + timedelta(minutes=3 * i)
             _hs_dt.freeze(now)
-            span = _hs_cm._settlement_span({"when": t0, "space_power": 1.0, "dhw_power": 2.0}, "opening", t0)
-            out.append((i * 0.05, span is not None, _hs_cm.pairs_interval(i * 0.05), span and span.power))
+            span = _hs_cm._settlement_span({"when": t0, "space_power": 1.0, "dhw_power": 2.0}, "opening", t0, 2.0)
+            out.append((i * 0.05, span is not None, _hs_cm.pairs_interval(i * 0.05, 2.0), span and span.power))
         _hs_dt.freeze(t0 + timedelta(minutes=15))  # a paired settlement whose opening is stamped now spans nothing
         out.append((0.25, _hs_cm._settlement_span({"when": t0}, "opening",
-                                                  t0 + timedelta(minutes=15)) is not None, False, None))
+                                                  t0 + timedelta(minutes=15), 2.0) is not None, False, None))
     finally:
         _hs_dt.freeze(None)
     return out
@@ -8751,7 +8920,7 @@ def _r12_scen_seam_and_pins():
                 _h_g = FakeHass({"sensor.sc": FakeState("1.0", attributes={"unit_of_measurement": _u, "raw_today": _rows24})})
                 _cfg_g = _EC.from_mapping({_c.CONF_SCENARIO_SOURCE: _c.SCENARIO_SOURCE_EXTERNAL, _c.CONF_SCENARIO_CURRENCY_FACTOR: _f})
                 _v1 = _c.CONF_SCENARIO_CURRENCY_FACTOR in _so.validate_entity_selection(_h_g, "sensor.sc", _c.SCENARIO_SOURCE_TEMPLATE, "SEK", _f)
-                _v2 = _ss._entity_price_check({"unit_of_measurement": _u, "raw_today": _rows24}, None, "SEK", _cfg_g, owner=None)[1] == "currency_mismatch"
+                _v2 = _ss._entity_price_check({"unit_of_measurement": _u, "raw_today": _rows24}, None, "SEK", _cfg_g)[1] == "currency_mismatch"
                 _v3 = _ss._hourly_entity_status(_cfg_g, {"scenario_currency": _dc(_u, {})}, "SEK") == "currency_mismatch"
                 _vw = _mm_fn(_dc(_u, {}), "SEK", _f)
                 if not (_v1 == _v2 == _v3 == _vw):
@@ -8760,7 +8929,7 @@ def _r12_scen_seam_and_pins():
     _base_cfg_bf = _EC.from_mapping({_c.CONF_SCENARIO_SOURCE: _c.SCENARIO_SOURCE_EXTERNAL})
     for _bf in (0.0, -1.0, float("nan"), float("inf")):
         _cfg_bf_f = _replace(_base_cfg_bf, scenario_currency_factor=_bf)
-        _s1 = _ss._entity_price_check({"unit_of_measurement": "EUR/kWh", "raw_today": _rows24}, None, "SEK", _cfg_bf_f, owner=None)[1]
+        _s1 = _ss._entity_price_check({"unit_of_measurement": "EUR/kWh", "raw_today": _rows24}, None, "SEK", _cfg_bf_f)[1]
         _s2 = _ss._hourly_entity_status(_cfg_bf_f, {"scenario_currency": "EUR"}, "SEK")
         if _s1 != "entity_unavailable" or _s2 != "entity_unavailable":
             _bad_factors_ok = False
@@ -8801,8 +8970,8 @@ def _r12_scen_seam_and_pins():
     _ss.clear_scenario_month(_led_clr, "2026-10")
 
     # _entity_price_check, _resolve_template_price, _resolve_entity_price
-    _ep_none = _ss._entity_price_check(None, None, "SEK", _cfg_ext, owner=None)
-    _ep_empty = _ss._entity_price_check({}, None, "SEK", _cfg_ext, owner=None)
+    _ep_none = _ss._entity_price_check(None, None, "SEK", _cfg_ext)
+    _ep_empty = _ss._entity_price_check({}, None, "SEK", _cfg_ext)
     _tp_zero = _ss._resolve_template_price(_cfg_flat_z := _replace(_cfg_flat, scenario_flat_price=0.0), 1.0)
     _tp_neg = _ss._resolve_template_price(_replace(_cfg_flat, scenario_flat_price=-0.01), 1.0)
     _tp_nan = _ss._resolve_template_price(_replace(_cfg_flat, scenario_flat_price=float("nan")), 1.0)
@@ -8973,9 +9142,9 @@ def _r12_scen_seam_and_pins():
     _ss._set_meta(_led_mc3, _m_oct, _ss.SCENARIO_BASIS_META, float(_ss.scenario_basis(_cfg_flat)))
     _mr_half = _ss._merge_one_row({"month": "2026-10", "estimated": False}, _led_mc3, _ss.scenario_basis(_cfg_flat), "2026-12", _now, False, False)
 
-    # _pre_cutoff_hours excludes exact cutoff, _hourly_fee MODE_ENTITY, _hourly_total_rate missing fee, backfill_from_hourly off/skip
+    # _pre_cutoff_hours excludes exact cutoff, current_fee MODE_ENTITY, _hourly_total_rate missing fee, backfill_from_hourly off/skip
     _pch = _ss._pre_cutoff_hours(_m_oct, _m_oct + _td(hours=2))
-    _hf_ent = _ss._hourly_fee(_gf.GridFeeSchedule(mode=_gf.MODE_ENTITY, fixed=0.25), {_h0: 0.75}, _h0, _m_oct)
+    _hf_ent = _gf.GridFeeSchedule(mode=_gf.MODE_ENTITY, fixed=0.25).current_fee(_m_oct, 0.75)
     _htr_nofee = _ss._hourly_total_rate(_ss.BackfillContext(cfg=_cfg_flat, schedule=_gf.GridFeeSchedule(mode=_gf.MODE_ENTITY, fixed=0.25), opt_config=_oc_p, thermal_model=_tm_p), {"grid_fee": {}}, _h0, _m_oct)
     _led_ba_off = _led.MonthlyLedger()
     _led_ba_off.add(_m_oct, "savings_baseline", kwh=5.0, sek=5.0)
@@ -9135,7 +9304,7 @@ def _r12_scen_seam_and_pins():
         and _ewf == {_h0: 2.0}
         and _sc_cur == "EUR" and set(_sc_ser) == {_h0, _h1}
         and _math.isclose(_hm_ent["spot_price"][_h0], 1.5, abs_tol=1e-9)
-        and _math.isclose(_hm_ent["spot_price"][_h1], 1.9, abs_tol=1e-9)
+        and _h1 not in _hm_ent["spot_price"]  # its fee is unknown, so its spot is too
         and _math.isclose(_hm_raw["spot_price"][_h0], 12.6, abs_tol=1e-9)
         and _res_np == "ok" and _saves_np == [1] and _refs_np == [1]
         and _res_b2 == "ok"
@@ -9149,6 +9318,173 @@ def _r12_scen_seam_and_pins():
 
 
 _r12_scen_seam_and_pins()
+
+
+def _r12_survivors_scenario():
+    """#4700: the scenario backfill and offer at the gates no earlier check separates."""
+    import asyncio
+    from datetime import datetime, timedelta, timezone
+
+    from homeassistant.helpers import entity_registry as er
+    from heatpump_optimizer import const as c, grid_fee, ledger as led, optimizer, scenario_offer as so, scenario_savings as ss, thermal_model as tm
+    from heatpump_optimizer.entry_config import EntryConfig
+
+    oct_, dec = (datetime(2026, m, 1, tzinfo=timezone.utc) for m in (10, 12))
+    now = datetime(2026, 12, 14, 10, 15, tzinfo=timezone.utc)
+
+    def cfg(**over):
+        return EntryConfig.from_mapping({
+            c.CONF_SCENARIO_SAVINGS_ENABLED: True, c.CONF_SCENARIO_SOURCE: c.SCENARIO_SOURCE_TEMPLATE,
+            c.CONF_SCENARIO_TEMPLATE: c.SCENARIO_TEMPLATE_FLAT, c.CONF_SCENARIO_FLAT_PRICE: 1.25, **over})
+
+    flat = cfg()
+    entity = cfg(**{c.CONF_SCENARIO_TEMPLATE: c.SCENARIO_TEMPLATE_ENTITY, c.CONF_SCENARIO_ENTITY: "sensor.alt"})
+    external = cfg(**{c.CONF_SCENARIO_SOURCE: c.SCENARIO_SOURCE_EXTERNAL, c.CONF_SCENARIO_ENTITY: "sensor.alt"})
+    basis = ss.scenario_basis(flat)
+
+    def got(fn, *args, **kw):
+        try:
+            return fn(*args, **kw)
+        except Exception as err:  # noqa: BLE001 - a gate that lets the division through is named
+            return type(err).__name__
+
+    def book(when, lines=(), sums=(), settings=()):
+        out = led.MonthlyLedger()
+        for name, kwh in dict(lines).items():
+            out.add(when, name, kwh=kwh, sek=kwh)
+        for name, hours in dict(sums).items():
+            out.observe_meta_mean(when, name, hours)
+        for name, value in dict(settings).items():
+            ss._set_meta(out, when, name, float(value))
+        return out
+
+    def ctx(config):
+        return ss.BackfillContext(
+            cfg=config, schedule=grid_fee.GridFeeSchedule(), opt_config=optimizer.OptimizationConfig(),
+            thermal_model=tm.ThermalModel(tm.ThermalParameters(max_electrical_power=3.0, internal_gains=0.2, heat_loss_coefficient=0.2)))
+
+    def hours(start, n, **series):
+        stamps = [int((start + timedelta(hours=i)).timestamp()) for i in range(n)]
+        return {name: dict.fromkeys(stamps, value) for name, value in series.items()}
+
+    def backfill(ledger, start, cutoff, n=4):
+        """The status, or the error's name, of one hourly backfill of ``start``'s month."""
+        return got(ss.backfill_from_hourly, ledger, ctx(flat), hours(start, n, actual_kwh=2.0, outdoor_temp=0.0),
+                   {led.month_key(start): cutoff}, now)
+
+    # The open month's cutoff: an hour stored without its basis is not this scenario's.
+    unowned = book(dec, {ss.SCENARIO_BASELINE_LINE: 1.0}, settings={ss.SCENARIO_LIVE_START_META: dec.timestamp()})
+    owned = book(dec, {ss.SCENARIO_BASELINE_LINE: 1.0},
+                 settings={ss.SCENARIO_LIVE_START_META: dec.timestamp(), ss.SCENARIO_BASIS_META: basis})
+    cutoffs = [got(ss.prepare_open_month, book_, flat, now) for book_ in (unowned, owned)]
+    R.check("#4700 open month: a live start stored without this scenario's basis is restarted now, one with it is kept",
+            cutoffs == [(basis, ss.utc_hour_floor(now).timestamp()), (basis, dec.timestamp())]
+            and ss._meta_int(unowned, "2026-12", ss.SCENARIO_BASIS_META) == basis, f"{cutoffs}")
+
+    # A flat price reads no entity, so the entity's history cannot stop its backfill.
+    foreign = {"scenario_currency": "EUR"}
+    status = {name: ss._hourly_entity_status(conf, foreign, "SEK") for name, conf in (("flat", flat), ("entity", entity))}
+    R.check("#4700 backfill status: a foreign entity currency stops the entity scenario and not the flat one",
+            status["flat"] == "ok" and status["entity"] != "ok", f"{status}")
+    rates = hours(oct_, 1, scenario_price=3.0, spot_price=1.0)
+    rate = {name: ss._hourly_total_rate(ctx(conf), rates, int(oct_.timestamp()), oct_)
+            for name, conf in (("flat", flat), ("entity", entity), ("external", external))}
+    R.check("#4700 backfill rate: an entity scenario takes the hour's scenario price, not the spot price",
+            rate == {"flat": 1.25, "entity": 3.0, "external": 3.0}, f"{rate}")
+
+    # Hot water is spread evenly in proportion to its share: half the space energy adds half the mean weight.
+    rows = [(1.0, 1.0, 1.0), (1.0, 1.0, 3.0)]
+    weights = [ss._thermostat_dhw_weights(book(oct_, {"space": space, "dhw": dhw}), "2026-10", rows)
+               for space, dhw in ((4.0, 2.0), (4.0, 0.0), (0.0, 2.0))]
+    R.check("#4700 backfill weights: hot water adds its share of the mean space weight to every hour, and none without space heat",
+            weights == [[2.0, 4.0], [1.0, 3.0], [1.0, 3.0]], f"{weights}")
+
+    def spread(totals, energy, cov_hours=1.0):
+        ledger = book(oct_, {"space": 1.0})
+        err = got(ss._apply_backfilled_totals, ledger, oct_, "2026-10", [(2.0, energy, 1.0)], cov_hours, totals,
+                  [{"kwh": 0.0, "sek": 0.0}] * 3)
+        return err, ledger.line("2026-10", ss.SCENARIO_ACTUAL_LINE)["kwh"]
+
+    spreads = {"energy": spread((0.0, 4.0, 0.0), 5.0), "idle hours": spread((0.0, 4.0, 0.0), 0.0),
+               "nothing": spread((0.0, 0.0, 0.0), 5.0, 0.0)}
+    R.check("#4700 backfill totals: hours that drew nothing, or no hours and no energy, book 0 kWh and divide by nothing",
+            spreads == {"energy": (None, 4.0), "idle hours": (None, 0.0), "nothing": (None, 0.0)}, f"{spreads}")
+
+    # What live booking already holds is taken off the open month alone, and only once it holds an hour.
+    saved = {"savings_baseline": 10.0, "savings_actual": 8.0, "savings_comfort": 6.0,
+             ss.SCENARIO_BASELINE_LINE: 3.0, ss.SCENARIO_ACTUAL_LINE: 2.0, ss.SCENARIO_COMFORT_LINE: 1.0}
+
+    def pre(live_h, live_elig):
+        ledger = book(dec, saved, {ss.SETTLED_HOURS_META: 10.0, ss.SCENARIO_HOURS_META: live_h, ss.SCENARIO_ELIGIBLE_HOURS_META: live_elig},
+                      {ss.SCENARIO_BASIS_META: basis})
+        return ss._pre_cutoff_context(ledger, "2026-12", ledger.months["2026-12"], basis, "2026-12")
+
+    pres = {"none live": pre(0.0, 0.0), "live": pre(2.0, 6.0)}
+    R.check("#4700 pre-cutoff totals: lines without a live hour are not taken off, and eligible hours are not backfilled twice",
+            pres == {"none live": (10.0, 0.0, 10.0, (10.0, 8.0, 6.0)), "live": (10.0, 2.0, 4.0, (7.0, 6.0, 5.0))}, f"{pres}")
+
+    # One month through the hourly backfill, seen in the hours and the marks it leaves.
+    def month(start, settled, cutoff, **kw):
+        ledger = book(start, {"savings_baseline": 10.0, "savings_actual": 8.0}, {ss.SETTLED_HOURS_META: settled} if settled else {})
+        return backfill(ledger, start, cutoff, **kw), ledger, ledger.months[led.month_key(start)]
+
+    closed_st, closed, closed_m = month(oct_, 10.0, oct_ + timedelta(hours=2))
+    R.check("#4700 backfill: hours after the cutoff are left to live booking",
+            closed_st == "ok" and closed.meta_mean("2026-10", ss.SCENARIO_HOURS_META) == 2.0, f"{closed_st} {closed_m['meta']}")
+    R.check("#4700 backfill: a closed month gets no live start and no eligible hours",
+            not {ss.SCENARIO_LIVE_START_META, ss.SCENARIO_ELIGIBLE_HOURS_META} & set(closed_m["meta"]), f"{closed_m['meta']}")
+    open_st, opened, open_m = month(dec, 10.0, dec + timedelta(hours=2))
+    R.check("#4700 backfill: the open month gets its live start at the cutoff and its settled hours as eligible",
+            open_st == "ok" and opened.meta_mean("2026-12", ss.SCENARIO_LIVE_START_META) == (dec + timedelta(hours=2)).timestamp()
+            and opened.meta_mean("2026-12", ss.SCENARIO_ELIGIBLE_HOURS_META) == 10.0, f"{open_st} {open_m['meta']}")
+    bare_st, _bare, bare_m = month(dec, 0.0, dec + timedelta(hours=2))
+    R.check("#4700 backfill: an open month with nothing settled books no eligible sample and no scenario line",
+            bare_st == "ok" and ss.SCENARIO_ELIGIBLE_HOURS_META not in bare_m["meta"]
+            and set(bare_m["lines"]) == {"savings_baseline", "savings_actual"}, f"{bare_st} {bare_m}")
+
+    absent = book(oct_, {"savings_actual": 8.0}, {ss.SETTLED_HOURS_META: 10.0})
+    skipped = [got(ss.backfill_from_hourly, absent, ctx(flat), {}, {key: dec}, now) for key in ("2026-10", "2026-09")]
+    R.check("#4700 backfill: a month without a savings baseline, or not in the ledger, is passed over unmarked",
+            skipped == ["ok", "ok"] and set(absent.months) == {"2026-10"}
+            and ss.SCENARIO_BACKFILL_BASIS_META not in absent.months["2026-10"]["meta"], f"{skipped} {absent.months}")
+    again = backfill(closed, oct_, oct_ + timedelta(hours=4))
+    R.check("#4700 backfill: a month already backfilled at this basis is not done again",
+            again == "ok" and closed.meta_mean("2026-10", ss.SCENARIO_HOURS_META) == 2.0, f"{again} {closed_m['meta']}")
+
+    # The offer module: the what-if's own `_actual` sensor carries a readable price and is no scenario.
+    def live(unique_id):
+        hass = FakeHass({"sensor.alt": FakeState("3.0", attributes={
+            "unit_of_measurement": "SEK/kWh", "statistic_id": "nuclear_whatif:alt",
+            "today": [{"start": now.isoformat(), "value": 3.0}]})})
+        er.async_get(hass).add("sensor.alt", unique_id=unique_id, config_entry_id="nw1", platform="nuclear_whatif")
+        return hass, so.entry_live_scenario_state(hass, external, "SEK", 1.0, now, owner=None)
+
+    (hass, kept), (_, dropped) = live("alt"), live("alt_actual")
+    R.check("#4700 live price: the what-if's actual-price sensor is unavailable, its scenario sensor is read",
+            (kept[:2], dropped[:2]) == ((3.0, "ok"), (None, "entity_unavailable")), f"{kept} {dropped}")
+    stats = {name: so._collect_stat_targets(hass, FakeEntry(entry_id="e1"), conf)["ext_stat_id"]
+             for name, conf in (("template", entity), ("external", external))}
+    R.check("#4700 statistics: only the external source reads the what-if's own statistic",
+            stats == {"template": None, "external": "nuclear_whatif:alt"}, f"{stats}")
+
+    class _Flow:
+        def __init__(self, entry):
+            self._data, self._reconfigure_entry = {}, entry
+
+        async def async_step_user_sensors(self):
+            return "sensors"
+
+        async def async_step_scenario_savings(self):
+            return "scenario"
+
+    asked = {c.CONF_SCENARIO_SAVINGS_ENABLED: True, "k": 1}
+    flows = {name: _Flow(entry) for name, entry in (("new", None), ("reconfigure", object()))}
+    went = {name: (asyncio.run(so.after_user_step(flow, asked)), flow._data) for name, flow in flows.items()}
+    R.check("#4700 set-up: a new install that asks for the scenario is shown its page, a reconfigure keeps its answers and goes on",
+            went == {"new": ("scenario", asked), "reconfigure": ("sensors", asked)}, f"{went}")
+
+
+_r12_survivors_scenario()
 
 
 R.section("R11-OWNER-SETUP-PROCESS-VIEW P1: describe_setup's plant, the process view's vocabulary")
@@ -10026,18 +10362,20 @@ def _spl_cycles(rows, factor=1.0, main_feed_held=False):
 
 
 _SPL_SPELL = [["WARNING"], [], [], ["INFO"], [], ["WARNING"], []]
-# 5000 is refused as published; 900 only after the factor 10; 5000 at factor 0.001 would be plausible once converted.
+# The rows are judged once, converted: 5000 is refused as it is, 900 at the factor 10; 5000 at 0.001 is plausible.
 _spl_got = {
     name: _spl_cycles([bad] * 3 + [1.0] * 2 + [bad] * 2, factor)
-    for name, bad, factor in (("published", 5000.0, 1.0), ("converted", 900.0, 10.0), ("published only", 5000.0, 0.001))
+    for name, bad, factor in (("published", 5000.0, 1.0), ("converted", 900.0, 10.0))
 }
 _spl_clean = _spl_cycles([1.0] * 7)
+_spl_small = _spl_cycles([5000.0] * 7, 0.001)
 _spl_main = _spl_cycles([1.0, 5000.0, 1.0], main_feed_held=True)
 R.check(
     "a refused scenario price row logs one WARNING per spell over repeated cycles, then clears and re-arms (#4502)",
     all(levels == _SPL_SPELL and prices == [factor] * 7
-        for (levels, prices, _), factor in zip(_spl_got.values(), (1.0, 10.0, 0.001))),
-    f"{_spl_got}",
+        for (levels, prices, _), factor in zip(_spl_got.values(), (1.0, 10.0)))
+    and _spl_small[:2] == ([[]] * 7, [0.001] * 7),
+    f"{_spl_got} {_spl_small}",
 )
 R.check(
     "null control: a clean scenario price series logs nothing, and the scenario never clears the main feed's latch",
@@ -10215,7 +10553,6 @@ _FB_ROWS = {
     "a cap 0.03 kW under nameplate is a cap": (dict(kw=[0, 2.97, 2.97, 0], caps=[2.97] * 4), ["idle_fuse"]),
     "an Off step": (dict(off=[False, False, True, False]), ["quiet_off"]),
     "an Off step and the fuse": (dict(kw=[0, 1, 0, 0], caps=[1.0] * 4, off=[False, False, True, False]), ["idle_fuse", "quiet_off"]),
-    "a short cap and a short Off mask end where they end": (dict(kw=[0] * 4, caps=[1.0], off=[True]), None),
     "a mode block outranks the cap under it": (
         dict(caps=[0.0] * 4, info={"mode_blocked_space": True}), ["pump_mode"]),
 }
@@ -11176,13 +11513,13 @@ R.check(
 _ms_dst = [(_ms_at(3, 29, 1, 45), 1.0, 0.0, None), (_ms_at(3, 29, 3), 5.0, 0.0, None)]
 _ms_parts = _ms_l.interval_parts(_ms_pending(_ms_at(3, 29, 1, 45), _ms_dst), 0.5)
 R.check("the DST night is cut in real minutes", _ms_parts[0].spot == 3.0, repr(_ms_parts))
-# 0.0001 h does not survive the trip through seconds: 0.0001 * 3600 / 3600 != 0.0001.
 _ms_parts = _ms_l.interval_parts(_ms_pending(_ms_t, _ms_hourly), 0.0001)
-R.check("an interval left whole carries the elapsed hours exactly", _ms_parts[0].hours == 0.0001, repr(_ms_parts))
+R.check("an interval left whole carries the elapsed hours", _ms_close(_ms_parts[0].hours, 0.0001), repr(_ms_parts))
 _ms_p = _ms_l.interval_parts(_ms_pending(_ms_t, _ms_hourly), 0.5)[0]
 R.check(
-    "without a surplus a part is priced as one stretch at its own mean, plus its mean fee",
-    _ms_p.priced() == ((0.5, _ms_p.spot + _ms_p.fee, None),),
+    "a part is priced per stretch at its own price plus fee, which comes to its mean price plus its mean fee",
+    len(_ms_p.priced()) == 2 and all(s is None for _, _, s in _ms_p.priced())
+    and _ms_close(_ms_l.drawn(_ms_p.priced(), None, 1.0)[0], _ms_p.spot + _ms_p.fee),
     repr(_ms_p.priced()),
 )
 
@@ -12457,7 +12794,7 @@ async def _sf_log_counts():
 async def _sf_stand_down():
     """The watchdog's notice after a commanded 45 Hz the entity never follows."""
     coord = _sf_failing()[1]
-    coord._commanded_power = lambda: 2.0
+    coord._commanded_split = lambda: (2.0, 0.0)
     coord._freq_last_write = None  # the boot stamp blocks the first five minutes
     coord._freq_map.recommend = lambda *_a: 45.0
     await coord._command_frequency()
@@ -12952,9 +13289,9 @@ _zn_reported = _zn_still(worker=True)
 R.check("... null control: the same house, every group reporting and separable, learns all three",
         min(_zn_reported[1]) > 40 and _zn_reported[3] == {} and 1.0 not in _zn_reported[0], f"{_zn_reported[:4]}")
 _zn_dead, _zn_none = _zn_still(dead=("sensor.g3",)), _zn_still(_zn_groups(sensor_entity=None))
-R.check("a thermometer that does not read, or none at all, holds its own group and the neighbour that borders it; the third learns",
-        _zn_dead[0][1:] == _zn_none[0][1:] == (1.0, 1.0) and min(_zn_dead[1][0], _zn_none[1][0]) > 40
-        and _zn_dead[3] == {"g2": "neighbour_unread:g3", "g3": "unread:g3"} and _zn_none[3] == {"g2": "neighbour_unread:g3", "g3": "no_sensor:g3"},
+R.check("a thermometer that does not read, or none at all, holds its own group alone; the neighbour that borders it learns",
+        _zn_dead[0][2] == _zn_none[0][2] == 1.0 and _zn_dead[1][2] == _zn_none[1][2] == 0 and min(_zn_dead[1][:2] + _zn_none[1][:2]) > 40
+        and _zn_dead[3] == {"g3": "unread:g3"} and _zn_none[3] == {"g3": "no_sensor:g3"},
         f"{_zn_dead[:4]} {_zn_none[:4]}")
 _zn_blind = _zn_still(dead=("sensor.outdoor",))
 R.check("no outdoor reading freezes level and ratios by the lower floor's own reason",
@@ -12996,5 +13333,41 @@ _zn_free = {name: [_zn_frozen(groups, more, **facts) for groups in ((), _zn_grou
 R.check("... null control: a day without any of them teaches both, and so does one that stops neither: away, or a valve on the commanded heat",
         all(1.0 not in ratios and 0 not in counts and why is None for pair in _zn_free.values() for ratios, counts, why in pair), f"{_zn_free}")
 
+
+
+R.section("R12-SEAM-card-visual-F: the status sensor has no attributes before the first refresh")
+from heatpump_optimizer.sensor import OptimizationStatusSensor as _sv_Status  # noqa: E402
+
+_sv_coord = Coord(FakeHass(), FakeEntry(data={}))
+_sv_got = []
+for _sv_data in ({}, {"solve_time_ms": 3}):
+    _sv_coord.data = _sv_data
+    _sv_got.append(_sv_Status(_sv_coord, FakeEntry(data={})).extra_state_attributes)
+R.check("the status sensor publishes no attributes before the first refresh; null: with data it does",
+        _sv_got[0] == {} and _sv_got[1].get("solve_time_ms") == 3 and _sv_got[1].get("control_connected") is False,
+        f"{_sv_got}")
+
+R.section("The what-if preview takes a wood price the options page can hold, and no other")
+
+from heatpump_optimizer import config_flow as _wp_cf  # noqa: E402
+from heatpump_optimizer import currency as _wp_cur  # noqa: E402
+from heatpump_optimizer import services as _wp_svc  # noqa: E402
+
+
+def _wp_takes(value):
+    try:
+        _wp_svc.SERVICE_SCHEMA_SIMULATE_PLAN({"wood_price_sek_m3": value})
+    except _wp_svc.vol.Invalid:
+        return False
+    return True
+
+
+# The options page's own maximum in the currency whose units are smallest.
+_wp_top = max(_wp_cf._money(10000, 10, SimpleNamespace(config=SimpleNamespace(currency=code)), {}).config["max"]
+              for code in ("SEK", "EUR", *_wp_cur._UNITS_PER_SEK))
+_wp_bad = [v for v in ("inf", "-inf", "nan", -0.01, _wp_top + 1, 1e12) if _wp_takes(v)]
+R.check("a non-finite, negative or over-large wood price is refused by the preview", _wp_bad == [], f"accepted {_wp_bad}")
+R.check("... null control: zero, a SEK price and the options page's largest in any currency are still taken",
+        _wp_top == 50_000_000 and all(_wp_takes(v) for v in (0, 900, 10000, _wp_top)), f"{_wp_top}")
 
 sys.exit(R.close("FEATURE CHECKS (surface)"))

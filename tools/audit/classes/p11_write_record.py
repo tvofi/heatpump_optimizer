@@ -12,15 +12,17 @@ with the double and disagrees with Home Assistant.
 SEAM: a function that sends a write and AFTER it, in the same function, records it: an
 assignment/augassign to an attribute or subscript, or a call named in RECORD_CALLS.
 A call sends a write when it is `<x>.async_call(...)` (read-only services excepted), or
-reaches a function that does (`Package`, a fixed point): through a wrapper, a method of a
-held object, a lambda, a callback parameter, a callable field, a dispatch table.
+reaches a function that does (`Package`, a fixed point). It may reach it through a wrapper,
+a method of a held object, a lambda, a callback parameter, a callable field, a dispatch table.
 What cannot be followed stays listed: an untyped receiver matches every namesake
 method, a callable handed to code outside the package counts as run, and an awaited callable
 nothing names counts as a write.
 FLAG: one of those writes has no condition on its own path (an enclosing test, or an earlier
-`if` of an enclosing block that leaves) that refuses it when the target is unavailable:
-an "unavailable" / STATE_UNAVAILABLE comparison, `.available`, `delivers_to(...)`, or a
-`number_reading(...)` compared with None. Text after the write, and text in no condition, is no guard.
+`if` of an enclosing block that leaves) that refuses it when the target is unavailable.
+Accepted refusals are an "unavailable" / STATE_UNAVAILABLE comparison, `.available`,
+`delivers_to(...)`, or a `number_reading(...)` compared with None or tested for truth. The last is
+accepted although `number_reading` returns None only with no state object, so unavailable is not caught.
+Text after the write, and text in no condition, is no guard.
 Not read, so not claimed: which entity a condition tests, a service called by
 `getattr` or a name computed at run time without `await`, and modules below the package's top level.
 
@@ -41,7 +43,7 @@ from pathlib import Path
 RECORD_CALLS = {"note_command", "append", "_record_write", "_report_write"}
 READ_ONLY_DOMAINS = {"weather"}
 AVAIL = re.compile(r"unavailable|STATE_UNAVAILABLE|\.available\b|\bdelivers_to\(")
-READER = re.compile(r"number_reading\(")  # inputs.number_reading: None for a non-numeric (unavailable) state
+READER = re.compile(r"number_reading\(")  # inputs.number_reading: accepted, though None only with no state object
 
 
 def name_of(call):

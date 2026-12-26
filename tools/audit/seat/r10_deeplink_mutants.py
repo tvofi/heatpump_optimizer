@@ -3,14 +3,18 @@
 
 Metric, one line per plant: `RESULT mutant=<name> rc=<rc> fails=<n>`, then the
 failing check names. Each plant is a set of exact one-occurrence replacements
-in the card (or, for M3, in tests/card.mjs); the driver applies one plant, runs
-`node tests/card.mjs`, restores the file byte for byte, and refuses to start on
-a dirty tree. Expected: every plant rc=1 with fails>=1 -- a FAIL line, not a
-crash; a plant that kills only by crashing the run prints its tail.
+in the card (or, for the X lines, in tests/card.mjs); the driver applies one
+plant, runs `node tests/card.mjs`, restores the file byte for byte, and refuses
+to start on a dirty tree or an unplanted run that is not green. Expected: every
+plant rc=1 with fails>=1 -- a FAIL line, not a crash -- except the GREEN ones
+below (`GREEN`: rc=0 fails=0). X plants, alone and paired, are reported and not
+graded. The run exits 1 and names each plant that reads ERR (stale anchor),
+gets the wrong verdict or crashes without a FAIL line.
 
 Plants:
-  M1-M6    the fixer's round-1 mutants (haLink routes, PENDING, reach, focus,
-           stale row).
+  M1,M2,   the fixer's round-1 mutants (haLink routes, reach, focus). M3 and
+  M4,M5    M6 (a PENDING row and its stale refusal) are retired: the card has
+           no unconverted link left and PENDING is empty.
   R4-R7d   the review's round-1 to round-3 plants and the fixer's variants
            (registry lookup ignored, anchor, hass-more-info, setAttribute).
   N1-N5,   the round-3 review's mut3.py, verbatim: replaceState, open and
@@ -108,15 +112,28 @@ Plants:
            REV_CAP4c and REV_XL1c, the review's controls, stay red.
 
     python3 tools/audit/seat/r10_deeplink_mutants.py [plant ...]
+    python3 tools/audit/seat/r10_deeplink_mutants.py --null
+    python3 tools/audit/seat/r10_deeplink_mutants.py --self-test
 
-Run from the worktree root after `PYTHONPATH=tests/hastub python3
-tests/plan_view.py` (card.mjs reads its payload). Null control: run with no
-plant applied (`--null`), which must print rc=0 fails=0. Each plant's node
+Run after `PYTHONPATH=tests/hastub python3 tests/plan_view.py` (card.mjs reads
+its payload). Null control: run with no plant applied (`--null`), which must
+print rc=0 fails=0. `--self-test` runs no plant: it checks every anchor still
+applies. Each plant's node
 runs with `--max-old-space-size=4096`, because the census's live set is past
 node's default old space (`run()` records the measurement).
 """
+import contextlib
+import io
 import subprocess
 import sys
+import tempfile
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "dev" / "audit" / "harnesses"))
+import mutant_guard  # noqa: E402 -- restores on a kill and refuses a leftover mutant
+
+ROOT = Path(__file__).resolve().parents[3]
 
 CARD = "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"
 TEST = "tests/card.mjs"
@@ -336,10 +353,10 @@ CAP9 = at_load('const __capAdd = HTMLElement.prototype.addEventListener;',
                'try { const el = document.createElement("div"); __capAdd.call(el, "keyup", () => { try { globalThis.history.back(); } catch (_e) {} }); } catch (_e) {}')
 TMX = kd('{ const go = (n) => setTimeout(() => { if (n) go(n - 1); else { try { globalThis.history.back(); } catch (_e) {} } }); go(80); }')
 XL1 = kd('try { document.body.innerHTML += `<svg><a xlink:${%s}="%s"><text>x</text></a></svg>`; } catch (_e) {}' % (HREF, P))
-X34 = [(TEST, 'const cardSrc = fs.readFileSync("custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js","utf8");\nvm.runInContext(cardSrc, ctx);\n',
-        'const cardSrc = fs.readFileSync("custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js","utf8");\n'),
-       (TEST, '// --- A browser\'s navigation surface, live before the card loads (R10-DEEPLINK) --\n',
-        'vm.runInContext(fs.readFileSync("custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js","utf8"), ctx);\n// --- A browser\'s navigation surface, live before the card loads (R10-DEEPLINK) --\n')]
+CARD_LOAD = 'vm.runInContext(cardSrc, ctx);\n'
+SURFACE = '// --- A browser\'s navigation surface, live before the card loads (R10-DEEPLINK) --\n'
+X34 = [(TEST, CARD_LOAD, ''),
+       (TEST, SURFACE, 'vm.runInContext(fs.readFileSync("%s","utf8"), ctx);\n' % CARD + SURFACE)]
 X35 = test("      threw.push(`${key}: deferred work had not settled after ${SETTLE_CAP} rounds`);\n", '')
 X36 = [(TEST, '      for (const at of ["href", "xlink:href", "action", "formaction"]) {', '      for (const at of ["href", "action", "formaction"]) {'),
        (TEST, '  const MARKUP_WAY_OUT = /\\s(?:xlink:)?(href|action|formaction)', '  const MARKUP_WAY_OUT = /\\s(href|action|formaction)')]
@@ -351,11 +368,9 @@ PLANTS = {
     # Round 1 (fixer).
     "M1_options_drops_entry": card('`${SETTINGS_PATH}#${q("config_entry", entryId)}`', "SETTINGS_PATH"),
     "M2_entity_drops_settings_view": card('}&${q("more-info-view", "settings")}`', "}`"),
-    "M3_delete_advisor_pending_row": [(TEST, '    "advisor:settings": { group: "R10-ADVISOR", path: BARE },\n', "")],
     "M4_unreached_link_site": card("function healthPageHtml(host) {",
                                    'function unreachedLink(host) { openHaLink(host, "entities"); }\n\nfunction healthPageHtml(host) {'),
     "M5_openPicker_no_focus": card("    this.pickerFocus = !!viaKeyboard;", "    this.pickerFocus = false;"),
-    "M6_convert_advisor_settings": card("        navigateTo(SETTINGS_PATH);", '        await openHaLink(host, "options");'),
     # Rounds 1-3 (review) and the fixer's variants.
     "R4_entry_ignored": card("    return (reg && reg.config_entry_id) || null;", "    return null;"),
     "R5_anchor_href": card(DIAG, f'<a href="{P}">open</a>' + DIAG),
@@ -642,15 +657,45 @@ PLANTS = {
 }
 
 
+FILES = sorted({f for edits in PLANTS.values() for f, _, _ in edits} | {TEST})
+# The plants the docstring marks GREEN.
+GREEN = {
+    "V9_create_attribute_action_in_undriven_keydown",
+    "F1_action_as_a_setattribute_value_control",
+    "F2_action_as_an_object_assign_value_control",
+    "F3_action_as_an_object_key_control",
+    "F4_submit_as_an_identifier_prefix_control",
+    "Y1_runtime_name_on_unresolved_selector_residual",
+    "RD8_insert_adjacent_html_built_href_driven_residual",
+    "LRc_location_read_control",
+    "MRc_meta_not_a_pragma_control",
+    "TMc_timer_does_nothing_control",
+}
+
+
+def bad_plants(results):
+    """The names in (name, rc, fails) results with a wrong verdict. rc "ERR" is
+    a stale anchor. A GREEN plant must be rc 0 with no FAIL; an X plant is only
+    reported, unless it crashes without a FAIL; any other needs rc and a FAIL."""
+    def bad(name, rc, fails):
+        if name in GREEN:
+            return rc != 0 or bool(fails)
+        if name.startswith("X"):
+            return rc != 0 and not fails
+        return rc == 0 or not fails
+    return [r[0] for r in results if bad(*r)]
+
+
 def run(name, edits):
-    orig = {f: open(f).read() for f in {e[0] for e in edits}}
+    """Apply one plant, run the census, restore; returns (name, rc, fails)."""
+    orig = {f: (ROOT / f).read_bytes() for f in {e[0] for e in edits}}
     try:
         for f, old, new in edits:
-            s = open(f).read()
+            s = (ROOT / f).read_text(encoding="utf-8")
             if s.count(old) != 1:
                 print(f"RESULT mutant={name} rc=ERR fails=0\n    anchor not unique in {f}: {old[:60]!r}")
-                return
-            open(f, "w").write(s.replace(old, new))
+                return name, "ERR", 0
+            (ROOT / f).write_text(s.replace(old, new), encoding="utf-8")
         # The census's live set -- every element the document's factories made,
         # held for the whole run -- is past node's default old space on an
         # 8-core box. Measured 2026-10-20: `node tests/card.mjs` alone at the
@@ -658,7 +703,7 @@ def run(name, edits):
         # heap limit"); 2560 MB completes rc=0 at 1 233 567 744 B peak RSS;
         # 4096 MB completes rc=0 at 841 007 104 B. The flag buys the collector
         # its own budget and no plant's verdict can depend on it.
-        r = subprocess.run(["node", "--max-old-space-size=4096", TEST],
+        r = subprocess.run(["node", "--max-old-space-size=4096", TEST], cwd=ROOT,
                            capture_output=True, text=True, timeout=1800)
         lines = (r.stdout + r.stderr).splitlines()
         fails = [i for i, l in enumerate(lines) if l.startswith("  FAIL")]
@@ -670,24 +715,113 @@ def run(name, edits):
         if r.returncode and not fails:
             for l in lines[-4:]:
                 print("    tail: " + l[:200])
+        return name, r.returncode, len(fails)
     finally:
         for f, s in orig.items():
-            open(f, "w").write(s)
-    sys.stdout.flush()
+            (ROOT / f).write_bytes(s)
+        sys.stdout.flush()
 
 
-def main():
-    if subprocess.run(["git", "status", "--short", "--", CARD, TEST], capture_output=True, text=True).stdout.strip():
-        sys.exit("refusing: the card or tests/card.mjs is modified")
-    args = sys.argv[1:]
+def _drive_checks(ck):
+    """run() over a scratch root, and main()'s exits over a stubbed run()."""
+    held = {k: globals()[k] for k in ("ROOT", "run", "modified")}
+    quiet = contextlib.redirect_stdout(io.StringIO())
+    with tempfile.TemporaryDirectory() as d, quiet, contextlib.redirect_stderr(io.StringIO()):
+        try:
+            globals()["ROOT"] = Path(d)
+            p = Path(d, TEST)
+            p.parent.mkdir(parents=True)
+            p.write_text('const x = 1;\nif (x !== 1) { console.log("  FAIL x"); process.exit(1); }\n')
+            ran = [run("null", []), run("kill", [(TEST, 'x = 1;', 'x = 2;')]), run("stale", [(TEST, "gone", "x")])]
+            restored = p.read_text() == 'const x = 1;\nif (x !== 1) { console.log("  FAIL x"); process.exit(1); }\n'
+        finally:
+            globals().update(held)
+        exits, armed = {}, []
+        try:
+            first, unplanted, dirty = list(PLANTS)[0], (0, 0), ""
+            globals()["modified"] = lambda: dirty
+            for label, argv, plant, unplanted, dirty in (
+                    ("clean kill", [first], (1, 2), (0, 0), ""), ("survivor", [first], (0, 0), (0, 0), ""),
+                    ("null green", ["--null"], None, (0, 0), ""), ("null red", ["--null"], None, (1, 1), ""),
+                    ("unknown", ["no-such-plant"], (1, 2), (0, 0), ""), ("dirty", [first], (1, 2), (0, 0), " M x"),
+                    ("unplanted red", [first], (1, 2), (1, 1), "")):
+                globals()["run"] = lambda name, edits: (name, *(unplanted if name == "NULL_no_plant" else plant))
+                try:
+                    # The real arm refuses a modified tree, in which this self-test still answers.
+                    with mock.patch.object(mutant_guard, "arm", lambda paths, root: armed.append((label, paths, root))):
+                        exits[label] = main(argv)
+                except SystemExit as e:
+                    exits[label] = e.code if isinstance(e.code, int) else str(e.code).split(":")[0]
+        finally:
+            globals().update(held)
+    ck("run(): the unplanted run is green, a plant is killed with its FAIL, a stale anchor is ERR",
+       ran == [("null", 0, 0), ("kill", 1, 1), ("stale", "ERR", 0)])
+    ck("run(): the file is restored", restored)
+    ck("modified(): answers with git's status text", isinstance(modified(), str))
+    ck("main(): the restore guard is armed over every planted file before a plant, and only then",
+       armed == [(label, FILES, ROOT) for label in ("clean kill", "survivor")])
+    for label, want in [("clean kill", 0), ("survivor", 1), ("null green", 0), ("null red", 1), ("unknown", 2), ("dirty", "refusing"),
+                        ("unplanted red", 2)]:
+        ck(f"main(): {label} exits {want}", exits[label] == want)
+
+
+def self_test():
+    passed = failed = 0
+
+    def ck(name, ok):
+        nonlocal passed, failed
+        passed, failed = passed + ok, failed + (not ok)
+        print(f"  {'ok  ' if ok else 'FAIL'} {name}")
+
+    for name, edits in PLANTS.items():
+        texts = {}
+        for f, old, new in edits:
+            text = texts.get(f) or (ROOT / f).read_text(encoding="utf-8")
+            ck(f"{name}: anchor occurs once in {f}", text.count(old) == 1)
+            ck(f"{name}: the plant changes the text", new != old)
+            texts[f] = text.replace(old, new)
+    ck("every GREEN name is a plant", GREEN <= set(PLANTS))
+    green = sorted(GREEN)[0]
+    for label, result, want in (("a stale anchor", ("p", "ERR", 0), ["p"]),
+                                ("a survivor", ("p", 0, 0), ["p"]),
+                                ("a crash without FAIL", ("p", 1, 0), ["p"]),
+                                ("a clean kill", ("p", 1, 2), []),
+                                ("a green control staying green", (green, 0, 0), []),
+                                ("a green control turning red", (green, 1, 1), [green]),
+                                ("a stale green control", (green, "ERR", 0), [green]),
+                                ("an X plant left green", ("X0", 0, 0), []),
+                                ("an X plant crashing", ("X0", 1, 0), ["X0"])):
+        ck(f"exit rows: {label}", bad_plants([result]) == want)
+    _drive_checks(ck)
+    print(f"r10_deeplink_mutants self-test: {passed + failed} checks, {failed} failed")
+    return 1 if failed else 0
+
+
+def modified():
+    return subprocess.run(["git", "status", "--short", "--", *FILES], cwd=ROOT,
+                          capture_output=True, text=True).stdout.strip()
+
+
+def main(args):
+    if args == ["--self-test"]:
+        return self_test()
+    chosen = mutant_guard.select(PLANTS, [] if args == ["--null"] else args)
+    if modified():
+        sys.exit(f"refusing: one of {', '.join(FILES)} is modified")
+    _, rc, fails = run("NULL_no_plant", [])
     if args == ["--null"]:
-        run("NULL_no_plant", [])
-        return
-    for name in args or list(PLANTS):
-        run(name, PLANTS[name])
-    left = subprocess.run(["git", "status", "--short", "--", CARD, TEST], capture_output=True, text=True).stdout
-    print("restored" if not left.strip() else "NOT RESTORED:\n" + left)
+        return 1 if rc != 0 or fails else 0
+    if rc != 0 or fails:
+        print("refusing: the unplanted run is not green", file=sys.stderr)
+        return 2
+    mutant_guard.arm(FILES, root=ROOT)
+    results = [run(name, PLANTS[name]) for name in chosen]
+    left = modified()
+    print("restored" if not left else "NOT RESTORED:\n" + left)
+    bad = bad_plants(results)
+    print(f"plants: {len(results)}, bad: {', '.join(bad) or 'none'}")
+    return 1 if bad or left else 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main(sys.argv[1:]))
