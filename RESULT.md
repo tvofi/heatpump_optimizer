@@ -28,7 +28,7 @@ self-test push-script-decisions rc=0 (1 s, logs/019.log)
 self-test app-push rc=0 (62 s, logs/020.log)
 self-test app-approval rc=0 (46 s, logs/021.log)
 self-test merge-main-bot rc=0 (0 s, logs/022.log)
-self-test figure-block: NOT RUN
+self-test figure-block rc=0 (0 s, logs/023.log)
 self-test dependency-graph-census: NOT RUN
 self-test app-verdict-poster: NOT RUN
 self-test verdict-bus: NOT RUN
