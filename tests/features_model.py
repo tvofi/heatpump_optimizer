@@ -11868,7 +11868,7 @@ def _oe_same_nameplate(p):
     """``p``'s moved circuits written as a nameplate and a share: every reader must agree with that house."""
     c = _oe_em.emitter_circuits(p)
     return _oe_replace(p, emitter_evidence=0.0, emitter_design_delta_t=p.max_electrical_power * p.cop_nominal / c.total,
-                       radiator_power_fraction=c.radiator_share if p.two_zone_enabled else p.radiator_power_fraction)
+                       radiator_power_fraction=c.upper_share if p.two_zone_enabled else p.radiator_power_fraction)
 
 
 def _oe_readers(p):
@@ -12481,8 +12481,8 @@ for _oy_n in (1, 3, 8):
     R.check(f"{_oy_n} zone groups: each conductance is the total times the group's share, to the bit",
             isinstance(_oy_got, list) and [x.hex() for x in _oy_got] == [x.hex() for x in _oy_want], f"{_oy_got} {_oy_want}")
 _oy_c = _oe_em.emitter_circuits(_oe_at(_oe_two, 0.7))
-R.check("two floors: the radiators' and the floor's figures; one zone: its total",
-        _oe_em.zone_conductances(_oe_at(_oe_two, 0.7)) == [_oy_c.radiators, _oy_c.floor]
+R.check("two floors: the upper's and the lower's figures; one zone: its total",
+        _oe_em.zone_conductances(_oe_at(_oe_two, 0.7)) == [_oy_c.upper, _oy_c.lower]
         and _oe_em.zone_conductances(_oe_at(_oe_one, 0.7)) == [_oe_em.emitter_circuits(_oe_at(_oe_one, 0.7)).total])
 
 

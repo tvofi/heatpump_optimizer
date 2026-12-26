@@ -427,9 +427,10 @@ def _circuit_draw(circuits: list[tuple[float, float, float]], tank: float) -> fl
     return sum(ua * max(0.0, min(tank, top) - zone) for ua, top, zone in circuits)
 
 
-def two_zone_nodes(floors: tuple[Slab | None, ...], state: ThermalState) -> tuple[Any, ...]:
+def two_zone_nodes(floors: tuple[Slab | None, ...], state: ThermalState) -> tuple[Any, Any]:
     """What the two floors' circuits heat in ``state``."""
-    return circuit_nodes((state.upper_floor_temperature, state.lower_floor_temperature), slab_temperatures(floors, state))
+    upper, lower = circuit_nodes((state.upper_floor_temperature, state.lower_floor_temperature), slab_temperatures(floors, state))
+    return upper, lower
 
 
 def fed_direct(p: ThermalParameters, floors: tuple[Slab | None, ...]) -> tuple[bool, ...]:
@@ -520,7 +521,7 @@ def at_floors(p: ThermalParameters, state: ThermalState, air: tuple[Any, ...], s
     """``state`` with the two floors at ``air``, their slabs at ``slab_c`` and the room to match."""
     slab, upper_slab = kept_slabs(slab_c, state.slab_temperature)
     return replace(
-        state, room_temperature=floor_weighted_room(*air, p.upper_floor_area_ratio), upper_floor_temperature=air[0],
+        state, room_temperature=floor_weighted_room(air[0], air[1], p.upper_floor_area_ratio), upper_floor_temperature=air[0],
         lower_floor_temperature=air[1], slab_temperature=slab, upper_slab_temperature=upper_slab, **changes)
 
 

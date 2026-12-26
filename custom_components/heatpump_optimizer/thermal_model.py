@@ -121,7 +121,7 @@ from .const import (
     topology_layout_valid,
 )
 from .flow_lift import FLOW_SUPPLY_MAX_C, charge_offset_priors, curve_supply_temp
-from .entry_config import SINGLE_ZONE_HOUSE_FIELDS as SINGLE_ZONE_HOUSE_FIELDS, TWO_ZONE_FIELDS as TWO_ZONE_FIELDS, EntryConfig, two_zone_from_config
+from .entry_config import SINGLE_ZONE_HOUSE_FIELDS as SINGLE_ZONE_HOUSE_FIELDS, TWO_ZONE_FIELDS as TWO_ZONE_FIELDS, EntryConfig, two_zone_from_config as two_zone_from_config
 from .const import finite_float, typed_number
 from .room_source import configured as room_source_configured
 from .wood_fuel import wood_furnace_on
@@ -4042,7 +4042,7 @@ class ThermalModel:
                     else:
                         q_upper, q_lower = shares[0] * thermal_power, shares[1] * thermal_power
                         if peak[i] > sure * (ceiling_c - max(np.max(nodes[0]), np.max(nodes[1]))):
-                            over_upper, over_lower = direct_two_zone_excess(p, limits, pump_heat_i, *nodes, dt)
+                            over_upper, over_lower = direct_two_zone_excess(p, limits, pump_heat_i, nodes[0], nodes[1], dt)
                             q_upper = q_upper - over_upper
                             q_lower = q_lower - over_lower
                             over = over_upper + over_lower
