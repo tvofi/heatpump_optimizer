@@ -9,7 +9,7 @@ self-test launch rc=0 (0 s, logs/000.log)
 self-test beat-job-rows rc=0 (68 s, logs/001.log)
 self-test hooks-setup rc=0 (152 s, logs/002.log)
 self-test merge-train rc=0 (83 s, logs/003.log)
-self-test open-pr: NOT RUN
+self-test open-pr rc=0 (60 s, logs/004.log)
 self-test beatd: NOT RUN
 
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
