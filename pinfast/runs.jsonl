@@ -19,3 +19,4 @@
 {"site": "custom_components/heatpump_optimizer/ledger.py:383 GUARD_OFF", "driver": "tests/features.py", "seconds": 106.6, "verdict": "killed", "detail": "the setup census's preconditions: every store built is read at startup, every read lands a previous run's payload, and the loads assign state", "rc": 1, "failed": 1, "ended_early": true}
 {"site": "custom_components/heatpump_optimizer/sysid.py:1430 CLAMP_DROP", "driver": "tests/features_model.py", "seconds": 141.0, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/sysid.py:1430 CLAMP_DROP", "driver": "tests/features_surface.py", "seconds": 78.0, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/sysid.py:1430 CLAMP_DROP", "driver": "tests/features.py", "seconds": 1124.6, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
