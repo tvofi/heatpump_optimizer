@@ -60,7 +60,8 @@
     "tests/plan_view.py"
    ],
    "crash": {
-    "tests/features_surface.py": "AttributeError: 'NoneType' object has no attribute 'steps'"
+    "tests/features_surface.py": "AttributeError: 'NoneType' object has no attribute 'steps'",
+    "tests/features_model.py": "AttributeError: 'NoneType' object has no attribute 'steps'"
    },
    "timed_out": [],
    "cannot_judge": [
@@ -87,7 +88,6 @@
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
@@ -107,6 +107,7 @@
    "new": "return \"run\" if cost >= 0 else \"idle\"",
    "passed": [
     "tests/debug_collect.py",
+    "tests/features_model.py",
     "tests/features_surface.py",
     "tests/plan_view.py"
    ],
@@ -136,7 +137,6 @@
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
