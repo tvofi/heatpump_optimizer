@@ -1,3 +1,4 @@
 1798263276 INIT r12-ciproxy-job-tariff-rows-p10-p14
 1798263284 HB alive
 1798263450 HB waits for done-tariff
+1798263550 DONE ciproxy tariff rows p10 and p14: published, no row worse, rc 0
