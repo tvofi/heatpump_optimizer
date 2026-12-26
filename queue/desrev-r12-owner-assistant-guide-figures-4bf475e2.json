@@ -1,0 +1,15 @@
+{
+  "id": "desrev-r12-owner-assistant-guide-figures-4bf475e2",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "desrev-r12-owner-assistant-guide-figures-4bf475e2",
+  "pr": null,
+  "head": null,
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/desrev-r12-owner-assistant-guide-figures-4bf475e2.md",
+  "return_refs": [
+    "refs/heads/handoff/desrev-r12-owner-assistant-guide-figures-4bf475e2",
+    "refs/heads/handoff-body/desrev-r12-owner-assistant-guide-figures-4bf475e2"
+  ],
+  "created_at": "2026-12-26T15:45:11Z"
+}
