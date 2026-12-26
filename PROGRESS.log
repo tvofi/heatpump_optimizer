@@ -1,3 +1,4 @@
 1798260826 INIT r12-ciproxy-job-d2-rooms3-91f68a37
 1798260834 HB alive
 1798260866 CKPT started detached rooms3 run for d2 head 91f68a37 snapshot 80820d291c8a
+1798260885 HB waits for done-ciproxy-job-d2-rooms3-91f68a37
