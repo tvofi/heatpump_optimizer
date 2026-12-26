@@ -1438,6 +1438,22 @@ R.check("a stored due instant is kept a week ahead and no further; an older file
         _fa_days == [6, 7, 5, 7], repr(_fa_days))
 
 
+def _fa_saved(due):
+    """The ``fuse_advisor_due`` the real ledger save writes for ``due``."""
+    c = _r9f13_make(f"fa_save_{due is None}", {})[2]
+    c._fuse_advisor_due = due
+    try:
+        _asyncio.run(c._async_save_ledger())
+        return _fa_json.loads(_fa_storage._DISK[c._ledger_store._key])["fuse_advisor_due"]
+    finally:
+        _fa_storage._DISK.clear()
+
+
+_fa_got = [_fa_saved(_R9F13_NOW), _fa_saved(None)]
+R.check("the ledger saves the due instant as an ISO string, and null when there is none",
+        _fa_got == [_R9F13_NOW.isoformat(), None], repr(_fa_got))
+
+
 def _fa_run(answer=_FA_OK, verdict=None, age=None, *, baseline=1.0, blocked=None):
     """``FuseWatch.review`` alone: the watch and the caps asked. ``age`` is a timedelta."""
     watch, asked = FuseWatch(), []
