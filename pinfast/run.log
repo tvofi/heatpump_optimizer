@@ -62,3 +62,4 @@
 02:27:00 harmless comment under tests/guard_pins.py: LIVES 12s
 02:27:00 KILLED custom_components/heatpump_optimizer/drift.py:109 BOOLOP by tests/guard_pins.py (11s): R11-D3-PINS-fabric 1a24365a aperture scale waits for samples and variance; R11-D3-PINS-fabric 355c3d7d heat loss learned at exactly 6 K; R11-D3-PINS-fabric ec4b
 02:27:43 KILLED custom_components/heatpump_optimizer/dhw_learning.py:712 GUARD_OFF by tests/features_inputs.py (42s): a charge the plan never flagged books no draw for its start dip when the counter's hot-water heat over it is the tank's net rise, with or without a mode entity,
+02:29:15 KILLED custom_components/heatpump_optimizer/arbiter_record.py:151 GUARD_OFF by tests/features_actuation.py (92s): held write: held 14:17, landed 14:25: the 14:47 replan is frozen, the 15:17 one not; held write: a switch that never follows the landed write freezes no later i
