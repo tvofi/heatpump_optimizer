@@ -5920,7 +5920,7 @@ class HeatPumpOptimizer:
                     h, space_power=space, dhw_power=optimal_dhw, status=status, best_score=best_score,
                     solve_space=space_of, p_max=p_max, planner=planner, draw_rates=dhw_draw_rates,
                 )
-            for price in () if heat is None else full * (heat / full) ** np.linspace(1.0, 0.0, _COMBI_EXCHANGE_ROUNDS):
+            for price in () if heat is None else (*full * (heat / full) ** np.linspace(1.0, 0.0, _COMBI_EXCHANGE_ROUNDS), full):
                 space_of = partial(solve_space, arm=arm, short_price=float(price))
                 space, status, _ = space_of(dhw, space)
             if (published := _published_walk(
