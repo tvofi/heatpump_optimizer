@@ -1,6 +1,13 @@
 {
   "job_id": "fix-r12-simplify-p04-r2",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-26T12:09:43Z"
+  "updated_at": "2026-12-26T13:08:13Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-simplify-p04",
+    "refs/heads/handoff-body/r12-simplify-p04",
+    "refs/heads/handoff/fix-r12-simplify-p04-r2",
+    "refs/heads/handoff-body/fix-r12-simplify-p04-r2"
+  ],
+  "note": "90ed9826294678bea798a2ae6ac5cd5795a2cb22 (body df700d2c39b8d1ae0ddca4028b4df1e50fbd7844 / f93333931b2d25dc9933d2313695c74c1e5a90f3)"
 }
