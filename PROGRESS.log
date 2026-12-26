@@ -249,3 +249,4 @@
 1798283940 HB waits for done-onekind
 1798283950 CKPT ruling A built (done-onekind); one-kind null and the suites on the final tree running snapshot a2a1cbc0d043
 1798283955 HB waits for done-e
+1798284033 CKPT part 1's repair 66f336f9 being merged; suites and the matrix's end on that tree snapshot 07215f1efe9f
