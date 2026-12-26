@@ -11932,5 +11932,92 @@ R.check("a rounded corner is the hinge outside its width, w/8 above it at the bo
         and abs(_tkc_h[1000] - 0.0125) < 1e-12 and float(np.max(np.abs(np.diff(_tkc_h, 2)))) < 1.1e-5, repr(_tkc_h[1000]))
 
 
+R.section("R12-ONE-ENGINE-P1: one zone, two floors and zone groups are read as one list")
+from heatpump_optimizer import zone_groups as _oe_zg  # noqa: E402
+
+_oe_rng = np.random.default_rng(12)
+_oe_has, _oe_blind = (SimpleNamespace(lower_floor_temp_entity=entity) for entity in ("sensor.low", None))
+
+
+def _oe_drawn(two, k=0):
+    """(parameters, configured losses) of a random house: one zone, or two floors, or ``k`` groups over either."""
+    one, upper, lower, ratio = (float(v) for v in _oe_rng.uniform(0.02, 0.6, 4))
+    params = _tr_tm.ThermalParameters(
+        two_zone_enabled=two, heat_loss_coefficient=one, upper_floor_heat_loss=upper, lower_floor_heat_loss=lower, lower_floor_loss_ratio=3.0 * ratio,
+        zone_groups=_zk_groups(k, ua_share=_oe_rng.uniform(0.02, 0.6, k).tolist()) if k else (), zone_loss_ratios=tuple(_oe_rng.uniform(0.5, 2.0, k).tolist()))
+    return params, (upper, lower) if two else (one,)
+
+
+def _oe_moved(two, k=0, runs=2000):
+    """How many of ``runs`` houses differ by a bit from the loss they state: per zone, learned, and in all."""
+    moved = 0
+    for params, own in (_oe_drawn(two, k) for _ in range(runs)):
+        ratios = params.zone_loss_ratios if k else (1.0, params.lower_floor_loss_ratio)
+        if k:
+            shares = [g.ua_share for g in params.zone_groups]
+            own = tuple(sum(own) * s / sum(shares) for s in shares)
+        losses = tuple(u * r for u, r in zip(own, ratios))
+        moved += (params.zone_loss_bases, params.zone_heat_losses, params.house_heat_loss_base) != (own, losses, sum(losses))
+    return moved
+
+
+_oe_moves = {(two, k): _oe_moved(two, k) for two in (False, True) for k in (0, 1, 3)}
+R.check("each zone's loss is the one its house states, to the bit: one zone's own, each floor's own with the lower at its ratio, each group's part of that same house",
+        set(_oe_moves.values()) == {0}, f"{_oe_moves}")
+_oe_shared = sum(p.zone_loss_bases != tuple(sum(own) * u / sum(own) for u in own) for p, own in (_oe_drawn(True) for _ in range(2000)))
+R.check("... null control: a floor's loss taken as its share of the house's would move some of such houses by a bit", _oe_shared > 100, f"{_oe_shared}")
+
+_oe_two = _oe_drawn(True)[0]
+_oe_one = replace(_oe_two, two_zone_enabled=False)
+_oe_groups = lambda *names: replace(_oe_two, zone_loss_ratios=(), zone_groups=tuple(  # noqa: E731
+    replace(g, group_id=name, adjacency=()) for g, name in zip(_zk_groups(len(names)), names)))
+_oe_state = _tr_tm.ThermalState(room_temperature=20.5, upper_floor_temperature=21.5, lower_floor_temperature=4.0, slab_temperature=26.0)
+_oe_airs = [[a.tolist() for a in _oe_zg.zone_temperatures(p, _oe_state)] for p in (_oe_one, _oe_two, _oe_groups("g0", "g1"))]
+R.check("one zone stands at the room, two floors at their own temperatures, groups the state does not hold at the room, each over the house's slab",
+        _oe_airs == [[[20.5], [26.0]], [[21.5, 4.0], [26.0, 26.0]], [[20.5, 20.5], [26.0, 26.0]]], f"{_oe_airs}")
+
+_oe_split = {name: [(z.zone_id, z.sensor_keys, z.place, z.base_u) for z in _zl.split_zones(p, c)] for name, p, c in (
+    ("floors", _oe_two, _oe_has), ("floors, no probe", _oe_two, _oe_blind), ("one zone", _oe_one, _oe_has),
+    ("a group called lower", _oe_groups("g0", "lower"), _oe_blind), ("one group", _oe_groups("g0"), _oe_has))}
+R.check("the lower floor learns under its own key and freezes on its probe; a group called lower learns under its id, on its own thermometer; one zone or one group has no split",
+        _oe_split == {"floors": [(_zl.LOWER, ("lower_floor_temp_entity",), 1, _oe_two.lower_floor_heat_loss)], "floors, no probe": [], "one zone": [],
+                      "a group called lower": [("lower", (), 1, _oe_groups("g0", "lower").zone_loss_bases[1])], "one group": []}, f"{_oe_split}")
+
+
+def _oe_rows(params, config, groups=None, outdoor=0.0):
+    """(phase, wait, count) of each row the card has for ``params``, the lower floor at 4 °C and no learner frozen."""
+    return {name: (row["phase"], row["waiting_for"], row["samples"]) for name, row in _zk_lp.learner_progress_view(
+        replace(_oe_state, outdoor_temperature=outdoor), params, SimpleNamespace(
+            **vars(config), solar_aperture_learning_enabled=False, internal_gains_learning_enabled=False),
+        [], datetime(2026, 1, 3, tzinfo=UTC), (400, 7, 0), {}, groups).items()}
+
+
+_oe_order, _oe_off = ["house", "lower", "solar", "gains"], ("off", None, 7)
+_oe_cards = {name: _oe_rows(*how) for name, how in {
+    "floors": (_oe_two, _oe_has), "floors, colder": (_oe_two, _oe_has, None, -10.0), "floors, no probe": (_oe_two, _oe_blind),
+    "one zone": (_oe_one, _oe_has), "a group called lower": (_oe_groups("g0", "lower"), _oe_has, {"lower": (3, None)})}.items()}
+R.check("the lower floor's row waits on the lower floor's own air, and is off without a probe, on one zone and beside groups; a group called lower has its own row beside it",
+        [(name, card["lower"], list(card)) for name, card in _oe_cards.items()] == [
+            ("floors", ("waiting", "colder", 7), _oe_order), ("floors, colder", ("settling", None, 7), _oe_order), ("floors, no probe", _oe_off, _oe_order),
+            ("one zone", _oe_off, _oe_order), ("a group called lower", _oe_off, [*_oe_order, "zone_lower"])]
+        and _oe_cards["a group called lower"]["zone_lower"] == ("settling", None, 3), f"{_oe_cards}")
+_oe_rates = _zk_lp.snapshot_rates(
+    [{"taken_at": "2026-01-01T00:00:00+00:00", "learners": {"thermal_learning": {"lower_floor_loss_samples": 10, "zone_loss_samples": {"lower": 4}}}}],
+    datetime(2026, 1, 3, tzinfo=UTC), {"lower": 14, "zone_lower": 5}, {**_zk_lp.SNAPSHOT_COUNT_PATHS, "zone_lower": ("zone_loss_samples", "lower")})
+R.check("a row's rate counts from where the store keeps that zone's samples", _oe_rates == {"lower": 2.0, "zone_lower": 0.5}, f"{_oe_rates}")
+
+_oe_home = _zk_home((), **_ZK_TWO)
+set_lower_split(_oe_home, 1.4, 9)
+_oe_saved = _json.dumps(_oe_home._thermal_learning_payload())
+_oe_back = _zk_reload(_json.loads(_oe_saved), (), **_ZK_TWO)
+_oe_now = _oe_back[3]._thermal_params
+R.check("a two-floor store loads, publishes the ratio it learned to the model, and saves back the same bytes",
+        _oe_back[0] == {_zl.LOWER: (1.4, 9)} and _oe_now.zone_ratios == (1.0, _oe_now.lower_floor_loss_ratio) == (1.0, 1.4)
+        and _oe_now.zone_heat_losses[1] == _oe_now.lower_floor_heat_loss * 1.4
+        and [z.zone_id for z in _zl.split_zones(_oe_now, _oe_back[3]._config)] == [_zl.LOWER]
+        and _json.dumps(_oe_back[3]._thermal_learning_payload()) == _oe_saved and '"lower_floor_loss_samples": 9' in _oe_saved,
+        f"{_oe_back[:3]} {_oe_now.zone_ratios}")
+
+
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
 

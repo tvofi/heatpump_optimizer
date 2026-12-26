@@ -43,6 +43,7 @@ from .fabric_learning import (
 from .payload import LearnerProgress
 from .thermal_model import ThermalParameters, ThermalState, is_sunlit_interval
 from .zone_groups import zone_place, zone_temperatures
+from .zone_learning import LOWER, inputs_set, split_keys
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -82,6 +83,7 @@ def snapshot_rates(
     snapshots: Sequence[Mapping[str, Any]],
     now: datetime,
     counts: Mapping[str, int],
+    paths: Mapping[str, tuple[str, ...]] = SNAPSHOT_COUNT_PATHS,
 ) -> dict[str, float | None]:
     """Samples per day since the newest snapshot at least a day old.
 
@@ -101,17 +103,16 @@ def snapshot_rates(
         if days < MIN_RATE_WINDOW_DAYS:
             continue
         for name, now_n in counts.items():
-            then = _snapshot_count(snap, name)
+            then = _snapshot_count(snap, paths[name])
             if then is not None:
                 rates[name] = (now_n - then) / days
         break
     return rates
 
 
-def _snapshot_count(snap: Mapping[str, Any], name: str) -> float | None:
-    """One learner's sample count in a snapshot, None if absent or malformed."""
+def _snapshot_count(snap: Mapping[str, Any], path: tuple[str, ...]) -> float | None:
+    """The sample count at ``path`` in a snapshot, None if absent or malformed."""
     value: Any = snap
-    path = SNAPSHOT_COUNT_PATHS.get(name) or ("zone_loss_samples", name.removeprefix("zone_"))
     for key in ("learners", "thermal_learning", *path):
         if not isinstance(value, Mapping):
             return None
@@ -268,17 +269,22 @@ def _loss_wait(state: ThermalState, zone: float) -> str | None:
     return _colder(state, zone) or ("darker" if is_sunlit_interval(state.solar_radiation) else None)
 
 
-def _group_rows(
-    state: ThermalState, params: ThermalParameters, groups: Mapping[str, tuple[int, str | None]], rates: Mapping[str, Any],
+def _split_row(key: str) -> str:
+    """The card row of the zone whose ratio is held at ``key``."""
+    return "lower" if key == LOWER else zone_place(key)
+
+
+def _split_rows(
+    state: ThermalState, params: ThermalParameters, config: Any,
+    splits: Mapping[str, tuple[int, str | None]], rates: Mapping[str, float | None],
 ) -> dict[str, tuple[LearnerInputs, Freeze | None]]:
-    """The row of every zone group in ``groups``, and what holds its ratio back."""
-    rows: dict[str, tuple[LearnerInputs, Freeze | None]] = {}
-    for group, air in zip(params.zone_groups, zone_temperatures(params, state)[0].tolist()):
-        if group.group_id in groups:
-            (count, why), name = groups[group.group_id], zone_place(group.group_id)
-            rows[name] = (LearnerInputs(True, count, None, house_loss_confidence, _loss_wait(state, air), rates[name]),
-                          (why, None) if why else None)
-    return rows
+    """The row of every zone in ``splits``, and what holds its ratio back; off where the house has no such zone or reads it nowhere."""
+    air = dict(zip(split_keys(params), zone_temperatures(params, state)[0][1:].tolist()))
+    return {
+        name: (LearnerInputs(
+            key in air and inputs_set(key, config), count, None, house_loss_confidence,  # the same HOUSE_LOSS_ALPHA step
+            _loss_wait(state, air[key]) if key in air else None, rates[name]), (why, None) if why else None)
+        for key, (count, why) in splits.items() for name in (_split_row(key),)}
 
 
 def learner_progress_view(
@@ -303,7 +309,9 @@ def learner_progress_view(
         name: int(n) if math.isfinite(n) else 0
         for name, n in zip(("house", "lower", "solar"), samples)
     } | {zone_place(group): count for group, (count, _held) in (groups or {}).items()}
-    rates = snapshot_rates(snapshots, now, counts)
+    paths = {**{zone_place(group): ("zone_loss_samples", group) for group in groups or {}}, **SNAPSHOT_COUNT_PATHS}
+    rates = snapshot_rates(snapshots, now, counts, paths)
+    zones = _split_rows(state, params, config, {LOWER: (counts["lower"], None), **(groups or {})}, rates)
     house_air = learned_zone_temperature(state, params)
     house_cold, house_wait = _colder(state, house_air), _loss_wait(state, house_air)
     # The aperture folds inside the house learner, behind its ΔT gate and
@@ -315,11 +323,7 @@ def learner_progress_view(
             True, counts["house"], house_loss_converged, house_loss_confidence,
             house_wait, rates["house"],
         ),
-        "lower": LearnerInputs(
-            params.two_zone_enabled and not params.nzone_active and bool(config.lower_floor_temp_entity),
-            counts["lower"], None, house_loss_confidence,  # the same HOUSE_LOSS_ALPHA step
-            _loss_wait(state, state.lower_floor_temperature), rates["lower"],
-        ),
+        "lower": zones["lower"][0],
         "solar": LearnerInputs(
             bool(config.solar_aperture_learning_enabled), counts["solar"],
             lambda n: n >= SOLAR_APERTURE_MIN_SAMPLES, solar_aperture_walked,
@@ -333,6 +337,6 @@ def learner_progress_view(
         ),
     }
     held = dict(frozen or {})
-    for name, (inputs, why) in _group_rows(state, params, groups or {}, rates).items():
+    for name, (inputs, why) in zones.items():
         learners[name], held[name] = inputs, held.get("lower") or why
     return {name: learner_progress(inputs, held.get(HELD_BY.get(name, name))) for name, inputs in learners.items()}

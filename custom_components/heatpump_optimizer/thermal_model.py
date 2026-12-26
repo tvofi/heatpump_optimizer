@@ -623,6 +623,16 @@ class ThermalParameters:
         return self.lower_floor_heat_loss * self.lower_floor_loss_ratio
 
     @property
+    def zones(self) -> tuple[ZoneGroupSpec, ...]:
+        """The house's zones in order: its configured groups, or the one zone or two floors that stand in for them."""
+        return self.zone_groups or legacy_zone_groups(self)
+
+    @property
+    def zone_ratios(self) -> tuple[float, ...]:
+        """The learned ratio on the loss of each of ``zones``; the first of one zone or two floors has none."""
+        return self.zone_loss_ratios if self.zone_groups else (1.0, self.lower_floor_loss_ratio)[:len(self.zones)]
+
+    @property
     def nzone_active(self) -> bool:
         """Whether the house runs its configured zone groups, whatever its other zone settings say."""
         return bool(self.zone_groups)
@@ -639,30 +649,30 @@ class ThermalParameters:
 
     @property
     def zone_heat_losses(self) -> tuple[float, ...]:
-        """Each zone group's loss after the learned redistribution, kW/°C: its
-        share of the house's configured loss, before the learned scale."""
-        return tuple(base * ratio for base, ratio in zip(self.zone_loss_bases, self.zone_loss_ratios))
+        """Each zone's loss after the learned redistribution, kW/°C, before the learned scale."""
+        return tuple(base * ratio for base, ratio in zip(self.zone_loss_bases, self.zone_ratios))
 
     @property
     def zone_loss_bases(self) -> tuple[float, ...]:
-        """Each zone group's share of the house's configured loss, kW/°C: what its learned ratio multiplies."""
-        house = (self.upper_floor_heat_loss + self.lower_floor_heat_loss if self.two_zone_enabled
-                 else self.heat_loss_coefficient)
-        shares = sum(g.ua_share for g in self.zone_groups)
+        """Each zone's configured loss, kW/°C: what its learned ratio multiplies.
+
+        One zone or two floors state theirs in kW/°C. The shares of configured
+        groups are weights, which divide that same house's loss.
+        """
+        own = tuple(g.ua_share for g in legacy_zone_groups(self))
+        if not self.zone_groups:
+            return own
+        house, shares = sum(own), sum(g.ua_share for g in self.zone_groups)
         return tuple(house * g.ua_share / shares for g in self.zone_groups)
 
     @property
     def house_heat_loss_base(self) -> float:
         """The whole house's configured loss, kW/°C, before the learned scale.
 
-        Both zones with the learned split where there are two, so a figure
-        built on it is the loss the dynamics actually use.
+        Every zone at its learned ratio, so a figure built on it is the loss
+        the dynamics actually use.
         """
-        if self.nzone_active:
-            return sum(self.zone_heat_losses)
-        if self.two_zone_enabled:
-            return self.upper_floor_heat_loss + self.lower_floor_heat_loss_learned
-        return self.heat_loss_coefficient
+        return sum(self.zone_heat_losses)
 
     @property
     def envelope_thermal_mass(self) -> float:
@@ -674,8 +684,8 @@ class ThermalParameters:
         floor-heated house, and on a two-zone house is a mass the two-zone
         step never reads.
         """
-        groups = self.zone_groups or legacy_zone_groups(self)
-        return sum(g.thermal_mass_kwh_per_k for g in groups) + sum(g.slab_mass_kwh_per_k for g in groups)
+        zones = self.zones
+        return sum(g.thermal_mass_kwh_per_k for g in zones) + sum(g.slab_mass_kwh_per_k for g in zones)
 
     #: Memo for `buffer_tank_heat_loss_coefficient`, keyed on its own inputs.
     #: `init=False` and `compare=False` so it is neither a constructor argument
