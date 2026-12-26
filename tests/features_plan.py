@@ -11081,7 +11081,8 @@ try:
 
     _sm_long.during = _sm_hangs
     _sm_cut = _sm_long.run(6, limit_min=0.001)
-    _sm_says = _sm_long.co._insight_view()["price_tiles"]
+    with mock.patch.object(_np_gate, "time", SimpleNamespace(monotonic=lambda: _sm_long.at)):
+        _sm_says = _sm_long.co._insight_view()["price_tiles"]
     _sm_long.at += 24 * 3600.0
     _sm_long.gate.took["cut off before"] = 900.0, _sm_long.at, False
     _sm_tiles.rotation(_sm_long.co).ended["power_cap_75"] = _NP_NOW - timedelta(hours=24), _sm_long.gate.asked
@@ -11244,7 +11245,7 @@ try:
         _sm_h = _SmHouse(f"sm_ref_{len(_sm_same)}", 1.0, 1.0, _sm_extra)
         _asyncio.run(_sm_h.co.async_run_optimization())
         _sm_rec = _sm_h.gate.extras[0][0].args[0]
-        _sm_same[_sm_plant] = (_sm_whatif.reference_cost(_sm_rec.optimizer(), _sm_rec.inputs), _sm_h.co._optimization_result.baseline_cost)
+        _sm_same[_sm_plant] = (_sm_whatif.reference_cost(_sm_h.co._pipeline.reads.optimizer(_sm_rec), _sm_rec.inputs), _sm_h.co._optimization_result.baseline_cost)
     R.check("the thermostat's cost without the descent is the solve's baseline cost to the last bit, on each kind of store",
             all(a == b for a, b in _sm_same.values()), str(_sm_same))
 finally:
