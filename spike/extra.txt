@@ -5,25 +5,26 @@ sensors off by up to 1.5 °C each, six rows of ten houses; limit: right entries 
   2.0 K: 0; {'pump pair swapped': 52, 'in/out swapped': 56, 'house pair swapped': 30}
   2.5 K: 0; {'pump pair swapped': 47, 'in/out swapped': 56, 'house pair swapped': 19}
   3.0 K: 0; {'pump pair swapped': 38, 'in/out swapped': 56, 'house pair swapped': 9}
-all 37 rows, sensors off by up to 0.5 °C, limit as shipped: right entries questioned 0 of 370 
-all 37 rows, sensors off by up to 1.0 °C, limit as shipped: right entries questioned 0 of 370 
-all 37 rows, sensors off by up to 1.5 °C, limit as shipped: right entries questioned 3 of 370 {'no hot water': [['order:house_supply+house_return']], 'tank off while away': [['order:house_supply+house_return']], 'away not recorded': [['order:house_supply+house_return']]}
+all 55 rows, sensors off by up to 0.5 °C, limit as shipped: right entries questioned 0 of 550 
+all 55 rows, sensors off by up to 1.0 °C, limit as shipped: right entries questioned 0 of 550 
+all 55 rows, sensors off by up to 1.5 °C, limit as shipped: right entries questioned 4 of 550 {'no hot water': [['order:house_supply+house_return']], 'tank off while away': [['order:house_supply+house_return']], 'away not recorded': [['order:house_supply+house_return']], 'weekend window, tank cools between': [['order:house_supply+house_return']]}
 
 all rows, four houses each
-  right: tried 148, found 0, rule 6 alone 0
-  pump pair swapped: tried 140, found 136, with rule 6 136, rule 6 alone 0, only order 136
-  in/out swapped: tried 148, found 126, with rule 6 126, rule 6 alone 0, only order 34, only level 8
-  pump return in loop slot: tried 140, found 83, with rule 6 83, rule 6 alone 0, only hot_water_answer 75, only level 2
-  loop return in pump slot: tried 140, found 77, with rule 6 77, rule 6 alone 0, only hot_water_answer 77
-  tanks exchanged: tried 108, found 92, with rule 6 92, rule 6 alone 1, only hot_water_answer 47, only level 10
-  tank sensor outdoors: tried 124, found 116, with rule 6 116, rule 6 alone 0, only level 104
-  power at half: tried 144, found 107, with rule 6 110, rule 6 alone 4, only power 107
-  one sensor twice: tried 140, found 120, with rule 6 120, rule 6 alone 0, only same_sensor 37
-  pump supply in house slot: tried 136, found 84, with rule 6 84, rule 6 alone 0, only hot_water_answer 84
-  house pair swapped: tried 136, found 107, with rule 6 107, rule 6 alone 0, only order 107
-  pump and house pairs exchanged: tried 136, found 84, with rule 6 84, rule 6 alone 0, only hot_water_answer 84
-  pump supply in buffer slot: tried 120, found 88, with rule 6 95, rule 6 alone 26, only hot_water_answer 88
-  pump return in buffer slot: tried 120, found 81, with rule 6 85, rule 6 alone 18, only hot_water_answer 81
+  right: tried 220, found 0, rule 6 alone 0
+  pump pair swapped: tried 212, found 208, with rule 6 208, rule 6 alone 0, only order 208
+  in/out swapped: tried 220, found 194, with rule 6 194, rule 6 alone 0, only order 54, only loop_level 12
+  pump return in loop slot: tried 212, found 119, with rule 6 119, rule 6 alone 0, only hot_water_answer 111, only loop_level 2
+  loop return in pump slot: tried 212, found 112, with rule 6 112, rule 6 alone 0, only hot_water_answer 112
+  tanks exchanged: tried 156, found 131, with rule 6 131, rule 6 alone 2, only hot_water_answer 70, only tank_level 11
+  tank sensor outdoors: tried 196, found 180, with rule 6 180, rule 6 alone 0, only tank_level 160
+  power at half: tried 216, found 175, with rule 6 178, rule 6 alone 5, only power 175
+  one sensor twice: tried 212, found 168, with rule 6 168, rule 6 alone 0, only same_sensor 49
+  pump supply in house slot: tried 208, found 133, with rule 6 133, rule 6 alone 0, only hot_water_answer 133
+  house pair swapped: tried 208, found 159, with rule 6 159, rule 6 alone 0, only order 151, only hot_water_answer 2
+  pump and house pairs exchanged: tried 208, found 137, with rule 6 137, rule 6 alone 0, only hot_water_answer 134
+  pump supply in buffer slot: tried 168, found 125, with rule 6 133, rule 6 alone 33, only hot_water_answer 125
+  pump return in buffer slot: tried 168, found 117, with rule 6 122, rule 6 alone 24, only hot_water_answer 117
+  radiators answered as floor: tried 20, found 7, with rule 6 7, rule 6 alone 0, only loop_level 7
 
 life of a finding
 same_sensor raised: ['same_sensor_loop_return_pump_return']
@@ -35,6 +36,9 @@ power raised: ['power_power']
   user answers a heater is on the meter (now unchecked): raised 0 cleared True
   meter not recorded for a while, same entries: raised 0 cleared 0
   an entry no rule reads changes: same keys True
-one misplaced sensor, two rules, house 1 ['hot_water_answer:loop_return', 'level:loop_return+indoor', 'order:house_supply+loop_return'] -> repairs ['hot_water_answer_loop_return', 'order_house_supply_loop_return']
+tank_level raised: ['tank_level_hot_water']
+  user changes the hot-water windows: raised afresh 1 old id cleared True
+weekend window changed to daily just now, right tank sensor: questioned 0 of 10; without the entry's change time 6
+one misplaced sensor, two rules, house 1 ['hot_water_answer:loop_return', 'loop_level:loop_return+indoor', 'order:house_supply+loop_return'] -> repairs ['hot_water_answer_loop_return', 'order_house_supply_loop_return']
 
 entries a rule reads and does not declare: none

@@ -1,10 +1,11 @@
 """What rows.py does not show: the sensor-offset limit, the life of a finding, the tables' completeness, what each rule adds, and the dropped rule 6.
 Usage: as rows.py. The offset scan is first."""
-import collections, dataclasses as dc, multiprocessing
+import collections, multiprocessing
+from datetime import timedelta
 import numpy as np
 from heatpump_optimizer import const as C, setup_check as sc
 from heatpump_optimizer.setup_check import FITS, QUESTION, UNCHECKED, review, speak
-from rows import KEY, R, WRONG, asked, evidence, plant, take
+from rows import START, KEY, R, WRONG, asked, evidence, plant, take
 ORDER = ("pump pair swapped", "in/out swapped", "house pair swapped")
 
 
@@ -59,6 +60,11 @@ def life():
     a, c = say(up, ({**half[0], C.CONF_HEATER_ON_POWER_METER: True}, half[1])); print("  user answers a heater is on the meter (now unchecked): raised", len(a), "cleared", c == up)
     quiet = (half[0], {**half[1], "sensor.power": []}); a, c = say(up, quiet); print("  meter not recorded for a while, same entries: raised", len(a), "cleared", len(c))
     a, c = say(up, ({**half[0], C.CONF_DHW_WINDOWS: "06:00-08:00"}, half[1])); print("  an entry no rule reads changes: same keys", ids(a) == up)
+    cold = take("hot_water", "outdoor")(plant(0, pipe="valve", form="one daily")); ask, _ = say((), cold); up = ids(ask); print("tank_level raised:", [k.rsplit("_", 1)[0] for k in up])
+    a, c = say(up, ({**cold[0], C.CONF_DHW_WINDOWS: "18:00-20:00"}, cold[1])); print("  user changes the hot-water windows: raised afresh", len(a), "old id cleared", {k for k in up if k.startswith("tank_level")} <= c)
+    old = [plant(s, pipe="valve", form="weekend", minimum=50., tank_loss=2., draws=False) for s in range(10)]; new = [({**m[0], C.CONF_DHW_WINDOWS: "06:00-22:00"}, m[1]) for m in old]
+    hit = lambda since: sum(any(v.rule == "tank_level" and v.state == QUESTION for v in review(evidence(m, since))) for m in new)
+    print("weekend window changed to daily just now, right tank sensor: questioned", hit(START + timedelta(days=10)), "of 10; without the entry's change time", hit(None))
     for s in range(20):
         lost = take("loop_return", "pump_supply")(plant(s, pipe="valve"))
         if len(asked(lost)) > 1: break
@@ -86,6 +92,6 @@ if __name__ == "__main__":
                 def __init__(self, log): self.__dict__["log"] = log
                 def __getattr__(self, k): self.log.add(k); v = getattr(e, k); return Spy(v, seen) if k in ("c", "entity") else v
             named = {r for v in rule(E(read)) for r in v.roles}; entered(E(declared))
-            gaps |= {(rule.__name__, k) for k in read - declared - {"c", "entity", "kw", "hot_water", "cooling", "heater", "tank_kept"}}
+            gaps |= {(rule.__name__, k) for k in read - declared - {"c", "entity", "kw", "hot_water", "cooling", "heater", "tank_kept", "loss_scale"}}
             gaps |= {(rule.__name__, k) for v in rule(e) for k in seen - set(roles) - named}
     print("\nentries a rule reads and does not declare:", sorted(gaps) or "none")

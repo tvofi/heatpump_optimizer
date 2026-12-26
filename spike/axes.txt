@@ -1,0 +1,182 @@
+[as designed] review's probes, ten houses, right entries questioned
+  tank by volume, no valve, house slots pre-filled: 0 of 10 
+    null: tank with a probe: 0 of 10 
+    null: no tank: 0 of 10 
+  valve, no tank, one sensor on the shared return: 0 of 10 
+    null: no valve: 0 of 10 
+  status sensor in the mode slot, summer, direct floor: 0 of 10 
+    null: duty sensor: 0 of 10 
+  status sensor, summer, valve: 0 of 10 
+  weekend window, no draws, min 50, 2 W/K: 0 of 10 
+    null: daily window: 0 of 10 
+  weekend window, 1.5 W/K, min 50: 0 of 10 
+  weekend window, 1.5 W/K, min 45: 0 of 10 
+  valve_upper_direct_slab, own house sensors: 0 of 10 
+  valve_upper_direct_slab, tank charged 15 K over the need: 0 of 10 
+  valve_upper_direct_slab, no tank: 0 of 10 
+crossed axes: 5472 cells, 8064 houses, right entries questioned: 0 
+  piping | no_valve, no tank | questioned 0 of 576 | judged and fits: same_sensor 1536, order 702, hot_water_answer 369, loop_level 120, tank_level 432, power 342
+  piping | no_valve, tank with probe | questioned 0 of 384 | judged and fits: same_sensor 1680, order 440, hot_water_answer 550, tank_level 288, power 240
+  piping | no_valve, tank by volume | questioned 0 of 384 | judged and fits: same_sensor 1152, order 480, hot_water_answer 242, tank_level 288, power 240
+  piping | no_valve, tank charged 15 K over the need | questioned 0 of 384 | judged and fits: same_sensor 1680, order 784, hot_water_answer 550, tank_level 288, power 384
+  piping | single_tank_valve, tank with probe | questioned 0 of 384 | judged and fits: same_sensor 1872, order 462, hot_water_answer 588, loop_level 192, tank_level 288, power 222
+  piping | single_tank_valve, tank by volume | questioned 0 of 384 | judged and fits: same_sensor 1536, order 462, hot_water_answer 324, loop_level 80, tank_level 288, power 222
+  piping | single_tank_valve, no tank | questioned 0 of 576 | judged and fits: same_sensor 1920, order 702, hot_water_answer 498, loop_level 120, tank_level 432, power 342
+  piping | single_tank_valve, tank charged 15 K over the need, tank with probe | questioned 0 of 384 | judged and fits: same_sensor 1872, order 630, hot_water_answer 542, loop_level 192, tank_level 288, power 330
+  piping | single_tank_valve, tank charged 15 K over the need, tank by volume | questioned 0 of 384 | judged and fits: same_sensor 1536, order 630, hot_water_answer 278, loop_level 80, tank_level 288, power 330
+  piping | valve_upper_direct_slab, tank charged 15 K over the need, tank with probe | questioned 0 of 384 | judged and fits: same_sensor 1680, order 518, hot_water_answer 540, tank_level 288, power 378
+  piping | valve_upper_direct_slab, tank charged 15 K over the need, tank by volume | questioned 0 of 384 | judged and fits: same_sensor 1344, order 518, hot_water_answer 232, tank_level 288, power 378
+  piping | single_tank_valve, two floors, tank with probe | questioned 0 of 384 | judged and fits: same_sensor 1680, order 422, hot_water_answer 544, loop_level 192, tank_level 288, power 222
+  piping | single_tank_valve, two floors, tank by volume | questioned 0 of 384 | judged and fits: same_sensor 1344, order 422, hot_water_answer 324, loop_level 80, tank_level 288, power 222
+  piping | single_tank_valve, two floors, no tank | questioned 0 of 576 | judged and fits: same_sensor 1728, order 662, hot_water_answer 498, loop_level 120, tank_level 432, power 342
+  piping | valve_upper_direct_slab, tank with probe | questioned 0 of 384 | judged and fits: same_sensor 1680, order 326, hot_water_answer 554, tank_level 288, power 246
+  piping | valve_upper_direct_slab, tank by volume | questioned 0 of 384 | judged and fits: same_sensor 1344, order 326, hot_water_answer 246, tank_level 288, power 246
+  piping | valve_upper_direct_slab, no tank | questioned 0 of 576 | judged and fits: same_sensor 1728, order 462, hot_water_answer 366, tank_level 432, power 342
+  piping | two_tank_4way, tank with probe | questioned 0 of 384 | judged and fits: same_sensor 1680, order 392, hot_water_answer 544, loop_level 192, tank_level 288, power 192
+  piping | two_tank_4way, tank by volume | questioned 0 of 384 | judged and fits: same_sensor 1344, order 392, hot_water_answer 324, loop_level 80, tank_level 288, power 192
+  emitter | floor | questioned 0 of 4032 | judged and fits: same_sensor 15168, order 4928, hot_water_answer 4218, loop_level 1448, tank_level 3024, power 2688
+  emitter | radiators | questioned 0 of 4032 | judged and fits: same_sensor 15168, order 4804, hot_water_answer 3895, tank_level 3024, power 2724
+  season | winter | questioned 0 of 4032 | judged and fits: same_sensor 15168, order 7912, hot_water_answer 3757, loop_level 724, tank_level 3024, power 4032
+  season | summer | questioned 0 of 4032 | judged and fits: same_sensor 15168, order 1820, hot_water_answer 4356, loop_level 724, tank_level 3024, power 1380
+  schedule | no hot water | questioned 0 of 1008 | judged and fits: same_sensor 3456, order 1872, loop_level 300, power 576
+  schedule | off | questioned 0 of 1008 | judged and fits: same_sensor 3840, order 1188, hot_water_answer 1468, loop_level 164, tank_level 1008, power 756
+  schedule | one daily | questioned 0 of 1008 | judged and fits: same_sensor 3840, order 1104, hot_water_answer 1460, loop_level 164, tank_level 1008, power 672
+  schedule | weekend | questioned 0 of 1008 | judged and fits: same_sensor 3840, order 1032, loop_level 164, power 600
+  schedule | one day | questioned 0 of 1008 | judged and fits: same_sensor 3840, order 1104, hot_water_answer 1458, loop_level 164, tank_level 1008, power 672
+  schedule | holiday | questioned 0 of 1008 | judged and fits: same_sensor 3840, order 1104, hot_water_answer 780, loop_level 164, tank_level 1008, power 672
+  schedule | learned | questioned 0 of 1008 | judged and fits: same_sensor 3840, order 1140, hot_water_answer 1479, loop_level 164, tank_level 1008, power 708
+  schedule | two daily | questioned 0 of 1008 | judged and fits: same_sensor 3840, order 1188, hot_water_answer 1468, loop_level 164, tank_level 1008, power 756
+  mode | select and duty | questioned 0 of 2688 | judged and fits: same_sensor 10112, order 5260, hot_water_answer 8113, loop_level 800, tank_level 2016, power 1804
+  mode | status sensor | questioned 0 of 2688 | judged and fits: same_sensor 10112, order 2236, loop_level 324, tank_level 2016, power 1804
+  mode | none | questioned 0 of 2688 | judged and fits: same_sensor 10112, order 2236, loop_level 324, tank_level 2016, power 1804
+  house slots | own sensors | questioned 0 of 3648 | judged and fits: same_sensor 15936, order 4598, hot_water_answer 3900, loop_level 664, tank_level 2736, power 2478
+  house slots | as the product suggests | questioned 0 of 3648 | judged and fits: same_sensor 12864, order 4278, hot_water_answer 3636, loop_level 664, tank_level 2736, power 2478
+  house slots | one sensor on a shared return | questioned 0 of 768 | judged and fits: same_sensor 1536, order 856, hot_water_answer 577, loop_level 120, tank_level 576, power 456
+
+[apart] review's probes, ten houses, right entries questioned
+  tank by volume, no valve, house slots pre-filled: 10 of 10 {'same_sensor:house_return+pump_return': 10, 'same_sensor:house_supply+pump_supply': 10, 'hot_water_answer:house_supply': 10, 'hot_water_answer:house_return': 10}
+    null: tank with a probe: 0 of 10 
+    null: no tank: 0 of 10 
+  valve, no tank, one sensor on the shared return: 10 of 10 {'same_sensor:loop_return+pump_return': 10, 'same_sensor:house_return+pump_return': 10, 'hot_water_answer:house_return': 10, 'hot_water_answer:loop_return': 10}
+    null: no valve: 0 of 10 
+  status sensor in the mode slot, summer, direct floor: 0 of 10 
+    null: duty sensor: 0 of 10 
+  status sensor, summer, valve: 0 of 10 
+  weekend window, no draws, min 50, 2 W/K: 0 of 10 
+    null: daily window: 0 of 10 
+  weekend window, 1.5 W/K, min 50: 0 of 10 
+  weekend window, 1.5 W/K, min 45: 0 of 10 
+  valve_upper_direct_slab, own house sensors: 0 of 10 
+  valve_upper_direct_slab, tank charged 15 K over the need: 0 of 10 
+  valve_upper_direct_slab, no tank: 10 of 10 {'hot_water_answer:house_supply': 10, 'hot_water_answer:house_return': 10, 'hot_water_answer:loop_return': 10}
+crossed axes: 5472 cells, 4032 houses, right entries questioned: 528 {'same_sensor:house_return+pump_return': 384, 'same_sensor:house_supply+pump_supply': 96, 'hot_water_answer:house_supply': 96, 'hot_water_answer:house_return': 192, 'same_sensor:loop_return+pump_return': 288, 'hot_water_answer:loop_return': 216}
+  piping | no_valve, tank by volume | questioned 96 of 192 | judged and fits: same_sensor 576, order 264, hot_water_answer 240, tank_level 144, power 144
+  piping | single_tank_valve, no tank | questioned 144 of 288 | judged and fits: same_sensor 960, order 378, hot_water_answer 288, loop_level 144, tank_level 216, power 198
+  piping | single_tank_valve, two floors, no tank | questioned 144 of 288 | judged and fits: same_sensor 864, order 358, hot_water_answer 288, loop_level 144, tank_level 216, power 198
+  piping | valve_upper_direct_slab, no tank | questioned 144 of 288 | judged and fits: same_sensor 864, order 258, hot_water_answer 216, tank_level 216, power 198
+
+[mode] review's probes, ten houses, right entries questioned
+  tank by volume, no valve, house slots pre-filled: 0 of 10 
+    null: tank with a probe: 0 of 10 
+    null: no tank: 0 of 10 
+  valve, no tank, one sensor on the shared return: 0 of 10 
+    null: no valve: 0 of 10 
+  status sensor in the mode slot, summer, direct floor: 8 of 10 {'loop_level:loop_return+indoor': 8}
+    null: duty sensor: 0 of 10 
+  status sensor, summer, valve: 0 of 10 
+  weekend window, no draws, min 50, 2 W/K: 0 of 10 
+    null: daily window: 0 of 10 
+  weekend window, 1.5 W/K, min 50: 0 of 10 
+  weekend window, 1.5 W/K, min 45: 0 of 10 
+  valve_upper_direct_slab, own house sensors: 0 of 10 
+  valve_upper_direct_slab, tank charged 15 K over the need: 0 of 10 
+  valve_upper_direct_slab, no tank: 0 of 10 
+crossed axes: 5472 cells, 4032 houses, right entries questioned: 62 {'order:indoor+outdoor': 32, 'order:house_supply+house_return': 30, 'order:house_supply+loop_return': 36}
+  piping | no_valve, no tank | questioned 3 of 288 | judged and fits: same_sensor 768, order 555, hot_water_answer 216, loop_level 81, tank_level 216, power 198
+  piping | no_valve, tank with probe | questioned 2 of 192 | judged and fits: same_sensor 840, order 352, hot_water_answer 312, tank_level 144, power 144
+  piping | no_valve, tank by volume | questioned 2 of 192 | judged and fits: same_sensor 576, order 394, hot_water_answer 144, tank_level 144, power 144
+  piping | single_tank_valve, tank with probe | questioned 2 of 192 | judged and fits: same_sensor 936, order 358, hot_water_answer 336, loop_level 86, tank_level 144, power 126
+  piping | single_tank_valve, tank by volume | questioned 2 of 192 | judged and fits: same_sensor 768, order 358, hot_water_answer 192, loop_level 58, tank_level 144, power 126
+  piping | single_tank_valve, no tank | questioned 18 of 288 | judged and fits: same_sensor 960, order 519, hot_water_answer 288, loop_level 81, tank_level 216, power 198
+  piping | single_tank_valve, two floors, tank with probe | questioned 2 of 192 | judged and fits: same_sensor 840, order 319, hot_water_answer 312, loop_level 86, tank_level 144, power 126
+  piping | single_tank_valve, two floors, tank by volume | questioned 2 of 192 | judged and fits: same_sensor 672, order 319, hot_water_answer 192, loop_level 58, tank_level 144, power 126
+  piping | single_tank_valve, two floors, no tank | questioned 18 of 288 | judged and fits: same_sensor 864, order 485, hot_water_answer 288, loop_level 81, tank_level 216, power 198
+  piping | valve_upper_direct_slab, tank with probe | questioned 4 of 192 | judged and fits: same_sensor 840, order 232, hot_water_answer 312, tank_level 144, power 150
+  piping | valve_upper_direct_slab, tank by volume | questioned 4 of 192 | judged and fits: same_sensor 672, order 232, hot_water_answer 144, tank_level 144, power 150
+  piping | valve_upper_direct_slab, no tank | questioned 3 of 288 | judged and fits: same_sensor 864, order 315, hot_water_answer 216, tank_level 216, power 198
+
+[schedule] review's probes, ten houses, right entries questioned
+  tank by volume, no valve, house slots pre-filled: 0 of 10 
+    null: tank with a probe: 0 of 10 
+    null: no tank: 0 of 10 
+  valve, no tank, one sensor on the shared return: 0 of 10 
+    null: no valve: 0 of 10 
+  status sensor in the mode slot, summer, direct floor: 0 of 10 
+    null: duty sensor: 0 of 10 
+  status sensor, summer, valve: 0 of 10 
+  weekend window, no draws, min 50, 2 W/K: 5 of 10 {'tank_level:hot_water': 5}
+    null: daily window: 0 of 10 
+  weekend window, 1.5 W/K, min 50: 4 of 10 {'tank_level:hot_water': 4}
+  weekend window, 1.5 W/K, min 45: 0 of 10 
+  valve_upper_direct_slab, own house sensors: 0 of 10 
+  valve_upper_direct_slab, tank charged 15 K over the need: 0 of 10 
+  valve_upper_direct_slab, no tank: 0 of 10 
+crossed axes: 5472 cells, 4032 houses, right entries questioned: 468 {'tank_level:hot_water': 468}
+  piping | no_valve, tank with probe | questioned 24 of 192 | judged and fits: same_sensor 840, order 244, hot_water_answer 312, tank_level 144, power 144
+  piping | no_valve, tank by volume | questioned 24 of 192 | judged and fits: same_sensor 576, order 264, hot_water_answer 144, tank_level 144, power 144
+  piping | no_valve, tank charged 15 K over the need | questioned 24 of 192 | judged and fits: same_sensor 840, order 392, hot_water_answer 312, tank_level 144, power 192
+  piping | single_tank_valve, tank with probe | questioned 24 of 192 | judged and fits: same_sensor 936, order 246, hot_water_answer 336, loop_level 96, tank_level 144, power 126
+  piping | single_tank_valve, tank by volume | questioned 24 of 192 | judged and fits: same_sensor 768, order 246, hot_water_answer 192, loop_level 40, tank_level 144, power 126
+  piping | single_tank_valve, no tank | questioned 36 of 288 | judged and fits: same_sensor 960, order 378, hot_water_answer 288, loop_level 60, tank_level 216, power 198
+  piping | single_tank_valve, tank charged 15 K over the need, tank with probe | questioned 24 of 192 | judged and fits: same_sensor 936, order 366, hot_water_answer 302, loop_level 96, tank_level 144, power 186
+  piping | single_tank_valve, tank charged 15 K over the need, tank by volume | questioned 24 of 192 | judged and fits: same_sensor 768, order 366, hot_water_answer 158, loop_level 40, tank_level 144, power 186
+  piping | valve_upper_direct_slab, tank charged 15 K over the need, tank with probe | questioned 24 of 192 | judged and fits: same_sensor 840, order 272, hot_water_answer 312, tank_level 144, power 192
+  piping | valve_upper_direct_slab, tank charged 15 K over the need, tank by volume | questioned 24 of 192 | judged and fits: same_sensor 672, order 272, hot_water_answer 144, tank_level 144, power 192
+  piping | single_tank_valve, two floors, tank with probe | questioned 24 of 192 | judged and fits: same_sensor 840, order 226, hot_water_answer 312, loop_level 96, tank_level 144, power 126
+  piping | single_tank_valve, two floors, tank by volume | questioned 24 of 192 | judged and fits: same_sensor 672, order 226, hot_water_answer 192, loop_level 40, tank_level 144, power 126
+  piping | single_tank_valve, two floors, no tank | questioned 36 of 288 | judged and fits: same_sensor 864, order 358, hot_water_answer 288, loop_level 60, tank_level 216, power 198
+  piping | valve_upper_direct_slab, tank with probe | questioned 24 of 192 | judged and fits: same_sensor 840, order 190, hot_water_answer 312, tank_level 144, power 150
+  piping | valve_upper_direct_slab, tank by volume | questioned 24 of 192 | judged and fits: same_sensor 672, order 190, hot_water_answer 144, tank_level 144, power 150
+  piping | valve_upper_direct_slab, no tank | questioned 36 of 288 | judged and fits: same_sensor 864, order 258, hot_water_answer 216, tank_level 216, power 198
+  piping | two_tank_4way, tank with probe | questioned 24 of 192 | judged and fits: same_sensor 840, order 196, hot_water_answer 312, loop_level 96, tank_level 144, power 96
+  piping | two_tank_4way, tank by volume | questioned 24 of 192 | judged and fits: same_sensor 672, order 196, hot_water_answer 192, loop_level 40, tank_level 144, power 96
+
+[circuit] review's probes, ten houses, right entries questioned
+  tank by volume, no valve, house slots pre-filled: 0 of 10 
+    null: tank with a probe: 0 of 10 
+    null: no tank: 0 of 10 
+  valve, no tank, one sensor on the shared return: 0 of 10 
+    null: no valve: 0 of 10 
+  status sensor in the mode slot, summer, direct floor: 0 of 10 
+    null: duty sensor: 0 of 10 
+  status sensor, summer, valve: 0 of 10 
+  weekend window, no draws, min 50, 2 W/K: 0 of 10 
+    null: daily window: 0 of 10 
+  weekend window, 1.5 W/K, min 50: 0 of 10 
+  weekend window, 1.5 W/K, min 45: 0 of 10 
+  valve_upper_direct_slab, own house sensors: 0 of 10 
+  valve_upper_direct_slab, tank charged 15 K over the need: 7 of 10 {'order:house_supply+loop_return': 7, 'order:house_supply+house_return': 5}
+  valve_upper_direct_slab, no tank: 0 of 10 
+crossed axes: 5472 cells, 4032 houses, right entries questioned: 160 {'order:house_supply+house_return': 80, 'order:house_supply+loop_return': 160}
+  piping | valve_upper_direct_slab, tank charged 15 K over the need, tank with probe | questioned 80 of 192 | judged and fits: same_sensor 840, order 272, hot_water_answer 312, tank_level 144, power 192
+  piping | valve_upper_direct_slab, tank charged 15 K over the need, tank by volume | questioned 80 of 192 | judged and fits: same_sensor 672, order 272, hot_water_answer 144, tank_level 144, power 192
+
+[tempered] review's probes, ten houses, right entries questioned
+  tank by volume, no valve, house slots pre-filled: 0 of 10 
+    null: tank with a probe: 0 of 10 
+    null: no tank: 0 of 10 
+  valve, no tank, one sensor on the shared return: 0 of 10 
+    null: no valve: 0 of 10 
+  status sensor in the mode slot, summer, direct floor: 0 of 10 
+    null: duty sensor: 0 of 10 
+  status sensor, summer, valve: 0 of 10 
+  weekend window, no draws, min 50, 2 W/K: 0 of 10 
+    null: daily window: 0 of 10 
+  weekend window, 1.5 W/K, min 50: 0 of 10 
+  weekend window, 1.5 W/K, min 45: 0 of 10 
+  valve_upper_direct_slab, own house sensors: 0 of 10 
+  valve_upper_direct_slab, tank charged 15 K over the need: 0 of 10 
+  valve_upper_direct_slab, no tank: 0 of 10 
+crossed axes: 5472 cells, 8064 houses, right entries questioned: 68 {'loop_level:loop_return+indoor': 68}
+  piping | valve_upper_direct_slab, tank charged 15 K over the need, tank with probe | questioned 48 of 384 | judged and fits: same_sensor 1680, order 518, hot_water_answer 540, loop_level 144, tank_level 288, power 378
+  piping | valve_upper_direct_slab, tank charged 15 K over the need, tank by volume | questioned 20 of 384 | judged and fits: same_sensor 1344, order 518, hot_water_answer 232, loop_level 60, tank_level 288, power 378

@@ -1,0 +1,35 @@
+chosen before the page -> toggles shown on; what an untouched submit stores
+  nothing -> ['dhw_tank']; two zones False, buffer 35 l, hot water True; written before the submit: nothing
+  ['lower_floor'] -> ['two_zone', 'dhw_tank']; two zones True, buffer 35 l, hot water True; written before the submit: nothing
+  ['buffer_tank'] -> ['buffer_tank', 'dhw_tank']; two zones False, buffer 500 l, hot water True; written before the submit: nothing
+  ['dhw'] -> ['dhw_tank']; two zones False, buffer 35 l, hot water True; written before the submit: nothing
+  ['lower_floor', 'buffer_tank'] -> ['two_zone', 'buffer_tank', 'dhw_tank']; two zones True, buffer 500 l, hot water True; written before the submit: nothing
+  ['lower_floor', 'dhw'] -> ['two_zone', 'dhw_tank']; two zones True, buffer 35 l, hot water True; written before the submit: nothing
+  ['buffer_tank', 'dhw'] -> ['buffer_tank', 'dhw_tank']; two zones False, buffer 500 l, hot water True; written before the submit: nothing
+  ['lower_floor', 'buffer_tank', 'dhw'] -> ['two_zone', 'buffer_tank', 'dhw_tank']; two zones True, buffer 500 l, hot water True; written before the submit: nothing
+found by the device page only: buffer toggle True
+wood probe picked on the page, both answers no: page returns quick_setup with furnace True tank True | stored so far nothing
+  the same submit again is accepted: finish_setup furnace False
+the user turns a proposal off: accepted at once: finish_setup hot water False
+null: no sensor chosen, the shipped answers, as today
+
+the building answers and the heat loss they give
+  pre_1960: none 217 W/K, crawlspace 243 W/K, heated_basement 256 W/K
+  1960_1980: none 161 W/K, crawlspace 180 W/K, heated_basement 190 W/K
+  1980_2005: none 112 W/K, crawlspace 125 W/K, heated_basement 132 W/K
+  post_2005: none 77 W/K, crawlspace 86 W/K, heated_basement 91 W/K
+  low_energy: none 49 W/K, crawlspace 55 W/K, heated_basement 58 W/K
+  the structure answer changes it nowhere; one area error of factor k changes it by k
+  rule: the settled correction stands at the learner's own end, 0.3 or 3.0
+  right answers questioned: none | at 'more than twice off' instead: ['pre_1960 answered by its year, renovated to post_2005', '1960_1980 answered by its year, renovated to post_2005']
+  area entered 1.5 times too small / too large, house typical: asked False / False
+  area entered 2 times too small / too large, house typical: asked False / False
+  area entered 3 times too small / too large, house typical: asked True / False
+  area entered 4 times too small / too large, house typical: asked True / True
+  area entered 10 times too small / too large, house typical: asked True / True
+  era alone wrong, typical house: asked in 3 of 20
+
+a wrong structure answer and the learned loss (true house: 0.112 kW/K, 10.5 kWh/K; heat in steps of the hour, ten cold days; the refit's own sum)
+  mass answered 0.4 x: learned loss 0.97 x over all hours, 0.40 x over hours without heat
+  mass answered 1.0 x: learned loss 1.00 x over all hours, 1.00 x over hours without heat
+  mass answered 2.5 x: learned loss 1.06 x over all hours, 2.50 x over hours without heat

@@ -4,7 +4,7 @@ from datetime import timedelta
 from types import SimpleNamespace as NS
 from heatpump_optimizer import const as C, setup_check as sc, setup_history as sh
 class Hass:
-    config, data = NS(components={"recorder"}), {}
+    config, data, states = NS(components={"recorder"}), {}, NS(get=lambda entity_id: None)
     async def async_add_executor_job(self, f, *a): return f(*a)
 days = []
 async def history(hass, start, end, ids):
