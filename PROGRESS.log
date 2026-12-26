@@ -6,3 +6,4 @@
 1798250217 HALT ciproxy/pinfast-lf-72f45c77-s2 stays as the box published it, 3d6e8ba07ba9
 1798250217 DONE STOPPED: Stop: you run the old head 72f45c77; a new box with the new head replaces yours. Publish nothing more.
 1798250229 CKPT STOP received from orchestrator: run old head 72f45c77 stopped, nothing published snapshot a36a93712c6f
+1798250234 DONE stopped by orchestrator STOP; nothing published
