@@ -418,4 +418,4 @@ instrument self-tests rc=2 (19 of 19 steps)
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/entities.py rc=1: FAIL a3:roster  [1 registered, 84 in the committed collect() roster; missing=['binary_sensor.heat_pump_optimizer_away_mode', 'binary_sensor.heat_pump_optimizer_external_heat_source', 'binary_sensor.heat_pump_optimizer_input_probl
 REASON: self-test prepr rc=2: FAIL 6b skips a diff that reaches no selectable script, recording nothing (got 1, wanted 3)
-VERDICT: INCOMPLETE
+VERDICT: FAIL
