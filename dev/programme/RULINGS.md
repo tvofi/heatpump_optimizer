@@ -503,6 +503,14 @@ Text in parentheses before or after a quote says what it answers or binds.
 - 2026-12-26 (`R12-OWNER-ASSISTANT-GUIDE`), asked whether the AI pre-filling of
   the 11 answers in the first set-up goes too: "Yes, remove it."; and: "But it
   also means that the simple checks have to be built"
+- 2026-12-26 (`R12-CLASS-CLOSE-GOV`), on the audit dimensions: the architecture
+  dimension enumerates every special case, threshold and exception, each owing a
+  general reason and a measured benefit: "Yes."; D15 replays every known real
+  install as configured, D9 compares with the previous release, D0 runs days
+  off the forecast, D2 tests money scaling and odd prices, D8 judges a reading by
+  its role, test houses take the program's configuration path: "Yes"; and:
+  "Make sure to identify any more known installs, there are multiple users that
+  has described their setup and submitted diagnostics files"
 - 2026-12-25, on the button that asks the model for tuning proposals: "Yes,
   remove the button once the setup check replaces it"
 - 2026-12-25 (`R12-OWNER-STATELESS-DOCS`, `R12-OWNER-ROUND-PLAYBOOK`; the first
