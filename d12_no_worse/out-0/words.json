@@ -1,0 +1,22 @@
+{
+"table cell 10": "equal",
+"table house 20": "equal",
+"matrix row 0": "equal",
+"matrix row 36": "equal",
+"matrix row 72": "equal",
+"install 6 d12-installs F - cooling": "equal",
+"install 81 no_valve/zones=False/wood=True/dhw=none/buffer=probe only/valve=True": "equal",
+"install 156 no_valve/zones=True/wood=False/dhw=separate + wood coil/buffer=large/valve=False": "equal",
+"install 231 no_valve/zones=True/wood=True/dhw=combi external_station/buffer=absent/valve=True": "equal: over both days",
+"install 306 single_tank_valve/zones=False/wood=True/dhw=none/buffer=small/valve=False": "equal",
+"install 381 single_tank_valve/zones=True/wood=False/dhw=separate + wood coil/buffer=large/valve=True": "equal",
+"install 456 single_tank_valve/zones=True/wood=True/dhw=combi external_station/buffer=probe only/valve=False": "equal",
+"install 531 two_tank_4way/zones=False/wood=True/dhw=none/buffer=small/valve=True": "equal",
+"install 606 two_tank_4way/zones=True/wood=False/dhw=combi internal_coil/buffer=absent/valve=False": "equal",
+"install 681 two_tank_4way/zones=True/wood=True/dhw=combi external_station/buffer=probe only/valve=True": "equal",
+"install 756 valve_upper_direct_slab/zones=False/wood=True/dhw=none/buffer=large/valve=False": "equal",
+"install 906 valve_upper_direct_slab/zones=True/wood=True/dhw=combi external_station/buffer=small/valve=False": "equal",
+"extra minimal, power tariff": "WORSE: over both days",
+"extra minimal + pump outlet 55 C, combi, start price": "equal",
+"extra two tank, power tariff": "WORSE: over both days"
+}

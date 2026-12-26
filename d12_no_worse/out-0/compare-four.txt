@@ -1,0 +1,51 @@
+RULE 2026-12-26.1 | HOT WATER, the same bar for both trees: short when it misses more than the other by over main's null and more than 0.5 K*h in the day; whatever the size,
+a miss inside a use window beyond main's null, or over 2 K under what a window asks for as it opens. Per price, paired: worse when the mean is or two prices alone are; one alone is played twice more.
+A dearer row where MAIN is short is not worse on the first day unless the rooms' extra warmth is over a tenth of the hot water gained; the day after has its say in tally.py.
+ROWS 20 | not worse on the first day: {'equal': 17}
+NOISE on main, spread over the variants (median, 95th percentile, most): {'number': [0.059, 2.986, 8.667], 'cold': [0.0, 0.001, 0.012], 'hot': [0.0, 0.007, 0.052], 'water': [0.0, 1.127, 4.397], 'over': [0.0, 0.0, 0.0], 'starts': [1.0, 3.05, 4.0]}
+PLANNED OVER THE PUMP'S MAXIMUM, not delivered and not paid for: rows over 0.05 kWh on main and on the head: [2, 2] | most, kWh: [0.82, 0.98]
+STORE OVER THE USER'S LIMIT ALONE, more on the head than on main (the head's own stop for emitters and tap allows it above that): 0 []
+ROOMS COLDER THAN MAIN'S, any K*h more under the minimum or 0.1 K lower at the coldest:
+1
+   install 231 no_valve/zones=True/wood=True/dhw=combi external_station/buffer=abse: under the minimum 0.00 -> 0.00 K*h, coldest 19.37 -> 19.21 C, minimum 17.0
+STORE KEPT HOT FOR NOTHING, over half of the head's extra store heat above what taps (windows and run-up) or emitters ask in the step:
+2
+   install 231 no_valve/zones=True/wood=True/dhw=combi external_station/buffer=absent/valve=T: K*h above what anything asks, main 201.8, head 203.7; the head's store holds -2.2 K*h more in all
+   table cell 10: K*h above what anything asks, main 155.4, head 160.4; the head's store holds 5.8 K*h more in all
+COMBI PLANS WITHOUT A STOP TEMPERATURE PER STEP (judged by the user's limit alone): 32
+HOT WATER WITH NO PUBLISHED REQUIREMENT (reads as never short): 0 []
+SECONDS {'main': 294, 'head': 301}
+PLANTS APART by more than 0.02 K for main's own plan: 0 []
+A PLAN'S OWN TREE DOES NOT GIVE BACK ITS PUBLISHED OBJECTIVE (0.01), any variant: 0 []
+
+INCOMPLETE: 0
+
+REFUSED: THE PLAN'S WALK IS NOT THE PUBLISHED ONE: 0
+
+NOT PLAYED: 0
+
+ONLY THE HEAD FAILS: 0
+
+ONLY MAIN FAILS: 0
+
+BOTH FAIL: 0
+
+HARD POINT WORSE: 1
+   install 231 no_valve/zones=True/wood=True/dhw=combi external_station/buffer=absent/valve=True: hot water short by over 0.5 K*h: LEANS: number +0.341 (89.05 -> 89.39; noise 1.408), bill 72.19 -> 72.89, water 186.18 -> 190.72, window 174.19 -> 174.75, opening 27.14 -> 27.02, starts 5.00 -> 5.00, beyond 0.29 -> 0.38
+        by the head's own yardstick: LEANS: number +0.341
+
+A HARD POINT IN ONE PRICE ALONE: 0
+
+WORSE: 2
+   extra minimal, power tariff: WORSE: number +276.363 (17.00 -> 293.37; noise 0.000), bill 0.00 -> 5.62, starts 0.00 -> 2.00
+        by the head's own yardstick: better: number -3.984
+   extra two tank, power tariff: WORSE: number +98.167 (273.45 -> 371.61; noise 8.667), bill 71.57 -> 44.53, cold 0.01 -> 0.00, starts 1.50 -> 3.00
+        by the head's own yardstick: better: number -30.035
+
+ROOMS WARMER BY MORE THAN A TENTH OF THE HOT WATER GAINED: 0
+
+DEARER, BUT MAIN'S PLAN LEAVES HOT WATER SHORT: 0
+
+WORSE ON THE HEAD'S YARDSTICK ALONE: 0
+
+LEANS WORSE, WITHIN THE NOISE: 0
