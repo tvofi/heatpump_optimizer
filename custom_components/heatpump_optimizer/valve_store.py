@@ -289,9 +289,11 @@ def valve_flow_set(
     room through ``slab_heat_transfer`` in series, and the room's
     ``internal_gains`` cover part of its loss: the curve holds its target only
     with both in it (R11-VALVE-REFERENCE). Two zones take the upper floor's
-    loss and ``lower_heat_loss_coefficient``: a direct slab sums them; behind a
-    valve-fed slab each term weighs a zone as the steady ``_two_zone_rates``
-    solution weighs it in the room the thermostat reads (R11-SEAM-two-zone-slab)."""
+    loss and ``lower_heat_loss_coefficient``: each term weighs a zone as the steady
+    ``_two_zone_rates`` solution weighs it in the room the thermostat reads
+    (R11-SEAM-two-zone-slab). A slab fed around the valve is taken at the curve
+    too, which is exact only while the tank stands there: a hotter tank puts the
+    house over its target."""
     target = (p.mixing_valve_target or p.comfort_ceiling) if valve_target is None else float(valve_target)
     free_heat_kw = 0.0
     if not p.two_zone_enabled:
@@ -300,10 +302,6 @@ def valve_flow_set(
         free_heat_kw = p.internal_gains
         if room_heat_kw is not None:
             free_heat_kw += room_heat_kw[0] + room_heat_kw[1]
-    elif p.slab_fed_direct:
-        heat_loss_coefficient += lower_heat_loss_coefficient
-        if room_heat_kw is not None:
-            free_heat_kw = room_heat_kw[0] + room_heat_kw[1]
     else:
         r, c, k_slab = p.upper_floor_area_ratio, p.inter_zone_transfer, p.slab_heat_transfer_floored
         ua_rad = p.radiator_power_fraction * emitter_ua

@@ -12031,5 +12031,25 @@ R.check("a two-floor store loads, publishes the ratio it learned to the model, a
         f"{_oe_back[:3]} {_oe_now.zone_heat_losses}")
 
 
+# R12-ONE-ENGINE-P3: a direct slab uses the same steady zone-law curve as a valve-fed slab,
+# and flow_target_for_indoor delegates to valve_flow_set so smart_write, sysid and flow_lift match.
+_ds_cfg = {"two_zone_mode": "on", "mixing_valve_mode": "manual", "buffer_tank_volume": 300.0, "topology_layout": "valve_upper_direct_slab"}
+_ds_dir = _tr_tm.ThermalParameters.from_config(_ds_cfg)
+_ds_fed = _tr_tm.ThermalParameters.from_config({**_ds_cfg, "topology_layout": "slab_shunt"})
+_ds_md, _ds_mf = _CmTM(_ds_dir), _CmTM(_ds_fed)
+_ds_ud, _ds_uf = _ds_md._zone_loss(0.0, 0.0), _ds_mf._zone_loss(0.0, 0.0)
+_ds_ua = _tr_vs.valve_ua(_ds_dir)
+R.check("R12-ONE-ENGINE-P3: direct slab valve_flow_set and flow_target_for_indoor match the valve-fed zone law",
+        _ds_dir.slab_fed_direct and not _ds_fed.slab_fed_direct
+        and _ds_ud == _ds_uf
+        and _tr_vs.valve_flow_set(_ds_dir, 21.0, -15.0, _ds_ud[0], _ds_ua, _ds_ud[1])
+            == _tr_vs.valve_flow_set(_ds_fed, 21.0, -15.0, _ds_uf[0], _ds_ua, _ds_uf[1])
+        and _ds_md.flow_target_for_indoor(21.0, -15.0)
+            == _tr_vs.valve_flow_set(_ds_dir, 21.0, -15.0, _ds_ud[0], _ds_ua, _ds_ud[1])
+        and _tr_vs.valve_flow_set(_ds_dir, 21.0, -15.0, _ds_ud[0], _ds_ua, _ds_ud[1], (0.5, 0.3))
+            == _tr_vs.valve_flow_set(_ds_fed, 21.0, -15.0, _ds_uf[0], _ds_ua, _ds_uf[1], (0.5, 0.3)),
+        f"{_ds_md.flow_target_for_indoor(21.0, -15.0)} vs {_ds_mf.flow_target_for_indoor(21.0, -15.0)}")
+
+
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
 

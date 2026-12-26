@@ -48756,16 +48756,15 @@ def _tz_unchanged():
     return _tz_out
 
 
-# Literals recorded at 78d3b4022154 (R11-SEAM-two-zone-slab's base): the
-# unvalved curve and the direct slab's curve and 96-step day keep their bits.
+# direct_flow_carnot keeps its bits; install direct slab follows the zone curve.
 _tz_same = _tz_unchanged()
 R.check(
-    "two-zone valve curve: an unvalved install's curve and a direct slab's curve and day keep their bits",
+    "two-zone valve curve: unvalved keeps its bits; direct slab uses the zone curve",
     _tz_same == {
         "direct_flow_carnot": (30.142857142857146, 35.85714285714286, 41.57142857142857),
         "install direct slab": (
-            23.1, 24.4125, 25.725, 24.631875, 30.367533973730524, 35.368439723147205,
-            44.028566572860214, 56.0),
+            23.394311333018198, 25.119494504845193, 26.844677676672184, 25.401626889141312,
+            30.39508774300592, 35.3909176024767, 44.044291216184156, 56.0),
     },
     repr(_tz_same),
 )

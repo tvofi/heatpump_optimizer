@@ -1,0 +1,221 @@
+#!/usr/bin/env python3
+"""R12-ONE-ENGINE-P3: plans of houses whose floor slab is fed around the valve, on the zone law's curve against the curve that added up the two losses.
+
+    PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r12_direct_slab_curve.py run OUT.jsonl PART/OF [VARIANTS] [ROWS]
+    PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r12_direct_slab_curve.py follow OUT.jsonl PART/OF [VARIANTS] [ROWS]
+    PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r12_direct_slab_curve.py read OUT.jsonl...
+
+The rows are every install of ``tests/plant_cells.py`` with an active direct slab, as it stands and again with drawn emitters, losses, valve mode and
+further parts, each from a start its thermostat settled over five days. Both plans of a row are played in ONE plant of 30 s steps, once with the valve
+holding the old curve and once the new: a plan may not win by the plant it was judged in. A row's number is the product's own objective in that plant
+(bill, comfort at the product's weights, starts, end heat). VARIANTS solves run at prices moved by a millionth, both arms on the same ones: their spread is the null.
+``follow`` lives a day, planning anew every two hours from the plant's state, in plants that lose LOSSES times what is planned.
+A stored key that changes neither the solver's parameters nor its settings refuses the row, but for an entity or a value that is the default.
+``read`` marks a row worse when the new curve's mean rises by more than the spread of either arm, and names houses with the same numbers.
+"""
+import dataclasses
+import json
+import random
+import sys
+import time
+import warnings
+from datetime import timedelta
+from types import SimpleNamespace
+
+import r12_exact_zone_step as base  # first: it pins the threads and the paths
+import numpy as np
+import plant_cells
+
+from heatpump_optimizer import mixing_valve, optimizer as O, thermal_model as TM, valve_store as VS
+
+N, LOSSES, EVERY = base.N, (0.9, 1.0, 1.1), 8
+NEW = VS.valve_flow_set
+
+
+def summed(p, valve_target, outdoor_temp, heat_loss_coefficient, emitter_ua, lower_heat_loss_coefficient=0.0, room_heat_kw=None):
+    """The curve before: for a direct slab the two losses added up, over the emitters alone."""
+    if not (p.two_zone_enabled and p.slab_fed_direct):
+        return NEW(p, valve_target, outdoor_temp, heat_loss_coefficient, emitter_ua, lower_heat_loss_coefficient, room_heat_kw)
+    return mixing_valve.flow_setpoint(
+        target_temp=(p.mixing_valve_target or p.comfort_ceiling) if valve_target is None else float(valve_target), outdoor_temp=outdoor_temp,
+        heat_loss_coefficient=heat_loss_coefficient + lower_heat_loss_coefficient, emitter_ua=emitter_ua,
+        free_heat_kw=0.0 if room_heat_kw is None else room_heat_kw[0] + room_heat_kw[1])
+
+
+CURVES = {"old": summed, "new": NEW}
+
+
+def hold(curve):
+    VS.valve_flow_set = TM.valve_flow_set = CURVES[curve]
+
+
+def active(config):
+    p = TM.ThermalParameters.from_config(config)
+    return p.two_zone_enabled and p.slab_fed_direct and mixing_valve.is_throttling(p.mixing_valve_mode)
+
+
+def drawn(config, rng):
+    """The same layout with the figures the two curves differ by drawn, and one further part."""
+    part = rng.choice(({}, {"heat_pump_max_outlet_temp": 55.0}, {"upper_floor_emitter": "radiators", "lower_floor_emitter": "floor"},
+                       {"room_source_a_kind": "masonry", "room_source_a_zone": "lower", "room_source_a_surface_entity": "sensor.m"}, {"pv_enabled": True}))
+    return {**config, **part, "mixing_valve_mode": rng.choice(("smart_read", "smart_write")), "radiator_power_fraction": rng.choice((0.3, 0.45, 0.65)),
+            "inter_zone_heat_transfer": rng.choice((0.02, 0.07, 0.2)), "upper_floor_area_ratio": rng.choice((0.35, 0.6)),
+            "upper_floor_heat_loss": rng.choice((0.05, 0.09, 0.13)), "lower_floor_heat_loss": rng.choice((0.045, 0.085, 0.12))}
+
+
+def rows():
+    out = []
+    for j, (label, config) in enumerate((x for x in plant_cells.cells() if active(x[1]))):
+        for again, made in enumerate((config, drawn(config, random.Random(j)))):
+            rng = random.Random(1000 * again + j)
+            out.append((label + (" | drawn" if again else ""), made, rng.choice(("winter_cold", "winter_mild")), rng.choice(("winter_typical", "winter_extreme"))))
+    return out
+
+
+def read_back(config):
+    def built(c):
+        return TM.ThermalParameters.from_config(c), O.OptimizationConfig.from_mapping(c)
+
+    params, cfg = built(config)
+    if not active(config):
+        raise ValueError("the direct slab is not active")
+    unread = [key for key in config if built({k: v for k, v in config.items() if k != key}) == (params, cfg)]
+    return params, dataclasses.replace(cfg, horizon_hours=24, time_step_minutes=15), unread
+
+
+def problem_of(row):
+    _label, config, climate, price = row
+    params, cfg, unread = read_back(config)
+    w = [np.asarray(x, float)[:N] for x in base.weather_day(climate, base.START)]
+    hold("old")
+    return (params, cfg, base.settled(params, cfg, w), np.asarray(base.price_day(price, base.START), float)[:N], w), unread
+
+
+def about(d, problem, unread):
+    p = problem[0]
+    curve = {}
+    for name in CURVES:
+        hold(name)
+        curve[name] = round(VS.valve_flow_set(p, None, -15.0, p.upper_floor_heat_loss, VS.valve_ua(p), p.lower_floor_heat_loss), 2)
+    return d | {"unread": unread, "valve": p.mixing_valve_mode, "dhw": bool(p.dhw_enabled), "combi": bool(p.combi_tank_active), "curve": curve}
+
+
+def selected(part, only):
+    k, of = map(int, part.split("/"))
+    for j in map(int, only.split(",")) if only else range(k, len(rows()), of):
+        yield j, rows()[j]
+
+
+def write(out, d):
+    with open(out, "a", encoding="utf-8") as f:
+        print(json.dumps(d), file=f, flush=True)
+
+
+def run(out, part, variants=5, only=""):
+    base.O.HeatPumpOptimizer._solve_objectives = base._spy
+    for j, row in selected(part, only):
+        d = {"row": j, "label": row[0], "climate": row[2], "price": row[3], "got": {}}
+        try:
+            problem, unread = problem_of(row)
+            d, h = about(d, problem, unread), None
+            for v in range(int(variants)):
+                for arm in CURVES:
+                    hold(arm)
+                    plan, cpu, seen = base.solve(base.NEW, problem, v)
+                    h = h or seen
+                    for plant in CURVES:
+                        hold(plant)
+                        d["got"].setdefault(f"in {plant}", {}).setdefault(arm, []).append({"cpu": round(cpu, 2), "status": str(plan.status)[:30], **base.judge(plan, h, problem)})
+        except Exception as err:  # noqa: BLE001 - a row that cannot run is a row of the report
+            d["error"] = f"{type(err).__name__}: {err}"[:300]
+        write(out, d)
+
+
+def follow(out, part, variants=3, only=""):
+    base.O.HeatPumpOptimizer._solve_objectives = base._spy
+    for j, row in selected(part, only):
+        d = {"row": j, "label": row[0] + ", followed", "climate": row[2], "price": row[3], "got": {}}
+        try:
+            problem, unread = problem_of(row)
+            d, h = about(d, problem, unread), None
+            for loss in LOSSES:
+                for plant in CURVES:
+                    for v in range(int(variants)):
+                        for arm in CURVES:
+                            lived, h, lossy, cpu = live(problem, arm, plant, loss, v, h)
+                            hold(plant)
+                            d["got"].setdefault(f"in {plant}, losing {loss}", {}).setdefault(arm, []).append(
+                                {"cpu": round(cpu, 2), "status": "followed", **base.judge(lived, h, lossy), "miss_k": 0.0})
+        except Exception as err:  # noqa: BLE001 - a row that cannot run is a row of the report
+            d["error"] = f"{type(err).__name__}: {err}"[:300]
+        write(out, d)
+
+
+def live(problem, arm, plant, loss, variant, h):
+    params, cfg, state, px, w = problem
+    lossy = dataclasses.replace(params, house_heat_loss_scale=params.house_heat_loss_scale * loss)
+    fine, space, valve, cpu = base.Fine(lossy), np.zeros(N), np.full(N, np.nan), 0.0
+    for at in range(0, N, EVERY):
+        ahead = [np.roll(x, -at) for x in w]
+        prices = np.roll(px, -at) * (1.0 + 1e-6 * np.random.default_rng(1000 * variant + at).uniform(-1, 1, N) * (variant > 0))
+        hold(arm)
+        opt, t = O.HeatPumpOptimizer(TM.ThermalModel(params), cfg), time.process_time()
+        plan = opt.optimize(inputs=base.solve_inputs(initial_state=state, prices=prices, outdoor_temps=ahead[0], wind_speeds=ahead[1], precipitation=ahead[2],
+                                                     solar_radiation=ahead[3], start_time=base.START + timedelta(hours=at / 4)))
+        cpu, h, cut = cpu + time.process_time() - t, h or base.SEEN[0], slice(at, at + EVERY)
+        space[cut] = np.asarray(plan.power_schedule, float)[:EVERY]
+        targets = np.asarray(plan.valve_target_schedule, float)[:EVERY] if len(plan.valve_target_schedule or ()) else None
+        valve[cut] = np.nan if targets is None else targets
+        hold(plant)
+        got = fine.simulate_trajectory_batch(state, space[None, cut], TM.WeatherSeries(outdoor_temps=w[0][cut], wind_speeds=w[1][cut], precipitation=w[2][cut],
+                                                                                      solar_radiation=w[3][cut]), dt_hours=0.25, valve_targets=targets)
+        end = {name: float(got[key][0, -1]) for name, key in (("room_temperature", "room"), ("slab_temperature", "slab"), ("upper_floor_temperature", "upper"),
+                                                              ("lower_floor_temperature", "lower"), ("buffer_tank_temperature", "buffer"))}
+        state = dataclasses.replace(state, **end, outdoor_temperature=float(w[0][(at + EVERY) % N]))
+    return SimpleNamespace(power_schedule=space, dhw_power_schedule=(), dhw_temp_trajectory=None, room_temp_trajectory=np.zeros(N),
+                           valve_target_schedule=() if np.isnan(valve).any() else valve), h, (lossy, cfg, problem[2], px, w), cpu
+
+
+def each_in_its_own(got):
+    """A valve whose curve the product writes: the plant's curve moves with the plan's. For a valve nobody writes this compares two houses."""
+    if set(got) == {"in old", "in new"}:
+        yield "each in its own", {"old": got["in old"]["old"], "new": got["in new"]["new"]}
+
+
+def read(*paths):
+    joined, tally, seen, sums = {}, {}, {}, {}
+    for d in (json.loads(line) for path in paths for line in open(path, encoding="utf-8")):
+        joined[d["row"], d["label"]] = d
+    print("| row | house | valve | curve at -15, old / new | plant | old | new - old | spread old / new | cold K.h old / new | verdict |\n" + "|---" * 10 + "|")
+    for (j, label), d in sorted(joined.items()):
+        if "error" in d:
+            tally["error"] = tally.get("error", 0) + 1
+            print(f"| {j} | {label} | {d['error']} |")
+            continue
+        key = tuple(x["number"] for x in next(iter(d["got"].values()))["old"])
+        if key in seen:
+            print(f"SUSPECT: rows {seen[key]} and {j} are different houses with the same numbers")
+        seen[key] = j
+        for plant, arms in (*d["got"].items(), *each_in_its_own(d["got"])):
+            old, new = (np.array([x["number"] for x in arms[a]]) for a in ("old", "new"))
+            cold = [np.mean([x["cold_kh"] for x in arms[a]]) for a in ("old", "new")]
+            gap, spread = new.mean() - old.mean(), (float(np.ptp(old)), float(np.ptp(new)))
+            verdict = "equal" if abs(gap) <= max(*spread, 1e-9) else "worse" if gap > 0 else "better"
+            hot = [min((x["dhw_min_c"] for x in arms[a] if x["dhw_min_c"] is not None), default=0.0) for a in ("old", "new")]
+            verdict += " HOT WATER" if hot[1] < hot[0] - 0.5 else ""
+            tally[f"{plant}: {verdict}"] = tally.get(f"{plant}: {verdict}", 0) + 1
+            sums.setdefault(plant, []).append((old.mean(), gap, *cold))
+            print(f"| {j} | {label} | {d['valve']}{' combi' * d['combi']} | {d['curve']['old']} / {d['curve']['new']} | {plant} | {old.mean():.3f} | {gap:+.4f} | "
+                  f"{spread[0]:.4f} / {spread[1]:.4f} | {cold[0]:.2f} / {cold[1]:.2f} | {verdict} |")
+    print("houses", len(joined), json.dumps(tally, sort_keys=True))
+    for plant, got in sums.items():
+        print(f"{plant}: sum old {sum(x[0] for x in got):.2f}, new - old {sum(x[1] for x in got):+.3f}, cold K.h {sum(x[2] for x in got):.3f} / {sum(x[3] for x in got):.3f}")
+    print("keys that change nothing the solver reads (entities, defaults):", sorted({key for d in joined.values() for key in d.get("unread", ())}))
+
+
+if __name__ == "__main__":
+    warnings.simplefilter("ignore")
+    modes = {"run": run, "follow": follow, "read": read}
+    if len(sys.argv) < 3 or sys.argv[1] not in modes:
+        sys.exit(__doc__)
+    modes[sys.argv[1]](*sys.argv[2:])
