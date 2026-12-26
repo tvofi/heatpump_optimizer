@@ -1,3 +1,4 @@
 1798276398 INIT r12-ciproxy-disinfection-57c-arms-d2
 1798276414 HB alive
 1798276417 HB waits for done-setup
+1798276581 CKPT seed 0 run started detached on H, tree T 613130a3 snapshot 388779db942a
