@@ -140,11 +140,11 @@ TEST = "tests/card.mjs"
 P = "/config/integrations/integration/heatpump_optimizer"
 # A navigation in a pressed act branch: the Health page's Show, which R10-UX-HEALTH
 # converted from the bare `navigateTo(SETTINGS_PATH)` this anchor first named.
-NAV = '        openHaLink(host, "entities", null);\n        return;\n      } else if (act === "diagnostics")'
+NAV = '      openHaLink(host, "entities", null);\n      return;\n    } else if (act === "diagnostics")'
 DIAG = '<button type="button" class="fact-act" data-act="diagnostics">'
-LOOP = '  for (const btn of root.querySelectorAll(".fact-act")) {\n    btn.addEventListener("click", async (ev) => {'
-DISMISS = "        dismissFeedback();\n        host._render();\n        return;"
-STOP = "      stop(ev);\n      const act = btn.dataset.act;"
+LOOP = '  onButton(root, ".fact-act", async (btn, ev) => {'
+DISMISS = "      dismissFeedback();\n      host._render();\n      return;"
+ACT = "    const act = btn.dataset.act;"
 EVENT = 'host.dispatchEvent(new CustomEvent(%s, { detail: { entityId: "sensor.x" }, bubbles: true, composed: true }));'
 RUNTIME_MORE_INFO = '["hass", "more", "info"].join("-")'
 
@@ -309,8 +309,8 @@ X21 = test('        const keys = base.has("key") || base.has("code") ? [undefine
 X22 = test('      for (let j = 0; j < (first.has("target") ? nt : 1); j++) {', '      for (let j = 0; j < 1; j++) {')
 X23 = test('      if (f.type === "click" || !(isDoc(f.on) || madeNow.has(f.on))) continue;', '      continue;')
 X24 = test('    inline.size === 0, [...inline].join(", "));', '    true, [...inline].join(", "));')
-X25 = test('    .filter(([l]) => /\\baddEventListener\\s*\\(/.test(l)).map(([, i]) => i + 1);',
-           '    .filter(([l]) => /\\baddEventListener\\s*\\(/.test(l)).map(([, i]) => i + 1).filter((i) => driven.has(i));')
+X25 = test('&& !inOwner(i + 1))\n    .map(([, i]) => i + 1);',
+           '&& !inOwner(i + 1))\n    .map(([, i]) => i + 1).filter((i) => driven.has(i));')
 # #2452 round 1: the location object's every member, its aliases, the
 # interfaces, the document's page-replacing members, the refresh pragma and
 # markup the stub's parser drops, and deferred work -- each in the driven
@@ -374,14 +374,14 @@ PLANTS = {
     # Rounds 1-3 (review) and the fixer's variants.
     "R4_entry_ignored": card("    return (reg && reg.config_entry_id) || null;", "    return null;"),
     "R5_anchor_href": card(DIAG, f'<a href="{P}">open</a>' + DIAG),
-    "R6_more_info_instead_of_nav": card('        openHaLink(host, "entities", null);', "        " + EVENT % '"hass-more-info"'),
-    "R6b_pending_nav_plus_event": card('        openHaLink(host, "entities", null);',
-                                       '        openHaLink(host, "entities", null); ' + EVENT % RUNTIME_MORE_INFO),
-    "R6c_assign_fires_event": card("        openSetupSlot(host, btn.dataset.key, ev);", "        " + EVENT % RUNTIME_MORE_INFO),
+    "R6_more_info_instead_of_nav": card('      openHaLink(host, "entities", null);', "      " + EVENT % '"hass-more-info"'),
+    "R6b_pending_nav_plus_event": card('      openHaLink(host, "entities", null);',
+                                       '      openHaLink(host, "entities", null); ' + EVENT % RUNTIME_MORE_INFO),
+    "R6c_assign_fires_event": card("      openSetupSlot(host, btn.dataset.key, ev);", "      " + EVENT % RUNTIME_MORE_INFO),
     "R7b_setAttribute_unresolved": attach("a.zz", f'a.setAttribute("href", "{P}");'),
     "R7c_setAttribute_runtime_name": attach(".zz", f'a.setAttribute(["hr", "ef"].join(""), "{P}");'),
     "R7d_setAttribute_at_click": [(CARD, DIAG, '<a class="zz"></a>' + DIAG),
-                                  (CARD, STOP, STOP.replace("stop(ev);", 'stop(ev);\n      for (const a of root.querySelectorAll(".zz")) a.setAttribute(["hr", "ef"].join(""), "%s");' % P))],
+                                  (CARD, ACT, '    for (const a of root.querySelectorAll(".zz")) a.setAttribute(["hr", "ef"].join(""), "%s");\n' % P + ACT)],
     # Round 3 (review, mut3.py verbatim).
     "N1_replaceState_after_pending_push": after_nav('globalThis.history.replaceState(null, "", "/config/entities"); globalThis.dispatchEvent(new CustomEvent("location-changed"));'),
     "N2_replaceState_on_dismiss": card(DISMISS, '        globalThis.history.replaceState(null, "", "/config/entities");\n        globalThis.dispatchEvent(new CustomEvent("location-changed"));\n        return;'),
@@ -581,8 +581,8 @@ PLANTS = {
     "X1_fixture_drops_feedback_row": X1,
     "X1K5b_fixture_line_is_what_closes_K5b": X1 + K5B,
     "X2_card_gains_an_act_branch": card(
-        '      } else if (act === "apply_valve") {',
-        '      } else if (act === "navigate_home") {\n        navigateTo(SETTINGS_PATH);\n        return;\n      } else if (act === "apply_valve") {'),
+        '    } else if (act === "apply_valve") {',
+        '    } else if (act === "navigate_home") {\n      navigateTo(SETTINGS_PATH);\n      return;\n    } else if (act === "apply_valve") {'),
     "X3_anchors_drop_action": X3,
     "X3K2b_anchors_line_is_what_closes_K2b": X3 + K2B,
     "X4_recordEvent_disabled": X4,
