@@ -1,0 +1,62 @@
+ce8a690fda0 Merge P06 into batch G
+
+diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
+remerge CONFLICT (content): Merge conflict in custom_components/heatpump_optimizer/coordinator.py
+index 26b54d0903d..7ec1d94a159 100644
+--- a/custom_components/heatpump_optimizer/coordinator.py
++++ b/custom_components/heatpump_optimizer/coordinator.py
+@@ -8763,43 +8763,19 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+             self._dhw_accuracy.score_lead_predictions(now, dhw_now, window_hours=interval_h)
+ 
+         if pending is not None:
+-<<<<<<< d2bcf1cfee2 (Merge P15 into batch G)
+-            elapsed = _utc_age_seconds(now, pending["when"]) / 3600.0
+-            # Only pair up predictions with the interval they were actually
+-            # about; a restart or a long gap makes the pairing meaningless.
+-            if pairs_interval(elapsed, _longest_h(self, PAIR_MAX_H)):
+-                parts = interval_parts(pending, elapsed, _price_reads(self))  # None: no price covered it (#2229)
+-                price = interval_paid_price(pending, parts, pending.get("power") or 0.0)
+-                drawn = cycle_draw.mean_kw(self, self._measured_power)  # the interval's, not the instant's
+-                paid = interval_paid_price(pending, parts, drawn or 0.0)
+-                sample = AccuracySample(
+-                    when=now,
+-                    predicted_power_kw=pending.get("power"),
+-                    actual_power_kw=drawn,
+-                    predicted_temp=pending.get("predicted_temp"),
+-                    actual_temp=actual_now,
+-                    # #1935: the tag a post-drift recommendation excludes
+-                    # override rows by, rather than guessing at windows.
+-                    boost_space=boost.interval_boosted(pending, self),
+-                    predicted_cost=None if price is None else (pending.get("power") or 0.0) * elapsed * price,
+-                    actual_cost=None if drawn is None or paid is None else drawn * elapsed * paid,
+-                    outdoor_temp=pending.get("outdoor"),
+-                    humidity=pending.get("humidity"),
+-                    solar_radiation=pending.get("solar"),  # #2223, refit's gate
+-                    interval_h=elapsed,
+-=======
+             parts = interval_parts(pending, elapsed, _price_reads(self))  # None: no price covered it (#2229)
++            drawn = cycle_draw.mean_kw(self, self._measured_power)  # the interval's, not the instant's
+             sample = AccuracySample(
+                 when=now,
+                 predicted_power_kw=pending.get("power"),
+-                actual_power_kw=self._measured_power,
++                actual_power_kw=drawn,
+                 predicted_temp=pending.get("predicted_temp"),
+                 actual_temp=actual_now,
+                 # #1935: the tag a post-drift recommendation excludes
+                 # override rows by, rather than guessing at windows.
+                 boost_space=boost.interval_boosted(pending, self),
+                 predicted_cost=interval_cost(pending, parts, pending.get("power") or 0.0, elapsed),
+-                actual_cost=interval_cost(pending, parts, self._measured_power, elapsed),
++                actual_cost=interval_cost(pending, parts, drawn, elapsed),
+                 outdoor_temp=pending.get("outdoor"),
+                 humidity=pending.get("humidity"),
+                 solar_radiation=pending.get("solar"),  # #2223, refit's gate
+@@ -8812,7 +8788,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+             try:
+                 sample.cop_residual = self._measured_cop.residual(
+                     pending["when"], sample.outdoor_temp, self._thermal_model
+->>>>>>> 3b9ffbc5b0c (Merge P07's new head (01919f1c4f) into P06)
+                 )
+             except Exception:  # noqa: BLE001 - tag is best-effort
+                 _LOGGER.debug("COP residual tag skipped", exc_info=True)

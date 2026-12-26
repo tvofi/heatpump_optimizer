@@ -1,0 +1,31 @@
+501571c2c26 Merge R12-CLASS-CLOSE-PRODUCT part 3 into batch G
+
+diff --git a/tests/features_inputs.py b/tests/features_inputs.py
+remerge CONFLICT (content): Merge conflict in tests/features_inputs.py
+index 1a1fbc85f8e..4ec7a2aad9e 100644
+--- a/tests/features_inputs.py
++++ b/tests/features_inputs.py
+@@ -6322,7 +6322,6 @@ R.check("a version told once is told again after a read that landed; null: not w
+         (_al_told((2, 2, 1, 2)), _al_told((2, 2, 2)), _al_told((1, 1))) == (2, 1, 0),
+         f"{_al_told((2, 2, 1, 2))} {_al_told((2, 2, 2))} {_al_told((1, 1))}")
+ 
+-<<<<<<< 2a0c9a5501f (Merge commit 'refs/orch/g/p07' into HEAD)
+ R.section("R12-SEAM-actuation-feedback part 1b: the cycle's mean draw (cycle_draw)")
+ 
+ # One power-meter reading at the cycle's end stood for the whole half hour in
+@@ -6641,7 +6640,7 @@ R.check("the meter is heard once however often it is attached, and a released en
+         len(_cd_listening) == len(_cd_twice) > 0 and _cd.draw_of(_cd_watts.coord).unsub is None
+         and not any("cycle_draw" in a.__module__ for a in _cd_left),
+         f"{len(_cd_listening)} {len(_cd_twice)} {[a.__module__ for a in _cd_left]}")
+-=======
++
+ R.section("a clock set back mid span: the heat meter, the cycle's reads and the dwell")
+ from types import SimpleNamespace as _SbNs  # noqa: E402
+ from zoneinfo import ZoneInfo as _SbZone  # noqa: E402
+@@ -6862,6 +6861,5 @@ for _sb_below in ("unread", 1.0, 1.5):
+ R.check("a probe's close says why: unread, at temperature within 1 K of the target, else short of it",
+         [next((w for w in ("no usable tank reading", "could not be confirmed", "not being disinfected") if w in m), m)
+          for m in _sb_why] == ["no usable tank reading", "could not be confirmed", "not being disinfected"], str(_sb_why))
+->>>>>>> 1e6d9668313 (Check the gains' level rule on one zone, two zones and three zone groups)
+ 
+ sys.exit(R.close("FEATURE CHECKS (inputs)"))
