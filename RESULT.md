@@ -27,7 +27,7 @@ features_cycle rc=0 (6 s, logs/018.log)
 features_dhw rc=0 (7 s, logs/019.log)
 features_inputs rc=0 (68 s, logs/020.log)
 features_model rc=0 (146 s, logs/021.log)
-features_plan: NOT RUN to its end yet: running for 12 min, last line: ok   and where the re-priced candidate ranks no lower, the incumbent's last round ships, its state restored
+features_plan rc=0 (835 s, logs/022.log)
 features_surface: NOT RUN
 golden: NOT RUN
 guard_pins: NOT RUN
