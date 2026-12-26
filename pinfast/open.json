@@ -105,11 +105,13 @@
    "anchor": "custom_components/heatpump_optimizer/zone_solver.py:own_figures BOOLOP f3860c14",
    "new": "if widen_by or low is not None:",
    "passed": [
+    "tests/boost_drift_replay.py",
     "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_model.py",
-    "tests/features_surface.py"
+    "tests/features_surface.py",
+    "tests/optimality.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -124,7 +126,6 @@
     "tests/assistant.py",
     "tests/backtest.py",
     "tests/block_duty.py",
-    "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
     "tests/config_flow_steps.py",
@@ -140,7 +141,6 @@
     "tests/guard_pins.py",
     "tests/harness_headers.py",
     "tests/manual_plan.py",
-    "tests/optimality.py",
     "tests/plan_view.py",
     "tests/solar_alignment.py",
     "tests/stress.py",
@@ -155,11 +155,13 @@
    "anchor": "custom_components/heatpump_optimizer/zone_solver.py:_entries GUARD_OFF 85b4388e",
    "new": "if False:",
    "passed": [
+    "tests/boost_drift_replay.py",
     "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_model.py",
-    "tests/features_surface.py"
+    "tests/features_surface.py",
+    "tests/optimality.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -174,7 +176,6 @@
     "tests/assistant.py",
     "tests/backtest.py",
     "tests/block_duty.py",
-    "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
     "tests/config_flow_steps.py",
@@ -190,7 +191,6 @@
     "tests/guard_pins.py",
     "tests/harness_headers.py",
     "tests/manual_plan.py",
-    "tests/optimality.py",
     "tests/plan_view.py",
     "tests/solar_alignment.py",
     "tests/stress.py",
@@ -205,11 +205,13 @@
    "anchor": "custom_components/heatpump_optimizer/zone_solver.py:_zone_fields.kept CLAMP_DROP 2800409e",
    "new": "inside = (max(asked, floor))",
    "passed": [
+    "tests/boost_drift_replay.py",
     "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_model.py",
-    "tests/features_surface.py"
+    "tests/features_surface.py",
+    "tests/optimality.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -224,7 +226,6 @@
     "tests/assistant.py",
     "tests/backtest.py",
     "tests/block_duty.py",
-    "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
     "tests/config_flow_steps.py",
@@ -240,7 +241,6 @@
     "tests/guard_pins.py",
     "tests/harness_headers.py",
     "tests/manual_plan.py",
-    "tests/optimality.py",
     "tests/plan_view.py",
     "tests/solar_alignment.py",
     "tests/stress.py",
@@ -255,11 +255,13 @@
    "anchor": "custom_components/heatpump_optimizer/zone_solver.py:_zone_fields.kept CLAMP_DROP 2800409e",
    "new": "inside = min((asked), math.inf if high is None else high)",
    "passed": [
+    "tests/boost_drift_replay.py",
     "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_model.py",
-    "tests/features_surface.py"
+    "tests/features_surface.py",
+    "tests/optimality.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -274,7 +276,6 @@
     "tests/assistant.py",
     "tests/backtest.py",
     "tests/block_duty.py",
-    "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
     "tests/config_flow_steps.py",
@@ -290,7 +291,6 @@
     "tests/guard_pins.py",
     "tests/harness_headers.py",
     "tests/manual_plan.py",
-    "tests/optimality.py",
     "tests/plan_view.py",
     "tests/solar_alignment.py",
     "tests/stress.py",
