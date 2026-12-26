@@ -1,6 +1,6 @@
 """A due disinfection cycle lived with the tree's own guard, not by the planner alone.
 
-    python3 dev/audit/harnesses/disinfection_guarded.py [--tree <path>] [--jobs N] [--lives "DUE_IN CYCLE HOURS ROW;..."]
+    python3 dev/audit/harnesses/disinfection_guarded.py [--tree <path>] [--jobs N] [--seed S] [--lives "DUE_IN CYCLE HOURS ROW;..."]
 
 DUE_IN: hours until the cycle is due at the start. CYCLE off: the same life with no disinfection. ROW: a part of a house's name after
 its #, in disinfection_guarded_houses.json. Planned again every half hour, walked a quarter at a time on the tree's own thermal model.
@@ -11,7 +11,8 @@ Metric per life: hours until credited, tries given up, hours until the boost ope
 peak, K*h of hot water short of the need without a cycle, K*h of rooms under their minimum and over their maximum, kWh, bill, the heat
 the stores, floors and rooms gained over the life (left, kWh), and even: the bill less that heat, priced by what the pump would pay to make it
 again (the life's mean price, the hot-water COP at the house's mean outdoor temperature and the store's last one).
---tree runs another checkout's production code. The table ends COMPLETE when every life is in.
+--tree runs another checkout's production code. --seed S other than 0 moves each price by up to one part in a million: the same life by any
+meaning of its rows, so what differs is the noise. The table ends COMPLETE when every life is in.
 """
 import os
 
@@ -43,7 +44,7 @@ def heat_held(params, state):
     return held if getattr(params, "combi_tank_active", False) else held + params.buffer_tank_thermal_mass * state.buffer_tank_temperature
 
 
-def live(w, due_in, off, hours):
+def live(w, due_in, off, hours, seed=0):
     import numpy as np
     from homeassistant.util import dt as dt_util
     from disinfection_solve import ENDS, KEYS, START, delivered, problem, solve, the_walk
@@ -51,6 +52,8 @@ def live(w, due_in, off, hours):
     if off:
         w = {**w, "config": {**w["config"], "dhw_legionella_enabled": False}}
     params, cfg, state, px, *series = problem(w)
+    if seed:
+        px = px * (1 + 1e-6 * np.random.default_rng(seed).uniform(-1, 1, len(px)))
     none = {**w, "config": {**w["config"], "dhw_legionella_enabled": False}, "add": {"hours": 20.0}}
     base = solve(*problem(none), START)
     held0 = heat_held(params, state)
@@ -110,13 +113,13 @@ def live(w, due_in, off, hours):
             "left": round(left, 2), "even": round(even, 2)}
 
 
-def one(life):
+def one(life, seed=0):
     warnings.simplefilter("ignore")
     due_in, cycle, hours, row = life.split()
     head = {"row": row, "due_in": float(due_in), "cycle": cycle}
     try:
         (w,) = [w for name, w in json.loads(HOUSES.read_text()) if f"#{row} " in name]
-        return {**head, **live(w, float(due_in), cycle == "off", float(hours))}
+        return {**head, **live(w, float(due_in), cycle == "off", float(hours), seed)}
     except Exception as err:  # noqa: BLE001 -- a house that fails is a row
         return {**head, "error": f"{type(err).__name__}: {err}"[:300]}
 
@@ -125,13 +128,14 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--tree", type=Path, default=repo_root(__file__))
     ap.add_argument("--jobs", type=int, default=os.cpu_count())
+    ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--lives", default=LIVES)
     args = ap.parse_args()
     lives = [x for x in args.lives.split(";") if x.strip()]
     bad = 0
     with ProcessPoolExecutor(args.jobs, mp_context=multiprocessing.get_context("spawn"), initializer=enter,
                              initargs=(args.tree.resolve(),), max_tasks_per_child=1) as pool:
-        for got in pool.map(one, lives):
+        for got in pool.map(one, lives, [args.seed] * len(lives)):
             bad += "error" in got
             print(json.dumps(got), flush=True)
     print(f"{len(lives)} lives, {bad} failed:", "NOT WHOLE" if bad else "COMPLETE")
