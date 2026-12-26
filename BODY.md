@@ -4,7 +4,19 @@ Today's figure is the pump's nameplate over 15 K, 3 to 10 times too strong in th
 
 ## Head
 
-2cfa042c3a9c90bed268f540a48a3fa110d12255
+66f336f9936f996d850bf04a73f82d111ad86639
+
+## Repair after the first fix review
+
+The review of `2cfa042c3a9c90bed268f540a48a3fa110d12255` blocked on one finding: `valve_flow_written` was true in a one-zone house with a stored flow target, where the coordinator never writes the valve. The field and the coordinator now ask one predicate, `mixing_valve.flow_needs_two_zone`. No new rule, threshold or constant: the predicate is the coordinator's existing condition, moved. Without it the reviewer's house moved behind a shut thermostat and got worse by 2.79 (their measurement).
+
+- Failing test first, before the fix: `1 of 779 FEATURE CHECKS (MODEL SEAM) FAILED`, the new check.
+- Guard removed from the field (`emitters.emitter_setup`): the same check fails. The predicate as `return False`: the same check fails. The predicate without `not two_zone`: the check of a written flow from the entry fails.
+- Row `one_rad_mid_trv19` on `r12_emitter_rows.py`, mode `smart_write`, the field read from `from_config` with `two_zone_mode: off` and kind `flow`: starts 0, 0.2, 0.4 give 14458.81, 14458.30, 14458.72, each equal to `today`; `store_not_the_limit`, no move. The full table is not rerun: the fix changes one-zone houses with kind `flow` only.
+- Architecture score against `2cfa042c`: `dS +0.0000 NULL`; against main: `dS +0.0629 IMPROVES`, as before.
+- Checks at the repaired tree: `features_model.py` 779, `finite_boundary.py` 165, `config_flow_steps.py` 1302, `doc_claims.py` 487, `entities.py` 3401 checks passed; `structure.py` passed; `generality_matrix.py` `rows=73 passed=73 failed=0`; `r12_emitter_null.py --base` main `rows=73 differing=0`; `r12_emitter_coverage.py` `levels=236 unplaced=0`; `mutation_table.py --pin-killed` `2 pinned, 0 left unpinned`, one stale row for the coordinator's old line removed.
+
+The sections below describe `2cfa042c` except where this one or the matrix says otherwise.
 
 ## What it does to a house
 
@@ -70,6 +82,7 @@ Two rows go over the 23 degC maximum where today does not, `measured_hot_valve` 
 | Zone groups | today's bits, `zone_groups` | group check |
 | Direct slab, combi store, wood furnace, second source on the flow or in a room | today's bits, by name | the stays; the entry check |
 | Valve written a flow by the plan | evidence without the outlet condition; at most 45 degC and the pump's maximum outlet, never under today's flow | rows `*_flow_write*`; ceiling checks |
+| One zone with a stored flow target (nobody writes the valve) | as a hand-set valve: the outlet condition applies, a shut thermostat moves nothing | `tests/features_model.py`, the one-zone check from the entry; row `one_rad_mid_trv19` |
 | Valve written a room target, set by hand, only read, 4-way | evidence through the plan; nothing new is written | rows `*_4way*`; entry check |
 | Circulation that stops, thermostats that close, a slow outlet reading | today's bits, `store_not_the_limit` | rows `*_stop*`, `*_night*`, `*_trv*`, `*_slow_outlet` |
 | Outlet, tank or pump heat not read | today's bits, `no_outlet`, `no_tank`, `no_pump_heat` | cycle checks |
@@ -113,7 +126,7 @@ The combi design's verdict (`refs/heads/design-verdict/r12-owner-combi-layered`,
 
 ## Mutation proof
 
-`python3 tests/mutation_table.py --pin-killed --base origin/main`: `0 new unpinned site(s)`. Every site the diff adds in `custom_components/` has a row under `tests/mutation_ledger/killed_by/`, written by a run in which its driver went red and a comment-only edit survived; the drivers are `tests/features_model.py` and, for one line, `tests/config_flow_steps.py`. Ten rows under `tests/mutation_ledger/survivor_triage/` are equivalent mutants: the two type-checking guards, a return that is already false, `best >` against `>=` where equal means no move, a clip no reading reaches, and four times the boundary of position 0, where both sides give the nameplate figure (1200 cases compared, none different).
+`python3 tests/mutation_table.py --pin-killed --base origin/main`: `0 new unpinned site(s)`. Every site the diff adds in `custom_components/` has a row under `tests/mutation_ledger/killed_by/`, written by a run in which its driver went red and a comment-only edit survived; the drivers are `tests/features_model.py` and, for one line, `tests/config_flow_steps.py`. Ten equivalent mutants in nine files under `tests/mutation_ledger/survivor_triage/` are equivalent mutants: the two type-checking guards, a return that is already false, `best >` against `>=` where equal means no move, a clip no reading reaches, and four times the boundary of position 0, where both sides give the nameplate figure (1200 cases compared, none different).
 
 A sweep by hand over the design's targets (86 mutants: each constant, each half of both conditions, every stay, every void rule, the ceiling, the fallback) found the checks that were missing. With them one stays alive beside the control, a comment-only edit: `flow_target_for_indoor` with the old direct-slab test, which gives the same figure to the bit while a direct slab stays at today's value. Part 2 makes it a difference.
 
