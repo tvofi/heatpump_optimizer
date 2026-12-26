@@ -149,7 +149,7 @@ self-test gate-sweep rc=0 (0 s, logs/140.log)
 self-test code-scanning-alert-lister rc=0 (0 s, logs/141.log)
 self-test ruleset-cut-over-instrument rc=0 (0 s, logs/142.log)
 self-test sweep-driver rc=0 (0 s, logs/143.log)
-self-test gantt-and-verdict-audit: NOT RUN
+self-test gantt-and-verdict-audit rc=0 (33 s, logs/144.log)
 self-test survivor-list: NOT RUN
 self-test mutant-router: NOT RUN
 self-test ci-probe-instrument: NOT RUN
