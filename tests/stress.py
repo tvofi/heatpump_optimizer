@@ -1663,18 +1663,18 @@ def print_budget_table(table: dict) -> None:
     print("END BUDGET TABLE")
 
 
-def _memory_probe_env() -> dict:
+def _memory_probe_env(root: str | None = None) -> dict:
     """The environment every memory probe launches with, builder-stub first."""
     env = dict(os.environ)
-    tests_dir = os.path.dirname(os.path.abspath(__file__))
-    repo_root = os.path.dirname(tests_dir)
+    repo_root = root or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    tests_dir = os.path.join(repo_root, "tests")
     for part in (os.path.join(tests_dir, "hastub"),
                  os.path.join(repo_root, "custom_components")):
         env["PYTHONPATH"] = part + os.pathsep + env.get("PYTHONPATH", "")
     return env
 
 
-def _run_memory_probe(mode_args: list[str], env: dict) -> dict:
+def _run_memory_probe(mode_args: list[str], env: dict, root: str | None = None) -> dict:
     """Launch one probe subprocess (--memory-probe / --memory-baseline).
 
     The gate's own entry point, byte for byte: the same file, interpreter
@@ -1683,8 +1683,10 @@ def _run_memory_probe(mode_args: list[str], env: dict) -> dict:
     parsable last line, with the child's tail in the message.
     """
     proc = subprocess.run(
-        [sys.executable, os.path.abspath(__file__)] + mode_args,
-        capture_output=True, text=True, env=env,
+        [sys.executable,
+         os.path.join(root, "tests", "stress.py") if root else os.path.abspath(__file__)]
+        + mode_args,
+        capture_output=True, text=True, env=env, cwd=root,
     )
     try:
         return json.loads(proc.stdout.strip().splitlines()[-1])
@@ -2410,6 +2412,28 @@ def traced_fail_threshold(recorded_traced: float) -> float:
     spare.
     """
     return recorded_traced * MEMORY_BUDGET_FACTOR
+
+
+def import_floor_over_verdict(here_mb: float, base_mb: float) -> bool:
+    """Did the empty probe's watermark grow past MEMORY_BUDGET_FACTOR times
+    the baseline tree's, measured on this host? The attributable rule
+    subtracts it, so nothing else limits import-time memory (D9-s3-04).
+    """
+    return here_mb > base_mb * MEMORY_BUDGET_FACTOR
+
+
+def base_import_floor_mb(repo: str, ref: str) -> tuple[float | None, str]:
+    """``ref``'s own empty-probe watermark, or None and why not."""
+    with baseline_worktree(repo, ref) as (worktree, _tmp, where):
+        if worktree is None:
+            return None, where
+        try:
+            probe = _run_memory_probe(
+                ["--memory-baseline"], _memory_probe_env(worktree), worktree
+            )
+        except RuntimeError as err:
+            return None, str(err)[-200:]
+        return float(probe["rss_mb"]), where
 
 
 def attributable_reads_the_tree(
@@ -3822,13 +3846,24 @@ def unsampled_plant_axes(seen: dict[str, tuple[str, str]]) -> list[str]:
 # R11-OUTSIDE-ROOMS-P3 (#3616): the room history at its largest -- the options
 # page's 32 rooms (rooms.ROOMS_MAX) by the ring's 14 days of half hours -- in
 # memory, on disk and through the report, beside one reference solve.
-def _room_history_at_scale():
+#: 1.5x the largest history's observed 323 KiB stored and 1.72 MiB held
+#: (D9-s3-04), so a doubled history fails either limit.
+ROOM_HISTORY_STORED_MAX = 485 * 1024
+ROOM_HISTORY_HELD_MAX = int(2.6 * 1024 * 1024)
+
+
+def room_history_within(held_bytes: int, stored_bytes: int) -> bool:
+    return (held_bytes <= ROOM_HISTORY_HELD_MAX
+            and stored_bytes <= ROOM_HISTORY_STORED_MAX)
+
+
+def _room_history_at_scale(rows_factor: int = 1):
     import json as _rh_json
     import tracemalloc
     from heatpump_optimizer import room_history as rh
     from heatpump_optimizer.rooms import ROOMS_MAX
     rng = np.random.default_rng(3616)
-    width = rh.HISTORY_LENGTH
+    width = rh.HISTORY_LENGTH * rows_factor
     tracemalloc.start()
     history = rh.History(
         times=[rh.PERIOD_MIN * k for k in range(width)],
@@ -4634,6 +4669,11 @@ if __name__ == "__main__":
     # (e3) attributable-RSS floor (P807): records below 1.0 MiB sit inside
     # the cross-process import-floor noise (0.0-0.5 MiB on CI), so the static
     # check refuses them while the committed table passes.
+    R.check(
+        "a doubled import-time peak fails the floor rule and run noise passes",
+        import_floor_over_verdict(217.0, 108.5)
+        and not import_floor_over_verdict(108.9, 108.5),
+    )
     _low_row = {"ratio": 1.54, "rss_attrib_mb": 0.2,
                 "rss_peak_mb": 76.3, "traced_peak_mb": 0.81}
     _edge_row = {**_low_row, "rss_attrib_mb": 0.99}
@@ -5804,9 +5844,16 @@ if __name__ == "__main__":
     _rh_held, _rh_stored, _rh_report_ms = _room_history_at_scale()
     _rh_solve_ms = reference_solve()[0]
     R.check(
-        "the room history at 32 rooms by 672 rows stores under 0.5 MB at indent 2 and holds under 8 MB",
-        _rh_stored < 512 * 1024 and _rh_held < 8 * 1024 * 1024,
+        "the room history at 32 rooms by 672 rows stores under 485 KiB at indent 2 and holds under 2.6 MiB",
+        room_history_within(_rh_held, _rh_stored),
         f"stored {_rh_stored / 1024:.0f} KiB, held {_rh_held / 1024:.0f} KiB",
+    )
+    _rh_two_held, _rh_two_stored, _ = _room_history_at_scale(rows_factor=2)
+    R.check(
+        "a doubled room history fails both room-history limits",
+        _rh_two_held > ROOM_HISTORY_HELD_MAX
+        and _rh_two_stored > ROOM_HISTORY_STORED_MAX,
+        f"stored {_rh_two_stored / 1024:.0f} KiB, held {_rh_two_held / 1024:.0f} KiB",
     )
     timing_check(
         "its report costs less than one reference solve",
@@ -5876,6 +5923,17 @@ if __name__ == "__main__":
         f"  empty-probe baseline (same imports, no scenario): "
         f"{baseline_rss:.1f} MiB of RSS, subtracted from every probe below"
     )
+    if not record_mode:
+        _floor_base, _floor_where = base_import_floor_mb(
+            repository_root(), WORK_DRIFT_REF
+        )
+        R.check(
+            f"the empty probe's peak stays within {MEMORY_BUDGET_FACTOR:.1f}x "
+            "of the baseline tree's on this host (D9-s3-04)",
+            _floor_base is not None
+            and not import_floor_over_verdict(baseline_rss, _floor_base),
+            f"{baseline_rss:.1f} MiB here against {_floor_base} MiB at {_floor_where}",
+        )
 
     def _probe_or_error(label: str) -> dict | RuntimeError:
         try:

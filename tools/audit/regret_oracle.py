@@ -11,7 +11,7 @@ Usage: python3 -I tools/audit/regret_oracle.py grid [--plane price-weather|all] 
             applied to the plant), costed as the energy it commanded times the price. `C_model` is each executed
             step's booked cost, read off the plan that executed it. `C_same` is the least cost among the
             candidates given the same information, each costed on the same prices and held to the executed
-            plan's own bound violation on the plant (comfort floor and ceiling, the hot-water minimum in its
+            plan's own bound violation on the plant (comfort floor on the colder zone and ceiling on the warmer, the hot-water minimum in its
             windows and the tank rating) and to the pump's 0..max_electrical_power: the executed plan; the same
             loop with the optimizer given the plant's parameters; and `tests/optimality.py`'s two challengers on
             the executed space-heating series (the same energy moved greedily to the cheapest steps, and
@@ -208,11 +208,13 @@ class Loop:
         return float(self.np.sum((space + dhw) * self.price[:self.T] * self.DT))
 
     def score(self, space, dhw):
-        """(bound violation in degree-hours on the plant, the state the window ends in)."""
+        """(bound violation in degree-hours on the plant, the state the window ends in). Two zones read the floor
+        on the colder and the ceiling on the warmer."""
         np, DT = self.np, self.DT
         room, slab, up, low, tank = self.simulate(self.s0, space, dhw, 0, self.T)
-        r = np.minimum(up[1:], low[1:]) if self.lv["two_zone"] else np.asarray(room[1:])
-        v = float(np.sum(np.maximum(0.0, self.lo - r)) * DT + np.sum(np.maximum(0.0, r - self.hi)) * DT)
+        zones = np.array([up[1:], low[1:]] if self.lv["two_zone"] else [room[1:]])
+        cold, warm = zones.min(axis=0), zones.max(axis=0)
+        v = float(np.sum(np.maximum(0.0, self.lo - cold)) * DT + np.sum(np.maximum(0.0, warm - self.hi)) * DT)
         if self.lv["dhw"]:
             t = np.asarray(tank[1:])
             v += float(np.sum(np.maximum(0.0, self.plant.params.dhw_min_temp - t)[self.inside]) * DT
@@ -639,7 +641,20 @@ def self_test():
         Z = Loop(repo, cell_levels(TWO_ZONE_CELL), 1.0, 1)
         zsp, zdh, _ = Z.closed(1.0)
         zref = Z.score(zsp, zdh)
-        arm("score: two zones read the colder zone, executed inside, all off outside", (zref[0] < 0.01, Z.score(zsp * 0, zdh)[0] > 1.0), (True, True))
+        arm("score: two zones read the colder zone for the floor, executed inside, all off outside",
+            (zref[0] < 0.01, Z.score(zsp * 0, zdh)[0] > 1.0), (True, True))
+        # a plant whose zones are set, not simulated: 2 K outside a bound in one zone for one step is 2 * DT
+        lo0, hi0, mid = float(Z.lo[0]), float(Z.hi[0]), float(Z.lo.max() + Z.hi.min()) / 2
+        for name, up0, low0, want in (("both zones inside read 0", mid, mid, 0.0),
+                                      ("the upper zone alone above the ceiling", hi0 + 2, mid, 2.0),
+                                      ("the lower zone alone above the ceiling", mid, hi0 + 2, 2.0),
+                                      ("the upper zone alone below the floor", lo0 - 2, mid, 2.0),
+                                      ("the lower zone alone below the floor", mid, lo0 - 2, 2.0),
+                                      ("one zone above and one below count both", hi0 + 2, lo0 - 2, 4.0)):
+            up, low = (np.full(Z.T + 1, mid) for _ in range(2))
+            up[1], low[1] = up0, low0
+            Z.simulate = lambda *_, up=up, low=low: (np.full(Z.T + 1, mid), up, up, low, up)
+            arm(f"score: two zones, {name}", round(Z.score(zsp, zdh)[0], 9), round(want * Z.DT, 9))
         D = Loop(repo, cell_levels(DHW_CELL), 1.0, 1)
         dsp, ddh, _ = D.closed(1.0)
         dref = D.score(dsp, ddh)

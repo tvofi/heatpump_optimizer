@@ -694,6 +694,8 @@ PUSHERS = {
     "tools/audit/seat/closeout.py": ("fixture", "its pushes are the self-test's, into a temp bare repository; "
                                      "the live ref writes are prune_refs.py's, which is guarded"),
     "tools/pr/app_approve.sh": ("fixture", "its pushes are the self-test's, into a temp bare repository"),
+    "tools/audit/seat/batch_build_selftest.py": ("fixture", "its pushes go into the throwaway bare repository each case "
+                                                 "makes; batch_build.py itself only reads refs (ls-remote, fetch)"),
     "tools/pr/app_comment.sh": ("fixture", "its pushes are the self-test's, into a temp bare repository; "
                                 "the carry it tests only fetches"),
     "tools/audit/seat/ledger.py": ("fixture", "its pushes are the self-test's, into a temp bare repository; "
@@ -833,22 +835,22 @@ def grep(ref: str, root: Path = ROOT) -> list[tuple[str, int, str]]:
     return lines
 
 
-def check(ref: str) -> int:
-    found = sites(grep(ref))
+def check(ref: str, root: Path = ROOT, registry=PUSHERS, unread=UNREAD) -> int:
+    found = sites(grep(ref, root))
     if not found:
         print("ref_privacy: REFUSE: the scan found no push site at all, so it checked nothing", file=sys.stderr)
         return 1
 
     def text_of(path: str) -> str:
-        return subprocess.run(["git", "show", f"{ref}:{path}"], cwd=ROOT, capture_output=True,
+        return subprocess.run(["git", "show", f"{ref}:{path}"], cwd=root, capture_output=True,
                               text=True, check=True).stdout
 
-    bad = registry_refusals(found, text_of)
-    base, added, refused = content_check(ref)
+    bad = registry_refusals(found, text_of, registry, unread)
+    base, added, refused = content_check(ref, root)
     bad += refused
     for line in bad:
         print(f"ref_privacy: REFUSE {line}", file=sys.stderr)
-    guarded = sum(1 for p in found if PUSHERS.get(p, ("",))[0] == GUARDED)
+    guarded = sum(1 for p in found if registry.get(p, ("",))[0] == GUARDED)
     print(f"ref_privacy --check at {ref}: {len(found)} file(s) with a push site, {guarded} guarded, "
           f"{len(added)} line(s) added since {(base or 'nothing')[:12]} judged, {len(bad)} refused")
     return 1 if bad else 0
@@ -1718,8 +1720,8 @@ def self_test() -> int:
         g("checkout", "-q", "--orphan", "alone"); g("commit", "-q", "-m", "x"); alone = g("commit-tree", "HEAD^{tree}", "-p", base, "-m", "one clean commit")
         ok("null: the same tree built without those commits passes", content_check(alone, Path(td), fid)[2] == [], str(content_check(alone, Path(td), fid)[2]))
         g("checkout", "-q", "-f", planted)
-        ok("and check() runs it (a pin by text: check() itself needs the real tree's pushers)",
-           "content_check(ref)" in inspect.getsource(check))
+        ok("and check() runs it (a pin by text, beside the --check arm below)",
+           "content_check(ref, root)" in inspect.getsource(check))
         ok("a diff adding a line naming the host's scratch path is refused, by line and class",
            any(b.startswith("rec.log:2: account-name, uid, scratch-root, host-path") for b in bad), str(bad))
         ok("and one naming another machine's home, by the host-path shape a runner can see",
@@ -1903,16 +1905,67 @@ def self_test() -> int:
            ".claude/rules/gate-scoping.md", ".claude/hooks/pre-bash.sh", ".claude/skills/s/SKILL.md",
            ".claude/workflows/w.md", ".claude/settings.json", ".gemini/<subdir>")),
        str([leaks(t, fid) for t in (".agents/rules/gate-scoping.md", ".claude/rules/gate-scoping.md")]))
+    # --check itself over a committed tree (#4615): every refusing exit must
+    # reach the exit code. One commit per case on top of a clean origin/main.
+    import contextlib
+    import io
+    site = " ".join(("git", "push", "origin", "x")) + "\n"
+    reg = {"tools/p.sh": ("fixture", "the planted site")}
+    leak = "ran at " + under("home", "someone", "w") + "\n"
+    with tempfile.TemporaryDirectory() as td:
+        env = throwaway_git_init(td, "-q", "-b", "main")
+
+        def git(*a: str) -> None:
+            subprocess.run(["git", *a], cwd=td, env=env, check=True, capture_output=True)
+
+        def commit(files: dict) -> None:
+            for name, body in files.items():
+                Path(td, name).parent.mkdir(parents=True, exist_ok=True)
+                Path(td, name).write_text(body)
+            git("add", "-A")
+            git("commit", "-q", "--allow-empty", "-m", "c")
+
+        def cli(*commits: dict, registry=reg) -> tuple[int, str]:
+            git("checkout", "-q", "--detach", "origin/main")
+            for files in commits:
+                commit(files)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+                # self_test has a local named `main` (a repository path)
+                rc = globals()["main"](["--check", "--ref", "HEAD"], Path(td), registry, {})
+            return rc, out.getvalue()
+
+        commit({"tools/p.sh": site})
+        git("update-ref", "refs/remotes/origin/main", "HEAD")
+        rc, out = cli({"tools/ok.txt": "ok\n"})
+        ok("--check passes a clean commit, rc 0 (null control)", rc == 0 and "0 refused" in out, out)
+        rc, out = cli({"tools/p.sh": "true\n"}, registry={})
+        ok("--check refuses a tree with no push site at all, rc 1", rc == 1 and "no push site" in out, out)
+        rc, out = cli({"tools/new.sh": site})
+        ok("--check refuses a push site the registry does not name, rc 1",
+           rc == 1 and "REFUSE tools/new.sh:1: a push site" in out, out)
+        guarded = {**reg, "tools/new.sh": (GUARDED, "planted")}
+        rc, out = cli({"tools/new.sh": site}, registry=guarded)
+        ok("--check reads the committed file and refuses one registered guarded that calls no guard, rc 1",
+           rc == 1 and "calls no ref_privacy guard" in out and ", 1 guarded," in out, out)
+        rc, out = cli({"rec.log": leak})
+        ok("--check refuses a line the commit adds that names a home, rc 1", rc == 1 and "rec.log:1: host-path" in out, out)
+        rc, out = cli({f"-Users-{fake_name}-proj/x.log": "ok\n"})
+        ok("--check refuses an added file name that names a home, rc 1", rc == 1 and "added path #1" in out, out)
+        rc, out = cli({"rec.log": leak}, {"rec.log": "ok\n"})
+        ok("--check refuses a line a later commit takes out again, rc 1",
+           rc == 1 and "a commit of this branch: CONTENT" in out, out)
     print(f"ref_privacy self-test: {passed + failed} checks, {failed} failed")
     return 1 if failed else 0
 
 
-def main(argv: list[str]) -> int:
+def main(argv: list[str], root: Path = ROOT, registry=PUSHERS, unread=UNREAD) -> int:
+    """`root`, `registry` and `unread` are --check's, for the self-test's throwaway repository."""
     if argv[:1] == ["--self-test"]:
         return self_test()
     if argv[:1] == ["--check"]:
         ref = argv[argv.index("--ref") + 1] if "--ref" in argv else "HEAD"
-        return check(ref)
+        return check(ref, root, registry, unread)
     if argv[:1] == ["scrub"] and len(argv) >= 2:
         write, paths = "--write" in argv[1:], [a for a in argv[1:] if a != "--write"]
         ident, changed = Identity.of_host(), 0

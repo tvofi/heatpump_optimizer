@@ -146,7 +146,8 @@ routine.
   direction. A key it cannot classify, and a budget file it has no schema for,
   count as a raise. With no raise it passes. With one, it passes only when
   `tvofi`'s latest decisive review, read from the API at run time, is APPROVED
-  on the head SHA; it re-runs on `pull_request_review`.
+  on the head SHA, or carries to it (amendment of 2026-12-24); it re-runs on
+  `pull_request_review`.
 - **Its stale red re-runs itself.** *(Retired 2026-10-23:
   `.github/workflows/budget-raise-gate-rerun.yml` was deleted at commit `5416c02241`
   and `budget_raise_gate.py --rerun-stale` retired into `tools/ci/gate.py`
@@ -267,11 +268,11 @@ gate reads, and the agent stays declared.
   decisive only when it is APPROVED, cites exactly one mandate id ("mandate
   <id>" or its `issuecomment-<id>` URL), and that mandate covers budget raises
   (`budget-raise` or `all`) and was in force at the review's `submitted_at`.
-  The approval must still be on the head, like the owner's own. The verdict
-  line names the mandate it used.
+  The approval must still be on the head or carry to it, like the owner's own
+  (amendment of 2026-12-24). The verdict line names the mandate it used.
 - **Still refused:** a mandate expired at the review, revoked, not written by
   `tvofi`, posted on another issue or repository, scoped `code-owned`, or not the grammar; a
-  review on a non-head commit. Also refused, as stricter than asked: a `from`
+  review on a commit that does not carry to the head. Also refused, as stricter than asked: a `from`
   set before the comment was posted counts from the posting time, and a
   review citing two mandates decides nothing.
 - **Authorship stays visible.** The word that cites a mandate is itself an
@@ -317,3 +318,24 @@ exclusively permittible and possible during a valid mandate."
   approval still decides nothing.
 - The gate is pinned to the base, so this amendment grades pull requests only
   once it is on `main`.
+
+## Amendment, 2026-12-24: an approval carries while the pull request's own diff is unchanged
+
+`tvofi`'s decision of 2026-12-24, relayed by the round-12 orchestrator (#4546):
+an owner approval given on an earlier commit stays good at a new head when the
+pull request's own diff is unchanged.
+
+- **The rule** is `approval_carries` in `tools/policy/budget_raise_gate.py`. All
+  of these must hold: the head descends from the approved commit; the head's
+  tree is git's automatic merge of that commit onto the `main` it now sits on;
+  the pull request's patch is the same at both, line numbers and blob ids apart.
+  Anything that cannot be read does not carry.
+- **Who asks it.** The `budget-raise-gate` check, `merge_train.py`'s policy gate,
+  its policy post, its queue admission and its budget-raise hold, and
+  `orchestrator_tick.py`'s stale-review line. `outside.py`'s class-O approval
+  keeps decision 0017's own rule.
+- **No path is exempt.** A reviewer's verdict carries by `app_approve.sh --carry`,
+  which lets a bot's commit write a budget file. An owner approval does not
+  carry over such a commit.
+- **What stays.** A mandate is read again at the merge, and a later
+  `CHANGES_REQUESTED` still refuses.

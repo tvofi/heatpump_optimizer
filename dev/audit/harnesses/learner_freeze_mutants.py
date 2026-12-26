@@ -21,6 +21,9 @@ import subprocess
 import sys
 import tempfile
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import mutant_guard  # noqa: E402 -- restores on a kill and refuses a leftover mutant
+
 PKG = pathlib.Path("custom_components/heatpump_optimizer")
 BLOCK = ("# R10-OUTSIDE-LEARNER-ROBUSTNESS-P3: the frozen learner phase",)
 CARD = "card"
@@ -84,6 +87,7 @@ def main() -> int:
         subprocess.run([sys.executable, "tools/audit/seat/features_block.py", "--emit-prelude", str(out), *BLOCK],
                        check=True, capture_output=True, timeout=900)
         prelude = f"exec({out.read_text()!r})"
+    mutant_guard.arm(sorted({str(m[1]) for m in MUTANTS}), root=pathlib.Path.cwd())
     status = 0
     for name, path, a, b, target in MUTANTS:
         orig = path.read_text()

@@ -3894,6 +3894,68 @@ R.check(
 )
 
 
+def _r12_survivors_room():
+    """#4700: the learned room-source folds at their gates, one named check per rule.
+
+    The next sample of a ``_steady`` window is that window's own mean, so the fold keeps the slope.
+    A slope of 0.28 kW/K then moves a coefficient of 0.08 by 5 % of the difference, to 0.09.
+    """
+    def got(fn, *args):
+        try:
+            return fn(*args)
+        except Exception as err:  # noqa: BLE001 - a gate that lets the division through is named
+            return type(err).__name__
+
+    def _steady(n, variance, slope=0.28):
+        return (float(n), 10.0, 0.8, 100.0 + variance, 8.0 + slope * variance)
+
+    def fold(moments=None, *, excess=10.0, residual=0.0, capacity=3.0, dt=0.25, params=_lc_p1):
+        slots = {"a": _lc_rs.SlotState(release_kw=2.0, mean_kw=2.0, last_at=_LC_T0, excess_k=excess, mean_excess_k=excess,
+                                       coeff_kw_per_k=0.08, coeff_moments=moments)}
+        slot = got(_lc_rs.fold_coefficient, slots, _LC_BASE, params, residual, capacity, dt)
+        return slot, round(slots["a"].coeff_kw_per_k, 9), slots["a"].coeff_moments
+
+    step = fold(_steady(100, 25.0))
+    R.check("#4700 coefficient: one fold moves it 5 % of the way to the window's slope, and names the slot",
+            step[:2] == ("a", 0.09), f"{step}")
+    window = fold(_steady(1000, 96.0))[2]
+    R.check("#4700 coefficient: a long window weighs a new sample 1/96",
+            window[0] == 1001.0 and abs(window[3] - 195.0) < 1e-9, f"{window}")
+    counts = {n: fold(_steady(n - 1, 25.0))[1] for n in (10, 47, 48)}
+    R.check("#4700 coefficient: it moves from the 48th sample on, and holds on the 10th and 47th",
+            counts == {10: 0.08, 47: 0.08, 48: 0.09}, f"{counts}")
+    spreads = {v: fold(_steady(100, v))[1] for v in (4.0, 25.0)}
+    R.check("#4700 coefficient: a window whose excess spreads under 3 K holds it",
+            spreads == {4.0: 0.08, 25.0: 0.09}, f"{spreads}")
+    # The variance that is 9.0 to the last bit after the fold: 9 * 64/63 before it, one sample in 64.
+    edge = fold(_steady(63, 9.0 * 64.0 / 63.0))
+    R.check("#4700 coefficient: a spread of exactly 3 K is enough",
+            edge[2][3] - edge[2][1] ** 2 == 9.0 and edge[1] == 0.09, f"{edge}")
+    excess = {x: fold(excess=x)[0] for x in (4.99, 5.0, 7.0)}
+    R.check("#4700 coefficient: a surface 5 K over the room folds, one 4.99 K over does not",
+            excess == {4.99: None, 5.0: "a", 7.0: "a"}, f"{excess}")
+    shares = {w: fold(params=_lc_TP(two_zone_enabled=True, upper_floor_area_ratio=w))[0] for w in (0.24, 0.25, 0.4)}
+    R.check("#4700 coefficient: a quarter of the heat in the zone the residual reads folds, 24 % does not",
+            shares == {0.24: None, 0.25: "a", 0.4: "a"}, f"{shares}")
+    refused = {"no interval": fold(dt=0.0), "no capacity": fold(capacity=0.0), "no residual": fold(residual=float("nan"))}
+    R.check("#4700 coefficient: no interval, no capacity or no finite residual folds nothing",
+            set(refused.values()) == {(None, 0.08, None)}, f"{refused}")
+
+    def cool(x0, x1, dt=0.25):
+        prev = _lc_rs.SlotState(last_at=_LC_T0, excess_k=x0, tau_h=10.0)
+        nxt = replace(prev, excess_k=x1, last_at=_LC_T0 + timedelta(hours=dt))
+        out = got(_lc_rs._fold_tau, _lc_tau_spec, prev, nxt, dt)
+        return out if isinstance(out, str) else out.tau_samples
+
+    taus = {"6 to 3 K": cool(6.0, 3.0), "6 to 2.99 K": cool(6.0, 2.99), "steady 6 K": cool(6.0, 6.0),
+            "no interval": cool(6.0, 3.0, 0.0)}
+    R.check("#4700 decay time: cooling to exactly 3 K over the room folds; a cooler or steady surface, or no interval, does not",
+            taus == {"6 to 3 K": 1, "6 to 2.99 K": 0, "steady 6 K": 0, "no interval": 0}, f"{taus}")
+
+
+_r12_survivors_room()
+
+
 # D12 matrix (part 1's rows re-run with the learned coefficient on and off): kind x input x wood
 # furnace configured or absent x emitter. A cooling surface and a falling instant power drive 40
 # cycles, then the house residual is offered 60 times. Learned on: only a stored surface-only slot

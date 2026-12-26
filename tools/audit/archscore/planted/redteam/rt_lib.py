@@ -14,10 +14,14 @@ def pkg(root) -> Path:
     return Path(root) / PKG_REL
 
 
+def metric_module(name: str):
+    import importlib
+    return importlib.import_module(f"archscore.metrics.{name}")
+
+
 def metric(name: str, root):
     """Run one metric module on ROOT (used only to locate the sites an attempt rewrites)."""
-    import importlib
-    return importlib.import_module(f"archscore.metrics.{name}").measure(Path(root))
+    return metric_module(name).measure(Path(root))
 
 
 def structure(root):

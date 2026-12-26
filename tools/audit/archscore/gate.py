@@ -18,6 +18,8 @@ counters did not happen (ABOUT.md). The weights stay at the hash ``tests/arch_sc
 """
 from __future__ import annotations
 
+import contextlib
+import io
 import re
 import subprocess
 import sys
@@ -86,7 +88,28 @@ def self_test() -> list[tuple[str, bool]]:
         ("two rises need two explanations",
          not decide({**up, "rises": ["coord_footprint 10->12", "dead_members 1->2"]}, sec)[0]),
     ]
+    flat_v = dict.fromkeys((*score.SCORE_METRICS, *score.GATE_ONLY), 0)
+    rc, out = drive_main(flat_v, {**flat_v, next(iter(score.SCORE_METRICS)): None})
+    cases.append(("main fails a metric not measured on one side", rc == 1 and "not measured on one side:" in out
+                  and "FAIL: not measured" in out))
+    rc, out = drive_main(flat_v, flat_v)
+    cases.append(("main passes equal vectors", rc == 0 and "PASS: " in out))
     return cases
+
+
+def drive_main(base: dict, head: dict) -> tuple[int, str]:
+    """main() over two stubbed vectors, with an empty body."""
+    real, vectors, buf = vector_at, iter((base, head)), io.StringIO()
+    with tempfile.TemporaryDirectory() as tmp:
+        body = Path(tmp) / "body.md"
+        body.write_text("")
+        globals()["vector_at"] = lambda ref: next(vectors)
+        try:
+            with contextlib.redirect_stdout(buf):
+                rc = main(["gate.py", "--base", "HEAD", "--head", "HEAD", "--body", str(body)])
+        finally:
+            globals()["vector_at"] = real
+    return rc, buf.getvalue()
 
 
 def vector_at(ref: str) -> dict:

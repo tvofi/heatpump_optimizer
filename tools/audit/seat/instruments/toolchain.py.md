@@ -2,13 +2,18 @@
 
 - `toolchain.py` — the stable tools ref (R11-PRE-TOOLCHAIN-PIN; owner ruling
   2026-11-13, card P1): the branch `toolchain/stable`, always a commit of
-  main. This file is the one place the ref's name and the seat paths
-  (`tools/audit/seat`, `tools/pr`, `tools/audit/carry_audit.py`) exist.
-  - `behind [<dir>] [--from <sha>] [--all] [--fetch]` prints the count of
-    commits the ref holds that the checkout (or `<sha>`) lacks, over the seat
-    paths; `--all` counts every commit. A checkout level with or ahead of the
+  main. This file holds the ref's name and the seat paths
+  (`tools/audit/seat`, `tools/pr`, `tools/audit/carry_audit.py`). They are
+  repeated in `cloud_relay.sh` (`TOOLS_REF`), `tick_loop.sh` (`CODE_PATHS`)
+  and `beatd.py` (`SEAT_PATHS`, two of them).
+  - `behind [<dir>] [--from <sha>] [--all] [--fetch] [--bound N]` prints the
+    count of commits the ref holds that the checkout (or `<sha>`) lacks, over
+    the seat paths; `--all` counts every commit. A checkout level with or ahead of the
     ref prints 0, so a caller that acts on the count never moves a checkout
-    backwards. `--fetch` reads the ref from origin first.
+    backwards. `--fetch` reads the ref from origin first. `--bound N` instead
+    refuses (exit 1, a `STALE CHECKOUT` line) when `HEAD` lacks more than N
+    seat-path commits, ignoring `--from` and `--all`. With
+    `HPO_ALLOW_STALE_TOOLS` set it prints a NOTICE and exits 0.
   - `promote [<sha>] --repo <owner/name> [--dir <checkout>]` moves the ref to
     the newest main commit whose `ci.yml` push run reads MACHINERY green
     (`tools/ci/gate.py` `status`), or to `<sha>`. It refuses a commit not on

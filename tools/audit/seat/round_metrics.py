@@ -64,6 +64,22 @@ input is absent, and a partial ledger is a NO-READ, never a partial value):
                   kind. A baseline that does not resolve makes it unread (a partial
                   ledger), and so does a round with none (no finder pass, no "after
                   the baseline").
+  coverage        a round's read, printed once per report and never per week: per dimension the
+                  least examined/universe over the steps dev/audit/config/rotation.json lists, from
+                  every tracked dev/audit/rounds/round<N>/reports-*.json on origin/main. Two
+                  seats of a step sum; one seat reported by several boxes counts its fullest row. A
+                  step with no row, a dimension not run and a row whose counts do not close count 0. A
+                  seat a report lists as missing and none reports leaves its dimension unread, and
+                  rows that state no universe (rounds 9 and 10) leave the round unread. A share is
+                  floored to three decimals, so only a whole dimension prints 1.000.
+                  THE CARRY (0018's amendment for a trimmed round): where the round holds
+                  sweep_coverage.json, a `not_reached` cell of a step that ledger holds whole counts
+                  as examined if it names a file, and no file it names, nor any its tests/closures.json
+                  closure reads, changed between the ledger's `from` and the report's baseline. A
+                  cell naming no file or an ambiguous one, a cell holding a word shaped like a file
+                  (a slash, a known extension) that resolves to none, a list whose cells do not close the row, and
+                  a `whole_scope` dimension carry nothing. A step reported over fewer cells than the
+                  sweep's says so: a universe narrowed to the trim is the false move of 0018 section 5.
 
 INPUTS under D, written by `produce` (the completed CI run listing since the open
 round's start -- split by `created` range when a query hits GitHub's 1000-run cap --
@@ -126,6 +142,13 @@ CLOSURE = re.compile(r"merge batches, closure (\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::
 BASELINE = re.compile(r'"baseline_sha":\s*"([0-9a-f]{7,40})"')
 # git grep -E uses POSIX ERE on BSD/Apple git, where \s matches literal 's'; derive from BASELINE.
 BASELINE_ERE = BASELINE.pattern.replace(r"\s", "[[:space:]]")
+
+
+# A finder's report file, and the cells one grouped `not_reached` item names ("defrost.py: 42 unpinned sites").
+REPORTS = re.compile(r"/reports-[^/]*\.json$")
+ITEM_CELLS = re.compile(r"\b(\d+) (?:unpinned )?(?:units|mutants|sites|cells)\b")
+ROTATION = "dev/audit/config/rotation.json"
+SWEEP = "dev/audit/rounds/round{n}/sweep_coverage.json"
 
 
 def epoch(s: str) -> float:
@@ -366,6 +389,101 @@ def unexamined_line(d: Path, rnd: dict | None, merges: list | None, a: float, b:
         kinds = "by kind " + (", ".join(f"{k} {c}" for k, c in sorted(tally.items())) or "none")
     return (f"unexamined {len(un)}/{len(prod)} = {100 * len(un) / len(prod):.0f}% (production merges in the window "
             f"no finder baseline of round {n} contains; {len(shas)} baselines; {kinds})")
+
+
+# ------------------------------------------------------------------ coverage
+
+def show_json(repo: Path, ref: str, path: str):
+    p = subprocess.run(["git", "show", f"{ref}:{path}"], cwd=repo, capture_output=True, text=True)
+    return json.loads(p.stdout) if p.returncode == 0 else None
+
+
+def unchanged_cells(repo: Path, sweep: str, base: str):
+    """item -> whether it names one or more files, each unchanged from <sweep> to <base> with every file its closure reads."""
+    changed = set(git(repo, "diff", "--name-only", "--no-renames", sweep, base).splitlines())
+    closures = (show_json(repo, base, "tests/closures.json") or {}).get("closures") or {}
+    stale = changed | {s for s, reads in closures.items() if changed & set(reads)}
+    files = changed | set(git(repo, "ls-tree", "-r", "--name-only", base).splitlines())
+    paths: dict[str, set] = {}  # a file's bare name -> every file of that name; a full path names itself alone
+    for f in files:
+        paths.setdefault(f.rpartition("/")[2], set()).add(f)
+    paths.update((f, {f}) for f in files)
+
+    exts, bare = {Path(f).suffix for f in files} - {""}, {t for t in paths if "/" not in t and not Path(t).suffix}
+    alt = lambda xs: "|".join(map(re.escape, sorted(xs)))
+    # a word that reads as a path, a file with a known extension, or an extensionless file's name inside a longer word
+    shaped = re.compile(rf"/|(?i:{alt(exts)})(?![A-Za-z0-9])|(?<![A-Za-z0-9])(?:{alt(bare)})(?![A-Za-z0-9])")
+
+    def held(item: str) -> bool:
+        words = []
+        for w in re.findall(r"[\w./@+-]+", item):
+            t = w if w in paths else w.removeprefix("./").rstrip(".")
+            if t in paths:
+                words.append((t, paths[t]))
+            elif shaped.search(w):
+                return False
+        named = [fs for t, fs in words if t not in bare]
+        return bool(named) and all(len(fs) == 1 and not fs & stale for _, fs in words)
+    return held
+
+
+def carried(row: dict, left: int, held) -> int:
+    """How many of a row's <left> unexamined cells the sweep's examination still covers."""
+    items = row.get("not_reached") or []
+    sizes = [1] * len(items) if len(items) == left else [int(m[1]) if (m := ITEM_CELLS.search(i)) else 0 for i in items]
+    return sum(k for i, k in zip(items, sizes) if held(i)) if sum(sizes) == left else 0
+
+
+def coverage_lines(rnd: dict | None) -> list[str]:
+    if rnd is None:
+        return ["coverage unread (a round's read: --round names the round)"]
+    n, repo, ref = rnd["n"], rnd["repo"], "origin/main"
+    names = git(repo, "ls-tree", "--name-only", ref, f"dev/audit/rounds/round{n}/").splitlines()
+    docs = [show_json(repo, ref, f) for f in names if REPORTS.search(f)]
+    seats = [(s, rep) for doc in docs for s, rep in doc["reports"].items() if rep]
+    dims = {d: e["steps"] for d, e in (show_json(repo, ref, ROTATION) or {}).items() if isinstance(e, dict) and e.get("steps")}
+    if not seats or not dims:
+        return [f"coverage unread (round {n}: {len(seats)} finder reports, {len(dims)} dimensions in {ROTATION} on {ref})"]
+    if blind := sum("universe" not in c for _, rep in seats for c in rep.get("coverage") or []):
+        return [f"coverage unread (round {n}: {blind} step rows state no universe)"]
+    sweep = show_json(repo, ref, SWEEP.format(n=n)) or {"from": None, "whole_scope": [], "steps": {}}
+    held: dict = {}
+    if sweep["from"]:
+        for base in sorted({rep["baseline_sha"] for _, rep in seats}):
+            try:
+                held[base] = unchanged_cells(repo, sweep["from"], base)
+            except subprocess.CalledProcessError:
+                return [f"coverage unread (round {n}: the sweep's carry needs {sweep['from'][:10]} and {base[:10]} in this clone)"]
+    rows: dict = {}  # step -> seat -> (cells examined or carried, universe, cells carried)
+    for seat, rep in seats:
+        for c in rep.get("coverage") or []:
+            step, un = c["step"], c["universe"] or 0
+            ex = c["examined"] or 0
+            ex = ex if ex in range(un + 1) else 0
+            swept = sweep["steps"].get(step)
+            credit = swept and 0 < swept["universe"] == swept["examined"] and step.split(".")[0] not in sweep["whole_scope"]
+            more = carried(c, un - ex, held[rep["baseline_sha"]]) if credit else 0
+            old = rows.setdefault(step, {}).get(seat, (0, un, 0))
+            rows[step][seat] = max(old, (ex + more, un, more), key=lambda v: v[0] / v[1] if v[1] else 0)
+    silent = {s for doc in docs for s in doc.get("missing") or []} - {s for s, _ in seats}
+    out, full = [], 0
+    for d, steps in dims.items():
+        if gone := sorted(s for s in silent if s.split("-")[0] == d):
+            out.append(f"coverage {d} unread (no report from {', '.join(gone)})")
+            continue
+        tot = {k: [sum(v) for v in zip(*rows[k].values())] if k in rows else [0, 0, 0] for k in (f"{d}.{s}" for s in steps)}
+        least = min(ex / un if un else 0 for ex, un, _ in tot.values())
+        full += least == 1
+        below = [f"{k} {ex}/{un}" if k in rows else f"{k} no row" for k, (ex, un, _) in tot.items() if ex < un or not un]
+        sweeps = {k: (sweep["steps"].get(k) or {}).get("universe") or 0 for k in tot if k in rows}
+        parts = [f"{len(steps)} steps"] + [f"{name}: {', '.join(xs)}" for name, xs in (
+            ("below 1", below), ("carried from the sweep", [f"{k} {v[2]}" for k, v in tot.items() if v[2]]),
+            ("fewer cells than the sweep's", [f"{k} {tot[k][1]} of {u}" for k, u in sweeps.items() if tot[k][1] < u])) if xs]
+        out.append(f"coverage {d} {math.floor(least * 1000) / 1000:.3f} ({'; '.join(parts)})")
+    stray = sum(len(v) for k, v in rows.items() if k.split(".")[-1] not in dims.get(k.split(".")[0], []))
+    return [f"coverage {full}/{len(dims)} dimensions at 1 (round {n}: the least examined/universe over each dimension's steps; "
+            f"{sum(len(v) for v in rows.values())} step rows on {ref}"
+            + (f"; {stray} name no step of {ROTATION}" if stray else "") + ")"] + out
 
 
 def window_lines(d: Path, a: float, b: float, checks: str, rnd: dict | None = None) -> list[str]:
@@ -678,7 +796,7 @@ def main(argv: list[str]) -> int:
     for k, (s, e) in enumerate(spans):
         name = "window" if k == 0 else f"week {k}" + (" (short)" if e - s < WEEK_S else "")
         print(f"== {name} {iso(s)} .. {iso(e)} ({state})")
-        print("\n".join(window_lines(a.dir, s, e, gate_checks(a.repo, s, e), rnd)))
+        print("\n".join(window_lines(a.dir, s, e, gate_checks(a.repo, s, e), rnd) + (coverage_lines(rnd) if k == 0 else [])))
     return 0
 
 

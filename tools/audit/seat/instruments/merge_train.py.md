@@ -222,12 +222,16 @@
   with one `INTRODUCED <step>` line each, and a head job concluding timed_out
   adds `JOB_TIMED_OUT` unless every step it cancelled is out of scope: a finding
   of the pull request (`introduced_at`, R10-INTRODUCED-REDS-BARRIER). No
-  merge-base job is read. The latest run by id is read; one still running reads
+  merge-base job is read. A reached red that is red at the same step of main's
+  latest concluded `instrument-self-tests` job (`main_selftest_job`, over main's
+  newest 50 pushes) is main's and gets no line; no such job, or one that cannot
+  be read, clears nothing (D13-s2-01). The latest run by id is read; one still running reads
   WAIT (rc 3) where the required set is green. A scope git cannot read (or a
   FULL selection) counts every head red, a step skipped by scoping is never red,
   and an unreadable listing or job, a job-level cancelled or startup_failure, or
   a red job with no red step is rc 2. A head job not red (no run, success,
-  skipped) costs no extra read; else one job-step read and three git reads.
+  skipped) costs no extra read; else one job-step read and three git reads, and
+  for a reached red one listing, one check-run read per push walked and one job-step read of main.
   `introduced <sha> [--base <sha>]` prints those lines alone: rc 1 any, 0 none, 3 running, 2 unreadable. A required context red at main's tip whose workflow run is at
   attempt 1 and failed on infrastructure alone (every failed job but `gate`
   logs an API rate-limit or unreachable string, and `gate` printed

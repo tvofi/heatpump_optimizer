@@ -1,5 +1,5 @@
 {
-  "_comment": "Defects present when policy_lint landed, each with its recorded number of occurrences. A finding not listed here is an error; MORE occurrences of a listed one is an error; fewer is an error until re-recorded; an entry that no longer fires is an error. The list may only shrink. Regenerate with --record-known-bad; growing it is a deliberate edit a reviewer reads.",
+  "_comment": "Defects present when policy_lint landed, each with its recorded number of occurrences. A finding not listed here is an error; MORE occurrences of a listed one is an error; fewer is an error until re-recorded; an entry that no longer fires is an error. The list may only shrink: ledger-growth refuses a new entry or a larger count against the merge base. After a fix, re-record with --record-known-bad.",
   "recorded_at": "63816b85706b245af8a6c4072cdb27ae03569f7b",
   "entries": [
     {
