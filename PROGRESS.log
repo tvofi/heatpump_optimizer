@@ -45,3 +45,4 @@
 1798251451 HB FINDING for D2 ca2af75a: tools/audit/archscore metric hub_solve_writes does not finish on D2's tree (100 s limit; full run killed near 14 GB), also with main's scorer; main itself 48 s. arch-score would hang on D2's pull request. tests/stress.py fails 4 of 136 there too
 1798251455 HB BODY at handoff-wip/r12-simplify-p10-body 1575e8f9: body_push refuses while D2's diff counts against main; re-run body_push once D2 is in main
 1798251460 DONE 3e6c2b6c9ff36f67912289961e6e7bf463390bc2 handoff/r12-simplify-p10 on D2 ca2af75a: M30 out; M31 stays (exact score +0.95 %, limit 0.5 %); M32 stays (out: up to +2.2 %)
+1798251464 DONE finished
