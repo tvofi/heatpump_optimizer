@@ -28,3 +28,4 @@
 1798262109 CKPT loop work removed; timing side by side
 1798262114 HB waits for done-pereval
 1798262253 HB alive
+1798262387 HB waits for t2.jsonl.done
