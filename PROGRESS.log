@@ -3,3 +3,4 @@
 1798255898 CKPT verdict read; writing the save-count checks snapshot 8978a93fb591
 1798256059 HB waits for done-none
 1798256356 CKPT committed 05f751bb; prepr running snapshot 4e917ab2a996
+1798256361 HB waits for done-prepr
