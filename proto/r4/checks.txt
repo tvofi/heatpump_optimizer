@@ -1,0 +1,57 @@
+Checks of revision 4, on the tree of this commit. The lives ran on this tree before one edit: the migration's default (unasked, share 0.7). Every life states its share, so the edit reaches none of them.
+
+== path_check.py, this tree
+layout single_tank_valve wood tank - zones 1: right on 97
+layout single_tank_valve wood tank - zones 2: right on 48
+layout two_tank_4way wood tank wood zones 2: right on 37
+layout valve_upper_direct_slab wood tank - zones 2: right on 12
+(a wrong one: heat below kWh, lower zone gains, wood tank K, scalar against batch, heat the space solve sees)
+installs 194 wrong 0
+
+== path_check.py, the tree of 6181de5eab
+Two reasons for WRONG: on the 37 with a wood tank the heat warms the wood tank, the fault. On the 141 others the valve passes part of it on in the same step, which is no fault; the check asks for the whole of it in the buffer.
+layout single_tank_valve wood tank - zones 1: WRONG on 97
+layout single_tank_valve wood tank - zones 2: WRONG on 32
+layout single_tank_valve wood tank - zones 2: right on 16
+layout two_tank_4way wood tank wood zones 2: WRONG on 37
+layout valve_upper_direct_slab wood tank - zones 2: WRONG on 12
+(a wrong one: heat below kWh, lower zone gains, wood tank K, scalar against batch, heat the space solve sees)
+installs 194 wrong 178
+('47 no_valve/zones=False/wood=False/dhw=combi internal_coil/buffer=absent/valve=True', 0.609, np.float64(0.235), 0.0, 0.0, 2.028)
+('49 no_valve/zones=False/wood=False/dhw=combi internal_coil/buffer=probe only/valve=True', 0.609, np.float64(0.235), 0.0, 0.0, 2.028)
+('53 no_valve/zones=False/wood=False/dhw=combi internal_coil/buffer=large/valve=True', 0.609, np.float64(0.33), 0.0, 0.0, 2.028)
+('55 no_valve/zones=False/wood=False/dhw=combi tank_in_tank/buffer=absent/valve=True', 0.609, np.float64(0.235), 0.0, 0.0, 2.028)
+('57 no_valve/zones=False/wood=False/dhw=combi tank_in_tank/buffer=probe only/valve=True', 0.609, np.float64(0.235), 0.0, 0.0, 2.028)
+('61 no_valve/zones=False/wood=False/dhw=combi tank_in_tank/buffer=large/valve=True', 0.609, np.float64(0.33), 0.0, 0.0, 2.028)
+('63 no_valve/zones=False/wood=False/dhw=combi external_station/buffer=absent/valve=True', 0.609, np.float64(0.235), 0.0, 0.0, 2.028)
+('65 no_valve/zones=False/wood=False/dhw=combi external_station/buffer=probe only/valve=True', 0.609, np.float64(0.235), 0.0, 0.0, 2.028)
+('69 no_valve/zones=False/wood=False/dhw=combi external_station/buffer=large/valve=True', 0.609, np.float64(0.33), 0.0, 0.0, 2.028)
+('71 no_valve/zones=False/wood=False/dhw=combi custom/buffer=absent/valve=True', 0.609, np.float64(0.235), 0.0, 0.0, 2.028)
+('73 no_valve/zones=False/wood=False/dhw=combi custom/buffer=probe only/valve=True', 0.609, np.float64(0.235), 0.0, 0.0, 2.028)
+('77 no_valve/zones=False/wood=False/dhw=combi custom/buffer=large/valve=True', 0.609, np.float64(0.33), 0.0, 0.0, 2.028)
+
+== zones_check.py
+2 groups active True | heat below 0.609, joint walk gains 0.609, batch gains 0.552 of its own 0.552 kWh
+3 groups active True | heat below 0.609, joint walk gains 0.609, batch gains 0.552 of its own 0.552 kWh
+
+== setpoint_check.py
+ordinary tank 45/40                                asked 45.0 tank 45.0 everyday cap 45.0 cycle 60.0 hard cap 60.0 | cycle at or over the everyday tank True
+coil 0.85, 45/40                                   asked 45.0 tank 50.0 everyday cap 50.0 cycle 60.0 hard cap 60.0 | cycle at or over the everyday tank True
+station 0.75, 45/40                                asked 45.0 tank 55.3 everyday cap 55.3 cycle 60.0 hard cap 60.0 | cycle at or over the everyday tank True
+coil 0.85, 55/50, disinfection 60, store max 70    asked 55.0 tank 61.8 everyday cap 61.8 cycle 61.8 hard cap 61.8 | cycle at or over the everyday tank True
+effectiveness 1.0, 65 asked, pump limit 55         asked 65.0 tank 55.0 everyday cap 55.0 cycle 60.0 hard cap 60.0 | cycle at or over the everyday tank True
+
+== migration_check.py
+type before, answer after, share read, second run changes nothing: installs
+('custom', 'unasked', 0.7, True) 48
+('custom', None, 0.0, True) 80
+('external_station', 'unasked', 0.7, True) 48
+('external_station', None, 0.0, True) 80
+('internal_coil', 'unasked', 0.7, True) 48
+('internal_coil', None, 0.0, True) 80
+('tank_in_tank', 'tank_in_tank', 0.0, True) 48
+('tank_in_tank', None, 0.0, True) 80
+(None, 'unasked', 0.7, True) 2
+
+== null.py, main against this tree, every 14th install of other.json
+35 rows, identical 35 ; distinct plans 26 : the repeats differ in entity names, or in a hot-water key at its default or without effect in their layout

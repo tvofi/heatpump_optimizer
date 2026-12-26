@@ -199,6 +199,16 @@ def tank_charge_rate(
     return np.minimum(dT_buf, dT_cap), np.maximum(0.0, dT_buf - dT_cap) * c_buf
 
 
+def buffer_charged(p: ThermalParameters, buffer_c: Any, below_kw: float, dt_hours: float) -> tuple[Any, Any]:
+    """The buffer tank after ``below_kw`` of a hot-water charge went into it, and what its ceiling refused, kW.
+
+    The store's own heat: no wood tank, no valve and no emitter is on its way, so every walk calls this once
+    beside its space step, floats or a batch, whatever the layout."""
+    c_buf = buffer_capacity(p)
+    warmed = np.minimum(buffer_c + below_kw * dt_hours / c_buf, np.maximum(buffer_c, p.buffer_max_temp))
+    return warmed, below_kw - (warmed - buffer_c) * c_buf / dt_hours
+
+
 def valve_ua(p: ThermalParameters) -> float:
     """Every emitter's conductance behind a valve, kW/K, backed out of the
     nameplate output at the design flow-to-zone difference."""

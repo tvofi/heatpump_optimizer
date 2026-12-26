@@ -1076,6 +1076,8 @@ DEFAULT_DHW_LEGIONELLA_MIN_INTERVAL_DAYS: Final = 5.0
 COMBI_UPPER_SHARE: Final = 0.5
 #: K the tank is held above what the tap minimum needs, so that a draw before the pump's restart still meets it.
 COMBI_TAP_MARGIN_K: Final = 4.0
+#: The share of a hot-water charge that warms the lower part of a store without a clear difference between top and bottom.
+COMBI_CHARGE_BELOW_UNIFORM: Final = 0.7
 CONF_DHW_COMBI_TANK_ENABLED: Final = "dhw_combi_tank_enabled"
 DEFAULT_DHW_COMBI_TANK_ENABLED: Final = False
 CONF_DHW_COMBI_TANK_TYPE: Final = "dhw_combi_tank_type"
