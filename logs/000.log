@@ -6,3 +6,5 @@ ran tests/features_dhw.py exit=0 wall=6s
 ran tests/features_actuation.py exit=0 wall=79s
 ran tests/block_duty.py exit=0 wall=16s
 ran tests/boost_duration.py exit=0 wall=1s
+ran tests/doc_claims.py exit=0 wall=361s
+ran tests/plan_view.py exit=0 wall=2s
