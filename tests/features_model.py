@@ -11899,21 +11899,23 @@ for _oe_name, _oe_p in (("two zones", _oe_straight), ("one zone", _oe_one)):
             _oe_vs.valve_ua(_oe_p) == _oe_nameplate and _oe_uas(_oe_p) == ((0.5 * 20.0 / 15.0,) * 2 if _oe_p.two_zone_enabled else (_oe_nameplate,)))
 
 _oe_stays = {
-    "no_valve": dict(mixing_valve_mode="none"), "direct_slab": dict(topology_layout_override=_oe_c.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB),
+    "no_valve": dict(mixing_valve_mode="none"),
     "combi": dict(dhw_combi_tank_enabled=True), "second_source": dict(second_source=True),
-    "emitters_unanswered": dict(upper_floor_emitter=None), "one_kind_two_floors": dict(upper_floor_emitter="floor"),
+    "emitters_unanswered": dict(upper_floor_emitter=None),
 }
 for _oe_why, _oe_fields in _oe_stays.items():
     _oe_p = _oe_replace(_oe_two, **_oe_fields)
     R.check(f"the {_oe_why} stay: evidence for position 1 leaves today's bits, and the reason is named",
             _oe_em.evidence_stay(_oe_p) == _oe_why and _oe_readers(_oe_at(_oe_p, 1.0)) == _oe_readers(_oe_p), str(_oe_em.evidence_stay(_oe_p)))
-R.check("null: with none of them the house has no stay, and position 1 moves it",
-        _oe_em.evidence_stay(_oe_two) is None and _oe_readers(_oe_at(_oe_two, 1.0)) != _oe_readers(_oe_two))
-R.check("two floors: either answer missing, or both, or a share of 0 or 1, keeps today's figure; one zone needs no answer",
+_oe_direct = dict(topology_layout_override=_oe_c.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB)
+_oe_all_four = {(up, low, bool(layout)): _oe_replace(_oe_two, upper_floor_emitter=up, lower_floor_emitter=low, **layout)
+                for up in ("radiators", "floor") for low in ("radiators", "floor") for layout in ({}, _oe_direct)}
+R.check("null: with none of them the house has no stay, and position 1 moves it, whatever each floor has and whatever feeds its slab",
+        all(_oe_em.evidence_stay(p) is None and _oe_readers(_oe_at(p, 1.0)) != _oe_readers(p) for p in _oe_all_four.values()))
+R.check("two floors: either answer missing, or both, keeps today's figure; one zone needs no answer",
         [_oe_em.evidence_stay(_oe_replace(_oe_two, **f)) for f in (
-            dict(lower_floor_emitter=None), dict(upper_floor_emitter=None, lower_floor_emitter=None),
-            dict(radiator_power_fraction=0.0), dict(radiator_power_fraction=1.0))]
-        == ["emitters_unanswered", "emitters_unanswered", "one_kind_two_floors", "one_kind_two_floors"]
+            dict(lower_floor_emitter=None), dict(upper_floor_emitter=None, lower_floor_emitter=None))]
+        == ["emitters_unanswered", "emitters_unanswered"]
         and _oe_em.evidence_stay(_oe_replace(_oe_one, upper_floor_emitter=None, lower_floor_emitter=None)) is None)
 from heatpump_optimizer.zone_groups import legacy_zone_groups as _oe_groups_of
 _oe_grouped = _oe_replace(_oe_two, zone_groups=tuple(_oe_groups_of(_oe_two)))
@@ -11960,10 +11962,14 @@ R.check("between the ends each circuit lies on a log scale",
         _oe_np.allclose(_oe_mid, [_oe_math.sqrt(x * y) for x, y in zip(_oe_a, _oe_b)]) and abs(_oe_vs.valve_ua(_oe_at(_oe_two, 0.5)) - sum(_oe_mid)) < 1e-12)
 
 for _oe_e in (0.0, 0.5, 1.0):
-    _oe_p = _oe_replace(_oe_at(_oe_two, _oe_e), topology_layout_override=_oe_c.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB, lower_floor_loss_ratio=0.8)
-    _oe_m = _oe_Model(_oe_p)
-    R.check(f"direct slab, position {_oe_e}: the flow written is the flow planned",
-            all(_oe_m.flow_target_for_indoor(21.0, t) == _oe_vs.two_zone_flow_set(_oe_p, 21.0, t, _oe_m._zone_loss(0.0, 0.0)) for t in (10.0, 0.0, -15.0)))
+    for (_oe_up, _oe_low, _oe_fed), _oe_p in _oe_all_four.items():
+        if not _oe_fed:
+            continue
+        _oe_p = _oe_replace(_oe_at(_oe_p, _oe_e), lower_floor_loss_ratio=0.8)
+        _oe_m, _oe_wrote = _oe_Model(_oe_p), _oe_Model(_oe_replace(_oe_p, valve_flow_written=True))
+        R.check(f"direct slab, {_oe_up} above and {_oe_low} below, position {_oe_e}: the flow written is the flow planned",
+                all(m.flow_target_for_indoor(21.0, t) == _oe_vs.two_zone_flow_set(m.params, 21.0, t, m._zone_loss(0.0, 0.0))
+                    for m in (_oe_m, _oe_wrote) for t in (10.0, 0.0, -15.0)))
 
 _oe_written = _oe_replace(_oe_two, valve_flow_written=True)
 
@@ -11991,9 +11997,13 @@ R.check("the written fallback, its learned bias of 3 K in it, and the curve that
 
 
 def _oe_play(learner, p=_oe_two, true=(0.09, 0.24), hours=30.0, start=0.0, read=1.0, rooms=(19.0, 19.0), minimum=20.0, coldest=None,
-             outlet=lambda h, tank: tank, step=5, seen=lambda h, r: r, pump=lambda h: 5.0 if h % 6 < 3 else 0.0):
-    """``learner`` fed ``hours`` of cycles: a 500 L tank, emitters of ``true`` kW/K, a pump three hours in six."""
-    tank, slab, moved = 36.0, rooms[1] + 2.0, None
+             outlet=lambda h, tank: tank, step=5, seen=lambda h, r: r, pump=lambda h: 5.0 if h % 6 < 3 else 0.0, law=None):
+    """``learner`` fed ``hours`` of cycles: a 500 L tank, a pump three hours in six, and emitters of ``true`` kW/K, or
+    those the house has at position ``law``. Each drinks from the outlet, or from the tank where it goes around the valve."""
+    house = _oe_em.house_emitters(p if law is None else _oe_at(p, law))
+    first = 2 - len(house.floors)
+    nodes = [rooms[first + z] + (0.0 if slab is None else 2.0) for z, slab in enumerate(house.floors)]
+    tank, moved = 36.0, None
     for i in range(int(start * 60), int((start + hours) * 60)):
         h = i / 60.0
         mix = outlet(h, tank)
@@ -12001,9 +12011,13 @@ def _oe_play(learner, p=_oe_two, true=(0.09, 0.24), hours=30.0, start=0.0, read=
             floors = coldest(h) if coldest else min(rooms)
             learner.observe(_oe_at(p, learner.position), seen(h, _oe_ev.Reading(h, round(tank, 1), round(mix, 1), read * pump(h), *rooms, -5.0, floors, minimum, 25.0)))
             moved = h if moved is None and learner.index else moved
-        up, down = true[0] * max(0.0, mix - rooms[0]) if p.two_zone_enabled else 0.0, true[1] * max(0.0, mix - slab)
-        slab += (down - p.slab_heat_transfer * (slab - rooms[1])) / p.slab_thermal_mass / 60.0
-        tank += (pump(h) - up - down - float(_oe_vs.buffer_loss_kw(p, tank))) / (0.5815 * 60.0)
+        drawn = 0.0
+        for z, (circuit, around, slab) in enumerate(zip(house.circuits, house.direct, house.floors)):
+            x = max(0.0, (tank if around else mix) - nodes[z])
+            kw = true[first + z] * x if law is None else _oe_em.bent(circuit.ua * x, x, circuit.bend)
+            drawn += kw
+            nodes[z] += 0.0 if slab is None else (kw - slab.transfer * (nodes[z] - rooms[first + z])) / slab.mass / 60.0
+        tank += (pump(h) - drawn - float(_oe_vs.buffer_loss_kw(p, tank))) / (0.5815 * 60.0)
     return moved
 
 
@@ -12017,6 +12031,15 @@ R.check("weak emitters, a cold floor and an outlet that follows the tank: positi
         _oe_weak_house.position == 1.0 and _oe_weak_house.reason is None and _oe_weak_house.follows > 0.9, f"{_oe_weak_house.position} {_oe_weak_house.reason}")
 _oe_strong, _ = _oe_done(true=(0.35, 0.35), p=_oe_replace(_oe_two, max_electrical_power=3.0, cop_nominal=3.5))
 R.check("emitters as strong as the nameplate says stay under 0.3", _oe_strong.position < 0.3 and _oe_strong.windows >= 3, f"{_oe_strong.position}")
+# Every combination, behind the valve and with the slabs fed around it. The valve holds its outlet 6 K under the tank.
+_oe_large = dict(max_electrical_power=6.0, cop_nominal=4.0)
+_oe_told = {k: [_oe_done(p=_oe_replace(p, **_oe_large), law=law, outlet=lambda h, tank: tank - 6.0)[0].position for law in (1.0, 0.0)] for k, p in _oe_all_four.items()}
+R.check("weak emitters are told from the nameplate's in every combination, each circuit judged by the water it gets, the tank's own around the valve",
+        all(weak >= 0.8 and strong <= 0.2 for weak, strong in _oe_told.values()), f"{_oe_told}")
+_oe_around = _oe_replace(_oe_all_four["floor", "floor", True], **_oe_large)
+_oe_dry, _ = _oe_done(p=_oe_around, law=1.0, outlet=lambda h, tank: 24.0)
+R.check("where every circuit goes around the valve, an outlet no water passes follows nothing and the house stays",
+        (_oe_dry.position, _oe_dry.reason) == (0.0, "store_not_the_limit"), f"{_oe_dry.position} {_oe_dry.reason}")
 R.check("one zone learns on its single circuit", _oe_done(p=_oe_one, true=(0.0, 0.40))[0].position >= 0.8)
 R.check("the pump's heat read 15 % low or high leaves the weak house past 0.8",
         all(_oe_done(read=f)[0].position > 0.8 for f in (0.85, 1.15)))
@@ -12797,7 +12820,7 @@ for _fl_c in ((_FL_RAD, _FL_FLOOR), (_FL_FLOOR, _FL_RAD)):
     _fl_warm = _fl_room[_fl_s.zone] + 0.5 * 0.14 * (_fl_room[_fl_s.zone] + 5.0) / _fl_s.transfer
     _fl_want = sum(ua * (40.0 - (_fl_warm if z == _fl_s.zone else _fl_room[z])) for z, ua in enumerate(_oe_em.emitter_ends(_fl_p)[0]))
     R.check(f"the evidence predicts each circuit's draw over what it heats: {_fl_c[0]} above, {_fl_c[1]} below",
-            abs(float(_fl_e._predict(_fl_p, _fl_reading, 40.0, 0.25)[0]) - _fl_want) < 1e-9, f"{_fl_want}")
+            abs(float(_fl_e._predict(_fl_p, _fl_reading, 0.25)[0]) - _fl_want) < 1e-9, f"{_fl_want}")
 
 
 # Every reader of stored heat counts each slab the house has, once, up to what that slab's own floor can spend.
@@ -12948,14 +12971,14 @@ R.check("a gap in the night is refused for the gap where the house has no slab t
         "cadence gap" in _sh_short.identify_slab().reason, _sh_short.identify_slab().reason)
 
 _sh_pair, _sh_e = _fl_house(_FL_FLOOR, _FL_FLOOR, **_FL_VALVE), _oe_ev.EmitterEvidence()
-_sh_first = _sh_e._carried(_sh_pair, _fl_reading, np.array([0.3, 0.1]), 40.0, 0.25)
+_sh_first = _sh_e._carried(_sh_pair, _fl_reading, np.array([0.3, 0.1]), [40.0, 40.0], 0.25)
 _sh_want = [room + 0.5 * 0.14 * (room + 5.0) / 0.7 for room in (19.0, 18.0)]
 _sh_e._drawn_kw = 4.0
 _sh_kw = [ua * (40.0 - slab) for ua, slab in zip((0.3, 0.1), _sh_want)]
 _sh_settled = [room + kw / sum(_sh_kw) * 4.0 / 0.7 for room, kw in zip((19.0, 18.0), _sh_kw)]
 R.check("the evidence carries each floor's own slab: with two, each is warmed by its own circuit's part of the draw",
         max(abs(a - b) for a, b in zip(_sh_first, _sh_want)) < 1e-9
-        and max(abs(a - b) for a, b in zip(_sh_e._carried(_sh_pair, _fl_reading, np.array([0.3, 0.1]), 40.0, 1e6), _sh_settled)) < 1e-9, f"{_sh_first} {_sh_e._slabs_c}")
+        and max(abs(a - b) for a, b in zip(_sh_e._carried(_sh_pair, _fl_reading, np.array([0.3, 0.1]), [40.0, 40.0], 1e6), _sh_settled)) < 1e-9, f"{_sh_first} {_sh_e._slabs_c}")
 
 # The slabs' life outside the plan: seeded, advanced, kept, read back.
 from heatpump_optimizer import coordinator as _sh_cm, slab_keep as _sh_keep, topology as _sh_topo
@@ -13239,7 +13262,7 @@ R.check("a listed floor is drawn as its kind, or as several, and its loop's retu
 R.check("a zone of several kinds stays at the nameplate figure, by name; one of fan convectors does not, and a listed floor needs no answer",
         [_oe_em.evidence_stay(p) for p in (_kl_listed(_oe_two, lower=["floor", "radiators"]), _kl_listed(_oe_two, upper=[_KL_FAN]),
                                            _kl_listed(_oe_replace(_oe_two, upper_floor_emitter=None), upper=["radiators"]), _kl_listed(_oe_two, upper=["floor"]))]
-        == ["several_kinds", None, None, "one_kind_two_floors"])
+        == ["several_kinds", None, None, None])
 _kl_kept = []
 for _kl_zones in ({"upper": ["radiators"]}, {"upper": [("radiators", 6.0)]}, {"upper": [_KL_FAN]}):
     _kl_rec = _oe_ev.EmitterEvidence()
@@ -13253,7 +13276,7 @@ _kl_rec = _oe_ev.EmitterEvidence()
 _kl_rec._hold_ends(_oe_two)
 _kl_rec._slabs_c[1] = 26.0
 _kl_read = _oe_ev.Reading(1.0, 45.0, 40.0, 2.0, 19.0, 18.0, -5.0, 18.0, 20.0, 40.0)
-_kl_pred, _kl_slab = _kl_rec._predict(_oe_two, _kl_read, 40.0, 0.0), _kl_rec._slabs_c[1]
+_kl_pred, _kl_slab = _kl_rec._predict(_oe_two, _kl_read, 0.0), _kl_rec._slabs_c[1]
 _kl_want = [sum(_oe_em.bent(c.ua * x, x, c.bend) for c, x in zip(_oe_em.emitter_circuits(_oe_at(_oe_two, e)), (21.0, 40.0 - _kl_slab))) for e in _oe_ev.GRID]
 R.check("the evidence predicts each position's draw by that position's own law", bool(np.allclose(_kl_pred, _kl_want, rtol=1e-12)), f"{_kl_pred} {_kl_want}")
 

@@ -25,8 +25,8 @@ from .const import (
     CONF_VALVE_OUTLET_TEMP_ENTITY, CONF_WOOD_TANK_BOTTOM_ENTITY, CONF_WOOD_TANK_TOP_ENTITY,
 )
 from .emitters import (
-    LAWS, SERIES_CAP, buffer_capacity, configured_loss, emitter_circuits, emitter_ends, evidence_stay, floor_kinds, heat_shares, slabs,
-    steepening,
+    LAWS, SERIES_CAP, buffer_capacity, configured_loss, emitter_circuits, emitter_ends, evidence_stay, floor_kinds, heat_shares,
+    house_emitters, slabs, steepening,
 )
 from .external_heat import wood_surplus_k
 from .valve_store import buffer_loss_kw
@@ -193,7 +193,7 @@ class EmitterEvidence:
             return self._stand(r.missing or "collecting")
         assert r.tank_c is not None and r.outlet_c is not None and r.heat_kw is not None
         _keep_day(self._over, (r.hour, max(0.0, r.outlet_c - r.curve_c)))
-        predicted = self._predict(p, r, r.outlet_c, step_h)
+        predicted = self._predict(p, r, step_h)
         if r.refused or r.hour < self._resume:
             return self._stand("collecting")
         if self.coldest_c is None:
@@ -232,24 +232,27 @@ class EmitterEvidence:
             self._clear()
         self.ends = ends
 
-    def _predict(self, p: ThermalParameters, r: Reading, outlet_c: float, step_h: float) -> np.ndarray:
-        """What each position draws now, kW."""
+    def _predict(self, p: ThermalParameters, r: Reading, step_h: float) -> np.ndarray:
+        """What each position draws now, kW: each circuit from the water it gets, the tank's own where it goes around the valve."""
+        assert r.tank_c is not None and r.outlet_c is not None
         today, first = np.array(self.ends).reshape(2, 2)
         ua = today ** (1.0 - GRID[:, None]) * first ** GRID[:, None]
         # A bent circuit's figure at its own excess: the bend grows with the position. A slab's circuit is straight.
-        rooms_c = (r.upper_c, r.slab_room_c)
-        for c in emitter_circuits(p):
-            at = c.zone + 2 - len(floor_kinds(p))
-            ua[:, at] *= [steepening(max(0.0, outlet_c - rooms_c[at]), LAWS[c.kind].bend * e) for e in GRID]
-        return np.asarray(ua @ [max(0.0, outlet_c - node_c) for node_c in self._carried(p, r, ua[self.index], outlet_c, step_h)])
+        rooms_c, house, water_c = (r.upper_c, r.slab_room_c), house_emitters(p), [r.outlet_c, r.outlet_c]
+        for c, around in zip(house.circuits, house.direct):
+            at = c.zone + 2 - len(house.floors)
+            water_c[at] = r.tank_c if around else r.outlet_c
+            ua[:, at] *= [steepening(max(0.0, water_c[at] - rooms_c[at]), LAWS[c.kind].bend * e) for e in GRID]
+        nodes_c = self._carried(p, r, ua[self.index], water_c, step_h)
+        return np.asarray(ua @ [max(0.0, water - node) for water, node in zip(water_c, nodes_c)])
 
-    def _carried(self, p: ThermalParameters, r: Reading, ua: np.ndarray, outlet_c: float, step_h: float) -> list[float]:
+    def _carried(self, p: ThermalParameters, r: Reading, ua: np.ndarray, water_c: list[float], step_h: float) -> list[float]:
         """What the upper floor's circuit and the lower's heat, degC, one zone's being the lower: that floor's air, or its
         slab after ``step_h``, warmed by its part of the measured draw, and until there is one by the configured loss.
-        ``ua``: the two circuits' kW/K now."""
+        ``ua``: the two circuits' kW/K now; ``water_c``: what each gets."""
         rooms_c = (r.upper_c, r.slab_room_c)
         nodes_c = [self._slabs_c.get(at, room_c) for at, room_c in enumerate(rooms_c)]
-        kw = [float(k) * max(0.0, outlet_c - node_c) for k, node_c in zip(ua, nodes_c)]
+        kw = [float(k) * max(0.0, water - node_c) for k, water, node_c in zip(ua, water_c, nodes_c)]
         for slab in slabs(p):
             at = slab.zone + 2 - len(floor_kinds(p))
             drawn = configured_loss(p) * max(0.0, rooms_c[at] - r.outdoor_c) if self._drawn_kw is None else self._drawn_kw

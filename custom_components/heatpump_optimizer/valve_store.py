@@ -270,16 +270,24 @@ def valve_flow_set(
     house = house or house_emitters(p)
     target = (p.mixing_valve_target or p.comfort_ceiling) if valve_target is None else float(valve_target)
     loss = (heat_loss_coefficient, lower_heat_loss_coefficient)
-    if True in house.direct and p.two_zone_enabled:
-        return mixing_valve.flow_setpoint(
-            target_temp=target, outdoor_temp=outdoor_temp,
-            heat_loss_coefficient=heat_loss_coefficient + lower_heat_loss_coefficient, emitter_ua=emitter_ua,
-            free_heat_kw=0.0 if room_heat_kw is None else room_heat_kw[0] + room_heat_kw[1])
-    flow = _held_flow(p, house, emitter_ua, target, outdoor_temp, loss, room_heat_kw)
+    if True in house.direct:
+        flow = _direct_curve(house, emitter_ua, target, outdoor_temp, sum(loss), sum(room_heat_kw or (0.0, 0.0)))
+    else:
+        flow = _held_flow(p, house, emitter_ua, target, outdoor_temp, loss, room_heat_kw)
     if house.today is None:
         return flow
     return min(flow, max(min(FLOOR_FLOW_MAX_C, p.pump_max_outlet_c or FLOOR_FLOW_MAX_C), valve_flow_set(
         p, target, outdoor_temp, heat_loss_coefficient, house.today.ua, lower_heat_loss_coefficient, room_heat_kw, house.today)))
+
+
+def _direct_curve(house: House, emitter_ua: float, target: float, outdoor_temp: float, loss_kw_k: float, room_kw: float) -> float:
+    """The flow of a valve some circuits go around: what makes up the house's loss through every circuit, each at the target."""
+    if not house.bend:
+        return mixing_valve.flow_setpoint(
+            target_temp=target, outdoor_temp=outdoor_temp, heat_loss_coefficient=loss_kw_k, emitter_ua=emitter_ua, free_heat_kw=room_kw)
+    return _bent_curve(
+        house.bend, [(0, c.bend, c.share * emitter_ua) for c in house.circuits], target, outdoor_temp, (loss_kw_k, 1.0),
+        (room_kw, target - outdoor_temp))
 
 
 def _held_flow(
@@ -288,7 +296,14 @@ def _held_flow(
 ) -> float:
     """The flow every circuit takes from the valve where the house is held at ``target``."""
     if house.bend:
-        return _bent_curve(p, house, emitter_ua, target, outdoor_temp, loss, room_heat_kw)
+        uas, gains, (room_upper, room_lower) = [c.share * emitter_ua for c in house.circuits], p.internal_gains, room_heat_kw or (0.0, 0.0)
+        # A slab stands in series with its circuit, whose output is straight.
+        circuits = [(c.zone, c.bend, ua if c.slab is None else ua * c.slab.transfer / (ua + c.slab.transfer)) for c, ua in zip(house.circuits, uas)]
+        if not p.two_zone_enabled:
+            return _bent_curve(house.bend, circuits, target, outdoor_temp, (loss[0], 1.0), (gains + room_upper + room_lower, target - outdoor_temp))
+        part = p.upper_floor_area_ratio
+        return _bent_curve(house.bend, circuits, target, outdoor_temp, loss, (part * gains + room_upper, (1.0 - part) * gains + room_lower),
+                           part, p.inter_zone_transfer)
     through = house.through if emitter_ua == house.curve_ua else through_slabs(house, [c.share * emitter_ua for c in house.circuits])
     if not p.two_zone_enabled:
         (emitter_ua,), (heat_loss_coefficient, _), free_heat_kw = through, loss, p.internal_gains
@@ -311,41 +326,32 @@ def _held_flow(
 
 
 def _bent_curve(
-    p: ThermalParameters, house: House, emitter_ua: float, target: float, outdoor_temp: float, loss: tuple[float, float],
-    room_heat_kw: tuple[float, float] | None,
+    bend: float, circuits: list[tuple[int, float, float]], target: float, outdoor_temp: float, loss: tuple[float, float],
+    free_kw: tuple[float, float], part: float = 1.0, exchange: float = 0.0,
 ) -> float:
-    """:func:`_held_flow` with a bent circuit: Newton's method on the floors' steady balances.
+    """The flow that holds the floors' mean at ``target`` with a bent circuit: Newton's method on their steady balances.
 
-    The unknowns are the flow and how much warmer the upper floor stands, the floors' mean being ``target``. One
-    zone is an upper floor of the whole area. Each output is convex in its excess, its curvature over its slope at
-    most ``bend / BENT_MIN_K``, 3 per K. So a step of ``CURVE_STEP_K`` leaves under a hundred-thousandth of itself."""
-    part, exchange, (u_upper, u_lower) = 1.0, 0.0, loss
-    gains = p.internal_gains
-    room_upper, room_lower = room_heat_kw or (0.0, 0.0)
-    if p.two_zone_enabled:
-        part, exchange = p.upper_floor_area_ratio, p.inter_zone_transfer
-        free_upper, free_lower = part * gains + room_upper, (1.0 - part) * gains + room_lower
-    else:
-        # Its lower floor is a dummy at rest.
-        u_lower, free_upper, free_lower = 1.0, gains + room_upper + room_lower, target - outdoor_temp
-    # A slab stands in series with its circuit, whose output is straight.
-    circuits = [(c.zone, c.bend, ua if c.slab is None else ua * c.slab.transfer / (ua + c.slab.transfer))
-                for c in house.circuits for ua in (c.share * emitter_ua,)]
+    ``circuits`` is each one's zone, bend and conductance to that zone's air; ``bend`` the largest. ``part`` is
+    the upper floor's of the area. One zone is an upper floor of all of it, and its lower floor a dummy at
+    rest: 1 kW/K of loss, made up by its free heat. The unknowns are the flow and how much warmer the upper floor
+    stands. Each output is convex in its excess, its curvature over its slope at most ``bend / BENT_MIN_K``,
+    3 per K. So a step of ``CURVE_STEP_K`` leaves under a hundred-thousandth of itself."""
+    (u_upper, u_lower), (free_upper, free_lower) = loss, free_kw
     # The start is one circuit's answer for them all, exact where there is one.
     asked = ((u_upper + u_lower) * (target - outdoor_temp) - free_upper - free_lower) / max(
         sum([ua for _, _, ua in circuits]), 1e-6) / REFERENCE_EXCESS_K
-    flow, apart = target + REFERENCE_EXCESS_K * max(asked, 0.0) ** (1.0 / (1.0 + house.bend)), 0.0
+    flow, apart = target + REFERENCE_EXCESS_K * max(asked, 0.0) ** (1.0 / (1.0 + bend)), 0.0
     for _ in range(20):  # never reached: the worst of 35,000 random houses takes five
         upper, lower = target + (1.0 - part) * apart, target - part * apart
         over_upper = free_upper - u_upper * (upper - outdoor_temp) - exchange * apart
         over_lower = free_lower - u_lower * (lower - outdoor_temp) + exchange * apart
         slope_upper = slope_lower = 0.0
-        for zone, bend, ua in circuits:
+        for zone, own_bend, ua in circuits:
             excess = flow - (lower if zone else upper)
             slope = ua
-            if bend:
-                ua *= ((excess if excess > BENT_MIN_K else BENT_MIN_K) / REFERENCE_EXCESS_K) ** bend
-                slope = ua * (1.0 + bend) if excess > BENT_MIN_K else ua
+            if own_bend:
+                ua *= ((excess if excess > BENT_MIN_K else BENT_MIN_K) / REFERENCE_EXCESS_K) ** own_bend
+                slope = ua * (1.0 + own_bend) if excess > BENT_MIN_K else ua
             if zone:
                 over_lower, slope_lower = over_lower + ua * excess, slope_lower + slope
             else:

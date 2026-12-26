@@ -388,19 +388,17 @@ class House(NamedTuple):
 def evidence_stay(p: ThermalParameters) -> str | None:
     """Why this house keeps the nameplate conductance whatever its tank shows, or None.
 
-    Each is a plant whose draw the evidence cannot read or whose split the model
-    has wrong, so a truer total would steer it nowhere better."""
-    share, zones, listed = p.radiator_power_fraction, zone_entries(p), dict(p.zone_emitters)
+    Each is a plant whose draw the evidence cannot read, or whose split between the
+    emitters nobody has told, so a truer total would steer it nowhere better."""
+    listed = dict(p.zone_emitters)
     unanswered = [zone for zone, answer in zip(zone_ids(True), (p.upper_floor_emitter, p.lower_floor_emitter)) if answer is None and zone not in listed]
     return next((why for why, stays in (
         ("no_valve", not mixing_valve.is_throttling(p.mixing_valve_mode)),
         ("zone_groups", p.nzone_active),
-        ("direct_slab", p.slab_fed_direct),
         ("combi", p.dhw_combi_tank_enabled),
         ("second_source", p.second_source),
         ("emitters_unanswered", p.two_zone_enabled and bool(unanswered)),
-        ("several_kinds", any(len(zone) > 1 for zone in zones)),
-        ("one_kind_two_floors", p.two_zone_enabled and (zones[0][0].kind == zones[1][0].kind or not 0.0 < share < 1.0)),
+        ("several_kinds", any(len(zone) > 1 for zone in zone_entries(p))),
     ) if stays), None)
 
 
@@ -496,7 +494,7 @@ def buffer_capacity(p: ThermalParameters) -> float:
 
 def house_emitters(p: ThermalParameters) -> House:
     """This house's :class:`House`. A slab feeds around the valve in the layout that says so."""
-    floors, circuits, direct = floor_slabs(p), emitter_circuits(p), p.slab_fed_direct
+    floors, circuits, direct = floor_slabs(p), emitter_circuits(p), p.two_zone_enabled and p.slab_fed_direct
     ua = valve_ua(p, circuits)
     curve_ua = circuit_total([c.ua for c in circuits]) if p.two_zone_enabled else ua
     house = House(
