@@ -15492,6 +15492,50 @@
     "pr": null,
     "note": "added 2026-12-26; starts when the last product group is in review"
    }
+  },
+  {
+   "group": "R12-OWNER-PROPOSAL-BUILD",
+   "lane": "IN",
+   "kind": "instrument",
+   "class": "process",
+   "severity": "medium",
+   "size": "M",
+   "wave": 12,
+   "issues": [],
+   "fixes": [],
+   "findings": [],
+   "after": [
+    "R12-OWNER-PROPOSAL-TRIAGE"
+   ],
+   "files": [
+    "tools/audit/seat/INSTRUMENTS.md"
+   ],
+   "hot_files": [],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "medium",
+   "model": {
+    "fixer": "sonnet",
+    "rca": null,
+    "record": "sonnet",
+    "reviewer": "opus",
+    "runner": "haiku"
+   },
+   "fixerModel": "sonnet",
+   "reviewerModel": "opus",
+   "architect_note": "",
+   "source": "user",
+   "brief": "Owner order (tvofi, 26 December: \"Yes\" to building them before the round ends): the groups cut from R12-OWNER-PROPOSAL-TRIAGE's ACCEPTs are built this round, each reviewed. Its files are set when the triage has cut them.",
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "commit": null,
+    "last_step": null,
+    "next_step": "dispatch fixer.md",
+    "pr": null,
+    "note": "added 2026-12-26; follows the triage"
+   }
   }
  ]
 }
