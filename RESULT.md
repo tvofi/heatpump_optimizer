@@ -257,4 +257,4 @@ REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_model.py r
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_dhw.py rc=1: AttributeError: module 'heatpump_optimizer.dhw_planner' has no attribute '_off_for_a_cycle'. Did you mean: 'off_for_a_cycle'?
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_plan.py rc=1: FAIL two floors read the zone table to the bit: comfort, demand, stored heat, slab cap and terminal cost as the older forms had them  [['0x1.0e7fffffffffbp+7', '0x1.01851eb851eb7p-1', '0x1.033897396d092p+5', '0x1.0ed78d4fdf3
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features.py rc=1: FAIL combi flux exchange: the rounds end at the first build that repeats the plan before it, before a raised cap, and the plan that ships is the raised cap's to the bit; one still moving is published after exactly four plan build
-VERDICT: INCOMPLETE
+VERDICT: FAIL
