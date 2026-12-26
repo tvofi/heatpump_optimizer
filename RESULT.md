@@ -23,7 +23,7 @@ self-test review-carry rc=0 (4 s, logs/014.log)
 self-test review-packet rc=0 (5 s, logs/015.log)
 self-test review-strength-enumerator rc=0 (7 s, logs/016.log)
 self-test round-metrics rc=0 (266 s, logs/017.log)
-self-test selftest-absorb: NOT RUN
+self-test selftest-absorb rc=0 (4 s, logs/018.log)
 self-test survivor-list: NOT RUN
 self-test verdict-bus: NOT RUN
 self-test unread: NOT RUN
