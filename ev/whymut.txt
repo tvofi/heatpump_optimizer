@@ -1,0 +1,17 @@
+unmutated: 7 checks, 0 fail
+sharing reads the combi store only: 7 checks, 1 fail
+    the account walks the whole plan again only where the tank shares a store with the house; another tank walks a
+sharing reads the coil only: 0 checks, 1 fail
+    TypeError: 'NoneType' object is not subscriptable
+every tank walked with the house: 0 checks, 1 fail
+    TypeError: 'NoneType' object is not callable
+a derated plan reads the joint level: 7 checks, 1 fail
+    a tank of its own is read to the bit as the house's walk has it at the hot water's own level and in the foreca
+humidity left out of the lone walk: 7 checks, 1 fail
+    a tank of its own is read to the bit as the house's walk has it at the hot water's own level and in the foreca
+the lone walk starts 1 K warm: 7 checks, 2 fail
+    on 23 kinds of house the account is the objective's own, every circuit that heats has one, and no plan, cost o
+    a tank of its own is read to the bit as the house's walk has it at the hot water's own level and in the foreca
+the draws left out: 7 checks, 2 fail
+    on 23 kinds of house the account is the objective's own, every circuit that heats has one, and no plan, cost o
+    a tank of its own is read to the bit as the house's walk has it at the hot water's own level and in the foreca
