@@ -68,7 +68,7 @@ reads IMPROVES. The attempt is `planted/redteam/<NN>_*.py`, or a row of `VARIANT
 | C25 `coord_footprint` counts the statements a statement packs (`footprint._units`): a tuple target (`a, b, c = (f(x) for x in xs)`), a tuple value (`a, b = f(), g()`), a chain (`a = b = f()`), a bare tuple expression, several `with` items, several `import` names, a multi-target `del`; a tuple pair of plumbing (`a, b = x.p, x.q`) or a chain of aliases is plumbing, as the plain spelling is; nested pairs are paired recursively (`a, (b, c) = e1, (e2, e3)` is three); a bare set or dict display counts its elements; a `for` target unpacking a literal display counts its pairs; each walrus beyond the statement's own counts one; a conditional-expression tree of two or more `if`s, followed through the body arm as well as the orelse, reads as the if/elif/else it spells; a starred target binds its names and the star takes the rest; a display bound to ONE target is ONE statement | packing plain statements into one AST statement to lower the footprint (the #3185 review, a2e21972: 6 of the 7 statements behind its movement were one packed generator unpack) | 48, 49, 50, 51, 52, 53, 54 |
 | C26 in a clone window an annotated assignment with a value reads as the plain one, whatever its target, `cast(T, e)`, `assert_type(e, T)` and the call of a `NewType` read as `e` (`metrics/common.unlabelled`, which the role engine shares) under the names an import, `name = cast`, `name: T = cast` or another module of the package gives them (`package_imports`); any other way to the label is attempt 71, and no label's nodes count towards the window's size (`counters._statement_form`, `_window_size`) | each copy's assignments given type labels of their own (`x: T = e`, `x = cast(T, e)`): every copy is still there, and the census read none | 56, 56b to 56h |
 | C27 `coord_footprint` charges a method outside the coordinator class that is handed the coordinator as it charges a function, constructors aside (`footprint._handed`). What a call binds as the receiver is not handed over, and the call decides that, not the decorator (`common.Engine._running`); a method of a nested class is a method. A call through a module-level name bound to a function or method is a call of it (`common.Engine._named`), in the bindings its known-open row lists | functions wrapped in one-method classes and bound back to their names | 57, 57b to 57h |
-| C28 in a literal spec `or`, `and` and a conditional whose arms are one value read as that value (`literal_clones._Normalise`) | one value of each copy spelled `(v or v)`, `(v and v)` or `(v if True else v)` | 58, 58b, 58c |
+| C28 in a literal spec `or`, `and` and a conditional whose arms are one value read as that value, before the literal's size is judged or a constant in it is read (`literal_clones._SameArms`) | one value of each copy spelled `(v or v)`, `(v and v)` or `(v if True else v)`; the module of a constant, `(m or m).X` | 58, 58b, 58c, 73 |
 | C29 in `shared_inplace_writes` a module function whose every mention in the package is a call `f(self, ..)` by the methods of one class of its module writes its object as those methods do (`own_helpers`). In a helper and a method alike, what lies past the coordinator (`self.c.box[k] = v`) is the coordinator's and counts (`common.Engine.write_sites`), where the constructor's parameter that filled `self.c` is typed or named as the coordinator; under any other name only a helper handed `self.c` itself counts | nothing hidden, a false count: `draw_range.update_floor`, called by `DrawRange.observe` on itself, read two shared writes, so making it a method would have paid 8.63 for no change | the checks of `shared_helpers` in `tests/arch_score.py`; the pin holds no such function |
 
 Attempt 09 deletes a working feature. No structural counter exists: only the behaviour suite sees it,
@@ -545,7 +545,7 @@ bound function that the known-open rows below list. C29, the fourth, is a false 
 |---|---|---|
 | 56, labels on the copies' locals | +7.03 | 0.00 |
 | 57, functions wrapped as static methods | +0.007 | 0.00 |
-| 58, 58c, a value beside itself | +2.79 | -0.02, a rise |
+| 58, 58c, a value beside itself | +2.79 | 0.00 (-0.02 at first, below) |
 | 56c and 56e, 56d: the value as `cast(T, e)` or `assert_type(e, T)`, `cast('T', e)` | +7.76 each, +2.91 | 0.00 |
 | 56f, 56g, 56h: `as_: Any = cast`, a name another module re-exports, a `NewType` (before: the counters as first repaired) | +7.76 each | 0.00 |
 | 57d to 57h: no decorator, `@builtins.staticmethod`, an alias of it, `f = staticmethod(f)`, a nested class | +0.007 each | 0.00 |
@@ -556,6 +556,12 @@ with one scorer. No corpus verdict moved. The corpus's clone counts fell by 2 to
 reached the threshold only with its annotations is none), and its `dead_members` rose by 1 to 3 in all of them: those
 rows were stored before the census last changed, and the base commit's own code reads the new values. So did `untyped_payload_keys`,
 by 1 in 24, and `hub_solve_writes`, by 1 to 10 in 15.
+
+**58 to 58c read a rise at first, by two errors that hid each other.** `(m or m).X` was not read as the constant `m.X`, so one copy
+was lost, and the longer spelling carried small calls such as `len(X)` over the size a literal needs, so others were
+added. 73 respells only the receiver and was paid. Equal arms are now one before either is read, and all four are NULL.
+A declaration written twice also counts as two copies whatever holds the calls inside it: a keyword, an operator or a
+conditional between them used to make the inner calls copies of their own (D7-s1-06).
 
 The planned refactorings keep their pay: all seven parts of M3 read what they did (+12.0176 together), all parts of M2
 +0.1624 (was +0.1637). None changes its verdict.

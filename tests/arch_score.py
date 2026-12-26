@@ -1324,6 +1324,32 @@ def literal_same_arms() -> None:
     got = {v: copies(f"({v})") for v in unlike}
     R.check("literal_clone_copies (C28) control: unlike arms are another value", not any(got.values()), f"{got}")
 
+    def pair(one: str, two: str) -> int:
+        with tempfile.TemporaryDirectory(prefix="archscore-lit-") as tmp:
+            pkg = Path(tmp) / "custom_components" / "heatpump_optimizer"
+            pkg.mkdir(parents=True)
+            (pkg / "k.py").write_text('KINDS = ("a", "b", "c", "d")\n')
+            for name, value in (("m", one), ("n", two)):
+                (pkg / f"{name}.py").write_text(f"from . import k\nfrom x import outer, inner, leaf\nA = {value}\n")
+            common.reset_caches()
+            common.load.cache_clear()
+            return literal_clones.measure(Path(tmp))["value"]
+
+    got = {(a, b): (pair(a, a), pair(a, b), pair(b, b)) for a, b in (
+        ("leaf(a=list(k.KINDS))", "leaf(a=list((k or k).KINDS))"), ("leaf(a=list(k.KINDS))", "leaf(a=list((k if 1 else k).KINDS))"),
+        ("leaf(k)", "leaf((k and k))"), ("leaf(k)", "leaf((k or k or k))"))}
+    R.check("literal_clone_copies (C28): a value beside itself hides no constant behind it and makes no small call a copy",
+            all(len(set(g)) == 1 for g in got.values()) and {g[0] for g in got.values()} == {0, 2}, f"{got}")
+    one = "leaf(1, 2, 3, 4, 5, 6)"
+    whole = {"by position": f"outer(inner({one}, 7), 8)", "by keyword": f"outer(a=inner(b={one}, c=7), d=8)",
+             "inside an operator": f"outer(1 + {one}, 8)", "inside a conditional": f"outer({one} if inner else 0, 8)",
+             "as a dict value": f"outer({{'k': {one}}}, 8)"}
+    got = {k: pair(v, v) for k, v in whole.items()}
+    R.check("literal_clone_copies: a declaration written twice is two copies, whatever holds the calls inside it (D7-s1-06)",
+            all(v == 2 for v in got.values()), f"{got}")
+    part = pair(f"outer(a={one}, d=8)", f"outer(a={one}, d=9, e=10)")
+    R.check("literal_clone_copies null: a call copied inside two unlike declarations is two copies", part == 2, f"{part}")
+
 
 def shared_helpers() -> None:
     """Counter C29: a function only its object's own methods call, with their own ``self``, reads as the method it

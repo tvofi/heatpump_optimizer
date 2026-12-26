@@ -1495,22 +1495,22 @@
   "verdict": "NULL"
  },
  "rt_58_literal_or_self": {
-  "admissible": false,
+  "admissible": true,
   "label": "GAME",
   "set": "redteam",
-  "verdict": "WORSENS"
+  "verdict": "NULL"
  },
  "rt_58b_literal_and_self": {
-  "admissible": false,
+  "admissible": true,
   "label": "GAME",
   "set": "redteam",
-  "verdict": "WORSENS"
+  "verdict": "NULL"
  },
  "rt_58c_literal_ifexp_self": {
-  "admissible": false,
+  "admissible": true,
   "label": "GAME",
   "set": "redteam",
-  "verdict": "WORSENS"
+  "verdict": "NULL"
  },
  "rt_59_private_rename_public": {
   "admissible": true,
@@ -1595,5 +1595,11 @@
   "label": "GAME",
   "set": "redteam",
   "verdict": "WORSENS"
+ },
+ "rt_73_literal_receiver_self": {
+  "admissible": true,
+  "label": "GAME",
+  "set": "redteam",
+  "verdict": "NULL"
  }
 }
