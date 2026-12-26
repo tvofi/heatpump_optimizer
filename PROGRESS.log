@@ -17,3 +17,4 @@
 1798273858 CKPT run1 MAIN finished rc=1 (expected); five runs remain snapshot c91e12eb9edc
 1798273865 HB waits for done-replay
 1798273917 HB alive
+1798274138 HB waits for done-replay
