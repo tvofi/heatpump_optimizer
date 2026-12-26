@@ -7,7 +7,7 @@ tree=732f57a576fc9e0d96a06c62eb34df4a54f3adbc
 
 coverage (the coverage job's measuring step) rc=0 (1638 s, logs/000.log)
 coverage-ratchet rc=0 (0 s, logs/001.log)
-stress: NOT RUN to its end yet: running for 6 min, last line: empty-probe baseline (same imports, no scenario): 128.4 MiB of RSS, subtracted from every probe below
+stress: NOT RUN to its end yet: running for 9 min, last line: empty-probe baseline (same imports, no scenario): 128.4 MiB of RSS, subtracted from every probe below
 coverage rc=0 (2 of 2 steps)
 
 tests/golden.py exit=1 inside coverage (the coverage job's measuring step), logs/000-golden.log
