@@ -111,3 +111,4 @@
 1798242811 HB alive
 1798243420 HB alive
 1798244027 HB alive
+1798244448 CKPT 992a9923286198fcdd7785510611c6448e82e45e handed off. Body: body_push refused it for two predicted reds that batch D has without this branch (AGREEMENT restore, stale pin entity.py ebb2c8e1); kept at handoff-wip/r12-owner-slow-device-fallback-body f0ec5db7. entities.py not finished (over 4 GB on the base too); no clean merge with main. Two decisions for the owner are at the top of the body: matrix rows 21 and 36 miss hot water by 0.79 and 0.07 K more than the pump alone, and 1 kW/K houses on a day 2 K colder than forecast. Section 6 is out; p2 reads SolveGate.pace, solve_gate.py:97 snapshot 35a93817829f
