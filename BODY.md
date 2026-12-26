@@ -64,6 +64,7 @@ Measured on batch D2's head `ca2af75a9dacc7068d1746f81383be35eba31db9` as well, 
 
 - `tests / stress`: `tests/stress.py` fails 4 of 136 checks (production calls, warm calls, warm simulate steps, memory peaks) in `thermal_model.py`, `valve_store.py` and `zone_solver.py`. The untouched D2 head fails the same four; one memory reading differs by 0.1 MiB. It is D2's to repair or record. No cheaper detector: the counts need the solves.
 - `mutation`: 504 unpinned sites and the stale pins are D2's against main. `ci_predict.py` against D2's head names no unpinned site for this change. The bot pins them once D2 is in main.
+- `tests / closures`: `ci_predict.py` against main names D2's `published_plan.py` as under-scoped in five recordings (`backtest`, `edge`, `optimality`, `stress`, `validate`). Against D2's head it named two entries for this change's harness, and both are in the diff.
 - `arch-score`: the scorer does not finish on D2's tree. Its metric `hub_solve_writes` does not settle in its call-propagation step within 100 s, and a full run was killed for memory at about 14 GB; main scores in 48 s. See Architecture score.
 
 **Not verified:** `tests/entities.py` gave no result. It was killed for memory twice beside other scripts and has not been run alone. `tests/arch_score_head.py` was killed the same way, on the scorer above. Every other script the scope names is green at the merge; `tests/harness_headers.py` was red there on the new harness's thread pins and is green since the repair.
