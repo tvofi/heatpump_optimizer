@@ -560,7 +560,7 @@ class LegionellaGuard:
             unhonoured=self.disinfect.controlling and self.disinfect.memo is not True and cause != "programme_off",
             probe=self._has_probe(),
             pending=pending is not None and utc_elapsed_seconds(now, pending) < self._retry_hours() * 3600.0,
-            attempt_peak=self.attempt_peak, margin_k=credit_margin_k(self._config), outlet_limit_c=params.pump_max_outlet_c,
+            attempt_peak=self.attempt_peak, margin_k=credit_margin_k(self._config), outlet_limit_c=None if self.disinfect.controlling and self.disinfect.memo is True else params.pump_max_outlet_c,
         )
 
     def _may_open(self, commanded: bool, now: datetime) -> bool:
