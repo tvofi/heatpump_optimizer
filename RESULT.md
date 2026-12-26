@@ -20,7 +20,7 @@ guard_pins rc=0 (10 s, logs/011.log)
 derive_closures rc=0 (2986 s, logs/012.log)
 closure-check rc=0 (0 s, logs/013.log)
 self-test launch rc=0 (0 s, logs/014.log)
-self-test policy-lint-mutants: NOT RUN to its end yet: running for 3 min, last line: no output yet
+self-test policy-lint-mutants rc=0 (253 s, logs/015.log)
 self-test fragment-check: NOT RUN
 self-test lane-skip-decision: NOT RUN
 self-test probe-bridge: NOT RUN
