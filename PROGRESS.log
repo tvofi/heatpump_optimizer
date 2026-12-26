@@ -5,3 +5,4 @@
 1798279442 CKPT repairs written, self-tests green, backfill rebuilt snapshot 4fb7b9cf3c3e
 1798279624 CKPT committed, prepr running snapshot 7837e982ea07
 1798279629 HB waits for done-prepr
+1798279634 HB waits for done-prepr
