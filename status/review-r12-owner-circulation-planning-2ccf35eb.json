@@ -1,6 +1,10 @@
 {
   "job_id": "review-r12-owner-circulation-planning-2ccf35eb",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-26T16:58:46Z"
+  "updated_at": "2026-12-26T17:11:29Z",
+  "pushed_refs": [
+    "refs/heads/probe/pre-owner-circulation-planning-2ccf35eb-local"
+  ],
+  "note": "Fix review: blocked 2ccf35ebc562910986729c342359667401ae7b94 shutdown-ordering (49367be0c2a6af5d3235771196ba9e6cc1c98b04)"
 }
