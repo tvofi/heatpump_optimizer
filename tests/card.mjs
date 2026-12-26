@@ -19675,7 +19675,7 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
       readers.push(name);
       // The names that hold the root: declared, assigned, unpacked or looped over from it, or from a name that holds it.
       const held = new Set(["shadowRoot"]);
-      const isHeld = () => `(?<![\\w$])(?:${[...held].join("|").replace(/\$/g, "\\$")})(?![\\w$])`;
+      const isHeld = () => `(?<![\\w$])(?:${[...held].join("|").replace(/[\\$]/g, "\\$&")})(?![\\w$])`;
       for (const [, to] of code.matchAll(/\bshadowRoot\s*:\s*(\w+)/g)) held.add(to);
       for (let size = 0; size !== held.size;) {
         size = held.size;
