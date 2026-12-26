@@ -114,8 +114,9 @@ self-test seat-controls rc=0 (3 s, logs/105.log)
 self-test mutant-driver-anchors rc=0 (1 s, logs/106.log)
 self-test selftest-scope rc=0 (14 s, logs/107.log)
 self-test selftest-scope-mutants rc=0 (124 s, logs/108.log)
-self-test unread: NOT RUN
+self-test unread rc=0 (0 s, logs/109.log)
 wave-script rc=0 (5 of 5 steps)
+instrument self-tests rc=0 (96 of 96 steps)
 
 NOTE the plan names no coverage, no stress, no mutation: ask another record or GitHub for these
-VERDICT: INCOMPLETE
+VERDICT: PART-PASS outsidefinal-7915e45c, the plan lacks run.sh, structure, class_ratchet
