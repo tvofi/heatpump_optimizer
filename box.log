@@ -1,0 +1,2 @@
+script rc=0
+0 box.log (stdout of bash d2_late/late.sh rows-head was empty)
