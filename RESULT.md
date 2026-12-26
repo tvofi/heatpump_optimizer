@@ -7,7 +7,7 @@ tree=ef41407c3646d02cd026df7adb76e9541aa77f6a
 
 arch_score rc=0 (1897 s, logs/000.log)
 features_surface rc=0 (121 s, logs/001.log)
-features_plan: NOT RUN to its end yet: running for 6 min, last line: ok   part 4 perturbation: doubling source_cost at fixed pump schedule doubles fuel_cost and drops saving by source_fuel_cost
+features_plan: NOT RUN to its end yet: running for 9 min, last line: ok   T1 unforced: the breaching all-off arm loses to a holding descended arm on breach-priced ranking
 stress: NOT RUN
 
 NOTE the plan names no closures, no coverage, no mutation: ask another record or GitHub for these
