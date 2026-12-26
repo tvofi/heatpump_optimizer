@@ -13429,7 +13429,8 @@
     "First measurement (one start, one day, no null yet; synthetic store): on a layered store that fits a live install, v11.2.0 planning it as two ordinary tanks (split volume, one probe each) keeps every room in band and hot water whole; with the combi option on the rooms fall 3.7 K under their minimum, 30.6 K*h, because the plan books nearly all heat as hot water, the arbiter turns that label into hot-water mode, and a pump with its own hot-water probe finds the top hot and stands still (46 kWh of planned heat refused). So the design needs two zones AND a label that says which zone the heat goes to. New FIRST question for the note: a PART 0, small and released ahead of the rest, that stops the released code from leaving rooms cold on a layered store with a pump mode entity; candidates: the hot-water step falls back to space heating when the top is already warm, or the option plans as two ordinary tanks. No special case per house; null: mixed stores and two ordinary tanks unchanged. A table over four starts, two climates and three layerings follows from reviewer 2 (ad0b3d92c76b).",
     "Measured on a live install, published export (derived figures only): in hot-water mode with the top probe above set-point minus the pump\u2019s own hysteresis (4.0 K), the real pump stood still 400 of 454 minutes, 43 were the end of a charge begun lower, and it never heated the rooms; every charge in that mode began at or under that line. So part 0 has a physical criterion, the pump\u2019s own start line: a hot-water step commanded while the top is above it moves no heat.",
     "From handoff of the special-case audit judge (audit/r12-special-cases-judge): the COMBI list goes to the review of the combi store rebuild.",
-    "From the review of the released-plan-faults record (Fix review: merge ed1722ab14545f1079adc553b05b9e030cfadf15, probe/pre-rca-released-plan-faults-ed1722ab-local 9b5db9a1). #4932: the sentence on 135 min per merge rests on 313 min of #3640; the record's own figure for this defect is 167 min (0.67 x 167 = 112). State both or drop it; the refusal of a gate on every change holds either way."
+    "From the review of the released-plan-faults record (Fix review: merge ed1722ab14545f1079adc553b05b9e030cfadf15, probe/pre-rca-released-plan-faults-ed1722ab-local 9b5db9a1). #4932: the sentence on 135 min per merge rests on 313 min of #3640; the record's own figure for this defect is 167 min (0.67 x 167 = 112). State both or drop it; the refusal of a gate on every change holds either way.",
+    "From the P17 review (verdict merge b65df290b4f9b0edc578e0fef64e931bbc745061, note 4): the process view does not yet draw the combi store as one tank from the stored kind that R12-OWNER-COMBI-LAYERED-P0 brings (plan revision 21 asked it of P17). P0 is text only and already in #4937, so it is built in this group."
    ],
    "hot_files": [
     "optimizer.py",
@@ -14902,9 +14903,9 @@
    "source": "user",
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
-    "branch": null,
-    "commit": "b87e6089f62b43a0953a37e865aa75f6af0e3179",
+    "stage": "handoff",
+    "branch": "handoff/r12-simplify-p17",
+    "commit": "b65df290b4f9b0edc578e0fef64e931bbc745061",
     "last_step": null,
     "next_step": "dispatch fixer.md",
     "pr": null,
