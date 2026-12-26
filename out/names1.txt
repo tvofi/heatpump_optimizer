@@ -1,0 +1,2 @@
+N5_open_on_dismiss
+K5r_bare_open_rendered_control
