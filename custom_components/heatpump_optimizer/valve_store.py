@@ -1110,8 +1110,8 @@ def valve_two_zone_batch(
 
 
 def _stores_backing(
-    p: ThermalParameters, temps: tuple[np.ndarray, np.ndarray | None, np.ndarray], flow_set: float,
-    drawn: np.ndarray, thermal_power: np.ndarray, q_buf_loss: np.ndarray, ext: Any, dt: float,
+    p: ThermalParameters, temps: tuple[Any, Any, Any], flow_set: float,
+    drawn: Any, thermal_power: Any, q_buf_loss: Any, ext: Any, dt: float,
     capacities_kwh_k: tuple[float, float],
 ) -> tuple[np.ndarray, np.ndarray, Any, Any]:
     """What the stores can back of the circuits' draw, for a batch: the two

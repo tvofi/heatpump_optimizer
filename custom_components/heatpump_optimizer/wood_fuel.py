@@ -4,7 +4,7 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping, Sequence
 from datetime import datetime, timedelta, tzinfo
 import math
-from typing import Any
+from typing import Any, cast
 
 from . import heat_price
 from .drift import comparable_ts, stored_instant, utc_elapsed_seconds, utc_instant, utc_shift, utc_step_starts
@@ -183,8 +183,8 @@ def wood_fuel_ready(config: Mapping[str, Any]) -> bool:
     ) is not None
 
 
-def _sane_fuel(wtype: Any, packing: Any, price: float | None, eff: float | None) -> tuple[float, float] | None:
-    """``(price, efficiency)`` of a priced, sane fuel, else None."""
+def _sane_fuel(wtype: Any, packing: Any, price: float | None, eff: float | None) -> tuple[str, str, float, float] | None:
+    """``(type, packing, price, efficiency)`` of a priced, sane fuel, else None."""
     if (
         wtype not in WOOD_KWH_M3
         or packing not in WOOD_KWH_M3["birch"]
@@ -194,7 +194,7 @@ def _sane_fuel(wtype: Any, packing: Any, price: float | None, eff: float | None)
         or not 10.0 <= eff <= 95.0
     ):
         return None
-    return price, eff
+    return cast(str, wtype), cast(str, packing), price, eff
 
 
 def cheaper_steps(
@@ -430,8 +430,7 @@ def _wood_override_fuel(
     packing = overrides.get(CONF_WOOD_PACKING, config.get(CONF_WOOD_PACKING))
     price = finite_float(overrides.get(CONF_WOOD_PRICE_SEK_M3, cfg.wood_price_sek_m3))
     eff = finite_float(overrides.get(CONF_WOOD_FURNACE_EFFICIENCY, cfg.wood_furnace_efficiency))
-    priced = _sane_fuel(wtype, packing, price, eff)
-    return None if priced is None else (wtype, packing, *priced)
+    return _sane_fuel(wtype, packing, price, eff)
 
 
 def simulate_wood_slots(
@@ -535,7 +534,7 @@ def build_wood_fuel_view(
     priced = _sane_fuel(wtype, packing, price, eff)
     if priced is not None:
         try:
-            sek = wood_sek_per_kwh(priced[0], wtype, packing, priced[1])
+            sek = wood_sek_per_kwh(priced[2], priced[0], priced[1], priced[3])
         except (KeyError, ValueError):
             sek = None
     ready = wood_fuel_ready(config)
