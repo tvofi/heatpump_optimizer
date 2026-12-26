@@ -7,7 +7,7 @@ tree=cbe48b21516dd66c3e439ede87aaf15c2a8617ca
 
 self-test launch rc=0 (0 s, logs/000.log)
 self-test mutant-driver-anchors rc=0 (1 s, logs/001.log)
-self-test policy-lint-mutants: NOT RUN to its end yet: running for 3 min, last line: no output yet
+self-test policy-lint-mutants rc=0 (302 s, logs/002.log)
 self-test fragment-check: NOT RUN
 self-test lane-skip-decision: NOT RUN
 self-test probe-bridge: NOT RUN
