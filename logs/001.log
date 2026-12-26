@@ -310,3 +310,5 @@
   ok   and pushes a body the lint passes (null control: the same body without the session link)
   ok   and that body's commit names the handoff head it describes in a Code: trailer (V147)
   ok   a result body, with no handoff/<topic>, names no Code: (null control)
+  ok   and refuses a body the review packet's handoff refusals refuse, naming the signal and pushing nothing (P256)
+  ok   and pushes, saying so, when the handoff refusals cannot be run (rc 3 is never a refusal)
