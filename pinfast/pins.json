@@ -1,4 +1,9 @@
 {
+  "custom_components/heatpump_optimizer/comfort_floor.py:raised_floor CLAMP_DROP cadeec82": {
+    "killed_by": "tests/features.py",
+    "old": "    held: np.ndarray = np.minimum(low, high - 0.5)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`held: np.ndarray = (low)`) took tests/features.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
   "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._build_comfort_bounds RETURN_DEL 248b0b04": {
     "killed_by": "tests/features_surface.py",
     "old": "        return comfort_targets, temp_min_bounds, temp_max_bounds, lifts",
