@@ -4024,6 +4024,7 @@ class ThermalModel:
         valve_targets: np.ndarray | None = None,
         step_hours: np.ndarray | None = None,
         held: bool = True,
+        full_tracks: bool = True,
     ) -> dict[str, np.ndarray]:
         """Simulate B trajectories at once: ``power_matrix`` is [B, n].
 
@@ -4045,11 +4046,14 @@ class ThermalModel:
         two-zone step about division-vs-reciprocal ulps apply here doubly.
 
         ``held=False`` lifts the supply ceiling: a descent's slope over refused heat (#4859).
+        ``full_tracks=False`` keeps only the final step of slabs and house
+        summaries for callers that score comfort and terminal energy alone.
 
         Returns dict of arrays shaped [B, n+1]: room, slab, upper, lower,
         buffer, wood (None when not modelled), plus refused [B, n] and source
         [B, n], the second source's kW (None without one). With zone groups also
-        zone_air and zone_slab, [B, K, n+1].
+        zone_air and zone_slab, [B, K, n+1] (or [B, K, 1] for zone_slab when
+        ``full_tracks=False``).
         """
         p = self.params
         power_arr = np.asarray(power_matrix, dtype=float)
@@ -4059,7 +4063,7 @@ class ThermalModel:
                 self, initial_state, _nzone_pump_heat(self, power_arr, level, weather), weather,
                 (power_arr.shape[0], power_arr.shape[1]), dt_hours,
                 valve_targets=valve_targets, hours=step_hours, limits=direct_limits(p, dt_hours, held),
-                apart=parted(power_arr))
+                apart=parted(power_arr), full_tracks=full_tracks)
             return house_tracks(p, initial_state, run, weather.second_source is not None)
         pl_matrix = partload_factor(p, level) if p.cop_partload_derate else None
         outdoor_temps = weather.outdoor_temps

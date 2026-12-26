@@ -564,6 +564,19 @@ def zone_temperatures(p: ThermalParameters, state: ThermalState) -> tuple[np.nda
         state.zone_slab_temperatures, state.slab_temperature)
 
 
+def _weighted_sum_last(values: np.ndarray, weights: np.ndarray) -> Any:
+    """``sum_groups(values * weights)`` without allocating a full ``values``-shaped product for batched arrays."""
+    if values.ndim == 1:
+        return sum_groups(values * weights)
+    total = values[..., 0] * weights[0]
+    if values.shape[-1] > 1:
+        term = np.empty_like(total)
+        for k in range(1, values.shape[-1]):
+            np.multiply(values[..., k], weights[k], out=term)
+            total += term
+    return total
+
+
 def house_temperatures(
     zones: ZoneArrays, air: np.ndarray, slab: np.ndarray,
 ) -> tuple[Any, Any, Any, Any | None]:
@@ -575,8 +588,8 @@ def house_temperatures(
     """
     slab_mass = zones.c_slab.sum()
     return (
-        sum_groups(air * zones.area_share), air[..., 0], air[..., min(1, air.shape[-1] - 1)],
-        sum_groups(slab * zones.c_slab) / slab_mass if slab_mass > 0.0 else None,
+        _weighted_sum_last(air, zones.area_share), air[..., 0], air[..., min(1, air.shape[-1] - 1)],
+        _weighted_sum_last(slab, zones.c_slab) / slab_mass if slab_mass > 0.0 else None,
     )
 
 

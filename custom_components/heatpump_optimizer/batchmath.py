@@ -68,9 +68,25 @@ def row_sums(rows: np.ndarray) -> np.ndarray:
     return result
 
 
+def rounded_hinge_into(over: np.ndarray, width: float, out: np.ndarray, scratch: np.ndarray) -> None:
+    """Write :func:`rounded_hinge` of ``over`` into ``out``, reusing ``scratch``; ``over`` may alias ``scratch``, never ``out``."""
+    if width <= 0.0:
+        np.maximum(0.0, over, out=out)
+        return
+    half = 0.5 * width
+    np.add(over, half, out=out)
+    np.clip(out, 0.0, width, out=out)
+    np.multiply(out, out, out=out)
+    np.divide(out, 2.0 * width, out=out)
+    np.subtract(over, half, out=scratch)
+    np.maximum(0.0, scratch, out=scratch)
+    np.add(out, scratch, out=out)
+
+
 def rounded_hinge(over: np.ndarray, width: float) -> np.ndarray:
     """``max(0, over)``, its corner a parabola of ``width`` where one is given; elementwise."""
     if width <= 0.0:
         return np.asarray(np.maximum(0, over))
-    bend = np.clip(over + 0.5 * width, 0.0, width)
-    return np.asarray(bend * bend / (2.0 * width) + np.maximum(0.0, over - 0.5 * width))
+    out = np.empty_like(over, dtype=float)
+    rounded_hinge_into(over, width, out, np.empty_like(out))
+    return out

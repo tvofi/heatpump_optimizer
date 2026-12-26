@@ -25,7 +25,7 @@ from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
-from .batchmath import rounded_hinge, row_sums
+from .batchmath import rounded_hinge_into, row_sums
 from .comfort_floor import BAND_GAP_C
 from .const import ECONOMY_ABSOLUTE_FLOOR
 from .zone_groups import legacy_zone_groups, with_zone_temperatures, zone_arrays, zone_temperatures
@@ -340,21 +340,37 @@ def comfort_terms(
     not: a small cold room pays it whole. The additions run left to right in
     the rows' order, which the two floors' floats need.
     """
-    target, low, high, band = comfort
+    target, low, high, band = (np.broadcast_to(np.asarray(x, dtype=float), (air.shape[1], air.shape[2])) for x in comfort)
     breach_price, pull = prices
-    plans, rows, n = air.shape
-    under, over = rounded_hinge(low - air, width), rounded_hinge(air - high, width)
-
-    def sums(series: np.ndarray) -> np.ndarray:
-        return row_sums(series.reshape(plans * rows, n)).reshape(plans, rows)
-
-    under_sq, over_sq, under_l1, off = (
-        sums(series) for series in (under ** 2, over ** 2, under, ((air - target) / band) ** 2))
-    quadratic = linear = near = np.zeros(plans)
+    plans, _, n = air.shape
+    half = 0.5 * max(width, 0.0)
+    # Keep both scratch buffers below glibc's mmap threshold (~96 KB at n=96) and inside L2 cache.
+    chunk = max(1, 12288 // max(n, 1))
+    buf, tmp = np.empty((min(plans, chunk), n)), np.empty((min(plans, chunk), n))
+    quadratic, linear, near = np.zeros(plans), np.zeros(plans), np.zeros(plans)
     for k, zone in enumerate(zones):
-        quadratic = quadratic + zone.cost_weight * under_sq[:, k] * 10.0 + zone.cost_weight * over_sq[:, k] * 5.0
-        linear = linear + under_l1[:, k]
-        near = near + zone.cost_weight * off[:, k]
+        low_k, high_k, target_k, band_k = low[k], high[k], target[k], band[k]
+        w_q = zone.cost_weight
+        for start in range(0, plans, chunk):
+            stop = min(plans, start + chunk)
+            span = stop - start
+            ak = air[start:stop, k, :]
+            b, t = buf[:span], tmp[:span]
+            np.subtract(low_k, ak, out=b)
+            if not np.all(b <= -half):
+                rounded_hinge_into(b, width, t, b)
+                linear[start:stop] += row_sums(t)
+                np.multiply(t, t, out=t)
+                quadratic[start:stop] += w_q * row_sums(t) * 10.0
+            np.subtract(ak, high_k, out=b)
+            if not np.all(b <= -half):
+                rounded_hinge_into(b, width, t, b)
+                np.multiply(t, t, out=t)
+                quadratic[start:stop] += w_q * row_sums(t) * 5.0
+            np.subtract(ak, target_k, out=b)
+            np.divide(b, band_k, out=b)
+            np.multiply(b, b, out=b)
+            near[start:stop] += w_q * row_sums(b)
     return weight * quadratic + weight * linear * breach_price, pull * weight * near
 
 

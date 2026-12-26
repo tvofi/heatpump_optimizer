@@ -5554,6 +5554,7 @@ class HeatPumpOptimizer:
                 valve_targets=h.valve_targets,
                 step_hours=h.step_hours,
                 held=held,
+                full_tracks=False,
             )
             return self._cost_terms_batch(
                 traj,

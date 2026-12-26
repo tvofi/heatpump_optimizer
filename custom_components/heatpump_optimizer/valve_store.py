@@ -12,7 +12,7 @@ from __future__ import annotations
 import math
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
-from functools import partial
+from functools import lru_cache, partial
 from typing import TYPE_CHECKING, Any, Callable, NamedTuple, cast
 
 import numpy as np
@@ -1264,6 +1264,17 @@ def _zone_balance(zones: ZoneArrays, zone_loss_kw_k: np.ndarray, ua: np.ndarray)
     return own[..., None] * np.eye(own.shape[-1]) - zones.conductance, series
 
 
+@lru_cache(maxsize=4)
+def _flow_balance(zones: ZoneArrays, losses: bytes, ua: float) -> tuple[np.ndarray, list[float], list[float]]:
+    """Cached ``weights`` and their weighted loss/emitter sums for :func:`nzone_flow_set`."""
+    zone_loss_kw_k = np.frombuffer(losses, dtype=np.float64).reshape(-1, len(zones.c_air))
+    matrix, series = _zone_balance(zones, zone_loss_kw_k, ua * zones.emitter_share)
+    weights = np.linalg.solve(matrix, np.broadcast_to(zones.area_share, zone_loss_kw_k.shape)[..., None])[..., 0]
+    weights = weights / sum_groups(weights)[:, None]
+    weights.setflags(write=False)
+    return weights, sum_groups(weights * zone_loss_kw_k).tolist(), sum_groups(weights * series).tolist()
+
+
 def nzone_flow_set(
     p: ThermalParameters, zone_loss_kw_k: np.ndarray, outdoor: Sequence[float], valve_targets: Sequence[float | None] | np.ndarray | None,
     room_heat_kw: np.ndarray | None = None,
@@ -1276,9 +1287,8 @@ def nzone_flow_set(
     :func:`_zone_balance`. A circuit around the valve is taken at the curve too.
     ``zone_loss_kw_k`` and ``room_heat_kw`` are ``[n, K]``."""
     zones = zone_arrays(p.zone_groups)
-    matrix, series = _zone_balance(zones, zone_loss_kw_k, valve_ua(p) * zones.emitter_share)
-    weights = np.linalg.solve(matrix, np.broadcast_to(zones.area_share, zone_loss_kw_k.shape)[..., None])[..., 0]
-    weights = weights / sum_groups(weights)[:, None]
+    weights, loss_sums, series_sums = _flow_balance(
+        zones, np.asarray(zone_loss_kw_k, dtype=np.float64).tobytes(), valve_ua(p))
     free_kw = zones.area_share * p.internal_gains
     if room_heat_kw is not None:
         free_kw = free_kw + room_heat_kw
@@ -1288,8 +1298,8 @@ def nzone_flow_set(
             target_temp=default if target is None else float(target), outdoor_temp=out,
             heat_loss_coefficient=loss, emitter_ua=ua, free_heat_kw=free)
         for target, out, loss, ua, free in zip(
-            [None] * len(outdoor) if valve_targets is None else valve_targets, outdoor, sum_groups(weights * zone_loss_kw_k).tolist(),
-            sum_groups(weights * series).tolist(), sum_groups(weights * free_kw).tolist())
+            [None] * len(outdoor) if valve_targets is None else valve_targets, outdoor, loss_sums,
+            series_sums, sum_groups(weights * free_kw).tolist())
     ]
 
 
@@ -1361,10 +1371,11 @@ class ZoneDelivery(NamedTuple):
 
 class ZoneCircuits(NamedTuple):
     """What the zone groups' circuits and tanks are for a whole trajectory: each circuit's conductance, kW/K, and whether it
-    goes around the valve, ``[K, 1]``, and the tank's and the wood tank's heat capacity, kWh/K."""
+    goes around the valve, ``[K, 1]``, whether any does, and the tank's and the wood tank's heat capacity, kWh/K."""
 
     ua: np.ndarray
     bypasses_valve: np.ndarray
+    any_bypass: bool
     c_buf: float
     c_wood: float
 
@@ -1373,7 +1384,7 @@ def zone_circuits(p: ThermalParameters, emitter_factor: float = 1.0) -> ZoneCirc
     """:class:`ZoneCircuits` of ``p``. ``emitter_factor`` scales every circuit's draw (:func:`metered_step`)."""
     zones = zone_arrays(p.zone_groups)
     return ZoneCircuits((valve_ua(p) * zones.emitter_share * emitter_factor)[:, None], zones.bypasses_valve[:, None],
-                        buffer_capacity(p), p.wood_tank_thermal_mass)
+                        bool(np.any(zones.bypasses_valve)), buffer_capacity(p), p.wood_tank_thermal_mass)
 
 
 def nzone_valve_delivery(
@@ -1399,7 +1410,8 @@ def nzone_valve_delivery(
         )
         return ZoneDelivery(np.stack(stores), np.stack(sources))
     supply = T_buf if T_wood is None else np.maximum(T_wood, T_buf)
-    inlet = np.where(circuits.bypasses_valve, T_buf, np.minimum(supply, flow_set))
+    mixed = np.minimum(supply, flow_set)
+    inlet = np.where(circuits.bypasses_valve, T_buf, mixed) if circuits.any_bypass else mixed
     q = np.maximum(0.0, circuits.ua * (inlet - node))
     backed, wood_draw, wood_loss = _stores_backing(
         p, (T_buf, T_wood, floor_temp), flow_set, sum_circuits(q), charge, loss, ext, dt_hours,
