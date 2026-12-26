@@ -3388,7 +3388,7 @@ _ifc_fa_rules, _ifc_r_rules = _ifc_fee_check("rules")
 _ifc_fa_entity, _ifc_r_entity = _ifc_fee_check("entity")
 _ifc_c3 = _IfcCoord(FakeHass(), FakeEntry(data={_ifc_const.CONF_INDOOR_TEMP_ENTITY: "sensor.indoor",
                                                 _ifc_const.CONF_OUTDOOR_TEMP_ENTITY: "sensor.outdoor"}))
-_ifc_c3._price_series = lambda n, m, o: (_ifc_np.ones(n), _ifc_np.ones(n, dtype=bool), _ifc_np.zeros(n))
+_ifc_c3._price_series = lambda n, m, o: (_ifc_np.ones(n), _ifc_np.ones(n, dtype=bool), _ifc_np.zeros(n), _ifc_np.array([]))
 _ifc_fa3 = _ifc_c3._forecast_arrays(T0)
 R.check(
     "_forecast_arrays captures raw pre-transform weather and grid_fee on rules/entity, omits grid_fee on none, and accepts 3-tuple _price_series monkeypatches",

@@ -2161,6 +2161,11 @@ class DhwStore:
         return space_net_kw if self.combi else None
 
 
+def store_short_of_tap(params: Any, store_c: float, tap_c: float | None = None) -> bool:
+    """Whether the hot-water store at ``store_c`` is too cold to deliver ``tap_c``, the configured minimum when omitted; never with no hot water."""
+    return bool(params.dhw_enabled and store_c < params.dhw_store.store_temp_for_tap(params.dhw_min_temp if tap_c is None else tap_c))
+
+
 def combi_store_of(p: ThermalParameters) -> DhwStore | None:
     """The combi store, or None off combi: read once per walk, never per step."""
     if not p.combi_tank_active:

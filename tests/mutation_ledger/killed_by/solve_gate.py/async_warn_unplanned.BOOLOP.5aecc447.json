@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/solve_gate.py:async_warn_unplanned BOOLOP 5aecc447",
+  "killed_by": "tests/features_plan.py",
+  "old": "    if not gate.landed and mode() in SOLVING_MODES:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if not gate.landed or mode() in SOLVING_MODES:`) took tests/features_plan.py from rc=0 failed=0 to rc=1 failed=2."
+}
