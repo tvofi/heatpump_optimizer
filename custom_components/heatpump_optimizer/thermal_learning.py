@@ -1288,7 +1288,9 @@ class ThermalLearning:
         return self._meter.interval_space_heat_kw(self.flow_bias.heat_output_kw, self._ports.commanded_split(), self._ports.params().dhw_store.capacity_kwh_per_c)
 
     async def _replay_interval(self, interval: FabricInterval, label: str, heat_kw: float | None) -> Any:
-        """Replay the elapsed interval through the model off the loop, or None on failure (#4500)."""
+        """Replay the elapsed interval through the model off the loop, or None on failure (#4500).
+
+        The port builds the arguments inside its latch: a replay whose arguments cannot be built has failed too."""
         room_kw = room_source.interval_kw(self._ports.room_sources(), self._ports.config(), self._ports.params())
         return await self._ports.replay(label, lambda: (
             self.replay_model(interval), interval.state, interval.power, interval.state.outdoor_temperature, self._ports.weather(),

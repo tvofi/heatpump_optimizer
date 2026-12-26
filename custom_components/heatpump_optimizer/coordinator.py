@@ -2715,9 +2715,7 @@ def _learning_ports(coord: Any) -> thermal_learning.LearningPorts:
         rooms_whole_since=lambda two_floors: rooms.whole_since(coord, two_floors),
         advance_rooms=lambda two_floors: rooms.advance(coord, two_floors),
         room_sources=lambda: room_source.states_for(coord), room_report=lambda: room_record.report_of(coord),
-        # ``step`` gives ``replay_step`` its arguments inside the latch: one that cannot be built is a failed replay too.
-        replay=lambda label, step: async_call_held(
-            coord, f"replay_failed:{label}", f"{label} learning simulation failed: %s",
+        replay=lambda label, step: async_call_held(coord, f"replay_failed:{label}", f"{label} learning simulation failed: %s",
             lambda: _await_off_loop(coord.hass, thermal_learning.replay_step, *step())),
         interval_closed=lambda interval, opening, at: _observe_hybrid_interval(coord, interval, opening, at),
         interval_learned=lambda: boost.persist_room_source(coord, coord.effective_config, throttle=True),
