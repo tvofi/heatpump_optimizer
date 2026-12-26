@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:certified_excess CMP_BOUND 4667c5e4",
-  "old": "    if not peak_kw > limits[2] * (limits[1] - hottest_c):",
-  "reason": "Equivalent (CMP_BOUND, `>` -> `>=`): the arms differ only where the peak heat equals the certified heat. `direct_limits` certifies that much with a 1e-9 margin, so the law the mutant then calls refuses exactly 0 in every row.",
-  "verdict": "equivalent"
-}
