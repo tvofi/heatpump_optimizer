@@ -4,3 +4,4 @@
 1798265917 CKPT own differential identical on 16000 houses; captures, tests and scorer probes running snapshot aab9c5d49baf
 1798266005 HB waits for done-fm
 1798266396 HB alive
+1798266830 CKPT mutants 23 of 23 killed, 57 captures equal, matrix equal, scorer cause bisected; group houses running snapshot e87fe80e2b3a
