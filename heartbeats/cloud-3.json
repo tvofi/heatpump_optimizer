@@ -2,12 +2,13 @@
   "worker": "cloud-3",
   "state": "working",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 0,
   "active_jobs": [
     "fix-r12-text-comments-tooling-tests",
-    "desrev-r12-seam-actuation-feedback-p2-d3d07bbb"
+    "desrev-r12-seam-actuation-feedback-p2-d3d07bbb",
+    "fix-r12-owner-emitter-p3"
   ],
-  "updated_at": "2026-12-26T18:30:12Z",
-  "load_avg": 4.59,
-  "mem_free_mb": 14491
+  "updated_at": "2026-12-26T18:30:29Z",
+  "load_avg": 4.82,
+  "mem_free_mb": 14499
 }
