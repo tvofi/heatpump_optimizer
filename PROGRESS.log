@@ -5,3 +5,4 @@
 1798274770 HB waits for done-floor
 1798274940 CKPT RED floor arm 2025.6.0 at 1ef62960: 70 of 72 ok; FAIL hb:positive_control and run:exit_status (both known box failures per brief). Record on ciproxy/batch-outside-floor-1ef62960, VERDICT: FAIL snapshot 27f1880db4ca
 1798274944 CKPT DONE batch-outside-floor-1ef62960: record ref published and read back snapshot c812776b0974
+1798274981 DONE finished
