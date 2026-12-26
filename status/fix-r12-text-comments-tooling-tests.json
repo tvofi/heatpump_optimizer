@@ -1,6 +1,11 @@
 {
   "job_id": "fix-r12-text-comments-tooling-tests",
-  "state": "claimed",
   "worker": "cloud-3",
-  "updated_at": "2026-12-26T15:36:58Z"
+  "state": "done",
+  "updated_at": "2026-12-26T18:41:26Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-text-comments-tooling-tests@07761b5142015ba0e9e5234181932b0f02e719f3",
+    "refs/heads/handoff-wip/r12-text-comments-tooling-tests-body@b9b537158cdc2171aa4b76a1f2a04df801f4782f"
+  ],
+  "note": "317 files comments/docstrings/prose only (20 tests/, 297 dev/audit/harnesses/); comment_ratchet OK, layout --guard 0 refusals, prepr --body-check exit 0, ref_privacy exit 0. body_push.sh refused PREDICTOR on pre-existing stacked-base conflict in tools/ci/selftest_closures.json (outside half scope); body kept on handoff-wip."
 }
