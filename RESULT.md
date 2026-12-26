@@ -6,7 +6,7 @@ main=959b258ff49d51b2a8e3d45f9c74910b8077b85f
 tree=775ed8940baec38cfdb66d21c9b1e8377bddaa04
 
 replay-29f5879b rc=1 (1927 s, logs/000.log)
-replay-abdbc164: NOT RUN to its end yet: running for 27 min, last line: -- replay install-away.json
+replay-abdbc164: NOT RUN to its end yet: running for 30 min, last line: record: synthetic-dhw-only.json cpu_ratio=4.181 peak_kib=2811 loop_cpu_ratio=0.4595
 
     FAIL install-away.json: cycle_cost  [2 offender(s): cpu_ratio 1169 over its budget 1065 | loop_cpu_ratio 0.4361 over its budget 0.2503]
     
