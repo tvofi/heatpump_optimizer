@@ -1639,7 +1639,6 @@ _R12_T0 = datetime(2026, 3, 2, 12, 0, tzinfo=UTC)
 
 
 class _R12Rig:
-    """A guard on a fake bus, a frozen clock and a settable plan, interrupt and tank."""
 
     def __init__(self, entry_id, hass=None, config=None):
         self.hass = hass or FakeHass()
@@ -1987,13 +1986,11 @@ _r12_w = _r12_watch()
 R.check("R12: the minute reading follows a cycle that stopped being held and asks one refresh",
         _r12_w == (1, [False], 1), f"{_r12_w}")
 
-# --- R12: each bound of the held cycle, at the limit and one step past -------
 from heatpump_optimizer import dhw_charges as _r12_dc  # noqa: E402
 from heatpump_optimizer import tank_memory as _r12_mem  # noqa: E402
 
 
 def _r12_say(ask, args):
-    """``ask(*args)`` on a clock frozen at T0; a raise is its own answer."""
     _dh_dt.freeze(_R12_T0)
     try:
         got = ask(*args)
@@ -2005,7 +2002,6 @@ def _r12_say(ask, args):
 
 
 def _r12_table(name, ask, *rows):
-    """One check over ``(arguments, wanted)`` rows; the rows that read otherwise are its detail."""
     wrong = [(args, got, want) for args, want in rows
              for got in (_r12_say(ask, args),) if repr(got) != repr(want)]
     R.check(name, not wrong, repr(wrong)[:600])
@@ -2202,7 +2198,6 @@ _r12_table(
 
 
 async def _r12_round_trip(what):
-    """What a second guard loads of what the first did."""
     hass = FakeHass()
     entry = f"r12_trip_{next(_dh_ids)}"
     control = _DH_CFG if what == "owned" else {}
@@ -2272,7 +2267,6 @@ _r12_table(
 
 
 def _r12_ceiling(dhw, setpoint, again=False):
-    """Charge-limit notices raised by one reading, or by the next one."""
     rig, guard = _r12_guard()
     rig.params = _dh_replace(rig.params, dhw_enabled=dhw, dhw_setpoint=setpoint)
     for _ in range(2 if again else 1):
@@ -2295,7 +2289,6 @@ _r12_table("R12: with no held cycle and no plan the supply is nobody's", _r12_su
 
 
 def _r12_kept(seconds):
-    """The stored hot water level after a reading at T0 and another ``seconds`` later."""
     hass = FakeHass()
     memory = _r12_mem.TankMemory(hass, f"r12_mem_{next(_dh_ids)}")
 
@@ -2388,7 +2381,6 @@ _r12_table("R12: a combi store's hot water stands in from the buffer's record", 
 
 
 def _r12_published(source):
-    """What a level of ``source`` publishes as, through the coordinator's own record."""
     coord = _dh_coord()
 
     async def run():
@@ -2407,7 +2399,6 @@ _r12_table("R12: a kept or assumed level is not published as measured; a read on
 
 
 def _r12_block_at(seconds):
-    """The interrupt of a cycle by a block set ``seconds`` after it began."""
     coord = _dh_coord()
     held = _r12_boost.held_for(coord)
     held.blocked["dhw"] = _R12_T0 + timedelta(hours=1, seconds=seconds)
@@ -2420,7 +2411,6 @@ _r12_table("R12: only a block set after the cycle began is a person ending it", 
 
 
 def _r12_switches(stored):
-    """A stored record adopted by a guard, and what that guard stores again."""
     guard = _r12_guard()[1]
     guard._adopt(_dh_leg_mod.read_record({"last_cycle": _r12_iso(-200), **stored}))
     written = _dh_leg_mod.stored_form(guard._snapshot())
@@ -2440,7 +2430,6 @@ _r12_table(
 
 
 def _r12_followed(active):
-    """The start and peak written to a guard, read back."""
     guard = _r12_guard()[1]
     guard.boost_active = active
     guard.boost_started, guard.boost_peak = _R12_T0, 55.0
@@ -2524,7 +2513,6 @@ _r12_table("R12: a buffer level is adopted, and a reading is shown over an unpub
            ((), (33.0, 47.0, None)))
 
 
-# --- R12: the held cycle on each store -----------------------------------------
 _R12_PIPED = dict(dhw_combi_tank_enabled=True, buffer_tank_volume=300.0, mixing_valve_mode="manual",
                   two_zone_enabled=True, topology_layout_override="valve_upper_direct_slab")
 _R12_PLANTS = {
@@ -2646,7 +2634,6 @@ _r12_table(
 
 
 def _r12_late_bound():
-    """The hours a timed-out notice names, the close coming well after the bound."""
     rig = _r12_piped("layout, no combi", "r12_late_bound").start(40.0)
     for hour in range(1, 12):
         rig.at(hour - 0.1, 40.0 + hour * 1.2)
@@ -2702,7 +2689,6 @@ _r12_table(
 )
 
 
-# --- R12: a hold is made of readings that follow each other -------------------
 def _r12_free_rig(entry_id, hass=None):
     rig = _R12Rig(entry_id, hass, {"dhw_free_disinfection_enabled": True})
     rig.guard.counted_from = rig.guard.counted_from or _R12_T0 - timedelta(days=8)
@@ -2710,7 +2696,6 @@ def _r12_free_rig(entry_id, hass=None):
 
 
 def _r12_hot(guard, *seconds):
-    """A 60 °C reading at each of ``seconds`` from T0."""
     for second in seconds:
         _dh_dt.freeze(_R12_T0 + timedelta(seconds=second))
         _asyncio.run(guard.async_track(60.0))
@@ -2806,7 +2791,6 @@ _r12_table("R12: no held minutes are written mid-hold, an old record's are ignor
            (("written",), (5.0, [])), (("old",), (True, _R12_T0, 0.0)), (("no countdown",), None))
 
 
-# --- R12: the pump's own programme ends itself -------------------------------
 def _r12_programme(control, seen_on=True, restart=False, stop=None):
     """(ON writes, held, duty) after the switch went off, then (notices, ON writes) of this cycle and the next.
 
@@ -2891,7 +2875,6 @@ def _r12_programme_stored(on):
 _r12_table("R12: the programme seen on is stored with the cycle and read back", _r12_programme_stored,
            ((True,), (True, True)), ((False,), (False, False)))
 
-# --- R12: a draw or a stop is no stall ---------------------------------------
 def _r12_closed(plant, name, draw=0.0, stop=False, cap=63.0, saw=None, reason="idle"):
     """(credited, notice, boosts opened, minute given up) of a charge read each minute from 45 °C at 6 K/h.
 
@@ -2966,7 +2949,6 @@ _r12_table(
 
 
 def _r12_fed(*readings):
-    """A cycle opened at T0 and fed ``(minute, °C)`` readings, and the last minute."""
     cycle = _dh_leg_mod.RunningCycle(_R12_T0, _R12_T0)
     for minute, temp in readings:
         cycle.note_peak(temp, _R12_T0 + timedelta(minutes=minute))
@@ -2974,7 +2956,6 @@ def _r12_fed(*readings):
 
 
 def _r12_ever_stalled(*readings, step_c=0.0):
-    """Whether the cycle read as stalled after any of the readings."""
     cycle, said = _r12_fed(), []
     for minute, temp in readings:
         cycle.note_peak(temp, _R12_T0 + timedelta(minutes=minute), step_c)
@@ -2983,7 +2964,6 @@ def _r12_ever_stalled(*readings, step_c=0.0):
 
 
 def _r12_ramp(rate, hours=5):
-    """A climb of ``rate`` K/h from 50 °C, read at each 0.1 K."""
     return tuple((6.0 * i / rate, round(50.0 + 0.1 * i, 1)) for i in range(round(10 * rate * hours) + 1))
 
 
@@ -3053,7 +3033,6 @@ _r12_table(
 )
 
 
-# --- R12: a cycle the plan does not show ----------------------------------------
 def _r12_unshown_rig(name):
     rig = _R12Rig(f"r12_unshown_{name}", config={_DH_ENTITY: _DH_SWITCH})
     rig.guard.counted_from = _R12_T0 - timedelta(days=8)
@@ -3122,9 +3101,7 @@ _r12_table("R12: what a plan says of its cycle: nothing without a grid, shown wh
            (([50.0, 55.0, 59.5],), (_R12_T0, True)), (([50.0, 55.0, 59.4],), (_R12_T0, False)))
 
 
-# --- R12: whose OFF an unload's is ---------------------------------------------
 def _r12_release(following, owned):
-    """An unload's release: what is left of the programme having been seen on."""
     rig, guard = _r12_guard(**{_DH_ENTITY: _DH_SWITCH})
     if following:
         rig.service.states[_DH_SWITCH] = "on"
@@ -3139,7 +3116,6 @@ _r12_table("R12: an unload forgets the programme was on only for a followed cycl
            _r12_release, ((True, True), False), ((True, False), True), ((False, True), None))
 
 
-# --- R12: what the record costs the disk -------------------------------------
 def _r12_day(name, reading):
     """Writes of the record over 1440 minute readings, free disinfection on and no cycle."""
     rig = _r12_free_rig(f"r12_day_{name}")
