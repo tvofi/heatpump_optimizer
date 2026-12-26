@@ -2,12 +2,13 @@
   "worker": "cloud-3",
   "state": "working",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 0,
   "active_jobs": [
     "fix-r12-owner-emitter-p3",
-    "fix-r12-simplify-p09-r2"
+    "fix-r12-simplify-p09-r2",
+    "fix-r12-batch-h-join-r2"
   ],
-  "updated_at": "2026-12-26T18:55:48Z",
-  "load_avg": 8.18,
-  "mem_free_mb": 14108
+  "updated_at": "2026-12-26T18:56:26Z",
+  "load_avg": 8.21,
+  "mem_free_mb": 14272
 }
