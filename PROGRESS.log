@@ -7,3 +7,4 @@
 1798243178 HB waits for done-d2stress
 1798243451 HB waits for done-d2stress
 1798243496 CKPT result published at ciproxy/d2-attr-stressopt 989c27eb; stress A rc=1 (4 FAIL), B rc=1 (9 FAIL; B's GOLDEN_REF equals its own tree, so its drift checks compared nothing) snapshot c3b9277ac814
+1798243500 DONE finished
