@@ -88,7 +88,7 @@ self-test roster-queue-runner rc=0 (4 s, logs/079.log)
 self-test owed-line-reader rc=0 (0 s, logs/080.log)
 self-test topic-grammar rc=0 (0 s, logs/081.log)
 self-test detached-launcher rc=0 (0 s, logs/082.log)
-self-test delivery-row-writer: NOT RUN
+self-test delivery-row-writer rc=0 (0 s, logs/083.log)
 self-test failure-log-reader: NOT RUN
 self-test features-block: NOT RUN
 self-test mutant-driver: NOT RUN
