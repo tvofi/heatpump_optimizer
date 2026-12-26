@@ -154,7 +154,7 @@ self-test survivor-list rc=0 (0 s, logs/145.log)
 self-test mutant-router rc=0 (0 s, logs/146.log)
 self-test ci-probe-instrument rc=0 (2 s, logs/147.log)
 self-test code-scanning-wait rc=0 (0 s, logs/148.log)
-self-test ci-predictor: NOT RUN
+self-test ci-predictor: NOT RUN to its end yet: running for 3 min, last line: no output yet
 self-test local-alert-lister: NOT RUN
 self-test alert-lister-mutants: NOT RUN
 self-test prepr: NOT RUN
