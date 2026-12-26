@@ -10963,8 +10963,9 @@ try:
     _cbs_st = _dsp_om._with_continuation(_cbs_two, (np.sum, _cbs_exchange), "b", [np.zeros(2)], 7)
 finally:
     _dsp_om._lbfgsb_run, _dsp_om.zone_table = _cbs_run, _cbs_zones
-R.check("the continuation moves every two-floor start over corners 0.05 K wide a zone, leaves them sharp and hands on the lowest two; null: a one-floor start stands",
-        [m.tolist() for m in _cbs_mv] == [[k, k] for k in (1.0, 2.0)] and _cbs_seen == [(np.sum, _cbs_exchange, {"held": False}, "b", (), 7, 0.1)] * 4
+R.check("the continuation moves every two-floor start over corners 0.05 and then 0.0125 K wide a zone, leaves them sharp and hands on the lowest two; null: a one-floor start stands",
+        [m.tolist() for m in _cbs_mv] == [[k, k] for k in (2.0, 3.0)]
+        and _cbs_seen == [(np.sum, _cbs_exchange, {"held": False}, "b", (), 7, width) for width in (0.1, 0.025) for _ in range(4)]
         and _cbs_two._breach_width_k == 0.0 and _dsp_om.HeatPumpOptimizer._breach_width_k == 0.0 and _cbs_st[0].tolist() == [0.0, 0.0], repr(_cbs_seen))
 
 
@@ -12089,7 +12090,7 @@ R.check(
     "two floors and three groups move their starts alike: beside a hot-water plan, on corners as much wider as the floors' "
     "linear price is steeper with every zone, the best two kept, and the true corners are back after it",
     all(len(_nz_moves[name]) == _dsp_om._CONTINUATION_KEPT == 2 and np.allclose(_nz_moves[name], at, atol=1e-2)
-        for name, at in (("floors", 2.5), ("groups", 2.75)))
+        for name, at in (("floors", 2.125), ("groups", 2.1875)))
     and _nz_two._breach_width_k == _nz_o3._breach_width_k == 0.0,
     repr(_nz_moves),
 )

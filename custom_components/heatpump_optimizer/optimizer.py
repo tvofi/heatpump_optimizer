@@ -1249,8 +1249,9 @@ def _thermostat_demand(
 # start holding a wasteful margin above the floor.
 _COMFORT_FLOOR_L1 = 2.0
 
-#: The rounding of the bounds' corners in the run that moves a start, K.
-_CONTINUATION_WIDTH_K = 0.05
+#: The roundings of the bounds' corners a start is moved over in turn, K a zone: each zone pays the
+#: linear price whole, so K of them bend the house's objective K times as hard over one width.
+_CONTINUATION_WIDTHS_K = (0.05, 0.0125)
 #: How many moved starts descend on the true objective, the lowest first.
 _CONTINUATION_KEPT = 2
 
@@ -1632,8 +1633,8 @@ def _with_continuation(
     rides the floor for hours, so a descent stops where some step's
     corner refuses the joint move that would pay, a different stop from
     each start. Every start is therefore first refined with the corners
-    rounded over ``_CONTINUATION_WIDTH_K`` a zone (one L-BFGS-B run each in the
-    multi-start's budget, side by side; one that raises is left out). The true objective descends from the lowest
+    rounded, wide and then sharper (``_CONTINUATION_WIDTHS_K``; one L-BFGS-B run
+    each in the multi-start's budget, side by side; one that raises is left out). The true objective descends from the lowest
     ``_CONTINUATION_KEPT`` and alone judges what ships: a moved start ends
     near its own score, so the rest cost a descent and win nothing.
     """
@@ -1644,14 +1645,14 @@ def _with_continuation(
     def move(start: np.ndarray, shared: Any) -> np.ndarray:
         return np.asarray(_lbfgsb_run(pair[0], shared(batch), start, bounds, args, maxiter).x, dtype=float)
 
-    opt._breach_width_k = _CONTINUATION_WIDTH_K * len(zone_table(opt.model.params))
     try:
-        with _one_blas_thread():
-            ended = run_together([partial(move, start) for start in cands])
+        for width in _CONTINUATION_WIDTHS_K:
+            opt._breach_width_k = width * len(zone_table(opt.model.params))
+            with _one_blas_thread():
+                cands = [x for x in run_together([partial(move, start) for start in cands]) if not isinstance(x, Exception)]
     finally:
         opt._breach_width_k = 0.0
-    moved = [x for x in ended if not isinstance(x, Exception)]
-    return sorted(moved, key=lambda x: float(pair[0](x, *args)))[:_CONTINUATION_KEPT]
+    return sorted(cands, key=lambda x: float(pair[0](x, *args)))[:_CONTINUATION_KEPT]
 
 
 def _gil_yield() -> None:
