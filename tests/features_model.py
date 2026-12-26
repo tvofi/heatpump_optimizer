@@ -11872,6 +11872,26 @@ for _le_tank in (True, False):
     R.check(f"an unchanged tank heat loss keeps the learned rate and count, tank sensor {_le_tank}",
             _le_got == (0.3, 300), str(_le_got))
 
+
+def _le_writes(entry_id, rate, **kw):
+    """A start, and what it wrote: (saves, document before, document after)."""
+    key = f"heatpump_optimizer_{entry_id}_dhw_profile"
+    saves, before = _le_disk.SAVE_COUNTS.get(key, 0), _le_disk._DISK.get(key)
+    _le_boot(entry_id, rate, **kw)
+    return _le_disk.SAVE_COUNTS.get(key, 0) - saves, before, _le_disk._DISK.get(key)
+
+
+_le_learned("le_still", 300)
+_le_n, _le_was, _le_is = _le_writes("le_still", 0.5)
+R.check("a start with the setting unchanged leaves the stored document as it was",
+        _le_n == 0 and _le_was is not None and _le_is == _le_was, f"{_le_n} saves")
+_le_n, _le_was, _le_is = _le_writes("le_new", 0.5)
+R.check("a first start with an empty store writes nothing",
+        _le_n == 0 and _le_was is None and _le_is is None, f"{_le_n} saves")
+_le_learned("le_moved", 300)
+_le_n, _le_was, _le_is = _le_writes("le_moved", 0.9)
+R.check("... control, a start after an edit writes once", _le_n == 1 and _le_is != _le_was, f"{_le_n} saves")
+
 # What is learned after an edit is the new setting's, and survives the next start.
 _le_learned("le_again", 300)
 _le_c = _le_boot("le_again", 0.9)
