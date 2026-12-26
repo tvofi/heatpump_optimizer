@@ -7,6 +7,7 @@
    "passed": [
     "tests/backtest.py",
     "tests/block_duty.py",
+    "tests/boost_drift_replay.py",
     "tests/config_flow_steps.py",
     "tests/debug_collect.py",
     "tests/edge.py",
@@ -32,7 +33,6 @@
    "not_run": [
     "tests/arch_score_head.py",
     "tests/assistant.py",
-    "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
     "tests/cycle_lane.py",

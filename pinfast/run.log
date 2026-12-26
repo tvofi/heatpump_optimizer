@@ -74,3 +74,4 @@
 00:52:35 KILLED custom_components/heatpump_optimizer/comfort_floor.py:41 CLAMP_DROP by tests/features.py (561s): a floor above the ceiling is clamped, not left to squeeze the band shut
 01:07:10 unchanged tests/features_plan.py: rc=0 failed=0 874s
 01:07:10 harmless comment under tests/features_plan.py: LIVES 874s
+01:11:43 unchanged tests/boost_drift_replay.py: rc=0 failed=0 273s
