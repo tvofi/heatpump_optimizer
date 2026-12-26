@@ -34,9 +34,19 @@
     "old": "    return out",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_surface.py from rc=0 failed=0 to a failed check, at which the run was ended."
   },
+  "custom_components/heatpump_optimizer/slot_drivers.py:why_now_at BOOLOP d77d5892": {
+    "killed_by": "tests/features_surface.py",
+    "old": "        if why is not None and i in why.steps:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if why is not None or i in why.steps:`) took tests/features_surface.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
   "custom_components/heatpump_optimizer/slot_drivers.py:why_now_at GUARD_OFF 16fcde52": {
     "killed_by": "tests/guard_pins.py",
     "old": "        if i >= len(reasons):",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=17."
+  },
+  "custom_components/heatpump_optimizer/slot_drivers.py:why_now_at GUARD_OFF d77d5892": {
+    "killed_by": "tests/features_surface.py",
+    "old": "        if why is not None and i in why.steps:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to a failed check, at which the run was ended."
   }
 }

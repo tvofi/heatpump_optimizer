@@ -4,10 +4,10 @@ head=a86ca3485b557c5c097cf50e41b0989271b1a872
 main=659aa761a9d82437857193287e2270798c9fe431
 shard=1/2
 state=partial
-written=8
+written=10
 survivors=0
 
-13 site(s): 8 killed, 5 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 9 min on 4 workers.
+13 site(s): 10 killed, 3 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 10 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/optimizer.py:5076 RETURN_DEL -- killed by tests/features_surface.py: simulate_plan with wood slots (50.0 l, no wood fuel configured) is refused as simulate_plan_wood_fuel_not_ready (#3798)
 pinned   custom_components/heatpump_optimizer/optimizer.py:5629 RETURN_DEL -- killed by tests/features_surface.py: simulate_plan with wood slots (50.0 l, no wood fuel configured) is refused as simulate_plan_wood_fuel_not_ready (#3798)
@@ -17,11 +17,11 @@ pinned   custom_components/heatpump_optimizer/slot_drivers.py:189 CMP_BOUND -- k
 pinned   custom_components/heatpump_optimizer/slot_drivers.py:190 RETURN_DEL -- killed by tests/features_surface.py: simulate_plan with wood slots (50.0 l, no wood fuel configured) is refused as simulate_plan_wood_fuel_not_ready (#3798)
 pinned   custom_components/heatpump_optimizer/slot_drivers.py:207 RETURN_DEL -- killed by tests/features_surface.py: its rows are the objective's terms, one per zone for the minimum, largest first: the upper zone's minimum leads to running, the energy point
 pinned   custom_components/heatpump_optimizer/slot_drivers.py:243 GUARD_OFF -- killed by tests/guard_pins.py: R11-D3-PINS-solver b143b01c mode normal band; R11-D3-PINS-solver a581fead mode pre_heat band; R11-D3-PINS-solver f3126cd4 one-step plan read
+pinned   custom_components/heatpump_optimizer/slot_drivers.py:247 BOOLOP -- killed by tests/features_surface.py: a step both circuits run on carries both accounts; an idle one carries its reason alone, and a run's own ends bound it
+pinned   custom_components/heatpump_optimizer/slot_drivers.py:247 GUARD_OFF -- killed by tests/features_surface.py: the reported house heats at the dearest price for a floor it is above now: the reason is the later floor, and it names the upper zone, its m
 OPEN custom_components/heatpump_optimizer/comfort_floor.py:41 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 31 
 OPEN custom_components/heatpump_optimizer/slot_drivers.py:195 GUARD_OFF -- table's own verdict: killed by tests/features_surface.py; crash: {'tests/features_surface.py': "AttributeError: 'NoneType' object has no attribute 'steps'"}; time limit: none; cannot judge: ['tests/entities.py']; not run: 30 
-OPEN custom_components/heatpump_optimizer/slot_drivers.py:207 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
-OPEN custom_components/heatpump_optimizer/slot_drivers.py:247 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
-OPEN custom_components/heatpump_optimizer/slot_drivers.py:247 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
+OPEN custom_components/heatpump_optimizer/slot_drivers.py:207 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 31 
 
-still running: custom_components/heatpump_optimizer/slot_drivers.py:207 CMP_BOUND tests/features_surface.py for 2 min; custom_components/heatpump_optimizer/slot_drivers.py:247 BOOLOP tests/features_surface.py for 1 min; custom_components/heatpump_optimizer/slot_drivers.py:247 GUARD_OFF tests/features_surface.py for 1 min; custom_components/heatpump_optimizer/slot_drivers.py:195 GUARD_OFF tests/features_model.py for 0 min
+still running: custom_components/heatpump_optimizer/slot_drivers.py:207 CMP_BOUND tests/features_model.py for 1 min; null tests/features_model.py for 1 min; custom_components/heatpump_optimizer/comfort_floor.py:41 CLAMP_DROP tests/features.py for 0 min; base tests/features.py for 0 min
 VERDICT: INCOMPLETE

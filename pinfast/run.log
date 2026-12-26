@@ -65,3 +65,5 @@
 00:26:47 harmless comment under tests/guard_pins.py: LIVES 11s
 00:26:47 KILLED custom_components/heatpump_optimizer/slot_drivers.py:243 GUARD_OFF by tests/guard_pins.py (11s): R11-D3-PINS-solver b143b01c mode normal band; R11-D3-PINS-solver a581fead mode pre_heat band; R11-D3-PINS-solver f3126cd4 one-step plan read early
 00:27:44 KILLED custom_components/heatpump_optimizer/slot_drivers.py:207 RETURN_DEL by tests/features_surface.py (101s): its rows are the objective's terms, one per zone for the minimum, largest first: the upper zone's minimum leads to running, the energy points to idle; the share
+00:28:39 KILLED custom_components/heatpump_optimizer/slot_drivers.py:247 BOOLOP by tests/features_surface.py (112s): a step both circuits run on carries both accounts; an idle one carries its reason alone, and a run's own ends bound it
+00:28:42 KILLED custom_components/heatpump_optimizer/slot_drivers.py:247 GUARD_OFF by tests/features_surface.py (100s): the reported house heats at the dearest price for a floor it is above now: the reason is the later floor, and it names the upper zone, its minimum, and where an
