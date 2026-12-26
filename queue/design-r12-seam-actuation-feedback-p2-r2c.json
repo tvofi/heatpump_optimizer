@@ -1,0 +1,15 @@
+{
+  "id": "design-r12-seam-actuation-feedback-p2-r2c",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "design-r12-seam-actuation-feedback-p2-r2c",
+  "pr": null,
+  "head": null,
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/design-r12-seam-actuation-feedback-p2-r2c.md",
+  "return_refs": [
+    "refs/heads/handoff/design-r12-seam-actuation-feedback-p2-r2c",
+    "refs/heads/handoff-body/design-r12-seam-actuation-feedback-p2-r2c"
+  ],
+  "created_at": "2026-12-26T17:50:24Z"
+}
