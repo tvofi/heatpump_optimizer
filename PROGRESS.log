@@ -1,3 +1,4 @@
 1798274720 INIT r11-ciproxy-batch-outside-floor-1ef62960
 1798274724 CKPT INIT floor batch 1ef62960: starting snapshot 25f3d1b3d25a
 1798274740 HB waits for done-apt
+1798274764 CKPT floor arm 2025.6.0 (py3.13) run started at 1ef62960 snapshot fc7f20250421
