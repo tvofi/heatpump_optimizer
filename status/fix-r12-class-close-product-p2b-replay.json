@@ -1,7 +1,8 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "35d09734d6758587ca0917b7a3b137e5",
-  "updated_at": "2026-12-26T16:06:06Z",
-  "note": "dispatched to cloud-1"
+  "pushed_refs": [],
+  "updated_at": "2026-12-26T19:54:12Z",
+  "note": "done handoff=8fa0b15572 body=caba32f9a7 (archscore dS +0.0689 IMPROVES, ci_predict=0)"
 }
