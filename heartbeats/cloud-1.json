@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-26T12:10:56Z",
+  "updated_at": "2026-12-26T12:11:11Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,7 +9,7 @@
     "prepr-r12-owner-dependabot-meteorjson",
     "ciproxy-d2-cand-3"
   ],
-  "load_avg": "2.32",
-  "mem_free_mb": 14326,
-  "note": "3 active subagent(s); claimed ciproxy-d2-cand-3"
+  "load_avg": "2.40",
+  "mem_free_mb": 14501,
+  "note": "3 active subagent(s); last ciproxy-d2-cand-3 -> claimed"
 }
