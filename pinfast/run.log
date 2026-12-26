@@ -71,3 +71,5 @@
 02:59:16 harmless comment under tests/features.py: LIVES 1109s
 02:59:16 KILLED custom_components/heatpump_optimizer/early_cutoff.py:179 GUARD_OFF by tests/features.py (838s): the next cycle resumes: its arm clears the cut and a warm room may cut again
 03:00:33 crash only custom_components/heatpump_optimizer/pump_arbiter.py:2368 BOOLOP under tests/features_actuation.py: TypeError: cannot create weak reference to 'NoneType' object
+03:00:35 harmless comment under tests/features_cycle.py: LIVES 1s
+03:00:35 KILLED custom_components/heatpump_optimizer/pump_arbiter.py:2368 BOOLOP by tests/features_cycle.py (1s): #4398 (D16-k1-1): a cycle failing in its reads under the update-failure hold, the plan stale, returns the supply switch to on and the frequency and valve to the

@@ -39,6 +39,11 @@
     "old": "    return _record(held).ran_at",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/pump_arbiter.py:_supply_restored BOOLOP 1d241a86": {
+    "killed_by": "tests/features_cycle.py",
+    "old": "    if coord is not None and (held := _STATES.get(coord)) is not None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if coord is not None or (held := _STATES.get(coord)) is not None:`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=4."
+  },
   "custom_components/heatpump_optimizer/setpoint_check.py:_return_shared CMP_BOUND 7807a8cf": {
     "killed_by": "tests/features_inputs.py",
     "old": "                 or params.buffer_tank_volume >= BUFFER_STORE_MIN_VOLUME)",

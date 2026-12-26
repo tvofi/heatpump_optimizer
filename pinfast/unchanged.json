@@ -63,7 +63,7 @@
   "rc": 0,
   "failed": 0,
   "seconds": 1.2,
-  "harmless": "not needed"
+  "harmless": "LIVES"
  },
  "tests/features_dhw.py": {
   "rc": 0,
