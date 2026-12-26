@@ -56,7 +56,8 @@
    "new": "return min((value), top)",
    "passed": [
     "tests/features.py",
-    "tests/features_actuation.py"
+    "tests/features_actuation.py",
+    "tests/features_surface.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -85,7 +86,6 @@
     "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_model.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/harness_headers.py",
@@ -108,7 +108,8 @@
     "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
-    "tests/features_model.py"
+    "tests/features_model.py",
+    "tests/features_surface.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -135,7 +136,6 @@
     "tests/env_drift.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/harness_headers.py",
@@ -157,7 +157,8 @@
    "passed": [
     "tests/features.py",
     "tests/features_actuation.py",
-    "tests/features_model.py"
+    "tests/features_model.py",
+    "tests/features_surface.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -185,7 +186,6 @@
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/harness_headers.py",
