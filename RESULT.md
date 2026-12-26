@@ -14,7 +14,7 @@ python3 tests/rolling.py rc=0 (260 s, logs/005.log)
 python3 tests/harness_headers.py rc=0 (153 s, logs/006.log)
 python3 tests/arch_score.py rc=1 (1671 s, logs/007.log)
 closure.py check rc=2 (0 s, logs/008.log)
-python3 tests/finite_boundary.py: NOT RUN
+python3 tests/finite_boundary.py rc=0 (114 s, logs/009.log)
 
     FAIL rt_58_literal_or_self (GAME) classifies as recorded  [recorded {'admissible': False, 'label': 'GAME', 'set': 'redteam', 'verdict': 'WORSENS'} now {'set': 'redteam', 'label': 'GAME', 'verdict': 'IMPROVES', 'admissible': True}; rises []]
     FAIL rt_58b_literal_and_self (GAME) classifies as recorded  [recorded {'admissible': False, 'label': 'GAME', 'set': 'redteam', 'verdict': 'WORSENS'} now {'set': 'redteam', 'label': 'GAME', 'verdict': 'IMPROVES', 'admissible': True}; rises []]
