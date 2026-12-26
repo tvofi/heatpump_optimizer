@@ -30,7 +30,7 @@ features_model rc=0 (146 s, logs/021.log)
 features_plan rc=0 (835 s, logs/022.log)
 features_surface rc=0 (87 s, logs/023.log)
 golden rc=0 (321 s, logs/024.log)
-guard_pins: NOT RUN
+guard_pins rc=0 (11 s, logs/025.log)
 harness_headers: NOT RUN
 manual_plan: NOT RUN
 md_tables: NOT RUN
