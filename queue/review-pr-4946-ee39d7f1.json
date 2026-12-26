@@ -1,0 +1,14 @@
+{
+  "id": "review-pr-4946-ee39d7f1",
+  "role": "reviewer",
+  "model": "flash",
+  "topic": "pr-4946-ee39d7f1",
+  "pr": 4946,
+  "head": "ee39d7f11248f3e1b0c1b6fe4ef76c850702c91d",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/review-pr-4946-ee39d7f1.md",
+  "return_refs": [
+    "refs/heads/probe/rev-4946-*"
+  ],
+  "created_at": "2026-12-26T19:39:27Z"
+}
