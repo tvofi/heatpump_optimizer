@@ -1,6 +1,3 @@
-  ok   an unrecognised job conclusion is reported, not waved through
-  ok   a newer in-flight run annotates the verdict and does not become it
-  ok   and every state says in the report that it blocks nothing
   ok   the reporter is classified: NOT_A_TEST, and not on INERT
   ok   run.sh's two script-accounting exclusion lists name the same scripts
   ok   every script run.sh skips is one closure.py already refuses to select
@@ -398,3 +395,6 @@ MUTATION LEDGER: measured -- a measured slice did not reach main
   ok   and the probe rule finds no step where none runs (ci-ratchet, its null control)
   ok   the CI ratchet is wired into a push-to-main job that never --records
   ok   the CI ratchet refuses a non-finite, mistyped or unknown budget row
+  ok   the CI ratchet's main() refuses a script-run count above its budget
+  ok   and main() passes the committed table at its own recorded count (the null control)
+  ok   a derived metric with no budget row is a growth, not a pass
