@@ -87,7 +87,7 @@
   "rc": 0,
   "failed": 0,
   "seconds": 11.7,
-  "harmless": "not needed"
+  "harmless": "LIVES"
  },
  "tests/manual_plan.py": {
   "rc": 0,

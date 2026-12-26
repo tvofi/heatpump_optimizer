@@ -1,4 +1,9 @@
 {
+  "custom_components/heatpump_optimizer/dhw_charges.py:planned_tank RETURN_DEL 7a8feca7": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "    return model.simulate_dhw_only(start_c, dhw, weather.outdoor_temps, draws, dt_hours, weather.humidity)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=8."
+  },
   "custom_components/heatpump_optimizer/dhw_charges.py:tank_shared RETURN_DEL 1eb4c5ec": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return bool(model.params.dhw_store.combi or model.params.dhw_coil_active)",
