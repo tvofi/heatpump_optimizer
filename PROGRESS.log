@@ -78,3 +78,4 @@
 1798248593 HB alive
 1798248614 HB waits for done-bp
 1798248713 CKPT body refused: main moved (#4921); main merged in, reached scripts rerunning snapshot 6e7215ec872f
+1798248718 HB waits for done-g
