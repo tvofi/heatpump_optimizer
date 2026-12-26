@@ -1178,8 +1178,8 @@ def _modelled_slabs(params: ThermalParameters, unsensed: bool) -> list[str]:
     return [field for field in slab_fields(params) if unsensed or field not in read_fields(params)]
 
 
-async def _propagated_slab(coord: Any, prior: Any, prior_at: datetime | None, interval: FabricInterval | None = None) -> dict[str, float]:
-    """The house's slabs, by the state's fields, advanced from ``prior`` (at ``interval``'s opening lower zone) by the heat delivered.
+async def _propagated_slab(coord: Any, prior: Any, prior_at: datetime | None, interval: FabricInterval | None = None, unsensed: bool = True) -> dict[str, float]:
+    """The house's slabs nothing read (:func:`_modelled_slabs`), by the state's fields, advanced from ``prior`` (at ``interval``'s opening lower zone) by the heat delivered.
 
     The plan's trajectory advances it by the heat COMMANDED; a pump drawing
     less left the difference in the slab, for the house learner to book as
@@ -1187,14 +1187,16 @@ async def _propagated_slab(coord: Any, prior: Any, prior_at: datetime | None, in
     the plan's prediction. Zone groups' slabs are carried already.
     """
     params = _ctx_of(coord)._thermal_params
+    if not (fields := _modelled_slabs(params, unsensed)):
+        return {}
     if (carried := zone_learning.house_slab_c(params, coord._last_house_sample)) is not None:
         return {"slab_temperature": carried}
     since = _space_interval(coord, prior_at and slab_prior(prior, interval), prior_at)
     if since is not None and (state := await _replay_interval(
             coord, since, "Slab estimate", _interval_measured_heat_kw(coord))) is not None:
-        return {field: float(getattr(state, field)) for field in slab_fields(params)}
+        return {field: float(getattr(state, field)) for field in fields}
     planned = {field: _open_loop_plan_value(coord._optimization_result, field.replace("temperature", "temp_trajectory"), dt_util.now())
-               for field in slab_fields(params)}
+               for field in fields}
     return {field: slab_c for field, slab_c in planned.items() if slab_c is not None}
 
 
@@ -1741,8 +1743,7 @@ READING_SOURCES: dict[str, str] = {
     "floor_return_temperature": CONF_FLOOR_RETURN_TEMP_ENTITY,
     # The slab is never sensed. It is integrated from the floor return, so
     # it is a live estimate exactly while that sensor reads and a one-off
-    # `room + 1.0` seed otherwise. Of a house's slabs only one is read
-    # (``emitters.read_fields``), none where radiators are all it has.
+    # `room + 1.0` seed otherwise.
     "slab_temperature": CONF_FLOOR_RETURN_TEMP_ENTITY,
     "buffer_tank_temperature": CONF_BUFFER_TANK_TEMP_ENTITY,
     # Published by `_dhw_view`; the freshness of every temperature this
@@ -1753,6 +1754,14 @@ READING_SOURCES: dict[str, str] = {
     # modelled COP all read, every cycle, forever -- and nothing said so.
     "outdoor_temperature": CONF_OUTDOOR_TEMP_ENTITY,
 }
+
+
+def _readings_ok(coord: Any, params: ThermalParameters) -> dict[str, bool]:
+    """Which published temperatures a reading backs. Of a house's slabs the floor return
+    reads one (``emitters.read_fields``), and none where radiators are all it has."""
+    flags = {field: coord._reading_ok(entity) for field, entity in READING_SOURCES.items()}
+    return {**flags, "slab_temperature": False, **dict.fromkeys(read_fields(params), flags["slab_temperature"])}
+
 
 _EMPTY_FLOAT: Final = np.array([], dtype=float)
 _EMPTY_FLOAT.setflags(write=False)
@@ -5308,10 +5317,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if self._cop_samples // 10 != cop_samples_before // 10:  # a release can fold several
             await self._async_save_thermal_learning()
         await boost.persist_room_source(self, self.effective_config, throttle=True)
-        params = _ctx_of(self)._thermal_params
-        modelled = _modelled_slabs(params, slab_unsensed)
-        slabs_c = await _propagated_slab(self, prior, prior_at, interval) if modelled else {}
-        return zone_learning.carry(params, self._last_house_sample, {field: slabs_c[field] for field in modelled if field in slabs_c})
+        slabs_c = await _propagated_slab(self, prior, prior_at, interval, slab_unsensed)
+        return zone_learning.carry(_ctx_of(self)._thermal_params, self._last_house_sample, slabs_c)
 
     def _check_pump_mode_expired(self) -> None:
         """Say so when the mode entity has gone quiet long enough to stop acting.
@@ -7000,19 +7007,14 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             **two_tank,
             "indoor_temperature": state.room_temperature,
             "outdoor_temperature": state.outdoor_temperature,
-            "slab_temperature": state.slab_temperature,
-            **({"upper_slab_temperature": state.upper_slab_temperature} if len(slabs(ctx._thermal_params)) > 1 else {}),
+            "slab_temperature": state.slab_temperature, **({"upper_slab_temperature": state.upper_slab_temperature} if len(slabs(ctx._thermal_params)) > 1 else {}),
             "upper_floor_temperature": state.upper_floor_temperature,
             "lower_floor_temperature": state.lower_floor_temperature,
             "buffer_tank_temperature": state.buffer_tank_temperature,
             "floor_return_temperature": self._floor_return_temp,
             # Which of the temperatures above stand on a reading that
             # actually came in this cycle; see READING_SOURCES.
-            "reading_ok": {
-                field: self._reading_ok(entity)
-                for field, entity in READING_SOURCES.items()
-            } | {"slab_temperature": False} | dict.fromkeys(
-                read_fields(ctx._thermal_params), self._reading_ok(READING_SOURCES["slab_temperature"])),
+            "reading_ok": _readings_ok(self, ctx._thermal_params),
             "solar_radiation": self._solar_radiation,
             "solar_heat_gain": None if self._solar_radiation is None
             else self._thermal_model.compute_solar_gain(self._solar_radiation),

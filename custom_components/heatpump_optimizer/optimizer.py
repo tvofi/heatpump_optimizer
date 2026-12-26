@@ -971,17 +971,13 @@ def _settlement_schedule(
     def _l(x: Any) -> list[Any]:
         return list(np.asarray(x, dtype=float).tolist())
 
-    rooms = _l(trajectories.room)
-    slab_temps = _l(trajectories.slab)
-    above = trajectories.upper_slab
-    upper_slabs = None if above is None else _l(above)
+    # Each store's temperature along the plan, by the state's field.
+    stores = {"room_temperature": trajectories.room, "slab_temperature": trajectories.slab,
+              "upper_slab_temperature": trajectories.upper_slab, "buffer_tank_temperature": buffer}
     if two_zone:
-        uppers = _l(trajectories.upper)
-        lowers = _l(trajectories.lower)
-        zone = lowers
-    else:
-        zone = rooms
-    bufs = _l(buffer) if buffer is not None else None
+        stores |= {"upper_floor_temperature": trajectories.upper, "lower_floor_temperature": trajectories.lower}
+    tracks = {name: _l(track) for name, track in stores.items() if track is not None}
+    zone = tracks["lower_floor_temperature" if two_zone else "room_temperature"]
     outs = _l(h.outdoor_temps)
     winds = _l(h.wind_speeds)
     precs = _l(h.precipitation)
@@ -993,29 +989,15 @@ def _settlement_schedule(
     dt = h.dt
     n_base = len(baseline)
 
-    state.room_temperature = rooms[0]
-    state.slab_temperature = slab_temps[0]
-    if upper_slabs is not None:
-        state.upper_slab_temperature = upper_slabs[0]
-    if two_zone:
-        state.upper_floor_temperature = uppers[0]
-        state.lower_floor_temperature = lowers[0]
-    if bufs is not None:
-        state.buffer_tank_temperature = bufs[0]
+    for name, track in tracks.items():
+        setattr(state, name, track[0])
     before = stored(state)
     for i in range(h.n_steps):
         out = outs[i]
         cop = max(compute_cop(out, humidity=hums[i]), 1e-3)
         j = i + 1
-        state.room_temperature = rooms[j]
-        state.slab_temperature = slab_temps[j]
-        if upper_slabs is not None:
-            state.upper_slab_temperature = upper_slabs[j]
-        if two_zone:
-            state.upper_floor_temperature = uppers[j]
-            state.lower_floor_temperature = lowers[j]
-        if bufs is not None:
-            state.buffer_tank_temperature = bufs[j]
+        for name, track in tracks.items():
+            setattr(state, name, track[j])
         after = stored(state)
         wind, prec, sun = winds[i], precs[i], suns[i]
         delivered = 0.5 * (zone[i] + zone[j])

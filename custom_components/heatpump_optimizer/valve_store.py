@@ -264,6 +264,11 @@ def direct_excess_kw(
     return over * (over > 0.0)
 
 
+def _to_air(floors: Floors, *circuits: float) -> list[float]:
+    """Each zone's conductance from the water to its air, kW/K, of its circuit's: a heated slab stands in series."""
+    return [ua if slab is None else ua * slab.transfer / (ua + slab.transfer) for slab, ua in zip(floors, circuits)]
+
+
 def valve_flow_set(
     p: ThermalParameters, valve_target: float | None, outdoor_temp: float,
     heat_loss_coefficient: float, emitter_ua: float,
@@ -287,23 +292,19 @@ def valve_flow_set(
     upper_loss, floors = heat_loss_coefficient, floors or floor_slabs(p)
     target = (p.mixing_valve_target or p.comfort_ceiling) if valve_target is None else float(valve_target)
     free_heat_kw = 0.0
-    direct = p.two_zone_enabled and p.slab_fed_direct and (floors[0] or floors[1]) is not None
-    share = p.radiator_power_fraction if p.emitter_evidence <= 0.0 else emitter_circuits(p).upper_share
-    # From the water to each zone's air: a slab in series where the circuit heats one.
-    through = [] if direct else [ua if slab is None else ua * slab.transfer / (ua + slab.transfer) for slab, ua in zip(
-        floors, (share * emitter_ua, (1.0 - share) * emitter_ua) if p.two_zone_enabled else (emitter_ua,))]
-    if direct:
-        heat_loss_coefficient += lower_heat_loss_coefficient
-        if room_heat_kw is not None:
-            free_heat_kw = room_heat_kw[0] + room_heat_kw[1]
-    elif not p.two_zone_enabled:
-        emitter_ua, = through
+    if not p.two_zone_enabled:
+        emitter_ua, = _to_air(floors, emitter_ua)
         free_heat_kw = p.internal_gains
         if room_heat_kw is not None:
             free_heat_kw += room_heat_kw[0] + room_heat_kw[1]
+    elif p.slab_fed_direct and any(floors):
+        heat_loss_coefficient += lower_heat_loss_coefficient
+        if room_heat_kw is not None:
+            free_heat_kw = room_heat_kw[0] + room_heat_kw[1]
     else:
         r, c = p.upper_floor_area_ratio, p.inter_zone_transfer
-        ua_upper, ua_lower = through
+        share = p.radiator_power_fraction if p.emitter_evidence <= 0.0 else emitter_circuits(p).upper_share
+        ua_upper, ua_lower = _to_air(floors, share * emitter_ua, (1.0 - share) * emitter_ua)
         w_upper = r * (ua_lower + lower_heat_loss_coefficient + c) + (1.0 - r) * c
         w_lower = r * c + (1.0 - r) * (ua_upper + heat_loss_coefficient + c)
         w_sum = w_upper + w_lower

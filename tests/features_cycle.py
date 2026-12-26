@@ -141,7 +141,7 @@ def _bb_slab(params, lower=None):
     with _BrSwap(_br_co, _replay_interval=replay, _open_loop_plan_value=lambda *_args: "the plan's",
                  _space_interval=lambda _coord, opening, at: _br_co.FabricInterval(opening, at, _br_min(0), 0.5, 1.0)):
         return _br_at_noon(lambda: _br_co._propagated_slab(
-            coord, _br_replace(_br_start, lower_floor_temperature=19.0), _br_min(-30), closed))
+            coord, _br_replace(_br_start, lower_floor_temperature=19.0), _br_min(-30), closed))["slab_temperature"]
 
 
 _br_table("the slab opens at the lower zone the closed interval did, at its own without one, and is the carried one in a house of groups",

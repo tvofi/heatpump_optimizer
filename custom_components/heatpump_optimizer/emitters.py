@@ -17,7 +17,7 @@ from typing import TYPE_CHECKING, Any, Literal, NamedTuple
 
 from . import mixing_valve
 from .const import (
-    CONF_HYBRID_SOURCE_ENABLED, CONF_LOWER_EMITTER, CONF_MIXING_VALVE_MODE, CONF_UPPER_EMITTER, EMITTER_FLOOR, EMITTER_RADIATORS,
+    CONF_LOWER_EMITTER, CONF_MIXING_VALVE_MODE, CONF_UPPER_EMITTER, EMITTER_FLOOR, EMITTER_RADIATORS,
 )
 
 if TYPE_CHECKING:
@@ -239,12 +239,10 @@ def zone_conductances(p: ThermalParameters) -> list[float]:
 
 def emitter_setup(config: Mapping[str, Any], parsed: EntryConfig) -> dict[str, Any]:
     """The ``ThermalParameters`` fields :func:`evidence_stay` and the written flow read, off the entry: ``parsed``'s where it carries the key, else ``config``'s."""
-    from .room_source import configured as room_source_configured  # here: it reads EntryConfig, whose zone groups read this module
     upper, lower = (a if (a := config.get(key)) in (EMITTER_FLOOR, EMITTER_RADIATORS) else None for key in (CONF_UPPER_EMITTER, CONF_LOWER_EMITTER))
     return {
         "upper_floor_emitter": upper,
         "lower_floor_emitter": lower,
-        "second_source": bool(config.get(CONF_HYBRID_SOURCE_ENABLED)) or room_source_configured(config),
         "valve_flow_written": config.get(CONF_MIXING_VALVE_MODE) == mixing_valve.MODE_SMART_WRITE
         and bool(parsed.mixing_valve_write_entity)
         and parsed.mixing_valve_write_target_kind == mixing_valve.WRITE_TARGET_FLOW,
