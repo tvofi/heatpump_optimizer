@@ -113,3 +113,4 @@
 1798250525 HB alive
 1798250823 HB waits for done-chk11
 1798251113 HB waits for done-bp
+1798251214 CKPT DONE b9759189e037f00d6e201dd1fe4c9143343486c9; body kept at handoff-wip/r12-owner-circulation-planning-body e23d59de9df852b2935021411e84e19cf91af0ba: the predictor refuses batch D's conflict with main, as last round; question for the reviewer in the body: install 8 plant 16 hot water, row or cell snapshot 01a6df1fd291
