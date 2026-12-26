@@ -1,53 +1,80 @@
-# Results of the frozen law (`final` in m5_level.py; `hold5` is the same law but on an on/off pump). Written by script from the runs.
-# One number per row: law less main, mean of the solve minutes, both arms at the same minute. worse: mean over its own error (sd/sqrt n).
-# one price / moving price: the price inside a run is flat, or moves at random where the harness planner does not see it.
+# Round-2 measured results for bound (main's upper bound, 3-min drop restored, pass_origin fixed, #4654 combined level).
+# Base design 1a89346835fe892db03cc6486d94f29ac043e005; verdict 14bff3d6c623a13536d1ba0479d98adb3cbd7d6c; origin/main d8f38327b87267b91f14ac81d5583ce166e986e0.
+# Single metric: bill + comfort + end heat at refill/COP. Null controls: m5_level 0/2 nonzero, m6_solver 0/1 nonzero.
 
-## Synthetic planner
-setup | rows | minutes | one price: worse, better, most worse | moving price: worse, better, most worse | starts main, law
-floor | 21 | 6 | 0, 21, - | 6, 12, 1.11+-0.18 4x1 8 | 1017, 742
-radiators | 21 | 6 | 0, 21, - | 3, 18, 0.55+-0.21 4x1 8 | 1419, 800
-buffer | 21 | 6 | 0, 21, - | 1, 16, 0.16+-0.06 1-60 1-60 | 612, 736
-zones shut | 21 | 6 | 0, 21, - | 5, 14, 0.93+-0.08 4x1 8 | 1807, 766
-light house | 21 | 6 | 0, 21, - | 2, 18, 0.46+-0.33 4x1 8 | 1077, 717
-heavy house | 21 | 6 | 0, 21, - | 11, 10, 1.37+-0.15 4x1 8 | 1006, 749
-on/off | 21 | 6 | 0, 0, - | 0, 0, - | 539, 539
-fresh rows, floor | 16 | 6 | 0, 16, - | 1, 14, 0.10+-0.07 8201-5 8201-5 | 525, 627
-fresh rows, radiators | 16 | 6 | 0, 16, - | 0, 16, - | 661, 612
-fresh rows, buffer | 16 | 6 | 0, 16, - | 0, 16, - | 393, 489
-fresh rows, on/off | 16 | 6 | 0, 0, - | 0, 0, - | 383, 383
-floor, entity minimum 25 | 11 | 3 | 0, 11, - | 1, 10, 0.80+-0.71 3-56 3-56 | 421, 448
-Flow, supply read | 11 | 3 | 1, 8, 0.01+-0.00 3x3 8 | 2, 8, 0.16+-0.02 first 4 | 1469, 437
-Flow, sensor +1 K | 11 | 3 | 2, 8, 0.02+-0.02 3-8 3-8 | 1, 7, 0.19+-0.06 first 4 | 1469, 470
-Flow, sensor -1 K | 11 | 3 | 1, 9, 0.02+-0.01 3x3 8 | 0, 10, - | 1469, 485
-Flow, sensor 1 min late | 11 | 3 | 1, 8, 0.02+-0.00 3x3 8 | 1, 6, 0.33+-0.06 3-8 3-8 | 1469, 536
-Flow, meter noise | 11 | 3 | 1, 8, 0.01+-0.00 3x3 8 | 4, 6, 0.28+-0.01 first 4 | 1469, 437
-Flow, start programme 3 kW | 11 | 3 | 4, 6, 0.66+-0.03 3-56 3-56 | 2, 5, 0.79+-0.00 3-56 3-56 | 6823, 4823
-Return, sensor +1 K | 11 | 3 | 0, 11, - | 0, 8, - | 133, 202
-Return, sensor -1 K | 11 | 3 | 0, 11, - | 3, 7, 0.95+-0.06 first 4 | 505, 247
-Return, meter noise | 11 | 3 | 0, 11, - | 2, 9, 0.48+-0.16 1-0 1-0 | 258, 183
-Return, start programme 1.5 kW | 11 | 3 | 0, 11, - | 1, 9, 1.24+-0.22 first 4 | 246, 286
-Return, start programme 3 kW | 11 | 3 | 0, 11, - | 1, 9, 0.48+-0.15 4x1 6b | 246, 583
-Flow, supply not read: no loop | 11 | 6 | 6, 3, 1.66+-0.05 3-32 3-32 | 9, 1, 1.08+-0.08 3-32 3-32 | 2927, 1505
+## #4654 re-verification on origin/main d8f38327b8 (m2_priced_bothstep.py, thread_factor=1.000, swapins=0)
+cell | both_steps | priced_kwh | commanded_kwh | both_shortfall | worst | least | null_space_only
+flow_auto / return_auto / flow_on_off / return_on_off | 2 | 1.1279 | 0.6726 | 0.4037 | 0.5000 | 0.3763 | 0.00e+00 (67)
+flow_modulating / return_modulating | 10 | 2.1950 | 1.1842 | 0.4605 | 0.5358 | 0.3808 | 0.00e+00 (68)
+indoor_auto / indoor_modulating / indoor_on_off | 2 / 10 / 2 | 1.1279 / 2.1950 / 1.1279 | n/a | n/a | - | - | -
 
-## The product's own solver and house (m6_solver.py), 24 h, six minutes
-row | mean | error | of | bill, comfort, end heat | starts main, law
-buffer/winter_moderate | -0.080 | 0.024 | 11.0 | -0.94, -0.05, +0.91 | 18, 16
-buffer/winter_typical | +0.001 | 0.000 | 24.5 | -0.00, +0.00, +0.00 | 12, 12 | worse
-buffer_valve/winter_moderate | -0.345 | 0.061 | 13.9 | -1.09, -0.01, +0.75 | 29, 25
-buffer_valve/winter_typical | -0.245 | 0.044 | 21.4 | -0.81, +0.06, +0.51 | 38, 12
-floor/winter_moderate | -0.013 | 0.032 | 11.8 | -2.54, +0.16, +2.37 | 22, 13
-floor/winter_typical | +0.000 | 0.000 | 24.5 | +0.00, +0.00, +0.00 | 12, 12
-floor_dhw/shoulder | +0.004 | 0.004 | 9.5 | -0.06, -0.05, +0.12 | 2, 2
-floor_dhw/winter_moderate | +0.115 | 0.078 | 22.6 | -2.09, +0.13, +2.07 | 43, 18 | worse
-floor_dhw/winter_typical | +0.020 | 0.010 | 42.7 | -0.07, +0.01, +0.08 | 17, 17 | worse
-heavy/winter_moderate | -0.074 | 0.049 | 11.6 | -2.33, -0.06, +2.32 | 22, 17
-heavy/winter_typical | +0.000 | 0.000 | 24.0 | +0.00, +0.00, +0.00 | 12, 12
-light/winter_moderate | -0.033 | 0.023 | 12.2 | -2.02, +0.35, +1.64 | 40, 19
-light/winter_typical | +0.026 | 0.041 | 26.0 | -0.14, +0.02, +0.15 | 13, 12
-on_off/winter_moderate | +0.000 | 0.000 | 8.6 | -0.00, +0.00, +0.00 | 12, 12
-on_off/winter_typical | +0.000 | 0.000 | 24.7 | +0.00, +0.00, +0.00 | 12, 12
-radiators/winter_moderate | -3.829 | 0.372 | 20.3 | -5.04, +0.02, +1.19 | 72, 39
-radiators/winter_typical | -0.540 | 0.119 | 27.1 | -2.64, +0.06, +2.05 | 24, 29
-two_zone/winter_moderate | -0.162 | 0.072 | 30.9 | -2.17, -0.08, +2.09 | 148, 78
-two_zone/winter_typical | -2.749 | 0.436 | 84.0 | -5.44, +0.04, +2.64 | 218, 116
-floor_dhw/winter_moderate at minutes 2,7,12,17,22,27, chosen before the run | +0.028 | 0.061; all twelve +0.072 | 0.049
+## Verdict 24 Flow rows (m5_level.py, phases 0,15)
+set | arm | worse mov/flat | better mov/flat | sum_mean mov/flat | absdev_kw main/arm | maxroom main -> arm | starts main/arm
+9303:12 | final | 5/3 | 4/8 | +0.816/-0.333 | 0.463/0.361 | +0.40/-0.68 -> +0.12/-1.10 | 955/540
+9303:12 | bound | 3/3 | 7/7 | -1.125/-1.006 | 0.463/0.164 | +0.40/-0.68 -> +0.12/-0.51 | 955/547
+9303:12 | boundn | 2/3 | 6/7 | -1.124/-0.974 | 0.463/0.195 | +0.40/-0.68 -> +0.12/-0.56 | 955/562
+9304:12 | final | 2/2 | 7/9 | -1.673/-0.694 | 0.467/0.346 | +0.33/-0.39 -> +0.09/-0.72 | 1197/696
+9304:12 | bound | 2/0 | 8/10 | -2.365/-0.971 | 0.467/0.082 | +0.33/-0.39 -> +0.09/-0.16 | 1197/711
+9304:12 | boundn | 2/0 | 9/12 | -2.289/-1.048 | 0.467/0.148 | +0.33/-0.39 -> +0.07/-0.22 | 1197/726
+
+## Radiators Flow (m5_level.py, 9303:6 + 9304:6, phases 0,15)
+bound  | worse 2/2 | better 9/10  | sum_mean -6.612/-5.151 | absdev 0.650/0.190 | maxroom +0.84/-1.90 -> +0.47/-1.50 | starts 1671/915
+boundn | worse 2/2 | better 10/10 | sum_mean -6.665/-5.078 | absdev 0.650/0.242 | maxroom +0.84/-1.90 -> +0.49/-1.57 | starts 1671/914
+
+## Pump-size and MCP sweep (3-16 kW, low=0.25*top, lvl=0.55*top, step=0.5, phase 0)
+unit | top | mcp | flat d: final / bound / boundn | mov d: final / bound / boundn | gap m/f/b/n | starts m/f/b/n
+flow | 3.0 | 2.10 (dt5K) | -0.215 / -0.215 / -0.224 | -0.227 / -0.227 / -0.203 | 1.00/0.06/0.06/0.15 | 21/7/7/7
+flow | 3.0 | 1.00 | -0.033 / -0.033 / -0.041 | +0.030 / +0.030 / +0.022 | 0.17/0.06/0.06/0.16 | 11/8/8/8
+flow | 5.0 | 3.50 (dt5K) | -0.107 / -0.107 / -0.115 | -1.071 / -1.071 / -1.138 | 0.31/0.05/0.05/0.12 | 16/5/5/5
+flow | 5.0 | 1.00 | -0.156 / -0.156 / -0.162 | +0.077 / +0.077 / +0.043 | 0.67/0.07/0.07/0.16 | 36/7/7/7
+flow | 8.0 | 5.60 (dt5K) | -0.107 / -0.107 / -0.114 | -0.253 / -0.253 / -0.185 | 1.44/0.09/0.09/0.12 | 32/5/5/5
+flow | 8.0 | 1.00 | +0.593 / -0.040 / +0.029 | +1.107 / -0.642 / -0.571 | 1.36/2.13/1.02/1.18 | 51/34/33/33
+flow | 12.0 | 8.40 (dt5K) | -48.551 / -48.551 / -48.423 | -49.547 / -49.547 / -49.442 | 4.12/3.12/3.12/3.17 | 7/4/4/4
+flow | 12.0 | 1.00 | +534.457 / -2482.967 / -2479.389 | +535.221 / -2483.424 / -2479.847 | 5.92/5.95/5.20/5.17 | 25/21/23/25
+flow | 16.0 | 11.20 (dt5K) | -5316.646 / -5316.646 / -4897.008 | -5319.819 / -5319.819 / -4898.741 | 8.61/7.74/7.74/7.82 | 15/13/13/13
+flow | 16.0 | 1.00 | +6374.276 / -6536.279 / -5619.558 | +6374.121 / -6536.815 / -5619.719 | 9.78/10.31/9.59/9.69 | 37/49/44/43
+return | 3.0 | 2.10 (dt5K) | -0.326 / -0.326 / -0.333 | -0.377 / -0.377 / -0.358 | 1.59/0.06/0.06/0.09 | 3/3/3/3
+return | 5.0 | 3.50 (dt5K) | -0.703 / -0.703 / -0.710 | -0.325 / -0.325 / -0.322 | 2.34/0.06/0.06/0.09 | 3/3/3/3
+return | 8.0 | 5.60 (dt5K) | -0.720 / -0.720 / -0.727 | -0.477 / -0.477 / -0.519 | 2.19/0.07/0.07/0.11 | 13/3/3/3
+return | 12.0 | 8.40 (dt5K) | -1.386 / -1.386 / -1.551 | -3.233 / -3.233 / -3.386 | 3.87/3.12/3.12/3.05 | 26/3/3/3
+return | 16.0 | 11.20 (dt5K) | -10246.282 / -10246.282 / -10333.197 | -10247.463 / -10247.463 / -10334.141 | 8.40/7.11/7.11/7.11 | 33/14/14/14
+
+## Matrix rows (m5_level.py, --rows seen --every 23 -> 11 rows, phase 0, arm=bound)
+unit | flat w/b max_w | mov w/b max_w | starts m/a | gap m/a
+flow | 1/10 0.04 4x1 | 4/7 0.19 first | 546/192 | 0.48/0.09
+flow_off+1 | 3/8 0.23 4x1 | 3/8 0.57 3x3 | 546/206 | 0.48/0.22
+flow_off-1 | 1/10 0.02 4x1 | 6/5 0.48 first | 546/219 | 0.48/0.12
+flow_lag | 1/10 0.04 4x1 | 1/10 0.22 3x3 | 546/226 | 0.48/0.11
+flow_noise | 1/10 0.04 4x1 | 4/7 0.22 first | 546/192 | 0.48/0.09
+flow_prog1.5 | 3/8 0.04 4x1 | 2/9 0.32 1-41 | 496/238 | 0.38/0.11
+flow_prog3.0 | 4/7 0.31 3-0 | 6/5 0.46 3-0 | 2267/1793 | 0.48/0.44
+flow_mcp0.5 | 5/4 0.05 4x1 | 4/7 0.09 3x3 | 1438/1033 | 0.29/0.11
+flow_mcp1.5 | 0/11 - | 4/7 0.21 3x3 | 467/169 | 0.56/0.09
+flow_unread (no loop) | 6/5 0.36 3-0 | 5/6 0.99 first | 546/255 | 0.48/0.51
+ret_warm | 0/11 - | 1/10 0.00 4x1 | 86/98 | 2.51/0.16
+ret_warm_off+1 | 1/10 0.38 4x1 | 3/8 0.79 4x1 | 41/100 | 3.86/0.36
+ret_warm_off-1 | 1/10 0.15 4x1 | 0/11 - | 147/130 | 2.25/0.16
+ret_warm_noise | 0/11 - | 3/8 0.26 1-18 | 86/98 | 2.51/0.16
+ret_warm_prog1.5 | 0/11 - | 5/6 0.15 first | 79/74 | 2.52/0.14
+ret_warm_prog3.0 | 0/11 - | 2/9 0.63 first | 84/118 | 2.52/0.56
+
+## Real solver (m6_solver.py, arm=bound unless noted)
+unit | cycle | settle/hours | phases | row | mean | se | bill, comfort, end | starts m/a | dhw m/a
+flow | 30 | 0/24 | 3,8,18,23 | radiators/winter_moderate (bound) | +0.065 | 0.022 | +0.275, -0.046, -0.164 | 215/170 | none
+flow | 30 | 0/24 | 3,8,18,23 | radiators/winter_moderate (boundn) | +0.075 | 0.012 | +0.091, -0.011, -0.006 | 215/175 | none
+flow | 120 | 6/12 | 0 | radiators/winter_moderate (bound/boundn) | +0.000 | 0.000 | 0, 0, 0 | 27/27 | none
+flow | 120 | 12/24 | 0 | floor/winter_typical | +0.000 | 0.000 | 0, 0, 0 | 34/34 | none
+flow | 120 | 12/24 | 0 | floor/winter_moderate | -0.073 | 0.000 | +0.010, -0.060, -0.024 | 25/20 | none
+flow | 120 | 12/24 | 0 | buffer/winter_moderate | -0.003 | 0.000 | +0.950, +0.010, -0.964 | 8/7 | none
+flow | 120 | 12/24 | 0 | floor_dhw/winter_moderate | +0.009 | 0.000 | -0.109, +0.006, +0.112 | 11/7 | 49.3C/0.00h / 49.3C/0.00h
+flow | 30 | 12/12 | 0 | floor/typical, floor/mod, buffer/mod, floor_dhw/mod | +0.000 | 0.000 | 0, 0, 0 | 33/33 | 50.0C/0.00h / 50.0C/0.00h
+return | 120 | 6/12 | 0 | combi/winter_moderate (DHW_KW=2.0, broken) | +0.000 | 0.000 | 0, 0, 0 | 0/0 | 33.0C/10.08h / 33.0C/10.08h
+return | 120 | 6/12 | 0 | combi/winter_moderate (DHW_KW=P_KW) | +0.000 | 0.000 | 0, 0, 0 | 0/0 | 49.9C/0.00h / 49.9C/0.00h
+return | 120 | 12/24 | 0 | combi/winter_typical (DHW_KW=P_KW) | +0.000 | 0.000 | 0, 0, 0 | 0/0 | 49.8C/0.00h / 49.8C/0.00h
+return | 120 | 6/12 | 0 | solar/winter_moderate | -5.076 | 0.000 | -10.968, -0.293, +6.185 | 2/1 | none
+return | 120 | 6/12 | 0 | wood_4way/winter_moderate (burning 8 kW 17-21h) | +0.000 | 0.000 | 0, 0, 0 | 0/0 | none
+return | 120 | 6/12 | 0 | source/winter_moderate | -3.497 | 0.000 | -4.286, +0.000, +0.789 | 1/4 | none
+return | 120 | 12/24 | 0 | floor/winter_moderate | -0.108 | 0.000 | +0.763, -0.168, -0.703 | 1/1 | none
+return | 120 | 12/24 | 0 | radiators/winter_moderate | -5.594 | 0.000 | -6.555, -0.221, +1.182 | 7/5 | none
+return | 120 | 12/24 | 0 | floor_dhw/winter_moderate | -0.374 | 0.000 | -5.708, -0.622, +5.956 | 1/3 | 49.6C/0.00h / 49.6C/0.00h
+# Architecture score (origin/main d8f38327b8 -> spike.patch): admissible=true, dS=+0.0006, coord_footprint 2498->2497, rises=[], verdict=IMPROVES

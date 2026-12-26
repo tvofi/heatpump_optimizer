@@ -1,5 +1,5 @@
 diff --git a/custom_components/heatpump_optimizer/arbiter_record.py b/custom_components/heatpump_optimizer/arbiter_record.py
-index c9a72fdfdd..81d01b5e88 100644
+index 8943b1a52c..e5f8837a97 100644
 --- a/custom_components/heatpump_optimizer/arbiter_record.py
 +++ b/custom_components/heatpump_optimizer/arbiter_record.py
 @@ -52,8 +52,9 @@ class FeedbackRun:
@@ -36,12 +36,46 @@ index c9a72fdfdd..81d01b5e88 100644
 +    offset_k: float = 0.0
      #: A supply write ``supply_hold`` held back; the step tick retries it.
      supply_held: bool = False
-     #: Until when (UTC) the learners freeze after ``supply_hold`` held a write.
+     held_at: datetime | None = None  # the last instant (UTC) a write was held (:meth:`end_hold`); never persisted
+diff --git a/custom_components/heatpump_optimizer/duty_switch.py b/custom_components/heatpump_optimizer/duty_switch.py
+index aa7c89ebb9..146cf4e428 100644
+--- a/custom_components/heatpump_optimizer/duty_switch.py
++++ b/custom_components/heatpump_optimizer/duty_switch.py
+@@ -56,7 +56,7 @@ from weakref import WeakKeyDictionary
+ from homeassistant.util import dt as dt_util
+ 
+ from . import dhw_approach, dhw_start, duty_legs, pump_mode, pump_signals, running_signal
+-from .const import CONF_BUFFER_TANK_TEMP_ENTITY, CONF_DHW_TEMP_ENTITY, CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, DOMAIN
++from .const import CONF_BUFFER_TANK_TEMP_ENTITY, CONF_DHW_TEMP_ENTITY, CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, DOMAIN, finite_float
+ from .inputs import read_dhw_running, reads_back, source_polls
+ from .drift import stored_instant, utc_elapsed_seconds
+ from .plan_step import PLAN_STEP_MINUTES
+@@ -716,6 +716,20 @@ def _plan_legs(result: Any, rule: duty_legs.LegRule, step_min: float) -> tuple[d
+     return duty_legs.plan_legs(space, dhw, getattr(result, "duty_floor_kw", None), rule, step_min)
+ 
+ 
++def heating_level_kw(result: Any, i: int, rec: _Record | None = None, cfg: Any = None) -> float | None:
++    """The level step ``i``'s heating leg runs at, kW: ``space + dhw`` on a split two-leg step (#4654, #4656),
++    matching ``duty_legs.delivered_space`` and ``heat_price.space_heat_cops``; else ``space`` (``None`` if absent)."""
++    legs = _plan_legs(result, leg_rule(rec, cfg) if rec is not None and cfg is not None else duty_legs.DEFAULT_RULE, PLAN_STEP_MINUTES)
++    if i >= len(legs):
++        return None
++    s = finite_float(result.power_schedule[i])
++    dhw = getattr(result, "dhw_power_schedule", None) or ()
++    w = finite_float(dhw[i]) if i < len(dhw) else None
++    stamps = getattr(result, "timestamps", None) or ()
++    order = rec.order[1] if rec is not None and i < len(stamps) and rec.order is not None and rec.order[0] == stamps[i] else legs[i]
++    return s + w if s is not None and w is not None and w > 0.0 and len(order) == 2 else s
++
++
+ def served_leg(rec: _Record, result: Any, i: int, duty: str | None, now: datetime, cfg: Any,
+                step_min: float, observed: tuple[str, datetime | None] | None = None,
+                late_min: float = 0.0) -> str | None:
 diff --git a/custom_components/heatpump_optimizer/pump_arbiter.py b/custom_components/heatpump_optimizer/pump_arbiter.py
-index 4dd2d3e38b..8cd638a8e0 100644
+index b7c4072183..6aaef58f00 100644
 --- a/custom_components/heatpump_optimizer/pump_arbiter.py
 +++ b/custom_components/heatpump_optimizer/pump_arbiter.py
-@@ -171,6 +171,8 @@ from .const import (
+@@ -174,6 +174,8 @@ from .const import (
      CONF_HEAT_PUMP_DEFROST_ENTITY,
      CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY,
      CONF_HEAT_PUMP_FAULT_ENTITY,
@@ -50,7 +84,7 @@ index 4dd2d3e38b..8cd638a8e0 100644
      CONF_POWER_ENTITY,
      CONF_SPACE_SETPOINT_HIGH_LIMIT_ENTITY,
      CONF_SPACE_SETPOINT_LOW_LIMIT_ENTITY,
-@@ -277,13 +279,10 @@ FEEDBACK_WINDOW = timedelta(minutes=3)
+@@ -283,15 +285,12 @@ FEEDBACK_WINDOW = timedelta(minutes=3)
  #: controller's start programme (about 3 minutes at a fixed speed, measured
  #: on the reporting install) is not a response to the target.
  FEEDBACK_START_HOLD = timedelta(minutes=5)
@@ -66,9 +100,12 @@ index 4dd2d3e38b..8cd638a8e0 100644
 +#: How far over its floor the loop aims a pump booked at or under it: at the floor it stops once the target is
 +#: under its water.
  FEEDBACK_DEADBAND_SHARE = 0.1
- #: How far below the inlet the loop may wind the target down, K. A controller
+-#: How far below the inlet the loop may wind the target down, K. A controller
++#: How far below the controlled temperature the loop may wind the target down, K. A controller
  #: stops a running compressor when its inlet reaches target plus its heating
-@@ -294,10 +293,8 @@ FEEDBACK_DEADBAND_SHARE = 0.1
+ #: hysteresis, a setting whose minimum is 0.5 K on the reporting firmware
+ #: (3.92.3; #3372 comment 6756915104, which also says not to assume 2 K, and
+@@ -300,10 +299,8 @@ FEEDBACK_DEADBAND_SHARE = 0.1
  #: any permitted hysteresis, because a loop write is sent even when it moves
  #: less than :data:`SETPOINT_TOLERANCE` (:func:`_note_sent`).
  FEEDBACK_DOWN_K = 0.3
@@ -76,12 +113,24 @@ index 4dd2d3e38b..8cd638a8e0 100644
 -#: that stopped the compressor the target is held for the rest of this
 -#: arbiter state's life, K: two 0.1 K entity steps.
 -FEEDBACK_STOP_MARGIN_K = 0.2
-+#: The most a sensor and the pump's own are taken to differ, K.
++#: The most a sensor and the pump's own reading are taken to differ, K.
 +FEEDBACK_OFFSET_K = 1.5
  #: Past the gate by any amount the entity's step rounding does not absorb,
  #: so the loop's lowest write is the gate plus one entity step (I2).
  FEEDBACK_GATE_CLEAR_K = 0.01
-@@ -889,100 +886,63 @@ def _feedback_on(inp: ArbiterInputs, duty: str | None, now: datetime, boosts: An
+@@ -555,8 +552,9 @@ def _space_target(
+ 
+ 
+ def _step_kw(result: Any, now: datetime) -> float | None:
+-    """The plan's space power for the step covering ``now``, or ``None``."""
+-    return finite_float(_planned_room(result, now, "power_schedule"))
++    """The level the heating leg runs at for the step covering ``now``, kW, or ``None`` (#4654)."""
++    i = plan_step_index(result, now)
++    return None if i is None else duty_switch.heating_level_kw(result, i)
+ 
+ 
+ def _level_kw(inp: ArbiterInputs, now: datetime, boosted: bool) -> float | None:
+@@ -871,100 +869,72 @@ def _feedback_on(inp: ArbiterInputs, duty: str | None, now: datetime, boosts: An
      )
  
  
@@ -118,8 +167,8 @@ index 4dd2d3e38b..8cd638a8e0 100644
          held.feedback = None
          return base
 -    power = finite_float(inp.measured_power_kw)
--    rec = held.feedback
--    if rec is not None and utc_elapsed_seconds(now, rec.seen) > FEEDBACK_WINDOW.total_seconds():
+     rec = held.feedback
+     if rec is not None and utc_elapsed_seconds(now, rec.seen) > FEEDBACK_WINDOW.total_seconds():
 -        rec = None  # passes that skipped the loop: a cooling or switched-off pump
 -    stopped = power is not None and power < ran_kw(inp)
 -    if power is None or (stopped and not _kept(rec, now)):
@@ -127,7 +176,8 @@ index 4dd2d3e38b..8cd638a8e0 100644
 -            _note_stop(held, rec, inlet, base)
 -        held.feedback = FeedbackRun(now, base, now)
 -        return base
--    rec = held.feedback = rec or FeedbackRun(now, base, now)
++        rec = None  # passes that skipped the loop: a cooling or frost-held pump
+     rec = held.feedback = rec or FeedbackRun(now, base, now)
 -    minutes = _sampled(held, rec, now, None if stopped else power, inlet, base)
 -    if utc_elapsed_seconds(now, rec.start) < FEEDBACK_START_HOLD.total_seconds():
 -        rec.w_c, rec.sent_c = base, None
@@ -135,17 +185,20 @@ index 4dd2d3e38b..8cd638a8e0 100644
 -    lo, hi = _feedback_bounds(held, rec, inp, inlet)
 -    rec.w_c = min(max(_nudged(rec, inp, now, minutes), lo), hi)
 -    out = _bounded(inp, "space_setpoint", rec.w_c, _gate_floor_c(inp.config), lo=lo, hi=hi)
-+    rec = held.feedback = held.feedback or FeedbackRun(now, base, now)
 +    draw = power if power >= ran_kw(inp) else 0.0
++    was_running = rec.running
 +    _learn_offset(held, rec, now, draw)
 +    level += held.offset_k
 +    if not draw:
++        if was_running:
++            rec.start = now
 +        rec.sent_c = None  # a start is an ordinary write: a cut of it is no limit of the loop's
 +        waited = utc_elapsed_seconds(now, rec.start) >= FEEDBACK_START_HOLD.total_seconds()
 +        lift = None if waited else _bounded(inp, "space_setpoint", _map_inputs(inp, now, False).floor_c)
 +        return base if lift is None else min(base, lift)
-+    rec.start = now
-+    lo, hi = _feedback_bounds(rec, inp, level, base)
++    if not was_running:
++        rec.start = now
++    lo, hi = _feedback_bounds(rec, inp, level)
 +    rec.w_c = min(max(level + FEEDBACK_K_PER_KW * (aim - draw), lo), hi)
 +    out = _bounded(inp, "space_setpoint", rec.w_c, _gate_floor_c(inp.config), lo=rec.w_c, hi=hi)
 +    wanted, sent = rec.w_c - level, 0.0 if out is None else out - level
@@ -212,23 +265,23 @@ index 4dd2d3e38b..8cd638a8e0 100644
 -    write at or below it tells the controller the step is off. A cut under the lowest heating write
 -    (:func:`_heating_floor_c`) is left out; the upper limit is :func:`_space_limit_c`'s, under the same rule.
 -    """
-+def _feedback_bounds(rec: FeedbackRun, inp: ArbiterInputs, level: float, base: float) -> tuple[float, float]:
++def _feedback_bounds(rec: FeedbackRun, inp: ArbiterInputs, level: float) -> tuple[float, float]:
 +    """``(lo, hi)`` the loop's target stays within, degC: no more than :data:`FEEDBACK_DOWN_K` under the controlled
-+    temperature, nor past a controller cut, its own limits or the gate (I2), and never over the open-loop target."""
++    temperature, nor past a controller cut, its own limits or the gate (I2), and never over main's heating ceiling
++    or the controller's upper limit."""
      clear, lowest = _heating_floor_c(inp)
 -    lows = [inlet - FEEDBACK_DOWN_K, rec.cut_lo_c, clear, _setpoint_limits_c(inp)[0]]
 -    if held.stop_gap_k is not None:
 -        lows.append(inlet - held.stop_gap_k + FEEDBACK_STOP_MARGIN_K)
--    highs = [_heat_ceiling_c(inp.config)]
--    highs += [v for v in (rec.cut_hi_c, _space_limit_c(inp)) if v is not None and v >= lowest]
--    return (max(v for v in lows if v is not None), min(highs))
 +    lo = max(v for v in (level - FEEDBACK_DOWN_K, rec.cut_lo_c, clear, _setpoint_limits_c(inp)[0]) if v is not None)
-+    highs = [base] + [v for v in (rec.cut_hi_c, _space_limit_c(inp)) if v is not None and v >= lowest]
+     highs = [_heat_ceiling_c(inp.config)]
+     highs += [v for v in (rec.cut_hi_c, _space_limit_c(inp)) if v is not None and v >= lowest]
+-    return (max(v for v in lows if v is not None), min(highs))
 +    return lo, max(min(highs), lo)
  
  
  def _heating_floor_c(inp: ArbiterInputs) -> tuple[float, float]:
-@@ -1030,19 +990,6 @@ def _note_sent(held: ArbiterState, rec: FeedbackRun, out: float | None, base: fl
+@@ -1012,19 +982,6 @@ def _note_sent(held: ArbiterState, rec: FeedbackRun, out: float | None, base: fl
      held.written.pop("space_setpoint", None)
  
  
@@ -248,3 +301,26 @@ index 4dd2d3e38b..8cd638a8e0 100644
  def _cut_of(rec: FeedbackRun | None, value: Any, observed: Any) -> bool:
      """Whether ``observed`` is the controller cutting the loop write ``value``:
      a reading between the record the write replaced and the write, each end
+@@ -1893,9 +1850,19 @@ def _effective(rec: Any, held: Any, inp: ArbiterInputs, now: datetime) -> Arbite
+ 
+ def served_kw(coord: Any, split: tuple[float, float]) -> float:
+     """``split``'s draw, kW, less the hot water of a run Control does not serve (:func:`_effective`)."""
+-    inp = coord.arbiter_inputs()
+-    served = duty_mode(inp.config) != DUTY_CONTROL or _effective(
+-        duty_switch.record_for(coord), boost.held_for(coord), inp, dt_util.now()) is inp
++    return _served_split_kw(duty_switch.record_for(coord), boost.held_for(coord), coord.arbiter_inputs(), split, dt_util.now())
++
++
++def _served_split_kw(rec: Any, held: Any, inp: ArbiterInputs, split: tuple[float, float], now: datetime) -> float:
++    """The draw commanded for ``split``: combined ``space + dhw`` on a split two-leg step under Control (#4654)."""
++    control = duty_mode(inp.config) == DUTY_CONTROL
++    served = not control or _effective(rec, held, inp, now) is inp
++    if control and served and planned_draw_runs(split[0] + split[1]) and step_duty(inp.plan, now) == "both":
++        i = _covering_step(inp, now)
++        kw = None if i is None else duty_switch.heating_level_kw(inp.plan, i, rec, EntryConfig.from_mapping(inp.config))
++        s = finite_float(inp.plan.power_schedule[i]) if i is not None and i < len(inp.plan.power_schedule or ()) else None
++        if kw is not None and s is not None and kw > s:
++            return kw
+     return split[0] + (split[1] if served else 0.0)
+ 
+ 
