@@ -274,7 +274,7 @@ gantt
 | R12-SEAM-cycle-lifecycle | CORE | 1 | done | #4462, #4478 | opus/opus | - | R12-SEAM-cycle-lifecycle (plan/r12 revision 11). |  |
 | R12-TEXT-comments-tests | DOCS | 9 | not-started | #4384, #4393, #4394, #4395 | opus/opus | yes: owner approving review (policy, CODEOWNERS or workflow path) | R12-TEXT-comments-tests (plan/r12, plan move of 2026-12-23, ADR-R12-049). |  |
 | R12-TEXT-card | DOCS | 9 | not-started | #4527 | opus/opus | - | R12-TEXT-card (plan/r12, plan move of 2026-12-23, ADR-R12-049). |  |
-| R12-TEXT-tests-readme | DOCS | 6 | not-started | #4540 | opus/opus | yes: owner approving review (policy, CODEOWNERS or workflow path) | R12-TEXT-tests-readme (plan/r12, plan move of 2026-12-23, ADR-R12-049). |  |
+| R12-TEXT-tests-readme | DOCS | 6 | in-progress | #4540 | opus/opus | yes: owner approving review (policy, CODEOWNERS or workflow path) | R12-TEXT-tests-readme (plan/r12, plan move of 2026-12-23, ADR-R12-049). |  |
 | R12-MOVE-M2-SOLVE-PIPELINE | CORE | 1 | review | #3794 | opus/opus | - | R12-MOVE-M2-SOLVE-PIPELINE (plan/r12 revision 11). |  |
 | R12-TEXT-verify-docs | DOCS | 10 | not-started | - | opus/opus | - | R12-TEXT-verify-docs (plan/r12, plan move of 2026-12-24, ADR-R12-050): the final text verification for one surface, README and docs. |  |
 | R12-TEXT-verify-card | DOCS | 10 | not-started | - | opus/opus | - | R12-TEXT-verify-card (plan/r12, plan move of 2026-12-24, ADR-R12-050): the final text verification for one surface, card texts. |  |
@@ -300,7 +300,7 @@ gantt
 | R12-OWNER-ROUND-PLAYBOOK | IN | 11 | not-started | - | opus/opus | - | Owner group (tvofi, 25 December): does the general round playbook need an update before round 13. |  |
 | R12-OWNER-NIGHT-MINIMUM | IN | 4 | in-progress | - | -/- | - | tvofi, 25 December: "If the planner allows the same colder temperature today at night for everyone and that is intended, make that offset configurable." One... |  |
 | R12-OWNER-ASSISTANT-GUIDE | IN | 6 | in-progress | - | -/- | - | Owner group, tvofi 25 December, design first (opus), all this round. |  |
-| R12-MOVE-M8-LEARNER-STATE | IN | 2 | not-started | - | -/- | - | Move M8, the learner state: design d412c22068 (design/r12-move-m8-learner-state), design review approve 0bd8ef38b2. |  |
+| R12-MOVE-M8-LEARNER-STATE | IN | 2 | in-progress | - | -/- | - | Move M8, the learner state: design d412c22068 (design/r12-move-m8-learner-state), design review approve 0bd8ef38b2. |  |
 | R12-OWNER-LEARNED-EDITS | IN | 1 | in-progress | **#4926**, **#4927**, **#4928** | -/- | - | Part 1 is #4926 (the issue is the spec; test first; dhw_learning.py and tests; starts now). |  |
 | R12-SIMPLIFY-P03 | CORE | 2 | in-progress | - | opus/opus | - | R12-SIMPLIFY-P03 (plan/r12 revision 18). |  |
 | R12-SIMPLIFY-P07 | CORE | 1 | handoff | - | opus/opus | - | R12-SIMPLIFY-P07 (plan/r12 revision 18). |  |
@@ -316,7 +316,7 @@ gantt
 | R12-SIMPLIFY-P01 | CORE | 1 | handoff | - | sonnet/opus | - | R12-SIMPLIFY-P01 (plan/r12 revision 18). |  |
 | R12-SIMPLIFY-P02 | CORE | 1 | handoff | - | sonnet/opus | - | R12-SIMPLIFY-P02 (plan/r12 revision 18). |  |
 | R12-SIMPLIFY-P04 | CORE | 3 | in-progress | - | opus/opus | - | R12-SIMPLIFY-P04 (plan/r12 revision 18). |  |
-| R12-SIMPLIFY-P05 | CORE | 1 | in-progress | - | sonnet/opus | - | R12-SIMPLIFY-P05 (plan/r12 revision 18). |  |
+| R12-SIMPLIFY-P05 | CORE | 1 | handoff | - | sonnet/opus | - | R12-SIMPLIFY-P05 (plan/r12 revision 18). |  |
 | R12-SIMPLIFY-P06 | CORE | 2 | handoff | - | opus/opus | - | R12-SIMPLIFY-P06 (plan/r12 revision 18). |  |
 | R12-SIMPLIFY-P09 | CORE | 5 | not-started | - | sonnet/opus | - | R12-SIMPLIFY-P09 (plan/r12 revision 18). |  |
 | R12-SIMPLIFY-P09-SHORTFALL | CORE | 5 | not-started | - | opus/opus | - | R12-SIMPLIFY-P09-SHORTFALL (plan/r12 revision 18). |  |
@@ -324,10 +324,10 @@ gantt
 | R12-ONE-ENGINE-CPU | CORE | 7 | not-started | - | opus/opus | - | R12-ONE-ENGINE-CPU (plan/r12 revision 18). |  |
 | R12-OWNER-ARCHSCORE-RECALIBRATION | IN | 1 | done | - | opus/opus | - | R12-OWNER-ARCHSCORE-RECALIBRATION (plan/r12 revision 21). |  |
 | R12-SEAM-actuation-feedback-P2 | CORE | 4 | not-started | #4402, #4403, #4747 | claude-fable-5-2/claude-fable-5-2 | - | R12-SEAM-actuation-feedback-P2 (plan/r12 revision 18). |  |
-| R12-MOVE-M7-STORE-SCHEMA | CORE | 2 | not-started | - | sonnet/opus | - | R12-MOVE-M7-STORE-SCHEMA (plan/r12 revision 18). |  |
+| R12-MOVE-M7-STORE-SCHEMA | CORE | 2 | in-progress | - | sonnet/opus | - | R12-MOVE-M7-STORE-SCHEMA (plan/r12 revision 18). |  |
 | R12-OWNER-EMITTER-P3 | CORE | 5 | not-started | - | opus/opus | - | R12-OWNER-EMITTER-P3 (plan/r12 revision 18). |  |
 | R12-ONE-ENGINE | CORE | 8 | not-started | - | opus/opus | - | R12-ONE-ENGINE (plan/r12 revision 18). |  |
-| R12-OWNER-STATELESS-DOCS-P2-MOVES | IN | 1 | not-started | - | sonnet/opus | - | Part 2 of the approved cut of R12-OWNER-STATELESS-DOCS (coordinator, 26 December): move closed carry files, the finished roster file and built design folders... |  |
+| R12-OWNER-STATELESS-DOCS-P2-MOVES | IN | 1 | in-progress | - | sonnet/opus | - | Part 2 of the approved cut of R12-OWNER-STATELESS-DOCS (coordinator, 26 December): move closed carry files, the finished roster file and built design folders... |  |
 | R12-ONE-ENGINE-P1 | CORE | 5 | not-started | - | opus/opus | - | R12-ONE-ENGINE-P1 (split of R12-ONE-ENGINE, coordinator 26 December). |  |
 | R12-ONE-ENGINE-P2 | CORE | 6 | not-started | - | opus/opus | - | R12-ONE-ENGINE-P2 (split of R12-ONE-ENGINE, coordinator 26 December). |  |
 | R12-ONE-ENGINE-P3 | CORE | 7 | not-started | - | opus/opus | - | R12-ONE-ENGINE-P3 (split of R12-ONE-ENGINE, coordinator 26 December). |  |
