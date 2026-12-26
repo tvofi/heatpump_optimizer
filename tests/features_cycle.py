@@ -163,7 +163,7 @@ def _bb_residual(outdoor=0.0, params=_bb_floors, read=(), air=21.5):
                    _learning_frozen=lambda *_args, **_kw: None, _commanded_split=lambda: None,
                    _vent_cusum=_bb_ns(update=lambda _now, residual, _drivers: told.append(_bb_nine(residual))))
     span = _br_co.FabricInterval(began, _br_min(-30), _br_min(0), 0.5, 1.0)
-    with _BrSwap(_br_co.learning_freeze, space_evidence=lambda *_args, **_kw: None), _BrSwap(_br_co, learner_room_unread=lambda *_args: None,
+    with _BrSwap(_br_co.learning_freeze, space_evidence=lambda *_args, **_kw: None), _BrSwap(_br_co.heat_energy, meter_of=lambda _coord: None), _BrSwap(_br_co, learner_room_unread=lambda *_args: None,
                  _replay_gate=lambda *_args: (None, True, None, False), _replay_fabric=_bb_later(ended(21.0))), \
             _BrSwap(_br_co.rooms, whole_since=lambda *_args: None), \
             _BrSwap(_br_co.zone_learning, watch_of=lambda *_args: _bb_ns(over=lambda *_span: ((), read))):
