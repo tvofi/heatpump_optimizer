@@ -13727,7 +13727,8 @@
     "Coordinator ruling 26 December on the assistant design's second review (87cb601305, 1b3b06b944): the tuning path's zone proposals (the R12-NZONE-CONFIG-FLOW half) are dropped by that group. Pre-filling of the first set-up is still tvofi's to decide.",
     "Addition from tvofi, 26 December, to \"Yes, remove it\": \"But it also means that the simple checks have to be built\". The design note gets one line per each of the 11 first set-up answers (what the program can know, the simple check, when it runs, what the user sees, or \"cannot be known\" with the help text); null control: right entries never questioned; no value written without a yes. These checks are part 1a, proven before the removal in 1c, same release, never the removal alone; the 1c handoff names each of the 11.",
     "Owner decision, tvofi in the coordinator's chat, 26 December: \"Yes, remove it.\" on whether the AI pre-filling of the 11 answers in the first set-up goes too. It goes, in part 1c: one outcome in the note, everything that existed only for the pre-filling removed, an existing install keeps working and loses no stored answer, a release-note line says what went and what replaces it; a simple check fills what it can, else the field stays empty.",
-    "Design review: approve 697059b1e85de4443816475bd2e49aaa11990607 (design-verdict/r12-owner-assistant-guide 5b9be885). Four findings of that verdict are preconditions for the fixer; read verdict.md whole."
+    "Design review: approve 697059b1e85de4443816475bd2e49aaa11990607 (design-verdict/r12-owner-assistant-guide 5b9be885). Four findings of that verdict are preconditions for the fixer; read verdict.md whole.",
+    "Coordinator, 26 December: part 1a stacks now on M4 d802c2075ef75e6b29db94c840bf29dded2b6eac (job fix-r12-owner-assistant-guide-1a), then 1b and 1c on its head; 1c never lands without 1a and 1b in the same release. handoff/r12-owner-assistant-guide-p0 c8553d6411 leaves batch H because 1c deletes the files it repairs; its 200-character cut is an item of 1c. Part 2 is not closed: job design-r12-owner-assistant-guide-figures (measured figures only, taken over by the user's click)."
    ],
    "hot_files": [
     "assistant.py",
@@ -14445,7 +14446,8 @@
    },
    "carry": [
     "From the review of the released-plan-faults record (Fix review: merge ed1722ab14545f1079adc553b05b9e030cfadf15, probe/pre-rca-released-plan-faults-ed1722ab-local 9b5db9a1). docs/configuration.md at v11.2.0 already says two tanks in one shell are not a combi tank and are set up as two tanks; part 0's setup text builds on that sentence (the gap is a layered store in one vessel).",
-    "From P17's first review (probe/pre-simplify-p17-a0da6e41-local f2829105). Plan row revision 21 asks P17 to draw the combi store as one tank from the stored kind that P0 brings, with new browser rows; P17's branch does not hold it, and the row merges behind P0."
+    "From P17's first review (probe/pre-simplify-p17-a0da6e41-local f2829105). Plan row revision 21 asks P17 to draw the combi store as one tank from the stored kind that P0 brings, with new browser rows; P17's branch does not hold it, and the row merges behind P0.",
+    "From the assistant-guide design review (verdict 5b9be885, finding 3): that design reads one_tank from params.combi_tank_active; whichever of the two groups lands second reads the stored kind (combi_store), with a test: a combi house, one probe in the buffer and hot-water slots, nothing questioned, before and after the migration."
    ]
   },
   {
