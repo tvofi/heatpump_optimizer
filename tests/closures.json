@@ -4151,6 +4151,7 @@
    "tools/replay/debug_ingest.py",
    "tools/replay/debug_replay.py",
    "tools/replay/export.py",
+   "tools/replay/install_replay.py",
    "tools/replay/synthesize.py",
    "tools/site/build_docs.mjs",
    "tools/site/day_chart.mjs",
