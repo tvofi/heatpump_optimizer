@@ -1,0 +1,15 @@
+{
+  "id": "desrev-r12-owner-setup-tests-40810414",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "desrev-r12-owner-setup-tests-40810414",
+  "pr": null,
+  "head": "40810414ff427966bb50d2bd6d5de59c5a650f43",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/desrev-r12-owner-setup-tests-40810414.md",
+  "return_refs": [
+    "refs/heads/handoff/desrev-r12-owner-setup-tests-40810414",
+    "refs/heads/handoff-body/desrev-r12-owner-setup-tests-40810414"
+  ],
+  "created_at": "2026-12-26T18:31:26Z"
+}
