@@ -1237,7 +1237,7 @@ class InputReader:
         )
 
         state = self.hass.states.get(entity_id) if entity_id else None
-        if not has_value(state):
+        if not entity_id or not has_value(state):
             reading.problem = "not_configured" if not entity_id else "missing_entity" if state is None else "unavailable"
             if record:
                 self.health.record(reading)

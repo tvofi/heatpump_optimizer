@@ -40452,7 +40452,7 @@ R.check(
     f"space {_ah_space_why} dhw {_ah_dhw_why}",
 )
 _ah_sched = _ah_sensor.DHWScheduleSensor.__new__(_ah_sensor.DHWScheduleSensor)
-_ah_sched.coordinator = type("C", (), {"data": {"horizon": {"dhw_power": [0.07]}}})()
+_ah_sched.coordinator = type("C", (), {"data": {"horizon": {"t": ["2026-01-10T12:00:00+00:00"], "dhw_power": [0.07], "dhw_temp": [45.0]}}})()
 R.check(
     "the DHW schedule sensor counts periods only from the plan's own slots "
     "(D8-s1-01): a raw draw of 0.07 kW does not say whether the pump runs",
