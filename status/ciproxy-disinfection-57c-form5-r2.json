@@ -1,8 +1,7 @@
 {
   "job_id": "ciproxy-disinfection-57c-form5-r2",
-  "state": "failed",
-  "requeue": true,
-  "worker": "cloud-7",
-  "updated_at": "2026-12-26T17:06:03Z",
-  "note": "flash_lite subagent reported done twice without pushing refs/heads/ciproxy/disinfection-57c-form5-r2; killed and requeued"
+  "state": "done",
+  "worker": "orch",
+  "updated_at": "2026-12-26T17:11:45Z",
+  "note": "superseded by ciproxy-disinfection-57c-form5-r3 on flash"
 }
