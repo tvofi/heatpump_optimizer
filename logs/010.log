@@ -1,0 +1,135 @@
+lane count: nproc=4 as the environment answers it, nproc=4 with OMP_NUM_THREADS and OMP_THREAD_LIMIT unset (OMP_NUM_THREADS=''); lanes = min(that, 3)
+
+########## environment ##########
+  python   3.14.7 (linux)
+  cpu      Intel(R) Xeon(R) Processor @ 2.80GHz
+  blas     Haswell
+  stack    numpy 2.5.5, scipy 1.18.1
+########## scoped gate ##########
+  MODE: SCOPED -- 41 script(s) run, 3 scoped out.
+  changed files (104), measured against the recorded closures in tests/closures.json:
+      README.md
+      custom_components/heatpump_optimizer/arbiter_record.py
+      custom_components/heatpump_optimizer/away.py
+      custom_components/heatpump_optimizer/comfort_floor.py
+      custom_components/heatpump_optimizer/coordinator.py
+      custom_components/heatpump_optimizer/dhw_learning.py
+      custom_components/heatpump_optimizer/drift.py
+      custom_components/heatpump_optimizer/early_cutoff.py
+      custom_components/heatpump_optimizer/entry_config.py
+      custom_components/heatpump_optimizer/frost_hold.py
+      custom_components/heatpump_optimizer/icons.json
+      custom_components/heatpump_optimizer/learning_freeze.py
+      custom_components/heatpump_optimizer/narrative.py
+      custom_components/heatpump_optimizer/optimizer.py
+      custom_components/heatpump_optimizer/payload.py
+      custom_components/heatpump_optimizer/pump_arbiter.py
+      custom_components/heatpump_optimizer/setpoint_check.py
+      custom_components/heatpump_optimizer/slot_drivers.py
+      custom_components/heatpump_optimizer/strings.json
+      custom_components/heatpump_optimizer/supply_hold.py
+      custom_components/heatpump_optimizer/translations/da.json
+      custom_components/heatpump_optimizer/translations/de.json
+      custom_components/heatpump_optimizer/translations/en.json
+      custom_components/heatpump_optimizer/translations/fi.json
+      custom_components/heatpump_optimizer/translations/nb.json
+      custom_components/heatpump_optimizer/translations/sv.json
+      custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+      dev/audit/harnesses/r12_outside_why_now.py
+      docs/architecture.md
+      docs/configuration.md
+      docs/dashboard-card.md
+      tests/block_duty.py
+      tests/card.mjs
+      tests/card_browser.mjs
+      tests/closures.json
+      tests/edge.py
+      tests/entities.py
+      tests/features.py
+      tests/features_actuation.py
+      tests/features_frozen_budgets.json
+      tests/features_inputs.py
+      tests/features_model.py
+      tests/features_plan.py
+      tests/features_surface.py
+      tests/golden/card_claimed_drift.txt
+      tests/mutation_ledger/killed_by/away.py/floor_drop_c.RETURN_DEL.87b9fd83.json
+      tests/mutation_ledger/killed_by/comfort_floor.py/raised_floor.CLAMP_DROP.7ed78c9c.json
+      tests/mutation_ledger/killed_by/comfort_floor.py/raised_floor.RETURN_DEL.7ed78c9c.json
+      tests/mutation_ledger/killed_by/coordinator.py/HeatPumpOptimizerCoordinator._dhw_probe_temperature.BOOLOP.32289174.json
+      tests/mutation_ledger/killed_by/coordinator.py/HeatPumpOptimizerCoordinator._dhw_probe_temperature.GUARD_OFF.32289174.json
+      tests/mutation_ledger/killed_by/coordinator.py/HeatPumpOptimizerCoordinator._dhw_probe_temperature.GUARD_OFF.5181fb66.json
+      tests/mutation_ledger/killed_by/coordinator.py/HeatPumpOptimizerCoordinator._learning_frozen.RETURN_DEL.937e866c.json
+      tests/mutation_ledger/killed_by/coordinator.py/_store_admitted.RETURN_DEL.15334fc5.json
+      tests/mutation_ledger/killed_by/coordinator.py/_tail_freeze.GUARD_OFF.a8321916.json
+      tests/mutation_ledger/killed_by/dhw_learning.py/DhwProfileLearner._learn_fall.GUARD_OFF.7aa953dd.json
+      tests/mutation_ledger/killed_by/early_cutoff.py/CutoffState.interval_cut.RETURN_DEL.6b881757.json
+      tests/mutation_ledger/killed_by/early_cutoff.py/allow_on.CMP_BOUND.71c6fd76.json
+      tests/mutation_ledger/killed_by/early_cutoff.py/allow_on.GUARD_OFF.71c6fd76.json
+      tests/mutation_ledger/killed_by/early_cutoff.py/allow_on.RETURN_DEL.54184234.json
+      tests/mutation_ledger/killed_by/frost_hold.py/_freeze.BOOLOP.0baa56fe.json
+      ... and 44 more
+
+      RUN   tests/arch_score.py
+      RUN   tests/arch_score_head.py
+      RUN   tests/assistant.py
+      RUN   tests/backtest.py
+      RUN   tests/block_duty.py
+      RUN   tests/boost_drift_replay.py
+      RUN   tests/boost_duration.py
+      RUN   tests/class_ratchet.py
+      RUN   tests/config_flow_steps.py
+      RUN   tests/cycle_lane.py
+      RUN   tests/debug_collect.py
+      RUN   tests/deployment_shape.py
+      RUN   tests/doc_claims.py
+      RUN   tests/edge.py
+      RUN   tests/entities.py
+      RUN   tests/env_drift.py
+      RUN   tests/features.py
+      RUN   tests/features_actuation.py
+      RUN   tests/features_cycle.py
+      RUN   tests/features_dhw.py
+      RUN   tests/features_inputs.py
+      RUN   tests/features_model.py
+      RUN   tests/features_plan.py
+      RUN   tests/features_surface.py
+      RUN   tests/finite_boundary.py
+      RUN   tests/golden.py
+      RUN   tests/guard_pins.py
+      RUN   tests/harness_headers.py
+      RUN   tests/manual_plan.py
+      RUN   tests/md_tables.mjs
+      RUN   tests/open_meteo.py
+      RUN   tests/optimality.py
+      RUN   tests/plan_view.py
+      RUN   tests/card.mjs
+      RUN   tests/card_drift.mjs
+      RUN   tests/solar_alignment.py
+      RUN   tests/stress.py
+      RUN   tests/structure.py
+      RUN   tests/typing_ruler.py
+      RUN   tests/validate.py
+      RUN   tests/wood_advisor.py
+
+      SKIP  tests/frontend.py  (closure: 6 files, no changed file is in its measured closure)
+      SKIP  tests/ha_contract.py  (closure: 40 files, no changed file is in its measured closure)
+      SKIP  tests/layout.py  (closure: 3 files, no changed file is in its measured closure)
+
+  A skipped script is a claim that no changed file is in its measured
+  closure. The claim is re-checked by the FULL unscoped suite that runs
+  on every push to main, so a wrong closure turns main red within one
+  gate. Set GATE_SCOPE=full to run everything here and now.
+
+########## 3 lanes in parallel: units golden e2e ##########
+  [01:32:14] start  python3 tests/env_drift.py --claims-only origin/main
+  [01:32:14] start  python3 tests/validate.py
+  [01:32:14] start  python3 tests/env_drift.py --all origin/main
+  [01:32:15] ok     python3 tests/env_drift.py --claims-only origin/main (1s)
+  [01:32:15] start  python3 tests/closure.py selftest
+  [01:32:19] ok     python3 tests/closure.py selftest (4s)
+  [01:32:19] start  python3 tests/features.py
+  [01:33:06] ok     python3 tests/validate.py (52s)
+  [01:33:06] start  python3 tests/edge.py
+  [01:34:08] ok     python3 tests/edge.py (62s)
+  [01:34:08] start  python3 tests/backtest.py
