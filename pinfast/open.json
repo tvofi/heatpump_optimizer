@@ -150,7 +150,8 @@
    "new": "if False:",
    "passed": [
     "tests/features_actuation.py",
-    "tests/features_cycle.py"
+    "tests/features_cycle.py",
+    "tests/features_model.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -178,7 +179,6 @@
     "tests/features.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
@@ -249,7 +249,8 @@
    "anchor": "custom_components/heatpump_optimizer/zone_solver.py:thermostat_demand_kw CLAMP_DROP ef1206c8",
    "new": "goal = own + (0.0) / zone.slab_transfer + 2.0 * (own - air[k])",
    "passed": [
-    "tests/features_actuation.py"
+    "tests/features_actuation.py",
+    "tests/features_model.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -278,7 +279,6 @@
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_model.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
