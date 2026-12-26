@@ -1,0 +1,15 @@
+{
+  "id": "review-r12-owner-setup-tests-p1-1db04a23",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "review-r12-owner-setup-tests-p1-1db04a23",
+  "pr": null,
+  "head": "1db04a2340101747752d3600b8be5f239c4ef12e",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/review-r12-owner-setup-tests-p1-1db04a23.md",
+  "return_refs": [
+    "refs/heads/handoff/review-r12-owner-setup-tests-p1-1db04a23",
+    "refs/heads/handoff-body/review-r12-owner-setup-tests-p1-1db04a23"
+  ],
+  "created_at": "2026-12-26T20:28:03Z"
+}
