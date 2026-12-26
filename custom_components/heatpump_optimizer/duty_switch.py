@@ -522,10 +522,13 @@ class _Record:
     approach_min: float = 0.0
     served_dhw_min: float = 0.0
     combi: bool = False
-    #: Whether the planned hot-water run being served is one the pump makes (``None``: no run), and whether a
-    #: charge runs (``None`` outside Control): :func:`note_charge` writes both each pass; memory only.
+    #: Whether the planned hot-water run being served is one the pump makes (``None``: no run) and the plan step it was
+    #: judged on; whether a charge runs (``None`` outside Control) and the tank's highest reading in it, °C.
+    #: :func:`note_charge` writes all four; memory only.
     run_open: bool | None = None
+    run_step: datetime | None = None
     charge: bool | None = None
+    charge_peak_c: float | None = None
 
     def drop_episodes(self) -> None:
         """Drop the open switch and approach episodes uncounted."""
@@ -829,13 +832,13 @@ def running_now(rec: _Record, action: Any) -> bool:
 
 
 def note_charge(rec: _Record, reader: Any, entities: Any, combi: bool, off: bool,
-                below_c: float | None, top_c: float, asked: bool) -> None:
-    """Write the one flag a charge runs by, and whether the run the plan asks for now (``asked``) is open.
+                below_c: float | None, top_c: float, step: datetime | None) -> None:
+    """Write the one flag a charge runs by, and whether the run the plan asks for on ``step`` (``None``: asks for none) is open.
 
     The pump's own report decides: the actual-duty role, then the hot-water climate, then :func:`_class_charge`.
-    With none, its thermostat rule does: a tank read below ``below_c`` begins a charge, which lasts to ``top_c``;
-    where either is unread, the plan's own run is taken as one. ``state.dhw_temperature`` is no reading: with no
-    probe it carries the plan's trajectory (``coordinator.tank_levels``).
+    With none, its thermostat rule does (``dhw_start.charge_lasts``); where the tank or ``below_c`` is unread, the plan's
+    own run is taken as a charge. ``state.dhw_temperature`` is no reading: with no probe it carries the plan's trajectory
+    (``coordinator.tank_levels``). A run is judged once per step, as the plan books the other steps' heat to the house.
     """
     keys = (CONF_DHW_TEMP_ENTITY, *((CONF_BUFFER_TANK_TEMP_ENTITY,) if combi else ()))
     tank = next((r.value for r in map(reader.read, keys) if r.ok), None)
@@ -843,9 +846,12 @@ def note_charge(rec: _Record, reader: Any, entities: Any, combi: bool, off: bool
     read = duty == "dhw" if duty in ("dhw", "space", "idle") else read_dhw_running(rec.hass, entities["dhw_setpoint"])
     read = _class_charge(rec, entities["mode"], off) if read is None else read
     if read is None:
-        read = asked if tank is None or below_c is None else tank < (top_c if rec.charge else below_c)
+        read = step is not None if tank is None or below_c is None else dhw_start.charge_lasts(rec.charge_peak_c, tank, below_c, top_c)
     rec.charge = read
-    rec.run_open = dhw_start.charge_open(rec.run_open is True, tank, below_c, read) if asked else None
+    rec.charge_peak_c = max(tank, rec.charge_peak_c or tank) if read and tank is not None else None
+    if rec.run_open is None or step != rec.run_step:
+        rec.run_open = None if step is None else dhw_start.charge_open(rec.run_open is True, tank, below_c, read)
+    rec.run_step = step
 
 
 def _class_charge(rec: _Record, mode_id: str | None, off: bool) -> bool | None:
@@ -862,7 +868,7 @@ def _class_charge(rec: _Record, mode_id: str | None, off: bool) -> bool | None:
 def drop_run(rec: _Record, control: bool) -> None:
     """Forget the run and the charge where no Control pass judges them."""
     if not control:
-        rec.run_open = rec.charge = None
+        rec.run_open = rec.charge = rec.charge_peak_c = None
 
 
 def solve_fields(rec: _Record, state: Any, signals: Any, action: Any,

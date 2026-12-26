@@ -7953,7 +7953,8 @@ def _al_charge(reads, **kw):
 
 
 _al_tank = {
-    "to the set-point": _al_charge((42.0, 45.0, 47.9, 48.0, 47.9), mode=_DHW_AL), "a fall": _al_charge((42.0, 46.0, 44.0), mode=_BOTH_AL),
+    "to the set-point": _al_charge((42.0, 45.0, 47.9, 48.0, 47.9), mode=_DHW_AL), "a tap": _al_charge((42.0, 46.0, 45.1, 46.1), mode=_BOTH_AL),
+    "a fall": _al_charge((42.0, 46.0, 45.0, 45.9), mode=_BOTH_AL), "a fall from the first reading": _al_charge((42.9, 41.0, 42.9, 43.0), mode=_BOTH_AL),
     "never under the start": _al_charge((43.0, 47.0), mode=_DHW_AL), "a stopped class": _al_charge((42.0, 45.0), cls=False, mode=_DHW_AL),
     "a mode without hot water, running": _al_charge((42.0,), cls=True), "switched off": None,
     "no probe": _al_charge((None,), mode=_BOTH_AL), "no probe, stopped": _al_charge((None,), cls=False, mode=_BOTH_AL),
@@ -7964,13 +7965,28 @@ _al_off.hass.states.set("switch.al", FakeState("off"))
 _al_step(_al_off, 1)
 _al_tank["switched off"] = _al_ds.record_for(_al_off).charge
 R.check(
-    "the tank is evidence of a charge from under its start temperature to the set-point, and past it not until under the start again; "
+    "the tank is evidence of a charge from under its start temperature to the set-point or to 1 K under its highest reading, which "
+    "a tap in the charge stays inside, and past either not until under the start again; "
     "a stopped or switched-off pump and a mode without hot water say no; an unread tank or start takes the plan's run for one",
-    _al_tank == {"to the set-point": [True, True, True, False, False], "a fall": [True] * 3,
+    _al_tank == {"to the set-point": [True, True, True, False, False], "a tap": [True] * 4,
+                 "a fall": [True, True, False, False], "a fall from the first reading": [True] * 4,
                  "never under the start": [False, False], "a stopped class": [False, False],
                  "a mode without hot water, running": [False], "switched off": False, "no probe": [True], "no probe, stopped": [False],
                  "hysteresis unread": [True], "no probe, none planned": [False]},
     f"{_al_tank}",
+)
+
+_al_missed = _al_dhw(tank=42.0, dhw=(2.0, 2.0, 0.0, 0.0, 2.0, 2.0), space=(1.5,) * 6, mode=_BOTH_AL)
+_al_miss = []
+for _al_i, _al_t in enumerate((42.0, 47.8, 47.2, 46.8, 44.5, 42.9)):
+    _al_missed[0].hass.states.get(_AL_TANK).state = str(_al_t)
+    _al_step(_al_missed[0], _al_i)
+    _al_miss.append((_al_missed[1].charge, _al_missed[1].run_open))
+R.check(
+    "a charge whose probe never shows the set-point ends as the tank falls: the next planned run finds none and stays closed "
+    "until the tank is under its start temperature, on an install with no report from the pump",
+    _al_miss == [(True, True), (True, True), (True, None), (False, None), (False, False), (True, True)],
+    f"{_al_miss}",
 )
 
 
@@ -8071,9 +8087,9 @@ _al_lc.hass.states.get(_AL_TANK).state = "42.0"
 _al_latch += [_al_step(_al_lc, 1, minute=9), _al_step(_al_lc, 2)]
 _al_idle = _ca_pa._effective(_al_lr, _ca_boost.held_for(_al_lc), _al_lc.arbiter_inputs(), _FB_T0 + timedelta(minutes=46))
 R.check(
-    "a closed run is judged on every pass and opens inside its step once the tank is under its start temperature, at any "
-    "hot-water level; a step with no hot water forgets it",
-    _al_latch == [0.0, 0.5, 0.5] and _al_lr.run_open is None and _al_idle.plan is _al_lc._optimization_result,
+    "a run judged closed stays closed for its step and is judged again on the next, at any hot-water level; a step with no hot "
+    "water forgets it",
+    _al_latch == [0.0, 0.0, 0.5] and _al_lr.run_open is None and _al_idle.plan is _al_lc._optimization_result,
     f"{_al_latch} {_al_lr.run_open}",
 )
 _al_short = _al_dhw(tank=45.0)[0]
