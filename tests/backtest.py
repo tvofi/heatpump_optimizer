@@ -110,7 +110,7 @@ def always_on(optimizer, state, outdoor, wind, rain, solar, comfort_targets):
 
     ``comfort_targets`` is not optional. Since v3.8.0 the optimizer reports its
     savings against a thermostat that follows the configured day/night
-    schedule, so replaying a *flat* one here compares two different references
+    schedule. So replaying a *flat* one here compares two different references
     and the reconciliation check below fails for a reason that has nothing to
     do with the plan.
     """
@@ -284,7 +284,7 @@ for label, two_zone, price_key, weather_key in SCENARIOS:
 #
 # The empirical check the item deferred to "after implementation". Two arms
 # under identical valve physics -- a 750 L accumulator against a tank just
-# below the store threshold -- each planned AND scored under its own model,
+# below the store threshold. Each is planned AND scored under its own model,
 # with the end state valued symmetrically against the start at the refill
 # reference.
 #
@@ -298,7 +298,7 @@ for label, two_zone, price_key, weather_key in SCENARIOS:
 # * Big-tank-vs-tiny-tank still differs in pass-through dynamics: a small
 #   tank's temperature spikes when the pump runs, and the Carnot flow term
 #   prices those spikes. Both residual asymmetries are *price-independent*,
-#   which is the fix: difference the gain against the flat-price null
+#   which is the fix. Difference the gain against the flat-price null
 #   control, and what survives is the part only a price spread can produce
 #   -- storage.
 _STORE_START = 25.0  # C: too cold to coast for free, so charging is a choice

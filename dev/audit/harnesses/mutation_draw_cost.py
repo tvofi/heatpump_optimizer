@@ -6,7 +6,7 @@
 Runs the checkout's own `tests/mutation_table.py` main() exactly as tests.yml's
 drive step calls it (`--scope changed --base REF --max 10 --jobs 3`), with the
 real draw, driver order, worker trees, lazy settles, null control and
-`drive_pool` schedule. Only `run_script` is stubbed: each driver run sleeps
+`drive_pool` schedule. Only `run_script` is stubbed. Each driver run sleeps
 its cost divided by `--scale` and is red iff the tree carries a drawn mutant
 (an AST change, so the comment-only null control stays green) and the driver
 is that site's `killed_by` pin. An unpinned site is killed by nothing, its
@@ -15,9 +15,9 @@ whole sweep paid -- an upper bound. A driver's cost is its `recorded_seconds`
 of a ref-driven driver, whose recording times a stub).
 
 Prints one line per drawn site (its pin, or `unpinned`), one per site the
-draw passed over, one per driver (runs, recorded seconds summed) and
+draw passed over and one per driver (runs, recorded seconds summed). Then
 `ESTIMATE <s> s` = the span from the first stubbed driver run's start to the
-last one's end, times `--scale`: the drive's schedule at the recorded seconds,
+last one's end, times `--scale`. That is the drive's schedule at the recorded seconds,
 not a CI measurement, and without the job's setup and inventory minutes. Run it in a checkout with the program under test; the before/after
 pair is two checkouts of one head, one carrying the patched program.
 """

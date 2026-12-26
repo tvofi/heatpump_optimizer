@@ -9,7 +9,8 @@ remains. This sweeps the coefficient across its range (``SWEEP``) on the
 probe's owner-like two-zone config through two production paths:
 
 * the solve -- ``OptimizationConfig.from_mapping`` ->
-  ``ThermalParameters.from_config`` -> ``HeatPumpOptimizer.optimize``;
+  ``ThermalParameters.from_config`` -> ``HeatPumpOptimizer.optimize``.
+
 * system identification's step sizer -- ``SystemIdentification.arm`` with
   the plant (which hands a two-zone plant to the sizer, as
   ``arm_from_config`` does) -> ``HousePlant.of_params`` ->

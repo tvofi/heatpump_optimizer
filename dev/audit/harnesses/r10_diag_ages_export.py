@@ -12,7 +12,7 @@ R9 -- the reader's precedence of a fault code over staleness, and the export's
 re-judging of it. Read past its own limit, an implausible temperature and a
 negative polling flow meter must both read `implausible` from `InputReader`
 (the base read the flow meter `stale`: `read_flow_kg_s` set the fault only on
-a reading not already stale), and a fresh implausible entry exported past its
+a reading not already stale). And a fresh implausible entry exported past its
 limit must stay `implausible`. Null control: the flow meter read inside its
 limit reads `implausible` at both ends.
 

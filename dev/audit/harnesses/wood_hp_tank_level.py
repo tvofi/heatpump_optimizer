@@ -17,8 +17,8 @@ the fix leaves alone, so they read the same at both ends.
 
 ``cycle`` arms run one coordinator state read (``_update_current_state``, which
 reads the probes and then calls the detection) with a declared fire, wood 75/55 degC
-and outlet 50 degC, and print the level the coordinator passed and what the
-detector made of it: ``probe`` maps a buffer probe reading 45.0; ``unmapped``
+and outlet 50 degC. They print the level the coordinator passed and what the
+detector made of it. ``probe`` maps a buffer probe reading 45.0; ``unmapped``
 maps none and leaves the state at its default, the case the survey measured.
 The perturbation: ``cycle unmapped`` reads hp_tank_temp=40.0 and non-zero free
 heat while the coordinator hands the detector a modelled level, None and 0.000

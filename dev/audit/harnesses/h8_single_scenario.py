@@ -14,17 +14,17 @@ committed ``tests/stress_budgets.json``:
                                 applied only where same_basin() holds
 
 Since #387 that last rule has no recorded numbers to read: the baseline is
-captured in the same environment, so here the PLAIN sweep -- this tree,
+captured in the same environment. So here the PLAIN sweep -- this tree,
 this process, minutes earlier -- is what the other three runs are judged
 against, through stress.work_drift_compare(). The plain run's verdict
 against itself is printed as the null control and must be empty.
 
 The four runs are: PLAIN; INJECTED, with HeatPumpOptimizer.optimize made to
 do its work twice for ONE scenario (the h7 injection, scoped -- an exact 2x
-on that scenario and nothing else); BASIN, with that scenario's multi-start
+on that scenario and nothing else). BASIN, with that scenario's multi-start
 initial guesses perturbed through the production symbol
 _price_guess_weights so the solver starts elsewhere and lands in another
-local minimum; and BASIN_2X, both at once -- another basin AND twice the
+local minimum. And BASIN_2X, both at once -- another basin AND twice the
 work, which is the null control proper. That is what CI did to
 shoulder/tariff+cycle at 2.28x, and the gate must NOT fail on it.
 
@@ -105,7 +105,7 @@ def combinations() -> list:
 COMBOS = combinations()
 # Three shapes have existed. #346 recorded one basin per scenario
 # (recorded_evals/recorded_objective), PR #378 recorded several
-# (matching_basin), and #387 records none at all: the baseline is CAPTURED
+# (matching_basin), and #387 records none at all. The baseline is CAPTURED
 # in the same environment, so here the PLAIN sweep of this same tree in
 # this same process is the baseline the other three runs are judged
 # against. Without this branch the harness would report head_has_work_rule

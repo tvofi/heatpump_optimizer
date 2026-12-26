@@ -22,7 +22,7 @@ library instead. `--quiet` prints the RESULT line alone.
 
 Perturbation: with the own directory searched first and for a package too
 (the first cut of the change, 381bea65f9), the same run read gained=705
-lost=2 pkg_gained=60 stdlib_gained=60 -- 60 package modules' `from datetime import` drawn to the
+lost=2 pkg_gained=60 stdlib_gained=60. That is 60 package modules' `from datetime import` drawn to the
 integration's datetime.py, and two harnesses' `tests/` edges moved to a
 sibling.
 """

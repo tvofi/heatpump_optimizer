@@ -5,7 +5,7 @@ it books is the COP model's estimate against when it is the pump's measured heat
 The truth plant and protocol are ``truth_series`` of
 dev/audit/rounds/round11/D2/s3/m5_sysid.py (the production fit's own
 candidate class rolled by ``sysid._valve_drive``; 1 h settle, 2 h step at
-hold + 3 kW, 2 h relax, 10-min cadence, noise-free), copied here so the file
+hold + 3 kW, 2 h relax, 10-min cadence, noise-free). They are copied here so the file
 runs alone. ``r`` is the true COP over the modelled one: the estimate books
 ``q / r`` where the plant received ``q``.
 

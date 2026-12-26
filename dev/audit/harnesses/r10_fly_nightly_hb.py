@@ -5,14 +5,14 @@ own ``nightly_ha._stage(two_zone_dhw=True)`` and ``docker_command(...,
 ["--heartbeat-only"], ("SYS_PTRACE",))``. Every mode edits only the staged copy.
 
 ``--mode probe`` (a tree whose sampler is py-spy, the base): the staged py-spy
-is wrapped. A call still running after 4.5 s is a hang; the wrapper then records
+is wrapped. A call still running after 4.5 s is a hang. The wrapper then records
 py-spy's own state (/proc stat: R or S, utime, stime), runs CPython's
 ``_remote_debugging`` unwinder against the same process twice, and a blocking
 (ptrace-stopping) py-spy with a 20 s cut. Every first call is followed, while
 the spin is still held, by one unwinder sample.
 
 ``--mode side`` (a tree whose sampler is the unwinder, the fix): every sample
-also starts the staged py-spy beside it with a 4.5 s cut, so a run on a process
+also starts the staged py-spy beside it with a 4.5 s cut. So a run on a process
 py-spy cannot read is identified, with the control's verdict on that process.
 
 ``--mode N1|N2|N3`` (a fix tree): null controls. N1 the spin stalls nothing,
@@ -21,7 +21,7 @@ each must fail hb:positive_control. N4 (the mutation proof) deletes the fix's
 own predicate, so the sampler is py-spy wherever it is staged.
 
 ``--inproc real|hung`` runs the tree's own ``_async_hb_control`` in this
-interpreter instead, no Docker, with a py-spy staged where the lane looks: the
+interpreter instead, no Docker. It has a py-spy staged where the lane looks: the
 real one, or ``hung``, one that never returns -- the failure the nightly
 measured, whose spin is held to the sample's full timeout (gap about
 HB_DUMP_S + the timeout). A base tree is handed that py-spy; a fix tree finds

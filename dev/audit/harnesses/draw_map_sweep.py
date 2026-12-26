@@ -8,19 +8,19 @@ only. An arm whose symbols the tree lacks prints ``absent``.
 
 ``comfort`` (design figure P8, review note r12). The 60 building presets
 (``presets.STRUCTURES`` x ``ERAS`` x ``FOUNDATIONS``, 140 m2, one zone) on a
-1.0-4.0 kW band at COP 3.0, baseline 21 degC, at -5 and +10 degC outdoor: how
+1.0-4.0 kW band at COP 3.0, baseline 21 degC, at -5 and +10 degC outdoor. It asks how
 many admit 5, 4, 3 and 2 levels of half an hour inside 0.8 K, with every
-level at the band top as the upper bound and three lower bounds: each level
-at its ``commanded`` kW; ``stop``, each level at its commanded kW for its
+level at the band top as the upper bound and three lower bounds. These are each level
+at its ``commanded`` kW. Then ``stop``, each level at its commanded kW for its
 first quarter hour and none after (a set-point the inlet reaches stops the
-compressor); ``zero``, no heat at all. Then ``production``: the same counts
+compressor). And ``zero``, no heat at all. Then ``production``: the same counts
 from ``sysid.sweep_level_count``. Null: ``relax=0`` drops the relax phase,
 and every count rises.
 
 ``yield`` (design figure P9). Five levels in the sweep's order, 30 minutes
-each, one arbiter pass a minute through the production ``_arbitrate`` on a
+each. One arbiter pass runs a minute through the production ``_arbitrate`` on a
 flow set-point install whose inlet starts at 32, 37 or 42 degC and drifts up
-0 to 0.2 K/min whatever the pump does, the entity stepping 0.5 or 1 K. Per
+0 to 0.2 K/min whatever the pump does. The entity steps 0.5 or 1 K. Per
 drift, over the six cases: the most distinct set-points one level wrote, and
 per case how many levels kept at least 10 minutes running (the set-point
 above the inlet). Each twice: the action naming the sweep kind, and
@@ -28,11 +28,11 @@ above the inlet). Each twice: the action naming the sweep kind, and
 on the inlet of each pass.
 
 ``night``. One sweep night through the production experiment (armed as the
-sweep's button arms it), the arbiter and ``draw_range.fold`` on a pump whose
+sweep's button arms it). It runs the arbiter and ``draw_range.fold`` on a pump whose
 draw is 0.4 kW + 0.25 kW/K of lift, capped at a 3.2 kW top under a configured
-4.0 kW: the levels held, the yield report, the published cost bound against
-the metered energy and the meter's own integral, where the draws went
-(window, idle, ceiling store and its sources), the band-top sample beside
+4.0 kW. It reports the levels held, the yield report, the published cost bound against
+the metered energy and the meter's own integral, and where the draws went
+(window, idle, ceiling store and its sources). It also reports the band-top sample beside
 its row's steady mean (r17), and compressor starts against the same night
 under the plan at one level (r2).
 """

@@ -4,11 +4,12 @@
 Usage (from a checkout of this repository):
   python3 dev/audit/harnesses/ci-version-edit/pr_contract_shapes.py <commit-ish>
 
-Builds a standalone scratch repository whose main is the measured commit, then
+Builds a standalone scratch repository whose main is the measured commit. It then
 constructs one pull-request head per shape and runs, in a checkout of that
 head, every `pr-contract` step of .github/workflows/governance.yml (as the
 measured commit has it) whose `run:` invokes tools/audit/prepr.sh -- the
-workflow's own commands, not a copy. Prints one row per shape with the
+workflow's own commands, not a copy. That job and script have since moved to
+.github/workflows/pr-contract.yml and tools/pr/prepr.sh. Prints one row per shape with the
 combined exit status; a row is REFUSED when any such step exits non-zero.
 It also prints how many such steps it ran per shape, so an empty set is
 visible rather than read as "passes".

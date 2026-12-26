@@ -2,7 +2,7 @@
 """R10-SAV-BASELINE (#2255): the savings month table, measured through the production symbols.
 
 WHY IT EXISTS. The owner's screenshot (2026-10-14) showed three defects in the
-Savings tab: September saved 81 % against a plain thermostat, October's
+Savings tab. September saved 81 % against a plain thermostat, October's
 estimate was negative with a baseline below the actual, and the closed month's
 receipt total disagreed with the table's Actual for the same month. The
 screenshot is the finding's only evidence; this harness is the instrument that

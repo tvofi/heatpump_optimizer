@@ -9,17 +9,19 @@ whichever BLAS kernel the run selects (OPENBLAS_CORETYPE).
 A cell is (two_zone, price profile, weather profile) on the check's house,
 DHW on, the check's initial state and start date. The arms are the ones
 k1725_blas_kernel_gap.py races at the check's cell:
-  prod      -- the production solve (ftol 1e-6 at both sites);
+
+  prod      -- the production solve (ftol 1e-6 at both sites).
   both_1e2 / both_1e3 -- every _scoped_minimize call, multi-start refinement
-              and restart polish alike, at the loosened ftol;
+              and restart polish alike, at the loosened ftol.
   loose_1e3 -- the round-4 single-site class (multi-start refinement
               loosened, restart restored to production's ftol).
+
 A gap is 100 * (arm - prod) / arm, the check's own expression; a cell can
-carry the check only if every loosened arm's gap is positive on every kernel,
-and the bound is half the smallest of them (the ruling's derivation).
+carry the check only if every loosened arm's gap is positive on every kernel.
+The bound is half the smallest of them (the ruling's derivation).
 
 Null control: `--perturb` loosens PRODUCTION itself to the both-sites 1e-2
-stop rule (the failure the check exists to catch); every gap of the cell the
+stop rule (the failure the check exists to catch). Every gap of the cell the
 check is moved to must then read zero for both_1e2, the construction by which
 the check goes red.
 

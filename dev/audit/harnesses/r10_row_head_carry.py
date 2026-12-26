@@ -6,7 +6,7 @@
     python3 dev/audit/harnesses/r10_row_head_carry.py --self-test
 
 The carry arm proposed: when a PR's new head R differs from its first parent P
-by exactly `dev/programme/delivery/<N>.md` (open_pr.sh's second push), keep
+by exactly `dev/programme/delivery/<N>.md` (open_pr.sh's second push). Then keep
 P's ci.yml run instead of cancelling it, and let R skip the four code units
 (tests, codeql, hassfest, validate) and reuse P's. GitHub cancels a run, never
 a part of one, so keeping P keeps ALL of P's run.
@@ -21,10 +21,10 @@ THE RULES.
   ` / `). Job-seconds, not billed minutes.
 - Per pair, from the CODE runs (display_title `CI code ...`):
   gain = P's job-seconds already spent in the four units (today wasted by the
-  cancel, under the carry kept and reused);
+  cancel, under the carry kept and reused).
   loss = R's code-run job-seconds outside the four units (what P's kept run
   would also spend: prelude, governance, body units, gate) minus what P
-  already spent outside them;
+  already spent outside them.
   net = gain - loss, summed over the pairs (`net`). Negative: the carry costs CI.
 - gap = R's first code run created minus P's (s): the lead time a carry could save.
 
@@ -32,7 +32,7 @@ NULL CONTROL (`--self-test`, offline). The classifier reads a row-only head
 as row-only and refuses each other shape the brief named (the row plus a
 CLAUDE.md byte, another PR's row, a new unclassified .md). `net` reads
 negative on a pair whose P was cancelled at once and POSITIVE on the same pair
-had P run to completion (P's spend equal to R's): had the premise "P is
+had P run to completion (P's spend equal to R's). Had the premise "P is
 cancelled early" been false, the harness would have said the carry pays.
 """
 from __future__ import annotations

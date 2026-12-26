@@ -13,18 +13,18 @@
 restored after each mutant. A site not found once is refused, never counted.
 `gaps` classifies main's first-parent commits with prelude.light's own
 predicate over each commit's first-parent diff and prints the longest run of
-light commits and the longest time between two that are not: the delay a wrong
+light commits and the longest time between two that are not. That is the delay a wrong
 closure can now have before a full push reddens main. Its null control is the
 predicate with PRODUCTION_FILES emptied (`--prefixes-only`).
 `cost` sums runner minutes per job of a run, every attempt (`gh api`;
 started_at to completed_at, skipped jobs excluded), the job table a light run's
 cost is read from. `share` splits one day's runs of an event into light and full by
 prelude.light over the named PR's final file list (a push: its first-parent diff), with
-their runner minutes, and prices each light run's jobs against the lanes this tree's
+their runner minutes. It also prices each light run's jobs against the lanes this tree's
 prelude would stand down for that list. `dup` counts the day's PR-naming dispatches
 that followed a pull_request run which had already graded the same head.
 `stalepin` attributes each of those duplicates to tools/ci/sweep.py's STALE-PIN arm
-when a job log prints the dispatch on its branch: a job of a gate-sweep.yml run
+when a job log prints the dispatch on its branch. That is a job of a gate-sweep.yml run
 created in the hour before it and last updated at most 5 minutes before it, or a
 `sweep-self` job that was running when it was created. It then replays this tree's `Sweep.code_red` over the
 head's other ci.yml runs, as their latest jobs stood at the dispatch's creation.
@@ -225,7 +225,7 @@ def share(day: str, event: str) -> int:
     the PR the title names (its final list: a per-head list is not kept); a run naming no PR is
     full. Minutes as `cost` sums them (every attempt's latest jobs listing, filter=all). Each light
     run's jobs are then priced against what this tree's prelude would stand down for that list
-    (`stand_down` over tests/closures.json, plus the python leg): the minutes a job of a lane in
+    (`stand_down` over tests/closures.json, plus the python leg). The minutes a job of a lane in
     that set spent are the run's saving, per job name."""
     job_lane = {job: lane for (_wf, job), lane in prelude.LIGHT_GATE.items()}
     per, saved = collections.Counter(), collections.Counter()
@@ -273,8 +273,8 @@ def share(day: str, event: str) -> int:
 def dup(day: str) -> int:
     """ci.yml workflow_dispatch runs created on `day` that name a PR, split by whether a
     pull_request run at the same head had already COMPLETED with a conclusion other than
-    cancelled, action_required or skipped (a run that graded the head) before the dispatch was
-    created. Their unit sets are not compared: a duplicate here is an upper bound on what reusing
+    cancelled, action_required or skipped (a run that graded the head). The completion came
+    before the dispatch was created. Their unit sets are not compared: a duplicate here is an upper bound on what reusing
     the earlier run's verdict could save. Minutes as `cost` sums them."""
     base = "repos/{owner}/{repo}/actions"
     runs = [r for page in api(f"{base}/workflows/ci.yml/runs?event=workflow_dispatch&created={day}&per_page=100")

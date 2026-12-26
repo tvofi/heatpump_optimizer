@@ -23,7 +23,7 @@ origin/main 0f18cf2491 (2026-12-05): tip_gap_s=26980, ancestor_gap_s=16615,
 superseded=79, late=0.
 
 Perturbation: name a merged head as a SHA argument with --merges 0 and its
-GAP line prints the head's wait (26980 s on the widest); a superseded commit
+GAP line prints the head's wait (26980 s on the widest). A superseded commit
 whose suites are re-run through the Actions UI after the next push gains a
 suite past its supersession and prints a LATE line.
 """

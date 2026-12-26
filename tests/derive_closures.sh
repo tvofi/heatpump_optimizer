@@ -26,9 +26,9 @@
 # the list one script at a time, paying the SUM of the selected recordings
 # (51m18s over 24 scripts on #2071's closures job) where the full arm pays
 # a lane MAX (27m57s the same day) for more work. The list is sharded by
-# `closure.py lane-plan` -- the ordering constraints (plan_view.py ahead of
+# `closure.py lane-plan`. The ordering constraints (plan_view.py ahead of
 # the card scripts that read its payload, a driven child with its driver)
-# are kept inside one lane, and the recordings are the same recordings the
+# are kept inside one lane. And the recordings are the same recordings the
 # serial loop took: which lane records a script changes WHEN it is
 # recorded, never WHAT it opens (R9-F10.15). The lane count is bounded by
 # the owner's standing rule, three on CI and four on a seat box, overridable
@@ -40,7 +40,7 @@
 # SLOW_GATED ones, `merge`'s own expectation set) and shards it the way the
 # scoped arm's list is sharded. Before C1 the layout was hard-coded here --
 # `stress` alone, `features+entities`, everything else serially in one
-# 2,706 s lane -- and every new selectable script needed a lane edit on
+# 2,706 s lane. Every new selectable script needed a lane edit on
 # pain of a red main ("selectable script with NO recording"); derived, the
 # recording set follows the tree and the wall is the balanced MAX. Which
 # lane records a script is still only WHEN, never WHAT (R9-F10.15, and the
@@ -52,8 +52,8 @@
 #   env_drift.py --cache-key <ref> --all
 #
 # Both import their whole module graph either way, and both have their closure
-# widened by rule to the ENTIRE integration plus every file in tests/golden/ --
-# they compare behaviour between two checkouts, so no file-name argument can
+# widened by rule to the ENTIRE integration plus every file in tests/golden/.
+# They compare behaviour between two checkouts, so no file-name argument can
 # ever justify skipping them. Running their full comparison here would take an
 # hour and teach the closure nothing it is not already given.
 set -u
@@ -77,7 +77,7 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --out-dir) OUTDIR="$2"; shift 2 ;;
     # Record only, leave tests/closures.json alone. This is what the gate on
-    # main uses: merging here would OVERWRITE the committed file with what
+    # main uses. Merging here would OVERWRITE the committed file with what
     # this run just measured, and the check that follows would then compare
     # the file against itself and pass no matter how stale it was.
     --record-only) MERGE=0; shift ;;
@@ -98,12 +98,12 @@ if [ -n "$SINGLE" ] && [ -n "$SCRIPTS_FROM" ]; then
   exit 2
 fi
 # The FULL arm: no --single, no --scripts-from. The recording set is
-# derived from the tree, not named here -- `--all-scripts` plans every
+# derived from the tree, not named here. `--all-scripts` plans every
 # runnable test script but the SLOW_GATED ones (`merge`'s own expectation
 # set: the selectable scripts plus the driven children whose closure folds
-# into their driver's) -- and sharded by the same planner the scoped arm's
+# into their driver's). They are sharded by the same planner the scoped arm's
 # list takes. The roster comes back in the plan dir's scripts.txt and feeds
-# the same loud missing-recording check the scoped list gets, so a planner
+# the same loud missing-recording check the scoped list gets. So a planner
 # or lane that drops a script still fails the derive; the merge at the end
 # stays a FULL merge, because this roster covers every script it checks.
 FULL_DIR=""
@@ -132,7 +132,7 @@ mkdir -p "$OUTDIR"
 
 # --- the heavy-slot lease (R10-PREPR-CAP, #2267). ---------------------------
 # A derive is minutes of CPU at four lanes, so it is the minutes side of
-# gate-scoping.md's rule and joins the four slots -- but only STANDALONE: two
+# gate-scoping.md's rule and joins the four slots. It does so only STANDALONE: two
 # seats each taking a slot and then four lanes inside it would stack to eight,
 # which is the load this pool exists to bound. A derive a prepr already holds a
 # slot for ($HPO_SLOT_LABEL, exported by prepr.sh step 1b) records inside that
@@ -168,7 +168,7 @@ rec() {
   # CI-cost metrics (tests/ci_ratchet.py): one line per instrumented script
   # execution this re-derivation paid, classed full or scoped by the caller's
   # HPO_CI_SCOPE (the workflow sets it from the same case closure-scope
-  # derived), carrying the runner's event and run id so a ratchet window can
+  # derived). It carries the runner's event and run id so a ratchet window can
   # group one run's lane artifacts together. No file, no line: a local run
   # emits nothing.
   if [ -n "$_hpo_ci_metrics" ]; then
@@ -180,7 +180,7 @@ rec() {
 
 # One script with the cheap arguments and environment the full lanes record
 # it with -- the same two differential guards, the calibration's --smoke and
-# dst_checks.py's lane timezone, whichever path records it: --single and the
+# dst_checks.py's lane timezone, whichever path records it. --single and the
 # --scripts-from lanes both come through here, so a scoped re-derivation
 # takes the identical invocation the serial loop took.
 rec_special() {
@@ -215,7 +215,7 @@ if [ -n "$SINGLE" ]; then
   echo
   # --record-only applies here too. The scoped path of the `closures` job
   # records one script at a time into a shared out-dir and then CHECKS the
-  # committed file against those records; merging first would overwrite the
+  # committed file against those records. Merging first would overwrite the
   # committed closure with what this run just measured, and the check would
   # compare the file against itself -- the same trap the full path documents
   # above. Before this, --single ignored --record-only and always merged.
@@ -230,10 +230,10 @@ fi
 if [ -n "$SCRIPTS_FROM" ]; then
   # The lane runner, both arms. `lane-plan` shards the list (balance over
   # the recorded seconds (tests/closures_recorded/), the ordering constraints kept inside one
-  # lane) and writes one lane.<n> file per lane; each lane below is one
+  # lane). It writes one lane.<n> file per lane; each lane below is one
   # background shell recording its file's scripts in order, into the shared
   # OUTDIR. A lane that dies without recording everything it was handed is
-  # LOUD below: the serial loop's one-derive-per-script process was
+  # LOUD below. The serial loop's one-derive-per-script process was
   # reddened by the step's own -e, and a dropped recording that exits
   # quietly would leave the check comparing nothing for that script.
   LANES_DIR=$(mktemp -d "${TMPDIR:-/tmp}/hpo-lanes-XXXXXX")

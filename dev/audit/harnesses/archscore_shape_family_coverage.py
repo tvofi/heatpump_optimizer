@@ -2,8 +2,8 @@
 """ARCH-s2's payload-guard seam rule, and how many of its implementations archscore's shape census joins.
 
 WHY IT EXISTS. R10-ARCHSCORE-COVERAGE item 6 (#2259) asks for a census of N implementations of one rule.
-Part 5's `shape_copies` (`tools/audit/archscore/metrics/shapes.py`, counter C23) is that census, and this
-is its companion: it applies the finder's own rule -- `shape_payload_guard.py`'s `family()` from ARCH-s2,
+Part 5's `shape_copies` (`tools/audit/archscore/metrics/shapes.py`, counter C23) is that census. This
+is its companion. It applies the finder's own rule -- `shape_payload_guard.py`'s `family()` from ARCH-s2,
 copied verbatim below -- to `sensor.py` at a ref, and reports how many of the rule's implementations fall
 in a shape class of two or more. An instrument with no `metrics/shapes.py` has no census, so `joined`
 reads 0 there: that is the base end of the figure. It also pins part 5's mutant M3 (strings kept, not

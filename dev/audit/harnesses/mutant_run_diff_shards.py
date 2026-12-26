@@ -7,7 +7,7 @@
 `tools/audit/seat/mutant_run.py --diff` runs its mutants one after another; over
 a self-test that takes a minute that is hours (R10-HOTFIX-MUTANT-RUN-DARWIN: 123
 mutants). This calls the driver's own `added_lines`, `diff_mutants`,
-`Workspace` and `run_cmd` and runs the mutants whose index in `diff_mutants`'
+`Workspace` and `run_cmd`. It runs the mutants whose index in `diff_mutants`'
 list is I modulo N, in a `git archive` copy of HEAD, so N of these side by side
 cover the list the serial pass covers. '<argv>' defaults to the driver's own
 self-test.

@@ -2,7 +2,7 @@
 """pin_only_vs_carry.py -- mutant_run.py --pin-only against the review gate's carry (R11-CARRY-MACHINERY-CHECK carry 6).
 
 Builds a throwaway repository whose reviewed head holds one mutation-ledger
-row, then three single `ci: pin killed mutants` commits on it: one adding a
+row, then three single `ci: pin killed mutants` commits on it. These are one adding a
 row as github-actions[bot] (the mutation-autofix shape), one rewriting the
 row the reviewed head already holds, and one adding a row under the bot's
 name with another email. Each is judged by the review gate,

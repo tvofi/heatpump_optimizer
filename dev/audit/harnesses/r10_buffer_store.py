@@ -7,28 +7,28 @@ Synthetic installs only; no private data.
 
 ``plans`` (default; optional outdoor temperature after it, default 0 degC):
 a 750 L manual-valve buffer against no buffer, each at a spread price day
-and at its flat mean (the null: a flat day has no cheap window to store
-for). Printed per arm: the plan's sha1, space kWh, the cheapest quarter's
+and at its flat mean, the null. A flat day has no cheap window to store
+for. Printed per arm: the plan's sha1, space kWh, the cheapest quarter's
 share of space kWh, the planned tank's largest rise over its 30 degC start,
-the plan's energy cost, and whether the buffer plan is byte-identical to the
+the plan's energy cost. Also whether the buffer plan is byte-identical to the
 no-buffer plan.
 
 ``accuracy``: ``AccuracyTracker.summary``'s ``power_ratio`` and
 ``cost_error_percent`` on three synthetic sample sets -- calibrated
-(realised == predicted, the null), realised 1.4x predicted, and realised
+(realised == predicted, the null). Then realised 1.4x predicted, and realised
 predicted/1.4 (a plan booking 40 % more than is drawn) -- printing each
 field's value, so the definitions' signs are read off the tree.
 
 ``reference``: the savings reference (``_compute_baseline_power``) on the
 finder's cell -- 0.6 loss scale, 5 degC, a 24 degC tank, no hot water -- at
-the flat price day, per zoning, 750 L behind a manual valve against no
+the flat price day. Per zoning, 750 L behind a manual valve against no
 buffer (the null: nothing stores there). Printed per arm: the reference's
 kWh, its own tank's peak, the heat its tank refused at ``buffer_max_temp``,
 and the published ``predicted_savings`` / ``savings_percentage``. Exits 1
 when a valved reference refuses more than 0.01 kWh: heat bought for a cap.
 
 ``bench N``: wall time and peak RSS of ``optimize`` over N solves per arm,
-each arm in its own process, on the owner's shape (750 L buffer behind a
+each arm in its own process. It runs on the owner's shape (750 L buffer behind a
 manual valve, slab, hourly prices over a 24 h horizon at 15-minute steps,
 seeded random prices per solve) and the null (flat prices, no buffer).
 """

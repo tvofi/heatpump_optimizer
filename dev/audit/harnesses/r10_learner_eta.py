@@ -26,7 +26,7 @@ Metrics, one line each (counted over plants x learners x daily checkpoints):
 
 Command (repository root; STUDY is a directory holding eta_rolling.py and
 ident_rolling.py from the study commit, e.g.
-``git archive 4f2d513c9 dev/audit/rounds/round10/study-ident | tar -x -C "$X"``):
+``git archive 4f2d513c9 dev/audit/rounds/round10/study-ident | tar -x -C "$X"``).
     PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r10_learner_eta.py \\
         --study "$X/dev/audit/rounds/round10/study-ident" [--plants E1,E2] [--days 42]
 Perturbation: ``--alpha-scale 2`` doubles HOUSE_LOSS_ALPHA: the house gate's

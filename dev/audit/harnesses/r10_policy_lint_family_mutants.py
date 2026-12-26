@@ -8,12 +8,12 @@ continue if it cannot). Metric, one block per mutant:
     MUTANT <name> rc=<n>      -- the owning check's exit status under the mutant
         <refusal line>        -- each FIXTURE VACUOUS / FAIL / DIVERGENT line it printed
     RESTORED <n> file(s)      -- every mutated file is back to its bytes
-M1 drops the family's exclusion of filed members, M2 the four synonyms, M3
-the pr-body call to the gate, M4 the gate's own verdict in --check-body, M5
+M1 drops the family's exclusion of filed members. M2 drops the four synonyms. M3
+drops the pr-body call to the gate. M4 drops the gate's own verdict in --check-body. M5
 restores the JS line split and trim in the heading test (needs
 --agreement-json, the output of `python3 -I tools/policy/agreement_py.py
 --out FILE`). M6-M12 are round 2's (dev/audit/rca/R10-RCA-RAISE-GATE-GRAMMAR.md
-C2, C3): the gate's refusal of a raise with no section, the lint's budget-path
+C2, C3). They are the gate's refusal of a raise with no section, the lint's budget-path
 trigger, its refusal when no base is named, its forwarding of the base, and
 the base passed by pr-contract, prepr's body_check and body_patch.sh. The #2408
 shadowing mutant is policy_lint_mutants.mjs's own record-known-bad arm, run by

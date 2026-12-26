@@ -5,12 +5,12 @@
     ... r11_pickers_p3_slots.py --null-base <checkout> [--null-extra '<json>']
 
 Default arm: over 16 D12 cells (single/hybrid source x one/two zones x
-with/without wood heater x hot water off/on), each role assigned vs not, the
+with/without wood heater x hot water off/on), each role assigned vs not. The
 role's slot is drawn exactly when assigned and its place is drawn, at a place,
-device class and domain list read from no production table; assigning it moves
-nothing but its own slot; it is labelled differently from English in every
-language ``topology._TRANSLATIONS`` ships; and the two other readers of the
-slot table agree with it -- the ``assign_entity`` service's schema accepts each
+device class and domain list read from no production table. Assigning it moves
+nothing but its own slot. It is labelled differently from English in every
+language ``topology._TRANSLATIONS`` ships. And the two other readers of the
+slot table agree with it. The ``assign_entity`` service's schema accepts each
 role and its handler refuses a domain the role's row does not list, and each
 role's options picker offers exactly the row's domains. Prints one BAD line
 per departure, then
@@ -27,8 +27,8 @@ EXPECTED RESULT p3_surfaces_bad=0
 
 ``--null-base`` arm: dumps ``describe_setup`` and ``render_text_summary`` over
 1536 cells (the axes above x every mixing-valve mode x no buffer / a 500 l
-store x floor / radiator emitter x six languages), none of the ten roles
-assigned, once under this checkout and once under the given one, and prints
+store x floor / radiator emitter x six languages). None of the ten roles is
+assigned. The dump runs once under this checkout and once under the given one, and prints
 ``RESULT null_cells=<n> null_identical=<1|0>``. Perturbation: ``--null-extra
 '{"heat_pump_cop_entity": "sensor.cop"}'`` assigns a role in both dumps and
 prints ``null_identical=0`` against a base that predates the rows.

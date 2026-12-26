@@ -19,7 +19,7 @@ Arms, interleaved per cell:
 
 Metrics per cell: the one-shot shipped objective of the first solve (the
 captured ``_multi_start_minimize`` objective at the shipped x; ``dJ_pct`` =
-(prod - winner)/|prod|, positive = the polish found descent), and the
+(prod - winner)/|prod|, positive = the polish found descent). Also the
 realised one-day closed-loop cost (``tests/rolling.py:run_rolling``, exec'd up
 to its test body, REPLAN 2 h, plant_error 1.0, as mpc_mask.py drives it):
 ``money_pct`` = (prod - winner)/prod, positive = winner cheaper. Comfort is

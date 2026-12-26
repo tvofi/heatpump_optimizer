@@ -2,8 +2,8 @@
 """R10-RCA-CI-CRITPATH-3: replay main's third and fourth `GREW critical_path_minutes`.
 
 Reads the tree, three git objects and the fixtures beside this file. No network.
-Every grade runs the ratchet the red commit itself ran: tests/ci_ratchet.py as
-of that commit, read with `git show` and imported by spec, so a later change to
+Every grade runs the ratchet the red commit itself ran. That is tests/ci_ratchet.py as
+of that commit, read with `git show` and imported by spec. So a later change to
 the live file cannot move a reproduction (review of #3189: the live file graded
 the third red's window 21.967 after #3180).
 

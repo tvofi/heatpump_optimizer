@@ -3,7 +3,7 @@
 
 `tools/pr/preflight.sh` arm 1b refuses a body where ONE closing keyword names
 SEVERAL references: GitHub's rule is KEYWORD #N -- the number follows the
-keyword with nothing between them -- so a second reference under the same
+keyword with nothing between them. So a second reference under the same
 keyword has no keyword of its own and is silently never closed. The arm's first
 version spelled three separators (whitespace, a comma, an "and"); the round-1
 review of #2342 ran the class's own rule over 200 merged bodies and returned six
@@ -20,9 +20,9 @@ script -- agreement between the two implementations is what this measures:
 
 CLAUSE SCOPE IS THE RULE, NOT A CONCESSION. The same test over the WHOLE BODY
 returns 25 seams on the 200-merged-PR corpus, and every one carries its second
-reference in a LATER clause: a `Part of #N.` / `Leaves #N open.` site -- the
+reference in a LATER clause. That is a `Part of #N.` / `Leaves #N open.` site -- the
 tree's own convention for "closes one, touches another", and the opposite of a
-close in the second case -- or a prose mention after a blank line or a sentence
+close in the second case. Or it is a prose mention after a blank line or a sentence
 end. A body-wide rule refuses bodies that are correct, which `preflight.sh`'s own
 section 5 refuses to do. `--corpus` prints both counts so the two scopes can be
 compared on real input rather than argued about.
@@ -31,7 +31,7 @@ WHAT IT RUNS, per shape: the rule's verdict, the script's exit code, and arm
 1b's own REFUSE line. A seam the rule returns that the script does not refuse is
 `seams_open`; a refusal the rule does not call a seam is `refused_but_not_seam`.
 Both must be 0. The script runs from a directory that is not a checkout -- arm
-1b is a property of the body text alone, and the policy-corpus arm it skips
+1b is a property of the body text alone. And the policy-corpus arm it skips
 there is a `check`, never a refusal -- and the intended list declares both
 numbers, so the exit code attributes to arm 1b alone.
 
@@ -41,7 +41,7 @@ numbers, so the exit code attributes to arm 1b alone.
     python3 dev/audit/harnesses/closing_keyword_ownership.py --corpus "$B"
 
 NULL CONTROLS. `--script <path>` runs the same matrix against another copy:
-against the round-1 head (`git show 5c35cd9ba:tools/pr/preflight.sh`) the six
+against the round-1 head (`git show 5c35cd9ba:tools/pr/preflight.sh`). There the six
 separator seams each exit 0 and `seams_open` reads 6, so a head run printing 0
 is measuring the script rather than this table. And `NOT_OWNED` runs the other
 direction -- shapes the rule returns NO seam for, which a rule widened into the
@@ -83,7 +83,7 @@ ANY_REF = re.compile(REF, re.I)
 CLAUSE_END = re.compile(r"[.!?]\s+")
 # The arm's own line, in either spelling: the SEPARATOR TEST is the exit code
 # below (the intended list declares both numbers, so with arm 1b gone these
-# bodies exit 0), and this is the cross-check that the refusal came from arm 1b
+# bodies exit 0). This is the cross-check that the refusal came from arm 1b
 # rather than from another arm.
 ARM_LINE = re.compile(r"several (?:references in one clause|issues)")
 
@@ -128,7 +128,7 @@ KEYWORDS = ["CLOSES #2231 #2230.", "closes #2231 #2230.", "Closes: #2231 #2230."
             # The casing rows that matter: these separators are the ones the
             # round-1 separator list already refused, so a case-sensitive
             # keyword class would leave them looking covered while the second
-            # reference escaped -- the arm is `-i` like check 1's grep or it is
+            # reference escaped. The arm is `-i` like check 1's grep or it is
             # not the same rule.
             "CLOSES #2231; #2230.", "Resolved #2231 -> #2230.",
             "FIXED #2231 / #2230."]

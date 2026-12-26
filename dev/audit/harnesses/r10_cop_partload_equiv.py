@@ -46,7 +46,7 @@ Baseline: the operator text is
 disk changes.
 Perturbation: --identity applies each mutant's *old* line as the "mutant";
 every RESULT count above must read 0, so a difference the normal run reports is
-the operator's and not the comparison's -- and the normal run's tie-only
+the operator's and not the comparison's. And the normal run's tie-only
 control, which differs on all seven tied cells, is what shows
 the comparison sees a difference there when one exists.
 """

@@ -6,10 +6,10 @@
 entities.py runs every check in one process for tens of minutes; a mutant of
 tools/ci/nightly_gate.py or of the drain plan in tests/mutation_table.py needs
 only the block pinning it. Each block is executed verbatim from entities.py,
-from its opening comment line to the close of its last `R.check(`, after the
+from its opening comment line to the close of its last `R.check(`. First, the
 names it reads from earlier blocks (the nightly reporter's four-state
 fixtures, the drain fixtures' `_dp_site`) are built by executing those blocks
-verbatim too -- so the checks read the production symbols and nothing here
+verbatim too. So the checks read the production symbols and nothing here
 restates them. Default: every block. Exit status: 1 when any check failed,
 or a block raised before its check.
 """

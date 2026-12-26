@@ -10,7 +10,7 @@ the merge GitHub computes `mergeStateStatus` from.
 `pairs`: each of the last N (default 120) first-parent merges of a pull
 request that changed tests/closures.json is a real edit (M^1 -> M). Every
 ordered pair (j, k) is replayed as a branch that made edit j and a main that
-made edit k on one base (M_k^1), and merged twice: as written then, and as
+made edit k on one base (M_k^1). Each is merged twice: as written then, and as
 this tree's writer writes it -- tests/closure.py's `stable_seconds` against
 the base and `write_closures`' layout. A pair whose two edits set one
 non-timing key to two values is counted apart: no layout may merge it.

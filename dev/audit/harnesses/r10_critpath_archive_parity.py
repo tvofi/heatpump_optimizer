@@ -13,8 +13,8 @@ must be in the local clone (`git fetch --unshallow`); the API is never read
 (`--max-reads 0`).
 
 NULL CONTROL. The same comparison with V1's 239.1 s charge left out must
-disagree on at least one run (on every run where closures stays on the
-counterfactual's path; the others end on a job the charge cannot reach): a
+disagree on at least one run. (It does so on every run where closures stays on the
+counterfactual's path; the others end on a job the charge cannot reach.) A
 comparison that cannot fail would print parity either way. Then
 workflow_needs (ci_critpath's line reader of `jobs:`) is compared with
 PyYAML on every workflow under .github/workflows and each archived head's

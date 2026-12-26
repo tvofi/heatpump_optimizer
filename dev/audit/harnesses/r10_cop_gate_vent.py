@@ -207,7 +207,7 @@ DESIGN_DT = 31.0                     # steady room-outdoor dT at OUT_C
 def window_excess(k_vent: float, days: int = 30) -> list[float]:
     """Per 30-min interval, the fractional rise of the emitters' heat at a FIXED
     flow temperature: a first-order room (default UA, C) whose emitter UA is
-    backed out of the steady load at ``emitter_design_delta_t``; an open window
+    backed out of the steady load at ``emitter_design_delta_t``. An open window
     adds ``k_vent`` kW/K from 19:00 for 3 h every second day and the room then
     recovers on the same emitters. 0.0 everywhere for k_vent=0 (the null)."""
     q0 = UA * DESIGN_DT
@@ -355,7 +355,7 @@ async def arm_buffer_window() -> list[str]:
     return out
 
 
-# --- round 3: the window through _fold_flow_lift (coordinator.py:878) ---
+# --- round 3: the window through coordinator._fold_flow_lift ---
 SPREAD_K = 5.0      # flow-return design spread; supply = mean water + spread/2
 
 

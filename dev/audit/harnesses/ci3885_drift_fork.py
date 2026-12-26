@@ -12,7 +12,7 @@ the capture reads it. A pull request forked at a commit hits BEFORE the fix
 when that commit recorded (the lookup tried its key alone) and AFTER it when any
 commit `baseline_candidates` returns for it recorded (the keys it restores).
 Each commit is checked out in one detached scratch worktree so the walk's
-closures.json guard reads that commit's file; the closure rule itself is this
+closures.json guard reads that commit's file. The closure rule itself is this
 checkout's (tests/closure.py and tests/closures.json at the head), and a push
 is approximated by its commit's first-parent diff (prelude.push_range reads
 the run list, which history does not keep). A nightly warms main's tip as well,

@@ -4,7 +4,7 @@
 Root-cause seat harness (dev/audit/rca/r10-gate-defer-read-final.md). #3287 (5c1fa41fb) made a
 deferring gate publish its red at once ("run(s) [...] at this head are still being judged; their
 gate decides") and left the re-judging to gate-sweep.yml's settle. This census scores the recorded
-gate jobs of the named pull requests: one row per deferral red, the gate program that published it
+gate jobs of the named pull requests. It gives one row per deferral red, the gate program that published it
 (the `programs restored from <sha>` line), when its deciding run concluded, and when a gate at the
 same head next concluded success.
 
@@ -56,12 +56,13 @@ Arms:
 
 The fixture (default: this file's .json) was recorded through the GitHub REST API's
 actions/workflows/ci.yml/runs?branch=, actions/runs/<id>/jobs?filter=all and
-actions/jobs/<id>/logs (via the GitHub MCP tools, which this seat had in place of gh), for runs
-created 2026-11-07T00:00Z to 2026-11-08T07:00Z; only runs with a re-run attempt or a non-success
+actions/jobs/<id>/logs (via the GitHub MCP tools, which this seat had in place of gh). It covers runs
+created 2026-11-07T00:00Z to 2026-11-08T07:00Z. Only runs with a re-run attempt or a non-success
 conclusion had their jobs read (an attempt-1 success has no deferral red to score).
 Needs the repository's history for the program split (git merge-base --is-ancestor).
 
-EXPECTED RESULT (fixture as committed; census, then loop at origin/main 73365699a's tools/ci):
+EXPECTED RESULT (fixture as committed; census, then loop at origin/main 73365699a's tools/ci).
+
   RESULT deferral_reds=86
   RESULT heads_with_deferral=43
   RESULT non_deferral_reds=276
@@ -125,8 +126,8 @@ def load(path):
 
 
 def attempt_end(run, after):
-    """(end, gate conclusion) of the first attempt of <run> that ended at or after <after>: an
-    attempt ends at the later of its last non-gate job and its gate job; an attempt-1 success whose
+    """(end, gate conclusion) of the first attempt of <run> that ended at or after <after>. An
+    attempt ends at the later of its last non-gate job and its gate job. An attempt-1 success whose
     jobs were not read ends at the run's updated_at."""
     ends = []
     for a, t in (run.get("work_done_at") or {}).items():

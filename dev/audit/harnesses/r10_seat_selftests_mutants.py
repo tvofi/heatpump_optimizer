@@ -11,8 +11,8 @@ M0 runs every seat step in governance.yml's `instrument-self-tests` as CI
 does (its `run:` text, under `bash -e`, with RUNNER_TEMP set, a throwaway
 HOME and no inherited PYTHONUNBUFFERED) and must exit 0 for each. S01..S38,
 and each per-file id (<file>-<n>), plant one production-line mutant in one
-file -- outside that file's self-test function -- and run only the step
-that names the file (or the one STEP_OF names): a killed mutant reddens the step, and the same step on
+file -- outside that file's self-test function. Each runs only the step
+that names the file (or the one STEP_OF names): a killed mutant reddens the step. The same step on
 the unmutated file must pass first (NOT RUN otherwise). S04U is S04 run with
 PYTHONUNBUFFERED=1 in the step's environment, as a Linux container sets it.
 S35-S36 are #2444's unpinned push lines in handoff_push.sh, S38 its
@@ -556,7 +556,7 @@ MUTANTS = [
     ("cloud_relay-37", "cloud_relay.sh", 'why=$(grep REFUSE "$bd/update.out" | tail -n 1); [ -n "$why" ] ||', 'why=; [ -n "$why" ] ||'),
     ("cloud_relay-38", "cloud_relay.sh", 'END { print w }\' "$f.why" 2>/dev/null)', 'END { print w }\' /dev/null)'),
     # R10-FLOW-BODY-ONLY part (c), ids 50-57 (39-49 are #3065's): a contained head's new body is applied body-only, once per body
-    # move, never on the seeding pass; a failed one is keyed on the body sha; #3037's review
+    # move, never on the seeding pass; a failed one is keyed on the body sha. #3037's review
     # survivors M2 (the first REFUSE line read as the last) and M5 (no replay of the update's output).
     ("cloud_relay-50", "cloud_relay.sh", '      grep -qxF "$topic $bs" "$bf" && continue\n', '      false && continue\n'),
     ("cloud_relay-51", "cloud_relay.sh", '[ -z "$seed" ] || { echo "$topic $bs" >> "$bf"; continue; }', ':'),

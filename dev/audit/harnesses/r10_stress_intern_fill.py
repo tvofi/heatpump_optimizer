@@ -31,8 +31,8 @@ that tree's own tests/stress.py; nothing is re-implemented but the fill.
 
 EXPECTED RESULT (cloud seat, merge base 9b1bb58db7 vs this head):
   edge typical_slab/shoulder 1: base traced_mib ~5.7, head ~2.06 (null
-      control: SHORT 50 reads ~2.06 at both ends)
-  probes: the same readings at both ends, 2.05-2.07 typical_slab/shoulder
+      control: SHORT 50 reads ~2.06 at both ends).
+  probes: the same readings at both ends, 2.05-2.07 typical_slab/shoulder.
   replay synthetic-dhw-only.json: slots={0} at both ends
 Null control: edge with a large SHORT; the bare probe of `probes`.
 Perturbation: SHORT 1, which a solve that interns at all crosses.

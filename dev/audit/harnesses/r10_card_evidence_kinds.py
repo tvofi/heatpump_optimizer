@@ -1,13 +1,13 @@
 # R10-USER-TEXT-VERIFY-CARD: classifies every file:line a round-10 user-text
 # record cites, at the record's merge base, as code, comment, docstring or
-# blank, and prints each row with a citation that is not code (the owner's
+# blank. It prints each row with a citation that is not code (the owner's
 # ruling of 2026-11-13: text is verified against behaviour, never a comment).
 #
 #    python3 -I dev/audit/harnesses/r10_card_evidence_kinds.py <record.md> [base]
 #
 # Run from a worktree root. A row is a table line opening with a backticked
 # key, read up to the record's own sweep section (whose table quotes the
-# citations it replaced); a citation is `path:line` or `path:line-line` (a `~` before the line is
+# citations it replaced). A citation is `path:line` or `path:line-line` (a `~` before the line is
 # read as the line). A bare path resolves under the package, its `www/`, or its
 # `translations/`. Comment: a stripped line opening `#` (.py) or `//`, `*`,
 # `/*` (.js, .mjs). Docstring: a line inside a bare string expression, by

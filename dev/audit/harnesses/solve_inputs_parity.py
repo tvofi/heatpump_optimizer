@@ -2,8 +2,8 @@
 hubs, and whether the what-if prices what the live solve planned.
 
 Metrics, one line each, all from one real HeatPumpOptimizerCoordinator on the
-tests/harness.py FakeHass with injected hourly prices and weather, the clock
-frozen, every solve run in-process through a transport that accepts either
+tests/harness.py FakeHass with injected hourly prices and weather. The clock is
+frozen, and every solve run in-process through a transport that accepts either
 hand-off shape (the positional one before #1736, the record after):
 
   hub_fields_moved_in_solve   compared fields of _opt_config, _thermal_params
@@ -53,7 +53,7 @@ and not a product decision: whatif_live_power_maxdiff_setback_off=0.000000,
 _setback_on=5.000000; live/what-if comfort day 16.0/21.0 C; published/solved
 minimum 19.0/16.0 C.
 Null controls: the setback-off parity arm compares two solves on identical
-inputs and must read 0, and the probe's own rows are differences against the
+inputs and must read 0. The probe's own rows are differences against the
 same coordinator's state before the solve, so a tree that writes nothing
 reads 0 in both arms.
 """

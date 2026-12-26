@@ -8,7 +8,7 @@
 
 The census enumerates every row of the ledger whose `killed_by` is
 tests/entities.py (the rule: `load_budgets()["killed_by"]`, entry
-`killed_by == "tests/entities.py"`), and for each says whether a line under
+`killed_by == "tests/entities.py"`). For each, it says whether a line under
 its anchor carries a SECOND ledger row (another anchor pinned to the same
 file and line, either map). Printed as two sets, both by anchor.
 
@@ -23,15 +23,15 @@ every pin with --all. A line `PIN <anchor> SURVIVES|VACUOUS ...` per pin, the
 two sets, and the failing checks of each kill, go to stdout and --out.
 
 The controls: `--equivalent` replaces each site's mutant with its own line
-plus a trailing comment, and `--new TEXT` with TEXT (one anchor) -- rewrites
+plus a trailing comment, and `--new TEXT` with TEXT (one anchor). These are rewrites
 no check can tell apart, which must LIVE; `--no-hide` drives without the fix
 (no row hidden), the tree as the instrument saw it before, where the same
 rewrite reads killed.
 
 `--strike OUT --at SHA` applies a --drive measurement: each VACUOUS pin's
 `killed_by` row becomes a `survivor_triage` row with verdict `gap` and the
-reason, under the same anchor and `old` pin (`mutation_table.write_budgets`),
-so the site keeps a disposition and the unpinned ratchet does not move; a pin
+reason, under the same anchor and `old` pin (`mutation_table.write_budgets`).
+So the site keeps a disposition and the unpinned ratchet does not move; a pin
 whose row changed since the measurement is left alone.
 
 Run `--drive` under `env -u BASH_ENV`, the finder's recipe: an inherited

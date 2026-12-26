@@ -35,10 +35,10 @@ Line kinds:
         then the event, both awaited); wrote_before_read whether the writer
         moved the reading before the read landed (0 for a writer that waits).
 
-Expected at baseline de794b537 (origin/main), macOS seat venv 3.14:
+Expected at baseline de794b537 (origin/main), macOS seat venv 3.14.
           price_shape_lost=1 null=0 and extra_legionella_observer_lost=1 null=0
           (the light setup refresh reaches the price fold; the observer needs
-          no baseline); the six other leads closed_by their gate, with
+          no baseline). The six other leads closed_by their gate, with
           fresh_call_writes=0 and gate_open lost=1 null=0. At R10-PARAMS-OWNER's
           head both writers await the read: price_shape_lost=0 and
           extra_legionella_observer_lost=0, null 0, the rest unchanged.

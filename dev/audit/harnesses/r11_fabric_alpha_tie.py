@@ -4,13 +4,13 @@
 Written by the R11-ARCH-fabric-learner fixer for the survivor_triage verdict on
 `fold_buffer_cooling CMP_BOUND` (`if observed < rate` -> `<=`). The two arms
 differ only at the tie observed == rate, where the new rate is
-``(1 - alpha) * rate + alpha * rate`` for one alpha or the other: `rate` in
+``(1 - alpha) * rate + alpha * rate`` for one alpha or the other. That is `rate` in
 exact arithmetic, so the choice can move only the rounding.
 
 Each case draws a gated interval (seed 0), reads `observed` from one head
-call, then calls the head and the operator's own mutant (the function's
+call. It then calls the head and the operator's own mutant (the function's
 source with that one comparison replaced, asserted to occur once) with `rate`
-set to exactly that value: the tie. The control calls both with `rate` one
+set to exactly that value. That is the tie. The control calls both with `rate` one
 ulp either side of it, where the arms agree by construction, so a mutant
 that moved anything off the tie would show there. It prints:
 

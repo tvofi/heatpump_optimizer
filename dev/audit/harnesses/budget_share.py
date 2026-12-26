@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Carry 3 of R11-CARRY-MERGE-TRAIN (design figure M1): of the pull requests
 merged in a range, how many the train's admission routes serial, how many
-for the budget class alone, and of those how many change only
+for the budget class alone. And of those how many change only
 tests/structure_budgets.json with no cap up -- the entries
 `Train.structure_measured` lets join a batch.
 
 RULE. Per first-parent merge commit M in <from>..<to> whose subject starts
 `Merge pull request #`: the PR's own files are `git diff --name-only
-merge-base(M^1, M^2) M^2`; graders are `merge_fastpath.grader_specs` over the
+merge-base(M^1, M^2) M^2`. Graders are `merge_fastpath.grader_specs` over the
 workflows at M^1; the classes are `merge_fastpath.file_class(f, graders)` with
 nothing measured, as `Train.admit` called it before carry 3. Serial: any
 class. Budget-only: the class set is exactly {budget}. Structure-only: the

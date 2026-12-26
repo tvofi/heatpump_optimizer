@@ -10,9 +10,9 @@ H = ``rooms.house_c`` (half quorum), F = the whole list usable, else no
 evidence, P = the plan stand-in.
 
 Part 2 is the companion applying the tree's own rule to the probe's list
-cases: a live coordinator with no indoor entity, one 0.5 h dark interval whose
-list read the case's opening set at its baseline and its closing set now, the
-rooms 21 C about the probe's offsets, 0.1 K cooler at the close, the house the
+cases. It is a live coordinator with no indoor entity and one 0.5 h dark interval whose
+list read the case's opening set at its baseline and its closing set now. The
+rooms are 21 C about the probe's offsets, 0.1 K cooler at the close. The house is the
 list's ``house_c`` mean at each end (17 C at the stand-in's fallback). Per
 case: house heat-loss folds, the freeze recorded, a curve day recorded, the
 one-step sample's measured temperature, a lead promise scored. The indoor

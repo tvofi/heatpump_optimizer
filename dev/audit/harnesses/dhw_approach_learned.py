@@ -11,9 +11,9 @@ tallied short) and prints the kept samples and the estimate. ``--tick`` instead 
 through ``duty_switch.note_mode_write`` and a ``note_pass`` each minute, the arbiter's own path.
 
 Perturbations, each the null control of a design figure: ``--drop-above M`` removes the passes above
-M minutes; ``--drop M`` the pass nearest M; ``--add-censored M`` one leg censored at M;
+M minutes. ``--drop M`` removes the pass nearest M; ``--add-censored M`` adds one leg censored at M.
 ``--append-censored M --count N`` appends N legs censored at M (``served`` for the minimum served each
-time) and prints the estimate after each; ``--no-latch`` clears the raised flag at each append.
+time) and prints the estimate after each. ``--no-latch`` clears the raised flag at each append.
 
     PYTHONPATH=tests/hastub python3 dev/audit/harnesses/dhw_approach_learned.py learned
 """

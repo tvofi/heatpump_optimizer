@@ -24,13 +24,13 @@ machine, so it runs alone after the pool; no script runs beside itself.
 A zone written ``Zone@YYYY-MM-DDTHH:MM:SS`` also starts the process clock
 at that local wall-clock time under ``faketime`` (libfaketime, on ``PATH`` or
 ``FAKETIME_BIN``), and lets it run: ``Europe/Stockholm@2026-03-29T01:59:30``
-crosses the spring transition thirty seconds into every script, so a check
+crosses the spring transition thirty seconds into every script. So a check
 that reads the host's day or offset meets a transition date, not only an
 offset.
 
 ``--golden-zones`` captures every golden payload (``env_drift.py --all``'s
 set) under each zone and compares it with the gate row's capture, printing
-one ``RESULT null.golden_zones.<zone>`` line per zone: golden.py's own drift
+one ``RESULT null.golden_zones.<zone>`` line per zone. This is because golden.py's own drift
 check compares against a baseline captured in the same zone, so it cannot
 see a payload that moves with the zone. A ``tests/golden.py`` mutant is read
 this way.
@@ -72,7 +72,7 @@ def repo_root(start):
 ROOT = repo_root(__file__)
 ZONES = ("UTC", "America/New_York", "Asia/Tokyo", "Europe/Stockholm")
 # The suite sweep: the gate's own environment, four whole-hour zones, a
-# half-hour one, and Europe/London, a DST zone whose 2026 transitions fall on
+# half-hour one, and Europe/London. The last is a DST zone whose 2026 transitions fall on
 # the EU dates the suite's own instants read (2026-03-29, 2026-10-25), with a
 # winter offset of zero, so a leak shows only across the transition.
 SUITE_ZONES = ("gate", "UTC", "America/New_York", "Asia/Tokyo", "Europe/Stockholm",
@@ -146,7 +146,7 @@ MUTANTS = {
 
 
 #: ``both`` sets the host zone (``TZ``) and Home Assistant's configured zone
-#: (``HASTUB_TZ``) together; ``tz`` sets the host zone alone, leaving the
+#: (``HASTUB_TZ``) together. ``tz`` sets the host zone alone, leaving the
 #: configured zone at the stub's default, which isolates a host-time read
 #: from a check whose expectation is a function of the configured zone.
 AXIS = os.environ.get("HOST_ZONE_AXIS", "both")

@@ -12,26 +12,26 @@ one entered from running heating.
 Three subcommands, run from a worktree root:
 
 ``cut EXPORT --out FIXTURE`` writes the committed fixture from the
-contributor's archive, which is never committed: of the export it keeps the
+contributor's archive, which is never committed. Of the export it keeps the
 format, time zone and window, the four entry options naming ``ROLE_KEYS``'s
 roles, and the rows of ``ENTITIES`` from ``PAD`` before each hot-water charge
-to ``PAD`` after it: every operating-mode row, and of the values the row in
+to ``PAD`` after it. It keeps every operating-mode row, and of the values the row in
 force at each ``GRID`` instant (each row's time and state only).
 The rest of the config entry, every other entity and every other attribute
 are dropped.
 
 ``series FIXTURE`` prints, per charge (a run of the operating-mode sensor in
-``hot_water``): its entry (local time), what it was entered from (``stop``:
-the compressor at 0 Hz as the mode changed; else ``running <mode>``), its
+``hot_water``). It prints its entry (local time), what it was entered from (``stop``:
+the compressor at 0 Hz as the mode changed; else ``running <mode>``). Then its
 minutes, the supply and the tank at the entry, and the approach: the minutes
 from the entry to the first supply reading above the tank reading in force,
 ``never`` where the charge ended first. Null control: the supply at the entry
 is below the tank in every charge, so no approach is 0 by construction.
 
 ``sweep [--base DIR]`` runs every 4-step plan of space {0, 1, 2} and hot
-water {0, 0.2, 0.5, 1, 1.5, 2} kW at floor 0.5 through ``duty_legs._legs``
-under rule first {dhw, space} x before {IDLE, SPACE, DHW} x stopped
-{false, true} x dhw_min {0, 10}, heat_min 0, extra None, and counts per arm
+water {0, 0.2, 0.5, 1, 1.5, 2} kW at floor 0.5 through ``duty_legs._legs``.
+The arms are rule first {dhw, space} x before {IDLE, SPACE, DHW} x stopped
+{false, true} x dhw_min {0, 10}, heat_min 0, extra None. It counts per arm
 ``exit_short``: the split steps whose hot-water leg is the step's last, an
 idle step right of it, served under dhw_min. With ``--base`` it adds the steps
 whose legs differ (``moved``) and those of them that are not such a step

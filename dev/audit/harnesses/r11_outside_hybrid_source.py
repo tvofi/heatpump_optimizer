@@ -3,9 +3,8 @@
     PYTHONPATH=tests/hastub:tests:custom_components \\
         python3 dev/audit/harnesses/r11_outside_hybrid_source.py
 
-Synthetic installs only: the golden fixtures' house (``profiles.house``),
-single-zone and two-zone, valve ``manual`` at 21 C, a 750 l buffer capped at
-70 C, -5 C outdoor, calm, dark, pump at 1.5 kW for 96 quarter-hour steps from
+Synthetic installs only: the golden fixtures' house (``profiles.house``). They are single-zone and two-zone, valve ``manual`` at 21 C, a 750 l buffer capped at
+70 C, -5 C outdoor, calm and dark. The pump is at 1.5 kW for 96 quarter-hour steps from
 a 20 C house and a 30 C tank, unless a row says otherwise.
 
   share   the store's share of the emitter heat against the tank temperature

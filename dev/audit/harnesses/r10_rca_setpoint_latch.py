@@ -8,14 +8,14 @@ install, with Control on and a plan that heats the house on every step. The
 stub device takes every write. A reference install with no persisted state
 gives the demanded target. Then each persisted starting state is driven for
 N one-minute passes (default 10): the space record (none, the idle gate
-``FLOW_GATE_C``, or the heating flow), the record a loop move dropped (none,
-or the gate; only where the tree has ``ArbiterState.dropped``), the entity's
+``FLOW_GATE_C``, or the heating flow). Also the record a loop move dropped (none,
+or the gate; only where the tree has ``ArbiterState.dropped``). Also the entity's
 reading (the gate, 40, or the heating flow), and whether the off restore is
 already armed on the entity (only where the tree has ``pump_arbiter.CONSUMER``).
 Every state must end with the entity reading the demanded target.
 
 Exit codes: 0 every state converges; 1 a state never gets the demanded
-write (the defect); 2 the reference install was never written, so the
+write (the defect). 2 the reference install was never written, so the
 harness can see no write (the skip control); 3 the modules were loaded from
 outside the named checkout (provenance refusal).
 """

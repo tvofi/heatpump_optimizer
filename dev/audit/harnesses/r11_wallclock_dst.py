@@ -17,14 +17,14 @@ Instances, and the clock each is measured against:
 * ``simulate_trajectory``, ``simulate_trajectory_batch``,
   ``simulate_trajectory_with_dhw``: the hour of day each of 96 quarter-hour
   steps from local midnight reads its learned internal-gains profile at (and,
-  for the DHW twin, its draw pattern at), recorded through the model's own
+  for the DHW twin, its draw pattern at). This is recorded through the model's own
   ``internal_gains_at`` / ``dhw_draw_rates``, against the step clock the
   optimizer builds (``optimizer._step_clock``) for the same start.
 
 * ``next_window_census``: ``hours_until_next_window`` from every quarter-hour
   wall ``now`` of the zones' spring-forward, fall-back or plain days (both
   passes of a repeated hour), against a one-window schedule at every
-  quarter-hour start, both against the zone's own clock walked minute by
+  quarter-hour start. Both are checked against the zone's own clock walked minute by
   minute: the window opens at the first minute whose local (date, wall time)
   reaches the start's, today's or tomorrow's. The days are each zone's 2026
   days whose UTC offset changes (``--day spring``: it grows; ``autumn``: it

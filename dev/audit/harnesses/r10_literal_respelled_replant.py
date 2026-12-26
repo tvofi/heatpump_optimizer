@@ -3,7 +3,7 @@
 D7's M7 says a clone-copy drop counts only where the copies are gone from the
 source, because the census folds spellings it knows (C20, C21) and not values.
 This re-plants the two spellings the #2373 round-3 review measured open, on a
-copy of the tree's package: every copy of `_number(1, 24, 1, slider=True)` in
+copy of the tree's package. Every copy of `_number(1, 24, 1, slider=True)` in
 config_flow after the first is respelled with its bound as a constant
 expression (`expr`: `12 * 2`) or a class attribute (`cls`: `_H.L0`, `L0 = 24`).
 Nothing is deduplicated, so a sound census reads each arm flat.

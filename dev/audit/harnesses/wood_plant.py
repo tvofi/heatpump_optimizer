@@ -14,7 +14,7 @@ built with no flag, as the coordinator built it there.
 Synthetic observations, no coordinator: the detector's law reads no layout,
 so a folded layout's row is the 4-way row's observation with the level its
 layout supplies. ``mix`` rows hold a fire by the entity override and print
-the share; ``rise`` rows run three samples 20 minutes apart with no override,
+the share. ``rise`` rows run three samples 20 minutes apart with no override,
 no meter and nothing commanded (the compressor reads off), a tank rising
 3 degC/h, and print whether the third activates. Wood tank 1000 L.
 

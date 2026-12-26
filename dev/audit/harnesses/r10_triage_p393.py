@@ -13,7 +13,7 @@ namespace refs/p393scan/ of the clone it runs in, then walks each verdict ref
 oldest first. An instance is a `merge <head>` verdict after a `blocked <head>`
 verdict at the same head: the orchestrator's enumerator rule. Each verdict's
 bus-nonce is read from VERDICT.md at the review SHA its `bus-confirmed:`
-trailer names, and the nonce's first dispatch time from the seat events log
+trailer names. It also reads the nonce's first dispatch time from the seat events log
 (`reviewer-fire` rows, `nonce=<8 hex>`), a host-local file another seat reads
 only if it holds the log. STALE: the merge verdict's nonce was dispatched
 before the blocked verdict's. LATER: dispatched after. SAME: one nonce posted

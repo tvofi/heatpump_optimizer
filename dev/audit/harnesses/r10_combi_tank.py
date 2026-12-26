@@ -17,9 +17,9 @@ one probe) against the combi store: the workaround counts the water twice.
 ``off_identity``: the store view with the option off, field for field
 against the separate tank's own properties (1 when bitwise equal).
 
-``balance`` / ``ua_zero`` / ``eps_null``: ``store_step`` over a 48-step day;
-the kWh residual of ``C * dT`` against its booked terms, the same with UA 0,
-and the end temperatures at eps 0.6 and 1.0 of a store cooling from 64.5 degC
+``balance`` / ``ua_zero`` / ``eps_null``: ``store_step`` over a 48-step day.
+It gives the kWh residual of ``C * dT`` against its booked terms; the same with UA 0.
+It also gives the end temperatures at eps 0.6 and 1.0 of a store cooling from 64.5 degC
 with the tap kept above 40 degC (a 65 degC setpoint keeps the rating above it).
 
 ``legionella_eps``: the cycle's (due, step, hour) at eps 0.6 and 1.0.
@@ -27,28 +27,28 @@ with the tap kept above 40 degC (a 65 degC setpoint keeps the rating above it).
 ``lp_flux``: kWh the DHW planner buys with no space flux and with a 2 kW
 valve draw over the four hours before a 19-21 window, combi and separate.
 
-``exchange``: a joint solve at a two-tier price day: the rounds the flux
+``exchange``: a joint solve at a two-tier price day. It gives the rounds the flux
 exchange took, the worst shortfall below the hot-water requirement, and the
-same solve with zero exchange rounds (the null), plus the solve's seconds,
+same solve with zero exchange rounds (the null). It adds the solve's seconds,
 the published ``dhw_heating_cost`` and the tap's draw on the same day. The
 rounds are the hot-water builds of any planner but the one handed in: the
 rounds build on a planner of their own, the handed one only commits. The
-same four figures again on the separate tank (``separate_*``), and per row
+same four figures again on the separate tank (``separate_*``). Per row it gives
 the recount's (R11-SEAM-combi-split): the space heat the settled series
 draws from the store, the result's ``combi_dhw_fraction``, the fraction the
-shipped plan's own flux would give, the recounted hot-water kWh, and the
+shipped plan's own flux would give, the recounted hot-water kWh. Last is the
 bitwise ``repr`` of ``dhw_heating_cost``, ``predicted_savings`` and
 ``predicted_cost`` the null controls compare across trees.
 
 ``refused`` (R11-DHW-CANDIDATE-STAGE carry 20, the settle of outside pull
-request 3529, Bankaifan's): on ``r11_honest_dhw_runs.py combi``'s three
+request 3529, Bankaifan's). It runs on ``r11_honest_dhw_runs.py combi``'s three
 solves (a start priced, cannot duty-cycle, and unengaged), each at the
-exchange's rounds and at zero rounds (the null), the kWh the store refuses
+exchange's rounds and at zero rounds (the null). It gives the kWh the store refuses
 at its rating, from the buffer node's ledger (``_step_buffer_refused``, the
 node a combi store is) over a replay of the solver's last
 ``simulate_trajectory_with_dhw`` call on the published pair. Beside it the
 combined steps under the floor by ``r11_honest_dhw_runs.low()`` (floor 1.0
-kW, the running rule ``MIN_RUNNING_DRAW_KW``, slack 1e-9), how many carry hot
+kW, the running rule ``MIN_RUNNING_DRAW_KW``, slack 1e-9). It gives how many carry hot
 water, and each counted step's index, levels and shortfall, so a solver
 tolerance residue at the floor does not read as double heating. Control:
 the same replay with hot water at ``max_electrical_power`` on every step,
@@ -57,15 +57,15 @@ matches the published pair.
 
 ``split_attrs``: the four hot-water readers a user sees (DHW Heating Cost,
 DHW Energy and DHW Cost sensors, the climate's ``dhw_heating_cost``) and one
-space reader, on the issue's store with combi on and off: 1 where the reader
+space reader. On the issue's store with combi on and off: 1 where the reader
 publishes ``dhw_split`` (Carry 10; Home Assistant's default of None stands in
 for a class with no attributes).
 
 ``equiv``: the two comparison mutants the mutation ledger triages as
 equivalent, each the operator's own text compiled over the head's function
 (``dhw_store_of``'s ``eps >=`` to ``>``, ``store_step``'s ``d_temp >`` to
-``>=`` and ``new_temp <`` to ``<=``), against the head over a grid holding
-each comparison's tie; the
+``>=`` and ``new_temp <`` to ``<=``). Each is run against the head over a grid holding
+each comparison's tie. It gives the
 cases that differ, the ties the grid reaches, and a tie-only control that
 moves only the tied result (it must differ on every tie, or the grid does not
 reach one).
@@ -277,7 +277,7 @@ def arm_exchange():
         print(f"RESULT {label}_tap_draw_kwh_th={float(np.sum(draws)) * 0.25:.3f}")
         print(f"RESULT {label}_solve_s={secs:.2f}")
         # The recount (R11-SEAM-combi-split): the space heat the settled
-        # series draws from the store, the fraction the result carries, the
+        # series draws from the store, the fraction the result carries. Also the
         # fraction the shipped plan's own flux would give, and the bitwise
         # figures the null controls compare (repr, so a last-bit move shows).
         settled = seen.get("settled")
@@ -297,7 +297,7 @@ def arm_exchange():
 def _refused_kwh(model, kw: dict, dhw=None) -> float:
     """kWh the combi store refuses at its rating over one replayed
     ``simulate_trajectory_with_dhw`` call: the buffer node's ledger
-    (``_step_buffer_refused``, kW) times dt, summed over the steps (the
+    (``_step_buffer_refused``, kW) times dt, summed over the steps. (The
     combi store is the buffer node, so ``store_step``'s refused term is not
     the one it books). ``kw`` is the call's bound arguments; ``dhw``
     replaces its hot-water schedule."""

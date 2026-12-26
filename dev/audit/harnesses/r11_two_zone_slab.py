@@ -7,7 +7,7 @@ The finder's harness (``r10_sav_held_install.py``) reads the recorded replay's
 install, the one committed bundle with a two-zone valve-fed slab. This one
 reads the golden fixtures' two-zone house (``profiles.house(two_zone=True)``,
 valve ``manual`` at 21 C, 750 l buffer capped at 70 C: ``valve_storage``'s
-configuration with its target set), at +5, -5 and -15 C outdoor, wind 3 m/s,
+configuration with its target set). It does so at +5, -5 and -15 C outdoor, wind 3 m/s,
 no rain or sun.
 
   fed     the slab behind the valve (``single_tank_valve``): ``held`` is

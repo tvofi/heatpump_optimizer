@@ -8,8 +8,8 @@ Synthetic throughout; no private data, no heat meter. The tree's own COP law
 built from it measures a part-load effect of exactly zero by construction.
 The plant here is therefore independent of that law: one vapour-compression
 cycle at a fixed fraction of Carnot, whose condensing temperature sits above
-the supply water by ``Q / UA_COND`` and whose evaporating temperature sits
-below the air by ``Q_evap / UA_EVAP``, plus a constant auxiliary draw (fan,
+the supply water by ``Q / UA_COND``. Its evaporating temperature sits
+below the air by ``Q_evap / UA_EVAP``. It also has a constant auxiliary draw (fan,
 controls). The cycle fraction is calibrated so the plant equals the model's
 COP at the band's midpoint; only ratios are printed. Four parts:
 
@@ -23,7 +23,7 @@ COP at the band's midpoint; only ratios are printed. Four parts:
    rise costs through the tree's own ``flow_lift_factor``. ``null``: equal
    powers rise 0 K.
 3. ``solves`` (skipped with ``--no-solves``): R10-SETPOINT-BOOST's 16
-   synthetic installs at its spread and flat price days, solved by the tree
+   synthetic installs at its spread and flat price days. They are solved by the tree
    with no term (``d=0``; its plan sha1 is the byte-identity null across
    trees) and, where the tree has the term, at the central plant's own derate.
    Each published space plan is re-priced on the central plant: the share of

@@ -5,8 +5,8 @@
 
 Every cell is a synthetic 750 L buffered install behind a manual mixing valve
 whose levels ship rounded (``clamp_planned_levels``), p_min 1.5 kW, p_max
-5.5 kW: two-zone off/on x hot water off/on x heat-loss scale 0.6/1.0 x outdoor
-mean -4/+2 degC x starting tank 25/34 degC = 32 cells, one sinusoidal price
+5.5 kW. The cells are two-zone off/on x hot water off/on x heat-loss scale 0.6/1.0 x outdoor
+mean -4/+2 degC x starting tank 25/34 degC = 32 cells. There is one sinusoidal price
 day (1.3 +/- 0.9) and its flat mean. Each cell is solved twice per price
 vector on the tree it runs in: as shipped, and with the relaxed descent
 removed (the control arm: ``optimizer._multi_start_minimize`` returning its

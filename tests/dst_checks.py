@@ -207,7 +207,7 @@ for window in (15, 30, 60):
         # Walk the day by REAL elapsed time (UTC instants converted back to
         # local), not by wall-clock timedelta: only the real walk visits the
         # autumn fold's second 02:xx pass with fold=1 — the form
-        # ``dt_util.now()`` actually returns there, and the one place a
+        # ``dt_util.now()`` actually returns there. It is also the one place a
         # fold-dropping snap silently merges two metered hours into one
         # window key. The first version of this check walked wall time and
         # stripped ``fold`` before comparing, which is precisely the
@@ -677,7 +677,7 @@ R.section("age seams across the DST transitions (#1299)")
 # Every seam below subtracts two datetimes that carry Home Assistant's
 # single process-wide ZoneInfo instance, and CPython resolves subtraction
 # of two aware datetimes that SHARE one tzinfo object as naive wall-clock
-# subtraction -- so an age spanning a transition is off by the offset
+# subtraction. So an age spanning a transition is off by the offset
 # delta (1 h here). A true 2 h fold-night outage therefore reads 60 min
 # old, under the 90-minute stale floor, and a dead plan keeps actuating;
 # the spring gap over-reads by the same hour; a backward clock step
@@ -845,7 +845,7 @@ R.check(
 # The plan-step walk in ``_async_drive_pumps`` derives the pump's step
 # index from ``now - timestamps[0]`` -- the same shared-ZoneInfo shape.
 # The schedule is ON exactly for the steps the fold's 1 h wall error
-# lands on (steps 4-7 of the quarter grid): the naive walk stops there
+# lands on (steps 4-7 of the quarter grid). The naive walk stops there
 # while the true 2 h walk has left them, so at the bug the pump is
 # commanded ON by an hour-old step. Warm zones and a mild outdoor keep
 # every comfort rail out of the decision, so the command follows the plan.
@@ -999,8 +999,8 @@ R.section("the forecast grid after the transition (round-9 D14-s4-01)")
 # The #243 grid checks above solve at 00:07, before either transition, so
 # ``step_offset`` is 0 and the seam that measures it is never exercised.
 # After the transition, ``now - midnight`` read as wall clock is an hour off
-# the true elapsed time (spring 12:07 is 11 h 07 min after a CET midnight),
-# so the grid walked from midnight in UTC starts four quarters off ``now``.
+# the true elapsed time (spring 12:07 is 11 h 07 min after a CET midnight).
+# So the grid walked from midnight in UTC starts four quarters off ``now``.
 _post = {}
 for _label, _day in _DST_DAYS:
     _now = _day.replace(hour=12, minute=7)
@@ -1112,7 +1112,7 @@ R.check(
 R.section("the UTC helpers themselves across both transitions (round-9 P7)")
 
 # The tracer below judges arithmetic on zoned stamps. Once a helper has
-# relabelled a stamp as UTC there is no zoned operation left to judge, so an
+# relabelled a stamp as UTC there is no zoned operation left to judge. So an
 # error inside ``utc_elapsed_seconds`` or ``utc_shift`` is invisible to it
 # (fix review of #1722: ``replace(tzinfo=UTC)`` for ``astimezone(UTC)`` put
 # the P7 bug back with every check green). These pin the helpers directly.
@@ -1345,9 +1345,9 @@ def _traced_replay(
     """The three days through the traced clock: (cycles, failed, seams) each.
 
     ``options`` is laid over the fixture's entry options (a configured seam is
-    reached only when its option is on); ``before_cycle(coordinator, day, n)``
+    reached only when its option is on). ``before_cycle(coordinator, day, n)``
     is awaited ahead of cycle ``n`` (a manual plan applied by the real
-    service); ``solve_fails`` names the cycles whose solve raises, so the plan
+    service). ``solve_fails`` names the cycles whose solve raises, so the plan
     keeps its earlier stamps and the next cycles read them across the
     transition. A seam is keyed by (file, function), as the tracer reports it.
     """
@@ -1515,7 +1515,7 @@ R.check(
 # ---------------------------------------------------------------------------
 # The two arms the first tracer lacked (#1756). The run above replays one
 # configuration with every solve succeeding, so it is blind in two ways its
-# own barrier text did not name (RCA-BULK-1 section 1): a seam reached only
+# own barrier text did not name (RCA-BULK-1 section 1). These are a seam reached only
 # through an option, and a seam that executes but whose operands never
 # straddle the transition. Each arm answers one.
 # ---------------------------------------------------------------------------
@@ -1584,7 +1584,7 @@ R.check(
 
 # ``channel_pins`` judges a step by overlap with ``[ref, ref + step)``. The
 # step 02:45 CEST on the autumn day ends at 02:00 CET, a true quarter hour
-# later; wall-added it ends at 03:00 CET, an hour and a quarter later, and a
+# later. Wall-added, it ends at 03:00 CET, an hour and a quarter later, and a
 # slot starting at 02:30 CET (30 true minutes after the step ended) then
 # overlaps it and pins it on.
 _pin_step = datetime(2026, 10, 25, 2, 45, tzinfo=STHLM)  # fold 0: 00:45Z
@@ -1735,7 +1735,7 @@ R.check(
 
 # The arbiter's two other seams: the echo grace in ``hold`` and the retry gate
 # in ``_write``. A write at 02:59 CEST read back at 02:00 CET is a true 60 s,
-# past the 20 s grace, though the wall difference is -3540 s; a retry stamped
+# past the 20 s grace, though the wall difference is -3540 s. A retry stamped
 # 5 true minutes after a 02:58 CEST failure is labelled 02:03 CET, which the
 # wall clock has already passed.
 _arb_hass = FakeHass()
@@ -2270,7 +2270,7 @@ R.check(
     f"{_away_state.hours_until_return}",
 )
 # sysid's sample series and the typed wood slots: the same instants, labelled in the shared
-# zone across the fold (01:00Z falls between 02:45 CEST and 02:00 CET), must give the
+# zone across the fold (01:00Z falls between 02:45 CEST and 02:00 CET). They must give the
 # result the UTC-labelled stamps give, since those subtract as true time.
 _SID_START = datetime(2026, 10, 24, 22, 30, tzinfo=timezone.utc)
 

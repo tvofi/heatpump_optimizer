@@ -170,7 +170,7 @@ def _fm_plant(coord, flow="15.0", unit="L/min", age_min=1):
     )
     # The outranked arm configures the pump's power meter, and its learner has
     # to reach the replay for that arm's refusal to mean something other than
-    # "the learner never ran": the fixture builds no cycle, so the meter's
+    # "the learner never ran". The fixture builds no cycle, so the meter's
     # value is planted the way `_update_current_state` would have left it.
     coord.hass.states.set(
         "sensor.hp_power",

@@ -138,7 +138,7 @@ def zero_kind(opt, params, asked, given):
 
     ``"idle"`` when, on every distinct day of ``reference_day``'s week, the
     thermostat holding either schedule draws nothing, on its counted second
-    pass, at any step whose setpoint the ask moves: the room coasts above both
+    pass, at any step whose setpoint the ask moves. The room coasts above both
     setpoints there, so the ask saves or costs nothing and 0 is the right
     figure. Otherwise the ask moves a step the thermostat heats on, held at
     the pump's maximum both ways or not, and a 0 says nothing of it: a miss.

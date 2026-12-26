@@ -3,9 +3,9 @@
 
 WHY IT EXISTS. A live install's plan scores (2026-10-14) read the house at 0 on an
 averagely insulated house. The grade is the time constant
-``room_thermal_mass / loss`` mapped from 20-100 h to 0-100; R10-RATIO-SITES
+``room_thermal_mass / loss`` mapped from 20-100 h to 0-100. R10-RATIO-SITES
 measured that its ``loss`` read the configured zone total times the learned
-scale, while the model -- and the Health tab, ``ModelStatusSensor``'s
+scale. The model -- and the Health tab, ``ModelStatusSensor``'s
 ``heat_loss_w_per_k`` -- uses ``_effective_house_heat_loss``, which carries
 the learned lower-floor split. This harness drives the tree's own
 ``_scores_view`` and compares the grade it publishes with the grade the
@@ -42,12 +42,13 @@ Metric (one line): |envelope - grade(Health's heat loss)| over the split grid.
 Command (repository root):
     PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r10_scores_envelope.py
 Expected: at the merge base the gap is non-zero wherever the split left 1
-    (86425b9ad: split_max_abs_gap=10.5, at split 0.5 and scale 1.0); at the
+    (86425b9ad: split_max_abs_gap=10.5, at split 0.5 and scale 1.0). At the
     head it is 0 everywhere; under --ratio-override 1.0, 0 at both:
     EXPECTED RESULT split_cells=10
     EXPECTED RESULT split_max_abs_gap=0.0
+
 The head's ``tree_grade`` is R10-HOUSE-GRADE's ``presets.house_grade`` (#2816),
-    applied to the Health tab's published loss; the merge base has only the
+    applied to the Health tab's published loss. The merge base has only the
     preset band, so the same arm reads a different rule at each end by design
     and the numbers above are the band's.
 Baseline SHA: 86425b9ad. Machine: Linux x86_64, CI venv 3.14; the grid is

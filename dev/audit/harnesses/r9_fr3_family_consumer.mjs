@@ -48,7 +48,7 @@ if (!src.includes(entry)) {
 }
 // The stripped copy is written inside a directory mkdtemp creates with a
 // random suffix, never directly into the shared temp dir under a predictable
-// name (CodeQL js/insecure-temporary-file on the first cut): the path no
+// name (CodeQL js/insecure-temporary-file on the first cut). The path no
 // other process can guess is what makes the write safe, and the whole
 // directory is removed in the finally below.
 const workdir = fs.mkdtempSync(path.join(os.tmpdir(), 'r9fr3-consumer-'))
@@ -57,10 +57,10 @@ fs.writeFileSync(tmp, src.replace(entry, '// entry stripped for the offline cons
 
 // The exact shapes the family fold prints: additive CENSUS rows of kind
 // `verdict family` and `friction family` (the environment siblings live in the
-// friction-id histogram, not the verdict histogram), the summary count
+// friction-id histogram, not the verdict histogram). Also the summary count
 // including them, and one would-open line per kind keyed `<name> (family)`.
 // The verdict counts are the measured since-v6.7.14 window's (4 distinct PRs /
-// 5 entries); the id counts are the since-v6.7.13 window's shape (environment
+// 5 entries). The id counts are the since-v6.7.13 window's shape (environment
 // 4, seat-environment 1) shrunk to a minimal 3-PR composition, so the text is
 // a record, not a guess.
 const text = [

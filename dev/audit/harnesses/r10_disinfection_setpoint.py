@@ -6,7 +6,7 @@ committed. Drives the production ``pump_arbiter.desired`` and
 ``setpoint_check._dhw`` with the production ``ThermalParameters`` over every
 row of ``desired`` (baseline, idle, space, dhw, both) and every way a step
 books a cycle (none, the step's ``dhw_reason`` legionella, the disinfection
-switch held, both), on a hot-water set-point number of range 30-65 degC,
+switch held, both). It uses a hot-water set-point number of range 30-65 degC,
 step 1, no mode entity (so the space row is the hot-water gate). Run it from
 a worktree root, at the base and at the head, and diff the two outputs:
 
@@ -15,7 +15,7 @@ a worktree root, at the base and at the head, and diff the two outputs:
 
 One line per install, booking and row: ``write=<degC>`` the hot-water write,
 then ``repair_own=`` / ``repair_none=`` the repair's Fix value (``-`` when it
-stands down) with the pump reading the arbiter's own write, and with the same
+stands down) with the pump reading the arbiter's own write. It also gives it with the same
 reading on an install whose arbiter has written nothing. Installs:
   * ``stock`` -- everyday 55, disinfection 60, cycle enabled: the defect.
   * ``offstep`` -- disinfection 60.3: the rounding of the cycle's target.
@@ -26,16 +26,16 @@ Every ``null_*`` line is byte-identical at the base and the head; a
 ``stock`` line differing is the fix.
 
 ``--grid`` instead prints the census of the write's rounding paths, one
-``grid`` line per arm, entity step (0.1, 0.5, 1, 2, 5; range 30-80 degC),
+``grid`` line per arm. The grid covers entity step (0.1, 0.5, 1, 2, 5; range 30-80 degC),
 everyday set-point and disinfection temperature (below, at and above each
 other, on and off each step, past the 70 degC cap). Arms: ``held`` (cycle
 enabled, switch held: the cycle write), ``idle`` (cycle enabled, not running)
 and ``disabled`` (cycle disabled, switch held): the everyday write.
 ``write=`` the dhw row's write; ``hard_max=`` the same parameters'
-``dhw_hard_max_temp``, ``over=1`` where the write exceeds it; ``limit=`` the
-charge limit ``dhw_max_temp``, ``over_limit=1`` where the write exceeds it;
+``dhw_hard_max_temp``, ``over=1`` where the write exceeds it. ``limit=`` the
+charge limit ``dhw_max_temp``, ``over_limit=1`` where the write exceeds it.
 ``below_floor=1`` where the write is under ``dhw_min_temp`` plus
-``DHW_MIN_TEMP_SETPOINT_MARGIN`` (no step between the two bounds); ``fix=``
+``DHW_MIN_TEMP_SETPOINT_MARGIN`` (no step between the two bounds). ``fix=``
 the repair's Fix value with no arbiter write and the pump reading 30
 (``-`` when it stands down), ``fix_over=1`` where it exceeds ``hard_max``.
 """

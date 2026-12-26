@@ -20,12 +20,12 @@ the reset rather than take the shared core budget under FLOOR. FROM and TO are U
 reads only the local clone at REF; `tokens` reads this host's session
 transcripts and so cannot be re-run by another seat. `ci-fails` is REST-only (search/issues for the merged
 pull requests by merged_at, then pulls/<n> for each head ref), so a cloud seat
-re-derives it; "merged" there is merged_at inside the window, not a first-parent
+re-derives it. "Merged" there is merged_at inside the window, not a first-parent
 merge by commit date, and it counts head refs, so a branch merged twice counts twice.
 A share is runner seconds
 (job end less start, skipped jobs excluded) over the cost window's total.
 "PRs" counts pull requests whose branch had the lane red, then a later green
-CI run or a merge, with a red within 12 h of the same lane red on main left
+CI run or a merge. A red within 12 h of the same lane red on main left
 out: an UPPER bound on right-first-time, since no failure log is read.
 """
 from __future__ import annotations

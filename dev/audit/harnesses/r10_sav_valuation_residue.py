@@ -16,7 +16,7 @@ production figure against the tree's own part-load inverse
    ``h = E / (cop * dt)`` and ``P`` the inverse. The largest gap over the
    solve's LPs, currency per day.
 2. ``terminal``: ``_terminal_cost`` on the published end state, against
-   ``refill_price * P(T_lin / refill_price, hours=H)``: ``T_lin`` the same
+   ``refill_price * P(T_lin / refill_price, hours=H)``. Here ``T_lin`` is the same
    call with the derate zeroed (the linear figure), ``H`` the refill hours
    (a quarter of the 24 h horizon, the hours the 25th-percentile refill
    price is drawn from), sign-symmetric.

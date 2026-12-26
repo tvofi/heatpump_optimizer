@@ -1,10 +1,10 @@
 """The keep table for the sysid adoption gate's priced terms (#3767; R11-SEAM-learners).
 
 Design/R11-SEAM-learners section 3.3 (revision 3) prices each candidate term of
-the #1410 adoption interval against liveness: the 8 noise-free nights of
+the #1410 adoption interval against liveness. The test is the 8 noise-free nights of
 ``tests/features.py``'s R9-P5 liveness check (``_r9p5_derived_night``: the
 derived single-zone presets of four structures, pre-1960 and 1960-80, plant
-equal to its declaration), of which that check requires at least 6 to adopt.
+equal to its declaration). Of those, that check requires at least 6 to adopt.
 This patches only symbols the tree has, one arm at a time:
 
 - ``base``: the tree as shipped;

@@ -6,8 +6,8 @@ from the price feed's declared currency, on a SEK instance (hass.config.currency
 = "SEK") priced by a EUR/kWh entity feed. Surfaces enumerated, not named:
 (a) every live entity (platform async_setup_entry on a coord_all_features
 coordinator switched to the entity price source) whose native unit or
-`currency` attribute names a money code; (b) every config_flow._OPTION_FIELDS
-widget built by hass (_ByHass) whose unit names a money code; (c) the grid-fee
+`currency` attribute names a money code. (b) Every config_flow._OPTION_FIELDS
+widget built by hass (_ByHass) whose unit names a money code. (c) The grid-fee
 page placeholders (config_flow._fee_placeholders) and the fee bound the page
 validates with (grid_fee.fee_bound via config_flow's resolve_currency).
 Key = the unit string the surface delivers, never the config key.

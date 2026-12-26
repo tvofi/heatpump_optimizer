@@ -5,7 +5,7 @@ WHY IT EXISTS. The carry's owed control: a synthetic install with the cycle
 phase at 0 and at 14 min must book identical duty verdicts. This drives the
 REAL coordinator's ``_apply_action`` once per 30-minute cycle at each phase,
 fires every one-minute interval timer ``pump_arbiter`` arms, applies each
-switch write to the switch's state and lets the meter follow the switch; the
+switch write to the switch's state and lets the meter follow the switch. The
 cycle's own power sample is taken at the cycle, as ``_update_current_state``
 takes it. It uses no symbol the fix added, so it runs at the merge base (the
 null) and at the head alike. ``tests/features.py`` (section "supply switch at

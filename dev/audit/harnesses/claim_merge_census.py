@@ -3,7 +3,7 @@
 
 Runs ``merge_claim_file`` from ``tests/env_drift.py`` AT A GIVEN REF over each
 merge's three texts of ``tests/golden/claimed_drift.txt`` (merge base of the
-two sides, the branch, main) and prints one row per merge: scenarios each side
+two sides, the branch, main). It prints one row per merge: scenarios each side
 changed against the base, their overlap, and the driver's verdict. For the
 three merges main resolved by hand it also compares the driver's claim map
 with the one the merge commit recorded.

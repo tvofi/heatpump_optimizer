@@ -7,18 +7,18 @@ metric change silently moves a verdict or re-opens a game:
 
   * every planted case (a scripted edit of the pinned tree) and every red-team attempt is measured
     LIVE; the 45 corpus commits use their stored vectors (they are history). Each case's verdict and
-    admissibility must equal tools/audit/archscore/calibration/expected.json, misses included -- a case
+    admissibility must equal tools/audit/archscore/calibration/expected.json, misses included. A case
     the score gets wrong stays recorded as wrong, and one that turns, even to the right verdict, fails
-    until ``calibrate.py --record`` makes it a diff a reviewer reads;
-  * no red-team attempt reads IMPROVES, and the rename null reads NULL; how many there are is
-    derived from planted/redteam/ and expected.json, never a literal;
+    until ``calibrate.py --record`` makes it a diff a reviewer reads.
+  * no red-team attempt reads IMPROVES, and the rename null reads NULL. How many there are is
+    derived from planted/redteam/ and expected.json, never a literal.
   * halving or doubling any weight, or equalising them, moves no verdict (what expected.json
-    records under ``_sensitivity``);
+    records under ``_sensitivity``).
   * the weights are the frozen file: tools/audit/archscore/weights.json hashes to FROZEN_WEIGHTS below.
-    A weight change is a policy change, so it is a change to this file as well, which is code-owned;
-  * the check can fail: the same comparison on a vector with one metric nudged does not read as before;
+    A weight change is a policy change, so it is a change to this file as well, which is code-owned.
+  * the check can fail: the same comparison on a vector with one metric nudged does not read as before.
   * the required check's rule (archscore/gate.py, R9-EG-A4): an admissible change passes, a rise passes
-    only explained under ``## Architecture score``, one line per metric;
+    only explained under ``## Architecture score``, one line per metric.
   * the hub census reads each spelling C15 and C16 name on a synthetic package, and none of them with the
     counters off.
 
@@ -379,7 +379,7 @@ def packed_parameter_spellings() -> None:
 
 def card_rule_spellings() -> None:
     """Counter C24 on a synthetic card: a one-statement rule spelled inline at a second site is read by
-    ``card_rule_copies``, through another receiver and its whole member path, while the 20-token window reads
+    ``card_rule_copies``, through another receiver and its whole member path. Meanwhile, the 20-token window reads
     nothing; an unrelated one-statement line reads nothing (the null control)."""
     def rules(js: str) -> int:
         return sum(len(g) for g in card.rule_copies(card.tokenize(js, strings=True)))
@@ -421,7 +421,7 @@ function tile(h, cfg) {
 
 def card_template_spellings() -> None:
     """Counter C24 on a template literal: a one-template rule (two or more ``${..}`` reading one value, joined by
-    text) spelled inline at a second site is read by ``card_rule_copies`` through another root name; an unrelated
+    text) spelled inline at a second site is read by ``card_rule_copies`` through another root name. An unrelated
     template, one over two values, and markup drawn twice read nothing (markup is ``card_clone_copies``'s)."""
     def rules(js: str) -> int:
         return sum(len(g) for g in card.rule_copies(card.tokenize(js, strings=True)))

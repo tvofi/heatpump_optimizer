@@ -15,12 +15,12 @@ row's drawn mean on its lift, written set-point less inlet mean:
 kW/K, offset 0.4 kW, inlets 30 to 40 °C, five held set-points each):
 
 * ``open_loop``: the rows of held set-points recover the planted gain and
-  offset;
+  offset.
 * ``shuffled`` (null): the same rows with their set-points permuted fall to a
-  flat fit -- the recovery is the rows' pairing, not the fit;
+  flat fit. The recovery is the rows' pairing, not the fit.
 * ``closed_loop`` (null): rows whose set-point a loop moved while the draw sat
   on the plan's level give a slope far from the planted one -- why the origin
-  column must separate them;
+  column must separate them.
 * ``store``: the stored bytes of the rows at ``MAP_ROWS`` (compact JSON, as
   Home Assistant's store writes), and those bytes times the 48 saves a day
   of the default cycle (the accuracy store saves every cycle).

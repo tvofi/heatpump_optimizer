@@ -2,7 +2,7 @@
 """R10-ADVISOR-RESIDUE (#2257): the three seams R10-ADVISOR (#2572) left open, sized.
 
 WHY IT EXISTS. #2572 recorded three monthly figures it did not fix, each with
-a cause it named but never moved: (a) the what-if's ``monthly_cost_delta``,
+a cause it named but never moved. They are (a) the what-if's ``monthly_cost_delta``,
 (b) the Advisor inbox's sensor-gap and hot-water rows, (c) the held figure's
 asymmetry between a degree cooler and a degree warmer. The brief sizes each
 under its own perturbation before any change, beside the null of
@@ -206,7 +206,7 @@ def arm_steadysign() -> bool:
 
     ``whatif`` reads three instants. Priced as two plans from held starts, a
     degree turned sign at an instant ``whatif`` does not read (1 of these 48
-    rows, and 6 of 24 on the coordinator fixture): two plans that ride the
+    rows, and 6 of 24 on the coordinator fixture). Two plans that ride the
     comfort floor differ mainly by the stored heat each starts with. The
     figure is now the schedule estimate (``_steady``). Null control: the held
     figure's sign, which never turns.

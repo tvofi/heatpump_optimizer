@@ -16,14 +16,14 @@
 #
 # Arm `late` is the perturbation: an exported `printf` function, which bash
 # prefers over the builtin in every child, sleeps LATE_S seconds before it
-# writes an argument beginning `{` (a hook payload) into a pipe -- the writer
+# writes an argument beginning `{` (a hook payload) into a pipe. That is the writer
 # descheduled past the reader's exit, which the runner did by chance. Every
 # other printf is the builtin, unchanged. It runs each of the four hooks'
 # `--self-test` and prints each one's FAIL lines and tally.
 # Arm `plain` is its null control: the same run, no shim.
 # Arm `natural` uses no model: it runs the Stop hook's wired command, read from
 # <tree>'s settings.json, RUNS times from a directory holding no hook, fed by a
-# pipe, and counts the statuses -- the unperturbed race rate on this box --
+# pipe. It counts the statuses -- the unperturbed race rate on this box --
 # then the same RUNS fed by a here-string, its null control (no writer process).
 #
 # Prints `RESULT failed_cases=N` (late, plain) or `RESULT rc141_runs=N` with

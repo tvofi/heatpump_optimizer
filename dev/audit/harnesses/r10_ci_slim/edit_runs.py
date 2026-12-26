@@ -13,20 +13,20 @@ THE RULE. A job costs completed_at - started_at (job-minutes; queueing is not
 counted, as the card counted). An edit run is a run whose title parses to kind
 `edit` (prelude.parse_title). For each, the replay rebuilds the Actions state
 its prelude read, at the prelude job's started_at: every run at the same head
-created by then, `completed` if its last job had ended, its jobs listed when
+created by then, `completed` if its last job had ended. Its jobs are listed when
 they had started, `completed` when they had ended. It hands that state to the
 PRODUCTION predicate, prelude.defer_to, imported from --prelude (default: this
 tree's tools/ci/prelude.py; give the merge base's copy for the control, which
 has no defer_to and so defers nothing). A run it defers costs, after: its
 jobs less `pr-contract` (skipped), with its prelude priced at the median
-prelude of the sample's CODE runs (a prelude that never waits); every other
+prelude of the sample's CODE runs (a prelude that never waits). Every other
 job, the gate included, at its recorded duration (conservative: the
 deferring gate publishes at once). A run it does not defer costs what it cost.
 
 NULL CONTROLS, printed beside the result: (1) the same predicate over the
-sample's code runs, as if each were an edit run: a code run is never deferred
+sample's code runs, as if each were an edit run. A code run is never deferred
 by another (0 expected only where no two code runs share a head; the count is
-printed, not asserted); (2) the merge base's prelude defers nothing, so its
+printed, not asserted). (2) the merge base's prelude defers nothing, so its
 after equals its before.
 """
 from __future__ import annotations

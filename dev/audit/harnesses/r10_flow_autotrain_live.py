@@ -3,8 +3,8 @@
 
     python3 dev/audit/harnesses/r10_flow_autotrain_live.py <prs.json> <comments.json>
 
-git runs for real -- `ls-remote` of verdict/*, the fetches and `app_approve.sh
---carry` -- and the two gh reads are answered from files the seat saved from
+git runs for real. `ls-remote` of verdict/*, the fetches and `app_approve.sh
+--carry`. The two gh reads are answered from files the seat saved from
 another reader (the GitHub MCP tools): <prs.json> is `gh pr list --json
 number,headRefOid,headRefName`'s shape, <comments.json> maps a pull request
 number to its issue comments ({id, created_at, user {login, id}, body}). Any

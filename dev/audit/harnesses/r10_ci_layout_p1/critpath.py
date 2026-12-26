@@ -3,7 +3,7 @@
     python3 -I dev/audit/harnesses/r10_ci_layout_p1/critpath.py RAW CASES [--case SCOPED|FULL] [--n 20]
 
 The method is DESIGN-P1/P2's `measure/p2/critpath.py` at archive/probe/design-ci-rev4,
-unchanged in its model: holding every job's duration fixed, `closures` starts the
+unchanged in its model. Holding every job's duration fixed, `closures` starts the
 queue it actually waited after `closure-scope` instead of after `coverage` (W1 deletes
 the coverage->closures edge), `composed-proof` (deleted with it) adds no tail, and the
 run ends at the latest remaining job. RAW holds `tests_runs_pull_request*.json` (the

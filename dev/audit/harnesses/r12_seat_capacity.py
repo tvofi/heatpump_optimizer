@@ -3,9 +3,9 @@
 
 Metric: per re-cut step of D2, D3, D7 and D11, the rows of the step's universe each seat (D3: each box)
 holds under dev/audit/config/scopes.json and audit-find.js BOXES, over what one examined in round 11.
-Rows: D3.M2 the unpinned and `gap` sites of tests/mutation_table.py's inventory; D11.M4 the rows of round
+Rows: D3.M2 the unpinned and `gap` sites of tests/mutation_table.py's inventory. D11.M4 the rows of round
 11's inventory.py, a row naming a file going to the seat holding it, the rest to the seat of the file that
-defines them; D2 and D7 every row of every step the seat owns.
+defines them. D2 and D7 every row of every step the seat owns.
 Command: PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r12_seat_capacity.py [--scopes FILE] [--driver FILE]
 Baseline: d61fb33c08b266c1ac2491076769d8ee5d32e895; machine: any (counts only). Expected: `RESULT over=0`, exact.
 Perturbation: --scopes and --driver from that baseline print over=6 and exit 1.

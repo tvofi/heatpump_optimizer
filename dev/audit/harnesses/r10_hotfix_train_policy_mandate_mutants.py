@@ -8,8 +8,8 @@ policy read, against queue_pre_flight.py's own self-test.
 
 Run from the branch's worktree, on a committed tree. queue_pre_flight.py imports
 merge_train.py as a module, so a `_mutant_*.py` copy beside it would never be
-imported: each mutant rewrites its one span IN PLACE (the span must occur
-exactly once, else STALE, never skipped), runs the self-test, and is restored
+imported. Each mutant rewrites its one span IN PLACE (the span must occur
+exactly once, else STALE, never skipped). It runs the self-test and is restored
 from HEAD -- under `mutant_guard`, which also restores on SIGTERM/SIGINT and
 refuses to start on a dirty file. P0 is the unmutated tree and must pass;
 every other mutant must fail at least one check, else it SURVIVED (rc 1).

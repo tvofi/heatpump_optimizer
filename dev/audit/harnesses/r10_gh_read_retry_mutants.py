@@ -49,7 +49,7 @@ day it lands, with no edit here. M0 is the unmutated head and must pass.
 
 THE PYTHON HALF. The region is `gh_read.py` from `READ_TRIES =` to the line
 before `def _alternatives(` (the self-test's own derivation helpers, which only
-its source-text checks read), and each rule is applied to every token or node
+its source-text checks read). Each rule is applied to every token or node
 of it that is not a comment, a docstring or an f-string:
 
   num   every int literal -> n-1 (when > 0), n+1, 999; every float -> +1
@@ -72,15 +72,15 @@ A type annotation is not behaviour and is not mutated, nor is a token
 whose replacement leaves the line unchanged.
 
 THE SEAMS (`--seams`). The class is "one unretried GitHub read kills an
-instrument", and its seams are enumerated by rule, not listed: in the Python
+instrument". Its seams are enumerated by rule, not listed: in the Python
 instruments (SEAM_PY), every call outside a self-test whose argument list
 starts `"gh"`, or `"git"` then `fetch`, `push` or `ls-remote`, or that is
-`urlopen`; in app_approve.sh, every non-comment line before its self-test
+`urlopen`. In app_approve.sh, every non-comment line before its self-test
 naming `gh api`, `curl`, `git fetch`, `gh_read` or `read_with`. Each prints
 with its route: a `gh` read through the train's `run` (gh_read.is_read on the
 literal argv, a non-literal element read as `X`), a write, a git transport
-call, a log-only graphql query (a `self.log(` line: is_read refuses graphql,
-since a mutation is sent the same way), or the bash route the line takes. Exit 1 when a `gh` read or `urlopen`
+call, a log-only graphql query, or the bash route the line takes. A log-only query is a `self.log(` line:
+is_read refuses graphql, since a mutation is sent the same way. Exit 1 when a `gh` read or `urlopen`
 takes no retried route.
 
 A P mutant runs gh_read's self_test() first; one it does not kill runs
@@ -89,7 +89,7 @@ callers' arms and the bash twin's census), and is KILLED when any fails on
 behaviour. P0 is the unmutated head.
 
 A mutant failing ONLY the self-test's checks that read gh_transient's source
-text rather than its behaviour (PRECONDITION, below) reads SURVIVED: dropping
+text rather than its behaviour (PRECONDITION, below) reads SURVIVED. Dropping
 an alternative changes the set those checks derive, so they would kill every
 `alt` mutant without one input being classified differently.
 
@@ -479,7 +479,7 @@ def py_mutants(lines: list[str]) -> list[tuple[int, int, str, list[str]]]:
 
 #: No bytecode is written or read: a mutant written within the second of the
 #: last one, at the same size, would run that one's stale `__pycache__` entry
-#: (CPython checks only mtime and size), which flipped P121's verdict between
+#: (CPython checks only mtime and size). That flipped P121's verdict between
 #: two runs before this was set.
 NO_PYC = {**__import__("os").environ, "PYTHONDONTWRITEBYTECODE": "1"}
 

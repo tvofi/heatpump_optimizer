@@ -19,7 +19,7 @@
 # SITE is a self-test command name below; default all of them. Each is run
 # RUNS times from the checkout this harness sits in. Prints, per site:
 # runs, runs whose output names "Directory not empty", runs that exited
-# non-zero for any reason, and maintenance_spawns: how many times any git the
+# non-zero for any reason. It also prints maintenance_spawns: how many times any git the
 # site ran started `git maintenance run --auto` (GIT_TRACE to a file, which
 # every git the site starts inherits -- the helper keeps GIT_TRACE). That last
 # count is the deterministic one: real git 2.55 spawns after every commit and

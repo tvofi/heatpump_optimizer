@@ -7,7 +7,7 @@ f4a4344c30aadf764929ec473d1ada2b11eb1e5f, carried on #2498), ported verbatim
 in what they print. The other two are their companions, applying the tree's
 own rule to the same inputs: the finder's duty arm reads ``_planned_duty``
 and a code-object name, and its draw arm drives ``DrawRange.observe``
-directly, which the fix rightly leaves alone, so both read flat at a head
+directly, which the fix rightly leaves alone. So both read flat at a head
 that routes the experiment elsewhere.
 
   duty      the duty the arbiter serves while the experiment overrides the

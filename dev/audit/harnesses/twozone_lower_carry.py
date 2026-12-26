@@ -6,8 +6,8 @@
 
 A closed loop of the real ``HeatPumpOptimizerCoordinator._update_current_state`` on a
 two-zone plant stepped by a frozen copy of the coordinator's own ThermalModel (its
-``house_heat_loss_scale`` set to --truth-scale), at the plant's steady state under the
-commanded --power, outdoor -3 C, dark 0.5 h cycles; the indoor sensor reads the true upper
+``house_heat_loss_scale`` set to --truth-scale). It runs at the plant's steady state under the
+commanded --power, outdoor -3 C, dark 0.5 h cycles. The indoor sensor reads the true upper
 floor and the interval's start slab is the true one (an oracle slab, both arms alike).
 Arms: ``lower`` maps a lower-floor sensor reading the truth (the null control);
 ``no_lower`` maps none, the finder's ``indoor_no_lower`` cell
@@ -15,8 +15,8 @@ Arms: ``lower`` maps a lower-floor sensor reading the truth (the null control);
 neither, where no learner reads the carry and it replays nothing.
 
 Each arm prints one CELL line: the learned ``house_scale`` (a perfectly informed learner owes
---truth-scale), the fabric baseline's lower zone (``coord._last_house_sample``) beside the true
-one, the carry's mean wall time per cycle and its count of replays
+--truth-scale). It also prints the fabric baseline's lower zone (``coord._last_house_sample``) beside the true
+one. It also prints the carry's mean wall time per cycle and its count of replays
 (``coordinator._closed_carrying_lower_zone``, timed whole, the interval's close included, and
 ``coordinator._replay_interval`` calls labelled ``Lower zone carry``; ``-`` where the tree has no
 carry). Perturbation: --truth-scale 1.2 or 0.8 moves both arms' house_scale
@@ -25,10 +25,10 @@ toward it, which a learner frozen on the no_lower arm (the losing alternative) c
 R11-D12-TWOZONE-LEARNER-P2 axes, each off by default (the cells above unchanged): --restart-every K
 replaces the coordinator every K cycles by a fresh one holding the learnt ``_house_heat_loss_scale``
 and ``_house_heat_loss_samples`` (a Home Assistant restart: what the thermal store restores, nothing
-else); --warmup-from P0 starts the plant at its steady state under P0 kW, then commands --power, so
-the lower zone is out of rest at the first close; --no-oracle-slab leaves the interval's start slab
+else). --warmup-from P0 starts the plant at its steady state under P0 kW, then commands --power, so
+the lower zone is out of rest at the first close. --no-oracle-slab leaves the interval's start slab
 the tree's own estimate (an unsensed slab), which with no solve and no power entity never moves from
-its first seed (room + 1 K); --power-entity maps a power entity reading --power kW, so the tree
+its first seed (room + 1 K). --power-entity maps a power entity reading --power kW, so the tree
 advances that slab (``coordinator._propagated_slab``). Each CELL also prints ``min_scale``, the house
 scale's farthest point from --truth-scale over the run, and the published slab beside the true one.
 """

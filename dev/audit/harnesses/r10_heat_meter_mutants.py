@@ -5,23 +5,23 @@
 
 Each mutant is one exact string replacement in a production file, applied to
 its own copy of the committed tree (``git archive HEAD``), never the working
-tree; ``tests/features.py`` runs in that copy and the row prints its summary
+tree. ``tests/features.py`` runs in that copy and the row prints its summary
 line and the first checks it fails beyond the null control's. The null
 control row is a comment-only edit run the same way; a ``git archive`` copy
 fails #363's ``recorded_at`` check on every run, the null included (fixer.md
-step 2), so a mutant is killed when it fails a check the null does not, and
+step 2). So a mutant is killed when it fails a check the null does not, and
 the null dies when it fails any other. A ``NOT APPLIED`` row means the mutated
 text moved: the table is stale and says so instead of reading as a survivor.
 Rows, by the design's target list: C1 the span-close condition, C2 the
 time-close (span too long) comparison, Q the ``q / expected`` bound, R the
-reset branch, P the counter-first precedence (#2753's M1 mirror), O the
+reset branch, P the counter-first precedence (#2753's M1 mirror). Also O, the
 ``observed`` test in ``attribution``, L the ``last_changed`` split, E the
-earned-basis upgrade, A the ``span_clean`` AND, I the ``integrated`` branch
-in ``space_heat_kw``; and the carries' own: D the counter's on-change decision
+earned-basis upgrade, A the ``span_clean`` AND. Also I the ``integrated`` branch
+in ``space_heat_kw``. And the carries' own: D the counter's on-change decision
 (R10-INPUT-STALENESS), L6 the house meter's on-change limit, L9 the snapshot's
 named input (the D15 leads). Round 4 adds the counter-only fold and the four
 operators ``ci_predict.py`` lists under it: S the no-power refusal's counter
-exemption (the round-3 defect, restored), T the span close's duty floor, and
+exemption (the round-3 defect, restored). T is the span close's duty floor, and
 U, V, W, X the two guard lines' boolean and off arms.
 """
 from __future__ import annotations

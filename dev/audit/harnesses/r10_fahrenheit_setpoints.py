@@ -4,7 +4,7 @@
 Written by the R10-FAHRENHEIT fixer (D12-s3-01, ARCH3-s6 P2, catch-up leads L1
 and L2). The finders' harnesses each read one seam through a private symbol
 the fix moves (``setpoint_check._read_setpoint``, ``pump_arbiter._bounded``'s
-old signature, ``_command_valve_target``'s old source), so this drives only
+old signature, ``_command_valve_target``'s old source). So this drives only
 entry points both trees share and compares against the physical conversion,
 never a reader's round trip:
 
@@ -25,7 +25,7 @@ never a reader's round trip:
 ``--perturb`` (a head carrying ``inputs.setpoint_unit``) puts the old rule
 back in memory -- the entity's declared unit for every domain. It moves
 what the domain rule alone decides (``no_target`` and ``range_climate_degF``
-back to 2 of 2 and 2 of 4); a climate whose target is present is still read
+back to 2 of 2 and 2 of 4). A climate whose target is present is still read
 in the instance's unit by the reading's own fallback, so ``write_cells`` and
 ``valve`` stay 0 under it. The degC nulls stay 0 on every tree.
 

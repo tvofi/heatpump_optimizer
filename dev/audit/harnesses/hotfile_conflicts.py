@@ -9,12 +9,12 @@ the pull request's side whose subject merges main (``origin/main``, ``branch
 'main'``) is re-merged with ``git merge-tree --write-tree`` three ways:
 
   * ``before`` -- under the merge's own first parent's ``.gitattributes``
-    (``--attr-source``), the routing the merge actually had;
+    (``--attr-source``), the routing the merge actually had.
   * ``driver`` -- under this checkout's ``.gitattributes``, so the D6 register
-    goes to ``tools/merge/ledger_merge.py``'s row arm;
+    goes to ``tools/merge/ledger_merge.py``'s row arm.
   * ``after`` -- the ``driver`` merge, and each hot text file re-merged with
     ``git merge-file`` after the passages main has stopped storing are replaced,
-    on all three sides, by main's current text of that passage (ANCHORS): what
+    on all three sides, by main's current text of that passage (ANCHORS). That is what
     the merge would have met had the file carried main's form.
 
 A file absent from ANCHORS is never rewritten, so its ``after`` count is its

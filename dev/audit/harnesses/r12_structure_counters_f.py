@@ -7,9 +7,9 @@ ROOT is the tree to read (default: this one), so one copy reads both ends.
 Its own ``tests/structure.py`` and archscore engine do the counting:
 
 * cycles: which spellings of the edge ``b -> a`` close the cycle ``a -> b -> a``;
-  the last two forms are nulls, imports that never run;
-* roles: coordinator parameters the scorer's engine names and the ratchet's does not;
-* entries: parameters named as a config entry and typed ``Any`` or not at all;
+  the last two forms are nulls, imports that never run.
+* roles: coordinator parameters the scorer's engine names and the ratchet's does not.
+* entries: parameters named as a config entry and typed ``Any`` or not at all.
 * carry: whether a symbol used only through an import inside a function reads dead.
 """
 from __future__ import annotations

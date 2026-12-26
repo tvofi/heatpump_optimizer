@@ -2,16 +2,16 @@
 """The COP scale's heat-ask probe over its domain (R11-OUTSIDE-SELF-SETTING-PUMP, #3662).
 
 Written by the #3662 fixers (the repair seat's ``sweep.py``, then the round-3
-design's build), not by a finder: fix review 1 blocked the pull request on a
+design's build), not by a finder. Fix review 1 blocked the pull request on a
 class, a self-setting pump whose draw swings on its own, and a class is
 answered over its domain. Drives ``cop_duty_floor.py``'s ``run`` (the real
 coordinator's ``_learn_measured_cop`` under flat 1.5 kW asks on a 4 kW
 nameplate, open loop) over two kinds of row, 672 intervals each:
 
   * ``selfset`` -- a pump drawing ``kw`` x (1 + amp sin(2 pi t / per + phase))
-    +-3 % whatever is asked: 1.6, 2.2 and 3.0 kW; periods of 2 to 240 cycles
+    +-3 % whatever is asked. It covers 1.6, 2.2 and 3.0 kW; periods of 2 to 240 cycles
     (2, 3 and 4 are the length of the probe's own pairs); amplitudes +-15,
-    30 and 40 %; seeds 1-5; four phases; and 2.2 kW +-30 % from a persisted
+    30 and 40 %; seeds 1-5; four phases. It also covers 2.2 kW +-30 % from a persisted
     scale of 0.5 and 0.7. The right verdict is does_not_follow and the right
     scale the configured 1.000; ``follows`` is the defect.
   * ``heatled`` -- a heat-led pump whose true scale ``kw`` (0.45 to 1.3)

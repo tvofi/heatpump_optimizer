@@ -12,7 +12,7 @@ is answered by it: capture at the base, capture at the head, compare.
 
 The grid: two_zone x wood tank x mixing valve (None, manual, smart_read) x
 weather (given, none) x three parameter draws, one of them a stiff slab, 96
-steps at 0.25 h; per cell the batch path over four schedules, each schedule
+steps at 0.25 h. Per cell the batch path over four schedules, each schedule
 through the scalar path, the DHW path, and the stability sub-step count over
 twenty wind/precipitation draws. Every random draw is seeded.
 
@@ -21,7 +21,7 @@ twenty wind/precipitation draws. Every random draw is seeded.
     PYTHONPATH=tests/hastub python3 dev/audit/harnesses/thermal_parity.py capture <ctl.npz> --perturb
     python3 dev/audit/harnesses/thermal_parity.py compare <base.npz> <head.npz> [<ctl.npz>]
 
-Copy this file into the tree under test (tools/audit/README.md: a harness
+Copy this file into the tree under test (dev/audit/README.md: a harness
 measures the tree it is run from only if it resolves the root from the cwd,
 which this one does -- it imports `custom_components` from sys.path[0] = cwd).
 
@@ -32,9 +32,9 @@ unperturbed capture of the same tree it must report differing > 0, every one
 a two-zone key; against a second unperturbed capture, differing = 0.
 
 Expected at origin/main 12dbd3a5 on the M1 (numpy 2.4.6, python 3.14.7):
-  capture: RESULT arrays=2880, effective_configs=12
-  compare of two plain captures: base_head_differing=0, scalar_batch_unequal_pairs=0 of 1872
-  compare with --perturb as the control: control_differing=1200, control_differing_not_two_zone=0
+  capture: RESULT arrays=2880, effective_configs=12.
+  compare of two plain captures: base_head_differing=0, scalar_batch_unequal_pairs=0 of 1872.
+  compare with --perturb as the control: control_differing=1200, control_differing_not_two_zone=0.
   the unequal-pairs count's own control: one batch room cell moved one ulp in a copy of a
   capture reads base_head_differing=1 and head_scalar_batch_unequal_pairs=1
 """

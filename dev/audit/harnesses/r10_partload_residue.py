@@ -23,12 +23,12 @@ the harness exits 1 otherwise.
 
 ``buffer N``: the live buffer store's solve cost, one lever at a time:
 ``r10_buffer_store.solve``'s owner shape (750 L behind a manual valve, slab,
-seeded hourly prices, outdoor -15..8 degC) at 750 L and at no buffer, each
+seeded hourly prices, outdoor -15..8 degC). It runs at 750 L and at no buffer, each
 on the seeded spread days and on a flat day (the null: no cheap window to
 store for). Printed per arm: p50 and worst ``process_time`` over N solves.
 
 ``refill``: #3182's carry 2 at a stated refill rate. ``_terminal_cost`` and
-``deferred_energy_cost`` value heat at a COP with no draw, so under a derate
+``deferred_energy_cost`` value heat at a COP with no draw. So under a derate
 their secant error is the figure times ``P_r / heat_per_cop_kw(P_r) - 1``
 (``r10_partload_pricing.py``'s rule, which prints it only at the floor, 0,
 and at max power). The rate stated here is the plan's own: ``P_r``, the
@@ -50,10 +50,10 @@ water) delivers its heat at ``cop * partload_factor(P)``; a step the plan
 calls off buys nothing and keeps factor 1. The advisor's COP law is held
 (only the part-load term is the seam). Both COP lists are fed to the
 production ``cheaper_hour_count`` and ``_scan_wood_night``; the wood prices
-are a stated grid: ``WOOD_GRID`` points evenly spanning the cell's band
+are a stated grid. It is ``WOOD_GRID`` points evenly spanning the cell's band
 from its lowest linear to its highest derated pump-heat price over its
 running steps, the band in which the two prices can disagree. Printed per cell: the largest pump-heat price error on a running
-step (currency per kWh, and relative), the largest per-wood-price shortfall
+step (currency per kWh, and relative). Also the largest per-wood-price shortfall
 in ``cheaper_hour_count`` (steps the advisor reads as pump-cheaper that
 derated are wood-cheaper) and its share of the running steps, and how many
 grid prices change the night scan's pick (``best_i``, ``expensive_next``).
@@ -62,7 +62,7 @@ is then 1.0, so the lists are bitwise equal). Positive control: the
 ``d > 0`` price-error maximum must be above 0. The production advisor's own
 COP list (``production_cops``: ``_cops`` alone at a tree without
 ``wood_fuel._plan_partload``, else derated as ``wood_fuel_from_parts`` does)
-is compared with the derated arm: the count residual and the night picks off
+is compared with the derated arm. The count residual and the night picks off
 read the defect at the merge base and 0 once the advisor reads the draw.
 """
 from __future__ import annotations
@@ -185,7 +185,7 @@ def buffer(n: int) -> int:
 def production_cops(opt, res) -> list[float]:
     """The COP list the production advisor prices pump heat at on this plan:
     ``_cops`` alone where the tree has no ``_plan_partload`` (the merge
-    base), else derated as ``wood_fuel_from_parts`` derates it; from #4001
+    base), else derated as ``wood_fuel_from_parts`` derates it. From #4001
     carry 1 that is ``heat_price.space_heat_cops``, the space draw alone."""
     if not hasattr(wood_fuel, "_cops"):
         from heatpump_optimizer import heat_price

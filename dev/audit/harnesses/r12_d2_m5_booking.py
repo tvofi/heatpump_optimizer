@@ -4,7 +4,7 @@
 Reads the cell list and emitter config mapping from tools/audit/enumerate.py
 (`d2-identities --cells`, `emitter_configs`), builds a live
 HeatPumpOptimizerCoordinator per (layout, emitter) cell with presets derived
-from the emitter mapping, solves a 24-hour winter plan via HeatPumpOptimizer,
+from the emitter mapping. It solves a 24-hour winter plan via HeatPumpOptimizer,
 and replays a 31-day metered month (January 2026, 2976 quarter-hour steps)
 through coordinator._accumulate_energy.
 

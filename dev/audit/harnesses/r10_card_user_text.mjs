@@ -4,7 +4,7 @@
 //
 //    node dev/audit/harnesses/r10_card_user_text.mjs [card.js] [--tsv]
 //
-// Run from a worktree root; the card path defaults to that tree's card, so the
+// Run from a worktree root; the card path defaults to that tree's card. So the
 // same file measures a base, a head or a scratch copy (the null control plants
 // a key and an unkeyed literal in a copy and passes its path).
 //

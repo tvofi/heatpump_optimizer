@@ -6,18 +6,19 @@
 #     bash dev/audit/harnesses/record_api_calls.sh v7.0.1     # a wider window
 #
 # Runs the three policy_lint.mjs modes the job runs (--record, --stats,
-# --sunset; the last two not on an ordinary push, decision O-1, so TOTAL
-# counts a push and REPORT the stamp's arm; the schedule and a dispatch
-# read the histogram over a week of its own, one walk more than REPORT) over SINCE..origin/main with a stub `curl` first on PATH that logs
+# --sunset) over SINCE..origin/main with a stub `curl` first on PATH that logs
 # each URL and answers a well-formed empty 200, so no request leaves the host
-# and no token is spent. Prints one line per mode and the total. The stub
+# and no token is spent. The last two modes do not run on an ordinary push
+# (decision O-1), so TOTAL counts a push and REPORT the stamp's arm. The
+# schedule and a dispatch read the histogram over a week of its own, one walk
+# more than REPORT. Prints one line per mode and the total. The stub
 # answers `/commits/<sha>/pulls` with [], so the merges are recovered from their
 # "Merge pull request #N" subjects (the GAP line) -- the same PR set the API
 # arm resolves on this repository. Each recovery reads /pulls/<N> once more to
-# confirm it, so the stub answers with the commit asked about just before, and
+# confirm it. So the stub answers with the commit asked about just before, and
 # --record counts two calls a merge where the live map needs one.
 # The count is the job's real call count while the job reads through `ghGet`;
-# a fix that shares one window walk across the modes moves the total, a null
+# a fix that shares one window walk across the modes moves the total. A null
 # control (an empty window, SINCE=origin/main) reads 0.
 #
 # The modes run with the flags the job passes: `--window-cache` is given to a
@@ -25,7 +26,7 @@
 # cache the job stopped passing reads back as the per-mode cost. It REFUSES
 # (rc 1) rather than print a count that measured nothing: a mode that printed a
 # failure marker (the enumeration skip, the stats fetch guard, the sunset
-# `no friction data`, a dead curl) is partial, and a zero on a window holding
+# `no friction data`, a dead curl) is partial. And a zero on a window holding
 # first-parent commits means the window was never walked (no github remote).
 set -euo pipefail
 ROOT=$(git rev-parse --show-toplevel)

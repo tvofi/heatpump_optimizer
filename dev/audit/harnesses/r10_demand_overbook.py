@@ -24,9 +24,9 @@ attributes the learner's bias to the slab seed rather than to the learner.
 
 ``--dp`` adds the DP reference: after the ``owner_i01`` arm it solves the
 same 12-hour window by dynamic programming over a (room, slab) grid on the
-coordinator's own learned model, and prints the optimizer's plan and the DP
-optimum on one objective (``_dp_reference`` says which), then again on the
-TRUE house from its true slab: ``dp_true.dp_kwh`` is the energy the house
+coordinator's own learned model. It prints the optimizer's plan and the DP
+optimum on one objective (``_dp_reference`` says which). It prints them again on the
+TRUE house from its true slab. ``dp_true.dp_kwh`` is the energy the house
 actually needed, the reference the plan's ``plan_kwh`` is booked against.
 
     PYTHONPATH=tests/hastub:custom_components:tests \\
@@ -187,7 +187,7 @@ def _production_cost(opt, state, window, t, schedule):
     """The optimizer's own full objective on ``schedule``, for the same inputs.
 
     The DP's objective is a reconstruction; this is the cross-check that it
-    prices what the solve prices: ``plan_cost`` must equal ``prod_cost`` up to
+    prices what the solve prices. ``plan_cost`` must equal ``prod_cost`` up to
     the grid's rounding, or the reference measures a different problem (#2499:
     a flat comfort band read the night setback as a breach and a 26 % gap).
     """
@@ -230,9 +230,9 @@ def _dp_reference(opt, state, window, res, t):
     """The optimizer's plan against a DP optimum, both on ``model`` and one objective.
 
     The objective is the optimizer's own, on ``opt.model``, less the terms
-    that couple steps: energy cost, the comfort-floor and ceiling penalties
+    that couple steps. It has energy cost, the comfort-floor and ceiling penalties
     and the pull to target per step (its constants, on the solve's own
-    day/night comfort schedule), and its terminal cost
+    day/night comfort schedule). It also has its terminal cost
     (``opt._terminal_cost``) on the end state. Cycling and capacity are left
     out, so the DP is the optimum of a relaxation and ``gap`` >= 0 up to the
     grid's interpolation error.

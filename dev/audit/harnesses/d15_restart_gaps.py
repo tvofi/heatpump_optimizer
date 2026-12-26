@@ -18,7 +18,7 @@ some dated between two releases. ``--repo`` (default: this tree)
 needs its tags fetched.
 
 An ``hpo-debug/2`` bundle also logs each collector load and close with the
-release that ran it (``lifecycle``, part F of R10-DRAW-MAP-EVIDENCE): each load
+release that ran it (``lifecycle``, part F of R10-DRAW-MAP-EVIDENCE). Each load
 after the first is printed as a ``RESTART`` with the close before it, so a
 restart is read, not inferred from spacing. A version 1 bundle has none and
 prints ``lifecycle=absent``: the spacing rule is then the only evidence.

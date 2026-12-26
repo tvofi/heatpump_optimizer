@@ -511,8 +511,7 @@ const NAV_EXACT = navUnion(NAV_SURFACE.filter((m) => m.exact), "");
 const namesSurface = (l) => NAV_TOKEN.test(l) || (NAV_EXACT !== null && NAV_EXACT.test(l));
 
 // --- The link census's static arm, first (R10-DEEPLINK) --------------------
-// The card's code, with comments blanked line for line (card_shapes.mjs's
-// stripping at 9d8a979823), may not name a member of NAV_SURFACE outside navigateTo's body
+// The card's code, with comments blanked line for line, may not name a member of NAV_SURFACE outside navigateTo's body
 // (the dialog's own `this.dialog.open()` excepted, which names no link). It
 // runs here, before any card renders, so a plant that crashes a later scenario
 // is still refused by name. It is the arm that covers code no press reaches.
@@ -2160,7 +2159,7 @@ const HOUR = 3600000;
 // The captured plan is dated to the day it was recorded, so the clock has to
 // be moved to the plan rather than the plan to the clock. Re-dating the plan
 // against the real clock made these checks depend on what time of day the
-// suite happened to run: the edit floor is "now", so the set of slots still in
+// suite happened to run. The edit floor is "now", so the set of slots still in
 // the future changed from one run to the next. Freeze time six hours into the
 // captured day instead, which always leaves both a locked past and an
 // editable future.
@@ -2184,7 +2183,7 @@ check("the plan is drawn as draggable slots", /class="slot"/.test(laneDump));
 check("slots carry resize handles", /class="slot-handle"/.test(laneDump));
 
 // R11-D12-apply-schedule-dhw: an install whose published topology says it has
-// no hot water gets no hot-water lane, window editor or minimum slider, and
+// no hot water gets no hot-water lane, window editor or minimum slider. Also,
 // neither the save nor the simulation sends the hot-water keys -- a stored
 // `dhw_windows` is a presence key, so saving it configured a tank the install
 // never had. Rows: hot water absent; present as a tank; present as a combi
@@ -2620,10 +2619,10 @@ const editable = () => {
 // stub's `document.createElement` returns `new Node(t)` (card_rig.mjs), so
 // `menu` is a `Node` instance and never sees `HTMLElement`'s. Patching the
 // wrong class left `menu.offsetWidth`/`offsetHeight` `undefined` the whole
-// time, which openMenu's own `|| 180`/`|| 40` silently absorbed -- so this
+// time, which openMenu's own `|| 180`/`|| 40` silently absorbed. So this
 // check was validating the CODE'S fallback constants against itself
 // (180/40 in, 180/40 out) rather than a real clamp against a chosen menu
-// size, and could not have told a real clamp apart from one stuck
+// size. It could not have told a real clamp apart from one stuck
 // unclamped at the fallback's own numbers.
 {
   drag.manual.reset();
@@ -2644,7 +2643,7 @@ const editable = () => {
   check("right-clicking near the chart's right edge opens a menu", !!menu);
   // This fixture's own editable-range geometry never taps past x=651 on a
   // 900-wide stub chart (its "hi" bound falls well short of the plot's own
-  // right edge), so the raw tap position here never actually crossed the
+  // right edge). So the raw tap position here never actually crossed the
   // clamp boundary either -- the check below could not have told a real
   // clamp apart from one that never engaged. Call `openMenu` directly with
   // an out-of-chart position instead, which forces the clamp regardless of
@@ -2666,7 +2665,7 @@ const editable = () => {
     const left = parseFloat(farMenu.style.left);
     const top = parseFloat(farMenu.style.top);
     // The stub's chartwrap rect is 900x400 (dom_stub.mjs); a 220x60 menu
-    // clamps to exactly (680, 340), never (5000, 5000) -- so this cannot
+    // clamps to exactly (680, 340), never (5000, 5000). So this cannot
     // pass on an unclamped position the way the same bound could if the
     // raw tap had merely stayed inside it by coincidence.
     check("the menu is clamped to its chart's right/bottom edge, not the raw tap point (D4-s1-02)",
@@ -2979,7 +2978,7 @@ check("the hand-scheduled reason has a label",
 }
 
 // An override now lasts a fixed window from the moment it is applied, so the
-// chart must not let a slot be dragged past that: a slot shown as pinned that
+// chart must not let a slot be dragged past that. A slot shown as pinned that
 // quietly does nothing would be worse than not offering the gesture at all.
 //
 // This used to recompute midnight by hand and assert the ceiling was below it,
@@ -2994,7 +2993,7 @@ check("the hand-scheduled reason has a label",
     `${new Date(hi).toISOString()} vs ${new Date(applyEnd).toISOString()}`);
 
   // The ceiling has to come from the integration, not from a literal in the
-  // card, or the chart and the service's expiry default could drift apart and
+  // card. Otherwise the chart and the service's expiry default could drift apart and
   // the chart would show slots as pinned past the point the backend frees them.
   check("the window is read from the plan, not hardcoded in the card",
     /manual_plan_window_hours/.test(cardSrc),
@@ -3002,7 +3001,7 @@ check("the hand-scheduled reason has a label",
 
   // Deliberately not the active override's expiry. One applied 15 hours ago has
   // 5 left, but the user editing now is composing a new plan that will last the
-  // full window from this moment -- deriving the ceiling from the old expiry
+  // full window from this moment. Deriving the ceiling from the old expiry
   // would shrink the editable window through the day.
   {
     // An override applied 15 hours ago, with 5 left to run.
@@ -3202,10 +3201,10 @@ check("the hand-scheduled reason has a label",
 //
 // The floor (min-width/min-height 24 px on the zoom pair, the chips, the
 // dialog tabs, ...) was emitted only inside `@media (pointer: coarse)` and
-// its `_coarsePointer()` JS duplicate, so under a mouse -- the pointer a
+// its `_coarsePointer()` JS duplicate. So under a mouse -- the pointer a
 // dashboard tile usually has -- the zoom pair laid out at 20.22x20.22 px
 // with 22.22 px between centres: under SC 2.5.8's 24 px minimum AND inside
-// the spacing exception's 24 px circle, so the exception rescued nothing.
+// the spacing exception's 24 px circle. So the exception rescued nothing.
 // The audit's grid counted 364 fine-pointer targets failing the criterion
 // against 2 on the coarse arm -- the floor worked exactly where it was
 // applied. The card already floors its SVG-drawn targets at TARGET_MIN_PX
@@ -3213,9 +3212,9 @@ check("the hand-scheduled reason has a label",
 // coarse pointer); the HTML floor must not be coarse-gated either.
 //
 // STRUCTURAL PIN, not a rendered-size test: this stub has no layout
-// engine, so what it can pin is the emission -- the floor must reach the
+// engine, so what it can pin is the emission. The floor must reach the
 // stylesheet through a path a fine pointer applies, i.e. outside any
-// `@media (pointer: coarse)` wrapper, in BOTH stub arms (the coarse arm
+// `@media (pointer: coarse)` wrapper. This holds in BOTH stub arms (the coarse arm
 // guards against a later "fine-only" rewrite the way the fine arm guards
 // against this defect). Real rendered geometry is card_browser.mjs's to
 // measure.
@@ -3287,7 +3286,7 @@ check("the hand-scheduled reason has a label",
     !floored(fineCss, ".viewctl button", COARSE_FLOOR) && !floored(fineCss, ".chip", COARSE_FLOOR),
     "the 44 px coarse floor leaked into the every-pointer arm");
   // R6-D4-01 (#1388): the headline score pill is a control (role="button",
-  // tabindex="0", a click handler) but the R5-D4-02 padding rule alone
+  // tabindex="0", a click handler). But the R5-D4-02 padding rule alone
   // reaches 25 px under a fine pointer and never the 44 px coarse floor, so
   // under touch it is the one control on the surface below the floor. It
   // must sit in the same selector list, floored at the pointer in force, in
@@ -3381,15 +3380,15 @@ check("the hand-scheduled reason has a label",
 // ---------------------------------------------------------------------------
 // Nothing painted over the lanes may eat pointer events (field report,
 // Safari: hover, drags and right-click add all dead wherever a filled
-// series body covered the lane strip — the series are painted after the
-// lanes, and SVG fills capture events by default). The stub fires events
+// series body covered the lane strip). The series are painted after the
+// lanes, and SVG fills capture events by default. The stub fires events
 // with pre-built targets and does no real hit-testing, so this is pinned
 // at the markup level: every chart-body overlay must declare itself inert.
 // ---------------------------------------------------------------------------
 {
   const dump = collect(drag.shadowRoot).join("\n");
   // Every path whose class STARTS with `series`, not only the ones whose
-  // class is exactly that: a filled body drawn with a second class on it is
+  // class is exactly that. A filled body drawn with a second class on it is
   // the same hazard and would have slipped past an equality match (#558 C2's
   // band envelope is one).
   const seriesTags = dump.match(/<path class="series[^"]*"[^>]*>/g) || [];
@@ -3408,12 +3407,12 @@ check("the hand-scheduled reason has a label",
 // ---------------------------------------------------------------------------
 // R4-D4-01 (#935): the lane strip's own labels -- the words that name which
 // lane is which, on the surface the what-if editor asks a user to drag --
-// were the one chart text the 8 px floor never reached: they drew at 0.8 em
-// of the axis font (6.4 px exactly where that floor binds, on a phone) and
+// were the one chart text the 8 px floor never reached. They drew at 0.8 em
+// of the axis font (6.4 px exactly where that floor binds, on a phone). They
 // took their contrast from whatever slot happened to be painted beneath
 // them (1.01:1 over the wood lane's blocks, where AA asks 4.5:1). Two pins
-// at a phone-narrow chart: every label's own rendered size clears the same
-// floor the axis text gets, and every label is backed by an opaque plate of
+// at a phone-narrow chart. Every label's own rendered size clears the same
+// floor the axis text gets. And every label is backed by an opaque plate of
 // the card's own background, painted after that lane's slots and inert to
 // pointers, so the pixels behind the glyphs are the card's, never a slot's.
 // ---------------------------------------------------------------------------
@@ -3423,7 +3422,7 @@ check("the hand-scheduled reason has a label",
   const CHAR_W = fn("CHAR_WIDTH_EM");
   // A phone tile's chart: 359 px host less ha-card's 26 px chrome. The stub
   // hands every element the same constant rect, so the narrow width has to
-  // go on the prototype -- an override on one svg instance is measured by
+  // go on the prototype. An override on one svg instance is measured by
   // the first render but not by `_refitCharts`' corrective pass, which then
   // re-renders back at the stub's 900. With the prototype patched, every
   // measurement in the card agrees and the corrective pass finds no drift.
@@ -3807,7 +3806,7 @@ check("the hand-scheduled reason has a label",
     /Saved 148\.00 SEK \(19 %\) against a plain thermostat/.test(rcpPage));
   // R10-SAV-WOOD-HEAT (owner ruling, 2026-11-04; amended 2026-12-02): the
   // reference has no wood, so on a house with wood configured the saving
-  // subtracts an estimated firewood cost, labelled estimated; a month whose
+  // subtracts an estimated firewood cost, labelled estimated. A month whose
   // cost is not counted states no saving, is badged, and says why. Each label
   // is the month row's own: the sensor's attribute, which follows the price in
   // force now, is set to the other label and must not move a note. The null
@@ -4077,7 +4076,7 @@ check("the hand-scheduled reason has a label",
   check("an unavailable sensor says so instead of a stale number",
     /unavailable/.test(setupPage));
   // R10-UX-SETUP: a label that does not fit its line WRAPS, and an unset
-  // input is not a row at all -- the two things the owner's screenshot asked
+  // input is not a row at all. Those are the two things the owner's screenshot asked
   // for by name ("Stove or flu…", "not configured" rows in the weight of a
   // reading). Measured on the rendered rows: each carries its published label
   // whole, none carries an ellipsis, at least one is on two lines, and no row
@@ -4110,7 +4109,7 @@ check("the hand-scheduled reason has a label",
   }
   // Issue #40: the drawn hydronics must match the model. The model computes
   // one t_mix and feeds both circuits from it in parallel, so with a valve
-  // BOTH floor boxes hang off the mixing valve; the old drawing ran the
+  // BOTH floor boxes hang off the mixing valve. The old drawing ran the
   // slab straight from the tank, which is a different (unmodelled) system.
   const edges = (html) =>
     (html.match(/data-edge="([^"]+)"/g) || []).map((m) => m.slice(11, -1));
@@ -4135,7 +4134,7 @@ check("the hand-scheduled reason has a label",
   // per-place silhouettes are gone -- they drew a second outline over the
   // geometry carrier's edge (the owner's "wobbly double borders") and their
   // ink crossed the rows painted around it. "Outside air is drawn open,
-  // tanks are drawn closed" went with them: a card is a surface for readings
+  // tanks are drawn closed" went with them. A card is a surface for readings
   // and makes no claim about what the place contains, so there is nothing
   // left for the open-tray silhouette to be honest about.
   {
@@ -4554,8 +4553,7 @@ check("the hand-scheduled reason has a label",
   // _timeAtClientX would compute garbage drag times rather than fail.
   // ARCH2-s5 C1 (the text-width owner): the chart's label-width rule lives in
   // `textWidth`, and nowhere spells it inline. The census is the finder's own
-  // rule (card_shapes.mjs's `char_width_inline` at 9d8a979823), run here so the tree holds
-  // it: a label's LENGTH times the average character width, outside the one
+  // rule, run here so the tree holds it: a label's LENGTH times the average character width, outside the one
   // function that owns that estimate.
   {
     const at = cardSrc.indexOf("function textWidth");
@@ -4615,7 +4613,7 @@ check("the hand-scheduled reason has a label",
       .filter((l) => /L\("errors\.no_plan_data"\)/.test(l));
     check("the no-plan empty state is built in exactly one place",
       plans.length === 1, `${plans.length} place(s) build it`);
-    // The finder's own pattern (card_shapes.mjs's `finite_inline` at 9d8a979823): the SAME
+    // The finder's own pattern: the SAME
     // identifier on both sides of the `&&`, whatever that identifier is. A
     // census written as the owner's own parameter (`typeof n === ...`) would
     // miss the two sites that spelled the rule for `nowTemp` and a refit's
@@ -10338,8 +10336,8 @@ const slotHit = (card, key) => {
 // --- Scenario: the Setup tab before the first solve ------------------------
 // `sensor.py` publishes `setup_topology` with no plan at all, and says why in
 // as many words: "Configuration-derived, so it exists before the first plan
-// does; the card's setup page should not need a solve to draw." The card
-// gated the expand affordance AND the dialog on plan data, so the one page
+// does; the card's setup page should not need a solve to draw.".
+// The card gated the expand affordance AND the dialog on plan data. So the one page
 // that could have told a user which sensor is missing was reachable only
 // after a solve that the missing sensor was preventing.
 {

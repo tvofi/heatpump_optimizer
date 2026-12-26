@@ -4,7 +4,7 @@ D2-s3-01's harness (``dev/audit/rounds/round10/D2/s3/month_last_window.py``)
 reads ``PeakTracker.peaks`` through a spy on ``_close_window``. That is the
 period aggregate; the bill is what the coordinator books into the ledger.
 This drives the real coordinator: a meter fold every 5 minutes through
-``PeakTracker.observe`` and a settlement (``_roll_month``) every 15, over a
+``PeakTracker.observe`` and a settlement (``_roll_month``) every 15. It runs over a
 month of a constant 1.0 kW house with a 5.0 kW load in the month's final
 metering window only, then reads the closed month's frozen receipt.
 

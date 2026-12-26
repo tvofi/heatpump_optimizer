@@ -13,13 +13,13 @@ and exiting non-zero on a failed assertion:
   what-if (``simulate_wood_slots``): its slots' kWh at the configured price
   per kWh against its own ``wood_sek``.
 * ``ledger``: a synthetic burn's free-heat trace settled through
-  ``wood_fuel.wood_settlement`` and the real ledger; the month's wood line
+  ``wood_fuel.wood_settlement`` and the real ledger. It compares the month's wood line
   against the sum computed here from the trace, and the plan's wood kWh
   (the detector forecast's first step per cycle, and one horizon at the burn's
   start) against the ledger's, the gaps printed.
 * ``floor``: design M1. A month wholly wood-heated with true pump power error
   b, unforeseen-fire displacement u and missed-fire overdraw o (fractions of
-  plan kWh); the reference's error under the ledger's applied calibration
+  plan kWh). It takes the reference's error under the ledger's applied calibration
   (``max(1, measured)``, read from the row), uncalibrated (1.0) and the raw
   measurement. Asserted: floor <= uncalibrated wherever o <= u, and
   floor <= raw wherever u - o >= |b - 1|. Ties are printed, never counted.
@@ -28,7 +28,7 @@ and exiting non-zero on a failed assertion:
 * ``removed``: the D12 row wood removed after months were booked with it
   (review block on 18a499c9f19c). Each month kind the ledger can book with
   wood (priced, unpriced, fireless, detector off; wood configured mid-month
-  with a fire, without one, unpriced; a wood-floor month) is read with wood
+  with a fire, without one, unpriced; a wood-floor month). Each is read with wood
   configured and removed: the two rows must be equal and labelled. The
   domain is every mark ``ledger.wood_month`` reads, each alone. Null: a month
   with no wood record carries no label with wood removed.

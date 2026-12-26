@@ -8,7 +8,7 @@ drives ``tests/replay.py --one`` (the lane's own subprocess entry point) for
 each arm N times and prints, per run, the arm's cost dict and
 ``hot/clean``: the doubled arm's cpu_ratio over the median clean cpu_ratio
 (cross-process, so load moves it). The exact figure is the arm's own
-``injected_ratio`` in its cost dict, present from #2205's head on: the spin
+``injected_ratio`` in its cost dict, present from #2205's head on. It is the spin
 over the clean span its metric times, >= 1 for a doubling (the base's cpu
 arm spun ``_async_update_data`` alone and printed none). The ``memory`` arm
 is the null control: its ``hot/clean`` must not move between base and head.

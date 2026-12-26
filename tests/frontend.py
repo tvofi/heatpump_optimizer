@@ -2,7 +2,7 @@
 
 Getting the card onto the page is as much a part of it working as the card's
 own code. These paths had no coverage, and a bug in them is unusually hard to
-diagnose from the outside: the files on disk are correct, the integration logs
+diagnose from the outside. The files on disk are correct, the integration logs
 nothing unusual, and the browser simply keeps running an old card, so upgrades
 look like they silently do nothing.
 
@@ -229,8 +229,8 @@ async def main() -> None:
     # scan.
     #
     # The fixture carries a STALE entry for our own base URL, so reading
-    # `.data` and not reading it produce different outcomes: read, the stale
-    # entry is found and updated in place and nothing is created; not read,
+    # `.data` and not reading it produce different outcomes. Read, the stale
+    # entry is found and updated in place and nothing is created. Not read,
     # `existing` is empty, nothing matches and the card is CREATED. Asserting
     # only that the resource was created -- as this check first did -- is an
     # outcome that happens on both paths, so it pinned nothing.

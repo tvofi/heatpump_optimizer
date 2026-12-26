@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run R10-DUTY-SWITCH-PLANNER-PRICE's section of ``tests/features.py`` alone, and its mutants.
 
-WHY IT EXISTS. ``tests/features.py`` has no section filter, and the mutation
+WHY IT EXISTS. ``tests/features.py`` has no section filter. The mutation
 proof of the group (the leg rule's leaf, the switch term, the lost running
 time, the banned candidate, the learner's count cap and its read for the
 planner) runs the section once per mutant. This cuts the section out of the

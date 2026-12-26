@@ -4,7 +4,7 @@
 # <head> with --reviewed-head <reviewed>, against the live verdict/<pr> ref on
 # origin, from the current checkout (which must have both shas). Only the
 # classifier and the packet renderer are stubbed (GREEN, a packet naming the
-# head); state, ledger and the past-three log go to a temporary directory, so a
+# head). State, ledger and the past-three log go to a temporary directory, so a
 # minted nonce is never recorded anywhere a seat reads and nothing is posted.
 # --past-three is passed so a PR past three rounds reaches the carry test.
 #

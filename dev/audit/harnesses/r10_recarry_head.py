@@ -5,7 +5,7 @@
 
 <tree> is a checkout or `git archive` export (base or head). Every python
 heredoc in the seat openers (open_pr.sh, update_pr.sh, handoff_push.sh) that
-writes a `## Head` note is extracted from <tree> and run, as the script runs
+writes a `## Head` note is extracted from <tree>. Each is run, as the script runs
 it (PYTHONPATH=<tree>/tools/pr), over three bodies whose `## Head` heading is
 preceded by text the first substring `## Head` matches:
 
@@ -17,8 +17,8 @@ preceded by text the first substring `## Head` matches:
 and a plain body as the null control. `app_push.sh --recarry` is driven by its
 own `--self-test` (the R10-RECARRY-HEAD arms), not here. The verdict per run
 is pr-contract's reader, `policy_lint.mjs --pr-body --head H` from the checkout
-holding this harness (the writers vary with <tree>, the reader does not):
-`named` when `## Head` names H, `unnamed` when it does not, `crash` when the
+holding this harness (the writers vary with <tree>, the reader does not).
+It reads `named` when `## Head` names H, `unnamed` when it does not, `crash` when the
 writer exits non-zero. A reader that prints no `PR-BODY:` summary line refuses
 the run (rc 1) rather than reading as named.
 """

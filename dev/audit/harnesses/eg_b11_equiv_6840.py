@@ -21,9 +21,11 @@ and untimed forecast rows, and the precipitation-type flag on and off.
 
 Expected, as measured at 95b08306 and again at 9c664109 (this copy), and cited
 by the triage row:
+
     RESULT mutant: cases=552 differing=0 (flag on 0, flag off 0)
     RESULT control: cases=552 differing=264 (flag on 264, flag off 0)
     boundary cases (flag on, every step's snow 0)=276, of them with rain on some step=264
+
 The control moving every wet boundary case shows the probe reaches the
 boundary; the 12 dry boundary cases cannot move under any multiplier.
 

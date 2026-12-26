@@ -7,7 +7,7 @@ at its first head. `gh` is a stub that serves that one review. The detector the
 finding shipped reads source text; this reads the gate's exit code, so the same
 command shows the defect at the baseline and its absence after the fix.
 The merge of main runs a merge driver that writes to stderr, as this
-repository's own drivers do, and the same two questions are then put to the
+repository's own drivers do. The same two questions are then put to the
 merge train (`Train._carries_to`) and the tick (`Tick.owner_reviews`), each
 with its own git runner on that repository: `gh` alone is stubbed.
 

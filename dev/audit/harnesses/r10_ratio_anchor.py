@@ -2,7 +2,7 @@
 
 The finder's harness (tools/audit/round10/study-reseed/reparam_sites.py on
 study/r10-reseed at 2c42ba4a0, sections 6 and 7) stopped running against
-main when learner_newton_step lost its max_step_fraction keyword; this keeps
+main when learner_newton_step lost its max_step_fraction keyword. This keeps
 those two arms, on the same owner-shaped state (scale 1.567, ratio 1.922,
 310/147 samples) and the stock two-zone house, and adds the G-ID-3 arm.
 

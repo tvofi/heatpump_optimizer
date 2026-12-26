@@ -5,7 +5,7 @@
 power entity, a meter, and an estimate. (2) A zone-sensor move through
 ``_async_load_thermal_learning``: a store the coordinator wrote with
 indoor=``sensor.t6``, lower=``sensor.floor_old`` and the owner's learned
-scale 1.2356 / ratio 1.943 (400 samples each), reloaded under each arm, plus
+scale 1.2356 / ratio 1.943 (400 samples each). It is reloaded under each arm, plus
 both ends of the input range (zero evidence; both learners on the 3.0 clamp).
 UA is ``(upper + lower * ratio) * scale`` on the stock two-zone house
 (``tests/profiles.house``), kW/K.

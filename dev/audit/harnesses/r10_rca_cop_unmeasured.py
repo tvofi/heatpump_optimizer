@@ -23,7 +23,7 @@ COP (``_measured_cop.cop``), then ``RESULT`` with a verdict per install:
 ``metered=graded`` on both is the control that the harness can see a sample.
 Without ``--check`` it exits 0: it measures, it does not judge. With
 ``--check`` it is the detector: exit 1 when the watch took a ``null`` or
-``tuya`` sample (the defect), exit 2 when it withheld the ``metered`` one (a
+``tuya`` sample (the defect). It exits 2 when it withheld the ``metered`` one (a
 tree that withholds everything would otherwise pass by skipping), exit 3 when
 a module loaded from outside the named root, else 0. The verdict follows the
 named root whatever the shell's cwd: the harness changes into it first.

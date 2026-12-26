@@ -1,7 +1,7 @@
 """R11-SEAM-config companion to round 11's D17/s2/silent_prefill.py (D17-s2-04).
 
 The finder's harness reads a created entry's ``data`` alone and posts a
-schedule the setup page never showed; once settings are stored in options and
+schedule the setup page never showed. Once settings are stored in options and
 a kept schedule at fraction 1.0 is refused, its walk ends on the refusal and
 its cap arms read flat. This applies the pre-fill pages' own rule to the same
 inputs, at either end of the fix:

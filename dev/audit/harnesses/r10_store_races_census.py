@@ -2,18 +2,18 @@
 """R10-STORE-RACES (#2248, #2674): the setup-refresh store-read census, on any tree.
 
 Runs the census block of a features.py (default: this tree's) against the
-production code of the tree at the cwd, so the census that landed can measure
+production code of the tree at the cwd. So the census that landed can measure
 a tree from before it (a merge base, a mutant) without a second copy of it.
 
 Metric:   per store read the constructor spawns, held alone across the setup
           refresh: the load-assigned state that differs from the serial order
           (read first). census_lost_total = stores with any such state.
-Count key: one arm per held store key; the state compared is every coordinator
+Count key: one arm per held store key. The state compared is every coordinator
           attribute or per-coordinator side table a load assigns (diffed, not
           listed), less ``*_cache``/``*_memo`` memo fields.
 Command:  PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r10_store_races_census.py \\
-              [--features PATH]
-          from the root of the tree under test.
+              [--features PATH].
+          Run it from the root of the tree under test.
 Null control: the serial arm itself (the reads land before the refresh); and
           census_unfenced_differs, every read held at once with every store's
           async_wait_for_read removed, which must read non-empty, or the window

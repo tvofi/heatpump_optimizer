@@ -12,7 +12,7 @@ the newer. ``tests/finite_boundary.py`` drives stub bases; this reads the real
 It prints one JSON line: the core version, the temperature attributes the
 entity publishes (``capability_attributes`` and ``state_attributes``) under
 the metric and the US-customary unit system for a measured indoor reading and
-a NaN one, and every log line naming a deprecated member. Compare the line
+a NaN one. It also carries every log line naming a deprecated member. Compare the line
 for two trees under one core; byte-identical attributes and the deprecation
 lines are the measurement.
 

@@ -5,9 +5,9 @@ Drives <checkout>/tools/audit/seat/merge_train.py's `classify --pr 3045` CLI ove
 #3045's shape (gate and budget-raise-gate failed, one unheld raise, the owner's
 approval on an older head) plus one extra unit per case, with every read stubbed
 the way the self-test's `owed_cli` stubs it. The fix reviewer's probe
-(verdict/3073 evidence/overfire.py) planted the same runs; this companion also
+(verdict/3073 evidence/overfire.py) planted the same runs. This companion also
 answers the gate job's log with the reasons gate.py prints for that shape
-(tools/ci/gate.py `gate()`: a non-success unit, ABSENT, PENDING), so a checkout
+(tools/ci/gate.py `gate()`: a non-success unit, ABSENT, PENDING). So a checkout
 that reads why `gate` is red is measured on the same input as one that does not.
 
     python3 dev/audit/harnesses/r10_fly_raise_reviewable_overfire.py <checkout>

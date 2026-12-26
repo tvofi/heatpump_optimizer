@@ -22,11 +22,11 @@ origin refs):
 
 A reading that is missing is never a verdict: each row counts what it could not
 measure apart from what it measured (no check-run at the reviewed parent, a
-commit this clone lacks, an unfinished run, an unattributed cancel), and only a
+commit this clone lacks, an unfinished run, an unattributed cancel). Only a
 measured item enters a class count.
 
 Read-only on GitHub: every ``gh`` call passes ``tools/audit/seat/gh_read.py``'s
-``is_read`` and runs under its bounded ``retry``/``gh_wait`` rule with explicit
+``is_read``. It runs under its bounded ``retry``/``gh_wait`` rule with explicit
 ``page=N`` pagination (never ``--paginate``).  In the local clone it only
 fetches missing commit objects and writes no ref.  GitHub's silent 1000-run
 listing cap refuses the slice into ``not_reached`` and ``errors`` rather than
@@ -804,7 +804,8 @@ def collect_orphaned_handoff(gh: GhReader, git: GitReader, repo: str,
     """Every handoff topic against R9-ORPHAN-HANDOFF.md 5.1: owed, discharged, aged.
 
     ``orphaned`` is True only when each juncture was read; ``reason`` names the one that decided it.
-    What carries a tip is ``ledger.py``'s ``landed``, the classifier ``bus.sh orphans`` asks, over
+    What carries a tip is ``ledger.py``'s ``landed``, the classifier ``bus.sh
+    orphans`` asks. It runs over
     origin's main and every open pull-request head.  As there, a pull request's name discharges
     nothing by itself: an open one that lacks the tip owes the ``repair`` word, and an ended one
     must have ended at or after the tip's commit.  A topic ``topic_grammar.owes_pr`` exempts is not

@@ -9,7 +9,7 @@ idle step continued. Written by the fixer from the design's spike p2
 harness exists for an outside report.
 
 The sweep: every plan of 4 steps with space draw in {0, 1, 2} kW and hot-water
-draw in {0, 0.2, 0.5, 1, 1.5, 2} kW at floor 0.5, through
+draw in {0, 0.2, 0.5, 1, 1.5, 2} kW at floor 0.5. Each runs through
 ``duty_legs.plan_legs``'s arrays (``_legs``), under every arm of rule first
 {dhw, space} x extra {None, 2.0} x before {IDLE, SPACE, DHW} x stopped
 {false, true} x dhw_min {0, 10, 15} x heat_min {0, 10}. A tree whose
@@ -17,9 +17,9 @@ draw in {0, 0.2, 0.5, 1, 1.5, 2} kW at floor 0.5, through
 
 Per tree, ``entry_short`` counts the split steps whose first leg is hot water
 entered from a stop (after an idle step, or step 0 of a stopped plan) and
-served for less than dhw_min (less ``TOL_MIN``): the closed hot-water compressor segments under
+served for less than dhw_min (less ``TOL_MIN``). These are the closed hot-water compressor segments under
 the minimum. With ``--base DIR`` it also prints, per arm, the steps whose
-legs differ between the two trees (``moved``) and those of them that are not
+legs differ between the two trees (``moved``). It prints those of them that are not
 such an entry step (``moved_elsewhere``, the null: 0 in every arm), and the
 totals over the rule-"space" arms (the second null: 0 moved).
 

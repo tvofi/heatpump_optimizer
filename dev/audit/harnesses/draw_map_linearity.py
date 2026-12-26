@@ -3,7 +3,7 @@
 
 The measurement a local seat ran on one live diagnostics download, ported to
 run on a synthetic fixture this script generates (no row of that download is
-in the tree), and on a seat's own bundle where one is handed to it. It asks
+in the tree). It also runs on a seat's own bundle where one is handed to it. It asks
 whether the metered draw follows the electrical level the code maps to a flow
 set-point, and reads every answer beside the control that would have read the
 same if it were false.
@@ -43,7 +43,7 @@ same if it were false.
 Inputs. Default: the synthetic fixture, seeded, shaped like the measured
 install (a 0.5 to 4.0 kW band, asks piled at the floor, drawn 1.75 x
 ask**0.7, a shallow closed-loop draw on set-point). ``--bundle PATH``: a
-diagnostics download's store rows and cycle rows only (no entity id is read);
+diagnostics download's store rows and cycle rows only (no entity id is read).
 ``--minutes CSV`` adds minute rows ``setpoint_c,draw_kw,inlet_c,ok`` a seat
 extracted from the bundle's replay out of tree (``ok`` 1 for a steady
 heating minute, no booster, defrost or hot-water charge).

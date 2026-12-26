@@ -7,7 +7,7 @@ half-price floor's plan, and keyed its verdict on that race until this
 branch: `j_plain <= j_seeded + 0.1`. The margin is a basin-choice quantity,
 so the verdict moved with the kernel -- +0.1000/+0.0905/+0.0904 on
 Sandybridge/Haswell/Nehalem, -0.2070 on Apple Accelerate (issue #1725,
-PR #1726's null control) -- and because `tools/pr/prepr.sh` step 6b records a
+PR #1726's null control). And because `tools/pr/prepr.sh` step 6b records a
 closure by RUNNING the scripts a diff reaches, every macOS seat's push
 refused. This harness prices the replacement's arm per kernel so the choice
 is made by measurement:
@@ -43,7 +43,7 @@ is made by measurement:
 
 SCOPE OF THE KERNEL AXIS, plainly: this box is an Apple M1 with an
 Accelerate-backed numpy (2.4.6, python 3.14.7), so `OPENBLAS_CORETYPE` is a
-NO-OP here -- there is exactly one locally reachable kernel class, and the
+NO-OP here. There is exactly one locally reachable kernel class, and the
 environment line proves it (no OpenBLAS `Core:` line to report). The Linux
 rows are cited from the tree, not re-taken: the hpo-ci container this
 repository pinned to Sandybridge measured the OLD margin (+0.1000, archived

@@ -11,19 +11,19 @@ subject is `Merge pull request #N from <owner>/record/autofix` (the git rule
 `--grep='from tvofi/record/autofix'` names). Prints:
 
   * per UTC day: merges (one row each) and record merges -- the after-merge
-    comparison runs this over a day before and a day after the change;
+    comparison runs this over a day before and a day after the change.
   * per record merge, summarised (min / median / p90 / max):
       rows    -- row files in its three-dot diff (`git diff M^1...M^2`);
       wait_c  -- first-parent commits main gained between the record head's
                  merge base and its merge: the commits the batch margin
                  under STALE_AFTER_COMMITS must cover;
       wait_s  -- seconds from the record head's commit to its merge;
-      age     -- first-parent commits between its oldest rowed merge and it;
+      age     -- first-parent commits between its oldest rowed merge and it.
   * tail -- record merges whose wait_c reached BATCH_MARGIN_COMMITS, the
-    share of the wait the batch margin does not cover;
+    share of the wait the batch margin does not cover.
   * chain -- record merges that rowed the previous record merge (the record
-    chain: each record merge owing the next a row);
-  * conflicts -- record merges with a row file main also changed while open;
+    chain: each record merge owing the next a row).
+  * conflicts -- record merges with a row file main also changed while open.
   * moved -- record merges the next merged non-record head did not contain
     (a record merge that moved main under an open head).
 

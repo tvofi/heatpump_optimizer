@@ -8,10 +8,10 @@ To measure a baseline, export it first and point --ci at its tools/ci:
 
     git archive <sha> tools/ci tools/pr | tar -x -C "$D" && python3 ... --ci "$D/tools/ci"
 
-A discrete-event replay with a simulated clock: each run is a thread whose
+A discrete-event replay with a simulated clock. Each run is a thread whose
 `prelude.outputs` (the non-code wait, whatever it is called in that tree) and
 `gate.judge` read a fake Actions API over the shared state and sleep on the
-simulated clock; one thread runs at a time, so a replay is deterministic.
+simulated clock. One thread runs at a time, so a replay is deterministic.
 `judge` gets the clock only where its signature takes `sleep`/`now`. Where the
 tree has `tools/ci/sweep.py`, every run's completion starts that tree's sweep
 on the same clock (gate-sweep.yml's trigger), and each re-run it posts re-judges
@@ -44,11 +44,11 @@ Scenarios:
             jobs API's timestamps), each logged gate re-judged by this tree's
             judge() from its `Judge this head` step on; printed beside CI's verdict.
 
-Per scenario it prints every published `gate` verdict with its simulated time,
-then: UNDECIDED-RED (a FAIL whose reason is the deferral), MASKED (a PASS
+Per scenario it prints every published `gate` verdict with its simulated time.
+Then: UNDECIDED-RED (a FAIL whose reason is the deferral), MASKED (a PASS
 published while a real red source exists), DEADLOCK (no gate PASS and no real
-red: nothing at the head ever decides green), and the gates' total wait, all
-over the gates the scenario runs; then RESIDUAL-RED, on a head with no real
+red: nothing at the head ever decides green), and the gates' total wait. These are all
+over the gates the scenario runs. Then RESIDUAL-RED, on a head with no real
 red, the runs whose latest gate, after every sweep has converged, is still the
 deferral's red. DEADLOCK also reads yes when a wait cycle formed: a gate slept
 on a run still in its prelude whose wait_sources waits on that gate's run (the

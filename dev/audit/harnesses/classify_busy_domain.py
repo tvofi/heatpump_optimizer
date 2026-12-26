@@ -1,10 +1,11 @@
 """R11-CARRY-FIXER-CONTRACT harness: a predicate's input domain, run at one rev.
 
 The demonstration owed by fixer.md step 8's domain rule and step 18's
-class-open floor. The predicate is ``merge_train.blind_classify_readers``;
+class-open floor. The predicate is ``merge_train.blind_classify_readers``,
+removed since by 7d1303e774, so at a later rev this prints REFUSED;
 its domain is the spellings of ``classify``'s ``busy`` argument. Verdict
 4ca43a35a5 (#3499, round 3) blocked head 44e0b74b55 ``class-open`` on three
-spellings the predicate did not flag; this corpus is seeded from that
+spellings the predicate did not flag. This corpus is seeded from that
 verdict's planted list and widened by a generated arm (every no-argument
 builtin container constructor and every empty container literal).
 

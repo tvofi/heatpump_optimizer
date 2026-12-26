@@ -4,14 +4,14 @@
     PYTHONPATH=tests/hastub python tests/config_flow_steps.py --self-check
 
     What this catches that nothing else in the suite does (issue #194, tranche
-    1): the nine-step initial flow had its screens fingerprinted by
+    1). The nine-step initial flow had its screens fingerprinted by
 ``tests/golden.py`` and its first three steps probed one at a time by
-``tests/entities.py`` (user, temperature, building_describe -- the token
-verdict stubbed to "ok" wherever it mattered), but no test ever submitted
+``tests/entities.py`` (user, temperature, building_describe; the token
+verdict stubbed to "ok" wherever it mattered). But no test ever submitted
 an answer past the questionnaire: ``building_extras``, ``thermal``,
 ``zones``, ``dhw`` and ``weather_sensitivity`` were never submitted to
 anywhere in the suite, no initial flow was ever walked to
-``create_entry``, and the token verdict branches (``invalid_tibber_token``,
+``create_entry``. And the token verdict branches (``invalid_tibber_token``,
 ``cannot_connect``) were never asserted through the flow at all.  A step
 whose handler stopped calling the next one, a validator that stopped
 firing, the accumulated ``_data`` losing a page's answers on the way to
@@ -35,9 +35,9 @@ pre-fill offer switched on and a heat-pump device in the registry,
 asserting at every hop the next step_id and the data accumulated so far,
 then probes each step's INVALID inputs through the validation code that
 really runs (``comfort_band.errors``, ``_power_errors``, the DHW window
-grammar), and drives the two credential behaviours end to end -- the
+grammar). It also drives the two credential behaviours end to end -- the
 duplicate-entry abort and the reauth round trip -- through the fake Tibber
-session seam the round-2 D10-B harness used: the REAL
+session seam the round-2 D10-B harness used. The REAL
 ``validate_tibber_token`` runs to its verdict against scripted HTTP
 responses, so the branches pinned are the production ones, not a stub's.
 
@@ -47,11 +47,11 @@ Tranche 2 (this file's second half) drives the other two flows:
   ``setup_overview``, ``entities``, ``comfort``, ``hot_water``,
   ``building``, ``thermal_model``, ``tuning``, ``heat_curve``,
   ``building_preset``, ``grid``, ``solar_pv``, ``away``, ``learning``):
-  every page submitted through the handler that really runs, its save
+  every page submitted through the handler that really runs. Each save is
   persisted through ``async_update_entry`` (``AFTER_SAVE_MENU``, the
   stay-in-the-dialog default) or merged into one ``create_entry``
-  (``AFTER_SAVE_CLOSE``), the after-save return routed to the menu the
-  page came from, every per-page validation error, and the
+  (``AFTER_SAVE_CLOSE``). Also the after-save return routed to the menu the
+  page came from, every per-page validation error. And the
   clearing-an-entity-selector-None write-backs -- including that the
   entities page nulls only its own roster (the PV/away/external-heat
   wipe this handler once shipped).
@@ -61,10 +61,10 @@ Tranche 2 (this file's second half) drives the other two flows:
   unreachable branches, and the whole round trip against scripted HTTP,
   had never run.
 
-``--self-check`` is the mutation-proof mode (tests/README.md): it breaks
+``--self-check`` is the mutation-proof mode (tests/README.md). It breaks
 the duplicate guard, the token probe, the options grid month validation,
 the reconfigure guard's own-identity exemption and the grid page's
-peak-hours grammar in-memory, one at a time, and fails unless the checks
+peak-hours grammar in-memory, one at a time. It fails unless the checks
 that are supposed to catch each breakage really fail.  Normal mode must
 pass on an unmodified tree; the self-check must fail on the broken one.
 
@@ -74,7 +74,7 @@ Expected (tolerance 0): every RESULT line reads full coverage --
 ``reauth_round_trips=1``, ``reconfigure_round_trips=1``,
 ``duplicate_aborts=1``.  Baseline measured: 87645f8, re-verified
 identical at 6d83f0b (tranche 1; ``config_flow.py`` byte-identical
-between the two), extended at 9ab836e (tranche 2, the merge base, whose
+between the two). Extended at 9ab836e (tranche 2, the merge base, whose
 ``config_flow.py`` carries the #307 reconfigure flow), MacBookAir10,1;
 every number here is a count, immune to box load.
 """
@@ -206,7 +206,7 @@ ZONES_ANSWERS = {
 }
 # The legionella pair is deliberately a warning case: 60 °C cycle over a
 # 52 °C charge limit is legitimate and must PROCEED, with the warning in
-# the log -- that is a real branch of the dhw handler, counted in the
+# the log. That is a real branch of the dhw handler, counted in the
 # ledger like the errors beside it.
 DHW_SCREEN_ANSWERS = {
     const.CONF_DHW_TANK_VOLUME: 200.0,
@@ -3490,7 +3490,7 @@ NO_DEFAULT = object()
 #:
 #: The arm no longer reads ``default=existing`` (it now offers the stored
 #: value as a ``suggested_value``, which is what lets a clear stick -- see
-#: ``entity_clear_survives_the_flow_manager``); the measurement above is a
+#: ``entity_clear_survives_the_flow_manager``). The measurement above is a
 #: record of that tree, and the same mutation on the current arm is
 #: ``description={"suggested_value": existing}`` -> dropped.
 STORED_ARM_PAGES = ("entities", "comfort", "hot_water", "building")
@@ -3503,7 +3503,7 @@ def entity_field_defaults(result, kinds=("EntitySelector",)):
     A picker is pre-filled either from ``default`` or from
     ``description["suggested_value"]``, and the frontend shows and posts both
     alike, so what this reads is the value the form presents, not the
-    mechanism -- the two differ only after the manager's schema call, which is
+    mechanism. The two differ only after the manager's schema call, which is
     where a ``default`` is refilled for a cleared (absent) key and a
     suggestion is not. ``NO_DEFAULT`` is a marker with neither, which
     ``vol.Optional(key)`` carries: its ``default`` is ``vol.UNDEFINED``, so
@@ -3761,7 +3761,7 @@ async def section_nesting_is_captured():
     ``section()`` is the mechanism #516 groups the wide pages with, and it
     nests the schema rather than flattening it. ``golden.py`` walked one
     level, so a grouped page recorded the section marker and nothing beneath
-    it: grouping ``comfort`` dropped all eleven of its fields, and from then
+    it. Grouping ``comfort`` dropped all eleven of its fields. From then
     on a field added inside that section, a field removed from it, or a
     selector's bounds rewritten there each left ``config_flow.json``
     byte-identical. "No drift" would have meant nothing on exactly the pages
@@ -4159,7 +4159,7 @@ async def options_error_branches():
     # READ BACK through the coordinator (#327, see the note above
     # GRID_ANSWERS). Asserting "the page showed no error" would not be
     # enough -- the failure this pins is a validator that accepts a string
-    # the coordinator then cannot parse, which is silent at the form and
+    # the coordinator then cannot parse. That is silent at the form and
     # only shows up as an every-hour-peak fallback hours later. So the
     # check carries all the way to the mask ``_tariff_hours`` returns.
     #
@@ -4242,7 +4242,7 @@ async def options_error_branches():
 # The residual statement branches (register row config-flow-test-coverage).
 # Every branch below was found missed by the coverage instrument
 # (tools/coverage/coverage_tree.sh) at the merge base this section
-# landed against; each block covers one named production statement through
+# landed against. Each block covers one named production statement through
 # the handler or helper that really runs, with the assertion that dies when
 # that statement is mutated beside it. One branch here is NOT covered:
 # ``_page_schema``'s empty-group guard, which no input can reach (every group
@@ -4452,8 +4452,8 @@ async def residual_statement_branches():
     )
 
     # _same_setting's coercion arms, str against number in both directions
-    # and each way round the try: a form rewrite that changed only the
-    # value's TYPE keeps the stored type; one that cannot be the stored
+    # and each way round the try. A form rewrite that changed only the
+    # value's TYPE keeps the stored type. One that cannot be the stored
     # setting at all keeps the posted value.
     flow, entry, _ = fresh_options(pre_options={const.CONF_PEAK_TARIFF_WINDOW: "60"})
     await flow.async_step_grid(None)
@@ -4723,7 +4723,7 @@ async def residual_statement_branches():
 
     # #1067 W1067-G4: the grid_connection page's silent-mode window takes
     # the hot-water grammar and its two refusals, the short one on its own
-    # key; a valid spec saves; a cleared field saves as empty rather than
+    # key; a valid spec saves. A cleared field saves as empty rather than
     # leaving the old schedule in force under the options merge.
     for spec, want in (("garbage", "invalid_dhw_windows"),
                        ("22:00-22:05", "silent_mode_window_too_short")):
@@ -4869,7 +4869,7 @@ async def residual_statement_branches():
 
     # #1067 W1067-G5: control of the pump's disinfection switch needs the
     # switch. Control with none is refused on the mode's own field and saves
-    # nothing; control with one saves both keys; observe with none (the
+    # nothing; control with one saves both keys. Observe with none (the
     # default) saves as before; and clearing the switch writes None rather
     # than leaving the old one in force under the options merge.
     flow, entry, _ = fresh_options()
@@ -5233,7 +5233,7 @@ def schema_default(result, key):
     a field and the frontend shows and posts them alike, so the value the form
     presents is both of them. ``_NO_DEFAULT`` when the marker has neither:
     ``vol.Optional(key)`` parks voluptuous's UNDEFINED sentinel in ``default``,
-    which is not callable, and that is exactly the difference between the two
+    which is not callable. That is exactly the difference between the two
     arms of the ``_STORED`` rule -- so the sentinel has to be distinguishable
     from a stored ``None``.
     """
@@ -5287,7 +5287,7 @@ async def options_seeded_prefill():
     # The map field is the same hazard in a different shape: a configured
     # point must survive a re-render rather than snapping back to the HA
     # home location, which is a silently wrong answer rather than an empty
-    # one -- the user cannot see that the map moved.
+    # one. The user cannot see that the map moved.
     stored_flow, _, _ = fresh_options(pre_options=dict(seeded))
     empty_flow, _, hass = fresh_options()
     stored_form = await stored_flow.async_step_entities_metering(None)
@@ -5342,13 +5342,13 @@ async def options_cross_page_save_scope():
     the values it rendered -- opening a page and pressing Save without
     editing anything. Afterwards every seeded key the page did NOT offer must
     still hold its seeded value. Pages that DO offer a key are excluded by
-    derivation, so no page has to be listed here as an exception; and a page
+    derivation, so no page has to be listed here as an exception. And a page
     that legitimately derives a key it does not show writes a key the seed
     does not carry, so it never trips this.
 
     Two controls, because the assertion is a negative one. The save must
     really have happened -- a page that refused to save would preserve every
-    key while proving nothing -- and the seed must really be on disk before
+    key while proving nothing. And the seed must really be on disk before
     the save, or the comparison is against a value that was never there.
     """
     R.section("options: a page's save stays inside its own schema (#542)")
@@ -5428,7 +5428,7 @@ async def options_cross_page_save_scope():
 # The walks here go through ``_presented_fields``, which recurses into a
 # ``section()``. A one-level walk does not FAIL on a grouped page, it silently
 # stops asserting -- the same shape as a fixture that moves once and then goes
-# quiet -- so the recursion is proved below against a synthetically grouped
+# quiet. So the recursion is proved below against a synthetically grouped
 # page, with the null control that an ungrouped page gains nothing.
 # ---------------------------------------------------------------------------
 
@@ -5523,7 +5523,7 @@ async def registry_drives_every_page():
     dynamic_rule = getattr(config_flow, "_DYNAMIC", None)
 
     # The table against the code. Deriving the two menus from one column made
-    # "the menus partition the pages" true by construction, so the invariant
+    # "the menus partition the pages" true by construction. So the invariant
     # with teeth is now this one: a page in the table with no handler, or a
     # handler no menu offers, is unreachable either way.
     handlers = {
@@ -5547,13 +5547,13 @@ async def registry_drives_every_page():
     # ``_F`` row, no default and no entry in ``_ABSENT_FALLBACKS``. The check
     # below would otherwise refuse it. This is a design choice stated rather
     # than a hole: the allowance is keyed on the production constant so it
-    # cannot drift from the field the page renders, and the two checks after
+    # cannot drift from the field the page renders. And the two checks after
     # the loop hold it to being transient -- it is not an option key, and the
     # page's own walk asserts it is never written to the entry's options.
     transient = {"modbus_prefill": {config_flow._PREFILL_DEVICE}}
     # #1258: the quick-setup questions page. Its five toggles are transient
     # questions exactly like the device pick -- named in ``quick_setup`` and
-    # mapped onto option keys only by ``quick_setup.derive`` -- so they join
+    # mapped onto option keys only by ``quick_setup.derive``. So they join
     # the transient allowance, keyed on the module's own SHIPPED_ANSWERS (the
     # one source the fresh form's defaults and derive's fallbacks also read,
     # so the allowance cannot drift from the fields the page renders).
@@ -5905,7 +5905,7 @@ async def wide_pages_grouped():
 # makes the whole page un-submittable in silence. Its value is therefore
 # entirely in when it declines to move: widening on a value that is not a
 # number, or on an infinity, would replace a real bound with garbage or with
-# no bound at all, and the page would then accept anything. Each check below
+# no bound at all. The page would then accept anything. Each check below
 # pairs the refusal with the widening that must still happen, because a
 # function that returned None unconditionally would satisfy every refusal.
 # ---------------------------------------------------------------------------
@@ -7056,7 +7056,7 @@ def _noop_static_reads(fallbacks):
 
     A read is proven when ``.get(K, D)`` has a resolvable ``D`` equal to the
     fallback; when ``.get(K)`` meets a None fallback; when a falsy fallback
-    feeds ``or``/``not``/a truth test; or when ``.get(K)`` is an argument of
+    feeds ``or``/``not``/a truth test. It is also proven when ``.get(K)`` is an argument of
     a resolvable function whose other arguments are resolvable and which
     returns the same for None and for the fallback (it is called to find
     out). A key used as a dict-literal KEY is a write, not a read. Any other
@@ -7823,8 +7823,8 @@ async def options_modbus_prefill():
     # The save: what was kept is written, a cleared or blank field is not,
     # and the default prefix is not written as a setting (#1107). The blanks
     # are on keys #1107's own filter would WRITE -- a hot water window, whose
-    # absence is not its default, and a number whose default is not None --
-    # so this pins the pre-fill's filter rather than that one: a blank
+    # absence is not its default, and a number whose default is not None.
+    # So this pins the pre-fill's filter rather than that one: a blank
     # silent-mode window, or a None entity slot, is dropped by
     # _omit_unstored_defaults whatever the page does.
     flow, entry, hass = _g7_flow(_g7_states())
@@ -7983,7 +7983,7 @@ async def options_modbus_prefill():
     # D12-01: the pre-fill save path must carry the same two-zone rule as the
     # building page. A GCHV pump under water control (register 4109 == 0)
     # offered a flow write target whatever the house, and this page's save
-    # never passes through the guarded building page — R9 D14-s2-01 moved the
+    # never passes through the guarded building page. R9 D14-s2-01 moved the
     # OFFER itself onto the canonical rule, so a two_zone_mode=off install
     # with the zone keys present is not offered a target its own save would
     # refuse; an explicit post of it still is, below.
@@ -8179,10 +8179,10 @@ async def options_device_prefill():
     )
 
     # A device from an integration with no source table: no table reaches it,
-    # so the page reads its entity NAMES and says so -- every role that came
+    # so the page reads its entity NAMES and says so. Every role that came
     # from a name, listed as ``role -> name (entity)`` with the friendliest
     # name the page could see (#1262; here the fixture records' own original
-    # names, the states carrying no friendly_name), and no source named
+    # names, the states carrying no friendly_name). No source named
     # because none was read (#1067 W1067-G7b-3).
     flow, entry, hass = _g7_flow()
     _g7b_seed(hass, platform="some_other_integration")
@@ -8219,7 +8219,7 @@ async def options_device_prefill():
     )
     # The supply slot is the corpus's own near-tie trap: this device's T1
     # outlet and its zone-2 outlet are named the words a supply is named with,
-    # so the role is refused rather than half-guessed -- and the page says so
+    # so the role is refused rather than half-guessed. And the page says so
     # by leaving it out of the list above.
     check(
         f"opt_{step}", "happy",
@@ -8305,8 +8305,8 @@ async def options_device_prefill():
 # #1067 W1067-POST1: the same pre-fill, offered while the integration is being
 # set up rather than found in Options later. A device a source G7b can map
 # qualifies -- a source table that proves the model, or the fuzzy fallback
-# filling at least the corpus's own minimum (prefill_offer.QUALIFYING_MINIMUM)
-# -- and the offer sits behind one stored global switch, off by default. With
+# filling at least the corpus's own minimum (prefill_offer.QUALIFYING_MINIMUM).
+# The offer sits behind one stored global switch, off by default. With
 # the switch off the wizard is the merge base's, page for page: nothing new
 # renders and nothing new is written.
 # ---------------------------------------------------------------------------
@@ -8318,7 +8318,7 @@ def _post1_hass(options=None):
 
     Plus one entity belonging to NO device -- a Modbus package's sensors have
     a unique id and no device, which is the install the prefix route exists
-    for -- so a device-less entity cannot make the offer fire, and the walk
+    for. So a device-less entity cannot make the offer fire, and the walk
     has one of those in every arm.
     """
     hass = FakeHass(states={})
@@ -8466,7 +8466,7 @@ async def options_quick_setup():
 
     Quick setup used to be initial-flow-only -- the finish menu is not
     reachable from an existing entry, and reconfigure routes through the
-    first screen and saves -- so an install that missed it at the start had
+    first screen and saves. So an install that missed it at the start had
     no one-page way to answer the house questions. The fix is a page on the
     options top menu: the same questions, written through
     ``quick_setup.derive`` onto the entry's existing options.
@@ -8876,9 +8876,9 @@ async def config_flow_device_prefill_offer():
     )
 
     # A suggested value the pages the keys live on would refuse is refused
-    # here too, before anything is written: a pump whose own hot water
+    # here too, before anything is written. A pump whose own hot water
     # set-point leaves no deadband above the minimum in force is a real
-    # reading (the fixture's register says 46 when the probe says so) and an
+    # reading (the fixture's register says 46 when the probe says so). It is also an
     # impossible configuration to store.
     hass = _post1_hass({_POST1_SWITCH: True})
     hass.states.set(f"number.{slug}_dhw_setpoint", FakeState("46"))
@@ -9370,7 +9370,7 @@ async def device_prefill_preview_texts():
         )
 
     # (b) Friendly names: a device no source table knows is read by entity
-    # name, and the page's account of those roles names the entity the way
+    # name. The page's account of those roles names the entity the way
     # the rest of Home Assistant does -- the state's friendly_name when the
     # state carries one, else the registry record's original name.
     hass = _post1_hass({_POST1_SWITCH: True})
@@ -9406,7 +9406,7 @@ async def device_prefill_preview_texts():
 
     # Null control: a device whose entities carry no name anywhere -- no
     # state friendly_name, no registry original_name -- still resolves by the
-    # words of its entity ids, and the page then degrades to the bare id
+    # words of its entity ids. The page then degrades to the bare id
     # rather than dropping the role it read.
     hass = _post1_hass({_POST1_SWITCH: True})
     from homeassistant.helpers import device_registry as _dr2

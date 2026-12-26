@@ -14,8 +14,8 @@ between its `DRAIN SHARD` header and its `DRAIN:` summary:
 * lives      -- `UNPINNED <site> -- lives` rows (owed a human verdict);
 * split      -- `UNPINNED <site> -- killed by ..., but its anchor also
   covers a site no run killed` rows: killed, but unpinnable, since a
-  disposition covers the whole anchor;
-* timed out  -- `UNPINNED <site> -- skip-timed-out in ...` rows;
+  disposition covers the whole anchor.
+* timed out  -- `UNPINNED <site> -- skip-timed-out in ...` rows.
 * not run    -- `NOT RUN <site> -- not started: ... --budget-minutes` rows;
 * slack      -- minutes between the `DRAIN:` line and the --budget-minutes
   deadline, the deadline taken as the header's timestamp plus the budget

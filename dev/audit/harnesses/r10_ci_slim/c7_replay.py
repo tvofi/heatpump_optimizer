@@ -7,20 +7,24 @@ recorded sample with the PRODUCTION rules.
 --tree is the checkout whose tools/ci/prelude.py and tools/pr/codeql_scope.py
 decide (default: this tree; give a merge-base worktree for the control: it
 has no prelude.machinery or pins_due, and its decide analyzes any .py, so it
-idles nothing it did not idle in the window).
+idles nothing it did not idle in the window). Since that window,
+prelude.pins_due and pins_measured were removed; the harness then takes
+every pins run as due.
 
 THE RULE. Each pull_request run of kind `code` in SAMPLE.json (edit_runs.py
---fetch) is judged on its own diff: `git diff --name-only --no-renames
-B...H`, H its head, B the newest first-parent commit of origin/main created
-before the run (the PR's base at run time; the commits must be fetchable,
+--fetch) is judged on its own diff. That is `git diff --name-only --no-renames
+B...H`. H is its head and B the newest first-parent commit of origin/main created
+before the run (the PR's base at run time). The commits must be fetchable,
 and a run whose diff cannot be read is left as it ran and counted). A job
 costs completed_at - started_at.
-  (a) prelude.machinery(diff) false: tests / arch-instrument, tests / closures,
+  (a) prelude.machinery(diff) false. Then tests / arch-instrument, tests / closures,
       governance / env-matrix are priced at their shortest instance in the
-      sample (a stand-down still starts a runner); governance /
-      instrument-self-tests at 0 (it skips whole).
+      sample (a stand-down still starts a runner). governance /
+      instrument-self-tests is priced at 0 (it skips whole).
+
   (b) codeql_scope.decide(leg, "pull_request", diff) skip where the run
       analyzed: codeql / Analyze (leg) priced at its shortest instance.
+
   (c) prelude.pins_due(delta) false, delta = git diff P...H with P the head of
       the same PR's previous code run in the sample (none: due), counted only
       where a code run of that PR at P concluded the pins measurement
@@ -30,6 +34,7 @@ costs completed_at - started_at.
       tests / mutation-autofix at 0. A tree without pins_measured (round 2's
       rule) takes the delta from P whatever P's runs concluded; a tree without
       pins_due (round 3 dropped C7(c), whose sound rule saved 0 here) saves 0.
+
 Push and dispatch runs are unchanged by construction (each rule reads a pull
 request only) and are counted in the total only.
 """

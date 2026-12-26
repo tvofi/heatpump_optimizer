@@ -3,7 +3,7 @@ machine whose solver lands in basins no table has recorded?
 
 Metric: the number of the fifty-one sweep scenarios the tree's own
 solver-work rule JUDGES (as opposed to exempts), when the multi-start
-cohort lands in a basin the committed table does not hold -- which is what
+cohort lands in a basin the committed table does not hold. That is what
 CI run 33841375106 observed, and what made main red. Reported as
 `covered`, against the tree's own floor (`floor`), plus `fires`, 1 when the
 tree's coverage check would fail.
@@ -23,7 +23,7 @@ Both are given the identical event -- the 22 bimodal scenarios solved into
 a third basin -- because the two shapes differ only in what they compare
 that event against. The perturbation is applied to the OBJECTIVE, which is
 exactly what a different CPU model and BLAS kernel do to a multi-start
-solve; the size, 1e-3 relative, sits inside the 4.41e-5 to 2.24e-3 band of
+solve. The size, 1e-3 relative, sits inside the 4.41e-5 to 2.24e-3 band of
 the fifteen genuine basin changes executed for #346 and three orders above
 same-basin float drift.
 
@@ -149,7 +149,7 @@ def covered(evals: dict, objective: dict) -> int:
 
     Each branch calls the tree's own production symbol. The
     captured-baseline shape is handed the baseline the same runner would
-    have produced from the unchanged merge base -- the same objectives,
+    have produced from the unchanged merge base. These are the same objectives,
     because one environment cannot disagree with itself about a basin --
     which is the entire difference between the two shapes.
     """

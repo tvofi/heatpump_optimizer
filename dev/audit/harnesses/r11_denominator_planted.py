@@ -2,7 +2,7 @@
 """Planted control for the finder's denominator (COMMON.md, "The denominator"; group R11-PRE-FINDER-CONTRACT).
 
 Metric: of two planted coverage rows, one with no denominator and one carrying enumerator, universe and
-examined, how many the driver's `denominatorGaps` (.claude/workflows/audit-find.js, DISPATCH block) passes
+examined. Count how many the driver's `denominatorGaps` (.claude/workflows/audit-find.js, DISPATCH block) passes
 and how many the start evaluation's reader counts as carrying the pair (dimension_read.py's
 WITH_EXAMINED_UNIVERSE, read at the evaluation sha, never copied into this tree).
 Run:      python3 dev/audit/harnesses/r11_denominator_planted.py [--eval-sha SHA]   (from the repository root)

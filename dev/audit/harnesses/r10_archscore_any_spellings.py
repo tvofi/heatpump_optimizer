@@ -3,7 +3,8 @@
 
 Written by the R10-ARCHSCORE-COVERAGE fixer. The finder's ``payload_any_spellings.py`` (round 10, ARCH-s3)
 drives four of the eight spellings the catch-up judge listed; this drives all eight, plus the controls
-that DO state a type, the same way: for each spelling S, ``untyped_payload_keys.measure(tree)["value"]``
+that DO state a type, the same way. For each spelling S, it runs
+``untyped_payload_keys.measure(tree)["value"]``
 on a temp copy of the working tree where every field of payload.py's ``EnergyTotals`` (six keys the
 census sees) is declared ``S``. A spelling that states no type reads 6; one that states a type reads 0.
 The null control switches counter C1b off (``ANY_SPELLINGS = False``, ``ARCHSCORE_ABLATE=C1b``'s
@@ -11,7 +12,8 @@ switch): the eight spellings must then read 0 again, and bare ``Any`` still 6.
 
 The second half reads the same spelling rule from the other side (C14, #2293's round-1 review): for each
 spelling of ``_fold_away``'s parameter type (``away_mode.AwayState``, with ``None``, in a union of either
-order, ``Optional``, ``Annotated``, as a string), how many of the keys ``AwayState.as_dict`` publishes the
+order, ``Optional``, ``Annotated``, as a string). It counts how many of the keys
+``AwayState.as_dict`` publishes the
 payload census sees. Every spelling must read all of them; ``AwayState | int`` (not one class) reads 0, and
 with C14 off (``FOLLOW_ANNOTATED = False``) every spelling reads 0.
 

@@ -10,7 +10,7 @@ R10-MIN-POWER-FLOOR fix extension: the arm `clamp=on_off` takes `clamp_planned_l
 `compressor_modulation: on_off`; an install no probe clamps without the declaration.
 `max_total` is the largest space+DHW step (above p_max 3.5 is a draw the pump cannot
 deliver); `space_only_below_min` counts space steps below 2.5 kW where DHW is off
-(<= MIN_RUNNING_DRAW_KW): in a mixed step space is a diverter share of a compressor that
+(<= MIN_RUNNING_DRAW_KW). In a mixed step space is a diverter share of a compressor that
 runs at >= p_min, so only a space-only step is a sub-minimum compressor level.
 
     PYTHONPATH=tests/hastub:custom_components:tests python3 dev/audit/harnesses/r10_min_power_floor.py [-v]

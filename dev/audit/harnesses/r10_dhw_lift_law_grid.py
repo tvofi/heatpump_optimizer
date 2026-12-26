@@ -1,8 +1,8 @@
 """R10-PUMP-MODEL, D2-s2-01: how many ways one hot-water tank is priced.
 
 `ThermalModel.compute_cop_dhw` prices one kWh into the DHW tank. Until this
-finding it chose between two laws on `cop_flow_carnot`, a SPACE-circuit flag:
-behind a valve, `_cop_law` at the tank's own water temperature (the buffer's
+finding it chose between two laws on `cop_flow_carnot`, a SPACE-circuit flag.
+Behind a valve, `_cop_law` at the tank's own water temperature (the buffer's
 Carnot lift); without one, the plain curve times a linear 0.008/K penalty from
 35 C, floored at 0.5. The ruling on #201 (comment 6240984157) accepted one law
 on every plant; this census is the judge's two grids from that ruling, landed

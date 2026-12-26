@@ -21,16 +21,16 @@ rather than a convention:
    refused too.
 4. a top-level def, class or assignment of a seam script that is a copy of a
    top-level binding of tests/features.py or of tests/plants.py (the shared
-   fixture plants, R11-ARBITER-PLANT) is refused, naming what it binds: a
+   fixture plants, R11-ARBITER-PLANT) is refused, naming what it binds. A
    fixture two scripts read is imported from tests/plants.py, never pasted.
    A copy is the same name bound by the same text up to comments, layout
-   and import aliases (`ast.dump` after `canonical`), whose globals mean the
-   same thing in the seam script: a global read through an import is spelled
+   and import aliases (`ast.dump` after `canonical`). Its globals must mean the
+   same thing in the seam script. A global read through an import is spelled
    as that import's origin before comparing, in each file by its own
-   imports, an attribute read on it joined to one dotted name, so `_SaCoord`
+   imports. An attribute read on it joined to one dotted name, so `_SaCoord`
    and `Coord` imported from one module attribute are one name, as are
-   `pkg.mod.X` and `_m.X` under `import pkg.mod as _m`, and a name imported
-   from tests/plants.py is its bare name there; a name a file binds both by
+   `pkg.mod.X` and `_m.X` under `import pkg.mod as _m`. A name imported
+   from tests/plants.py is its bare name there. A name a file binds both by
    an import and otherwise is compared as written, and one the seam script
    binds nowhere as the reference files spell it. Which reads are global is
    Python's scope rule (`_Scopes`): a name an inner scope binds, as a
@@ -38,8 +38,8 @@ rather than a convention:
    it and the module's outside it. A class body reads a name it binds by the
    order it runs: the module's before the binding, the class's after it. A
    read the source cannot order (a conditional or looped binding, a walrus,
-   an annotation) is compared as written and must resolve like any other;
-   each other global it reads that the seam script binds at top level is
+   an annotation) is compared as written and must resolve like any other.
+   Each other global it reads that the seam script binds at top level is
    bound there by another copy. A statement
    reading a helper the seam script wrote differently is the script's own
    and is not refused. The condition reads seam scripts only: a copy inside
@@ -57,8 +57,8 @@ the gate, not by this check. `--record` writes it; never edit it by hand.
 The seam rule (design revision 1, step A): take the distinct production
 modules a span names (imports and module aliases; `const`, `coordinator`, the
 package `__init__` and the coordinator's solve step, `solve_pipeline`,
-`solve_record` and `fuse_advisor`, excluded); the seam holding the most wins, a tie going
-to the first of ORDER; a module the table does not list counts as `surface`;
+`solve_record` and `fuse_advisor`, excluded). The seam holding the most wins, a tie going
+to the first of ORDER. A module the table does not list counts as `surface`;
 a span naming none goes to `cycle`.
 
 A seam script is created by the first PR that needs it, never empty in
@@ -66,7 +66,7 @@ advance. That PR adds its `run` line to tests/run.sh's lane beside
 features.py, its closure (tests/derive_closures.sh on Linux), its
 `case_select.SCRIPTS` entry and its spans (`--cases`). Each seam script adds
 2 to `script_runs_per_push` and 2 to `script_runs_full_case_pr` in
-tests/ci_budgets.json, both MAX keys: that raise merges only on the owner's
+tests/ci_budgets.json, both MAX keys. That raise merges only on the owner's
 approving review at its head or, under a mandate in force scoped
 `budget-raise` or `all`, with a `## Raise justification` listing the payments
 tried and an `Architecture score: dS` line. The freeze PR's own payment tried
@@ -79,7 +79,7 @@ cannot grow by lines; they can still grow at a constant line count.
 
 The split the owner asked for is not done. Its re-key was priced on the
 spike (handoff-wip/r11-owner-features-split-spike ef2d5cd716) at an
-expected 372156 CPU-s: a point estimate, biased low, from samples of n=6
+expected 372156 CPU-s. That is a point estimate, biased low, from samples of n=6
 (phase E: three finished, three stopped while in flight) and n=4 (MOD), with
 no recorded seed, phase C's x2 assumed and the M and L strata counted at 0.
 It is no bound on the population mean. The figure that alone exceeds the
@@ -342,8 +342,8 @@ class _Scope:
 class _Scopes(ast.NodeVisitor):
     """Builds the scope tree of one top-level statement. A def's decorators,
     defaults and annotations, a class's bases and keywords, and a
-    comprehension's first iterable are evaluated in the enclosing scope; a
-    type parameter binds in a scope between the two; a walrus binds in the
+    comprehension's first iterable are evaluated in the enclosing scope. A
+    type parameter binds in a scope between the two. A walrus binds in the
     nearest scope that is no comprehension."""
 
     def __init__(self):
@@ -488,8 +488,8 @@ def _module_names(node: ast.stmt) -> list[ast.Name]:
 def _global_reads(node: ast.stmt) -> set[str]:
     """The names a top-level statement may read from its module, by Python's
     scope rule (`_Scopes`): a name an inner scope binds is that scope's
-    wherever it is read there, and the module's wherever it is read outside;
-    a read the source cannot decide counts, so its binding must resolve."""
+    wherever it is read there, and the module's wherever it is read outside.
+    A read the source cannot decide counts, so its binding must resolve."""
     return {n.id for n, mod in _resolved(node) if mod is not False and isinstance(n.ctx, ast.Load)}
 
 

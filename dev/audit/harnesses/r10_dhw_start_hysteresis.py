@@ -3,7 +3,7 @@
 Drives the optimizer as ``tests/validate.py`` drives it, over 18 solves (price
 profiles winter_typical and flat; weather winter_cold, winter_mild and
 summer_warm; starting tank 45, 50 and 53 degC; everyday set-point 55; 24 h at
-15 minutes), and counts the planned hot-water runs that do not begin at step 0
+15 minutes). It counts the planned hot-water runs that do not begin at step 0
 against a start temperature of the set-point less each of 2, 4 and 6 K.
 
     PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r10_dhw_start_hysteresis.py [TREE] [--hysteresis K]
@@ -15,17 +15,17 @@ start hysteresis (``ThermalState.dhw_start_hysteresis_k``); a tree without the
 field prints ``hysteresis=unsupported`` and plans as it always did.
 ``--setpoint C`` is the everyday set-point (default 55). ``--step S`` is the
 step of the set-point entity the target is written to: the written target is
-then the set-point rounded down onto it (the charge limit is the set-point),
-every count below is against that written target less K, and the planner is
+then the set-point rounded down onto it (the charge limit is the set-point).
+Every count below is against that written target less K, and the planner is
 handed the entity's grid (``ThermalState.dhw_setpoint_grid``); a tree without
-that field prints ``step=<S> unsupported`` and judges against the set-point
+that field prints ``step=<S> unsupported``. It judges against the set-point
 as it stands, which is the gap a stepped entity opens (58 on a 5 degC step:
 written 55, judged against 58).
 
 RESULT lines, each a sum over the 18 solves:
   runs_not_at_step0                      planned runs beginning after step 0
   runs_at_or_above_minus_{2,4,6}k        of those, begun on a tank at or above the written target - K
-  kwh_planned / kwh_at_or_above_minus_4k planned hot-water kWh, and the share in those runs
+  kwh_planned / kwh_at_or_above_minus_4k planned hot-water kWh, and the share in those runs.
   write_to_start_max_c                   the highest set-point that would start one of the
                                          minus-4 K runs with a 4 K hysteresis (tank + 4);
                                          above 55 it is over the user's charge limit

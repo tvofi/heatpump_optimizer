@@ -4,7 +4,7 @@
 Usage (from a checkout of this repository):
   python3 dev/audit/harnesses/ci-version-edit/recheck_stamp_forgery.py <commit-ish>
 
-Builds a scratch clone whose base carries one claim (`config_flow`), then a
+Builds a scratch clone whose base carries one claim (`config_flow`). It then adds a
 branch commit forging a stamp: VERSION and manifest bumped, a notes heading,
 both claim files re-stamped for the new VERSION with EMPTY lists -- which
 deletes the base's claim. Runs the measured tree's own

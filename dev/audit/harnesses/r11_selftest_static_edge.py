@@ -5,8 +5,8 @@
 
 For each gated step's committed entry (table at --table-ref, default HEAD), every
 file the diff BASE..HEAD changes that the entry already reads is scanned at BASE
-and HEAD for references to tracked paths (literal path strings, a bare file name
-resolved beside the file, Python imports); a reference new at HEAD that the entry
+and HEAD. The scan is for references to tracked paths (literal path strings, a bare file name
+resolved beside the file, Python imports). A reference new at HEAD that the entry
 does not name (files, dirs, probes) is printed: STEP KIND PATH VIA.
 """
 import json, os, re, subprocess, sys

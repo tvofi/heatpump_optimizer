@@ -16,10 +16,10 @@ outdoor (wind 3 m/s, no rain or sun):
             precondition for a single-zone valve on an install's own layout.
 
 Per row: ``held`` is ``_thermostat_held_state``'s room, upper and lower floor;
-``end`` the same three where ``_compute_baseline_power``'s 96-step day ends;
+``end`` the same three where ``_compute_baseline_power``'s 96-step day ends.
 ``plant`` where ``simulate_step`` at ``max_electrical_power`` for 288 steps
 from the held state leaves them -- the plant's own ceiling, its tank at the
-cap -- and ``settled`` the same after 960 steps, where a single-zone slab has
+cap. And ``settled`` is the same after 960 steps, where a single-zone slab has
 stopped moving (R11-VALVE-REFERENCE: its curve's target is ``comfort_ceiling``).
 ``gap`` is the largest of the six held-to-end and held-to-plant moves, K.
 The control is ``valve off``: the install with ``mixing_valve_mode`` none,

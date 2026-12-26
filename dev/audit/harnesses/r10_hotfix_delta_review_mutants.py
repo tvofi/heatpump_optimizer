@@ -10,7 +10,7 @@ each run against the mutated file's own self-test.
 
 Run from the branch's worktree on a clean tree. Each mutant replaces exactly
 one span of one file in place (a span that does not occur exactly once is
-STALE, never silently skipped), runs that file's `--self-test`, prints the FAIL
+STALE, never silently skipped). It runs that file's `--self-test`, prints the FAIL
 lines and restores the file; mutant_guard restores every file on a kill. M0 is
 the unmutated tree and must pass; every other mutant must fail at least one
 check, else it SURVIVED. Serial, because the mutants share files.

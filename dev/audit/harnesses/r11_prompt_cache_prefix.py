@@ -4,8 +4,8 @@
     python3 -I dev/audit/harnesses/r11_prompt_cache_prefix.py --tree <checkout>
 
 Loads <checkout>/tools/audit/seat/cloud_dispatch.py (any revision: it calls `render`
-alone) and renders two reviewers and two fixers whose every seat input differs (repo,
-PR, head, nonce, topic, brief, model, environment), each as the whole prompt (the flag
+alone). It renders two reviewers and two fixers whose every seat input differs (repo,
+PR, head, nonce, topic, brief, model, environment). Each is rendered as the whole prompt (the flag
 path's event) and as the published stub (the event a fired seat opens with). A prompt
 cache prefix is shared only while the request text is byte-identical from its start,
 so the figure is the count of leading UTF-8 bytes the two events share.

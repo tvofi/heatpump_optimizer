@@ -47,8 +47,8 @@ oldest rowless merge is past the threshold is OVERDUE, and one inside it is not.
 
 A RUN THAT COULD NOT LOOK IS NOT A RUN THAT FOUND NOTHING
 ---------------------------------------------------------
-The window is collected from `git log --first-parent` subjects, and a subject
-convention is a PRECONDITION rather than a design choice: this file was written
+The window is collected from `git log --first-parent` subjects. A subject
+convention is a PRECONDITION rather than a design choice. This file was written
 when every merge arrived squashed as ``<title> (#N)``, the repository moved to
 merge commits, and the collector went to zero over a full window while
 reporting the same EMPTY it reports right after a stamp. Two things follow, and
@@ -72,14 +72,14 @@ FIND IT WITHOUT ASKING ANYONE
 -----------------------------
 The ledger is built from git alone, so any clone answers it -- a cursor lane, a
 cloud seat, a session with no GitHub token, or a person. It is deliberately NOT
-committed: a committed ledger is stale the moment it lands, because landing it
-is a push that moves every `commits_after`, and the lane that landed it through
+committed. A committed ledger is stale the moment it lands, because landing it
+is a push that moves every `commits_after`. Also the lane that landed it through
 a pull request re-opened one after each of its own merges (#201's root cause of
 2026-09-17).
 
-The same content goes into #201's body, inside the delimited region below, and
+The same content goes into #201's body, inside the delimited region below. It goes
 into the body rather than a comment ON PURPOSE: the newest comment competes with
-every seat's own posts and is unfindable after forty of them, while a body is
+every seat's own posts and is unfindable after forty of them. But a body is
 singular, is the first thing `gh issue view 201` prints, and editing it notifies
 nobody.
 
@@ -156,7 +156,7 @@ UNREADABLE = "UNREADABLE"
 #: and what matters is not either count but that the newest squash-shaped
 #: subject is old: every first-parent commit after it is a merge commit or a
 #: release stamp pushed straight to `main`. A rule taking only the squash shape
-#: therefore collected the whole of history and nothing since that date, which
+#: therefore. It collected the whole of history and nothing since that date, which
 #: is exactly what this file did -- ``DELIVERY STATUS EMPTY -- 0 rowed`` over a
 #: window whose merges every one named its pull request in the subject.
 SQUASH_SUBJECT = re.compile(r"\(#(\d+)\)\s*$")
@@ -188,7 +188,7 @@ def subject_number(subject: str, body: str = "") -> int | None:
     """The pull-request number a first-parent merge names, or None.
 
     The merge shape is tried first on the subject: a squash subject cannot
-    also be a merge subject, but a merge subject whose branch name happened
+    also be a merge subject. But a merge subject whose branch name happened
     to end in `(#N)` could be read as one, and the number GitHub wrote at
     the front is the authoritative one.
 
@@ -214,7 +214,7 @@ def subject_title(subject: str, body: str) -> str:
 
     A squash subject IS the title with `(#N)` appended. A merge commit's
     subject names a BRANCH and not the work, and GitHub puts the pull
-    request's title on the first non-blank line of the commit body -- which is
+    request's title on the first non-blank line of the commit body. That title is
     what the pending list has to print, because a seat reading
     `pending #1049 fix/d11-publish-concurrency` learns less than nothing about
     what is waiting on it.
@@ -311,7 +311,7 @@ def collect(commits: list[dict], allow: dict[str, str] | None = None,
     this was written against every such residual predated `v6.2.12` --
     hand-written local merge
     subjects from the W1/W2 waves -- so none is reachable from a window a
-    release tag opens, and no single-parent commit anywhere in main's history
+    release tag opens. And no single-parent commit anywhere in main's history
     was taken by `MERGE_SUBJECT`.
     """
     merges: list[dict] = []
@@ -340,7 +340,7 @@ def unchecked_line(unattributed: list[dict]) -> str:
     """The loud half of the collection guard.
 
     Deliberately `policy_lint.mjs`'s `enumSkipLine` shape and its words --
-    `UNCHECKED this run, not confirmed empty` -- because that guard was landed
+    `UNCHECKED this run, not confirmed empty` -- because. That guard was landed
     (#1050) for this same defect one file over: an end-anchored `(#N)` falling
     through to a zero that means "no data" and reads as "no merges". A second
     vocabulary for the same fact would cost a reader a translation and buy
@@ -385,7 +385,7 @@ def classify(merges: list[dict], texts: list[str],
         stale_open = bool(str(m.get("merge_sha") or "")) \
             and open_anchored(n, texts)
         after = int(m.get("commits_after", 0))
-        # A record-class merge disposes itself (`self_disposing`): its own
+        # A record-class merge disposes itself (`self_disposing`). Its own
         # row is the `**open**` self-row written before its merge sha existed,
         # and reading that as stale owed the next record pull request a row,
         # whose merge owed the next -- the chain R10-FLOW-RECORD-PITCH cut.
@@ -497,11 +497,11 @@ def _gh(args: list[str]) -> str:
 #: argv this code runs rather than a copy of it.
 #:
 #: `--match 'v*'` is not decoration. `git describe --tags --abbrev=0` answers
-#: the newest tag of ANY shape, and this repository creates non-release tags:
+#: the newest tag of ANY shape, and this repository creates non-release tags.
 #: `governance.yml`'s own "Choose the window" step carries this flag and says
 #: why in a comment -- `archive-rosters-2026-09` was newer than the release tag
 #: and yielded an empty window. That is the SAME failure this file is being
-#: repaired for, reached by a different route, and the guard below cannot see
+#: repaired for, reached by a different route. The guard below cannot see
 #: it: a wrong tag produces an empty LOG, so there are no merge commits to be
 #: unattributable and the run reports a truthful EMPTY about the wrong window.
 #: Two lanes reporting on "the window" must also agree on which one it is.
@@ -538,12 +538,12 @@ def gather(repo: str, since_tag: str | None = None,
     merge commits in it that could not be attributed to one.
 
     The window starts at the last release tag, because that is the unit the
-    record protocol itself works in -- `policy_lint --record --since <tag>` is
+    record protocol itself works in. `policy_lint --record --since <tag>` is
     what a seat runs -- and because an unbounded window would re-report every
     merge this repository has ever made.
 
     No token and no network: the subject and the parent count are both in the
-    log, so this answers the same on a cloud seat, in a cursor lane and behind
+    log. So this answers the same on a cloud seat, in a cursor lane and behind
     a secondary rate limit, which is the property the original had and the one
     worth keeping. `policy_lint --record`'s API enumerator asks GitHub for the
     commit-to-pull-request map instead and is correct over this same window;
@@ -620,7 +620,7 @@ OPEN_STATUS = "**open**"
 def open_anchored(number: int, texts: list[str]) -> bool:
     """Whether an anchored row line for `number` still reads **open**.
 
-    A row is a record of the MERGE, not merely the pull request, so a merge
+    A row is a record of the MERGE, not merely the pull request. So a merge
     carrying a sha is not rowed by a row written before it landed -- the
     class `record_row.row_matches_merge` plans the rewrite for, read here so
     `classify` reddens over stale rows instead of staying green."""
@@ -728,20 +728,20 @@ def main() -> int:
               "window's start past, and no later window can see it again.")
     # `--check` raises UNCHECKED as well as OVERDUE, and that is a DELIBERATE
     # widening of this flag's exit semantics rather than a side effect. The
-    # argument: this job's whole subject is noticing that something went dark,
-    # and the one state in which it cannot see is the one state it must not
+    # argument: this job's whole subject is noticing that something went dark.
+    # And the one state in which it cannot see is the one state it must not
     # report as a pass -- the vacuous green this file's own docstring refuses.
     # It costs nothing that gates: `delivery-status` is not a required
     # context and a red here blocks no merge, which the report says on every
     # run. The `delivery-status-publish` lane passes `--emit` and not
     # `--check`, so it is unaffected either way.
     # `--require-rows` is `record`'s OWN predicate -- every merged pull request
-    # in the window carries a disposition -- applied at the one place the
+    # in the window carries a disposition. It is applied at the one place the
     # window MOVES rather than where it is merely observed: the release stamp,
     # whose deploy-key tag push moves `<last v* tag>..origin/main`'s start past
     # the very merges it just closed over (#1301/D11-02). It refuses PENDING,
     # and that is the single verdict it and `--check` disagree on. PENDING is
-    # exactly the state of every merge in a window at stamp time -- the merges
+    # exactly the state of every merge in a window at stamp time. The merges
     # are minutes old -- so `--check` is green on precisely the run that can
     # orphan them, and the merges it orphans are unreachable from every later
     # window. PENDING stays green under `--check` because batching is the

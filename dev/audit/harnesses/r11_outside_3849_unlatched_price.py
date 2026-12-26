@@ -5,7 +5,7 @@
 
 Synthetic; no private data. The finding is outside issue 3849 (Bankaifan),
 which has no finder harness; this one reproduces its cases 2, 3 and 03:00 on
-the tree it runs in, and runs on a tree before the fix (it reads only
+the tree it runs in. It also runs on a tree before the fix (it reads only
 ``DutySwitchLearner.planner_pairs``, ``optimizer._switch_cost_fn`` and
 ``optimizer._leg_rule``, and sets ``duty_switch_unlatched`` only where the
 configuration has it).
@@ -13,7 +13,7 @@ configuration has it).
 The record is the issue's: hot water to heating stopped 3, kept 0, n = 2,
 unlatched; heating to hot water never seen. The plans are the issue's ledger
 around 03:00, one hot-water charge split by a single heating step
-(``split``), against the same steps with the charge whole (``whole``): hot
+(``split``), against the same steps with the charge whole (``whole``). They are: hot
 water 2.0 kW, heating 1.0 kW, a 3.0 kW pump with a 0.53 kW floor, one start
 priced 1.0. The combined draw of both is on at every step, so the start term
 sees neither switch; the switch term is all that separates them.

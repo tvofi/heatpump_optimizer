@@ -13,7 +13,7 @@ opening state; the metered kW is f times the unforced emitter mean, f in
 
 Columns: buffer L, n_sub, f, the relative error of the published delivered
 mean against the metered kW with the correction cap at 0 (one forced pass,
-the approved note's shape) and at the production cap, the passes run, the
+the approved note's shape) and at the production cap. Also the passes run, the
 not-converged flag and the shortfall kW. A base without the house keyword
 prints ``NO-KEYWORD`` and exits 0 (nothing to measure there). The null
 control is the 300 L row: n_sub 1, both arms +0.0000.

@@ -2,15 +2,15 @@
 # The standing hpo-ci container: the Linux environment this repository's
 # kernel-sensitive measurements run in (#1725). CI's exact wheels on an
 # amd64 Linux the Mac can reach (colima vz+rosetta; also runs on any amd64
-# Docker host), kernel-switchable at run time with OPENBLAS_CORETYPE so one
+# Docker host). They are kernel-switchable at run time with OPENBLAS_CORETYPE so one
 # box reproduces Haswell / Sandybridge / Nehalem -- SkylakeX SIGILLs under
 # Rosetta (no AVX-512); Apple Accelerate is the native Mac interpreter.
 #
 # Build (standing form on this Mac; <worktree> is the seat's checkout --
 # the macfloat seat's standing mount source was a checkout in a home directory on the Mac.
 # If <worktree> is a linked worktree, its .git file points into the host
-# repository, so mount that too (-v /Users:/Users) for git-based lanes like
-# env_drift.py; the wheel provisioning below itself needs no git repo):
+# repository. So mount that too (-v /Users:/Users) for git-based lanes like
+# env_drift.py. The wheel provisioning below itself needs no git repo).
 #   docker run -d --name hpo-ci -v <worktree>:/repo -v /Users:/Users \
 #       python:3.14.7-slim sleep infinity
 #   docker exec -w /repo hpo-ci bash dev/audit/harnesses/hpo_ci_container_setup.sh

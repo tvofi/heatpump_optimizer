@@ -11,7 +11,7 @@
 // and runs `--only discovery` at each step. <disposition> is the entry PR A
 // adds for a synthetic grammar; `{P}` in it names the second reader's path.
 //
-// The sequence, and the verdict each step must read on the synthetic grammar:
+// The sequence, and the verdict each step must read on the synthetic grammar.
 //   main1 push             one reader, no entry                      clean
 //   PR A by main1          adds the entry                            clean
 //   main2 push             the entry spans one file                  clean

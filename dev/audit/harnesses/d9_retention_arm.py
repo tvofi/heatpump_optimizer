@@ -7,12 +7,12 @@
 Run from the repository root. The finding's own harness (round-12 D9-k3
 `mem/retain.py`) reads the one-solve `--memory-probe`, which the fix leaves
 alone and which stays blind to a 2 KiB/solve leak at both ends. This is the
-companion applying the tree's own rule to the same inputs: it launches the
+companion applying the tree's own rule to the same inputs. It launches the
 gate's retention probe (`stress.retention_readings`, the `--memory-retain`
 subprocess) on summer/1z/space with the finding's perturbation injected
-into the probe process through a sitecustomize hook --
-`HeatPumpOptimizer.optimize` wrapped to append bytes(N) to a module list --
-and judges each slope with `stress.retention_over_budget`, the verdict the
+into the probe process through a sitecustomize hook:
+`HeatPumpOptimizer.optimize` wrapped to append bytes(N) to a module list.
+It judges each slope with `stress.retention_over_budget`, the verdict the
 memory pass calls. Arms run in parallel processes; bytes are contention-free.
 
 Arms: null (N = 0, the null control), leak2k (N = 2048, the finding's

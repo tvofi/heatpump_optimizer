@@ -257,7 +257,7 @@ def scan(hits: Path, clone: Path) -> dict:
     """Each traced syscall touching the clone's delivery rows, by kind and by
     the command that made it: the process's last exec, first four argv
     words, inherited across a fork or thread until the child execs. `open` is an open of a row or of the directory; `list` a getdents64
-    on it; `exec-names` an exec whose argv names dev/programme other than as
+    on it. `exec-names` an exec whose argv names dev/programme other than as
     an exclusion (`:!`, `:(exclude)`); `exec-excludes` one naming it only so;
     `stat` a stat-family call, which reads no content. A path under another
     root (a self-test's fixture repository) is not the clone's and not counted."""

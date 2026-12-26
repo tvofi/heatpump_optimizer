@@ -6,7 +6,7 @@
 
 Run from the branch's worktree with its work committed. Each mutant gets its
 own detached worktree of HEAD (removed afterwards, the branch's own tree is
-never edited), one text substitution that must apply exactly once, and a full
+never edited). It gets one text substitution that must apply exactly once, and a full
 `PYTHONPATH=tests/hastub python3 tests/entities.py` run; the runs go in
 parallel (`--jobs N`, default all). M0 is the unmutated head and must pass
 every check. A mutant is KILLED when entities exits non-zero AND one of the

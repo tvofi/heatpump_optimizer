@@ -10,7 +10,7 @@ same arms can be driven against another revision's copy. This loads
 
 On a base that predates the two behaviours the ordering arms fail (the lease
 ignores priority) and the hold arms fail (an expired slot is stolen while its
-named holder still runs), while the renew guard, the concurrency control and
+named holder still runs). Meanwhile the renew guard, the concurrency control and
 the dead-pid control pass at both ends.
 
 Exit 0 when the base shows at least one failure: the demonstration is live.

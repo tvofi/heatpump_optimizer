@@ -5,8 +5,8 @@
     python3 dev/audit/harnesses/r10_mandate_guard_instances.py <tree root> score
 
 guard: #201 comment 6546832523 as first posted (read from the API's edit
-history, so no copy of the text is kept here), and the same text with the
-group's name replaced, each handed to the tree's
+history, so no copy of the text is kept here). The other is the same text with the
+group's name replaced. Each is handed to the tree's
 `gh_comment.py post --dry-run` for #201. One line per body:
 `RESULT body=<field|field-without-word> rc=<rc> last=<its last line>`.
 Defect present: the field text exits 0. Fixed: it exits 2 (REFUSED) and the

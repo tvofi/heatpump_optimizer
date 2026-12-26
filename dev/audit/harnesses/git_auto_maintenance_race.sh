@@ -9,11 +9,11 @@
 # once two loose objects share the objects/17 shard (builtin/gc.c
 # geometric_repack_auto_condition, odb/source-loose.c's approximate count).
 # The seat's git (2.38) never reaches that condition on a small repository,
-# so this harness MODELS it: a `git` shim on PATH runs the real git, then --
-# after commit or merge, and only when git 2.55's own gate would
-# (run-command.c prepare_auto_maintenance: `maintenance.auto`, falling back
-# to `gc.auto > 0`) -- forks a detached writer that keeps creating files in
+# so this harness MODELS it. A `git` shim on PATH runs the real git. Then,
+# after commit or merge, it forks a detached writer that keeps creating files in
 # objects/pack for WRITE_S seconds, as the repack's temporary pack files do.
+# It forks only when git 2.55's own gate would (run-command.c
+# prepare_auto_maintenance: `maintenance.auto`, falling back to `gc.auto > 0`).
 # The gate is read through the real `git config`, so the shim honours the
 # same config the fix sets, by whatever route it is set.
 #

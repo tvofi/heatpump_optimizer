@@ -8,7 +8,7 @@ The domain probe of the class-open fix review of ddaa547f28 (probe/rev-4258-caa9
 the repair (fixer.md steps 8 and 18), its logic unchanged. It drives
 ``pump_arbiter._observe`` over one planned hot-water step as ``tests/block_duty.py``
 ``_dhw_evidence``'s ``step()`` does (a number DHW set-point, the tank read at the open
-only, the meter at 2.0 kW), adds an actual-duty sensor (``heat_pump_duty_entity``,
+only, the meter at 2.0 kW). It adds an actual-duty sensor (``heat_pump_duty_entity``,
 #4223) reading ``hot_water`` or ``heating`` or none, and prints the closed row's
 ``actual``, ``verdict`` and ``dhw_min`` under a readback ``DHW (Hot Water)`` select,
 an ``assumed_state`` one and a ``Heating`` one.

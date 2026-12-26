@@ -10,7 +10,8 @@ seen. The mutated source is executed in a child with `__file__` set to the real 
 A mutant is killed when the child prints a FAIL line or dies. The baseline, unmutated, must print none.
 
 LIVE below is the two calls those checks make on the pages themselves. Dropping one cannot fail on a clean page, so
-each is shown three ways instead: alone it reads as the baseline; with a defect planted in the text the check reads
+each is shown three ways instead: alone it reads as the baseline. With a defect
+planted in the text the check reads
 the kept call fails by name; with the plant and the dropped call that name is gone.
 
 Prints one line per mutant with the checks that failed, one per live call, then `RESULT baseline_fails=`,

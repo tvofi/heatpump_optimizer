@@ -1,9 +1,9 @@
 // R10-MERGE-SUBJECT-HARDEN (#2697): the differential against main's line guard.
 // #2697 replaces a guard that reads each line whole with one that reads a call's
 // extent, so it may not pass a writer main refuses. This runs both guards'
-// `subjectWriters` over one corpus and prints, per corpus part and in total,
-//   `<part> lines=N refused_main=A refused_head=B main_not_head=K`
-// where N is the lines read, A and B the refused `file:line` keys, and K the keys
+// `subjectWriters` over one corpus. It prints, per corpus part and in total,
+//   `<part> lines=N refused_main=A refused_head=B main_not_head=K`.
+// Here N is the lines read, A and B the refused `file:line` keys, and K the keys
 // main refuses and the head does not: refused-at-main is a subset of
 // refused-at-head exactly when K is 0. The null twin of every generated writer
 // (its subject flag deleted) prints `null refused_main=.. refused_head=..`.
@@ -12,7 +12,7 @@
 // `git show`, the head's from the working tree when no head ref is given).
 // The corpus: the tree's scanned files (the finder's harness surface), the
 // reviewer's plants of round 8 (verdict/2697 evidence: md_plant.sh, probe.mjs,
-// probe2.mjs, probe3.mjs, copied verbatim), and a generated class: every lead
+// probe2.mjs, probe3.mjs, copied verbatim). It also holds a generated class: every lead
 // that holds a closer with no opener on the line, before every writer, tail,
 // indentation and file kind below.
 import { execFileSync } from 'node:child_process'

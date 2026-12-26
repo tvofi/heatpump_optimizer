@@ -19,10 +19,10 @@ harness runs in (a tree without a symbol falls back to what main does):
    the learned (low, high), the idle draw.
 3. ``solves`` (skipped with ``--no-solves``): 16 synthetic installs -- UA
    scale 0.6/1.7 x 750 L buffer or none x hot water off/on x set-point-driven
-   (levels ship rounded) or duty-cycling -- each solved at one spread price
+   (levels ship rounded) or duty-cycling. Each is solved at one spread price
    day starting 21:00 and at its flat mean, with and without the relaxed
    descent (#2445's relaxed start until R11-OUTSIDE-HONEST-STARTS-RUNS). Printed per cell and price: the sha1 of the published plan (the
-   byte-identity null across trees), the objective delta of the relaxed
+   byte-identity null across trees). Also printed: the objective delta of the relaxed
    start, the share of space kWh at near-floor levels (<= 1.1 x p_min) in
    steps priced above the day's median, the cheapest quarter's share of
    space kWh, and ``predicted_savings``. The failure count is printed last.

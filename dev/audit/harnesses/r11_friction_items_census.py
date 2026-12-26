@@ -9,8 +9,8 @@ no marker of its own: a recorded friction with no destination passes both.
 
 For every merged body of the round-11 D13 window (`window.json` beside the
 D13 s2 harnesses), this counts the flagged Friction items `items` returns at
-the checkout and at <base> (that commit's carry_audit.py, read by `git show`),
-and the entries `frictionEntries` returns for the same section:
+the checkout and at <base> (that commit's carry_audit.py, read by `git show`).
+It also counts the entries `frictionEntries` returns for the same section:
 
   CHANGED  pr=<n> base_items=<n> head_items=<n> policy_lint_entries=<n> unmarked_delta=<n>
   DISAGREE pr=<n> head_items=<n> policy_lint_entries=<n>

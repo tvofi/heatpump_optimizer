@@ -9,10 +9,10 @@ made to run on a tree without the loop too (no ``ArbiterInputs.defrosting``,
 no ``ArbiterState.feedback``), so the same command reads both ends.
 
 One line per arm: the plan, the option, the mean measured draw over the last
-30 minutes of a three-hour block, whether every one of those minutes is
+30 minutes of a three-hour block. Also whether every one of those minutes is
 within 20 % of plan, the compressor starts, and the speed at minutes 30 and
-180; then, for part 3, the lowest and highest value written against a
-controller limit with and without its sensor configured, and the lowest
+180. Then, for part 3, the lowest and highest value written against a
+controller limit with and without its sensor configured. Also the lowest
 write beside the gate for a high-limit sensor reading around it. Synthetic
 inputs only. Run from a worktree root:
   PYTHONPATH=tests/hastub:custom_components:tests python3 dev/audit/harnesses/r10_water_setpoint_feedback.py
@@ -207,7 +207,7 @@ def main() -> None:
 
 def lift_row(lift, feedback, hyst):
     """One part-4 arm: energy drawn against the booked, the last 30 minutes,
-    and the settle minute: the first minute from which the 5-minute mean draw
+    and the settle minute. That is the first minute from which the 5-minute mean draw
     stays within 20 % of plan to the end of the run (None: it never does)."""
     plan, minutes = 0.53, 180
     kw = {"lift": lift}

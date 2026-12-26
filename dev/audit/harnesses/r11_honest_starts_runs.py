@@ -10,11 +10,11 @@ request body's figures.
 ``approach`` (R11-OUTSIDE-START-APPROACH, Bankaifan's comment 6944433306 on
 pull request 3670, whose series are one install's): series D's shape as
 1.25 kW falling 12.6 W/min to a 0.53 kW floor, 5-minute means. Printed: the
-excess over the floor (sum of (kW - 0.53) x 5/60), and runs of 15, 30, 45 and
+excess over the floor (sum of (kW - 0.53) x 5/60). Also runs of 15, 30, 45 and
 60 minutes from off as metered over floor energy; the same shape folded five
-times through ``draw_range.fold`` and the entry energy the learner reads;
-then a clamped 0.53 to 3.0 kW house solved with no approach and with the
-learned one: off-to-on edges per day, shipped and received energy, received
+times through ``draw_range.fold`` and the entry energy the learner reads.
+Then a clamped 0.53 to 3.0 kW house solved with no approach and with the
+learned one: off-to-on edges per day, shipped and received energy. Also received
 energy cost, lowest room temperature, and the steps whose received space draw
 passes a 1.0 kW cap the shipped plan keeps. Null controls: a run already at
 the floor has no excess, and the plan with no approach receives its shipped
@@ -24,7 +24,7 @@ array (exits 1 otherwise).
 (``cycling_cost``, ``everything_on``), captured by ``tests/golden.py`` on the
 tree this runs in. Printed per scenario: the space plan's steps between the
 plan's running rule (0.1 kW) and the 1.0 kW floor, the same for the combined
-draw (hot-water levels are the planner's), off-to-on edges of the combined
+draw (hot-water levels are the planner's). Also off-to-on edges of the combined
 draw, energy, ``predicted_cost`` and the lowest room temperature. Runs on a
 tree before the pull request too: it reads the published arrays only.
 
@@ -56,16 +56,16 @@ on and no configured price. The rule measured: the default replaces a
 configured cycling cost of zero on a clamped install and nothing else. For
 each candidate on ``DEFAULT_LADDER`` (zero, then across the options field's
 0 to 10 range), on the ``grid`` mode's clamped unpriced cell and on the two
-fixtures ``fixtures`` reads, each solved clamped at a configured price of
-zero, per solve: off-to-on edges of the combined draw, energy, the
-optimizer's ``predicted_cost`` (the objective carries the start price, so it
-is not comparable across candidates) and the lowest room temperature. Null
+fixtures ``fixtures`` reads. Each is solved clamped at a configured price of
+zero. Per solve: off-to-on edges of the combined draw, energy, the
+optimizer's ``predicted_cost``. (The objective carries the start price, so it
+is not comparable across candidates.) Also the lowest room temperature. Null
 controls, solved with no default and with the ladder's highest: the same
 three installs at their own configured price (clamped), and the same three
 unclamped at price zero; each pair must ship array-equal plans. Exits 1 when
 a null pair differs. On a tree that ships the default
 (``om.CLAMPED_DEFAULT_START_PRICE``) each candidate patches it and the tree's
-own rule applies it, so the nulls test that rule; on a tree without it the
+own rule applies it, so the nulls test that rule. On a tree without it the
 rule is applied by the harness and the nulls hold by construction.
 
 ``gradient``: what the batched finite-difference gradient simulates
@@ -73,7 +73,7 @@ rule is applied by the harness and the nulls hold by construction.
 part of the horizon (a committed mask, hot-water blocks) and one grid cell
 that fixes none, the null. Per solve: gradient calls, the share of their
 variables the bounds fix, the rows the batch objective was handed against
-the rows a batch of every variable holds, CPU seconds, and a sha1 over
+the rows a batch of every variable holds. Also CPU seconds, and a sha1 over
 every gradient returned and over the shipped plan. Runs on a tree before
 the change too: there the two row counts are equal on every line, and the
 two digests are what the change must not move. Exits 1 when the null cell
@@ -83,12 +83,12 @@ has a fixed variable or was handed fewer rows than the full batch.
 measure (design verdict item r3). The sweep's scenarios that price a cycle
 (``sweep_combinations()``, ``cycling`` above zero; all hold hot water) are
 built by its ``build_case`` with a duty-switch pair on the config the case
-constructs, and each solve's CPU is divided by the trailing median of its
+constructs. Each solve's CPU is divided by the trailing median of its
 reference solve, sampled beside it, as the sweep does. Arms: the
-contributor's pair as the tree solves it; the same with the second
+contributor's pair as the tree solves it. Then the same with the second
 descent's guard reading no stop for the length of ``_relaxed_plans`` (one
 descent and one relaxed plan for the stage to commit; the solve's other
-readers of the stops run outside that call); and an
+readers of the stops run outside that call). And an
 empty pair in both forms, the null, which descends once either way. Per
 scenario and arm: the median ratio over ``STRESS_REPEATS`` solves (default
 3), descents per space solve, the calls of the multi-start, and the
@@ -104,24 +104,24 @@ that solve this group's fixtures, once per OpenBLAS kernel (``tests/README.md``,
 "A knife-edge optimizer comparison must be measured across BLAS kernels").
 Per kernel (``OPENBLAS_CORETYPE``; SkylakeX, Haswell, Sandybridge and Nehalem,
 or those named after the mode) both blocks run through
-``tools/audit/seat/features_block.py`` in the checkout this is run from, one thread,
-and each check whose name starts ``acceptance`` is printed with its verdict
+``tools/audit/seat/features_block.py`` in the checkout this is run from, one thread.
+Each check whose name starts ``acceptance`` is printed with its verdict
 and its detail string. Beside them, on the same solves, the two clauses the
 round-4 repair replaced: the order of the two switch weights in starts on
-the modulating clamped install, and the shipped energy within one floor step
-of the relaxed plan's, with the figures each reads, and the two start counts
-of the kept clause. The replaced clauses are
+the modulating clamped install. The other is the shipped energy within one floor step
+of the relaxed plan's. Printed with them: the figures each reads, and the two
+start counts of the kept clause. The replaced clauses are
 the null control of the restated ones: they read False under the kernels the
 restated checks read True on. Runs on a tree before the restatement too,
 where the checks printed are the replaced clauses themselves. Exits 1 when
 a block fails a check or does not complete under any kernel, so the mode
 with one kernel named is a command ``tools/audit/seat/mutant_run.py`` can
-drive; a kernel this processor cannot run is printed as such and counted as
+drive. A kernel this processor cannot run is printed as such and counted as
 not completed.
 
 ``identity [seed]``: the leaf's identity arms (design note round 3, item a2).
 The design review's leaf generator (``ev/reviewer_leaf_props.py`` of the
-round-1 fix verdict at 04e5bcfca3, seed 0 by default), 3000 realizable
+round-1 fix verdict at 04e5bcfca3, seed 0 by default). It draws 3000 realizable
 plans, ``runs.commit`` at band 2 with one-step lengths and the cap at p_max:
 per arm, the masks other than the plan's own. Arms: prices and start price as
 generated; start price zero; a flat price of 1.0 and start price zero; price
@@ -130,16 +130,16 @@ perturbation. Exits 1 when the zero arm moves a mask or its perturbation
 moves none.
 
 ``stage [seed] [cells]``: the candidate stage per call (design note round 3,
-item a2; design verdict item r1), a spy on ``optimizer._commit_runs`` over
+item a2; design verdict item r1). It is a spy on ``optimizer._commit_runs`` over
 the 12 cells of ``descents`` and over the design review's generated solves
-(``ev/reviewer_solve_props.py``'s generator at 04e5bcfca3, seed 1 and 140
+(``ev/reviewer_solve_props.py``'s generator at 04e5bcfca3; seed 1 and 140
 cells by default; 0 cells reads the ``descents`` cells alone).
 Per set: engaged stage calls; of those handed two relaxed plans, the shipped
 score against the same call re-run with the first relaxed plan alone, both
-in their shipped scopes (below, equal, above); and the calls whose first
+in their shipped scopes (below, equal, above). Also the calls whose first
 relaxed plan is realizable beside the tank, shipped changed or not and how
-many price a start. Per changed one: the gain, the relaxed plan clipped into
-the shipped scope's box and scored in that scope less the shipped score,
+many price a start. Per changed one: the gain. That is the relaxed plan clipped into
+the shipped scope's box and scored in that scope, less the shipped score. It is
 printed beside the clip distance (kW the relaxed plan lay outside that box),
 and the edges of the combined draw before and after. Exits 1 when a call's
 two plans score above its first alone or a changed realizable plan scores
@@ -148,7 +148,7 @@ above its clipped relaxed plan.
 ``scan [install ...]`` (R11-DHW-CANDIDATE-STAGE carry 22; outside pull
 request 3529, Bankaifan's): the ``descents`` solve at price phase 30 over
 outdoor means -8 to 4 degC in 1 K steps, per install (duty-cycle and
-modulating clamped unless named): each arm's published objective, and the
+modulating clamped unless named). Printed: each arm's published objective. Also the
 days the two-descent solve scores above the better of its arms alone by more
 than 1e-4, with the largest excess. Null: the empty pair, whose three arms
 must ship one plan on every day; exits 1 on a null day that differs. The
@@ -157,7 +157,7 @@ must ship one plan on every day; exits 1 on a null day that differs. The
 ``coopt [install ...]`` (R11-SEAM-solver-coopt; outside pull request 3529,
 Bankaifan's): one ``optimize`` per ``scan`` day with both descents, and one
 on the -2 degC day with a smart_write valve on the 750 l store (the hold
-rung's install): per install and valve, the mean process CPU seconds per
+rung's install). Printed per install and valve: the mean process CPU seconds per
 cycle and that times ``PI_FACTOR``, the ``_optimize_with_dhw`` calls per
 cycle and how many ran with ``branch_descents``. Run it with
 ``OPENBLAS_NUM_THREADS=1`` on an otherwise idle core; on a tree without the
@@ -165,8 +165,8 @@ flag every solve reads unbranched, which is the cost's null.
 
 ``gap`` (R11-DHW-CANDIDATE-STAGE carry 3, #3849 case 6): the ``descents``
 house made on/off (``clamp_planned_levels``) at a 0.53 kW floor, no duty
-switch, outdoor means -4 to 6 degC in 2 K steps, at a start price of 1.0
-and of 0 (the null): per day, the maximal runs of one or two steps at or
+switch. It runs outdoor means -4 to 6 degC in 2 K steps, at a start price of 1.0
+and of 0 (the null). Printed per day: the maximal runs of one or two steps at or
 under the running rule (0.1 kW) between running steps of the published
 space plus hot-water draw. Exits 1 when the null ships none, a detector
 that reads nothing where no start is priced.

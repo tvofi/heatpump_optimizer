@@ -7,7 +7,7 @@ THE RULE (the enumeration, so a sibling cannot be missed). The file is parsed
 with `ast`; every node of every module-level statement is visited except the
 docstring, the imports, `ROOT`, `self_test` and its `_self_test_main`, `_self_test_seams`,
 `_self_test_vocabulary`, `_self_test_guardrail` and `_self_test_clause`, type annotations
-and the `__main__` guard, and each
+and the `__main__` guard. Each
 operator class below yields one mutant per site and per replacement:
 
     ordering    `sorted(...)` -> `list(...)`; `max` <-> `min`; `any` <-> `all`;
@@ -52,7 +52,7 @@ operator class below yields one mutant per site and per replacement:
 
 BOUNDS. The rule is this list and no more. It does not rename variables, swap
 two different names, insert statements, move a statement more than one block
-or two positions, or replace a literal with an unrelated one; a mutant of
+or two positions, or replace a literal with an unrelated one. A mutant of
 those shapes is outside it, and a reviewer who finds one moving a figure has
 found a class this rule does not close.
 
@@ -66,11 +66,11 @@ M0 is the unmutated emission, which must pass first, or nothing is run.
 
 DISPOSED below names every survivor this harness accepts, keyed on the
 function, the statement and the mutant, each an equivalent mutant with the
-reason it changes nothing: on every input, or, where it says "equivalent on the
+reason it changes nothing. That is on every input, or, where it says "equivalent on the
 bus's inputs", on the bus's and with the input that separates the two named. Prints one line per survivor (and per
 killed mutant with --show-killed), then
-`RESULT mutants=<n> killed=<k> survived=<s> disposed=<d> undisposed=<u> stale=<x>`;
-exit 1 when M0 fails, any survivor is undisposed, or a DISPOSED key matched
+`RESULT mutants=<n> killed=<k> survived=<s> disposed=<d> undisposed=<u> stale=<x>`.
+Exit 1 when M0 fails, any survivor is undisposed, or a DISPOSED key matched
 no survivor (stale -- a disposition that outlives its mutant blinds nothing,
 but it hides that the file moved under it).
 """

@@ -3,7 +3,7 @@
     PYTHONPATH=tests/hastub python tests/features_dhw.py
 
 This is the `dhw` seam's script. The frozen feature script takes no new span
-and no new line (dev/audit/harnesses/features_freeze.py); the legionella
+and no new line (dev/audit/harnesses/features_freeze.py). The legionella
 cycle's R11 checks run here instead, in their own process, over fixtures built
 below: a switch that reverts or refuses, a coordinator on a fake bus, and the
 planner's block of a cycle.

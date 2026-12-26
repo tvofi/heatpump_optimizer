@@ -13,14 +13,14 @@ one number that reruns identically.
                                      moving SPANCALLS by >= min calls
 
 ``steps`` samples every 32nd merge, then halves each sampled segment whose
-ends differ by >= min until its ends are adjacent; a creep made of steps
+ends differ by >= min until its ends are adjacent. A creep made of steps
 under ``min`` is left as residue, the share the STEP lines do not sum to.
 Trees are ``git archive`` copies under $HARNESS_TREES (default a temp dir).
 
 With the fast path applied (the figures ``tests/replay.py``'s
 ``LOOP_CREEP_STEPS`` carries): archive each merge and its first parent,
 apply ``git diff 7c4763c024 <head> -- custom_components/heatpump_optimizer/entity.py``
-to each with ``patch -p1``, and ``count`` each tree; the timed totals
+to each with ``patch -p1``, and ``count`` each tree. The timed totals
 (``LOOP_CREEP_TOTAL``) are ``tools/audit/seat/replay_draws.py interleave``
 between 6715d97332 and 7c4763c024 so patched.
 """

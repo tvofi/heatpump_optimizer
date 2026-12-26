@@ -4,9 +4,9 @@
         python3 dev/audit/harnesses/r10_sav_held_capacity_census.py
 
 Drives ``_thermostat_held_state`` over a grid of installs -- no valve and the
-three throttling valve modes, both zonings, the derived and the
+three throttling valve modes. It covers both zonings, the derived and the
 ``two_tank_4way`` layout, pumps of 4, 6 and 9 kW, valve targets 21 to 40 C,
-outdoor -25 to 18 C -- and books one reference step from each held state at
+outdoor -25 to 18 C. It books one reference step from each held state at
 ``_compute_baseline_power``'s power on a one-step horizon (nothing to
 apportion). The property is the phenomenon's, not an instance's: a held state
 the reference step can keep draws no stored heat on its first booked step.

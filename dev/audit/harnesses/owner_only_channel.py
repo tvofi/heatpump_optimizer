@@ -34,9 +34,9 @@ see a leak.
   SET    the four readers of the declaration agree on one fixture table.
 
 INSTRUCTION-ONLY, no arm, said so that no reader takes a green run for more
-than it is: a roster line written by hand (P6), another dimension's report
+than it is. A roster line written by hand (P6), another dimension's report
 meeting such a matter (P8), and this dimension's own pull requests (P9) are
-closed by rule and by P7's tripwire on the finding id; a weakness described
+closed by rule and by P7's tripwire on the finding id. A weakness described
 in prose without its id is caught by none of them.
 
 Prints one line per arm, then `OWNER-ONLY CHANNEL HELD` or `BROKEN` naming

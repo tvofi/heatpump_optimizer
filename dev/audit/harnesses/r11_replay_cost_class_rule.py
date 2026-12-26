@@ -11,6 +11,7 @@ Prints, under that checkout's own derive_cost_classes / fallback / job_cost:
          "cannot see a 2x cycle" -- the max fallback's blindness (design 0dd3bbc59a s1);
   null:  job 127046649273 at its own ruler, clean as drawn, x 14601119/13179513 (the
          cProfile drift), x 2: its clean offenders.
+
 Build the union: (git show 7c4763c024:tests/replay_cost_draws.tsv; git show
 d1848e39fa:tests/replay_cost_draws.tsv | tail -n +2) | awk '!seen[$0]++'."""
 import inspect, sys

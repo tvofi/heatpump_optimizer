@@ -6,7 +6,7 @@ values, so an entry name that is part of a key renames that key. ``index``
 once read each value back by its key and raised ``KeyError`` on both new
 options pages (Find a setting, All settings as text).
 
-THE CORPUS, generated from the tree under test rather than listed: every
+THE CORPUS, generated from the tree under test rather than listed. It holds every
 option key ``index`` returns for the test suite's base install, every
 six-character window of those keys (``replay_doc.LEAK_MIN_CHARS``: a shorter
 private value is not searched for), and the payload's own key ``settings``.

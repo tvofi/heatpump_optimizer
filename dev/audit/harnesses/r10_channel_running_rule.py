@@ -6,7 +6,7 @@ not above ``MIN_RUNNING_DRAW_KW``) was still counted as a channel heating, by
 any reader comparing that channel's own draw against 0.05 kW. The finder's
 ``f1_active_now.py`` reads the slot arm only where the solve happens to emit
 such a step, which is per machine/BLAS (5 on Linux, 0 on macOS arm64 at the
-same tree), so this drives the readers directly with the same plan.
+same tree). So this drives the readers directly with the same plan.
 
 It hands every reader one synthetic plan whose steps straddle both lines and
 counts, per reader, the steps (or periods) it calls heating on a step

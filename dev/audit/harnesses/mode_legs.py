@@ -9,10 +9,10 @@ read, and the ``--history`` mode the design names for the live bundle is
 not built here, the bundle being private and its output never pushed.
 
 A plan of 15-minute steps is drawn from the seed: heating on most steps, hot
-water in blocks, and both steps whose hot-water share is a whole number of
+water in blocks. It also has both steps whose hot-water share is a whole number of
 minutes, so a pass each minute meets every planned leg end exactly. Every 30
 minutes a re-solve, at a second offset the seed draws (never on a step
-boundary), redraws the hot water of the step being served and the next one;
+boundary). It redraws the hot water of the step being served and the next one;
 its pass runs at that second, the cycle's, and ``duty_switch.planner_fields``
 reads the leg the pump is in, as a solve does. ``pump_arbiter.apply`` runs at
 every minute and every re-solve second, and the pump echoes each mode write.
@@ -28,8 +28,8 @@ Printed, one ``RESULT`` line each:
 * ``space_priced_minus_delivered_kwh``: heating the plans in force price, at
   the step's combined level for the heating minutes ``duty_legs.plan_legs``
   gives under the run's rule (a both step's legs as the arbiter latched them
-  at its first pass), less the heating minutes the pump served at that level:
-  what the execution checks moved after the plan priced it.
+  at its first pass). From that are taken the heating minutes the pump served at that level.
+  That is what the execution checks moved after the plan priced it.
 * ``tank_unpriced_kwh``: hot-water minutes served beyond the plans' own split
   with no minimum (``--heat 0 --dhw 0``), at the step's level.
 

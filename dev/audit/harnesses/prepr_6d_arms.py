@@ -5,14 +5,14 @@
 
 In a throwaway worktree of <commit>, commits one comment line appended to each
 <file> (default `TOUCH`, the paths of slim-p2's diff at 6671786843 that a gate
-cannot scope, code and prose, that still exist), then runs that tree's own
+cannot scope, code and prose, that still exist). It then runs that tree's own
 `tools/pr/ci_predict.py --base <commit> --record-self-tests`, prepr's 6d call,
 with each arm, each restoring job of GRADER and each STEP REPLAY replay timed.
 The diff is the same bytes at any <commit> where the files exist, so two
 commits run on one host, seconds apart, compare the predictor and nothing else:
 `<merge base>` is the before, `<fixed head>` the after. Prints one
-`ARM <name> <s>` line per arm, `JOB` per restoring job, `REPLAY` per replay,
-then `wall_s`, `predict_sha1` (a sha1 of the sorted PREDICT lines: the
+`ARM <name> <s>` line per arm, `JOB` per restoring job, `REPLAY` per replay.
+Then come `wall_s`, `predict_sha1` (a sha1 of the sorted PREDICT lines: the
 before/after identity check `open_prepr_6d.sh` prints) and `predict_lines`,
 `left_to_ci` (the steps the replay budget left to CI) and the predictor's
 last line. Hours at a full diff on a 4-CPU container; run it in the background.

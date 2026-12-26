@@ -5,7 +5,7 @@ Root-cause seat harness (dev/audit/rca/r10-gate-busy-defer-2.md). The two harnes
 was proven with (r10_gate_defer_race.py, r10_ci_gate_core.py) build their run listings by
 hand and import ONE copy of tools/ci per scene. This one feeds the gate the listings GitHub
 actually served, reconstructed from recorded job timestamps, and names the program copy each
-live gate ran (its `programs restored from <sha>` line), so it can answer the question those
+live gate ran (its `programs restored from <sha>` line). So it can answer the question those
 harnesses could not ask: which program judged the red.
 
 Arms:
@@ -32,9 +32,9 @@ Arms:
 
 The fixture is dev/audit/harnesses/r10_rca_gate_busy_defer_2.json (default --fixture).
 A scene's snapshot at time T: a run is listed if created by T, under the attempt started
-latest by T; a job is listed if created by T, `completed` if it completed by T, `in_progress`
+latest by T. A job is listed if created by T, `completed` if it completed by T, `in_progress`
 if it started by T, else `queued`. The judging gates themselves are simulated, concurrently as
-they ran live (the harness refuses a pair whose gates did not overlap): each first reads beside
+they ran live (the harness refuses a pair whose gates did not overlap). Each first reads beside
 its partner's gate `in_progress`; a gate that waited is re-judged with every partner that decided
 at once `completed` from that verdict's time.
 """
@@ -58,7 +58,7 @@ SCENES = [
     ("3261-pair", "3261", "e17fadc1795ebbaaf0f01ed067fbb59aeba90dee", [(42307493684, 8), (42307798573, 8)]),
     ("3265-pair", "3265", "c7c5cef52a49bed59ee4c8a42e495ef2dae30db5", [(42332777827, 4), (42333388705, 4)]),
     ("3255-pair", "3255", "2ad28ecb50906877b34a378cacd8085e6afca029", [(42321825054, 5), (42322943199, 4)]),
-    # three edit gates, attempt 2, started within 2 s after the code run's gate went green (r10-hotfix-gate-busy-defer-p5)
+    # three edit gates, attempt 2, started within 2 s after the code run's gate went green (r10-hotfix-gate-busy-defer-p5).
     # the code run's re-run gate (attempt 2, 17:14:38Z) beside two edit runs whose pr-contract failed
     # closed on codescan_wait's no-source refusal before its own pr-contract ran green (carry 10)
     ("3252-nosource", "3252", "3134798017b1d26994c410206349b06d187559a0", [(42385416529, 2)]),

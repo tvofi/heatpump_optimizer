@@ -15,8 +15,9 @@ Metric (one line per arm): ``per_day`` is the tripped 15/30-minute intervals
 per day for four days; ``end_tripped`` is the state after them.
 Command (tree root):
     PYTHONPATH=tests/hastub:custom_components python3 dev/audit/harnesses/r10_vent_sun_transient.py
+
 Expected (same at the baseline and at R10-NIGHT-FOLDS' head): check schedule
-bias 0.4 K ``[0, 0, 0, 0]``, bias 1.0 K ``[0, 20, 0, 0]``; census schedule
+bias 0.4 K ``[0, 0, 0, 0]``, bias 1.0 K ``[0, 20, 0, 0]``. Census schedule
 bias 0.4 K ``[0, 27, 0, 0]``, bias 1.0 K ``[0, 39, 38, 30]``; every arm
 ``end_tripped=False``. Null control: bias 0.1 K never trips on either schedule.
 """

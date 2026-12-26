@@ -8,18 +8,18 @@ off the live state and its humidity off ``params.ambient_humidity``, where the c
 publishes the current humidity. The sweep, the metric and the count rule are unchanged.
 
 Metric: over climate day x humidity {None,50,75,90,98} x tank 35..55 (valve arm) x UA
-0.15..0.60 x partload {0,0.15} x p_min {1,4} x defrost {off,on}, count the steps where the
+0.15..0.60 x partload {0,0.15} x p_min {1,4} x defrost {off,on}. Count the steps where the
 heat the plan's own step law (``compute_cop(out, hum, flow_temp=tank if throttled)`` times
-``heat_per_cop_kw(cap)``) delivers at the production cap (``_capacity_caps``, the envelope
-learned through the production ``_fold_capacity_envelope`` from the unit's nameplate heat)
-falls below min(demand, demonstrated nameplate heat) - 0.01 kW with no capacity reason
-code; plus min_ratio = min(plan heat at cap / demonstrated heat).
+``heat_per_cop_kw(cap)``) delivers at the production cap falls short. The cap is ``_capacity_caps``, the envelope
+learned through the production ``_fold_capacity_envelope`` from the unit's nameplate heat.
+Short means below min(demand, demonstrated nameplate heat) - 0.01 kW with no capacity reason
+code. Also report min_ratio = min(plan heat at cap / demonstrated heat).
 
 Command (repository root):
-    PYTHONPATH=tests/hastub:. python3 dev/audit/harnesses/r12_capacity_envelope_roundtrip.py [--cell CLIMATE:MODULATION] [--perturb NAME]
-Perturbations (in memory): floor100, floor30, forget1 (coordinator constants); weak90, the
+    PYTHONPATH=tests/hastub:. python3 dev/audit/harnesses/r12_capacity_envelope_roundtrip.py [--cell CLIMATE:MODULATION] [--perturb NAME].
+Perturbations (in memory): floor100, floor30, forget1 (coordinator constants). Also weak90, the
 null control: the unit delivers 0.9 of the model's nameplate heat, so a binding cap must
-show as violations against nameplate and min_ratio 0.9;
+show as violations against nameplate and min_ratio 0.9.
 bucketedge / tankcop are the finder's fix shapes for the pre-fix caps and are not
 meaningful on the fixed tree.
 """

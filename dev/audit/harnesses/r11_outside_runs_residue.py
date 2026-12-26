@@ -10,9 +10,9 @@ mode already reads.
 
 ``matrix``: the D12 combination matrix the commit stage reaches, one solve
 per cell. Axes: the compressor (duty-cycle unclamped at a 1.5 kW floor,
-modulating clamped at 1.5 kW, fixed-speed clamped at 5.5 kW), hot water
+modulating clamped at 1.5 kW, fixed-speed clamped at 5.5 kW). Also hot water
 (on with the contributor's duty-switch pair, a certain stop from hot water to
-heating with 501 s off; on with no pair; off, buffered space only), the start
+heating with 501 s off; on with no pair; off, buffered space only). Also the start
 price (0.3, and 0: the null, where the duty-cycle install never enters the
 stage), two price phases. Per cell: the sha1 of the shipped space and
 hot-water arrays and the objective's repr, the process CPU of
@@ -23,7 +23,7 @@ Exits 1 when an unpriced duty-cycle cell enters the stage.
 
 ``parts``: inside ``_resolved_runs`` on the ``matrix`` cells, every
 candidate re-solved and the winner polished with no memo (the merge base's
-form, 578ebe43c3), step by step beside the tree's own call: CPU of the first
+form, 578ebe43c3), step by step beside the tree's own call. Printed: CPU of the first
 and second candidate's runs and of the polish, which candidate wins and by
 how much, and how often the polish gains. What each cut that changes the
 shipped plan (one candidate, no polish) would save and lose.

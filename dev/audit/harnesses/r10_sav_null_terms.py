@@ -3,7 +3,7 @@
 
 WHY IT EXISTS. ``r10_sav_baseline.py null`` reads 10.83 % saved on a flat
 price with the plant equal to the model. The PR #2411 reviewer wrote this probe
-(round 1, 2026-10-18) to show that residual is not one term: it replays the
+(round 1, 2026-10-18) to show that residual is not one term. It replays the
 harness's null loop exactly and prices a steady thermostat both at the comfort
 target and at the room the plan delivered, through the production
 ``_floor_demand_at_target`` and ``compute_cop``. It is kept here, as the

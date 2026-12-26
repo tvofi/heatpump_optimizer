@@ -7,7 +7,7 @@
 Synthetic; no private data. Survey gap G5 of the round-11 D12 survey. One
 install per row of the combination matrix: control surface x idle draw x
 power meter. Each folds a day of 48 half-hour intervals through
-``draw_range.fold``: 24 the plan asked nothing of, metered at the idle draw,
+``draw_range.fold``. These are 24 the plan asked nothing of, metered at the idle draw,
 then 24 the plan asked 1.5 kW of space whose meter still read the idle draw
 (the pump's own controller holding the compressor off). The flow-set-point
 surface holds its command at the gate while nothing is asked and at mid range

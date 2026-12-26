@@ -286,10 +286,10 @@ def main() -> int:
         print(f"   window from {rid}: at main {s}, this tree unprobed {u}, probed {pr}")
     holds &= wins[0][3] <= budget["critical_path_minutes"] + budget["critical_path_minutes_band"]
 
-    # The controls give EVERY job a probe -- fast (3.14) its own runner's;
+    # The controls give EVERY job a probe -- fast (3.14) its own runner's.
     # each other job, which has no history of its host's speed, a stand-in
     # reading all of its spread in the window as host (its wall over its
-    # fastest), so it prices at a constant and fast (3.14), the one lane
+    # fastest). So it prices at a constant and fast (3.14), the one lane
     # probed from real data, carries the critical path. The stand-ins come
     # from the unperturbed run, so a perturbation is never absorbed by them.
     span = runs[:W]

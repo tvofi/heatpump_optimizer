@@ -20,7 +20,7 @@ Rows, each "folded/intervals scale":
     per draw). ``running`` is the defect (0 at the base); ``idle``,
     ``standby`` and ``duty_cycled`` are what the floor exists to refuse. The
     3.0 kW rows are the gap this PR leaves for the observed-draw cap
-    (dev/programme/carries/carry-2065.json).
+    (dev/programme/carries/carry-2065.json, since deleted by a49c3d5c07).
   * ``selfmod_independent`` -- the reviewer's probe: the plan asks 1.0-2.0 kW,
     the pump draws 1.9-2.55 kW regardless; true COP equals the model's, so the
     right scale is 1.000. ``selfmod_matched`` is its control: draw == ask.
@@ -43,13 +43,13 @@ Rows, each "folded/intervals scale":
   * ``<row>_warm_<fill>`` (R10-COP-LEARNER-DRAW-FLOOR) -- the row behind a
     running-draw window ``draw_range.fold`` filled first. ``run_led``: 60
     intervals asked 3.0-5.0 kW drawing 0.6 x the ask (an overstated 3.0 kW
-    minimum: the pump runs at 1.8 kW); ``run_low``: the same drawing 0.3 x
+    minimum: the pump runs at 1.8 kW). ``run_low``: the same drawing 0.3 x
     (low end 0.9 kW, under ``on_threshold_kw``); ``own``: 60 of the row's own
     interval. The capped floor moves ``min3_running`` under ``run_led`` and
     ``run_low`` and nothing under ``own``, whose asks sit below the minimum.
   * ``held_full`` / ``held_filling`` -- 96 intervals asked 2.6 kW drawing 3.2
     on a 3.0 kW minimum and 4 kW nameplate, behind a full window of such asks,
-    and behind one that fills at interval 48: no evidence ever arrives, so the
+    and behind one that fills at interval 48. No evidence ever arrives, so the
     folded count must equal the base's (a held interval is not a lost one).
   * ``true_0.6_max_cycle_move`` -- the largest change of the COP scale in one
     cycle of the ``true_0.6`` run: a release folds many held intervals at once.
@@ -72,19 +72,19 @@ Rows, each "folded/intervals scale":
     ``heatled_true_<s>_flat_*`` (R11-OUTSIDE-SELF-SETTING-PUMP, owner ruling
     D4) -- a 4 kW nameplate under flat asks of 1.5 kW +-2 % (``flat``), which
     never span ``draw_range.FOLLOW_ASK_SPAN``, so the window's evidence turns
-    unobtainable: a pump drawing ``kw`` +-3 % whatever is asked (2.2 beyond
+    unobtainable. Its variants are a pump drawing ``kw`` +-3 % whatever is asked (2.2 beyond
     ``COP_ASK_TOLERANCE``, 1.6 and 1.4 within it; right scale 1.000), or a
     heat-led one of true scale ``s``. ``_from<s0>`` starts at a persisted
     scale ``s0`` (an install the released learner already walked);
     ``_reload70_400`` round-trips the COP record at ticks 70 and 400,
     ``_lost`` without its scale-response key. ``selfset_2.2_swing*`` and
     ``selfset_2.2_mix*`` (fix review 1 of #3662): the 2.2 kW pump whose draw
-    swings on its own (``swing``, seeds 1 to 5 as ``_s<seed>``), ``swing0_control`` its null control;
+    swings on its own (``swing``, seeds 1 to 5 as ``_s<seed>``), ``swing0_control`` its null control.
     ``_p2``/``_p3``/``_p4`` swing over 2 to 4 cycles, the length of the
     probe's own pairs.
     Each line adds the lowest and
     highest scale, the cycles off 1.000 by more than 5 % (a dither cycle at
-    +-7.2 % counts), the probes started, the furthest the scale sat from a
+    +-7.2 % counts). It also adds the probes started, the furthest the scale sat from a
     running probe's base in dither steps (``band``: 0.500 is the centred
     level, 1.000 the one-sided level at a clamp), and the verdict.
     These runs are open loop: the ask stays fixed whatever the scale, as the
@@ -176,7 +176,7 @@ class ClosedLoop:
 
     Each tick's ask is the first step of a production ``HeatPumpOptimizer``
     plan, solved on the coordinator's own thermal model (so at its current,
-    possibly dithered, COP scale) from the plant's state, on a fixed fixture:
+    possibly dithered, COP scale) from the plant's state. The fixture is fixed:
     a flat price and ``OUTDOOR_C`` over a ``HORIZON_H``-hour horizon (a day's
     solve per tick is the open loop's runtime times ~15, so the horizon is
     shortened and the row names say so). The plant then receives the heat
@@ -230,8 +230,8 @@ def run(pairs, p_max=14.0, p_min=1.0, true=None, noise=0.0, reload_at=None, warm
     learner's record round-trips through its store form (``lose_verdict``:
     without its scale-response key). ``stats``: a dict that receives the
     lowest and highest scale, the cycles off 1.000 by more than 5 %, the
-    probes started and the furthest the scale sat from a running probe's
-    base, in dither steps, and the latched scale-response verdict (``-``
+    probes started. It also receives the furthest the scale sat from a running
+    probe's base, in dither steps, and the latched scale-response verdict (``-``
     where the code has none). ``reprice``: the heat, kW, a plan re-pricing
     its ask against the scale asks for each tick (asked = reprice / scale,
     drawn = reprice / ``true``). ``closed``: each tick's ask is a
@@ -305,7 +305,7 @@ def flat(n: int, drawn=None, seed: int = 7) -> list[tuple[float, float]]:
 
 def swing(n: int, kw: float, parts, seed: int, phase: float = 0.0) -> list[tuple[float, float]]:
     """``n`` flat asks of 1.5 kW +-2 %, each beside a draw of ``kw`` x (1 +
-    sum a sin(2 pi t / p + phase)) +-3 % for each (a, p) of ``parts``: a pump
+    sum a sin(2 pi t / p + phase)) +-3 % for each (a, p) of ``parts``. It models a pump
     setting its own power, which swings over p cycles whatever is asked."""
     rng = random.Random(seed)
     out = []

@@ -11,7 +11,7 @@ the instance rather than the property:
 This applies the tree's own rule to the probe's inputs.
 
 Part 1 (the probe's series, through the coordinator's OWN detector): a fresh
-real coordinator per arm, its ``_vent_cusum`` fed 96 x 15-min samples of a
+real coordinator per arm. Its ``_vent_cusum`` is fed 96 x 15-min samples of a
 constant cold bias (-0.00, -0.05, -0.10, -0.40 K), then the same arm with a
 window planted on top (the bias plus a further -0.50 K for 4 samples).
 Property: no bias arm trips; every planted window does.

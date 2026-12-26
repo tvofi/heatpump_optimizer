@@ -20,7 +20,7 @@ the row ``savings_months`` publishes, then splits it from
   timing  the row's saving less the volume term
 
 The install: 96 one-hour intervals; the plan heats 2.0 kW on the even hours
-(the cheap ones of the varying profile) and idles on the odd; the thermostat draws 1.0 kW flat (the plan's
+(the cheap ones of the varying profile) and idles on the odd. The thermostat draws 1.0 kW flat (the plan's
 modelled volume); the meter reads ``FACTOR`` times the plan's model. No bundle
 data: every figure is the synthetic install's.
 

@@ -10,12 +10,13 @@
 # `origin` at a throwaway bare repository holding main=<rev> and
 # handoff/r10-raise-paths=<the raise>, so nothing leaves this machine. Then
 # drives each path with prepr/good.md's body (no section), and again with
-# prepr/raise/good.md's (a section the gate accepts) as the null control:
+# prepr/raise/good.md's (a section the gate accepts) as the null control.
 #   prepr       `prepr.sh --body-check`, step 7's body_line (open_pr.sh's step 7)
-#   body_push   `body_push.sh`, refused before its push (the push target is the bare repository)
-#   body_patch  body_patch.sh's own `contract` function, extracted, `gh` stubbed to no reds
+#   body_push   `body_push.sh`, refused before its push (the push target is the bare repository).
+#   body_patch  body_patch.sh's own `contract` function, extracted, `gh` stubbed to no reds.
 #   pr-contract the workflow's own `List the paths` and `Check the body` run blocks, read
-#               out of .github/workflows/pr-contract.yml and run under bash -e
+#               out of .github/workflows/pr-contract.yml and run under bash -e.
+#
 # Metric, one line per path and body:
 #   PATH <name> body=<none|section> rc=<n> raise_errors=<n>
 # raise_errors counts ERROR lines naming `Raise justification` or the raise;

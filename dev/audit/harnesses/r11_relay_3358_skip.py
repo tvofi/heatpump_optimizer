@@ -11,7 +11,7 @@ from this checkout through alternates, refs written directly, nothing pushed):
   null     d07f8e9e   62542627 (+ body)            577c6974 (+ body)        both
 
 577c6974 is the head's first parent and stands for the older handoff the relay had applied
-(its last update of #3358 ended OK on 2026-11-09 at an older tip); d07f8e9e is the head the
+(its last update of #3358 ended OK on 2026-11-09 at an older tip). d07f8e9e is the head the
 handoff was applied at by hand, which contains 62542627. update_pr.sh, approve and dispatch
 are stubs; the stub update records its arguments. Prints, per case:
 

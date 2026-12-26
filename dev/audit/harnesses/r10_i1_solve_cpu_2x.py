@@ -4,7 +4,7 @@ second, and does an unchanged tree stay quiet?
 
 Metric: the baseline half is captured exactly as the sweep captures it
 (stress.capture_baseline_work: a pristine worktree of ``ref``, the shared
-WORK_PROBE_DRIVER, a child process); this tree then solves the same
+WORK_PROBE_DRIVER, a child process). This tree then solves the same
 scenarios in process, a reference sample before each as the sweep takes
 one, with every optimize() call's CPU scaled by ``--factor``
 (stress.cpu_scaler, the finder's injection). The production statistic

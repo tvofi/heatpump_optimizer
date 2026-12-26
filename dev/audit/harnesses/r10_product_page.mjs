@@ -25,7 +25,7 @@
 // Design choices the checks encode. The 40 px floor is read on every displayed
 // link, button, summary, tab stop and radio pill, both dimensions, EXCEPT a link
 // in a line of text (computed display inline, with a text node beside it in its
-// parent): that link takes its line's height, which is WCAG 2.5.8's inline
+// parent). That link takes its line's height, which is WCAG 2.5.8's inline
 // exception, and the check prints how many it exempted. The keyboard check takes
 // a radio group as one tab stop (its checked radio) and a tab list as one (its
 // tabindex 0 tab), and reads a radio's ring on its pill.
@@ -396,7 +396,7 @@ for (const width of [1440, 360]) {
   const { ctx, page } = await open({ viewport: { width, height: 800 } });
   await page.evaluate(() => { let n = 0; for (const e of document.querySelectorAll("body *")) e.dataset.k = String(n++); });
   // Every displayed control, whatever its tabindex says: only a radio that is not its group's checked one and a tab
-  // that is not its list's tabindex 0 tab are left out, because the group and the list are one stop each.
+  // that is not its list's tabindex 0 tab are left out. That is because the group and the list are one stop each.
   const want = await page.evaluate(() => [...document.querySelectorAll('a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])')]
     .filter(e => e.getClientRects().length && !e.disabled
       && !(e.type === "radio" && !e.checked && document.querySelector(`input[type="radio"][name="${e.name}"]:checked`))

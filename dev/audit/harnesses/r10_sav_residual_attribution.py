@@ -7,10 +7,10 @@
 the arm ``valve_arm`` runs) with the plant step and the booked reference
 wrapped, never changed. Per plant step, in kWh_th: the plan's pump heat
 ``cop * heat_per_cop_kw(P) * dt`` and its store change (``_stored_thermal_energy``
-next less now), so its loss; and the booked reference stepped once from its
+next less now), so its loss. And the booked reference stepped once from its
 held state (``_thermostat_held_state`` at 21 C) at the power the harness
 booked for that step, its pump heat at ``_reference_cop`` and its store
-change, so its loss; beside the steady floor demand at 21 C and at the
+change, so its loss. These sit beside the steady floor demand at 21 C and at the
 room the plan delivered (the comfort term's rule).
 
 The harness's residual is ``ref - comfort + stored - plan``. With each

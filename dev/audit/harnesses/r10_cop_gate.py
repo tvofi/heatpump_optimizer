@@ -11,14 +11,14 @@ Two arms, both through the production symbols:
   * ``owner`` (needs the PRIVATE bundle path; derived ratios only): the
     accuracy store's metered rows feed ``draw_range.DrawRange`` as the
     finder's harness does (``is_running_space``, the owner's configured
-    range), ``follows_ask`` judges that window, and
+    range). ``follows_ask`` judges that window, and
     ``accuracy.MeasuredCop.judge_ratio`` replays each row past the duty
     floor against it. ``folds_within_tolerance`` is the count of rows that
     fold within ``COP_ASK_TOLERANCE`` of the ask while the window says the
     draw does not follow it (the defect: nonzero at the base, 0 at the head).
   * ``synthetic`` (no bundle): a 14 kW / 1.0 kW install whose draw is 2.2 kW
     whatever it is asked (``selfset``, a flow set-point's shape), and its null
-    control whose draw is 1.3 x the ask (``follows``); 12 intervals asked
+    control whose draw is 1.3 x the ask (``follows``). There are 12 intervals asked
     2.1 kW drawn 2.2 kW (inside the tolerance) through the coordinator's
     ``_learn_measured_cop``. ``selfset`` folds 12 at the base, 0 at the head;
     ``follows`` folds 12 at both ends.

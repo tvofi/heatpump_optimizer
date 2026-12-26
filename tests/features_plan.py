@@ -6262,10 +6262,10 @@ R.check(
 )
 
 # Refill cap in _deferred_energy_cost and _settle_horizon:
-# 1) Deficit capped at cheap source_price, unchanged at dear source_price;
-# 2) Sign-symmetric surplus credit capped equally (_charge + _credit == 0);
-# 3) Balanced stored_gap == 0.0 with cop_dhw != cop stays unchanged (both signs);
-# 4) Negative electricity price preserved even with source_price == 0.0;
+# 1) Deficit capped at cheap source_price, unchanged at dear source_price.
+# 2) Sign-symmetric surplus credit capped equally (_charge + _credit == 0).
+# 3) Balanced stored_gap == 0.0 with cop_dhw != cop stays unchanged (both signs).
+# 4) Negative electricity price preserved even with source_price == 0.0.
 # 5) _settle_horizon passes end_price to both house_end and end (DHW), wood declares none.
 _hs_p4_ref_p = _dsp_om.ThermalParameters(
     mixing_valve_mode="manual", buffer_tank_volume=750.0, dhw_enabled=True)

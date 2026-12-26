@@ -4,7 +4,7 @@ content blocker's generic element-hiding rules target, per filter list.
     python3 -I dev/audit/harnesses/r10_card_blocker_names.py [<git ref>]
 
 Fetches the lists at run time (nothing is vendored: EasyList is GPLv3 /
-CC BY-SA), keeps each generic `##<selector>` rule (no domain), and reports
+CC BY-SA), keeps each generic `##<selector>` rule (no domain). It reports
 every card name a rule targets by a plain `.name` / `#name` token or a
 `[class|id <op>= "v"]` attribute test (=, ~=, ^=, $=, *=, |=). The card's
 names are tests/card_rig.mjs's cardNames, the reader tests/card.mjs's

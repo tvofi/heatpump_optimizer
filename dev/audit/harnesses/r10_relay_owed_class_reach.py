@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """r10_relay_owed_class_reach.py -- which relay OWED rows does the tick clear? (R10-RCA-HANDOFF-SLIP)
 
-The enumeration is the writer set, not a list of kinds: every line of
+The enumeration is the writer set, not a list of kinds. It takes every line of
 cloud_relay.sh before its `self_test()` (the self-test's fixture rows write no
-production OWED) that writes an OWED row -- `logline OWED "..."`, a call of
+production OWED). It takes those that write an OWED row -- `logline OWED "..."`, a call of
 `owed`, a literal `printf 'OWED ...' >>` (all appended to the log), or
 `level_line <kind>` (the level file, a tree at or after b38c6431a). Each
 writer's row is built from its own source text (`$pr` -> a PR number of its
@@ -18,7 +18,7 @@ POSTED rows, and with a POSTED for every writer's PR after its OWED rows.
 
 Classification is by what the tick under test does, never by the row's own
 tokens: an event the first read prints and the second does not is cleared by
-its PR's POSTED; one the second still prints is uncleared; one the first does
+its PR's POSTED. One the second still prints is uncleared. One the first does
 not print is unreported. A level is live (no POSTED closes it), so its count
 is the lines printed against one item per level writer; a surplus is history
 replayed as a level. Healthy: events_uncleared=0 events_unreported=0

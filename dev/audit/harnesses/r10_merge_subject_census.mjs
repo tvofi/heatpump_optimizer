@@ -12,8 +12,8 @@
 //    by hand: a merge call among them is a spelling the guard misses;
 //  - every `pr` word followed by a `merge` word on a later line, with at most
 //    three tokens (runs of neither whitespace nor commas) between them and only
-//    whitespace, commas, `\` and `#` comments around those, whose `pr` no
-//    MERGE_CALL match covers (SPLIT), and how many of how many: the calls the
+//    whitespace, commas, `\` and `#` comments around those. Count the ones whose `pr` no
+//    MERGE_CALL match covers (SPLIT). Also how many of how many: the calls the
 //    line rule cannot list, an argv wrapped or exploded across lines;
 //  - every MERGE_CALL match whose statement (its first line to the next blank
 //    line) holds a SUBJECT_ARG flag outside the extent `callExtent` reads

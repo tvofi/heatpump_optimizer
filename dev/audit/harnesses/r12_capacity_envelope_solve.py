@@ -8,20 +8,23 @@ D2 M2 capacity-envelope, end to end: what the learned cap costs a solved plan in
 
 Metric (one line): degree-steps (K x 15-min step) the solved plan's room trajectory
 (``ThermalModel.simulate_trajectory`` on ``HeatPumpOptimizer.optimize``'s power schedule)
-spends below the comfort floor, with ``power_caps_extra`` = the production
+spends below the comfort floor. Arm ``cap`` runs with ``power_caps_extra`` = the
+production
 ``HeatPumpOptimizerCoordinator._capacity_caps`` over an envelope learned through the
-production ``_fold_capacity_envelope`` from the unit's own nameplate heat (arm ``cap``),
-against no cap (arm ``nocap``) and against the cap priced at the tank flow the evidence
-was delivered at (arm ``tankcop``, the fix's shape, in memory).
+production ``_fold_capacity_envelope`` from the unit's own nameplate heat.
+It is set against no cap (arm ``nocap``) and against the cap priced at the tank
+flow the evidence was delivered at (arm ``tankcop``, the fix's shape, in memory).
 Count key: the room trajectory the plan's own power schedule produces.
 
 Command (from the export root):
     PYTHONPATH=tests/hastub:. python3 dev/audit/rounds/round12/D2/m2_capacity_solve.py [--climate=NAME ...]
 Null control: plant=direct (no valve) -> cap and nocap arms agree (no comfort cost).
 Expected at baseline 20d2f3a9e583cf61f8e76cfa9ff6b0c024b9d674 (tolerance 0.5 degree-steps on
-the solver's own float noise): winter_cold valve ua0.3 tlearn55 cap 43.412 / nocap 1.440 /
+the solver's own float noise). They are: winter_cold valve ua0.3 tlearn55 cap
+43.412 / nocap 1.440 /
 tankcop 1.408; tlearn45 13.301 / 1.638 / 1.477; winter_mild valve ua0.6 tlearn55 104.231 /
-15.434 / 15.439; direct rows cap - nocap within 0.12 (winter_cold ua0.3 2.454 vs 2.466).
+15.434 / 15.439. The direct rows cap - nocap within 0.12 (winter_cold ua0.3
+2.454 vs 2.466).
 Machine: shared Linux sandbox; numbers are solver outputs, not timings.
 """
 import os

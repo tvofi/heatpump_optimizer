@@ -20,11 +20,11 @@ Command (tree root):
     PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r10_vent_bias_window.py [--days 14] [--seeds 2]
 
 Scenarios: delivery g in {1.0, 0.6, 0.4} (the plant receives g x the commanded
-power the model replays: a meter or COP off by 1/g), UA truth 1.0 or 1.6 x the
-prior (or a drop to g on day 4: a fault arriving mid-life), power by a smooth feed-forward + P loop ("pi") or a hysteresis on/off
+power the model replays: a meter or COP off by 1/g). UA truth 1.0 or 1.6 x the
+prior (or a drop to g on day 4: a fault arriving mid-life). Power is by a smooth feed-forward + P loop ("pi") or a hysteresis on/off
 thermostat ("onoff", full power in blocks: the hardest shape for a bias that is
-proportional to power), with no window or a planted one (an extra ``vent_w_k``
-W/K on the sensed upper zone, opened on day 10 at 18:00 for ``hours``; the
+proportional to power). There is no window or a planted one (an extra ``vent_w_k``
+W/K on the sensed upper zone, opened on day 10 at 18:00 for ``hours``. The
 sizes are ``WINDOWS``). false_onsets_h lists the hours (from the start) at
 which a freeze outside the window began.
 
@@ -72,7 +72,7 @@ KEYS = ("indoor_temp_entity", "outdoor_temp_entity")
 WINDOW_DAY, WINDOW_HOUR = 10, 18.0
 #: (extra W/K on the upper zone, hours open). The upper zone's own UA is
 #: 100 W/K here, so 300 W/K is a window opened wide for airing and 150 W/K a
-#: tilted one; 100 W/K moves the residual (~0.13 K per 15 min at dT 16 K)
+#: tilted one. 100 W/K moves the residual (~0.13 K per 15 min at dT 16 K)
 #: barely past the CUSUM's per-sample drift allowance, below its reach.
 WINDOWS = ((0.0, 0.0), (300.0, 2.0), (300.0, 8.0), (300.0, 12.0), (150.0, 4.0), (100.0, 8.0))
 #: (delivery g, UA truth / prior, day the delivery drops from 1.0 to g or

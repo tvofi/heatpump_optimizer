@@ -3,7 +3,7 @@
 
 Metric, one line: for each grading command a base-restoring CI job runs, the
 rc and normalised output on a planted tree whose data sits at the reorganised
-location, against the same on today's tree; and whether each workflow's
+location, against the same on today's tree. Also whether each workflow's
 restore step restores from a base that holds its graders at either location.
 
   graders   two shared clones of HEAD. `old` is the tree as committed. `new`
@@ -234,8 +234,8 @@ def arm_neither(base: str, tmp: Path) -> int:
     # rows a grader of the data computes, not the budget gate's diff window.
     a.pop("budget_raise_gate"), b.pop("budget_raise_gate")
     # codeowners_gap's verdict is about the base's .github read by HEAD's
-    # graders, which load tests/layout.py the base's CODEOWNERS does not own;
-    # its one data read, required-contexts.json, sits in a try that returns no
+    # graders, which load tests/layout.py the base's CODEOWNERS does not own.
+    # Its one data read, required-contexts.json, sits in a try that returns no
     # refusal when the file is at neither path, at both ends.
     print("  neither codeowners_gap --check: not compared (its verdict reads .github, not the deleted data)")
     a.pop("codeowners_gap --check"), b.pop("codeowners_gap --check")

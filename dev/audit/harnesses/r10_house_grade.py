@@ -28,7 +28,8 @@ Arms (each prints RESULT lines):
 Metric (one line): era_spread at ratio 1.0, and owner_min/owner_max.
 Command (repository root):
     PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r10_house_grade.py
-Expected at the head:
+Expected at the head.
+
     EXPECTED RESULT era_spread=0.0
     EXPECTED RESULT owner_min=35.2
     EXPECTED RESULT monotone=True

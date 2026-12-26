@@ -6,8 +6,8 @@
 
 One row per Tests run (workflow `CI`, job `tests / fast (3.14)`, once the layout
 cut-over landed; `Tests` before it, so the series stays continuous) with event
-`push` on `main` created at or after SINCE:
-created time, head SHA, and each script's seconds from run.sh's closing
+`push` on `main` created at or after SINCE.
+Each row holds created time, head SHA, and each script's seconds from run.sh's closing
 timing table (`   1152s  python3 tests/x.py`), or `none` when the log has no
 such row (the script did not exist or did not run). A run whose jobs or log
 could not be read is counted and printed, never dropped: the last line is the

@@ -5,7 +5,7 @@ Ported unmodified but for this paragraph and the Command line from
 dev/audit/rounds/round10/D7/arch2-s2/event_hub_writes.py at handoff/audit-r10-arch2-s2
 fabaf4664, so the R10-LIVESTATE body can cite it in the tree.
 
-hub_solve_writes roots the census at the scheduled cycle and the two solves, so a hub written in place
+hub_solve_writes roots the census at the scheduled cycle and the two solves. So a hub written in place
 from a Home Assistant event callback (the ECL110 MQTT state message, the peak-guard meter event, the
 defrost and pump listeners) is counted by no score metric: shared_inplace_writes excludes the hubs.
 This harness runs hub_solve_writes' own site census (``_sites``) from those callbacks as roots.

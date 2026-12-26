@@ -5,9 +5,9 @@
 
 THE RULE. A sentence of docs/architecture.md or dev/README.md that says all, each, every, no, only, or gives a
 count, is a claim about a whole set, and reading one member cannot support it. Each `## N<k>` block below is the
-command that lists the set such a sentence is about, over the whole tree: the modules that name the state machine,
-the jobs and triggers of every workflow file, the beat's jobs, the writers of the hold list, the ledger's kinds,
-the importers and call sites a "one owner" bullet names, every executable reference from one script the
+command that lists the set such a sentence is about, over the whole tree. These are the modules that name the state machine,
+the jobs and triggers of every workflow file, the beat's jobs, the writers of the hold list, the ledger's
+kinds. They also include the importers and call sites a "one owner" bullet names. There is also every executable reference from one script the
 machinery figure draws to another, and each such script's writes to each store the figure draws. It prints what the tree holds and judges nothing: the pull-request body sets
 each block beside its sentence, and a block that is empty where the sentence needs a member, or holds a member the
 sentence denies, is the finding. Where a block is a zero it carries a control that is not zero.

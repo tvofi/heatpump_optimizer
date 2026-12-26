@@ -6,7 +6,7 @@ clamped levels, no approach) solves twice on main: at the fixed valve target and
 hold schedule (``optimize``'s hold candidate). Both rank on ``objective_value``, and the hold candidate,
 18.874 K under its hot-water requirement, shipped over the fixed one, 14.988 K under, on electricity
 alone. This harness drives that house and its D12 siblings, every descent arm forced
-(``h.branch_descents``), and prints per row each solve's arms (``_lowest_arm`` calls) with their ranking
+(``h.branch_descents``). It prints per row each solve's arms (``_lowest_arm`` calls) with their ranking
 score (``objective_value`` plus ``dhw_breach_cost`` where the arm carries it, as ``_better_objective``
 adds them) and their published walk's worst hot-water shortfall, then the plan the result publishes.
 
@@ -134,7 +134,7 @@ CANDIDATE_ROWS = (
 
 def candidates() -> None:
     """Per separate-store row, 0 and -10 degC, levels clamped and not: what ``_co_optimize`` did with its
-    re-planned hot-water candidate (``adopted`` reads the plan it returned) beside each side's score and the
+    re-planned hot-water candidate (``adopted`` reads the plan it returned). It is shown beside each side's score and the
     priced shortfall of its tank walk at the raw powers (``hot_water_breach_cost`` x ``price_weight``, the
     harness's own walk, the same for both sides). ``priced`` is the decision that sum makes; ``AGREES`` or
     ``DIFFERS`` compares it with what production did."""
@@ -205,7 +205,7 @@ HOLD_ROWS = (
 
 def hold() -> None:
     """Per ``HOLD_ROWS`` row at 0 and -10 degC, levels clamped: whether ``optimize`` drew its valve hold
-    candidate, each side of that ranking (``_better_objective``'s first call on two ``OptimizationResult``
+    candidate. It also prints each side of that ranking (``_better_objective``'s first call on two ``OptimizationResult``
     after ``_derive_hold_schedule`` proposed one) as objective and ``dhw_breach_cost``, the side it took, and
     whether the published schedules are byte-identical with ``hot_water_breach_cost`` returning 0.0."""
     real_better, real_derive = om._better_objective, om.HeatPumpOptimizer._derive_hold_schedule

@@ -15,7 +15,7 @@ name does.
 with the planner handed no ``ChargeRuns`` (the uncommitted plan, what the
 tree shipped before the commit stage). Per solve: hot-water charges, steps
 between the running rule and the floor (all, and those that are not a
-charge's last step), the same for the combined draw, the worst gap under
+charge's last step). Then the same for the combined draw, the worst gap under
 the requirement, the start count of the combined draw and of the hot-water
 plan alone, the published starts, energy and ``predicted_cost``. Per build
 of the committed solve: whether a space plan was known, the program's
@@ -37,12 +37,12 @@ clause read back; 0 where it held).
 random cases, which a tree before the kernel was generalised prints too: the
 two digests are what the change must not move. Then, on a tree with
 ``runs.advance``, the kernel on an affine store with hard bounds and two
-levels against an exhaustive search over nine steps, at 800, 400, 100 and
+levels against an exhaustive search over nine steps. That runs at 800, 400, 100 and
 20 cells, and the same search with the bounds ignored (the null).
 
 ``tail``: starts with a charge's tail allowed against refused on the three
 installs of ``r11_honest_starts_runs.py`` and the combi fixture. Allowed
-means the planner is told the install can end a run inside a step; the
+means the planner is told the install can end a run inside a step. The
 optimizer's own projection is left as it is, so on a clamped install a tail
 the planner writes is raised to the floor when it ships. Per cell: hot-water
 steps under the floor as planned and as shipped, starts of the combined

@@ -2,7 +2,7 @@
 """Census of stale --hash blocks in a commit's hash-locked requirement files.
 
 A pin is STALE when its `name==version` line moved from the parent commit
-but its set of `--hash=sha256:` values did not: distinct releases never
+but its set of `--hash=sha256:` values did not. Distinct releases never
 share a distribution digest, so an unchanged hash set under a new version
 is the previous version's hashes (dev/audit/rca/r10-rca-dependabot-stale-hash.md).
 
@@ -12,10 +12,10 @@ Each commit is compared with its first parent over every `tests/requirements*.tx
 it changed.  Prints one `stale` line per stale pin and a `summary` line per
 commit: moved = pins whose version changed, stale = moved pins whose hash set
 did not.  Exit 1 when any commit carries a stale pin, 0 otherwise.
-`--tree [<rev>]` lists the precondition instead (default: the working tree):
-every comment line of a hash-locked file that names a pinned package as
+`--tree [<rev>]` lists the precondition instead (default: the working tree).
+That is every comment line of a hash-locked file that names a pinned package as
 `name==`, the shape whose rewrite marked all 9 stale pins of #3088, #3323
-and #3414; exit 1 when any exists.
+and #3414. It exits 1 when any exists.
 `--self-test` drives both modes over fabricated text, both directions.
 """
 from __future__ import annotations

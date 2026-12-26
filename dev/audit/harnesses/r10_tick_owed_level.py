@@ -2,16 +2,16 @@
 """Round-10 R10-TICK-OWED-LEVEL: does the tick print each owed item once?
 
 Written by the R10-TICK-OWED-LEVEL fixer; there was no committed harness for
-the finding (2026-10-21: the board printed `DISPATCH LIST: 35317 finding(s)`
-from a cloud-relay log of 35214 lines naming ~281 distinct items, because
+the finding. On 2026-10-21 the board printed `DISPATCH LIST: 35317 finding(s)`
+from a cloud-relay log of 35214 lines naming ~281 distinct items. The cause:
 `cloud_relay.sh pass` re-appends a level line per undisposed ref per pass and
-`orchestrator_tick.py` replayed every one).
+`orchestrator_tick.py` replayed every one.
 
 It drives a TREE's own writer and reader end to end, offline: a throwaway bare
 origin holding --refs handoff refs with no open pull request and one non-rev
-probe ref; `cloud_relay.sh pass` run --passes times (an empty PR lister stub);
-then, unless --no-dispose, `cloud_relay.sh dispose` on one ref at its sha and
-one more pass; then four event lines in the log's documented grammar (an OWED
+probe ref. `cloud_relay.sh pass` is run --passes times (an empty PR lister stub).
+Then, unless --no-dispose, `cloud_relay.sh dispose` on one ref at its sha and
+one more pass. Then come four event lines in the log's documented grammar (an OWED
 healed by a later POSTED, an unposted OWED, an unposted `handoff-update`, an
 unposted `reviewer-fire`). The tree's `Tick.relay_owed` reads the result.
 

@@ -4,7 +4,7 @@
     python3 dev/audit/harnesses/r10_ci_layout_u5/script_runs.py [--plant-drop-pair]
 
 The every-script-measured-once count tests/ci_budgets.json records
-script_runs_per_push at, from the two instruments' own enumerations, as
+script_runs_per_push at. It comes from the two instruments' own enumerations, as
 tests/entities.py's `_cir_once_count` takes it: the closures lane's full plan
 (tests/closure.py test_scripts less SLOW_GATED) plus the coverage `fast`
 stage's scripts (tools/coverage/coverage_tree.sh's DERIVED and `fast)` lines,

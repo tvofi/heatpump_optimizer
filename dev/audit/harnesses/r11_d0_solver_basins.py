@@ -25,7 +25,7 @@ refinement says which set holds the winning basin.
 
 Cells: winter_typical and winter_moderate (the finder's two-zone cells),
 flat two-zone (the null control: no thermostat seed should beat the shipped
-plan where the prices hold no arbitrage), flat-48h, combi, priced-stops,
+plan where the prices hold no arbitrage). The rest are flat-48h, combi, priced-stops,
 wood-coil and wood-coil-unsensed (the other DHW arms the seed set serves).
 
     PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r11_d0_solver_basins.py probe [cell ...]

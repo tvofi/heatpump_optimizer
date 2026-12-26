@@ -7,8 +7,8 @@ with no deadline.
 a stream, a zero-argument ``wait``/``join``/``recv``/``recv_bytes``/
 ``communicate``/``acquire`` with no ``timeout``/``blocking``, ``select.select``
 with no timeout, ``subprocess.run``/``call``/``check_call``/``check_output``
-with no ``timeout``, a ``get()`` with no timeout on a receiver whose name contains "queue"
-(a name heuristic: ``q.get()`` is not seen; the package has no queue), and a ``with`` over a
+with no ``timeout``. It also lists a ``get()`` with no timeout on a receiver whose name contains "queue"
+(a name heuristic: ``q.get()`` is not seen; the package has no queue). Last, a ``with`` over a
 module-level name ending ``_LOCK`` (a lock taken with no deadline). An awaited
 call is skipped (a coroutine's wait is cancellable at unload). Each site prints
 with its enclosing function, the key a reasoned disposition needs: the
@@ -17,7 +17,7 @@ file, call and snippet, and differ only there.
 
 ``--drive`` runs a job in the real process worker that stays alive and never
 answers (``time.sleep(--silent)``), on a thread, and reports whether
-``_run_in_process`` came back within ``--cap`` seconds, then fires the stop
+``_run_in_process`` came back within ``--cap`` seconds. It then fires the stop
 path while that call is in flight and times it. ``--reply-timeout S`` sets the
 tree's ``PROCESS_REPLY_TIMEOUT_S`` when the tree has one: the perturbation.
 ``--answer`` replaces the silent job with one that answers in 0.1 s: the null

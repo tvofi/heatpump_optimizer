@@ -3,22 +3,22 @@
 
 The R9-DIAG-1 pre-study measured the defect this pins: the interval
 learners replay the elapsed interval through a plant state propagated
-open-loop from the PLAN's trajectory, so heat a boost overlay added -- real
+open-loop from the PLAN's trajectory. So heat a boost overlay added -- real
 in the house's slab, absent from the model's -- leaves every replay
-residual warm-side, and two boost days walked a converged, persisted
+residual warm-side. Two boost days walked a converged, persisted
 ``house_heat_loss_scale`` from 1.04 to the 0.5 trust-region floor, with a
 ~4-day recovery walk at the learner's designed pace. The harness moved
 in-tree with the fix (the pre-study ran it from a branch); this is the
 same scenario, shortened to what the assertions need.
 
 Per 30-minute cycle, in ``_async_update_data``'s production order minus
-the network fetches: frozen clock -> fake-bus sensor states reading what
+the network fetches. Frozen clock -> fake-bus sensor states reading what
 the true house did -> ``_update_current_state`` (every interval learner
 runs here) -> a real ``HeatPumpOptimizer.optimize`` solve on the
-coordinator's own live model, adopted through ``boost.adopt_plan`` -> the
+coordinator's own live model, adopted through ``boost.adopt_plan``. Then the
 boost channel driven through the switch's own ``set_channel``/``apply``
-path -> the true house (a second ``ThermalModel`` with the true heat loss)
-advancing one step under the actuated action with a thermostat cap ->
+path. Then the true house (a second ``ThermalModel`` with the true heat loss)
+advancing one step under the actuated action with a thermostat cap. Then
 ``_record_accuracy`` -> once per calendar day ``_async_watch_learning_drift``.
 
 Arms (argv selects; default runs all three):
@@ -66,7 +66,7 @@ DT_MIN = 30.0          # the production default optimization interval
 STEP_MIN = 30.0        # solver time step, minutes
 DAYS = 9               # 5 to converge, 2 boost days, 2 recovery
 START = dt_mod.parse_datetime("2026-01-05T00:00:00+00:00")
-BOOST_DAYS = (5, 6)    # tvofi's report: "a few times over two days"
+BOOST_DAYS = (5, 6)    # tvofi's report: "a few times over two days".
 BOOST_STARTS = (7.0, 12.0, 18.0)   # local hours
 #: The settling tail, read from production (under a name of this script's
 #: own, so closure.py's no-copies sees a reference, not a re-implementation:
@@ -90,11 +90,11 @@ FROZEN_SPAN = (boost_mod.BOOST_HOURS
 
 
 # Press surfaces, driven only by dev/audit/harnesses/boost_press_tail_walk.py
-# (not the gate): ``press:<minutes>:<count>`` presses the space overlay
+# (not the gate). ``press:<minutes>:<count>`` presses the space overlay
 # through the channel switch at each window start, held ``minutes`` and then
 # cancelled (a press of two hours or more is pressed for its length and
-# expires instead; the gate's own surfaces press two hours), ``count`` presses
-# one cycle apart; ``freeze:<minutes>:<count>`` runs the same presses with the
+# expires instead; the gate's own surfaces press two hours). Also ``count`` presses
+# one cycle apart. ``freeze:<minutes>:<count>`` runs the same presses with the
 # true house driven by the plan throughout, so the freeze has no boost heat
 # behind it.
 def press_windows(surface: str, day_index: int) -> list[tuple[float, float]]:
@@ -183,8 +183,8 @@ def fork_cycle() -> int:
 
     Before it the three surfaces run one code path -- the channel switch is
     entered only on a boosting cycle, the mode select is driven only when
-    its wanted mode differs from auto, which only a boosting cycle makes it
-    -- so every arm's state there is one state, solved once and copied
+    its wanted mode differs from auto, which only a boosting cycle makes it.
+    So every arm's state there is one state, solved once and copied
     (``replay``). Each cycle's solve is a full production multi-start and
     the solves are the script's cost, so the pre-boost days are paid once
     rather than once per arm. ``check_fork`` asserts the precondition."""
@@ -420,7 +420,7 @@ def replay(arms: dict, two_zone: bool = False,
 
     The cycles before ``fork`` (default ``fork_cycle()``) are surface-free,
     so they run once and every arm continues from a deep copy of that one
-    state; ``fork=0`` replays every arm from its own fresh start, which is
+    state. ``fork=0`` replays every arm from its own fresh start, which is
     the unshared replay the shared one must equal
     (``dev/audit/harnesses/boost_replay_fork_parity.py``)."""
     import copy
@@ -482,7 +482,7 @@ def check_fork() -> None:
     Two halves. The arithmetic: ``fork_cycle`` is exactly the first cycle
     ``boosting_at`` opens. The behaviour: every surface's arm, driven
     through ``cycle`` itself over the cycles before the fork, leaves the
-    same trace as the surface-free arm -- so an action or input planted on
+    same trace as the surface-free arm. So an action or input planted on
     one surface ahead of its window (which the arithmetic cannot see, and
     which the shared prefix would silently erase) fails here."""
     R.section("shared pre-boost prefix")
@@ -759,8 +759,8 @@ def check_freeze_units() -> None:
 def check_vent_feed() -> None:
     """The ventilation pass-through still feeds its detector under boost.
 
-    The one behavioural consequence of ranking boost below ventilation:
-    with the window detector tripped AND an overlay live, the heat-loss
+    The one behavioural consequence of ranking boost below ventilation is this.
+    With the window detector tripped AND an overlay live, the heat-loss
     learner must still replay the interval and feed the CUSUM (so the
     detector can see the window close), while folding nothing.
     """

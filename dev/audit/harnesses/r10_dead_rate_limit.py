@@ -6,22 +6,22 @@ in a rate limit, ``clip(updated, current +- current * max_step_fraction)``,
 fed ``HOUSE_LOSS_MAX_STEP`` at both call sites. Once the trust region is a
 fraction of the current estimate (#2252), the EWMA moves a sample by
 ``alpha * (target - current)`` with ``|target - current| <= trust_region *
-current``, so no sample can move the estimate further than ``alpha *
+current``. So no sample can move the estimate further than ``alpha *
 trust_region`` of it, inside the limit.
 
 This drives the production step over a grid of every input the two call
-sites can reach -- ``current`` across the ``_apply_*`` clamps (the same
+sites can reach. It covers ``current`` across the ``_apply_*`` clamps (the same
 [0.3, 3.0] for the scale and the ratio), residuals across the accepted
-range and far past it, every gated delta-T and interval length -- and per
+range and far past it, every gated delta-T and interval length. Per
 point compares the step to the same step with the limit applied on top of
 it (at a tree whose step still takes ``max_step_fraction``, the step with
 an unbounded fraction). It prints:
 
   * ``points``      -- grid points evaluated, and ``none`` those with no step;
   * ``binds``       -- points where the limit changes the step (rule: the
-    clipped and unclipped ``updated`` differ by more than 1e-15);
-  * ``max_moved_fraction`` -- max over the grid of |updated - current| / current;
-  * ``bound``       -- ``alpha * trust_region``, the derived ceiling;
+    clipped and unclipped ``updated`` differ by more than 1e-15).
+  * ``max_moved_fraction`` -- max over the grid of |updated - current| / current.
+  * ``bound``       -- ``alpha * trust_region``, the derived ceiling.
   * ``digest``      -- sha1 over every point's production (target, updated)
     reprs -- the limit at ``--limit`` applied where the step still takes it --
     so two trees whose production steps are bit-identical print one digest.
@@ -29,7 +29,7 @@ an unbounded fraction). It prints:
 Expected at the shipped constants: binds=0 at the pre-#2252 base, the
 #2252 merge and the fix head alike, max_moved_fraction == bound after #2252.
 Null controls, each reading binds > 0 at any tree where the limit is a
-fraction of the estimate: ``--alpha 1.0`` (an EWMA that outruns it), and
+fraction of the estimate. They are ``--alpha 1.0`` (an EWMA that outruns it), and
 ``--current-min 0.05 --current-max 0.2`` at the pre-#2252 base (a fixed
 trust-region offset is a larger fraction of a small estimate; unreachable
 under the clamps). Run from a worktree root:

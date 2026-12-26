@@ -2,7 +2,7 @@
 """The debug collector's guards, driven without the feature suite (#1939).
 
 tests/features.py already runs this behaviour at the end of a suite whose
-baseline is red on this host (R9-F2.1 P3) and whose recorded cost, with every
+baseline is red on this host (R9-F2.1 P3). That suite's recorded cost, with every
 other driver that imports the package, is more than the mutation job's
 35-minute pin budget. CI's pin drive therefore started none of the new sites
 (run 37473761833: "52 not started for --budget-minutes"). This script is the
@@ -1322,7 +1322,7 @@ R.check(
 # -- replay_doc's rules, each at the inputs that separate its branches ----------
 # The download above drives the rules with one install; these drive the edges it
 # never reaches (a non-dict payload, a malformed series row, a refusal by
-# ``seal``), so a rule changed in the one shared copy fails here, in the gate,
+# ``seal``). So a rule changed in the one shared copy fails here, in the gate,
 # and not only in the nightly lane's tests/replay.py.
 
 _D = replay_doc._DROP
@@ -1783,7 +1783,7 @@ debugger._COLLECTORS.clear()
 # and ``latitude``/``longitude`` and ``solar_location`` blanked. D15's production triage found
 # dropped credential values surviving elsewhere in the same payload, so each
 # value the keyed passes remove is planted below in every section of the
-# download -- under an unredacted key, inside a message, as a key, and as a
+# download. It is planted under an unredacted key, inside a message, as a key, and as a
 # number under a key the keyed pass does not name -- and none may come back.
 NAME = "Villa Solbacken"
 EXACT = ("59.334591", "18.06324")  # the install's solar_location, as text
@@ -1885,7 +1885,8 @@ planted_paths = _carrying(planted_open)
 # The census of sections is the download's own keys, and the bundle's, so a
 # section a later change adds is refused here until the fixture plants in it.
 # The exempt ones carry no text the install supplies: a constant, the names of
-# config keys, the version stamps, the export's clock, and the replay half, which ``seal`` refuses
+# config keys, the version stamps, the export's clock. Also exempt is the replay
+# half, which ``seal`` refuses
 # rather than write with a dropped value in it (the checks above). The heat-curve
 # record is numbers and the restore hook's own consumer keys: its entity is the
 # config section's (heat_curve.diagnostics).
@@ -2333,10 +2334,11 @@ R.check(
 # -- The export re-judges staleness by the reader's own precedence (#2873, round 3) --
 # A fault code outranks staleness at the reader (D1-s5-52): ``read`` records the
 # age before it sets ``implausible``, so an implausible entry carries an age and
-# a limit, and an export re-basing that age past the limit must not relabel it
+# a limit. An export re-basing that age past the limit must not relabel it
 # stale. Every other class a reader sets after its age gate defers to stale.
 # Pinned as a census: each such class is read by the production reader, published
-# by the coordinator's own view, exported a minute past its own limit, and compared
+# by the coordinator's own view, and exported a minute past its own limit. It is
+# compared
 # with what the same reader says when it reads the same state at that instant.
 
 _IMPLAUSIBLE = {

@@ -2,7 +2,7 @@
 """R10-LEAF-IMPORTS (#2247, ARCH2-s4 P1 and ARCH3-s6 P4): which package modules load the solver.
 
 Metric: over every module of custom_components/heatpump_optimizer at REF except ``__init__``,
-each imported alone in a fresh interpreter (tests/hastub first on the path), `solver_in` counts
+each imported alone in a fresh interpreter (tests/hastub first on the path). `solver_in` counts
 the modules after whose import ``heatpump_optimizer.optimizer`` is in ``sys.modules``, `scipy_in`
 those after which ``scipy`` is, and `import_failures` those that did not import. A census that
 imported nothing cannot read as "every module is free of the solver": `modules` is printed, and

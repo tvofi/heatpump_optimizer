@@ -6,8 +6,8 @@ Reads every recorded replay fixture under ``tests/replay/`` (format: each
 whose ``entry.options`` name a flow set-point and a power entity. A
 set-point step counts when it lies strictly inside the band,
 ``pump_arbiter.FLOW_GATE_C + draw_range.GATE_TOLERANCE_K`` to the configured
-ceiling (``thermal_model.configured_flow_heat_c`` on the entry's options) less ``draw_range.CEILING_TOLERANCE_K``,
-and the mode entity reads space heat alone (``pump_mode.resolve`` is
+ceiling (``thermal_model.configured_flow_heat_c`` on the entry's options) less ``draw_range.CEILING_TOLERANCE_K``.
+It counts only when the mode entity reads space heat alone (``pump_mode.resolve`` is
 ``MODE_HEAT``) for the whole step: a combined or hot-water mode's draw is
 not the space set-point's. Its draw is the last power reading inside the
 step (the settled one), and a step with no reading is not counted.
@@ -26,23 +26,23 @@ recording, whose set-point never moves, must print.
     PYTHONPATH=tests/hastub:custom_components python3 dev/audit/harnesses/r10_cop_gate_band.py [--synthetic|--self-test] [FIXTURE.json ...]
 
 Each ``FIXTURE.json`` named is read beside the committed ones (an owner's
-recording kept out of the tree): a replay document as above, or a
+recording kept out of the tree). It is a replay document as above, or a
 diagnostics download or bare debug bundle, whose replay half (the bundle's
 ``replay``, unwrapped by ``tools/replay/debug_ingest.py``'s
 ``unwrap_download``) is what is read. A wrapper with no readable replay half
 (none collected, or the bundle not inline) prints ``steps=0`` and
-``REFUSED=<reason>`` instead of a fit: before #3106's recut it read its own
+``REFUSED=<reason>`` instead of a fit. Before #3106's recut it read its own
 top level and printed ``steps=0 fit=none``, indistinguishable from a replay
 half with no in-band step.
 
 Null control: ``--synthetic`` adds a fixture made here, four in-band steps
-drawing exactly ``0.1 kW/K`` above the gate, through the same pairing; it
+drawing exactly ``0.1 kW/K`` above the gate, through the same pairing. It
 must read ``distinct_c=4 gain_kw_per_k=0.1 max_resid_kw=0.0``, so a fixture
 reading ``fit=none`` lacks the data rather than the instrument a fit. It also
 adds ``synthetic-download`` (that fixture as the replay half of a diagnostics
-download: the same line, the control that the wrapper is read through) and
+download: the same line, the control that the wrapper is read through). It adds
 ``synthetic-wrapper`` (a download whose bundle has no replay half: the null,
-``steps=0 REFUSED=no-replay-half``), ``synthetic-bowed`` (four in-band steps
+``steps=0 REFUSED=no-replay-half``). It adds ``synthetic-bowed`` (four in-band steps
 drawing more at both ends than in the middle, the shape the owner's
 2026-11-14 measurement saw: ``verdict=non-linear``) and ``synthetic-flat``
 (four steps at one set-point, the flat-price null: ``fit=none``).

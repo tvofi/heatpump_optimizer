@@ -44,7 +44,7 @@ Command:
 working tree: the census arm is read on the merge base's package, where the
 four members this fix deletes still stand.
 
-Expected, fix-head structure.py on the merge base's package (--package-ref MB):
+Expected, fix-head structure.py on the merge base's package (--package-ref MB).
   RESULT null_keys_moved=0 count
   RESULT move_class_excess_delta=0 lines
   RESULT move_max_class_loc_delta=-12 lines
@@ -57,11 +57,11 @@ Expected, fix-head structure.py on the merge base's package (--package-ref MB):
   RESULT name_kept=39 count
   RESULT dead_methods=4 count
   RESULT entity_members_keyed=21 count
-  RESULT same_name_not_keyed=2 count
+  RESULT same_name_not_keyed=2 count.
 On the fix head's own tree the four it measures dead are deleted: six_measured_dead=0,
 six_name_kept=2, six_deleted=4. The merge base's structure.py on the merge base's
-package (``--structure`` a base copy, no class_excess_loc row):
-move_class_excess_delta and merge_class_excess_delta print ``absent``,
+package (``--structure`` a base copy, no class_excess_loc row).
+There, move_class_excess_delta and merge_class_excess_delta print ``absent``,
 second_keys_moved=0, six_measured_dead=0, six_name_kept=6 -- and name_kept=153,
 dead_methods=0: the base prices neither the second class nor a merge apart from a
 move, and measures none of the six.

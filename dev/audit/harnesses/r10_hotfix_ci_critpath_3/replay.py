@@ -8,7 +8,7 @@ push runs on main 41363452534..41577822624 (2026-11-01T23:43Z..
 2026-11-03T04:23Z) with their jobs, cut to the fields tests/ci_ratchet.py
 reads. No network. Every figure is tests/ci_ratchet.py's own
 window_work_minutes / critical_path_minutes over a window of PUSH_WINDOW
-runs; `retired` is the statistic it replaced at #3180's first head
+runs. `retired` is the statistic it replaced at #3180's first head
 (563c8e6db: the other-work floor keyed on the window MAXIMUM, every
 non-skipped conclusion pricing), kept here as the comparison arm only.
 

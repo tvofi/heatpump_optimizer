@@ -5,17 +5,17 @@ The design's harness (design/R11-OWNER-STEP-KICK 09fecb1b, section 4). No
 finder harness exists: the owner's live report is the evidence. Reads one
 ``hpo-debug/1`` bundle (HA's ``data``/``debug`` wrappers unwrapped; its
 ``replay`` half: the entry's config and the entities' recorded states; its
-``cycle_rows``: the action's level) and prints counts only: no entity id,
+``cycle_rows``: the action's level). It prints counts only: no entity id,
 text or value of a bundle is printed, and a bundle is never committed.
 
 Definitions (section 4):
 
 * a swap: a mode write to Heating after a hot-water mode, or a space write
-  rising off the gate within 15 minutes of one (a gate transport), within
+  rising off the gate within 15 minutes of one (a gate transport). Either is within
   90 s of a step boundary;
 * its class, by the start's first space write: ``hot_inlet`` (at least the
-  ceiling less 0.5 K, the pump-loop return within the lift of the ceiling),
-  ``other`` (at least that, a cool return), ``both_internal`` (the mode was
+  ceiling less 0.5 K, the pump-loop return within the lift of the ceiling).
+  Or ``other`` (at least that, a cool return), ``both_internal`` (the mode was
   Heating + DHW throughout the 15 minutes before), ``none``.
 
 Arms:
@@ -97,7 +97,7 @@ Perturbation: raise the first write of 5 ``none`` starts to the ceiling with the
     writes by 2 K: log_fidelity_hits falls by exactly 5.
 Null control: the bundle against itself passes leg S; ``none_after_moved``,
     the ``none`` swaps (a cool return) whose settled write differs from
-    today's, reads 0, the anchor moving only a hot return's floor; H1's
+    today's, reads 0, the anchor moving only a hot return's floor. Also H1's
     windows shifted +7.5 min, and space starts with no hot-water leg in the
     15 minutes before.
 Instrumented symbols: flow_anchor:Served, flow_anchor:FLOW_INLET_KEYS,

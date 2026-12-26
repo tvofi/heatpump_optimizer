@@ -6,11 +6,11 @@ going blind on the tree it is run against: a coordinator renamed, a role the eng
 module the metrics cannot parse. This is that check, and it is the only part that reads the working tree
 -- so it is its own script, and a change to the integration selects it and not the calibration.
 
-  * every score metric and every tripwire is a number on this tree;
-  * a tree compared with itself reads NULL, and the report names no metric;
-  * the coordinator class the metrics key on is the one ``tests/structure.py`` keys on;
+  * every score metric and every tripwire is a number on this tree.
+  * a tree compared with itself reads NULL, and the report names no metric.
+  * the coordinator class the metrics key on is the one ``tests/structure.py`` keys on.
   * nothing the scheduled cycle, the what-if or an event callback reaches writes the coordinator's
-    three hubs, except the producers CYCLE_HUB_WRITERS names (#1736), the pre-solve steps included;
+    three hubs, except the producers CYCLE_HUB_WRITERS names (#1736), the pre-solve steps included.
   * the payload census reaches the away view, which today's tree publishes through an annotated
     parameter (counter C14, D7-s3-51).
 
@@ -42,7 +42,7 @@ R = Results("architecture score on today's tree (R9-EG-A1)")
 #: (``_publish_params``, D7-s1-82), which is no site, so none is a row. Keyed
 #: writer -> (the hub fields it writes, why). A writer or a field outside this
 #: table is a solve-scoped value written into shared state: #1736's class,
-#: wherever in the cycle it sits -- #1887's round-1 review moved one into the
+#: wherever in the cycle it sits. #1887's round-1 review moved one into the
 #: pre-solve step, which the solve-only roots did not reach.
 _C = "coordinator:HeatPumpOptimizerCoordinator."
 #: Empty since R11-SEAM-cycle-reporting (ADR-003, D7-s2-03): the comfort weight,

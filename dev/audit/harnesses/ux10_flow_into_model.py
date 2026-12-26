@@ -3,9 +3,9 @@
 
 What the group landed. ``ThermalModel.simulate_step`` takes
 ``measured_heat_kw`` and spends it in place of the ``cop * electrical_power``
-it would otherwise infer for Q_hp, on both zone paths; in ``coordinator.py``
+it would otherwise infer for Q_hp, on both zone paths. In ``coordinator.py``
 ``_interval_measured_heat_kw`` decides whether the cycle's published
-flow-meter reading may stand in for the interval a learner replays, and
+flow-meter reading may stand in for the interval a learner replays.
 ``_replay_interval`` -- the dedupe of the two interval learners' identical
 replay block, which ``tools/audit/archscore/planted/perturb/G2_dedupe.py``
 carries as a GOOD planted control against the pinned tree -- is the one place
@@ -16,7 +16,7 @@ that passes it. Re-run this probe when ``simulate_step``, either zone step,
 
 Metric BLOCK: the number of failing checks when ``tests/features.py``'s own
 R9-UX-10 block runs in the tree, sliced verbatim from its ``_FM_LEARN_KW``
-anchor to the file's ``sys.exit``, over a prelude of the fixtures it uses --
+anchor to the file's ``sys.exit``. It runs over a prelude of the fixtures it uses,
 also sliced from ``features.py`` (``_METER``/``_t2_coord``,
 ``_t2_count_saves``, the ``_T2_*``/``_t2_house``/``_t2_drive`` group) rather
 than restated here, so a fixture the block depends on cannot drift from the
@@ -24,14 +24,14 @@ copy the full run uses.
 Metric figures, eleven per tree, each a ``repr`` so an equality is bitwise:
 the house heat-loss scale and the replay's prediction on the key-unset arm
 (``SCALE_UNSET``, ``ROOM_UNSET``, ``SLAB_UNSET``, ``UPPER_UNSET``,
-``LOWER_UNSET``, ``RESIDUAL_UNSET``), which is the byte-identical null control
-and must read the same at the head, at the merge base and in every mutant; and
+``LOWER_UNSET``, ``RESIDUAL_UNSET``). That is the byte-identical null control,
+and must read the same at the head, at the merge base and in every mutant. Then
 the same on the planted arm (``*_PLANTED``), which is what the substitution
 moves. Two of the planted figures are honestly flat and are printed so that
 stays visible: the single-zone step's room rate and the two-zone step's lower
-floor carry no heat-input term -- ``_single_zone_rates`` puts ``thermal_power``
-in the slab's rate and ``_two_zone_rates`` in the slab's and the upper floor's
--- so within one replay, which is what a learner takes, the room and the lower
+floor carry no heat-input term. ``_single_zone_rates`` puts ``thermal_power``
+in the slab's rate and ``_two_zone_rates`` in the slab's and the upper floor's.
+So within one replay, which is what a learner takes, the room and the lower
 floor do not move; the slab and the upper floor are where it lands.
 
 Trees, each copied from the checkout into a temp dir:
@@ -54,7 +54,7 @@ Trees, each copied from the checkout into a temp dir:
 - ``m_veto_return_del``: the same function's refusal arm deleted, so it always
   answers the reading;
 - ``m_veto_tail_del``: its tail answering ``None`` instead of ``heat_kw``,
-  which is what RETURN_DEL on that line does -- the operator replaces the
+  which is what RETURN_DEL on that line does. The operator replaces the
   statement with ``pass`` and the function then falls off its end to the same
   ``None``, so nothing measured reaches a learner;
 - ``m_bound_dhw`` and ``m_bound_space``: the predicate's two comparisons, each
@@ -71,39 +71,40 @@ Trees, each copied from the checkout into a temp dir:
 
 Expected, as measured on 2026-10-10 under Python 3.14.7 against merge base
 7cd5a588c, on the tree that carries this file (the pull-request body names the
-head; re-run it to re-derive):
+head; re-run it to re-derive).
     BLOCK head: rc=0 failing_checks=0   (ALL 8 UX-10 EXTRACT PASSED)
     BLOCK base: rc=0 failing_checks=6
     BLOCK m_precedence: rc=0 failing_checks=1
     BLOCK m_flow_ok: rc=0 failing_checks=1
     BLOCK m_sub_single: rc=0 failing_checks=1
     BLOCK m_sub_two_zone: rc=0 failing_checks=2
-    BLOCK m_veto: rc=0 failing_checks=1
+    BLOCK m_veto: rc=0 failing_checks=1.
     BLOCK m_veto_return_del: rc=0 failing_checks=1
     BLOCK m_veto_tail_del: rc=0 failing_checks=4
     BLOCK m_bound_dhw: rc=0 failing_checks=4
     BLOCK m_bound_space: rc=0 failing_checks=1
     BLOCK m_except_return_del: rc=0 failing_checks=0   (equivalent)
     BLOCK m_guard_off_house: rc=0 failing_checks=1
-    BLOCK m_guard_off_lower: rc=0 failing_checks=1
+    BLOCK m_guard_off_lower: rc=0 failing_checks=1.
     NULL CONTROL every unset-arm figure, head == base: True (6 figures) |
-        unchanged in every mutant: True
+        unchanged in every mutant: True.
     BITES the two-zone upper floor the residual is differenced from,
         head != base: True | and at head, planted != unset: True |
         its residual, planted != unset: True | the single-zone replay's slab,
         planted != unset: True | its room, planted == unset: True |
-        the lower floor, planted == unset: True
+        the lower floor, planted == unset: True.
     UPPER_PLANTED head: 20.943135666666667   (base and every unset arm:
         20.921666666666667; RESIDUAL_PLANTED head -0.043135666666668016
         against RESIDUAL_UNSET -0.021666666666668277)
     SLAB_PLANTED head: 27.0422035   (unset: 27.01)
     SCALE_UNSET and SCALE_PLANTED, every tree: 1.01
 
-Which check kills which mutant. ``m_precedence``, ``m_flow_ok``, ``m_veto``,
+Which check kills which mutant. The mutants ``m_precedence``, ``m_flow_ok``, ``m_veto``,
 ``m_veto_return_del``, ``m_veto_tail_del``, ``m_bound_dhw``, ``m_bound_space``
-and both ``m_guard_off_*``: the arm check "an outranked, stale, negative,
+and both ``m_guard_off_*``. Their killer is the arm check "an outranked, stale,
+negative,
 unreadable, unknown-unit, hot-water or nothing-commanded interval reaches no
-learner input", except the two guard mutants, which "a replay that raises
+learner input". The exceptions are the two guard mutants, which "a replay that raises
 costs the sample and nothing else" kills, and ``m_veto_tail_del`` and
 ``m_bound_dhw``, which also kill the three that assert a value does arrive.
 ``m_sub_single``: "the model spends a measured heat output instead of

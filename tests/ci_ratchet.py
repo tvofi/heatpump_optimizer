@@ -65,7 +65,7 @@ WHAT IS DELIBERATELY NOT HERE, so nobody re-adds it wrongly:
   * a scoped-FRACTION ratchet. Measured before refusing it: 33 of the last
     60 merges are full-case BY DESIGN (gate files, closures.json, unscoped
     docs each force MODE: FULL -- CLAUDE.md rule 1's push-forces-full is the
-    same defensive pattern), so a full-share ratchet would refuse legitimate
+    same defensive pattern). So a full-share ratchet would refuse legitimate
     merges the day two gate-file PRs land in one window. The flapping-gate
     and perverse-incentive pitfalls every ratchet source warns about. The
     per-event absolute counts above are the honest form.
@@ -87,7 +87,7 @@ Usage (the ci-ratchet job; stdlib only besides the archscore import):
 window, flat: lines of
   <lane>\t<script>\t<full|scoped|reused>\t<rc>\t<seconds>\t<event>\t<run id>
 (the event and run id come from the runner environment, so a window's three
-lane artifacts of one run group as one run), plus the fast lane's single
+lane artifacts of one run group as one run). Plus the fast lane's single
 <fast>\tmode\t<full|scoped>\t<n_run>\t<n_skip>\t<event>\t<run id>.
 --runs-json is the GitHub API workflow-runs listing for critical path, each
 run carrying its own `jobs` (what --gather-runs writes).
@@ -124,20 +124,20 @@ LANES = ("closures", "coverage")
 # This lane's input is two API calls: the artifacts list -- the heaviest read
 # the workflow makes -- and up to 45 artifact zips. Both DECISIONS live here,
 # not in a workflow heredoc, because a decision inside a heredoc cannot be
-# tested offline (decision 0013) and this one has already failed in
+# tested offline (decision 0013). This one has already failed in
 # production: the list call returned a body gh's jq engine could not parse
-# ("unexpected end of JSON input"), `|| true` swallowed the exit code, and the
+# ("unexpected end of JSON input"). `|| true` swallowed the exit code, and the
 # step died ten seconds later on `json.load` of a 0-byte file with a traceback
 # naming nothing (CI job 118878630676, 2026-10-20). An EMPTY OR PARTIAL BODY IS
 # A FAILED FETCH, NEVER AN EMPTY WINDOW.
 #
-# The list is read per lane by name, never repo-wide: from d5dc3e26 the
+# The list is read per lane by name, never repo-wide. From d5dc3e26 the
 # unfiltered listing timed out server-side (~10 s, 0 bytes, "unexpected end
 # of JSON input") on every attempt of every push run (CI job 120763639214),
 # while the name-filtered listing answered in under a second. The window is
 # therefore what tests.yml's gather step has always said it is -- the newest
 # copy per lane per run of each lane's newest WINDOW_PER_LANE runs that are not
-# this one -- rather than whatever ci-metrics artifacts the newest 100 of ANY
+# this one. It is not whatever ci-metrics artifacts the newest 100 of ANY
 # name happened to hold. A lane listing that carries another name means the
 # server ignored the filter; that refuses like any other failed fetch.
 ARTIFACTS_URL = "repos/{repo}/actions/artifacts?name=ci-metrics-{lane}&per_page={n}"
@@ -182,7 +182,7 @@ def _number(value):
 def _listing(body, run_id) -> list:
     """One artifacts-list response's artifacts, or a refusal naming the fetch.
 
-    An empty or truncated body is a FAILED FETCH, never an empty window: the
+    An empty or truncated body is a FAILED FETCH, never an empty window. The
     API call can return rc 1 or a partial body on a shared runner's network,
     and a zero read as a window grades on nothing while looking like a pass.
     """
@@ -324,7 +324,7 @@ def download_artifacts(entries, out_dir, repo, *, runner=None) -> list[dict]:
     artifacts skipped as expired.
 
     An artifact that expired between the listing and the download (HTTP
-    404/410) is skipped and said so: the window is listed first and up to 45
+    404/410) is skipped and said so. The window is listed first and up to 45
     zips are fetched minutes later, and one expired artifact must not discard
     the other 44. Any other failure refuses by name."""
     run = runner or subprocess.run
@@ -435,7 +435,7 @@ def read_metrics(metrics_dir: Path) -> dict[tuple[str, str], list[dict]]:
 
     A row counts only from its own lane's file. A row of another lane inside
     a file was written by a child of that lane's instrument that inherited
-    HPO_CI_METRICS -- closure.py's selftest driving derive_closures.sh under
+    HPO_CI_METRICS. closure.py's selftest driving derive_closures.sh under
     a stub put fixture `closures` rows in ci-metrics-fast.tsv, and a nested
     run.sh raced them to 69 on push run 38639862216. The emitters no longer
     export the variable; this keeps the artifacts already in the window, and
@@ -472,9 +472,9 @@ def script_runs(run: list[dict]) -> int:
 #
 # After P2b a push to main runs ci.yml (`CI`), whose tests.yml jobs are named
 # `tests / <job>` beside the other units and `gate`. The metric stays the
-# tests workflow's wall (DESIGN-P2 3.2): a CI run counts from its creation to
+# tests workflow's wall (DESIGN-P2 3.2). A CI run counts from its creation to
 # its last `tests / *` job's completion, so a unit or gate finishing later
-# moves nothing; a pre-umbrella Tests run counts as it always did, so the
+# moves nothing. A pre-umbrella Tests run counts as it always did, so the
 # window stays continuous across the cut-over and an old run reads the same.
 #
 # A run's workflow is its `.path`, never its `.name`: the API's `.name` is the
@@ -511,7 +511,7 @@ QUEUE_EPS = 2.0      # seconds: the API's 1 s timestamps round a ready edge
 def run_minutes(r: dict) -> "float | None":
     """One completed push run's tests WORK in minutes: its critical path with
     every runner wait removed. None for a run that is neither the umbrella's
-    nor a pre-umbrella Tests run, not completed, with a counted job that
+    nor a pre-umbrella Tests run. None also for one not completed, with a counted job that
     was cancelled (its work was cut short, so it is unknown, not small), or
     cancelled at its prelude (cut before any tests work: _cut_at_prelude).
 
@@ -519,8 +519,8 @@ def run_minutes(r: dict) -> "float | None":
     job when it becomes ready), so `started_at - created_at` is its runner
     queue and `completed_at - started_at` its work. Each job's zero-queue end
     is its work plus the zero-queue end of the job that finished last at its
-    ready time -- ci_critpath.py's walk-back rule, the need that ended last --
-    and the metric is the latest zero-queue end among the counted jobs: a CI
+    ready time -- ci_critpath.py's walk-back rule, the need that ended last.
+    The metric is the latest zero-queue end among the counted jobs: a CI
     run's `tests / *` jobs, a Tests run's every job. The wall (creation to the
     last tests job) read the account's runner contention: an overlapping
     train's three sibling pushes queued the same 32 minutes of lanes for 17-24
@@ -537,7 +537,7 @@ def run_minutes(r: dict) -> "float | None":
 def _cut_at_prelude(jobs: list) -> bool:
     """A CI run cancelled at its prelude: the prelude concluded cancelled and
     every tests job -- the `tests` caller and any `tests / *` -- concluded
-    skipped, so its tests did no work and the run is out of the window as a
+    skipped. So its tests did no work and the run is out of the window as a
     cancelled one is. A tests job not concluded skipped (one that never
     completed, or failed) keeps the run's refusal (run 43602217369)."""
     tests = [j for j in jobs if str(j.get("name") or "") == TESTS_CALLER
@@ -602,11 +602,11 @@ def _walk(r: dict) -> "list[dict] | None":
 # --- the host-speed probe (R10-HOTFIX-CI-CRITPATH-4) --------------------------
 #
 # A job's wall on a hosted runner is its work times the host's slowness, and
-# the fleet's mix is not stationary: `tests / fast (3.14)` drew a fast host
+# the fleet's mix is not stationary. `tests / fast (3.14)` drew a fast host
 # (its 13 heaviest scripts at 0.50-0.61 of their 60-run medians) in 10 of
 # the 60 push runs 41331759691..41818271680 and in 1 of the newest 26.
 # Pricing each job at its fastest draw read that mix: the one fast draw aged
-# out of the window at 8e90d8144 and the grade moved 22.117 -> 29.067, while
+# out of the window at 8e90d8144 and the grade moved 22.117 -> 29.067. Meanwhile
 # the lane's work over its own scripts' speed stayed flat over all 60 runs
 # (dev/audit/harnesses/r10_hotfix_ci_critpath_4/replay.py).
 #
@@ -728,30 +728,30 @@ def gather_runs(out_file, *, repo=None, runner=None, window: int = PUSH_WINDOW, 
 # work -- a consumed proof, a skipped lane -- not the same work on a faster
 # host, and never prices the job. The median, never the maximum: one slow or
 # hung run past three times the job's fastest lifted a maximum-keyed floor
-# over every genuine fast run and priced the job on a slow draw (+6.95 on
+# over every genuine fast run. It priced the job on a slow draw (+6.95 on
 # `tests / fast (3.14)`, review of #3180 at 563c8e6db).
 OTHER_WORK_FRACTION = 1 / 3
 
 
 def window_work_minutes(runs: list[dict]) -> float:
     """The window's tests WORK, read off host speed: every job priced over
-    the window by job_price -- a probed job at the median of its work in
-    reference-host seconds, an unprobed one at its fastest `success` run --
-    and the prices summed along the longest path through the needs the
+    the window by job_price. That is a probed job at the median of its work in
+    reference-host seconds, an unprobed one at its fastest `success` run.
+    The prices are summed along the longest path through the needs the
     window observed (each job's need that ended last, in any of its runs),
     whichever job ended its run.
 
-    Why a path through the window's needs, not each run's own chain: which
+    Why a path through the window's needs, not each run's own chain? Which
     job ends last is itself a draw (a lane queued behind a slow sibling
     hides a longer one), so a run's chain read the draw a second way.
     A need observed in one run is a dependency in every run.
 
     What the unprobed minimum costs (every job before the probe, and the
     light ones after it). The hosts are not two-speed (`tests / closures`
-    read 1117..2401 s over 40 runs with mid values between), so the price
-    is the fastest host the window drew: losing the fastest draws reprices
+    read 1117..2401 s over 40 runs with mid values between). So the price
+    is the fastest host the window drew. Losing the fastest draws reprices
     the job on a mid host -- main red at 8e90d8144, one fast draw of
-    `tests / fast (3.14)` in 26 runs aged out -- and real growth reads only
+    `tests / fast (3.14)` in 26 runs aged out. Real growth reads only
     once every pre-growth fast run has aged out of the window. A probed job
     reads growth once it is in half the window, all of it by 12 of 16 runs
     (dev/audit/harnesses/r10_hotfix_ci_critpath_4/replay.py).
@@ -797,7 +797,7 @@ def window_work_minutes(runs: list[dict]) -> float:
 def job_price(walls: list[float], reference: "list[float] | None") -> float:
     """One job's price over the window. Probed (R10-HOTFIX-CI-CRITPATH-4):
     the MEDIAN of its reference-host work, every host's speed already taken
-    out by its own probe, so neither a slow fleet nor a lost fast draw moves
+    out by its own probe. So neither a slow fleet nor a lost fast draw moves
     it, one hung run does not, and growth reads once it is in half the
     window. Unprobed: the fastest wall (window_work_minutes' rule). Either
     way a run under OTHER_WORK_FRACTION of the median did other work."""
@@ -1371,7 +1371,7 @@ def self_test() -> int:
     # Run 40225415246, its timeline as the jobs API gave it (minutes from the
     # run's creation): every heavy lane was created at +0.5 and waited 17-24
     # minutes for a runner behind three other push runs of one overlapping
-    # train, so its wall read 59.7 while the same lanes' work read 32 -- the
+    # train. So its wall read 59.7 while the same lanes' work read 32 -- the
     # 33.7-minute run da12aa37d queued nothing. The metric is the work.
     def j(name, created, started, completed, conclusion="success"):
         at = lambda m: (datetime(2026, 10, 25, 19, 18, 35, tzinfo=timezone.utc)
@@ -1391,7 +1391,7 @@ def self_test() -> int:
        "(32.1 = prelude 0.3 + arch-instrument 31.8, not 59.7)",
        m is not None and abs(m - 32.1) < 0.05, msg or f"got {m}")
     # The null control: the same jobs and work, replayed with no runner wait
-    # (each ready at its last need's end and started at once), whose wall IS
+    # (each ready at its last need's end and started at once). Its wall IS
     # its work -- the old wall measure and this one must agree on it.
     run_n = {**run_q, "jobs": [
         j("prelude", 0.0, 0.0, 0.3), j("tests / closure-scope", 0.3, 0.3, 0.3, "skipped"),
@@ -1476,7 +1476,7 @@ def self_test() -> int:
         # OTHER_WORK_FRACTION's level, pinned from both sides (review of #3180
         # at 3f7777a59: the 1/3 -> 1/2 mutant passed every check above). A job
         # at 30.0 in fourteen runs, 12.0 in one (between a half and a third of
-        # its median) and 9.0 in one (between a third and a quarter): a third
+        # its median) and 9.0 in one (between a third and a quarter). A third
         # prices it at 12.0; a half would price 30.0, a quarter 9.0.
         def lone(i, w):
             return {**ci_run(i, f"2026-10-{30 - i:02d}T00:00:00Z", None),
@@ -1574,7 +1574,7 @@ def self_test() -> int:
        msg or msg2 or f"{g_base} -> {g_fleet}")
     # The planted growth (the null control of the two above): 300 more
     # seconds of work on the same hosts, in the newest 9 of 16 runs -- the
-    # median's lag -- reads all of it: 300 * ref / P / 60.
+    # median's lag. It reads all of it: 300 * ref / P / 60.
     grown = ([probed(i, 1911 + 300, P) for i in range(1, 10)]
              + [probed(i, 1911, P) for i in range(10, 17)])
     g_grown, msg = grade(grown)
@@ -1608,7 +1608,7 @@ def self_test() -> int:
     # Which job ends last is itself a draw: a lane that queued behind a
     # sibling's slow host ends last and hides the longer one. The window is
     # priced over every need it observed, so a path counts whether or not
-    # its job ended its run: arch-instrument's 30 minutes of work, which
+    # its job ended its run. arch-instrument's 30 minutes of work, which
     # ended before fast (3.14) and ci-ratchet in every run (fast queued 14.5
     # minutes), set the critical path (30.5, not the last job's 21.5).
     def dag_run(i, arch_work):

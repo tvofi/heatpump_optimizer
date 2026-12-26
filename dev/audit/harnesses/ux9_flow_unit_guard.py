@@ -15,7 +15,7 @@ Re-run it when ``normalize_flow_kg_s``, ``read_flow_kg_s``,
 Metric: (A) the number of failing checks when ``tests/features.py``'s own
 flow-meter block (sliced verbatim from ``def _fm_reader`` to the first-reason
 check, minus the two checks that need the coordinator and sensor fixtures)
-runs in each tree; (B) the number of cases whose (value, problem, ok), by
+runs in each tree. (B) is the number of cases whose (value, problem, ok), by
 ``repr``, differ from the head's when the real ``normalize_flow_kg_s`` and
 ``InputReader.read_flow_kg_s`` are driven over 726 cases (20 units incl.
 None, 'None', '', ' L/min ', 0, False and unknown ones, plus a state with no

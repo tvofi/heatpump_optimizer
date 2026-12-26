@@ -204,7 +204,8 @@ def _surplus(n):
 
 def _loop(asked, dhw=True, pv=False):
     """(daily spend, stored-heat drift over the measured days: room, slab, tank) of the house's plan run closed-loop for ``LOOP_DAYS`` days after
-    one warm-up day, re-solved every ``RESOLVE_STEPS`` steps from where the plan's own trajectory put the
+    one warm-up day. It is re-solved every ``RESOLVE_STEPS`` steps from where
+    the plan's own trajectory put the
     house (the model is the truth here), each solve from the measured state, never a held one."""
     base, params = seams.build(dhw=dhw)
     opt = seams.shadow(base, params, asked)

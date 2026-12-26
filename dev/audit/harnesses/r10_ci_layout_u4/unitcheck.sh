@@ -1,12 +1,12 @@
 #!/bin/sh
 # R10-CI-LAYOUT P2b, unit U4: the design's static null control (DESIGN-P2
-# section 10) over the called governance.yml, with its closed map, and the
-# input control: the caller passes no `with:` and no `secrets:`, so the callee
+# section 10) over the called governance.yml, with its closed map. Also the
+# input control. The caller passes no `with:` and no `secrets:`, so the callee
 # must declare no input a caller can leave out.
 #   sh dev/audit/harnesses/r10_ci_layout_u4/unitcheck.sh [BASE]   (BASE default: origin/main)
 # Prints the STATIC line (want rc 0), a plant where the map is withheld (want
-# rc 1), a plant that edits the `instrument-self-tests` step (want rc 1: plan
-# section 8's move-PR silent revert), the input control (want rc 0) and its
+# rc 1), and a plant that edits the `instrument-self-tests` step (want rc 1: plan
+# section 8's move-PR silent revert). Then the input control (want rc 0) and its
 # plant, a caller given a `with:` key the callee does not declare (want rc 1).
 # The instrument is read from the design's archived ref.
 # The map also admits U10's drop of the contract re-run's self-test step

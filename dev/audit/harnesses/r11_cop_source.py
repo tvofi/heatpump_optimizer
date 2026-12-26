@@ -6,7 +6,7 @@
 Outside request #4002 by Markus8510. The approved design's harness
 (design/r11-outside-cop-source, "Evidence plan"), after
 ``r10_rca_cop_unmeasured.py``: it builds the real coordinator against the
-tests' Home Assistant stub, from the checkout named on the command line, and
+tests' Home Assistant stub, from the checkout named on the command line. It
 drives ``_fold_cop_evidence`` (the COP fold's tail every cycle and counter
 span ends in) once per install, at 8 degC outdoor on the space curve, with
 2 kW asked and 2 kW drawn, from a scale of 1.0:

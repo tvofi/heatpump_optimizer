@@ -3,16 +3,16 @@
 
 ``--bundle B`` (a "Download diagnostics" file, or a bare ``dbg_bundle_gen.py``
 bundle) prices a full 168 h download at indent 2, as ``debugger.download_bytes``
-writes it, against the limit the download cuts to: ``INLINE_CAP_BYTES`` less
+writes it, against the limit the download cuts to. That limit is ``INLINE_CAP_BYTES`` less
 ``DOWNLOAD_HEADROOM_BYTES`` less the entry's other keys as
 ``debugger.rest_bytes`` measures them. The bundle's own sections with
-``cycle_rows`` scaled to 168 h and the snapshots to seven; the trace encoded
+``cycle_rows`` are scaled to 168 h and the snapshots to seven. The trace is encoded
 by the collector's own functions (``dbg_bundle_gen.trace_blocks``) from the
-replay half's minutes, its 24 h block repeated for seven days; the arbiter's
-pass record as ``ARBITER_COLUMNS`` copies of the densest input columns (an
-upper bound on ``draw_range.PassRecord``'s fields); and the draw range's rows
+replay half's minutes, its 24 h block repeated for seven days. The arbiter's
+pass record is priced as ``ARBITER_COLUMNS`` copies of the densest input columns (an
+upper bound on ``draw_range.PassRecord``'s fields). The draw range's rows are
 at ``MAP_ROWS`` and ``WINDOW``, built and written by ``draw_range``'s own
-classes, in each of the three places a download holds them: the accuracy
+classes. They sit in each of the three places a download holds them: the accuracy
 store's record (``stores``), the coordinator snapshot inside the bundle
 (``diagnostics``) and the same snapshot beside it (``coordinator``, in the
 rest). A bare bundle has no other keys, so its rest is the coordinator
@@ -21,7 +21,7 @@ only, never a value.
 
 ``--writes`` drives a ``DebugCollector`` through a synthetic week (a cycle
 every 30 min, a trace sample every minute over ``--columns`` inputs, each
-changing in ``--change`` of its minutes) and prints the bytes its hourly saves
+changing in ``--change`` of its minutes). It prints the bytes its hourly saves
 write per day, with the debug option on and off; ``--columns 0`` is the ring
 without a trace.
 
@@ -31,8 +31,8 @@ without a trace.
         python3 dev/audit/harnesses/d15_trace_budget.py --writes
 
 ``--replay-null B`` (a ``dbg_bundle_gen.py --days 7`` bundle; a one-day bundle has
-no offender, and a null with none to move reads nothing) is the trace's null control:
-the agreement offenders over ``debug_replay.offender_window`` from the replay
+no offender, and a null with none to move reads nothing) is the trace's null control.
+The agreement offenders over ``debug_replay.offender_window`` from the replay
 half and from ``debug_replay.trace_document`` must be equal, and the
 perturbation (the hot-water column held at ``PERTURB_DHW_C``) must move them.
 """

@@ -5,12 +5,12 @@
 #
 # Draws a RANDOM assignment of every script run.sh names to N shards (default 3; the
 # PRODUCERS groups -- the plan payload's writer and its readers -- drawn as one unit, the one
-# dependency the planner keeps), then runs tests/run.sh once per shard, one after another, each
+# dependency the planner keeps). Then it runs tests/run.sh once per shard, one after another, each
 # exactly as CI's fast job runs it (GOLDEN_MODE=drift, RUN_PART=fast, GATE_SCOPE=full, the
 # shard's HPO_FAST_SHARD and HPO_FAST_PLAN). Each shard's log lands in OUTDIR.
 # EXPECTED RESULT: every shard exits 0 and the union of the scripts the shards ran is every
-# script one unsharded run runs (the RAN line), with no script run twice (the TWICE line empty):
-# no script depends on another having run in the same job, beyond the group drawn together.
+# script one unsharded run runs (the RAN line), with no script run twice (the TWICE line
+# empty). No script depends on another having run in the same job, beyond the group drawn together.
 # Null: a draw that splits plan_view.py from card.mjs (SPLIT_PRODUCERS=1) fails card.mjs.
 set -u
 SEED="$1"; OUT="$2"; N="${3:-3}"

@@ -3,8 +3,8 @@
 The carries' control is "a non-login `python3 -c "import numpy"` succeeds in a
 fresh cloud seat". A fresh seat cannot be made from inside one, so this
 harness models the agent's own shell on the box it runs on: a first-level
-`bash -c` (`env -i` drops SHLVL) on a socket stdin, as Claude Code's Bash tool
-starts it, with the image PATH and none of the environment's variables. It
+`bash -c` (`env -i` drops SHLVL) on a socket stdin. That is how Claude Code's Bash tool
+starts it. It has the image PATH and none of the environment's variables. It
 reads the profile and the remedy from the cloud-setup.sh it is given, so the
 merge base and the head run through the same arms:
 

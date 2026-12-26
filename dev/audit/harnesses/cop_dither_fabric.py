@@ -5,18 +5,18 @@
 (``thermal_model.simulate_step`` through ``_async_learn_house_heat_loss`` and
 ``_async_learn_splits``) price pump heat at the COP scale in force
 over the interval they replay, which while the heat-ask probe runs is a dither
-level. This is the full-cycle instrument that item lacked: a real plant
+level. This is the full-cycle instrument that item lacked. It has a real plant
 (``ThermalModel`` with its own heat loss and the pump's true COP scale) advanced
-by what a heat-led pump draws, and the real coordinator driven once per
-interval through ``_async_learn_interval`` -- both fabric learners on the
+by what a heat-led pump draws. It has the real coordinator driven once per
+interval through ``_async_learn_interval``: both fabric learners on the
 closed interval, then the COP learner and its probe, in the cycle's order.
 
 The plan's ask is pinned (flat 1.5 kW electrical), the case in which the
-probe runs (``cop_duty_floor.py``'s ``flat`` rows); a heat-led pump of true
+probe runs (``cop_duty_floor.py``'s ``flat`` rows). A heat-led pump of true
 scale ``t`` delivers the heat that ask prices, ``asked x scale``, so it draws
 ``asked x scale / t`` and the plant is advanced by that draw at its true COP.
 Outdoor follows a 6 K daily swing around 2 °C (inside the frost band, where
-most COP intervals are refused ``frost_band``: read cycles that admit no row,
+most COP intervals are refused ``frost_band``. These are read cycles that admit no row,
 so the probe holds its slot) or 9 °C (outside it), so the house learner has
 load to fit; the plant leaks ``PLANT_ERROR`` times the configured loss.
 
@@ -41,7 +41,7 @@ cycles that gate took (R11-SEAM-learners, carry 3); the null row under the
 same patch is its control.
 
 Not reached: the lower-floor learner. It needs a lower-floor sensor and a
-two-zone house; ``run(two_zone=True)`` on ``profiles.house(two_zone=True)``
+two-zone house. ``run(two_zone=True)`` on ``profiles.house(two_zone=True)``
 learns no lower-floor sample and pins the house scale at its 0.3 clamp at
 every arm, so that row measures the driver, not the dither, and is not printed.
 

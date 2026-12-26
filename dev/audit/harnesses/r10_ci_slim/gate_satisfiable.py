@@ -4,9 +4,9 @@ machinery-only and a mixed diff, from the check-run names.
 
     python3 dev/audit/harnesses/r10_ci_slim/gate_satisfiable.py [--workflows DIR]
 
-THE RULE. For every name gate.REQUIRED can hold, the job that reports it (its
-unit's workflow file: the job whose key, or whose `name:` up to " (", is the
-name up to " (") must not carry a job-level `if:` that reads the prelude's
+THE RULE. Take every name gate.REQUIRED can hold. Take the job that reports it. Look in its
+unit's workflow file. It is the job whose key, or whose `name:` up to " (", is the
+name up to " (". That job must not carry a job-level `if:` that reads the prelude's
 `machinery` input: such a job could end SKIPPED, and gate.gate reads
 a SKIPPED source as a failure. A stand-down is step-level, so the job reports
 success. Each name the slimming idles WHOLE (instrument-self-tests), and
@@ -15,7 +15,7 @@ passes, must be outside REQUIRED.
 
 Then, per diff, the prelude's own outputs (prelude.machinery,
 codeql_scope.decide over the same changed list, the tree's tests/closures.json)
-are printed, and gate.gate judges a run whose every required name is listed
+are printed. Then gate.gate judges a run whose every required name is listed
 `completed/success` -- what a step-level stand-down and a CodeQL stand-in
 report -- with each idled-whole job listed `skipped`. PASS is expected on all
 three.
@@ -92,7 +92,7 @@ PINS_JOBS = ("mutation-pins", "mutation-autofix")
 def gated_pins(wf_dir: Path, override: dict | None = None) -> list[str]:
     """R10-CI-SLIM round 3 (C7(c) dropped): the pins measurement and its autofix
     run on every pull-request head whose `tests / mutation` failed, so neither
-    job-level `if:` may read a caller input -- round 2's `inputs.pins` skipped
+    job-level `if:` may read a caller input. Round 2's `inputs.pins` skipped
     pins after a head whose own pins cancel-superseded had cancelled."""
     jobs = jobs_of(wf_dir, "tests", override)
     return [f"tests / {k}: job-level if reads {m}" for k in PINS_JOBS

@@ -4,7 +4,7 @@ the plan's booked kW at step k.
 
 Metric (one line): freq_power_bias_pct = mean over the plan's steps of
 100*(P_meas_k - P_plan_k)/P_plan_k, where P_plan_k = power_schedule[k] + dhw_power_schedule[k]
-(plain indexing of the harness-built result) and P_meas_k is the step-average electrical draw of
+(plain indexing of the harness-built result). P_meas_k is the step-average electrical draw of
 a pump model (P = A*Hz + B, an integrating speed loop with tau=60 s from the previous step's speed
 to the Hz that reached hass.services.async_call for number.freq). Also freq_power_max_err_pct.
 

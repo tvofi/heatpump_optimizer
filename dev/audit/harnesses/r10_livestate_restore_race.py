@@ -11,7 +11,7 @@ opens, and both finish. Persists are stubbed out.
 
 Metrics:
   l3_differ_total -- scenarios, of 3, whose final state differs from the serial order
-    (restore, then writer): A the user turns away off (async_set_away), B the user
+    (restore, then writer). A: the user turns away off (async_set_away), B the user
     cancels a stored space boost (boost.set_channel), C a cycle replaces the live
     AwayState (as _resolve_away publishes one).
   l3_null_differ_total -- serial against serial, 0.

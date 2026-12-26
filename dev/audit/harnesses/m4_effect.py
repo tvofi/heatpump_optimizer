@@ -1,10 +1,10 @@
 # D16 step M4 (Effect): under a synthetic pump with an integrating speed loop and a start
-# hysteresis, driven each minute by the production pump_arbiter._arbitrate, does measured
+# hysteresis, driven each minute by the production pump_arbiter._arbitrate. Does measured
 # electrical power and the count of started runs equal the plan's booked level and runs?
 #
 # Metric (one line): per plan step k, mean measured electrical kW of the circuit over the 15
 #   one-minute passes of step k against index k of the harness-built plan's power_schedule
-#   (space) / dhw_power_schedule (hot water); and compressor off->on transitions over the
+#   (space) / dhw_power_schedule (hot water). And compressor off->on transitions over the
 #   window against the plan's count of maximal runs of booked steps (plain indexing).
 # Command:  PYTHONPATH=tests/hastub python3 dev/audit/harnesses/m4_effect.py \
 #             [--cell a|mono|b|grid|all] [--perturb none|nofeedback|downk|rate|nohold|dhw_raise] \
@@ -120,7 +120,7 @@ class Coord:
 
 class Pump:
     """Synthetic pump. Space: speed s (electrical kW) integrates Ki*(set-point - supply) while
-    running, clipped to [F, P]; starts (at F) only when supply < set-point - start hysteresis,
+    running, clipped to [F, P]. It starts (at F) only when supply < set-point - start hysteresis,
     stops when supply > set-point + stop margin, or at F with supply above set-point. Water node
     C dT/dt = COP*s - UA*(T - room). DHW: a charge at a fixed draw starts only on a tank below
     the tank set-point less its start hysteresis and stops at the set-point; DHW has priority.

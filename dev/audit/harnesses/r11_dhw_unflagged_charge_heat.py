@@ -14,7 +14,7 @@ counter would show, as ``heat_energy.HeatEnergyMeter.dhw_heat_step`` builds it:
   mode     a counter and a live mode entity: the dwell sees each charge interval
   coarse   ``counter`` with a counter step (``quantum``) past the booking it decides
 
-The heat is the true tank's: the charge lifts the tank from where it truly stood when
+The heat is the true tank's. The charge lifts the tank from where it truly stood when
 the charge started (the dip is the probe's, the tank lost nothing; a draw is the
 tank's) to its final reading, evenly over the five charge intervals, plus standby.
 

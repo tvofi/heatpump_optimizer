@@ -1,6 +1,6 @@
 #!/bin/bash
 # r11_fold_refusal_domain.sh [--base] — R11-CARRY-FOLD-REFUSAL carry 1's input domain: a generated corpus of
-# BLOCKED.md refusal lines (8 prefixes x 5 suffixes x 3 kinds x 4 leads = 480), each read with no kept body by
+# BLOCKED.md refusal lines (8 prefixes x 5 suffixes x 3 kinds x 4 leads = 480). Each is read with no kept body by
 # `cloud_relay.sh stop-kinds`, the carry-fold arm's reader. Prints `corpus N, read CARRY-LANDED alone: M` and the lines
 # read. The widened reader accepts leading whitespace and nothing else, so M counts 5 whitespace prefixes x 3 whitespace
 # suffixes. --base reads the same corpus with the column-0 sed the arm ran before (the null control).

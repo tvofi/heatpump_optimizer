@@ -14,8 +14,8 @@
 // a total: `PROGRAM-CLASS merge refused=<k> of <n>; view refused=<j> of <n>`.
 // Then the extent class: each argv shape whose open bracket stands lines before
 // `pr` (wrapped after the program, exploded one element per line), under a .py,
-// .mjs and .sh name, with the subject on a later line (refused) and with none
-// and a later statement's flag (the null control): `WRAPPED merge refused=<k>
+// .mjs and .sh name. Each is run with the subject on a later line (refused) and with none
+// and a later statement's flag (the null control). The line is `WRAPPED merge refused=<k>
 // of <n>; null refused=<j> of <n>`.
 // Then THE CLASS #2697 CLOSES, as a table: one row per spelling, each run with
 // a subject (refused) and as its null twin (`pr view`, or the call without the
@@ -135,7 +135,7 @@ const open = {
     ['one-line x) gh pr merge 9 -t s f.sh', 'f.sh', (v) => `x) gh pr ${v} 9 -t s`],
   ],
   // Three spellings outside that class text, routed to the same group by #2697's
-  // body (the guard's next owner), each one main's line guard passes too: a blank
+  // body (the guard's next owner). Each one main's line guard passes too: a blank
   // line in a Python or JS argv, and a closer in a JS block comment after merge.
   // XFAIL at #2697's head; held from R10-MERGE-SUBJECT-CASEARM's.
   'R10-MERGE-SUBJECT-CASEARM routed': [

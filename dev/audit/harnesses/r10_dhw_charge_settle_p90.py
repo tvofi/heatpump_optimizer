@@ -2,8 +2,8 @@
 
 Drives one ``DhwProfileLearner`` per arm through 28 simulated days, the
 tank integrated per minute and the learner sampled at each of
-``CADENCES_MIN`` (the production refresh range and a 5-min null control),
-and prints, per draw window, the folded occurrence
+``CADENCES_MIN`` (the production refresh range and a 5-min null control).
+It prints, per draw window, the folded occurrence
 count and ``DrawStats.quantile(label, 0.9)`` -- the heavy-day statistic the
 planner reads -- plus the usage-profile points learned. Arms:
 

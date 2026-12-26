@@ -8,7 +8,7 @@ division whose divisor is COP-shaped (heat to power) or a product with a
 COP-shaped factor (power to heat), as a ``BinOp`` or an augmented
 assignment. COP-shaped: a name, attribute, call or subscript whose
 identifier contains ``cop`` (any case), but not ``copy`` or ``scope`` and not
-one of the conversion helpers themselves; a product of such terms
+one of the conversion helpers themselves. Also a product of such terms
 (``cop * dt``); or a ``max``/``min``/``float``/``abs`` wrapping one
 (``max(dt * cop_j, 1e-6)``). Only the outermost hit of a nested pair is
 printed, so ``take / (cop * dt)`` is one hit, not two. Each line is
@@ -22,7 +22,7 @@ lines count the hits, and the PLAIN ones among them.
 
 The rule is lexical by design: it over-fires on COP-named constants that are
 not a coefficient of performance (``COP_HEALTH_THRESHOLD``), which a
-disposition answers, and it cannot see a COP that was renamed before the
+disposition answers. And it cannot see a COP that was renamed before the
 conversion (a ``heat_per_kwh`` variable), which is why the heat-per-COP
 helpers in ``thermal_model.py`` are the only sanctioned conversion route.
 """

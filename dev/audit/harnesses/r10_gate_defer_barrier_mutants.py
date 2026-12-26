@@ -8,12 +8,14 @@ exporting it first (`git archive <sha> tools/audit/seat tools/ci | tar -x -C "$D
 
 Two arms. PLANT: one deferral-blind reader per shape the fourth blocked verdict named (import alias,
 rebinding, getattr, functools.partial, a function named *self_test*, a module outside the four the
-old scan read), each planted into a copy of DIR -- appended to tools/audit/seat/merge_train.py, or as
+old scan read). Each is planted into a copy of DIR -- appended to
+tools/audit/seat/merge_train.py, or as
 custom_components/elsewhere.py for the outside module -- and driven on a red `gate`. A plant passes
 FINAL where DIR has it, else no busy (DIR's own blind spelling). It is KILLED when the read raises or
 DIR's `_gate_reader_barrier_self_test`, loaded from the copy, fails a check; SURVIVED when it returns
 a verdict and the block is green. SOURCE (skipped by --plants-only): each row of SOURCE_MUTANTS
-replaces one fragment of merge_train.py that must occur exactly once (else STALE, a failure), and the
+replaces one fragment of merge_train.py that must occur exactly once (else
+STALE, a failure). The
 block runs over the mutated source compiled in memory under the file's path; the unmutated source
 is the null control and must fail nothing.
 A line per mutant, then `RESULT plants=N survived=S` and `RESULT mutants=N survived=S stale=T

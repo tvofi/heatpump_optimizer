@@ -1,11 +1,11 @@
 """The house heat-loss scale's walk under each settling-tail policy, per press arm.
 
 R10-OUTSIDE-LEARNER-ROBUSTNESS-P2's measurement, on tests/boost_drift_replay.py's
-own replay: every arm forks from one shared pre-boost state; on each boost day a
+own replay. Every arm forks from one shared pre-boost state. On each boost day a
 space press at each window start, held ``minutes`` and cancelled (a press of
 two hours or more is pressed for its length through ``set_channel``'s
 ``duration`` and expires instead), ``count`` presses one cycle apart. ``press`` arms drive
-the true house with the boost for the share of each cycle the press held it;
+the true house with the boost for the share of each cycle the press held it.
 ``freeze`` arms run the same presses and tails with the house on the plan, the
 freeze with no boost heat behind it.
 
@@ -31,7 +31,7 @@ dominated by the sample selection a freeze makes, not by boost heat: a freeze
 arm, which carries no boost heat, walks as far, and ``null_no_boost`` walks
 further than any bound on it would allow. So each press arm also prints ``C``,
 the largest-magnitude ``(press_d - freeze_d) / pre`` over the same 03:00 rows,
-against the same policy's freeze twin: the selection is held fixed and only
+against the same policy's freeze twin. The selection is held fixed and only
 the boost heat remains (design review, R11-OWNER-BOOST-DURATION round 3).
 Every comparison is within one run, never against a stored number, because
 the solve's floats differ across BLAS builds. The verdicts:
@@ -47,13 +47,13 @@ the solve's floats differ across BLAS builds. The verdicts:
   ungated; every other ``|C(arm, production)|`` must not exceed
   ``|C(120x1, full)|``. A FAIL exits 1: it gates R11-OWNER-BOOST-DURATION's
   handoff and fix review.
-- ``PERTURBATION`` (``none`` and ``full`` run): ``none`` on ``240x1``, the
-  tail under test removed on an arm remedy A reaches, must FAIL the same
+- ``PERTURBATION`` (``none`` and ``full`` run): ``none`` on ``240x1`` removes the
+  tail under test on an arm remedy A reaches. It must FAIL the same
   bound, or the bound would pass a four-hour boost with no tail at all
   (exit 1; orchestrator ruling under mandate 6893738184, option (a)).
 - ``BASECAP`` (``basecap`` and ``full`` run): informational, never a gate.
   On every arm whose boosted sum reaches two hours the round-10 cap gives the
-  full tail, so ``basecap`` equals ``full`` there, and which of two ``full``
+  full tail, so ``basecap`` equals ``full`` there. Which of two ``full``
   arms leaks more is a property of the solve's floats, which differ across
   BLAS builds. The line prints whether ``press_240x1_basecap`` equals its
   ``full`` twin, and its C.

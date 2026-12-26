@@ -4,8 +4,8 @@
 Written by the R10-TICK roster-tooling fixer. Round 10's roster
 (`dev/programme/rosters/wave-r10-groups.json`) lands in a tree that still
 carries round 9's. A tool holding the round-9 path as a constant cannot edit
-or read round 10's: `roster_edit.py wire-issue` refuses every round-10 group,
-and `orchestrator_tick.py --only PLAN` lists round-9 groups even at the
+or read round 10's: `roster_edit.py wire-issue` refuses every round-10 group.
+And `orchestrator_tick.py --only PLAN` lists round-9 groups even at the
 round-10 ref, because `git show <r10 ref>:<r9 path>` succeeds there.
 
 The harness copies two refs of a real clone (`main` and the roster ref) into a

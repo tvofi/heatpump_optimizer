@@ -13,7 +13,7 @@ with the weather. Re-run this probe when ``_fold_measured_cop``,
 
 The input, identical at both trees: a direct plant whose supply follows a
 weather curve (``50 - 0.8 x outdoor`` degC), whose true COP is ``TRUE_K`` times
-the model's own law at that supply at every outdoor temperature, delivering a
+the model's own law at that supply at every outdoor temperature. It delivers a
 fixed 9 kW that the plan asks for at its own price. Each outdoor point folds
 ``FOLDS`` intervals through the tree's own ``_fold_measured_cop`` on a stub
 carrying only the attributes that method reads; the outdoor points sit outside

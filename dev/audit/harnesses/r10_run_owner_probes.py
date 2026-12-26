@@ -14,8 +14,8 @@ the owner the same question on that step and FAILS when the answers differ:
       evaluated from the method's own source on the step's action.
 
 This is round 10's D14 sweep-P2 ``probes_p2.py``, rebuilt where that probe no
-longer runs: the coordinator expressions are found by the local they are
-assigned to (not by the comparison text the fix replaces), ``defrost_interval``
+longer runs. The coordinator expressions are found by the local they are
+assigned to (not by the comparison text the fix replaces). Also, ``defrost_interval``
 is bound in the sixth probe's namespace, and ``--perturb`` is the null arm
 rebuilt for the tree it runs on.
 

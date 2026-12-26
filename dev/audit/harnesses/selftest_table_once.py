@@ -6,7 +6,7 @@
 Drives the record path of `tools/ci/selftest_scope.py` as MODULE_COMMIT has it
 (default HEAD): over the table committed at TABLE_COMMIT, every step's `D/**`
 probe is re-measured as D's tracked files one by one (a trace probes files,
-never a directory whole), unioned over the committed entry by `union_entry`,
+never a directory whole). It is unioned over the committed entry by `union_entry`,
 and written by `write_table` against TABLE_COMMIT's tracked tree, in a detached
 worktree. Prints the number of items the written table lists more than once.
 Main's table at 33b1e089 held 13 such items (#3551 removed them by its union).

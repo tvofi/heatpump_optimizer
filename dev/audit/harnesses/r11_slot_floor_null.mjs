@@ -4,14 +4,18 @@
 // draws, it counts
 //   (a) under_floor: a border box under 23.95 px, or 43.95 px under a coarse
 //       pointer (pointer=coarse or the coarse_pointer state), D4-criteria F1
-//       as m1_slots.mjs counts it;
+//       as m1_slots.mjs counts it.
+//
 //   (b) foreign_cover: an ink rect in the target's lane that the target
 //       overlaps and that is not one of its runs (`data-members`, else
-//       `data-index`; a run's ink is found by its start handle's x);
+//       `data-index`; a run's ink is found by its start handle's x).
+//
 //   (c) route_mismatch: a tap (pointerdown + pointerup), a right-click or a
 //       Delete dispatched on the target at its centre whose remove rows are
 //       not its runs, or that removes without a menu on a shared target, or
-//       that does not remove a single slot on Delete;
+//       that does not remove a single slot on Delete.
+//
+// It also counts
 //   handles_outside: a `.slot-handle` (no tabindex, no role: the resize grip
 //       on a run's ink edge) not lying wholly inside the target of its run,
 //       so a press on it could not be read as a sub-region of that target.

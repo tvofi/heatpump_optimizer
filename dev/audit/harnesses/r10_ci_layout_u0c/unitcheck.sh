@@ -6,7 +6,7 @@
 # lacks, an empty document: both are mapped as new files. The instrument is
 # read from the design's archived ref, never copied. Prints the STATIC line
 # for each head file (want rc 0) and for three plants. A file mapped as new
-# has every row `gained`, so the instrument refuses only an UNMAPPED gain: a
+# has every row `gained`, so the instrument refuses only an UNMAPPED gain. A
 # job added reads rc 1, while a gained row deleted (gate's checkout) and a
 # caller's `with:` changed (a key unitcheck2 does not hash) both read rc 0.
 # Those two blind lines are the instrument's limit on this unit, measured;

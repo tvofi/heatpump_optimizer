@@ -6,7 +6,7 @@ count, so that dropping it would pay the start-count raise in
 
 For each start of the set and each zone count it gates, the scan builds a
 `git archive` copy of HEAD in a temporary directory, gates that one start off
-for that zone count in `_dhw_space_starts`' return list, and in the copy runs
+for that zone count in `_dhw_space_starts`' return list. In the copy it runs
 `tests/optimality.py` (the D0-s1-01 race and every other check) and every
 `tests/golden.py` scenario's first `optimize()` objective. The unedited copy
 is the baseline. Output, one block per variant:

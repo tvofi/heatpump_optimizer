@@ -4,8 +4,8 @@
     python3 dev/audit/harnesses/r11_owner_fault_text.py BUNDLE.json
 
 Reads the download's ``coordinator.fault_log`` section (``fault_log.diagnostics_view``)
-and prints counts only, never a code or a time, so its output can be quoted from
-a private bundle: ``source``, ``episodes`` (closed rows kept), ``dropped``,
+and prints counts only, never a code or a time. So its output can be quoted from
+a private bundle. The counts are ``source``, ``episodes`` (closed rows kept), ``dropped``,
 ``open`` (0 or 1), ``distinct_texts`` (tally keys, ``other`` included) and
 ``late`` (rows closed at a restart's first read). A bundle from a release
 without the record, or an install with no fault source, prints

@@ -10,13 +10,13 @@ written in, and it refuses to report anything without first firing on a tree tha
 than printing a zero.
 
 THE FORM SET IS DERIVED, NOT LISTED. Two rounds of this census were an enumeration of the spellings its
-author thought of, and each round the review named a form the list had no counter for -- an absolute
+author thought of. Each round the review named a form the list had no counter for -- an absolute
 `from` self-import while only the dotted `import` counted, then the dotted `import` while only the
-`from` form was planted, then the strict PREFIX of the package (`import custom_components`, the
+`from` form was planted. Then came the strict PREFIX of the package (`import custom_components`, the
 namespace it is nested in) and a dynamic import whose name a module-level constant holds (#2320 rounds
 2 and 3). A key here is built from the node's own slot and from the name's RELATION TO SELF -- `anc`,
-`self` or `desc`, computed at a dot boundary -- so no spelling of a reach appears in this file, the
-planted tree is generated from the same table the classifier keys on, and the two cannot fall out of
+`self` or `desc`, computed at a dot boundary. So no spelling of a reach appears in this file, the
+planted tree is generated from the same table the classifier keys on. And the two cannot fall out of
 step. A shape the classifier has no key for is counted `unkeyed` and refuses the census rather than
 reading as a zero; `PRECONDITION` demonstrates that arm by dropping one classifier arm and requiring the
 refusal.
@@ -189,7 +189,7 @@ def read_form(modbind: dict[str, str], mods: frozenset[str], parent: dict[int, a
               node: ast.AST) -> str | None:
     """The read form a node spells: an attribute a dotted chain ENDS on, or a ``getattr`` with a constant
     name, whose receiver resolves to a module of this package. The key carries the direction the binding
-    its root name holds roots in (anc/self/desc) and whether the name read off it is public or private --
+    its root name holds roots in (anc/self/desc). It also carries whether the name read off it is public or private --
     the layer edge is taken by either, and only the crossing is private-only (round-4 review)."""
     if not chain_end(parent, node):
         return None

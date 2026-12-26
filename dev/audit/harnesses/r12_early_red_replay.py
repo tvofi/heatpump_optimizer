@@ -12,7 +12,8 @@ ruleset) less `gate` itself, whose edit-run failure is a deferral, and the raise
 waits for the owner: the two reds red_timing.py leaves out as well.
 
 A dispatch is the first commit of its nonce that adds PAYLOAD.json under PREFIX (default
-refs/remotes/origin/dispatch/reviewer-rev-, which `git fetch origin` fills); its PROMPT.md names the
+refs/remotes/origin/dispatch/reviewer-rev-, which `git fetch origin` fills). Its
+PROMPT.md names the
 pull request, the head and the bus nonce, and the verdict is the first review or comment there that
 carries the nonce. The newest N (default 20) that read whole are replayed. One that does not is
 UNREAD, named with its reason, replaced by the next older one, and counted nowhere.

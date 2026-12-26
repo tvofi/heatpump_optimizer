@@ -5,8 +5,8 @@
     python3 dev/audit/harnesses/merge_collision_names.py corpus <N> [<ref>]
 
 `pair`: git's merge tree of <base> and <head>, then for each .py file both
-sides changed since their merge base, the names tools/audit/seat/merge_train.py
-`collision_names` reads as undefined in the merge and in neither side, one
+sides changed since their merge base, prints the names tools/audit/seat/merge_train.py
+`collision_names` reads as undefined in the merge and in neither side. It prints one
 `<path> [names]` line, then `files changed on both sides: <n>`.
 `corpus`: the same read over the last <N> first-parent merges of <ref>
 (default origin/main), each merge commit as the merge, its parents as the

@@ -10,7 +10,7 @@ self-test.
 
 Run from the branch's worktree. Each mutant replaces exactly one source span of
 tools/audit/seat/merge_train.py (the span must occur exactly once, or the
-mutant is reported STALE, never silently skipped), writes the result beside the
+mutant is reported STALE, never silently skipped). It writes the result beside the
 original as `_mutant_<id>.py` (so ROOT, gh_read and the tool table resolve as
 for the real file), runs its `--self-test`, and prints the FAIL lines. M0 is
 the unmutated file and must pass; every other mutant must fail at least one
