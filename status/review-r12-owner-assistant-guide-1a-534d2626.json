@@ -1,7 +1,12 @@
 {
   "job_id": "review-r12-owner-assistant-guide-1a-534d2626",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-4",
-  "claimed_at": "2026-12-26T17:26:44Z",
-  "updated_at": "2026-12-26T17:26:44Z"
+  "verdict": "MERGE",
+  "commit": "1abb8539a20176fae17e773da78d40c75e796342",
+  "pushed_refs": {
+    "refs/heads/probe/pre-owner-assistant-guide-1a-534d2626-local": "1abb8539a20176fae17e773da78d40c75e796342"
+  },
+  "note": "Fix review: merge 534d26267a065ffa8ce6522a1f40103e19ff28d0",
+  "updated_at": "2026-12-26T18:18:15Z"
 }
