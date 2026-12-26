@@ -7,7 +7,7 @@ tree=c8f02a8ce651b2300242019a055c764da1f8bd83
 
 setup rc=0 (173 s, logs/000.log)
 arch_times_new rc=0 (988 s, logs/001.log)
-arch_vectors_old: NOT RUN to its end yet: running for 18 min, last line: no output yet
+arch_vectors_old: NOT RUN to its end yet: running for 21 min, last line: no output yet
 arch_vectors_new: NOT RUN
 cmp: NOT RUN
 arch_times_old: NOT RUN
