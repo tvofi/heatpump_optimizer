@@ -92,7 +92,7 @@ self-test delivery-row-writer rc=0 (0 s, logs/083.log)
 self-test failure-log-reader rc=0 (0 s, logs/084.log)
 self-test features-block rc=0 (0 s, logs/085.log)
 self-test mutant-driver rc=0 (39 s, logs/086.log)
-self-test handoff-push: NOT RUN
+self-test handoff-push rc=0 (2 s, logs/087.log)
 self-test handover-prompt: NOT RUN
 self-test pr-merger: NOT RUN
 self-test moved-path-reader: NOT RUN
