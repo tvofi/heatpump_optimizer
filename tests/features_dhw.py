@@ -2499,7 +2499,7 @@ def _r12_silent_retry():
 
 
 _r12_table("R12: a silent reading inside a retry records nothing", _r12_silent_retry,
-           ((), (False, None, False, False, False, None, ())))
+           ((), (False, False, None, False, False, False, None, ())))
 
 
 def _r12_adopted():
