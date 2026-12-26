@@ -7,7 +7,7 @@ tree=433050d8f6c5f4e7a32707b2012508e35aea6c66
 
 batchf-1 rc=1 (1766 s, logs/000.log)
 main-1 rc=1 (1730 s, logs/001.log)
-batchf-2: NOT RUN
+batchf-2: NOT RUN to its end yet: running for 3 min, last line: -- replay install-away.json
 main-2: NOT RUN
 batchf-3: NOT RUN
 main-3: NOT RUN
