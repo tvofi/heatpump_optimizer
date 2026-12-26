@@ -1,7 +1,12 @@
 {
   "id": "review-r12-simplify-p09-45e02aa3",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-4",
-  "updated_at": "2026-12-26T14:22:29Z",
-  "note": "claimed by cloud-4"
+  "updated_at": "2026-12-26T15:15:09Z",
+  "pushed_refs": [
+    "refs/heads/probe/pre-simplify-p09-45e02aa3-local"
+  ],
+  "commit": "f3ffaeb974ed6499713df4d74c2921a36ef7dab4",
+  "verdict": "BLOCKED",
+  "note": "Fix review: blocked 45e02aa3495d45016b1629143de6ec5054f490c8 class-open: followed-plant harness re-plans at 3 h with DHW off, M22 binds on valid narrow-window wood-coil installs, untouched matrix rows reach M03"
 }
