@@ -18,5 +18,10 @@
     "killed_by": "tests/typing_ruler.py",
     "old": "    return ArmCause(\"fit_recent\", fit_days=f\"{age / 86400.0:.1f}\", fit_min_days=f\"{cfg.min_days_between_runs:.0f}\")",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/sysid.py:_probe_waits CMP_BOUND 97126f3d": {
+    "killed_by": "tests/features_actuation.py",
+    "old": "    if days >= wait:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if days > wait:`) took tests/features_actuation.py from rc=0 failed=0 to a failed check, at which the run was ended."
   }
 }

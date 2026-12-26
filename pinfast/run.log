@@ -58,3 +58,5 @@
 03:50:59 unchanged tests/features_surface.py: rc=0 failed=0 157s
 03:51:26 harmless comment under tests/features_surface.py: LIVES 159s
 03:51:26 KILLED custom_components/heatpump_optimizer/fabric_learning.py:247 GUARD_OFF by tests/features_surface.py (7s): fabric: each buffer gate refuses past its edge and folds on it
+03:52:40 harmless comment under tests/features_actuation.py: LIVES 227s
+03:52:40 KILLED custom_components/heatpump_optimizer/sysid.py:1433 CMP_BOUND by tests/features_actuation.py (2s): [CE] 2: an unconverged house whose pump's top is unlearned arms the probe first, with the reason; only unlearned, capable and clock-allowed moves -- with no pro
