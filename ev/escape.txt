@@ -1,0 +1,3 @@
+same for every name the test can collect: true
+each matches itself and nothing longer: true
+a backslash: "a\\b" -> "a\\\\b" matches itself true | before false

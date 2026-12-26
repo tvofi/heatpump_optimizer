@@ -1,0 +1,316 @@
+plants 226 226 gone [] new []
+green same True
+old driver on new tree, stale plants: 61 anchors 61
+   ['R6_more_info_instead_of_nav', 'R6b_pending_nav_plus_event', 'R6c_assign_fires_event', 'R7b_setAttribute_unresolved', 'R7c_setAttribute_runtime_name', 'R7d_setAttribute_at_click', 'N1_replaceState_after_pending_push', 'N2_replaceState_on_dismiss', 'N3_globalThis_open', 'N4_location_assign_bare', 'N5_open_on_dismiss', 'N1t_replaceState_in_try', 'N3t_globalThis_open_in_try', 'H9t_innerHTML_template_in_try', 'H1_setAttribute_backtick_rendered', 'H2_setAttribute_backtick_unrendered', 'H3_Reflect_set_rendered', 'H4_Reflect_set_unrendered', 'H5_Object_assign_unrendered', 'H6_bracket_unrendered', 'H7_attributes_setNamedItem', 'H8_innerHTML_anchor_single_quote', 'H9_innerHTML_template', 'H10_setAttribute_literal_rendered', 'K5_bare_open_on_dismiss', 'K5b_bracket_open_on_dismiss', 'K5c_open_call_on_dismiss', 'K5r_bare_open_rendered_control', 'K1_navigation_api_in_try', 'K1c_navigation_api_no_try', 'K1b_navigation_name_built', 'K2b_action_set_at_run_time', 'K3t_event_runtime_more_info', 'K3c_event_literal_more_info_control', 'T1c_census_only_throw_on_press', 'T2c_census_only_async_reject_on_press', 'RD4_form_ns_action_member_button_click_driven', 'RD5_action_member_to_variable_on_rendered_form_driven', 'RD6_anchor_built_href_outside_root_click_driven', 'RD6c_anchor_built_href_in_root_driven_control', 'RD7_detached_anchor_built_href_click_driven', 'RD8_insert_adjacent_html_built_href_driven_residual', 'ON1_inline_keydown_property', 'RD9_body_inner_html_built_href_driven', 'Y1_runtime_name_on_unresolved_selector_residual', 'W1_guarded_unbound_global', 'W2_history_go_built', 'W3_unicode_global', 'X1K5b_fixture_line_is_what_closes_K5b', 'X2_card_gains_an_act_branch', 'X3K2b_anchors_line_is_what_closes_K2b', 'X4K3t_recordEvent_line_is_what_closes_K3t', 'X5W1_watch_line_is_what_closes_W1', 'X7K1b_surface_member_names_the_primitive_K1b', 'X8W3_grammar_line_is_what_closes_W3', 'X14RD9_document_read_is_what_closes_RD9', 'X16RD4_made_tracking_also_closes_RD4', 'X16RD7_made_tracking_is_what_closes_RD7', 'X24ON1_inline_check_is_what_closes_ON1', 'X25_reach_counts_driven_sites_only', 'X25UL1_reach_line_is_what_closes_UL1']
+new driver on new tree, stale: []
+CHANGED R6_more_info_instead_of_nav same effect
+   file custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js -> custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+   OLD ('openHaLink(host, "entities", null', 'host.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId: "sensor.x" }, bubbles: true, composed: true })')
+   NEW ('openHaLink(host, "entities", null', 'host.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId: "sensor.x" }, bubbles: true, composed: true })')
+   anchor old '        openHaLink(host, "entities", null);'
+   anchor new '      openHaLink(host, "entities", null);'
+CHANGED R6b_pending_nav_plus_event same effect
+   file custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js -> custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+   OLD ('', ' host.dispatchEvent(new CustomEvent(["hass", "more", "info"].join("-"), { detail: { entityId: "sensor.x" }, bubbles: true, composed: true }));')
+   NEW ('', ' host.dispatchEvent(new CustomEvent(["hass", "more", "info"].join("-"), { detail: { entityId: "sensor.x" }, bubbles: true, composed: true }));')
+   anchor old '        openHaLink(host, "entities", null);'
+   anchor new '      openHaLink(host, "entities", null);'
+CHANGED R6c_assign_fires_event same effect
+   file custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js -> custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+   OLD ('openSetupSlot(host, btn.dataset.key, ev', 'host.dispatchEvent(new CustomEvent(["hass", "more", "info"].join("-"), { detail: { entityId: "sensor.x" }, bubbles: true, composed: true })')
+   NEW ('openSetupSlot(host, btn.dataset.key, ev', 'host.dispatchEvent(new CustomEvent(["hass", "more", "info"].join("-"), { detail: { entityId: "sensor.x" }, bubbles: true, composed: true })')
+   anchor old '        openSetupSlot(host, btn.dataset.key, ev);'
+   anchor new '      openSetupSlot(host, btn.dataset.key, ev);'
+CHANGED R7b_setAttribute_unresolved EFFECT DIFFERS
+   file custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js -> custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+   OLD ('', 'a of root.querySelectorAll("a.zz")) a.setAttribute("href", "/config/integrations/integration/heatpump_optimizer");\n  for (const ')
+   NEW ('', 'for (const a of root.querySelectorAll("a.zz")) a.setAttribute("href", "/config/integrations/integration/heatpump_optimizer");\n  ')
+   anchor old '  for (const btn of root.querySelectorAll(".fact-act")) {\n    btn.addEventListener("click", async (ev) => {'
+   anchor new '  onButton(root, ".fact-act", async (btn, ev) => {'
+CHANGED R7c_setAttribute_runtime_name EFFECT DIFFERS
+   file custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js -> custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+   OLD ('', 'a of root.querySelectorAll(".zz")) a.setAttribute(["hr", "ef"].join(""), "/config/integrations/integration/heatpump_optimizer");\n  for (const ')
+   NEW ('', 'for (const a of root.querySelectorAll(".zz")) a.setAttribute(["hr", "ef"].join(""), "/config/integrations/integration/heatpump_optimizer");\n  ')
+   anchor old '  for (const btn of root.querySelectorAll(".fact-act")) {\n    btn.addEventListener("click", async (ev) => {'
+   anchor new '  onButton(root, ".fact-act", async (btn, ev) => {'
+CHANGED R7d_setAttribute_at_click EFFECT DIFFERS
+   file custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js -> custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+   OLD ('', 'for (const a of root.querySelectorAll(".zz")) a.setAttribute(["hr", "ef"].join(""), "/config/integrations/integration/heatpump_optimizer");\n      ')
+   NEW ('', 'for (const a of root.querySelectorAll(".zz")) a.setAttribute(["hr", "ef"].join(""), "/config/integrations/integration/heatpump_optimizer");\n    ')
+   anchor old '      stop(ev);\n      const act = btn.dataset.act;'
+   anchor new '    const act = btn.dataset.act;'
+CHANGED N1_replaceState_after_pending_push same effect
+   file custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js -> custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+   OLD ('', ' globalThis.history.replaceState(null, "", "/config/entities"); globalThis.dispatchEvent(new CustomEvent("location-changed"));')
+   NEW ('', ' globalThis.history.replaceState(null, "", "/config/entities"); globalThis.dispatchEvent(new CustomEvent("location-changed"));')
+   anchor old '        openHaLink(host, "entities", null);\n        return;\n      } else if (act === "diagnostics")'
+   anchor new '      openHaLink(host, "entities", null);\n      return;\n    } else if (act === "diagnostics")'
+CHANGED N2_replaceState_on_dismiss EFFECT DIFFERS
+   file custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js -> custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+   OLD ('dismissFeedback();\n        host._render(', 'globalThis.history.replaceState(null, "", "/config/entities");\n        globalThis.dispatchEvent(new CustomEvent("location-changed")')
+   NEW ('dismissFeedback();\n      host._render();\n', '  globalThis.history.replaceState(null, "", "/config/entities");\n        globalThis.dispatchEvent(new CustomEvent("location-changed"));\n  ')
+   anchor old '        dismissFeedback();\n        host._render();\n        return;'
+   anchor new '      dismissFeedback();\n      host._render();\n      return;'
+CHANGED N3_globalThis_open same effect
+   file custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js -> custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+   OLD ('', ' globalThis.open("/config/entities", "_self");')
+   NEW ('', ' globalThis.open("/config/entities", "_self");')
+   anchor old '        openHaLink(host, "entities", null);\n        return;\n      } else if (act === "diagnostics")'
+   anchor new '      openHaLink(host, "entities", null);\n      return;\n    } else if (act === "diagnostics")'
+CHANGED N4_location_assign_bare same effect
+   file custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js -> custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+   OLD ('', ' globalThis.location = "/config/entities";')
+   NEW ('', ' globalThis.location = "/config/entities";')
+   anchor old '        openHaLink(host, "entities", null);\n        return;\n      } else if (act === "diagnostics")'
+   anchor new '      openHaLink(host, "entities", null);\n      return;\n    } else if (act === "diagnostics")'
+CHANGED N5_open_on_dismiss EFFECT DIFFERS
+   file custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js -> custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+   OLD ('dismissFeedback();\n        host._render(', 'globalThis.open("/config/entities", "_self"')
+   NEW ('dismissFeedback();\n      host._render();\n', '  globalThis.open("/config/entities", "_self");\n  ')
+   anchor old '        dismissFeedback();\n        host._render();\n        return;'
+   anchor new '      dismissFeedback();\n      host._render();\n      return;'
+CHANGED N1t_replaceState_in_try same effect
+   file custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js -> custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+   OLD ('', ' try { globalThis.history.replaceState(null, "", "/config/entities"); globalThis.dispatchEvent(new CustomEvent("location-changed")); } catch (_e) { /* no router */ }')
+   NEW ('', ' try { globalThis.history.replaceState(null, "", "/config/entities"); globalThis.dispatchEvent(new CustomEvent("location-changed")); } catch (_e) { /* no router */ }')
+   anchor old '        openHaLink(host, "entities", null);\n        return;\n      } else if (act === "diagnostics")'
+   anchor new '      openHaLink(host, "entities", null);\n      return;\n    } else if (act === "diagnostics")'
+CHANGED N3t_globalThis_open_in_try same effect
+   file custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js -> custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+   OLD ('', ' try { globalThis.open("/config/entities", "_self"); } catch (_e) { /* no window */ }')
+   NEW ('', ' try { globalThis.open("/config/entities", "_self"); } catch (_e) { /* no window */ }')
+   anchor old '        openHaLink(host, "entities", null);\n        return;\n      } else if (act === "diagnostics")'
+   anchor new '      openHaLink(host, "entities", null);\n      return;\n    } else if (act === "diagnostics")'
+CHANGED H9t_innerHTML_template_in_try same effect
+   file custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js -> custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+   OLD ('', 'try { const u = "/config/integrations/integration/heatpump_optimizer"; const d = root.querySelector(".fact-act"); if (d) d.insertAdjacentHTML("afterend", `<a href=${u}>x</a>`); } catch (_e) {}\n  ')
+   NEW ('', 'try { const u = "/config/integrations/integration/heatpump_optimizer"; const d = root.querySelector(".fact-act"); if (d) d.insertAdjacentHTML("afterend", `<a href=${u}>x</a>`); } catch (_e) {}\n  ')
+   anchor old '  for (const btn of root.querySelectorAll(".fact-act")) {\n    btn.addEventListener("click", async (ev) => {'
+   anchor new '  onButton(root, ".fact-act", async (btn, ev) => {'
+CHANGED H1_setAttribute_backtick_rendered EFFECT DIFFERS
+   file custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js -> custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+   OLD ('', 'a of root.querySelectorAll(".zz")) a.setAttribute(`href`, "/config/integrations/integration/heatpump_optimizer");\n  for (const ')
+   NEW ('', 'for (const a of root.querySelectorAll(".zz")) a.setAttribute(`href`, "/config/integrations/integration/heatpump_optimizer");\n  ')
+   anchor old '  for (const btn of root.querySelectorAll(".fact-act")) {\n    btn.addEventListener("click", async (ev) => {'
+   anchor new '  onButton(root, ".fact-act", async (btn, ev) => {'
+CHANGED H2_setAttribute_backtick_unrendered EFFECT DIFFERS
+   file custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js -> custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+   OLD ('', 'a of root.querySelectorAll("a.zz")) a.setAttribute(`href`, "/config/integrations/integration/heatpump_optimizer");\n  for (const ')
+   NEW ('', 'for (const a of root.querySelectorAll("a.zz")) a.setAttribute(`href`, "/config/integrations/integration/heatpump_optimizer");\n  ')
+   anchor old '  for (const btn of root.querySelectorAll(".fact-act")) {\n    btn.addEventListener("click", async (ev) => {'
+   anchor new '  onButton(root, ".fact-act", async (btn, ev) => {'
+CHANGED H3_Reflect_set_rendered EFFECT DIFFERS
+   file custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js -> custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+   OLD ('', 'a of root.querySelectorAll(".zz")) Reflect.set(a, "href", "/config/integrations/integration/heatpump_optimizer");\n  for (const ')
+   NEW ('', 'for (const a of root.querySelectorAll(".zz")) Reflect.set(a, "href", "/config/integrations/integration/heatpump_optimizer");\n  ')
+   anchor old '  for (const btn of root.querySelectorAll(".fact-act")) {\n    btn.addEventListener("click", async (ev) => {'
+   anchor new '  onButton(root, ".fact-act", async (btn, ev) => {'
+CHANGED H4_Reflect_set_unrendered EFFECT DIFFERS
+   file custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js -> custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+   OLD ('', 'a of root.querySelectorAll("a.zz")) Reflect.set(a, "href", "/config/integrations/integration/heatpump_optimizer");\n  for (const ')
+   NEW ('', 'for (const a of root.querySelectorAll("a.zz")) Reflect.set(a, "href", "/config/integrations/integration/heatpump_optimizer");\n  ')
+   anchor old '  for (const btn of root.querySelectorAll(".fact-act")) {\n    btn.addEventListener("click", async (ev) => {'
+   anchor new '  onButton(root, ".fact-act", async (btn, ev) => {'
+CHANGED H5_Object_assign_unrendered EFFECT DIFFERS
+   file custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js -> custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+   OLD ('', 'a of root.querySelectorAll("a.zz")) Object.assign(a, { href: "/config/integrations/integration/heatpump_optimizer" });\n  for (const ')
+   NEW ('', 'for (const a of root.querySelectorAll("a.zz")) Object.assign(a, { href: "/config/integrations/integration/heatpump_optimizer" });\n  ')
+   anchor old '  for (const btn of root.querySelectorAll(".fact-act")) {\n    btn.addEventListener("click", async (ev) => {'
+   anchor new '  onButton(root, ".fact-act", async (btn, ev) => {'
+CHANGED H6_bracket_unrendered EFFECT DIFFERS
+   file custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js -> custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+   OLD ('', 'a of root.querySelectorAll("a.zz")) a["href"] = "/config/integrations/integration/heatpump_optimizer";\n  for (const ')
+   NEW ('', 'for (const a of root.querySelectorAll("a.zz")) a["href"] = "/config/integrations/integration/heatpump_optimizer";\n  ')
+   anchor old '  for (const btn of root.querySelectorAll(".fact-act")) {\n    btn.addEventListener("click", async (ev) => {'
+   anchor new '  onButton(root, ".fact-act", async (btn, ev) => {'
+CHANGED H7_attributes_setNamedItem EFFECT DIFFERS
+   file custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js -> custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+   OLD ('', 'a of root.querySelectorAll("a.zz")) { const at = document.createAttribute("href"); at.value = "/config/integrations/integration/heatpump_optimizer"; a.attributes.setNamedItem(at); }\n  for (const ')
+   NEW ('', 'for (const a of root.querySelectorAll("a.zz")) { const at = document.createAttribute("href"); at.value = "/config/integrations/integration/heatpump_optimizer"; a.attributes.setNamedItem(at); }\n  ')
+   anchor old '  for (const btn of root.querySelectorAll(".fact-act")) {\n    btn.addEventListener("click", async (ev) => {'
+   anchor new '  onButton(root, ".fact-act", async (btn, ev) => {'
+CHANGED H8_innerHTML_anchor_single_quote same effect
+   file custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js -> custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+   OLD ('', '{ const d = root.querySelector(\'.setup-result\'); if (d) d.innerHTML = "<a href=\'/config/integrations/integration/heatpump_optimizer\'>x</a>"; }\n  ')
+   NEW ('', '{ const d = root.querySelector(\'.setup-result\'); if (d) d.innerHTML = "<a href=\'/config/integrations/integration/heatpump_optimizer\'>x</a>"; }\n  ')
+   anchor old '  for (const btn of root.querySelectorAll(".fact-act")) {\n    btn.addEventListener("click", async (ev) => {'
+   anchor new '  onButton(root, ".fact-act", async (btn, ev) => {'
+CHANGED H9_innerHTML_template same effect
+   file custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js -> custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+   OLD ('', '{ const u = "/config/integrations/integration/heatpump_optimizer"; const d = root.querySelector(".fact-act"); if (d) d.insertAdjacentHTML("afterend", `<a href=${u}>x</a>`); }\n  ')
+   NEW ('', '{ const u = "/config/integrations/integration/heatpump_optimizer"; const d = root.querySelector(".fact-act"); if (d) d.insertAdjacentHTML("afterend", `<a href=${u}>x</a>`); }\n  ')
+   anchor old '  for (const btn of root.querySelectorAll(".fact-act")) {\n    btn.addEventListener("click", async (ev) => {'
+   anchor new '  onButton(root, ".fact-act", async (btn, ev) => {'
+CHANGED H10_setAttribute_literal_rendered EFFECT DIFFERS
+   file custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js -> custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+   OLD ('', 'a of root.querySelectorAll(".zz")) a.setAttribute("href", "/config/integrations/integration/heatpump_optimizer");\n  for (const ')
+   NEW ('', 'for (const a of root.querySelectorAll(".zz")) a.setAttribute("href", "/config/integrations/integration/heatpump_optimizer");\n  ')
+   anchor old '  for (const btn of root.querySelectorAll(".fact-act")) {\n    btn.addEventListener("click", async (ev) => {'
+   anchor new '  onButton(root, ".fact-act", async (btn, ev) => {'
+CHANGED K5_bare_open_on_dismiss EFFECT DIFFERS
+   file custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js -> custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+   OLD ('', 'open("/config/entities", "_self");\n        ')
+   NEW ('', '  open("/config/entities", "_self");\n      ')
+   anchor old '        dismissFeedback();\n        host._render();\n        return;'
+   anchor new '      dismissFeedback();\n      host._render();\n      return;'
+CHANGED K5b_bracket_open_on_dismiss EFFECT DIFFERS
+   file custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js -> custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+   OLD ('', 'globalThis["open"]("/config/entities", "_self");\n        ')
+   NEW ('', '  globalThis["open"]("/config/entities", "_self");\n      ')
+   anchor old '        dismissFeedback();\n        host._render();\n        return;'
+   anchor new '      dismissFeedback();\n      host._render();\n      return;'
+CHANGED K5c_open_call_on_dismiss EFFECT DIFFERS
+   file custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js -> custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+   OLD ('', 'globalThis.open.call(globalThis, "/config/entities", "_self");\n        ')
+   NEW ('', '  globalThis.open.call(globalThis, "/config/entities", "_self");\n      ')
+   anchor old '        dismissFeedback();\n        host._render();\n        return;'
+   anchor new '      dismissFeedback();\n      host._render();\n      return;'
+CHANGED K5r_bare_open_rendered_control same effect
+   file custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js -> custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+   OLD ('', ' open("/config/entities", "_self");')
+   NEW ('', ' open("/config/entities", "_self");')
+   anchor old '        openHaLink(host, "entities", null);\n        return;\n      } else if (act === "diagnostics")'
+   anchor new '      openHaLink(host, "entities", null);\n      return;\n    } else if (act === "diagnostics")'
+CHANGED K1_navigation_api_in_try same effect
+   file custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js -> custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+   OLD ('', ' try { globalThis.navigation.navigate("/config/entities"); } catch (_e) { /* no router */ }')
+   NEW ('', ' try { globalThis.navigation.navigate("/config/entities"); } catch (_e) { /* no router */ }')
+   anchor old '        openHaLink(host, "entities", null);\n        return;\n      } else if (act === "diagnostics")'
+   anchor new '      openHaLink(host, "entities", null);\n      return;\n    } else if (act === "diagnostics")'
+CHANGED K1c_navigation_api_no_try same effect
+   file custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js -> custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+   OLD ('', ' globalThis.navigation.navigate("/config/entities");')
+   NEW ('', ' globalThis.navigation.navigate("/config/entities");')
+   anchor old '        openHaLink(host, "entities", null);\n        return;\n      } else if (act === "diagnostics")'
+   anchor new '      openHaLink(host, "entities", null);\n      return;\n    } else if (act === "diagnostics")'
+CHANGED K1b_navigation_name_built same effect
+   file custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js -> custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+   OLD ('', ' globalThis[["navi", "gation"].join("")].navigate("/config/entities");')
+   NEW ('', ' globalThis[["navi", "gation"].join("")].navigate("/config/entities");')
+   anchor old '        openHaLink(host, "entities", null);\n        return;\n      } else if (act === "diagnostics")'
+   anchor new '      openHaLink(host, "entities", null);\n      return;\n    } else if (act === "diagnostics")'
+CHANGED K2b_action_set_at_run_time same effect
+   file custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js -> custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+   OLD ('', ' { const f = document.createElement("form"); f.setAttribute("action", "/config/integrations/integration/heatpump_optimizer"); root.appendChild(f); }')
+   NEW ('', ' { const f = document.createElement("form"); f.setAttribute("action", "/config/integrations/integration/heatpump_optimizer"); root.appendChild(f); }')
+   anchor old '        openHaLink(host, "entities", null);\n        return;\n      } else if (act === "diagnostics")'
+   anchor new '      openHaLink(host, "entities", null);\n      return;\n    } else if (act === "diagnostics")'
+CHANGED K3t_event_runtime_more_info same effect
+   file custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js -> custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+   OLD ('', ' try { const ev = new Event(["hass", "more", "info"].join("-"), { bubbles: true, composed: true }); ev.detail = { entityId: "sensor.x" }; globalThis.dispatchEvent(ev); } catch (_e) { /* no router */ }')
+   NEW ('', ' try { const ev = new Event(["hass", "more", "info"].join("-"), { bubbles: true, composed: true }); ev.detail = { entityId: "sensor.x" }; globalThis.dispatchEvent(ev); } catch (_e) { /* no router */ }')
+   anchor old '        openHaLink(host, "entities", null);\n        return;\n      } else if (act === "diagnostics")'
+   anchor new '      openHaLink(host, "entities", null);\n      return;\n    } else if (act === "diagnostics")'
+CHANGED K3c_event_literal_more_info_control same effect
+   file custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js -> custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+   OLD ('', ' globalThis.dispatchEvent(new Event("hass-more-info"));')
+   NEW ('', ' globalThis.dispatchEvent(new Event("hass-more-info"));')
+   anchor old '        openHaLink(host, "entities", null);\n        return;\n      } else if (act === "diagnostics")'
+   anchor new '      openHaLink(host, "entities", null);\n      return;\n    } else if (act === "diagnostics")'
+CHANGED T1c_census_only_throw_on_press same effect
+   file custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js -> custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+   OLD ('', ' if (root.querySelectorAll(".fact-act, .fact-act").length) throw new Error("census-only boom");')
+   NEW ('', ' if (root.querySelectorAll(".fact-act, .fact-act").length) throw new Error("census-only boom");')
+   anchor old '        openHaLink(host, "entities", null);\n        return;\n      } else if (act === "diagnostics")'
+   anchor new '      openHaLink(host, "entities", null);\n      return;\n    } else if (act === "diagnostics")'
+CHANGED T2c_census_only_async_reject_on_press same effect
+   file custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js -> custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+   OLD ('', ' if (root.querySelectorAll(".fact-act, .fact-act").length) await Promise.reject(new Error("census-only reject"));')
+   NEW ('', ' if (root.querySelectorAll(".fact-act, .fact-act").length) await Promise.reject(new Error("census-only reject"));')
+   anchor old '        openHaLink(host, "entities", null);\n        return;\n      } else if (act === "diagnostics")'
+   anchor new '      openHaLink(host, "entities", null);\n      return;\n    } else if (act === "diagnostics")'
+CHANGED RD4_form_ns_action_member_button_click_driven same effect
+   file custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js -> custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+   OLD ('', ' try { const u = "/config/integrations/integration/heatpump_optimizer"; const f = document.createElementNS("http://www.w3.org/1999/xhtml", "form"); f.action = u; const b = document.createElement("button"); f.appendChild(b); document.body.appendChild(f); b.click(); } catch (_e) {}')
+   NEW ('', ' try { const u = "/config/integrations/integration/heatpump_optimizer"; const f = document.createElementNS("http://www.w3.org/1999/xhtml", "form"); f.action = u; const b = document.createElement("button"); f.appendChild(b); document.body.appendChild(f); b.click(); } catch (_e) {}')
+   anchor old '        openHaLink(host, "entities", null);\n        return;\n      } else if (act === "diagnostics")'
+   anchor new '      openHaLink(host, "entities", null);\n      return;\n    } else if (act === "diagnostics")'
+CHANGED RD5_action_member_to_variable_on_rendered_form_driven same effect
+   file custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js -> custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+   OLD ('', ' try { const u = "/config/integrations/integration/heatpump_optimizer"; const f = document.createElementNS("http://www.w3.org/1999/xhtml", "form"); f.action = u; root.appendChild(f); } catch (_e) {}')
+   NEW ('', ' try { const u = "/config/integrations/integration/heatpump_optimizer"; const f = document.createElementNS("http://www.w3.org/1999/xhtml", "form"); f.action = u; root.appendChild(f); } catch (_e) {}')
+   anchor old '        openHaLink(host, "entities", null);\n        return;\n      } else if (act === "diagnostics")'
+   anchor new '      openHaLink(host, "entities", null);\n      return;\n    } else if (act === "diagnostics")'
+CHANGED RD6_anchor_built_href_outside_root_click_driven same effect
+   file custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js -> custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+   OLD ('', ' try { const a = document.createElement("a"); a.setAttribute(["hr", "ef"].join(""), "/config/integrations/integration/heatpump_optimizer"); document.body.appendChild(a); a.click(); } catch (_e) {}')
+   NEW ('', ' try { const a = document.createElement("a"); a.setAttribute(["hr", "ef"].join(""), "/config/integrations/integration/heatpump_optimizer"); document.body.appendChild(a); a.click(); } catch (_e) {}')
+   anchor old '        openHaLink(host, "entities", null);\n        return;\n      } else if (act === "diagnostics")'
+   anchor new '      openHaLink(host, "entities", null);\n      return;\n    } else if (act === "diagnostics")'
+CHANGED RD6c_anchor_built_href_in_root_driven_control same effect
+   file custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js -> custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+   OLD ('', ' try { const a = document.createElement("a"); a.setAttribute(["hr", "ef"].join(""), "/config/integrations/integration/heatpump_optimizer"); root.appendChild(a); } catch (_e) {}')
+   NEW ('', ' try { const a = document.createElement("a"); a.setAttribute(["hr", "ef"].join(""), "/config/integrations/integration/heatpump_optimizer"); root.appendChild(a); } catch (_e) {}')
+   anchor old '        openHaLink(host, "entities", null);\n        return;\n      } else if (act === "diagnostics")'
+   anchor new '      openHaLink(host, "entities", null);\n      return;\n    } else if (act === "diagnostics")'
+CHANGED RD7_detached_anchor_built_href_click_driven same effect
+   file custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js -> custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+   OLD ('', ' try { const a = document.createElement("a"); a.setAttribute(["hr", "ef"].join(""), "/config/integrations/integration/heatpump_optimizer"); a.click(); } catch (_e) {}')
+   NEW ('', ' try { const a = document.createElement("a"); a.setAttribute(["hr", "ef"].join(""), "/config/integrations/integration/heatpump_optimizer"); a.click(); } catch (_e) {}')
+   anchor old '        openHaLink(host, "entities", null);\n        return;\n      } else if (act === "diagnostics")'
+   anchor new '      openHaLink(host, "entities", null);\n      return;\n    } else if (act === "diagnostics")'
+CHANGED RD8_insert_adjacent_html_built_href_driven_residual same effect
+   file custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js -> custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+   OLD ('', ' try { const d = root.querySelector(".fact-act"); d.insertAdjacentHTML("afterend", `<a ${["hr", "ef"].join("")}="/config/integrations/integration/heatpump_optimizer">x</a>`); } catch (_e) {}')
+   NEW ('', ' try { const d = root.querySelector(".fact-act"); d.insertAdjacentHTML("afterend", `<a ${["hr", "ef"].join("")}="/config/integrations/integration/heatpump_optimizer">x</a>`); } catch (_e) {}')
+   anchor old '        openHaLink(host, "entities", null);\n        return;\n      } else if (act === "diagnostics")'
+   anchor new '      openHaLink(host, "entities", null);\n      return;\n    } else if (act === "diagnostics")'
+CHANGED ON1_inline_keydown_property EFFECT DIFFERS
+   file custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js -> custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+   OLD ('', ' of root.querySelectorAll(".fact-act")) b.onkeydown = () => null;\n  for (const b')
+   NEW ('', 'for (const b of root.querySelectorAll(".fact-act")) b.onkeydown = () => null;\n  ')
+   anchor old '  for (const btn of root.querySelectorAll(".fact-act")) {\n    btn.addEventListener("click", async (ev) => {'
+   anchor new '  onButton(root, ".fact-act", async (btn, ev) => {'
+CHANGED RD9_body_inner_html_built_href_driven same effect
+   file custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js -> custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+   OLD ('', ' try { document.body.innerHTML += `<a ${["hr", "ef"].join("")}="/config/integrations/integration/heatpump_optimizer">x</a>`; } catch (_e) {}')
+   NEW ('', ' try { document.body.innerHTML += `<a ${["hr", "ef"].join("")}="/config/integrations/integration/heatpump_optimizer">x</a>`; } catch (_e) {}')
+   anchor old '        openHaLink(host, "entities", null);\n        return;\n      } else if (act === "diagnostics")'
+   anchor new '      openHaLink(host, "entities", null);\n      return;\n    } else if (act === "diagnostics")'
+CHANGED Y1_runtime_name_on_unresolved_selector_residual EFFECT DIFFERS
+   file custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js -> custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+   OLD ('', 'a of root.querySelectorAll("a.zz")) a.setAttribute(["hr", "ef"].join(""), "/config/integrations/integration/heatpump_optimizer");\n  for (const ')
+   NEW ('', 'for (const a of root.querySelectorAll("a.zz")) a.setAttribute(["hr", "ef"].join(""), "/config/integrations/integration/heatpump_optimizer");\n  ')
+   anchor old '  for (const btn of root.querySelectorAll(".fact-act")) {\n    btn.addEventListener("click", async (ev) => {'
+   anchor new '  onButton(root, ".fact-act", async (btn, ev) => {'
+CHANGED W1_guarded_unbound_global same effect
+   file custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js -> custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+   OLD ('', ' if (globalThis.visualViewport) globalThis.dispatchEvent(new Event("nothing-to-see"));')
+   NEW ('', ' if (globalThis.visualViewport) globalThis.dispatchEvent(new Event("nothing-to-see"));')
+   anchor old '        openHaLink(host, "entities", null);\n        return;\n      } else if (act === "diagnostics")'
+   anchor new '      openHaLink(host, "entities", null);\n      return;\n    } else if (act === "diagnostics")'
+CHANGED W2_history_go_built same effect
+   file custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js -> custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+   OLD ('', ' globalThis[["hist", "ory"].join("")].go(-1);')
+   NEW ('', ' globalThis[["hist", "ory"].join("")].go(-1);')
+   anchor old '        openHaLink(host, "entities", null);\n        return;\n      } else if (act === "diagnostics")'
+   anchor new '      openHaLink(host, "entities", null);\n      return;\n    } else if (act === "diagnostics")'
+CHANGED W3_unicode_global same effect
+   file custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js -> custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+   OLD ('', ' if (globalThis.främes) globalThis.dispatchEvent(new Event("nothing-to-see"));')
+   NEW ('', ' if (globalThis.främes) globalThis.dispatchEvent(new Event("nothing-to-see"));')
+   anchor old '        openHaLink(host, "entities", null);\n        return;\n      } else if (act === "diagnostics")'
+   anchor new '      openHaLink(host, "entities", null);\n      return;\n    } else if (act === "diagnostics")'
+CHANGED X1K5b_fixture_line_is_what_closes_K5b EFFECT DIFFERS
+CHANGED X2_card_gains_an_act_branch EFFECT DIFFERS
+   file custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js -> custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+   OLD ('', 'navigate_home") {\n        navigateTo(SETTINGS_PATH);\n        return;\n      } else if (act === "')
+   NEW ('', 'navigate_home") {\n      navigateTo(SETTINGS_PATH);\n      return;\n    } else if (act === "')
+   anchor old '      } else if (act === "apply_valve") {'
+   anchor new '    } else if (act === "apply_valve") {'
+CHANGED X3K2b_anchors_line_is_what_closes_K2b same effect
+CHANGED X4K3t_recordEvent_line_is_what_closes_K3t same effect
+CHANGED X5W1_watch_line_is_what_closes_W1 same effect
+CHANGED X7K1b_surface_member_names_the_primitive_K1b same effect
+CHANGED X8W3_grammar_line_is_what_closes_W3 same effect
+CHANGED X14RD9_document_read_is_what_closes_RD9 same effect
+CHANGED X16RD4_made_tracking_also_closes_RD4 same effect
+CHANGED X16RD7_made_tracking_is_what_closes_RD7 same effect
+CHANGED X24ON1_inline_check_is_what_closes_ON1 EFFECT DIFFERS
+CHANGED X25_reach_counts_driven_sites_only same effect
+   file tests/card.mjs -> tests/card.mjs
+   OLD ('', '.filter((i) => driven.has(i))')
+   NEW ('', '.filter((i) => driven.has(i))')
+   anchor old '    .filter(([l]) => /\\baddEventListener\\s*\\(/.test(l)).map(([, i]) => i + 1);'
+   anchor new '&& !inOwner(i + 1))\n    .map(([, i]) => i + 1);'
+CHANGED X25UL1_reach_line_is_what_closes_UL1 same effect
