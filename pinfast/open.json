@@ -8,7 +8,8 @@
     "tests/boost_drift_replay.py",
     "tests/features.py",
     "tests/features_actuation.py",
-    "tests/features_surface.py"
+    "tests/features_surface.py",
+    "tests/optimality.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -40,7 +41,6 @@
     "tests/guard_pins.py",
     "tests/harness_headers.py",
     "tests/manual_plan.py",
-    "tests/optimality.py",
     "tests/plan_view.py",
     "tests/solar_alignment.py",
     "tests/stress.py",
@@ -55,9 +55,11 @@
    "anchor": "custom_components/heatpump_optimizer/zone_solver.py:own_figures.inside CLAMP_DROP bbd7f163",
    "new": "return min((value), top)",
    "passed": [
+    "tests/boost_drift_replay.py",
     "tests/features.py",
     "tests/features_actuation.py",
-    "tests/features_surface.py"
+    "tests/features_surface.py",
+    "tests/optimality.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -72,7 +74,6 @@
     "tests/assistant.py",
     "tests/backtest.py",
     "tests/block_duty.py",
-    "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
     "tests/config_flow_steps.py",
@@ -90,7 +91,6 @@
     "tests/guard_pins.py",
     "tests/harness_headers.py",
     "tests/manual_plan.py",
-    "tests/optimality.py",
     "tests/plan_view.py",
     "tests/solar_alignment.py",
     "tests/stress.py",
@@ -105,6 +105,7 @@
    "anchor": "custom_components/heatpump_optimizer/zone_solver.py:own_figures GUARD_OFF 7608aac8",
    "new": "if False:",
    "passed": [
+    "tests/boost_drift_replay.py",
     "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
@@ -124,7 +125,6 @@
     "tests/assistant.py",
     "tests/backtest.py",
     "tests/block_duty.py",
-    "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
     "tests/config_flow_steps.py",
@@ -155,6 +155,7 @@
    "anchor": "custom_components/heatpump_optimizer/zone_solver.py:_entries GUARD_OFF 4fc614eb",
    "new": "if False:",
    "passed": [
+    "tests/boost_drift_replay.py",
     "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_model.py",
@@ -173,7 +174,6 @@
     "tests/assistant.py",
     "tests/backtest.py",
     "tests/block_duty.py",
-    "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
     "tests/config_flow_steps.py",
