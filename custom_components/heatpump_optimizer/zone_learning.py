@@ -44,9 +44,6 @@ from .zone_groups import ZoneGroupSpec, house_temperatures, zone_arrays, zone_te
 #: The lower floor's key among the splits. No group id has a space, so no group can take it, as one could take ``lower``.
 LOWER = "lower floor"
 
-#: The entry's inputs a zone's thermometer is read from, by the zone's key. A group names its own, ``sensor_entity``.
-SENSOR_KEYS: Mapping[str, tuple[str, ...]] = {LOWER: (CONF_LOWER_FLOOR_TEMP_ENTITY,)}
-
 
 class Split(NamedTuple):
     """One zone's learned ratio on its configured loss, and the samples behind it."""
@@ -78,17 +75,17 @@ def split_keys(params: ThermalParameters) -> tuple[str, ...]:
 
 
 def inputs_set(key: str, config: Any) -> bool:
-    """Whether the entry has every input the zone at ``key`` reads its thermometer from; a group reads none of the entry's."""
-    return all(getattr(config, name) for name in SENSOR_KEYS.get(key, ()))
+    """Whether the entry names the thermometer the zone at ``key`` needs of it: the lower floor's. A group names its own."""
+    return key != LOWER or bool(config.lower_floor_temp_entity)
 
 
 def split_zones(params: ThermalParameters, config: Any) -> tuple[SplitZone, ...]:
     """The zones after the first that have their own thermometer."""
     rows = zip(split_keys(params), params.zones[1:], params.zone_loss_bases[1:])
     return tuple(
-        SplitZone(key, base, zone.thermal_mass_kwh_per_k, SENSOR_KEYS.get(key, ()), place)
+        SplitZone(key, base, zone.thermal_mass_kwh_per_k, (CONF_LOWER_FLOOR_TEMP_ENTITY,) if key == LOWER else (), place)
         for place, (key, zone, base) in enumerate(rows, 1)
-        if inputs_set(key, config) and (zone.sensor_entity or key in SENSOR_KEYS))
+        if inputs_set(key, config) and (key == LOWER or zone.sensor_entity))
 
 
 def clipped(ratio: float) -> float:
