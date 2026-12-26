@@ -15,7 +15,7 @@ policy_lint rc=0 (77 s, logs/006.log)
 closure no-copies rc=0 (11 s, logs/007.log)
 structure rc=0 (45 s, logs/008.log)
 class_ratchet rc=0 (87 s, logs/009.log)
-run.sh: NOT RUN to its end yet: running for 114 min, last line: [03:19:35] start  python3 tests/stress.py
+run.sh: NOT RUN to its end yet: running for 117 min, last line: [03:19:35] start  python3 tests/stress.py
 features: NOT RUN
 features_actuation: NOT RUN
 features_cycle: NOT RUN
