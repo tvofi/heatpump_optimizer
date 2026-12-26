@@ -1176,7 +1176,7 @@
               "external_heat_detection_enabled": "Detect a wood furnace or other heat source",
               "external_heat_entity": "Stove or flue sensor (optional)",
               "external_heat_min_rise": "Temperature rise that counts as evidence",
-              "valve_outlet_temp_entity": "Temperature after the wood/heat-pump mixing valve (optional)",
+              "valve_outlet_temp_entity": "Temperature after the mixing valve (optional)",
               "wood_furnace_efficiency": "Furnace efficiency",
               "wood_lighting_lead_minutes": "Light the furnace this long before a cheaper window",
               "wood_furnace_enabled": "Wood furnace",

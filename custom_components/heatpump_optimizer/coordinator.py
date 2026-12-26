@@ -1198,7 +1198,7 @@ async def _async_learn_emitters(coord: Any, reader: Any) -> None:
         reader, coord._thermal_model, ctx._current_state, ctx._config.min_temperature, dt_util.now().timestamp() / 3600.0,
         functools.partial(pump_heat_now_kw, coord._thermal_model, coord._flow_bias.heat_output_kw, ctx._current_state.outdoor_temperature, coord._measured_power),
         heat_energy.meter_of(coord).attribution(split))
-    refused = coord._immersion_active or slab_seed.loop_stopped(reader) or not _store_admitted(coord, split, CONF_BUFFER_TANK_TEMP_ENTITY)
+    refused = coord._immersion_active or slab_seed.loop_stopped(reader) or not _store_admitted(coord, split, None, CONF_BUFFER_TANK_TEMP_ENTITY)
     record = emitter_evidence.record_of(coord)
     closed = record.observe(ctx._thermal_params, reading._replace(refused=reading.refused or refused))
     if record.position != ctx._thermal_params.emitter_evidence:

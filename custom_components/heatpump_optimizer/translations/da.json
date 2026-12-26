@@ -1176,7 +1176,7 @@
               "external_heat_detection_enabled": "Registrer en brændekedel eller anden varmekilde",
               "external_heat_entity": "Sensor på kedel eller aftræk (valgfri)",
               "external_heat_min_rise": "Temperaturstigning, der tæller som tegn",
-              "valve_outlet_temp_entity": "Temperatur efter blandeventilen for brænde/varmepumpe (valgfri)",
+              "valve_outlet_temp_entity": "Temperatur efter blandeventilen (valgfri)",
               "wood_furnace_efficiency": "Kedlens virkningsgrad",
               "wood_lighting_lead_minutes": "Tænd op i kedlen så længe før et billigere tidsrum",
               "wood_furnace_enabled": "Brændekedel",

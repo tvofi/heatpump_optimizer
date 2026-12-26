@@ -1176,7 +1176,7 @@
               "external_heat_detection_enabled": "Tunnista puukattila tai muu lämmönlähde",
               "external_heat_entity": "Pesän tai savukaasun anturi (valinnainen)",
               "external_heat_min_rise": "Lämpötilan nousu, joka lasketaan todisteeksi",
-              "valve_outlet_temp_entity": "Lämpötila puun/lämpöpumpun sekoitusventtiilin jälkeen (valinnainen)",
+              "valve_outlet_temp_entity": "Lämpötila sekoitusventtiilin jälkeen (valinnainen)",
               "wood_furnace_efficiency": "Kattilan hyötysuhde",
               "wood_lighting_lead_minutes": "Sytytä kattila näin kauan ennen edullisempaa jaksoa",
               "wood_furnace_enabled": "Puukattila",

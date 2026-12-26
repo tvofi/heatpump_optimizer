@@ -1176,7 +1176,7 @@
               "external_heat_detection_enabled": "Registrer vedkjel eller annen varmekilde",
               "external_heat_entity": "Røykgass- eller ovnssensor (valgfritt)",
               "external_heat_min_rise": "Temperaturstigning som teller som bevis",
-              "valve_outlet_temp_entity": "Temperatur etter shuntventilen for ved/varmepumpe (valgfritt)",
+              "valve_outlet_temp_entity": "Temperatur etter shuntventilen (valgfritt)",
               "wood_furnace_efficiency": "Virkningsgrad for kjelen",
               "wood_lighting_lead_minutes": "Fyr opp kjelen så lenge før et billigere tidsrom",
               "wood_furnace_enabled": "Vedkjel",

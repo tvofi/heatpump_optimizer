@@ -1176,7 +1176,7 @@
               "external_heat_detection_enabled": "Holzkessel oder andere Wärmequelle erkennen",
               "external_heat_entity": "Kaminofen- oder Abgassensor (optional)",
               "external_heat_min_rise": "Temperaturanstieg, der als Hinweis gilt",
-              "valve_outlet_temp_entity": "Temperatur nach dem Mischventil Holz/Wärmepumpe (optional)",
+              "valve_outlet_temp_entity": "Temperatur nach dem Mischventil (optional)",
               "wood_furnace_efficiency": "Wirkungsgrad des Kessels",
               "wood_lighting_lead_minutes": "Kessel so lange vor einem günstigeren Zeitfenster anfeuern",
               "wood_furnace_enabled": "Holzkessel",

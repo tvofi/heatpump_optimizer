@@ -1176,7 +1176,7 @@
               "external_heat_detection_enabled": "Upptäck vedpanna eller annan värmekälla",
               "external_heat_entity": "Givare för panna eller rökgas (valfritt)",
               "external_heat_min_rise": "Temperaturökning som räknas som bevis",
-              "valve_outlet_temp_entity": "Temperatur efter shunten mellan ved- och värmepumpstank (valfri)",
+              "valve_outlet_temp_entity": "Temperatur efter shuntventilen (valfri)",
               "wood_furnace_efficiency": "Pannverkningsgrad",
               "wood_lighting_lead_minutes": "Tänd pannan så här länge före ett billigare fönster",
               "wood_furnace_enabled": "Vedpanna",
