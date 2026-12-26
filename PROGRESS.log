@@ -48,3 +48,4 @@
 1798279797 HB waits for done-p
 1798279920 HB alive
 1798280084 DONE DONE b65df290b4f9b0edc578e0fef64e931bbc745061 r12-simplify-p17 repaired on handoff/r12-simplify-p17; body on handoff-wip/r12-simplify-p17-body (body_push refuses: P16 not in main). Pictures in dev/audit/rounds/round12/P17/pictures: one-zone one-zone-valve two-zones wood-tank combi two-tank two-tank-joined direct-slab zone-groups two-tank-combi two-tank-joined-buffer-bottom circulation-two-tank circulation-every-part two-tank-joined-buffer-bottom-wood-coil hybrid cooling every-part-dark every-part-phone (.png). Unrun/unread: entities.py, arch_score_head.py, arch score (memory).
+1798280088 DONE finished
