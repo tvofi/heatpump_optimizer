@@ -339,3 +339,8 @@ error: failed to push some refs to '/tmp/tmp.hdrv5drSAY/origin.git'
   ok   adopt refuses a body main's carry_audit refuses, moving nothing
   ok   adopt refuses a comment by an account that is not the allowlist entry, moving nothing
   ok   adopt refuses a head branch name a shell would expand, moving nothing
+  ok   adopt refuses by MAIN's copy of outside.py, not this checkout's (which admits), moving nothing
+  ok   adopt-from-main refuses to run from a tree that is not the main it was handed
+  ok   adopt refuses when main holds no outside contract, moving nothing
+  ok   no probe pipes a captured output into grep -q under pipefail (job 132617815989)
+bus self-test: 289 checks, 0 failed

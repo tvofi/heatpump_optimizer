@@ -58,7 +58,7 @@ self-test figure-block rc=0 (0 s, logs/049.log)
 self-test dependabot-merge-decision rc=0 (0 s, logs/050.log)
 self-test dependency-graph-census rc=0 (0 s, logs/051.log)
 self-test app-verdict-poster rc=0 (13 s, logs/052.log)
-self-test verdict-bus: NOT RUN to its end yet: running for 3 min, last line: ok   adopt refuses a head branch name a shell would expand, moving nothing
+self-test verdict-bus rc=0 (184 s, logs/053.log)
 self-test budget-raise-gate: NOT RUN
 self-test machinery-ratchet: NOT RUN
 self-test codeql-leg-scope: NOT RUN
