@@ -3,40 +3,40 @@
 
 One row per (job, fixture, arm) of every ``tests / replay`` job of ci.yml and
 ``slow`` job of nightly.yml that printed a ``cost`` line: the input
-``tests/replay_draws.tsv`` holds and ``tests/replay.py``'s
+``tests/replay_cost_draws.tsv`` holds and ``tests/replay.py``'s
 ``cycle_cost:draws`` controls read (R10-REPLAY-COST-BUDGET round 3). It is
 the instrument the round-2 review found missing: a body figure over CI's
 draws is re-derived by running it, not by reading a body.
 
-    replay_draws.py fetch --cache DIR [--ci-runs N] [--nightly-runs N]
-    replay_draws.py parse --cache DIR --out FILE.tsv
-    replay_draws.py window --cache DIR --runs N --until 2026-11-05T23:59:59Z
-    replay_draws.py grade --job ID [--ruler MS] [--clean-from ARM]
-    replay_draws.py shift [--table FILE.tsv] [--no-cuts]
-    replay_draws.py interleave --pre DIR --post DIR [--pairs N]
+    python3 tools/audit/seat/replay_draws.py fetch --cache DIR [--ci-runs N] [--nightly-runs N]
+    python3 tools/audit/seat/replay_draws.py parse --cache DIR --out FILE.tsv
+    python3 tools/audit/seat/replay_draws.py window --cache DIR --runs N --until
+    2026-11-05T23:59:59Z python3 tools/audit/seat/replay_draws.py grade --job ID [--ruler MS]
+    [--clean-from ARM] python3 tools/audit/seat/replay_draws.py shift [--table FILE.tsv] [--no-cuts]
+    python3 tools/audit/seat/replay_draws.py interleave --pre DIR --post DIR [--pairs N]
 
 ``fetch`` lists the runs (newest first), each run's jobs on every page and
 every attempt, and downloads each concluded job's log once into ``DIR``,
-retrying a page the API answers 5xx; a page that still fails is printed by
+retrying a page the API answers 5xx. A page that still fails is printed by
 name, never skipped silently. ``window`` grades, at this tree, the synthetic
 clean draw of every replay job of the ``N`` most recent ci.yml runs created
-up to ``--until``, one per line, and exits 1 iff one offends or is missing
+up to ``--until``, one per line. It exits 1 iff one offends or is missing
 from the committed draw set. ``grade``
 grades one job of ``tests/replay_cost_draws.tsv`` exactly as the lane does
 (``replay.job_cost``) and exits 1 iff a clean run offends or a doubled arm is
-not over budget: ``--ruler`` moves the job's ruler (a draw moved across a
+not over budget. ``--ruler`` moves the job's ruler (a draw moved across a
 border), ``--clean-from cpu`` grades the doubled arm as if it were clean.
 ``shift`` runs ``replay.level_shift_offenders`` over a draw table (default the
-committed one; ``--table`` reads another, e.g. one ``git show <sha>:`` wrote),
+committed one; ``--table`` reads another, e.g. one ``git show <sha>:`` wrote). It
 prints the classes examined and every class resting wholly on draws before a
 shift, and exits 1 iff it names one; ``--no-cuts`` drops ``COST_CUTS``.
 ``interleave`` measures a declared cut's factor on this box: the synthetic
 fixture's clean replay (``replay.py --one``) in two checkouts, a commit's parent
-(``--pre``) and the commit (``--post``), ``N`` pairs in alternating order,
-printing each run's ``cpu_ratio`` and ruler and the ratio of the medians.
+(``--pre``) and the commit (``--post``), ``N`` pairs in alternating order. It
+prints each run's ``cpu_ratio`` and ruler and the ratio of the medians.
 Needs an authenticated ``gh``. Every read is ``gh api``, given
 ``--allow-escape-sequences`` when this gh's ``gh api --help`` lists the flag
-(probed once per process): gh 2.104 refuses a job log holding terminal escape
+(probed once per process). `gh` 2.104 refuses a job log holding terminal escape
 sequences without it, and a gh that predates the flag would refuse it.
 
     replay_draws.py --self-test
@@ -228,7 +228,7 @@ def interleave(pre: Path, post: Path, pairs: int, fixture: str,
 
     Prints per run and as medians the two graded ratios and the work behind
     them: cycle CPU (``cpu_ratio`` x ``ref_ms``) and loop-thread CPU
-    (``loop_cpu_ratio`` x ``loop_ref_ms``), so a step in either share is
+    (``loop_cpu_ratio`` x ``loop_ref_ms``). So a step in either share is
     attributed on one box with the rulers' own drift divided out.
     ``pre_fixture`` names the fixture in the pre tree where it was renamed
     since (``install-away.json`` was ``owner-2026-10-30-away.json`` before

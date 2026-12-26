@@ -7,7 +7,7 @@
     python3 -I tools/ci/shards.py --self-test
 
 The prelude calls `outputs()`. Every script `tests/run.sh` names on a `run` or `run_always`
-line is assigned to exactly one shard, so the assignment is a function over the suite: a script
+line is assigned to exactly one shard, so the assignment is a function over the suite. A script
 runs in its shard, and run.sh skips it by name in every other one. A script the plan does not name
 runs in shard 1. Each shard intersects its scripts with run.sh's own GATE_SCOPE plan, so the
 union of what the shards run is exactly what one unsharded run would run, whatever the estimate
@@ -17,13 +17,14 @@ Seconds: the per-script recordings under `tests/closures_recorded/` at REF, the 
 `tests/case_closures.json` for the scripts it splits, both committed and so pinned: a re-run of
 the same event reads the same files and draws the same plan. A recording with a nonzero `rc`,
 a non-positive or non-finite figure, or one the table's own comment discloses as a stub (the two
-differential guards, #934) is no timing; such a script, and any script without one, is priced at
+differential guards, #934) is no timing. Such a script, and any script without one, is priced at
 the upper quartile of the timings that remain. Bad timings only unbalance the shards.
 
-Count: ceil(estimated seconds / TARGET_S), clamped to [MIN_SHARDS, MAX_SHARDS]. The estimate is
-over the scripts the diff selects (closure.select over the prelude's changed list) plus the
-`run_always` lines, else over every script. Packing: closure.lane_plan, longest group first into
-the least-loaded shard, each PRODUCERS group (a payload's writer and its readers) kept together.
+Count: ceil(estimated seconds / TARGET_S), clamped to [MIN_SHARDS, MAX_SHARDS], caps the lanes; only
+non-empty lanes are shards, so one heavy script can leave fewer. The estimate is over the scripts
+the diff selects (closure.select over the prelude's changed list) plus the `run_always` lines, else
+over every script, FAST_SKIPS left out. Packing: closure.lane_plan, longest group first into the
+least-loaded shard, each PRODUCERS group (a payload's writer and its readers) kept together.
 """
 from __future__ import annotations
 
@@ -81,7 +82,8 @@ def owed_fast(listed, prefix: str = "tests / ") -> list[str]:
 #            naming the job are self-test fixtures
 #   generic  reads every job name alike (prefix, matrix pattern or listing), so a shard is a job
 #   label    names the lane in text it prints; it never matches a job listing
-#   fixture  self-test data or recorded API shapes only
+#   fixture  self-test data or recorded API shapes only (but tools/plan/durations.json is also
+#            the live duration model replan.py reads)
 #   prose    comments or documentation
 READERS = {
     ".github/workflows/ci.yml": "sharded",

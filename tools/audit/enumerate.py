@@ -48,13 +48,13 @@ Stdout is the universe only (deterministic, sorted; `wc -l` is its size); a seco
 one line gets a ` #2` suffix so no two lines are equal. Diagnostics go to stderr.
 Exit 0 on success. Exit 2 with a message on stderr when a source is missing or yields zero items: an
 empty universe is a refusal, never a pass.
-Null control: --self-test runs every universe on the live tree (>=1 line, sorted, no duplicates), and
-per universe plants a fake repo (--repo) whose count it states, deletes one item and reads the count
-move, then empties or removes the source and reads the refusal. It prints `SELF-TEST passed (N arms)`
-or names the failing arm and exits 1. It runs in a bare python3 (the governance job installs
-nothing), so it leaves out PRODUCTION's universes, whose gates import the integration and its
-requirements; tests/doc_claims.py runs their arms as self_test(production=True), which
-`--self-test --production` runs from an interpreter the integration imports in.
+Null control: --self-test runs every universe on the live tree (>=1 line, sorted, no duplicates).
+Per universe it plants a fake repo (--repo) whose count it states, deletes one item and reads the
+count move, then empties or removes the source and reads the refusal. It prints `SELF-TEST passed (N
+arms)` or names the failing arm and exits 1. It runs in a bare python3 (the governance job installs
+nothing), so it leaves out PRODUCTION's universes. Their gates import the integration and its
+requirements. tests/doc_claims.py runs their arms as self_test(production=True), which `--self-test
+--production` runs from an interpreter the integration imports in.
 """
 import argparse, ast, collections, collections.abc, contextlib, dataclasses, importlib, inspect, io, itertools, json, os, re, shutil, subprocess, sys, tempfile, types
 from datetime import datetime, timezone
@@ -600,9 +600,9 @@ def d9attributes(repo, **_):
 
 
 def d9solves(repo, **_):
-    """The solve paths: each call of SOLVER_ENTRY, then each call of, or bare reference to (a
-    function handed to an executor is never called by name), a function that holds one, upward
-    by name inside the solver's own module; a site in another module is an entry into the
+    """The solve paths: each call of SOLVER_ENTRY, then each call of, or bare reference to, a
+    function that holds one (a function handed to an executor is never called by name). The climb
+    is by name inside the solver's own module. A site in another module is an entry into the
     solver, printed and not climbed (a name shared with an unrelated function stops there)."""
     sites, home = [], None
     for p in pkg_files(repo):
@@ -879,8 +879,8 @@ def si_load(repo):
 
 def si_check_spec(spec, rows):
     """An axis's defining predicate is true with it present and false with it absent on the full
-    install, and a config predicate (k1) reads no key outside the axis's set with it absent, so a key
-    production starts inferring from reddens; no gate moves with emitters or price source (the
+    install. A config predicate (k1) reads no key outside the axis's set with it absent, so a key
+    production starts inferring from reddens. No gate moves with emitters or price source (the
     invariant probes)."""
     ids = {a["id"] for a in spec["axes"]}
     full = si_install(spec, ids, spec["full"])

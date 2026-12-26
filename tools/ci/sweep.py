@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """`gate.py --sweep --run <id>`: re-judge the other red `gate` jobs at a head once one is green.
 
-DESIGN-P2.md 4.3 items 1 and 4. Run for a `CI` completion V; acts only when V's latest
+Run for a `CI` completion V; acts only when V's latest
 `gate` is green at the PR's LIVE head and covers the newest event (V's gate started
 after every run at the head was created). Then, for every OTHER `ci.yml` run at the head,
 lower or higher id (an id orders nothing: GitHub numbers a same-second push and body edit
@@ -16,83 +16,83 @@ Never the triggering run, never a green one, never past attempt 45 (N2: the swee
 run at 44 alone), each polled run re-run at most once. The poll lists runs ONCE per
 poll for all of them, no faster than 60 s (tvofi 2026-10-19), for at most 600 s.
 
-COMPLETION ARM (#3885 L3 W2): the sweep of a completed run V whose latest gate completed red, where
-another run at the head holds a green gate covering the newest event and completed before V's gate did
-(a green gate completing later is that run's own sweep's, which reads V's gate completed), re-runs V's gate
-(`judge`), unless
-the bot's re-run already judged it after every source finished (`settled`): V's completion does what that
-green run's sweep once polled for, holding no runner. A run whose actor is the bot is the exception
-(`self_swept`): gate-sweep.yml never fires for it, and its sweep-self runs inside it, where GitHub refuses a
-re-run, so its unfinished gate is still polled, as is a gate completed in a run still running (seconds).
+COMPLETION ARM (#3885 L3 W2): the sweep of a completed run V whose latest gate completed red re-runs
+V's gate (`judge`). It does so where another run at the head holds a green gate covering the newest
+event and completed before V's gate did (a green gate completing later is that run's own sweep's,
+which reads V's gate completed). It does not where the bot's re-run already judged it after every
+source finished (`settled`). V's completion does what that green run's sweep once polled for,
+holding no runner. A run whose actor is the bot is the exception (`self_swept`): gate-sweep.yml
+never fires for it, and its sweep-self runs inside it, where GitHub refuses a re-run. So its
+unfinished gate is still polled, as is a gate completed in a run still running (seconds).
 
 Where no green gate covers the newest event (`settle`, r10-gate-busy-defer-3): a gate defers at
-once and holds no runner (gate.judge), so a deferral nothing green follows -- two gates that
+once and holds no runner (gate.judge). So a deferral nothing green follows -- two gates that
 deferred to each other, or a decider that ended red or cancelled -- would stay red. Once every
 gate at the head has concluded (an unfinished gate left to its own completion's sweep, a
 `self_swept` one polled, as above), every red gate, V's own
-included, that may have judged an undecided head is re-run (`undecided`: it started before a
-source of ANOTHER run, below, finished; or a higher-id run's gate started while it judged,
-the lagging-listing pair, of which the lower id is re-run, or the higher where the lower ended
-green). A source is a job that ran: a skipped job is none, because GitHub re-stamps every
+included, that may have judged an undecided head is re-run (`undecided`). It started before a
+source of ANOTHER run, below, finished; or a higher-id run's gate started while it judged, the
+lagging-listing pair, of which the lower id is re-run, or the higher where the lower ended
+green. A source is a job that ran: a skipped job is none. GitHub re-stamps every
 skipped job of a run at each re-run of its gate, so a stamp it carries says when a sibling's
-sweep re-ran that gate, not when anything finished (R10-HOTFIX-SWEEP-SETTLE-LOOP: read as
+sweep re-ran that gate, not when anything finished. This is R10-HOTFIX-SWEEP-SETTLE-LOOP: read as
 sources, two runs at #3308's head re-ran each other's gates to attempt 39). And settle never
 re-runs a gate attempt the bot started (`SWEEP_ACTOR`: this sweep's token, and refresh's) unless
-a source finished after it, so it re-runs a gate at most once per source change: its re-runs
+a source finished after it. So it re-runs a gate at most once per source change: its re-runs
 are bounded by the sources that finish, never by the arms, which looped on re-stamped skips.
 A rate limit prints `RATE-LIMITED`, re-runs nothing further and exits 1: reset_epoch is
 printed, a caller re-runs nothing before it.
 
-SWEEP-SELF (R10-HOTFIX-SWEEP-TOKEN-ACTOR; dev/audit/rca/R10-RCA-SWEEP-TOKEN-ACTOR.md): GitHub
-starts no workflow from an event its GITHUB_TOKEN caused, so gate-sweep.yml's `workflow_run`
+SWEEP-SELF (R10-HOTFIX-SWEEP-TOKEN-ACTOR; dev/audit/rca/R10-RCA-SWEEP-TOKEN-ACTOR.md).
+GitHub starts no workflow from an event its GITHUB_TOKEN caused. So gate-sweep.yml's `workflow_run`
 never fires for a ci.yml run whose actor is the bot (a token push's approved pull_request run, a
-github.token dispatch). ci.yml's `sweep-self` job (SELF_JOB, after `gate`) sweeps such a run
+github.token dispatch). The `sweep-self` job of ci.yml (SELF_JOB, after `gate`) sweeps such a run
 from inside it: the caller's GITHUB_RUN_ID is V. V is then still in_progress (its SELF_JOB runs),
 so settle never waits on V itself, and a SELF_JOB is never a source. From inside V, settle never
 waits on another gate still judging either (that run's own completion sweeps: SKIP, no runner
-held); it does poll a run whose gate has completed and whose run has not (its own sweep-self,
-seconds), as a red gate in such a run is polled on the green branch: GitHub refuses a re-run
+held). It does poll a run whose gate has completed and whose run has not (its own sweep-self,
+seconds), as a red gate in such a run is polled on the green branch. GitHub refuses a re-run
 inside a running run.
 
 A STALE PIN is never re-run (`stale_pin`; dev/audit/rca/r10-gate-busy-defer-2.md 5.2). A
 pull_request or review run's gate restores tools/ci/*.py from the event's `base.sha`, and a
-job re-run replays that event, so it judges with the programs of that pin however far the
+job re-run replays that event. So it judges with the programs of that pin however far the
 base has moved since: #3261's pair re-ran a pre-#3246 busy() ten times. Where the base
 changed tools/ci/*.py after the pin, the sweep instead dispatches ONE fresh ci.yml run at the
 head (`pr`, `base`: that run rev-parses origin/<base> when its job starts) and prints
-`STALE-PIN`; that run's gate is the newest at the head, and its completion sweeps. A dispatched
+`STALE-PIN`. That run's gate is the newest at the head, and its completion sweeps. A dispatched
 run created after the stale gate concluded is that fresh judge already, so nothing is
 dispatched twice for one red and the branch cannot loop. That run's green `gate` is a check of its
 own suite and replaces no other run's red (#3400 at 7326025c: the edit run's stale red stood until
-re-run by hand), so the sweep of the fresh run itself -- ci.yml's sweep-self, its actor being the
-token's -- re-runs each stale red once (`fresh` returns False); the re-run's completion settles,
+re-run by hand). So the sweep of the fresh run itself -- ci.yml's sweep-self, its actor being the
+token's -- re-runs each stale red once (`fresh` returns False). The re-run's completion settles,
 where V is no green judge, and is left. A dispatch whose first gate attempt was green stays that judge
 after a refresh re-ran its gate red (R10-HOTFIX-SWEEP-DEFERRAL-DISPATCH, #3544: a review event re-ran it,
-it deferred, and a second code run went out); its own red is re-run in place, never pinned. Nor does a
-DEFERRAL red dispatch where a green gate covers the newest event (`covered_deferral`): a red whose gate
-started while gate.busy() -- the gate's own predicate, called on the runs at the head as their stamps list
-them at that start (`listed_at`) -- names a run is the deferral, no verdict, and is re-run in place, within
-ATTEMPT_CAP and `settled` like any red. A job busy() never reads (a report-only job, a higher-id run whose
-gate had started, #3584's review cases B and C) makes none. With nothing green (#3261's pair) it still
-dispatches, unless a code unit whose grader no pin restores (`code_red`: gate.REQUIRED["no-pr"] less
-`pinned_graders`) is already red at the head in its newest-started job: a fresh run would grade that code a
-second time, and the stale red is left for the next push to replace (#3885: none of the 16 STALE-PIN
-dispatches of 2026-11-22/23 ended green). A code unit whose newest-started job is still running leaves it
-too (#3885 L2): that run's completion sweeps and dispatches then, unless its code ended red. A body unit's red still dispatches, because the fresh run re-reads
-the PR; so does a red of a unit whose workflow restores its grader from the event's base sha (`pinned_graders`,
-read from the workflows, never listed here: tests / briefs, governance / policy-docs, env-matrix, wave-script
-and codeql's analyses at the time of writing), because the fresh run grades it with origin/<base>'s copy
-(#3895: dispatch 45005979443 turned three of four such reds green). This sweep runs main's copy
-(gate-sweep.yml), so the countermeasure reaches every PR at once; gate.py's `refresh` runs
-the pinned copy itself, which is why it lives here.
+it deferred, and a second code run went out). Its own red is re-run in place, never pinned. Nor does
+a DEFERRAL red dispatch where a green gate covers the newest event (`covered_deferral`). There a red
+whose gate started while gate.busy() -- the gate's own predicate, called on the runs at the head as
+their stamps list them at that start (`listed_at`) -- names a run is the deferral. It is no verdict,
+and is re-run in place, within ATTEMPT_CAP and `settled` like any red. A job busy() never reads (a
+report-only job, a higher-id run whose gate had started, #3584's review cases B and C) makes none.
+With nothing green (#3261's pair) it still dispatches, unless a code unit whose grader no pin
+restores (`code_red`: gate.REQUIRED["no-pr"] less `pinned_graders`) is already red at the head in
+its newest-started job. A fresh run would grade that code a second time, and the stale red is left
+for the next push to replace (#3885: none of the 16 STALE-PIN dispatches of 2026-11-22/23 ended
+green). A code unit whose newest-started job is still running leaves it too (#3885 L2): that run's
+completion sweeps and dispatches then, unless its code ended red. A body unit's red still
+dispatches, because the fresh run re-reads the PR; so does a red of a unit whose workflow restores
+its grader from the event's base sha (`pinned_graders`, read from the workflows, never listed here).
+The fresh run grades it with origin/<base>'s copy (#3895: dispatch 45005979443 turned three of four
+such reds green). This sweep runs main's copy (gate-sweep.yml), so the countermeasure reaches every
+PR at once; gate.py's `refresh` runs the pinned copy itself, which is why it lives here.
 
 DEFERRED RUNS (#3885 L3 W1): a run whose prelude would have waited on another run's sources fails
 at once on ci.yml's step DEFER_STEP and holds no runner (prelude.busy_sources). Every sweep, before
 any gate is judged, takes each COMPLETED run at the live head whose latest prelude failed on that step
-(`deferred`) and asks the prelude's own predicate, busy_sources, whether a run it orders after can
+(`deferred`). It asks the prelude's own predicate, busy_sources, whether a run it orders after can
 still add a source. None: the run is routed as a stale gate is (`stale_pin`, then `fresh`, whose
 leave-rules apply), and otherwise its failed jobs are re-run (`rerun-failed-jobs`: the same event at
-the same head, prelude, pr-contract and gate again); one still busy: left, because that run's own
+the same head, prelude, pr-contract and gate again). One still busy: left, because that run's own
 completion sweeps. A decider's completion of any conclusion, cancelled included, sweeps (gate-sweep.yml
 skips no conclusion), as does the deferred run's own completion, which closes the race of a decider
 finishing first. Once per sweep, never past ATTEMPT_CAP; a deferred run's gate is never re-run alone.
@@ -115,12 +115,12 @@ RUNNING = " still running"  # code_red's mark on a unit whose newest job has not
 NOT_COMPLETED = ("queued", "waiting", "pending", "requested", "in_progress")  # N5-4
 CI_PATH = ".github/workflows/ci.yml"
 WORKFLOWS = os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, os.pardir, ".github", "workflows")
-PIN_MARK = "github.event.pull_request.base.sha"     # a `PINNED:` env naming it restores a grader from the pin
-PINNED_EVENTS = ("pull_request", "pull_request_review")   # ci.yml's restore reads github.event.pull_request.base.sha
-PINNED_PROGRAMS = "tools/ci/"                             # its pathspec 'tools/ci/*.py' (a git glob crosses '/')
-SWEEP_ACTOR = "github-actions[bot]"   # gate-sweep.yml's github.token; ci.yml's refresh posts as it too
-SELF_JOB = "sweep-self"               # ci.yml's job sweeping its own run from inside it (module doc)
-DEFER_STEP = "Defer: sources still running"   # ci.yml's prelude step a deferring run fails on (module doc)
+PIN_MARK = "github.event.pull_request.base.sha"     # a `PINNED:` env naming it restores a grader from the pin.
+PINNED_EVENTS = ("pull_request", "pull_request_review")   # The ci.yml restore reads github.event.pull_request.base.sha.
+PINNED_PROGRAMS = "tools/ci/"                             # Its pathspec 'tools/ci/*.py' (a git glob crosses '/').
+SWEEP_ACTOR = "github-actions[bot]"   # gate-sweep.yml's github.token; ci.yml's refresh posts as it too.
+SELF_JOB = "sweep-self"               # The ci.yml job sweeping its own run from inside it (module doc).
+DEFER_STEP = "Defer: sources still running"   # The ci.yml prelude step a deferring run fails on (module doc).
 
 
 class RateLimited(Exception):
@@ -192,11 +192,11 @@ def settled(run, gate, others):
 def undecided(gate, run_id, others):
     """The other runs (id -> latest jobs) this gate's verdict may have deferred to: one with a
     source (`sources`) that finished after this gate started or has not finished; or a HIGHER-id
-    run whose gate started while this one judged (a listing lagging that start reads the run
+    run whose gate started while this one judged. A listing lagging that start reads the run
     busy, and busy()'s tie-break makes the lower id the one that decides, so only the lower is
-    re-run); or a LOWER-id run whose gate judged while this one did and ended green (that pair
+    re-run. Or it is a LOWER-id run whose gate judged while this one did and ended green (that pair
     seen from its higher side, which deferred to the decider: re-run, it starts after that gate
-    concluded; a red lower is re-run by the arm before, never both). What keeps a re-run from
+    concluded. A red lower is re-run by the arm before, never both). What keeps a re-run from
     being re-run again is `settled`, not these arms (module doc)."""
     t0, t1 = gate.get("started_at") or "", gate.get("completed_at") or "~"
     out = []
@@ -212,7 +212,8 @@ def undecided(gate, run_id, others):
 
 def listed_at(run, jobs, t0):
     """A run as gate.read_api would have listed it at `t0`, from its latest jobs' stamps: a job not started
-    then is queued, one started and unfinished in progress; a skipped job reads skipped whenever (GitHub
+    then is queued, one started and unfinished in progress. A skipped job reads skipped whenever
+    (GitHub
     re-stamps it at each gate re-run). The run was completed then only if every job was."""
     def one(j):
         if j.get("conclusion") == "skipped" or (j.get("completed_at") or "~") <= t0:
@@ -289,8 +290,8 @@ class Sweep:
     def fresh(self, run, gate, runs, pin):
         """Re-judge a stale-pinned red gate by one dispatched run at the head, unless one exists: True.
         False where V is that fresh judge and green: its check replaces no other run's red (#3400), so
-        the stale gate is re-run, once, the run judging after every run here concluded; False too for a
-        covered deferral, no verdict (module doc). A dispatch at
+        the stale gate is re-run, once, the run judging after every run here concluded. False too
+        for a covered deferral, no verdict (module doc). A dispatch at
         the head that is not completed, or concluded success, is that judge whenever it was created:
         a re-run stale gate completes after it, and keying on creation re-dispatched (#3446)."""
         later = [r["id"] for r in runs if r.get("event") == "workflow_dispatch" and self.judged(r)]
@@ -335,13 +336,14 @@ class Sweep:
     def code_red(self, runs, workflows=WORKFLOWS):
         """The code units (gate.REQUIRED["no-pr"], less `pinned_graders`: graded by the PR head's own code,
         never by the pin's programs) whose newest-started job at the head, across every run's latest attempt,
-        concluded failure, or is still running (named with RUNNING: its run's completion sweeps, gate-sweep.yml
-        skipping no conclusion, and decides then; #3885 L2). A job that has not started has started_at
-        null, which sorts after every real stamp (gate.fresh's '~'): '' sorts before every stamp, so an
-        older success or cancellation would win and this return would never see NOT_COMPLETED. A fresh
-        dispatch would grade that code again: on 2026-11-22/23 none of the 16 STALE-PIN dispatches ended
-        green (#3885). A cancelled job is no verdict and
-        nothing else re-grades it at a stale pin, so it is left to the dispatch. A body unit re-reads the PR, and
+        concluded failure, or is still running. A running one is named with RUNNING: its run's
+        completion sweeps (gate-sweep.yml skipping no conclusion) and decides then (#3885 L2). A job
+        that has not started has started_at null, which sorts after every real stamp (gate.fresh's
+        '~'): '' sorts before every stamp, so an older success or cancellation would win and this
+        return would never see NOT_COMPLETED. A fresh dispatch would grade that code again: on
+        2026-11-22/23 none of the 16 STALE-PIN dispatches ended green (#3885). A cancelled job is no
+        verdict and nothing else re-grades it at a stale pin, so it is left to the dispatch. A body
+        unit re-reads the PR, and
         a pinned grader is read afresh, so their reds are left to the dispatch. Unreadable workflows: none, so
         the dispatch stands."""
         from gate import REQUIRED        # the gate's own list, never restated here

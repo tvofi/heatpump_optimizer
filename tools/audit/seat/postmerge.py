@@ -20,10 +20,10 @@ runs, in order, and a failure in any is printed as
            merged pull request, the group resolved from the roster
            (`record_beat.resolve_group`), never guessed. A refused or raced
            sync queues `set-stage <GROUP> done --at-sha <merge sha>` on the
-           beat's roster drain (below) and prints `stage QUEUED <line>`: the
-           direct push is kept first, and the drain, which retries nothing it
-           refused but records each refusal in its events, is the one writer
-           of the retry (a second push loop here lost every race against a
+           beat's roster drain (below) and prints `stage QUEUED <line>`. The
+           direct push is kept first. The drain retries nothing it refused but
+           records each refusal in its events, and it is the one writer of the
+           retry (a second push loop here lost every race against a
            backlogged drain). With no group, or a queue it cannot write, it
            prints `set-stage owed <GROUP>|no-group <merge sha>` and is owed.
   marks    each merged-body line `Carry N: built here (<KEY>, ...)` or `Carry
@@ -38,9 +38,9 @@ runs, in order, and a failure in any is printed as
            mark closes it to `done` (roster_edit.close_discharged).
 
 THE QUEUE is `Q/roster-drain.queue`, the file beat_jobs.py's
-roster-drain row drains. Each line goes through roster_queue.py's `enqueue`:
-the editor's own refusal at the roster tip refuses it now (owed, with the
-reason), and its key is `postmerge_key(<merge sha>, <op>)`, so a line already
+roster-drain row drains. Each line goes through roster_queue.py's `enqueue`.
+The editor's own refusal at the roster tip refuses it now (owed, with the
+reason). Its key is `postmerge_key(<merge sha>, <op>)`, so a line already
 queued for the merge -- keyed, marked, or the older `# postmerge <sha>` form --
 is not appended again. Each line is one newline-terminated `O_APPEND` write.
   main     `merge_train.py classify <merge sha> --main`: main's own suite
@@ -61,19 +61,19 @@ exit 0) and runs one pass over the spool, oldest first:
   2. ONE `roster_sync.py --apply` for the whole pass (it reconciles every
      merged pull request), under one roster_lib writer lease waited for at
      most LEASE_WAIT_S. No lease, or a sync that exits non-zero: no fallback
-     op is queued (a stage the queue closes first is never a transition, so
-     the sync would append no `Carry: <GROUP>` item), every record stays
+     op is queued. A stage the queue closes first is never a transition, so
+     the sync would append no `Carry: <GROUP>` item. Every record stays
      pending, and the pass is counted in `Q/postmerge.sync-refusals`;
-  3. after a clean sync, the CARRY DETECTOR: every `Carry: <GROUP>` item of a
+  3. after a clean sync, the CARRY DETECTOR. Every `Carry: <GROUP>` item of a
      merged body (carry_audit's parser, as roster_sync's carry_plan) must be in
      its destination's carries, or named by that sync's `REFUSED Carry:` lines;
      else `OWED carry #<pr> <GROUP> <text>`;
   4. each record moves to `done/`, or to `owed/` with the ledger event open;
      then unlock, re-list, and run again while a record not yet seen waits.
 SIGTERM finishes the current step and leaves the rest in the spool. Every
-drain run ends with the board lines beat_jobs.py's postmerge-drain row relays:
-`postmerge-drain: BACKLOG <n> oldest <m>m` past BACKLOG_AGE_S (naming the last
-sync refusal), `postmerge-drain: OWED sync refused <n> passes in a row: <why>`
+drain run ends with the board lines beat_jobs.py's postmerge-drain row relays.
+`postmerge-drain: BACKLOG <n> oldest <m>m` past BACKLOG_AGE_S names the last
+sync refusal. The others are `postmerge-drain: OWED sync refused <n> passes in a row: <why>`
 from REFUSED_PASSES_OWED on, and `postmerge-drain: OWED #<pr> <sha8> <why>` per
 `owed/` record whose ledger event is open.
 
@@ -163,7 +163,7 @@ def derive_marks(body: str, roster: "dict | None", group: str, sha: str) -> "tup
 
 def enqueue(state_dir: Path, ops: "list[str]", sha: str, check) -> "tuple[list[str], list[str]]":
     """(appended lines, refusals): each op through roster_queue's validated
-    enqueue, keyed per merge and op (`postmerge_key`), so an op already queued
+    enqueue, keyed per merge and op (`postmerge_key`). So an op already queued
     for this merge -- keyed, or the legacy `# postmerge <sha>` form -- appends
     nothing, and an op the editor refuses at the roster tip is refused now
     with its reason. Raises OSError when the queue cannot be written."""

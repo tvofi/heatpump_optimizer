@@ -7,8 +7,8 @@
     python3 tools/audit/seat/proof_watch.py --self-test
 
 WHY THIS EXISTS. Owner decision P8 (2026-10-12, the throughput pre-study): a
-4.5 h validating proof was misread as failed while it was still running, and
-the class cost the programme roughly 7 h of green-to-merge decision latency —
+4.5 h validating proof was misread as failed while it was still running.
+The class cost the programme roughly 7 h of green-to-merge decision latency —
 the same window #2071 sat in for 8 h 27 m. Between a long run's green and its
 merge there is a decision only a watcher can take; the orchestrator polling
 by hand is the latency this removes. It watches ONE named check-run at ONE
@@ -108,7 +108,7 @@ def is_approver_app(user: "dict | None", allow: "tuple[set[str], int]") -> bool:
 
 def newest_app_verdict(comments: list, allow: "tuple[set[str], int]") -> "dict | None":
     """The approver App's NEWEST comment whose first line starts `Fix review:`
-    (any case), or None: app_approve.sh's own filter -- login in the allowlist,
+    (any case), or None. This is app_approve.sh's own filter: login in the allowlist,
     user type `Bot` AND the allowlisted user id -- so an outsider's later line
     neither approves nor displaces one. Newest by (created_at, id)."""
     vs = [c for c in comments
@@ -269,7 +269,7 @@ class Watcher:
     def required_state(self, live: str):
         """The merge stage's answer at the pinned head (R11-INSTR-head-readiness part E):
         `Train.readiness` over this watch's runs, the ruleset's list and <live>, the head
-        this poll read, so head_ready's table decides red and pending (a deferral red
+        this poll read. So head_ready's table decides red and pending (a deferral red
         beside a busy code run is pending there, merge_train.classify_at). The merge
         state is this watch's own `mergeable` read, after the green."""
         merge_train = _train()
@@ -745,7 +745,7 @@ def self_test() -> int:
     # (g5) R11-INSTR-head-readiness part E: the watch's required reading is the merge stage's
     # answer (head_ready's table through Train.readiness), not a classify of its own. A required
     # red also red at main's tip aborts under today's table and merges under a copy of the table
-    # that admits an inherited red at merge; null: the same red only at the head (introduced)
+    # that admits an inherited red at merge. Null: the same red only at the head (introduced)
     # aborts under both, naming its cause.
     import head_ready as hr
     _dec = hr.decide
@@ -795,7 +795,7 @@ def self_test() -> int:
             st(f.merge_calls, [], f"(g2) {what}: no merge")
 
     # (g3) a red gate that is an edit run's DEFERRAL, while the code run it
-    # defers to is still running (gate.py `busy`), is pending, not red: the
+    # defers to is still running (gate.py `busy`), is pending, not red. The
     # watch waits a poll, and merges once the code run's gate and the swept
     # edit gate land green (R10-HOTFIX-TRAIN-DEFER-WAIT round 2, #3248's scene).
     f3 = Fixture(); cases.append(f3); f3.set_verdict()

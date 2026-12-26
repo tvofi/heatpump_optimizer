@@ -5,11 +5,11 @@
         [--roster-ref GITREF [--roster-path PATH] | --roster-file PATH] [--out PATH] \
         [--cadence DAYS] [--live overlay.json]
 
-Stateless: every input arrives as a flag -- the roster through `--roster-ref`
-(a git ref whose roster -- `roster_lib.roster_path`'s pick, the newest
+Stateless: every input arrives as a flag. The roster comes through `--roster-ref`
+(a git ref, read with `git show`) or `--roster-file`, the live notes through
+`--live`. Under a ref the roster is `roster_lib.roster_path`'s pick: the newest
 `dev/programme/rosters/wave-r<N>-groups.json` there unless `--roster-path`
-names one -- is read with `git show`) or `--roster-file`, the live notes
-through `--live`. Nothing about
+names one. Nothing about
 a session is hardcoded, and the tool never writes GitHub state.
 
 Sections emitted (markdown, one file or stdout):
@@ -25,10 +25,10 @@ Sections emitted (markdown, one file or stdout):
   ETA       -- waves x `--cadence` days (default 2.0), per-wave day offsets
                and the total.
 
-`--self-test` runs the tool over a fixture roster and checks the wave math,
-the mermaid emission (fence balance, task grammar, every `after` dependency
-naming a defined task id, `crit` exactly the critical path), and the
-critical-path chain (each consecutive pair joined by a real after-edge, and
+`--self-test` runs the tool over a fixture roster and checks three things. The
+first is the wave math. The second is the mermaid emission (fence balance, task grammar, every
+`after` dependency naming a defined task id, `crit` exactly the critical path).
+The third is the critical-path chain (each consecutive pair joined by a real after-edge, and
 its length equal to the wave count).
 """
 
@@ -214,7 +214,7 @@ def _self_test() -> int:
     row = next(l for l in detail(roster, {}).splitlines() if l.startswith("| R9-A "))
     check("models column null: the legacy fields alone read as before", "| sonnet/opus |" in row, row)
 
-    # wave math (gen_table_rev3.py's recurrence): A 1; B, C 2; D 3; done E out.
+    # wave math (roster_lib.depth_of's recurrence): A 1; B, C 2; D 3; done E out.
     depth = roster_lib.depth_of(roster)
     check("wave A", depth["R9-A"] == 1, depth)
     check("wave B", depth["R9-B"] == 2, depth)

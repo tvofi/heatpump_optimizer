@@ -15,12 +15,12 @@
     python3 -I tools/ci/selftest_scope.py --self-test [--wrapper PATH] [--workflow PATH]
 
 WHY (R10-CI-SELFTEST-SCOPE, owner lever 3, #201 comment 6707834331).
-`tools/` is INERT in tests/closure.py, so no tool has a closure there and this
-job ran every step on every pull request that touched anything but product.
-Now a step runs on a pull request only when the diff reaches its MEASURED read
-set, the way CLAUDE.md rule 1 selects test scripts from tests/closures.json,
-and every push to main that is not light (tools/ci/prelude.py, #3885) runs
-every step and re-measures them all; a light push is scoped as a pull request.
+Much of `tools/` is INERT in tests/closure.py (tools/audit/, tools/pr/ and more),
+so those tools have no closure there and this job ran every step on every pull request that touched
+anything but product. Now a step runs on a pull request only when the diff reaches its MEASURED read
+set, the way CLAUDE.md rule 1 selects test scripts from tests/closures.json, and every push to main
+that is not light (tools/ci/prelude.py, #3885) runs every step and re-measures them all; a light
+push is scoped as a pull request.
 
 THE TABLE, `tools/ci/selftest_closures.json`, is measured, never written by
 hand: `record` runs the job's steps in order, each through
@@ -128,7 +128,7 @@ SELF = "tools/ci/selftest_scope.py"
 GATE_FILES = frozenset({WORKFLOW, ".github/workflows/ci.yml", TABLE, WRAPPER, SELF,
                         "tools/ci/prelude.py"})
 NEW_FILE_PREFIX = "tools/"
-UNGATED = ("scope", "strace", "launch", "drift", "absorb", "unread")  # they choose, trace, start, audit, repair
+UNGATED = ("scope", "strace", "launch", "drift", "absorb", "unread")  # they choose, trace, start, audit, repair, report
 TRACE_DIR = "selftest-trace"
 SCOPE_FILE = "selftest-scope.txt"    # under RUNNER_TEMP: the launcher's `sel` reads it
 
@@ -1011,7 +1011,7 @@ def base_trace(root: Path, base: str, want: list[str]):
 def base_drift(refuse: list[str], based) -> set[str]:
     """The refusals of `refuse` the merge base's own tree draws too, each
     printed as a note: main's drift step reads them already, so they are the
-    selftest-absorb beat row's to absorb (tools/audit/seat/selftest_absorb.py),
+    selftest-absorb workflow's to absorb (tools/audit/seat/selftest_absorb.py),
     never a branch's to pay (the step-replay rule
     of tools/pr/ci_predict.py: a red at both ends is not the diff's). Graded
     over the merge base's trace `based` (what `base_trace`'s wait returns)
@@ -1251,8 +1251,8 @@ def check_cli(trace_dir: Path, write: Path | None = None, root: Path = ROOT,
     `absorb` of this run's own `--write` table repairs -- `drift` of the
     absorbed table over the same measurement refuses nothing -- the absorbed
     table is written there and the check passes with `ABSORB OWED` on its
-    summary line: a repairable drift is a note, and the selftest-absorb beat
-    row commits it. Red on any refusal the absorbed table still makes."""
+    summary line: a repairable drift is a note, and the selftest-absorb workflow
+    commits it (the beat row only reports it). Red on any refusal the absorbed table still makes."""
     steps = workflow_steps(root)
     gaps = wiring_gaps(steps)
     measured, broken = fold(trace_dir, steps, root)

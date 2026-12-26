@@ -7,8 +7,9 @@ sites. A seam is an issue id that is
     so its clear must be reachable from a fresh process (the seam_rule of
     D1-s1-01), or
   - raised with no clear site at all, or
-  - cleared only behind an early return that tests module-level state
-    (``restart_gated``: empty in a fresh process, as _clear_worker_fallback).
+  - persistent, with every clear behind a test of state a fresh process starts
+    empty (``restart_gated``).
+Ids raised through ``SetpointNotices.report`` are folded into one ``$issue_id`` entry.
 Usage: n_uncleared_issue.py [PKG_DIR] [--json] | --null | --perturb | --perturb-modules | --controls
 """
 from __future__ import annotations
@@ -118,7 +119,8 @@ def _restart_gated(func, call, globs):
     for st in ast.walk(func):
         if isinstance(st, ast.If) and st.lineno < call.lineno and any(isinstance(b, ast.Return) for b in st.body):
             names = {x.id for x in ast.walk(st.test) if isinstance(x, ast.Name)}
-            # a local bound from a module global counts too (cause = G.pop(..))
+            # Adds locals bound from a global (cause = G.pop(..)); `names & globs` below ignores
+            # them.
             for a in ast.walk(func):
                 if isinstance(a, ast.Assign) and a.lineno < st.lineno:
                     src = {x.id for x in ast.walk(a.value) if isinstance(x, ast.Name)}

@@ -14,40 +14,40 @@
 The `record-autofix` job (.github/workflows/nightly.yml) drives the three modes
 in order: `--enumerate` reads the window's merges off the REST API (the
 commit-to-pull-request map `policy_lint --record` reads, then `/pulls/{n}` for
-title, state and head branch), `--plan` computes the rows the checked-out tree
-still lacks, and `--apply` writes them behind a guarded write set. Stateless
+title, state and head branch). `--plan` computes the rows the checked-out
+tree still lacks. `--apply` writes them behind a guarded write set. Stateless
 like the other seat tools: every input is a flag, the roster through
-`--roster-ref` (a git ref whose roster -- `roster_lib.roster_path`'s pick,
-the newest `dev/programme/rosters/wave-r<N>-groups.json` there unless
-`--roster-path` names one -- is read with `git show`) or `--roster-file`,
-nothing about a session hardcoded.
+`--roster-ref` or `--roster-file`, nothing about a session
+hardcoded. A ref's roster is
+read with `git show`. It is `roster_lib.roster_path`'s pick, the newest
+`dev/programme/rosters/wave-r<N>-groups.json` there unless `--roster-path` names one.
 
 A row records the MERGE, not merely the pull request, so a row the tree already
-carries is not automatically done: `--plan` drops a merge whose row exists AND
-already tells it (`row_matches_merge`), and plans a rewrite for one that reads
+carries is not automatically done. `--plan` drops a merge whose row exists AND
+already tells it (`row_matches_merge`). It plans a rewrite for one that reads
 `**open**` for a merged request, or `**merged**` at a sha the API does not
 report. `has_row` stays the "is there any row at all" question, because the
 beat's own `self_row` and every pre-merge row are answered by it.
 
 THE REVIEW IS A PREDICATE (tvofi, 2026-10-07): `--automerge-check` is the
 guard under which the job approves the record pull request as the approver
-App and merges it at the judged head once its required checks pass, with no
+App. It merges it at the judged head once its required checks pass, with no
 review seat; `automerge_refusals` states what it requires. A STATUS REWRITE
-IS A MODIFIED FILE, so a beat that carries one was refused here -- measured:
-the same generated line answers `[]` as `status: added` and
-`['not a new file adding exactly one line (status modified, -1)']` as
-`status: modified` -- which staled every review, because the hold in
-`tests.yml` engages only on a guard pass and the beat rebuilt its branch on
+IS A MODIFIED FILE, so a beat that carries one was refused
+here. Measured: the same generated line answers `[]` as `status:
+added` and `['not a new file adding exactly one line (status modified,
+-1)']` as `status: modified`. That staled every review, because the hold
+in `tests.yml` engages only on a guard pass. The beat rebuilt its branch on
 every main push instead. The guard now reads a rewrite in exactly the shape
-`_rewrite_granted` writes -- the deleted line the generator's own `**open**`
-row, the added line byte-equal to the API's facts, one line each way,
-nothing else -- and refuses every other modified file as before. WHAT STAYS
+`_rewrite_granted` writes. That is the deleted line the generator's own
+`**open**` row, the added line byte-equal to the API's facts, one line each
+way, nothing else. It refuses every other modified file as before. WHAT STAYS
 MANUAL, by design (issue #1952,
 owner-approved 2026-10-04): the review of a record pull request the guard
 refuses, and the `dev/programme/HANDOVER.md` `updated-for:` line -- tied to
 merges that change owed work, not every beat, which a job would over-write.
 This module's write set cannot express the second: `write_rows` refuses every
-path that is not `dev/programme/delivery/<N>.md`, so a row can never be
+path that is not `dev/programme/delivery/<N>.md`. So a row can never be
 appended to the plan's Delivery-status table (a row at the table's end
 conflicts every open branch, and past the freeze `policy_lint` refuses it)
 nor to the handover.
@@ -144,9 +144,9 @@ def row_line(number: int, title: str, merge_sha: str,
     """The one-line row, in `dev/programme/delivery/<N>.md`'s established shape.
 
     `- [#N](url) — **merged `sha7`**, <title> (<GROUP>).` The title is a
-    GitHub API fact and may carry pipes or newlines: a `|` would read as a
-    table cell wherever the line is quoted, and a newline would break the
-    one-line rule, so both are flattened -- pipes to `/`, which
+    GitHub API fact and may carry pipes or newlines. A `|` would read as
+    a table cell wherever the line is quoted, and a newline would break
+    the one-line rule. So both are flattened: pipes to `/`, which
     `roster_lib.one_line_brief` does for the same reason.
     """
     safe = " ".join(str(title).split()).replace("|", "/")
@@ -212,8 +212,8 @@ def has_row(number: int, root: Path) -> bool:
 #: line is, and what is matched here is only the status run -- `**open**` or
 #: `**merged `sha`**` -- between the em-dash and the title. Anything else
 #: reads None, deliberately: a seat's multi-line disposition, and the pre-
-#: 2026-10 hand style that carries extra facts INSIDE the bold
-#: (`**merged `e602e65`, 2026-09-16 13:09Z, by `tvofi`; roster owed**`), are
+#: 2026-10 hand style that carries extra facts INSIDE the bold. An example is `**merged
+#: `e602e65`, 2026-09-16 13:09Z, by `tvofi`; roster owed**`. These are
 #: records a seat wrote and a generator does not overwrite.
 _ROW_STATUS = re.compile(
     r"^- \[#\d+\]\([^()\s]*/pull/\d+\) — \*\*(open|merged `([0-9a-f]+)`)\*\*"
@@ -245,8 +245,8 @@ def recorded_row_status(number: int, root: Path) -> tuple[str, str] | None:
 def row_matches_merge(number: int, merge_sha: str, root: Path) -> bool:
     """Whether the row that exists already tells THIS merge the truth.
 
-    Beside `has_row`, never inside it: `has_row` is the question the beat's own
-    `self_row` and every pre-merge row need -- is there a row at all -- and a
+    Beside `has_row`, never inside it. `has_row` is the question the
+    beat's own `self_row` and every pre-merge row need: is there a row at all? And a
     row can exist while saying the wrong thing about a merge that has since
     landed. False is what plans a rewrite, and it is only ever returned for a
     row this generator wrote: `**open**` for a pull request that has merged, or
@@ -270,20 +270,20 @@ def plan_merges(merges: list[dict], root: Path,
 
     Each merge carries the API facts `--enumerate` printed: `number`, `title`,
     `state`, `head_ref`, `merge_sha`. A merge whose row exists AND already
-    records it -- because it landed on main between enumeration and this call,
-    or because a seat wrote it, or because a previous beat rewrote it -- is
-    dropped, so a plan is recomputed against the tree it is applied to and a
+    records it is dropped. That happens because it landed on main between enumeration
+    and this call, or because a seat wrote it, or because a previous beat rewrote
+    it. So a plan is recomputed against the tree it is applied to, and a
     main that moved re-derives rather than conflicts. A merge whose
     row exists but reads `**open**`, or `**merged**` at a sha the API does not
-    report, is PLANNED: a row is a record of the MERGE, not merely of the pull
+    report, is PLANNED. A row is a record of the MERGE, not merely of the pull
     request, and `has_row` alone cannot see the difference (R9-ROW-STALE). A
     branch no roster group claims rows in the neutral phrasing (no group
     suffix); a seat edits it at approval.
 
     A merge `self_disposing(merge_sha)` answers true for is record-class and
-    owes no row (`delivery_status.self_disposing`): without it every record
-    merge planned the rewrite of its own `**open**` self-row, so each record
-    pull request's merge owed the next one -- measured, every record merge
+    owes no row (`delivery_status.self_disposing`). Without it every
+    record merge planned the rewrite of its own `**open**` self-row, so each
+    record pull request's merge owed the next one. Measured: every record merge
     on main from round 10 rowed the previous record merge (R10-FLOW-RECORD-
     PITCH). The CLI passes it; the default plans as before.
     """
@@ -315,11 +315,11 @@ def plan_merges(merges: list[dict], root: Path,
 
 # --------------------------------------------------- the batch and the pitch
 # THE BATCH (tvofi, 2026-10-24 and 2026-10-25): a push to main opens or
-# updates the record pull request only for a batch, because each record
+# updates the record pull request only for a batch. Each record
 # merge is a push to main that moves every open head and can force a train
 # re-prove. The floor is bounded by `delivery_status.STALE_AFTER_COMMITS`,
 # not chosen: at a floor of F rowless merges the oldest has F - 1 commits
-# after it when the pull request opens, and it waits a further few for its
+# after it when the pull request opens. It waits a further few for its
 # checks and its merge (dev/audit/harnesses/record_batch_measure.py: commits
 # landed on main between a record head's base and its merge, p90 3 over
 # round 10). BATCH_MARGIN_COMMITS covers that wait, so the oldest row lands
@@ -338,11 +338,11 @@ BATCH_FLOOR_ROWS = BATCH_AGE_COMMITS
 #: carries (34 + 8 * rows characters). Rows past it wait for the next batch.
 PR_TITLE_MAX = 256
 BATCH_CEILING_ROWS = 27
-#: THE PITCH (Lean study K6): a record pull request does not merge from a
+#: THE PITCH (Lean study K6). A record pull request does not merge from a
 #: push beat while the last record merge on main is younger than one pitch,
 #: unless its oldest owed merge is two pitches old or BATCH_AGE_COMMITS
-#: commits old -- bounded staleness, so one row per merge stays the truth
-#: condition (HANDOVER trap 15) while the train's `--bot-prs` sweep lands it
+#: commits old. That is bounded staleness, so one row per merge
+#: stays the truth condition while the train's `--bot-prs` sweep lands it
 #: inside the pitch.
 PITCH_S = 3600
 #: `--batch-due` and `--pitch-check` exit with this to say "wait"; 3 is the
@@ -419,7 +419,7 @@ def _rewrite_granted(number: int, line: str, root: Path) -> bool:
     this generator recognizes (`recorded_row_status`), the plan's line must
     record a merge, and the two statuses must differ. So a rewrite moves a row
     toward the merge -- `**open**` to `**merged `sha`**`, or a recorded sha the
-    API does not report to the one it does -- and never spends a seat's title
+    API does not report to the one it does. It never spends a seat's title
     on a row that already says what the plan says, never downgrades a merged
     row to an open one. A file outside the shapes -- a seat's multi-line
     disposition, a status the bold carries past the merge -- is left alone
@@ -434,8 +434,8 @@ def _rewrite_granted(number: int, line: str, root: Path) -> bool:
 def write_rows(rows: list[dict], root: Path) -> list[str]:
     """Write row files behind the guarded write set; returns what was written.
 
-    Every path must match `dev/programme/delivery/<N>.md` -- the plan table, the
-    handover, and any other path are refused, not skipped -- and a row file
+    Every path must match `dev/programme/delivery/<N>.md`. The plan
+    table, the handover, and any other path are refused, not skipped. A row file
     that already exists is rewritten only on `_rewrite_granted`'s terms: a
     status that contradicts the merge the plan attests. Anything else that
     already exists is left alone (the plan was stale, the tree won).
@@ -475,9 +475,9 @@ def sections(body: str) -> dict:
     """`## Heading` -> text, the same split `checkPrBody` applies.
 
     The h2 heading grammar's canonical form lives in `policy_lint.mjs`
-    (`sections()` there); this reader reads ONLY the headings `pr_body`
-    emits, so it parses them with plain string ops and holds no second copy
-    of that grammar -- the agreement lane (decision 0003 discovery) refuses
+    (`sections()` there). This reader reads ONLY the headings
+    `pr_body` emits, so it parses them with plain string ops and holds no second
+    copy of that grammar. The agreement lane (decision 0003 discovery) refuses
     a governance grammar written twice, and registering a copy beside the
     canonical one would be the weaker repair.
     """
@@ -653,7 +653,7 @@ def modified_lines(patch: str) -> tuple[str, str] | None:
     """The `(deleted, added)` line pair of a one-line rewrite's patch, or None.
 
     A status rewrite of a one-line row file is one hunk carrying exactly one
-    `-` line and one `+` line and nothing else: any context line, a second
+    `-` line and one `+` line and nothing else. Any context line, a second
     change, or an empty side returns None, the same fail-closed answer
     `added_lines` gives a patch that is not one hunk of `+` lines. The
     markers are the only thing read; the lines themselves are judged by
@@ -680,9 +680,9 @@ def _rewrite_refusal(number: int, old: str, new: str, own: int,
     the beat plans for `number`.
 
     A rewrite moves a row TOWARD the merge (`_rewrite_granted`'s write-side
-    grant, read back here): the deleted line must be a row of `number` whose
-    status run is the generator's own `**open**` -- `line_status`, the same
-    parser the write side grants with, and deliberately not regenerated,
+    grant, read back here). The deleted line must be a row of `number` whose status run is the
+    generator's own `**open**`. It is read by `line_status`, the same parser
+    the write side grants with. It is deliberately not regenerated,
     because the title an open row carried is often one the API no longer
     reports. The added line is judged by `_row_refusal` exactly as an added
     row would be: byte-equal to what the API's live facts generate."""
@@ -725,16 +725,16 @@ def automerge_refusals(pr: dict, files: list[dict],
     three-dot diff (`/pulls/{n}/files`) is a canonical
     `dev/programme/delivery/<N>.md` of one of two shapes. ADDED: exactly one
     added line and nothing removed, anchoring <N>
-    (`delivery_status.anchored`) and byte-equal to what `row_line` writes
-    from the API's own facts for <N> -- merged, its merge commit, its title
-    -- or, for the pull request's own number, the `open_row_line` self-row.
+    (`delivery_status.anchored`). It is byte-equal to what `row_line` writes
+    from the API's own facts for <N> (merged, its merge commit, its title). Or,
+    for the pull request's own number, it is the `open_row_line` self-row.
     MODIFIED (R9-ROW-STALE): exactly one deleted and one added line, where
     the deleted line is the generator's own `**open**` row for <N> and the
     added line passes the same regenerate-and-compare -- the status rewrite
     the beat plans, and nothing more. No line is ever parsed back beyond
-    that status run: both are re-generated (or judged by the writer's own
+    that status run. Both are re-generated (or judged by the writer's own
     `line_status`, for the deleted side whose title the API may no longer
-    carry) and compared, so there is no second row grammar to drift.
+    carry) and compared. So there is no second row grammar to drift.
     """
     why = []
     user = pr.get("user") or {}
@@ -757,7 +757,7 @@ def automerge_refusals(pr: dict, files: list[dict],
         m = ROW_PATH.match(path)
         # Canonical only: the path must be exactly what `row_path` writes for
         # its number. `\d` and `int` take any Unicode digit, `$` matches
-        # before a trailing newline and `int` drops a leading zero, so a
+        # before a trailing newline and `int` drops a leading zero. So a
         # pattern match alone passes names the generator never writes, and
         # two names that row one pull request (#2029 review, round 1).
         if not m or f.get("previous_filename") \
@@ -832,7 +832,7 @@ def automerge_check(repo: str, number: int, head: str, token: str,
     a `pending:` line, which decide whether the beat may merge now.
     `moved` is for replaying a pull request older than the row directory's
     move: each filename is read through `tests/layout.json`'s move map
-    (`delivery_status.locate`), so a row written at the old path is judged as
+    (`delivery_status.locate`). So a row written at the old path is judged as
     the same row at today's; the CI step never passes it."""
     pr = _api(repo, f"/pulls/{number}", token)
     if head and pr["head"]["sha"] != head:
@@ -882,7 +882,7 @@ def automerge_check(repo: str, number: int, head: str, token: str,
 def automerge_rc(why: list[str]) -> int:
     """`--automerge-check`'s exit: 0 nothing stands in the way, 3 only
     required contexts not yet passed or a deferred gate (the beat waits, keeping its review),
-    1 anything else -- a refusal beside a pending context is still a refusal,
+    1 anything else. A refusal beside a pending context is still a refusal,
     which nightly.yml's record beat answers by dismissing its approval."""
     pending = [w for w in why if w.startswith("pending: ")]
     return 0 if not why else 3 if len(pending) == len(why) else 1
@@ -959,10 +959,10 @@ def attribute_merge(repo: str, sha: str, subject: str, token: str) -> dict:
 def enumerate_merges(repo: str, since: str, token: str) -> list[dict]:
     """The window's merged pull requests, from the REST API, oldest first.
 
-    The window is `<since>..HEAD` over the FIRST-PARENT log -- the same window
-    `record` reads -- and each first-parent merge commit is attributed through
-    `attribute_merge` (the `/commits/<sha>/pulls` commit-to-pull-request map),
-    whose matched entry already carries the title, state and head branch the rows carry: one
+    The window is `<since>..HEAD` over the FIRST-PARENT log, the same window
+    `record` reads. Each first-parent merge commit is attributed through `attribute_merge` (the
+    `/commits/<sha>/pulls` commit-to-pull-request map). Its matched
+    entry already carries the title, state and head branch the rows carry. That is one
     read per merge, on the GITHUB_TOKEN bucket every required check shares
     (dev/audit/rca/ratelimit-recur.md); an empty map answer falls back to the
     subject, confirmed. A commit neither attributes is
@@ -1028,8 +1028,8 @@ def _body_check(body: str, reds: list[str], workdir: Path,
     already existed at the base (so the main-state reporters' exemption is
     void, which is the case this section exists for) and the pull request's
     own added row. The required set is given EMPTY (`--required-file` is
-    the null device), which policy_lint reads as unreadable: the pre-ruling rule a record body still
-    answers where the live set is out of reach (`defect-root-cause.md`), and no
+    the null device), which policy_lint reads as unreadable. That is the pre-ruling rule a record
+    body still answers where the live set is out of reach (`defect-root-cause.md`), and no
     ruleset read decides this self-test (tvofi 2026-11-07 made a readable set
     owe these reporters nothing).
     """
@@ -1229,7 +1229,7 @@ def self_test() -> int:
            not in (root / "dev/programme/delivery/2106.md").read_text())
         # A rewrite moves a row TOWARD the merge, never away from it: writing
         # the beat's own open self-row over a row that already reads merged
-        # would be a downgrade, and re-writing it over an open row a sibling
+        # would be a downgrade. And re-writing it over an open row a sibling
         # instrument titled more richly would spend that title for nothing.
         rich = (f"- [#2107](https://github.com/{DEFAULT_REPO}/pull/2107)"
                 " — **open**, record: delivery rows for #1992 (autofix)\n")
@@ -1438,8 +1438,8 @@ def self_test() -> int:
            led["merges"][0]["state"] == "pending"
            and led["counts"]["overdue"] == 0)
         # The stale row is the reporter's class too (R9-ROW-STALE): a merge
-        # carrying a sha is not rowed by a row that still reads **open** --
-        # the green that hid the twelve stale rows on main -- so classify
+        # carrying a sha is not rowed by a row that still
+        # reads **open**. That green hid the twelve stale rows on main, so classify
         # counts it not rowed and the reporter reddens.
         _stale_led = delivery_status.classify(
             [{"number": 2100, "title": "fix: t", "merge_sha": "d" * 40,
@@ -1456,8 +1456,8 @@ def self_test() -> int:
            and _honest_led["merges"][0]["state"] == "rowed")
 
     # The automerge guard: one valid row-only pull request passes (the null
-    # control), and each perturbation the guard exists for is refused ALONE
-    # -- every bad fixture is the good one with one field changed, so a
+    # control). Each perturbation the guard exists for is refused
+    # ALONE: every bad fixture is the good one with one field changed, so a
     # refusal can only come from the arm under test.
     def _pr(**kw):
         repo = {"full_name": DEFAULT_REPO}
@@ -1488,9 +1488,9 @@ def self_test() -> int:
     ok("automerge: a roster-suffixed row passes",
        automerge_refusals(_pr(), _grouped, _facts) == [])
     # R9-ROW-STALE, the guard half: the beat PLANS a status rewrite of an
-    # existing row file, so the guard must pass the generated shape -- the
+    # existing row file, so the guard must pass the generated shape. That is the
     # deleted line the generator's own open row, the added line the API's
-    # facts -- and refuse each perturbation of it alone. The deleted line is
+    # facts. It must refuse each perturbation of it alone. The deleted line is
     # judged by `line_status`, never regenerated: its title may be one the
     # API no longer reports, and the rewrite grant accepts exactly that.
     # A title the API no longer reports is the ordinary deleted line, and

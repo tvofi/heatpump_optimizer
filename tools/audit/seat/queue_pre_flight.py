@@ -43,8 +43,8 @@ train's order:
              (R9-ROW-STALE: a row left saying merged under an open pull
              request is stale, and the orchestrator re-cuts it);
   worktree   the branch is not checked out in another worktree of <checkout>,
-             which would refuse the train's `git worktree add -B` (recarry);
-             the holder's path is reported so the queue entry can be re-pointed;
+             which would refuse the train's `git worktree add -B` (recarry). The holder's
+             path is reported so the queue entry can be re-pointed. It is
              passed under the train's `--free-holders` when `Train.freeable`
              clears the holder (clean, at origin/<branch> or an ancestor of it),
              which it detaches;
@@ -53,9 +53,9 @@ train's order:
   budget     `Train.raise_hold`, the train's approve-step reading, verbatim: a
              budget RAISE (budget_raise_gate's `raises_between` from the merge
              base, never a `*_budgets.json` path) lands only under the owner's
-             approval at the head as the gate's `decide` judges it -- the
-             body's raise justification included, its mandate judged at this
-             read -- so a head that only gains budget rows (#2401) passes with
+             approval at the head as the gate's `decide` judges it. The body's raise
+             justification is included, and its mandate is judged at
+             this read. So a head that only gains budget rows (#2401) passes with
              no owner review, and what PARKs here is what approve stops.
   findings   every finding item the body and its `Fix review:` verdicts record
              names a valid destination (`Carry:`, finding-propagation.md), read
@@ -486,8 +486,8 @@ def _self_test() -> int:
               "thread": [revoke()]})[:2] == ("PARK", "policy"))
     # R10-HOTFIX-TRAIN-POLICY-MANDATE (#3366): the train's own pre-flight ran
     # policy_gate before any policy_approve, so a policy head the train posts the
-    # citing approval for under its --mandate PARKED on "no decisive review", and
-    # the re-add's re-run (`preflight_entry`) refused it again at the same verdict.
+    # citing approval for under its --mandate PARKED on "no decisive review".
+    # The re-add's re-run (`preflight_entry`) refused it again at the same verdict.
     # The pre-flight judges the head with the approval the train would post.
     MANDATED = {**POL, "reviews": [], "mandate": mandate(NOW)}
     check("a policy head with no review yet passes under the train's --mandate in force for policy "
@@ -559,8 +559,8 @@ def _self_test() -> int:
     check("a budget raise whose reviews cannot be read PARKS, fail-closed",
           go({**BUD, "reviews_fail": True, "mandate": mandate(NOW)})[:2] == ("PARK", "approve"))
     # R10-TRAIN-RAISE-HOLD: pre-flight is the train's own raise_hold, so it
-    # admits exactly what approve lands -- before it, pre-flight read approval()
-    # without the justification and PASSED what approve stopped, and both
+    # admits exactly what approve lands. Before it, pre-flight read approval()
+    # without the justification and PASSED what approve stopped. Both
     # keyed on the path, so #2401 (new rows only) PARKED with no raise in it.
     DEF = {**BUD, "reviews": [owner_review(H0, NOW)], "mandate": mandate(NOW),
            "pr_body": "## Summary\n\n## Raise justification\n\nWe need it.\n"}

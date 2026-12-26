@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""The umbrella's one required check (DESIGN-P2 4.1; R10-CI-LAYOUT P2a, unit U0a).
+"""The umbrella's one required check (R10-CI-LAYOUT P2a, unit U0a).
 
     python3 -I tools/ci/gate.py --pr N --base B --kind K   # judge this run's head
     python3 -I tools/ci/gate.py --refresh                  # re-run stale green gates here
     python3 -I tools/ci/gate.py --sweep --run ID           # tools/ci/sweep.py's (U0b)
     python3 -I tools/ci/gate.py --self-test
 
-The predicate is `measure/rev/gate_model.py` at 1371a0a6, ported line for line
-(`gate` here, `judging` in prelude.py, which its wait shares);
-dev/audit/harnesses/r10_ci_gate_core.py drives the design's replays
-(gate_replay2.py, gate_sim.py) against THIS file. `--pr`,
+The predicate is `measure/rev/gate_model.py` at 1371a0a6 on branch
+probe/design-ci-rev4, ported line for line (`gate` here, `judging` in prelude.py,
+which its wait shares); dev/audit/harnesses/r10_ci_gate_core.py drives the design's
+replays (gate_replay2.py, gate_sim.py) against THIS file. `--pr`,
 `--base` and `--kind` are the prelude's outputs. `--pr` and `--kind` are only
 cross-checked, and `--base` is not read: the gate derives what the event owes
 from the event itself (prelude.derive).
