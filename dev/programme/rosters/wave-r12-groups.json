@@ -14909,7 +14909,7 @@
     "last_step": null,
     "next_step": "dispatch fixer.md",
     "pr": null,
-    "note": "Fix review merge at b65df290b4f9b0edc578e0fef64e931bbc745061; waits for the yes of tvofi on the pictures; merges after P16."
+    "note": "The look approved by tvofi on 26 December, as the orchestrator reports; batch H, a335cdecbc99aa2ad; fix review merge at b65df290b4f9b0edc578e0fef64e931bbc745061; merges after P16."
    },
    "carry": [
     "Coordinator 25 December: this row takes the FLOW condition of the special-case judge (audit/r12-special-cases-judge): a plan from groups the setup flow stored.",
@@ -15217,7 +15217,8 @@
     "note": "plan r12 revision 18; overlap admitted (R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-verify-comments, R12-MOVE-M8-LEARNER-STATE, R12-SIMPLIFY-P11, R12-OWNER-EMITTER-P2, R12-SIMPLIFY-P04, R12-SEAM-actuation-feedback-P2): Plan revision 21 (0a305e1fa3): row added with its edges."
    },
    "carry": [
-    "Design review 5de7b8d89d, item replay-closed-circuit: zone_learning.replay_params must close the circuit in the owner's list, by water_moves; check that a group with learned emitters whose thermostats are all closed draws 0 in the replay."
+    "Design review 5de7b8d89d, item replay-closed-circuit: zone_learning.replay_params must close the circuit in the owner's list, by water_moves; check that a group with learned emitters whose thermostats are all closed draws 0 in the replay.",
+    "Coordinator's ruling on emitter part 2, 26 December (choice A): houses with one emitter kind on both floors keep today's plan bit for bit until part 3, by one condition in floor_kinds with its reason beside it and no strength threshold. Part 3 deletes that condition, with a check that is red while the condition stands. The gain that waits on the strong rows is 192 to 96 and 165 to 108; seven weak rows are the ones worse without it."
    ]
   },
   {
