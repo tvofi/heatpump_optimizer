@@ -15471,9 +15471,9 @@
    "source": "user",
    "brief": "Owner order (tvofi, 26 December): built this round, a freeze exception. One command replays every entry of the install register (dev/audit/config/bundles.json, configuration only, opaque labels) in its own configuration, today's tree against a named previous release, both on one machine, and prints per install: plan price, missed hot water, rooms under and over their limits, starts, and NOT RUN with the reason. It extends tests/replay.py and tools/replay/, no second replay path; described setups without a bundle become synthetic houses built through the program's own configuration path. First check what exists (tests/backtest.py, tests/stress.py, tools/replay) and extend; a self-test; inert or closure classification. Sonnet with a written spec, opus review.",
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": null,
-    "commit": null,
+    "commit": "c66202bab19d089c0f6d0c19bd973984d4931edd",
     "last_step": null,
     "next_step": "dispatch fixer.md",
     "pr": null,
