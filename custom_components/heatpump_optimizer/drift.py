@@ -158,9 +158,9 @@ def stored_instant(
     """
     if isinstance(raw, datetime):
         when = raw
-    elif isinstance(raw, str) and raw.strip():
+    elif isinstance(raw, str) and (text := raw.strip()):
         try:
-            when = datetime.fromisoformat(raw.strip())
+            when = datetime.fromisoformat(text)
         except (ValueError, OverflowError):
             return None
     else:
@@ -170,7 +170,8 @@ def stored_instant(
         if when.tzinfo is not None or naive_zone is None
         else when.replace(tzinfo=naive_zone)
     )
-    if result.tzinfo is not None and not _UTC_MIN <= result <= _UTC_MAX:
+    # An offset is under a day: only the calendar's end years can leave the range.
+    if result.tzinfo is not None and not 1 < result.year < 9999 and not _UTC_MIN <= result <= _UTC_MAX:
         return None
     return result
 

@@ -1599,14 +1599,14 @@ def finite_float(value: Any, default: float | None) -> float | None: ...
 def finite_float(value: Any, default: float | None = None) -> float | None:
     """``value`` as a finite float; anything else is ``default``.
 
-    The one coercion every reader shares (D7-s2-58): ``None``, text that is
-    not a number, NaN, an infinity and an int past a double (an attribute-
-    or service-fed value orjson never parsed) are all unreadable, never a
-    raise and never a non-finite number handed on to the solver. Only a real
-    number or text is read: a ``bool`` is not a number here, although
-    ``float()`` takes it -- ``True`` read as 1.0 kW, 1.0 degC or a 1 degC
-    away target is a guess, not a reading -- and neither are bytes.
+    The one coercion every reader shares (D7-s2-58): ``None``, text that is not a number,
+    NaN, an infinity and an int past a double (an attribute- or service-fed value orjson
+    never parsed) are all unreadable, never a raise and never a non-finite number handed on
+    to the solver. Only a real number or text is read: a ``bool`` is not a number here,
+    although ``float()`` takes it -- ``True`` read as 1.0 kW, 1.0 degC or a 1 degC away
+    target is a guess, not a reading -- and neither are bytes.
     """
+    if type(value) is float: return value if math.isfinite(value) else default  # most values; the ``Real`` test below is dear
     if isinstance(value, bool) or not isinstance(value, (Real, str)):
         return default
     try:

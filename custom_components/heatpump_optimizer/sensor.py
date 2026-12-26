@@ -1490,6 +1490,11 @@ _PROJECTION = (
 )
 
 
+# Payload keys a plan sensor of one kind also publishes, merged last and only
+# while truthy (R10-WHY-NOW-WIDGET: absent while none, the card's "no data").
+_EXTRA_KEYS = {"space": ("why_now", "hybrid_source")}
+
+
 class _PlanSensorBase(HeatPumpOptimizerSensorBase):
     """Shared behaviour for the two full-horizon plan sensors.
 
@@ -1604,6 +1609,7 @@ class _PlanSensorBase(HeatPumpOptimizerSensorBase):
                 "wood_fuel": (self._data()).get("wood_fuel"),
                 # The card's "calculating the first plan", only while the payload carries it.
                 **{key: v for key in solve_gate.FIRST_SOLVE_PENDING_KEYS if (v := self._data().get(key)) is not None},
+                **{k: v for k in _EXTRA_KEYS.get(self._plan_kind, ()) if (v := self._data().get(k))},
             }
         slots = plan.get("slots", [])
         data = self._data()
@@ -1690,6 +1696,7 @@ class _PlanSensorBase(HeatPumpOptimizerSensorBase):
             # The currency the plan's costs are in (see the no-plan branch).
             "currency": self.coordinator.currency,
             "wood_fuel": data.get("wood_fuel"),
+            **{k: v for k in _EXTRA_KEYS.get(self._plan_kind, ()) if (v := data.get(k))},
         }
 
 
@@ -1699,15 +1706,6 @@ class SpaceHeatingPlanSensor(_PlanSensorBase):
     _plan_key = "space_plan"
     _plan_kind = "space"
     _key, _attr_translation_key = "space_heating_plan", "plan_space_heating"
-
-    @property
-    def extra_state_attributes(self) -> dict[str, Any]:
-        """The plan's attributes, and the current step's why-now drivers
-        (R10-WHY-NOW-WIDGET): absent while the plan has none, the card's
-        "no data"."""
-        attrs, d = super().extra_state_attributes, self._data()
-        extra = {k: v for k in ("why_now", "hybrid_source") if (v := d.get(k))}
-        return {**attrs, **extra} if extra else attrs
 
 
 class DHWHeatingPlanSensor(_DHWEntityMixin, _PlanSensorBase):
