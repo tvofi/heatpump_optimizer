@@ -4,7 +4,7 @@
     PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r12_exact_zone_step.py run OUT.jsonl PART/OF ROWS [VARIANTS]
     PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r12_exact_zone_step.py read OUT.jsonl...
     PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r12_exact_zone_step.py time GROUPS...
-    PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r12_exact_zone_step.py follow OUT.jsonl HOUSE STEPS VARIANTS
+    PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r12_exact_zone_step.py follow OUT.jsonl HOUSE STEPS VARIANTS [LOSS]
 
 ``run`` takes the first ROWS (``all``) of the installs of ``tests/plant_cells.py`` that between them meet every option level of its population, gives each stored zone groups, lets a thermostat run the
 house for five days, solves a day with either step, and plays both plans in one plant of 30 s steps. That plant moves by the OLD step, so its
@@ -14,7 +14,7 @@ A stored key that changes neither the solver's parameters nor its settings is na
 ``read`` marks a row worse when the new step's mean rises over the old one's by more than the spread of either arm, and names houses whose numbers
 are the same. ``time`` prints the CPU seconds of a whole solve for that many groups under either step.
 ``follow`` lives a day of a ``FOLLOWED`` house in the same plant, planning anew from the plant's state every STEPS quarter-hours (2 is the product's
-own interval, 8 the form's longest), and scores what was run; its lines are ``read``'s rows.
+own interval, 8 the form's longest), and scores what was run; its lines are ``read``'s rows. The plant loses LOSS times what is planned.
 """
 import os
 
@@ -226,13 +226,14 @@ FOLLOWED = {"no valve": {}, "valve": {"mixing_valve_mode": "smart_write", "buffe
             "direct slab": {"topology_layout": "valve_upper_direct_slab", "mixing_valve_mode": "manual", "buffer_tank_volume": 300.0}}
 
 
-def follow(out, name, steps, variants=5):
+def follow(out, name, steps, variants=5, loss=1.0):
     O.HeatPumpOptimizer._solve_objectives = _spy
     every = int(steps)
     problem, unread = problem_of(FOLLOWED[name], groups(4, random.Random(4), name == "direct slab"), "winter_cold", "winter_typical")
     params, cfg, start, px, w = problem
-    fine = Fine(params)
-    d = {"row": 1000 + 10 * list(FOLLOWED).index(name) + every, "label": f"{name}, followed, planned every {every * 15} min", "unread": unread,
+    lossy = dataclasses.replace(params, house_heat_loss_scale=params.house_heat_loss_scale * float(loss))
+    fine = Fine(lossy)
+    d = {"row": 1000 + 10 * list(FOLLOWED).index(name) + every + round(1000 * (float(loss) - 1.0)), "label": f"{name}, followed, planned every {every * 15} min, losing {loss} times the plan", "unread": unread,
          "valve": params.mixing_valve_mode, "dhw": False}
     h = None
     for v in range(int(variants)):
@@ -259,7 +260,7 @@ def follow(out, name, steps, variants=5):
                                             buffer_tank_temperature=float(run["buffer"][0, -1]), outdoor_temperature=float(w[0][(at + every) % N]))
             lived = SimpleNamespace(power_schedule=space, dhw_power_schedule=(), dhw_temp_trajectory=None, room_temp_trajectory=np.zeros(N),
                                     valve_target_schedule=() if np.isnan(valve).any() else valve)
-            d.setdefault(arm, []).append({"cpu": round(cpu, 2), "status": "followed", **judge(lived, h, problem), "miss_k": 0.0})
+            d.setdefault(arm, []).append({"cpu": round(cpu, 2), "status": "followed", **judge(lived, h, (lossy, *problem[1:])), "miss_k": 0.0})
     with open(out, "a", encoding="utf-8") as f:
         print(json.dumps(d), file=f, flush=True)
 
