@@ -1,0 +1,6 @@
+literal_clone_copies, pinned tree -> pinned tree with red-team case 58
+main 659aa761             172 -> 24
+score tool 40ec1fc4       172 -> 175   (whole vector: dS -0.0248 WORSENS, inadmissible)
+batch F2 2dffeb3f         172 -> 171
+this head b747001e        172 -> 175
+literal_clones.py blob: 40ec1fc4 dc3dbe27fb7f, this head dc3dbe27fb7f, 2dffeb3f 54aded3dffe8
