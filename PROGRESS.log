@@ -1,3 +1,4 @@
 1798245586 INIT r12-review-rca-released-heat-f915b047-learned-06b41ffb
 1798245728 HB alive
 1798245736 CKPT read both documents, contracts snapshot 604015c32494
+1798245939 CKPT harness A, script B and fix tests read; layered store running snapshot dd583f8af2b1
