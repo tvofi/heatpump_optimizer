@@ -69,7 +69,7 @@
   "rc": 0,
   "failed": 0,
   "seconds": 65.3,
-  "harmless": "not needed"
+  "harmless": "LIVES"
  },
  "tests/features_surface.py": {
   "rc": 0,

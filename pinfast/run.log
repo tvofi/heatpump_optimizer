@@ -64,3 +64,5 @@
 03:59:28 KILLED custom_components/heatpump_optimizer/sysid.py:1433 GUARD_OFF by tests/features_actuation.py (1s): no press but the sweep button's arms a sweep: over 16 arms without its levels the kind is the fit, the probe or none; with them it is the sweep, on a house conv
 04:12:37 harmless comment under tests/guard_pins.py: LIVES 10s
 04:12:37 KILLED custom_components/heatpump_optimizer/sysid.py:1496 GUARD_OFF by tests/guard_pins.py (10s): R11-D3-PINS-sysid b4f7503c one-state UA half-width main path (D3-wave-b4f7503c6959449d); R11-D3-PINS-sysid f6016f6a one-state UA half-width covariance branch (D
+04:15:55 harmless comment under tests/features_inputs.py: LIVES 63s
+04:15:55 KILLED custom_components/heatpump_optimizer/coordinator.py:8799 GUARD_OFF by tests/features_inputs.py (38s): the settled interval of a pump that rests at every read holds the cycle's mean draw, not the one reading; the settled interval of a pump that runs at every read
