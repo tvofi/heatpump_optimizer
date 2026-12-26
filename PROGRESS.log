@@ -9,3 +9,4 @@
 1798247163 HB waits for done-ciproxy-d2-gate-1of4
 1798247436 HB waits for done-ciproxy-d2-gate-1of4
 1798247709 HB waits for done-ciproxy-d2-gate-1of4
+1798247883 CKPT DONE ciproxy-d2-ca2af75a-gate-1of4: PART-PASS, 11 of 11 planned scripts rc=0; result published on ciproxy/d2-ca2af75a-gate-1of4 snapshot 9715239959f2
