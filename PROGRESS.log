@@ -13,3 +13,4 @@
 1798263172 HB waits for done-d2-cure-rows
 1798263311 HALT ended the run 2026
 1798263315 DONE STOPPED: Your head is out of date and D2's new rows replace you: stop now, publish what you have, then end.
+1798263359 CKPT published partial result to ciproxy/d2-cure-rows at fadfb35d29 after STOP; DONE snapshot 30714e048770
