@@ -1,0 +1,8 @@
+{
+  "id": "ciproxy-d2-cand-0",
+  "state": "claimed",
+  "worker": "cloud-5",
+  "updated_at": "2026-12-26T12:10:24Z",
+  "pushed_refs": [],
+  "note": "claimed by cloud-5"
+}
