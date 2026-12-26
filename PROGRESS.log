@@ -17,3 +17,4 @@
 1798268432 CKPT harness follows at 30 and 120 min, settled start, learner; sweep running snapshot 1b7afac1aa3b
 1798268561 CKPT learned arm in the harness; sweep 2 running snapshot cfbb9da385fb
 1798268566 HB waits for done-jobs2
+1798268628 HB alive
