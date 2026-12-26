@@ -44,3 +44,4 @@
 {"site": "custom_components/heatpump_optimizer/zone_solver.py:152 GUARD_OFF", "driver": "tests/optimality.py", "seconds": 218.0, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/zone_solver.py:518 RETURN_DEL", "driver": "tests/boost_drift_replay.py", "seconds": 249.6, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/zone_solver.py:518 RETURN_DEL", "driver": "tests/optimality.py", "seconds": 240.1, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/zone_solver.py:518 RETURN_DEL", "driver": "tests/features.py", "seconds": 1297.7, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}

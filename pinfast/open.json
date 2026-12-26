@@ -206,6 +206,7 @@
    "new": "pass",
    "passed": [
     "tests/boost_drift_replay.py",
+    "tests/features.py",
     "tests/features_surface.py",
     "tests/optimality.py",
     "tests/typing_ruler.py"
@@ -234,7 +235,6 @@
     "tests/doc_claims.py",
     "tests/edge.py",
     "tests/env_drift.py",
-    "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_dhw.py",
