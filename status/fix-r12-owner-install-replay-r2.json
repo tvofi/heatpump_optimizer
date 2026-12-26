@@ -1,6 +1,11 @@
 {
   "job_id": "fix-r12-owner-install-replay-r2",
-  "state": "claimed",
   "worker": "cloud-3",
-  "updated_at": "2026-12-26T15:47:02Z"
+  "state": "done",
+  "updated_at": "2026-12-26T18:04:20Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-owner-install-replay@58a1c10d0c072911b93a259113092c1e6f05e98d",
+    "refs/heads/handoff-body/r12-owner-install-replay@bd55953f7fcabee34220d293181d2ea42eb453bf"
+  ],
+  "note": "Repaired unified settings proof (_entry_config/proved_row) and issue-4242 bundle; install_replay --self-test 18/18, class_ratchet N-silent-zero, ci_predict, ref_privacy, and body_push.sh all exit 0."
 }
