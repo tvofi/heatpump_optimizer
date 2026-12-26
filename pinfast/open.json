@@ -5,6 +5,7 @@
    "anchor": "custom_components/heatpump_optimizer/zone_solver.py:own_figures.inside CLAMP_DROP bbd7f163",
    "new": "return (max(value, bottom))",
    "passed": [
+    "tests/boost_drift_replay.py",
     "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_surface.py"
@@ -22,7 +23,6 @@
     "tests/assistant.py",
     "tests/backtest.py",
     "tests/block_duty.py",
-    "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
     "tests/config_flow_steps.py",
