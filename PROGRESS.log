@@ -26,3 +26,4 @@
 1798273927 HB waits for done-whole
 1798273931 HB waits for done-whole
 1798273934 HB waits for done-whole
+1798273947 DONE batch-g-rest VERDICT: FAIL (stress rc=1 real cost-budget FAIL; nightly_ha floor+stable rc=1 no docker daemon on box); record ciproxy/batch-g-rest-680ef8f6 0ea047f
