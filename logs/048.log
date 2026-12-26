@@ -1,0 +1,52 @@
+ok: run 39625218966 walls 48.6 min (the study's figure)
+ok: its critical path is closure-scope > coverage > closures > composed-proof
+ok: the path names each job's longest step
+ok: a re-run reads nothing: the run, its jobs and its needs are cached
+ok: W1 on 39625218966 ends inside the study's 27-30 min (27.2)
+ok: run 39619839750 walls 47.8 min (47.8) and W1 about 41 (41.0)
+ok: a charge off the critical path moves nothing (typing +60 s)
+ok: a charge on the critical path moves the wall by exactly the charge
+ok: dropping only the edge keeps composed-proof, which still needs coverage and closures
+ok: dropping an edge the workflow does not have refuses
+ok: deleting the last job ends the run at its need's end (closures, +2837 s)
+ok: --last reads the run list paged and skips cancelled runs (2 of 100 qualify)
+ok: over runs: the counterfactual's median and p90 print
+ok: a full first page reads a second; with each run's jobs cached nothing else is read
+ok: needs at a head git does not hold are read from the contents API, raw
+ok: needs at a head git holds are read from git, not the API (0 reads)
+ok: --event and --branch reach the run-list query, and only its rows return
+ok: with neither flag the query carries no filter
+ok: p90 is nearest rank
+ok: a read past --max-reads refuses
+ok: a run with more than 100 jobs is read over two pages
+ok: a run still in progress refuses and caches nothing
+ok: a matrix instance maps to its key and a named job to its name:
+ok: a skipped job leaves the graph, and its edge with it
+ok: a job cancelled before it started (no timestamps) leaves the graph
+ok: a job the workflow file does not name is reported unmapped
+ok: workflow_needs: a scalar, a block list and an inline list; an expression name dropped, a matrix name's prefix kept
+ci_critpath self-test: 27 checks, 0 failed
+ok: window is 5.0 h
+ok: added: R1-B only (X-C lacks the prefix, R1-A predates the window)
+ok: closed: R1-A twice (done, then rca-done after a re-open); R1-B closes after the window
+ok: merges in the window: #1, #9 and #2 (#3 is after it)
+ok: records: #9's record/ branch, 1 of 3
+ok: first-pass: #1 opened blocked, #2 opened merge -> 1 of 2
+ok: absorbs: #1 and #2 each merged main once
+ok: re-review: #2's second merge verdict re-read b2's unchanged diff
+ok: a head git does not hold is unresolved, never counted
+ok: hours with a merge: 02:xx and 05:xx of 5
+ok: --record-prefix is an argument: fix/ makes #1 and #2 the records
+ok: --prefix is an argument: X- counts X-C added and closed
+ok: a merge verdict on a changed diff is not a re-review of unchanged code
+ok: [from, until): a merge at until is outside the window
+ok: [from, until): a merge at from is inside it
+ok: two heads with no common commit have no patch, and no failure
+ok: hours: the partial last hour (05:00-05:30, holding #2's merge) is not a whole hour
+ok: first-pass: a PR first reviewed after its merge is unjudged, never a first pass (#4)
+ok: re-review: a diff changed after its merge verdict is none once both heads are merged (#5)
+ok: re-review: an unchanged diff still counts, its merge after the window (#6)
+ok: re-review: an unmerged pull request is read against the tree's tip (#7)
+ok: re-review: a head with no diff of its own is unresolved, never equal to another (#7)
+ok: re-review: the same head read twice counts without a diff (#7)
+flow_metrics self-test: 23 checks, 0 failed

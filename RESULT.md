@@ -43,18 +43,18 @@ self-test figure-block rc=0 (0 s, logs/034.log)
 self-test dependency-graph-census rc=0 (0 s, logs/035.log)
 self-test app-verdict-poster rc=0 (12 s, logs/036.log)
 self-test verdict-bus rc=0 (161 s, logs/037.log)
-self-test budget-raise-gate: NOT RUN
-self-test machinery-ratchet: NOT RUN
-self-test codeql-leg-scope: NOT RUN
-self-test merge-fast-path: NOT RUN
-self-test p3-move-ledger-and: NOT RUN
-self-test temp-or-machine-path: NOT RUN
-self-test bare-array-expansion: NOT RUN
-self-test push-names-the-host: NOT RUN
-self-test orchestrator-tick: NOT RUN
-self-test review-strength-enumerator: NOT RUN
-self-test critical-path-and-flow: NOT RUN
-self-test dora-keys: NOT RUN
+self-test budget-raise-gate rc=0 (9 s, logs/038.log)
+self-test machinery-ratchet rc=0 (7 s, logs/039.log)
+self-test codeql-leg-scope rc=0 (0 s, logs/040.log)
+self-test merge-fast-path rc=0 (0 s, logs/041.log)
+self-test p3-move-ledger-and rc=0 (0 s, logs/042.log)
+self-test temp-or-machine-path rc=0 (1 s, logs/043.log)
+self-test bare-array-expansion rc=0 (1 s, logs/044.log)
+self-test push-names-the-host rc=0 (24 s, logs/045.log)
+self-test orchestrator-tick rc=0 (4 s, logs/046.log)
+self-test review-strength-enumerator rc=0 (6 s, logs/047.log)
+self-test critical-path-and-flow rc=0 (2 s, logs/048.log)
+self-test dora-keys rc=0 (3 s, logs/049.log)
 self-test governance-cost: NOT RUN
 self-test body-patch: NOT RUN
 self-test regret-oracle: NOT RUN
