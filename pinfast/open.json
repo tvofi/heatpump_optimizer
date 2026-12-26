@@ -4,7 +4,9 @@
    "site": "custom_components/heatpump_optimizer/coordinator.py:2516 CMP_BOUND",
    "anchor": "custom_components/heatpump_optimizer/coordinator.py:_sim_coldest CMP_BOUND 6960c1b2",
    "new": "heated = [plan.zone_temps.get(group.group_id) for group in params.zone_groups if group.emitter_share >= 0.0]",
-   "passed": [],
+   "passed": [
+    "tests/features.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -25,7 +27,6 @@
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/env_drift.py",
-    "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_dhw.py",

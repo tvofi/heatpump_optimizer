@@ -7,7 +7,7 @@ state=partial
 written=10
 survivors=0
 
-16 site(s): 10 killed, 6 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 53 min on 4 workers.
+16 site(s): 10 killed, 6 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 58 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/coordinator.py:7879 CMP_BOUND -- killed by tests/guard_pins.py: R11-D3-PINS-actuation fd1cc23d room at the floor is not below it
 pinned   custom_components/heatpump_optimizer/zone_solver.py:83 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[empty-body] did not grow; the pinned census passed under HPO_TYPING_PYTHON
@@ -19,7 +19,7 @@ pinned   custom_components/heatpump_optimizer/zone_solver.py:306 RETURN_DEL -- k
 pinned   custom_components/heatpump_optimizer/zone_solver.py:358 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/zone_solver.py:393 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/zone_solver.py:457 CLAMP_DROP -- killed by tests/backtest.py: storage pays where the spread is wide, beyond any arm asymmetry
-OPEN custom_components/heatpump_optimizer/coordinator.py:2516 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
+OPEN custom_components/heatpump_optimizer/coordinator.py:2516 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 28 
 OPEN custom_components/heatpump_optimizer/zone_solver.py:116 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py', 'tests/features_plan.py']; not run: 32 
 OPEN custom_components/heatpump_optimizer/zone_solver.py:116 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py', 'tests/features_plan.py']; not run: 32 
 OPEN custom_components/heatpump_optimizer/zone_solver.py:139 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py', 'tests/features_plan.py']; not run: 30 
@@ -28,5 +28,5 @@ OPEN custom_components/heatpump_optimizer/zone_solver.py:518 RETURN_DEL -- table
 UNCHANGED RUN RED tests/features_dhw.py: small radiators that need 47.8 C water keep the rooms as warm under a hot-water limit of 40, 45 or 50 C as without one, to 0.1 kelvin-hours a day under the minimum of the same day solved without it an
 UNCHANGED RUN RED tests/features_plan.py: a valve the plan may write holds a combi store for the peak where that is cheaper, no hot water missed either way  [([(283.1532126081919, 0.0), (251.4579927642852, 521598.30869574123)], False)]; nor i
 
-still running: custom_components/heatpump_optimizer/coordinator.py:2516 CMP_BOUND tests/features.py for 19 min; base tests/features.py for 17 min; null tests/features.py for 17 min; custom_components/heatpump_optimizer/zone_solver.py:116 CLAMP_DROP tests/features.py for 8 min
+still running: base tests/features.py for 22 min; null tests/features.py for 21 min; custom_components/heatpump_optimizer/zone_solver.py:116 CLAMP_DROP tests/features.py for 13 min; custom_components/heatpump_optimizer/coordinator.py:2516 CMP_BOUND tests/features_actuation.py for 0 min
 VERDICT: INCOMPLETE
