@@ -3,8 +3,12 @@
   "state": "working",
   "max_slots": 3,
   "free_slots": 0,
-  "active_jobs": ["fix-r12-owner-assistant-guide-1a", "fix-r12-owner-disinfection-cycle-r7", "fix-r12-owner-release-speed-r2"],
-  "updated_at": "2026-12-26T12:17:22Z",
-  "load_avg": 7.65,
-  "mem_free_mb": 13896
+  "active_jobs": [
+    "fix-r12-owner-assistant-guide-1a",
+    "fix-r12-owner-disinfection-cycle-r7",
+    "fix-r12-owner-release-speed-r2"
+  ],
+  "updated_at": "2026-12-26T12:21:52Z",
+  "load_avg": 9.06,
+  "mem_free_mb": 13722
 }
