@@ -40,7 +40,9 @@ Combination matrix: `tests/plant_cells.py`, 992 cells over layout, zones, wood, 
 
 ## Head
 
-`b87e6089f62b43a0953a37e865aa75f6af0e3179`
+`a0da6e4118a97e2afd0b6ac0aa26412d3d3454b7`
+
+The checks ran at its parent b87e6089f62b43a0953a37e865aa75f6af0e3179; the head adds only the two harnesses' four entries in `tests/closures.json`, written by `python3 tools/pr/ci_predict.py --base origin/main --apply-inert`.
 
 Base 8d5cf276192e1cd5f33f6e20123b0363ed91727f (`handoff/r12-simplify-p16`), measured 2026-12-26T06:20Z.
 
@@ -77,9 +79,9 @@ Not green or not finished:
 - `tests/entities.py`: killed for memory twice, the second time with no other heavy run beside it, after the check "the CI ratchet refuses a non-finite, mistyped or unknown budget row"; every check it reached passed. P16's body reports the same. It needs a larger box.
 - `tests/arch_score_head.py`: killed for memory beside other runs; not finished.
 - `tests/stress.py`: 1 of 136 failed, the CPU-time budget of two winter scenarios (240 and 245 times the reference against 207 and 212), with two other suites running beside it. No solver file is touched; the base was not run. P16's body reports a CPU ratio too.
-- `prepr.sh` (code and closure steps skipped by the owner's ruling): one refusal, the merged tree. `origin/main` at 959b258ff4 conflicts in `tests/entities.py`, `tests/features_cycle.py` and `tests/features_frozen_budgets.json`; P16's head has the same three and this branch touches none of them. The red history was not read in this box.
+- `prepr.sh` (code and closure steps skipped by the owner's ruling): one refusal, the merged tree. `origin/main` at 959b258ff4 conflicts in `tests/entities.py`, `tests/features_cycle.py` and `tests/features_frozen_budgets.json`; P16's head has the same three and this branch touches none of them. A trial merge was backed out: the clash is the solve pipeline's tests and fence list against main's, which its own group has to settle. Until P16's head merges into main, `body_push.sh` refuses this handoff with one line, AGREEMENT UNMERGED, and keeps the body on `handoff-wip/r12-simplify-p17-body`. The red history was not read in this box.
 
-Passed at this head: `tests/card.mjs`, `tests/doc_claims.py`. The browser lane, `tests/card_browser.mjs`, passed on the same card. Passed before the last card edits (one comment, and the default place of a tee) and not rerun: the other scripts `tests/closure.py select` names against P16's head, `tests/features_surface.py`, `tests/structure.py`, `tests/class_ratchet.py` and `tests/typing_ruler.py` among them.
+Passed at b87e6089f6: `tests/card.mjs`, `tests/doc_claims.py`. The browser lane, `tests/card_browser.mjs`, passed on the same card. Passed before the last card edits (one comment, and the default place of a tee) and not rerun: the other scripts `tests/closure.py select` names against P16's head, `tests/features_surface.py`, `tests/structure.py`, `tests/class_ratchet.py` and `tests/typing_ruler.py` among them.
 
 ## Forward-carry
 

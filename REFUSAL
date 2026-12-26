@@ -1,11 +1,6 @@
 PREDICT governance / wave-script AGREEMENT UNMERGED: HEAD does not merge into 959b258ff49d, and CI runs nothing on a conflict; merge the base first
-PREDICT tests / closures INERT READS tests/class_ratchet.py: dev/audit/harnesses/r12_process_view_pictures.mjs (a new file beside 19 it lists)
-PREDICT tests / closures INERT READS tests/harness_headers.py: dev/audit/harnesses/r12_process_view_pictures.mjs (a new file beside 19 it lists)
-PREDICT tests / closures INERT READS tests/class_ratchet.py: dev/audit/harnesses/r12_process_view_score.mjs (a new file beside 19 it lists)
-PREDICT tests / closures INERT READS tests/harness_headers.py: dev/audit/harnesses/r12_process_view_score.mjs (a new file beside 19 it lists)
-CI PREDICT: an INERT READS entry is written with `python3 tools/pr/ci_predict.py --apply-inert` and committed: the entry CI's Linux recording would merge, before the push, where the bot's repair after it costs a red closures run and a commit on the reviewed head
 CI PREDICT: an AGREEMENT refusal is CI's verdict under the base's copy of the lane, so an edit to the lane is graded by the copy it replaces: repair what the base's copy refuses, and a registration only the head's copy carries has no local repair (dev/audit/rca/R10-RCA-2671-WAVE-SCRIPT.md, cause 3): the body names it under ## Red checks
-CI PREDICT: 5 predicted red(s) on governance / wave-script, tests / closures against fa4cebecc866 -- repair before the handoff; `--apply-inert` repairs the 4 INERT READS, the lines above the rest
+CI PREDICT: 1 predicted red(s) on governance / wave-script against fa4cebecc866 -- repair before the handoff; the lines above name each arm's repair
 body_push: the predictor refuses this head (above); repair it, push the code, then the body
 body_push: REFUSED PREDICTOR
 exit 1
