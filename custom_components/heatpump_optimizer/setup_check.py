@@ -231,8 +231,8 @@ def _stops(e: Evidence, hot_water: np.ndarray, asked: np.ndarray) -> tuple[list[
     short, top = [], []
     for start in np.flatnonzero((hot_water[1:] == 1) & (hot_water[:-1] == 0)) + 1:
         end = start + int(np.argmin(np.append(hot_water[start:] == 1, False)))
-        if end >= len(hot_water):
-            continue                                 # still under way
+        if end >= len(hot_water) or hot_water[end] != 0:
+            continue                                 # still under way, or duty went unknown
         tank, supply = e.c["hot_water"][start:end + 1], e.c["pump_supply"][start:end]
         if np.isfinite([*tank, *supply, asked[end]]).all():
             short.append(float(asked[end] - tank.max()))

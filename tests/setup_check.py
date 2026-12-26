@@ -448,6 +448,14 @@ def added_checks() -> None:
     number = lambda v, unit: NS(state=v, entity_id="number.w", attributes={"unit_of_measurement": unit} if unit else {})  # noqa: E731
     R.check("a set-point is read by its unit; one that states none reads nothing",
             np.allclose(sh._set_points([number("122", "°F"), number("50", "°C")]), 50.0) and sh._set_points([number("50", None), number("unavailable", "°C"), None]) is None)
+    # A duty dropout (NaN) mid-charge is not a charge stop.
+    hw_drop = np.tile(np.array([0.0, 1.0, 1.0, np.nan, 0.0, 0.0]), 8)
+    drop_e = sc.Evidence(
+        c={"hot_water": np.full(len(hw_drop), 45.0), "pump_supply": np.full(len(hw_drop), 48.0)},
+        entity={"hot_water": "sensor.t", "pump_supply": "sensor.s"}, dhw=True, hot_water=hw_drop,
+        set_point=np.full(len(hw_drop), 55.0), max_outlet_c=None)
+    R.check("a duty dropout mid-charge does not count as a stop below the set-point",
+            next(v for v in sc.review(drop_e) if v.rule == "outlet_limit").why == "too_few_runs")
 
 
 def life_of_a_finding() -> None:
