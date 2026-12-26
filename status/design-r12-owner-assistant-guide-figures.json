@@ -1,6 +1,12 @@
 {
   "job_id": "design-r12-owner-assistant-guide-figures",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-26T15:22:22Z"
+  "updated_at": "2026-12-26T15:37:22Z",
+  "pushed_refs": [
+    "refs/heads/design/r12-owner-assistant-guide-figures",
+    "refs/heads/handoff/design-r12-owner-assistant-guide-figures",
+    "refs/heads/handoff-body/design-r12-owner-assistant-guide-figures"
+  ],
+  "note": "4bf475e28aca9f9ab5b44169f2ce5fde7a71617b (body 9f618ae9b068096b39fdd37665e5546ea07a7cfa)"
 }
