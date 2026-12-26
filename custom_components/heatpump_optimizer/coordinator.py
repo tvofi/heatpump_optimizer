@@ -84,7 +84,8 @@ from .payload import (
     SolarForecastStep,
     ThermalView,
 )
-from .store import LedgerStore, QuarantiningStore, admitted, load_mapping, save_held
+from .store import LedgerStore, QuarantiningStore, load_mapping, save_held
+from .store_schema import admitted
 from .entry_config import EntryConfig, factory_settings, undo_point, undone_settings
 from homeassistant.util import dt as dt_util
 

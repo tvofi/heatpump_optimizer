@@ -38,7 +38,7 @@ import numpy as np
 
 from .const import finite_float
 from .drift import stored_instant, utc_elapsed_seconds
-from .store import admitted
+from .store_schema import admitted
 
 _LOGGER = logging.getLogger(__name__)
 
