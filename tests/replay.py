@@ -3396,7 +3396,7 @@ def run_fixture(path: Path, step_minutes: int | None, inject: str | None = None)
     from stress import reference_solve  # first: it pins BLAS threads before numpy loads
     from homeassistant.util import dt as dt_util
     from homeassistant.helpers.update_coordinator import UpdateFailed
-    from harness import FakeEntry, FakeHass, FakeState
+    from harness import EndedTask, FakeEntry, FakeHass, FakeState
     import heatpump_optimizer as integration
     from heatpump_optimizer import const
     from heatpump_optimizer import coordinator as cm
@@ -3427,7 +3427,7 @@ def run_fixture(path: Path, step_minutes: int | None, inject: str | None = None)
             if getattr(coro, "__name__", "") != "restore_session":
                 return super().async_create_task(coro)
             self.restores.append(coro)
-            return None
+            return EndedTask()
 
     hass = RestoringHass()
     # Executor jobs run inline on this thread in the double, so the loop

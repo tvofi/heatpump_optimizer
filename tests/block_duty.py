@@ -19,7 +19,7 @@ from types import SimpleNamespace
 sys.path.insert(0, "tests")
 sys.path.insert(0, "custom_components")
 
-from harness import FakeEntry, FakeHass, FakeState, Results  # noqa: E402
+from harness import EndedTask, FakeEntry, FakeHass, FakeState, Results  # noqa: E402
 from heatpump_optimizer import boost as boost_mod  # noqa: E402
 from heatpump_optimizer import duty_ledger  # noqa: E402
 from heatpump_optimizer import entity as entity_mod  # noqa: E402
@@ -115,7 +115,7 @@ def _panel_coord(*, dhw=True, snap=None, config=None, states=None):
         coord._snap = _snap(config=config or {})
         coord._snap = replace(coord._snap, hass=coord.hass)
     coord.persists = []
-    coord.hass.async_create_task = lambda coro: (coord.persists.append(1), coro.close())[1]
+    coord.hass.async_create_task = lambda coro: (coord.persists.append(1), coro.close(), EndedTask())[2]
     return coord
 
 
@@ -798,6 +798,7 @@ def main() -> int:
     def _schedule(coro):
         scheduled.append(coro)
         coro.close()
+        return EndedTask()
 
     apply_c.hass.async_create_task = _schedule
     boost_mod._store = _mem_store

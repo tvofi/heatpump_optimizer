@@ -264,7 +264,7 @@ class _PaCoord:
             params=_PaNS(min_electrical_power=0.4), curve_flow_temp=lambda _o: 34.2
         )
         # No disinfection cycle: the arbiter reads the cycle's temperature only on a cycle step.
-        self._thermal_params = _PaNS(dhw_setpoint=48.0, dhw_max_temp=48.0, dhw_cycle_temp=None)
+        self._thermal_params = _PaNS(dhw_setpoint=48.0, dhw_max_temp=48.0, dhw_cycle_temp=None, min_electrical_power=0.4, max_electrical_power=None)
         self._current_state = _PaNS(outdoor_temperature=2.0)
         # One store key per coordinator: the storage stub outlives FakeHass.
         # A FakeEntry, weak-referenceable as a real entry is: off_restore
@@ -393,7 +393,7 @@ def _sh_inputs(minute, *, dhw=False, cold=False, disinfecting=False, state="off"
         hass=hass, config={"heat_pump_switch_entity": "switch.hp"}, mode="auto", plan=plan,
         plan_stale=False, entry_released=False,
         state=SimpleNamespace(dhw_temperature=40.0 if cold == "edge" else 35.0 if cold else 50.0),
-        thermal=None, params=SimpleNamespace(dhw_min_temp=40.0) if nodhw else SimpleNamespace(dhw_enabled=True, dhw_store=SimpleNamespace(store_temp_for_tap=float), dhw_min_temp=40.0),
+        thermal=None, params=SimpleNamespace(dhw_min_temp=40.0, min_electrical_power=None, max_electrical_power=None) if nodhw else SimpleNamespace(dhw_enabled=True, dhw_store=SimpleNamespace(store_temp_for_tap=float), dhw_min_temp=40.0, min_electrical_power=None, max_electrical_power=None),
         action={"heat_pump_on": True}, measured_power_kw=None, disinfecting=disinfecting)
 
 
