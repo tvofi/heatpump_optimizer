@@ -3195,3 +3195,12 @@ The four points of Revision 20 stand. New, or changed:
 ### Deviation, 2026-12-26: the stateless-documents cut
 
 26 Dec: R12-OWNER-STATELESS-DOCS cut three ways: moves and records now (p1, p2), rulings and policy lines into R12-CLASS-CLOSE-GOV, handover rewrite stays (S). Closing date replay 2027-01-04T03:40Z at cap 3.
+
+### Deviation, 2026-12-26: one engine in four handoffs, and what followed #4924
+
+Recorded with its reason (`orchestrator.md` section 2b). This entry is an append: the projections and the objective check are not run again, so no date above includes it.
+
+- **R12-ONE-ENGINE is split in four on its approved design 819eae91eb**: R12-ONE-ENGINE-P1 (M, after R12-SIMPLIFY-P08), P2 (S, after P1), P3 (S, after P2), and R12-ONE-ENGINE as part 4 (L, was XL), after P3 and the edges it had. Reason: four handoffs, each reviewable alone, and the CPU group can start after part 2 instead of after the whole. No scope added.
+- **R12-ONE-ENGINE-CPU starts on part 2's head** (after R12-ONE-ENGINE-P2, no longer R12-SIMPLIFY-P08). Its "no plan bit changes" and "within one percent" are replaced by the design's limits, measured on the exact step: every house a user can set up solves in 30 s on the box, and the median solve is at most 1.1 times main's. Reason: part 2 removes the step the group would have made faster.
+- **Six groups merged in #4924 are done, and their unbuilt ids move** (none is left carries-open): the test ids D3-s3-04, D3-s3-05, #3800, D9-s3-05 and D9-s3-07 to R12-LEDGERED-SURVIVORS part 3 (D9-s3-02 stays dismissed); #4645 and the open ids of R12-GOV-metrics, R12-GOV-selftest-seat and R12-GOV-scan-coverage to R12-CLASS-CLOSE-GOV. A read-only check on main 5b44b10d9568 strikes the ids already built.
+- **#4934 is added to R12-CLASS-CLOSE-PRODUCT**: the matrix is measured first, then one general rule.
