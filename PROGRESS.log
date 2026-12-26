@@ -1,2 +1,3 @@
 1798252030 INIT r12-ciproxy-batchf3-b747001e
 1798252068 CKPT part test started: whole.py run detached for head b747001e snapshot 2fdf84a5fa85
+1798252104 HB waits for done-whole
