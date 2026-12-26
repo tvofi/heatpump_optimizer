@@ -2,3 +2,5 @@
 1798260834 HB alive
 1798260866 CKPT started detached rooms3 run for d2 head 91f68a37 snapshot 80820d291c8a
 1798260885 HB waits for done-ciproxy-job-d2-rooms3-91f68a37
+1798261080 DONE finished: result is final
+1798261080 DONE published ref ciproxy/job-d2-rooms3-91f68a37 at e4619886, VERDICT PASS
