@@ -1,6 +1,11 @@
 {
   "job_id": "fix-r12-text-tests-readme",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-26T14:15:49Z"
+  "updated_at": "2026-12-26T15:46:39Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-text-tests-readme@73d96ed28c12860387fd9f9229d96e0ded9958a6",
+    "refs/heads/handoff-wip/r12-text-tests-readme-body@ab7295eb929f8ab22fcbe3d437a006f7c029bac7"
+  ],
+  "note": "Code pushed to handoff/r12-text-tests-readme (73d96ed28c12; tests/README.md only). body_push.sh exited 1 (REFUSED PREDICTOR: pre-existing tools/ci/selftest_closures.json conflict in stacked base 8ca9860c92 vs origin/main); privacy-clean body saved at handoff-wip/r12-text-tests-readme-body (ab7295eb929f). policy_lint, brief_lint, entities.py (3401), D6/claims.py (123 true/0 false), carry_audit, and ref_privacy all exit 0."
 }
