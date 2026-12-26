@@ -82,7 +82,7 @@ self-test pin-rule rc=0 (0 s, logs/073.log)
 self-test ci-prelude rc=0 (0 s, logs/074.log)
 self-test ci-shards rc=0 (0 s, logs/075.log)
 self-test gantt-and-verdict-audit rc=0 (24 s, logs/076.log)
-self-test survivor-list: NOT RUN
+self-test survivor-list rc=0 (0 s, logs/077.log)
 self-test mutant-router: NOT RUN
 self-test ci-probe-instrument: NOT RUN
 self-test ci-predictor: NOT RUN
