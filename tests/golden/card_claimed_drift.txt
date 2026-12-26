@@ -895,4 +895,6 @@
 # R12-OUTSIDE-REPORT-LEARN-WHY: the Why now header says in its hover what its rows
 # are now, the plan with and without the current run. The one state that draws the
 # headline moves on that text only.
+layout_editing_dragged  # "Edit layout" carries data-layout-edit
+layout_editing_tidy  # "Edit layout" carries data-layout-edit
 score_open  # the Why now header's hover text: what the plan would gain or lose without the run going on now

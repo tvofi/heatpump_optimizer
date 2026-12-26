@@ -21,6 +21,8 @@ from typing import TYPE_CHECKING, Any
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
 
+    from .coordinator import HeatPumpOptimizerConfigEntry
+
 FALLBACK_CURRENCY = "SEK"
 
 #: A symbol that names exactly one currency. "kr" and "$" name several.
@@ -90,7 +92,7 @@ def figure_currency(hass: Any, feed: str | None, adopted: str | None = None) -> 
 ADOPTED_KEY = "_adopted_currency"
 
 
-def adopted_currency(entry: Any) -> str | None:
+def adopted_currency(entry: HeatPumpOptimizerConfigEntry | None) -> str | None:
     """The code ``entry``'s loaded coordinator publishes, or ``None`` unloaded."""
     return getattr(getattr(entry, "runtime_data", None), "currency", None)
 

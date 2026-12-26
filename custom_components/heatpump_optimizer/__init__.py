@@ -432,7 +432,7 @@ async def async_unload_entry(
         await (await _async_lazy(hass, "debugger")).async_unload_debugger(coordinator)
         # The off rule's unload half (tvofi, 2026-11-07): what the optimizer
         # wrote is restored as it lets go. A Home Assistant stop runs no
-        # unload, so it writes nothing (D6-s1-84). The
+        # unload; off_restore's own stop hook hands back the power switch. The
         # pump's row waits out the unload grace for a reload's setup (owner
         # ruling "B", #3529); a disable is final and hands it back now.
         final = entry.disabled_by is not None
@@ -452,10 +452,13 @@ async def async_unload_entry(
 async def async_remove_entry(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry) -> None:
     """Drop a leftover reload handover, and the off-restore record, when the entry is deleted.
 
-    The unload's deferred hand-back is written first: a removal is final.
+    The unload's deferred hand-back is written first, and a power switch still
+    held off (its restore failed, or the entry was not loaded): a removal is final.
     """
     _plan_handovers(hass).pop(entry.entry_id, None)
     _handover_stamps(hass).pop(entry.entry_id, None)
+    await _async_lazy(hass, "pump_arbiter")  # its import registers the switch's restore, where no setup has
     restore_mod = await _async_lazy(hass, "off_restore")
     await restore_mod.async_expire(hass, entry)
+    await restore_mod.async_let_go(hass, entry, {**entry.data, **entry.options}, "remove")
     await restore_mod.async_forget(hass, entry.entry_id)

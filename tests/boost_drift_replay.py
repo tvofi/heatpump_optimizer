@@ -49,6 +49,7 @@ from harness import FakeEntry, FakeHass, FakeState, Results
 from profiles import solve_inputs
 
 from heatpump_optimizer import boost as boost_mod
+import solve_state  # noqa: E402,F401  (setters for the pipeline's read-only names)
 from heatpump_optimizer.accuracy import AccuracySample
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator
 from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig

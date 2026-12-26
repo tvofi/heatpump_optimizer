@@ -267,7 +267,7 @@ def build_row_gates() -> dict[str, Callable[[Mapping[str, Any]], bool]]:
 
 def _catalog_item(
     row: Any,
-    entry: Any,
+    entry: object,
     stored: Mapping[str, Any],
     p_gates: Mapping[str, Callable[[Mapping[str, Any]], bool]],
     r_gates: Mapping[str, Callable[[Mapping[str, Any]], bool]],
@@ -475,7 +475,7 @@ def _shown_value(val: Any) -> Any:
 
 
 def _validate_parsed_entry(
-    entry: Any,
+    entry: object,
     catalog: CatalogSnapshot,
     stored: Mapping[str, Any],
     seen_keys: set[str],

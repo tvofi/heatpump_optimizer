@@ -71,7 +71,7 @@ import inspect
 import logging
 from collections.abc import Callable
 from datetime import datetime, timedelta
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from homeassistant.util import dt as dt_util
 
@@ -84,6 +84,9 @@ from .plan_step import PLAN_STEP_MINUTES, plan_step_start
 from .pump_arbiter import (ECHO_GRACE_S, RETRY_MINUTES, ROW, ArbiterInputs, ArbiterState, cooling_mode, step_duty,
                            step_supply, supply_on, supply_switch)
 from .runs import MIN_PAUSE, MIN_RUN, switch_age
+
+if TYPE_CHECKING:
+    from .coordinator import HeatPumpOptimizerConfigEntry
 
 #: The ``_learning_frozen`` reason for an interval in which a write was held.
 FREEZE_HELD = "supply_held"
@@ -167,7 +170,7 @@ def _ends_soon(inp: ArbiterInputs, boosts: Any, now: datetime) -> bool:
     return not (step_duty(inp.plan, now) in ("dhw", "both") and tank_reason(inp))
 
 
-async def gated(on: bool, entry: Any, held: ArbiterState, inputs: Any, boosts: Any, signals: Any,
+async def gated(on: bool, entry: HeatPumpOptimizerConfigEntry, held: ArbiterState, inputs: Any, boosts: Any, signals: Any,
                 cutoff: Callable[[bool], bool], frost: Callable[[bool | None], bool | None],
                 link: Callable[[bool | None], bool | None]) -> tuple[bool | None, str]:
     """``on`` through every supply gate, and the reason the write carries on the duty ledger.
@@ -205,7 +208,7 @@ def supply_source(inp: ArbiterInputs, boosts: Any, now: datetime | None = None) 
     return "boost" if any(boosts.active(c, now) for c in (CHANNEL_SPACE, CHANNEL_DHW)) else "plan"
 
 
-async def supply_write(entry: Any, held: ArbiterState, inp: ArbiterInputs, on: bool, signals: Any) -> bool | None:
+async def supply_write(entry: HeatPumpOptimizerConfigEntry, held: ArbiterState, inp: ArbiterInputs, on: bool, signals: Any) -> bool | None:
     """The switch value to write for ``on``, or ``None`` to leave the switch.
 
     :func:`return_heating` first, so a select that takes the write lets
@@ -246,7 +249,7 @@ def note_cooling(held: ArbiterState, inp: ArbiterInputs, signals: Any, asks_heat
     return mode
 
 
-async def cycle_pass(entry: Any, held: ArbiterState, inp: ArbiterInputs, signals: Any) -> None:
+async def cycle_pass(entry: HeatPumpOptimizerConfigEntry, held: ArbiterState, inp: ArbiterInputs, signals: Any) -> None:
     """The cycle's pass, run before any learner asks. :func:`return_heating` where due, then :func:`note_cooling` asking no heat, which clears the notices;
     in cooling the space circuit's writers hand back what they armed (``off_restore``'s
     ``cooling=True`` keys), which a latched fault holds."""
@@ -255,7 +258,7 @@ async def cycle_pass(entry: Any, held: ArbiterState, inp: ArbiterInputs, signals
         await off_restore.async_cycle(inp.hass, entry, inp.config, off=False, stale=False, cooling=True)
 
 
-async def return_heating(entry: Any, held: ArbiterState, inp: ArbiterInputs, now: datetime | None = None) -> bool:
+async def return_heating(entry: HeatPumpOptimizerConfigEntry, held: ArbiterState, inp: ArbiterInputs, now: datetime | None = None) -> bool:
     """Write the heating counterpart of the cooling mode the live select reads,
     on an install declared to have no cooling circuit; whether a write was sent.
 

@@ -7846,8 +7846,7 @@ const slotHit = (card, key) => {
     c._hass = { ...c._hass, user: { is_admin: admin } };
     c._render();
     if (editing) {
-      const t = c.shadowRoot.querySelector(".layout-edit-toggle");
-      t._listeners.click.forEach((h) => h({ currentTarget: t, stopPropagation() {}, preventDefault() {} }));
+      c.layoutEditor.toggle();
     }
     return collect(c.shadowRoot).join("\n");
   };
@@ -15125,7 +15124,15 @@ check("without an indoor reading the corner now label is absent",
   // that registered nothing. Every element the document's factories make is
   // recorded too: the document-level read covers it, attached or not. Both
   // report through the live graph's registration method and factories.
-  navHook.reg = (on, type, f) => { regs.push({ on, type, f, line: callerLine(4) }); };
+  // A listener bound by one of the card's owners belongs to the line that called the owner.
+  const ownerSpans = ["function listen(", "function onButton(", "function onPress(", "function onField("].map((head) => {
+    const lines = cardSrc.split("\n"), at = lines.findIndex((l) => l.startsWith(head));
+    return [at + 1, lines.findIndex((l, i) => i > at && l === "}") + 1];
+  }).filter(([at]) => at > 0);
+  const inOwner = (n) => ownerSpans.some(([a, b]) => n >= a && n <= b);
+  const siteLine = () => (new Error().stack || "").split("\n").slice(3)
+    .map((l) => Number((/evalmachine[^:]*:(\d+):\d+/.exec(l) || [])[1])).find((n) => n && !inOwner(n)) || -1;
+  navHook.reg = (on, type, f) => { regs.push({ on, type, f, line: siteLine() }); };
   navHook.made = (n) => { made.push(n); };
   // The stub's selector engine (tests/dom_stub.mjs) answers one compound
   // selector with a quoted attribute value. The card also writes a selector
@@ -15430,7 +15437,7 @@ check("without an indoor reading the corner now label is absent",
       c._debugAt = Date.now(); c._render(); } },
     { name: "health+debug_off", page: "health", prep: (c) => { c._debug = null; c._debugAt = Date.now(); c._render(); } },
     { name: "setup+picker", page: "setup", prep: (c) => press(c, ".setup-hit") },
-    { name: "setup+layout", page: "setup", prep: (c) => press(c, ".layout-edit-toggle") },
+    { name: "setup+layout", page: "setup", prep: (c) => c.layoutEditor.toggle() },
     { name: "savings+scenario", page: "savings",
       patch: (s) => {
         s["sensor.heat_pump_optimizer_monthly_savings"] = {
@@ -15523,7 +15530,8 @@ check("without an indoor reading the corner now label is absent",
   // no fixture renders is a handler nothing drives, and is refused by line
   // rather than passing both arms unseen.
   const listenSites = srcLines.map((l, i) => [l, i])
-    .filter(([l]) => /\baddEventListener\s*\(/.test(l)).map(([, i]) => i + 1);
+    .filter(([l, i]) => /\b(?:addEventListener|listen|onButton|onPress|onField)\s*\(/.test(l) && !inOwner(i + 1))
+    .map(([, i]) => i + 1);
   const undriven = listenSites.filter((i) => !driven.has(i));
   check("the census drove a listener from every addEventListener site in the card",
     listenSites.length > 0 && undriven.length === 0,
@@ -18768,6 +18776,38 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     check("(e) plumbing editor: absent on a layout with no answer to give, and for a non-admin; the drawing is the admin's",
       !/data-plumbing=/.test(open(single.setup_topology)._setupPageHtml()) && !/plumbing-bar/.test(viewer)
       && svgOf(viewer) === svgOf(joined.before), single.label);
+    // R12-MOVE-M5-CARD-SPLIT, part 2 (ruling on decision A): the layout editor opens from "Edit layout" alone.
+    // A lit plumbing or tank button wears the same class, and the first of them used to open it too. Every install
+    // of the census is read, with its layout catalog and without; one card is driven per distinct set of buttons.
+    const setupOf = (topo) => { const p = open(topo); p.setupView = "setup"; p._render(); return p; };
+    const lit = (p, sel) => [...p.shadowRoot.querySelectorAll(sel)].filter((b) => b.getAttribute("aria-pressed") === "true");
+    const bars = open(two).setup, sets = new Map();
+    for (const c of pvCells) {
+      for (const topo of [c.setup_topology, { ...c.setup_topology, catalog: [] }]) {
+        const key = [topo.catalog.length > 0, bars.plumbingHtml(topo), bars.tankBarHtml(topo)].join();
+        if (!sets.has(key)) sets.set(key, topo);
+      }
+    }
+    for (const [what, sel, at] of [["plumbing button in the process view", "[data-plumbing]", open], ["tank button on the setup page", "[data-tank]", setupOf]]) {
+      const opened = [], pressed = { catalog: 0, none: 0 };
+      for (const topo of sets.values()) {
+        for (let i = 0; i < lit(at(topo), sel).length; i++) {
+          const p = at(topo), b = lit(p, sel)[i];
+          p._hass.callService = async () => {};
+          await Promise.all(clickOn(b));
+          pressed[topo.catalog.length ? "catalog" : "none"] += 1;
+          if (p.layoutEditor.editing()) opened.push(`${topo.layout} ${topo.catalog.length ? "" : "no catalog "}${sel} ${i}`);
+        }
+      }
+      check(`the layout editor stays closed when a lit ${what} is pressed, on every install, with a layout catalog and without`,
+        pressed.catalog > 1 && pressed.none > 1 && opened.length === 0,
+        `${pvCells.length} installs, ${sets.size} sets, ${JSON.stringify(pressed)} pressed, opened ${opened.length}: ${opened.slice(0, 4).join(", ")}`);
+    }
+    const editor = setupOf(owner.setup_topology);
+    const [own] = [...editor.shadowRoot.querySelectorAll(".layout-edit-toggle")]
+      .filter((b) => !b.dataset.tank && !b.dataset.plumbing);
+    if (own) clickOn(own);
+    check("control: \"Edit layout\" opens the layout editor", !!own && editor.layoutEditor.editing(), String(!!own));
   }
 }
 
@@ -19454,6 +19494,275 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
   }).join(", ");
   check("planState: each kind reads its own sensor",
     kinds === "state of sensor.space, state of sensor.dhw, state of sensor.solar", kinds);
+}
+
+// R12-MOVE-M5-CARD-SPLIT, part 2: a gesture and its listener have one owner each.
+{
+  const rules = {
+    "the keys that press a button": /\.key [!=]== "Enter" (?:\|\||&&) (?:ev\.)?key [!=]== " "|\.key === "Enter" \|\| ev\.key === " "/g,
+    "a gesture the card has answered": /if \(ev\.preventDefault\) ev\.preventDefault\(\);\s+(?:stop\(ev\)|ev\.stopPropagation\(\));/g,
+    "a click that stays inside the panel": /addEventListener\("click", (?:async )?\(ev\) => \{\s+(?:stop\(ev\)|ev\.stopPropagation\(\));\s+return run\(el, ev\);/g,
+  };
+  for (const [what, rule] of Object.entries(rules)) {
+    const sites = cardSrc.match(rule) || [];
+    check(`the card writes the rule for ${what} once`, sites.length === 1, `${sites.length} places`);
+  }
+  const node = () => {
+    const on = {};
+    return { on, addEventListener: (type, f) => { (on[type] = on[type] || []).push(f); } };
+  };
+  const event = (key) => {
+    const log = [];
+    return { key, log, preventDefault: () => log.push("default"), stopPropagation: () => log.push("outer") };
+  };
+  const owner = (name) => { try { return fn(name); } catch (_) { return () => null; } };
+  // Fire `type` on `el`: what the event was kept from, and what the listeners returned.
+  const fire = (el, type, key) => {
+    const ev = event(key);
+    const back = (el.on[type] || []).map((f) => f(ev));
+    return { kept: ev.log.join("+"), back };
+  };
+  const keys = ["Enter", " ", "Escape", "a"].map((key) => String(owner("isPressKey")({ key }))).join(" ");
+  check("isPressKey: Enter and Space press a button, no other key does", keys === "true true false false", keys);
+  const used = event();
+  owner("consume")(used);
+  let bare = "";
+  try { owner("consume")({}); } catch (err) { bare = String(err); }
+  check("consume: the browser's default and the outer handler are both kept off, and an event with neither is fine",
+    used.log.join("+") === "default+outer" && bare === "", `${used.log.join("+")} ${bare}`);
+  const els = [node(), node()], asked = [];
+  const root = { querySelectorAll: (sel) => { asked.push(sel); return sel === ".none" ? [] : els; } };
+  owner("listen")(root, ".a", "focus", () => "heard");
+  check("listen: every match hears the event, untouched", els.every((el) => {
+    const got = fire(el, "focus");
+    return got.kept === "" && got.back.join() === "heard";
+  }) && asked.join() === ".a", asked.join());
+  const pressed = [];
+  owner("onButton")(root, ".b", (el, ev) => { pressed.push(els.indexOf(el), !!ev); return "promise"; });
+  const clicks = els.map((el) => fire(el, "click"));
+  check("onButton: every match runs with its own button, the click stays inside and the run's answer comes back",
+    clicks.every((c) => c.kept === "outer" && c.back.join() === "promise") && pressed.join() === "0,true,1,true",
+    `${JSON.stringify(clicks)} ${pressed.join()}`);
+  owner("onButton")(root, ".none", () => { throw new Error("no match, no run"); });
+  const drawn = node(), via = [];
+  owner("onPress")(drawn, (ev, viaKeyboard) => via.push(viaKeyboard));
+  const press = [fire(drawn, "click"), fire(drawn, "keydown", "Enter"), fire(drawn, "keydown", " "), fire(drawn, "keydown", "Tab")]
+    .map((p) => p.kept);
+  check("onPress: a click, Enter and Space run it and stay inside, and another key passes by",
+    press.join("|") === "outer|default+outer|default+outer|" && via.join() === "false,true,true", `${press.join("|")} ${via.join()}`);
+  const field = node(), edits = [];
+  owner("onField")({ querySelectorAll: () => [field] }, "input", () => edits.push("edit"));
+  const touched = fire(field, "click").kept;
+  check("onField: a click stays inside and is no edit; a change is one",
+    touched === "outer" && edits.length === 0 && fire(field, "change").kept === "" && edits.length === 1, `${touched} ${edits.length}`);
+}
+
+// R12-MOVE-M5-CARD-SPLIT, part 3: a schedule draft and the service call that writes it have one owner each.
+{
+  const owner = (name) => { try { return fn(name); } catch (_) { return () => `${name} is not defined`; } };
+  const once = {
+    "whether a service call can be made": [/typeof [\w.]+\.callService [!=]== "function"/g, 1],
+    "the spellings of a daily selector": [/=== "everyday"/g, 1],
+    "dropping the row a button names": [/\.splice\(index, 1\)/g, 1],
+    "a draft window without a time": [/hourOf\(w\.start, null\) === null \|\| hourOf\(w\.end, null\) === null/g, 1],
+    "the reason in a failed call's line": [/\berr(?:or)?: serviceFailureText\(/g, 0],
+  };
+  for (const [what, [rule, want]] of Object.entries(once)) {
+    const sites = cardSrc.match(rule) || [];
+    check(`the card writes the rule for ${what} in its owner alone`, sites.length === want, `${sites.length} places`);
+  }
+  const words = [undefined, "", "All", " everyday ", "daily", "Weekends", "weekend", "weekdays", "Mo-We"].map((w) => String(owner("dayWord")(w))).join(" ");
+  check("dayWord: every spelling of daily and of weekend reads as one word, any other selector as itself",
+    words === "daily daily daily daily daily weekend weekend weekdays mo-we", words);
+  const quiet = (action, start = "22:00", end = "05:00") => ({ days: "daily", start, end, action });
+  const spec = fn("formatWindows"), rows = [quiet("silent"), quiet("off", "01:00", "02:00")];
+  const split = owner("quietSpecs")({ quietWindows: rows }), none = owner("quietSpecs")({});
+  check("quietSpecs: each row lands in its own action's spec, and a draft without quiet rows has two empty ones",
+    split.silent === spec([rows[0]]) && split.off === spec([rows[1]]) && split.silent !== split.off && none.silent === "" && none.off === "",
+    JSON.stringify([split, none]));
+  const hot = { days: "daily", start: "06:00", end: "08:00" };
+  const problem = (dhw, silent) => String(owner("windowProblemText")({ dhwWindows: dhw, quietWindows: silent }));
+  const problems = [
+    [[hot], undefined], [[hot], [quiet("silent")]],
+    [[{ ...hot, start: "" }], []], [[{ ...hot, end: "" }], []], [[hot], [quiet("silent", "")]], [[hot], [quiet("off", "22:00", "")]],
+    [[hot], [quiet("off", "06:30", "07:00")]]].map(([d, q]) => problem(d, q));
+  const untimed = fn("L")("errors.invalid_window_time", { window: "" }).slice(0, 12);
+  check("windowProblemText: a sound draft has no problem; a hot-water or quiet row without a start or an end has, and so has an overlap",
+    problems[0] === "" && problems[1] === "" && problems.slice(2, 6).every((t) => t.startsWith(untimed))
+    && problems[6] !== "" && !problems[6].startsWith(untimed) && !/not defined/.test(problems.join()), JSON.stringify(problems));
+  const read = owner("windowRows")("06:00-08:30, 17:00-24:00");
+  check("windowRows: a spec reads as editor rows, the day's end as midnight",
+    JSON.stringify(read) === JSON.stringify([{ days: "daily", start: "06:00", end: "08:30" }, { days: "daily", start: "17:00", end: "00:00" }]), JSON.stringify(read));
+  const can = [undefined, null, {}, { callService: "soon" }, { callService() {} }].map((h) => String(owner("canCall")(h))).join(" ");
+  check("canCall: only a connection with a service function takes a call", can === "false false false false true", can);
+  const lines = ["errors.could_not_save", "advisor.apply_failed", "setup.assistant_err"].map((key) => String(owner("failedCall")(null, key, { message: "the fuse blew" })));
+  check("failedCall: the reason stands in the line, whichever name the line gives its place",
+    lines.every((t) => /the fuse blew/.test(t) && !/[{}]/.test(t)) && new Set(lines).size === 3, lines.join(" | "));
+  const panel = fn("WhatIfPanel").prototype, steps = [], kept = { dhwWindows: ["a", "b", "c"], quietWindows: ["q"], woodSlots: ["w"] };
+  const drop = (index, key) => panel.removeRow && panel.removeRow.call(
+    { draft: () => { steps.push("draft"); return kept; }, host: { renderForced: () => steps.push("render") } },
+    { currentTarget: { getAttribute: () => index }, stopPropagation: () => steps.push("inside") }, () => steps.push("edits"), key);
+  drop("1", "dhwWindows");
+  const order = steps.join();
+  drop("x", "quietWindows");
+  check("removeRow: the open fields are read first, then the one named row goes; no row, nothing goes",
+    order === "inside,edits,draft,render" && JSON.stringify(kept) === JSON.stringify({ dhwWindows: ["a", "c"], quietWindows: ["q"], woodSlots: ["w"] }),
+    `${order} ${JSON.stringify(kept)}`);
+}
+
+// R12-MOVE-M5-CARD-SPLIT, part 4: a date, a line, the document and an open edit have one owner each.
+{
+  const owner = (name) => { try { return fn(name); } catch (_) { return () => `${name} is not defined`; } };
+  const once = {
+    "asking the browser a media question": /window\.matchMedia\(/g,
+    "two dates on one day": /\.toDateString\(\) === |\.getDate\(\) === \w+\.getDate\(\)/g,
+    "a readable expiry": /until && !(?:Number\.)?isNaN\(|!!until && /g,
+    "a polyline's segments": /\.slice\(1\)\.map\(\((?:p|b), i\) => /g,
+    "a two-tank plant's coupling": /templates \|\| \{\}\)\.coupling/g,
+    "a sensor found by its name": /startsWith\("sensor\."\) (?:&&|\|\|) !?\w+\.endsWith\(/g,
+    "an open edit": /!ed \|\| !ed\.active|ed && ed\.active|this\.edit && this\.edit\.active/g,
+  };
+  for (const [what, rule] of Object.entries(once)) {
+    const sites = cardSrc.match(rule) || [];
+    check(`the card writes the rule for ${what} once`, sites.length === 1, `${sites.length} places`);
+  }
+  const win = fn("window"), had = win.matchMedia, asked = [];
+  const media = [(q) => { asked.push(q); return { matches: true }; }, () => ({ matches: false }), () => { throw new Error("no"); }, undefined]
+    .map((matchMedia) => { win.matchMedia = matchMedia; return String(owner("mediaMatches")("(pointer: coarse)")); }).join(" ");
+  if (had === undefined) delete win.matchMedia; else win.matchMedia = had;
+  check("mediaMatches: the browser's answer, and false where it throws or cannot be asked",
+    media === "true false false false" && asked.join() === "(pointer: coarse)", `${media} ${asked.join()}`);
+  const at = (...a) => new Date(...a);
+  const days = [[at(2026, 0, 5, 0, 1), at(2026, 0, 5, 23, 59)], [at(2026, 0, 5), at(2026, 0, 6)], [at(2026, 0, 5), at(2026, 1, 5)], [at(2026, 0, 5), at(2025, 0, 5)]]
+    .map(([a, b]) => String(owner("sameDay")(a, b))).join(" ");
+  check("sameDay: the calendar day, not the hour, the month's day alone or the year's", days === "true false false false", days);
+  const soon = at(Date.now() + 36e5), words = fn("fmtExpiry")(soon);
+  const expiry = ["expiryText", "untilSuffix"].map((name) => [undefined, null, "", "soon", soon.toISOString()].map((v) => owner(name)(v)));
+  check("expiryText and untilSuffix: a readable stamp in words, and nothing for any other",
+    JSON.stringify(expiry[0]) === JSON.stringify(["", "", "", "", words]) && expiry[1].slice(0, 4).every((t) => t === "")
+    && expiry[1][4] === fn("L")("slots.until_suffix", { expiry: words }), JSON.stringify(expiry));
+  const found = [null, {}, { shadowRoot: { querySelector: (sel) => `the ${sel}` } }].map((host) => String(owner("inCard")(host, ".x"))).join("|");
+  check("inCard: the card's own element, and null before the card has a document", found === "null|null|the .x", found);
+  // The axis of that owner is read from the source, never from examples: every place (a method, a top-level function) that
+  // names a host's `shadowRoot`, and every place that builds markup. A place in neither list below is refused whatever it does,
+  // and a lookup of one element is refused in a listed place too. A card element's own `this.shadowRoot` is no host's.
+  const placesOf = (src) => {
+    const places = new Map(), elements = new Set(["HTMLElement"]);
+    let cls = "", name = "the file itself";
+    for (const line of src.replace(/\/\*[\s\S]*?\*\//g, "").split("\n")) {
+      if (/^\s*\/\//.test(line)) continue;
+      const top = /^class (\w+)(?: extends (\w+))?/.exec(line);
+      const own = /^(?:async )?(?:function\*? ?|const |let |var )(\w+)/.exec(line);
+      const member = cls && /^  (?:(?:async|static|get|set) )*([\w$#]+)(?:\(| = )/.exec(line);
+      if (top) {
+        cls = name = top[1];
+        if (elements.has(top[2])) elements.add(cls);
+      } else if (own) [cls, name] = ["", own[1]];
+      else if (member) name = `${cls}.${member[1]}`;
+      else if (/^[^\s})\]]/.test(line)) [cls, name] = ["", "the file itself"];
+      const text = elements.has(cls) ? line.replace(/\bthis\.shadowRoot\b/g, "this.ownRoot") : line;
+      places.set(name, `${places.get(name) || ""}${text}\n`);
+    }
+    return places;
+  };
+  const documentAxis = (src) => {
+    const readers = [], writers = [], lookups = [];
+    for (const [name, text] of placesOf(src)) {
+      // One spelling of a property: `a?.b`, `a["b"]` and a chain broken over lines all read `a.b`.
+      const code = text.replace(/\s+/g, " ").replace(/\?\.\s*(?=[[(])/g, "").replace(/\[\s*["'`](\w+)["'`]\s*\]/g, ".$1").replace(/\s*\??\.\s*(?=[A-Za-z_$])/g, ".");
+      if (/\b(?:innerHTML|outerHTML|insertAdjacentHTML|setHTMLUnsafe|createContextualFragment|createElement(?:NS)?)\b/.test(code)) writers.push(name);
+      if (!/shadowRoot/.test(code)) continue;
+      readers.push(name);
+      // The names that hold the root: declared, assigned, unpacked or looped over from it, or from a name that holds it.
+      const held = new Set(["shadowRoot"]);
+      const isHeld = () => `(?<![\\w$])(?:${[...held].join("|").replace(/\$/g, "\\$")})(?![\\w$])`;
+      for (const [, to] of code.matchAll(/\bshadowRoot\s*:\s*(\w+)/g)) held.add(to);
+      for (let size = 0; size !== held.size;) {
+        size = held.size;
+        const from = new RegExp(`${isHeld()}(?!\\.\\w)`);
+        for (const [, to, value] of code.matchAll(/([\w$]+)(?: = | of )((?:(?!, [\w$]+ = )[^;{])*)/g)) if (!/\w\(/.test(value) && from.test(value)) held.add(to);
+      }
+      if (name === "inCard") continue;
+      lookups.push(...(code.match(new RegExp(`${isHeld()}[)\\]\\s]*\\.(?:querySelector|getElementById)\\b`, "g")) || []).map(() => name));
+    }
+    return { readers: readers.sort(), writers: writers.sort(), lookups };
+  };
+  const readers = {
+    "BoostStrip._startTick": "hands the root to the tick",
+    "LaneEditor.attach": "the list of charts",
+    "LaneEditor.openMenu": "the root as the end of the walk to a chart's wrap",
+    "LaneEditor.refreshLanes": "the list of charts",
+    "LaneEditor.restoreFocus": "the list of charts",
+    "LayoutEditor.onDown": "the element under the pointer",
+    "LayoutEditor.refresh": "the element in focus",
+    "SetupPage.blurRow": "the element in focus",
+    "SetupPage.restoreFocus": "the list of rows",
+    "WhatIfPanel.onSlotEdit": "the list of rows",
+    "WhatIfPanel.onWoodEdit": "the list of rows",
+    chartWidthPx: "the list of charts",
+    geomOfChart: "the list of charts",
+    inCard: "the owner of the lookup of one element",
+  };
+  const writers = ["HeatpumpOptimizerCard._onPointerMove", "HeatpumpOptimizerCard._render", "HeatpumpOptimizerCard.getConfigElement",
+    "HeatpumpOptimizerCardEditor._upgrade", "HeatpumpOptimizerProcessCard._render", "HeatpumpOptimizerProcessCard.getConfigElement",
+    "LaneEditor.openMenu", "LaneEditor.refreshLanes", "LayoutEditor.refresh", "ManualPlan.slotResult", "ManualPlan.updateDelta",
+    "SetupPage.attach", "WhatIfPanel.run", "navigateTo"];
+  const apart = (got, want) => [...got.filter((n) => !want.includes(n)).map((n) => `unlisted ${n}`), ...want.filter((n) => !got.includes(n)).map((n) => `gone ${n}`)];
+  const refusals = (src) => {
+    const axis = documentAxis(src);
+    return { readers: apart(axis.readers, Object.keys(readers)), writers: apart(axis.writers, writers), lookups: axis.lookups };
+  };
+  const real = refusals(cardSrc);
+  check("every place that reads a host's document is listed", real.readers.length === 0, real.readers.join(", "));
+  check("every place that builds markup is listed", real.writers.length === 0, real.writers.join(", "));
+  check("one element of the card's own markup is looked up through inCard alone", real.lookups.length === 0, real.lookups.join(", "));
+  // The null control: each spelling planted in the shipped card, as a new method and inside a listed one.
+  const plant = (body, listed) => refusals(listed ? cardSrc.replace(/^  refreshLanes\(\) \{\n/m, (m) => `${m}    ${body}\n`)
+    : cardSrc.replace(/^class ManualPlan \{\n/m, (m) => `${m}  planted(host, wrap) {\n    ${body}\n  }\n`));
+  const lookupsOf = [
+    'const r = this.host.shadowRoot; return r && r.querySelector(".x");',
+    'const r = this.host.shadowRoot;\n    if (!r) return null;\n    return r.querySelector(".x");',
+    'return this.host.shadowRoot.querySelector(".x");', 'return this.host.shadowRoot?.querySelector(".x");',
+    'return this.host?.shadowRoot?.querySelector?.(".x");', 'return this.host["shadowRoot"]["querySelector"](".x");',
+    'return this.host.shadowRoot\n      .querySelector(".x");', 'const { shadowRoot } = this.host; return shadowRoot.querySelector(".x");',
+    'const r =\n      this.host.shadowRoot;\n    return r.querySelector(".x");', 'const { shadowRoot: r } = this.host; return r.querySelector(".x");', 'let r; r = this.host.shadowRoot; return r.querySelector(".x");',
+    'const { host } = this, r = host.shadowRoot; return r.querySelector(".x");', 'const r = this.host.shadowRoot, s = r; return s.querySelector(".x");',
+    'const r = wrap || this.host.shadowRoot; return r.querySelector(".x");', 'for (const r of [wrap, this.host.shadowRoot]) { r.querySelector(".x"); }',
+    'const all = wrap ? [wrap] : [this.host.shadowRoot];\n    for (const r of all) { r.querySelector(".x"); }',
+    'return (wrap || this.host.shadowRoot).querySelector(".x");', 'return this.host.shadowRoot.getElementById("x");', 'return this.shadowRoot.querySelector(".x");',
+  ];
+  const missed = lookupsOf.filter((body) => plant(body).readers.join() !== "unlisted ManualPlan.planted" || plant(body).lookups.join() !== "ManualPlan.planted"
+    || plant(body, true).lookups.join() !== "LaneEditor.refreshLanes");
+  check(`a planted lookup is refused in all ${lookupsOf.length} spellings, in a new place and in a listed one`, missed.length === 0, missed.join(" | "));
+  const building = ['wrap.innerHTML = "";', 'wrap["innerHTML"] = "";', 'wrap.outerHTML = "";', 'wrap.insertAdjacentHTML("beforeend", "");', 'document.createElement("i");', 'document.createElementNS("s", "g");'];
+  const unseen = building.filter((body) => plant(body).writers.join() !== "unlisted ManualPlan.planted");
+  check(`a new place that builds markup is refused in all ${building.length} spellings`, unseen.length === 0, unseen.join(" | "));
+  const handed = plant("return somewhere(this.host.shadowRoot);").readers.join();
+  check("a new place that only hands the document on is refused until it is listed", handed === "unlisted ManualPlan.planted", handed);
+  const free = ['return inCard(this.host, ".x");', 'return wrap.querySelector(".x");', "// host.shadowRoot.querySelector() and innerHTML, in words", '/* this.host.shadowRoot.querySelector(".x") */']
+    .filter((body) => [false, true].some((listed) => JSON.stringify(plant(body, listed)) !== JSON.stringify(real)));
+  check("the owner's call, an element at hand and a comment are not refused", free.length === 0, free.join(" | "));
+  const inside = plant('const first = chartSvgs(this.host.shadowRoot)[0]; first.querySelector(".lanes");', true).lookups.join();
+  check("an element found in the document is not the document: what is looked up inside it is free", inside === "", inside);
+  const pts = [{ x: 1, y: 2 }, { x: 3, y: 4 }, { x: 5, y: 6 }], pp = fn("pathPoint");
+  check("straightLine and steppedLine: every point is drawn, and a step holds the value before it",
+    owner("straightLine")(pts) === `M ${pts.map(pp).join(" L ")}`
+    && fn("steppedLine")(pts) === `M ${[pts[0], { x: 3, y: 2 }, pts[1], { x: 5, y: 4 }, pts[2]].map(pp).join(" L ")}`,
+    `${owner("straightLine")(pts)} | ${fn("steppedLine")(pts)}`);
+  const segs = JSON.stringify([[1, 2, 3], [1], []].map((l) => owner("layoutSegments")(l)));
+  check("layoutSegments: each neighbouring pair, and none for one point or no point", segs === "[[[1,2],[2,3]],[],[]]", segs);
+  const coupling = { tanks: "joined" };
+  check("tankCoupling: the plant's published answers, undefined with one tank",
+    owner("tankCoupling")({ templates: { coupling } }) === coupling && owner("tankCoupling")({ templates: {} }) === undefined && owner("tankCoupling")({}) === undefined);
+  const editor = fn("LayoutEditor").prototype;
+  const edits = [null, { active: false, match: 1, dirty: 1, baseline: 1 }, { active: true, match: 1, dirty: 1, baseline: 1 }].map((edit) => {
+    const on = Object.assign(Object.create(editor), { edit });
+    return [on.openEdit ? on.openEdit() === (edit && edit.active ? edit : null) : "no owner", on.editing(), on.saveable(), on.undoable()].join();
+  }).join(" ");
+  check("openEdit: the edit in progress, null while the editor is closed, and nothing to save or undo then",
+    edits === "true,false,false,false true,false,false,false true,true,true,true", edits);
+  const named = ["sensor.a_score", "switch.a_score", "sensor.a_scores"].map((id) => String(owner("isSensorNamed")(id, "_score"))).join(" ");
+  check("isSensorNamed: a sensor whose id ends in the suffix, no other domain and no other ending", named === "true false false", named);
 }
 
 console.log(fails ? `\n${fails} CARD CHECK(S) FAILED` : "\nALL CARD CHECKS PASSED");

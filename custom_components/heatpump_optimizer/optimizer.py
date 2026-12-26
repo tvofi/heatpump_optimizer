@@ -4972,7 +4972,7 @@ class HeatPumpOptimizer:
 
         The optimizer keeps no memory of its own solves, so this is an input:
         ``_prev_shipped_plan`` is set by the caller that knows the previous
-        plan -- in production ``coordinator._warm_seeded``, which rebuilds this
+        plan -- in production ``solve_pipeline.SolvePipeline._optimizer``, which rebuilds this
         optimizer every solve and so is the only seat that can carry the plan
         across an MPC cycle. L-BFGS-B is then restarted from that point, a lead
         no structural seed reproduces. It is the previous plan on its own

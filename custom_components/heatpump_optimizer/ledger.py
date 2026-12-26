@@ -514,7 +514,7 @@ def _leaf(raw: Any) -> float:
     return value
 
 
-def _amount(entry: Any) -> dict[str, float] | None:
+def _amount(entry: Mapping[str, Any]) -> dict[str, float] | None:
     """One billed line (its kWh with its SEK), or None when either is unreadable."""
     try:
         return {"kwh": _leaf(entry["kwh"]), "sek": _leaf(entry["sek"])}
@@ -522,7 +522,7 @@ def _amount(entry: Any) -> dict[str, float] | None:
         return None
 
 
-def _mean(entry: Any) -> dict[str, Any] | None:
+def _mean(entry: Mapping[str, Any]) -> dict[str, Any] | None:
     """One meta mean (its sum with its count), or None when either is unreadable."""
     try:
         mean = {"sum": _leaf(entry["sum"]), "count": int(_leaf(entry["count"]))}

@@ -214,6 +214,7 @@ class FakeHass:
         self.config_entries = FakeConfigEntries()
         self.http = FakeHttp()
         self.bus = FakeBus()
+        self.shutdown_jobs: list = []
         self._tasks = []
         # Kept apart from the plain executor: #525 is precisely about which
         # of the two an import goes through, so a fake that merged them
@@ -226,6 +227,12 @@ class FakeHass:
         # un-awaited emits a warning that looks like a test failure.
         coro.close()
         return None
+
+    def async_add_shutdown_job(self, hassjob, *args):
+        """Upstream: kept until the returned callback removes it; awaited before the stop event."""
+        entry = (hassjob, args)
+        self.shutdown_jobs.append(entry)
+        return lambda: self.shutdown_jobs.remove(entry)
 
     async def async_add_executor_job(self, func, *args):
         return func(*args)
@@ -755,6 +762,24 @@ def ha_stop(hass) -> None:
     """
     for entry in hass.config_entries.entries:
         entry.async_shutdown()
+
+
+async def ha_stop_event(hass, *, jobs: bool = True) -> None:
+    """``HomeAssistant.async_stop``'s first two stages (2026.12.3), then :func:`ha_stop`.
+
+    Stage 1 awaits the shutdown jobs together, an exception in one kept from the
+    others; stage 2 fires ``EVENT_HOMEASSISTANT_STOP``, where MQTT, ZHA and Z-Wave JS
+    disconnect. ``jobs=False`` fires the event alone.
+    """
+    import asyncio
+
+    from homeassistant.const import EVENT_HOMEASSISTANT_STOP
+
+    if jobs:
+        await asyncio.gather(*(job.target(*args) for job, args in list(hass.shutdown_jobs)), return_exceptions=True)
+    for listener in hass.bus.listeners_for(EVENT_HOMEASSISTANT_STOP):
+        await listener(None)
+    ha_stop(hass)
 
 
 class LowerSplit(NamedTuple):

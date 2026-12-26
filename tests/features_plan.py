@@ -50,7 +50,8 @@ from heatpump_optimizer import pump_arbiter as _sa_pa
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as Coord
 from heatpump_optimizer import running_signal as _ds_rs
 from heatpump_optimizer.entry_config import EntryConfig as _DsConfig
-from heatpump_optimizer.freq_control import FREQ_MIN_SAMPLES
+from heatpump_optimizer import dhw_start as _bl_start
+from heatpump_optimizer.freq_control import FREQ_MIN_SAMPLES, FrequencyMap
 from heatpump_optimizer.optimizer import HeatPumpOptimizer as _DspOpt, OptimizationConfig as _DspCfg
 from heatpump_optimizer.thermal_model import ThermalModel as _DspTM, ThermalParameters as _DspTP, ThermalState as _UnState
 
@@ -8575,7 +8576,7 @@ _rmt_pw_today = np.full(48, 6.0)
 _rmt_base = np.full(48, 1.0)
 _rmt_thr = _rmt_tr.threshold_kw(_rmt_ct)
 _rmt_tp = _rmt_tr.today_peak(_rmt_ct, _rmt_start)
-_rmt_fields = _rmt_cm._tariff_fields(_rmt_ct, _rmt_thr, _rmt_tp)
+_rmt_fields = _rmt_cm.solve_record.tariff_fields(_rmt_ct, _rmt_thr, _rmt_tp)
 _rmt_opt = _DspOpt(_DspTP(), _DspCfg(**_rmt_fields, baseline_load_kw=_rmt_base.tolist()))
 _rmt_bill = _rmt_opt._peak_billing(48, 0.25, _rmt_start)
 _rmt_cost_today = _rmt_tf.peak_cost(_rmt_pw_today, _rmt_base, _rmt_bill)
@@ -9151,8 +9152,8 @@ try:
     _r12sc_fa1 = _r12sc_c_p._forecast_arrays(_r12sc_t0)
     _r12sc_run1 = _r12sc_aio.run(_r12sc_c_p.async_run_optimization())
     _r12sc_c_p._optimization_result = _r12sc_oip(
-        _r12sc_c_p._solve_record(_r12sc_cm.plan_step_start(_r12sc_t0), _r12sc_cm.ForecastArrays(
-            np.ones(8), np.zeros(8), np.zeros(8), np.zeros(8), np.zeros(8), np.ones(8, dtype=bool), np.zeros(8))).optimizer(),
+        _r12sc_c_p._pipeline.reads.optimizer(_r12sc_c_p._solve_record(_r12sc_cm.plan_step_start(_r12sc_t0), _r12sc_cm.ForecastArrays(
+            np.ones(8), np.zeros(8), np.zeros(8), np.zeros(8), np.zeros(8), np.ones(8, dtype=bool), np.zeros(8)))),
         _r12sc_c_p._solve_record(_r12sc_cm.plan_step_start(_r12sc_t0), _r12sc_cm.ForecastArrays(
             np.ones(8), np.zeros(8), np.zeros(8), np.zeros(8), np.zeros(8), np.ones(8, dtype=bool), np.zeros(8))).inputs,
     )
@@ -9192,7 +9193,7 @@ def _r12sc_wi_coord(now, pool, extra={}):
     hass, coord = _r12sc_coord(now, {"indoor_humidity_entity": "sensor.rh", "mold_guard_enabled": True, **extra}, pool)
     hass.states.set("sensor.rh", FakeState("50", last_updated=_sa_dt.utcnow()))
     rec = coord._solve_record(_r12sc_cm.plan_step_start(now), coord._forecast_arrays(now))
-    coord._optimization_result = _r12sc_oip(rec.optimizer(), rec.inputs)
+    coord._optimization_result = _r12sc_oip(coord._pipeline.reads.optimizer(rec), rec.inputs)
     return hass, coord
 
 #: What moves between the two asks of a sequential arm, beside the humidity.
@@ -9687,7 +9688,7 @@ class _MtOwner:
 def _mt_targets(state):
     """Per degree tile, the comfort target its solve reads now and at the return; then whether the cap tile's record is the solve's own."""
     bands, _ = _mt_solve_bands(_MtCfg(), _MtNs(dhw_min_temp=45.0, dhw_idle_min_temp=42.0), state)
-    record, asked = _mt_coord.SolveRecord(
+    record, asked = _mt_coord.solve_record.SolveRecord(
         _mt_replace(_MtCfg(), **bands), _MtNs(max_electrical_power=5.0), None, None), []
     for turn in range(2):
         owner = _MtOwner(asked)
@@ -9760,8 +9761,8 @@ _mt_coord.dt_util.freeze(_MT_T0)
 try:
     _wm_got = {name: _mt_aio.run(_wm_floors(state)) for name, state in _WM_STATES.items()}
     _wm_off = _mt_aio.run(_wm_floors(_WM_STATES["away"], {"mold_guard_enabled": False}))
-    _wm_record = _wm_house(None)[1]
-    _wm_bill = {t: _mt_coord.optimize_in_process(_mt_coord.HeatPumpOptimizer(_wm_record.optimizer().model, _mt_replace(
+    _wm_c, _wm_record = _wm_house(None)
+    _wm_bill = {t: _mt_coord.optimize_in_process(_mt_coord.HeatPumpOptimizer(_wm_c._pipeline.reads.optimizer(_wm_record).model, _mt_replace(
         _wm_record.config, target_temp=t, comfort_temp_day=t, comfort_temp_night=t)), _wm_record.inputs).baseline_cost
         for t in (15.0, 16.0, 17.0, 20.0, 21.0, 22.0)}
 finally:
@@ -10302,6 +10303,50 @@ R.check("#4724 null control: with the home in UTC the same instant reads the nig
         _aw_utc == 19.5, f"{_aw_utc}")
 
 
+
+R.section("R12-SEAM-actuation-feedback: the booked level is the level delivered")
+# D16-k2-8 and D3-k3-4: the frequency between two evidenced mids, and the frequency map's first folds.
+_bl_map = FrequencyMap()
+for _ in range(FREQ_MIN_SAMPLES):
+    _bl_map.observe(45.0, 2.0, 20.0, 120.0)
+    _bl_map.observe(95.0, 6.0, 20.0, 120.0)
+_bl_hz = [_bl_map.recommend(kw, 20.0, 120.0) for kw in (4.0, 3.0, 6.0, 2.0, 1.0, 6.1)]
+R.check(
+    "between two evidenced mids the frequency is their linear crossing (#4405); null control: at a mid, and below "
+    "the lowest, that mid, and above the highest the entity's maximum",
+    _bl_hz == [70.0, 57.5, 95.0, 45.0, 45.0, 120.0],
+    f"{_bl_hz}",
+)
+_bl_fold, _bl_seen = FrequencyMap(), []
+for _kw in (1.0, 2.0, 3.0, 4.0, 5.0, 6.0):
+    _bl_fold.observe(50.0, _kw, 0.0, 100.0)
+    _bl_seen.append(next(iter(_bl_fold.buckets.values()))[0])
+R.check(
+    "a frequency bucket's first five folds are a plain mean and the sixth is its first weighted one (#4728)",
+    FREQ_MIN_SAMPLES == 5 and all(abs(a - b) < 1e-12 for a, b in zip(_bl_seen, (0.02, 0.03, 0.04, 0.05, 0.06)))
+    and 0.06 < _bl_seen[5] < 0.07 - 1e-4,
+    f"{_bl_seen}",
+)
+
+
+_bl_run = [0.0, 2.0, 2.0, 0.0, 2.0]
+R.check(
+    "a dropped run is zero from the step served to its end, and a later run stays",
+    _bl_start.without_run(_bl_run, 1) == [0.0, 0.0, 0.0, 0.0, 2.0] and _bl_start.without_run(_bl_run, 2) == [0.0, 2.0, 0.0, 0.0, 2.0]
+    and _bl_start.without_run(_bl_run, 4) == [0.0, 2.0, 2.0, 0.0, 0.0] and _bl_start.without_run([0.5, 0.5], 0) == [0.0, 0.0],
+)
+_bl_last = [_bl_start.charge_lasts(*a) for a in (
+    (46.0, False, 45.0, 43.0, 48.0), (None, True, 45.0, 43.0, 48.0), (46.0, None, 45.5, 43.0, 48.0), (46.0, None, 45.0, 43.0, 48.0),
+    (46.0, None, None, 43.0, 48.0), (None, None, 42.0, None, 48.0))]
+R.check(
+    "a charge ends on the pump's no, on a fall of 1 K and on an unread tank, starts on its yes, and is not read off a tank with no start temperature",
+    _bl_last == [None, 45.0, 46.0, None, None, None],
+    f"{_bl_last}",
+)
+_bl_mid = FrequencyMap()
+for _ in range(FREQ_MIN_SAMPLES):
+    _bl_mid.observe(10.0, 1.0, 0.0, 33.3)
+R.check("the frequency at an evidenced mid is on one decimal", _bl_mid.recommend(0.5, 0.0, 33.3) in (8.3, 11.7), f"{_bl_mid.recommend(0.5, 0.0, 33.3)}")
 
 R.section("R12-SEAM-plant-shape-F: the solved plan, its repair and the published store stop at the pump's outlet")
 from dataclasses import replace  # noqa: E402

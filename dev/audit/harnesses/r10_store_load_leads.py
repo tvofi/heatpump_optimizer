@@ -67,6 +67,7 @@ sys.path.insert(0, str(ROOT / "custom_components"))
 
 from harness import FakeEntry, FakeHass  # noqa: E402
 from heatpump_optimizer import coordinator as coord_mod  # noqa: E402
+import solve_state  # noqa: E402,F401  (setters for the pipeline's read-only names)
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator  # noqa: E402
 from homeassistant.util import dt as dt_util  # noqa: E402
 

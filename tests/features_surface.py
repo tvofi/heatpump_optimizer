@@ -21,6 +21,7 @@ from harness import FakeEntry, FakeHass, FakeState, Results
 from harness import ha_setup_entry as _fl_setup_entry, ha_unload_entry as _fl_unload_entry
 
 import heatpump_optimizer as _fl_integ
+import solve_state  # noqa: E402,F401  (setters for the pipeline's read-only names)
 from heatpump_optimizer import device_prefill as _fl_dp
 from heatpump_optimizer import modbus_prefill as _fl_mp
 from datetime import datetime, timedelta, timezone
@@ -12665,7 +12666,7 @@ async def _sf_log_counts():
 async def _sf_stand_down():
     """The watchdog's notice after a commanded 45 Hz the entity never follows."""
     coord = _sf_failing()[1]
-    coord._commanded_power = lambda: 2.0
+    coord._commanded_split = lambda: (2.0, 0.0)
     coord._freq_last_write = None  # the boot stamp blocks the first five minutes
     coord._freq_map.recommend = lambda *_a: 45.0
     await coord._command_frequency()
