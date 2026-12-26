@@ -7,7 +7,7 @@ tree=ef41407c3646d02cd026df7adb76e9541aa77f6a
 
 arch_score rc=0 (1897 s, logs/000.log)
 features_surface rc=0 (121 s, logs/001.log)
-features_plan: NOT RUN to its end yet: running for 12 min, last line: ok   a descended arm on a coil ships its own last self-priced round within both P1 caps (clamped, priced stops)
+features_plan: NOT RUN to its end yet: running for 15 min, last line: -- One solve repeats neither a descent nor a COP column (D9-s1-01, D9-s1-02)
 stress: NOT RUN
 
 NOTE the plan names no closures, no coverage, no mutation: ask another record or GitHub for these
