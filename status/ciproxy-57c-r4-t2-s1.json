@@ -1,7 +1,10 @@
 {
   "job_id": "ciproxy-57c-r4-t2-s1",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-8",
-  "updated_at": "2026-12-26T19:17:42Z",
-  "note": "claimed"
+  "pushed_refs": [
+    "refs/heads/ciproxy/disinfection-57c-form5-r4-t2-s1"
+  ],
+  "updated_at": "2026-12-26T19:51:35Z",
+  "note": "PASS: T2 seed=1 rc=0, 2 rows, no ERR/Traceback"
 }
