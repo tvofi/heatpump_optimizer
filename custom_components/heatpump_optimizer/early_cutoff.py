@@ -69,7 +69,7 @@ import logging
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime, timedelta
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from weakref import WeakKeyDictionary
 
 from homeassistant.core import callback
@@ -85,6 +85,9 @@ from .plan_step import plan_step_index
 from .pump_arbiter import ArbiterInputs, cooling_mode, step_duty, supply_switch, switch_supply
 from .runs import MIN_PAUSE, MIN_RUN, switch_age
 from .supply_hold import tank_reason
+
+if TYPE_CHECKING:
+    from .coordinator import HeatPumpOptimizerConfigEntry
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -160,7 +163,7 @@ async def arm(
     on_unload: Callable[[Callable[[], None]], Any],
     now: datetime | None = None,
     *,
-    entry: Any,
+    entry: HeatPumpOptimizerConfigEntry,
     spawn: Callable[..., Any],
     interval_min: float | None = None,
     frost_off: Callable[[], bool] = lambda: False,

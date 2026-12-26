@@ -184,7 +184,7 @@ def cycle_row(
         "solve_wall_ms": solve_wall_ms,
         "payload_solve_time_ms": data.get("solve_time_ms"),
         "solve_failures": coordinator.solve_failures,
-        "prices_rows": len(coordinator.prices or ()),
+        "prices_rows": coordinator.price_rows,
         "weather_stale_h": data.get("weather_forecast_stale_hours"),
         "indoor_temp": data.get("indoor_temperature"),
         "outdoor_temp": data.get("outdoor_temperature"),
@@ -977,7 +977,7 @@ class DebugCollector:
         }
 
     async def async_bundle(
-        self, coordinator: Any, diagnostics: Any = None, entry: Any = None,
+        self, coordinator: Any, diagnostics: Any = None, entry: HeatPumpOptimizerConfigEntry | None = None,
         limit: int | None = None,
     ) -> dict[str, Any]:
         """The ``hpo-debug/3`` bundle; with ``entry``, its replay half filled and the

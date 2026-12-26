@@ -217,7 +217,7 @@ def _away_of(entity_id: str, state: Any) -> bool:
 
 
 def watch_away_inputs(
-    hass: Any, entry: Any, config: EntryConfig, refresh: Callable[[], Coroutine[Any, Any, None]]
+    hass: Any, entry: HeatPumpOptimizerConfigEntry, config: EntryConfig, refresh: Callable[[], Coroutine[Any, Any, None]]
 ) -> None:
     """Replan as soon as the presence entity or the holiday calendar changes what it means.
 
