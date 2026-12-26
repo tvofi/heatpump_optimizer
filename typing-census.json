@@ -1,0 +1,16 @@
+{
+ "errors": 0,
+ "by_code": {},
+ "by_module": {},
+ "type_ignores": 0,
+ "environment": {
+  "python": "3.14.7",
+  "mypy": "2.4.1",
+  "homeassistant-stubs": "2026.9.3",
+  "aiohttp": "3.14.5",
+  "numpy": "2.5.5",
+  "scipy-stubs": "1.18.1.1",
+  "threadpoolctl": "3.8.0",
+  "voluptuous": "0.16.0"
+ }
+}
