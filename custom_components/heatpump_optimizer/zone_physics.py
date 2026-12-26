@@ -346,7 +346,7 @@ def step_implicit_nzone(
         model.params, state, run.air[0, :, 1], run.slab[0, :, 1],
         outdoor_temperature=float(weather.outdoor_temps[0]), buffer_tank_temperature=float(run.buffer[0, 1]),
         wood_tank_temperature=None if run.wood is None else float(run.wood[0, 1]),
-        solar_radiation=0.0 if weather.solar_radiation is None else float(weather.solar_radiation[0]))
+        solar_radiation=float(weather.solar_radiation[0]))
 
 
 def house_tracks(p: ThermalParameters, start: ThermalState, run: NZoneRun, sourced: bool) -> dict[str, Any]:
@@ -375,8 +375,8 @@ def first_row(tracks: Mapping[str, Any]) -> tuple[Any, ...]:
 
 def step_legacy_two_zone(
     model: ThermalModel, state: ThermalState, heat_kw: tuple[float, float, float],
-    air: tuple[float, float, float | None, tuple[float, float] | None], dt_hours: float, zone_loss_kw_k: tuple[float, float], valve_target: float | None = None,
-    source: SourceStep | None = None, limits: StepLimits | None = None, metered: bool = False,
+    air: tuple[float, float, float | None, tuple[float, float] | None], dt_hours: float, zone_loss_kw_k: tuple[float, float], valve_target: float | None,
+    source: SourceStep | None, limits: StepLimits | None, metered: bool,
 ) -> ThermalState:
     """One explicit step of the two floors and their tanks, for a house that stores no zone groups.
 

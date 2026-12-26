@@ -348,7 +348,7 @@ def single_valve_rates(
     p: ThermalParameters, T_buf: Any, T_slab: Any, thermal_power: Any,
     outdoor_temp: float, u_eff: float, valve_target: float | None,
     dt_hours: float, source: SourceStep | None = None, *, emitter_factor: float = 1.0,
-    room_heat_kw: tuple[float, float] | None = None, pump_kw: Any = None, limits: StepLimits | None = None,
+    room_heat_kw: tuple[float, float] | None = None, pump_kw: Any, limits: StepLimits | None = None,
 ) -> tuple[Any, Any, Any, Any]:
     """The single-zone tank behind a valve: (slab delivery kW, dT_buf K/h,
     refused kW, second-source kW), floats or batch arrays through one
@@ -359,8 +359,8 @@ def single_valve_rates(
     charges the tank, the valve feeds the slab at the curve (or the tank
     when colder), the draw is bounded by the energy the tank holds above
     the slab, and the ``buffer_max_temp`` clamp books what it refuses.
-    ``pump_kw`` is the pump's part of ``thermal_power`` (all of it when not
-    given), which its own limit stops too (:func:`tank_charge_rate`).
+    ``pump_kw`` is the pump's part of ``thermal_power``, which its own limit stops
+    too (:func:`tank_charge_rate`).
     """
     ua = valve_ua(p)
     c_buf = buffer_capacity(p)
@@ -384,7 +384,7 @@ def single_valve_rates(
         )
     dT_buf = (thermal_power - q_slab - q_buf_loss) / c_buf
     dT_buf, refused = tank_charge_rate(
-        p, dT_buf, thermal_power if pump_kw is None else pump_kw, T_buf, c_buf, dt_hours, flow_set, limits=limits)
+        p, dT_buf, pump_kw, T_buf, c_buf, dt_hours, flow_set, limits=limits)
     # Off, the slab gets the store's draw exactly as before the source existed.
     q_emitted = q_slab + source_kw if lifted else q_slab
     return q_emitted, dT_buf, refused, source_kw
@@ -712,7 +712,7 @@ def source_lifts(p: ThermalParameters, throttled: bool, two_tank: bool) -> bool:
     valve, and on several zones with neither a wood tank nor a circuit around it.
     The mode refuses those layouts, and the kernel reads no source there."""
     return throttled and not (
-        zone_bypasses_valve(p) or (two_tank and (p.two_zone_enabled or p.nzone_active)))
+        zone_bypasses_valve(p) or two_tank)
 
 
 def zone_bypasses_valve(p: ThermalParameters) -> bool:
@@ -1042,14 +1042,14 @@ def _wood_share_vec(
 def valve_two_zone_delivery(
     p: ThermalParameters, state: ThermalState, thermal_power: float, ext: float,
     q_buf_loss: float, flow_set: float, dt_hours: float, two_tank: bool, *, emitter_factor: float = 1.0,
-    c_buf: float | None = None,
+    c_buf: float,
 ) -> tuple[float, float, float, float, float]:
     """What the two-zone emitters get from the store behind a valve:
     ``(q_rad, q_floor, wood_draw, q_wood_loss, C_w)``, the last three for the
     two-tank ledger (zero when that topology is off).
 
     ``flow_set`` is the curve the valve holds (``two_zone_flow_set``) and
-    ``c_buf`` the tank's capacity, read here where the caller has not. The caller
+    ``c_buf`` the tank's capacity. The caller
     owns the tank state; nothing here writes back.
 
     The valve mixes return water into the flow, so the emitters see the curve,
@@ -1070,8 +1070,6 @@ def valve_two_zone_delivery(
     T_slab = state.slab_temperature
     T_buf = state.buffer_tank_temperature
     wood_temp = state.wood_tank_temperature
-    if c_buf is None:
-        c_buf = buffer_capacity(p)
     ua_rad, ua_floor = two_zone_uas(p)
     supply_temp = (
         max(wood_temp, T_buf)
@@ -1090,40 +1088,16 @@ def valve_two_zone_delivery(
 
     floor_temp = min(T_upper, T_slab)
     drawn = q_rad_from_buf + q_floor_from_buf
-    wood_draw = q_wood_loss = C_w = 0.0
+    C_w, T_w = 0.0, None
     if two_tank:
         T_w = T_buf if wood_temp is None else wood_temp
         C_w = p.wood_tank_thermal_mass
-        q_wood_loss = p.wood_tank_heat_loss_coefficient * (T_w - p.tank_room_temp)
-        w = wood_share(T_w, T_buf, flow_set, floor_temp)
-        avail_wood = ext - q_wood_loss + C_w * max(
-            0.0, T_w - floor_temp
-        ) / max(dt_hours, 1e-6)
-        avail_hp = thermal_power - q_buf_loss + c_buf * max(
-            0.0, T_buf - floor_temp
-        ) / max(dt_hours, 1e-6)
-        wood_draw = min(w * drawn, max(avail_wood, 0.0))
-        hp_draw = min(drawn - wood_draw, max(avail_hp, 0.0))
-        delivered = wood_draw + hp_draw
-        if drawn > delivered > 0.0:
-            scale = delivered / drawn
-            q_rad_from_buf *= scale
-            q_floor_from_buf *= scale
-        elif delivered <= 0.0:
-            q_rad_from_buf = 0.0
-            q_floor_from_buf = 0.0
-    else:
-        available = thermal_power - q_buf_loss + c_buf * max(
-            0.0, T_buf - floor_temp
-        ) / max(dt_hours, 1e-6)
-        if drawn > available > 0.0:
-            scale = available / drawn
-            q_rad_from_buf *= scale
-            q_floor_from_buf *= scale
-        elif available <= 0.0:
-            q_rad_from_buf = 0.0
-            q_floor_from_buf = 0.0
-    return q_rad_from_buf, q_floor_from_buf, wood_draw, q_wood_loss, C_w
+    scale, zero, wood_draw, q_wood_loss = _stores_backing(
+        p, (T_buf, T_w, floor_temp), flow_set, drawn, thermal_power, q_buf_loss, ext, dt_hours, (c_buf, C_w))
+    return (
+        float(q_rad_from_buf * scale * zero), float(q_floor_from_buf * scale * zero),
+        float(wood_draw) if two_tank else 0.0, float(q_wood_loss) if two_tank else 0.0, C_w,
+    )
 
 
 def valve_two_zone_batch(

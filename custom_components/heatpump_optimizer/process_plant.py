@@ -219,7 +219,7 @@ def _room_host(b: _Builder, zone: str) -> str:
     zones = _drawn_zones(b)
     if zone_place(zone) in zones:
         return zone_place(zone)
-    return zones[1] if zone == "lower" and len(zones) > 1 else (zones or ["upper_zone"])[0]
+    return zones[1] if zone == "lower" and len(zones) > 1 else zones[0]
 
 
 def _add_hosted(b: _Builder, config: Mapping[str, Any], places: set[str]) -> None:
