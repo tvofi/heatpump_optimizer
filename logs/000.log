@@ -101,3 +101,5 @@ OK      32.0s gh-call-log-shim
 OK       1.2s cloud-setup-profile
 OK      38.2s state-doc-writer
 OK       7.4s outside-contract
+OK     152.4s tick-loop
+OK       2.6s heartbeat-andon
