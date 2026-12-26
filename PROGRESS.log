@@ -6,3 +6,4 @@
 1798283922 CKPT batch-h-pre: typing rc= snapshot 8301d83b70e5
 1798283935 CKPT batch-h-pre: mutation rc= snapshot c27fa65fc438
 1798283943 CKPT batch-h-pre: ratchet rc= snapshot 770d3c8aec14
+1798283950 CKPT batch-h-pre: ratchet-selftest rc=0 snapshot e9ac13728ed1
