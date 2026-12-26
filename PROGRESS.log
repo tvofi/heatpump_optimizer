@@ -226,3 +226,4 @@
 1798281463 HB alive
 1798281464 HB waits for done-lift
 1798281472 CKPT both stays lifted; weak rows measured first snapshot 177ffe5ee2a7
+1798281478 HB waits for done-e
