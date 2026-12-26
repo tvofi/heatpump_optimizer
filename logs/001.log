@@ -1,0 +1,11 @@
+  ok   pragmas 10 <= 10
+       custom_components/heatpump_optimizer/config_flow.py: 1
+       custom_components/heatpump_optimizer/coordinator.py: 1
+       custom_components/heatpump_optimizer/dhw_planner.py: 2
+       custom_components/heatpump_optimizer/inputs.py: 1
+       custom_components/heatpump_optimizer/optimizer.py: 5
+  ok   package coverage 99.69 % >= 96.0 % (38367/38487 statements, at or above the ceiling)
+  ok   config_flow.py coverage 100.00 % >= 100.0 %
+  ok   every module >= 95.0 %  (0 below)
+
+COVERAGE RATCHET PASSED

@@ -1,0 +1,400 @@
+         space_reasons: 72/96 values differ, first at index 20: idle -> idle_dearer
+  DIFF winter_two_zone_no_dhw
+         baseline_cost: 137.143085 -> 139.048153
+         buffer_temp_trajectory: length 0 -> 97
+         compressor_starts: 3 -> 4
+         deferred_energy_cost: 11.434837 -> 17.076639
+         displace_schedule: 76/96 values differ, first at index 20: 17.4 -> 16.6
+         heat_pump_on_schedule: 5/96 values differ, first at index 87: True -> False
+         ... and 13 more fields
+  DIFF summer_dhw_only
+         baseline_cost: 0.647761 -> 2.34692
+         compressor_starts: 8 -> 7
+         deferred_energy_cost: 0.0 -> 1.185675
+         dhw_heating_cost: 0.66832 -> 0.833564
+         dhw_power_schedule: 9/96 values differ, first at index 22: 2.573683 -> 3.243227
+         dhw_reasons: 85/96 values differ, first at index 0: idle -> idle_solar
+         ... and 9 more fields
+  DIFF shoulder
+         baseline_cost: 13.841099 -> 17.290871
+         compressor_starts: 6 -> 7
+         deferred_energy_cost: -1.827738 -> 1.45649
+         dhw_heating_cost: 2.819857 -> 3.328895
+         dhw_power_schedule: 12/96 values differ, first at index 4: 2.36521 -> 3.035852
+         dhw_reasons: 81/96 values differ, first at index 0: idle -> idle_coasting
+         ... and 16 more fields
+  DIFF shoulder_two_zone
+         baseline_cost: 18.999666 -> 23.545608
+         buffer_temp_trajectory: length 0 -> 97
+         compressor_starts: 6 -> 9
+         deferred_energy_cost: -0.269921 -> 4.122536
+         dhw_heating_cost: 3.384126 -> 3.811675
+         dhw_power_schedule: 10/96 values differ, first at index 4: 2.36521 -> 3.035852
+         ... and 18 more fields
+  DIFF extreme_prices
+         baseline_cost: 239.789388 -> 242.92801
+         compressor_starts: 8 -> 7
+         deferred_energy_cost: 30.8964 -> 32.17283
+         dhw_heating_cost: 14.569218 -> 16.004475
+         dhw_power_schedule: 22/96 values differ, first at index 0: 4.000723 -> 4.476287
+         dhw_reasons: 82/96 values differ, first at index 1: idle -> idle_other_channel
+         ... and 14 more fields
+  DIFF negative_prices
+         baseline_cost: 0.953394 -> 2.398274
+         compressor_starts: 7 -> 8
+         deferred_energy_cost: 0.0 -> 1.10906
+         dhw_heating_cost: 0.83344 -> 0.901441
+         dhw_power_schedule: 9/96 values differ, first at index 0: 1.636065 -> 2.108394
+         dhw_reasons: 83/96 values differ, first at index 1: idle -> idle_coasting
+         ... and 8 more fields
+  DIFF flat_prices
+         baseline_cost: 100.179654 -> 101.816839
+         deferred_energy_cost: 4.782463 -> 5.747418
+         dhw_heating_cost: 7.613972 -> 8.441269
+         dhw_power_schedule: 20/96 values differ, first at index 0: 4.000723 -> 4.476287
+         dhw_reasons: 82/96 values differ, first at index 1: idle -> idle_other_channel
+         dhw_temp_trajectory: 90/97 values differ, first at index 7: 54.374706 -> 55.0
+         ... and 14 more fields
+  DIFF mild_windy_rain
+         baseline_cost: 63.353425 -> 66.844806
+         compressor_starts: 8 -> 6
+         deferred_energy_cost: 3.806831 -> 6.588149
+         dhw_heating_cost: 5.881037 -> 6.425305
+         dhw_power_schedule: 11/96 values differ, first at index 0: 2.592018 -> 0.0
+         dhw_reasons: 82/96 values differ, first at index 0: dhw_preheat -> idle_coasting
+         ... and 14 more fields
+  DIFF cool_rainy_summer
+         baseline_cost: 3.513962 -> 6.713868
+         compressor_starts: 7 -> 6
+         deferred_energy_cost: 0.010383 -> 1.679925
+         dhw_heating_cost: 1.695968 -> 1.752989
+         dhw_power_schedule: 8/96 values differ, first at index 1: 1.950105 -> 2.510587
+         dhw_reasons: 81/96 values differ, first at index 0: idle -> idle_coasting
+         ... and 15 more fields
+  DIFF legionella_due
+         baseline_cost: 123.221414 -> 124.869053
+         deferred_energy_cost: 30.209408 -> 31.217875
+         dhw_heating_cost: 7.724387 -> 8.484539
+         dhw_power_schedule: 14/96 values differ, first at index 0: 4.000723 -> 4.759916
+         dhw_reasons: 82/96 values differ, first at index 0: dhw_preheat -> legionella
+         dhw_temp_trajectory: 70/97 values differ, first at index 1: 55.0 -> 55.322516
+         ... and 13 more fields
+  DIFF legionella_off
+         baseline_cost: 123.221414 -> 124.869053
+         deferred_energy_cost: 29.603364 -> 30.604817
+         dhw_heating_cost: 8.195475 -> 8.782673
+         dhw_power_schedule: 21/96 values differ, first at index 0: 4.000723 -> 4.476287
+         dhw_reasons: 82/96 values differ, first at index 1: idle -> idle_other_channel
+         dhw_temp_trajectory: 90/97 values differ, first at index 7: 54.374706 -> 55.0
+         ... and 13 more fields
+  DIFF legionella_due_low_setpoint
+         baseline_cost: 121.938733 -> 123.314006
+         deferred_energy_cost: 30.208934 -> 31.217875
+         dhw_heating_cost: 7.800341 -> 8.538314
+         dhw_power_schedule: 15/96 values differ, first at index 0: 3.692471 -> 4.759916
+         dhw_reasons: 83/96 values differ, first at index 0: dhw_preheat -> legionella
+         dhw_temp_trajectory: 36/97 values differ, first at index 1: 54.607821 -> 55.322516
+         ... and 13 more fields
+  DIFF dhw_schedule_off
+         baseline_cost: 123.221414 -> 124.869053
+         compressor_starts: 14 -> 13
+         deferred_energy_cost: 29.989068 -> 30.886096
+         dhw_heating_cost: 7.608314 -> 8.35056
+         dhw_power_schedule: 31/96 values differ, first at index 0: 4.051761 -> 4.533392
+         dhw_reasons: 78/96 values differ, first at index 1: idle -> idle_other_channel
+         ... and 14 more fields
+  DIFF dhw_learned_windows
+         baseline_cost: 123.221414 -> 124.869053
+         deferred_energy_cost: 29.834869 -> 30.720525
+         dhw_heating_cost: 7.059093 -> 7.884819
+         dhw_power_schedule: 19/96 values differ, first at index 0: 4.051761 -> 4.533392
+         dhw_reasons: 87/96 values differ, first at index 1: idle -> idle_other_channel
+         dhw_temp_trajectory: 77/97 values differ, first at index 5: 54.35578 -> 55.0
+         ... and 13 more fields
+  DIFF dhw_cold_tank
+         baseline_cost: 123.221414 -> 124.869053
+         deferred_energy_cost: 32.087369 -> 32.862424
+         dhw_heating_cost: 10.203854 -> 11.086102
+         dhw_power_schedule: 18/96 values differ, first at index 3: 4.02961 -> 4.8
+         dhw_reasons: 79/96 values differ, first at index 4: idle -> idle_other_channel
+         dhw_temp_trajectory: 96/97 values differ, first at index 1: 37.187241 -> 36.909655
+         ... and 13 more fields
+  DIFF dhw_large_tank
+         baseline_cost: 136.48992 -> 139.789026
+         deferred_energy_cost: 31.441176 -> 32.235769
+         dhw_heating_cost: 8.233727 -> 9.3045
+         dhw_power_schedule: 2/96 values differ, first at index 58: 0.0 -> 0.6
+         dhw_reasons: 88/96 values differ, first at index 3: idle -> idle_other_channel
+         dhw_temp_trajectory: 96/97 values differ, first at index 1: 51.131379 -> 51.001619
+         ... and 6 more fields
+  DIFF start_below_band
+         baseline_cost: 179.479166 -> 124.869053
+         compressor_starts: 5 -> 4
+         deferred_energy_cost: 30.37097 -> -13.579749
+         dhw_heating_cost: 8.206833 -> 8.963464
+         dhw_power_schedule: 24/96 values differ, first at index 0: 4.000723 -> 4.476287
+         dhw_reasons: 83/96 values differ, first at index 1: idle -> idle_other_channel
+         ... and 14 more fields
+  DIFF start_above_band
+         baseline_cost: 108.75679 -> 124.869053
+         compressor_starts: 10 -> 9
+         deferred_energy_cost: 24.228479 -> 44.88313
+         dhw_heating_cost: 8.206833 -> 8.779495
+         dhw_power_schedule: 21/96 values differ, first at index 0: 4.000723 -> 4.476287
+         dhw_reasons: 82/96 values differ, first at index 1: idle -> idle_coasting
+         ... and 14 more fields
+  DIFF narrow_band
+         baseline_cost: 123.221414 -> 124.869053
+         deferred_energy_cost: 0.689792 -> 0.999494
+         dhw_heating_cost: 8.002513 -> 8.779495
+         dhw_power_schedule: 21/96 values differ, first at index 0: 4.000723 -> 4.476287
+         dhw_reasons: 81/96 values differ, first at index 1: idle -> idle_other_channel
+         dhw_temp_trajectory: 90/97 values differ, first at index 7: 54.374706 -> 55.0
+         ... and 13 more fields
+  DIFF wide_band
+         baseline_cost: 123.221414 -> 124.869053
+         compressor_starts: 8 -> 7
+         deferred_energy_cost: 29.621284 -> 30.604508
+         dhw_heating_cost: 8.206833 -> 8.779495
+         dhw_power_schedule: 21/96 values differ, first at index 0: 4.000723 -> 4.476287
+         dhw_reasons: 82/96 values differ, first at index 1: idle -> idle_other_channel
+         ... and 14 more fields
+  DIFF horizon_48h
+         baseline_cost: 242.069921 -> 245.357715
+         compressor_starts: 8 -> 9
+         deferred_energy_cost: 31.746254 -> 32.608414
+         dhw_heating_cost: 16.61266 -> 18.500262
+         dhw_power_schedule: 46/192 values differ, first at index 0: 4.000723 -> 4.476287
+         dhw_reasons: 167/192 values differ, first at index 1: idle -> idle_other_channel
+         ... and 14 more fields
+  DIFF horizon_6h
+         baseline_cost: 15.160267 -> 15.609787
+         deferred_energy_cost: 3.073451 -> 3.709909
+         dhw_reasons: 24/24 values differ, first at index 0: idle -> idle_other_channel
+         predicted_savings: 3.716816 -> 3.529878
+         savings_percentage: 24.516823 -> 22.613236
+         space_reasons: 15/24 values differ, first at index 9: idle -> idle_coasting
+  DIFF capacity_tariff
+         baseline_cost: 123.221414 -> 124.869053
+         compressor_starts: 7 -> 5
+         deferred_energy_cost: 26.948242 -> 27.016509
+         dhw_heating_cost: 8.206833 -> 8.779495
+         dhw_power_schedule: 21/96 values differ, first at index 0: 4.000723 -> 4.476287
+         dhw_reasons: 82/96 values differ, first at index 1: idle -> idle_other_channel
+         ... and 14 more fields
+  DIFF capacity_tariff_15min
+         baseline_cost: 123.221414 -> 124.869053
+         compressor_starts: 7 -> 5
+         deferred_energy_cost: 27.15415 -> 35.460547
+         dhw_heating_cost: 8.206833 -> 8.779495
+         dhw_power_schedule: 21/96 values differ, first at index 0: 4.000723 -> 4.476287
+         dhw_reasons: 82/96 values differ, first at index 1: idle -> idle_other_channel
+         ... and 14 more fields
+  DIFF cycling_cost
+         baseline_cost: 123.221414 -> 124.869053
+         compressor_starts: 4 -> 3
+         deferred_energy_cost: 27.756276 -> 29.803962
+         dhw_heating_cost: 8.206833 -> 9.474631
+         dhw_power_schedule: 27/96 values differ, first at index 0: 4.000723 -> 0.0
+         dhw_reasons: 87/96 values differ, first at index 0: dhw_preheat -> idle_other_channel
+         ... and 14 more fields
+  DIFF external_heat_active
+         baseline_cost: 123.221414 -> 124.869053
+         deferred_energy_cost: 28.543798 -> 29.338391
+         dhw_heating_cost: 6.864087 -> 7.521596
+         dhw_power_schedule: 12/96 values differ, first at index 27: 0.911441 -> 1.34288
+         dhw_reasons: 83/96 values differ, first at index 0: idle -> idle_other_channel
+         dhw_temp_trajectory: 69/97 values differ, first at index 28: 52.511477 -> 52.804918
+         ... and 6 more fields
+  DIFF cop_scale_learned
+         baseline_cost: 100.251187 -> 101.508492
+         deferred_energy_cost: 16.172249 -> 16.953519
+         dhw_heating_cost: 6.351436 -> 6.87089
+         dhw_power_schedule: 16/96 values differ, first at index 0: 3.077479 -> 3.443297
+         dhw_reasons: 83/96 values differ, first at index 1: idle -> idle_other_channel
+         dhw_temp_trajectory: 85/97 values differ, first at index 12: 53.86217 -> 54.919444
+         ... and 13 more fields
+  DIFF away_setback
+         baseline_cost: 50.155768 -> 88.519227
+         deferred_energy_cost: 0.791512 -> 30.540083
+         dhw_heating_cost: 8.206833 -> 8.779495
+         dhw_power_schedule: 21/96 values differ, first at index 0: 4.000723 -> 4.476287
+         dhw_reasons: 82/96 values differ, first at index 1: idle -> idle_coasting
+         dhw_temp_trajectory: 90/97 values differ, first at index 7: 54.374706 -> 55.0
+         ... and 13 more fields
+  DIFF building_preset
+         baseline_cost: 123.842141 -> 128.828573
+         compressor_starts: 8 -> 7
+         deferred_energy_cost: 28.62115 -> 34.175769
+         dhw_heating_cost: 8.206833 -> 8.779495
+         dhw_power_schedule: 21/96 values differ, first at index 0: 4.000723 -> 4.476287
+         dhw_reasons: 82/96 values differ, first at index 1: idle -> idle_other_channel
+         ... and 14 more fields
+  DIFF valve_storage
+         baseline_cost: 144.765283 -> 129.250849
+         buffer_temp_trajectory: 96/97 values differ, first at index 1: 32.951421 -> 32.283618
+         compressor_starts: 5 -> 6
+         deferred_energy_cost: 16.690614 -> 27.259599
+         displace_schedule: 82/96 values differ, first at index 3: 10.3 -> 10.4
+         heat_pump_on_schedule: 21/96 values differ, first at index 20: True -> False
+         ... and 13 more fields
+  DIFF valve_storage_low_target
+         baseline_cost: 186.785068 -> 127.893059
+         buffer_temp_trajectory: 96/97 values differ, first at index 1: 33.800011 -> 33.075559
+         compressor_starts: 3 -> 4
+         deferred_energy_cost: 20.767035 -> 25.433468
+         displace_schedule: 96/96 values differ, first at index 0: 3.2 -> 3.1
+         heat_pump_on_schedule: 7/96 values differ, first at index 42: True -> False
+         ... and 13 more fields
+  DIFF valve_storage_flat_prices
+         baseline_cost: 108.500922 -> 107.513268
+         buffer_temp_trajectory: 96/97 values differ, first at index 1: 32.712657 -> 31.400331
+         deferred_energy_cost: -11.175629 -> 0.801108
+         displace_schedule: 93/96 values differ, first at index 0: 2.8 -> 1.5
+         lower_setpoints: 70/96 values differ, first at index 0: 23.3 -> 21.2
+         lower_temp_trajectory: 95/97 values differ, first at index 2: 20.819325 -> 20.825464
+         ... and 12 more fields
+  DIFF valve_storage_small_tank
+         baseline_cost: 149.153601 -> 127.884068
+         buffer_temp_trajectory: 96/97 values differ, first at index 1: 32.796098 -> 31.832139
+         compressor_starts: 5 -> 4
+         deferred_energy_cost: 15.494942 -> 18.448597
+         displace_schedule: 87/96 values differ, first at index 0: 1.2 -> 2.7
+         heat_pump_on_schedule: 9/96 values differ, first at index 74: False -> True
+         ... and 14 more fields
+  DIFF valve_storage_smart_write
+         baseline_cost: 144.765283 -> 129.250849
+         buffer_temp_trajectory: 96/97 values differ, first at index 1: 32.959374 -> 32.281225
+         compressor_starts: 6 -> 4
+         deferred_energy_cost: 22.638729 -> 26.892848
+         displace_schedule: 44/96 values differ, first at index 52: -12.7 -> -18.8
+         heat_pump_on_schedule: 24/96 values differ, first at index 20: False -> True
+         ... and 14 more fields
+  DIFF wood_two_tank
+         baseline_cost: 147.909569 -> 129.250849
+         buffer_temp_trajectory: 96/97 values differ, first at index 1: 35.37614 -> 35.452724
+         compressor_starts: 3 -> 7
+         deferred_energy_cost: 26.508233 -> 26.883264
+         displace_schedule: 76/96 values differ, first at index 2: 8.3 -> 8.4
+         heat_pump_on_schedule: 13/96 values differ, first at index 7: True -> False
+         ... and 14 more fields
+  DIFF wood_two_tank_smart_write
+         baseline_cost: 147.909569 -> 129.250849
+         buffer_temp_trajectory: 96/97 values differ, first at index 1: 34.897601 -> 35.448142
+         compressor_starts: 5 -> 4
+         deferred_energy_cost: 27.339603 -> 26.25593
+         displace_schedule: 89/96 values differ, first at index 0: 2.2 -> 3.3
+         heat_pump_on_schedule: 5/96 values differ, first at index 13: False -> True
+         ... and 15 more fields
+  DIFF wood_coil
+         baseline_cost: 156.162896 -> 144.082013
+         buffer_temp_trajectory: 96/97 values differ, first at index 1: 32.462767 -> 31.986588
+         compressor_starts: 6 -> 7
+         deferred_energy_cost: 27.53172 -> 27.07867
+         dhw_heating_cost: 6.657903 -> 7.791237
+         dhw_power_schedule: 16/96 values differ, first at index 0: 4.8 -> 4.476287
+         ... and 18 more fields
+  DIFF valve_upper_direct_slab
+         baseline_cost: 124.088833 -> 126.300702
+         buffer_temp_trajectory: 77/97 values differ, first at index 20: 32.723085 -> 32.722322
+         deferred_energy_cost: 19.703375 -> 26.434475
+         displace_schedule: 75/96 values differ, first at index 20: 15.0 -> 13.1
+         heat_pump_on_schedule: 4/96 values differ, first at index 48: False -> True
+         lower_setpoints: 50/96 values differ, first at index 0: 24.0 -> 23.0
+         ... and 12 more fields
+  DIFF tariff_plus_two_zone
+         baseline_cost: 150.332611 -> 153.879316
+         buffer_temp_trajectory: length 0 -> 97
+         compressor_starts: 3 -> 4
+         deferred_energy_cost: 6.089517 -> 10.069566
+         dhw_heating_cost: 8.206833 -> 8.779495
+         dhw_power_schedule: 21/96 values differ, first at index 0: 4.000723 -> 4.476287
+         ... and 19 more fields
+  DIFF everything_on
+         baseline_cost: 134.118165 -> 137.181655
+         buffer_temp_trajectory: length 0 -> 97
+         compressor_starts: 4 -> 3
+         deferred_energy_cost: 11.024369 -> 13.621799
+         dhw_heating_cost: 6.775737 -> 7.877176
+         dhw_power_schedule: 16/96 values differ, first at index 0: 3.478889 -> 3.877129
+         ... and 18 more fields
+  DIFF peak_masked
+         baseline_cost: 123.221414 -> 124.869053
+         compressor_starts: 8 -> 7
+         deferred_energy_cost: 29.621284 -> 30.604508
+         dhw_heating_cost: 8.206833 -> 8.779495
+         dhw_power_schedule: 21/96 values differ, first at index 0: 4.000723 -> 4.476287
+         dhw_reasons: 82/96 values differ, first at index 1: idle -> idle_other_channel
+         ... and 15 more fields
+  DIFF price_risk
+         baseline_cost: 134.421609 -> 124.869053
+         compressor_starts: 9 -> 7
+         deferred_energy_cost: 37.413187 -> 36.704739
+         dhw_heating_cost: 10.005219 -> 9.331644
+         dhw_power_schedule: 22/96 values differ, first at index 0: 4.000723 -> 4.476287
+         dhw_reasons: 81/96 values differ, first at index 1: idle -> idle_other_channel
+         ... and 15 more fields
+  DIFF fuse_guard
+         baseline_cost: 123.221414 -> 124.869053
+         compressor_starts: 4 -> 5
+         deferred_energy_cost: 33.262558 -> 34.704649
+         dhw_heating_cost: 8.246593 -> 8.847628
+         dhw_power_schedule: 23/96 values differ, first at index 1: 0.0 -> 1.026606
+         dhw_reasons: 84/96 values differ, first at index 1: idle -> dhw_preheat
+         ... and 14 more fields
+  DIFF capacity_curve
+         baseline_cost: 123.221414 -> 124.869053
+         compressor_starts: 8 -> 6
+         deferred_energy_cost: 32.817854 -> 33.899308
+         dhw_heating_cost: 8.246593 -> 8.847628
+         dhw_power_schedule: 23/96 values differ, first at index 1: 0.0 -> 1.026606
+         dhw_reasons: 84/96 values differ, first at index 1: idle -> dhw_preheat
+         ... and 14 more fields
+  DIFF precip_snow
+         baseline_cost: 62.224736 -> 66.028018
+         compressor_starts: 7 -> 6
+         deferred_energy_cost: 3.782923 -> 7.021632
+         dhw_heating_cost: 5.881037 -> 6.425305
+         dhw_power_schedule: 11/96 values differ, first at index 0: 2.592018 -> 0.0
+         dhw_reasons: 82/96 values differ, first at index 0: dhw_preheat -> idle_coasting
+         ... and 14 more fields
+  DIFF confidence_margins
+         baseline_cost: 123.221414 -> 124.869053
+         deferred_energy_cost: 16.149201 -> 17.053289
+         dhw_heating_cost: 8.002513 -> 8.779495
+         dhw_power_schedule: 21/96 values differ, first at index 0: 4.000723 -> 4.476287
+         dhw_reasons: 81/96 values differ, first at index 1: idle -> idle_other_channel
+         dhw_temp_trajectory: 90/97 values differ, first at index 7: 54.374706 -> 55.0
+         ... and 13 more fields
+  DIFF direct_flow_carnot
+         baseline_cost: 116.240501 -> 119.921163
+         buffer_temp_trajectory: length 0 -> 97
+         compressor_starts: 5 -> 1
+         deferred_energy_cost: 30.181856 -> 73.118862
+         dhw_heating_cost: 8.173093 -> 9.10245
+         dhw_power_schedule: 21/96 values differ, first at index 1: 1.742408 -> 2.258673
+         ... and 17 more fields
+  DIFF coord_minimal
+         data.battery.components: length 3 -> 2; data.battery.discharge_rate_kw: 2.413 -> 2.4; data.battery.hours_of_autonomy: 27.33 -> 27.08; (+5 more); data.dhw_usage_profile: 24/24 values differ, first at index 0: 0.207792 -> 0.205263
+         sensors.dhw_heating_plan.extra_state_attributes.sensor_advisor.candidates: length 6 -> 4; sensors.dhw_heating_plan.extra_state_attributes.setup_topology.slots: length 13 -> 22; sensors.predictive_insight.extra_state_attributes.dhw_usage_profile: 24/24 values differ, first at index 0: 0.207792 -> 0.205263; sensors.space_heating_plan.extra_state_attributes.sensor_advisor.candidates: length 6 -> 4; sensors.space_heating_plan.extra_state_attributes.setup_topology.slots: length 13 -> 22; (+2 more)
+  DIFF coord_dhw
+         data.battery.components: length 4 -> 3; data.battery.discharge_rate_kw: 2.51 -> 2.497; data.battery.hours_of_autonomy: 27.19 -> 26.96; (+5 more); data.dhw_advisor.candidates: 7/7 values differ, first at index 0: {'cost_per_day': 2.67, 'meets_heaviest_window': False, 'setpoint': 48} -> {'setpoint': 48, 'cost_per_day': 3.29, 'meets_heaviest_window': False}; data.dhw_usage_profile: 24/24 values differ, first at index 0: 0.207792 -> 0.205263
+         sensors.dhw_heating_plan.extra_state_attributes.sensor_advisor.candidates: length 6 -> 5; sensors.dhw_heating_plan.extra_state_attributes.setup_topology.slots: length 14 -> 24; sensors.dhw_setpoint_advisor.extra_state_attributes.candidates: 7/7 values differ, first at index 0: {'cost_per_day': 2.67, 'meets_heaviest_window': False, 'setpoint': 48} -> {'setpoint': 48, 'cost_per_day': 3.29, 'meets_heaviest_window': False}; sensors.predictive_insight.extra_state_attributes.dhw_usage_profile: 24/24 values differ, first at index 0: 0.207792 -> 0.205263; (+3 more)
+  DIFF coord_two_zone
+         data.battery.components: length 4 -> 3; data.battery.discharge_rate_kw: 2.413 -> 2.4; data.battery.hours_of_autonomy: 28.98 -> 28.75; (+5 more); data.dhw_usage_profile: 24/24 values differ, first at index 0: 0.207792 -> 0.205263
+         sensors.dhw_heating_plan.extra_state_attributes.sensor_advisor.candidates: length 6 -> 5; sensors.dhw_heating_plan.extra_state_attributes.setup_topology.slots: length 15 -> 24; sensors.predictive_insight.extra_state_attributes.dhw_usage_profile: 24/24 values differ, first at index 0: 0.207792 -> 0.205263; sensors.space_heating_plan.extra_state_attributes.sensor_advisor.candidates: length 6 -> 5; sensors.space_heating_plan.extra_state_attributes.setup_topology.slots: length 15 -> 24; (+2 more)
+  DIFF coord_grid_fee
+         data.battery.components: length 3 -> 2; data.battery.discharge_rate_kw: 2.413 -> 2.4; data.battery.hours_of_autonomy: 27.33 -> 27.08; (+5 more); data.dhw_usage_profile: 24/24 values differ, first at index 0: 0.207792 -> 0.205263
+         sensors.dhw_heating_plan.extra_state_attributes.sensor_advisor.candidates: length 6 -> 4; sensors.dhw_heating_plan.extra_state_attributes.setup_topology.slots: length 13 -> 22; sensors.predictive_insight.extra_state_attributes.dhw_usage_profile: 24/24 values differ, first at index 0: 0.207792 -> 0.205263; sensors.space_heating_plan.extra_state_attributes.sensor_advisor.candidates: length 6 -> 4; sensors.space_heating_plan.extra_state_attributes.setup_topology.slots: length 13 -> 22; (+2 more)
+  DIFF coord_all_features
+         data.battery.components: length 4 -> 3; data.battery.discharge_rate_kw: 2.51 -> 2.497; data.battery.hours_of_autonomy: 27.19 -> 26.96; (+5 more); data.dhw_advisor.candidates: 7/7 values differ, first at index 0: {'cost_per_day': 2.67, 'meets_heaviest_window': False, 'setpoint': 48} -> {'setpoint': 48, 'cost_per_day': 3.29, 'meets_heaviest_window': False}; data.dhw_usage_profile: 24/24 values differ, first at index 0: 0.207792 -> 0.205263
+         sensors.dhw_heating_plan.extra_state_attributes.sensor_advisor.candidates: length 6 -> 5; sensors.dhw_heating_plan.extra_state_attributes.setup_topology.slots: length 18 -> 28; sensors.dhw_setpoint_advisor.extra_state_attributes.candidates: 7/7 values differ, first at index 0: {'cost_per_day': 2.67, 'meets_heaviest_window': False, 'setpoint': 48} -> {'setpoint': 48, 'cost_per_day': 3.29, 'meets_heaviest_window': False}; sensors.predictive_insight.extra_state_attributes.dhw_usage_profile: 24/24 values differ, first at index 0: 0.207792 -> 0.205263; (+3 more)
+  DIFF coord_pv_forecast_sensor
+         sensors.dhw_heating_plan.extra_state_attributes.sensor_advisor.candidates: length 6 -> 4; sensors.dhw_heating_plan.extra_state_attributes.setup_topology.slots: length 13 -> 22; sensors.space_heating_plan.extra_state_attributes.sensor_advisor.candidates: length 6 -> 4; sensors.space_heating_plan.extra_state_attributes.setup_topology.slots: length 13 -> 22
+  ok   config_flow
+
+56 of 57 GOLDEN SCENARIOS CHANGED
+
+Read the diffs before re-recording. A change here is either a bug
+or a deliberate behaviour change that should be justified in the
+commit message; `--record` is meant to be a decision, not a reflex.
