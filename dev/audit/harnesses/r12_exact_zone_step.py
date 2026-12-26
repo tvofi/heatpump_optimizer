@@ -5,6 +5,7 @@
     PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r12_exact_zone_step.py read OUT.jsonl...
     PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r12_exact_zone_step.py time GROUPS...
     PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r12_exact_zone_step.py follow OUT.jsonl HOUSE STEPS VARIANTS [LOSS]
+    PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r12_exact_zone_step.py refine HOUSE VARIANTS
 
 ``run`` takes the first ROWS (``all``) of the installs of ``tests/plant_cells.py`` that between them meet every option level of its population, gives each stored zone groups, lets a thermostat run the
 house for five days, solves a day with either step, and plays both plans in one plant of 30 s steps. That plant moves by the OLD step, so its
@@ -16,6 +17,8 @@ are the same. ``time`` prints the CPU seconds of a whole solve for that many gro
 ``follow`` lives a day of a ``FOLLOWED`` house in the same plant, planning anew from the plant's state every STEPS quarter-hours (2 is the product's
 own interval, 8 the form's longest), and scores what was run; its lines are ``read``'s rows. The plant loses LOSS times what is planned.
 HOUSE is a name of ``FOLLOWED``, or NAME:SEED for that plant with other groups. VARIANTS is a count, or FIRST-END for further draws of the same day, which ``read`` joins to the earlier ones.
+``refine`` plans one day with either step, whole and cut in 2 or 4, and plays it in plants that lose 0.9 to 1.1 times the plan. A lead the old step
+loses as it is cut finer is its own error, not a better plan.
 """
 import os
 
@@ -268,6 +271,28 @@ def follow(out, name, steps, variants=5, loss=1.0):
         print(json.dumps(d), file=f, flush=True)
 
 
+def refine(name, variants=4):
+    global CUT
+    O.HeatPumpOptimizer._solve_objectives = _spy
+    kind, _, seed = name.partition(":")
+    problem, _ = problem_of(FOLLOWED[kind], groups(4, random.Random(int(seed or 4)), kind == "direct slab"), "winter_cold", "winter_typical")
+    params, whole, h, plant_cut = problem[0], TM.ThermalModel, None, CUT
+    losses = (0.9, 1.0, 1.05, 1.1)
+    for label, law, cut in (("old", OLD, 1), ("new", NEW, 1), ("old, cut in 2", OLD, 2), ("old, cut in 4", OLD, 4), ("new, cut in 4", NEW, 4)):
+        got = []
+        for v in range(int(variants)):
+            CUT, TM.ThermalModel = cut, Fine if cut > 1 else whole
+            try:
+                plan, _cpu, seen = solve(law, problem, v)
+            finally:
+                CUT, TM.ThermalModel = plant_cut, whole
+            h = h or seen
+            got.append([judge(plan, h, (dataclasses.replace(params, house_heat_loss_scale=params.house_heat_loss_scale * loss), *problem[1:]))["number"]
+                        for loss in losses])
+        print(f"{name}, planned by {label}: losing {losses} times the plan, mean {np.round(np.mean(got, axis=0), 2).tolist()} "
+              f"spread {np.round(np.ptp(got, axis=0), 2).tolist()}", flush=True)
+
+
 def read(*paths):
     joined = {}
     for d in (json.loads(line) for path in paths for line in open(path, encoding="utf-8")):
@@ -315,7 +340,7 @@ def timing(*counts):
 
 if __name__ == "__main__":
     warnings.simplefilter("ignore")
-    modes = {"run": run, "follow": follow, "read": read, "time": timing}
+    modes = {"run": run, "follow": follow, "refine": refine, "read": read, "time": timing}
     if len(sys.argv) < 3 or sys.argv[1] not in modes:
         sys.exit(__doc__)
     modes[sys.argv[1]](*sys.argv[2:])
