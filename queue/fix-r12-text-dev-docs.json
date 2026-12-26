@@ -1,0 +1,15 @@
+{
+  "id": "fix-r12-text-dev-docs",
+  "role": "fixer",
+  "model": "flash",
+  "topic": "fix-r12-text-dev-docs",
+  "pr": null,
+  "head": null,
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/fix-r12-text-dev-docs.md",
+  "return_refs": [
+    "refs/heads/handoff/fix-r12-text-dev-docs",
+    "refs/heads/handoff-body/fix-r12-text-dev-docs"
+  ],
+  "created_at": "2026-12-26T12:12:33Z"
+}
