@@ -18,4 +18,4 @@ closure.py check rc=2 (0 s, logs/006.log)
     | closure.py check: error: the following arguments are required: --in-dir
 NOTE the plan names no coverage, no stress, no mutation: ask another record or GitHub for these
 REASON: closure.py check rc=2: closure.py check: error: the following arguments are required: --in-dir
-VERDICT: INCOMPLETE
+VERDICT: FAIL
