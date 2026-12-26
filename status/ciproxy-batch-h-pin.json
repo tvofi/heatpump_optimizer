@@ -1,0 +1,8 @@
+{
+  "id": "ciproxy-batch-h-pin",
+  "state": "claimed",
+  "worker": "cloud-5",
+  "updated_at": "2026-12-26T13:11:38Z",
+  "pushed_refs": [],
+  "note": "claimed by cloud-5"
+}
