@@ -2241,28 +2241,103 @@ _r12_table("R12: a boost reopened inside a day of an attempt is that attempt and
            ((50.0, 55.0, 24), (36.0, 55.0)))
 
 
-def _r12_close(peak, why="cut_off", probe=True):
-    """(attempted, the notice, the unverified notice) after one boost ends uncredited."""
-    rig, guard = _r12_guard(**({} if probe else {"dhw_temp_entity": ""}))
+def _r12_close(peak, why="cut_off", probe=True, free=False, step_c=None, max_outlet_c=None, shown=True):
+    """(attempted, stalled, the notice, the unverified notice) after one boost ends uncredited."""
+    extra = {} if probe else {"dhw_temp_entity": ""}
+    if max_outlet_c is not None:
+        extra["heat_pump_max_outlet_temp"] = max_outlet_c
+    rig, guard = _r12_guard(dhw_free_disinfection_enabled=free, **extra)
+    if max_outlet_c is not None:
+        rig.params = _dh_replace(rig.params, pump_max_outlet_c=max_outlet_c)
     guard.counted_from = _R12_T0 - timedelta(days=8)
+    rig.shown = shown
+    if step_c is not None:
+        # Fresh sensor step matching the requested resolution (no 50.1 decimal observation).
+        guard.sensor_step = _dh_leg_mod.SensorStep()
+        for v in (50.0, 52.0, 52.0 + step_c):
+            guard.sensor_step.observe(v)
     rig.start(peak)
     if why == "cut_off":
         rig.why = why
         rig.at(0.5, peak)
+    elif why == "stopped":
+        wait_h = 1.0 * (1.0 + (step_c or 0.0)) + 0.01
+        t = 0.5
+        while t < 0.5 + wait_h:
+            rig.at(t, peak)
+            t += 0.5
+        rig.at(0.5 + wait_h, peak)
     else:
         rig.at(DHW_LEGIONELLA_BOOST_MAX_HOURS if probe else 0.5, peak)
-    return guard.attempt is not None, rig.notice(), rig.notice("dhw_legionella_unverified")
+    return guard.attempt is not None, guard.attempt_stalled, rig.notice(), rig.notice("dhw_legionella_unverified")
+
+
+# Previously pinned 1.0 K unconditionally; with free disinfection the credit requires
+# target - CREDIT_HOLD_MARGIN_K (0.5 K), so a store stopping between 59.0 and 59.5 C
+# was neither credited nor marked short, missing its stall notice and retrying daily.
+_r12_table(
+    "R12: a boost is short when it misses the credit margin in force (1.0 K instant, 0.5 K free), "
+    "a silent probe claims nothing and no probe is unverified",
+    _r12_close,
+    ((58.9,), (False, False, _R12_KEY + "moved", None)),
+    ((59.0,), (False, False, None, None)),
+    ((59.0, "bound"), (True, False, None, None)),
+    ((None, "bound"), (True, False, None, None)),
+    ((55.0, "bound", False), (True, False, None, "dhw_legionella_unverified")),
+    ((59.0, "cut_off", True, True), (False, False, _R12_KEY + "moved", None)),
+    ((59.2, "cut_off", True, True), (False, False, _R12_KEY + "moved", None)),
+    ((59.4, "cut_off", True, True), (False, False, _R12_KEY + "moved", None)),
+    ((59.5, "cut_off", True, True), (False, False, None, None)),
+    ((59.0, "stopped", True, True), (True, True, _R12_KEY + "stopped", None)),
+    ((59.2, "stopped", True, True), (True, True, _R12_KEY + "stopped", None)),
+    ((59.4, "stopped", True, True), (True, True, _R12_KEY + "stopped", None)),
+    ((59.5, "bound", True, True), (True, False, None, None)),
+    # Whole-degree sensor reading 59 C (e.g. store at 58.9, 59.2 or 59.4 C) and half-degree sensor reading 59.0 C.
+    ((59.0, "stopped", True, True, 1.0), (True, True, _R12_KEY + "stopped", None)),
+    ((59.0, "stopped", True, True, 0.5), (True, True, _R12_KEY + "stopped", None)),
+    ((59.5, "bound", True, True, 0.5), (True, False, None, None)),
+)
+
+
+def _r12_max_outlet_week(setting_c, free=True, shown=False):
+    """(attempts in 7 days, translation_key, reached placeholder, max_outlet placeholder) with setting_c configured."""
+    rig, guard = _r12_guard(dhw_free_disinfection_enabled=free, heat_pump_max_outlet_temp=setting_c)
+    rig.params = _dh_replace(rig.params, pump_max_outlet_c=setting_c)
+    guard.last_cycle = _R12_T0 - timedelta(days=8)
+    rig.shown = shown
+    attempts, last_a = 0, None
+    # Step through 7 days (168 h): whenever the cycle is due (hours_since >= 168), open and close one attempt.
+    for h in range(0, 168, 1):
+        _dh_dt.freeze(_R12_T0 + timedelta(hours=h))
+        since = guard.hours_since()
+        if since is not None and since >= 168.0:
+            rig.at(float(h), 53.0, _DH_LEG)
+            rig.at(float(h) + 0.5, 53.0, "idle")
+            if guard.boost_active:
+                rig.at(float(h) + DHW_LEGIONELLA_BOOST_MAX_HOURS, 53.0, "idle")
+        if guard.attempt is not None and guard.attempt != last_a:
+            attempts, last_a = attempts + 1, guard.attempt
+    found = [i[2] for i in getattr(rig.hass, "issues", []) if i[1] == "dhw_legionella_unreachable"]
+    if not found:
+        return attempts, None, None, None
+    ph = found[-1]["translation_placeholders"]
+    return attempts, found[-1]["translation_key"], ph.get("reached"), ph.get("max_outlet")
 
 
 _r12_table(
-    "R12: a boost is short only over one degree under the target, a silent probe claims nothing and no probe is "
-    "unverified",
+    "R12: heat_pump_max_outlet_temp below the credit threshold allows one attempt per interval and names reached and setting",
+    _r12_max_outlet_week,
+    ((57.0, True, False), (1, _R12_KEY + "max_outlet", "53.0", "57")),
+    ((57.0, False, False), (1, _R12_KEY + "max_outlet", "53.0", "57")),
+    ((57.0, True, True), (1, _R12_KEY + "max_outlet", "53.0", "57")),
+    ((59.4, True, False), (1, _R12_KEY + "max_outlet", "53.0", "59.4")),
+    ((59.5, True, False), (7, "dhw_legionella_unreachable", "53.0", None)),
+    ((60.0, True, False), (7, "dhw_legionella_unreachable", "53.0", None)),
+)
+_r12_table(
+    "R12: a cut-off cycle under heat_pump_max_outlet_temp still records no attempt",
     _r12_close,
-    ((58.9,), (False, _R12_KEY + "moved", None)),
-    ((59.0,), (False, None, None)),
-    ((59.0, "bound"), (True, None, None)),
-    ((None, "bound"), (True, None, None)),
-    ((55.0, "bound", False), (True, None, "dhw_legionella_unverified")),
+    ((53.0, "cut_off", True, True, None, 57.0, False), (False, False, _R12_KEY + "moved", None)),
 )
 
 
@@ -2497,7 +2572,8 @@ _r12_table("R12: an interrupt names the close before the programme does, and an 
 
 def _r12_silent_retry():
     return tuple(_dh_leg_mod.judge(peak=None, target=60.0, why=None, cause="moved", unhonoured=False,
-                                   probe=True, pending=True, attempt_peak=55.0))
+                                   probe=True, pending=True, attempt_peak=55.0,
+                                   margin_k=_dh_leg_mod.CREDIT_HOLD_MARGIN_K))
 
 
 _r12_table("R12: a silent reading inside a retry records nothing", _r12_silent_retry,

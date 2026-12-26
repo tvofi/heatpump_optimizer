@@ -6,7 +6,8 @@ DUE_IN: hours until the cycle is due at the start. CYCLE off: the same life with
 its #, in disinfection_guarded_houses.json. Planned again every half hour, walked a quarter at a time on the tree's own thermal model.
 The real ``LegionellaGuard`` reads the store each quarter, before any plan of that quarter, and opens, credits, gives up and waits for
 its next try. While it says it is ``holding`` (a tree whose guard has no such word never does) the pump makes hot water at the plan's
-largest hot-water power and gives the rooms nothing of its own; what the valve takes from the store stays the plan's.
+largest hot-water power and gives the rooms nothing of its own, billed only for what the store takes (less the outlet cap
+and any refusal); what the valve takes from the store stays the plan's.
 Metric per life: hours until credited, tries given up, hours until the boost opened and until it was held, hours held, the store's
 peak, K*h of hot water short of the need without a cycle, K*h of rooms under their minimum and over their maximum, kWh, bill, the heat
 the stores, floors and rooms gained over the life (left, kWh), and even: the bill less that heat, priced by what the pump would pay to make it
@@ -90,12 +91,49 @@ def live(w, due_in, off, hours, seed=0):
         opened = q / 4 if opened is None and guard.boost_active else opened
         held = bool(getattr(guard, "holding", False))
         space = float(d["space"][k])
+        sp = np.array(call["space_power_schedule"], dtype=float)
         if held:
-            hot[k], space, held_q = hot_full, 0.0, held_q + 1
+            hot[k], sp[k], space, held_q = hot_full, 0.0, 0.0, held_q + 1
             first = q / 4 if first is None else first
-        got = model.simulate_trajectory_with_dhw(**{**call, "dhw_power_schedule": hot})
-        kwh += (space + float(hot[k])) / 4
-        bill += (space + float(hot[k])) / 4 * float(px[q % len(px)])
+        from heatpump_optimizer import thermal_model as TM
+        step_refused = []
+        real_step = TM.store_step
+        real_flux = TM._combi_flux_beside
+        real_dhw = model.simulate_dhw_step
+        def _spy_step(store, temp, heat_in_kw, draw_nominal_kw, ambient_temp, dt_hours):
+            res = real_step(store, temp, heat_in_kw, draw_nominal_kw, ambient_temp, dt_hours)
+            if step_refused:
+                step_refused[-1] = float(res[1])
+            return res
+        def _spy_flux(*a, **kw):
+            step_refused.append(0.0)
+            return real_flux(*a, **kw)
+        def _spy_dhw(*a, **kw):
+            step_refused.append(0.0)
+            return real_dhw(*a, **kw)
+        TM.store_step = _spy_step
+        TM._combi_flux_beside = _spy_flux
+        model.simulate_dhw_step = _spy_dhw
+        try:
+            got = model.simulate_trajectory_with_dhw(**{**call, "space_power_schedule": sp, "dhw_power_schedule": hot})
+        finally:
+            TM.store_step = real_step
+            TM._combi_flux_beside = real_flux
+            model.simulate_dhw_step = real_dhw
+        hot_used = float(hot[k])
+        if held and hot_used > 0.0:
+            w = call["weather"]
+            dt_h = float(call.get("dt_hours", 0.25))
+            temp_k = float(got[4][k])
+            hum_k = TM.step_humidity(w.humidity, k)
+            level_k = hot_used if w.dhw_alone else float(sp[k]) + hot_used
+            offer_kw = TM.dhw_charge_kw(model, temp_k, hot_used, float(w.outdoor_temps[k]), hum_k, level_k)
+            cap_kw = TM.outlet_bounded_kw(model.params, model.params.dhw_store, offer_kw, temp_k, dt_h)
+            refused_kw = step_refused[k] if k < len(step_refused) else 0.0
+            taken_kw = max(0.0, cap_kw - refused_kw)
+            hot_used = hot_used * taken_kw / offer_kw if offer_kw > 0.0 else 0.0
+        kwh += (space + hot_used) / 4
+        bill += (space + hot_used) / 4 * float(px[q % len(px)])
         store.append(round(float(got[4][k + 1]), 2))
         air = [float(got[i][k + 1]) for i in (2, 3) if got[i] is not None and d.get("upper")] or [float(got[0][k + 1])]
         short += max(float(base["need"][q % len(base["need"])]) - store[-1], 0.0) / 4

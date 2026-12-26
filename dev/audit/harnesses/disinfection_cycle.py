@@ -89,14 +89,27 @@ ROWS=[ # name, extra config, plant: top K/h, loss K/h, outdoor, cadence min, due
  ("tank alone, readings each minute",FREE,(15,1.0,-12,28,1,"minute")),
  ("tank alone, solve every 15",FREE,(15,1.0,-12,15,1)),
  ("tank alone, tops out at 57",FREE,(15,1.0,-12,28,1,"cap57")),
+ ("tank alone, tops out at 59.0",FREE,(15,1.0,-12,28,1,"cap590")),
+ ("tank alone, tops out at 59.2",FREE,(15,1.0,-12,28,1,"cap592")),
+ ("tank alone, tops out at 59.4",FREE,(15,1.0,-12,28,1,"cap594")),
+ ("tank alone, tops out at 59.2, whole deg sensor",FREE,(15,1.0,-12,28,1,"cap592 whole")),
+ ("tank alone, tops out at 59.2, half deg sensor",FREE,(15,1.0,-12,28,1,"cap592 half")),
  ("week: tops out at 57, taps",FREE,(15,1.0,-12,28,1,"cap57 taps")),
  ("week: tops out at 57, taps, house with room to spare",FREE,(15,1.0,0,28,1,"cap57 taps")),
+ ("week: max outlet 57, disinfection on",{**FREE,"heat_pump_max_outlet_temp":57.0},(15,1.0,-12,28,1,"cap57 taps")),
  ("week, disinfection off: taps",{**FREE,"dhw_legionella_enabled":False},(15,1.0,-12,28,1,"cap57 taps")),
  ("week, disinfection off: taps, house with room to spare",{**FREE,"dhw_legionella_enabled":False},(15,1.0,0,28,1,"cap57 taps")),
  ("NULL full rate, mild",FREE,(40,.2,8,28,1)),
  ("NULL cycle not due",FREE,(15,1.0,-12,28,0)),
  ("combi store",{**FREE,"dhw_combi_tank_enabled":True,"buffer_tank_volume":300.0,"mixing_valve_mode":"manual"},(15,1.0,-12,28,1)),
+ ("tank_in_tank combi store",{**FREE,"dhw_combi_tank_enabled":True,"dhw_combi_tank_type":"tank_in_tank","buffer_tank_volume":300.0,"mixing_valve_mode":"manual"},(15,1.0,-12,28,1)),
  ("wood coil in tank",{**FREE,"dhw_wood_coil_enabled":True,"wood_furnace_enabled":True,"wood_tank_top_entity":"sensor.wood","mixing_valve_mode":"manual","two_zone_mode":"on"},(15,1.0,-12,28,1)),
+ ("two_tank_4way",{**FREE,"topology_layout":"two_tank_4way","wood_furnace_enabled":True,"wood_tank_top_entity":"sensor.wood","mixing_valve_mode":"manual","two_zone_mode":"on"},(15,1.0,-12,28,1)),
+ ("smart_read mixing",{**FREE,"mixing_valve_mode":"smart_read","two_zone_mode":"on","buffer_tank_volume":300.0},(15,1.0,-12,28,1)),
+ ("duty mode observe",{**FREE,"pump_duty_mode":"observe"},(15,1.0,-12,28,1)),
+ ("duty mode off",{**FREE,"pump_duty_mode":"off"},(15,1.0,-12,28,1)),
+ ("cooling season, 30 C",FREE,(15,1.0,30,28,1)),
+ ("no tank sensor, hot water on",{**FREE,"dhw_temp_entity":None},(15,1.0,-12,28,1)),
  ("immersion heater",{**FREE,"heat_pump_dhw_booster_entity":"binary_sensor.boost","immersion_feedback_enabled":True},(25,1.0,-12,28,1)),
  ("own programme, control",{**FREE,**SW},(15,1.0,-12,28,1)),
  ("no hot water",{"dhw_enabled":False,"dhw_temp_entity":None},(15,1.0,-12,28,0)),
@@ -117,17 +130,23 @@ def run(row, H):
     S=lambda e,v:hass.states.set(e,FakeState(v)); S("sensor.outdoor",str(float(out))); S("switch.prog","off"); S("sensor.wood","30.0"); S("binary_sensor.boost","off")
     async def flip(call): S(call.data["entity_id"],"on" if call.service=="turn_on" else "off")
     for s in("turn_on","turn_off"): hass.services.async_register("homeassistant",s,flip)
-    T,R=45.0,21.0; cap={"cap57":57.0}.get(kind.split()[0] if kind else "",63.0); hotm=0; spm=0; rmin=R; rsum=0.0; cred=None; first=None; acts=[]; days={}; peak=T; UA=.18; C=9.0; short=0.0; under=0.0; taps="taps" in kind; low=float(co._ctx._thermal_params.dhw_min_temp); cold=float(co._ctx._opt_config.min_temp)
+    tokens=set(kind.split()); T,R=45.0,21.0
+    cap={"cap57":57.0,"cap590":59.0,"cap592":59.2,"cap594":59.4}.get(kind.split()[0] if kind else "",63.0)
+    fmt=(lambda v:f"{round(v):.0f}") if "whole" in tokens else (lambda v:f"{round(v*2)/2:.1f}") if "half" in tokens else (lambda v:f"{v:.1f}")
+    hotm=0; spm=0; rmin=R; rsum=0.0; cred=None; first=None; acts=[]; days={}; peak=T; UA=.18; C=9.0; short=0.0; under=0.0; taps="taps" in tokens
+    low=float(co._ctx._thermal_params.dhw_min_temp); cold=float(co._ctx._opt_config.min_temp)
+    wins=list(co._ctx._thermal_params.dhw_windows or ()); miss_in=0.0; miss_out=0.0; attempts=0; last_a=None
     async def go():
-        nonlocal short,under,T,R,hotm,spm,rmin,rsum,cred,first,peak
+        nonlocal short,miss_in,miss_out,under,T,R,hotm,spm,rmin,rsum,cred,first,peak,attempts,last_a
         g.last_cycle=N0-timedelta(days=8 if due else 1); old=g.last_cycle; g.attempt=None
         for m in range(int(H*60)):
-            t=N0+timedelta(minutes=m); dt.freeze(t); S("sensor.tank",f"{T:.1f}"); S("sensor.indoor",f"{R:.2f}")
+            t=N0+timedelta(minutes=m); dt.freeze(t); S("sensor.tank",fmt(T)); S("sensor.indoor",f"{R:.2f}")
             if m%every==0: await co._async_update_data()
             elif hasattr(g,"async_sample"): await g.async_sample()
-            elif kind=="minute": await g.async_track(round(T,1))
+            elif kind=="minute": await g.async_track(float(fmt(T)))
             if cred is None and g.last_cycle!=old: cred=m
             if first is None and g.boost_active: first=m
+            if g.attempt is not None and g.attempt!=last_a: attempts+=1; last_a=g.attempt
             inp=co.arbiter_inputs(); d=pump_arbiter._step_duty(co,inp,t)
             if m%every==0: acts.append([d,round((co._current_action or {}).get("power",0),3),round((co._current_action or {}).get("dhw_power") or 0,3)])
             if taps and t.minute==0 and t.hour in (6,19): T-=(T-10)*.2  # a fifth of the tank, morning and evening
@@ -136,13 +155,18 @@ def run(row, H):
                 r=co._optimization_result; i=plan_step_index(r,t); a=float(r.dhw_power_schedule[i]) if i is not None else 1; b=float(r.power_schedule[i]) if i is not None else 1
                 tank=(t.minute%15)<15*(a/(a+b) if a+b>0 else .5); tank=tank and T<cap-.05; space=not tank
             if tank and T<cap: T=min(cap,T+(topr if T>=50 else 40)/60)
-            hotm+=tank; spm+=space; T-=loss/60; R+=((6.5 if space else 0)-UA*(R-out))/C/60; peak=max(peak,T); short+=max(low-T,0)/60; days[m//1440]=days.get(m//1440,0.0)+max(low-T,0)/60; under+=max(cold-R,0)/60; rmin=min(rmin,R); rsum+=R
+            hotm+=tank; spm+=space; T-=loss/60; R+=((6.5 if space else 0)-UA*(R-out))/C/60; peak=max(peak,T)
+            miss=max(low-T,0)/60; short+=miss; hr=t.hour+t.minute/60.0
+            if any(a<=hr<b for a,b in wins): miss_in+=miss
+            else: miss_out+=miss
+            days[m//1440]=days.get(m//1440,0.0)+miss; under+=max(cold-R,0)/60; rmin=min(rmin,R); rsum+=R
     t0=time.time()
     try: asyncio.run(go())
     except Exception as e: return name,{"ERR":repr(e)[:200]}
     import hashlib
     pp=co._ctx._thermal_params
-    return name,dict(on="".join(c for c,x in (("C",pp.combi_tank_active),("W",pp.dhw_coil_active)) if x),first=first,credited=cred,hot_min=hotm,space_min=spm,peak=round(peak,1),water_short=round(short,2),**({"water_short_days":[round(days[k],1) for k in sorted(days)]} if H>24 else {}),room_under=round(under,2),room_min=round(rmin,2),room_avg=round(rsum/(H*60),2),plan=hashlib.sha1(json.dumps(acts).encode()).hexdigest()[:8],s=round(time.time()-t0))
+    iss=[i[2].get("translation_key") for i in getattr(hass,"issues",[]) if i[1] in ("dhw_legionella_unreachable","dhw_legionella_unverified")]
+    return name,dict(on="".join(c for c,x in (("C",pp.combi_tank_active),("W",pp.dhw_coil_active)) if x),first=first,credited=cred,attempts=attempts,notice=iss[-1] if iss else None,hot_min=hotm,space_min=spm,peak=round(peak,1),water_short=round(short,2),missed_in=round(miss_in,2),missed_out=round(miss_out,2),**({"water_short_days":[round(days[k],1) for k in sorted(days)]} if H>24 else {}),room_under=round(under,2),room_min=round(rmin,2),room_avg=round(rsum/(H*60),2),plan=hashlib.sha1(json.dumps(acts).encode()).hexdigest()[:8],s=round(time.time()-t0))
 
 
 def restart(kind):

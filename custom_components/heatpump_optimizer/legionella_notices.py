@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 from datetime import datetime
-from typing import Any
+from typing import Any, Mapping
 
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
@@ -28,8 +28,14 @@ from .thermal_model import ThermalParameters
 
 #: How far under the disinfection temperature a tank reading still credits a
 #: cycle, K: at once, or held for ``DHW_LEGIONELLA_HOLD_MINUTES`` under free
-#: disinfection (#24). ``OffStepNotice`` judges the cycle's own write by the same.
+#: disinfection (#24). ``OffStepNotice`` and ``judge`` read the same margin.
 CREDIT_INSTANT_MARGIN_K = 1.0
+
+
+def credit_margin_k(config: Mapping[str, Any]) -> float:
+    """The credit margin in force for ``config``, K (hold when free disinfection is on, else instant)."""
+    return CREDIT_HOLD_MARGIN_K if EntryConfig.from_mapping(config).dhw_free_disinfection_enabled else CREDIT_INSTANT_MARGIN_K
+
 
 class OffStepNotice:
     """Say so before a cycle runs when the entity's step leaves it uncreditable.
@@ -62,8 +68,7 @@ class OffStepNotice:
         target = float(params.dhw_legionella_temp)
         cycle = bool(params.dhw_enabled and params.legionella_cycle_active)
         write = cycle_write(self.hass, config, params) if cycle else None
-        free = EntryConfig.from_mapping(config).dhw_free_disinfection_enabled
-        margin = CREDIT_HOLD_MARGIN_K if free else CREDIT_INSTANT_MARGIN_K
+        margin = credit_margin_k(config)
         signature = None
         if write is not None and write.written_c < target - margin and write.written_c < write.above_c <= (
             replace(params, dhw_legionella_temp=write.above_c).dhw_hard_max_temp
@@ -156,6 +161,7 @@ def unreachable(
     hass: HomeAssistant, entry_id: str, shown: bool,
     peak: float, target: float, cause: str, entity_id: str | None,
     started: datetime | None = None,
+    max_outlet_c: float | None = None,
 ) -> None:
     """Tell the user the disinfection cycle is not reaching temperature.
 
@@ -167,18 +173,21 @@ def unreachable(
     hours = DHW_LEGIONELLA_BOOST_MAX_HOURS
     if cause == "stopped" and started is not None:
         hours = round(utc_elapsed_seconds(dt_util.now(), started) / 3600.0, 1)
+    placeholders = {
+        "reached": f"{peak:.1f}",
+        "target": f"{target:.0f}",
+        "hours": f"{hours:g}",
+        "entity_id": str(entity_id),
+    }
+    if cause == "max_outlet" and max_outlet_c is not None:
+        placeholders["max_outlet"] = f"{max_outlet_c:g}"
     set_issue(
         hass,
         "dhw_legionella_unreachable",
         shown,
         persistent=True,
         translation_key="dhw_legionella_unreachable" + ("" if cause == "unshown" else f"_{cause}"),
-        placeholders={
-            "reached": f"{peak:.1f}",
-            "target": f"{target:.0f}",
-            "hours": f"{hours:g}",
-            "entity_id": str(entity_id),
-        },
+        placeholders=placeholders,
         entry_id=entry_id,
     )
 

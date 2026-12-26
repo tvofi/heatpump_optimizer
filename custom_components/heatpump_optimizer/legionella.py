@@ -41,7 +41,7 @@ from .drift import stored_instant
 from .disinfection import DisinfectionSwitch
 from .entry_config import EntryConfig
 from . import legionella_notices
-from .legionella_notices import CREDIT_INSTANT_MARGIN_K, OffStepNotice
+from .legionella_notices import CREDIT_INSTANT_MARGIN_K, OffStepNotice, credit_margin_k
 from .payload import REASON_LEGIONELLA, REASON_MANUAL, CurrentAction, LegionellaView
 from .running_cycle import RunningCycle, SensorStep, Verdict, judge
 from .plan_step import PLAN_STEP_MINUTES, plan_step_start
@@ -552,15 +552,15 @@ class LegionellaGuard:
                 "completing; recording what it achieved",
                 DHW_LEGIONELLA_BOOST_MAX_HOURS,
             )
-        cause, pending = cycle.cause(why, expired or cycle.given_up(now), now), self._pending_attempt()
+        params, cause, pending = self._params(), cycle.cause(why, expired or cycle.given_up(now), now), self._pending_attempt()
         return judge(
-            peak=cycle.peak, target=float(self._params().dhw_legionella_temp), why=why, cause=cause,
+            peak=cycle.peak, target=float(params.dhw_legionella_temp), why=why, cause=cause,
             # A controlled switch whose ON does not hold at the close (refused, reverted,
             # or the mode made no hot water) is no hardware shortfall.
             unhonoured=self.disinfect.controlling and self.disinfect.memo is not True and cause != "programme_off",
             probe=self._has_probe(),
             pending=pending is not None and utc_elapsed_seconds(now, pending) < self._retry_hours() * 3600.0,
-            attempt_peak=self.attempt_peak,
+            attempt_peak=self.attempt_peak, margin_k=credit_margin_k(self._config), outlet_limit_c=params.pump_max_outlet_c,
         )
 
     def _may_open(self, commanded: bool, now: datetime) -> bool:
@@ -771,7 +771,7 @@ class LegionellaGuard:
         """Say the cycle is not reaching temperature, unless ``off_step`` speaks for it."""
         legionella_notices.unreachable(
             self.hass, self.entry_id, self.off_step.signature is None,
-            peak, target, cause, self.disinfect.entity_id, started)
+            peak, target, cause, self.disinfect.entity_id, started, max_outlet_c=self._params().pump_max_outlet_c)
 
     def clear_unreachable_issue(self) -> None:
         """Take the notice down once a cycle actually reaches temperature."""
