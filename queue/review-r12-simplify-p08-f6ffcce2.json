@@ -1,0 +1,15 @@
+{
+  "id": "review-r12-simplify-p08-f6ffcce2",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "review-r12-simplify-p08-f6ffcce2",
+  "pr": null,
+  "head": "f6ffcce2a12cc1d80ff66453c111c8c7f0d3c53d",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/review-r12-simplify-p08-f6ffcce2.md",
+  "return_refs": [
+    "refs/heads/handoff/review-r12-simplify-p08-f6ffcce2",
+    "refs/heads/handoff-body/review-r12-simplify-p08-f6ffcce2"
+  ],
+  "created_at": "2026-12-26T18:30:33Z"
+}
