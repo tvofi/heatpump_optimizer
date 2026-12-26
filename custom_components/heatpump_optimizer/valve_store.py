@@ -357,8 +357,8 @@ def single_valve_rates(
     before the store/source split and the tank bound (:func:`metered_step`).
 
     The two-zone throttled law with one circuit, heating ``T_node``, the slab
-    or the room's air: the pump charges the tank, the valve feeds the circuit
-    at the curve (or the tank when colder), the draw is bounded by the energy
+    or the room's air. The pump charges the tank, the valve feeds the circuit
+    at the curve (or the tank when colder). The draw is bounded by the energy
     the tank holds above what it heats, and the ``buffer_max_temp`` clamp books what it refuses.
     ``pump_kw`` is the pump's part of ``thermal_power`` (all of it when not
     given), which its maximum outlet limits too (:func:`tank_charge_rate`).
@@ -473,8 +473,8 @@ def valve_top_equilibrium(
     wind_speed: float, precipitation: float, solar_radiation: float,
 ) -> ThermalState | None:
     """The two-zone house, or the zone groups, where the plant settles with every circuit behind
-    the valve drawing at the curve's top (``valve_top_draw``): the floors
-    apart, each heated by its own circuit -- the warmest steady state
+    the valve drawing at the curve's top (``valve_top_draw``). The floors stand
+    apart, each heated by its own circuit: the warmest steady state
     the valve lets through. ``None`` where a circuit's top sits at or below
     what that heats in the solution, which draws nothing there.
 

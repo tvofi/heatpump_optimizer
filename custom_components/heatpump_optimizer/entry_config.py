@@ -688,8 +688,8 @@ def factory_settings(
 
 #: The fields only one topology reads. On two zones every reader takes the
 #: floors' masses and losses instead of the whole house's (D17-s1-03,
-#: D17-s3-02); the two-zone keys' presence is what makes an "auto" config
-#: two-zone, and on one zone nothing reads them (R11-LATE-P2-ZONE-GATE) but
+#: D17-s3-02). The two-zone keys' presence is what makes an "auto" config
+#: two-zone. On one zone nothing reads them (R11-LATE-P2-ZONE-GATE) but
 #: the solar orientation, which weighs the sun on a house forced to one zone
 #: too. They are the two-zone page's whole set (R12 D17-s1-03).
 SINGLE_ZONE_HOUSE_FIELDS: tuple[str, ...] = (

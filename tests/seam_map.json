@@ -298,6 +298,7 @@
   "_actuate_plan": "core",
   "async_apply_held": "core",
   "coordinator._publish_uncycled": "core",
+  "coordinator._readings_ok": "views",
   "coordinator.predicted_next_room_temp": "core",
   "coordinator._capture_whatif": "core"
  }

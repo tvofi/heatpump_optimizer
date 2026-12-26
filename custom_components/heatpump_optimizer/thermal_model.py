@@ -2323,8 +2323,8 @@ def combi_space_net_kw(
 def _opened(
     p: ThermalParameters, start: ThermalState, shape: tuple[int, ...],
 ) -> tuple[Floors, ThermalState, list[Any]]:
-    """The house's floors, ``start`` with the slabs they have, and the trajectory arrays of the room, slab, upper
-    and lower floors, tank, wood tank and upper slab, of ``shape`` and at ``start`` all along; ``None`` for a store the house has not."""
+    """The house's floors, ``start`` with the slabs they have, and the trajectory arrays of ``shape``, at ``start`` all along.
+    These are the room, slab, upper and lower floors, tank, wood tank and upper slab, ``None`` for a store the house has not."""
     floors = floor_slabs(p)
     start = with_upper_slab(floors, start)
     slab, upper_slab = (start.slab_temperature, None) if len(floors) < 2 else kept_slabs(
@@ -3996,7 +3996,7 @@ class ThermalModel:
         T_wood = wood[:, 0].copy() if wood is not None else None
         # The single-zone branch carries the room as its own state (the
         # scalar step sets upper/lower to it rather than the other way
-        # round), so it is seeded here beside the rest, once: re-seeded in the
+        # round), so it is seeded here beside the rest. Re-seeded in the
         # loop it lost the sub-steps of step 0 already taken.
         T_room = room[:, 0].copy()
 

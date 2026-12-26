@@ -150,9 +150,8 @@ def kept(saved: Any, key: str, slab: Slab, ahead: bool, now: datetime, state: An
     """``slab``'s estimate in ``saved`` (``slab_keep``) under ``key``, advanced to ``now``, or None where it may not seed.
 
     The offline interval is priced by the model's own slab balance with no heat
-    delivered: the slab relaxes toward the zone it heats, its floor on a
-    two-zone model and the room otherwise, with its mass over its transfer as
-    ``tau``. Refused past :data:`KEPT_MAX_AGE_TAU` time constants
+    delivered. The slab relaxes toward the zone it heats, its floor on a
+    two-zone model and the room otherwise. ``tau`` is its mass over its transfer. Refused past :data:`KEPT_MAX_AGE_TAU` time constants
     and for a stamp ahead of the clock, raw or bounded by the store
     (``ahead``): its age is unknowable, never 0 (#775).
     """
