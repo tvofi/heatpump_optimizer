@@ -33,3 +33,4 @@
 1798262382 HB alive
 1798262511 HB waits for done-as-ab7f45c2ad
 1798262642 HB waits for done-as-9e7ba119bd
+1798262915 CKPT archscore's hub_solve_writes metric runs out of memory on the base P08 9e7ba119 alone, fine on main and the merge base; also kills entities.py and arch_score_head.py there snapshot 51adad479326
