@@ -285,7 +285,7 @@ gantt
 | R12-OWNER-POWER-SWITCH-ON-STOP | IN | 1 | done | - | -/- | - | Owner group (tvofi, 24 December), production, over the cap: when Home Assistant stops, the heat pump's power switch is turned back ON. |  |
 | R12-OWNER-EMITTER-CONDUCTANCE | IN | 1 | in-progress | - | -/- | - | Owner group (tvofi, 24 December), production, high, hotfix class, design first. |  |
 | R12-OWNER-SLOW-DEVICE-FALLBACK | IN | 2 | in-review | - | -/- | - | Owner group (tvofi, 24 December), production, high, design first. |  |
-| R12-OWNER-CIRCULATION-PLANNING | IN | 1 | in-progress | - | -/- | - | Owner group (tvofi, 24 December), owner class, above the cap, design first. |  |
+| R12-OWNER-CIRCULATION-PLANNING | IN | 1 | handoff | - | -/- | - | Owner group (tvofi, 24 December), owner class, above the cap, design first. |  |
 | R12-OWNER-MERGE-METHODS | C | 2 | not-started | - | opus/- | - | At the end of round 12, compare the merging methods used (merge train; one by one with admin merge; joined batch as one pull request) on throughput, lead tim... |  |
 | R12-OWNER-CARD-MODULES | CORE | 2 | handoff | - | opus/- | - | "do a feasibility study, and design and build it if feasible and truly more maintainable. |  |
 | R12-OWNER-DISINFECTION-CYCLE | CORE | 1 | in-progress | - | opus/- | - | Owner order 2026-12-25 (tvofi): a started disinfection must finish. |  |
