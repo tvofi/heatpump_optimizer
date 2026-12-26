@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/duty_switch.py:note_charge CLAMP_DROP a1749dad",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    rec.charge_peak_c = max(tank, rec.charge_peak_c or tank) if read and tank is not None else None",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`rec.charge_peak_c = (tank) if read and tank is not None else None`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2."
+}
