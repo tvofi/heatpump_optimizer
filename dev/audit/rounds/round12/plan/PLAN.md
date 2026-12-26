@@ -3190,3 +3190,7 @@ The four points of Revision 20 stand. New, or changed:
 - `plan_audit.py objective-check --write` over a scratch commit of this directory on main 659aa761a9: OBJECTIVE PASS, output in `OBJECTIVE-CHECK.txt`. The plan's own record, which prices the stages of 24 December and a start at each merge, closes on 2027-01-08T16:13Z at coordinator cap 2 (`PROJECTION.json`) and on 2027-01-08T00:55Z at cap 3 (`PROJECTION-r11.json`).
 - `brief_lint.mjs` on the roster there: 0 errors.
 - No suite, `prepr` or mutation run: this branch holds plan files only.
+
+### Deviation, 2026-12-26: the stateless-documents cut
+
+26 Dec: R12-OWNER-STATELESS-DOCS cut three ways: moves and records now (p1, p2), rulings and policy lines into R12-CLASS-CLOSE-GOV, handover rewrite stays (S). Closing date replay 2027-01-04T03:40Z at cap 3.
