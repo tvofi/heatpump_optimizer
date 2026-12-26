@@ -893,3 +893,56 @@
 # in the drawing. No state opens the Process view; tests/card.mjs pins its drawing.
 layout_editing_dragged  # "Edit layout" carries data-layout-edit
 layout_editing_tidy  # "Edit layout" carries data-layout-edit
+
+# R12-SIMPLIFY-P17: the process view loses the frame round the charging pump and
+# the figure "Δ = 0.00 kg/s". Every state's <style> loses their two rules
+# (.pv-laddomat, .pv-bal-delta) and nothing else in the state moves.
+no_plan  # R12-SIMPLIFY-P17: <style> without .pv-laddomat and .pv-bal-delta
+no_plan_expanded  # R12-SIMPLIFY-P17: <style> without .pv-laddomat and .pv-bal-delta
+plan_inline  # R12-SIMPLIFY-P17: <style> without .pv-laddomat and .pv-bal-delta
+plan_inline_sv  # R12-SIMPLIFY-P17: <style> without .pv-laddomat and .pv-bal-delta
+plan_short_window  # R12-SIMPLIFY-P17: <style> without .pv-laddomat and .pv-bal-delta
+custom_title_currency  # R12-SIMPLIFY-P17: <style> without .pv-laddomat and .pv-bal-delta
+hidden_series  # R12-SIMPLIFY-P17: <style> without .pv-laddomat and .pv-bal-delta
+score_open  # R12-SIMPLIFY-P17: <style> without .pv-laddomat and .pv-bal-delta
+expanded_plan  # R12-SIMPLIFY-P17: <style> without .pv-laddomat and .pv-bal-delta
+what_if_off  # R12-SIMPLIFY-P17: <style> without .pv-laddomat and .pv-bal-delta
+expanded_zoomed  # R12-SIMPLIFY-P17: <style> without .pv-laddomat and .pv-bal-delta
+draft_dirty_menu_open  # R12-SIMPLIFY-P17: <style> without .pv-laddomat and .pv-bal-delta
+draft_mid_drag  # R12-SIMPLIFY-P17: <style> without .pv-laddomat and .pv-bal-delta
+whatif_edited  # R12-SIMPLIFY-P17: <style> without .pv-laddomat and .pv-bal-delta
+whatif_weekly  # R12-SIMPLIFY-P17: <style> without .pv-laddomat and .pv-bal-delta
+override_active  # R12-SIMPLIFY-P17: <style> without .pv-laddomat and .pv-bal-delta
+shared_steps  # R12-SIMPLIFY-P17: <style> without .pv-laddomat and .pv-bal-delta
+shared_steps_hover  # R12-SIMPLIFY-P17: <style> without .pv-laddomat and .pv-bal-delta
+tooltip_hover  # R12-SIMPLIFY-P17: <style> without .pv-laddomat and .pv-bal-delta
+coarse_pointer  # R12-SIMPLIFY-P17: <style> without .pv-laddomat and .pv-bal-delta
+reduced_motion  # R12-SIMPLIFY-P17: <style> without .pv-laddomat and .pv-bal-delta
+setup_single_buffer  # R12-SIMPLIFY-P17: <style> without .pv-laddomat and .pv-bal-delta
+setup_two_tank  # R12-SIMPLIFY-P17: <style> without .pv-laddomat and .pv-bal-delta
+setup_coil  # R12-SIMPLIFY-P17: <style> without .pv-laddomat and .pv-bal-delta
+advisor_page  # R12-SIMPLIFY-P17: <style> without .pv-laddomat and .pv-bal-delta
+savings_page  # R12-SIMPLIFY-P17: <style> without .pv-laddomat and .pv-bal-delta
+savings_empty  # R12-SIMPLIFY-P17: <style> without .pv-laddomat and .pv-bal-delta
+health_page  # R12-SIMPLIFY-P17: <style> without .pv-laddomat and .pv-bal-delta
+setup_not_published  # R12-SIMPLIFY-P17: <style> without .pv-laddomat and .pv-bal-delta
+advisor_empty  # R12-SIMPLIFY-P17: <style> without .pv-laddomat and .pv-bal-delta
+layout_editing_dragged  # R12-SIMPLIFY-P17: <style> without .pv-laddomat and .pv-bal-delta
+layout_editing_tidy  # R12-SIMPLIFY-P17: <style> without .pv-laddomat and .pv-bal-delta
+picker_open_filtered  # R12-SIMPLIFY-P17: <style> without .pv-laddomat and .pv-bal-delta
+wood_alert  # R12-SIMPLIFY-P17: <style> without .pv-laddomat and .pv-bal-delta
+wood_lane  # R12-SIMPLIFY-P17: <style> without .pv-laddomat and .pv-bal-delta
+wood_whatif  # R12-SIMPLIFY-P17: <style> without .pv-laddomat and .pv-bal-delta
+away_toggle  # R12-SIMPLIFY-P17: <style> without .pv-laddomat and .pv-bal-delta
+away_return  # R12-SIMPLIFY-P17: <style> without .pv-laddomat and .pv-bal-delta
+away_status  # R12-SIMPLIFY-P17: <style> without .pv-laddomat and .pv-bal-delta
+boost_off  # R12-SIMPLIFY-P17: <style> without .pv-laddomat and .pv-bal-delta
+boost_running  # R12-SIMPLIFY-P17: <style> without .pv-laddomat and .pv-bal-delta
+boost_expiring  # R12-SIMPLIFY-P17: <style> without .pv-laddomat and .pv-bal-delta
+boost_no_dhw  # R12-SIMPLIFY-P17: <style> without .pv-laddomat and .pv-bal-delta
+boost_running_sv  # R12-SIMPLIFY-P17: <style> without .pv-laddomat and .pv-bal-delta
+history_panned  # R12-SIMPLIFY-P17: <style> without .pv-laddomat and .pv-bal-delta
+history_deep_panned  # R12-SIMPLIFY-P17: <style> without .pv-laddomat and .pv-bal-delta
+history_no_power  # R12-SIMPLIFY-P17: <style> without .pv-laddomat and .pv-bal-delta
+history_unavailable  # R12-SIMPLIFY-P17: <style> without .pv-laddomat and .pv-bal-delta
+history_pending  # R12-SIMPLIFY-P17: <style> without .pv-laddomat and .pv-bal-delta
