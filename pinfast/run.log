@@ -61,3 +61,6 @@
 02:38:44 harmless comment under tests/features_actuation.py: LIVES 83s
 02:38:44 KILLED custom_components/heatpump_optimizer/early_cutoff.py:210 CMP_BOUND by tests/features_actuation.py (85s): a clock set back 60 minutes after a cut keeps the pump off for MIN_OFF from then, not for 70 minutes (D1-s2-10's sibling); null: on a steady clock it is refused
 02:38:44 KILLED custom_components/heatpump_optimizer/early_cutoff.py:210 GUARD_OFF by tests/features_actuation.py (87s): a clock set back 60 minutes after a cut keeps the pump off for MIN_OFF from then, not for 70 minutes (D1-s2-10's sibling); null: on a steady clock it is refused
+02:39:30 unchanged tests/features_surface.py: rc=0 failed=0 96s
+02:39:46 harmless comment under tests/features_surface.py: LIVES 93s
+02:39:46 KILLED custom_components/heatpump_optimizer/frost_hold.py:173 GUARD_OFF by tests/features_surface.py (3s): frost hold: a hold still running keeps a later sample frozen
