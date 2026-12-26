@@ -14,6 +14,11 @@
     "old": "        if required is None:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to a failed check, at which the run was ended."
   },
+  "custom_components/heatpump_optimizer/slot_drivers.py:_direction GUARD_OFF 3dfbaa1e": {
+    "killed_by": "tests/features_surface.py",
+    "old": "    if cost == 0:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
   "custom_components/heatpump_optimizer/slot_drivers.py:_first_run RETURN_DEL 1aa52eb0": {
     "killed_by": "tests/features_surface.py",
     "old": "    return range(start, heats.index(False, start) if False in heats[start:] else len(heats))",
@@ -28,6 +33,11 @@
     "killed_by": "tests/features_surface.py",
     "old": "        if power is None or run is None:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
+  "custom_components/heatpump_optimizer/slot_drivers.py:mark_later_floor BOOLOP 5ed6e48b": {
+    "killed_by": "tests/features_surface.py",
+    "old": "        REASON_LATER_FLOOR if reason == REASON_SCHEDULED and i in why.steps else reason",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`REASON_LATER_FLOOR if reason == REASON_SCHEDULED or i in why.steps else reason`) took tests/features_surface.py from rc=0 failed=0 to a failed check, at which the run was ended."
   },
   "custom_components/heatpump_optimizer/slot_drivers.py:scored RETURN_DEL 9eb5da5a": {
     "killed_by": "tests/features_surface.py",
