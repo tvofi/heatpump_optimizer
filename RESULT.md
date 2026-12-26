@@ -6,7 +6,7 @@ main=fa4cebecc866c65898c444af7b823637e8886d04
 tree=80bf72c898b369f328c2f02fb1845118466c6876
 
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/structure.py rc=0 (53 s, logs/000.log)
-GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_plan.py: NOT RUN to its end yet: running for 6 min, last line: ok   part 2 D12 matrix: on every layout, valve mode, tank volume and PV row a zero-capacity source is the solve without one bit for bit, and free fuel never pla
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_plan.py: NOT RUN to its end yet: running for 9 min, last line: ok   T1 unforced: the breaching all-off arm loses to a holding descended arm on breach-priced ranking
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_actuation.py: NOT RUN
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/block_duty.py: NOT RUN
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/wood_advisor.py: NOT RUN
