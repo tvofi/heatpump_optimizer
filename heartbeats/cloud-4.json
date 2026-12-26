@@ -1,15 +1,14 @@
 {
   "worker": "cloud-4",
-  "updated_at": "2026-12-26T17:19:18Z",
+  "updated_at": "2026-12-26T17:25:20Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
     "review-r12-batch-h-1c21543d",
-    "fix-r12-owner-circulation-planning-r3",
-    "desrev-r12-owner-assistant-guide-figures-ff5889b2"
+    "fix-r12-owner-circulation-planning-r3"
   ],
-  "load_avg": "11.12",
-  "mem_free_mb": 13752,
-  "note": "claimed desrev-r12-owner-assistant-guide-figures-ff5889b2"
+  "load_avg": "13.17",
+  "mem_free_mb": 12076,
+  "note": "completed desrev-r12-owner-assistant-guide-figures-ff5889b2 (APPROVE)"
 }

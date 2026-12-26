@@ -1,7 +1,12 @@
 {
   "job_id": "desrev-r12-owner-assistant-guide-figures-ff5889b2",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-4",
-  "claimed_at": "2026-12-26T17:19:18Z",
-  "updated_at": "2026-12-26T17:19:18Z"
+  "verdict": "APPROVE",
+  "commit": "11246fad1c98633f4a2092eaea41df7f01bc7b4b",
+  "pushed_refs": {
+    "refs/heads/design-verdict/r12-owner-assistant-guide-figures": "11246fad1c98633f4a2092eaea41df7f01bc7b4b"
+  },
+  "note": "Design review: approve ff5889b2d4a4d7fac2c3cd25b36c17996a9f0889",
+  "updated_at": "2026-12-26T17:25:20Z"
 }
