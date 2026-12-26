@@ -109,3 +109,4 @@
 1798275184 HB waits for done-push
 1798275460 HB waits for done-push
 1798275580 HB DONE 4193d9379b88a19c3da9b872f2291e93c9f27a00 handoff/r12-move-m8, body fb02ae5051026c04db05be3cdb197efba5bd370a. Before merge: D5 scopes s4 and s9 go over 4500 with this move (s2, s10 already over); unpinned sites 927 against 779; the circulation repair is still to merge in. Leftover ref handoff-wip/r12-move-m8-body can be deleted.
+1798275584 DONE finished
