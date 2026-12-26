@@ -12012,11 +12012,11 @@ _oe_saved = _json.dumps(_oe_home._thermal_learning_payload())
 _oe_back = _zk_reload(_json.loads(_oe_saved), (), **_ZK_TWO)
 _oe_now = _oe_back[3]._thermal_params
 R.check("a two-floor store loads, publishes the ratio it learned to the model, and saves back the same bytes",
-        _oe_back[0] == {_zl.LOWER: (1.4, 9)} and _oe_now.zone_ratios == (1.0, _oe_now.lower_floor_loss_ratio) == (1.0, 1.4)
+        _oe_back[0] == {_zl.LOWER: (1.4, 9)} and _oe_now.lower_floor_loss_ratio == 1.4
         and _oe_now.zone_heat_losses[1] == _oe_now.lower_floor_heat_loss * 1.4
         and [z.zone_id for z in _zl.split_zones(_oe_now, _oe_back[3]._config)] == [_zl.LOWER]
         and _json.dumps(_oe_back[3]._thermal_learning_payload()) == _oe_saved and '"lower_floor_loss_samples": 9' in _oe_saved,
-        f"{_oe_back[:3]} {_oe_now.zone_ratios}")
+        f"{_oe_back[:3]} {_oe_now.zone_heat_losses}")
 
 
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))

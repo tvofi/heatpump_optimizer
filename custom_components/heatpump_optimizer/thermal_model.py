@@ -628,11 +628,6 @@ class ThermalParameters:
         return self.zone_groups or legacy_zone_groups(self)
 
     @property
-    def zone_ratios(self) -> tuple[float, ...]:
-        """The learned ratio on the loss of each of ``zones``; the first of one zone or two floors has none."""
-        return self.zone_loss_ratios if self.zone_groups else (1.0, self.lower_floor_loss_ratio)[:len(self.zones)]
-
-    @property
     def nzone_active(self) -> bool:
         """Whether the house runs its configured zone groups, whatever its other zone settings say."""
         return bool(self.zone_groups)
@@ -650,15 +645,13 @@ class ThermalParameters:
     @property
     def zone_heat_losses(self) -> tuple[float, ...]:
         """Each zone's loss after the learned redistribution, kW/°C, before the learned scale."""
-        return tuple(base * ratio for base, ratio in zip(self.zone_loss_bases, self.zone_ratios))
+        ratios = self.zone_loss_ratios if self.zone_groups else (1.0, self.lower_floor_loss_ratio)
+        return tuple(base * ratio for base, ratio in zip(self.zone_loss_bases, ratios))
 
     @property
     def zone_loss_bases(self) -> tuple[float, ...]:
-        """Each zone's configured loss, kW/°C: what its learned ratio multiplies.
-
-        One zone or two floors state theirs in kW/°C. The shares of configured
-        groups are weights, which divide that same house's loss.
-        """
+        """Each zone's configured loss, kW/°C, which its learned ratio multiplies. Configured
+        groups state weights: they divide the loss the one zone or the two floors state."""
         own = tuple(g.ua_share for g in legacy_zone_groups(self))
         if not self.zone_groups:
             return own
@@ -676,16 +669,9 @@ class ThermalParameters:
 
     @property
     def envelope_thermal_mass(self) -> float:
-        """Heat capacity inside the envelope as the dynamics store it, kWh/°C.
-
-        The zones -- or the single room -- and the emitter slab between them:
-        the stores the house's loss drains (R10-SCORES). The room mass alone
-        left out the slow mass ``presets.derive`` puts in the slab of a
-        floor-heated house, and on a two-zone house is a mass the two-zone
-        step never reads.
-        """
-        zones = self.zones
-        return sum(g.thermal_mass_kwh_per_k for g in zones) + sum(g.slab_mass_kwh_per_k for g in zones)
+        """Heat capacity inside the envelope as the dynamics store it, kWh/°C: every
+        zone's air and slab, the stores the house's loss drains (R10-SCORES)."""
+        return sum(g.thermal_mass_kwh_per_k for g in self.zones) + sum(g.slab_mass_kwh_per_k for g in self.zones)
 
     #: Memo for `buffer_tank_heat_loss_coefficient`, keyed on its own inputs.
     #: `init=False` and `compare=False` so it is neither a constructor argument
