@@ -4918,7 +4918,7 @@
    "wave": 12,
    "resume": {
     "stage": "in-review",
-    "branch": null,
+    "branch": "handoff-wip/r12-fix-r12-text-comments-tooling-tests-comms",
     "commit": null,
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
@@ -13182,7 +13182,8 @@
    "brief": "Owner group (tvofi, 24 December), owner class, above the cap, design first. The optimizer plans the space circulation pump on and off as an actuator, so a hot buffer tank keeps its heat instead of overshooting the rooms. The design starts now; building waits for part 1 of R12-OWNER-EMITTER-CONDUCTANCE. Design at design/r12-owner-circulation-planning.\n\nOwner, 2026-12-25: \"When you do optimizations like this, be sure that the solutions is simple, general and doesn\u2019t create unnecessary complexity by special case handling, aligned with the audit generality dimension, the objective function and the architecture dimension.\" In practice: no gate, threshold or branch that exists because one test row failed; a limit comes from physics, a user setting or a measured budget; one judgement of a plan, not one per arm; the handoff lists every rule and constant it adds with its reason and what happens without it, and the architecture score before and after. Review blocks on a special case without a general reason.",
    "resume": {
     "stage": "in-progress",
-    "note": "overlap admitted (R12-TEXT-comments-production, R12-TEXT-verify-comments): Owner order 24 December: plan the circulation pump 2026-12-25: fix review of Part 1 blocked at ece754ae17 (verdict 4e75893505): rows worse over three days (installs 661, 8, 655; matrix row 7 behind a 3-way valve). Waits for a choice: Part 2 lands with Part 1, or the owner rules that the one-day run decides. 2026-12-25: decided A: part 1 (ece754ae17) and part 2 (the plan knows that the water stands) land together as one head, no row exception. Part 2 queued on opus (fix-r12-owner-circulation-planning-p2); short checks first (installs 661, 8, 655, matrix row 7), the wide three-day play once on the head joined with the final D2 head; D2 lands first."
+    "note": "overlap admitted (R12-TEXT-comments-production, R12-TEXT-verify-comments): Owner order 24 December: plan the circulation pump 2026-12-25: fix review of Part 1 blocked at ece754ae17 (verdict 4e75893505): rows worse over three days (installs 661, 8, 655; matrix row 7 behind a 3-way valve). Waits for a choice: Part 2 lands with Part 1, or the owner rules that the one-day run decides. 2026-12-25: decided A: part 1 (ece754ae17) and part 2 (the plan knows that the water stands) land together as one head, no row exception. Part 2 queued on opus (fix-r12-owner-circulation-planning-p2); short checks first (installs 661, 8, 655, matrix row 7), the wide three-day play once on the head joined with the final D2 head; D2 lands first.",
+    "branch": "handoff-wip/r12-fix-r12-owner-circulation-planning-comms"
    },
    "carry": [
     "Owner order, 25 December: every feature must behave correctly in any supported combination of install: a combination matrix taken from the code and the forms (zones, emitter kinds, valves, stores, heat sources, actuators, heating and cooling, each optional sensor), a test per row or the named reason it stays as today, and the null control (byte-identical without the feature's inputs). A feature must never negatively affect ANY setup in the combination matrix of heating installs (dimension D12), always, for every feature. Compare before and after per row of the D12 matrix (check_scopes.py --population, enumerate.py d12-cells --pairs, tests/generality_matrix.py), in an independent plant: hours under the minimum, overshoot, cost with the store's end heat priced, starts, hot water. No row may get worse beyond the harness's measured noise; a worse row blocks, or the feature stays off there and behaves as today. Design review and fix review block on it."
@@ -13418,7 +13419,8 @@
    "brief": "Owner group (tvofi, 25 December), production, above the cap, design first. Seam: physical model, combi store. Decision: whether a combi store is modelled as two zones, and which combi code is deleted by it. Design at design/r12-owner-combi-layered; design review on opus; the build is a round-12 group after R12-SEAM-solver-tank-credit, which ships first for the mixed node and gets no further combi rules; the small direct-draw group carry and h8 move here. Data and candidate: the designer job design-r12-owner-combi-layered. Solutions simple and general, no rule for one row.",
    "resume": {
     "stage": "design",
-    "note": "design job queued on opus 2026-12-25; overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-verify-comments): owner group 25 December: combi store as two zones, design first | set-files files ['custom_components/heatpump_optimizer/thermal_model.py', 'custom_components/heatpump_optimizer/optimizer.py', 'custom_components/heatpump_optimizer/config_flow.py'] -> ['custom_components/heatpump_optimizer/thermal_model.py', 'custom_components/heatpump_optimizer/optimizer.py', 'custom_components/heatpump_optimizer/config_flow.py', 'custom_components/heatpump_optimizer/valve_store.py', 'custom_components/heatpump_optimizer/zone_physics.py', 'custom_components/heatpump_optimizer/dhw_charges.py', 'custom_components/heatpump_optimizer/dhw_planner.py', 'custom_components/heatpump_optimizer/coordinator.py']; hot_files [] -> ['optimizer.py', 'thermal_model.py', 'valve_store.py', 'coordinator.py'] (cite origin/plan/r12-simplify@0a305e1fa3)"
+    "note": "design job queued on opus 2026-12-25; overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-verify-comments): owner group 25 December: combi store as two zones, design first | set-files files ['custom_components/heatpump_optimizer/thermal_model.py', 'custom_components/heatpump_optimizer/optimizer.py', 'custom_components/heatpump_optimizer/config_flow.py'] -> ['custom_components/heatpump_optimizer/thermal_model.py', 'custom_components/heatpump_optimizer/optimizer.py', 'custom_components/heatpump_optimizer/config_flow.py', 'custom_components/heatpump_optimizer/valve_store.py', 'custom_components/heatpump_optimizer/zone_physics.py', 'custom_components/heatpump_optimizer/dhw_charges.py', 'custom_components/heatpump_optimizer/dhw_planner.py', 'custom_components/heatpump_optimizer/coordinator.py']; hot_files [] -> ['optimizer.py', 'thermal_model.py', 'valve_store.py', 'coordinator.py'] (cite origin/plan/r12-simplify@0a305e1fa3)",
+    "branch": "handoff-wip/r12-design-r12-owner-combi-layered-comms"
    },
    "carry": [
     "FROM tvofi, 25 December, verbatim: \"It is key that bankaifans install remains at least as good as today, since it is the one known live installation. Under the generality rule it should also work for any combination of a common combi tank setup and other piping and heat pumps.\" So: 1. Acceptance: that setup (coil store, single_tank_valve, smart_write, one probe high up, on_off pump with a high running floor) is not worse than v11.2.0 on a layered plant that matches its CSV. Reviewer 2 (agent ad0b3d92c76b) builds that plant and harness; you use it instead of one of your own. 2. The matrix covers coil, tank-in-tank and fresh-water station, with and without wood or solar heat, floor heating, radiators, one and several circuits, valve or none, one or two probes, modulating and on/off pumps, and a pump without a diverter that charges the whole tank. 3. Existing installs move over without a new question; what cannot be known from one probe is learned, or asked once with a safe default. 4. History: one mixed node since the option was first built (1743a1392fb, 2026-11-08); it is a known limit, no regression.",
@@ -13744,7 +13746,8 @@
    "brief": "Owner group, tvofi 25 December, design first (opus), all this round. Part 1: a weekly set-up check of the sensors' history inside the house that says what does not fit, and a page of outcomes, both without a model. Part 2: the model turns the user's words into set-up answers, explains findings, and suggests figures from sensor data only where truly helpful. Part 3: trying values for price against comfort, only if the ten-house test and the time on a small computer hold. Shares files with R12-CLASS-CLOSE-PRODUCT's assistant faults, R12-NZONE-CONFIG-FLOW and R12-MOVE-M4; goes before the text groups.",
    "resume": {
     "stage": "in-progress",
-    "note": "overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-comments-production, R12-TEXT-verify-comments): An owner group of 25 December; the text and docs groups that share its files are ordered after it. | set-files files ['custom_components/heatpump_optimizer/assistant.py', 'custom_components/heatpump_optimizer/assistant_flow.py', 'custom_components/heatpump_optimizer/config_flow.py'] -> ['custom_components/heatpump_optimizer/assistant.py', 'custom_components/heatpump_optimizer/assistant_flow.py', 'custom_components/heatpump_optimizer/config_flow.py', 'custom_components/heatpump_optimizer/strings.json', 'custom_components/heatpump_optimizer/translations/da.json', 'custom_components/heatpump_optimizer/translations/de.json', 'custom_components/heatpump_optimizer/translations/en.json', 'custom_components/heatpump_optimizer/translations/fi.json', 'custom_components/heatpump_optimizer/translations/nb.json', 'custom_components/heatpump_optimizer/translations/sv.json']; hot_files [] -> ['assistant.py', 'assistant_flow.py', 'config_flow.py', 'strings.json'] (cite origin/plan/r12-simplify@0a305e1fa3)"
+    "note": "overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-comments-production, R12-TEXT-verify-comments): An owner group of 25 December; the text and docs groups that share its files are ordered after it. | set-files files ['custom_components/heatpump_optimizer/assistant.py', 'custom_components/heatpump_optimizer/assistant_flow.py', 'custom_components/heatpump_optimizer/config_flow.py'] -> ['custom_components/heatpump_optimizer/assistant.py', 'custom_components/heatpump_optimizer/assistant_flow.py', 'custom_components/heatpump_optimizer/config_flow.py', 'custom_components/heatpump_optimizer/strings.json', 'custom_components/heatpump_optimizer/translations/da.json', 'custom_components/heatpump_optimizer/translations/de.json', 'custom_components/heatpump_optimizer/translations/en.json', 'custom_components/heatpump_optimizer/translations/fi.json', 'custom_components/heatpump_optimizer/translations/nb.json', 'custom_components/heatpump_optimizer/translations/sv.json']; hot_files [] -> ['assistant.py', 'assistant_flow.py', 'config_flow.py', 'strings.json'] (cite origin/plan/r12-simplify@0a305e1fa3)",
+    "branch": "handoff-wip/r12-fix-r12-owner-assistant-guide-1a-comms"
    },
    "carry": [
     "tvofi, 25 December, verbatim, on the button that asks the model for tuning proposals: \"Yes, remove the button once the setup check replaces it\". In R12-OWNER-ASSISTANT-GUIDE: part 1 (set-up check and page of outcomes) and the removal of the button with everything that serves only it (prompt building, parse of the reply, service field, texts in six languages, docs, tests) land in ONE release, never the removal first; the design lists what goes and what the free-text part still uses; archscore before and after. A release line tells users what replaces it. Part 0 is only the 200-character fault, and only if the free text survives.",
@@ -13989,7 +13992,7 @@
    "wave": 12,
    "resume": {
     "stage": "in-progress",
-    "branch": null,
+    "branch": "handoff-wip/r12-fix-r12-simplify-p08-comms",
     "commit": null,
     "last_step": null,
     "next_step": "dispatch fixer.md",
@@ -14402,7 +14405,7 @@
    "wave": 12,
    "resume": {
     "stage": "not-started",
-    "branch": null,
+    "branch": "handoff-wip/r12-fix-r12-owner-emitter-p2-comms",
     "commit": null,
     "last_step": null,
     "next_step": "dispatch fixer.md",
@@ -14636,7 +14639,7 @@
    "wave": 12,
    "resume": {
     "stage": "in-progress",
-    "branch": null,
+    "branch": "handoff-wip/r12-fix-r12-simplify-p04-comms",
     "commit": null,
     "last_step": null,
     "next_step": "dispatch fixer.md",
@@ -15083,7 +15086,7 @@
    "wave": 12,
    "resume": {
     "stage": "not-started",
-    "branch": null,
+    "branch": "handoff-wip/r12-design-r12-seam-actuation-feedback-p2-comms",
     "commit": null,
     "last_step": null,
     "next_step": "dispatch designer.md",
@@ -15423,7 +15426,8 @@
    "resume": {
     "stage": "not-started",
     "next_step": "dispatch fixer.md",
-    "note": "overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-verify-comments, R12-OWNER-EMITTER-P2, R12-ONE-ENGINE-CPU, R12-ONE-ENGINE, R12-ONE-ENGINE-P1): plan r12 split of R12-ONE-ENGINE into four parts (coordinator, 26 December); the shared files are part of the approved designs order"
+    "note": "overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-verify-comments, R12-OWNER-EMITTER-P2, R12-ONE-ENGINE-CPU, R12-ONE-ENGINE, R12-ONE-ENGINE-P1): plan r12 split of R12-ONE-ENGINE into four parts (coordinator, 26 December); the shared files are part of the approved designs order",
+    "branch": "handoff-wip/r12-fix-r12-one-engine-p2-comms"
    },
    "carry": [
     "Design review 5de7b8d89d, item part2-many-groups: the handoff gives the whole solve of houses with 4, 16 and 32 groups, before and after, and whether each stays under 30 s; a direct emitter needs no slab row. If 32 groups pass 30 s, part 2 waits for R12-ONE-ENGINE-CPU as part 4 does.",
@@ -15678,7 +15682,7 @@
    "brief": "Owner order (tvofi, 26 December): \"I want you to add recording the cause of every bug\". Extend loop_ledger.py and roster_edit.py, no second record: every verified objective bug (by finding id or issue) gets found_by, owned_by, caused_by = the pull request that introduced it, \"original\" or \"external\". A command proposes the cause from the fix's changed lines (blame to the introducing merge); the fix reviewer confirms or corrects it, never the fixer. --require-recorded refuses a round close with a gap. Backfill round 12's judged bugs and escapes and print injected, whole and per dimension; unread stays unread. Null: a planted wrong cause is refused; a deleted row reddens.",
    "resume": {
     "stage": "in-progress",
-    "branch": null,
+    "branch": "handoff-wip/r12-fix-r12-owner-bug-cause-comms",
     "commit": "0445b7ff4aa7c3fc9e1357309b0dcae9b82a3e78",
     "last_step": null,
     "next_step": "dispatch fixer.md",
@@ -15770,7 +15774,7 @@
    "brief": "Owner order (tvofi, 26 December): \"automated tests across all setups (to a reasonable/realistic degree)\". Design first (opus). Build on tests/generality_matrix.py and product_reads.py generality, no second matrix: the smallest set of whole houses covering every level and pair, full rows for features sharing a store, zone or actuator, plus the known installs (R12-OWNER-INSTALL-REPLAY owns them); each house runs through the coordinator end to end and asserts outcomes (plan published, writes equal plan and are released, no limit broken, no feature worse than off beyond the null). A pull request runs the rows its diff can reach, in minutes; the whole set nightly in shards; row count, wall time and what is not covered are printed. Known-red rows are named findings with an owner.",
    "resume": {
     "stage": "design",
-    "branch": null,
+    "branch": "handoff-wip/r12-design-r12-owner-setup-tests-comms",
     "commit": null,
     "last_step": null,
     "next_step": "dispatch fixer.md",
