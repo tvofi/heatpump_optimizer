@@ -4,3 +4,6 @@
 1798273973 INBOX acked through 1
 1798274046 HB waits for done-dl
 1798274099 DONE finished: result is final
+1798274460 HALT ended the run 17950
+1798274461 HALT ciproxy/deeplink-all-main0 stays as the box published it, 44c8e5a53a3e
+1798274461 DONE STOPPED: Your work is published: end the session now and free the place.
