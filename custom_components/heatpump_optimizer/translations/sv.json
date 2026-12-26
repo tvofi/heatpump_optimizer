@@ -1231,10 +1231,14 @@
           "circulation": {
             "name": "Cirkulationspump",
             "data": {
-              "space_circulation_pump_entity": "Brytare för värmesystemets cirkulationspump (valfritt)"
+              "space_circulation_pump_entity": "Brytare för värmesystemets cirkulationspump (valfritt)",
+              "upper_fan_entity": "Övervåningens fläktkonvektorer: igång",
+              "lower_fan_entity": "Nedervåningens fläktkonvektorer: igång"
             },
             "data_description": {
-              "space_circulation_pump_entity": "En brytare som styr värmesystemets cirkulationspump. Om satt pausas pumpen bara i stunder som bevisligen är sysslolösa och varma — den går alltid när värme är planerad, när det är minusgrader ute eller när något rum är nära sin komfortgräns."
+              "space_circulation_pump_entity": "En brytare som styr värmesystemets cirkulationspump. Om satt pausas pumpen bara i stunder som bevisligen är sysslolösa och varma — den går alltid när värme är planerad, när det är minusgrader ute eller när något rum är nära sin komfortgräns.",
+              "upper_fan_entity": "Valfritt. En av/på-entitet som visar om fläktarna går. Medan den visar av används inte värmen från dessa värmare för inlärning. Planen räknar ändå med fläktarna, eftersom många startar först när varmt vatten når dem. Utan entitet, eller när den inte kan läsas, antas fläktarna gå.",
+              "lower_fan_entity": "Valfritt. En av/på-entitet som visar om fläktarna går. Medan den visar av används inte värmen från dessa värmare för inlärning. Planen räknar ändå med fläktarna, eftersom många startar först när varmt vatten når dem. Utan entitet, eller när den inte kan läsas, antas fläktarna gå."
             }
           },
           "room_source": {
@@ -1408,6 +1412,29 @@
               "heated_area_m2": "Allt skalas efter denna, så det är siffran det är värt att få närmast rätt.",
               "lower_floor_emitter": "En värmd platta är ett stort lager som laddas aktivt, vilket gör förvärmning både mer värdefull och mer nödvändig.",
               "upper_floor_emitter": "Radiatorer svarar på minuter, golvvärme på timmar. Används bara för ett tvåzonshus, där den avgör övre våningens värmelager och hur dess värme levereras. Ett enzonshus modelleras enbart utifrån svaret för nedre våningens uppvärmning."
+            }
+          },
+          "emitters": {
+            "name": "Flera sorters värmare och deras storlek",
+            "data": {
+              "upper_emitter_kinds": "Övervåning: vad som avger värmen",
+              "upper_radiators_size": "Övervåningens radiatorer: total effekt vid 75/65/20 °C",
+              "upper_floor_size": "Övervåning: yta med golvvärme",
+              "upper_fan_convectors_size": "Övervåningens fläktkonvektorer: total effekt vid 75/65/20 °C",
+              "lower_emitter_kinds": "Nedervåning: vad som avger värmen",
+              "lower_radiators_size": "Nedervåningens radiatorer: total effekt vid 75/65/20 °C",
+              "lower_floor_size": "Nedervåning: yta med golvvärme",
+              "lower_fan_convectors_size": "Nedervåningens fläktkonvektorer: total effekt vid 75/65/20 °C"
+            },
+            "data_description": {
+              "upper_emitter_kinds": "Valfritt. Välj alla sorter som våningen har om den har mer än en, eller fläktkonvektorer. Väljs ingen gäller svaret om våningens värme ovan. Våningens värme delas efter storlek när alla sorter har en, annars lika.",
+              "upper_radiators_size": "Valfritt. Summera märkeffekten för våningens radiatorer vid 75/65/20 °C, från databladen. Radiatorer ger mycket mer värme av varmare vatten, och planen räknar med det. Tomt: beräknas från husets värmeförlust.",
+              "upper_floor_size": "Valfritt. Golvytan med värmeslingor eller uppvärmd platta. Tomt: beräknas från husets värmeförlust.",
+              "upper_fan_convectors_size": "Valfritt. Summera märkeffekten för våningens fläktkonvektorer vid 75/65/20 °C. En fläkt som står still läses som igång, om du inte väljer dess entitet på sidan Värmesystem och värmelagring när den här sidan är sparad.",
+              "lower_emitter_kinds": "Valfritt. Välj alla sorter som våningen har om den har mer än en, eller fläktkonvektorer. Väljs ingen gäller svaret om våningens värme ovan. Ett hus med en zon använder fälten för nedervåningen.",
+              "lower_radiators_size": "Valfritt. Summera märkeffekten för våningens radiatorer vid 75/65/20 °C, från databladen. Radiatorer ger mycket mer värme av varmare vatten, och planen räknar med det. Tomt: beräknas från husets värmeförlust.",
+              "lower_floor_size": "Valfritt. Golvytan med värmeslingor eller uppvärmd platta. Tomt: beräknas från husets värmeförlust.",
+              "lower_fan_convectors_size": "Valfritt. Summera märkeffekten för våningens fläktkonvektorer vid 75/65/20 °C. En fläkt som står still läses som igång, om du inte väljer dess entitet på sidan Värmesystem och värmelagring när den här sidan är sparad."
             }
           },
           "derivation": {
@@ -2250,7 +2277,9 @@
       "assistant_one_source": "Fyll i antingen svarsfältet eller AI Task-entiteten, inte båda.",
       "assistant_ai_task_unavailable": "Ingen AI Task-entitet som kan generera data är tillgänglig. Välj en annan entitet eller använd kopiera-och-klistra-assistenten.",
       "assistant_ai_task_failed": "AI Task-entiteten returnerade inget användbart svar inom 60 sekunder. Försök igen, eller använd kopiera-och-klistra-assistenten.",
-      "assistant_no_source": "Klistra in assistentens svar eller välj en AI Task-entitet och skicka sedan."
+      "assistant_no_source": "Klistra in assistentens svar eller välj en AI Task-entitet och skicka sedan.",
+      "emitter_kinds_against_answer": "Golvvärme måste finnas både i listan och i svaret för våningen ovan, eller i ingetdera: svaret avgör hur mycket värme golvet lagrar.",
+      "emitter_size_without_kind": "Storleken hör inte till någon värmare. Välj sorten i listan för samma våning, eller töm storleken."
     },
     "abort": {
       "already_configured": "En annan post använder redan den här priskällan med de här enheterna, så inget sparades. Ändra den posten eller välj andra enheter här.",
@@ -2293,7 +2322,8 @@
     "emitter": {
       "options": {
         "floor": "Golvvärme",
-        "radiators": "Radiatorer"
+        "radiators": "Radiatorer",
+        "fan_convectors": "Fläktkonvektorer"
       }
     },
     "peak_window": {
@@ -2780,6 +2810,10 @@
           "price_entity_no_series": "Den sensorn publicerar ingen prisserie. Välj en prissensor från en prisintegration som Nord Pool, med dagens och morgondagens priser."
         }
       }
+    },
+    "emitter_kind_unknown": {
+      "title": "En sorts värmare är okänd",
+      "description": "Inställningarna anger en sorts värmare som den här versionen inte känner till: {kinds}. Den behandlas som radiatorer, utan sin storlek. Öppna sidan Hustyp och värmesystem, välj rätt sort och spara, eller uppdatera integrationen."
     }
   },
   "device": {

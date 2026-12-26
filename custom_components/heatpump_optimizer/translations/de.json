@@ -1231,10 +1231,14 @@
           "circulation": {
             "name": "Umwälzpumpe",
             "data": {
-              "space_circulation_pump_entity": "Schalter der Heizungsumwälzpumpe (optional)"
+              "space_circulation_pump_entity": "Schalter der Heizungsumwälzpumpe (optional)",
+              "upper_fan_entity": "Gebläsekonvektoren im Obergeschoss: in Betrieb",
+              "lower_fan_entity": "Gebläsekonvektoren im Untergeschoss: in Betrieb"
             },
             "data_description": {
-              "space_circulation_pump_entity": "Ein Schalter, der die Heizungsumwälzpumpe steuert. Wenn gesetzt, wird die Pumpe nur in Zeitfenstern pausiert, die nachweislich im Leerlauf und warm sind – sie läuft immer, wenn Wärme geplant ist, wenn es draußen friert oder wenn ein Raum nahe an seiner Komfortuntergrenze liegt."
+              "space_circulation_pump_entity": "Ein Schalter, der die Heizungsumwälzpumpe steuert. Wenn gesetzt, wird die Pumpe nur in Zeitfenstern pausiert, die nachweislich im Leerlauf und warm sind – sie läuft immer, wenn Wärme geplant ist, wenn es draußen friert oder wenn ein Raum nahe an seiner Komfortuntergrenze liegt.",
+              "upper_fan_entity": "Optional. Eine Ein/Aus-Entität, die zeigt, ob die Gebläse laufen. Solange sie Aus meldet, wird die Abgabe dieser Heizflächen nicht zum Lernen verwendet. Der Plan rechnet trotzdem mit den Gebläsen, weil viele erst anlaufen, wenn warmes Wasser ankommt. Ohne Entität, oder solange sie nicht lesbar ist, gelten die Gebläse als laufend.",
+              "lower_fan_entity": "Optional. Eine Ein/Aus-Entität, die zeigt, ob die Gebläse laufen. Solange sie Aus meldet, wird die Abgabe dieser Heizflächen nicht zum Lernen verwendet. Der Plan rechnet trotzdem mit den Gebläsen, weil viele erst anlaufen, wenn warmes Wasser ankommt. Ohne Entität, oder solange sie nicht lesbar ist, gelten die Gebläse als laufend."
             }
           },
           "room_source": {
@@ -1408,6 +1412,29 @@
               "heated_area_m2": "Alles wird mit diesem Wert skaliert, daher lohnt es sich, ihn möglichst genau anzugeben.",
               "lower_floor_emitter": "Ein beheizter Estrich ist ein großer Speicher, der aktiv geladen wird – das Vorheizen wird dadurch wertvoller und zugleich notwendiger.",
               "upper_floor_emitter": "Heizkörper reagieren in Minuten, eine Fußbodenheizung in Stunden. Wird nur für ein Zwei-Zonen-Haus verwendet; dort legt sie den Wärmespeicher des Obergeschosses fest und wie dessen Wärme abgegeben wird. Ein Haus mit einer Zone wird allein aus der Heizungsangabe der unteren Etage modelliert."
+            }
+          },
+          "emitters": {
+            "name": "Mehrere Arten von Heizflächen und ihre Größe",
+            "data": {
+              "upper_emitter_kinds": "Obergeschoss: was die Wärme abgibt",
+              "upper_radiators_size": "Heizkörper im Obergeschoss: Gesamtleistung bei 75/65/20 °C",
+              "upper_floor_size": "Obergeschoss: Fläche mit Fußbodenheizung",
+              "upper_fan_convectors_size": "Gebläsekonvektoren im Obergeschoss: Gesamtleistung bei 75/65/20 °C",
+              "lower_emitter_kinds": "Untergeschoss: was die Wärme abgibt",
+              "lower_radiators_size": "Heizkörper im Untergeschoss: Gesamtleistung bei 75/65/20 °C",
+              "lower_floor_size": "Untergeschoss: Fläche mit Fußbodenheizung",
+              "lower_fan_convectors_size": "Gebläsekonvektoren im Untergeschoss: Gesamtleistung bei 75/65/20 °C"
+            },
+            "data_description": {
+              "upper_emitter_kinds": "Optional. Wählen Sie alle Arten, die dieses Geschoss hat, wenn es mehr als eine ist, oder Gebläsekonvektoren. Ist nichts gewählt, gilt die Antwort zur Heizung des Geschosses oben. Die Wärme des Geschosses wird nach Größe aufgeteilt, wenn jede Art eine hat, sonst gleichmäßig.",
+              "upper_radiators_size": "Optional. Zählen Sie die Nennleistung der Heizkörper dieses Geschosses bei 75/65/20 °C aus den Datenblättern zusammen. Heizkörper geben mit heißerem Wasser deutlich mehr Wärme ab, und der Plan rechnet damit. Leer: aus dem Wärmeverlust des Hauses berechnet.",
+              "upper_floor_size": "Optional. Die Bodenfläche mit Heizrohren oder beheiztem Estrich. Leer: aus dem Wärmeverlust des Hauses berechnet.",
+              "upper_fan_convectors_size": "Optional. Zählen Sie die Nennleistung der Gebläsekonvektoren dieses Geschosses bei 75/65/20 °C zusammen. Ein stehendes Gebläse gilt als laufend, sofern Sie nicht nach dem Speichern dieser Seite seine Entität auf der Seite Heizsystem und Wärmespeicher wählen.",
+              "lower_emitter_kinds": "Optional. Wählen Sie alle Arten, die dieses Geschoss hat, wenn es mehr als eine ist, oder Gebläsekonvektoren. Ist nichts gewählt, gilt die Antwort zur Heizung des Geschosses oben. Ein Haus mit einer Zone verwendet die Felder des Untergeschosses.",
+              "lower_radiators_size": "Optional. Zählen Sie die Nennleistung der Heizkörper dieses Geschosses bei 75/65/20 °C aus den Datenblättern zusammen. Heizkörper geben mit heißerem Wasser deutlich mehr Wärme ab, und der Plan rechnet damit. Leer: aus dem Wärmeverlust des Hauses berechnet.",
+              "lower_floor_size": "Optional. Die Bodenfläche mit Heizrohren oder beheiztem Estrich. Leer: aus dem Wärmeverlust des Hauses berechnet.",
+              "lower_fan_convectors_size": "Optional. Zählen Sie die Nennleistung der Gebläsekonvektoren dieses Geschosses bei 75/65/20 °C zusammen. Ein stehendes Gebläse gilt als laufend, sofern Sie nicht nach dem Speichern dieser Seite seine Entität auf der Seite Heizsystem und Wärmespeicher wählen."
             }
           },
           "derivation": {
@@ -2250,7 +2277,9 @@
       "assistant_one_source": "Füllen Sie entweder das Antwortfeld oder die AI-Task-Entität aus, nicht beide.",
       "assistant_ai_task_unavailable": "Es ist keine AI-Task-Entität verfügbar, die Daten erzeugen kann. Wählen Sie eine andere Entität oder nutzen Sie den Kopieren-und-Einfügen-Assistenten.",
       "assistant_ai_task_failed": "Die AI-Task-Entität hat innerhalb von 60 Sekunden keine brauchbare Antwort geliefert. Versuchen Sie es erneut oder nutzen Sie den Kopieren-und-Einfügen-Assistenten.",
-      "assistant_no_source": "Fügen Sie die Antwort des Assistenten ein oder wählen Sie eine AI-Task-Entität und senden Sie dann ab."
+      "assistant_no_source": "Fügen Sie die Antwort des Assistenten ein oder wählen Sie eine AI-Task-Entität und senden Sie dann ab.",
+      "emitter_kinds_against_answer": "Fußbodenheizung muss sowohl in dieser Liste als auch in der Antwort für dieses Geschoss oben stehen, oder in keiner von beiden: Die Antwort bestimmt, wie viel Wärme der Boden speichert.",
+      "emitter_size_without_kind": "Diese Größe gehört zu keiner Heizfläche. Wählen Sie die Art in der Liste desselben Geschosses, oder leeren Sie die Größe."
     },
     "abort": {
       "already_configured": "Ein anderer Eintrag verwendet diese Preisquelle bereits mit diesen Entitäten, daher wurde nichts gespeichert. Ändern Sie jenen Eintrag oder wählen Sie hier andere Entitäten.",
@@ -2293,7 +2322,8 @@
     "emitter": {
       "options": {
         "floor": "Fußbodenheizung",
-        "radiators": "Heizkörper"
+        "radiators": "Heizkörper",
+        "fan_convectors": "Gebläsekonvektoren"
       }
     },
     "peak_window": {
@@ -2780,6 +2810,10 @@
           "price_entity_no_series": "Dieser Sensor veröffentlicht keine Preisreihe. Wähle einen Preissensor aus einer Preisintegration wie Nord Pool, mit den Preisen für heute und morgen."
         }
       }
+    },
+    "emitter_kind_unknown": {
+      "title": "Eine Art von Heizfläche ist nicht bekannt",
+      "description": "Die Einstellungen nennen eine Art von Heizfläche, die diese Version nicht kennt: {kinds}. Sie wird wie Heizkörper behandelt, ohne ihre Größe. Öffnen Sie die Seite Gebäudetyp und Heizflächen, wählen Sie die richtige Art und speichern Sie, oder aktualisieren Sie die Integration."
     }
   },
   "device": {

@@ -332,7 +332,7 @@ from .const import (
     CONF_COMPRESSOR_MODULATION, COMPRESSOR_MODULATIONS, COMPRESSOR_MODULATION_AUTO,
     CONF_TWO_ZONE_MODE, TWO_ZONE_MODES, TWO_ZONE_MODE_AUTO, TWO_ZONE_MODE_ON, TWO_ZONE_MODE_OFF,
     CONF_DHW_ENABLED, CONF_BUILDING_PRESET_ENABLED, CONF_BUILDING_STRUCTURE, CONF_BUILDING_ERA,
-    CONF_BUILDING_FOUNDATION, CONF_HEATED_AREA, CONF_UPPER_EMITTER, CONF_LOWER_EMITTER,
+    CONF_BUILDING_FOUNDATION, CONF_HEATED_AREA, CONF_UPPER_EMITTER, CONF_LOWER_EMITTER, CONF_UPPER_FAN_ENTITY, CONF_LOWER_FAN_ENTITY,
     DEFAULT_BUILDING_PRESET_ENABLED, DEFAULT_HEATED_AREA,
     ROOM_SOURCE_KINDS, ROOM_SOURCE_KIND_NONE, ROOM_SOURCE_SLOTS, ROOM_SOURCE_ZONES, ROOM_SOURCE_ZONE_BOTH,
     CONF_ROOM_SOURCE_A_SURFACE_ENTITY, CONF_ROOM_SOURCE_A_POWER_ENTITY, CONF_ROOM_SOURCE_A_FLAG_ENTITY,
@@ -351,6 +351,7 @@ from . import (
     comfort_band,
     device_prefill,
     duty_legs,
+    emitters,
     freq_control,
     grid_fee,
     mixing_valve,
@@ -1154,6 +1155,28 @@ def _questionnaire_fields(
     }
 
 
+def _emitter_fields(current: dict[str, Any]) -> dict[Any, Any]:
+    """Each floor's kinds of emitter and their sizes, each optional: none picked, the one answer above stands."""
+    def widget(field: str) -> Any:
+        if field.endswith("_emitter_kinds"):
+            return selector.SelectSelector(selector.SelectSelectorConfig(
+                options=list(emitters.LAWS), translation_key="emitter", multiple=True, mode=selector.SelectSelectorMode.LIST))
+        return _number(0, 1000, 1, "m²") if field.endswith("_floor_size") else _number(0, 100, 0.1, "kW")
+
+    return {
+        vol.Optional(field) if shown is None else vol.Optional(field, description={"suggested_value": shown}): widget(field)
+        for field, shown in emitters.emitter_form(current, two_zone_from_config(current)).items()
+    }
+
+
+def _upper_fan(config: Mapping[str, Any]) -> bool:
+    return emitters.lists_fan(config, "upper") and two_zone_from_config(config)
+
+
+def _lower_fan(config: Mapping[str, Any]) -> bool:
+    return emitters.lists_fan(config, "lower")
+
+
 def _derive_preset(answers: dict[str, Any], current: dict[str, Any]) -> dict[str, Any]:
     """Turn questionnaire answers into thermal-parameter starting values.
 
@@ -1793,6 +1816,8 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("building", CONF_HYBRID_SOURCE_OWNS_DHW, False, bool, when=hy.configured, group="hybrid"),
     *_room_source_fields(),
     _F("building", CONF_SPACE_PUMP_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_SPACE_PUMP_ENTITY])), group="circulation"),
+    _F("building", CONF_UPPER_FAN_ENTITY, _STORED, _flag_entity(), when=_upper_fan, group="circulation"),
+    _F("building", CONF_LOWER_FAN_ENTITY, _STORED, _flag_entity(), when=_lower_fan, group="circulation"),
     # -- thermal_model
     _F("thermal_model", CONF_HOUSE_THERMAL_MASS, _SUGGESTED, _number(*RANGE_HOUSE_THERMAL_MASS, 0.5, 'kWh/°C'), when=_single_zone, suggest=True),
     _F("thermal_model", CONF_HOUSE_HEAT_LOSS_COEFFICIENT, _SUGGESTED, _number(*RANGE_HOUSE_HEAT_LOSS, 0.01, 'kW/°C'), when=_single_zone, suggest=True),
@@ -1853,6 +1878,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("heat_curve", CONF_HEAT_CURVE_PERSISTENT_MIN_DWELL_MINUTES, DEFAULT_HEAT_CURVE_PERSISTENT_MIN_DWELL_MINUTES, _number(*HEAT_CURVE_PERSISTENT_MIN_DWELL_RANGE_MINUTES, 15, 'min', slider=True), when=_heat_curve_persistent),
     # -- building_preset
     _F("building_preset", "", _DYNAMIC, _questionnaire_fields, group="questionnaire"),
+    _F("building_preset", "", _DYNAMIC, _emitter_fields, group="emitters"),
     _F("building_preset", CONF_BUILDING_PRESET_ENABLED, DEFAULT_BUILDING_PRESET_ENABLED, bool, group="derivation"),
     _F("building_preset", CONF_WINDOW_AREA, DEFAULT_WINDOW_AREA, _number(POSITIVE_PARAM_FLOOR, 50, 0.5, 'm²'), group="climate", suggest=True),
     _F("building_preset", CONF_SOLAR_HEAT_GAIN_COEFF, DEFAULT_SOLAR_HEAT_GAIN_COEFF, _number(0.1, 1.0, 0.05, slider=True), group="climate", suggest=True),
@@ -2523,13 +2549,14 @@ def _omit_unstored_computed(
 #: always stores it; the set-point limit sensors are read only in a running
 #: feedback loop, which no idle refresh reaches; the emitter answers reach the
 #: setup diagram only when given; the hybrid source's two entities and its
-#: hot-water flag are read only with that mode on. ``tests/config_flow_steps.py``
+#: hot-water flag are read only with that mode on, and a fan's entity only on a
+#: floor listed with fan convectors. ``tests/config_flow_steps.py``
 #: derives this whole set and fails when it moves.
 _ABSENT_IS_NOT_DEFAULT: Final = frozenset({
     CONF_DHW_WINDOWS, CONF_DHW_TANK_VOLUME,
     CONF_WOOD_TYPE, CONF_WOOD_PACKING,
     CONF_SPACE_SETPOINT_LOW_LIMIT_ENTITY, CONF_SPACE_SETPOINT_HIGH_LIMIT_ENTITY,
-    CONF_UPPER_EMITTER, CONF_LOWER_EMITTER,
+    CONF_UPPER_EMITTER, CONF_LOWER_EMITTER, CONF_UPPER_FAN_ENTITY, CONF_LOWER_FAN_ENTITY,
     CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY, CONF_HYBRID_SOURCE_COST_ENTITY, CONF_HYBRID_SOURCE_OWNS_DHW,
 })
 
@@ -2684,7 +2711,9 @@ async def _thermal_save(_flow: Any, _step: str, flat: dict[str, Any], stored: di
 async def _preset_save(_flow: Any, _step: str, flat: dict[str, Any], stored: dict[str, Any]
                        ) -> tuple[dict[str, str], dict[str, Any]]:
     """Sequence (c), the questionnaire's: switched on, it derives the physics."""
-    saved = dict(flat)
+    errors, saved = emitters.answered_emitters(dict(flat), stored, two_zone_from_config(stored))
+    if errors:
+        return errors, flat
     if saved.get(CONF_BUILDING_PRESET_ENABLED):
         saved.update(_derive_preset(saved, stored))
     return {}, saved

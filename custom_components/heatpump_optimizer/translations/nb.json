@@ -1231,10 +1231,14 @@
           "circulation": {
             "name": "Sirkulasjonspumpe",
             "data": {
-              "space_circulation_pump_entity": "Bryter for sirkulasjonspumpen til oppvarmingen (valgfritt)"
+              "space_circulation_pump_entity": "Bryter for sirkulasjonspumpen til oppvarmingen (valgfritt)",
+              "upper_fan_entity": "Viftekonvektorer i øvre etasje: i gang",
+              "lower_fan_entity": "Viftekonvektorer i nedre etasje: i gang"
             },
             "data_description": {
-              "space_circulation_pump_entity": "En bryter som styrer sirkulasjonspumpen til oppvarmingen. Når den er satt, settes pumpen bare på pause i tidsrom som beviselig er ledige og varme — den går alltid når varme er planlagt, når det er frost ute, eller når et rom er nær sin komfortgrense."
+              "space_circulation_pump_entity": "En bryter som styrer sirkulasjonspumpen til oppvarmingen. Når den er satt, settes pumpen bare på pause i tidsrom som beviselig er ledige og varme — den går alltid når varme er planlagt, når det er frost ute, eller når et rom er nær sin komfortgrense.",
+              "upper_fan_entity": "Valgfritt. En av/på-entitet som viser om viftene går. Mens den viser av, brukes ikke varmen fra disse avgiverne til læring. Planen regner likevel med viftene, siden mange først starter når varmt vann når dem. Uten entitet, eller når den ikke kan leses, regnes viftene som i gang.",
+              "lower_fan_entity": "Valgfritt. En av/på-entitet som viser om viftene går. Mens den viser av, brukes ikke varmen fra disse avgiverne til læring. Planen regner likevel med viftene, siden mange først starter når varmt vann når dem. Uten entitet, eller når den ikke kan leses, regnes viftene som i gang."
             }
           },
           "room_source": {
@@ -1408,6 +1412,29 @@
               "heated_area_m2": "Alt skaleres etter dette, så det er tallet det er verdt å komme nærmest mulig riktig på.",
               "lower_floor_emitter": "En oppvarmet plate er et stort lager som lades aktivt, så den gjør forvarming både mer verdifull og mer nødvendig.",
               "upper_floor_emitter": "Radiatorer reagerer på minutter, gulvvarme på timer. Brukes bare for et hus med to soner, der det bestemmer varmelageret i øvre etasje og hvordan varmen avgis. Et hus med én sone modelleres ut fra svaret om oppvarming i nedre etasje alene."
+            }
+          },
+          "emitters": {
+            "name": "Flere slags varmeavgivere og størrelsen deres",
+            "data": {
+              "upper_emitter_kinds": "Øvre etasje: hva som avgir varmen",
+              "upper_radiators_size": "Radiatorer i øvre etasje: samlet effekt ved 75/65/20 °C",
+              "upper_floor_size": "Øvre etasje: areal med gulvvarme",
+              "upper_fan_convectors_size": "Viftekonvektorer i øvre etasje: samlet effekt ved 75/65/20 °C",
+              "lower_emitter_kinds": "Nedre etasje: hva som avgir varmen",
+              "lower_radiators_size": "Radiatorer i nedre etasje: samlet effekt ved 75/65/20 °C",
+              "lower_floor_size": "Nedre etasje: areal med gulvvarme",
+              "lower_fan_convectors_size": "Viftekonvektorer i nedre etasje: samlet effekt ved 75/65/20 °C"
+            },
+            "data_description": {
+              "upper_emitter_kinds": "Valgfritt. Velg alle slagene etasjen har når den har mer enn ett, eller viftekonvektorer. Velges ingen, gjelder svaret om etasjens oppvarming over. Etasjens varme deles etter størrelse når alle slag har en, ellers likt.",
+              "upper_radiators_size": "Valgfritt. Legg sammen merkeeffekten til radiatorene i etasjen ved 75/65/20 °C, fra databladene. Radiatorer gir mye mer varme fra varmere vann, og planen regner med det. Tomt: beregnes fra husets varmetap.",
+              "upper_floor_size": "Valgfritt. Gulvarealet med varmerør eller oppvarmet plate. Tomt: beregnes fra husets varmetap.",
+              "upper_fan_convectors_size": "Valgfritt. Legg sammen merkeeffekten til viftekonvektorene i etasjen ved 75/65/20 °C. En vifte som står stille, leses som i gang, med mindre du velger entiteten dens på siden Varmesystem og varmelager når denne siden er lagret.",
+              "lower_emitter_kinds": "Valgfritt. Velg alle slagene etasjen har når den har mer enn ett, eller viftekonvektorer. Velges ingen, gjelder svaret om etasjens oppvarming over. Et hus med én sone bruker feltene for nedre etasje.",
+              "lower_radiators_size": "Valgfritt. Legg sammen merkeeffekten til radiatorene i etasjen ved 75/65/20 °C, fra databladene. Radiatorer gir mye mer varme fra varmere vann, og planen regner med det. Tomt: beregnes fra husets varmetap.",
+              "lower_floor_size": "Valgfritt. Gulvarealet med varmerør eller oppvarmet plate. Tomt: beregnes fra husets varmetap.",
+              "lower_fan_convectors_size": "Valgfritt. Legg sammen merkeeffekten til viftekonvektorene i etasjen ved 75/65/20 °C. En vifte som står stille, leses som i gang, med mindre du velger entiteten dens på siden Varmesystem og varmelager når denne siden er lagret."
             }
           },
           "derivation": {
@@ -2250,7 +2277,9 @@
       "assistant_one_source": "Fyll ut enten svarfeltet eller AI Task-entiteten, ikke begge.",
       "assistant_ai_task_unavailable": "Ingen AI Task-entitet som kan generere data er tilgjengelig. Velg en annen entitet eller bruk kopier-og-lim-inn-assistenten.",
       "assistant_ai_task_failed": "AI Task-entiteten ga ikke noe brukbart svar innen 60 sekunder. Prøv igjen, eller bruk kopier-og-lim-inn-assistenten.",
-      "assistant_no_source": "Lim inn assistentens svar eller velg en AI Task-entitet, og send deretter."
+      "assistant_no_source": "Lim inn assistentens svar eller velg en AI Task-entitet, og send deretter.",
+      "emitter_kinds_against_answer": "Gulvvarme må stå både i denne listen og i svaret for etasjen over, eller i ingen av dem: svaret avgjør hvor mye varme gulvet lagrer.",
+      "emitter_size_without_kind": "Denne størrelsen hører ikke til noen varmeavgiver. Velg slaget i listen for samme etasje, eller tøm størrelsen."
     },
     "abort": {
       "already_configured": "En annen oppføring bruker allerede denne priskilden med disse entitetene, så ingenting ble lagret. Endre den oppføringen, eller velg andre entiteter her.",
@@ -2293,7 +2322,8 @@
     "emitter": {
       "options": {
         "floor": "Gulvvarme",
-        "radiators": "Radiatorer"
+        "radiators": "Radiatorer",
+        "fan_convectors": "Viftekonvektorer"
       }
     },
     "peak_window": {
@@ -2780,6 +2810,10 @@
           "price_entity_no_series": "Den sensoren publiserer ingen prisserie. Velg en prissensor fra en prisintegrasjon som Nord Pool, med dagens og morgendagens priser."
         }
       }
+    },
+    "emitter_kind_unknown": {
+      "title": "Et slag varmeavgiver er ukjent",
+      "description": "Innstillingene oppgir et slag varmeavgiver som denne versjonen ikke kjenner: {kinds}. Det behandles som radiatorer, uten størrelsen. Åpne siden Bygningstype og varmeavgivere, velg riktig slag og lagre, eller oppdater integrasjonen."
     }
   },
   "device": {
