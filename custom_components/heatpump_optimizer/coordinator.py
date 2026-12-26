@@ -7952,7 +7952,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
         candidate_kw = self.effective_config.fuse_kw_at(smaller)
         cap_kw = turn.pin("cap_kw", lambda: max(0.0, candidate_kw - float(self._baseline_house_load(1)[0])))
-        simulated = await self.async_simulate(  # the background path (#1753)
+        simulated = whatif.unreached_cap(cap_kw, self._optimization_result, record.params.max_electrical_power) or await self.async_simulate(
             {"power_cap_kw": cap_kw}, limited=False, base=turn.pin("base", lambda: record), steady=True
         )
         if turn.owed:
