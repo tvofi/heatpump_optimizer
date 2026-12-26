@@ -1,12 +1,3 @@
-  ok   common.joined: an object and a container of one stay apart
-  ok   common.joined: a value beside them is kept
-  ok   common.joined: objects of two classes stay apart
-  ok   Engine._grow: a name holds one object per class, and grows until it holds both
-  ok   hub_solve_writes forwarder through a call: the writer is handed the hub == 1
-  ok   hub_solve_writes forwarder through a call: another job is handed the hub == 0
-  ok   hub_solve_writes forwarder through two calls deep: the writer is handed the hub == 1
-  ok   hub_solve_writes forwarder through two calls deep: another job is handed the hub == 0
-  ok   hub_solve_writes forwarder through a caller outside the package: the writer is handed the hub == 1
   ok   hub_solve_writes forwarder through a caller outside the package: another job is handed the hub == 0
   ok   hub_solve_writes forwarder through keywords: the writer is handed the hub == 1
   ok   hub_solve_writes forwarder through keywords: another job is handed the hub == 0
@@ -398,3 +389,12 @@
 === architecture score calibration (R9-EG-A1) ===
 
 === architecture score calibration (R9-EG-A1) ===
+  ok   without C26 each of its attempts reads IMPROVES (with it none does, above)
+  ok   without C27 each of its attempts reads IMPROVES (with it none does, above)
+  ok   without C28 each of its attempts reads IMPROVES (with it none does, above)
+  ok   the rename null reads NULL
+  ok   coord_footprint reads a packed statement as the plain statements it spells (every packing shape)
+  ok   coord_footprint control: an unpacked body and a single destructuring read one statement each
+  ok   a vector with one metric nudged up changes the verdict
+
+4 of 642 ARCHITECTURE SCORE CHECKS FAILED
