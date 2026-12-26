@@ -24,7 +24,7 @@ derive_closures rc=0 (3256 s, logs/015.log)
 closure-check rc=0 (0 s, logs/016.log)
 self-test launch rc=0 (0 s, logs/017.log)
 self-test policy-lint-mutants rc=0 (263 s, logs/018.log)
-self-test fragment-check: NOT RUN
+self-test fragment-check rc=0 (0 s, logs/019.log)
 self-test lane-skip-decision: NOT RUN
 self-test probe-bridge: NOT RUN
 self-test plan-public: NOT RUN
