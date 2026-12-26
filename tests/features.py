@@ -15,7 +15,7 @@ import sys
 from datetime import datetime, timedelta, timezone
 
 from harness import (
-    FakeHass, FakeState, Results, UTC, SHIPPED_CATALOGUES, TRANSLATED_LANGS, learn_lower, lower_split, minutes_ago,
+    EndedTask, FakeHass, FakeState, Results, UTC, SHIPPED_CATALOGUES, TRANSLATED_LANGS, learn_lower, lower_split, minutes_ago,
     set_lower_split, with_config, with_rows, horizon as _rows_horizon,
 )
 from profiles import solve_inputs  # noqa: E402
@@ -25169,16 +25169,16 @@ R.check(
     "the guard holds the configured comfort target through the setback",
 )
 
-# What-if solves pass their scratch target as the cap, so a simulated
-# target override sees the floor that choice would actually get.
-_c7cap = _mold_coord(
-    "60", mold_guard_enabled=True, indoor_humidity_entity="sensor.rh"
-)
-_floors_cap = _c7cap._mold_floor_series(_out5, target_cap=18.0)
+# A what-if caps its floor by the live plan's rule, moved as far as the ask moves its target: the card's from the
+# configured one, so at the ask itself; a degree tile's from its solve's, as an away or economy solve has its own.
+_wic_cap = [_whatif_mod.WhatIfSnapshot.mold_cap_c(SimpleNamespace(configured_c=21.0, moved_from_c=moved), ask) for moved, ask in (
+    (21.0, {}), (21.0, {"target_temp": 18.0}), (21.0, {"target_temp": 21.3}), (16.0, {"target_temp": 17.0}), (16.0, {}))]
 R.check(
     "a simulated target override caps its own what-if floor",
-    _floors_cap is not None
-    and abs(float(np.max(_floors_cap)) - 18.0) < 1e-9,
+    _wic_cap == [21.0, 18.0, 21.3, 22.0, 21.0]
+    and _whatif_mod.capped_floors(np.array([17.0, 19.0]), 18.0).tolist() == [17.0, 18.0]
+    and _whatif_mod.capped_floors(None, 18.0) is None,
+    f"{_wic_cap}",
 )
 
 # ===========================================================================
@@ -27763,7 +27763,7 @@ _g6_rows = [
     ((None, "sensor.junk", 30.0, 80.0), (None, 30.0, 80.0, FREQ_SOURCE_SENSOR)),
 ]
 _g6_got = [
-    resolve_reading(n, s, _G6_STATES.get, lo, hi) for (n, s, lo, hi), _ in _g6_rows
+    resolve_reading(n, s, _G6_STATES.get, lo, hi, InputReader(FakeHass(_G6_STATES), {})) for (n, s, lo, hi), _ in _g6_rows
 ]
 R.check(
     "resolve_reading: the number owns the range, a sensor alone takes the options' range",
@@ -31403,7 +31403,7 @@ class _TaskHass(_FakeHass):
         except RuntimeError:
             # Constructed outside a loop, like the shared fake: close.
             coro.close()
-            return None
+            return EndedTask()
         return loop.create_task(coro)
 
 
@@ -31621,7 +31621,7 @@ class _BusHass(_FakeHass):
             loop = _asyncio.get_running_loop()
         except RuntimeError:
             coro.close()
-            return None
+            return EndedTask()
         if self.eager and _EAGER_TASKS:
             # Home Assistant 2024.3+ installs asyncio's eager task factory.
             return _asyncio.Task(coro, loop=loop, eager_start=True)
@@ -31827,12 +31827,12 @@ class _SolveHass(_FakeHass):
     def async_create_task(self, coro, name=None, eager_start=None):
         if not self.spawn_real:
             coro.close()
-            return None
+            return EndedTask()
         try:
             loop = _asyncio.get_running_loop()
         except RuntimeError:
             coro.close()
-            return None
+            return EndedTask()
         return loop.create_task(coro)
 
     async def async_add_executor_job(self, func, *args):
@@ -74963,12 +74963,12 @@ class _R9EGB9Hass(FakeHass):
     def async_create_task(self, coro, name=None, eager_start=None):
         if not self.spawn_real:
             coro.close()
-            return None
+            return EndedTask()
         try:
             loop = _r9egb9_aio.get_running_loop()
         except RuntimeError:
             coro.close()
-            return None
+            return EndedTask()
         return loop.create_task(coro)
 
 
@@ -75764,6 +75764,7 @@ def _ux4_wiring():
         def async_create_background_task(self, hass, coro, name, eager_start=True):
             self.tasks.append(name)
             coro.close()
+            return EndedTask()
 
     async def go():
         hass, coord, entry = _Ux4Hass(), _Coord(), _Entry()
@@ -83836,6 +83837,7 @@ def _frs_wiring():
 
         def async_create_background_task(self, hass, coro, name, eager_start=True):
             coro.close()
+            return EndedTask()
 
     async def go():
         hass, coord, entry = FakeHass(), _C(), _E()
@@ -86882,7 +86884,7 @@ class _LsRestoreHass(_LsHass):
     def async_create_task(self, coro, name=None, eager_start=None):
         if getattr(coro, "__name__", "") != "restore_session":
             coro.close()
-            return None
+            return EndedTask()
         task = _ls_aio.get_running_loop().create_task(coro)
         self.restores.append(task)
         return task
@@ -94775,6 +94777,7 @@ class _ApHass(_FakeHass):
     def async_create_task(self, coro):
         self.asked = getattr(self, "asked", []) + [coro.cr_code.co_name]
         coro.close()
+        return EndedTask()
 
 
 def _ap_coord(entity, slot="away_presence_entity"):
@@ -102656,7 +102659,9 @@ def _rl_whatif(c, overrides, field="min_temp_margins"):
     try:
         horizon = c._forecast_arrays(_T5_NOW)
         config, params, state = c._solve_hubs(len(horizon.prices), banded=False)
-        return getattr(c._whatif_solve(overrides, config, params, state, horizon, _T5_NOW, False)[1].limits, field)
+        from heatpump_optimizer.coordinator import _capture_whatif
+        snap = _capture_whatif(c, horizon)
+        return getattr(c._whatif_solve(overrides, config, params, state, horizon, _T5_NOW, False, snap)[1].limits, field)
     finally:
         dt_util.freeze(None)
 
@@ -103011,6 +103016,7 @@ def _sg_press(cls):
         def async_create_background_task(self, _hass, coro, name=None):
             handed.append(coro.cr_code.co_name)
             coro.close()
+            return EndedTask()
 
     ent = cls(coord, _Entry())
     ent.async_write_ha_state = lambda: handed.append("published")

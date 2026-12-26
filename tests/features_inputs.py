@@ -899,7 +899,7 @@ def _wp_cycle(*, dhw_rise=0.0, buffer_rise=0.0, heat=None, cooling=False, disinf
                 coord.hass.states.set(ent, FakeState(f"{val}", last_updated=now, unit="°C"))
             if disinfect is not None:
                 coord.hass.states.set("switch.disinfect", FakeState(disinfect, last_updated=now))
-            coord._update_external_heat_detection()
+            coord._update_external_heat_detection(_nh_cm._live_reader(coord))
             active.append(coord._external_heat.state.active)
     finally:
         _wp_dt.freeze(None)
@@ -2351,6 +2351,7 @@ _OV_KEYS = {
     _in_const.CONF_ENERGY_ENTITY: ("read", "1234.5", "kWh"),
     _in_const.CONF_INDOOR_HUMIDITY_ENTITY: ("read", "45.0", "%"),
     _in_const.CONF_SOLAR_RADIATION_ENTITY: ("read", "650.0", "W/m²"),
+    _in_const.CONF_DHW_INLET_ENTITY: ("read", "11.0", "°C"),
 }
 _OV_SRC = (_OvPath(__file__).resolve().parents[1]
            / "custom_components/heatpump_optimizer/coordinator.py").read_text()
@@ -3017,7 +3018,7 @@ _rs_real_tl, _rs_real_now = _rs_co.tank_levels, _wp_dt.now
 _rs_co.tank_levels = lambda *a: _rs_tl.append(a[-1]) or _rs_real_tl(*a)
 _wp_dt.now = _rs_ticking
 try:
-    _rs_k._update_external_heat_detection()
+    _rs_k._update_external_heat_detection(_rs_co._live_reader(_rs_k))
 finally:
     _rs_co.tank_levels, _wp_dt.now = _rs_real_tl, _rs_real_now
 R.check(
@@ -4116,7 +4117,7 @@ R.check(
 )
 
 # #4723 & #4691: read_state publishes text=None on refused reads and records them in
-# InputHealth via _begin_recorded; non-recording readers (read_room, read_entity_state) do not.
+# InputHealth in _begin; non-recording readers (read_room, read_entity_state) do not.
 _IG_MODE_KEY = _in_const.CONF_HEAT_PUMP_MODE_ENTITY
 _ig_rs_unconf = _ig_reader()
 _ig_m_unconf = _ig_rs_unconf.read_state(_IG_MODE_KEY)
@@ -4444,16 +4445,15 @@ try:
     _di_fut = FakeHass({"sensor.inlet": FakeState(
         "11.0", last_updated=_FR_NOW + _sl_td(minutes=5), unit="°C")})
     _di_none_cfg = FakeHass({"sensor.inlet": FakeState("11.0", last_updated=_FR_NOW, unit="°C")})
-    _di_none_reader = _InReader(_di_none_cfg, {_in_const.CONF_DHW_INLET_ENTITY: "sensor.inlet"}, now=lambda: _FR_NOW)
     _di_ok = (
         _in_const.INPUT_MAX_AGE_MINUTES.get(_in_const.CONF_DHW_INLET_ENTITY) == 1440.0
         and _in_const.INPUT_ON_CHANGE_MAX_AGE_MINUTES.get(_in_const.CONF_DHW_INLET_ENTITY) == _sl_math.inf
         and _in_const.INPUT_PLAUSIBLE_RANGE_C.get(_in_const.CONF_DHW_INLET_ENTITY) == (-5.0, 35.0)
-        and _di_fn(_di_none_cfg, None, reader=_di_none_reader) is None
-        and _di_fn(_di_quiet, "sensor.inlet") == 11.0
-        and _di_fn(_di_dead, "sensor.inlet") is None
-        and _di_fn(_di_fresh, "sensor.inlet") == 11.0
-        and _di_fn(_di_fut, "sensor.inlet") is None
+        and _di_fn(_InReader(_di_none_cfg, {}, now=lambda: _FR_NOW), None) is None
+        and _di_fn(_InReader(_di_quiet, {}, now=lambda: _FR_NOW), "sensor.inlet") == 11.0
+        and _di_fn(_InReader(_di_dead, {}, now=lambda: _FR_NOW), "sensor.inlet") is None
+        and _di_fn(_InReader(_di_fresh, {}, now=lambda: _FR_NOW), "sensor.inlet") == 11.0
+        and _di_fn(_InReader(_di_fut, {}, now=lambda: _FR_NOW), "sensor.inlet") is None
     )
 finally:
     _di_dt.freeze(None)
@@ -4619,7 +4619,7 @@ R.check(
     and _fc_c_fresh == (55.0, 20.0, 90.0, "number")
     and _fc_c_fut == (None, 20.0, 90.0, "number")
     and _fc_c_num_stale == (None, 20.0, 90.0, "number")
-    and _fc_mod.resolve_reading("number.gone", None, _fc_h_fresh.states.get, 20.0, 90.0) == (None, 0.0, 0.0, "number"),
+    and _fc_mod.resolve_reading("number.gone", None, _fc_h_fresh.states.get, 20.0, 90.0, _InReader(_fc_h_fresh, {})) == (None, 0.0, 0.0, "number"),
     f"stale={_fc_c_stale}, fresh={_fc_c_fresh}, fut={_fc_c_fut}, num_stale={_fc_c_num_stale}",
 )
 
@@ -4681,7 +4681,7 @@ try:
             "tibber_token": "x", "max_electrical_power": 5.0, **_qw_cfg}))
         _qs_rec = _qs_c._solve_record(_FR_NOW, _qs_hz)
         _qs_cfg, _qs_params, _qs_st = _qs_c._solve_hubs(4, banded=False)
-        _qs_what = _qs_c._whatif_solve({}, _qs_cfg, _qs_params, _qs_st, _qs_hz, _FR_NOW, False)[1]
+        _qs_what = _qs_c._whatif_solve({}, _qs_cfg, _qs_params, _qs_st, _qs_hz, _FR_NOW, False, _nh_cm._capture_whatif(_qs_c, _qs_hz))[1]
         _qs_got[_qs_age] = [None if x.limits.power_caps_extra is None else float(x.limits.power_caps_extra[0])
                             for x in (_qs_rec.inputs, _qs_what)]
 finally:
@@ -6080,7 +6080,7 @@ try:
             "tibber_token": "x", **({} if _ff_hz is None else {_in_const.CONF_COMPRESSOR_FREQ_SENSOR: "sensor.hz"})}))
         _ff_obs = []
         _ff_c._external_heat.update = lambda obs, real=_ff_c._external_heat.update, out=_ff_obs: out.append(obs) or real(obs)
-        _ff_c._update_external_heat_detection()
+        _ff_c._update_external_heat_detection(_nh_cm._live_reader(_ff_c))
         _ff_seen[_ff_hz] = _ff_obs[0].compressor_on
 finally:
     _ep_dt.freeze(None)

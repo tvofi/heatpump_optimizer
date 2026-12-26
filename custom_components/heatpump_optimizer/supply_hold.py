@@ -75,7 +75,7 @@ from homeassistant.util import dt as dt_util
 
 from . import boost, fault_hold, issues, off_restore, pump_mode
 from .boost import CHANNEL_DHW, CHANNEL_SPACE
-from .const import MODE_AUTO, MODE_ECONOMY, MODE_OFF
+from .const import MODE_OFF, SOLVING_MODES
 from .drift import utc_elapsed_seconds, utc_shift
 from .entry_config import EntryConfig
 from .plan_step import PLAN_STEP_MINUTES, plan_step_start
@@ -170,7 +170,7 @@ def block_link(coord: Any, inp: ArbiterInputs, signals: Any, value: bool | None)
 
 def _passes(inp: ArbiterInputs, boosts: Any, now: datetime) -> bool:
     """A write the gate never holds: a non-plan mode, an experiment, a boost."""
-    return (inp.mode not in (MODE_AUTO, MODE_ECONOMY)
+    return (inp.mode not in SOLVING_MODES
             or (inp.action or {}).get("mode") == "system_identification"
             or boosts.active(CHANNEL_SPACE, now) or boosts.active(CHANNEL_DHW, now))
 

@@ -2562,9 +2562,10 @@ def test_silent_ceiling_level(R: Results) -> None:
             **pump, "tibber_token": "x", "weather_entity": "weather.home", "compressor_modulation": modulation,
             "heat_pump_max_power": 4.0, "heat_pump_min_power": 3.9, "quiet_silent_windows": "00:00-23:59",
         }, entry_id=f"silent_{modulation}"))
+        from heatpump_optimizer.coordinator import _capture_whatif
         record = c._solve_record(t0, horizon)
         config, params, state = c._solve_hubs(4, banded=False)
-        whatif = c._whatif_solve({}, config, params, state, horizon, t0, False)[1]
+        whatif = c._whatif_solve({}, config, params, state, horizon, t0, False, _capture_whatif(c, horizon))[1]
         caps = [x.limits.power_caps_extra for x in (record.inputs, whatif)]
         return [None if v is None else round(float(v[0]), 6) for v in caps]
 

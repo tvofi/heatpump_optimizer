@@ -77,6 +77,13 @@ def signal_for(coord: Any) -> Signal:
     return _SIGNALS.get(coord) or _SIGNALS.setdefault(coord, Signal(coord.hass))
 
 
+def _by_frequency(
+    sensor: str | None, get_state: Callable[[str], Any], reader: InputReader,
+) -> tuple[float | None, float | None, float | None, bool]:
+    """The frequency ``sensor``'s reading as ``wear.compressor_running`` takes it."""
+    return resolve_reading(None, sensor, get_state, 0.0, 0.0, reader)[0], None, None, True
+
+
 def source(
     hass: Any, cfg: EntryConfig, threshold_kw: Callable[[], float], element: Callable[[float], bool],
 ) -> tuple[str | None, Reader]:
@@ -91,7 +98,7 @@ def source(
     def reader() -> tuple[float | None, float | None, float | None, bool]:
         r = entry_reader(hass, cfg, now=dt_util.utcnow)
         if sensor:
-            return resolve_reading(None, sensor, states.get, 0.0, 0.0, reader=r)[0], None, None, True
+            return _by_frequency(sensor, states.get, r)
         kw = r.read_state_power_kw(CONF_POWER_ENTITY, entity_id=meter, sign="clamp") if meter else None
         if kw is not None and element(kw):
             return None, None, None, False
@@ -102,7 +109,7 @@ def source(
 
 def compressor_on(sensor: str | None, get_state: Callable[[str], Any], reader: InputReader) -> bool | None:
     """Whether the compressor-frequency ``sensor`` reads running now; ``None`` without a usable reading."""
-    return wear.compressor_running(resolve_reading(None, sensor, get_state, 0.0, 0.0, reader=reader)[0], None, None, True)
+    return wear.compressor_running(*_by_frequency(sensor, get_state, reader))
 
 
 def attach(sig: Signal, entity: str | None, reader: Reader) -> None:

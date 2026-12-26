@@ -180,12 +180,11 @@ from .const import (
     DEFAULT_FLOW_HEAT_C,
     DOMAIN,
     FLOW_HEAT_C_MAX,
-    MODE_AUTO,
     MODE_BOOST,
     MODE_COMFORT,
-    MODE_ECONOMY,
     MODE_OFF,
     PUMP_DUTY_MODES,
+    SOLVING_MODES,
     SPACE_SETPOINT_WATER_UNITS,
 )
 from .arbiter_record import (
@@ -858,7 +857,7 @@ def _feedback_on(inp: ArbiterInputs, duty: str | None, now: datetime, boosts: An
     the meter reads another draw (hot water, a reversed cycle), or the level is the ceiling or not the plan's.
     """
     cfg = EntryConfig.from_mapping(inp.config)
-    if duty != "space" or inp.mode not in (MODE_AUTO, MODE_ECONOMY) or not (cfg.space_setpoint_power_feedback and cfg.heat_pump_power_entity):
+    if duty != "space" or inp.mode not in SOLVING_MODES or not (cfg.space_setpoint_power_feedback and cfg.heat_pump_power_entity):
         return False
     planned, top = _step_kw(inp.plan, now), _band_kw(inp)[1]
     return bool(
@@ -1341,7 +1340,7 @@ def _planned_duty(coord: Any, inp: ArbiterInputs, now: datetime) -> str | None:
     """
     if inp.mode in (MODE_BOOST, MODE_COMFORT):
         return manual_plan.fixed_duty(inp.mode, inp.action)
-    if inp.mode not in (MODE_AUTO, MODE_ECONOMY):
+    if inp.mode not in SOLVING_MODES:
         return None
     experiment = _experiment_kw(inp)
     if experiment is not None:
@@ -1579,7 +1578,7 @@ def _switch_context(boosts: Any, held: ArbiterState, inp: ArbiterInputs, now: da
     mode = held.written.get("mode")
     return duty_switch.SwitchContext(
         supply_on=not _pump_off(inp, held),
-        plan_control=inp.mode in (MODE_AUTO, MODE_ECONOMY) and duty_mode(inp.config) == DUTY_CONTROL,
+        plan_control=inp.mode in SOLVING_MODES and duty_mode(inp.config) == DUTY_CONTROL,
         defrosting=bool(defrost_interval(inp.defrosting)) or _lit(inp, CONF_HEAT_PUMP_DEFROST_ENTITY),
         disinfecting=bool(inp.disinfecting),
         boost_held=any(boosts.active(c, now) for c in (boost.CHANNEL_SPACE, boost.CHANNEL_DHW)),
@@ -1884,7 +1883,7 @@ def _share(coord: Any, inp: ArbiterInputs, duty: str | None, now: datetime) -> s
     """
     held = boost.held_for(coord)
     i = plan_step_index(inp.plan, now)
-    if (i is None or inp.mode not in (MODE_AUTO, MODE_ECONOMY) or inp.disinfecting
+    if (i is None or inp.mode not in SOLVING_MODES or inp.disinfecting
             or any(held.active(c, now) or held.block_in_force(c, now) for c in (boost.CHANNEL_SPACE, boost.CHANNEL_DHW))):
         return duty
     return duty_switch.served_leg(
@@ -1972,7 +1971,7 @@ def step_gate(inp: ArbiterInputs, now: datetime) -> bool:
 
 def _plan_speaks(inp: ArbiterInputs) -> bool:
     """Auto or Economy on a fresh plan, no experiment's override."""
-    if inp.mode not in (MODE_AUTO, MODE_ECONOMY) or inp.plan_stale or inp.plan is None:
+    if inp.mode not in SOLVING_MODES or inp.plan_stale or inp.plan is None:
         return False
     return (inp.action or {}).get("mode") != "system_identification"
 
@@ -2123,7 +2122,7 @@ def _action_supply(inp: ArbiterInputs) -> bool | None:
     empty plan): a mode left, a stale plan or no action drops it, as the
     cycle would write nothing.
     """
-    if inp.mode not in (MODE_AUTO, MODE_ECONOMY) or inp.plan_stale or not inp.action:
+    if inp.mode not in SOLVING_MODES or inp.plan_stale or not inp.action:
         return None
     return bool(inp.action.get("heat_pump_on"))
 
