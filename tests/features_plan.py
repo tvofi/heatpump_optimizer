@@ -12127,11 +12127,12 @@ for _nz_name, _nz_house in (("floors", dict(two_zone=True)), ("groups", dict(zon
         _nz_po = _DspOpt(_DspTM(_DspTP.from_config(_nz_stored_as)), _DspCfg.from_mapping(_nz_stored_as))
         _nz_po.model.params.dhw_enabled = _nz_hot
         with _sa_mk.patch.object(_dsp_om, "_multi_start_minimize", lambda *a, **k: (
-                _nz_seen_by.append(getattr(k.get("move_starts"), "func", None)), _nz_real_msm(*a, **k))[1]):
+                _nz_seen_by.append((getattr(k.get("move_starts"), "func", None), k["free_batch"].keywords.get("held"))), _nz_real_msm(*a, **k))[1]):
             _nz_solve(_nz_po, n=16)
         _nz_movers[_nz_name, _nz_hot] = set(_nz_seen_by)
-R.check("every solve of several zones moves its starts by the one continuation: floors and groups, hot water beside them or not",
-        all(movers == {_dsp_om._with_continuation} for movers in _nz_movers.values()), repr(_nz_movers))
+R.check("every solve of several zones moves its starts by the one continuation and descends with the supply ceiling lifted: floors and "
+        "groups, hot water beside them or not",
+        all(movers == {(_dsp_om._with_continuation, False)} for movers in _nz_movers.values()), repr(_nz_movers))
 _nz_lit3 = {zone: _nz_warmed(_nz_o3, _nz_stove(_nz_o3, zone, _nz_three)) for zone in ("c", "upper", "lower", "both", "gone")}
 _nz_where = {zone: (gain[:, -1] > 0.1).tolist() for zone, gain in _nz_lit3.items()}
 R.check(
