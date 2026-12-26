@@ -335,4 +335,4 @@ instrument self-tests rc=1 (41 of 41 steps)
     | r10_deeplink_mutants self-test: 615 checks, 61 failed
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
 REASON: self-test mutant-driver-anchors rc=1: FAIL R6_more_info_instead_of_nav: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
-VERDICT: INCOMPLETE
+VERDICT: FAIL
