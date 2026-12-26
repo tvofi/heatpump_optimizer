@@ -139,7 +139,7 @@ def _call_target(node: ast.Call) -> str | None:
     return ".".join(reversed(parts))
 
 
-def _shipped_objects(module: object) -> tuple[list[tuple[int, str, object]], list[str]]:
+def _shipped_objects(module: object) -> tuple[list[tuple[str, str, object]], list[str]]:
     """Every object the integration hands to the worker, found by call site.
 
     Enumerated from the source rather than listed here, because a list would
@@ -147,7 +147,7 @@ def _shipped_objects(module: object) -> tuple[list[tuple[int, str, object]], lis
     next one.
     """
     source = Path(module.__file__).read_text(encoding="utf-8")
-    found: list[tuple[int, str, object]] = []
+    found: list[tuple[str, str, object]] = []
     unresolved: list[str] = []
     tree = ast.parse(source, module.__file__)
     forwarded = {
@@ -157,6 +157,24 @@ def _shipped_objects(module: object) -> tuple[list[tuple[int, str, object]], lis
         for call in ast.walk(fn) if isinstance(call, ast.Call)
         for arg in fn.args.args
     }
+    # A port that forwards: ``off_loop=lambda step, *args: _await_off_loop(hass, step, *args)``. The object it ships is
+    # named where the port is asked, in the module the ports are built for.
+    ports = set()
+    for port in ast.walk(tree):
+        if isinstance(port, ast.keyword) and isinstance(port.value, ast.Lambda) and isinstance(port.value.body, ast.Call):
+            target = _call_target(port.value.body)
+            if target in {arg.arg for arg in port.value.args.args}:
+                forwarded.add((id(port.value.body), target))
+                ports.add(port.arg)
+    for asked in (vars(module).get(name) for name in ("thermal_learning",)):
+        text = Path(asked.__file__).read_text(encoding="utf-8") if asked else ""
+        for node in ast.walk(ast.parse(text)):
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr in ports:
+                dotted = ast.unparse(node.args[0]) if node.args else ""
+                try:
+                    found.append((f"{Path(asked.__file__).name}:{node.lineno}", dotted, _resolve(asked, dotted)))
+                except AttributeError:
+                    unresolved.append(f"{Path(asked.__file__).name}:{node.lineno}: {dotted} does not resolve")
     for node in ast.walk(tree):
         if not isinstance(node, ast.Call):
             continue
@@ -170,7 +188,7 @@ def _shipped_objects(module: object) -> tuple[list[tuple[int, str, object]], lis
                 unresolved.append(f"line {node.lineno}: {ast.dump(node.func)}")
             continue
         try:
-            found.append((node.lineno, dotted, _resolve(module, dotted)))
+            found.append((f"coordinator.py:{node.lineno}", dotted, _resolve(module, dotted)))
         except AttributeError:
             unresolved.append(f"line {node.lineno}: {dotted} does not resolve")
     return found, unresolved
@@ -419,12 +437,17 @@ def main() -> int:
             "no call site of _await_process/_run_in_process resolved",
         )
         check(
+            "the learners' replay, which goes to the worker through a port, is among them",
+            any(str(r["line"]).startswith("thermal_learning.py:") for r in shipped),
+            f"{[r['line'] for r in shipped]}",
+        )
+        check(
             "every worker call site resolved to an object",
             not data["unresolved_call_sites"],
             "; ".join(data["unresolved_call_sites"]),
         )
         for record in shipped:
-            where = f"coordinator.py:{record['line']} {record['symbol']}"
+            where = f"{record['line']} {record['symbol']}"
             check(
                 f"{where} -> the child imports {record['module'].split('.')[0]}",
                 record.get("child_module") == record["module"],
