@@ -13,6 +13,10 @@ The limit: the house shares the model's physics; only its figures and its step d
 """
 from __future__ import annotations
 
+import os
+
+for _threads in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
+    os.environ.setdefault(_threads, "1")
 import argparse
 import sys
 import time
@@ -124,6 +128,7 @@ def main() -> None:
     args = ap.parse_args()
     for part in ("tests", "custom_components", "tests/hastub"):
         sys.path.insert(0, str(Path(args.tree).resolve() / part))
+    cpu, wall = time.process_time(), time.perf_counter()
     names = [name for asked in args.rows.split(",") for name in ROWS.get(asked, {asked: None})]
     for name in names:
         for seed in map(int, args.seeds.split(",")):
@@ -135,6 +140,7 @@ def main() -> None:
             plan = opt.optimize(inputs=inputs)
             print(f"RESULT objective_{name}_{seed}={plan.objective_value:.4f} seconds={time.perf_counter() - began:.1f} "
                   f"missed_hot_water={plan.dhw_breach_cost:.4f}", flush=True)
+    print(f"RESULT thread_factor={(time.process_time() - cpu) / (time.perf_counter() - wall):.2f}")
 
 
 if __name__ == "__main__":

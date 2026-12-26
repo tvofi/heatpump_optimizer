@@ -187,8 +187,8 @@ def install():
         # the day one goes to the scalar fallback instead (which shows up
         # here as neither a twin call nor a memo hit).
         inner = orig_memo(bo, bounds, fd_eps, memo_dict)
-        if inner is None:
-            return None
+        if memo_dict is None:  # a run that moves a start keeps none
+            return inner
 
         def counting(x, *a):
             key = np.asarray(x, dtype=float).tobytes()

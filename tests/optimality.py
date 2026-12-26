@@ -763,9 +763,6 @@ _CERT_CLAIMS = {
     "dhw|one|winter_narrow|shoulder":
         "the same missing anchors, 0.24 % on a hot-water day; the ladder is "
         "refused on cost (#1294).",
-    "dhw|two|winter_extreme|winter_cold":
-        "the ladder reaches a basin 0.37 % cheaper on a two-zone hot-water day; "
-        "refused on cost (#1294, #4713).",
     "one|shoulder|winter_cold":
         "a start of the anchor ladder reaches a cheaper plan than production's "
         "set; the ladder, refused on cost (#1294).",
