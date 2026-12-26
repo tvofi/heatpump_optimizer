@@ -19,7 +19,7 @@ python3 tests/structure.py rc=0 (33 s, logs/010.log)
 python3 tests/class_ratchet.py rc=0 (76 s, logs/011.log)
 run.sh rc=1 (5926 s, logs/012.log)
 ha-start rc=2 (12 s, logs/013.log)
-derive_closures: NOT RUN to its end yet: running for 24 min, last line: [06:33:11] record tests/harness_headers.py
+derive_closures: NOT RUN to its end yet: running for 27 min, last line: [06:38:54] record tests/optimality.py
 closure-check: NOT RUN
 coverage (the coverage job's measuring step): NOT RUN
 mutation: NOT RUN

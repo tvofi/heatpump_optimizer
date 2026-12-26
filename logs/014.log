@@ -17,3 +17,11 @@ lane plan: 4 lane(s) for 45 script(s), bound 4
   [06:30:45] record tests/doc_claims.py 
   [06:33:11] done   tests/stress.py (exit 0)
   [06:33:11] record tests/harness_headers.py 
+  [06:36:50] done   tests/harness_headers.py (exit 0)
+  [06:36:50] record tests/arch_score.py --smoke
+  [06:37:42] done   tests/doc_claims.py (exit 0)
+  [06:37:42] record tests/boost_drift_replay.py 
+  [06:37:57] done   tests/features.py (exit 0)
+  [06:37:57] record tests/dst_checks.py 
+  [06:38:54] done   tests/dst_checks.py (exit 0)
+  [06:38:54] record tests/optimality.py 
