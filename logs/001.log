@@ -314,3 +314,7 @@
   ok   and pushes, saying so, when the handoff refusals cannot be run (rc 3 is never a refusal)
   ok   and refuses a body whose carry its group does not hold, naming it and pushing nothing (CARRY 11)
   ok   and pushes, saying so, when the roster cannot be read (rc 3 is never a refusal)
+  ok   and refuses a body pushed from a checkout that is not the head at handoff/<topic>
+  ok   6d stays quiet on a new selectable script: the derive plans its recording by construction (C1)
+  ok   6d predicts ADDED UNPINNED for a guard the diff adds with no pin
+  ok   and an unpinned site warns, never refuses: mutation-autofix may pin it after the push

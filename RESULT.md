@@ -6,7 +6,7 @@ main=659aa761a9d82437857193287e2270798c9fe431
 tree=273f38b00528bbbd63237eb98f564c197a3fb8dc
 
 entities rc=0 (1708 s, logs/000.log)
-prepr-selftest: NOT RUN to its end yet: running for 43 min, last line: ok   and pushes, saying so, when the roster cannot be read (rc 3 is never a refusal)
+prepr-selftest: NOT RUN to its end yet: running for 46 min, last line: ok   and an unpinned site warns, never refuses: mutation-autofix may pin it after the push
 
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
 VERDICT: INCOMPLETE
