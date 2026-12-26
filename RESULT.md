@@ -150,7 +150,8 @@ self-test dev-controls rc=0 (0 s, logs/141.log)
 self-test seat-controls rc=0 (2 s, logs/142.log)
 self-test selftest-scope rc=0 (14 s, logs/143.log)
 self-test selftest-scope-mutants rc=0 (124 s, logs/144.log)
-self-test unread: NOT RUN
+self-test unread rc=0 (0 s, logs/145.log)
+instrument self-tests rc=1 (146 of 146 steps)
 
     FAIL a grammar the base tip shares and registers, under a HEAD that only edits the lane, is predicted green (CI merges HEAD into the tip) (rc 1)
     PREDICT governance / wave-script AGREEMENT REFUSED       merge-subject-pr 53d493072 "Merge the solve pipeline's part P4 at its reviewed head": a merge commit whose subject is not GitHub's template. Merge through merge_train.py or merge_pr.sh, which pass no --subject; history cannot be rewritten, so 
