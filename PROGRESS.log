@@ -1,2 +1,3 @@
 1798274444 INIT r12-ciproxy-batch-g-nightly-29f5879b
 1798274450 HB alive
+1798274455 CKPT INIT and heartbeat posted; fetching and checking out head 29f5879b snapshot 3bc1ce8882d4
