@@ -5,7 +5,7 @@ target=d678adf52766be84630b83d237a4728b8d0cb50c
 main=959b258ff49d51b2a8e3d45f9c74910b8077b85f
 tree=fac50b94833cf17551e6c363252cfb32e16de702
 
-entities: NOT RUN to its end yet: running for 12 min, last line: ok   derive_closures.sh writes its own metrics row and hands its child none
+entities: NOT RUN to its end yet: running for 15 min, last line: ok   under four lanes a lane's refused script fails the coverage stage before it writes coverage.json
 
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
 VERDICT: INCOMPLETE
