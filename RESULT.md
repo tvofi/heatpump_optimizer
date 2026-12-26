@@ -142,7 +142,7 @@ self-test figure-check rc=0 (0 s, logs/133.log)
 self-test figure-census rc=0 (0 s, logs/134.log)
 self-test pin-rule rc=0 (0 s, logs/135.log)
 self-test github-rest-client rc=0 (0 s, logs/136.log)
-self-test ci-prelude: NOT RUN
+self-test ci-prelude rc=0 (0 s, logs/137.log)
 self-test ci-shards: NOT RUN
 self-test gate-predicate: NOT RUN
 self-test gate-sweep: NOT RUN
