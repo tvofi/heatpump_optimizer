@@ -12,3 +12,4 @@
 1798255083 HB waits for done-typing
 1798256330 HB alive
 1798256457 INBOX acked through 1
+1798256475 CKPT both halves built; r12_charge_flag 480 rows, 0 moved against P03; mutation pinning, features and typing running; then archscore, body, handoff snapshot 797913b85a3c
