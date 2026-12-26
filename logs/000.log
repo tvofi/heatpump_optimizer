@@ -130,3 +130,67 @@ OK       0.1s survivor-list
 OK       0.5s mutant-router
 OK       7.6s ci-probe-instrument
 OK       0.2s code-scanning-wait
+OK     453.3s ci-predictor
+OK       0.1s local-alert-lister
+OK       0.9s alert-lister-mutants
+FAIL     0.0s prepr
+push:* caller defaults to PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1
+  ok   (P806) null control: non-app_push caller leaves skips unset
+  ok   (P806) PREPR_FULL='<reason>' skips both app_push and hotfix scoping
+  ok   (P806) PREPR_FULL clears inherited PREPR_SKIP_CODE and PREPR_SKIP_CLOSURES
+  ok   (P806) receipt_cover is skipped when PREPR_FULL is set
+  ok   (P806) blank PREPR_FULL refuses (exit 2)
+  ok   (P806) code_steps_line names scoped default rather than a receipt
+  ok   (P806) scopes_ledger_line refuses a D5 ledger seat over max_units
+  ok   (P806) scopes_ledger_line checks all seats of a dim when ledger.max_units changes
+  ok   (P806) scopes_ledger_line passes once scopes.json raises/recuts the seat (null control)
+  ok   (P806) scopes_ledger_line skips when no D5/D6 ledger file changed
+  ok   (P841) tools/pr/hunks.py self-test passes
+  ok   (P841) lang_subsets_line prints advisory SUBSET line for strict language subset
+  ok   (P841) lang_subsets_line stays silent when no subset literal is added (null control)
+  ok   (P839) rule C advises when body omits a drawn LINE_REVERT site
+  ok   (P839) rule C still advises when body names the line with no outcome word
+  ok   (P839) rule C still advises on 'No proof for m.py:2 yet.'
+  ok   (P839) rule C still advises on 'PENDING m.py:2 LINE_REVERT'
+  ok   (P839) rule C is silent when body names PROOF for the LINE_REVERT site (null control)
+  ok   (P839) rule C skips when no LINE_REVERT is drawn (null control)
+
+631 passed, 1 failed
+
+OK       0.0s open-pr
+OK       0.0s pr-args
+OK       0.0s beatd
+OK       0.0s update-pr
+OK       1.7s dev-controls
+OK       9.3s seat-controls
+FAIL     1.3s mutant-driver-anchors
+anchor occurs once in tests/card.mjs
+  ok   X33CAP5_write_recorder_is_what_closes_CAP5: the plant changes the text
+  ok   X33CAP5_write_recorder_is_what_closes_CAP5: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+  ok   X33CAP5_write_recorder_is_what_closes_CAP5: the plant changes the text
+  ok   X33CAP5_write_recorder_is_what_closes_CAP5: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+  ok   X33CAP5_write_recorder_is_what_closes_CAP5: the plant changes the text
+  ok   every GREEN name is a plant
+  ok   exit rows: a stale anchor
+  ok   exit rows: a survivor
+  ok   exit rows: a crash without FAIL
+  ok   exit rows: a clean kill
+  ok   exit rows: a green control staying green
+  ok   exit rows: a green control turning red
+  ok   exit rows: a stale green control
+  ok   exit rows: an X plant left green
+  ok   exit rows: an X plant crashing
+  ok   run(): the unplanted run is green, a plant is killed with its FAIL, a stale anchor is ERR
+  ok   run(): the file is restored
+  ok   modified(): answers with git's status text
+  ok   main(): the restore guard is armed over every planted file before a plant, and only then
+  ok   main(): clean kill exits 0
+  ok   main(): survivor exits 1
+  ok   main(): null green exits 0
+  ok   main(): null red exits 1
+  ok   main(): unknown exits 2
+  ok   main(): dirty exits refusing
+  ok   main(): unplanted red exits 2
+r10_deeplink_mutants self-test: 615 checks, 61 failed
+
+OK      16.4s selftest-scope
