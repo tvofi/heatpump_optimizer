@@ -39,13 +39,13 @@ self-test critical-path-and-flow rc=0 (2 s, logs/030.log)
 self-test body-patch rc=0 (37 s, logs/031.log)
 self-test regret-oracle rc=0 (44 s, logs/032.log)
 self-test self-tests-outside-seat rc=0 (488 s, logs/033.log)
-self-test record-row-generator: NOT RUN
-self-test review-packet: NOT RUN
-self-test roster-library: NOT RUN
-self-test seat-venv-recipe: NOT RUN
-self-test gh-call-log-shim: NOT RUN
-self-test outside-contract: NOT RUN
-self-test tick-loop: NOT RUN
+self-test record-row-generator rc=0 (0 s, logs/034.log)
+self-test review-packet rc=0 (4 s, logs/035.log)
+self-test roster-library rc=0 (3 s, logs/036.log)
+self-test seat-venv-recipe rc=0 (0 s, logs/037.log)
+self-test gh-call-log-shim rc=0 (7 s, logs/038.log)
+self-test outside-contract rc=0 (4 s, logs/039.log)
+self-test tick-loop rc=0 (113 s, logs/040.log)
 self-test selftest-absorb: NOT RUN
 self-test hooks-setup: NOT RUN
 self-test agy-local-ports: NOT RUN
