@@ -3,3 +3,5 @@
 1798284686 HB waits for done-setup
 1798284858 CKPT setup done; batch H pin run started (steps 1-9) snapshot f23f54ec5d2a
 1798284866 HB waits for done-run
+1798285139 HB alive
+1798285140 HB waits for done-run
