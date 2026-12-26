@@ -7,7 +7,7 @@ state=partial
 written=6
 survivors=0
 
-13 site(s): 6 killed, 7 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 20 min on 4 workers.
+13 site(s): 6 killed, 7 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 24 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/fabric_learning.py:247 GUARD_OFF -- killed by tests/features_surface.py: fabric: each buffer gate refuses past its edge and folds on it
 pinned   custom_components/heatpump_optimizer/ledger.py:385 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
@@ -23,5 +23,5 @@ OPEN custom_components/heatpump_optimizer/coordinator.py:8953 CLAMP_DROP -- tabl
 OPEN custom_components/heatpump_optimizer/sysid.py:1470 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
 OPEN custom_components/heatpump_optimizer/sysid.py:1496 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
 
-still running: base tests/features.py for 11 min; null tests/features.py for 9 min; custom_components/heatpump_optimizer/coordinator.py:8810 GUARD_OFF tests/features.py for 7 min; custom_components/heatpump_optimizer/coordinator.py:8953 CLAMP_DROP tests/features.py for 5 min
+still running: base tests/features.py for 15 min; null tests/features.py for 14 min; custom_components/heatpump_optimizer/coordinator.py:8810 GUARD_OFF tests/features.py for 11 min; custom_components/heatpump_optimizer/coordinator.py:8953 CLAMP_DROP tests/features.py for 9 min
 VERDICT: INCOMPLETE
