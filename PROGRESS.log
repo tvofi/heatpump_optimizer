@@ -8,3 +8,4 @@
 1798276725 HB alive
 1798276825 HB waits for done-seed0
 1798276899 CKPT seed 0 done rc0 four rows; seed 1 started
+1798276999 CKPT seed 0 pushed to ciproxy/disinfection-57c-arms-v1120 (3d936a62), seed 1 running snapshot adc6745f747c
