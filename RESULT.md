@@ -8,7 +8,7 @@ tree=7fd751b2fb2e83b05a094fff115d1fe415879525
 arch_score rc=0 (1825 s, logs/000.log)
 nightly_ha floor rc=1 (4 s, logs/001.log)
 nightly_ha stable rc=1 (1 s, logs/002.log)
-features_actuation: NOT RUN
+features_actuation rc=0 (133 s, logs/003.log)
 derive_closures: NOT RUN
 closure-check: NOT RUN
 stress: NOT RUN
