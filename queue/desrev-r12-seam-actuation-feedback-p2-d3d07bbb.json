@@ -1,0 +1,15 @@
+{
+  "id": "desrev-r12-seam-actuation-feedback-p2-d3d07bbb",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "desrev-r12-seam-actuation-feedback-p2-d3d07bbb",
+  "pr": null,
+  "head": "d3d07bbbeab89109a24387e3f54da35b3f5cff37",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/desrev-r12-seam-actuation-feedback-p2-d3d07bbb.md",
+  "return_refs": [
+    "refs/heads/handoff/desrev-r12-seam-actuation-feedback-p2-d3d07bbb",
+    "refs/heads/handoff-body/desrev-r12-seam-actuation-feedback-p2-d3d07bbb"
+  ],
+  "created_at": "2026-12-26T18:01:33Z"
+}
