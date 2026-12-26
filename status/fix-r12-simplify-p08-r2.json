@@ -1,6 +1,13 @@
 {
   "job_id": "fix-r12-simplify-p08-r2",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-26T13:10:07Z"
+  "updated_at": "2026-12-26T16:55:46Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-simplify-p08",
+    "refs/heads/handoff/fix-r12-simplify-p08-r2",
+    "refs/heads/handoff-wip/r12-simplify-p08-body",
+    "refs/heads/handoff-wip/fix-r12-simplify-p08-r2-body"
+  ],
+  "note": "f6ffcce2a12cc1d80ff66453c111c8c7f0d3c53d (body wip 396ee9bf59 / dc82a247a4; body_push.sh exited 1 on 41 inherited D2 ci_predict.py refusals, 0 in diff)"
 }
