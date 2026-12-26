@@ -1,7 +1,12 @@
 {
   "id": "review-r12-owner-circulation-planning-64c2335a",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-4",
-  "updated_at": "2026-12-26T12:16:57Z",
-  "note": "claimed by cloud-4"
+  "updated_at": "2026-12-26T13:32:06Z",
+  "pushed_refs": [
+    "refs/heads/probe/pre-owner-circulation-planning-64c2335a-local"
+  ],
+  "commit": "b226d45d43328bbeebf5e544663429156950111e",
+  "verdict": "BLOCKED",
+  "note": "Fix review: blocked 64c2335a965ddf3f7ac73ce2fd30f091b376f147 conflict: merges against main 0bba755927 conflict in circulation.py, off_restore.py, tests/features_actuation.py and a triage JSON"
 }
