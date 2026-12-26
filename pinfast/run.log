@@ -75,3 +75,5 @@
 10:43:48 harmless comment under tests/boost_drift_replay.py: LIVES 224s
 10:48:01 unchanged tests/optimality.py: rc=0 failed=0 253s
 10:48:01 harmless comment under tests/optimality.py: LIVES 253s
+11:32:26 9 site(s) not killed by the first drivers; the rest of the table's drivers follow
+11:32:33 ended: --minutes 30 are over; each open site lists the drivers not run
