@@ -26,15 +26,15 @@ self-test owner-only-launcher rc=0 (69 s, logs/017.log)
 self-test corpus-mirror rc=0 (79 s, logs/018.log)
 self-test leak-detectors rc=0 (1 s, logs/019.log)
 self-test owner-only-channel rc=0 (80 s, logs/020.log)
-self-test d14-gh-inputs: NOT RUN
-self-test early-red-replay: NOT RUN
-self-test loop-ledger: NOT RUN
-self-test field-coverage: NOT RUN
-self-test day-chart: NOT RUN
-self-test comment-poster: NOT RUN
-self-test record-predicate-sweep: NOT RUN
-self-test push-script-decisions: NOT RUN
-self-test app-push: NOT RUN
+self-test d14-gh-inputs rc=0 (2 s, logs/021.log)
+self-test early-red-replay rc=0 (0 s, logs/022.log)
+self-test loop-ledger rc=0 (22 s, logs/023.log)
+self-test field-coverage rc=0 (16 s, logs/024.log)
+self-test day-chart rc=0 (0 s, logs/025.log)
+self-test comment-poster rc=0 (0 s, logs/026.log)
+self-test record-predicate-sweep rc=0 (0 s, logs/027.log)
+self-test push-script-decisions rc=0 (1 s, logs/028.log)
+self-test app-push rc=0 (51 s, logs/029.log)
 self-test app-approval: NOT RUN
 self-test merge-main-bot: NOT RUN
 self-test superseded-run-canceller: NOT RUN

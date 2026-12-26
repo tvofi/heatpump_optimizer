@@ -1,0 +1,20 @@
+  ok   an owed red before the verdict returns, right, and saves verdict less red
+  ok   a red the reviewer merged is a wrong return, listed, saving nothing
+  ok   a red its re-run cleared at the same head is a wrong return, whatever the verdict
+  ok   a red already there at the dispatch is listed and saves from the dispatch
+  ok   a red come and gone before the dispatch still returns, and is listed as that
+  ok   a cancelled owed run is a red, listed as one
+  ok   a verdict that spells ci-red with no owed red is listed
+  ok   a red in the verdict's own second returns
+  ok   a red in the dispatch's own second was already there
+  ok   null control: a green head returns nothing and disagrees with nothing
+  ok   null control: a red on a check nobody owes returns nothing and disagrees with nothing
+  ok   null control: an owed red after the verdict returns nothing and disagrees with nothing
+  ok   the owed set is gate.py's units, less the umbrella, the raise gate and main's nightly grade
+  ok   a dispatch is read from its ref, newest first, a re-fired nonce once at its first firing
+  ok   an unread dispatch, or one whose nonce no verdict carries, is replaced by the next older one and named
+  ok   a head with no run and a listing that failed are both unread, and told apart
+  ok   a dispatch with no red prints a dash for it
+  ok   a saved reading replays whatever its length
+  ok   the unread are named and in no total
+r12_early_red_replay self-test: 19 checks, 0 failed
