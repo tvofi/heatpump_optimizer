@@ -12,7 +12,7 @@ pd_hooks rc=0 (21 s, logs/003.log)
 structure rc=0 (178 s, logs/004.log)
 class_ratchet rc=0 (91 s, logs/005.log)
 check_scopes rc=0 (33 s, logs/006.log)
-entities: NOT RUN to its end yet: running for 6 min, last line: ok   and it stays stable when nothing about the ruleset moved (null control)
+entities: NOT RUN to its end yet: running for 9 min, last line: ok   the CI ratchet refuses a non-finite, mistyped or unknown budget row
 arch_score: NOT RUN
 typing_ruler: NOT RUN
 comment_ratchet: NOT RUN
