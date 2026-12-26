@@ -4222,14 +4222,20 @@ R.check(
 # own flux over its own store walk, whichever arm ships. No combi store branches in
 # production (its store needs a throttling valve, whose cap repair keeps the first
 # solve unbranched), so the branch is forced at ``_optimize_with_dhw``.
-_sco_cb_real_lo, _sco_cb_seen = _sco_om._shipped_arm, []
+_sco_cb_real_lo, _sco_cb_real_wl, _sco_cb_seen, _sco_cb_day = _sco_om._lowest_arm, _sco_om._within_limits, [], []
 
 
-def _sco_cb_lo(opt, through, branch, late):
-    arms, (_, h, _, draws) = [], late.args
+def _sco_cb_wl(opt, h, limits, draws, *plan):
+    _sco_cb_day[:] = h, draws
+    return _sco_cb_real_wl(opt, h, limits, draws, *plan)
+
+
+def _sco_cb_lo(opt, through, branch):
+    arms = []
 
     def share(arm):
         """The hot-water share of ``arm``'s own flux over its own walk."""
+        h, draws = _sco_cb_day
         return _sco_om.heat_energy.combi_dhw_fraction(
             draws, _sco_om.combi_space_net_kw(opt.model.params.dhw_store, arm.walk[5], arm.flux, h.dt), h.dt)
 
@@ -4237,7 +4243,7 @@ def _sco_cb_lo(opt, through, branch, late):
         arms.append(through(*a, **k))
         return arms[-1]
 
-    shipped = _sco_cb_real_lo(opt, spy, branch, late)
+    shipped = _sco_cb_real_lo(opt, spy, branch)
     _sco_cb_seen.append((branch, np.array(shipped.walk[4]), share(shipped), [share(arm) for arm in arms]))
     return shipped
 
@@ -4253,7 +4259,7 @@ _sco_cb_params = _sco_om.ThermalParameters(
 _sco_cb_cfg = _sco_om.OptimizationConfig(cycling_cost=0.3)
 _sco_cb_cfg.duty_switch_stop_probability, _sco_cb_cfg.duty_switch_off_seconds = _SCO_PAIR, _SCO_OFF
 _sco_cb_out = -2.0 + 3.0 * np.sin(2 * np.pi * (_SCO_STEPS - 50) / 96.0)
-_sco_om._shipped_arm, _sco_om.HeatPumpOptimizer._optimize_with_dhw = _sco_cb_lo, _sco_cb_branched
+_sco_om._lowest_arm, _sco_om._within_limits, _sco_om.HeatPumpOptimizer._optimize_with_dhw = _sco_cb_lo, _sco_cb_wl, _sco_cb_branched
 try:
     _sco_cb = _sco_om.HeatPumpOptimizer(_sco_om.ThermalModel(_sco_cb_params), _sco_cb_cfg).optimize(
         inputs=solve_inputs(
@@ -4264,7 +4270,7 @@ try:
             prices=1.3 + 0.9 * np.sin(2 * np.pi * (_SCO_STEPS - 30) / 96.0), outdoor_temps=_sco_cb_out,
             start_time=datetime(2026, 1, 10, tzinfo=timezone.utc)))
 finally:
-    _sco_om._shipped_arm, _sco_om.HeatPumpOptimizer._optimize_with_dhw = _sco_cb_real_lo, _sco_real_owd
+    _sco_om._lowest_arm, _sco_om._within_limits, _sco_om.HeatPumpOptimizer._optimize_with_dhw = _sco_cb_real_lo, _sco_cb_real_wl, _sco_real_owd
 R.check(
     "a branched combi solve publishes the hot-water share of the plan that ships, read on its own flux and walk, "
     "where its arms' shares differ (R11-SEAM-combi-split)",
@@ -7225,18 +7231,18 @@ R.check(
     f"{_bp_report([45.0, 40.0], [50.0, 44.6, 40.0])} {_bp_report([45.0, 40.0], [50.0, 46.0, 41.0])}",
 )
 
-def _bp_solve(plant, priced=True, serve=True, late=False):
-    """``plant`` at 0 C, every descent arm forced: per ``_served_arm`` call the shipped arm's tank walk and
+def _bp_solve(plant, priced=True, serve=True):
+    """``plant`` at 0 C, every descent arm forced: per ``_lowest_arm`` call the shipped arm's tank walk and
     its hot-water shortfall as priced, and the published tank trajectory. ``priced=False`` zeroes the price,
-    ``serve=False`` leaves the arm that prices the miss in the space solve out, ``late`` lets the late charges compete."""
+    ``serve=False`` leaves the miss out of the space solves' own price."""
     opt = _dsp_om.HeatPumpOptimizer(_dsp_om.ThermalModel(_dsp_om.ThermalParameters(
         min_electrical_power=0.53, max_electrical_power=3.0, dhw_enabled=True, dhw_tank_volume=200.0, **plant)),
         _dsp_om.OptimizationConfig(clamp_planned_levels=True))
-    n, real_lo, real_owd, calls = opt.config.n_steps, _dsp_om._served_arm, opt._optimize_with_dhw, []
+    n, real_lo, real_owd, calls = opt.config.n_steps, _dsp_om._lowest_arm, opt._optimize_with_dhw, []
     prices, cost_of = 0.2 + 0.1 * np.sin(np.arange(n) * 4 * np.pi / n), _dsp_om.hot_water_breach_cost
 
     def served(*a):
-        got = real_lo(*a) if serve else a[3]
+        got = real_lo(*a)
         req = np.asarray(got.kept[1], dtype=float)
         calls.append((np.asarray(got.walk[4], dtype=float), cost_of(req, got.walk[4], prices)))
         return got
@@ -7244,9 +7250,9 @@ def _bp_solve(plant, priced=True, serve=True, late=False):
     state = _dsp_om.ThermalState(room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=0.0)
     inputs = solve_inputs(initial_state=state, prices=prices,
                           outdoor_temps=np.full(n, 0.0), start_time=datetime(2026, 1, 10, tzinfo=_bp_tz.utc))
-    shipped = _dsp_om._shipped_arm
-    with _sa_mk.patch.object(_dsp_om, "_served_arm", served), \
-            _sa_mk.patch.object(_dsp_om, "_shipped_arm", shipped if late else lambda *a: shipped(*a[:3])), \
+    at_exo = _dsp_om._at_exo
+    with _sa_mk.patch.object(_dsp_om, "_lowest_arm", served), \
+            _sa_mk.patch.object(_dsp_om, "_at_exo", at_exo if serve else lambda exo, _price, *rest: at_exo(exo, None, *rest)), \
             _sa_mk.patch.object(_dsp_om, "hot_water_breach_cost", _dsp_om.hot_water_breach_cost if priced
                                 else (lambda *a: 0.0)):
         res = opt.optimize(inputs=inputs)
@@ -7255,14 +7261,14 @@ def _bp_solve(plant, priced=True, serve=True, late=False):
 
 
 # #4183's combi house: the fixed valve target's solve falls 14.988 K under its requirement, the smart-write
-# hold candidate's 18.874 K without the arm that serves it, and on electricity alone the hold candidate ranked lower and shipped. Priced,
+# hold candidate's 18.874 K where the space solve does not price the miss, and on electricity alone the hold candidate ranked lower and shipped. Priced,
 # the published plan is the one least under it. The fixture must separate the two (a precondition it
 # asserts); null: the price zeroed ships the hold candidate again.
 _bp_combi = {"dhw_combi_tank_enabled": True, "combi_dhw_effectiveness": 0.85, "combi_potable_volume_l": 40.0,
              "buffer_tank_volume": 504.0, "mixing_valve_mode": "smart_write", "valve_write_configured": True}
 _bp_c1, _bp_s1, _bp_cr1 = _bp_solve(_bp_combi, serve=False)
-_bp_c0, _bp_s0, _ = _bp_solve(_bp_combi, priced=False)
-_bp_sv = _bp_solve(_bp_combi, late=True)[2]
+_bp_c0, _bp_s0, _ = _bp_solve(_bp_combi, priced=False, serve=False)
+_bp_sv = _bp_solve(_bp_combi)[2]
 R.check("the same house is served in full once the space solve prices the miss", _bp_sv.dhw_breach_cost == 0.0, repr(_bp_sv.dhw_breach_cost))
 _bp_least = min((short for _, short in _bp_c1), default=None)
 R.check(
@@ -10880,60 +10886,25 @@ R.check(
 R.section("R12-SEAM-solver-tank-credit: a combi store serves the hot water wherever a plan can")
 
 
-def _cbs_solve(ceiling, prices, outlet, cell="pump outlet 55 C, combi", volume=300.0):
-    """The combi cell from 50 C, 12 h at 0 C: the result, how many space solves priced the store's shortfall, and what the
-    plan the ordinary arms shipped missed, most over the solve's passes."""
+def _cbs_solve(ceiling, prices, outlet, cell="pump outlet 55 C, combi", volume=300.0, **house):
+    """The combi cell from 50 C, 12 h at 0 C: the result, and the price each space solve put on
+    the store's shortfall."""
     from unittest import mock
 
     opt = _PfOpt(_dsp_om.ThermalModel(_pf_plant(cell, buffer_tank_volume=volume, buffer_max_temp=70.0, pump_max_outlet_c=outlet,
-                                               heat_loss_coefficient=0.2)),
+                                               heat_loss_coefficient=0.2, **house)),
                  _PfCfg(horizon_hours=12, time_step_minutes=15, target_temp=21.0, min_temp=20.7, max_temp=ceiling))
-    priced, missed, real, served = [], [], _dsp_om._at_exo, _dsp_om._served_arm
+    priced, real = [], _dsp_om._at_exo
 
-    def serving(o, through, entry, shipped):
-        missed.append(shipped.dhw_breach_cost)
-        return served(o, through, entry, shipped)
+    def at_exo(exo, price, *rest):
+        priced.append(price)
+        return real(exo, price, *rest)
 
-    def at_exo(exo, serve, *rest):
-        priced.append(serve)
-        return real(exo, serve, *rest)
-
-    with mock.patch.object(_dsp_om, "_at_exo", at_exo), mock.patch.object(_dsp_om, "_served_arm", serving):
+    with mock.patch.object(_dsp_om, "_at_exo", at_exo):
         res = opt.optimize(inputs=_pf_inputs(
             initial_state=_pf_state(50.0, None), prices=np.where(np.arange(48) < 16, *prices), outdoor_temps=np.full(48, 0.0),
             wind_speeds=np.zeros(48), precipitation=np.zeros(48), solar_radiation=np.zeros(48), start_time=_pf_dt(2026, 1, 15)))
-    return res, sum(priced), max(missed, default=0.0)
-
-
-def _cbs_house(combi=True, open_slab=False):
-    """A plant with a combi store or a tank of its own; with ``open_slab``, a lower floor that takes the store's water around the valve."""
-    return _pf_plant("pump outlet 55 C, combi" if combi else "pump outlet 55 C", buffer_tank_volume=300.0, mixing_valve_mode="manual", **(
-        {"two_zone_enabled": True, "topology_layout_override": "valve_upper_direct_slab"} if open_slab else {}))
-
-
-def _cbs_arm(combi, miss, served, open_slab=False):
-    """``_served_arm`` on stub arms: what ships, the state it leaves, the state the serving arm entered with."""
-    opt = SimpleNamespace(model=SimpleNamespace(params=_cbs_house(combi, open_slab)),
-                          _space_avail=0, _dhw_requirement=0)
-    met = []
-
-    def through(arm, serve, again):
-        k = len(met)
-        met.append((arm, serve, None if again is None else again.kept[0], _dsp_om._arm_state(opt)))
-        opt._space_avail = "arm"
-        return SimpleNamespace(status="optimal", objective_value=5.0, dhw_breach_cost=served[k], kept=(f"served {k}",) * 2, space=f"plan {k}")
-    got = _dsp_om._served_arm(opt, through, ("entry",) * 2, SimpleNamespace(
-        status="optimal", objective_value=4.0, dhw_breach_cost=miss, kept=("first",) * 2, space="plan"))
-    return got.kept[0], _dsp_om._arm_state(opt)[0], met
-
-
-_cbs_e = ("entry",) * 2
-R.check("a serving arm runs from the entry state and the shipped plan on a combi store that misses any hot water, a second that solves again from the first, shipped or not, only where a miss is left; the lowest ships and leaves its state",
-        _cbs_arm(True, 1.5, (0.0, 0.0)) == ("served 0", "served 0", [("both", "plan", None, _cbs_e)])
-        and _cbs_arm(True, 9.5, (0.5, 0.0)) == ("served 1", "served 1", [("both", "plan", None, _cbs_e), ("both", "plan 0", "served 0", _cbs_e)])
-        and _cbs_arm(True, 0.5, (9.0, 9.0)) == ("first", "first", [("both", "plan", x, _cbs_e) for x in (None, "served 0")])
-        and _cbs_arm(True, 0.0, (0.0, 0.0)) == ("first", 0, []) and _cbs_arm(False, 1.5, (0.0, 0.0)) == ("first", 0, []))
-R.check("no serving arm runs where a circuit drinks the store's water around the valve, whatever the plan misses", _cbs_arm(True, 9.5, (0.0, 0.0), open_slab=True) == ("first", 0, []))
+    return res, priced
 
 
 def _cbs_exchange(misses, runs, short=(0.0, 0.0)):
@@ -10961,12 +10932,11 @@ def _cbs_exchange(misses, runs, short=(0.0, 0.0)):
 _cbs_rec = _dsp_om.PlanLimits(*(np.zeros(3, dtype=bool) for _ in range(5)), np.array([5.0, 4.0, 6.0]), np.zeros(3), np.zeros((1, 3)))
 R.check("on a combi store heating keeps what hot water leaves the pump, and a capped step what it leaves the cap, never less for a heating ceiling the cap repair lowered; null: a pair within them stands",
         _cbs_rec.beside(np.array([6.0, 6.0, 1.0]), np.array([0.0, 4.5, 4.5])).tolist() == [5.0, 0.0, 1.0])
-_cbs_px, _cbs_tk = np.array([1.0, -2.0]), np.array([99.0, 49.0, 49.98, 51.0])
-R.check("the space solve's shortfall is every kelvin under the requirement at the ranking's price, no dead band; the initial tank and a warmer step pay nothing; none asked, none priced",
-        abs(_dsp_om._store_short(np.full(3, 50.0), _cbs_tk, _cbs_px) - 3000.0 * 1.02) < 1e-6
-        and _dsp_om._store_short(np.full(3, 50.0), np.array([_cbs_tk, _cbs_tk + 2.0]), _cbs_px).tolist()
-        == [_dsp_om._store_short(np.full(3, 50.0), _cbs_tk, _cbs_px), 0.0]
-        and _dsp_om._store_short(None, _cbs_tk, _cbs_px) is None)
+_cbs_tk = np.array([99.0, 49.0, 49.98, 51.0])
+R.check("the space solve's shortfall is every kelvin under the requirement at the price it is given, no dead band; the initial tank and a warmer step pay nothing",
+        abs(_dsp_om._store_short(np.full(3, 50.0), 7.0, _cbs_tk) - 7.0 * 1.02) < 1e-9
+        and _dsp_om._store_short(np.full(3, 50.0), 7.0, np.array([_cbs_tk, _cbs_tk + 2.0])).tolist()
+        == [_dsp_om._store_short(np.full(3, 50.0), 7.0, _cbs_tk), 0.0])
 _cbs_ex = [_cbs_exchange(m, None) for m in ((9.0, 5.0, 1.0, 3.0), (0.0, 5.0, 1.0, 3.0), (2.0, 2.0, 2.0, 2.0))]
 _cbs_cm = [_cbs_exchange((9.0, 5.0, 1.0, 3.0, c), "runs", g)[0] for c, g in ((1.0, (0.0, 0.0)), (1.5, (0.0, 0.0)), (1.0, (0.06, 0.0)))]
 R.check("the flux exchange takes the round that misses least, the entry plan among them and the latest on a tie, with its state; the committed plan ships only where it misses no more and holds the slack",
@@ -10985,47 +10955,6 @@ R.check("the continuation moves every two-floor start over corners 0.1 K wide, l
         and _cbs_two._breach_width_k == 0.0 and _dsp_om.HeatPumpOptimizer._breach_width_k == 0.0 and _cbs_st[0].tolist() == [0.0, 0.0], repr(_cbs_seen))
 
 
-def _cbs_ship():
-    """``_shipped_arm`` where every arm leaves a miss: each arm run, as ``(starts from, goes on from)``."""
-    ran, opt = [], SimpleNamespace(model=SimpleNamespace(params=_cbs_house()),
-                                   _space_avail=0, _dhw_requirement=0)
-
-    def through(arm, serve=None, again=None):
-        ran.append((serve, again and again.space))
-        return SimpleNamespace(status="optimal", objective_value=9.0 - len(ran), dhw_breach_cost=0.5, kept=(0, 0), space=f"plan {len(ran)}")
-    with _sa_mk.patch.object(_dsp_om, "_lowest_arm", lambda o, t, b: through("ordinary")):
-        _dsp_om._shipped_arm(opt, through, False)
-    return ran
-
-
-R.check("the serving arm runs after the ordinary arms, from their plan, and then solves again from its own",
-        _cbs_ship() == [(None, None), ("plan 1", None), ("plan 2", "plan 2")], repr(_cbs_ship()))
-
-
-def _cbs_goes_on():
-    """A combi day whose plan charges a full store, both served solves run on each pass. Per second served arm: its space solves, those of the same
-    arm asked from a copy of the first's start, and whether the two plans are one to the bit."""
-    solve, solves, second = _dsp_om.HeatPumpOptimizer._solve_space, [], []
-
-    def solving(*args):
-        solves.append(1)
-        return solve(*args)
-
-    def both(opt, through, entry, shipped):
-        def arm(serve, again):
-            _dsp_om._arm_state(opt, entry)
-            solves.clear()
-            return through("both", serve=serve, again=again), len(solves)
-        first, _ = arm(shipped.space, None)
-        (on, took), (anew, whole) = arm(shipped.space, first), arm(shipped.space.copy(), first)
-        second.append((took, whole, on.space.tobytes() + on.dhw.tobytes() == anew.space.tobytes() + anew.dhw.tobytes()))
-        _dsp_om._arm_state(opt, shipped.kept)
-        return shipped
-    with _sa_mk.patch.object(_dsp_om.HeatPumpOptimizer, "_solve_space", solving), _sa_mk.patch.object(_dsp_om, "_served_arm", both):
-        _cbs_solve(21.2, (0.1, 6.0), 55.0)
-    return second
-
-
 def _cbs_cycle_need(combi):
     """A cycle due on a combi store or a tank of its own: the steps after it asked for its temperature, and how many of them a plan pays for."""
     opt = _PfOpt(_dsp_om.ThermalModel(_pf_plant("pump outlet 55 C, combi" if combi else "pump outlet 55 C", dhw_enabled=True, buffer_tank_volume=300.0, buffer_max_temp=70.0,
@@ -11041,11 +10970,6 @@ def _cbs_cycle_need(combi):
 _cbs_need = {combi: _cbs_cycle_need(combi) for combi in (True, False)}
 R.check("a plan pays for the hold a combi store's cycle is credited on as for the cycle; null: a tank of its own is asked for no hold",
         _cbs_need[True][0] > 0 and _cbs_need[True][0] - _cbs_need[True][1] in (0,) and _cbs_need[False] in ((0, 0),), repr(_cbs_need))
-
-
-_cbs_on = _cbs_goes_on()
-R.check("a second served arm asked from the plan the first served takes the first's own solve and one more, from another start both; the plan is the same to the bit",
-        bool(_cbs_on) and all(took == 1 < whole and same for took, whole, same in _cbs_on), repr(_cbs_on))
 
 
 from heatpump_optimizer import dhw_charges as _cbs_dc  # noqa: E402
@@ -11176,10 +11100,31 @@ _cbs_bad = [_cbs_loop((True,) * 3, plans, first) for plans, first in (
     ([("failed: x", 1.0)], "optimal"), ([("optimal", 4.0), ("failed: x", 1.0)], "optimal"), ([("optimal", s) for s in (7.0, 6.0, 5.5)], "failed: y"))]
 R.check("a re-solve that fails never replaces a solved plan, however low its score; null: a failed plan is replaced by what follows",
         _cbs_bad == [(1, 5.0, 5.0), (2, 4.0, 4.0), (3, 5.5, 5.5)], repr(_cbs_bad))
-R.check("the space solve prices the store's shortfall only where the plan it first shipped misses the hot water",
-        all((n > 0) == (miss > 0.0) for _, n, miss in _cbs_got) and any(n for _, n, _ in _cbs_got), repr([(n, miss) for _, n, miss in _cbs_got]))
-_cbs_sep = _cbs_solve(23.0, (0.5, 1.5), 55.0, cell="pump outlet 55 C")
-R.check("null: a separate hot-water tank never prices a store's shortfall", _cbs_sep[1] == 0, repr(_cbs_sep[1]))
+
+
+def _cbs_steps(cell, priced):
+    """Whether each both arm's solves price the store's shortfall as they should: first at what a kelvin of the store costs at
+    the dearest kWh and one more, never less than before, at last at the ranking's own price, the levels between them in even ratios."""
+    prices, params = np.where(np.arange(48) < 16, *cell[1]), _pf_plant("pump outlet 55 C, combi", buffer_tank_volume=300.0, buffer_max_temp=70.0, pump_max_outlet_c=cell[2])
+    cop = _dsp_om.ThermalModel(params).marginal_cop(0.0, "dhw", params.dhw_store.charge_max_temp, None)
+    levels = np.geomspace((max(cell[1]) + 1.0) * params.dhw_store.capacity_kwh_per_c / cop, _dsp_om.shortfall_price(prices), 4)
+    arms = [[]]
+    for price in priced:
+        arms.append([]) if price is None else arms[-1].append(price)
+    arms = [arm for arm in arms if arm]
+    return bool(arms) and all(np.allclose(sorted(set(arm)), levels, rtol=1e-9) and arm == sorted(arm) for arm in arms)
+
+
+R.check("a combi store's descent prices what its hot water misses from the cost of a kelvin of the store up to the ranking's price, in even ratios; the all-off arm prices none",
+        all(_cbs_steps(cell, priced) and None in priced for cell, (_, priced) in zip(_cbs_cells, _cbs_got)), repr([priced for _, priced in _cbs_got]))
+_cbs_free = {px: _cbs_solve(23.0, px, 55.0) for px in ((0.0, 0.0), (-0.3, -0.3), (-0.2, 0.0))}
+R.check("a day whose every price is 0, or below it, is solved as any other: a plan, no hot water missed, the store's shortfall priced over nothing at every level",
+        all(r.status == "optimal" and r.dhw_breach_cost == 0.0 and min(p for p in priced if p is not None) > 0.0 for r, priced in _cbs_free.values()),
+        repr({px: (r.status, r.dhw_breach_cost) for px, (r, _) in _cbs_free.items()}))
+_cbs_sep = _cbs_solve(23.0, (0.5, 1.5), 55.0, dhw_enabled=True, dhw_combi_tank_enabled=False, dhw_tank_volume=200.0)
+_cbs_slab = _cbs_solve(23.0, (0.5, 1.5), 55.0, mixing_valve_mode="manual", two_zone_enabled=True, topology_layout_override="valve_upper_direct_slab")
+R.check("null: nothing prices a store's shortfall for a separate hot-water tank, nor where a floor takes the store's water around the valve",
+        all(got[1] and set(got[1]) == {None} for got in (_cbs_sep, _cbs_slab)), repr((_cbs_sep[1], _cbs_slab[1])))
 
 # The priced shortfall, scalar and batch: bit for bit, and exactly the ranked price beside the unpriced objective.
 _cbs_opt = _PfOpt(_dsp_om.ThermalModel(_pf_plant("pump outlet 55 C, combi", buffer_tank_volume=300.0)),
@@ -11194,7 +11139,7 @@ finally:
     _dsp_om._at_exo = _cbs_real
 _cbs_exo, _, *_cbs_rest = _cbs_pair[0]
 _cbs_xs, _cbs_d = np.random.default_rng(3).uniform(0.0, 5.0, (6, 48)), np.zeros(48)
-_cbs_s = [_cbs_real(_cbs_exo, q, *_cbs_rest) for q in (False, True)]
+_cbs_s = [_cbs_real(_cbs_exo, q, *_cbs_rest) for q in (None, 100.0)]
 _cbs_v = [[float(f(x, _cbs_d)) for x in _cbs_xs] for f, _ in _cbs_s]
 R.check("the store's shortfall is priced alike, scalar and batch, bit for bit, and adds to the space objective",
         all(np.array_equal(v, g(_cbs_xs, _cbs_d)) for v, (_, g) in zip(_cbs_v, _cbs_s)) and all(b >= a for a, b in zip(*_cbs_v)) and any(b > a for a, b in zip(*_cbs_v)),

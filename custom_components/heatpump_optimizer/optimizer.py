@@ -67,7 +67,7 @@ from .const import (
 from .batchmath import row_sums
 from .zone_groups import sum_groups
 from .dhw_charges import ChargeRuns, PlanLimits, beside_series, padded as _padded, run_levels
-from .dhw_planner import DhwPlanner, hot_water_breach_cost, hot_water_gaps, owed_gaps, shortfall_price
+from .dhw_planner import dearest_kwh, DhwPlanner, hot_water_breach_cost, hot_water_gaps, owed_gaps, shortfall_price
 from .drift import utc_step_starts
 from .ledger import savings_pct
 from .plan_slots import restate_dhw_cost
@@ -1886,6 +1886,10 @@ def _combi_dhw_exo(
 #: re-plans hot water against the space side's net flux under the previous
 #: round's plan (the `exchange` harness arm in
 #: dev/audit/harnesses/r10_combi_tank.py prints the rounds a plan takes).
+#: Also the levels at which a descent prices the store's shortfall, each
+#: beside the flux of the plan before it. Measured on nine combi days: with
+#: two levels eight plans price higher than with four, with three seven;
+#: six lower four of them, one from 119 to 105 at eight times its seconds.
 _COMBI_EXCHANGE_ROUNDS = 4
 #: How much further under the requirement the committed plan's store may
 #: fall than the exchange's own plan and still ship, K: the planners'
@@ -2201,10 +2205,10 @@ def _joint_flux(opt: HeatPumpOptimizer, h: _Horizon, draw_rates: Any, space: Any
 
 
 def _heat_price(opt: HeatPumpOptimizer, h: _Horizon) -> float:
-    """What a kelvin of the store costs to heat in the day's dearest step."""
+    """What a kelvin of the store costs to heat at the day's ``dearest_kwh``: over 0 whatever the prices."""
     store = opt.model.params.dhw_store
     cop = opt.model.marginal_cop(float(np.mean(h.outdoor_temps)), "dhw", store.charge_max_temp, mean_humidity(h.humidity))
-    return float(np.max(np.abs(h.prices))) * store.capacity_kwh_per_c / cop
+    return dearest_kwh(h.prices) * store.capacity_kwh_per_c / cop
 
 
 def _within_limits(

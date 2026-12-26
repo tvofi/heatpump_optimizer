@@ -145,9 +145,14 @@ def _within_ceiling(requirement: Any, max_temp: Any) -> tuple[np.ndarray, np.nda
     return np.minimum(np.asarray(requirement, dtype=float), ceiling), ceiling
 
 
+def dearest_kwh(prices: np.ndarray) -> float:
+    """What a kWh is worth at most on the day, in ``prices``' currency. One unit is added: heat has a worth where every price is 0."""
+    return float(np.max(np.abs(prices))) + 1.0
+
+
 def shortfall_price(prices: np.ndarray) -> float:
     """One kelvin of hot water short for one step, in ``prices``' currency: the cost LP's slack price."""
-    return 1000.0 * (float(np.max(np.abs(prices))) + 1.0)
+    return 1000.0 * dearest_kwh(prices)
 
 
 def hot_water_gaps(requirement: Any, temps: Any) -> np.ndarray:

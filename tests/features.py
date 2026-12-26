@@ -12417,9 +12417,9 @@ def _ct_solve(rounds=None):
         return None, None
     opt = _StoreOpt(ThermalModel(p), _StoreCfg(horizon_hours=24, time_step_minutes=15,
                                                target_temp=21.0, min_temp=19.0, max_temp=23.0))
-    saved = _optmod._COMBI_EXCHANGE_ROUNDS, _optmod._shipped_arm
-    if rounds is not None:  # the lowest arm alone: the serving arm and the latest charges cover a miss of their own accord
-        _optmod._COMBI_EXCHANGE_ROUNDS, _optmod._shipped_arm = rounds, lambda opt, through, branch, _late=None: _optmod._lowest_arm(opt, through, branch)
+    saved = _optmod._COMBI_EXCHANGE_ROUNDS
+    if rounds is not None:
+        _optmod._COMBI_EXCHANGE_ROUNDS = rounds
     try:
         r = opt.optimize(inputs=solve_inputs(
             initial_state=ThermalState(room_temperature=21.0, slab_temperature=23.0,
@@ -12429,7 +12429,7 @@ def _ct_solve(rounds=None):
             precipitation=np.zeros(96), solar_radiation=np.zeros(96),
             start_time=datetime(2026, 1, 15)))
     finally:
-        _optmod._COMBI_EXCHANGE_ROUNDS, _optmod._shipped_arm = saved
+        _optmod._COMBI_EXCHANGE_ROUNDS = saved
     req = np.asarray(opt._dhw_requirement)
     traj = np.asarray(r.dhw_temp_trajectory)[1:req.size + 1]
     return float(np.max(req - traj)), r

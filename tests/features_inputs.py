@@ -190,7 +190,7 @@ def _cr_traced(fail_at=None):
     ``fail_at``: the build count at which ``_dhw_build`` raises."""
     seen = {"nets": [], "draws": None, "dt": None, "own": None}
     arms = []
-    build, exchange, ships = _cr_om._dhw_build, _cr_om._combi_flux_exchange, _cr_om._shipped_arm
+    build, exchange, ships = _cr_om._dhw_build, _cr_om._combi_flux_exchange, _cr_om._lowest_arm
 
     def traced_ships(opt, *a):
         arm = ships(opt, *a)
@@ -209,13 +209,13 @@ def _cr_traced(fail_at=None):
         seen["draws"] = np.array(draw_rates, dtype=float)
         return exchange(opt, h, planner, space_power, dhw_power, draw_rates, p_max)
 
-    _cr_om._dhw_build, _cr_om._combi_flux_exchange, _cr_om._shipped_arm = traced_build, traced_exchange, traced_ships
+    _cr_om._dhw_build, _cr_om._combi_flux_exchange, _cr_om._lowest_arm = traced_build, traced_exchange, traced_ships
     try:
         res = _cr_solve()[1]
         seen["own"] = next(net for tank, net in arms if np.array_equal(tank, res.dhw_temp_trajectory))
         return res, seen
     finally:
-        _cr_om._dhw_build, _cr_om._combi_flux_exchange, _cr_om._shipped_arm = build, exchange, ships
+        _cr_om._dhw_build, _cr_om._combi_flux_exchange, _cr_om._lowest_arm = build, exchange, ships
 
 
 _cr_tr, _cr_seen = _cr_traced()
