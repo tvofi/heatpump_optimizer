@@ -28,6 +28,7 @@
     "tools/audit/seat/token_ledger.py",
     "tools/audit/seat/topic_grammar.py",
     "tools/policy/budget_raise_gate.py",
+    "tools/policy/platform_antigravity.md",
     "tools/policy/policy_lint.mjs",
     "tools/pr/dependabot_merge.py",
     "tools/pr/outside.py"
@@ -10811,6 +10812,7 @@
     "tools/policy/friction_issues.mjs",
     "tools/policy/inherited_reds.json",
     "tools/policy/legacy_control_files.json",
+    "tools/policy/platform_antigravity.md",
     "tools/policy/policy_lint.mjs",
     "tools/policy/policy_lint_envmatrix.mjs",
     "tools/policy/policy_lint_mutants.mjs",
@@ -14659,6 +14661,7 @@
     "tools/policy/friction_issues.mjs",
     "tools/policy/inherited_reds.json",
     "tools/policy/legacy_control_files.json",
+    "tools/policy/platform_antigravity.md",
     "tools/policy/policy_lint.mjs",
     "tools/policy/policy_lint_envmatrix.mjs",
     "tools/policy/policy_lint_mutants.mjs",
