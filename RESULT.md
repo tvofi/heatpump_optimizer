@@ -19,7 +19,7 @@ self-test mutant-router rc=0 (0 s, logs/010.log)
 self-test prepr rc=2 (2812 s, logs/011.log)
 self-test push-script-decisions rc=0 (1 s, logs/012.log)
 self-test record-row-generator rc=0 (0 s, logs/013.log)
-self-test review-carry: NOT RUN
+self-test review-carry rc=0 (4 s, logs/014.log)
 self-test review-packet: NOT RUN
 self-test review-strength-enumerator: NOT RUN
 self-test round-metrics: NOT RUN
