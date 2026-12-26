@@ -1863,7 +1863,9 @@ from heatpump_optimizer import const as _FL_C  # noqa: E402
 from heatpump_optimizer import fault_log as _fl  # noqa: E402
 from heatpump_optimizer.entry_config import EntryConfig as _FlConfig  # noqa: E402
 from heatpump_optimizer import replay_doc as _fl_rd  # noqa: E402
-from heatpump_optimizer.store import admitted as _fl_storage_admitted  # noqa: E402
+from heatpump_optimizer.store_schema import (
+    admitted as _fl_storage_admitted,
+)
 
 
 def _fl_feed(readings, log=None):
@@ -10308,6 +10310,7 @@ R.check("each cause has its notice, with both figures, in strings.json and all s
 R.section("A stored record lacking a key its consumer indexes is skipped by it (#4480, #4482)")
 from datetime import date as _ak_date  # noqa: E402
 from heatpump_optimizer import price_tiles as _ak_tiles, store as _ak_store  # noqa: E402
+from heatpump_optimizer import store_schema as _ak_store_schema  # noqa: E402
 from heatpump_optimizer.ledger import stored_reports as _ak_stored_reports  # noqa: E402
 
 # Three tile days, each one fold: the first loses one key per copy.
@@ -10317,7 +10320,7 @@ for _ak_day in (_ak_date(2026, 2, 7), _ak_date(2026, 2, 8), _ak_date(2026, 2, 9)
 _ak_book: dict = {}
 _ak_tiles.restore(_ak_book, {"target_plus_1": {"days": [
     *_ak_days[1:], *({k: v for k, v in _ak_days[0].items() if k != _ak_k} for _ak_k in ("day", "sum", "count"))]}},
-    lambda name, part: _ak_store.admitted("ledger", {"price_tiles": {name: part}}))
+    lambda name, part: _ak_store_schema.admitted("ledger", {"price_tiles": {name: part}}))
 try:
     _ak_view = _ak_tiles.published(_ak_book, _ak_date(2026, 2, 9))
 except (KeyError, TypeError) as _ak_err:
@@ -10333,7 +10336,7 @@ try:
     _ak_reports = _ak_stored_reports(
         {"2026-03": _ak_receipt("2026-03", {"kwh": 1.0}), "2026-04": _ak_receipt("2026-04", {}),
          "2026-05": _ak_receipt("2026-05", {"kwh": 1.0, "sek": 2.0})},
-        lambda key, part: _ak_store.admitted("ledger", {"month_reports": {key: part}}))
+        lambda key, part: _ak_store_schema.admitted("ledger", {"month_reports": {key: part}}))
 except (KeyError, TypeError) as _ak_err:
     _ak_reports = repr(_ak_err)
 R.check(
@@ -11859,7 +11862,7 @@ R.check(
 # to 100. The drivers are +200 and -100 in whatever order the hours came.
 import json as _dgs_json  # noqa: E402
 from heatpump_optimizer import driving_grade as _dgs  # noqa: E402
-from heatpump_optimizer.store import admitted as _dgs_admitted  # noqa: E402
+from heatpump_optimizer.store_schema import admitted as _dgs_admitted  # noqa: E402
 
 _DGS_HOURS = ((1.0, 3.0), (2.0, 0.0), (3.0, 0.0), (6.0, 1.0))
 

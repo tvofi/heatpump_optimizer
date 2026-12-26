@@ -70,6 +70,7 @@ from typing import Any, TypeVar
 
 from homeassistant.util import dt as dt_util
 
+from .const import DEFROST_STORE_VERSION, DERATE_MAX, DERATE_MIN
 from .payload import DefrostBucket
 
 _LOGGER = logging.getLogger(__name__)
@@ -112,14 +113,13 @@ def in_frost_band(outdoor_temp: float) -> bool:
 
 # Derate is bounded. A unit that appears to deliver less than DERATE_MIN of its
 # rated output is telling us about a broken sensor, not about frost.
-DERATE_MIN = 0.55
 # v5.3.0: 1.0, previously 1.05. This module models a LOSS; a derate above 1
 # says frost makes the pump exceed its own curve, which is not a thing that
 # happens. The old bound let the fallback estimator's optimistic bias (see the
 # module docstring) park at "5% better than modelled" in precisely the band
 # that exists to make plans more careful. Lowering it can only ever make a
 # frost-band plan more conservative.
-DERATE_MAX = 1.0
+
 # Slow, because each sample is a single noisy interval.
 DERATE_ALPHA = 0.05
 # Until a bucket has this many samples the derate is blended towards 1.0, so a
@@ -145,9 +145,8 @@ DEFROST_DUTY_MAX = 0.30
 #: sample.
 DUTY_ALPHA = 0.10
 
-#: Persisted schema version. v1 stored only ``factors``/``counts`` from the
-#: fallback estimator.
-STORE_VERSION = 2
+# Persisted schema version of the defrost record. v1 stored only
+# ``factors``/``counts`` from the fallback estimator.
 
 #: Ceiling on :attr:`DefrostDerate._factor_memo`. Between learns the answer
 #: for one exact ``(temperature, humidity)`` pair cannot change -- the grids
@@ -468,7 +467,7 @@ class DefrostDerate:
         keys it does not know.
         """
         return {
-            "version": STORE_VERSION,
+            "version": DEFROST_STORE_VERSION,
             "factors": self.factors,
             "counts": self.counts,
             "duty": self.duty,

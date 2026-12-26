@@ -494,9 +494,8 @@ def topology_layout_valid(
 
 # --- Unknown price horizon (item 7) ----------------------------------------
 #
-# Prices past the published horizon used to be a flat repeat of the last known
-# value. A flat tail has no trough, so the optimizer could not see a cheap
-# period ahead worth waiting for and systematically under-deferred load.
+# A flat repeat of the last published price past the horizon has no trough to
+# wait for, so it would systematically under-defer load.
 CONF_PRICE_PRIOR_ENABLED: Final = "price_prior_enabled"
 DEFAULT_PRICE_PRIOR_ENABLED: Final = True
 PRICE_MODEL_STORE_VERSION: Final = 1
@@ -731,6 +730,11 @@ ENERGY_STORE_VERSION: Final = 1
 # One version per store (#1740): a bump migrates the store it names, no other.
 SNAPSHOT_STORE_VERSION: Final = 1
 LEDGER_STORE_VERSION: Final = 2
+# Shared with store_schema.py; defrost.py and accuracy.py say why each value.
+DERATE_MIN: Final = 0.55
+DERATE_MAX: Final = 1.0
+DEFROST_STORE_VERSION: Final = 2
+LEAD_BUCKETS: Final[tuple[float, ...]] = (1.0, 3.0, 6.0, 12.0, 24.0)
 
 
 # Service for the card's what-if simulator (item 21).
@@ -809,8 +813,7 @@ CONF_HOLIDAY_DAY_START_HOUR: Final = "holiday_day_start_hour"
 CONF_HOLIDAY_DAY_END_HOUR: Final = "holiday_day_end_hour"
 
 # Options-flow dialog behaviour (#100): after saving a page, return to the
-# section menu (the default -- changing settings in two sections used to
-# mean open, save, watch it close, open again) or close the dialog. A
+# section menu (the default) or close the dialog. A
 # schema field is the only mechanism a form has for expressing two
 # outcomes from one submit, and the value never persists: the flow strips
 # it before merging the page into the entry's options.
@@ -2067,11 +2070,8 @@ INPUT_RANGE_TEMPERATURE_ONLY: Final = frozenset({CONF_EXTERNAL_HEAT_ENTITY})
 # homed elsewhere, whose suggested object id leads with the family
 # (entity._pin_identity). tests/entities.py holds the check this
 # declaration feeds: every family of two or more members must form one
-# contiguous run in the English and Swedish name sorts. Before this table
-# existed, family membership was declared nowhere, and eight fixes (#174,
-# R2 D8-04, #797, #945, #1227, #1333, #1334, #1668) each pinned its finder's
-# own list; two of them split a family another list held together. Moving an
-# entity between families is now a visible edit to this one table.
+# contiguous run in the English and Swedish name sorts. Moving an entity
+# between families is a visible edit to this one table.
 ENTITY_FAMILY_OVERRIDES: Final[dict[str, str]] = {
     # The accuracy readout sorts with its prediction sensor (#1668), not
     # among the diagnose buttons' other neighbours.

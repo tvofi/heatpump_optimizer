@@ -120,6 +120,8 @@ custom_components/heatpump_optimizer/
 │                         #   and one coercion per key
 ├── store.py              # The store-load boundary: a Store whose loads refuse
 │                         #   non-finite numeric leaves
+├── store_schema.py       # What each store may hold: the declared domain of
+│                         #   every stored field
 ├── config_flow.py        # Setup flow plus 29 option pages in a three-level menu
 ├── assistant.py          # Pure AI setup assistant core: catalog projection,
 │                         #   shape guard, redacted brief table, hpo-suggest/1 parser

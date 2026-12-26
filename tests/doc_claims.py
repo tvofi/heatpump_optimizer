@@ -1350,6 +1350,7 @@ def tree_count_facts() -> dict[str, int]:
     renders a field on.
     """
     from heatpump_optimizer import config_flow, store
+    from heatpump_optimizer import store_schema as store_schema
 
     module_level = {
         name for name, tree in _PKG_TREES.items()
@@ -1370,7 +1371,7 @@ def tree_count_facts() -> dict[str, int]:
         "options_pages": len(pages),
         "editable_options_pages": sum(1 for step in pages if step in rendering),
         # Per entry: the integration-wide scenario_offer store is no entry's file.
-        "store_domains": len(set(store.DOMAINS) - {"scenario_offer"}),
+        "store_domains": len(set(store_schema.DOMAINS) - {"scenario_offer"}),
         **{f"fields_of_{name}": len(keys - {"entry_id"}) for name, keys in services.items()},
     }
 

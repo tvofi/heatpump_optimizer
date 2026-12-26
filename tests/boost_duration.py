@@ -31,6 +31,7 @@ from heatpump_optimizer import boost as boost_mod  # noqa: E402
 from heatpump_optimizer import const as const_mod  # noqa: E402
 from heatpump_optimizer import services as services_mod  # noqa: E402
 from heatpump_optimizer import store as store_mod  # noqa: E402
+from heatpump_optimizer import store_schema as store_mod_schema  # noqa: E402
 from heatpump_optimizer import switch as switch_mod  # noqa: E402
 
 UTC = timezone.utc
@@ -197,12 +198,12 @@ def _persistence() -> None:
           lambda: four[SPACE]["hours"] == 4.0 and "hours" not in four[DHW])
     check("the store declares the length from 15 min to BOOST_MAX, a boost's lead to eight hours, "
           "the tail's to the longest tail",
-          lambda: store_mod.admitted("boost", {SPACE: {"hours": 0.25}})
-          and store_mod.admitted("boost", {DHW: {"hours": 8.0}})
-          and not store_mod.admitted("boost", {SPACE: {"hours": 8.5}})
-          and not store_mod.admitted("boost", {SPACE: {"hours": 0.2}})
+          lambda: store_mod_schema.admitted("boost", {SPACE: {"hours": 0.25}})
+          and store_mod_schema.admitted("boost", {DHW: {"hours": 8.0}})
+          and not store_mod_schema.admitted("boost", {SPACE: {"hours": 8.5}})
+          and not store_mod_schema.admitted("boost", {SPACE: {"hours": 0.2}})
           and boost_mod._MAX_LEAD == 8 * H
-          and getattr(store_mod._tries()["boost"]["space_settle"]["until"][""], "ahead_h", None)
+          and getattr(store_mod.domain_tries()["boost"]["space_settle"]["until"][""], "ahead_h", None)
           == const_mod.BOOST_SPACE_SETTLE_TAIL_MAX_HOURS)
 
     def restored(payload: dict) -> boost_mod.BoostState:
@@ -520,7 +521,7 @@ def _block_persistence() -> None:
     check("a six-hour block stores its hours, and the cooling mark is stored",
           lambda: payload["block_dhw"] == {"until": (NOW + 6 * H).isoformat(), "hours": 6.0}
           and payload["block_cool_off"] is True
-          and store_mod.admitted("boost", payload))
+          and store_mod_schema.admitted("boost", payload))
     stamp = dt_mod.now
     dt_mod.now = lambda: NOW
     try:

@@ -76,15 +76,8 @@ from .issued_forecasts import TRACE_GAP
 
 if TYPE_CHECKING:
     from .coordinator import HeatPumpOptimizerConfigEntry
-from .store import (
-    DOMAINS,
-    QuarantiningStore,
-    admitted,
-    load_mapping,
-    off_domain,
-    quarantines,
-    save_held,
-)
+from .store import QuarantiningStore, load_mapping, quarantines, save_held
+from .store_schema import DOMAINS, admitted, off_domain
 
 DEBUG_STORE_VERSION = 1
 BUNDLE_SCHEMA = "hpo-debug/3"
