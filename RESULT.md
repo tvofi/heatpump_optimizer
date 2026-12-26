@@ -15,7 +15,7 @@ policy_lint rc=0 (79 s, logs/006.log)
 closure no-copies rc=0 (11 s, logs/007.log)
 structure rc=0 (48 s, logs/008.log)
 class_ratchet rc=0 (92 s, logs/009.log)
-run.sh: NOT RUN to its end yet: running for 15 min, last line: [04:22:58] start  node tests/card.mjs
+run.sh: NOT RUN to its end yet: running for 18 min, last line: [04:22:58] start  node tests/card.mjs
 stress: NOT RUN
 wave-script rc=0 (5 of 5 steps)
 
