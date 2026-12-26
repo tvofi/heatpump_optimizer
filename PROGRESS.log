@@ -22,3 +22,4 @@
 1798283800 HB waits for done-week
 1798283820 CKPT head worse than D2 at a 59.2 C cap; two noise draws running, verdict next snapshot 88f44c3240f4
 1798283824 HB waits for done-cap3
+1798284149 HB writing the verdict
