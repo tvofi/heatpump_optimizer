@@ -17,3 +17,4 @@
 1798256601 HB alive
 1798256810 HB waits for done-pinfast
 1798256830 CKPT pinfast published: ciproxy/pinfast-dc-cbd989bd, VERDICT INCOMPLETE (4 killed and pinned, 1 open) snapshot a84f9fea8b71
+1798256834 DONE DONE ciproxy/pinfast-dc-cbd989bd VERDICT INCOMPLETE: 4 pinned, 1 open
