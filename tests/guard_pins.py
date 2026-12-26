@@ -1235,7 +1235,7 @@ def _valve_batch_params_pins() -> dict[str, bool]:
                          buffer_tank_temperature=T_buf, wood_tank_temperature=30.0)
         try:
             return vsmod.valve_two_zone_delivery(
-                p, s, 0.0, 0.0, loss, vsmod.two_zone_flow_set(p, None, 5.0, (0.2, 0.2)), dt, two)
+                p, s, 0.0, 0.0, loss, 29.95357142857143, dt, two)  # a flow just under the wood tank
         except ZeroDivisionError:
             return (float("nan"),) * 5
 
@@ -6520,7 +6520,7 @@ def _msv_valve_delivery(q_buf_loss, ext):
     import heatpump_optimizer.valve_store as vs
     state = tm.ThermalState(upper_floor_temperature=20.5, slab_temperature=20.0,
                             buffer_tank_temperature=30.0, wood_tank_temperature=20.0)
-    p = tm.ThermalParameters()
+    p = tm.ThermalParameters(two_zone_enabled=True)
     out = vs.valve_two_zone_delivery(p, state, 0.0, ext, q_buf_loss, vs.two_zone_flow_set(p, None, 0.0, (1.0, 1.0)),
                                       0.25, True)
     return out[0], out[1]
