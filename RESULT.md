@@ -8,4 +8,4 @@ tree=fac50b94833cf17551e6c363252cfb32e16de702
 entities rc=0 (1355 s, logs/000.log)
 
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
-VERDICT: INCOMPLETE
+VERDICT: PART-PASS 4935-d678adf5-anchors1, the plan lacks run.sh, structure, class_ratchet, policy_lint, no-copies, fold_ledger, @wave, @selftests
