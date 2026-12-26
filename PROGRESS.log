@@ -80,3 +80,4 @@
 1798247628 CKPT start-price fault: from_mapping does not read compressor_cycling_cost; only the acceptance houses state one. All my acceptance rows are void and rerun with 1.0, the preheat rows too; the 580+677 matrix rows and the second plant state none and stand snapshot 7649c94b70c6
 1798247633 HB waits for done-f
 1798247719 HB alive
+1798247914 HB waits for done-f
