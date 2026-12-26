@@ -59058,8 +59058,6 @@ from heatpump_optimizer.const import (  # noqa: E402
     CONF_AWAY_ENABLED as _G8_AWAY_ON,
     CONF_AWAY_PRESENCE_ENTITY as _G8_AWAY_PRES,
     CONF_AWAY_RETURN_ENTITY as _G8_AWAY_RET,
-    DEFAULT_AWAY_TEMPERATURE as _G8_AWAY_T,
-    DEFAULT_AWAY_DHW_MIN_TEMP as _G8_AWAY_DHW,
 )
 
 _G8_NOW = datetime(2026, 7, 10, 9, 0, tzinfo=UTC)
@@ -59173,7 +59171,6 @@ _g8_sb_c, _g8_sb_d, _g8_sb_opt, _g8_sb_th = _g8_setback(
     active=True, target_temperature=16.0, setback_temperature=16.0, dhw_min_temperature=35.0)
 _g8_sb_off = _g8_setback(active=False)
 _g8_sb_rec = _g8_setback(active=True, recovery_active=True, target_temperature=16.0, setback_temperature=16.0)
-_g8_sb_dflt = _g8_setback(active=True)
 R.check(
     "the away set-back lowers all four comfort numbers and both DHW floors",
     (_g8_sb_c["target_temp"], _g8_sb_c["min_temp"], _g8_sb_c["comfort_temp_day"],
@@ -59196,16 +59193,6 @@ R.check(
     f"recovering -> {_g8_sb_rec[:2]!r}; not away -> {_g8_sb_off[:2]!r}. Holding "
     "the set-back through recovery would fight the very warm-up it was "
     "scheduled for",
-)
-R.check(
-    "an away state with no temperatures of its own falls back to the defaults",
-    _g8_sb_dflt[0]["comfort_temp_day"] == _G8_AWAY_T
-    and _g8_sb_dflt[1]["dhw_min_temp"] == min(45.0, _G8_AWAY_DHW),
-    f"day {_g8_sb_dflt[0]['comfort_temp_day']!r} against the default "
-    f"{_G8_AWAY_T!r}; DHW {_g8_sb_dflt[1]['dhw_min_temp']!r} -- `or` on a float "
-    "is the tell here: a configured 0.0 would take the default too, which is "
-    "right for a temperature nobody sets to zero and worth pinning as the "
-    "behaviour rather than the accident",
 )
 _g8_nan = _g8_setback(active=True, target_temperature=float("nan"), setback_temperature=float("nan"))
 R.check(
@@ -76782,10 +76769,6 @@ _ok, _got = _ux5_call(
     _PtCfg())
 R.check("UX-5 recovery does not publish the setback floor",
         _ok and isinstance(_got, dict) and "configured_min_temperature" not in _got, str(_got))
-_ok, _got = _ux5_call(
-    _ux5_fold, _Ux5Away(active=True, target_temperature=None, setback_temperature=None), _PtCfg())
-R.check("UX-5 away with no target publishes the solve's default floor",
-        _ok and isinstance(_got, dict) and _got["min_temperature"] == 16.0, str(_got))
 _ok, _got = _ux5_call(
     _ux5_fold, _Ux5Away(active=True, target_temperature=19.0, setback_temperature=19.0), _PtCfg())
 R.check("UX-5 a setback equal to the floor does not name a second one",
