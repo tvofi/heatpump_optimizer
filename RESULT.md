@@ -162,7 +162,7 @@ self-test open-pr rc=0 (0 s, logs/153.log)
 self-test pr-args rc=0 (0 s, logs/154.log)
 self-test beatd rc=0 (0 s, logs/155.log)
 self-test update-pr rc=0 (0 s, logs/156.log)
-self-test dev-controls: NOT RUN
+self-test dev-controls rc=0 (0 s, logs/157.log)
 self-test seat-controls: NOT RUN
 self-test mutant-driver-anchors: NOT RUN
 self-test selftest-scope: NOT RUN
