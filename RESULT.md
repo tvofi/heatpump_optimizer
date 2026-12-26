@@ -8,8 +8,8 @@ tree=71ee010fef29bebd7746b78a54682b9dea12f261
 pd_restore rc=0 (2 s, logs/000.log)
 pd_policy_lint rc=0 (62 s, logs/001.log)
 pd_policy_lint_report rc=0 (63 s, logs/002.log)
-pd_hooks: NOT RUN
-structure: NOT RUN
+pd_hooks rc=0 (18 s, logs/003.log)
+structure rc=0 (132 s, logs/004.log)
 class_ratchet: NOT RUN
 check_scopes: NOT RUN
 entities: NOT RUN
