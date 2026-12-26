@@ -21,7 +21,7 @@ features_actuation rc=0 (123 s, inside tests/run.sh, logs/012.log)
 features_cycle rc=0 (2 s, inside tests/run.sh, logs/013.log)
 features_dhw rc=0 (11 s, inside tests/run.sh, logs/014.log)
 features_inputs rc=0 (52 s, inside tests/run.sh, logs/015.log)
-features_model: NOT RUN
+features_model rc=0 (203 s, inside tests/run.sh, logs/016.log)
 features_plan: NOT RUN
 features_surface: NOT RUN
 entities: NOT RUN
