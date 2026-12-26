@@ -57,7 +57,7 @@ from .payload import Payload, PlanHorizon
 from .silent_mode import held_fraction
 from .ledger import savings_wait_reason
 from .mixing_valve import is_throttling
-from .thermal_model import dhw_enabled_from_config, feedback_gaps, probe_install
+from .thermal_model import ThermalParameters, dhw_enabled_from_config, feedback_gaps, probe_install
 from .wood_fuel import saving_includes_wood, saving_wood_cost
 
 if TYPE_CHECKING:

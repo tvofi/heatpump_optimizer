@@ -245,9 +245,9 @@ def _held_equilibrium(model: ThermalModel, observed: float, outdoor: float) -> t
     if not p.two_zone_enabled:
         ua = p.heat_loss_coefficient * p.house_heat_loss_scale
         q_hold = ua * (observed - outdoor) - gains
+        warm: dict[str, Any] = {slab.field: observed + q_hold / slab.transfer for slab in slabs(p)}
         return ThermalState(
-            room_temperature=observed,
-            **{slab.field: observed + q_hold / slab.transfer for slab in slabs(p)},
+            room_temperature=observed, **warm,
             outdoor_temperature=outdoor,
             upper_floor_temperature=observed,
         ), float(q_hold)

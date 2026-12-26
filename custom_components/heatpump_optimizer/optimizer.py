@@ -1269,7 +1269,7 @@ def _emitter_need(
     p = model.params
     floors = floor_slabs(p)
     exchange: tuple[float, ...] = (0.0,)
-    stores = ((state.room_temperature, p.room_thermal_mass),)
+    stores: tuple[tuple[float, float], ...] = ((state.room_temperature, p.room_thermal_mass),)
     if p.two_zone_enabled:
         upper, lower = state.upper_floor_temperature, state.lower_floor_temperature
         between = p.inter_zone_transfer * (lower - upper)
@@ -3522,7 +3522,7 @@ def slab_settlement_caps(
     it; a cap sized on the nameplate loss does not sustain the target.
     """
     zones: tuple[tuple[float, float], ...] = ((params.heat_loss_coefficient, 1.0),)
-    room_kw = None if room_heat_kw is None else [room_heat_kw]
+    room_kw: list[tuple[float, ...]] | None = None if room_heat_kw is None else [room_heat_kw]
     if params.two_zone_enabled:
         ratio = params.upper_floor_area_ratio
         zones = ((params.upper_floor_heat_loss, ratio), (params.lower_floor_heat_loss_learned, 1.0 - ratio))
