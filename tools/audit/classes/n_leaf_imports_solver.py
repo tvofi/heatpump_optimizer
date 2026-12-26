@@ -1,12 +1,12 @@
 """D14-s1 detector for class N-leaf-imports-solver: a leaf module whose import
 loads the solver (heatpump_optimizer.optimizer) or scipy.
 
-Metric: count of package modules that (i) are not the solver side. The solver side is
-optimizer.py, any module that itself imports scipy (the solver kernels),
-coordinator.py and any module that reaches the optimizer only through
-coordinator.py (HA platforms that type their coordinator). And (ii) whose
-import in a fresh interpreter puts heatpump_optimizer.optimizer or scipy in
-sys.modules. Key = sys.modules after the real import, never the import text.
+Metric: count of package modules that (i) are not on the solver side and (ii)
+whose import in a fresh interpreter puts heatpump_optimizer.optimizer or scipy
+in sys.modules. The solver side is optimizer.py, any module that itself imports
+scipy (the solver kernels), coordinator.py and any module that reaches the
+optimizer only through coordinator.py (HA platforms that type their
+coordinator). Key = sys.modules after the real import, never the import text.
 
 Command:   PYTHONPATH=tests/hastub python3 tools/audit/classes/n_leaf_imports_solver.py [--tree DIR] [--null | --perturb | --controls]
 Expected:  at 92d38ecb RESULT leaf_seams=0 (exact) over 105 modules; at an export of

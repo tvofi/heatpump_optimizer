@@ -5,7 +5,7 @@
 // `dev/governance/roles/` (.cursor/rules/brief-citations.mdc). So the four
 // citation classes are enforced downward onto rosters and practised by
 // nothing that governs a seat. The 2026-09 governance audit measured the
-// consequence. It was dead symbols inside dispatch instructions. There were counts that drifted
+// consequence: dead symbols inside dispatch instructions, counts that drifted
 // only ever upward, and one `gh` invocation per contract in an environment with
 // no `gh`, and an always-loaded file that grew from 134 to 464 lines with no
 // commit ever making it shorter.
@@ -428,7 +428,7 @@ const LOOP_CHECK_NAMES = [
   { name: 'figureBlockProblems', file: 'policy_lint.mjs', kind: 'return' },
   { name: 'frictionEntries', file: 'policy_lint.mjs', kind: 'return' },
   // The histogram's KEYING, which is a second silent shape beside the grammar's:
-  // Here `frictionEntries` decides what an entry IS, `frictionKey` decides which key
+  // `frictionEntries` decides what an entry IS, `frictionKey` decides which key
   // it counts under. An emptied keyer leaves every entry parsed, every
   // count printed, and every rule filed under whichever spelling a seat typed. That
   // is the defect this entry arrived with, and it was invisible to the
@@ -515,7 +515,7 @@ const CORPUS_EXCLUDED = new Set([
   // itself half the argument. Re-derive it rather than reading it here: put the
   // glob back, delete the exclusion entries, and run the linter. The
   // five [citations] are named one by one rather than summarised. The reason is that
-  // The first version of this sentence said they were all 0003's and three of
+  // the first version of this sentence said they were all 0003's and three of
   // them are: `docs/Zednotes.md`, `NOT_A_DOCUMENT` and `NEVER_NOT_A_DOCUMENT`,
   // correct BECAUSE 0003 describes an experiment over files and symbols that do
   // not exist. The fourth is 0005 citing `docs/plan-2026-09-governance-audit.md`
@@ -523,9 +523,9 @@ const CORPUS_EXCLUDED = new Set([
   // tree. The fifth is 0006 citing `POLICY_GLOBS`, which exists a few lines
   // above here. `git grep -w POLICY_GLOBS` finds three tracked files, and
   // `symbolElsewhere` below excludes all three by three different clauses of
-  // its own inline list. It excludes this file by `:!.claude`. It excludes ADR 0002 by `...spec` (a
-  // policy file cannot satisfy a citation. And once ADRs are policy files --
-  // the state being measured -- 0002 is one). It excludes 0006 itself by `exceptRel`. Two
+  // its own inline list: this file by `:!.claude`, ADR 0002 by `...spec` (a
+  // policy file cannot satisfy a citation, and once ADRs are policy files --
+  // the state being measured -- 0002 is one), and 0006 itself by `exceptRel`. Two
   // are independently sufficient: dropping `:!.claude` removes this error,
   // and so does un-excluding 0002. Neither total is written here -- the previous
   // two versions of this sentence carried one, both went stale, and the second
@@ -620,7 +620,7 @@ const CORPUS_EXCLUDED = new Set([
 // outcome has to be the data under test.
 //
 // Fail-closed by construction, so no separate pin is needed for the read: a
-// missing or unparseable file, or a non-array `excluded`, merges nothing. Then
+// missing or unparseable file, or a non-array `excluded`, merges nothing, and
 // the cited-but-unexcluded evidence files then re-arm `named-docs` on the
 // production run. That is the same refusal that would have fired on the
 // branch that added them, one restore step later. The `deadExcluded` pin below
@@ -775,7 +775,7 @@ const corpusExcluded = (rel) =>
 // into a file that has no cap leaves the corpus and buys headroom in every cap
 // at once. Measured: 40 lines of CLAUDE.md into a new `docs/POLICY-NOTES.md`
 // freed 644 tokens across all four with zero deletion. Also, `coverage` misses it
-// That is because `docs/` is not a policy directory. `.claude/rules/ratchet-budgets.md`
+// because `docs/` is not a policy directory. `.claude/rules/ratchet-budgets.md`
 // asserts "only a deletion lowers it", and without this that sentence is false.
 //
 // The move has to stay REACHABLE to be worth making, so the corpus must name
@@ -940,7 +940,7 @@ function unmeasuredNamedDocs(budget) {
 // `fn(all)` pass the FILE LIST as the budget: `b.files` was undefined, every
 // named document read as uncapped, and the production run reported ten. That is
 // attack G from #614 -- a wrapper forwarding the loop's argument -- reproduced
-// In the same file hours after it was fixed. That is the clearest evidence I
+// in the same file hours after it was fixed. That is the clearest evidence I
 // have for the root-cause seat's thesis: the model that writes the assertion
 // also writes the proof, so the proof inherits the model's blind spot.
 let namedDocsBudgetSource = () => undefined
@@ -1603,8 +1603,8 @@ function sizes(files) {
 // is against the recorded caps, and on a healthy corpus every comparison is
 // FALSE. So none of them has a witness, and each was independently deletable
 // in silence. For example, `if (b.corpus_tokens != null && corpusTokens > b.corpus_tokens)`
-// made `if (false)` left TOTAL 0, FIXTURE ok and exit 0. So did the same edit to
-// the floor and the per-role loop. A rot fixture cannot reach them either,
+// turned into `if (false)` left TOTAL 0, FIXTURE ok and exit 0. So did the same
+// edit to the floor and the per-role loop. A rot fixture cannot reach them either,
 // because the caps are recorded per real file. Driving the real function with a
 // deliberately impossible budget is what gives each comparison a witness. The
 // working band, and why only the five aggregates get one. A cap re-recorded
@@ -2436,8 +2436,8 @@ function speaksFor(line) {
 // add the window's delivery rows. Then it ITSELF stands unrowed in the window
 // it just closed. So `--record` reported it and every stamp had to buy its way
 // past rule "rows" with --allow-rowless (measured: v6.7.9 for the merges
-// #1730 closed over, and v6.7.10 for #1749. Each time deferring the row to the
-// NEXT record pull request. That re-created the debt forever). A record-class
+// #1730 closed over, and v6.7.10 for #1749, each time deferring the row to the
+// NEXT record pull request, which re-created the debt forever). A record-class
 // merge disposes of itself: it IS the record being written, so demanding its
 // row demands a record to record the record.
 //
@@ -2456,12 +2456,12 @@ function speaksFor(line) {
 // carve, never carve blindly -- the same direction as every guard in this file.
 //
 // WHERE IT LIVES. Pure over the path list, so the acceptance drives it with no
-// git object and no network (`recordClassPaths`). The wrapper `mergeRecordClass` is the
+// git object and no network (`recordClassPaths`). `mergeRecordClass` is the
 // thin git wrapper the mode calls, and it is deliberately NOT where the
 // decision could hide: emptying `recordClassPaths` breaks the wrapper too. And
 // the wiring arm in `assertAcceptance` holds that the mode reaches the wrapper
 // before it counts a merge as unrowed. The stamp carries its own ~10-line copy
-// of the same regexes (`tools/release/stamp.py`, `RECORD_CLASS_RES`). Node
+// of the same regexes (`tools/release/stamp.py`, `RECORD_CLASS_RES`): node
 // and python with no import between them. A shared source file would
 // need a new tracked file classified into a measured closure for ten lines. The
 // acceptance arm names the copy, so the two drifting apart is visible.
@@ -2736,7 +2736,7 @@ const FRICTION_UNLABELLED = '(unlabelled friction bullet)'
 // rules reached it as none. Measured at 598ad6d over `--since v6.5.1`:
 // `gate-scoping` 5 and `gate-scoping.md` 3 filed #1095 and #1093 for one rule
 // file. The pair `finding-propagation` 4 and `finding-propagation.md` 3 did the same;
-// And `defect-root-cause` 1 + `defect-root-cause.md` 2, and `steward` 2 +
+// and `defect-root-cause` 1 + `defect-root-cause.md` 2, and `steward` 2 +
 // `steward-S10` 1, each summed to the threshold while neither half reached it. So
 // two rules with recurring friction surfaced nowhere at all.
 //
@@ -2885,7 +2885,7 @@ const FRICTION_THRESHOLD = 3
 // THE FAMILY MAP (#1825). A blocked class the reviewer vocabulary never taught
 // keys its own raw histogram row, so one recurring friction splits across
 // sibling rows that no single id reaches on its own. That was measured in the
-// since-v6.7.14 window: mutation 2, mutation-vacuous 1, mutation-survivor 1,
+// since-v6.7.14 window: mutation 2, mutation-vacuous 1, mutation-survivor 1.
 // The family was at 4 distinct pull requests over the threshold of 3 while every
 // exact id sits below it and the counter opens nothing. The same fragmentation
 // already hid a second family: environment / seat-environment. That one
@@ -3046,7 +3046,7 @@ const VERDICT_ENDPOINTS = [
 
 // The verdict walk, over both endpoints, in the order the two were WRITTEN: the
 // bodies carry no shared sequence number. So the timestamps are the only
-// ordering the API gives (comments oldest-first, reviews by `submitted_at`. Both
+// ordering the API gives (comments oldest-first, reviews by `submitted_at`; both
 // ISO-8601, so a string compare is the compare). A payload with no timestamps --
 // both loop fixtures, and the round-6 window fixture -- keeps the order it was
 // written in, which is `Array.prototype.sort`'s stability on equal keys.
@@ -4000,7 +4000,7 @@ const REQUIRED_ROT = {
   },
   // The three loop modes. `mustNot` is here because `count` is a MINIMUM, and
   // the anchoring of MERGE_SUBJECT_RE is a claim about what must NOT be
-  // collected. Using `count: 2` alone is satisfied by three findings, including the
+  // collected: `count: 2` alone is satisfied by three findings, including the
   // one an unanchored regex would invent for the issue number in a commit
   // scope. Over-firing is the failure mode this whole mode has to avoid, so it
   // is pinned as a failure rather than left to a count that cannot see it.
@@ -4309,7 +4309,7 @@ function assertAcceptance(derived) {
   // body and paths as tvofi or the hpo-author App (the full contract keeps
   // its teeth). Then come a path no dependabot.yml entry configures, a configured
   // manifest's name under a directory no entry names, a non-manifest file
-  // in a configured pip and in a configured npm directory. Then a human commit
+  // in a configured pip and in a configured npm directory, a human commit
   // on the branch, an unsigned one, no commit list, and a red check.
   {
     const rel = path.relative(ROOT, path.join(prepr, 'dependabot-body.txt'))
@@ -5222,7 +5222,7 @@ function assertAcceptance(derived) {
   // touched carry-*.json, docs/delivery/*.md and docs/plan-*.md and nothing
   // else). The negative arms are the null controls that keep the carve
   // out from widening. ONE code file beside the delivery row breaks the class,
-  // An empty or unreadable diff fails closed. And each class is exact rather
+  // an empty or unreadable diff fails closed. And each class is exact rather
   // than a prefix (a .bak under docs/delivery, a plan file without its wave
   // dash, a carry file without the dash, a path escaping into a subdirectory).
   pins += 17
@@ -6237,12 +6237,12 @@ function assertAcceptance(derived) {
     // refused before that arm and skipped after it.
     //
     // WHETHER THIS ARM CAN RUN AT ALL IS AN ENVIRONMENT FACT, and the previous
-    // version of this comment asserted the environment instead of asking it. "This
+    // version of this comment asserted the environment instead of asking it: "This
     // clone is not shallow, so here the refusal is the right answer."
     // Nothing measured that. In a `--depth 1` clone `checkProvenance` DECLINES
     // by design (the arm directly above is what taught it to). So demanding
     // a refusal here asserts the opposite of what the same commit added. And
-    // The run printed `skip provenance ... this clone is shallow` two lines
+    // the run printed `skip provenance ... this clone is shallow` two lines
     // before failing with `and this clone is not shallow`. rc=1 for both lanes
     // on any shallow seat. The workflow `governance.yml` uses fetch-depth: 0, so the
     // exposure was local, which is exactly where a seat runs `prepr.sh`.
@@ -6337,7 +6337,7 @@ function assertAcceptance(derived) {
   // the one line that makes this "no POLICY FILE cites it" rather than "no file
   // cites it" -- is exercised by nothing but this comparison. Repointed at a
   // single non-policy file that happens to cite the same document (the plan of
-  // record cites 0010). Every arm below still passed and both lanes stayed
+  // record cites 0010), every arm below still passed and both lanes stayed
   // green: a tree where the citation had left the corpus entirely and survived
   // only in an unmeasured document would have been accepted.
   const cpScope = corpusCitationTexts().map(([f]) => f)
@@ -8608,9 +8608,9 @@ function parseArgs(argv) {
 // kind. The bad-ref arm is marker-less by construction, which is why it needed
 // its own.
 //
-// Measured at d1a531b: `--since 6.5.0` (the contents of VERSION). The release
+// Measured at d1a531b: `--since 6.5.0` (the contents of VERSION -- the release
 // TAG is `v6.5.0`, so the composition the dispatch briefs prescribe names no
-// revision. It printed `RECORD: 0 merged pull request(s)` and `TOTAL: 0 error(s)`
+// revision) printed `RECORD: 0 merged pull request(s)` and `TOTAL: 0 error(s)`
 // at rc=0, byte-identical in shape to `--since origin/main`, a ref that DOES
 // resolve over a genuinely empty window. Two opposite claims, one output.
 //
@@ -8683,7 +8683,7 @@ function requireSince(since, mode) {
 // number that ages. It is every tracked file that invokes this script with `--record`
 // as an argument. Run `git grep -n -- '--record' -- .github .claude tools tests
 // docs`. From those, take away the hits that are this file's own usage banner or prose about
-// the mode, and minus `--record-known-bad`, a different mode this guard does
+// the mode, and those of `--record-known-bad`, a different mode this guard does
 // not touch. Run at the head of the pull request that added the guard, that
 // rule names two invokers, and an earlier draft of this comment claimed one:
 //

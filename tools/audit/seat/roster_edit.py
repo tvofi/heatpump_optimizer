@@ -1390,7 +1390,7 @@ def write_roster(checkout, ref, branch, worktree, roster_path, msg, push,
 
     `edit(roster, rel)` applies the caller's ops to the roster loaded at the
     base, `rel` being that roster's path (so a refusal names it), and returns
-    whether there is anything to write. It is re-run on every attempt of a push
+    whether there is anything to write. `edit` is re-run on every attempt of a push
     race, so the edit lands on the tip it is pushed onto.
     Returns 0 or 3 (the lint gate refused); a failed git command, or a race
     lost PUSH_ATTEMPTS times, raises Refuse, which each caller prints.

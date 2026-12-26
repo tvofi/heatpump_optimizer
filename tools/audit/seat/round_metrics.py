@@ -86,8 +86,8 @@ input is absent, and a partial ledger is a NO-READ, never a partial value):
 INPUTS under D, written by `produce`. It reads the completed CI run listing since the
 open round's start, split by `created` range when a query hits GitHub's 1000-run cap.
 It reads every run's job listing not yet cached at its latest attempt, concluded main
-push runs first. A per-run fetch failure skips the run so the rest cache, retries once,
-and leaves the failed run uncached so readers stay unread rather than partial. A rate
+push runs first. A per-run fetch failure skips the run so the rest cache; it is retried once,
+and a run that still fails stays uncached so readers stay unread rather than partial. A rate
 limit stops fetching after saving progress so the next pass resumes. The files:
   runs.json       [{id, t, c, attempt}] main `CI` push runs (scorecard.py's A lines)
   ci_runs.json    [{id, t, c, attempt, head_sha, event, head_branch, pr, title}] every

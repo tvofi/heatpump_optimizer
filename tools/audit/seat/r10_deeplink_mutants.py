@@ -89,11 +89,11 @@ Plants:
   I*,MR*,  member, alias, interface or element through which a browser leaves
   B*,UQ*,  the page": each URL part of the location object (hash, host,
   TM*      hostname, port, protocol), its reload, a write through
-           Object.assign, and the location assigned whole on the global, the window and
-           the document. It includes the location reached through every alias
+           Object.assign, the location assigned whole on the global, the window and
+           the document, the location reached through every alias
            of the window (top, parent, frames, window.self, defaultView), the
            history and Navigation members reached through their interface's
-           prototype, the document's open / write / writeln. It includes the refresh
+           prototype, the document's open / write / writeln, the refresh
            pragma as a member, as quoted markup and as unquoted markup, a base
            element's href, an area's href, single-quoted and unquoted markup
            attributes the stub's parser drops, and navigation deferred to a

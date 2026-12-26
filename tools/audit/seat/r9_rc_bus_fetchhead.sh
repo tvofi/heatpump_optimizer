@@ -25,7 +25,7 @@
 #
 # `ootree` runs `confirm` from a copy parked outside any checkout. There the
 # script's ROOT resolves above the tree and its default poster is a path that
-# cannot exist. It reports whether the verdict ref moved anyway -- the
+# cannot exist. The mode reports whether the verdict ref moved anyway -- the
 # half-applied bus operation. Exit 0 only when nothing was pushed and nothing
 # was posted.
 #

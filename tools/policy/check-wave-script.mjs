@@ -244,10 +244,10 @@ console.log('-- The referent a keyed stage must carry, not only the stage word')
 // function `deriveReferents()` re-derives the whole map (rows, alternatives and the
 // blocked exemption) from the branch source, and STAGE_REFERENT is asserted
 // equal to it. Edit the map without the script, or the script without the map,
-// and this goes red. The
+// and this goes red.
 //
-// key `blocked` is EXEMPT, and the exemption is now DERIVED rather than asserted. In
-// its case the branch reads `g.resume.pr ?? g.resume.open_pr ?? null` and
+// The key `blocked` is EXEMPT, and the exemption is now DERIVED rather than asserted:
+// its branch reads `g.resume.pr ?? g.resume.open_pr ?? null` and
 // `g.resume.head_sha ?? null`, every chain closed by a fallback. So the rule
 // yields an empty row for it and the script itself declares those keys
 // optional. It spends no agent and dispatches nobody; requiring them would fail
@@ -395,7 +395,7 @@ await block('the referent a keyed stage must carry', async () => {
   // THE CONTROL THAT KEEPS THE RULE AND THE MAP FROM BEING READ APART. The
   // paragraph above states a rule; this re-derives the map from it and compares.
   // The map stays written out rather than replaced by the derivation, because a
-  // reviewer reads the map. Also, the AND/OR structure is a decision worth
+  // reviewer reads the map, and the AND/OR structure is a decision worth
   // seeing. It is no longer allowed to say something the script does not.
   const drift = Object.keys(region)
     .map((s) => [s, canonical(derived[s].rows), canonical(STAGE_REFERENT[s])])

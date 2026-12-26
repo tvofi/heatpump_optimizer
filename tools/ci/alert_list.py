@@ -7,8 +7,8 @@ Pure decision code over JSON: every read goes through an injected
 `get(path, params=None, headers=None) -> (status, headers, json)` (ghapi.py's
 signature). This module imports no HTTP client, and a
 `RateLimited` raised by `get` propagates unchanged: it is never an empty list.
-`headers` is the one addition to the contract's signature: the SARIF read needs
-`Accept`. `bind` binds it to ghapi.get, which takes the same
+`headers` is there because the SARIF read needs
+`Accept`. `bind` makes that `get` from ghapi.get, which takes the same
 optional `headers`; this module's paths are relative to repos/<repo>/.
 
   step 4: for each leg S uploaded, the newest entry of

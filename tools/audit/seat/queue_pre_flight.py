@@ -44,8 +44,8 @@ train's order:
              request is stale, and the orchestrator re-cuts it);
   worktree   the branch is not checked out in another worktree of <checkout>,
              which would refuse the train's `git worktree add -B` (recarry). The holder's
-             path is reported so the queue entry can be re-pointed. It is
-             passed under the train's `--free-holders` when `Train.freeable`
+             path is reported so the queue entry can be re-pointed. The check
+             passes under the train's `--free-holders` when `Train.freeable`
              clears the holder (clean, at origin/<branch> or an ancestor of it),
              which it detaches;
   policy     `Train.policy_gate`, the train's step-5 / batch-admission early

@@ -52,9 +52,9 @@ repack outlives the pass in --work.
 
 THE REVIEW of the standing pull request is mechanical
 (dev/governance/roles/fix-review.md), and `verify` is it. It checks that the head
-changes only the table and the commit message's `--at` is the head's parent. A pass
+changes only the table and the commit message's `--at` is the head's parent; that a pass
 re-run there over the message's `--run` ids writes a table byte-identical to
-the head's (`cmp`), and the parent's own `selftest_scope.py grows` finds no
+the head's (`cmp`), and that the parent's own `selftest_scope.py grows` finds no
 read of the parent's table the head's drops. `SELFTEST-ABSORB VERIFIED`, rc 0;
 else `SELFTEST-ABSORB VERIFY-REFUSED <why>`, rc 1; rc 2 unreadable.
 

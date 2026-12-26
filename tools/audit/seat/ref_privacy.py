@@ -983,7 +983,7 @@ TMP_ROOT = "/".join(("", "tmp"))
 def scrub(text: str, ident: Identity) -> str:
     """`text` with this host's spans rewritten in place, each to a fixed placeholder:
     a session scratchpad under the host's temp root to `<scratchpad>`, any other
-    path under that root to `<session-tmp>`. Also a macOS per-user temp to `<tmp>`, the
+    path under that root to `<session-tmp>`, a macOS per-user temp to `<tmp>`, the
     home directory to `~`, and a remaining account name to `<owner-home>`. Line
     breaks are untouched, so a line count and every line number survive."""
     if ident.uid is not None:

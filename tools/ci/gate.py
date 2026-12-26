@@ -6,8 +6,8 @@
     python3 -I tools/ci/gate.py --sweep --run ID           # tools/ci/sweep.py's (U0b)
     python3 -I tools/ci/gate.py --self-test
 
-The predicate is `measure/rev/gate_model.py` at 1371a0a6 at tag
-archive/probe/design-ci-rev4, ported line for line (`gate` here, `judging` in prelude.py,
+The predicate is `measure/rev/gate_model.py` at 1371a0a6 (tag
+archive/probe/design-ci-rev4), ported line for line (`gate` here, `judging` in prelude.py,
 which its wait shares); dev/audit/harnesses/r10_ci_gate_core.py drives the design's
 replays (gate_replay2.py, gate_sim.py) against THIS file. `--pr`,
 `--base` and `--kind` are the prelude's outputs. `--pr` and `--kind` are only

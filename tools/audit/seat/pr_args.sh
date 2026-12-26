@@ -138,8 +138,8 @@ pr_branch_lock() { # <lock-file> <branch> <worktree> [detach]: hold the branch's
   # The lock is flock(2) held by one holder process; this shell holds no fd on it, so nothing the
   # run starts can (a detached `git gc --auto` kept an inherited one).
   # The holder lets go when the run ends -- USR1 from PR_AFTER_REAP, which the caller's pr_exit_trap
-  # runs after its reap. It also lets go when its parent is gone, as a SIGKILL leaves it. Even then,
-  # not before the push's own lock (<lock-file>.push, pr_push_hold) is free. That lock belongs to an
+  # runs after its reap. It also lets go when its parent is gone, as a SIGKILL leaves it. Even then
+  # it waits until the push's own lock (<lock-file>.push, pr_push_hold) is free. That lock belongs to an
   # fd every process of the push inherits, so the kernel frees it when the last of them has exited,
   # a zombie included, with no `ps` and no process-group walk. That is R10-UPDATE-PR-SIGNALS.
   # #2469's round-4 drain counted the zombies a late-reaping PID 1 leaves, and failed 7 of 7. It
@@ -237,8 +237,8 @@ pr_kept() { printf '%s: KEPT %s on %s: %s\n' "${PR_NAME:-pr}" "$1" "$2" "$3" >&2
 # one rule (R11-TOOLCHAIN-FRESHNESS), never a count against origin/main, which every merge moves.
 # No pull: the caller decides. HPO_ALLOW_STALE_TOOLS=1 names the staleness and goes on.
 # This file's own directory, absolute, fixed once at source time. A caller that sourced it by a
-# relative path may then change directory (update_pr.sh and open_pr.sh `cd "$M"`). It would
-# otherwise resolve the relative BASH_SOURCE against the new directory and measure the main
+# relative path may then change directory (update_pr.sh and open_pr.sh `cd "$M"`). A later use would
+# then resolve the relative BASH_SOURCE against the new directory and measure the main
 # checkout, not the one holding these tools: a false STALE CHECKOUT (P362, P401). Every reader uses
 # this, never BASH_SOURCE at call time.
 PR_ARGS_DIR=$(cd "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)  # mut:argsdir
@@ -1049,7 +1049,7 @@ open(os.environ.get("DRV_LOG", os.devnull), "a").write("%s %s\n" % (os.path.base
     done
   }
   # One run per branch (the 2026-10-19/20 worktree vanish). update_pr.sh's fixed per-branch worktree
-  # was force-removed under a concurrent run's prepr. The call `lockrun <mutant> <hold: 1|0>
+  # was force-removed under a concurrent run's prepr. The call `lockrun <mutant> <hold: 1|0>`
   # registers that worktree with a file in it (the in-flight run's), holds -- or, at 0, leaves
   # behind a dead pid in -- the branch's lock, and runs update_pr.sh on the branch.
   lockrun() {
