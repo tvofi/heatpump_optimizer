@@ -9,3 +9,4 @@
 1798242945 HB alive
 1798243195 CKPT whole.py run: tests/features_dhw.py rc=1 (non-zero). Run continues. snapshot 44193a0964cc
 1798243201 HB waits for done-whole
+1798243473 HB waits for done-whole
