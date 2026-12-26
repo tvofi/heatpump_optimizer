@@ -1,6 +1,6 @@
 {
   "worker": "cloud-5",
-  "updated_at": "2026-12-26T18:38:08Z",
+  "updated_at": "2026-12-26T18:38:22Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,7 +9,7 @@
     "ciproxy-57c-r4-t1-s2",
     "ciproxy-57c-r4-t1-s3"
   ],
-  "load_avg": "4.12",
-  "mem_free_mb": 13778,
+  "load_avg": "4.10",
+  "mem_free_mb": 13783,
   "note": "polling; 3 active"
 }
