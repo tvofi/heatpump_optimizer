@@ -11,7 +11,7 @@ python3 tests/features.py rc=0 (969 s, logs/002.log)
 python3 tests/features_inputs.py rc=0 (53 s, logs/003.log)
 python3 tests/features_surface.py rc=0 (68 s, logs/004.log)
 python3 tests/rolling.py rc=0 (260 s, logs/005.log)
-python3 tests/harness_headers.py: NOT RUN
+python3 tests/harness_headers.py rc=0 (153 s, logs/006.log)
 python3 tests/arch_score.py: NOT RUN
 closure.py check: NOT RUN
 python3 tests/finite_boundary.py: NOT RUN
