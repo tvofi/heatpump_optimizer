@@ -1,0 +1,15 @@
+{
+  "id": "ciproxy-combi-layered-null-and-eof",
+  "role": "fixer",
+  "model": "flash",
+  "topic": "combi-layered-null-and-eof",
+  "pr": null,
+  "head": null,
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/ciproxy-combi-layered-null-and-eof.md",
+  "return_refs": [
+    "refs/heads/handoff/combi-layered-null-and-eof",
+    "refs/heads/handoff-body/combi-layered-null-and-eof"
+  ],
+  "created_at": "2026-12-26T20:09:42Z"
+}
