@@ -1,3 +1,5 @@
 1798275601 INIT r12-ciproxy-d2-step
 1798275732 HB alive
 1798275736 CKPT started unshallow fetch and probe job ref fetch snapshot d28816db82bc
+1798275767 CKPT started detached d12_no_worse/step.sh run; log in home snapshot 888fe311efb5
+1798275809 HB waits for done-ciproxy-d2-step
