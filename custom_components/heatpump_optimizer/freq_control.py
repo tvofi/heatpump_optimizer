@@ -42,7 +42,7 @@ from .const import (
     finite_float,
 )
 from .entry_config import EntryConfig
-from .inputs import InputReader, StateLookupHass
+from .inputs import InputReader
 from .payload import FreqMapBucket
 from .thermal_model import declared_modulation, planned_draw_runs
 
@@ -148,8 +148,7 @@ def resolve_reading(
     get_state: Callable[[str], Any],
     hz_min_opt: float,
     hz_max_opt: float,
-    *,
-    reader: InputReader | None = None,
+    reader: InputReader,
 ) -> tuple[float | None, float, float, str | None]:
     """(reported Hz, range min, range max, source) for the configured entities.
 
@@ -179,13 +178,9 @@ def resolve_reading(
         lo, hi = finite_float(attrs.get("min")), finite_float(attrs.get("max"))
         hz_min = hz_min if lo is None else lo
         hz_max = hz_max if hi is None else hi
-    r = reader if reader is not None else InputReader(
-        StateLookupHass(get_state),
-        {CONF_COMPRESSOR_FREQ_ENTITY: number_id},
-    )
     # One quantity, one key: the sensor's report wins over the number's echo.
-    reading = r.read(CONF_COMPRESSOR_FREQ_ENTITY, entity_id=sensor_id or number_id)
-    return (reading.value if reading.ok else None, hz_min, hz_max, source)
+    reading = reader.read(CONF_COMPRESSOR_FREQ_ENTITY, entity_id=sensor_id or number_id)
+    return (reading.ok_value, hz_min, hz_max, source)
 
 
 @dataclass

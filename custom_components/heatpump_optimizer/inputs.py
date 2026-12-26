@@ -42,6 +42,7 @@ import time
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from collections.abc import Callable, Collection, Mapping, Sequence
+from types import SimpleNamespace
 from typing import Any, Literal, NamedTuple
 from weakref import WeakKeyDictionary
 
@@ -218,7 +219,7 @@ class InputHealth:
         out: list[InputProblem] = []
         for key in sorted(self.readings):
             reading = self.readings[key]
-            if reading.entity_id is None or reading.ok or reading.quiet:
+            if not reading.entity_id or reading.ok or reading.quiet:
                 continue
             out.append(
                 {
@@ -244,13 +245,7 @@ class InputHealth:
         slots, and the question this answers is "which sensor do I go and
         fix", asked once per sensor.
         """
-        return sorted(
-            {
-                reading.entity_id
-                for reading in self.readings.values()
-                if reading.entity_id and not reading.ok and not reading.quiet
-            }
-        )
+        return sorted({problem["entity_id"] for problem in self.details()})
 
     def problem_messages(self) -> list[str]:
         """One short line per failing input, in :meth:`details` order."""
@@ -337,24 +332,16 @@ def _scaled(base_minutes: float, scale: float) -> float:
 _POLLING_SOURCES: WeakKeyDictionary[Any, set[str]] = WeakKeyDictionary()
 
 
-#: Pump flags a source pushes on change, which legitimately hold for days
-#: (defrost off through a mild day, online on). Past their limit such a flag
-#: stays stale, the safe direction for control (a flag latched on yesterday
-#: excludes no COP sample today), but is no Input Problem: publishing it
-#: turned the sensor on for a healthy pump (D14-s2-01).
-PUSHED_FLAG_KEYS: frozenset[str] = frozenset({
+#: What may go quiet past its limit without being an Input Problem, since its source pushes on change: the
+#: pump's flags, which hold for days (defrost off through a mild day, online on; D14-s2-01), and the sensors that
+#: rest on one value for hours -- a solar meter at 0 W all night, a still plant room, steady indoor air. Stale for
+#: their reader all the same, the safe direction for control: a flag latched on yesterday excludes no COP sample today.
+QUIET_WHEN_PUSHED_KEYS: frozenset[str] = frozenset({
     CONF_HEAT_PUMP_FAULT_ENTITY, CONF_HEAT_PUMP_DEFROST_ENTITY,
     CONF_HEAT_PUMP_ONLINE_ENTITY, CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY,
     CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY, CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY,
-})
-
-
-#: What may go quiet past its limit without being a fault: the pushed flags, and
-#: the sensors that rest on one value for hours -- a solar meter at 0 W all
-#: night, a still plant room, steady indoor air. Stale for their reader all the same.
-QUIET_WHEN_PUSHED_KEYS: frozenset[str] = PUSHED_FLAG_KEYS | {
     CONF_PV_PRODUCTION_ENTITY, CONF_BUFFER_ROOM_TEMP_ENTITY, CONF_INDOOR_HUMIDITY_ENTITY,
-}
+})
 
 
 def source_polls(owner: Any, entity_id: str, state: Any) -> bool:
@@ -736,14 +723,10 @@ def on_entity_grid(hass: Any, entity_id: str, value: float) -> float:
     conversion: the caller's value and the entity's attributes
     (:func:`_own_range`) are both in the entity's own unit.
     """
-    step = setpoint_step(hass, entity_id)
-    out = _on_step(float(value), step, "nearest")
-    low, high = _own_range(entity_id, hass.states.get(entity_id))
-    if low is not None:
-        out = max(out, _on_step(low, step, "up"))
-    if high is not None:
-        out = min(out, _on_step(high, step, "down"))
-    return out
+    out = _on_step(float(value), setpoint_step(hass, entity_id), "nearest")
+    low, high = _own_range(entity_id, hass.states.get(entity_id))  # an end not stated is no limit: ``out`` itself
+    low, high = step_bounds(hass, entity_id, out if low is None else low, out if high is None else high)
+    return min(max(out, low), high)
 
 
 def _setpoint_unit_of(hass: Any, entity_id: str) -> Any:
@@ -954,9 +937,7 @@ def price_per_kwh(raw: Any, unit: Any) -> float | None:
     if value is None:
         return None
     converted = normalize_price_per_kwh(value, unit)
-    if converted is None:
-        return value
-    return converted if math.isfinite(converted) else None
+    return finite_float(value if converted is None else converted)
 
 
 def reading_price(reading: InputReading) -> float | None:
@@ -999,23 +980,12 @@ def _value_in_model_units(
     silently raw °F was exactly the defect.
     """
     unit = state_unit(state)
-    # R5-D1-06 (#1297): `float()` parses "nan"/"inf"/"1e999" without
-    # raising, so a hostile or broken sensor state reached the thermal
-    # state as a non-finite float -- a "nan" indoor temperature published
-    # a failed plan with NaN savings while the cycle reported success.
-    # Raising here lands in `read`'s existing not_numeric handler: refused
-    # exactly like a word. Check both before conversion (no conversion turns
-    # NaN into a number) and after (#4501: 1e306 MWh overflows to inf kWh).
-    if not math.isfinite(value):
-        raise ValueError(f"non-finite state {value!r}")
     converted = normalize_temperature_c(value, unit)
     if converted is None:
         converted = normalize_energy_kwh(value, unit)
     if converted is not None:
-        if not math.isfinite(converted):
-            raise ValueError(f"non-finite converted state {converted!r}")
-        return converted
-    if unit is not None and str(unit).strip() not in POWER_UNIT_TO_KW:
+        value = converted
+    elif unit is not None and str(unit).strip() not in POWER_UNIT_TO_KW:
         _LOGGER.debug(
             "Input %s (%s) reports unit %r, which no reader converts; "
             "adopting the raw state value",
@@ -1023,6 +993,15 @@ def _value_in_model_units(
             reading.entity_id,
             unit,
         )
+    # R5-D1-06 (#1297): `float()` parses "nan"/"inf"/"1e999" without
+    # raising, so a hostile or broken sensor state reached the thermal
+    # state as a non-finite float -- a "nan" indoor temperature published
+    # a failed plan with NaN savings while the cycle reported success.
+    # Raising here lands in `read`'s existing not_numeric handler: refused
+    # exactly like a word. One check past the conversion covers both ends: no
+    # conversion turns NaN into a number, and 1e306 MWh overflows in it (#4501).
+    if not math.isfinite(value):
+        raise ValueError(f"non-finite state {value!r}")
     return value
 
 
@@ -1154,20 +1133,13 @@ def reads_on(raw: Any, entity_id: str | None) -> bool | None:
     return token != "off" if str(entity_id or "").startswith("climate.") else parse_bool(token)
 
 
-class _StatesView:
-    __slots__ = ("get",)
-
-    def __init__(self, get: Callable[[str], Any]) -> None:
-        self.get = get
-
-
 class StateLookupHass:
     """Weak-referenceable ``hass`` shim holding only ``.states.get``."""
 
     __slots__ = ("states", "__weakref__")
 
     def __init__(self, get_state: Callable[[str], Any]) -> None:
-        self.states = _StatesView(get_state)
+        self.states = SimpleNamespace(get=get_state)
 
 
 def entry_reader(
@@ -1227,6 +1199,8 @@ class InputReader:
         key: str,
         max_age_minutes: float | _Unbounded | None,
         entity_id: str | None,
+        *,
+        record: bool = True,
     ) -> tuple[InputReading, Any]:
         """Resolve the entity and reject the states no reader can use.
 
@@ -1237,8 +1211,10 @@ class InputReader:
         ``unavailable`` from a temperature.
 
         Returns ``(reading, state)``; ``state`` is ``None`` exactly when
-        ``reading.problem`` has already been set and the caller should record
-        and return it as-is.
+        ``reading.problem`` has already been set and the caller should return
+        it as-is. Such a refusal is recorded in ``InputHealth`` here, unless
+        the caller never records (``record``: :func:`read_room`,
+        :func:`read_entity_state`).
         """
         entity_id = entity_id if entity_id is not None else self.config.get(key)
         # A slot an earlier release stored as a list or a dict names no entity
@@ -1261,17 +1237,11 @@ class InputReader:
             key=key, entity_id=entity_id, max_age_minutes=limit
         )
 
-        if not entity_id:
-            reading.problem = "not_configured"
-            return reading, None
-
-        state = self.hass.states.get(entity_id)
-        if state is None:
-            reading.problem = "missing_entity"
-            return reading, None
-
+        state = self.hass.states.get(entity_id) if entity_id else None
         if not has_value(state):
-            reading.problem = "unavailable"
+            reading.problem = "not_configured" if not entity_id else "missing_entity" if state is None else "unavailable"
+            if record:
+                self.health.record(reading)
             return reading, None
 
         if max_age_minutes is None:
@@ -1330,7 +1300,7 @@ class InputReader:
         ``key`` is the configuration key, which also selects the age limit.
         Temperature and energy values are converted to the model's units (#961).
         """
-        reading, state = _begin_recorded(self, key, max_age_minutes, entity_id)
+        reading, state = self._begin(key, max_age_minutes, entity_id)
         if state is None:
             return reading
 
@@ -1384,7 +1354,7 @@ class InputReader:
         cannot mistake an unrecognised word for a meaningful one. Staleness
         outranks it: an old unrecognised value is stale first.
         """
-        reading, state = _begin_recorded(self, key, max_age_minutes, entity_id)
+        reading, state = self._begin(key, max_age_minutes, entity_id)
         if state is None:
             return reading
 
@@ -1445,14 +1415,7 @@ class InputReader:
         reading = self.read(key)
         if reading.value is None:
             return reading
-        state = self.hass.states.get(reading.entity_id)
-        converted = normalize_power_kw(reading.value, state_unit(state))
-        if converted is None or not math.isfinite(converted):
-            reading.value = None
-            _set_problem(reading, "unknown_unit" if converted is None else "not_numeric")
-            return reading
-        reading.value = converted
-        return reading
+        return _converted(reading, normalize_power_kw(reading.value, state_unit(self.hass.states.get(reading.entity_id))))
 
     def read_state_power_kw(
         self, key: str, *, entity_id: str, sign: Literal["signed", "clamp", "positive"]
@@ -1471,15 +1434,13 @@ class InputReader:
         reading = self.read(key)
         if reading.value is None:
             return reading
-        state = self.hass.states.get(reading.entity_id)
-        converted = normalize_flow_kg_s(reading.value, state_unit(state))
-        if converted is None or not math.isfinite(converted) or converted < 0.0:
-            reading.value = None
-            problem = "unknown_unit" if converted is None else "not_numeric" if not math.isfinite(converted) else "implausible"
-            _set_problem(reading, problem)
+        reading = _converted(reading, normalize_flow_kg_s(reading.value, state_unit(self.hass.states.get(reading.entity_id))))
+        if reading.value is None:
             return reading
-        reading.value = converted
-        if min_kg_s is not None and converted < min_kg_s:
+        if reading.value < 0.0:
+            reading.value = None
+            _set_problem(reading, "implausible")
+        elif min_kg_s is not None and reading.value < min_kg_s:
             _set_problem(reading, "no_flow")
         return reading
 
@@ -1489,23 +1450,12 @@ class InputReader:
 ROOM_READING_KEY = "room_temperature"
 
 
-def _begin_recorded(
-    reader: InputReader,
-    key: str,
-    max_age_minutes: float | _Unbounded | None,
-    entity_id: str | None,
-) -> tuple[InputReading, Any]:
-    """``reader._begin`` for a read that lands in ``InputHealth``.
-
-    A read refused before its content is looked at is recorded here, so
-    ``state is None`` means the caller returns ``reading`` as it stands; the
-    readers that never record (:func:`read_room`, :func:`read_entity_state`)
-    take ``_begin`` itself.
-    """
-    reading, state = reader._begin(key, max_age_minutes, entity_id)
-    if state is None:
-        reader.health.record(reading)
-    return reading, state
+def _converted(reading: InputReading, value: float | None) -> InputReading:
+    """``reading`` holding its unit conversion's ``value``: absent with ``None`` (no known unit) or an overflow."""
+    reading.value = finite_float(value)
+    if reading.value is None:
+        _set_problem(reading, "unknown_unit" if value is None else "not_numeric")
+    return reading
 
 
 def read_room(reader: InputReader, entity_id: str) -> RoomReading:
@@ -1523,7 +1473,7 @@ def read_room(reader: InputReader, entity_id: str) -> RoomReading:
     twenty is the room list's to report, not an input problem.
     """
     reading, state = reader._begin(
-        ROOM_READING_KEY, _scaled(QUIET_STORE_MAX_AGE_MINUTES, reader.scale), entity_id)
+        ROOM_READING_KEY, _scaled(QUIET_STORE_MAX_AGE_MINUTES, reader.scale), entity_id, record=False)
     if state is None:
         return RoomReading(entity_id, None, problem=reading.problem)
     attrs = getattr(state, "attributes", None) or {}
@@ -1570,7 +1520,7 @@ def read_entity_state(reader: InputReader, key: str, entity_id: str) -> tuple[An
 
 
 def _entity_state_reading(reader: InputReader, key: str, entity_id: str) -> tuple[InputReading, Any]:
-    reading, state = reader._begin(key, None, entity_id)
+    reading, state = reader._begin(key, None, entity_id, record=False)
     if state is not None:
         reader._age_gate(reading, state)
     return reading, state
@@ -1586,17 +1536,17 @@ def record_secondary(reader: InputReader, config: EntryConfig, *, live_fee: bool
     configured second source. The forecast list shares one key, so its first failing entity
     stands for it.
     """
-    for key in (CONF_DHW_INLET_ENTITY, CONF_BUFFER_ROOM_TEMP_ENTITY, CONF_INDOOR_HUMIDITY_ENTITY):
-        reader.read(key)
+    for key, enabled in (
+        (CONF_DHW_INLET_ENTITY, True), (CONF_BUFFER_ROOM_TEMP_ENTITY, True), (CONF_INDOOR_HUMIDITY_ENTITY, True),
+        (CONF_GRID_FEE_ENTITY, live_fee), (CONF_HYBRID_SOURCE_COST_ENTITY, hybrid), (CONF_PV_EXPORT_PRICE_ENTITY, config.pv_enabled),
+    ):
+        if enabled:
+            reader.read(key)
     reader.read(CONF_COMPRESSOR_FREQ_ENTITY, entity_id=config.compressor_freq_sensor or config.compressor_freq_entity)
-    if live_fee:
-        reader.read(CONF_GRID_FEE_ENTITY)
     if hybrid:
-        reader.read(CONF_HYBRID_SOURCE_COST_ENTITY)
         reader.read_bool(CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY, max_age_minutes=UNBOUNDED)
     if config.pv_enabled:
         reader.read_power_kw(CONF_PV_PRODUCTION_ENTITY)
-        reader.read(CONF_PV_EXPORT_PRICE_ENTITY)
         for entity_id in config.pv_forecast_entities:
             reading = _entity_state_reading(reader, CONF_PV_FORECAST_ENTITIES, entity_id)[0]
             if reading.problem is not None:

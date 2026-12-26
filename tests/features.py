@@ -25169,16 +25169,16 @@ R.check(
     "the guard holds the configured comfort target through the setback",
 )
 
-# What-if solves pass their scratch target as the cap, so a simulated
-# target override sees the floor that choice would actually get.
-_c7cap = _mold_coord(
-    "60", mold_guard_enabled=True, indoor_humidity_entity="sensor.rh"
-)
-_floors_cap = _c7cap._mold_floor_series(_out5, target_cap=18.0)
+# A what-if caps its floor by the live plan's rule, moved as far as the ask moves its target: the card's from the
+# configured one, so at the ask itself; a degree tile's from its solve's, as an away or economy solve has its own.
+_wic_cap = [_whatif_mod.WhatIfSnapshot.mold_cap_c(SimpleNamespace(configured_c=21.0, moved_from_c=moved), ask) for moved, ask in (
+    (21.0, {}), (21.0, {"target_temp": 18.0}), (21.0, {"target_temp": 21.3}), (16.0, {"target_temp": 17.0}), (16.0, {}))]
 R.check(
     "a simulated target override caps its own what-if floor",
-    _floors_cap is not None
-    and abs(float(np.max(_floors_cap)) - 18.0) < 1e-9,
+    _wic_cap == [21.0, 18.0, 21.3, 22.0, 21.0]
+    and _whatif_mod.capped_floors(np.array([17.0, 19.0]), 18.0).tolist() == [17.0, 18.0]
+    and _whatif_mod.capped_floors(None, 18.0) is None,
+    f"{_wic_cap}",
 )
 
 # ===========================================================================
@@ -27763,7 +27763,7 @@ _g6_rows = [
     ((None, "sensor.junk", 30.0, 80.0), (None, 30.0, 80.0, FREQ_SOURCE_SENSOR)),
 ]
 _g6_got = [
-    resolve_reading(n, s, _G6_STATES.get, lo, hi) for (n, s, lo, hi), _ in _g6_rows
+    resolve_reading(n, s, _G6_STATES.get, lo, hi, InputReader(FakeHass(_G6_STATES), {})) for (n, s, lo, hi), _ in _g6_rows
 ]
 R.check(
     "resolve_reading: the number owns the range, a sensor alone takes the options' range",
@@ -102656,7 +102656,9 @@ def _rl_whatif(c, overrides, field="min_temp_margins"):
     try:
         horizon = c._forecast_arrays(_T5_NOW)
         config, params, state = c._solve_hubs(len(horizon.prices), banded=False)
-        return getattr(c._whatif_solve(overrides, config, params, state, horizon, _T5_NOW, False)[1].limits, field)
+        from heatpump_optimizer.coordinator import _capture_whatif
+        snap = _capture_whatif(c, horizon)
+        return getattr(c._whatif_solve(overrides, config, params, state, horizon, _T5_NOW, False, snap)[1].limits, field)
     finally:
         dt_util.freeze(None)
 

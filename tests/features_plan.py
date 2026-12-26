@@ -1441,7 +1441,7 @@ R.check(
 # the same flag polled and silent is one (the null control).
 _ifr_quiet_health = []
 _ifr_polled_health = []
-for _ifr_key in sorted(_ifr_in.PUSHED_FLAG_KEYS):
+for _ifr_key in sorted(k for k in _ifr_in.QUIET_WHEN_PUSHED_KEYS if k.startswith("heat_pump_")):
     for _ifr_rep, _ifr_out in ((None, _ifr_quiet_health), (254, _ifr_polled_health)):
         _ifr_r = InputReader(
             FakeHass({"sensor.x": FakeState(
@@ -1525,7 +1525,7 @@ _ifr_cyc = _ifr_coord(outdoor_temp_entity="sensor.o")
 _ifr_cyc.hass.states.set("sensor.o", FakeState(
     "-3.0", last_updated=_ifr_now, last_reported=_ifr_now))
 _ifr_asyncio.run(_ifr_cyc._update_current_state())
-_ifr_cyc._update_external_heat_detection()
+_ifr_cyc._update_external_heat_detection(_br_co._live_reader(_ifr_cyc))
 R.check(
     "a cycle reads through the entry's reader and its health hands on the "
     "live outdoor value",
@@ -3691,7 +3691,7 @@ def _sa_roads(c):
     horizon = c._forecast_arrays(now)
     rec = c._solve_record(now, horizon)
     config, params, state = c._solve_hubs(len(horizon.prices), banded=False)
-    w_inputs = c._whatif_solve({}, config, params, state, horizon, now, False)[1]
+    w_inputs = c._whatif_solve({}, config, params, state, horizon, now, False, _br_co._capture_whatif(c, horizon))[1]
     w_params = _sa_whatif.scratch_copies(config, params, {})[1]
     return (rec.inputs.approach, _sa_dr.solve_approach(c._accuracy.draw, rec.params, now.timestamp()),
             w_inputs.approach, _sa_dr.solve_approach(c._accuracy.draw, w_params, now.timestamp()))
@@ -4457,7 +4457,7 @@ _uf_h = _uf_c._forecast_arrays(_uf_now)
 _uf_cfg, _uf_par, _uf_st = _uf_c._solve_hubs(len(_uf_h.prices), banded=False)
 _uf_builds = {
     "live": _uf_c._solve_record(_uf_mod.plan_step_start(_uf_now), _uf_h).inputs.forecast,
-    "whatif": _uf_c._whatif_solve({}, _uf_cfg, _uf_par, _uf_st, _uf_h, _uf_now, False)[1].forecast,
+    "whatif": _uf_c._whatif_solve({}, _uf_cfg, _uf_par, _uf_st, _uf_h, _uf_now, False, _br_co._capture_whatif(_uf_c, _uf_h))[1].forecast,
 }
 _uf_names = ("prices", "outdoor_temps", "wind_speeds", "precipitation", "solar_radiation",
              "price_known", "pv_surplus", "price_sigma")
@@ -5348,26 +5348,30 @@ R.check(
 )
 
 
-class _ClGateCoord:
-    """What async_optimize_now reads of a coordinator whose refresh failed with ``key``."""
-
-    mode = _cl_const.MODE_AUTO
-    last_update_success = False
-
-    def __init__(self, key):
-        self.last_exception = type("E", (Exception,), {"translation_key": key})()
-
-    async def async_refresh(self):
-        return None
+async def _cl_gated_run(fail):
+    """Optimize now on the real coordinator whose refresh is one cycle that raises out of ``fail``."""
+    async def _cycle():
+        _cl_coord.last_update_success = (await _cl_try(fail())) is None
+    with _BrSwap(_cl_coord, async_refresh=_cycle, _known_prices_for=lambda steps: [], _tibber_start_reauth=lambda: None, _mode=_cl_const.MODE_AUTO,
+                 _tibber_outage_cycles=0, last_update_success=True):
+        return await _cl_gate.async_optimize_now(_cl_coord)
 
 
-_cl_gated = {k: _asyncio.run(_cl_gate.async_optimize_now(_ClGateCoord(k))) for k in (
-    "tibber_fetch_failed", "tibber_fetch_failed_no_homes", "tibber_fetch_failed_network", "update_failed", None)}
+async def _cl_unnamed():
+    raise _cl_cmod.UpdateFailed("other")
+
+
+async def _cl_price_fail(reason, auth=False):
+    _cl_coord._tibber_fetch_failed(reason, auth=auth)
+
+
+_cl_gated = {name: _asyncio.run(_cl_gated_run(fail)) for name, fail in (
+    ("raw", lambda: _cl_price_fail(_cl_raw)), ("no homes", lambda: _cl_price_fail(_cl_homes)),
+    ("refused token", lambda: _cl_price_fail(_cl_auth, True)), ("other", _cl_unnamed))}
 R.check(
-    "every price failure class reads as no prices to Optimize now, any other failed refresh as one that names no cause (#3798, D6-s8-01)",
-    _cl_gated == {"tibber_fetch_failed": "no_prices", "tibber_fetch_failed_no_homes": "no_prices",
-                  "tibber_fetch_failed_network": "no_prices", "update_failed": "refresh_failed",
-                  None: "refresh_failed"},
+    "every price failure class reads as no prices to Optimize now and a refused token as the sign-in, named by the "
+    "coordinator as it raises them; any other failed refresh names no cause (#3798, D6-s8-01)",
+    _cl_gated == {"raw": "no_prices", "no homes": "no_prices", "refused token": "sign_in_refused", "other": "refresh_failed"},
     f"{_cl_gated}",
 )
 
@@ -9434,7 +9438,7 @@ _r12sc_out = np.array([-20.0, 10.0])
 _r12sc_mf = _r12sc_cm.whatif.mold_floors_for(_r12sc_out, 60.0, 21.0, 0.7)
 _r12sc_no_mf = [_r12sc_cm.whatif.mold_floors_for(_r12sc_out, rh, room, 0.7) for rh, room in ((None, 21.0), (60.0, None), (60.0, float("nan")))]
 _r12sc_cap = float(np.mean(_r12sc_mf))
-_r12sc_capped = _r12sc_cm.whatif.WhatIfSnapshot.capped_mold_floors(SimpleNamespace(mold_floors=_r12sc_mf), _r12sc_cap)
+_r12sc_capped = _r12sc_cm.whatif.capped_floors(_r12sc_mf, _r12sc_cap)
 R.check(
     "a what-if's mold floor is higher the colder it is outside and stops at the simulated target; no humidity or no room reading is no floor (#4479)",
     _r12sc_mf[0] > _r12sc_mf[1] and _r12sc_capped.tolist() == [_r12sc_cap, _r12sc_mf[1]] and _r12sc_no_mf == [None] * 3,
