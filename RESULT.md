@@ -7,7 +7,7 @@ tree=ef41407c3646d02cd026df7adb76e9541aa77f6a
 
 arch_score rc=0 (1897 s, logs/000.log)
 features_surface rc=0 (121 s, logs/001.log)
-features_plan: NOT RUN to its end yet: running for 9 min, last line: ok   T1 unforced: the breaching all-off arm loses to a holding descended arm on breach-priced ranking
+features_plan: NOT RUN to its end yet: running for 12 min, last line: ok   a descended arm on a coil ships its own last self-priced round within both P1 caps (clamped, priced stops)
 stress: NOT RUN
 
 NOTE the plan names no closures, no coverage, no mutation: ask another record or GitHub for these
