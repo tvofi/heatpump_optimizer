@@ -77,7 +77,7 @@ self-test dora-keys rc=0 (3 s, logs/068.log)
 self-test governance-cost rc=0 (4 s, logs/069.log)
 self-test body-patch rc=0 (42 s, logs/070.log)
 self-test regret-oracle rc=0 (44 s, logs/071.log)
-self-test self-tests-outside-seat: NOT RUN
+self-test self-tests-outside-seat: NOT RUN to its end yet: running for 3 min, last line: gate self-test: all cases pass
 self-test ci-watcher: NOT RUN
 self-test cloud-dispatcher: NOT RUN
 self-test cloud-relay: NOT RUN
