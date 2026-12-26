@@ -1569,19 +1569,26 @@ def _advisor_edge_params(
     return dataclass_replace(params, buffer_cooling_rate=value)
 
 
+def _advisor_temps(state: ThermalState) -> dict[str, float | None]:
+    """The temperatures named in :data:`_ADVISOR_SPREAD_FIELDS`, read directly."""
+    return {"room_temperature": state.room_temperature, "slab_temperature": state.slab_temperature,
+            "upper_slab_temperature": state.upper_slab_temperature, "upper_floor_temperature": state.upper_floor_temperature,
+            "lower_floor_temperature": state.lower_floor_temperature, "buffer_tank_temperature": state.buffer_tank_temperature,
+            "dhw_temperature": state.dhw_temperature}
+
+
 def _advisor_spread_c(
     params: ThermalParameters, field: str, low: float, high: float, power: float
 ) -> float:
     """The predicted-temperature spread between one band's two edges."""
     ends = [
-        _advisor_replay(_advisor_edge_params(params, field, value), power)
+        _advisor_temps(_advisor_replay(_advisor_edge_params(params, field, value), power))
         for value in (low, high)
     ]
     return max(
-        abs(
-            float(getattr(ends[0], name)) - float(getattr(ends[1], name))
-        )
-        for name in _ADVISOR_SPREAD_FIELDS if getattr(ends[0], name) is not None
+        abs(float(a) - float(b))
+        for name in _ADVISOR_SPREAD_FIELDS
+        if (a := ends[0][name]) is not None and (b := ends[1][name]) is not None
     )
 
 

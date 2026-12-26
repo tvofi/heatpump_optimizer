@@ -376,7 +376,7 @@ def first_row(tracks: Mapping[str, Any]) -> tuple[Any, ...]:
     return tuple(None if tracks[name] is None else tracks[name][0] for name in names)
 
 
-def _copy_state_with(state: ThermalState, **changes: object) -> ThermalState:
+def copy_state_with(state: ThermalState, **changes: object) -> ThermalState:
     """Shallow-copy ``state`` with ``changes`` applied, field-for-field the
     same result as ``dataclasses.replace(state, **changes)``.
 
@@ -396,7 +396,7 @@ def _copy_state_with(state: ThermalState, **changes: object) -> ThermalState:
 def step_legacy_two_zone(
     model: ThermalModel, state: ThermalState, heat_kw: tuple[float, float, float],
     air: tuple[float, float, float | None, tuple[float, float] | None], dt_hours: float, zone_loss_kw_k: tuple[float, float], valve_target: float | None = None,
-    source: SourceStep | None = None, limits: tuple[float, float, float] | None = None, metered: bool = False,
+    source: SourceStep | None = None, unvalved: tuple[tuple[float, float, float] | None, bool] = (None, False),
     house: House | None = None,
 ) -> ThermalState:
     """One explicit step of the two floors and their tanks, for a house that stores no zone groups.
@@ -404,13 +404,15 @@ def step_legacy_two_zone(
     ``heat_kw`` is the pump's, the free hydronic and a combi store's net
     hot-water heat; ``air`` the outdoor temperature, the sun in W/m2, the hour of
     the internal gains and each floor's own room heat; ``zone_loss_kw_k`` the floors' weather-adjusted
-    losses. Each circuit heats its floor's slab, or its air: ``house`` says which. ``metered`` says a meter read the pump's heat. It books the step's
+    losses. Each circuit heats its floor's slab, or its air: ``house`` says which. ``unvalved`` holds
+    ``(limits, metered)``, where ``metered`` says a meter read the pump's heat. It books the step's
     refusals and flows on ``model`` as ``simulate_step`` reads them. Every
     expression keeps its order: its floats are the two-zone goldens'.
     """
     pump_heat_kw, ext, buffer_exo_kw = heat_kw
     outdoor_temp, solar_radiation, hour_of_day, room_heat_kw = air
     u_upper, u_lower = zone_loss_kw_k
+    limits, metered = unvalved
     p = model.params
     throttled = p.mixing_valve_mode in mixing_valve.THROTTLING_MODES
     # Without a real wood temperature (a stale probe) the step is the single tank's to the bit, free heat and all (#40).
@@ -435,7 +437,7 @@ def step_legacy_two_zone(
         flow_set = two_zone_flow_set(p, valve_target, outdoor_temp, (u_upper, u_lower), room_heat_kw, house)
         *heats, wood_draw, q_wood_loss, C_w = valve_two_zone_delivery(
             p, state, thermal_power, ext, q_buf_loss, flow_set, dt_hours, two_tank,
-            emitter_factor=model._emitter_factor, house=house, heated=heated,
+            emitter_factor=model._emitter_factor, setup=(house, heated),
         )
         if source is not None:
             lift = lift_delivery(
@@ -486,7 +488,7 @@ def step_legacy_two_zone(
     new_lower = T_lower + d_lower * dt_hours
     slab, upper_slab = kept_slabs(
         floors, (nodes[0] + d_above * dt_hours, nodes[1] + d_below * dt_hours), state.slab_temperature)
-    return _copy_state_with(
+    return copy_state_with(
         state,
         room_temperature=floor_weighted_room(new_upper, new_lower, p.upper_floor_area_ratio),
         slab_temperature=slab,

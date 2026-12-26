@@ -332,7 +332,7 @@ from .legionella import LegionellaGuard
 from .disinfection import DisinfectionSwitch
 from .curve_learning import CurveLearner, worst_zone_margin_k
 from .currency import adopted_currency, feed_currency, figure_currency, resolve_currency
-from .emitters import read_fields, slab_fields, slabs
+from .emitters import read_fields, slab_estimates, slab_fields, slab_reading_flags, slabs
 from .drift import not_ahead, utc_shift
 from .drift import Cusum, EvidenceLog, comparable_ts, departed, stored_instant, utc_step_starts
 from .ledger import (
@@ -1193,22 +1193,19 @@ async def _propagated_slab(coord: Any, prior: Any, prior_at: datetime | None, in
     if (carried := zone_learning.house_slab_c(params, coord._last_house_sample)) is not None:
         return {"slab_temperature": carried}
     since = _space_interval(coord, prior_at and slab_prior(prior, interval), prior_at)
-    if since is not None and (state := await _replay_interval(
-            coord, since, "Slab estimate", _interval_measured_heat_kw(coord))) is not None:
-        return {field: float(getattr(state, field)) for field in fields}
-    planned = {field: _open_loop_plan_value(coord._optimization_result, field.replace("temperature", "temp_trajectory"), dt_util.now())
-               for field in fields}
-    return {field: slab_c for field, slab_c in planned.items() if slab_c is not None}
+    replayed = (await _replay_interval(coord, since, "Slab estimate", _interval_measured_heat_kw(coord))
+                if since is not None else None)
+    return slab_estimates(fields, replayed, lambda key: _open_loop_plan_value(coord._optimization_result, key, dt_util.now()))
 
 
-async def _async_learn_emitters(coord: Any, reader: Any) -> None:
+async def _async_learn_emitters(coord: Any, reader: Any, since: datetime | None = None) -> None:
     """This cycle into the emitters' evidence, and its position into the model (R12-OWNER-EMITTER-CONDUCTANCE)."""
     ctx, split = _ctx_of(coord), coord._commanded_split()
     reading = emitter_evidence.read(
         reader, coord._thermal_model, ctx._current_state, ctx._config.min_temperature, dt_util.now().timestamp() / 3600.0,
         functools.partial(pump_heat_now_kw, coord._thermal_model, coord._flow_bias.heat_output_kw, ctx._current_state.outdoor_temperature, coord._measured_power),
         heat_energy.meter_of(coord).attribution(split))
-    refused = coord._immersion_active or slab_seed.loop_stopped(reader) or bool(ctx._thermal_params.still_fans) or not _store_admitted(coord, split, CONF_BUFFER_TANK_TEMP_ENTITY)
+    refused = coord._immersion_active or slab_seed.loop_stopped(reader) or bool(ctx._thermal_params.still_fans) or not _store_admitted(coord, split, since, CONF_BUFFER_TANK_TEMP_ENTITY)
     record = emitter_evidence.record_of(coord)
     closed = record.observe(ctx._thermal_params, reading._replace(refused=reading.refused or refused))
     if record.position != ctx._thermal_params.emitter_evidence:
@@ -1762,13 +1759,6 @@ def _slab_view(params: ThermalParameters, state: ThermalState) -> ThermalView:
     if len(slabs(params)) > 1:
         out["upper_slab_temperature"] = state.upper_slab_temperature
     return out
-
-
-def _readings_ok(coord: Any, params: ThermalParameters) -> dict[str, bool]:
-    """Which published temperatures a reading backs. Of a house's slabs the floor return
-    reads one (``emitters.read_fields``), and none where radiators are all it has."""
-    flags = {field: coord._reading_ok(entity) for field, entity in READING_SOURCES.items()}
-    return {**flags, "slab_temperature": False, **dict.fromkeys(read_fields(params), flags["slab_temperature"])}
 
 
 _EMPTY_FLOAT: Final = np.array([], dtype=float)
@@ -5202,7 +5192,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         clean = {"lower": await _async_learn_splits(self, interval)}
         clean["house"] = await self._async_learn_house_heat_loss(interval)
         if reader is not None:
-            await _async_learn_emitters(self, reader)  # here: its admission consult is not the state read's
+            await _async_learn_emitters(self, reader, prior_at)  # here: its admission consult is not the state read's
 
         # Observed COP (a power entity only), saved on the house learner's
         # every-10-samples cadence: both share the thermal learning store.
@@ -6833,7 +6823,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             "floor_return_temperature": self._floor_return_temp,
             # Which of the temperatures above stand on a reading that
             # actually came in this cycle; see READING_SOURCES.
-            "reading_ok": _readings_ok(self, ctx._thermal_params),
+            "reading_ok": slab_reading_flags({field: self._reading_ok(entity) for field, entity in READING_SOURCES.items()}, ctx._thermal_params),
             "solar_radiation": self._solar_radiation,
             "solar_heat_gain": None if self._solar_radiation is None
             else self._thermal_model.compute_solar_gain(self._solar_radiation),

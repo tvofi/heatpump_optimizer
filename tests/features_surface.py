@@ -262,7 +262,7 @@ R.check("the settled house behind its valve holds a temperature for each group",
         len(getattr(_br_rest, "zone_temperatures", None) or ()) == 2, repr(_br_rest)[:200])
 _br_floors = _br_replace(_br_two, mixing_valve_mode="manual", buffer_tank_volume=750.0)
 _br_flows = [_br_say(_br_vs.valve_two_zone_delivery, _br_floors, _br_start, 3.0, 0.0, 0.1, 35.0, 0.25, False, **more)
-             for more in ({}, {"c_buf": _br_vs.buffer_capacity(_br_floors)})]
+             for more in ({}, {"setup": (_br_vs.house_emitters(_br_floors)._replace(c_buf=_br_vs.buffer_capacity(_br_floors)), None)})]
 R.check("two floors behind a valve draw from the buffer's own capacity where none is handed in",
         _br_flows[0] == _br_flows[1] and isinstance(_br_flows[0], tuple) and _br_flows[0][0] > 0.0, repr(_br_flows))
 
@@ -540,7 +540,8 @@ def _br_tank(heat_kw, tank_c, two_tank=False, wood_c=None):
     """What two floors at 20 °C draw in a quarter from a buffer of 0.5 kWh/K at ``tank_c`` that gets ``heat_kw``."""
     state = _br_replace(_br_start, buffer_tank_temperature=tank_c, wood_tank_temperature=wood_c)
     state = _br_replace(state, slab_temperature=20.0, upper_floor_temperature=20.0)
-    got = _br_vs.valve_two_zone_delivery(_br_floors, state, heat_kw, 0.0, 0.0, 60.0, 0.25, two_tank, c_buf=0.5)
+    got = _br_vs.valve_two_zone_delivery(_br_floors, state, heat_kw, 0.0, 0.0, 60.0, 0.25, two_tank,
+                                         setup=(_br_vs.house_emitters(_br_floors)._replace(c_buf=0.5), None))
     return _br_round(got[0] + got[1])
 
 

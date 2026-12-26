@@ -297,11 +297,31 @@ def with_upper_slab(floors: Floors, state: ThermalState) -> ThermalState:
     return replace(state, upper_slab_temperature=state.room_temperature + 1.0)
 
 
+def slab_temp(state: ThermalState, field: str) -> float | None:
+    """The temperature of the named slab field on ``state``, without reflective lookup."""
+    return state.slab_temperature if field == "slab_temperature" else state.upper_slab_temperature
+
+
+def slab_reading_flags(flags: Mapping[str, bool], params: ThermalParameters) -> dict[str, bool]:
+    """Which published temperatures a reading backs: floor return reads only ``read_fields``."""
+    return {**flags, "slab_temperature": False, **dict.fromkeys(read_fields(params), flags["slab_temperature"])}
+
+
+def slab_estimates(fields: Sequence[str], replayed: ThermalState | None, planned: Any) -> dict[str, float]:
+    """Each unsensed slab's temperature from ``replayed``, else ``planned(trajectory_key)``."""
+    out: dict[str, float] = {}
+    for field in fields:
+        val = slab_temp(replayed, field) if replayed is not None else planned(field.replace("temperature", "temp_trajectory"))
+        if val is not None:
+            out[field] = float(val)
+    return out
+
+
 def circuit_nodes(floors: Floors, state: ThermalState) -> tuple[Any, ...]:
     """The temperature each zone's circuit heats in ``state``: its slab's, or its air's."""
     state = with_upper_slab(floors, state)
     air = (state.upper_floor_temperature, state.lower_floor_temperature) if len(floors) > 1 else (state.room_temperature,)
-    return tuple([a if slab is None else getattr(state, slab.field) for slab, a in zip(floors, air)])
+    return tuple([a if slab is None else slab_temp(state, slab.field) for slab, a in zip(floors, air)])
 
 
 def held_slabs(p: ThermalParameters, state: ThermalState) -> list[tuple[Slab, float]]:

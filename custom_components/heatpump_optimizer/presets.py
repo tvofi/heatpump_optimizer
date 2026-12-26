@@ -370,7 +370,7 @@ def house_grade(
     """
     # With the answers beside the figures, so both houses keep the same mass in the same stores.
     answers = {key: config.get(key) for key in (CONF_HEATED_AREA, CONF_UPPER_EMITTER, CONF_LOWER_EMITTER)}
-    typical = type(params).from_config({**answers, **derive(preset_from_config(config, config))})
+    typical = params.from_config({**answers, **derive(preset_from_config(config, config))})
     logs = {
         "loss_vs_typical": math.log(params.house_heat_loss_base / typical.house_heat_loss_base),
         "learned_heat_loss": math.log(scale),

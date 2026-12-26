@@ -989,15 +989,13 @@ def _settlement_schedule(
     dt = h.dt
     n_base = len(baseline)
 
-    for name, track in tracks.items():
-        setattr(state, name, track[0])
+    state = replace(state, **{name: track[0] for name, track in tracks.items()})
     before = stored(state)
     for i in range(h.n_steps):
         out = outs[i]
         cop = max(compute_cop(out, humidity=hums[i]), 1e-3)
         j = i + 1
-        for name, track in tracks.items():
-            setattr(state, name, track[j])
+        state = replace(state, **{name: track[j] for name, track in tracks.items()})
         after = stored(state)
         wind, prec, sun = winds[i], precs[i], suns[i]
         delivered = 0.5 * (zone[i] + zone[j])

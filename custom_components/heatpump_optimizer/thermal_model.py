@@ -129,8 +129,7 @@ from .room_source import configured as room_source_configured
 from .wood_fuel import wood_furnace_on
 from .zone_groups import ZoneGroupSpec, legacy_zone_groups, zone_loss
 from .zone_physics import (
-    EULER_MONOTONE_MAX_RATIO, PumpHeat, first_row, house_tracks, simulate_nzone, step_implicit_nzone, step_legacy_two_zone,
-    _copy_state_with as _copy_state_with,
+    EULER_MONOTONE_MAX_RATIO, PumpHeat, copy_state_with, first_row, house_tracks, simulate_nzone, step_implicit_nzone, step_legacy_two_zone,
 )
 from .dhw_schedule import (
     DHWWindowError,
@@ -3414,19 +3413,17 @@ class ThermalModel:
             over = step_two_zone_excess(p, limits, measured_heat_kw is not None, pump_heat_kw, heated, dt_hours, house)
             heats, self._step_buffer_refused = shared_heat(circuits, pump_heat_kw, over, ext_kw)
 
-        (thermal_power,), beside = split_heat(house, heats)
-        q_to_room = thermal_power if slab is None else slab.transfer * (state.slab_temperature - state.room_temperature)
-        dT_room, dT_slab = self._single_zone_rates(q_to_room, q_loss, hour_of_day, q_solar, thermal_power, room_heat_kw, beside)
+        new_room, new_slab = self._single_zone_step(
+            house, heats, slab, (state.room_temperature, state.slab_temperature),
+            q_loss, hour_of_day, q_solar, room_heat_kw, dt_hours,
+        )
 
-        new_room = state.room_temperature + dT_room * dt_hours
-        new_slab = state.slab_temperature + dT_slab * dt_hours
-
-        # ``_copy_state_with`` carries every field not overridden — a field
+        # ``copy_state_with`` carries every field not overridden — a field
         # enumerated here silently reset the legionella clock and the
         # external-heat flag to their defaults on every simulated step (the
         # same trap ``dataclasses.replace`` exists to avoid; see its
         # docstring for the equivalence and why the cheap copy is sound).
-        return _copy_state_with(
+        return copy_state_with(
             state,
             room_temperature=new_room,
             slab_temperature=new_slab,
@@ -3489,7 +3486,7 @@ class ThermalModel:
             self, state, (pump_heat_kw, max(0.0, external_heat_kw), buffer_exo_kw),
             (outdoor_temp, solar_radiation, hour_of_day, room_heat_kw), dt_hours,
             self._zone_loss(wind_speed, precipitation) if _loss is None else _loss,
-            valve_target, source, limits, measured_heat_kw is not None, house,
+            valve_target, source, (limits, measured_heat_kw is not None), house,
         )
 
     # ------------------------------------------------------------------
@@ -3627,6 +3624,14 @@ class ThermalModel:
         if room_kw is not None:
             q_room = q_room + (room_kw[0] + room_kw[1])
         return q_room / p.room_thermal_mass, (thermal_power - q_slab_to_room) / p.slab_thermal_mass
+
+    def _single_zone_step(self, house: House, heats: list[Any], slab: Any, temps: tuple[Any, Any],
+                          q_loss: Any, hour_of_day: float | None, q_solar: Any, room_kw: tuple[float, float] | None, dt: float) -> tuple[Any, Any]:
+        """Advance single-zone ``(room, slab)`` by ``dt`` hours (scalar and batch)."""
+        (power,), beside = split_heat(house, heats)
+        q_to_room = power if slab is None else slab.transfer * (temps[1] - temps[0])
+        d_room, d_slab = self._single_zone_rates(q_to_room, q_loss, hour_of_day, q_solar, power, room_kw, beside)
+        return temps[0] + d_room * dt, temps[1] + d_slab * dt
 
     def _zone_loss(self, wind_speed: Any, precipitation: Any) -> tuple[Any, Any]:
         """The two floors' weather-adjusted loss coefficients; the lower floor
@@ -4068,19 +4073,15 @@ class ThermalModel:
                         refused_acc = refused_acc + refused_sub
                         source_acc = source_acc + source_sub
                         T_buf = T_buf + dT_sub * dt
-                    (thermal_power,), beside = split_heat(house, heats)
-                    q_to_room = thermal_power if below is None else below.transfer * (T_slab - T_room)
                     q_loss = u_first * (T_room - out_i)
                     q_solar = self.compute_solar_gain(sol_i)
-                    dT_room, dT_slab = self._single_zone_rates(
-                        q_to_room, q_loss, hour_i, q_solar, thermal_power, room_i, beside,
-                    )
                     # dt, not dt_hours: this is one sub-step of the
                     # stability subdivision, exactly as _simulate_step_single
                     # takes it. Integrating n_sub sub-steps at the full step
                     # length is the divergence the guard exists to prevent.
-                    T_room = T_room + dT_room * dt
-                    T_slab = T_slab + dT_slab * dt
+                    T_room, T_slab = self._single_zone_step(
+                        house, heats, below, (T_room, T_slab), q_loss, hour_i, q_solar, room_i, dt,
+                    )
                     out_upper = out_lower = T_room
                 if upper_slab is not None:
                     upper_slab[:, i + 1] = held_upper
@@ -4280,6 +4281,9 @@ class ThermalModel:
         merged_slab = 0.7 * estimated_slab + 0.3 * state.slab_temperature
 
         for field_name in read_fields(self.params):
-            setattr(state, field_name, merged_slab)
+            if field_name == "slab_temperature":
+                state.slab_temperature = merged_slab
+            else:
+                state.upper_slab_temperature = merged_slab
         state.floor_return_temperature = return_temp
         return state

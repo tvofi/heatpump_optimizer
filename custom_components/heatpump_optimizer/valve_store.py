@@ -1047,14 +1047,14 @@ def _wood_share_vec(
 def valve_two_zone_delivery(
     p: ThermalParameters, state: ThermalState, thermal_power: float, ext: float,
     q_buf_loss: float, flow_set: float, dt_hours: float, two_tank: bool, *, emitter_factor: float = 1.0,
-    c_buf: float | None = None, house: House | None = None, heated: Sequence[Any] | None = None,
+    setup: tuple[House, Sequence[Any] | None] | None = None,
 ) -> tuple[float, ...]:
     """What the two-zone emitters get from the store behind a valve: each circuit's
     kW, the upper floor's first, then ``(wood_draw, q_wood_loss, C_w)`` for the
     two-tank ledger (zero when that topology is off).
 
     ``flow_set`` is the curve the valve holds (``two_zone_flow_set``) and
-    ``c_buf`` the tank's capacity, ``house`` the circuits and ``heated`` what each heats, read here where the caller has not. The caller
+    ``setup`` the resolved ``(house, heated)`` (with ``house.c_buf``), read here where the caller has not. The caller
     owns the tank state; nothing here writes back.
 
     The valve mixes return water into the flow, so the emitters see the curve,
@@ -1071,13 +1071,12 @@ def valve_two_zone_delivery(
     no wood share it gives the same bits; one ulp has moved a solve into another
     basin.
     """
-    house = house or house_emitters(p)
+    house, heated = setup if setup is not None else (house_emitters(p), None)
     if heated is None:
         heated = heated_by(house, (state.upper_floor_temperature, state.lower_floor_temperature), circuit_nodes(house.floors, state))
     T_buf = state.buffer_tank_temperature
     wood_temp = state.wood_tank_temperature
-    if c_buf is None:
-        c_buf = house.c_buf
+    c_buf = house.c_buf
     supply_temp = (
         max(wood_temp, T_buf)
         if two_tank and wood_temp is not None
