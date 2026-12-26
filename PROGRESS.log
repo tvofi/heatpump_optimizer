@@ -11,3 +11,4 @@
 1798279841 CKPT units run finished, all rc 0; publishing result snapshot 39322aa48ea9
 1798279910 CKPT DONE: ciproxy/d2-units-0 published at d895a6733d, VERDICT: PASS snapshot f538df3af03c
 1798279913 DONE finished: result is final
+1798279970 DONE ciproxy-d2-units-0 published d895a6733d, VERDICT PASS
