@@ -61,4 +61,4 @@ stress rc=1 (1163 s, logs/003.log)
     | 2 of 136 STRESS CHECKS FAILED
 NOTE the plan names no closures, no coverage, no mutation: ask another record or GitHub for these
 REASON: stress rc=1: FAIL every scenario's solve costs what it should, in CPU, for this machine  [shoulder/tariff+pv+cycle used 12810 ms of CPU = 430x the 29.8 ms reference measured beside it (budget 387x)]
-VERDICT: INCOMPLETE
+VERDICT: FAIL
