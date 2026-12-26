@@ -13146,12 +13146,15 @@ _why_cfgs = {"start price": dict(cycling_cost=2.0), "power fee": dict(peak_price
              "mode leg minimums": dict(mode_leg_heat_min_minutes=30, mode_leg_dhw_min_minutes=30)}
 _why_cells = [(k, v, {}, {}) for k, v in _why_mats.items()] + [(k, {}, v, {}) for k, v in _why_lims.items()] + [
     (k, {}, {}, v) for k, v in _why_cfgs.items()]
-_why_bad, _why_seen = {}, set()
+_why_bad, _why_seen, _why_whole = {}, set(), set()
 for _why_name, _why_p, _why_l, _why_c in _why_cells:
     _why_calls = []
 
     def _why_spy(score, kept, space, dhw, times, dt_hours, _real=_why.judge_runs, _into=_why_calls):
-        out = _real(score, kept, space, dhw, times, dt_hours)
+        with _why_mock.patch.object(_WhyTM, "simulate_trajectory_with_dhw", autospec=True,
+                                    side_effect=_WhyTM.simulate_trajectory_with_dhw) as whole:
+            out = _real(score, kept, space, dhw, times, dt_hours)
+        _why_whole.update([_why_name] if whole.called else [])
         _into.append((score, kept, space, dhw, out))
         return out
 
@@ -13179,6 +13182,21 @@ for _why_name, _why_p, _why_l, _why_c in _why_cells:
 R.check(f"on {len(_why_cells)} kinds of house the account is the objective's own, every circuit that heats has one, "
         "and no plan, cost or temperature moves for it",
         not _why_bad and _why_seen == {"space", "hot_water", "house", "upper", "lower"} and len(_why_cells) == 23, f"{_why_bad} {_why_seen}")
+
+R.check("the account walks the whole plan again only where the tank shares a store with the house; another tank walks alone",
+        _why_whole == {"combi store", "wood tank and coil"}, str(sorted(_why_whole)))
+_why_tanks = []
+for _why_derate in (0.0, 0.3):
+    _why_m = _WhyTM(_WhyTP(dhw_enabled=True, cop_partload_derate=_why_derate))
+    _why_hw, _why_dr, _why_od = np.where(np.arange(8) % 3 == 0, 1.5, 0.0), np.linspace(0.0, 0.7, 8), np.linspace(-9.0, 8.0, 8)
+    _why_tanks.append((
+        _why_m.simulate_dhw_only(48.0, _why_hw, _why_od, _why_dr, 0.25, np.full(8, 85.0)).tolist(),
+        _why_m.simulate_trajectory_with_dhw(
+            _WhyState(dhw_temperature=48.0), np.full(8, 1.0), _why_hw,
+            _br_tm.WeatherSeries(outdoor_temps=_why_od, humidity=np.full(8, 85.0), dhw_alone=True),
+            dt_hours=0.25, dhw_draw_rates=_why_dr)[4].tolist()))
+R.check("a tank of its own reads the same to the bit walked alone and walked with the house, with a part-load derate and without",
+        all(alone == whole for alone, whole in _why_tanks) and _why_tanks[0] != _why_tanks[1], str(_why_tanks)[:300])
 
 _, _why_off = _why_solve(_why_wave, -8.0, 19.6, _WHY_HOME, 42.0, dict(space_blocked=True), dhw_enabled=True)
 R.check("a blocked circuit has no run to account for, and the other keeps its own",

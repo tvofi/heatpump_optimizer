@@ -63,7 +63,7 @@ from .const import (
     PUMP_DUTY_MODES, WOOD_TANK_MAX_TEMP,
 )
 from .batchmath import row_sums
-from .dhw_charges import ChargeRuns
+from .dhw_charges import ChargeRuns, planned_tank, tank_shared
 from .dhw_planner import DhwPlanner, hot_water_breach_cost, hot_water_gaps
 from .drift import utc_step_starts
 from .ledger import savings_pct
@@ -5978,16 +5978,16 @@ class HeatPumpOptimizer:
         # begins (see _multi_start_minimize). No effect on any result.
         _time_mod.sleep(0.002)
 
-        def played(space: np.ndarray, dhw: np.ndarray, heat: np.ndarray) -> SimpleNamespace:
-            """A plan's published walk and its score."""
+        def played(space: np.ndarray, dhw: np.ndarray, heat: np.ndarray, whole: bool = True) -> SimpleNamespace:
+            """A plan's score, and its published walk where the plan is played ``whole``."""
             end: list[ThermalState] = []
             walk_of = partial(
                 self.model.simulate_trajectory_with_dhw, initial_state=initial_state, space_power_schedule=heat, dhw_power_schedule=dhw,
                 weather=weather, step_hours=step_hours, dt_hours=dt, dhw_draw_rates=dhw_draw_rates, valve_targets=h.valve_targets)
-            walk = walk_of(end_state=end)
+            walk: Any = walk_of(end_state=end) if whole else None
             # The achieved objective, ranking valve schedules and descent arms (combi: at the published walk's flux). The priced
             # shortfall beside it reads the hot water as planned, at its own draw: a shared step's loss would outbid comfort.
-            tank = walk_of(weather=replace(weather, dhw_alone=True))[4] if self.model.params.cop_partload_derate else walk[4]
+            tank = planned_tank(self.model, walk, walk_of, dhw, weather, initial_state.dhw_temperature, dhw_draw_rates, dt)
             score = slot_drivers.scored(
                 objective, space, dhw,
                 combi_dhw_net_series(self.model, walk[5], dhw, dhw_draw_rates, outdoor_temps, h.humidity, dt_hours=dt,
@@ -6084,7 +6084,7 @@ class HeatPumpOptimizer:
             dhw_floors=dhw_floor_temps,
             source_kw=source_kw,
             run_why=slot_drivers.judge_runs(
-                lambda space, dhw: played(space, dhw, _shipped_and_received(self, space, dhw, self._space_avail)[2]).score,
+                lambda space, dhw: played(space, dhw, _shipped_and_received(self, space, dhw, self._space_avail)[2], tank_shared(self.model)).score,
                 shipped.score, optimal_space, optimal_dhw, h.timestamps, dt),
             predictive_info={
                 "dhw_peak_usage_hours": (np.asarray(step_hours)[high_usage_mask][:24].astype(int) % 24).tolist(),
