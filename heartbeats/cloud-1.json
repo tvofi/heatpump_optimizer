@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-26T17:09:58Z",
+  "updated_at": "2026-12-26T17:10:12Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,7 +9,7 @@
     "fix-r12-class-close-product-p2b-replay",
     "desrev-r12-owner-setup-tests-003ab3f1"
   ],
-  "load_avg": "3.48",
-  "mem_free_mb": 11323,
-  "note": "3 active subagent(s); claimed desrev-r12-owner-setup-tests-003ab3f1"
+  "load_avg": "3.51",
+  "mem_free_mb": 11540,
+  "note": "3 active subagent(s); last desrev-r12-owner-setup-tests-003ab3f1 -> claimed"
 }
