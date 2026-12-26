@@ -5,9 +5,9 @@ target=723675217b49b1ca016402b5a909ce778fddc439
 main=bb113e71a625d0147772f1ef50977e09192b802e
 tree=d979ceb9bc9dd9f65b7e4931a67126734337a280
 
-self-test launch: NOT RUN
-self-test mutant-driver-anchors: NOT RUN
-self-test policy-lint-mutants: NOT RUN
+self-test launch rc=0 (0 s, logs/000.log)
+self-test mutant-driver-anchors rc=0 (1 s, logs/001.log)
+self-test policy-lint-mutants: NOT RUN to its end yet: running for 3 min, last line: no output yet
 self-test fragment-check: NOT RUN
 self-test lane-skip-decision: NOT RUN
 self-test probe-bridge: NOT RUN
