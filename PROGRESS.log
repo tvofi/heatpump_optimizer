@@ -14,3 +14,4 @@
 1798277334 HB alive
 1798277553 CKPT seed 1 rc0 four rows; seed 2 started snapshot f4ec5be03a3c
 1798277557 HB waits for done-seed2
+1798277830 HB waits for done-seed2
