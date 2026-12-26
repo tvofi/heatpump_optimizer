@@ -8,9 +8,9 @@ tree=fac50b94833cf17551e6c363252cfb32e16de702
 class_ratchet rc=0 (95 s, logs/000.log)
 self-test launch rc=0 (0 s, logs/001.log)
 self-test owner-only-channel rc=0 (109 s, logs/002.log)
-self-test selftest-wiring: NOT RUN
-self-test outside-contract: NOT RUN
-self-test pr-args: NOT RUN
+self-test selftest-wiring rc=0 (47 s, logs/003.log)
+self-test outside-contract rc=0 (6 s, logs/004.log)
+self-test pr-args: NOT RUN to its end yet: running for 3 min, last line: no output yet
 self-test update-pr: NOT RUN
 self-test mutant-driver-anchors: NOT RUN
 
