@@ -1,0 +1,15 @@
+{
+  "id": "review-r12-owner-assistant-guide-1a-534d2626",
+  "role": "fixer",
+  "model": "flash",
+  "topic": "review-r12-owner-assistant-guide-1a-534d2626",
+  "pr": null,
+  "head": "534d26267a065ffa8ce6522a1f40103e19ff28d0",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/review-r12-owner-assistant-guide-1a-534d2626.md",
+  "return_refs": [
+    "refs/heads/handoff/review-r12-owner-assistant-guide-1a-534d2626",
+    "refs/heads/handoff-body/review-r12-owner-assistant-guide-1a-534d2626"
+  ],
+  "created_at": "2026-12-26T17:21:45Z"
+}
