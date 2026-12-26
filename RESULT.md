@@ -15,7 +15,7 @@ closure-no-copies rc=0 (11 s, logs/006.log)
 policy_lint rc=0 (72 s, logs/007.log)
 features_surface rc=0 (105 s, logs/008.log)
 harness_headers rc=0 (179 s, logs/009.log)
-entities: NOT RUN to its end yet: running for 6 min, last line: ok   and it stays stable when nothing about the ruleset moved (null control)
+entities: NOT RUN to its end yet: running for 9 min, last line: ok   the CI ratchet refuses a non-finite, mistyped or unknown budget row
 guard_pins: NOT RUN
 derive_closures: NOT RUN
 closure-check: NOT RUN
