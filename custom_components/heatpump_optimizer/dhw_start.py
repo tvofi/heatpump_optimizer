@@ -74,6 +74,33 @@ def startable_steps(
     return ok
 
 
+def charge_open(was_open: bool, tank_c: float | None, start_below_c: float | None, under_way: bool) -> bool:
+    """:func:`startable_steps` for the step being served: a run opens on a tank below its start
+    temperature or on a charge ``under_way``, stays open to its end, and is open where either is unread."""
+    return was_open or under_way or tank_c is None or start_below_c is None or tank_c < start_below_c
+
+
+#: A tank this far below its highest reading since a charge began is not being charged, K.
+CHARGE_FALL_K = 1.0
+
+
+def charge_lasts(peak_c: float | None, read: bool | None, tank_c: float | None, below_c: float | None, top_c: float) -> float | None:
+    """The tank's highest reading in the charge running now, °C, or ``None`` with none. ``read`` decides
+    where the pump tells; else its thermostat rule: a tank read below its start began one, which lasts
+    to the set-point ``top_c`` or a fall of :data:`CHARGE_FALL_K`."""
+    if tank_c is None or read is False:
+        return None
+    if read or (below_c is not None and tank_c < below_c):
+        return tank_c
+    return max(peak_c, tank_c) if peak_c is not None and peak_c - CHARGE_FALL_K < tank_c < top_c else None
+
+
+def without_run(dhw: list[float], i: int) -> list[float]:
+    """``dhw`` with the run covering step ``i`` zero from there to its end."""
+    end = next((k for k in range(i, len(dhw)) if not dhw[k] > 0.0), len(dhw))
+    return [*dhw[:i], *([0.0] * (end - i)), *dhw[end:]]
+
+
 def drop_unstartable(
     plan: np.ndarray,
     start_below: np.ndarray,

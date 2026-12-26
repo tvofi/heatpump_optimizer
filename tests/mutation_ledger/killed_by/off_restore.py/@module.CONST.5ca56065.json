@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/off_restore.py:<module> CONST 5ca56065",
+  "killed_by": "tests/features_actuation.py",
+  "old": "STOP_WAIT_S = 10.0",
+  "reason": "Measured by running tests/features_actuation.py on a clone at 05b0909199 with the line replaced by the ledger's own CONST mutant (`STOP_WAIT_S = 20.0`): rc=0 failed=0 to rc=1 failed=2."
+}
