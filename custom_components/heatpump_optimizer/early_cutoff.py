@@ -78,7 +78,7 @@ from homeassistant.util import dt as dt_util
 
 from . import fault_hold
 from .boost import CHANNEL_DHW, CHANNEL_SPACE, BoostState
-from .const import CONF_HEAT_PUMP_DEFROST_ENTITY, MODE_AUTO, MODE_ECONOMY, ROOM_AIR_RANGE_C
+from .const import CONF_HEAT_PUMP_DEFROST_ENTITY, ROOM_AIR_RANGE_C, SOLVING_MODES
 from .entry_config import EntryConfig
 from .inputs import entry_reader, parse_bool, temperature_c
 from .plan_step import plan_step_index
@@ -236,7 +236,7 @@ def _exempt(inp: ArbiterInputs, boosts: BoostState, now: datetime) -> str | None
     """Why this step is not one the cut-off may touch, or ``None``."""
     if cooling_mode(inp):  # the switch is the user's in cooling (``supply_write``)
         return "cooling"
-    if inp.mode not in (MODE_AUTO, MODE_ECONOMY):
+    if inp.mode not in SOLVING_MODES:
         return "mode"
     if inp.plan_stale or not inp.action or not inp.action.get("heat_pump_on"):
         return "plan_off"

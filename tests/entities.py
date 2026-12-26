@@ -50,6 +50,7 @@ from harness import (
     SHIPPED_LANGS,
     TRANSLATED_LANGS,
     EagerHass,
+    EndedTask,
     FakeCoordinator,
     FakeEntry,
     FakeHass,
@@ -67,7 +68,7 @@ from harness import (
 # default (mold guard off), where that series is None; the arms that need a
 # floor use a real coordinator after one input-read cycle. Set here rather
 # than in harness.py for the reason the next comment gives.
-FakeCoordinator._mold_floor_series = lambda self, outdoor, target_cap=None: None
+FakeCoordinator._mold_floor_series = lambda self, outdoor: None
 
 # #924: the fixed first refresh fetches through the base class, and a token
 # config has no HTTP under the stub. The entity feed is a real production
@@ -4623,7 +4624,6 @@ def _p2_registry(sources):
                      "pump_arbiter.py::_supply_restorer")},
                  "pump_arbiter.py::_listen": "names the entity whose change starts a pass",
                  "pump_arbiter.py::_settled": "the reading is supply_on's; the state object gives its age (switch_age)",
-                 "pump_arbiter.py::_send_again": "the reading is supply_on's; the state object gives its age (switch_age)",
                  "frost_hold.py::gate": "the reading is supply_on's; the log line asks whether a state exists",
                  "supply_hold.py::_held_for": "the reading is supply_on's; the state object gives its age (switch_age)",
                  "early_cutoff.py::_cycle_guard": "asks whether the pump runs for heat, which a climate's other modes do not say",
@@ -5465,7 +5465,7 @@ if _EntryConfig is not None:
     def _ec_rain(flag):
         """The first step's precipitation the optimizer sees, 2 mm with 1 cm of snow in it."""
         _, c = _ec_build({const.CONF_PRECIP_TYPE_ENABLED: flag})
-        c._price_series = lambda n, m, o: (_ec_np.ones(n), _ec_np.ones(n, dtype=bool), _ec_np.zeros(n))
+        c._price_series = lambda n, m, o: (_ec_np.ones(n), _ec_np.ones(n, dtype=bool), _ec_np.zeros(n), _ec_np.array([]))
         c._weather_series = lambda n, m, o: ([0.0] * n, [0.0] * n, [2.0] * n, [0.0] * n, [50.0] * n)
         c._apply_open_meteo = lambda solar, *a: solar
         c._open_meteo = _EcNS(available=True, humidity_for=lambda *a: None,
@@ -8278,8 +8278,8 @@ try:
     _solve_calls = []
     _solve_series = _solve_coord._mold_floor_series
 
-    def _record_solve_series(outdoor, target_cap=None):
-        floors = _solve_series(outdoor, target_cap)
+    def _record_solve_series(outdoor):
+        floors = _solve_series(outdoor)
         _solve_calls.append((_np_breach.asarray(outdoor, dtype=float), floors))
         return floors
 
@@ -18556,7 +18556,7 @@ class _StartupHass(FakeHass):
     def async_create_task(self, coro, name=None, eager_start=True):
         self.tracked.append(coro.__qualname__)
         coro.close()
-        return None
+        return EndedTask()
 
     def async_create_background_task(self, coro, name, eager_start=True):
         self.background.append(coro.__qualname__)
@@ -18707,7 +18707,7 @@ async def _r11ul_cycle(hass):
     # The fake hass runs no spawned task; the ledger's load, which the backfill follows, is run.
     loads, create = [], hass.async_create_task
     hass.async_create_task = lambda coro, *a, **k: (
-        loads.append(coro) if coro.__name__ == "_async_load_ledger" else create(coro, *a, **k))
+        (loads.append(coro) or EndedTask()) if coro.__name__ == "_async_load_ledger" else create(coro, *a, **k))
     try:
         await ha_setup_entry(integration, hass, entry)
     finally:
@@ -51873,10 +51873,9 @@ _R11_CL_REGISTRY = {
     ('coordinator.py', '_ceiling_frozen'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', '_closed_carrying_lower_zone'): ('guarded', ('two_zone_enabled', 'lower_floor_temp_entity'), 'features_model.py', '_closed_carrying_lower_zone'),
     ('coordinator.py', '_fold_away'): ('non_parameter', 'away-floor view builder; learns no physical parameter'),
-    ('coordinator.py', '_fold_flow_lift'): ('guarded', ('_space_evidence(coord, split, room_heat=learning_freeze.ROOM_HEAT_EXCLUDED)', 'admitted(', 'dhw_share', '_cop_fold_blocked'), 'features_model.py', 'R11-N-CONFOUNDED-LEARNER'),
+    ('coordinator.py', '_fold_flow_lift'): ('guarded', ('_space_evidence(coord, split, room_heat=learning_freeze.ROOM_HEAT_EXCLUDED)', 'frozen(', 'dhw_share', '_cop_fold_blocked'), 'features_model.py', 'R11-N-CONFOUNDED-LEARNER'),
     ('coordinator.py', '_interval_measured_heat_kw'): ('routed', (('heat_energy.py', 'HeatEnergyMeter.interval_space_heat_kw'),), "returns the meter's interval space heat, None on an unplanned charge"),
     ('coordinator.py', '_freq_fold_blocked'): ('non_parameter', 'freeze gate helper of _observe_frequency; reads learning_freeze rules and updates no parameter'),
-    ('coordinator.py', '_store_admitted'): ('non_parameter', 'freeze gate helper of _fold_flow_lift; reads learning_freeze rules and updates no parameter'),
     ('coordinator.py', '_learned_pairs'): ('non_parameter', 'stored parameter table reader; updates no model parameter'),
     ('dhw_learning.py', 'DhwProfileLearner.__init__'): ('no_fold', _R11_CL_WHY["restore"]),
     ('duty_switch.py', 'learned_payload'): ('non_parameter', _R11_CL_WHY["view"]),

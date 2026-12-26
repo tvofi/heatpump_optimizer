@@ -15,7 +15,7 @@ import sys
 from datetime import datetime, timedelta, timezone
 
 from harness import (
-    FakeHass, FakeState, Results, UTC, SHIPPED_CATALOGUES, TRANSLATED_LANGS, learn_lower, lower_split, minutes_ago,
+    EndedTask, FakeHass, FakeState, Results, UTC, SHIPPED_CATALOGUES, TRANSLATED_LANGS, learn_lower, lower_split, minutes_ago,
     set_lower_split, with_config, with_rows, horizon as _rows_horizon,
 )
 from profiles import solve_inputs  # noqa: E402
@@ -1369,6 +1369,7 @@ def _r9f13_press(reason, failed_key=None, mode=None):
     sets a fixed mode, whose refresh solves nothing. Returns the press's
     outcome and the solves and refreshes it cost.
     """
+    from heatpump_optimizer.price_model import PriceFailure
     hass, entry, coord = _r9f13_make(f"f13_press_{reason}_{failed_key}_{mode}")
     calls = {"solve": 0, "refresh": 0}
     real_refresh = coord.async_refresh
@@ -1382,6 +1383,9 @@ def _r9f13_press(reason, failed_key=None, mode=None):
         await real_refresh()
 
     async def _no_prices():
+        if failed_key == "tibber_fetch_failed":  # as the fetch itself fails with no price for this step
+            coord._known_prices_for = lambda steps: []
+            coord._tibber_fetch_failed(PriceFailure("injected"))
         raise _r9f13_update_failed("injected", translation_key=failed_key)
 
     coord.async_run_optimization = _solve
@@ -25169,18 +25173,6 @@ R.check(
     "the guard holds the configured comfort target through the setback",
 )
 
-# What-if solves pass their scratch target as the cap, so a simulated
-# target override sees the floor that choice would actually get.
-_c7cap = _mold_coord(
-    "60", mold_guard_enabled=True, indoor_humidity_entity="sensor.rh"
-)
-_floors_cap = _c7cap._mold_floor_series(_out5, target_cap=18.0)
-R.check(
-    "a simulated target override caps its own what-if floor",
-    _floors_cap is not None
-    and abs(float(np.max(_floors_cap)) - 18.0) < 1e-9,
-)
-
 # ===========================================================================
 # T6 — insight (#29 #52 #55 #65 #39 #40)
 # ===========================================================================
@@ -27763,7 +27755,7 @@ _g6_rows = [
     ((None, "sensor.junk", 30.0, 80.0), (None, 30.0, 80.0, FREQ_SOURCE_SENSOR)),
 ]
 _g6_got = [
-    resolve_reading(n, s, _G6_STATES.get, lo, hi) for (n, s, lo, hi), _ in _g6_rows
+    resolve_reading(n, s, _G6_STATES.get, lo, hi, InputReader(FakeHass(_G6_STATES), {})) for (n, s, lo, hi), _ in _g6_rows
 ]
 R.check(
     "resolve_reading: the number owns the range, a sensor alone takes the options' range",
@@ -31403,7 +31395,7 @@ class _TaskHass(_FakeHass):
         except RuntimeError:
             # Constructed outside a loop, like the shared fake: close.
             coro.close()
-            return None
+            return EndedTask()
         return loop.create_task(coro)
 
 
@@ -31621,7 +31613,7 @@ class _BusHass(_FakeHass):
             loop = _asyncio.get_running_loop()
         except RuntimeError:
             coro.close()
-            return None
+            return EndedTask()
         if self.eager and _EAGER_TASKS:
             # Home Assistant 2024.3+ installs asyncio's eager task factory.
             return _asyncio.Task(coro, loop=loop, eager_start=True)
@@ -31827,12 +31819,12 @@ class _SolveHass(_FakeHass):
     def async_create_task(self, coro, name=None, eager_start=None):
         if not self.spawn_real:
             coro.close()
-            return None
+            return EndedTask()
         try:
             loop = _asyncio.get_running_loop()
         except RuntimeError:
             coro.close()
-            return None
+            return EndedTask()
         return loop.create_task(coro)
 
     async def async_add_executor_job(self, func, *args):
@@ -40450,7 +40442,7 @@ R.check(
     f"space {_ah_space_why} dhw {_ah_dhw_why}",
 )
 _ah_sched = _ah_sensor.DHWScheduleSensor.__new__(_ah_sensor.DHWScheduleSensor)
-_ah_sched.coordinator = type("C", (), {"data": {"horizon": {"dhw_power": [0.07]}}})()
+_ah_sched.coordinator = type("C", (), {"data": {"horizon": {"t": ["2026-01-10T12:00:00+00:00"], "dhw_power": [0.07], "dhw_temp": [45.0]}}})()
 R.check(
     "the DHW schedule sensor counts periods only from the plan's own slots "
     "(D8-s1-01): a raw draw of 0.07 kW does not say whether the pump runs",
@@ -64281,8 +64273,7 @@ R.check(
     _p8_unit_issues(_p8_hass) == [],
     f"got {_p8_unit_issues(_p8_hass)!r}",
 )
-
-_p8_inlet = getattr(_p8_coord, "_dhw_inlet_c", None)
+_p8_inlet = lambda hass, entity_id: _p8_coord._dhw_inlet_c(_p8_coord.entry_reader(hass, _p8_coord.EntryConfig.from_mapping({}), now=_p8_coord.dt_util.utcnow), entity_id)
 
 
 def _p8_inlet_at(value, unit):
@@ -64294,11 +64285,10 @@ def _p8_inlet_at(value, unit):
 
 R.check(
     "the DHW inlet probe is read in its unit (50 degF is 10 degC)",
-    _p8_inlet is not None
-    and _p8_math.isclose(_p8_inlet_at(50.0, "°F") or 0.0, 10.0)
+    _p8_math.isclose(_p8_inlet_at(50.0, "°F") or 0.0, 10.0)
     and _p8_inlet_at(10.0, "°C") == 10.0
     and _p8_inlet_at(10.0, None) == 10.0,
-    f"{[_p8_inlet_at(50.0, '°F'), _p8_inlet_at(10.0, '°C')] if _p8_inlet else 'missing'}",
+    f"{[_p8_inlet_at(50.0, '°F'), _p8_inlet_at(10.0, '°C')]}",
 )
 
 
@@ -64349,11 +64339,10 @@ _p8_stale = _FakeHass(
 )
 R.check(
     "and a stale, implausible or non-numeric inlet reading is refused",
-    _p8_inlet is not None
-    and _p8_inlet(_p8_stale, "sensor.inlet") is None
+    _p8_inlet(_p8_stale, "sensor.inlet") is None
     and _p8_inlet_at(40.0, "°C") is None
     and _p8_inlet_at("unknown", "°C") is None,
-    f"{[_p8_inlet(_p8_stale, 'sensor.inlet'), _p8_inlet_at(40.0, '°C')] if _p8_inlet else 'missing'}",
+    f"{[_p8_inlet(_p8_stale, 'sensor.inlet'), _p8_inlet_at(40.0, '°C')]}",
 )
 R.check(
     "an unavailable export-price entity falls back to the configured price",
@@ -69023,11 +69012,11 @@ _pa_flow_level = _pa_flow_for_level(
 )
 _pa_flow_written = round(_pa_flow_level * 2.0) / 2.0
 _pa_rheat = _PaCoord(_PA_TUYA, duties="ss")
-_pa_rheat._thermal_model = _pa_real
+_pa_rheat._thermal_model, _pa_rheat._thermal_params.max_electrical_power = _pa_real, _pa_real.params.max_electrical_power
 _pa_rheat._current_state.outdoor_temperature = 5.0
 _pa_run(_pa_rheat, 1)
 _pa_rboth = _PaCoord(_PA_TUYA, duties="bb")
-_pa_rboth._thermal_model = _pa_real
+_pa_rboth._thermal_model, _pa_rboth._thermal_params.max_electrical_power = _pa_real, _pa_real.params.max_electrical_power
 _pa_rboth._current_state.outdoor_temperature = 5.0
 _pa_run(_pa_rboth, 10)
 R.check(
@@ -69039,7 +69028,7 @@ R.check(
     f"{_pa_rboth.writes()} level {_pa_flow_level}",
 )
 _pa_rbase = _PaCoord(_PA_TUYA, duties="ss")
-_pa_rbase._thermal_model = _pa_real
+_pa_rbase._thermal_model, _pa_rbase._thermal_params.max_electrical_power = _pa_real, _pa_real.params.max_electrical_power
 _pa_rbase._current_state.outdoor_temperature = 5.0
 _pa_rbase.stale = True
 _pa_run(_pa_rbase, 1)
@@ -74963,12 +74952,12 @@ class _R9EGB9Hass(FakeHass):
     def async_create_task(self, coro, name=None, eager_start=None):
         if not self.spawn_real:
             coro.close()
-            return None
+            return EndedTask()
         try:
             loop = _r9egb9_aio.get_running_loop()
         except RuntimeError:
             coro.close()
-            return None
+            return EndedTask()
         return loop.create_task(coro)
 
 
@@ -75764,6 +75753,7 @@ def _ux4_wiring():
         def async_create_background_task(self, hass, coro, name, eager_start=True):
             self.tasks.append(name)
             coro.close()
+            return EndedTask()
 
     async def go():
         hass, coord, entry = _Ux4Hass(), _Coord(), _Entry()
@@ -80557,9 +80547,9 @@ async def _r11awg_write(c, minute):
         await c._async_drive_pumps()
 
 
-async def _r11awg_queued(tick_at, cut_at, write_at, override=False):
+async def _r11awg_queued(tick_at, cut_at, write_at, override=False, late=None):
     """Armed by a cycle at minute 1 on plan P0; a new plan P1 (displace 9 from step 1) is cut at ``cut_at``;
-    ``tick_at`` (or None) fires a tick before the cycle's write half at ``write_at``. The calls after the arming."""
+    ``tick_at`` (or None) fires a tick before the cycle's write half at ``write_at``, ``late`` one after. The calls after the arming."""
     hass, c = _r11awb_coord(True)
     await _r11awb_cycle(c, 1, _r11awb_plan())
     _r11ar_settle(hass)
@@ -80572,6 +80562,8 @@ async def _r11awg_queued(tick_at, cut_at, write_at, override=False):
         await _r11awb_tick(c, tick_at)
     mid = _r11ar_settle(hass)
     await _r11awg_write(c, write_at)
+    if late is not None:
+        await _r11awb_tick(c, late)
     after = _r11ar_settle(hass)
     final = dict(c._current_action)
     boost_mod.held_for(c).until[boost_mod.CHANNEL_SPACE] = _R11AR_T0 + timedelta(hours=2)
@@ -80600,7 +80592,8 @@ R.check(
 
 # (b) the solve cut P1 inside step 0, the clock is in step 1 when the tick and the write half run.
 _r11awg_tb = _r11ar_try(lambda: _r11ar_aio.run(_r11awg_queued(16, 14, 16)))
-_r11awg_tbn = _r11ar_try(lambda: _r11ar_aio.run(_r11awg_queued(None, 14, 16)))
+_r11awg_tbn = _r11ar_try(lambda: _r11ar_aio.run(_r11awg_queued(None, 14, 16, late=17)))
+_r11awg_tbo = _r11ar_try(lambda: _r11ar_aio.run(_r11awg_queued(None, 14, 16)))
 R.check(
     "D16-s2-01 (note 10b): across a boundary the action the cycle writes is the newer step's, cut from the new plan "
     "(displace 9, 60 Hz); a boost overlay re-laid on it changes nothing (idempotent), though a live boost does overlay",
@@ -80610,11 +80603,13 @@ R.check(
     f"{_r11awg_tb}",
 )
 R.check(
-    "D16-s2-01 (note 10b): with no tick queued the cycle's own tail cuts again and writes the newer step (displace "
-    "9), not the action cut at the solve; 10c's experiment is the null control",
+    "D16-s2-01 (note 10b): with no tick queued the cycle sends none of the action cut at the solve, and the tick after it "
+    "cuts again and writes the newer step (displace 9); 10c's experiment is the null control",
     _r11ar_ok(_r11awg_tbn, lambda r: r[2].get("displace_value") == 9.0
-              and "9" in str(_r11awb_vals(r[1])[0].get("mqtt:ecl110/displace/set"))),
-    f"{_r11awg_tbn}",
+              and "9" in str(_r11awb_vals(r[1])[0].get("mqtt:ecl110/displace/set")))
+    and _r11ar_ok(_r11awg_tbo, lambda r: r[2].get("displace_value") == 2.0
+                  and not {"mqtt:ecl110/displace/set", "number.freq"} & set(_r11awb_vals(r[1])[0])),
+    f"{_r11awg_tbn} {_r11awg_tbo}",
 )
 
 # (c) an experiment's override over the cut action: the gate refuses the re-cut, the experiment's action stays.
@@ -83836,6 +83831,7 @@ def _frs_wiring():
 
         def async_create_background_task(self, hass, coro, name, eager_start=True):
             coro.close()
+            return EndedTask()
 
     async def go():
         hass, coord, entry = FakeHass(), _C(), _E()
@@ -84253,7 +84249,7 @@ class _EcCoord(_PaCoord):
         self._optimization_result = _ec_plan(duties, planned)
         self._current_action = {"heat_pump_on": True}
         self._thermal_params = _PaNS(
-            dhw_enabled=True, dhw_store=_PaNS(store_temp_for_tap=float), dhw_min_temp=40.0, two_zone_enabled=False, dhw_setpoint=48.0, dhw_max_temp=48.0)
+            dhw_enabled=True, dhw_store=_PaNS(store_temp_for_tap=float), dhw_min_temp=40.0, two_zone_enabled=False, dhw_setpoint=48.0, dhw_max_temp=48.0, min_electrical_power=0.4, max_electrical_power=None)
         self._current_state = _PaNS(
             dhw_temperature=50.0, lower_floor_temperature=21.0, outdoor_temperature=2.0)
         self.entry = FakeEntry_ec(entry_id=f"ec{next(_PA_IDS)}")
@@ -84768,7 +84764,7 @@ R.check(
 # 275 two-zone cold lower floor: the cut is blocked when a second zone is below target.
 _ec_zone = _EcCoord()
 _ec_zone._thermal_params = _PaNS(
-    dhw_enabled=True, dhw_store=_PaNS(store_temp_for_tap=float), dhw_min_temp=40.0, two_zone_enabled=True, dhw_setpoint=48.0, dhw_max_temp=48.0)
+    dhw_enabled=True, dhw_store=_PaNS(store_temp_for_tap=float), dhw_min_temp=40.0, two_zone_enabled=True, dhw_setpoint=48.0, dhw_max_temp=48.0, min_electrical_power=0.4, max_electrical_power=None)
 _ec_zone._current_state = _PaNS(
     dhw_temperature=50.0, lower_floor_temperature=18.0, outdoor_temperature=2.0)
 _ec_zone.arm()
@@ -84782,7 +84778,7 @@ R.check(
 # 275 CMP_BOUND: _second_zone_cold at the exact lower == limit - MARGIN_K boundary.
 _ec_sz = _EcCoord()
 _ec_sz._thermal_params = _PaNS(
-    dhw_enabled=True, dhw_store=_PaNS(store_temp_for_tap=float), dhw_min_temp=40.0, two_zone_enabled=True, dhw_setpoint=48.0, dhw_max_temp=48.0)
+    dhw_enabled=True, dhw_store=_PaNS(store_temp_for_tap=float), dhw_min_temp=40.0, two_zone_enabled=True, dhw_setpoint=48.0, dhw_max_temp=48.0, min_electrical_power=0.4, max_electrical_power=None)
 _ec_sz._current_state = _PaNS(
     dhw_temperature=50.0, lower_floor_temperature=21.0, outdoor_temperature=2.0)
 R.check(
@@ -85055,7 +85051,7 @@ def _df_dhw_command(entity, state, instance, setpoint_c):
         hass=hass, config=EntryConfig.from_mapping({"dhw_setpoint_entity": entity}),
         mode="auto", plan=None, plan_stale=False, entry_released=False,
         state=_DfNS(outdoor_temperature=2.0), thermal=None,
-        params=_DfNS(dhw_setpoint=setpoint_c, dhw_max_temp=setpoint_c), action={}, measured_power_kw=None,
+        params=_DfNS(dhw_setpoint=setpoint_c, dhw_max_temp=setpoint_c, min_electrical_power=None, max_electrical_power=None), action={}, measured_power_kw=None,
         disinfecting=False,
     )
     return _df_pa.desired(None, inp, "dhw", _DF_T0).dhw_setpoint
@@ -86882,7 +86878,7 @@ class _LsRestoreHass(_LsHass):
     def async_create_task(self, coro, name=None, eager_start=None):
         if getattr(coro, "__name__", "") != "restore_session":
             coro.close()
-            return None
+            return EndedTask()
         task = _ls_aio.get_running_loop().create_task(coro)
         self.restores.append(task)
         return task
@@ -91687,7 +91683,7 @@ def _fz_cut(fault_since, frost=False):
                            "optimization_interval": 30, "heat_pump_fault_entity": _FZ_FAULT},
         mode=_PA_AUTO, plan=plan, plan_stale=False, entry_released=False,
         state=SimpleNamespace(dhw_temperature=50.0, lower_floor_temperature=21.0),
-        thermal=None, params=SimpleNamespace(dhw_enabled=False, two_zone_enabled=False),
+        thermal=None, params=SimpleNamespace(dhw_enabled=False, two_zone_enabled=False, min_electrical_power=None, max_electrical_power=None),
         action={"heat_pump_on": True}, measured_power_kw=None, disinfecting=False, entry=entry,
         opt_config=SimpleNamespace(get_comfort_temp=lambda hour, when=None: 21.0))
     _sa_dt.freeze(_PA_T0)
@@ -94775,6 +94771,7 @@ class _ApHass(_FakeHass):
     def async_create_task(self, coro):
         self.asked = getattr(self, "asked", []) + [coro.cr_code.co_name]
         coro.close()
+        return EndedTask()
 
 
 def _ap_coord(entity, slot="away_presence_entity"):
@@ -94954,7 +94951,7 @@ _rp2_plan = _PaNS(
     optimal_setpoints=[21.0],
 )
 _rp2_inp = _PaNS(mode=_PA_AUTO, disinfecting=False, plan=_rp2_plan, config=_ML_OFF, hass=FakeHass({}),
-                 params=_PaNS(dhw_enabled=False))  # as ArbiterInputs carries them: _share reads the duty role (#3529)
+                 params=_PaNS(dhw_enabled=False, min_electrical_power=None, max_electrical_power=None))  # as ArbiterInputs carries them: _share reads the duty role (#3529)
 
 
 def _rp2_share(minutes_in):
@@ -97868,7 +97865,7 @@ def _dsp_served(space, dhw, minute, floor):
     )
     now = _DSP_T0 + timedelta(minutes=minute)
     inp = _DspNS(mode=_DSP_AUTO, disinfecting=False, plan=plan, config=_ML_OFF, hass=FakeHass({}),
-                 params=_DspNS(dhw_enabled=False))  # as ArbiterInputs carries them (#3529)
+                 params=_DspNS(dhw_enabled=False, min_electrical_power=None, max_electrical_power=None))  # as ArbiterInputs carries them (#3529)
     return _dsp_pa._share(_dsp_coord, inp, _dsp_pa.step_duty(plan, now), now)
 
 
@@ -102656,7 +102653,7 @@ def _rl_whatif(c, overrides, field="min_temp_margins"):
     try:
         horizon = c._forecast_arrays(_T5_NOW)
         config, params, state = c._solve_hubs(len(horizon.prices), banded=False)
-        return getattr(c._whatif_solve(overrides, config, params, state, horizon, _T5_NOW, False)[1].limits, field)
+        return getattr(c._whatif_solve(overrides, config, params, state, horizon, _T5_NOW, False, _p8_coord._capture_whatif(c, horizon))[1].limits, field)
     finally:
         dt_util.freeze(None)
 
@@ -103011,6 +103008,7 @@ def _sg_press(cls):
         def async_create_background_task(self, _hass, coro, name=None):
             handed.append(coro.cr_code.co_name)
             coro.close()
+            return EndedTask()
 
     ent = cls(coord, _Entry())
     ent.async_write_ha_state = lambda: handed.append("published")

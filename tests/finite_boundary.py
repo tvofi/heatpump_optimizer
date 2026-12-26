@@ -3094,6 +3094,7 @@ def _finite_float_census() -> None:
 
 def _i1_pins_arm() -> None:
     from heatpump_optimizer.coordinator import _dhw_inlet_c
+    from heatpump_optimizer.inputs import InputReader
     from heatpump_optimizer.flow_lift import FlowCurveBias
     from heatpump_optimizer.price_model import PriceShapeModel, HOURS_PER_DAY
     from heatpump_optimizer.dhw_draws import DrawStats
@@ -3104,10 +3105,11 @@ def _i1_pins_arm() -> None:
     # into `-5.0 < value`, which no closure script notices.
     now = _dt_util.utcnow()
     hass = FakeHass({"sensor.inlet": FakeState("-5.0", last_updated=now, unit=None)})
+    inlet = _dhw_inlet_c(InputReader(hass, {}), "sensor.inlet")
     R.check(
         "_dhw_inlet_c keeps the inclusive lower plausibility bound (-5.0 is valid)",
-        _dhw_inlet_c(hass, "sensor.inlet") == -5.0,
-        f"got {_dhw_inlet_c(hass, 'sensor.inlet')!r}",
+        inlet == -5.0,
+        f"got {inlet!r}",
     )
 
     # D3-s2-01 (weakened(low)): FlowCurveBias.from_dict's isfinite guard is

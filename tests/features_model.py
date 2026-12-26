@@ -5101,11 +5101,11 @@ _p3c_hz = _hy_cm.ForecastArrays(np.ones(8), _p3c_z, _p3c_z, _p3c_z, _p3c_z, np.o
 _p3c_live_fc = _p3c_c_on._solve_record(_p3c_now, _p3c_hz).inputs.forecast
 _p3c_ctx_on = _p3c_ctx(_p3c_c_on)
 _p3c_wi_fc = _p3c_c_on._whatif_solve(
-    {}, _p3c_ctx_on._opt_config, _p3c_ctx_on._thermal_params, _p3c_ctx_on._current_state, _p3c_hz, _p3c_now, False,
+    {}, _p3c_ctx_on._opt_config, _p3c_ctx_on._thermal_params, _p3c_ctx_on._current_state, _p3c_hz, _p3c_now, False, _hy_cm._capture_whatif(_p3c_c_on, _p3c_hz),
 )[1].forecast
 _p3c_ctx_off = _p3c_ctx(_p3c_c_off)
 _p3c_wi_null = _p3c_c_off._whatif_solve(
-    {}, _p3c_ctx_off._opt_config, _p3c_ctx_off._thermal_params, _p3c_ctx_off._current_state, _p3c_hz, _p3c_now, False,
+    {}, _p3c_ctx_off._opt_config, _p3c_ctx_off._thermal_params, _p3c_ctx_off._current_state, _p3c_hz, _p3c_now, False, _hy_cm._capture_whatif(_p3c_c_off, _p3c_hz),
 )[1].forecast
 R.check(
     "528634e4: _whatif_solve forwards hybrid second_source and source_cost matching _solve_record; "

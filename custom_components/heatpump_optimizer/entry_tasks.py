@@ -51,8 +51,6 @@ class EntryTasks:
             task = self._entry.async_create_background_task(self._hass, coro, background)
         else:
             task = self._hass.async_create_task(coro)
-        if task is None:  # the bare test stub closes the coroutine
-            return None
         self._kept.add(task)
         task.add_done_callback(self._kept.discard)
         if stop:
@@ -108,9 +106,9 @@ class EntryTasks:
             landed.close()
             return
         self.refused = True
-        task = self._hass.async_create_task(self.end(landed, refresh))
-        if task is not None:  # with the work it waits for: a setup that gives up on it gives up on both
-            _LEFT.setdefault(self._entry, set()).update({task, *self._stop, *([refresh] if refresh else ())})
+        ending = self._hass.async_create_task(self.end(landed, refresh))
+        # With the work it waits for: a setup that gives up on it gives up on both.
+        _LEFT.setdefault(self._entry, set()).update({ending, *self._stop, *([refresh] if refresh else ())})
 
 
 def _names(tasks: set[Any]) -> str:

@@ -1816,8 +1816,8 @@ def _bl_reads(sensor, data):
 
 _br_table("the schedule sensor counts the plan's steps, the hot-water one its periods where it draws at all, and tells none where none are published", _bl_reads,
           ((_bl_se.ScheduleSensor, {"horizon": {"schedule_steps": 4}}), "4 steps"), ((_bl_se.ScheduleSensor, {"horizon": {}}), "no schedule"), ((_bl_se.ScheduleSensor, None), "no schedule"),
-          ((_bl_se.DHWScheduleSensor, {"horizon": {"dhw_power": [None]}}), "no schedule"), ((_bl_se.DHWScheduleSensor, {"horizon": {"dhw_power": [1.0]}}), None),
-          ((_bl_se.DHWScheduleSensor, {"horizon": {"dhw_power": [1.0]}, "dhw_plan": {"slots": [1, 2]}}), "2 heating periods"))
+          ((_bl_se.DHWScheduleSensor, {"horizon": {"t": ["2026-01-10T12:00:00+00:00"], "dhw_power": [None], "dhw_temp": [45.0]}}), "no schedule"), ((_bl_se.DHWScheduleSensor, {"horizon": {"t": ["2026-01-10T12:00:00+00:00"], "dhw_power": [1.0], "dhw_temp": [45.0]}}), None),
+          ((_bl_se.DHWScheduleSensor, {"horizon": {"t": ["2026-01-10T12:00:00+00:00"], "dhw_power": [1.0], "dhw_temp": [45.0]}, "dhw_plan": {"slots": [1, 2]}}), "2 heating periods"))
 
 
 def _bl_landed(kept):
@@ -12341,12 +12341,12 @@ R.check(
 
 
 # -- D6-s11-09 and D6-s8-01/auth-as-solve-failure: a refusal names its own cause --
-def _sf_optimize(key, solve=None):
+def _sf_optimize(landed, named=None):
+    """Optimize now's answer where the refresh ``landed`` or raised, its cycle having ``named`` a reason on the gate."""
     async def refresh():
-        gate.reason = solve
-    gate = _SfNS(reason=None)
-    coord = _SfNS(mode=_sf_gate.MODE_AUTO, async_refresh=refresh, last_update_success=key is None,
-                  last_exception=_SfNS(translation_key=key))
+        gate.reason = named
+    gate = _SfNS(reason="an earlier refresh's")
+    coord = _SfNS(mode="auto", async_refresh=refresh, last_update_success=landed)
     held = _sf_gate.gate_for
     _sf_gate.gate_for = lambda c: gate
     try:
@@ -12355,19 +12355,12 @@ def _sf_optimize(key, solve=None):
         _sf_gate.gate_for = held
 
 
-_sf_reasons = {k: _sf_optimize(k) for k in (
-    None, "tibber_auth_failed", "tibber_fetch_failed", "tibber_fetch_failed_no_prices", "update_failed")}
+_sf_reasons = [_sf_optimize(landed, named) for landed, named in (
+    (True, None), (True, "solve_failed"), (False, "solve_failed"), (False, "sign_in_refused"), (False, None))]
 R.check(
-    "D6-s8-01: a refused sign-in is not a solve failure, nor is any refresh that failed before a solve",
-    _sf_reasons == {None: None, "tibber_auth_failed": "sign_in_refused", "tibber_fetch_failed": "no_prices",
-                    "tibber_fetch_failed_no_prices": "no_prices", "update_failed": "refresh_failed"},
-    f"{_sf_reasons}",
-)
-_sf_both = [_sf_optimize("update_failed", "solve_failed"), _sf_optimize("tibber_auth_failed", "solve_failed"),
-            _sf_optimize(None, "solve_failed")]
-R.check(
-    "D6-s8-01: a solve that failed inside a refresh that also failed is still the solve's failure",
-    _sf_both == ["solve_failed", "sign_in_refused", "solve_failed"], f"{_sf_both}",
+    "D6-s8-01: Optimize now answers what its own refresh named, a price failure's cause or its solve's, and a refresh "
+    "that failed naming none is that; null: a refresh that solved answers nothing",
+    _sf_reasons == [None, "solve_failed", "solve_failed", "sign_in_refused", "refresh_failed"], f"{_sf_reasons}",
 )
 _sf_said = {tuple(r): _sf_svc.not_run_error({f"e{n}": x for n, x in enumerate(r)}) for r in (
     ["no_prices"], ["sign_in_refused"], ["solve_failed"], ["refresh_failed"], ["solve_failed", "solve_failed"],

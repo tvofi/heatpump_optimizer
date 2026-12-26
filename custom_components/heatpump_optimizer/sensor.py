@@ -1286,7 +1286,7 @@ class DHWScheduleSensor(_DHWEntityMixin, HeatPumpOptimizerSensorBase):
     @property
     def native_value(self) -> str | None:
         if self.coordinator.data:
-            if any(p is not None for p in plan_rows.horizon_of(self.coordinator.data).get("dhw_power", ())):
+            if plan_rows.dhw_schedule_rows(plan_rows.horizon_of(self.coordinator.data)):
                 # #1644 (D8-s1-02): a period is one of the plan's own slots
                 # (plan_slots.plan_slots, merged on channel_heating_steps),
                 # so this count is DHW Heating Plan's slot count. The

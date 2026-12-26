@@ -448,7 +448,7 @@ def _gchv_night_mode_pins() -> dict[str, bool]:
                 params=NS(min_electrical_power=0.4),
                 curve_flow_temp=lambda _o: 34.2,
             )
-            self._thermal_params = NS(dhw_setpoint=48.0, dhw_max_temp=48.0)
+            self._thermal_params = NS(dhw_setpoint=48.0, dhw_max_temp=48.0, min_electrical_power=0.4, max_electrical_power=None)
             self._current_state = NS(outdoor_temperature=2.0)
             self.entry = FakeEntry(entry_id=f"gp{next(ids)}")
             self.hass.states.set(flag, FakeState("off"))
@@ -3893,7 +3893,7 @@ def _lrn_pin_f2a191b4():
             return SimpleNamespace(active=active, source="wood", evidence=["wood top rising 3.0 C/h"])
 
         with mock.patch.object(c._external_heat, "update", update):
-            return _lrn_logged("External heat source active", c._update_external_heat_detection)
+            return _lrn_logged("External heat source active", lambda: c._update_external_heat_detection(coordinator_mod._live_reader(c)))
     return debugs(True) == ["DEBUG"] and debugs(False) == []
 
 
@@ -6020,7 +6020,7 @@ def _srr_coord(setback, *, two_zone, mold, outdoor=5.0, room=18.0):
     if setback == "away":
         coord._away_state = replace(coord._away_state, active=True, target_temperature=15.0)
     holidays = frozenset({_ACT_T0.date()}) if setback == "holiday" else frozenset()
-    coord._mold_floor_series = lambda outdoor_c, target_cap=None: None if mold is None else np.array([mold])
+    coord._mold_floor_series = lambda outdoor_c: None if mold is None else np.array([mold])
     coord._current_state = replace(
         coord._current_state, room_temperature=room, outdoor_temperature=outdoor,
         upper_floor_temperature=zone, lower_floor_temperature=21.0)
@@ -6360,7 +6360,7 @@ def _inp_inlet(value, age, *, polled=False):
         kw["last_reported"] = _LRN_T0 - age
     hass = FakeHass({"sensor.inlet": FakeState(str(value), **kw)})
     with mock.patch.object(coordinator_mod.dt_util, "utcnow", lambda: _LRN_T0):
-        return coordinator_mod._dhw_inlet_c(hass, "sensor.inlet")
+        return coordinator_mod._dhw_inlet_c(coordinator_mod.entry_reader(hass, coordinator_mod.EntryConfig.from_mapping({}), now=coordinator_mod.dt_util.utcnow), "sensor.inlet")
 
 
 def _inp_pin_4fd094e9():
@@ -6968,7 +6968,7 @@ def _pin_mpc_16fff8db_lower():
 def _mpc_forecast_humidity(rh):
     """_forecast_arrays' humidity with Open-Meteo reporting ``rh`` % for every step."""
     c = _mpc_coord()
-    c._price_series = lambda n, midnight, offset: (np.full(n, 1.0), np.ones(n, dtype=bool), np.zeros(n))
+    c._price_series = lambda n, midnight, offset: (np.full(n, 1.0), np.ones(n, dtype=bool), np.zeros(n), np.array([]))
     c._weather_series = lambda n, midnight, offset: ([0.0] * n, [0.0] * n, [0.0] * n, [0.0] * n, [80.0] * n)
     c._apply_open_meteo = lambda solar, n, midnight, offset: solar
     c._open_meteo = SimpleNamespace(available=True, humidity_for=lambda start, step: rh,

@@ -263,6 +263,11 @@ async def steady_pair(
     return live, sim
 
 
+def capped_floors(floors: np.ndarray | None, cap_c: float) -> np.ndarray | None:
+    """The mold floor held at the comfort target ``cap_c``, in the live plan and a what-if alike; no floor stays none."""
+    return None if floors is None else np.asarray(np.minimum(floors, cap_c))
+
+
 def mold_floors_for(outdoor: np.ndarray, rh: float | None, room: float | None, frsi: float) -> np.ndarray | None:
     """Uncapped per-step room floor keeping every surface under mold RH (#54, #4479)."""
     if rh is None or room is None or not np.isfinite(room):
@@ -293,24 +298,20 @@ class WhatIfSnapshot:
     dhw_blocked: bool
     #: The configured comfort target, which no away setback lowers, °C.
     configured_c: float
-    #: The target of the solve a background ask moves its own from; None for the card, whose ask is the target itself.
-    moved_from_c: float | None
-
-    def capped_mold_floors(self, target_cap: float) -> np.ndarray | None:
-        return None if self.mold_floors is None else np.asarray(np.minimum(self.mold_floors, float(target_cap)))
+    #: The target an ask moves from, °C: its solve's for a background ask, the configured one for the card.
+    moved_from_c: float
 
     def mold_cap_c(self, overrides: Mapping[str, Any]) -> float:
-        """Where the ask caps its mold floor, °C: at the configured target like the live plan, at the
-        target it asks for, or as far from the configured one as a degree tile moved its solve's."""
-        if (asked := overrides.get("target_temp")) is None:
-            return self.configured_c
-        return float(asked) if self.moved_from_c is None else self.configured_c + float(asked) - self.moved_from_c
+        """Where the ask caps its mold floor, °C: at the configured target like the live plan, moved
+        as far as the ask moves its target."""
+        asked = overrides.get("target_temp")
+        return self.configured_c if asked is None else float(asked) + (self.configured_c - self.moved_from_c)
 
 
 def build_snapshot(
     config: Any, opt_config: Any, outdoor: np.ndarray, get_state: Callable[[str], Any],
     source: dict[str, Any] | None, draw: Any, lift: Any, margins: Any,
-    mold: tuple[float | None, float | None, float | None],
+    mold: tuple[float | None, float | None, float],
     flags: tuple[bool, bool, bool, bool, bool],
 ) -> WhatIfSnapshot:
     """Assemble one call's ``WhatIfSnapshot`` from values read on the loop (#4479); ``mold``: humidity, room, ``moved_from_c``."""
