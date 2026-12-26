@@ -4,11 +4,12 @@ head=e27af03c614afeafd98aec02fe38c9a745801e41
 main=659aa761a9d82437857193287e2270798c9fe431
 shard=1/1
 state=partial
-written=6
+written=7
 survivors=0
 
-12 site(s): 6 killed, 6 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 9 min on 4 workers.
+12 site(s): 7 killed, 5 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 10 min on 4 workers.
 
+pinned   custom_components/heatpump_optimizer/drift.py:109 RETURN_DEL -- killed by tests/features_model.py: tank sensor unreadable for one cycle, a write held in the first interval: 0 folded
 pinned   custom_components/heatpump_optimizer/early_cutoff.py:210 CMP_BOUND -- killed by tests/features_actuation.py: a clock set back 60 minutes after a cut keeps the pump off for MIN_OFF from then, not for 70 minutes (D1-s2-10's sibling); null: on a steady
 pinned   custom_components/heatpump_optimizer/early_cutoff.py:210 GUARD_OFF -- killed by tests/features_actuation.py: a clock set back 60 minutes after a cut keeps the pump off for MIN_OFF from then, not for 70 minutes (D1-s2-10's sibling); null: on a steady
 pinned   custom_components/heatpump_optimizer/early_cutoff.py:213 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
@@ -16,11 +17,10 @@ pinned   custom_components/heatpump_optimizer/frost_hold.py:173 GUARD_OFF -- kil
 pinned   custom_components/heatpump_optimizer/frost_hold.py:175 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/setpoint_check.py:133 CMP_BOUND -- killed by tests/features_inputs.py: shared return sensor: a buffer store of exactly the smallest volume that counts -> warned
 OPEN custom_components/heatpump_optimizer/drift.py:109 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 35 
-OPEN custom_components/heatpump_optimizer/drift.py:109 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 31 
 OPEN custom_components/heatpump_optimizer/early_cutoff.py:123 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 20 
 OPEN custom_components/heatpump_optimizer/early_cutoff.py:179 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
 OPEN custom_components/heatpump_optimizer/pump_arbiter.py:2368 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
 OPEN custom_components/heatpump_optimizer/pump_arbiter.py:2368 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
 
-still running: null tests/features_model.py for 1 min; custom_components/heatpump_optimizer/early_cutoff.py:123 RETURN_DEL tests/features_model.py for 1 min; custom_components/heatpump_optimizer/drift.py:109 CMP_BOUND tests/features.py for 0 min; base tests/features.py for 0 min
+still running: custom_components/heatpump_optimizer/early_cutoff.py:123 RETURN_DEL tests/features_model.py for 2 min; custom_components/heatpump_optimizer/drift.py:109 CMP_BOUND tests/features.py for 1 min; base tests/features.py for 1 min; null tests/features.py for 0 min
 VERDICT: INCOMPLETE

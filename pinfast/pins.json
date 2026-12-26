@@ -1,4 +1,9 @@
 {
+  "custom_components/heatpump_optimizer/drift.py:departed RETURN_DEL ab2df1c6": {
+    "killed_by": "tests/features_model.py",
+    "old": "    return next((why for why, at in marks if at is not None and (since is None or utc_elapsed_seconds(at, since) >= 0.0)), None)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
   "custom_components/heatpump_optimizer/early_cutoff.py:allow_on CMP_BOUND 75de5841": {
     "killed_by": "tests/features_actuation.py",
     "old": "    if now - held.cut_at >= MIN_OFF or _exempt(held.wiring.inputs(), held.wiring.boosts, now) is not None:",

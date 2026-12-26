@@ -64,3 +64,5 @@
 02:39:30 unchanged tests/features_surface.py: rc=0 failed=0 96s
 02:39:46 harmless comment under tests/features_surface.py: LIVES 93s
 02:39:46 KILLED custom_components/heatpump_optimizer/frost_hold.py:173 GUARD_OFF by tests/features_surface.py (3s): frost hold: a hold still running keeps a later sample frozen
+02:40:47 harmless comment under tests/features_model.py: LIVES 132s
+02:40:47 KILLED custom_components/heatpump_optimizer/drift.py:109 RETURN_DEL by tests/features_model.py (135s): tank sensor unreadable for one cycle, a write held in the first interval: 0 folded
