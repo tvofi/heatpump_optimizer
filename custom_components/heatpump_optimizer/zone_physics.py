@@ -28,7 +28,7 @@ import numpy as np
 from . import mixing_valve
 from .const import WOOD_TANK_MAX_TEMP
 from .valve_store import (
-    SourceStep, buffer_capacity, buffer_loss_kw, coupling_phi, coupling_spread_k,
+    SourceStep, buffer_capacity, buffer_charged, buffer_loss_kw, coupling_phi, coupling_spread_k,
     direct_excess_kw, floor_weighted_room, lift_delivery, nzone_flow_set, nzone_valve_delivery, source_lifts,
     step_two_zone_excess, tank_charge_rate, tanks_coupled, two_tank_active, two_tank_coupling_kw, two_tank_rates, two_zone_flow_set,
     valve_two_zone_delivery, valve_ua,
@@ -317,6 +317,9 @@ def simulate_nzone(
             buffer, wood = flows.buffer, flows.wood
             for row, kw in enumerate(flows[3:]):
                 booked[row, :, i] += kw
+        if weather.store_below_kw is not None:
+            buffer, over = buffer_charged(p, buffer, float(weather.store_below_kw[i]), dt_hours)
+            booked[0, :, i] += over * n_sub
         airs.append(air)
         slabs.append(slab)
         buffers.append(buffer)

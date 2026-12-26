@@ -891,7 +891,7 @@ class DhwPlanner:
         store = params.dhw_store
         c_dhw = store.capacity_kwh_per_c
         dhw_min_temp = store.store_temp_for_tap(params.dhw_min_temp)
-        dhw_setpoint = params.dhw_setpoint
+        dhw_setpoint = params.dhw_tank_setpoint
         idle_min_temp = min(store.store_temp_for_tap(params.dhw_idle_min_temp), dhw_min_temp)
 
         hours_mod = np.asarray(step_hours, dtype=float) % 24.0

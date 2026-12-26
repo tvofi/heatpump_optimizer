@@ -45,7 +45,7 @@ from . import const
 from . import cop_law
 from . import mixing_valve
 from .valve_store import (
-    MeteredStep, SecondSource, SourceStep, buffer_capacity, buffer_loss_kw, dhw_coil_debit,
+    MeteredStep, SecondSource, SourceStep, buffer_capacity, buffer_charged, buffer_loss_kw, dhw_coil_debit,
     direct_excess_kw, direct_limits, floor_weighted_room, metered_step, single_valve_rates,
     source_lifts, source_steps, source_track, tank_charge_rate, two_tank_active, two_zone_lift, two_zone_uas, valve_flow_set,
     valve_ua, charging_outlet_c, dhw_heat_cap_kw, tanks_coupled, two_tank_coupling_kw, PLUMBING_ANSWERS,
@@ -922,7 +922,7 @@ class ThermalParameters:
     @property
     def dhw_tank_setpoint(self) -> float:
         """The set-point as the tank's own: raised where the tap minimum needs it, within the store's and the pump's limits."""
-        if self.dhw_effectiveness == 1.0:
+        if not self.one_store:
             return self.dhw_setpoint
         inlet = self.dhw_inlet_reference
         want = max(self.dhw_setpoint, inlet + (self.dhw_min_temp + const.COMBI_TAP_MARGIN_K - inlet) / self.dhw_effectiveness)
@@ -948,7 +948,7 @@ class ThermalParameters:
         """°C held through a cycle: the higher of the everyday set-point and the
         disinfection temperature, as a cycle never lowers the tank; else ``None``."""
         target = self.dhw_disinfection_temp
-        return None if target is None else max(self.dhw_setpoint, target)
+        return None if target is None else max(self.dhw_tank_setpoint, target)
 
     def effective_dhw_draw_pattern(self) -> list[float]:
         """Hourly draw multipliers restricted to the configured demand windows.
@@ -2737,6 +2737,8 @@ class WeatherSeries:
     dhw_power_kw: np.ndarray | None = None
     #: The joint walk derates its hot-water leg at that leg's own draw, as it was planned.
     dhw_alone: bool = False
+    #: The heat the hot-water plan's charges leave in the buffer tank, kW (:func:`charge_below_kw`); ``None`` off.
+    store_below_kw: np.ndarray | None = None
 
     @classmethod
     def from_horizon(cls, h: Any) -> "WeatherSeries":
@@ -2962,7 +2964,7 @@ class ThermalModel:
         """
         p = self.params
         if store == "dhw":
-            tank = store_temp if store_temp is not None else p.dhw_setpoint
+            tank = store_temp if store_temp is not None else p.dhw_tank_setpoint
             return self.compute_cop_dhw(
                 outdoor_temp, charging_outlet_c(tank, p.charge_offset_dhw_k, p.pump_max_outlet_c),
                 humidity=humidity,
@@ -3758,6 +3760,7 @@ class ThermalModel:
         # this loop runs thousands of times per solve, so the per-step
         # modulo is not paid on the default path.
         gains_clock = step_hours if self.params.internal_gains_profile is not None else None
+        below = None if weather.store_below_kw is None else weather.store_below_kw.tolist()
 
         state, limits = initial_state, direct_limits(self.params, dt_hours)
         for i in range(n_steps):
@@ -3771,6 +3774,9 @@ class ThermalModel:
                 hour_of_day=float(gains_clock[i]) % 24.0 if gains_clock is not None else None,
                 source=lift[i], room_heat_kw=None if room_kw is None else (float(room_kw[i, 0]), float(room_kw[i, 1])), level_kw=level[i], limits=limits,
             )
+            if below is not None:
+                state.buffer_tank_temperature, over = map(float, buffer_charged(self.params, state.buffer_tank_temperature, below[i], dt_hours))
+                self._step_buffer_refused += over
             room_temps[i + 1], slab_temps[i + 1] = state.room_temperature, state.slab_temperature
             upper_temps[i + 1], lower_temps[i + 1] = state.upper_floor_temperature, state.lower_floor_temperature
             buffer_temps[i + 1], buffer_refused[i] = state.buffer_tank_temperature, self._step_buffer_refused
@@ -4062,6 +4068,9 @@ class ThermalModel:
                 buf[:, i + 1], refused[:, i] = T_buf, refused_acc / n_sub
                 if wood is not None:
                     wood[:, i + 1] = T_wood
+            if weather.store_below_kw is not None:
+                T_buf, over = buffer_charged(p, T_buf, float(weather.store_below_kw[i]), dt_hours)
+                buf[:, i + 1], refused[:, i] = T_buf, refused[:, i] + over
             if source is not None:
                 source[:, i] = source_acc / n_sub
         room[:, 1:] = floor_weighted_room(upper, lower, area_ratio)[:, 1:] if p.two_zone_enabled else upper[:, 1:]
@@ -4104,7 +4113,7 @@ class ThermalModel:
         """
         # astuple: the arrays by reference, in the record's field order.
         (outdoor_temps, wind_speeds, precipitation, solar_radiation,
-         humidity, external_heat_kw, _, room_kw, _, dhw_alone) = astuple(weather)
+         humidity, external_heat_kw, _, room_kw, _, dhw_alone, _) = astuple(weather)
         n_steps = len(space_power_schedule)
 
         wind_speeds, precipitation, solar_radiation = weather_or_calm(n_steps, wind_speeds, precipitation, solar_radiation)
@@ -4140,11 +4149,14 @@ class ThermalModel:
             charge = dhw_charge_kw(self, state.dhw_temperature, dw_i, outdoor_temps[i], hum_i, dhw_level)
             state = self.simulate_step(
                 state, sp_i, outdoor_temps[i], wind_speeds[i], precipitation[i], solar_radiation[i], dt_hours,
-                ext_kw[i] + charge_below_kw(self.params, charge), targets[i],
+                ext_kw[i], targets[i],
                 hum_i, float(hours[i]) if gains_hours_matter else None, source=lift[i],
                 room_heat_kw=None if room_kw is None else (float(room_kw[i, 0]), float(room_kw[i, 1])),
                 level_kw=level, limits=limits)
             source_kw[i] = self._step_source_kw
+            if self.params.dhw_charge_below:
+                state.buffer_tank_temperature = float(buffer_charged(
+                    self.params, state.buffer_tank_temperature, charge_below_kw(self.params, charge), dt_hours)[0])
 
             if coil and state.wood_tank_temperature is not None:
                 # Refill water arrives preheated by the wood tank, debited

@@ -1923,11 +1923,10 @@ def _with_dhw_power(weather: WeatherSeries, dhw_power_kw: np.ndarray | None, mod
     p, below = model.params, None
     if p.dhw_charge_below:
         hum = weather.humidity if weather.humidity is not None else [None] * len(dhw_power_kw)
-        below = np.array([charge_below_kw(p, dhw_charge_kw(model, p.dhw_max_temp, float(kw), float(out), h)) if kw > 0 else 0.0
+        tank_c = 0.5 * (p.dhw_min_temp + p.dhw_max_temp)  # a charge's mean, as the planner's standing loss takes it: at the ceiling a limited pump gives none
+        below = np.array([charge_below_kw(p, dhw_charge_kw(model, tank_c, float(kw), float(out), h)) if kw > 0 else 0.0
                           for kw, out, h in zip(dhw_power_kw, weather.outdoor_temps, hum)])
-        if weather.external_heat_kw is not None:
-            below = below + weather.external_heat_kw
-    return replace(weather, dhw_power_kw=dhw_power_kw, external_heat_kw=weather.external_heat_kw if below is None else below)
+    return replace(weather, dhw_power_kw=dhw_power_kw, store_below_kw=below)
 
 
 def _price_guess_weights(prices: np.ndarray) -> np.ndarray:
@@ -5808,7 +5807,7 @@ class HeatPumpOptimizer:
         p_min = self.model.params.min_electrical_power
         p_max = self.model.params.max_electrical_power
         dhw_min_temp = self.model.params.dhw_min_temp
-        dhw_setpoint = self.model.params.dhw_setpoint
+        dhw_setpoint = self.model.params.dhw_tank_setpoint
 
         anticipatory_weights = self._anticipatory_weights(
             n_steps, dt, solar_gains_per_step, forecast_heat_loss_factors
@@ -6221,7 +6220,7 @@ class HeatPumpOptimizer:
         if include_dhw:
             dhw_cap = caps.get("dhw")
             tanks.append(("dhw", p.dhw_store.capacity_kwh_per_c,
-                          dhw_cap if dhw_cap is not None else p.dhw_setpoint,
+                          dhw_cap if dhw_cap is not None else p.dhw_tank_setpoint,
                           baseline_end.dhw_temperature, optimized_end.dhw_temperature))
         for store, mass, cop_temp, ref_end, plan_end in tanks:
             cop_store = max(self.model.marginal_cop(
