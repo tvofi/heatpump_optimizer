@@ -21,6 +21,7 @@ os.chdir(tree)
 sys.path[:0] = [HERE, "tests", "tests/hastub", "custom_components"]
 import numpy as np  # noqa: E402
 from plant import KWH_PER_L_K, Store  # noqa: E402
+import settings  # noqa: E402
 from profiles import prices as price_day, solve_inputs, weather  # noqa: E402
 from heatpump_optimizer import optimizer as O, thermal_model as TM  # noqa: E402
 
@@ -57,17 +58,26 @@ more, read = ARMS[arm]
 config = {**C, **more}
 if arm in ("preheat", "none"):  # as the design's migration stores the two tanks
     config = TM.store_as_two_tanks(config)
-params = TM.ThermalParameters.from_config(config)
+given, params = settings.received(config, T0)
 ZONES = arm in ("preheat", "none")
 if params.dhw_effectiveness == 1.0 if ZONES else (arm != "split") != bool(params.combi_tank_active):
     raise SystemExit("the arm is not the store it says")
 if arm == "none":
     params = dataclasses.replace(params, dhw_effectiveness=C["combi_dhw_effectiveness"], dhw_preheat_effectiveness=0.0)
 carried = None
-cfg = dataclasses.replace(O.OptimizationConfig.from_mapping(config), horizon_hours=24, time_step_minutes=15)
+cfg = dataclasses.replace(given, horizon_hours=24, time_step_minutes=15)
+settings.refuse_other(config, cfg, params, T0, named=("horizon_hours", "time_step_minutes", "dhw_effectiveness", "dhw_preheat_effectiveness") if arm == "none" else ("horizon_hours", "time_step_minutes"))
 
 store = Store(**{k: P[k] for k in ("litres", "height", "hot_return", "loss_w_k", "mix_w_k", "coil_kw_k", "probe", "kind", "stir", "coil_eps", "coil_low") if k in P})
 store.t = np.where(store.z < P["hot_return"], P["low0"], P["top0"]).astype(float)
+for _ in range(60):  # an hour untouched: a mixed store has one temperature before the first plan reads its probes
+    store.step(0.0, 0.0, 0.0)
+was, showed = np.array(store.t), read(store)[0]
+store.step(0.0, 0.0, 0.0)
+STILL = float(np.max(np.abs(store.t - was)))  # K a node moves in one more untouched minute
+if STILL > 0.2 or abs(read(store)[0] - showed) > 0.05:  # a layered tank's boundary evens out slowly for hours; its sensor stands still
+    sys.exit(f"REFUSED, the tank is not settled: a node still moves {STILL:.2f} K a minute, the sensor {abs(read(store)[0] - showed):.2f} K")
+START = float(store.t[0]), float(store.t[-1]), float(read(store)[0])  # the lowest node, the highest, the sensor
 slab, room = P["low0"] - 1.0, TARGET
 
 
@@ -106,6 +116,11 @@ for m in range(HOURS * 60):
         carried = float(plan.buffer_temp_trajectory[4]) if len(plan.buffer_temp_trajectory or ()) else None
         if not m % 360:
             trace.append([m // 60, round(float(water.sum() / 4), 1), round(float(space.sum() / 4), 1)])
+        if m == 0:
+            SEEN = float(plan.dhw_temp_trajectory[0]) if len(plan.dhw_temp_trajectory or ()) else hot
+            print(f"START tank {START[0]:.2f}..{START[1]:.2f}, moving {STILL:.3f} K a minute; sensor {START[2]:.2f}, the plan's first reading {SEEN:.2f}")
+            if abs(SEEN - START[2]) > 0.05:
+                sys.exit("REFUSED, the plan does not start from what the plant's sensor shows")
     k = (m % EVERY) // 15
     kw = min(float(space[k] + water[k]), params.max_electrical_power)
     hot_minutes = round(15 * water[k] / (space[k] + water[k])) if kw > 0.05 else 0
@@ -154,7 +169,7 @@ for m in range(HOURS * 60):
     gaps.append(store.probe - store.low)
 left = heat_held() - heat0
 r["even"] = r["bill"] - left / 3.2 * float(price[:288].mean())  # the bill, with the heat left over or missing at the end priced at a middling COP
-row = {"house": H["name"], "arm": arm + ("+kind" if KIND else ""), "start": start_h, "seed": seed, "tree": os.environ.get("SIDE", "v112"), **{k: round(float(v), 3) for k, v in r.items()}, "left_kwh": round(float(left), 2),
+row = {"house": H["name"], "arm": arm + ("+kind" if KIND else ""), "start": start_h, "seed": seed, "start_tank": [round(v, 2) for v in START], "start_seen": round(SEEN, 2), "tree": os.environ.get("SIDE", "v112"), **{k: round(float(v), 3) for k, v in r.items()}, "left_kwh": round(float(left), 2),
        "room": round(float(np.mean(rooms)), 2), "gap": round(float(np.median(gaps)), 1), "tap_min": round(coldest, 1), "low_share": round(store.from_low / max(store.from_all, 1e-9), 3), "written": round(float(SETPOINT), 1), "room_min": round(min(rooms), 2), "room_max": round(max(rooms), 2), "top": [round(v, 1) for v in tops[::120]], "plans": trace}
 with open(out, "a") as f:
     print(json.dumps(row), file=f)

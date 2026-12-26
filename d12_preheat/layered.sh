@@ -10,7 +10,7 @@ while read -r side commit; do mkdir -p "$W/$side"; git archive "$commit" custom_
 one() { # SIDE HOUSE ARM START SEED
   "$PY" -c 'import json,sys; json.dump(json.load(open(sys.argv[1]))[int(sys.argv[2])], open(sys.argv[3],"w"))' "$J/houses.json" "$2" "$W/$1-$2-$3-$4-$5.house"
   case $3 in *+kind) export KIND=1;; *) unset KIND;; esac
-  SIDE=$1 PYTHONPATH="$W/$1/tests/hastub" "$PY" -W ignore "$J/live.py" "$W/$1" "$W/$1-$2-$3-$4-$5.house" "$W/$1-$2-$3-$4-$5.jsonl" "${3%+kind}" "$4" "$5" > /dev/null 2>> "$OUT/err.txt" || echo "FAILED $*" >> "$OUT/err.txt"
+  SIDE=$1 PYTHONPATH="$W/$1/tests/hastub" "$PY" -W ignore "$J/live.py" "$W/$1" "$W/$1-$2-$3-$4-$5.house" "$W/$1-$2-$3-$4-$5.jsonl" "${3%+kind}" "$4" "$5" > "$W/$1-$2-$3-$4-$5.out" 2>> "$OUT/err.txt" || echo "FAILED $*" >> "$OUT/err.txt"
 }
 export -f one; export J W OUT PY
 while read -r side commit; do
@@ -18,6 +18,6 @@ while read -r side commit; do
 done < "$W/sides" > "$W/lives"
 WANT=$(grep -c . "$W/lives"); export WANT
 xargs -L 1 -P "$N" bash -c 'one "$@"' _ < "$W/lives"
-cat "$W"/*.jsonl > "$OUT/all.jsonl"; rm -rf "$W"
+cat "$W"/*.out 2>/dev/null | grep "^SETTINGS\|^START" | sort | uniq -c > "$OUT/settings.txt"; cat "$W"/*.jsonl > "$OUT/all.jsonl"; rm -rf "$W"
 "$PY" "$J/table.py" "$OUT/all.jsonl" | tee "$OUT/table.txt"
 grep -q ": COMPLETE" "$OUT/table.txt"
