@@ -7,3 +7,4 @@
 1798255814 HB alive
 1798255861 HB PROGRESS published probe/r12-slow-device-full-solve-v1120 TABLE.md: v11.2.0 loses row 21 by itself on both days
 1798256009 HB waits for done-k1
+1798256410 CKPT admission condition written, interval plays running snapshot 0afa568d1690
