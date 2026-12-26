@@ -3425,7 +3425,7 @@ class ThermalModel:
             q_node, dT_buf, refused, source_kw = single_valve_rates(
                 p, new_buf, node_c, thermal_power + buffer_exo_kw,
                 outdoor_temp, u_eff, valve_target, dt_hours, source,
-                emitter_factor=self._emitter_factor, room_heat_kw=room_heat_kw, pump_kw=pump_heat_kw,
+                emitter_factor=self._emitter_factor, room_heat_kw=room_heat_kw, pump_kw=pump_heat_kw, floors=(slab,),
             )
             thermal_power, new_buf = float(q_node), float(new_buf + dT_buf * dt_hours)
             self._step_emitter_kwh += thermal_power * dt_hours
@@ -3740,7 +3740,7 @@ class ThermalModel:
         floors = floors or floor_slabs(p)
         if p.two_zone_enabled:
             u_upper, u_lower = self._zone_loss(wind_speed, precipitation)
-            ua_upper = ua_lower = worst = 0.0
+            ua_upper = ua_lower = buf_row = 0.0
             if p.mixing_valve_mode in mixing_valve.THROTTLING_MODES:
                 # The same conductances and C_buf fallback the throttled
                 # branch of `_simulate_step_two_zone` builds, so the count
@@ -3748,7 +3748,7 @@ class ThermalModel:
                 ua = valve_ua(p) if ua_valve is None else ua_valve
                 share = upper_share(p)
                 ua_upper, ua_lower = share * ua, (1.0 - share) * ua
-                worst = ua / (buffer_capacity(p) if c_buf is None else c_buf)
+                buf_row = ua / (buffer_capacity(p) if c_buf is None else c_buf)
             zones: tuple[tuple[float, float, float], ...] = (
                 (u_upper + p.inter_zone_transfer, ua_upper, p.upper_floor_thermal_mass),
                 (u_lower + p.inter_zone_transfer, ua_lower, p.lower_floor_thermal_mass))
@@ -3762,18 +3762,18 @@ class ThermalModel:
             # adds nothing to any row. The batch hands both figures in (they
             # are uniform across it); a direct caller gets them computed as
             # the scalar branch does.
-            worst = 0.0
+            buf_row = 0.0
             if p.mixing_valve_mode in mixing_valve.THROTTLING_MODES:
                 if ua_valve is None:
                     ua_valve = valve_ua(p)
                 if c_buf is None:
                     c_buf = buffer_capacity(p)
-                worst = ua_valve / c_buf
+                buf_row = ua_valve / c_buf
             zones = ((u_upper, ua_valve or 0.0, p.room_thermal_mass),)
+        rows = [buf_row]
         for slab, (loss, ua, mass) in zip(floors, zones):
-            worst = max(worst, (loss + ua) / mass) if slab is None else max(
-                worst, (loss + slab.transfer) / mass, (slab.transfer + ua) / slab.mass)
-        ratio = worst * dt_hours / EULER_MONOTONE_MAX_RATIO
+            rows += [(loss + ua) / mass] if slab is None else [(loss + slab.transfer) / mass, (slab.transfer + ua) / slab.mass]
+        ratio = max(rows) * dt_hours / EULER_MONOTONE_MAX_RATIO
         return 1 if ratio <= 1.0 else int(np.ceil(ratio)), u_upper, u_lower
 
 
@@ -4020,7 +4020,7 @@ class ThermalModel:
             # refused figure averages over substeps exactly as it does.
             refused_acc = np.zeros_like(buf[:, 0])
             if p.two_zone_enabled and throttled:  # the curve's inputs are per step
-                flow_set = valve_flow_set(p, vt, out_i, u_first, ua_upper + ua_lower, u_second, room_i)
+                flow_set = valve_flow_set(p, vt, out_i, u_first, ua_upper + ua_lower, u_second, room_i, floors)
             for _sub in range(n_sub):
                 dt = dt_hours / n_sub
                 exo_sub = exo_i if exo_i >= 0.0 else combi_net_floored_kw(store, T_buf, exo_i, dt)
@@ -4107,7 +4107,7 @@ class ThermalModel:
                         # production-call channel exempts.
                         q_node, dT_sub, refused_sub, source_sub = single_valve_rates(
                             p, T_buf, T_node, thermal_power + exo_sub, out_i,
-                            u_first, vt, dt, src_i, room_heat_kw=room_i, pump_kw=pump_heat_i,
+                            u_first, vt, dt, src_i, room_heat_kw=room_i, pump_kw=pump_heat_i, floors=floors,
                         )
                         refused_acc = refused_acc + refused_sub
                         source_acc = source_acc + source_sub

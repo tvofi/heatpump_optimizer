@@ -106,7 +106,7 @@ def circuit_nodes(floors: Floors, state: ThermalState) -> tuple[Any, ...]:
     """The temperature each zone's circuit heats in ``state``: its slab's, or its air's."""
     state = with_upper_slab(floors, state)
     air = (state.upper_floor_temperature, state.lower_floor_temperature) if len(floors) > 1 else (state.room_temperature,)
-    return tuple(a if slab is None else getattr(state, slab.field) for slab, a in zip(floors, air))
+    return tuple([a if slab is None else getattr(state, slab.field) for slab, a in zip(floors, air)])
 
 
 def kept_slabs(floors: Floors, nodes: tuple[Any, Any], held: Any) -> tuple[Any, Any]:
@@ -120,7 +120,8 @@ def kept_slabs(floors: Floors, nodes: tuple[Any, Any], held: Any) -> tuple[Any, 
 
 def fed_direct(p: ThermalParameters, floors: Floors) -> tuple[bool, ...]:
     """Which zones' circuits drink raw tank water: the slabs, in the layout that feeds them around the valve."""
-    return tuple(p.slab_fed_direct and slab is not None for slab in floors)
+    direct = p.slab_fed_direct
+    return tuple([direct and slab is not None for slab in floors])
 
 
 def heat_shares(p: ThermalParameters) -> tuple[float, ...]:

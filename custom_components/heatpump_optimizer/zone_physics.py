@@ -412,11 +412,11 @@ def step_legacy_two_zone(
 
     src_upper = src_lower = refused = 0.0
     if throttled:
-        flow_set = two_zone_flow_set(p, valve_target, outdoor_temp, (u_upper, u_lower), room_heat_kw)
+        flow_set = two_zone_flow_set(p, valve_target, outdoor_temp, (u_upper, u_lower), room_heat_kw, floors)
         (q_upper, q_lower, wood_draw, q_wood_loss,
          C_w) = valve_two_zone_delivery(
             p, state, thermal_power, ext, q_buf_loss, flow_set, dt_hours, two_tank,
-            emitter_factor=model._emitter_factor, c_buf=C_buf, nodes=nodes,
+            emitter_factor=model._emitter_factor, c_buf=C_buf, circuits=(floors, nodes),
         )
         if source is not None:
             q_upper, q_lower, src_upper, src_lower = lift_delivery(
