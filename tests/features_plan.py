@@ -12159,6 +12159,33 @@ R.check(
     and _nz_bare.target == _nz_k4_opt.target == (21.0, 17.0, 14.0, 20.0),
     f"{_nz_rows[:, 0]} {_nz_bare.target}",
 )
+_nz_score_runs = {
+    (tz, dhw): _nz_solve(
+        _DspOpt(_DspTM(_DspTP(
+            dhw_enabled=dhw, two_zone_enabled=tz,
+            zone_groups=_nz_floors_of(_DspTP(dhw_enabled=dhw, two_zone_enabled=tz)))), _DspCfg()),
+        n=16, state=_nz_replace(_NZ_START, dhw_temperature=50.0))
+    for tz, dhw in ((True, False), (True, True), (False, True))
+}
+_nz_zs_2d = _nz_sd.zone_scores(
+    lambda a, b, lo, hi: (float(np.sum(np.maximum(lo[0] - a[1:], 0) + np.maximum(lo[1] - b[1:], 0)
+                                       + np.maximum(a[1:] - hi[0], 0) + np.maximum(b[1:] - hi[1], 0))), 0.25),
+    {"house": np.array([0.0, 17.0, 24.0]), "attic": np.array([0.0, 19.0, 18.0])},
+    True, np.array([[18.0, 18.0], [20.0, 20.0]]), np.array([[23.0, 23.0], [22.0, 22.0]]),
+    {"energy": 4.0}, 9.25,
+)
+R.check(
+    "zone groups score per-group floors and ceilings across space-only and hot-water solves, even when a group is named house",
+    all(res.status == "optimal" and np.isfinite(res.objective_value)
+        and all(("floor", g) in res.run_why["space"].rises for g in res.zone_temps)
+        and (not dhw or ("floor", "hot_water") in res.run_why["space"].rises)
+        for (_tz, dhw), res in _nz_score_runs.items())
+    and _nz_zs_2d.terms == {("energy", ""): 4.0, ("comfort", ""): 0.25, ("floor", "house"): 1.0,
+                            ("floor", "attic"): 3.0, ("ceiling", ""): 1.0}
+    and {z: (t.tolist(), f.tolist()) for z, (t, f) in _nz_zs_2d.held.items()}
+    == {"house": ([17.0, 24.0], [18.0, 18.0]), "attic": ([19.0, 18.0], [20.0, 20.0])},
+    repr(({k: (v.status, list(v.zone_temps), list(v.run_why)) for k, v in _nz_score_runs.items()}, _nz_zs_2d)),
+)
 
 
 # A return from away inside the plan, at step 4 of 8: each group's figures stand twice.

@@ -3936,6 +3936,7 @@ class HeatPumpOptimizer:
         terminal_cost_batch: Callable[[Mapping[str, np.ndarray]], np.ndarray],
         comfort: tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray],
         fuel_cost_of: Callable[[np.ndarray], float] | None = None,
+        scored: list[slot_drivers.PlanScore] | None = None,
     ) -> np.ndarray:
         """The batched objective's cost half: every term, once per batch (#948).
 
@@ -3961,15 +3962,16 @@ class HeatPumpOptimizer:
         energy = energy_cost_of(grid_power) * weight
         if fuel_cost_of is not None:  # per row, the scalar objective's own function (#4001)
             energy = energy + np.array([fuel_cost_of(row) for row in traj["source"]]) * weight
-        # ``np.asarray`` on the sum is a no-op view: it types the value
-        # without touching a bit of it.
-        return np.asarray(
-            energy
-            + penalty
-            + comfort_cost
-            + level_cost * weight
-            + terminal_cost_batch(named_tracks(self.model.params, traj))
-        )
+        grid, end = level_cost * weight, terminal_cost_batch(named_tracks(self.model.params, traj))
+        totals = np.asarray(energy + penalty + comfort_cost + grid + end)  # no-op view, keeps exact order
+        if scored is not None:
+            scored.append(slot_drivers.score_groups(
+                lambda rows, lo, hi: self._comfort_terms_batch(
+                    traj["room"], traj["upper"], traj["lower"], comfort[0], lo, hi, comfort[3], zone_air=rows),
+                self.model.params.zone_groups, traj["zone_air"][0], comfort[1], comfort[2],
+                {"energy": float(energy[0]), "grid": float(np.broadcast_to(grid, totals.shape)[0]), "end_heat": float(end[0])},
+                float(totals[0])))
+        return totals
 
     def _buffer_survival(
         self,
@@ -5563,7 +5565,7 @@ class HeatPumpOptimizer:
         ) -> float:
             """Compute the total cost with predictive weather anticipation; ``scored`` collects its terms."""
             if self.model.params.nzone_active:
-                return float(objective_batch(space_power[None], dhw_plan_power, buffer_exo_kw, avail, descent)[0])
+                return float(objective_batch(space_power[None], dhw_plan_power, buffer_exo_kw, avail, descent, scored=scored)[0])
             space_power, dhw_plan_power, heat_power, combined, drawn = _shipped_and_received(
                 self, space_power, dhw_plan_power, avail, descent)
             room_temps, slab_temps, upper_temps, lower_temps, buffer_temps, _, _, source_kw = (
@@ -5606,6 +5608,7 @@ class HeatPumpOptimizer:
             descent: str | None = None,
             held: bool = True,
             store_short: Callable[[np.ndarray], Any] | None = None,
+            scored: list[slot_drivers.PlanScore] | None = None,
         ) -> np.ndarray:
             """The same objective, for B schedules at once (issue #97).
 
@@ -5629,17 +5632,13 @@ class HeatPumpOptimizer:
                 held=held,
             )
             return self._cost_terms_batch(
-                traj,
-                drawn,
+                traj, drawn,
                 level_cost=_plus_term(_plus_term(
                     _plus_term(capacity_batch(grid_power, descent), start_cost(grid_power, descent)),
                     switch_cost(space_matrix, dhw_plan_power, descent)),
                     None if store_short is None else store_short(traj["buffer"])),
-                energy_cost_of=energy_cost_of,
-                terminal_cost_batch=terminal_cost_batch,
-                comfort=comfort,
-                fuel_cost_of=fuel_cost_of,
-            )
+                energy_cost_of=energy_cost_of, terminal_cost_batch=terminal_cost_batch,
+                comfort=comfort, fuel_cost_of=fuel_cost_of, scored=scored)
 
         return (
             _space_traj, objective, objective_batch,
