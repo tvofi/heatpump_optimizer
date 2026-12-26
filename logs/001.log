@@ -290,3 +290,6 @@
   ok   and it writes the table in the layout closure.layout_errors accepts
   ok   --apply-inert leaves the table byte-identical where nothing is predicted (null control)
   ok   and 6d's step line names --apply-inert, not ci-autofix.md's wait, when every red is an INERT READS
+  ok   6d reads no glob from three listed siblings that left INERT, which a glob never files there (R10-CI-LAYOUT-P1)
+  ok   and predicts it from three listed INERT siblings, the same plant otherwise (null control)
+  ok   6d predicts UNDER-SCOPED for a file an INERT edit takes out while the table lists it under inert_reads alone (r10-rca-inert-closure-recording)
