@@ -345,7 +345,7 @@ gantt
 | R12-OWNER-PROPOSAL-BUILD | IN | 2 | not-started | - | sonnet/opus | - | Owner order (tvofi, 26 December: "Yes" to building them before the round ends): the groups cut from R12-OWNER-PROPOSAL-TRIAGE's ACCEPTs are built this round,... |  |
 | R12-OWNER-BUG-CAUSE | IN | 1 | in-progress | - | sonnet/opus | - | Owner order (tvofi, 26 December): "I want you to add recording the cause of every bug". |  |
 | R12-OWNER-FINDER-PAIRS | IN | 2 | not-started | - | sonnet/opus | - | Owner order (tvofi, 26 December): "two independent finders per area". |  |
-| R12-OWNER-SETUP-TESTS | IN | 5 | not-started | - | sonnet/opus | - | Owner order (tvofi, 26 December): "automated tests across all setups (to a reasonable/realistic degree)". |  |
+| R12-OWNER-SETUP-TESTS | IN | 5 | design | - | sonnet/opus | - | Owner order (tvofi, 26 December): "automated tests across all setups (to a reasonable/realistic degree)". |  |
 | R12-GOV-selftest-refusals | IN | 1 | not-started | - | sonnet/opus | - | One shape in #4616, #4621 to #4629 and #4631: a self-test stays green with a refusal neutered. |  |
 
 ## ETA
