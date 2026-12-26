@@ -120,7 +120,7 @@ self-test mandate-guard-mutation-harness rc=0 (0 s, logs/111.log)
 self-test roster-library rc=0 (4 s, logs/112.log)
 self-test roster-sync-reconciler rc=0 (2 s, logs/113.log)
 self-test twin-run-reader rc=0 (0 s, logs/114.log)
-self-test seat-venv-recipe: NOT RUN
+self-test seat-venv-recipe rc=0 (0 s, logs/115.log)
 self-test gh-call-log-shim: NOT RUN
 self-test cloud-setup-profile: NOT RUN
 self-test state-doc-writer: NOT RUN
