@@ -5321,9 +5321,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 self.entry.async_create_background_task(self.hass, self.async_refresh(), name=f"{DOMAIN}_refresh", eager_start=False)  # direct, once this returns: a debouncer running it holds its lock till then
 
     async def _actuate_plan(self) -> solve_gate.Steps:
-        """Overlay on the plan base, cut again past a step boundary, publish a plan just solved, apply the action, then run the step tail."""
+        """Overlay on the plan base, publish a plan just solved, apply the action, then run the step tail."""
         held = pump_arbiter.state_for(self)
-        pump_arbiter.recut_late(held, self.arbiter_inputs, self._cut_action, dt_util.now())
         self._overlay_boost()
         extras = await solve_gate.async_publish_solved(self, self._build_data_dict, functools.partial(_publish_uncycled, self), _best_effort_cycle_step)
         await self._apply_action()
@@ -6668,7 +6667,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
     async def _async_step_tail(self, boundary: bool = False, reason: str = "scheduled_update") -> bool:
         """Step-derived writers (best-effort); True if a write is still owed (#4409)."""
-        return await pump_arbiter.run_writers(pump_arbiter.state_for(self), self.arbiter_inputs, self._cut_action, [
+        return await pump_arbiter.run_writers(pump_arbiter.state_for(self), self.arbiter_inputs, [
             lambda: _best_effort_cycle_step(self._legionella.follower.async_follow, "Disinfection follower skipped: %s"),
             lambda: _best_effort_cycle_step(functools.partial(
                 self.async_publish_current_action, reason, boundary=boundary, still=self._in_step), "ECL110 publish skipped: %s"),

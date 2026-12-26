@@ -49,8 +49,6 @@ def observed(hass: HomeAssistant, config: Any, slot: str) -> Any:
     entity = slot_entity(config, slot)
     raw = getattr(hass.states.get(entity) if entity else None, "state", None)
     if slot in NIGHT_KEYS:
-        if raw is None:
-            return None
         try:
             return int(round(float(raw)))
         except (TypeError, ValueError, OverflowError):

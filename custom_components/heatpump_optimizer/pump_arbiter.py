@@ -214,7 +214,7 @@ from .inputs import (
 )
 from .log_latch import log_held
 from .payload import REASON_LEGIONELLA, CurrentAction
-from .runs import supply_settled, switch_age
+from .runs import supply_settled
 from .plan_step import PLAN_STEP_MINUTES, plan_step_index, plan_step_start, planned_value as _planned_room
 from .drift import utc_elapsed_seconds, utc_shift
 from .sysid import KIND_PROBE, KIND_SWEEP
@@ -596,15 +596,12 @@ def _band_kw(inp: ArbiterInputs) -> tuple[Any, Any]:
     ``solve_band`` (R10-COP-GATE part D): a plan booked on a learned top
     below the nameplate commands the ceiling at that top. An experiment's
     step maps on the hub's band, which sysid sized it on; so does a plan with
-    no stamp. The hub's band from the model when the params snapshot lacks it.
+    no stamp.
     """
     band = getattr(inp.plan, "solve_band", None) or {}
     if band and _experiment_kw(inp) is None:
         return band["planned_min_kw"], band["planned_max_kw"]
-    hubs = (inp.params, getattr(inp.thermal, "params", None))
-    p_min, own_min = (getattr(hub, "min_electrical_power", None) for hub in hubs)
-    p_max, own_max = (getattr(hub, "max_electrical_power", None) for hub in hubs)
-    return own_min if p_min is None else p_min, own_max if p_max is None else p_max
+    return inp.params.min_electrical_power, inp.params.max_electrical_power
 
 
 #: The controller's lower and upper limit on the space water set-point, as
@@ -1165,15 +1162,10 @@ def desired(coord: Any, inp: ArbiterInputs, duty: str | None, now: datetime, *, 
     return PumpCommand(mode, dhw, space, silent)
 
 
-def _blocks(coord: Any, now: datetime) -> tuple[bool, bool]:
-    """The space and the hot-water block in force (``coord`` may be ``None``)."""
-    return (False, False) if coord is None else boost.blocks(boost.held_for(coord), now)
-
-
 def _row_mode(coord: Any, inp: ArbiterInputs, duty: str | None, now: datetime) -> str | None:
     """:func:`_mode_for`, but an idle step under a space block alone takes the hot-water mode, where there is a
     tank: a block satisfied nothing, so the mode left may be Heating (#4458)."""
-    gated = duty == "idle" and getattr(inp.params, "dhw_enabled", False) and _blocks(coord, now) == (True, False)
+    gated = duty == "idle" and getattr(inp.params, "dhw_enabled", False) and boost.blocks(boost.held_for(coord), now) == (True, False)
     return _mode_for(inp, "dhw" if gated else duty)
 
 
@@ -1185,7 +1177,7 @@ def _idle_row(coord: Any, inp: ArbiterInputs, now: datetime, row: PumpCommand) -
     blocked space duty gates an indoor set-point; a water one is at its gate on every idle step.
     """
     reading = pump_mode.capability(getattr(_slot_state(inp, "mode"), "state", None))
-    space_off, dhw_off = _blocks(coord, now)
+    space_off, dhw_off = boost.blocks(boost.held_for(coord), now)
     charges = row.mode is not None or dhw_off or bool (supply_on(inp) and reading.known and reading.dhw)
     if charges and _disinfecting(inp, "space") == "space":
         row = replace(row, dhw_setpoint=_bounded(inp, "dhw_setpoint", _dhw_gate_c(inp), rounding="down"))
@@ -1415,23 +1407,17 @@ def ran_kw(inp: ArbiterInputs) -> float:
 
 
 def _leased(inp: ArbiterInputs, held: ArbiterState, served: str | None, now: datetime) -> str | None:
-    """``served`` (a both step's hot-water leg counts), or ``None`` once a hot-water-only stretch :func:`_lapsed`.
-    An idle step keeps whatever mode is on the pump, so it keeps counting."""
+    """``served``, or ``None`` once a hot-water-only stretch (a both step's hot-water leg counts) has outlived its
+    lease with the room under the plan. An idle step keeps whatever mode is on the pump, so it keeps counting. A
+    comfort or boost pin has no plan to lapse to; ``judge_now`` releases it."""
     if served != "dhw" and (served != "idle" or held.dhw_since is None):
         held.dhw_since = None
         return served
     held.dhw_since = held.dhw_since or now
-    return None if _lapsed(inp, held, now) else served
-
-
-def _lapsed(inp: ArbiterInputs, held: ArbiterState, now: datetime) -> bool:
-    """Whether the hot-water-only stretch has outlived its lease with the room under the plan. A
-    comfort or boost pin has no plan to lapse to; ``judge_now`` releases it."""
-    if held.dhw_since is None:
-        return False
     cap = COLD_LEASE_MINUTES if float(inp.state.outdoor_temperature) < COLD_RAIL_C else LEASE_MINUTES
-    return (utc_elapsed_seconds(now, held.dhw_since) > cap * 60.0
-            and not manual_plan.space_held(inp.mode, inp.action) and _below_plan(inp, inp.plan, now))
+    lapsed = (utc_elapsed_seconds(now, held.dhw_since) > cap * 60.0
+              and not manual_plan.space_held(inp.mode, inp.action) and _below_plan(inp, inp.plan, now))
+    return None if lapsed else served
 
 
 def _observed(inp: ArbiterInputs, slot: str) -> Any:
@@ -1448,7 +1434,6 @@ def hold(coord: Any, now: datetime) -> None:
     held = state_for(coord)
     inp = coord.arbiter_inputs()
     settled = _settled(inp, now)
-    _send_again(held, inp, settled, now)
     for slot, (value, at) in list(held.written.items()):
         observed = _observed(inp, slot)
         if not settled or observed is None or utc_elapsed_seconds(now, at) < ECHO_GRACE_S:
@@ -1468,18 +1453,6 @@ def _note_taken(held: ArbiterState, slot: str, value: Any) -> None:
     """A space write sent as the pump woke is held: a later other reading is a person's edit (:func:`_edited`)."""
     if slot == "space_setpoint" and held.space_waking:
         held.space_before, held.space_waking = value, False
-
-
-def _send_again(held: ArbiterState, inp: ArbiterInputs, settled: bool, now: datetime) -> None:
-    """On a pump that wakes: drop, once and uncounted, each record from before the switch-on that reads otherwise."""
-    age = switch_age(supply_switch(inp), now) if supply_on(inp) and not settled else None
-    for slot, (value, at) in list(held.written.items()):
-        observed = _observed(inp, slot)
-        if age is not None and observed is not None and _differs(slot, observed, value) \
-                and utc_elapsed_seconds(now, at) > max(age.total_seconds(), ECHO_GRACE_S):
-            del held.written[slot]
-            if slot == "space_setpoint":
-                held.dropped[slot] = value  # still the arbiter's own last write (:func:`_arm_space`)
 
 
 def _edited(held: ArbiterState, observed: float, now: datetime) -> bool:
@@ -1724,16 +1697,14 @@ async def _write_night_schedule(coord: Any, inp: ArbiterInputs, now: datetime) -
 
 
 def _observe(held: ArbiterState, inp: ArbiterInputs, duty: str | None, now: datetime,
-             faulted: bool = False, dropped: bool = False) -> dict[str, Any] | None:
-    """Fold this pass into the step ledger (:func:`duty_ledger.observe`) with what it read. A lapsed lease is the
-    baseline, but a step of a ``dropped`` run (:func:`_effective`) stays the booked one: it reads ``not-startable``."""
+             faulted: bool = False) -> dict[str, Any] | None:
+    """Fold this pass into the step ledger (:func:`duty_ledger.observe`) with what it read."""
     power, entities = inp.measured_power_kw, _entities(inp.config)
     echo = pump_mode.resolve(getattr(_slot_state(inp, "mode"), "state", None)) == pump_mode.MODE_DHW
     evidence = duty_ledger.dhw_evidence(pump_signals.read_duty(_reader(inp.hass, inp.config))[0],
                                         read_dhw_running(inp.hass, entities["dhw_setpoint"]), echo,
                                         reads_back(inp.hass, entities["mode"]))
-    planned = None if not dropped and duty in ("dhw", "idle") and _lapsed(inp, held, now) else duty
-    return duty_ledger.observe(held, inp, planned, now, ran=None if power is None else float(power) >= ran_kw(inp),
+    return duty_ledger.observe(held, inp, duty, now, ran=None if power is None else float(power) >= ran_kw(inp),
                                dhw_mode=evidence, dhw_echo=echo, start_below=_dhw_start_below_c(inp),
                                faulted=faulted, frost=held.frost_holding)
 
@@ -1796,15 +1767,19 @@ async def _arbitrate(coord: Any, held: ArbiterState, inp: ArbiterInputs, mode: s
             return
     rec = duty_switch.record_for(coord)
     booked, inp = inp, _effective(rec, boost.held_for(coord), inp, now) if mode == DUTY_CONTROL else inp
-    duty = _step_duty(coord, inp, now)
-    closed = _observe(held, booked, _step_duty(coord, booked, now), now, faulted, dropped=inp is not booked)
-    await _save_closed_row(held, coord.hass, coord.entry, closed)
     await duty_switch.note_pass(rec, now, _switch_context(boost.held_for(coord), held, inp, now))
-    if mode != DUTY_CONTROL or _pump_off(inp, held) or _fault_stands(inp, held, faulted):
+    commands = mode == DUTY_CONTROL and not _pump_off(inp, held) and not _fault_stands(inp, held, faulted)
+    served = _served(coord, inp, _step_duty(coord, inp, now), now) if commands else None
+    lapsed = commands and _leased(inp, held, served, now) != served
+    # The ledger books a lapsed lease as the baseline it serves, but a dropped run (``_effective``) as planned: ``not-startable``.
+    planned = None if lapsed and inp is booked else _step_duty(coord, booked, now)
+    await _save_closed_row(held, coord.hass, coord.entry, _observe(held, booked, planned, now, faulted))
+    if not commands:
         return
+    if lapsed:
+        served = boost.unblocked(boost.held_for(coord), None, now)
     await _adopt(inp, coord.entry, held, now)
     hold(coord, now)
-    served = _served(coord, inp, duty, now)
     _hold_sweep(held, inp)
     _note_served(held, inp, served, now)
     await _command(coord, inp, desired(coord, inp, served, now, frost=held.frost_holding), now)
@@ -1832,14 +1807,12 @@ def _step_duty(coord: Any, inp: ArbiterInputs, now: datetime) -> str | None:
 
 
 def _served(coord: Any, inp: ArbiterInputs, duty: str | None, now: datetime) -> str | None:
-    """The duty this pass serves: a both step's share, its block dropped again; a frost
-    hold is space past any block (it protects the unit); a sweep's hot-water stand-down keeps ``duty`` (#3859).
-    The hot-water lease runs on that served duty, its expiry blocked again."""
-    held, blocks = state_for(coord), boost.held_for(coord)
-    if held.frost_holding:
-        return _leased(inp, held, "space", now)
-    share = boost.unblocked(blocks, duty if _sweep_tank_cold(inp) else _share(coord, inp, duty, now), now)
-    return boost.unblocked(blocks, _leased(inp, held, share, now), now)
+    """The duty this pass serves, which its hot-water lease (:func:`_leased`) runs on: a both step's share, its
+    block dropped again; a frost hold is space past any block (it protects the unit); a sweep's hot-water
+    stand-down keeps ``duty`` (#3859)."""
+    if state_for(coord).frost_holding:
+        return "space"
+    return boost.unblocked(boost.held_for(coord), duty if _sweep_tank_cold(inp) else _share(coord, inp, duty, now), now)
 
 
 async def _lead_mode(coord: Any, on: bool) -> None:
@@ -2009,13 +1982,6 @@ def stamp_step(held: ArbiterState, now: datetime) -> None:
     held.step_cut = plan_step_start(now)
 
 
-def recut_late(held: ArbiterState, inputs: Callable[[], ArbiterInputs], recut: Callable[[], None], now: datetime) -> None:
-    """Cut the action again where a step began since the cut: the solve's own tail (the experiment, the
-    advisors) runs before the cycle writes, and step k-1's displace belongs to step k-1 (#4410)."""
-    if held.step_cut is not None and held.step_cut != plan_step_start(now) and step_gate(inputs(), now):
-        recut()
-
-
 def in_step(held: ArbiterState, inputs: Callable[[], ArbiterInputs], now: datetime) -> bool:
     """Whether the running action may still be sent at ``now``: the entry is not released, and the
     action's step runs or nothing newer may be cut."""
@@ -2025,34 +1991,22 @@ def in_step(held: ArbiterState, inputs: Callable[[], ArbiterInputs], now: dateti
 
 
 async def run_writers(
-    held: ArbiterState, inputs: Callable[[], ArbiterInputs], recut: Callable[[], None],
-    writers: Sequence[Callable[[], Awaitable[Any]]],
+    held: ArbiterState, inputs: Callable[[], ArbiterInputs], writers: Sequence[Callable[[], Awaitable[Any]]],
 ) -> bool:
-    """The step-derived writers in order, each on the action of the step it writes in (D16-s2-01).
-
-    A device call can outlast the step, so each writer is preceded by a re-cut. A step that began
-    after the first writer leaves the earlier ones on the old value and the tick blind to it (the
-    re-cut stamped it), so all run once more. True, and the tick runs the tail again, where a writer
-    still owes its write or the second pass outlasted its step. A released entry ends the loop.
-    """
-    for _pass in range(2):
-        recut_late(held, inputs, recut, dt_util.now())
-        cut, owed = held.step_cut, False
-        for write in writers:
-            if inputs().entry_released:
-                return False
-            recut_late(held, inputs, recut, dt_util.now())
-            owed = bool(await write()) or owed
-        late = held.step_cut != cut or not in_step(held, inputs, dt_util.now())
-        if not late:
-            break  # no step began, or none that may be cut
-    return owed or late
+    """The step-derived writers in order (D16-s2-01). True, and the tick cuts the action again and runs the tail
+    once more, where a writer still owes its write or the step ended meanwhile. A released entry ends the run."""
+    owed = False
+    for write in writers:
+        if inputs().entry_released:
+            return False
+        owed = bool(await write()) or owed
+    return owed or not in_step(held, inputs, dt_util.now())
 
 
 def cycle_supply(inp: ArbiterInputs, boosts: Any, on: bool, now: datetime | None = None) -> bool:
     """The cycle's supply: the plan's command for the step it is written in.
 
-    A write ahead of the switch can cross a step boundary :func:`recut_late` did not see.
+    A write ahead of the switch can cross a step boundary the cut did not see.
     ``on`` stands wherever :func:`step_supply` does not speak.
     """
     step = step_supply(inp, boosts, now or dt_util.now())

@@ -76,15 +76,15 @@ _bb_ns = SimpleNamespace
 
 
 # The band and the flow it reads.
-def _bb_band(stamp=None, low=0.5, high=3.0, mode="space"):
-    hub = lambda low, high: _bb_ns(min_electrical_power=low, max_electrical_power=high)
-    return _bb_arb._band_kw(_bb_ns(plan=_bb_ns(solve_band=stamp), params=hub(low, high), thermal=_bb_ns(params=hub(0.75, 4.0)), action={"mode": mode, "power": 1.0}))
+def _bb_band(stamp=None, mode="space"):
+    hub = _bb_ns(min_electrical_power=0.5, max_electrical_power=3.0)
+    return _bb_arb._band_kw(_bb_ns(plan=_bb_ns(solve_band=stamp), params=hub, action={"mode": mode, "power": 1.0}))
 
 
 _bb_stamp = {"planned_min_kw": 1.0, "planned_max_kw": 2.0}
-_br_table("a step's power is read on the band its plan was solved on, an experiment's or an unstamped one's on the house's, else the model's",
-          lambda case: _bb_band(**case), (({"stamp": _bb_stamp},), (1.0, 2.0)), (({},), (0.5, 3.0)), (({"low": None, "high": None},), (0.75, 4.0)),
-          (({"high": None},), (0.5, 4.0)), (({"stamp": _bb_stamp, "mode": "system_identification"},), (0.5, 3.0)))
+_br_table("a step's power is read on the band its plan was solved on, an experiment's or an unstamped one's on the house's",
+          lambda case: _bb_band(**case), (({"stamp": _bb_stamp},), (1.0, 2.0)), (({},), (0.5, 3.0)),
+          (({"stamp": _bb_stamp, "mode": "system_identification"},), (0.5, 3.0)))
 
 
 def _bb_inlet(readings, returns=False):
@@ -127,7 +127,7 @@ def _bb_unheld(passes, reads="off"):
     """The warnings after ``passes`` passes that each wrote ``auto`` a minute before, and whether it is still on record."""
     told, owner = [], _bb_owner()
     held = _bb_arb.state_for(owner)
-    with _BrSwap(_bb_arb, _settled=lambda *_args: True, _send_again=lambda *_args: None, _observed=lambda *_args: reads, _clamp_cut=lambda *_args: False,
+    with _BrSwap(_bb_arb, _settled=lambda *_args: True, _observed=lambda *_args: reads, _clamp_cut=lambda *_args: False,
                  _differs=lambda _slot, seen, value: seen != value, _slot_entity=lambda *_args: "select.m", _not_held=lambda *_args: told.append(1)):
         for _pass in range(passes):
             held.written["mode"] = ("auto", _R9F13_NOW - timedelta(minutes=1))
@@ -184,9 +184,9 @@ _br_table("the night registers get their own values back where the silent window
 
 
 # One step's writers.
-def _bb_writers(running=(True,), owes=(), released_after=None):
-    """The writers run, ``running`` telling after each pass whether its step still runs, and whether a write is owed."""
-    ran, steps = [], list(running)
+def _bb_writers(running=True, owes=(), released_after=None):
+    """The writers run, ``running`` telling after them whether their step still runs, and whether a write is owed."""
+    ran = []
 
     def writer(name):
         async def write():
@@ -194,15 +194,15 @@ def _bb_writers(running=(True,), owes=(), released_after=None):
             return name in owes
         return write
 
-    with _BrSwap(_bb_arb, recut_late=lambda *_args: None, in_step=lambda *_args: steps.pop(0)):
+    with _BrSwap(_bb_arb, in_step=lambda *_args: running):
         owed = _br_at_noon(lambda: _bb_arb.run_writers(
-            _bb_ns(step_cut=None), lambda: _bb_ns(entry_released=len(ran) == released_after), None, [writer("a"), writer("b")]))
+            None, lambda: _bb_ns(entry_released=len(ran) == released_after), [writer("a"), writer("b")]))
     return "".join(ran), owed
 
 
-_br_table("a step's writers run once, once more where their step ended meanwhile, and stop at a released entry; what is owed or late is told",
-          lambda case: _bb_writers(**case), (({},), ("ab", False)), (({"owes": "a"},), ("ab", True)), (({"running": (False, True)},), ("abab", False)),
-          (({"running": (False, False)},), ("abab", True)), (({"released_after": 0},), ("", False)), (({"released_after": 1},), ("a", False)))
+_br_table("a step's writers run once and stop at a released entry; a write owed, or a step that ended meanwhile, is told to the tick",
+          lambda case: _bb_writers(**case), (({},), ("ab", False)), (({"owes": "a"},), ("ab", True)), (({"running": False},), ("ab", True)),
+          (({"released_after": 0},), ("", False)), (({"released_after": 1},), ("a", False)))
 
 
 # The hand-back.
@@ -5431,11 +5431,11 @@ def _as_frost(frost):
 _as_bare = _PaCoord(_PA_TUYA)
 _ca_boost.held_for(_as_bare).set("space", True, _PA_T0, block=True)
 _as_bare_inp = _as_replace(_as_bare.arbiter_inputs(), params=SimpleNamespace())
-_as_rows = (_as_frost(True), _as_frost(False), _pa._blocks(None, _PA_T0), _pa._row_mode(_as_bare, _as_bare_inp, "idle", _PA_T0))
+_as_rows = (_as_frost(True), _as_frost(False), _pa._row_mode(_as_bare, _as_bare_inp, "idle", _PA_T0))
 R.check(
-    "a frost hold is served as space past a space block; null: with no frost the block leaves idle. With no "
-    "coordinator nothing is blocked, and an install that names no tank takes no hot-water mode",
-    _as_rows == ("space", "idle", (False, False), None), f"{_as_rows}",
+    "a frost hold is served as space past a space block; null: with no frost the block leaves idle. An "
+    "install that names no tank takes no hot-water mode",
+    _as_rows == ("space", "idle", None), f"{_as_rows}",
 )
 
 class _AsEntry:
@@ -6707,7 +6707,7 @@ async def _wh_loop(answers, lasts=()):
         return _write
     _ca_dt.freeze(_R11AR_T0)
     _ca_pa.stamp_step(held, _ca_dt.now())
-    return await _ca_pa.run_writers(held, lambda: inp, _recut, [_writer(a) for a in answers]), len(ran), cuts
+    return await _ca_pa.run_writers(held, lambda: inp, [_writer(a) for a in answers]), len(ran), cuts
 
 
 _wh_loops = [_as(_wh_loop, *args) for args in (
