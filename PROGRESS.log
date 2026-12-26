@@ -77,3 +77,4 @@
 1798248709 HB waits for done-gate
 1798248710 HB waits for done-gate
 1798248712 CKPT gate done, 15 red; comparing with base snapshot 5dc4189f8361
+1798248822 CKPT fixes committed; base comparison running snapshot dc109fe8c518
