@@ -20,3 +20,4 @@
 1798281768 HB waits for done-whole
 1798281894 HB alive
 1798281899 DONE finished: result is final
+1798281917 CKPT PROGRESS: self-test ci-predictor rc=1 (run VERDICT: FAIL); selftests otherwise rc=0 through unread; investigating reason snapshot d05064ef43fb
