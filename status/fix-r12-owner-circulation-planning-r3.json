@@ -1,7 +1,12 @@
 {
   "job_id": "fix-r12-owner-circulation-planning-r3",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-4",
-  "claimed_at": "2026-12-26T17:16:05Z",
-  "updated_at": "2026-12-26T17:16:05Z"
+  "commit": "430315d20859764198ad6fdb3a10942b1e1a1c5b",
+  "pushed_refs": {
+    "refs/heads/handoff/r12-owner-circulation-planning": "430315d20859764198ad6fdb3a10942b1e1a1c5b",
+    "refs/heads/handoff-body/r12-owner-circulation-planning": "d8d671e91d0987260479aa9fd47f3c56a3b8fedd"
+  },
+  "note": "Fixed shutdown-ordering in off_restore.py/circulation.py, removed 6 stale mutation pins, merged origin/main 60032bc8ebd4 cleanly; structure, actuation 657/657, cycle 99/99, model 719/719, 11/11 mutants killed, body_push.sh exit 0.",
+  "updated_at": "2026-12-26T19:49:42Z"
 }
