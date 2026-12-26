@@ -1,0 +1,1 @@
+20000 random houses each; houses whose zone losses or house loss move by a bit: {'one zone, own weight': 0, 'one zone, share': 1447, 'two zones, own weight': 0, 'two zones, share': 3355}; stored groups: 0 of 40000

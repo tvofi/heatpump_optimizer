@@ -48,10 +48,11 @@ sub(T, "    @property\n    def nzone_active(self)", '''    @property
     def nzone_active(self)''')
 # several_zones stays: the layout is read to build the list (slab_fed_direct), so it may not ask the list
 put(T, "zone_heat_losses", "return tuple(base * ratio for base, ratio in zip(self.zone_loss_bases, self.zone_ratios))")
-put(T, "zone_loss_bases", '''house = (self.upper_floor_heat_loss + self.lower_floor_heat_loss if self.two_zone_enabled
-         else self.heat_loss_coefficient)
-shares = sum(g.ua_share for g in self.zones)
-return tuple(house * g.ua_share / shares for g in self.zones)''')
+put(T, "zone_loss_bases", '''own = tuple(g.ua_share for g in legacy_zone_groups(self))
+if not self.zone_groups:
+    return own
+house, shares = sum(own), sum(g.ua_share for g in self.zone_groups)
+return tuple(house * g.ua_share / shares for g in self.zone_groups)''')
 put(T, "house_heat_loss_base", "return sum(self.zone_heat_losses)")
 put(T, "envelope_thermal_mass", "return sum(g.thermal_mass_kwh_per_k for g in self.zones) + sum(g.slab_mass_kwh_per_k for g in self.zones)")
 put(T, "flow_target_for_indoor", '''p = self.params

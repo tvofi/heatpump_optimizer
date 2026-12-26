@@ -1,0 +1,12 @@
+2 zone(s) radiators/floor evidence 0.0: today [0.467, 0.7] curve 27.08 | share [0.467, 0.7] curve 27.08 off 0.0011 K | list [0.467, 0.7] curve 27.08 off 0.0011 K
+2 zone(s) radiators/floor evidence 0.5: today [0.159, 0.477] curve 32.35 | share [0.255, 0.382] curve 30.94 off 0.5537 K | list [0.159, 0.477] curve 32.35 off 0.0011 K
+2 zone(s) radiators/floor evidence 1.0: today [0.054, 0.326] curve 39.75 | share [0.152, 0.228] curve 36.50 off 1.0069 K | list [0.054, 0.326] curve 39.75 off 0.0013 K
+1 zone(s) /floor evidence 0.0: today [1.167] curve 31.75 | share [1.167] curve 31.75 off 0.0006 K | list [1.167] curve 31.75 off 0.0006 K
+1 zone(s) /floor evidence 0.5: today [0.932] curve 32.85 | share [0.932] curve 32.85 off 0.0006 K | list [0.932] curve 32.85 off 0.0006 K
+1 zone(s) /floor evidence 1.0: today [0.745] curve 34.22 | share [0.745] curve 34.22 off 0.0006 K | list [0.745] curve 34.22 off 0.0006 K
+1 zone(s) /radiators evidence 0.0: today [1.167] curve 31.75 | share [1.167] curve 31.75 off 0.0006 K | list [1.167] curve 31.75 off 0.0006 K
+1 zone(s) /radiators evidence 0.5: today [0.436] curve 39.07 | share [0.436] curve 39.07 off 0.0005 K | list [0.436] curve 39.07 off 0.0005 K
+1 zone(s) /radiators evidence 1.0: today [0.163] curve 58.68 | share [0.163] curve 58.68 off 0.0005 K | list [0.163] curve 58.68 off 0.0005 K
+2 zone(s) floor/floor (stays at the nameplate) evidence 0.0: today [0.467, 0.7] curve 27.08 | share [0.467, 0.7] curve 27.08 off 0.0011 K | list [0.467, 0.7] curve 27.08 off 0.0011 K
+2 zone(s) floor/floor (stays at the nameplate) evidence 0.5: today [0.467, 0.7] curve 27.08 | share [0.467, 0.7] curve 27.08 off 0.0011 K | list [0.467, 0.7] curve 27.08 off 0.0011 K
+2 zone(s) floor/floor (stays at the nameplate) evidence 1.0: today [0.467, 0.7] curve 27.08 | share [0.467, 0.7] curve 27.08 off 0.0011 K | list [0.467, 0.7] curve 27.08 off 0.0011 K
