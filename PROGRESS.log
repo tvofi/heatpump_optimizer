@@ -1,3 +1,4 @@
 1798313188 INIT r12-fix-r12-batch-tools-2-r2
 1798313962 CKPT m5_level 9303/9304/radiators/flow/flow_off+1/flow_off-1/flow_lag done; running matrix batch A snapshot 60fc679a0d41
 1798314701 CKPT all 16 m5_level matrix units done at 3 phases; running m6_solver null and coverage probe snapshot 4ede6366961f
+1798315618 CKPT committed d6d791e350 and verified privacy/archscore snapshot 6614890080d4
