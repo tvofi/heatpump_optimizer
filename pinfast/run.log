@@ -54,3 +54,10 @@
 09:41:24 unchanged tests/features_dhw.py: rc=1 failed=1 216s -- small radiators that need 47.8 C water keep the rooms as warm under a hot-water limit of 40, 45 or 50 C as without one, to 0.1 kelvin-hours a day under the minimum of the same day solved without it and of 0.64, 0.69 and 0.75, and the store goes no higher than they need or the limit  [({40.0: (0.832,
 09:41:51 harmless comment under tests/guard_pins.py: LIVES 14s
 09:41:51 KILLED custom_components/heatpump_optimizer/coordinator.py:7879 CMP_BOUND by tests/guard_pins.py (13s): R11-D3-PINS-actuation fd1cc23d room at the floor is not below it
+09:42:08 harmless comment under tests/typing_ruler.py: LIVES 22s
+09:42:08 KILLED custom_components/heatpump_optimizer/zone_solver.py:83 RETURN_DEL by tests/typing_ruler.py (23s): errors did not grow; by_code[empty-body] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+09:42:08 KILLED custom_components/heatpump_optimizer/zone_solver.py:196 RETURN_DEL by tests/typing_ruler.py (22s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+09:42:08 KILLED custom_components/heatpump_optimizer/zone_solver.py:242 RETURN_DEL by tests/typing_ruler.py (23s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+09:42:09 KILLED custom_components/heatpump_optimizer/zone_solver.py:358 RETURN_DEL by tests/typing_ruler.py (22s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+09:42:09 KILLED custom_components/heatpump_optimizer/zone_solver.py:306 RETURN_DEL by tests/typing_ruler.py (23s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+09:42:13 KILLED custom_components/heatpump_optimizer/zone_solver.py:393 RETURN_DEL by tests/typing_ruler.py (22s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
