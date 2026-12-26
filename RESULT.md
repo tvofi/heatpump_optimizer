@@ -21,9 +21,9 @@ self-test probe-bridge rc=0 (0 s, logs/012.log)
 self-test round-metrics rc=0 (208 s, logs/013.log)
 self-test owner-only-launcher rc=0 (72 s, logs/014.log)
 self-test owner-only-channel rc=0 (91 s, logs/015.log)
-self-test field-coverage: NOT RUN
-self-test push-script-decisions: NOT RUN
-self-test app-push: NOT RUN
+self-test field-coverage rc=0 (20 s, logs/016.log)
+self-test push-script-decisions rc=0 (1 s, logs/017.log)
+self-test app-push rc=0 (56 s, logs/018.log)
 self-test app-approval: NOT RUN
 self-test merge-main-bot: NOT RUN
 self-test dependency-graph-census: NOT RUN
