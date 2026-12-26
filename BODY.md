@@ -2,7 +2,7 @@ Group R12-OUTSIDE-REPORT-LEARN-WHY, part 1. Reported by an outside user.
 
 **Learning freeze.** A power-switch write held back by the minimum run or pause froze every learner until two plan intervals after the last held attempt, although the write often lands minutes later. Now a learner's sample is refused where a held write overlaps it, from the first held attempt until the write lands or dies, and never after it.
 
-**One general rule.** The freeze is judged by when the learner's own sample opened, not by a count of cycles. Each way the pump runs other than commanded (an early cut, a held write, a run the frost hold kept on) keeps one instant: the last time it did. A sample that opened at or before that instant is refused. One comparison (`drift.departed`) serves every learner and all three ways, so a missed reading, a failed solve, a failed cycle and a prediction filed hours ago are the same case.
+**One general rule.** The freeze is judged by when the learner's own sample opened, not by a count of cycles. Each way the pump runs other than commanded (an early cut, a held write, a run the frost hold kept on) keeps one instant: the last time it did. A sample that opened at or before that instant is refused. One comparison (`drift.departed`) serves every learner and all three ways, so a missed reading, a failed solve and a failed cycle are the same case. Lead predictions are not a learner of a plant parameter (see "Since round 2").
 
 **One sensor as both returns.** A repair notice (`return_sensor_shared`, all languages, listed in the README) when the pump return and the floor loop return name one entity on a plant with a buffer store or a throttling mixing valve. Never a refusal. Hot water alone no longer raises it: on a direct floor plant the tank takes the pump's water in turns and one sensor is right.
 
@@ -104,7 +104,7 @@ Notice, one row each in `tests/features_inputs.py`:
 
 ## Alternatives not taken
 
-Remember the last N cycles' marks: N is a new constant and a long-lead prediction outlives it. Clear each baseline when a write is held: one branch per learner. Keep a list of hold spans: a sample ends now, so the last instant alone decides.
+Remember the last N cycles' marks: N is a new constant, and a sample can span any number of cycles. Clear each baseline when a write is held: one branch per learner. Keep a list of hold spans: a sample ends now, so the last instant alone decides.
 
 ## Question answered
 
