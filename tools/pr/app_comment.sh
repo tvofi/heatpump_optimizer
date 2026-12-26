@@ -24,6 +24,9 @@
 #   - the body's first line is a verdict in `fix-review.md`'s grammar:
 #     exactly `Fix review: merge <40-hex>`, or `Fix review: blocked <40-hex>
 #     <class>: <why>`. This is a verdict poster, not a general App voice;
+#   - a `blocked` verdict's class is a word the wave script teaches
+#     (`policy_lint.mjs --verdict-class`; an alias is refused, naming its taught
+#     word), unless HPO_VERDICT_RELAYED=1: bus.sh posts after the seat has gone;
 #   - the pull request is open, and for a `merge` verdict its live head is
 #     the verdict's SHA or a head the verdict carries to -- read before the
 #     mint and again just before the POST (`fix-review.md` step 12). A carry is
@@ -113,6 +116,16 @@ post() {
   elif [[ $first =~ ^Fix\ review:\ blocked\ ([0-9a-f]{40})\ [a-z-]+:\ .+$ ]]; then kind=blocked; sha=${BASH_REMATCH[1]}
   else die "the first line is not a verdict ('Fix review: merge <40-hex>' or 'Fix review: blocked <40-hex> <class>: <why>'): '$first'"
   fi
+  if [ "$kind" = blocked ] && [ "${HPO_VERDICT_RELAYED:-}" != 1 ]; then
+    local cls why rc
+    read -r _ _ _ _ cls _ <<<"$first"
+    why=$(node "$_root/tools/policy/policy_lint.mjs" --verdict-class "${cls%:}" 2>&1); rc=$?
+    case $rc in
+      0) ;;
+      1) die "${why##*$'\n'}" ;;
+      *) die "policy_lint.mjs --verdict-class failed (rc $rc), so the class word '${cls%:}' is unchecked: ${why##*$'\n'}" ;;
+    esac
+  fi
   local want=""; [ "$kind" = merge ] && want=$sha
   check_pr "$repo" "$pr" "$want"
 
@@ -195,6 +208,7 @@ cat > "$W/bin/gh" <<'STUB'
 printf 'gh %s\n' "$*" >> "$STUB/log"
 case "$*" in
   "api repos/o/r/pulls/7")
+    [ -f "$STUB/noread" ] && exit 1
     n=$(grep -c '^gh api repos/o/r/pulls/7$' "$STUB/log")
     if [ "$n" -gt 1 ] && [ -f "$STUB/pr2.json" ]; then cat "$STUB/pr2.json"; else cat "$STUB/pr.json"; fi ;;
   "api /repos/o/r/issues/comments/55")
@@ -208,7 +222,7 @@ cat > "$W/bin/openssl" <<'STUB'
 printf 'openssl %s\n' "$*" >> "$STUB/log"
 case "$1" in
   base64) base64 | tr -d '\n' ;;
-  dgst) [ -s "$4" ] || exit 1; cat >/dev/null; printf 'STUBSIGNATURE' ;;
+  dgst) [ -f "$STUB/nosign" ] && exit 1; [ -s "$4" ] || exit 1; cat >/dev/null; printf 'STUBSIGNATURE' ;;
   *) exit 9 ;;
 esac
 STUB
@@ -219,8 +233,9 @@ for a in "$@"; do
   case "$a" in https://*) url="$a" ;; @*.json) data="${a#@}" ;; @*.h) hdr="${a#@}" ;; esac
 done
 printf 'curl %s\n' "${url#https://api.github.com/}" >> "$STUB/log"
+[ -f "$STUB/nomint" ] && [[ $url == */access_tokens ]] && exit 22
 case "$url" in
-  */repos/o/r/installation) cp "$hdr" "$STUB/jwtcopy"; printf '{"id": 99}' ;;
+  */repos/o/r/installation) [ -f "$STUB/noinstall" ] && exit 22; cp "$hdr" "$STUB/jwtcopy"; printf '{"id": 99}' ;;
   */app/installations/99/access_tokens) printf '{"token": "ghs_STUBTOKEN_must_never_print"}' ;;
   */installation/token) grep -q 'ghs_STUBTOKEN' "$hdr" || exit 22 ;;
   */repos/o/r/issues/7/comments)
@@ -232,7 +247,14 @@ case "$url" in
   *) exit 9 ;;
 esac
 STUB
-chmod +x "$W/bin/gh" "$W/bin/openssl" "$W/bin/curl"
+cat > "$W/bin/mktemp" <<'STUB'
+#!/bin/bash
+d=$("$REAL_MKTEMP" "$@") || exit
+case "$*" in *app_comment.*) [ -z "${BLOCK:-}" ] || mkdir "$d/$BLOCK" ;; esac # a directory where a file must go
+echo "$d"
+STUB
+REAL_MKTEMP=$(command -v mktemp); export REAL_MKTEMP
+chmod +x "$W/bin/gh" "$W/bin/openssl" "$W/bin/curl" "$W/bin/mktemp"
 # Every run is from a throwaway repository whose `origin` is a local bare one,
 # so a moved head's carry test (P264: app_approve.sh --carry, real) fetches
 # and reads git for real and no case reaches the network.
@@ -257,10 +279,17 @@ run() { # name args... ; the last arg defaults to the case's own verdict file
   ( export STUB="$d" PATH="$W/bin:$PATH" TMPDIR="$d/tmp" HPO_IDENTITY_DIR="${IDDIR:-$W/id}"
     cd "$R" || exit 2
     if [ "${BASHX:-}" = 1 ]; then bash -x "$SELF" "$@"; else bash "$SELF" "$@"; fi > "$d/out" 2> "$d/err" )
+  local rc=$?; echo "$rc" > "$d/rc"; return "$rc"
 }
 calls() { grep -c "^$2" "$W/$1/log"; }
 leftover() { find "$W/$1/tmp" -mindepth 1 | wc -l | tr -d ' '; }
 leaks() { cat "$W/$1/out" "$W/$1/err" | grep -c -e "$TOKEN" -e STUBKEYMATERIAL -e STUBSIGNATURE -e "$JWTHEAD"; }
+refused() { # case substring [comment POSTs sent before the refusal]
+  local d="$W/$1" got
+  got="rc=$(cat "$d/rc") said=$(grep '^app_comment: REFUSE: ' "$d/err" | grep -cF -- "$2")"
+  got="$got wrote=$(grep -cE -e '^curl .*/comments$|-X (POST|PATCH)' "$d/log")"
+  st "$got" "rc=1 said=1 wrote=${3:-0}" "REFUSE ($1): $2"
+}
 
 mkcase ok "$SHA" "$MERGE"
 run ok o/r 7 "$W/ok/seat/verdict.md"; st $? 0 "a merge verdict at the live head of an open pull request is posted"
@@ -285,43 +314,70 @@ st "$(grep -c "$JWTHEAD" "$W/xtrace/jwtcopy")" 1 "(null control: a JWT was signe
 mkcase blocked "$OTHER" "$BLOCKED"
 run blocked o/r 7 "$W/blocked/seat/verdict.md"; st $? 0 "a blocked head-moved verdict posts although its SHA is not the live head"
 mkcase moved "$OTHER" "$MERGE"
-run moved o/r 7 "$W/moved/seat/verdict.md"; st $? 1 "REFUSE: a merge verdict for a head that is not the live one"
-st "$(grep -c 'head moved' "$W/moved/err")" 1 "naming the moved head"
+run moved o/r 7 "$W/moved/seat/verdict.md"; refused moved "head moved: the merge verdict names $SHA, the live head of #7 is $OTHER, and fetching main and the head to test a carry failed"
 st "$(calls moved curl)" 0 "and nothing was minted or posted"
 mkcase late "$SHA" "$MERGE"; printf '{"state": "open", "head": {"sha": "%s"}}' "$OTHER" > "$W/late/pr2.json"
-run late o/r 7 "$W/late/seat/verdict.md"; st $? 1 "REFUSE: the head moved between the mint and the POST"
-st "$(calls late 'curl repos/o/r/issues/7/comments')" 0 "and no comment was posted"
+run late o/r 7 "$W/late/seat/verdict.md"; refused late "head moved: the merge verdict names $SHA, the live head of #7 is $OTHER, and fetching main and the head to test a carry failed"
 st "$(calls late 'curl installation/token')" 1 "the minted token is revoked after that refusal"
 st "$(leftover late)" 0 "and the private directory is gone, token and all"
 mkcase closed "$SHA" "$MERGE"; printf '{"state": "closed", "head": {"sha": "%s"}}' "$SHA" > "$W/closed/pr.json"
-run closed o/r 7 "$W/closed/seat/verdict.md"; st $? 1 "REFUSE: a closed pull request"
+run closed o/r 7 "$W/closed/seat/verdict.md"; refused closed 'is closed; a verdict posts only on an open one'
+mkcase noread "$SHA" "$MERGE"; : > "$W/noread/noread"
+run noread o/r 7 "$W/noread/seat/verdict.md"; refused noread 'could not read pull request #7 on o/r'
+mkcase nostate "$SHA" "$MERGE"; echo '{}' > "$W/nostate/pr.json"
+run nostate o/r 7 "$W/nostate/seat/verdict.md"; refused nostate "pull request #7's JSON has no state or head"
+mkcase badhead not-a-sha "$MERGE"
+run badhead o/r 7 "$W/badhead/seat/verdict.md"; refused badhead "the live head of #7 reads as 'not-a-sha'"
+
+mkcase usage "$SHA" "$MERGE"
+run usage o/r 7; refused usage 'usage: app_comment.sh [--dry-run]'
+mkcase badrepo "$SHA" "$MERGE"
+run badrepo not-a-repo 7 "$W/badrepo/seat/verdict.md"; refused badrepo "repo 'not-a-repo' is not owner/repo"
+mkcase badpr "$SHA" "$MERGE"
+run badpr o/r x7 "$W/badpr/seat/verdict.md"; refused badpr "pull request 'x7' is not a number"
+mkdir "$W/noappid" "$W/nokey" "$W/baddigits"
+cp "$W/id/identity-approver.pem" "$W/noappid/"; cp "$W/id/identity-approver.appid" "$W/nokey/"
+cp "$W/id/identity-approver.pem" "$W/baddigits/"; echo 42x > "$W/baddigits/identity-approver.appid"
+for c in "noappid:App id file missing or empty" "nokey:App private key missing or empty" \
+         "baddigits:App id file must hold digits only"; do
+  mkcase "${c%%:*}" "$SHA" "$MERGE"
+  IDDIR="$W/${c%%:*}" run "${c%%:*}" o/r 7 "$W/${c%%:*}/seat/verdict.md"; refused "${c%%:*}" "${c#*:}"
+done
+mkcase nopriv "$SHA" "$MERGE"; rmdir "$W/nopriv/tmp"
+run nopriv o/r 7 "$W/nopriv/seat/verdict.md"; refused nopriv 'could not create a private directory'
+mkcase nopayload "$SHA" "$MERGE"
+BLOCK=comment.json run nopayload o/r 7 "$W/nopayload/seat/verdict.md"; refused nopayload 'could not write the comment payload'
+mkcase nosign "$SHA" "$MERGE"; : > "$W/nosign/nosign"
+run nosign o/r 7 "$W/nosign/seat/verdict.md"; refused nosign 'signing the App JWT with'
+mkcase noinstall "$SHA" "$MERGE"; : > "$W/noinstall/noinstall"
+run noinstall o/r 7 "$W/noinstall/seat/verdict.md"; refused noinstall 'the App has no installation on o/r'
+mkcase nomint "$SHA" "$MERGE"; : > "$W/nomint/nomint"
+run nomint o/r 7 "$W/nomint/seat/verdict.md"; refused nomint 'minting the installation token failed'
 
 for bad in "LGTM" "Fix review: merge ${SHA:0:7}" "Fix review: merge $SHA extra" "fix review: merge $SHA" \
            "Fix review: blocked $SHA" "Fix review: approve $SHA"; do
   mkcase notverdict "$SHA" "$bad"
-  run notverdict o/r 7 "$W/notverdict/seat/verdict.md"; st $? 1 "REFUSE: a first line outside the verdict grammar: '$bad'"
+  run notverdict o/r 7 "$W/notverdict/seat/verdict.md"; refused notverdict "the first line is not a verdict"
   st "$(calls notverdict curl)" 0 "  and nothing was minted or posted"
 done
 mkcase shared "$SHA" "$MERGE"; mkdir -p "$W/shared/scratchpad"; cp "$W/shared/seat/verdict.md" "$W/shared/scratchpad/v.md"
-run shared o/r 7 "$W/shared/scratchpad/v.md"; st $? 1 "REFUSE: a body file directly in a shared root (gh_comment.py's refusal)"
+run shared o/r 7 "$W/shared/scratchpad/v.md"; refused shared 'gh_comment.py refused the body file'
 st "$(calls shared curl)" 0 "  refused before the mint: nothing minted or posted"
 mkcase absent "$SHA" "$MERGE"
-run absent o/r 7 "$W/absent/seat/none.md"; st $? 1 "REFUSE: an absent body file"
+run absent o/r 7 "$W/absent/seat/none.md"; refused absent 'gh_comment.py refused the body file'
 st "$(wc -l < "$W/absent/log" | tr -d ' ')" 0 "  before any gh, openssl or curl call"
 
 mkcase asauthor "$SHA" "$MERGE"; : > "$W/asauthor/as-author"
-run asauthor o/r 7 "$W/asauthor/seat/verdict.md"; st $? 1 "REFUSE: a post that reads back as the author App (#1233's defect)"
-st "$(grep -c 'posted as hpo-author\[bot\]' "$W/asauthor/err")" 1 "naming the identity it landed as"
+run asauthor o/r 7 "$W/asauthor/seat/verdict.md"; refused asauthor 'comment 55 posted as hpo-author[bot]' 1
 st "$(calls asauthor 'gh api /repos/o/r/issues/comments')" 0 "  and it is not reported as verified"
 st "$(calls asauthor 'curl installation/token')" 1 "  and the token is still revoked"
 mkcase authoronly "$SHA" "$MERGE"
-IDDIR="$W/authoronly" run authoronly o/r 7 "$W/authoronly/seat/verdict.md"; st $? 1 "REFUSE: only the author App's key present; it is never used"
+IDDIR="$W/authoronly" run authoronly o/r 7 "$W/authoronly/seat/verdict.md"; refused authoronly 'App id file missing or empty'
 st "$(wc -l < "$W/authoronly/log" | tr -d ' ')" 0 "  before any gh, openssl or curl call"
 mkcase readoff "$SHA" "$MERGE"; : > "$W/readoff/readback-off"
-run readoff o/r 7 "$W/readoff/seat/verdict.md"; st $? 1 "REFUSE: a comment that does not read back byte-identical"
-st "$(grep -c 'did not read back byte-identical' "$W/readoff/err")" 1 "naming the id it left on the record"
+run readoff o/r 7 "$W/readoff/seat/verdict.md"; refused readoff 'comment 55 is on the record but did not read back byte-identical' 1
 mkcase postfail "$SHA" "$MERGE"; : > "$W/postfail/refuse-post"
-run postfail o/r 7 "$W/postfail/seat/verdict.md"; st $? 1 "a refused POST exits non-zero"
+run postfail o/r 7 "$W/postfail/seat/verdict.md"; refused postfail 'the comment POST was refused; nothing posted' 1
 st "$(calls postfail 'curl installation/token')" 1 "the token is revoked after the failed POST"
 st "$(leftover postfail)" 0 "the private directory is gone after the failed POST"
 st "$(leaks postfail)" 0 "and no secret text reached stdout or stderr"
@@ -331,7 +387,7 @@ run dry --dry-run o/r 7 "$W/dry/seat/verdict.md"; st $? 0 "--dry-run passes ever
 st "$(calls dry curl)" 0 "and makes no curl call: nothing minted, nothing posted"
 st "$(calls dry openssl)" 0 "and signs nothing"
 mkcase drymoved "$OTHER" "$MERGE"
-run drymoved --dry-run o/r 7 "$W/drymoved/seat/verdict.md"; st $? 1 "--dry-run still refuses what a real run would"
+run drymoved --dry-run o/r 7 "$W/drymoved/seat/verdict.md"; refused drymoved "head moved: the merge verdict names $SHA, the live head of #7 is $OTHER, and fetching main and the head to test a carry failed"
 
 crun() { # name live-head [fork] -> app_comment run from the repository, the PR's head ref at live-head
   # A pull request of ours has its head on a branch of origin too; a fork's is
@@ -339,20 +395,49 @@ crun() { # name live-head [fork] -> app_comment run from the repository, the PR'
   gr push -q -f origin "$2:refs/pull/7/head" "${3:+:refs/heads/pr7}${3:-$2:refs/heads/pr7}" 2>/dev/null
   mkcase "$1" "$2" "Fix review: merge $CV"
   run "$1" o/r 7 "$W/$1/seat/verdict.md"; }
+gr push -q -f origin "$CPIN:refs/pull/7/head"
+mkcase otherhead "$OTHER" "Fix review: merge $CV"
+run otherhead o/r 7 "$W/otherhead/seat/verdict.md"; refused otherhead 'and the fetched head is not it'
 # A pin-only head the verdict carries to (P264).
 crun pin "$CPIN"; st $? 0 "a merge verdict posts at a pin-only head it carries to (P264)"
 st "$(tail -n 1 "$W/pin/posted.body")" "carry: $CV -> $CPIN, app_approve.sh --carry: yes" "with the carry as the body's last line"
 st "$(head -n 3 "$W/pin/posted.body" | cmp -s - "$W/pin/seat/verdict.md" && echo same)" same "under the verdict file, byte for byte"
 st "$(grep -c "^app_comment: CARRY $CV -> $CPIN: carry: $CV -> $CPIN, app_approve.sh --carry: yes$" "$W/pin/out")" 1 "printing the carry line"
 st "$(grep -c '^READBACK id=55 .* identical=True' "$W/pin/out")" 1 "and the carried body reads back identical"
-crun code "$CCODE"; st $? 1 "REFUSE: a merge verdict at a head moved by a commit of the branch's own changing code"
+crun code "$CCODE"; refused code "and it does not carry: "
 st "$(grep -c "head moved: .*does not carry: .*${CCODE:0:9} change its content" "$W/code/err")" 1 "refused 'head moved', with the carry's reason"
 st "$(calls code curl)" 0 "and nothing was minted or posted"
-crun forkpin "$CPIN" fork; st $? 1 "REFUSE: the same pin-only head when it is only refs/pull/7/head (a fork's)"
+crun forkpin "$CPIN" fork; refused forkpin "and it does not carry: "
 st "$(grep -c "head moved: .*does not carry: .*no branch tip of origin" "$W/forkpin/err")" 1 "refused as a head that is not ours"
 st "$(calls forkpin curl)" 0 "and nothing was minted or posted"
 st "$(grep -c '^carry:' "$W/ok/posted.body")" 0 "an unmoved head posts with no carry line (null control)"
 st "$(grep -c 'CARRY' "$W/ok/out")" 0 "and prints none"
+
+# The class word (#4511), asked of the real policy_lint.mjs --verdict-class.
+mkcase untaught "$SHA" "Fix review: blocked $SHA zz-word: x"
+run untaught o/r 7 "$W/untaught/seat/verdict.md"; st $? 1 "REFUSE: a blocked verdict whose class word is taught nowhere"
+st "$(grep '^app_comment: REFUSE: ' "$W/untaught/err" | grep -F 'zz-word' | grep -cF 'seat-refused')" 1 "naming the word and the taught list"
+st "$(wc -l < "$W/untaught/log" | tr -d ' ')" 0 "  before any gh, openssl or curl call"
+mkcase alias "$SHA" "Fix review: blocked $SHA test-gap: x"
+run alias o/r 7 "$W/alias/seat/verdict.md"; st $? 1 "REFUSE: a blocked verdict whose class word is an alias"
+st "$(grep '^app_comment: REFUSE: ' "$W/alias/err" | grep -cF 'write `mutation-vacuous`')" 1 "naming the taught word"
+mkdir "$W/badnode"; printf '#!/bin/sh\necho planted crash >&2; exit 3\n' > "$W/badnode/node"; chmod +x "$W/badnode/node"
+mkcase nolint "$SHA" "$BLOCKED"
+PATH="$W/badnode:$PATH" run nolint o/r 7 "$W/nolint/seat/verdict.md"; st $? 1 "REFUSE: the word check itself fails"
+st "$(grep '^app_comment: REFUSE: ' "$W/nolint/err" | grep -cF 'policy_lint.mjs --verdict-class failed (rc 3)')" 1 "naming the tool"
+mkcase relayed "$SHA" "Fix review: blocked $SHA zz-word: x"
+HPO_VERDICT_RELAYED=1 run relayed o/r 7 "$W/relayed/seat/verdict.md"; st $? 0 "a relayed verdict posts with the word as written: its seat has gone"
+mkcase relayedmoved "$OTHER" "$MERGE"
+HPO_VERDICT_RELAYED=1 run relayedmoved o/r 7 "$W/relayedmoved/seat/verdict.md"; st $? 1 "  and a relayed merge at a moved head is still refused"
+taught=$(awk '/^const VERDICT_CLASSES = \[/ { on = 1 } on; on && /^\]/ { exit }' "$_root/.claude/workflows/web-fix-wave.js" \
+         | grep -v '^ *//' | grep -o "'[a-z][a-z0-9-]*'" | tr -d "'")
+bad=""; k=0
+for c in $taught; do
+  k=$((k + 1)); mkcase taught "$SHA" "Fix review: blocked $SHA $c: x"
+  run taught --dry-run o/r 7 "$W/taught/seat/verdict.md" || bad="$bad $c"
+done
+st "$bad" "" "every taught class word passes (null control)"
+st "$([ "$k" -ge 31 ] && echo yes)" yes "  over the whole list the wave script teaches ($k words)"
 
 echo "app_comment self-test: $N checks, $FAILS failed"
 [ "$FAILS" -eq 0 ]

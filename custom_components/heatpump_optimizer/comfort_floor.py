@@ -43,7 +43,8 @@ def raised_floor(
     # Whatever raised the floor, the band never squeezes shut: a floor at or
     # above the ceiling makes the solve infeasible and the comfort penalty
     # unbounded.
-    return np.minimum(low, high - BAND_GAP_C), comfort, mold
+    held: np.ndarray = np.minimum(low, high - BAND_GAP_C)
+    return held, comfort, mold
 
 
 def mark_room_floor(

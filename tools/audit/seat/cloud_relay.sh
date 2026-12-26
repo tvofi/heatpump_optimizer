@@ -32,6 +32,9 @@
 # Anything else (a bracketed merge suffix, unbalanced brackets, a bracketed
 # tail whose class is not `[a-z-]+: <reason>`) is refused unchanged: dropping a
 # suffix from a merge would be lossy, and push-verdict's own refusal names the rest.
+# A `blocked` class word that policy_lint.mjs --verdict-class does not pass is posted as
+# written, since the reviewer has ended, and named:
+#   cloud_relay: VERDICT-CLASS #<pr> <head40> <word>: <the tool's last line>
 #
 # --watch is the orchestrator's poll loop: every N seconds (default 120) it runs
 # the probe arm, `git ls-remote origin 'refs/heads/probe/*'`. A ref that is not
@@ -340,12 +343,19 @@ except Exception: pass' 2>/dev/null || true)
     echo "cloud_relay: review/$pr already carries this verdict's tree (tip ${tip:0:12}); $ref $sha recorded as relayed, nothing pushed"
     return 0
   fi
+  # THE CLASS WORD (#4511) is named, never refused: the reviewer has ended and cannot repost, so the
+  # verdict is posted as written. `merge` carries none.
+  if [[ $first == "Fix review: blocked "* ]]; then
+    local word; read -r _ _ _ _ word _ <<< "$first"; word=${word%:}
+    out=$(node "$HERE/../../policy/policy_lint.mjs" --verdict-class "$word" 2>&1) \
+      || echo "cloud_relay: VERDICT-CLASS #$pr $head $word: $(last_line "$out")"
+  fi
   # A push refused non-fast-forward (review/<pr> moved since push-verdict read its tip) is
   # re-applied: push-verdict reads the fresh tip again and appends the same verdict there,
   # never forcing. A fresh tip that already carries this verdict's tree is not re-applied.
   while :; do
     tries=$((tries + 1))
-    out=$(push_run "$pr" "$d/verdict.md" "$d/ev" 2> "$d/push.err") && { cat "$d/push.err" >&2; break; }
+    out=$(HPO_VERDICT_RELAYED=1 push_run "$pr" "$d/verdict.md" "$d/ev" 2> "$d/push.err") && { cat "$d/push.err" >&2; break; }
     cat "$d/push.err" >&2; printf '%s\n' "$out"
     grep -Eq 'non-fast-forward|fetch first' "$d/push.err" || return 1
     if tip=$(review_tip "$pr") && [ -n "$tip" ] && [ "$(git rev-parse "$tip^{tree}")" = "$wt" ]; then
@@ -1336,17 +1346,17 @@ EOF
     git -C "$t/o.git" fetch -qf "$t/pr" "HEAD:refs/heads/probe/rev-9-${n:0:8}"; }
   : > "$t/seen"; vstub=$t/vstub.sh
   printf '#!/bin/sh\nhead -n 1 "$2" > "%s/seen"\n' "$t" > "$vstub"; chmod +x "$vstub"; HPO_RELAY_PUSH=$vstub
-  bl "Fix review: blocked $h [mutation: a fix line deleted]"
+  bl "Fix review: blocked $h [claims: a fix line deleted]"
   chk "a bracketed blocked tail relays" 0 relay 9 $n $h
-  chk "it was rewritten losslessly" 0 test "$(cat "$t/seen")" = "Fix review: blocked $h mutation: a fix line deleted"
-  bl "Fix review: blocked $h [mutation: a fix line deleted]"
+  chk "it was rewritten losslessly" 0 test "$(cat "$t/seen")" = "Fix review: blocked $h claims: a fix line deleted"
+  bl "Fix review: blocked $h [claims: a fix line deleted]"
   out=$(relay 9 $n $h 2>&1); chk "the log line names the rewrite" 0 test "${out#*normalised first line}" != "$out"
-  bl "Fix review: blocked $h mutation: a fix line deleted"
+  bl "Fix review: blocked $h claims: a fix line deleted"
   chk "an unbracketed blocked line relays unchanged (null control)" 0 relay 9 $n $h
-  chk "and is seen unchanged" 0 test "$(cat "$t/seen")" = "Fix review: blocked $h mutation: a fix line deleted"
+  chk "and is seen unchanged" 0 test "$(cat "$t/seen")" = "Fix review: blocked $h claims: a fix line deleted"
   bl "Fix review: merge $h [class: none]"
   chk "a bracketed merge suffix is refused, not stripped" 2 relay 9 $n $h
-  bl "Fix review: blocked $h [mutation: [nested] reason]"
+  bl "Fix review: blocked $h [claims: [nested] reason]"
   chk "a nested bracket is refused" 2 relay 9 $n $h
   bl "Fix review: blocked $h [Mutation: x]"
   chk "a bracketed class outside [a-z-]+ is refused" 2 relay 9 $n $h
@@ -1541,6 +1551,27 @@ EOF
   mk 5 $h $h $n; HPO_RELAY_PUSH=; HPO_RELAY_CONFIRM=$cstub; CONFIRM=1; rm -f "$t/confirmed"
   chk "with the real bus.sh push-verdict the relay passes" 0 relay 5 $n $h
   chk "and confirms the remote tip as carrying its verdict tree" 0 test "$(cat "$t/confirmed" 2>/dev/null)" = "5 $(rtip 5)"
+  # THE CLASS WORD (#4511), through the real bus.sh push-verdict: posted as written, and named.
+  mkw() { # mkw <first line's tail after "Fix review: ">: PR 5's probe ref, its ledgers emptied
+    rm -rf "$t/pr" "$t/state/cloud-relayed"*; throwaway_git_init "$t/pr" -q; mkdir "$t/pr/ev"; echo "$((c=c+1)) $h" > "$t/pr/ev/e"
+    printf 'Fix review: %s\n\nbus-nonce: %s\n' "$1" "$n" > "$t/pr/verdict.md"
+    git -C "$t/pr" add -A; git -C "$t/pr" commit -qm "verdict 5 $h"; git -C "$t/o.git" fetch -qf "$t/pr" "HEAD:refs/heads/probe/rev-5-${n:0:8}"
+    rm -f "$t/confirmed"; out=$(probe_arm 2>&1); }
+  posted5() { [ "$(cat "$t/confirmed" 2>/dev/null)" = "5 $(rtip 5)" ] && [ "$(git -C "$t/o.git" show refs/heads/review/5:VERDICT.md | sed -n 1p)" = "Fix review: $1" ]; }
+  mkw "blocked $h zz-word: x"
+  chk "a relayed zz-word is posted as written, in one pass" 0 posted5 "blocked $h zz-word: x"
+  chk "and named, with the taught list" 0 grep -q "^cloud_relay: VERDICT-CLASS #5 $h zz-word: policy_lint: .*seat-refused" <<< "$out"
+  chk "and no try is spent on it" 0 test ! -s "$t/state/cloud-relayed.tries"
+  chk "and no probe-refused line opens" 1 grep -q "probe-refused" "$LV"
+  mkw "blocked $h test-gap: x"
+  chk "a relayed alias is posted as written" 0 posted5 "blocked $h test-gap: x"
+  chk "and named with its taught word" 0 grep -q "^cloud_relay: VERDICT-CLASS #5 $h test-gap: policy_lint: .*write .mutation-vacuous" <<< "$out"
+  mkw "blocked $h claims: x"
+  chk "a relayed taught word is posted (null control)" 0 posted5 "blocked $h claims: x"
+  chk "and prints no VERDICT-CLASS line" 1 grep -q "VERDICT-CLASS" <<< "$out"
+  mkw "merge $h"
+  chk "a relayed merge is posted (null control)" 0 posted5 "merge $h"
+  chk "and prints no VERDICT-CLASS line: a merge has no class word" 1 grep -q "VERDICT-CLASS" <<< "$out"
   HPO_RELAY_PUSH=$stub; CONFIRM=
   # the probe arm's other refs: any probe/* that is not rev-* is OWED on every pass until disposed
   # The level is <log>.level, rewritten by each pass: appended to the log, every pass's copy

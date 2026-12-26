@@ -5,18 +5,19 @@ one of them asks before it starts, in a per-coordinator side table
 (``boost.py``'s and ``whatif.py``'s discipline), so the coordinator class
 holds no state it never computes with.
 
-THE MAIN SOLVE. One in flight. A request that lands while it runs is recorded
-as ONE re-run the in-flight solve's ``finally`` honours (#1754), so an input
-changed mid-solve is actuated in the cycle that is running, not dropped until
-the next. A request that lands while a refresh is fetching or actuating but
-not solving is recorded as ONE trailing refresh, scheduled when that refresh
-ends: Home Assistant's debouncer drops a call made while it executes, which
-left a write made then unplanned until the next interval (D1-s1-03).
+THE MAIN SOLVE. One in flight. A request that lands while it runs, or while
+its refresh fetches or actuates, is recorded as ONE trailing refresh,
+scheduled when that refresh ends (#1754): Home Assistant's debouncer drops a
+call made while it executes, which left a write made then unplanned until the
+next interval (D1-s1-03). It never solves again inside the running refresh: a
+finished plan then waited, unpublished, for as long as requests kept coming.
 
 THE BACKGROUND BUDGET. One background what-if (the fuse advisor, a price
-tile) per main solve, so a cycle never stacks them (D9-s1-02). The debug
-collection's finalize self-test is exempt: it runs once per finalize, never
-per cycle, and exists to answer.
+tile) per main solve, so a cycle never stacks them (D9-s1-02). It runs after
+the plan is published and actuated, not in the first cycle that lands a plan
+and not where a refresh is waiting, and it stops when the next cycle is due or
+a refresh is asked for. The debug collection's finalize self-test is exempt:
+it runs once per finalize, never per cycle, and exists to answer.
 
 THE USER'S SLOT. One user what-if solving and the newest one waiting: an ask
 overtaken by a newer one while it waits is answered from the held answer,
@@ -44,7 +45,9 @@ from __future__ import annotations
 
 import asyncio
 import contextvars
-from collections.abc import AsyncIterator, Mapping
+import logging
+import time
+from collections.abc import AsyncIterator, Awaitable, Callable, Mapping
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
@@ -54,9 +57,15 @@ from weakref import WeakKeyDictionary
 from .const import DOMAIN, MODE_AUTO, MODE_ECONOMY
 from .payload import Payload
 
+_LOGGER = logging.getLogger(__name__)
+
 #: ``hass.data`` key, set when Home Assistant stops: a solve the reap breaks is
 #: neither a worker fault nor a solve failure (D1-s1-01).
 WORKER_STOPPING = f"{DOMAIN}_worker_stopping"
+
+
+#: Fenced steps: what each runs and its log line if skipped.
+type Steps = tuple[tuple[Callable[[], Any], str], ...]
 
 
 @dataclass
@@ -67,10 +76,14 @@ class SolveGate:
     solving: bool = False
     #: The mode the current main solve started in.
     entry_mode: str = ""
-    #: A request landed during that solve; it re-runs once (#1754).
-    rerun: bool = False
-    #: A request landed during a refresh that was not solving; one refresh follows it.
+    #: A request landed during a solve or the refresh around it; one refresh follows, once that has published.
     trailing: bool = False
+    #: The finished solve's what-if steps, for after its plan is published.
+    extras: Steps = ()
+    #: The running extra solve's time limit; a refresh request ends it.
+    what_if: asyncio.Timeout | None = None
+    #: A plan has been published since this start.
+    landed: bool = False
     #: The current main solve's one background what-if has been spent.
     background_taken: bool = False
     #: The last refresh's solve answer: None ran, else its reason code.
@@ -125,20 +138,20 @@ def gate_for(owner: Any) -> SolveGate:
 def absorb_request(gate: SolveGate, refreshing: bool) -> bool:
     """Whether a refresh request is absorbed by work already running.
 
-    Solving: the in-flight solve re-runs once. Refreshing without a solve:
-    one refresh trails it. Otherwise False, and the caller requests as usual.
+    One refresh trails it, never a solve inside it: the plan in hand is
+    published first, and an extra solve gives way. Otherwise False, and the
+    caller requests as usual.
     """
-    if gate.solving:
-        gate.rerun = True
-        return True
-    if refreshing:
+    if gate.solving or refreshing:
+        if gate.what_if is not None and not gate.what_if.expired():  # true from the moment it runs out
+            gate.what_if.reschedule(0.0)
         gate.trailing = True
         return True
     return False
 
 
 def begin_solve(gate: SolveGate, mode: str = "") -> bool:
-    """Start a main solve in ``mode``; False, with a re-run recorded, when one is in flight.
+    """Start a main solve in ``mode``; False, with a trailing refresh recorded, when one is in flight.
 
     A started solve opens a fresh background budget.
     """
@@ -147,6 +160,7 @@ def begin_solve(gate: SolveGate, mode: str = "") -> bool:
     gate.solving = True
     gate.entry_mode = mode
     gate.background_taken = False
+    gate.extras = ()
     CURRENT.set(gate)
     return True
 
@@ -162,11 +176,61 @@ def worker_stopping(hass: Any) -> bool:
     return isinstance(data, dict) and bool(data.get(WORKER_STOPPING))
 
 
-def end_solve(gate: SolveGate) -> bool:
-    """End the main solve; whether a re-run was recorded during it (taken)."""
+def end_solve(gate: SolveGate, mode: str) -> None:
+    """End the main solve; a request made during it is dropped where a fixed ``mode`` superseded it (D1-s1-02)."""
     gate.solving = False
-    rerun, gate.rerun = gate.rerun, False
-    return rerun
+    if mode_superseded(gate, mode):
+        gate.trailing = False
+
+
+async def async_publish_solved(
+    coord: Any, build: Callable[[], Payload], publish: Callable[..., Awaitable[None]], step: Callable[..., Awaitable[Any]],
+) -> Steps:
+    """Publish the plan this cycle solved, before a write or another solve can hold it; the what-if steps that may follow.
+
+    Empty where nothing was solved, in the first cycle that lands a plan after a
+    start, and while the entities still read unavailable: that cycle ends first.
+    A publication that raises is logged by ``step`` and never keeps the pump from its write.
+    """
+    gate = gate_for(coord)
+    extras, gate.extras = gate.extras, ()
+    if not extras:
+        return ()
+    seen = (coord.data or {}).get("sensor_advisor")  # ranked again at the cycle's end
+    await step(lambda: publish({**build(), **({"sensor_advisor": seen} if seen else {})}),
+               "Publishing the solved plan ahead of the pump's write skipped: %s")
+    first, gate.landed = not gate.landed, True
+    return extras if coord.last_update_success and not first else ()
+
+
+async def async_what_if(
+    gate: SolveGate, extras: Steps, publish: Callable[[], Awaitable[None]], step: Callable[..., Awaitable[Any]], interval_min: float,
+) -> float:
+    """Run the one background what-if a cycle may add, among ``extras``; the seconds it took off the wait for the next cycle.
+
+    The cycle publishes what it knows first. The what-if ends unfinished, its
+    job stopped, when the next cycle is due or a refresh is asked for.
+    """
+    if not extras or gate.trailing:
+        return 0.0
+    began = time.monotonic()
+    await publish()
+    try:
+        async with asyncio.timeout(60.0 * interval_min) as gate.what_if:
+            for run, skipped in extras:
+                await step(run, skipped)
+    except TimeoutError:
+        _LOGGER.debug("The background what-if gave way to the next cycle")
+    finally:
+        gate.what_if = None
+    return time.monotonic() - began
+
+
+async def async_warn_unplanned(gate: SolveGate, mode: Callable[[], str], minutes: float, _now: Any) -> None:
+    """Say so in the log where no plan is out ``minutes`` after a start: a long first solve is silent otherwise."""
+    if not gate.landed and mode() in (MODE_AUTO, MODE_ECONOMY):
+        _LOGGER.warning("No heating plan %g minutes after the start; the first optimization %s", minutes,
+                        "is still running" if gate.solving else "has not finished")
 
 
 def take_trailing(gate: SolveGate) -> bool:

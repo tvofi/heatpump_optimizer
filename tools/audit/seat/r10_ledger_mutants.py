@@ -21,12 +21,15 @@ print rc=0 fails=0 each. `--self-test` runs no plant and pins the sweep's
 preconditions: every anchor occurs exactly once, every plant changes its text,
 and every Python mutant parses.
 """
+import ast
 import re
 import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "dev" / "audit" / "harnesses"))
+import mutant_guard  # noqa: E402 -- restores on a kill and refuses a leftover mutant
 BUS = "tools/audit/seat/bus.sh"
 LEDGER, RELAY, TICK, OPENER = ("tools/audit/seat/ledger.py", "tools/audit/seat/cloud_relay.sh",
                                "tools/audit/seat/orchestrator_tick.py", "tools/audit/seat/open_pr.sh")
@@ -80,7 +83,7 @@ PLANTS = {
     "L11_bad_row_read": (LEDGER, "            raise Unreadable(f\"{EVENTS}: a row '{op} {kind} {sha}' of no ledger shape\")",
                          "            pass"),
     "L12_board_owed_rc0": (LEDGER, "            return 1 if open_ else 0", "            return 0"),
-    "L13_state_ref_owed": (LEDGER, "        if STATE_REF.match(t):", "        if False:"),
+    "L13_no_pr_owed_ignored": (LEDGER, "        if not topic_grammar.owes_pr(t):", "        if False:"),
     "L14_disposition_ignored": (LEDGER, '        elif disp.get(ref, ("",))[0] == sha:', "        elif False:"),
     "L15_reader_persists": (LEDGER, "        if persist:\n            _write(home / EVENTS", "        if True:\n            _write(home / EVENTS"),
     "L16_moved_design_owed": (LEDGER, "if not m or designs.get(t) != m.group(1):", "if not m:"),
@@ -165,6 +168,10 @@ def self_test():
                 ok = False
             ck(f"{name}: the mutant parses", ok)
     ck("every plant's target has an owner self-test", all(t in OWNER for t, _, _ in PLANTS.values()))
+    src = Path(__file__).read_text()
+    ck("main keeps its guard and selector (#4635, #4636), and an unarmed copy is seen (planted)",
+       not mutant_guard.defects(ast.parse(src))
+       and "guard" in mutant_guard.defects(ast.parse(src.replace("mutant_guard.arm(", "str("))))
     print(f"r10_ledger_mutants self-test: {passed + failed} checks, {failed} failed")
     return 1 if failed else 0
 
@@ -180,11 +187,8 @@ def main(argv):
         for owner in sorted(set(OWNER.values())):
             report(f"null:{owner}", *target_self_test(owner))
         return 0
-    names = argv or list(PLANTS)
-    unknown = [n for n in names if n not in PLANTS]
-    if unknown:
-        print(f"unknown plant(s): {unknown}", file=sys.stderr)
-        return 2
+    names = mutant_guard.select(PLANTS, argv)
+    mutant_guard.arm(targets, root=ROOT)
     survivors = []
     for name in names:
         target, old, new = PLANTS[name]

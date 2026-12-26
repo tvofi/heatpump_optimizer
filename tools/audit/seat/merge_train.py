@@ -566,6 +566,7 @@ FINAL_READERS = {
     ("tools/audit/seat/merge_train.py", "Train.classify_at"): "the first read of the two-step: a red GATE is re-read against busy/sweep right after",
     ("tools/audit/seat/merge_train.py", "Train.wait_ci"): "the first read of the poll: a red GATE is re-read against busy right after",
     ("tools/audit/seat/merge_train.py", "green_instant"): "a replay of a merged head's concluded history: every gate it reads is settled",
+    ("tools/audit/seat/merge_train.py", "first_owed_red"): "a replay of a reviewed head's recorded history: a red is the answer it is asked for",
     ("tools/audit/seat/merge_train.py", "Train.main_green"): "main's tip: a push to main runs the full code run, no edit-run deferral exists there",
     ("tools/audit/seat/orchestrator_tick.py", "Tick._classify_reading"): "the fallback when classify_at cannot run: a red stays red (fail closed)",
 }
@@ -718,17 +719,32 @@ def green_gate_end(check_runs) -> "str | None":
         return None
 
 
+def replay(runs):
+    """(instant, the runs as they stood then) at each start and completion stamp of a head's
+    check-run history (every attempt, `filter=all`): a run started by then and not completed
+    reads in progress."""
+    for at in sorted({c[k] for c in runs for k in ("started_at", "completed_at") if c.get(k)}):
+        yield at, [c if c.get("completed_at") and c["completed_at"] <= at
+                   else dict(c, status="in_progress", conclusion=None)
+                   for c in runs if c.get("started_at") and c["started_at"] <= at]
+
+
 def green_instant(runs, required) -> "str | None":
     """Carry 9, the recorder carry 0's benchmark reads: the earliest instant at
-    which `classify` reads GREEN over a head's check-run history (every attempt,
-    `filter=all`), replayed at each start and completion stamp -- a run started
-    by then and not completed reads in progress. Path-neutral: the chains and the
+    which `classify` reads GREEN over a head's `replay`. Path-neutral: the chains and the
     train landed heads whose history GitHub keeps alike. None: never GREEN."""
-    stamps = sorted({c[k] for c in runs for k in ("started_at", "completed_at") if c.get(k)})
-    for at in stamps:
-        seen = [c if c.get("completed_at") and c["completed_at"] <= at else dict(c, status="in_progress", conclusion=None)
-                for c in runs if c.get("started_at") and c["started_at"] <= at]
+    for at, seen in replay(runs):
         if classify(latest_runs(seen), required, FINAL)[0] == "green":  # mut:greenat
+            return at
+    return None
+
+
+def first_owed_red(runs, required) -> "str | None":
+    """#3656, the reviewer's early return: the earliest instant at which `classify` reads RED
+    over a head's `replay`, a cancelled owed check included (`run_state`). None: never RED. No
+    seat calls it live; dev/audit/harnesses/r12_early_red_replay.py reads it over past dispatches."""
+    for at, seen in replay(runs):
+        if classify(latest_runs(seen), required, FINAL)[0] == "red":  # mut:owedred
             return at
     return None
 
@@ -1168,7 +1184,10 @@ def classify_cmd(t: "Train", sha: str, pr, on_main: bool, stage: "str | None" = 
 # rule) is the PR's finding; one the diff cannot reach is main's, inherited and
 # still unowed. CI-4 (owner 2026-11-21): the reading needs no merge-base job,
 # which a cancelled main push run never concluded; a scope that cannot be read
-# (FULL, git unable to diff) counts every red.
+# (FULL, git unable to diff) counts every red. A reached red is main's too when
+# the same step is red in the latest SELFTESTS job on main that did conclude
+# (`main_selftest_job`, D13-s2-01); with no such job, or one that cannot be
+# read, it stays the PR's, so no reading waits on a job of main.
 SELFTESTS = "governance / instrument-self-tests"
 #: The push-only step: SELFTEST_TRACE (strace) is set on a push to main alone,
 #: so its red is main's read-set table, never a pull request's diff.
@@ -1176,6 +1195,9 @@ SELFTESTS_PUSH_ONLY = frozenset({"Refuse a self-test read set the committed tabl
 #: A commit's SELFTESTS check runs alone, one page: a main commit carries over
 #: 100 check runs, so an unfiltered first page can miss the job.
 SELFTESTS_RUNS = "check-runs?check_name=governance%20%2F%20instrument-self-tests&per_page=100"
+#: main's newest pushes, one page: how far back `main_selftest_job` looks for a
+#: concluded job. 45 pushes in a row held none on 2026-12-24.
+MAIN_PUSHES = "actions/workflows/ci.yml/runs?branch=main&event=push&per_page=50"
 
 
 #: A step or job conclusion that is red: review_packet.RED, the repository's one
@@ -1247,6 +1269,22 @@ def selftest_job(runs) -> "dict | None":
     return max(mine, key=lambda r: int(r["id"])) if mine else None
 
 
+def main_selftest_job(pushes, runs_at) -> "dict | None":
+    """The latest SELFTESTS job on main that concluded success or a step-read
+    red: over <pushes>, main's pushed commits newest first, the first whose
+    check runs (`runs_at(sha)`, None unreadable) hold one. A cancelled, skipped
+    or running job graded no step and is walked past; an unreadable commit ends
+    the walk with None, so an older red is never read over a newer job."""
+    for sha in pushes:
+        runs = runs_at(sha)
+        if runs is None:
+            return None
+        job = selftest_job([r for r in runs if _job_conclusion(r) in {"success"} | SELFTESTS_STEP_READ])
+        if job:
+            return job
+    return None
+
+
 def _red_steps(steps) -> "set[str]":
     return {s.get("name") for s in steps if s.get("conclusion") in RED_CONCLUSIONS}
 
@@ -1296,14 +1334,17 @@ def _job_conclusion(job: dict) -> str:
     return job.get("conclusion") if job.get("status") == "completed" else str(job.get("status"))
 
 
-def introduced_at(head_runs, scope, job_steps) -> "tuple[list[str] | None, str]":
+def introduced_at(head_runs, scope, job_steps, main_job) -> "tuple[list[str] | None, str]":
     """(introduced names, how read) from the head's check runs; `scope()` reads
     the gated step names the diff's scope leaves out (None: every red counts) and
     `job_steps(job id)` one job's steps (None unreadable), each called only when
-    the head's latest SELFTESTS job is red. Names None: that job has not
+    the head's latest SELFTESTS job is red. `main_job()` is main's latest
+    concluded one (`main_selftest_job`), read only when a reached step is red: a
+    step red there too is main's and leaves the names; None, or a job whose steps
+    cannot be read, clears nothing. Names None: the head's job has not
     concluded (a wait). No run, or a clean conclusion, is ([], ...) at no read.
     A job concluding timed_out adds JOB_TIMED_OUT unless the step it cancelled
-    is out of scope. Any head input with no reading (unreadable, a job-level
+    is out of scope: the steps after it are unread, whatever main reads. Any head input with no reading (unreadable, a job-level
     cancelled, a red job with no red step) raises ValueError: fail closed,
     never an empty list."""
     hj = selftest_job(head_runs)
@@ -1323,12 +1364,16 @@ def introduced_at(head_runs, scope, job_steps) -> "tuple[list[str] | None, str]"
         raise ValueError(f"the head's {SELFTESTS} job {hj['id']} concluded {hc} with no red step")
     unreached = scope()
     names = introduced_reds(hs, unreached)
+    mj = main_job() if names else None
+    shared = sorted(set(names) & _red_steps((job_steps(mj["id"]) if mj else None) or ()))
+    names = [n for n in names if n not in shared]
     hung = {x.get("name") for x in hs if x.get("conclusion") == "cancelled"}
     if hc == "timed_out" and not (hung and hung <= set(unreached or ())):
         names.insert(0, JOB_TIMED_OUT)
     return names, (f"head job {hj['id']} {hc} scope "
                    + (f"leaves {len(unreached)} step(s) out" if unreached is not None
-                      else "unread: every head red counts"))
+                      else "unread: every head red counts")
+                   + (f"; red on main too (job {mj['id']}): {', '.join(shared)}" if shared else ""))
 
 
 def introduced_cmd(t: "Train", head: str, base: "str | None") -> "tuple[int, str]":
@@ -1868,6 +1913,63 @@ NEW_ROWS_FIXTURE = {"tests/ci_budgets.json": (
     '{\n "archscore.hub_solve_writes": 41,\n "archscore.shape_copies": 66,\n "reason": "new row"\n}\n')}
 JUSTIFIED_BODY = ("## Summary\n\nRaise.\n\n## Raise justification\n\n- Payments tried: none left.\n"
                   "- Architecture score: dS +0.4 IMPROVES\n")
+
+
+def noisy_driver_merge(d, files: "dict | None" = None, stale: bool = False) -> dict:
+    """A repository at <d>, its own `origin`, holding one pull request whose
+    clean merge of main ran a merge driver that writes to stderr, as this
+    repository's drivers do: {"approved", "merged", "edited" (a branch commit on
+    top of the merge), "stderr" (what the driver wrote)}. <stale>: the clone's
+    origin/main is still the fork point. For a self-test that runs a program's
+    own git runner, which `carry_fixture` cannot; the tick's uses it too."""
+    from throwaway_git import throwaway_git_init
+    env = throwaway_git_init(d, "-q", "-b", "main")
+
+    def git(*a, err: bool = False) -> str:
+        r = subprocess.run(["git", *a], cwd=d, env=env, capture_output=True, text=True, check=True)
+        return r.stderr if err else r.stdout.strip()
+
+    def commit(first: str, last: str, msg: str, more: "dict | None" = None) -> str:
+        for f, text in {**(more or {}), "ledger": "\n".join([first, *"abcdefgh", last, ""])}.items():
+            (Path(d) / f).parent.mkdir(parents=True, exist_ok=True)
+            (Path(d) / f).write_text(text)
+        git("add", "-A")
+        git("commit", "-qm", msg)
+        return git("rev-parse", "HEAD")
+
+    git("config", "merge.noisy.driver", "echo noisy driver: resolved >&2; git merge-file %A %O %B")
+    git("remote", "add", "origin", str(d))
+    fork = commit("1", "1", "fork", {".gitattributes": "ledger merge=noisy\n", **(files or {})})
+    git("checkout", "-qb", "pr")
+    out = {"approved": commit("2", "1", "the pull request")}
+    git("checkout", "-q", "main")
+    commit("1", "3", "main moves")
+    git("checkout", "-q", "pr")
+    out["stderr"] = git("merge", "-q", "--no-ff", "-m", "Merge main", "main", err=True)
+    out["merged"] = git("rev-parse", "HEAD")
+    out["edited"] = commit("2", "4", "one more line")
+    git("update-ref", "refs/remotes/origin/main", fork if stale else "main")
+    return out
+
+
+def carry_fixture(world: dict, argv: list[str]) -> "tuple[int, str] | None":
+    """A stubbed `run`'s answer to approval_carries' git reads for an approval
+    at world["carried"], a commit whose own diff the head left unchanged. None:
+    not a read of that commit's carry."""
+    a, tree = world.get("carried"), "7" * 40
+    if not a:
+        return None
+    if argv[:2] == ["git", "cat-file"] or argv[:4] == ["git", "merge-base", "--is-ancestor", a]:
+        return 0, ""
+    if argv[:3] == ["git", "merge-base", "origin/main"]:
+        return 0, "e" * 40 + "\n"
+    if argv[:2] == ["git", "merge-tree"] and a in argv:
+        return 0, tree + "\n"
+    if argv[:2] == ["git", "rev-parse"] and argv[2].endswith("^{tree}"):
+        return 0, tree + "\n"
+    if argv[:2] == ["git", "diff"] and "--no-textconv" in argv:
+        return 0, "+x\n"
+    return None
 
 
 def budget_fixture(budgets: "dict | None", argv: list[str], base: str) -> "tuple[int, str] | None":
@@ -2758,7 +2860,10 @@ class Train:
                  bot_prs: bool = False, pre_flight: bool = False,
                  free_holders: bool = False, critical=None, outside=None, hotfix=None, blast=None,
                  clock: "callable" = time.monotonic, wall: "callable" = time.time, stamp: bool = False,
-                 detach=None) -> None:
+                 detach=None, git_read=None) -> None:
+        # `git_read`: a self-test's answer to `approval_carries`' git reads; the
+        # gate's own reader over `root` otherwise, whatever `run` is.
+        self.root, self._git_read = ROOT, git_read
         self.repo, self.state, self.mandate, self.role = repo, state, mandate, role
         if base != "main" and not base.startswith("batch/"):
             raise ValueError(f"--base {base}: main, or a batch/ rehearsal base")
@@ -3111,14 +3216,22 @@ class Train:
                     f"after the verdict. Re-verdict at the live head {h[:8]}: the delta is {delta}",
                     cls=STALE_VERDICT_CARRY)
 
-    def _job_steps(self, job: int) -> "list[dict] | None":
-        """One read of an Actions job's steps (introduced_at's job-step read); None when unreadable."""
-        code, raw = self.run(["gh", "api", f"repos/{self.repo}/actions/jobs/{job}", "--jq", ".steps"])
+    def _api_list(self, path: str, jq: str) -> "list[dict] | None":
+        """The JSON list <jq> selects from one `gh api` read of the repository's <path>; None when it is not one."""
+        code, raw = self.run(["gh", "api", f"repos/{self.repo}/{path}", "--jq", jq])
         try:
-            steps = json.loads(raw) if code == 0 else None
+            got = json.loads(raw) if code == 0 else None
         except ValueError:
             return None
-        return steps if isinstance(steps, list) else None
+        return got if isinstance(got, list) else None
+
+    def _job_steps(self, job: int) -> "list[dict] | None":
+        """One read of an Actions job's steps (introduced_at's job-step read); None when unreadable."""
+        return self._api_list(f"actions/jobs/{job}", ".steps")
+
+    def _selftest_runs(self, sha: str) -> "list[dict] | None":
+        """The SELFTESTS check runs at <sha>, one filtered page; None when unreadable."""
+        return self._api_list(f"commits/{sha}/{SELFTESTS_RUNS}", ".check_runs")
 
     def introduced(self, head: str, head_runs=None, base: "str | None" = None) -> "tuple[list[str] | None, str]":
         """introduced_at at <head>, scoped by the diff against <base>, read only
@@ -3149,8 +3262,12 @@ class Train:
                 out = git("merge-base", "origin/main", head)
                 at[0] = out.strip() if out and is_sha(out.strip()) else None
             return selftest_unreached(git, at[0], head, tree[0]) if at[0] else None
+
+        def main_job():
+            pushes = self._api_list(MAIN_PUSHES, "[.workflow_runs[].head_sha]")
+            return main_selftest_job(pushes or [], self._selftest_runs)
         try:
-            names, how = introduced_at(runs, scope, self._job_steps)
+            names, how = introduced_at(runs, scope, self._job_steps, main_job)
         except ValueError as e:
             raise Stop("selftests", f"{e}: an introduced red cannot be ruled out (fail closed)")
         return names, f"against {at[0] or '-'}{' merged as ' + tree[0][:12] if tree[0] else ''}: {how}"
@@ -3489,12 +3606,12 @@ class Train:
         re-read at the merge moment by the caller (`land`; batch admission
         calls this too, as an early refusal that costs no proof):
 
-          1. the owner's APPROVED review sits at EXACTLY this head -- never
-             a stale approval, the review is the substitute for the human
-             the stop existed to keep in the loop; policy content that
-             moved after the review is refused as that change, since the
-             carry behaviour (a blob-identical bot commit, an automatic
-             main merge) binds a verdict, not an owner's review of content;
+          1. the owner's APPROVED review sits at this head, or at a commit
+             whose approval carries to it because the pull request's own diff
+             is unchanged (`budget_raise_gate.approval_carries`, #4546); any
+             other move is refused, and policy content that moved after the
+             review is refused as that change: the review is the substitute
+             for the human the stop existed to keep in the loop;
           2. a mandate covering policy merging is in force AT THE MERGE,
              read by budget_raise_gate's own rules (mandate_state: the
              pinned owner's grammar comment on the tracking issue, its
@@ -3529,12 +3646,12 @@ class Train:
             if code:
                 raise Stop("policy", head_pol + ": the reviews could not be read: " + why.strip()[-160:])
             reviews += [posting] if posting else []
-            ok, why = g.approval(reviews, h, mandate_fn, merge_mandate)
+            ok, why = g.approval(reviews, h, mandate_fn, merge_mandate, carries=self._carries_to(h))
             if not ok:
                 raise Stop("policy", head_pol + ": " + (self._policy_move(h, pol, reviews) or why))
             cited = {int(a or b) for r in reviews
                      if g._is_owner(r.get("user")) and r.get("state") == "APPROVED"
-                     and r.get("commit_id") == h
+                     and self._carries_to(h)(r.get("commit_id"))[0]
                      for a, b in g.MANDATE_CITE.findall(r.get("body") or "")}
             if not cited:
                 raise Stop("policy", head_pol + ": the owner's approval at this head cites no mandate "
@@ -3550,6 +3667,22 @@ class Train:
             raise Stop("policy", head_pol + f": the policy read failed "
                        f"({str(e).splitlines()[0][:160] if str(e) else type(e).__name__}); "
                        "an unread mandate grants nothing") from None
+
+    def _carries_to(self, h: str):
+        """`budget_raise_gate.approval_carries` bound to head <h>, this train's
+        `git_read` and origin/main: the one rule for an owner approval given on
+        another commit, asked by every gate below that compares one with a head.
+        origin/main is fetched first when the commit is another one: a head that
+        merged a main this clone has not seen would read as edited."""
+        def carries(commit) -> "tuple[bool, str]":
+            if commit != h:
+                self.run(["git", "fetch", "-q", "origin", "main"])
+            return _mandate_gate().approval_carries(commit, h, "origin/main", self.git_read)
+        return carries
+
+    def git_read(self, *a: str) -> tuple[int, str]:
+        """(rc, stdout) by the gate's one reader, never `run`, whose answer has stderr behind it."""
+        return (self._git_read or _mandate_gate().git_reader(self.root))(*a)
 
     def _policy_move(self, h: str, pol: list[str], reviews: list[dict]) -> str:
         """When the approval read refused, name whether the policy CONTENT
@@ -3754,7 +3887,8 @@ class Train:
         try:
             ok, why = g.approval(self._reviews(pr, "the owner's approval"), h, self._mandate_read,
                                  lambda _r, cid, c, t: g.mandate_state(cid, c, t, now, at, "merge"),
-                                 justify=lambda: g.justified(self._body(pr), lambda: self._measured_score(g, h)))
+                                 justify=lambda: g.justified(self._body(pr), lambda: self._measured_score(g, h)),
+                                 carries=self._carries_to(h))
         except Stop:
             raise
         except Exception as e:  # fail closed: an unread approval is none
@@ -4018,9 +4152,14 @@ class Train:
             # A budget file beside the policy: whether it raises is the owner's
             # (0013, `raise_hold`), and this post must never stand in for that.
             return None, pol, "the head changes a budget file, which stays the owner's"
-        if any(g._is_owner(r.get("user")) and r.get("state") == "APPROVED" and r.get("commit_id") == h
+        if any(g._is_owner(r.get("user")) and r.get("state") == "APPROVED"
+               and (r.get("commit_id") == h
+                    or cid in {int(a or b) for a, b in g.MANDATE_CITE.findall(r.get("body") or "")}
+                    and self._carries_to(h)(r.get("commit_id"))[0])
                for r in self._reviews(pr, "the policy approval")):
-            return None, pol, ""  # the owner's approval is at the head already: never re-posted
+            # At the head already, or carried to it: never re-posted. A carried one
+            # must cite this mandate, or `policy_gate` would refuse it at the merge.
+            return None, pol, ""
         own = [r for r in self._reviews(pr, "the policy approval")
                if g._is_owner(r.get("user")) and not g.AGENT_DECLARED.search(r.get("body") or "")
                and r.get("state") in ("APPROVED", "CHANGES_REQUESTED", "DISMISSED")]
@@ -4044,8 +4183,8 @@ class Train:
 
     def policy_approve(self, pr: int, h: str, item: dict, files: list[str]) -> None:
         """Step 5's approval, posted (R10-TRAIN-UPGRADE, triage P84): a head
-        changing policy paths lands only on the owner's APPROVED review at
-        exactly that head citing a mandate in force (`policy_gate`), and before
+        changing policy paths lands only on the owner's APPROVED review at that
+        head, or carried to it, citing a mandate in force (`policy_gate`), and before
         this nothing in the train posted one -- so a policy head left the train
         for a hand-run merge loop. Under a --mandate naming one comment id that
         `mandate_state` reads in force NOW for policy merging, with no owner
@@ -6047,7 +6186,8 @@ class Train:
             pol = self.policy_paths(files)
             if pol and not self.mandate_id():
                 g = _mandate_gate()
-                if not any(g._is_owner(r.get("user")) and r.get("state") == "APPROVED" and r.get("commit_id") == h
+                if not any(g._is_owner(r.get("user")) and r.get("state") == "APPROVED"
+                           and self._carries_to(h)(r.get("commit_id"))[0]
                            for r in self._reviews(pr, "the policy admission")):
                     return (f"policy: {', '.join(pol)} changed, with no owner approval at {h[:12]} and no "
                             "--mandate id to post one under")
@@ -6465,6 +6605,9 @@ def _self_test() -> int:
                 h = world["heads"].pop(0) if len(world["heads"]) > 1 else world["heads"][0]
                 world["_last_head"] = h
                 return 0, h
+            got = carry_fixture(world, argv)
+            if got is not None:
+                return got
             if "merge-base --is-ancestor" in a:
                 return (0 if world["contains"].pop(0) else 1) if world["contains"] else 0, ""
             if "remerge_main.sh" in a:
@@ -6600,7 +6743,7 @@ def _self_test() -> int:
             globals()["_outside_gate"], Train.fork_head = (lambda: world["gate"]), real_fork_head
         with tempfile.TemporaryDirectory() as d:
             rc = Train("o/r", Path(d), mandate, "the orchestrator", ("nightly-status",), min_runs,
-                       run=run_traced, sleep=lambda s: None, log=logline, polls=opts.pop("polls", 2), merge_tries=3,
+                       run=run_traced, git_read=lambda *a: run_traced(["git", *a]), sleep=lambda s: None, log=logline, polls=opts.pop("polls", 2), merge_tries=3,
                        approval_carry=approval_carry, base=base, **opts).train(q or [dict(item)])
             for key, name in (("approve_body", "approve7.md"), ("carry_body", "carry7.md")):
                 f = Path(d) / name
@@ -7171,6 +7314,38 @@ def _self_test() -> int:
     check("an approval not at this exact head is refused as that, when the policy blobs did not move",
           rc == 1 and "policy:" in lines[-1] and "not this head" in lines[-1]
           and not merged(calls) and no_app())
+    C = "f" * 40
+    rc, lines, calls = go({**POL, "reviews": [owner_review(C, NOW)], "mandate": mandate(NOW), "carried": C})
+    check("policy_gate: an approval at another commit whose own diff is unchanged carries, and lands",
+          rc == 0 and merged(calls))
+    rc, lines, calls = go({**POL, "reviews": [owner_review(C, NOW), dict(owner_review(H0, NOW), body="ok")],
+                           "mandate": mandate(NOW)})
+    check("policy_gate: a mandate cited only by an approval that does not carry is not this head's",
+          rc == 1 and "cites no mandate" in lines[-1] and not merged(calls))
+    asked: list = []
+
+    def reads(argv, **_kw):
+        asked.append(argv[1:3])
+        return carry_fixture({"carried": C}, argv) or (0, "")
+    with tempfile.TemporaryDirectory() as d:
+        ask = Train("o/r", Path(d), None, "", (), 1, run=reads, git_read=lambda *a: reads(["git", *a]))._carries_to("d" * 40)
+    check("_carries_to: origin/main is fetched before a read (null control: a commit it cannot place does not carry)",
+          ask(C)[0] is True and asked[0] == ["fetch", "-q"] and ["diff", "--no-ext-diff"] in asked
+          and ask("9" * 40)[0] is False)
+    asked.clear()
+    check("_carries_to: an approval at the head carries and reads nothing",
+          ask("d" * 40)[0] is True and asked == [])
+    with tempfile.TemporaryDirectory() as d:
+        shas = noisy_driver_merge(d)
+        t = Train("o/r", Path(d), None, "", (), 1, log=lambda s: None,
+                  run=lambda argv, **kw: Train._run(argv, **{**kw, "cwd": d}))
+        t.root = Path(d)  # no reader is handed over: the one the train makes for itself is under test
+        ask = t._carries_to(shas["merged"])
+        check("_carries_to, the train's real reader over a real merge whose driver writes to stderr: the clean merge "
+              "of main carries (null controls: the driver did write, and a branch commit on top does not carry)",
+              ask(shas["approved"]) == (True, f"the pull request's own diff is unchanged since {shas['approved'][:12]}")
+              and "noisy driver" in shas["stderr"]
+              and t._carries_to(shas["edited"])(shas["approved"])[0] is False)
     # STEP 5'S APPROVAL, POSTED (R10-TRAIN-UPGRADE, triage P84): under a --mandate
     # naming one comment id in force for policy merging, a policy head with no
     # owner approval at it gets one, citing that id; policy_gate, unchanged,
@@ -7213,6 +7388,15 @@ def _self_test() -> int:
                           mandate=str(MID))
     check("policy post: an owner approval already at the head is not re-posted, and it lands",
           rc == 0 and merged(calls) and posts(calls) == 0)
+    for label, over, want in (
+            ("a carried approval citing this mandate is not re-posted", {"carried": "f" * 40}, 0),
+            ("one that does not carry is re-posted", {}, 1),
+            ("a carried one citing another mandate is re-posted", {"carried": "f" * 40, "cite": MID + 7}, 1)):
+        prior = owner_review("f" * 40, NOW)
+        prior["body"] = prior["body"].replace(str(MID), str(over.get("cite", MID)))
+        rc, lines, calls = go({**POL, "reviews": [prior], "mandate": mandate(NOW), "post_user": OWNER, **over},
+                              mandate=str(MID))
+        check(f"policy_approval_due: {label}", posts(calls) == want and (want == 1 or rc == 0 and merged(calls)))
     rc, lines, calls = go({"reviews": [], "mandate": mandate(NOW), "post_user": OWNER}, mandate=str(MID))
     check("policy post: a head changing no policy path posts nothing (the app approval path, as today)",
           rc == 0 and merged(calls) and posts(calls) == 0)
@@ -7516,6 +7700,13 @@ def _self_test() -> int:
     check("a planted raise with a healthy body under the mandate in force lands as the owner's, "
           "nothing re-posted", rc == 0 and merged(calls) and not approved(calls)
           and any("approved (owner)" in ln for ln in lines))
+    for carried in ("f" * 40, None):
+        rc, lines, calls = go(dict(PLANT, reviews=[dict(owner_review("f" * 40, NOW), id=RID)], carried=carried,
+                                   mandate=mandate(NOW), pr_body=JUST), mandate=CB)
+        check("raise_hold: a raise approved at another commit lands when the approval carries, nothing re-posted"
+              if carried else "raise_hold: and stops as not this head when it does not carry",
+              rc == 0 and merged(calls) and not approved(calls) if carried
+              else rc == 1 and "not this head" in lines[-1] and not merged(calls))
     rc, lines, calls = go(dict(PLANT, reviews=[], mandate=mandate(NOW), pr_body=JUST), mandate=CB)
     check("a planted raise with no owner review stops, and the Stop carries the gate's why",
           rc == 1 and not merged(calls) and "a raise is the owner's" in lines[-1]
@@ -8326,6 +8517,7 @@ def _self_test() -> int:
     _queue_self_test(check)
     _stale_verdict_self_test(check)
     _introduced_self_test(check)
+    _inherited_step_self_test(check)
     _moved_head_readmit_self_test(check)
     _undefined_names_self_test(check)
     _blast_self_test(check, real_blast_live)
@@ -9024,6 +9216,97 @@ def _introduced_self_test(check) -> None:
         except Stop as s_:
             closed = s_.step == "selftests"
         check(f"fail closed: {why} is a Stop (rc 2), never a clean read", closed)
+
+
+def _inherited_step_self_test(check) -> None:
+    """D13-s2-01: a SELFTESTS step the diff's scope reaches and red at the head is
+    inherited when the same step is red in main's latest concluded job, and
+    INTRODUCED on every other reading of main. Driven through `introduced` and
+    `classify --pr`; an ordinary required check is read as before."""
+    H, B = "1" * 40, "2" * 40
+    M = [c * 40 for c in "abcd"]  # main's pushes, newest first
+    wf, table = selftest_scope_fixture()
+    red = [{"name": "census", "conclusion": "failure"}, {"name": "render", "conclusion": "success"}]
+    both = [{"name": "census", "conclusion": "failure"}, {"name": "render", "conclusion": "failure"}]
+    other = [{"name": "census", "conclusion": "success"}, {"name": "render", "conclusion": "failure"}]
+
+    def job(i, concl="failure"):
+        return {"name": SELFTESTS, "id": i, "status": "completed" if concl else "in_progress", "conclusion": concl}
+
+    def world(main, jobs, head=red, head_concl="failure", diff="M\ttools/census.py\n", listed=True):
+        """<main>: the SELFTESTS runs at each of main's pushes, None an unreadable listing."""
+        calls: list = []
+
+        def run(argv, cwd=ROOT, stdin=None):
+            a = " ".join(argv)
+            calls.append(a)
+            if argv[:2] == ["git", "merge-base"]:
+                return 0, B + "\n"
+            if argv[:2] == ["git", "diff"]:
+                return 0, diff
+            if argv[:2] == ["git", "show"]:
+                return 0, (wf if argv[2].endswith(".yml") else table)
+            if "/rulesets" in a:
+                return gh_read.fake_ruleset(argv, "7", "fast")
+            if "actions/workflows/ci.yml/runs?branch=main&event=push" in a:
+                return (0, json.dumps(M[:len(main)])) if listed else (1, "HTTP 502")
+            if f"commits/{H}/check-runs" in a:
+                return 0, "\n".join(json.dumps(r) for r in (job(11, head_concl), {
+                    "name": "fast", "id": 5, "status": "completed", "conclusion": "success"}))
+            for x, runs in zip(M, main):
+                if f"commits/{x}/check-runs?check_name=" in a:
+                    return (1, "HTTP 502") if runs is None else (0, runs if isinstance(runs, str) else json.dumps(runs))
+            m = re.search(r"actions/jobs/(\d+)", a)
+            if m:
+                st = {11: head, **jobs}.get(int(m.group(1)))
+                return (1, "HTTP 404") if st is None else (0, json.dumps(st))
+            return 1, "unexpected"
+        return Train("o/r", Path(tempfile.gettempdir()), None, "", (), 1, run=run, sleep=lambda s: None), calls
+
+    def names(*a, **k):
+        t, calls = world(*a, **k)
+        rc, out = introduced_cmd(t, H, None)
+        return rc, [x[len("INTRODUCED "):] for x in out.splitlines() if x.startswith("INTRODUCED ")], out, calls
+
+    t, _ = world([[job(21)]], {21: red})
+    rc, got, out, calls = names([[job(21)]], {21: red})
+    check("D13-s2-01: a reached step red at the head and at the same step of main's latest concluded job is "
+          "inherited (introduced rc 0, classify --pr GREEN), the summary naming the step and main's job",
+          rc == 0 and got == [] and classify_cmd(t, H, 7, False)[0] == 0 and "red on main too (job 21): census" in out)
+    check("D13-s2-01 cost: one listing, one check-run read per push walked, two job-step reads",
+          sum("ci.yml/runs?" in c for c in calls) == 1 and sum("check-runs?check_name=" in c for c in calls) == 1
+          and sum("actions/jobs/" in c for c in calls) == 2)
+    check("D13-s2-01: of two reached reds only the one main shares is inherited",
+          names([[job(21)]], {21: red}, head=both, diff="M\ttools/census.py\nM\ttools/render.py\n")[1] == ["render"])
+    for why, a, k in (
+            ("green on main", ([[job(21, "success")]], {21: [dict(x, conclusion="success") for x in red]}), {}),
+            ("red on main at another step", ([[job(21)]], {21: other}), {}),
+            ("no push of main listed", ([], {}), {}),
+            ("the listing of main's pushes unreadable", ([[job(21)]], {21: red}), {"listed": False}),
+            ("no concluded job on main (cancelled, skipped, running, none)",
+             ([[job(21, "cancelled")], [job(22, "skipped")], [job(23, None)], []], {21: red, 22: red, 23: red}), {}),
+            ("main's concluded job unreadable", ([[job(21)]], {}), {}),
+            ("a newer push's check runs unreadable: an older red is not read past it",
+             ([None, [job(22)]], {22: red}), {}),
+            ("a newer push's check runs no JSON", (["<html>", [job(22)]], {22: red}), {}),
+            ("a newer push's check runs no list", (["{}", [job(22)]], {22: red}), {}),
+            ("main's latest concluded job green, an older one red",
+             ([[job(21, "success")], [job(22)]], {21: [], 22: red}), {})):
+        check(f"D13-s2-01 null: {why} stays INTRODUCED", names(*a, **k)[1] == ["census"])
+    check("D13-s2-01: a cancelled, a skipped and a running job on main are walked past to the one that concluded",
+          names([[job(21, "cancelled")], [job(22, "skipped")], [job(23, None)], [job(24)]], {24: red})[0] == 0)
+    check("D13-s2-01: the latest concluded job of one push is read (highest id), a re-run in flight walked past",
+          names([[job(21, "success"), job(22), job(23, None)]], {21: [], 22: red})[0] == 0)
+    hang = [{"name": "census", "conclusion": "cancelled"}, {"name": "render", "conclusion": "skipped"}]
+    check("D13-s2-01: a head timeout stays INTRODUCED over a step main shares, the steps after it being unread",
+          names([[job(21, "timed_out")]], {21: hang}, head=hang, head_concl="timed_out")[1] == [JOB_TIMED_OUT])
+    for why, a, k in (("a green head", ([[job(21)]], {21: red}), {"head_concl": "success"}),
+                      ("a red the diff does not reach", ([[job(21)]], {21: red}), {"diff": "M\ttools/hang.py\n"})):
+        rc, _, _, calls = names(*a, **k)
+        check(f"D13-s2-01 cost: {why} reads nothing of main", rc == 0 and not any("ci.yml/runs?" in c for c in calls))
+    import head_ready as hr
+    check("D13-s2-01 null: an ordinary check red at the head and on main is inherited, as before",
+          hr.class_red("fast", "failure", {"fast": "red"}) == hr.INHERITED)
 
 
 def _stale_verdict_self_test(check) -> None:
@@ -10223,6 +10506,21 @@ def _green_at_self_test(check) -> None:
           green_instant([c for c in hist if c["name"] != "fast"], req) is None)
     check("carry 9 null: a red required context concluded after the gate keeps it RED",
           green_instant(hist[1:] + [cr("fast", T("10:00"), T("10:55"), "failure")], req) is None)
+    # #3656: the early-return watcher's rule, the same replay answering the first red instead.
+    red_at = lambda concl, name="fast": first_owed_red(  # noqa: E731
+        [cr("types", T("10:00"), T("10:10")), cr(name, T("10:00"), T("10:20"), concl)], ["types", "fast"])
+    check("#3656 first_owed_red: an owed check red at the second completion answers that stamp, failed or cancelled alike",
+          (red_at("failure"), red_at("cancelled")) == (T("10:20"), T("10:20")))
+    check("#3656 null: an all-green history, a red outside the required set and an owed check still running answer None",
+          (red_at("success"), red_at("failure", "slow-extra"),
+           first_owed_red([cr("fast", T("10:00"))], ["fast"])) == (None, None, None))
+    check("#3656: a red its own re-run later turned green still answers the red's instant",
+          first_owed_red([cr("fast", T("10:00"), T("10:05"), "failure"), cr("fast", T("10:10"), T("10:15"))], ["fast"])
+          == T("10:05"))
+    run = {"name": "x", "started_at": "2026-01-01T00:00:00Z", "completed_at": "2026-01-01T00:05:00Z",
+           "status": "completed", "conclusion": "success"}
+    check("replay: a run stands from the second it starts, in progress until the second it completes",
+          [[c["status"] for c in seen] for _, seen in replay([run])] == [["in_progress"], ["completed"]])
     d = Path(tempfile.mkdtemp())
     f = d / "green.json"
     f.write_text('{"5": "2026-11-01T00:00:00Z"}\n')
@@ -11772,13 +12070,14 @@ def _state_self_test(check, go, merged, throwaway_git_init) -> None:
             if "/comments" in a:
                 return 0, _jl([])
             return 1, "unexpected " + a
-        saved, buf = Train._run, io.StringIO()
+        saved, buf = (Train._run, Train.git_read), io.StringIO()
         Train._run = staticmethod(fake_run)
+        Train.git_read = lambda self, *a: fake_run(["git", *a])
         try:
             with contextlib.redirect_stdout(buf):
                 rc = main(["classify", "a" * 40, *flags])
         finally:
-            Train._run = saved
+            Train._run, Train.git_read = saved
         return rc, buf.getvalue()
 
     BUDGET_F = ["tests/structure_budgets.json", "tools/x.py"]
@@ -13477,9 +13776,11 @@ def _add_self_test(check) -> None:
     def stub(w: dict):
         def run(argv, cwd=ROOT, stdin=None):
             a = " ".join(argv)
-            got = budget_fixture(w.get("budgets"), argv, B)
+            got = carry_fixture(w, argv) or budget_fixture(w.get("budgets"), argv, B)
             if got is not None:
                 return got
+            if argv[:2] == ["git", "merge-tree"]:  # an approval at a commit not `carried` carries nothing
+                return 1, ""
             if "isDraft" in argv:
                 return 0, "true" if w.get("is_draft") else "false"
             if argv[:2] == ["git", "ls-remote"]:  # verdict/<pr>'s confirmed tip
@@ -13520,7 +13821,8 @@ def _add_self_test(check) -> None:
         return run
 
     def admit(mandate=None, comment="42", **w) -> "str | None":
-        return Train("o/r", Path("."), mandate, "", (), 1, run=stub(w)).admit_add(
+        run = stub(w)
+        return Train("o/r", Path("."), mandate, "", (), 1, run=run, git_read=lambda *a: run(["git", *a])).admit_add(
             {"pr": w.get("pr", 7), "verdict": w.get("verdict", H), "verdict_comment": comment})
 
     check("admit_add: a green, rowed, carried head is admitted (null control)", admit() is None)
@@ -13567,6 +13869,11 @@ def _add_self_test(check) -> None:
           admit(files=["CLAUDE.md", f"{ROW_DIR}/7.md"],
                 reviews=[{"user": owner, "state": "APPROVED", "commit_id": H, "body": "ok"}]) is None
           and admit(mandate=str(MID), files=["CLAUDE.md", f"{ROW_DIR}/7.md"]) is None)
+    moved = dict(files=["CLAUDE.md", f"{ROW_DIR}/7.md"],
+                 reviews=[{"user": owner, "state": "APPROVED", "commit_id": V, "body": "ok"}])
+    check("admit_add: a policy head whose owner approval carries from another commit is admitted; "
+          "one that does not is refused as `policy`",
+          admit(carried=V, **moved) is None and (admit(**moved) or "").startswith("policy: CLAUDE.md changed"))
 
     tmp = tempfile.TemporaryDirectory()
     sleepers: list = []

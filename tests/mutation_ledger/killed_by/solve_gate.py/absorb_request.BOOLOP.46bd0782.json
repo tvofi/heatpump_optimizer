@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/solve_gate.py:absorb_request BOOLOP 46bd0782",
+  "killed_by": "tests/features_plan.py",
+  "old": "        if gate.what_if is not None and not gate.what_if.expired():  # true from the moment it runs out",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if gate.what_if is not None or not gate.what_if.expired():  # true from the moment it runs out`) took tests/features_plan.py from rc=0 failed=0 to rc=1 failed=3. Run with only that script's section R12 hotfix: a finished plan is published before anything else solves."
+}
