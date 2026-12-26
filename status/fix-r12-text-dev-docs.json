@@ -1,6 +1,11 @@
 {
   "job_id": "fix-r12-text-dev-docs",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-26T15:05:06Z"
+  "updated_at": "2026-12-26T16:25:27Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-text-dev-docs@a98364af36110146ad7c125d5b04770e775ca4ee",
+    "refs/heads/handoff-wip/r12-text-dev-docs-body@fb552336e97c10225712ae7bc038aa4c2e2ad486"
+  ],
+  "note": "Code pushed to handoff/r12-text-dev-docs (a98364af3611). body_push.sh exited 1 (REFUSED PREDICTOR: pre-existing tools/ci/selftest_closures.json conflict in pinned stacked base 6e011d7b vs origin/main); privacy-clean body saved at handoff-wip/r12-text-dev-docs-body (fb552336e97c). policy_lint, brief_lint, rules_sync, fragments_sync, check-wave-script, selftest_wiring, structure.py, qs_rules.py, ref_privacy all exit 0."
 }
