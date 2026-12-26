@@ -1,6 +1,3 @@
-  ok   a stale first listing is corroborated before the nightly is called ABSENT, and a nightly every listing agrees is old stays ABSENT
-  ok   the staleness boundary is the one the constant's comment defends
-  ok   a workflow younger than its first cron slot reads NEW and green, the same one 26 h on with no run reads ABSENT, and a disabled one names its state
   ok   the reporter's schedule period is the nightly cron's: daily
   ok   the workflow's record is read once when no run exists, and never otherwise
   ok   nightly.yml titles a lanes=beat run nightly_status.BEAT_TITLE, and no other run
@@ -398,3 +395,6 @@ MUTATION LEDGER: measured -- a measured slice did not reach main
   ok   the CI ratchet is wired into a push-to-main job that never --records
   ok   the CI ratchet refuses a non-finite, mistyped or unknown budget row
   ok   the CI ratchet's main() refuses a script-run count above its budget
+  ok   and main() passes the committed table at its own recorded count (the null control)
+  ok   a derived metric with no budget row is a growth, not a pass
+ci-ratchet: not counted: 3 row(s) carried by another lane's artifact (a child that inherited HPO_CI_METRICS)
