@@ -32,3 +32,4 @@
 1798261538 HALT ended the run 25243
 1798261538 HALT ciproxy/archtime-7d02d97e-bf4db539 stays as the box published it, dac1f3fc44b7
 1798261538 DONE STOPPED: answer is read (222 equal, 654 of 654); end now
+1798261541 DONE STOPPED: arch-time run published INCOMPLETE; arch_times OLD and arch_score_head not run
