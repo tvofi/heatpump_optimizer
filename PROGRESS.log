@@ -43,3 +43,4 @@
 1798252660 CKPT code pushed snapshot 746bb4141dc7
 1798252664 HB waits for done-body
 1798252900 HB waits for done-body
+1798252906 DONE DONE r12-stateless-moves e5f88abab74bde78f86341b06af95b36127ffbc9; body 625c75e138; no PR; based on #4924 head 7c9b851d; local gate: entities case-runner red fixed (self-test re-run only), stress timing red not re-run
