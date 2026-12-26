@@ -1870,11 +1870,12 @@
    "wave": 12,
    "resume": {
     "stage": "handoff",
-    "branch": "handoff/r12-fix-actuation-feedback-p1",
+    "branch": "fix/r12-batch-f",
     "commit": "d3cb080479f2160a16a0ce7a7cdfcaa0eff27a13",
     "last_step": null,
     "next_step": "Place (coordinator, 2026-12-25): cycle-mean-draw ea7c31a7 is in batch F ac02a021 (rebased).",
-    "note": "Scope is part 1 only (coordinator, 2026-12-25 06:26Z): handoff/r12-fix-actuation-feedback-p1 at d3cb080479f2160a16a0ce7a7cdfcaa0eff27a13 (merge verdict 19:49Z, 24 December) lands in batch E. Part 2 (the power loop) stops in round 12 and is a round 13 carry; today\u2019s pump rule stays. #4402, #4403 and #4747 stay open. Groups ordered after this one wait for part 1 only. Part 1b (mean draw of the cycle): handoff/r12-fix-cycle-mean-draw a038757e1c262a0cbced0b0100c359b290150371. Verdict audit 25 December, batch E body source: d3cb0804 probe/pre-actuation-feedback-p1-d3cb0804-local: merge unless said. Fix review 2026-12-25: merge for ea7c31a7c2 (probe/pre-cycle-mean-draw-ea7c31a7-local bbcb9d6fb2), joins batch E; two open notes carried to R12-CLASS-CLOSE-PRODUCT."
+    "note": "Scope is part 1 only (coordinator, 2026-12-25 06:26Z): handoff/r12-fix-actuation-feedback-p1 at d3cb080479f2160a16a0ce7a7cdfcaa0eff27a13 (merge verdict 19:49Z, 24 December) lands in batch E. Part 2 (the power loop) stops in round 12 and is a round 13 carry; today\u2019s pump rule stays. #4402, #4403 and #4747 stay open. Groups ordered after this one wait for part 1 only. Part 1b (mean draw of the cycle): handoff/r12-fix-cycle-mean-draw a038757e1c262a0cbced0b0100c359b290150371. Verdict audit 25 December, batch E body source: d3cb0804 probe/pre-actuation-feedback-p1-d3cb0804-local: merge unless said. Fix review 2026-12-25: merge for ea7c31a7c2 (probe/pre-cycle-mean-draw-ea7c31a7-local bbcb9d6fb2), joins batch E; two open notes carried to R12-CLASS-CLOSE-PRODUCT.",
+    "pr": 4935
    },
    "prework": {
     "4402": "BLOCKED",
@@ -7070,7 +7071,9 @@
     "#4934 (coordinator, 26 December; a light house goes under its minimum on a day 2 K colder than the forecast, measured on v11.2.0, probe/r12-slow-device-full-solve-v1120 93d988e21b): measure first over the generality matrix: which houses lose such a day; then one general rule, null on a day as forecast. It replaces the carry 'full solve loses the same two days, row 21'.",
     "Harness gap of the why-now matrix (coordinator, 26 December): it has no hot-water run; add one.",
     "Part 2b (coordinator ruling 26 December, job fix-r12-class-close-product-p2b-replay, on 5227631d76): part 2 lands under \"no dearer than main on both replay houses, same box\", limits unchanged, body saying replay stays red as on main. Part 2b owes: first where the replay rise since 638ef80f sits (calls times cost per call, coordinator against solver); solver cost per evaluation goes to R12-ONE-ENGINE-CPU, coordinator cost is removed here (no cache, no threshold, no raised limit). Done when tests/replay.py is green under unchanged limits on GitHub's replay job or on a box where 638ef80f reads green beside it. A round-12 item.",
-    "COP slope at full power defaults to 0 for every house, while the settings text says typical units lose 0.05 to 0.15; an untouched house plans as if full power cost no efficiency. Measure first over the generality matrix in the independent plant: default 0 against 0.05, 0.10, 0.15; change the default only if no row is worse beyond the null. Source: a7974e5e5e61a22c2 and ad0b3d92c76b2f3fa on D2, 2026-12-26."
+    "COP slope at full power defaults to 0 for every house, while the settings text says typical units lose 0.05 to 0.15; an untouched house plans as if full power cost no efficiency. Measure first over the generality matrix in the independent plant: default 0 against 0.05, 0.10, 0.15; change the default only if no row is worse beyond the null. Source: a7974e5e5e61a22c2 and ad0b3d92c76b2f3fa on D2, 2026-12-26.",
+    "#4931 WIDENED (probe/rca-r12-released-plan-faults ed1722ab14): the stop mark is asked where every caller of the worker passes, not in the replays' helper; the room history report ('Room history skipped') and what-if ('What-if simulation failed') warn as well; one test reading the callers from the syntax tree, built with the repair. Faulty since v11.1.0.",
+    "#4934: cause not established (probe/rca-r12-released-plan-faults ed1722ab14); the run over the matrix comes first, starting from R12-OWNER-SLOW-DEVICE-FALLBACK's figures (93d988e21b)."
    ],
    "wave": 12,
    "resume": {
@@ -7223,7 +7226,8 @@
     "R12-TEXT-act-wrong-first",
     "R12-TEXT-tools-stable",
     "R12-SEAM-solver-tank-credit",
-    "R12-MOVE-M6-SOLVE-FRAME"
+    "R12-MOVE-M6-SOLVE-FRAME",
+    "R12-GOV-selftest-refusals"
    ],
    "files": [],
    "brief": "Revision 5 (owner ruling 2026-12-20: every open issue not round 11's closes in round 12). Holds the class roll-ups whose members span several groups: #4759 R12-N-move-stale-path, #4739 R12-N-comment-style, #4738 R12-N12-detector-blind-spot, #4737 R12-I3, #4735 R12-I4, #4733 R12-N-structure-blind, #4731 R12-I1, #4730 R12-I5; with round 11's handed class issue of the same class where one exists (#3777, #3778, #3756, #3747, #3755, #3746). It runs after every member group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). A member added by the finder phase is placed by R12-P3-REPLAN, which adds its group to this group's after edges. Revision 13: also closes #4753 (R12-P8), #4734 (R12-N-duplicated-rule) and round 11's #3787, whose last members are in the text groups.",
@@ -7271,7 +7275,9 @@
     "From R12-GOV-scan-coverage (merged in #4924; coordinator, 26 December), unbuilt and moved here: issues #3761 #4560 #4632 #4633 #4635 #4636 #4639. Also carries 0, 1, 2, 4, 5, 6 (0-based) of that row, read them there. What the read-only check on main 5b44b10d9568 (job check-r12-unbuilt-ids-5b44b10d) reads as built is struck from this entry.",
     "Owner decision, tvofi, 26 December (\"Yes.\"), dimension wording, built by this group; stateless, no round numbers, paid by cutting duplicated prose, no cap raise. (A) D7.md gets a method step for every round: enumerate every special case, threshold and exception in the product (a command prints the universe, no sample; a step that names a command names one in the tree or carries its build); each needs a general reason (physics, user setting, actuator or data safety, Home Assistant's contract, a measured budget) AND a measured benefit against the objective function; one without both is a finding for removal. Bar and null controls as in audit/r12-special-cases-judge b752a0e032. No target for lines removed. (B) D12.md, resting on tvofi's ruling of 24 December (\"a feature should never negatively affect any type of setup in the combination matrix\"): (1) a proposed simplification is measured over the matrix and makes no supported setup worse; (2) the universe is every feature times every supported setup: each feature helps, leaves the plan as it is, or is off there with the reason shown to the user, never worse than without it beyond the null (today's step 4 only asks that setup finishes and a plan publishes); (3) coverage stated honestly: every level and every pair as today's population prints, plus every full combination a real install is known to have and those where two features meet in one store, zone or actuator; the report prints what was not run. (C) designer.md, design-review.md and fix-review.md ask A and B(2) of new code: one wording, stated once, the others point to it.",
     "Owner decision, tvofi, 26 December (\"Yes\" to six clarifications), built beside the D7/D12 wording; stateless, paid by cutting other prose, no cap raise; a step that names a command names one in the tree or carries its build. 1. D15.md: every known real install (bundle or described setup) is replayed each round in its own configuration, options as its user runs them, against the previous release; dev/audit/config/bundles.json grows to a register of installs, configuration only, an opaque label, no names, entity ids or places (tvofi: \"Make sure to identify any more known installs, there are multiple users that has described their setup and submitted diagnostics files\"; the catalogue's public-safe file is the register's input and D12's list of known full combinations). 2. D9.md: solve time and work compared with the previous release on the same machine, alternating, on real replayed houses, not only shares of a solve. 3. D0.md: closed-loop days that depart from the forecast (colder and warmer weather, more hot water drawn, a price outage), judged on comfort limits and bill, null = the day as forecast. 4. D2.md: the plan is unchanged when all money is multiplied by a constant; whole solves at prices all zero, all negative and mixed. 5. D8.md: a sensor's readings are plausible for the role it is given (a return sensor as the floor loop's, a tank probe as a room's); a sensor's past does not prove its present role. 6. COMMON.md: a test house is built through the program's own configuration path with the settings its coordinator hands to the solver, from a settled starting state; a harness that sets its own is void until shown equal. The instruments of 1 (replay loop) and 2 (release pair) are round-end proposals P-R12-INSTALL-REPLAY and P-R12-RELEASE-PAIR, not groups.",
-    "Owner order, tvofi, 26 December: proposals are triaged and their groups built before the round closes (\"Yes\"). dev/governance/roles/proposal-triage.md (\"ACCEPTs are built at next round's start\") and dev/governance/roles/orchestrator.md section 5's freeze bullet (\"built before the next round's finders\") then say: triaged and built before the round closes. Correction to the carry on the six clarifications: the instruments of items 1 and 2 are groups now (R12-OWNER-INSTALL-REPLAY, R12-OWNER-RELEASE-SPEED), not proposals."
+    "Owner order, tvofi, 26 December: proposals are triaged and their groups built before the round closes (\"Yes\"). dev/governance/roles/proposal-triage.md (\"ACCEPTs are built at next round's start\") and dev/governance/roles/orchestrator.md section 5's freeze bullet (\"built before the next round's finders\") then say: triaged and built before the round closes. Correction to the carry on the six clarifications: the instruments of items 1 and 2 are groups now (R12-OWNER-INSTALL-REPLAY, R12-OWNER-RELEASE-SPEED), not proposals.",
+    "Built already, strike from this group: #3314, #3637, #3922, #3761, #4635, #4636 (probe/check-r12-unbuilt-ids-5b44b10d f0500a6931, RESULT.md; the merge seat closes them with file:line). #3369 stays open for its weekly window; #3706 is a record to close on. #4616, #4621 to #4629 and #4631 moved to R12-GOV-selftest-refusals. #4632, #4633, #4639, #4560, #3758 and the rest of #4645 stay here.",
+    "From the known-installs catalogue (public part), combinations no test house has, owed to the D12 universe and the D15 register: return unit; on_off; pump duty control; backup heater; combi coil with switch, mode select or PV; switch with PV; immersion entity; 750 l shared tank with boiler, radiators or PV; boiler with radiators; radiators with PV; solar forecast entity with a masonry heater; booster entity; 450 l+ hot water with buffer probe or room list, and PV with either (#3225, #3289, #4001, #4242, #4244, #3616)."
    ],
    "wave": 12,
    "resume": {
@@ -9720,9 +9726,10 @@
     "last_step": null,
     "next_step": "dispatch designer.md covering ADR-R12-037 (after R12-SEAM-card-visual and R12-SEAM-card-data)",
     "pr": 4867,
-    "note": "D4-s1-01, D4-s1-02 and D4-s3-03 are done: cured on main by e03490e3c4 (#4828, this group), measured by the fix review seat. | set-field cm_kind unset -> new-refusal"
+    "note": "D4-s1-01, D4-s1-02 and D4-s3-03 are done: cured on main by e03490e3c4 (#4828, this group), measured by the fix review seat. | set-field cm_kind unset -> new-refusal | set-field family unset -> P9"
    },
-   "cm_kind": "new-refusal"
+   "cm_kind": "new-refusal",
+   "family": "P9"
   },
   {
    "group": "R12-SEAM-plan-breach-surface",
@@ -11062,11 +11069,11 @@
    "wave": 12,
    "resume": {
     "stage": "handoff",
-    "branch": "handoff/seam-structure-counters-f",
+    "branch": "fix/r12-batch-f",
     "commit": "cdd6d942302d389b0759e5b5b1d80f1ebfe02f78",
     "last_step": null,
     "next_step": "waits on its parent's merge and on readable finding texts, then fixer.md",
-    "pr": null,
+    "pr": 4935,
     "note": "plan source: plan/r12 revision 14 Fix review: merge at cdd6d942302d (probe/pre-structure-counters-f-cdd6d942-local, pending-ci gate), handoff/seam-structure-counters-f. On 2026-12-25 it is in neither main, batch tools nor batch D1, and has no batch named; owner gate: approving review. Coordinator 2026-12-25: batch E (it is in E\u2019s trial 5c58b636, by ancestry)."
    },
    "gates_finders": false,
@@ -11749,11 +11756,11 @@
    "wave": 12,
    "resume": {
     "stage": "review",
-    "branch": "handoff/r12-fix-m5-card-split-p4",
+    "branch": "fix/r12-batch-f",
     "commit": "864e26b620368160eaa3585f768915d70fc1ac4c",
     "last_step": null,
     "next_step": "dispatch designer.md",
-    "pr": null,
+    "pr": 4935,
     "note": "Parts handed off: p2 c9ce21c9 (handoff/r12-fix-m5-card-split-p2), p3 cbadac2f (-p3), p4 864e26b6 (-p4), each on the one before; p1 has a merge verdict at 23463626; reviews of p2, p3, p4 queued or running. Merge verdicts: part 2 c9ce21c9 (79cab46b), part 3 cbadac2f (5171d90b); part 4 864e26b6 blocked, repair fix-r12-m5-card-split-r2; parts 2 to 4 join the card batch after part 4. Part 4 repair d552bf0d has its merge verdict (a8a05a55): parts 2 to 4 now join the card batch. Card batch merge verdict at eb4b1b79e3d72e3a8eabb55c15faff223f73261f (probe/pre-card-batch-eb4b1b79-local). Part 1 merged 2026-12-25 with #4920 as 1ecef44c72; parts 2 to 4 follow in the second card batch."
    },
    "prework": {
@@ -12650,11 +12657,11 @@
    "wave": 12,
    "resume": {
     "stage": "review",
-    "branch": "handoff/r12-fix-m2-p3",
+    "branch": "fix/r12-batch-f",
     "commit": "7c0516c9522b6be76637908cbfed33ffc8168779",
     "last_step": null,
     "next_step": "dispatch designer.md",
-    "pr": null,
+    "pr": 4935,
     "note": "Part 3 has a merge verdict at 7c0516c9 and joins batch E (acc0 joins it). Part 4 has a merge verdict at 7b2942ed and joins batch E. All five parts approved at 4c03bf2c (design-verdict 4b6f2e96). P1 in progress (fix-m2-p1). P2 handed off: handoff/r12-fix-m2-p2 274e7467c4, review pre-m2-p2 queued. P5 at P1 handoff, P4 after cycle-lifecycle part 1, services-repairs-F and config-validation, P3 last. over cap: critical path (part P4, job fix-m2-p4 on 18316ac1; CYCLE-SURFACE part 1 needs it). P5 handed off at 9d94d8cf (handoff/r12-fix-m2-p5): cloud opus review queued; tested on a trial merge onto batch C f2a265ff. Verdict audit 25 December, batch E body source: 7c0516c9 probe/pre-m2-p3-2ff318e6-local (line 1 names 7c0516c9), 7b2942ed probe/pre-m2-p4-7b2942ed-local (already in D): merge unless said. Coordinator 25 December: batch D is split; this group\u2019s part is in D1 (handoff-wip/r12-batch-d1), which goes first, after #4920 and the tools batch. Verdict audit 25 December: part 5 9d94d8cf0c goes into D1: verdict merge, probe/pre-m2-p5-9d94d8cf-local 003ce756b2."
    },
    "prework": {
@@ -13068,9 +13075,10 @@
    "resume": {
     "stage": "handoff",
     "note": "overlap admitted (R12-TEXT-comments-production, R12-TEXT-verify-comments): Owner group ahead of the text groups; they are ordered after behaviour changes Head 45a2f8b85663cc80a5a7d1a8ba4c2da4e7e5eed3 counts as merge and joins batch E: decided by the orchestrator in the owner\u2019s place, 2026-12-25 (review probe/pre-power-switch-on-stop-df511d10-local blocked only on the owner\u2019s confirmation; the owner answered yes on 24 December to the switch being turned back on at a stop). The D12 rows that cost at most 0.07 for a 15 minute stop and 1.67 for 8 hours are accepted and are named in the body with their numbers; no comfort or hot water is lost. The owner is to be told; taken out before a release if they say otherwise. Verdict audit 25 December, batch E body source: 45a2f8b8 reads blocked owner-confirmation: the body of E names it and it opens to merge only after tvofi\u2019s answer: merge unless said. As relayed by the coordinator: tvofi, 2026-12-25 about 08:33Z, \"Yes, the power switch cost is still OK\" (asked with: at most 0.07 for a 15-minute stop, 1.67 for eight hours, 21 of 73 setups dearer at a two-hour outage). The block owner-confirmation at 45a2f8b856 is lifted: the group counts as reviewed, joins batch E, and batch E no longer waits for the owner.",
-    "branch": "handoff/r12-owner-power-switch-on-stop",
+    "branch": "fix/r12-batch-f",
     "commit": "45a2f8b85663cc80a5a7d1a8ba4c2da4e7e5eed3",
-    "next_step": "Place (coordinator, 2026-12-25): 45a2f8b8 is in batch F ac02a021 (rebased)."
+    "next_step": "Place (coordinator, 2026-12-25): 45a2f8b8 is in batch F ac02a021 (rebased).",
+    "pr": 4935
    }
   },
   {
@@ -13503,7 +13511,11 @@
     "R12-OWNER-INSTALL-REPLAY",
     "R12-OWNER-RELEASE-SPEED",
     "R12-OWNER-PROPOSAL-TRIAGE",
-    "R12-OWNER-PROPOSAL-BUILD"
+    "R12-OWNER-PROPOSAL-BUILD",
+    "R12-OWNER-BUG-CAUSE",
+    "R12-OWNER-FINDER-PAIRS",
+    "R12-OWNER-SETUP-TESTS",
+    "R12-GOV-selftest-refusals"
    ],
    "files": [
     "tools/audit/seat/closeout.py",
@@ -13596,7 +13608,10 @@
     "R12-OWNER-MERGE-METHODS",
     "R12-CLASS-CLOSE-GOV",
     "R12-OWNER-PROPOSAL-TRIAGE",
-    "R12-OWNER-PROPOSAL-BUILD"
+    "R12-OWNER-PROPOSAL-BUILD",
+    "R12-OWNER-BUG-CAUSE",
+    "R12-OWNER-FINDER-PAIRS",
+    "R12-OWNER-SETUP-TESTS"
    ],
    "files": [
     "dev/audit/README.md"
