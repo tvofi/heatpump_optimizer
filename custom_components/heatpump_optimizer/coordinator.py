@@ -7100,9 +7100,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     def _grid_view(self) -> GridView:
         """Prices, the capacity tariff and PV, i.e. what a kWh actually costs."""
         tariff = self._capacity_tariff()
-        forecast = self._weather_forecast
+        forecast, spot = self._weather_forecast, self._current_spot_price()
         return {
-            "current_price": self._get_current_price(spot := self._current_spot_price()),
+            "current_price": self._get_current_price(spot),
             # The level the advisors' monthly figures are priced at (#2257).
             "recent_kwh_price": self._ledger.recent_kwh_price(dt_util.now()),
             "prices_available": len(self._prices),
