@@ -74,3 +74,4 @@
 1798270219 HB waits for nothing
 1798270374 HB waits for done-bp
 1798270579 HB DONE 019f403f1567e6a8eb37391b40ba30e9f9c1cb52 on handoff/r12-owner-slow-device-fallback; body at handoff-wip/r12-owner-slow-device-fallback-body (body_push refused for the base's two known reds: no merge with main, stale pin entity.py:device_naming). One decision for the orchestrator is open in the body: two constructed houses slightly dearer than the pump alone
+1798270583 DONE finished
