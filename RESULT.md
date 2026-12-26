@@ -19,7 +19,7 @@ debug_collect rc=0 (2 s, logs/010.log)
 deployment_shape rc=0 (3 s, logs/011.log)
 doc_claims rc=0 (358 s, logs/012.log)
 edge rc=0 (49 s, logs/013.log)
-entities: NOT RUN to its end yet: running for 18 min, last line: ok   under four lanes a lane's refused script fails the coverage stage before it writes coverage.json
+entities: NOT RUN to its end yet: running for 21 min, last line: ok   the timed replay runs on a pull request whose diff reaches it, and on nothing else in tests.yml (nightly runs it in full)
 env_drift: NOT RUN
 features: NOT RUN
 features_actuation: NOT RUN
