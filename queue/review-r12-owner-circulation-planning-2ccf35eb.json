@@ -1,0 +1,15 @@
+{
+  "id": "review-r12-owner-circulation-planning-2ccf35eb",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "review-owner-circulation-planning-2ccf35eb",
+  "pr": null,
+  "head": "2ccf35ebc562910986729c342359667401ae7b94",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/review-r12-owner-circulation-planning-2ccf35eb.md",
+  "return_refs": [
+    "refs/heads/handoff/review-owner-circulation-planning-2ccf35eb",
+    "refs/heads/handoff-body/review-owner-circulation-planning-2ccf35eb"
+  ],
+  "created_at": "2026-12-26T16:55:11Z"
+}
