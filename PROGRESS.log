@@ -64,3 +64,4 @@
 1798245392 HB waits for done-rel
 1798245603 HB waits for done-finz
 1798245786 INBOX acked through 1
+1798245889 CKPT merged D2 ca2af75a; re-proving snapshot 0bb71a640404
