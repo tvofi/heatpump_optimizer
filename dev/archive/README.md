@@ -1,12 +1,12 @@
 # Archive
 Obsolete records, kept because something still cites them. Each line says what the item was and what superseded it. Nothing here is dispatched, and nothing here is linted as live policy.
 ## Plans
-- `plans/plan-open-issues.md` — the programme for issues #86–#101. Superseded by `docs/plan-2026-09-open-issues.md`, which says so in its own banner.
+- `plans/plan-open-issues.md` — the programme for issues #86–#101. Superseded by `dev/programme/plan-2026-09-open-issues.md`, which says so in its own banner.
 - `plans/plan-v4.0.0-program.md` — the v4.0.0 feature programme. It is complete; later releases are the audit train in `RELEASE_NOTES.md`.
 - `plans/plan-card-decomposition.md` — the card decomposition programme. It finished; the card's collaborators are the code.
 - `plans/plan-1067-rotenso-inputs.md` — wave 1067, the Rotenso Windmi inputs. Issue #1067 is closed.
 ## Audits
-- `audits/audit-2026-08.md` — the August 2026 full-codebase review. Superseded by `docs/audit-2026-09.md`.
+- `audits/audit-2026-08.md` — the August 2026 full-codebase review. Superseded by `dev/programme/register/audit-2026-09.md`.
 ## Backlog
 - `backlog.md` — the archive of reasoning through v3.16.0, not a worklist. Three entries still read as open when this file was archived and are marked closed here: options back navigation (#123, `4daf8c51`), the wizard's no-tank answer (`3110b24d`, `ed2318e6`) and the heat-loss re-anchor (#110, `cca2b115`). Later work is the plan of record.
 ## Rosters
@@ -62,3 +62,20 @@ A carry whose destination issue is closed. Nothing dispatches it.
 `v6612-root-cause.md` is an RCA document and lives at `dev/audit/rca/v6612-root-cause.md`, not here.
 ## Experiments
 - `experiments/ledger-layout/` — the mutation-ledger layout demo. The layout it demonstrated is what the ledger uses; the demo was cited by closed carries #1412 and #1617.
+## Round records
+The state documents of a finished round. The register, the rosters and the delivery-status record superseded them; the current round keeps its own under `dev/programme/`.
+- `rounds/round9/state/NEXT-SESSION-PROMPT.md` — round 9.
+- `rounds/round9/state/PLAN-TABLE.md` — round 9.
+- `rounds/round9/state/RESUME-CURRENT.md` — round 9.
+- `rounds/round10/rechain/rechain-adds.json` — round 10.
+- `rounds/round10/rechain/rechain-decision.md` — round 10.
+- `rounds/round10/rechain/rechain-drops.json` — round 10.
+- `rounds/round10/state/FLOW-BOARD.md` — round 10.
+- `rounds/round10/state/NEXT-SESSION-PROMPT.md` — round 10.
+- `rounds/round10/state/PLAN-TABLE.md` — round 10.
+- `rounds/round10/state/RESUME-CURRENT.md` — round 10.
+- `rounds/round11/phases.json` — round 11.
+- `rounds/round11/state/FLOW-BOARD.md` — round 11.
+- `rounds/round11/state/NEXT-SESSION-PROMPT.md` — round 11.
+- `rounds/round11/state/PLAN-TABLE.md` — round 11.
+- `rounds/round11/state/RESUME-CURRENT.md` — round 11.

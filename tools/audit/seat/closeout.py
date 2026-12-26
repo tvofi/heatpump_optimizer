@@ -125,6 +125,13 @@ def report_dir_for(roster_file: str) -> str:
     return f"dev/audit/rounds/round{roster_lib.roster_round(roster_file)}"
 
 
+def state_doc_paths(n: int, doc: str) -> tuple:
+    """Where round `n`'s state document `doc` may live: the living folder, or
+    the round's archive once it has been moved there."""
+    return tuple(f"{base}/round{n}/state/{doc}"
+                 for base in ("dev/programme", "dev/archive/rounds"))
+
+
 class Ctx:
     """The checkout, the roots and the readers. A test overrides the reads."""
 
@@ -236,9 +243,9 @@ def step_in_main(c: Ctx, doomed, apply: bool) -> list:
     n = roster_lib.roster_round(rel)
     import state_docs
     for doc in state_docs.DOC_NAMES:
-        p = f"dev/programme/round{n}/state/{doc}"
-        if c.git("cat-file", "-e", f"{c.main}:{p}").returncode:
-            problems.append(f"state doc {p} is not in {c.main}")
+        paths = state_doc_paths(n, doc)
+        if all(c.git("cat-file", "-e", f"{c.main}:{p}").returncode for p in paths):
+            problems.append(f"state doc {' or '.join(paths)} is not in {c.main}")
     for ref, paths in sorted(cited_refs(c, doomed).items()):
         problems.append(f"{ref} is cited bare by {paths[0]}"
                         + (f" (+{len(paths) - 1})" if len(paths) > 1 else "")
@@ -754,6 +761,15 @@ def self_test() -> int:
         rc = run(mk(all_done), True, lines.append)
         check("a state doc missing from main blocks step 1",
               rc == 3 and any("FLOW-BOARD.md is not in" in x for x in lines))
+        g("revert", "--no-edit", "HEAD")
+        # an archived round's state docs are in main too
+        (seat / "dev/archive/rounds/round10").mkdir(parents=True)
+        g("mv", "dev/programme/round10/state", "dev/archive/rounds/round10/state")
+        g("commit", "-q", "-m", "archive the state docs")
+        g("push", "-q", "origin", "main")
+        g("fetch", "-q", "origin")
+        got = step_in_main(mk(all_done), set(), False)
+        check("state docs in the round's archive pass step 1", got == [])
         g("revert", "--no-edit", "HEAD")
         g("push", "-q", "origin", "main")
         g("fetch", "-q", "origin")

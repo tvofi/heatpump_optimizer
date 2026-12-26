@@ -1008,7 +1008,6 @@ INERT_EXCEPT = (
     # skip-merge-failed: the file is read, so calling it inert is the defect.
     ".claude/workflows/audit-plan.js",
     ".claude/workflows/audit-verify.js",
-    ".claude/workflows/web-decomp-stage.js",
     ".claude/workflows/web-stamp.js",
     ".claude/workflows/web-triage.js",
     # Round 9's batch re-runner for the judge (PLAN R3): tests/entities.py

@@ -185,7 +185,7 @@ After closeout the roster branch `handoff/audit-r10-roster` and the plan branch
 `handoff/audit-r10-plan` are archived; the plan of record is
 `dev/programme/rosters/wave-r10-groups.json` **on `main`** (the record pull
 request landed the final roster there; before that the tracked copy lagged the
-branch), and the state documents are mirrored under `dev/programme/round10/state/`.
+branch), and the state documents are mirrored under `dev/archive/rounds/round10/state/`.
 `#3601` landed the roster at `00e3c2f8c0`; the follow-up record
 `#3604` re-landed it at `f8d3342d50`, because the closeout dry plan
 at `#3601`'s merge printed `step in-main: BLOCKED` on one bare citation
