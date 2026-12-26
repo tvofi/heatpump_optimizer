@@ -21,7 +21,7 @@ doc_claims rc=0 (358 s, logs/012.log)
 edge rc=0 (49 s, logs/013.log)
 entities rc=1 (1595 s, logs/014.log)
 env_drift rc=0 (117 s, logs/015.log)
-features: NOT RUN to its end yet: running for 12 min, last line: ok   R9-P5: every declared quantity the experiment is handed (including step keywords cop and outdoor_temp) has a role in the adoption gate and a bias axis in t
+features: NOT RUN to its end yet: running for 15 min, last line: ok   with no vector a space solve gets the two objectives it handed in, the same objects, and today's bound; with one it gets them bound to the vector
 features_actuation: NOT RUN
 features_cycle: NOT RUN
 features_dhw: NOT RUN
