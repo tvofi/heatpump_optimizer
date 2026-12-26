@@ -103,7 +103,15 @@ NOW = datetime(2026, 1, 15, 6, 0, tzinfo=timezone.utc)
 PR_BUDGET_SECONDS = 300
 PROVISIONAL_SHARD_CAP_MINUTES = 120
 NIGHTLY_SHARE = (1, 7)
-WATCHED_DATA_FILES = ("dev/audit/config/objective.json",)
+WATCHED_DATA_FILES = (
+    "dev/audit/config/objective.json",
+    "tests/setup_outcomes.py",
+    "tests/house_plant.py",
+    "tests/generality_matrix.py",
+    "tests/harness.py",
+    "tests/profiles.py",
+)
+WATCHED_INPUT_PREFIXES = ("tests/hastub/",)
 REACH_MONITOR_TOOL_ID = 2
 REPO_PREFIX = "custom_components/heatpump_optimizer/"
 
@@ -256,6 +264,12 @@ class TrackedRaw(Mapping):
 
     def __len__(self) -> int:
         return len(self._data)
+
+    def items(self):
+        return self._data.items()
+
+    def values(self):
+        return self._data.values()
 
 
 # ---------------------------------------------------------------------------
@@ -743,8 +757,32 @@ def check_copy_filter_self_test() -> dict[str, Any]:
         ec_mod.EntryConfig.__getitem__ = real_gi
         ec_mod.EntryConfig.items = real_itms
         ec_mod.EntryConfig.values = real_vals
-    ok = (after_copies == []) and (after_real_read == [C.CONF_DHW_TANK_VOLUME])
-    return {"ok": ok, "after_copies": after_copies, "after_real_read": after_real_read}
+    raw_log: set[str] = set()
+    raw_cf = CopyFilter(raw_log)
+    raw = TrackedRaw({"unused_a": 1, "unused_b": 2, "used_c": 3}, raw_cf)
+    _ = dict(raw)
+    _ = {**raw}
+    _ = list(raw.items())
+    _ = list(raw.values())
+    _ = list(iter(raw))
+    raw_cf.flush()
+    after_raw_copies = sorted(raw_log)
+    _ = raw["used_c"]
+    raw_cf.flush()
+    after_raw_read = sorted(raw_log)
+    ok = (
+        (after_copies == [])
+        and (after_real_read == [C.CONF_DHW_TANK_VOLUME])
+        and (after_raw_copies == [])
+        and (after_raw_read == ["used_c"])
+    )
+    return {
+        "ok": ok,
+        "after_copies": after_copies,
+        "after_real_read": after_real_read,
+        "after_raw_copies": after_raw_copies,
+        "after_raw_read": after_raw_read,
+    }
 
 
 def _run_coordinator_cycles(
@@ -849,11 +887,12 @@ def _run_coordinator_cycles(
             return real_values(self)
 
         def tr_fm(cls, merged):
+            prev = tracking["on"]
             tracking["on"] = False
             try:
                 return real_fm(cls, merged)
             finally:
-                tracking["on"] = True
+                tracking["on"] = prev
 
         ec_mod.EntryConfig.__getattribute__ = tr_attr
         ec_mod.EntryConfig.__getitem__ = tr_getitem
@@ -1181,7 +1220,7 @@ def run_house(
         }
         confound = sorted(diff_keys - M.DAY_OWNED_KEYS[day])
         t_p = TM.ThermalParameters.from_config(t_cfg)
-        t_st, _, t_ss = house_plant.settled_states(t_cfg, t_p, t_clim)
+        t_st, t_src, t_ss = house_plant.settled_states(t_cfg, t_p, t_clim)
         t_res = _run_coordinator_cycles(
             t_cfg,
             t_clim,
@@ -1198,6 +1237,7 @@ def run_house(
         out["twin"] = {
             "confound_keys": confound,
             "day_diff_keys": sorted(diff_keys),
+            "settle_src": t_src,
             "settle_s": round(t_ss, 4),
             "kwh_transition": f"{t_res['kwh']} -> {base_res['kwh']}",
             "dhw_kwh_transition": f"{t_res['dhw_kwh']} -> {base_res['dhw_kwh']}",
@@ -1467,20 +1507,24 @@ class ReachRecorder:
         sys.monitoring.use_tool_id(REACH_MONITOR_TOOL_ID, "setup_outcomes_reach")
         sys.monitoring.register_callback(REACH_MONITOR_TOOL_ID, sys.monitoring.events.PY_START, self._on_start)
         sys.monitoring.set_events(REACH_MONITOR_TOOL_ID, sys.monitoring.events.PY_START)
+        sys.monitoring.restart_events()
         return self
 
     def __exit__(self, *exc: Any) -> None:
         sys.monitoring.set_events(REACH_MONITOR_TOOL_ID, 0)
         sys.monitoring.register_callback(REACH_MONITOR_TOOL_ID, sys.monitoring.events.PY_START, None)
         sys.monitoring.free_tool_id(REACH_MONITOR_TOOL_ID)
+        sys.monitoring.restart_events()
 
 
-def _top_level_symbol_map(source: str) -> tuple[dict[str, str], bool]:
-    """Return ``({qualname: ast_dump}, module_constant_or_top_stmt_hash_exists)``.
+def _top_level_symbol_map(source: str) -> tuple[dict[str, str], bool, str]:
+    """Return ``({qualname: ast_dump}, non_func_stmt_exists, non_func_fingerprint)``.
 
-    Any AST node outside ``def``/``class`` (assignments, annotated constants,
-    bare expressions, imports) is folded into a single module-level fingerprint
-    so editing a module constant is never misclassified as zero functions hit.
+    Any AST node outside ``FunctionDef``/``AsyncFunctionDef`` — module-level
+    statements/constants as well as class-level constants, annotated fields,
+    and class headers/decorators — is folded into a single non-function
+    fingerprint so editing a module or class constant is never misclassified
+    as zero functions hit.
     """
     tree = ast.parse(source)
     funcs: dict[str, str] = {}
@@ -1493,9 +1537,18 @@ def _top_level_symbol_map(source: str) -> tuple[dict[str, str], bool]:
                 funcs[qn] = ast.dump(node, include_attributes=False)
             elif isinstance(node, ast.ClassDef):
                 cp = f"{prefix}{node.name}." if prefix else f"{node.name}."
+                hdr = ast.ClassDef(
+                    name=node.name,
+                    bases=node.bases,
+                    keywords=node.keywords,
+                    body=[],
+                    decorator_list=node.decorator_list,
+                    type_params=getattr(node, "type_params", []),
+                )
+                module_nodes.append(f"{cp}<class>:{ast.dump(hdr, include_attributes=False)}")
                 _walk(node.body, cp)
-            elif not prefix:
-                module_nodes.append(ast.dump(node, include_attributes=False))
+            else:
+                module_nodes.append(f"{prefix}{ast.dump(node, include_attributes=False)}")
 
     _walk(tree.body, "")
     return funcs, bool(module_nodes), "\n".join(module_nodes)
@@ -1517,8 +1570,8 @@ def diff_changed_symbols(base_ref: str, repo: Path = ROOT) -> tuple[bool, set[st
     changed_funcs: set[str] = set()
     reasons: list[str] = []
     for path in changed:
-        if path in WATCHED_DATA_FILES:
-            return True, set(), [f"data file changed: {path}"]
+        if path in WATCHED_DATA_FILES or any(path.startswith(pfx) for pfx in WATCHED_INPUT_PREFIXES):
+            return True, set(), [f"setup-outcomes input changed: {path}"]
         if not path.startswith(REPO_PREFIX) or not path.endswith(".py"):
             continue
         old_p = subprocess.run(["git", "show", f"{base_ref}:{path}"], cwd=repo, capture_output=True, text=True)
@@ -1604,6 +1657,44 @@ def _verify_known_red(checks: Mapping[str, bool]) -> list[str]:
             errs.append(f"known-red entry {name!r} lacks open issue number")
         elif checks.get(name) is True:
             errs.append(f"stale known-red entry {name!r} (#{issue}) now passes")
+    return errs
+
+
+def _cycle_failure_reasons(res: Mapping[str, Any], *, prefix: str = "") -> list[str]:
+    errs: list[str] = []
+    if res.get("refused"):
+        errs.append(f"{prefix}refused")
+    if res.get("finite") is not True:
+        errs.append(f"{prefix}finite={res.get('finite')!r}")
+    over_max = res.get("over_max")
+    if over_max is not None and over_max > 1e-6:
+        errs.append(f"{prefix}over_max={over_max}")
+    over_cap = res.get("over_cap")
+    if over_cap is not None and over_cap > 1e-6:
+        errs.append(f"{prefix}over_cap={over_cap}")
+    return errs
+
+
+def _house_failure_reasons(out: Mapping[str, Any]) -> list[str]:
+    errs = _cycle_failure_reasons(out)
+    if out.get("form_errors"):
+        errs.append("form_errors")
+    if out.get("settle_src") != "plant":
+        errs.append(f"settle_src={out.get('settle_src')!r}")
+    cold = out.get("cold_rerun")
+    if isinstance(cold, Mapping):
+        errs.extend(_cycle_failure_reasons(cold, prefix="cold_rerun:"))
+        if cold.get("settle_src") != "plant":
+            errs.append(f"cold_rerun:settle_src={cold.get('settle_src')!r}")
+    twin = out.get("twin")
+    if isinstance(twin, Mapping):
+        if twin.get("confound_keys"):
+            errs.append("twin:confound_keys")
+        if "settle_src" in twin and twin.get("settle_src") != "plant":
+            errs.append(f"twin:settle_src={twin.get('settle_src')!r}")
+        twin_res = twin.get("twin_res")
+        if isinstance(twin_res, Mapping):
+            errs.extend(_cycle_failure_reasons(twin_res, prefix="twin:"))
     return errs
 
 
@@ -1796,10 +1887,34 @@ def run_self_test(*, allow_known_d2_red: bool = False) -> int:
     _, _, old_mod = _top_level_symbol_map("CONST = 1\ndef f():\n    return 1\n")
     _, _, new_mod = _top_level_symbol_map("CONST = 2\ndef f():\n    return 1\n")
     _, _, same_mod = _top_level_symbol_map("CONST = 1\ndef f():\n    return 2\n")
+    cls_old_fn, _, cls_old_mod = _top_level_symbol_map("class Foo:\n    BAR = 1\n    def m(self):\n        return 1\n")
+    cls_new_fn, _, cls_new_mod = _top_level_symbol_map("class Foo:\n    BAR = 2\n    def m(self):\n        return 1\n")
+    cls_m_fn, _, cls_m_mod = _top_level_symbol_map("class Foo:\n    BAR = 1\n    def m(self):\n        return 2\n")
     arm("reach selector picks exact matching house", sel_fn == [1] and r_fn == 1 and t_fn == 3)
     arm("module-constant edit triggers all-houses rule", old_mod != new_mod and old_mod == same_mod)
+    arm(
+        "class-constant edit triggers all-houses rule without affecting method-only diff",
+        cls_old_mod != cls_new_mod and cls_old_fn == cls_new_fn and cls_old_mod == cls_m_mod and cls_old_fn != cls_m_fn,
+    )
     arm("reach selector respects budget cap", r_all == 3 and t_all == 3 and len(sel_all) == 2, f"sel_all={sel_all}")
     arm("fallback axis cover works with missing artifact", len(select_fallback_axis_cover([{"layout": "a"}, {"layout": "b"}, {"layout": "a"}])) == 2)
+    with tempfile.TemporaryDirectory() as td:
+        td_p = Path(td)
+        subprocess.run(["git", "init", "-q"], cwd=td_p, check=True)
+        subprocess.run(["git", "config", "user.email", "test@example.com"], cwd=td_p, check=True)
+        subprocess.run(["git", "config", "user.name", "Test"], cwd=td_p, check=True)
+        (td_p / "tests").mkdir()
+        (td_p / "custom_components" / "heatpump_optimizer").mkdir(parents=True)
+        (td_p / "tests" / "setup_outcomes.py").write_text("X = 1\n")
+        (td_p / "custom_components" / "heatpump_optimizer" / "mod.py").write_text("class C:\n    K = 1\n")
+        subprocess.run(["git", "add", "."], cwd=td_p, check=True)
+        subprocess.run(["git", "commit", "-q", "-m", "base"], cwd=td_p, check=True)
+        (td_p / "tests" / "setup_outcomes.py").write_text("X = 2\n")
+        ra_so, _, _ = diff_changed_symbols("HEAD", td_p)
+        (td_p / "tests" / "setup_outcomes.py").write_text("X = 1\n")
+        (td_p / "custom_components" / "heatpump_optimizer" / "mod.py").write_text("class C:\n    K = 2\n")
+        ra_cls, _, _ = diff_changed_symbols("HEAD", td_p)
+        arm("diff_changed_symbols treats setup_outcomes.py and class constant edits as reaches_all", ra_so and ra_cls)
 
     # 10. Known-red guard + #4942 / #4939 / #4941 D2 detector check.
     arm("known-red guard clean", not _verify_known_red({}))
@@ -1810,10 +1925,100 @@ def run_self_test(*, allow_known_d2_red: bool = False) -> int:
     else:
         arm("combi_4942 coordinator-driven cap <= 3.0 kW", c4942["ok"], json.dumps(c4942))
 
-    # 11. ReachRecorder smoke test via sys.monitoring PY_START.
+    # 11. ReachRecorder smoke test via sys.monitoring PY_START (consecutive runs).
     with ReachRecorder(ROOT) as rr:
         _ = TM.ThermalParameters.from_config(min_cfg)
+    with ReachRecorder(ROOT) as rr2:
+        _ = TM.ThermalParameters.from_config(min_cfg)
     arm("ReachRecorder captures repo Python functions", any("thermal_model.py" in h for h in rr.hits), f"hits={len(rr.hits)}")
+    arm("ReachRecorder consecutive runs keep PY_START active (restart_events)", rr2.hits == rr.hits and len(rr2.hits) > 0, f"r1={len(rr.hits)} r2={len(rr2.hits)}")
+
+    # 12. House failure detection (_house_failure_reasons) & CLI --select / --nightly integration.
+    clean_out = {
+        "refused": False, "finite": True, "over_max": 0.0, "over_cap": -0.5,
+        "form_errors": [], "settle_src": "plant",
+        "cold_rerun": {"refused": False, "finite": True, "over_max": 0.0, "over_cap": None, "settle_src": "plant"},
+        "twin": {"confound_keys": [], "settle_src": "plant", "twin_res": {"refused": False, "finite": True, "over_max": 0.0, "over_cap": None}},
+    }
+    arm("_house_failure_reasons accepts clean house", _house_failure_reasons(clean_out) == [])
+    for bad_label, bad_patch in (
+        ("finite_false", {"finite": False}),
+        ("finite_none", {"finite": None}),
+        ("over_max", {"over_max": 0.25}),
+        ("over_cap", {"over_cap": 0.25}),
+        ("settle_fallback", {"settle_src": "fallback:ValueError"}),
+        ("cold_over_max", {"cold_rerun": {**clean_out["cold_rerun"], "over_max": 0.5}}),
+        ("cold_settle", {"cold_rerun": {**clean_out["cold_rerun"], "settle_src": "fallback:RuntimeError"}}),
+        ("twin_finite", {"twin": {**clean_out["twin"], "twin_res": {**clean_out["twin"]["twin_res"], "finite": False}}}),
+        ("twin_over_max", {"twin": {**clean_out["twin"], "twin_res": {**clean_out["twin"]["twin_res"], "over_max": 0.1}}}),
+    ):
+        arm(f"_house_failure_reasons catches {bad_label}", bool(_house_failure_reasons({**clean_out, **bad_patch})))
+
+    _, _, spec_p = M.load_population()
+    row0 = {
+        "layout": "no_valve",
+        "mixing_valve_mode": "none",
+        "two_zone_mode": "single",
+        "hot_water": "none",
+        "buffer": "absent",
+        "climate": "winter_cold",
+        "day": "ordinary",
+        "house_size": "default",
+        "price_shape": "winter_typical",
+    }
+    real_m_houses = M.houses
+    real_m_load_pop = M.load_population
+    real_m_house_cfg = M.house_config
+    real_diff_syms = diff_changed_symbols
+    real_run_house = run_house
+    real_c24 = check_combi_24h_lane
+    real_c42 = check_combi_cap_4942
+    real_c39 = check_combi_step_size_4939_4941
+    real_cool = check_cooling_all
+    try:
+        with tempfile.TemporaryDirectory() as td:
+            rm_path = Path(td) / "reach.json"
+            rm_path.write_text(json.dumps({
+                "houses": [{"i": 0, "cpu_s": 1.0, "funcs": [f"{REPO_PREFIX}tariff.py:peak_cost"]}]
+            }))
+            seen_sel: list[int] = []
+
+            def _spy_run_house(index, row, sp, *, do_twin=True):
+                seen_sel.append(index)
+                return real_run_house(index, row, sp, do_twin=do_twin)
+
+            globals()["diff_changed_symbols"] = lambda base, repo=ROOT: (False, {f"{REPO_PREFIX}tariff.py:peak_cost"}, ["probe"])
+            M.houses = lambda *a, **kw: {"houses": [row0]}
+            M.load_population = lambda *a, **kw: ({}, [row0], spec_p)
+            M.house_config = lambda row, sp, **kw: dict(min_cfg)
+            globals()["run_house"] = _spy_run_house
+            rc_sel_map = main(["--select", "--reach-map", str(rm_path), "--diff", "HEAD"])
+            arm("--select with reach-map executes chosen house", rc_sel_map == 0 and seen_sel == [0], f"rc={rc_sel_map} seen={seen_sel}")
+
+            seen_sel.clear()
+            rc_sel_fb = main(["--select", "--reach-map", str(Path(td) / "missing.json"), "--diff", "HEAD"])
+            arm("--select fallback executes chosen house", rc_sel_fb == 0 and seen_sel == [0], f"rc={rc_sel_fb} seen={seen_sel}")
+
+            globals()["run_house"] = lambda index, row, sp, *, do_twin=True: {**clean_out, "over_max": 0.5}
+            rc_sel_fail = main(["--select", "--reach-map", str(rm_path), "--diff", "HEAD"])
+            arm("--select exits non-zero when executed house fails", rc_sel_fail == 1, f"rc={rc_sel_fail}")
+
+            globals()["check_combi_24h_lane"] = lambda *a, **kw: {"ok": True}
+            globals()["check_combi_cap_4942"] = lambda *a, **kw: {"ok": True}
+            globals()["check_combi_step_size_4939_4941"] = lambda *a, **kw: {"ok": True}
+            globals()["check_cooling_all"] = lambda *a, **kw: {"ok": True}
+            rc_nightly_fail = main(["--nightly", "--allow-known-d2-red"])
+            arm("--nightly exits non-zero when house fails over_max", rc_nightly_fail == 1, f"rc={rc_nightly_fail}")
+    finally:
+        M.houses = real_m_houses
+        M.load_population = real_m_load_pop
+        M.house_config = real_m_house_cfg
+        globals()["diff_changed_symbols"] = real_diff_syms
+        globals()["run_house"] = real_run_house
+        globals()["check_combi_24h_lane"] = real_c24
+        globals()["check_combi_cap_4942"] = real_c42
+        globals()["check_combi_step_size_4939_4941"] = real_c39
+        globals()["check_cooling_all"] = real_cool
 
     if fails:
         for f in fails:
@@ -1848,7 +2053,8 @@ def main(argv: list[str] | None = None) -> int:
             except (OSError, ValueError):
                 reach_data = None
         reaches_all, changed_funcs, reasons = diff_changed_symbols(args.diff, ROOT)
-        if reach_data is None:
+        built = None
+        if reach_data is None or not isinstance(reach_data.get("houses"), list) or not reach_data["houses"]:
             built = M.houses()
             chosen = select_fallback_axis_cover(built["houses"])
             total = len(built["houses"])
@@ -1863,7 +2069,24 @@ def main(argv: list[str] | None = None) -> int:
             )
         left = max(0, reached - len(chosen))
         print(f"reached {reached}, run {len(chosen)}, left to the night {left}")
-        return 0
+        if not chosen:
+            return 0
+        if built is None:
+            built = M.houses()
+        rows = built["houses"]
+        _, _, spec = M.load_population()
+        failed = 0
+        for idx in chosen:
+            if idx < 0 or idx >= len(rows):
+                failed += 1
+                print(f"FAIL setup_outcomes house={idx}: index out of range (total={len(rows)})", file=sys.stderr)
+                continue
+            out = run_house(idx, rows[idx], spec, do_twin=True)
+            errs = _house_failure_reasons(out)
+            if errs:
+                failed += 1
+                print(f"FAIL setup_outcomes house={idx}: {', '.join(errs)}", file=sys.stderr)
+        return 0 if failed == 0 else 1
 
     if args.probe_combi:
         c24 = check_combi_24h_lane()
@@ -1884,8 +2107,10 @@ def main(argv: list[str] | None = None) -> int:
                 out = run_house(i, row, spec, do_twin=True)
             cpu_s = round(time.process_time() - t0, 3)
             reach_entries.append({"i": i, "cpu_s": cpu_s, "funcs": sorted(rr.hits)})
-            if out["refused"] or out["form_errors"] or (out.get("twin", {}).get("confound_keys")):
+            errs = _house_failure_reasons(out)
+            if errs:
                 failed += 1
+                print(f"FAIL setup_outcomes house={i}: {', '.join(errs)}", file=sys.stderr)
         if args.emit_reach is not None:
             args.emit_reach.parent.mkdir(parents=True, exist_ok=True)
             args.emit_reach.write_text(json.dumps({

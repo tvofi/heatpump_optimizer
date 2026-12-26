@@ -1605,14 +1605,14 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           mkdir -p "$RUNNER_TEMP/reach"
-          ART_URL=$(gh api "repos/$REPO/actions/artifacts?name=setup-outcomes-reach&per_page=1" \
-            --jq '.artifacts[0].archive_download_url // empty' 2>/dev/null || true)
+          ART_URL=$(gh api "repos/$REPO/actions/artifacts?name=setup-outcomes-reach&per_page=10" \
+            --jq '[.artifacts[] | select(.expired == false)][0].archive_download_url // empty' 2>/dev/null || true)
           if [ -n "$ART_URL" ]; then
             gh api "$ART_URL" > "$RUNNER_TEMP/reach.zip" 2>/dev/null && \
               python3 -m zipfile -e "$RUNNER_TEMP/reach.zip" "$RUNNER_TEMP/reach" || true
           fi
 
-      - name: Select diff-reached houses (5-minute budget)
+      - name: Select and run diff-reached houses (5-minute budget)
         env:
           PYTHONPATH: tests/hastub
         run: |

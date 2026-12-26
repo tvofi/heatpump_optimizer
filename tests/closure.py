@@ -4016,6 +4016,8 @@ SETUP_OUTCOMES_FILES = frozenset({
     "tests/setup_outcomes.py",
     "tests/house_plant.py",
     "tests/generality_matrix.py",
+    "tests/harness.py",
+    "tests/profiles.py",
     "dev/audit/config/objective.json",
 })
 
@@ -4024,7 +4026,9 @@ def setup_outcomes_reach(files: list[str]) -> list[str]:
     """Changed paths reaching the whole-house setup-outcomes PR selector."""
     return [
         f for f in files
-        if f in SETUP_OUTCOMES_FILES or (f.startswith(REPLAY_PACKAGE) and f.endswith(".py"))
+        if f in SETUP_OUTCOMES_FILES
+        or f.startswith("tests/hastub/")
+        or (f.startswith(REPLAY_PACKAGE) and f.endswith(".py"))
     ]
 
 
