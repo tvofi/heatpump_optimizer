@@ -14,3 +14,4 @@
 1798256270 HB waits for done-late
 1798256544 HB waits for done-late
 1798256817 HB waits for done-late
+1798257149 HB DONE verdict merge 3e6c2b6c9ff36f67912289961e6e7bf463390bc2 at a54b4e897f85492d9af8d3166daea41999505570; D2 is over the unpinned-site cap (1002 against 779)
