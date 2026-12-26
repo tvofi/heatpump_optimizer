@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/scenario_offer.py:after_user_step RETURN_DEL 9987ba5e",
-  "killed_by": "tests/config_flow_steps.py",
-  "old": "        return await flow.async_step_scenario_savings()",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=1."
-}

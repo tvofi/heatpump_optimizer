@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/fabric_learning.py:fold_joint_heat_loss_and_gains CLAMP_DROP 290ed1b7",
-  "killed_by": "tests/features_model.py",
-  "old": "    target = np.where(weight > 0.0, np.clip(g_hat, 0.0, g_hi), old + level - float(np.average(old, weights=weight)))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`target = np.where(weight > 0.0, (g_hat), old + level - float(np.average(old, weights=weight)))`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
-}

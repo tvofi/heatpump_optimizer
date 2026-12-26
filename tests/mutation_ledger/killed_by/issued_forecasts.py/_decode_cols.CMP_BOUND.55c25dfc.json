@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/issued_forecasts.py:_decode_cols CMP_BOUND 55c25dfc",
-  "killed_by": "tests/debug_collect.py",
-  "old": "    if not set(REQUIRED_COLS) <= raw_cols.keys() or not raw_cols.keys() <= ALL_COLS:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if not set(REQUIRED_COLS) < raw_cols.keys() or not raw_cols.keys() <= ALL_COLS:`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=8. Each of the 2 sites under this anchor was killed."
-}

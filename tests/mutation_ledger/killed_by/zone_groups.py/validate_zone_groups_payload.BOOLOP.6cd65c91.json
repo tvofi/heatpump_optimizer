@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/zone_groups.py:validate_zone_groups_payload BOOLOP 6cd65c91",
-  "killed_by": "tests/features_inputs.py",
-  "old": "    if wood_tank and any(group.bypasses_valve for group in groups):",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if wood_tank or any(group.bypasses_valve for group in groups):`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=6."
-}

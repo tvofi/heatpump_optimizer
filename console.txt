@@ -1,0 +1,21 @@
+== python Python 3.14.7 numpy 2.5.5
+4
+model name	: Intel(R) Xeon(R) Processor @ 2.10GHz
+== run
+sum over the starts; room is a mean, room_min the lowest; null: the widest gap one start's money makes under moved prices
+family taps, 20 % from below | none  | spike | even=124.76 bill=132.82 kwh_hot=20.42 kwh_heat=109.99 under=0.13 over=0.00 room=22.70 gap=17.90 room_min=21.93 lowtop=0.00 short_kwh=3.53 cut_kwh=7.44 starts=50.00 need_kwh=20.93 cool_l=600.00 tap_min=34.60 low_share=0.25 written=51.20 | null=2.20 | even by start 66.7 58.1
+family taps, 20 % from below | preheat| spike | even=138.97 bill=148.09 kwh_hot=25.56 kwh_heat=107.62 under=0.03 over=0.00 room=22.73 gap=22.15 room_min=21.96 lowtop=0.00 short_kwh=3.81 cut_kwh=16.03 starts=61.00 need_kwh=20.93 cool_l=600.00 tap_min=33.60 low_share=0.23 written=55.00 | null=2.15 | even by start 73.5 65.5
+family taps, 41 % from below | none  | spike | even=118.97 bill=126.63 kwh_hot=16.05 kwh_heat=110.99 under=0.23 over=0.00 room=22.69 gap=17.85 room_min=21.91 lowtop=0.00 short_kwh=5.77 cut_kwh=10.61 starts=49.00 need_kwh=20.93 cool_l=600.00 tap_min=30.90 low_share=0.48 written=51.20 | null=0.81 | even by start 62.6 56.4
+family taps, 41 % from below | preheat| spike | even=130.38 bill=139.24 kwh_hot=21.57 kwh_heat=108.75 under=0.12 over=0.00 room=22.69 gap=22.85 room_min=21.93 lowtop=0.00 short_kwh=6.25 cut_kwh=15.86 starts=60.00 need_kwh=20.93 cool_l=600.00 tap_min=29.70 low_share=0.45 written=55.00 | null=0.95 | even by start 68.4 62.0
+family taps, 6 % from below | none  | spike | even=125.34 bill=133.83 kwh_hot=23.42 kwh_heat=109.58 under=0.00 over=0.00 room=22.71 gap=17.65 room_min=22.00 lowtop=0.00 short_kwh=2.75 cut_kwh=5.25 starts=43.00 need_kwh=20.93 cool_l=600.00 tap_min=35.30 low_share=0.08 written=51.20 | null=1.84 | even by start 65.1 60.2
+family taps, 6 % from below | preheat| spike | even=144.14 bill=153.01 kwh_hot=27.61 kwh_heat=106.62 under=0.00 over=0.00 room=22.71 gap=22.30 room_min=22.00 lowtop=0.00 short_kwh=3.07 cut_kwh=17.16 starts=78.00 need_kwh=20.93 cool_l=600.00 tap_min=34.80 low_share=0.07 written=55.00 | null=2.36 | even by start 74.9 69.2
+light taps, 20 % from below | none  | spike | even=105.09 bill=112.67 kwh_hot=12.66 kwh_heat=110.02 under=0.31 over=0.00 room=22.69 gap=17.25 room_min=21.88 lowtop=0.00 short_kwh=1.24 cut_kwh=8.71 starts=52.00 need_kwh=7.12 cool_l=204.00 tap_min=34.30 low_share=0.25 written=51.20 | null=0.45 | even by start 54.6 50.5
+light taps, 20 % from below | preheat| spike | even=120.73 bill=130.54 kwh_hot=17.80 kwh_heat=107.70 under=0.03 over=0.00 room=22.70 gap=21.60 room_min=21.97 lowtop=0.00 short_kwh=1.34 cut_kwh=13.47 starts=57.00 need_kwh=7.12 cool_l=204.00 tap_min=34.00 low_share=0.23 written=55.00 | null=0.81 | even by start 61.6 59.1
+light taps, 41 % from below | none  | spike | even=102.56 bill=110.68 kwh_hot=11.29 kwh_heat=110.87 under=0.28 over=0.00 room=22.70 gap=17.70 room_min=21.88 lowtop=0.00 short_kwh=2.05 cut_kwh=6.44 starts=39.00 need_kwh=7.12 cool_l=204.00 tap_min=30.70 low_share=0.49 written=51.20 | null=0.44 | even by start 53.8 48.8
+light taps, 41 % from below | preheat| spike | even=116.75 bill=126.24 kwh_hot=17.25 kwh_heat=107.31 under=0.03 over=0.00 room=22.70 gap=22.20 room_min=21.96 lowtop=0.00 short_kwh=2.18 cut_kwh=10.50 starts=53.00 need_kwh=7.12 cool_l=204.00 tap_min=30.40 low_share=0.44 written=55.00 | null=0.40 | even by start 61.2 55.5
+light taps, 6 % from below | none  | spike | even=105.94 bill=114.60 kwh_hot=14.48 kwh_heat=110.07 under=0.29 over=0.00 room=22.70 gap=17.05 room_min=21.88 lowtop=0.00 short_kwh=0.96 cut_kwh=9.79 starts=51.00 need_kwh=7.12 cool_l=204.00 tap_min=35.50 low_share=0.08 written=51.20 | null=1.37 | even by start 55.0 50.9
+light taps, 6 % from below | preheat| spike | even=120.29 bill=130.28 kwh_hot=19.63 kwh_heat=106.25 under=0.00 over=0.00 room=22.71 gap=21.40 room_min=22.01 lowtop=0.00 short_kwh=1.03 cut_kwh=9.16 starts=62.00 need_kwh=7.12 cool_l=204.00 tap_min=35.10 low_share=0.07 written=55.00 | null=1.66 | even by start 62.6 57.6
+48 lives of 48, 0 failed: COMPLETE
+== run rc 0
+total seconds 3045
+RUN_RC=0

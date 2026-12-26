@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/sysid.py:_slab_drift_bias_halfwidth BOOLOP c3677ae5",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    rho = float(np.clip(float(e4c[:-1] @ e4c[1:]) / den, 0.0, 0.99)) if e4c.size > 1 and (den := float(e4c @ e4c)) > 0.0 else 0.0",
-  "reason": "Recorded by `mutation_table.py --drain`: BOOLOP (`rho = float(np.clip(float(e4c[:-1] @ e4c[1:]) / den, 0.0, 0.99)) if e4c.size > 1 or (den := float(e4c @ e4c)) > 0.0 else 0.0`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=3."
-}

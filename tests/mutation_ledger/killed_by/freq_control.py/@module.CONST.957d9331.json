@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/freq_control.py:<module> CONST 957d9331",
-  "killed_by": "tests/features.py",
-  "old": "FREQ_WRITE_MIN_INTERVAL_S = 300.0",
-  "reason": "Recorded by `mutation_table.py --drain`: CONST (`FREQ_WRITE_MIN_INTERVAL_S = 600.0`) took tests/features.py from rc=0 failed=0 to rc=1 failed=2."
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/process_plant.py:buffer_presence BOOLOP b426b9a3",
-  "killed_by": "tests/features_surface.py",
-  "old": "    if p.buffer_tank_volume == DEFAULT_BUFFER_TANK_VOLUME and not config.get(CONF_BUFFER_TANK_TEMP_ENTITY):",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if p.buffer_tank_volume == DEFAULT_BUFFER_TANK_VOLUME or not config.get(CONF_BUFFER_TANK_TEMP_ENTITY):`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=3."
-}

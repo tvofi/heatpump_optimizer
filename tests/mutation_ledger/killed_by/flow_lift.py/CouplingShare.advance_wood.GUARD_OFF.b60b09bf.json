@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/flow_lift.py:CouplingShare.advance_wood GUARD_OFF b60b09bf",
-  "killed_by": "tests/features_model.py",
-  "old": "        if prev is None or self._anchor is None:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/room_source.py:slot_forecast CMP_BOUND 10a5988c",
-  "old": "    if st.unknown or n_steps <= 0 or dt_hours <= 0.0:",
-  "reason": "Two CMP_BOUND mutants share this anchor. The dt_hours < 0.0 twin is killed by tests/features_inputs.py (a zero dt_hours forecast). The n_steps < 0 twin is equivalent: it lets n_steps == 0 through, and every path below then returns None: _instant_forecast and _stored_forecast end in _fill_horizon, whose np.zeros(0) holds no positive step, and their own early returns are None. Negative n_steps is refused by both forms.",
-  "verdict": "equivalent"
-}

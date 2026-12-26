@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/coordinator.py:_schedule_next_cycle CLAMP_DROP 743e5fa8",
-  "killed_by": "tests/features_plan.py",
-  "old": "    coord.update_interval = timedelta(seconds=max(60.0 * _interval_in_force(coord) - used_s, 1.0))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`coord.update_interval = timedelta(seconds=(60.0 * _interval_in_force(coord) - used_s))`) took tests/features_plan.py from rc=0 failed=0 to rc=1 failed=1. Run with only that script's section R12 hotfix: a finished plan is published before anything else solves."
-}

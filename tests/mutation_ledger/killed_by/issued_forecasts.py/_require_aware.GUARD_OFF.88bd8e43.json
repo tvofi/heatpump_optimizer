@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/issued_forecasts.py:_require_aware GUARD_OFF 88bd8e43",
-  "killed_by": "tests/debug_collect.py",
-  "old": "    if when.tzinfo is None or when.utcoffset() is None:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=2."
-}

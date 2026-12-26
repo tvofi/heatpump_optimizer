@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator.async_publish_ecl110_command CLAMP_DROP 70b298be",
-  "killed_by": "tests/features_cycle.py",
-  "old": "        displace_int = round(float(np.clip(displace_value, self._ecl110_displace_min, self._ecl110_displace_max)))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`displace_int = round(float((displace_value)))`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1. Run with only the leading batch sections of that script."
-}

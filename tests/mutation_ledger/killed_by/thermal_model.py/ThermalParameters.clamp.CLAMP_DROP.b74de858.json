@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.clamp CLAMP_DROP b74de858",
-  "killed_by": "tests/features_surface.py",
-  "old": "            g, thermal_mass_kwh_per_k=max(g.thermal_mass_kwh_per_k, THERMAL_MASS_FLOOR),",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`g, thermal_mass_kwh_per_k=(g.thermal_mass_kwh_per_k),`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
-}

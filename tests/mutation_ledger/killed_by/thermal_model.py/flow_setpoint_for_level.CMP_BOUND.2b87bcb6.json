@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:flow_setpoint_for_level CMP_BOUND 2b87bcb6",
-  "killed_by": "tests/features_model.py",
-  "old": "    if planned <= 0.0 or hi - lo <= 0.1:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if planned < 0.0 or hi - lo <= 0.1:`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
-}

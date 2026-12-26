@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/room_source.py:<module> CONST be700ab0",
-  "killed_by": "tests/features_inputs.py",
-  "old": "FORECAST_INSTANT_HOURS = 1.0",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CONST (`FORECAST_INSTANT_HOURS = 2.0`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
-}

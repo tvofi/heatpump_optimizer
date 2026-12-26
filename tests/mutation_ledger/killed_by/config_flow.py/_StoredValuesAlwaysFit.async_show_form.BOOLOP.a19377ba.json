@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/config_flow.py:_StoredValuesAlwaysFit.async_show_form BOOLOP a19377ba",
-  "killed_by": "tests/typing_ruler.py",
-  "old": "        if forwarded.get(\"errors\") and data_schema is not None:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if forwarded.get(\"errors\") or data_schema is not None:`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
-}

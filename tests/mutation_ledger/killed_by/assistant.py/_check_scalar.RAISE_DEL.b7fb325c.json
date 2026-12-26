@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/assistant.py:_check_scalar RAISE_DEL b7fb325c",
-  "killed_by": "tests/assistant.py",
-  "old": "    raise ValueError(f\"Unknown brief leaf kind {kind!r}\")",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RAISE_DEL (`pass`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=1."
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/store.py:_bound_epoch BOOLOP 7a093cc5",
-  "killed_by": "tests/finite_boundary.py",
-  "old": "        held = [str(_bound_epoch(int(cell), domain, bound)) if cell.isdecimal() and len(cell) < 16 else cell",
-  "reason": "BOOLOP (`held = [str(_bound_epoch(int(cell), domain, bound)) if cell.isdecimal() or len(cell) < 16 else cell`) fails tests/finite_boundary.py's run stops: ValueError: invalid literal for int() with base 10: '', driven through its arms over this change (_instant_arm, _unread_arm, _version_arm, _store_rules_arm, _boundary_notes_arm, _kept_document_arm); green on the unedited tree."
-}

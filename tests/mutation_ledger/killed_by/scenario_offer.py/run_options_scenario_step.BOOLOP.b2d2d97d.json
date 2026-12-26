@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/scenario_offer.py:run_options_scenario_step BOOLOP b2d2d97d",
-  "killed_by": "tests/config_flow_steps.py",
-  "old": "        if was_enabled and not now_enabled:",
-  "reason": "Recorded by `mutation_table.py --drain`: BOOLOP (`if was_enabled or not now_enabled:`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=1."
-}

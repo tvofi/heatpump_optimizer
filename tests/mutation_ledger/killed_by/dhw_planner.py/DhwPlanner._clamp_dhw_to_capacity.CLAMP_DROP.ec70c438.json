@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._clamp_dhw_to_capacity CLAMP_DROP ec70c438",
-  "killed_by": "tests/block_duty.py",
-  "old": "            plan[i] = float(np.clip(plan[i], 0.0, max(0.0, allowed)))",
-  "reason": "Recorded by `mutation_table.py --drain`: CLAMP_DROP (`plan[i] = float((plan[i]))`) took tests/block_duty.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
-}
