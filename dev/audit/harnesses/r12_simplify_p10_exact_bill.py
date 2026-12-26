@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """R12-SIMPLIFY-P10: what the tie blend in the capacity tariff's score is worth, on the exact bill.
 
-    OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH=tests/hastub:. \\
-        python3 dev/audit/harnesses/r12_simplify_p10_exact_bill.py <out.tsv> <arm,..> [<rows>] [<first draw> <draws>]
+Command (from the tree's root):
+    PYTHONPATH=tests/hastub:. python3 dev/audit/harnesses/r12_simplify_p10_exact_bill.py \\
+        <out.tsv> <arm,..> [<rows>] [<first draw> <draws>]
 
 Metric: per row and price draw, the production solver's plan at ONE objective,
 its own with the capacity charge replaced by the billed one (``peak_cost``):
@@ -18,10 +19,28 @@ Arms, each a tariff function swapped in the running program:
 Rows: ``proof`` (the golden capacity tariffs and the rows with a peak of
 today), ``month`` (rows against a month's threshold) or names.
 Compare two output files, or two arms of one, with ``--table a.tsv:arm b.tsv:arm``.
+``--day-peak`` asks the other question: whether a day's peak of 0 kW and no peak
+give one threshold and one charge, over random trackers, tariffs and plans.
+
+Null control: arm ``null`` against ``tree`` reads 0.000 % on every row; in
+``--day-peak`` a planted peak of 8 kW moves the charge.
+Expected at baseline ca2af75a9dacc7068d1746f81383be35eba31db9, ten draws, change
+against ``tree`` (tolerance: the row's own ``se``): ``exact`` on ``proof`` +0.95 %
+on the mean of rows; ``smooth`` on ``proof`` +0.15 %; ``blend`` on
+``winter_two_zone_dhw+tariff_cycle`` +2.2 %; ``--day-peak`` 0 differences.
+Machine: a shared Linux box; the numbers are plans, not timings.
 """
-import importlib
-import multiprocessing as mp
-import sys
+import os
+
+for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
+           "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
+    os.environ.setdefault(_v, "1")
+
+import importlib  # noqa: E402
+import multiprocessing as mp  # noqa: E402
+import sys  # noqa: E402
+from dataclasses import replace  # noqa: E402
+from datetime import datetime  # noqa: E402
 
 sys.path[:0] = ["tests", "tests/hastub", "."]
 import golden as G  # noqa: E402
@@ -127,7 +146,41 @@ def table(a, b):
     print(f"rows {len(means)}: mean {np.mean(means):+.3f} %  median {np.median(means):+.3f}")
 
 
+def day_peak(cases=4000):
+    """``today_peak`` as it is against ``None`` in its place on a day without a billed peak."""
+    rng = np.random.default_rng(1)
+    idle = differ = planted = 0
+    for _ in range(cases):
+        m, k = int(rng.integers(0, 6)), int(rng.integers(1, 5))
+        rule = T.CapacityTariff(enabled=True, price_per_kw=60.0, peaks_averaged=k, distinct_days=bool(rng.integers(0, 4)))
+        days = sorted(rng.choice(np.arange(1, 28), m, replace=False))
+        kept = T.PeakTracker(month="2026-03", peaks=sorted(map(float, rng.uniform(0, 9, m)), reverse=True),
+                             peak_days=[f"2026-03-{d:02d}" for d in days])
+        when = datetime(2026, 3, int(rng.integers(1, 28)), int(rng.integers(0, 24)))
+        now = kept.today_peak(rule, when)
+        none = now if now and now[1] > 0 else None
+        month = kept.threshold_kw(rule)
+        idle += now is not None and none is None
+        bill = T.PeakBilling(month if np.isfinite(month) else 3.0, 20.0, 60, 0.25, k, distinct_days=rule.distinct_days,
+                             window_days=T.plan_window_days(24, 60, when) if rng.random() < 0.8 else None, today_peak=now)
+        plans, house = rng.uniform(0, 9, (3, 96)).round(int(rng.integers(0, 4))), np.ones(96)
+
+        def charges(b):
+            return [T.peak_cost(plans[0], house, b), T.peak_cost_smooth(plans[0], house, b),
+                    T.peak_cost_smooth(plans[0], house, b, T.DESCENT_HINGE_KW), *T.peak_cost_batch(plans, house, b),
+                    *T.peak_cost_batch(plans, house, b, T.DESCENT_HINGE_KW)]
+
+        here = charges(bill)
+        lifted = max(month, none[1]) if none and np.isfinite(month) else month
+        differ += kept.threshold_kw(rule, when) != lifted or here != charges(replace(bill, today_peak=none))
+        planted += here != charges(replace(bill, today_peak=(when.toordinal(), 8.0)))
+    print(f"cases {cases}, on a day without a peak {idle}, differences {differ}; planted 8 kW differs in {planted}")
+
+
 if __name__ == "__main__":
+    if sys.argv[1] == "--day-peak":
+        day_peak()
+        sys.exit(0)
     if sys.argv[1] == "--table":
         table(*sys.argv[2:4])
         sys.exit(0)
