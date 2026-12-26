@@ -13,6 +13,9 @@ dropped: the hot-water build, the serving arm's passes, the pins' safety re-solv
 THE NEXT BUDGET (:class:`Pace`, :func:`budget`). It counts one entry's solves, not hours, and is judged by what the
 machine did per second in the last solve it finished.
 
+THE RESERVE (:func:`reserve_k`). A shortened plan keeps above every comfort floor what a day 2 K colder than its forecast
+takes before a later plan can help. A full solve gets no reserve and is as it was.
+
 THE REFUSALS (:func:`refusal`). A shortened plan was played against the pump running alone in a plant that is not
 the model. A house where it lost, for a cause that could be named, is refused: it gets a full solve every cycle, as
 if this module were not there. The plan already in force stands until ``plan_stale_limit_minutes`` lets it go; a
@@ -23,12 +26,14 @@ from __future__ import annotations
 import contextvars
 import math
 from collections.abc import Callable, Iterable, Iterator, Mapping
+from dataclasses import replace
 from typing import Any, NamedTuple, TypeVar
 
 import numpy as np
 
 from . import runs
 from .const import WATER_SPECIFIC_HEAT, finite_float
+from .zone_groups import legacy_zone_groups
 
 _T = TypeVar("_T")
 
@@ -220,14 +225,16 @@ def after_timeout(pace: Pace, was: float | None) -> Pace:
 _LEAST_NEED_KWH, _LEAST_ASK_KWH = 8.0, 5.0
 #: Gains that heat an occupied house by themselves, kW, and the kW a W/m² of sun brings through a m² of window.
 _IDLE_GAIN_KW, _SUN_KW_PER_W = 0.3, 2.5e-4
-#: How far a day's draw is heated, K, and the smallest tank a store is taken for, L.
-_DRAW_RISE_K, _LEAST_TANK_L = 35.0, 50.0
+#: How far a day's draw is heated, K.
+_DRAW_RISE_K = 35.0
 #: The heat a pump is expected to make of a kWh when it is asked whether it can carry the day.
 _LOW_COP = 2.0
+#: How much colder than its forecast a day may be, K, and a shortened plan still keep its floor.
+_FORECAST_MISS_K = 2.0
 
 
-def refusal(params: Any, config: Any, inputs: Any) -> str:
-    """Why no shortened plan may enter this house, or ``""``. Reads what the solve is given and nothing else.
+def refusal(params: Any, config: Any, inputs: Any, minutes: float) -> str:
+    """Why no shortened plan may enter this house, or ``""``. Reads what the solve is given, a cycle every ``minutes``.
 
     The first reason that holds is the one published, in this order: what the house is, then what the user set (an
     Off window before a power cap, where both close a step), then what the day is.
@@ -249,7 +256,42 @@ def refusal(params: Any, config: Any, inputs: Any) -> str:
         return "flat_prices"
     if float(np.min(prices)) < 0.0:
         return "negative_prices"
-    return _day_refusal(params, config, inputs)
+    return _held_refusal(params, config, minutes) or _day_refusal(params, config, inputs)
+
+
+def reserve_k(params: Any, minutes: float) -> float:
+    """How far a day colder than its forecast takes the house down before new heat reaches the room, K.
+
+    The next solve sees the miss after a cycle, and what it then buys passes the slab first. Left alone that long, the
+    house sinks towards an equilibrium lower by the miss itself, at its own time constant.
+    """
+    zones = params.zone_groups or legacy_zone_groups(params)
+    slabs = [zone for zone in zones if zone.slab_mass_kwh_per_k > 0.0 and zone.slab_transfer_kw_per_k > 0.0]
+    transfer = sum(zone.slab_transfer_kw_per_k for zone in slabs)
+    late_h = minutes / 60.0 + (sum(zone.slab_mass_kwh_per_k for zone in slabs) / transfer if slabs else 0.0)
+    loss = params.house_heat_loss_base * params.house_heat_loss_scale
+    return _FORECAST_MISS_K * -math.expm1(-late_h * loss / params.envelope_thermal_mass)
+
+
+def shortened(params: Any, inputs: Any, units: float, minutes: float) -> Any:
+    """``inputs`` for a solve under a budget of ``units``: every floor is raised by :func:`reserve_k`."""
+    limits, steps = inputs.limits, len(inputs.forecast.prices)
+    margins = np.full(steps, reserve_k(params, minutes))
+    if limits.min_temp_margins is not None:
+        margins = margins + np.resize(np.asarray(limits.min_temp_margins, dtype=float), steps)
+    return replace(inputs, limits=replace(limits, work_budget=units, min_temp_margins=margins))
+
+
+def _held_refusal(params: Any, config: Any, minutes: float) -> str:
+    """The reasons read from what house and tank hold: a plan needs more than what the reserve and one step's draw take."""
+    if reserve_k(params, minutes) >= config.target_temp - config.min_temp:
+        return "house_cools_too_fast"
+    if params.dhw_enabled:
+        drawn = params.dhw_draw_power * max(params.effective_dhw_draw_pattern()) * config.dt_hours
+        store = params.dhw_store
+        if drawn > store.capacity_kwh_per_c * (store.charge_max_temp - store.store_temp_for_tap(params.dhw_min_temp)):
+            return "tank_empties_in_a_step"
+    return ""
 
 
 def _day_refusal(params: Any, config: Any, inputs: Any) -> str:
@@ -271,7 +313,7 @@ def _day_refusal(params: Any, config: Any, inputs: Any) -> str:
     if params.dhw_enabled:
         drawn = params.dhw_daily_consumption * WATER_SPECIFIC_HEAT * _DRAW_RISE_K * hours / 24.0
         warm = inputs.state.dhw_temperature - params.dhw_min_temp
-        ask += max(0.0, drawn - max(params.dhw_tank_volume, _LEAST_TANK_L) * WATER_SPECIFIC_HEAT * warm)
+        ask += max(0.0, drawn - params.dhw_store.capacity_kwh_per_c * warm)
     if need < _LEAST_NEED_KWH * hours / 24.0 or ask < _LEAST_ASK_KWH * hours / 24.0:
         return "little_to_heat"
     # Under a cap near its lowest level a pump runs all day to keep up, and a plan has no hour left to choose.

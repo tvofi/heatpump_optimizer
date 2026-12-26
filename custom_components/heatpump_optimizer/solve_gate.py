@@ -103,8 +103,9 @@ class SolveGate:
     recovered: bool = False
     #: Shortened plans in a row.
     shortened: int = 0
-    #: The record of the main solve in flight, as it was sent.
+    #: The record of the main solve in flight, as it was sent, and the minutes between two of them.
     record: Any = None
+    minutes: float = 0.0
 
 
 _GATES: WeakKeyDictionary[Any, SolveGate] = WeakKeyDictionary()
@@ -201,13 +202,15 @@ def paced(gate: SolveGate, record: Any, minutes: float) -> Any:
     ``record`` itself where none is due or the house is refused. The refusal is judged only where one is due.
     """
     due = work.budget(gate.pace, minutes, "")
-    gate.refused = "" if due is None else work.refusal(record.params, record.config, record.inputs)
-    gate.record = record if due is None or gate.refused else _under(record, due)
+    gate.minutes = minutes
+    gate.refused = "" if due is None else _refusal(gate, record)
+    gate.record = record if due is None or gate.refused else replace(record, inputs=work.shortened(record.params, record.inputs, due, minutes))
     return gate.record
 
 
-def _under(record: Any, budget: float) -> Any:
-    return replace(record, inputs=replace(record.inputs, limits=replace(record.inputs.limits, work_budget=budget)))
+def _refusal(gate: SolveGate, record: Any) -> str:
+    """Why ``record``'s house gets no shortened plan (``work.refusal``), at the interval this gate solves at."""
+    return work.refusal(record.params, record.config, record.inputs, gate.minutes)
 
 
 def solve_finished(gate: SolveGate, result: Any) -> None:
@@ -227,7 +230,7 @@ def solve_failed(gate: SolveGate, error: BaseException, plan: Any) -> None:
         return
     was = gate.record.inputs.limits.work_budget
     gate.pace = work.after_timeout(gate.pace, was)
-    if plan is None and was is None and not work.refusal(gate.record.params, gate.record.config, gate.record.inputs):
+    if plan is None and was is None and not _refusal(gate, gate.record):
         gate.rerun = True
 
 

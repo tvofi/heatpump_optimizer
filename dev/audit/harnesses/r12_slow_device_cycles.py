@@ -16,13 +16,14 @@ from the commits below with `git show` (fetch them by SHA first), so none is cop
     python3 dev/audit/harnesses/r12_slow_device_cycles.py --self-test
 
 SET: rows, extra, crossed, groups, caps (own-tank houses under a power cap flat over the day, 0.05 kW over, 1.5, 2 and 3 times the
-pump's lowest level) or silent (half power from 22 to 06). ARMS, comma separated: none (a full solve), a number (that budget
+pump's lowest level), silent (half power from 22 to 06) or fast (four rows at 0.15 to 1.0 kW/K, each with a floor of 17, 19 and 20 C). ARMS, comma separated: none (a full solve), a number (that budget
 in every cycle), alone (no plan), kill (the second solve never comes), once (it comes at half the need), none@V (prices off
 by a millionth, draw V: the null). COLD=2 in the environment makes the real day 2 K colder than every forecast; SEED another house.
 
 EXPECTED RESULT refused_weeks_moved=0 at `pace` (no plant: a week of solves on ten computers under the shipped rule).
-EXPECTED RESULT worse=2 at `tally 18750` over rows and extra: matrix rows 21 and 36, whose 50 L tank misses one quarter by 0.79
-and 0.07 K more than the pump alone, over 45 °C in both arms. worse=0 over crossed, groups, caps and silent.
+EXPECTED RESULT worse=1 at `tally 18750` over rows and extra: matrix row 36, whose 50 L tank misses one quarter by 0.07 K more than the
+pump alone, inside the null's own spread. worse=0 over crossed, groups, caps and silent, and over rows with COLD=2.
+EXPECTED RESULT worse=2 at `tally 18750` over fast with COLD=2: row 21 at 0.3 kW/K, and row 72 with a floor of 20 C.
 """
 import argparse
 import collections
@@ -93,9 +94,21 @@ def given(p, w, n):
     return more
 
 
+def with_house(kind, w, loss, floor):
+    """The row in a house of another loss, kW/K, and comfort floor."""
+    p = problem(kind, w)[0]
+    c, scale = dict(w["config"]), loss / p.house_heat_loss_base
+    fields = {"upper_floor_heat_loss": p.upper_floor_heat_loss, "lower_floor_heat_loss": p.lower_floor_heat_loss} if p.two_zone_enabled else {
+        "house_heat_loss_coefficient": p.heat_loss_coefficient}
+    return {**w, "config": {**c, **{k: v * scale for k, v in fields.items()}, "min_temperature": floor}}
+
+
 def rows_of(name):
     if name == "groups":
         return group_rows()
+    if name == "fast":
+        return [[a, f"{b}, {loss} kW/K, floor {floor}", with_house(a, w, loss, floor)] for a, b, w in rows_of("rows") + rows_of("extra")
+                if b in ("row 21", "row 52", "row 72") or b.startswith("12 ") for loss in (0.15, 0.3, 0.5, 0.7, 0.85, 1.0) for floor in (17.0, 19.0, 20.0)]
     if name in ("caps", "silent"):
         own = [r for r in rows_of("rows") + rows_of("extra") if not r[2].get("add", {}).get("bring") and r[2]["climate"] == "winter_cold"
                and (q := problem(r[0], r[2])[0]).dhw_enabled and not q.combi_tank_active]
@@ -110,7 +123,7 @@ def reason(kind, w):
     from heatpump_optimizer import work
     p, cfg, st, px, ot, wi, ra, so = problem(kind, w)
     return work.refusal(p, cfg, solve_inputs(initial_state=st, prices=px, outdoor_temps=ot, wind_speeds=wi, precipitation=ra,
-                                             solar_radiation=so, start_time=START, **given(p, w, len(px))))
+                                             solar_radiation=so, start_time=START, **given(p, w, len(px))), HOURS * 60)
 
 
 def verdict(plan, alone):
@@ -217,6 +230,8 @@ def paces(draws=50):
 
 
 HOUSES = '''
+from heatpump_optimizer import work
+
 class House(Plant):
     """The shared plant, with what its own rows never needed: a house without a store (the pump heats the emitters straight), and a second source."""
     def __init__(s, c, p, seed, tank):
@@ -307,12 +322,15 @@ def play1(kind, name, w, arm):
             f = [x[i:i + n] for x in (ot, wi, ra, so)]; roll = {k: np.roll(x, -i) for k, x in more.items()}
             t = time.process_time()
             asks = solve_inputs(initial_state=measured(s, real_ot[i]) if not groups else dataclasses.replace(measured(s, real_ot[i]), zone_temperatures=tuple(s.air), zone_slab_temperatures=(s.gs,) * 3), prices=asked[i:i + n], outdoor_temps=f[0], wind_speeds=f[1], precipitation=f[2], solar_radiation=f[3], start_time=START + timedelta(minutes=15 * i), **roll)
-            r = opt.optimize(inputs=dataclasses.replace(asks, limits=dataclasses.replace(asks.limits, work_budget=units)))
+            r = opt.optimize(inputs=asks if units is None else work.shortened(p, asks, units, HOURS * 60))
             cpu += time.process_time() - t; k0 = i; spent.append(round(r.work_spent))
             if str(r.status).startswith("failed"): return dict(skip=str(r.status)[:80])
             if not cyc and arm == "none": NEED[kind, name] = r.work_spent
             for a, b in r.work_dropped.items(): drop[a] = drop.get(a, 0) + b
-            if first is None: first = (opt, SEEN[0]); req = None if opt._dhw_requirement is None else np.array(opt._dhw_requirement, float)
+            if first is None:       # the day is scored on the user's own floors, not on the reserve a shortened plan keeps above them
+                own = opt if units is None else O.HeatPumpOptimizer(TM.ThermalModel(p), cfg)
+                if units is not None: own.optimize(inputs=dataclasses.replace(asks, limits=dataclasses.replace(asks.limits, work_budget=1.0)))
+                first = (own, SEEN[0]); req = None if own._dhw_requirement is None else np.array(own._dhw_requirement, float)
             z = np.zeros(n); sp = np.asarray(r.power_schedule, float); hw = np.asarray(r.dhw_power_schedule, float) if len(r.dhw_power_schedule or ()) else z
             ex = np.asarray(r.source_kw_schedule, float) if r.source_kw_schedule is not None else z; vt = r.valve_target_schedule if len(r.valve_target_schedule or ()) else None
         k = i - k0; qx = 0.0
