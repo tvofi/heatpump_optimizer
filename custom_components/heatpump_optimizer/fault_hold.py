@@ -85,7 +85,7 @@ def holding(entry: Any, hass: Any, config: Any, *, off: bool, released: bool = F
         latch.since = None
         return _move(latch, hass, False)
     now = dt_util.as_utc(now or dt_util.now())
-    reading = InputReader(hass, dict(config)).read_bool(CONF_HEAT_PUMP_FAULT_ENTITY, max_age_minutes=UNBOUNDED)
+    reading = InputReader(hass, config).read_bool(CONF_HEAT_PUMP_FAULT_ENTITY, max_age_minutes=UNBOUNDED)
     if reading.flag is False and reading.ok:
         latch.since = None
     elif reading.flag and reading.ok and latch.since is None:
