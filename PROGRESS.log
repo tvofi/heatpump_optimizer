@@ -116,3 +116,4 @@
 1798264812 CKPT part 1's handoff 2cfa042c taken as the new base; joined when package B is done snapshot 8a5d613b310f
 1798264818 HB waits for done-held
 1798265096 HB waits for done-held
+1798265132 HB alive
