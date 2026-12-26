@@ -1,14 +1,15 @@
 {
   "worker": "cloud-4",
-  "updated_at": "2026-12-26T13:32:06Z",
+  "updated_at": "2026-12-26T13:34:18Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 0,
   "active_jobs": [
     "review-r12-owner-emitter-conductance-p1-66f336f9",
-    "review-r12-simplify-p04-90ed9826"
+    "review-r12-simplify-p04-90ed9826",
+    "review-r12-owner-assistant-guide-1a-70802c11"
   ],
-  "load_avg": "17.02",
-  "mem_free_mb": 8309,
-  "note": "completed review-r12-owner-circulation-planning-64c2335a (blocked); 2/3 active"
+  "load_avg": "16.82",
+  "mem_free_mb": 7640,
+  "note": "full (3/3 active)"
 }
