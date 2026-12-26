@@ -417,3 +417,4 @@
 1798264284 HB alive
 1798264399 HB waits for done-bp
 1798264538 CKPT handoff pushed: handoff/r12-owner-emitter-conductance-p1 2cfa042c3a9c90bed268f540a48a3fa110d12255 with its body da45b2ac snapshot 4e00e416dd6d
+1798264542 DONE finished 2cfa042c3a9c90bed268f540a48a3fa110d12255
