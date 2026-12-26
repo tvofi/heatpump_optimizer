@@ -1,3 +1,4 @@
 1798246990 INIT r12-ciproxy-d2-ca2af75a-gate-3of4
 1798246996 CKPT INIT: brief claimed, fetching head and building plan snapshot e42c1c98c549
 1798247156 HB alive
+1798247158 HB waits for done-ciproxy-d2-gate-3of4
