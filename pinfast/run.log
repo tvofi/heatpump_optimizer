@@ -51,3 +51,9 @@
 00:21:52 unchanged tests/wood_advisor.py: rc=0 failed=0 1s traced
 00:21:54 unchanged tests/manual_plan.py: rc=0 failed=0 16s traced
 00:22:13 unchanged tests/typing_ruler.py: rc=0 failed=0 21s traced
+00:22:45 unchanged tests/features_actuation.py: rc=0 failed=0 90s traced
+00:24:32 unchanged tests/features_surface.py: rc=0 failed=0 108s
+00:24:35 harmless comment under tests/features_surface.py: LIVES 110s
+00:24:35 KILLED custom_components/heatpump_optimizer/optimizer.py:5076 RETURN_DEL by tests/features_surface.py (14s): simulate_plan with wood slots (50.0 l, no wood fuel configured) is refused as simulate_plan_wood_fuel_not_ready (#3798)
+00:24:35 KILLED custom_components/heatpump_optimizer/optimizer.py:5629 RETURN_DEL by tests/features_surface.py (14s): simulate_plan with wood slots (50.0 l, no wood fuel configured) is refused as simulate_plan_wood_fuel_not_ready (#3798)
+00:24:35 KILLED custom_components/heatpump_optimizer/slot_drivers.py:157 GUARD_OFF by tests/features_surface.py (61s): a pump mode that makes no hot water is on the hot-water plan sensor and in its own notice, and names no room

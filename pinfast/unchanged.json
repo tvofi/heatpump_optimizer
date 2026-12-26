@@ -47,6 +47,12 @@
   "seconds": 60.1,
   "harmless": "not needed"
  },
+ "tests/features_actuation.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 89.8,
+  "harmless": "not needed"
+ },
  "tests/features_cycle.py": {
   "rc": 0,
   "failed": 0,
@@ -70,6 +76,12 @@
   "failed": 0,
   "seconds": 169.8,
   "harmless": "not needed"
+ },
+ "tests/features_surface.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 107.6,
+  "harmless": "LIVES"
  },
  "tests/finite_boundary.py": {
   "rc": 0,
