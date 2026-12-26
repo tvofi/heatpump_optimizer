@@ -45,7 +45,7 @@ self-test owner-only-channel rc=0 (102 s, logs/036.log)
 self-test d14-gh-inputs rc=0 (2 s, logs/037.log)
 self-test early-red-replay rc=0 (0 s, logs/038.log)
 self-test loop-ledger rc=0 (29 s, logs/039.log)
-self-test field-coverage: NOT RUN
+self-test field-coverage rc=0 (20 s, logs/040.log)
 self-test day-chart: NOT RUN
 self-test comment-poster: NOT RUN
 self-test record-predicate-sweep: NOT RUN
