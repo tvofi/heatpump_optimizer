@@ -69,3 +69,5 @@
 00:32:48 crash only custom_components/heatpump_optimizer/slot_drivers.py:218 RETURN_DEL under tests/features_surface.py: TypeError: 'NoneType' object is not subscriptable
 00:32:54 KILLED custom_components/heatpump_optimizer/slot_drivers.py:205 GUARD_OFF by tests/features_surface.py (107s): the shares are of all rows' magnitudes, signed; rows that all stand still read 0 and neutral
 00:32:54 KILLED custom_components/heatpump_optimizer/slot_drivers.py:198 BOOLOP by tests/features_surface.py (110s): only a judged run's unexplained steps are named for the later floor, and none without one
+00:33:10 KILLED custom_components/heatpump_optimizer/slot_drivers.py:218 RETURN_DEL by tests/typing_ruler.py (22s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+00:33:26 KILLED custom_components/heatpump_optimizer/slot_drivers.py:252 RETURN_DEL by tests/typing_ruler.py (22s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON

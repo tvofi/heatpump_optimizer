@@ -19,6 +19,11 @@
     "old": "    if cost == 0:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to a failed check, at which the run was ended."
   },
+  "custom_components/heatpump_optimizer/slot_drivers.py:_drivers RETURN_DEL 855fc06c": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return sorted(rows, key=lambda row: -abs(row[\"weight\"]))",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/slot_drivers.py:_first_run RETURN_DEL 1aa52eb0": {
     "killed_by": "tests/features_surface.py",
     "old": "    return range(start, heats.index(False, start) if False in heats[start:] else len(heats))",
@@ -48,5 +53,10 @@
     "killed_by": "tests/guard_pins.py",
     "old": "        if i >= len(reasons):",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if i > len(reasons):`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/slot_drivers.py:why_now_at RETURN_DEL 998a2a7e": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return {\"t\": result.timestamps[i].isoformat(), \"channels\": channels} if channels else None",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   }
 }

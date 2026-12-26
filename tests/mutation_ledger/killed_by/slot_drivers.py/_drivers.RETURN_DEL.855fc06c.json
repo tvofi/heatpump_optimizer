@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/slot_drivers.py:_drivers RETURN_DEL 855fc06c",
+  "killed_by": "tests/typing_ruler.py",
+  "old": "    return sorted(rows, key=lambda row: -abs(row[\"weight\"]))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+}
