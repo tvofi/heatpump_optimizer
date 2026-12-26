@@ -37,7 +37,7 @@ from .const import (
     typed_number,
 )
 from .dhw_charges import shows_a_cycle
-from .drift import stored_instant
+from .drift import not_ahead, stored_instant
 from .disinfection import DisinfectionSwitch
 from .entry_config import EntryConfig
 from . import legionella_notices
@@ -667,6 +667,12 @@ class LegionellaGuard:
 
     async def async_observe(self, dhw_temp: float | None, reader: Any) -> float | None:
         """One cycle: the observer on a reading, kept for the step tail's follower; ``hours_since``."""
+        # A stamp ahead of the clock (set back since) reads as now, as the store's load bounds it.
+        now = dt_util.now()
+        last, attempt = not_ahead(self.last_cycle, now), not_ahead(self.attempt, now)
+        if (last, attempt) != (self.last_cycle, self.attempt):
+            self.last_cycle, self.attempt = last, attempt
+            await self.async_save()
         if dhw_temp is not None:
             await self.async_track(dhw_temp)
         self.disinfect.observe(reader)

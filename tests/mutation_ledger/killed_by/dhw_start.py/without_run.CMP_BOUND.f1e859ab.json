@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_start.py:without_run CMP_BOUND f1e859ab",
+  "killed_by": "tests/features_plan.py",
+  "old": "    end = next((k for k in range(i, len(dhw)) if not dhw[k] > 0.0), len(dhw))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`end = next((k for k in range(i, len(dhw)) if not dhw[k] >= 0.0), len(dhw))`) took tests/features_plan.py from rc=0 failed=0 to a failed check, at which the run was ended."
+}
