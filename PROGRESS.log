@@ -24,3 +24,4 @@
 1798244901 HB waits for done-queue
 1798245040 HB alive
 1798245567 HB waits for done-hubmain
+1798245595 CKPT Finding for batch F: archscore hub_solve_writes at 65b937161f needs over 11 GB (killed), 16 s and 402 MB on main; tests/arch_score_head.py is killed there too snapshot e80fb60d1969
