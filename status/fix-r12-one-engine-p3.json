@@ -1,11 +1,7 @@
 {
   "job_id": "fix-r12-one-engine-p3",
-  "state": "failed",
-  "requeue": true,
-  "worker": "cloud-7",
-  "pushed_refs": [
-    "refs/heads/handoff/r12-one-engine-p3"
-  ],
-  "updated_at": "2026-12-26T17:21:29Z",
-  "note": "partial: pushed 01808f99c11c70da77e351c45655c6682aff1b68 to handoff/r12-one-engine-p3; measurements & body_push.sh timed out under VM load 135-141"
+  "state": "done",
+  "worker": "orch",
+  "updated_at": "2026-12-26T17:30:19Z",
+  "note": "partial 01808f99c11c handed off to fix-r12-one-engine-p3-r2"
 }
