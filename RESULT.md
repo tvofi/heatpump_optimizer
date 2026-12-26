@@ -9,7 +9,7 @@ numpy (ci venv): not set up
 
 Planned commands, each with its rc or NOT RUN:
 - setup-typing: rc=0
-- setup-ci: rc=NOT RUN
+- setup-ci: rc=0
 - typing: rc=NOT RUN
 - mutation: rc=NOT RUN
 - ratchet: rc=NOT RUN
