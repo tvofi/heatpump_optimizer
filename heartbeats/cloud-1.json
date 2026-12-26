@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-26T16:50:58Z",
+  "updated_at": "2026-12-26T16:55:06Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,7 +9,7 @@
     "fix-r12-class-close-product-p2b-replay",
     "design-r13-per-room-recut"
   ],
-  "load_avg": "9.31",
-  "mem_free_mb": 1706,
+  "load_avg": "28.93",
+  "mem_free_mb": 13439,
   "note": "polling queue; 3 active, 7 unclaimed"
 }
