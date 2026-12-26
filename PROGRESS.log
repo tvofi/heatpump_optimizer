@@ -1,3 +1,5 @@
 1798279364 INIT r12-ciproxy-d2-units-2
 1798279493 HB alive
 1798279496 HB waits for done-ciproxy-fetch
+1798279786 CKPT setup: full history fetched, detached checkout at b18e7301, three commits present; locating CI python environment snapshot f59d4ea93890
+1798279829 HB waits for done-ciproxy-tests-yml
