@@ -7,8 +7,8 @@
     "per_round": {},
     "total": 0,
     "max_per_round": 0,
-    "detector": "the census enumerator in dev/audit/rca/R9-RC-POSTREVIEW-MERGE.md (F5): git log --all --grep=\"^Merge remote-tracking branch 'origin/main' into \" for recarry heads, then the check-runs API at each head and its parent 1; measured 2026-10-08..10-10: 76 recarry heads, 15 reddened by the merge (green at the reviewed parent), ~25 recarries/day",
-    "detector_idea": null,
+    "detector": null,
+    "detector_idea": "the census enumerator in dev/audit/rca/R9-RC-POSTREVIEW-MERGE.md (F5): git log --all --grep=\"^Merge remote-tracking branch 'origin/main' into \" for recarry heads, then the check-runs API at each head and its parent 1; measured 2026-10-08..10-10: 76 recarry heads, 15 reddened by the merge (green at the reviewed parent), ~25 recarries/day",
     "barrier": null,
     "status": "open",
     "nearest_existing": "I3",
@@ -95,7 +95,7 @@
     }
   },
   "_source": "v2, 2026-09-28: one-time enumeration and classification of every surviving finding of rounds 1-9 (alt/register/rows_v2.tsv: 486 rows from the A1 enumeration plus 88 survivors the round-8 findings.tsv omitted, missing_rows.tsv / RECON.md; A1 flags and three RCA-seat moves applied, each recorded in its row), folded with the inventory of every RCA conducted (alt/register/rca_inventory.json) and the bulk RCAs owed by the rebuild (alt/rca/RCA-BULK-{1,2,3}.md). v1 was seeded from the round-8 classification of rounds 1-7 and never received a round-8 member. Counts derive from rows_v2.tsv by build_v2.py.",
-  "_status": "open: no detector; detector: a command enumerates every seam; barriered: that command is a CI check.",
+  "_status": "open: no detector; detector: a command enumerates every seam; barriered: that command is a CI check; prototype-only: a detector is designed in detector_idea and no command runs it.",
   "_counting": "An instance is a judged survivor or an instance counted beyond it (a sweep, RCA or fixer seat found the seam and it is not the judged site); non_round_instances are incidents and screens, listed, not counted. trigger.per_round is the rule in force (defect-root-cause.md:87-91); trigger.cross_round is the proposed clause (>=3 over any 3 consecutive rounds, or >=5 total while open), owner-gated in R9-EG-R1.",
   "_round_baselines": {
     "_note": "The commit each round before the ledger was judged at; fold_ledger.py yield dates the round's instances by it. R1 and R2: docs/audit-2026-09.md at 998d354fd1 (R1 is v6.2.0). R3 to R8: dev/audit/rounds/round<N>. A later round is folded at its own merge, whose date the ledger's history gives.",
@@ -479,7 +479,7 @@
     },
     "total": 30,
     "max_per_round": 6,
-    "detector": "PYTHONPATH=tests/hastub python3 tests/features.py -- block R9-P3, arm (a): every max(E, c>0) on a ThermalParameters quantity, keyed on E resolved through single-assignment locals to attribute leaves with commutative operands sorted, must sit in one function with one constant and never beside a raw divisor of E; zero groups, no allow-list, a fixture probe of its own keying, and optimizer._power_fraction's band branch pinned as the named exception",
+    "detector": "PYTHONPATH=tests/hastub python3 tests/features_cycle.py -- block R9-P3, arm (a): every max(E, c>0) on a ThermalParameters quantity, keyed on E resolved through single-assignment locals to attribute leaves with commutative operands sorted, must sit in one function with one constant and never beside a raw divisor of E; zero groups, no allow-list, a fixture probe of its own keying, and optimizer._power_fraction's band branch pinned as the named exception",
     "detector_idea": "Every max(<capacity>, <constant>) cross-referenced against unclamped reads of the same variable",
     "barrier": "Every positive floor on a thermal parameter is one ThermalParameters property with one constant (round 9, F1.10; prototype handoff/r9-rca-p3@2ca057ae), so a second diverging copy cannot pass arm (a); arm (b) pins each zone of a two-zone house at the single-zone room's linear floor price in both _comfort_terms twins. Covers the floor-and-divisor mechanism only: a sibling disagreement that is not a floor (a halved weight, a clip behind a shared helper) is pinned per pair, not class-wide (the P3 RCA's open item for tvofi).",
     "status": "barriered",
@@ -1304,7 +1304,8 @@
     "rca": [
       "BULK-2-I2",
       "R9-RCA-stress-recording",
-      "R10-RCA-INERT-CLOSURE-RECORDING"
+      "R10-RCA-INERT-CLOSURE-RECORDING",
+      "R11-RCA-CLASS-I2"
     ],
     "rules": [
       "dev/governance/rules/ci-autofix.md",
@@ -1933,7 +1934,7 @@
     "max_per_round": 7,
     "detector": "PYTHONPATH=tests/hastub python3 tests/stress.py, the production-call channel (round 9, F10.2): one member of every sweep family, the cheapest recorded, is solved on this tree and on the merge base in fresh interpreters under sys.monitoring, counting PY_START and CALL events per production file; growth beyond what the evaluation and simulate counts vouch for, over SCENARIO_CALLS_GROWTH (5 %, re-derived over 13 first-parent solver merges, 2.35 % largest legitimate) on an unchanged plan, fails. The count is exact, so a per-row or per-iterate recompute the CPU factors' noise hides is refused: RC-rca1's per-row loop re-introduced fires 16 of 20 scenarios at up to 3.3x, F2.2's and F2.5's fixes reverted fire 20 and 18 of 20",
     "detector_idea": "S5 enumerate.py: profiled call counts per (module, qualname) against a once-per-solve boundary; recompute_instances may only fall",
-    "barrier": "The channel's checks in tests/stress.py's work-drift section, which the Tests workflow runs on every pull request whose closure reaches the solve and in full on main; a merge that adds such work on purpose passes for that one pull request on tvofi's approving review on the red channel, never by raising SCENARIO_CALLS_GROWTH. Also tests/class_ratchet.py on the PR gate (R11-CLASS-RATCHET): tools/audit/classes/n_solve_recompute.py lists every seam of the class's round-11 shapes and its seams= count may not rise above the record in dev/audit/config/class_ratchet.json (29 at 99eb4ec1c3); a drop asks for a re-record. Its null control reads 0 and its planted perturbation moves the count by exactly one, run on the gate (`python3 tools/audit/classes/n_solve_recompute.py --controls`).",
+    "barrier": "The channel's checks in tests/stress.py's work-drift section, which the Tests workflow runs on a push to main whose gate selects tests/stress.py (every push graded in full does), in a full gate, and on a pull request that touches tests/stress.py or tests/stress_budgets.json; a merge that adds such work on purpose passes for that one pull request on tvofi's approving review on the red channel, never by raising SCENARIO_CALLS_GROWTH. Also tests/class_ratchet.py on the PR gate (R11-CLASS-RATCHET): tools/audit/classes/n_solve_recompute.py lists every seam of the class's round-11 shapes and its seams= count may not rise above the record in dev/audit/config/class_ratchet.json (29 at 99eb4ec1c3); a drop asks for a re-record. Its null control reads 0 and its planted perturbation moves the count by exactly one, run on the gate (`python3 tools/audit/classes/n_solve_recompute.py --controls`).",
     "status": "barriered",
     "nearest_existing": "P10",
     "mechanism_difference": "P10 is where the solve runs (a GIL-holding thread starving the loop); this is avoidable CPU inside the solve wherever it runs, fixed by vectorising or caching, not by moving work off the loop",
@@ -2224,7 +2225,7 @@
     "max_per_round": 2,
     "detector": "PYTHONPATH=tests/hastub python3 tools/audit/classes/n_finally_return.py",
     "detector_idea": "S6 return-inside-finally enumerate.py (AST: return/break/continue whose scope escapes a finally)",
-    "barrier": "tests/class_ratchet.py on the PR gate (R11-CLASS-RATCHET): tools/audit/classes/n_finally_return.py lists every seam of the class's round-11 shapes and its seams= count may not rise above the record in dev/audit/config/class_ratchet.json (1 at 99eb4ec1c3); a drop asks for a re-record. Its null control reads 0 and its planted perturbation moves the count by exactly one, run under --self-test (`python3 tools/audit/classes/n_finally_return.py --controls`).",
+    "barrier": "tests/class_ratchet.py on the PR gate (R11-CLASS-RATCHET): tools/audit/classes/n_finally_return.py lists every seam of the class's round-11 shapes and its seams= count may not rise above the record in dev/audit/config/class_ratchet.json (0; Python by AST, and the JavaScript the repository runs by token scan, #4550). Its null control reads 0, its planted `return` reads 1 and its --js plants read one seam each, on every gate run.",
     "status": "barriered",
     "nearest_existing": "I1",
     "mechanism_difference": "I1 is a gate blind to a behaviour change; this is a code shape that discards the failure signal itself",
@@ -2351,9 +2352,9 @@
     },
     "total": 9,
     "max_per_round": 6,
-    "detector": "PYTHONPATH=tests/hastub python3 tools/audit/classes/n_staleness.py",
+    "detector": "PYTHONPATH=tests/hastub:custom_components python3 tools/audit/classes/n_staleness.py",
     "detector_idea": "S6 staleness-limit-shorter-than-quiet-interval enumerate.sh: silence cells beyond each INPUT_MAX_AGE limit",
-    "barrier": "tests/features.py, section 'R10 N-staleness: the age limit keyed on how a source reports (D14-s3-02)', check 'every age-limited key declares its on-change limit, no lower than its polling one, and each kept equal is named with its reason', driven over every INPUT_MAX_AGE_MINUTES key by the census below it (landed 9c988fc58 in d0ae3ca9f, #2683). The shipped form is const.INPUT_ON_CHANGE_MAX_AGE_MINUTES read by inputs.py's age gate, not the RCA's proposed INPUT_QUIET_MINUTES table. Also tests/class_ratchet.py on the PR gate (R12-INSTR-CLASS-BARRIERS): tools/audit/classes/n_staleness.py lists every seam of the class and its flagged= count may not rise above the record in dev/audit/config/class_ratchet.json (18 at c6dc0116ea); a drop asks for a re-record. Its null control reads 0 and its planted perturbation moves the count by exactly one, run on the gate (`python3 tools/audit/classes/n_staleness.py --controls`).",
+    "barrier": "tests/features.py, section 'R10 N-staleness: the age limit keyed on how a source reports (D14-s3-02)', check 'every age-limited key declares its on-change limit, no lower than its polling one, and each kept equal is named with its reason', driven over every INPUT_MAX_AGE_MINUTES key by the census below it (landed 9c988fc58 in d0ae3ca9f, #2683). The shipped form is const.INPUT_ON_CHANGE_MAX_AGE_MINUTES read by inputs.py's age gate, not the RCA's proposed INPUT_QUIET_MINUTES table. Also tests/class_ratchet.py on the PR gate (R12-INSTR-CLASS-BARRIERS): tools/audit/classes/n_staleness.py lists every seam of the class and its flagged= count may not rise above the record in dev/audit/config/class_ratchet.json (`PYTHONPATH=tests/hastub:custom_components python3 tools/audit/classes/n_staleness.py` prints flagged=); a drop asks for a re-record. Its null control reads 0 and its planted perturbation moves the count by exactly one, run on the gate (`python3 tools/audit/classes/n_staleness.py --controls`).",
     "status": "barriered",
     "nearest_existing": "P6",
     "mechanism_difference": "P6 misses staleness behind a silent fallback; this declares false staleness",
@@ -2666,7 +2667,7 @@
       "R10 stop-2026-10-20",
       "R10 stop-2026-10-21"
     ],
-    "detector": "tools/audit/seat/pulse.py: per consumer, an input an off-host producer delivered to origin that the consumer's footprint has not answered within a bound (opener via bus.sh orphans and the newest opening, verdict at an open head, state ref behind main's oldest unfollowed move); fail-closed UNREADABLE; replayed by dev/audit/harnesses/pulse_replay.py over 10-15..10-21 (opener STOPPED during I1, state-beat during I2 and four unreported 10-19 windows, 0 windows under a null perturbation)",
+    "detector": "tools/audit/seat/pulse.py: per consumer, an input an off-host producer delivered to origin that the consumer's footprint has not answered within a bound (opener via bus.sh orphans and the newest opening, verdict at an open head, state ref behind main's oldest unfollowed move); fail-closed UNREADABLE",
     "detector_idea": null,
     "barrier": null,
     "status": "detector",
@@ -2675,7 +2676,7 @@
     "aliases": [
       "new: the programme stops silently when the orchestrator's session or host stops"
     ],
-    "non_round_note": "The four round-10 instances are orchestrator stops named by date, each recorded by a takeover note on #201 (6216882536, 6240942713, 6285467757, 6310926491); not audit findings, not in register_rows.tsv. Counted because the class is round-10 and the three-instance audit rule is what it met, as R9-ROW-STALE counts its incidents. The 2026-10-19 state-beat windows the class search found are listed, not counted.",
+    "non_round_note": "The four round-10 instances are orchestrator stops named by date, each recorded by a takeover note on #201 (6216882536, 6240942713, 6285467757, 6310926491); not audit findings, not in register_rows.tsv. Counted because the class is round-10 and the three-instance audit rule is what it met, as R9-ROW-STALE counts its incidents. The 2026-10-19 state-beat windows the class search found are listed, not counted. replayed by dev/audit/harnesses/pulse_replay.py over 10-15..10-21 (opener STOPPED during I1, state-beat during I2 and four unreported 10-19 windows, 0 windows under a null perturbation)",
     "non_round_instances": [
       "2026-10-19 state beat silent while main moved: 11:15Z-11:45Z, 13:15Z, 15:00Z-16:45Z, 19:00Z-20:45Z"
     ],
@@ -4804,6 +4805,22 @@
         "dev/audit/rca/R10-RCA-BODY-CHECK-PARITY.md"
       ]
     },
+    "R11-RCA-CLASS-I2": {
+      "class": "I2",
+      "level": "class",
+      "subject": "R11-RCA-CLASS-I2",
+      "trigger": "barriered class instance (I2); five instances in round 11 (#3761)",
+      "date": "2026-12-25",
+      "status": "landed",
+      "parts_missing": [],
+      "process_state": "(c) the class barrier records the gate's closures and did its work; the strip's keep set and the plant's target are scopes of the same shape that no recorder reads",
+      "countermeasure": "built: both scopes are derived from their reader, and tools/audit/classes/i2_scope_divergence.py holds the seams at 0 in class_ratchet.json; refused: a barrier for over-scope (D3-s2-01), as in RCA-BULK-2.md",
+      "landed": "#4870",
+      "in_tree_home": "dev/audit/rca/R11-RCA-CLASS-I2.md",
+      "doc": [
+        "dev/audit/rca/R11-RCA-CLASS-I2.md"
+      ]
+    },
     "R10-RCA-INERT-CLOSURE-RECORDING": {
       "class": "I2",
       "level": "instance-or-process",
@@ -6189,6 +6206,22 @@
       "doc": [
         "dev/audit/rca/R12-FRICTION-prepr-closures.md"
       ]
+    },
+    "R12-no-plan-held-back": {
+      "class": null,
+      "level": "instance-or-process",
+      "subject": "v11.1.1 (#4922): a finished plan was not published while an extra price solve (since v4.0.0) or a re-run asked for during the solve (since v6.7.12) ran in the same refresh",
+      "trigger": "defect reached releases",
+      "date": "2026-12-25",
+      "status": "done",
+      "parts_missing": [],
+      "process_state": "(c) the real Home Assistant lane, the checks of #1754 and the barriers of N-dropped-refresh and N-unbudgeted-background ran and were green; each measured whether work was done, none the time from a finished solve to its publication",
+      "countermeasure": "group A17 (pub:*) of tests/nightly_ha.py: a slowed solver, refreshes requested during solves and the price tiles on, each finished solve timed to its published plan in real Home Assistant",
+      "landed": null,
+      "in_tree_home": "dev/audit/rca/R12-no-plan-held-back.md",
+      "doc": [
+        "dev/audit/rca/R12-no-plan-held-back.md"
+      ]
     }
   },
   "N-registry-leak": {
@@ -6821,7 +6854,7 @@
     "detector_idea": null,
     "barrier": null,
     "barrier_refusal": "A generic dispatch-scope check is refused under the bound: reach 1 of 7 code dispatch callers, the five ci.yml callers can only be registered as wanting the whole gate, and the instance is pinned by R10-FLY-STAMP-FLUSH-COST (nightly.yml inputs.lanes, a payload self-test arm, a tests/entities.py pin); the (c) countermeasure is a proposed proposal-triage.md cost line, owner's decision (dev/audit/rca/r10-rca-flush-dispatch.md section 5)",
-    "status": "open",
+    "status": "detector",
     "nearest_existing": "N-livehead-operator-cancel",
     "mechanism_difference": "N-livehead-operator-cancel is a run at a pull request's live head cancelled by an operator outside the in-tree cancellers; here the runs are main's own Nightly dispatches, started by a tool for one job, and their cancels on 2026-11-07 were the owner's response to the cost, the consequence rather than the cause",
     "aliases": [
@@ -6958,8 +6991,8 @@
     "per_round": {},
     "total": 0,
     "max_per_round": 0,
-    "detector": "git merge-tree --write-tree origin/main <head> prints MERGE-CLAIM: refused tests/golden/claimed_drift.txt with the different 'claims-for:' stamps text",
-    "detector_idea": null,
+    "detector": null,
+    "detector_idea": "git merge-tree --write-tree origin/main <head> prints MERGE-CLAIM: refused tests/golden/claimed_drift.txt with the different 'claims-for:' stamps text",
     "barrier": null,
     "status": "open",
     "nearest_existing": "N-postreview-merge-red",

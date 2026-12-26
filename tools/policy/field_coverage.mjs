@@ -362,6 +362,7 @@ const DECLARED = {
   'check citation-presence': { none: PROSE },
   'check coverage': { none: 'reads the tracked file list against POLICY_GLOBS, not a structured input' },
   'check provenance': { none: 'reads recorded_at of policy_known_bad.json; residual, no arm here' },
+  'check ledger-growth': { none: 'reads the entries of policy_known_bad.json at the merge base and at head; driven in assertAcceptance, no arm here' },
   'check required-contexts': { arm: 'ruleset' },
   'check row-freeze': { none: 'reads the plan\'s delivery table, prose' },
   'check rule-binding': { none: 'reads rule frontmatter paths: against the tree; residual, no arm here' },

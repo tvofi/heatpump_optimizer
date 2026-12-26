@@ -17,12 +17,10 @@
   dispatched for; roster groups newly unblocked or blocked; main's tip, its
   required contexts re-read live and judged by `merge_train.py`'s classifier,
   the mandate through `budget_raise_gate`'s
-  own reader, action-pin drift. When: run BY a watcher seat on a ~4-minute
-  loop — never inline in the orchestrator's turn, whose cron firings skip
-  while a turn runs (measured: ticks skipped for hours during one diagnosis
-  turn); the watcher seat notifies only on actionable events (TRAIN
-  DONE/STOPPED with skip classes, Traceback, silent train death, a new merge
-  → beats owed) and never diagnoses or fixes. Every failed lane at main's
+  own reader, action-pin drift. When: driven by `tick_loop.sh`, run detached
+  (default every 300 s) — never inline in the orchestrator's turn, whose cron
+  firings skip while a turn runs (measured: ticks skipped for hours during one
+  diagnosis turn). Every failed lane at main's
   tip — required or not — becomes a fixer dispatch brief (context, job id +
   error line, suspected class, dispatch instruction; bot lanes lead with the
   ci-autofix rule): a main-side issue the orchestrator cannot resolve in one

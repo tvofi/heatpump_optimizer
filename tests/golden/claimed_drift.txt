@@ -65,19 +65,11 @@
 # about one release's diff, it does not expire with the stamp and is not part
 # of the inherited-claims comparison.
 #
-# claims-for: 11.1.1
+# claims-for: 11.2.0
 #
-# v11.1.1: The plan is shown and acted on as soon as it is ready after a restart. The stamp empties the list; the
+# v11.2.0: Held devices are handed back when the optimizer lets go, setup pages keep your answers, and sensors that stop working are reported. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
-#
-coord_all_features  # data/schedule and data/dhw_schedule (both []) leave, data/horizon ({}) enters: the payload carries each planned step once (D9-s2-01)
-coord_dhw  # data/schedule and data/dhw_schedule (both []) leave, data/horizon ({}) enters: the payload carries each planned step once (D9-s2-01)
-coord_grid_fee  # data/schedule and data/dhw_schedule (both []) leave, data/horizon ({}) enters: the payload carries each planned step once (D9-s2-01)
-coord_minimal  # data/schedule and data/dhw_schedule (both []) leave, data/horizon ({}) enters: the payload carries each planned step once (D9-s2-01)
-coord_pv_forecast_sensor  # data/schedule and data/dhw_schedule (both []) leave, data/horizon ({}) enters: the payload carries each planned step once (D9-s2-01)
-coord_two_zone  # data/schedule and data/dhw_schedule (both []) leave, data/horizon ({}) enters: the payload carries each planned step once (D9-s2-01)
-config_flow  # the setup and options pages of R12-SEAM-config-flow-input, as listed above
 # may-drift: flat_prices -- #1208 polish-every-candidate, owner ruling #1208 comment 208bed25
 # (option (a)): the move's margin is inside the noise band (objective rel
 # -1.2171e-03, deterministic on one box), so which runner sees it move is the
