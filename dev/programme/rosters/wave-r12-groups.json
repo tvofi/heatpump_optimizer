@@ -7084,7 +7084,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": "fix/r12-batch-g",
-    "commit": "29f5879b27cb59b8885d99bdaf42b9dd6fa72c4d",
+    "commit": "f0ebb9673cce8c28da3fa9c80c57ed9567822b94",
     "last_step": null,
     "next_step": "dispatch when its after edges have merged (revision 5)",
     "note": "p2 back to in-progress: batch F moved the fuse advisor to fuse_advisor.py, so port to fuse_advisor.py with p2b, one head (live seat fix-r12-class-close-product-p2b-replay; join base probe/r12-batch-g-join f0ebb9673cce8c28da3fa9c80c57ed9567822b94).",
@@ -13942,7 +13942,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": "fix/r12-batch-g",
-    "commit": "29f5879b27cb59b8885d99bdaf42b9dd6fa72c4d",
+    "commit": "f0ebb9673cce8c28da3fa9c80c57ed9567822b94",
     "last_step": null,
     "next_step": "fix review merge; in the simplification batch",
     "pr": 4940,
@@ -14284,7 +14284,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": "fix/r12-batch-g",
-    "commit": "29f5879b27cb59b8885d99bdaf42b9dd6fa72c4d",
+    "commit": "f0ebb9673cce8c28da3fa9c80c57ed9567822b94",
     "last_step": null,
     "next_step": "fix review merge 98ce470e",
     "pr": 4940,
@@ -14527,7 +14527,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": "fix/r12-batch-g",
-    "commit": "29f5879b27cb59b8885d99bdaf42b9dd6fa72c4d",
+    "commit": "f0ebb9673cce8c28da3fa9c80c57ed9567822b94",
     "last_step": null,
     "next_step": "fix review merge; in the simplification batch",
     "pr": 4940,
@@ -14573,7 +14573,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": "fix/r12-batch-g",
-    "commit": "29f5879b27cb59b8885d99bdaf42b9dd6fa72c4d",
+    "commit": "f0ebb9673cce8c28da3fa9c80c57ed9567822b94",
     "last_step": null,
     "next_step": "fix review merge; in the simplification batch",
     "pr": 4940,
@@ -14753,7 +14753,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": "fix/r12-batch-g",
-    "commit": "29f5879b27cb59b8885d99bdaf42b9dd6fa72c4d",
+    "commit": "f0ebb9673cce8c28da3fa9c80c57ed9567822b94",
     "last_step": null,
     "next_step": "fix review merge at 3b9ffbc5b0 (00c57b77); member of batch G",
     "pr": 4940,
