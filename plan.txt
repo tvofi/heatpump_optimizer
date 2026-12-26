@@ -1,0 +1,3 @@
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/class_ratchet.py
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/doc_claims.py
+closure-selftest :: python3 tests/closure.py selftest
