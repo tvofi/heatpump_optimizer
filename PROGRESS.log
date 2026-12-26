@@ -1,2 +1,3 @@
 1798272264 INIT r12-ciproxy-batch-g-replay-29f5879b
 1798272267 CKPT replay both heads run; record published at ciproxy/batch-g-replay-29f5879b; VERDICT FAIL snapshot 54d8abead966
+1798272272 DONE finished
