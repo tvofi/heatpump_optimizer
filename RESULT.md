@@ -31,7 +31,7 @@ self-test session-yield rc=0 (9 s, logs/022.log)
 self-test plant-recall rc=0 (3 s, logs/023.log)
 self-test owner-only-launcher rc=0 (71 s, logs/024.log)
 self-test corpus-mirror rc=0 (98 s, logs/025.log)
-self-test owner-only-channel: NOT RUN
+self-test owner-only-channel rc=0 (94 s, logs/026.log)
 self-test loop-ledger: NOT RUN
 self-test field-coverage: NOT RUN
 self-test comment-poster: NOT RUN
