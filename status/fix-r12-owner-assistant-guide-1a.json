@@ -1,6 +1,12 @@
 {
   "job_id": "fix-r12-owner-assistant-guide-1a",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-26T12:09:15Z"
+  "updated_at": "2026-12-26T13:19:28Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-owner-assistant-guide-1a@70802c113d32726e3641e9a1dd43fa542d0e7a16",
+    "refs/heads/handoff-wip/r12-owner-assistant-guide-1a-body@8a760711ca15bd3594f8a468ec8a02ecaf67cc9a",
+    "refs/heads/handoff-wip/r12-owner-assistant-guide-1a-previews@eb9be197a11646a8b4374822c81513bd967a428e"
+  ],
+  "note": "Code pushed to handoff/r12-owner-assistant-guide-1a (70802c113d32). body_push.sh exited 1 (REFUSED PREDICTOR: 4 remaining reds vs origin/main: governance/wave-script AGREEMENT UNMERGED base-to-main conflicts and tests/closures UNDER-SCOPED for setup_check.py/setup_history.py/setup_page.py); privacy-clean body saved at handoff-wip/r12-owner-assistant-guide-1a-body (8a760711ca15). 216/216 setup_check, 1339 config_flow_steps, 234 debug_collect, 217 assistant, 130 ha_contract, structure ratchet, check_scopes, and translations parity all green."
 }
