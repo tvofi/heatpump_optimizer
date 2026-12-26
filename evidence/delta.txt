@@ -1,0 +1,12 @@
+diff --git a/tests/mutation_ledger/killed_by/sysid.py/_probe_waits.CLAMP_DROP.4c9c941d.json b/tests/mutation_ledger/killed_by/sysid.py/_probe_waits.CLAMP_DROP.4c9c941d.json
+new file mode 100644
+index 00000000000..d7042fb5353
+--- /dev/null
++++ b/tests/mutation_ledger/killed_by/sysid.py/_probe_waits.CLAMP_DROP.4c9c941d.json
+@@ -0,0 +1,6 @@
++{
++  "anchor": "custom_components/heatpump_optimizer/sysid.py:_probe_waits CLAMP_DROP 4c9c941d",
++  "killed_by": "tests/features_actuation.py",
++  "old": "    ran = (None if stored is None else datetime.fromtimestamp(max(stored, 0.0), timezone.utc), probe_run)",
++  "reason": "Measured on 680ef8f6: CLAMP_DROP (`datetime.fromtimestamp(stored, ...)`) took tests/features_actuation.py from rc=0 failed=0 (598 checks) to 1 failed: `a stored probe stamp before every calendar is an old run, so the probe may arm` prints FAIL with the ValueError."
++}
