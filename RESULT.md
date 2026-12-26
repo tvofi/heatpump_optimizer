@@ -7,7 +7,7 @@ tree=71ee010fef29bebd7746b78a54682b9dea12f261
 
 pd_restore rc=0 (2 s, logs/000.log)
 pd_policy_lint rc=0 (62 s, logs/001.log)
-pd_policy_lint_report: NOT RUN
+pd_policy_lint_report rc=0 (63 s, logs/002.log)
 pd_hooks: NOT RUN
 structure: NOT RUN
 class_ratchet: NOT RUN
