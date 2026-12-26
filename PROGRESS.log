@@ -56,3 +56,4 @@
 1798267207 HB waits for done-vec
 1798267719 HB waits for never
 1798268086 HB PROGRESS body refused by body_push.sh for one reason, AGREEMENT UNMERGED: P16 head 8d5cf27619 conflicts with main 959b258ff4 in tests/entities.py, tests/features_cycle.py, tests/features_frozen_budgets.json, none touched here; body is on handoff-wip/r12-simplify-p17-body; push it once P16 is merged into main. NEEDS A LARGER BOX: tests/entities.py, archscore score.py --diff 8d5cf276, arch_score_head.py (killed at 16 GB); re-run tests/stress.py alone. OWNER LOOKS FIRST: dev/audit/rounds/round12/P17/pictures
+1798268090 DONE finished head a0da6e4118a97e2afd0b6ac0aa26412d3d3454b7
