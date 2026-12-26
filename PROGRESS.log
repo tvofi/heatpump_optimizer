@@ -100,3 +100,4 @@
 1798281713 HB waits for done-z
 1798281714 HB waits for done-last
 1798282073 CKPT BLOCKED published at handoff-wip/r12-one-engine-p2 dec01304170177b0e89ef1f0bcd9732fd2d29b8a, code 97df6db202d8407eccdf1c917e0003940bc45a38 snapshot 1ed079604bd4
+1798282077 DONE BLOCKED dec01304170177b0e89ef1f0bcd9732fd2d29b8a (code 97df6db202d8407eccdf1c917e0003940bc45a38): P08's repaired ref is missing; Question: does no-setup-worse count a plant that loses more than planned
