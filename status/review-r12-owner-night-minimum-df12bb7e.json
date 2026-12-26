@@ -1,6 +1,10 @@
 {
   "job_id": "review-r12-owner-night-minimum-df12bb7e",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-26T13:10:10Z"
+  "updated_at": "2026-12-26T13:28:10Z",
+  "pushed_refs": [
+    "refs/heads/probe/pre-owner-night-minimum-df12bb7e-local"
+  ],
+  "note": "Fix review: blocked df12bb7e673355569dce3f13c76e9da867dd0519 (6441730409d75031a26003129cfb2f56770be3db)"
 }
