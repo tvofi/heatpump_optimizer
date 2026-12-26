@@ -26,3 +26,4 @@
 1798245553 HB waits for done-whole-x
 1798245625 HB waits for done-whole-y
 1798245626 DONE finished: result is final
+1798245765 CKPT DONE whole.py run ended VERDICT: FAIL with no REASON line above it (line above is mypy-3 rc=0). Non-zero rc: structure.py, features_model.py, features_dhw.py, features_plan.py, features.py. Result publication NOT confirmed (no local RESULT.md; origin ciproxy/d2-next-reds is 737380ad, not the head c50f3ecb). Whole.py FAIL-without-reason is a broken-script case per brief. snapshot a912b069a083
