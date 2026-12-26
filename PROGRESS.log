@@ -2,3 +2,4 @@
 1798263651 CKPT driver started: setup and bash d2_late/form.sh rows-1 detached snapshot b9fad9bdd6fe
 1798263687 HB alive
 1798263688 HB waits for done-ciproxy-d2
+1798263961 HB waits for done-ciproxy-d2
