@@ -57,7 +57,7 @@
   "rc": 0,
   "failed": 0,
   "seconds": 1.3,
-  "harmless": "not needed"
+  "harmless": "LIVES"
  },
  "tests/features_dhw.py": {
   "rc": 1,
@@ -75,6 +75,12 @@
   "rc": 0,
   "failed": 0,
   "seconds": 265.3,
+  "harmless": "LIVES"
+ },
+ "tests/features_plan.py": {
+  "rc": 1,
+  "failed": 4,
+  "seconds": 914.8,
   "harmless": "LIVES"
  },
  "tests/finite_boundary.py": {
