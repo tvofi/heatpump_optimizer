@@ -54,6 +54,11 @@
     "old": "        if i >= len(reasons):",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if i > len(reasons):`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
   },
+  "custom_components/heatpump_optimizer/slot_drivers.py:why_now_at GUARD_OFF d6537ab8": {
+    "killed_by": "tests/features_surface.py",
+    "old": "            if why.floor is not None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
   "custom_components/heatpump_optimizer/slot_drivers.py:why_now_at RETURN_DEL 998a2a7e": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return {\"t\": result.timestamps[i].isoformat(), \"channels\": channels} if channels else None",
