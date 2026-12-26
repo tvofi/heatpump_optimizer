@@ -1,0 +1,48 @@
+# RESULT: batchg-03d37f3a-behaviour
+
+head=03d37f3ab22a3f7335032cec130ba3bd633485ab
+target=03d37f3ab22a3f7335032cec130ba3bd633485ab
+main=5b44b10d9568a950a21596fb828b72a1576135c3
+tree=19d29c373cf002c72ab5a6ea465e54eb511ed947
+
+class_ratchet: NOT RUN
+structure: NOT RUN
+arch_score_head: NOT RUN
+assistant: NOT RUN
+backtest: NOT RUN
+block_duty: NOT RUN
+boost_drift_replay: NOT RUN
+boost_duration: NOT RUN
+config_flow_steps: NOT RUN
+cycle_lane: NOT RUN
+debug_collect: NOT RUN
+deployment_shape: NOT RUN
+doc_claims: NOT RUN
+edge: NOT RUN
+entities: NOT RUN
+env_drift: NOT RUN
+features: NOT RUN
+features_actuation: NOT RUN
+features_cycle: NOT RUN
+features_dhw: NOT RUN
+features_inputs: NOT RUN
+features_model: NOT RUN
+features_plan: NOT RUN
+features_surface: NOT RUN
+golden: NOT RUN
+guard_pins: NOT RUN
+harness_headers: NOT RUN
+manual_plan: NOT RUN
+md_tables: NOT RUN
+optimality: NOT RUN
+plan_view: NOT RUN
+card: NOT RUN
+card_drift: NOT RUN
+solar_alignment: NOT RUN
+typing_ruler: NOT RUN
+validate: NOT RUN
+wood_advisor: NOT RUN
+finite_boundary: NOT RUN
+
+NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
+VERDICT: INCOMPLETE
