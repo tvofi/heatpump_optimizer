@@ -2,3 +2,4 @@
 1798266700 HB alive
 1798266706 CKPT fetched; reviewing newer head 6dab1775 snapshot c9c08df10090
 1798266876 CKPT diff read; suites running snapshot 91edb06049b3
+1798267012 HB waits for done-suites
