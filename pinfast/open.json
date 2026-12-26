@@ -55,8 +55,12 @@
    "anchor": "custom_components/heatpump_optimizer/slot_drivers.py:mark_later_floor GUARD_OFF 12e45eb4",
    "new": "if False:",
    "passed": [
+    "tests/block_duty.py",
+    "tests/config_flow_steps.py",
     "tests/debug_collect.py",
+    "tests/features_inputs.py",
     "tests/guard_pins.py",
+    "tests/manual_plan.py",
     "tests/plan_view.py"
    ],
    "crash": {
@@ -73,11 +77,9 @@
     "tests/arch_score_head.py",
     "tests/assistant.py",
     "tests/backtest.py",
-    "tests/block_duty.py",
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
     "tests/cycle_lane.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
@@ -87,11 +89,9 @@
     "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_dhw.py",
-    "tests/features_inputs.py",
     "tests/features_plan.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
-    "tests/manual_plan.py",
     "tests/optimality.py",
     "tests/solar_alignment.py",
     "tests/stress.py",
@@ -107,6 +107,7 @@
    "new": "return \"run\" if cost >= 0 else \"idle\"",
    "passed": [
     "tests/debug_collect.py",
+    "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_surface.py",
     "tests/plan_view.py"
@@ -136,7 +137,6 @@
     "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_dhw.py",
-    "tests/features_inputs.py",
     "tests/features_plan.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",

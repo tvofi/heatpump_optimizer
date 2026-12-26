@@ -7,7 +7,7 @@ state=partial
 written=10
 survivors=0
 
-13 site(s): 10 killed, 3 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 13 min on 4 workers.
+13 site(s): 10 killed, 3 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 17 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/optimizer.py:5076 RETURN_DEL -- killed by tests/features_surface.py: simulate_plan with wood slots (50.0 l, no wood fuel configured) is refused as simulate_plan_wood_fuel_not_ready (#3798)
 pinned   custom_components/heatpump_optimizer/optimizer.py:5629 RETURN_DEL -- killed by tests/features_surface.py: simulate_plan with wood slots (50.0 l, no wood fuel configured) is refused as simulate_plan_wood_fuel_not_ready (#3798)
@@ -20,8 +20,8 @@ pinned   custom_components/heatpump_optimizer/slot_drivers.py:243 GUARD_OFF -- k
 pinned   custom_components/heatpump_optimizer/slot_drivers.py:247 BOOLOP -- killed by tests/features_surface.py: a step both circuits run on carries both accounts; an idle one carries its reason alone, and a run's own ends bound it
 pinned   custom_components/heatpump_optimizer/slot_drivers.py:247 GUARD_OFF -- killed by tests/features_surface.py: the reported house heats at the dearest price for a floor it is above now: the reason is the later floor, and it names the upper zone, its m
 OPEN custom_components/heatpump_optimizer/comfort_floor.py:41 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 31 
-OPEN custom_components/heatpump_optimizer/slot_drivers.py:195 GUARD_OFF -- table's own verdict: killed by tests/features_surface.py; crash: {'tests/features_surface.py': "AttributeError: 'NoneType' object has no attribute 'steps'", 'tests/features_model.py': "AttributeError: 'NoneType' object has no attribute 'steps'"}; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
-OPEN custom_components/heatpump_optimizer/slot_drivers.py:207 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 30 
+OPEN custom_components/heatpump_optimizer/slot_drivers.py:195 GUARD_OFF -- table's own verdict: killed by tests/features_surface.py; crash: {'tests/features_surface.py': "AttributeError: 'NoneType' object has no attribute 'steps'", 'tests/features_model.py': "AttributeError: 'NoneType' object has no attribute 'steps'"}; time limit: none; cannot judge: ['tests/entities.py']; not run: 25 
+OPEN custom_components/heatpump_optimizer/slot_drivers.py:207 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
 
-still running: custom_components/heatpump_optimizer/comfort_floor.py:41 CLAMP_DROP tests/features.py for 2 min; base tests/features.py for 2 min; null tests/features.py for 0 min; custom_components/heatpump_optimizer/slot_drivers.py:195 GUARD_OFF tests/block_duty.py for 0 min
+still running: custom_components/heatpump_optimizer/comfort_floor.py:41 CLAMP_DROP tests/features.py for 6 min; base tests/features.py for 6 min; null tests/features.py for 5 min; custom_components/heatpump_optimizer/slot_drivers.py:195 GUARD_OFF tests/features_actuation.py for 2 min
 VERDICT: INCOMPLETE
