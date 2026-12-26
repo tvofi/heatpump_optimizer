@@ -96,12 +96,12 @@ class Fine(TM.ThermalModel):
 
 
 def groups(k, rng, bypass):
-    """``k`` groups of one house: its mass, loss and slab shared unevenly, every other one a slab unless the draw says otherwise."""
+    """``k`` groups of one house: its mass, loss and slab shared unevenly, each on a slab by the draw; no mass under the parameters' own floor."""
     cut, out = [rng.uniform(0.5, 1.5) for _ in range(k)], []
     for i, part in enumerate(cut):
         share, slab = part / sum(cut), rng.random() < 0.5
         out.append(ZoneGroupSpec(
-            f"g{i}", f"g{i}", thermal_mass_kwh_per_k=rng.choice((4.0, 10.0, 20.0)) * share, ua_share=share * rng.uniform(0.7, 1.3), emitter_share=share,
+            f"g{i}", f"g{i}", thermal_mass_kwh_per_k=max(0.1, rng.choice((4.0, 10.0, 20.0)) * share), ua_share=share * rng.uniform(0.7, 1.3), emitter_share=share,
             emitter_kind="slab" if slab else "direct", slab_mass_kwh_per_k=8.0 * share if slab else 0.0,
             slab_transfer_kw_per_k=1.2 * share if slab else 0.0, bypasses_valve=bool(slab and bypass), area_share=share,
             solar_share=share * rng.uniform(0.2, 1.8), exposure_factor=rng.choice((0.5, 1.0)), adjacency=((f"g{i - 1}", 0.05),) if i else (),
