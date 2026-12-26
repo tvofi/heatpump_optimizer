@@ -152,7 +152,7 @@ self-test sweep-driver rc=0 (0 s, logs/143.log)
 self-test gantt-and-verdict-audit rc=0 (33 s, logs/144.log)
 self-test survivor-list rc=0 (0 s, logs/145.log)
 self-test mutant-router rc=0 (0 s, logs/146.log)
-self-test ci-probe-instrument: NOT RUN
+self-test ci-probe-instrument rc=0 (2 s, logs/147.log)
 self-test code-scanning-wait: NOT RUN
 self-test ci-predictor: NOT RUN
 self-test local-alert-lister: NOT RUN
