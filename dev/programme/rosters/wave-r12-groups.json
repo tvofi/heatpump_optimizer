@@ -1869,7 +1869,7 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "carries-open",
+    "stage": "done",
     "branch": "fix/r12-batch-f",
     "commit": "334371f242bacb34b392b24641f104f509d213ad",
     "last_step": null,
