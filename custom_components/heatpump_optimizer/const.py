@@ -724,8 +724,7 @@ CONF_LOWER_EMITTER: Final = "lower_floor_emitter"
 EMITTER_FLOOR: Final = "floor"
 EMITTER_RADIATORS: Final = "radiators"
 EMITTER_FAN_CONVECTORS: Final = "fan_convectors"
-#: Zone id to its emitters, a list of {kind, size}: absent, each floor has the one kind its answer names.
-CONF_ZONE_EMITTERS: Final = "zone_emitters"
+CONF_ZONE_EMITTERS: Final = "zone_emitters"  # zone id to a list of {kind, size}; absent, the answers above
 CONF_UPPER_FAN_ENTITY: Final = "upper_fan_entity"
 CONF_LOWER_FAN_ENTITY: Final = "lower_fan_entity"
 

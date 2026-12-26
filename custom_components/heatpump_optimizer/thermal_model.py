@@ -55,7 +55,7 @@ from .valve_store import (
     circuit_total, direct_limits, floor_weighted_room, less_heats, metered_step, single_valve_rates,
     source_lifts, source_steps, source_track, tank_charge_rate, two_tank_active, two_zone_lift, valve_flow_set,
     valve_ua, charging_outlet_c, dhw_heat_cap_kw, tanks_coupled, two_tank_coupling_kw, PLUMBING_ANSWERS,
-    direct_two_zone_excess, two_tank_rates, valve_two_zone_batch, nzone_flow_set, zone_bypasses_valve,
+    certified_excess, shared_heat, step_two_zone_excess, two_tank_rates, valve_two_zone_batch, nzone_flow_set, zone_bypasses_valve,
 )
 from .mixing_valve import MODE_NONE as MIXING_VALVE_MODE_NONE
 from .const import (
@@ -248,8 +248,7 @@ class ThermalParameters:
     #: The emitter answers as given; None: never answered, and no default stands in.
     upper_floor_emitter: str | None = None
     lower_floor_emitter: str | None = None
-    #: Each zone's emitters where they are listed (``CONF_ZONE_EMITTERS``), else its floor's answer names the one kind.
-    zone_emitters: ZoneEmitters = ()
+    zone_emitters: ZoneEmitters = ()  # the zones listed with their kinds; any other has the one its answer names
     still_fans: tuple[str, ...] = ()  # the zones whose fan convectors stand now: read each cycle, never planned on
     heated_area_m2: float = const.DEFAULT_HEATED_AREA  # sizes a heated upper floor's slab
     #: What a fit scaled the stored slab's mass and transfer by; the upper slab takes the same.
@@ -3418,13 +3417,10 @@ class ThermalModel:
         q_loss = u_eff * (state.room_temperature - outdoor_temp)
         q_solar = self.compute_solar_gain(solar_radiation) if _q_solar is None else _q_solar
 
-        if not throttled and measured_heat_kw is None and electrical_power:  # a pump at rest has nothing to refuse
-            over = direct_two_zone_excess(p, limits or direct_limits(p, dt_hours), pump_heat_kw, heated, dt_hours, circuits)
-            self._step_buffer_refused = circuit_total(over)
-        else:
-            over = [0.0] * len(circuits)
+        over = step_two_zone_excess(p, limits, throttled or measured_heat_kw is not None, pump_heat_kw, heated, dt_hours, circuits)
+        self._step_buffer_refused = circuit_total(over)
         ext_kw = max(0.0, external_heat_kw)
-        heats = [c.share * pump_heat_kw - kw + c.share * ext_kw for c, kw in zip(circuits, over)]
+        heats = shared_heat(circuits, pump_heat_kw, over, ext_kw)
 
         new_buf = state.buffer_tank_temperature
         if throttled:
@@ -3748,8 +3744,7 @@ class ThermalModel:
         p = self.params
         house = house or house_emitters(p)
         throttled = p.mixing_valve_mode in mixing_valve.THROTTLING_MODES
-        # An unvalved buffer is a pass-through that adds nothing to any row. The batch hands both
-        # figures in (they are uniform across it); a direct caller gets them computed.
+        # An unvalved buffer is a pass-through that adds nothing to any row. The batch hands both figures in.
         ua = (valve_ua(p) if ua_valve is None else ua_valve) if throttled else 0.0
         slopes = [steepest_slope(c.share * ua, c.bend, p.buffer_max_temp) for c in house.circuits]
         buf_row = (ua + circuit_total([kw - c.share * ua for kw, c in zip(slopes, house.circuits)])) / (
@@ -3972,11 +3967,11 @@ class ThermalModel:
         C_buf = buffer_capacity(p)
         floors, circuits = house
         area_ratio = p.upper_floor_area_ratio
-        limits = ua, ceiling_c, sure = direct_limits(p, dt_hours, held)
+        limits = direct_limits(p, dt_hours, held)
         store = p.dhw_store
         ua_circuits = circuit_total([c.ua for c in circuits])
         direct = fed_direct(p, circuits)
-        ua_valve = ua if throttled else 0.0
+        ua_valve = limits[0] if throttled else 0.0
         C_w = p.wood_tank_thermal_mass
 
         T_upper = upper[:, 0].copy()
@@ -4043,13 +4038,11 @@ class ThermalModel:
                             q_buf_loss, ext, dt, two_tank, (circuits, C_buf, C_w), direct=direct,
                         )
                     else:
-                        heats = [c.share * thermal_power for c in circuits]
-                        if peak[i] > sure * (ceiling_c - max(N_lower.max(), N_upper.max())):
-                            overs = direct_two_zone_excess(p, limits, pump_heat_i, heated, dt, circuits)
-                            heats = [kw - over_kw for kw, over_kw in zip(heats, overs)]
-                            over = circuit_total(overs)
-                            thermal_power = thermal_power - over
-                            refused_acc = refused_acc + over
+                        overs = certified_excess(p, limits, peak[i], max(map(np.max, heated)), pump_heat_i, heated, dt, circuits)
+                        heats = shared_heat(circuits, thermal_power, overs)
+                        over = circuit_total(overs)
+                        thermal_power = thermal_power - over
+                        refused_acc = refused_acc + over
 
                     q_x = None
                     if two_tank and T_wood is not None:
@@ -4091,11 +4084,10 @@ class ThermalModel:
                     # loop and carried across sub-steps from there.
                     below = floors[0]
                     heated = heated_by(circuits, (T_room,), (T_slab,))
-                    overs = [0.0] * len(circuits)
-                    if not throttled and peak[i] > sure * (ceiling_c - max(node.max() for node in heated)):
-                        overs = direct_two_zone_excess(p, limits, pump_heat_i, heated, dt, circuits)
-                        refused_acc = refused_acc + circuit_total(overs)
-                    heats = [c.share * pump_heat_i - over_kw + c.share * ext for c, over_kw in zip(circuits, overs)]
+                    overs = [0.0] * len(circuits) if throttled else certified_excess(
+                        p, limits, peak[i], max(map(np.max, heated)), pump_heat_i, heated, dt, circuits)
+                    refused_acc = refused_acc + circuit_total(overs)
+                    heats = shared_heat(circuits, pump_heat_i, overs, ext)
                     if throttled:
                         # The scalar step's own law, called: one copy of it
                         # beats the calls, and this family is re-planned by

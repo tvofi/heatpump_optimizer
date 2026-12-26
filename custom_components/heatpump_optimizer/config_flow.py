@@ -1157,24 +1157,10 @@ def _questionnaire_fields(
 
 def _emitter_fields(current: dict[str, Any]) -> dict[Any, Any]:
     """Each floor's kinds of emitter and their sizes, each optional: none picked, the one answer above stands."""
-    def widget(field: str) -> Any:
-        if field.endswith("_emitter_kinds"):
-            return selector.SelectSelector(selector.SelectSelectorConfig(
-                options=list(emitters.LAWS), translation_key="emitter", multiple=True, mode=selector.SelectSelectorMode.LIST))
-        return _number(0, 1000, 1, "m²") if field.endswith("_floor_size") else _number(0, 100, 0.1, "kW")
-
-    return {
-        vol.Optional(field) if shown is None else vol.Optional(field, description={"suggested_value": shown}): widget(field)
-        for field, shown in emitters.emitter_form(current, two_zone_from_config(current)).items()
-    }
-
-
-def _upper_fan(config: Mapping[str, Any]) -> bool:
-    return emitters.lists_fan(config, "upper") and two_zone_from_config(config)
-
-
-def _lower_fan(config: Mapping[str, Any]) -> bool:
-    return emitters.lists_fan(config, "lower")
+    kinds = selector.SelectSelector(selector.SelectSelectorConfig(
+        options=list(emitters.LAWS), translation_key="emitter", multiple=True, mode=selector.SelectSelectorMode.LIST))
+    units, shown = emitters.emitter_form(current, two_zone_from_config(current))
+    return {_suggested_optional(shown, field): _number(0, 1000, 0.1, unit) if unit else kinds for field, unit in units.items()}
 
 
 def _derive_preset(answers: dict[str, Any], current: dict[str, Any]) -> dict[str, Any]:
@@ -1816,8 +1802,8 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("building", CONF_HYBRID_SOURCE_OWNS_DHW, False, bool, when=hy.configured, group="hybrid"),
     *_room_source_fields(),
     _F("building", CONF_SPACE_PUMP_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_SPACE_PUMP_ENTITY])), group="circulation"),
-    _F("building", CONF_UPPER_FAN_ENTITY, _STORED, _flag_entity(), when=_upper_fan, group="circulation"),
-    _F("building", CONF_LOWER_FAN_ENTITY, _STORED, _flag_entity(), when=_lower_fan, group="circulation"),
+    _F("building", CONF_UPPER_FAN_ENTITY, _STORED, _flag_entity(), when=emitters.lists_upper_fan, group="circulation"),
+    _F("building", CONF_LOWER_FAN_ENTITY, _STORED, _flag_entity(), when=emitters.lists_lower_fan, group="circulation"),
     # -- thermal_model
     _F("thermal_model", CONF_HOUSE_THERMAL_MASS, _SUGGESTED, _number(*RANGE_HOUSE_THERMAL_MASS, 0.5, 'kWh/°C'), when=_single_zone, suggest=True),
     _F("thermal_model", CONF_HOUSE_HEAT_LOSS_COEFFICIENT, _SUGGESTED, _number(*RANGE_HOUSE_HEAT_LOSS, 0.01, 'kW/°C'), when=_single_zone, suggest=True),
@@ -2549,9 +2535,8 @@ def _omit_unstored_computed(
 #: always stores it; the set-point limit sensors are read only in a running
 #: feedback loop, which no idle refresh reaches; the emitter answers reach the
 #: setup diagram only when given; the hybrid source's two entities and its
-#: hot-water flag are read only with that mode on, and a fan's entity only on a
-#: floor listed with fan convectors. ``tests/config_flow_steps.py``
-#: derives this whole set and fails when it moves.
+#: hot-water flag are read only with that mode on, a fan's entity only on a floor
+#: listed with fans. ``tests/config_flow_steps.py`` derives this set and fails when it moves.
 _ABSENT_IS_NOT_DEFAULT: Final = frozenset({
     CONF_DHW_WINDOWS, CONF_DHW_TANK_VOLUME,
     CONF_WOOD_TYPE, CONF_WOOD_PACKING,

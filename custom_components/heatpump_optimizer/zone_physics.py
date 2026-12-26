@@ -30,7 +30,7 @@ from .const import WOOD_TANK_MAX_TEMP
 from .emitters import House, heated_by, house_emitters, kept_slabs, zone_conductances, zone_heat
 from .valve_store import (
     SourceStep, buffer_capacity, circuit_total, buffer_loss_kw, combi_net_floored_kw, coupling_phi, coupling_spread_k,
-    direct_excess_kw, floor_weighted_room, less_heats, lift_delivery, nzone_flow_set, nzone_valve_delivery, source_lifts,
+    direct_excess_kw, floor_weighted_room, less_heats, lift_delivery, nzone_flow_set, nzone_valve_delivery, shared_heat, source_lifts,
     step_two_zone_excess, tank_charge_rate, tanks_coupled, two_tank_active, two_tank_coupling_kw, two_tank_rates, two_zone_flow_set,
     valve_two_zone_delivery, valve_ua,
 )
@@ -428,7 +428,7 @@ def step_legacy_two_zone(
         model._step_emitter_kwh += circuit_total([*heats, *lifted]) * dt_hours
     else:
         over = step_two_zone_excess(p, limits, metered, pump_heat_kw, heated, dt_hours, circuits)
-        heats = [c.share * thermal_power - kw for c, kw in zip(circuits, over)]
+        heats = shared_heat(circuits, thermal_power, over)
         refused = circuit_total(over)
         thermal_power -= refused
 

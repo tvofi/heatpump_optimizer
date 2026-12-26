@@ -10708,7 +10708,7 @@ _PREDICATE_PAIRS = {
     "room source A instant": ({const.CONF_ROOM_SOURCE_A_KIND: "air-to-air"}, {const.CONF_ROOM_SOURCE_A_KIND: "none"}),
     "room source B stored": ({const.CONF_ROOM_SOURCE_B_KIND: "stove"}, {const.CONF_ROOM_SOURCE_B_KIND: "none"}),
     "room source B instant": ({const.CONF_ROOM_SOURCE_B_KIND: "electric-panel"}, {const.CONF_ROOM_SOURCE_B_KIND: "none"}),
-    "upper fan convectors": (FANS_SEED, {**FANS_SEED, const.CONF_TWO_ZONE_MODE: "off"}),
+    "upper fan convectors": (FANS_SEED, {const.CONF_TWO_ZONE_MODE: "on"}),
     "lower fan convectors": (FANS_SEED, {const.CONF_TWO_ZONE_MODE: "on"}),
     "valve without wood": ({const.CONF_MIXING_VALVE_MODE: "manual"}, {const.CONF_MIXING_VALVE_MODE: "none"}),
 }

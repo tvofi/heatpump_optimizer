@@ -537,7 +537,7 @@ def _br_tank(heat_kw, tank_c, two_tank=False, wood_c=None):
     return _br_round(got[0] + got[1])
 
 
-_br_ua = sum(_br_vs.two_zone_uas(_br_floors))
+_br_ua = sum(c.ua for c in _br_vs.emitter_circuits(_br_floors))
 _br_table("two floors draw what their circuits ask, at most what the tank holds over them, and nothing from one that holds none",
           _br_tank, ((0.0, 20.0), 0.0), ((-1.0, 20.5), 0.0), ((-1.0, 21.0), _br_round(min(1.0, _br_ua))),
           ((9.0, 30.0), _br_round(10.0 * _br_ua)), ((-1.0, 20.5, True, 20.0), 0.0))

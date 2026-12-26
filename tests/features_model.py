@@ -1086,7 +1086,7 @@ R.check(
 # (invariant iii), with the zones just under the curve, in both valve laws;
 # a zero-capacity step source is the step without one.
 _hy_p2 = _hy_params(True)
-_hy_ua2 = _hy_vs.two_zone_uas(_hy_p2)
+_hy_ua2 = [c.ua for c in _hy_vs.emitter_circuits(_hy_p2)]
 _hy_f2 = 30.0
 _hy_c2 = _hy_vs.two_zone_lift(
     _hy_p2, (29.9, 29.8, 26.0), _hy_f2, 0.0, 0.0, 0.25, _hy_vs.SourceStep(_hy_math.inf, None, 5.0))
@@ -7379,7 +7379,7 @@ for _tz_on, _rad, _hot in ((False, 0.5, True), (True, 0.0, True), (True, 0.3, Tr
         f"the ceiling law is skipped only where it refuses nothing, scalar and batch to the bit (two_zone={_tz_on}, rad={_rad}, hot={_hot})",
         all(np.array_equal(a, b) for a, b in zip(_ct_gated, _ct_full, strict=True))
         and all(np.array_equal(a, b) for a, b in zip(_ct_gated[:6], _ct_gated[6:], strict=True))
-        and len(_ct_calls) >= 2 * _ct_n and (float(_ct_gated[5].max()) > 0.0) is _hot and (_ct_n > 0 if _hot else _ct_n == (0 if _tz_on else 5 * 24)),
+        and len(_ct_calls) >= 2 * _ct_n and (float(_ct_gated[5].max()) > 0.0) is _hot and (_ct_n > 0 if _hot else _ct_n == 0),
         repr((_ct_n, len(_ct_calls), float(_ct_gated[5].max()))),
     )
 
@@ -11859,6 +11859,11 @@ _oe_two = _oe_P(
 _oe_one = _oe_replace(_oe_two, two_zone_enabled=False, heat_loss_coefficient=0.18, slab_heat_transfer=1.5, slab_thermal_mass=8.0)
 
 
+def _oe_uas(p):
+    """Each circuit's conductance, the upper floor's first."""
+    return tuple(c.ua for c in _oe_em.emitter_circuits(p))
+
+
 def _oe_at(p, position):
     return _oe_replace(p, emitter_evidence=position)
 
@@ -11891,7 +11896,7 @@ for _oe_name, _oe_p in (("two zones", _oe_straight), ("one zone", _oe_one)):
             bool(_oe_np.allclose(_oe_got, _oe_want, rtol=1e-9)) and not _oe_np.allclose(_oe_got, _oe_readers(_oe_p), rtol=1e-3), f"{_oe_got} vs {_oe_want}")
     _oe_nameplate = 20.0 / 15.0
     R.check(f"{_oe_name}: position 0 is the nameplate expression to the bit",
-            _oe_vs.valve_ua(_oe_p) == _oe_nameplate and _oe_vs.two_zone_uas(_oe_p) == ((0.5 * 20.0 / 15.0,) * 2 if _oe_p.two_zone_enabled else (_oe_nameplate,)))
+            _oe_vs.valve_ua(_oe_p) == _oe_nameplate and _oe_uas(_oe_p) == ((0.5 * 20.0 / 15.0,) * 2 if _oe_p.two_zone_enabled else (_oe_nameplate,)))
 
 _oe_stays = {
     "no_valve": dict(mixing_valve_mode="none"), "direct_slab": dict(topology_layout_override=_oe_c.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB),
@@ -11950,7 +11955,7 @@ R.check("a slab too weak for the wanted output, or weaker than it, stops the emi
 R.check("two zones: radiators straight to the air, the floor in series with its slab, whatever the pump",
         _oe_np.allclose(_oe_em.emitter_ends(_oe_replace(_oe_two, max_electrical_power=2.0))[1], (0.0918, 0.326), atol=6e-4)
         and _oe_em.emitter_ends(_oe_replace(_oe_two, max_electrical_power=2.0))[1] == _oe_em.emitter_ends(_oe_replace(_oe_two, house_heat_loss_scale=0.6, lower_floor_loss_ratio=0.7))[1])
-_oe_mid, (_oe_a, _oe_b) = _oe_vs.two_zone_uas(_oe_at(_oe_two, 0.5)), _oe_em.emitter_ends(_oe_two)
+_oe_mid, (_oe_a, _oe_b) = _oe_uas(_oe_at(_oe_two, 0.5)), _oe_em.emitter_ends(_oe_two)
 R.check("between the ends each circuit lies on a log scale",
         _oe_np.allclose(_oe_mid, [_oe_math.sqrt(x * y) for x, y in zip(_oe_a, _oe_b)]) and abs(_oe_vs.valve_ua(_oe_at(_oe_two, 0.5)) - sum(_oe_mid)) < 1e-12)
 
@@ -12473,7 +12478,7 @@ for _oy_n in (1, 3, 8):
     R.check(f"{_oy_n} zone groups: each conductance is the total times the group's share, to the bit",
             isinstance(_oy_got, list) and [x.hex() for x in _oy_got] == [x.hex() for x in _oy_want], f"{_oy_got} {_oy_want}")
 R.check("two floors: the upper's and the lower's figures; one zone: its total",
-        _oe_em.zone_conductances(_oe_at(_oe_two, 0.7)) == list(_oe_vs.two_zone_uas(_oe_at(_oe_two, 0.7)))
+        _oe_em.zone_conductances(_oe_at(_oe_two, 0.7)) == list(_oe_uas(_oe_at(_oe_two, 0.7)))
         and _oe_em.zone_conductances(_oe_at(_oe_one, 0.7)) == [_oe_vs.valve_ua(_oe_at(_oe_one, 0.7))])
 
 
@@ -12730,7 +12735,7 @@ R.check("null: a house of zone groups keeps its groups' own kinds, whatever the 
 _fl_small = _fl_house(_FL_FLOOR, _FL_FLOOR, upper_floor_area_ratio=0.03, slab_thermal_mass=20.0, max_electrical_power=6.0, **_FL_VALVE)
 _fl_m, _fl_slab = _oe_Model(_fl_small), _oe_em.slabs(_fl_small)[0]
 _fl_n = _fl_m._substeps_and_loss(0.0, 0.0, 1.0)[0]
-_fl_rate = (_fl_slab.transfer + _oe_vs.two_zone_uas(_fl_small)[0]) / _fl_slab.mass
+_fl_rate = (_fl_slab.transfer + _oe_uas(_fl_small)[0]) / _fl_slab.mass
 _fl_t = _fl_m.simulate_trajectory(_oe_State(**{**_FL_START, "buffer_tank_temperature": 60.0}), np.zeros(24), _fl_W(outdoor_temps=np.zeros(24)), dt_hours=1.0)
 R.check("a small upper slab gets the sub-steps it needs, and never swings past the water that heats it",
         _fl_rate / _fl_n <= 1.0 < _fl_rate / (_fl_n - 1) and float(np.max(_fl_t.upper_slab)) <= 60.0 and float(np.min(_fl_t.upper_slab)) >= 0.0,
@@ -12881,7 +12886,7 @@ R.check("a size gives the first value by its own rule: 0.515 of the rating at 30
 # Fan convectors whose fan stands, now.
 for _kl_way, _kl_plant in (("a valve", {}), ("no valve", dict(mixing_valve_mode="none"))):
     _kl_p = _kl_listed(_oe_replace(_oe_two, **_kl_plant), upper=[_KL_FAN])
-    _kl_uas = [_oe_vs.two_zone_uas(_oe_replace(_kl_p, still_fans=z)) for z in ((), ("upper",), ("lower",))]
+    _kl_uas = [_oe_uas(_oe_replace(_kl_p, still_fans=z)) for z in ((), ("upper",), ("lower",))]
     _kl_shares = [c.share for c in _oe_em.emitter_circuits(_oe_replace(_kl_p, still_fans=("upper",)))]
     _kl_runs = [_kl_walks(_oe_replace(_kl_p, still_fans=z)) for z in ((), ("upper",))]
     R.check(f"a fan that stands gives nothing, {_kl_way}: the other circuit keeps its own conductance, a zone without a fan has none to stop",

@@ -5557,10 +5557,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             **config_bands,
         )
         params = replace(
-            copy.deepcopy(ctx._thermal_params),
-            # A plan takes every fan as running: many start only on the warm water the plan has to buy.
-            **{"still_fans": (),
-               **self._model_corrections(now),
+            copy.deepcopy(ctx._thermal_params), still_fans=(),  # many fans start only on the warm water a plan buys
+            **{**self._model_corrections(now),
                **self._dhw_plan_fields(now),
                **_band_fields(band or _solve_band(self._accuracy.draw, ctx._thermal_params, ctx._config)),
                **dhw_bands},

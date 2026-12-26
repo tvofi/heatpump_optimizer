@@ -56,8 +56,8 @@ from .thermal_model import (
     planned_draw_runs,
     power_for_heat_kw,
 )
-from .emitters import bent, floor_slabs, house_emitters, kept_slabs, zone_conductances, zone_heat
-from .valve_store import BENT_MIN_K, BENT_REPEATS, floor_weighted_room, through_slabs, valve_ua
+from .emitters import BENT_MIN_K, BENT_REPEATS, bent, house_emitters, kept_slabs, through_slabs, zone_conductances, zone_heat
+from .valve_store import floor_weighted_room, valve_ua
 from .zone_groups import with_zone_temperatures, zone_arrays, zone_loss
 
 _LOGGER = logging.getLogger(__name__)
@@ -262,7 +262,7 @@ def _held_equilibrium(model: ThermalModel, observed: float, outdoor: float) -> t
     else:
         ua, k_b = valve_ua(p), p.buffer_tank_heat_loss_coefficient
         uas = [c.share * ua for c in house.circuits]
-        for _ in range(BENT_REPEATS if any(c.bend for c in house.circuits) else 1):
+        for _ in range(BENT_REPEATS if any(c.bend for c in house.circuits) else 1):  # a bent circuit's at the last answer
             (_, a_f), (_, a_l) = zone_heat(house, uas)  # the lower floor's circuits: all, and those into its air beside a slab
             a_r, a_f = through_slabs(house, uas)[0], a_f - a_l
             (q_hold, lower, slab, tank), *_ = np.linalg.lstsq(
@@ -275,7 +275,6 @@ def _held_equilibrium(model: ThermalModel, observed: float, outdoor: float) -> t
                 np.array([up_rhs + a_r * observed, lo_rhs, 0.0, -a_r * observed - p.buffer_room_temp * k_b]),
                 rcond=None,
             )
-            # A bent circuit's conductance is the one at the last answer; only the air is behind one.
             uas = [bent(c.share * ua, max(tank - (lower if c.zone else observed), BENT_MIN_K), c.bend) for c in house.circuits]
         upper_kw = (a_r - zone_heat(house, uas)[1][0]) * (tank - observed)
     slab_c, upper_slab = kept_slabs(

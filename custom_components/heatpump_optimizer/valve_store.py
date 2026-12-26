@@ -22,8 +22,8 @@ from .const import (
     TOPOLOGY_TWO_TANK_4WAY, WOOD_TANK_MAX_TEMP, WOOD_TANK_MIN_MARGIN,
 )
 from .emitters import (
-    FLOOR_FLOW_MAX_C, Circuit, House, bent, circuit_nodes, emitter_circuits, fed_direct, heated_by, house_emitters, kept_slabs,
-    moved, nameplate_ua, slabs, steepening, zone_conductances, zone_heat,
+    BENT_MIN_K, BENT_REPEATS, FLOOR_FLOW_MAX_C, Circuit, House, bent, circuit_masses, circuit_nodes, emitter_circuits, fed_direct, heated_by, house_emitters, kept_slabs,
+    moved, nameplate_ua, slabs, steepening, through_slabs, zone_conductances, zone_heat,
 )
 from .zone_groups import (
     ZoneArrays, sum_groups, with_zone_temperatures, zone_arrays, zone_loss, zone_temperatures,
@@ -219,12 +219,6 @@ def valve_ua(p: ThermalParameters) -> float:
     return sum(c.ua for c in emitter_circuits(p)) if moved(p) else nameplate_ua(p)
 
 
-def circuit_masses(p: ThermalParameters, circuits: tuple[Circuit, ...]) -> list[float]:
-    """The mass each circuit heats, kWh/K: its slab, or its zone's air."""
-    air = (p.upper_floor_thermal_mass, p.lower_floor_thermal_mass) if p.two_zone_enabled else (p.room_thermal_mass,)
-    return [air[c.zone] if c.slab is None else c.slab.mass for c in circuits]
-
-
 def direct_limits(p: ThermalParameters, dt_hours: float, held: bool = True) -> tuple[float, float, float]:
     """What bounds an unvalved plant's delivery, taken once per trajectory:
     the emitters' conductance, kW/K, the ceiling, degC, and the kW per kelvin
@@ -259,13 +253,6 @@ def direct_excess_kw(
     return over * (over > 0.0)
 
 
-#: Repetitions that solve a bent output's flow, and a steady state on it. Each leaves a quarter of
-#: the error at most, so twelve leave under a millionth of a kelvin of ten.
-BENT_REPEATS = 12
-#: Under this excess, K, a bent circuit counts as straight where a conductance is divided by.
-BENT_MIN_K = 0.1
-
-
 def valve_flow_set(
     p: ThermalParameters, valve_target: float | None, outdoor_temp: float,
     heat_loss_coefficient: float, emitter_ua: float,
@@ -295,15 +282,7 @@ def valve_flow_set(
             target_temp=target, outdoor_temp=outdoor_temp,
             heat_loss_coefficient=heat_loss_coefficient + lower_heat_loss_coefficient, emitter_ua=emitter_ua,
             free_heat_kw=0.0 if room_heat_kw is None else room_heat_kw[0] + room_heat_kw[1])
-    curve = _two_zone_curve if p.two_zone_enabled else _one_zone_curve
-    loss = (heat_loss_coefficient, lower_heat_loss_coefficient)
-    uas = [c.share * emitter_ua for c in circuits]
-    flow, air = curve(p, target, outdoor_temp, loss, through_slabs(house, uas), room_heat_kw)
-    bend = max(c.bend for c in circuits)
-    for _ in range(BENT_REPEATS if bend else 0):
-        at = [ua * steepening(max(flow - air[c.zone], BENT_MIN_K), c.bend) for ua, c in zip(uas, circuits)]
-        asked, air = curve(p, target, outdoor_temp, loss, through_slabs(house, at), room_heat_kw)
-        flow += (asked - flow) / (1.0 + bend)
+    flow = _held_flow(p, house, emitter_ua, target, outdoor_temp, (heat_loss_coefficient, lower_heat_loss_coefficient), room_heat_kw)
     if p.emitter_evidence <= 0.0 or not p.valve_flow_written:
         return flow
     limit, today = min(FLOOR_FLOW_MAX_C, p.pump_max_outlet_c or FLOOR_FLOW_MAX_C), replace(p, emitter_evidence=0.0)
@@ -311,10 +290,20 @@ def valve_flow_set(
         today, valve_target, outdoor_temp, heat_loss_coefficient, valve_ua(today), lower_heat_loss_coefficient, room_heat_kw)))
 
 
-def through_slabs(house: House, uas: list[float]) -> list[Any]:
-    """The conductance from the water to each zone's air, kW/K: its circuits', one that heats a slab in series with it."""
-    return zone_heat(house, [
-        ua if c.slab is None else ua * c.slab.transfer / (ua + c.slab.transfer) for ua, c in zip(uas, house.circuits)])[0]
+def _held_flow(
+    p: ThermalParameters, house: House, emitter_ua: float, target: float, outdoor_temp: float, loss: tuple[float, float],
+    room_heat_kw: tuple[float, float] | None,
+) -> float:
+    """The flow every circuit takes from the valve where the house is held at ``target``."""
+    curve = _two_zone_curve if p.two_zone_enabled else _one_zone_curve
+    uas = [c.share * emitter_ua for c in house.circuits]
+    flow, air = curve(p, target, outdoor_temp, loss, through_slabs(house, uas), room_heat_kw)
+    bend = max(c.bend for c in house.circuits)
+    for _ in range(BENT_REPEATS if bend else 0):
+        at = [ua * steepening(max(flow - air[c.zone], BENT_MIN_K), c.bend) for ua, c in zip(uas, house.circuits)]
+        asked, air = curve(p, target, outdoor_temp, loss, through_slabs(house, at), room_heat_kw)
+        flow += (asked - flow) / (1.0 + bend)
+    return flow
 
 
 def _one_zone_curve(
@@ -787,13 +776,6 @@ def series_lift(
 
 
 
-def two_zone_uas(p: ThermalParameters) -> tuple[float, ...]:
-    """Each circuit's conductance behind a valve, the upper floor's first,
-    kW/K, backed out of the nameplate output at the design flow-to-zone
-    difference until the evidence moves them."""
-    return tuple([c.ua for c in emitter_circuits(p)])
-
-
 def two_zone_lift(
     p: ThermalParameters, temps: Sequence[Any], flow_set: Any,
     thermal_power: Any, q_buf_loss: Any, dt_hours: float, source: SourceStep,
@@ -1079,10 +1061,9 @@ def valve_two_zone_delivery(
         else T_buf
     )
     t_mix = min(supply_temp, flow_set)
-    heats, around = [], p.slab_fed_direct
-    for c, node in zip(house.circuits, heated):
-        flow = T_buf if around and c.slab is not None else t_mix
-        heats.append(bent(mixing_valve.emitter_delivery(mix_temp=flow, zone_temp=node, ua=c.ua), flow - node, c.bend) * emitter_factor)
+    flows = [T_buf if around else t_mix for around in fed_direct(p, house.circuits)]
+    heats = [bent(mixing_valve.emitter_delivery(mix_temp=flow, zone_temp=node, ua=c.ua), flow - node, c.bend) * emitter_factor
+             for c, flow, node in zip(house.circuits, flows, heated)]
 
     floor_temp = min(heated)
     drawn = circuit_total(heats)
@@ -1101,20 +1082,15 @@ def valve_two_zone_delivery(
         wood_draw = min(w * drawn, max(avail_wood, 0.0))
         hp_draw = min(drawn - wood_draw, max(avail_hp, 0.0))
         delivered = wood_draw + hp_draw
-        if drawn > delivered > 0.0:
-            scale = delivered / drawn
-            heats = [kw * scale for kw in heats]
-        elif delivered <= 0.0:
-            heats = [0.0] * len(heats)
     else:
-        available = thermal_power - q_buf_loss + c_buf * max(
+        delivered = thermal_power - q_buf_loss + c_buf * max(
             0.0, T_buf - floor_temp
         ) / max(dt_hours, 1e-6)
-        if drawn > available > 0.0:
-            scale = available / drawn
-            heats = [kw * scale for kw in heats]
-        elif available <= 0.0:
-            heats = [0.0] * len(heats)
+    # A shortfall is every circuit's alike.
+    if delivered <= 0.0:
+        heats = [0.0] * len(heats)
+    elif drawn > delivered:
+        heats = [kw * (delivered / drawn) for kw in heats]
     return *heats, wood_draw, q_wood_loss, C_w
 
 
@@ -1233,17 +1209,30 @@ def direct_two_zone_excess(
         for c, node_c, mass in zip(circuits, heated, circuit_masses(p, circuits))]
 
 
+def shared_heat(circuits: tuple[Circuit, ...], heat_kw: Any, excess_kw: Sequence[Any], free_kw: Any = 0.0) -> list[Any]:
+    """Each circuit's part of an unvalved plant's ``heat_kw`` less what it cannot pass, then of the ``free_kw``."""
+    return [c.share * heat_kw - over + c.share * free_kw for c, over in zip(circuits, excess_kw)]
+
+
 def step_two_zone_excess(
     p: ThermalParameters, limits: tuple[float, float, float] | None, metered: bool,
     pump_heat_kw: float, heated: Sequence[float], dt_hours: float, circuits: tuple[Circuit, ...],
 ) -> list[float]:
-    """:func:`direct_two_zone_excess` for one scalar step: nothing on a
+    """:func:`direct_two_zone_excess` for one scalar step, of either count of zones: nothing on a
     metered one or from a pump at rest, nor where ``direct_limits`` certifies
     the whole heat."""
     if metered or not pump_heat_kw:
         return [0.0] * len(circuits)
     limits = limits or direct_limits(p, dt_hours)
-    if pump_heat_kw <= limits[2] * (limits[1] - max(heated)):
+    return certified_excess(p, limits, pump_heat_kw, max(heated), pump_heat_kw, heated, dt_hours, circuits)
+
+
+def certified_excess(
+    p: ThermalParameters, limits: tuple[float, float, float], peak_kw: float, hottest_c: float, pump_heat_kw: Any,
+    heated: Sequence[Any], dt_hours: float, circuits: tuple[Circuit, ...],
+) -> list[Any]:
+    """:func:`direct_two_zone_excess`, skipped where ``direct_limits`` certifies the most heat of a step over what is hottest."""
+    if not peak_kw > limits[2] * (limits[1] - hottest_c):
         return [0.0] * len(circuits)
     return direct_two_zone_excess(p, limits, pump_heat_kw, heated, dt_hours, circuits)
 
