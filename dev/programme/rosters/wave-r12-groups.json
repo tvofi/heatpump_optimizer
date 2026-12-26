@@ -15829,9 +15829,9 @@
    "source": "user",
    "brief": "One shape in #4616, #4621 to #4629 and #4631: a self-test stays green with a refusal neutered. One shared mutant driver over the self-tests, not nine hand-made ones. May start when sonnet is free, behind production and the owner's groups.",
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": null,
-    "commit": null,
+    "commit": "76bdc70197dc919e1489dde94bd73622c3a6bcfd",
     "last_step": null,
     "next_step": "dispatch fixer.md",
     "pr": null,
