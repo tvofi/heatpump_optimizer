@@ -6939,7 +6939,8 @@ R.check("slab_seed.kept(): the bound is one slab time constant, inclusive; a two
         "")
 
 _sk_short = _SkParams(slab_thermal_mass=0.5, slab_heat_transfer=0.8)  # tau 0.625 h
-_sk_massless = _SkParams(slab_thermal_mass=0.0, slab_heat_transfer=0.8)
+_sk_massless = _SkParams(slab_heat_transfer=0.8)
+_sk_massless.slab_thermal_mass = 0.0  # past the floor the class is built with
 R.check("slab_seed.kept(): a slab time constant under an hour restores inside it; a massless slab (tau 0) restores nothing",
         abs(_sk_kept(_sk_saved(10), False, _sk_short)
             - (21.0 + 4.0 * np.exp(-(10 / 60.0) / 0.625))) < 1e-12
