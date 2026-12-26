@@ -24,6 +24,11 @@
     "old": "    return False",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/early_cutoff.py:arm GUARD_OFF 837d876a": {
+    "killed_by": "tests/features.py",
+    "old": "    if held.cut_this_cycle:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
   "custom_components/heatpump_optimizer/frost_hold.py:departed GUARD_OFF 4e803dbc": {
     "killed_by": "tests/features_surface.py",
     "old": "    if held.frost_holding:",

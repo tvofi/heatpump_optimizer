@@ -67,3 +67,6 @@
 02:40:47 harmless comment under tests/features_model.py: LIVES 132s
 02:40:47 KILLED custom_components/heatpump_optimizer/drift.py:109 RETURN_DEL by tests/features_model.py (135s): tank sensor unreadable for one cycle, a write held in the first interval: 0 folded
 02:40:56 KILLED custom_components/heatpump_optimizer/early_cutoff.py:123 RETURN_DEL by tests/features_model.py (131s): early_cutoff: a sample opened two hours before or at its last instant, or at an unknown time, is frozen, one a minute after not
+02:58:11 unchanged tests/features.py: rc=0 failed=0 1105s
+02:59:16 harmless comment under tests/features.py: LIVES 1109s
+02:59:16 KILLED custom_components/heatpump_optimizer/early_cutoff.py:179 GUARD_OFF by tests/features.py (838s): the next cycle resumes: its arm clears the cut and a warm room may cut again
