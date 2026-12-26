@@ -1,66 +1,58 @@
-Design review: revise 9d7cc1a68a738f7b5cf59577ee92fba6650f1c04: a house behind a valve with weaker emitters than configured is made worse beyond noise, and the shift of C14 is counted twice through the learned flow curve
+Design review: revise 13d3703a2a52565b8757109b44d96bc4360ab0eb: E8 gates on buffer_is_store, leaving throttling-valve houses with buffer_tank_volume under 100 L unguarded while zone_physics runs _valved_flows
 
-Round 3. Read: the umbrella and parts 1 and 2 at this head, `answers.md`, the spike and its tables, against the code at 4a44a6f34277cbe03b5208247b718418bf136c6e. Part 3 has not changed since eb8931858b and was not re-opened. Both points of round 2 are resolved as they were put. Two points remain. The shape stands: the ceiling as the unknown, one opening law, one physics, one shift.
+Round 4 (re-cut). Read: `design.md`, `answers.md`, `part-1-solver.md`, `part-2-actuation.md`, `part-3-flow-card.md`, `recut-valve.txt`, `loop-2h.txt`, `edge-2h.txt`, `loop.txt`, `edge.txt`, and `spike.py` at `13d3703a2a52565b8757109b44d96bc4360ab0eb`, against `origin/main` (`d8f38327b87267b91f14ac81d5583ce166e986e0`, v11.3.1) and prior verdict `6cbc24e86c3ea975bd7099d43166a183559c2cf7`. Base drift recorded by the recut (`68cabfb91f` removing `ZoneActuationSlot` from `zone_groups.py`) matches `origin/main`.
 
-## The two points of round 2
+## The two revise points of `6cbc24e86c3ea975bd7099d43166a183559c2cf7`
 
-| point | state | where seen |
+| point | state | where verified |
 |---|---|---|
-| 1 one physics for both plans | resolved | C7, C8, C13; part 1 Shape 1 and 7. `day.txt`, column `again`: 0.00 in all 42 cells. Found setpoints are in every arm, and today's code runs on the same plant with the same learned loss |
-| 2 heat or water | resolved for the direct command | C14, part 1 Shape 3, part 2 Shape 11. `day.txt`: small emitter found at the wanted temperature, 317.85 with today's command, 114.32 with the shift. Limited command (`edge`, `edge-2h`): 0 of 112 cells worse than today's code. Point 2 below is a sibling the note missed |
+| 1 weaker emitters behind a valve (`architecture-unsound`) | diagnosis and `direct` table split verified; **E8 guard predicate unsound against `origin/main`** (see Revise 1) | `recut-valve.txt` §2 isolates `nc-P` (`one small emitter`: mean `+3.33`, SE `2.43`, max `+20.88`, `5/9 > 1`; `pr-P`: `-0.61`, `0/9 > 1`; `F-P`: `0.00`) and `F-P` (`sun in one room`: `+2.91`, SE `0.57`, max `+6.40`, `8/9 > 1`; `R-F`: `-1.72`, `1/9 > 1`). Independent parse of the spike tables confirms `loop-2h.txt` `direct` `0/168` `R-P > 0.00` (max `+0.00`), `valve` `5/84` `R-P > 1.00` (max `+4.09`), `edge-2h.txt` `0/112` `R-P > 0.00` (max `-5.51`), `loop.txt` `direct` `1/168` `R-P > 1.00` (`+2.17`, `sun, evening fire | direct | 1 K over | heat | tight heavy`) and `valve` `5/84` `R-P > 1.00` (max `+9.32`), `edge.txt` `0/112` `R-P > 0.00` (max `-5.79`). |
+| 2 `FlowCurveBias` / `_fold_flow_lift` (`class-open`) | resolved | `design.md:124`, `part-1-solver.md:48`, and `part-2-actuation.md:39,52-57,88` apply `measured_water - shift_in_force` at `pump_arbiter._map_inputs`, `flow_anchor.note` (via `pump_arbiter._note_served`), and `coordinator._fold_flow_lift` (`coordinator.py:929`, call at `991`) -> `FlowCurveBias.observe` (`flow_lift.py:391`), keeping `thermal_model.curve_flow_temp` (`thermal_model.py:2922`) unpolluted. Test and mutation (`feed the unreduced supply` and unreduced `inlet_c`) are specified. Unmoved rationales for `_watch_lift` (`coordinator.py:1363`, `last_supply_c` at `1391`), `_cop_reference_curve` (`coordinator.py:4690`, calls at `4722,4729-4730`), `draw_range.py` (`PassRecord.written_c` at `168`, `takes_ceiling` at `527`, `is_idle_reading` at `1059`, `MapRows` at `224`), and `flow_lift.fold_charge` (`flow_lift.py:422`, `last_supply_c` at `429`) match the tree. |
 
-The eight points of round 1 stay resolved. The author's counts are right: 5 of 252 cells in `loop-2h.txt` and 0 of 112 in `edge-2h.txt` are worse than today's code by more than 1, the largest +4.09.
+All `origin/main` line numbers cited by the recut match `d8f38327b87267b91f14ac81d5583ce166e986e0` (`coordinator.py:929,1363,1391,4690,6615`, `thermal_model.py:2922`, `pump_arbiter.py:806`).
 
 ## Revise
 
-1. `architecture-unsound` - design.md, "What the spike shows" point 5, and the matrix row "a model that is wrong: loss, mass, emitter strength": one of the five cells left is a repeatable loss, and it is larger than the note says.
-   - The note leaves open whether the five are real at the product's half hour. They were run again with the spike unchanged: other weather (outdoor -1.7 to +1.8 K, sun 0.8 to 1.4 times, price peak 2.3 to 4.0), the same for plan, plant and every arm. Seed 0 is the note's own weather and gives its figures to 0.01. J, rule minus today's code:
-
-   | cell, all behind the valve | every 2 h, 9 weathers: mean (standard error), worse by more than 1 | every half hour, 5 weathers: mean (standard error), largest |
-   |---|---|---|
-   | equal rooms, at wanted, leaky light | -3.8 (3.8), 4 of 9 | -3.8 (6.2), +4.8 |
-   | sun in one room, 1 K over, emitters -15 % | +1.6 (0.5), 6 of 9 | +1.6 (1.2), +4.5 |
-   | one room wanted at 17, at wanted, leaky light | -6.2 (3.8), 3 of 9 | -4.9 (5.4), +1.1 |
-   | one small emitter, open, emitters -15 % | +4.3 (2.0), 6 of 9 | +8.6 (4.4), +20.8 (1.7 %) |
-   | one small emitter, at wanted, leaky light | -4.8 (4.3), 3 of 9 | -7.5 (9.1), +3.3 |
-
-   - Control: the same five with the right model lose in 0 of 45 runs, means -6.5 to -95.5.
-   - So three of the five are no loss on average. The two with emitters weaker than the model's are. The small emitter is worst in the two coldest weathers, +17.4 and +20.8 at the half hour, and there the time under the wanted temperature rises too, by 0.41 and 0.36 Kh. Planning more often does not cure it.
-   - Part 1 says itself that emitter strength has no learner, so such a house stays wrong. By the owner's order no row may get worse beyond noise. By the note's own words a row that fails sends the design back. Waiting for `tests/room_plant.py` would build part 1 on a row already seen to fail.
-   Fix: say which step makes the loss behind the valve, the ceilings or the pump planned again on the warmer tank, and change that step by a general rule. No threshold for this house and no case for it. Then run these cells over several weathers, at the half hour, and give the mean and its spread for each cell instead of one weather. If only a condition the product can read separates such a house, name it as E5 and E6 do; the house then stays as today.
+1. `architecture-unsound` - `design.md:95,120,147,196`, `part-1-solver.md:11,35`, and `part-3-flow-card.md:66`: E8 is defined as `not (buffer_is_store and mixing_valve.is_throttling)`, which lets throttling-valve houses with a small buffer tank (`buffer_tank_volume < 100.0` L, including the default `35.0` L) pass into Part 1 even though `simulate_nzone` runs `_valved_flows`.
+   - At `origin/main` (`d8f38327b87267b91f14ac81d5583ce166e986e0`), `thermal_model.py:295-306` defines `buffer_is_store` as `mixing_valve.is_throttling(self.mixing_valve_mode) and self.buffer_tank_volume >= BUFFER_STORE_MIN_VOLUME` (`const.py:1507`: `100.0` L; `const.py:1495`: `DEFAULT_BUFFER_TANK_VOLUME = 35.0` L; docstring at `thermal_model.py:301`: "The physics stay modelled either way"). `process_plant.py:66-70` likewise distinguishes `BUFFER_ABSENT`/`BUFFER_SMALL` from `BUFFER_STORE` without clearing `is_throttling`.
+   - `config_flow.py:1753,1759` and `3720-3740` place no refusal on `mixing_valve_mode` in `THROTTLING_MODES` (`manual`, `smart_read`, `smart_write`) combined with `buffer_tank_volume < 100.0` L.
+   - Every physics and bias gate checks `mixing_valve.is_throttling(p.mixing_valve_mode)` alone, never `buffer_is_store`: `zone_physics.py:123` (`nzone_substeps`), `zone_physics.py:299,316-318` (`simulate_nzone` selecting `_valved_flows` vs `_unvalved_flows`), `valve_store.py:818` (`metered_step`), `thermal_model.py:1119` (`cop_flow_carnot`), `thermal_model.py:3999`, `coordinator.py:980` (`_fold_flow_lift`), and `zone_learning.py:211`.
+   - Under E8 as written, a house with `manual`/`smart_read`/`smart_write` and a `35` L (or `< 100` L) buffer passes E8; Part 1 adds thermostat openings only to `_unvalved_flows` (never reached by `simulate_nzone` on that house), leaves `_valved_flows` and `nzone_valve_delivery` untouched, and computes `command_shift` from the unvalved `circuit_supply` formula on a plant with `cop_flow_carnot = True` and `_fold_flow_lift` skipped.
+   - `design.md` contradicts itself between row `mixing valve` (`143`: `none: as no_valve. The rest: T throttled_valve (E8 in first cut)`) and row `buffer` (`147`: `absent or small (< store size): as no_valve. Store size with throttling valve: T throttled_valve (E8)`).
+   - Fix: define E8 as `not mixing_valve.is_throttling(p.mixing_valve_mode)` at `design.md:95,120,147,196`, `part-1-solver.md:11,35`, and `part-3-flow-card.md:66`, and align `design.md:147` so small-buffer installs with a throttling valve read `T throttled_valve` (and only `mixing_valve_mode == none` reads `as no_valve`). Keep `part-1-solver.md:35`'s invariant ("Behind a throttling valve, `room_ceilings` is None and `command_shift` is None") matching the exact predicate used by `zone_physics.py:299`.
    Carry: R13-PER-ROOM-SOLVER-ALLOC
-2. `class-open` - design.md C14, "must not count a closed room twice", and part-1-solver.md Shape 3 and Sibling sites: the note removes the shift from the measured inlet in `_map_inputs`, but the measured supply is learned from as well.
-   - `coordinator.py` `_fold_flow_lift` (928) ends in `_flow_bias.observe(supply, curve)`: the measured supply less the weather curve. Of the conditions before it none names a shift. `flow_lift.py` `FlowCurveBias` averages it, a tenth per sample after the first five, capped only where the supply would pass 75 degrees, and stores it across restarts. In a controlled house with a supply sensor and no tank, it learns the mean shift as if the weather curve had risen.
-   - `thermal_model.py` `curve_flow_temp` (2971) returns the curve plus that figure. It is read in three places this design relies on. (a) Shape 3 takes it as the least supply and as the base of the COP ratio, so steps with every circuit open are priced too dear, and the first plan with them. (b) Today's plan and the saving's reference are priced on it when `flow_curve_cop` is on. (c) `pump_arbiter.py` `_flow_target` (824) writes it as the hold, max(curve, `FLOW_HOLD_C`), in comfort mode and in the fallback.
-   - By (c) comfort mode does not "keep today's command", and after control ends "shift 0, today's command" holds only once the learner has forgotten.
-   - The spike cannot show it: its pump has no learned curve.
-   Fix: one rule for every reader of measured water. What a controlled house adds is taken off before the water is compared with today's curve or map: the sample is supply less the shift in force. Put the learner under Sibling sites with its owner. Test: a loop with rooms closed leaves the learned figure where the all-open house has it, and the hold after control ends is today's. Mutation: feed the unreduced supply. Say for each other reader of measured water or of the written setpoint why it is unmoved: the measured-COP reference (`coordinator.py` 1385) and `draw_range.py`, which stores the written setpoint.
-   Carry: R13-PER-ROOM-ACTUATION-CLIMATE
 
 ## Decisions, no revise points
 
-- decision: owner. The four items under "Decisions pending owner confirmation" in design.md are still open; no fixer is dispatched before the rulings are quoted.
+- decision: owner. Owner decisions 1-4 in `design.md:225-232` remain open ("valve" mode stays unactuated; 2 h minimum after a manual change; `min_flow_share` required without a store tank; E7 7 of 10 shadow days). No fixer is dispatched before the rulings are quoted.
   Carry: R13-PER-ROOM-ACTUATION-CLIMATE
-- decision: owner. If no general rule cures point 1: whether a house whose model is wrong counts as a row that may not get worse, given what the same house gains with a right model (95 in J on average in the spike). As the order stands it counts, and this review applies it so.
-  Carry: R13-PER-ROOM-SOLVER-ALLOC
-- decision: orchestrator. This was the third note. By the contract the designer now re-cuts to the smallest shape a fixer can start from. Point 2 is contained and can travel as a carry; point 1 decides whether houses behind a valve are in that shape.
+- decision: owner / orchestrator. Wrong-model rows count as rows that may not get worse, and this re-cut defers throttling-valve houses under E8 until `R13-VALVE-UA-LEARN` lands (`design.md:233`, `answers.md:41-44`).
   Carry: R13-PER-ROOM-SOLVER-ALLOC
 
 ## Notes for the fixer
 
-- With `space_setpoint_power_feedback` on, `_feedback` reads the target only in the first 5 minutes of a pass and afterwards moves its own figure by 0.2 K a minute. A room that closes in the middle of a pass therefore does not raise the setpoint "in the same call", as part 2's evidence asks: 5 K takes 25 minutes. Move the running figure by the change of the shift, or word the test for it.
+- `coordinator.py:929` (`_fold_flow_lift`, called at `coordinator.py:8724`) pairs `last_supply_c` with the closing interval's `pending["split"]` and `pending["flow_command"]`. Store that interval's `shift_in_force` in `pending` too and subtract the closing interval's shift rather than the current cycle's; otherwise the shift leaks into `FlowCurveBias` on the exact cycle control ends or a room opens or closes.
   Carry: R13-PER-ROOM-ACTUATION-CLIMATE
-- The displacement's clip (`coordinator.py` 6800) also serves boost, the manual plan and the climate entity. C14 lets those keep today's command, so the shift must be added for the plan's step only and not at the clip for every caller.
+- `flow_lift.py:395` checks `if measured_supply > FLOW_SUPPLY_MAX_C: return` on its argument. Check physical `supply > FLOW_SUPPLY_MAX_C` before subtracting `shift_in_force`, so an implausible reading above `75` °C cannot slip past the cap once reduced.
   Carry: R13-PER-ROOM-ACTUATION-CLIMATE
-- The peak guard's nudge and the comfort learner's bias are applied before that clip. `room_left` must be measured from the figure after both.
+- Additional `_flow_inlet_c` / `last_supply_c` / publisher sibling sites verified on `origin/main` (none listed explicitly in `part-2-actuation.md`):
+  - `pump_arbiter.py:1256` (`_hold_sweep`) and `pump_arbiter.py:1264` (`sweep_band_k`) call `_floor_on_c(inp, _flow_inlet_c(inp))` unreduced; `sysid.py:1942-1943` disables `sysid` only when `plant.nzone_active and plant.several_zones`, so a single-room controlled house could start a sweep with `sweep_floor_c` unreduced while `_flow_target` adds the shift on top. Subtract `shift_in_force` there or gate sweeps while a shift is active.
+  - `pump_arbiter.py:736` (`_full_draw_c`), `pump_arbiter.py:887` (`_feedback` -> `_feedback_bounds`), `pump_arbiter.py:1296` (`_pass_record` -> `draw_range.PassRecord.inlet_c`), `pump_arbiter.py:1589` (`_report_write` -> `duty_switch.SwitchContext.inlet_c`), and `coordinator.py:978` (`fold_coupling`) read physical water temperatures against physical ceilings/hysteresis/commands or coupled two-tank rates and stay unmoved.
+  - `pump_arbiter.py:1294` (`_pass_record`) records `m.floor_c` into `draw_range.PassRecord.floor_c` (only written to the row at `draw_range.py:208`). Note whether downstream analysis expects unshifted or shifted `floor_c`.
+  - `coordinator.py:4722` (`space_reference_cop` when `observed=False`) falls back to `model.compute_cop(outdoor_c)` (unshifted `curve_flow_temp`) even when rooms are closed without a flow meter or COP sensor; document or carry that limitation.
+  - `coordinator.py:6631` (`async_publish_current_action`) is also called from `climate.py:262` and `coordinator.py:7713` (`_async_peak_guard_transition`), in addition to `_async_step_tail` (`coordinator.py:6655`) where `_overlay_boost` runs. Confirm boost, manual plan, and climate-entity calls stay unshifted, not just `async_publish_ecl110_command`'s clip.
   Carry: R13-PER-ROOM-ACTUATION-CLIMATE
-- Minimum flow and a pump told a water temperature are never run together in the spike: `flow` uses a pump that fixes heat, and `loop` has no minimum flow. `tests/room_plant.py` needs the pair, because the lift of C9 changes the shift of C14 in the same call.
+- `recut-valve.txt` §3 (`valve_ua` learning at `0.5` h) is exploratory background, not proof that `R13-VALVE-UA-LEARN` clears all round-3 cells: it ran only 3 seeds on a different RNG draw than `6cbc24e86c`, held the mixing-valve curve exact (`cl_fixed`), omitted `one room wanted at 17 | leaky light` and `one small emitter | at wanted | leaky light`, left `equal rooms | at wanted | leaky light` at mean `+0.91`, SD `7.19`, max `+5.59`, and its generator script is not committed on `design/r13-per-room` (`spike.py` contains no `valve_ua`/`cl_fixed`/`lem` code). Commit the harness and re-run all 5 cells across the full weather set before lifting E8.
+  Carry: R13-VALVE-UA-LEARN
+- Existing carries from `6cbc24e86c` remain active: `space_setpoint_power_feedback` (`rec.w_c` adjusted by `delta_shift` clamped to `_feedback_bounds`, or test worded for the 25-minute ramp); displacement clip serving boost/manual/climate; `room_left` measured after `PEAK_GUARD_DISPLACE_NUDGE_C` and `_curve_learner.bias`.
+  Carry: R13-PER-ROOM-ACTUATION-CLIMATE
+- Existing carries from `6cbc24e86c` remain active: `tests/room_plant.py` pairing C9 (`floor > 0`) with a water-commanding pump (C14), and explicit paired-null noise definition (`today` vs `today` is `0.00`; noise floor is spread of `rule(no-op, equal rooms) - today` over weather seeds). Also run closed-loop 30-minute multi-weather checks on `direct` wrong-model rows, since `loop-2h.txt` and `edge-2h.txt` are single-weather 2 h runs and `loop.txt` (6 h) had `1/168` direct cell at `+2.17`.
   Carry: R13-PER-ROOM-SOLVER-ALLOC
-- Evidence, "Noise: the spread of the null pair over seeds": two arms without slots in the same weather differ by exactly 0. Say which two runs make the null pair, or any rise counts as worse.
-  Carry: R13-PER-ROOM-SOLVER-ALLOC
+- `68cabfb91f` on `origin/main` removed `ZoneActuationSlot` from `zone_groups.py`; restore it before Part 1.
+  Carry: R12-NZONE-CONFIG-FLOW
 - Copying the wanted temperature beats the rule in the two houses short of heat, by up to 48 in J.
-  Carry: dismissed: known consequence of C3, stated in the note
+  Carry: dismissed: known consequence of C3
 
 ## Not checked
 
-No product test was run: there is no code. The figures come from the designer's own plant, not from an independent one, with its four rooms, two days and no hot water or starts. The weathers were drawn at random and are few and uneven in effect, so the standard errors are indicative. Point 2 is read from the code and has no measured size. The mock pictures and part 3 were not re-opened. Helpers read the tables, the spike and most code sites for this reviewer; the lines behind point 2 (c) and the end of `_fold_flow_lift` were read here directly.
+No product test was run: there is no production code on the design ref. `recut-valve.txt` §2 and §3 numbers were read directly, not re-executed (the §3 script is absent from `design/r13-per-room`). `loop-2h.txt`, `edge-2h.txt`, `loop.txt`, and `edge.txt` were parsed and recounted directly. Mock images and unchanged card visuals in `part-3-flow-card.md` were not re-opened beyond line `66` (E8 wording).
