@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/defrost.py:_interp_position CMP_BOUND 7b9d8278",
+  "old": "    if value <= centers[0]:",
+  "reason": "Equivalent (CMP_BOUND). At value == centers[0] the mutant falls to the loop's first cell, which returns 0 and (value - centers[0]) / span = 0.0: the same pair.",
+  "verdict": "equivalent"
+}

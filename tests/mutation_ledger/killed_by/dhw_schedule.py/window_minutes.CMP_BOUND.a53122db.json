@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_schedule.py:window_minutes CMP_BOUND a53122db",
+  "killed_by": "tests/features_dhw.py",
+  "old": "    hours = end - start if end > start else end + 24.0 - start",
+  "reason": "1 of 1 mutants under this anchor turned a check of the ledgered-survivors span red, the script run from its first line through that span: `a window whose end is its start is measured round the clock`."
+}
