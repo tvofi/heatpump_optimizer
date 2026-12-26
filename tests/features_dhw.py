@@ -3076,7 +3076,6 @@ _r12_table("R12: an unshown cycle a later plan shows is held from then on, and s
 
 
 def _r12_flat(shown):
-    """Followed after 3 h of flat readings the plan still commands."""
     rig = _r12_unshown_rig(f"flat_{shown}")
     rig.shown = shown
     for quarter in range(1, 13):
