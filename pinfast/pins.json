@@ -4,6 +4,11 @@
     "old": "    if walk is not None and not alone:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if walk is not None or not alone:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=8."
   },
+  "custom_components/heatpump_optimizer/dhw_charges.py:planned_tank GUARD_OFF 29dfe326": {
+    "killed_by": "tests/features_model.py",
+    "old": "    if tank_shared(model):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
   "custom_components/heatpump_optimizer/dhw_charges.py:planned_tank RETURN_DEL 7a8feca7": {
     "killed_by": "tests/guard_pins.py",
     "old": "    return model.simulate_dhw_only(start_c, dhw, weather.outdoor_temps, draws, dt_hours, weather.humidity)",

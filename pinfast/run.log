@@ -59,3 +59,5 @@
 03:09:18 unchanged tests/features_surface.py: rc=0 failed=0 102s
 03:09:29 KILLED custom_components/heatpump_optimizer/dhw_charges.py:416 BOOLOP by tests/guard_pins.py (11s): R11-D3-PINS-solver deb28126 0.1 kW steps not logged active; R11-D3-PINS-solver 4e5a67b9 0.1 kW steps not planned heating hours; R11-D3-PINS-solver ed5e3ec5 0.1 
 03:09:40 harmless comment under tests/features_surface.py: LIVES 102s
+03:13:20 harmless comment under tests/features_model.py: LIVES 142s
+03:13:20 KILLED custom_components/heatpump_optimizer/dhw_charges.py:418 GUARD_OFF by tests/features_model.py (50s): the combi flux a published plan is scored on is derated at space + hot water, one and two zones; at derate 0 the level is not read
