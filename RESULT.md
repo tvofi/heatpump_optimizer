@@ -6,7 +6,7 @@ main=fa4cebecc866c65898c444af7b823637e8886d04
 tree=80bf72c898b369f328c2f02fb1845118466c6876
 
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/structure.py rc=0 (53 s, logs/000.log)
-GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_plan.py: NOT RUN to its end yet: running for 15 min, last line: -- One solve repeats neither a descent nor a COP column (D9-s1-01, D9-s1-02)
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_plan.py: NOT RUN to its end yet: running for 18 min, last line: ok   the breach report and the reasons read the group with the least margin over its own floor, not the first
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_actuation.py: NOT RUN
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/block_duty.py: NOT RUN
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/wood_advisor.py: NOT RUN
