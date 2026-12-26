@@ -2593,10 +2593,6 @@
       "title": "Pumpens eget desinfeksjonsprogram slo seg av",
       "description": "Pumpens desinfeksjonsbryter {entity_id} gikk tilbake til av av seg selv mens syklusen pågikk, og tanken nådde {reached} °C av {target} °C. Ingen desinfeksjon ble bekreftet. Optimereren slår den ikke på igjen mot pumpen. Sjekk pumpens innstillinger for programmet, og om det bare går i visse moduser. Syklusen prøves igjen om omtrent et døgn. Varselet forsvinner når en syklus er bekreftet."
     },
-    "dhw_legionella_unreachable_slab": {
-      "title": "Desinfeksjonstemperaturen kan ikke nås med denne rørføringen",
-      "description": "Syklusen gikk i {hours} timer, og tanken nådde {reached} °C av {target} °C. Med denne rørføringen tar gulvvarmekretsen vann rett fra tanken, og den tar varmen like fort som varmepumpen tilfører den. Optimalisereren kan ikke holde tilbake den kretsen: ingenting den styrer sitter på den. Ingen desinfeksjon ble bekreftet. Det som hjelper, er varmepumpens eget desinfeksjonsprogram, eller å stenge gulvvarmekretsen for hånd mens en syklus går. Syklusen prøves igjen etter et helt intervall. Meldingen forsvinner når en syklus er bekreftet."
-    },
     "dhw_legionella_off_step": {
       "title": "Desinfeksjonstemperaturen ligger mellom trinnene til varmtvannssettpunktet",
       "description": "Antilegionella-syklusen er satt til {legionella_temp} °C, men varmtvannssettpunktet tar bare trinn på {step}, og syklusen skriver aldri over temperaturen du valgte, så den skriver {written} °C. Det er for langt under {legionella_temp} °C til at syklusen teller som en desinfeksjon: den kjører fortsatt, ingenting godskrives, og den prøves på nytt omtrent en dag senere, eller først etter et helt antilegionella-intervall hvis ingen temperatursensor for tanken er angitt. Ingenting er galt med varmepumpen eller tanken, og ingen elkolbe trengs. Sett desinfeksjonstemperaturen til en verdi på settpunktets trinn: {above} °C for å fortsette å desinfisere minst så varmt som du valgte, eller {below} °C hvis det er varmt nok for deg. Dette varselet fjernes av seg selv når innstillingen ligger på trinnet."

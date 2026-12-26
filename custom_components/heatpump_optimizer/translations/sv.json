@@ -2593,10 +2593,6 @@
       "title": "Pumpens eget desinfektionsprogram stängdes av",
       "description": "Pumpens desinfektionsbrytare {entity_id} gick tillbaka till av på egen hand medan cykeln pågick, och tanken nådde {reached} °C av {target} °C. Ingen desinfektion bekräftades. Optimeraren slår inte på brytaren igen mot pumpens vilja. Kontrollera pumpens inställningar för programmet och om det bara går i vissa driftlägen. Cykeln provas igen om ungefär ett dygn. Meddelandet försvinner när en cykel har bekräftats."
     },
-    "dhw_legionella_unreachable_slab": {
-      "title": "Desinfektionstemperaturen går inte att nå med den här rördragningen",
-      "description": "Cykeln gick i {hours} timmar och magasinet nådde {reached} °C av {target} °C. I den här rördragningen tar golvvärmekretsen vatten direkt ur magasinet, och den tar värmen lika fort som värmepumpen tillför den. Optimeraren kan inte hålla tillbaka den kretsen: inget som den styr sitter på den. Ingen desinfektion bekräftades. Det som hjälper är värmepumpens eget desinfektionsprogram, eller att stänga golvvärmekretsen för hand medan en cykel går. Cykeln görs om efter ett helt intervall. Meddelandet försvinner när en cykel har bekräftats."
-    },
     "dhw_legionella_off_step": {
       "title": "Desinfektionstemperaturen ligger mellan varmvattenbörvärdets steg",
       "description": "Legionellacykeln är inställd på {legionella_temp} °C, men varmvattenbörvärdet tar bara steg om {step}, och cykeln skriver aldrig över den temperatur du valt, så den skriver {written} °C. Det ligger för långt under {legionella_temp} °C för att cykeln ska räknas som en desinfektion: den körs ändå, inget tillgodoräknas, och den försöks igen ungefär ett dygn senare, eller först efter ett helt legionellaintervall om ingen temperaturgivare för tanken är angiven. Inget är fel på värmepumpen eller tanken, och ingen elpatron behövs. Ställ desinfektionstemperaturen på ett värde i börvärdets steg: {above} °C för att desinficera minst så varmt som du valt, eller {below} °C om det är varmt nog för dig. Meddelandet försvinner av sig självt när inställningen ligger på ett steg."

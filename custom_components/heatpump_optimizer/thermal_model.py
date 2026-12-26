@@ -438,11 +438,6 @@ class ThermalParameters:
         return self.topology_layout == TOPOLOGY_VALVE_UPPER_DIRECT_SLAB
 
     @property
-    def combi_slab_unvalved(self) -> bool:
-        """Whether the slab draws straight from a combi store, past the valve."""
-        return self.combi_tank_active and self.slab_fed_direct
-
-    @property
     def wood_tank_thermal_mass(self) -> float:
         """Thermal mass of the wood tank in kWh/°C."""
         return self.wood_tank_volume * WATER_SPECIFIC_HEAT

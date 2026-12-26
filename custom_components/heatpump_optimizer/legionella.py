@@ -36,16 +36,16 @@ from .const import (
     MODE_ECONOMY,
     typed_number,
 )
+from .dhw_charges import shows_a_cycle
 from .drift import stored_instant
 from .disinfection import DisinfectionSwitch
 from .entry_config import EntryConfig
 from . import legionella_notices
 from .legionella_notices import CREDIT_INSTANT_MARGIN_K, OffStepNotice
 from .payload import REASON_LEGIONELLA, REASON_MANUAL, CurrentAction, LegionellaView
-from .running_cycle import RunningCycle, Verdict, judge
+from .running_cycle import RunningCycle, SensorStep, Verdict, judge
 from .plan_step import PLAN_STEP_MINUTES, plan_step_start
 from .issues import clear_issue, create_issue, set_issue
-from .tank_top import SensorStep, TopClimb
 from .thermal_model import ThermalParameters
 
 if TYPE_CHECKING:
@@ -138,14 +138,12 @@ class CycleRecord(NamedTuple):
     counted_from: datetime | None = None
     cycle_started: datetime | None = None
     cycle_peak: float | None = None
-    top_climb: float | None = None
     overdue_periods: int = 0
     #: ``DisinfectionSwitch.dump``'s part: the owned and the lost switches.
     switch: Mapping[str, Any] = {}
     latched: bool = False
     attempt: datetime | None = None
     attempt_peak: float | None = None
-    attempt_whole: bool = False
     programme_on: bool = False
     programme_off: bool = False
 
@@ -165,13 +163,11 @@ def read_record(stored: dict[str, Any]) -> CycleRecord:
         counted_from=instant("counted_from") or (None if confirmed else last),
         cycle_started=instant("cycle_started"),
         cycle_peak=typed_number(stored.get("cycle_peak")),
-        top_climb=typed_number(stored.get("top_climb")),
         overdue_periods=periods if type(periods) is int else 0,
         switch=stored,
         latched=stored.get("disinfection_latched") is True,
         attempt=attempt,
         attempt_peak=None if attempt is None else typed_number(stored.get("last_attempt_peak")),
-        attempt_whole=attempt is not None and stored.get("last_attempt_whole") is True,
         programme_on=stored.get("cycle_programme_on") is True,
         programme_off=stored.get("cycle_programme_off") is True,
     )
@@ -192,8 +188,6 @@ def stored_form(record: CycleRecord) -> dict[str, Any]:
             payload["cycle_programme_on"] = True
         if record.programme_off:
             payload["cycle_programme_off"] = True
-    if record.top_climb is not None:
-        payload["top_climb"] = round(record.top_climb, 3)
     if record.overdue_periods:
         payload["overdue_periods"] = record.overdue_periods
     payload.update(record.switch)
@@ -203,8 +197,6 @@ def stored_form(record: CycleRecord) -> dict[str, Any]:
         payload["last_attempt"] = record.attempt.isoformat()
         if record.attempt_peak is not None:
             payload["last_attempt_peak"] = round(float(record.attempt_peak), 2)
-        if record.attempt_whole:
-            payload["last_attempt_whole"] = True
     return payload
 
 
@@ -263,9 +255,13 @@ def held_after(
     return minutes, now
 
 
-def grid_start(plan: OptimizationResult | None) -> datetime | None:
-    """Where a plan's grid starts: it was made at that instant or after it."""
-    return plan.timestamps[0] if plan is not None and plan.timestamps else None
+def planned_cycle(plan: OptimizationResult | None, params: ThermalParameters) -> dict[str, Any]:
+    """What a plan says of a cycle it commands: where its grid starts (it was made at that instant or after it), and
+    whether it shows the tank at the disinfection temperature for the whole hold."""
+    if plan is None or not plan.timestamps:
+        return {"plan_start": None, "cycle_shown": False}
+    return {"plan_start": plan.timestamps[0], "cycle_shown": shows_a_cycle(
+        plan.dhw_temp_trajectory, params.dhw_legionella_temp, params.dhw_store, PLAN_STEP_MINUTES / 60.0)}
 
 
 def predates(plan_start: datetime | None, credit: datetime | None) -> bool:
@@ -324,7 +320,6 @@ class LegionellaGuard:
         self.counted_from: datetime | None = None
         #: The start of the cycle a person ended, while that may still stand.
         self._refused_since: datetime | None = None
-        self.top_climb = TopClimb()
         self.sensor_step = SensorStep()
         #: Whole intervals overdue when the notice was last raised.
         self.overdue_periods = 0
@@ -350,8 +345,6 @@ class LegionellaGuard:
         #: instead of landing on the first step of every single plan.
         self.attempt: datetime | None = None
         self.attempt_peak: float | None = None
-        #: That attempt spaces the next by the whole interval (slab unvalved).
-        self.attempt_whole = False
         #: The (disinfection temp, charge limit, interval) the ceiling notice
         #: was last raised for, so it is only rewritten when the pair changes.
         self.ceiling_notice: tuple[float, float, float] | None = None
@@ -417,23 +410,23 @@ class LegionellaGuard:
         # that pins a boost on every plan.
         if record.attempt is not None:
             self.attempt, self.attempt_peak = record.attempt, record.attempt_peak
-            self.attempt_whole = record.attempt_whole
-        self.top_climb.restore(record.top_climb)
         self.overdue_periods = record.overdue_periods
         # A boost still younger than its bound resumes; an older one is dropped.
         started, now = record.cycle_started, dt_util.now()
         if started is not None and 0 <= utc_elapsed_seconds(now, started) < DHW_LEGIONELLA_BOOST_MAX_HOURS * 3600.0:
             self._open(started, now, record.programme_on, record.programme_off)
+            cast(RunningCycle, self.cycle).shown = True
             self._note_peak(record.cycle_peak, now)
 
     def _snapshot(self) -> CycleRecord:
         """This guard's state as the values to store."""
         return CycleRecord(
             last_cycle=self.last_cycle, counted_from=self.counted_from,
-            cycle_started=self.boost_started, cycle_peak=self.boost_peak,
-            top_climb=self.top_climb.rate, overdue_periods=self.overdue_periods,
+            # A cycle that is not held ends with the plan, so with a stop too.
+            cycle_started=self.boost_started if self.cycle is not None and self.cycle.shown else None, cycle_peak=self.boost_peak,
+            overdue_periods=self.overdue_periods,
             switch=self.disinfect.dump(), latched=self.switch_latched,
-            attempt=self.attempt, attempt_peak=self.attempt_peak, attempt_whole=self.attempt_whole,
+            attempt=self.attempt, attempt_peak=self.attempt_peak,
             programme_on=self.cycle is not None and self.cycle.programme_was_on,
             programme_off=self.cycle is not None and self.cycle.programme_went_off,
         )
@@ -499,10 +492,11 @@ class LegionellaGuard:
     ) -> None:
         """Follow the disinfection boost the PLAN commanded, to its end.
 
-        A boost opens on a commanded step. With a probe it then holds until the
-        observer credits it, an interrupt or a stall ends it or the bound passes
-        (``DHW_LEGIONELLA_BOOST_MAX_HOURS``), whether or not the plan still
-        commands it; with none it closes when the plan moves on.
+        A boost opens on a commanded step. Where the plan shows the tank reaching
+        the temperature and holding it, and a probe can tell, it then holds until
+        the observer credits it, an interrupt or a stall ends it or the bound
+        passes (``DHW_LEGIONELLA_BOOST_MAX_HOURS``), whether or not the plan still
+        commands it. Any other closes when the plan moves on, as an attempt.
         """
         params = self._params()
         if not params.legionella_cycle_active:
@@ -532,8 +526,10 @@ class LegionellaGuard:
         expired = utc_elapsed_seconds(now, started) >= DHW_LEGIONELLA_BOOST_MAX_HOURS * 3600.0
         credited = self._credited(started)
         cycle = cast(RunningCycle, self.cycle)
-        over = expired or cycle.stalled(now)
-        if not (credited or over or why) and (commanded or (self._has_probe() and params.dhw_enabled)):
+        if commanded and self._action().get("cycle_shown") and not cycle.shown:
+            cycle.shown = opened = True
+        over = expired or cycle.given_up(now)
+        if not (credited or over or why) and (commanded or (cycle.shown and self._has_probe() and params.dhw_enabled)):
             await self._drive_switch(True)
             if opened:
                 await self.async_save()
@@ -546,7 +542,7 @@ class LegionellaGuard:
                 DHW_LEGIONELLA_BOOST_MAX_HOURS,
             )
         self.switch_latched = self.switch_latched or over or (credited and commanded)
-        cause = cycle.cause(why, over, now, self._params().combi_slab_unvalved)
+        cause = cycle.cause(why, over, now)
         # A controlled switch whose ON does not hold at the close (refused,
         # reverted, or the mode made no hot water) is read BEFORE the close
         # resets it: no hardware shortfall.
@@ -590,7 +586,7 @@ class LegionellaGuard:
         if verdict.refused:
             self._refused_since = started
         if verdict.stamp:
-            self.attempt, self.attempt_whole = now, verdict.notice == "slab"
+            self.attempt = now
         if verdict.set_peak:
             self.attempt_peak = verdict.peak
         if verdict.drop_hold:
@@ -680,14 +676,14 @@ class LegionellaGuard:
             self.cycle.note_programme(self.disinfect.observed)
             self._unsaved = self._unsaved or (self.cycle.programme_was_on, self.cycle.programme_went_off) != seen
         if dhw_temp is not None:
-            await self._learn(dhw_temp)
+            self.sensor_step.observe(dhw_temp)
         self.off_step.check(self._params(), self._config)
         self.follower.observe(dhw_temp)
         self.check_ceiling()
         self.check_overdue()
         if self._unsaved:
             await self.async_save()
-        self._publish(dhw_top_climb_c_per_h=self.top_climb.rate, dhw_cycle_headroom_c=self.headroom_c)
+        self._publish(dhw_cycle_headroom_c=self.headroom_c)
         return self.hours_since()
 
     async def async_sample(self) -> None:
@@ -697,15 +693,8 @@ class LegionellaGuard:
             return
         await self.async_track(tank)
         self.follower.tank_c = tank
-        await self._learn(tank)
+        self.sensor_step.observe(tank)
         self._note_peak(tank, dt_util.now())
-
-    async def _learn(self, tank_c: float) -> None:
-        """Feed the top-climb rate and the sensor's step."""
-        self.sensor_step.observe(tank_c)
-        charging = self.holding or str(self._action().get("dhw_reason") or "") == REASON_LEGIONELLA
-        if self.top_climb.observe(tank_c, float(self._params().dhw_legionella_temp), dt_util.now(), charging):
-            await self.async_save()
 
     @property
     def holding(self) -> bool:
@@ -715,12 +704,13 @@ class LegionellaGuard:
             return False
         params = self._params()
         return (
-            not self._credited(started)
+            cast(RunningCycle, self.cycle).shown
+            and not self._credited(started)
             and utc_elapsed_seconds(dt_util.now(), started) < DHW_LEGIONELLA_BOOST_MAX_HOURS * 3600.0
             and params.legionella_cycle_active
             and params.dhw_enabled
             and self._interrupted(started) is None
-            and not (self.cycle is not None and self.cycle.stalled(dt_util.now()))
+            and not cast(RunningCycle, self.cycle).given_up(dt_util.now())
         )
 
     @property
@@ -803,8 +793,7 @@ class LegionellaGuard:
         attempt leaves the cycle due again ``DHW_LEGIONELLA_RETRY_HOURS``
         later, never later than the completion itself makes it. With no tank
         probe a retry learns nothing a later one would not, and the attempt
-        spaces the next by the whole interval, as a completion would; so does
-        one that stopped or ran out of time with the slab unvalved on the store.
+        spaces the next by the whole interval, as a completion would.
         """
         last = self.anchor
         attempt = self._pending_attempt()
@@ -829,8 +818,7 @@ class LegionellaGuard:
     def _retry_hours(self) -> float:
         """How long after an attempt the cycle is due again (``hours_since``)."""
         interval_h = max(0.0, float(self._params().dhw_legionella_interval_days) * 24.0)
-        whole = not self._has_probe() or (self.attempt_whole and self._params().combi_slab_unvalved)
-        return interval_h if whole else min(interval_h, DHW_LEGIONELLA_RETRY_HOURS)
+        return min(interval_h, DHW_LEGIONELLA_RETRY_HOURS) if self._has_probe() else interval_h
 
     def view(self) -> LegionellaView:
         """The published attributes: the last confirmed cycle and the switch's."""

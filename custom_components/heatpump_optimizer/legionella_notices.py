@@ -165,14 +165,14 @@ def unreachable(
     """
     # A stalled cycle's notice names how long this cycle ran, the bound one the bound.
     hours = DHW_LEGIONELLA_BOOST_MAX_HOURS
-    if cause in ("slab", "stopped") and started is not None:
+    if cause == "stopped" and started is not None:
         hours = round(utc_elapsed_seconds(dt_util.now(), started) / 3600.0, 1)
     set_issue(
         hass,
         "dhw_legionella_unreachable",
         shown,
         persistent=True,
-        translation_key=f"dhw_legionella_unreachable_{cause}",
+        translation_key="dhw_legionella_unreachable" + ("" if cause == "unshown" else f"_{cause}"),
         placeholders={
             "reached": f"{peak:.1f}",
             "target": f"{target:.0f}",

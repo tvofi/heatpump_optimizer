@@ -1,11 +1,13 @@
 """One running disinfection cycle, and what a close without credit amounts to.
 
 :class:`RunningCycle` holds what is known of the cycle being followed and
-changes only itself. :func:`judge` reads values and returns a :class:`Verdict`
+changes only itself; :class:`SensorStep` finds the step the tank's readings
+move in. :func:`judge` reads values and returns a :class:`Verdict`
 that the guard carries out.
 """
 from __future__ import annotations
 
+import math
 from datetime import datetime
 from typing import Any, NamedTuple
 
@@ -18,6 +20,30 @@ from .drift import utc_elapsed_seconds
 #: that step takes at the same pace.
 STALL_MINUTES = 60
 CLIMB_K = 1.0
+#: Distinct readings that must agree on a sensor's step before it is believed.
+STEP_READINGS = 3
+
+
+class SensorStep:
+    """The step the tank sensor's readings move in: whole or half degrees, or finer (0.0)."""
+
+    def __init__(self) -> None:
+        self._seen: set[float] = set()
+        #: The coarsest step every reading so far fits.
+        self.coarsest_c = 1.0
+
+    def observe(self, tank_c: float) -> None:
+        """Take one reading."""
+        while self.coarsest_c and not math.isclose(
+                tank_c / self.coarsest_c, round(tank_c / self.coarsest_c), abs_tol=1e-6):
+            self.coarsest_c = 0.5 if self.coarsest_c == 1.0 else 0.0
+        if len(self._seen) < STEP_READINGS:
+            self._seen.add(tank_c)
+
+    @property
+    def step_c(self) -> float:
+        """The step once enough distinct readings agree on it, else 0.0."""
+        return self.coarsest_c if len(self._seen) >= STEP_READINGS else 0.0
 
 
 class RunningCycle:
@@ -26,6 +52,9 @@ class RunningCycle:
     def __init__(self, started: datetime | None, now: datetime | None = None, programme_on: bool = False,
                  programme_off: bool = False) -> None:
         self.started = started
+        #: The plan has shown the tank reaching the temperature and holding it:
+        #: only such a cycle is held, any other ends as the plan moves on.
+        self.shown = False
         self.peak: float | None = None
         #: The lowest reading since the tank last climbed, and when it did.
         self._low = 0.0
@@ -66,19 +95,25 @@ class RunningCycle:
         allowed_s = STALL_MINUTES * 60.0 * (CLIMB_K + self._step_c)
         return self.climbed_at is not None and utc_elapsed_seconds(now, self.climbed_at) >= allowed_s
 
-    def cause(self, why: str | None, over: bool, now: datetime, unvalved: bool) -> str | None:
+    def given_up(self, now: datetime) -> bool:
+        """A held cycle is over once stalled: more hours add nothing to the tank."""
+        return self.shown and self.stalled(now)
+
+    def cause(self, why: str | None, over: bool, now: datetime) -> str | None:
         """What ended an uncredited boost: the notice's text is chosen by it; None when no reading tells."""
         if why is not None:
             return "hand" if why == "hand" else "moved"
         if self.programme_went_off:
             return "programme_off"
+        if not self.shown:
+            return "unshown"
         if not over:
             return "moved"
         if self._silent(now):
             return None
         if not self.stalled(now):
             return "bound"
-        return "slab" if unvalved else "stopped"
+        return "stopped"
 
 
 class Verdict(NamedTuple):

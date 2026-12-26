@@ -2593,10 +2593,6 @@
       "title": "The pump's own disinfection program switched off",
       "description": "The pump's disinfection switch {entity_id} went back to off by itself while the cycle was running, and the tank reached {reached} °C of {target} °C. No disinfection was confirmed. The optimizer does not turn the switch on again against the pump. Check the pump's settings for this program, and whether it only runs in certain modes. The cycle is tried again in about a day. This notice clears when a cycle is confirmed."
     },
-    "dhw_legionella_unreachable_slab": {
-      "title": "The disinfection temperature is out of reach with this piping",
-      "description": "The cycle ran for {hours} hours and the store reached {reached} °C of {target} °C. In this piping the floor circuit draws straight from the store, and it takes the heat as fast as the heat pump adds it. The optimizer cannot hold that circuit back: nothing it controls sits on it. No disinfection was confirmed. What helps: the heat pump's own disinfection program, or closing the floor circuit by hand while a cycle runs. The cycle is tried again after a whole interval. This notice clears when a cycle is confirmed."
-    },
     "dhw_legionella_off_step": {
       "title": "The disinfection temperature is between the hot water set-point's steps",
       "description": "The anti-legionella cycle is set to {legionella_temp} °C, but the hot water set-point only takes steps of {step}, and the cycle never writes above the temperature you chose, so it writes {written} °C. That is too far below {legionella_temp} °C for the cycle to count as a disinfection: it still runs, nothing is credited, and it is retried about a day later, or only after a whole anti-legionella interval if no tank temperature sensor is set. Nothing is wrong with the heat pump or the tank, and no immersion heater is needed. Set the disinfection temperature to a value on the set-point's step: {above} °C to keep disinfecting at least as hot as you chose, or {below} °C if that is hot enough for you. This notice clears itself once the setting is on the step."
