@@ -1,0 +1,2 @@
+R6c_assign_fires_event 1 4 219 ["Assign sensor opens the setup picker for the gap's top slot", 'Assign on the power meter opens the Setup picker for that slot', 'Assign redraws the dialog on the Setup page', 'every link the census records from a press is one haLink builds for this entry']
+X1K5b_fixture_line_is_what_closes_K5b 1 2 220 ["no navigation token in the card's code outside navigateTo", 'the census pressed every act branch the card can dispatch']
