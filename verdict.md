@@ -1,0 +1,35 @@
+Fix review: merge 8b9e5b88492987bbee8ced52cc5356313164cedc
+pending-ci: gate
+unsigned: no pull request and no bus nonce yet
+
+Delta review of one merge commit: 5fb7274c0567 (merge: `probe/pre-batch-outside-E-5fb7274c-local`) with batch F fdd988437eeb (merge: `probe/pre-batch-f-fdd98843-local`). Only the join is judged here.
+
+Before the merge:
+
+1. `tests/structure.py`, `tests/run.sh` and `tests/closure.py check` rc 0 at this head. No box has run it yet.
+2. Answered: the stress pair at 5fb7274c (`ciproxy/job-stress-pair-outside-5fb7274c`) shows solve times within 0.6 % and equal evaluations on both sides, so its red is the machine. It holds here: this merge changes one comment line in `optimizer.py` and nothing else of the solver.
+
+## What was read
+
+- Every hunk where the result differs from both parents (`git show --cc`), in the eleven files that have one.
+- For each file, that the first parent receives what batch F changed and the second what the outside batch changed, line by line, counted from both merge bases (9cd84063 and fa4cebec). What is left over: the one card line below, the three budgets and the line count below, two blank lines in each of two test files, and lines both parents already carried.
+- Every name used in `custom_components` in the result exists in a parent, and no name that one side removed is still used by the other.
+
+## The resolutions
+
+- `supply_hold.py` `cycle_pass`: batch F's entry type and the outside batch's description. Right.
+- `pump_arbiter.py` `_supply_restored`: batch F's type and `switch=True`, the outside batch's `end_hold()`, which also keeps when the hold ended. Right: the stop and unload path of the power switch now records the end of the hold as every other path does.
+- `coordinator.py` `_dhw_probe_temperature`: batch F's shorter text over the outside batch's condition. The condition is the same as before.
+- The card's expiry text: batch F's `sameDay()` helper with the outside batch's `todayKey`. One line joins both; it does what both meant, and the card parses.
+- `card_claimed_drift.txt`: the claims of both sides stand, none twice.
+- `structure_budgets.json`: no row is above the lower of the two parents; three fall below both (`class_excess_loc` 15414, `max_class_loc` 6630, `module_excess_loc` 19764).
+- `features_frozen_budgets.json`: 105525 lines is main's figure with both sides' reductions taken off. The measurement is in the gate.
+- `tools/audit/check_scopes.py --ref` at this head: every dimension passes.
+
+## Findings
+
+None.
+
+## Not run
+
+Nothing but the scope check, the card's parse and the comparisons above. The scripts are the gate's.
