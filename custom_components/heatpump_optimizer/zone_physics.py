@@ -382,13 +382,10 @@ def _copy_state_with(state: ThermalState, **changes: object) -> ThermalState:
 
     Equivalent here and only here: ``ThermalState`` has no
     ``__post_init__`` and no init-only fields, so ``replace`` is exactly a
-    field copy plus overrides. Exists because the stability-subdivided step
-    loops call it millions of times per solve -- the sysid rollout's
-    candidate fits multiply the sub-step count -- and ``replace``'s field
-    iteration was measured at about half the frontier harness's runtime
-    (R9-F2.3, #1723: the harness exceeded CI's per-harness budget at the
-    F4.2+F2.3 tree; before/after numbers are in that pull request's
-    ## Red checks).
+    field copy plus overrides. The stability-subdivided step loops call it
+    millions of times per solve, and the sysid rollout's candidate fits
+    multiply the sub-steps. There ``replace``'s field iteration was measured
+    at about half the frontier harness's runtime (R9-F2.3, #1723).
     """
     new = object.__new__(type(state))
     new.__dict__.update(state.__dict__)

@@ -326,12 +326,14 @@ def _bent_curve(
         part, exchange = p.upper_floor_area_ratio, p.inter_zone_transfer
         free_upper, free_lower = part * gains + room_upper, (1.0 - part) * gains + room_lower
     else:
-        u_lower, free_upper, free_lower = 1.0, gains + room_upper + room_lower, 0.0
+        # Its lower floor is a dummy at rest.
+        u_lower, free_upper, free_lower = 1.0, gains + room_upper + room_lower, target - outdoor_temp
     # A slab stands in series with its circuit, whose output is straight.
     circuits = [(c.zone, c.bend, ua if c.slab is None else ua * c.slab.transfer / (ua + c.slab.transfer))
                 for c in house.circuits for ua in (c.share * emitter_ua,)]
     # The start is one circuit's answer for them all, exact where there is one.
-    asked = (sum(loss) * (target - outdoor_temp) - free_upper - free_lower) / sum([ua for _, _, ua in circuits]) / REFERENCE_EXCESS_K
+    asked = ((u_upper + u_lower) * (target - outdoor_temp) - free_upper - free_lower) / max(
+        sum([ua for _, _, ua in circuits]), 1e-6) / REFERENCE_EXCESS_K
     flow, apart = target + REFERENCE_EXCESS_K * max(asked, 0.0) ** (1.0 / (1.0 + house.bend)), 0.0
     for _ in range(20):  # never reached: the worst of 35,000 random houses takes five
         upper, lower = target + (1.0 - part) * apart, target - part * apart
@@ -350,7 +352,7 @@ def _bent_curve(
                 over_upper, slope_upper = over_upper + ua * excess, slope_upper + slope
         rise_upper = (1.0 - part) * (slope_upper + u_upper) + exchange
         rise_lower = part * (slope_lower + u_lower) + exchange
-        scale = slope_upper * rise_lower + slope_lower * rise_upper
+        scale = max(slope_upper * rise_lower + slope_lower * rise_upper, 1e-9)
         step, turn = (rise_lower * over_upper + rise_upper * over_lower) / scale, (slope_upper * over_lower - slope_lower * over_upper) / scale
         flow, apart = flow - step, apart - turn
         if abs(step) + abs(turn) < CURVE_STEP_K:
