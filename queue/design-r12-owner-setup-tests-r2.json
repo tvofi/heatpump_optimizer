@@ -1,0 +1,15 @@
+{
+  "id": "design-r12-owner-setup-tests-r2",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "design-r12-owner-setup-tests-r2",
+  "pr": null,
+  "head": null,
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/design-r12-owner-setup-tests-r2.md",
+  "return_refs": [
+    "refs/heads/handoff/design-r12-owner-setup-tests-r2",
+    "refs/heads/handoff-body/design-r12-owner-setup-tests-r2"
+  ],
+  "created_at": "2026-12-26T12:13:25Z"
+}
