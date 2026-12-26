@@ -10,3 +10,7 @@ OK       5.5s scorecard
 OK       7.0s toolchain
 OK       0.1s replay_draws
 OK    1013.9s round-metrics
+OK     105.1s token-ledger
+OK      20.4s session-yield
+OK      10.5s plant-recall
+OK       2.6s finder-overlap
