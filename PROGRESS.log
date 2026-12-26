@@ -26,3 +26,4 @@
 1798254897 HB waits for done-batchf2
 1798255169 HB waits for done-batchf2
 1798255413 DONE batch F replay: both runs rc=1 (2 of 233 each), result on ciproxy/batchf2-2dffeb3f-replay
+1798255420 DONE finished
