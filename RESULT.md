@@ -19,7 +19,7 @@ python3 tests/structure.py rc=0 (33 s, logs/010.log)
 python3 tests/class_ratchet.py rc=0 (76 s, logs/011.log)
 run.sh rc=1 (5926 s, logs/012.log)
 ha-start rc=2 (12 s, logs/013.log)
-derive_closures: NOT RUN to its end yet: running for 27 min, last line: [06:38:54] record tests/optimality.py
+derive_closures: NOT RUN
 closure-check: NOT RUN
 coverage (the coverage job's measuring step): NOT RUN
 mutation: NOT RUN
@@ -274,7 +274,8 @@ wave-script rc=1 (5 of 5 steps)
     the last lines:
     | error: File not found: `tests/hastub/homeassistant/package_constraints.txt`
 NOTE the plan names no stress: ask another record or GitHub for these
+The script was ended from outside; what is marked NOT RUN did not run.
 REASON: wave-script: Drive the wave script's branching rc=1: FAIL the stamp, triage and decomposition drives threw: ENOENT: no such file or directory, open '$TMP/wave/.claude/workflows/web-decomp-stage.js'
 REASON: run.sh rc=1: FAIL no scenario exceeds its own recorded cost by the budget factor  [winter/tariff+cycle at 255.4x its reference vs its own budget 207.3x (recorded 69.1x x 3); confirmed at median 268.9x over 3 re-solves (min 266.5x, max 275.7x); winter/tariff+pv+cycle at 267.9x its reference vs its ow
 REASON: ha-start rc=2: error: File not found: `tests/hastub/homeassistant/package_constraints.txt`
-VERDICT: INCOMPLETE
+VERDICT: FAIL
