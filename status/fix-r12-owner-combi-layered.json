@@ -1,6 +1,13 @@
 {
   "job_id": "fix-r12-owner-combi-layered",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-26T16:58:43Z"
+  "updated_at": "2026-12-26T20:05:17Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-owner-combi-layered",
+    "refs/heads/handoff/fix-r12-owner-combi-layered",
+    "refs/heads/handoff-wip/r12-owner-combi-layered-body",
+    "refs/heads/handoff-wip/fix-r12-owner-combi-layered-body"
+  ],
+  "note": "c86794fcd91d83cc76ff5f66b7d6b6427775bede (body wip 71198a5f54 / 9952bf2a98; body_push.sh refused handoff-body/* only because roster_lib.round_ref resolves audit-r11-roster)"
 }

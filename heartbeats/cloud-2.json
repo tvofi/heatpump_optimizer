@@ -1,10 +1,8 @@
 {
   "worker": "cloud-2",
-  "state": "busy",
+  "state": "polling",
   "max_slots": 3,
-  "free_slots": 2,
-  "active_jobs": [
-    "fix-r12-owner-combi-layered"
-  ],
-  "updated_at": "2026-12-26T18:16:03Z"
+  "free_slots": 3,
+  "active_jobs": [],
+  "updated_at": "2026-12-26T20:05:17Z"
 }
