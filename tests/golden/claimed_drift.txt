@@ -91,8 +91,6 @@ coord_grid_fee  # D: dhw_legionella_last_confirmed added, null, in data and the 
 coord_minimal  # D: dhw_legionella_last_confirmed added, null, in data and the hot water sensor's attributes
 coord_pv_forecast_sensor  # D: dhw_legionella_last_confirmed added, null, in data and the hot water sensor's attributes
 coord_two_zone  # D: dhw_legionella_last_confirmed added, null, in data and the hot water sensor's attributes
-legionella_due  # E: cycle steps 0-1 -> 2-3 after a step 0 preheat; dhw_heating_cost 8.484539->8.490289, deferred_energy_cost 31.217875->31.275132, predicted_cost 30.322415->30.274395
-legionella_due_low_setpoint  # E: cycle spread from steps 0-1 to 0-3, peak dhw power 4.760->3.743; dhw_heating_cost 8.538314->8.482297, deferred_energy_cost 31.217875->31.289649, predicted_cost 30.37619->30.253819
 # may-drift: flat_prices -- #1208 polish-every-candidate, owner ruling #1208 comment 208bed25
 # (option (a)): the move's margin is inside the noise band (objective rel
 # -1.2171e-03, deterministic on one box), so which runner sees it move is the
@@ -940,10 +938,4 @@ legionella_due_low_setpoint  # E: cycle spread from steps 0-1 to 0-3, peak dhw p
 # reads instead of guessing from slots. The committed files gain exactly those
 # leaves; every other leaf, and every plan and solver fixture, is untouched.
 # R12 disinfection cycle: measured with env_drift.py --all against 79676ccdc0.
-# Reason D: one new published field. Reason E: a due cycle climbs the last 10 K
-# below the disinfection temperature at half the full rate, at most 10 K/h, so
-# it takes more steps and the run-up ceilings follow; space-heating plans move
-# with the shared compressor. With that rate set to the full rate the plan
-# fixtures are identical to the base. The may-drift mover everything_on moves
-# the same way (E; cycle steps 0-1 -> 2-3, deferred_energy_cost 13.621799->
-# 13.117883) and no judged key, so it takes no claim.
+# Reason D: one new published field. No plan or solver fixture moves.
