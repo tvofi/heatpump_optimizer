@@ -125,3 +125,4 @@
 1798256964 HB waits for done-ent
 1798257235 CKPT code at handoff/r12-simplify-p08 9e7ba119bd0eb19b2b76ecc0c2dbc0693f69d901. QUESTION: D2 ca2af75a is not on main; body_push measures against main and refuses on D2's own sites and scopes (491 sites, D5 s10). Publish the body as it is, or wait for D2 on main and merge? Release condition NOT met: groups on a 30 L tank take 86 and 70 s snapshot 149414ba148e
 1798257241 HB waits for done-ent
+1798257502 HB alive
