@@ -68,7 +68,7 @@ DAYS: dict[str, dict] = {
     "pump_held_off": {"quiet_off_windows": "12:00-15:00"},
     "grid_fee": {"grid_fee_mode": "rules", "grid_fee_rules": "06:00-22:00 = 0.6"},
     "power_tariff": {"peak_tariff_enabled": True, "peak_tariff_price_per_kw": 80.0},
-    "own_solar": {"pv_enabled": True, "pv_peak_kw": 9.0},
+    "own_solar": {"pv_enabled": True, "pv_peak_kw": 9.0, "pv_forecast_entities": True},
 }
 
 #: What every synthetic house maps before its own description is laid over it.
@@ -106,7 +106,7 @@ ENTITIES: dict[str, tuple[str, str, dict]] = {
                                                  "unit_of_measurement": "°C"}),
     "heat_pump_backup_heater_entity": _FLAG,
     "heat_pump_dhw_booster_entity": _FLAG,
-    "pv_forecast_entities": ("sensor", "12.0", {"unit_of_measurement": "kWh", "device_class": "energy"}),
+    "pv_forecast_entities": ("sensor", "48.0", {"unit_of_measurement": "kWh", "device_class": "energy"}),
 }
 LIST_KEYS = ("room_temperature_entities", "pv_forecast_entities")
 
@@ -146,6 +146,12 @@ def settings(description: dict, day: str, interval: int = STEP_MIN) -> dict:
     return {"optimization_interval": interval, **description, **DAYS[day]}
 
 
+def _sunshine(day: datetime) -> list[dict]:
+    """A forecast sensor's rows: 4 kW from 09:00 to 15:00."""
+    return [{"start": (day + timedelta(hours=h)).isoformat(), "end": (day + timedelta(hours=h + 1)).isoformat(),
+             "value": 4.0} for h in range(9, 15)]
+
+
 def synthesize(description: dict, day: str, interval: int = STEP_MIN) -> dict:
     """The fixture of one house on one day, from a settled state: room at its
     target, the tanks warm, so no figure is the start's own recovery."""
@@ -163,6 +169,9 @@ def synthesize(description: dict, day: str, interval: int = STEP_MIN) -> dict:
         if key == "weather_entity":
             attrs = {"temperature": -6.0, "wind_speed": 11.0, "temperature_unit": "°C",
                      "wind_speed_unit": "km/h"}
+        if key == "pv_forecast_entities":
+            attrs = {**attrs, "forecast_unit": "kW", "forecast_kind": "period",
+                     "forecast": _sunshine(midnight) + _sunshine(midnight + timedelta(days=1))}
         states[entity_id] = [[stamp, state, attrs, (START + timedelta(days=1)).isoformat()]]
     doc = {
         "time_zone": TZ_NAME,
@@ -409,6 +418,20 @@ def suspects(rows: dict[tuple[str, str], dict]) -> list[str]:
             for key, labels in sorted(seen.items()) if len(labels) > 1]
 
 
+def no_effect(rows: dict[tuple[str, str], dict]) -> list[str]:
+    """Special days that moved none of a house's figures: the setting was read,
+    and this day still shows nothing about it."""
+    still: dict[str, list[str]] = {}
+    for (label, key), out in rows.items():
+        day, _, every = key.partition("@")
+        plain = rows.get((label, f"plain@{every}"))
+        if day != "plain" and plain and "not_run" not in out and "not_run" not in plain:
+            if all(out["plan"][f] == plain["plan"][f] for f in FIGURES):
+                still.setdefault(key, []).append(label)
+    return [f"NO EFFECT {key}: same figures as the plain day for {', '.join(labels)}"
+            for key, labels in sorted(still.items())]
+
+
 def row_text(label: str, day: str, current: dict, previous: dict) -> str:
     if "not_run" in current:
         return f"{label:12} {day:18} NOT RUN: {current['not_run']}"
@@ -455,7 +478,7 @@ def replay_all(register: dict, current: Path, baseline: Path, days: list[str], w
         pair = [run_row(tree, doc, work / label / "recorded" / tree.name, bundle.get("stores"))
                 for tree in (current, baseline)]
         print(row_text(label, "recorded", *pair))
-    for line in suspects(now):
+    for line in no_effect(now) + suspects(now):
         print(line)
     return 0
 
@@ -492,6 +515,12 @@ def self_test() -> int:
         R.check("two identical houses are suspect", len(suspects(same_house)) == 1)
         different = {**good, "plan": {**good["plan"], "price": good["plan"]["price"] + 1.0}}
         R.check("two differing houses are not", not suspects({("a", "plain"): good, ("b", "plain"): different}))
+        plain = {("a", "plain@30"): good, ("a", "own_solar@30"): good}
+        R.check("a day that moves nothing is named", len(no_effect(plain)) == 1)
+        sunny = described_row(ROOT, "planted", base, "own_solar", work)
+        dull = described_row(ROOT, "planted", base, "plain", work)
+        line = row_text("planted", "own_solar", sunny, dull)
+        R.check("own solar moves a figure", line.endswith("| MOVED"), line)
         again = described_row(other, "planted", base, "grid_fee", work)
         line = row_text("planted", "grid_fee", good, again)
         R.check("null: a tree against itself moves nothing", line.endswith("| same"), line)
