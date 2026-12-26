@@ -20,7 +20,7 @@ self-test fragment-check rc=0 (0 s, logs/011.log)
 self-test probe-bridge rc=0 (0 s, logs/012.log)
 self-test round-metrics rc=0 (208 s, logs/013.log)
 self-test owner-only-launcher rc=0 (72 s, logs/014.log)
-self-test owner-only-channel: NOT RUN
+self-test owner-only-channel rc=0 (91 s, logs/015.log)
 self-test field-coverage: NOT RUN
 self-test push-script-decisions: NOT RUN
 self-test app-push: NOT RUN
