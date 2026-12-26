@@ -3,3 +3,4 @@
 1798277059 CKPT row 11 run started detached snapshot b8afb1d540c7
 1798277099 HB waits for done-row11
 1798277373 HB waits for done-row11
+1798277414 DONE ciproxy-d2-row11 published ciproxy/d2-row11 (VERDICT: PASS)
