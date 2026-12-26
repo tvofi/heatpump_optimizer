@@ -254,10 +254,10 @@ _br_rest = _br_say(_br_vs.valve_top_equilibrium, _br_model, _br_start, -5.0, 0.0
 R.check("the settled house behind its valve holds a temperature for each group",
         len(getattr(_br_rest, "zone_temperatures", None) or ()) == 2, repr(_br_rest)[:200])
 _br_floors = _br_replace(_br_two, mixing_valve_mode="manual", buffer_tank_volume=750.0)
-_br_flows = [_br_say(_br_vs.valve_two_zone_delivery, _br_floors, _br_start, 3.0, 0.0, 0.1, 35.0, 0.25, False, **more)
-             for more in ({}, {"c_buf": _br_vs.buffer_capacity(_br_floors)})]
-R.check("two floors behind a valve draw from the buffer's own capacity where none is handed in",
-        _br_flows[0] == _br_flows[1] and isinstance(_br_flows[0], tuple) and _br_flows[0][0] > 0.0, repr(_br_flows))
+_br_flow = _br_say(_br_vs.valve_two_zone_delivery, _br_floors, _br_start, 3.0, 0.0, 0.1, 35.0, 0.25, False,
+                   c_buf=_br_vs.buffer_capacity(_br_floors))
+R.check("two floors behind a valve draw heat from the buffer",
+        isinstance(_br_flow, tuple) and _br_flow[0] > 0.0, repr(_br_flow))
 
 _br_arrays = _br_zg.zone_arrays(_br_house.zone_groups)
 _br_kw = [_br_say(_br_zp._free_heat, _br_model, _br_arrays, [0.0], None, _br_np.array([row])) for row in ([0.4, 0.2], [0.4, 0.2, 0.2])]
@@ -1289,7 +1289,7 @@ _br_table("a circuit round the valve settles at the hottest the tank is charged 
 
 def _bd_split(wood_c, buffer_c, curve_c=40.0, zone_c=20.0, margin=_br_vs.WOOD_TANK_MIN_MARGIN):
     """The wood tank's part of the draw, one time and in a batch's row."""
-    row = _br_vs._wood_share_vec(_br_np.array([wood_c, 60.0]), _br_np.array([buffer_c, 30.0]), curve_c, _br_np.array([zone_c, 20.0]), margin)
+    row = _br_vs.wood_share(_br_np.array([wood_c, 60.0]), _br_np.array([buffer_c, 30.0]), curve_c, _br_np.array([zone_c, 20.0]), margin)
     return _br_round(_br_vs.wood_share(wood_c, buffer_c, curve_c, zone_c, margin)), _br_round(row[0])
 
 

@@ -4315,7 +4315,7 @@ class HeatPumpOptimizer:
             room_temp_trajectory=room_temps.tolist(),
             slab_temp_trajectory=slab_temps.tolist(),
             buffer_temp_trajectory=_float_list(
-                buffer_temps, mixing_valve.buffer_modelled(params.several_zones, params.mixing_valve_mode)),
+                buffer_temps, params.buffer_modelled),
             valve_target_schedule=_float_list(h.valve_targets),
             wood_temp_trajectory=_float_list(wood_temps, self.model.params.two_tank_modelled),
             objective_value=objective_value,
@@ -6328,11 +6328,11 @@ class HeatPumpOptimizer:
         # (store, mass, reference end, plan end); a combi store already
         # counted as the buffer is not counted again as DHW.
         tanks: list[tuple[str, float, float, float]] = []
-        if mixing_valve.buffer_modelled(p.several_zones, p.mixing_valve_mode):
+        if p.buffer_modelled:
             tanks.append(("buffer", p.buffer_tank_thermal_mass,
                           baseline_end.buffer_tank_temperature,
                           optimized_end.buffer_tank_temperature))
-        if include_dhw and not (p.dhw_store.combi and mixing_valve.buffer_modelled(p.several_zones, p.mixing_valve_mode)):
+        if include_dhw and not (p.dhw_store.combi and p.buffer_modelled):
             tanks.append(("dhw", p.dhw_store.capacity_kwh_per_c,
                           baseline_end.dhw_temperature, optimized_end.dhw_temperature))
         for store, mass, ref_end, plan_end in tanks:
@@ -6569,9 +6569,9 @@ class HeatPumpOptimizer:
             # Symmetric with the buffer: heat still in the wood tank at
             # the horizon end is heat the next window does not buy.
             stored += p.wood_tank_thermal_mass * _capped_value(state.wood_tank_temperature, caps, "wood")
-        if mixing_valve.buffer_modelled(p.several_zones, p.mixing_valve_mode):
+        if p.buffer_modelled:
             stored += p.buffer_tank_thermal_mass * _capped_value(state.buffer_tank_temperature, caps, "buffer")
-        if include_dhw and not (p.dhw_store.combi and mixing_valve.buffer_modelled(p.several_zones, p.mixing_valve_mode)):
+        if include_dhw and not (p.dhw_store.combi and p.buffer_modelled):
             stored += p.dhw_store.capacity_kwh_per_c * _capped_value(state.dhw_temperature, caps, "dhw")
         return float(stored)
 

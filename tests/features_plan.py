@@ -10428,7 +10428,7 @@ def _aw_return(attributes):
     state = asyncio.run(_ec_away.resolve(
         _ec_away.AwayConfig(presence_entity="calendar.trip"),
         now=datetime(2026, 1, 10, 12, 0, tzinfo=timezone.utc), presence_raw="on",
-        presence_attributes=attributes, return_raw=None, comfort_temp=21.0,
+        presence_attributes=attributes, return_raw=None, comfort_at=lambda _at: 21.0,
         estimate_recovery=_aw_recovery))
     return None if state.return_time is None else state.return_time.day
 

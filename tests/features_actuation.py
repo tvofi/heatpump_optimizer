@@ -4291,7 +4291,7 @@ R.check(
 )
 _mf_resolved = [asyncio.run(_mf_away.resolve(
     _mf_away.AwayConfig(away_temperature=15.5, presence_entity="calendar.away"), now=_MF_T0, presence_raw=raw,
-    presence_attributes=None, return_raw=None, comfort_temp=21.0,
+    presence_attributes=None, return_raw=None, comfort_at=lambda _at: 21.0,
     estimate_recovery=lambda _t: asyncio.sleep(0, 10.0),
     override_active=raw is None, override_return_time=_MF_T0 + timedelta(hours=6))) for raw in (None, "on")]
 R.check(

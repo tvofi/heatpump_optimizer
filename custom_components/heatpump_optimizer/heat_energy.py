@@ -600,24 +600,23 @@ class HeatEnergyMeter:
         return self.elec.step
 
     def unplanned_charge(
-        self, plan_split: tuple[float, float], capacity_kwh_per_c: float | None = None
+        self, plan_split: tuple[float, float]
     ) -> bool:
         """This cycle's interval, on ``plan_split``, was a charge the plan never asked for."""
         prev, now = self.tank_c
         rise = None if prev is None or now is None else now - prev
-        cap = self._store_cap if capacity_kwh_per_c is None else capacity_kwh_per_c
-        return unplanned_charge(self.attribution(plan_split), rise, cap)
+        return unplanned_charge(self.attribution(plan_split), rise, self._store_cap)
 
     def booked_dhw_share(
-        self, plan_split: tuple[float, float], capacity_kwh_per_c: float | None = None
+        self, plan_split: tuple[float, float]
     ) -> float:
         """Hot water's share of this cycle's metered energy: all of it on an unplanned charge."""
-        if self.unplanned_charge(plan_split, capacity_kwh_per_c):
+        if self.unplanned_charge(plan_split):
             return 1.0
         return dhw_share(self.attribution(plan_split))
 
     def served_space_alone(
-        self, plan_split: tuple[float, float] | None, capacity_kwh_per_c: float | None = None
+        self, plan_split: tuple[float, float] | None
     ) -> bool:
         """This cycle's interval heated the house alone: the whole-unit rule, never an unplanned charge.
 
@@ -626,35 +625,33 @@ class HeatEnergyMeter:
         if plan_split is None:
             return False
         a = self.attribution(plan_split)
-        return a.dhw <= 0.0 < a.space and not self.unplanned_charge(plan_split, capacity_kwh_per_c)
+        return a.dhw <= 0.0 < a.space and not self.unplanned_charge(plan_split)
 
     def interval_space_heat_kw(
         self, heat_kw: float | None, plan_split: tuple[float, float],
-        capacity_kwh_per_c: float | None = None,
     ) -> float | None:
         """Interval space-heating heat output: whole-unit rule, never an unplanned charge."""
-        if self.unplanned_charge(plan_split, capacity_kwh_per_c):
+        if self.unplanned_charge(plan_split):
             return None
         return space_heat_kw(heat_kw, self.attribution(plan_split), integrated=False)
 
     def slab_space_split(
         self, plan_split: tuple[float, float], space_heat: bool, mode_observed: bool,
-        capacity_kwh_per_c: float | None = None,
     ) -> SlabSplit:
         """Attribution split and whether space was served (never on an unplanned charge)."""
         a = self.attribution(plan_split)
         return SlabSplit(
             a.space,
             a.dhw,
-            not self.unplanned_charge(plan_split, capacity_kwh_per_c)
+            not self.unplanned_charge(plan_split)
             and (a.observed or space_heat or not mode_observed),
         )
 
     def pending_unplanned_charge(
-        self, plan_split: tuple[float, float] | None, capacity_kwh_per_c: float | None = None
+        self, plan_split: tuple[float, float] | None
     ) -> bool:
         """Whether a pending interval's commanded split saw an unplanned DHW tank charge."""
-        return plan_split is not None and self.unplanned_charge(plan_split, capacity_kwh_per_c)
+        return plan_split is not None and self.unplanned_charge(plan_split)
 
     def attribution(self, plan_split: tuple[float, float]) -> Attribution:
         """This cycle's interval, split by the dwell where observed, else by ``plan_split``."""
