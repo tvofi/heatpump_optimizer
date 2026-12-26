@@ -61,7 +61,7 @@ self-test dora-keys rc=0 (2 s, logs/052.log)
 self-test governance-cost rc=0 (3 s, logs/053.log)
 self-test body-patch rc=0 (31 s, logs/054.log)
 self-test regret-oracle rc=0 (38 s, logs/055.log)
-self-test self-tests-outside-seat: NOT RUN to its end yet: running for 3 min, last line: SELF-TEST passed (every perturbed scope refused)
+self-test self-tests-outside-seat: NOT RUN to its end yet: running for 6 min, last line: all passed
 self-test ci-watcher: NOT RUN
 self-test cloud-dispatcher: NOT RUN
 self-test cloud-relay: NOT RUN
