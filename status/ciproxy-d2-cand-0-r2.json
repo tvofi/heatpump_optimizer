@@ -1,7 +1,7 @@
 {
   "state": "claimed",
   "worker": "cloud-1",
-  "worker_conv": "pending",
-  "updated_at": "2026-12-26T13:42:10Z",
-  "note": "claimed by cloud-1"
+  "worker_conv": "6919e50106a101031fa9a30af124c3b7",
+  "updated_at": "2026-12-26T13:42:24Z",
+  "note": "dispatched to cloud-1"
 }
