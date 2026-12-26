@@ -81,3 +81,4 @@
 1798251425 HB alive
 1798251768 HB waits for done-body
 1798252000 CKPT PROGRESS haiku job request: at 8d5cf276192e1cd5f33f6e20123b0363ed91727f (branch handoff/r12-simplify-p16), env from session-start --env-lines plus PYTHONPATH=tests/hastub, run python3 tests/entities.py (needs memory); python3 tests/arch_score.py; python3 tests/arch_score_head.py; python3 tests/harness_headers.py; python3 tests/stress.py (also at its base); python3 tools/audit/archscore/score.py --diff origin/main HEAD snapshot cbf973897b27
+1798252004 CKPT DONE 8d5cf276192e1cd5f33f6e20123b0363ed91727f (verification incomplete, see body Red checks) snapshot 84736b8d4fca
