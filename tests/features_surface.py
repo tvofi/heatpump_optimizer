@@ -9193,6 +9193,173 @@ def _r12_scen_seam_and_pins():
 _r12_scen_seam_and_pins()
 
 
+def _r12_survivors_scenario():
+    """#4700: the scenario backfill and offer at the gates no earlier check separates."""
+    import asyncio
+    from datetime import datetime, timedelta, timezone
+
+    from homeassistant.helpers import entity_registry as er
+    from heatpump_optimizer import const as c, grid_fee, ledger as led, optimizer, scenario_offer as so, scenario_savings as ss, thermal_model as tm
+    from heatpump_optimizer.entry_config import EntryConfig
+
+    oct_, dec = (datetime(2026, m, 1, tzinfo=timezone.utc) for m in (10, 12))
+    now = datetime(2026, 12, 14, 10, 15, tzinfo=timezone.utc)
+
+    def cfg(**over):
+        return EntryConfig.from_mapping({
+            c.CONF_SCENARIO_SAVINGS_ENABLED: True, c.CONF_SCENARIO_SOURCE: c.SCENARIO_SOURCE_TEMPLATE,
+            c.CONF_SCENARIO_TEMPLATE: c.SCENARIO_TEMPLATE_FLAT, c.CONF_SCENARIO_FLAT_PRICE: 1.25, **over})
+
+    flat = cfg()
+    entity = cfg(**{c.CONF_SCENARIO_TEMPLATE: c.SCENARIO_TEMPLATE_ENTITY, c.CONF_SCENARIO_ENTITY: "sensor.alt"})
+    external = cfg(**{c.CONF_SCENARIO_SOURCE: c.SCENARIO_SOURCE_EXTERNAL, c.CONF_SCENARIO_ENTITY: "sensor.alt"})
+    basis = ss.scenario_basis(flat)
+
+    def got(fn, *args, **kw):
+        try:
+            return fn(*args, **kw)
+        except Exception as err:  # noqa: BLE001 - a gate that lets the division through is named
+            return type(err).__name__
+
+    def book(when, lines=(), sums=(), settings=()):
+        out = led.MonthlyLedger()
+        for name, kwh in dict(lines).items():
+            out.add(when, name, kwh=kwh, sek=kwh)
+        for name, hours in dict(sums).items():
+            out.observe_meta_mean(when, name, hours)
+        for name, value in dict(settings).items():
+            ss._set_meta(out, when, name, float(value))
+        return out
+
+    def ctx(config):
+        return ss.BackfillContext(
+            cfg=config, schedule=grid_fee.GridFeeSchedule(), opt_config=optimizer.OptimizationConfig(),
+            thermal_model=tm.ThermalModel(tm.ThermalParameters(max_electrical_power=3.0, internal_gains=0.2, heat_loss_coefficient=0.2)))
+
+    def hours(start, n, **series):
+        stamps = [int((start + timedelta(hours=i)).timestamp()) for i in range(n)]
+        return {name: dict.fromkeys(stamps, value) for name, value in series.items()}
+
+    def backfill(ledger, start, cutoff, n=4):
+        """The status, or the error's name, of one hourly backfill of ``start``'s month."""
+        return got(ss.backfill_from_hourly, ledger, ctx(flat), hours(start, n, actual_kwh=2.0, outdoor_temp=0.0),
+                   {led.month_key(start): cutoff}, now)
+
+    # The open month's cutoff: an hour stored without its basis is not this scenario's.
+    unowned = book(dec, {ss.SCENARIO_BASELINE_LINE: 1.0}, settings={ss.SCENARIO_LIVE_START_META: dec.timestamp()})
+    owned = book(dec, {ss.SCENARIO_BASELINE_LINE: 1.0},
+                 settings={ss.SCENARIO_LIVE_START_META: dec.timestamp(), ss.SCENARIO_BASIS_META: basis})
+    cutoffs = [got(ss.prepare_open_month, book_, flat, now) for book_ in (unowned, owned)]
+    R.check("#4700 open month: a live start stored without this scenario's basis is restarted now, one with it is kept",
+            cutoffs == [(basis, ss.utc_hour_floor(now).timestamp()), (basis, dec.timestamp())]
+            and ss._meta_int(unowned, "2026-12", ss.SCENARIO_BASIS_META) == basis, f"{cutoffs}")
+
+    # A flat price reads no entity, so the entity's history cannot stop its backfill.
+    foreign = {"scenario_currency": "EUR"}
+    status = {name: ss._hourly_entity_status(conf, foreign, "SEK") for name, conf in (("flat", flat), ("entity", entity))}
+    R.check("#4700 backfill status: a foreign entity currency stops the entity scenario and not the flat one",
+            status["flat"] == "ok" and status["entity"] != "ok", f"{status}")
+    rates = hours(oct_, 1, scenario_price=3.0, spot_price=1.0)
+    rate = {name: ss._hourly_total_rate(ctx(conf), rates, int(oct_.timestamp()), oct_)
+            for name, conf in (("flat", flat), ("entity", entity), ("external", external))}
+    R.check("#4700 backfill rate: an entity scenario takes the hour's scenario price, not the spot price",
+            rate == {"flat": 1.25, "entity": 3.0, "external": 3.0}, f"{rate}")
+
+    # Hot water is spread evenly in proportion to its share: half the space energy adds half the mean weight.
+    rows = [(1.0, 1.0, 1.0), (1.0, 1.0, 3.0)]
+    weights = [ss._thermostat_dhw_weights(book(oct_, {"space": space, "dhw": dhw}), "2026-10", rows)
+               for space, dhw in ((4.0, 2.0), (4.0, 0.0), (0.0, 2.0))]
+    R.check("#4700 backfill weights: hot water adds its share of the mean space weight to every hour, and none without space heat",
+            weights == [[2.0, 4.0], [1.0, 3.0], [1.0, 3.0]], f"{weights}")
+
+    def spread(totals, energy, cov_hours=1.0):
+        ledger = book(oct_, {"space": 1.0})
+        err = got(ss._apply_backfilled_totals, ledger, oct_, "2026-10", [(2.0, energy, 1.0)], cov_hours, totals,
+                  [{"kwh": 0.0, "sek": 0.0}] * 3)
+        return err, ledger.line("2026-10", ss.SCENARIO_ACTUAL_LINE)["kwh"]
+
+    spreads = {"energy": spread((0.0, 4.0, 0.0), 5.0), "idle hours": spread((0.0, 4.0, 0.0), 0.0),
+               "nothing": spread((0.0, 0.0, 0.0), 5.0, 0.0)}
+    R.check("#4700 backfill totals: hours that drew nothing, or no hours and no energy, book 0 kWh and divide by nothing",
+            spreads == {"energy": (None, 4.0), "idle hours": (None, 0.0), "nothing": (None, 0.0)}, f"{spreads}")
+
+    # What live booking already holds is taken off the open month alone, and only once it holds an hour.
+    saved = {"savings_baseline": 10.0, "savings_actual": 8.0, "savings_comfort": 6.0,
+             ss.SCENARIO_BASELINE_LINE: 3.0, ss.SCENARIO_ACTUAL_LINE: 2.0, ss.SCENARIO_COMFORT_LINE: 1.0}
+
+    def pre(live_h, live_elig):
+        ledger = book(dec, saved, {ss.SETTLED_HOURS_META: 10.0, ss.SCENARIO_HOURS_META: live_h, ss.SCENARIO_ELIGIBLE_HOURS_META: live_elig},
+                      {ss.SCENARIO_BASIS_META: basis})
+        return ss._pre_cutoff_context(ledger, "2026-12", ledger.months["2026-12"], basis, "2026-12")
+
+    pres = {"none live": pre(0.0, 0.0), "live": pre(2.0, 6.0)}
+    R.check("#4700 pre-cutoff totals: lines without a live hour are not taken off, and eligible hours are not backfilled twice",
+            pres == {"none live": (10.0, 0.0, 10.0, (10.0, 8.0, 6.0)), "live": (10.0, 2.0, 4.0, (7.0, 6.0, 5.0))}, f"{pres}")
+
+    # One month through the hourly backfill, seen in the hours and the marks it leaves.
+    def month(start, settled, cutoff, **kw):
+        ledger = book(start, {"savings_baseline": 10.0, "savings_actual": 8.0}, {ss.SETTLED_HOURS_META: settled} if settled else {})
+        return backfill(ledger, start, cutoff, **kw), ledger, ledger.months[led.month_key(start)]
+
+    closed_st, closed, closed_m = month(oct_, 10.0, oct_ + timedelta(hours=2))
+    R.check("#4700 backfill: hours after the cutoff are left to live booking",
+            closed_st == "ok" and closed.meta_mean("2026-10", ss.SCENARIO_HOURS_META) == 2.0, f"{closed_st} {closed_m['meta']}")
+    R.check("#4700 backfill: a closed month gets no live start and no eligible hours",
+            not {ss.SCENARIO_LIVE_START_META, ss.SCENARIO_ELIGIBLE_HOURS_META} & set(closed_m["meta"]), f"{closed_m['meta']}")
+    open_st, opened, open_m = month(dec, 10.0, dec + timedelta(hours=2))
+    R.check("#4700 backfill: the open month gets its live start at the cutoff and its settled hours as eligible",
+            open_st == "ok" and opened.meta_mean("2026-12", ss.SCENARIO_LIVE_START_META) == (dec + timedelta(hours=2)).timestamp()
+            and opened.meta_mean("2026-12", ss.SCENARIO_ELIGIBLE_HOURS_META) == 10.0, f"{open_st} {open_m['meta']}")
+    bare_st, _bare, bare_m = month(dec, 0.0, dec + timedelta(hours=2))
+    R.check("#4700 backfill: an open month with nothing settled books no eligible sample and no scenario line",
+            bare_st == "ok" and ss.SCENARIO_ELIGIBLE_HOURS_META not in bare_m["meta"]
+            and set(bare_m["lines"]) == {"savings_baseline", "savings_actual"}, f"{bare_st} {bare_m}")
+
+    absent = book(oct_, {"savings_actual": 8.0}, {ss.SETTLED_HOURS_META: 10.0})
+    skipped = [got(ss.backfill_from_hourly, absent, ctx(flat), {}, {key: dec}, now) for key in ("2026-10", "2026-09")]
+    R.check("#4700 backfill: a month without a savings baseline, or not in the ledger, is passed over unmarked",
+            skipped == ["ok", "ok"] and set(absent.months) == {"2026-10"}
+            and ss.SCENARIO_BACKFILL_BASIS_META not in absent.months["2026-10"]["meta"], f"{skipped} {absent.months}")
+    again = backfill(closed, oct_, oct_ + timedelta(hours=4))
+    R.check("#4700 backfill: a month already backfilled at this basis is not done again",
+            again == "ok" and closed.meta_mean("2026-10", ss.SCENARIO_HOURS_META) == 2.0, f"{again} {closed_m['meta']}")
+
+    # The offer module: the what-if's own `_actual` sensor carries a readable price and is no scenario.
+    def live(unique_id):
+        hass = FakeHass({"sensor.alt": FakeState("3.0", attributes={
+            "unit_of_measurement": "SEK/kWh", "statistic_id": "nuclear_whatif:alt",
+            "today": [{"start": now.isoformat(), "value": 3.0}]})})
+        er.async_get(hass).add("sensor.alt", unique_id=unique_id, config_entry_id="nw1", platform="nuclear_whatif")
+        return hass, so.entry_live_scenario_state(hass, external, "SEK", 1.0, now, owner=None)
+
+    (hass, kept), (_, dropped) = live("alt"), live("alt_actual")
+    R.check("#4700 live price: the what-if's actual-price sensor is unavailable, its scenario sensor is read",
+            (kept[:2], dropped[:2]) == ((3.0, "ok"), (None, "entity_unavailable")), f"{kept} {dropped}")
+    stats = {name: so._collect_stat_targets(hass, FakeEntry(entry_id="e1"), conf)["ext_stat_id"]
+             for name, conf in (("template", entity), ("external", external))}
+    R.check("#4700 statistics: only the external source reads the what-if's own statistic",
+            stats == {"template": None, "external": "nuclear_whatif:alt"}, f"{stats}")
+
+    class _Flow:
+        def __init__(self, entry):
+            self._data, self._reconfigure_entry = {}, entry
+
+        async def async_step_user_sensors(self):
+            return "sensors"
+
+        async def async_step_scenario_savings(self):
+            return "scenario"
+
+    asked = {c.CONF_SCENARIO_SAVINGS_ENABLED: True, "k": 1}
+    flows = {name: _Flow(entry) for name, entry in (("new", None), ("reconfigure", object()))}
+    went = {name: (asyncio.run(so.after_user_step(flow, asked)), flow._data) for name, flow in flows.items()}
+    R.check("#4700 set-up: a new install that asks for the scenario is shown its page, a reconfigure keeps its answers and goes on",
+            went == {"new": ("scenario", asked), "reconfigure": ("sensors", asked)}, f"{went}")
+
+
+_r12_survivors_scenario()
+
+
 R.section("R11-OWNER-SETUP-PROCESS-VIEW P1: describe_setup's plant, the process view's vocabulary")
 
 # The cells: the product of the plant axes' levels below, plus one toggle per

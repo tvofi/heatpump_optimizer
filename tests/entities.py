@@ -3923,22 +3923,32 @@ def _p2_match_defrost_decides(n, parents):
 
 _P2_STAMPS = {"last_updated", "last_changed", "last_reported"}
 #: The cycle path: where a fenced step's direct call is an unfenced sibling.
-_P2_CYCLE = {"_async_update_data", "async_run_optimization", "_apply_action"}
-#: Every step the cycle fences at this tree (#1644, F1.3's carry): a step
+_P2_CYCLE = {
+    "_async_update_data", "async_run_optimization", "_apply_action",
+    "_actuate_plan", "_async_step_tail",
+}
+#: Every step the cycle fences at this tree (#1644, F1.3's carry, #4566): a step
 #: that loses its fence is still in the universe, so its bare call strays.
 _P2_FENCED = {
-    "pump_arbiter.apply", "self._async_drive_pumps", "self._async_save_accuracy",
+    "_async_hand_back", "early_cutoff.arm", "pump_arbiter.apply", "room_record.async_note_and_refresh",
+    "self._async_drive_pumps", "self._async_save_accuracy",
     "self._async_save_energy_totals", "self._async_watch_learning_drift",
-    "self._command_frequency", "self._maybe_refresh_price_tile",
-    "self._maybe_run_fuse_advisor", "self._record_accuracy",
-    "self._record_quiet_comfort_period", "self._track_realised_peak",
+    "self._command_frequency", "self._command_valve_target",
+    "self._legionella.follower.async_follow",
+    "self._legionella.follower.async_follow_missed",
+    "self._record_accuracy", "self._record_quiet_comfort_period",
+    "self._track_realised_peak", "self.async_publish_current_action",
 }
+#: (function, step) whose bare call is the design, where the function keeps the
+#: answer: ``_apply_action`` stops on a stale plan by it, and a raise there
+#: reaches the fenced hand-back in ``_async_update_data``'s finally (#4398).
+_P2_ANSWERED = {("_apply_action", "_async_hand_back")}
 
 
 def _p2_fence_args(source):
     """The callee each ``_best_effort_cycle_step`` call fences, as written:
-    a bound method, the method a ``partial`` binds (#1736 hands the solve's
-    record to two steps that way), or the call inside a lambda."""
+    a bound method or a module function, the one a ``partial`` binds (#1736 hands the solve's
+    record to two steps that way), or the call returned by a lambda."""
     out = set()
     for n in ast.walk(ast.parse(source)):
         if isinstance(n, ast.Call) and getattr(n.func, "id", None) == "_best_effort_cycle_step" \
@@ -3947,27 +3957,35 @@ def _p2_fence_args(source):
             if isinstance(arg, ast.Call) and arg.args and ast.unparse(arg.func) in (
                     "partial", "functools.partial"):
                 arg = arg.args[0]
-            heads = [arg] if isinstance(arg, ast.Attribute) else [
-                c.func for c in ast.walk(arg) if isinstance(c, ast.Call)]
+            if isinstance(arg, (ast.Attribute, ast.Name)):
+                heads = [arg]
+            elif isinstance(arg, ast.Lambda) and isinstance(arg.body, ast.Call):
+                heads = [arg.body.func]
+            else:
+                heads = [c.func for c in ast.walk(arg) if isinstance(c, ast.Call)]
             out |= {ast.unparse(h) for h in heads}
     return out
 
 
-def _p2_match_unfenced(universe, live):
+def _p2_match_unfenced(universe, live, cycle_fns=None):
     """A direct call of a fenced step inside a cycle-path function, outside
     any ``_best_effort_cycle_step`` (F1.3: the fence is one helper's
     argument list, so an unfenced sibling is a bare call, not a missing try)."""
+    scope = _P2_CYCLE if cycle_fns is None else cycle_fns
+
     def m(n, parents):
-        if not (isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)
+        if not (isinstance(n, ast.Call) and isinstance(n.func, (ast.Attribute, ast.Name))
                 and ast.unparse(n.func) in universe):
             return False
+        kept = isinstance(parents.get(parents.get(n)), ast.Assign)
         cur = n
         while cur in parents:
             cur = parents[cur]
             if isinstance(cur, ast.Call) and getattr(cur.func, "id", None) == "_best_effort_cycle_step":
                 return False
             if isinstance(cur, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                return cur.name in _P2_CYCLE
+                return cur.name in scope and not (
+                    kept and (cur.name, ast.unparse(n.func)) in _P2_ANSWERED)
         return False
     m.live = live
     return m
@@ -4043,9 +4061,20 @@ def _p2_registry(sources):
     sites the shape returns that are not the fact's decision, with why."""
     px = _p2_proxies(sources)
     answer = "not a decision: answer read-back"
+    coord_tree = ast.parse(sources["coordinator.py"])
+    coord_parents = {c: p for p in ast.walk(coord_tree) for c in ast.iter_child_nodes(p)}
     fenced_now = _p2_fence_args(sources["coordinator.py"])
+    fenced_cycle_fns = set(_P2_CYCLE)
+    for _n in ast.walk(coord_tree):
+        if isinstance(_n, ast.Call) and getattr(_n.func, "id", None) == "_best_effort_cycle_step":
+            _cur = _n
+            while _cur in coord_parents:
+                _cur = coord_parents[_cur]
+                if isinstance(_cur, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    fenced_cycle_fns.add(_cur.name)
+                    break
     cycle_defined = {
-        n.name for n in ast.walk(ast.parse(sources["coordinator.py"]))
+        n.name for n in ast.walk(coord_tree)
         if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))
     } >= _P2_CYCLE
     return [
@@ -4188,7 +4217,9 @@ def _p2_registry(sources):
         # #1644 (D1-s2-51, D1-s2-91): a cycle step owns its own failure. The
         # owner is the fence; `requires` names the steps it must still hold.
         dict(fact="fenced_cycle_step", finding="D1-s2-51",
-             match=_p2_match_unfenced(_P2_FENCED, bool(fenced_now) and cycle_defined),
+             match=_p2_match_unfenced(
+                 _P2_FENCED | fenced_now, bool(fenced_now) and cycle_defined,
+                 cycle_fns=fenced_cycle_fns),
              owners=["coordinator.py::_best_effort_cycle_step"], dispositions={},
              requires=sorted(_P2_FENCED - fenced_now)),
         # D12-s2-01's other half: whether the PLAN runs the pump at a step is
@@ -4913,6 +4944,12 @@ def _p2_fails(rows):
 _P2_SOURCES = {p.name: p.read_text() for p in sorted(ROOT.glob("*.py"))}
 _P2_REGISTRY = _p2_registry(_P2_SOURCES)
 _p2_rows = _p2_scan(_P2_SOURCES, _P2_REGISTRY)
+_p2_fenced_found = _p2_fence_args(_P2_SOURCES["coordinator.py"])
+R.check(
+    "P2 owners: the steps the coordinator fences are exactly _P2_FENCED, so a new fence is listed",
+    _p2_fenced_found == _P2_FENCED,
+    f"unlisted={sorted(_p2_fenced_found - _P2_FENCED)} unfenced={sorted(_P2_FENCED - _p2_fenced_found)}",
+)
 for _p2_fact, _p2_hits, _p2_stray, _p2_missing, _p2_stale, _p2_dead in _p2_rows:
     R.check(
         f"P2 owners: {_p2_fact} is decided only by its owner or a dispositioned "
@@ -5024,6 +5061,45 @@ _P2_PLANTS["scenario_stat_unit_scale"] = (
     "\n\ndef _p2_plant(v, u):\n"
     "    return v * 0.001 if u == 'Wh' else v\n"
 )
+_P2_PLANTS.update({
+    fact: f"\n\ndef _p2_plant({args}):\n    {body}\n"
+    for fact, args, body in (
+        ("window_overlap", "stored, saved",
+         "return quiet_windows.overlap_problem(saved, stored)"),
+        ("killed_worker_reap", "worker",
+         "worker.wait()"),
+        ("entry_key_placement", "hass, entry",
+         "hass.config_entries.async_update_entry(entry, data={})"),
+        ("planned_split", "row",
+         "return float(row.get('space_power') or 0.0)"),
+        ("loss_residual_gate", "r",
+         "return r > HOUSE_LOSS_MAX_RESIDUAL"),
+        ("sensor_trajectory", "two_zone, res",
+         "return two_zone and res.upper_temp_trajectory"),
+        ("billed_window_pad", "n, billed",
+         "return np.ones(n - billed.size)"),
+        ("plan_window_count", "n",
+         "return metering_windows(np.zeros(n)).size"),
+        ("evidence_attributes", "self, attrs",
+         "attrs['waiting_for'] = self._waiting_for"),
+        ("ranked_peak_lists", "ranked",
+         "return [kw for kw, _ in ranked]"),
+        ("window_partition", "window_minutes, dt_hours",
+         "return round(window_minutes / max(dt_hours * 60, 1))"),
+        ("window_starts_walk", "t",
+         "return t if t is None else t.astimezone(timezone.utc)"),
+        ("water_heat_capacity", "litres",
+         "return litres * 4.186"),
+        ("naive_instant_zone", "t",
+         "return t.replace(tzinfo=timezone.utc)"),
+        ("evidence_cap", "evidence",
+         "del evidence[:-6]"),
+        ("stored_instant_decode", "text",
+         "return datetime.fromisoformat(text)"),
+        ("elapsed_seconds_owner", "now, then",
+         "return (now - then).total_seconds()"),
+    )
+})
 # D8-s1-01's rule reads three spellings of the channel line; the plant above
 # is the renamed one. The literal and a second module-level constant are each
 # their own plant, and each must fail alone.
@@ -5048,6 +5124,12 @@ R.check(
     all(_p2_channel_planted.values()),
     f"{_p2_channel_planted}",
 )
+_P2_PLANTS["dso_product_write"] = "\n\ndef _p2_plant(flow):\n    return flow.apply_catalog({})\n"
+#: Planted outside _P2_PLANTS: _p2_unfenced below removes a fence from the source.
+_P2_PLANTED_ELSEWHERE = {"fenced_cycle_step"}
+_p2_unplanted = sorted({e["fact"] for e in _P2_REGISTRY} - set(_P2_PLANTS) - _P2_PLANTED_ELSEWHERE)
+R.check("P2 owners: every registry fact has a null-control plant",
+        not _p2_unplanted, f"unplanted={_p2_unplanted}")
 _p2_planted = {
     fact: _p2_fails(_p2_scan(
         {**_P2_SOURCES, "topology.py": _P2_SOURCES["topology.py"] + plant}, _P2_REGISTRY))
@@ -5057,6 +5139,79 @@ _P2_FENCE_RECORD = 'await _best_effort_cycle_step(self._record_accuracy, "Accura
 _p2_unfenced = _p2_fails(_p2_scan(
     {**_P2_SOURCES, "coordinator.py": _P2_SOURCES["coordinator.py"].replace(
         _P2_FENCE_RECORD, "await self._record_accuracy()")}, _P2_REGISTRY))
+_P2_TAIL_DEF = "    async def _async_step_tail("
+_P2_TAIL_RETURN = (
+    "        return await pump_arbiter.run_writers("
+    "pump_arbiter.state_for(self), self.arbiter_inputs, self._cut_action, [\n")
+# The last writer of that list, which closes the tail.
+_P2_TAIL_END = 'lambda: _best_effort_cycle_step(self._async_drive_pumps, "Pump scheduling skipped: %s")])\n'
+_P2_TAIL_UNFENCES = {
+    "valve": (
+        '_best_effort_cycle_step(self._command_valve_target, "Valve command skipped: %s")',
+        "self._command_valve_target()",
+    ),
+    "follow": (
+        '_best_effort_cycle_step(self._legionella.follower.async_follow, "Disinfection follower skipped: %s")',
+        "self._legionella.follower.async_follow()",
+    ),
+    "publish": (
+        '_best_effort_cycle_step(functools.partial(\n                self.async_publish_current_action, reason, boundary=boundary, still=self._in_step), "ECL110 publish skipped: %s")',
+        "self.async_publish_current_action(reason, boundary=boundary, still=self._in_step)",
+    ),
+    # A cycle function holding no fence at all: only _P2_CYCLE names it.
+    "actuate": (
+        "        await self._apply_action()\n        async with held.tail_lock:\n",
+        "        await self._command_valve_target()\n        async with held.tail_lock:\n",
+    ),
+    "hand_back": (
+        'await _best_effort_cycle_step(functools.partial(_async_hand_back, self), "Let-go hand-back skipped: %s")',
+        "await _async_hand_back(self)",
+    ),
+    # The one bare call _P2_ANSWERED passes, with its answer dropped.
+    "answer_dropped": (
+        "        stale = await _async_hand_back(self)\n",
+        "        await _async_hand_back(self)\n",
+    ),
+    "tail_bare": (
+        _P2_TAIL_DEF + _P2_SOURCES["coordinator.py"].partition(_P2_TAIL_DEF)[2].partition(_P2_TAIL_END)[0] + _P2_TAIL_END,
+        f"{_P2_TAIL_DEF}self):\n        return await self._command_valve_target()\n",
+    ),
+}
+
+
+def _p2_fence_fails(source):
+    """The fence rule on a coordinator of ``source``, read off that source as the live registry is."""
+    planted = {**_P2_SOURCES, "coordinator.py": source}
+    return _p2_fails(_p2_scan({"coordinator.py": source}, [
+        e for e in _p2_registry(planted) if e["fact"] == "fenced_cycle_step"]))
+
+
+_p2_tail_planted = {k: _P2_SOURCES["coordinator.py"].replace(old, new, 1)
+                    for k, (old, new) in _P2_TAIL_UNFENCES.items()}
+# Under this tree's registry the bare call strays; under the planted source's
+# own, a step whose last fence went is known only by its _P2_FENCED entry.
+_p2_tail_unfenced = {
+    k: (_p2_fails(_p2_scan({**_P2_SOURCES, "coordinator.py": src}, _P2_REGISTRY)), _p2_fence_fails(src))
+    for k, src in _p2_tail_planted.items()
+}
+# The step gone, fence and call: nothing strays, so only ``requires`` answers.
+_p2_step_gone = _p2_fence_fails(_P2_SOURCES["coordinator.py"].replace(_P2_TAIL_UNFENCES["hand_back"][0], "pass"))
+_p2_new_fence_fails = _p2_fence_fails(_P2_SOURCES["coordinator.py"].replace(
+    _P2_TAIL_RETURN,
+    '        await _best_effort_cycle_step(self._r12_extra_step, "x")\n'
+    f"        await self._r12_extra_step()\n{_P2_TAIL_RETURN}",
+    1,
+))
+# A fence in a function _P2_CYCLE does not name: only the function list derived
+# from the fences puts the bare call beside it on the cycle path.
+_P2_NEW_CYCLE_FN = "_r12_new_cycle_fn"
+_p2_new_cycle_fn_fails = _p2_fence_fails(_P2_SOURCES["coordinator.py"].replace(
+    _P2_TAIL_DEF,
+    f"    async def {_P2_NEW_CYCLE_FN}(self):\n"
+    '        await _best_effort_cycle_step(self._r12_extra_step, "x")\n'
+    f"        await self._r12_extra_step()\n\n{_P2_TAIL_DEF}",
+    1,
+))
 _p2_renamed = _p2_fails(_p2_scan(
     {**_P2_SOURCES, "thermal_model.py": _P2_SOURCES["thermal_model.py"].replace(
         "def on_threshold_kw(", "def _p2_owner_renamed(")}, _P2_REGISTRY))
@@ -5076,13 +5231,22 @@ R.check(
     all(_p2_planted[fact] == {fact} for fact in _P2_PLANTS)
     and _P2_SOURCES["coordinator.py"].count(_P2_FENCE_RECORD) == 1
     and _p2_unfenced == {"fenced_cycle_step"}
+    and all(_P2_SOURCES["coordinator.py"].count(old) == 1 for old in (
+        _P2_TAIL_DEF, _P2_TAIL_RETURN, _P2_TAIL_END, *(old for old, _ in _P2_TAIL_UNFENCES.values())))
+    and all(v == ({"fenced_cycle_step"},) * 2 for v in _p2_tail_unfenced.values())
+    and _p2_fence_fails(_P2_SOURCES["coordinator.py"]) == set()
+    and _p2_step_gone == {"fenced_cycle_step"}
+    and _p2_new_fence_fails == {"fenced_cycle_step"}
+    and _P2_NEW_CYCLE_FN not in _P2_CYCLE
+    and _p2_new_cycle_fn_fails == {"fenced_cycle_step"}
     and "on_threshold_kw" in _p2_renamed
     and _p2_fails(_p2_scan(_P2_SOURCES, _p2_with_stale))
     == {"entity_write_domain", "fenced_cycle_step"}
     and _p2_fails(_p2_scan(_P2_SOURCES, [_p2_dead_entry, _p2_dead_proxy]))
     == {"p2_dead", "p2_dead_proxy"}
     and "def on_threshold_kw(" in _P2_SOURCES["thermal_model.py"],
-    f"planted={_p2_planted} unfenced={_p2_unfenced} renamed={_p2_renamed}",
+    f"planted={_p2_planted} unfenced={_p2_unfenced} tail={_p2_tail_unfenced} "
+    f"step_gone={_p2_step_gone} new_fence={_p2_new_fence_fails} new_cycle_fn={_p2_new_cycle_fn_fails} renamed={_p2_renamed}",
 )
 
 # D17-s3-51's consumers census (R11-SEAM-entity-service). dhw_window_in_force's
@@ -9308,26 +9472,41 @@ R.check(
 # by no test at all. Published on the slot now, from the same row as the
 # domains, so the two cannot describe different slots.
 #
-# The configuration below has every conditional place present, so every slot in
-# the table is in the answer: two zones, a hot water tank, a wood tank, a valve.
-_dc_setup = topology.describe_setup(
-    {
-        "indoor_temp_entity": "sensor.indoor",
-        "outdoor_temp_entity": "sensor.outdoor",
-        "upper_floor_thermal_mass": 3.0,
-        "lower_floor_thermal_mass": 4.5,
-        "dhw_tank_volume": 200.0,
-        "mixing_valve_mode": "manual",
-        "buffer_tank_volume": 750.0,
-        const.CONF_EXTERNAL_HEAT_ENABLED: True,
-        const.CONF_WOOD_TANK_TOP_ENTITY: "sensor.wood_top",
-    }
+# The two configurations below have every conditional place present and every
+# assigned-only slot assigned. Two, because a room source reads its surface probe
+# when it stores heat and its power meter when it does not.
+_dc_config = {
+    "indoor_temp_entity": "sensor.indoor",
+    "outdoor_temp_entity": "sensor.outdoor",
+    "upper_floor_thermal_mass": 3.0,
+    "lower_floor_thermal_mass": 4.5,
+    "dhw_tank_volume": 200.0,
+    "mixing_valve_mode": "smart_write",
+    "buffer_tank_volume": 750.0,
+    const.CONF_EXTERNAL_HEAT_ENABLED: True,
+    const.CONF_WOOD_TANK_TOP_ENTITY: "sensor.wood_top",
+    **{_k: "sensor.assigned" for _k in setup_slots.ASSIGNED_ONLY},
+}
+_dc_setups = [
+    topology.describe_setup({
+        **_dc_config,
+        const.CONF_ROOM_SOURCE_A_KIND: _kind,
+        const.CONF_ROOM_SOURCE_B_KIND: _kind,
+    })
+    for _kind in ("stove", "air-to-air")
+]
+_dc_all = [s for _setup in _dc_setups for s in _setup["slots"]]
+_dc_slots = {s["key"]: s for s in _dc_all}
+_dc_table = {row[0] for row in setup_slots.SLOTS}
+R.check(
+    "every slot in the table is in the answer",
+    set(_dc_slots) == _dc_table,
+    str(sorted(set(_dc_slots) ^ _dc_table)),
 )
-_dc_slots = {s["key"]: s for s in _dc_setup["slots"]}
 R.check(
     "every slot says what it is asking for, even when the answer is nothing",
-    all("device_class" in s for s in _dc_setup["slots"]),
-    str([s["key"] for s in _dc_setup["slots"] if "device_class" not in s]),
+    all("device_class" in s for s in _dc_all),
+    str([s["key"] for s in _dc_all if "device_class" not in s]),
 )
 _dc_expected = {
     const.CONF_INDOOR_TEMP_ENTITY: "temperature",
@@ -9340,6 +9519,27 @@ _dc_expected = {
     const.CONF_HOUSE_POWER_ENTITY: "power",
     const.CONF_SOLAR_RADIATION_ENTITY: "irradiance",
     const.CONF_PV_PRODUCTION_ENTITY: "power",
+    const.CONF_FLOOR_RETURN_TEMP_ENTITY: "temperature",
+    const.CONF_FLOW_METER_ENTITY: "volume_flow_rate",
+    const.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY: "temperature",
+    const.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY: "temperature",
+    const.CONF_THERMAL_POWER_ENTITY: "power",
+    const.CONF_HOUSE_FLOW_METER_ENTITY: "volume_flow_rate",
+    const.CONF_HOUSE_SUPPLY_TEMP_ENTITY: "temperature",
+    const.CONF_HOUSE_RETURN_TEMP_ENTITY: "temperature",
+    const.CONF_MIXING_VALVE_TARGET_ENTITY: "temperature",
+    const.CONF_WOOD_TANK_TOP_ENTITY: "temperature",
+    const.CONF_WOOD_TANK_BOTTOM_ENTITY: "temperature",
+    const.CONF_VALVE_OUTLET_TEMP_ENTITY: "temperature",
+    const.CONF_HEAT_ENERGY_ENTITY: "energy",
+    const.CONF_COMPRESSOR_FREQ_SENSOR: "frequency",
+    const.CONF_DHW_INLET_ENTITY: "temperature",
+    const.CONF_BUFFER_ROOM_TEMP_ENTITY: "temperature",
+    const.CONF_INDOOR_HUMIDITY_ENTITY: "humidity",
+    const.CONF_ROOM_SOURCE_A_SURFACE_ENTITY: "temperature",
+    const.CONF_ROOM_SOURCE_A_POWER_ENTITY: "power",
+    const.CONF_ROOM_SOURCE_B_SURFACE_ENTITY: "temperature",
+    const.CONF_ROOM_SOURCE_B_POWER_ENTITY: "power",
 }
 for _key, _want in _dc_expected.items():
     R.check(
@@ -9352,6 +9552,25 @@ _dc_unranked = (
     const.CONF_HEAT_PUMP_MODE_ENTITY,
     const.CONF_HEAT_PUMP_DEFROST_ENTITY,
     const.CONF_EXTERNAL_HEAT_ENTITY,
+    const.CONF_HEAT_PUMP_ONLINE_ENTITY,
+    const.CONF_HEAT_PUMP_FAULT_ENTITY,
+    const.CONF_HEAT_PUMP_DUTY_ENTITY,
+    const.CONF_SPACE_PUMP_ENTITY,
+    const.CONF_MIXING_VALVE_WRITE_ENTITY,
+    const.CONF_VVC_PUMP_ENTITY,
+    const.CONF_COP_ENTITY,
+    const.CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY,
+    const.CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY,
+    const.CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY,
+    const.CONF_DHW_DISINFECTION_SWITCH_ENTITY,
+    const.CONF_ROOM_SOURCE_A_FLAG_ENTITY,
+    const.CONF_ROOM_SOURCE_B_FLAG_ENTITY,
+)
+R.check(
+    "every slot key is expected to have a class or to have none, not both",
+    set(_dc_expected) | set(_dc_unranked) == _dc_table
+    and not set(_dc_expected) & set(_dc_unranked),
+    str(sorted(_dc_table ^ (set(_dc_expected) | set(_dc_unranked)))),
 )
 R.check(
     "a slot with no narrower answer than its domains says so, not a guess",
@@ -9443,13 +9662,13 @@ R.check(
     "and nothing asks for a class its own domains could never carry",
     all(
         "sensor" in s["domains"]
-        for s in _dc_setup["slots"]
+        for s in _dc_all
         if s.get("device_class") is not None
     ),
     str(
         [
             s["key"]
-            for s in _dc_setup["slots"]
+            for s in _dc_all
             if s.get("device_class") is not None
             and "sensor" not in s["domains"]
         ]
@@ -12651,7 +12870,8 @@ R.check("the probe a field-set read does not name: set_thermal_parameters' schem
 from heatpump_optimizer import config_flow as _ss_config_flow
 
 _SS_SAVED_BY_SCHEDULE = {"target_temp": _ut_const.CONF_TARGET_TEMP, "comfort_temp_day": "comfort_temp_day",
-                         "dhw_setpoint": _ut_const.CONF_DHW_SETPOINT, "dhw_min_temperature": "dhw_min_temperature"}
+                         "dhw_setpoint": _ut_const.CONF_DHW_SETPOINT, "dhw_min_temperature": "dhw_min_temperature",
+                         "day_start_hour": "day_start_hour", "day_end_hour": "day_end_hour"}
 _SS_SAVED_BY_OPTIONS = {"min_temp": _ut_const.CONF_MIN_TEMP, "max_temp": _ut_const.CONF_MAX_TEMP,
                         "comfort_weight": _ut_const.CONF_COMFORT_WEIGHT,
                         "comfort_temp_night": _ut_const.CONF_COMFORT_TEMP_NIGHT}
@@ -12693,6 +12913,7 @@ def _ss_findings(catalog: dict, schemas: dict) -> list[str]:
             cfg = options[_SS_SAVED_BY_OPTIONS[field]].config
             saved = (cfg["min"], cfg["max"])
         else:
+            out.append(f"simulate_plan.{field}: in no disposition, map it to its save path or exempt it")
             continue
         if not (saved == _ss_range(sim[field]) == (lo, hi)):
             out.append(f"simulate_plan.{field}: selector {lo}..{hi}, schema {_ss_range(sim[field])}, saved {saved}")
@@ -12704,12 +12925,17 @@ R.check("simulate_plan: every number field refuses one step past its selector, a
         not (_ss_bad := _ss_findings(services, _UT_SCHEMAS)), "; ".join(_ss_bad[:4]))
 _ss_planted_schemas = dict(_UT_SCHEMAS)
 _ss_planted_schemas["simulate_plan"] = _ut_vol.Schema({**_UT_SCHEMAS["simulate_plan"].schema,
-                                                       _ut_vol.Optional("comfort_weight"): _ut_vol.Coerce(float)})
+                                                       _ut_vol.Optional("comfort_weight"): _ut_vol.Coerce(float),
+                                                       _ut_vol.Optional("planted_number"): _ut_vol.All(
+                                                           _ut_vol.Coerce(float), _ut_vol.Range(0, 1))})
 _ss_planted = json.loads(json.dumps(services))
 _ss_planted["simulate_plan"]["fields"]["min_temp"]["selector"]["number"]["max"] = 24
-R.check("null control: an unbounded comfort_weight and a min_temp selector narrower than its saved range are both "
-        "refused, and nothing else", {f.split(":")[0] for f in _ss_findings(_ss_planted, _ss_planted_schemas)}
-        == {"simulate_plan.comfort_weight", "simulate_plan.min_temp"}, repr(_ss_findings(_ss_planted, _ss_planted_schemas)))
+_ss_planted["simulate_plan"]["fields"]["planted_number"] = {"selector": {"number": {"min": 0, "max": 1}}}
+R.check("null control: an unbounded comfort_weight, a min_temp selector narrower than its saved range and a bounded "
+        "number field in no disposition are refused, and nothing else",
+        {f.split(":")[0] for f in _ss_findings(_ss_planted, _ss_planted_schemas)}
+        == {"simulate_plan.comfort_weight", "simulate_plan.min_temp", "simulate_plan.planted_number"},
+        repr(_ss_findings(_ss_planted, _ss_planted_schemas)))
 
 
 # r11-service-schema: an example is sent verbatim by the service form's "fill example data", and an absolute instant
@@ -13211,8 +13437,8 @@ R.check(
 )
 # The check that ties the two together, and the one whose absence let a
 # slider advertise a minimum it always refused: walk every position the
-# control offers and require the coordinator to accept it.
-_slider_coord = FakeCoordinator()
+# control offers and require the real coordinator method to accept it.
+_slider_coord = HeatPumpOptimizerCoordinator(FakeHass(), FakeEntry(data={}))
 _slider_refused = []
 for _i in range(
     int(round((clim._attr_max_temp - clim._attr_min_temp)
@@ -13221,11 +13447,12 @@ for _i in range(
     _pos = round(
         clim._attr_min_temp + _i * clim._attr_target_temperature_step, 2
     )
-    _probe = comfort_band.violations({const.CONF_TARGET_TEMP: _pos}, {})
-    if _probe:
-        _slider_refused.append((_pos, comfort_band.describe(_probe)))
+    try:
+        asyncio.run(_slider_coord.async_set_target_temperature(_pos))
+    except ServiceValidationError as _err:
+        _slider_refused.append((_pos, str(_err)))
 R.check(
-    "every position the slider offers is one the band will accept",
+    "every position the slider offers is one the coordinator accepts",
     not _slider_refused,
     f"refused: {_slider_refused}",
 )
@@ -16402,6 +16629,50 @@ R.check(
     not _bad_ids,
     ", ".join(_bad_ids),
 )
+# The ids new installs have always got, written out: the translation key cannot
+# vouch for itself, since renaming it moves the derived id with it.
+_PINNED_OBJECT_IDS = {
+    "binary_sensor": """
+        away_mode external_heat_source input_problem mold_floor_breach open_window_detected wood_cheaper
+    """,
+    "button": """
+        learning_finalize_debug learning_measure_power_response learning_reset_comfort_weight
+        learning_reset_heat_loss learning_run_system_identification optimize_now
+        prediction_diagnose_last_interval
+    """,
+    "datetime": """
+        away_return
+    """,
+    "sensor": """
+        buffer_tank_temperature_model compressor_frequency_advisor compressor_starts cost_baseline
+        cost_contract_comparison cost_current_electricity_price cost_monthly_peak_power cost_power_headroom
+        cost_predicted dhw_cost dhw_energy dhw_heating_cost dhw_heating_schedule dhw_heavy_day_demand
+        dhw_mixed_water dhw_setpoint_advisor dhw_temperature duty_step ecl110_displace ecl110_effective_displace
+        floor_heating_return_temperature heat_pump_action hybrid_source indoor_temperature_optimizer
+        indoor_temperature_predicted last_optimization learning_comfort_weight learning_estimated_cop
+        learning_model_status learning_observed_cop lifetime_cost_total_heating lifetime_space_heating_cost
+        lifetime_space_heating_energy lifetime_total_energy lower_floor_temperature measured_power
+        model_restart_advisor next_optimization optimal_setpoint optimization_mode optimization_schedule
+        optimization_schedule_steps optimization_status outdoor_temperature_optimizer plan_dhw_heating
+        plan_monthly_savings plan_narrative plan_optimization_score plan_predicted_savings
+        plan_savings_percentage plan_space_heating prediction_accuracy predictive_optimization_insight
+        recommended_power room_average_temperature room_separability room_temperature_spread sensor_gap_advisor
+        slab_temperature_estimated solar_heat_gain solar_irradiance solar_surplus_forecast
+        thermal_battery_charge thermal_battery_energy upper_floor_temperature valve_target_recommendation
+        wood_burn_advisor
+    """,
+    "switch": """
+        away block_dhw block_space boost_space dhw_boost external_heat_ignore_block hybrid_manual hybrid_source
+        optimizer_active
+    """,
+}
+_want_ids = sorted(f"{_p}.heat_pump_optimizer_{_s}" for _p, _ids in _PINNED_OBJECT_IDS.items() for _s in _ids.split())
+_got_ids = sorted(str(e.entity_id) for _p, e in _named_entities if _p != "climate")
+R.check(
+    "the suggested object ids are the pinned list new installs have always got",
+    _got_ids == _want_ids,
+    f"added {sorted(set(_got_ids) - set(_want_ids))}, gone {sorted(set(_want_ids) - set(_got_ids))}",
+)
 
 
 # D8-s2-02: a declared family (_fam_token: override, else lead token) is ONE
@@ -18797,7 +19068,8 @@ R.check(
 # The class barrier: every on_unload registration in the package hands HA a
 # callback that returns None, or an unsubscribe factory's result.
 _R11UL_HA_UNSUB = {"async_listen_once", "add_update_listener", "async_add_listener",
-                   "async_track_time_interval", "async_track_state_change_event"}
+                   "async_track_time_interval", "async_track_state_change_event",
+                   "async_call_later"}  # Home Assistant's own, each -> CALLBACK_TYPE
 _R11UL_MIN_SITES = 10  # measured: 12 sites on this tree
 
 
@@ -20383,8 +20655,8 @@ def _gl_heavy_slots() -> tuple[bool, str]:
 
 
 def _gl_heavy_slot_reclaim() -> tuple[bool, str]:
-    """A slot whose lease expired, or whose named owner process is gone, is
-    reclaimed instead of wedging the pool; a live one is not (the control)."""
+    """A slot whose named owner process is gone, or an expired one naming no
+    process, is reclaimed; a live owner's is not, expired or not."""
     with _tempfile.TemporaryDirectory() as td:
         d = Path(td) / "slots"
         dead = _subprocess.Popen([sys.executable, "-c", "pass"])
@@ -20404,7 +20676,20 @@ def _gl_heavy_slot_reclaim() -> tuple[bool, str]:
             live_admitted = True
         except BlockingIOError:
             live_admitted = False
-        return stolen and not live_admitted, f"stolen={stolen} live_admitted={live_admitted}"
+        past = datetime.now(UTC) - timedelta(seconds=1)
+        expired = {}
+        for name, pid in (("bare", None), ("named", _os.getpid())):
+            lock = Path(td) / name
+            pool = _gate_lock.pool_dir(lock)
+            pool.mkdir(parents=True)
+            _gate_lock.Owner("old", past, past, pid).write(_gate_lock._slot_path(pool, 0))
+            try:
+                _gate_lock.take_slot("heir", lock_dir=lock, slots=1, wait=False)
+                expired[name] = True
+            except BlockingIOError:
+                expired[name] = False
+        return (stolen and not live_admitted and expired == {"bare": True, "named": False},
+                f"stolen={stolen} live_admitted={live_admitted} expired_taken={expired}")
 
 
 _gl_slots_ok, _gl_slots_detail = _gl_heavy_slots()
@@ -21177,7 +21462,7 @@ import dbg_bundle_gen as _dbg_gen  # noqa: E402
 # closure -- an unmeasured file is not a safe skip. That is right, and it was
 # quietly making gates full: renaming one identifier in setup_qa_render.mjs, a
 # script people run by hand, ran all sixteen scripts including stress.py.
-# Every tracked file must therefore sit in exactly one of four places: a
+# Every tracked file must therefore sit in at least one of four places: a
 # measured closure, INERT, GATE_FILES, or SLOW_GATED. This is the check that
 # says so, and it is the reason a new file cannot silently cost every future
 # pull request a full suite.
@@ -23635,6 +23920,52 @@ R.check(
     f"markers={_nightly._markers(_hb_merged)}",
 )
 
+# A17 (v11.1.1): from a finished solve to a published plan. The arms run in real
+# Home Assistant only; what runs here is the judgement, on the event orders the
+# defect and its repair leave.
+R.section("Nightly A17 a finished solve is published")
+R.check(
+    "the nightly demands the publication checks by name",
+    set(_nightly.PUB_INSIDE) <= set(_nightly.INSIDE_CHECKS)
+    and set(_nightly.PUB_INSIDE) == {
+        "pub:quiet", "pub:exercised", "pub:before_next_solve", "pub:before_extra_solve", "pub:in_time",
+    },
+    f"PUB_INSIDE={_nightly.PUB_INSIDE}",
+)
+
+
+def _pub_failures(busy: str, quiet: str = "s1 d1 p1", step: float = 0.1) -> set:
+    """The failed checks on two orders of events: s/r/d/p solve, request, solved, published; x an extra solve."""
+    kinds = {"s": "solve", "r": "request", "d": "solved", "p": "published", "x": "extra"}
+    events, now = {}, 0.0
+    for arm, text in (("quiet", quiet), ("busy", busy)):
+        events[arm] = []
+        for word in text.split():
+            # A solve, main or extra, takes PUB_SOLVE_S before what follows it.
+            events[arm].append((now, kinds[word[0]], int(word[1:] or 0)))
+            now += _nightly.PUB_SOLVE_S if word[0] in "sx" else step
+    checks = _nightly.Checks()
+    _nightly.check_pub(checks, events["quiet"], events["busy"])
+    return set(checks.failures()) if set(checks.results) == set(_nightly.PUB_INSIDE) else {"roster"}
+
+
+_pub_orders = {
+    "published first": (("s1 r1 d1 p1 s2 r2 d2 p2 s3 d3 p3 x0",), set()),
+    "held by the next solve": (("s1 r1 d1 s2 r2 d2 s3 d3 p3 x0",), {"pub:before_next_solve", "pub:in_time"}),
+    "held by an extra solve": (("s1 r1 d1 p1 s2 r2 d2 p2 s3 d3 x0 p3",), {"pub:before_extra_solve", "pub:in_time"}),
+    "held by neither, only late": (
+        ("s1 r1 d1 p1 s2 r2 d2 p2 s3 d3 p3 x0", "s1 d1 p1", _nightly.PUB_BOUND_S + 0.1), {"pub:quiet", "pub:in_time"}),
+    "no request landed": (("s1 d1 p1 s2 d2 p2 s3 d3 p3 x0",), {"pub:exercised"}),
+    "no extra solve ran": (("s1 r1 d1 p1 s2 r2 d2 p2 s3 d3 p3",), {"pub:exercised"}),
+    "nothing ran": (("", ""), set(_nightly.PUB_INSIDE)),
+}
+_pub_got = {name: _pub_failures(*args) for name, (args, _) in _pub_orders.items()}
+R.check(
+    "A17 names what held a finished plan, and refuses a run that did not exercise it",
+    all(_pub_got[name] == want for name, (_, want) in _pub_orders.items()),
+    f"failed checks per order: {_pub_got}",
+)
+
 # Leftover #533 after #751: A6/A11/A12/A13. Sibling #754 owns the
 # leftover A5/A8/A14 nightly production reds; those pins live there.
 R.section("Nightly leftover A6/A11/A12/A13")
@@ -24651,7 +24982,7 @@ R.check(
 # could not simply gain a member.
 #
 # The last three inert workflows made the same move for decision 0009 step 3b
-# (#954), and the reason outlived it: the ledger-lane pin below requires
+# (#954), and the reason outlived it: the scan after the loop below requires
 # `SEAT_AUTHOR_TOKEN` in NO workflow file (#1086 removed its one use), so an
 # edit to any of these three must select this script. So none is inert any more; each is read by this script and
 # classified the way `governance.yml` and `release.yml` are below.
@@ -24682,6 +25013,28 @@ for _wf in _NON_GATE_WORKFLOWS:
         "select this script, and it sets no gate variable and runs no gate "
         "script, so it must not force FULL",
     )
+
+
+def _seat_token_files(texts):
+    """The workflow names whose text names the seat author's token."""
+    return sorted(n for n, t in texts.items() if "SEAT_AUTHOR_TOKEN" in t)
+
+
+_seat_token_texts = {p.name: p.read_text()
+                     for p in Path(".github/workflows").glob("*.y*ml")}
+R.check(
+    "no workflow file names SEAT_AUTHOR_TOKEN",
+    "tests.yml" in _seat_token_texts
+    and _seat_token_files(_seat_token_texts) == [],
+    f"{_seat_token_files(_seat_token_texts)}",
+)
+R.check(
+    "null control: a workflow naming the token is the one the scan returns",
+    _seat_token_files({"clean.yml": "secrets.OTHER",
+                       "planted.yml": "${{ secrets.SEAT_AUTHOR_TOKEN }}"})
+    == ["planted.yml"],
+    "the scan must name the planted file and not the clean one",
+)
 
 # The third classification, and the one that has to be checked rather than
 # asserted: read by the gate, so not INERT; not the gate, so not a gate file.
@@ -25550,12 +25903,17 @@ R.check(
     and "tests/entities.py" in _HF_PLAN["run"],
     f"{_HF_CASE}; select mode={_HF_PLAN['mode']} run={_HF_PLAN['run']}",
 )
+# The universe is the directory, so a workflow GATE_FILES newly accepts is seen.
+_GATE_WORKFLOWS = {"ci.yml", "gate-sweep.yml", "nightly.yml", "tests.yml"}
+_WF_ALL = {p.name: f".github/workflows/{p.name}"
+           for p in (_closure.ROOT / ".github" / "workflows").glob("*.yml")}
+_WF_GATE = {n for n, _wf in _WF_ALL.items() if _closure.is_gate_file(_wf)}
+_WF_FULL = sorted(n for n, _wf in _WF_ALL.items()
+                  if n not in _GATE_WORKFLOWS and _closure.affected([_wf])["case"] == "full")
 R.check(
-    "and no non-gate workflow forces the FULL suite, whatever else it does",
-    all(_closure.affected([_wf])["case"] != "full"
-        for _wf in [*_NON_GATE_WORKFLOWS, _GOV_WF, _REL_WF]),
-    str({_wf: _closure.affected([_wf])["case"]
-         for _wf in [*_NON_GATE_WORKFLOWS, _GOV_WF, _REL_WF]}),
+    "and the gate workflows are exactly these, and no other workflow forces the FULL suite",
+    _WF_GATE == _GATE_WORKFLOWS and not _WF_FULL,
+    f"gate={sorted(_WF_GATE)} full={_WF_FULL}",
 )
 
 # --- the Marketplace validators on a clock (#2965 C5) -----------------------
@@ -31741,18 +32099,41 @@ R.check(
 )
 
 # HEAT_PUMP_ACTION_STATES is the one option list with no production constant
-# behind it -- the four producers write their mode as a string literal -- so
+# behind it -- its producers write their mode as a string literal -- so
 # comparing _attr_options to it would be a check supplying the value it then
 # asserts. Derive the set from the producing SOURCE instead. Rule: inside the
-# four named producers, every ``mode = "<literal>"`` assignment and every
-# ``"mode": "<literal>"`` dict entry. A fifth producer, or a new branch in
-# these four, lands here as an option the list does not cover.
+# named producers, every ``mode = "<literal>"`` assignment, every
+# ``"mode": "<literal>"`` dict entry and every ``_mode_writes`` literal. A new
+# branch there lands here; the census below refuses a producer not named here.
 _ACTION_PRODUCERS = {
     "optimizer.py": {"get_current_action", "_idle_action"},
-    "coordinator.py": {"_fixed_mode_action", "_run_system_identification"},
+    "coordinator.py": {"_fixed_mode_action"},
     # The experiment's command over the plan (R10-DRAW-MAP-EVIDENCE part B).
     "sysid.py": {"override_action"},
+    # The boost and block overlay on the action copy.
+    "boost.py": {"overlay", "_zero_blocked"},
+    # A comfort or boost row under the manual pins.
+    "manual_plan.py": {"apply_fixed_pin"},
 }
+
+
+def _mode_writes(node):
+    """The values ``node`` writes to a mode key: ``x["mode"] =``, ``x.update(mode=)``, ``dict(mode=)``."""
+    if isinstance(node, ast.Assign):
+        return [node.value for _t in node.targets
+                if isinstance(_t, ast.Subscript) and getattr(_t.slice, "value", None) == "mode"]
+    if isinstance(node, ast.Call) and getattr(node.func, "attr", getattr(node.func, "id", None)) in ("update", "dict"):
+        return [_k.value for _k in node.keywords if _k.arg == "mode"]
+    return []
+
+
+def _str_literals(value):
+    """A string literal, or the literal arms of a conditional expression."""
+    if isinstance(value, ast.IfExp):
+        return _str_literals(value.body) | _str_literals(value.orelse)
+    return {value.value} if isinstance(value, ast.Constant) and isinstance(value.value, str) else set()
+
+
 _emitted_modes = set()
 for _fname, _names in _ACTION_PRODUCERS.items():
     _tree = ast.parse((ROOT / _fname).read_text())
@@ -31773,6 +32154,8 @@ for _fname, _names in _ACTION_PRODUCERS.items():
                 )
             ):
                 _emitted_modes.add(_node.value.value)
+            for _written in _mode_writes(_node):
+                _emitted_modes |= _str_literals(_written)
             if isinstance(_node, ast.Dict):
                 for _k, _v in zip(_node.keys, _node.values):
                     if (
@@ -31782,6 +32165,28 @@ for _fname, _names in _ACTION_PRODUCERS.items():
                         and isinstance(_v.value, str)
                     ):
                         _emitted_modes.add(_v.value)
+# A pump action is a dict holding both "mode" and "heat_pump_on", or a write of its mode.
+_ACTION_SHAPED = {
+    (_p.name, _fn.name)
+    for _p in ROOT.rglob("*.py")
+    for _fn in ast.walk(ast.parse(_p.read_text()))
+    if isinstance(_fn, (ast.FunctionDef, ast.AsyncFunctionDef))
+    for _d in ast.walk(_fn)
+    if _mode_writes(_d) or isinstance(_d, ast.Dict)
+    and {"mode", "heat_pump_on"} <= {getattr(_k, "value", None) for _k in _d.keys}
+}
+#: Matches the shape without producing an action.
+_ACTION_NOT_PRODUCERS = {
+    ("debugger.py", "cycle_row"): "a recorder row copying the live action for the debug export",
+}
+_action_named = {(_f, _n) for _f, _names in _ACTION_PRODUCERS.items() for _n in _names}
+R.check(
+    "every function building a pump action is a named producer",
+    not (_ACTION_SHAPED - _action_named - set(_ACTION_NOT_PRODUCERS))
+    and set(_ACTION_NOT_PRODUCERS) <= _ACTION_SHAPED,
+    f"unnamed={sorted(_ACTION_SHAPED - _action_named - set(_ACTION_NOT_PRODUCERS))} "
+    f"stale={sorted(set(_ACTION_NOT_PRODUCERS) - _ACTION_SHAPED)}",
+)
 R.check(
     "the action options cover every mode its producers actually write",
     _emitted_modes and _emitted_modes <= set(const.HEAT_PUMP_ACTION_STATES),
@@ -37111,18 +37516,55 @@ for _wf in sorted(Path(".github/workflows").glob("*.y*ml")):
 _GOV_FILES = [_GOV_WF, ".github/workflows/pr-contract.yml",
               ".github/workflows/budget-raise-gate.yml",
               ".github/workflows/gate-sweep.yml"]
-_GOV_FILE_JOBS: "set[str]" = set()
+# ci.yml's own jobs, each sorted by hand (#4517): its governance ones, which seed
+# the pin below, and every other. ci.yml stays out of _GOV_FILES, whose readers
+# (here and agreement_py.py governance_jobs) take every job of a file. The second
+# list holds the callers `pr-contract` and `budget-raise-gate`, whose own files'
+# jobs are in GOV, so sharing a name with GOV is no error there.
+_GOV_CI_JOBS = ["sweep-self"]
+_NOT_GOV_CI = ["prelude", "cancel-superseded", "tests", "codeql", "governance",
+               "hassfest", "validate", "kernel-points", "arch-score",
+               "budget-raise-gate", "pr-contract", "gate"]
+
+
+_CI_SORTED = _GOV_CI_JOBS + _NOT_GOV_CI
+
+
+def _ci_jobs_unsorted(defined: "set[str]", listed: "list[str]" = _CI_SORTED) -> "list[str]":
+    """The names not listed exactly once, or listed and not defined."""
+    return sorted(j for j in defined | set(listed)
+                  if listed.count(j) != 1 or j not in defined)
+
+
+_CI_JOB_IDS = _workflow_job_ids(Path(".github/workflows/ci.yml").read_text())
+R.check(
+    "every job of ci.yml is sorted once, governance or not, and every sorted "
+    "name is a job (#4517)",
+    _CI_JOB_IDS and not _ci_jobs_unsorted(_CI_JOB_IDS),
+    f"in neither _GOV_CI_JOBS nor _NOT_GOV_CI, in both, or no job of ci.yml: "
+    f"{_ci_jobs_unsorted(_CI_JOB_IDS)} -- an unsorted job is counted as gate "
+    "seconds by governance_cost.py and nothing says so, as `sweep-self` was",
+)
+R.check(
+    "and the sort names an added job, a dropped one and one listed twice",
+    _ci_jobs_unsorted(set(_CI_SORTED) | {"planted"}) == ["planted"]
+    and _ci_jobs_unsorted(set(_CI_SORTED) - {"gate"}) == ["gate"]
+    and _ci_jobs_unsorted(set(_CI_SORTED), _CI_SORTED + ["gate"]) == ["gate"],
+    "each is a set of names the check above must refuse",
+)
+_GOV_FILE_JOBS: "set[str]" = set(_GOV_CI_JOBS)
 for _f in _GOV_FILES:
     _GOV_FILE_JOBS |= _workflow_job_ids(Path(_f).read_text())
 R.check(
     "the governance-cost GOV set names only jobs the workflow files define, "
-    "and every job of every governance workflow file",
+    "and every job of every governance workflow file and of _GOV_CI_JOBS",
     _ALL_JOB_IDS
     and _GOV_FILE_JOBS
     and _GOV_MOD.GOV <= _ALL_JOB_IDS
     and _GOV_FILE_JOBS <= _GOV_MOD.GOV,
     f"GOV={sorted(_GOV_MOD.GOV)}; defined jobs={sorted(_ALL_JOB_IDS)}; "
-    f"governance workflow jobs={sorted(_GOV_FILE_JOBS)} (from {_GOV_FILES}) -- "
+    f"governance workflow jobs={sorted(_GOV_FILE_JOBS)} (from {_GOV_FILES} "
+    f"and _GOV_CI_JOBS) -- "
     "a GOV member with no job measures nothing (the renamed `record-status`), "
     "and a job of one of these files outside GOV is counted as gate seconds "
     "(#1241; D11-s1-72 widened this from governance.yml alone to every "
@@ -39342,6 +39784,152 @@ R.check(
     f"moved={(_STATS_CLASS.get('moved') or '')[:300]!r}; "
     f"full={(_STATS_CLASS.get('full') or '')[:300]!r}",
 )
+# FAILED ENUMERATION, PER MODE (#4507). A window whose commits exist and whose
+# commit-to-PR map died is a count, never a population. Each mode is driven as a
+# process over a stub `curl`, in a clone holding three merges, the last of the
+# record class. The map is dead once, and works once as the null control. The dead
+# arm reads no pull request, judges no disposition and stores nothing, neither in
+# the known-bad file nor in the window cache; the tree checks still set `--record`'s
+# exit. The reseed that can read its window stores the merges it judged, and one
+# given no window reads none.
+def _enum_modes():
+    from concurrent.futures import ThreadPoolExecutor
+    with tempfile.TemporaryDirectory() as tmp:
+        repo, bin_ = Path(tmp) / "r", Path(tmp) / "bin"
+        root = Path(__file__).resolve().parents[1]
+        genv = throwaway_git_clone(root, repo, "-q", "--shared")
+        git = lambda *a, cwd=repo: subprocess.run(
+            ["git", *a], cwd=cwd, env=genv, capture_output=True, text=True,
+            check=True).stdout
+        for rel in git("ls-files", "-m", "tools/policy", ".claude/workflows",
+                       cwd=root).split():
+            (repo / rel).write_bytes((root / rel).read_bytes())
+        since = git("rev-parse", "HEAD").strip()
+        for n in (900001, 900002):
+            git("commit", "-q", "--allow-empty", "-m",
+                f"Merge pull request #{n} from o/b{n}")
+        row = repo / "dev/programme/delivery/900003.md"
+        row.parent.mkdir(parents=True, exist_ok=True)
+        row.write_text("x\n")
+        git("add", "-f", str(row))
+        git("commit", "-q", "-m", "Merge pull request #900003 from o/b900003")
+        (Path(tmp) / "map").write_text("".join(
+            f"{sha} {n}\n" for sha, n in zip(
+                git("rev-list", "--reverse", f"{since}..HEAD").split(),
+                (900001, 900002, 900003))))
+        git("remote", "set-url", "origin", "https://github.com/o/r.git")
+        git("update-ref", "refs/remotes/origin/main", "HEAD")
+        bin_.mkdir()
+        (bin_ / "curl").write_text(
+            "#!/bin/sh\nfor u; do :; done\ncat > /dev/null\n"
+            'echo "$u" >> "$ASKED"\ncase "$u" in\n'
+            "  */commits/*/pulls) [ \"$MAP\" = ok ] || { printf '\\n502'; exit 0; }\n"
+            "    s=${u%/pulls}; s=${s##*/}; n=$(sed -n \"s/^$s //p\" \"$NUMBERS\")\n"
+            "    printf '[{\"number\":%s}]\\n200' $n ;;\n"
+            "  */comments*|*/reviews*) printf '[]\\n200' ;;\n"
+            "  *) printf '{\"title\":\"fix: x\",\"body\":\"\"}\\n200' ;;\nesac\n")
+        (bin_ / "curl").chmod(0o755)
+        env = {**os.environ, "PATH": f"{bin_}:{os.environ['PATH']}",
+               "GITHUB_TOKEN": "stub",
+               "NUMBERS": str(Path(tmp) / "map")}
+        lint = "tools/policy/policy_lint.mjs"
+
+        cache = lambda mode, state: Path(tmp) / f"cache{mode}-{state}"
+
+        def run(mode, state, window=("--since", since)):
+            log = Path(tmp) / f"asked{mode}-{state}"
+            log.write_text("")
+            out = subprocess.run(["node", lint, mode, *window, "--window-cache",
+                                  str(cache(mode, state))], cwd=repo,
+                                 capture_output=True, text=True,
+                                 env={**env, "MAP": state, "ASKED": str(log)})
+            per_pr = [u for u in log.read_text().split() if "/commits/" not in u]
+            return out.returncode, out.stdout, len(per_pr)
+
+        todo = [(m, s) for m in ("record", "stats", "sunset") for s in ("dead", "ok")]
+        todo.append(("record-known-bad", "dead"))
+        with ThreadPoolExecutor(4) as pool:
+            got = dict(zip(todo, pool.map(lambda k: run(f"--{k[0]}", k[1]), todo)))
+        known = "dev/governance/config/policy_known_bad.json"
+        unwritten = bool(git("ls-files", known)) and not git("diff", "--stat", "--", known)
+        uncached = not any(cache(f"--{m}", s).exists() for m, s in todo if s == "dead")
+        stored = lambda: [e["count"] for e in json.loads((repo / known).read_text())["entries"]
+                          if e["key"].startswith("record|")]
+        # One file named: the reseed reads the window and lints that file alone.
+        got["record-known-bad", "ok"] = run("--record-known-bad", "ok", ("--since", since, "CLAUDE.md"))
+        reseeded = stored()
+        git("checkout", "-q", "--", known)
+        got["record-known-bad", "windowless"] = run("--record-known-bad", "windowless", ("CLAUDE.md",))
+        reseeds = reseeded, stored()
+        plan = repo / _layout_locate("dev/programme/plan-2026-09-open-issues.md")
+        plan.write_text(plan.read_text() + "\n| a | b |\n|---|---|\n| 1 | 2 |\n\n| 3 | 4 |\n")
+        got["split", "dead"] = run("--record", "dead")
+        wave = repo / _layout_locate(".claude/workflows/web-fix-wave.js")
+        text = wave.read_text()
+        grammar = []
+        for name in ("VERDICT_CLASSES", "VERDICT_ALIASES"):
+            wave.write_text(text.replace(name, name + "_GONE"))
+            grammar.append(subprocess.run(
+                ["node", lint, "--verdict-class", "zz-word"], cwd=repo,
+                capture_output=True, text=True).returncode)
+        wave.write_text(text)
+        return got, unwritten, uncached, reseeds, grammar
+
+
+_ENUM, _ENUM_UNWRITTEN, _ENUM_UNCACHED, _ENUM_RESEEDS, _ENUM_GRAMMAR = _enum_modes()
+R.check(
+    "a window whose commit-to-PR map died is counted and never judged: no mode "
+    "reads a pull request over it, --record says n/a, the reseed stores nothing",
+    all("UNCHECKED this run" in _ENUM[k][1] and _ENUM[k][2] == 0
+        for k in _ENUM if k[1] == "dead")
+    and _ENUM["record", "dead"][0] == 0
+    and "RECORD: n/a (HTTP 502" in _ENUM["record", "dead"][1]
+    and "RECORD_ENUM: subject (HTTP 502" in _ENUM["record", "dead"][1]
+    and "3 merge(s) read from subjects, not judged" in _ENUM["record", "dead"][1]
+    and "the tree alone; no merge was judged" in _ENUM["record", "dead"][1]
+    and "RECORD_CLASS:" not in _ENUM["record", "dead"][1]
+    and "KNOWN-BAD:" not in _ENUM["record", "dead"][1]
+    and all("served by" not in _ENUM[m, "dead"][1].replace("not served by", "")
+            and "not served by" in _ENUM[m, "dead"][1]
+            for m in ("record", "stats", "sunset"))
+    and _ENUM_UNCACHED
+    and "no friction data (HTTP 502" in _ENUM["sunset", "dead"][1]
+    and _ENUM["record-known-bad", "dead"][0] == 2 and _ENUM_UNWRITTEN,
+    f"{ {k: (v[0], v[2], v[1][-300:]) for k, v in _ENUM.items() if k[1] == 'dead'} }",
+)
+R.check(
+    "null control: the same window with the map working is judged and read, and a "
+    "split table reddens --record even when no merge could be judged",
+    _ENUM["record", "ok"][0] == 1
+    and re.search(r"^RECORD_ENUM: api$", _ENUM["record", "ok"][1], re.M)
+    and "RECORD: 3 merged pull request(s)" in _ENUM["record", "ok"][1]
+    and "RECORD_CLASS: 1 record-class merge(s)" in _ENUM["record", "ok"][1]
+    and "KNOWN-BAD: " in _ENUM["record", "ok"][1]
+    and "over 3 merged pull request(s)" in _ENUM["record", "ok"][1]
+    and " over block classes [" in _ENUM["stats", "ok"][1]
+    and "; 2 without a disposition" in _ENUM["record", "ok"][1]
+    and _ENUM["stats", "ok"][2] > 0 and "retries=0" in _ENUM["stats", "ok"][1]
+    and "retries=1" in _ENUM["stats", "dead"][1]
+    and _ENUM["sunset", "ok"][2] > 0
+    and "no friction data" not in _ENUM["sunset", "ok"][1]
+    and _ENUM["split", "dead"][0] == 1,
+    f"{ {k: (v[0], v[2], v[1][-300:]) for k, v in _ENUM.items()} }",
+)
+R.check(
+    "a reseed over a window it can read stores the merges it judged, and one "
+    "given no window asks for none and stores none",
+    _ENUM["record-known-bad", "ok"][0] == 0
+    and _ENUM["record-known-bad", "windowless"][0] == 0
+    and _ENUM_RESEEDS == ([3], []),
+    f"merges stored with a window, then without: {_ENUM_RESEEDS}; "
+    f"{ {k: (v[0], v[1][-300:]) for k, v in _ENUM.items() if k[0] == 'record-known-bad'} }",
+)
+R.check(
+    "a class word asked of a wave script whose word list or alias map cannot be "
+    "read is a failed call (rc 2), never a refused word",
+    _ENUM_GRAMMAR == [2, 2],
+    f"rc without VERDICT_CLASSES, then without VERDICT_ALIASES: {_ENUM_GRAMMAR}",
+)
 # ONE CONTRACT, ONE FRICTION KEY, WHICHEVER PATH NAMES IT (#2221, D13-s2-51).
 # `frictionKey` looked its id up in an index built from the corpus's canonical
 # spellings without canonicalising the id, so a seat naming a moved policy file
@@ -39351,7 +39939,7 @@ R.check(
 # `--corpus-filter` and `--normalize-friction-keys` modes, with
 # tests/layout.py's `canon` (the twin `counts.mjs:canon` agrees with): each
 # moved file and its canonical spelling must reach one key, and that key is
-# the canonical path. The corpus must hold a moved file, or the check is empty.
+# the live path a disposer opens (#4512). The corpus must hold a moved file, or the check is empty.
 _FK_PL = "tools/policy/policy_lint.mjs"
 _FK_CORPUS = subprocess.run(
     ["node", _FK_PL, "--corpus-filter"], input="\n".join(_TWP_TRACKED) + "\n",
@@ -39361,10 +39949,10 @@ _FK_IDS = sorted({x for pair in _FK_MOVED for x in pair} | {"not-a-policy-file.m
 _FK_KEY = dict(line.split("\t", 1) for line in subprocess.run(
     ["node", _FK_PL, "--normalize-friction-keys"], input="\n".join(_FK_IDS) + "\n",
     capture_output=True, text=True).stdout.splitlines() if "\t" in line)
-_FK_SPLIT = [f for f, c in _FK_MOVED if _FK_KEY.get(f) != _FK_KEY.get(c) or _FK_KEY.get(c) != c]
+_FK_SPLIT = [f for f, c in _FK_MOVED if _FK_KEY.get(f) != _FK_KEY.get(c) or _FK_KEY.get(c) != f]
 R.check(
     "a moved policy file named at its live path and at its canonical spelling "
-    "reaches one friction key, the canonical path (#2221)",
+    "reaches one friction key, the live path (#2221, #4512)",
     len(_FK_MOVED) > 0 and _FK_SPLIT == [],
     f"moved corpus files={len(_FK_MOVED)}; split={_FK_SPLIT[:5]} "
     f"({len(_FK_SPLIT)}) -- e.g. "
@@ -40106,6 +40694,50 @@ def _sp_literals(src, opened=True):
     return out
 
 
+_SP_CHECK_IMPORTS = (
+    "import contextlib, importlib.util as u, io, json, os, sys\n"
+    "f = sys.argv[1]; sys.path.insert(0, os.path.dirname(os.path.abspath(f)))\n"
+    "with contextlib.redirect_stdout(io.StringIO()):\n"
+    "    try:\n"
+    "        s = u.spec_from_file_location('hpo_cited_instrument', f)\n"
+    "        s.loader.exec_module(u.module_from_spec(s))\n"
+    "    except Exception:\n"
+    "        pass\n"
+    "missing = []\n"
+    "for m in sys.argv[2:]:\n"
+    "    try:\n"
+    "        ok = u.find_spec(m) is not None\n"
+    "    except Exception:\n"
+    "        ok = False\n"
+    "    if not ok:\n"
+    "        missing.append(m)\n"
+    "print('HPO_MISSING_IMPORTS:' + json.dumps(missing))\n"
+)
+
+
+def _sp_deferred_imports(src):
+    """(line, top_module) per function-scope absolute Import/ImportFrom."""
+    tree = ast.parse(src)
+    seen = set()
+    first_line = {}
+    for fn in ast.walk(tree):
+        if not isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            continue
+        for node in ast.walk(fn):
+            if id(node) in seen:
+                continue
+            seen.add(id(node))
+            if isinstance(node, ast.Import):
+                mods = [a.name.split(".")[0] for a in node.names]
+            elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+                mods = [node.module.split(".")[0]]
+            else:
+                continue
+            for m in mods:
+                first_line.setdefault(m, node.lineno)
+    return first_line
+
+
 def _sp_faults(path, src=None):
     """Why the cited program `path` does not run here; [] when it does."""
     if not Path(path).is_file():
@@ -40117,7 +40749,20 @@ def _sp_faults(path, src=None):
                           env={**os.environ, "PYTHONPATH": "tests/hastub"})
     if proc.returncode:
         faults.append(f"{path}: does not load -- {(proc.stderr.strip().splitlines() or ['?'])[-1]}")
-    for line, lit, got in _sp_literals(Path(path).read_text() if src is None else src):
+    text = Path(path).read_text() if src is None else src
+    deferred = _sp_deferred_imports(text)
+    if deferred:
+        chk = subprocess.run(
+            [sys.executable, "-c", _SP_CHECK_IMPORTS, path, *sorted(deferred)],
+            capture_output=True, text=True,
+            env={**os.environ, "PYTHONPATH": "tests/hastub"},
+        )
+        tag = next((ln for ln in reversed(chk.stdout.splitlines())
+                    if ln.startswith("HPO_MISSING_IMPORTS:")), None)
+        missing = json.loads(tag.split(":", 1)[1]) if chk.returncode == 0 and tag else sorted(deferred)
+        for mod in missing:
+            faults.append(f"{path}:{deferred[mod]} deferred import {mod!r} does not resolve")
+    for line, lit, got in _sp_literals(text):
         if not Path(got.rstrip("/")).exists():
             faults.append(f"{path}:{line} opens {lit!r}, which resolves to nothing")
     return faults
@@ -40188,6 +40833,9 @@ R.check(
     _sp_unit in _SP_CITED and not _sp_faults(_sp_unit)
     and _sp_faults(_sp_unit, _sp_unit_src + f"\n_X = open({_sp_old!r})\n")
     and _sp_faults(_sp_unit, _sp_unit_src + f"\n_P = {_sp_old!r}\n_X = os.path.join('.', _P)\n")
+    and _sp_faults(_sp_unit, _sp_unit_src + "\n\ndef _planted_main():\n    import _hpo_moved_module\n")
+    and _sp_faults(_sp_unit, _sp_unit_src + "\n\nasync def _planted_async():\n    from _hpo_moved_module.sub import x\n")
+    and not _sp_faults(_sp_unit, _sp_unit_src + "\n\ndef _planted_ok():\n    import json\n")
     and not _sp_faults(_sp_unit, _sp_unit_src + f"\n_X = open(locate({_sp_old!r}))\n")
     and not _sp_faults(_sp_unit, _sp_unit_src + f"\n_X = ({_sp_old!r},)\n")
     # codeowners_gap's leg: no live carry or policy file cites it any more, so its
@@ -40495,7 +41143,8 @@ R.check(
 # WHAT IT READS: the ref the restore comes from and the pathspec that names the
 # graders, so a step that dropped either token fails here -- a `git checkout`
 # with no ref restores the pull request's own copy and reads exactly like the
-# fix. WHAT IT CANNOT SEE, stated so nobody reads more into it: a grader added
+# fix -- and every tracked program a later step runs must match a quoted
+# pathspec. WHAT IT CANNOT SEE, stated so nobody reads more into it: a grader added
 # as a MODULE beside `policy_lint.mjs` is a file the base does not have, so no
 # pathspec can restore it and this check passes while the corpus is graded by
 # the pull request's copy again. That residual, and the criteria files the pin
@@ -40515,6 +41164,28 @@ R.check(
     "Deleting the step reddens this check; without it the corpus, the Cursor "
     "rules and the fragment copies are all graded by the copy the pull request "
     "carries, which is #1403 (D11-02)",
+)
+
+_GOV_PD_STEPS = ["\n".join(_l for _l in _s.splitlines() if not _l.lstrip().startswith("#"))
+                 for _s in _GOV_PD.split("\n      - ")]
+_PD_AT = next((_i for _i, _s in enumerate(_GOV_PD_STEPS)
+               if "Restore the check source from the base commit" in _s), len(_GOV_PD_STEPS))
+_PD_SPECS = re.findall(r"'([^'\n]+)'", "".join(_GOV_PD_STEPS[_PD_AT:_PD_AT + 1]))
+_PD_RUN = re.findall(r"\b(?:node|bash|python3)\s+(?:-I\s+)?([\w./-]+\.(?:mjs|js|py|sh))",
+                     "\n".join(_GOV_PD_STEPS[_PD_AT + 1:]))
+
+
+def _pd_tracked(*specs):
+    return set(subprocess.run(["git", "ls-files", "-z", "--", *specs],
+                              cwd=_closure.ROOT, capture_output=True, text=True, check=True).stdout.split("\0")) - {""}
+
+
+_PD_PROGRAMS = _pd_tracked(*_PD_RUN) if _PD_RUN else set()
+_PD_UNPINNED = sorted(_PD_PROGRAMS - (_pd_tracked(*_PD_SPECS) if _PD_SPECS else set()))
+R.check(
+    "and every tracked program `policy-docs` runs after the restore is one the restore covers",
+    _PD_PROGRAMS and not _PD_UNPINNED,
+    f"programs={len(_PD_PROGRAMS)} unmatched={_PD_UNPINNED}",
 )
 
 # --- the release lane's attestation grant and subject (#960, D11-07) ---------
@@ -41117,7 +41788,8 @@ try:
         _ng_runs(_NG_REC, changed=["tests/replay/new_case.json"]) == (["slow"], False),
         _ng_runs(_NG_REC, changed=[".github/actions/nightly-ha/new.sh"])
         == (["nightly-ha (floor)", "nightly-ha (stable)"], False),
-        _ng_runs(_NG_REC, changed=["tests/mutation_table.py"]) == (["mutation-ledger", "mutation-nightly"], False),
+        # slow too: its class-ratchet controls read the scripts under tests/.
+        _ng_runs(_NG_REC, changed=["tests/mutation_table.py"]) == (["mutation-ledger", "mutation-nightly", "slow"], False),
         _ng_runs(_NG_REC, changed=[".github/workflows/nightly.yml"]) == (_NG_ALL, False),
         _ng_runs(None) == (_NG_ALL, False) and _ng_runs({"bad": 1}) == (_NG_ALL, False),
         _ng_runs(_NG_REC, changed=None) == (_NG_ALL, False),
@@ -41145,7 +41817,7 @@ R.check(
     "the nightly gate runs a lane only when its inputs moved, and fails open to running",
     _NG_GOT == [True] * 11,
     "(unchanged, HA-only, docs-only, a replay case -> slow, the action -> HA arms, mutation_table -> "
-    "mutation lanes, workflow -> all, no record, off ancestry, forced, record carries "
+    "mutation lanes and slow, workflow -> all, no record, off ancestry, forced, record carries "
     f"skipped lanes) -> {_NG_GOT}",
 )
 # The gate's own inputs and outputs. The first is a lane's measured closure (a
@@ -42405,6 +43077,72 @@ R.check(
         (10, "GUARD_OFF", "if False:"), (14, "CLAMP_DROP", "z = (x)"),
         (15, "CLAMP_DROP", "w = (x)")],
     f"(line, kind, mutant) -> {_WI_GOT}; every mutant parses: {_WI_PARSE}",
+)
+
+# D3-s3-01: AST column offsets count UTF-8 bytes, so every operator that cuts
+# a line by one must, or a non-ASCII character before the cut shifts it.
+_U8_SRC = (
+    "def f(x, y):\n"
+    "    if x == '°C':  # why\n        return 1\n"
+    "    while x != 'é':\n        x = max('°', y) if x > 'å' else y\n"
+    "    try:\n        y = 1\n"
+    "    except Ärr as err:\n        y = 2\n"
+    "    return y\n\n\n"
+    "Ö_HEX = 0x10\n_EXP = 2e-5  # ö\n")
+_U8_DIR = Path(_tempfile.mkdtemp(prefix="mutation-utf8-"))
+_U8_GOT = sorted(
+    (m["line"], m["kind"], m["new"].strip()) for m in _mut.candidates(
+        _mut_write(_U8_DIR / "u.py", _U8_SRC), kinds=_mut.LISTED)
+    if m["kind"] not in ("RAISE_DEL", "RETURN_DEL"))
+_mut_shutil.rmtree(_U8_DIR, ignore_errors=True)
+R.check(
+    "every operator cuts a non-ASCII line at the AST's byte offsets, and CONST "
+    "doubles a hex or exponent literal whole (D3-s3-01)",
+    _U8_GOT == [
+        (2, "GUARD_OFF", "if False:  # why"), (4, "WHILE_OFF", "while False:"),
+        (5, "CLAMP_DROP", "x = ('°') if x > 'å' else y"),
+        (5, "CMP_BOUND", "x = max('°', y) if x >= 'å' else y"),
+        (8, "EXCEPT_OFF", "except () as err:"), (13, "CONST", "Ö_HEX = 32"),
+        (14, "CONST", "_EXP = 4e-05  # ö")],
+    f"(line, kind, mutant) -> {_U8_GOT}",
+)
+
+
+def _u8_unparsed(sites: list[dict]) -> list[str]:
+    """The mutants that do not parse, each read inside its own def or
+    top-level statement: a whole-file parse per mutant takes minutes."""
+    files: dict[str, tuple] = {}
+    bad = []
+    for m in sites:
+        if m["file"] not in files:
+            src = (_mut.ROOT / m["file"]).read_text()
+            tree = ast.parse(src)
+            spans = [(min(x.lineno for x in (n, *getattr(n, "decorator_list", ()))),
+                      n.end_lineno)
+                     for n in (*tree.body, *(n for n in ast.walk(tree) if isinstance(
+                         n, (ast.FunctionDef, ast.AsyncFunctionDef))))]
+            files[m["file"]] = (src.splitlines(), spans)
+        lines, spans = files[m["file"]]
+        a, b = min((s for s in spans if s[0] <= m["line"] <= s[1]),
+                   key=lambda s: s[1] - s[0])
+        chunk = lines[a - 1:b]
+        chunk[m["line"] - a] = m["new"]
+        wrap = ["if 1:"] if chunk[0][:1].isspace() else []
+        try:
+            ast.parse("\n".join(wrap + chunk))
+        except SyntaxError:
+            bad.append(f"{m['file']}:{m['line']} {m['kind']}: {m['new'].strip()}")
+    return bad
+
+
+_U8_SITES = _mut.inventory(kinds=_mut.LISTED)
+_U8_BAD = _u8_unparsed(_U8_SITES)
+_U8_PLANT = _u8_unparsed([dict(_U8_SITES[0], new=_U8_SITES[0]["old"] + " (")])
+R.check(
+    "no mutant the operators generate over the package fails to parse (D3-s3-01)",
+    len(_U8_SITES) > 1000 and not _U8_BAD and len(_U8_PLANT) == 1,
+    f"{len(_U8_BAD)} of {len(_U8_SITES)} unparseable: {_U8_BAD[:5]}; a planted "
+    f"one is seen: {len(_U8_PLANT)}",
 )
 
 # The completeness check, both directions, plus the empty-inventory null
@@ -44159,6 +44897,19 @@ R.check(
     f"HEAD -> {_MUT_SKIP('HEAD', _mut.ROOT)!r} -- env_drift refuses a ref that "
     "resolves to HEAD (a gate that cannot fail), so tests/run.sh skips it out "
     "loud; a driver dropped here is the same decision, not a silent pass",
+)
+_MUT_TYPING = "tests/typing_ruler.py"
+_MUT_TY_NET = ["tests/entities.py", _MUT_TYPING]
+_MUT_TY_DRIVE = getattr(_mut, "drivable", lambda a, _r, _e: a)
+_MUT_TY_GOT = [_MUT_TY_DRIVE(list(_MUT_TY_NET), None, env) for env in (
+    {}, {"HPO_TYPING_PYTHON": ""}, {"HPO_TYPING_PYTHON": "python"})]
+R.check(
+    "the typing ruler drives no mutant without the interpreter its census "
+    "needs, and drives them with it (D3-s2-01)",
+    _MUT_TY_GOT == [["tests/entities.py"], ["tests/entities.py"], _MUT_TY_NET]
+    and _typing_ruler_mod.PINNED_ENV == _mut.ENV_DRIVEN.get(_MUT_TYPING)
+    and "allow = drivable(allow, ref, os.environ)" in _inspect.getsource(_mut.main),
+    f"(unset, empty, set) -> {_MUT_TY_GOT}",
 )
 # The ref the drivers are handed is resolved exactly as run.sh reads it:
 # GOLDEN_REF when the environment sets it, HEAD^1 for the nightly otherwise.
@@ -46274,12 +47025,9 @@ R.check(
     and "no mutant was measured to a verdict" in _MUT_BRT_OUT[1][1],
     f"out={[(rc, txt.strip().splitlines()[-3:]) for rc, txt in _MUT_BRT_OUT]!r}",
 )
-# Wired, against the YAML: each caller passes a budget under its timeout, the
-# pull request's pin step only to a base program that has the flag.
+# Wired, against the YAML: each budget is under its job timeout, the pin step's
+# goes only to a base with the flag. The plan's is the shards', not its own.
 _MUT_BW_MISSING = [(j, w) for j, w in (
-    ("mutation-nightly", "--budget-minutes 270"),
-    ("mutation-ledger", "--budget-minutes 200"),
-    ("mutation-ledger-plan", "--budget-minutes 200"),
     ("mutation-pins", "&& budget=(--budget-minutes 260)"),
     ("mutation-pins", '"${budget[@]}" "${shard[@]}" 2>&1 | tee "$RUNNER_TEMP/pin-run.txt"'),
     # The budget's ceilings, derived 2026-10-09 from the draw_range-class
@@ -46292,12 +47040,23 @@ _MUT_BW_MISSING = [(j, w) for j, w in (
     # checkout, pip install and upload.
     ("mutation-pins", "timeout-minutes: 340"),
     ("mutation-pins", "timeout-minutes: 350"),
-) if w not in _workflow_job(_NIGHTLY_YML if j.startswith(("mutation-nightly", "mutation-ledger"))
-                               else _TESTS_YML, j)]
+) if w not in _workflow_job(_TESTS_YML, j)]
+_MUT_BW_NUMS = {}
+for _j in ("mutation-nightly", "mutation-ledger", "mutation-ledger-plan", "mutation-pins"):
+    _job = "\n".join(_l for _l in _workflow_job(
+        _TESTS_YML if _j == "mutation-pins" else _NIGHTLY_YML, _j).splitlines()
+        if not _l.lstrip().startswith("#"))
+    _MUT_BW_NUMS[_j] = tuple(
+        int(_m.group(1)) if (_m := re.search(_rx, _job, re.M)) else None
+        for _rx in (r"--budget-minutes (\d+)", r"^    timeout-minutes: (\d+)"))
 R.check(
-    "mutation-nightly, mutation-ledger and the pin step each pass a budget",
-    not _MUT_BW_MISSING,
-    f"missing={_MUT_BW_MISSING!r}",
+    "mutation-nightly, mutation-ledger and the pin step each pass a budget under their "
+    "timeout, and the plan deals the ledger's budget",
+    not _MUT_BW_MISSING
+    and all(b is not None and t is not None and b < t
+            for b, t in (v for j, v in _MUT_BW_NUMS.items() if j != "mutation-ledger-plan"))
+    and _MUT_BW_NUMS["mutation-ledger-plan"][0] == _MUT_BW_NUMS["mutation-ledger"][0],
+    f"missing={_MUT_BW_MISSING!r} budget,timeout={_MUT_BW_NUMS}",
 )
 # R9-F10.12 round 1 (the review's P1): a budget cut must fall on an anchor
 # boundary. A disposition covers every site under its anchor, so a cut between
@@ -46506,9 +47265,9 @@ R.check(
 
 # Pin equality, on a fixture shaped like the ledger's kills: four drivers,
 # tests/features.py the costliest and the likeliest killer, one mutant a
-# cheap driver kills at once, two survivors. Completion order under the
-# split is the inverse of driver order -- the cheap driver finishes first --
-# and the named killer must still be the serial sweep's first killer.
+# cheap driver kills at once, two survivors. Mutant 4 has two killers, and
+# under the split the later one in driver order, tests/b.py, finishes first:
+# the named killer must still be the serial sweep's first, features.py.
 _MUT_E_DRIVERS = ["tests/a.py", "tests/features.py", "tests/b.py",
                   "tests/env_drift.py"]
 _MUT_E_COST = {"tests/a.py": 10, "tests/features.py": 500, "tests/b.py": 40,
@@ -46518,7 +47277,7 @@ _MUT_E_POOL = [{"file": f"m{i}.py", "line": i, "kind": "CONST",
                 "drivers": list(_MUT_E_DRIVERS)}
                for i in range(6)]
 _MUT_E_KILLS = {(0, "tests/features.py"), (1, "tests/a.py"),
-                (3, "tests/b.py"), (4, "tests/features.py")}
+                (3, "tests/b.py"), (4, "tests/features.py"), (4, "tests/b.py")}
 
 
 def _mut_e_run(schedule, workers):
@@ -46546,8 +47305,9 @@ R.check(
     "schedule's, the named killer included",
     _MUT_E_OUT is not None
     and _MUT_E_OUT[0] == _MUT_E_OUT[1]
-    and sum(v.startswith("killed by") for v in _MUT_E_OUT[0][0]) == 4
-    and _MUT_E_OUT[0][0][1] == "killed by tests/a.py",
+    and _MUT_E_OUT[0][0] == [
+        "killed by tests/features.py", "killed by tests/a.py", "LIVES",
+        "killed by tests/b.py", "killed by tests/features.py", "LIVES"],
     f"serial={_MUT_E_OUT[0]!r} split={_MUT_E_OUT[1]!r}"
     if _MUT_E_OUT else f"drive_pin_pool="
                        f"{'absent' if _mut_pin is None else 'present'}",
@@ -47662,12 +48422,19 @@ R.check(
     and not re.search(r"[^A-Za-z_]MIN_POWER[^A-Za-z_]", _const_src),
     "a bare MIN_POWER in a comment names no real symbol",
 )
+# Read from the syntax tree, so a comment naming it cannot satisfy this.
+_min_power_reads = [
+    n for n in ast.walk(ast.parse(_optimizer_src))
+    if isinstance(n, ast.Attribute) and isinstance(n.ctx, ast.Load)
+    and n.attr == "min_electrical_power"
+    and ast.unparse(n.value).endswith(".params")
+]
 R.check(
-    "optimizer.py names the real min_electrical_power attribute at all "
-    "(the symbol the comment should point readers at)",
-    "min_electrical_power" in _optimizer_src
-    and hasattr(optimizer_mod, "HeatPumpOptimizer"),
-    "the real attribute the comment should name",
+    "optimizer.py reads min_electrical_power off the model's params, and "
+    "ThermalParameters has that field",
+    bool(_min_power_reads)
+    and "min_electrical_power" in optimizer_mod.ThermalParameters.__dataclass_fields__,
+    f"{len(_min_power_reads)} attribute read(s)",
 )
 R.check(
     "and optimizer.py's baseline comment itself uses the real name",
@@ -49260,16 +50027,95 @@ def _r10_functions(source):
 
 
 def _r10_covering_lookups(sources):
-    """N-no-expiry seams: each ``bisect_right(...) - 1`` -- "the entry covering
-    now" with no end of its own -- counted per (module, function)."""
+    """N-no-expiry seams: each unbounded "entry covering now" lookup
+    (``bisect_right``/``bisect`` minus 1 including aliases and ``__import__``,
+    ``max`` over a ``<=``/``>=`` generator/comp, ``sum(<cmp>) - 1``, or
+    ``next`` over ``reversed(...)``/``[::-1]`` with a single-sided bound)
+    counted per (module, function)."""
+    def _uses_index_iter(comp):
+        for gen in comp.generators:
+            it = gen.iter
+            if isinstance(it, ast.Call) and isinstance(it.func, ast.Name) and it.func.id in ("enumerate", "range"):
+                return True
+        return False
+
+    def _is_reversed_iter(it):
+        if isinstance(it, ast.Call) and isinstance(it.func, ast.Name) and it.func.id == "reversed":
+            return True
+        return (isinstance(it, ast.Subscript) and isinstance(it.slice, ast.Slice)
+                and it.slice.step is not None and ast.unparse(it.slice.step) == "-1")
+
+    def _is_bisect_call(call, bisect_mods, bisect_fns):
+        f = call.func
+        if isinstance(f, ast.Name):
+            return f.id in bisect_fns
+        if not isinstance(f, ast.Attribute):
+            return False
+        if f.attr == "bisect_right":
+            return True
+        return f.attr == "bisect" and (
+            isinstance(f.value, ast.Name) and f.value.id in bisect_mods
+            or ast.unparse(f.value) == "__import__('bisect')")
+
+    def _is_one_sided(conds, allow_strict):
+        """One order comparison in all the conditions and-ed here: a start and no end."""
+        ops = [op for cond in conds
+               for c in (cond.values if isinstance(cond, ast.BoolOp) and isinstance(cond.op, ast.And) else (cond,))
+               if isinstance(c, ast.Compare)
+               for op in c.ops if isinstance(op, (ast.LtE, ast.GtE, ast.Lt, ast.Gt))]
+        return len(ops) == 1 and (allow_strict or isinstance(ops[0], (ast.LtE, ast.GtE)))
+
     found = Counter()
     for name, source in sources.items():
+        tree = ast.parse(source)
+        bisect_mods = {"bisect"}
+        bisect_fns = {"bisect_right"}
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                for a in node.names:
+                    if a.name == "bisect":
+                        bisect_mods.add(a.asname or a.name)
+            elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module == "bisect":
+                for a in node.names:
+                    if a.name in ("bisect_right", "bisect"):
+                        bisect_fns.add(a.asname or a.name)
         for fn, nodes in _r10_functions(source):
             for n in nodes:
+                hit = False
                 if (isinstance(n, ast.BinOp) and isinstance(n.op, ast.Sub)
                         and isinstance(n.left, ast.Call)
-                        and "bisect_right" in ast.unparse(n.left.func)
                         and isinstance(n.right, ast.Constant) and n.right.value == 1):
+                    if _is_bisect_call(n.left, bisect_mods, bisect_fns):
+                        hit = True
+                    elif (isinstance(n.left.func, ast.Name) and n.left.func.id == "sum"
+                          and len(n.left.args) == 1
+                          and isinstance(n.left.args[0], (ast.GeneratorExp, ast.ListComp))):
+                        comp = n.left.args[0]
+                        elt = comp.elt
+                        if isinstance(elt, ast.Call) and isinstance(elt.func, ast.Name) \
+                                and elt.func.id in ("int", "bool") and len(elt.args) == 1:
+                            elt = elt.args[0]
+                        if _is_one_sided([elt], allow_strict=True):
+                            hit = True
+                        elif isinstance(elt, ast.Constant) and elt.value == 1 and any(
+                            _is_one_sided(gen.ifs, allow_strict=True) for gen in comp.generators
+                        ):
+                            hit = True
+                elif (isinstance(n, ast.Call) and isinstance(n.func, ast.Name)
+                      and n.func.id == "max" and n.args
+                      and isinstance(n.args[0], (ast.GeneratorExp, ast.ListComp))):
+                    comp = n.args[0]
+                    allow_strict = _uses_index_iter(comp)
+                    if any(_is_one_sided(gen.ifs, allow_strict=allow_strict) for gen in comp.generators):
+                        hit = True
+                elif (isinstance(n, ast.Call) and isinstance(n.func, ast.Name)
+                      and n.func.id == "next" and n.args
+                      and isinstance(n.args[0], ast.GeneratorExp)):
+                    comp = n.args[0]
+                    if (any(_is_reversed_iter(gen.iter) for gen in comp.generators)
+                            and any(_is_one_sided(gen.ifs, allow_strict=True) for gen in comp.generators)):
+                        hit = True
+                if hit:
                     found[(name, fn.name)] += 1
     return found
 
@@ -49283,6 +50129,13 @@ _R10_COVERING_ALLOWED = {
     ("plan_step.py", "covering_index"): (1, "the helper: its end bound is `now < starts[i] + span`"),
     ("coordinator.py", "_weather_series"): (1, "builds the future horizon; padding past the last "
                                                "entry is documented extrapolation, never published as current"),
+    ("sysid.py", "_probe_waits"): (1, "the newest run's start, no entry in force: its age in days is compared "
+                                      "with the wait on the next line"),
+    ("sysid.py", "experiment_interval"): (1, "the longest of three step lengths that fits the interval; no instants"),
+    ("zone_learning.py", "_rows"): (1, "every interval asked about starts at one of the record's own cycles "
+                                       "(_close_fabric_interval sets the baseline and closes the watch with the same "
+                                       "now) and the learners refuse one longer than _longest_h, so a held calling "
+                                       "does not reach past one learned interval; R12-SIMPLIFY-P02 bounds or removes it"),
 }
 
 
@@ -49293,12 +50146,67 @@ def _r10_covering_verdict(found):
 
 
 _r10_cov_found = _r10_covering_lookups(_r10_sources)
+# One planted function per spelling the rule reads, and one per near miss it must pass.
+_R10_COV_SPELLINGS = {
+    "current": "s[bisect_right(s, now) - 1]",
+    "from_alias": "_br(s, now) - 1",
+    "from_bisect": "_bs(s, now) - 1",
+    "mod_alias": "_b.bisect(s, now) - 1",
+    "mod_plain": "bisect.bisect(s, now) - 1",
+    "imp_alias": "__import__('bisect').bisect(s, now) - 1",
+    "right_of_any_object": "s.keys.bisect_right(now) - 1",
+    "max_gen": "max((i for i, x in enumerate(s) if x <= now), default=None)",
+    "max_list": "max([x for x in s if x <= now])",
+    "max_reversed_cmp": "max((x for x in s if now >= x), default=None)",
+    "max_strict_enumerate": "max((i for i, x in enumerate(s) if x < now), default=None)",
+    "max_strict_range": "max((i for i in range(len(s)) if now > s[i]), default=None)",
+    "max_and_other": "max((x for x in s if x is not None and x <= now), default=None)",
+    "count_sub": "sum(x <= now for x in s) - 1",
+    "count_int": "sum(int(x <= now) for x in s) - 1",
+    "count_bool": "sum([bool(x < now) for x in s]) - 1",
+    "count_if": "sum(1 for x in s if x <= now) - 1",
+    "rev_next": "next((i for i in reversed(range(len(s))) if s[i] <= now), None)",
+    "slice_next": "next((i for i in range(len(s))[::-1] if s[i] < now), None)",
+}
+_R10_COV_NEAR_MISSES = {
+    "ok_ladder": "max((a for a in (10, 16) if a < now), default=None)",
+    "ok_ladder_call": "max((a for a in sorted(s) if a < now), default=None)",
+    "ok_sum": "sum(s) - 1",
+    "ok_sum_if_two": "sum(2 for x in s if x <= now) - 1",
+    "ok_sum_all": "sum(1 for x in s) - 1",
+    "ok_sum_equal": "sum(x == now for x in s) - 1",
+    "ok_sum_other_call": "sum(abs(x <= now) for x in s) - 1",
+    "ok_bounded": "max((i for i, x in enumerate(s) if x <= now < x + 1), default=None)",
+    "ok_bounded_and": "max((i for i, x in enumerate(s) if x <= now and now < x + 1), default=None)",
+    "ok_bounded_ifs": "max((i for i, x in enumerate(s) if x <= now if now < x + 1), default=None)",
+    "ok_equal": "max((i for i, x in enumerate(s) if x == now), default=None)",
+    "ok_or": "max((i for i, x in enumerate(s) if x <= now or x is None), default=None)",
+    "ok_left": "_b.bisect_left(s, now) - 1",
+    "ok_other_bisect": "s.bisect(now) - 1",
+    "ok_other_import": "__import__('numpy').bisect(s, now) - 1",
+    "ok_called": "s()(now) - 1",
+    "ok_other_module": "_np(s, now) - 1",
+    "ok_sibling_module": "_rel(s, now) - 1",
+    "ok_plus_one": "bisect_right(s, now) + 1",
+    "ok_minus_two": "bisect_right(s, now) - 2",
+    "ok_forward": "next((x for x in s if x <= now), None)",
+    "ok_forward_slice": "next((x for x in s[1:] if x <= now), None)",
+    "ok_step": "next((x for x in s[::2] if x <= now), None)",
+    "ok_item": "next((x for x in s[0] if x <= now), None)",
+    "ok_list_reversed": "list(x for x in reversed(s) if x <= now)",
+    "ok_not_a_count": "max(x <= now for x in s) - 1",
+    "ok_reversed_unfiltered": "next((x for x in reversed(s)), None)",
+}
 _r10_cov_planted = _r10_covering_lookups({
-    "planted.py": "from bisect import bisect_right\n"
-                  "def current(s, now):\n    return s[bisect_right(s, now) - 1]\n",
+    "planted.py": "import bisect\nimport bisect as _b\n"
+                  "from bisect import bisect_left, bisect_right, bisect as _bs, bisect_right as _br\n"
+                  "from numpy import bisect as _np\nfrom .bisect import bisect as _rel\n"
+                  + "".join(f"def {k}(s, now):\n    return {v}\n"
+                            for k, v in {**_R10_COV_SPELLINGS, **_R10_COV_NEAR_MISSES}.items()),
     "coordinator.py": _r10_sources["coordinator.py"]
     + "\ndef _weather_series(s, now):\n    return bisect_right(s, now) - 1, bisect_right(s, now) - 1\n",
 })
+_r10_cov_planted_v = _r10_covering_verdict(_r10_cov_planted)
 R.check(
     "R10 N-no-expiry barrier: every 'entry covering now' lookup goes through "
     "plan_step.covering_index or is on the reasoned list with its exact count",
@@ -49307,15 +50215,15 @@ R.check(
     # moved the plan's four readers onto plan_step.plan_step_index: the owner's
     # own and _weather_series's padding; six before.
     and sum(_r10_cov_found.values()) >= 2 and len(_r10_sources) >= 70
-    # null control and perturbation: a planted unbounded lookup, and a second
-    # lookup inside an allow-listed function, are each refused
-    and ("planted.py", "current") in _r10_covering_verdict(_r10_cov_planted)
-    and ("coordinator.py", "_weather_series") in _r10_covering_verdict(_r10_cov_planted),
+    # null controls and perturbations: every lookup spelling, and a second
+    # lookup inside an allow-listed function, are refused; every near miss passes
+    and {f for m, f in _r10_cov_planted_v if m == "planted.py"} == set(_R10_COV_SPELLINGS)
+    and ("coordinator.py", "_weather_series") in _r10_cov_planted_v,
     f"mismatch {_r10_covering_verdict(_r10_cov_found)}; read {sum(_r10_cov_found.values())} "
-    f"lookups in {len(_r10_sources)} modules",
+    f"lookups in {len(_r10_sources)} modules; planted={sorted(_r10_cov_planted_v)}",
 )
 
-_R10_LATCH_WORD = re.compile(r"(warn|logged|report|latch|announc|_failed|notified|seen)", re.I)
+_R10_LATCH_WORD = re.compile(r"(warn|logged|latch|announc|notified|seen)", re.I)
 
 
 def _r10_unlatched_logs(sources):
@@ -49323,9 +50231,10 @@ def _r10_unlatched_logs(sources):
     latch in an enclosing ``if``, per (module, function). WARNING or above is
     ``.warning`` and its ``.warn`` alias, ``.error``, ``.exception``,
     ``.critical`` and its ``.fatal`` alias, and ``.log`` at such a level (R11
-    D14-s2-03: the barrier read two of the seven). A latch is a latch-named
-    test, or a ``not in`` against a set the function ``.add``s to (the R10
-    sweep's static rule). A logger under another name is refused by
+    D14-s2-03: the barrier read two of the seven). A latch requires the call
+    in the ``if``'s body (never ``orelse``) and either a latch-named flag in
+    the test assigned inside that body, or a ``not in`` against a set the
+    function ``.add``s to. A logger under another name is refused by
     ``_r11_logger_aliases``."""
     found = Counter()
 
@@ -49347,6 +50256,24 @@ def _r10_unlatched_logs(sources):
             return level.value >= 30
         return ast.unparse(level) not in ("logging.DEBUG", "logging.INFO", "logging.NOTSET")
 
+    def assigned_targets(stmts):
+        out = set()
+        for st in stmts:
+            for n in ast.walk(st):
+                if isinstance(n, ast.Assign):
+                    for t in n.targets:
+                        out.add(ast.unparse(t))
+                elif isinstance(n, (ast.AnnAssign, ast.AugAssign)):
+                    out.add(ast.unparse(n.target))
+        return out
+
+    def body_latches_word(if_node):
+        flags = {
+            ast.unparse(n) for n in ast.walk(if_node.test)
+            if isinstance(n, (ast.Name, ast.Attribute)) and _R10_LATCH_WORD.search(ast.unparse(n))
+        }
+        return bool(flags & assigned_targets(if_node.body))
+
     for name, source in sources.items():
         tree = ast.parse(source)
 
@@ -49357,16 +50284,23 @@ def _r10_unlatched_logs(sources):
                         and ast.unparse(child.func.value) == "_LOGGER"
                         and flood_level(child)):
                     latched = False
-                    for test in chain:
-                        text = ast.unparse(test.test)
-                        if _R10_LATCH_WORD.search(text) or (
-                                isinstance(test.test, ast.Compare)
+                    for test, branch in chain:
+                        if branch != "body":
+                            continue
+                        if body_latches_word(test) or (
+                                fn is not None
+                                and isinstance(test.test, ast.Compare)
                                 and any(isinstance(o, ast.NotIn) for o in test.test.ops)
                                 and f"{ast.unparse(test.test.comparators[0])}.add(" in ast.unparse(fn)):
                             latched = True
                     if not latched:
                         found[(name, fn.name if fn else "<module>")] += 1
-                walk(child, chain + [child] if isinstance(child, ast.If) else chain, inner)
+                if isinstance(child, ast.If):
+                    walk(ast.Module(body=[ast.Expr(child.test)], type_ignores=[]), chain, inner)
+                    walk(ast.Module(body=child.body, type_ignores=[]), chain + [(child, "body")], inner)
+                    walk(ast.Module(body=child.orelse, type_ignores=[]), chain + [(child, "orelse")], inner)
+                else:
+                    walk(child, chain, inner)
 
         walk(tree, [], None)
     return found
@@ -49602,6 +50536,9 @@ _R10_LOG_ALLOWED_BY_REASON = {
         ("open_meteo.py", "async_refresh"): 1, ("legionella.py", "check_mode_block"): 1,
         ("legionella.py", "async_track_cycle"): 6, ("disinfection.py", "observe"): 1, ("pump_arbiter.py", "_not_held"): 1,
         ("curve_learning.py", "record_miss"): 1,
+        # #4572: real transition/watchdog latches that the static body-assignment rule cannot prove
+        ("coordinator.py", "_observe_frequency"): 1, ("fault_hold.py", "_move"): 1,
+        ("room_source.py", "observe_cycle"): 1,
     },
     "once per event by the function's own state (a refit, an issue raised, a "
     "rollback per alarm, a malformed month closed so it is not retried)": {
@@ -49622,6 +50559,9 @@ _R10_LOG_ALLOWED_BY_REASON = {
         # R11 D14-s2-03: a fit that raises ends the experiment in the same
         # call (phase done, a refusal published), so it logs once per night armed.
         ("sysid.py", "_finish"): 1,
+        # v11.1.1: one timer per start, armed by the light first refresh and
+        # cancelled at unload; it fires once, and only where no plan is out.
+        ("solve_gate.py", "async_warn_unplanned"): 1,
         # R11-OWNER-COOLING-GUARD: the warning raises ``ISSUE_COOLING`` and
         # sets ``cooling_asked`` in the same call; it logs again only after
         # the mode has left cooling and the flag cleared.
@@ -49656,6 +50596,8 @@ _R10_LOG_ALLOWED_BY_REASON = {
         ("frontend.py", "_register_static_path"): 2, ("dhw_schedule.py", "parse_day_overrides"): 1,
         ("coordinator.py", "_async_load_manual_plan"): 1,
         ("coordinator.py", "_async_load_thermal_learning"): 1,
+        # #4572: config-flow submit warning (not a latch, not reached per cycle)
+        ("config_flow.py", "_warn_legionella_ceiling"): 1,
         ("power_guard.py", "warn_if_dormant"): 1,
         ("coordinator.py", "async_restore_learned_snapshot"): 1,
         # R10-FACTORY-RESET: one line per reset the user asked for, applied
@@ -49691,8 +50633,24 @@ def _r10_log_verdict(found):
 
 _r10_log_found = _r10_unlatched_logs(_r10_sources)
 _r10_log_planted = _r10_unlatched_logs({
-    "planted.py": "def poll(self):\n    if not self._x:\n        _LOGGER.warning('none')\n"
-                  "def latched(self):\n    if not self._warned:\n        _LOGGER.warning('once')\n",
+    "planted.py": (
+        "def poll(self):\n    if not self._x:\n        _LOGGER.warning('none')\n"
+        "def latched(self):\n    if not self._warned:\n        self._warned = True\n"
+        "        _LOGGER.warning('once')\n"
+        "def unassigned_word(self):\n    if not self._warned:\n        _LOGGER.warning('no-assign')\n"
+        "def cond_failed(self):\n    if self._price_fetch_failed:\n"
+        "        self._price_fetch_failed = False\n        _LOGGER.warning('cond')\n"
+        "def cond_reported(self, reported):\n    if reported is None:\n"
+        "        reported = 1\n        _LOGGER.warning('rep')\n"
+        "def orelse_word(self):\n    if not self._warned:\n        self._warned = True\n"
+        "    else:\n        _LOGGER.warning('else')\n"
+        "def ok_name(warned):\n    if not warned:\n        warned: bool = True\n        _LOGGER.warning('n')\n"
+        "def ok_counted(self):\n    if self._seen < 3:\n        self._seen += 1\n        _LOGGER.warning('c')\n"
+        "def ok_set(self, k):\n    if k not in self._told:\n        self._told.add(k)\n        _LOGGER.warning('s')\n"
+        "def in_set(self, k):\n    if k in self._told:\n        self._told.add(k)\n        _LOGGER.warning('i')\n"
+        "def set_kept(self, k):\n    if k not in self._told:\n        _LOGGER.warning('k')\n"
+        "if __name__ not in told:\n    _LOGGER.warning('module level')\n"
+    ),
     "inputs.py": _r10_sources["inputs.py"]
     + "\ndef _age_gate(x):\n    _LOGGER.warning('a')\n    _LOGGER.warning('b')\n",
     # R11 D14-s2-03: each level a flood can log at is a site, a quiet one is not
@@ -49868,6 +50826,10 @@ R.check(
     # null control: a latched warning is not a site; perturbation: an unlatched
     # one, and a second site inside a listed function, are each refused
     and ("planted.py", "poll") in _r10_log_verdict(_r10_log_planted)
+    and all(("planted.py", f) in _r10_log_verdict(_r10_log_planted)
+            for f in ("unassigned_word", "cond_failed", "cond_reported", "orelse_word", "in_set", "set_kept",
+                      "<module>"))
+    and not {("planted.py", f) for f in ("ok_name", "ok_counted", "ok_set")} & set(_r10_log_planted)
     and ("planted.py", "latched") not in _r10_log_verdict(_r10_log_planted)
     and ("inputs.py", "_age_gate") in _r10_log_verdict(_r10_log_planted)
     and all(("levels.py", f) in _r10_log_verdict(_r10_log_planted)
@@ -50069,6 +51031,10 @@ R.check(
 # on the GITHUB_TOKEN bucket, with every other check green (the reviewer's
 # mutants M1-yaml and Y1). Both spellings of the `.claude` / `tools` arm count.
 # This reads the job text, so it pins the artifact the runner executes.
+# `--record` and `--sunset` name `window.json` in every event. The histogram
+# takes its file name from the window step, because the weekly window is another
+# window and two in one file evict each other (#4605); which name it takes in
+# which event is executed by the "which window each reader takes" check below.
 import re as _re_wc
 _WC_JOB = _workflow_job(
     Path(".github/workflows/governance.yml").read_text(), "record")
@@ -50086,22 +51052,24 @@ R.check(
     "--sunset once per `.claude`/`tools` arm). A pattern that matched nothing "
     "would make the next check vacuously true",
 )
-_WC_FILES = {tuple(f) for v in _WC_SEEN.values() for f in v}
+_WC_FILES = {k: {tuple(f) for f in v} for k, v in _WC_SEEN.items()}
 R.check(
-    "every record-job invocation of --record, --stats and --sunset passes the same --window-cache file",
-    bool(_WC_SEEN) and _WC_FILES == {('"$RUNNER_TEMP/window.json"',)},
-    f"distinct --window-cache arguments per invocation: {sorted(_WC_FILES)}. "
-    "An invocation without it walks the window itself (834 calls against 370 "
-    "in `record_api_calls.sh`); two different files would share nothing",
+    "--record and --sunset name window.json, and --stats the window step's file, in every record-job invocation",
+    _WC_FILES == {"record": {('"$RUNNER_TEMP/window.json"',)},
+                  "sunset": {('"$RUNNER_TEMP/window.json"',)},
+                  "stats": {('"$RUNNER_TEMP/$CACHE"',)}},
+    f"--window-cache arguments per mode: {_WC_FILES}. An invocation without it "
+    "walks the window itself (834 calls against 370 in `record_api_calls.sh`), "
+    "and `--sunset` over another file than `--record`'s shares nothing with it",
 )
 
 # R10-RECORD-API-O1 (dev/audit/rca/ratelimit-recur.md section 5): the two
 # O(window) readers of the GITHUB_TOKEN bucket on every push to main, measured
 # and bounded where the runner reads them. Three properties, each read from the
 # artifact that runs: Nightly's enumerate step prints its own spend (M0's pair,
-# carry 2); the record job's push arm reads `--record` alone, the histogram,
-# filer and sunset running on the weekly schedule, a dispatch and the stamp
-# (decision O-1, carry 1), decided by the window step's own shell, executed
+# carry 2); the record job's push arm reads `--record` alone, the histogram
+# and sunset running on the weekly schedule, a dispatch and the stamp, the
+# filer on the first two (decision O-1, carry 1; #4605), decided by the window step's own shell, executed
 # here; and the burst replay counts demand as record + enumerate + rest.
 import subprocess as _sp_o1
 import tempfile as _tf_o1
@@ -50153,7 +51121,7 @@ R.check(
 )
 
 
-def _o1_window(event: str, rev: str, root: str) -> dict:
+def _o1_window(event: str, rev: str, root: str, check: bool = True) -> dict:
     step = next(s for s in _O1_RSTEPS if s.startswith("name: Choose the window"))
     body = step.split("run: |\n", 1)[1]
     script = "\n".join(l[10:] for l in body.splitlines() if l.startswith("          ") or not l.strip())
@@ -50161,9 +51129,48 @@ def _o1_window(event: str, rev: str, root: str) -> dict:
     out.write_text("")
     env = throwaway_git_env()
     _sp_o1.run(["git", "checkout", "-q", "--detach", rev], cwd=root, check=True, env=env)
-    _sp_o1.run([*_GHA_RUN, script], cwd=root, check=True, capture_output=True,
+    _sp_o1.run([*_GHA_RUN, script], cwd=root, check=check, capture_output=True,
                env={**env, "EVENT": event, "GITHUB_OUTPUT": str(out)})
     return dict(l.split("=", 1) for l in out.read_text().splitlines() if "=" in l)
+
+
+def _o1_readers(outputs: dict, home: str) -> "list[tuple]":
+    """Every window reader the job runs under these window-step outputs, as
+    (tool, mode, since, cache file), by running the steps' own shell with a
+    `node` that only logs its arguments. `home` is where the tools live."""
+    def fill(text: str) -> str:
+        return _re.sub(r"\$\{\{ steps\.window\.outputs\.(\w+) \}\}",
+                       lambda m: outputs.get(m.group(1), ""), text)
+
+    seen = []
+    with _tf_o1.TemporaryDirectory() as td:
+        log, bindir = Path(td, "log"), Path(td, "bin")
+        bindir.mkdir()
+        (bindir / "node").write_text('#!/bin/bash\n(IFS=$\'\\t\'; echo "$*") >> "$NODE_LOG"\n')
+        (bindir / "node").chmod(0o755)
+        Path(td, "T").mkdir()
+        Path(td, home).mkdir(parents=True)
+        for tool in ("policy_lint.mjs", "friction_issues.mjs"):
+            Path(td, home, tool).write_text("")
+        for step in _O1_RSTEPS:
+            if "--window-cache" not in step and "--stats-file" not in step:
+                continue
+            if not _gh_eval(_o1_if(step) or "True", {f"steps.window.outputs.{k}": outputs.get(k, "")
+                                                    for k in _re.findall(r"steps\.window\.outputs\.(\w+)", _o1_if(step))}):
+                continue
+            env = {k: fill(v) for k, v in _re.findall(r"^          (\w+): (.*)$", step, _re.M)}
+            run = step.split("\n        run: ", 1)[1]
+            if run.startswith("|\n"):
+                run = "\n".join(l[10:] for l in run.splitlines()[1:] if l.startswith("          "))
+            else:
+                run = run.splitlines()[0]
+            log.write_text("")
+            _sp_o1.run([*_GHA_RUN, fill(run)], cwd=td, check=True, capture_output=True,
+                       env=_stub_path_env(bindir, **{**env, "RUNNER_TEMP": "T", "NODE_LOG": str(log)}))
+            for argv in (l.split("\t") for l in log.read_text().splitlines()):
+                got = {k: argv[argv.index(k) + 1] if k in argv else "" for k in ("--since", "--window-cache")}
+                seen.append((argv[0], argv[1], got["--since"], got["--window-cache"]))
+    return seen
 
 
 with _tf_o1.TemporaryDirectory() as _o1_td:
@@ -50173,6 +51180,16 @@ with _tf_o1.TemporaryDirectory() as _o1_td:
         return _sp_o1.run(["git", *a], cwd=_o1_td, check=True, env=_o1_env,
                           capture_output=True, text=True).stdout.strip()
 
+    # `--window` runs on the real clock: a commit from January is before the
+    # weekly start on any day, and every later one here is inside the week.
+    _o1_env["GIT_COMMITTER_DATE"] = "2026-01-01T07:00:00Z"
+    _o1_git("commit", "-q", "--allow-empty", "-m", "root")
+    _o1_git("commit", "-q", "--allow-empty", "-m", "the last one before the week")
+    del _o1_env["GIT_COMMITTER_DATE"]
+    _o1_week = _o1_git("rev-parse", "HEAD")
+    _o1_tool = Path(_o1_td, "tools/policy/friction_issues.mjs")
+    _o1_tool.parent.mkdir(parents=True)
+    _o1_tool.write_bytes(Path("tools/policy/friction_issues.mjs").read_bytes())
     Path(_o1_td, "VERSION").write_text("1.0.0\n")
     _o1_git("add", "VERSION"); _o1_git("commit", "-q", "-m", "release 1.0.0"); _o1_git("tag", "v1.0.0")
     _o1_git("commit", "-q", "--allow-empty", "-m", "a merge's work")
@@ -50182,6 +51199,8 @@ with _tf_o1.TemporaryDirectory() as _o1_td:
     _o1_stamp = _o1_git("rev-parse", "HEAD")
     _O1_SEEN = {(ev, which): _o1_window(ev, rev, _o1_td) for ev in ("push", "schedule", "workflow_dispatch")
                 for which, rev in (("plain", _o1_plain), ("stamp", _o1_stamp))}
+    _o1_tool.write_text("process.exit(1)\n")
+    _O1_NOWEEK = _o1_window("schedule", _o1_plain, _o1_td, check=False)
 _O1_WANT = {
     ("push", "plain"): ("false", "v1.0.0"), ("push", "stamp"): ("true", "v1.0.0"),
     ("schedule", "plain"): ("true", "v1.0.0"), ("schedule", "stamp"): ("true", "v1.0.1"),
@@ -50195,6 +51214,42 @@ R.check(
     "ordinary push reads --record alone (O-1); the stamp's own push reports the "
     "release it closes, so its window is the tag before the stamp, never the "
     "empty one its own tag opens",
+)
+R.check(
+    "a week that cannot be computed is an empty window, never the release's, and the disposition check still runs",
+    _O1_NOWEEK == {"since": "v1.0.0", "report": "true", "weekly": "true",
+                   "stats_cache": "window-week.json", "stats_since": ""},
+    f"window step outputs with a failing `--window`: {_O1_NOWEEK}. The filer refuses an "
+    "empty `--since`, so the lane reddens there; a failed window step would skip the "
+    "disposition check, and the release window would file over the wrong measurement",
+)
+# Which window each reader takes, per event. The weekly window belongs to the
+# histogram and the filer alone, and only where the filer runs. `--sunset` keeps
+# the window and the file `--record` wrote before it, so it can print `served by`
+# for the commit-to-PR map. `readWindowCache` in `policy_lint.mjs` serves a file
+# only for the window that wrote it last.
+_O1_HOMES = ("tools/policy", ".claude/workflows")
+_O1_READS = {(k, h): _o1_readers(v, h) for k, v in _O1_SEEN.items() for h in _O1_HOMES}
+
+
+def _o1_reads_want(event: str, which: str, home: str) -> "list[tuple]":
+    since, (lint, filer) = _O1_WANT[(event, which)][1], (f"{home}/policy_lint.mjs", f"{home}/friction_issues.mjs")
+    record, sunset = ((lint, m, since, "T/window.json") for m in ("--record", "--sunset"))
+    if event != "push":
+        return [record, (lint, "--stats", _o1_week, "T/window-week.json"),
+                (filer, "--stats-file", _o1_week, ""), sunset]
+    return [record, (lint, "--stats", since, "T/window.json"), sunset] if which == "stamp" else [record]
+
+
+_O1_READS_BAD = {k: v for k, v in _O1_READS.items() if v != _o1_reads_want(*k[0], k[1])}
+R.check(
+    "which window each reader takes: the week for the histogram and the filer on the schedule and a dispatch, "
+    "the release for --record, --sunset and the stamp's histogram, and no filer on a push",
+    len(_O1_READS) == 12 and not _O1_READS_BAD,
+    f"(tool, mode, since, cache) differs from the rule at {_O1_READS_BAD}; the week starts at {_o1_week}. "
+    "A release window holds too few merges for an id that recurs across releases to "
+    "reach the threshold (#4605), and window-week.json reaching --record or --sunset, "
+    "or window.json the weekly histogram, evicts the walk the other two share",
 )
 with _tf_o1.TemporaryDirectory() as _o1_td:
     _o1_env = throwaway_git_init(_o1_td, "-q", "-b", "main")
@@ -50908,8 +51963,10 @@ def _ffz_stmt(text, name):
 _FFZ_PLANTS = (_FFZ_ROOT / _ffz.PLANTS).read_text()
 _FFZ_PLAN_PATH = "tests/features_plan.py"
 _FFZ_PLAN = (_FFZ_ROOT / _FFZ_PLAN_PATH).read_text()
+# Planted ahead of the last section: there it moves no section's measured home.
+_ffz_before, _ffz_last, _ffz_after = _FFZ_PLAN.rpartition("R.section(")
 _ffz_r_planted = _ffz.refusals(
-    _FFZ_SRC, _FFZ_MAN, {_FFZ_PLAN_PATH: _FFZ_PLAN + "\n\n" + _ffz_stmt(_FFZ_PLANTS, "_PaCoord")[2]},
+    _FFZ_SRC, _FFZ_MAN, {_FFZ_PLAN_PATH: _ffz_before + _ffz_stmt(_FFZ_PLANTS, "_PaCoord")[2] + "\n\n" + _ffz_last + _ffz_after},
     plants_source=_FFZ_PLANTS)
 _ffz_arb_first, _ffz_arb_last, _ = _ffz_stmt(_FFZ_PLAN, "_DsArb")
 _ffz_plan_lines = _FFZ_PLAN.splitlines(keepends=True)
@@ -51648,7 +52705,7 @@ def _r11_cl_census(sources):
 _R11_CL_KINDS = ("guarded", "routed", "learner", "no_fold", "non_parameter")
 
 
-def _r11_cl_tests_text(fn):
+def _r11_cl_tests_list(fn):
     """Source of every expression a branch decides on: the guard positions."""
     out = []
     for n in ast.walk(fn):
@@ -51658,7 +52715,12 @@ def _r11_cl_tests_text(fn):
             out.extend(ast.unparse(i) for i in n.ifs)
         elif isinstance(n, ast.Return) and isinstance(n.value, (ast.BoolOp, ast.Compare, ast.UnaryOp)):
             out.append(ast.unparse(n.value))
-    return "\n".join(out)
+    return out
+
+
+def _r11_cl_tests_text(fn):
+    """Source of every expression a branch decides on, newline-joined."""
+    return "\n".join(_r11_cl_tests_list(fn))
 
 
 def _r11_cl_refusals(census, registry, tests_map):
@@ -51685,8 +52747,13 @@ def _r11_cl_refusals(census, registry, tests_map):
             continue
         if kind == "guarded":
             _, toks, tfile, anchor = entry
-            guards = _r11_cl_tests_text(defs[k])
-            errs += [f"guard-missing: {k[0]}::{k[1]} decides on no {t!r}" for t in toks if t not in guards]
+            tests_list = _r11_cl_tests_list(defs[k])
+            for t in toks:
+                hits = sum(1 for expr in tests_list if t in expr)
+                if hits == 0:
+                    errs.append(f"guard-missing: {k[0]}::{k[1]} decides on no {t!r}")
+                elif hits > 1:
+                    errs.append(f"guard-ambiguous: {k[0]}::{k[1]} {t!r} matches {hits} branch tests")
             if anchor not in tests_map.get(tfile, ""):
                 errs.append(f"probe-missing: {k[0]}::{k[1]} lacks {anchor!r} in {tfile}")
             continue
@@ -51750,10 +52817,10 @@ _R11_CL_REGISTRY = {
     ('accuracy.py', 'ScaleProbe.owed_scale'): ('learner', _R11_CL_WHY["learn"]),
     ('accuracy.py', 'ScaleProbe.reset'): ('no_fold', _R11_CL_WHY["restore"]),
     ('accuracy.py', 'delivered_ratio'): ('non_parameter', _R11_CL_WHY["orch"]),
-    ('accuracy.py', 'heat_loss_refit'): ('guarded', ('settled', 'pair is not None'), 'features_model.py', 'R11-N-CONFOUNDED-LEARNER'),
+    ('accuracy.py', 'heat_loss_refit'): ('guarded', ('start is None or utc_elapsed_seconds(s.when, start) > 0', 'pair is not None'), 'features_model.py', 'R11-N-CONFOUNDED-LEARNER'),
     ('approach.py', 'ApproachProfile._clock'): ('learner', _R11_CL_WHY["learn"]),
     ('approach.py', 'ApproachProfile.expect'): ('learner', _R11_CL_WHY["learn"]),
-    ('approach.py', 'ApproachProfile.observe'): ('guarded', ('sample', 'floor_kw'), 'features_plan.py', 'ApproachProfile'),
+    ('approach.py', 'ApproachProfile.observe'): ('guarded', ('sample', 'split[0] <= (1.0 + tolerance) * floor_kw'), 'features_plan.py', 'ApproachProfile'),
     ('arbiter_record.py', 'persist_record'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('away.py', 'persist_override'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('battery.py', 'VirtualBattery.as_dict'): ('non_parameter', _R11_CL_WHY["view"]),
@@ -51806,8 +52873,8 @@ _R11_CL_REGISTRY = {
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._close_fabric_interval'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._cop_reference_curve'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._detect_immersion'): ('non_parameter', _R11_CL_WHY["orch"]),
-    ('coordinator.py', 'HeatPumpOptimizerCoordinator._fold_capacity_envelope'): ('guarded', ('nameplate', 'heat_kw'), 'features.py', '_fold_capacity_envelope'),
-    ('coordinator.py', 'HeatPumpOptimizerCoordinator._fold_cop_evidence'): ('guarded', ('cop_sample', 'heat_kw', 'cop_curve_dhw', 'dhw_share'), 'features.py', '_fold_cop_evidence'),
+    ('coordinator.py', 'HeatPumpOptimizerCoordinator._fold_capacity_envelope'): ('guarded', ('p_max <= 0.1 or not (nameplate or heat_kw is not None)', 'heat_kw is None'), 'features.py', '_fold_capacity_envelope'),
+    ('coordinator.py', 'HeatPumpOptimizerCoordinator._fold_cop_evidence'): ('guarded', ('cop_sample', 'heat_kw', 'not cop_curve_dhw', 'dhw_share'), 'features.py', '_fold_cop_evidence'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._fold_internal_gains'): ('guarded', ('_learning_frozen', 'sunlit'), 'features.py', '_fold_internal_gains'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._fold_measured_cop'): ('guarded', ('_learning_frozen', 'learning_freeze.space_heat', '_space_evidence'), 'features.py', '_fold_measured_cop'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._fold_score_sample'): ('non_parameter', 'operation cost/savings ledger accumulator; learns no plant parameter'),
@@ -51829,13 +52896,13 @@ _R11_CL_REGISTRY = {
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._maybe_refresh_price_tile'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._maybe_run_fuse_advisor'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._measurement_view'): ('non_parameter', _R11_CL_WHY["view"]),
-    ('coordinator.py', 'HeatPumpOptimizerCoordinator._observe_cop_health'): ('guarded', ('COP_BASELINE_MIN_SAMPLES', 'judged is None'), 'features.py', '_observe_cop_health'),
+    ('coordinator.py', 'HeatPumpOptimizerCoordinator._observe_cop_health'): ('guarded', ('count >= COP_BASELINE_MIN_SAMPLES and baseline > 0.5', 'count < COP_BASELINE_MIN_SAMPLES', 'judged is None'), 'features.py', '_observe_cop_health'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._observe_frequency'): ('guarded', ('_freq_fold_blocked', '_measured_power is None'), 'features.py', '_observe_frequency'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._power_headroom'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._pv_forecast'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._pv_surplus_series'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', '_reanchor_heat_loss'): ('no_fold', 're-expresses the stored scale against the configured nameplate; folds no interval'),
-    ('coordinator.py', 'HeatPumpOptimizerCoordinator._record_accuracy'): ('guarded', ('_accuracy_freeze_allows_sample(indoor_frozen, unplanned)', 'pairs_interval', 'power_frozen in'), 'features_model.py', 'R11-N-CONFOUNDED-LEARNER'),
+    ('coordinator.py', 'HeatPumpOptimizerCoordinator._record_accuracy'): ('guarded', ('_accuracy_freeze_allows_sample(indoor_frozen, unplanned)', "pending is not None and pending.get('split') is not None and pairs_interval(_utc_age_seconds(now, pending['when']) / 3600.0, _longest_h(self, PAIR_MAX_H))", 'pairs_interval(elapsed, ', 'power_frozen in'), 'features_model.py', 'R11-N-CONFOUNDED-LEARNER'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._run_system_identification'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._settle_defrost'): ('guarded', ('unplanned_charge=unplanned', 'in_frost_band', '_cop_fold_blocked'), 'features_model.py', 'R11-N-CONFOUNDED-LEARNER'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._solve_hubs'): ('non_parameter', _R11_CL_WHY["orch"]),
@@ -51857,7 +52924,7 @@ _R11_CL_REGISTRY = {
     ('coordinator.py', '_ceiling_frozen'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', '_closed_carrying_lower_zone'): ('guarded', ('two_zone_enabled', 'lower_floor_temp_entity'), 'features_model.py', '_closed_carrying_lower_zone'),
     ('coordinator.py', '_fold_away'): ('non_parameter', 'away-floor view builder; learns no physical parameter'),
-    ('coordinator.py', '_fold_flow_lift'): ('guarded', ('_space_evidence(coord, split, room_heat=learning_freeze.ROOM_HEAT_EXCLUDED)', 'admitted(', 'dhw_share', '_cop_fold_blocked'), 'features_model.py', 'R11-N-CONFOUNDED-LEARNER'),
+    ('coordinator.py', '_fold_flow_lift'): ('guarded', ('_space_evidence(coord, split, room_heat=learning_freeze.ROOM_HEAT_EXCLUDED)', 'admitted(CONF_BUFFER_TANK_TEMP_ENTITY if ', 'admitted(CONF_BUFFER_TANK_TEMP_ENTITY, CONF_POWER_ENTITY', 'dhw_share', '_cop_fold_blocked'), 'features_model.py', 'R11-N-CONFOUNDED-LEARNER'),
     ('coordinator.py', '_interval_measured_heat_kw'): ('routed', (('heat_energy.py', 'HeatEnergyMeter.interval_space_heat_kw'),), "returns the meter's interval space heat, None on an unplanned charge"),
     ('coordinator.py', '_freq_fold_blocked'): ('non_parameter', 'freeze gate helper of _observe_frequency; reads learning_freeze rules and updates no parameter'),
     ('coordinator.py', '_store_admitted'): ('non_parameter', 'freeze gate helper of _fold_flow_lift; reads learning_freeze rules and updates no parameter'),
@@ -51896,7 +52963,7 @@ _R11_CL_REGISTRY = {
     ('debugger.py', '_solver_smoke'): ('non_parameter', _R11_CL_WHY["view"]),
     ('debugger.py', 'cycle_row'): ('non_parameter', _R11_CL_WHY["view"]),
     ('defrost.py', 'DefrostDerate.observe'): ('guarded', ('delivered_ratio <= 0',), 'features.py', 'DefrostDerate'),
-    ('defrost.py', 'DefrostDerate.observe_duty'): ('guarded', ('duty',), 'features.py', 'DefrostDerate'),
+    ('defrost.py', 'DefrostDerate.observe_duty'): ('guarded', ('not 0.0 <= duty <= 1.0',), 'features.py', 'DefrostDerate'),
     ('defrost.py', 'DefrostWindow.observe'): ('non_parameter', 'per-interval defrost flag window; feeds _fold_measured_cop / _observe_frequency'),
     ('dhw_draws.py', 'DrawStats._close'): ('learner', _R11_CL_WHY["learn"]),
     ('dhw_draws.py', 'DrawStats.fold'): ('non_parameter', 'per-day DHW volume percentile accumulator; gated upstream by DhwProfileLearner'),
@@ -52155,6 +53222,24 @@ R.check(
     and any(e.startswith("seed: heat_energy.py::HeatEnergyMeter.attribution") for e in _r11_cl_seedless),
     f"gutted={_r11_cl_gutted_out} sneak={_r11_cl_sneak_out} reroute={_r11_cl_reroute_out} "
     f"seedless={_r11_cl_seedless[:3]}",
+)
+_r11_cl_settle_filter = "        if start is None or utc_elapsed_seconds(s.when, start) > 0\n"
+_r11_cl_settle_gutted = _r11_cl_try(**{"accuracy.py": _r10_sources["accuracy.py"].replace(
+    _r11_cl_settle_filter, "        if True\n", 1)})
+_r11_cl_ambig_out = _r11_cl_refusals(
+    _r11_cl_now,
+    {**_R11_CL_REGISTRY, ("approach.py", "ApproachProfile.observe"): (
+        "guarded", ("sample", "floor_kw"), "features_plan.py", "ApproachProfile")},
+    _r11_cl_tests,
+)
+R.check(
+    "R11 N-confounded-learner guard binding (#4568): gutting heat_loss_refit's settle filter "
+    "alone refuses it, and a token matching two branch tests refuses guard-ambiguous",
+    _r10_sources["accuracy.py"].count(_r11_cl_settle_filter) == 1
+    and any(e.startswith("guard-missing: accuracy.py::heat_loss_refit") for e in _r11_cl_settle_gutted)
+    and any(e.startswith("guard-ambiguous: approach.py::ApproachProfile.observe 'floor_kw'")
+            for e in _r11_cl_ambig_out),
+    f"settle_gutted={_r11_cl_settle_gutted} ambig={_r11_cl_ambig_out}",
 )
 
 

@@ -6314,7 +6314,7 @@ R.check("a disinfection turn-on that raises withdraws its record; control: one t
 
 
 async def _lc_rerun():
-    """The solves run for a request made during one, and whether a store start hands its task back."""
+    """The solves run for a request made during one, the refresh left to follow, and whether a store start hands its task back."""
     _hass, _entry, coord, _landed = await _lc_setup()
     solves, going, go = [], _asyncio.Event(), _asyncio.Event()
 
@@ -6331,11 +6331,11 @@ async def _lc_rerun():
         await first
     save = coord._spawn(_asyncio.sleep(0))
     await save
-    return len(solves), save.done()
+    return len(solves), _lc_cm.solve_gate.take_trailing(_lc_cm.solve_gate.gate_for(coord)), save.done()
 
 
 _lc_got = _lc_run(_lc_rerun())
-R.check("a request during a solve runs it once more, and a store start hands back its task", _lc_got == (2, True), str(_lc_got))
+R.check("a request during a solve leaves one refresh to follow it, and a store start hands back its task", _lc_got == (1, True, True), str(_lc_got))
 
 
 async def _lc_circulation():

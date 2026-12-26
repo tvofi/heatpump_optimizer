@@ -9475,6 +9475,65 @@ R.check(
 )
 
 
+def _mf_arms(statuses, branch=True, off=0.0):
+    """The arm ``_lowest_arm`` ships where the descended arms end in ``statuses`` and the undescended all-off arm is the cheapest."""
+    scores = {"off": off, "both": 3.0, "operand": 2.0, "unpriced": 4.0}
+    opt = _MdNs(_space_avail=None, _dhw_requirement=None, _combi_dhw_fraction=None)
+
+    def through(arm, first):
+        if first is not None and not first:
+            first.append(arm)
+        return _MdNs(objective_value=scores[arm], dhw_breach_cost=0.0, status=statuses.get(arm, "optimal"), arm=arm, kept=(arm, None, None))
+
+    shipped = _mf_opt._lowest_arm(opt, through, branch)
+    return shipped.arm, shipped.status, opt._space_avail
+
+
+_mf_boom = "failed (boom)"
+_mf_got = [
+    _mf_arms({"both": _mf_boom}, False), _mf_arms(dict.fromkeys(("both", "operand", "unpriced"), _mf_boom)),
+    _mf_arms({"both": _mf_boom}), _mf_arms({"both": _mf_boom}, off=9.0), _mf_arms({"operand": _mf_boom}), _mf_arms({}, False)]
+R.check(
+    "the undescended all-off arm ships only over an arm whose descent solved: with every descent failed the solve is failed and "
+    "keeps its own state, with one failed the cheapest of the rest ships, with none the cheapest",
+    _mf_got == [("both", _mf_boom, "both"), ("both", _mf_boom, "both"), ("off", "optimal", "off"), ("operand", "optimal", "operand"),
+                ("off", "optimal", "off"), ("off", "optimal", "off")],
+    f"{_mf_got}",
+)
+
+
+def _mf_solve(fails, hot=True, **limits):
+    """A winter day at -3 C solved with the descents ``fails`` picks by their number raising: status, plan kWh, descents asked for."""
+    real, asked = _mf_opt._scoped_minimize, []
+
+    def minimize(*a, **k):
+        asked.append(1)
+        if fails(len(asked)):
+            raise RuntimeError("boom")
+        return real(*a, **k)
+
+    hours = np.arange(96) / 4.0
+    with mock.patch.object(_mf_opt, "_scoped_minimize", minimize):
+        plan = _mf_opt.HeatPumpOptimizer(ThermalModel(ThermalParameters(dhw_enabled=hot)), OptimizationConfig()).optimize(inputs=_lx_inputs(
+            initial_state=ThermalState(room_temperature=20.5, slab_temperature=24.0, dhw_temperature=48.0, outdoor_temperature=-3.0),
+            prices=1.0 + 0.6 * np.sin(hours / 6.0 * np.pi), outdoor_temps=np.full(96, -3.0), start_time=_lx_start, **limits))
+    legs = np.asarray(plan.power_schedule), np.asarray(plan.dhw_power_schedule if hot else 0.0)
+    return plan.status, float(sum(leg.sum() for leg in legs)) / 4.0, len(asked), legs
+
+
+_mf_pin = np.full(96, np.nan)
+_mf_pin[8:16] = 0.0
+_mf_days = {name: [_mf_solve(fails, hot, **limits) for fails in (lambda n: False, lambda n: True, lambda n: n > 1)]
+            for name, hot, limits in (("hot water", True, {}), ("space alone", False, {}), ("pinned off", True, {"space_pins": _mf_pin}))}
+R.check(
+    "a solve whose descents raise says failed, and never ships the all-off plan as optimal; with the first alone "
+    "sound, and with none raising (the null control), it solves and heats",
+    all(not run[0].startswith("failed") and run[1] > 5.0 for sound, _, later in _mf_days.values() for run in (sound, later))
+    and all(every[0].startswith("failed (boom") for _, every, _ in _mf_days.values()),
+    f"{ {name: [run[:3] for run in runs] for name, runs in _mf_days.items()} }",
+)
+
+
 R.section("#4457: an override's relative price, built by OverrideEvent.from_setpoint")
 
 # The override event moved from the coordinator into the comfort-learning
@@ -11921,7 +11980,7 @@ def _xi_live(minutes, how, kind="fit", commands=None):
             frozen = how == "freeze" and sid.phase == _sw_sid.PHASE_STEP
             with _xi_mock.patch.object(_sw_sid, "hold_reason", (lambda *a, **k: "frozen") if frozen else _sw_sid.hold_reason):
                 data = await c._async_update_data()
-            ahead = c.update_interval.total_seconds() / 60.0
+            ahead = round(c.update_interval.total_seconds() / 60.0, 1)  # a what-if step's milliseconds come off the wait
             if commands is not None:
                 commands.extend((now, kw, ahead) for kw in given)
             running = sid.phase in (_sw_sid.PHASE_SETTLING, _sw_sid.PHASE_STEP, _sw_sid.PHASE_RELAX)
