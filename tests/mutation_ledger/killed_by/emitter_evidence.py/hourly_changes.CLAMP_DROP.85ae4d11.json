@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitter_evidence.py:hourly_changes CLAMP_DROP 85ae4d11",
+  "killed_by": "tests/features_model.py",
+  "old": "    covered = float(np.minimum(np.diff(hour[paired], prepend=-math.inf), 1.0).sum())",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`covered = float((np.diff(hour[paired], prepend=-math.inf)).sum())`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=3."
+}

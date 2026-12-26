@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitter_evidence.py:EmitterEvidence.outlet_over_curve RETURN_DEL 3fb92c1e",
+  "killed_by": "tests/features_model.py",
+  "old": "        return max((over for _, over in self._over), default=0.0)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}

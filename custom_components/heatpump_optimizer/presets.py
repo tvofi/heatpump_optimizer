@@ -37,6 +37,8 @@ from .const import (
     CONF_LOWER_EMITTER,
     CONF_UPPER_EMITTER,
     DEFAULT_HEATED_AREA,
+    EMITTER_FLOOR as EMITTER_FLOOR,
+    EMITTER_RADIATORS as EMITTER_RADIATORS,
     finite_float,
 )
 from .entry_config import EntryConfig
@@ -114,15 +116,13 @@ _ERA_LOSS_W_PER_M2K = {
 }
 
 # --- Emitters --------------------------------------------------------------
-EMITTER_FLOOR = "floor"
-EMITTER_RADIATORS = "radiators"
-EMITTERS: tuple[str, ...] = (EMITTER_FLOOR, EMITTER_RADIATORS)
 
 # A heated screed or slab is a large thermal store that is *actively charged*,
 # so floor heating raises effective thermal mass well beyond the same house
 # with radiators. Kept separate from the structural mass above because the two
 # are physically distinct: one is what the building is, the other is what the
 # heating system couples into.
+EMITTERS: tuple[str, ...] = (EMITTER_FLOOR, EMITTER_RADIATORS)
 _EMITTER_SLAB_MASS_PER_M2 = 0.045  # kWh/°C per m² of floor-heated area
 # Response time in hours, which bounds how far ahead load can usefully shift.
 _EMITTER_RESPONSE_HOURS = {EMITTER_FLOOR: 4.0, EMITTER_RADIATORS: 0.3}

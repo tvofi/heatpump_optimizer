@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitter_evidence.py:read CMP_BOUND 3d6509f8",
+  "killed_by": "tests/features_model.py",
+  "old": "        refused=served.space > 0.0 and served.dhw > 0.0)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`refused=served.space >= 0.0 and served.dhw > 0.0)`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
+}

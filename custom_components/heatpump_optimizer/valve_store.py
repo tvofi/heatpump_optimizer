@@ -21,6 +21,7 @@ from .const import (
     CONF_PUMP_INLET, CONF_TANK_COUPLING, PUMP_INLET_JOINING_PIPE, PUMP_INLETS, TANK_COUPLING_JOINED, TANK_COUPLINGS,
     TOPOLOGY_TWO_TANK_4WAY, WOOD_TANK_MAX_TEMP, WOOD_TANK_MIN_MARGIN,
 )
+from .emitters import FLOOR_FLOW_MAX_C, emitter_circuits
 from .zone_groups import (
     ZoneArrays, sum_groups, with_zone_temperatures, zone_arrays, zone_loss, zone_temperatures,
 )
@@ -210,8 +211,10 @@ def tank_charge_rate(
 
 
 def valve_ua(p: ThermalParameters) -> float:
-    """Every emitter's conductance behind a valve, kW/K, backed out of the
-    nameplate output at the design flow-to-zone difference."""
+    """Every emitter's conductance behind a valve, kW/K, backed out of the nameplate output at the
+    design flow-to-zone difference until the house's own evidence moves it (:func:`emitter_circuits`)."""
+    if p.emitter_evidence > 0.0:
+        return emitter_circuits(p).total
     return (
         p.max_electrical_power * p.cop_nominal_floored
         / p.emitter_design_delta_t_floored
@@ -269,7 +272,11 @@ def valve_flow_set(
     with both in it (R11-VALVE-REFERENCE). Two zones take the upper floor's
     loss and ``lower_heat_loss_coefficient``: a direct slab sums them; behind a
     valve-fed slab each term weighs a zone as the steady ``_two_zone_rates``
-    solution weighs it in the room the thermostat reads (R11-SEAM-two-zone-slab)."""
+    solution weighs it in the room the thermostat reads (R11-SEAM-two-zone-slab).
+
+    Where that flow is what gets written, evidence raises it to :data:`FLOOR_FLOW_MAX_C`
+    and the pump's maximum outlet at most, or to what the nameplate figure asks."""
+    upper_loss = heat_loss_coefficient
     target = (p.mixing_valve_target or p.comfort_ceiling) if valve_target is None else float(valve_target)
     free_heat_kw = 0.0
     if not p.two_zone_enabled:
@@ -284,8 +291,9 @@ def valve_flow_set(
             free_heat_kw = room_heat_kw[0] + room_heat_kw[1]
     else:
         r, c, k_slab = p.upper_floor_area_ratio, p.inter_zone_transfer, p.slab_heat_transfer_floored
-        ua_rad = p.radiator_power_fraction * emitter_ua
-        ua_floor = (1.0 - p.radiator_power_fraction) * emitter_ua
+        share = p.radiator_power_fraction if p.emitter_evidence <= 0.0 else emitter_circuits(p).radiator_share
+        ua_rad = share * emitter_ua
+        ua_floor = (1.0 - share) * emitter_ua
         ua_slab = ua_floor * k_slab / (ua_floor + k_slab)  # the slab in series
         w_upper = r * (ua_slab + lower_heat_loss_coefficient + c) + (1.0 - r) * c
         w_lower = r * c + (1.0 - r) * (ua_rad + heat_loss_coefficient + c)
@@ -296,13 +304,18 @@ def valve_flow_set(
         emitter_ua = (w_upper * ua_rad + w_lower * ua_slab) / w_sum
         heat_loss_coefficient = (
             w_upper * heat_loss_coefficient + w_lower * lower_heat_loss_coefficient) / w_sum
-    return mixing_valve.flow_setpoint(
+    flow = mixing_valve.flow_setpoint(
         target_temp=target,
         outdoor_temp=outdoor_temp,
         heat_loss_coefficient=heat_loss_coefficient,
         emitter_ua=emitter_ua,
         free_heat_kw=free_heat_kw,
     )
+    if p.emitter_evidence <= 0.0 or not p.valve_flow_written:
+        return flow
+    limit, today = min(FLOOR_FLOW_MAX_C, p.pump_max_outlet_c or FLOOR_FLOW_MAX_C), replace(p, emitter_evidence=0.0)
+    return min(flow, max(limit, valve_flow_set(
+        today, valve_target, outdoor_temp, upper_loss, valve_ua(today), lower_heat_loss_coefficient, room_heat_kw)))
 
 
 def tank_bounded_draw(
@@ -392,8 +405,8 @@ def _valve_draw_circuits(
             p.heat_loss_coefficient, wind_speed, precipitation)
         flow_set = valve_flow_set(p, None, outdoor_temp, u_eff, ua)
         return [(ua, flow_set, state.slab_temperature)]
-    ua_rad = p.radiator_power_fraction * valve_ua(p)
-    ua_floor = (1.0 - p.radiator_power_fraction) * valve_ua(p)
+    _, _, ua, share = emitter_circuits(p)
+    ua_rad, ua_floor = share * ua, (1.0 - share) * ua
     u_upper, u_lower = model._zone_loss(wind_speed, precipitation)
     flow_set = valve_flow_set(
         p, None, outdoor_temp, u_upper, ua_rad + ua_floor, u_lower)
@@ -700,7 +713,9 @@ def series_lift(
 def two_zone_uas(p: ThermalParameters) -> tuple[float, float]:
     """The radiator and floor circuits' conductances behind a two-zone valve,
     kW/K, backed out of the nameplate output at the design flow-to-zone
-    difference, for the scalar step and its batch twin."""
+    difference until the evidence moves them, for the scalar step and its batch twin."""
+    if p.emitter_evidence > 0.0:
+        return emitter_circuits(p)[:2]
     design_power = p.max_electrical_power * p.cop_nominal_floored
     design_dt = p.emitter_design_delta_t_floored
     return (

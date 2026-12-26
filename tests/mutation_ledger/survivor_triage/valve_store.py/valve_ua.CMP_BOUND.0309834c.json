@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:valve_ua CMP_BOUND 0309834c",
+  "old": "    if p.emitter_evidence > 0.0:",
+  "reason": "Equivalent (CMP_BOUND, `>` -> `>=`): at exactly 0, the one value the arms differ on, `emitter_circuits` returns `nameplate_emitters`, whose total is the same expression in the same order as the nameplate return below, so both give the same bits.",
+  "verdict": "equivalent"
+}

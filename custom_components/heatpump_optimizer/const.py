@@ -721,6 +721,8 @@ CONF_BUILDING_FOUNDATION: Final = "building_foundation"
 CONF_HEATED_AREA: Final = "heated_area_m2"
 CONF_UPPER_EMITTER: Final = "upper_floor_emitter"
 CONF_LOWER_EMITTER: Final = "lower_floor_emitter"
+EMITTER_FLOOR: Final = "floor"
+EMITTER_RADIATORS: Final = "radiators"
 
 DEFAULT_BUILDING_PRESET_ENABLED: Final = False
 DEFAULT_HEATED_AREA: Final = 140.0

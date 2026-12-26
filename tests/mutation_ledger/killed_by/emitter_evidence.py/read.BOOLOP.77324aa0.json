@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitter_evidence.py:read BOOLOP 77324aa0",
+  "killed_by": "tests/features_model.py",
+  "old": "        hour, tank_c, outlet.ok_value, 0.0 if heat_kw is not None and served.space <= 0.0 < served.dhw else heat_kw,",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`hour, tank_c, outlet.ok_value, 0.0 if heat_kw is not None or served.space <= 0.0 < served.dhw else heat_kw,`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=3."
+}

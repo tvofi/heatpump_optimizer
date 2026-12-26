@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitter_evidence.py:EmitterEvidence._carried_slab CLAMP_DROP 5e306b31",
+  "killed_by": "tests/features_model.py",
+  "old": "        floor_kw = circuits[1] * max(0.0, outlet_c - self._slab_c)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`floor_kw = circuits[1] * (0.0)`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=2."
+}
