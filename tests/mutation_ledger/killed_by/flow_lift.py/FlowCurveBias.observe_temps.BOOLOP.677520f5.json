@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/flow_lift.py:FlowCurveBias.observe_temps BOOLOP 677520f5",
-  "killed_by": "tests/solar_alignment.py",
-  "old": "        self.last_return_c = float(returned) if returned is not None and np.isfinite(returned) else None",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`self.last_return_c = float(returned) if returned is not None or np.isfinite(returned) else None`) took tests/solar_alignment.py from rc=0 failed=0 to rc=1 failed=1."
-}

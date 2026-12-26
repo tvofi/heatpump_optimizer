@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/scenario_savings.py:_resolve_entity_price GUARD_OFF 6719dcd4",
-  "old": "    if raw_state in (\"unknown\", \"unavailable\", \"\") and not (isinstance(attrs, dict) and attrs):",
-  "reason": "Equivalent: the guard returns (None, 'entity_unavailable') for a state with no usable attribute dict. Without it, attrs that are not a non-empty dict give unit_hint None, and _entity_price_check returns (None, 'entity_unavailable') on its first line for exactly `not isinstance(attrs, dict) or not attrs`, which the caller returns unchanged, before any latch or log.",
-  "verdict": "equivalent"
-}

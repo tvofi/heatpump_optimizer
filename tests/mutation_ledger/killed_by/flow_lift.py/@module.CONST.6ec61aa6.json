@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/flow_lift.py:<module> CONST 6ec61aa6",
-  "killed_by": "tests/features_model.py",
-  "old": "CHARGE_OFFSET_COIL_PRIOR_K = 10.0",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CONST (`CHARGE_OFFSET_COIL_PRIOR_K = 20.0`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/hybrid_source.py:observed RETURN_DEL d873190f",
-  "killed_by": "tests/features_model.py",
-  "old": "    return _OBSERVED.get(coord, _DEFAULT_OBSERVED) if type(coord).__weakrefoffset__ else _DEFAULT_OBSERVED",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
-}

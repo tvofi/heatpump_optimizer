@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/scenario_offer.py:pending_scenario_field RETURN_DEL 2acd13a9",
-  "killed_by": "tests/features_surface.py",
-  "old": "    return {\"scenario_price\": entry_live_scenario_state(hass, cfg, cur, spot_price, now, owner=owner)[0]}",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
-}

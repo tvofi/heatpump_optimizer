@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/scenario_offer.py:_finite_field CMP_BOUND 02630076",
-  "killed_by": "tests/features_surface.py",
-  "old": "    if not math.isfinite(val) or (gt_zero and val <= 0.0) or (min_val is not None and val < min_val):",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if not math.isfinite(val) or (gt_zero and val < 0.0) or (min_val is not None and val < min_val):`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=3. Each of the 2 sites under this anchor was killed."
-}

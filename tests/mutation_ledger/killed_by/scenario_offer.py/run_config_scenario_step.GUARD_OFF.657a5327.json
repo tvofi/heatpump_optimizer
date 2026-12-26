@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/scenario_offer.py:run_config_scenario_step GUARD_OFF 657a5327",
-  "killed_by": "tests/features_surface.py",
-  "old": "            if bool(cleaned.get(c.CONF_SCENARIO_SAVINGS_ENABLED)):",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
-}

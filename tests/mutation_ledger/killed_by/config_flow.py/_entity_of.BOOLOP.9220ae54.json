@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/config_flow.py:_entity_of BOOLOP 9220ae54",
-  "killed_by": "tests/config_flow_steps.py",
-  "old": "    plain = [d for d in domains if device_class is not None and d not in _DEVICE_CLASS_DOMAINS]",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`plain = [d for d in domains if device_class is not None or d not in _DEVICE_CLASS_DOMAINS]`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=2."
-}

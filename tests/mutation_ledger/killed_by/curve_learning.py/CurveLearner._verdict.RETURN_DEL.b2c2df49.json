@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/curve_learning.py:CurveLearner._verdict RETURN_DEL b2c2df49",
-  "killed_by": "tests/typing_ruler.py",
-  "old": "        return None if worst is None else int(worst > 0.0) + int(worst >= COMFORT_MARGIN_C)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/driving_grade.py:day_drivers CMP_BOUND 720e6fc1",
-  "killed_by": "tests/features_surface.py",
-  "old": "        saved[\"cheap_hours\" if float(price) < mean_spot else \"dear_hours\"] += mean_spot * kwh_at - sek_at",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`saved[\"cheap_hours\" if float(price) <= mean_spot else \"dear_hours\"] += mean_spot * kwh_at - sek_at`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
-}

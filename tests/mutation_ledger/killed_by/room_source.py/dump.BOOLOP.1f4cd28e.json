@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/room_source.py:dump BOOLOP 1f4cd28e",
-  "killed_by": "tests/features_surface.py",
-  "old": "        if st.unknown and not learned:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if st.unknown or not learned:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
-}

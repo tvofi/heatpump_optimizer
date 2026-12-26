@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/zone_groups.py:_read_numbers BOOLOP 3ba77cf4",
-  "killed_by": "tests/features_inputs.py",
-  "old": "        if key in read and read[key] < 0.0:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if key in read or read[key] < 0.0:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=5."
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:tanks_coupled BOOLOP 0b8b1121",
-  "killed_by": "tests/features_model.py",
-  "old": "    return p.tank_coupling == TANK_COUPLING_JOINED and p.pump_inlet == PUMP_INLET_JOINING_PIPE",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return p.tank_coupling == TANK_COUPLING_JOINED or p.pump_inlet == PUMP_INLET_JOINING_PIPE`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=3."
-}

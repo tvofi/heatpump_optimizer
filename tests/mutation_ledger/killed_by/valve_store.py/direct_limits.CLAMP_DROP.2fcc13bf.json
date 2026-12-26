@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:direct_limits CLAMP_DROP 2fcc13bf",
-  "killed_by": "tests/features_model.py",
-  "old": "    ceiling = p.flow_heat_c if p.pump_max_outlet_c is None else min(p.flow_heat_c, p.pump_max_outlet_c)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`ceiling = p.flow_heat_c if p.pump_max_outlet_c is None else (p.flow_heat_c)`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=2."
-}

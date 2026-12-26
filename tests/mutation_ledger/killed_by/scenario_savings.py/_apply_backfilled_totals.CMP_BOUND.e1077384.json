@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/scenario_savings.py:_apply_backfilled_totals CMP_BOUND e1077384",
-  "killed_by": "tests/features_surface.py",
-  "old": "        if kwh > 0 or name != SCENARIO_COMFORT_LINE:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if kwh >= 0 or name != SCENARIO_COMFORT_LINE:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=5."
-}

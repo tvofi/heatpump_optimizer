@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/cop_law.py:derated_cop CMP_BOUND e820db37",
-  "killed_by": "tests/features_model.py",
-  "old": "    return np.where(np.asarray(cop) >= 1.0, np.maximum(prod, 1.0), prod)[()]",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return np.where(np.asarray(cop) > 1.0, np.maximum(prod, 1.0), prod)[()]`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=4."
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/notifier.py:floor_return_silence CMP_BOUND 45818dd0",
-  "killed_by": "tests/features_surface.py",
-  "old": "    if utc_elapsed_seconds(now, since) < FLOOR_RETURN_SILENT_MINUTES * 60.0:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if utc_elapsed_seconds(now, since) <= FLOOR_RETURN_SILENT_MINUTES * 60.0:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
-}

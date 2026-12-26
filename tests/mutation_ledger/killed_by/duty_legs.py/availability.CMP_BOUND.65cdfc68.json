@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/duty_legs.py:availability CMP_BOUND 65cdfc68",
-  "killed_by": "tests/features_plan.py",
-  "old": "    charged &= lost > 0",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`charged &= lost >= 0`) took tests/features.py from rc=0 failed=0 to rc=1 failed=1. Re-pointed to tests/features_plan.py when the checks that kill it moved there (tests/features.py is frozen, R11-OWNER-FEATURES-SPLIT): `mutant_run.py --spec` drove it against tests/features_plan.py and printed KILLED."
-}

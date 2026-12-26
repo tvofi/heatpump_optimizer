@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/plan_breach.py:_held_by RETURN_DEL d2548623",
-  "killed_by": "tests/features_surface.py",
-  "old": "    return REASON_IDLE_FUSE if limits.cap_reasons is None else str(limits.cap_reasons[step])",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=14."
-}

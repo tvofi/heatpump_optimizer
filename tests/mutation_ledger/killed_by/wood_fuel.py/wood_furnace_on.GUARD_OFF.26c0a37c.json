@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/wood_fuel.py:wood_furnace_on GUARD_OFF 26c0a37c",
-  "killed_by": "tests/features_surface.py",
-  "old": "    if CONF_WOOD_FURNACE_ENABLED in config:",
-  "reason": "Recorded by `mutation_table.py --drain`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
-}

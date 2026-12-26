@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/plan_step.py:covering_index CMP_BOUND 0f19d7e4",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        span = start - previous if i > 0 else lone_span",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`span = start - previous if i >= 0 else lone_span`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

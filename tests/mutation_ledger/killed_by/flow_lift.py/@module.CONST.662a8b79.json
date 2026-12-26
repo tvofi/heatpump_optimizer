@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/flow_lift.py:<module> CONST 662a8b79",
-  "killed_by": "tests/features_model.py",
-  "old": "CHARGE_OFFSET_DHW_MAX_K = 25.0",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CONST (`CHARGE_OFFSET_DHW_MAX_K = 50.0`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
-}
