@@ -41,8 +41,11 @@ from .thermal_model import (
 )
 from .zone_groups import ZoneGroupSpec, house_temperatures, zone_arrays, zone_temperatures
 
-#: The lower floor's key among the splits. No group id has a space, so no group can take it.
+#: The lower floor's key among the splits. No group id has a space, so no group can take it, as one could take ``lower``.
 LOWER = "lower floor"
+
+#: The entry's inputs a zone's thermometer is read from, by the zone's key. A group names its own, ``sensor_entity``.
+SENSOR_KEYS: Mapping[str, tuple[str, ...]] = {LOWER: (CONF_LOWER_FLOOR_TEMP_ENTITY,)}
 
 
 class Split(NamedTuple):
@@ -69,15 +72,23 @@ class SplitZone(NamedTuple):
         return state.zone_temperatures[self.place] if self.place and state.zone_temperatures else state.lower_floor_temperature
 
 
+def split_keys(params: ThermalParameters) -> tuple[str, ...]:
+    """The key each zone after the first has among the splits: a group's id, and ``LOWER`` for the lower floor."""
+    return tuple(g.group_id for g in params.zone_groups[1:]) or (LOWER,) * (len(params.zones) - 1)
+
+
+def inputs_set(key: str, config: Any) -> bool:
+    """Whether the entry has every input the zone at ``key`` reads its thermometer from; a group reads none of the entry's."""
+    return all(getattr(config, name) for name in SENSOR_KEYS.get(key, ()))
+
+
 def split_zones(params: ThermalParameters, config: Any) -> tuple[SplitZone, ...]:
-    """The zones after the first that have their own thermometer: groups, or the lower floor, or none."""
-    if params.nzone_active:
-        return tuple(
-            SplitZone(group.group_id, base, group.thermal_mass_kwh_per_k, place=i)
-            for i, (group, base) in enumerate(zip(params.zone_groups, params.zone_loss_bases)) if i and group.sensor_entity)
-    if not params.two_zone_enabled or not config.lower_floor_temp_entity:
-        return ()
-    return (SplitZone(LOWER, params.lower_floor_heat_loss, params.lower_floor_thermal_mass, (CONF_LOWER_FLOOR_TEMP_ENTITY,)),)
+    """The zones after the first that have their own thermometer."""
+    rows = zip(split_keys(params), params.zones[1:], params.zone_loss_bases[1:])
+    return tuple(
+        SplitZone(key, base, zone.thermal_mass_kwh_per_k, SENSOR_KEYS.get(key, ()), place)
+        for place, (key, zone, base) in enumerate(rows, 1)
+        if inputs_set(key, config) and (zone.sensor_entity or key in SENSOR_KEYS))
 
 
 def clipped(ratio: float) -> float:
