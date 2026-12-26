@@ -13262,7 +13262,7 @@ def _single_valve_charge_landing():
                        buffer_tank_temperature=26.0, outdoor_temperature=-5.0)
     _sd = _thermostat_demand(
         _sm, _ss, 21.0, -5.0, 0.0, 0.0, 0.0, 0.25, _sp.slab_heat_transfer_floored)
-    _, _sdt, _, _ = single_valve_rates(_sp, 26.0, 25.0, _sd, -5.0, _su, None, 0.25)
+    _, _sdt, _, _ = single_valve_rates(_sp, 26.0, [25.0], _sd, -5.0, _su, None, 0.25)
     return 26.0 + float(_sdt) * 0.25, valve_flow_set(_sp, None, -5.0, _su, valve_ua(_sp))
 
 

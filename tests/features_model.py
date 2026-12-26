@@ -1093,10 +1093,10 @@ _hy_c2 = _hy_vs.two_zone_lift(
 _hy_p1 = _hy_params(False)
 _hy_fl1 = _hy_vs.valve_flow_set(_hy_p1, None, -5.0, _hy_p1.heat_loss_coefficient, _hy_vs.valve_ua(_hy_p1))
 _hy_c1 = _hy_vs.single_valve_rates(
-    _hy_p1, 26.0, _hy_fl1 - 0.1, 3.0, -5.0, _hy_p1.heat_loss_coefficient, None, 0.25,
+    _hy_p1, 26.0, [_hy_fl1 - 0.1], 3.0, -5.0, _hy_p1.heat_loss_coefficient, None, 0.25,
     _hy_vs.SourceStep(_hy_math.inf, None, 5.0))
 _hy_z1 = [_hy_vs.single_valve_rates(
-    _hy_p1, 26.0, 22.0, 3.0, -5.0, _hy_p1.heat_loss_coefficient, None, 0.25, src)
+    _hy_p1, 26.0, [22.0], 3.0, -5.0, _hy_p1.heat_loss_coefficient, None, 0.25, src)
     for src in (None, _hy_vs.SourceStep(0.0, None, 5.0))]
 R.check(
     "hybrid source: each circuit's emitter heat is its store plus its source share, a tenth of "
@@ -1104,9 +1104,9 @@ R.check(
     "source is the step without one",
     abs(float(_hy_c2[0] + _hy_c2[2]) - _hy_ua2[0] * (_hy_f2 - 29.9)) < 1e-12
     and abs(float(_hy_c2[1] + _hy_c2[3]) - _hy_ua2[1] * (_hy_f2 - 29.8)) < 1e-12
-    and abs(float(_hy_c1[0]) - _hy_vs.valve_ua(_hy_p1) * 0.1) < 1e-9
-    and all(float(a) == float(b) for a, b in zip(*_hy_z1)),
-    f"two-zone {[float(x) for x in _hy_c2]}; single {float(_hy_c1[0])}; zero cap {_hy_z1}",
+    and abs(float(_hy_c1[0][0]) - _hy_vs.valve_ua(_hy_p1) * 0.1) < 1e-9
+    and all(np.array_equal(a, b) for a, b in zip(*_hy_z1)),
+    f"two-zone {[float(x) for x in _hy_c2]}; single {float(_hy_c1[0][0])}; zero cap {_hy_z1}",
 )
 
 # A hold under the curve lifts to the curve, the larger of the two. A zone
@@ -1117,12 +1117,12 @@ _hy_low_hold = (_hy_lift(35.0, 24.0, 30.0, 5.0, 15.0, 2.0, hold=30.0), _hy_lift(
 _hy_hot2 = _hy_vs.two_zone_lift(
     _hy_p2, (31.0, 29.8, 26.0), _hy_f2, 0.0, 0.0, 0.25, _hy_vs.SourceStep(_hy_math.inf, None, 5.0))
 _hy_hot1 = _hy_vs.single_valve_rates(
-    _hy_p1, 26.0, _hy_fl1 + 1.0, 3.0, -5.0, _hy_p1.heat_loss_coefficient, None, 0.25,
+    _hy_p1, 26.0, [_hy_fl1 + 1.0], 3.0, -5.0, _hy_p1.heat_loss_coefficient, None, 0.25,
     _hy_vs.SourceStep(_hy_math.inf, None, 5.0))
 _hy_hold_src = _hy_vs.SourceStep(_hy_math.inf, 40.0, 5.0)
 _hy_hot2h = _hy_vs.two_zone_lift(_hy_p2, (31.0, 31.0, 26.0), _hy_f2, 0.0, 0.0, 0.25, _hy_hold_src)
 _hy_hot1h = _hy_vs.single_valve_rates(
-    _hy_p1, 26.0, _hy_fl1 + 1.0, 3.0, -5.0, _hy_p1.heat_loss_coefficient, None, 0.25, _hy_hold_src)
+    _hy_p1, 26.0, [_hy_fl1 + 1.0], 3.0, -5.0, _hy_p1.heat_loss_coefficient, None, 0.25, _hy_hold_src)
 _hy_tiny = _hy_params(True, litres=2.0)
 _hy_tb = _hy_vs.two_zone_lift(
     _hy_tiny, (25.0, 20.0, 40.0), 30.0, 0.0, 0.0, 0.25, _hy_vs.SourceStep(_hy_math.inf, None, 5.0))
@@ -1138,13 +1138,13 @@ R.check(
     "second store, behind the two-tank layout it is",
     _hy_low_hold[0] == _hy_low_hold[1]
     and float(_hy_hot2[0]) == 0.0 and float(_hy_hot2[2]) == 0.0
-    and float(_hy_hot1[0]) == 0.0 and float(_hy_hot1[3]) == 0.0
-    and all(float(x) == 0.0 for x in _hy_hot2h) and float(_hy_hot1h[0]) == 0.0
+    and float(_hy_hot1[0][0]) == 0.0 and float(_hy_hot1[3]) == 0.0
+    and all(float(x) == 0.0 for x in _hy_hot2h) and float(_hy_hot1h[0][0]) == 0.0
     and float(_hy_hot1h[3]) == 0.0
     and abs(float(_hy_tb[0] + _hy_tb[1]) - _hy_tb_want) < 1e-12 and float(_hy_tb[2] + _hy_tb[3]) == 0.0
     and _hy_vs.two_tank_active(_hy_params(True), _hy_wood_st) is False
     and _hy_vs.two_tank_active(_hy_wood_p, _hy_wood_st) is True,
-    f"hold {_hy_low_hold}; zone above {[float(x) for x in _hy_hot2]} / {float(_hy_hot1[0])}; "
+    f"hold {_hy_low_hold}; zone above {[float(x) for x in _hy_hot2]} / {float(_hy_hot1[0][0])}; "
     f"bounded {float(_hy_tb[0] + _hy_tb[1])} want {_hy_tb_want}",
 )
 
@@ -1153,8 +1153,8 @@ R.check(
 _hy_p = _hy_params(False)
 _hy_flow = _hy_vs.valve_flow_set(_hy_p, None, -5.0, _hy_p.heat_loss_coefficient, _hy_vs.valve_ua(_hy_p))
 _hy_ret = _hy_water_side(_hy_flow, 22.0, 30.0, 5.0, 15.0, 1.0)[0]
-_hy_q, _hy_dT, _, _hy_src = _hy_vs.single_valve_rates(
-    _hy_p, _hy_ret, 22.0, 3.0, -5.0, _hy_p.heat_loss_coefficient, None, 0.25,
+(_hy_q,), _hy_dT, _, _hy_src = _hy_vs.single_valve_rates(
+    _hy_p, _hy_ret, [22.0], 3.0, -5.0, _hy_p.heat_loss_coefficient, None, 0.25,
     _hy_vs.SourceStep(_hy_math.inf, None, 5.0))
 _hy_loss = _hy_p.buffer_tank_heat_loss_coefficient * (_hy_ret - 20.0)
 _hy_emit = _hy_vs.valve_ua(_hy_p) * (_hy_flow - 22.0)
@@ -1810,7 +1810,7 @@ _TR_DRIVERS = {
     ("valve_store", "combi_net_floored_kw"): (
         lambda r: _tr_vs.combi_net_floored_kw(_tr_combi[r], 45.0, -100.0, 0.25), "less"),
     ("valve_store", "single_valve_rates"): (
-        lambda r: _tr_vs.single_valve_rates(_tr_tm_model(r, "one zone, valve").params, 50.0, 24.0, 0.0,
+        lambda r: _tr_vs.single_valve_rates(_tr_tm_model(r, "one zone, valve").params, 50.0, [24.0], 0.0,
                                             -5.0, 0.1, None, 0.25)[1], "less"),
     ("valve_store", "valve_charge_demand"): (
         lambda r: _tr_vs.valve_charge_demand(_tr_tm_model(r), _tr_state(False), 2.0, -5.0, 0.0, 0.0, 0.25),
@@ -2735,8 +2735,8 @@ R.check(
 )
 # Factor composition (note dr-double): k on the law once, never k^2.
 _hm_p = _hm_tm.ThermalParameters(mixing_valve_mode="manual", buffer_tank_volume=300.0)
-_q1 = _hm_vs.single_valve_rates(_hm_p, 45.0, 24.0, 3.0, 0.0, 0.2, None, 0.25)[0]
-_q2 = _hm_vs.single_valve_rates(_hm_p, 45.0, 24.0, 3.0, 0.0, 0.2, None, 0.25, emitter_factor=0.7)[0]
+_q1 = _hm_vs.single_valve_rates(_hm_p, 45.0, [24.0], 3.0, 0.0, 0.2, None, 0.25)[0][0]
+_q2 = _hm_vs.single_valve_rates(_hm_p, 45.0, [24.0], 3.0, 0.0, 0.2, None, 0.25, emitter_factor=0.7)[0][0]
 R.check("the single-zone law with factor k delivers k x its factor-1 kW while unbound", abs(_q2 - 0.7 * _q1) < 1e-12,
         f"{_q1} {_q2}")
 R.check(
@@ -5797,7 +5797,7 @@ R.check("a metered step still warms the zones with room heat",
         > _rh_met[0].upper_floor_temperature + _rh_met[0].lower_floor_temperature + 1e-3,
         f"{[(s.upper_floor_temperature, s.lower_floor_temperature) for s in _rh_met]}")
 _rh_sp = _tr_params(None, **_TR_PLANTS["one zone, valve"])
-_rh_q = [_tr_vs.single_valve_rates(_rh_sp, 50.0, 24.0, 3.0, -5.0, 0.3, None, 0.25, room_heat_kw=rk)[0] for rk in (None, (0.8, 0.8))]
+_rh_q = [_tr_vs.single_valve_rates(_rh_sp, 50.0, [24.0], 3.0, -5.0, 0.3, None, 0.25, room_heat_kw=rk)[0][0] for rk in (None, (0.8, 0.8))]
 R.check("the single-zone valve law draws less from the tank once room heat lowers its curve", _rh_q[1] < _rh_q[0] - 1e-6, f"{_rh_q}")
 
 R.section("R11-OWNER-TWO-TANK-COUPLING-COP P2: the joined tanks' coupling flux")
@@ -7357,7 +7357,7 @@ for _tz_on, _rad, _hot in ((False, 0.5, True), (True, 0.0, True), (True, 0.3, Tr
     _ct_p = np.random.default_rng(4859).uniform(0.0, 12.0 if _hot else 0.5, (5, 24))
     _ct_calls: list[int] = []
 
-    def _ct_law(*a: object, _law=_hm_tm.direct_excess_kw, _seen: list[int] = _ct_calls) -> object:
+    def _ct_law(*a: object, _law=_hm_vs.direct_excess_kw, _seen: list[int] = _ct_calls) -> object:
         _seen.append(1)
         return _law(*a)
 
@@ -7370,7 +7370,7 @@ for _tz_on, _rad, _hot in ((False, 0.5, True), (True, 0.0, True), (True, 0.3, Tr
         return [np.array([r[k] for r in rows]) for k in range(6)] + [
             bat[k] for k in ("room", "slab", "upper", "lower", "buffer", "refused")]
 
-    with mock.patch.object(_hm_tm, "direct_excess_kw", _ct_law), mock.patch.object(_hm_vs, "direct_excess_kw", _ct_law):
+    with mock.patch.object(_hm_vs, "direct_excess_kw", _ct_law):
         _ct_gated = _ct_walk()
         _ct_n = len(_ct_calls)
         with mock.patch.object(_hm_tm, "direct_limits", _ct_uncertified):
@@ -7413,13 +7413,13 @@ for _tz_on in (False, True):
 
 R.check(
     "direct_excess_kw: nothing under the bound, all of it at the ceiling, and never past it in one step",
-    _hm_tm.direct_excess_kw(5.0, 30.0, 1.0, 55.0, 4.0, 0.25) == 0.0
-    and _hm_tm.direct_excess_kw(5.0, 55.0, 1.0, 55.0, 4.0, 0.25) == 5.0
-    and _hm_tm.direct_excess_kw(5.0, 60.0, 1.0, 55.0, 4.0, 0.25) == 5.0
-    and _hm_tm.direct_excess_kw(20.0, 54.0, 9.0, 55.0, 1.0, 0.25) == 16.0
-    and _hm_tm.direct_excess_kw(20.0, 54.0, 9.0, 55.0, 4.0, 0.25) == 11.0
-    and _hm_tm.direct_excess_kw(5.0, 54.0, 1.0, 55.0, 4.0, 0.0) == 4.0
-    and np.array_equal(_hm_tm.direct_excess_kw(np.array([5.0, 5.0]), np.array([30.0, 60.0]), 1.0, 55.0, 4.0, 0.25), [0.0, 5.0]),
+    _hm_vs.direct_excess_kw(5.0, 30.0, 1.0, 55.0, 4.0, 0.25) == 0.0
+    and _hm_vs.direct_excess_kw(5.0, 55.0, 1.0, 55.0, 4.0, 0.25) == 5.0
+    and _hm_vs.direct_excess_kw(5.0, 60.0, 1.0, 55.0, 4.0, 0.25) == 5.0
+    and _hm_vs.direct_excess_kw(20.0, 54.0, 9.0, 55.0, 1.0, 0.25) == 16.0
+    and _hm_vs.direct_excess_kw(20.0, 54.0, 9.0, 55.0, 4.0, 0.25) == 11.0
+    and _hm_vs.direct_excess_kw(5.0, 54.0, 1.0, 55.0, 4.0, 0.0) == 4.0
+    and np.array_equal(_hm_vs.direct_excess_kw(np.array([5.0, 5.0]), np.array([30.0, 60.0]), 1.0, 55.0, 4.0, 0.25), [0.0, 5.0]),
 )
 
 # The inverse returns the draw the forward law delivers the heat at, floored
@@ -7918,7 +7918,7 @@ def _st_no_free(_real=_pl_opt._multi_start_minimize) -> object:
     return mock.patch.object(_pl_opt, "_multi_start_minimize", lambda *a, free_batch=None, **k: _real(*a, **k))
 
 
-_st_none = [mock.patch.object(_mod, "direct_excess_kw", lambda heat, *a: heat * 0.0) for _mod in (_hm_tm, _hm_vs)]
+_st_none = [mock.patch.object(_hm_vs, "direct_excess_kw", lambda heat, *a: heat * 0.0)]
 _st_hot = [_st_solve({"mixing_valve_mode": "none"}, False, 24.0), _st_solve({"mixing_valve_mode": "none"}, False, 24.0, 23.0, *_st_none),
            _st_solve({"mixing_valve_mode": "none"}, False, 24.0, 23.0, _st_no_free())]
 R.check("a summer solve with starts over the ceiling takes the evaluations, plan and objective it takes with no ceiling law, "
@@ -11865,9 +11865,9 @@ def _oe_at(p, position):
 
 def _oe_same_nameplate(p):
     """``p``'s moved circuits written as a nameplate and a share: every reader must agree with that house."""
-    c = _oe_em.emitter_circuits(p)
-    return _oe_replace(p, emitter_evidence=0.0, emitter_design_delta_t=p.max_electrical_power * p.cop_nominal / c.total,
-                       radiator_power_fraction=c.upper_share if p.two_zone_enabled else p.radiator_power_fraction)
+    first, *_ = _oe_em.emitter_circuits(p)
+    return _oe_replace(p, emitter_evidence=0.0, emitter_design_delta_t=p.max_electrical_power * p.cop_nominal / _oe_vs.valve_ua(p),
+                       radiator_power_fraction=first.share if p.two_zone_enabled else p.radiator_power_fraction)
 
 
 def _oe_readers(p):
@@ -11883,13 +11883,15 @@ def _oe_readers(p):
             *(x for row in _oe_vs._valve_draw_circuits(model, state, -5.0, 0.0, 0.0) for x in row)]
 
 
-for _oe_name, _oe_p in (("two zones", _oe_two), ("one zone", _oe_one)):
+# Straight circuits only: no nameplate states a bent one.
+_oe_straight = _oe_replace(_oe_two, zone_emitters=(("upper", (_oe_em.Emitter("fan_convectors"),)),))
+for _oe_name, _oe_p in (("two zones", _oe_straight), ("one zone", _oe_one)):
     _oe_got, _oe_want = _oe_readers(_oe_at(_oe_p, 0.7)), _oe_readers(_oe_same_nameplate(_oe_at(_oe_p, 0.7)))
     R.check(f"{_oe_name}: every reader of the emitter figure moves with the owner; null: today's figure answers otherwise",
             bool(_oe_np.allclose(_oe_got, _oe_want, rtol=1e-9)) and not _oe_np.allclose(_oe_got, _oe_readers(_oe_p), rtol=1e-3), f"{_oe_got} vs {_oe_want}")
     _oe_nameplate = 20.0 / 15.0
     R.check(f"{_oe_name}: position 0 is the nameplate expression to the bit",
-            _oe_vs.valve_ua(_oe_p) == _oe_nameplate and _oe_vs.two_zone_uas(_oe_p) == (0.5 * 20.0 / 15.0, 0.5 * 20.0 / 15.0))
+            _oe_vs.valve_ua(_oe_p) == _oe_nameplate and _oe_vs.two_zone_uas(_oe_p) == ((0.5 * 20.0 / 15.0,) * 2 if _oe_p.two_zone_enabled else (_oe_nameplate,)))
 
 _oe_stays = {
     "no_valve": dict(mixing_valve_mode="none"), "direct_slab": dict(topology_layout_override=_oe_c.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB),
@@ -11927,7 +11929,7 @@ R.check("a hybrid source and a room source each reach the stay from the entry",
             {"hybrid_source_enabled": True}, {"room_source_a_kind": "stove", "room_source_a_power_entity": "sensor.stove"})]
         == ["second_source", "second_source"])
 
-_oe_half = 0.5 ** (0.3 / 1.3)
+_oe_at_30 = (30 / 34) ** 0.3  # the design conductance at 34 K, stated at 30 K
 
 
 def _oe_series(ua, k):
@@ -11935,7 +11937,7 @@ def _oe_series(ua, k):
 
 
 for _oe_loss, _oe_slab, _oe_kind, _oe_wanted in (
-        (0.12, 0.6, "radiators", 0.12 * 36 / 34 * _oe_half), (0.18, 1.5, "floor", 0.18 * 36 / 14), (0.18, 1.5, None, 0.18 * 36 / 14)):
+        (0.12, 0.6, "radiators", 0.12 * 36 / 34 * _oe_at_30), (0.18, 1.5, "floor", 0.18 * 36 / 14), (0.18, 1.5, None, 0.18 * 36 / 14)):
     _oe_ua = _oe_em.emitter_ends(_oe_replace(_oe_one, heat_loss_coefficient=_oe_loss, slab_heat_transfer=_oe_slab, lower_floor_emitter=_oe_kind))[1]
     R.check(f"one zone of {_oe_kind}: the emitter, in series with the slab it has, gives the wanted output",
             _oe_ua[0] == 0.0 and abs((_oe_ua[1] if _oe_kind == "radiators" else _oe_series(_oe_ua[1], _oe_slab)) - _oe_wanted) < 1e-9, f"{_oe_ua}")
@@ -11946,11 +11948,11 @@ R.check("a slab too weak for the wanted output, or weaker than it, stops the emi
         all(abs(_oe_em.emitter_ends(p)[1][1] - 4 * _oe_wanted) < 1e-12 and _oe_ev.diagnostics_view(_oe_ev.EmitterEvidence(), p)["loop_too_weak"] for p in (_oe_weak, _oe_none))
         and not _oe_ev.diagnostics_view(_oe_ev.EmitterEvidence(), _oe_one)["loop_too_weak"])
 R.check("two zones: radiators straight to the air, the floor in series with its slab, whatever the pump",
-        _oe_np.allclose(_oe_em.emitter_ends(_oe_replace(_oe_two, max_electrical_power=2.0))[1], (0.0812, 0.326), atol=6e-4)
+        _oe_np.allclose(_oe_em.emitter_ends(_oe_replace(_oe_two, max_electrical_power=2.0))[1], (0.0918, 0.326), atol=6e-4)
         and _oe_em.emitter_ends(_oe_replace(_oe_two, max_electrical_power=2.0))[1] == _oe_em.emitter_ends(_oe_replace(_oe_two, house_heat_loss_scale=0.6, lower_floor_loss_ratio=0.7))[1])
-_oe_mid, (_oe_a, _oe_b) = _oe_em.emitter_circuits(_oe_at(_oe_two, 0.5)), _oe_em.emitter_ends(_oe_two)
+_oe_mid, (_oe_a, _oe_b) = _oe_vs.two_zone_uas(_oe_at(_oe_two, 0.5)), _oe_em.emitter_ends(_oe_two)
 R.check("between the ends each circuit lies on a log scale",
-        _oe_np.allclose(_oe_mid[:2], [_oe_math.sqrt(x * y) for x, y in zip(_oe_a, _oe_b)]) and abs(_oe_mid.total - sum(_oe_mid[:2])) < 1e-12)
+        _oe_np.allclose(_oe_mid, [_oe_math.sqrt(x * y) for x, y in zip(_oe_a, _oe_b)]) and abs(_oe_vs.valve_ua(_oe_at(_oe_two, 0.5)) - sum(_oe_mid)) < 1e-12)
 
 for _oe_e in (0.0, 0.5, 1.0):
     _oe_p = _oe_replace(_oe_at(_oe_two, _oe_e), topology_layout_override=_oe_c.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB, lower_floor_loss_ratio=0.8)
@@ -12111,7 +12113,7 @@ R.check("diagnostics: the position, both ends and what stands still; a stay outr
         and (_oe_ev.diagnostics_view(_oe_weak_house, _oe_replace(_oe_two, second_source=True))["position"],
              _oe_ev.diagnostics_view(_oe_weak_house, _oe_replace(_oe_two, second_source=True))["stands_still"]) == (0.0, "second_source"))
 
-_oe_stiff = _oe_replace(_oe_two, upper_floor_thermal_mass=0.05, emitter_evidence=0.5)
+_oe_stiff = _oe_replace(_oe_straight, upper_floor_thermal_mass=0.05, emitter_evidence=0.5)
 R.check("the step's stability count reads the moved split between the circuits",
         _oe_Model(_oe_stiff)._substeps_and_loss(0.0, 0.0, 1.0)[0] == _oe_Model(_oe_same_nameplate(_oe_stiff))._substeps_and_loss(0.0, 0.0, 1.0)[0]
         != _oe_Model(_oe_replace(_oe_same_nameplate(_oe_stiff), radiator_power_fraction=0.5))._substeps_and_loss(0.0, 0.0, 1.0)[0])
@@ -12236,7 +12238,8 @@ _oe_three._judge(_oe_two)
 R.check("exactly three hours of pairs with a still outlet are named as the store not being the limit", _oe_three.reason == "store_not_the_limit")
 _oe_w = 0.5
 R.check("a loop of exactly the wanted conductance stops the emitter at its cap, with no division by nothing",
-        _oe_em._first_circuit(_oe_w * _oe_em.FLOOR_DESIGN_DELTA_T_K, False, _oe_w) == _oe_em.SERIES_CAP * _oe_w)
+        _oe_em._first_value(
+            _oe_em.Emitter("floor"), _oe_w * _oe_em.FLOOR_DESIGN_DELTA_T_K, _oe_em.Slab(0, 5.0, _oe_w, "slab_temperature", "slab")) == _oe_em.SERIES_CAP * _oe_w)
 _oe_tight = _oe_replace(_oe_one, heat_loss_coefficient=0.3, slab_heat_transfer=0.01)
 _oe_cap = _oe_em.emitter_ends(_oe_tight)[1][1] / (_oe_em.SERIES_CAP - 1.0)
 _oe_tight = _oe_replace(_oe_tight, slab_heat_transfer=_oe_cap)
@@ -12399,7 +12402,7 @@ for _oy_zones, _oy_two in (("one zone", False), ("two zones", True)):
         _oy_p = _oe_P.from_config({**_oy_entry, "two_zone_mode": "on" if _oy_two else "off", "wood_furnace_enabled": True, **_oy_probes})
         R.check(f"a wood furnace in {_oy_zones}, {_oy_layout}, gives no stay: evidence moves the emitters",
                 (_oe_em.evidence_stay(_oy_p), _oy_p.two_zone_enabled, _oy_p.wood_tank_configured) == (None, _oy_two, bool(_oy_probes))
-                and _oe_em.emitter_circuits(_oe_at(_oy_p, 1.0)).total != _oe_em.emitter_circuits(_oy_p).total,
+                and _oe_vs.valve_ua(_oe_at(_oy_p, 1.0)) != _oe_vs.valve_ua(_oy_p),
                 str((_oe_em.evidence_stay(_oy_p), _oy_p.wood_tank_configured)))
 
 
@@ -12469,10 +12472,9 @@ for _oy_n in (1, 3, 8):
     _oy_want = (_oe_vs.valve_ua(_oy_p) * _tr_zg.zone_arrays(_oy_p.zone_groups).emitter_share).tolist()
     R.check(f"{_oy_n} zone groups: each conductance is the total times the group's share, to the bit",
             isinstance(_oy_got, list) and [x.hex() for x in _oy_got] == [x.hex() for x in _oy_want], f"{_oy_got} {_oy_want}")
-_oy_c = _oe_em.emitter_circuits(_oe_at(_oe_two, 0.7))
 R.check("two floors: the upper's and the lower's figures; one zone: its total",
-        _oe_em.zone_conductances(_oe_at(_oe_two, 0.7)) == [_oy_c.upper, _oy_c.lower]
-        and _oe_em.zone_conductances(_oe_at(_oe_one, 0.7)) == [_oe_em.emitter_circuits(_oe_at(_oe_one, 0.7)).total])
+        _oe_em.zone_conductances(_oe_at(_oe_two, 0.7)) == list(_oe_vs.two_zone_uas(_oe_at(_oe_two, 0.7)))
+        and _oe_em.zone_conductances(_oe_at(_oe_one, 0.7)) == [_oe_vs.valve_ua(_oe_at(_oe_one, 0.7))])
 
 
 R.section("R12-OWNER-EMITTER-CONDUCTANCE part 2: every floor its own emitters")
@@ -12777,9 +12779,9 @@ for (_fl_plant, _fl_fields), _fl_c in _fl_it.product(_FL_PLANTS.items(), _FL_COM
                 _fl_drift < 1e-9, f"{_fl_drift:.3g} K")
 _fl_ends = {c: _oe_em.emitter_ends(_oe_replace(_fl_house(*c, **_FL_VALVE), upper_floor_heat_loss=0.05, lower_floor_heat_loss=0.09))[1] for c in _FL_COMBOS}
 _fl_kw = 0.5 * 0.14 * 36.0
-_fl_rad_ua, _fl_floor_want = _fl_kw / 34.0 * _oe_em.RADIATOR_HALF_LOAD, _fl_kw / 14.0
+_fl_rad_ua, _fl_floor_want = _fl_kw / 34.0 * _oe_at_30, _fl_kw / 14.0
 _fl_through = {_FL_RAD: lambda ua: ua, _FL_FLOOR: lambda ua: _oe_series(ua, 0.7)}
-R.check("the first value of each circuit is its own floor's kind: 34 K and part load for radiators, 14 K through its slab for a floor",
+R.check("the first value of each circuit is its own floor's kind: 34 K on the bent law for radiators, 14 K through its slab for a floor",
         all(abs(_fl_through[k](ua) - (_fl_rad_ua if k == _FL_RAD else _fl_floor_want)) < 1e-12 for c in _FL_COMBOS for k, ua in zip(c, _fl_ends[c])), f"{_fl_ends}")
 _fl_reading = _oe_ev.Reading(1.0, 45.0, 40.0, 2.0, 19.0, 18.0, -5.0, 18.0, 20.0, 40.0)
 for _fl_c in ((_FL_RAD, _FL_FLOOR), (_FL_FLOOR, _FL_RAD)):
@@ -12792,6 +12794,199 @@ for _fl_c in ((_FL_RAD, _FL_FLOOR), (_FL_FLOOR, _FL_RAD)):
     R.check(f"the evidence predicts each circuit's draw over what it heats: {_fl_c[0]} above, {_fl_c[1]} below",
             abs(float(_fl_e._predict(_fl_p, _fl_reading, 40.0, 0.25)[0]) - _fl_want) < 1e-9, f"{_fl_want}")
 
+
+R.section("R12-OWNER-EMITTER-CONDUCTANCE part 2: kinds as a list, and the law of each")
+
+_kl_rng, _KL_FAN = np.random.default_rng(4918), _oe_c.EMITTER_FAN_CONVECTORS
+
+
+def _kl_listed(p, **zones):
+    """``p`` with zones listed as an entry stores them: ``lower=[("radiators", 4.0), "floor"]``."""
+    stored = {zone: [{"kind": one} if isinstance(one, str) else {"kind": one[0], "size": one[1]} for one in entries] for zone, entries in zones.items()}
+    return _oe_replace(p, zone_emitters=_oe_em.read_zone_emitters(stored)[0])
+
+
+def _kl_drawn(p, tank, room=21.0):
+    """What each circuit of ``p`` draws from a tank at ``tank`` behind a wide-open valve, rooms and slabs at ``room``, kW."""
+    state = _oe_State(room_temperature=room, upper_floor_temperature=room, lower_floor_temperature=room, slab_temperature=room,
+                      upper_slab_temperature=room, buffer_tank_temperature=tank)
+    house = _oe_replace(p, buffer_tank_volume=5000.0)
+    return _oe_vs.valve_two_zone_delivery(house, state, 0.0, 0.0, 0.0, 99.0, 0.25, False)[:-3]
+
+
+# One floor of radiators and one of fan convectors, all loss equal: the kinds side by side.
+_kl_pair = _kl_listed(_oe_two, lower=[_KL_FAN])
+_kl_rise = {e: [hot / cool for hot, cool in zip(_kl_drawn(_oe_at(_kl_pair, e), 50.0), _kl_drawn(_oe_at(_kl_pair, e), 35.0))] for e in (0.0, 1.0)}
+R.check("a store raised from 35 to 50 degC moves over 2.5 times the radiators' heat at position 1, (29 / 14) to the power 1.3, and 2.07 times a straight circuit's",
+        bool(np.allclose(_kl_rise[1.0], [(29 / 14) ** 1.3, 29 / 14], rtol=1e-12)) and _kl_rise[1.0][0] > 2.5 and bool(np.allclose(_kl_rise[0.0], 29 / 14, rtol=1e-12)), f"{_kl_rise}")
+_kl_design = 0.5 * 0.18 * 36.0
+R.check("position 1 gives the design heat at each kind's own flow: radiators at 55 degC, fan convectors at 45",
+        abs(_kl_drawn(_oe_at(_kl_pair, 1.0), 55.0)[0] - _kl_design) < 1e-9 and abs(_kl_drawn(_oe_at(_kl_pair, 1.0), 45.0)[1] - _kl_design) < 1e-9,
+        f"{_kl_drawn(_oe_at(_kl_pair, 1.0), 55.0)} {_kl_design}")
+R.check("no heat at or under the room, at any position", all(_kl_drawn(_oe_at(_kl_pair, e), t) == (0.0, 0.0) for e in (0.0, 0.5, 1.0) for t in (15.0, 21.0)))
+_kl_grid = np.array([[_kl_drawn(_oe_at(_kl_pair, e), t)[0] for t in np.linspace(22.0, 70.0, 25)] for e in np.linspace(0.0, 1.0, 11)])
+R.check("more flow is more heat at every position, and the position runs one way from today's figure to the first value",
+        bool((np.diff(_kl_grid, axis=1) > 0.0).all()) and bool((np.diff(_kl_grid, axis=0) < 0.0).all()), f"{_kl_grid[:, ::8]}")
+
+_kl_x, _kl_bends = np.concatenate([_kl_rng.uniform(-20.0, 80.0, 90_000), 10.0 ** _kl_rng.uniform(-12.0, 3.0, 10_000)]), (0.03, 0.21, 0.3)
+R.check("the one power is the same to the bit for a float and for a batch's row, over 100000 excesses and three bends",
+        all(np.array_equal(_oe_em.steepening(_kl_x, b), np.array([_oe_em.steepening(x, b) for x in _kl_x.tolist()])) for b in _kl_bends)
+        and _oe_em.steepening(np.float64(17.3), 0.3) == _oe_em.steepening(17.3, 0.3) == (17.3 / 30.0) ** 0.3)
+
+
+def _kl_walks(p, start=None, power=1.0, n=16, **weather):
+    model, state = _oe_Model(p), start or _oe_State(**{**_FL_START, "buffer_tank_temperature": 48.0, "upper_floor_temperature": 19.0})
+    sky, watts = _fl_W(outdoor_temps=np.full(n, -5.0), **weather), np.full(n, power)
+    names = ("room", "slab", "upper", "lower", "buffer", "refused", "wood", "source", "upper_slab")
+    return dict(zip(names, model.simulate_trajectory(state, watts, sky))), {
+        k: None if v is None else v[1] for k, v in model.simulate_trajectory_batch(state, np.stack([watts * 0.5, watts, watts * 0.0]), sky).items()}
+
+
+def _kl_same(walks):
+    return all((a is None) == (b is None) and (a is None or np.array_equal(a, b)) for a, b in ((walks[0][k], walks[1][k]) for k in walks[0]))
+
+
+_KL_LISTS = ({}, {"upper": [_KL_FAN]}, {"lower": ["radiators", "floor"]}, {"upper": ["floor", _KL_FAN], "lower": [("radiators", 3.0), ("floor", 40.0)]},
+             {"upper": ["radiators", "floor", _KL_FAN]}, {"house": ["radiators"]}, {"house": ["radiators", "floor"]}, {"house": [_KL_FAN, "floor", "radiators"]})
+for _kl_zones in _KL_LISTS:
+    _kl_base = _oe_one if "house" in _kl_zones else _oe_two
+    for _kl_e, _kl_plant in ((1.0, {}), (0.4, {}), (0.0, {}), (0.0, dict(mixing_valve_mode="none"))):
+        _kl_p = _kl_listed(_oe_at(_oe_replace(_kl_base, **_kl_plant), _kl_e), **_kl_zones)
+        R.check(f"{_kl_zones or 'as answered'}, position {_kl_e}, {'no valve' if _kl_plant else 'a valve'}: the batch is the scalar walk to the bit",
+                _kl_same(_kl_walks(_kl_p)))
+
+# Several kinds in one zone: each entry its share, and each into what it heats.
+for _kl_way, _kl_plant in (("a valve", {}), ("no valve", dict(mixing_valve_mode="none"))):
+    _kl_p = _kl_listed(_oe_replace(_fl_house(_FL_RAD, _FL_FLOOR, **(_FL_VALVE if _kl_way == "a valve" else {})), mixing_valve_target=40.0), lower=["radiators", "floor"])
+    _kl_s = _oe_State(**{**_FL_START, "buffer_tank_temperature": 40.0})
+    _kl_a, _kl_b = (_oe_Model(p).simulate_step(_kl_s, 0.0, 0.0, external_heat_kw=3.0, dt_hours=0.01) for p in (
+        _kl_p, _oe_replace(_kl_p, zone_emitters=())))
+    _kl_ua = 0.25 * 8.0 / 15.0
+    _kl_kw = (_kl_ua * 20.0, _kl_ua * 19.0) if _kl_way == "a valve" else (0.75, 0.75)  # into the air at 20, into the slab at 21
+    _kl_slab = (_kl_p.slab_thermal_mass * (_kl_a.slab_temperature - 21.0) / 0.01) + 0.7 * 1.0
+    _kl_air = _kl_p.lower_floor_thermal_mass * (_kl_a.lower_floor_temperature - _kl_b.lower_floor_temperature) / 0.01
+    R.check(f"radiators beside floor heating in one zone, {_kl_way}: half of the zone's heat into its air, half into its slab",
+            abs(_kl_air - _kl_kw[0]) < 1e-9 and abs(_kl_slab - _kl_kw[1]) < 1e-9 and _kl_a.upper_floor_temperature == _kl_b.upper_floor_temperature,
+            f"air {_kl_air} slab {_kl_slab} want {_kl_kw}")
+_kl_sized = _oe_em.emitter_circuits(_kl_listed(_oe_two, lower=[("radiators", 5.0), ("floor", 20.0)]))
+_kl_out = (5.0 * (34.0 / 50.0) ** 1.3, 20.0 * 0.005 * 14.0)
+R.check("with a size on every entry the zone's heat splits by what the sizes give on the design day; with one missing, alike",
+        abs(_kl_sized[1].share / _kl_sized[2].share - _kl_out[0] / _kl_out[1]) < 2e-3 and abs(sum(c.share for c in _kl_sized) - 1.0) < 1e-12
+        and [c.share for c in _oe_em.emitter_circuits(_kl_listed(_oe_two, lower=[("radiators", 5.0), "floor"]))] == [0.5, 0.25, 0.25], f"{_kl_sized}")
+R.check("a size gives the first value by its own rule: 0.515 of the rating at 30 K for radiators, 0.6 for fan convectors, 0.010 kW/K per m2 of floor",
+        [_oe_em.emitter_ends(_kl_listed(_oe_two, upper=[(k, s)]))[1][0] for k, s in (("radiators", 6.0), (_KL_FAN, 6.0), ("floor", 50.0))]
+        == [6.0 * (0.515 / 30.0), 6.0 * (0.6 / 30.0), 0.5]
+        and _oe_em.emitter_ends(_kl_listed(_oe_two, upper=[("radiators", 6.0)]))[0] == _oe_em.emitter_ends(_oe_two)[0])
+
+# Fan convectors whose fan stands, now.
+for _kl_way, _kl_plant in (("a valve", {}), ("no valve", dict(mixing_valve_mode="none"))):
+    _kl_p = _kl_listed(_oe_replace(_oe_two, **_kl_plant), upper=[_KL_FAN])
+    _kl_uas = [_oe_vs.two_zone_uas(_oe_replace(_kl_p, still_fans=z)) for z in ((), ("upper",), ("lower",))]
+    _kl_shares = [c.share for c in _oe_em.emitter_circuits(_oe_replace(_kl_p, still_fans=("upper",)))]
+    _kl_runs = [_kl_walks(_oe_replace(_kl_p, still_fans=z)) for z in ((), ("upper",))]
+    R.check(f"a fan that stands gives nothing, {_kl_way}: the other circuit keeps its own conductance, a zone without a fan has none to stop",
+            _kl_uas[1] == (0.0, _kl_uas[0][1]) and _kl_uas[2] == _kl_uas[0] and _kl_shares == [0.0, 1.0]
+            and _kl_same(_kl_runs[1]) and _kl_runs[1][0]["upper"][-1] < _kl_runs[0][0]["upper"][-1], f"{_kl_uas} {_kl_shares}")
+_kl_alone = _oe_replace(_kl_listed(_oe_one, house=[_KL_FAN]), still_fans=("house",))
+_kl_none = [_kl_walks(_oe_replace(_kl_alone, **f)) for f in ({}, dict(mixing_valve_mode="none"))]
+R.check("a house whose only fan stands gets no heat, scalar and batch: the tank keeps it, and without one all of it is refused",
+        all(_kl_same(w) and np.isfinite(w[0]["room"]).all() for w in _kl_none)
+        and all(np.array_equal(w[0]["room"], _kl_walks(_oe_replace(_kl_alone, mixing_valve_mode="none"), power=0.0)[0]["room"]) for w in _kl_none)
+        and float(_kl_none[1][0]["refused"].min()) > 0.0, f"{_kl_none[1][0]['refused'][:2]}")
+
+
+class _KlFans:
+    def __init__(self, **flags):
+        self.flags = flags
+
+    def read_bool(self, key):
+        flag = self.flags.get(key, "absent")
+        return _oe_ns(ok=isinstance(flag, bool), flag=flag if isinstance(flag, bool) else None)
+
+
+_kl_two_fans = _kl_listed(_oe_two, upper=[_KL_FAN], lower=["floor", _KL_FAN])
+R.check("only a fan that reads off stands: one unread, or with no entity, runs, and so does one of a zone without fan convectors",
+        [_oe_em.still_fans(_KlFans(**f), p) for p, f in (
+            (_kl_two_fans, {"upper_fan_entity": False}), (_kl_two_fans, {"upper_fan_entity": True, "lower_fan_entity": False}),
+            (_kl_two_fans, {"upper_fan_entity": None}), (_kl_two_fans, {}), (_oe_two, {"upper_fan_entity": False}),
+            (_kl_listed(_oe_one, house=[_KL_FAN]), {"lower_fan_entity": False}))] == [("upper",), ("lower",), (), (), (), ("house",)])
+
+# What an entry stores.
+R.check("an unknown kind reads as radiators without its size and is named; a wrong shape is no answer; a kind twice is one of both sizes",
+        _oe_em.read_zone_emitters({"upper": [{"kind": "ceiling", "size": 4.0}, {"kind": "floor", "size": "30"}], "lower": "floor",
+                                   "house": [{"kind": "floor", "size": 10.0}, {"kind": "floor", "size": 5.0}, {"kind": "radiators", "size": -1}, 7]})
+        == ((("upper", (("radiators", None), ("floor", 30.0))), ("house", (("floor", 15.0), ("radiators", None)))), ("ceiling",))
+        and [_oe_em.read_zone_emitters(x) for x in (None, [], "x", {}, {"upper": []})] == [((), ())] * 5)
+_kl_entry = {**_fl_entry(_FL_RAD, _FL_FLOOR), "mixing_valve_mode": "manual"}
+R.check("null: an entry without the key keeps today's parameters; with it, only the emitters change",
+        _oe_P.from_config(_kl_entry).zone_emitters == ()
+        and _oe_replace(_oe_P.from_config({**_kl_entry, "zone_emitters": {"upper": [{"kind": _KL_FAN}]}}), zone_emitters=()) == _oe_P.from_config(_kl_entry))
+R.check("a list naming the kind the answer names is the same house, to the bit",
+        all(np.array_equal(a, b) for a, b in zip(*([x for x in _kl_walks(_oe_at(p, 0.7))[0].values() if x is not None] for p in (
+            _oe_two, _kl_listed(_oe_two, upper=["radiators"], lower=["floor"]))))))
+
+# The evidence.
+R.check("a zone of several kinds stays at the nameplate figure, by name; one of fan convectors does not, and a listed floor needs no answer",
+        [_oe_em.evidence_stay(p) for p in (_kl_listed(_oe_two, lower=["floor", "radiators"]), _kl_listed(_oe_two, upper=[_KL_FAN]),
+                                           _kl_listed(_oe_replace(_oe_two, upper_floor_emitter=None), upper=["radiators"]), _kl_listed(_oe_two, upper=["floor"]))]
+        == ["several_kinds", None, None, "one_kind_two_floors"])
+_kl_kept = []
+for _kl_zones in ({"upper": ["radiators"]}, {"upper": [("radiators", 6.0)]}, {"upper": [_KL_FAN]}):
+    _kl_rec = _oe_ev.EmitterEvidence()
+    _kl_rec._hold_ends(_oe_two)
+    _kl_rec.index, _kl_rec.windows = 10, 5
+    _kl_back = _oe_ev.EmitterEvidence()
+    _kl_back.load(_kl_rec.as_dict(), _kl_listed(_oe_two, **_kl_zones))
+    _kl_kept.append((_kl_back.position, _kl_back.windows))
+R.check("a changed kind or size starts the evidence again at today's figure; the same kind listed keeps it", _kl_kept == [(1.0, 5), (0.0, 0), (0.0, 0)], f"{_kl_kept}")
+_kl_rec = _oe_ev.EmitterEvidence()
+_kl_rec._hold_ends(_oe_two)
+_kl_rec._slab_c = 26.0
+_kl_read = _oe_ev.Reading(1.0, 45.0, 40.0, 2.0, 19.0, 18.0, -5.0, 18.0, 20.0, 40.0)
+_kl_pred, _kl_slab = _kl_rec._predict(_oe_two, _kl_read, 40.0, 0.0), _kl_rec._slab_c
+_kl_want = [sum(_oe_em.bent(c.ua * x, x, c.bend) for c, x in zip(_oe_em.emitter_circuits(_oe_at(_oe_two, e)), (21.0, 40.0 - _kl_slab))) for e in _oe_ev.GRID]
+R.check("the evidence predicts each position's draw by that position's own law", bool(np.allclose(_kl_pred, _kl_want, rtol=1e-12)), f"{_kl_pred} {_kl_want}")
+
+# The solvers of a flow, a hold and a steady state, on the bent law. The plant's own step is the judge.
+_kl_worst = {"curve": 0.0, "hold": 0.0, "held": 0.0, "top": 0.0}
+for _kl_k in range(60):
+    _kl_u = lambda lo, hi: float(_kl_rng.uniform(lo, hi))  # noqa: E731
+    _kl_zone2, _kl_out = bool(_kl_k % 3), _kl_u(-20.0, 10.0)
+    _kl_p = _oe_at(_oe_replace(
+        _oe_two if _kl_zone2 else _oe_one, upper_floor_heat_loss=_kl_u(0.05, 0.2), lower_floor_heat_loss=_kl_u(0.05, 0.2), heat_loss_coefficient=_kl_u(0.08, 0.3),
+        radiator_power_fraction=_kl_u(0.2, 0.8), upper_floor_area_ratio=_kl_u(0.3, 0.7), slab_heat_transfer=_kl_u(0.4, 2.0), wind_sensitivity=0.0, mixing_valve_target=80.0,
+        buffer_max_temp=95.0, **(dict(zip(("upper_floor_emitter", "lower_floor_emitter"), ((_FL_RAD, _FL_FLOOR), (_FL_FLOOR, _FL_RAD))[_kl_k % 2])) if _kl_zone2 else dict(
+            lower_floor_emitter=_FL_RAD))), _kl_u(0.2, 1.0))
+    _kl_m = _oe_Model(_kl_p)
+    # Held by the curve's own flow, the house settles at the target.
+    _kl_flow = _kl_m.flow_target_for_indoor(21.0, _kl_out)
+    _kl_top = _oe_vs.valve_top_equilibrium(_oe_Model(_oe_replace(_kl_p, buffer_max_temp=_kl_flow)), _oe_State(), _kl_out, 0.0, 0.0, 0.0) if _kl_zone2 else None
+    if _kl_top is not None:
+        _kl_worst["curve"] = max(_kl_worst["curve"], abs(_kl_top.room_temperature - 21.0))
+        _kl_next = _kl_m.simulate_step(_oe_replace(_kl_top, buffer_tank_temperature=_kl_flow), 0.0, _kl_out, dt_hours=0.01)
+        _kl_worst["top"] = max(_kl_worst["top"], abs(_kl_next.upper_floor_temperature - _kl_top.upper_floor_temperature), abs(_kl_next.lower_floor_temperature - _kl_top.lower_floor_temperature))
+    elif not _kl_zone2:
+        _kl_circuit, = _oe_em.emitter_circuits(_kl_p)
+        _kl_need = _kl_p.heat_loss_coefficient * (21.0 - _kl_out) - _kl_p.internal_gains
+        _kl_worst["curve"] = max(_kl_worst["curve"], abs(_oe_em.bent(_kl_circuit.ua * (_kl_flow - 21.0), _kl_flow - 21.0, _kl_circuit.bend) - _kl_need))
+    _kl_s, _kl_kw = _oe_State(upper_floor_temperature=20.0, lower_floor_temperature=19.0, room_temperature=20.0, slab_temperature=25.0, upper_slab_temperature=24.0), _kl_u(0.5, 6.0)
+    _kl_tank = _oe_vs.valve_hold_temperature(_kl_m, _kl_s, _kl_kw, _kl_out, 0.0, 0.0)
+    if _kl_tank < min(c.top_c for c in _oe_vs._valve_draw_circuits(_kl_m, _kl_s, _kl_out, 0.0, 0.0)) - 1e-6 and _kl_tank < 94.0:
+        _kl_worst["hold"] = max(_kl_worst["hold"], abs(_oe_vs._circuit_draw(_oe_vs._valve_draw_circuits(_kl_m, _kl_s, _kl_out, 0.0, 0.0), _kl_tank) - _kl_kw))
+    if _kl_zone2:
+        _kl_held, _kl_q = _oe_sys._held_equilibrium(_kl_m, 20.0, _kl_out)
+        _kl_next = _kl_m.simulate_step(_kl_held, 0.0, _kl_out, external_heat_kw=_kl_q, dt_hours=0.01)
+        _kl_worst["held"] = max(_kl_worst["held"], *(abs(getattr(_kl_next, k) - getattr(_kl_held, k)) for k in ("upper_floor_temperature", "lower_floor_temperature", "buffer_tank_temperature")))
+R.check("on the bent law the curve's flow holds its target, the hold's tank draws the need, and both steady states stand still, over 60 random houses",
+        max(_kl_worst.values()) < 1e-6 and min(_kl_worst.values()) > 0.0, f"{_kl_worst}")
+
+_kl_stiff = _oe_at(_oe_replace(_oe_one, lower_floor_emitter=_FL_RAD, buffer_tank_volume=35.0, buffer_max_temp=90.0, heat_loss_coefficient=0.3), 1.0)
+_kl_t = _oe_Model(_kl_stiff).simulate_trajectory(_oe_State(**{**_FL_START, "buffer_tank_temperature": 85.0}), np.zeros(6), _fl_W(outdoor_temps=np.zeros(6)), dt_hours=1.0)
+_kl_straight = _kl_listed(_kl_stiff, house=[(_KL_FAN, _oe_em.emitter_ends(_kl_stiff)[1][1] / (0.6 / 30.0))])
+_kl_counts = [_oe_Model(p)._substeps_and_loss(0.0, 0.0, 1.0)[0] for p in (_kl_stiff, _kl_straight)]
+R.check("a bent circuit gets sub-steps for its steepest slope, and the tank only falls towards the room",
+        _kl_counts[0] / _kl_counts[1] > 1.3 and float(np.diff(_kl_t.buffer).max()) <= 0.0 and bool((_kl_t.buffer > _kl_t.room - 1.0).all()),
+        f"{_kl_counts} {_kl_t.buffer} {_kl_t.room}")
 
 
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))

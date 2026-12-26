@@ -653,7 +653,7 @@ _br_table("a house whose groups lose more asks hotter water of its valve, and on
           ((lambda: (lambda loss: _br_vs.nzone_flow_set(_br_house, loss, [-10.0], None, _br_np.array([[1.0, 1.0]]))[0]
                      < _br_vs.nzone_flow_set(_br_house, loss, [-10.0], None)[0] - 0.5)(_br_vs.zone_loss(_br_model, [0.0], [0.0])),), True))
 _br_table("a house of groups draws a circuit for each group, one round the valve at the tank's own temperature",
-          lambda groups: [_br_math.isinf(flow) for _ua, flow, _node in _br_vs._valve_draw_circuits(
+          lambda groups: [_br_math.isinf(flow) for _ua, flow, *_ in _br_vs._valve_draw_circuits(
               _br_tm.ThermalModel(_br_replace(_br_house, zone_groups=groups)), _br_start, -5.0, 0.0, 0.0)],
           (((_br_slab, _br_rads),), [False, False]), ((_br_bypass,), [False, True]))
 

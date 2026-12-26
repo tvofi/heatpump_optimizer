@@ -1229,7 +1229,7 @@ def _valve_batch_params_pins() -> dict[str, bool]:
         return bool(np.allclose(np.asarray(got, dtype=float), want, rtol=0, atol=tol))
 
     def valve(two, loss, dt, T_buf=25.0):
-        p = ThermalParameters()
+        p = ThermalParameters(two_zone_enabled=True)
         p.wood_tank_configured = True
         s = ThermalState(upper_floor_temperature=18.0, slab_temperature=15.0,
                          buffer_tank_temperature=T_buf, wood_tank_temperature=30.0)

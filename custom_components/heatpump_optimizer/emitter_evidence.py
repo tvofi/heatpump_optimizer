@@ -24,7 +24,9 @@ from .const import (
     CONF_BUFFER_TANK_TEMP_ENTITY, CONF_HOUSE_SUPPLY_TEMP_ENTITY, CONF_INDOOR_TEMP_ENTITY, CONF_LOWER_FLOOR_TEMP_ENTITY,
     CONF_VALVE_OUTLET_TEMP_ENTITY, CONF_WOOD_TANK_BOTTOM_ENTITY, CONF_WOOD_TANK_TOP_ENTITY,
 )
-from .emitters import SERIES_CAP, Slab, configured_loss, emitter_ends, evidence_stay, floor_kinds, heat_shares, slabs
+from .emitters import (
+    LAWS, SERIES_CAP, Slab, configured_loss, emitter_circuits, emitter_ends, evidence_stay, floor_kinds, heat_shares, slabs, steepening,
+)
 from .external_heat import wood_surplus_k
 from .valve_store import buffer_capacity, buffer_loss_kw
 
@@ -237,6 +239,10 @@ class EmitterEvidence:
         # with evidence has two slabs (``one_kind_two_floors``); the one there is is followed here.
         room_c = (r.upper_c, r.slab_room_c)
         drive = [max(0.0, outlet_c - c) for c in room_c]
+        # A bent circuit's figure at its own excess: the bend grows with the position. A slab's circuit is straight.
+        for c in emitter_circuits(p):
+            at = c.zone - len(floor_kinds(p))
+            ua[:, at] *= [steepening(drive[at], LAWS[c.kind].bend * e) for e in GRID]
         for slab in slabs(p):
             at = slab.zone - len(floor_kinds(p))  # from the end, where one zone's circuit is
             drive[at] = 1.0
@@ -304,7 +310,7 @@ def record_of(owner: Any) -> EmitterEvidence:
 
 def diagnostics_view(record: EmitterEvidence, p: ThermalParameters) -> dict[str, Any]:
     """Where the emitters stand between their two values, and why they stand still."""
-    today, first = emitter_ends(p)
+    circuits, (today, first) = emitter_circuits(p), emitter_ends(p)
     stay = evidence_stay(p)
     return {
         "position": 0.0 if stay else record.position,
@@ -313,7 +319,7 @@ def diagnostics_view(record: EmitterEvidence, p: ThermalParameters) -> dict[str,
         "nameplate_kw_per_k": [round(x, 4) for x in today],
         "first_value_kw_per_k": [round(x, 4) for x in first],
         # A slab cannot pass the design output, so its circuit's first value stopped at its cap.
-        "loop_too_weak": any(first[slab.zone - len(floor_kinds(p))] > (SERIES_CAP - 1.0) * slab.transfer for slab in slabs(p)),
+        "loop_too_weak": any(c.slab is not None and ua > (SERIES_CAP - 1.0) * c.slab.transfer for c, ua in zip(circuits, first[-len(circuits):])),
         "outlet_follows_tank": round(record.follows, 2),
         "cold_floor_c": record.coldest_c,
         "outlet_over_curve": round(record.outlet_over_curve, 2),
