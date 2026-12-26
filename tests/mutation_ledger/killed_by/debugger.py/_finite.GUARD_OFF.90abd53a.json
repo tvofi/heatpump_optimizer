@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/debugger.py:_finite GUARD_OFF 90abd53a",
-  "killed_by": "tests/debug_collect.py",
-  "old": "    if isinstance(value, (list, tuple, set, frozenset)):",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=1."
-}

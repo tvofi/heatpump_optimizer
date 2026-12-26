@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:_nzone_top_equilibrium RETURN_DEL 05c26025",
-  "killed_by": "tests/typing_ruler.py",
-  "old": "    return with_zone_temperatures(p, state, air, slab)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._arm_step RETURN_DEL 842f250e",
-  "killed_by": "tests/features_cycle.py",
-  "old": "        return await armed and self._in_step()",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1. Run with only the leading batch sections of that script."
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:source_lifts BOOLOP ed5f2947",
-  "killed_by": "tests/features_model.py",
-  "old": "        zone_bypasses_valve(p) or (two_tank and (p.two_zone_enabled or p.nzone_active)))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`zone_bypasses_valve(p) or (two_tank or (p.two_zone_enabled or p.nzone_active)))`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
-}

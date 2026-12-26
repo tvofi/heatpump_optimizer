@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/cop_law.py:carnot_cop CMP_BOUND 88f281c6",
-  "killed_by": "tests/features_model.py",
-  "old": "    return (supply_c + 273.15) / (supply_c - outdoor_c) if supply_c > outdoor_c else math.inf",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return (supply_c + 273.15) / (supply_c - outdoor_c) if supply_c >= outdoor_c else math.inf`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
-}

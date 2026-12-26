@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/settings_index.py:named_range BOOLOP 1c47b7d3",
-  "killed_by": "tests/assistant.py",
-  "old": "    if low is not None and high is not None:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if low is not None or high is not None:`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=1."
-}

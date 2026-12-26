@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/silent_mode.py:no_level_left CMP_BOUND f2c06d84",
-  "killed_by": "tests/config_flow_steps.py",
-  "old": "    return (bool(cfg.silent_mode_windows) and fraction is not None and fraction < 1.0",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return (bool(cfg.silent_mode_windows) and fraction is not None and fraction <= 1.0`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=1."
-}

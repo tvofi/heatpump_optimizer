@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/accuracy.py:<module> CONST 4ac79a47",
-  "killed_by": "tests/features_model.py",
-  "old": "PROMISE_DAYS = 2",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CONST (`PROMISE_DAYS = 4`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=2."
-}

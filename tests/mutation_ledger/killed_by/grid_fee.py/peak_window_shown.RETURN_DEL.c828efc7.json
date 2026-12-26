@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/grid_fee.py:peak_window_shown RETURN_DEL c828efc7",
-  "killed_by": "tests/config_flow_steps.py",
-  "old": "    return shown if shown in PEAK_WINDOW_OPTIONS else str(DEFAULT_PEAK_TARIFF_WINDOW)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=2."
-}

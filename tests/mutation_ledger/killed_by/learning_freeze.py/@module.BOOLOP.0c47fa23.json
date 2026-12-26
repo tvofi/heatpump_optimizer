@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/learning_freeze.py:<module> BOOLOP 0c47fa23",
-  "killed_by": "tests/guard_pins.py",
-  "old": "     lambda f, e: f.room_source_unknown and e.room_heat != ROOM_HEAT_EXCLUDED),",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`lambda f, e: f.room_source_unknown or e.room_heat != ROOM_HEAT_EXCLUDED),`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=4."
-}

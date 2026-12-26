@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/room_source.py:_stored_forecast._step CLAMP_DROP 0f80fd30",
-  "killed_by": "tests/features_inputs.py",
-  "old": "            step_e = min(step_e, step_cap * dt_hours)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`step_e = (step_e)`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
-}

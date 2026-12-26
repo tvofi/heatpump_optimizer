@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.from_config RETURN_DEL f2d9d543",
-  "killed_by": "tests/typing_ruler.py",
-  "old": "        return replace(params, charge_offset_space_k=space_k, charge_offset_dhw_k=dhw_k)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/room_source.py:interval_kw CMP_BOUND ababc315",
-  "old": "    pairs = [row for row in _active_weighted(config, states, params) if row[1].mean_kw > 0.0]",
-  "reason": "Equivalent: the mutant also admits rows with mean_kw == 0.0, which add 0.0 * wu and 0.0 * wl to the sums; _zone_weights clamps both weights to [0, 1], so the sums and the `upper > 0.0 or lower > 0.0` test are unchanged. A NaN mean_kw fails both > and >=.",
-  "verdict": "equivalent"
-}

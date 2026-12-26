@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/assistant.py:_validate_number GUARD_OFF f88caa20",
-  "killed_by": "tests/assistant.py",
-  "old": "    if item.minimum is not None and fval < item.minimum:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=1."
-}

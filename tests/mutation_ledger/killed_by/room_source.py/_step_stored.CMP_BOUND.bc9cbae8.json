@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/room_source.py:_step_stored CMP_BOUND bc9cbae8",
-  "killed_by": "tests/features_inputs.py",
-  "old": "            mean_kw=delivered / dt_h if dt_h > 0.0 else release, delivered_kwh=delivered,",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`mean_kw=delivered / dt_h if dt_h >= 0.0 else release, delivered_kwh=delivered,`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
-}

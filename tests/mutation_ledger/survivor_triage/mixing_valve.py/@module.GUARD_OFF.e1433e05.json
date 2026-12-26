@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/mixing_valve.py:<module> GUARD_OFF e1433e05",
-  "old": "if TYPE_CHECKING:",
-  "reason": "Equivalent (GUARD_OFF, `if False:`). typing.TYPE_CHECKING is False at run time, so the import under it never runs in either arm; under `from __future__ import annotations` the name it binds is read by a type checker only.",
-  "verdict": "equivalent"
-}

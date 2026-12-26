@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/external_heat.py:<module> GUARD_OFF e1433e05",
-  "old": "if TYPE_CHECKING:",
-  "reason": "Equivalent: `typing.TYPE_CHECKING` is False at run time, so `if TYPE_CHECKING:` and `if False:` skip the same import on every run; only a type checker reads the arm, and the annotation it serves is a string (`from __future__ import annotations`).",
-  "verdict": "equivalent"
-}

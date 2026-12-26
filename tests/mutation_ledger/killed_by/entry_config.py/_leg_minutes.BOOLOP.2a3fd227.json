@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/entry_config.py:_leg_minutes BOOLOP 2a3fd227",
-  "killed_by": "tests/features_plan.py",
-  "old": "    return minutes if minutes is not None and 0.0 <= minutes <= PLAN_STEP_MINUTES else default",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return minutes if minutes is not None or 0.0 <= minutes <= PLAN_STEP_MINUTES else default`) took tests/features.py from rc=0 failed=0 to rc=1 failed=1. Re-pointed to tests/features_plan.py when the checks that kill it moved there (tests/features.py is frozen, R11-OWNER-FEATURES-SPLIT): `mutant_run.py --spec` drove it against tests/features_plan.py and printed KILLED."
-}

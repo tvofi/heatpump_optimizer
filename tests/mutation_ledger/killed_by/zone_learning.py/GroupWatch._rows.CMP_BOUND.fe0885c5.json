@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/zone_learning.py:GroupWatch._rows CMP_BOUND fe0885c5",
-  "killed_by": "tests/features_surface.py",
-  "old": "        opened = max((i for i, c in enumerate(self.cycles) if c.at <= start), default=None)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`opened = max((i for i, c in enumerate(self.cycles) if c.at < start), default=None)`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=3. Run with only the leading batch sections of that script."
-}

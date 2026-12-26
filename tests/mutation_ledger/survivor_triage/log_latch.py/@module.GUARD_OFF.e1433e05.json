@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/log_latch.py:<module> GUARD_OFF e1433e05",
-  "old": "if TYPE_CHECKING:",
-  "reason": "Survival measured by `python3 tests/mutation_table.py --pin-killed --base b1ba6677b1` with tests/features_actuation.py, tests/features_surface.py and tests/features_inputs.py as drivers. TYPE_CHECKING is False at run time, so the block is skipped either way.",
-  "verdict": "equivalent"
-}

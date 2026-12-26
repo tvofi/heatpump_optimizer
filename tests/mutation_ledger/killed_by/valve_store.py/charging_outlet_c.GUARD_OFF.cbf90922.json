@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:charging_outlet_c GUARD_OFF cbf90922",
-  "killed_by": "tests/features_model.py",
-  "old": "    if not offset_k >= CHARGE_OFFSET_MIN_K:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=2."
-}

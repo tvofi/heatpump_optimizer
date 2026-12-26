@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/accuracy.py:plan_promise CLAMP_DROP 1520a942",
-  "killed_by": "tests/features_model.py",
-  "old": "    steps = min(int(round(PROMISE_SPAN_H / dt_h)), len(room) - 1, len(space), len(prices))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`steps = (int(round(PROMISE_SPAN_H / dt_h)))`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=2."
-}
