@@ -1,7 +1,12 @@
 {
   "job_id": "review-r12-batch-h-1c21543d",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-4",
-  "claimed_at": "2026-12-26T17:16:02Z",
-  "updated_at": "2026-12-26T17:16:02Z"
+  "verdict": "BLOCKED",
+  "commit": "82642ae36acaa26462ea6e303ba5aedf8de5a017",
+  "pushed_refs": {
+    "refs/heads/probe/pre-batch-h-1c21543d-local": "82642ae36acaa26462ea6e303ba5aedf8de5a017"
+  },
+  "note": "Fix review: blocked 1c21543da089367908a80481dff3c2f19186067a (4 merge-join blockers: coordinator.py:1201 _store_admitted arg mismatch, 3 stale _fold_flow_lift pins, 12 card.mjs valve_outlet_temp_entity label failures, 2 entities.py supply_switch_reading failures)",
+  "updated_at": "2026-12-26T17:34:30Z"
 }
