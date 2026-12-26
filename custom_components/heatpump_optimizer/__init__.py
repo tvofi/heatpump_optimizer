@@ -364,6 +364,7 @@ async def async_setup_entry(
         name="heatpump_optimizer_first_solve",
     )
     (await _async_lazy(hass, "scenario_offer")).schedule_offer_discovery(hass, entry, coordinator.tasks.spawn)
+    (await _async_lazy(hass, "setup_history")).schedule(hass, entry)
 
     return True
 
@@ -450,7 +451,7 @@ async def async_unload_entry(
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry) -> None:
-    """Drop a leftover reload handover, and the off-restore record, when the entry is deleted.
+    """Drop a leftover reload handover, the off-restore record and the set-up check's repairs, when the entry is deleted.
 
     The unload's deferred hand-back is written first: a removal is final.
     """
@@ -459,3 +460,4 @@ async def async_remove_entry(hass: HomeAssistant, entry: HeatPumpOptimizerConfig
     restore_mod = await _async_lazy(hass, "off_restore")
     await restore_mod.async_expire(hass, entry)
     await restore_mod.async_forget(hass, entry.entry_id)
+    (await _async_lazy(hass, "setup_history")).forget(hass, entry.entry_id)

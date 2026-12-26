@@ -80,7 +80,7 @@ coord_two_zone  # data/schedule and data/dhw_schedule (both []) leave, data/hori
 summer_dhw_only  # A: savings_percentage 5.881915->13.965207, predicted_savings 0.138044->0.327752, deferred_energy_cost 1.375384->1.185675; C: dhw_heating_cost 0.833493->0.833564
 valve_storage_flat_prices  # A: savings_percentage 19.427001->16.196762, predicted_savings 20.886603->17.413668, deferred_energy_cost -2.671827->0.801108; B: space_reasons cheap_price 73->68, preheat_weather 0->5; deferred_energy_cost down (-2.672 -> -2.838): #4450; baseline_cost up (107.513 -> 107.701), tank no longer charged: R12-SEAM-solver-tank-credit
 valve_storage_low_target  # A: savings_percentage 45.47343->45.957524, predicted_savings 58.157361->58.776483, deferred_energy_cost 26.052591->25.433468; baseline_cost up (127.893 -> 128.110): R12-SEAM-solver-tank-credit
-config_flow  # the setup and options pages of R12-SEAM-config-flow-input, as listed above; the zone editor: a zone_editor row on the setup zones page, Zone groups on the thermal-model menu, the zone_groups page; and seven fields change section: R12-MOVE-M4-OPTIONS-SCHEMA, listed below
+config_flow  # the setup and options pages of R12-SEAM-config-flow-input, as listed above; the zone editor: a zone_editor row on the setup zones page, Zone groups on the thermal-model menu, the zone_groups page; and seven fields change section: R12-MOVE-M4-OPTIONS-SCHEMA, listed below; the set-up check page and its menu row, the heater question on the pump page, the quick path opening on the device page: R12-OWNER-ASSISTANT-GUIDE part 1a
 away_setback  # deferred_energy_cost down (30.540 -> 29.526): #4450
 cool_rainy_summer  # one slab temperature by 1e-6: #4450
 dhw_cold_tank  # deferred_energy_cost up (32.862 -> 32.877): #4450

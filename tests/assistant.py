@@ -1020,6 +1020,8 @@ async def test_hand_edit_equality_and_staging():
     qs_form = await setup_flow.async_step_assistant_setup({
         assistant.ANSWER_FIELD: _answer_json(("two_zone", True, "2 floors"), (c.CONF_HEATED_AREA, 180.0, "area"))
     })
+    # The device page comes first (R12-OWNER-ASSISTANT-GUIDE 1a); left empty, the questions follow.
+    qs_form = await setup_flow.async_step_device_prefill({}) if qs_form.get("step_id") == "device_prefill" else qs_form
     qs_markers = {str(getattr(m, "schema", m)): m for m in qs_form["data_schema"].schema}
     R.check(
         "assistant_setup pre-fills quick_setup as suggested_value without persisting yet",
@@ -1392,6 +1394,7 @@ async def test_edge_branches_and_errors() -> None:
     await f_mix.async_step_user_sensors({})
     setup_form_res = await f_mix.async_step_assistant_setup(None)
     setup_mixed_res = await f_mix.async_step_assistant_setup({assistant.ANSWER_FIELD: _answer_json(("two_zone", True, "ok"), (c.CONF_TARGET_TEMP, 21.0, "R2"))})
+    setup_mixed_res = await f_mix.async_step_device_prefill({})
 
     svc_no_stage = await services.handle_suggest_settings(
         h_svc,
@@ -1699,6 +1702,7 @@ async def test_ai_task_transport() -> None:
     box["v"] = _typed(("two_zone", True, "2 floors"))
     n_before = len(calls)
     out = await setup.async_step_assistant_setup_ai_task({assistant.NOTES_FIELD: "two floors", assistant.AI_TASK_FIELD: GOOD})
+    out = await setup.async_step_device_prefill({}) if out.get("step_id") == "device_prefill" else out
     R.check("typed: setup answer pre-fills quick_setup, nothing stored", out.get("step_id") == "quick_setup"
             and setup._assistant_setup_suggestions == {"two_zone": True}
             and "two floors" not in str(setup._data) and GOOD not in str(setup._data))

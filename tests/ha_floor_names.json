@@ -184,6 +184,7 @@
   "name:homeassistant.helpers.issue_registry:IssueSeverity": true,
   "name:homeassistant.helpers.issue_registry:async_create_issue": true,
   "name:homeassistant.helpers.issue_registry:async_delete_issue": true,
+  "name:homeassistant.helpers.issue_registry:async_get": true,
   "name:homeassistant.helpers.selector:BooleanSelector": true,
   "name:homeassistant.helpers.selector:DeviceSelector": true,
   "name:homeassistant.helpers.selector:DeviceSelectorConfig": true,

@@ -641,8 +641,8 @@ with tempfile.TemporaryDirectory() as tmp:
     final_now, finished, sim_coord, reloaded, bundle = asyncio.run(_finish(tmp))
 tests = finished.self_tests or {}
 R.check(
-    "finalizing stops the collection at once and runs the five self-tests after it",
-    final_now and set(tests) == {"stores", "accuracy", "solver", "sensors", "feeds"}
+    "finalizing stops the collection at once and runs the six self-tests after it",
+    final_now and set(tests) == {"stores", "accuracy", "solver", "sensors", "setup", "feeds"}
     and all("result" in tests[name] for name in tests),
     str(tests),
 )
@@ -3016,12 +3016,12 @@ def _boom_history(*_a, **_k):
     raise RuntimeError("query failed for sensor.price_home1")
 
 
-_saved_history = debugger.recorder_history.get_significant_states
-debugger.recorder_history.get_significant_states = _boom_history
+_saved_history = debugger.setup_history.recorder_history.get_significant_states
+debugger.setup_history.recorder_history.get_significant_states = _boom_history
 try:
     _unqueried = asyncio.run(_replay_download(raw=True))
 finally:
-    debugger.recorder_history.get_significant_states = _saved_history
+    debugger.setup_history.recorder_history.get_significant_states = _saved_history
 R.check(
     "a recorder history query that fails leaves the manifest saying the recorder could not "
     "be read, by the error's class and not its text (which named an id)",

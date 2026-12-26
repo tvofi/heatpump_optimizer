@@ -1297,6 +1297,9 @@ def capture_config_flow() -> dict:
         if not hasattr(initial, f"async_step_{step}"):
             continue
         result = asyncio.run(getattr(initial, f"async_step_{step}")())
+        if step == "quick_setup" and result.get("step_id") == "device_prefill":
+            # The quick path opens on the device page; left empty, its questions follow.
+            result = asyncio.run(initial.async_step_device_prefill({}))
         if result.get("type") == "menu":
             initial_pages[step] = {
                 "menu": [[k, v] for k, v in result["menu_options"].items()]

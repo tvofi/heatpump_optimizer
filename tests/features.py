@@ -1743,7 +1743,7 @@ async def _r9f12_walk(choices, form_overrides):
                 and "quick_setup" in trail
                 and step == "quick_setup"
             ):
-                # quick_setup declines the pre-fill back to finish_setup; a
+                # quick_setup asks its questions and returns to finish_setup; a
                 # second visit to that menu finishes.
                 step = "finish_now"
             mi += 1
@@ -100838,11 +100838,8 @@ R.check(
     f"refused {_ssg_warm[0]} {_ssg_warm[1]} / unconfigured {_ssg_none[0]} {_ssg_none[1]}",
 )
 R.check(
-    "and a repair issue names the sensor and the bound",
-    _ssg_warm[2].get(_ssg.ISSUE_FLOOR_RETURN_IMPLAUSIBLE, {}).get(
-        "translation_placeholders", {}).get("entity") == "sensor.ret"
-    and _ssg_warm[2][_ssg.ISSUE_FLOOR_RETURN_IMPLAUSIBLE][
-        "translation_placeholders"]["bound"] == "12",
+    "and raises nothing of its own: the set-up check asks (tests/setup_check.py)",
+    not [i for i in _ssg_warm[2] if i.startswith("floor_return_impl")],
     f"{sorted(_ssg_warm[2])}",
 )
 # Null control: a plausible floor-loop reading (6.4 K above the room) still
@@ -100852,7 +100849,7 @@ R.check(
     "null control: a plausible floor-loop return still seeds the slab, to the "
     "return + 1 K fixed point, and raises no repair",
     abs(_ssg_ok[0][-1] - 27.0) < 0.05 and _ssg_ok[0] != _ssg_none[0]
-    and _ssg.ISSUE_FLOOR_RETURN_IMPLAUSIBLE not in _ssg_ok[2],
+    and "floor_return_implausible" not in _ssg_ok[2],
     f"slab {[round(s, 2) for s in _ssg_ok[0]]}, issues {sorted(_ssg_ok[2])}",
 )
 # A plausible reading during a hot-water run or a defrost is the pump's own
@@ -100865,7 +100862,7 @@ _ssg_both = _ssg_cycles(26.0, mode="Heating + DHW", defrost="off")
 R.check(
     "a hot-water-only run does not seed the slab from the return",
     _ssg_dhw[0] == _ssg_dhw_none[0]
-    and _ssg.ISSUE_FLOOR_RETURN_IMPLAUSIBLE not in _ssg_dhw[2],
+    and "floor_return_implausible" not in _ssg_dhw[2],
     f"{_ssg_dhw[0]} vs {_ssg_dhw_none[0]}",
 )
 R.check(
