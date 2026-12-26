@@ -9,4 +9,4 @@ self-test steps rc=0 (2939 s, logs/000.log)
 instrument self-tests rc=0 (1 of 1 steps)
 
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
-VERDICT: INCOMPLETE
+VERDICT: PART-PASS 4924-7c9b851d-steps, the plan lacks run.sh, structure, class_ratchet, policy_lint, no-copies, fold_ledger, @wave, @selftests
