@@ -9,8 +9,8 @@ accessor (``return self._x``) -- so an Extract Method, a dedupe or a new accesso
 not read as growth.
 
 ``params_over_10`` is the guard against fragment chains (a pass-through chain inflates it)
-and counts each literal key a function reads out of its own ``**kw`` as a parameter, so
-turning keyword parameters into a ``**kw`` bag moves nothing (red-team attempt 11).
+and counts each literal key a function reads out of its own ``**kw``, and each position out of
+its own ``*args``, as a parameter, so turning parameters into a bag moves nothing (red-team attempt 11).
 """
 from __future__ import annotations
 
@@ -205,8 +205,66 @@ def coord_footprint(pkg: C.Pkg, eng: C.Engine) -> tuple[int, list[str]]:
 READ_KW_KEYS = True  # False: the plain count, for ``vector.ablated`` (counter C11 off)
 
 
+_KEY_READS = ("get", "pop", "setdefault", "__getitem__")
+
+
+def _packed_params(fn: ast.FunctionDef | ast.AsyncFunctionDef, name: str, *, by_key: bool) -> int:
+    """How many parameters ``fn`` reads out of the packed argument ``name``: the literal keys of a ``**kw``, or
+    the positions of an ``*args`` it unpacks (``a, b = args``) or indexes. An alias of the pack is the pack, a
+    key held by a loop over literals is each of them, and ``match`` reads what its pattern names. A key or an
+    index computed any other way is not counted."""
+    nodes = list(ast.walk(fn))
+    pack, loops, more = {name}, {}, True
+
+    def held(e: ast.AST) -> bool:
+        return isinstance(e, ast.Name) and e.id in pack
+
+    while more:
+        more = False
+        for x in nodes:
+            targets = x.targets if isinstance(x, ast.Assign) else \
+                [x.target] if isinstance(x, (ast.AnnAssign, ast.NamedExpr)) else []
+            for t in targets:
+                if isinstance(t, ast.Name) and x.value is not None and held(x.value) and t.id not in pack:
+                    pack.add(t.id)
+                    more = True
+    for x in nodes:
+        if isinstance(x, (ast.For, ast.AsyncFor, ast.comprehension)) and isinstance(x.target, ast.Name) \
+                and isinstance(x.iter, (ast.Tuple, ast.List, ast.Set)):
+            loops[x.target.id] = {e.value for e in x.iter.elts if isinstance(e, ast.Constant)}
+    keys: set = set()
+    unpacked = 0
+
+    def read(e: ast.AST) -> None:
+        keys.update({e.value} if isinstance(e, ast.Constant) else loops.get(getattr(e, "id", None), ()))
+
+    for x in nodes:
+        if isinstance(x, ast.Subscript) and held(x.value):
+            read(x.slice)
+        elif isinstance(x, ast.Call) and isinstance(x.func, ast.Attribute) and x.func.attr in _KEY_READS \
+                and held(x.func.value) and x.args:
+            read(x.args[0])
+        elif isinstance(x, ast.Call) and isinstance(x.func, ast.Call) and x.args and held(x.args[0]) \
+                and ast.unparse(x.func.func).split(".")[-1] == "itemgetter":
+            for a in x.func.args:
+                read(a)
+        elif isinstance(x, ast.Assign) and held(x.value):
+            for t in x.targets:
+                if isinstance(t, (ast.Tuple, ast.List)):
+                    unpacked = max(unpacked, _arity(t))
+        elif isinstance(x, ast.Match) and held(x.subject):
+            for p in (c.pattern for c in x.cases):
+                if isinstance(p, ast.MatchMapping):
+                    for k in p.keys:
+                        read(k)
+                elif isinstance(p, ast.MatchSequence):
+                    unpacked = max(unpacked, len(p.patterns))
+    places = {k for k in keys if isinstance(k, int)}
+    return len({k for k in keys if isinstance(k, str)}) if by_key else max(unpacked, len(places))
+
+
 def _param_count(fn: ast.FunctionDef | ast.AsyncFunctionDef) -> int:
-    """The definition's parameter count, C11's literal ``**kw`` keys included.
+    """The definition's parameter count, what it reads out of its own ``*args`` and ``**kw`` included (C11).
 
     The one definition of the guard; ``params_over_10`` and the head census
     (#1776) both read it, so the count and the named sites cannot drift
@@ -214,19 +272,9 @@ def _param_count(fn: ast.FunctionDef | ast.AsyncFunctionDef) -> int:
     """
     a = fn.args
     k = len([x for x in a.posonlyargs + a.args + a.kwonlyargs if x.arg not in ("self", "cls")])
-    if a.kwarg and READ_KW_KEYS:
-        kw = a.kwarg.arg
-        keys = set()
-        for x in ast.walk(fn):
-            if isinstance(x, ast.Call) and isinstance(x.func, ast.Attribute) \
-                    and x.func.attr in ("get", "pop") \
-                    and isinstance(x.func.value, ast.Name) and x.func.value.id == kw and x.args \
-                    and isinstance(x.args[0], ast.Constant):
-                keys.add(x.args[0].value)
-            elif isinstance(x, ast.Subscript) and isinstance(x.value, ast.Name) and x.value.id == kw \
-                    and isinstance(x.slice, ast.Constant):
-                keys.add(x.slice.value)
-        k += len(keys)
+    for pack, by_key in ((a.vararg, False), (a.kwarg, True)):
+        if pack is not None and READ_KW_KEYS:
+            k += _packed_params(fn, pack.arg, by_key=by_key)
     return k
 
 

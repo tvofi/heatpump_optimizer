@@ -21,6 +21,14 @@ class Context:
     __hash__ = None
 
 
+class HassJob:
+    """A job for Home Assistant to run; upstream's ``target`` and ``name``."""
+
+    def __init__(self, target, name=None) -> None:
+        self.target = target
+        self.name = name
+
+
 class ServiceCall:
     pass
 

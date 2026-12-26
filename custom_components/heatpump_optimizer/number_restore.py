@@ -13,7 +13,7 @@ so the restore reaches them with no coordinator.
 """
 from __future__ import annotations
 
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from weakref import WeakKeyDictionary
 
 from homeassistant.core import HomeAssistant
@@ -22,6 +22,9 @@ from . import fault_hold, mixing_valve, off_restore
 from .entry_config import EntryConfig
 from .freq_control import FrequencyWatchdog, stands_down_on_off
 from .inputs import number_reading, read_setpoint, write_setpoint, write_setpoint_c
+
+if TYPE_CHECKING:
+    from .coordinator import HeatPumpOptimizerConfigEntry
 
 #: The off-restore keys of the two numbers.
 FREQUENCY_RESTORE = "compressor_frequency"
@@ -43,17 +46,17 @@ def _register_number_restore(key: str, entity_of: Any, restored: Any, write: Any
 _NUMBER_OWNERS: WeakKeyDictionary[Any, tuple[FrequencyWatchdog, mixing_valve.ValveTarget]] = WeakKeyDictionary()
 
 
-def bind(entry: Any, frequency: FrequencyWatchdog, valve: mixing_valve.ValveTarget) -> None:
+def bind(entry: HeatPumpOptimizerConfigEntry, frequency: FrequencyWatchdog, valve: mixing_valve.ValveTarget) -> None:
     """Hand the entry's two write owners to their restores."""
     _NUMBER_OWNERS[entry] = (frequency, valve)
 
 
-def _frequency_restored(entry: Any, _entity_id: str, _value: float) -> None:
+def _frequency_restored(entry: HeatPumpOptimizerConfigEntry, _entity_id: str, _value: float) -> None:
     if (owners := _NUMBER_OWNERS.get(entry)) is not None:
         owners[0].stand_easy()
 
 
-def _valve_restored(entry: Any, _entity_id: str, _value: float) -> None:
+def _valve_restored(entry: HeatPumpOptimizerConfigEntry, _entity_id: str, _value: float) -> None:
     if (owners := _NUMBER_OWNERS.get(entry)) is not None:
         owners[1].handed_back()
 
@@ -70,7 +73,7 @@ _register_number_restore(VALVE_RESTORE, lambda c: c.mixing_valve_write_entity, _
                          cooling=True)  # the space circuit's
 
 
-async def async_release_on_off(hass: HomeAssistant, entry: Any, config: Any) -> None:
+async def async_release_on_off(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: Any) -> None:
     """Hand back a frequency an earlier release wrote on a compressor declared on/off (D12-s3-05),
     held as every write is while a fault is latched."""
     if stands_down_on_off(config) and not fault_hold.held(entry):

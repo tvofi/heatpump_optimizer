@@ -9,6 +9,7 @@ from datetime import datetime, timedelta, timezone
 from harness import FakeHass, FakeState, Results, UTC, SHIPPED_CATALOGUES, TRANSLATED_LANGS, minutes_ago, with_config, with_rows, _LC_DATA
 import numpy as np
 from heatpump_optimizer.entry_config import EntryConfig
+import solve_state  # noqa: E402,F401  (setters for the pipeline's read-only names)
 from heatpump_optimizer import flow_lift, published_plan, pump_mode, pump_signals
 from heatpump_optimizer.accuracy import AccuracyTracker
 from heatpump_optimizer.pump_signals import PumpSignals

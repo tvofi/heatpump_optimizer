@@ -92,6 +92,7 @@ def run(name, dp=False):
     from profiles import solve_inputs
 
     import heatpump_optimizer.coordinator as C
+    import solve_state  # noqa: F401  (setters for the pipeline's read-only names)
     from heatpump_optimizer import boost
     from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
     from heatpump_optimizer.thermal_model import ThermalModel, ThermalState

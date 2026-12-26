@@ -281,8 +281,8 @@ def unload_mid_solve(R, make_coord) -> None:
             return await loop.run_in_executor(pool, fn, *args)
 
         coord.hass.async_add_executor_job = _executor
-        saved_seed = mod._warm_seeded
-        mod._warm_seeded = lambda _c, _o: _harness.SleepyOptimizer(job_s)
+        saved_seed = mod.SolvePipeline._optimizer
+        mod.SolvePipeline._optimizer = lambda _p, _r: _harness.SleepyOptimizer(job_s)
         try:
             refresh = coord.hass.async_create_task(coord._async_update_data())
             began = _ut.monotonic()
@@ -301,7 +301,7 @@ def unload_mid_solve(R, make_coord) -> None:
             return {"in_worker": in_worker, "next_job_wall": round(wall, 2),
                     "next_pid": pid, "refresh_cancelled": refresh.cancelled()}
         finally:
-            mod._warm_seeded = saved_seed
+            mod.SolvePipeline._optimizer = saved_seed
             pool.shutdown(wait=True)
 
     out = _asyncio.run(_drive())

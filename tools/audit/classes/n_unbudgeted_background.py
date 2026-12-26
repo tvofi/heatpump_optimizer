@@ -17,7 +17,7 @@ from pathlib import Path
 
 DISPATCHERS = {"_await_process", "_await_optimize"}
 # The dispatcher definitions themselves and the single scheduled main solve.
-EXCLUDED = {"_await_process", "_await_off_loop", "_await_optimize", "async_run_optimization"}
+EXCLUDED = {"_await_process", "_await_off_loop", "_await_optimize", "async_run_optimization", "_pipeline"}
 
 
 def _call_name(node: ast.Call) -> str:

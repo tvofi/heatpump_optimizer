@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._solve_record CLAMP_DROP 78aeaf6a",
-  "killed_by": "tests/features_cycle.py",
-  "old": "            np.clip(fuse_kw - self._baseline_house_load(n), 0.0, None)",
-  "reason": "D3-s1-02: `mutation_table.py --anchor` drove CLAMP_DROP (np.clip reduced to its first argument) against tests/features_cycle.py: killed, baseline rc=0 failed=0, null control survived."
-}
