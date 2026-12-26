@@ -52,3 +52,9 @@
 00:27:35 unchanged tests/plan_view.py: rc=0 failed=0 3s traced
 00:27:55 unchanged tests/typing_ruler.py: rc=0 failed=0 21s traced
 00:28:32 unchanged tests/features_actuation.py: rc=0 failed=0 90s traced
+00:30:20 unchanged tests/features_surface.py: rc=0 failed=0 107s
+00:30:20 harmless comment under tests/features_surface.py: LIVES 107s
+00:30:20 crash only custom_components/heatpump_optimizer/comfort_floor.py:42 RETURN_DEL under tests/features_surface.py: TypeError: unsupported operand type(s) for -: 'float' and 'NoneType'
+00:30:20 KILLED custom_components/heatpump_optimizer/optimizer.py:5622 GUARD_OFF by tests/features_surface.py (23s): simulate_plan with wood slots (50.0 l, no wood fuel configured) is refused as simulate_plan_wood_fuel_not_ready (#3798)
+00:30:34 KILLED custom_components/heatpump_optimizer/slot_drivers.py:119 RETURN_DEL by tests/features_surface.py (24s): simulate_plan with wood slots (50.0 l, no wood fuel configured) is refused as simulate_plan_wood_fuel_not_ready (#3798)
+00:30:41 KILLED custom_components/heatpump_optimizer/slot_drivers.py:108 GUARD_OFF by tests/features_surface.py (106s): a plan whose hot water owes nothing keeps its score; one that owes some prices it beside the objective

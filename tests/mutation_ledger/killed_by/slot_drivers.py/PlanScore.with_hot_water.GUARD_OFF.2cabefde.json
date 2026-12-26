@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/slot_drivers.py:PlanScore.with_hot_water GUARD_OFF 2cabefde",
+  "killed_by": "tests/features_surface.py",
+  "old": "        if required is None:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to a failed check, at which the run was ended."
+}
