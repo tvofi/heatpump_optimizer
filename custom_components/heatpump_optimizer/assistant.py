@@ -802,7 +802,7 @@ class DescriptionTooLong(ValueError):
 def render_setup_prompt(brief: Mapping[str, Any], language: str, notes: str = "") -> str:
     """Render the setup prompt and brief JSON (12 kB cap asserted).
 
-    The user's description goes whole or not at all: nothing is cut.
+    No length cut: the user's description goes whole or not at all.
     """
     if len(notes) > _MAX_PROMPT_BRIEF_BYTES:  # bounds the regex work below
         raise DescriptionTooLong("Setup description exceeds the prompt cap")

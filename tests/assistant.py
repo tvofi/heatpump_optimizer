@@ -1712,6 +1712,11 @@ async def test_ai_task_transport() -> None:
     await setup.async_step_assistant_setup_ai_task({assistant.NOTES_FIELD: long_notes, assistant.AI_TASK_FIELD: GOOD})
     R.check("notes: a long description reaches the AI task whole",
             long_notes in calls[n_before]["instructions"])
+    n_before = len(calls)
+    linked = "[our plan](https://example.org/plan) https://example.org/x"
+    await setup.async_step_assistant_setup_ai_task({assistant.NOTES_FIELD: linked, assistant.AI_TASK_FIELD: GOOD})
+    R.check("notes: a description with a link is sent cleaned", "our plan" in calls[n_before]["instructions"]
+            and "example.org" not in calls[n_before]["instructions"])
     huge = "x" * 20000
     n_before = len(calls)
     out = await setup.async_step_assistant_setup_ai_task({assistant.NOTES_FIELD: huge, assistant.AI_TASK_FIELD: GOOD})
@@ -1721,6 +1726,9 @@ async def test_ai_task_transport() -> None:
     out2 = await setup.async_step_assistant_setup_ai_task({assistant.NOTES_FIELD: "#" * 13000, assistant.AI_TASK_FIELD: GOOD})
     R.check("notes: an over-long box is refused before it is cleaned", len(calls) == n_before
             and out2["errors"] == {assistant.NOTES_FIELD: "assistant_notes_too_long"}, str(out2.get("errors")))
+    over = await setup.async_step_assistant_setup_ai_task({assistant.NOTES_FIELD: "å" * 6000, assistant.AI_TASK_FIELD: GOOD})
+    R.check("notes: a description that puts the prompt over its cap is refused, nothing sent", len(calls) == n_before
+            and over["errors"] == {assistant.NOTES_FIELD: "assistant_notes_too_long"}, str(over.get("errors")))
     R.check("notes: the refused description stays in the box",
             {str(k): (k.description or {}).get("suggested_value") for k in out["data_schema"].schema}[assistant.NOTES_FIELD] == huge)
     box["v"] = _typed((c.CONF_TARGET_TEMP, 21.0, "R2"))
