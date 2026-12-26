@@ -8,7 +8,7 @@ tree=732f57a576fc9e0d96a06c62eb34df4a54f3adbc
 python3 tests/doc_claims.py rc=0 (389 s, logs/000.log)
 python3 tests/features_plan.py rc=0 (972 s, logs/001.log)
 mutation_table rc=1 (7 s, logs/002.log)
-self-test launch: NOT RUN
+self-test launch rc=0 (0 s, logs/003.log)
 self-test policy-lint-mutants: NOT RUN
 self-test fragment-check: NOT RUN
 self-test lane-skip-decision: NOT RUN
