@@ -2744,7 +2744,7 @@
    "resume": {
     "stage": "carries-open",
     "branch": "handoff/r12-seam-test-barriers-r4",
-    "commit": "7ed69ac4560c43b224eb30004fe4e8be448f05da",
+    "commit": "4fe49cec1b177c99a1ce6b30aefd8552b31e5b49",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "Merge verdict at 7ed69ac4: joins ONE tests-and-tools batch on batch C, beside the card batch, with the other two such groups (and #4896 if clean), no longer behind D; acc0 builds it (coordinator, 25 December). pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016) Card batch merge verdict at eb4b1b79e3d72e3a8eabb55c15faff223f73261f (probe/pre-card-batch-eb4b1b79-local). Contained in the tools batch (handoff-wip/r12-batch-tools 55f9bb03). Verdict audit 25 December, batch tools body source: 7ed69ac4 probe/pre-test-barriers-r4-7ed69ac4-local: merge unless said. 2026-12-25 Batch: tools batch.",
@@ -3356,7 +3356,7 @@
    "resume": {
     "stage": "carries-open",
     "branch": "handoff/r12-gov-selftest-policy",
-    "commit": "e60a7d78d35299bff178e0c47d185e79e9274137",
+    "commit": "4fe49cec1b177c99a1ce6b30aefd8552b31e5b49",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016) Verdict audit 25 December, batch tools body source: e60a7d78 probe/pre-gov-selftest-policy-e60a7d78-local: merge unless said. 2026-12-25 Batch: tools batch.",
@@ -11184,7 +11184,7 @@
    "resume": {
     "stage": "carries-open",
     "branch": "handoff/gov-inherited-red",
-    "commit": "35456b78f33bf9b38ccff489d4f4340f9d4c042f",
+    "commit": "4fe49cec1b177c99a1ce6b30aefd8552b31e5b49",
     "last_step": null,
     "next_step": "dispatch fixer.md; merge after #4887",
     "pr": 4924,
@@ -11482,7 +11482,7 @@
    "resume": {
     "stage": "carries-open",
     "branch": "handoff/gov-ledger-tools",
-    "commit": "326e712f4ce452a5308a99227724ec0fd764050e",
+    "commit": "4fe49cec1b177c99a1ce6b30aefd8552b31e5b49",
     "last_step": null,
     "next_step": "dispatch fixer.md after #4887, #4888 and #4870 have merged",
     "pr": 4924,
