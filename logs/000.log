@@ -25,3 +25,7 @@ lane plan: 4 lane(s) for 45 script(s), bound 4
   [02:01:26] record tests/boost_drift_replay.py 
   [02:02:31] done   tests/dst_checks.py (exit 0)
   [02:02:31] record tests/optimality.py 
+  [02:05:16] done   tests/boost_drift_replay.py (exit 0)
+  [02:05:16] record tests/features_model.py 
+  [02:05:47] done   tests/optimality.py (exit 0)
+  [02:05:47] record tests/cycle_lane.py 
