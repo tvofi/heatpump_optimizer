@@ -15,7 +15,7 @@ structure rc=0 (98 s, logs/006.log)
 run.sh rc=1 (6722 s, logs/007.log)
 features_actuation rc=0 (132 s, inside tests/run.sh, logs/008.log)
 features_inputs rc=0 (81 s, inside tests/run.sh, logs/009.log)
-card: NOT RUN to its end yet: running for 3 min, last line: ok    process view valves: a diverter on hot water fills its B way and one on heating its A way, each with the common AB
+card rc=0 (256 s, logs/010.log)
 card_drift: NOT RUN
 entities: NOT RUN
 check_scopes: NOT RUN
