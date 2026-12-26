@@ -1,0 +1,48 @@
+#4863 1cd150a9b1 dispatch=2026-12-23T12:07:14Z verdict=2026-12-23T14:12:33Z required-red red=2026-12-23T08:49:10Z RETURN saved=0.0
+#4869 3622752e77 dispatch=2026-12-23T11:39:43Z verdict=2026-12-23T15:26:27Z merge red=2026-12-23T08:49:21Z RETURN saved=0.0
+#4862 9f36712654 dispatch=2026-12-23T10:59:41Z verdict=2026-12-23T13:13:45Z class-open red=- silent saved=0.0
+#4780 828f8f76dd dispatch=2026-12-23T10:57:18Z verdict=2026-12-23T12:00:27Z merge red=2026-12-22T00:18:57Z RETURN saved=0.0
+#4849 80d94119ea dispatch=2026-12-23T10:44:40Z verdict=2026-12-23T12:09:04Z architecture-unsound red=- silent saved=0.0
+#4848 c8d0f60023 dispatch=2026-12-23T10:44:39Z verdict=2026-12-23T11:58:37Z correctness red=- silent saved=0.0
+#4866 ac2eec04b1 dispatch=2026-12-23T10:43:17Z verdict=2026-12-23T12:05:13Z merge red=2026-12-23T08:49:13Z RETURN saved=0.0
+#4840 7befffc4e1 dispatch=2026-12-23T10:41:42Z verdict=2026-12-23T15:12:37Z merge red=2026-12-23T11:48:58Z RETURN saved=0.0
+#4868 1b20c91bcd dispatch=2026-12-23T10:32:06Z verdict=2026-12-23T12:46:04Z merge red=2026-12-23T08:49:25Z RETURN saved=0.0
+#4865 4a2a306609 dispatch=2026-12-23T10:31:20Z verdict=2026-12-23T11:31:26Z merge red=2026-12-23T08:49:17Z RETURN saved=0.0
+#4856 e5c4b69838 dispatch=2026-12-23T10:23:53Z verdict=2026-12-23T10:56:31Z harness red=- silent saved=0.0
+#4864 3a5e8745c3 dispatch=2026-12-23T10:23:51Z verdict=2026-12-23T11:11:39Z merge red=- silent saved=0.0
+#4861 5de35bf7b1 dispatch=2026-12-23T10:23:44Z verdict=2026-12-23T11:13:54Z merge red=- silent saved=0.0
+#4863 1cd150a9b1 dispatch=2026-12-23T10:23:40Z verdict=2026-12-23T10:50:08Z required-red red=2026-12-23T08:49:10Z RETURN saved=0.0
+#4869 3622752e77 dispatch=2026-12-23T09:55:38Z verdict=2026-12-23T10:48:00Z absorb-verify red=2026-12-23T08:49:21Z RETURN saved=0.0
+#4872 95b3f25cce dispatch=2026-12-23T09:51:05Z verdict=2026-12-23T10:27:35Z class-open red=2026-12-23T09:20:22Z RETURN saved=36.5
+#4854 dd75ca236c dispatch=2026-12-23T09:50:08Z verdict=2026-12-23T10:21:24Z stress-unmeasured red=2026-12-23T09:07:58Z RETURN saved=31.3
+#4852 dd42e81cca dispatch=2026-12-23T09:21:12Z verdict=2026-12-23T10:26:25Z merge-conflict red=2026-12-23T08:50:13Z RETURN saved=65.2
+#4839 6ca319baea dispatch=2026-12-23T08:57:28Z verdict=2026-12-23T09:41:52Z merge red=2026-12-23T08:49:08Z RETURN saved=0.0
+#4834 03121cd410 dispatch=2026-12-23T08:38:05Z verdict=2026-12-23T10:38:48Z merge red=2026-12-23T08:49:27Z RETURN saved=0.0
+WRONG #4863 1cd150a9b1 dispatch=2026-12-23T12:07:14Z required-red: the red cleared at the same head without a push; the red had come and cleared before the dispatch; the red is a cancelled run [arch-score / arch-score: cancelled]
+WRONG #4869 3622752e77 dispatch=2026-12-23T11:39:43Z merge: the reviewer said merge; the red cleared at the same head without a push; an owed red was already there at the dispatch; the red is a cancelled run [tests / coverage-ratchet: cancelled]
+WRONG #4780 828f8f76dd dispatch=2026-12-23T10:57:18Z merge: the reviewer said merge; the red cleared at the same head without a push; the red had come and cleared before the dispatch [pr-contract / pr-contract: failure]
+WRONG #4866 ac2eec04b1 dispatch=2026-12-23T10:43:17Z merge: the reviewer said merge; the red cleared at the same head without a push; an owed red was already there at the dispatch; the red is a cancelled run [arch-score / arch-score: cancelled]
+WRONG #4840 7befffc4e1 dispatch=2026-12-23T10:41:42Z merge: the reviewer said merge; the red cleared at the same head without a push; the red is a cancelled run [arch-score / arch-score: cancelled] [codeql / Analyze (actions): cancelled] [codeql / Analyze (javascript-typescript): cancelled] [codeql / Analyze (python): cancelled] [governance / env-matrix: cancelled] [governance / wave-script: cancelled] [hassfest / hassfest: cancelled] [tests / arch-instrument: cancelled] [tests / briefs: cancelled] [tests / browser: cancelled] [tests / closure-scope: cancelled] [tests / closures: cancelled] [tests / coverage: cancelled] [tests / coverage-ratchet: cancelled] [tests / mutation: cancelled] [tests / typing: cancelled] [validate / validate-hacs: cancelled]
+WRONG #4868 1b20c91bcd dispatch=2026-12-23T10:32:06Z merge: the reviewer said merge; the red cleared at the same head without a push; an owed red was already there at the dispatch; the red is a cancelled run [tests / browser: cancelled] [tests / closures: cancelled] [tests / coverage: cancelled] [tests / coverage-ratchet: cancelled] [tests / typing: cancelled]
+WRONG #4865 4a2a306609 dispatch=2026-12-23T10:31:20Z merge: the reviewer said merge; the red cleared at the same head without a push; an owed red was already there at the dispatch; the red is a cancelled run [arch-score / arch-score: cancelled]
+WRONG #4863 1cd150a9b1 dispatch=2026-12-23T10:23:40Z required-red: the red cleared at the same head without a push; an owed red was already there at the dispatch; the red is a cancelled run [arch-score / arch-score: cancelled]
+WRONG #4869 3622752e77 dispatch=2026-12-23T09:55:38Z absorb-verify: the red cleared at the same head without a push; an owed red was already there at the dispatch; the red is a cancelled run [tests / coverage-ratchet: cancelled]
+DISAGREE #4872 95b3f25cce dispatch=2026-12-23T09:51:05Z class-open: an owed red was already there at the dispatch [tests / mutation: failure]
+DISAGREE #4854 dd75ca236c dispatch=2026-12-23T09:50:08Z stress-unmeasured: an owed red was already there at the dispatch [tests / mutation: failure]
+DISAGREE #4852 dd42e81cca dispatch=2026-12-23T09:21:12Z merge-conflict: an owed red was already there at the dispatch [tests / mutation: failure]
+WRONG #4839 6ca319baea dispatch=2026-12-23T08:57:28Z merge: the reviewer said merge; an owed red was already there at the dispatch; the red is a cancelled run [arch-score / arch-score: cancelled]
+WRONG #4834 03121cd410 dispatch=2026-12-23T08:38:05Z merge: the reviewer said merge; the red cleared at the same head without a push; the red is a cancelled run [pr-contract / pr-contract: cancelled]
+UNREAD #4862 9f36712654 dispatch=2026-12-23T10:46:00Z: no verdict at its head carries its nonce
+UNREAD #4830 efb26448b4 dispatch=2026-12-23T10:43:06Z: no verdict at its head carries its nonce
+UNREAD #4848 c8d0f60023 dispatch=2026-12-23T10:35:40Z: no verdict at its head carries its nonce
+UNREAD #4856 e5c4b69838 dispatch=2026-12-23T10:33:42Z: no verdict at its head carries its nonce
+UNREAD #4858 3127a6bff3 dispatch=2026-12-23T09:54:45Z: no verdict at its head carries its nonce
+UNREAD #4851 c541b389b3 dispatch=2026-12-23T09:22:28Z: no verdict at its head carries its nonce
+UNREAD #4808 9e37c828db dispatch=2026-12-23T09:18:07Z: no verdict at its head carries its nonce
+RESULT dispatches_listed=43
+RESULT dispatches_replayed=20
+RESULT unread_replaced=7
+RESULT returns=14
+RESULT wrong_returns=11
+RESULT dispatches_disagreeing=14
+RESULT minutes_saved=133.0

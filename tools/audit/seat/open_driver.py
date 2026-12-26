@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The open driver: one pass opens the pull requests the tick board owes.
 
-    python3 -I tools/audit/seat/open_driver.py [--board FILE] [--once]
+    python3 -I tools/audit/seat/open_driver.py [--board FILE]
     python3 -I tools/audit/seat/open_driver.py retry <topic> [<sha>]
     python3 -I tools/audit/seat/open_driver.py --self-test
 

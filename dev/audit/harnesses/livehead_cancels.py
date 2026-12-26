@@ -2,7 +2,7 @@
 
     python3 dev/audit/harnesses/livehead_cancels.py --cache DIR --fetch --since ISO [--until ISO]
     python3 dev/audit/harnesses/livehead_cancels.py --cache DIR [--since ISO] [--until ISO] [--list]
-    python3 dev/audit/harnesses/livehead_cancels.py --selftest
+    python3 dev/audit/harnesses/livehead_cancels.py --self-test
 
 R10-RCA-LIVEHEAD-CANCEL. The runs listing shows only a run's LATEST attempt, so a
 cancelled attempt that a rerun replaced is invisible to `gh run list`; --fetch reads
@@ -36,7 +36,7 @@ operator's credential and never cancels a run at the live head.
 
 Null controls, on every invocation: every LIVE attempt's head forced to a newer
 sha must print 0 live (NULLCONTROL-HEAD), and every canceller forced to
-`github-actions[bot]` must print 0 in the class (NULLCONTROL-BOT).  --selftest
+`github-actions[bot]` must print 0 in the class (NULLCONTROL-BOT).  --self-test
 runs both on synthetic attempts with no cache.
 """
 from __future__ import annotations
@@ -286,7 +286,10 @@ def selftest() -> int:
     ok &= sl == [("2026-11-04T00:00:00Z", "2026-11-04T05:59:59Z"), ("2026-11-04T06:00:00Z", "2026-11-04T11:59:59Z"),
                  ("2026-11-04T12:00:00Z", "2026-11-04T12:59:59Z")]
     print(f"selftest: {'ok' if ok else 'FAILED'} {got} slices={len(sl)}")
-    return 0 if ok else 1
+    planted = sum(in_class(r) for r in rows)
+    null = sum(in_class(r) for r in classify(atts, {k: f"@{BOT}" for k in canc}))
+    print(f"RESULT self_test planted={planted} null={null}")
+    return 0 if ok and planted >= 1 and null == 0 else 1
 
 
 def main(argv: list[str]) -> int:
@@ -296,7 +299,7 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--since")
     ap.add_argument("--until")
     ap.add_argument("--list", action="store_true")
-    ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--self-test", "--selftest", dest="selftest", action="store_true")
     a = ap.parse_args(argv)
     if a.selftest:
         return selftest()
