@@ -69,3 +69,4 @@
 00:28:42 KILLED custom_components/heatpump_optimizer/slot_drivers.py:247 GUARD_OFF by tests/features_surface.py (100s): the reported house heats at the dearest price for a floor it is above now: the reason is the later floor, and it names the upper zone, its minimum, and where an
 00:30:52 harmless comment under tests/features_model.py: LIVES 149s
 00:30:52 crash only custom_components/heatpump_optimizer/slot_drivers.py:195 GUARD_OFF under tests/features_model.py: AttributeError: 'NoneType' object has no attribute 'steps'
+00:50:29 unchanged tests/features.py: rc=0 failed=0 1307s

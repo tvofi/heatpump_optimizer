@@ -7,7 +7,7 @@ state=partial
 written=10
 survivors=0
 
-13 site(s): 10 killed, 3 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 29 min on 4 workers.
+13 site(s): 10 killed, 3 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 33 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/optimizer.py:5076 RETURN_DEL -- killed by tests/features_surface.py: simulate_plan with wood slots (50.0 l, no wood fuel configured) is refused as simulate_plan_wood_fuel_not_ready (#3798)
 pinned   custom_components/heatpump_optimizer/optimizer.py:5629 RETURN_DEL -- killed by tests/features_surface.py: simulate_plan with wood slots (50.0 l, no wood fuel configured) is refused as simulate_plan_wood_fuel_not_ready (#3798)
@@ -23,5 +23,5 @@ OPEN custom_components/heatpump_optimizer/comfort_floor.py:41 CLAMP_DROP -- tabl
 OPEN custom_components/heatpump_optimizer/slot_drivers.py:195 GUARD_OFF -- table's own verdict: killed by tests/features_surface.py; crash: {'tests/features_surface.py': "AttributeError: 'NoneType' object has no attribute 'steps'", 'tests/features_model.py': "AttributeError: 'NoneType' object has no attribute 'steps'"}; time limit: none; cannot judge: ['tests/entities.py']; not run: 20 
 OPEN custom_components/heatpump_optimizer/slot_drivers.py:207 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 28 
 
-still running: base tests/features.py for 19 min; null tests/features.py for 17 min; custom_components/heatpump_optimizer/slot_drivers.py:207 CMP_BOUND tests/features.py for 9 min; custom_components/heatpump_optimizer/slot_drivers.py:195 GUARD_OFF tests/features.py for 8 min
+still running: null tests/features.py for 21 min; custom_components/heatpump_optimizer/slot_drivers.py:207 CMP_BOUND tests/features.py for 13 min; custom_components/heatpump_optimizer/slot_drivers.py:195 GUARD_OFF tests/features.py for 12 min; custom_components/heatpump_optimizer/comfort_floor.py:41 CLAMP_DROP tests/features_plan.py for 1 min
 VERDICT: INCOMPLETE
