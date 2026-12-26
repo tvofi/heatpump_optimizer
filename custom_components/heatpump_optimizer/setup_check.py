@@ -1,0 +1,252 @@
+"""Does what is entered fit what was measured? One judgement per rule; it tells the user and changes nothing."""
+from __future__ import annotations
+
+import hashlib
+from collections.abc import Callable, Collection, Iterator, Mapping
+from dataclasses import dataclass, replace
+from typing import Any
+
+import numpy as np
+
+from . import const
+
+FITS, QUESTION, UNCHECKED = "fits", "question", "unchecked"
+SAMPLE_H = 0.25                 # the plan's own step
+MIN_HOURS = 5.0                 # hours of evidence a median needs
+MIN_RUNS = 4                    # hot-water runs a response needs
+ANSWER_K = 5.0                  # a sensor in the pump's circuit moves this much when hot water starts
+SENSORS_DIFFER_K = 1.0          # two right sensors of +-0.5 K in one water; less than this is no difference and no answer
+HOT_TANK_K = 10.0               # tank this much above the loop before a run: the run must show
+FLOOR_ABOVE_ROOM_K = 12.0       # SLAB_SEED_MAX_ABOVE_ROOM_K, today's bound
+TANK_BELOW_MIN_K = 15.0         # hot water never held this far under the user's own minimum
+POWER_TOLERANCE = 0.15          # draw_range.AGREE_TOLERANCE
+
+#: Every temperature slot: the role the rules know it by, or why no rule reads it.
+ROLES: Mapping[str, str] = {
+    const.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY: "pump_supply",
+    const.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY: "pump_return",
+    const.CONF_HOUSE_SUPPLY_TEMP_ENTITY: "house_supply",
+    const.CONF_HOUSE_RETURN_TEMP_ENTITY: "house_return",
+    const.CONF_FLOOR_RETURN_TEMP_ENTITY: "loop_return",
+    const.CONF_BUFFER_TANK_TEMP_ENTITY: "buffer",
+    const.CONF_DHW_TEMP_ENTITY: "hot_water",
+    const.CONF_INDOOR_TEMP_ENTITY: "indoor",
+    const.CONF_OUTDOOR_TEMP_ENTITY: "outdoor",
+}
+NOT_JUDGED: Mapping[str, str] = {
+    const.CONF_LOWER_FLOOR_TEMP_ENTITY: "a room: any room may be the cooler one",
+    const.CONF_ROOM_TEMPERATURE_ENTITIES: "rooms: any room may be the cooler one",
+    const.CONF_ZONE_GROUPS: "a zone's own thermometer: any room may be the cooler one",
+    const.CONF_VALVE_OUTLET_TEMP_ENTITY: "a blend of two waters: any value between them is right",
+    const.CONF_WOOD_TANK_TOP_ENTITY: "a fire heats it, not the pump: no pump run tests it",
+    const.CONF_WOOD_TANK_BOTTOM_ENTITY: "a fire heats it, not the pump: no pump run tests it",
+    const.CONF_DHW_INLET_ENTITY: "mains water: follows ground and pipe room, no run tests it",
+    const.CONF_BUFFER_ROOM_TEMP_ENTITY: "air of a plant room, which may be warm or outdoors",
+    const.CONF_MIXING_VALVE_TARGET_ENTITY: "a set-point, not a measured temperature",
+    const.CONF_SPACE_SETPOINT_LOW_LIMIT_ENTITY: "a set-point, not a measured temperature",
+    const.CONF_SPACE_SETPOINT_HIGH_LIMIT_ENTITY: "a set-point, not a measured temperature",
+    const.CONF_EXTERNAL_HEAT_ENTITY: "a stove or its flue: the fire is not recorded",
+    const.CONF_ROOM_SOURCE_A_SURFACE_ENTITY: "a stove's surface: the fire is not recorded",
+    const.CONF_ROOM_SOURCE_B_SURFACE_ENTITY: "a stove's surface: the fire is not recorded",
+}
+
+
+@dataclass(frozen=True)
+class Evidence:
+    """History on the plan's grid, NaN where unread, newest last; and what is entered."""
+
+    c: Mapping[str, np.ndarray]                      # role -> degrees, for every role with a sensor
+    entity: Mapping[str, str]                        # role, or power/duty/mode/heaters -> entity id
+    kw: np.ndarray | None = None                     # compressor meter
+    hot_water: np.ndarray | None = None              # 1 in a hot-water run, 0 outside, NaN where its word is not known; None: not read
+    cooling: np.ndarray | None = None                # 1 cooling, 0 heating, NaN where mode and duty do not say; None: neither is read
+    heater: np.ndarray | None = None                 # an electric heater with a signal was on
+    heater_unseen: bool = True                       # a heater slot has no signal
+    heater_metered: bool | None = None               # the user's answer for a heater without a signal
+    dhw: bool = False                                # hot water is enabled
+    loop_apart: bool = False                         # a tank or valve between pump and loop
+    one_tank: bool = False                           # rooms and hot water share one tank
+    tank_kept: np.ndarray | None = None              # hot water was asked for: not away, not switched off; None: not recorded
+    floor_loop: bool = False                         # the loop with the return sensor is floor heating
+    on_kw: float = 0.2                               # thermal_model.on_threshold_kw: above it the pump runs
+    max_kw: float = 0.0
+    hot_water_min_c: float | None = None
+
+
+@dataclass(frozen=True)
+class Verdict:
+    """``roles[0]`` is the sensor asked about; ``key`` changes with the entries the verdict was judged on."""
+
+    rule: str
+    roles: tuple[str, ...]
+    state: str
+    why: str = ""
+    value: float | None = None
+    key: str = ""
+
+
+def _latest(values: np.ndarray, mask: np.ndarray) -> np.ndarray:
+    """The newest hours of evidence: a sensor given a new job is judged on the new job."""
+    return values[mask & np.isfinite(values)][-int(4 * MIN_HOURS / SAMPLE_H):]
+
+
+def _running(e: Evidence) -> np.ndarray | None:
+    return None if e.kw is None else np.nan_to_num(e.kw) > e.on_kw
+
+
+def _heating(e: Evidence, on: np.ndarray) -> np.ndarray | None:
+    """The running hours in which the pump heats: as its mode or duty says, else its water is warmer than the air on both sides."""
+    said = np.full(len(on), np.nan) if e.cooling is None else e.cooling
+    for a, b in (("pump_supply", "pump_return"), ("house_supply", "house_return"), ("house_supply", "loop_return")):
+        if a in e.c and b in e.c and "indoor" in e.c:
+            air = np.fmax(e.c["indoor"], e.c.get("outdoor", e.c["indoor"]))
+            return on & ((said == 0) | (np.isnan(said) & ((e.c[a] + e.c[b]) / 2 > air)))
+    return None if np.isnan(said).all() else on & (said == 0)
+
+
+def _median(e: Evidence, rule: str, roles: tuple[str, ...], values: np.ndarray, mask: np.ndarray, wrong: Callable[[float], bool]) -> Verdict:
+    kept = _latest(values, mask)
+    if len(kept) * SAMPLE_H < MIN_HOURS:
+        return Verdict(rule, roles, UNCHECKED, "too_few_hours")
+    mid = float(np.median(kept))
+    return Verdict(rule, roles, QUESTION if wrong(mid) else FITS, value=mid)
+
+
+def same_sensor(e: Evidence) -> Iterator[Verdict]:
+    """One sensor cannot read two waters."""
+    pairs = (
+        ("loop_return", "pump_return", e.loop_apart), ("house_return", "pump_return", e.loop_apart), ("house_supply", "pump_supply", e.loop_apart),
+        ("buffer", "hot_water", not e.one_tank), ("indoor", "outdoor", True))
+    for a, b, apart in pairs:
+        if a in e.entity and b in e.entity:
+            if e.entity[a] != e.entity[b]:
+                yield Verdict("same_sensor", (a, b), FITS)
+            else:
+                yield Verdict("same_sensor", (a, b), QUESTION if apart else UNCHECKED, "" if apart else "may_be_one_water")
+
+
+def order(e: Evidence) -> Iterator[Verdict]:
+    """The side heat comes from is the warmer one while the pump heats."""
+    on = _running(e)
+    heats = None if on is None else _heating(e, on)
+    for warm, cool in (("pump_supply", "pump_return"), ("house_supply", "house_return"), ("house_supply", "loop_return"), ("indoor", "outdoor")):
+        if warm not in e.c or cool not in e.c:
+            continue
+        roles = (warm, cool)
+        if on is None:
+            yield Verdict("order", roles, UNCHECKED, "no_power_sensor")
+        elif heats is None:
+            yield Verdict("order", roles, UNCHECKED, "cooling_not_known")
+        elif warm != "pump_supply" and e.dhw and e.hot_water is None:
+            yield Verdict("order", roles, UNCHECKED, "duty_not_known")
+        else:
+            mask = heats if warm == "pump_supply" or e.hot_water is None else heats & (e.hot_water == 0)
+            yield _median(e, "order", roles, e.c[warm] - e.c[cool], mask, lambda m: m < -SENSORS_DIFFER_K)
+
+
+def hot_water_answer(e: Evidence) -> Iterator[Verdict]:
+    """A hot-water run is a test signal: the pump's own water follows it, a loop behind a tank or valve does not, the tank warms."""
+    if not e.dhw:
+        return
+    wanted = {"pump_supply": True, "pump_return": True, "hot_water": True, "house_supply": False, "house_return": False, "loop_return": False, "buffer": False}
+    for role, follows in wanted.items():
+        if role not in e.c or (role == "buffer" and e.one_tank):
+            continue
+        name = ("hot_water_answer", (role,))
+        if e.hot_water is None:
+            yield Verdict(*name, UNCHECKED, "duty_not_known")
+            continue
+        if not follows and not e.loop_apart:
+            yield Verdict(*name, UNCHECKED, "may_be_one_water")
+            continue
+        if role.startswith("pump") and "hot_water" not in e.c:
+            yield Verdict(*name, UNCHECKED, "no_tank_sensor")
+            continue
+        x, moved = e.c[role], []
+        for i in np.flatnonzero((e.hot_water[1:] == 1) & (e.hot_water[:-1] == 0)) + 1:
+            before, during = x[max(0, i - 2):i], x[i:i + 4][e.hot_water[i:i + 4] == 1]
+            if len(before) < 2 or len(during) < 2 or not np.isfinite([*before, *during]).all():
+                continue
+            if role.startswith("pump") and not e.c["hot_water"][i - 1] - before[-1] >= HOT_TANK_K:
+                continue                             # nothing to see: the tank is no warmer
+            moved.append(float(during.max() - before[-1]))
+        if len(moved) < MIN_RUNS:
+            yield Verdict(*name, UNCHECKED, "too_few_runs")
+            continue
+        mid = float(np.median(moved[-3 * MIN_RUNS:]))
+        if role == "hot_water":
+            wrong = mid <= 0.0
+        else:
+            wrong = mid < SENSORS_DIFFER_K if follows else mid > ANSWER_K
+        yield Verdict(*name, QUESTION if wrong else FITS, value=mid)
+
+
+def level(e: Evidence) -> Iterator[Verdict]:
+    """Two levels physics or the user's own setting rule out."""
+    if "loop_return" in e.c and "indoor" in e.c:
+        roles, over = ("loop_return", "indoor"), e.c["loop_return"] - e.c["indoor"]
+        if not e.floor_loop:
+            yield Verdict("level", roles, UNCHECKED, "no_floor_loop")
+        elif e.dhw and e.hot_water is None and not e.loop_apart:
+            yield Verdict("level", roles, UNCHECKED, "duty_not_known")
+        else:
+            calm = np.ones(len(over), bool) if e.hot_water is None else e.hot_water == 0
+            yield _median(e, "level", roles, over, calm, lambda m: m > FLOOR_ABOVE_ROOM_K)
+    if "hot_water" in e.c and e.hot_water_min_c is not None:
+        if e.tank_kept is None:
+            yield Verdict("level", ("hot_water",), UNCHECKED, "away_not_known")
+        else:
+            yield _median(e, "level", ("hot_water",), e.c["hot_water"] - e.hot_water_min_c, e.tank_kept, lambda m: m < -TANK_BELOW_MIN_K)
+
+
+def power(e: Evidence) -> Iterator[Verdict]:
+    """The compressor's draw against the entered highest power."""
+    on, name = _running(e), ("power", ("power",))
+    if on is None or e.kw is None:
+        yield Verdict(*name, UNCHECKED, "no_power_sensor")
+    elif e.heater_unseen and e.heater_metered is not False:
+        yield Verdict(*name, UNCHECKED, "ask_heater" if e.heater_metered is None else "heater_on_meter")
+    else:
+        drawn = _latest(e.kw, on if e.heater is None else on & ~e.heater)
+        if len(drawn) * SAMPLE_H < MIN_HOURS:
+            yield Verdict(*name, UNCHECKED, "too_few_hours")
+        else:
+            top = float(np.percentile(drawn, 99))
+            yield Verdict(*name, QUESTION if top > (1 + POWER_TOLERANCE) * e.max_kw else FITS, value=top)
+
+
+_DUTY = ("power", "duty", "mode")
+#: Each rule with the entries it reads beside the sensors it names; a test holds the list complete.
+RULES: Mapping[Callable[[Evidence], Iterator[Verdict]], tuple[tuple[str, ...], Callable[[Evidence], tuple[Any, ...]]]] = {
+    same_sensor: ((), lambda e: (e.loop_apart, e.one_tank)),
+    order: ((*_DUTY, "pump_supply", "pump_return", "house_supply", "house_return", "loop_return", "indoor", "outdoor"), lambda e: (e.dhw, e.on_kw)),
+    hot_water_answer: ((*_DUTY, "hot_water"), lambda e: (e.dhw, e.loop_apart, e.one_tank)),
+    level: (_DUTY, lambda e: (e.floor_loop, e.dhw, e.loop_apart, e.hot_water_min_c)),
+    power: (("power", "space_heater", "tank_heater"), lambda e: (e.heater_unseen, e.heater_metered, e.on_kw, e.max_kw)),
+}
+
+
+def _key(e: Evidence, v: Verdict, roles: tuple[str, ...], entered: Callable[[Evidence], tuple[Any, ...]]) -> str:
+    read = [e.entity.get(role) for role in (*v.roles, *roles)], entered(e)
+    return f"{v.rule}_{'_'.join(v.roles)}_{hashlib.sha256(repr(read).encode()).hexdigest()[:8]}"
+
+
+def review(evidence: Evidence) -> tuple[Verdict, ...]:
+    """Every rule's verdict, the page's and the repairs' one source."""
+    return tuple(replace(v, key=_key(evidence, v, *reads)) for rule, reads in RULES.items() for v in rule(evidence))
+
+
+def speak(raised: Collection[str], verdicts: Collection[Verdict]) -> tuple[tuple[Verdict, ...], frozenset[str]]:
+    """The questions to raise, one per sensor, and the raised keys to clear.
+
+    A raised question stays only while it is asked, or cannot be judged on the same entries. Its key
+    names them, so a changed or emptied entry clears it.
+    """
+    states = {v.key: v for v in verdicts}
+    kept = {key for key in raised if key in states and states[key].state == UNCHECKED}
+    asked, ask = {states[key].roles[0] for key in kept}, []
+    for v in verdicts:
+        if v.state == QUESTION and v.roles[0] not in asked:
+            asked.add(v.roles[0])
+            ask.append(v)
+    return tuple(ask), frozenset(raised) - kept - {v.key for v in ask}
