@@ -22,3 +22,4 @@
 1798256074 HB alive
 1798256118 CKPT re-cut + harness seed snapshot 7dd580bb6d52
 1798256122 HB PROGRESS QUESTION row 853 (never reaches 60 C on any tree): rulings 2 and 4 disagree. Hot water missed, K*h / rooms over / even: v11.2.0 with its two failed tries 52.8 / 291 / 118.9; D2 the same; re-cut, no try at all 72.1 / 216 / 123.7; disinfection off 117.1 / 187 / 142.9 on v11.2.0. The extra water on v11.2.0 is what its failed tries heat by accident. I keep ruling 2 (no try the plan does not show) and state 853 as its one consequence, unless you rule otherwise. 413 and 301 pass (0.01 and 36.3 against 20.6 and 84.5). 53, 165 follow.
+1798256127 HB waits for done-rB_853
