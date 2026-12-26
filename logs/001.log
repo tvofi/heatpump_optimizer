@@ -1,41 +1,3 @@
-  ok   eviction lowers by design: the 15.5 pass leaving the window drops the estimate from 15.0 to 10.75
-  ok   a leg censored below the minimum it was served is tallied, not kept, and leaves the estimate unchanged
-  ok   a fresh install never raises from censored evidence alone: three long legs without a pass read 0 and set no flag; null control, one pass among them raises
-  ok   a supply reporting every 5 min closes each charge at its first report above the tank: never before the 1-min close, at most 5 min after it
-  ok   a comparison of polling readings both stamped before entry is no close; one stamped after closes at the later stamp; an on-change source is current at the tick, so its report or the tank's fall closes there; an unknowable age or supply at the tank does not close
-  ok   the episode void set: the power-feedback loop keeps the episode, which closes passed; electric heat, defrost, a non-plan mode, supply off or a combi store drop it unbooked; void_cause still names feedback_loop
-  ok   no episode opens with supply at or above the tank, a reading absent, a combi store, a void cause, the hot-water minimum off (0 served), a store not loaded, or a re-send of hot water
-  ok   a hot-water write keeping a charge the pump started (the #3529 observed leg) opens no approach episode; the same write with the keep stamped at another pass opens one
-  ok   detaching the record drops an open approach episode uncounted, as it drops the switch episode
-  ok   a mode write leaving hot water books the open episode censored at its duration and closes it; one leaving at the entry's instant is tallied short of its minimum
-  ok   planner and arbiter read one latched approach: equal LegRules, the hot-water minimum raised to 10.75 and served as such; null controls, an empty record, a combi store and a minimum of 0 serve what they serve today
-  ok   the samples and the raised flag survive the store; a record without the key (every older one) reads empty, flag clear, and writes no key; a malformed or out-of-bound key (a 0-min or 1440.5-min leg, 11 samples) reads empty and keeps the directions; the bounds themselves (1440 min, 10 samples, tallies of 0 and 1e9) load
-  ok   the compressor-starts sensor publishes the estimate, the kept count and the short tally once a leg is booked; an install with none publishes no new key
-  ok   a source seen re-reporting reads as polling and one that reports on change does not; an unconfigured DHW probe reads no value and no polling
-  ok   the supply and the tank are read in °C through InputReader.read whatever their units: a supply in °F or K beside a tank in °C gives the same readings as all-°C
-  ok   each combi preset with its store active reads combi, so no episode opens and the latch is 0; the same preset with no buffer store reads as the reference
-
--- the plan publishes each step's heat price: its price over the COP it planned (#4167)
-  ok   each published space COP is the first COP the simulator prices that step at, under every COP source, a valve, two zones and a humidity forecast (#4167)
-  ok   a humidity forecast moves the published space COP only through a learned defrost derate: with one it differs from the nameplate law, without one it equals it (#4201 verdict 56ec2387; null control)
-  ok   the COP source moves the published COP: map, learned scale and flow-priced valve each differ from the nameplate law (#4167 perturbation)
-  heat price sub-steps: n_sub=13, max |first - mean| COP=0.1542
-  ok   with sub-steps the published COP is the first sub-step's (#4167)
-  ok   the published hot-water COP is the planner's own profile at the published tank trajectory (#4167)
-  ok   no hot-water channel publishes no hot-water COP; a combi store publishes none either (#4167)
-  ok   a throttled plan without a tank trajectory publishes no space COP, never a guessed flow (#4167)
-  ok   a tank trajectory exactly one entry per step is enough for both channels' COPs (#4167)
-  ok   heat price: price over COP to 3 decimals, sign kept; None on a missing price, a non-finite or non-positive COP, and past either list (#4167)
-  ok   while the pump reads cooling every heat price is None (#4167)
-  ok   each space and hot-water forecast row carries price over that channel's planned COP (#4167)
-  ok   past a short price_known or pv_surplus list a row reads known and no surplus, never an error (#4167 views fold)
-  ok   without a hot-water channel the hot-water rows' heat price is None and the space rows' is valued (#4167)
-  ok   while the pump's mode reads cooling, no published row carries a heat price; heating mode does (#4167)
-  ok   a step priced from the learned prior carries a heat price, marked by its row's price_known (#4167)
-  ok   a step PV surplus covers carries the import price over its COP, not the export price (#4167)
-  ok   a negative price gives a negative heat price (#4167)
-  ok   a row's heat price divides the plan's unrounded price, not the row's rounded one (#4201 price_rounded_view)
-
 -- D12: the published COPs over every supported install crossed with each optional COP input (#4201)
   ok   census precondition: every supported-install axis, control level and invariant either moves a ThermalParameters field and is crossed below, or moves none and so reaches no COP (#4201)
   D12 heat-price matrix: 5 install axes -> 32 installs x 5 COP sources x 2 derates x 3 humidities = 960 cells
@@ -398,3 +360,41 @@ No weather forecast available — using current conditions. Predictive optimizat
   ok   groups stored on a house whose two-floor flag is still set take the groups' arm, their ids in order; no floors, no per-zone setpoints, and the sensor's track is the first group's
   ok   the published settlement books the groups' own shortfall, each against its own target
   ok   the breach report and the reasons read the group with the least margin over its own floor, not the first
+  ok   one zone cut into K equal groups plans as the one: the same cost, on a mild day the same temperatures, and all its groups alike, with hot water and without
+  ok   the mold guard holds a store room at its own target, also while away, and a group without figures at the house's floor
+  ok   a room short of its target lifts the floor of its own group alone; a colder room in no group lifts nothing
+  ok   a group whose rooms do not read lifts nothing and blocks no other; without the groups' temperatures the lift is gated by name
+  ok   each group's lift stops at its own target: the room between its own night floor and night target
+  ok   a group under its floor ramps from the floor, not from where it stands
+  ok   the why-now drop has a row per group; a caller whose configuration names no groups solves the model's
+  ok   away with a return inside the plan holds every group at its set-back figures before it and at its own normal ones from it on, widened and on a holiday too; without a return the setback stands to the end (null)
+  ok   one group without figures of its own reads the house's band on both sides of the return, step by step (null)
+  ok   each group's why-now drop is its own and ends at the return, and a degree tile moves every group's target on both sides of it
+  ok   a solve with one group and with three says why its steps run: the weather ahead is judged at the binding group's target, and heat stored before the cold is named
+  ok   a house with groups and a valve the plan may write solves a day with a price peak; a hold asks the warmest of the groups' floors
+  ok   a zone group's plain start descends again at the full floor price: its descent at the lower price is not taken for it (D9-s1-01)
+  ok   a room source in the third of three groups warms that group in the plan and no other; upper and lower are the first and the second group; both, or a group that is gone, warms every group
+  ok   one group's plan takes a room source's heat as the house without groups does, whatever zone the source names
+  ok   null: two floors with the source upstairs take its whole heat in the first of two columns, and plan it to the bit
+  ok   with hot water on, a room source in the last of one, two, three and six groups warms that group and no other; behind a valve the others gain only what that group then leaves of the tank's heat
+  ok   the plan with hot water takes the last group's source at one and at three groups
+  ok   the day without weather holds each group's own mean of its room heat, at one, two, three and five columns
+  ok   a group whose id is a floor's name is that group wherever it stands; both is always every group by area
+  ok   either room source's zone reads as a stored group's id or one of the three names; a group that is not stored, and anything that is no id, is both, and a value that is no text is repaired as before
+  ok   the house's residual reads a source in any group in full, the two-floor flag set or not; of two floors, only its part upstairs
+  ok   two sources' heat of the last interval adds up per group, and the replay's step gives each group its own; a source not observed yet adds nothing, and one that gave none is no heat at all
+
+-- R12 hotfix: a finished plan is published before anything else solves
+  ok   the first cycle after a start publishes its plan before the pump is written, and adds no what-if
+  ok   a later cycle publishes its plan first too, then runs one what-if; the next cycle is due one interval on
+  ok   a refresh asked for during the solve is one cycle of its own after the plan is out: no second solve inside this one, and no what-if before it (#1754)
+  ok   a refresh asked for during the what-if ends it, and follows
+  ok   a what-if ends when the next cycle is due, which then waits no further interval
+  ok   requests in a row end the what-if at once, not at its limit, and one made as that runs out is taken like any other
+  ok   a cycle that solved nothing publishes nothing early, and no plan counts as out
+Publishing the solved plan ahead of the pump's write skipped: an entity's own fault (first occurrence; repeats log at DEBUG)
+  ok   an entity that raises on the published plan does not keep the pump from its write
+  ok   no plan two intervals after a start is said once in the log, and whether the solve still runs; a published plan or a mode without plans says nothing
+  ok   the card may say 'calculating the first plan' for as long as a first solve can run, and a start arms the warning
+
+ALL 585 FEATURE CHECKS (PLAN SEAM) PASSED
