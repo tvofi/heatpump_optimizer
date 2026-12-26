@@ -1,0 +1,52 @@
+  UNDER-SCOPED step policy-lint-mutants: files misses ['dev/archive/rounds/**', 'tools/policy/platform_antigravity.md']
+  UNDER-SCOPED step policy-lint-mutants: probes misses ['dev/archive/rounds/.gitattributes', 'dev/archive/rounds/round10/.gitattributes', 'dev/archive/rounds/round10/rechain/.gitattributes', 'dev/archive/rounds/round10/state/.gitattributes', 'dev/archive/rounds/round11/.gitattributes', 'dev/archive/rounds/round11/state/.gitattributes', 'dev/archive/rounds/round9/.gitattributes', 'dev/archive/rounds/round9/state/.gitattributes'] (+13 more)
+  UNDER-SCOPED step lane-skip-decision: dirs misses ['tests/hastub']
+  UNDER-SCOPED step probe-bridge: dirs misses ['tests/hastub']
+  UNDER-SCOPED step owner-only-channel: files misses ['.claude/workflows/web-stamp.js', '.claude/workflows/web-triage.js', 'tools/**']
+  UNDER-SCOPED step early-red-replay: files misses ['.github/workflows/tests.yml', 'custom_components/heatpump_optimizer/services.yaml', 'dev/governance/config/corpus_excluded.json', 'dev/governance/config/policy_budgets.json', 'tests/card_drift.mjs', 'tests/closures.json', 'tests/layout.json', 'tests/structure_budgets.json'] (+7 more)
+  UNDER-SCOPED step early-red-replay: probes misses ['dev/governance/dimensions', 'package.json', 'tools/package.json', 'tools/policy', 'tools/policy/fixtures', 'tools/policy/package.json', 'tools/policy/vendor', 'tools/policy/vendor/package.json']
+  UNDER-SCOPED step early-red-replay: dirs misses ['dev/governance/dimensions']
+  UNDER-SCOPED step early-red-replay: it read the index, the table says not
+  UNDER-SCOPED step field-coverage: files misses ['dev/audit/harnesses/mutant_guard.py', 'dev/audit/harnesses/r12_d14_gh_inputs.py', 'dev/audit/harnesses/r12_early_red_replay.py', 'dev/audit/rca/inherited_red.py', 'dev/audit/rounds/round4/D11/dora_keys.py', 'tests/solve_state.py', 'tools/audit/round4/**', 'tools/audit/seat/batch_build.py'] (+5 more)
+  UNDER-SCOPED step comment-poster: dirs misses ['tests/hastub']
+  UNDER-SCOPED step app-approval: dirs misses ['tests/hastub']
+  UNDER-SCOPED step merge-main-bot: dirs misses ['tests/hastub']
+  UNDER-SCOPED step superseded-run-canceller: probes misses ['tests/hastub']
+  UNDER-SCOPED step superseded-run-canceller: dirs misses ['tests/hastub']
+  UNDER-SCOPED step dependency-graph-census: dirs misses ['dev/archive/rounds', 'dev/archive/rounds/round10', 'dev/archive/rounds/round10/rechain', 'dev/archive/rounds/round10/state', 'dev/archive/rounds/round11', 'dev/archive/rounds/round11/state', 'dev/archive/rounds/round9', 'dev/archive/rounds/round9/state'] (+18 more)
+  UNDER-SCOPED step app-verdict-poster: files misses ['.claude/workflows/web-fix-wave.js', 'dev/governance/config/corpus_excluded.json', 'tests/layout.json', 'tools/policy/brief_lint.mjs', 'tools/policy/counts.mjs', 'tools/policy/dependabot_contract.mjs', 'tools/policy/legacy_control_files.json', 'tools/policy/policy_lint.mjs'] (+2 more)
+  UNDER-SCOPED step app-verdict-poster: probes misses ['package.json', 'tools/package.json']
+  UNDER-SCOPED step budget-raise-gate: files misses ['.gitattributes', 'tools/audit/archscore/__init__.py', 'tools/audit/archscore/calibrate.py', 'tools/audit/archscore/counters.py', 'tools/audit/archscore/gate.py', 'tools/audit/archscore/metrics/**', 'tools/audit/archscore/planted/**', 'tools/audit/archscore/score.py'] (+169 more)
+  UNDER-SCOPED step budget-raise-gate: probes misses ['tools/.gitattributes', 'tools/audit/.gitattributes', 'tools/audit/archscore/.gitattributes', 'tools/audit/archscore/metrics/.gitattributes', 'tools/audit/archscore/planted/.gitattributes', 'tools/audit/archscore/planted/perturb/.gitattributes', 'tools/audit/archscore/planted/redteam/.gitattributes', 'tools/audit/classes/.gitattributes'] (+11 more)
+  UNDER-SCOPED step budget-raise-gate: dirs misses ['tests/hastub']
+  UNDER-SCOPED step merge-fast-path: dirs misses ['tests/hastub']
+  UNDER-SCOPED step temp-or-machine-path: probes misses ['dev/archive/rounds/.gitattributes', 'dev/archive/rounds/round10/.gitattributes', 'dev/archive/rounds/round10/rechain/.gitattributes', 'dev/archive/rounds/round10/state/.gitattributes', 'dev/archive/rounds/round11/.gitattributes', 'dev/archive/rounds/round11/state/.gitattributes', 'dev/archive/rounds/round9/.gitattributes', 'dev/archive/rounds/round9/state/.gitattributes'] (+2 more)
+  UNDER-SCOPED step selftest-wiring: files misses ['dev/audit/harnesses/ci3885_queue.py', 'dev/audit/harnesses/r10_card_evidence_kinds.py', 'dev/audit/harnesses/r10_fly_nightly_hb.py', 'dev/audit/harnesses/r10_nightly_pyspy_retry.py', 'dev/audit/harnesses/r10_raise_paths.sh', 'dev/audit/harnesses/r11_why_hover_fit.mjs', 'tools/audit/seat/batch_build.py', 'tools/audit/seat/batch_build_selftest.py']
+  UNDER-SCOPED step body-patch: dirs misses ['tests/hastub']
+  UNDER-SCOPED step regret-oracle: files misses ['custom_components/heatpump_optimizer/cycle_draw.py', 'custom_components/heatpump_optimizer/fuse_advisor.py', 'custom_components/heatpump_optimizer/pump_slots.py', 'custom_components/heatpump_optimizer/solve_pipeline.py', 'custom_components/heatpump_optimizer/solve_record.py']
+  UNDER-SCOPED step self-tests-outside-seat: files misses ['dev/archive/rounds/**', 'tools/policy/platform_antigravity.md']
+  UNDER-SCOPED step self-tests-outside-seat: dirs misses ['dev/archive/rounds', 'dev/archive/rounds/round10', 'dev/archive/rounds/round10/rechain', 'dev/archive/rounds/round10/state', 'dev/archive/rounds/round11', 'dev/archive/rounds/round11/state', 'dev/archive/rounds/round9', 'dev/archive/rounds/round9/state'] (+19 more)
+  UNDER-SCOPED step cloud-relay: files misses ['.claude/workflows/web-fix-wave.js', 'dev/governance/config/corpus_excluded.json', 'tests/layout.json', 'tools/policy/brief_lint.mjs', 'tools/policy/counts.mjs', 'tools/policy/dependabot_contract.mjs', 'tools/policy/legacy_control_files.json', 'tools/policy/policy_lint.mjs'] (+2 more)
+  UNDER-SCOPED step cloud-relay: probes misses ['package.json', 'tools/package.json', 'tools/policy', 'tools/policy/fixtures', 'tools/policy/package.json', 'tools/policy/vendor', 'tools/policy/vendor/package.json']
+  UNDER-SCOPED step failure-log-reader: probes misses ['tests/hastub']
+  UNDER-SCOPED step failure-log-reader: dirs misses ['tests/hastub']
+  UNDER-SCOPED step seat-venv-recipe: dirs misses ['tests/hastub']
+  UNDER-SCOPED step outside-contract: files misses ['tools/audit/seat/batch_build.py', 'tools/audit/seat/batch_build_selftest.py']
+  UNDER-SCOPED step beat-job-rows: files misses ['tools/audit/seat/batch_build.py', 'tools/audit/seat/batch_build_selftest.py']
+  UNDER-SCOPED step hooks-setup: files misses ['tools/audit/seat/batch_build.py', 'tools/audit/seat/batch_build_selftest.py']
+  UNDER-SCOPED step hooks-setup: dirs misses ['tests/hastub']
+  UNDER-SCOPED step agy-local-ports: files misses ['tools/policy/platform_antigravity.md']
+  UNDER-SCOPED step throwaway-git-helper: dirs misses ['tests/hastub']
+  UNDER-SCOPED step merge-train: files misses ['tools/audit/seat/batch_build.py', 'tools/audit/seat/batch_build_selftest.py']
+  UNDER-SCOPED step batch-build: probes misses ['packed-refs']
+  UNDER-SCOPED step carry-check-and-the: dirs misses ['tests/hastub']
+  UNDER-SCOPED step ci-shards: dirs misses ['tests/hastub']
+  UNDER-SCOPED step ci-probe-instrument: files misses ['tools/audit/seat/topic_grammar.py']
+  UNDER-SCOPED step ci-predictor: files misses ['custom_components/heatpump_optimizer/cycle_draw.py', 'custom_components/heatpump_optimizer/fuse_advisor.py', 'custom_components/heatpump_optimizer/pump_slots.py', 'custom_components/heatpump_optimizer/solve_pipeline.py', 'custom_components/heatpump_optimizer/solve_record.py', 'dev/audit/harnesses/ancestry_tip_runs.py', 'dev/audit/harnesses/archscore_layering_seam_census.py', 'dev/audit/harnesses/archscore_shape_family_coverage.py'] (+1607 more)
+  UNDER-SCOPED step prepr: dirs misses ['dev/archive/rounds', 'dev/archive/rounds/round10', 'dev/archive/rounds/round10/rechain', 'dev/archive/rounds/round10/state', 'dev/archive/rounds/round11', 'dev/archive/rounds/round11/state', 'dev/archive/rounds/round9', 'dev/archive/rounds/round9/state'] (+18 more)
+  UNDER-SCOPED step open-pr: files misses ['tools/audit/seat/batch_build.py', 'tools/audit/seat/batch_build_selftest.py']
+  UNDER-SCOPED step pr-args: files misses ['tools/audit/seat/batch_build.py', 'tools/audit/seat/batch_build_selftest.py']
+  UNDER-SCOPED step update-pr: files misses ['tools/audit/seat/batch_build.py', 'tools/audit/seat/batch_build_selftest.py']
+  UNDER-SCOPED step dev-controls: dirs misses ['tests/hastub']
+  UNDER-SCOPED step seat-controls: dirs misses ['tests/hastub']
+selftest_scope grows: 51 read(s) of the old table the new one drops
