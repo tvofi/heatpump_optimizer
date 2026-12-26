@@ -36,7 +36,7 @@ self-test replay_draws rc=0 (0 s, logs/027.log)
 self-test round-metrics rc=0 (234 s, logs/028.log)
 self-test token-ledger rc=0 (30 s, logs/029.log)
 self-test session-yield rc=0 (9 s, logs/030.log)
-self-test plant-recall: NOT RUN
+self-test plant-recall rc=0 (3 s, logs/031.log)
 self-test finder-overlap: NOT RUN
 self-test owner-only-launcher: NOT RUN
 self-test corpus-mirror: NOT RUN
