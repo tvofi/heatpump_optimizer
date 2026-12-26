@@ -38,7 +38,7 @@ optimality rc=0 (240 s, logs/029.log)
 plan_view rc=0 (2 s, logs/030.log)
 card rc=0 (239 s, logs/031.log)
 card_drift rc=0 (4 s, logs/032.log)
-solar_alignment: NOT RUN
+solar_alignment rc=0 (0 s, logs/033.log)
 typing_ruler: NOT RUN
 validate: NOT RUN
 wood_advisor: NOT RUN
