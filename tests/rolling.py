@@ -36,7 +36,7 @@ from homeassistant.util import dt as dt_util
 
 from profiles import DT, house, prices, weather
 from heatpump_optimizer.dhw_schedule import hour_in_windows, parse_windows
-from heatpump_optimizer import accuracy as accuracy_mod
+from heatpump_optimizer import accuracy as accuracy_mod, const as const_mod
 from heatpump_optimizer.const import CONF_INDOOR_TEMP_ENTITY
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator
 from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
@@ -554,9 +554,9 @@ _lead_keys = set(_learner._accuracy.lead_sigma) | set(
 )
 R.check(
     "the lead-error maps stay at their bucket count, not one key per float",
-    len(_lead_keys) <= 2 * len(accuracy_mod.LEAD_BUCKETS),
+    len(_lead_keys) <= 2 * len(const_mod.LEAD_BUCKETS),
     f"{len(_lead_keys)} distinct lead keys after three days; buckets are "
-    f"{accuracy_mod.LEAD_BUCKETS} -- anything past this is float drift "
+    f"{const_mod.LEAD_BUCKETS} -- anything past this is float drift "
     "keying the maps",
 )
 R.check(

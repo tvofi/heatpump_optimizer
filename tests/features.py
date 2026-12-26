@@ -24547,7 +24547,7 @@ R.check(
 # ===========================================================================
 R.section("T5 — comfort floors (#16 #54)")
 
-from heatpump_optimizer.accuracy import LEAD_BUCKETS
+from heatpump_optimizer.const import LEAD_BUCKETS
 from heatpump_optimizer.const import CONFIDENCE_MARGIN_CAP_C
 from heatpump_optimizer.thermal_model import (
     dew_point_for_pressure,
@@ -40865,8 +40865,7 @@ R.check(
 )
 
 from datetime import date as _pt_date  # noqa: E402
-from heatpump_optimizer import store as _pt_store  # noqa: E402
-from heatpump_optimizer import store_schema as _pt_store_schema  # noqa: E402
+from heatpump_optimizer import store_schema as _pt_store  # noqa: E402
 from heatpump_optimizer.optimizer import OptimizationConfig as _PtCfg  # noqa: E402
 
 
@@ -40948,7 +40947,7 @@ R.check(
 )
 _pt_bad_day = {"day": "2026-02-08", "sum": 1.0, "count": 0}
 _pt_restored = {"stale": {"days": _pt_days[:1]}}
-_pt_admit = lambda name, part: _pt_store_schema.admitted("ledger", {"price_tiles": {name: part}})  # noqa: E731
+_pt_admit = lambda name, part: _pt_store.admitted("ledger", {"price_tiles": {name: part}})  # noqa: E731
 price_tiles.restore(
     _pt_restored,
     {"target_plus_1": {"overrides": {"target_temp": 22.0}, "days": [*_pt_days[:2], _pt_bad_day, "junk"],
@@ -82594,8 +82593,7 @@ import inspect as _bst_inspect  # noqa: E402
 from types import SimpleNamespace as _BstNS  # noqa: E402
 
 from heatpump_optimizer import pump_arbiter as _bst_pa  # noqa: E402
-from heatpump_optimizer import store as _bst_store  # noqa: E402
-from heatpump_optimizer import store_schema as _bst_store_schema  # noqa: E402
+from heatpump_optimizer import store_schema as _bst_store  # noqa: E402
 from heatpump_optimizer.const import CONF_BUFFER_TANK_TEMP_ENTITY as _BST_TANK  # noqa: E402
 from heatpump_optimizer.const import CONF_FLOW_HEAT_C as _BST_CEIL_KEY  # noqa: E402
 from heatpump_optimizer.thermal_model import (  # noqa: E402
@@ -82773,7 +82771,7 @@ R.check(
     list(_bst_back.commands) == list(_bst_censored.commands)
     and list(_bst_back.idle) == list(_bst_censored.idle)
     and _bst_back.engaged == _bst_censored.engaged
-    and _bst_store_schema.admitted("accuracy", {"accuracy": {"draw": _bst_doc}}),
+    and _bst_store.admitted("accuracy", {"accuracy": {"draw": _bst_doc}}),
     f"{_bst_doc.get('samples', [])[:1]} idle {_bst_doc.get('idle')}",
 )
 
@@ -88334,8 +88332,7 @@ R.section("R10-HEAT-METER: a delivered-heat counter, split by the mode dwell (#2
 import math as _he_math  # noqa: E402
 from heatpump_optimizer import heat_energy as _he  # noqa: E402
 from heatpump_optimizer import coordinator as _he_cm  # noqa: E402
-from heatpump_optimizer import store as _he_store  # noqa: E402
-from heatpump_optimizer import store_schema as _he_store_schema  # noqa: E402
+from heatpump_optimizer import store as _he_store, store_schema as _he_store_schema  # noqa: E402
 from heatpump_optimizer.accuracy import (  # noqa: E402
     COP_REFUSED_DUTY_FLOOR as _HE_FLOOR,
     COP_REFUSED_SPAN_OPEN as _HE_OPEN,
@@ -101734,8 +101731,7 @@ R.check(
 # #3670): store._ACCURACY's ``whole`` licenses a loader to drop the draw
 # record for one bad cell, so a leaf declares it exactly when a bad value
 # measures the record lost, and declares "cell" when only the cell reads unset.
-from heatpump_optimizer import store as _mf_store  # noqa: E402
-from heatpump_optimizer import store_schema as _mf_store_schema  # noqa: E402
+from heatpump_optimizer import store_schema as _mf_store  # noqa: E402
 _mf_good = _mf_arm_g.as_dict()
 _MF_BAD_CELLS = {"floor_kw": ("x", -1.0, True, [1]), "floor_since": ("x", -3, 1.5)}
 
@@ -101752,7 +101748,7 @@ def _mf_cost(leaf, value):
     return "record" if lost else repr(after)
 
 
-_mf_declared = {leaf: "record" if _mf_store_schema._ACCURACY[f"draw/{leaf}"].whole else "cell"
+_mf_declared = {leaf: "record" if _mf_store._ACCURACY[f"draw/{leaf}"].whole else "cell"
                 for leaf in _MF_BAD_CELLS}
 _mf_measured = {(leaf, repr(v)): _mf_cost(leaf, v) for leaf, vs in _MF_BAD_CELLS.items() for v in vs}
 R.check(
@@ -105986,8 +105982,7 @@ import asyncio as _s2_aio  # noqa: E402
 import json as _s2_json  # noqa: E402
 from harness import FakeEntry as _s2_entry  # noqa: E402
 from homeassistant.helpers import storage as _s2_storage  # noqa: E402
-from heatpump_optimizer import const as _s2_const, off_restore as _s2_off, store as _s2_store  # noqa: E402
-from heatpump_optimizer import store_schema as _s2_store_schema  # noqa: E402
+from heatpump_optimizer import const as _s2_const, off_restore as _s2_off, store as _s2_store, store_schema as _s2_store_schema  # noqa: E402
 from heatpump_optimizer.coordinator import _storable_sample_count as _s2_count  # noqa: E402
 
 _s2_c = Coord(FakeHass({}), _s2_entry(data={

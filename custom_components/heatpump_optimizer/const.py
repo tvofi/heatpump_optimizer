@@ -730,7 +730,7 @@ ENERGY_STORE_VERSION: Final = 1
 # One version per store (#1740): a bump migrates the store it names, no other.
 SNAPSHOT_STORE_VERSION: Final = 1
 LEDGER_STORE_VERSION: Final = 2
-# Shared with store_schema.py; defrost.py and accuracy.py say why each value.
+# defrost.py says why the first three; the buckets are lead hours (margin growth).
 DERATE_MIN: Final = 0.55
 DERATE_MAX: Final = 1.0
 DEFROST_STORE_VERSION: Final = 2

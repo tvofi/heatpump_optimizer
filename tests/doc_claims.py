@@ -1349,8 +1349,7 @@ def tree_count_facts() -> dict[str, int]:
     ``_OPTION_PAGES`` table with the pages the translation catalog actually
     renders a field on.
     """
-    from heatpump_optimizer import config_flow, store
-    from heatpump_optimizer import store_schema as store_schema
+    from heatpump_optimizer import config_flow, store_schema
 
     module_level = {
         name for name, tree in _PKG_TREES.items()
@@ -5578,14 +5577,12 @@ _HA_FREE_CLAIM = re.compile(
 #: docstring says ``device_prefill`` stays free of Home Assistant imports.
 _HA_FREE_SUBJECT = {"config_flow": "device_prefill"}
 #: ADR-002 (round 11, D7-s1-06): a module that imports no Home Assistant
-#: itself imports without it, through its whole closure. Part 3 keeps two that
-#: reach it through glue imported at module level: setpoint_check (issues) and
-#: snapshots (store). An import executes no function-scope import, so this
+#: itself imports without it, through its whole closure. One still reaches it
+#: through glue imported at module level: setpoint_check (issues). An import executes no function-scope import, so this
 #: check cannot see one; the architecture score's layering metric reads those
-#: too, capped at these two in tests/ci_budgets.json since part 2 left
-#: inputs.py with none. An entry that imports cleanly is stale and refused, so
+#: too, capped in tests/ci_budgets.json. An entry that imports cleanly is stale and refused, so
 #: the set only shrinks.
-_HA_REACHED_THROUGH_GLUE = frozenset({"setpoint_check", "snapshots"})
+_HA_REACHED_THROUGH_GLUE = frozenset({"setpoint_check"})
 #: Null control: a module that imports Home Assistant itself must fail under
 #: the same refusal, or the refusal is not running.
 _HA_GLUE_ANCHOR = "accuracy"

@@ -1047,7 +1047,7 @@ claim("C81", "docs/ecl110.md", "both ECL110 sensors are disabled by default and 
           for n in _ecl_sensors) and len(_ecl_sensors) == 2 else "false")
 
 # --- C82..C95 storage, removal, card ---------------------------------------
-from heatpump_optimizer import store as _store  # noqa: E402
+from heatpump_optimizer import store_schema as _store  # noqa: E402
 _store_suffixes = sorted(set(_store.DOMAINS) - {"scenario_offer"})
 _readme_stores = sorted(set(re.findall(r"heatpump_optimizer_<entry id>_([a-z_]+)", README)))
 _readme_count = re.search(r"learners and ledgers in (\w+) files", README).group(1)

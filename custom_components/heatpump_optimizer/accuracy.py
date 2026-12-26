@@ -38,7 +38,6 @@ from .const import (
     COP_SCALE_MIN,
     COP_TRACKING_ERROR_GATE,
     HISTORY_LENGTH,
-    LEAD_BUCKETS,
     HOUSE_HEAT_LOSS_SCALE_MAX,
     HOUSE_HEAT_LOSS_SCALE_MIN,
     finite_float,
@@ -158,10 +157,6 @@ class AccuracySample:
             boost_space=bool(data.get("boost_space", False)),
         )
 
-
-# Lead-time buckets, hours (T5 #16). The margin a plan needs against its
-# own uncertainty grows with how far ahead the promise was made; these
-# are the distances at which that growth is measured.
 
 #: EWMA rate per scored prediction — weeks-scale, like every other slow
 #: statistic here.

@@ -1862,7 +1862,7 @@ def _instant_arm(by_name) -> None:
         # their longest lead, so a lead dropped to zero cannot go unseen.
         _storage._DISK.clear()
         writer = _build_coord()
-        from heatpump_optimizer import accuracy as _acc, boost as _boost
+        from heatpump_optimizer import boost as _boost, const as _acc
         _boost.held_for(writer).set("dhw", True, _dt_util.now())
         asyncio.run(_boost.persist(writer))
         _far = max(_acc.LEAD_BUCKETS)

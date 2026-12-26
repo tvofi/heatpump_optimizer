@@ -1734,9 +1734,8 @@ _walked_suffixes |= {
 # coordinator binds or a factory builds (13 of 21: it let the README omit 8).
 # The walk stays as the registry's null control: every key it does build is
 # registered. scenario_offer, when registered, is integration-wide: no entry id.
-from heatpump_optimizer import store as _store_mod
-from heatpump_optimizer import store_schema as _store_mod_schema
-_store_suffixes = set(_store_mod_schema.DOMAINS) - {"scenario_offer"}
+from heatpump_optimizer import store_schema as _store_mod
+_store_suffixes = set(_store_mod.DOMAINS) - {"scenario_offer"}
 _listed_suffixes = set(
     _re.findall(r"heatpump_optimizer_<entry id>_(\w+)", _removal_text)
 )
@@ -1753,8 +1752,8 @@ R.check(
 R.check(
     "the README names the integration-wide scenario-offer file exactly when the store registers it",
     bool(_re.search(r"\bheatpump_optimizer_scenario_offer\b", _removal_text))
-    == ("scenario_offer" in _store_mod_schema.DOMAINS),
-    f"registered: {'scenario_offer' in _store_mod_schema.DOMAINS}",
+    == ("scenario_offer" in _store_mod.DOMAINS),
+    f"registered: {'scenario_offer' in _store_mod.DOMAINS}",
 )
 R.check(
     "the README's per-entry store-file count is the census, not a carried word",
