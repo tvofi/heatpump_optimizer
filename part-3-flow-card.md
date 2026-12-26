@@ -1,6 +1,6 @@
 # Part 3: R13-PER-ROOM-FLOW-CARD
 
-Contract: `design.md`, C1, C2, C9, C10. Base 4a44a6f34277cbe03b5208247b718418bf136c6e. After part 2. This part makes control selectable, so it merges last.
+Contract: `design.md`, C1, C2, C9, C10, E8. Verdict read at `4a44a6f34277cbe03b5208247b718418bf136c6e` (Batch D, not an ancestor of `origin/main`); `origin/main` is `d8f38327b87267b91f14ac81d5583ce166e986e0` (v11.3.1, where `68cabfb91f` removed idle `ZoneActuationSlot`). After part 2. This part makes control selectable, so it merges last.
 
 ## Owning seam
 
@@ -63,7 +63,7 @@ The row depends on state and reason alone, so every row of the umbrella's matrix
 | every R row, before evidence | watching: too little history; not separable; follows another room; no gain yet, with the days |
 | every R row, controlled | planned; person |
 | `no_valve`, small buffer, mixing valve none, without shares | watching: minimum flow; and the form's share field |
-| `buffer_is_store` behind a throttling valve | as R; the form has no share field |
+| `buffer_is_store` behind a throttling valve | watching: `throttled_valve` (E8 in the first cut; stays as today until `R13-VALVE-UA-LEARN` learns emitter strength) |
 | duty mode observe or off; a space setpoint on a room | watching: the plan does not steer the pump |
 | cooling | watching: cooling |
 | no suitable thermostat | watching: unsuitable |
