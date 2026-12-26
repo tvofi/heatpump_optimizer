@@ -1,8 +1,9 @@
 {
   "id": "design-r12-seam-actuation-feedback-p2-r2b",
-  "state": "claimed",
+  "state": "failed",
+  "requeue": false,
   "worker": "cloud-5",
-  "updated_at": "2026-12-26T16:01:37Z",
+  "updated_at": "2026-12-26T17:46:18Z",
   "pushed_refs": [],
-  "note": "claimed by cloud-5"
+  "note": "superseded by design-r12-seam-actuation-feedback-p2-r2c: cloud-5 silent >45m, 102m claim with no push"
 }

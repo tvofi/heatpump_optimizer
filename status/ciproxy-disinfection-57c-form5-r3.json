@@ -1,7 +1,8 @@
 {
-  "state": "claimed",
+  "id": "ciproxy-disinfection-57c-form5-r3",
+  "state": "failed",
+  "requeue": false,
   "worker": "cloud-1",
-  "worker_conv": "371729c02131bdb7f65b55620d3abebc",
-  "updated_at": "2026-12-26T17:16:22Z",
-  "note": "dispatched to cloud-1"
+  "updated_at": "2026-12-26T17:46:18Z",
+  "note": "superseded by 8 single-seed shards ciproxy-57c-r4-*"
 }
