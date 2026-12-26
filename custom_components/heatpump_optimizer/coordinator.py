@@ -6885,7 +6885,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         target = params.mixing_valve_target or params.comfort_ceiling if planned is None else float(planned)
         kind = ctx._config.mixing_valve_write_target_kind
         if log_held(self, "valve_flow_needs_two_zone",
-                    kind == mixing_valve.WRITE_TARGET_FLOW and not params.two_zone_enabled,
+                    mixing_valve.flow_needs_two_zone(kind, params.two_zone_enabled),
                     "mixing_valve_write_target_kind=flow needs two-zone"):
             return False
         if kind == mixing_valve.WRITE_TARGET_FLOW:

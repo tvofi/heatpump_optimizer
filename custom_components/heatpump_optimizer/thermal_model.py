@@ -1150,7 +1150,7 @@ class ThermalParameters:
             TOPOLOGY_NO_VALVE, TOPOLOGY_SINGLE_TANK_VALVE, TOPOLOGY_TWO_TANK_4WAY, TOPOLOGY_VALVE_UPPER_DIRECT_SLAB) else None
         values["two_zone_enabled"] = two_zone_from_config(config)
         values["zone_groups"] = parsed.zone_groups
-        values.update(emitter_setup(config, parsed))
+        values.update(emitter_setup(config, parsed, values["two_zone_enabled"]))
         for key, allowed in PLUMBING_ANSWERS.items():
             values[key] = config.get(key) if config.get(key) in allowed else None
         values["pump_max_outlet_c"] = parsed.heat_pump_max_outlet_temp
