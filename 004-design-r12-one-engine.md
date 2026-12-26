@@ -1,0 +1,37 @@
+Never send push notifications. No tool footer, trailer or session link in any commit, body or comment. Pin identity: `git config user.name hpo-fixer && git config user.email 70032254+tvofi@users.noreply.github.com`. If python3 is older than 3.12 or lacks numpy, start each Bash call with `eval "$(bash .claude/hooks/session-start.sh --env-lines)"`. No Bash call blocks longer than 240 s: run long commands in the background and wait with a Monitor, re-armed on expiry. Owner ruling 2026-12-23: prepr.sh, open_pr.sh, update_pr.sh and handoff_push.sh always run SCOPED: `export PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1` in the calling shell before each, and check its log says the code steps were skipped. Never set PREPR_FULL. The gate runs with GATE_SCOPE=auto. Before each push run `git diff $(git merge-base origin/main HEAD) HEAD | grep -nE '^[+].*(/tmp/[a-z]+-[0-9]+/|/home/[a-z]|/root/|/Users/[a-z])'`: a line you wrote there (a run log, a result, a table) publishes a path of your box. Write paths relative to the repository and amend the commit; a commit on top keeps the path published. Never end your turn before your brief's return ref is pushed. Never work around a hook; never edit .claude/settings.json.
+
+Comms (owner ruling): `git fetch origin a5b052e6df7eeb292a3be8554c131dee7102f864 && git show a5b052e6df7eeb292a3be8554c131dee7102f864:ADDENDUM.md` and follow it with the topic named on the last line: a heartbeat every 10 minutes and an inbox you obey. It never overrides the brief.
+
+---
+
+# design-r12-one-engine
+
+Model: opus because it designs the one plant engine.
+Decision: how one engine serves one zone, two zones and zone groups, and in what parts.
+
+You are the designer of tvofi/heatpump_optimizer under dev/governance/roles/designer.md; read it, CLAUDE.md and dev/governance/rules/. Call the owner tvofi. Never write production code. Post your comms INIT line first. `git fetch --unshallow --tags origin`; work from main's tip.
+
+The group, from the live roster:
+R12-ONE-ENGINE (plan/r12 revision 18). One engine for every house: the judge's 127 merges (a2 G5, 105 rows; a6 G5, 22 rows; decisions.tsv, group R13). One plant model takes a list of zones; one and two zones are lists made by legacy_zone_groups, and the learners' lower floor becomes one zone of that list. One pull request, because the judge ties the learners' rows to the engine. Replaces R13-ONE-ENGINE. The learner's display rows (D1-141, 147 to 154) go first in the branch. Starts at the handoffs of emitter part 2, the CPU row, P11 and R12-OWNER-COMBI-LAYERED; merges behind them, emitter part 3, the setup flow and R12-OWNER-CIRCULATION-PLANNING (live roster). The order after the emitters is the owner's of 24 December: they land on today's one- and two-zone model first. Plans within the judge's -0.09 to +0.72 %, comfort equal, CPU as the CPU row left it; every golden that moves is claimed with its direction. Rules: one rule for every supported house; no gate, threshold or branch that exists because one test row failed; no supported setup worse beyond the paired null; a row per setup of the combination matrix, or the reason it stays as today. The text and the comments the diff changes are written in the same pull request (ADR-R12-049). No stop date and no round 13: tvofi, 2026-12-25. Revision 19: the design seat starts when the layered note is approved, because it must read that note; both rows change the store path in thermal_model.py, valve_store.py and zone_physics.py.
+
+The question: one engine for one zone, two zones and zone groups. Say what each step removes, keep every matrix row of today's plants byte-identical, give the architecture score and the solve time before and after, and cut it into parts of size L at most.
+Read: the layered combi-tank note r2 at 64246a40c73 and its verdict 8c37e18148. Its revision r3 is being written: name it in your note as an open point and reconcile with it if it has handed off before you publish; do not wait for it.
+Not yours: the layered group decides the combi store's shares, and the measured pace is fix-r12-class-close-product-p2's. R12-ONE-ENGINE-CPU owns bringing the engine's CPU down.
+
+OWNER ORDER, 25 December, binding for every design, fix and review of a product feature: every feature must behave correctly in any supported combination of install. Give a COMBINATION MATRIX taken from the code and the forms (zones, emitter kinds, valves, stores, heat sources, actuators, heating and cooling, each optional sensor), a test per row or the named reason that row stays as today, and the NULL CONTROL (byte-identical without the feature's inputs). Design review and fix review BLOCK when a supported combination is served wrongly or is missing from the matrix.
+Correction, stricter and binding: A feature must never negatively affect ANY setup in the combination matrix of heating installs (dimension D12), always, for every feature. Compare before and after per row of the D12 matrix (check_scopes.py --population, enumerate.py d12-cells --pairs, tests/generality_matrix.py), in an independent plant: hours under the minimum, overshoot, cost with the store's end heat priced, starts, hot water. No row may get worse beyond the harness's measured noise; a worse row blocks, or the feature stays off there and behaves as today.
+OWNER DECISION, 25 December, completes the no-setup-worse rule (binding): "Worse is judged by one number per row in the independent plant: the bill plus the comfort terms with the product's own weights, the stores' end heat priced by what it costs to make again. A row is worse when it rises beyond the null control's noise. More comfort at a higher cost is better when the extra cost is less than what that comfort is priced at. Missed hot water or a broken hard limit is never bought with money."
+
+Owner, 2026-12-25: "When you do optimizations like this, be sure that the solutions is simple, general and doesn't create unnecessary complexity by special case handling, aligned with the audit generality dimension, the objective function and the architecture dimension." In practice: no gate, threshold or branch that exists because one test row failed; a limit comes from physics, a user setting or a measured budget; one judgement of a plan, not one per arm; the handoff lists every rule and constant it adds with its reason and what happens without it, and the architecture score before and after. Review blocks on a special case without a general reason.
+
+Publish the note on refs/heads/design/r12-one-engine; DONE with head40, then end. No home paths or account names.
+
+
+LAST STEP (binding): after your result is published and DONE is posted, run `bash $HOME/seat_comms.sh done finished`, stop every Monitor and background task, then end.
+
+
+A review's evidence: exactly one file, ev/HEAD.txt, holding the full head SHA its verdict names; no other ev/ file may differ from it only by case (the bus refuses both faults). Every finding item of the verdict, notes included, carries a line 'Carry: <group>', 'Carry: #<issue>' or 'Carry: dismissed: <reason of two words or more>' ('Carry: none' is refused).
+
+End of the job: after your return ref is pushed, cancel all monitors and background commands and end the session.
+
+Comms topic `design-r12-one-engine`
