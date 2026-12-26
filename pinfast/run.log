@@ -64,3 +64,4 @@
 00:26:44 crash only custom_components/heatpump_optimizer/slot_drivers.py:195 GUARD_OFF under tests/features_surface.py: AttributeError: 'NoneType' object has no attribute 'steps'
 00:26:47 harmless comment under tests/guard_pins.py: LIVES 11s
 00:26:47 KILLED custom_components/heatpump_optimizer/slot_drivers.py:243 GUARD_OFF by tests/guard_pins.py (11s): R11-D3-PINS-solver b143b01c mode normal band; R11-D3-PINS-solver a581fead mode pre_heat band; R11-D3-PINS-solver f3126cd4 one-step plan read early
+00:27:44 KILLED custom_components/heatpump_optimizer/slot_drivers.py:207 RETURN_DEL by tests/features_surface.py (101s): its rows are the objective's terms, one per zone for the minimum, largest first: the upper zone's minimum leads to running, the energy points to idle; the share
