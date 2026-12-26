@@ -1,0 +1,8 @@
+{
+  "id": "design-r12-seam-actuation-feedback-p2-r2c",
+  "state": "failed",
+  "requeue": false,
+  "worker": "local-orch",
+  "updated_at": "2026-12-26T18:01:16Z",
+  "note": "superseded: r2b completed cleanly at d3d07bbbeab89109a24387e3f54da35b3f5cff37"
+}
