@@ -11762,9 +11762,9 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": "fix/r12-batch-f",
-    "commit": "d678adf52766be84630b83d237a4728b8d0cb50c",
+    "commit": "334371f242bacb34b392b24641f104f509d213ad",
     "last_step": null,
     "next_step": "dispatch designer.md",
     "pr": 4935,
