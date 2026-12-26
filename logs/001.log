@@ -318,3 +318,8 @@
   ok   6d stays quiet on a new selectable script: the derive plans its recording by construction (C1)
   ok   6d predicts ADDED UNPINNED for a guard the diff adds with no pin
   ok   and an unpinned site warns, never refuses: mutation-autofix may pin it after the push
+  ok   6d predicts STALE PIN for a pinned line the diff edits, and refuses on it (rc=1)
+  ok   a stale pin refuses, unlike an unpinned site: mutation-autofix never drops a pin
+  ok   a stale pin main already carries warns and names main, never refuses an unrelated branch (null control)
+  ok   6d charges no branch with an unrecorded script main already carries (null control)
+  ok   and so the unrelated branch passes 6d
