@@ -8,3 +8,4 @@
 1798254398 HB waits for show.py
 1798254504 CKPT re-cut committed locally; checks green; rows so far: 301 even 258.7 v11.2.0 (84.5 K*h short), 355.9 D2 (36.3 short), 443.0 D2+old group (13.1 short); 413 short 20.6 / 0.0 / 0.0 snapshot 772a548fe85e
 1798254559 CKPT re-cut a3a4249afc snapshot snapshot 609c58ca9c48
+1798254580 HB waits for done-golden
