@@ -1,0 +1,8 @@
+Structure budget check (25 numeric metrics; recorded_at excluded):
+  class_excess_loc: mb=15429 4940=15415 main=15414 head=15400 (delta_vs_main=-14, delta_vs_4940=-15)
+  max_class_loc: mb=6637 4940=6633 main=6630 head=6626 (delta_vs_main=-4, delta_vs_4940=-7)
+  max_method_loc: mb=340 4940=340 main=333 head=333 (delta_vs_main=0, delta_vs_4940=-7)
+  module_excess_loc: mb=19791 4940=19747 main=19764 head=19720 (delta_vs_main=-44, delta_vs_4940=-27)
+  recorded_at: mb=638ef80fdb1f990188cb8d0341f410251e81b5bf 4940=fa4cebecc866c65898c444af7b823637e8886d04 main=381da76e7e8f303993c2fafa6b79775b8ae1e422 head=fa4cebecc866c65898c444af7b823637e8886d04
+  seam_cut_total: mb=401 4940=401 main=400 head=400 (delta_vs_main=0, delta_vs_4940=-1)
+All remaining numeric metrics are unchanged and equal across mb, 4940, main, and head.

@@ -1,0 +1,25 @@
+-- a clock set back: the last good pump mode's age is unknowable
+  ok   a negative age is expired; 0 and the limit are the last good mode, past it expired, None as before
+
+-- a clock set back past a disinfection stamp: the guard re-anchors it once
+  ok   a completion stamped 400 days ahead counts from the first cycle and falls due after one interval
+  ok   and the re-anchored stamp is saved, once
+  ok   null: a stamp in the past counts as it did, and is not rewritten
+  ok   completion and attempt both ahead both become now: the countdown restarts, due one interval later at the latest
+  ok   an attempt alone ahead is re-anchored; the completion behind the clock stays
+  ok   a boost closed short is an attempt at now, told once, with its peak only where a probe read it
+  ok   a probe's close says why: unread, at temperature within 1 K of the target, else short of it
+
+-- one sensor as the pump return and the floor loop return: warned where the two waters differ
+  ok   shared return sensor: a direct floor plant may share one sensor -> silent
+  ok   shared return sensor: a direct two-zone floor plant may share one sensor -> silent
+  ok   shared return sensor: a buffer store -> warned
+  ok   shared return sensor: a buffer store of exactly the smallest volume that counts -> warned
+  ok   shared return sensor: a mixing valve -> warned
+  ok   shared return sensor: a direct floor plant with hot water: the tank takes the pump's water in turns -> silent
+  ok   shared return sensor: a buffer store with hot water -> warned
+  ok   shared return sensor: null control: two sensors on a plant with all three -> silent
+  ok   shared return sensor: null control: no floor loop return -> silent
+  ok   shared return sensor: null control: neither return configured -> silent
+
+ALL 380 FEATURE CHECKS (inputs) PASSED

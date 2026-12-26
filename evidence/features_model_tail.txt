@@ -1,0 +1,25 @@
+  ok   tank sensor unreadable for one cycle, null: no hold: 1 folded
+  ok   tank sensor read every cycle, a write held in the first interval: 1 folded
+  ok   tank sensor read every cycle, null: no hold: 2 folded
+  ok   buffer sensor unreadable for one cycle, a write held in the first interval: 0 folded
+  ok   buffer sensor unreadable for one cycle, null: no hold: 1 folded
+  ok   buffer sensor read every cycle, a write held in the first interval: 1 folded
+  ok   buffer sensor read every cycle, null: no hold: 2 folded
+  ok   one held write a day leaves the room's 24 h lead bucket what it is with none
+  ok   one held write a day leaves the tank's 24 h lead bucket what it is with none
+  ok   a prediction standing through a failed solve, a hold in it: 0 paired
+  ok   a prediction standing through a failed solve, null: no hold: 1 paired
+  ok   an experiment's step after failed solves, a hold since its last sample: stood down for ['supply_held']
+  ok   an experiment's step after failed solves, null: no hold: stood down for []
+  ok   an ask with no baseline of its own is judged from the closed interval's opening: the interval the hold is in
+  ok   an ask with no baseline of its own is judged from the closed interval's opening: the next one
+  ok   an ask with no baseline of its own is judged from the closed interval's opening: an interval that a failed cycle made longer
+  ok   early_cutoff: a sample opened two hours before or at its last instant, or at an unknown time, is frozen, one a minute after not
+  ok   supply_held: a sample opened two hours before or at its last instant, or at an unknown time, is frozen, one a minute after not
+  ok   frost_hold: a sample opened two hours before or at its last instant, or at an unknown time, is frozen, one a minute after not
+  ok   the accuracy pass asks from its own sample's start, in every kind it asks
+  ok   the tank learner's draws asks from its own sample's start, in every kind it asks
+  ok   the curve learner asks from its own sample's start, in every kind it asks
+  ok   a cut's last instant: now while it holds, the next cycle, a refused resume, and no later
+
+ALL 713 FEATURE CHECKS (MODEL SEAM) PASSED

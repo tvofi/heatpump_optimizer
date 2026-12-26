@@ -1,0 +1,36 @@
+Delta Conflict-Resolution Audit: PR #4940 at f0ebb9673cce8c28da3fa9c80c57ed9567822b94
+Merge parents:
+  p1 (reviewed PR #4940): 29f5879b27cb59b8885d99bdaf42b9dd6fa72c4d (comment 8090501370)
+  p2 (PR #4937):          1482198b4657f1c12480ac8984bd4d99700bf03b
+  origin/main (#4937):    0bba75592750000e6ef6c349aba9be5db8cb853a (tree-identical to p2)
+  merge-base(p1, p2):     abdbc16458d5510bbc7f9ced2303a442cac5e439
+  PR #4940 baseRefOid:    bb113e71a625d0147772f1ef50977e09192b802e (diff vs p1 identical to abdbc164..p1 on the 4 conflict files)
+
+Diff vs git merge-tree --write-tree (with ledgermerge driver):
+  custom_components/heatpump_optimizer/coordinator.py
+  tests/features_inputs.py
+  tests/features_model.py
+  tests/features_surface.py
+
+Symmetry check across all 12 files touched by both #4940 and #4937:
+  custom_components/heatpump_optimizer/dhw_learning.py: EXACT line-multiset match for both sides
+  tests/closures.json: EXACT line-multiset match for both sides (LEDGER-MERGE resolved)
+  tests/entities.py: EXACT line-multiset match for both sides
+  tests/features.py: EXACT line-multiset match for both sides
+  tests/features_actuation.py: EXACT line-multiset match for both sides
+  tests/features_inputs.py: EXACT line-multiset match for both sides
+  tests/features_model.py: EXACT line-multiset match for both sides
+  tests/features_plan.py: EXACT line-multiset match for both sides
+  tests/features_surface.py: EXACT line-multiset match for both sides
+  tests/mutation_survivors.json: EXACT line-multiset match for both sides
+  custom_components/heatpump_optimizer/coordinator.py: only difference is #4937's shortened 1-line comment kept at #4940's 8-space indent; duplicate elapsed/pairs_interval block dropped
+  tests/structure_budgets.json: LEDGER-MERGE resolved (all 25 numeric metrics <= both 0bba75592750 and 29f5879b27cb)
+
+File-set symmetry:
+  4940 files only before merge: []
+  4940 files only after merge:  []
+  4937 files only before merge: []
+  4937 files only after merge:  []
+
+VERSION / manifest.json / RELEASE_NOTES.md / claim files diff (0bba7559..f0ebb967): empty
+dev/governance/roles/ diff (merge-base..0bba7559): empty

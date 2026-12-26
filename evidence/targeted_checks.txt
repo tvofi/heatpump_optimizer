@@ -1,0 +1,14 @@
+Targeted checks run at detached HEAD f0ebb9673cce8c28da3fa9c80c57ed9567822b94:
+- py_compile (coordinator.py, tests/features_inputs.py, tests/features_model.py, tests/features_surface.py): OK
+- AST guard-token check on HeatPumpOptimizerCoordinator._record_accuracy (tests/entities.py:52898 tokens + #4937 opened/since=opened + #4940 interval_cost/cycle_draw): OK
+- Single pairing check inside _record_accuracy (1 pairs_interval call, 1 _utc_age_seconds(now, pending["when"]) call, 0 interval_paid_price calls): OK
+- 4-case _record_accuracy behavioral probe (stopped at _pump_signals during next self._pending_prediction construction, after settlement completed):
+    CASE1_PAIRED=OK pairs_calls=1 pred_cost=2.5 actual_cost=3.75 since_count=3
+    CASE2_UNPAIRED=OK pairs_calls=1 since_count=2
+    CASE3_NONE=OK pairs_calls=1 since_count=2
+    CASE4_NULL_DRAW=OK pred_cost=2.5 actual_cost=None
+- Full local runs of conflicted test files:
+    tests/features_inputs.py: ALL 380 FEATURE CHECKS (inputs) PASSED
+    tests/features_model.py: ALL 713 FEATURE CHECKS (MODEL SEAM) PASSED
+    tests/features_surface.py: ALL 1360 FEATURE CHECKS (surface) PASSED
+- tests/structure.py: timed out at 600s under shared-VM CPU contention (exit -1); all 4 CI tests/fast shards passed at f0ebb9673cce8c28da3fa9c80c57ed9567822b94.

@@ -1,0 +1,25 @@
+-- R12-OUTSIDE-REPORT-LEARN-WHY: why now, judged by the plan's own objective
+  ok   the reported house heats at the dearest price for a floor it is above now: the reason is the later floor, and it names the upper zone, its minimum, and where and when it would be under it
+  ok   its rows are the objective's terms, one per zone for the minimum, largest first: the upper zone's minimum leads to running, the energy points to idle; the shares sum to 100
+  ok   a house heating in a cheap hour keeps the cheap price as its reason
+  ok   on 23 kinds of house the account is the objective's own, every circuit that heats has one, and no plan, cost or temperature moves for it
+  ok   the account walks the whole plan again only where the tank shares a store with the house; another tank walks alone
+  ok   a tank of its own is read to the bit as the house's walk has it at the hot water's own level and in the forecast's humidity, with a published walk and without, with a part-load derate and without
+  ok   a blocked circuit has no run to account for, and the other keeps its own
+  ok   a hot-water run is for the tank: its floor row leads, with the tank's own minimum
+  ok   a step both circuits run on carries both accounts; an idle one carries its reason alone, and a run's own ends bound it
+  ok   the shares are of all rows' magnitudes, signed; rows that all stand still read 0 and neutral
+  ok   a share is published to a tenth of a percent and its cost to a hundredth
+  ok   a row's direction is its own cost's sign, however small its share beside the others; only a cost of 0.00 points neither way
+  ok   in a two-zone house in the cold the run's energy, a cost under 0.5 % of the rows, points to idle and not to nothing
+  ok   a pump too small for the coldest day: the floor carries the kept plan's own temperature then, under the minimum and over the one without the run
+  ok   no account past the plan, on an unknown price, or with no circuit planned; no price list means every price is known
+  ok   the first run is the one going on or the next, to its last heating step, and none where nothing heats
+  ok   the run is taken out whole and once; the floor it is for is the step it adds most to, at that step's end, not the coldest; a run no minimum misses names none, a plan with no run is not judged
+  ok   the time of the missed minimum is the step's real end across the autumn clock change
+  ok   a minimum that costs nothing more without the run is not what the run is for; one that costs a little more is, to a tenth
+  ok   only a judged run's unexplained steps are named for the later floor, and none without one
+  ok   a plan whose hot water owes nothing keeps its score; one that owes some prices it beside the objective
+  ok   the penalty is split into each zone's own minimum and what is over the ceiling
+
+ALL 1360 FEATURE CHECKS (surface) PASSED

@@ -1,0 +1,155 @@
+commit f0ebb9673cce8c28da3fa9c80c57ed9567822b94
+Merge: 29f5879b27 1482198b46
+Author: tvofi <70032254+tvofi@users.noreply.github.com>
+Date:   Sat Dec 26 11:42:29 2026 +0100
+
+    Merge commit '1482198b4657f1c12480ac8984bd4d99700bf03b' into HEAD
+    
+    # Conflicts:
+    #       custom_components/heatpump_optimizer/coordinator.py
+    #       tests/features_inputs.py
+    #       tests/features_model.py
+    #       tests/features_surface.py
+
+diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
+remerge CONFLICT (content): Merge conflict in custom_components/heatpump_optimizer/coordinator.py
+index 01ba9933ed..e41795246d 100644
+--- a/custom_components/heatpump_optimizer/coordinator.py
++++ b/custom_components/heatpump_optimizer/coordinator.py
+@@ -8716,8 +8716,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         # draw pairs with that interval's ask and set-point, not the next one's
+         # (#2262); a prediction recording no split is none, and a dwell that saw hot water moves only the approach's run clock.
+         elapsed = 0.0 if pending is None else _utc_age_seconds(now, pending["when"]) / 3600.0
+-        # Only pair up predictions with the interval they were actually
+-        # about; a restart or a long gap makes the pairing meaningless.
++        # Only the interval a prediction was about: a restart or a long gap makes the pairing meaningless.
+         if not pairs_interval(elapsed, _longest_h(self, PAIR_MAX_H)):
+             pending = None
+         if pending is not None and pending.get("split") is not None:
+@@ -8748,7 +8747,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+             self._dhw_accuracy.score_lead_predictions(now, dhw_now, window_hours=interval_h)
+ 
+         if pending is not None:
+-<<<<<<< 29f5879b27 (Pin the probe-stamp clamp in sysid under killed_by)
+             parts = interval_parts(pending, elapsed, _price_reads(self))  # None: no price covered it (#2229)
+             drawn = cycle_draw.mean_kw(self, self._measured_power)  # the interval's, not the instant's
+             sample = AccuracySample(
+@@ -8774,30 +8772,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+             try:
+                 sample.cop_residual = self._measured_cop.residual(
+                     pending["when"], sample.outdoor_temp, self._thermal_model
+-=======
+-            elapsed = _utc_age_seconds(now, pending["when"]) / 3600.0
+-            # Only the interval a prediction was about: a restart or a long gap makes the pairing meaningless.
+-            if pairs_interval(elapsed, _longest_h(self, PAIR_MAX_H)):
+-                parts = interval_parts(pending, elapsed, _price_reads(self))  # None: no price covered it (#2229)
+-                price = interval_paid_price(pending, parts, pending.get("power") or 0.0)
+-                drawn = cycle_draw.mean_kw(self, self._measured_power)  # the interval's, not the instant's
+-                paid = interval_paid_price(pending, parts, drawn or 0.0)
+-                sample = AccuracySample(
+-                    when=now,
+-                    predicted_power_kw=pending.get("power"),
+-                    actual_power_kw=drawn,
+-                    predicted_temp=pending.get("predicted_temp"),
+-                    actual_temp=actual_now,
+-                    # #1935: the tag a post-drift recommendation excludes
+-                    # override rows by, rather than guessing at windows.
+-                    boost_space=boost.interval_boosted(pending, self),
+-                    predicted_cost=None if price is None else (pending.get("power") or 0.0) * elapsed * price,
+-                    actual_cost=None if drawn is None or paid is None else drawn * elapsed * paid,
+-                    outdoor_temp=pending.get("outdoor"),
+-                    humidity=pending.get("humidity"),
+-                    solar_radiation=pending.get("solar"),  # #2223, refit's gate
+-                    interval_h=elapsed,
+->>>>>>> 1482198b46 (Merge main (v11.3.0 stamp) into the batch)
+                 )
+             except Exception:  # noqa: BLE001 - tag is best-effort
+                 _LOGGER.debug("COP residual tag skipped", exc_info=True)
+diff --git a/tests/features_inputs.py b/tests/features_inputs.py
+remerge CONFLICT (content): Merge conflict in tests/features_inputs.py
+index f8132d1cb7..d87fcb0140 100644
+--- a/tests/features_inputs.py
++++ b/tests/features_inputs.py
+@@ -6727,7 +6727,6 @@ R.check("the meter is heard once however often it is attached, and a released en
+         and not any("cycle_draw" in a.__module__ for a in _cd_left),
+         f"{len(_cd_listening)} {len(_cd_twice)} {[a.__module__ for a in _cd_left]}")
+ 
+-<<<<<<< 29f5879b27 (Pin the probe-stamp clamp in sysid under killed_by)
+ R.section("a clock set back mid span: the heat meter, the cycle's reads and the dwell")
+ from types import SimpleNamespace as _SbNs  # noqa: E402
+ from zoneinfo import ZoneInfo as _SbZone  # noqa: E402
+@@ -6948,7 +6947,7 @@ for _sb_below in ("unread", 1.0, 1.5):
+ R.check("a probe's close says why: unread, at temperature within 1 K of the target, else short of it",
+         [next((w for w in ("no usable tank reading", "could not be confirmed", "not being disinfected") if w in m), m)
+          for m in _sb_why] == ["no usable tank reading", "could not be confirmed", "not being disinfected"], str(_sb_why))
+-=======
++
+ 
+ 
+ R.section("one sensor as the pump return and the floor loop return: warned where the two waters differ")
+@@ -6983,6 +6982,5 @@ for _rs_name, _rs_got, _rs_want in (
+     ("null control: neither return configured", _rs_run(pump=None, floor=None, **_RS_STORE), False),
+ ):
+     R.check(f"shared return sensor: {_rs_name} -> {'warned' if _rs_want else 'silent'}", _rs_got == _rs_want, f"{_rs_got}")
+->>>>>>> 1482198b46 (Merge main (v11.3.0 stamp) into the batch)
+ 
+ sys.exit(R.close("FEATURE CHECKS (inputs)"))
+diff --git a/tests/features_model.py b/tests/features_model.py
+remerge CONFLICT (content): Merge conflict in tests/features_model.py
+index 8b3c104cd1..de08b98391 100644
+--- a/tests/features_model.py
++++ b/tests/features_model.py
+@@ -11888,7 +11888,6 @@ _xi_30 = _xi_live(30, "finish")
+ R.check("... null control, at 30 min nothing shortens", _xi_30[0] == {30.0} and _xi_30[1] == 0 and _xi_30[4] == 30.0, f"{_xi_30}")
+ 
+ 
+-<<<<<<< 29f5879b27 (Pin the probe-stamp clamp in sysid under killed_by)
+ R.section("D3-s1-01: a non-finite sample teaches neither the flow-curve bias nor a heat-loss learner")
+ 
+ from heatpump_optimizer.flow_lift import FlowCurveBias as _nf_Bias  # noqa: E402
+@@ -11954,7 +11953,7 @@ for _jg_name, _jg_gains in (("an evening above the ceiling", [1.4 if 17 <= h < 2
+             f"solved {_jg_got[2]:.4f}, unsampled {np.round(_jg_got[1], 4).tolist()}")
+     R.check("... and the learned mean of the sampled hours is that solved mean",
+             abs(_jg_got[3] - _jg_got[2]) < 1e-3, f"solved {_jg_got[2]:.4f}, sampled {_jg_got[3]:.4f}")
+-=======
++
+ R.section("Each learner's look-back is its own sample's start")
+ from heatpump_optimizer import boost as _lb_boost  # noqa: E402
+ from heatpump_optimizer import coordinator as _lb_cm  # noqa: E402
+@@ -12197,7 +12196,6 @@ with _ShClock() as _lb_clock:
+         _lb_ec._exempt = _lb_real
+     R.check("a cut's last instant: now while it holds, the next cycle, a refused resume, and no later", _lb_ends == [True] * 4, f"{_lb_ends}")
+ 
+->>>>>>> 1482198b46 (Merge main (v11.3.0 stamp) into the batch)
+ 
+ sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
+ 
+diff --git a/tests/features_surface.py b/tests/features_surface.py
+remerge CONFLICT (content): Merge conflict in tests/features_surface.py
+index dfe3b9edfd..c14d819ce5 100644
+--- a/tests/features_surface.py
++++ b/tests/features_surface.py
+@@ -13225,7 +13225,6 @@ R.check("the status sensor publishes no attributes before the first refresh; nul
+         _sv_got[0] == {} and _sv_got[1].get("solve_time_ms") == 3 and _sv_got[1].get("control_connected") is False,
+         f"{_sv_got}")
+ 
+-<<<<<<< 29f5879b27 (Pin the probe-stamp clamp in sysid under killed_by)
+ R.section("The what-if preview takes a wood price the options page can hold, and no other")
+ 
+ from heatpump_optimizer import config_flow as _wp_cf  # noqa: E402
+@@ -13248,7 +13247,7 @@ _wp_bad = [v for v in ("inf", "-inf", "nan", -0.01, _wp_top + 1, 1e12) if _wp_ta
+ R.check("a non-finite, negative or over-large wood price is refused by the preview", _wp_bad == [], f"accepted {_wp_bad}")
+ R.check("... null control: zero, a SEK price and the options page's largest in any currency are still taken",
+         _wp_top == 50_000_000 and all(_wp_takes(v) for v in (0, 900, 10000, _wp_top)), f"{_wp_top}")
+-=======
++
+ R.section("R12-OUTSIDE-REPORT-LEARN-WHY: why now, judged by the plan's own objective")
+ # slot_drivers.judge_runs takes each circuit's first run out of the solved
+ # plan, plays the rest and reads the objective's terms. The reported house:
+@@ -13534,6 +13533,5 @@ R.check("the penalty is split into each zone's own minimum and what is over the
+         _why_zs[0].terms == {("energy", ""): 4.0, ("comfort", ""): 0.25, ("floor", "upper"): 1.0, ("floor", "lower"): 2.0, ("ceiling", ""): 1.0}
+         and {z: (t.tolist(), f.tolist()) for z, (t, f) in _why_zs[0].held.items()}
+         == {"upper": ([17.0, 24.0], [18.0, 18.0]), "lower": ([20.0, 16.0], [18.0, 18.0])}, str(_why_zs[0]))
+->>>>>>> 1482198b46 (Merge main (v11.3.0 stamp) into the batch)
+ 
+ sys.exit(R.close("FEATURE CHECKS (surface)"))
