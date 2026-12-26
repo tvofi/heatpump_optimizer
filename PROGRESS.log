@@ -1,3 +1,4 @@
 1798251561 INIT r12-ciproxy-outsideb-e27af03c-text
 1798251569 HB alive
 1798251572 CKPT plan written, order checked snapshot f34cf0eee0fa
+1798251588 HB waits for done-whole
