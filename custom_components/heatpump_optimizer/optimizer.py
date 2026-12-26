@@ -67,7 +67,7 @@ from .const import (
 from .batchmath import row_sums
 from .zone_groups import sum_groups
 from .dhw_charges import ChargeRuns, PlanLimits, beside_series, padded as _padded, run_levels
-from .dhw_planner import dearest_kwh, DhwPlanner, hot_water_breach_cost, hot_water_gaps, owed_gaps, shortfall_price
+from .dhw_planner import DhwPlanner, hot_water_breach_cost, hot_water_gaps, owed_gaps, shortfall_price
 from .drift import utc_step_starts
 from .ledger import savings_pct
 from .plan_slots import restate_dhw_cost
@@ -2205,10 +2205,10 @@ def _joint_flux(opt: HeatPumpOptimizer, h: _Horizon, draw_rates: Any, space: Any
 
 
 def _heat_price(opt: HeatPumpOptimizer, h: _Horizon) -> float:
-    """What a kelvin of the store costs to heat at the day's ``dearest_kwh``: over 0 whatever the prices."""
+    """What a kelvin of the store costs to heat at the day's dearest price: in the day's own unit of money, and nothing where every price is 0."""
     store = opt.model.params.dhw_store
     cop = opt.model.marginal_cop(float(np.mean(h.outdoor_temps)), "dhw", store.charge_max_temp, mean_humidity(h.humidity))
-    return dearest_kwh(h.prices) * store.capacity_kwh_per_c / cop
+    return float(np.max(np.abs(h.prices))) * store.capacity_kwh_per_c / cop
 
 
 def _within_limits(
@@ -5920,7 +5920,7 @@ class HeatPumpOptimizer:
                     h, space_power=space, dhw_power=optimal_dhw, status=status, best_score=best_score,
                     solve_space=space_of, p_max=p_max, planner=planner, draw_rates=dhw_draw_rates,
                 )
-            for price in () if heat is None else np.geomspace(heat, full, _COMBI_EXCHANGE_ROUNDS):
+            for price in () if heat is None else full * (heat / full) ** np.linspace(1.0, 0.0, _COMBI_EXCHANGE_ROUNDS):
                 space_of = partial(solve_space, arm=arm, short_price=float(price))
                 space, status, _ = space_of(dhw, space)
             if (published := _published_walk(

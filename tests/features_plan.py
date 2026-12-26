@@ -11104,10 +11104,10 @@ R.check("a re-solve that fails never replaces a solved plan, however low its sco
 
 def _cbs_steps(cell, priced):
     """Whether each both arm's solves price the store's shortfall as they should: first at what a kelvin of the store costs at
-    the dearest kWh and one more, never less than before, at last at the ranking's own price, the levels between them in even ratios."""
+    the dearest kWh, never less than before, at last at the ranking's own price, the levels between them in even ratios."""
     prices, params = np.where(np.arange(48) < 16, *cell[1]), _pf_plant("pump outlet 55 C, combi", buffer_tank_volume=300.0, buffer_max_temp=70.0, pump_max_outlet_c=cell[2])
     cop = _dsp_om.ThermalModel(params).marginal_cop(0.0, "dhw", params.dhw_store.charge_max_temp, None)
-    levels = np.geomspace((max(cell[1]) + 1.0) * params.dhw_store.capacity_kwh_per_c / cop, _dsp_om.shortfall_price(prices), 4)
+    levels = np.geomspace(max(cell[1]) * params.dhw_store.capacity_kwh_per_c / cop, _dsp_om.shortfall_price(prices), 4)
     arms = [[]]
     for price in priced:
         arms.append([]) if price is None else arms[-1].append(price)
@@ -11118,8 +11118,9 @@ def _cbs_steps(cell, priced):
 R.check("a combi store's descent prices what its hot water misses from the cost of a kelvin of the store up to the ranking's price, in even ratios; the all-off arm prices none",
         all(_cbs_steps(cell, priced) and None in priced for cell, (_, priced) in zip(_cbs_cells, _cbs_got)), repr([priced for _, priced in _cbs_got]))
 _cbs_free = {px: _cbs_solve(23.0, px, 55.0) for px in ((0.0, 0.0), (-0.3, -0.3), (-0.2, 0.0))}
-R.check("a day whose every price is 0, or below it, is solved as any other: a plan, no hot water missed, the store's shortfall priced over nothing at every level",
-        all(r.status == "optimal" and r.dhw_breach_cost == 0.0 and min(p for p in priced if p is not None) > 0.0 for r, priced in _cbs_free.values()),
+R.check("a day whose every price is 0, or below it, is solved as any other: a plan, no hot water missed, the store's shortfall priced in full at last; the heat costs nothing, and is first priced at nothing, only where every price is 0",
+        all(r.status == "optimal" and r.dhw_breach_cost == 0.0 and max(asked) == 1000.0 * (1.0 - min(px)) and (min(asked) == 0.0) == (px == (0.0, 0.0))
+            for px, (r, priced) in _cbs_free.items() for asked in ([p for p in priced if p is not None],)),
         repr({px: (r.status, r.dhw_breach_cost) for px, (r, _) in _cbs_free.items()}))
 _cbs_sep = _cbs_solve(23.0, (0.5, 1.5), 55.0, dhw_enabled=True, dhw_combi_tank_enabled=False, dhw_tank_volume=200.0)
 _cbs_slab = _cbs_solve(23.0, (0.5, 1.5), 55.0, mixing_valve_mode="manual", two_zone_enabled=True, topology_layout_override="valve_upper_direct_slab")
