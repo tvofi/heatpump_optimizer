@@ -1115,6 +1115,13 @@ what the optimizer is being asked to deliver right now. It also exposes
 probably seeing draws the model reads as standby loss; set the rate explicitly
 with `set_thermal_parameters` to reset the estimate.
 
+**Hot water can run short: the floor is piped straight to the tank.** One tank
+makes the hot water and also feeds a floor circuit with no mixing valve between,
+so water hot enough for the tap goes into the floor as well. The plan can seldom
+give both hot water and rooms under their maximum there, and it holds the rooms
+back. Install a mixing valve in the floor circuit, then choose a layout where the
+valve also feeds the floor.
+
 **Predictive optimization is not doing anything.** Check that your weather entity
 provides hourly forecasts, and read the **Predictive Optimization Insight**
 sensor. Solar anticipation needs irradiance, and wind and rain anticipation need

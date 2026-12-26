@@ -99,11 +99,7 @@ from heatpump_optimizer.coordinator import (
     HeatPumpOptimizerCoordinator,
     _record_manual_release,
 )
-from heatpump_optimizer.dhw_planner import (
-    _forced_off_with,
-    _legionella_charge,
-    _place_legionella_step,
-)
+from heatpump_optimizer.dhw_charges import _forced_off_with, _legionella_charge, _place_legionella_step
 from heatpump_optimizer import quiet_windows as _qw
 from heatpump_optimizer.entry_config import EntryConfig
 from heatpump_optimizer.sensor import MonthlyPeakSensor, _quiet_windows_attributes
