@@ -14,10 +14,10 @@ block_duty rc=0 (14 s, logs/005.log)
 boost_drift_replay rc=0 (250 s, logs/006.log)
 boost_duration rc=0 (0 s, logs/007.log)
 config_flow_steps rc=0 (41 s, logs/008.log)
-cycle_lane: NOT RUN to its end yet: running for 3 min, last line: === Stress and economics ===
-debug_collect: NOT RUN
-deployment_shape: NOT RUN
-doc_claims: NOT RUN
+cycle_lane rc=0 (190 s, logs/009.log)
+debug_collect rc=0 (2 s, logs/010.log)
+deployment_shape rc=0 (3 s, logs/011.log)
+doc_claims: NOT RUN to its end yet: running for 3 min, last line: No weather forecast available — using current conditions. Predictive optimization will be limited.
 edge: NOT RUN
 entities: NOT RUN
 env_drift: NOT RUN
