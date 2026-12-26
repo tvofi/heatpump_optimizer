@@ -1,0 +1,113 @@
+  ok   a score block parses its dS, verdict and two moving metrics
+  ok   a body with no score block is refused
+  ok   a plan the merged bodies account for reconciles with no failure
+  ok   a merged metric no planned move names is refused
+  ok   and its flagged run exits non-zero on the same input the passing run exits 0
+  ok   a planned move with no merged body is OWED
+  ok   a merged group the plan never names is refused
+  ok   an inadmissible end-to-end reading fails the round
+  ok   a WORSENS end-to-end reading fails even with no named regression
+  ok   a dS the moves do not account for is refused
+  ok   and a residual inside the tolerance is not
+  ok   the inventory reads entities, services, options and the card's pages
+  ok   a removed card page is a holdout regression
+  ok   and the plan's approved removal (--allow) suppresses it
+  ok   a raised structure metric is a regression
+  ok   a raised gate-only tripwire is a regression
+  ok   the plan's declared structure exception allows that one rise
+  ok   and an unrelated declaration leaves the rise (the null control)
+  ok   a falling mutation kill rate is a regression
+  ok   a rising change coupling is a regression
+  ok   the null control: identical snapshots regress on nothing
+  ok   a target measured against itself uses its own file (the null control)
+  ok   the structure metrics are the instrument's code, not the target's
+  ok   the fixture commits under the harness's own identity, not the box's
+  ok   two modules changed in one merge read as one coupled pair
+  ok   the null control: a later merge of one module alone lowers the rate
+  ok   a rename alone is one module, so it adds no co-change pair
+  ok   BETTER names exactly objective.json's terms (a new term refuses until 0018 gives it a direction)
+  ok   a plan with a sound objective block passes the P3 check (every arm's twin)
+  ok   a plan with no objective block is refused
+  ok   a verified bug deferred with no card is refused (lead_time bought)
+  ok   the null control: deferring a hygiene finding needs no card
+  ok   a group claiming an unregistered finding is refused (unexamined dressed as a fix)
+  ok   a hold predicted on a term NO-READ in the baseline is refused (free credit)
+  ok   and undecided with no builder is refused, while undecided with one passes (above)
+  ok   a read term predicted with no basis is refused
+  ok   a term objective.json does not name is refused, and a missing one too
+  ok   one finding closed by two groups is refused (lead_time and tokens counted twice)
+  ok   a rank-1 group after a rank-2 group with no ADR edge is refused (dS first)
+  ok   and an edge whose ADR no move carries is refused alike
+  ok   a rank-2 group with no examining pass is refused (dS at unexamined's cost)
+  ok   a rank the keys contradict is refused both ways
+  ok   an unknown class id is refused; a known one makes the group rank 1
+  ok   an hours key authored in the block is refused (cost hidden)
+  ok   and any other key outside the grammar is refused by name
+  ok   a planned group with no objective entry is refused, and an entry for no group
+  ok   an open group projection A schedules and the plan never ranks is refused (dr2-g)
+  ok   the null control: a done group needs no rank
+  ok   plan N+1 silent on a MISSED line of plan N is refused
+  ok   and passes once it disposes the line; a first plan has no previous settlement
+  ok   the floor keeps a reached rank-2 group and drops an unreached one
+  ok   the reduced roster filters entries by name and keeps the rest of the file
+  ok   projections at the pin, B the exact reduction, pass
+  ok   projection A of another roster blob is refused (a stale pin)
+  ok   a B that keeps an unreached rank-2 group is refused (the floor cost shrunk)
+  ok   lead time reads production groups only
+  ok   the record holds the floor cost: A less B, and each rank-1 group's delay
+  ok   lead time runs from the plan's start, the clock 0018 starts at the roster entry (dr2-a)
+  ok   the same inputs under another VERSION give the same record (dr2-c)
+  ok   a committed record equal to the re-run's bytes passes; one edited is refused
+  ok   a term entry that is not an object is refused by shape, once, not read key by key
+  ok   the grammar reaches a term's and an edge's keys
+  ok   a card alone makes a group rank 1 (no examining pass owed)
+  ok   a rank-1 `cards` id no register holds is refused by name
+  ok   a rank-1 `escapes` id no register holds is refused by name
+  ok   a rank-1 `classes` id no register holds is refused by name
+  ok   an escape row ruled `in` makes a group rank 1
+  ok   every rank-1 key derived_rank reads is a REGISTERED key, checked against its register
+  ok   the escapes ledger yields its `in` rows' groups; a ledger with no header yields none
+  ok   the baseline is the previous round's record, one blob everywhere: passes
+  ok   a baseline path the plan chose is refused (#3703 review item 2)
+  ok   a record of another round is refused
+  ok   a record edited on the plan's branch, or at its tree, is refused; an absent one too
+  ok   a ranked done group is refused by name (#3703 review item 4)
+  ok   and the floor keeps a done group whatever its rank
+  ok   an objective entry that is not an object is refused by shape and read no further
+  ok   a rank-2 group waiting on a rank-2 group owes no edge
+  ok   a rank-1 group waiting on a rank-1 group owes no edge
+  ok   the floor drops a rank-2 group only another rank-2 group reaches
+  ok   the rank edge reads the whole `after` closure, not the first hop
+  ok   hours are seconds over 3600, to the hundredth
+  ok   a percentile over no value is None, not an index error
+  ok   the floor cost is rounded to the hundredth
+  ok   a projection started at another instant than the pin is refused
+  ok   a B missing a group the floor keeps is refused
+  ok   a term read on both sides, moved as predicted, with its keyed effect HELD: HELD
+  ok   a term NO-READ on one side settles UNDECIDED, never HELD
+  ok   a term that improved with no HELD keyed effect is UNPREDICTED, not banked
+  ok   perturbation: one record value flipped flips exactly one settlement line
+  ok   a share settles on its counts' band; a tie inside it is no move
+  ok   a relative band left unset by the owner is UNDECIDED
+  ok   cause, re-report and escape keys are NOT-DUE at the plan's own close
+  ok   at the next close they settle on keyed rows, and with none they are UNDECIDED
+  ok   perturbation: the flipped line's status flips, HELD to MISSED (a move against `down`)
+  ok   a move the other way than an `up` prediction is MISSED
+  ok   `hold` settles MISSED on a worse move, HELD on a tie and on a credited better move
+  ok   `undecided` on a read term settles UNDECIDED, whichever way it moved
+  ok   a term no band reads settles UNDECIDED, named so
+  ok   only a rank-2 group owes an examining pass: UNDECIDED with no rows
+  ok   and with rows, HELD where a row names the group, MISSED where none does
+  ok   escape and class keys settle at the next close on their own rows
+  ok   the next close settles no term and no own-close effect
+  ok   only a production group owes an `injected` line
+  ok   a plan with no round is round 0, so a round-1 record is its next close
+  ok   a share reads off its counts to four places; a zero denominator is no share
+  ok   a count's band is twice the root of the two counts
+  ok   a share's band is twice the pooled standard error
+  ok   a value that is neither a count nor a share has no band
+  ok   a ledger row too short to hold its ruling is skipped, not an index error
+  ok   a plan with no round is round 0: its baseline is round -1's record
+  ok   a count move equal to its band is a tie
+  ok   a blob reads off the checkout, and an absent path reads None
+plan_audit self-test: 112 checks, 0 failed
