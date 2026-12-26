@@ -5,3 +5,4 @@
 1798244124 HB alive
 1798244596 HB waits for done-tests
 1798244730 HB alive
+1798244875 HB QUESTION D2 (1a1ffae6) is not in main fa4cebec. P10 is otherwise near done: exact score FAILS the judge's check (+0.95 % mean, 7 rows, 10 draws), so M31 stays; M32 asked again, stays (out: up to +2.2 %); only M30 goes. Hand off on 1a1ffae6 now, or wait for D2 in main?
