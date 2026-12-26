@@ -4,3 +4,4 @@
 1798304609 CKPT merged origin/main d8f38327b872 (13 conflicts resolved, merge-tree 0) snapshot 4ee59c51ed6d
 1798304930 CKPT guard_pins 666/666 passed; running features_dhw and structure snapshot fadac74597a1
 1798304984 HB alive
+1798305428 CKPT combo+mutants green; running features_dhw and 4 new D12 max_outlet rows snapshot b435f29d84e8
