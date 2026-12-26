@@ -8,7 +8,7 @@ tree=bf742a9df5440a30573cd97892c8cc1b6e0380de
 structure rc=0 (92 s, logs/000.log)
 arch_score rc=0 (1694 s, logs/001.log)
 arch_score_head rc=0 (103 s, logs/002.log)
-entities: NOT RUN to its end yet: running for 18 min, last line: ok   the timed replay runs on a pull request whose diff reaches it, and on nothing else in tests.yml (nightly runs it in full)
+entities: NOT RUN to its end yet: running for 21 min, last line: ok   the freeze manifest is its recorder's shape: an integer `lines`, a `seam_pins` map of span-id lists, and unique span ids covering every span case_select.sp
 derive_closures: NOT RUN
 closure-check: NOT RUN
 
