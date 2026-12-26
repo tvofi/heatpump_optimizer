@@ -123,7 +123,7 @@ from .wood_fuel import wood_furnace_on
 from .zone_groups import ZoneGroupSpec, legacy_zone_groups, zone_loss
 from .zone_physics import (
     WalkTrail,
-    EULER_MONOTONE_MAX_RATIO, PumpHeat, first_row, house_tracks, simulate_nzone, step_implicit_nzone, step_legacy_two_zone,
+    EULER_MONOTONE_MAX_RATIO, PumpHeat, first_row, house_tracks, parted, simulate_nzone, step_implicit_nzone, step_legacy_two_zone,
 )
 from .dhw_schedule import (
     DHWWindowError,
@@ -2110,10 +2110,10 @@ def _nzone_pump_heat(model: ThermalModel, power: np.ndarray, level: Any, weather
     factor = partload_factor(p, np.broadcast_to(level, power.shape)) if p.cop_partload_derate else None
     outdoor, humidity = weather.outdoor_temps, _step_floats(power.shape[1], weather.humidity, None)
 
-    def heat(i: int, tank: np.ndarray) -> np.ndarray:
+    def heat(i: int, tank: np.ndarray, rows: Any) -> np.ndarray:
         return cast(np.ndarray, delivered_heat_kw(
-            p, model._batch_cop(outdoor[i], humidity[i], tank, throttled), power[:, i],
-            factor=None if factor is None else factor[:, i]))
+            p, model._batch_cop(outdoor[i], humidity[i], tank, throttled), power[rows, i],
+            factor=None if factor is None else factor[rows, i]))
 
     return heat
 
@@ -2136,7 +2136,7 @@ def _step_horizon(
             design_spread_k=source.design_spread_k),
         room_heat_kw=None if room_heat_kw is None else np.array([room_heat_kw]))
     if measured_kw is not None:
-        return (lambda _i, tank: np.full_like(tank, measured_kw)), weather
+        return (lambda _i, tank, _rows: np.full_like(tank, measured_kw)), weather
     power = np.array([[float(electrical_power)]])
     return _nzone_pump_heat(model, power, power if level_kw is None else level_kw, weather), weather
 
@@ -4021,7 +4021,8 @@ class ThermalModel:
             run = simulate_nzone(
                 self, initial_state, _nzone_pump_heat(self, power_arr, level, weather), weather,
                 (power_arr.shape[0], power_arr.shape[1]), dt_hours,
-                valve_targets=valve_targets, hours=step_hours, limits=direct_limits(p, dt_hours, held))
+                valve_targets=valve_targets, hours=step_hours, limits=direct_limits(p, dt_hours, held),
+                apart=parted(power_arr))
             return house_tracks(p, initial_state, run, weather.second_source is not None)
         pl_matrix = partload_factor(p, level) if p.cop_partload_derate else None
         outdoor_temps = weather.outdoor_temps
