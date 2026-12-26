@@ -98,7 +98,8 @@ self-test dev-controls rc=0 (0 s, logs/089.log)
 self-test seat-controls rc=0 (3 s, logs/090.log)
 self-test selftest-scope rc=0 (14 s, logs/091.log)
 self-test selftest-scope-mutants rc=0 (124 s, logs/092.log)
-self-test unread: NOT RUN
+self-test unread rc=0 (0 s, logs/093.log)
+instrument self-tests rc=0 (94 of 94 steps)
 
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
-VERDICT: INCOMPLETE
+VERDICT: PART-PASS batch-g-selftests-29f5879b, the plan lacks run.sh, structure, class_ratchet, policy_lint, no-copies, fold_ledger, @wave
