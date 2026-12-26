@@ -255,7 +255,7 @@ def held_after(
     return minutes, now
 
 
-def planned_cycle(plan: OptimizationResult | None, params: ThermalParameters) -> dict[str, Any]:
+def planned_cycle(plan: OptimizationResult | None, params: ThermalParameters) -> CurrentAction:
     """What a plan says of a cycle it commands: where its grid starts (it was made at that instant or after it), and
     whether it shows the tank at the disinfection temperature for the whole hold."""
     if plan is None or not plan.timestamps:

@@ -216,7 +216,8 @@ class CurrentAction(TypedDict, total=False):
     pre_heat_urgency: float
     space_reason: str | None
     dhw_reason: str | None
-    plan_start: datetime | None  # the legionella guard's reader only; never published
+    plan_start: datetime | None  # both for the legionella guard only (``planned_cycle``); never published
+    cycle_shown: bool
     boost_space: bool
     boost_dhw: bool
     why_now: WhyNow
