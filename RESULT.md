@@ -7,8 +7,8 @@ tree=352f28698ff6eff0e34764dc57263bfa0f9c9368
 
 self-test launch rc=0 (0 s, logs/000.log)
 self-test tick-loop rc=0 (118 s, logs/001.log)
-self-test heartbeat-andon: NOT RUN
-self-test beat-job-rows: NOT RUN
+self-test heartbeat-andon rc=0 (1 s, logs/002.log)
+self-test beat-job-rows rc=0 (72 s, logs/003.log)
 self-test selftest-absorb: NOT RUN
 self-test hooks-setup: NOT RUN
 self-test offline-spy: NOT RUN
