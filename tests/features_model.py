@@ -12456,14 +12456,15 @@ _oy_quiet, _oy_quiet_n = _oy_fire("oy-wood-cold", wood_c=20.0, **_oy_probes)
 R.check("null: no fire, none fading and a wood tank no warmer than the pump's: every reading counts",
         _oy_quiet_n > 0 and not any(a or f or w or refused for a, f, w, refused, _v in _oy_quiet), f"{_oy_quiet_n} {_oy_quiet[:3]}")
 
-from heatpump_optimizer.external_heat import ExternalHeatState as _oy_heat
+from heatpump_optimizer.external_heat import wood_surplus_k as _oy_surplus
 
-for _oy_name, _oy_fields, _oy_want in (
-        ("an active fire", dict(active=True), True), ("a fading fire", dict(fading=True), True),
-        ("a displacement", dict(displacement=0.1), True), ("free heat", dict(free_heat_kw=0.1), True),
-        ("energy left in the wood tank", dict(wood_energy_kwh=0.1), True), ("an empty wood tank", dict(wood_energy_kwh=0.0), False),
-        ("no wood tank sensed", dict(wood_energy_kwh=None), False)):
-    R.check(f"feeds_store with {_oy_name}: {_oy_want}", _oy_heat(**_oy_fields).feeds_store() is _oy_want)
+R.check("the wood tank's surplus over the level the valve draws it from: its mean less the pump tank's and the margin; none unsensed",
+        (_oy_surplus(50.0, 40.0, 35.0), _oy_surplus(37.0, 37.0, 35.0), _oy_surplus(None, None, 35.0), _oy_surplus(50.0, 40.0, None))
+        == (45.0 - (35.0 + _tr_const.WOOD_TANK_MIN_MARGIN), 37.0 - (35.0 + _tr_const.WOOD_TANK_MIN_MARGIN), None, None))
+_oy_at = 40.0 + _tr_const.WOOD_TANK_MIN_MARGIN
+R.check("a reading is refused where the wood tank is over that level, and counts at it, under it and without its probes",
+        [_oe_reading({**_oe_all, **({} if t is None else {_oe_c.CONF_WOOD_TANK_TOP_ENTITY: t, _oe_c.CONF_WOOD_TANK_BOTTOM_ENTITY: t})}).refused
+         for t in (_oy_at + 0.1, _oy_at, 20.0, None)] == [True, False, False, False])
 
 
 # Each zone's conductance behind a valve has one owner: groups, two floors, one zone.

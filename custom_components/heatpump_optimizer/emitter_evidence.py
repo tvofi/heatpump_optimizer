@@ -22,9 +22,10 @@ import numpy as np
 
 from .const import (
     CONF_BUFFER_TANK_TEMP_ENTITY, CONF_HOUSE_SUPPLY_TEMP_ENTITY, CONF_INDOOR_TEMP_ENTITY, CONF_LOWER_FLOOR_TEMP_ENTITY,
-    CONF_VALVE_OUTLET_TEMP_ENTITY,
+    CONF_VALVE_OUTLET_TEMP_ENTITY, CONF_WOOD_TANK_BOTTOM_ENTITY, CONF_WOOD_TANK_TOP_ENTITY,
 )
 from .emitters import SERIES_CAP, configured_loss, emitter_ends, evidence_stay
+from .external_heat import wood_surplus_k
 from .valve_store import buffer_capacity, buffer_loss_kw
 
 if TYPE_CHECKING:
@@ -124,12 +125,14 @@ def read(
 ) -> Reading:
     """This cycle's readings. The outlet is the valve's own thermometer, else the house flow meter's
     supply. ``served`` splits the pump's heat between space heating and hot water: an interval that
-    served hot water alone put nothing into the tank, and one that served both cannot be told."""
+    served hot water alone put nothing into the tank, and one that served both cannot be told. A wood tank the valve draws from heats the emitters outside the balance;
+    a fire burning or fading is the store freeze's."""
     p = model.params
     tank_c, outlet = reader.read(CONF_BUFFER_TANK_TEMP_ENTITY).ok_value, reader.read(CONF_VALVE_OUTLET_TEMP_ENTITY)
     if outlet.problem == "not_configured":
         outlet = reader.read(CONF_HOUSE_SUPPLY_TEMP_ENTITY)
     heat_kw = pump_heat_kw(tank_c)
+    wood = wood_surplus_k(reader.read(CONF_WOOD_TANK_TOP_ENTITY).ok_value, reader.read(CONF_WOOD_TANK_BOTTOM_ENTITY).ok_value, tank_c)
     floors = [state.upper_floor_temperature] if reader.read(CONF_INDOOR_TEMP_ENTITY).ok else []
     if p.two_zone_enabled and reader.read(CONF_LOWER_FLOOR_TEMP_ENTITY).ok:
         floors.append(state.lower_floor_temperature)
@@ -138,7 +141,7 @@ def read(
         state.upper_floor_temperature, state.lower_floor_temperature if p.two_zone_enabled else state.room_temperature,
         state.outdoor_temperature, min(floors, default=None), minimum_c,
         model.flow_target_for_indoor(p.mixing_valve_target or p.comfort_ceiling, state.outdoor_temperature),
-        refused=served.space > 0.0 and served.dhw > 0.0)
+        refused=(served.space > 0.0 and served.dhw > 0.0) or (wood or 0.0) > 0.0)
 
 
 class EmitterEvidence:

@@ -100,6 +100,20 @@ def wood_mean_temperature(
     return top - 5.0
 
 
+def wood_surplus_k(
+    top: float | None, bottom: float | None, hp_tank: float | None
+) -> float | None:
+    """How far the wood tank's bulk is over the level the valve draws it from, K.
+
+    Above 0 the wood tank feeds the house. ``None`` without the wood probes or
+    the pump tank's temperature.
+    """
+    mean = wood_mean_temperature(top, bottom)
+    if mean is None or hp_tank is None:
+        return None
+    return mean - (hp_tank + WOOD_TANK_MIN_MARGIN)
+
+
 @dataclass
 class ExternalHeatConfig:
     """Tuning for the detector. Defaults are conservative on purpose."""
@@ -255,12 +269,6 @@ class ExternalHeatState:
         fading, any displacement, or any free heat. The savings settlement
         calibrates a wood house from the intervals this reads False."""
         return self.active or self.fading or self.displacement > 0.0 or self.free_heat_kw > 0.0
-
-    def feeds_store(self) -> bool:
-        """Whether heat reaches the emitters that is not in the pump tank's
-        balance: a fire heating now or fading, or a wood tank warmer than the
-        pump's."""
-        return self.heating() or (self.wood_energy_kwh or 0.0) > 0.0
 
     def as_dict(self, block_ignored: bool | None = None) -> ExternalHeat:
         """``block_ignored`` is published only when given (the #3862 switch on),
@@ -492,11 +500,10 @@ class ExternalHeatDetector:
         # active, because "how much is left from the last one" is exactly
         # what a user checks before deciding whether to light another.
         state.wood_energy_kwh = None
-        mean_temp = wood_mean_temperature(obs.wood_top, obs.wood_bottom)
-        if mean_temp is not None and obs.hp_tank_temp is not None:
-            useful_floor = obs.hp_tank_temp + WOOD_TANK_MIN_MARGIN
+        surplus = wood_surplus_k(obs.wood_top, obs.wood_bottom, obs.hp_tank_temp)
+        if surplus is not None:
             state.wood_energy_kwh = (
-                max(0.0, mean_temp - useful_floor)
+                max(0.0, surplus)
                 * self.config.wood_tank_volume_l
                 * WATER_SPECIFIC_HEAT
             )
