@@ -57,7 +57,7 @@ self-test superseded-run-canceller rc=0 (1 s, logs/048.log)
 self-test figure-block rc=0 (0 s, logs/049.log)
 self-test dependabot-merge-decision rc=0 (0 s, logs/050.log)
 self-test dependency-graph-census rc=0 (0 s, logs/051.log)
-self-test app-verdict-poster: NOT RUN
+self-test app-verdict-poster rc=0 (13 s, logs/052.log)
 self-test verdict-bus: NOT RUN
 self-test budget-raise-gate: NOT RUN
 self-test machinery-ratchet: NOT RUN
