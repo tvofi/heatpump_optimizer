@@ -1,0 +1,80 @@
+RULE 2026-12-26.1 | HOT WATER, the same bar for both trees: short when it misses more than the other by over main's null and more than 0.5 K*h in the day; whatever the size,
+a miss inside a use window beyond main's null, or over 2 K under what a window asks for as it opens. Per price, paired: worse when the mean is or two prices alone are; one alone is played twice more.
+A dearer row where MAIN is short is not worse on the first day unless the rooms' extra warmth is over a tenth of the hot water gained; the day after has its say in tally.py.
+ROWS 17 | not worse on the first day: {}
+NOISE on main, spread over the variants (median, 95th percentile, most): {'number': [1.144, 33.511, 143.953], 'cold': [0.0, 0.053, 0.053], 'hot': [0.0, 4.231, 4.397], 'water': [1.728, 21.451, 36.222], 'over': [0.0, 0.0, 0.0], 'starts': [1.0, 4.0, 4.0]}
+PLANNED OVER THE PUMP'S MAXIMUM, not delivered and not paid for: rows over 0.05 kWh on main and on the head: [9, 0] | most, kWh: [10.04, 0.0]
+STORE OVER THE USER'S LIMIT ALONE, more on the head than on main (the head's own stop for emitters and tap allows it above that): 0 []
+ROOMS COLDER THAN MAIN'S, any K*h more under the minimum or 0.1 K lower at the coldest:
+2
+   extra two tank + wood coil, learned leaky, pump worse: under the minimum 0.03 -> 0.05 K*h, coldest 16.96 -> 16.93 C, minimum 17.0
+   extra two tank + wood coil, start price: under the minimum 0.06 -> 0.05 K*h, coldest 16.91 -> 16.67 C, minimum 17.0
+STORE KEPT HOT FOR NOTHING, over half of the head's extra store heat above what taps (windows and run-up) or emitters ask in the step:
+2
+   extra minimal + pump outlet 55 C, combi, start price: K*h above what anything asks, main 10.2, head 304.9; the head's store holds 353.8 K*h more in all
+   extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/v: K*h above what anything asks, main 91.9, head 125.6; the head's store holds 9.4 K*h more in all
+COMBI PLANS WITHOUT A STOP TEMPERATURE PER STEP (judged by the user's limit alone): 49
+HOT WATER WITH NO PUBLISHED REQUIREMENT (reads as never short): 0 []
+SECONDS {'main': 934, 'head': 1076}
+PLANTS APART by more than 0.02 K for main's own plan: 0 []
+A PLAN'S OWN TREE DOES NOT GIVE BACK ITS PUBLISHED OBJECTIVE (0.01), any variant: 0 []
+
+INCOMPLETE: 0
+
+REFUSED: THE PLAN'S WALK IS NOT THE PUBLISHED ONE: 0
+
+NOT PLAYED: 0
+
+ONLY THE HEAD FAILS: 0
+
+ONLY MAIN FAILS: 0
+
+BOTH FAIL: 0
+
+HARD POINT WORSE: 2
+   extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, away: store over 2 K under what a window asks for as it opens: better: number -1.182 (107.07 -> 105.89; noise 1.144), bill 60.17 -> 59.02, water 225.56 -> 225.72, window 201.88 -> 202.49, opening 27.43 -> 27.95, starts 6.00 -> 6.00, beyond 0.59 -> 0.00
+        by the head's own yardstick: better: number -1.184
+   extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, quiet hours: hot water short by over 0.5 K*h; hot water short inside a use window: better: number -0.421 (56.37 -> 55.95; noise 0.103), bill 43.41 -> 42.92, water 201.54 -> 203.01, window 178.22 -> 179.53, opening 35.72 -> 35.72, starts 3.00 -> 4.00
+        by the head's own yardstick: better: number -0.430
+
+A HARD POINT IN ONE PRICE ALONE: 1
+   extra two tank + wood coil, learned leaky, pump worse: rooms colder than their minimum: LEANS: number +0.294 (160.22 -> 160.52; noise 0.266), bill 98.73 -> 97.02, cold 0.03 -> 0.05, water 0.12 -> 0.13, opening 0.47 -> 0.48, starts 3.00 -> 3.50
+        by the head's own yardstick: LEANS: number +0.257
+
+WORSE: 0
+
+ROOMS WARMER BY MORE THAN A TENTH OF THE HOT WATER GAINED: 0
+
+DEARER, BUT MAIN'S PLAN LEAVES HOT WATER SHORT: 10
+   extra minimal + pump outlet 55 C, combi, away: WORSE: number +109.625 (68.88 -> 178.50; noise 1.531), bill 12.82 -> 38.38, hot 0.00 -> 2.35, water 212.77 -> 5.49, window 199.06 -> 5.41, opening 30.89 -> 0.33, starts 6.00 -> 2.00 | THE WATER'S PRICE on the first day alone (judged over both days in the tally): 19.42 more money for 6.0 kWh more at the tap, which the pump makes for 2.64: 7.4 times; all main's heat and that made at the head's store temperatures costs 5.14 more: 3.8 times
+        by the head's own yardstick: WORSE: number +109.686
+   extra minimal + pump outlet 55 C, combi, grid fee: WORSE: number +55.523 (56.67 -> 112.19; noise 2.089), bill 51.38 -> 108.33, water 213.25 -> 7.32, window 202.75 -> 7.04, opening 31.25 -> 1.11, starts 6.00 -> 1.00, beyond 0.24 -> 0.00 | THE WATER'S PRICE on the first day alone (judged over both days in the tally): 47.95 more money for 6.1 kWh more at the tap, which the pump makes for 5.77: 8.3 times; all main's heat and that made at the head's store temperatures costs 10.43 more: 4.6 times
+        by the head's own yardstick: WORSE: number +54.975
+   extra minimal + pump outlet 55 C, combi, learned leaky, pump worse: WORSE: number +31.261 (194.06 -> 225.32; noise 1.384), bill 148.61 -> 217.72, water 183.55 -> 118.56, window 171.50 -> 108.79, opening 23.90 -> 22.39, starts 2.50 -> 1.00, beyond 9.77 -> 0.00 | THE WATER'S PRICE on the first day alone (judged over both days in the tally): 52.68 more money for 2.3 kWh more at the tap, which the pump makes for 3.48: 15.2 times; all main's heat and that made at the head's store temperatures costs 6.00 more: 8.8 times
+        by the head's own yardstick: WORSE: number +31.196
+   extra minimal + pump outlet 55 C, combi, learned tight, pump better: WORSE: number +219.666 (15.60 -> 235.27; noise 0.247), bill 11.14 -> 26.88, hot 0.00 -> 4.38, water 197.96 -> 0.27, window 185.05 -> 0.23, opening 30.66 -> 0.13, starts 5.00 -> 2.00 | THE WATER'S PRICE on the first day alone (judged over both days in the tally): 13.09 more money for 5.7 kWh more at the tap, which the pump makes for 2.14: 6.1 times; all main's heat and that made at the head's store temperatures costs 3.69 more: 3.5 times
+        by the head's own yardstick: WORSE: number +219.839
+   extra minimal + pump outlet 55 C, combi, own solar: WORSE: number +67.278 (104.81 -> 172.09; noise 0.969), bill 111.41 -> 185.86, water 187.70 -> 49.96, window 174.25 -> 46.75, opening 28.99 -> 12.81, starts 3.50 -> 1.00, beyond 8.06 -> 0.00 | THE WATER'S PRICE on the first day alone (judged over both days in the tally): 62.86 more money for 4.2 kWh more at the tap, which the pump makes for 5.06: 12.4 times; all main's heat and that made at the head's store temperatures costs 19.65 more: 3.2 times
+        by the head's own yardstick: WORSE: number +66.599
+   extra minimal + pump outlet 55 C, combi, pins: WORSE: number +60.985 (120.37 -> 181.35; noise 0.427), bill 103.62 -> 175.49, water 187.32 -> 59.97, window 174.32 -> 56.73, opening 28.06 -> 12.71, starts 4.00 -> 3.50, beyond 8.92 -> 0.00 | THE WATER'S PRICE on the first day alone (judged over both days in the tally): 58.78 more money for 3.9 kWh more at the tap, which the pump makes for 4.69: 12.5 times; all main's heat and that made at the head's store temperatures costs 15.35 more: 3.8 times
+        by the head's own yardstick: WORSE: number +60.304
+   extra minimal + pump outlet 55 C, combi, power tariff: WORSE: number +30.923 (47.43 -> 78.35; noise 5.108), bill 43.34 -> 74.73, water 197.33 -> 4.06, window 186.85 -> 3.87, opening 31.21 -> 0.68, starts 7.50 -> 1.50, beyond 0.34 -> 0.00 | THE WATER'S PRICE on the first day alone (judged over both days in the tally): 25.02 more money for 5.4 kWh more at the tap, which the pump makes for 3.65: 6.8 times; all main's heat and that made at the head's store temperatures costs 7.45 more: 3.4 times
+        by the head's own yardstick: WORSE: number +30.444
+   extra minimal + pump outlet 55 C, combi, quiet hours: WORSE: number +62.648 (106.47 -> 169.12; noise 2.395), bill 75.21 -> 162.36, water 200.50 -> 77.41, window 184.98 -> 68.21, opening 33.93 -> 33.93, starts 3.00 -> 1.00, beyond 0.09 -> 0.00 | THE WATER'S PRICE on the first day alone (judged over both days in the tally): 70.93 more money for 3.7 kWh more at the tap, which the pump makes for 3.93: 18.1 times; all main's heat and that made at the head's store temperatures costs 8.57 more: 8.3 times
+        by the head's own yardstick: WORSE: number +62.753
+   extra minimal + pump outlet 55 C, combi, start price: WORSE: number +80.197 (81.79 -> 161.99; noise 5.900), bill 49.57 -> 156.78, water 219.64 -> 49.35, window 201.90 -> 45.91, opening 31.58 -> 12.49, starts 6.00 -> 1.50, beyond 5.72 -> 0.00 | THE WATER'S PRICE on the first day alone (judged over both days in the tally): 84.02 more money for 5.0 kWh more at the tap, which the pump makes for 5.32: 15.8 times; all main's heat and that made at the head's store temperatures costs 14.29 more: 5.9 times
+        by the head's own yardstick: WORSE: number +80.285
+   extra minimal + pump outlet 55 C, combi, two days: WORSE: number +8.432 (-10.42 -> -1.99; noise 3.743), bill 87.33 -> 94.70, hot 28.90 -> 25.63, water 52.36 -> 15.63, window 41.89 -> 14.78, opening 30.85 -> 2.09, starts 8.00 -> 4.00 | THE WATER'S PRICE on the first day alone (judged over both days in the tally): 8.27 more money for 0.0 kWh more at the tap, which the pump makes for 0.00: 999.0 times; all main's heat and that made at the head's store temperatures costs 0.00 more: 999.0 times
+        by the head's own yardstick: WORSE: number +8.432
+
+WORSE ON THE HEAD'S YARDSTICK ALONE: 0
+
+LEANS WORSE, WITHIN THE NOISE: 4
+   extra two tank + valve smart_write, quiet hours: LEANS: number +0.613 (104.33 -> 104.95; noise 0.601), bill 42.60 -> 41.82, water 1.88 -> 1.88, opening 7.09 -> 7.09, starts 2.00 -> 2.50
+        by the head's own yardstick: LEANS: number +0.563
+   extra two tank + wood coil, quiet hours: LEANS: number +0.361 (70.92 -> 71.28; noise 0.247), bill 28.17 -> 27.97, cold 0.04 -> 0.03, water 1.82 -> 1.82, opening 6.74 -> 6.74, starts 3.00 -> 3.00
+        by the head's own yardstick: LEANS: number +0.381
+   extra two tank + wood coil, start price: LEANS: number +0.550 (66.33 -> 66.88; noise 0.563), bill 30.76 -> 28.82, cold 0.06 -> 0.05, water 0.12 -> 0.12, window 0.01 -> 0.01, opening 0.44 -> 0.44, starts 3.00 -> 4.00
+        by the head's own yardstick: LEANS: number +0.507
+   extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, start price: LEANS: number +180.636 (165.16 -> 345.79; noise 143.953), bill 52.06 -> 52.71, hot 3.79 -> 8.70, water 192.01 -> 177.93, window 179.40 -> 167.37, opening 22.90 -> 21.49, starts 5.50 -> 5.00, beyond 0.16 -> 0.00
+        by the head's own yardstick: LEANS: number +178.832

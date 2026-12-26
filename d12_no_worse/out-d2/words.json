@@ -1,0 +1,19 @@
+{
+"extra minimal + pump outlet 55 C, combi, pins": "WORSE: hard point in the day after: opening",
+"extra minimal + pump outlet 55 C, combi, away": "WORSE: hard point in the day after: opening",
+"extra minimal + pump outlet 55 C, combi, quiet hours": "OPEN: main short of hot water; over both days D pays more than twice what main's heat and that water cost at D's store temperatures",
+"extra minimal + pump outlet 55 C, combi, grid fee": "OPEN: main short of hot water; over both days D pays more than twice what main's heat and that water cost at D's store temperatures",
+"extra minimal + pump outlet 55 C, combi, learned leaky, pump worse": "WORSE: hard point in the day after: opening",
+"extra minimal + pump outlet 55 C, combi, learned tight, pump better": "WORSE: hard point in the day after: opening",
+"extra minimal + pump outlet 55 C, combi, start price": "OPEN: main short of hot water; over half of the head's extra store heat is asked for by nobody",
+"extra minimal + pump outlet 55 C, combi, power tariff": "OPEN: main short of hot water; over both days D pays more than twice what main's heat and that water cost at D's store temperatures",
+"extra minimal + pump outlet 55 C, combi, own solar": "OPEN: main short of hot water; over both days D pays more than twice what main's heat and that water cost at D's store temperatures",
+"extra minimal + pump outlet 55 C, combi, two days": "WORSE: on the number, days in a row",
+"extra two tank + wood coil, quiet hours": "WORSE: hard point in the day after: cold",
+"extra two tank + wood coil, learned leaky, pump worse": "WORSE: hard point in the day after: window",
+"extra two tank + wood coil, start price": "WORSE: the day after is dearer (first day LEANS)",
+"extra two tank + valve smart_write, quiet hours": "WORSE: hard point in the day after: cold",
+"extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, away": "WORSE: hard point: water",
+"extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, quiet hours": "WORSE: hard point: water, window",
+"extra valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True, start price": "WORSE: hard point in the day after: opening"
+}
