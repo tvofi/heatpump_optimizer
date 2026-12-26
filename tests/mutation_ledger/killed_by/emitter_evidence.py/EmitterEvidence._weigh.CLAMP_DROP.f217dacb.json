@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitter_evidence.py:EmitterEvidence._weigh CLAMP_DROP f217dacb",
+  "killed_by": "tests/features_model.py",
+  "old": "        if open_h < WINDOW_H or drawn <= max(capacity, WINDOW_MIN_KWH):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`if open_h < WINDOW_H or drawn <= (capacity):`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=2."
+}

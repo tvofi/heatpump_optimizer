@@ -6957,7 +6957,8 @@ R.check(
     "census precondition: every supported-install axis, control level and invariant either moves a"
     " ThermalParameters field and is crossed below, or moves none and so reaches no COP (#4201)",
     {a["id"] for a in _hpx_reach} >= {"dhw", "valve", "buffer", "two_zone"}
-    and all(_HpTP.from_config(c) == _hpx_base for c in _hpx_inert),
+    # The emitter answers reach two fields only the emitters' evidence reads, which is 0 here: no COP.
+    and all(_hpx_dc.replace(_HpTP.from_config(c), upper_floor_emitter=None, lower_floor_emitter=None) == _hpx_base for c in _hpx_inert),
     str([a["id"] for a in _hpx_reach]),
 )
 
