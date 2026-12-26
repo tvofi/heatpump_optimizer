@@ -39,7 +39,7 @@ plan_view rc=0 (2 s, logs/030.log)
 card rc=0 (239 s, logs/031.log)
 card_drift rc=0 (4 s, logs/032.log)
 solar_alignment rc=0 (0 s, logs/033.log)
-typing_ruler: NOT RUN
+typing_ruler rc=0 (25 s, logs/034.log)
 validate: NOT RUN
 wood_advisor: NOT RUN
 finite_boundary: NOT RUN
