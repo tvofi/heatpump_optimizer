@@ -6,15 +6,18 @@ defect at the merge base and its absence at the head:
 
   stamp     a 50-line ledger corpus (leads "", "- ", "FIRED ", "- FIRED "; a stamp at
             three times, with and without seconds and `Z`; a stampless and an impossible
-            date line) at a fixed clock; owed_watch.fired raising on the corpus is printed
-            first, and every arm then reads the corpus less the impossible date: lines where sweep_gantt.recent_fired or
-            verdict_audit.recent_lines keeps a line that owed_watch.fired's stamp does not
-            put inside the caller's own 12 h window, or the reverse. A caller that raises
-            prints `raised` and is read on the corpus less the impossible date.
+            date line) at a fixed clock. It checks owed_watch.fired raising on the corpus
+            first, and every arm then reads the corpus less the impossible date. That
+            counts lines where sweep_gantt.recent_fired or verdict_audit.recent_lines
+            keeps a line that owed_watch.fired's stamp does not put inside the caller's
+            own 12 h window, or the reverse. A caller that raises prints `raised` and is
+            read on the corpus less the impossible date.
+
   model     every group of every dev/programme/rosters/wave-r*-groups.json: groups where
             review_strength.fixer_of differs from cloud_dispatch.resolve_model("fixer")
             (a refusal read as "none"); the second count names plan_table's models column
             against cloud_dispatch's fixer model.
+
   rows      dev/programme/delivery/*.md resolved to a roster group: by
             review_strength.row_group where the tree has it, else the base rule (the first
             GROUP_RE match looked up whole).

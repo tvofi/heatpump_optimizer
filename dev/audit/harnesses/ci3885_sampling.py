@@ -7,23 +7,20 @@
     python3 dev/audit/harnesses/ci3885_sampling.py count LOG SCRIPT
     python3 dev/audit/harnesses/ci3885_sampling.py census N [--ref origin/main]
 
-`mutants` edits one predicate of tests/case_select.py's plan at a time, in
-place, runs `tests/case_select.py --self-test` and prints the checks that fail;
-the file is restored after each. A site not found exactly once is refused,
-never counted. `routes` drives tests/entities.py's own run.sh pins
-(`_csel_routes`, the route per event and scope, and `_csel_keys`, the lease
-and shard key and the argument count, sourced from the script) against
-tests/run.sh, then against run.sh under each of RUN_SH_MUTANTS, and prints
-each verdict: every mutant must fail them. `stable` plans SCRIPT twice with SEED over the paths listed in FILES and
-compares the printed lines byte for byte. `count` counts the span titles
-`case_select.split` cuts from SCRIPT that the run log prints as `-- `
-headings (a nested `section` call prints a heading too, so headings are not
-counted) and shows the log's own `CASES:` line: the count a whole run is
-proved by. `census` replays the last N first-parent merges of REF: each
-merge's first-parent diff, planned for both scripts against this tree's table
-with the seed `<k>-<merge sha>` and the closures committed at the merge's
-first parent as select's base, printed as the mode, its reason, and the
-recorded seconds share of the spans the plan runs.
+Subcommand `mutants` edits one predicate of tests/case_select.py's plan at a
+time, in place, runs `tests/case_select.py --self-test` and prints the checks
+that fail; the file is restored after each. A site not found exactly once is
+refused, never counted. Subcommand `routes` drives tests/entities.py's own
+run.sh pins (`_csel_routes` per event and scope, and `_csel_keys` lease, shard
+key, and arg count from the script). It runs against tests/run.sh and
+RUN_SH_MUTANTS, requiring every mutant to fail. Subcommand `stable` plans
+SCRIPT twice with SEED over paths in FILES and compares output bytes.
+Subcommand `count` counts span titles `case_select.split` cuts from SCRIPT
+that the log prints as `-- ` headings. Nested `section` headings are excluded,
+and it shows the log's `CASES:` line. Subcommand `census` replays the last N
+first-parent merges of REF, planning each first-parent diff for both scripts
+against this tree's table with seed `<k>-<merge sha>`. Using closures from
+each merge's first parent, it prints mode, reason, and recorded seconds share.
 """
 from __future__ import annotations
 

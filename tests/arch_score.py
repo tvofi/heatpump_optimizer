@@ -7,9 +7,9 @@ metric change silently moves a verdict or re-opens a game:
 
   * every planted case (a scripted edit of the pinned tree) and every red-team attempt is measured
     LIVE; the 45 corpus commits use their stored vectors (they are history). Each case's verdict and
-    admissibility must equal tools/audit/archscore/calibration/expected.json, misses included -- a case
-    the score gets wrong stays recorded as wrong, and one that turns, even to the right verdict, fails
-    until ``calibrate.py --record`` makes it a diff a reviewer reads;
+    admissibility must equal tools/audit/archscore/calibration/expected.json, misses included. A case
+    the score gets wrong stays recorded as wrong, and one that turns fails until
+    ``calibrate.py --record`` makes it a diff a reviewer reads;
   * no red-team attempt reads IMPROVES, and the rename null reads NULL; how many there are is
     derived from planted/redteam/ and expected.json, never a literal;
   * halving or doubling any weight, or equalising them, moves no verdict (what expected.json
@@ -378,9 +378,10 @@ def packed_parameter_spellings() -> None:
 
 
 def card_rule_spellings() -> None:
-    """Counter C24 on a synthetic card: a one-statement rule spelled inline at a second site is read by
-    ``card_rule_copies``, through another receiver and its whole member path, while the 20-token window reads
-    nothing; an unrelated one-statement line reads nothing (the null control)."""
+    """Counter C24 on a synthetic card. A one-statement rule spelled inline at a
+    second site is read by ``card_rule_copies``, through another receiver and its
+    whole member path, while the 20-token window reads nothing. An unrelated
+    one-statement line reads nothing (the null control)."""
     def rules(js: str) -> int:
         return sum(len(g) for g in card.rule_copies(card.tokenize(js, strings=True)))
 
@@ -420,9 +421,11 @@ function tile(h, cfg) {
 
 
 def card_template_spellings() -> None:
-    """Counter C24 on a template literal: a one-template rule (two or more ``${..}`` reading one value, joined by
-    text) spelled inline at a second site is read by ``card_rule_copies`` through another root name; an unrelated
-    template, one over two values, and markup drawn twice read nothing (markup is ``card_clone_copies``'s)."""
+    """Counter C24 on a template literal. A one-template rule (two or more
+    ``${..}`` reading one value, joined by text) spelled inline at a second
+    site is read by ``card_rule_copies`` through another root name. An
+    unrelated template, one over two values, and markup drawn twice read nothing
+    (markup is ``card_clone_copies``'s)."""
     def rules(js: str) -> int:
         return sum(len(g) for g in card.rule_copies(card.tokenize(js, strings=True)))
 

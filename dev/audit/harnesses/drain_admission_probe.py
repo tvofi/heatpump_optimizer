@@ -8,7 +8,7 @@
 TREE is a checkout whose `tests/mutation_table.py` runs unmodified: the probe
 replaces `drive_pool` in the imported module, never in the tree, because
 tests/entities.py reads that file's text and a probe written into it turns
-the entities baseline red. main() then draws, runs the traced baselines and
+the entities baseline red. Function main() then draws, runs the traced baselines and
 the null control exactly as the nightly does, and hands the pool to the
 replacement, which writes one row per mutant and stops before any mutant
 runs:

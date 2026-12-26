@@ -3,7 +3,7 @@
 
 Written by the R10-TRUST-RELATIVE fixer. STUDY R10-RESEED found the learner's
 trust region fixed in multiplier units: a saturated step is ``base_u *
-trust_region`` in UA, so it grows with learned/prior, and moving the learned
+trust_region`` in UA, so it grows with learned/prior. Moving the learned
 value into the settings (a reseed) changed nothing but the step size. This
 drives the production step (``thermal_model.learner_newton_step``, the
 coordinator's own constants, the ``_apply_*`` bounds) on the configuration
@@ -18,11 +18,11 @@ noise stream:
   * ``at_min`` / ``at_max`` -- current on the ``_apply_*`` clamp, truth there.
 
 The plant is the learner's own linear relation: an interval's residual is
-``(U_cur - U_true) * dT * dt / C`` plus Gaussian sensor noise, so the learned
+``(U_cur - U_true) * dT * dt / C`` plus Gaussian sensor noise. So the learned
 value is right (U_true = base x current) and every arm should hold it. Per
 arm it prints the effective UA's std and RMSE against the truth (W/K) and the
-one-step forecast MAE (degC, the |residual| the learner sees); per learner
-the reseeded/as-is ratios. Expected: ratios exactly 1.0000 once the trust
+one-step forecast MAE (degC, the |residual| the learner sees). Per learner it
+prints the reseeded/as-is ratios. Expected: ratios exactly 1.0000 once the trust
 region is relative; != 1 at a baseline whose trust region is fixed.
 Perturbation: ``--trust-region 1e9`` (the study's) collapses the ratios to
 1.0000 at either tree. Null control: ``--learned 1.0`` (prior already right)
