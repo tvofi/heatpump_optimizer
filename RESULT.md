@@ -104,7 +104,7 @@ self-test ci-priority rc=0 (0 s, logs/095.log)
 self-test open-driver rc=0 (1 s, logs/096.log)
 self-test seat-gen rc=0 (7 s, logs/097.log)
 self-test proof-watcher rc=0 (0 s, logs/098.log)
-self-test ref-pruner: NOT RUN
+self-test ref-pruner rc=0 (2 s, logs/099.log)
 self-test round-closeout: NOT RUN
 self-test programme-pulse: NOT RUN
 self-test record-row-generator: NOT RUN
