@@ -140,7 +140,7 @@ self-test ci-probe-instrument rc=0 (2 s, logs/131.log)
 self-test code-scanning-wait rc=0 (0 s, logs/132.log)
 self-test ci-predictor rc=1 (234 s, logs/133.log)
 self-test local-alert-lister rc=0 (0 s, logs/134.log)
-self-test alert-lister-mutants: NOT RUN
+self-test alert-lister-mutants rc=0 (0 s, logs/135.log)
 self-test prepr: NOT RUN
 self-test open-pr: NOT RUN
 self-test pr-args: NOT RUN
