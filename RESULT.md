@@ -76,4 +76,4 @@ instrument self-tests rc=0 (1 of 1 steps)
     | 4 of 136 STRESS CHECKS FAILED
 NOTE the plan names no closures, no coverage, no mutation: ask another record or GitHub for these
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/stress.py rc=1: FAIL no scenario's production calls grew past what its work counts vouch for, on an unchanged plan (round 9)  [summer/2z/space/valve-direct-slab: 358307 production calls against the baseline's 429807 = 0.834x on work the counts vou
-VERDICT: INCOMPLETE
+VERDICT: FAIL
