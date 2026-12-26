@@ -11,7 +11,7 @@ nightly_ha stable rc=1 (1 s, logs/002.log)
 features_actuation rc=0 (133 s, logs/003.log)
 derive_closures rc=0 (3334 s, logs/004.log)
 closure-check rc=0 (0 s, logs/005.log)
-stress: NOT RUN to its end yet: running for 9 min, last line: ok   the empty probe's peak stays within 1.5x of the baseline tree's on this host (D9-s3-04)
+stress: NOT RUN to its end yet: running for 12 min, last line: ok   the empty probe's peak stays within 1.5x of the baseline tree's on this host (D9-s3-04)
 
     FAIL run:driver_reported  [0 result markers in the container's output]
     --- inside the container ---
