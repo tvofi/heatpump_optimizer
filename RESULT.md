@@ -27,7 +27,7 @@ features_cycle rc=0 (6 s, logs/018.log)
 features_dhw rc=0 (7 s, logs/019.log)
 features_inputs rc=0 (68 s, logs/020.log)
 features_model rc=0 (146 s, logs/021.log)
-features_plan: NOT RUN to its end yet: running for 3 min, last line: ok   a first solve under a space-power cap that does not throttle still branches over the descent arms and publishes at most each arm run alone (R11-SEAM-solver
+features_plan: NOT RUN to its end yet: running for 6 min, last line: -- the plan publishes each step's heat price: its price over the COP it planned (#4167)
 features_surface: NOT RUN
 golden: NOT RUN
 guard_pins: NOT RUN
