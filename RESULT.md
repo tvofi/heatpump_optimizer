@@ -9,7 +9,7 @@ arch_score rc=0 (1825 s, logs/000.log)
 nightly_ha floor rc=1 (4 s, logs/001.log)
 nightly_ha stable rc=1 (1 s, logs/002.log)
 features_actuation rc=0 (133 s, logs/003.log)
-derive_closures: NOT RUN to its end yet: running for 49 min, last line: [08:10:24] done   tests/frontend.py (exit 0)
+derive_closures: NOT RUN to its end yet: running for 52 min, last line: [08:12:52] done   tests/open_meteo.py (exit 0)
 closure-check: NOT RUN
 stress: NOT RUN
 
