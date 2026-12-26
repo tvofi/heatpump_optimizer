@@ -19,9 +19,9 @@
 #
 # The state names are the ones `node tests/card_drift.mjs --list` prints.
 #
-# claims-for: 11.2.0
+# claims-for: 11.3.1
 #
-# v11.2.0: Held devices are handed back when the optimizer lets go, setup pages keep your answers, and sensors that stop working are reported. The stamp empties the list; the
+# v11.3.1: Why now tells the real reason the house is being heated, and a delayed switch of the heat pump no longer stops the learning for longer than needed. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
 
@@ -891,5 +891,7 @@
 # two old rules put back every state is identical. The rule fills an open way in
 # the neutral grey of a pipe without a temperature; a known one's colour stands
 # in the drawing. No state opens the Process view; tests/card.mjs pins its drawing.
-layout_editing_dragged  # "Edit layout" carries data-layout-edit
-layout_editing_tidy  # "Edit layout" carries data-layout-edit
+
+# R12-OUTSIDE-REPORT-LEARN-WHY: the Why now header says in its hover what its rows
+# are now, the plan with and without the current run. The one state that draws the
+# headline moves on that text only.

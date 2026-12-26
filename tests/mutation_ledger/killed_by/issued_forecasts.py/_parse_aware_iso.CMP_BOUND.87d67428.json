@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/issued_forecasts.py:_parse_aware_iso CMP_BOUND 87d67428",
+  "killed_by": "tests/debug_collect.py",
+  "old": "    if not _MIN_YEAR <= when.year <= _MAX_YEAR:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if not _MIN_YEAR < when.year <= _MAX_YEAR:`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
+}
