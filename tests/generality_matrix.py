@@ -37,6 +37,7 @@ import io  # noqa: E402
 import itertools  # noqa: E402
 import json  # noqa: E402
 import math  # noqa: E402
+import random  # noqa: E402
 import re  # noqa: E402
 import subprocess  # noqa: E402
 import sys  # noqa: E402
@@ -71,11 +72,14 @@ from heatpump_optimizer import (  # noqa: E402
     const,
     entry_config,
     grid_fee,
+    heat_curve,
     inputs,
     mixing_valve,
+    power_guard,
     presets,
     services,
     topology,
+    wood_fuel,
 )
 from heatpump_optimizer.optimizer import (  # noqa: E402
     HeatPumpOptimizer,
@@ -481,6 +485,12 @@ def validate_optimizer_result(
         arr = np.asarray(dhw_pw, dtype=float)
         if not np.all(np.isfinite(arr)) or (arr.size > 0 and float(arr.min()) < -1e-6):
             return False, "invalid_dhw_power"
+        if arr.size > 0:
+            if len(arr) != n_steps:
+                return False, f"dhw_power_len={len(arr)}!={n_steps}"
+            tot = pw + arr
+            if float(tot.max()) > max_power_kw + 1e-6:
+                return False, f"over_max_total_power={float(tot.max()):.4f}>{max_power_kw:.4f}"
 
     sp = getattr(res, "optimal_setpoints", None)
     if sp is not None and not np.all(np.isfinite(np.asarray(sp, dtype=float))):
@@ -763,6 +773,443 @@ def run_matrix(
     return 0 if failed == 0 and not miss_lv and not miss_pr else 1
 
 
+# ---------------------------------------------------------------------------
+# Whole-house matrix (R12-OWNER-SETUP-TESTS, design 40810414 / spike/r3/gen3.py)
+#
+# Keeps enumerate.py untouched (236-level yardstick stays fixed) while building
+# accepted whole houses over base axes (minus grid_fee_mode, owned exclusively
+# by ``day``), STORES, DAYS, and derived DEFAULT_*_ENABLED switches from const.py.
+# Three CONF_*_ENABLED keys carry no DEFAULT_*_ENABLED in const.py:
+# CONF_DHW_ENABLED (owned by hot_water), CONF_WOOD_FURNACE_ENABLED (inferred via
+# wood_fuel.wood_furnace_on), and CONF_HYBRID_SOURCE_ENABLED (literal False in
+# config_flow.py; awaiting install rows / _F derivation).
+# Note (verdict 55079a21 Note 4): after gate_switches_by_forms drops
+# dhw_wood_coil_enabled on i=114 (combi_needs_store), 3 gated
+# combi + wood_coil + wood_tank + mode rows remain (i=37, 51, 93), and all
+# 13/13 install combinations from handoff/r12-owner-install-replay (58a1c10d)
+# remain present (i=51 covers combi + wood_coil + switch + mode + own_solar).
+# ---------------------------------------------------------------------------
+
+STORES: dict[str, list[str]] = {
+    "hot_water": ["tank", "none", "combi"],
+    "buffer": ["absent", "small", "store"],
+}
+DAYS: list[str] = [
+    "ordinary",
+    "away",
+    "quiet_hours",
+    "pump_held_off",
+    "grid_fee_rules",
+    "grid_fee_entity",
+    "power_tariff",
+    "own_solar",
+]
+BASE_AXES_OWNED_BY_DAY: frozenset[str] = frozenset({
+    "grid_fee_mode",  # day owns CONF_GRID_FEE_MODE so ordinary_twin_row never confounds it.
+})
+OWNED_BY_HOUSE_AXES: frozenset[str] = frozenset({
+    "CONF_DHW_COMBI_TANK_ENABLED",  # hot_water == "combi"
+    "CONF_AWAY_ENABLED",            # day == "away"
+    "CONF_PEAK_TARIFF_ENABLED",     # day == "power_tariff"
+    "CONF_PV_ENABLED",              # day == "own_solar"
+})
+SWITCH_COMPANIONS: dict[str, dict[str, object]] = {
+    "CONF_MOLD_GUARD_ENABLED": {const.CONF_INDOOR_HUMIDITY_ENTITY: "sensor.matrix_indoor_humidity"},
+    "CONF_FUSE_GUARD_ENABLED": {const.CONF_HOUSE_POWER_ENTITY: "sensor.matrix_house_power"},
+    "CONF_DHW_QUANTILE_TARGETS_ENABLED": {const.CONF_DHW_TEMP_ENTITY: "sensor.matrix_dhw_temp"},
+    "CONF_DHW_ELASTIC_LEGIONELLA_ENABLED": {const.CONF_DHW_LEGIONELLA_ENABLED: True},
+    "CONF_DHW_FREE_DISINFECTION_ENABLED": {const.CONF_DHW_LEGIONELLA_ENABLED: True},
+    "CONF_IMMERSION_FEEDBACK_ENABLED": {const.CONF_POWER_ENTITY: "sensor.matrix_power"},
+    "CONF_FLOW_CURVE_COP_ENABLED": {const.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY: "sensor.matrix_heat_pump_supply_temp"},
+}
+STRUCT_NAMES: list[str] = [
+    "layout",
+    "mixing_valve_mode",
+    "two_zone_mode",
+    "valve_write_target",
+    "price_source",
+    "CONF_PRICE_ENTITY",
+    "CONF_WOOD_TANK_TOP_ENTITY",
+    "CONF_WOOD_TANK_BOTTOM_ENTITY",
+    "hot_water",
+    "buffer",
+]
+DAY_OWNED_KEYS: dict[str, frozenset[str]] = {
+    "ordinary": frozenset(),
+    "away": frozenset({const.CONF_AWAY_ENABLED, const.CONF_AWAY_TEMPERATURE, const.CONF_AWAY_PRESENCE_ENTITY}),
+    "quiet_hours": frozenset({
+        const.CONF_QUIET_SILENT_WINDOWS,
+        const.CONF_SILENT_MODE_FRACTION,
+        const.CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY,
+    }),
+    "pump_held_off": frozenset({const.CONF_QUIET_OFF_WINDOWS}),
+    "grid_fee_rules": frozenset({const.CONF_GRID_FEE_MODE, const.CONF_GRID_FEE_RULES, const.CONF_GRID_FEE_FIXED}),
+    "grid_fee_entity": frozenset({const.CONF_GRID_FEE_MODE, const.CONF_GRID_FEE_ENTITY, const.CONF_GRID_FEE_FIXED}),
+    "power_tariff": frozenset({const.CONF_PEAK_TARIFF_ENABLED, const.CONF_PEAK_TARIFF_PRICE}),
+    "own_solar": frozenset({const.CONF_PV_ENABLED, const.CONF_PV_PEAK_KW, const.CONF_PV_EXPORT_PRICE}),
+}
+
+
+def load_house_base_axes(repo: Path = ROOT) -> tuple[dict[str, list[str]], list[str], dict[str, int], dict[str, Any]]:
+    """Load ``enumerate.py`` axes minus axes owned exclusively by ``STORES``/``DAYS``."""
+    base_axes, tot, spec = load_population(repo)
+    dropped = sorted(k for k in base_axes if k in BASE_AXES_OWNED_BY_DAY)
+    filtered = {k: v for k, v in base_axes.items() if k not in BASE_AXES_OWNED_BY_DAY}
+    return filtered, dropped, tot, spec
+
+
+def discover_switches() -> tuple[list[str], list[str], dict[str, list[str]]]:
+    """Derive all ``DEFAULT_*_ENABLED`` booleans directly from ``const.py``."""
+    shipped_off = sorted(
+        "CONF_" + k.removeprefix("DEFAULT_")
+        for k, v in vars(const).items()
+        if k.startswith("DEFAULT_") and k.endswith("_ENABLED") and v is False
+        and hasattr(const, "CONF_" + k.removeprefix("DEFAULT_"))
+    )
+    shipped_on = sorted(
+        "CONF_" + k.removeprefix("DEFAULT_")
+        for k, v in vars(const).items()
+        if k.startswith("DEFAULT_") and k.endswith("_ENABLED") and v is True
+        and hasattr(const, "CONF_" + k.removeprefix("DEFAULT_"))
+    )
+    sw_axes = {
+        sw: ["off", "on"]
+        for sw in shipped_off + shipped_on
+        if sw not in OWNED_BY_HOUSE_AXES
+    }
+    return shipped_off, shipped_on, sw_axes
+
+
+def _ceil_half(x: float) -> float:
+    return math.ceil(x * 2.0) / 2.0
+
+
+def pump_size_for(hl_kw_per_k: float, climate: str, target_c: float = 21.0) -> tuple[float, float]:
+    """Physics-based pump sizing: 1.25x design heat loss at the climate's coldest hour.
+
+    Clamped to ``config_flow``'s ``_number(1, 20, 0.5, 'kW')`` and ``_number(0, 10, 0.5, 'kW')``.
+    """
+    ot = np.asarray(weather(climate, SMOKE_START)[0], dtype=float)
+    min_out = float(ot.min())
+    q_design = hl_kw_per_k * max(target_c - min_out, 5.0)
+    cop_est = float(np.clip(3.4 + 0.05 * min_out - 0.03 * (35.0 - 40.0), 1.6, 5.5))
+    p_max = min(20.0, max(1.0, _ceil_half(1.25 * q_design / cop_est)))
+    p_min = 0.0 if p_max <= 1.0 else (0.5 if p_max <= 6.0 else 1.0)
+    return p_max, p_min
+
+
+def apply_day(cfg: Mapping[str, Any], day: str) -> dict[str, Any]:
+    """Apply the house's special day; ``day`` owns ``CONF_GRID_FEE_MODE`` exclusively."""
+    out = dict(cfg)
+    out[const.CONF_GRID_FEE_MODE] = grid_fee.MODE_NONE
+    out[const.CONF_AWAY_ENABLED] = False
+    out[const.CONF_PEAK_TARIFF_ENABLED] = False
+    out[const.CONF_PV_ENABLED] = False
+    if day == "ordinary":
+        pass
+    elif day == "away":
+        out[const.CONF_AWAY_ENABLED] = True
+        out[const.CONF_AWAY_TEMPERATURE] = 17.0
+        out[const.CONF_AWAY_PRESENCE_ENTITY] = "person.matrix_away"
+    elif day == "quiet_hours":
+        out[const.CONF_QUIET_SILENT_WINDOWS] = "00:00-09:00,22:00-24:00"
+        out[const.CONF_SILENT_MODE_FRACTION] = 0.6
+        out[const.CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY] = "switch.matrix_heat_pump_capacity_limited"
+    elif day == "pump_held_off":
+        out[const.CONF_QUIET_OFF_WINDOWS] = "06:00-09:00"
+    elif day == "grid_fee_rules":
+        out[const.CONF_GRID_FEE_MODE] = grid_fee.MODE_RULES
+        out[const.CONF_GRID_FEE_RULES] = "06:00-10:00 = 1.5, 16:00-20:00 = 1.5"
+        out[const.CONF_GRID_FEE_FIXED] = 0.15
+    elif day == "grid_fee_entity":
+        out[const.CONF_GRID_FEE_MODE] = grid_fee.MODE_ENTITY
+        out[const.CONF_GRID_FEE_ENTITY] = "sensor.matrix_grid_fee"
+        out[const.CONF_GRID_FEE_FIXED] = 0.15
+    elif day == "power_tariff":
+        out[const.CONF_PEAK_TARIFF_ENABLED] = True
+        out[const.CONF_PEAK_TARIFF_PRICE] = 60.0
+    elif day == "own_solar":
+        out[const.CONF_PV_ENABLED] = True
+        out[const.CONF_PV_PEAK_KW] = 5.0
+        out[const.CONF_PV_EXPORT_PRICE] = 0.3
+    return out
+
+
+def ordinary_twin_row(row: Mapping[str, str]) -> dict[str, str]:
+    """Same house with its special day removed (``grid_fee_mode`` stays ``none``)."""
+    return {**row, "day": "ordinary"}
+
+
+def switch_can_apply(sw: str, cfg: Mapping[str, Any]) -> bool:
+    """Product preconditions mirroring ``config_flow.py`` ``when=`` gates."""
+    if sw in ("CONF_DHW_WOOD_COIL_ENABLED", "CONF_EXTERNAL_HEAT_ENABLED"):
+        return wood_fuel.wood_furnace_on(cfg)
+    if sw == "CONF_CURVE_LEARNING_ENABLED":
+        return heat_curve.commanded(cfg)
+    if sw == "CONF_PEAK_GUARD_ENABLED":
+        return power_guard.has_lever(cfg)
+    if sw in (
+        "CONF_DHW_ELASTIC_LEGIONELLA_ENABLED",
+        "CONF_DHW_FREE_DISINFECTION_ENABLED",
+        "CONF_DHW_QUANTILE_TARGETS_ENABLED",
+        "CONF_DHW_LEGIONELLA_ENABLED",
+        "CONF_DHW_SCHEDULE_ENABLED",
+    ):
+        return bool(cfg.get(const.CONF_DHW_ENABLED, False))
+    return True
+
+
+def house_config(
+    row: Mapping[str, str],
+    spec: Mapping[str, Any],
+    *,
+    apply_sizing: bool = True,
+    use_day: bool = True,
+    colder: bool = False,
+) -> dict[str, Any]:
+    """Materialize a whole-house row with combi option ON, post-loop companions, and day sizing."""
+    c = row_to_config(row, spec)
+    hw, buf = row.get("hot_water", "tank"), row.get("buffer", "absent")
+    c[const.CONF_BUFFER_TANK_VOLUME] = {"absent": 35.0, "small": 60.0, "store": 500.0}[buf]
+    c[const.CONF_DHW_ENABLED] = hw != "none"
+    if hw == "combi":
+        c[const.CONF_DHW_COMBI_TANK_ENABLED] = True
+    else:
+        c.pop(const.CONF_DHW_COMBI_TANK_ENABLED, None)
+
+    # Apply derived feature switches, collecting companion defaults and applying
+    # them AFTER the switch loop so a later iteration cannot clobber them.
+    companions_needed: dict[str, object] = {}
+    for k, v in row.items():
+        if k.startswith("CONF_") and k.endswith("_ENABLED"):
+            conf_key = getattr(const, k)
+            if v == "on" and switch_can_apply(k, c):
+                c[conf_key] = True
+                for ck, cv in SWITCH_COMPANIONS.get(k, {}).items():
+                    companions_needed[ck] = cv
+            else:
+                c[conf_key] = False
+    for ck, cv in companions_needed.items():
+        if isinstance(cv, bool) and cv is True:
+            c[ck] = True
+        else:
+            c.setdefault(ck, cv)
+
+    c = apply_day(c, row.get("day", "ordinary") if use_day else "ordinary")
+
+    if apply_sizing:
+        ranges = _flow_range_levels(spec)
+        hl = float(ranges["house_size"][row.get("house_size", "default")]["heat_loss_kw_per_c"])
+        clim = "winter_cold" if colder else row.get("climate", "winter_cold")
+        p_max, p_min = pump_size_for(hl, clim)
+        c[const.CONF_HEAT_PUMP_MAX_POWER] = p_max
+        c[const.CONF_HEAT_PUMP_MIN_POWER] = p_min
+    return c
+
+
+def gate_switches_by_forms(cfg: Mapping[str, Any]) -> tuple[dict[str, Any], list[str]]:
+    """Turn off any enabled switch key refused by the real options-flow validators."""
+    dropped: list[str] = []
+    out = dict(cfg)
+    for _ in range(4):
+        errs = asyncio.run(run_config_validators(out))
+        if not errs:
+            break
+        sw_errs = [k for k in errs if k.endswith("_enabled") and out.get(k) is True]
+        if not sw_errs:
+            break
+        for k in sw_errs:
+            if k == const.CONF_DHW_COMBI_TANK_ENABLED and out.get(const.CONF_DHW_WOOD_COIL_ENABLED):
+                # Prefer keeping structural hot_water=combi over the wood-coil switch.
+                out[const.CONF_DHW_WOOD_COIL_ENABLED] = False
+                dropped.append(const.CONF_DHW_WOOD_COIL_ENABLED)
+            else:
+                out[k] = False
+                dropped.append(k)
+    return out, dropped
+
+
+def house_structure(
+    axes: Mapping[str, list[str]], spec: Mapping[str, Any]
+) -> tuple[list[str], list[dict[str, str]], dict[tuple, set[str]]]:
+    """Exhaustively filter ``STRUCT_NAMES`` combinations through ``run_config_validators``."""
+    default = {a: v[0] for a, v in axes.items()}
+    good: list[dict[str, str]] = []
+    why: dict[tuple, set[str]] = {}
+    for combo in itertools.product(*(axes[n] for n in STRUCT_NAMES)):
+        r = {**default, **dict(zip(STRUCT_NAMES, combo)), "day": "ordinary"}
+        c = house_config(r, spec, apply_sizing=True, use_day=False)
+        e = asyncio.run(run_config_validators(c))
+        if not e:
+            good.append(dict(zip(STRUCT_NAMES, combo)))
+        else:
+            for p in itertools.combinations(zip(STRUCT_NAMES, combo), 2):
+                why.setdefault(p, set()).update(e.values())
+    return list(STRUCT_NAMES), good, why
+
+
+def cover_houses(
+    axes: Mapping[str, list[str]],
+    names: list[str],
+    good: list[dict[str, str]],
+    *,
+    seed: int = 0,
+    full: list[dict[str, str]] | None = None,
+) -> tuple[list[dict[str, str]], set[tuple[str, str, str, str]], list[tuple[str, str, str, str]]]:
+    """Cover every unique accepted plant plus all feasible axis pairs."""
+    order = sorted((a for a in axes if a not in names), key=lambda a: (-len(axes[a]), a))
+
+    def _pkey(a: str, x: str, b: str, y: str) -> tuple[str, str, str, str]:
+        return (a, x, b, y) if a < b else (b, y, a, x)
+
+    ns = set(names)
+    possible = {
+        tuple(sorted(g.items())[i]) + tuple(sorted(g.items())[j])
+        for g in good
+        for i in range(len(names))
+        for j in range(i + 1, len(names))
+    }
+    allp = all_expected_pairs(axes)
+    never = {p for p in allp if p[0] in ns and p[2] in ns and p not in possible}
+    open_ = set(allp) - never
+    rows: list[dict[str, str]] = []
+    unmet: list[tuple[str, str, str, str]] = []
+    todo = list(full or [])
+    rng = random.Random(seed)
+    while open_ or todo:
+        best: tuple[dict[str, str], set[tuple[str, str, str, str]]] | None = None
+        for _ in range(4):
+            if todo:
+                g = todo[0]
+                must: dict[str, str] = {}
+                need: tuple[str, str, str, str] | None = None
+            else:
+                pool = rng.sample(good, min(len(good), 200))
+                sample_open = sorted(open_)[:4000] if len(open_) < 4000 else list(itertools.islice(open_, 4000))
+                need = rng.choice(sample_open)
+                must = {need[0]: need[1], need[2]: need[3]}
+                pool = [x for x in good if all(x[k] == v for k, v in must.items() if k in ns)] or pool
+                g = max(
+                    rng.sample(pool, min(len(pool), 60)),
+                    key=lambda x: sum(_pkey(a, x[a], b, x[b]) in open_ for a, b in itertools.combinations(names, 2)),
+                )
+            r = dict(g)
+            rest = order[:]
+            if not todo:
+                for k, v in must.items():
+                    if k not in ns:
+                        r[k] = v
+                        rest.remove(k)
+            head, tail = rest[:12], rest[12:]
+            rng.shuffle(tail)
+            for a in head + tail:
+                r[a] = max(
+                    axes[a],
+                    key=lambda v: (sum(_pkey(a, v, b, y) in open_ for b, y in r.items()), rng.random()),
+                )
+            s = sorted(r.items())
+            got = {p for i, (a, x) in enumerate(s) for b, y in s[i + 1 :] if (p := (a, x, b, y)) in open_}
+            if best is None or len(got) > len(best[1]):
+                best = (r, got)
+        assert best is not None
+        rows.append(best[0])
+        open_ -= best[1]
+        if todo:
+            todo.pop(0)
+        elif not best[1] and need is not None:
+            rows.pop()
+            open_.discard(need)
+            unmet.append(need)
+    return rows, never, unmet
+
+
+def houses(*, seed: int = 0, repo: Path = ROOT) -> dict[str, Any]:
+    """Build the full accepted whole-house set (every unique plant + all feasible pairs).
+
+    Returns a dict with ``houses`` (rows), ``configs`` (form-gated configs),
+    ``dropped_switches_per_row``, ``dropped_switches_total``, ``refused``,
+    ``twin_confounded``, ``companion_clobber``, ``grid_fee_mode_counts``,
+    ``switch_on_counts``, ``switch_off_counts``, ``impossible_*``, and ``unmet``.
+    """
+    base_axes, dropped_base, _tot, spec = load_house_base_axes(repo)
+    shipped_off, shipped_on, sw_axes = discover_switches()
+    axes: dict[str, list[str]] = {**base_axes, **STORES, "day": DAYS, **sw_axes}
+    names, good, _why = house_structure(axes, spec)
+    first = {a: v[0] for a, v in axes.items()}
+
+    def _plant_key(g: Mapping[str, str]) -> tuple[Any, ...]:
+        p = ThermalParameters.from_config(house_config({**first, **g}, spec, use_day=False))
+        return (g["layout"], g["mixing_valve_mode"], p.two_zone_enabled, p.wood_tank_configured, g["hot_water"], g["buffer"])
+
+    uniq: dict[tuple[Any, ...], dict[str, str]] = {}
+    for g in good:
+        uniq.setdefault(_plant_key(g), g)
+    rows, never, unmet = cover_houses(axes, names, good, seed=seed, full=list(uniq.values()))
+
+    configs: list[dict[str, Any]] = []
+    bad: list[tuple[int, dict[str, str]]] = []
+    dropped_total: Counter[str] = Counter()
+    dropped_per_row: list[list[str]] = []
+    confounded: list[tuple[int, str, list[str]]] = []
+    sw_on: Counter[str] = Counter()
+    sw_off: Counter[str] = Counter()
+    gfm_counts: Counter[str] = Counter()
+    el_bad = fr_bad = 0
+    for i, r in enumerate(rows):
+        cfg, dropped = gate_switches_by_forms(house_config(r, spec, apply_sizing=True, use_day=True))
+        configs.append(cfg)
+        dropped_per_row.append(dropped)
+        for dk in dropped:
+            dropped_total[dk] += 1
+        e = asyncio.run(run_config_validators(cfg))
+        if e:
+            bad.append((i, e))
+        twin_cfg, _ = gate_switches_by_forms(house_config(ordinary_twin_row(r), spec, apply_sizing=True, use_day=True))
+        diff_keys = {
+            k for k in set(cfg) | set(twin_cfg)
+            if repr(cfg.get(k, "<MISSING>")) != repr(twin_cfg.get(k, "<MISSING>"))
+        }
+        extra_diff = diff_keys - DAY_OWNED_KEYS[r["day"]]
+        if extra_diff:
+            confounded.append((i, r["day"], sorted(extra_diff)))
+        gfm_counts[str(cfg[const.CONF_GRID_FEE_MODE])] += 1
+        if cfg.get(const.CONF_DHW_ELASTIC_LEGIONELLA_ENABLED) and not cfg.get(const.CONF_DHW_LEGIONELLA_ENABLED):
+            el_bad += 1
+        if cfg.get(const.CONF_DHW_FREE_DISINFECTION_ENABLED) and not cfg.get(const.CONF_DHW_LEGIONELLA_ENABLED):
+            fr_bad += 1
+        for sw in shipped_off + shipped_on:
+            if cfg.get(getattr(const, sw), False):
+                sw_on[sw] += 1
+            else:
+                sw_off[sw] += 1
+
+    slab = sum("slab_shunt" in p for p in never)
+    other = sum("slab_shunt" not in p for p in never)
+    return {
+        "base_axes_count": len(base_axes),
+        "dropped_base_axes": dropped_base,
+        "switch_axes": sorted(sw_axes),
+        "shipped_off": shipped_off,
+        "shipped_on": shipped_on,
+        "unique_plants": len(uniq),
+        "accepted_structures": len(good),
+        "houses": rows,
+        "configs": configs,
+        "dropped_switches_per_row": dropped_per_row,
+        "dropped_switches_total": dict(dropped_total),
+        "impossible_total": len(never),
+        "impossible_slab_shunt": slab,
+        "impossible_other": other,
+        "unmet": unmet,
+        "refused": bad,
+        "twin_confounded": confounded,
+        "companion_clobber": {"elastic_on_leg_off": el_bad, "free_on_leg_off": fr_bad},
+        "grid_fee_mode_counts": dict(gfm_counts),
+        "switch_on_counts": dict(sw_on),
+        "switch_off_counts": dict(sw_off),
+    }
+
+
 def run_self_test() -> int:
     """Verify generator determinism, coverage checker, null controls, and ledger format."""
     arms = 0
@@ -880,20 +1327,81 @@ def run_self_test() -> int:
     except vol.Invalid:
         arm("null control: invalid operation mode refused", True)
 
-    # 3g. Output sanity validator catches NaN, negative, over-max, and bad savings.
+    # 3g. Output sanity validator catches NaN, negative, over-max, DHW sum over-max, and bad savings.
     class _StubRes:
-        def __init__(self, pw: list[float], sav: float, status: str = "ok") -> None:
+        def __init__(self, pw: list[float], sav: float, status: str = "ok", dhw: list[float] | None = None) -> None:
             self.power_schedule = pw
-            self.dhw_power_schedule = None
+            self.dhw_power_schedule = dhw
             self.optimal_setpoints = [21.0] * len(pw)
             self.savings_percentage = sav
             self.status = status
 
     arm("output check accepts valid result", validate_optimizer_result(_StubRes([1.0, 2.0], 5.0), n_steps=2, max_power_kw=5.0)[0])
+    arm("output check accepts valid heating+DHW sum", validate_optimizer_result(_StubRes([3.0, 2.0], 5.0, dhw=[2.0, 1.0]), n_steps=2, max_power_kw=5.0)[0])
     arm("null control: NaN power caught", not validate_optimizer_result(_StubRes([float("nan"), 1.0], 5.0), n_steps=2, max_power_kw=5.0)[0])
     arm("null control: negative power caught", not validate_optimizer_result(_StubRes([-0.1, 1.0], 5.0), n_steps=2, max_power_kw=5.0)[0])
     arm("null control: over-max power caught", not validate_optimizer_result(_StubRes([6.0, 1.0], 5.0), n_steps=2, max_power_kw=5.0)[0])
+    arm("null control: heating+DHW sum over max caught", not validate_optimizer_result(_StubRes([3.0, 2.0], 5.0, dhw=[3.0, 1.0]), n_steps=2, max_power_kw=5.0)[0])
+    arm("null control: DHW schedule length mismatch caught", not validate_optimizer_result(_StubRes([1.0, 1.0], 5.0, dhw=[1.0]), n_steps=2, max_power_kw=5.0)[0])
     arm("null control: savings out of range caught", not validate_optimizer_result(_StubRes([1.0, 1.0], 150.0), n_steps=2, max_power_kw=5.0)[0])
+
+    # 3h. Whole-house builder invariants: grid_fee_mode owned by day, switches derived,
+    # SWITCH_COMPANIONS applied after switch loop, and gate_switches_by_forms clears refusals.
+    h_base, dropped_base, _, h_spec = load_house_base_axes(ROOT)
+    arm("grid_fee_mode moved from base_axes to day", dropped_base == ["grid_fee_mode"] and "grid_fee_mode" not in h_base)
+    s_off, s_on, s_axes = discover_switches()
+    arm("switches derived from const.py", len(s_off) == 30 and len(s_on) == 5 and len(s_axes) == 31, f"off={len(s_off)} on={len(s_on)} axes={len(s_axes)}")
+    # Planted companion-order case: CONF_DHW_LEGIONELLA_ENABLED="off" must NOT clobber elastic/free companion.
+    comp_row = {
+        **base_row,
+        "hot_water": "tank",
+        "buffer": "store",
+        "day": "ordinary",
+        "CONF_DHW_ELASTIC_LEGIONELLA_ENABLED": "on",
+        "CONF_DHW_LEGIONELLA_ENABLED": "off",
+    }
+    comp_cfg = house_config(comp_row, h_spec, apply_sizing=True, use_day=True)
+    arm("SWITCH_COMPANIONS applied after switch loop", comp_cfg.get(const.CONF_DHW_LEGIONELLA_ENABLED) is True)
+    # Planted twin-confound check: grid_fee_mode in day owns CONF_GRID_FEE_MODE cleanly.
+    for day_name in DAYS:
+        d_row = {**comp_row, "day": day_name}
+        d_cfg, _ = gate_switches_by_forms(house_config(d_row, h_spec, apply_sizing=True, use_day=True))
+        t_cfg, _ = gate_switches_by_forms(house_config(ordinary_twin_row(d_row), h_spec, apply_sizing=True, use_day=True))
+        diff_keys = {
+            k for k in set(d_cfg) | set(t_cfg)
+            if repr(d_cfg.get(k, "<MISSING>")) != repr(t_cfg.get(k, "<MISSING>"))
+        }
+        arm(
+            f"ordinary_twin_row unconfounded for day={day_name}",
+            not (diff_keys - DAY_OWNED_KEYS[day_name]),
+            f"extra={sorted(diff_keys - DAY_OWNED_KEYS[day_name])}",
+        )
+    # Combi + wood_coil (two-tank) form-gate check drops wood_coil while keeping combi,
+    # and flow_curve_cop_enabled is dropped behind a throttling valve.
+    combi_row = {
+        **base_row,
+        "layout": const.TOPOLOGY_TWO_TANK_4WAY,
+        "mixing_valve_mode": "manual",
+        "two_zone_mode": const.TWO_ZONE_MODE_ON,
+        "valve_write_target": mixing_valve.WRITE_TARGET_INDOOR,
+        "price_source": const.PRICE_SOURCE_TIBBER,
+        "hot_water": "combi",
+        "buffer": "store",
+        "day": "ordinary",
+        "CONF_WOOD_TANK_TOP_ENTITY": "present",
+        "CONF_WOOD_TANK_BOTTOM_ENTITY": "present",
+        "CONF_DHW_WOOD_COIL_ENABLED": "on",
+        "CONF_FLOW_CURVE_COP_ENABLED": "on",
+    }
+    gated_combi, dropped_combi = gate_switches_by_forms(house_config(combi_row, h_spec))
+    arm(
+        "gate_switches_by_forms keeps combi and drops incompatible switches",
+        gated_combi.get(const.CONF_DHW_COMBI_TANK_ENABLED) is True
+        and const.CONF_DHW_WOOD_COIL_ENABLED in dropped_combi
+        and const.CONF_FLOW_CURVE_COP_ENABLED in dropped_combi
+        and not asyncio.run(run_config_validators(gated_combi)),
+        f"dropped={dropped_combi}",
+    )
 
     # 4. Emitted witness ledger parses cleanly through enumerate.py d12-cells --pairs.
     with tempfile.TemporaryDirectory() as tmp:
@@ -929,12 +1437,29 @@ def run_self_test() -> int:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="All-pairs generality matrix runner.")
     parser.add_argument("--all", action="store_true", help="Run with full 24h/15m optimizer horizon.")
+    parser.add_argument("--houses", action="store_true", help="Build and summarize accepted whole houses.")
+    parser.add_argument("--emit-houses", type=Path, help="Write whole-house JSON summary to PATH.")
     parser.add_argument("--emit-ledger", type=Path, help="Write full level+pair TSV witness ledger.")
     parser.add_argument("--emit-levels-ledger", type=Path, help="Write level-only TSV ledger for product_reads.py.")
     parser.add_argument("--self-test", action="store_true", help="Run generator and null-control self-tests.")
     args = parser.parse_args(argv)
     if args.self_test:
         return run_self_test()
+    if args.houses or args.emit_houses is not None:
+        res = houses()
+        print(
+            f"RESULT generality_houses houses={len(res['houses'])} plants={res['unique_plants']} "
+            f"accepted={res['accepted_structures']} refused={len(res['refused'])} "
+            f"twin_confounded={len(res['twin_confounded'])} "
+            f"companion_clobber={res['companion_clobber']} "
+            f"grid_fee_modes={res['grid_fee_mode_counts']} "
+            f"impossible={res['impossible_total']} unmet={len(res['unmet'])}"
+        )
+        if args.emit_houses is not None:
+            serializable = {k: v for k, v in res.items() if k != "configs"}
+            args.emit_houses.parent.mkdir(parents=True, exist_ok=True)
+            args.emit_houses.write_text(json.dumps(serializable))
+        return 0 if not res["refused"] and not res["twin_confounded"] and not any(res["companion_clobber"].values()) else 1
     return run_matrix(
         full_horizon=args.all,
         emit_ledger=args.emit_ledger,

@@ -1563,6 +1563,63 @@ jobs:
           PYTHONPATH: tests/hastub
         run: python3 tests/replay.py
 
+  # Whole-house setup outcomes PR selector (R12-OWNER-SETUP-TESTS, p1): reads
+  # the nightly `setup-outcomes-reach` artifact via the Actions API (job-level
+  # `actions: read` only; `fast` keeps the workflow's `contents: read` floor),
+  # selects diff-reached houses rarest-first/cheapest-first within 5 minutes
+  # (module-constant edits and objective.json reach all houses), and falls back
+  # to cheapest plant-axis coverage when no artifact is readable yet.
+  setup-outcomes:
+    needs: [closure-scope]
+    if: >-
+      !cancelled()
+      && github.event_name == 'pull_request'
+      && needs.closure-scope.outputs.setup_outcomes == 'true'
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      HPO_JOB_GRADES: nothing
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: tests/requirements-*.txt
+
+      - name: Install pinned test dependencies
+        run: >-
+          pip install --require-hashes
+          --build-constraint tests/requirements-build.txt
+          -r tests/requirements-ci.txt
+
+      - name: Fetch latest nightly reach-map artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/reach"
+          ART_URL=$(gh api "repos/$REPO/actions/artifacts?name=setup-outcomes-reach&per_page=1" \
+            --jq '.artifacts[0].archive_download_url // empty' 2>/dev/null || true)
+          if [ -n "$ART_URL" ]; then
+            gh api "$ART_URL" > "$RUNNER_TEMP/reach.zip" 2>/dev/null && \
+              python3 -m zipfile -e "$RUNNER_TEMP/reach.zip" "$RUNNER_TEMP/reach" || true
+          fi
+
+      - name: Select diff-reached houses (5-minute budget)
+        env:
+          PYTHONPATH: tests/hastub
+        run: |
+          python3 tests/setup_outcomes.py --select \
+            --reach-map "$RUNNER_TEMP/reach/setup-outcomes-reach.json" \
+            --diff "origin/${{ github.base_ref }}"
+
   # The telling. `nightly-ha` and `slow` run on nightly.yml's `schedule` (and
   # dispatch), never on a pull request but for nightly-ha's driver arm above,
   # and are not required contexts -- so a
@@ -1908,6 +1965,7 @@ jobs:
       scripts: ${{ steps.decide.outputs.scripts }}
       nightly_ha: ${{ steps.decide.outputs.nightly_ha }}
       replay: ${{ steps.decide.outputs.replay }}
+      setup_outcomes: ${{ steps.decide.outputs.setup_outcomes }}
       # R9-CI-SKIP: the heavy lanes' skip decisions and the state a green
       # run of each would record. Empty on every event the skip arm does not
       # cover (push above all), which every lane's `if:` reads as RUN.
@@ -2091,6 +2149,7 @@ jobs:
             # timed replay is a pull-request decision too.
             echo "nightly_ha=false" >> "$GITHUB_OUTPUT"
             echo "replay=false" >> "$GITHUB_OUTPUT"
+            echo "setup_outcomes=false" >> "$GITHUB_OUTPUT"
           else
             python tests/closure.py changed --base "$BASE" --head "$HEAD" > "$RUNNER_TEMP/changed.txt"
             # `nightly-ha` on this pull request: what tests/nightly_ha.py reads
@@ -2114,6 +2173,9 @@ jobs:
             # The timed replay (R10-REPLAY-SCOPED): the rule and its reach
             # are tests/closure.py's `replay_reach`, which prints its reason.
             python tests/closure.py replay-reach --files-from "$RUNNER_TEMP/changed.txt" >> "$GITHUB_OUTPUT"
+            # Whole-house setup outcomes (R12-OWNER-SETUP-TESTS, p1): scoped
+            # selector with module-constant rule and nightly reach artifact.
+            python tests/closure.py setup-outcomes-reach --files-from "$RUNNER_TEMP/changed.txt" >> "$GITHUB_OUTPUT"
           fi
           python tests/closure.py affected \
             --files-from "$RUNNER_TEMP/changed.txt" \

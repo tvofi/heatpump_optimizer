@@ -234,6 +234,12 @@ NOT_A_TEST = {
     # a suite lane that raises ci_budgets.json. Not INERT because doc_claims.py's comment
     # ratchet and class_ratchet.py read every tests/*.py file.
     "generality_matrix.py",
+    # Shared settled-start thermal plant and whole-house setup outcome lane
+    # (R12-OWNER-SETUP-TESTS, p1): run by nightly.yml and the scoped PR selector,
+    # never wired into fast. Not INERT because doc_claims.py and class_ratchet.py
+    # read every tests/*.py file.
+    "house_plant.py",
+    "setup_outcomes.py",
 }
 # dst_checks.py is a test, but features.py runs it in a subprocess; it is
 # recorded so its closure can be folded into features.py's, never selected.
@@ -4006,6 +4012,30 @@ def replay_decision(files: list[str], source: str | None = None) -> tuple[bool, 
     return False, "the diff reaches none of the timed replay lane's files"
 
 
+SETUP_OUTCOMES_FILES = frozenset({
+    "tests/setup_outcomes.py",
+    "tests/house_plant.py",
+    "tests/generality_matrix.py",
+    "dev/audit/config/objective.json",
+})
+
+
+def setup_outcomes_reach(files: list[str]) -> list[str]:
+    """Changed paths reaching the whole-house setup-outcomes PR selector."""
+    return [
+        f for f in files
+        if f in SETUP_OUTCOMES_FILES or (f.startswith(REPLAY_PACKAGE) and f.endswith(".py"))
+    ]
+
+
+def setup_outcomes_decision(files: list[str]) -> tuple[bool, str]:
+    """Decide whether the scoped PR setup-outcomes selector runs for ``files``."""
+    hits = setup_outcomes_reach(files)
+    if hits:
+        return True, "the diff reaches setup-outcomes: " + ", ".join(hits[:12])
+    return False, "the diff reaches none of setup-outcomes' inputs"
+
+
 # ---------------------------------------------------------------------------
 # The scoped re-derive's lane plan (round-9 merge-path pre-study, R1)
 #
@@ -5706,6 +5736,8 @@ def main() -> int:
     ch.add_argument("--two-dot", action="store_true")
     rr = sub.add_parser("replay-reach")  # `replay=true|false`, for $GITHUB_OUTPUT
     rr.add_argument("--files-from", required=True)
+    sr = sub.add_parser("setup-outcomes-reach")  # `setup_outcomes=true|false`, for $GITHUB_OUTPUT
+    sr.add_argument("--files-from", required=True)
     lp = sub.add_parser("lane-plan")
     # Exactly one of the two inputs: the scoped arm's selected list from a
     # file, or the full arm's derived recording set (round-9 C1).
@@ -5788,6 +5820,12 @@ def main() -> int:
                                     if l.strip()])
         print(why, file=sys.stderr)
         print(f"replay={'true' if run else 'false'}")
+        return 0
+    if a.cmd == "setup-outcomes-reach":
+        run, why = setup_outcomes_decision([l.strip() for l in Path(a.files_from).read_text().splitlines()
+                                            if l.strip()])
+        print(why, file=sys.stderr)
+        print(f"setup_outcomes={'true' if run else 'false'}")
         return 0
     if a.cmd == "affected":
         files = list(a.files or [])

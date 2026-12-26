@@ -33387,11 +33387,11 @@ _NS_OVERRIDES = sorted(
         _TESTS_YML, re.M | re.S)
 )
 R.check(
-    "exactly six jobs in tests.yml override the workflow's read-only floor "
+    "exactly seven jobs in tests.yml override the workflow's read-only floor "
     "(cancel-superseded, `actions: write`, is ci.yml's since the umbrella)",
     _NS_OVERRIDES == ["ci-ratchet", "claims-autofix",
                       "closures", "closures-autofix", "mutation-autofix",
-                      "nightly-status"],
+                      "nightly-status", "setup-outcomes"],
     f"jobs with a permissions block: {_NS_OVERRIDES}",
 )
 # nightly.yml (R10-CI-LAYOUT PR 1) overrides its floor in no job: the ledger
@@ -33535,6 +33535,7 @@ _NS_LIVE = [_ns_job("nightly-ha (stable)", "success"),
             _ns_job("mutation-ledger-plan", "success"),
             _ns_job("nightly-gate", "success"),
             _ns_job("nightly-gate-record", "success"),
+            _ns_job("setup-outcomes", "success"),
             _ns_job("fast", "skipped")]
 _NS_LAST_NIGHT = _ns_run(1, "2026-09-10T02:17:00Z")
 _NS_CASES = {

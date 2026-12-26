@@ -1,0 +1,1914 @@
+#!/usr/bin/env python3
+"""Whole-house coordinator outcome checks, copy-free read proof, and PR reach selector.
+
+Implements Part 1 (p1) of ``R12-OWNER-SETUP-TESTS`` (design ``40810414``,
+verdict ``55079a21``):
+- Imports ``tests/house_plant.py`` for settled starts (never copies ``Plant``).
+- Uses ``tests/generality_matrix.py`` ``houses()`` (no axes or expected numbers
+  owned here).
+- Feeds prices, weather, and solar irradiance at the outer boundary
+  (``weather.get_forecasts`` service handler, ``FakeHass`` price/PV states, and
+  outer HTTP sessions for ``price_source="tibber"`` and
+  ``solar_source="open_meteo"``) and seeds monthly ``peak_tracker`` peaks for
+  ``power_tariff`` houses.
+- Drives quiet-window caps through ``HeatPumpOptimizerCoordinator`` and
+  ``quiet_windows.py`` (never straight ``np.full(96, 3.0)`` to ``solve_inputs``).
+- Verifies copy-free reads (``CopyFilter``), list-valued entity keys, derived
+  ``OptimizationConfig`` / ``ThermalParameters`` / ``power_caps_extra`` fields
+  (including ``price_risk_lambda``, configured ``comfort_weight`` and
+  ``cycling_cost`` when their learners are off, and ``fault_hold``), and
+  refuses non-empty ``unread_ents`` or ``unread_stored``.
+- Runs the 55-row combi 24 h lane, coordinator-driven ``#4942`` quiet-cap
+  check, ``#4939``/``#4941`` step-size check, and cooling checks across all 8
+  ``pump_mode.cooling_spellings()`` for both ``no_cooling_circuit`` settings.
+- Emits a ``sys.monitoring`` ``PY_START`` per-house reach map artifact for the
+  nightly workflow and selects PR houses rarest-first/cheapest-first within a
+  5-minute budget, treating module-level constant edits and non-Python data
+  files as reaching all houses.
+
+Provisional / owed in p2 (post-D2 quiet-box measurement, verdict Notes 6, 7, 8, 11):
+- Shard rule ``(house, arm, interval)`` with provisional ``120 min`` cap and
+  Option A ``1/7`` nightly share (max 25 weeks rotation on ``rows3.json``) are
+  NOT locked in p1; post-D2 quiet-box measurement of all 163 houses locks them.
+- Timing convention for ``two_tank_4way, absent`` max single cycle uses
+  ``live`` (post-cold-rerun) across all 12 ``(layout, buffer)`` cells.
+- Referenced handoff refs at build time: ``handoff/r12-owner-install-replay``
+  ``58a1c10d``; ``handoff/r12-owner-circulation-planning`` ``430315d2``
+  (verdict ``55079a21`` cited ``c1ed98e9`` before the branch merged ``60032bc8``).
+- ``house 23`` (``no_valve``, ``store``, ``hot_water=none``, ``day=quiet_hours``,
+  ``CONF_HEAT_PUMP_SWITCH_ENTITY=present``, ``pump_duty_mode=off``, switch on
+  in 24/48 idle cycles) stays first to inspect in p2 / post-D2.
+
+Usage:
+    PYTHONPATH=tests/hastub python3 tests/setup_outcomes.py --self-test
+    PYTHONPATH=tests/hastub python3 tests/setup_outcomes.py --nightly --emit-reach PATH
+    PYTHONPATH=tests/hastub python3 tests/setup_outcomes.py --select --reach-map PATH --diff BASE
+"""
+from __future__ import annotations
+
+import os
+
+for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
+    os.environ.setdefault(_v, "1")
+
+import argparse  # noqa: E402
+import ast  # noqa: E402
+import asyncio  # noqa: E402
+import copy  # noqa: E402
+import json  # noqa: E402
+import logging  # noqa: E402
+import subprocess  # noqa: E402
+import sys  # noqa: E402
+import tempfile  # noqa: E402
+import time  # noqa: E402
+import traceback  # noqa: E402
+import warnings  # noqa: E402
+from collections import Counter  # noqa: E402
+from collections.abc import Mapping  # noqa: E402
+from dataclasses import fields  # noqa: E402
+from datetime import datetime, timedelta, timezone  # noqa: E402
+from pathlib import Path  # noqa: E402
+from typing import Any  # noqa: E402
+
+import numpy as np  # noqa: E402
+
+ROOT = Path(__file__).resolve().parent.parent
+for _p in (str(ROOT / "tests" / "hastub"), str(ROOT / "tests"), str(ROOT / "custom_components")):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+
+import generality_matrix as M  # noqa: E402
+import house_plant  # noqa: E402
+from harness import FakeEntry, FakeHass, FakeState  # noqa: E402
+from homeassistant.util import dt as dt_util  # noqa: E402
+from heatpump_optimizer import (  # noqa: E402
+    away as away_mod,
+    const as C,
+    coordinator as cm,
+    duty_switch,
+    entry_config as ec_mod,
+    off_restore,
+    open_meteo,
+    pump_mode,
+    quiet_windows,
+    solve_record,
+    thermal_model as TM,
+)
+from heatpump_optimizer.duty_switch import DutySwitchLearner  # noqa: E402
+from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig  # noqa: E402
+from heatpump_optimizer.tariff import CapacityTariff, peak_tariff_hours, peak_tariff_months  # noqa: E402
+from profiles import prices, solve_inputs, weather  # noqa: E402
+
+NOW = datetime(2026, 1, 15, 6, 0, tzinfo=timezone.utc)
+PR_BUDGET_SECONDS = 300
+PROVISIONAL_SHARD_CAP_MINUTES = 120
+NIGHTLY_SHARE = (1, 7)
+WATCHED_DATA_FILES = ("dev/audit/config/objective.json",)
+REACH_MONITOR_TOOL_ID = 2
+REPO_PREFIX = "custom_components/heatpump_optimizer/"
+
+KNOWN = {v for k, v in vars(C).items() if k.startswith("CONF_") and isinstance(v, str)} | {"name"}
+ENTITY_KEYS = {
+    v for k, v in vars(C).items()
+    if k.startswith("CONF_") and isinstance(v, str) and v.endswith(("_entity", "_entities", "_sensor"))
+}
+RUNTIME_TP = {
+    "dhw_inlet_current",
+    "defrost_derate",
+    "ambient_humidity",
+    "dhw_hourly_draw_pattern",
+    "buffer_room_current",
+}
+EC_FIELDS = {f.name for f in fields(ec_mod.EntryConfig) if f.name != "raw"}
+
+# Only truly per-solve framing / learner internals remain skipped.
+# Per verdict 55079a21 Note 1, price_risk_lambda is checked directly from
+# stored config (coordinator.py:5416), and comfort_weight / cycling_cost are
+# checked against configured values whenever their respective learners are off
+# (coordinator.py:9074-9075, 9514-9515).
+SKIP_OC_RUNTIME = {
+    "horizon_hours",
+    "time_step_minutes",
+    "holiday_dates",
+    "peak_today",
+    "duty_switch_stop_probability",
+    "duty_switch_off_seconds",
+    "duty_leg_before",
+    "duty_leg_stopped",
+    "dhw_approach_minutes",
+    "away_until",
+    "away_band",
+    "unwidened_min_temp",
+}
+
+# Known-red registry: (label, open_issue). An entry without an issue fails,
+# and an entry whose check passes fails as stale.
+KNOWN_RED: dict[str, int] = {}
+
+# Switches whose plan effect requires seeded learner history or trigger events
+# (printed explicitly as "config exercised; solver/plan effect not covered").
+LEARNER_OR_TRIGGER_SWITCHES: dict[str, str] = {
+    "CONF_CAPACITY_CURVE_ENABLED": "learner needs history",
+    "CONF_COMFORT_LEARNING_ENABLED": "learner needs history",
+    "CONF_CONFIDENCE_MARGINS_ENABLED": "tuning needs error history",
+    "CONF_COP_LEARNING_ENABLED": "learner needs power history",
+    "CONF_CURVE_LEARNING_ENABLED": "learner needs history",
+    "CONF_DHW_ELASTIC_LEGIONELLA_ENABLED": "trigger needs overdue disinfection",
+    "CONF_DHW_FREE_DISINFECTION_ENABLED": "trigger needs overdue disinfection",
+    "CONF_DHW_QUANTILE_TARGETS_ENABLED": "learner needs draw history",
+    "CONF_FUSE_GUARD_ENABLED": "trigger needs load near fuse limit",
+    "CONF_IMMERSION_FEEDBACK_ENABLED": "learner needs immersion pulse",
+    "CONF_INTERNAL_GAINS_LEARNING_ENABLED": "learner needs history",
+    "CONF_MOLD_GUARD_ENABLED": "trigger needs high indoor humidity",
+    "CONF_OPEN_WINDOW_RELAX_ENABLED": "trigger needs rapid indoor drop",
+    "CONF_OUTAGE_RECOVERY_ENABLED": "trigger needs outage event",
+    "CONF_PEAK_GUARD_ENABLED": "trigger needs peak event + lever",
+    "CONF_PRECIP_TYPE_ENABLED": "trigger needs precip/snow",
+    "CONF_PRICE_PRIOR_ENABLED": "learner needs price history",
+    "CONF_PRICE_TILES_ENABLED": "tuning feature without direct plan step change",
+    "CONF_ROOM_LIFT_ENABLED": "needs room list (install register rows)",
+    "CONF_SCENARIO_SAVINGS_ENABLED": "repair/offer path, no plan change",
+    "CONF_SNOW_ROOF_FACTOR_ENABLED": "trigger needs snow",
+    "CONF_SOLAR_APERTURE_LEARNING_ENABLED": "learner needs history",
+    "CONF_STALENESS_ENABLED": "trigger needs stale sensor",
+    "CONF_SYSID_ENABLED": "learner needs history",
+    "CONF_WEAR_AUTOTUNE_ENABLED": "learner needs history",
+}
+
+
+# ---------------------------------------------------------------------------
+# Copy-free read tracking (CopyFilter + TrackedRaw)
+# ---------------------------------------------------------------------------
+
+class CopyFilter:
+    """Suppress whole-mapping copies (dict(m), {**m}, items(), values(), __iter__).
+
+    In CPython 3.12+, dict(mapping) and {**mapping} call mapping.keys(),
+    exhaust __iter__(), then call mapping.__getitem__(k) for every key in exact
+    insertion order in the same caller frame. Buffering that exact sequence and
+    dropping it on completion keeps genuine single-key reads tracked while
+    refusing to credit untouched keys read only by a copy.
+    """
+
+    def __init__(self, log: set[str]) -> None:
+        self.log = log
+        self.in_view = 0
+        self.suppress_raw = 0
+        self.pending: dict[int, list[Any]] = {}
+
+    def on_keys(self, obj: Any, keys: list[str], caller_code: Any) -> None:
+        if keys:
+            self.pending[id(obj)] = [keys, [], 0, caller_code]
+
+    def on_getitem(self, obj: Any, key: Any, caller_code: Any) -> bool:
+        """Return True if this lookup belongs to a copy/view and must NOT log."""
+        if self.in_view > 0:
+            return True
+        st = self.pending.get(id(obj))
+        if st is not None:
+            keys, buf, idx, code = st
+            if caller_code is code and idx < len(keys) and key == keys[idx]:
+                buf.append(key)
+                st[2] += 1
+                if st[2] == len(keys):
+                    del self.pending[id(obj)]
+                return True
+            self.log.update(k for k in buf if isinstance(k, str))
+            del self.pending[id(obj)]
+        if isinstance(key, str):
+            self.log.add(key)
+        return False
+
+    def flush(self) -> None:
+        for _obj_id, (_keys, buf, _idx, _code) in list(self.pending.items()):
+            self.log.update(k for k in buf if isinstance(k, str))
+        self.pending.clear()
+
+
+class TrackedRaw(Mapping):
+    """Wrap ``EntryConfig.raw`` to record genuine single-key reads only."""
+
+    def __init__(self, data: Mapping[str, Any], cf: CopyFilter) -> None:
+        self._data = dict(data)
+        self._cf = cf
+
+    def __getitem__(self, key: str) -> Any:
+        if self._cf.suppress_raw == 0:
+            self._cf.on_getitem(self, key, sys._getframe(1).f_code)
+        return self._data[key]
+
+    def get(self, key: str, default: Any = None) -> Any:
+        if self._cf.suppress_raw == 0 and self._cf.in_view == 0 and isinstance(key, str):
+            self._cf.log.add(key)
+        return self._data.get(key, default)
+
+    def __contains__(self, key: object) -> bool:
+        if self._cf.suppress_raw == 0 and self._cf.in_view == 0 and isinstance(key, str):
+            self._cf.log.add(key)
+        return key in self._data
+
+    def keys(self):
+        self._cf.on_keys(self, list(self._data.keys()), sys._getframe(1).f_code)
+        return super().keys()
+
+    def __iter__(self):
+        return iter(self._data)
+
+    def __len__(self) -> int:
+        return len(self._data)
+
+
+# ---------------------------------------------------------------------------
+# Outer-boundary feeds (verdict 55079a21 Note 9)
+# ---------------------------------------------------------------------------
+
+class _FakeHttpResponse:
+    def __init__(self, status: int, payload: dict[str, Any]) -> None:
+        self.status = status
+        self._payload = payload
+
+    async def __aenter__(self) -> "_FakeHttpResponse":
+        return self
+
+    async def __aexit__(self, *exc: Any) -> bool:
+        return False
+
+    async def json(self, content_type: Any = None) -> dict[str, Any]:
+        return self._payload
+
+
+class _FakeHttpSession:
+    """Outer-boundary aiohttp stub serving Tibber POST and Open-Meteo GET."""
+
+    def __init__(self, tibber_payload: dict[str, Any], forecast_payload: dict[str, Any], observed_payload: dict[str, Any]) -> None:
+        self._tibber_payload = tibber_payload
+        self._forecast_payload = forecast_payload
+        self._observed_payload = observed_payload
+        self.post_calls = 0
+        self.get_urls: list[str] = []
+
+    def post(self, url: str, *args: Any, **kwargs: Any) -> _FakeHttpResponse:
+        self.post_calls += 1
+        return _FakeHttpResponse(200, self._tibber_payload)
+
+    def get(self, url: str, *args: Any, **kwargs: Any) -> _FakeHttpResponse:
+        self.get_urls.append(url)
+        if url == C.OPEN_METEO_SATELLITE_URL:
+            return _FakeHttpResponse(200, self._observed_payload)
+        return _FakeHttpResponse(200, self._forecast_payload)
+
+
+def _tibber_payload(px: np.ndarray, now: datetime) -> dict[str, Any]:
+    """Build a Tibber GraphQL quarter-hour payload covering yesterday..tomorrow."""
+    base = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    today_rows = [
+        {
+            "startsAt": (base + timedelta(minutes=15 * q)).isoformat(),
+            "total": float(px[q % len(px)]),
+            "level": "NORMAL",
+        }
+        for q in range(96)
+    ]
+    tomorrow_rows = [
+        {
+            "startsAt": (base + timedelta(days=1, minutes=15 * q)).isoformat(),
+            "total": float(px[q % len(px)]),
+            "level": "NORMAL",
+        }
+        for q in range(96)
+    ]
+    return {
+        "data": {
+            "viewer": {
+                "homes": [
+                    {"currentSubscription": {"priceInfo": {"today": today_rows, "tomorrow": tomorrow_rows}}}
+                ]
+            }
+        }
+    }
+
+
+def _price_entity_attrs(px: np.ndarray, now: datetime) -> dict[str, Any]:
+    base = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    return {
+        "unit_of_measurement": "SEK/kWh",
+        "raw_today": [
+            {"start": (base + timedelta(minutes=15 * q)).isoformat(), "value": float(px[q % len(px)])}
+            for q in range(96)
+        ],
+        "raw_tomorrow": [
+            {"start": (base + timedelta(days=1, minutes=15 * q)).isoformat(), "value": float(px[q % len(px)])}
+            for q in range(96)
+        ],
+    }
+
+
+def _open_meteo_payloads(so: np.ndarray, now: datetime, *, include_solar: bool) -> tuple[dict[str, Any], dict[str, Any]]:
+    base = now.replace(minute=0, second=0, microsecond=0) - timedelta(hours=6)
+    times_15 = [(base + timedelta(minutes=15 * q)).isoformat().replace("+00:00", "Z") for q in range(288)]
+    rad_15 = [float(so[q % len(so)]) if include_solar else 0.0 for q in range(288)]
+    times_h = [(base + timedelta(hours=h)).isoformat().replace("+00:00", "Z") for h in range(72)]
+    rad_h = [float(so[(h * 4) % len(so)]) if include_solar else 0.0 for h in range(72)]
+    forecast = {
+        "minutely_15": {"time": times_15, "shortwave_radiation": rad_15},
+        "hourly": {
+            "time": times_h,
+            "shortwave_radiation": rad_h,
+            "relative_humidity_2m": [85.0] * len(times_h),
+            "snowfall": [0.0] * len(times_h),
+        },
+    }
+    observed = {
+        "hourly": {
+            "time": times_h[:12],
+            "shortwave_radiation": rad_h[:12],
+        }
+    }
+    return forecast, observed
+
+
+def _value(key: str, *, away_on: bool = False) -> str:
+    k = key.lower()
+    if "grid_fee_entity" in k:
+        return "1.50"
+    if "away_presence" in k:
+        return "not_home" if away_on else "home"
+    if "heat_pump_mode" in k:
+        return "Heating+DHW"
+    for word, val in (
+        ("indoor_humidity", "40"),
+        ("humidity", "85"),
+        ("lower_floor", "21"),
+        ("indoor", "21"),
+        ("outdoor", "-3"),
+        ("supply", "38"),
+        ("return", "32"),
+        ("buffer", "42"),
+        ("dhw_temp", "50"),
+        ("wood_tank_top", "60"),
+        ("wood_tank_bottom", "40"),
+        ("temp", "35"),
+        ("power", "0.0"),
+        ("energy", "1000"),
+        ("flow", "12"),
+        ("freq", "0"),
+        ("price", "1.0"),
+        ("fault", "off"),
+        ("switch", "on"),
+        ("capacity_limited", "off"),
+        ("calendar", "off"),
+    ):
+        if word in k:
+            return val
+    return "off"
+
+
+def _unit(key: str) -> str | None:
+    k = key.lower()
+    return {
+        "temp": "°C",
+        "power": "kW",
+        "energy": "kWh",
+        "flow": "L/min",
+        "freq": "Hz",
+        "humidity": "%",
+    }.get(next((w for w in ("temp", "power", "energy", "flow", "freq", "humidity") if w in k), ""), None)
+
+
+def _extract_entities(cfg: Mapping[str, Any]) -> dict[str, list[str]]:
+    """Extract all mapped entity IDs, including list/tuple-valued entity keys."""
+    out: dict[str, list[str]] = {}
+    for key, val in cfg.items():
+        if key not in ENTITY_KEYS:
+            continue
+        if isinstance(val, str) and val:
+            out[key] = [val]
+        elif isinstance(val, (list, tuple)):
+            ids = [str(e) for e in val if isinstance(e, str) and e]
+            if ids:
+                out[key] = ids
+    return out
+
+
+def _install_outer_feeds(
+    hass: FakeHass,
+    cfg: Mapping[str, Any],
+    climate: str,
+    price_shape: str,
+    *,
+    now: datetime = NOW,
+    feed_solar: bool = False,
+) -> tuple[_FakeHttpSession, np.ndarray, np.ndarray]:
+    """Wire entity states, weather.get_forecasts, and HTTP session stubs at the outer boundary."""
+    ot, _, _, so = (np.asarray(x, dtype=float) for x in weather(climate, datetime(2026, 1, 15)))
+    px = np.asarray(prices(price_shape, datetime(2026, 1, 15)), dtype=float)
+    away_on = bool(cfg.get(C.CONF_AWAY_ENABLED, False))
+    for key, ids in _extract_entities(cfg).items():
+        for e in ids:
+            if key == C.CONF_PRICE_ENTITY:
+                hass.states.set(e, FakeState(f"{px[24]:.2f}", attributes=_price_entity_attrs(px, now)))
+            elif key == C.CONF_WEATHER_ENTITY:
+                hass.states.set(
+                    e,
+                    FakeState(
+                        "cloudy",
+                        attributes={
+                            "temperature": float(ot[24]),
+                            "temperature_unit": "°C",
+                            "wind_speed": 3.0,
+                            "wind_speed_unit": "m/s",
+                        },
+                    ),
+                )
+            else:
+                hass.states.set(
+                    e,
+                    FakeState(
+                        _value(key, away_on=away_on) if "outdoor" not in key else f"{ot[24]:.1f}",
+                        unit=_unit(key),
+                    ),
+                )
+
+    weather_entity = cfg.get(C.CONF_WEATHER_ENTITY)
+    h0 = now.replace(minute=0, second=0, microsecond=0) - timedelta(hours=6)
+    fc_rows = [
+        {
+            "datetime": (h0 + timedelta(hours=i)).isoformat(),
+            "temperature": float(ot[(i * 4) % len(ot)]),
+            "wind_speed": 3.0,
+            "precipitation": 0.0,
+            "humidity": 85.0,
+            "solar_irradiance": float(so[(i * 4) % len(so)]) if feed_solar else 0.0,
+        }
+        for i in range(60)
+    ]
+
+    async def _handle_get_forecasts(call: Any) -> dict[str, Any]:
+        ent = call.data.get("entity_id")
+        if weather_entity and ent == weather_entity:
+            return {weather_entity: {"forecast": fc_rows}}
+        return {}
+
+    hass.services.async_register("weather", "get_forecasts", _handle_get_forecasts)
+    tibber = _tibber_payload(px, now)
+    om_fc, om_obs = _open_meteo_payloads(so, now, include_solar=feed_solar)
+    session = _FakeHttpSession(tibber, om_fc, om_obs)
+    return session, ot, px
+
+
+def make_hass_and_coord(
+    cfg: Mapping[str, Any],
+    climate: str = "winter_cold",
+    price_shape: str = "winter_typical",
+    *,
+    now: datetime = NOW,
+    feed_solar: bool = False,
+    seed_peaks: list[float] | None = None,
+) -> tuple[FakeHass, cm.HeatPumpOptimizerCoordinator, _FakeHttpSession]:
+    """Create ``FakeHass`` + coordinator wired with outer-boundary feeds."""
+    dt_util.freeze(now)
+    hass = FakeHass()
+    session, _ot, _px = _install_outer_feeds(
+        hass, cfg, climate, price_shape, now=now, feed_solar=feed_solar
+    )
+    coord = cm.HeatPumpOptimizerCoordinator(hass, FakeEntry(data=dict(cfg)))
+    if seed_peaks:
+        coord._peak_tracker.month = now.strftime("%Y-%m")
+        coord._peak_tracker.peaks = list(seed_peaks)
+        if hasattr(coord._peak_tracker, "peak_days"):
+            coord._peak_tracker.peak_days = []
+    return hass, coord, session
+
+
+def _seed_peaks_for_house(day: str, house_size: str) -> list[float] | None:
+    if day != "power_tariff":
+        return None
+    if house_size == "default":
+        return [1.5, 1.5, 1.5]
+    if house_size == "max":
+        return [3.0, 3.0, 3.0]
+    return None
+
+
+def _expected_from_stored(
+    stored: Mapping[str, Any],
+    hass: FakeHass,
+    n_steps: int,
+    start_time: datetime,
+    *,
+    seed_peaks: list[float] | None = None,
+) -> tuple[dict[str, Any], dict[str, Any], np.ndarray | None]:
+    """Derive expected OptimizationConfig, ThermalParameters, and power_caps_extra from stored + HA state."""
+    ec = ec_mod.EntryConfig.from_mapping(stored)
+    want_oc = OptimizationConfig.from_mapping(stored)
+    want_tp = TM.ThermalParameters.from_config(stored)
+
+    away_ent = ec.away_presence_entity
+    away_state_obj = hass.states.get(away_ent) if away_ent else None
+    away_active = bool(
+        stored.get(C.CONF_AWAY_ENABLED, False)
+        and away_state_obj is not None
+        and away_state_obj.state == "not_home"
+    )
+    c_day = want_oc.comfort_temp_day
+    c_night = want_oc.comfort_temp_night
+    t_temp = want_oc.target_temp
+    t_min = want_oc.min_temp
+    t_max = want_oc.max_temp
+    dhw_min = want_tp.dhw_min_temp
+    dhw_cons = want_tp.dhw_daily_consumption
+    if away_active:
+        away_t = float(stored.get(C.CONF_AWAY_TEMPERATURE, C.DEFAULT_AWAY_TEMPERATURE))
+        c_day = min(c_day, away_t)
+        c_night = min(c_night, away_t)
+        t_temp = min(t_temp, away_t)
+        t_min = min(t_min, away_t)
+        dhw_min = min(dhw_min, away_mod.DEFAULT_AWAY_DHW_MIN_TEMP)
+        dhw_cons = 0.0
+
+    # Fresh month returns threshold = float("inf") unconditionally, whether
+    # peak_tariff_enabled is True or False (coordinator.py:5399, tariff.py:409-410).
+    tariff = CapacityTariff(
+        enabled=ec.peak_tariff_enabled,
+        price_per_kw=ec.peak_tariff_price_per_kw,
+        peaks_averaged=int(ec.peak_tariff_peaks_averaged),
+        window_minutes=int(ec.peak_tariff_window_minutes),
+        months=peak_tariff_months(ec.peak_tariff_months),
+        peak_hours=peak_tariff_hours(ec.peak_tariff_hours),
+        weekdays_only=ec.peak_tariff_weekdays_only,
+        distinct_days=ec.peak_tariff_distinct_days,
+        offpeak_factor=ec.peak_tariff_offpeak_factor,
+    )
+    exp_peak_price = tariff.marginal_price_per_kw
+    if seed_peaks:
+        n_avg = max(1, tariff.peaks_averaged)
+        exp_peak_thresh = float(seed_peaks[min(n_avg, len(seed_peaks)) - 1])
+    else:
+        exp_peak_thresh = float("inf")
+
+    pv_exp = ec.pv_export_price
+    if ec.pv_export_price_entity:
+        st_exp = hass.states.get(ec.pv_export_price_entity)
+        if st_exp is not None:
+            try:
+                pv_exp = float(st_exp.state)
+            except (TypeError, ValueError):
+                pass
+
+    hp_kw = 0.0
+    if ec.heat_pump_power_entity and (st_hp := hass.states.get(ec.heat_pump_power_entity)) is not None:
+        try:
+            hp_kw = float(st_hp.state)
+        except (TypeError, ValueError):
+            hp_kw = 0.0
+    house_kw = None
+    if ec.house_power_entity and (st_h := hass.states.get(ec.house_power_entity)) is not None:
+        try:
+            house_kw = float(st_h.state)
+        except (TypeError, ValueError):
+            house_kw = None
+    exp_baseline = (
+        np.zeros(n_steps, dtype=float)
+        if house_kw is None
+        else np.full(n_steps, max(0.0, house_kw - hp_kw), dtype=float)
+    )
+
+    ds_fields = DutySwitchLearner().config_fields()
+    skip_oc = set(SKIP_OC_RUNTIME)
+    if ec.comfort_learning_enabled:
+        skip_oc.add("comfort_weight")
+    if ec.wear_autotune_enabled:
+        skip_oc.add("cycling_cost")
+    exp_oc = {
+        f.name: getattr(want_oc, f.name)
+        for f in fields(want_oc)
+        if f.name not in skip_oc
+    }
+    exp_oc.update({
+        "comfort_temp_day": c_day,
+        "comfort_temp_night": c_night,
+        "target_temp": t_temp,
+        "min_temp": t_min,
+        "max_temp": t_max,
+        "peak_price_per_kw": exp_peak_price,
+        "peak_threshold_kw": exp_peak_thresh,
+        "peak_window_minutes": tariff.window_minutes,
+        "peak_count": tariff.peaks_averaged,
+        "peak_distinct_days": tariff.distinct_days,
+        "peak_months": tariff.months,
+        "peak_hours": tariff.peak_hours,
+        "peak_weekdays_only": tariff.weekdays_only,
+        "peak_offpeak_factor": tariff.offpeak_factor,
+        "pv_export_price": pv_exp,
+        "baseline_load_kw": exp_baseline,
+        "duty_switch_unlatched": ds_fields["duty_switch_unlatched"],
+        "mode_leg_dhw_min_minutes": ec.mode_leg_dhw_min_minutes,
+        "mode_leg_heat_min_minutes": ec.mode_leg_heat_min_minutes,
+        "serves_duty_legs": want_oc.serves_duty_legs,
+        # Verdict 55079a21 Note 1: price_risk_lambda passes directly from EntryConfig.
+        "price_risk_lambda": ec.price_risk_lambda,
+    })
+    if not ec.comfort_learning_enabled:
+        exp_oc["comfort_weight"] = ec.comfort_weight
+    if not ec.wear_autotune_enabled:
+        exp_oc["cycling_cost"] = ec.compressor_cycling_cost
+
+    exp_tp = {
+        f: getattr(want_tp, f)
+        for f in want_tp.__dataclass_fields__
+        if not f.startswith("_") and f not in RUNTIME_TP
+    }
+    exp_tp["dhw_min_temp"] = dhw_min
+    exp_tp["dhw_daily_consumption"] = dhw_cons
+
+    fuse_kw = ec.fuse_kw() if ec.fuse_guard_enabled else None
+    fuse_caps = None if fuse_kw is None else np.clip(fuse_kw - exp_baseline, 0.0, None)
+    quiet = quiet_windows.compose_with_silent(
+        fuse_caps,
+        stored,
+        hass.states.get,
+        start_time,
+        n_steps,
+        0.25,
+        want_tp.max_electrical_power,
+        optimizer_active=True,
+    )
+    return exp_oc, exp_tp, quiet.caps
+
+
+def _values_equal(got: Any, want: Any) -> bool:
+    if isinstance(got, np.ndarray) or isinstance(want, np.ndarray):
+        if got is None or want is None:
+            return got is want
+        ga, wa = np.asarray(got, dtype=float), np.asarray(want, dtype=float)
+        return ga.shape == wa.shape and bool(np.allclose(ga, wa, equal_nan=True, rtol=1e-9, atol=1e-9))
+    if isinstance(got, float) and isinstance(want, float):
+        if np.isinf(got) and np.isinf(want):
+            return (got > 0) == (want > 0)
+        if np.isnan(got) and np.isnan(want):
+            return True
+    return repr(got) == repr(want)
+
+
+def check_copy_filter_self_test() -> dict[str, Any]:
+    """Prove dict/unpack/items/values/iter do NOT credit untouched keys as read."""
+    log: set[str] = set()
+    cf = CopyFilter(log)
+    real_gi = ec_mod.EntryConfig.__getitem__
+    real_ks = ec_mod.EntryConfig.keys
+    real_it = ec_mod.EntryConfig.__iter__
+    real_itms = ec_mod.EntryConfig.items
+    real_vals = ec_mod.EntryConfig.values
+
+    def tr_ks(self):
+        cf.on_keys(self, list(real_it(self)), sys._getframe(1).f_code)
+        return real_ks(self)
+
+    def tr_gi(self, k):
+        cf.on_getitem(self, k, sys._getframe(1).f_code)
+        return real_gi(self, k)
+
+    def tr_itms(self):
+        cf.in_view += 1
+        try:
+            return list(real_itms(self))
+        finally:
+            cf.in_view -= 1
+
+    def tr_vals(self):
+        cf.in_view += 1
+        try:
+            return list(real_vals(self))
+        finally:
+            cf.in_view -= 1
+
+    ec_mod.EntryConfig.keys = tr_ks
+    ec_mod.EntryConfig.__getitem__ = tr_gi
+    ec_mod.EntryConfig.items = tr_itms
+    ec_mod.EntryConfig.values = tr_vals
+    try:
+        ec = ec_mod.EntryConfig.from_mapping({"totally_unused_fake_key": 123, C.CONF_DHW_TANK_VOLUME: 200.0})
+        _ = dict(ec)
+        _ = {**ec}
+        _ = list(ec.items())
+        _ = list(ec.values())
+        _ = list(iter(ec))
+        cf.flush()
+        after_copies = sorted(log)
+        _ = ec[C.CONF_DHW_TANK_VOLUME]
+        cf.flush()
+        after_real_read = sorted(log)
+    finally:
+        ec_mod.EntryConfig.keys = real_ks
+        ec_mod.EntryConfig.__getitem__ = real_gi
+        ec_mod.EntryConfig.items = real_itms
+        ec_mod.EntryConfig.values = real_vals
+    ok = (after_copies == []) and (after_real_read == [C.CONF_DHW_TANK_VOLUME])
+    return {"ok": ok, "after_copies": after_copies, "after_real_read": after_real_read}
+
+
+def _run_coordinator_cycles(
+    cfg: Mapping[str, Any],
+    climate: str,
+    price_shape: str,
+    states: Mapping[str, str] | None = None,
+    *,
+    n_cycles: int = 3,
+    do_letgo: bool = True,
+    track_reads: bool = True,
+    feed_solar: bool = False,
+    seed_peaks: list[float] | None = None,
+    coord_fault: str | None = None,
+) -> dict[str, Any]:
+    """Run ``n_cycles`` at 30 min through the real coordinator with outer-boundary feeds."""
+    unknown = sorted(set(cfg) - KNOWN)
+    seen: list[tuple[str, float, Any, Any]] = []
+    read_keys: set[str] = set()
+    cf_tracker = CopyFilter(read_keys)
+
+    real_rip = cm._run_in_process
+    real_cm_sess = cm.async_get_clientsession
+    real_om_sess = open_meteo.async_get_clientsession
+    real_getaddr = ec_mod.EntryConfig.__getattribute__
+    real_getitem = ec_mod.EntryConfig.__getitem__
+    real_get = ec_mod.EntryConfig.get
+    real_contains = ec_mod.EntryConfig.__contains__
+    real_keys = ec_mod.EntryConfig.keys
+    real_iter = ec_mod.EntryConfig.__iter__
+    real_items = ec_mod.EntryConfig.items
+    real_values = ec_mod.EntryConfig.values
+    real_fm = ec_mod.EntryConfig.from_mapping.__func__
+
+    real_solve_bands = away_mod.solve_bands
+    real_compose = quiet_windows.compose_with_silent
+    real_tariff_fields = solve_record.tariff_fields
+    real_planner_fields = duty_switch.planner_fields
+    real_pv_export = cm.HeatPumpOptimizerCoordinator._pv_export_price
+
+    cm._run_in_process = lambda fn, args, cancelled=None: (
+        t0 := time.process_time(),
+        r := fn(*args),
+        seen.append((getattr(fn, "__name__", "?"), time.process_time() - t0, args, r)),
+        r,
+    )[-1]
+
+    tracking = {"on": track_reads}
+    if track_reads:
+        def tr_attr(self, name):
+            if tracking["on"] and name in EC_FIELDS:
+                read_keys.add(name)
+            return real_getaddr(self, name)
+
+        def tr_keys(self):
+            if tracking["on"]:
+                cf_tracker.on_keys(self, list(real_iter(self)), sys._getframe(1).f_code)
+            return real_keys(self)
+
+        def tr_getitem(self, key):
+            suppressed = False
+            if tracking["on"]:
+                suppressed = cf_tracker.on_getitem(self, key, sys._getframe(1).f_code)
+            if suppressed:
+                cf_tracker.suppress_raw += 1
+            try:
+                return real_getitem(self, key)
+            finally:
+                if suppressed:
+                    cf_tracker.suppress_raw -= 1
+
+        def tr_get(self, key, default=None):
+            if tracking["on"] and cf_tracker.in_view == 0 and isinstance(key, str):
+                read_keys.add(key)
+            return real_get(self, key, default)
+
+        def tr_contains(self, key):
+            if tracking["on"] and cf_tracker.in_view == 0 and isinstance(key, str):
+                read_keys.add(key)
+            return real_contains(self, key)
+
+        def tr_items(self):
+            if tracking["on"]:
+                cf_tracker.in_view += 1
+                cf_tracker.suppress_raw += 1
+                try:
+                    return list(real_items(self))
+                finally:
+                    cf_tracker.suppress_raw -= 1
+                    cf_tracker.in_view -= 1
+            return real_items(self)
+
+        def tr_values(self):
+            if tracking["on"]:
+                cf_tracker.in_view += 1
+                cf_tracker.suppress_raw += 1
+                try:
+                    return list(real_values(self))
+                finally:
+                    cf_tracker.suppress_raw -= 1
+                    cf_tracker.in_view -= 1
+            return real_values(self)
+
+        def tr_fm(cls, merged):
+            tracking["on"] = False
+            try:
+                return real_fm(cls, merged)
+            finally:
+                tracking["on"] = True
+
+        ec_mod.EntryConfig.__getattribute__ = tr_attr
+        ec_mod.EntryConfig.__getitem__ = tr_getitem
+        ec_mod.EntryConfig.get = tr_get
+        ec_mod.EntryConfig.__contains__ = tr_contains
+        ec_mod.EntryConfig.keys = tr_keys
+        ec_mod.EntryConfig.items = tr_items
+        ec_mod.EntryConfig.values = tr_values
+        ec_mod.EntryConfig.from_mapping = classmethod(tr_fm)
+
+    real_opt_init = None
+    if coord_fault == "drop_away_day":
+        away_mod.solve_bands = lambda oc, tp, st=None, wb=(): real_solve_bands(oc, tp, None, wb)
+    elif coord_fault == "drop_quiet_silent_cap":
+        quiet_windows.compose_with_silent = lambda *a, **kw: quiet_windows.QuietCompose(None, None, None, False, None)
+    elif coord_fault == "drop_peak_tariff":
+        solve_record.tariff_fields = lambda tariff, thresh, today=None: {
+            **real_tariff_fields(tariff, thresh, today),
+            "peak_price_per_kw": 0.0,
+            "peak_threshold_kw": 0.0,
+        }
+    elif coord_fault == "drop_pv_export_price":
+        cm.HeatPumpOptimizerCoordinator._pv_export_price = lambda self: 0.0
+    elif coord_fault == "drop_mode_leg_heat_min":
+        duty_switch.planner_fields = lambda coord, c: {
+            **real_planner_fields(coord, c),
+            "mode_leg_heat_min_minutes": 0.0,
+        }
+    elif coord_fault == "drop_price_risk_lambda":
+        real_opt_init = HeatPumpOptimizer.__init__
+
+        def _drop_lambda(self, model, oc):
+            from dataclasses import replace
+
+            return real_opt_init(self, model, replace(oc, price_risk_lambda=9.99))
+
+        HeatPumpOptimizer.__init__ = _drop_lambda
+
+    marks: list[tuple[float, int, int]] = []
+    letgo_s = 0.0
+    letgo_calls = 0
+    ec_diff: list[str] = []
+    asked: set[str] = set()
+    d = None
+    hass = None
+    coord = None
+    session = None
+    try:
+        hass, coord, session = make_hass_and_coord(
+            cfg, climate, price_shape, now=NOW, feed_solar=feed_solar, seed_peaks=seed_peaks
+        )
+        cm.async_get_clientsession = lambda _hass, verify_ssl=True: session
+        open_meteo.async_get_clientsession = lambda _hass, verify_ssl=True: session
+        if states:
+            for key, val in states.items():
+                ent = cfg.get(key)
+                if ent and isinstance(ent, str):
+                    hass.states.set(ent, FakeState(val, unit="°C"))
+        orig_gs = hass.states.get
+        hass.states.get = lambda e: (asked.add(e), orig_gs(e))[1]
+        tracking["on"] = False
+        eff_raw = dict(coord.effective_config.raw)
+        tracking["on"] = track_reads
+        ec_diff = sorted(
+            k for k in set(cfg) | set(eff_raw)
+            if k in KNOWN and repr(eff_raw.get(k, "<MISSING>")) != repr(cfg.get(k, "<MISSING>"))
+        )
+        if track_reads:
+            object.__setattr__(coord.effective_config, "raw", TrackedRaw(eff_raw, cf_tracker))
+
+        async def _go() -> None:
+            nonlocal d, letgo_s, letgo_calls
+            await asyncio.gather(*getattr(hass, "_tasks", []))
+            for k in range(n_cycles):
+                dt_util.freeze(NOW + timedelta(minutes=30 * k))
+                n_s = len(seen)
+                m_c = len(hass.services.calls)
+                t = time.process_time()
+                d = await coord._async_update_data()
+                for _ in range(5):
+                    await asyncio.sleep(0)
+                marks.append((
+                    round(time.process_time() - t, 3),
+                    len(seen) - n_s,
+                    len(hass.services.calls) - m_c,
+                ))
+            if do_letgo:
+                t_lg = time.process_time()
+                m_lg = len(hass.services.calls)
+                await coord.async_set_mode(C.MODE_OFF, refresh=False)
+                await coord._async_update_data()
+                await coord.async_shutdown(
+                    lambda: off_restore.async_unload(hass, coord.entry, coord.effective_config, final=True)
+                )
+                for _ in range(5):
+                    await asyncio.sleep(0)
+                letgo_s = round(time.process_time() - t_lg, 3)
+                letgo_calls = len(hass.services.calls) - m_lg
+
+        asyncio.run(_go())
+        if track_reads:
+            cf_tracker.flush()
+    finally:
+        cm._run_in_process = real_rip
+        cm.async_get_clientsession = real_cm_sess
+        open_meteo.async_get_clientsession = real_om_sess
+        ec_mod.EntryConfig.__getattribute__ = real_getaddr
+        ec_mod.EntryConfig.__getitem__ = real_getitem
+        ec_mod.EntryConfig.get = real_get
+        ec_mod.EntryConfig.__contains__ = real_contains
+        ec_mod.EntryConfig.keys = real_keys
+        ec_mod.EntryConfig.items = real_items
+        ec_mod.EntryConfig.values = real_values
+        ec_mod.EntryConfig.from_mapping = classmethod(real_fm)
+        away_mod.solve_bands = real_solve_bands
+        quiet_windows.compose_with_silent = real_compose
+        solve_record.tariff_fields = real_tariff_fields
+        duty_switch.planner_fields = real_planner_fields
+        cm.HeatPumpOptimizerCoordinator._pv_export_price = real_pv_export
+        if real_opt_init is not None:
+            HeatPumpOptimizer.__init__ = real_opt_init
+        dt_util.freeze(None)
+
+    solves = [s for s in seen if s[0] == "optimize_in_process"]
+    kwh = dhw_kwh = None
+    finite = None
+    over_max = None
+    over_cap = None
+    max_tot = None
+    saturated = False
+    status = d.get("optimization_status") if isinstance(d, dict) else None
+    tp_diff: list[str] = []
+    oc_diff: list[str] = []
+    cap_diff = False
+    pv_surplus_kwh = None
+    if coord is not None:
+        pv_s = getattr(coord, "_pv_surplus", None)
+        if pv_s:
+            pv_surplus_kwh = round(float(np.nansum(pv_s[1])) / 4.0, 4)
+
+    if solves and hass is not None:
+        r = solves[-1][3]
+        r = getattr(r, "result", r)
+        r = r[0] if isinstance(r, tuple) else r
+        pw = np.asarray(r.power_schedule, dtype=float)
+        dhw_raw = getattr(r, "dhw_power_schedule", None)
+        dq = np.asarray(dhw_raw, dtype=float) if dhw_raw is not None and len(dhw_raw) else np.zeros_like(pw)
+        finite = bool(np.all(np.isfinite(pw)) and np.all(np.isfinite(dq)))
+        kwh = round(float(np.nansum(pw)) / 4.0, 4)
+        dhw_kwh = round(float(np.nansum(dq)) / 4.0, 4)
+        p_max = float(cfg.get(C.CONF_HEAT_PUMP_MAX_POWER, C.DEFAULT_HEAT_PUMP_MAX_POWER))
+        tot = pw + dq
+        max_tot = round(float(np.nanmax(tot)), 4)
+        over_max = round(float(np.nanmax(tot) - p_max), 4)
+        saturated = bool(np.nanmean(tot) >= 0.95 * p_max)
+        # Check coordinator-supplied quiet caps across every capped step (no hard-coded row index).
+        last_caps = solves[-1][2][1].limits.power_caps_extra
+        if last_caps is not None:
+            caps_arr = np.asarray(last_caps, dtype=float)
+            mask = np.isfinite(caps_arr) & (np.arange(len(tot)) < len(caps_arr))
+            if np.any(mask):
+                over_cap = round(float(np.nanmax(tot[mask] - caps_arr[: len(tot)][mask])), 4)
+
+        opt, inputs = solves[0][2][0], solves[0][2][1]
+        exp_oc, exp_tp, exp_caps = _expected_from_stored(
+            cfg, hass, len(inputs.forecast.prices), inputs.start_time, seed_peaks=seed_peaks
+        )
+        tp_diff = sorted(f for f, want in exp_tp.items() if not _values_equal(getattr(opt.model.params, f, None), want))
+        oc_diff = sorted(f for f, want in exp_oc.items() if not _values_equal(getattr(opt.config, f, None), want))
+        cap_diff = not _values_equal(inputs.limits.power_caps_extra, exp_caps)
+
+    ents = _extract_entities(cfg)
+    unread_ents = sorted(k for k, ids in ents.items() if any(e not in asked for e in ids))
+    unread_stored = (
+        sorted(k for k in cfg if k in KNOWN and k != "name" and k not in read_keys)
+        if track_reads
+        else []
+    )
+    refused = bool(
+        unknown or ec_diff or tp_diff or oc_diff or cap_diff or unread_ents or unread_stored
+    )
+    return {
+        "refused": refused,
+        "unknown": unknown,
+        "status": status,
+        "cycles": marks,
+        "letgo_s": letgo_s,
+        "letgo_calls": letgo_calls,
+        "solve_s": [round(s[1], 3) for s in solves],
+        "kwh": kwh,
+        "dhw_kwh": dhw_kwh,
+        "max_tot": max_tot,
+        "finite": finite,
+        "over_max": over_max,
+        "over_cap": over_cap,
+        "saturated": saturated,
+        "pv_surplus_kwh": pv_surplus_kwh,
+        "ec_diff": ec_diff,
+        "tp_diff": tp_diff,
+        "oc_diff": oc_diff,
+        "cap_diff": cap_diff,
+        "read_keys_count": len(read_keys) if track_reads else 0,
+        "unread_stored_count": len(unread_stored),
+        "unread_stored": unread_stored,
+        "unread_ents": unread_ents,
+        "disqualified_levels": sorted(set(unread_ents) | set(unread_stored)),
+        "http_post_calls": session.post_calls if session is not None else 0,
+        "http_get_calls": len(session.get_urls) if session is not None else 0,
+    }
+
+
+def proof(
+    stored: Mapping[str, Any],
+    given: Mapping[str, Any],
+    climate: str = "winter_cold",
+    price_shape: str = "winter_typical",
+    *,
+    coord_fault: str | None = None,
+    feed_solar: bool = False,
+    seed_peaks: list[float] | None = None,
+) -> dict[str, Any]:
+    """Compare stored config against coordinator execution of ``given``."""
+    res = _run_coordinator_cycles(
+        given,
+        climate,
+        price_shape,
+        n_cycles=3,
+        do_letgo=False,
+        track_reads=True,
+        feed_solar=feed_solar,
+        seed_peaks=seed_peaks,
+        coord_fault=coord_fault,
+    )
+    if dict(stored) != dict(given):
+        ec_diff = sorted(
+            k for k in set(stored) | set(given)
+            if k in KNOWN and repr(given.get(k, "<MISSING>")) != repr(stored.get(k, "<MISSING>"))
+        )
+        res["ec_diff"] = sorted(set(res["ec_diff"]) | set(ec_diff))
+        res["unknown"] = sorted(set(stored) - KNOWN)
+        res["refused"] = bool(
+            res["unknown"] or res["ec_diff"] or res["tp_diff"] or res["oc_diff"]
+            or res["cap_diff"] or res["unread_ents"] or res["unread_stored"]
+        )
+    return res
+
+
+def run_house(
+    index: int,
+    row: Mapping[str, str],
+    spec: Mapping[str, Any],
+    *,
+    do_twin: bool = True,
+) -> dict[str, Any]:
+    """Execute one house: settled start, 3 cycles, cold rerun if idle, unconfounded twin, let-go."""
+    clim = row["climate"]
+    day = row["day"]
+    cfg, dropped = M.gate_switches_by_forms(M.house_config(row, spec, apply_sizing=True, use_day=True))
+    form_errs = asyncio.run(M.run_config_validators(cfg))
+    feed_solar = day == "own_solar"
+    seed_peaks = _seed_peaks_for_house(day, row["house_size"])
+    p = TM.ThermalParameters.from_config(cfg)
+    states, settle_src, settle_s = house_plant.settled_states(cfg, p, clim)
+    res = _run_coordinator_cycles(
+        cfg,
+        clim,
+        row["price_shape"],
+        states,
+        n_cycles=3,
+        do_letgo=True,
+        track_reads=True,
+        feed_solar=feed_solar,
+        seed_peaks=seed_peaks,
+    )
+    out: dict[str, Any] = {
+        "i": index,
+        "day": day,
+        "hot_water": row["hot_water"],
+        "buffer": row["buffer"],
+        "layout": row["layout"],
+        "house_size": row["house_size"],
+        "orig_climate": clim,
+        "climate": clim,
+        "p_max": cfg[C.CONF_HEAT_PUMP_MAX_POWER],
+        "dropped_switches": dropped,
+        "form_errors": form_errs,
+        "settle_src": settle_src,
+        "settle_s": round(settle_s, 4),
+        "config_exercised_only": sorted(
+            sw for sw in LEARNER_OR_TRIGGER_SWITCHES
+            if cfg.get(getattr(C, sw), False)
+        ),
+        **res,
+    }
+    if clim != "winter_cold" and (res["kwh"] or 0.0) < 1e-6:
+        cfg_c, _ = M.gate_switches_by_forms(M.house_config(row, spec, apply_sizing=True, use_day=True, colder=True))
+        p_c = TM.ThermalParameters.from_config(cfg_c)
+        st_c, src_c, ss_c = house_plant.settled_states(cfg_c, p_c, "winter_cold")
+        res_c = _run_coordinator_cycles(
+            cfg_c,
+            "winter_cold",
+            row["price_shape"],
+            st_c,
+            n_cycles=3,
+            do_letgo=True,
+            track_reads=False,
+            feed_solar=feed_solar,
+            seed_peaks=seed_peaks,
+        )
+        out["cold_rerun"] = {
+            "p_max": cfg_c[C.CONF_HEAT_PUMP_MAX_POWER],
+            "settle_src": src_c,
+            "settle_s": round(ss_c, 4),
+            **res_c,
+        }
+    if do_twin and day != "ordinary":
+        t_clim = "winter_cold" if "cold_rerun" in out else clim
+        t_colder = t_clim == "winter_cold" and clim != "winter_cold"
+        t_row = M.ordinary_twin_row(row)
+        t_cfg, _ = M.gate_switches_by_forms(M.house_config(t_row, spec, apply_sizing=True, use_day=True, colder=t_colder))
+        base_cfg, _ = M.gate_switches_by_forms(M.house_config(row, spec, apply_sizing=True, use_day=True, colder=t_colder))
+        diff_keys = {
+            k for k in set(base_cfg) | set(t_cfg)
+            if repr(base_cfg.get(k, "<MISSING>")) != repr(t_cfg.get(k, "<MISSING>"))
+        }
+        confound = sorted(diff_keys - M.DAY_OWNED_KEYS[day])
+        t_p = TM.ThermalParameters.from_config(t_cfg)
+        t_st, _, t_ss = house_plant.settled_states(t_cfg, t_p, t_clim)
+        t_res = _run_coordinator_cycles(
+            t_cfg,
+            t_clim,
+            row["price_shape"],
+            t_st,
+            n_cycles=3,
+            do_letgo=False,
+            track_reads=False,
+            feed_solar=feed_solar,
+            seed_peaks=seed_peaks,
+        )
+        base_res = out.get("cold_rerun", out)
+        # Format comparison twin -> day (verdict 55079a21 Note 5).
+        out["twin"] = {
+            "confound_keys": confound,
+            "day_diff_keys": sorted(diff_keys),
+            "settle_s": round(t_ss, 4),
+            "kwh_transition": f"{t_res['kwh']} -> {base_res['kwh']}",
+            "dhw_kwh_transition": f"{t_res['dhw_kwh']} -> {base_res['dhw_kwh']}",
+            "changed_kwh": (base_res["kwh"] != t_res["kwh"]) or (base_res["dhw_kwh"] != t_res["dhw_kwh"]),
+            "changed_writes": ([c[2] for c in base_res["cycles"]] != [c[2] for c in t_res["cycles"]]),
+            "twin_res": t_res,
+        }
+    return out
+
+
+# ---------------------------------------------------------------------------
+# Combi 24 h lane (#4938), #4942 coordinator-driven cap, #4939/#4941 step-size
+# ---------------------------------------------------------------------------
+
+def check_combi_24h_lane(*, max_rows: int | None = None) -> dict[str, Any]:
+    """Check combi rows from the 73-row covering array over 24 h in 15-min steps (96 steps)."""
+    axes, _, spec = M.load_population()
+    rows = M.generate_covering_array(axes)
+    checked = 0
+    over_pmax: list[dict[str, Any]] = []
+    for i, r in enumerate(rows):
+        cfg = {**M.row_to_config(r, spec), C.CONF_DHW_COMBI_TANK_ENABLED: True}
+        p = TM.ThermalParameters.from_config(cfg)
+        if not p.combi_tank_active:
+            continue
+        ot_raw, wi_raw, ra_raw, so_raw = weather(r["climate"], M.SMOKE_START)
+        pr = np.asarray(prices(r["price_shape"], M.SMOKE_START), dtype=float)
+        oc = OptimizationConfig(horizon_hours=24.0, time_step_minutes=15)
+        opt = HeatPumpOptimizer(TM.ThermalModel(p), oc)
+        st = TM.ThermalState(
+            room_temperature=21.0,
+            slab_temperature=22.0,
+            outdoor_temperature=float(ot_raw[0]),
+            dhw_temperature=50.0,
+            dhw_hours_since_legionella=20.0,
+            upper_floor_temperature=21.0,
+            lower_floor_temperature=21.0,
+            buffer_tank_temperature=40.0,
+            wood_tank_temperature=45.0 if p.wood_tank_configured else None,
+        )
+        res = opt.optimize(
+            inputs=solve_inputs(
+                initial_state=st,
+                prices=pr,
+                outdoor_temps=np.asarray(ot_raw, dtype=float),
+                wind_speeds=np.asarray(wi_raw, dtype=float),
+                precipitation=np.asarray(ra_raw, dtype=float),
+                solar_radiation=np.asarray(so_raw, dtype=float),
+                start_time=M.SMOKE_START,
+            )
+        )
+        ok, detail = M.validate_optimizer_result(res, n_steps=96, max_power_kw=p.max_electrical_power)
+        checked += 1
+        if not ok:
+            over_pmax.append({"row": i, "detail": detail, "p_max": p.max_electrical_power})
+        if max_rows is not None and checked >= max_rows:
+            break
+    return {"checked": checked, "failures": over_pmax, "ok": len(over_pmax) == 0}
+
+
+def check_combi_cap_4942(row_indices: tuple[int, ...] = (6,)) -> dict[str, Any]:
+    """Drive combi quiet-window caps through the coordinator and quiet_windows.py (#4942)."""
+    axes, _, spec = M.load_population()
+    rows = M.generate_covering_array(axes)
+    results = []
+    for idx in row_indices:
+        r = rows[idx]
+        cfg = {
+            **M.row_to_config(r, spec),
+            C.CONF_DHW_COMBI_TANK_ENABLED: True,
+            C.CONF_HEAT_PUMP_MAX_POWER: 5.0,
+            C.CONF_QUIET_SILENT_WINDOWS: "00:00-24:00",
+            C.CONF_SILENT_MODE_FRACTION: 0.6,
+            C.CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY: "switch.matrix_cap",
+        }
+        p = TM.ThermalParameters.from_config(cfg)
+        if not p.combi_tank_active:
+            continue
+        res = _run_coordinator_cycles(
+            cfg,
+            r["climate"],
+            r["price_shape"],
+            n_cycles=1,
+            do_letgo=False,
+            track_reads=False,
+        )
+        results.append({
+            "row": idx,
+            "p_max": 5.0,
+            "cap_kw": 3.0,
+            "max_tot": res["max_tot"],
+            "over_cap": res["over_cap"],
+            "over_max": res["over_max"],
+            "ok": (res["over_cap"] is not None and res["over_cap"] <= 1e-6)
+            and (res["over_max"] is not None and res["over_max"] <= 1e-6),
+        })
+    return {"rows": results, "ok": bool(results) and all(x["ok"] for x in results)}
+
+
+def check_combi_step_size_4939_4941() -> dict[str, Any]:
+    """Compare one 1-h step against four 15-min steps for a room-feeding combi tank (#4939/#4941)."""
+    axes, _, spec = M.load_population()
+    rows = M.generate_covering_array(axes)
+    target_cfg = None
+    for r in rows:
+        cand = {
+            **M.row_to_config(r, spec),
+            C.CONF_DHW_COMBI_TANK_ENABLED: True,
+            C.CONF_HEAT_PUMP_MAX_POWER: 6.0,
+        }
+        p = TM.ThermalParameters.from_config(cand)
+        if p.combi_tank_active:
+            target_cfg = cand
+            break
+    assert target_cfg is not None, "no combi-eligible row found"
+    results = []
+    for label, outlet_limit in (("default_outlet", None), ("no_outlet_limit_near_rating", 95.0)):
+        cfg = dict(target_cfg)
+        if outlet_limit is not None:
+            cfg[C.CONF_BUFFER_MAX_TEMP] = outlet_limit
+        p = TM.ThermalParameters.from_config(cfg)
+        model = TM.ThermalModel(p)
+        st = TM.ThermalState(
+            room_temperature=21.0,
+            slab_temperature=22.0,
+            outdoor_temperature=-5.0,
+            dhw_temperature=50.0,
+            dhw_hours_since_legionella=20.0,
+            upper_floor_temperature=21.0,
+            lower_floor_temperature=21.0,
+            buffer_tank_temperature=float(p.buffer_max_temp - 1.0) if outlet_limit is not None else 45.0,
+            wood_tank_temperature=45.0 if p.wood_tank_configured else None,
+        )
+        big = model.simulate_step(st, 3.0, -5.0, 2.0, 0.0, 0.0, dt_hours=1.0)
+        small = st
+        for _ in range(4):
+            small = model.simulate_step(small, 3.0, -5.0, 2.0, 0.0, 0.0, dt_hours=0.25)
+        diff_buf = abs(float(big.buffer_tank_temperature) - float(small.buffer_tank_temperature))
+        diff_dhw = abs(float(big.dhw_temperature) - float(small.dhw_temperature))
+        finite = bool(np.isfinite(diff_buf) and np.isfinite(diff_dhw))
+        results.append({
+            "case": label,
+            "diff_buf_c": round(diff_buf, 4),
+            "diff_dhw_c": round(diff_dhw, 4),
+            "ok": finite and diff_buf < 5.0 and diff_dhw < 5.0,
+        })
+    return {"cases": results, "ok": all(x["ok"] for x in results)}
+
+
+# ---------------------------------------------------------------------------
+# Cooling house (all 8 pump_mode.cooling_spellings() x both no_cooling_circuit)
+# ---------------------------------------------------------------------------
+
+def _run_cooling_case(spelling: str, no_cooling_circuit: bool) -> dict[str, Any]:
+    cfg = {
+        "name": f"Cooling Test {spelling} ncc={no_cooling_circuit}",
+        C.CONF_TIBBER_TOKEN: "tok",
+        C.CONF_WEATHER_ENTITY: "weather.home",
+        C.CONF_INDOOR_TEMP_ENTITY: "sensor.indoor",
+        C.CONF_OUTDOOR_TEMP_ENTITY: "sensor.outdoor",
+        C.CONF_HEAT_PUMP_SWITCH_ENTITY: "switch.pump",
+        C.CONF_HEAT_PUMP_MODE_ENTITY: "select.mode",
+        C.CONF_SPACE_SETPOINT_ENTITY: "number.space_sp",
+        C.CONF_PUMP_DUTY_MODE: "control",
+        C.CONF_NO_COOLING_CIRCUIT: no_cooling_circuit,
+        C.CONF_HEAT_PUMP_MAX_POWER: 6.0,
+        C.CONF_HEAT_PUMP_MIN_POWER: 1.0,
+        C.CONF_HOUSE_HEAT_LOSS_COEFFICIENT: 0.25,
+        C.CONF_DHW_ENABLED: False,
+    }
+    hass, coord, session = make_hass_and_coord(cfg, "winter_cold", "winter_typical", now=NOW)
+    hass.states.set("sensor.indoor", FakeState("19.5", unit="°C"))
+    hass.states.set("switch.pump", FakeState("on"))
+    hass.states.set(
+        "select.mode",
+        FakeState(spelling, attributes={"options": [spelling, "Heating", "Heating + DHW", "DHW"]}),
+    )
+    hass.states.set("number.space_sp", FakeState("35.0", unit="°C"))
+    real_rip = cm._run_in_process
+    real_cm_sess = cm.async_get_clientsession
+    real_om_sess = open_meteo.async_get_clientsession
+    cm._run_in_process = lambda fn, args, cancelled=None: fn(*args)
+    cm.async_get_clientsession = lambda _hass, verify_ssl=True: session
+    open_meteo.async_get_clientsession = lambda _hass, verify_ssl=True: session
+    try:
+        async def _go() -> tuple[list[Any], list[Any]]:
+            await coord._async_update_data()
+            for _ in range(5):
+                await asyncio.sleep(0)
+            cool_calls = [
+                (a, b, dict(c or {}))
+                for a, b, c in hass.services.calls
+                if a != "weather"
+            ]
+            m0 = len(hass.services.calls)
+            hass.states.set(
+                "select.mode",
+                FakeState("Heating", attributes={"options": [spelling, "Heating", "Heating + DHW", "DHW"]}),
+            )
+            dt_util.freeze(NOW + timedelta(minutes=30))
+            await coord._async_update_data()
+            for _ in range(5):
+                await asyncio.sleep(0)
+            heat_calls = [
+                (a, b, dict(c or {}))
+                for a, b, c in hass.services.calls[m0:]
+                if a != "weather"
+            ]
+            return cool_calls, heat_calls
+
+        cool_calls, heat_calls = asyncio.run(_go())
+    finally:
+        cm._run_in_process = real_rip
+        cm.async_get_clientsession = real_cm_sess
+        open_meteo.async_get_clientsession = real_om_sess
+        dt_util.freeze(None)
+    return {
+        "spelling": spelling,
+        "no_cooling_circuit": no_cooling_circuit,
+        "cool_calls": cool_calls,
+        "heat_calls": heat_calls,
+    }
+
+
+def check_cooling_all() -> dict[str, Any]:
+    """Verify all 8 ``pump_mode.cooling_spellings()`` across both ``no_cooling_circuit`` values."""
+    spellings = pump_mode.cooling_spellings()
+    hold_results = [_run_cooling_case(sp, False) for sp in spellings]
+    return_results = [_run_cooling_case(sp, True) for sp in spellings]
+    hold_ok = all(r["cool_calls"] == [] and len(r["heat_calls"]) > 0 for r in hold_results)
+    return_ok = all(
+        any(a == "select" and b == "select_option" and c.get("entity_id") == "select.mode" for a, b, c in r["cool_calls"])
+        and all(not (a == "number" and c.get("entity_id") == "number.space_sp") for a, b, c in r["cool_calls"])
+        and all(not (a == "switch" and c.get("entity_id") == "switch.pump") for a, b, c in r["cool_calls"])
+        and len(r["heat_calls"]) > 0
+        for r in return_results
+    )
+    return {
+        "cooling_spellings": spellings,
+        "hold_count": len(hold_results),
+        "hold_all_ok": hold_ok,
+        "return_count": len(return_results),
+        "return_all_ok": return_ok,
+        "ok": hold_ok and return_ok,
+    }
+
+
+# ---------------------------------------------------------------------------
+# Nightly function-reach map (sys.monitoring PY_START) & PR selector
+# ---------------------------------------------------------------------------
+
+class ReachRecorder:
+    """Record repo Python functions entered during execution via ``sys.monitoring``."""
+
+    def __init__(self, repo_root: Path = ROOT) -> None:
+        self._prefix = str((repo_root / REPO_PREFIX).resolve())
+        self.hits: set[str] = set()
+
+    def _on_start(self, code: Any, _offset: int) -> Any:
+        fn = code.co_filename
+        if fn.startswith(self._prefix):
+            rel = fn[len(self._prefix) :].lstrip("/")
+            self.hits.add(f"{REPO_PREFIX}{rel}:{code.co_qualname}")
+        return sys.monitoring.DISABLE
+
+    def __enter__(self) -> "ReachRecorder":
+        sys.monitoring.use_tool_id(REACH_MONITOR_TOOL_ID, "setup_outcomes_reach")
+        sys.monitoring.register_callback(REACH_MONITOR_TOOL_ID, sys.monitoring.events.PY_START, self._on_start)
+        sys.monitoring.set_events(REACH_MONITOR_TOOL_ID, sys.monitoring.events.PY_START)
+        return self
+
+    def __exit__(self, *exc: Any) -> None:
+        sys.monitoring.set_events(REACH_MONITOR_TOOL_ID, 0)
+        sys.monitoring.register_callback(REACH_MONITOR_TOOL_ID, sys.monitoring.events.PY_START, None)
+        sys.monitoring.free_tool_id(REACH_MONITOR_TOOL_ID)
+
+
+def _top_level_symbol_map(source: str) -> tuple[dict[str, str], bool]:
+    """Return ``({qualname: ast_dump}, module_constant_or_top_stmt_hash_exists)``.
+
+    Any AST node outside ``def``/``class`` (assignments, annotated constants,
+    bare expressions, imports) is folded into a single module-level fingerprint
+    so editing a module constant is never misclassified as zero functions hit.
+    """
+    tree = ast.parse(source)
+    funcs: dict[str, str] = {}
+    module_nodes: list[str] = []
+
+    def _walk(body: list[ast.stmt], prefix: str) -> None:
+        for node in body:
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                qn = f"{prefix}{node.name}" if prefix else node.name
+                funcs[qn] = ast.dump(node, include_attributes=False)
+            elif isinstance(node, ast.ClassDef):
+                cp = f"{prefix}{node.name}." if prefix else f"{node.name}."
+                _walk(node.body, cp)
+            elif not prefix:
+                module_nodes.append(ast.dump(node, include_attributes=False))
+
+    _walk(tree.body, "")
+    return funcs, bool(module_nodes), "\n".join(module_nodes)
+
+
+def diff_changed_symbols(base_ref: str, repo: Path = ROOT) -> tuple[bool, set[str], list[str]]:
+    """Inspect ``base_ref...HEAD`` to find changed functions or global module-level edits.
+
+    Returns ``(reaches_all, changed_funcs, reasons)``.
+    """
+    proc = subprocess.run(
+        ["git", "diff", "--no-renames", "--name-only", f"{base_ref}...HEAD"],
+        cwd=repo,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    changed = [ln.strip() for ln in proc.stdout.splitlines() if ln.strip()]
+    changed_funcs: set[str] = set()
+    reasons: list[str] = []
+    for path in changed:
+        if path in WATCHED_DATA_FILES:
+            return True, set(), [f"data file changed: {path}"]
+        if not path.startswith(REPO_PREFIX) or not path.endswith(".py"):
+            continue
+        old_p = subprocess.run(["git", "show", f"{base_ref}:{path}"], cwd=repo, capture_output=True, text=True)
+        new_path = repo / path
+        if old_p.returncode != 0 or not new_path.is_file():
+            return True, set(), [f"added or deleted module: {path}"]
+        old_funcs, _, old_mod = _top_level_symbol_map(old_p.stdout)
+        new_funcs, _, new_mod = _top_level_symbol_map(new_path.read_text())
+        if old_mod != new_mod:
+            return True, set(), [f"module-level statement/constant changed: {path}"]
+        for name in set(old_funcs) | set(new_funcs):
+            if old_funcs.get(name) != new_funcs.get(name):
+                changed_funcs.add(f"{path}:{name}")
+                reasons.append(f"{path}:{name}")
+    return False, changed_funcs, sorted(reasons)
+
+
+def select_pr_houses(
+    reach_map: Mapping[str, Any] | None,
+    *,
+    reaches_all: bool,
+    changed_funcs: set[str],
+    budget_s: float = PR_BUDGET_SECONDS,
+) -> tuple[list[int], int, int]:
+    """Select houses rarest-first, then cheapest-first, within ``budget_s``.
+
+    Without a readable artifact, falls back to cheapest houses covering every
+    plant axis level. Returns ``(selected_indices, reached_count, total_count)``.
+    """
+    if not reach_map or not isinstance(reach_map.get("houses"), list):
+        return [], 0, 0
+    entries: list[dict[str, Any]] = reach_map["houses"]
+    total = len(entries)
+    if reaches_all:
+        candidates = list(entries)
+    elif changed_funcs:
+        candidates = [e for e in entries if set(e.get("funcs", ())) & changed_funcs]
+    else:
+        candidates = []
+
+    freq: Counter[str] = Counter()
+    for e in entries:
+        for fn in e.get("funcs", ()):
+            freq[fn] += 1
+
+    def _rarity_cost(e: dict[str, Any]) -> tuple[int, float, int]:
+        hits = set(e.get("funcs", ())) & changed_funcs
+        rarest = min((freq[fn] for fn in hits), default=total + 1)
+        return (rarest, float(e.get("cpu_s", 1.0)), int(e["i"]))
+
+    ordered = sorted(candidates, key=_rarity_cost)
+    chosen: list[int] = []
+    spent = 0.0
+    for e in ordered:
+        cost = float(e.get("cpu_s", 1.0))
+        if chosen and spent + cost > budget_s:
+            continue
+        chosen.append(int(e["i"]))
+        spent += cost
+    return chosen, len(candidates), total
+
+
+def select_fallback_axis_cover(rows: list[Mapping[str, str]], costs: list[float] | None = None) -> list[int]:
+    """Fallback when no reach artifact is readable: cheapest houses covering every plant axis level."""
+    plant_axes = ("layout", "mixing_valve_mode", "two_zone_mode", "hot_water", "buffer")
+    need = {(a, r[a]) for r in rows for a in plant_axes if a in r}
+    idx_order = sorted(range(len(rows)), key=lambda i: (costs[i] if costs else 0.0, i))
+    chosen: list[int] = []
+    for i in idx_order:
+        got = {(a, rows[i][a]) for a in plant_axes if a in rows[i]} & need
+        if got:
+            chosen.append(i)
+            need -= got
+        if not need:
+            break
+    return chosen
+
+
+def _verify_known_red(checks: Mapping[str, bool]) -> list[str]:
+    errs: list[str] = []
+    for name, issue in KNOWN_RED.items():
+        if not isinstance(issue, int) or issue <= 0:
+            errs.append(f"known-red entry {name!r} lacks open issue number")
+        elif checks.get(name) is True:
+            errs.append(f"stale known-red entry {name!r} (#{issue}) now passes")
+    return errs
+
+
+# ---------------------------------------------------------------------------
+# Self-test & CLI
+# ---------------------------------------------------------------------------
+
+def run_self_test(*, allow_known_d2_red: bool = False) -> int:
+    """Fast deterministic self-test covering read proof, controls, outer feeds, cooling, reach, and D2 detector."""
+    warnings.simplefilter("ignore")
+    logging.disable(logging.CRITICAL)
+    arms = 0
+    fails: list[str] = []
+
+    def arm(name: str, ok: bool, detail: str = "") -> None:
+        nonlocal arms
+        arms += 1
+        if not ok:
+            fails.append(f"{name}: {detail}")
+
+    # 1. CopyFilter self-test.
+    cf_res = check_copy_filter_self_test()
+    arm("CopyFilter excludes copies and tracks direct read", bool(cf_res["ok"]), json.dumps(cf_res))
+
+    # 2. Clean minimal house with outer-boundary Tibber + weather + Open-Meteo feeds.
+    min_cfg = {
+        "name": "Clean Minimal",
+        C.CONF_PRICE_SOURCE: "tibber",
+        C.CONF_TIBBER_TOKEN: "tok-matrix",
+        C.CONF_WEATHER_ENTITY: "weather.matrix_home",
+        C.CONF_SOLAR_FORECAST_SOURCE: C.SOLAR_SOURCE_OPEN_METEO,
+        C.CONF_INDOOR_TEMP_ENTITY: "sensor.matrix_indoor_temp",
+        C.CONF_OUTDOOR_TEMP_ENTITY: "sensor.matrix_outdoor_temp",
+        C.CONF_DHW_ENABLED: False,
+        C.CONF_HEAT_PUMP_MAX_POWER: 6.0,
+        C.CONF_HEAT_PUMP_MIN_POWER: 1.0,
+        C.CONF_HOUSE_HEAT_LOSS_COEFFICIENT: 0.2,
+    }
+    min_res = proof(min_cfg, min_cfg)
+    arm(
+        "clean minimal house passes outer-boundary feeds and field checks",
+        min_res["oc_diff"] == [] and min_res["tp_diff"] == [] and not min_res["cap_diff"]
+        and min_res["http_post_calls"] > 0 and min_res["http_get_calls"] > 0
+        and not min_res["unread_ents"],
+        f"oc={min_res['oc_diff']} tp={min_res['tp_diff']} cap={min_res['cap_diff']} "
+        f"post={min_res['http_post_calls']} get={min_res['http_get_calls']} ue={min_res['unread_ents']}",
+    )
+
+    # 3. Null control: same house twice is byte-identical on plan metrics.
+    min_res_2 = proof(min_cfg, min_cfg)
+    arm(
+        "null control: same house twice byte-identical",
+        (min_res["kwh"], min_res["dhw_kwh"], min_res["max_tot"])
+        == (min_res_2["kwh"], min_res_2["dhw_kwh"], min_res_2["max_tot"]),
+        f"{min_res['kwh']} vs {min_res_2['kwh']}",
+    )
+
+    # 4. Note 3 check: fault_hold.py reads CONF_HEAT_PUMP_FAULT_ENTITY via dict(config);
+    # verify EntryConfig attr tracking + HA state read does NOT misreport it unread.
+    fault_cfg = {
+        **min_cfg,
+        C.CONF_FAULT_HOLD: True,
+        C.CONF_HEAT_PUMP_FAULT_ENTITY: "binary_sensor.matrix_fault",
+        C.CONF_SPACE_SETPOINT_ENTITY: "number.matrix_space_sp",
+        C.CONF_HEAT_PUMP_SWITCH_ENTITY: "switch.matrix_pump",
+    }
+    fault_res = proof(fault_cfg, fault_cfg)
+    arm(
+        "fault_hold entity read via dict(config) is not misreported unread (Note 3)",
+        C.CONF_HEAT_PUMP_FAULT_ENTITY not in fault_res["unread_ents"]
+        and C.CONF_HEAT_PUMP_FAULT_ENTITY not in fault_res["unread_stored"],
+        f"ue={fault_res['unread_ents']} us={fault_res['unread_stored']}",
+    )
+
+    # 5. Full feature house + coordinator-internal drop controls (ec_diff == []).
+    full_cfg = {
+        **min_cfg,
+        C.CONF_PRICE_SOURCE: "entity",
+        C.CONF_PRICE_ENTITY: "sensor.matrix_price",
+        C.CONF_DHW_ENABLED: True,
+        C.CONF_DHW_TANK_VOLUME: 200.0,
+        C.CONF_DHW_TEMP_ENTITY: "sensor.matrix_dhw_temp",
+        C.CONF_COMPRESSOR_MODULATION: "on_off",
+        C.CONF_PUMP_DUTY_MODE: "control",
+        C.CONF_SPACE_SETPOINT_UNIT: "return",
+        C.CONF_GRID_FEE_MODE: "rules",
+        C.CONF_GRID_FEE_RULES: "06:00-10:00 = 1.5",
+        C.CONF_PEAK_TARIFF_ENABLED: True,
+        C.CONF_PEAK_TARIFF_PRICE: 60.0,
+        C.CONF_AWAY_ENABLED: True,
+        C.CONF_AWAY_TEMPERATURE: 17.0,
+        C.CONF_AWAY_PRESENCE_ENTITY: "person.matrix_away",
+        C.CONF_QUIET_OFF_WINDOWS: "06:00-09:00",
+        C.CONF_PV_ENABLED: True,
+        C.CONF_PV_PEAK_KW: 5.0,
+        C.CONF_PV_EXPORT_PRICE: 0.3,
+        C.CONF_PRICE_RISK_LAMBDA: 0.25,
+        C.CONF_COMFORT_LEARNING_ENABLED: False,
+        C.CONF_WEAR_AUTOTUNE_ENABLED: False,
+        C.CONF_PV_FORECAST_ENTITIES: ["sensor.matrix_pv_forecast_1"],
+    }
+    quiet_cfg = {
+        **{k: v for k, v in full_cfg.items() if k != C.CONF_QUIET_OFF_WINDOWS},
+        C.CONF_QUIET_SILENT_WINDOWS: "00:00-09:00,22:00-24:00",
+        C.CONF_SILENT_MODE_FRACTION: 0.6,
+        C.CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY: "switch.matrix_heat_pump_capacity_limited",
+    }
+    full_base = proof(full_cfg, full_cfg)
+    arm(
+        "full house clean derived fields (incl. price_risk_lambda, comfort_weight, cycling_cost)",
+        full_base["oc_diff"] == [] and full_base["tp_diff"] == [] and not full_base["cap_diff"],
+        f"oc={full_base['oc_diff']} tp={full_base['tp_diff']} cap={full_base['cap_diff']}",
+    )
+    for name, c_cfg, fault in (
+        ("coord_drops_away_day", full_cfg, "drop_away_day"),
+        ("coord_drops_quiet_silent_cap", quiet_cfg, "drop_quiet_silent_cap"),
+        ("coord_drops_peak_tariff", full_cfg, "drop_peak_tariff"),
+        ("coord_drops_pv_export_price", full_cfg, "drop_pv_export_price"),
+        ("coord_drops_mode_leg_heat_min", full_cfg, "drop_mode_leg_heat_min"),
+        ("coord_drops_price_risk_lambda", full_cfg, "drop_price_risk_lambda"),
+    ):
+        res = proof(c_cfg, c_cfg, coord_fault=fault)
+        arm(
+            f"control {name} caught with ec_diff=[]",
+            res["refused"] and res["ec_diff"] == [] and bool(res["oc_diff"] or res["tp_diff"] or res["cap_diff"]),
+            f"oc={res['oc_diff']} tp={res['tp_diff']} cap={res['cap_diff']}",
+        )
+
+    # 6. Unread list-valued entity control.
+    list_cfg = {
+        **min_cfg,
+        C.CONF_PV_FORECAST_ENTITIES: ["sensor.matrix_pv_forecast_unused"],
+        C.CONF_ROOM_TEMPERATURE_ENTITIES: ["sensor.matrix_room_unused"],
+    }
+    list_res = proof(list_cfg, list_cfg)
+    arm(
+        "unread list-valued entity caught with ec_diff=[]",
+        list_res["refused"] and list_res["ec_diff"] == [] and C.CONF_PV_FORECAST_ENTITIES in list_res["unread_ents"],
+        f"ue={list_res['unread_ents']}",
+    )
+
+    # 7. Special-day alive proofs via outer-boundary feeds (own_solar + seeded peak_tracker).
+    pv_cfg = {
+        **min_cfg,
+        C.CONF_PV_ENABLED: True,
+        C.CONF_PV_PEAK_KW: 5.0,
+        C.CONF_PV_EXPORT_PRICE: 0.3,
+        C.CONF_HEAT_PUMP_MAX_POWER: 8.0,
+        C.CONF_HOUSE_HEAT_LOSS_COEFFICIENT: 0.25,
+    }
+    pv_twin = {k: v for k, v in pv_cfg.items() if k not in (C.CONF_PV_ENABLED, C.CONF_PV_PEAK_KW, C.CONF_PV_EXPORT_PRICE)}
+    pv_day = _run_coordinator_cycles(pv_cfg, "summer_warm", "winter_typical", n_cycles=3, do_letgo=False, track_reads=False, feed_solar=True)
+    pv_base = _run_coordinator_cycles(pv_twin, "summer_warm", "winter_typical", n_cycles=3, do_letgo=False, track_reads=False, feed_solar=True)
+    arm(
+        "own_solar on sunny climate feeds PV surplus through outer boundary",
+        (pv_day["pv_surplus_kwh"] or 0.0) > 0.0 and (pv_base["pv_surplus_kwh"] or 0.0) == 0.0,
+        f"pv_surplus={pv_base['pv_surplus_kwh']} -> {pv_day['pv_surplus_kwh']}",
+    )
+
+    pt_cfg = {
+        **min_cfg,
+        C.CONF_PEAK_TARIFF_ENABLED: True,
+        C.CONF_PEAK_TARIFF_PRICE: 60.0,
+        C.CONF_HEAT_PUMP_MAX_POWER: 8.0,
+        C.CONF_HOUSE_HEAT_LOSS_COEFFICIENT: 0.25,
+    }
+    pt_twin = {k: v for k, v in pt_cfg.items() if k not in (C.CONF_PEAK_TARIFF_ENABLED, C.CONF_PEAK_TARIFF_PRICE)}
+    pt_day = _run_coordinator_cycles(pt_cfg, "winter_cold", "winter_typical", n_cycles=3, do_letgo=False, track_reads=False, seed_peaks=[1.5, 1.5, 1.5])
+    pt_base = _run_coordinator_cycles(pt_twin, "winter_cold", "winter_typical", n_cycles=3, do_letgo=False, track_reads=False, seed_peaks=[1.5, 1.5, 1.5])
+    arm(
+        "power_tariff with seeded monthly peaks changes plan (twin -> day)",
+        (pt_day["kwh"], pt_day["max_tot"]) != (pt_base["kwh"], pt_base["max_tot"]),
+        f"kwh={pt_base['kwh']}->{pt_day['kwh']} max={pt_base['max_tot']}->{pt_day['max_tot']}",
+    )
+
+    # 8. Cooling house: all 8 spellings x both no_cooling_circuit values.
+    cool = check_cooling_all()
+    arm("cooling 8/8 spellings hold+resume and return_heating", cool["ok"], json.dumps(cool))
+
+    # 9. PR reach selector + module-constant rule + missing-artifact fallback.
+    fake_map = {
+        "houses": [
+            {"i": 0, "cpu_s": 5.0, "funcs": [f"{REPO_PREFIX}optimizer.py:HeatPumpOptimizer.optimize"]},
+            {"i": 1, "cpu_s": 2.0, "funcs": [f"{REPO_PREFIX}optimizer.py:HeatPumpOptimizer.optimize", f"{REPO_PREFIX}tariff.py:peak_cost"]},
+            {"i": 2, "cpu_s": 1.0, "funcs": [f"{REPO_PREFIX}valve_store.py:valve_ua"]},
+        ]
+    }
+    sel_fn, r_fn, t_fn = select_pr_houses(fake_map, reaches_all=False, changed_funcs={f"{REPO_PREFIX}tariff.py:peak_cost"}, budget_s=300)
+    sel_all, r_all, t_all = select_pr_houses(fake_map, reaches_all=True, changed_funcs=set(), budget_s=3.5)
+    _, _, old_mod = _top_level_symbol_map("CONST = 1\ndef f():\n    return 1\n")
+    _, _, new_mod = _top_level_symbol_map("CONST = 2\ndef f():\n    return 1\n")
+    _, _, same_mod = _top_level_symbol_map("CONST = 1\ndef f():\n    return 2\n")
+    arm("reach selector picks exact matching house", sel_fn == [1] and r_fn == 1 and t_fn == 3)
+    arm("module-constant edit triggers all-houses rule", old_mod != new_mod and old_mod == same_mod)
+    arm("reach selector respects budget cap", r_all == 3 and t_all == 3 and len(sel_all) == 2, f"sel_all={sel_all}")
+    arm("fallback axis cover works with missing artifact", len(select_fallback_axis_cover([{"layout": "a"}, {"layout": "b"}, {"layout": "a"}])) == 2)
+
+    # 10. Known-red guard + #4942 / #4939 / #4941 D2 detector check.
+    arm("known-red guard clean", not _verify_known_red({}))
+    c4942 = check_combi_cap_4942((6,))
+    if allow_known_d2_red:
+        print(f"EXPECTED_RED_D2 combi_4942={json.dumps(c4942)}")
+        arm("combi_4942 detector executes through coordinator", bool(c4942["rows"]))
+    else:
+        arm("combi_4942 coordinator-driven cap <= 3.0 kW", c4942["ok"], json.dumps(c4942))
+
+    # 11. ReachRecorder smoke test via sys.monitoring PY_START.
+    with ReachRecorder(ROOT) as rr:
+        _ = TM.ThermalParameters.from_config(min_cfg)
+    arm("ReachRecorder captures repo Python functions", any("thermal_model.py" in h for h in rr.hits), f"hits={len(rr.hits)}")
+
+    if fails:
+        for f in fails:
+            print(f"FAIL {f}", file=sys.stderr)
+        print(f"SELF-TEST failed ({len(fails)}/{arms} arms)")
+        return 1
+    print(f"SELF-TEST passed ({arms} arms)")
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Whole-house setup outcome checks and PR reach selector.")
+    parser.add_argument("--self-test", action="store_true", help="Run fast deterministic self-tests.")
+    parser.add_argument("--allow-known-d2-red", action="store_true", help="Document pre-D2 combi #4942/#4938 red instead of failing self-test.")
+    parser.add_argument("--nightly", action="store_true", help="Run full nightly suite (163 houses + 55 combi + cooling).")
+    parser.add_argument("--emit-reach", type=Path, help="Write per-house sys.monitoring reach map JSON to PATH.")
+    parser.add_argument("--select", action="store_true", help="Select PR houses from reach artifact and git diff.")
+    parser.add_argument("--reach-map", type=Path, help="Path to nightly reach map JSON.")
+    parser.add_argument("--diff", default="origin/main", help="Base ref for PR diff reach selection.")
+    parser.add_argument("--budget-s", type=float, default=PR_BUDGET_SECONDS, help="PR selection CPU budget in seconds.")
+    parser.add_argument("--probe-combi", action="store_true", help="Run 55 combi 24 h lane + #4942 + #4939/#4941 checks.")
+    args = parser.parse_args(argv)
+
+    if args.self_test:
+        return run_self_test(allow_known_d2_red=args.allow_known_d2_red)
+
+    if args.select:
+        reach_data = None
+        if args.reach_map and args.reach_map.is_file():
+            try:
+                reach_data = json.loads(args.reach_map.read_text())
+            except (OSError, ValueError):
+                reach_data = None
+        reaches_all, changed_funcs, reasons = diff_changed_symbols(args.diff, ROOT)
+        if reach_data is None:
+            built = M.houses()
+            chosen = select_fallback_axis_cover(built["houses"])
+            total = len(built["houses"])
+            reached = total
+            print(f"reach artifact missing/unreadable; fallback covers plant axes ({reasons})")
+        else:
+            chosen, reached, total = select_pr_houses(
+                reach_data,
+                reaches_all=reaches_all,
+                changed_funcs=changed_funcs,
+                budget_s=args.budget_s,
+            )
+        left = max(0, reached - len(chosen))
+        print(f"reached {reached}, run {len(chosen)}, left to the night {left}")
+        return 0
+
+    if args.probe_combi:
+        c24 = check_combi_24h_lane()
+        c42 = check_combi_cap_4942((6,))
+        c39 = check_combi_step_size_4939_4941()
+        print(json.dumps({"combi_24h": c24, "combi_4942": c42, "combi_4939_4941": c39}))
+        return 0 if (c24["ok"] and c42["ok"] and c39["ok"]) else 1
+
+    if args.nightly:
+        built = M.houses()
+        rows = built["houses"]
+        _, _, spec = M.load_population()
+        reach_entries: list[dict[str, Any]] = []
+        failed = 0
+        for i, row in enumerate(rows):
+            t0 = time.process_time()
+            with ReachRecorder(ROOT) as rr:
+                out = run_house(i, row, spec, do_twin=True)
+            cpu_s = round(time.process_time() - t0, 3)
+            reach_entries.append({"i": i, "cpu_s": cpu_s, "funcs": sorted(rr.hits)})
+            if out["refused"] or out["form_errors"] or (out.get("twin", {}).get("confound_keys")):
+                failed += 1
+        if args.emit_reach is not None:
+            args.emit_reach.parent.mkdir(parents=True, exist_ok=True)
+            args.emit_reach.write_text(json.dumps({
+                "provisional_shard_cap_min": PROVISIONAL_SHARD_CAP_MINUTES,
+                "nightly_share": list(NIGHTLY_SHARE),
+                "houses": reach_entries,
+            }))
+        c24 = check_combi_24h_lane()
+        c42 = check_combi_cap_4942((6,))
+        c39 = check_combi_step_size_4939_4941()
+        cool = check_cooling_all()
+        print(
+            f"RESULT setup_outcomes houses={len(rows)} failed={failed} "
+            f"combi24_ok={c24['ok']} combi4942_ok={c42['ok']} combi39_41_ok={c39['ok']} "
+            f"cooling_ok={cool['ok']}"
+        )
+        ok_all = failed == 0 and cool["ok"] and c39["ok"]
+        if not args.allow_known_d2_red:
+            ok_all = ok_all and c24["ok"] and c42["ok"]
+        return 0 if ok_all else 1
+
+    return run_self_test(allow_known_d2_red=args.allow_known_d2_red)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
