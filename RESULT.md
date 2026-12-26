@@ -7,7 +7,7 @@ state=partial
 written=8
 survivors=0
 
-12 site(s): 8 killed, 4 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 23 min on 4 workers.
+12 site(s): 8 killed, 4 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 27 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/drift.py:109 RETURN_DEL -- killed by tests/features_model.py: tank sensor unreadable for one cycle, a write held in the first interval: 0 folded
 pinned   custom_components/heatpump_optimizer/early_cutoff.py:123 RETURN_DEL -- killed by tests/features_model.py: early_cutoff: a sample opened two hours before or at its last instant, or at an unknown time, is frozen, one a minute after not
@@ -17,10 +17,10 @@ pinned   custom_components/heatpump_optimizer/early_cutoff.py:213 RETURN_DEL -- 
 pinned   custom_components/heatpump_optimizer/frost_hold.py:173 GUARD_OFF -- killed by tests/features_surface.py: frost hold: a hold still running keeps a later sample frozen
 pinned   custom_components/heatpump_optimizer/frost_hold.py:175 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/setpoint_check.py:133 CMP_BOUND -- killed by tests/features_inputs.py: shared return sensor: a buffer store of exactly the smallest volume that counts -> warned
-OPEN custom_components/heatpump_optimizer/drift.py:109 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 35 
+OPEN custom_components/heatpump_optimizer/drift.py:109 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
 OPEN custom_components/heatpump_optimizer/early_cutoff.py:179 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
 OPEN custom_components/heatpump_optimizer/pump_arbiter.py:2368 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
 OPEN custom_components/heatpump_optimizer/pump_arbiter.py:2368 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
 
-still running: custom_components/heatpump_optimizer/drift.py:109 CMP_BOUND tests/features.py for 14 min; base tests/features.py for 14 min; null tests/features.py for 13 min; custom_components/heatpump_optimizer/early_cutoff.py:179 GUARD_OFF tests/features.py for 13 min
+still running: base tests/features.py for 18 min; null tests/features.py for 17 min; custom_components/heatpump_optimizer/pump_arbiter.py:2368 BOOLOP tests/features.py for 3 min; custom_components/heatpump_optimizer/drift.py:109 CMP_BOUND tests/guard_pins.py for 0 min
 VERDICT: INCOMPLETE
