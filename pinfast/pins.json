@@ -1,4 +1,9 @@
 {
+  "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._predicted_next_room_temp CLAMP_DROP 7c87bea3": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "        steps = max(1, int(round(_interval_in_force(self) / max(ctx._opt_config.time_step_minutes, 1.0))))",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`steps = (1)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2. Each of the 2 sites under this anchor was killed."
+  },
   "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._record_accuracy BOOLOP 3ef8845e": {
     "killed_by": "tests/features.py",
     "old": "        if pending is not None and pending.get(\"split\") is not None:",
@@ -8,6 +13,11 @@
     "killed_by": "tests/features.py",
     "old": "            if power_frozen in (None, \"defrosting\"):",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
+  "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._record_accuracy GUARD_OFF ce0a42f3": {
+    "killed_by": "tests/features_model.py",
+    "old": "        if not pairs_interval(elapsed, _longest_h(self, PAIR_MAX_H)):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
   },
   "custom_components/heatpump_optimizer/fabric_learning.py:fold_buffer_cooling GUARD_OFF 29640a01": {
     "killed_by": "tests/features_surface.py",
