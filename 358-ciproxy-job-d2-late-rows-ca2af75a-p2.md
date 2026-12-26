@@ -13,16 +13,11 @@ HOW TO RUN (binding, overrides any 'wait with sleep' wording below): the session
 A result with any NOT RUN step is never PASS: end with VERDICT: NOT RUN and the list. Run every command your brief names, by its command; do not choose a subset.
 ENVIRONMENT (binding): a test script run outside tests/run.sh needs `PYTHONPATH=tests/hastub`, as CI sets it, and nothing more; tests/run.sh needs none. Without it homeassistant is missing; with custom_components in it features.py fails the check `_bootstrap drops the package directory`, a red of the box alone. For a red suite publish every line that starts with FAIL with the 3 lines after it, never only the count. homeassistant is never installed. Set it in your script for every command; a step that failed with ModuleNotFoundError homeassistant is re-run, never reported as not run or red.
 
-# ciproxy-d2-abl-bld23-rows-old-r2: D2 final candidate, rows-old
+# ciproxy-job-d2-late-rows-ca2af75a-p2
 
-Decision: whether batch D2’s head candidate ea04090baf holds.
+Decision: which of D2's arms ships, on the 68 combi rows its plan was made for.
 
-tvofi/heatpump_optimizer. Read-only except your one result ref: no pull request, no other push, no repair, nothing re-recorded. Pin identity as above; post your comms INIT line and one heartbeat first. `git fetch -q --unshallow --tags origin; git fetch -q origin refs/heads/probe/d2-abl-bld23split refs/heads/probe/d2-head refs/heads/probe/d2-abl-withr4 main` plus the handoff-wip refs probe/d2-abl-bld23split names; detached checkout of ca1c6d0f8a93145df550bb0c81076331cc5ecce2 (else VERDICT: SETUP-REFUSED). The commit the script calls "with" is not an ancestor: it comes from probe/d2-abl-withr4. The script archives further commits (main ab7f45c2 among them): each must be present. Canonical environment as .github/workflows/ci.yml sets it up.
-
-From the repository’s root run exactly one command, detached, to a log: `bash d2_late/late.sh rows-old`. It reads seconds: run nothing else on the box. Push partial output every 20 minutes.
-Push refs/heads/ciproxy/d2-abl-bld23-rows-old-r2 with d2_late/out whole, the box log, and RESULT.md (command, exit code of the script itself and not of a pipe, python and numpy versions, the printed table, a traceback whole), also when it fails; the last line `VERDICT: PASS` only if the command ended rc 0 and no line of its output starts with FAILED, else `VERDICT: FAIL` (host paths replaced). Then end.
-
-The first box for this pushed a commit with an empty tree. Before DONE, list your result ref with `git ls-tree -r --name-only FETCH_HEAD` after fetching it: RESULT.md and d2_late/out must be there, and the table must not be empty (an empty table is VERDICT: FAIL).
+tvofi/heatpump_optimizer. Read-only except your one result ref: no pull request, no other push, no repair. Pin identity as above; post your comms INIT line first. Low effort: run the one command and publish. `git fetch -q --unshallow --tags origin; git fetch -q origin refs/heads/probe/job-d2-late-rows-ca2af75a refs/heads/probe/d2-late-off refs/heads/probe/d2-late-level refs/heads/probe/d2-head`; detached checkout of a clean tree, with the d12_no_worse directory laid over it as the README says, run ONLY part 2, from beea6203dd4e65c40087b7312778199a43f8a303 (else VERDICT: SETUP-REFUSED). Its README.md is the whole order. Exit 2 is an answer, not a fault: publish everything and mark the record complete. Publish refs/heads/ciproxy/job-d2-late-rows-ca2af75a-p2 with the d12_no_worse/out-* directory whole, the console text and a RESULT.md naming processor, time taken and the command's rc; host paths replaced; judge nothing, repair nothing. Last line `VERDICT: PASS` if the command ended rc 0 or 2 with every row in, else `VERDICT: INCOMPLETE` or `VERDICT: FAIL` with the reason. Before DONE, fetch your result ref and list it. Then end.
 
 
 LAST STEP (binding): after your result is published and DONE is posted, run `bash $HOME/seat_comms.sh done finished`, stop every Monitor and background task, then end.
@@ -32,4 +27,4 @@ A review's evidence: exactly one file, ev/HEAD.txt, holding the full head SHA it
 
 End of the job: after your return ref is pushed, cancel all monitors and background commands and end the session.
 
-Comms topic `ciproxy-d2-abl-bld23-rows-old-r2`
+Comms topic `ciproxy-job-d2-late-rows-ca2af75a-p2`
