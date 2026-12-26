@@ -335,3 +335,4 @@
 1798255738 CKPT merged main 4fe49cec (one registry line in tests/entities.py); head 09a70f9138fff290752edc82f8cc946a7b9116dc; re-running what the merge reaches, then the handoff push, about 35 minutes snapshot 0230225be9e4
 1798255745 HB waits for done-post
 1798255829 HB waits for done-prepr
+1798255992 HB waits for done-prepr
