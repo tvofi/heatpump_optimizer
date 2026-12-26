@@ -577,6 +577,17 @@ jobs:
           python3 -I tools/audit/seat/token_ledger.py --self-test | tee "$RUNNER_TEMP/token-ledger-self-test.txt"
           grep -Eq '^token_ledger self-test: [1-9][0-9]* passed, 0 failed$' "$RUNNER_TEMP/token-ledger-self-test.txt"
 
+      # The verdict of the release solve-speed comparison (R12-OWNER-RELEASE-SPEED):
+      # a planted slowdown red, the null green. Standard library only; the replayed
+      # measurement needs the replay dependencies and is run by hand.
+      - name: Show the release speed verdict reddening only beyond its null
+        id: release-speed
+        if: steps.scope.outputs.release-speed == 'true'
+        run: |
+          set -euo pipefail
+          python3 -I tools/replay/release_speed.py --self-test | tee "$RUNNER_TEMP/release-speed-self-test.txt"
+          grep -Eq '^release_speed self-test: [1-9][0-9]* passed, 0 failed$' "$RUNNER_TEMP/release-speed-self-test.txt"
+
       # Decision 0018 section 3's session reads (R11-NO-READ-BUILDERS-C): loads per
       # rule, each instrument refusal by exit status with its outcome, a run line per
       # Workflow call, and a class given no transcripts NO-READ, offline.

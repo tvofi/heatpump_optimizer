@@ -2,7 +2,8 @@
 """Solve time and solver evaluations of two trees on the replayed houses.
 
     python3 tools/replay/release_speed.py OLD NEW [--fixture F] [--rounds 3]
-    python3 tools/replay/release_speed.py --selftest
+    python3 tools/replay/release_speed.py --plant-check
+    python3 tools/replay/release_speed.py --self-test
 
 OLD and NEW are git refs. Each is checked out in a temporary worktree and
 replayed by its own ``tests/replay.py`` (the only replay path), over this
@@ -15,7 +16,11 @@ sampled around every solve), and the scipy evaluations.
 RED (rc 1) only beyond the command's own null: NEW/OLD of the time over the
 reference exceeds the widest OLD/OLD reading (either direction), or NEW's
 evaluations exceed OLD's by more than the null moved them. rc 2 means it could
-not measure. ``--plant F`` slows NEW's solves by the factor F (a self-test).
+not measure. ``--plant F`` slows NEW's solves by the factor F.
+
+``--plant-check`` replays HEAD against itself with and without a planted 1.5x
+slowdown (minutes, the full replay dependencies). ``--self-test`` checks the
+verdict alone on given rows, in the standard library, in CI.
 """
 from __future__ import annotations
 
@@ -171,15 +176,32 @@ def run(old: str, new: str, fixtures: list[Path], rounds: int, plant: float) -> 
                                 str(Path(tmp) / name)], capture_output=True)
 
 
-def selftest(rounds: int) -> int:
+def plant_check(rounds: int) -> int:
     """A planted 1.5x slowdown must redden; HEAD against HEAD must stay green."""
     fixtures = [FIXTURES / "synthetic-dhw-only.json"]
     planted = run("HEAD", "HEAD", fixtures, rounds, 1.5)
     null = run("HEAD", "HEAD", fixtures, rounds, 1.0)
     ok = planted and not null
-    print(f"\nselftest: planted 1.5x {'RED' if planted else 'green'}, "
+    print(f"\nplant check: planted 1.5x {'RED' if planted else 'green'}, "
           f"null {'RED' if null else 'green'} -> {'PASS' if ok else 'FAIL'}")
     return 0 if ok else 1
+
+
+def self_test() -> int:
+    """The verdict on given rows: a planted slowdown is red, the null is green."""
+    def rows(new: float, null: float, evals: int = 100) -> dict:
+        arm = lambda ms, n=100: [{"solve_ms": ms, "ref_ms": 10.0, "evals": n}] * 3
+        return {"old": arm(1000.0), "new": arm(new, evals), "null": arm(null)}
+
+    cases = [("a planted 1.5x slowdown is red", judge(rows(1500.0, 1030.0))[0]),
+             ("a slowdown inside the null is green", not judge(rows(1020.0, 970.0))[0]),
+             ("more evaluations than the null moved are red",
+              judge(rows(1000.0, 1000.0, evals=105))[0])]
+    for name, ok in cases:
+        print(f"{'ok  ' if ok else 'FAIL'} {name}")
+    failed = sum(not ok for _, ok in cases)
+    print(f"release_speed self-test: {len(cases) - failed} passed, {failed} failed")
+    return 1 if failed else 0
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -189,19 +211,22 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--fixture", action="append", type=Path)
     ap.add_argument("--rounds", type=int, default=3)
     ap.add_argument("--plant", type=float, default=1.0)
-    ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--plant-check", action="store_true")
+    ap.add_argument("--self-test", action="store_true")
     ap.add_argument("--one", nargs=3, help=argparse.SUPPRESS)
     args = ap.parse_args(argv)
     if args.one:
         tree, fixture, plant = args.one
         print(MARK + json.dumps(child(Path(tree), Path(fixture), float(plant))))
         return 0
+    if args.self_test:
+        return self_test()
     if args.rounds < 3:
         ap.error("--rounds is at least 3")
-    if args.selftest:
-        return selftest(args.rounds)
+    if args.plant_check:
+        return plant_check(args.rounds)
     if not (args.old and args.new):
-        ap.error("two refs (OLD NEW) or --selftest")
+        ap.error("two refs (OLD NEW), --plant-check or --self-test")
     fixtures = [f.resolve() for f in args.fixture or sorted(FIXTURES.glob("*.json"))]
     return 1 if run(args.old, args.new, fixtures, args.rounds, args.plant) else 0
 

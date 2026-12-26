@@ -957,7 +957,7 @@ R.check("recover owns again only a switch that reads on, and that once; one stil
         _al_back == (["switch.a", "switch.b", "switch.c"], ["switch.c", "switch.b"], ["switch.d"]), str(_al_back))
 
 # tools/replay/release_speed.py's verdict: red only beyond the null (the same
-# tree measured twice). The measurement itself is its --selftest, by hand.
+# tree measured twice). The replayed measurement is its --plant-check, by hand.
 import importlib.util as _rs_util
 
 _rs_spec = _rs_util.spec_from_file_location(
@@ -965,16 +965,6 @@ _rs_spec = _rs_util.spec_from_file_location(
 _rs = _rs_util.module_from_spec(_rs_spec)
 _rs_spec.loader.exec_module(_rs)
 
-
-def _rs_rows(new, null, evals=100):
-    run = lambda ms, n=100: {"solve_ms": ms, "ref_ms": 10.0, "evals": n}
-    return {"old": [run(1000.0)] * 3, "new": [run(new, evals)] * 3,
-            "null": [run(null)] * 3}
-
-
-R.check("release_speed: a planted 1.5x slowdown is red", _rs.judge(_rs_rows(1500.0, 1030.0))[0])
-R.check("release_speed: a slowdown inside the null is green", not _rs.judge(_rs_rows(1020.0, 970.0))[0])
-R.check("release_speed: more evaluations than the null moved are red",
-        _rs.judge(_rs_rows(1000.0, 1000.0, evals=105))[0])
+R.check("release_speed: its self-test passes", _rs.self_test() == 0)
 
 sys.exit(R.close("FEATURE CHECKS (DHW SEAM)"))
