@@ -17,7 +17,7 @@ config_flow_steps rc=0 (41 s, logs/008.log)
 cycle_lane rc=0 (190 s, logs/009.log)
 debug_collect rc=0 (2 s, logs/010.log)
 deployment_shape rc=0 (3 s, logs/011.log)
-doc_claims: NOT RUN to its end yet: running for 3 min, last line: No weather forecast available — using current conditions. Predictive optimization will be limited.
+doc_claims rc=0 (358 s, logs/012.log)
 edge: NOT RUN
 entities: NOT RUN
 env_drift: NOT RUN
