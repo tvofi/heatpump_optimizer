@@ -729,4 +729,4 @@ tests/entities.py exit=1 inside coverage-ratchet, logs/001-entities.log
     | 4 of 3356 ENTITY CHECKS FAILED
 NOTE the plan names no closures, no mutation: ask another record or GitHub for these
 REASON: stress rc=1: FAIL no scenario exceeds its own recorded cost by the budget factor  [winter/tariff+cycle at 253.2x its reference vs its own budget 207.3x (recorded 69.1x x 3); confirmed at median 257.1x over 3 re-solves (min 256.4x, max 257.9x); winter/tariff+pv+cycle at 252.1x its reference vs its ow
-VERDICT: INCOMPLETE
+VERDICT: FAIL
