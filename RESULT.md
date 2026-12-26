@@ -4,8 +4,8 @@ head=288372e6d031e50dd937cf6cffcc929be2e08acd
 base=origin/main at bb113e71a625d0147772f1ef50977e09192b802e (set by update-ref, no fetch after)
 main=bb113e71a625d0147772f1ef50977e09192b802e
 tree=cd664a75980c063837c8c495be74234973dedb1b
-python (typing venv): not set up
-numpy (ci venv): not set up
+python (typing venv): 3.14.7
+numpy (ci venv): 2.5.5
 
 Planned commands, each with its rc or NOT RUN:
 - setup-typing: rc=0
