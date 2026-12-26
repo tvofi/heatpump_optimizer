@@ -25,3 +25,4 @@
 {"site": "custom_components/heatpump_optimizer/dhw_charges.py:416 GUARD_OFF", "driver": "tests/features_plan.py", "seconds": 823.4, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/dhw_charges.py:416 GUARD_OFF", "driver": "tests/boost_drift_replay.py", "seconds": 251.2, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/dhw_charges.py:416 GUARD_OFF", "driver": "tests/features.py", "seconds": 1152.8, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/dhw_charges.py:416 GUARD_OFF", "driver": "tests/optimality.py", "seconds": 246.0, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}

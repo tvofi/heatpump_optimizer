@@ -17,6 +17,7 @@
     "tests/features_surface.py",
     "tests/guard_pins.py",
     "tests/manual_plan.py",
+    "tests/optimality.py",
     "tests/plan_view.py",
     "tests/validate.py"
    ],
@@ -42,7 +43,6 @@
     "tests/features_cycle.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
-    "tests/optimality.py",
     "tests/solar_alignment.py",
     "tests/stress.py",
     "tests/structure.py",
