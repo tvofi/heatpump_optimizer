@@ -15,6 +15,7 @@ A stored key that changes neither the solver's parameters nor its settings is na
 are the same. ``time`` prints the CPU seconds of a whole solve for that many groups under either step.
 ``follow`` lives a day of a ``FOLLOWED`` house in the same plant, planning anew from the plant's state every STEPS quarter-hours (2 is the product's
 own interval, 8 the form's longest), and scores what was run; its lines are ``read``'s rows. The plant loses LOSS times what is planned.
+VARIANTS is a count, or FIRST-END for further draws of the same day, which ``read`` joins to the earlier ones.
 """
 import os
 
@@ -236,7 +237,8 @@ def follow(out, name, steps, variants=5, loss=1.0):
     d = {"row": 1000 + 10 * list(FOLLOWED).index(name) + every + round(1000 * (float(loss) - 1.0)), "label": f"{name}, followed, planned every {every * 15} min, losing {loss} times the plan", "unread": unread,
          "valve": params.mixing_valve_mode, "dhw": False}
     h = None
-    for v in range(int(variants)):
+    first, end = map(int, str(variants).split("-")) if "-" in str(variants) else (0, int(variants))
+    for v in range(first, end):
         for arm, law in (("old", OLD), ("new", NEW)):
             state, space, valve, cpu = start, np.zeros(N), np.full(N, np.nan), 0.0
             for at in range(0, N, every):
@@ -266,7 +268,12 @@ def follow(out, name, steps, variants=5, loss=1.0):
 
 
 def read(*paths):
-    rows = sorted((json.loads(line) for path in paths for line in open(path, encoding="utf-8")), key=lambda d: d["row"])
+    joined = {}
+    for d in (json.loads(line) for path in paths for line in open(path, encoding="utf-8")):
+        same = joined.setdefault(d["row"], d)
+        for arm in ("old", "new") if same is not d else ():
+            same[arm] += d[arm]
+    rows = sorted(joined.values(), key=lambda d: d["row"])
     print("| row | setup | valve | number old | new - old | spread old / new | cold K.h old / new | hot K.h old / new | plan off by, K old / new | verdict |\n" + "|---" * 10 + "|")
     tally, seen, cpu = {}, {}, []
     for d in rows:
