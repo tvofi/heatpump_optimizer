@@ -12575,7 +12575,7 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": null,
     "commit": null,
     "last_step": null,
@@ -13726,7 +13726,7 @@
    ],
    "brief": "Move M8, the learner state: design d412c22068 (design/r12-move-m8-learner-state), design review approve 0bd8ef38b2. Held on the merge of R12-OWNER-CIRCULATION-PLANNING and on simplify part P06 (no roster row yet). Opus: it cuts state shared by all learners.",
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "note": "overlap admitted (R12-TEXT-comments-production, R12-TEXT-verify-comments): Coordinator 25 December: the group has verdicts and issues and had no row."
    },
    "carry": [
@@ -14605,7 +14605,7 @@
    "source": "user",
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
+    "stage": "handoff",
     "branch": null,
     "commit": null,
     "last_step": null,
@@ -15041,7 +15041,7 @@
    "source": "user",
    "wave": 12,
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": null,
     "commit": null,
     "last_step": null,
@@ -15219,7 +15219,7 @@
    "source": "user",
    "brief": "Part 2 of the approved cut of R12-OWNER-STATELESS-DOCS (coordinator, 26 December): move closed carry files, the finished roster file and built design folders to dev/archive/ text unchanged, cut spent sections of RULINGS.md verbatim into dev/archive/, move the history passages of archscore ABOUT.md, and remove CODEOWNERS lines naming paths that do not exist without any file losing its owner. Job fix-r12-stateless-docs-p2-records-moves, after the p1 moves; opus reviews the carry table. No chain predecessor; finishes before R12-CLOSEOUT-CLEANUP.",
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": null,
     "note": "overlap admitted (R12-TEXT-dev-docs): Approved cut of R12-OWNER-STATELESS-DOCS: the records part runs on its own beside the chain."
    }
