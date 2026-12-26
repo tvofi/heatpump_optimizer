@@ -1,0 +1,20 @@
+Never send push notifications. No tool footer, trailer or session link in any commit, body or comment. Pin identity: `git config user.name hpo-fixer && git config user.email 70032254+tvofi@users.noreply.github.com`. If python3 is older than 3.12 or lacks numpy, start each Bash call with `eval "$(bash .claude/hooks/session-start.sh --env-lines)"`. No Bash call blocks longer than 240 s: run long commands in the background and wait with a Monitor, re-armed on expiry. Owner ruling 2026-12-23: prepr.sh, open_pr.sh, update_pr.sh and handoff_push.sh always run SCOPED: `export PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1` in the calling shell before each, and check its log says the code steps were skipped. Never set PREPR_FULL. The gate runs with GATE_SCOPE=auto. Never end your turn before your brief's return ref is pushed. Never work around a hook; never edit .claude/settings.json.
+
+Comms (owner ruling): `git fetch origin cb841675c324d4c231eabb7ad5134e326f97adbf && git show cb841675c324d4c231eabb7ad5134e326f97adbf:ADDENDUM.md` and follow it with the topic named on the last line: a heartbeat every 10 minutes and an inbox you obey. It never overrides the brief.
+
+---
+
+CLOUD CI-PROXY seat. Never send push notifications. Write no Claude Code footer, no Co-Authored-By or Claude-Session trailer and no claude.ai session link in any commit you produce; check with `git log --format=%B` before pushing.
+Setup: `git fetch --unshallow --tags origin`. Pin identity: `git config user.name hpo-fixer && git config user.email 70032254+tvofi@users.noreply.github.com`. The session-start `toolchain:` line says whether venv-ci's python3 is on PATH: on REFUSE, start each Bash call with `eval "$(bash .claude/hooks/session-start.sh --env-lines)"`. Then run `bash tools/audit/seat/cloud-setup.sh --check`; on REFUSE push FAIL.md as in step 3 with the refusal text, and stop.
+Never wait in one tool call longer than 240 s; run long commands in the background with output to a log and poll. Never end your turn before the result ref is pushed.
+Discovery reads go through Agent subagents if the frugal routing guard refuses inline work; never set FRUGAL_ALLOW_INLINE and never edit .claude/settings.json. Never work around a hook.
+
+ROLE: mechanical mutation-pin job, shard 1 of 1 for #4851. Run one command; change nothing in any pull request, never push to a pull request branch, a batch/ ref or main. A site that no test kills is reported by the runner in survivors.txt. Never triage it, never write a test for it.
+1. `git fetch origin 7b0714e4242ca1ce581cfe691891bf856bfd8721 && git show 7b0714e4242ca1ce581cfe691891bf856bfd8721:pin_stack.sh > $HOME/pin_stack.sh`. Run everything from the repository checkout. If python3 is older than 3.12 or lacks numpy, start each call with `eval "$(bash .claude/hooks/session-start.sh --env-lines)"`.
+2. Start it detached, never as a harness background command (those are cut at 2 h): `setsid nohup bash $HOME/pin_stack.sh 4851 d1924d8eb4b6d814e2155c8e47f4bb890c9b9993 fa69ae2fb1992634530fb69c4fd98d22a882fb55 refs/heads/handoff-wip/r12-pins-4851-base 1 1 > $HOME/pin.log 2>&1 & echo $!`. It may take 4.5 hours. Wait on $HOME/pin.log for `PIN-DONE|PIN-FAIL|pin rc=|Traceback`, polling at most every 240 s. The printed pid is only the launcher and may exit at once: the run is alive while `pgrep -f 'mutation_table.py --pin-killed'` prints a pid, and pin-run.txt stays silent for long stretches. It has failed only when that prints nothing twice, 60 s apart, and pin.log has no PIN-DONE. Run nothing else heavy on the box.
+3. On PIN-DONE, stop: the runner has pushed the measured ledger rows to refs/heads/handoff-wip/r12-pins-4851-1of1. On any failure push an orphan commit holding FAIL.md (last 60 lines of $HOME/pin.log and $HOME/pin-run.txt, host paths removed, and the output of `dmesg | tail -5`, `free -m` and `nproc`) to refs/heads/handoff-wip/r12-pins-4851-1of1, and stop.
+
+
+End of the job: after your return ref is pushed, cancel all monitors and background commands and end the session.
+
+Comms topic `pins-4851-stack-1of1`
