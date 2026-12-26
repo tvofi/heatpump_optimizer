@@ -66,12 +66,12 @@ self-test post-merge-record-line rc=0 (0 s, logs/057.log)
 self-test post-merge-bookkeeping rc=0 (4 s, logs/058.log)
 self-test roster-queue-runner rc=0 (2 s, logs/059.log)
 self-test topic-grammar rc=0 (0 s, logs/060.log)
-self-test mutant-driver: NOT RUN
-self-test handover-prompt: NOT RUN
-self-test pr-merger: NOT RUN
-self-test moved-path-reader: NOT RUN
-self-test plan-page: NOT RUN
-self-test open-driver: NOT RUN
+self-test mutant-driver rc=0 (35 s, logs/061.log)
+self-test handover-prompt rc=0 (0 s, logs/062.log)
+self-test pr-merger rc=0 (22 s, logs/063.log)
+self-test moved-path-reader rc=0 (0 s, logs/064.log)
+self-test plan-page rc=0 (0 s, logs/065.log)
+self-test open-driver rc=0 (1 s, logs/066.log)
 self-test ref-pruner: NOT RUN
 self-test round-closeout: NOT RUN
 self-test record-row-generator: NOT RUN
