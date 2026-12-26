@@ -2036,6 +2036,177 @@ def hub_objects_join() -> None:
             (grew, env) == ([True, True, False], {"x": frozenset({both})}), f"got {grew} {env}")
 
 
+#: Functions that are handed a callable and its arguments, and the jobs they are handed.
+_FORWARDED = """
+
+def _off(fn, *args):
+    return fn(*args)
+
+
+def _off_twice(fn, *args):
+    return _off(fn, *args)
+
+
+def _off_loop(hass, fn, *args):
+    hass.run(fn, *args)
+
+
+def _off_named(cfg, fn):
+    fn(cfg)
+
+
+def _reads(cfg):
+    return cfg.x
+
+
+def _within(fn, cfg):
+    def g(c):
+        fn(c)
+    _calls(g, cfg)
+
+
+def _later(fn, cfg):
+    _within(fn, cfg)
+
+
+def _run(fn, cfg):
+    return fn(cfg)
+
+
+def _run_last(cfg, fn):
+    return fn(cfg)
+
+
+def _made(fn):
+    return functools.partial(_run, fn)
+
+
+@dataclasses.dataclass
+class _Plain:
+    cb: object = None
+    cfg: object = None
+
+    def go(self):
+        self.cb(self.cfg)
+
+
+@dataclasses.dataclass
+class _Post(_Plain):
+    def __post_init__(self):
+        self.cb(self.cfg)
+
+
+@dataclasses.dataclass
+class _Lib(threading.Thread):
+    cb: object = None
+    cfg: object = None
+
+
+class _New:
+    def __new__(cls, cb, cfg):
+        cb(cfg)
+        return object.__new__(cls)
+
+
+class _Meta(type):
+    def __call__(cls, cb, cfg):
+        cb(cfg)
+
+
+class _Metaclassed(metaclass=_Meta):
+    pass
+
+
+def _swapped(cls):
+    def made(cb, cfg):
+        cb(cfg)
+    return made
+
+
+@_swapped
+class _Decorated:
+    pass
+
+
+class _Kept:
+    def __init__(self, fn):
+        self.fn = fn
+
+    def go(self, cfg):
+        self.fn(cfg)
+"""
+
+#: Building a class runs what it is given only through code of its own, or code outside the package.
+_BUILT = [("which only keeps them", 0, "_Plain(_bump, {H})"), ("which a method calls later", 1, "_Plain(_bump, {H}).go()"),
+          ("in __post_init__", 1, "_Post(_bump, {H})"), ("in __new__", 1, "_New(_bump, {H})"),
+          ("over a library's base", 1, "_Lib(_bump, {H})"), ("by a metaclass", 1, "_Metaclassed(_bump, {H})"),
+          ("by a decorator", 1, "_Decorated(_bump, {H})")]
+
+#: A forwarder bound in one step and called in a later one: the callable and the hub reach it apart, in either order.
+_PARTIALS = {
+    "the callable first": "functools.partial(_run, _bump)({H})",
+    "the hub first": "functools.partial(_run_last, {H})(_bump)",
+    "the callable by keyword": "functools.partial(_run_last, fn=_bump)({H})",
+    "through *args": "functools.partial(_off, _bump)({H})",
+    "called on a later line": "run = functools.partial(_run, _bump)\nrun({H})",
+    "returned by a helper": "_made(_bump)({H})",
+    "kept on an object": "_Kept(functools.partial(_run, _bump)).go({H})",
+    "a partial of a partial": "functools.partial(functools.partial(_run, _bump), {H})()",
+    "a value that is a callable too": "functools.partial(_run, _bump, cfg={H})()",
+}
+
+
+def hub_forwarders() -> None:
+    """A function handed a callable and its arguments is read once per callable. Read once for all its callers it hands
+    each callable the arguments of every other: a write nobody makes, and as many contexts below it as there are ways
+    to grow the arguments of all."""
+    from archscore.metrics import common as C
+
+    def sites(prog: str) -> int:
+        return _sites(cycle=prog.replace("{H}", HUB), extra=_FORWARDED)
+    for label, reads, bumps in (
+            ("a call", "_off(_reads, {A})", "_off(_bump, {B})"),
+            ("two calls deep", "_off_twice(_reads, {A})", "_off_twice(_bump, {B})"),
+            ("a caller outside the package", "_off_loop(self.hass, _reads, {A})", "_off_loop(self.hass, _bump, {B})"),
+            ("keywords", "_off_named({A}, fn=_reads)", "_off_named({B}, fn=_bump)"),
+            ("a nested def", "_within(_reads, {A})", "_later(_bump, {B})"),
+            ("a nested def another callable was read through first", "_later(_bump, {B})", "_within(_reads, {A})")):
+        def at(a: str, b: str) -> int:
+            return sites(f"{reads}\n{bumps}".replace("{A}", a).replace("{B}", b))
+        got = at("{H}", "{H}")
+        R.check(f"hub_solve_writes forwarder through {label}: the writer is handed the hub == 1", got == 1, f"got {got}")
+        if "nested" not in label:
+            got = at("{H}", "object()")
+            R.check(f"hub_solve_writes forwarder through {label}: another job is handed the hub == 0", got == 0, f"got {got}")
+
+    def contexts(n: int) -> int:
+        """The contexts below ``n`` jobs, each handed over by a step of its own, so that they arrive one by one."""
+        jobs = "".join(f"\n\nclass _Box{i}:\n    def __init__(self, held):\n        self.held = held\n"
+                       f"\n\ndef _made{i}(box):\n    return box\n\n\ndef _job{i}(box):\n    held = _made{i}(box)\n    return held\n"
+                       f"\n\ndef _step{i}():\n    _step{i + 1}()\n    _off(_job{i}, _Box{i}(_bump))\n" for i in range(n))
+        _sites(cycle="_step0()", extra=_FORWARDED + jobs + f"\n\ndef _step{n}():\n    pass\n")
+        return sum(len(e._returns_memo) for e in C._ENGINES.values())
+    few, many = contexts(8), contexts(32)
+    R.check("common.Engine: the contexts of the jobs one forwarder is handed grow with their number, not its square",
+            0 < few and many <= 5 * few, f"8 jobs {few}, 32 jobs {many}")
+    held = ("inst", ("m", "K"), (("a", ("obj", ("_opt_config",), None)),))
+    got = C.Engine._reading({"cb": frozenset({("part", ("fn", "m:K.go", held), 1)}), "n": frozenset({held})})
+    R.check("common.Engine: a call is told apart by the callable it hands over, not by the object that one is bound to",
+            got == ("cb", ("fn", "m:K.go")), f"got {got}")
+    one, two = ("fn", "m:f", None), ("fn", "m:g", None)
+    got = C.Engine._reading({"cb": frozenset({one, two})}, ("fn", one[:2]))
+    R.check("common.Engine: a call that hands over several is told apart by the callable its caller is read for",
+            got == ("several", one[:2]), f"got {got}")
+    for label, prog in _PARTIALS.items():
+        got = sites(prog)
+        R.check(f"hub_solve_writes forwarder through a partial, {label} == 1", got == 1, f"got {got}")
+    for label, want, call in _BUILT:
+        got = sites(call)
+        R.check(f"hub_solve_writes: a class built of a writer and a hub, {label} == {want}", got == want, f"got {got}")
+    got = sites("functools.partial(_run, _bump)(object())")
+    R.check("hub_solve_writes forwarder through a partial that is handed no hub == 0", got == 0, f"got {got}")
+
+
 #: One callable of the package per ``ast.expr`` class a call can name it by; None is a class that never
 #: evaluates to a callable.
 _CALLEES = {
@@ -2442,6 +2613,7 @@ def main() -> int:
     hub_r12_precision()
     hub_reaches()
     hub_objects_join()
+    hub_forwarders()
     hub_ways_in()
     payload_corpus()
     override_corpus()
