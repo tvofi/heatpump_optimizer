@@ -77,3 +77,46 @@
   solver-work baseline: solving 54 scenarios from origin/main in a pristine worktree, to compare computed against computed (#387); this is the sweep's cost again
   solver-work baseline: 54 scenarios from origin/main (fa4cebecc866), captured in 99 s on this machine
   solve-time guard: reference solve 22.4 ms of CPU on this machine, budget 387x that per scenario (= 8.7 s of CPU), sweep budget 69x, absolute wall ceiling 600000 ms
+  ok   all 54 combinations satisfy the invariants
+  ok   the comfort floor is never breached beyond what physics forces
+  ok   hot water is available when promised
+  ok   the solve-time guard calibrated against a reference solve per scenario
+  reference solve over the sweep: 21.9 / 22.6 / 23.2 ms of CPU (min/median/max of 61 samples); the same samples in wall clock: 21.9 / 22.6 / 23.2 ms -- the wall spread is the machine's load, the CPU spread is all the guard has to tolerate
+  calibration overhead: 1.4 s of wall clock for 61 samples
+  worst scenario: shoulder/tariff+pv+cycle used 7353 ms of CPU = 324.6x its 22.6 ms reference; budget is 387x
+  ok   every scenario's solve costs what it should, in CPU, for this machine
+  ok   every scenario has a per-scenario budget on record
+  FAIL no scenario exceeds its own recorded cost by the budget factor  [winter/tariff+cycle at 253.2x its reference vs its own budget 207.3x (recorded 69.1x x 3); confirmed at median 257.1x over 3 re-solves (min 256.4x, max 257.9x); winter/tariff+pv+cycle at 252.1x its reference vs its own budget 212.0x (recorded 70.7x x 3); confirmed at median 255.3x over 3 re-solves (min 254.7x, max 258.0x)]
+  ok   no scenario got dramatically cheaper without a re-record
+  no scenario in the kernel doubt band
+  ok   every scenario in the kernel doubt band was re-measured on both trees (round-5 D9-07)
+  solver work: 54 of 54 scenarios judged against the baseline captured beside this run, at 1.80x; 0 re-planned by this branch, 0 new here, 0 dropped
+  ok   the solver-work counter counted something for every scenario
+  ok   the simulate-work meter and the kernel-cost meter counted something for every scenario (#1229, round-5 D9-07)
+  ok   this tree's solver work has a baseline to be judged against
+  ok   the baseline capture carries simulate counts, kernel seconds and solve CPU this meter can read (#1229, round-5 D9-07, R10 D9-s3-01)
+  ok   no scenario's solver work grew on an unchanged plan
+  ok   no scenario's simulate work grew on an unchanged plan (#1229)
+  ok   no scenario's simulate kernel got slower per call on an unchanged plan (round-5 D9-07)
+  whole-solve CPU: median 1.004x of the baseline beside this run over 54 of 54 covered scenarios, on work the counts vouch for; factor 1.414x
+  ok   the whole-solve CPU channel judged every covered scenario (R10 D9-s3-01)
+  ok   the sweep's solves did not get slower per unit of counted work, median over the covered scenarios (R10 D9-s3-01)
+  ok   production calls were captured on this tree and the baseline
+  production calls: 20 of 20 family members judged against origin/main (fa4cebecc866) in 88 s; re-planned: []; new on this branch: []
+  ok   the production-call meter counted every scenario on both trees
+  FAIL no scenario's production calls grew past what its work counts vouch for, on an unchanged plan (round 9)  [typical_slab/winter: 470789 production calls against the baseline's 446860 = 1.054x on work the counts vouch at 1.002x, over the 1.05x allowance (thermal_model.py +23128, cop_law.py +699, valve_store.py +277); interpreter work outside the named seams -- a per-row loop, an uncached property, a repeated pass -- moves no evaluation or simulate count and sits under the 3.0x CPU factor, so this is the only channel that sees it]
+  ok   the production-call check covers at least 15 of 20 families
+  warm production calls: 20 of 20 family members judged; re-planned: []; new on this branch: []
+  ok   the warm production-call meter counted every scenario on both trees
+  FAIL no warm scenario's production calls grew past what its work counts vouch for  [typical_slab/winter: 473439 production calls against the baseline's 449510 = 1.053x on work the counts vouch at 1.002x, over the 1.05x allowance (thermal_model.py +23123, cop_law.py +699, valve_store.py +277)]
+  ok   the warm production-call check covers at least 15 of 20 families
+  ok   no warm scenario's solver evaluations grew past SCENARIO_WORK_FACTOR
+  ok   no warm scenario's simulate steps grew past SCENARIO_WORK_FACTOR
+  ok   the warm solver-work check covers at least 15 of 20 families
+  ok   the solver-work check still covers most of the sweep
+  ok   the solver-work floor is a literal, not an environment override
+  ok   the room history at 32 rooms by 672 rows stores under 0.5 MB at indent 2 and holds under 8 MB
+  ok   its report costs less than one reference solve
+
+-- Memory (D9-04)
+  empty-probe baseline (same imports, no scenario): 128.4 MiB of RSS, subtracted from every probe below
