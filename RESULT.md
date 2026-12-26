@@ -5,7 +5,7 @@ target=03d37f3ab22a3f7335032cec130ba3bd633485ab
 main=5b44b10d9568a950a21596fb828b72a1576135c3
 tree=19d29c373cf002c72ab5a6ea465e54eb511ed947
 
-class_ratchet: NOT RUN
+class_ratchet rc=0 (79 s, logs/000.log)
 structure: NOT RUN
 arch_score_head: NOT RUN
 assistant: NOT RUN
