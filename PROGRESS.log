@@ -164,3 +164,4 @@
 1798283034 HB waits for done-mut
 1798283307 HB waits for done-mut
 1798283558 HB alive
+1798283584 CKPT ETA to handoff about 2 h (near 13:15 UTC), nearly all test runs. Still running: mutants of the slow-machine and cap rules. Done: scoped tests green (features 6486, entities 3401, plan 529), published data equal to part 2, slow-machine 12 h: 0 cut, 1 solve per interval. Next: merge r12-batch-g-join, port the fuse part to fuse_advisor.py, rerun tests, 12 h check and replay on the merged head snapshot 9c68fe477031
