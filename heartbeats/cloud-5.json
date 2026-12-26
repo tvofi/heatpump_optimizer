@@ -1,6 +1,6 @@
 {
   "worker": "cloud-5",
-  "updated_at": "2026-12-26T19:16:55Z",
+  "updated_at": "2026-12-26T19:21:15Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,7 +9,7 @@
     "design-r12-seam-actuation-feedback-p2-r3",
     "desrev-r12-owner-setup-tests-40810414"
   ],
-  "load_avg": "0.30",
-  "mem_free_mb": 14454,
-  "note": "claimed design-r12-seam-actuation-feedback-p2-r3, desrev-r12-owner-setup-tests-40810414; 3 active"
+  "load_avg": "1.79",
+  "mem_free_mb": 13987,
+  "note": "polling; 3 active"
 }
