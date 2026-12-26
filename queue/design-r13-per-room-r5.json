@@ -1,0 +1,14 @@
+{
+  "id": "design-r13-per-room-r5",
+  "role": "designer",
+  "model": "pro",
+  "topic": "r13-per-room-r5",
+  "pr": null,
+  "head": "13d3703a2a52565b8757109b44d96bc4360ab0eb",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/design-r13-per-room-r5.md",
+  "return_refs": [
+    "refs/heads/design/r13-per-room-r5"
+  ],
+  "created_at": "2026-12-26T17:40:37Z"
+}
