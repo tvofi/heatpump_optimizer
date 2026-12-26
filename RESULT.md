@@ -30,7 +30,7 @@ self-test probe-bridge rc=0 (0 s, logs/021.log)
 self-test plan-public rc=0 (1 s, logs/022.log)
 self-test outside-intake rc=0 (10 s, logs/023.log)
 self-test bottleneck-alert rc=0 (0 s, logs/024.log)
-self-test scorecard: NOT RUN
+self-test scorecard rc=0 (3 s, logs/025.log)
 self-test toolchain: NOT RUN
 self-test replay_draws: NOT RUN
 self-test round-metrics: NOT RUN
