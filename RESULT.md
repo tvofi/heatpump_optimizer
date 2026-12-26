@@ -14,4 +14,5 @@ arch_times_old: NOT RUN to its end yet: running for 21 min, last line: ok   a ri
 arch_score_head: NOT RUN
 
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
+The script was ended from outside; what is marked NOT RUN did not run.
 VERDICT: INCOMPLETE
