@@ -64,18 +64,18 @@ self-test regret-oracle rc=0 (38 s, logs/055.log)
 self-test self-tests-outside-seat rc=0 (443 s, logs/056.log)
 self-test ci-watcher rc=0 (2 s, logs/057.log)
 self-test cloud-dispatcher rc=0 (13 s, logs/058.log)
-self-test cloud-relay: NOT RUN to its end yet: running for 3 min, last line: ok   a PR past the slot bound is not launched and is owed QUEUED on the level
-self-test obligations-ledger: NOT RUN
-self-test post-merge-record-line: NOT RUN
-self-test post-merge-bookkeeping: NOT RUN
-self-test roster-queue-runner: NOT RUN
-self-test owed-line-reader: NOT RUN
-self-test topic-grammar: NOT RUN
-self-test detached-launcher: NOT RUN
-self-test delivery-row-writer: NOT RUN
-self-test failure-log-reader: NOT RUN
-self-test features-block: NOT RUN
-self-test mutant-driver: NOT RUN
+self-test cloud-relay rc=0 (198 s, logs/059.log)
+self-test obligations-ledger rc=0 (2 s, logs/060.log)
+self-test post-merge-record-line rc=0 (0 s, logs/061.log)
+self-test post-merge-bookkeeping rc=0 (4 s, logs/062.log)
+self-test roster-queue-runner rc=0 (2 s, logs/063.log)
+self-test owed-line-reader rc=0 (0 s, logs/064.log)
+self-test topic-grammar rc=0 (0 s, logs/065.log)
+self-test detached-launcher rc=0 (0 s, logs/066.log)
+self-test delivery-row-writer rc=0 (0 s, logs/067.log)
+self-test failure-log-reader rc=0 (0 s, logs/068.log)
+self-test features-block rc=0 (0 s, logs/069.log)
+self-test mutant-driver rc=0 (34 s, logs/070.log)
 self-test handoff-push: NOT RUN
 self-test handover-prompt: NOT RUN
 self-test pr-merger: NOT RUN
