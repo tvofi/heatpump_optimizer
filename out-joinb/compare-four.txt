@@ -1,0 +1,52 @@
+RULE 2026-12-26.1 | HOT WATER, the same bar for both trees: short when it misses more than the other by over main's null and more than 0.5 K*h in the day; whatever the size,
+a miss inside a use window beyond main's null, or over 2 K under what a window asks for as it opens. Per price, paired: worse when the mean is or two prices alone are; one alone is played twice more.
+A dearer row where MAIN is short is not worse on the first day unless the rooms' extra warmth is over a tenth of the hot water gained; the day after has its say in tally.py.
+ROWS 4 | not worse on the first day: {}
+NOISE on main, spread over the variants (median, 95th percentile, most): {'number': [0.415, 0.595, 0.601], 'cold': [0.036, 0.053, 0.053], 'hot': [0.0, 0.0, 0.0], 'water': [0.002, 0.004, 0.004], 'over': [0.0, 0.0, 0.0], 'starts': [1.0, 3.55, 4.0]}
+PLANNED OVER THE PUMP'S MAXIMUM, not delivered and not paid for: rows over 0.05 kWh on main and on the head: [0, 0] | most, kWh: [0.0, 0.0]
+STORE OVER THE USER'S LIMIT ALONE, more on the head than on main (the head's own stop for emitters and tap allows it above that): 0 []
+ROOMS COLDER THAN MAIN'S, any K*h more under the minimum or 0.1 K lower at the coldest:
+2
+   extra two tank + wood coil, learned leaky, pump worse: under the minimum 0.03 -> 0.05 K*h, coldest 16.96 -> 16.93 C, minimum 17.0
+   extra two tank + wood coil, start price: under the minimum 0.06 -> 0.05 K*h, coldest 16.91 -> 16.67 C, minimum 17.0
+STORE KEPT HOT FOR NOTHING, over half of the head's extra store heat above what taps (windows and run-up) or emitters ask in the step:
+0
+COMBI PLANS WITHOUT A STOP TEMPERATURE PER STEP (judged by the user's limit alone): 0
+HOT WATER WITH NO PUBLISHED REQUIREMENT (reads as never short): 0 []
+SECONDS {'main': 259, 'head': 192}
+PLANTS APART by more than 0.02 K for main's own plan: 0 []
+A PLAN'S OWN TREE DOES NOT GIVE BACK ITS PUBLISHED OBJECTIVE (0.01), any variant: 0 []
+
+INCOMPLETE: 0
+
+REFUSED: THE PLAN'S WALK IS NOT THE PUBLISHED ONE: 0
+
+NOT PLAYED: 0
+
+ONLY THE HEAD FAILS: 0
+
+ONLY MAIN FAILS: 0
+
+BOTH FAIL: 0
+
+HARD POINT WORSE: 0
+
+A HARD POINT IN ONE PRICE ALONE: 1
+   extra two tank + wood coil, learned leaky, pump worse: rooms colder than their minimum: LEANS: number +0.294 (160.22 -> 160.52; noise 0.266), bill 98.73 -> 97.02, cold 0.03 -> 0.05, water 0.12 -> 0.13, opening 0.47 -> 0.48, starts 3.00 -> 3.50
+        by the head's own yardstick: LEANS: number +0.257
+
+WORSE: 0
+
+ROOMS WARMER BY MORE THAN A TENTH OF THE HOT WATER GAINED: 0
+
+DEARER, BUT MAIN'S PLAN LEAVES HOT WATER SHORT: 0
+
+WORSE ON THE HEAD'S YARDSTICK ALONE: 0
+
+LEANS WORSE, WITHIN THE NOISE: 3
+   extra two tank + valve smart_write, quiet hours: LEANS: number +0.613 (104.33 -> 104.95; noise 0.601), bill 42.60 -> 41.82, water 1.88 -> 1.88, opening 7.09 -> 7.09, starts 2.00 -> 2.50
+        by the head's own yardstick: LEANS: number +0.563
+   extra two tank + wood coil, quiet hours: LEANS: number +0.361 (70.92 -> 71.28; noise 0.247), bill 28.17 -> 27.97, cold 0.04 -> 0.03, water 1.82 -> 1.82, opening 6.74 -> 6.74, starts 3.00 -> 3.00
+        by the head's own yardstick: LEANS: number +0.381
+   extra two tank + wood coil, start price: LEANS: number +0.550 (66.33 -> 66.88; noise 0.563), bill 30.76 -> 28.82, cold 0.06 -> 0.05, water 0.12 -> 0.12, window 0.01 -> 0.01, opening 0.44 -> 0.44, starts 3.00 -> 4.00
+        by the head's own yardstick: LEANS: number +0.507

@@ -1,0 +1,1 @@
+MAIN'S KEPT SIDE: rows 4 | kept with four plans 3 | first plan solved again and not the same 0 | heat kept from another walk, solved in full 0 | not kept, solved in full 1
