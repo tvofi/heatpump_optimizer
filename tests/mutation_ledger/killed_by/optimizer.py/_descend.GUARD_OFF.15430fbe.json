@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_descend GUARD_OFF 15430fbe",
-  "killed_by": "tests/features_plan.py",
-  "old": "    if memo is not None and key in memo:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_plan.py from rc=0 failed=0 to rc=1 failed=4."
-}
