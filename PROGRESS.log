@@ -7,3 +7,4 @@
 1798278908 CKPT first run failed on missing scipy/threadpoolctl in test venv (my pre-built venv skipped the manifest install); installed them, re-running driver snapshot 69baa92a53c4
 1798278919 HB waits for done-batchg
 1798279114 HB waits for never-appears-batchg
+1798279186 DONE Batch G stable HA 2026.12.3 at 29f5879b: VERDICT PASS (72 of 72), published ciproxy/batch-g-nightly-stable-29f5879b
