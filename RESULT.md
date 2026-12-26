@@ -78,7 +78,7 @@ self-test governance-cost rc=0 (4 s, logs/069.log)
 self-test body-patch rc=0 (42 s, logs/070.log)
 self-test regret-oracle rc=0 (44 s, logs/071.log)
 self-test self-tests-outside-seat rc=0 (611 s, logs/072.log)
-self-test ci-watcher: NOT RUN
+self-test ci-watcher rc=0 (3 s, logs/073.log)
 self-test cloud-dispatcher: NOT RUN
 self-test cloud-relay: NOT RUN
 self-test obligations-ledger: NOT RUN
