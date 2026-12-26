@@ -59,8 +59,8 @@ self-test governance-cost rc=0 (3 s, logs/050.log)
 self-test body-patch rc=0 (35 s, logs/051.log)
 self-test regret-oracle rc=0 (37 s, logs/052.log)
 self-test self-tests-outside-seat rc=0 (516 s, logs/053.log)
-self-test cloud-dispatcher: NOT RUN
-self-test cloud-relay: NOT RUN
+self-test cloud-dispatcher rc=0 (16 s, logs/054.log)
+self-test cloud-relay: NOT RUN to its end yet: running for 3 min, last line: ok   P12 hold-all (2026-11-11): a verdict returning while an update runs is relayed on the next pass (probe_arm ran with the job live)
 self-test obligations-ledger: NOT RUN
 self-test post-merge-record-line: NOT RUN
 self-test post-merge-bookkeeping: NOT RUN
