@@ -47,3 +47,4 @@
 1798252807 HB waits for done-t9
 1798252974 HB waits for done-t10
 1798253211 HB waits for done-t10
+1798253387 CKPT law frozen (follow10): level target, start at water plus lift, offset learnt only from a pump that ignores its sent target; 0 of 21 floor rows worse at one price, starts 515 to 281; final matrix, fresh rows and real solver running, about 100 min snapshot e987ec5e42b1
