@@ -43,10 +43,10 @@ from typing import Any, Callable
 
 from homeassistant.util import dt as dt_util
 
+from . import early_cutoff, supply_hold
 from .const import CONF_OUTDOOR_TEMP_ENTITY, MODE_OFF
 from .entry_config import EntryConfig
 from .pump_arbiter import ArbiterInputs, ArbiterState, ran_kw, state_for, supply_on, supply_switch
-from .supply_hold import freeze_span
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -66,8 +66,8 @@ class FrostRecord:
 
     #: The latch (:func:`_active`); ``None`` unset or opted out.
     latched: bool | None = None
-    #: Until when (UTC) the learners freeze for a held run (:func:`_note_run`).
-    ran_until: datetime | None = None
+    #: When a held run was last seen (UTC): what the learners' samples are judged by.
+    ran_at: datetime | None = None
 
 
 def _record(held: ArbiterState) -> FrostRecord:
@@ -110,8 +110,7 @@ def _active(held: ArbiterState, inp: ArbiterInputs) -> bool:
     return bool(rec.latched)
 
 
-def gate(held: ArbiterState, inputs: Callable[[], ArbiterInputs], value: bool | None,
-         now: datetime | None = None) -> bool | None:
+def gate(held: ArbiterState, inputs: Callable[[], ArbiterInputs], value: bool | None) -> bool | None:
     """``value``, or the hold's write in place of an OFF while the latch is active.
 
     ``True`` ends a hold and passes; ``None`` (nothing to write, or a write
@@ -129,7 +128,7 @@ def gate(held: ArbiterState, inputs: Callable[[], ArbiterInputs], value: bool | 
     held.frost_holding = _active(held, inp)
     if not held.frost_holding:
         return False
-    _note_run(held, inp, now)
+    _note_run(held, inp)
     if supply_on(inp) is False:
         return True
     if supply_switch(inp) is not None:
@@ -137,7 +136,7 @@ def gate(held: ArbiterState, inputs: Callable[[], ArbiterInputs], value: bool | 
     return None
 
 
-def take_off(held: ArbiterState, inp: ArbiterInputs, now: datetime | None = None) -> bool:
+def take_off(held: ArbiterState, inp: ArbiterInputs) -> bool:
     """Whether the early cut-off must not switch the pump off: a hold applies.
 
     On ``True`` the hold takes over from the cut: the arbiter's next pass
@@ -146,7 +145,7 @@ def take_off(held: ArbiterState, inp: ArbiterInputs, now: datetime | None = None
     if not _active(held, inp):
         return False
     held.frost_holding = True
-    _note_run(held, inp, now)
+    _note_run(held, inp)
     return True
 
 
@@ -155,8 +154,8 @@ def holding(held: ArbiterState, inp: ArbiterInputs) -> bool:
     return held.frost_holding and inp.mode != MODE_OFF
 
 
-def _note_run(held: ArbiterState, inp: ArbiterInputs, now: datetime | None) -> None:
-    """Freeze the learners for two intervals where the held pump ran, or may have.
+def _note_run(held: ArbiterState, inp: ArbiterInputs) -> None:
+    """Note the instant for the learners where the held pump runs, or may.
 
     A run is the meter's (``pump_arbiter.ran_kw``); with no reading the pump
     may have run, which is the fail-closed side.
@@ -165,22 +164,26 @@ def _note_run(held: ArbiterState, inp: ArbiterInputs, now: datetime | None) -> N
         return
     power = inp.measured_power_kw
     if power is None or float(power) >= ran_kw(inp):
-        _record(held).ran_until = dt_util.as_utc(now or dt_util.now()) + freeze_span(inp.config)
+        _record(held).ran_at = dt_util.utcnow()
 
 
-def freeze_reason(coord: Any, now: datetime | None = None) -> str | None:
-    """:data:`FREEZE_FROST` while a learner's interval may hold a held run, else ``None``."""
-    return _freeze(state_for(coord), lambda: coord.arbiter_inputs(), now)
-
-
-def _freeze(held: ArbiterState, inputs: Callable[[], ArbiterInputs], now: datetime | None) -> str | None:
-    """:func:`freeze_reason` on the record; ``inputs`` is built only while a hold is
-    on, to note a run seen now."""
-    now = dt_util.as_utc(now or dt_util.now())
+def departed(held: ArbiterState, inputs: Callable[[], ArbiterInputs]) -> datetime | None:
+    """The last instant (UTC) a held run was seen, or may have been; ``inputs``
+    is built only while a hold is on, to note a run seen now."""
     if held.frost_holding:
-        _note_run(held, inputs(), now)
-    until = _record(held).ran_until
-    return FREEZE_FROST if until is not None and now < until else None
+        _note_run(held, inputs())
+    return _record(held).ran_at
+
+
+def departures(coord: Any) -> tuple[tuple[str, datetime | None], ...]:
+    """Each way the supply runs other than commanded and the last instant it did, in the order
+    the learners report them (``drift.departed``): a cut, a held write, a held run.
+
+    Here because the frost hold is the last of the three gates and imports the other two.
+    """
+    return ((early_cutoff.FREEZE_CUT, early_cutoff.state_for(coord).departed()),
+            (supply_hold.FREEZE_HELD, state_for(coord).departed()),
+            (FREEZE_FROST, departed(state_for(coord), lambda: coord.arbiter_inputs())))
 
 
 def diagnostics_view(held: ArbiterState, inp: ArbiterInputs) -> dict[str, Any]:
@@ -195,5 +198,5 @@ def diagnostics_view(held: ArbiterState, inp: ArbiterInputs) -> dict[str, Any]:
         "latched": rec.latched,
         "holding": on,
         "cause": cause,
-        "learners_frozen_until": None if rec.ran_until is None else rec.ran_until.isoformat(),
+        "last_held_run": None if rec.ran_at is None else rec.ran_at.isoformat(),
     }
