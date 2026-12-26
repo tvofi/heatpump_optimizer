@@ -1,3 +1,4 @@
 1798255882 INIT r12-fix-r12-learned-edits-p1-r2
 1798255890 HB alive
 1798255898 CKPT verdict read; writing the save-count checks snapshot 8978a93fb591
+1798256059 HB waits for done-none
