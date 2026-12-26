@@ -4,3 +4,4 @@
 1798274579 HB waits for done-setup
 1798274853 CKPT head 29f5879b checked out; reading nightly.yml pins snapshot 33b5b45dc6a8
 1798274871 HB waits for done-setup-b
+1798274900 CKPT setup done (libturbojpeg loaded; floor 2025.6.0, stable 2026.12.3 resolved); both arms started detached on the nightly_ha_local shim snapshot 4d9790438c30
