@@ -1,7 +1,12 @@
 {
   "id": "review-r12-simplify-p04-90ed9826",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-4",
-  "updated_at": "2026-12-26T13:13:00Z",
-  "note": "claimed by cloud-4"
+  "updated_at": "2026-12-26T13:56:03Z",
+  "pushed_refs": [
+    "refs/heads/probe/pre-simplify-p04-90ed9826-local"
+  ],
+  "commit": "fff0da0e2dac1c56e696ef727f0617bccf1db73a",
+  "verdict": "MERGE",
+  "note": "Fix review: merge 90ed9826294678bea798a2ae6ac5cd5795a2cb22"
 }
