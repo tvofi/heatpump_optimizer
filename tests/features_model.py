@@ -9832,7 +9832,7 @@ R.check("replay: a sample's length survives the store",
 R.check("replay: a sample stored by the previous release loads, without a length",
         _rp_Sample.from_dict(_rp_prev) is not None and _rp_Sample.from_dict(_rp_prev).interval_h is None
         and _rp_Sample.from_dict(_rp_prev).actual_cost == 1.0)
-from heatpump_optimizer import store as _rp_store  # noqa: E402
+from heatpump_optimizer import store_schema as _rp_store  # noqa: E402
 
 R.check("replay: the store admits a sample's length, and a null one",
         [_rp_store.in_domain(_rp_store._ACCURACY["samples/#/interval_h"], v) for v in (0.5, None, 0.0, -1.0)]

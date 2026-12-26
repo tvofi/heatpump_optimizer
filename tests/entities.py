@@ -1735,7 +1735,7 @@ _walked_suffixes |= {
 # coordinator binds or a factory builds (13 of 21: it let the README omit 8).
 # The walk stays as the registry's null control: every key it does build is
 # registered. scenario_offer, when registered, is integration-wide: no entry id.
-from heatpump_optimizer import store as _store_mod
+from heatpump_optimizer import store_schema as _store_mod
 _store_suffixes = set(_store_mod.DOMAINS) - {"scenario_offer"}
 _listed_suffixes = set(
     _re.findall(r"heatpump_optimizer_<entry id>_(\w+)", _removal_text)
