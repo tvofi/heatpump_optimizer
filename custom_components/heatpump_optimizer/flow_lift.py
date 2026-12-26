@@ -164,7 +164,7 @@ def charge_offset_priors(supply: bool, p: ThermalParameters) -> tuple[float, flo
     space = CHARGE_OFFSET_SPACE_PRIOR_K if supply else 0.0
     if not supply and p.pump_max_outlet_c is None:
         return space, 0.0
-    return space, CHARGE_OFFSET_COIL_PRIOR_K
+    return space, CHARGE_OFFSET_SPACE_PRIOR_K if p.one_store else CHARGE_OFFSET_COIL_PRIOR_K  # no coil between the pump and one store
 
 
 @dataclass

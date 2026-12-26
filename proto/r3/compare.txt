@@ -1,0 +1,517 @@
+ROWS 245 | not worse: {}
+NOISE on main, spread over the four variants (median, 95th percentile, most): {'number': [0.661, 48.821, 520.098], 'cold': [0.0, 0.0, 0.0], 'hot': [0.0, 0.769, 3.934], 'water': [0.823, 16.631, 87.655], 'over': [0.0, 4.089, 11.83], 'starts': [1.0, 3.0, 5.0]}
+STORE OVER ITS LIMIT, rows on main and on the head: [65, 0]
+SECONDS {'main': 3200, 'head': 5307}
+PLANTS APART by more than 0.02 K for main's own plan: 245 [('install 103 no_valve/zones=False/wood=True/dhw=combi internal_coil/buffer=absent/valve=True', 28.55), ('install 105 no_valve/zones=False/wood=True/dhw=combi internal_coil/buffer=probe only/valve=True', 31.83), ('install 109 no_valve/zones=False/wood=True/dhw=combi internal_coil/buffer=large/valve=True', 34.44), ('install 111 no_valve/zones=False/wood=True/dhw=combi tank_in_tank/buffer=absent/valve=True', 37.16), ('install 113 no_valve/zones=False/wood=True/dhw=combi tank_in_tank/buffer=probe only/valve=True', 33.3), ('install 117 no_valve/zones=False/wood=True/dhw=combi tank_in_tank/buffer=large/valve=True', 33.4), ('install 119 no_valve/zones=False/wood=True/dhw=combi external_station/buffer=absent/valve=True', 36.02), ('install 121 no_valve/zones=False/wood=True/dhw=combi external_station/buffer=probe only/valve=True', 31.0), ('install 125 no_valve/zones=False/wood=True/dhw=combi external_station/buffer=large/valve=True', 31.76), ('install 127 no_valve/zones=False/wood=True/dhw=combi custom/buffer=absent/valve=True', 35.39), ('install 129 no_valve/zones=False/wood=True/dhw=combi custom/buffer=probe only/valve=True', 33.86), ('install 133 no_valve/zones=False/wood=True/dhw=combi custom/buffer=large/valve=True', 30.84), ('install 159 no_valve/zones=True/wood=False/dhw=combi internal_coil/buffer=absent/valve=True', 38.57), ('install 161 no_valve/zones=True/wood=False/dhw=combi internal_coil/buffer=probe only/valve=True', 36.41), ('install 165 no_valve/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True', 33.66), ('install 167 no_valve/zones=True/wood=False/dhw=combi tank_in_tank/buffer=absent/valve=True', 35.57), ('install 169 no_valve/zones=True/wood=False/dhw=combi tank_in_tank/buffer=probe only/valve=True', 34.51), ('install 173 no_valve/zones=True/wood=False/dhw=combi tank_in_tank/buffer=large/valve=True', 32.52), ('install 175 no_valve/zones=True/wood=False/dhw=combi external_station/buffer=absent/valve=True', 36.39), ('install 177 no_valve/zones=True/wood=False/dhw=combi external_station/buffer=probe only/valve=True', 20.2), ('install 181 no_valve/zones=True/wood=False/dhw=combi external_station/buffer=large/valve=True', 17.65), ('install 183 no_valve/zones=True/wood=False/dhw=combi custom/buffer=absent/valve=True', 19.77), ('install 185 no_valve/zones=True/wood=False/dhw=combi custom/buffer=probe only/valve=True', 36.17), ('install 189 no_valve/zones=True/wood=False/dhw=combi custom/buffer=large/valve=True', 35.95), ('install 215 no_valve/zones=True/wood=True/dhw=combi internal_coil/buffer=absent/valve=True', 33.19), ('install 217 no_valve/zones=True/wood=True/dhw=combi internal_coil/buffer=probe only/valve=True', 20.18), ('install 221 no_valve/zones=True/wood=True/dhw=combi internal_coil/buffer=large/valve=True', 16.79), ('install 223 no_valve/zones=True/wood=True/dhw=combi tank_in_tank/buffer=absent/valve=True', 20.19), ('install 225 no_valve/zones=True/wood=True/dhw=combi tank_in_tank/buffer=probe only/valve=True', 36.27), ('install 229 no_valve/zones=True/wood=True/dhw=combi tank_in_tank/buffer=large/valve=True', 38.96), ('install 231 no_valve/zones=True/wood=True/dhw=combi external_station/buffer=absent/valve=True', 37.35), ('install 233 no_valve/zones=True/wood=True/dhw=combi external_station/buffer=probe only/valve=True', 35.42), ('install 237 no_valve/zones=True/wood=True/dhw=combi external_station/buffer=large/valve=True', 37.14), ('install 239 no_valve/zones=True/wood=True/dhw=combi custom/buffer=absent/valve=True', 39.03), ('install 241 no_valve/zones=True/wood=True/dhw=combi custom/buffer=probe only/valve=True', 34.02), ('install 245 no_valve/zones=True/wood=True/dhw=combi custom/buffer=large/valve=True', 32.66), ('install 271 single_tank_valve/zones=False/wood=False/dhw=combi internal_coil/buffer=absent/valve=True', 37.16), ('install 273 single_tank_valve/zones=False/wood=False/dhw=combi internal_coil/buffer=probe only/valve=True', 33.3), ('install 277 single_tank_valve/zones=False/wood=False/dhw=combi internal_coil/buffer=large/valve=True', 33.4), ('install 279 single_tank_valve/zones=False/wood=False/dhw=combi tank_in_tank/buffer=absent/valve=True', 36.02)]
+A PLAN'S OWN PLANT DOES NOT GIVE BACK ITS PUBLISHED TEMPERATURES (0.02 K): 1 [('table house 11', [20.331, 0.0])]
+A PLAN'S OWN TREE DOES NOT GIVE BACK ITS PUBLISHED OBJECTIVE (0.01): 0 []
+
+INCOMPLETE: 0
+
+NOT PLAYED: 0
+
+ONLY THE HEAD FAILS: 0
+
+HOT WATER SHORTER, ROOM COLDER OR STORE HOTTER THAN ITS LIMIT: 245
+   install 103 no_valve/zones=False/wood=True/dhw=combi internal_coil/buffer=absent/valve=True: water, better: number -4891.844 (15476.02 -> 10584.17; noise 0.007, 10.645), bill 15.77 -> 7.61, hot 44.51 -> 36.36, water 0.09 -> 151.50, starts 8.00 -> 10.00
+        by the head's own yardstick: better: number -10.621 (7603.20 -> 7592.58; noise 0.007, 0.039), bill 15.77 -> 7.61, water 0.00 -> 0.21, starts 8.00 -> 10.00
+   install 105 no_valve/zones=False/wood=True/dhw=combi internal_coil/buffer=probe only/valve=True: water, better: number -13.349 (72.33 -> 58.98; noise 0.960, 0.089), bill 67.51 -> 48.89, water 139.23 -> 174.63, starts 2.00 -> 5.00
+        by the head's own yardstick: better: number -21.208 (80.25 -> 59.04; noise 1.265, 0.008), bill 67.51 -> 48.89, water 7.25 -> 0.02, starts 2.00 -> 5.00
+   install 109 no_valve/zones=False/wood=True/dhw=combi internal_coil/buffer=large/valve=True: water, better: number -23.716 (113.69 -> 89.97; noise 0.058, 0.012), bill 96.39 -> 50.48, water 163.68 -> 220.07, starts 4.50 -> 6.00
+        by the head's own yardstick: better: number -51.668 (141.03 -> 89.36; noise 0.264, 0.009), bill 96.39 -> 50.48, starts 4.50 -> 6.00
+   install 111 no_valve/zones=False/wood=True/dhw=combi tank_in_tank/buffer=absent/valve=True: water, better: number -16.259 (91.36 -> 75.10; noise 0.267, 0.003), bill 66.20 -> 36.65, water 185.17 -> 222.70, starts 5.00 -> 7.00
+        by the head's own yardstick: better: number -33.123 (109.04 -> 75.92; noise 0.330, 0.001), bill 66.20 -> 36.65, starts 5.00 -> 7.00
+   install 113 no_valve/zones=False/wood=True/dhw=combi tank_in_tank/buffer=probe only/valve=True: water, better: number -13.245 (41.56 -> 28.32; noise 0.673, 0.150), bill 38.37 -> 23.15, water 116.30 -> 196.80, starts 3.00 -> 5.00
+        by the head's own yardstick: better: number -18.290 (45.74 -> 27.45; noise 0.484, 0.039), bill 38.37 -> 23.15, water 6.62 -> 0.13, over 4.77 -> 0.00, starts 3.00 -> 5.00
+   install 117 no_valve/zones=False/wood=True/dhw=combi tank_in_tank/buffer=large/valve=True: water, better: number -25.039 (64.94 -> 39.90; noise 0.661, 0.553), bill 61.59 -> 29.89, water 126.19 -> 217.14, over 7.51 -> 0.00
+        by the head's own yardstick: better: number -35.193 (75.50 -> 40.31; noise 0.562, 0.010), bill 61.59 -> 29.89, water 0.00 -> 0.16
+   install 119 no_valve/zones=False/wood=True/dhw=combi external_station/buffer=absent/valve=True: water, better: number -15.110 (49.36 -> 34.25; noise 1.493, 0.048), bill 44.67 -> 23.41, water 138.86 -> 217.23, over 6.79 -> 0.00
+        by the head's own yardstick: better: number -24.285 (59.38 -> 35.10; noise 1.637, 0.029), bill 44.67 -> 23.41, water 0.00 -> 0.19
+   install 121 no_valve/zones=False/wood=True/dhw=combi external_station/buffer=probe only/valve=True: water, better: number -26.888 (40.47 -> 13.58; noise 5.943, 0.034), bill 22.19 -> 12.00, hot 1.09 -> 0.00, water 127.69 -> 216.84, over 15.04 -> 0.00, starts 3.00 -> 6.00
+        by the head's own yardstick: better: number -12.297 (24.09 -> 11.79; noise 0.822, 0.028), bill 22.19 -> 12.00, water 0.00 -> 0.13, over 15.00 -> 0.00, starts 3.00 -> 6.00
+   install 125 no_valve/zones=False/wood=True/dhw=combi external_station/buffer=large/valve=True: water, better: number -382.178 (397.16 -> 14.99; noise 15.360, 0.579), bill 37.14 -> 13.87, hot 5.91 -> 0.00, water 77.90 -> 227.17
+        by the head's own yardstick: better: number -34.954 (50.31 -> 15.36; noise 0.397, 0.015), bill 37.14 -> 13.87, water 0.00 -> 0.16
+   install 127 no_valve/zones=False/wood=True/dhw=combi custom/buffer=absent/valve=True: water, better: number -44.524 (61.23 -> 16.71; noise 29.097, 0.152), bill 30.74 -> 14.85, hot 1.47 -> 0.00, water 143.60 -> 218.39, over 14.92 -> 0.00, starts 6.00 -> 7.00
+        by the head's own yardstick: better: number -18.188 (33.95 -> 15.76; noise 2.020, 0.028), bill 30.74 -> 14.85, water 0.00 -> 0.21, over 15.00 -> 0.00, starts 6.00 -> 7.00
+   install 129 no_valve/zones=False/wood=True/dhw=combi custom/buffer=probe only/valve=True: water, better: number -12.642 (22.48 -> 9.84; noise 0.262, 0.271), bill 15.80 -> 8.14, hot 0.07 -> 0.00, water 73.56 -> 221.94, starts 4.00 -> 9.00
+        by the head's own yardstick: better: number -12.699 (20.76 -> 8.06; noise 0.075, 0.067), bill 15.80 -> 8.14, water 0.00 -> 0.13, starts 4.00 -> 9.00
+   install 133 no_valve/zones=False/wood=True/dhw=combi custom/buffer=large/valve=True: water, better: number -79.066 (90.16 -> 11.09; noise 2.498, 0.992), bill 29.95 -> 10.35, hot 2.03 -> 0.00, water 1.59 -> 224.09, starts 8.00 -> 6.50
+        by the head's own yardstick: better: number -27.587 (36.84 -> 9.26; noise 0.073, 0.046), bill 29.95 -> 10.35, water 0.00 -> 0.16, starts 8.00 -> 6.50
+   install 159 no_valve/zones=True/wood=False/dhw=combi internal_coil/buffer=absent/valve=True: water, better: number -17.974 (49.87 -> 31.89; noise 0.217, 0.188), bill 46.05 -> 21.90, water 145.22 -> 247.65, over 7.44 -> 0.00
+        by the head's own yardstick: better: number -27.475 (60.74 -> 33.26; noise 0.292, 0.029), bill 46.05 -> 21.90, water 0.00 -> 0.19, over 4.31 -> 0.00
+   install 161 no_valve/zones=True/wood=False/dhw=combi internal_coil/buffer=probe only/valve=True: water, better: number -29.753 (42.64 -> 12.89; noise 7.089, 0.261), bill 23.31 -> 10.10, hot 1.35 -> 0.00, water 98.28 -> 233.51, over 12.92 -> 0.00, starts 5.00 -> 8.50
+        by the head's own yardstick: better: number -15.242 (25.74 -> 10.50; noise 0.459, 0.048), bill 23.31 -> 10.10, water 0.00 -> 0.13, over 15.00 -> 0.00, starts 5.00 -> 8.50
+   install 165 no_valve/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True: water, better: number -224.942 (240.19 -> 15.25; noise 1.527, 0.547), bill 36.62 -> 13.27, hot 5.16 -> 0.00, water 39.56 -> 242.99
+        by the head's own yardstick: better: number -34.385 (47.55 -> 13.16; noise 0.070, 0.034), bill 36.62 -> 13.27, water 0.00 -> 0.16
+   install 167 no_valve/zones=True/wood=False/dhw=combi tank_in_tank/buffer=absent/valve=True: water, better: number -61.562 (76.84 -> 15.28; noise 10.304, 0.633), bill 34.33 -> 13.85, hot 1.99 -> 0.00, water 98.42 -> 236.30, over 15.00 -> 0.00
+        by the head's own yardstick: better: number -23.108 (37.03 -> 13.93; noise 1.130, 0.026), bill 34.33 -> 13.85, water 0.00 -> 0.21, over 15.00 -> 0.00
+   install 169 no_valve/zones=True/wood=False/dhw=combi tank_in_tank/buffer=probe only/valve=True: water, better: number -13.625 (22.78 -> 9.16; noise 0.593, 0.048), bill 15.91 -> 6.96, hot 0.07 -> 0.00, water 44.56 -> 237.04, starts 5.00 -> 8.50
+        by the head's own yardstick: better: number -12.414 (19.69 -> 7.27; noise 1.045, 0.009), bill 15.91 -> 6.96, water 0.00 -> 0.13, starts 5.00 -> 8.50
+   install 173 no_valve/zones=True/wood=False/dhw=combi tank_in_tank/buffer=large/valve=True: water, better: number -59.004 (70.27 -> 11.26; noise 0.042, 0.068), bill 28.29 -> 9.29, hot 2.04 -> 0.00, water 1.22 -> 233.92, starts 6.00 -> 8.00
+        by the head's own yardstick: better: number -25.887 (34.04 -> 8.15; noise 0.042, 0.019), bill 28.29 -> 9.29, water 0.00 -> 0.16, starts 6.00 -> 8.00
+   install 175 no_valve/zones=True/wood=False/dhw=combi external_station/buffer=absent/valve=True: water, better: number -21.497 (33.25 -> 11.75; noise 0.070, 0.014), bill 24.25 -> 10.78, hot 0.40 -> 0.00, water 46.62 -> 235.88, over 0.91 -> 0.00, starts 5.00 -> 8.50
+        by the head's own yardstick: better: number -18.795 (28.65 -> 9.86; noise 0.071, 0.009), bill 24.25 -> 10.78, water 0.00 -> 0.21, starts 5.00 -> 8.50
+   install 177 no_valve/zones=True/wood=False/dhw=combi external_station/buffer=probe only/valve=True: water, better: number -3098.055 (14215.21 -> 11117.15; noise 0.003, 15.867), bill 9.74 -> 5.22, hot 50.79 -> 44.72, water 0.04 -> 154.68, starts 8.00 -> 10.00
+        by the head's own yardstick: better: number -6.380 (8158.99 -> 8152.61; noise 0.003, 0.018), bill 9.74 -> 5.22, water 0.00 -> 0.13, starts 8.00 -> 10.00
+   install 181 no_valve/zones=True/wood=False/dhw=combi external_station/buffer=large/valve=True: water, better: number -2031.332 (14326.70 -> 12295.37; noise 0.026, 109.675), bill 14.67 -> 5.99, hot 51.03 -> 47.39, water 0.07 -> 166.33, starts 6.00 -> 11.00
+        by the head's own yardstick: better: number -12.199 (8678.05 -> 8665.85; noise 0.026, 0.101), bill 14.67 -> 5.99, water 0.00 -> 0.16, starts 6.00 -> 11.00
+   install 183 no_valve/zones=True/wood=False/dhw=combi custom/buffer=absent/valve=True: water, better: number -3146.505 (14219.81 -> 11073.31; noise 0.000, 12.105), bill 14.34 -> 7.61, hot 50.79 -> 44.62, water 0.10 -> 153.56, starts 6.00 -> 10.00
+        by the head's own yardstick: better: number -9.193 (8163.60 -> 8154.41; noise 0.000, 0.039), bill 14.34 -> 7.61, water 0.00 -> 0.21, starts 6.00 -> 10.00
+   install 185 no_valve/zones=True/wood=False/dhw=combi custom/buffer=probe only/valve=True: water, better: number -23.295 (77.39 -> 54.09; noise 0.555, 0.129), bill 72.81 -> 45.08, water 127.82 -> 208.00, over 1.98 -> 0.00, starts 2.00 -> 5.00
+        by the head's own yardstick: better: number -30.177 (84.70 -> 54.52; noise 0.576, 0.006), bill 72.81 -> 45.08, water 6.73 -> 0.02, starts 2.00 -> 5.00
+   install 189 no_valve/zones=True/wood=False/dhw=combi custom/buffer=large/valve=True: water, better: number -31.745 (114.57 -> 82.83; noise 3.427, 0.450), bill 106.08 -> 55.27, water 152.96 -> 248.44, starts 3.00 -> 5.00
+        by the head's own yardstick: better: number -73.738 (156.84 -> 83.11; noise 8.968, 0.490), bill 106.08 -> 55.27, cold 0.32 -> 0.00, water 1.79 -> 0.00, starts 3.00 -> 5.00
+   install 215 no_valve/zones=True/wood=True/dhw=combi internal_coil/buffer=absent/valve=True: water, better: number -22.229 (36.01 -> 13.78; noise 0.006, 1.879), bill 26.84 -> 9.64, hot 0.61 -> 0.00, water 0.51 -> 222.08, over 5.17 -> 0.00, starts 7.00 -> 8.50
+        by the head's own yardstick: better: number -18.911 (29.56 -> 10.65; noise 0.006, 0.489), bill 26.84 -> 9.64, water 0.00 -> 0.21, over 3.40 -> 0.00, starts 7.00 -> 8.50
+   install 217 no_valve/zones=True/wood=True/dhw=combi internal_coil/buffer=probe only/valve=True: water, better: number -5.069 (14212.98 -> 14207.91; noise 0.007, 2.659), bill 7.51 -> 5.22, water 0.39 -> 88.95, starts 7.50 -> 10.00
+        by the head's own yardstick: better: number -4.148 (12668.85 -> 12664.70; noise 0.007, 0.018), bill 7.51 -> 5.22, water 0.00 -> 0.13, starts 7.50 -> 10.00
+   install 221 no_valve/zones=True/wood=True/dhw=combi internal_coil/buffer=large/valve=True: water, better: number -6.858 (14322.02 -> 14315.16; noise 0.011, 0.088), bill 9.99 -> 5.99, water 0.18 -> 76.10, starts 7.00 -> 11.00
+        by the head's own yardstick: better: number -7.515 (13290.99 -> 13283.47; noise 0.011, 0.101), bill 9.99 -> 5.99, water 0.00 -> 0.16, starts 7.00 -> 11.00
+   install 223 no_valve/zones=True/wood=True/dhw=combi tank_in_tank/buffer=absent/valve=True: water, better: number -6.684 (14216.45 -> 14209.76; noise 0.004, 2.712), bill 10.98 -> 7.61, water 0.11 -> 87.91, starts 9.00 -> 10.00
+        by the head's own yardstick: better: number -5.828 (12672.32 -> 12666.49; noise 0.004, 0.039), bill 10.98 -> 7.61, water 0.00 -> 0.21, starts 9.00 -> 10.00
+   install 225 no_valve/zones=True/wood=True/dhw=combi tank_in_tank/buffer=probe only/valve=True: water, better: number -23.403 (73.82 -> 50.42; noise 0.807, 0.312), bill 69.04 -> 41.25, water 130.29 -> 212.75, over 1.41 -> 0.00, starts 2.00 -> 6.00
+        by the head's own yardstick: better: number -30.731 (81.01 -> 50.27; noise 1.109, 0.107), bill 69.04 -> 41.25, water 6.68 -> 0.02, starts 2.00 -> 6.00
+   install 229 no_valve/zones=True/wood=True/dhw=combi tank_in_tank/buffer=large/valve=True: water, better: number -32.145 (107.00 -> 74.85; noise 3.863, 0.890), bill 98.66 -> 48.91, water 153.76 -> 245.52, starts 5.50 -> 7.00
+        by the head's own yardstick: better: number -84.217 (159.14 -> 74.92; noise 11.303, 0.686), bill 98.66 -> 48.91, cold 0.45 -> 0.00, water 1.79 -> 0.00, starts 5.50 -> 7.00
+   install 231 no_valve/zones=True/wood=True/dhw=combi external_station/buffer=absent/valve=True: water, better: number -23.339 (89.19 -> 65.85; noise 1.217, 0.298), bill 72.40 -> 36.36, water 184.99 -> 251.72, starts 5.00 -> 6.00
+        by the head's own yardstick: better: number -76.819 (143.46 -> 66.64; noise 41.607, 0.319), bill 72.40 -> 36.36, cold 1.16 -> 0.21, water 0.70 -> 0.00, starts 5.00 -> 6.00
+   install 233 no_valve/zones=True/wood=True/dhw=combi external_station/buffer=probe only/valve=True: water, better: number -17.045 (41.26 -> 24.21; noise 1.801, 0.132), bill 37.66 -> 20.05, water 85.83 -> 213.56, over 7.67 -> 0.00, starts 6.00 -> 8.00
+        by the head's own yardstick: better: number -19.944 (43.48 -> 23.53; noise 2.639, 0.024), bill 37.66 -> 20.05, water 6.62 -> 0.13, over 15.56 -> 0.00, starts 6.00 -> 8.00
+   install 237 no_valve/zones=True/wood=True/dhw=combi external_station/buffer=large/valve=True: water, better: number -26.511 (57.26 -> 30.75; noise 0.854, 0.034), bill 53.12 -> 20.39, water 123.30 -> 254.68, over 10.26 -> 0.00
+        by the head's own yardstick: better: number -36.687 (68.47 -> 31.79; noise 0.393, 0.013), bill 53.12 -> 20.39, water 0.00 -> 0.16, over 3.50 -> 0.00
+   install 239 no_valve/zones=True/wood=True/dhw=combi custom/buffer=absent/valve=True: water, better: number -18.136 (46.71 -> 28.57; noise 0.370, 0.152), bill 42.92 -> 18.20, water 148.37 -> 252.74, over 5.17 -> 0.00
+        by the head's own yardstick: better: number -27.373 (57.08 -> 29.71; noise 0.236, 0.027), bill 42.92 -> 18.20, water 0.00 -> 0.19, over 3.55 -> 0.00
+   install 241 no_valve/zones=True/wood=True/dhw=combi custom/buffer=probe only/valve=True: water, better: number -61.394 (73.02 -> 11.63; noise 0.043, 0.110), bill 20.34 -> 8.29, hot 2.15 -> 0.00, water 48.42 -> 232.10, starts 6.00 -> 7.00
+        by the head's own yardstick: better: number -16.754 (26.10 -> 9.35; noise 0.048, 0.018), bill 20.34 -> 8.29, water 0.00 -> 0.13, starts 6.00 -> 7.00
+   install 245 no_valve/zones=True/wood=True/dhw=combi custom/buffer=large/valve=True: water, better: number -266.785 (281.88 -> 15.09; noise 0.105, 0.011), bill 39.21 -> 11.12, hot 5.70 -> 0.00, water 1.08 -> 228.79, over 15.00 -> 0.00
+        by the head's own yardstick: better: number -30.491 (41.51 -> 11.02; noise 0.102, 0.008), bill 39.21 -> 11.12, water 0.00 -> 0.16, over 13.92 -> 0.00
+   install 271 single_tank_valve/zones=False/wood=False/dhw=combi internal_coil/buffer=absent/valve=True: water, better: number -16.259 (91.36 -> 75.10; noise 0.267, 0.003), bill 66.20 -> 36.65, water 185.17 -> 222.70, starts 5.00 -> 7.00
+        by the head's own yardstick: better: number -33.123 (109.04 -> 75.92; noise 0.330, 0.001), bill 66.20 -> 36.65, starts 5.00 -> 7.00
+   install 273 single_tank_valve/zones=False/wood=False/dhw=combi internal_coil/buffer=probe only/valve=True: water, better: number -13.245 (41.56 -> 28.32; noise 0.673, 0.150), bill 38.37 -> 23.15, water 116.30 -> 196.80, starts 3.00 -> 5.00
+        by the head's own yardstick: better: number -18.290 (45.74 -> 27.45; noise 0.484, 0.039), bill 38.37 -> 23.15, water 6.62 -> 0.13, over 4.77 -> 0.00, starts 3.00 -> 5.00
+   install 277 single_tank_valve/zones=False/wood=False/dhw=combi internal_coil/buffer=large/valve=True: water, better: number -25.039 (64.94 -> 39.90; noise 0.661, 0.553), bill 61.59 -> 29.89, water 126.19 -> 217.14, over 7.51 -> 0.00
+        by the head's own yardstick: better: number -35.193 (75.50 -> 40.31; noise 0.562, 0.010), bill 61.59 -> 29.89, water 0.00 -> 0.16
+   install 279 single_tank_valve/zones=False/wood=False/dhw=combi tank_in_tank/buffer=absent/valve=True: water, better: number -15.110 (49.36 -> 34.25; noise 1.493, 0.048), bill 44.67 -> 23.41, water 138.86 -> 217.23, over 6.79 -> 0.00
+        by the head's own yardstick: better: number -24.285 (59.38 -> 35.10; noise 1.637, 0.029), bill 44.67 -> 23.41, water 0.00 -> 0.19
+   install 281 single_tank_valve/zones=False/wood=False/dhw=combi tank_in_tank/buffer=probe only/valve=True: water, better: number -26.888 (40.47 -> 13.58; noise 5.943, 0.034), bill 22.19 -> 12.00, hot 1.09 -> 0.00, water 127.69 -> 216.84, over 15.04 -> 0.00, starts 3.00 -> 6.00
+        by the head's own yardstick: better: number -12.297 (24.09 -> 11.79; noise 0.822, 0.028), bill 22.19 -> 12.00, water 0.00 -> 0.13, over 15.00 -> 0.00, starts 3.00 -> 6.00
+   install 285 single_tank_valve/zones=False/wood=False/dhw=combi tank_in_tank/buffer=large/valve=True: water, better: number -382.178 (397.16 -> 14.99; noise 15.360, 0.579), bill 37.14 -> 13.87, hot 5.91 -> 0.00, water 77.90 -> 227.17
+        by the head's own yardstick: better: number -34.954 (50.31 -> 15.36; noise 0.397, 0.015), bill 37.14 -> 13.87, water 0.00 -> 0.16
+   install 287 single_tank_valve/zones=False/wood=False/dhw=combi external_station/buffer=absent/valve=True: water, better: number -44.524 (61.23 -> 16.71; noise 29.097, 0.152), bill 30.74 -> 14.85, hot 1.47 -> 0.00, water 143.60 -> 218.39, over 14.92 -> 0.00, starts 6.00 -> 7.00
+        by the head's own yardstick: better: number -18.188 (33.95 -> 15.76; noise 2.020, 0.028), bill 30.74 -> 14.85, water 0.00 -> 0.21, over 15.00 -> 0.00, starts 6.00 -> 7.00
+   install 289 single_tank_valve/zones=False/wood=False/dhw=combi external_station/buffer=probe only/valve=True: water, better: number -12.642 (22.48 -> 9.84; noise 0.262, 0.271), bill 15.80 -> 8.14, hot 0.07 -> 0.00, water 73.56 -> 221.94, starts 4.00 -> 9.00
+        by the head's own yardstick: better: number -12.699 (20.76 -> 8.06; noise 0.075, 0.067), bill 15.80 -> 8.14, water 0.00 -> 0.13, starts 4.00 -> 9.00
+   install 293 single_tank_valve/zones=False/wood=False/dhw=combi external_station/buffer=large/valve=True: water, better: number -79.066 (90.16 -> 11.09; noise 2.498, 0.992), bill 29.95 -> 10.35, hot 2.03 -> 0.00, water 1.59 -> 224.09, starts 8.00 -> 6.50
+        by the head's own yardstick: better: number -27.587 (36.84 -> 9.26; noise 0.073, 0.046), bill 29.95 -> 10.35, water 0.00 -> 0.16, starts 8.00 -> 6.50
+   install 295 single_tank_valve/zones=False/wood=False/dhw=combi custom/buffer=absent/valve=True: water, better: number -24.510 (36.62 -> 12.11; noise 1.733, 0.135), bill 25.14 -> 11.64, hot 0.54 -> 0.00, water 72.18 -> 222.23, over 0.22 -> 0.00, starts 6.00 -> 9.50
+        by the head's own yardstick: better: number -19.757 (30.64 -> 10.88; noise 0.374, 0.008), bill 25.14 -> 11.64, water 0.00 -> 0.21, starts 6.00 -> 9.50
+   install 297 single_tank_valve/zones=False/wood=False/dhw=combi custom/buffer=probe only/valve=True: water, better: number -4857.465 (15471.12 -> 10613.66; noise 0.000, 14.021), bill 10.87 -> 5.22, hot 44.51 -> 36.42, water 0.04 -> 152.58, starts 7.00 -> 10.00
+        by the head's own yardstick: better: number -7.516 (7598.30 -> 7590.79; noise 0.000, 0.018), bill 10.87 -> 5.22, water 0.00 -> 0.13, starts 7.00 -> 10.00
+   install 301 single_tank_valve/zones=False/wood=False/dhw=combi custom/buffer=large/valve=True: water, better: number -3778.273 (15581.49 -> 11803.22; noise 0.018, 116.480), bill 16.22 -> 5.99, hot 44.68 -> 38.71, water 0.07 -> 163.42, starts 6.00 -> 11.00
+        by the head's own yardstick: better: number -13.743 (8143.12 -> 8129.37; noise 0.018, 0.101), bill 16.22 -> 5.99, water 0.00 -> 0.16, starts 6.00 -> 11.00
+   install 327 single_tank_valve/zones=False/wood=True/dhw=combi internal_coil/buffer=absent/valve=True: water, better: number -44.524 (61.23 -> 16.71; noise 29.097, 0.152), bill 30.74 -> 14.85, hot 1.47 -> 0.00, water 143.60 -> 218.39, over 14.92 -> 0.00, starts 6.00 -> 7.00
+        by the head's own yardstick: better: number -18.188 (33.95 -> 15.76; noise 2.020, 0.028), bill 30.74 -> 14.85, water 0.00 -> 0.21, over 15.00 -> 0.00, starts 6.00 -> 7.00
+   install 329 single_tank_valve/zones=False/wood=True/dhw=combi internal_coil/buffer=probe only/valve=True: water, better: number -12.642 (22.48 -> 9.84; noise 0.262, 0.271), bill 15.80 -> 8.14, hot 0.07 -> 0.00, water 73.56 -> 221.94, starts 4.00 -> 9.00
+        by the head's own yardstick: better: number -12.699 (20.76 -> 8.06; noise 0.075, 0.067), bill 15.80 -> 8.14, water 0.00 -> 0.13, starts 4.00 -> 9.00
+   install 333 single_tank_valve/zones=False/wood=True/dhw=combi internal_coil/buffer=large/valve=True: water, better: number -79.066 (90.16 -> 11.09; noise 2.498, 0.992), bill 29.95 -> 10.35, hot 2.03 -> 0.00, water 1.59 -> 224.09, starts 8.00 -> 6.50
+        by the head's own yardstick: better: number -27.587 (36.84 -> 9.26; noise 0.073, 0.046), bill 29.95 -> 10.35, water 0.00 -> 0.16, starts 8.00 -> 6.50
+   install 335 single_tank_valve/zones=False/wood=True/dhw=combi tank_in_tank/buffer=absent/valve=True: water, better: number -24.510 (36.62 -> 12.11; noise 1.733, 0.135), bill 25.14 -> 11.64, hot 0.54 -> 0.00, water 72.18 -> 222.23, over 0.22 -> 0.00, starts 6.00 -> 9.50
+        by the head's own yardstick: better: number -19.757 (30.64 -> 10.88; noise 0.374, 0.008), bill 25.14 -> 11.64, water 0.00 -> 0.21, starts 6.00 -> 9.50
+   install 337 single_tank_valve/zones=False/wood=True/dhw=combi tank_in_tank/buffer=probe only/valve=True: water, better: number -4857.465 (15471.12 -> 10613.66; noise 0.000, 14.021), bill 10.87 -> 5.22, hot 44.51 -> 36.42, water 0.04 -> 152.58, starts 7.00 -> 10.00
+        by the head's own yardstick: better: number -7.516 (7598.30 -> 7590.79; noise 0.000, 0.018), bill 10.87 -> 5.22, water 0.00 -> 0.13, starts 7.00 -> 10.00
+   install 341 single_tank_valve/zones=False/wood=True/dhw=combi tank_in_tank/buffer=large/valve=True: water, better: number -3778.273 (15581.49 -> 11803.22; noise 0.018, 116.480), bill 16.22 -> 5.99, hot 44.68 -> 38.71, water 0.07 -> 163.42, starts 6.00 -> 11.00
+        by the head's own yardstick: better: number -13.743 (8143.12 -> 8129.37; noise 0.018, 0.101), bill 16.22 -> 5.99, water 0.00 -> 0.16, starts 6.00 -> 11.00
+   install 343 single_tank_valve/zones=False/wood=True/dhw=combi external_station/buffer=absent/valve=True: water, better: number -4891.844 (15476.02 -> 10584.17; noise 0.007, 10.645), bill 15.77 -> 7.61, hot 44.51 -> 36.36, water 0.09 -> 151.50, starts 8.00 -> 10.00
+        by the head's own yardstick: better: number -10.621 (7603.20 -> 7592.58; noise 0.007, 0.039), bill 15.77 -> 7.61, water 0.00 -> 0.21, starts 8.00 -> 10.00
+   install 345 single_tank_valve/zones=False/wood=True/dhw=combi external_station/buffer=probe only/valve=True: water, better: number -13.349 (72.33 -> 58.98; noise 0.960, 0.089), bill 67.51 -> 48.89, water 139.23 -> 174.63, starts 2.00 -> 5.00
+        by the head's own yardstick: better: number -21.208 (80.25 -> 59.04; noise 1.265, 0.008), bill 67.51 -> 48.89, water 7.25 -> 0.02, starts 2.00 -> 5.00
+   install 349 single_tank_valve/zones=False/wood=True/dhw=combi external_station/buffer=large/valve=True: water, better: number -23.716 (113.69 -> 89.97; noise 0.058, 0.012), bill 96.39 -> 50.48, water 163.68 -> 220.07, starts 4.50 -> 6.00
+        by the head's own yardstick: better: number -51.668 (141.03 -> 89.36; noise 0.264, 0.009), bill 96.39 -> 50.48, starts 4.50 -> 6.00
+   install 351 single_tank_valve/zones=False/wood=True/dhw=combi custom/buffer=absent/valve=True: water, better: number -16.259 (91.36 -> 75.10; noise 0.267, 0.003), bill 66.20 -> 36.65, water 185.17 -> 222.70, starts 5.00 -> 7.00
+        by the head's own yardstick: better: number -33.123 (109.04 -> 75.92; noise 0.330, 0.001), bill 66.20 -> 36.65, starts 5.00 -> 7.00
+   install 353 single_tank_valve/zones=False/wood=True/dhw=combi custom/buffer=probe only/valve=True: water, better: number -13.245 (41.56 -> 28.32; noise 0.673, 0.150), bill 38.37 -> 23.15, water 116.30 -> 196.80, starts 3.00 -> 5.00
+        by the head's own yardstick: better: number -18.290 (45.74 -> 27.45; noise 0.484, 0.039), bill 38.37 -> 23.15, water 6.62 -> 0.13, over 4.77 -> 0.00, starts 3.00 -> 5.00
+   install 357 single_tank_valve/zones=False/wood=True/dhw=combi custom/buffer=large/valve=True: water, better: number -25.039 (64.94 -> 39.90; noise 0.661, 0.553), bill 61.59 -> 29.89, water 126.19 -> 217.14, over 7.51 -> 0.00
+        by the head's own yardstick: better: number -35.193 (75.50 -> 40.31; noise 0.562, 0.010), bill 61.59 -> 29.89, water 0.00 -> 0.16
+   install 383 single_tank_valve/zones=True/wood=False/dhw=combi internal_coil/buffer=absent/valve=True: water, better: number -3146.505 (14219.81 -> 11073.31; noise 0.000, 12.105), bill 14.34 -> 7.61, hot 50.79 -> 44.62, water 0.10 -> 153.56, starts 6.00 -> 10.00
+        by the head's own yardstick: better: number -9.193 (8163.60 -> 8154.41; noise 0.000, 0.039), bill 14.34 -> 7.61, water 0.00 -> 0.21, starts 6.00 -> 10.00
+   install 385 single_tank_valve/zones=True/wood=False/dhw=combi internal_coil/buffer=probe only/valve=True: water, better: number -23.295 (77.39 -> 54.09; noise 0.555, 0.129), bill 72.81 -> 45.08, water 127.82 -> 208.00, over 1.98 -> 0.00, starts 2.00 -> 5.00
+        by the head's own yardstick: better: number -30.177 (84.70 -> 54.52; noise 0.576, 0.006), bill 72.81 -> 45.08, water 6.73 -> 0.02, starts 2.00 -> 5.00
+   install 389 single_tank_valve/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True: water, better: number -31.745 (114.57 -> 82.83; noise 3.427, 0.450), bill 106.08 -> 55.27, water 152.96 -> 248.44, starts 3.00 -> 5.00
+        by the head's own yardstick: better: number -73.738 (156.84 -> 83.11; noise 8.968, 0.490), bill 106.08 -> 55.27, cold 0.32 -> 0.00, water 1.79 -> 0.00, starts 3.00 -> 5.00
+   install 391 single_tank_valve/zones=True/wood=False/dhw=combi tank_in_tank/buffer=absent/valve=True: water, better: number -24.526 (96.04 -> 71.51; noise 0.475, 0.485), bill 79.55 -> 43.10, water 185.73 -> 249.93, starts 4.00 -> 5.50
+        by the head's own yardstick: better: number -96.275 (168.94 -> 72.67; noise 11.053, 0.372), bill 79.55 -> 43.10, cold 1.50 -> 0.23, starts 4.00 -> 5.50
+   install 393 single_tank_valve/zones=True/wood=False/dhw=combi tank_in_tank/buffer=probe only/valve=True: water, better: number -16.928 (43.38 -> 26.45; noise 0.770, 0.098), bill 39.37 -> 22.71, water 97.69 -> 203.75, over 4.50 -> 0.00, starts 3.00 -> 5.00
+        by the head's own yardstick: better: number -19.139 (44.80 -> 25.66; noise 0.897, 0.024), bill 39.37 -> 22.71, water 6.62 -> 0.13, over 16.62 -> 0.00, starts 3.00 -> 5.00
+   install 397 single_tank_valve/zones=True/wood=False/dhw=combi tank_in_tank/buffer=large/valve=True: water, better: number -26.340 (61.69 -> 35.35; noise 0.440, 0.029), bill 57.76 -> 25.17, water 127.41 -> 250.20, over 8.95 -> 0.00, starts 8.00 -> 7.00
+        by the head's own yardstick: better: number -48.422 (85.11 -> 36.69; noise 4.291, 0.032), bill 57.76 -> 25.17, cold 0.20 -> 0.00, water 0.00 -> 0.16, over 2.61 -> 0.00, starts 8.00 -> 7.00
+   install 399 single_tank_valve/zones=True/wood=False/dhw=combi external_station/buffer=absent/valve=True: water, better: number -17.974 (49.87 -> 31.89; noise 0.217, 0.188), bill 46.05 -> 21.90, water 145.22 -> 247.65, over 7.44 -> 0.00
+        by the head's own yardstick: better: number -27.475 (60.74 -> 33.26; noise 0.292, 0.029), bill 46.05 -> 21.90, water 0.00 -> 0.19, over 4.31 -> 0.00
+   install 401 single_tank_valve/zones=True/wood=False/dhw=combi external_station/buffer=probe only/valve=True: water, better: number -29.753 (42.64 -> 12.89; noise 7.089, 0.261), bill 23.31 -> 10.10, hot 1.35 -> 0.00, water 98.28 -> 233.51, over 12.92 -> 0.00, starts 5.00 -> 8.50
+        by the head's own yardstick: better: number -15.242 (25.74 -> 10.50; noise 0.459, 0.048), bill 23.31 -> 10.10, water 0.00 -> 0.13, over 15.00 -> 0.00, starts 5.00 -> 8.50
+   install 405 single_tank_valve/zones=True/wood=False/dhw=combi external_station/buffer=large/valve=True: water, better: number -224.942 (240.19 -> 15.25; noise 1.527, 0.547), bill 36.62 -> 13.27, hot 5.16 -> 0.00, water 39.56 -> 242.99
+        by the head's own yardstick: better: number -34.385 (47.55 -> 13.16; noise 0.070, 0.034), bill 36.62 -> 13.27, water 0.00 -> 0.16
+   install 407 single_tank_valve/zones=True/wood=False/dhw=combi custom/buffer=absent/valve=True: water, better: number -61.562 (76.84 -> 15.28; noise 10.304, 0.633), bill 34.33 -> 13.85, hot 1.99 -> 0.00, water 98.42 -> 236.30, over 15.00 -> 0.00
+        by the head's own yardstick: better: number -23.108 (37.03 -> 13.93; noise 1.130, 0.026), bill 34.33 -> 13.85, water 0.00 -> 0.21, over 15.00 -> 0.00
+   install 409 single_tank_valve/zones=True/wood=False/dhw=combi custom/buffer=probe only/valve=True: water, better: number -13.625 (22.78 -> 9.16; noise 0.593, 0.048), bill 15.91 -> 6.96, hot 0.07 -> 0.00, water 44.56 -> 237.04, starts 5.00 -> 8.50
+        by the head's own yardstick: better: number -12.414 (19.69 -> 7.27; noise 1.045, 0.009), bill 15.91 -> 6.96, water 0.00 -> 0.13, starts 5.00 -> 8.50
+   install 413 single_tank_valve/zones=True/wood=False/dhw=combi custom/buffer=large/valve=True: water, better: number -59.004 (70.27 -> 11.26; noise 0.042, 0.068), bill 28.29 -> 9.29, hot 2.04 -> 0.00, water 1.22 -> 233.92, starts 6.00 -> 8.00
+        by the head's own yardstick: better: number -25.887 (34.04 -> 8.15; noise 0.042, 0.019), bill 28.29 -> 9.29, water 0.00 -> 0.16, starts 6.00 -> 8.00
+   install 439 single_tank_valve/zones=True/wood=True/dhw=combi internal_coil/buffer=absent/valve=True: water, better: number -17.974 (49.87 -> 31.89; noise 0.217, 0.188), bill 46.05 -> 21.90, water 145.22 -> 247.65, over 7.44 -> 0.00
+        by the head's own yardstick: better: number -27.475 (60.74 -> 33.26; noise 0.292, 0.029), bill 46.05 -> 21.90, water 0.00 -> 0.19, over 4.31 -> 0.00
+   install 441 single_tank_valve/zones=True/wood=True/dhw=combi internal_coil/buffer=probe only/valve=True: water, better: number -29.753 (42.64 -> 12.89; noise 7.089, 0.261), bill 23.31 -> 10.10, hot 1.35 -> 0.00, water 98.28 -> 233.51, over 12.92 -> 0.00, starts 5.00 -> 8.50
+        by the head's own yardstick: better: number -15.242 (25.74 -> 10.50; noise 0.459, 0.048), bill 23.31 -> 10.10, water 0.00 -> 0.13, over 15.00 -> 0.00, starts 5.00 -> 8.50
+   install 445 single_tank_valve/zones=True/wood=True/dhw=combi internal_coil/buffer=large/valve=True: water, better: number -224.942 (240.19 -> 15.25; noise 1.527, 0.547), bill 36.62 -> 13.27, hot 5.16 -> 0.00, water 39.56 -> 242.99
+        by the head's own yardstick: better: number -34.385 (47.55 -> 13.16; noise 0.070, 0.034), bill 36.62 -> 13.27, water 0.00 -> 0.16
+   install 447 single_tank_valve/zones=True/wood=True/dhw=combi tank_in_tank/buffer=absent/valve=True: water, better: number -61.562 (76.84 -> 15.28; noise 10.304, 0.633), bill 34.33 -> 13.85, hot 1.99 -> 0.00, water 98.42 -> 236.30, over 15.00 -> 0.00
+        by the head's own yardstick: better: number -23.108 (37.03 -> 13.93; noise 1.130, 0.026), bill 34.33 -> 13.85, water 0.00 -> 0.21, over 15.00 -> 0.00
+   install 449 single_tank_valve/zones=True/wood=True/dhw=combi tank_in_tank/buffer=probe only/valve=True: water, better: number -13.625 (22.78 -> 9.16; noise 0.593, 0.048), bill 15.91 -> 6.96, hot 0.07 -> 0.00, water 44.56 -> 237.04, starts 5.00 -> 8.50
+        by the head's own yardstick: better: number -12.414 (19.69 -> 7.27; noise 1.045, 0.009), bill 15.91 -> 6.96, water 0.00 -> 0.13, starts 5.00 -> 8.50
+   install 453 single_tank_valve/zones=True/wood=True/dhw=combi tank_in_tank/buffer=large/valve=True: water, better: number -59.004 (70.27 -> 11.26; noise 0.042, 0.068), bill 28.29 -> 9.29, hot 2.04 -> 0.00, water 1.22 -> 233.92, starts 6.00 -> 8.00
+        by the head's own yardstick: better: number -25.887 (34.04 -> 8.15; noise 0.042, 0.019), bill 28.29 -> 9.29, water 0.00 -> 0.16, starts 6.00 -> 8.00
+   install 455 single_tank_valve/zones=True/wood=True/dhw=combi external_station/buffer=absent/valve=True: water, better: number -21.497 (33.25 -> 11.75; noise 0.070, 0.014), bill 24.25 -> 10.78, hot 0.40 -> 0.00, water 46.62 -> 235.88, over 0.91 -> 0.00, starts 5.00 -> 8.50
+        by the head's own yardstick: better: number -18.795 (28.65 -> 9.86; noise 0.071, 0.009), bill 24.25 -> 10.78, water 0.00 -> 0.21, starts 5.00 -> 8.50
+   install 457 single_tank_valve/zones=True/wood=True/dhw=combi external_station/buffer=probe only/valve=True: water, better: number -3098.055 (14215.21 -> 11117.15; noise 0.003, 15.867), bill 9.74 -> 5.22, hot 50.79 -> 44.72, water 0.04 -> 154.68, starts 8.00 -> 10.00
+        by the head's own yardstick: better: number -6.380 (8158.99 -> 8152.61; noise 0.003, 0.018), bill 9.74 -> 5.22, water 0.00 -> 0.13, starts 8.00 -> 10.00
+   install 461 single_tank_valve/zones=True/wood=True/dhw=combi external_station/buffer=large/valve=True: water, better: number -2031.332 (14326.70 -> 12295.37; noise 0.026, 109.675), bill 14.67 -> 5.99, hot 51.03 -> 47.39, water 0.07 -> 166.33, starts 6.00 -> 11.00
+        by the head's own yardstick: better: number -12.199 (8678.05 -> 8665.85; noise 0.026, 0.101), bill 14.67 -> 5.99, water 0.00 -> 0.16, starts 6.00 -> 11.00
+   install 463 single_tank_valve/zones=True/wood=True/dhw=combi custom/buffer=absent/valve=True: water, better: number -3146.505 (14219.81 -> 11073.31; noise 0.000, 12.105), bill 14.34 -> 7.61, hot 50.79 -> 44.62, water 0.10 -> 153.56, starts 6.00 -> 10.00
+        by the head's own yardstick: better: number -9.193 (8163.60 -> 8154.41; noise 0.000, 0.039), bill 14.34 -> 7.61, water 0.00 -> 0.21, starts 6.00 -> 10.00
+   install 465 single_tank_valve/zones=True/wood=True/dhw=combi custom/buffer=probe only/valve=True: water, better: number -23.295 (77.39 -> 54.09; noise 0.555, 0.129), bill 72.81 -> 45.08, water 127.82 -> 208.00, over 1.98 -> 0.00, starts 2.00 -> 5.00
+        by the head's own yardstick: better: number -30.177 (84.70 -> 54.52; noise 0.576, 0.006), bill 72.81 -> 45.08, water 6.73 -> 0.02, starts 2.00 -> 5.00
+   install 469 single_tank_valve/zones=True/wood=True/dhw=combi custom/buffer=large/valve=True: water, better: number -31.745 (114.57 -> 82.83; noise 3.427, 0.450), bill 106.08 -> 55.27, water 152.96 -> 248.44, starts 3.00 -> 5.00
+        by the head's own yardstick: better: number -73.738 (156.84 -> 83.11; noise 8.968, 0.490), bill 106.08 -> 55.27, cold 0.32 -> 0.00, water 1.79 -> 0.00, starts 3.00 -> 5.00
+   install 47 no_valve/zones=False/wood=False/dhw=combi internal_coil/buffer=absent/valve=True: water, better: number -44.524 (61.23 -> 16.71; noise 29.097, 0.152), bill 30.74 -> 14.85, hot 1.47 -> 0.00, water 143.60 -> 218.39, over 14.92 -> 0.00, starts 6.00 -> 7.00
+        by the head's own yardstick: better: number -18.188 (33.95 -> 15.76; noise 2.020, 0.028), bill 30.74 -> 14.85, water 0.00 -> 0.21, over 15.00 -> 0.00, starts 6.00 -> 7.00
+   install 49 no_valve/zones=False/wood=False/dhw=combi internal_coil/buffer=probe only/valve=True: water, better: number -12.642 (22.48 -> 9.84; noise 0.262, 0.271), bill 15.80 -> 8.14, hot 0.07 -> 0.00, water 73.56 -> 221.94, starts 4.00 -> 9.00
+        by the head's own yardstick: better: number -12.699 (20.76 -> 8.06; noise 0.075, 0.067), bill 15.80 -> 8.14, water 0.00 -> 0.13, starts 4.00 -> 9.00
+   install 495 two_tank_4way/zones=False/wood=False/dhw=combi internal_coil/buffer=absent/valve=True: water, better: number -24.510 (36.62 -> 12.11; noise 1.733, 0.135), bill 25.14 -> 11.64, hot 0.54 -> 0.00, water 72.18 -> 222.23, over 0.22 -> 0.00, starts 6.00 -> 9.50
+        by the head's own yardstick: better: number -19.757 (30.64 -> 10.88; noise 0.374, 0.008), bill 25.14 -> 11.64, water 0.00 -> 0.21, starts 6.00 -> 9.50
+   install 497 two_tank_4way/zones=False/wood=False/dhw=combi internal_coil/buffer=probe only/valve=True: water, better: number -4857.465 (15471.12 -> 10613.66; noise 0.000, 14.021), bill 10.87 -> 5.22, hot 44.51 -> 36.42, water 0.04 -> 152.58, starts 7.00 -> 10.00
+        by the head's own yardstick: better: number -7.516 (7598.30 -> 7590.79; noise 0.000, 0.018), bill 10.87 -> 5.22, water 0.00 -> 0.13, starts 7.00 -> 10.00
+   install 501 two_tank_4way/zones=False/wood=False/dhw=combi internal_coil/buffer=large/valve=True: water, better: number -3778.273 (15581.49 -> 11803.22; noise 0.018, 116.480), bill 16.22 -> 5.99, hot 44.68 -> 38.71, water 0.07 -> 163.42, starts 6.00 -> 11.00
+        by the head's own yardstick: better: number -13.743 (8143.12 -> 8129.37; noise 0.018, 0.101), bill 16.22 -> 5.99, water 0.00 -> 0.16, starts 6.00 -> 11.00
+   install 503 two_tank_4way/zones=False/wood=False/dhw=combi tank_in_tank/buffer=absent/valve=True: water, better: number -4891.844 (15476.02 -> 10584.17; noise 0.007, 10.645), bill 15.77 -> 7.61, hot 44.51 -> 36.36, water 0.09 -> 151.50, starts 8.00 -> 10.00
+        by the head's own yardstick: better: number -10.621 (7603.20 -> 7592.58; noise 0.007, 0.039), bill 15.77 -> 7.61, water 0.00 -> 0.21, starts 8.00 -> 10.00
+   install 505 two_tank_4way/zones=False/wood=False/dhw=combi tank_in_tank/buffer=probe only/valve=True: water, better: number -13.349 (72.33 -> 58.98; noise 0.960, 0.089), bill 67.51 -> 48.89, water 139.23 -> 174.63, starts 2.00 -> 5.00
+        by the head's own yardstick: better: number -21.208 (80.25 -> 59.04; noise 1.265, 0.008), bill 67.51 -> 48.89, water 7.25 -> 0.02, starts 2.00 -> 5.00
+   install 509 two_tank_4way/zones=False/wood=False/dhw=combi tank_in_tank/buffer=large/valve=True: water, better: number -23.716 (113.69 -> 89.97; noise 0.058, 0.012), bill 96.39 -> 50.48, water 163.68 -> 220.07, starts 4.50 -> 6.00
+        by the head's own yardstick: better: number -51.668 (141.03 -> 89.36; noise 0.264, 0.009), bill 96.39 -> 50.48, starts 4.50 -> 6.00
+   install 511 two_tank_4way/zones=False/wood=False/dhw=combi external_station/buffer=absent/valve=True: water, better: number -16.259 (91.36 -> 75.10; noise 0.267, 0.003), bill 66.20 -> 36.65, water 185.17 -> 222.70, starts 5.00 -> 7.00
+        by the head's own yardstick: better: number -33.123 (109.04 -> 75.92; noise 0.330, 0.001), bill 66.20 -> 36.65, starts 5.00 -> 7.00
+   install 513 two_tank_4way/zones=False/wood=False/dhw=combi external_station/buffer=probe only/valve=True: water, better: number -13.245 (41.56 -> 28.32; noise 0.673, 0.150), bill 38.37 -> 23.15, water 116.30 -> 196.80, starts 3.00 -> 5.00
+        by the head's own yardstick: better: number -18.290 (45.74 -> 27.45; noise 0.484, 0.039), bill 38.37 -> 23.15, water 6.62 -> 0.13, over 4.77 -> 0.00, starts 3.00 -> 5.00
+   install 517 two_tank_4way/zones=False/wood=False/dhw=combi external_station/buffer=large/valve=True: water, better: number -25.039 (64.94 -> 39.90; noise 0.661, 0.553), bill 61.59 -> 29.89, water 126.19 -> 217.14, over 7.51 -> 0.00
+        by the head's own yardstick: better: number -35.193 (75.50 -> 40.31; noise 0.562, 0.010), bill 61.59 -> 29.89, water 0.00 -> 0.16
+   install 519 two_tank_4way/zones=False/wood=False/dhw=combi custom/buffer=absent/valve=True: water, better: number -15.110 (49.36 -> 34.25; noise 1.493, 0.048), bill 44.67 -> 23.41, water 138.86 -> 217.23, over 6.79 -> 0.00
+        by the head's own yardstick: better: number -24.285 (59.38 -> 35.10; noise 1.637, 0.029), bill 44.67 -> 23.41, water 0.00 -> 0.19
+   install 521 two_tank_4way/zones=False/wood=False/dhw=combi custom/buffer=probe only/valve=True: water, better: number -26.888 (40.47 -> 13.58; noise 5.943, 0.034), bill 22.19 -> 12.00, hot 1.09 -> 0.00, water 127.69 -> 216.84, over 15.04 -> 0.00, starts 3.00 -> 6.00
+        by the head's own yardstick: better: number -12.297 (24.09 -> 11.79; noise 0.822, 0.028), bill 22.19 -> 12.00, water 0.00 -> 0.13, over 15.00 -> 0.00, starts 3.00 -> 6.00
+   install 525 two_tank_4way/zones=False/wood=False/dhw=combi custom/buffer=large/valve=True: water, better: number -382.178 (397.16 -> 14.99; noise 15.360, 0.579), bill 37.14 -> 13.87, hot 5.91 -> 0.00, water 77.90 -> 227.17
+        by the head's own yardstick: better: number -34.954 (50.31 -> 15.36; noise 0.397, 0.015), bill 37.14 -> 13.87, water 0.00 -> 0.16
+   install 53 no_valve/zones=False/wood=False/dhw=combi internal_coil/buffer=large/valve=True: water, better: number -79.066 (90.16 -> 11.09; noise 2.498, 0.992), bill 29.95 -> 10.35, hot 2.03 -> 0.00, water 1.59 -> 224.09, starts 8.00 -> 6.50
+        by the head's own yardstick: better: number -27.587 (36.84 -> 9.26; noise 0.073, 0.046), bill 29.95 -> 10.35, water 0.00 -> 0.16, starts 8.00 -> 6.50
+   install 55 no_valve/zones=False/wood=False/dhw=combi tank_in_tank/buffer=absent/valve=True: water, better: number -24.510 (36.62 -> 12.11; noise 1.733, 0.135), bill 25.14 -> 11.64, hot 0.54 -> 0.00, water 72.18 -> 222.23, over 0.22 -> 0.00, starts 6.00 -> 9.50
+        by the head's own yardstick: better: number -19.757 (30.64 -> 10.88; noise 0.374, 0.008), bill 25.14 -> 11.64, water 0.00 -> 0.21, starts 6.00 -> 9.50
+   install 551 two_tank_4way/zones=False/wood=True/dhw=combi internal_coil/buffer=absent/valve=True: water, better: number -16.259 (91.36 -> 75.10; noise 0.267, 0.003), bill 66.20 -> 36.65, water 185.17 -> 222.70, starts 5.00 -> 7.00
+        by the head's own yardstick: better: number -33.123 (109.04 -> 75.92; noise 0.330, 0.001), bill 66.20 -> 36.65, starts 5.00 -> 7.00
+   install 553 two_tank_4way/zones=False/wood=True/dhw=combi internal_coil/buffer=probe only/valve=True: water, better: number -13.245 (41.56 -> 28.32; noise 0.673, 0.150), bill 38.37 -> 23.15, water 116.30 -> 196.80, starts 3.00 -> 5.00
+        by the head's own yardstick: better: number -18.290 (45.74 -> 27.45; noise 0.484, 0.039), bill 38.37 -> 23.15, water 6.62 -> 0.13, over 4.77 -> 0.00, starts 3.00 -> 5.00
+   install 557 two_tank_4way/zones=False/wood=True/dhw=combi internal_coil/buffer=large/valve=True: water, better: number -25.039 (64.94 -> 39.90; noise 0.661, 0.553), bill 61.59 -> 29.89, water 126.19 -> 217.14, over 7.51 -> 0.00
+        by the head's own yardstick: better: number -35.193 (75.50 -> 40.31; noise 0.562, 0.010), bill 61.59 -> 29.89, water 0.00 -> 0.16
+   install 559 two_tank_4way/zones=False/wood=True/dhw=combi tank_in_tank/buffer=absent/valve=True: water, better: number -15.110 (49.36 -> 34.25; noise 1.493, 0.048), bill 44.67 -> 23.41, water 138.86 -> 217.23, over 6.79 -> 0.00
+        by the head's own yardstick: better: number -24.285 (59.38 -> 35.10; noise 1.637, 0.029), bill 44.67 -> 23.41, water 0.00 -> 0.19
+   install 561 two_tank_4way/zones=False/wood=True/dhw=combi tank_in_tank/buffer=probe only/valve=True: water, better: number -26.888 (40.47 -> 13.58; noise 5.943, 0.034), bill 22.19 -> 12.00, hot 1.09 -> 0.00, water 127.69 -> 216.84, over 15.04 -> 0.00, starts 3.00 -> 6.00
+        by the head's own yardstick: better: number -12.297 (24.09 -> 11.79; noise 0.822, 0.028), bill 22.19 -> 12.00, water 0.00 -> 0.13, over 15.00 -> 0.00, starts 3.00 -> 6.00
+   install 565 two_tank_4way/zones=False/wood=True/dhw=combi tank_in_tank/buffer=large/valve=True: water, better: number -382.178 (397.16 -> 14.99; noise 15.360, 0.579), bill 37.14 -> 13.87, hot 5.91 -> 0.00, water 77.90 -> 227.17
+        by the head's own yardstick: better: number -34.954 (50.31 -> 15.36; noise 0.397, 0.015), bill 37.14 -> 13.87, water 0.00 -> 0.16
+   install 567 two_tank_4way/zones=False/wood=True/dhw=combi external_station/buffer=absent/valve=True: water, better: number -44.524 (61.23 -> 16.71; noise 29.097, 0.152), bill 30.74 -> 14.85, hot 1.47 -> 0.00, water 143.60 -> 218.39, over 14.92 -> 0.00, starts 6.00 -> 7.00
+        by the head's own yardstick: better: number -18.188 (33.95 -> 15.76; noise 2.020, 0.028), bill 30.74 -> 14.85, water 0.00 -> 0.21, over 15.00 -> 0.00, starts 6.00 -> 7.00
+   install 569 two_tank_4way/zones=False/wood=True/dhw=combi external_station/buffer=probe only/valve=True: water, better: number -12.642 (22.48 -> 9.84; noise 0.262, 0.271), bill 15.80 -> 8.14, hot 0.07 -> 0.00, water 73.56 -> 221.94, starts 4.00 -> 9.00
+        by the head's own yardstick: better: number -12.699 (20.76 -> 8.06; noise 0.075, 0.067), bill 15.80 -> 8.14, water 0.00 -> 0.13, starts 4.00 -> 9.00
+   install 57 no_valve/zones=False/wood=False/dhw=combi tank_in_tank/buffer=probe only/valve=True: water, better: number -4857.465 (15471.12 -> 10613.66; noise 0.000, 14.021), bill 10.87 -> 5.22, hot 44.51 -> 36.42, water 0.04 -> 152.58, starts 7.00 -> 10.00
+        by the head's own yardstick: better: number -7.516 (7598.30 -> 7590.79; noise 0.000, 0.018), bill 10.87 -> 5.22, water 0.00 -> 0.13, starts 7.00 -> 10.00
+   install 573 two_tank_4way/zones=False/wood=True/dhw=combi external_station/buffer=large/valve=True: water, better: number -79.066 (90.16 -> 11.09; noise 2.498, 0.992), bill 29.95 -> 10.35, hot 2.03 -> 0.00, water 1.59 -> 224.09, starts 8.00 -> 6.50
+        by the head's own yardstick: better: number -27.587 (36.84 -> 9.26; noise 0.073, 0.046), bill 29.95 -> 10.35, water 0.00 -> 0.16, starts 8.00 -> 6.50
+   install 575 two_tank_4way/zones=False/wood=True/dhw=combi custom/buffer=absent/valve=True: water, better: number -24.510 (36.62 -> 12.11; noise 1.733, 0.135), bill 25.14 -> 11.64, hot 0.54 -> 0.00, water 72.18 -> 222.23, over 0.22 -> 0.00, starts 6.00 -> 9.50
+        by the head's own yardstick: better: number -19.757 (30.64 -> 10.88; noise 0.374, 0.008), bill 25.14 -> 11.64, water 0.00 -> 0.21, starts 6.00 -> 9.50
+   install 577 two_tank_4way/zones=False/wood=True/dhw=combi custom/buffer=probe only/valve=True: water, better: number -4857.465 (15471.12 -> 10613.66; noise 0.000, 14.021), bill 10.87 -> 5.22, hot 44.51 -> 36.42, water 0.04 -> 152.58, starts 7.00 -> 10.00
+        by the head's own yardstick: better: number -7.516 (7598.30 -> 7590.79; noise 0.000, 0.018), bill 10.87 -> 5.22, water 0.00 -> 0.13, starts 7.00 -> 10.00
+   install 581 two_tank_4way/zones=False/wood=True/dhw=combi custom/buffer=large/valve=True: water, better: number -3778.273 (15581.49 -> 11803.22; noise 0.018, 116.480), bill 16.22 -> 5.99, hot 44.68 -> 38.71, water 0.07 -> 163.42, starts 6.00 -> 11.00
+        by the head's own yardstick: better: number -13.743 (8143.12 -> 8129.37; noise 0.018, 0.101), bill 16.22 -> 5.99, water 0.00 -> 0.16, starts 6.00 -> 11.00
+   install 607 two_tank_4way/zones=True/wood=False/dhw=combi internal_coil/buffer=absent/valve=True: water, better: number -61.562 (76.84 -> 15.28; noise 10.304, 0.633), bill 34.33 -> 13.85, hot 1.99 -> 0.00, water 98.42 -> 236.30, over 15.00 -> 0.00
+        by the head's own yardstick: better: number -23.108 (37.03 -> 13.93; noise 1.130, 0.026), bill 34.33 -> 13.85, water 0.00 -> 0.21, over 15.00 -> 0.00
+   install 609 two_tank_4way/zones=True/wood=False/dhw=combi internal_coil/buffer=probe only/valve=True: water, better: number -13.625 (22.78 -> 9.16; noise 0.593, 0.048), bill 15.91 -> 6.96, hot 0.07 -> 0.00, water 44.56 -> 237.04, starts 5.00 -> 8.50
+        by the head's own yardstick: better: number -12.414 (19.69 -> 7.27; noise 1.045, 0.009), bill 15.91 -> 6.96, water 0.00 -> 0.13, starts 5.00 -> 8.50
+   install 61 no_valve/zones=False/wood=False/dhw=combi tank_in_tank/buffer=large/valve=True: water, better: number -3778.273 (15581.49 -> 11803.22; noise 0.018, 116.480), bill 16.22 -> 5.99, hot 44.68 -> 38.71, water 0.07 -> 163.42, starts 6.00 -> 11.00
+        by the head's own yardstick: better: number -13.743 (8143.12 -> 8129.37; noise 0.018, 0.101), bill 16.22 -> 5.99, water 0.00 -> 0.16, starts 6.00 -> 11.00
+   install 613 two_tank_4way/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True: water, better: number -59.004 (70.27 -> 11.26; noise 0.042, 0.068), bill 28.29 -> 9.29, hot 2.04 -> 0.00, water 1.22 -> 233.92, starts 6.00 -> 8.00
+        by the head's own yardstick: better: number -25.887 (34.04 -> 8.15; noise 0.042, 0.019), bill 28.29 -> 9.29, water 0.00 -> 0.16, starts 6.00 -> 8.00
+   install 615 two_tank_4way/zones=True/wood=False/dhw=combi tank_in_tank/buffer=absent/valve=True: water, better: number -21.497 (33.25 -> 11.75; noise 0.070, 0.014), bill 24.25 -> 10.78, hot 0.40 -> 0.00, water 46.62 -> 235.88, over 0.91 -> 0.00, starts 5.00 -> 8.50
+        by the head's own yardstick: better: number -18.795 (28.65 -> 9.86; noise 0.071, 0.009), bill 24.25 -> 10.78, water 0.00 -> 0.21, starts 5.00 -> 8.50
+   install 617 two_tank_4way/zones=True/wood=False/dhw=combi tank_in_tank/buffer=probe only/valve=True: water, better: number -3098.055 (14215.21 -> 11117.15; noise 0.003, 15.867), bill 9.74 -> 5.22, hot 50.79 -> 44.72, water 0.04 -> 154.68, starts 8.00 -> 10.00
+        by the head's own yardstick: better: number -6.380 (8158.99 -> 8152.61; noise 0.003, 0.018), bill 9.74 -> 5.22, water 0.00 -> 0.13, starts 8.00 -> 10.00
+   install 621 two_tank_4way/zones=True/wood=False/dhw=combi tank_in_tank/buffer=large/valve=True: water, better: number -2031.332 (14326.70 -> 12295.37; noise 0.026, 109.675), bill 14.67 -> 5.99, hot 51.03 -> 47.39, water 0.07 -> 166.33, starts 6.00 -> 11.00
+        by the head's own yardstick: better: number -12.199 (8678.05 -> 8665.85; noise 0.026, 0.101), bill 14.67 -> 5.99, water 0.00 -> 0.16, starts 6.00 -> 11.00
+   install 623 two_tank_4way/zones=True/wood=False/dhw=combi external_station/buffer=absent/valve=True: water, better: number -3146.505 (14219.81 -> 11073.31; noise 0.000, 12.105), bill 14.34 -> 7.61, hot 50.79 -> 44.62, water 0.10 -> 153.56, starts 6.00 -> 10.00
+        by the head's own yardstick: better: number -9.193 (8163.60 -> 8154.41; noise 0.000, 0.039), bill 14.34 -> 7.61, water 0.00 -> 0.21, starts 6.00 -> 10.00
+   install 625 two_tank_4way/zones=True/wood=False/dhw=combi external_station/buffer=probe only/valve=True: water, better: number -23.295 (77.39 -> 54.09; noise 0.555, 0.129), bill 72.81 -> 45.08, water 127.82 -> 208.00, over 1.98 -> 0.00, starts 2.00 -> 5.00
+        by the head's own yardstick: better: number -30.177 (84.70 -> 54.52; noise 0.576, 0.006), bill 72.81 -> 45.08, water 6.73 -> 0.02, starts 2.00 -> 5.00
+   install 629 two_tank_4way/zones=True/wood=False/dhw=combi external_station/buffer=large/valve=True: water, better: number -31.745 (114.57 -> 82.83; noise 3.427, 0.450), bill 106.08 -> 55.27, water 152.96 -> 248.44, starts 3.00 -> 5.00
+        by the head's own yardstick: better: number -73.738 (156.84 -> 83.11; noise 8.968, 0.490), bill 106.08 -> 55.27, cold 0.32 -> 0.00, water 1.79 -> 0.00, starts 3.00 -> 5.00
+   install 63 no_valve/zones=False/wood=False/dhw=combi external_station/buffer=absent/valve=True: water, better: number -4891.844 (15476.02 -> 10584.17; noise 0.007, 10.645), bill 15.77 -> 7.61, hot 44.51 -> 36.36, water 0.09 -> 151.50, starts 8.00 -> 10.00
+        by the head's own yardstick: better: number -10.621 (7603.20 -> 7592.58; noise 0.007, 0.039), bill 15.77 -> 7.61, water 0.00 -> 0.21, starts 8.00 -> 10.00
+   install 631 two_tank_4way/zones=True/wood=False/dhw=combi custom/buffer=absent/valve=True: water, better: number -24.526 (96.04 -> 71.51; noise 0.475, 0.485), bill 79.55 -> 43.10, water 185.73 -> 249.93, starts 4.00 -> 5.50
+        by the head's own yardstick: better: number -96.275 (168.94 -> 72.67; noise 11.053, 0.372), bill 79.55 -> 43.10, cold 1.50 -> 0.23, starts 4.00 -> 5.50
+   install 633 two_tank_4way/zones=True/wood=False/dhw=combi custom/buffer=probe only/valve=True: water, better: number -16.928 (43.38 -> 26.45; noise 0.770, 0.098), bill 39.37 -> 22.71, water 97.69 -> 203.75, over 4.50 -> 0.00, starts 3.00 -> 5.00
+        by the head's own yardstick: better: number -19.139 (44.80 -> 25.66; noise 0.897, 0.024), bill 39.37 -> 22.71, water 6.62 -> 0.13, over 16.62 -> 0.00, starts 3.00 -> 5.00
+   install 637 two_tank_4way/zones=True/wood=False/dhw=combi custom/buffer=large/valve=True: water, better: number -26.340 (61.69 -> 35.35; noise 0.440, 0.029), bill 57.76 -> 25.17, water 127.41 -> 250.20, over 8.95 -> 0.00, starts 8.00 -> 7.00
+        by the head's own yardstick: better: number -48.422 (85.11 -> 36.69; noise 4.291, 0.032), bill 57.76 -> 25.17, cold 0.20 -> 0.00, water 0.00 -> 0.16, over 2.61 -> 0.00, starts 8.00 -> 7.00
+   install 65 no_valve/zones=False/wood=False/dhw=combi external_station/buffer=probe only/valve=True: water, better: number -13.349 (72.33 -> 58.98; noise 0.960, 0.089), bill 67.51 -> 48.89, water 139.23 -> 174.63, starts 2.00 -> 5.00
+        by the head's own yardstick: better: number -21.208 (80.25 -> 59.04; noise 1.265, 0.008), bill 67.51 -> 48.89, water 7.25 -> 0.02, starts 2.00 -> 5.00
+   install 663 two_tank_4way/zones=True/wood=True/dhw=combi internal_coil/buffer=absent/valve=True: water, better: number -6.684 (14216.45 -> 14209.76; noise 0.004, 2.712), bill 10.98 -> 7.61, water 0.11 -> 87.91, starts 9.00 -> 10.00
+        by the head's own yardstick: better: number -5.828 (12672.32 -> 12666.49; noise 0.004, 0.039), bill 10.98 -> 7.61, water 0.00 -> 0.21, starts 9.00 -> 10.00
+   install 665 two_tank_4way/zones=True/wood=True/dhw=combi internal_coil/buffer=probe only/valve=True: water, better: number -23.403 (73.82 -> 50.42; noise 0.807, 0.312), bill 69.04 -> 41.25, water 130.29 -> 212.75, over 1.41 -> 0.00, starts 2.00 -> 6.00
+        by the head's own yardstick: better: number -30.731 (81.01 -> 50.27; noise 1.109, 0.107), bill 69.04 -> 41.25, water 6.68 -> 0.02, starts 2.00 -> 6.00
+   install 669 two_tank_4way/zones=True/wood=True/dhw=combi internal_coil/buffer=large/valve=True: water, better: number -32.145 (107.00 -> 74.85; noise 3.863, 0.890), bill 98.66 -> 48.91, water 153.76 -> 245.52, starts 5.50 -> 7.00
+        by the head's own yardstick: better: number -84.217 (159.14 -> 74.92; noise 11.303, 0.686), bill 98.66 -> 48.91, cold 0.45 -> 0.00, water 1.79 -> 0.00, starts 5.50 -> 7.00
+   install 671 two_tank_4way/zones=True/wood=True/dhw=combi tank_in_tank/buffer=absent/valve=True: water, better: number -23.339 (89.19 -> 65.85; noise 1.217, 0.298), bill 72.40 -> 36.36, water 184.99 -> 251.72, starts 5.00 -> 6.00
+        by the head's own yardstick: better: number -76.819 (143.46 -> 66.64; noise 41.607, 0.319), bill 72.40 -> 36.36, cold 1.16 -> 0.21, water 0.70 -> 0.00, starts 5.00 -> 6.00
+   install 673 two_tank_4way/zones=True/wood=True/dhw=combi tank_in_tank/buffer=probe only/valve=True: water, better: number -17.045 (41.26 -> 24.21; noise 1.801, 0.132), bill 37.66 -> 20.05, water 85.83 -> 213.56, over 7.67 -> 0.00, starts 6.00 -> 8.00
+        by the head's own yardstick: better: number -19.944 (43.48 -> 23.53; noise 2.639, 0.024), bill 37.66 -> 20.05, water 6.62 -> 0.13, over 15.56 -> 0.00, starts 6.00 -> 8.00
+   install 677 two_tank_4way/zones=True/wood=True/dhw=combi tank_in_tank/buffer=large/valve=True: water, better: number -26.511 (57.26 -> 30.75; noise 0.854, 0.034), bill 53.12 -> 20.39, water 123.30 -> 254.68, over 10.26 -> 0.00
+        by the head's own yardstick: better: number -36.687 (68.47 -> 31.79; noise 0.393, 0.013), bill 53.12 -> 20.39, water 0.00 -> 0.16, over 3.50 -> 0.00
+   install 679 two_tank_4way/zones=True/wood=True/dhw=combi external_station/buffer=absent/valve=True: water, better: number -18.136 (46.71 -> 28.57; noise 0.370, 0.152), bill 42.92 -> 18.20, water 148.37 -> 252.74, over 5.17 -> 0.00
+        by the head's own yardstick: better: number -27.373 (57.08 -> 29.71; noise 0.236, 0.027), bill 42.92 -> 18.20, water 0.00 -> 0.19, over 3.55 -> 0.00
+   install 681 two_tank_4way/zones=True/wood=True/dhw=combi external_station/buffer=probe only/valve=True: water, better: number -61.394 (73.02 -> 11.63; noise 0.043, 0.110), bill 20.34 -> 8.29, hot 2.15 -> 0.00, water 48.42 -> 232.10, starts 6.00 -> 7.00
+        by the head's own yardstick: better: number -16.754 (26.10 -> 9.35; noise 0.048, 0.018), bill 20.34 -> 8.29, water 0.00 -> 0.13, starts 6.00 -> 7.00
+   install 685 two_tank_4way/zones=True/wood=True/dhw=combi external_station/buffer=large/valve=True: water, better: number -266.785 (281.88 -> 15.09; noise 0.105, 0.011), bill 39.21 -> 11.12, hot 5.70 -> 0.00, water 1.08 -> 228.79, over 15.00 -> 0.00
+        by the head's own yardstick: better: number -30.491 (41.51 -> 11.02; noise 0.102, 0.008), bill 39.21 -> 11.12, water 0.00 -> 0.16, over 13.92 -> 0.00
+   install 687 two_tank_4way/zones=True/wood=True/dhw=combi custom/buffer=absent/valve=True: water, better: number -110.295 (124.38 -> 14.08; noise 0.014, 0.037), bill 30.53 -> 12.59, hot 2.96 -> 0.00, water 53.99 -> 231.90, starts 7.00 -> 6.00
+        by the head's own yardstick: better: number -24.782 (36.85 -> 12.07; noise 0.015, 0.030), bill 30.53 -> 12.59, water 0.00 -> 0.21, starts 7.00 -> 6.00
+   install 689 two_tank_4way/zones=True/wood=True/dhw=combi custom/buffer=probe only/valve=True: water, better: number -13.373 (23.56 -> 10.18; noise 0.001, 0.186), bill 16.82 -> 6.79, hot 0.18 -> 0.00, water 0.65 -> 223.07, starts 5.00 -> 7.50
+        by the head's own yardstick: better: number -13.408 (21.08 -> 7.68; noise 0.000, 0.223), bill 16.82 -> 6.79, water 0.00 -> 0.13, starts 5.00 -> 7.50
+   install 69 no_valve/zones=False/wood=False/dhw=combi external_station/buffer=large/valve=True: water, better: number -23.716 (113.69 -> 89.97; noise 0.058, 0.012), bill 96.39 -> 50.48, water 163.68 -> 220.07, starts 4.50 -> 6.00
+        by the head's own yardstick: better: number -51.668 (141.03 -> 89.36; noise 0.264, 0.009), bill 96.39 -> 50.48, starts 4.50 -> 6.00
+   install 693 two_tank_4way/zones=True/wood=True/dhw=combi custom/buffer=large/valve=True: water, better: number -52.979 (65.59 -> 12.61; noise 0.176, 0.474), bill 23.64 -> 8.97, hot 2.04 -> 0.00, water 0.24 -> 214.54, starts 10.00 -> 7.50
+        by the head's own yardstick: better: number -20.876 (29.66 -> 8.78; noise 0.005, 0.213), bill 23.64 -> 8.97, water 0.00 -> 0.16, starts 10.00 -> 7.50
+   install 71 no_valve/zones=False/wood=False/dhw=combi custom/buffer=absent/valve=True: water, better: number -16.259 (91.36 -> 75.10; noise 0.267, 0.003), bill 66.20 -> 36.65, water 185.17 -> 222.70, starts 5.00 -> 7.00
+        by the head's own yardstick: better: number -33.123 (109.04 -> 75.92; noise 0.330, 0.001), bill 66.20 -> 36.65, starts 5.00 -> 7.00
+   install 719 valve_upper_direct_slab/zones=False/wood=False/dhw=combi internal_coil/buffer=absent/valve=True: water, better: number -15.110 (49.36 -> 34.25; noise 1.493, 0.048), bill 44.67 -> 23.41, water 138.86 -> 217.23, over 6.79 -> 0.00
+        by the head's own yardstick: better: number -24.285 (59.38 -> 35.10; noise 1.637, 0.029), bill 44.67 -> 23.41, water 0.00 -> 0.19
+   install 721 valve_upper_direct_slab/zones=False/wood=False/dhw=combi internal_coil/buffer=probe only/valve=True: water, better: number -26.888 (40.47 -> 13.58; noise 5.943, 0.034), bill 22.19 -> 12.00, hot 1.09 -> 0.00, water 127.69 -> 216.84, over 15.04 -> 0.00, starts 3.00 -> 6.00
+        by the head's own yardstick: better: number -12.297 (24.09 -> 11.79; noise 0.822, 0.028), bill 22.19 -> 12.00, water 0.00 -> 0.13, over 15.00 -> 0.00, starts 3.00 -> 6.00
+   install 725 valve_upper_direct_slab/zones=False/wood=False/dhw=combi internal_coil/buffer=large/valve=True: water, better: number -382.178 (397.16 -> 14.99; noise 15.360, 0.579), bill 37.14 -> 13.87, hot 5.91 -> 0.00, water 77.90 -> 227.17
+        by the head's own yardstick: better: number -34.954 (50.31 -> 15.36; noise 0.397, 0.015), bill 37.14 -> 13.87, water 0.00 -> 0.16
+   install 727 valve_upper_direct_slab/zones=False/wood=False/dhw=combi tank_in_tank/buffer=absent/valve=True: water, better: number -44.524 (61.23 -> 16.71; noise 29.097, 0.152), bill 30.74 -> 14.85, hot 1.47 -> 0.00, water 143.60 -> 218.39, over 14.92 -> 0.00, starts 6.00 -> 7.00
+        by the head's own yardstick: better: number -18.188 (33.95 -> 15.76; noise 2.020, 0.028), bill 30.74 -> 14.85, water 0.00 -> 0.21, over 15.00 -> 0.00, starts 6.00 -> 7.00
+   install 729 valve_upper_direct_slab/zones=False/wood=False/dhw=combi tank_in_tank/buffer=probe only/valve=True: water, better: number -12.642 (22.48 -> 9.84; noise 0.262, 0.271), bill 15.80 -> 8.14, hot 0.07 -> 0.00, water 73.56 -> 221.94, starts 4.00 -> 9.00
+        by the head's own yardstick: better: number -12.699 (20.76 -> 8.06; noise 0.075, 0.067), bill 15.80 -> 8.14, water 0.00 -> 0.13, starts 4.00 -> 9.00
+   install 73 no_valve/zones=False/wood=False/dhw=combi custom/buffer=probe only/valve=True: water, better: number -13.245 (41.56 -> 28.32; noise 0.673, 0.150), bill 38.37 -> 23.15, water 116.30 -> 196.80, starts 3.00 -> 5.00
+        by the head's own yardstick: better: number -18.290 (45.74 -> 27.45; noise 0.484, 0.039), bill 38.37 -> 23.15, water 6.62 -> 0.13, over 4.77 -> 0.00, starts 3.00 -> 5.00
+   install 733 valve_upper_direct_slab/zones=False/wood=False/dhw=combi tank_in_tank/buffer=large/valve=True: water, better: number -79.066 (90.16 -> 11.09; noise 2.498, 0.992), bill 29.95 -> 10.35, hot 2.03 -> 0.00, water 1.59 -> 224.09, starts 8.00 -> 6.50
+        by the head's own yardstick: better: number -27.587 (36.84 -> 9.26; noise 0.073, 0.046), bill 29.95 -> 10.35, water 0.00 -> 0.16, starts 8.00 -> 6.50
+   install 735 valve_upper_direct_slab/zones=False/wood=False/dhw=combi external_station/buffer=absent/valve=True: water, better: number -24.510 (36.62 -> 12.11; noise 1.733, 0.135), bill 25.14 -> 11.64, hot 0.54 -> 0.00, water 72.18 -> 222.23, over 0.22 -> 0.00, starts 6.00 -> 9.50
+        by the head's own yardstick: better: number -19.757 (30.64 -> 10.88; noise 0.374, 0.008), bill 25.14 -> 11.64, water 0.00 -> 0.21, starts 6.00 -> 9.50
+   install 737 valve_upper_direct_slab/zones=False/wood=False/dhw=combi external_station/buffer=probe only/valve=True: water, better: number -4857.465 (15471.12 -> 10613.66; noise 0.000, 14.021), bill 10.87 -> 5.22, hot 44.51 -> 36.42, water 0.04 -> 152.58, starts 7.00 -> 10.00
+        by the head's own yardstick: better: number -7.516 (7598.30 -> 7590.79; noise 0.000, 0.018), bill 10.87 -> 5.22, water 0.00 -> 0.13, starts 7.00 -> 10.00
+   install 741 valve_upper_direct_slab/zones=False/wood=False/dhw=combi external_station/buffer=large/valve=True: water, better: number -3778.273 (15581.49 -> 11803.22; noise 0.018, 116.480), bill 16.22 -> 5.99, hot 44.68 -> 38.71, water 0.07 -> 163.42, starts 6.00 -> 11.00
+        by the head's own yardstick: better: number -13.743 (8143.12 -> 8129.37; noise 0.018, 0.101), bill 16.22 -> 5.99, water 0.00 -> 0.16, starts 6.00 -> 11.00
+   install 743 valve_upper_direct_slab/zones=False/wood=False/dhw=combi custom/buffer=absent/valve=True: water, better: number -4891.844 (15476.02 -> 10584.17; noise 0.007, 10.645), bill 15.77 -> 7.61, hot 44.51 -> 36.36, water 0.09 -> 151.50, starts 8.00 -> 10.00
+        by the head's own yardstick: better: number -10.621 (7603.20 -> 7592.58; noise 0.007, 0.039), bill 15.77 -> 7.61, water 0.00 -> 0.21, starts 8.00 -> 10.00
+   install 745 valve_upper_direct_slab/zones=False/wood=False/dhw=combi custom/buffer=probe only/valve=True: water, better: number -13.349 (72.33 -> 58.98; noise 0.960, 0.089), bill 67.51 -> 48.89, water 139.23 -> 174.63, starts 2.00 -> 5.00
+        by the head's own yardstick: better: number -21.208 (80.25 -> 59.04; noise 1.265, 0.008), bill 67.51 -> 48.89, water 7.25 -> 0.02, starts 2.00 -> 5.00
+   install 749 valve_upper_direct_slab/zones=False/wood=False/dhw=combi custom/buffer=large/valve=True: water, better: number -23.716 (113.69 -> 89.97; noise 0.058, 0.012), bill 96.39 -> 50.48, water 163.68 -> 220.07, starts 4.50 -> 6.00
+        by the head's own yardstick: better: number -51.668 (141.03 -> 89.36; noise 0.264, 0.009), bill 96.39 -> 50.48, starts 4.50 -> 6.00
+   install 77 no_valve/zones=False/wood=False/dhw=combi custom/buffer=large/valve=True: water, better: number -25.039 (64.94 -> 39.90; noise 0.661, 0.553), bill 61.59 -> 29.89, water 126.19 -> 217.14, over 7.51 -> 0.00
+        by the head's own yardstick: better: number -35.193 (75.50 -> 40.31; noise 0.562, 0.010), bill 61.59 -> 29.89, water 0.00 -> 0.16
+   install 775 valve_upper_direct_slab/zones=False/wood=True/dhw=combi internal_coil/buffer=absent/valve=True: water, better: number -24.510 (36.62 -> 12.11; noise 1.733, 0.135), bill 25.14 -> 11.64, hot 0.54 -> 0.00, water 72.18 -> 222.23, over 0.22 -> 0.00, starts 6.00 -> 9.50
+        by the head's own yardstick: better: number -19.757 (30.64 -> 10.88; noise 0.374, 0.008), bill 25.14 -> 11.64, water 0.00 -> 0.21, starts 6.00 -> 9.50
+   install 777 valve_upper_direct_slab/zones=False/wood=True/dhw=combi internal_coil/buffer=probe only/valve=True: water, better: number -4857.465 (15471.12 -> 10613.66; noise 0.000, 14.021), bill 10.87 -> 5.22, hot 44.51 -> 36.42, water 0.04 -> 152.58, starts 7.00 -> 10.00
+        by the head's own yardstick: better: number -7.516 (7598.30 -> 7590.79; noise 0.000, 0.018), bill 10.87 -> 5.22, water 0.00 -> 0.13, starts 7.00 -> 10.00
+   install 781 valve_upper_direct_slab/zones=False/wood=True/dhw=combi internal_coil/buffer=large/valve=True: water, better: number -3778.273 (15581.49 -> 11803.22; noise 0.018, 116.480), bill 16.22 -> 5.99, hot 44.68 -> 38.71, water 0.07 -> 163.42, starts 6.00 -> 11.00
+        by the head's own yardstick: better: number -13.743 (8143.12 -> 8129.37; noise 0.018, 0.101), bill 16.22 -> 5.99, water 0.00 -> 0.16, starts 6.00 -> 11.00
+   install 783 valve_upper_direct_slab/zones=False/wood=True/dhw=combi tank_in_tank/buffer=absent/valve=True: water, better: number -4891.844 (15476.02 -> 10584.17; noise 0.007, 10.645), bill 15.77 -> 7.61, hot 44.51 -> 36.36, water 0.09 -> 151.50, starts 8.00 -> 10.00
+        by the head's own yardstick: better: number -10.621 (7603.20 -> 7592.58; noise 0.007, 0.039), bill 15.77 -> 7.61, water 0.00 -> 0.21, starts 8.00 -> 10.00
+   install 785 valve_upper_direct_slab/zones=False/wood=True/dhw=combi tank_in_tank/buffer=probe only/valve=True: water, better: number -13.349 (72.33 -> 58.98; noise 0.960, 0.089), bill 67.51 -> 48.89, water 139.23 -> 174.63, starts 2.00 -> 5.00
+        by the head's own yardstick: better: number -21.208 (80.25 -> 59.04; noise 1.265, 0.008), bill 67.51 -> 48.89, water 7.25 -> 0.02, starts 2.00 -> 5.00
+   install 789 valve_upper_direct_slab/zones=False/wood=True/dhw=combi tank_in_tank/buffer=large/valve=True: water, better: number -23.716 (113.69 -> 89.97; noise 0.058, 0.012), bill 96.39 -> 50.48, water 163.68 -> 220.07, starts 4.50 -> 6.00
+        by the head's own yardstick: better: number -51.668 (141.03 -> 89.36; noise 0.264, 0.009), bill 96.39 -> 50.48, starts 4.50 -> 6.00
+   install 791 valve_upper_direct_slab/zones=False/wood=True/dhw=combi external_station/buffer=absent/valve=True: water, better: number -16.259 (91.36 -> 75.10; noise 0.267, 0.003), bill 66.20 -> 36.65, water 185.17 -> 222.70, starts 5.00 -> 7.00
+        by the head's own yardstick: better: number -33.123 (109.04 -> 75.92; noise 0.330, 0.001), bill 66.20 -> 36.65, starts 5.00 -> 7.00
+   install 793 valve_upper_direct_slab/zones=False/wood=True/dhw=combi external_station/buffer=probe only/valve=True: water, better: number -13.245 (41.56 -> 28.32; noise 0.673, 0.150), bill 38.37 -> 23.15, water 116.30 -> 196.80, starts 3.00 -> 5.00
+        by the head's own yardstick: better: number -18.290 (45.74 -> 27.45; noise 0.484, 0.039), bill 38.37 -> 23.15, water 6.62 -> 0.13, over 4.77 -> 0.00, starts 3.00 -> 5.00
+   install 797 valve_upper_direct_slab/zones=False/wood=True/dhw=combi external_station/buffer=large/valve=True: water, better: number -25.039 (64.94 -> 39.90; noise 0.661, 0.553), bill 61.59 -> 29.89, water 126.19 -> 217.14, over 7.51 -> 0.00
+        by the head's own yardstick: better: number -35.193 (75.50 -> 40.31; noise 0.562, 0.010), bill 61.59 -> 29.89, water 0.00 -> 0.16
+   install 799 valve_upper_direct_slab/zones=False/wood=True/dhw=combi custom/buffer=absent/valve=True: water, better: number -15.110 (49.36 -> 34.25; noise 1.493, 0.048), bill 44.67 -> 23.41, water 138.86 -> 217.23, over 6.79 -> 0.00
+        by the head's own yardstick: better: number -24.285 (59.38 -> 35.10; noise 1.637, 0.029), bill 44.67 -> 23.41, water 0.00 -> 0.19
+   install 801 valve_upper_direct_slab/zones=False/wood=True/dhw=combi custom/buffer=probe only/valve=True: water, better: number -26.888 (40.47 -> 13.58; noise 5.943, 0.034), bill 22.19 -> 12.00, hot 1.09 -> 0.00, water 127.69 -> 216.84, over 15.04 -> 0.00, starts 3.00 -> 6.00
+        by the head's own yardstick: better: number -12.297 (24.09 -> 11.79; noise 0.822, 0.028), bill 22.19 -> 12.00, water 0.00 -> 0.13, over 15.00 -> 0.00, starts 3.00 -> 6.00
+   install 805 valve_upper_direct_slab/zones=False/wood=True/dhw=combi custom/buffer=large/valve=True: water, better: number -382.178 (397.16 -> 14.99; noise 15.360, 0.579), bill 37.14 -> 13.87, hot 5.91 -> 0.00, water 77.90 -> 227.17
+        by the head's own yardstick: better: number -34.954 (50.31 -> 15.36; noise 0.397, 0.015), bill 37.14 -> 13.87, water 0.00 -> 0.16
+   install 831 valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=absent/valve=True: water, better: number -22.147 (89.28 -> 67.13; noise 1.448, 0.083), bill 73.14 -> 42.50, hot 0.62 -> 0.00, water 203.87 -> 256.55, starts 4.00 -> 6.50
+        by the head's own yardstick: better: number -92.960 (162.20 -> 69.24; noise 49.882, 0.052), bill 73.14 -> 42.50, cold 1.53 -> 0.24, starts 4.00 -> 6.50
+   install 833 valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=probe only/valve=True: water, better: number -221.619 (246.87 -> 25.25; noise 28.473, 0.368), bill 31.47 -> 19.97, hot 6.42 -> 0.00, water 184.17 -> 225.89, starts 3.00 -> 6.00
+        by the head's own yardstick: better: number -14.314 (38.13 -> 23.82; noise 0.165, 0.021), bill 31.47 -> 19.97, water 2.50 -> 0.13, starts 3.00 -> 6.00
+   install 837 valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True: water, better: number -144.789 (182.18 -> 37.39; noise 53.141, 0.190), bill 53.02 -> 27.01, hot 4.40 -> 0.00, water 188.37 -> 252.70, starts 4.50 -> 7.00
+        by the head's own yardstick: better: number -31.045 (67.49 -> 36.44; noise 1.396, 0.064), bill 53.02 -> 27.01, water 0.00 -> 0.16, starts 4.50 -> 7.00
+   install 839 valve_upper_direct_slab/zones=True/wood=False/dhw=combi tank_in_tank/buffer=absent/valve=True: water, better: number -127.113 (158.49 -> 31.38; noise 183.995, 0.090), bill 43.06 -> 24.82, hot 4.08 -> 0.00, water 193.53 -> 242.36, starts 4.50 -> 6.00
+        by the head's own yardstick: better: number -21.584 (53.17 -> 31.59; noise 1.998, 0.060), bill 43.06 -> 24.82, water 0.00 -> 0.19, starts 4.50 -> 6.00
+   install 841 valve_upper_direct_slab/zones=True/wood=False/dhw=combi tank_in_tank/buffer=probe only/valve=True: water, better: number -297.812 (311.23 -> 13.42; noise 98.391, 0.207), bill 16.46 -> 9.47, hot 8.41 -> 0.00, water 200.89 -> 235.79, starts 6.00 -> 9.50
+        by the head's own yardstick: better: number -9.352 (20.03 -> 10.68; noise 1.190, 0.127), bill 16.46 -> 9.47, water 0.00 -> 0.13, starts 6.00 -> 9.50
+   install 845 valve_upper_direct_slab/zones=True/wood=False/dhw=combi tank_in_tank/buffer=large/valve=True: water, better: number -1815.924 (1833.63 -> 17.71; noise 60.613, 0.142), bill 28.21 -> 12.16, hot 22.68 -> 0.00, water 193.59 -> 246.91, starts 8.00 -> 6.00
+        by the head's own yardstick: better: number -25.358 (38.93 -> 13.57; noise 1.490, 0.009), bill 28.21 -> 12.16, water 0.00 -> 0.16, starts 8.00 -> 6.00
+   install 847 valve_upper_direct_slab/zones=True/wood=False/dhw=combi external_station/buffer=absent/valve=True: water, better: number -170.640 (187.01 -> 16.37; noise 26.451, 0.181), bill 23.46 -> 12.96, hot 5.99 -> 0.00, water 207.96 -> 241.14, starts 9.50 -> 7.50
+        by the head's own yardstick: better: number -13.730 (27.96 -> 14.23; noise 0.358, 0.022), bill 23.46 -> 12.96, water 0.00 -> 0.21, starts 9.50 -> 7.50
+   install 849 valve_upper_direct_slab/zones=True/wood=False/dhw=combi external_station/buffer=probe only/valve=True: water, better: number -407.862 (417.41 -> 9.55; noise 4.695, 0.138), bill 11.74 -> 6.50, hot 10.46 -> 0.00, water 198.46 -> 239.37, starts 7.00 -> 9.00
+        by the head's own yardstick: better: number -8.274 (15.63 -> 7.36; noise 0.021, 0.016), bill 11.74 -> 6.50, water 0.00 -> 0.13, starts 7.00 -> 9.00
+   install 853 valve_upper_direct_slab/zones=True/wood=False/dhw=combi external_station/buffer=large/valve=True: water, better: number -2661.488 (2673.13 -> 11.64; noise 77.341, 0.014), bill 25.06 -> 8.28, hot 28.58 -> 0.00, water 184.77 -> 238.12, starts 8.50 -> 7.50
+        by the head's own yardstick: better: number -22.430 (30.66 -> 8.23; noise 0.152, 0.010), bill 25.06 -> 8.28, water 0.00 -> 0.16, starts 8.50 -> 7.50
+   install 855 valve_upper_direct_slab/zones=True/wood=False/dhw=combi custom/buffer=absent/valve=True: water, better: number -465.058 (477.45 -> 12.39; noise 24.118, 0.017), bill 18.86 -> 9.71, hot 11.21 -> 0.00, water 201.71 -> 238.80
+        by the head's own yardstick: better: number -13.028 (23.14 -> 10.11; noise 0.140, 0.009), bill 18.86 -> 9.71, water 0.00 -> 0.21
+   install 857 valve_upper_direct_slab/zones=True/wood=False/dhw=combi custom/buffer=probe only/valve=True: water, better: number -17430.965 (28991.18 -> 11560.22; noise 520.098, 41.316), bill 9.51 -> 5.22, hot 69.52 -> 44.53, water 181.85 -> 207.60, starts 11.50 -> 10.00
+        by the head's own yardstick: better: number -6.150 (8155.35 -> 8149.20; noise 0.581, 0.018), bill 9.51 -> 5.22, water 0.00 -> 0.13, starts 11.50 -> 10.00
+   install 861 valve_upper_direct_slab/zones=True/wood=False/dhw=combi custom/buffer=large/valve=True: water, better: number -29457.594 (42108.66 -> 12651.06; noise 100.476, 117.155), bill 20.63 -> 5.99, hot 86.18 -> 46.45, water 172.80 -> 208.29, starts 10.00 -> 11.00
+        by the head's own yardstick: better: number -18.153 (8678.54 -> 8660.38; noise 0.161, 0.101), bill 20.63 -> 5.99, water 0.00 -> 0.16, starts 10.00 -> 11.00
+   install 887 valve_upper_direct_slab/zones=True/wood=True/dhw=combi internal_coil/buffer=absent/valve=True: water, better: number -110.295 (124.38 -> 14.08; noise 0.014, 0.037), bill 30.53 -> 12.59, hot 2.96 -> 0.00, water 53.99 -> 231.90, starts 7.00 -> 6.00
+        by the head's own yardstick: better: number -24.782 (36.85 -> 12.07; noise 0.015, 0.030), bill 30.53 -> 12.59, water 0.00 -> 0.21, starts 7.00 -> 6.00
+   install 889 valve_upper_direct_slab/zones=True/wood=True/dhw=combi internal_coil/buffer=probe only/valve=True: water, better: number -13.373 (23.56 -> 10.18; noise 0.001, 0.186), bill 16.82 -> 6.79, hot 0.18 -> 0.00, water 0.65 -> 223.07, starts 5.00 -> 7.50
+        by the head's own yardstick: better: number -13.408 (21.08 -> 7.68; noise 0.000, 0.223), bill 16.82 -> 6.79, water 0.00 -> 0.13, starts 5.00 -> 7.50
+   install 893 valve_upper_direct_slab/zones=True/wood=True/dhw=combi internal_coil/buffer=large/valve=True: water, better: number -52.979 (65.59 -> 12.61; noise 0.176, 0.474), bill 23.64 -> 8.97, hot 2.04 -> 0.00, water 0.24 -> 214.54, starts 10.00 -> 7.50
+        by the head's own yardstick: better: number -20.876 (29.66 -> 8.78; noise 0.005, 0.213), bill 23.64 -> 8.97, water 0.00 -> 0.16, starts 10.00 -> 7.50
+   install 895 valve_upper_direct_slab/zones=True/wood=True/dhw=combi tank_in_tank/buffer=absent/valve=True: water, better: number -22.229 (36.01 -> 13.78; noise 0.006, 1.879), bill 26.84 -> 9.64, hot 0.61 -> 0.00, water 0.51 -> 222.08, over 5.17 -> 0.00, starts 7.00 -> 8.50
+        by the head's own yardstick: better: number -18.911 (29.56 -> 10.65; noise 0.006, 0.489), bill 26.84 -> 9.64, water 0.00 -> 0.21, over 3.40 -> 0.00, starts 7.00 -> 8.50
+   install 897 valve_upper_direct_slab/zones=True/wood=True/dhw=combi tank_in_tank/buffer=probe only/valve=True: water, better: number -5.069 (14212.98 -> 14207.91; noise 0.007, 2.659), bill 7.51 -> 5.22, water 0.39 -> 88.95, starts 7.50 -> 10.00
+        by the head's own yardstick: better: number -4.148 (12668.85 -> 12664.70; noise 0.007, 0.018), bill 7.51 -> 5.22, water 0.00 -> 0.13, starts 7.50 -> 10.00
+   install 901 valve_upper_direct_slab/zones=True/wood=True/dhw=combi tank_in_tank/buffer=large/valve=True: water, better: number -6.858 (14322.02 -> 14315.16; noise 0.011, 0.088), bill 9.99 -> 5.99, water 0.18 -> 76.10, starts 7.00 -> 11.00
+        by the head's own yardstick: better: number -7.515 (13290.99 -> 13283.47; noise 0.011, 0.101), bill 9.99 -> 5.99, water 0.00 -> 0.16, starts 7.00 -> 11.00
+   install 903 valve_upper_direct_slab/zones=True/wood=True/dhw=combi external_station/buffer=absent/valve=True: water, better: number -6.684 (14216.45 -> 14209.76; noise 0.004, 2.712), bill 10.98 -> 7.61, water 0.11 -> 87.91, starts 9.00 -> 10.00
+        by the head's own yardstick: better: number -5.828 (12672.32 -> 12666.49; noise 0.004, 0.039), bill 10.98 -> 7.61, water 0.00 -> 0.21, starts 9.00 -> 10.00
+   install 905 valve_upper_direct_slab/zones=True/wood=True/dhw=combi external_station/buffer=probe only/valve=True: water, better: number -23.403 (73.82 -> 50.42; noise 0.807, 0.312), bill 69.04 -> 41.25, water 130.29 -> 212.75, over 1.41 -> 0.00, starts 2.00 -> 6.00
+        by the head's own yardstick: better: number -30.731 (81.01 -> 50.27; noise 1.109, 0.107), bill 69.04 -> 41.25, water 6.68 -> 0.02, starts 2.00 -> 6.00
+   install 909 valve_upper_direct_slab/zones=True/wood=True/dhw=combi external_station/buffer=large/valve=True: water, better: number -32.145 (107.00 -> 74.85; noise 3.863, 0.890), bill 98.66 -> 48.91, water 153.76 -> 245.52, starts 5.50 -> 7.00
+        by the head's own yardstick: better: number -84.217 (159.14 -> 74.92; noise 11.303, 0.686), bill 98.66 -> 48.91, cold 0.45 -> 0.00, water 1.79 -> 0.00, starts 5.50 -> 7.00
+   install 911 valve_upper_direct_slab/zones=True/wood=True/dhw=combi custom/buffer=absent/valve=True: water, better: number -23.339 (89.19 -> 65.85; noise 1.217, 0.298), bill 72.40 -> 36.36, water 184.99 -> 251.72, starts 5.00 -> 6.00
+        by the head's own yardstick: better: number -76.819 (143.46 -> 66.64; noise 41.607, 0.319), bill 72.40 -> 36.36, cold 1.16 -> 0.21, water 0.70 -> 0.00, starts 5.00 -> 6.00
+   install 913 valve_upper_direct_slab/zones=True/wood=True/dhw=combi custom/buffer=probe only/valve=True: water, better: number -17.045 (41.26 -> 24.21; noise 1.801, 0.132), bill 37.66 -> 20.05, water 85.83 -> 213.56, over 7.67 -> 0.00, starts 6.00 -> 8.00
+        by the head's own yardstick: better: number -19.944 (43.48 -> 23.53; noise 2.639, 0.024), bill 37.66 -> 20.05, water 6.62 -> 0.13, over 15.56 -> 0.00, starts 6.00 -> 8.00
+   install 917 valve_upper_direct_slab/zones=True/wood=True/dhw=combi custom/buffer=large/valve=True: water, better: number -26.511 (57.26 -> 30.75; noise 0.854, 0.034), bill 53.12 -> 20.39, water 123.30 -> 254.68, over 10.26 -> 0.00
+        by the head's own yardstick: better: number -36.687 (68.47 -> 31.79; noise 0.393, 0.013), bill 53.12 -> 20.39, water 0.00 -> 0.16, over 3.50 -> 0.00
+   install 936 minimal + pump outlet 55 C, combi: water, better: number -3143.428 (14419.09 -> 11275.67; noise 0.000, 204.033), bill 23.05 -> 6.52, hot 43.00 -> 37.44, water 22.70 -> 119.87, starts 3.00 -> 4.00
+        by the head's own yardstick: better: number -17.659 (7086.57 -> 7068.92; noise 0.000, 0.257), bill 23.05 -> 6.52, water 6.86 -> 11.86, starts 3.00 -> 4.00
+   install 973 two tank + pump outlet 55 C, combi: water, better: number -26.879 (40.74 -> 13.86; noise 0.229, 0.678), bill 30.60 -> 10.20, hot 0.69 -> 0.00, water 91.95 -> 201.56
+        by the head's own yardstick: better: number -22.186 (33.60 -> 11.41; noise 0.229, 0.277), bill 30.60 -> 10.20, water 6.91 -> 8.65
+   table cell 0: water, better: number -55.093 (83.25 -> 28.16; noise 7.120, 2.685), bill 31.76 -> 11.18, hot 1.32 -> 0.52, water 1.48 -> 61.84, starts 3.00 -> 2.00
+        by the head's own yardstick: better: number -86.585 (107.03 -> 20.44; noise 4.513, 0.085), bill 31.76 -> 11.18, cold 0.65 -> 0.00, water 0.02 -> 0.34, starts 3.00 -> 2.00
+   table cell 1: water, better: number -51.197 (73.81 -> 22.62; noise 9.990, 0.092), bill 31.38 -> 10.85, hot 1.12 -> 0.09, water 2.14 -> 63.33
+        by the head's own yardstick: better: number -81.051 (101.47 -> 20.42; noise 5.998, 0.016), bill 31.38 -> 10.85, cold 0.59 -> 0.00, water 0.02 -> 0.34
+   table cell 10: water, better: number -55.936 (90.72 -> 34.78; noise 3.191, 1.801), bill 27.94 -> 11.37, hot 1.50 -> 0.71, water 0.04 -> 61.24, over 0.21 -> 0.00
+        by the head's own yardstick: better: number -66.170 (88.01 -> 21.84; noise 2.281, 0.026), bill 27.94 -> 11.37, cold 0.51 -> 0.00, over 2.85 -> 0.00
+   table cell 11: water, better: number -53.630 (79.66 -> 26.03; noise 9.454, 0.490), bill 27.83 -> 11.03, hot 1.28 -> 0.21, water 0.15 -> 63.00, starts 3.00 -> 2.00
+        by the head's own yardstick: better: number -65.362 (87.17 -> 21.81; noise 8.613, 0.077), bill 27.83 -> 11.03, cold 0.49 -> 0.00, over 7.45 -> 0.00, starts 3.00 -> 2.00
+   table cell 12: water, better: number -36.315 (61.06 -> 24.75; noise 3.683, 0.154), bill 27.90 -> 11.02, hot 0.84 -> 0.00, water 0.28 -> 62.96
+        by the head's own yardstick: better: number -62.096 (83.91 -> 21.81; noise 6.383, 0.044), bill 27.90 -> 11.02, cold 0.46 -> 0.00, over 5.05 -> 0.00
+   table cell 13: water, better: number -17.779 (42.51 -> 24.74; noise 1.071, 0.154), bill 27.89 -> 11.00, hot 0.15 -> 0.00, water 0.24 -> 63.05, starts 3.00 -> 2.00
+        by the head's own yardstick: better: number -64.571 (86.38 -> 21.81; noise 5.938, 0.048), bill 27.89 -> 11.00, cold 0.48 -> 0.00, over 6.21 -> 0.00, starts 3.00 -> 2.00
+   table cell 14: water, better: number -16.652 (41.41 -> 24.76; noise 0.331, 0.154), bill 27.90 -> 11.03, water 0.24 -> 63.00
+        by the head's own yardstick: better: number -65.159 (86.97 -> 21.81; noise 5.938, 0.077), bill 27.90 -> 11.03, cold 0.48 -> 0.00, over 5.85 -> 0.00
+   table cell 15: water, better: number -152.590 (177.15 -> 24.56; noise 0.576, 0.857), bill 86.78 -> 11.16, hot 2.06 -> 0.56, water 0.01 -> 64.89, over 1.33 -> 0.00
+        by the head's own yardstick: better: number -105.059 (121.78 -> 16.72; noise 0.352, 0.076), bill 86.78 -> 11.16, cold 0.31 -> 0.05, hot 0.00 -> 0.11
+   table cell 16: water, better: number -123.399 (142.20 -> 18.80; noise 0.348, 0.281), bill 86.64 -> 11.81, hot 1.44 -> 0.14, water 0.00 -> 64.62, over 1.72 -> 0.00, starts 2.00 -> 3.00
+        by the head's own yardstick: better: number -98.564 (114.68 -> 16.11; noise 1.643, 0.065), bill 86.64 -> 11.81, cold 0.24 -> 0.03, starts 2.00 -> 3.00
+   table cell 17: water, better: number -100.619 (118.65 -> 18.03; noise 9.756, 0.184), bill 86.64 -> 11.71, hot 0.91 -> 0.00, water 0.00 -> 64.63, over 1.27 -> 0.00
+        by the head's own yardstick: better: number -103.875 (119.99 -> 16.11; noise 36.149, 0.046), bill 86.64 -> 11.71, cold 0.29 -> 0.03, over 4.13 -> 0.00
+   table cell 18: water, better: number -79.982 (98.01 -> 18.02; noise 0.101, 0.116), bill 86.64 -> 11.71, hot 0.20 -> 0.00, water 0.03 -> 64.62, over 0.59 -> 0.00, starts 2.00 -> 3.00
+        by the head's own yardstick: better: number -103.825 (119.95 -> 16.12; noise 21.992, 0.046), bill 86.64 -> 11.71, cold 0.29 -> 0.04, over 0.94 -> 0.00, starts 2.00 -> 3.00
+   table cell 19: water, better: number -78.227 (96.25 -> 18.02; noise 0.215, 0.116), bill 86.64 -> 11.71, water 0.03 -> 64.62, over 0.59 -> 0.00, starts 2.00 -> 3.00
+        by the head's own yardstick: better: number -103.825 (119.95 -> 16.12; noise 21.992, 0.046), bill 86.64 -> 11.71, cold 0.29 -> 0.04, over 0.94 -> 0.00, starts 2.00 -> 3.00
+   table cell 2: water, better: number -37.020 (59.27 -> 22.25; noise 2.152, 0.097), bill 31.42 -> 10.78, hot 0.76 -> 0.00, water 2.15 -> 63.52
+        by the head's own yardstick: better: number -82.634 (103.01 -> 20.37; noise 11.575, 0.079), bill 31.42 -> 10.78, cold 0.60 -> 0.00, water 0.02 -> 0.34
+   table cell 3: water, better: number -20.842 (43.14 -> 22.30; noise 0.945, 0.121), bill 31.36 -> 10.87, hot 0.12 -> 0.00, water 2.16 -> 63.22
+        by the head's own yardstick: better: number -76.690 (97.11 -> 20.42; noise 13.439, 0.074), bill 31.36 -> 10.87, cold 0.55 -> 0.00, water 0.02 -> 0.34
+   table cell 4: water, better: number -20.019 (42.33 -> 22.31; noise 0.375, 0.076), bill 31.32 -> 10.88, water 2.16 -> 63.12
+        by the head's own yardstick: better: number -76.716 (97.11 -> 20.40; noise 17.712, 0.053), bill 31.32 -> 10.88, cold 0.55 -> 0.00, water 0.02 -> 0.34
+   table cell 5: water, better: number -164.499 (190.72 -> 26.22; noise 0.572, 0.612), bill 101.23 -> 16.16, hot 2.05 -> 0.42, water 2.07 -> 64.79
+        by the head's own yardstick: better: number -105.713 (126.59 -> 20.88; noise 18.502, 0.146), bill 101.23 -> 16.16, cold 0.21 -> 0.04, water 0.02 -> 0.34
+   table cell 6: water, better: number -133.439 (155.94 -> 22.50; noise 1.064, 0.155), bill 101.13 -> 16.43, hot 1.43 -> 0.07, water 2.07 -> 66.07, starts 2.00 -> 3.50
+        by the head's own yardstick: better: number -105.817 (126.26 -> 20.44; noise 15.975, 0.040), bill 101.13 -> 16.43, cold 0.21 -> 0.03, water 0.02 -> 0.34, starts 2.00 -> 3.50
+   table cell 7: water, better: number -110.897 (133.19 -> 22.30; noise 0.085, 0.113), bill 101.65 -> 16.43, hot 0.91 -> 0.00, water 2.07 -> 66.11
+        by the head's own yardstick: better: number -110.752 (131.20 -> 20.44; noise 14.892, 0.037), bill 101.65 -> 16.43, cold 0.26 -> 0.03, water 0.02 -> 0.34
+   table cell 8: water, better: number -90.174 (112.52 -> 22.35; noise 0.085, 0.087), bill 101.65 -> 16.48, hot 0.19 -> 0.00, water 2.07 -> 66.00, starts 3.00 -> 4.00
+        by the head's own yardstick: better: number -110.725 (131.20 -> 20.47; noise 14.892, 0.139), bill 101.65 -> 16.48, cold 0.26 -> 0.03, water 0.02 -> 0.34, starts 3.00 -> 4.00
+   table cell 9: water, better: number -88.454 (110.79 -> 22.34; noise 0.085, 0.126), bill 101.65 -> 16.48, water 2.07 -> 66.03
+        by the head's own yardstick: better: number -110.732 (131.20 -> 20.46; noise 14.892, 0.118), bill 101.65 -> 16.48, cold 0.26 -> 0.03, water 0.02 -> 0.34
+   table house 0: water, better: number -933.554 (1028.95 -> 95.40; noise 0.000, 6.432), bill 56.12 -> 18.65, hot 11.56 -> 2.33, water 0.08 -> 198.21, starts 4.00 -> 6.00
+        by the head's own yardstick: better: number -11249.227 (11277.20 -> 27.97; noise 0.000, 0.190), bill 56.12 -> 18.65, cold 27.41 -> 0.26, starts 4.00 -> 6.00
+   table house 1: water, better: number -115.913 (140.21 -> 24.30; noise 0.000, 1.159), bill 17.12 -> 2.75, hot 2.50 -> 0.67, water 0.48 -> 72.03, starts 2.00 -> 3.50
+        by the head's own yardstick: better: number -77.219 (88.83 -> 11.61; noise 0.000, 0.157), bill 17.12 -> 2.75, cold 0.64 -> 0.00, water 0.02 -> 1.46, starts 2.00 -> 3.50
+   table house 10: water, better: number -61.800 (90.87 -> 29.07; noise 1.564, 3.627), bill 32.93 -> 20.17, hot 1.25 -> 0.00, water 0.68 -> 49.85, starts 1.00 -> 2.50
+        by the head's own yardstick: better: number -1346.587 (1369.91 -> 23.32; noise 1134.105, 0.313), bill 32.93 -> 20.17, cold 6.00 -> 0.20, water 0.02 -> 1.38, starts 1.00 -> 2.50
+   table house 11: water, better: number -79.305 (113.80 -> 34.50; noise 0.000, 10.390), bill 26.79 -> 14.40, hot 1.81 -> 0.49, water 0.45 -> 58.25, starts 2.00 -> 3.00
+        by the head's own yardstick: better: number -222.959 (240.39 -> 17.43; noise 0.000, 0.324), bill 26.79 -> 14.40, cold 1.39 -> 0.00, water 0.00 -> 1.19, starts 2.00 -> 3.00
+   table house 12: water, better: number -1153.063 (1597.60 -> 444.54; noise 0.000, 22.349), bill 33.35 -> 16.19, hot 15.91 -> 8.44, water 0.00 -> 147.87, starts 5.00 -> 6.00
+        by the head's own yardstick: better: number -2445.514 (2472.53 -> 27.02; noise 0.000, 0.350), bill 33.35 -> 16.19, cold 11.25 -> 0.00, hot 0.00 -> 0.06, starts 5.00 -> 6.00
+   table house 13: water, better: number -25.082 (47.07 -> 21.99; noise 0.000, 0.192), bill 33.36 -> 9.28, water 0.74 -> 55.63, starts 1.00 -> 3.50
+        by the head's own yardstick: better: number -2031.558 (2048.94 -> 17.38; noise 0.000, 0.067), bill 33.36 -> 9.28, cold 7.84 -> 0.00, water 0.00 -> 2.53, starts 1.00 -> 3.50
+   table house 14: water, better: number -204.405 (224.62 -> 20.21; noise 0.000, 1.938), bill 28.70 -> 9.12, hot 3.52 -> 0.14, water 0.70 -> 59.00, starts 1.00 -> 2.00
+        by the head's own yardstick: better: number -101.129 (116.26 -> 15.14; noise 0.000, 0.014), bill 28.70 -> 9.12, cold 0.75 -> 0.00, water 0.02 -> 0.28, starts 1.00 -> 2.00
+   table house 15: water, better: number -363.411 (484.04 -> 120.63; noise 276.377, 5.547), bill 234.87 -> 103.15, hot 5.50 -> 0.00, water 33.99 -> 189.67, starts 3.00 -> 6.00
+        by the head's own yardstick: better: number -279.202 (395.75 -> 116.55; noise 36.226, 0.642), bill 234.87 -> 103.15, cold 2.20 -> 0.11, water 0.03 -> 0.60, starts 3.00 -> 6.00
+   table house 16: water, better: number -83.985 (109.62 -> 25.63; noise 95.756, 1.580), bill 19.37 -> 4.85, hot 1.91 -> 0.62, water 0.00 -> 70.32
+        by the head's own yardstick: better: number -221.609 (236.84 -> 15.23; noise 314.300, 0.104), bill 19.37 -> 4.85, cold 1.51 -> 0.00
+   table house 17: water, better: number -30.497 (53.74 -> 23.25; noise 0.429, 0.483), bill 41.27 -> 15.43, hot 0.27 -> 0.00, water 5.85 -> 68.04
+        by the head's own yardstick: better: number -66.894 (89.18 -> 22.28; noise 5.633, 0.124), bill 41.27 -> 15.43, cold 0.51 -> 0.00, water 0.02 -> 0.40
+   table house 18: water, better: number -747.663 (930.63 -> 182.97; noise 70.917, 22.891), bill 42.00 -> 18.87, hot 11.83 -> 4.88, water 5.63 -> 151.75, starts 7.50 -> 6.00
+        by the head's own yardstick: better: number -459.388 (486.93 -> 27.54; noise 57.898, 0.822), bill 42.00 -> 18.87, cold 4.38 -> 0.00, water 1.03 -> 0.58, starts 7.50 -> 6.00
+   table house 19: water, better: number -33.623 (51.60 -> 17.98; noise 6.736, 0.055), bill 26.24 -> 5.71, hot 0.62 -> 0.00, water 0.74 -> 68.98, starts 1.00 -> 2.50
+        by the head's own yardstick: better: number -688.627 (703.69 -> 15.06; noise 620.824, 0.095), bill 26.24 -> 5.71, cold 3.80 -> 0.00, water 0.02 -> 0.24, starts 1.00 -> 2.50
+   table house 2: water, better: number -18.875 (43.22 -> 24.34; noise 0.336, 0.038), bill 32.30 -> 12.73, water 1.94 -> 62.36
+        by the head's own yardstick: better: number -79.813 (102.28 -> 22.46; noise 11.034, 0.012), bill 32.30 -> 12.73, cold 0.58 -> 0.00, water 0.02 -> 0.34
+   table house 20: water, better: number -122.735 (141.02 -> 18.28; noise 0.135, 0.495), bill 17.10 -> 3.63, hot 2.50 -> 0.14, water 0.01 -> 71.36, starts 3.50 -> 2.00
+        by the head's own yardstick: better: number -117.452 (131.20 -> 13.75; noise 97.798, 0.158), bill 17.10 -> 3.63, cold 0.95 -> 0.00, starts 3.50 -> 2.00
+   table house 21: water, better: number -48.069 (76.47 -> 28.40; noise 0.000, 1.548), bill 47.22 -> 10.96, water 0.69 -> 201.07, starts 2.00 -> 6.00
+        by the head's own yardstick: better: number -2925.481 (2943.66 -> 18.18; noise 0.000, 0.504), bill 47.22 -> 10.96, cold 12.25 -> 0.22, water 0.03 -> 23.67, starts 2.00 -> 6.00
+   table house 22: water, better: number -123.992 (155.38 -> 31.38; noise 0.000, 3.616), bill 31.82 -> 6.39, hot 2.49 -> 0.85, water 0.90 -> 65.30, starts 1.00 -> 4.00
+        by the head's own yardstick: better: number -217.207 (231.56 -> 14.35; noise 0.000, 0.035), bill 31.82 -> 6.39, cold 1.50 -> 0.00, water 0.02 -> 0.26, starts 1.00 -> 4.00
+   table house 23: water, better: number -77.427 (146.54 -> 69.11; noise 0.000, 26.384), bill 36.69 -> 15.14, hot 2.34 -> 1.56, water 0.30 -> 61.35, starts 3.00 -> 4.00
+        by the head's own yardstick: better: number -117.400 (134.71 -> 17.31; noise 0.000, 0.316), bill 36.69 -> 15.14, cold 0.81 -> 0.00, water 0.00 -> 0.96, starts 3.00 -> 4.00
+   table house 24: water, better: number -92.981 (137.75 -> 44.77; noise 31.542, 0.031), bill 56.00 -> 27.48, hot 2.30 -> 0.18, water 0.01 -> 144.83, over 9.64 -> 0.00, starts 3.00 -> 6.00
+        by the head's own yardstick: better: number -289.296 (328.81 -> 39.52; noise 56.574, 0.112), bill 56.00 -> 27.48, cold 3.47 -> 0.25, over 16.84 -> 0.00, starts 3.00 -> 6.00
+   table house 25: water, better: number -117.458 (133.41 -> 15.95; noise 1.245, 0.547), bill 87.26 -> 7.82, hot 1.19 -> 0.00, water 0.90 -> 71.84, starts 1.00 -> 5.50
+        by the head's own yardstick: better: number -122.622 (134.18 -> 11.56; noise 143.191, 0.836), bill 87.26 -> 7.82, cold 0.45 -> 0.00, water 0.02 -> 0.40, starts 1.00 -> 5.50
+   table house 26: water, better: number -38.394 (54.45 -> 16.05; noise 0.036, 0.440), bill 26.93 -> 7.89, hot 0.74 -> 0.00, water 0.58 -> 71.74, starts 2.00 -> 3.50
+        by the head's own yardstick: better: number -134.490 (148.44 -> 13.95; noise 26.526, 0.214), bill 26.93 -> 7.89, cold 1.04 -> 0.00, water 0.02 -> 2.44, starts 2.00 -> 3.50
+   table house 27: water, better: number -884.946 (1069.81 -> 184.87; noise 6.449, 59.729), bill 73.45 -> 30.40, hot 11.89 -> 4.59, water 0.81 -> 183.55, starts 2.00 -> 6.00
+        by the head's own yardstick: better: number -3399.290 (3436.40 -> 37.11; noise 4501.904, 0.469), bill 73.45 -> 30.40, cold 13.14 -> 0.18, water 0.03 -> 29.06, starts 2.00 -> 6.00
+   table house 28: water, better: number -46.486 (62.11 -> 15.63; noise 0.000, 0.000), bill 48.82 -> 7.26, water 0.01 -> 72.69, starts 3.00 -> 2.00
+        by the head's own yardstick: better: number -100.977 (111.20 -> 10.23; noise 0.000, 0.000), bill 48.82 -> 7.26, cold 0.60 -> 0.00, starts 3.00 -> 2.00
+   table house 29: water, better: number -42.839 (82.65 -> 39.82; noise 0.758, 5.792), bill 51.47 -> 25.48, hot 0.82 -> 0.25, water 0.08 -> 49.03, starts 1.00 -> 4.00
+        by the head's own yardstick: better: number -566.366 (593.18 -> 26.82; noise 280.411, 0.859), bill 51.47 -> 25.48, cold 3.95 -> 0.19, water 0.00 -> 1.31, starts 1.00 -> 4.00
+   table house 3: water, better: number -47.994 (100.40 -> 52.41; noise 3.943, 3.237), bill 72.43 -> 33.92, water 2.87 -> 180.96, starts 2.00 -> 3.00
+        by the head's own yardstick: better: number -6307.851 (6348.26 -> 40.41; noise 10111.111, 0.904), bill 72.43 -> 33.92, cold 18.61 -> 0.17, water 0.02 -> 5.29, starts 2.00 -> 3.00
+   table house 30: water, better: number -486.092 (664.51 -> 178.42; noise 149.886, 2.581), bill 286.14 -> 160.82, hot 6.31 -> 0.00, water 58.26 -> 178.36
+        by the head's own yardstick: better: number -313.061 (488.25 -> 175.19; noise 124.006, 0.085), bill 286.14 -> 160.82, cold 2.66 -> 0.11, water 1.48 -> 0.37
+   table house 4: water, better: number -195.400 (212.99 -> 17.59; noise 0.073, 0.779), bill 20.44 -> 5.40, hot 3.53 -> 0.24, water 0.00 -> 74.17, over 11.62 -> 0.00
+        by the head's own yardstick: better: number -75.980 (89.65 -> 13.67; noise 2.104, 0.171), bill 20.44 -> 5.40, cold 0.69 -> 0.00, water 0.00 -> 0.18, over 11.55 -> 0.00
+   table house 5: water, better: number -18.989 (43.62 -> 24.63; noise 1.010, 0.157), bill 33.07 -> 13.21, water 3.68 -> 62.25
+        by the head's own yardstick: better: number -65.678 (88.78 -> 23.11; noise 9.166, 0.172), bill 33.07 -> 13.21, cold 0.47 -> 0.00, water 0.02 -> 0.27
+   table house 6: water, better: number -1487.924 (1622.35 -> 134.43; noise 255.141, 62.242), bill 47.69 -> 16.60, hot 16.36 -> 4.41, water 57.81 -> 209.47, starts 3.50 -> 5.50
+        by the head's own yardstick: better: number -287.459 (316.40 -> 28.94; noise 1562.392, 0.415), bill 47.69 -> 16.60, cold 3.63 -> 0.15, water 0.07 -> 0.39, starts 3.50 -> 5.50
+   table house 7: water, better: number -29.659 (79.36 -> 49.70; noise 0.133, 5.210), bill 57.44 -> 32.87, hot 0.48 -> 0.23, water 0.34 -> 43.71
+        by the head's own yardstick: better: number -519.223 (554.21 -> 34.99; noise 222.714, 0.299), bill 57.44 -> 32.87, cold 4.58 -> 0.54, water 0.00 -> 1.27
+   table house 8: water, better: number -98.777 (110.96 -> 12.18; noise 0.133, 0.002), bill 100.12 -> 10.00, hot 0.11 -> 0.00, water 0.00 -> 50.07
+        by the head's own yardstick: better: number -181.387 (187.90 -> 6.51; noise 14.942, 0.000), bill 100.12 -> 10.00, cold 0.72 -> 0.05
+   table house 9: water, better: number -1496.905 (1582.72 -> 85.81; noise 66.959, 54.393), bill 48.90 -> 17.36, hot 16.01 -> 2.81, water 46.10 -> 199.79
+        by the head's own yardstick: better: number -160.435 (188.06 -> 27.63; noise 124.041, 0.139), bill 48.90 -> 17.36, cold 2.33 -> 0.18, water 1.82 -> 0.65
+
+WORSE: 0
+
+DEARER, BUT MAIN'S PLAN LEAVES HOT WATER SHORT: 0
+
+WORSE ON THE HEAD'S YARDSTICK ALONE: 0
+
+LEANS WORSE, WITHIN THE NOISE: 0
+
+ONLY MAIN FAILS: 0
+
+BOTH FAIL: 0

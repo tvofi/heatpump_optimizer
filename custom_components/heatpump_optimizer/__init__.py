@@ -215,7 +215,10 @@ async def async_migrate_entry(hass: HomeAssistant, entry: HeatPumpOptimizerConfi
         # 7.2+ stores each key in its one place. Placing only moves keys, and
         # on a key in both sides keeps the options value, the one in force,
         # so the effective mapping every reader takes is unchanged.
-        data, options = placed(repaired_numbers(effective, {**repairs, **choices}))
+        effective = repaired_numbers(effective, {**repairs, **choices})
+        if minor < 4:
+            effective = (await _async_lazy(hass, "thermal_model")).store_as_two_tanks(effective)
+        data, options = placed(effective)
         hass.config_entries.async_update_entry(
             entry,
             data=data,

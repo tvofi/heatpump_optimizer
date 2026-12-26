@@ -1,0 +1,147 @@
+Runs of revision 3. main = ab7f45c2ad (code equal to 659aa761a9); spike = the custom_components of this commit.
+The runs used the spike before two edits that change no plan: the migration's call from __init__.py and two unused fields removed. The outlet offset (flow_lift.py) and the written-out effectiveness (0.85 where unset) came during the runs: the houses and the second plant state their effectiveness and, but for "outlet55", no pump limit, so neither edit reaches them; the D12 rows were run again after each edit that reaches them (compare.txt: installs; compare_capped.txt: the 53 rows with a pump limit, which replace theirs in compare.txt).
+houses: jobs.sh OUT JOBS with trees unpacked under t/main and t/r3f; k1 and k2 are the job lists. Built on probe/job-layered-text-e404079a (live.py, settings.py, plant.py), plus the design's arms, houses 14 to 24, and rooms piped to the top. The k1 rows of houses 23 and 24 are left out below: their plant drew heat from the top without a limit; k2 repeats them with a returning flow.
+second plant: layered.py TREE x all 1 x "PLANT/SETUP/ARM ...", D12_ROWS = d12_no_worse/combi.json, EVERY = 4 (installs in runs/plant.jsonl with every 8). Arms: r3one one probe, r3 two, x@S charge share S.
+matrix: d12_no_worse at 91d79c7303 with solve_r3.py for solve.py. idle rows 335 of 335 and other.json 677 of 677 byte-identical, cpu time apart (one price variant).
+
+HOUSES
+about 6 K                   | r3f r3one/-0   | n=4 even=254.9 under=0.00 short=0.32/13.3 tapmin=36.3 written=50.5 cut=1.5 hot=128.2 starts=45 gap=4.1 null=0.00  0:54.4/0.01 6:72.7/0.12 12:71.1/0.03 18:56.7/0.16
+about 6 K                   | r3f r3w/-0     | n=1 even=80.7 under=0.00 short=0.04/3.2 tapmin=38.7 written=50.5 cut=2.3 hot=52.3 starts=11 gap=6.5 null=0.00  6:80.7/0.04
+about 6 K                   | r3f r3wone/-0  | n=4 even=277.7 under=0.00 short=0.17/13.3 tapmin=36.7 written=50.5 cut=15.3 hot=186.7 starts=59 gap=5.4 null=0.44  0:58.5/0.00 6:80.6/0.04 12:75.0/0.00 18:63.5/0.14
+coil, one pipe pair         | main top       | n=2 even=121.6 under=11.52 short=0.00/6.6 tapmin=40.0 written=50.0 cut=37.9 hot=81.7 starts=20 gap=16.5 null=0.00  6:75.0/0.00 18:46.6/0.00
+coil, one pipe pair         | r3f r3one/-0   | n=2 even=102.5 under=0.00 short=0.00/6.6 tapmin=40.0 written=50.5 cut=2.1 hot=40.2 starts=24 gap=15.4 null=0.00  6:55.0/0.00 18:47.5/0.00
+family taps, 20 % from below| main top       | n=2 even=86.5 under=48.53 short=3.92/20.9 tapmin=33.4 written=45.0 cut=64.5 hot=10.6 starts=45 gap=17.1 null=0.00  6:48.3/2.02 18:38.2/1.90
+family taps, 20 % from below| r3f r3/-0      | n=2 even=94.5 under=0.04 short=3.49/20.9 tapmin=34.3 written=50.0 cut=5.6 hot=13.9 starts=43 gap=17.3 null=0.00  6:55.0/1.79 18:39.6/1.70
+family taps, 20 % from below| r3f r3pre/-0   | n=2 even=107.9 under=0.04 short=3.64/20.9 tapmin=34.1 written=55.0 cut=13.4 hot=19.6 starts=47 gap=22.4 null=0.00  6:61.4/1.89 18:46.5/1.75
+family taps, 20 % from below| r3f r3true/-0  | n=2 even=101.2 under=0.08 short=3.63/20.9 tapmin=33.7 written=52.0 cut=7.2 hot=16.2 starts=49 gap=19.5 null=0.00  6:58.6/1.89 18:42.6/1.75
+family taps, 41 % from below| main top       | n=2 even=85.3 under=66.47 short=6.33/20.9 tapmin=29.7 written=45.0 cut=76.4 hot=6.8 starts=51 gap=16.5 null=0.00  6:47.5/3.18 18:37.8/3.16
+family taps, 41 % from below| r3f r3/-0      | n=2 even=91.9 under=0.06 short=5.74/20.9 tapmin=30.6 written=50.0 cut=11.2 hot=9.4 starts=57 gap=17.7 null=0.00  6:53.1/2.94 18:38.7/2.81
+family taps, 41 % from below| r3f r3pre/-0   | n=2 even=100.8 under=0.06 short=6.24/20.9 tapmin=30.0 written=55.0 cut=18.3 hot=15.7 starts=59 gap=22.3 null=0.00  6:57.6/3.22 18:43.2/3.02
+family taps, 41 % from below| r3f r3true/-0  | n=2 even=102.0 under=0.12 short=6.42/20.9 tapmin=29.6 written=55.0 cut=15.1 hot=15.5 starts=46 gap=24.6 null=0.00  6:57.7/3.29 18:44.3/3.12
+family taps, 6 % from below | main top       | n=2 even=84.4 under=55.97 short=3.10/20.9 tapmin=33.9 written=45.0 cut=68.2 hot=12.1 starts=54 gap=16.4 null=0.00  6:44.7/1.64 18:39.7/1.46
+family taps, 6 % from below | r3f r3/-0      | n=2 even=98.5 under=0.03 short=2.72/20.9 tapmin=35.2 written=50.0 cut=5.6 hot=15.6 starts=45 gap=17.4 null=0.00  6:57.3/1.39 18:41.3/1.32
+family taps, 6 % from below | r3f r3one/-0   | n=2 even=97.8 under=0.07 short=2.69/20.9 tapmin=35.5 written=50.0 cut=4.6 hot=17.1 starts=43 gap=17.5 null=0.17  6:55.8/1.36 18:42.0/1.32
+family taps, 6 % from below | r3f r3pre/-0   | n=2 even=111.0 under=0.04 short=2.92/20.9 tapmin=34.8 written=55.0 cut=13.5 hot=21.6 starts=61 gap=21.8 null=0.77  6:62.9/1.53 18:48.1/1.39
+family taps, 6 % from below | r3f r3true/-0  | n=2 even=100.0 under=0.14 short=2.70/20.9 tapmin=35.4 written=50.4 cut=7.0 hot=16.0 starts=41 gap=18.1 null=0.00  6:58.2/1.37 18:41.7/1.34
+family taps, fully mixed    | main top       | n=2 even=147.0 under=0.00 short=4.24/20.9 tapmin=27.3 written=45.0 cut=23.5 hot=97.0 starts=27 gap=0.0 null=0.00  6:76.7/2.23 18:70.3/2.01
+family taps, fully mixed    | r3f r3wone/-0  | n=2 even=145.9 under=0.00 short=4.20/20.9 tapmin=26.3 written=50.0 cut=5.3 hot=101.6 starts=27 gap=0.0 null=0.00  6:78.0/2.25 18:67.9/1.95
+family taps, one pipe pair  | main top       | n=2 even=141.4 under=0.31 short=3.31/20.9 tapmin=31.8 written=45.0 cut=22.7 hot=87.2 starts=27 gap=7.7 null=0.00  6:87.8/1.60 18:53.6/1.71
+family taps, one pipe pair  | r3f r3one/-0   | n=2 even=122.7 under=0.00 short=3.12/20.9 tapmin=33.4 written=50.0 cut=1.1 hot=47.2 starts=26 gap=9.1 null=0.00  6:71.2/1.64 18:51.5/1.48
+family taps, one pipe pair  | r3f r3wone/-0  | n=2 even=162.8 under=0.00 short=2.88/20.9 tapmin=34.8 written=50.0 cut=14.3 hot=84.4 starts=35 gap=9.0 null=0.00  6:91.9/1.49 18:70.9/1.39
+family taps, rooms piped to the top| main split     | n=2 even=129.3 under=0.00 short=3.39/20.9 tapmin=32.0 written=45.0 cut=1.7 hot=51.6 starts=20 gap=0.2 null=0.00  6:74.1/1.77 18:55.2/1.61
+family taps, rooms piped to the top| main top       | n=2 even=135.9 under=0.00 short=3.82/20.9 tapmin=32.4 written=45.0 cut=26.4 hot=89.0 starts=26 gap=1.5 null=0.00  6:68.8/1.98 18:67.2/1.84
+family taps, rooms piped to the top| r3f r3one/-0   | n=2 even=141.5 under=0.00 short=3.55/20.9 tapmin=32.1 written=50.0 cut=1.0 hot=60.1 starts=24 gap=0.8 null=0.00  6:80.0/1.85 18:61.5/1.70
+fresh-water station         | main top       | n=2 even=83.8 under=92.13 short=0.19/6.6 tapmin=39.1 written=50.0 cut=74.2 hot=8.7 starts=35 gap=22.2 null=0.00  6:48.2/0.09 18:35.6/0.10
+fresh-water station         | r3f r3one/-0   | n=2 even=97.9 under=0.08 short=0.17/6.6 tapmin=39.3 written=55.0 cut=22.8 hot=11.1 starts=75 gap=23.3 null=0.00  6:56.6/0.08 18:41.4/0.09
+fresh-water station         | r3f r3wone/-0  | n=1 even=55.4 under=0.94 short=0.08/3.2 tapmin=39.3 written=55.0 cut=16.8 hot=7.5 starts=29 gap=25.3 null=0.00  6:55.4/0.08
+fully mixed                 | r3f r3/-0      | n=1 even=79.8 under=0.00 short=0.30/3.2 tapmin=31.1 written=50.5 cut=0.5 hot=36.6 starts=12 gap=0.0 null=0.00  6:79.8/0.30
+fully mixed                 | r3f r3one/-0   | n=4 even=272.2 under=0.00 short=0.83/13.3 tapmin=28.9 written=50.5 cut=3.0 hot=133.6 starts=50 gap=0.0 null=0.00  0:57.4/0.00 6:78.0/0.33 12:75.7/0.01 18:61.2/0.49
+fully mixed                 | r3f r3wone/-0  | n=4 even=262.2 under=0.00 short=0.78/13.3 tapmin=29.0 written=50.5 cut=6.6 hot=181.3 starts=41 gap=0.0 null=0.88  0:60.3/0.00 6:67.8/0.30 12:73.3/0.00 18:60.8/0.48
+inner tank, one pipe pair   | main top       | n=1 even=69.7 under=14.23 short=0.00/3.2 tapmin=40.0 written=50.0 cut=21.8 hot=32.4 starts=15 gap=17.0 null=0.00  6:69.7/0.00
+inner tank, one pipe pair   | r3f r3one/-0   | n=1 even=55.9 under=0.00 short=0.00/3.2 tapmin=40.0 written=50.9 cut=1.1 hot=15.8 starts=15 gap=15.6 null=0.00  6:55.9/0.00
+inner tank, two pairs, stirred| main top       | n=2 even=135.5 under=0.00 short=0.60/6.6 tapmin=32.2 written=50.0 cut=18.4 hot=113.6 starts=28 gap=0.0 null=0.00  6:69.7/0.27 18:65.8/0.33
+inner tank, two pairs, stirred| r3f r3one/-0   | n=2 even=141.5 under=0.00 short=0.70/6.6 tapmin=30.6 written=50.9 cut=2.0 hot=70.3 starts=26 gap=0.0 null=0.00  6:78.7/0.28 18:62.8/0.41
+inner tank, two pairs, stirred| r3f r3wone/-0  | n=2 even=126.5 under=0.00 short=0.67/6.6 tapmin=30.6 written=50.9 cut=4.8 hot=96.7 starts=22 gap=0.0 null=0.00  6:68.6/0.26 18:57.9/0.41
+inner tank, two pipe pairs  | main top       | n=1 even=47.0 under=69.58 short=0.00/3.2 tapmin=40.0 written=50.0 cut=46.4 hot=5.1 starts=25 gap=22.2 null=0.00  6:47.0/0.00
+inner tank, two pipe pairs  | r3f r3one/-0   | n=1 even=49.9 under=0.21 short=0.00/3.2 tapmin=40.0 written=50.9 cut=5.4 hot=4.9 starts=17 gap=18.2 null=0.00  6:49.9/0.00
+layered 10 K                | r3f r3one/-0   | n=4 even=180.3 under=0.00 short=0.00/13.3 tapmin=40.0 written=50.5 cut=13.6 hot=45.7 starts=63 gap=16.1 null=0.37  0:41.2/0.00 6:53.6/0.00 12:46.3/0.00 18:39.2/0.00
+layered 10 K                | r3f r3wone/-0  | n=2 even=94.6 under=0.18 short=0.00/6.6 tapmin=40.0 written=50.5 cut=12.7 hot=27.8 starts=45 gap=18.2 null=0.00  6:54.5/0.00 18:40.1/0.00
+layered 21 K                | r3f r3one/-0   | n=4 even=162.6 under=1.38 short=0.00/13.3 tapmin=40.0 written=50.5 cut=21.7 hot=15.9 starts=85 gap=17.4 null=2.09  0:36.9/0.00 6:48.2/0.00 12:41.2/0.00 18:36.3/0.00
+layered 21 K                | r3f r3wone/-0  | n=2 even=89.9 under=0.98 short=0.00/6.6 tapmin=40.0 written=50.5 cut=18.7 hot=9.3 starts=49 gap=18.9 null=0.00  6:55.9/0.00 18:34.0/0.00
+layered, rooms piped to the top| main split     | n=2 even=122.4 under=0.00 short=0.06/6.6 tapmin=38.7 written=50.0 cut=2.0 hot=66.3 starts=14 gap=0.8 null=0.00  6:69.8/0.01 18:52.6/0.04
+layered, rooms piped to the top| main top       | n=2 even=132.8 under=0.00 short=0.04/6.6 tapmin=39.0 written=50.0 cut=24.2 hot=104.8 starts=30 gap=11.3 null=0.00  6:66.2/0.01 18:66.6/0.03
+layered, rooms piped to the top| r3f r3one/-0   | n=2 even=128.5 under=0.00 short=0.05/6.6 tapmin=38.7 written=50.5 cut=2.1 hot=66.3 starts=18 gap=0.8 null=0.00  6:73.9/0.01 18:54.6/0.04
+
+SECOND PLANT, set-point minimum + 4 K
+lay35  field      | today1: miss 0.24/6.5 rooms 12.79 net -118.6 st 11 w 45.0 | r3one: miss 0.02/6.5 rooms 0.18 net -121.1 st 9 w 50.0
+lay50  april      | today1: miss 0.20/6.5 rooms 0.00 net -145.1 st 7 w 45.0 | r3one: miss 0.24/6.5 rooms 0.00 net -145.3 st 11 w 45.0
+lay50  cold       | today1: miss 0.18/6.5 rooms 3.59 net -72.9 st 5 w 45.0 | r3xone@0.7: miss 0.00/6.5 rooms 1.45 net -67.0 st 1 w 50.0 | r3one: miss 0.20/6.5 rooms 0.64 net -68.8 st 3 w 45.0
+lay50  d12-113    | today1: miss 0.00/10.4 rooms 29.97 net -105.2 st 12 w 55.0 | r3one: miss 0.00/10.4 rooms 20.25 net -106.0 st 5 w 60.0
+lay50  d12-119    | today1: miss 0.00/10.4 rooms 23.70 net -119.2 st 10 w 55.0 | r3xone@0.7: miss 0.00/10.4 rooms 21.92 net -121.2 st 12 w 60.0 | r3one: miss 0.00/10.4 rooms 15.52 net -121.1 st 8 w 60.0
+lay50  d12-127    | today1: miss 0.00/10.4 rooms 0.00 net -141.1 st 11 w 55.0 | r3one: miss 0.00/10.4 rooms 0.00 net -141.5 st 9 w 55.9
+lay50  d12-139    | today1: miss 0.00/10.4 rooms 0.00 net -93.3 st 9 w 55.0 | r3one: miss 0.00/10.4 rooms 0.00 net -96.6 st 9 w 55.0
+lay50  d12-153    | today1: miss 0.00/10.4 rooms 0.00 net -148.4 st 8 w 55.0 | r3one: miss 0.00/10.4 rooms 0.00 net -148.7 st 8 w 55.9
+lay50  d12-167    | today1: miss 0.00/10.4 rooms 0.00 net -140.6 st 9 w 55.0 | r3one: miss 0.00/10.4 rooms 0.00 net -140.9 st 10 w 55.9
+lay50  d12-179    | today1: miss 0.00/10.4 rooms 23.30 net -59.6 st 9 w 55.0 | r3one: miss 0.00/10.4 rooms 15.74 net -58.8 st 5 w 60.0
+lay50  d12-19     | today1: miss 0.00/10.4 rooms 23.30 net -59.6 st 9 w 55.0 | r3one: miss 0.00/10.4 rooms 15.74 net -58.8 st 5 w 60.0
+lay50  d12-193    | today1: miss 0.00/10.4 rooms 0.00 net -183.0 st 8 w 55.0 | r3one: miss 0.00/10.4 rooms 0.00 net -183.2 st 11 w 55.9
+lay50  d12-207    | today1: miss 0.00/10.4 rooms 35.04 net -117.5 st 9 w 55.0 | r3one: miss 0.00/10.4 rooms 16.06 net -121.1 st 8 w 55.0
+lay50  d12-219    | today1: miss 0.00/10.4 rooms 0.00 net -95.7 st 8 w 55.0 | r3one: miss 0.00/10.4 rooms 0.00 net -95.9 st 7 w 55.9
+lay50  d12-233    | today1: miss 0.00/10.4 rooms 0.00 net -146.3 st 14 w 55.0 | r3one: miss 0.00/10.4 rooms 0.00 net -148.8 st 10 w 55.0
+lay50  d12-247    | today1: miss 0.00/10.4 rooms 0.00 net -172.2 st 13 w 55.0 | r3one: miss 0.00/10.4 rooms 0.00 net -171.7 st 8 w 60.0
+lay50  d12-259    | today1: miss 0.00/10.4 rooms 0.00 net -118.4 st 8 w 55.0 | r3one: miss 0.00/10.4 rooms 0.00 net -118.4 st 10 w 55.9
+lay50  d12-273    | today1: miss 0.00/10.4 rooms 23.42 net -99.5 st 10 w 55.0 | r3one: miss 0.00/10.4 rooms 15.82 net -99.8 st 5 w 60.0
+lay50  d12-287    | today1: miss 0.00/10.4 rooms 0.00 net -136.0 st 9 w 55.0 | r3one: miss 0.00/10.4 rooms 0.00 net -136.4 st 9 w 55.9
+lay50  d12-299    | today1: miss 0.00/10.4 rooms 0.00 net -93.3 st 9 w 55.0 | r3one: miss 0.00/10.4 rooms 0.00 net -96.6 st 9 w 55.0
+lay50  d12-313    | today1: miss 0.00/10.4 rooms 0.00 net -148.4 st 8 w 55.0 | r3one: miss 0.00/10.4 rooms 0.00 net -148.7 st 8 w 55.9
+lay50  d12-327    | today1: miss 0.00/10.4 rooms 0.00 net -141.4 st 10 w 55.0 | r3one: miss 0.00/10.4 rooms 0.00 net -141.7 st 10 w 55.9
+lay50  d12-33     | today1: miss 0.00/10.4 rooms 0.00 net -184.4 st 8 w 55.0 | r3one: miss 0.00/10.4 rooms 0.00 net -184.6 st 11 w 55.9
+lay50  d12-339    | today1: miss 0.00/10.4 rooms 27.92 net -60.7 st 10 w 55.0 | r3one: miss 0.00/10.4 rooms 15.53 net -59.5 st 6 w 60.0
+lay50  d12-35     | today1: miss 0.00/10.4 rooms 26.90 net -59.1 st 9 w 55.0 | r3xone@0.7: miss 0.00/10.4 rooms 19.06 net -58.8 st 5 w 55.9 | r3one: miss 0.00/10.4 rooms 15.20 net -59.7 st 8 w 55.0
+lay50  d12-353    | today1: miss 0.00/10.4 rooms 0.00 net -187.7 st 10 w 55.0 | r3one: miss 0.00/10.4 rooms 0.00 net -187.8 st 11 w 55.9
+lay50  d12-363    | today1: miss 0.00/10.4 rooms 15.49 net -82.1 st 10 w 55.0 | r3xone@0.7: miss 0.00/10.4 rooms 9.14 net -84.2 st 8 w 55.0 | r3one: miss 0.00/10.4 rooms 5.18 net -84.9 st 8 w 55.0
+lay50  d12-367    | today1: miss 0.00/10.4 rooms 22.87 net -121.5 st 14 w 55.0 | r3one: miss 0.00/10.4 rooms 14.78 net -126.3 st 9 w 55.0
+lay50  d12-379    | today1: miss 0.00/10.4 rooms 0.00 net -98.6 st 8 w 55.0 | r3one: miss 0.00/10.4 rooms 0.00 net -98.8 st 7 w 55.9
+lay50  d12-385    | today1: miss 0.00/10.4 rooms 19.14 net -122.1 st 12 w 55.0 | r3xone@0.7: miss 0.00/10.4 rooms 8.65 net -126.6 st 10 w 55.9 | r3one: miss 0.00/10.4 rooms 6.81 net -127.1 st 7 w 55.0
+lay50  d12-393    | today1: miss 0.00/10.4 rooms 0.00 net -145.7 st 11 w 55.0 | r3one: miss 0.00/10.4 rooms 0.00 net -148.4 st 10 w 55.0
+lay50  d12-407    | today1: miss 0.00/10.4 rooms 0.00 net -173.5 st 14 w 55.0 | r3one: miss 0.00/10.4 rooms 0.00 net -173.0 st 8 w 60.0
+lay50  d12-419    | today1: miss 0.00/10.4 rooms 0.00 net -118.4 st 8 w 55.0 | r3one: miss 0.00/10.4 rooms 0.00 net -118.4 st 10 w 55.9
+lay50  d12-433    | today1: miss 0.00/10.4 rooms 23.42 net -99.5 st 10 w 55.0 | r3one: miss 0.00/10.4 rooms 15.82 net -99.8 st 5 w 60.0
+lay50  d12-447    | today1: miss 0.00/10.4 rooms 0.00 net -136.0 st 9 w 55.0 | r3one: miss 0.00/10.4 rooms 0.00 net -136.4 st 9 w 55.9
+lay50  d12-455    | today1: miss 0.00/10.4 rooms 20.86 net -114.5 st 12 w 55.0 | r3xone@0.7: miss 0.00/10.4 rooms 21.84 net -116.1 st 13 w 55.9 | r3one: miss 0.00/10.4 rooms 13.49 net -116.2 st 14 w 55.0
+lay50  d12-459    | today1: miss 0.00/10.4 rooms 0.00 net -93.4 st 4 w 55.0 | r3one: miss 0.00/10.4 rooms 0.00 net -96.3 st 9 w 55.0
+lay50  d12-47     | today1: miss 0.00/10.4 rooms 29.96 net -115.3 st 8 w 55.0 | r3one: miss 0.00/10.4 rooms 8.77 net -119.7 st 7 w 55.0
+lay50  d12-473    | today1: miss 0.00/10.4 rooms 0.00 net -149.3 st 7 w 55.0 | r3one: miss 0.00/10.4 rooms 0.00 net -149.6 st 8 w 55.9
+lay50  d12-481    | today1: miss 0.00/10.4 rooms 0.00 net -148.8 st 7 w 55.0 | r3one: miss 0.00/10.4 rooms 0.00 net -149.8 st 11 w 55.9
+lay50  d12-487    | today1: miss 0.00/10.4 rooms 0.00 net -145.7 st 9 w 55.0 | r3one: miss 0.00/10.4 rooms 0.00 net -146.0 st 10 w 55.9
+lay50  d12-499    | today1: miss 0.00/10.4 rooms 24.52 net -64.8 st 11 w 55.0
+lay50  d12-512    | today1: miss 0.00/10.4 rooms 0.00 net -149.4 st 6 w 55.0 | r3one: miss 0.00/10.4 rooms 0.00 net -151.1 st 5 w 55.0
+lay50  d12-59     | today1: miss 0.00/10.4 rooms 0.00 net -95.1 st 7 w 55.0 | r3one: miss 0.00/10.4 rooms 0.00 net -95.5 st 8 w 55.9
+lay50  d12-7      | today1: miss 0.00/10.4 rooms 0.00 net -140.6 st 9 w 55.0 | r3one: miss 0.00/10.4 rooms 0.00 net -140.9 st 10 w 55.9
+lay50  d12-73     | today1: miss 0.00/10.4 rooms 0.00 net -146.3 st 14 w 55.0 | r3one: miss 0.00/10.4 rooms 0.00 net -148.8 st 10 w 55.0
+lay50  d12-87     | today1: miss 0.00/10.4 rooms 0.00 net -172.2 st 13 w 55.0 | r3one: miss 0.00/10.4 rooms 0.00 net -171.7 st 8 w 60.0
+lay50  d12-97     | today1: miss 0.00/10.4 rooms 0.00 net -153.9 st 8 w 55.0 | r3xone@0.7: miss 0.00/10.4 rooms 0.00 net -154.2 st 12 w 55.9 | r3one: miss 0.00/10.4 rooms 0.00 net -154.2 st 9 w 55.9
+lay50  d12-99     | today1: miss 0.00/10.4 rooms 0.00 net -120.5 st 9 w 55.0 | r3one: miss 0.00/10.4 rooms 0.00 net -120.4 st 10 w 55.9
+lay50  direct     | today1: miss 0.19/6.5 rooms 5.01 net -81.5 st 5 w 45.0 | r3one: miss 0.22/6.5 rooms 0.00 net -74.8 st 1 w 45.0
+lay50  field      | today1: miss 0.19/6.5 rooms 16.41 net -119.3 st 8 w 45.0 | r3xone@0.7: miss 0.00/6.5 rooms 0.28 net -121.5 st 9 w 50.0 | r3one: miss 0.34/6.5 rooms 0.25 net -122.8 st 10 w 45.0 | r3: miss 0.34/6.5 rooms 0.25 net -122.8 st 10 w 45.0
+lay50  large      | today1: miss 0.15/6.5 rooms 16.94 net -127.9 st 7 w 45.0 | r3one: miss 0.16/6.5 rooms 0.26 net -129.1 st 14 w 45.0
+lay50  manual     | today1: miss 0.19/6.5 rooms 15.92 net -119.3 st 8 w 45.0 | r3one: miss 0.23/6.5 rooms 0.25 net -122.5 st 13 w 45.0
+lay50  mod        | today1: miss 0.19/6.5 rooms 16.91 net -118.8 st 9 w 45.0 | r3xone@0.7: miss 0.00/6.5 rooms 0.28 net -122.0 st 10 w 50.0 | r3one: miss 0.23/6.5 rooms 0.26 net -122.4 st 15 w 45.0 | r3: miss 0.23/6.5 rooms 0.25 net -122.5 st 14 w 45.0
+lay50  nested     | today1: miss 0.00/6.5 rooms 16.43 net -122.4 st 9 w 45.0 | r3one: miss 0.00/6.5 rooms 0.26 net -125.1 st 10 w 45.0 | r3: miss 0.00/6.5 rooms 0.26 net -125.1 st 9 w 45.0
+lay50  outlet55   | today1: miss 0.19/6.5 rooms 14.72 net -118.0 st 10 w 45.0 | r3one: miss 0.22/6.5 rooms 0.25 net -121.8 st 14 w 45.0
+lay50  rad        | today1: miss 0.17/6.5 rooms 5.56 net -69.5 st 11 w 45.0 | r3one: miss 0.21/6.5 rooms 0.34 net -69.5 st 13 w 45.0
+lay50  s130       | today1: miss 0.60/6.5 rooms 0.33 net -112.0 st 11 w 45.0 | r3xone@0.7: miss 0.07/6.5 rooms 0.37 net -112.0 st 9 w 50.0 | r3one: miss 0.73/6.5 rooms 0.22 net -113.3 st 14 w 45.0
+lay50  s200       | today1: miss 0.42/6.5 rooms 0.57 net -112.2 st 16 w 45.0 | r3one: miss 0.54/6.5 rooms 0.22 net -114.4 st 14 w 45.0
+lay50  slab4      | today1: miss 0.21/6.5 rooms 19.44 net -122.8 st 8 w 45.0 | r3one: miss 0.23/6.5 rooms 0.00 net -120.3 st 6 w 45.0
+lay50  small      | today1: miss 0.28/6.5 rooms 2.61 net -111.9 st 16 w 45.0 | r3xone@0.7: miss 0.00/6.5 rooms 0.31 net -116.0 st 11 w 50.0 | r3one: miss 0.37/6.5 rooms 0.23 net -116.9 st 12 w 45.0
+lay50  solar      | today1: miss 0.19/6.5 rooms 12.52 net -123.7 st 11 w 45.0 | r3one: miss 0.23/6.5 rooms 0.00 net -125.8 st 15 w 45.0
+lay50  station    | today1: miss 0.76/6.5 rooms 16.13 net -119.5 st 8 w 45.0 | r3xone@0.7: miss 0.00/6.5 rooms 0.24 net -121.1 st 10 w 55.3 | r3one: miss 0.75/6.5 rooms 0.27 net -122.5 st 13 w 45.0 | r3: miss 0.75/6.5 rooms 0.26 net -122.5 st 12 w 45.0
+lay50  summer     | today1: miss 0.25/6.5 rooms 0.00 net -181.8 st 8 w 45.0 | r3one: miss 0.26/6.5 rooms 0.00 net -181.9 st 10 w 45.0
+lay50  twozone    | today1: miss 0.21/6.5 rooms 19.44 net -122.8 st 8 w 45.0 | r3xone@0.7: miss 0.00/6.5 rooms 0.00 net -120.3 st 7 w 50.0 | r3one: miss 0.23/6.5 rooms 0.00 net -120.3 st 6 w 45.0 | r3: miss 0.23/6.5 rooms 0.00 net -120.4 st 6 w 45.0
+lay50  wood       | today1: miss 0.19/6.5 rooms 16.91 net -118.8 st 9 w 45.0 | r3one: miss 0.23/6.5 rooms 0.26 net -122.4 st 15 w 45.0 | r3: miss 0.23/6.5 rooms 0.25 net -122.5 st 14 w 45.0
+lay50  wood4      | today1: miss 0.19/6.5 rooms 16.91 net -118.8 st 9 w 45.0 | r3one: miss 0.23/6.5 rooms 0.26 net -122.4 st 15 w 45.0
+lay65  field      | today1: miss 0.16/6.5 rooms 14.34 net -120.6 st 10 w 45.0 | r3one: miss 0.00/6.5 rooms 0.23 net -122.8 st 7 w 50.0
+mixed  field      | today1: miss 0.44/6.5 rooms 0.00 net -109.3 st 6 w 45.0 | r3xone@0.7: miss 0.11/6.5 rooms 0.00 net -107.9 st 8 w 50.0 | r3xone: miss 0.95/6.5 rooms 0.00 net -113.5 st 11 w 45.0 | r3x: miss 1.05/6.5 rooms 0.00 net -113.8 st 10 w 45.0 | r3one: miss 2.11/6.5 rooms 0.00 net -117.5 st 15 w 45.0 | r3: miss 2.06/6.5 rooms 0.00 net -117.8 st 12 w 45.0
+mixed  mod        | today1: miss 0.50/6.5 rooms 0.00 net -109.2 st 4 w 45.0 | r3xone@0.7: miss 0.20/6.5 rooms 0.00 net -108.9 st 7 w 50.0 | r3xone: miss 0.85/6.5 rooms 0.00 net -113.1 st 4 w 45.0 | r3x: miss 0.96/6.5 rooms 0.00 net -113.3 st 5 w 45.0 | r3one: miss 1.91/6.5 rooms 0.00 net -116.8 st 14 w 45.0 | r3: miss 1.97/6.5 rooms 0.00 net -117.2 st 13 w 45.0
+whole  field      | today1: miss 0.12/6.5 rooms 2.05 net -105.8 st 9 w 45.0 | r3xone@0.7: miss 0.14/6.5 rooms 0.00 net -109.7 st 9 w 50.0 | r3xone: miss 0.85/6.5 rooms 0.00 net -117.3 st 12 w 45.0 | r3x: miss 0.85/6.5 rooms 0.00 net -117.3 st 12 w 45.0 | r3one: miss 1.01/6.5 rooms 0.00 net -120.5 st 12 w 45.0 | r3: miss 1.01/6.5 rooms 0.00 net -120.5 st 12 w 45.0
+whole  mod        | today1: miss 0.12/6.5 rooms 2.38 net -105.9 st 10 w 45.0 | r3xone@0.7: miss 0.24/6.5 rooms 0.00 net -109.5 st 6 w 50.0 | r3xone: miss 0.81/6.5 rooms 0.00 net -116.5 st 9 w 45.0 | r3x: miss 0.82/6.5 rooms 0.00 net -116.4 st 8 w 45.0 | r3one: miss 1.00/6.5 rooms 0.00 net -119.8 st 13 w 45.0 | r3: miss 1.00/6.5 rooms 0.00 net -119.7 st 12 w 45.0
+
+HOT WATER, D12, each plan on its own tree's plant
+245 rows (the capped ones before the offset was corrected)
+install main's requirement   sum 17177.4 -> 45.9 K*h; rows worse by 0.05: 33, better: 159; most 207.96 -> 11.86; worst step up 0.11
+table   main's requirement   sum 246.1 -> 78.9 K*h; rows worse by 0.05: 12, better: 27; most 58.26 -> 29.06; worst step up 28.26
+install own requirement      sum 17177.4 -> 45.9 K*h; rows worse by 0.05: 33, better: 159; most 207.96 -> 11.86; worst step up 0.11
+table   own requirement      sum 246.1 -> 80.8 K*h; rows worse by 0.05: 12, better: 27; most 58.26 -> 29.38; worst step up 28.57
+install 40 C at the tap      sum 42479.5 -> 6.6 K*h; rows worse by 0.05: 0, better: 194; most 457.59 -> 6.64; worst step up -24.11
+table   40 C at the tap      sum 2506.1 -> 0.9 K*h; rows worse by 0.05: 2, better: 49; most 135.63 -> 0.52; worst step up 0.45
+the 53 capped rows
+install main's requirement   sum 114.7 -> 22.7 K*h; rows worse by 0.05: 0, better: 2; most 91.95 -> 12.35; worst step up -10.35
+table   main's requirement   sum 246.1 -> 17.2 K*h; rows worse by 0.05: 4, better: 35; most 58.26 -> 5.00; worst step up 4.20
+install own requirement      sum 114.7 -> 22.7 K*h; rows worse by 0.05: 0, better: 2; most 91.95 -> 12.35; worst step up -10.35
+table   own requirement      sum 246.1 -> 18.5 K*h; rows worse by 0.05: 4, better: 35; most 58.26 -> 5.24; worst step up 4.43
+install 40 C at the tap      sum 333.5 -> 6.6 K*h; rows worse by 0.05: 0, better: 2; most 197.48 -> 6.64; worst step up -129.44
+table   40 C at the tap      sum 2506.1 -> 0.0 K*h; rows worse by 0.05: 0, better: 50; most 135.63 -> 0.00; worst step up 0.00
+
+ARCHSCORE
+Architecture score: dS +0.0006 IMPROVES
+  coord_footprint 2482 -> 2481  +0.0006

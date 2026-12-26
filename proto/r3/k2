@@ -1,0 +1,17 @@
+main 23 top 6 0 - 0
+main 23 split 6 0 - 0
+r3f 23 r3one 6 0 - 0
+main 23 top 18 0 - 0
+main 23 split 18 0 - 0
+r3f 23 r3one 18 0 - 0
+main 24 top 6 0 - 0
+main 24 split 6 0 - 0
+r3f 24 r3one 6 0 - 0
+main 24 top 18 0 - 0
+main 24 split 18 0 - 0
+r3f 24 r3one 18 0 - 0
+r3f 16 r3wone 6 0 - 0
+main 16 top 18 0 - 0
+r3f 16 r3one 18 0 - 0
+r3f 16 r3wone 18 0 - 0
+r3f 5 r3wone 6 0 - 0

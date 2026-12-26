@@ -97,6 +97,8 @@ from .payload import (
 )
 from .wood_fuel import WOOD_SOURCE
 from .thermal_model import (
+    charge_below_kw,
+    dhw_charge_kw,
     CHANNEL_ACTIVE_KW,
     ThermalModel,
     ThermalParameters,
@@ -1914,9 +1916,18 @@ def _multi_start_minimize(
 PRICE_MEAN_GUESS_EPS = 1e-3
 
 
-def _with_dhw_power(weather: WeatherSeries, dhw_power_kw: np.ndarray | None) -> WeatherSeries:
-    """``weather`` carrying the hot-water plan's draw, or as it is without one."""
-    return weather if dhw_power_kw is None else replace(weather, dhw_power_kw=dhw_power_kw)
+def _with_dhw_power(weather: WeatherSeries, dhw_power_kw: np.ndarray | None, model: ThermalModel) -> WeatherSeries:
+    """``weather`` carrying the hot-water plan's draw, and the heat its charges leave in the buffer, or as it is without one."""
+    if dhw_power_kw is None:
+        return weather
+    p, below = model.params, None
+    if p.dhw_charge_below:
+        hum = weather.humidity if weather.humidity is not None else [None] * len(dhw_power_kw)
+        below = np.array([charge_below_kw(p, dhw_charge_kw(model, p.dhw_max_temp, float(kw), float(out), h)) if kw > 0 else 0.0
+                          for kw, out, h in zip(dhw_power_kw, weather.outdoor_temps, hum)])
+        if weather.external_heat_kw is not None:
+            below = below + weather.external_heat_kw
+    return replace(weather, dhw_power_kw=dhw_power_kw, external_heat_kw=weather.external_heat_kw if below is None else below)
 
 
 def _price_guess_weights(prices: np.ndarray) -> np.ndarray:
@@ -5248,7 +5259,7 @@ class HeatPumpOptimizer:
         # Replayed and cut beside the hot-water leg, whose draw sets the level too (#4656).
         dhw = np.asarray(getattr(result, "dhw_power_schedule", None) or np.zeros_like(schedule), dtype=float)
         _, _, _, _, _, refused, _, _ = self.model.simulate_trajectory(
-            initial_state=initial_state, power_schedule=schedule, weather=_with_dhw_power(weather, dhw if dhw.any() else None), dt_hours=dt, valve_targets=valve_targets,
+            initial_state=initial_state, power_schedule=schedule, weather=_with_dhw_power(weather, dhw if dhw.any() else None, self.model), dt_hours=dt, valve_targets=valve_targets,
             # The refusal check must simulate the same physics the
             # objective did — with #53's profile active, flat internal
             # gains would judge the caps on a trajectory the solve does
@@ -5469,7 +5480,7 @@ class HeatPumpOptimizer:
             return self.model.simulate_trajectory(
                 initial_state=initial_state,
                 power_schedule=power_schedule,
-                weather=_with_dhw_power(weather, dhw_kw),
+                weather=_with_dhw_power(weather, dhw_kw, self.model),
                 dt_hours=dt,
                 valve_targets=h.valve_targets,
                 step_hours=h.step_hours,
@@ -5553,7 +5564,7 @@ class HeatPumpOptimizer:
             traj = self.model.simulate_trajectory_batch(
                 initial_state=initial_state,
                 power_matrix=heat_matrix,
-                weather=_with_dhw_power(weather, dhw_plan_power),
+                weather=_with_dhw_power(weather, dhw_plan_power, self.model),
                 dt_hours=dt,
                 valve_targets=h.valve_targets,
                 step_hours=h.step_hours,

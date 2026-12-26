@@ -1,0 +1,133 @@
+ROWS 53 | not worse: {}
+NOISE on main, spread over the four variants (median, 95th percentile, most): {'number': [0.429, 117.408, 276.377], 'cold': [0.0, 0.0, 0.0], 'hot': [0.0, 1.285, 2.76], 'water': [0.038, 19.366, 87.655], 'over': [0.0, 1.79, 11.83], 'starts': [1.0, 3.0, 4.0]}
+STORE OVER ITS LIMIT, rows on main and on the head: [3, 0]
+SECONDS {'main': 518, 'head': 1254}
+PLANTS APART by more than 0.02 K for main's own plan: 53 [('install 936 minimal + pump outlet 55 C, combi', 22.5), ('install 973 two tank + pump outlet 55 C, combi', 27.53), ('table cell 0', 25.6), ('table cell 1', 25.54), ('table cell 10', 31.17), ('table cell 11', 31.17), ('table cell 12', 31.16), ('table cell 13', 31.16), ('table cell 14', 31.16), ('table cell 15', 31.13), ('table cell 16', 31.12), ('table cell 17', 31.12), ('table cell 18', 31.12), ('table cell 19', 31.12), ('table cell 2', 25.51), ('table cell 3', 25.52), ('table cell 4', 25.52), ('table cell 5', 25.48), ('table cell 6', 25.48), ('table cell 7', 25.48), ('table cell 8', 25.48), ('table cell 9', 25.48), ('table house 0', 17.77), ('table house 1', 22.46), ('table house 10', 25.41), ('table house 11', 9.47), ('table house 12', 24.04), ('table house 13', 23.55), ('table house 14', 26.27), ('table house 15', 25.46), ('table house 16', 32.01), ('table house 17', 18.89), ('table house 18', 26.62), ('table house 19', 26.04), ('table house 2', 25.49), ('table house 20', 31.85), ('table house 21', 8.89), ('table house 22', 26.11), ('table house 23', 10.12), ('table house 24', 31.92)]
+A PLAN'S OWN PLANT DOES NOT GIVE BACK ITS PUBLISHED TEMPERATURES (0.02 K): 1 [('table house 11', [20.331, 0.0])]
+A PLAN'S OWN TREE DOES NOT GIVE BACK ITS PUBLISHED OBJECTIVE (0.01): 0 []
+
+INCOMPLETE: 0
+
+NOT PLAYED: 0
+
+ONLY THE HEAD FAILS: 0
+
+HOT WATER SHORTER, ROOM COLDER OR STORE HOTTER THAN ITS LIMIT: 53
+   install 936 minimal + pump outlet 55 C, combi: water, better: number -3293.174 (14419.09 -> 11125.92; noise 0.000, 46.974), bill 23.05 -> 6.29, hot 43.00 -> 37.17, water 22.70 -> 121.54, starts 3.00 -> 4.00
+        by the head's own yardstick: better: number -17.872 (7086.57 -> 7068.70; noise 0.000, 0.223), bill 23.05 -> 6.29, water 6.86 -> 12.35, starts 3.00 -> 4.00
+   install 973 two tank + pump outlet 55 C, combi: water, better: number -27.061 (40.74 -> 13.67; noise 0.229, 0.668), bill 30.60 -> 10.03, hot 0.69 -> 0.00, water 91.95 -> 203.12
+        by the head's own yardstick: better: number -22.348 (33.60 -> 11.25; noise 0.229, 0.274), bill 30.60 -> 10.03, water 6.90 -> 10.36
+   table cell 0: water, better: number -54.692 (83.25 -> 28.56; noise 7.120, 2.905), bill 31.76 -> 11.20, hot 1.32 -> 0.54, water 1.48 -> 62.02, starts 3.00 -> 2.00
+        by the head's own yardstick: better: number -86.555 (107.03 -> 20.47; noise 4.513, 0.080), bill 31.76 -> 11.20, cold 0.65 -> 0.00, water 0.02 -> 0.34, starts 3.00 -> 2.00
+   table cell 1: water, better: number -51.193 (73.81 -> 22.62; noise 9.990, 0.312), bill 31.38 -> 10.85, hot 1.12 -> 0.09, water 2.14 -> 63.30
+        by the head's own yardstick: better: number -81.074 (101.47 -> 20.39; noise 5.998, 0.042), bill 31.38 -> 10.85, cold 0.59 -> 0.00, water 0.02 -> 0.34
+   table cell 10: water, better: number -56.893 (90.72 -> 33.83; noise 3.191, 3.903), bill 27.94 -> 11.24, hot 1.50 -> 0.67, water 0.04 -> 61.51, over 0.21 -> 0.00
+        by the head's own yardstick: better: number -66.359 (88.01 -> 21.65; noise 2.281, 0.208), bill 27.94 -> 11.24, cold 0.51 -> 0.00, over 2.85 -> 0.00
+   table cell 11: water, better: number -53.798 (79.66 -> 25.86; noise 9.454, 0.389), bill 27.83 -> 10.91, hot 1.28 -> 0.20, water 0.15 -> 63.16, starts 3.00 -> 2.00
+        by the head's own yardstick: better: number -65.605 (87.17 -> 21.57; noise 8.613, 0.152), bill 27.83 -> 10.91, cold 0.49 -> 0.00, over 7.45 -> 0.00, starts 3.00 -> 2.00
+   table cell 12: water, better: number -36.437 (61.06 -> 24.63; noise 3.683, 0.359), bill 27.90 -> 10.88, hot 0.84 -> 0.00, water 0.28 -> 62.95
+        by the head's own yardstick: better: number -62.350 (83.91 -> 21.56; noise 6.383, 0.077), bill 27.90 -> 10.88, cold 0.46 -> 0.00, over 5.05 -> 0.00
+   table cell 13: water, better: number -17.922 (42.51 -> 24.59; noise 1.071, 0.184), bill 27.89 -> 10.81, hot 0.15 -> 0.00, water 0.24 -> 63.38, starts 3.00 -> 2.00
+        by the head's own yardstick: better: number -64.819 (86.38 -> 21.57; noise 5.938, 0.134), bill 27.89 -> 10.81, cold 0.48 -> 0.00, over 6.21 -> 0.00, starts 3.00 -> 2.00
+   table cell 14: water, better: number -16.928 (41.41 -> 24.48; noise 0.331, 0.002), bill 27.90 -> 10.73, water 0.24 -> 63.30
+        by the head's own yardstick: better: number -65.444 (86.97 -> 21.53; noise 5.938, 0.002), bill 27.90 -> 10.73, cold 0.48 -> 0.00, over 5.85 -> 0.00
+   table cell 15: water, better: number -154.014 (177.15 -> 23.14; noise 0.576, 0.302), bill 86.78 -> 10.10, hot 2.06 -> 0.54, water 0.01 -> 65.25, over 1.33 -> 0.00
+        by the head's own yardstick: better: number -106.139 (121.78 -> 15.64; noise 0.352, 0.050), bill 86.78 -> 10.10, cold 0.31 -> 0.05, hot 0.00 -> 0.11
+   table cell 16: water, better: number -124.565 (142.20 -> 17.64; noise 0.348, 0.167), bill 86.64 -> 10.72, hot 1.44 -> 0.13, water 0.00 -> 65.03, over 1.72 -> 0.00, starts 2.00 -> 3.00
+        by the head's own yardstick: better: number -99.669 (114.68 -> 15.01; noise 1.643, 0.057), bill 86.64 -> 10.72, cold 0.24 -> 0.03, starts 2.00 -> 3.00
+   table cell 17: water, better: number -101.535 (118.65 -> 17.11; noise 9.756, 0.319), bill 86.64 -> 10.78, hot 0.91 -> 0.00, water 0.00 -> 64.98, over 1.27 -> 0.00
+        by the head's own yardstick: better: number -104.979 (119.99 -> 15.01; noise 36.149, 0.014), bill 86.64 -> 10.78, cold 0.29 -> 0.03, over 4.13 -> 0.00
+   table cell 18: water, better: number -80.893 (98.01 -> 17.11; noise 0.101, 0.319), bill 86.64 -> 10.78, hot 0.20 -> 0.00, water 0.03 -> 64.98, over 0.59 -> 0.00, starts 2.00 -> 3.00
+        by the head's own yardstick: better: number -104.940 (119.95 -> 15.01; noise 21.992, 0.014), bill 86.64 -> 10.78, cold 0.29 -> 0.03, over 0.94 -> 0.00, starts 2.00 -> 3.00
+   table cell 19: water, better: number -79.138 (96.25 -> 17.11; noise 0.215, 0.319), bill 86.64 -> 10.78, water 0.03 -> 64.98, over 0.59 -> 0.00, starts 2.00 -> 3.00
+        by the head's own yardstick: better: number -104.940 (119.95 -> 15.01; noise 21.992, 0.014), bill 86.64 -> 10.78, cold 0.29 -> 0.03, over 0.94 -> 0.00, starts 2.00 -> 3.00
+   table cell 2: water, better: number -36.975 (59.27 -> 22.29; noise 2.152, 0.105), bill 31.42 -> 10.83, hot 0.76 -> 0.00, water 2.15 -> 63.25
+        by the head's own yardstick: better: number -82.600 (103.01 -> 20.41; noise 11.575, 0.090), bill 31.42 -> 10.83, cold 0.60 -> 0.00, water 0.02 -> 0.34
+   table cell 3: water, better: number -20.846 (43.14 -> 22.30; noise 0.945, 0.066), bill 31.36 -> 10.88, hot 0.12 -> 0.00, water 2.16 -> 62.97
+        by the head's own yardstick: better: number -76.715 (97.11 -> 20.40; noise 13.439, 0.045), bill 31.36 -> 10.88, cold 0.55 -> 0.00, water 0.02 -> 0.34
+   table cell 4: water, better: number -19.989 (42.33 -> 22.34; noise 0.375, 0.133), bill 31.32 -> 10.87, water 2.16 -> 63.32
+        by the head's own yardstick: better: number -76.699 (97.11 -> 20.41; noise 17.712, 0.057), bill 31.32 -> 10.87, cold 0.55 -> 0.00, water 0.02 -> 0.34
+   table cell 5: water, better: number -164.238 (190.72 -> 26.48; noise 0.572, 0.700), bill 101.23 -> 16.15, hot 2.05 -> 0.43, water 2.07 -> 64.99
+        by the head's own yardstick: better: number -105.693 (126.59 -> 20.90; noise 18.502, 0.117), bill 101.23 -> 16.15, cold 0.21 -> 0.04, hot 0.01 -> 0.07, water 0.02 -> 0.34
+   table cell 6: water, better: number -133.469 (155.94 -> 22.47; noise 1.064, 0.284), bill 101.13 -> 16.43, hot 1.43 -> 0.07, water 2.07 -> 66.10, starts 2.00 -> 3.50
+        by the head's own yardstick: better: number -105.819 (126.26 -> 20.44; noise 15.975, 0.150), bill 101.13 -> 16.43, cold 0.21 -> 0.03, water 0.02 -> 0.34, starts 2.00 -> 3.50
+   table cell 7: water, better: number -110.875 (133.19 -> 22.32; noise 0.085, 0.098), bill 101.65 -> 16.46, hot 0.91 -> 0.00, water 2.07 -> 66.03, starts 3.00 -> 4.00
+        by the head's own yardstick: better: number -110.744 (131.20 -> 20.45; noise 14.892, 0.079), bill 101.65 -> 16.46, cold 0.26 -> 0.03, water 0.02 -> 0.34, starts 3.00 -> 4.00
+   table cell 8: water, better: number -90.118 (112.52 -> 22.40; noise 0.085, 0.179), bill 101.65 -> 16.54, hot 0.19 -> 0.00, water 2.07 -> 65.89
+        by the head's own yardstick: better: number -110.720 (131.20 -> 20.48; noise 14.892, 0.117), bill 101.65 -> 16.54, cold 0.26 -> 0.03, water 0.02 -> 0.34
+   table cell 9: water, better: number -88.446 (110.79 -> 22.35; noise 0.085, 0.183), bill 101.65 -> 16.49, water 2.07 -> 65.91
+        by the head's own yardstick: better: number -110.712 (131.20 -> 20.48; noise 14.892, 0.161), bill 101.65 -> 16.49, cold 0.26 -> 0.03, water 0.02 -> 0.34
+   table house 0: water, better: number -944.107 (1028.95 -> 84.84; noise 0.000, 11.281), bill 56.12 -> 19.09, hot 11.56 -> 2.22, water 0.08 -> 194.87, starts 4.00 -> 7.00
+        by the head's own yardstick: better: number -11249.629 (11277.20 -> 27.57; noise 0.000, 0.167), bill 56.12 -> 19.09, cold 27.41 -> 0.23, starts 4.00 -> 7.00
+   table house 1: water, better: number -113.117 (140.21 -> 27.09; noise 0.000, 0.862), bill 17.12 -> 3.00, hot 2.50 -> 0.80, water 0.48 -> 71.37, starts 2.00 -> 3.50
+        by the head's own yardstick: better: number -77.002 (88.83 -> 11.83; noise 0.000, 0.290), bill 17.12 -> 3.00, cold 0.64 -> 0.00, water 0.01 -> 0.25, starts 2.00 -> 3.50
+   table house 10: water, better: number -60.777 (90.87 -> 30.09; noise 1.564, 2.962), bill 32.93 -> 20.34, hot 1.25 -> 0.05, water 0.68 -> 47.04
+        by the head's own yardstick: better: number -1346.445 (1369.91 -> 23.47; noise 1134.105, 0.299), bill 32.93 -> 20.34, cold 6.00 -> 0.22, water 0.01 -> 0.14
+   table house 11: water, better: number -74.172 (113.80 -> 39.63; noise 0.000, 8.342), bill 26.79 -> 14.55, hot 1.81 -> 0.70, water 0.45 -> 62.61, starts 2.00 -> 3.00
+        by the head's own yardstick: better: number -222.810 (240.39 -> 17.58; noise 0.000, 0.119), bill 26.79 -> 14.55, cold 1.39 -> 0.00, starts 2.00 -> 3.00
+   table house 12: water, better: number -1181.709 (1597.60 -> 415.89; noise 0.000, 46.862), bill 33.35 -> 15.34, hot 15.91 -> 8.14, water 0.00 -> 153.16
+        by the head's own yardstick: better: number -2446.019 (2472.53 -> 26.52; noise 0.000, 0.678), bill 33.35 -> 15.34, cold 11.25 -> 0.00, hot 0.00 -> 0.05
+   table house 13: water, better: number -24.651 (47.07 -> 22.42; noise 0.000, 0.349), bill 33.36 -> 9.84, water 0.74 -> 53.72, starts 1.00 -> 4.00
+        by the head's own yardstick: better: number -2031.248 (2048.94 -> 17.69; noise 0.000, 0.181), bill 33.36 -> 9.84, cold 7.84 -> 0.00, starts 1.00 -> 4.00
+   table house 14: water, better: number -204.551 (224.62 -> 20.07; noise 0.000, 1.945), bill 28.70 -> 9.10, hot 3.52 -> 0.13, water 0.70 -> 58.88, starts 1.00 -> 2.00
+        by the head's own yardstick: better: number -101.132 (116.26 -> 15.13; noise 0.000, 0.003), bill 28.70 -> 9.10, cold 0.75 -> 0.00, water 0.02 -> 0.28, starts 1.00 -> 2.00
+   table house 15: water, better: number -360.366 (484.04 -> 123.67; noise 276.377, 3.754), bill 234.87 -> 105.42, hot 5.50 -> 0.00, water 33.99 -> 187.95
+        by the head's own yardstick: better: number -277.720 (395.75 -> 118.03; noise 36.226, 0.014), bill 234.87 -> 105.42, cold 2.20 -> 0.06, water 0.03 -> 0.44
+   table house 16: water, better: number -87.282 (109.62 -> 22.33; noise 95.756, 0.084), bill 19.37 -> 4.95, hot 1.91 -> 0.44, water 0.00 -> 69.96
+        by the head's own yardstick: better: number -221.923 (236.84 -> 14.92; noise 314.300, 0.002), bill 19.37 -> 4.95, cold 1.51 -> 0.00
+   table house 17: water, better: number -30.714 (53.74 -> 23.03; noise 0.429, 0.102), bill 41.27 -> 15.55, hot 0.27 -> 0.00, water 5.85 -> 68.15
+        by the head's own yardstick: better: number -66.960 (89.18 -> 22.22; noise 5.633, 0.082), bill 41.27 -> 15.55, cold 0.51 -> 0.00, water 0.02 -> 0.40
+   table house 18: water, better: number -730.838 (930.63 -> 199.79; noise 70.917, 11.007), bill 42.00 -> 17.88, hot 11.83 -> 5.16, water 5.63 -> 149.14, starts 7.50 -> 5.50
+        by the head's own yardstick: better: number -459.542 (486.93 -> 27.39; noise 57.898, 0.332), bill 42.00 -> 17.88, cold 4.38 -> 0.00, water 0.97 -> 0.22, starts 7.50 -> 5.50
+   table house 19: water, better: number -33.619 (51.60 -> 17.98; noise 6.736, 0.092), bill 26.24 -> 5.70, hot 0.62 -> 0.00, water 0.74 -> 69.05, starts 1.00 -> 3.00
+        by the head's own yardstick: better: number -688.551 (703.69 -> 15.14; noise 620.824, 0.102), bill 26.24 -> 5.70, cold 3.80 -> 0.00, water 0.02 -> 0.35, starts 1.00 -> 3.00
+   table house 2: water, better: number -18.838 (43.22 -> 24.38; noise 0.336, 0.075), bill 32.30 -> 12.75, water 1.94 -> 62.37
+        by the head's own yardstick: better: number -79.784 (102.28 -> 22.49; noise 11.034, 0.047), bill 32.30 -> 12.75, cold 0.58 -> 0.00, water 0.02 -> 0.34
+   table house 20: water, better: number -123.231 (141.02 -> 17.78; noise 0.135, 0.400), bill 17.10 -> 3.36, hot 2.50 -> 0.09, water 0.01 -> 71.87, starts 3.50 -> 2.00
+        by the head's own yardstick: better: number -117.782 (131.20 -> 13.42; noise 97.798, 0.076), bill 17.10 -> 3.36, cold 0.95 -> 0.00, starts 3.50 -> 2.00
+   table house 21: water, better: number -45.855 (76.47 -> 30.62; noise 0.000, 0.908), bill 47.22 -> 12.34, water 0.69 -> 199.39, starts 2.00 -> 5.00
+        by the head's own yardstick: better: number -2924.970 (2943.66 -> 18.69; noise 0.000, 0.084), bill 47.22 -> 12.34, cold 12.25 -> 0.21, water 0.01 -> 3.46, starts 2.00 -> 5.00
+   table house 22: water, better: number -120.406 (155.38 -> 34.97; noise 0.000, 2.298), bill 31.82 -> 6.39, hot 2.49 -> 0.96, water 0.90 -> 64.73, starts 1.00 -> 5.00
+        by the head's own yardstick: better: number -216.862 (231.56 -> 14.70; noise 0.000, 0.038), bill 31.82 -> 6.39, cold 1.50 -> 0.00, water 0.02 -> 0.34, starts 1.00 -> 5.00
+   table house 23: water, better: number -70.151 (146.54 -> 76.38; noise 0.000, 27.205), bill 36.69 -> 15.36, hot 2.34 -> 1.71, water 0.30 -> 62.28, starts 3.00 -> 4.00
+        by the head's own yardstick: better: number -117.249 (134.71 -> 17.46; noise 0.000, 0.123), bill 36.69 -> 15.36, cold 0.81 -> 0.00, starts 3.00 -> 4.00
+   table house 24: water, better: number -93.891 (137.75 -> 43.86; noise 31.542, 1.053), bill 56.00 -> 24.65, hot 2.30 -> 0.08, water 0.01 -> 156.27, over 9.64 -> 0.00, starts 3.00 -> 5.50
+        by the head's own yardstick: better: number -290.036 (328.81 -> 38.78; noise 56.574, 0.105), bill 56.00 -> 24.65, cold 3.47 -> 0.28, over 16.84 -> 0.00, starts 3.00 -> 5.50
+   table house 25: water, better: number -117.475 (133.41 -> 15.94; noise 1.245, 0.563), bill 87.26 -> 7.83, hot 1.19 -> 0.00, water 0.90 -> 71.76, starts 1.00 -> 4.00
+        by the head's own yardstick: better: number -122.511 (134.18 -> 11.67; noise 143.191, 0.944), bill 87.26 -> 7.83, cold 0.45 -> 0.00, water 0.02 -> 0.40, starts 1.00 -> 4.00
+   table house 26: water, better: number -37.947 (54.45 -> 16.50; noise 0.036, 0.568), bill 26.93 -> 7.82, hot 0.74 -> 0.00, water 0.58 -> 70.43, starts 2.00 -> 4.00
+        by the head's own yardstick: better: number -134.033 (148.44 -> 14.41; noise 26.526, 0.164), bill 26.93 -> 7.82, cold 1.04 -> 0.00, water 0.01 -> 0.08, starts 2.00 -> 4.00
+   table house 27: water, better: number -830.034 (1069.81 -> 239.78; noise 6.449, 67.096), bill 73.45 -> 32.26, hot 11.89 -> 5.53, water 0.81 -> 180.88, starts 2.00 -> 6.50
+        by the head's own yardstick: better: number -3398.390 (3436.40 -> 38.01; noise 4501.904, 0.200), bill 73.45 -> 32.26, cold 13.14 -> 0.19, water 0.01 -> 5.00, starts 2.00 -> 6.50
+   table house 28: water, better: number -46.852 (62.11 -> 15.26; noise 0.000, 0.638), bill 48.82 -> 6.56, water 0.01 -> 73.47
+        by the head's own yardstick: better: number -101.469 (111.20 -> 9.73; noise 0.000, 0.560), bill 48.82 -> 6.56, cold 0.60 -> 0.00
+   table house 29: water, better: number -42.869 (82.65 -> 39.79; noise 0.758, 2.478), bill 51.47 -> 25.60, hot 0.82 -> 0.25, water 0.08 -> 48.12, starts 1.00 -> 2.50
+        by the head's own yardstick: better: number -566.176 (593.18 -> 27.01; noise 280.411, 0.358), bill 51.47 -> 25.60, cold 3.95 -> 0.20, water 0.00 -> 0.47, starts 1.00 -> 2.50
+   table house 3: water, better: number -48.210 (100.40 -> 52.19; noise 3.943, 0.826), bill 72.43 -> 35.32, water 2.87 -> 182.13, starts 2.00 -> 1.00
+        by the head's own yardstick: better: number -6308.007 (6348.26 -> 40.26; noise 10111.111, 0.053), bill 72.43 -> 35.32, cold 18.61 -> 0.21, starts 2.00 -> 1.00
+   table house 30: water, better: number -481.444 (664.51 -> 183.06; noise 149.886, 7.539), bill 286.14 -> 163.55, hot 6.31 -> 0.00, water 58.26 -> 176.60
+        by the head's own yardstick: better: number -312.418 (488.25 -> 175.83; noise 124.006, 0.138), bill 286.14 -> 163.55, cold 2.66 -> 0.06, water 1.48 -> 0.37
+   table house 4: water, better: number -196.303 (212.99 -> 16.69; noise 0.073, 1.948), bill 20.44 -> 5.43, hot 3.53 -> 0.23, water 0.00 -> 74.61, over 11.62 -> 0.00
+        by the head's own yardstick: better: number -76.219 (89.65 -> 13.43; noise 2.104, 0.085), bill 20.44 -> 5.43, cold 0.69 -> 0.00, water 0.00 -> 0.18, over 11.55 -> 0.00
+   table house 5: water, better: number -18.941 (43.62 -> 24.68; noise 1.010, 0.148), bill 33.07 -> 13.31, water 3.68 -> 62.02
+        by the head's own yardstick: better: number -65.637 (88.78 -> 23.15; noise 9.166, 0.127), bill 33.07 -> 13.31, cold 0.47 -> 0.00, water 0.02 -> 0.39
+   table house 6: water, better: number -1454.477 (1622.35 -> 167.88; noise 255.141, 58.977), bill 47.69 -> 17.35, hot 16.36 -> 5.13, water 57.81 -> 208.26, starts 3.50 -> 7.50
+        by the head's own yardstick: better: number -287.197 (316.40 -> 29.21; noise 1562.392, 0.436), bill 47.69 -> 17.35, cold 3.63 -> 0.18, water 0.07 -> 0.29, starts 3.50 -> 7.50
+   table house 7: water, better: number -29.823 (79.36 -> 49.53; noise 0.133, 7.068), bill 57.44 -> 33.41, hot 0.48 -> 0.23, water 0.34 -> 43.39
+        by the head's own yardstick: better: number -519.226 (554.21 -> 34.99; noise 222.714, 0.366), bill 57.44 -> 33.41, cold 4.58 -> 0.54, water 0.00 -> 0.10
+   table house 8: water, better: number -99.772 (110.96 -> 11.18; noise 0.133, 0.006), bill 100.12 -> 8.99, hot 0.11 -> 0.00, water 0.00 -> 50.67
+        by the head's own yardstick: better: number -182.479 (187.90 -> 5.42; noise 14.942, 0.000), bill 100.12 -> 8.99, cold 0.72 -> 0.05
+   table house 9: water, better: number -1472.552 (1582.72 -> 110.16; noise 66.959, 61.250), bill 48.90 -> 18.67, hot 16.01 -> 3.35, water 46.10 -> 200.54
+        by the head's own yardstick: better: number -159.946 (188.06 -> 28.12; noise 124.041, 0.177), bill 48.90 -> 18.67, cold 2.33 -> 0.15, water 1.77 -> 0.26
+
+WORSE: 0
+
+DEARER, BUT MAIN'S PLAN LEAVES HOT WATER SHORT: 0
+
+WORSE ON THE HEAD'S YARDSTICK ALONE: 0
+
+LEANS WORSE, WITHIN THE NOISE: 0
+
+ONLY MAIN FAILS: 0
+
+BOTH FAIL: 0

@@ -1,0 +1,203 @@
+47 no_valve/zones=False/wood=False/dhw=combi internal_coil/buffer=absent/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+49 no_valve/zones=False/wood=False/dhw=combi internal_coil/buffer=probe only/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+53 no_valve/zones=False/wood=False/dhw=combi internal_coil/buffer=large/valve=True | asked 55.0 | written 55.9 | tanks 165+165 l | store True
+55 no_valve/zones=False/wood=False/dhw=combi tank_in_tank/buffer=absent/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+57 no_valve/zones=False/wood=False/dhw=combi tank_in_tank/buffer=probe only/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+61 no_valve/zones=False/wood=False/dhw=combi tank_in_tank/buffer=large/valve=True | asked 55.0 | written 55.9 | tanks 165+165 l | store True
+63 no_valve/zones=False/wood=False/dhw=combi external_station/buffer=absent/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+65 no_valve/zones=False/wood=False/dhw=combi external_station/buffer=probe only/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+69 no_valve/zones=False/wood=False/dhw=combi external_station/buffer=large/valve=True | asked 55.0 | written 55.9 | tanks 165+165 l | store True
+71 no_valve/zones=False/wood=False/dhw=combi custom/buffer=absent/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+73 no_valve/zones=False/wood=False/dhw=combi custom/buffer=probe only/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+77 no_valve/zones=False/wood=False/dhw=combi custom/buffer=large/valve=True | asked 55.0 | written 55.9 | tanks 165+165 l | store True
+103 no_valve/zones=False/wood=True/dhw=combi internal_coil/buffer=absent/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+105 no_valve/zones=False/wood=True/dhw=combi internal_coil/buffer=probe only/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+109 no_valve/zones=False/wood=True/dhw=combi internal_coil/buffer=large/valve=True | asked 55.0 | written 55.9 | tanks 165+165 l | store True
+111 no_valve/zones=False/wood=True/dhw=combi tank_in_tank/buffer=absent/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+113 no_valve/zones=False/wood=True/dhw=combi tank_in_tank/buffer=probe only/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+117 no_valve/zones=False/wood=True/dhw=combi tank_in_tank/buffer=large/valve=True | asked 55.0 | written 55.9 | tanks 165+165 l | store True
+119 no_valve/zones=False/wood=True/dhw=combi external_station/buffer=absent/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+121 no_valve/zones=False/wood=True/dhw=combi external_station/buffer=probe only/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+125 no_valve/zones=False/wood=True/dhw=combi external_station/buffer=large/valve=True | asked 55.0 | written 55.9 | tanks 165+165 l | store True
+127 no_valve/zones=False/wood=True/dhw=combi custom/buffer=absent/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+129 no_valve/zones=False/wood=True/dhw=combi custom/buffer=probe only/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+133 no_valve/zones=False/wood=True/dhw=combi custom/buffer=large/valve=True | asked 55.0 | written 55.9 | tanks 165+165 l | store True
+159 no_valve/zones=True/wood=False/dhw=combi internal_coil/buffer=absent/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+161 no_valve/zones=True/wood=False/dhw=combi internal_coil/buffer=probe only/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+165 no_valve/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True | asked 55.0 | written 55.9 | tanks 165+165 l | store True
+167 no_valve/zones=True/wood=False/dhw=combi tank_in_tank/buffer=absent/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+169 no_valve/zones=True/wood=False/dhw=combi tank_in_tank/buffer=probe only/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+173 no_valve/zones=True/wood=False/dhw=combi tank_in_tank/buffer=large/valve=True | asked 55.0 | written 55.9 | tanks 165+165 l | store True
+175 no_valve/zones=True/wood=False/dhw=combi external_station/buffer=absent/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+177 no_valve/zones=True/wood=False/dhw=combi external_station/buffer=probe only/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+181 no_valve/zones=True/wood=False/dhw=combi external_station/buffer=large/valve=True | asked 55.0 | written 55.9 | tanks 165+165 l | store True
+183 no_valve/zones=True/wood=False/dhw=combi custom/buffer=absent/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+185 no_valve/zones=True/wood=False/dhw=combi custom/buffer=probe only/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+189 no_valve/zones=True/wood=False/dhw=combi custom/buffer=large/valve=True | asked 55.0 | written 55.9 | tanks 165+165 l | store True
+215 no_valve/zones=True/wood=True/dhw=combi internal_coil/buffer=absent/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+217 no_valve/zones=True/wood=True/dhw=combi internal_coil/buffer=probe only/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+221 no_valve/zones=True/wood=True/dhw=combi internal_coil/buffer=large/valve=True | asked 55.0 | written 55.9 | tanks 165+165 l | store True
+223 no_valve/zones=True/wood=True/dhw=combi tank_in_tank/buffer=absent/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+225 no_valve/zones=True/wood=True/dhw=combi tank_in_tank/buffer=probe only/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+229 no_valve/zones=True/wood=True/dhw=combi tank_in_tank/buffer=large/valve=True | asked 55.0 | written 55.9 | tanks 165+165 l | store True
+231 no_valve/zones=True/wood=True/dhw=combi external_station/buffer=absent/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+233 no_valve/zones=True/wood=True/dhw=combi external_station/buffer=probe only/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+237 no_valve/zones=True/wood=True/dhw=combi external_station/buffer=large/valve=True | asked 55.0 | written 55.9 | tanks 165+165 l | store True
+239 no_valve/zones=True/wood=True/dhw=combi custom/buffer=absent/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+241 no_valve/zones=True/wood=True/dhw=combi custom/buffer=probe only/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+245 no_valve/zones=True/wood=True/dhw=combi custom/buffer=large/valve=True | asked 55.0 | written 55.9 | tanks 165+165 l | store True
+271 single_tank_valve/zones=False/wood=False/dhw=combi internal_coil/buffer=absent/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+273 single_tank_valve/zones=False/wood=False/dhw=combi internal_coil/buffer=probe only/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+277 single_tank_valve/zones=False/wood=False/dhw=combi internal_coil/buffer=large/valve=True | asked 55.0 | written 55.9 | tanks 165+165 l | store True
+279 single_tank_valve/zones=False/wood=False/dhw=combi tank_in_tank/buffer=absent/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+281 single_tank_valve/zones=False/wood=False/dhw=combi tank_in_tank/buffer=probe only/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+285 single_tank_valve/zones=False/wood=False/dhw=combi tank_in_tank/buffer=large/valve=True | asked 55.0 | written 55.9 | tanks 165+165 l | store True
+287 single_tank_valve/zones=False/wood=False/dhw=combi external_station/buffer=absent/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+289 single_tank_valve/zones=False/wood=False/dhw=combi external_station/buffer=probe only/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+293 single_tank_valve/zones=False/wood=False/dhw=combi external_station/buffer=large/valve=True | asked 55.0 | written 55.9 | tanks 165+165 l | store True
+295 single_tank_valve/zones=False/wood=False/dhw=combi custom/buffer=absent/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+297 single_tank_valve/zones=False/wood=False/dhw=combi custom/buffer=probe only/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+301 single_tank_valve/zones=False/wood=False/dhw=combi custom/buffer=large/valve=True | asked 55.0 | written 55.9 | tanks 165+165 l | store True
+327 single_tank_valve/zones=False/wood=True/dhw=combi internal_coil/buffer=absent/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+329 single_tank_valve/zones=False/wood=True/dhw=combi internal_coil/buffer=probe only/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+333 single_tank_valve/zones=False/wood=True/dhw=combi internal_coil/buffer=large/valve=True | asked 55.0 | written 55.9 | tanks 165+165 l | store True
+335 single_tank_valve/zones=False/wood=True/dhw=combi tank_in_tank/buffer=absent/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+337 single_tank_valve/zones=False/wood=True/dhw=combi tank_in_tank/buffer=probe only/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+341 single_tank_valve/zones=False/wood=True/dhw=combi tank_in_tank/buffer=large/valve=True | asked 55.0 | written 55.9 | tanks 165+165 l | store True
+343 single_tank_valve/zones=False/wood=True/dhw=combi external_station/buffer=absent/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+345 single_tank_valve/zones=False/wood=True/dhw=combi external_station/buffer=probe only/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+349 single_tank_valve/zones=False/wood=True/dhw=combi external_station/buffer=large/valve=True | asked 55.0 | written 55.9 | tanks 165+165 l | store True
+351 single_tank_valve/zones=False/wood=True/dhw=combi custom/buffer=absent/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+353 single_tank_valve/zones=False/wood=True/dhw=combi custom/buffer=probe only/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+357 single_tank_valve/zones=False/wood=True/dhw=combi custom/buffer=large/valve=True | asked 55.0 | written 55.9 | tanks 165+165 l | store True
+383 single_tank_valve/zones=True/wood=False/dhw=combi internal_coil/buffer=absent/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+385 single_tank_valve/zones=True/wood=False/dhw=combi internal_coil/buffer=probe only/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+389 single_tank_valve/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True | asked 55.0 | written 55.9 | tanks 165+165 l | store True
+391 single_tank_valve/zones=True/wood=False/dhw=combi tank_in_tank/buffer=absent/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+393 single_tank_valve/zones=True/wood=False/dhw=combi tank_in_tank/buffer=probe only/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+397 single_tank_valve/zones=True/wood=False/dhw=combi tank_in_tank/buffer=large/valve=True | asked 55.0 | written 55.9 | tanks 165+165 l | store True
+399 single_tank_valve/zones=True/wood=False/dhw=combi external_station/buffer=absent/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+401 single_tank_valve/zones=True/wood=False/dhw=combi external_station/buffer=probe only/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+405 single_tank_valve/zones=True/wood=False/dhw=combi external_station/buffer=large/valve=True | asked 55.0 | written 55.9 | tanks 165+165 l | store True
+407 single_tank_valve/zones=True/wood=False/dhw=combi custom/buffer=absent/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+409 single_tank_valve/zones=True/wood=False/dhw=combi custom/buffer=probe only/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+413 single_tank_valve/zones=True/wood=False/dhw=combi custom/buffer=large/valve=True | asked 55.0 | written 55.9 | tanks 165+165 l | store True
+439 single_tank_valve/zones=True/wood=True/dhw=combi internal_coil/buffer=absent/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+441 single_tank_valve/zones=True/wood=True/dhw=combi internal_coil/buffer=probe only/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+445 single_tank_valve/zones=True/wood=True/dhw=combi internal_coil/buffer=large/valve=True | asked 55.0 | written 55.9 | tanks 165+165 l | store True
+447 single_tank_valve/zones=True/wood=True/dhw=combi tank_in_tank/buffer=absent/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+449 single_tank_valve/zones=True/wood=True/dhw=combi tank_in_tank/buffer=probe only/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+453 single_tank_valve/zones=True/wood=True/dhw=combi tank_in_tank/buffer=large/valve=True | asked 55.0 | written 55.9 | tanks 165+165 l | store True
+455 single_tank_valve/zones=True/wood=True/dhw=combi external_station/buffer=absent/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+457 single_tank_valve/zones=True/wood=True/dhw=combi external_station/buffer=probe only/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+461 single_tank_valve/zones=True/wood=True/dhw=combi external_station/buffer=large/valve=True | asked 55.0 | written 55.9 | tanks 165+165 l | store True
+463 single_tank_valve/zones=True/wood=True/dhw=combi custom/buffer=absent/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+465 single_tank_valve/zones=True/wood=True/dhw=combi custom/buffer=probe only/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+469 single_tank_valve/zones=True/wood=True/dhw=combi custom/buffer=large/valve=True | asked 55.0 | written 55.9 | tanks 165+165 l | store True
+495 two_tank_4way/zones=False/wood=False/dhw=combi internal_coil/buffer=absent/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+497 two_tank_4way/zones=False/wood=False/dhw=combi internal_coil/buffer=probe only/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+501 two_tank_4way/zones=False/wood=False/dhw=combi internal_coil/buffer=large/valve=True | asked 55.0 | written 55.9 | tanks 165+165 l | store True
+503 two_tank_4way/zones=False/wood=False/dhw=combi tank_in_tank/buffer=absent/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+505 two_tank_4way/zones=False/wood=False/dhw=combi tank_in_tank/buffer=probe only/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+509 two_tank_4way/zones=False/wood=False/dhw=combi tank_in_tank/buffer=large/valve=True | asked 55.0 | written 55.9 | tanks 165+165 l | store True
+511 two_tank_4way/zones=False/wood=False/dhw=combi external_station/buffer=absent/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+513 two_tank_4way/zones=False/wood=False/dhw=combi external_station/buffer=probe only/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+517 two_tank_4way/zones=False/wood=False/dhw=combi external_station/buffer=large/valve=True | asked 55.0 | written 55.9 | tanks 165+165 l | store True
+519 two_tank_4way/zones=False/wood=False/dhw=combi custom/buffer=absent/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+521 two_tank_4way/zones=False/wood=False/dhw=combi custom/buffer=probe only/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+525 two_tank_4way/zones=False/wood=False/dhw=combi custom/buffer=large/valve=True | asked 55.0 | written 55.9 | tanks 165+165 l | store True
+551 two_tank_4way/zones=False/wood=True/dhw=combi internal_coil/buffer=absent/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+553 two_tank_4way/zones=False/wood=True/dhw=combi internal_coil/buffer=probe only/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+557 two_tank_4way/zones=False/wood=True/dhw=combi internal_coil/buffer=large/valve=True | asked 55.0 | written 55.9 | tanks 165+165 l | store True
+559 two_tank_4way/zones=False/wood=True/dhw=combi tank_in_tank/buffer=absent/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+561 two_tank_4way/zones=False/wood=True/dhw=combi tank_in_tank/buffer=probe only/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+565 two_tank_4way/zones=False/wood=True/dhw=combi tank_in_tank/buffer=large/valve=True | asked 55.0 | written 55.9 | tanks 165+165 l | store True
+567 two_tank_4way/zones=False/wood=True/dhw=combi external_station/buffer=absent/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+569 two_tank_4way/zones=False/wood=True/dhw=combi external_station/buffer=probe only/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+573 two_tank_4way/zones=False/wood=True/dhw=combi external_station/buffer=large/valve=True | asked 55.0 | written 55.9 | tanks 165+165 l | store True
+575 two_tank_4way/zones=False/wood=True/dhw=combi custom/buffer=absent/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+577 two_tank_4way/zones=False/wood=True/dhw=combi custom/buffer=probe only/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+581 two_tank_4way/zones=False/wood=True/dhw=combi custom/buffer=large/valve=True | asked 55.0 | written 55.9 | tanks 165+165 l | store True
+607 two_tank_4way/zones=True/wood=False/dhw=combi internal_coil/buffer=absent/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+609 two_tank_4way/zones=True/wood=False/dhw=combi internal_coil/buffer=probe only/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+613 two_tank_4way/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True | asked 55.0 | written 55.9 | tanks 165+165 l | store True
+615 two_tank_4way/zones=True/wood=False/dhw=combi tank_in_tank/buffer=absent/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+617 two_tank_4way/zones=True/wood=False/dhw=combi tank_in_tank/buffer=probe only/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+621 two_tank_4way/zones=True/wood=False/dhw=combi tank_in_tank/buffer=large/valve=True | asked 55.0 | written 55.9 | tanks 165+165 l | store True
+623 two_tank_4way/zones=True/wood=False/dhw=combi external_station/buffer=absent/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+625 two_tank_4way/zones=True/wood=False/dhw=combi external_station/buffer=probe only/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+629 two_tank_4way/zones=True/wood=False/dhw=combi external_station/buffer=large/valve=True | asked 55.0 | written 55.9 | tanks 165+165 l | store True
+631 two_tank_4way/zones=True/wood=False/dhw=combi custom/buffer=absent/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+633 two_tank_4way/zones=True/wood=False/dhw=combi custom/buffer=probe only/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+637 two_tank_4way/zones=True/wood=False/dhw=combi custom/buffer=large/valve=True | asked 55.0 | written 55.9 | tanks 165+165 l | store True
+663 two_tank_4way/zones=True/wood=True/dhw=combi internal_coil/buffer=absent/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+665 two_tank_4way/zones=True/wood=True/dhw=combi internal_coil/buffer=probe only/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+669 two_tank_4way/zones=True/wood=True/dhw=combi internal_coil/buffer=large/valve=True | asked 55.0 | written 55.9 | tanks 165+165 l | store True
+671 two_tank_4way/zones=True/wood=True/dhw=combi tank_in_tank/buffer=absent/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+673 two_tank_4way/zones=True/wood=True/dhw=combi tank_in_tank/buffer=probe only/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+677 two_tank_4way/zones=True/wood=True/dhw=combi tank_in_tank/buffer=large/valve=True | asked 55.0 | written 55.9 | tanks 165+165 l | store True
+679 two_tank_4way/zones=True/wood=True/dhw=combi external_station/buffer=absent/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+681 two_tank_4way/zones=True/wood=True/dhw=combi external_station/buffer=probe only/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+685 two_tank_4way/zones=True/wood=True/dhw=combi external_station/buffer=large/valve=True | asked 55.0 | written 55.9 | tanks 165+165 l | store True
+687 two_tank_4way/zones=True/wood=True/dhw=combi custom/buffer=absent/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+689 two_tank_4way/zones=True/wood=True/dhw=combi custom/buffer=probe only/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+693 two_tank_4way/zones=True/wood=True/dhw=combi custom/buffer=large/valve=True | asked 55.0 | written 55.9 | tanks 165+165 l | store True
+719 valve_upper_direct_slab/zones=False/wood=False/dhw=combi internal_coil/buffer=absent/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+721 valve_upper_direct_slab/zones=False/wood=False/dhw=combi internal_coil/buffer=probe only/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+725 valve_upper_direct_slab/zones=False/wood=False/dhw=combi internal_coil/buffer=large/valve=True | asked 55.0 | written 55.9 | tanks 165+165 l | store True
+727 valve_upper_direct_slab/zones=False/wood=False/dhw=combi tank_in_tank/buffer=absent/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+729 valve_upper_direct_slab/zones=False/wood=False/dhw=combi tank_in_tank/buffer=probe only/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+733 valve_upper_direct_slab/zones=False/wood=False/dhw=combi tank_in_tank/buffer=large/valve=True | asked 55.0 | written 55.9 | tanks 165+165 l | store True
+735 valve_upper_direct_slab/zones=False/wood=False/dhw=combi external_station/buffer=absent/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+737 valve_upper_direct_slab/zones=False/wood=False/dhw=combi external_station/buffer=probe only/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+741 valve_upper_direct_slab/zones=False/wood=False/dhw=combi external_station/buffer=large/valve=True | asked 55.0 | written 55.9 | tanks 165+165 l | store True
+743 valve_upper_direct_slab/zones=False/wood=False/dhw=combi custom/buffer=absent/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+745 valve_upper_direct_slab/zones=False/wood=False/dhw=combi custom/buffer=probe only/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+749 valve_upper_direct_slab/zones=False/wood=False/dhw=combi custom/buffer=large/valve=True | asked 55.0 | written 55.9 | tanks 165+165 l | store True
+775 valve_upper_direct_slab/zones=False/wood=True/dhw=combi internal_coil/buffer=absent/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+777 valve_upper_direct_slab/zones=False/wood=True/dhw=combi internal_coil/buffer=probe only/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+781 valve_upper_direct_slab/zones=False/wood=True/dhw=combi internal_coil/buffer=large/valve=True | asked 55.0 | written 55.9 | tanks 165+165 l | store True
+783 valve_upper_direct_slab/zones=False/wood=True/dhw=combi tank_in_tank/buffer=absent/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+785 valve_upper_direct_slab/zones=False/wood=True/dhw=combi tank_in_tank/buffer=probe only/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+789 valve_upper_direct_slab/zones=False/wood=True/dhw=combi tank_in_tank/buffer=large/valve=True | asked 55.0 | written 55.9 | tanks 165+165 l | store True
+791 valve_upper_direct_slab/zones=False/wood=True/dhw=combi external_station/buffer=absent/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+793 valve_upper_direct_slab/zones=False/wood=True/dhw=combi external_station/buffer=probe only/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+797 valve_upper_direct_slab/zones=False/wood=True/dhw=combi external_station/buffer=large/valve=True | asked 55.0 | written 55.9 | tanks 165+165 l | store True
+799 valve_upper_direct_slab/zones=False/wood=True/dhw=combi custom/buffer=absent/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+801 valve_upper_direct_slab/zones=False/wood=True/dhw=combi custom/buffer=probe only/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+805 valve_upper_direct_slab/zones=False/wood=True/dhw=combi custom/buffer=large/valve=True | asked 55.0 | written 55.9 | tanks 165+165 l | store True
+831 valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=absent/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+833 valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=probe only/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+837 valve_upper_direct_slab/zones=True/wood=False/dhw=combi internal_coil/buffer=large/valve=True | asked 55.0 | written 55.9 | tanks 165+165 l | store True
+839 valve_upper_direct_slab/zones=True/wood=False/dhw=combi tank_in_tank/buffer=absent/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+841 valve_upper_direct_slab/zones=True/wood=False/dhw=combi tank_in_tank/buffer=probe only/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+845 valve_upper_direct_slab/zones=True/wood=False/dhw=combi tank_in_tank/buffer=large/valve=True | asked 55.0 | written 55.9 | tanks 165+165 l | store True
+847 valve_upper_direct_slab/zones=True/wood=False/dhw=combi external_station/buffer=absent/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+849 valve_upper_direct_slab/zones=True/wood=False/dhw=combi external_station/buffer=probe only/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+853 valve_upper_direct_slab/zones=True/wood=False/dhw=combi external_station/buffer=large/valve=True | asked 55.0 | written 55.9 | tanks 165+165 l | store True
+855 valve_upper_direct_slab/zones=True/wood=False/dhw=combi custom/buffer=absent/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+857 valve_upper_direct_slab/zones=True/wood=False/dhw=combi custom/buffer=probe only/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+861 valve_upper_direct_slab/zones=True/wood=False/dhw=combi custom/buffer=large/valve=True | asked 55.0 | written 55.9 | tanks 165+165 l | store True
+887 valve_upper_direct_slab/zones=True/wood=True/dhw=combi internal_coil/buffer=absent/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+889 valve_upper_direct_slab/zones=True/wood=True/dhw=combi internal_coil/buffer=probe only/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+893 valve_upper_direct_slab/zones=True/wood=True/dhw=combi internal_coil/buffer=large/valve=True | asked 55.0 | written 55.9 | tanks 165+165 l | store True
+895 valve_upper_direct_slab/zones=True/wood=True/dhw=combi tank_in_tank/buffer=absent/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+897 valve_upper_direct_slab/zones=True/wood=True/dhw=combi tank_in_tank/buffer=probe only/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+901 valve_upper_direct_slab/zones=True/wood=True/dhw=combi tank_in_tank/buffer=large/valve=True | asked 55.0 | written 55.9 | tanks 165+165 l | store True
+903 valve_upper_direct_slab/zones=True/wood=True/dhw=combi external_station/buffer=absent/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+905 valve_upper_direct_slab/zones=True/wood=True/dhw=combi external_station/buffer=probe only/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+909 valve_upper_direct_slab/zones=True/wood=True/dhw=combi external_station/buffer=large/valve=True | asked 55.0 | written 55.9 | tanks 165+165 l | store True
+911 valve_upper_direct_slab/zones=True/wood=True/dhw=combi custom/buffer=absent/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+913 valve_upper_direct_slab/zones=True/wood=True/dhw=combi custom/buffer=probe only/valve=True | asked 55.0 | written 55.9 | tanks 115+115 l | store True
+917 valve_upper_direct_slab/zones=True/wood=True/dhw=combi custom/buffer=large/valve=True | asked 55.0 | written 55.9 | tanks 165+165 l | store True
+936 minimal + pump outlet 55 C, combi | asked 55.0 | written 55.0 | tanks 65+65 l | store True
+973 two tank + pump outlet 55 C, combi | asked 55.0 | written 55.0 | tanks 65+65 l | store True
+80 (False, 'custom', 55.0, False)
+80 (False, 'external_station', 55.0, False)
+80 (False, 'internal_coil', 55.0, False)
+80 (False, 'tank_in_tank', 55.0, False)
+48 (True, 'custom', 55.9, True)
+48 (True, 'external_station', 55.9, True)
+48 (True, 'internal_coil', 55.9, True)
+48 (True, 'tank_in_tank', 55.9, True)
+2 (True, None, 55.0, True)

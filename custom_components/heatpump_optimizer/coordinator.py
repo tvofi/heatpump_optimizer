@@ -2833,7 +2833,7 @@ def _live_sensor_fields(
     inlet = _dhw_inlet_c(hass, config.dhw_inlet_entity, reader=reader)
     room = reader.read(CONF_BUFFER_ROOM_TEMP_ENTITY)
     mains = params.seasonal_inlet_temp(now.timetuple().tm_yday) if inlet is None else inlet
-    return {"dhw_inlet_current": params.dhw_feed_temp(mains, buffer_c),
+    return {"dhw_inlet_current": mains,
             "buffer_room_current": room.value if room.ok else None}
 
 
@@ -4757,7 +4757,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             outlet_temp=reader.read(CONF_VALVE_OUTLET_TEMP_ENTITY).ok_value,
             wood_top=reader.read(CONF_WOOD_TANK_TOP_ENTITY).ok_value,
             wood_bottom=reader.read(CONF_WOOD_TANK_BOTTOM_ENTITY).ok_value,
-            hp_tank_temp=tank_levels(ctx._thermal_params.dhw_combi_tank_enabled, dhw, buffer, self._optimization_result
+            hp_tank_temp=tank_levels(ctx._thermal_params.one_store, dhw, buffer, self._optimization_result
                                      if ctx._thermal_params.two_tank_modelled else None, now)[1],
             space_demand_kw=self._space_demand_kw(), plant=ctx._thermal_params,
             pump_heat_kw=pump_heat_now_kw(self._thermal_model, _interval_measured_heat_kw(self),
@@ -5945,7 +5945,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         buffer_reading = reader.read(CONF_BUFFER_TANK_TEMP_ENTITY)
         if dhw.ok:
             self._dhw_temperature = dhw.value
-        level, buffer_level = tank_levels(_ctx_of(self)._thermal_params.dhw_combi_tank_enabled, dhw, buffer_reading, self._optimization_result, dt_util.now())
+        level, buffer_level = tank_levels(_ctx_of(self)._thermal_params.one_store, dhw, buffer_reading, self._optimization_result, dt_util.now())
         state.dhw_temperature = state.dhw_temperature if level is None else level
         state.buffer_tank_temperature = state.buffer_tank_temperature if buffer_level is None else buffer_level
         read_start_hysteresis(state, self.hass, self.effective_config)

@@ -20,7 +20,7 @@ CONFIG_ENTRY_VERSION: Final = 7
 # 3 moves price_source, tibber_token and weather_entity into entry.data (#4505).
 # Minor, so a release that knows only 7.1 still loads the entry: it refuses only
 # a newer major, and reads ``{**data, **options}``, which placing leaves equal.
-CONFIG_ENTRY_MINOR_VERSION: Final = 3
+CONFIG_ENTRY_MINOR_VERSION: Final = 4
 
 # How many intervals the forecast-accuracy ring keeps, and the cap on the
 # tariff's whole-house samples and the store's accuracy domain. At the default
@@ -1074,6 +1074,8 @@ DEFAULT_DHW_LEGIONELLA_MIN_INTERVAL_DAYS: Final = 5.0
 #: ``combi_zones`` splits the store into the buffer tank and the hot-water tank.
 #: Share of a combi store's volume above the heating return (the hot-water zone).
 COMBI_UPPER_SHARE: Final = 0.5
+#: K the tank is held above what the tap minimum needs, so that a draw before the pump's restart still meets it.
+COMBI_TAP_MARGIN_K: Final = 4.0
 CONF_DHW_COMBI_TANK_ENABLED: Final = "dhw_combi_tank_enabled"
 DEFAULT_DHW_COMBI_TANK_ENABLED: Final = False
 CONF_DHW_COMBI_TANK_TYPE: Final = "dhw_combi_tank_type"

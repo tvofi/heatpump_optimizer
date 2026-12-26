@@ -1,17 +1,17 @@
 # R12-OWNER-COMBI-LAYERED: a combi store is a hot-water tank on top of a buffer tank
 
-Above the cap. No finder harness: owner report (#3225, #3398, #3529); the evidence is the acceptance harness `d12_layered` at `3cd943a77b`.
-Read at `origin/main` `ab7f45c2ad`; the predecessor R12-SEAM-solver-tank-credit at `39aa1f3906` by diffstat only (see section 7). Paths without a folder are under `custom_components/heatpump_optimizer/`. The spike in this commit is the shape, not the build. Revision 2 answers four questions of tvofi, 25 December: sections 1, 2, 5 and 7 are corrected, 8 and 9 are new; its runs are under `proto/r2/`.
+Above the cap. No finder harness: owner report (#3225, #3398, #3529). Revision 3, on the verdict at `8c37e18148` and the orchestrator's rulings on it.
+Read at `origin/main` `659aa761a9` (its code equals `ab7f45c2ad`). Paths without a folder are under `custom_components/heatpump_optimizer/`. The spike in this commit is the shape, not the build. Runs and harnesses of this revision: `proto/r3/`. Every figure of revisions 1 and 2 from the acceptance houses is void: their harness did not give the program the houses' own start price and least running minutes.
 
 **In short**
 
-- **A combi store is planned as the ordinary hot-water tank plus the ordinary buffer tank.** The one-node store and all its special code go. On layered stores the released option leaves rooms 35.1 K·h under the minimum, the split 0.1 (acceptance house, two starts, 24 h).
-- **Setup asks one question with three answers**: layered (the default), tank in tank, no clear difference. All three use the same two tanks. The answer sets the picture, and whether the lower probe is used (section 8).
-- **The old solver is not worth keeping for mixed stores.** It would save such a house about 6 % of its bill, for 401 lines.
-- **For tvofi, before the build: a tank in tank may well layer.** In a plant with the inner tank as its own water, the store was 12 to 22 K warmer at the top. The plan proposed here held rooms and taps whether it layered or not, so a wrong answer does no harm there.
-- **A house entered by hand as two tanks can choose "layered" and keep its plan bit for bit**; only the picture changes.
-- **Correction to the first note**: its spike wrote the tap temperature to the pump, not the hotter tank temperature the plan needs. That must be fixed. It does not cure the five cells of section 5; they stay a question for tvofi.
-- **Still not done: the row-by-row CSV proof** (section 4).
+- **A combi store is planned as the ordinary hot-water tank plus the ordinary buffer tank.** The one-node store and its special code go. On the two clearly layered acceptance stores the released option leaves rooms 141 and 145 K·h under the minimum (four starts, 36 h each); the split leaves 0.0 and 1.4, for 3 % more than two tanks entered by hand.
+- **The whole coil counts for the upper zone.** Nothing is booked as preheat until it is learned or measured. Counting on it, as revision 2 did, costs 10 to 14 % more and gives no more hot water, whatever share the lower part really has.
+- **One number says where a hot-water charge goes**: the share that warms the lower zone. 0 on a layered store, 0.7 on one without a clear difference. With it a fully mixed store stays at today's hot water, or above it, for a slightly lower bill.
+- **The set-point the pump gets is the user's own**, raised only where the tap minimum needs it, and never over the store's or the pump's limit.
+- **The migration touches only stores the program plans as combi stores today**: 194 of the 514 combi installs of the D12 set. The other 320 keep their plans.
+- **Four acceptance cells stay slightly worse than today**, each named in section 5. **Still not done:** pictures in dark and mobile (N3).
+- **INTERIM**: section 3 waits for the rerun of the preheat box on its own settings (`probe/job-d12-preheat-own-settings`). This seat's own rerun is in the table.
 
 ## 1. Owner and shape
 
@@ -19,185 +19,239 @@ One owner, the physical model, `thermal_model.py`; the rest only calls it. `test
 
 | Where | New | Why there |
 |---|---|---|
-| stored config | `combi_store`: absent (two separate tanks), `layered`, `tank_in_tank` or `uniform` | replaces `dhw_combi_tank_enabled`; the picture needs the kind, so it is stored |
-| `const.py` | `COMBI_UPPER_SHARE = 0.5` | used once, by the migration; section 3 says what it stands on |
-| `__init__.py` | the entry migration splits a stored combi volume into `dhw_tank_volume` and `buffer_tank_volume`, once | from then on the stored volumes are the zones' own, so every reader is right without a combi branch |
-| `thermal_model.py` | `coil_shares(eps, upper, lower)`, read in `from_config` | fields `dhw_effectiveness` (1.0) and `dhw_preheat_effectiveness` (0.0); an ordinary tank is the same law at 1 and 0 |
-| `thermal_model.py` | `dhw_feed_temp(mains, lower)`; `dhw_tank_setpoint` | the set-point as a tank temperature. The charge limits and `dhw_step_target_c`, which the pump is sent, read it |
-| `coordinator.py` | the resolved mains temperature goes through `dhw_feed_temp`; one-probe seeding in `tank_levels` | planned draws, ready energy and tap limits already read that one value |
+| stored config | `combi_store`: absent (two separate tanks), `layered`, `tank_in_tank` or `uniform` | replaces `dhw_combi_tank_enabled`; picture and probe rule need the kind |
+| stored config | `combi_charge_below`, absent means 0 | the one number of a charge; the setup answer writes it |
+| `const.py` | `COMBI_UPPER_SHARE = 0.5`, `COMBI_TAP_MARGIN_K = 4.0`, and 0.7 for `uniform` | the first is used once, by the migration |
+| `__init__.py` | the entry migration splits a stored combi volume into `dhw_tank_volume` and `buffer_tank_volume`, once | every reader is then right without a combi branch |
+| `thermal_model.py` | fields `dhw_effectiveness` (1.0), `dhw_charge_below` (0.0), `one_store` (off); `dhw_tank_setpoint`; `charge_below_kw` | an ordinary tank is the same law at the values in brackets |
+| `optimizer.py` | the hot-water plan reaches the space solve with the heat its charges leave below | it already reached it with its power; no rounds between the two solves |
+| `coordinator.py` | one-probe seeding in `tank_levels` | as in revision 2 |
+| `flow_lift.py` | the pump's outlet offset on a hot-water charge is the store's (5 K), not a coil's (10 K), when `one_store` is set | the pump heats the store's own water. Without it a store behind a 55 °C pump could not reach its minimum |
 
-The first note split the volume at every load. Storing the two volumes instead is what lets a hand-made house switch, and it removes two faults that note left open: `topology.py` and learned rates overwriting a zone's cooling rate, and `sensor.py` reading the configured volume (`proto/r2/stored_volumes.patch`; plans of the three old store types are bit-equal before and after the migration, on two climates).
-
-With V the store plus its potable litres, f the share and eps the stored effectiveness (empty means 1):
-
-- the migration writes f·V and (1-f)·V, both with the whole store's cooling rate, so the shell loss is counted once;
-- upper coil `1-(1-eps)^f`, lower coil `1-(1-eps)^(1-f)`, with f from the two stored volumes: in series they give eps again;
-- the tank set-point is what the coil needs for the user's number at the tap, at most the store's own maximum.
+- **Coil.** The upper zone has the stored effectiveness, the lower one none. `coil_shares`, `dhw_feed_temp` and the preheat field of revision 2 are gone, and with them the frozen preheat (verdict point 2).
+- **The lower zone's own share** is a stored quantity of its own, `combi_coil_below`. Absent means 0. This build neither reads nor offers it, because no code can fill it yet and an unused field is dead code. Section 3 finds no gain in learning it. A group that does so all the same adds the key together with its law, `1-(1-eps)/(1-below)` for the upper zone, and lets the preheat follow the planned lower temperature.
+- **A charge** of heat Q puts (1-s)·Q in the upper zone and s·Q in the lower one. Three functions carry it: `dhw_heat_kw`, its per-COP form and its inverse.
+- **Tank set-point** = max(the user's set-point, what the tap minimum plus 4 K needs behind the coil), at most `buffer_max_temp` and `pump_max_outlet_c`. An ordinary tank (effectiveness 1) keeps the user's number untouched.
+- **Store status.** `buffer_is_store` adds the hot-water litres when `one_store` is set, so it judges the physical tank. Rows 936 and 973 of D12 (130 L) stay stores.
 
 **Before**: the space plan and the hot-water plan exchange heat flux with one node for up to four rounds. **After**: the solver path of any house with two tanks.
 
-**Invariants.** Option off: bit-identical (six solves, and one 24 h life equal in every figure). The two volumes add up to V. The migration runs once. A house that already plans its store as two tanks, as the live install does, keeps its settings and is never asked to change.
+**Invariants.** Option off: 677 of 677 rows of `other.json` give a byte-identical plan. The two volumes add up to the store plus its potable litres. The migration runs once.
 
-## 2. What the candidate does not cover by itself
+## 2. The migration
 
-| Case | Answer |
-|---|---|
-| **One probe** | It reads the zone it sits in. A lone probe, or two slots naming the same entity, is the upper zone; the lower zone carries on from the last plan, as any tank without a probe does today. One probe and two gave the same figures on the house's own pipes. |
-| **Two probes** | Each seeds its own zone. Today the buffer probe wins and stands for the whole store. |
-| **Pump mode label** | "Hot water" now means the upper zone only. Heat refused because the top was already hot falls from 38.6 to 10.0 kWh. A fallback in `pump_arbiter.py` ("top warm, so heat the rooms") is **not** added: on the split it removed the last 0.1 K·h and cost more (35.9 against 33.4, one start). |
-| **Circuits that draw from the top** | Not modelled: the plan takes the rooms' heat from the lower zone. Not measured either; section 6. |
-| **Pump without a diverter; a mixed store** | A charge lifts the whole store, the plan believes half. Planning again each hour corrects most of it; the rest is in sections 5 and 8. |
-| **Wood or solar into the lower zone** | Ordinary external heat to the buffer. With 3 kW unplanned at midday: no missed hot water, 0.0 K·h cold against 3.9 today. |
-| **Summer** | Nothing charges the lower zone, preheat falls towards zero, the upper zone does the work: 0.0 kWh missed against 0.71. |
-| **Disinfection** | The cycle heats the upper zone. Potable water in the lower coil passes through it on every draw but is not itself heated. The litre limit and the force switch stay. |
-| **Exchange between the zones** | Left out. The published overnight cooling (0.15 K/h) leaves about 5 W after the shell loss, near 0.2 W/K, assuming a 20 °C room. |
+It asks the model: only where today's `combi_tank_active` holds (hot water on, throttling valve, 100 L, no wood coil) does it write the two volumes, both with the whole store's cooling rate. Elsewhere it only drops the flag, which had no effect there, and the house keeps the separate tank it is planned with.
 
-**Migration.** No question is asked. `tank_in_tank` stays that, every other old type becomes `layered`; effectiveness and potable litres keep their meaning. The refusal `combi_needs_store` goes: the split needs neither a throttling valve nor 100 L. **One refusal replaces it**: a store maximum below the hot-water set-point. A house whose buffer limit was 40 °C for its floor got no hot-water charge at all in the harness, silently.
-
-## 3. The share
-
-0.5 is a default, not a measurement. The drawing of #3225 puts the hot-water return at 765 mm, a little under half height. With the plan at 0.5 and a true share of 0.35, 0.5 or 0.65, rooms stayed within 0.3 K·h on the field set-up; missed hot water was 0.4, 0.0 and 0.0 kWh of 6.5 (today: 0.31, 0.0, 0.0). It can be learned from how far a known charge lifts the top probe. That is a later group, and no question is asked now.
-
-## 4. The published field figures
-
-Share 0.5, store of 572 l (`proto/field.py`):
-
-| Event in #3398 | One node | Two nodes |
+| D12 combi installs | today | after |
 |---|---|---|
-| Standing: top over bottom, median 24.8 K | 0 K, by construction | carried by the two states |
-| Heating run: bottom +2.4 K, top flat | both +1.2 K | bottom +2.4 K, top 0 |
-| Hot-water charge: top 43 to 51, bottom under +1 K | both +4.0 K | top +8 K, bottom 0 |
+| 194 active | one node | `layered`, or `tank_in_tank` where that was the type |
+| 320 not active | separate 300 L tank | the same tank, and 335 of 335 such rows give a byte-identical plan (15 of them from the day-feature set) |
 
-The two-node column follows from putting the same heat in the zone that was charged; it is arithmetic on published figures, not a fit. **Owed:** the same comparison over all 863 rows, by a seat that holds the CSV.
+- **An older release after a downgrade** (N5): the major version is unchanged, so it loads. It finds no combi flag and plans the two volumes as two separate tanks. That is the set-up a user would enter by hand; the picture shows two vessels.
+- **The refusal** `combi_needs_store` goes. One replaces it: a store maximum below the hot-water set-point.
+- **Two slots naming one entity** count as one probe only when `combi_store` is set (N4). For any other house nothing changes.
+- **The hot-water learner stays off** on these stores, as today (N6): its guard reads `one_store` instead of `combi_tank_active`.
+
+## 3. The coil: what the preheat row says
+
+Family taps, 45 °C set, 40 °C at the tap, coil 0.85, 36 h, starts 6 and 18. The plant's coil gives the stated share of a draw from below; it shares no formula with the plan.
+
+| Plant's share from below | plan's share 0 | by the volumes | the plant's own share | today |
+|---|---|---|---|---|
+| 6 % | **98.5**, short 2.72 | 111.0, short 2.92 | 100.0, short 2.70 | 84.4, short 3.10, rooms 56 K·h cold |
+| 20 % | **94.5**, short 3.49 | 107.9, short 3.64 | 101.2, short 3.63 | 86.5, short 3.92, rooms 49 K·h cold |
+| 41 % | **91.9**, short 5.74 | 100.8, short 6.24 | 102.0, short 6.42 | 85.3, short 6.33, rooms 66 K·h cold |
+
+The first number is `even`, the bill with the end heat priced; `short` is hot water missed, of 20.9 kWh. Moved prices shift `even` by at most 0.8 in the arms so tested. This replaces the withdrawn box `job-d12-preheat-64246a40`; it runs on the corrected harness, but it is this seat's own run. "By the volumes" is revision 2. "The plant's own share" is what a perfect learner would give: never better than 0, and 2 to 11 % dearer. So learning the share is not worth a group on this evidence.
+
+## 4. The set-point and the charge share
+
+Second plant (`proto/r3/layered.py`: two zones, coil share 0.11 below, planned hourly, 24 h; hot water missed of 6.5 kWh). It states no start price, so the harness fault does not touch it.
+
+| Written to the pump, 45 °C asked | layered | layered, 340 L | layered, 130 L | station |
+|---|---|---|---|---|
+| today, 45 °C | 0.19 | 0.28 | 0.60 | 0.76 |
+| two zones, 45 °C | 0.23 | 0.37 | 0.73 | 0.75 |
+| two zones, minimum + 4 K (50 °C; station 55 °C) | **0.01** | **0.00** | **0.07** | **0.00** |
+
+The 4 K is what a plan step and the pump's own restart take from the top before new heat arrives; without it every layered row lost a little against today. On installs that ask for 55 °C the write goes to 55.9 °C, and to 60 °C where the coil is a station's 0.75, against 70 °C in revision 2.
+
+**Charge share**, same plant, set-point as above:
+
+| Store | today | share 0 | share 0.5 (the lower volume's) | share 0.7 |
+|---|---|---|---|---|
+| fully mixed | 0.44 | 1.21 | 0.31 | **0.11** |
+| every charge starts at the bottom ("no diverter") | 0.12 | 0.92 | 0.47 | **0.14** |
+| layered | 0.19 | 0.01 | 0.00 | 0.00 |
+
+One number cures both cells. It is 0.7 and not the lower volume's half, because the lower zone is the colder one and takes the charge first.
 
 ## 5. Closed loop
 
-**Acceptance house**, sums over starts at 6 and 18 h, 24 h each, planned hourly. `even` is money with the end heat priced. Moved prices shift `even` by at most 0.32 in the arms so tested. No row under "layered" misses hot water.
+**Acceptance houses**, harness of `probe/job-layered-text-e404079a` with the houses' own settings, 36 h, planned hourly. Rows marked * are its published ones. `short` is hot water missed.
 
-| Store | Plan | under min, K·h | even | starts |
-|---|---|---|---|---|
-| layered, 21 K | two tanks entered by hand | 1.1 | 55.1 | 22 |
-| | combi option today | **35.1** | 54.5 | 12 |
-| | split, one probe | 0.1 | 60.8 | 35 |
-| | split, whole coil given to the upper zone | 0.2 | 57.5 | 31 |
-| layered, 10 K | two tanks entered by hand | 0.4 | 61.8 | 25 |
-| | combi option today | **45.8** | 65.3 | 26 |
-| | split, one probe | 0.0 | 65.2 | 22 |
-| fully mixed | combi option today | 0.0 | 92.8, short 0.70 kWh | 23 |
-| | split, one probe | 0.0 | 98.0, short 0.78 kWh | 14 |
-
-**The split costs 5 to 10 % more than the hand-made two tanks**, which is why no such house is moved over. The option holds its minimum at the tap, the hand-made set-up at the probe.
-
-**The set-point sent to the pump.** The first spike sent the tap number (50 °C) while the plan charged for a hotter tank, and the pump refused the rest. With the tank temperature sent, refused heat falls from 10.0 to 3.2 kWh in the 21 K house and is 1.1 kWh in the 10 K house. Rooms stay within 0.1 K·h and no tap falls short; money is 61.2 and 69.2, against 60.8 and 65.2 before. So the write is right for its own sake; it saves nothing.
-
-**Second plant** (`proto/layered.py`, coil 0.85, planned every 6 h):
-
-| Set | Runs | missed kWh, today / split | under min K·h, today / split |
+| Store (starts) | today: even, rooms, short | two tanks by hand | two zones, right answer |
 |---|---|---|---|
-| layered stores: 15 set-ups, plus shares 0.35 and 0.65 | 21 | 4.28 / 1.49 | 147.1 / 12.1 |
-| D12 installs, every 35th of 514 | 15 | 12.5 / 5.2 of 156 | 80.5 / 64.6 |
+| layered, 21 K (4) | 164.5*, 144.5, 0.00 | 157.5*, 2.4, 0.00 | 162.6, 1.4, 0.00 |
+| layered, 10 K (4) | 203.3*, 141.2, 0.00 | 175.9*, 0.5, 0.00 | 180.3, 0.0, 0.00 |
+| about 6 K (4) | 282.7*, 0.0, **0.00** | 250.9*, 0.0, 0.29 | layered: 254.9, 0.0, 0.32; no clear difference: 277.7, 0.0, 0.17 |
+| fully mixed (4) | 269.1*, 0.0, 0.70 | 256.9*, 0.0, 0.81 | no clear difference: 262.2, 0.0, 0.78 |
+| fully mixed, family taps (2) | 147.0, 0.0, 4.24 | not run | no clear difference: 145.9, 0.0, 4.20 |
+| one pipe pair (2) | 121.6, 11.5, 0.00 | not run | layered: 102.5, 0.0, 0.00 |
+| one pipe pair, family taps (2) | 141.4, 0.3, 3.31 | not run | layered: 122.7, 0.0, 3.12 |
+| fresh-water station (2) | 83.8, 92.1, 0.19 | not run | layered: 97.9, 0.1, 0.17 |
+| tank in tank, two pipe pairs (1) | 47.0, 69.6, 0.00 | not run | 49.9, 0.2, 0.00 |
+| tank in tank, one pipe pair (1) | 69.7, 14.2, 0.00 | not run | 55.9, 0.0, 0.00 |
+| tank in tank, water stirred (2) | 135.5, 0.0, 0.60 | not run | **141.5, 0.0, 0.70**; with "no clear difference" 126.5, 0.0, 0.67 |
+| rooms piped to the top (2) | 132.8, 0.0, 0.04 | 122.4, 0.0, 0.06 | 128.5, 0.0, 0.05 |
+| the same, family taps (2) | 135.9, 0.0, 3.82 | 129.3, 0.0, 3.39 | **141.5**, 0.0, 3.55 |
 
-**The five cells where the split misses more hot water**, planned hourly, second plant:
+Rooms are K·h under the minimum, summed over the starts. The harness reproduces the published fully mixed row at start 6 to the last figure. Where a price stands beside cold rooms, the two bills are not comparable.
 
-| Cell | missed, kWh: today / split / split with the tap number sent | rooms, K·h: today / split | Cause |
-|---|---|---|---|
-| install 105 | 0.00 / 0.04 / 0.50 | 30.1 / 18.3 | the pump stops at 60 °C |
-| install 719 | 0.00 / 0.31 / 0.94 | 22.2 / 7.7 | the pump stops at 60 °C |
-| install 837 | 0.00 / 0.10 / 0.75 | 23.6 / 15.3 | the pump stops at 60 °C |
-| no diverter | 0.41 / 0.67 / 0.58 | 4.8 / 0.0 | the charge lifts the whole store |
-| fully mixed | 0.08 / 0.21 / 0.57 | 0.0 / 0.0 | the charge lifts the whole store |
+**Cells that are worse than today**, all named:
 
-- **The three installs** (10.4 kWh of taps each) have a coil of 0.85 and a cold lower zone. To hold the minimum at the tap, the top must reach 61 to 63 °C, and that plant's pump stops at 60. The plan does not know this and expects a warmer top than it gets. Today's plan avoids it by keeping nearly all heat in the store while the rooms go cold.
-- **The other two** (6.5 kWh): the plan expects the top 5 to 10 K warmer than it becomes, since half of the heat goes below.
-- **Sending the right set-point cures none of the five.** The split column already assumes it. Sending the tap number, as the first spike did, makes four of them clearly worse; "no diverter" does not move by more than one start can tell.
-- Not tried: telling the plan the pump's highest temperature, so that it would warm the lower zone instead. That is the first thing to try if tvofi does not accept the three installs.
+- *About 6 K*: 0.32 of 13.3 kWh hot water missed against none, for 10 % less money. Two tanks by hand miss 0.29.
+- *Fully mixed*: 0.78 against 0.70 of 13.3 kWh. In both plans all of it falls in the first 12 hours, which still carry the start temperatures; after that neither misses any.
+- *Tank in tank with stirred water*: 4 % dearer and 0.10 of 6.6 kWh. "No clear difference" removes the extra cost.
+- *Rooms piped to the top, family taps*: 4 % dearer, with less hot water missed.
 
-**Solve time** rises on the 15 installs from 30.7 to 48.4 s in total, because the solver now weighs hot water against space as in any two-tank house. Machine load was not controlled. The one-number rule was not checked.
+**Second plant, 24 h, one probe.** Hot water missed in kWh and rooms under the minimum in K·h, today / two zones:
 
-**Coverage.** One wood install had its wood tank modelled; my own two wood set-ups did not, and count for nothing. Not run: radiators, two probes across the installs, 48 h lives, starts 0 and 12.
+| Set-up | hot water | rooms | Set-up | hot water | rooms |
+|---|---|---|---|---|---|
+| modulating pump | 0.19 / 0.01 | 16.9 / 0.3 | on/off pump (3.0 to 3.5 kW) | 0.19 / 0.01 | 16.4 / 0.3 |
+| radiators | 0.17 / 0.00 | 5.6 / 0.4 | cold week | 0.18 / 0.00 | 3.6 / 0.7 |
+| two floors | 0.21 / 0.01 | 19.4 / 0.0 | direct slab | 0.19 / 0.01 | 5.0 / 0.0 |
+| 930 L | 0.15 / 0.01 | 16.9 / 0.3 | 340 L | 0.28 / 0.00 | 2.6 / 0.2 |
+| 200 L | 0.42 / 0.01 | 0.6 / 0.2 | 130 L | 0.60 / 0.07 | 0.3 / 0.2 |
+| station | 0.76 / 0.00 | 16.1 / 0.3 | tank in tank | 0.00 / 0.00 | 16.4 / 0.3 |
+| pump limit 55 °C | 0.19 / 0.01 | 14.7 / 0.3 | 3 kW of sun at noon | 0.19 / 0.01 | 12.5 / 0.0 |
+| April | 0.20 / 0.01 | 0.0 / 0.0 | summer | 0.25 / 0.00 | 0.0 / 0.0 |
+| true share above 0.35 | 0.24 / 0.02 | 12.8 / 0.2 | true share above 0.65 | 0.16 / 0.00 | 14.3 / 0.2 |
 
-## 6. The second requirement: hot water missed while the pump is idle
+Installs 105, 719 and 837, the three refused by revision 2's set-point, miss 0.00 of 10.4 kWh in both plans, and their rooms are 27, 19 and 21 K·h cold today against 15, 7 and 13. Two probes and one gave equal hot water in the set-ups run with both.
 
-With the split, a group fed straight from the store takes heat from the lower zone and no longer competes for the top. In the cold two-zone house with a direct slab: 0.0 kWh missed, 0.0 K·h cold (today 7.9). That plant draws low. **A group piped to the top is not shown.** The acceptance needs that row before this requirement counts as met; if it fails, the group's draw belongs in the upper tank's balance, and that is a design question, not a fixer's.
+## 6. Every combi row of D12
 
-## 7. Alternatives, parts and evidence
+`d12_no_worse` with `combi.json` (580 rows, four price variants), main `659aa761a9` against the spike, one table row per install in `proto/r3/compare.txt`.
 
-**Lost.** *Keep the node and correct the probe* (mean of two): rooms still 3.3 K·h cold on the second plant, and it needs two probes. *Two zones with exchange inside the solver*: keeps the flux rounds this group deletes, to carry about 5 W. *Whole coil to the upper zone*: one field less and 3.3 cheaper on the acceptance house, but at 0.85 it left 4.2 of 6.5 kWh of taps under 39 °C, against none with the series law. *Splitting at every load, the first note's shape*: a hand-made house could not switch with an equal plan, and two readers of the volumes and rates stayed wrong. *The old solver for mixed stores*, *one reading for both zones*: section 8. *An arbiter fallback alone as part 0*: 1.2 K·h and 40.3, against 33.4 for the split (one start).
+| Set | Judged on | Result |
+|---|---|---|
+| 335 rows the migration leaves alone | byte for byte | 335 identical |
+| 677 rows without a combi store (`other.json`) | byte for byte | 677 identical |
+| 245 rows planned as combi stores | main's model, and the spike's | number and bill better in 245 of 245, on both; no row colder; none hotter than its limit |
 
-| Part | Content |
+**One count is worse in all 245, and it is the ruler's.** `compare.py` replays the spike's plan on main's single mixed node, where the lower zone cools the taps, and reads "hot water shorter". So hot water is read again, each plan on its own tree's model (`proto/r3/water.py`), in K·h of the tank under a line:
+
+| Line | 192 installs | 53 rows with a pump limit |
+|---|---|---|
+| the hot-water requirement | 17,063 → 25; most any row gains 0.11 | 361 → 40; 4 rows worse, by at most 4.2 |
+| 40 °C at the tap | 42,146 → 0 | 2,840 → 7; no row worse |
+
+Most of the 53 are the synthetic table houses. The four worse ones keep 40 °C at every tap. An ordinary pair of tanks with the same limit falls short there too (houses 21 and 27: 3.9 and 6.7 K·h, against 3.5 and 5.0 here).
+
+**Closed loop on the installs**: every fifth of the 194, 38 rows, second plant, planned every two hours. Hot water missed 0.0 in both. Rooms 239 → 139 K·h cold, no row colder. Net money lower in sum; three rows dearer by up to 1.2, all with warmer rooms.
+
+**Solve time** on the 245 rows rises from 789 to 1,362 s, because hot water and space are now weighed as in any two-tank house. Machine load was not controlled.
+
+## 7. The combination matrix
+
+"D12" is the per-row set of section 6; "house" and "plant" are the closed loops of section 5. The fixer turns each line into a check on `from_config` and the migration.
+
+| Axis | Values and where they are covered |
 |---|---|
-| **0** | sections 1 and 8: the migration, the question in six languages, the one-probe seeding in `tank_levels`, the refusal. The old code is dead but present |
-| **1** | the deletion. Counted on the spike with `ast`: 21 functions and methods, 4 constants, 6 fields removed; 4 functions, 1 constant, 2 fields added; 401 lines fewer, 315 of them code. `archscore`: dS +0.0006, admissible, no metric rises. The stored-volumes change is not in this count |
-| **2** | the picture, section 9; after part 0, independent of part 1 |
+| Store answer | layered, tank in tank, no clear difference: house, plant. Old types, all four: D12, 48 active installs each |
+| Exchanger | coil, inner tank, station: house, plant. Wood coil: not a combi store today, stays as it is (D12, null) |
+| Layout and valve | no valve layout, one tank with valve, 4-way, upper floor with direct slab: D12, 48 or 49 active each, and 7 to 10 each in closed loop. No throttling valve: stays as it is (null) |
+| Zones and emitters | one and two zones: D12, 97 each. Floor: house. Radiators, direct slab: plant. Rooms piped to the top: house |
+| Second heat | wood boiler with its own tank: D12, 97 active; 3 kW of sun into the store: plant |
+| Diverter | two pipe pairs, one pair: house. Charge from the bottom: plant |
+| Probes | one and two: house, plant. None: both zones follow the last plan, as any tank does today; **owed** as a unit check |
+| Pump | on/off and modulating: plant. Limit 55 °C: plant, D12 |
+| Set-point entity | none, or on its own step: `dhw_step_target_c` bounds the write as today; **owed** as a unit check |
+| Store size | 130, 200, 340, 600, 930 L: plant |
+| Cooling | no row in either set. The lower zone is an ordinary buffer there, so the branch is the ordinary one; **owed** as a check that a combi store with cooling plans as its two tanks do |
 
-**The spike leaves open, for the fixer**: the hot-water learner now runs on combi stores; texts for `dhw_split`, `combi_needs_store` and "drawn from the buffer store" are orphaned; `dhw_source` still says `combi`; the help text that sends "two tanks in one shell" to the two-tank set-up must now name "layered". Class checks: P2 and N-duplicated-rule (`dev/audit/config/bugclasses.json`).
-
-**Failing test first**, `tests/features_model.py`: from one combi config, the two volumes add up to V, the two losses to the whole store's, and a space charge leaves the hot-water temperature unchanged. All three fail on main. In part 0 also: a hand-made house with and without `combi_store` gives equal parameters, and `dhw_step_target_c` gives the tank temperature. **Mutation lines**: the share, both exponents, the cooling rate, the set-point cap and its conversion, the seeding condition, the `max(0, …)` in `dhw_feed_temp`. **Finder's harness**: `d12_layered`, all four starts, 48 h. **Null control**: option off, bit-equal plans, and its house of two ordinary tanks. **Goldens**: re-measured with `tests/env_drift.py`; combi scenarios will move and are claimed.
-
-**Hot files**: `optimizer.py`, `thermal_model.py`, `dhw_planner.py`, `coordinator.py`. **After** R12-SEAM-solver-tank-credit, which rewrites much of `optimizer.py`: part 0 touches none of that, part 1 must be cut again on its merge. No single ref names that batch's head, so its merged diff is to be read before dispatch.
-
-**Received**: the small direct-draw group carry (section 6) and `h8`, whose text I did not find in the roster; its owner must state it. **Owed out**: learning the share.
-
-## 8. The question in setup
-
-**Market.** No product was found that is sold as mixed; combi stores are built to layer. Loss of layering is blamed on a large pump flow and on the pipework. One consumer portal (energie-experten.org, no measurements) calls the classic tank in tank poor with heat pumps because all heating water must be brought to hot-water temperature. So setup asks how the tank behaves, and nothing is detected by a threshold.
+## 8. The setup question
 
 Shown only when hot water and heating share one tank. Label: **"Is the water at the top of the tank clearly warmer than at the bottom?"**
 
-| Stored | Answer shown | Plan | Picture |
+| Stored | Answer shown | Charge share | Lower probe | Picture |
+|---|---|---|---|---|
+| `layered`, default | Yes, hot water on top and heating water below | 0 | read | one tank, two zones |
+| `tank_in_tank` | It is a tank in tank: a smaller hot-water tank inside the larger one | 0 | not read | inner tank inside the outer one |
+| `uniform` | No clear difference | 0.7 | not read | one tank, one temperature |
+
+The type list keeps "fresh-water station" beside the coil: it only fills in the effectiveness (0.75) and the potable litres (0). Texts in six languages: `proto/r2/texts.md`, unchanged.
+
+**When the answer is wrong**
+
+| Store | Answer | Hot water missed, second plant | Against today |
 |---|---|---|---|
-| `layered`, default | Yes, hot water on top and heating water below | two tanks, each probe for its own zone | one tank, two zones |
-| `tank_in_tank` | It is a tank in tank: a smaller hot-water tank inside the larger one | two tanks, **one-probe rule** | inner tank inside the outer one |
-| `uniform` | No clear difference | two tanks, **one-probe rule** | one tank, one temperature |
+| fully mixed | layered, one probe | 1.21 of 6.5 kWh | 0.44 |
+| fully mixed | layered, two probes | 1.41 | 0.44 |
+| every charge starts at the bottom | layered | 0.92 | 0.12 |
+| layered | no clear difference | 0.00, bill 6 % higher on the 21 K house | 0.19 |
 
-- The one-probe rule is not new: the hot-water probe sets the upper zone and the lower zone follows the last plan (section 2). "Tank in tank" and "no clear difference" only add themselves to its condition. With one probe all three answers plan the same.
-- The old question "How the tank makes hot water" loses its tank-in-tank answer. Its effectiveness may stay empty, meaning "my set-point is what the top sensor reads", which is the two-tank behaviour.
-- The form asks for two volumes; the help says "half each if you do not know". Nothing is guessed from sensor history (on hold, tvofi 25 December).
-- All texts in six languages: `proto/r2/texts.md`. The Danish, Finnish, German, Norwegian and Swedish ones need a native reader.
-
-**What a mixed store gets.** Acceptance house, fully mixed, starts at 6 and 18 h; second plant, one 24 h life:
-
-| Plan | even | short, kWh | second plant: missed of 6.5 kWh |
-|---|---|---|---|
-| combi option today (old solver) | 92.8 | 0.70 | 0.08 |
-| two tanks, one-probe rule (**chosen**) | 98.4 | 0.78 | 0.21 |
-| two tanks, the one reading given to both zones | 95.2 | 0.81 | **1.09** |
-
-The third row looks natural for one temperature and is cheaper in one house, but in the other it leaves a sixth of the hot water missing: the plan sees a warm lower zone, charges only the upper one, and the heat spreads. **Keeping the old solver** would give the mixed house about 6 % of its bill and 0.1 kWh of hot water a day. Its price is the 21 functions, 4 constants, 6 fields and 401 lines of part 1, plus two solver paths to test for every combi change; `archscore` barely sees it (0.0006). Not recommended, since no store sold as mixed was found.
-
-**Tank in tank: tvofi's assumption, not measured.** I built the plant the question asks for: 150 L in its own vessel over the store's full height, heated only through its wall (0.5 kW/K, my estimate), in 461 L. One start, 24 h, one probe:
-
-| Pipes | outer water, top over bottom (median) | rooms under min, K·h: today / chosen | tap short, kWh |
-|---|---|---|---|
-| two pairs, hot water returns higher | 22 K | 34.1 / 0.1 | 0 |
-| one pair, all charges return at the bottom | 12 K | 9.7 / 0.0 | 0 |
-| two pairs, water stirred each minute | 0 K | not run / 0.0 | 0.26 |
-
-A coil store with one pair of pipes behaved like the inner tank (12 K). In this plant the pipes and the flow decide, not the inner tank. The plant does not model the stirring a strong pump causes, so it does not disprove the assumption. **What settles it**: a day of top and bottom readings from a real tank in tank. The chosen plan held rooms and taps in all three rows, so a wrong answer costs money at most; giving both zones the one reading left rooms 6.2 K·h cold in the first row.
+So "layered" given on a mixed store is the one answer that costs hot water. In the height-resolved plant the same wrong answer costs far less: 0.83 against 0.70 of 13.3 kWh, and 1 % more money. A one-pair store is right as "layered" there. The two plants disagree on how bad it is, not on the direction.
 
 **Existing users.** Release line: *"Combi tanks are now planned as hot water on top and heating water below, so rooms no longer go cold while the tank keeps its hot water. Your settings are carried over. If your tank has no clear difference between top and bottom, say so under Heating system and heat storage. If you entered a combi tank as two tanks, nothing changes; choose 'layered' there to see it drawn as one tank."*
 
-| House entered by hand (380 L + 125 L), then answered | 24 h plan, mild and cold winter day |
+A hand-made two-tank house that then says "layered" keeps its plan bit for bit while its effectiveness is empty (`proto/r2/equal.py`).
+
+## 9. The store's bottom, the 4-way valve and the emitter design
+
+The lower zone is the ordinary buffer tank. Every layout therefore reads it as it reads a buffer today: the pump's heating outlet is that tank plus the learned offset, the mixing valve, the 4-way valve and a direct slab draw from it, and heating water returns to it. Neither the top nor a mean of the two is read. This holds for all four layouts.
+
+**For R12-OWNER-EMITTER-CONDUCTANCE** (`b6f41676`): its stay "Combi store" reads "the combi switch", which this group deletes. The key is `ThermalParameters.one_store`, set by a stored `combi_store`. While its stay is on, nothing is learned there. If it is lifted, hot-water draws leave the lower zone alone at coil share 0, and a charge moves it by its share `combi_charge_below`.
+
+## 10. The process view
+
+Unchanged from revision 2: one vessel instead of two, `dhw_tank` on top of `buffer_tank` in one outline, the special edge from buffer to hot water removed. Mock-ups: `proto/r2/pictures/sheet.png`. The card needs only `combi_store` in `describe_setup` and `process_plant.py`. Before the picture part ships: each kind with and without wood, light and dark, desktop and mobile (N3). Rows M04, M11 and M23 of `tests/card_browser.mjs` change.
+
+## 11. Parts, tests and what goes
+
+| Part | Content |
 |---|---|
-| layered | bit-equal: heating, hot water, both temperatures |
-| tank in tank, no clear difference | bit-equal from equal start temperatures; with two probes the lower one is no longer read |
+| **0** | sections 1, 2 and 8: migration, question, probe seeding, refusal, charge share, set-point |
+| **1** | the deletion: 21 functions, 4 constants and 13 fields removed against 5 functions, 2 constants and 3 fields added; 388 lines fewer net. `archscore`: dS +0.0006, IMPROVES, no metric rises |
+| **2** | the picture; after part 0, independent of part 1 |
 
-## 9. The process view
+**After batch D2** (R12-SEAM-solver-tank-credit), whose merged diff is read before dispatch. D2 gets no further combi rules. Part 1 also deletes what D2 adds for the one node, by name at `ded178cfbf`: `combi_store_limited`, `combi_store_piped_through`, `_combi_effectiveness`, `_space_net_kw`, `_hot_store_draw`, `_cycle_flux`, and the combi branches of `pump_heat_stop_c` and `buffer_store_max_c`.
 
-![Today and mock-ups](proto/r2/pictures/sheet.png)
+**Failing test first**, `tests/features_model.py`, all red on main: from one active combi config the two volumes add up to the store and a space charge leaves the hot-water temperature unchanged. Also in part 0:
 
-**Today** a combi store is drawn as two vessels, one of them a small "hot water" tank fed from the buffer. **After**: one vessel. The mock-ups are drawn on the released card's own symbols and are not the build. Single pictures are beside the sheet.
+- a combi config without a throttling valve migrates to an equal `ThermalParameters`;
+- a 130 L store is a store before and after;
+- a charge with share s raises the two zones by (1-s)·Q and s·Q, in the walk and in the space solve alike;
+- the set-point stops at `pump_max_outlet_c`, and at effectiveness 1 it is the user's number;
+- the station gets 0.75 above and nothing below.
 
-- **Data**: `describe_setup` and `process_plant.py` pass `combi_store` on. The parts and pipes are those of a two-tank house (`diverter`, `buffer_tank`, `dhw_tank`), so flows, valve states and temperatures need no new rule; the special edge from buffer to hot-water tank goes.
-- **Card**: when `combi_store` is set, `dhw_tank` is placed on top of `buffer_tank` in one outline, sized by the sum of the litres. Layered: a border between the zones, each zone's temperature at its probe, one coil through both. Tank in tank: an inner vessel instead of the coil. No clear difference: one tint and one temperature, that of the hot-water probe.
-- **Pipes**: the pump's hot-water charge enters the upper zone and returns at the border. Heating, the wood boiler and the circuits join the lower zone.
-- **Where it ships**: as its own part. The redraw is already released (#4867 merged its third part); I found no text for a "P17" in the tree, so whether it takes this on is for the orchestrator to place.
-- **Tests**: rows M04, M11 and M23 of `tests/card_browser.mjs` cover combi stores and change; add one row for each kind and one with wood.
+**Mutation lines**: the migration's predicate, the effectiveness it writes out for a store that never set one (0.85), the outlet offset, both volumes, the cooling rate, the share in each of its three functions and in the heat below, the margin, both caps, the seeding condition, the litres in `buffer_is_store`. **Null control**: option off, bit-equal plans. **Goldens**: combi scenarios move and are claimed.
 
-## 10. To decide
+**For the fixer to solve**: the spike books the heat below as external heat. With a wood tank modelled that heat would land in the wood tank, so the build needs its own path to the buffer; no row has share 0.7 on a house with a wood tank feeding the buffer that proves it. The three 4-way installs run with share 0.7 used the spike's wrong path. `topology.py`, `assistant.py` and the form still read the old switch.
 
-1. Whether the five cells of section 5 are accepted for the warmer rooms.
-2. Whether "tank in tank" ships on the unmeasured assumption. The plan is safe either way; the picture would show one temperature for a store that may have two.
-3. Whether the mixed house's 6 % is accepted for the simpler code.
-4. Whether part 0 ships before R12-SEAM-solver-tank-credit.
-5. Whether 5 to 10 % over the hand-made set-up is accepted for migrated stores, or their minimum should be held at the probe.
+**Lost.** *Preheat by the volumes*: section 3. *A charge share taken from the volumes*: section 4. *The user's set-point turned into a tap temperature*: 62.9 °C instead of 55.9 °C on installs that ask for 55 °C, where no tap of the 38 sampled ones falls short at 55.9 °C. *The old solver for mixed stores*: 388 lines more, for nothing measured once the share is there.
+
+## 12. The verdict, point by point
+
+| Point | Answer |
+|---|---|
+| 1 coil law | taken: section 3; written set-point per row in `proto/r3/setpoints.txt` |
+| 2 frozen preheat | gone with the law; owed by the group that learns the share |
+| 3 migration | the model's own predicate: section 2 |
+| 4 small stores | judged on the physical tank: section 1; rows at 130 and 200 L in section 5 |
+| 5 station | 0.75 above, 0 below, own rows in sections 4 and 5; its cold return reaches the plan through the lower probe |
+| 6 worse cells | section 5: installs 105, 719 and 837 are cured; so are both cells of the second plant once the answer is "no clear difference" (0.14 against 0.12, 0.11 against 0.44). With the modulating pump the first reads 0.24 against 0.12; per-row table in section 6 |
+| 7 matrix | section 7 |
+| 8 4-way valve, sibling | section 9 |
+| N1 863 rows | played already, by the orchestrator's ruling, and not repeated here. This seat did not find that table on origin and quotes no figure from it |
+| N2 group piped to the top | run: no more hot water missed than today beyond 0.01 kWh; up to 4 % dearer (section 5) |
+| N3 pictures | owed by part 2 |
+| N4, N5, N6 | section 2 |
+
+## 13. To decide
+
+1. **A mixed store whose owner does not answer after the update.** It becomes "layered" and may miss more hot water (1.2 against 0.4 of 6.5 kWh in one plant, 0.8 against 0.7 of 13.3 in the other). The other default, share 0.7 until answered, protects it and costs a layered store about 6 % and some room warmth (one install 21.8 against 20.9 K·h today). I recommend "layered": no store sold as mixed was found.
+2. **Tank in tank.** If tvofi's assumption holds and such tanks do not layer, their share should be 0.7: 126.5 against 141.5. If they layer, 0 is right. A day of top and bottom readings from one real tank settles it. Until then 0.
+3. **About 3 % over the hand-made two tanks** on layered stores, for a top that is about half a kelvin hotter and split in half.

@@ -294,7 +294,7 @@ class ThermalParameters:
         """
         return (
             mixing_valve.is_throttling(self.mixing_valve_mode)
-            and self.buffer_tank_volume >= BUFFER_STORE_MIN_VOLUME
+            and self.buffer_tank_volume + (self.dhw_tank_volume if self.one_store else 0.0) >= BUFFER_STORE_MIN_VOLUME
         )
     # The tank's safe ceiling. In the model this clamps the state; in the
     # optimizer it must become a hard constraint, because comfort and tank
@@ -302,29 +302,24 @@ class ThermalParameters:
     buffer_max_temp: float = 70.0  # °C
     # Combi tank (#3225): one volume, split by ``combi_zones`` into the buffer
     # tank and the hot-water tank at load time.
-    dhw_combi_tank_enabled: bool = const.DEFAULT_DHW_COMBI_TANK_ENABLED
-    combi_dhw_effectiveness: float = const.DEFAULT_COMBI_DHW_EFFECTIVENESS
     combi_potable_volume_l: float = const.DEFAULT_COMBI_POTABLE_VOLUME_L
     dhw_combi_legionella_force: bool = const.DEFAULT_DHW_COMBI_LEGIONELLA_FORCE
     # The exchanger between the hot-water tank and the tap, and the one the
     # refill water passes in the zone below it; 1.0 and 0.0 are a separate tank.
     dhw_effectiveness: float = 1.0
-    dhw_preheat_effectiveness: float = 0.0
+    #: Share of a hot-water charge that warms the buffer tank instead: 0 with separate zones.
+    dhw_charge_below: float = 0.0
+    #: The two tanks are the zones of one store, whose litres they add up to.
+    one_store: bool = False
 
     @property
     def legionella_cycle_active(self) -> bool:
         """A combi store at or under the potable limit runs no cycle unless forced."""
         return self.dhw_legionella_enabled and (
-            not self.dhw_combi_tank_enabled
+            not self.one_store
             or self.combi_potable_volume_l > const.COMBI_LEGIONELLA_POTABLE_LIMIT_L
             or self.dhw_combi_legionella_force
         )
-
-    def dhw_feed_temp(self, mains_c: float, lower_c: float) -> float:
-        """The water entering the hot-water tank: mains, preheated by the zone below."""
-        if not self.dhw_preheat_effectiveness:
-            return mains_c
-        return mains_c + self.dhw_preheat_effectiveness * max(0.0, lower_c - mains_c)
 
     @property
     def dhw_store(self) -> DhwStore:
@@ -922,7 +917,16 @@ class ThermalParameters:
         pair ran the tank to ~58 °C with no cycle due. A cycle goes above it
         only around the step it runs, to ``dhw_cycle_temp``.
         """
-        return min(70.0, self.dhw_setpoint)
+        return min(70.0, self.dhw_tank_setpoint)
+
+    @property
+    def dhw_tank_setpoint(self) -> float:
+        """The set-point as the tank's own: raised where the tap minimum needs it, within the store's and the pump's limits."""
+        if self.dhw_effectiveness == 1.0:
+            return self.dhw_setpoint
+        inlet = self.dhw_inlet_reference
+        want = max(self.dhw_setpoint, inlet + (self.dhw_min_temp + const.COMBI_TAP_MARGIN_K - inlet) / self.dhw_effectiveness)
+        return min(want, *(c for c in (self.buffer_max_temp, self.pump_max_outlet_c) if c is not None))
 
     @property
     def dhw_hard_max_temp(self) -> float:
@@ -932,7 +936,7 @@ class ThermalParameters:
         bounded without the everyday limit capping a cycle at the set-point.
         """
         top = self.dhw_cycle_temp
-        return min(70.0, self.dhw_setpoint if top is None else top)
+        return min(70.0, self.dhw_tank_setpoint if top is None else top)
 
     @property
     def dhw_disinfection_temp(self) -> float | None:
@@ -1049,7 +1053,6 @@ class ThermalParameters:
             "max_electrical_power": "HEAT_PUMP_MAX_POWER",
             "min_electrical_power": "HEAT_PUMP_MIN_POWER",
             "cop_partload_derate": "HEAT_PUMP_COP_PARTLOAD_DERATE",
-            "combi_dhw_effectiveness": "COMBI_DHW_EFFECTIVENESS",
             "combi_potable_volume_l": "COMBI_POTABLE_VOLUME_L",
         }
 
@@ -1065,7 +1068,6 @@ class ThermalParameters:
             ("dhw_schedule_enabled", "DHW_SCHEDULE_ENABLED"),
             ("dhw_legionella_enabled", "DHW_LEGIONELLA_ENABLED"),
             ("dhw_elastic_legionella_enabled", "DHW_ELASTIC_LEGIONELLA_ENABLED"),
-            ("dhw_combi_tank_enabled", "DHW_COMBI_TANK_ENABLED"),
             ("dhw_combi_legionella_force", "DHW_COMBI_LEGIONELLA_FORCE"),
         ):
             values[name] = bool(config.get(getattr(const, f"CONF_{key}"), getattr(const, f"DEFAULT_{key}")))
@@ -1176,38 +1178,26 @@ class ThermalParameters:
         # the same reason they are: one place, every loader.
         values["dhw_day_windows"] = parse_day_overrides(config)
 
-        values = combi_zones(values, bool(
-            values["dhw_combi_tank_enabled"] and values["dhw_enabled"] and not values["dhw_wood_coil_enabled"]))
+        if config.get("combi_store") and values["dhw_enabled"]:
+            values.update(one_store=True, dhw_effectiveness=min(1.0, max(0.1, float(config.get("combi_dhw_effectiveness", 1.0)))),
+                          dhw_charge_below=float(config.get("combi_charge_below", 0.0)))
         params = cls(**values)
         space_k, dhw_k = charge_offset_priors(bool(config.get(const.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY)), params)
         return replace(params, charge_offset_space_k=space_k, charge_offset_dhw_k=dhw_k)
 
-def combi_zones(values: Mapping[str, Any], combi: bool) -> dict[str, Any]:
-    """``values`` with a combi store split into its two zones, else as they are.
-
-    One volume: the share above the heating return is the hot-water tank, the
-    rest the buffer tank, both cooling at the whole store's rate. The exchanger's
-    effectiveness is shared between them by the same split. Apply once, to
-    configured values.
-    """
-    out = dict(values)
-    if not combi:
+def store_as_two_tanks(config: Mapping[str, Any]) -> dict[str, Any]:
+    """Entry migration, once: a combi store planned as one becomes the two tanks; any other house keeps what it is planned as."""
+    out = dict(config)
+    flag = out.pop("dhw_combi_tank_enabled", False)
+    old = ThermalParameters.from_config(out)
+    if not (flag and old.dhw_enabled and old.buffer_is_store and not old.dhw_coil_active):
         return out
-    volume = out["buffer_tank_volume"] + out["combi_potable_volume_l"]
-    share = const.COMBI_UPPER_SHARE
-    eps = float(out["combi_dhw_effectiveness"])
-    eps = min(1.0, eps) if eps >= 0.1 else 0.1
-    rate = out["buffer_cooling_rate"]
-    if rate <= 0.0:
-        rate = default_buffer_cooling_rate(volume)
-    out.update(
-        dhw_tank_volume=share * volume, buffer_tank_volume=(1.0 - share) * volume,
-        dhw_cooling_rate=rate, buffer_cooling_rate=rate,
-        # ``dhw_max_temp`` is this set-point capped at 70: the buffer's limit caps both.
-        dhw_setpoint=min(out["dhw_setpoint"], out["buffer_max_temp"]),
-        dhw_effectiveness=1.0 - (1.0 - eps) ** share,
-        dhw_preheat_effectiveness=1.0 - (1.0 - eps) ** (1.0 - share),
-    )
+    volume, share = old.buffer_tank_volume + old.combi_potable_volume_l, const.COMBI_UPPER_SHARE
+    kind = out.pop("dhw_combi_tank_type", None)
+    out.setdefault("combi_dhw_effectiveness", const.DEFAULT_COMBI_DHW_EFFECTIVENESS)  # what an unset one meant
+    out.update(combi_store="tank_in_tank" if kind == "tank_in_tank" else "layered", dhw_tank_volume=share * volume, buffer_tank_volume=(1 - share) * volume,
+               buffer_cooling_rate=out.get("buffer_cooling_rate") or default_buffer_cooling_rate(volume))
+    out["dhw_cooling_rate"] = out["buffer_cooling_rate"]
     return out
 
 
@@ -1940,7 +1930,7 @@ def dhw_step_target_c(params: ThermalParameters, cycle: bool, grid: Any = None) 
     """
     target = params.dhw_cycle_temp if cycle else None
     value, limit = (
-        (params.dhw_setpoint, params.dhw_max_temp) if target is None
+        (params.dhw_tank_setpoint, params.dhw_max_temp) if target is None
         else (target, params.dhw_hard_max_temp)
     )
     if grid is None:
@@ -2258,6 +2248,11 @@ def dhw_charge_kw(
     return float(dhw_heat_kw(model.params, cop, temp, dhw_power_kw, level_kw))
 
 
+def charge_below_kw(p: ThermalParameters, top_kw: Any) -> Any:
+    """The heat a hot-water charge of ``top_kw`` into the tank also puts into the buffer."""
+    return top_kw * p.dhw_charge_below / (1.0 - p.dhw_charge_below)
+
+
 def _seeded_tracks(
     initial_state: ThermalState, n_steps: int
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray | None]:
@@ -2448,7 +2443,7 @@ def dhw_heat_per_cop_kw(params: ThermalParameters, temp: Any, power_kw: Any, cop
     """:func:`heat_per_cop_kw` of a hot-water draw into a tank at ``temp``,
     under the taper."""
     per_cop, cap = heat_per_cop_kw(params, power_kw, cop, beside_kw), dhw_cap_per_cop_kw(params, temp, cop)
-    return per_cop if cap is None else np.minimum(per_cop, cap)
+    return (1.0 - params.dhw_charge_below) * (per_cop if cap is None else np.minimum(per_cop, cap))
 
 
 def dhw_heat_kw(
@@ -2458,7 +2453,7 @@ def dhw_heat_kw(
     into a tank at ``temp`` at ``cop`` (:func:`delivered_heat_kw`), bounded by
     the taper."""
     heat, cap = delivered_heat_kw(params, cop, power_kw, level_kw), dhw_cap_per_cop_kw(params, temp, cop)
-    return heat if cap is None else np.minimum(heat, cop * cap)
+    return (1.0 - params.dhw_charge_below) * (heat if cap is None else np.minimum(heat, cop * cap))
 
 
 def dhw_power_kw(params: ThermalParameters, temp: Any, heat_per_cop: Any, cop: Any = None, beside_kw: Any = 0.0) -> Any:
@@ -2472,6 +2467,7 @@ def dhw_added_power_kw(params: ThermalParameters, temp: Any, power_kw: Any, heat
     """The inverse for a top-up of a step already at ``power_kw``: the increment
     buys only the room left under the taper."""
     cap = dhw_cap_per_cop_kw(params, temp, cop)
+    heat_per_cop = heat_per_cop / (1.0 - params.dhw_charge_below)
     if cap is not None:
         heat_per_cop = np.minimum(heat_per_cop, np.maximum(cap - heat_per_cop_kw(params, power_kw, cop, beside_kw), 0.0))
     return added_power_for_heat_per_cop_kw(params, power_kw, heat_per_cop, cop, beside_kw)
@@ -4141,9 +4137,10 @@ class ThermalModel:
             # Both legs of a two-leg step run at the compressor's one level (#4656).
             level = sp_i + dw_i
             dhw_level = dw_i if dhw_alone else level
+            charge = dhw_charge_kw(self, state.dhw_temperature, dw_i, outdoor_temps[i], hum_i, dhw_level)
             state = self.simulate_step(
                 state, sp_i, outdoor_temps[i], wind_speeds[i], precipitation[i], solar_radiation[i], dt_hours,
-                ext_kw[i], targets[i],
+                ext_kw[i] + charge_below_kw(self.params, charge), targets[i],
                 hum_i, float(hours[i]) if gains_hours_matter else None, source=lift[i],
                 room_heat_kw=None if room_kw is None else (float(room_kw[i, 0]), float(room_kw[i, 1])),
                 level_kw=level, limits=limits)
@@ -4160,7 +4157,7 @@ class ThermalModel:
             # DHW simulation (runs in parallel with space heating)
             new_dhw = self.simulate_dhw_step(
                 dhw_temp=state.dhw_temperature,
-                dhw_power_thermal=dhw_charge_kw(self, state.dhw_temperature, dw_i, outdoor_temps[i], hum_i, dhw_level),
+                dhw_power_thermal=charge,
                 hour_of_day=float(hours[i]),
                 dt_hours=dt_hours,
                 draw_power=draw_i,
