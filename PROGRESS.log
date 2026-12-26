@@ -12,3 +12,4 @@
 1798267571 DONE finished
 1798267634 CKPT slow2 run rc 0; scanning outputs for host paths snapshot 86fcb7cd710a
 1798267685 CKPT started whole.py run for batch-tools5 at caae0c2 snapshot 1a1052e25a58
+1798267858 CKPT rerun whole.py in fresh worktree after index error snapshot 58256b8fd61d
