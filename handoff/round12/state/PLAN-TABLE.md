@@ -293,7 +293,7 @@ gantt
 | R12-MOVE-M6-SOLVE-FRAME | CORE | 4 | handoff | - | opus/opus | - | R12-MOVE-M6-SOLVE-FRAME (plan/r12 revision 4). |  |
 | R12-OWNER-POWER-SWITCH-ON-STOP | IN | 1 | in-progress | - | -/- | - | Owner group (tvofi, 24 December), production, over the cap: when Home Assistant stops, the heat pump's power switch is turned back ON. |  |
 | R12-OWNER-EMITTER-CONDUCTANCE | IN | 1 | in-progress | - | -/- | - | Owner group (tvofi, 24 December), production, high, hotfix class, design first. |  |
-| R12-OWNER-SLOW-DEVICE-FALLBACK | IN | 2 | in-progress | - | -/- | - | Owner group (tvofi, 24 December), production, high, design first. |  |
+| R12-OWNER-SLOW-DEVICE-FALLBACK | IN | 2 | in-review | - | -/- | - | Owner group (tvofi, 24 December), production, high, design first. |  |
 | R12-OWNER-CIRCULATION-PLANNING | IN | 1 | in-progress | - | -/- | - | Owner group (tvofi, 24 December), owner class, above the cap, design first. |  |
 | R12-OWNER-MERGE-METHODS | C | 2 | not-started | - | opus/- | - | At the end of round 12, compare the merging methods used (merge train; one by one with admin merge; joined batch as one pull request) on throughput, lead tim... |  |
 | R12-OWNER-CARD-MODULES | CORE | 3 | handoff | - | opus/- | - | "do a feasibility study, and design and build it if feasible and truly more maintainable. |  |
@@ -314,7 +314,7 @@ gantt
 | R12-SIMPLIFY-P07 | CORE | 1 | handoff | - | opus/opus | - | R12-SIMPLIFY-P07 (plan/r12 revision 18). |  |
 | R12-SIMPLIFY-P08 | CORE | 4 | in-progress | - | sonnet/opus | - | R12-SIMPLIFY-P08 (plan/r12 revision 18). |  |
 | R12-SIMPLIFY-P10 | CORE | 4 | in-progress | - | opus/opus | - | R12-SIMPLIFY-P10 (plan/r12 revision 18). |  |
-| R12-SIMPLIFY-P11 | CORE | 4 | in-review | - | sonnet/opus | - | R12-SIMPLIFY-P11 (plan/r12 revision 18). |  |
+| R12-SIMPLIFY-P11 | CORE | 4 | review | - | sonnet/opus | - | R12-SIMPLIFY-P11 (plan/r12 revision 18). |  |
 | R12-SIMPLIFY-P12 | CORE | 2 | handoff | - | opus/opus | - | R12-SIMPLIFY-P12 (plan/r12 revision 18). |  |
 | R12-SIMPLIFY-P14 | CORE | 6 | handoff | - | opus/opus | - | R12-SIMPLIFY-P14 (plan/r12 revision 18). |  |
 | R12-SIMPLIFY-P15 | CORE | 1 | handoff | - | sonnet/opus | - | R12-SIMPLIFY-P15 (plan/r12 revision 18). |  |
@@ -328,7 +328,7 @@ gantt
 | R12-SIMPLIFY-P06 | CORE | 2 | handoff | - | opus/opus | - | R12-SIMPLIFY-P06 (plan/r12 revision 18). |  |
 | R12-SIMPLIFY-P09 | CORE | 5 | not-started | - | sonnet/opus | - | R12-SIMPLIFY-P09 (plan/r12 revision 18). |  |
 | R12-SIMPLIFY-P09-SHORTFALL | CORE | 5 | not-started | - | opus/opus | - | R12-SIMPLIFY-P09-SHORTFALL (plan/r12 revision 18). |  |
-| R12-SIMPLIFY-P17 | CORE | 3 | in-review | - | opus/opus | yes: tvofi's word on pictures before and after | R12-SIMPLIFY-P17 (plan/r12 revision 18). |  |
+| R12-SIMPLIFY-P17 | CORE | 3 | in-progress | - | opus/opus | yes: tvofi's word on pictures before and after | R12-SIMPLIFY-P17 (plan/r12 revision 18). |  |
 | R12-ONE-ENGINE-CPU | CORE | 7 | not-started | - | opus/opus | - | R12-ONE-ENGINE-CPU (plan/r12 revision 18). |  |
 | R12-OWNER-ARCHSCORE-RECALIBRATION | IN | 1 | done | - | opus/opus | - | R12-OWNER-ARCHSCORE-RECALIBRATION (plan/r12 revision 21). |  |
 | R12-SEAM-actuation-feedback-P2 | CORE | 4 | not-started | #4402, #4403, #4747 | claude-fable-5-2/claude-fable-5-2 | - | R12-SEAM-actuation-feedback-P2 (plan/r12 revision 18). |  |

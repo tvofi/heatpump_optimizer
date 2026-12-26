@@ -32,7 +32,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R12-MOVE-M6-SOLVE-FRAME (stage handoff, branch `handoff/r12-move-m6-solve-frame`): `git fetch origin handoff/r12-move-m6-solve-frame && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-OWNER-POWER-SWITCH-ON-STOP (stage in-progress, branch `fix/r12-batch-f`): `git fetch origin fix/r12-batch-f && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-OWNER-EMITTER-CONDUCTANCE (stage in-progress): no branch pushed yet, so nothing to fetch
-- R12-OWNER-SLOW-DEVICE-FALLBACK (stage in-progress): no branch pushed yet, so nothing to fetch
+- R12-OWNER-SLOW-DEVICE-FALLBACK (stage in-review): no branch pushed yet, so nothing to fetch
 - R12-OWNER-CIRCULATION-PLANNING (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-OWNER-CARD-MODULES (stage handoff, branch `handoff/r12-owner-card-modules`): `git fetch origin handoff/r12-owner-card-modules && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-OWNER-DISINFECTION-CYCLE (stage in-progress, branch `handoff/r12-owner-disinfection-cycle`): `git fetch origin handoff/r12-owner-disinfection-cycle && git worktree add --detach $SEAT/wt FETCH_HEAD`
@@ -48,7 +48,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R12-SIMPLIFY-P07 (stage handoff, branch `handoff/r12-simplify-p07`): `git fetch origin handoff/r12-simplify-p07 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SIMPLIFY-P08 (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-SIMPLIFY-P10 (stage in-progress): no branch pushed yet, so nothing to fetch
-- R12-SIMPLIFY-P11 (stage in-review): no branch pushed yet, so nothing to fetch
+- R12-SIMPLIFY-P11 (stage review): no branch pushed yet, so nothing to fetch
 - R12-SIMPLIFY-P12 (stage handoff): no branch pushed yet, so nothing to fetch
 - R12-SIMPLIFY-P14 (stage handoff, branch `handoff/r12-simplify-p14`): `git fetch origin handoff/r12-simplify-p14 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SIMPLIFY-P15 (stage handoff, branch `handoff/r12-simplify-p15`): `git fetch origin handoff/r12-simplify-p15 && git worktree add --detach $SEAT/wt FETCH_HEAD`
