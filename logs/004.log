@@ -43,3 +43,26 @@ lane plan: 4 lane(s) for 45 script(s), bound 4
   [04:02:45] record tests/backtest.py 
   [04:02:51] done   tests/class_ratchet.py (exit 0)
   [04:02:51] record tests/features_actuation.py 
+  [04:03:16] done   tests/card.mjs (exit 0)
+  [04:03:16] record tests/card_drift.mjs 
+  [04:03:23] done   tests/card_drift.mjs (exit 0)
+  [04:03:23] record tests/finite_boundary.py 
+  [04:04:04] done   tests/backtest.py (exit 0)
+  [04:04:04] record tests/config_flow_steps.py 
+  [04:04:45] done   tests/config_flow_steps.py (exit 0)
+  [04:04:45] record tests/manual_plan.py 
+  [04:05:07] done   tests/features_actuation.py (exit 0)
+  [04:05:07] record tests/structure.py 
+  [04:05:08] done   tests/manual_plan.py (exit 0)
+  [04:05:08] record tests/layout.py 
+  [04:05:30] done   tests/layout.py (exit 0)
+  [04:05:30] record tests/golden.py --only __no_such_scenario__
+  [04:05:31] done   tests/golden.py (exit 0)
+  [04:05:31] record tests/wood_advisor.py 
+  [04:05:32] done   tests/wood_advisor.py (exit 0)
+  [04:05:32] record tests/features_cycle.py 
+  [04:05:39] done   tests/features_cycle.py (exit 0)
+  [04:05:39] record tests/frontend.py 
+  [04:05:39] done   tests/frontend.py (exit 0)
+  [04:05:53] done   tests/finite_boundary.py (exit 0)
+  [04:05:53] record tests/edge.py 
