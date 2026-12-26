@@ -6344,10 +6344,13 @@ for _rs_name, _rs_got, _rs_want in (
 
 R.section("#4929, #4930: the floor-return notice follows the loop's emitter and the loop's own readings")
 import asyncio as _fr_aio  # noqa: E402
+import dataclasses as _fr_dc  # noqa: E402
 import math as _fr_math  # noqa: E402
 from types import SimpleNamespace as _fr_NS  # noqa: E402
 from heatpump_optimizer import slab_seed as _fr_seed  # noqa: E402
-from heatpump_optimizer.entry_config import EntryConfig as _fr_EntryConfig  # noqa: E402
+from heatpump_optimizer import config_flow as _fr_cf  # noqa: E402
+from heatpump_optimizer import presets as _fr_presets  # noqa: E402
+from heatpump_optimizer.thermal_model import ThermalParameters as _fr_TP  # noqa: E402
 
 
 class _FrNotices:
@@ -6368,23 +6371,47 @@ def _fr_judge(value, limit=_fr_seed.SLAB_SEED_MAX_ABOVE_ROOM_K, dhw=False, defro
     return _fr_seed.judge(notices, None, reading, 21.0, signals, stopped, limit), notices.seen
 
 
-def _fr_group(kind):
-    return _fr_NS(emitter_kind=kind)
+def _fr_form(derive, stored=None, **answers):
+    """What the building questionnaire's own save stores for ``answers``, switch on or off."""
+    return (stored or {}) | _fr_aio.run(_fr_cf._preset_save(
+        None, "", {"building_preset_enabled": derive, "heated_area_m2": 150.0, **answers}, stored or {}))[1]
 
 
-_fr_limit = _fr_seed.above_room_limit
-_fr_rad = _fr_limit("radiators", ())
-R.check("#4929: a radiator lower floor uses a 38 C return at a 21 C room and reports nothing wrong",
-        _fr_judge(38.0, _fr_rad) == (True, [None]), f"{_fr_judge(38.0, _fr_rad)}")
-_fr_floors = [_fr_limit(c, ()) for c in ("floor", "floor")]
-R.check("#4929 null: a floor answer and no answer keep 12 K, and a 38 C return is refused and named",
-        _fr_floors == [12.0, 12.0] and _fr_judge(38.0, _fr_floors[0]) == (False, ["sensor.ret"])
-        and _fr_EntryConfig.from_mapping({}).lower_floor_emitter == "floor",
-        f"{_fr_floors}")
-_fr_grouped = [_fr_limit(answer, tuple(map(_fr_group, kinds)))
-               for answer, kinds in (("radiators", ("direct", "slab")), ("floor", ("direct", "direct")))]
-R.check("#4929: zone groups state their own emitter: any slab keeps the floor limit, all radiators drop it",
-        _fr_grouped == [12.0, _fr_math.inf], f"{_fr_grouped}")
+def _fr_limit(config, *kinds, **params):
+    """The limit in force for a stored configuration, with zone groups of ``kinds``."""
+    groups = tuple(_fr_NS(emitter_kind=kind) for kind in kinds)
+    house = _fr_dc.replace(_fr_TP.from_config(dict(config)), **params)
+    return _fr_seed.above_room_limit(config, _fr_NS(slab_thermal_mass=house.slab_thermal_mass, zone_groups=groups))
+
+
+_FR_RAD = {"lower_floor_emitter": "radiators"}
+_FR_TWO_ZONE = {"upper_floor_thermal_mass": 4.0, "lower_floor_thermal_mass": 4.0, "upper_floor_area_ratio": 0.6}
+_fr_derived = _fr_form(True, **_FR_RAD)
+R.check("#4929: a radiator lower floor with derived values uses a 38 C return at a 21 C room and reports nothing wrong",
+        _fr_judge(38.0, _fr_limit(_fr_derived)) == (True, [None]), f"{_fr_limit(_fr_derived)} {_fr_derived}")
+_fr_two = _fr_form(True, _FR_TWO_ZONE, **_FR_RAD)
+R.check("#4929: a two-zone house's derived radiator loop is its lower floor's share, and has no limit either",
+        _fr_two["slab_thermal_mass"] == 0.12 < _fr_derived["slab_thermal_mass"]
+        and _fr_limit(_fr_two) == _fr_math.inf, f"{_fr_two}")
+_fr_kept = {
+    "floor derived": _fr_limit(_fr_form(True, lower_floor_emitter="floor")),
+    "no answer": _fr_limit({}),
+    "floor answered, radiator mass typed": _fr_limit(_fr_form(False, {"slab_thermal_mass": 0.3}, lower_floor_emitter="floor")),
+    "radiators, switch off, default mass": _fr_limit(_fr_form(False, **_FR_RAD)),
+    "radiators, switch off, stored floor mass": _fr_limit(_fr_form(False, {"slab_thermal_mass": 12.0}, **_FR_RAD)),
+    "radiators, just over the loop's mass": _fr_limit(_fr_derived, slab_thermal_mass=0.31),
+    "radiators derived, a slab zone group": _fr_limit(_fr_derived, "direct", "slab"),
+    "radiator zone groups, default house slab": _fr_limit(_fr_form(False, **_FR_RAD), "direct", "direct"),
+}
+R.check("#4929 null: every store that is not a radiator loop's keeps 12 K, and a 38 C return is refused and named",
+        set(_fr_kept.values()) == {12.0} and _fr_judge(38.0, 12.0) == (False, ["sensor.ret"]), f"{_fr_kept}")
+R.check("#4929: a radiator-size mass counts whoever entered it, and radiator zone groups drop the limit with it",
+        _fr_limit(_fr_form(False, {"slab_thermal_mass": 0.3}, **_FR_RAD)) == _fr_math.inf
+        and _fr_limit(_fr_derived, "direct", "direct") == _fr_math.inf)
+R.check("#4929: the store derived for a radiator loop is that loop's mass at every area, zoned or not", all(
+    _fr_presets.derive(house)["slab_thermal_mass"] == _fr_presets.radiator_loop_mass(house)
+    for house in (_fr_presets.BuildingPreset(heated_area_m2=area, lower_emitter="radiators", two_zone=zoned)
+                  for area in (20.0, 50.0, 51.0, 140.0, 333.0, 1000.0) for zoned in (False, True))))
 _fr_aside = {name: [_fr_judge(v, **kw) for v in (48.0, 26.0)]
              for name, kw in (("hot water", {"dhw": True}), ("defrost", {"defrost": True}),
                               ("stopped pump", {"stopped": True}))}
@@ -6398,26 +6425,29 @@ R.check("#4930 null: rooms heated, 48 C raises and 26 C clears; an unreadable se
 
 
 
-def _fr_cycle(return_c, emitter, mode=None, rooms=21.0):
+def _fr_cycle(return_c, emitter, mode=None, derive=True):
     """One production state update: (slab after, floor-return issue raised)."""
     data = {"indoor_temp_entity": "sensor.indoor", "floor_return_temp_entity": "sensor.ret",
-            "heat_pump_mode_entity": "select.mode", "lower_floor_emitter": emitter}
+            "heat_pump_mode_entity": "select.mode", **_fr_form(derive, lower_floor_emitter=emitter)}
     hass = FakeHass()
     hass.bus.async_fire = lambda *_a, **_k: None
-    hass.states.set("sensor.indoor", FakeState(str(rooms), unit="\u00b0C"))
+    hass.states.set("sensor.indoor", FakeState("21.0", unit="\u00b0C"))
     hass.states.set("sensor.ret", FakeState(str(return_c), unit="\u00b0C"))
     hass.states.set("select.mode", FakeState(mode or "Heating"))
-    coord = Coord(hass, FakeEntry(data=data, entry_id=f"fr_{return_c}_{emitter}_{mode}"))
+    coord = Coord(hass, FakeEntry(data=data, entry_id=f"fr_{return_c}_{emitter}_{mode}_{derive}"))
     _fr_aio.run(coord._update_current_state())
     raised = any(i[1] == _fr_seed.ISSUE_FLOOR_RETURN_IMPLAUSIBLE for i in getattr(hass, "issues", []))
     return coord._current_state.slab_temperature, raised
 
 
 _fr_runs = {key: _fr_cycle(*key) for key in (
-    (38.0, "radiators"), (38.0, "floor"), (48.0, "floor", "DHW (Hot Water)"))}
+    (38.0, "radiators"), (38.0, "floor"), (48.0, "floor", "DHW (Hot Water)"),
+    (38.0, "radiators", None, False))}
 R.check("#4929, #4930 through the coordinator: a radiator answer seeds the slab from 38 C with no notice, "
-        "a floor answer refuses it and raises one, and a hot-water run at 48 C raises none",
+        "a floor answer refuses it and raises one, a hot-water run at 48 C raises none, and radiators "
+        "answered with the derive switch off refuse and raise as a floor does",
         _fr_runs[(38.0, "radiators")][0] > _fr_runs[(38.0, "floor")][0] + 10.0
-        and [_fr_runs[k][1] for k in _fr_runs] == [False, True, False], f"{_fr_runs}")
+        and [_fr_runs[k][1] for k in _fr_runs] == [False, True, False, True]
+        and _fr_runs[(38.0, "radiators", None, False)][0] == _fr_runs[(38.0, "floor")][0], f"{_fr_runs}")
 
 sys.exit(R.close("FEATURE CHECKS (inputs)"))

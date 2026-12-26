@@ -16,10 +16,10 @@ import math
 from datetime import datetime
 from typing import Any, Final
 
+from . import presets
 from .const import CONF_SPACE_PUMP_ENTITY, finite_float
 from .drift import stored_instant, utc_elapsed_seconds
 from .freq_control import defrost_interval
-from .presets import EMITTER_RADIATORS
 
 #: The warmest a floor-loop return may read above the room air it heats, K.
 #: Floor-loop water runs 3-9 K above that air (the repository's working band,
@@ -46,24 +46,25 @@ REFUSED_DEFROST: Final = "defrost"
 REFUSED_NO_FLOW: Final = "no_flow"
 
 
-def above_room_limit(lower_emitter: str, zone_groups: Any) -> float:
+def above_room_limit(config: Any, params: Any) -> float:
     """How far above the room this install's loop return may read, K.
 
-    :data:`SLAB_SEED_MAX_ABOVE_ROOM_K` is a floor surface's limit, so it holds
-    for a loop the user has not called radiators, and a radiator loop has none:
-    its water runs at the heating curve's flow temperature, the level a
-    misplaced sensor reads. Zone groups state their own emitter, and the
-    reading seeds their slabs; without them the lower floor's answer counts,
-    absent meaning floor as ``presets`` derives it.
+    A reading is priced as heat stored in the slab mass the model holds, so a
+    radiator loop's hot water is only true of a store no heavier than that loop
+    (``presets.radiator_loop_mass``). There no limit applies: the water runs at
+    the heating curve's flow temperature. Any other store is a floor's, whatever
+    the emitter answer says, and :data:`SLAB_SEED_MAX_ABOVE_ROOM_K` holds.
     """
-    floor = (any(group.emitter_kind == "slab" for group in zone_groups) if zone_groups
-             else lower_emitter != EMITTER_RADIATORS)
-    return SLAB_SEED_MAX_ABOVE_ROOM_K if floor else math.inf
+    house = presets.preset_from_config(config, config)
+    radiators = (house.lower_emitter == presets.EMITTER_RADIATORS
+                 and not any(group.emitter_kind == "slab" for group in params.zone_groups)
+                 and params.slab_thermal_mass <= presets.radiator_loop_mass(house))
+    return math.inf if radiators else SLAB_SEED_MAX_ABOVE_ROOM_K
 
 
-def loop_of(reader: Any, lower_emitter: str, zone_groups: Any) -> tuple[bool, float]:
+def loop_of(reader: Any, config: Any, params: Any) -> tuple[bool, float]:
     """This cycle's ``(stopped, limit_k)`` for :func:`seed` and :func:`judge`."""
-    return loop_stopped(reader), above_room_limit(lower_emitter, zone_groups)
+    return loop_stopped(reader), above_room_limit(config, params)
 
 
 def above_room(return_c: float, room_c: float, limit_k: float = SLAB_SEED_MAX_ABOVE_ROOM_K) -> bool:
