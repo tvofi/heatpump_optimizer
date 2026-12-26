@@ -643,7 +643,7 @@ def _section(text: str, start: str, end: str, where: str) -> str | None:
     """The text between ``start`` and the next ``end``, or None after a named FAIL.
 
     An anchor a doc rewrite moves must fail as a check, not abort the run with
-    an IndexError that hides every other arm's result (carry-1645.json).
+    an IndexError that hides every other arm's result (dev/archive/carries/carry-1645.json).
     """
     parts = text.split(start, 1)
     R.check(f"{where} still has {start.strip()!r} (anchor)", len(parts) == 2)

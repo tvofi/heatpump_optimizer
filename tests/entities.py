@@ -41781,7 +41781,7 @@ try:
         and _ng_out["summary"] == f"NIGHTLY UNCHANGED sha={'a' * 40} ha=2026.12.0"
         and _ng_out["ha_images"] == "[]" and json.loads(_ng_out["satisfied"])["slow"]["run"] == "7",
         _ng_runs(_NG_REC, sha="a" * 40, ha="2027.1.0") == (["nightly-ha (stable)"], False),
-        _ng_runs(_NG_REC, changed=["docs/design/2026-09-05-away-plan-toggle/design.md",
+        _ng_runs(_NG_REC, changed=["dev/archive/design/2026-09-05-away-plan-toggle/design.md",
                                    "ROADMAP.md"]) == ([], False),
         # Every tracked path slow or nightly-ha reads, a mutation driver reads
         # too (measured), so the one-lane probes are files no recording has yet.
