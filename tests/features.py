@@ -24406,7 +24406,7 @@ _replay_step_src = inspect.getsource(LEARNERS_CODE.replay_step)
 R.check(
     "the heat-loss replay predicts with the per-hour profile",
     "interval.start.hour + interval.start.minute / 60.0" in _replay_src
-    and "replay_step," in _replay_src
+    and "thermal_learning.replay_step, *step()" in inspect.getsource(inspect.getmodule(_Coord)._learning_ports)
     and "hour_of_day=hour_of_day" in _replay_step_src
     and "_replay_interval(" in _fabric_src
     and "_replay_fabric(" in _hl_src

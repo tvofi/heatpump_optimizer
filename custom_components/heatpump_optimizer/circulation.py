@@ -82,7 +82,7 @@ _STANDING: WeakKeyDictionary[Any, _Standing] = WeakKeyDictionary()
 _FLOWS: WeakKeyDictionary[Any, _Flow] = WeakKeyDictionary()
 
 
-def _stand_of(entry: Any) -> _Standing:
+def _stand_of(entry: HeatPumpOptimizerConfigEntry) -> _Standing:
     return _STANDING.setdefault(entry, _Standing())
 
 
@@ -126,7 +126,7 @@ def _reading(hass: HomeAssistant, entity_id: str) -> float | None:
     return {"on": 1.0, "off": 0.0}.get(str(getattr(hass.states.get(entity_id), "state", "")))
 
 
-def forget_stop(entry: Any) -> None:
+def forget_stop(entry: HeatPumpOptimizerConfigEntry) -> None:
     """The space pump is not ours to stop now: no stop, nor its clock, is remembered."""
     held = _stand_of(entry)
     held.tank, held.alone = pump_schedule.TankStop(), False
@@ -171,7 +171,7 @@ def _house(config: EntryConfig, space: SpaceFacts) -> pump_schedule.TankHouse:
         pays=space.result is not None and space.result.pump_stands)
 
 
-async def async_drive_space(hass: HomeAssistant, entry: Any, config: Any, space: SpaceFacts) -> None:
+async def async_drive_space(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: Any, space: SpaceFacts) -> None:
     """The space pump's command: today's answer, less the stop a proven tank adds (``pump_schedule``)."""
     held = _stand_of(entry)
     on, reason = pump_schedule.space_pump_follows(
@@ -185,7 +185,7 @@ async def async_drive_space(hass: HomeAssistant, entry: Any, config: Any, space:
     await command(hass, entry, config, SPACE, on, reason)
 
 
-def planned_stop_of(entry: Any, config: Any, space: SpaceFacts | None) -> pump_schedule.PlannedStop | None:
+def planned_stop_of(entry: HeatPumpOptimizerConfigEntry, config: Any, space: SpaceFacts | None) -> pump_schedule.PlannedStop | None:
     """``SolveInputs.planned_stop``: the tank stop as a plan made now meets it; None where the pump keeps
     today's answer, or (no ``space``) is not driven."""
     if not space or not pump_schedule.tank_between(space.params, config) or space.overridden:
@@ -235,7 +235,7 @@ def async_setup(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config
         off_restore.on_stop(hass, entry, _stop)
 
 
-async def async_stop(hass: HomeAssistant, entry: Any, config: Any) -> None:
+async def async_stop(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: Any) -> None:
     """Tell a pump that only the tank stop holds to run; then nothing arms any more.
 
     Asked twice (:func:`off_restore.on_stop`), the second time for a first that failed. A command in flight lands first, so the last
@@ -253,7 +253,7 @@ def _pump_restored(entry: HeatPumpOptimizerConfigEntry, entity_id: str, _value: 
     commanded(entry).pop(entity_id, None)
 
 
-def _space_restored(entry: Any, entity_id: str, value: float) -> None:
+def _space_restored(entry: HeatPumpOptimizerConfigEntry, entity_id: str, value: float) -> None:
     """:func:`_pump_restored`, and the tank stop with it."""
     _pump_restored(entry, entity_id, value)
     forget_stop(entry)

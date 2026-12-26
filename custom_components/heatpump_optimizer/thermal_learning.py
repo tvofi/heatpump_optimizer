@@ -125,14 +125,13 @@ class LearningPorts:
     advance_rooms: Callable[[bool], None]
     room_sources: Callable[[], dict[str, room_source.SlotState]]
     room_report: Callable[[], dict[str, Any] | None]
-    off_loop: Callable[..., Awaitable[Any]]
+    replay: Callable[[str, Callable[[], tuple[Any, ...]]], Awaitable[ThermalState | None]]
     interval_closed: Callable[..., Awaitable[None]]
     interval_learned: Callable[[], Awaitable[None]]
     cop_watch: Callable[[float | None], None]
     refresh_corrections: Callable[[], None]
     memory: Callable[[], dict[str, Any]]
     load_memory: Callable[[Mapping[str, Any]], None]
-    held: Callable[..., Awaitable[Any]]
 
 
 def _stored_learner(stored: Mapping[str, Any], key: str | None, samples: str, apply: Callable[[float], None]) -> int | None:
@@ -1291,13 +1290,10 @@ class ThermalLearning:
     async def _replay_interval(self, interval: FabricInterval, label: str, heat_kw: float | None) -> Any:
         """Replay the elapsed interval through the model off the loop, or None on failure (#4500)."""
         room_kw = room_source.interval_kw(self._ports.room_sources(), self._ports.config(), self._ports.params())
-        return await self._ports.held(f"replay_failed:{label}", f"{label} learning simulation failed: %s",
-            lambda: self._ports.off_loop(replay_step, self.replay_model(interval), interval.state,
-                interval.power, interval.state.outdoor_temperature, self._ports.weather(), interval.dt_h,
-                interval.start.hour + interval.start.minute / 60.0,
-                heat_kw, self.flow_bias.house_heat_kw, *((None, room_kw) if room_kw is not None else ()),
-            ),
-        )
+        return await self._ports.replay(label, lambda: (
+            self.replay_model(interval), interval.state, interval.power, interval.state.outdoor_temperature, self._ports.weather(),
+            interval.dt_h, interval.start.hour + interval.start.minute / 60.0, heat_kw, self.flow_bias.house_heat_kw,
+            *((None, room_kw) if room_kw is not None else ())))
 
     async def _closed_interval(self) -> FabricInterval | None:
         """``_close_interval``, the new baseline's unmeasured zones the model's: a lower floor without a sensor, or zone groups.

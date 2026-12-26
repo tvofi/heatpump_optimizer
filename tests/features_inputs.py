@@ -7007,18 +7007,15 @@ def _m8_alone():
     async def nothing(*_args):
         return None
 
-    async def inline(step, *args):
-        return step(*args)
-
-    async def called(_key, _msg, call):
-        return await call()
+    async def replay(_label, step):
+        return code.replay_step(*step())
 
     given = dict(
         params=lambda: held["params"], config=lambda: config, state=lambda: held["state"], model=lambda: _M8Model(held["params"]),
         publish=lambda **fields: held.update(params=_m8_replace(held["params"], **fields)), freezes=lambda: freezes, signals=lambda: signals,
         space_power=lambda: 1.5, commanded_split=lambda: (1.5, 0.0), commanded_power=lambda: 1.5, draw=lambda: draw, weather=lambda: (0.0, 0.0),
         immersion_active=lambda: False, rooms_whole_since=lambda _two: None, room_sources=dict, memory=dict,
-        off_loop=inline, held=called, interval_closed=nothing, interval_learned=nothing)
+        replay=replay, interval_closed=nothing, interval_learned=nothing)
     ports = code.LearningPorts(**{name: given.get(name, lambda *_args, **_kw: None) for name in code.LearningPorts.__dataclass_fields__})
     learned = code.ThermalLearning(_M8Hass(), "alone", heat_energy.HeatEnergyMeter(), ports)
     return _m8_dark(learned, lambda state: held.update(state=state))
