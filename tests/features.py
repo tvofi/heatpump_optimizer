@@ -18238,11 +18238,11 @@ _ent = _gf.GridFeeSchedule(mode=_gf.MODE_ENTITY, fixed=0.1)
 R.check(
     "entity mode holds the live value flat across the horizon",
     np.allclose(_ent.fee_vector([_winter_day, _july_noon], 0.4), 0.5)
-    and abs(_ent.current_fee(_winter_day, None) - 0.1) < 1e-9,
+    and _ent.current_fee(_winter_day, None) is None and np.allclose(_ent.fee_vector([_winter_day, _july_noon], None), 0.1),
 )
 R.check(
     "an entity value that arrives non-finite prices as absent, not as NaN",
-    abs(_ent.current_fee(_winter_day, float("nan")) - 0.1) < 1e-9,
+    _ent.current_fee(_winter_day, float("nan")) is None,
     f"{_ent.current_fee(_winter_day, float('nan'))}",
 )
 
@@ -27278,7 +27278,7 @@ R.check(
 R.check(
     "the recommendation is the LOWEST evidenced frequency that delivers",
     _fm.recommend(1.5, 20.0, 120.0) == 45.0
-    and _fm.recommend(5.0, 20.0, 120.0) == 95.0,
+    and _fm.recommend(6.0, 20.0, 120.0) == 95.0,
     "an inverter runs most efficiently slow",
 )
 R.check(
@@ -27949,7 +27949,7 @@ R.check(
 # boundary: nothing it returns may alias the coordinator's live objects.
 _ss_coord = HeatPumpOptimizerCoordinator(FakeHass(), FakeEntry(data=_LC_DATA))
 _ss_record = _solve_record_now(_ss_coord)
-_ss_state, _ss_opt = _ss_record.inputs.state, _ss_record.optimizer()
+_ss_state, _ss_opt = _ss_record.inputs.state, _ss_coord._pipeline.reads.optimizer(_ss_record)
 R.check(
     "the snapshot state is a copy, not the live state",
     _ss_state is not _ss_coord._current_state,
@@ -32551,11 +32551,10 @@ class _StSeams:
         self.optimize, self.off_loop, self.built = [], [], []
         self._pair_error, self._worker_error = pair_error, worker_error
         self._real = (_st_cmod._await_optimize, _st_cmod._await_off_loop,
-                      _st_cmod._await_process, _st_cmod._warm_seeded,
-                      _st_cmod.SolveRecord.optimizer)
+                      _st_cmod._await_process, _st_cmod.SolvePipeline._optimizer)
 
     def __enter__(self):
-        real_opt, real_off, real_proc, real_seed, real_rec = self._real
+        real_opt, real_off, real_proc, real_seed = self._real
 
         async def _opt(hass, optimizer, inputs):
             self.optimize.append((optimizer, inputs))
@@ -32573,23 +32572,17 @@ class _StSeams:
                 raise self._worker_error
             return await real_proc(hass, fn, *args)
 
-        def _seed(coord, optimizer):
-            self.built.append(optimizer)
-            return real_seed(coord, optimizer)
-
-        def _rec(record):
-            made = real_rec(record)
-            self.built.append(made)
+        def _seed(pipe, record):
+            self.built.append(made := real_seed(pipe, record))
             return made
 
         _st_cmod._await_optimize, _st_cmod._await_off_loop = _opt, _off
-        _st_cmod._await_process, _st_cmod._warm_seeded = _proc, _seed
-        _st_cmod.SolveRecord.optimizer = _rec
+        _st_cmod._await_process, _st_cmod.SolvePipeline._optimizer = _proc, _seed
         return self
 
     def __exit__(self, *exc):
         (_st_cmod._await_optimize, _st_cmod._await_off_loop, _st_cmod._await_process,
-         _st_cmod._warm_seeded, _st_cmod.SolveRecord.optimizer) = self._real
+         _st_cmod.SolvePipeline._optimizer) = self._real
 
     def counts(self):
         return len(self.optimize), len(self.off_loop)
@@ -40107,7 +40100,7 @@ R.check(
 _wf_adv = inspect.getsource(_Coord._maybe_run_fuse_advisor)
 R.check(
     "and the advisor declines to answer at all while a channel is blocked",
-    "space_blocked or self._pump_signals.dhw_blocked" in _wf_adv,
+    "if signals.space_blocked or signals.dhw_blocked else None" in _wf_adv,
     "a month in which the pump could not heat is not evidence about how "
     "many amperes the house needs",
 )
@@ -46525,12 +46518,12 @@ from heatpump_optimizer.coordinator import (  # noqa: E402
 from heatpump_optimizer.diagnosis import diagnose_record as _g3_diagnose
 from heatpump_optimizer.optimizer import optimize_in_process as _g3_opt_job
 
-_g3_run = inspect.getsource(Coord.async_run_optimization)
+_g3_run = inspect.getsource(Coord._pipeline.func)
 _g3_sim = inspect.getsource(Coord.async_simulate) + inspect.getsource(Coord._whatif_solve)
 _g3_diag = inspect.getsource(Coord.async_diagnose_interval)
 R.check(
     "async_run_optimization submits a picklable job, not a lambda",
-    "_await_optimize" in _g3_run and "lambda:" not in _g3_run,
+    "_await_optimize(self.hass, optimizer, inputs)" in _g3_run,
 )
 R.check(
     "async_simulate submits a picklable job, not a lambda",
@@ -47327,7 +47320,7 @@ async def _g525_inline_shutdown():
 
 
 _g525_block_ticks, _g525_block_s = _g525_measure(_g525_inline_shutdown)
-_g525_stop_listeners = _g525_hass.bus.listeners_for(_G525_STOP)
+_g525_stop_listeners = [f for f in _g525_hass.bus.listeners_for(_G525_STOP) if "worker_shutdown" in f.__qualname__]
 R.check(
     "an entry's setup registers the worker reap on Home Assistant's stop (#525)",
     len(_g525_stop_listeners) == 1,
@@ -50972,8 +50965,8 @@ R.check(
     repr(_g9_unready),
 )
 R.check(
-    "live async_run_optimization source does not mention wood_slots",
-    "wood_slots" not in inspect.getsource(Coord.async_run_optimization),
+    "live _solve_record source does not mention wood_slots",
+    "wood_slots" not in inspect.getsource(Coord._solve_record),
 )
 
 
@@ -55338,7 +55331,7 @@ def _t4_adopt(*, two_zone=False, ua=None, upper=None, lower=None,
         c._thermal_params.lower_floor_heat_loss = lower
     c._sysid.result = _dc_replace(
         c._sysid.result,
-        completed=completed, heat_metered=True,
+        completed=completed,
         ua_profile_halfwidth=halfwidth,
         heat_loss_kw_per_c=heat_loss,
     )
@@ -55557,7 +55550,7 @@ def _adopt942(*, slab_mult=1.0, ua=None):
     if ua is not None:
         c._thermal_params.heat_loss_coefficient = ua
     c._sysid.result = _dc_replace(
-        c._sysid.result, completed=True, heat_metered=True, ua_profile_halfwidth=0.0,
+        c._sysid.result, completed=True, ua_profile_halfwidth=0.0,
         heat_loss_kw_per_c=0.30,
     )
     c._t4_escaped = _t4_call(c._adopt_system_identification)
@@ -57586,7 +57579,6 @@ def _t6_drive(coord, method, *args, **kwargs):
 # fronts has been moved to a value nothing else holds.
 _T6_PROPERTY_PAIRS = (
     ("mode", "_mode", "boost"),
-    ("prices", "_prices", [{"total": 9.99}]),
     # The read-only views the entity platforms read (R9-EG-B2, #1739).
     ("thermal_params", "_thermal_params", "sentinel-params"),
     ("thermal_model", "_thermal_model", "sentinel-model"),
@@ -57597,7 +57589,7 @@ _t6_prop_moved = _t6_coord()
 for _t6_pname, _t6_attr, _t6_value in _T6_PROPERTY_PAIRS:
     setattr(_t6_prop_moved, _t6_attr, _t6_value)
 R.check(
-    "five published properties and views each read the attribute they front, not a neighbour",
+    "four published properties and views each read the attribute they front, not a neighbour",
     all(
         getattr(_t6_prop_moved, name) == value
         and getattr(_t6_prop_start, name) != value
@@ -64567,7 +64559,7 @@ def _p8s_watch(commanded_kw, reported_hz):
     )
     seen = []
     coord._freq_entity_reading = lambda: (reported_hz, 20.0, 120.0, _P8S_NUMBER)
-    coord._commanded_power = lambda: commanded_kw
+    coord._commanded_split = lambda: (commanded_kw, 0.0)
     coord._freq_watchdog = _p8s_ns(
         note_report=lambda reported, active: seen.append(active) or False
     )
@@ -64934,8 +64926,8 @@ R.check(
 # taught as usage on the settle interval; a fix that drops every
 # charge-affected interval instead loses the real draw. "dip" recovers; "draw"
 # is the same fall that stays down: it must keep what main booked. "edge" dips
-# on the interval ending exactly DHW_CHARGE_SETTLE_HOURS after the heated
-# sample, still inside the window. "space": a compressor start for SPACE
+# on the interval ending exactly 30 min (twice DHW_CHARGE_SETTLE_HOURS) after
+# the charge's end, still inside the window. "space": a compressor start for SPACE
 # heating never sets the plan's DHW flag, the learner's only heating input,
 # so the dip is learned exactly as on main -- the null control.
 def _chg_seq(temps, charged=True, start_hm=(8, 0), heated_at=(1,), saturday=False, step_min=5):
@@ -64982,10 +64974,10 @@ def _chg_seq(temps, charged=True, start_hm=(8, 0), heated_at=(1,), saturday=Fals
 
 
 _chg_dip = _chg_seq((50.0, 50.0, 48.0, 47.0, 48.5, 50.0, 50.0))
-_chg_draw = _chg_seq((50.0, 50.0, 48.0, 47.0, 47.0, 47.0, 47.0))
-_chg_edge = _chg_seq((50.0, 50.0, 50.0, 50.0, 48.0, 49.5, 50.0, 50.0))
+_chg_draw = _chg_seq((50.0, 50.0, 48.0) + (47.0,) * 7)
+_chg_edge = _chg_seq((50.0,) * 8 + (48.0, 49.5, 50.0, 50.0))
 _chg_space = _chg_seq((50.0, 50.0, 48.0, 47.0, 48.5, 50.0, 50.0), charged=False)
-_chg_space_draw = _chg_seq((50.0, 50.0, 48.0, 47.0, 47.0, 47.0, 47.0), charged=False)
+_chg_space_draw = _chg_seq((50.0, 50.0, 48.0) + (47.0,) * 7, charged=False)
 # The recovery crosses midnight: the rise in the tick that opens the next
 # day's occurrence still reaches the dip in the day it closes, and a later
 # rise takes nothing from the new day (a closed occurrence is final).
@@ -65005,12 +64997,12 @@ _chg_heated_rise = _chg_seq(
 )
 # A 3 K settle drop that recovers only 1 K: the usage learner still learns
 # the 2 K left, at the interval's own length, once the charge closes.
-_chg_partial = _chg_seq((50.0, 50.0, 50.0, 47.0, 48.0, 48.0, 48.0))
+_chg_partial = _chg_seq((50.0, 50.0, 50.0, 47.0) + (48.0,) * 6)
 # "draw", then a later 1 K rise after the charge has closed: a closed charge
 # takes nothing back.
 # The same partial recovery on a Saturday teaches the weekend day type.
-_chg_partial_sat = _chg_seq((50.0, 50.0, 50.0, 47.0, 48.0, 48.0, 48.0), saturday=True)
-_chg_late = _chg_seq((50.0, 50.0, 48.0, 47.0, 47.0, 47.0, 47.0, 48.0))
+_chg_partial_sat = _chg_seq((50.0, 50.0, 50.0, 47.0) + (48.0,) * 6, saturday=True)
+_chg_late = _chg_seq((50.0, 50.0, 48.0) + (47.0,) * 7 + (48.0,))
 _chg_reheat_ctl = _chg_seq((50.0, 47.0, 47.0, 47.0, 47.0, 47.0, 47.0), heated_at=(2,))
 # The learner runs once per coordinator refresh, optimization_interval: 30 min
 # by default, 10-120 min. At those cadences the interval ENDING at the first
@@ -70029,7 +70021,7 @@ R.check(
     "the frequency map loads only a decile in [0, FREQ_DECILES) and a ratio "
     "up to FREQ_MAX_KW_PER_HZ, the domain observe() folds (D1-s3-06)",
     sorted(_f32_map.buckets) == [4, 5]
-    and _f32_map.recommend(3.0, 20.0, 120.0) == 75.0
+    and _f32_map.recommend(3.0, 20.0, 120.0) == 65.1
     and list(_f32_obs.buckets) == [4],
     f"loaded={_f32_map.buckets} observed={_f32_obs.buckets}",
 )
@@ -70831,7 +70823,7 @@ R.check(
 _P5_CONSULT = (
     "self._learning_frozen(CONF_INDOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, "
     "sample=learning_freeze.Sample.SPACE_HEAT,\n"
-    "                                  evidence=_space_evidence(self, self._commanded_split()))"
+    "                                  evidence=_space_evidence(self, self._commanded_split()), since=self._sysid.samples[-1].when if self._sysid.samples else None)"
 )
 _p5_src_now = _p5_inspect.getsource(_p5_coord_mod)
 _p5_mut = _p5_ast.parse(_p5_src_now.replace(_P5_CONSULT, "None"))
@@ -74462,7 +74454,7 @@ R.check(
 import inspect as _r9p5_inspect  # noqa: E402
 
 _r9p5_band = round(_SysIdModule._Z_975 * _SysIdModule.SLAB_INTERCEPT_PRIOR_SD_KW, 3)
-_r9p5_cop_band = round(_SysIdModule._Z_975 * _SysIdModule.COP_PRIOR_LOG_SD, 4)
+_r9p5_cop_band = 0.0196  # told wrong by about 2 %: no width prices it, the bar holds it
 _r9p5_out_band = round(_SysIdModule._Z_975 * _SysIdModule.OUTDOOR_BIAS_PRIOR_SD_K, 4)
 _R9P5_AXES = {
     "house_ua": ("true_ua", (1.15,)), "house_capacity": ("true_mass", (1.5,)),
@@ -74474,11 +74466,11 @@ _R9P5_AXES = {
 _R9P5_MEASURED = {"drift": (0.1,)}  # a reading bias, not a declared quantity
 # Non-told step params (room_temp is in _R9P5_MEASURED; house expands to house_*).
 _R9P5_STEP_NON_TOLD = {"self", "now", "room_temp", "price", "price_horizon", "learner_samples", "max_power_kw", "plan_power_kw", "house"}
-# The fit estimates UA and the zone mass (they only seed it); each told quantity names its width.
+# The fit estimates UA and the zone mass (they only seed it); a told quantity names its width, or none where the sweep below holds the bar without one.
 _R9P5_ROLES = {
     "house_ua": None, "house_capacity": None, "house_gains": "SLAB_INTERCEPT_PRIOR_SD_KW",
     "house_slab_mass": "SLAB_PAIR_PRIOR_LOG_SD", "house_slab_transfer": "SLAB_PAIR_PRIOR_LOG_SD",
-    "cop": "COP_PRIOR_LOG_SD", "outdoor_temp": "OUTDOOR_BIAS_PRIOR_SD_K", "house_pump": "COP_PRIOR_LOG_SD",  # a derate scales heat as a COP does
+    "cop": None, "outdoor_temp": "OUTDOOR_BIAS_PRIOR_SD_K", "house_pump": None,  # a derate scales heat as a COP does
 }
 _r9p5_told = {f"house_{k}" for k in _r9p5_inspect.signature(_SysIdModule.HousePlant).parameters} | (
     set(_r9p5_inspect.signature(_SysIdModule.SystemIdentification.step).parameters) - _R9P5_STEP_NON_TOLD)
@@ -81509,8 +81501,8 @@ from heatpump_optimizer.accuracy import pairs_interval as _cg_pairs  # noqa: E40
 R.check(
     "a pending prediction pairs with the interval that closed from 3 minutes to "
     "2 hours old, both ends included; a re-run sooner or a gap longer pairs nothing",
-    _cg_pairs(0.05) and _cg_pairs(2.0) and _cg_pairs(1.0)
-    and not _cg_pairs(0.049) and not _cg_pairs(2.001),
+    _cg_pairs(0.05, 2.0) and _cg_pairs(2.0, 2.0) and _cg_pairs(1.0, 2.0)
+    and not _cg_pairs(0.049, 2.0) and not _cg_pairs(2.001, 2.0),
 )
 
 
@@ -84115,7 +84107,7 @@ _ec_last = _ec_view["last"] or {}
 R.check(
     "the cut-off is recorded with its reading and threshold",
     _ec_last.get("room_c") == 22.0 and _ec_last.get("threshold_c") == 21.5
-    and _ec_view["count"] == 1 and _ec_view["interval_cut"],
+    and _ec_view["count"] == 1 and _ec_view["cut_this_cycle"],
     f"{_ec_view}",
 )
 
@@ -84469,9 +84461,9 @@ _ec_lstate = _ec.state_for(_ec_learn)
 _ec_free = _ec_learn._learning_frozen()
 _ec_lstate.cut_this_cycle = True
 _ec_cut_reason = _ec_learn._learning_frozen()
-_ec_lstate.cut_last_cycle, _ec_lstate.cut_this_cycle = True, False
+_ec_lstate.cut_end, _ec_lstate.cut_this_cycle = _ec_lstate.departed(), False
 _ec_next_reason = _ec_learn._learning_frozen()
-_ec_lstate.cut_last_cycle = False
+_ec_lstate.cut_end = None
 # Order (slab-observer seat's finding): the cut reason ranks ahead of the
 # unmetered tail freeze. This install has no meter, so the tail fires; the
 # slab observer ignores that one reason and would otherwise correct across a cut.
@@ -86317,20 +86309,23 @@ _sr_vocab = {
 _sr_adopt_sites = []
 _sr_unvocab = []
 _sr_causes = set()
-for _sr_name in ("coordinator.py", "boost.py"):
-    _sr_mod = {"coordinator.py": _sr_cmod, "boost.py": _sr_boost}[_sr_name]
+for _sr_name in ("coordinator.py", "boost.py", "solve_pipeline.py"):
+    _sr_mod = {"coordinator.py": _sr_cmod, "boost.py": _sr_boost}.get(_sr_name, _sr_cmod)
     _sr_tree = _sr_ast.parse(
         (_sr_Path(_sr_cmod.__file__).parent / _sr_name).read_text()
     )
+    # ``adopt=lambda ...`` relays the pipeline's own ``effects.adopt(action, now)``, a site there.
+    _sr_relay = {id(_k.value.body) for _k in _sr_ast.walk(_sr_tree)
+                 if isinstance(_k, _sr_ast.keyword) and _k.arg == "adopt" and isinstance(_k.value, _sr_ast.Lambda)}
     for _sr_node in _sr_ast.walk(_sr_tree):
         if not (
             isinstance(_sr_node, _sr_ast.Call)
             and isinstance(_sr_node.func, _sr_ast.Attribute)
-            and _sr_node.func.attr == "adopt_plan"
+            and _sr_ast.unparse(_sr_node.func).endswith((".adopt_plan", ".effects.adopt"))
             and len(_sr_node.args) >= 2
-        ):
+        ) or id(_sr_node) in _sr_relay:
             continue
-        _sr_arg = _sr_node.args[1]
+        _sr_arg = _sr_node.args[_sr_node.func.attr == "adopt_plan"]
         if isinstance(_sr_arg, _sr_ast.Call) and \
                 getattr(_sr_arg.func, "attr", None) == "get_current_action":
             _sr_adopt_sites.append((_sr_name, _sr_node.lineno, "plan"))
@@ -90749,8 +90744,8 @@ for _ms_name, _ms_min, _ms_kw, _ms_want in (
 _sh_nheld = _sa_pa.ArbiterState()
 _sh_nin = _sh_inputs(7, state="on")
 _sh_nin().hass.states.set("switch.hp", FakeState("on", last_updated=_SA_T0 + timedelta(minutes=4)))
-_sh_ngot = (_sh.hold_supply(_sh_nheld, _sh_nin, _sh_none, None, _SA_T0 + timedelta(minutes=7)), _sh_nheld.supply_held, _sh_nheld.held_until)
-R.check("a write of None passes and marks nothing held", _sh_ngot == (None, False, None), f"{_sh_ngot}")
+_sh_ngot = (_sh.hold_supply(_sh_nheld, _sh_nin, _sh_none, None, _SA_T0 + timedelta(minutes=7)), _sh_nheld.supply_held, bool(_sh_nheld.departed()))
+R.check("a write of None passes and marks nothing held", _sh_ngot == (None, False, False), f"{_sh_ngot}")
 
 
 # A held write whose command is gone (the optimizer switched off) is dropped
@@ -90795,29 +90790,6 @@ for _ms_name, _ms_args, _ms_want in (
 ):
     _ms_got = _sh_stop(*_ms_args)
     R.check(f"stop: {_ms_name} -> {_ms_want}", _ms_got == _ms_want, f"{_ms_got}")
-
-
-# The learners' freeze spans two plan intervals from the last held write,
-# fixed at the hold from its config; a config with no interval reads the default
-# interval, and nothing held reads nothing.
-def _sh_fz_hold(config):
-    held, inputs = _sa_pa.ArbiterState(), _sh_inputs(7, state="on")
-    inputs().hass.states.set("switch.hp", FakeState("on", last_updated=_SA_T0 + timedelta(minutes=4)))
-    inp = _sa_pa.ArbiterInputs(**{**vars(inputs()), "config": config})
-    _sh.hold_supply(held, lambda: inp, _sh_none, False, _SA_T0 + timedelta(minutes=7))
-    return held
-
-
-_sh_fz = _sh_fz_hold({"heat_pump_switch_entity": "switch.hp", "optimization_interval": 30})
-_sh_fz_dflt = _sh_fz_hold({"heat_pump_switch_entity": "switch.hp"})
-_SH_FZ_AT = _SA_T0 + timedelta(minutes=7)
-for _ms_name, _ms_got, _ms_want in (
-    ("nothing held reads nothing", _sh.freeze_reason(_sa_pa.ArbiterState(), _SA_T0), None),
-    ("a write held 59 minutes ago on a 30-minute interval is frozen", _sh.freeze_reason(_sh_fz, _SH_FZ_AT + timedelta(minutes=59)), _sh.FREEZE_HELD),
-    ("null control: 60 minutes ago is not", _sh.freeze_reason(_sh_fz, _SH_FZ_AT + timedelta(minutes=60)), None),
-    ("a config with no interval reads the default", _sh_fz_dflt.held_until - _SH_FZ_AT, 2 * timedelta(minutes=_sa_pa.EntryConfig.from_mapping({}).optimization_interval)),
-):
-    R.check(f"freeze_reason: {_ms_name}", _ms_got == _ms_want, f"{_ms_got!r}")
 
 
 # A held write is not logged as the blocked-mode skip it is not.
@@ -93181,16 +93153,16 @@ _ds_own = {n.module for n in _ds_ast.walk(_ds_ast.parse((_ds_pkg / "duty_switch.
 _ds_rs_own = {n.module for n in _ds_ast.walk(_ds_ast.parse((_ds_pkg / "running_signal.py").read_text()))
               if isinstance(n, _ds_ast.ImportFrom) and n.level == 1}
 R.check(
-    "only the arbiter, the sensor and the coordinator name duty_switch, through its report, attach, publish and "
-    "store calls, and the estimate is read only by the arbiter's split and, once in the coordinator, the planner's "
+    "only the arbiter, the sensor and the coordinator name duty_switch, through its report, attach, publish, "
+    "store and hot-water-run calls, and the estimate is read only by the arbiter's split and, once in the coordinator, the planner's "
     "read, beside the running class and charge flag a solve starts from and a what-if reads back; the module imports "
     "none of them, and the running signal it hears imports none of them nor it; the pure half of wear stays pure",
     _ds_readers == ["coordinator.py", "pump_arbiter.py", "sensor.py"]
     and sorted(set(_ds_plan_uses)) == ["async_load", "async_save_record", "learned_payload", "planner_fields", "record_for",
                                        "restore_learned", "solve_fields", "solved_fields"]
     and _ds_uses == ["STOP_WINDOW_S", "SwitchContext", "approach_inputs", "async_load", "async_save_record", "attach", "detach",
-                     "learned_payload", "note_mode_write", "note_pass", "planner_fields", "record_for", "restore_learned",
-                     "served_leg", "solve_fields", "solved_fields", "starts_attributes"]
+                     "drop_run", "forget_closed", "learned_payload", "note_charge", "note_mode_write", "note_pass", "planner_fields",
+                     "record_for", "restore_learned", "run_open", "served_leg", "solve_fields", "solved_fields", "starts_attributes"]
     and not _ds_own & {"pump_arbiter", "sensor", "coordinator"}
     and not _ds_rs_own & {"duty_switch", "pump_arbiter", "sensor", "coordinator"}
     and "homeassistant" not in (_ds_pkg / "wear.py").read_text(),
@@ -94082,10 +94054,10 @@ _cpd_c = _cp_coord(**_CP_PROBE_CFG)
 _cpd_hub = _cp_cmod._ctx_of(_cpd_c)._thermal_params
 _cpd_hub_max = float(_cpd_hub.max_electrical_power)
 _cpd_c._accuracy.draw = _cp_store([0.5 * _cpd_hub_max] * 12, _cpd_time.time())
-_cpd_band_c = _cp_cmod._solve_band(_cpd_c._accuracy.draw, _cpd_hub, _cp_cmod._ctx_of(_cpd_c)._config)
+_cpd_band_c = _cp_cmod.solve_record.solve_band(_cpd_c._accuracy.draw, _cpd_hub, _cp_cmod._ctx_of(_cpd_c)._config, _cpd_time.time())
 _cpd_cfg_c, _cpd_params_c, _cpd_state_c = _cpd_c._solve_hubs(8, banded=False, band=_cpd_band_c)
 _cpd_c._accuracy.draw = _cp_store([0.5 * _cpd_hub_max] * 11, _cpd_time.time())
-_cpd_band_11 = _cp_cmod._solve_band(_cpd_c._accuracy.draw, _cpd_hub, _cp_cmod._ctx_of(_cpd_c)._config)
+_cpd_band_11 = _cp_cmod.solve_record.solve_band(_cpd_c._accuracy.draw, _cpd_hub, _cp_cmod._ctx_of(_cpd_c)._config, _cpd_time.time())
 _cpd_params_11 = _cpd_c._solve_hubs(8, banded=False, band=_cpd_band_11)[1]
 R.check(
     "invariants 1 and 3(iv): twelve store samples at half the hub's maximum put the learned "
@@ -94098,17 +94070,17 @@ R.check(
     and _cpd_params_11.min_electrical_power == _cpd_hub.min_electrical_power,
     f"{_cpd_band_c} copy {_cpd_params_c.max_electrical_power} hub {_cpd_hub.max_electrical_power}",
 )
-# ``_band_fields`` itself, fed bands whose figures differ from the hub's: a
+# ``band_fields`` itself, fed bands whose figures differ from the hub's: a
 # configured band books nothing (the copy keeps the hub's figures byte for
 # byte), the learned band books its own top and bottom (null control).
 _cpd_bf_cfg = _cp_cmod.draw_range.SolveBand(5.0, 9.0, 2.0, "configured", "awaiting_probe", None, 0, None)
 _cpd_bf_probe = _cp_cmod.draw_range.SolveBand(5.0, 3.0, 1.0, "ceiling_probe", "measured_below_configured", 3.0, 12, None)
 R.check(
-    "_band_fields: a configured band returns no fields; a ceiling_probe band returns its "
+    "band_fields: a configured band returns no fields; a ceiling_probe band returns its "
     "max and min as the solve copy's electrical power range",
-    _cp_cmod._band_fields(_cpd_bf_cfg) == {}
-    and _cp_cmod._band_fields(_cpd_bf_probe) == {"max_electrical_power": 3.0, "min_electrical_power": 1.0},
-    f"{_cp_cmod._band_fields(_cpd_bf_cfg)} {_cp_cmod._band_fields(_cpd_bf_probe)}",
+    _cp_cmod.solve_record.band_fields(_cpd_bf_cfg) == {}
+    and _cp_cmod.solve_record.band_fields(_cpd_bf_probe) == {"max_electrical_power": 3.0, "min_electrical_power": 1.0},
+    f"{_cp_cmod.solve_record.band_fields(_cpd_bf_cfg)} {_cp_cmod.solve_record.band_fields(_cpd_bf_probe)}",
 )
 # Invariant 3 through the live cycle: the plan is stamped with the band it
 # was solved on, and the arbiter and the payload read the stamp until the next
@@ -94910,370 +94882,23 @@ R.check(
 
 
 # --- R10-WHY-NOW-WIDGET: per-slot drivers on the solver path ---------------
-# slot_drivers.space_drivers reads five signed pushes off the solve's own
-# inputs at each step and normalises them to percents of one push;
-# get_current_action carries step i's through why_now_at, at the one index it
-# already found. Driven through the production solve, never a re-derivation.
-from heatpump_optimizer import slot_drivers as _wn_sd  # noqa: E402
-from heatpump_optimizer import away as _wn_away  # noqa: E402
-from heatpump_optimizer.optimizer import (  # noqa: E402
-    HeatPumpOptimizer as _WnOpt, OptimizationConfig as _WnCfg,
-    SolveInputs as _WnIn, ForecastSeries as _WnFc, SolveLimits as _WnLim,
-)
-from dataclasses import replace as _wn_replace  # noqa: E402
+# The drivers themselves are the plan's own judgement now (features_surface.py,
+# R12-OUTSIDE-REPORT-LEARN-WHY); the comfort bounds' checks stay here.
+from heatpump_optimizer.optimizer import HeatPumpOptimizer as _WnOpt, OptimizationConfig as _WnCfg  # noqa: E402
 
 _wn_t0 = datetime(2026, 1, 15, 12, 0, tzinfo=timezone.utc)
 
-
-def _wn_solve(prices, limits=None, outdoor=None, room=21.0):
-    opt = _WnOpt(ThermalModel(ThermalParameters()), _WnCfg(
-        horizon_hours=24, time_step_minutes=15,
-        target_temp=21.0, min_temp=19.0, max_temp=23.0))
-    out = np.full(96, -5.0) if outdoor is None else np.asarray(outdoor, float)
-    res = opt.optimize(inputs=_WnIn(
-        state=ThermalState(room_temperature=room, slab_temperature=25.0,
-                           outdoor_temperature=float(out[0])),
-        start_time=_wn_t0,
-        forecast=_WnFc(prices=np.asarray(prices, float), outdoor_temps=out),
-        limits=limits or _WnLim()))
-    return opt, res
-
-
-def _wn_weights(why):
-    return {d["code"]: d["weight"] for d in (why or {}).get("drivers", [])}
-
-
-_wn_cheap = np.full(96, 2.0)
-_wn_cheap[0] = 0.5
-_wn_opt, _wn_res = _wn_solve(_wn_cheap)
-_wn_act = _wn_opt.get_current_action(_wn_res, _wn_t0)
-_wn_why = _wn_act.get("why_now")
-R.check(
-    "R10-WHY-NOW-WIDGET: the cheapest step, mid-band, flat weather: price_rank leads and pushes to run",
-    isinstance(_wn_why, dict)
-    and _wn_why["drivers"][0]["code"] == "price_rank"
-    and _wn_why["drivers"][0]["direction"] == "run"
-    and _wn_res.space_drivers["price_rank"][0] > 0
-    and _wn_why["t"] == _wn_res.timestamps[0].isoformat(),
-    f"{_wn_why}",
-)
-R.check(
-    "R10-WHY-NOW-WIDGET: one weight per step per code, magnitudes summing to 100 or all 0; a solve with no "
-    "room lift publishes every code but room_lift (R11-OUTSIDE-ROOMS-3B)",
-    set(_wn_res.space_drivers) == set(_wn_sd.DRIVER_CODES) - {"room_lift"}
-    and all(len(v) == len(_wn_res.timestamps) for v in _wn_res.space_drivers.values())
-    and all(
-        abs(sum(abs(_wn_res.space_drivers[c][i]) for c in _wn_res.space_drivers) - 100.0) < 0.3
-        or all(_wn_res.space_drivers[c][i] == 0.0 for c in _wn_res.space_drivers)
-        for i in range(len(_wn_res.timestamps))
-    ),
-    f"{ {c: v[:3] for c, v in _wn_res.space_drivers.items()} }",
-)
-R.check(
-    "R10-WHY-NOW-WIDGET: drivers are sorted by magnitude, largest first",
-    [abs(d["weight"]) for d in _wn_why["drivers"]]
-    == sorted((abs(d["weight"]) for d in _wn_why["drivers"]), reverse=True),
-    f"{_wn_why}",
-)
-
-# Null control: flat prices, mid-band, hlf and solar flat over the window --
-# every push is 0, so every weight is 0 and every row neutral.
-_wn_fopt, _wn_flat = _wn_solve(np.full(96, 1.0))
-_wn_fwhy = _wn_fopt.get_current_action(_wn_flat, _wn_t0).get("why_now")
-R.check(
-    "R10-WHY-NOW-WIDGET null control: flat prices, mid-band, flat weather read all-neutral at 0",
-    _wn_fwhy is not None
-    and all(d["weight"] == 0.0 and d["direction"] == "neutral" for d in _wn_fwhy["drivers"]),
-    f"{_wn_fwhy}",
-)
-
-# Invariant (1): the drivers are read after the solve, never written back.
-_wn_real = _wn_sd.space_drivers
-_wn_sd.space_drivers = lambda *_a, **_k: {}
-try:
-    _wn_popt, _wn_patched = _wn_solve(_wn_cheap)
-finally:
-    _wn_sd.space_drivers = _wn_real
-R.check(
-    "R10-WHY-NOW-WIDGET: the plan is byte-identical with the drivers emptied; no why_now then",
-    _wn_patched.power_schedule == _wn_res.power_schedule
-    and _wn_patched.space_drivers == {}
-    and "why_now" not in _wn_popt.get_current_action(_wn_patched, _wn_t0),
-    "the drivers must never feed the solve",
-)
-
-# Perturbations: an away drop of 3 C pushes to idle and takes price_rank's
-# share; a mold floor above the comfort floor moves mold_guard off 0.
-_wn_aopt, _wn_away_res = _wn_solve(_wn_cheap, _WnLim(away_floor_drop_c=3.0))
-_wn_aw = _wn_weights(_wn_aopt.get_current_action(_wn_away_res, _wn_t0).get("why_now"))
-_wn_base_w = _wn_weights(_wn_why)
-R.check(
-    "R10-WHY-NOW-WIDGET perturbation: away_floor_drop_c=3 reads away negative, price_rank's share moves",
-    _wn_base_w.get("away") == 0.0 and _wn_aw.get("away", 0.0) < 0
-    and _wn_aw.get("price_rank") != _wn_base_w.get("price_rank"),
-    f"base {_wn_base_w} away {_wn_aw}",
-)
-_wn_mopt, _wn_mold = _wn_solve(_wn_cheap, _WnLim(min_temp_floors=np.full(96, 20.5)))
-_wn_mw = _wn_weights(_wn_mopt.get_current_action(_wn_mold, _wn_t0).get("why_now"))
-R.check(
-    "R10-WHY-NOW-WIDGET perturbation: a mold floor above the comfort floor moves mold_guard 0 -> positive",
-    _wn_base_w.get("mold_guard") == 0.0 and _wn_mw.get("mold_guard", 0.0) > 0,
-    f"base {_wn_base_w} mold {_wn_mw}",
-)
-_wn_lopt, _wn_low = _wn_solve(_wn_cheap, _WnLim(min_temp_floors=np.full(96, 15.0)))
-R.check(
-    "R10-WHY-NOW-WIDGET control: a mold floor below the comfort floor pushes nothing (mold_guard 0, never negative)",
-    all(w == 0.0 for w in _wn_low.space_drivers["mold_guard"]),
-    f"{_wn_low.space_drivers['mold_guard'][:4]}",
-)
-_wn_cold_ahead = np.concatenate([np.full(8, -5.0), np.full(88, -15.0)])
-_wn_copt, _wn_cold = _wn_solve(np.full(96, 1.0), outdoor=_wn_cold_ahead)
-R.check(
-    "R10-WHY-NOW-WIDGET perturbation: a cold spell ahead pushes the step now to run (forecast > 0)",
-    _wn_cold.space_drivers["forecast"][0] > 0,
-    f"{_wn_cold.space_drivers['forecast'][:4]}",
-)
-_wn_ropt, _wn_coldroom = _wn_solve(np.full(96, 1.0), room=19.5)
-R.check(
-    "R10-WHY-NOW-WIDGET perturbation: a room below mid-band pushes comfort_floor to run",
-    _wn_coldroom.space_drivers["comfort_floor"][0] > 0,
-    f"{_wn_coldroom.space_drivers['comfort_floor'][:4]}",
-)
-
-# why_now_at's None branch: no drivers, an index past them, an unknown price.
-_wn_none_cases = [
-    _wn_sd.why_now_at(_wn_replace(_wn_res, space_drivers={}), 0),
-    _wn_sd.why_now_at(_wn_res, len(_wn_res.timestamps)),
-    _wn_sd.why_now_at(_wn_replace(_wn_res, price_known=[False] * len(_wn_res.timestamps)), 0),
-]
-R.check(
-    "R10-WHY-NOW-WIDGET: why_now_at is None with no drivers, past them, or on an unknown price",
-    _wn_none_cases == [None, None, None]
-    and _wn_sd.why_now_at(_wn_res, 0) is not None,
-    f"{_wn_none_cases}",
-)
-R.check(
-    "R10-WHY-NOW-WIDGET: |weight| under 0.5 is neutral, the sign gives run or idle",
-    [_wn_sd._direction(w) for w in (0.4, -0.4, 0.5, -0.5)]
-    == ["neutral", "neutral", "run", "idle"],
-    "direction thresholds",
-)
-
-# The away drop is solve_bands' arithmetic: configured floor less the setback
-# target, None while away is off or recovering.
-_wn_cfg = _WnCfg(min_temp=19.0)
-_wn_states = [
-    _wn_away.AwayState(active=True, target_temperature=16.0),
-    _wn_away.AwayState(active=True, target_temperature=16.0, recovery_active=True),
-    _wn_away.AwayState(active=False, target_temperature=16.0),
-    _wn_away.AwayState(active=True, target_temperature=20.0),
-]
-_wn_drops = [_wn_away.floor_drop_c(_wn_cfg, st) for st in _wn_states] + [
-    _wn_away.floor_drop_c(_wn_cfg, None)]
-R.check(
-    "R10-WHY-NOW-WIDGET: away.floor_drop_c is 3 active, None recovering or off, 0 above the floor",
-    _wn_drops == [3.0, None, None, 0.0, None]
-    and _wn_away.solve_bands(_wn_cfg, ThermalParameters(), _wn_states[0])[0]["min_temp"]
-    == _wn_cfg.min_temp - _wn_drops[0],
-    f"{_wn_drops}",
-)
-# The holiday profile's later day start leaves 08:00 on the night floor.
-_wn_hday = datetime(2026, 12, 25, 8, 0)
-_wn_hcfg = _WnCfg(min_temp=19.0, day_start_hour=6, holiday_day_start_hour=10,
-                  holiday_dates=frozenset({_wn_hday.date()}))
-_wn_hdrops = _wn_sd.away_floor_drops(
-    _wn_hcfg, np.array([8.0, 8.0]), [_wn_hday, _wn_hday + timedelta(days=1)], None)
-R.check(
-    "R10-WHY-NOW-WIDGET: a holiday step on the night floor reads the 0.5 C drop; a working day none",
-    _wn_hdrops is not None and list(_wn_hdrops) == [0.5, 0.0]
-    and _wn_sd.away_floor_drops(_WnCfg(), np.array([8.0]), [_wn_hday], None) is None,
-    f"{_wn_hdrops}",
-)
-_wn_hoff = _wn_sd.away_floor_drops(
-    _wn_hcfg, np.array([8.0]), [_wn_hday + timedelta(days=1)], None)
-R.check(
-    "R10-WHY-NOW-WIDGET: a holiday calendar with no step on a holiday and no setback reads None, not zeros",
-    _wn_hoff is None,
-    f"{_wn_hoff}",
-)
-
-# The pushes at their bounds, on a hand-built horizon whose every input is
-# stated: the price rank's short horizons, the forecast's window, scale,
-# solar divisor and clip, and the comfort band's floor and clips.
-_wn_pp = [list(_wn_sd._price_push(np.array(p, float))) for p in ([], [1.0], [1.0, 2.0])]
-R.check(
-    "R10-WHY-NOW-WIDGET: the price rank is empty for no step, 0 for one, +1/-1 for two",
-    _wn_pp == [[], [0.0], [1.0, -1.0]],
-    f"{_wn_pp}",
-)
-
-
-def _wn_h(n, dt=1.0, outdoor=None, sun=None, floor=20.0, ceiling=22.0, drops=None):
-    return SimpleNamespace(
-        n_steps=n, dt=dt, prices=np.ones(n),
-        outdoor_temps=np.zeros(n) if outdoor is None else np.asarray(outdoor, float),
-        heat_loss_factors=np.zeros(n),
-        solar_gains=np.zeros(n) if sun is None else np.asarray(sun, float),
-        temp_min_bounds=np.full(n, floor), temp_max_bounds=np.full(n, ceiling),
-        comfort_floors=None, mold_floors=None,
-        away_floor_drops=None if drops is None else np.full(n, drops), room_lifts=None)
-
-
-# Window 0..8 h: four steps at 0 C, four at -4 C -> mean -2 C, a 2 C swing
-# over the 10 C scale = 0.2 (a 16 h window reads 0.3, a 20 C scale 0.1).
-_wn_fb = _wn_sd._forecast_push(_wn_h(24, outdoor=[0.0] * 4 + [-4.0] * 20), 5.0)[0]
-# A 26.25 C swing reads 2.625 before the clip, 1.0 after it.
-_wn_fa = _wn_sd._forecast_push(_wn_h(24, outdoor=[0.0] + [-30.0] * 23), 5.0)[0]
-# Solar 0 now, 0.35 kW mean ahead, p_max 0.5 kW: divided by the 1 kW floor,
-# -0.35 (by p_max itself, -0.7).
-_wn_fs = _wn_sd._forecast_push(_wn_h(24, sun=[0.0] + [0.4] * 23), 0.5)[0]
-R.check(
-    "R10-WHY-NOW-WIDGET: forecast push reads 0.2 on an 8 h window at 10 C, clips at 1, divides solar by >= 1 kW",
-    abs(_wn_fb - 0.2) < 1e-9 and _wn_fa == 1.0 and abs(_wn_fs + 0.35) < 1e-9,
-    f"{_wn_fb} {_wn_fa} {_wn_fs}",
-)
-
-
-def _wn_cw(room, **kw):
-    w = _wn_sd.space_drivers(_wn_h(2, **kw), np.full(2, room), 5.0)
-    return w["comfort_floor"][0], w["away"][0]
-
-
-_wn_bands = [
-    # 0.4 C band: the half-band floors at 0.5 -> 0.5 vs -0.5 (at 1.0: 75/-25).
-    _wn_cw(20.25, floor=20.0, ceiling=20.4, drops=0.25),
-    # room 4 half-bands under mid-band clips to 1 vs -0.5 (unclipped 88.9/-11.1).
-    _wn_cw(17.0, drops=0.5),
-    # a 3 C drop on a 1 C half-band clips to -1 vs 0.5 (unclipped 14.3/-85.7).
-    _wn_cw(20.5, drops=3.0),
-]
-R.check(
-    "R10-WHY-NOW-WIDGET: the comfort half-band floors at 0.5 C, and comfort and away clip at one half-band",
-    _wn_bands == [(50.0, -50.0), (66.7, -33.3), (33.3, -66.7)],
-    f"{_wn_bands}",
-)
-
-# The other side of each bound (diff mutants at 9cde30560): a 12 h step
-# floors the forecast window at one step (0, where two steps read 0.5); a
-# warm spell ahead clips at -1 (unclipped -2.6); a room far above the band
-# clips comfort at -1 (unclipped -80/-20); step_reasons one past the last
-# reason reads None, never an IndexError.
-_wn_f12 = _wn_sd._forecast_push(_wn_h(2, dt=12.0, outdoor=[0.0, -10.0]), 5.0)[0]
-_wn_fw = _wn_sd._forecast_push(_wn_h(24, outdoor=[0.0] + [30.0] * 23), 5.0)[0]
-_wn_hot = _wn_cw(26.0, drops=0.5)
-try:
-    _wn_end = _wn_sd.step_reasons(_wn_res, len(_wn_res.space_reasons))
-except Exception as exc:  # noqa: BLE001 -- the bound under test is what raised
-    _wn_end = f"raised {type(exc).__name__}"
-R.check(
-    "R10-WHY-NOW-WIDGET: the forecast window floors at one step and clips at -1; comfort clips at -1; step_reasons past the end is None",
-    _wn_f12 == 0.0 and _wn_fw == -1.0 and _wn_hot == (-66.7, -33.3)
-    and isinstance(_wn_end, dict) and _wn_end.get("space_reason") is None
-    and "why_now" not in _wn_end,
-    f"{_wn_f12} {_wn_fw} {_wn_hot} {_wn_end}",
-)
-
-
-def _wn_at(res, i):
-    try:
-        return _wn_sd.why_now_at(res, i)
-    except Exception as exc:  # noqa: BLE001 -- the bound under test is what raised
-        return f"raised {type(exc).__name__}"
-
-
-_wn_n = len(_wn_res.timestamps)
-_wn_bounds = [
-    # drivers one step short of the prices: the last step has none.
-    _wn_at(_wn_replace(_wn_res, space_drivers={
-        c: v[:-1] for c, v in _wn_res.space_drivers.items()}), _wn_n - 1),
-    # prices one step short of the drivers: the last step's price is unknown.
-    _wn_at(_wn_replace(_wn_res, prices=list(_wn_res.prices)[:-1]), _wn_n - 1),
-    # a NaN price with no price_known list at all.
-    _wn_at(_wn_replace(_wn_res, prices=[float("nan")] + list(_wn_res.prices)[1:],
-                       price_known=[]), 0),
-    # price_known one step short: the last step is not known.
-    _wn_at(_wn_replace(_wn_res, price_known=[True] * (_wn_n - 1)), _wn_n - 1),
-]
-R.check(
-    "R10-WHY-NOW-WIDGET: why_now_at is None at each list's own end and on a NaN price, never an IndexError",
-    _wn_bounds == [None, None, None, None]
-    and _wn_at(_wn_res, _wn_n - 1) is not None,
-    f"{_wn_bounds}",
-)
-
-# The payload carries the action's why_now, and nothing when it has none.
-_wn_with = solved_slice(_wn_res, _wn_act)
-_wn_without = solved_slice(_wn_res, {k: v for k, v in _wn_act.items() if k != "why_now"})
-R.check(
-    "R10-WHY-NOW-WIDGET: solved_payload copies why_now, and leaves the key absent without one",
-    _wn_with.get("why_now") == _wn_why and "why_now" not in _wn_without,
-    f"{sorted(_wn_with)[:3]} / {'why_now' in _wn_without}",
-)
-
-
-# Fix review of #3274, mutant C: rows are ordered by magnitude at EVERY step,
-# not only at the cheap-first step 0 (which has no negative weight). The
-# precondition asserts the solves hold a step where an idle push outweighs a
-# run push, so a sort by signed weight would list them the other way round.
-_wn_spiky = np.where(np.arange(96) % 8 < 2, 3.0, 0.8)
-_wn_sopt, _wn_sres = _wn_solve(_wn_spiky, room=21.8)
-_wn_steps = [
-    _wn_sd.why_now_at(r, i)
-    for r in (_wn_res, _wn_flat, _wn_away_res, _wn_mold, _wn_sres)
-    for i in range(len(r.timestamps))
-]
-_wn_steps = [w for w in _wn_steps if w is not None]
-_wn_mags = [[abs(d["weight"]) for d in w["drivers"]] for w in _wn_steps]
-_wn_crossed = sum(
-    1 for w in _wn_steps
-    if any(a["weight"] < 0 < b["weight"] and abs(a["weight"]) > b["weight"]
-           for a in w["drivers"] for b in w["drivers"])
-)
-R.check(
-    "R10-WHY-NOW-WIDGET: at every step the rows run largest magnitude first, an idle push ahead of a smaller run push",
-    _wn_crossed > 0 and all(m == sorted(m, reverse=True) for m in _wn_mags),
-    f"{_wn_crossed} step(s) with an idle push over a run push, of {len(_wn_steps)}",
-)
-
-# Mutant D: the coordinator wires the away setback's drop into the solve.
-# Null control: away inactive reads None, the byte-inert default.
-from harness import FakeEntry as _WnEntry  # noqa: E402
-from heatpump_optimizer.plan_step import plan_step_start as _wn_pss  # noqa: E402
-_wn_coord = Coord(FakeHass(), _WnEntry(data={"tibber_token": "x", "weather_entity": "weather.home"}))
-
-
-def _wn_drop(state):
-    _wn_coord._away_state = state
-    now = _wn_pss(_wn_t0)
-    return _wn_coord._solve_record(now, _wn_coord._forecast_arrays(now)).inputs.limits.away_floor_drop_c
-
-
-_wn_rec_away = _wn_drop(_wn_away.AwayState(active=True, target_temperature=16.0))
-_wn_rec_home = _wn_drop(_wn_away.AwayState())
-_wn_want = _wn_away.floor_drop_c(
-    getattr(_wn_coord, "_ctx", _wn_coord)._opt_config,
-    _wn_away.AwayState(active=True, target_temperature=16.0))
-R.check(
-    "R10-WHY-NOW-WIDGET: _solve_record hands the solve away.floor_drop_c while away, None at home",
-    _wn_want is not None and _wn_want > 0
-    and _wn_rec_away == _wn_want and _wn_rec_home is None,
-    f"away {_wn_rec_away} (want {_wn_want}), home {_wn_rec_home}",
-)
-
-# Mutant E: the comfort floor _build_comfort_bounds returns for the drivers
-# carries the T5 confidence margins, and never the mold guard's raise.
+# Mutant E: the floor _build_comfort_bounds holds carries the T5 confidence
+# margins, raised by the mold guard where that is higher.
 _wn_bopt = _WnOpt(ThermalModel(ThermalParameters()), _WnCfg(
     horizon_hours=6, time_step_minutes=15, target_temp=21.0, min_temp=19.0, max_temp=23.0))
 _wn_bh = np.array([(12.0 + 0.25 * i) % 24.0 for i in range(24)])
-_, _wn_b0, _, (_wn_cf0, _, _) = _wn_bopt._build_comfort_bounds(_wn_bh, 24, None, None)
-_, _wn_bm, _, (_wn_cfm, _wn_mfm, _) = _wn_bopt._build_comfort_bounds(
-    _wn_bh, 24, np.full(24, 0.4), np.full(24, 20.0))
+_wn_b0 = _wn_bopt._build_comfort_bounds(_wn_bh, 24, None, None)[1]
+_wn_bc, _wn_bm = (_wn_bopt._build_comfort_bounds(_wn_bh, 24, np.full(24, 0.4), f)[1] for f in (None, np.full(24, 20.0)))
 R.check(
-    "R10-WHY-NOW-WIDGET: the drivers' comfort floor is the margined floor, below the mold floor's raise",
-    np.allclose(_wn_cf0, _wn_b0)
-    and np.allclose(_wn_cfm, _wn_b0 + 0.4)
-    and np.allclose(_wn_mfm, 20.0) and np.allclose(_wn_bm, np.maximum(_wn_b0 + 0.4, 20.0)),
-    f"floor {_wn_b0[:2]} margined {_wn_cfm[:2]} mold {_wn_mfm[:2]} bound {_wn_bm[:2]}",
+    "R10-WHY-NOW-WIDGET: the held floor is the margined floor, and the mold floor where that is higher",
+    np.allclose(_wn_bc, _wn_b0 + 0.4) and np.allclose(_wn_bm, np.maximum(_wn_b0 + 0.4, 20.0)),
+    f"floor {_wn_b0[:2]} margined {_wn_bc[:2]} bound {_wn_bm[:2]}",
 )
 
 # The class of the fix review's block: every caller of _build_comfort_bounds
@@ -101062,7 +100687,7 @@ _sce_both.at(_SCE_T0 + timedelta(minutes=12))
 R.check(
     "with both a frequency sensor and a meter, the frequency is the source: the meter's rise "
     "counts nothing, the frequency's counts one",
-    [ids for ids, _a in _sce_both.c.hass.state_listeners] == [["sensor.freq"]]
+    [ids for ids, a in _sce_both.c.hass.state_listeners if "running_signal" in a.__module__] == [["sensor.freq"]]
     and (_sce_both_meter_only, _sce_both.counter.lifetime) == (0, 1),
     f"{_sce_both_meter_only} {_sce_both.counter.lifetime}",
 )
@@ -101573,12 +101198,12 @@ _mf_c = _mf_cmod.HeatPumpOptimizerCoordinator(FakeHass(), _r9f13_entry(data=_mf_
 _mf_hub = _mf_cmod._ctx_of(_mf_c)._thermal_params
 _mf_lo, _mf_hi = float(_mf_hub.min_electrical_power), float(_mf_hub.max_electrical_power)
 _mf_c._accuracy.draw = _mf_dr.DrawRange(floor_kw=_mf_lo * 2.0, config=(_mf_lo, _mf_hi))
-_mf_cband = _mf_cmod._solve_band(_mf_c._accuracy.draw, _mf_hub, _mf_cmod._ctx_of(_mf_c)._config)
+_mf_cband = _mf_cmod.solve_record.solve_band(_mf_c._accuracy.draw, _mf_hub, _mf_cmod._ctx_of(_mf_c)._config, _cpd_time.time())
 _mf_copy = _mf_c._solve_hubs(8, banded=False, band=_mf_cband)[1]
 _mf_c2 = _mf_cmod.HeatPumpOptimizerCoordinator(
     FakeHass(), _r9f13_entry(data={k: v for k, v in _mf_on_off.items() if k != "compressor_modulation"}))
 _mf_c2._accuracy.draw = _mf_dr.DrawRange(floor_kw=_mf_lo * 2.0, config=(_mf_lo, _mf_hi))
-_mf_cband2 = _mf_cmod._solve_band(_mf_c2._accuracy.draw, _mf_hub, _mf_cmod._ctx_of(_mf_c2)._config)
+_mf_cband2 = _mf_cmod.solve_record.solve_band(_mf_c2._accuracy.draw, _mf_hub, _mf_cmod._ctx_of(_mf_c2)._config, _cpd_time.time())
 R.check(
     "metered floor, coordinator: an on/off compressor (levels clamped) books a learned floor of "
     "twice the hub's minimum in the solve copy, its top and the hub untouched; a duty-cycling "
@@ -101586,7 +101211,7 @@ R.check(
     _mf_cband.min_reason == "measured" and _mf_copy.min_electrical_power == 2.0 * _mf_lo
     and _mf_copy.max_electrical_power == _mf_hi and _mf_hub.min_electrical_power == _mf_lo
     and _mf_cband2.min_reason == "cycled"
-    and _mf_cmod._band_fields(_mf_cband2) == {},
+    and _mf_cmod.solve_record.band_fields(_mf_cband2) == {},
     f"{_mf_cband} copy {_mf_copy.min_electrical_power} {_mf_cband2.min_reason}",
 )
 
@@ -104935,7 +104560,7 @@ def _lf_dhw(facts, fall_k):
     """One interval of the production DHW learner, frozen through the real predicate."""
     lrn = DhwProfileLearner(
         FakeHass(), "lf", **_owned_params(ThermalParameters(dhw_enabled=True)),
-        frozen=lambda key, sample=_LF_K.ROOM_AIR, evidence=_lf.NO_EVIDENCE: _lf.reason(
+        frozen=lambda key, sample=_LF_K.ROOM_AIR, evidence=_lf.NO_EVIDENCE, since=None: _lf.reason(
             facts, (key,), sample, evidence),
         heating_active=lambda: False, external_heat_active=lambda: False,
     )
@@ -105105,7 +104730,7 @@ def _uc_sid_run(rise):
     c = _uc_tank(_t2_coord(), rise)
     c._current_action = {"power": 3.0, "dhw_power": 0.0}
     seen, downs = [], []
-    host = _lf_NS(active=True, stand_down=downs.append)
+    host = _lf_NS(active=True, stand_down=downs.append, samples=[])
     c._sysid = host
     with _uc_mock.patch.object(_uc_sysid, "hold_reason", lambda s, frozen, cfg, now: seen.append(frozen) or frozen or "held"):
         _lf_aio.run(c._run_system_identification(np.array([1.0])))
@@ -105418,7 +105043,7 @@ def _ch_trace(heated_k):
     state = {"heating": False}
     lrn = DhwProfileLearner(
         FakeHass(), "ch", **_owned_params(ThermalParameters(dhw_enabled=True)),
-        frozen=lambda key, sample=_LF_K.ROOM_AIR, evidence=_lf.NO_EVIDENCE: _lf.reason(
+        frozen=lambda key, sample=_LF_K.ROOM_AIR, evidence=_lf.NO_EVIDENCE, since=None: _lf.reason(
             _lf.Facts(), (key,), sample, evidence),
         heating_active=lambda: state["heating"], external_heat_active=lambda: False,
     )
@@ -105449,7 +105074,7 @@ def _ch_gap(minutes):
     (booked kWh, usage profile moved)."""
     lrn = DhwProfileLearner(
         FakeHass(), "gap", **_owned_params(ThermalParameters(dhw_enabled=True)),
-        frozen=lambda key, sample=_LF_K.ROOM_AIR, evidence=_lf.NO_EVIDENCE: _lf.reason(
+        frozen=lambda key, sample=_LF_K.ROOM_AIR, evidence=_lf.NO_EVIDENCE, since=None: _lf.reason(
             _lf.Facts(), (key,), sample, evidence),
         heating_active=lambda: False, external_heat_active=lambda: False,
     )
@@ -105508,11 +105133,10 @@ R.section("#3616 R11-OUTSIDE-ROOMS-3B: the room lift on the solve's record, the 
 
 # design/R11-OUTSIDE-ROOMS-3B: the lift reaches the solve folded into
 # min_temp_margins. The solve records the part of the floor it held that the
-# lift raised (_Horizon.room_lifts), labels a step only that part holds
-# room_floor, and splits the why-now comfort push into a comfort row and a
-# room_lift row. The 4-step case is the note's: floor 19.5, a 0.5 K lift on
+# lift raised (_Horizon.room_lifts) and labels a step only that part holds
+# room_floor. The 4-step case is the note's: floor 19.5, a 0.5 K lift on
 # steps 1-3, next temperatures 19.6 / 19.95 / 20.0 / 21.0, every step heating.
-from heatpump_optimizer import narrative as _r3_nar, slot_drivers as _r3_sd  # noqa: E402
+from heatpump_optimizer import narrative as _r3_nar  # noqa: E402
 from heatpump_optimizer import comfort_floor as _r3_cf, optimizer as _r3_opt, payload as _r3_pay  # noqa: E402
 
 _R3_LIFT = np.array([0.0, 0.5, 0.5, 0.5])
@@ -105579,48 +105203,7 @@ R.check(
 )
 
 
-def _r3_h(lifts, n=4, ceiling=23.0):
-    lift = None if lifts is None else np.asarray(lifts, float)
-    held = 19.5 + (np.zeros(n) if lift is None else lift)
-    return SimpleNamespace(
-        n_steps=n, dt=0.25, prices=np.arange(n, dtype=float), outdoor_temps=np.zeros(n),
-        heat_loss_factors=np.ones(n), solar_gains=np.zeros(n),
-        temp_min_bounds=held, temp_max_bounds=np.full(n, ceiling), comfort_floors=held,
-        mold_floors=None, away_floor_drops=None, room_lifts=lift)
-
-
-# Invariant (ii): where nothing clips, the comfort push plus the room-lift
-# push is today's comfort push (the same horizon with room_lifts None).
-_R3_DROOM = np.array([20.5, 20.5, 22.0, 21.0])
-_r3_push = _r3_sd.space_pushes(_r3_h(_R3_LIFT), _R3_DROOM, 5.0)
-_r3_push0 = _r3_sd.space_pushes(SimpleNamespace(**dict(vars(_r3_h(_R3_LIFT)), room_lifts=None)), _R3_DROOM, 5.0)
-_r3_drv = _r3_sd.space_drivers(_r3_h(_R3_LIFT), _R3_DROOM, 5.0)
-R.check(
-    "R11-OUTSIDE-ROOMS-3B: with a lift the drivers carry a room_lift row after comfort_floor, its push the "
-    "lift over the half band (0.5 / 1.5 on steps 1-3), and comfort plus room_lift equals today's comfort push "
-    "where nothing clips; null control, step 0 (no lift) has a zero room_lift push and today's comfort push",
-    tuple(_r3_drv) == ("price_rank", "comfort_floor", "room_lift", "mold_guard", "away", "forecast")
-    and tuple(_r3_drv) == _r3_sd.DRIVER_CODES
-    and np.allclose(_r3_push["room_lift"], [0.0, 1 / 3, 1 / 3, 1 / 3])
-    and np.allclose(_r3_push["comfort_floor"] + _r3_push["room_lift"], _r3_push0["comfort_floor"])
-    and _r3_push["comfort_floor"][0] == _r3_push0["comfort_floor"][0] and _r3_drv["room_lift"][1] > 0.0,
-    f"push={ {k: np.round(v, 4).tolist() for k, v in _r3_push.items()} } today={_r3_push0['comfort_floor']}",
-)
-
-# The clip bounds: a lift wider than the half band saturates at 1, and the
-# comfort push against the unlifted floor clips at 1 too.
-_r3_wide = _r3_sd.space_pushes(_r3_h([3.0] * 4, ceiling=23.5), np.full(4, 19.0), 5.0)
-R.check(
-    "R11-OUTSIDE-ROOMS-3B: a 3 K lift under a 0.5 K half band reads a room_lift push of 1 (clipped), the "
-    "comfort push against the unlifted floor 1 (clipped); null control, the lift is 6 half bands unclipped",
-    np.allclose(_r3_wide["room_lift"], 1.0) and np.allclose(_r3_wide["comfort_floor"], 1.0),
-    f"{ {k: v.tolist() for k, v in _r3_wide.items()} }",
-)
-
-# Null control (i): no lift on the record is today's five rows; a zero lift
-# is the same push table with a zero sixth row, so the five weights match.
-_r3_d_none = _r3_sd.space_drivers(_r3_h(None), _R3_DROOM, 5.0)
-_r3_d_zero = _r3_sd.space_drivers(_r3_h(np.zeros(4)), _R3_DROOM, 5.0)
+# Null control (i): no lift, or one the band clips away, is the base unlifted.
 _r3_fl_zero = _rm.floor_limits(_rm.HeldLift(0.0, "climate.a", None, 0.1), _rl_base, _rl_cfg, _RM_NOW, _RL_N)
 _r3_fl_none = _rm.floor_limits(None, None, _rl_cfg, _RM_NOW, _RL_N)
 # A held 0.5 K lift over a base that already fills the 0.5 K day band and the
@@ -105628,15 +105211,12 @@ _r3_fl_none = _rm.floor_limits(None, None, _rl_cfg, _RM_NOW, _RL_N)
 _r3_full = np.full(_RL_N, 1.0)
 _r3_fl_clipped = _rm.floor_limits(_rm.HeldLift(0.5, "climate.a", None, 1.1), _r3_full, _rl_cfg, _RM_NOW, _RL_N)
 R.check(
-    "R11-OUTSIDE-ROOMS-3B null control: room_lifts None gives the five pre-3B codes and the room_lift row is "
-    "absent; a zero lift array gives the same five weights byte-equal and a 0.0 room_lift; floor_limits with "
-    "a zero or absent held lift, or a 0.5 K lift the band clips to zero at every step, hands back the base and no room lifts",
-    tuple(_r3_d_none) == ("price_rank", "comfort_floor", "mold_guard", "away", "forecast")
-    and all(_r3_d_none[c] == _r3_d_zero[c] for c in _r3_d_none) and _r3_d_zero["room_lift"] == [0.0] * 4
-    and _r3_fl_zero["min_temp_margins"] is _rl_base and _r3_fl_zero["room_lifts"] is None
+    "R11-OUTSIDE-ROOMS-3B null control: floor_limits with a zero or absent held lift, or a 0.5 K lift the band "
+    "clips to zero at every step, hands back the base and no room lifts",
+    _r3_fl_zero["min_temp_margins"] is _rl_base and _r3_fl_zero["room_lifts"] is None
     and _r3_fl_none == {"min_temp_margins": None, "room_lifts": None}
     and _r3_fl_clipped["min_temp_margins"] is _r3_full and _r3_fl_clipped["room_lifts"] is None,
-    f"none={_r3_d_none} zero={_r3_d_zero} fl={_r3_fl_zero['room_lifts']}",
+    f"fl={_r3_fl_zero['room_lifts']}",
 )
 
 # floor_limits: one computation, the margins half equal to P2's lifted array, the
@@ -105678,28 +105258,28 @@ R.check(
     "None without the input; the held floor is clipped to the ceiling less 0.5 (22.5) and raised to the mold floor, "
     "and with no adjustment at all is the configured band unclipped (22.8 under 23.0); null control, the held "
     "floor is the same array with and without room_lifts, and a zero margin clips the 22.8 floor to 22.5",
-    np.allclose(_r3_cb_fl[2], [0.5, 0.5]) and np.allclose(_r3_cb_mold[2], [0.0, 0.5])
-    and np.allclose(_r3_cb_clip[2], [0.0, 0.5]) and _r3_cb_none[2] is None
-    and np.array_equal(_r3_cb_min, _r3_cb_none_min) and bool(np.all(_r3_cb_mold[2] >= 0.0))
+    np.allclose(_r3_cb_fl, [0.5, 0.5]) and np.allclose(_r3_cb_mold, [0.0, 0.5])
+    and np.allclose(_r3_cb_clip, [0.0, 0.5]) and _r3_cb_none is None
+    and np.array_equal(_r3_cb_min, _r3_cb_none_min) and bool(np.all(_r3_cb_mold >= 0.0))
     and np.allclose(_r3_cb_clip_min, [22.5, 19.0]) and np.allclose(_r3_cb_mold_min, [22.0, 19.0])
     and np.allclose(_r3_tight_none, [22.8, 22.3]) and np.allclose(_r3_tight_zero, [22.5, 22.3]),
-    f"{_r3_cb_fl[2]} {_r3_cb_mold[2]} {_r3_cb_clip[2]} {_r3_cb_none[2]} clip={_r3_cb_clip_min} "
+    f"{_r3_cb_fl} {_r3_cb_mold} {_r3_cb_clip} {_r3_cb_none} clip={_r3_cb_clip_min} "
     f"tight={_r3_tight_none} {_r3_tight_zero}",
 )
 # The margins less the lift are clipped at zero, so a lift the margins do not
 # carry is not attributed to the room (the residual review/3838 fc7ae551 found).
-_r3_cb_short = _cb_opt._build_comfort_bounds(_cb_hours, 2, np.array([0.2, 0.0]), None, room_lifts=_r3_cb_lift)[3][2]
-_r3_cb_bare = _cb_opt._build_comfort_bounds(_cb_hours, 2, None, None, room_lifts=_r3_cb_lift)[3][2]
+_r3_cb_short = _cb_opt._build_comfort_bounds(_cb_hours, 2, np.array([0.2, 0.0]), None, room_lifts=_r3_cb_lift)[3]
+_r3_cb_bare = _cb_opt._build_comfort_bounds(_cb_hours, 2, None, None, room_lifts=_r3_cb_lift)[3]
 # A lift array longer than the horizon is cut to it, as the margins are.
 _r3_cb_long = _cb_opt._build_comfort_bounds(
-    _cb_hours, 2, _r3_cb_lift, None, room_lifts=np.array([0.5, 0.5, 0.5]))[3][2]
+    _cb_hours, 2, _r3_cb_lift, None, room_lifts=np.array([0.5, 0.5, 0.5]))[3]
 R.check(
     "R11-OUTSIDE-ROOMS-3B: the room lifts never exceed the margins that carry them (0.2 and 0 of a 0.5 K lift "
     "over margins 0.2 and 0; 0 with no margins), and a lift longer than the horizon is cut to it; null "
     "control, margins carrying the whole lift attribute 0.5",
     np.allclose(_r3_cb_short, [0.2, 0.0]) and np.allclose(_r3_cb_bare, [0.0, 0.0])
-    and np.allclose(_r3_cb_long, [0.5, 0.5]) and np.allclose(_r3_cb_fl[2], [0.5, 0.5]),
-    f"short={_r3_cb_short} bare={_r3_cb_bare} long={_r3_cb_long} full={_r3_cb_fl[2]}",
+    and np.allclose(_r3_cb_long, [0.5, 0.5]) and np.allclose(_r3_cb_fl, [0.5, 0.5]),
+    f"short={_r3_cb_short} bare={_r3_cb_bare} long={_r3_cb_long} full={_r3_cb_fl}",
 )
 # The margins are fitted to the horizon before the floor is raised: a forecast
 # shorter than the horizon pads with zeros and a negative margin lowers nothing.

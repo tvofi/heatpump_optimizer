@@ -518,7 +518,7 @@ def _kb_capture(o, pr, ot, wi, ra, so, st):
 
 # --- #1295: the caller's previous plan as a candidate ---------------------
 # The coordinator rebuilds the optimizer every cycle, so it is the seat that
-# carries the last shipped plan across one (``coordinator._warm_seeded``), and
+# carries the last shipped plan across one (``SolvePipeline._optimizer``), and
 # the next solve offers it as one extra multi-start candidate. The cell is
 # solved cold first; its own plan is then what a later cycle would hand in,
 # so the warm arm is the same solve with one candidate added and nothing else

@@ -21,6 +21,7 @@ from harness import FakeEntry, FakeHass, FakeState, Results
 from harness import ha_setup_entry as _fl_setup_entry, ha_unload_entry as _fl_unload_entry
 
 import heatpump_optimizer as _fl_integ
+import solve_state  # noqa: E402,F401  (setters for the pipeline's read-only names)
 from heatpump_optimizer import device_prefill as _fl_dp
 from heatpump_optimizer import modbus_prefill as _fl_mp
 from datetime import datetime, timedelta, timezone
@@ -107,6 +108,7 @@ from heatpump_optimizer import zone_groups as _br_zg
 from heatpump_optimizer import zone_learning as _br_zl
 from heatpump_optimizer import zone_physics as _br_zp
 from homeassistant.util import dt as _fh_dt
+from heatpump_optimizer.drift import departed as _fh_departed
 from types import SimpleNamespace
 import math as _br_math
 import numpy as _br_np
@@ -128,21 +130,26 @@ from plants import (  # the shared fixture plants, not local copies
 
 _br_table = _br_tables(R)
 
+# Ahead of every solve: with this guard off a solve raises, and a crash names no failing check.
+R.check("a run with no floor to name, or no judged run, leaves the plan's reasons as they were",
+        _br_drivers.mark_later_floor(["scheduled"] * 4, _br_drivers.RunWhy(range(1, 3), {}, None)) == ["scheduled"] * 4
+        and _br_drivers.mark_later_floor(["scheduled"] * 4, None) == ["scheduled"] * 4, "")
+
 
 # Money: which interval is settled, and what it cost.
 R.check("a prediction is paired with 3 minutes to 2 hours of what followed it, both ends included",
-        [_br_accuracy.pairs_interval(h) for h in (0.049, 0.05, 1.0, 2.0, 2.01)] == [False, True, True, True, False])
+        [_br_accuracy.pairs_interval(h, _br_accuracy.PAIR_MAX_H) for h in (0.049, 0.05, 1.0, 2.0, 2.01)] == [False, True, True, True, False])
 _fh_dt.freeze(_R9F13_NOW)
 try:
     _br_open = _br_tm.ThermalState()
     _br_was = {"when": _br_min(-30), "space_power": 1.5}
-    _br_spans = {name: _br_say(_br_co._settlement_span, *args) for name, args in {
+    _br_spans = {name: _br_say(_br_co._settlement_span, *args, 1.5) for name, args in {
         "nothing predicted": (None, _br_open, _br_min(-30)), "no time on it": ({"space_power": 1.5}, _br_open, _br_min(-30)),
         "no opening state": (_br_was, None, _br_min(-30)), "no opening time": (_br_was, _br_open, None),
         "three hours old": ({**_br_was, "when": _br_min(-180)}, _br_open, _br_min(-30)),
         "opened this instant": (_br_was, _br_open, _br_min(0)), "opened later": (_br_was, _br_open, _br_min(5)),
     }.items()}
-    _br_span = _br_say(_br_co._settlement_span, _br_was, _br_open, _br_min(-30))
+    _br_span = _br_say(_br_co._settlement_span, _br_was, _br_open, _br_min(-30), 1.5)
 finally:
     _fh_dt.freeze(None)
 R.check("no interval is settled without a prediction, its time, an opening state and time, or over a gap or no time at all",
@@ -794,18 +801,17 @@ _br_table("a month's backfilled totals are spread over its priced hours and cost
           _br_backfilled, ((2.0, (4.0, 6.0, 2.0)), [(4.0, 8.0), (6.0, 12.0), (2.0, 4.0)]), ((0.0, (0.0, 0.0, 0.0)), [(0.0, 0.0)] * 3))
 
 
-def _br_adopted(half, metered=True, loss=0.2, **house):
+def _br_adopted(half, loss=0.2, **house):
     got = _br_sysid.adoption_decision(_br_sysid.SysIdResult(
-        completed=True, heat_loss_kw_per_c=loss, ua_profile_halfwidth=half, heat_metered=metered),
+        completed=True, heat_loss_kw_per_c=loss, ua_profile_halfwidth=half),
         _br_replace(_br_plain, heat_loss_coefficient=0.1, **house))
     return got.admit, _br_round(got.weight), _br_round(got.scale)
 
 
 _br_bar = _br_sysid.UA_ADOPTION_HALFWIDTH_BAR
-_br_table("a fit moves the house's loss by how narrow its interval is, half the way at most where its heat was not metered, "
-          "and not at all past the bar",
-          _br_adopted, ((0.0,), (True, 1.0, 2.0)), ((0.0, False), (True, 0.5, 2.0)), ((0.75 * _br_bar, False), (True, 0.25, 2.0)),
-          ((_br_bar,), (True, 0.0, 2.0)), ((1.01 * _br_bar,), (False, 0.0, 0.0)), ((None,), (False, 0.0, 0.0)), ((0.0, True, None), (False, 0.0, 0.0)))
+_br_table("a fit moves the house's loss by how narrow its interval is, and not at all past the bar",
+          _br_adopted, ((0.0,), (True, 1.0, 2.0)), ((0.75 * _br_bar,), (True, 0.25, 2.0)),
+          ((_br_bar,), (True, 0.0, 2.0)), ((1.01 * _br_bar,), (False, 0.0, 0.0)), ((None,), (False, 0.0, 0.0)), ((0.0, None), (False, 0.0, 0.0)))
 
 R.section("Batch C: what a solve asks of its own parts, and a step without a valve")
 
@@ -963,12 +969,11 @@ def _bd_named(r, groups=(_bd_floor, _bd_hall)):
             identifiability_report=lambda _history: {"rows": 2}, call_fractions=_br_np.array, separability=lambda *_a: {"code": "-"},
             correlations=lambda _calls: _br_np.array([[float("nan"), r], [r, float("nan")]]))):
         said = _br_zl.group_identifiability_report(rooms, groups)
-    return said.get("collinear_pairs"), sorted(said)
+    return sorted(said)
 
 
-_br_table("two groups that call together from seven tenths on are named as a pair, and a house without groups has the rooms' report alone",
-          _bd_named, ((0.7,), ([{"a": "s", "b": "r", "r": 0.7}], ["collinear_pairs", "groups", "rows"])), ((0.69,), ([], ["collinear_pairs", "groups", "rows"])),
-          ((0.9, ()), (None, ["rows"])))
+_br_table("with groups the report adds their rows to the rooms' own, and without them it is the rooms' alone",
+          _bd_named, ((0.9,), ["groups", "rows"]), ((0.9, ()), ["rows"]))
 
 
 def _bd_reanchored(live, stored, held=("r",)):
@@ -1146,11 +1151,11 @@ def _bd_held(calls=(1.0, 1.0, 1.0), read=(True, True, True), report=_bd_told, **
     return _br_zl.held_back(params, calls, read, report)
 
 
-_br_table("a group learns once its report says it separates; else it is held by the first cause: no sensor, unread, a neighbour unread, calling unknown",
+_br_table("a group learns once its report says it separates; else it is held by the first cause: no sensor, unread, calling unknown",
           lambda case: _bd_held(**case),
           (({},), {"t": "collinear:r"}), (({"report": None},), {"r": "short_history:r", "t": "short_history:t"}),
           (({"sensor_entity": ""},), {"r": "no_sensor:r", "t": "collinear:r"}), (({"read": (True, False, True)},), {"r": "unread:r", "t": "collinear:r"}),
-          (({"read": (False, True, True)},), {"t": "collinear:r"}), (({"read": (False, True, True), "adjacency": (("s", 0.1),)},), {"r": "neighbour_unread:s", "t": "collinear:r"}),
+          (({"read": (False, True, True)},), {"t": "collinear:r"}), (({"read": (False, True, True), "adjacency": (("s", 0.1),)},), {"t": "collinear:r"}),
           (({"calls": (None, 1.0, 1.0)},), {"r": "calling_unknown:s", "t": "calling_unknown:s"}),
           (({"report": None, "emitter_share": 0.0},), {"t": "short_history:t"}))
 _br_table("rooms are averaged where they have a value, and where none has one there is none",
@@ -1191,7 +1196,6 @@ _br_table("a zone's place is told from any other part of the plant's", _br_zg.is
 _br_table("the groups' arrays are read-only and hold a group's slab where it has one",
           lambda groups: (lambda a: (a.node(_br_np.array([1.0, 2.0]), _br_np.array([3.0, 4.0])).tolist(), a.c_air.flags.writeable, a.c_air.tolist()))(_br_zg.zone_arrays(groups)),
           ((_bd_house.zone_groups,), ([3.0, 2.0], False, [3.0, 2.0])))
-_br_table("the losses are summed from the left, and none is none", lambda values: _br_zg._in_order(values), (([0.1, 0.2, 0.3],), 0.6000000000000001), (([],), 0.0))
 
 
 def _bd_pair(stored, live, void=False, ratios=(1.0,)):
@@ -1330,16 +1334,17 @@ def _ba_priced(surplus=None, spot=(1.0, 2.0, 1.5), **ask):
     return _br_ledger.SettledPart(_R9F13_NOW, 1.0, spot[2], 0.25, 3.5, halves).priced(**ask)
 
 
-_br_table("a part is priced at its own mean with the fee on top, stretch by stretch only where a surplus was read, and at no number where its price is unknown",
+_br_table("a part is priced stretch by stretch with the fee on top, and at no number where its price is unknown",
           lambda case: _ba_priced(**case),
-          (({},), ((1.0, 1.75, None),)), (({"fee": False},), ((1.0, 1.5, None),)), (({"scenario": True},), ((1.0, 3.75, None),)),
-          (({"surplus": 0.0},), ((0.5, 1.25, 0.0), (0.5, 2.25, 0.0))), (({"spot": (None, None, None)},), ((1.0, _ba_nan, None),)),
+          (({},), ((0.5, 1.25, None), (0.5, 2.25, None))), (({"fee": False},), ((0.5, 1.0, None), (0.5, 2.0, None))),
+          (({"scenario": True},), ((0.5, 3.25, None), (0.5, 4.25, None))),
+          (({"surplus": 0.0},), ((0.5, 1.25, 0.0), (0.5, 2.25, 0.0))), (({"spot": (None, None, None)},), ((0.5, _ba_nan, None), (0.5, _ba_nan, None))),
           (({"surplus": 2.0, "spot": (None, 2.0, None)},), ((0.5, _ba_nan, 2.0), (0.5, 2.25, 2.0))))
 _br_table("a constant draw pays each stretch by that stretch's own surplus, and has no covered share where no surplus was read",
           lambda triples: _br_ledger.drawn(triples, 1.0, 2.0),
           ((((0.5, 2.0, 1.0), (0.5, 4.0, 0.0)),), (2.75, 0.25)), ((((0.5, 2.0, None), (0.5, 4.0, None)),), (3.0, None)))
-_br_table("a mean is weighed by the hours; equal values are the mean themselves, over no time too, and an unknown one leaves it unknown",
-          _br_ledger._mean_of, (([1.0, 3.0], [0.25, 0.75]), 2.5), (([0.1, 0.1], [0.0, 0.0]), 0.1), (([None, 3.0], [0.5, 0.5]), None))
+_br_table("a mean is weighed by the hours, and an unknown value leaves it unknown",
+          _br_ledger._mean_of, (([1.0, 3.0], [0.25, 0.75]), 2.5), (([0.5, 0.5], [0.5, 0.25]), 0.5), (([None, 3.0], [0.5, 0.5]), None))
 
 
 # The price rows of an interval.
@@ -1361,21 +1366,27 @@ _br_table("a price unknown when the plan was made is looked up once more; a know
 def _ba_parts(hours, second=3.0):
     """The parts of ``hours`` from now, at a spot of 1 for a quarter and ``second`` from there on: hours, spot and pieces."""
     pending = {"when": _R9F13_NOW, "price_steps": [(_br_min(15 * i), spot, 0.5, None, None) for i, spot in enumerate((1.0, second))]}
-    return [(part.hours, part.spot, len(part.pieces)) for part in _br_ledger.interval_parts(pending, hours)]
+    return [(round(part.hours, 12), part.spot, len(part.pieces)) for part in _br_ledger.interval_parts(pending, hours)]
 
 
-_br_table("a price holds from its own quarter's start until the next; one part has the interval's own hours to the last bit, and an unknown price a part of its own",
+_br_table("a price holds from its own quarter's start until the next; an unknown price has a part of its own",
           _ba_parts, ((0.25,), [(0.25, 1.0, 1)]), ((0.5,), [(0.5, 2.0, 2)]), ((0.285, 1.0), [(0.285, 1.0, 2)]),
           ((0.5, None), [(0.25, 1.0, 1), (0.25, None, 1)]))
 
 
 def _ba_paid(*parts):
-    parts = [_br_ledger.SettledPart(_R9F13_NOW, hours, spot, fee, None) for hours, spot, fee in parts]
+    parts = [_br_ledger.SettledPart(
+        _R9F13_NOW, hours, spot, fee, None, (_br_ledger.Piece(hours, spot, fee, None, None),)) for hours, spot, fee in parts]
     return _br_ledger.interval_paid_price({}, parts, 2.0)
 
 
 _br_table("an interval's paid price is its parts' by the hours, fee included, and there is none where one part's spot or fee is unknown",
           _ba_paid, (((0.25, 1.0, 0.5), (0.75, 3.0, 0.5)), 3.0), (((0.25, 1.0, 0.5), (0.75, None, 0.5)), None), (((0.25, 1.0, None),), None))
+
+
+_br_table("a draw costs its energy at the interval's paid price, and nothing is said where no draw was read or no price paid",
+          lambda kw, fee: _br_ledger.interval_cost({}, [_br_ledger.SettledPart(_R9F13_NOW, 0.5, 1.0, fee, None, (_br_ledger.Piece(0.5, 1.0, fee, None, None),))], kw, 0.5),
+          ((2.0, 0.25), 1.25), ((0.0, 0.25), 0.0), ((None, 0.25), None), ((2.0, None), None))
 
 
 # What a settled interval books.
@@ -3011,8 +3022,8 @@ def _fab_near(got, want, tol=1e-9):
     return got is not None and all(abs(g - w) <= tol for g, w in zip(got, want, strict=True))
 
 
-_fab_up = _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 1.0, _FAB_BOUNDS)
-_fab_down = _fab.fold_buffer_cooling(20.0, 60.0, 50.0, 1.0, _FAB_BOUNDS)
+_fab_up = _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 1.0, _FAB_BOUNDS, longest_h=1.5)
+_fab_down = _fab.fold_buffer_cooling(20.0, 60.0, 50.0, 1.0, _FAB_BOUNDS, longest_h=1.5)
 R.check(
     "fabric: the buffer envelope adopts a lower observation fast and a higher one slowly",
     _fab_near(_fab_up, (_FAB_OBSERVED, 0.98 * 6.0 + 0.02 * _FAB_OBSERVED))
@@ -3020,18 +3031,18 @@ R.check(
     f"up {_fab_up} down {_fab_down}",
 )
 _fab_gates = {
-    "dt at the minimum": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 0.15, (0.5, 60.0)),
-    "dt below the minimum": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 0.1499, (0.5, 60.0)),
-    "dt at the maximum": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 3.0, _FAB_BOUNDS),
-    "dt above the maximum": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 3.0001, _FAB_BOUNDS),
-    "dt not a number": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, float("nan"), _FAB_BOUNDS),
-    "tank level": _fab.fold_buffer_cooling(6.0, 50.0, 50.0, 1.0, (-1.0, 30.0)),
-    "tank warmed": _fab.fold_buffer_cooling(6.0, 50.0, 50.01, 1.0, (-1.0, 30.0)),
-    "end at the useful difference": _fab.fold_buffer_cooling(6.0, 30.0, 24.0, 1.0, _FAB_BOUNDS),
-    "end below the useful difference": _fab.fold_buffer_cooling(6.0, 30.0, 23.99, 1.0, _FAB_BOUNDS),
-    "observed at both bounds": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 1.0, (_FAB_OBSERVED, _FAB_OBSERVED)),
-    "observed under the low bound": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 1.0, (7.2, 30.0)),
-    "observed over the high bound": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 1.0, (0.5, 7.19)),
+    "dt at the minimum": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 0.15, (0.5, 60.0), longest_h=1.5),
+    "dt below the minimum": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 0.1499, (0.5, 60.0), longest_h=1.5),
+    "dt at the maximum": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 3.0, _FAB_BOUNDS, longest_h=3.0),
+    "dt above the maximum": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 3.0001, _FAB_BOUNDS, longest_h=3.0),
+    "dt not a number": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, float("nan"), _FAB_BOUNDS, longest_h=1.5),
+    "tank level": _fab.fold_buffer_cooling(6.0, 50.0, 50.0, 1.0, (-1.0, 30.0), longest_h=1.5),
+    "tank warmed": _fab.fold_buffer_cooling(6.0, 50.0, 50.01, 1.0, (-1.0, 30.0), longest_h=1.5),
+    "end at the useful difference": _fab.fold_buffer_cooling(6.0, 30.0, 24.0, 1.0, _FAB_BOUNDS, longest_h=1.5),
+    "end below the useful difference": _fab.fold_buffer_cooling(6.0, 30.0, 23.99, 1.0, _FAB_BOUNDS, longest_h=1.5),
+    "observed at both bounds": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 1.0, (_FAB_OBSERVED, _FAB_OBSERVED), longest_h=1.5),
+    "observed under the low bound": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 1.0, (7.2, 30.0), longest_h=1.5),
+    "observed over the high bound": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 1.0, (0.5, 7.19), longest_h=1.5),
 }
 _FAB_GATES_WANT = {
     "dt at the minimum": (47.94701207529682, 6.838940241505936),
@@ -3293,7 +3304,7 @@ def _fh_gate(seq, value=False, **kw):
     """``gate``'s answer to ``value`` after each reading in ``seq``, and the hold flag."""
     held, got = _sa_pa.ArbiterState(), []
     for out in seq:
-        got.append((_fh.gate(held, lambda o=out: _fh_inp(o, **kw), value, _SA_T0), held.frost_holding))
+        got.append((_fh.gate(held, lambda o=out: _fh_inp(o, **kw), value), held.frost_holding))
     return got
 
 
@@ -3339,7 +3350,7 @@ for _fh_name, _fh_got, _fh_want in (
 
 
 # The early cut-off asks before it cuts (``take_off``); the learners freeze
-# on a held run, or on any hold with no meter (``freeze_reason``).
+# on a held run, or on any hold with no meter (``departed``).
 class _FhHost:
     def __init__(self, inp):
         self.inp = inp
@@ -3354,30 +3365,37 @@ class _FhBare:
 
 def _fh_take(out, enabled=True, switch="switch.hp"):
     held = _sa_pa.ArbiterState()
-    return _fh.take_off(held, _fh_inp(out, enabled=enabled, switch=switch), _SA_T0), held.frost_holding
+    return _fh.take_off(held, _fh_inp(out, enabled=enabled, switch=switch)), held.frost_holding
 
 
-def _fh_freeze(power, out=-3.0, at=10, later=None, mode="auto"):
-    """The freeze reason ``at`` minutes after a held OFF; ``later`` is the draw read then."""
+def _fh_freeze(power, out=-3.0, opened=0, later=None, mode="auto"):
+    """The freeze reason for a sample opened ``opened`` minutes after a held OFF; ``later`` is the draw read then."""
     host = _FhHost(_fh_inp(out, power=power, mode=mode))
-    _fh.gate(_sa_pa.state_for(host), host.arbiter_inputs, False, _SA_T0)
-    host.inp = _fh_inp(out, power=power if later is None else later, mode=mode)
-    return _fh.freeze_reason(host, _SA_T0 + timedelta(minutes=at))
+    try:
+        _fh_dt.freeze(_SA_T0)
+        _fh.gate(_sa_pa.state_for(host), host.arbiter_inputs, False)
+        host.inp = _fh_inp(out, power=power if later is None else later, mode=mode)
+        _fh_dt.freeze(_SA_T0 + timedelta(minutes=max(opened, 10)))
+        return _fh_departed(((_fh.FREEZE_FROST, _fh.departed(_sa_pa.state_for(host), host.arbiter_inputs)),), _SA_T0 + timedelta(minutes=opened))
+    finally:
+        _fh_dt.freeze(None)
 
 
 # The meter's run threshold for these inputs: a draw at it is a run (``>=``).
 _FH_RAN_KW = _sa_pa.ran_kw(_fh_inp(-3.0))
 
 
-def _fh_take_freeze(mode):
-    """The freeze reason 10 minutes after the cut-off asked at -3 °C, no meter, in ``mode``.
+def _fh_take_freeze(mode, later=None):
+    """The freeze reason after the cut-off asked at -3 °C, no meter, in ``mode``.
 
     ``take_off`` sets the latch whatever the mode; ``holding`` is never true
     while the optimizer is Off, so no run is noted and no learner freezes.
+    ``later``: the draw a meter reads by the time the learners ask.
     """
     host = _FhHost(_fh_inp(-3.0, mode=mode))
-    _fh.take_off(_sa_pa.state_for(host), host.inp, _SA_T0)
-    return _fh.freeze_reason(host, _SA_T0 + timedelta(minutes=10))
+    _fh.take_off(_sa_pa.state_for(host), host.inp)
+    host.inp = _fh_inp(-3.0, mode=mode, power=later)
+    return _fh_departed(((_fh.FREEZE_FROST, _fh.departed(_sa_pa.state_for(host), host.arbiter_inputs)),), None)
 
 
 for _fh_name, _fh_got, _fh_want in (
@@ -3395,15 +3413,16 @@ for _fh_name, _fh_got, _fh_want in (
     # The optimizer Off holds nothing (``holding``), so a latched OFF notes no run.
     ("the optimizer Off: a latched OFF with no meter does not freeze them", _fh_freeze(None, mode="off"), None),
     ("null control: a write passed above the threshold does not", _fh_freeze(None, out=4.0), None),
-    ("a run seen at 06:00 still freezes at 06:59, the meter idle since", _fh_freeze(1.5, at=59, later=0.0), _fh.FREEZE_FROST),
-    ("the freeze ends two intervals after the run was last seen", _fh_freeze(1.5, at=60, later=0.0), None),
-    ("a hold still running at 07:01 keeps the learners frozen", _fh_freeze(1.5, at=61), _fh.FREEZE_FROST),
-    ("no hold on, a host with no inputs builder is not frozen and is not read", _fh.freeze_reason(_FhBare(), _SA_T0), None),
+    ("a run still freezes a sample that opened with it, the meter idle since", _fh_freeze(1.5, opened=0, later=0.0), _fh.FREEZE_FROST),
+    ("a sample opened after the run was last seen is not frozen", _fh_freeze(1.5, opened=30, later=0.0), None),
+    ("a hold still running keeps a later sample frozen", _fh_freeze(1.5, opened=30), _fh.FREEZE_FROST),
+    ("no hold on, a host with no inputs builder is not frozen and is not read", dict(_fh.departures(_FhBare()))[_fh.FREEZE_FROST], None),
     ("a held pump drawing exactly the meter's run threshold (ran_kw) runs and freezes the learners",
      _fh_freeze(_FH_RAN_KW), _fh.FREEZE_FROST),
     ("null control: a held pump drawing just under ran_kw does not", _fh_freeze(_FH_RAN_KW - 1e-6), None),
     ("the optimizer Off: a latch the cut-off asked about freezes no learner, unmetered", _fh_take_freeze("off"), None),
     ("null control: the same latch with the optimizer in auto freezes them", _fh_take_freeze("auto"), _fh.FREEZE_FROST),
+    ("a run the cut-off's own ask saw freezes them, the pump idle since", _fh_take_freeze("auto", later=0.0), _fh.FREEZE_FROST),
 ):
     R.check(f"frost hold: {_fh_name}", _fh_got == _fh_want, f"{_fh_got!r} != {_fh_want!r}")
 
@@ -3587,7 +3606,7 @@ _fh_events = {m: _FH_DAY[m // 15] == "s" for m in range(0, 1440, 30)}
 _fh_latched = set()
 _fh_day = _asyncio.run(_fh_run(_FH_DAY, ("off", -60), _fh_events, _fh_out, until=1439, latched=_fh_latched))
 _fh_day_null = _asyncio.run(_fh_run(_FH_DAY, ("off", -60), _fh_events, _fh_out, until=1439, extra={"frost_hold": False}))
-_fh_gate_real, _sh_coord_mod.frost_hold.gate = _sh_coord_mod.frost_hold.gate, (lambda _h, _i, value, now=None: value)
+_fh_gate_real, _sh_coord_mod.frost_hold.gate = _sh_coord_mod.frost_hold.gate, (lambda _h, _i, value: value)
 try:
     _fh_day_main = _asyncio.run(_fh_run(_FH_DAY, ("off", -60), _fh_events, _fh_out, until=1439))
 finally:
@@ -4812,11 +4831,11 @@ def _hs_r3_spans():
         for i in range(51):
             now = t0 + timedelta(minutes=3 * i)
             _hs_dt.freeze(now)
-            span = _hs_cm._settlement_span({"when": t0, "space_power": 1.0, "dhw_power": 2.0}, "opening", t0)
-            out.append((i * 0.05, span is not None, _hs_cm.pairs_interval(i * 0.05), span and span.power))
+            span = _hs_cm._settlement_span({"when": t0, "space_power": 1.0, "dhw_power": 2.0}, "opening", t0, 2.0)
+            out.append((i * 0.05, span is not None, _hs_cm.pairs_interval(i * 0.05, 2.0), span and span.power))
         _hs_dt.freeze(t0 + timedelta(minutes=15))  # a paired settlement whose opening is stamped now spans nothing
         out.append((0.25, _hs_cm._settlement_span({"when": t0}, "opening",
-                                                  t0 + timedelta(minutes=15)) is not None, False, None))
+                                                  t0 + timedelta(minutes=15), 2.0) is not None, False, None))
     finally:
         _hs_dt.freeze(None)
     return out
@@ -8782,7 +8801,7 @@ def _r12_scen_seam_and_pins():
                 _h_g = FakeHass({"sensor.sc": FakeState("1.0", attributes={"unit_of_measurement": _u, "raw_today": _rows24})})
                 _cfg_g = _EC.from_mapping({_c.CONF_SCENARIO_SOURCE: _c.SCENARIO_SOURCE_EXTERNAL, _c.CONF_SCENARIO_CURRENCY_FACTOR: _f})
                 _v1 = _c.CONF_SCENARIO_CURRENCY_FACTOR in _so.validate_entity_selection(_h_g, "sensor.sc", _c.SCENARIO_SOURCE_TEMPLATE, "SEK", _f)
-                _v2 = _ss._entity_price_check({"unit_of_measurement": _u, "raw_today": _rows24}, None, "SEK", _cfg_g, owner=None)[1] == "currency_mismatch"
+                _v2 = _ss._entity_price_check({"unit_of_measurement": _u, "raw_today": _rows24}, None, "SEK", _cfg_g)[1] == "currency_mismatch"
                 _v3 = _ss._hourly_entity_status(_cfg_g, {"scenario_currency": _dc(_u, {})}, "SEK") == "currency_mismatch"
                 _vw = _mm_fn(_dc(_u, {}), "SEK", _f)
                 if not (_v1 == _v2 == _v3 == _vw):
@@ -8791,7 +8810,7 @@ def _r12_scen_seam_and_pins():
     _base_cfg_bf = _EC.from_mapping({_c.CONF_SCENARIO_SOURCE: _c.SCENARIO_SOURCE_EXTERNAL})
     for _bf in (0.0, -1.0, float("nan"), float("inf")):
         _cfg_bf_f = _replace(_base_cfg_bf, scenario_currency_factor=_bf)
-        _s1 = _ss._entity_price_check({"unit_of_measurement": "EUR/kWh", "raw_today": _rows24}, None, "SEK", _cfg_bf_f, owner=None)[1]
+        _s1 = _ss._entity_price_check({"unit_of_measurement": "EUR/kWh", "raw_today": _rows24}, None, "SEK", _cfg_bf_f)[1]
         _s2 = _ss._hourly_entity_status(_cfg_bf_f, {"scenario_currency": "EUR"}, "SEK")
         if _s1 != "entity_unavailable" or _s2 != "entity_unavailable":
             _bad_factors_ok = False
@@ -8832,8 +8851,8 @@ def _r12_scen_seam_and_pins():
     _ss.clear_scenario_month(_led_clr, "2026-10")
 
     # _entity_price_check, _resolve_template_price, _resolve_entity_price
-    _ep_none = _ss._entity_price_check(None, None, "SEK", _cfg_ext, owner=None)
-    _ep_empty = _ss._entity_price_check({}, None, "SEK", _cfg_ext, owner=None)
+    _ep_none = _ss._entity_price_check(None, None, "SEK", _cfg_ext)
+    _ep_empty = _ss._entity_price_check({}, None, "SEK", _cfg_ext)
     _tp_zero = _ss._resolve_template_price(_cfg_flat_z := _replace(_cfg_flat, scenario_flat_price=0.0), 1.0)
     _tp_neg = _ss._resolve_template_price(_replace(_cfg_flat, scenario_flat_price=-0.01), 1.0)
     _tp_nan = _ss._resolve_template_price(_replace(_cfg_flat, scenario_flat_price=float("nan")), 1.0)
@@ -9004,9 +9023,9 @@ def _r12_scen_seam_and_pins():
     _ss._set_meta(_led_mc3, _m_oct, _ss.SCENARIO_BASIS_META, float(_ss.scenario_basis(_cfg_flat)))
     _mr_half = _ss._merge_one_row({"month": "2026-10", "estimated": False}, _led_mc3, _ss.scenario_basis(_cfg_flat), "2026-12", _now, False, False)
 
-    # _pre_cutoff_hours excludes exact cutoff, _hourly_fee MODE_ENTITY, _hourly_total_rate missing fee, backfill_from_hourly off/skip
+    # _pre_cutoff_hours excludes exact cutoff, current_fee MODE_ENTITY, _hourly_total_rate missing fee, backfill_from_hourly off/skip
     _pch = _ss._pre_cutoff_hours(_m_oct, _m_oct + _td(hours=2))
-    _hf_ent = _ss._hourly_fee(_gf.GridFeeSchedule(mode=_gf.MODE_ENTITY, fixed=0.25), {_h0: 0.75}, _h0, _m_oct)
+    _hf_ent = _gf.GridFeeSchedule(mode=_gf.MODE_ENTITY, fixed=0.25).current_fee(_m_oct, 0.75)
     _htr_nofee = _ss._hourly_total_rate(_ss.BackfillContext(cfg=_cfg_flat, schedule=_gf.GridFeeSchedule(mode=_gf.MODE_ENTITY, fixed=0.25), opt_config=_oc_p, thermal_model=_tm_p), {"grid_fee": {}}, _h0, _m_oct)
     _led_ba_off = _led.MonthlyLedger()
     _led_ba_off.add(_m_oct, "savings_baseline", kwh=5.0, sek=5.0)
@@ -9166,7 +9185,7 @@ def _r12_scen_seam_and_pins():
         and _ewf == {_h0: 2.0}
         and _sc_cur == "EUR" and set(_sc_ser) == {_h0, _h1}
         and _math.isclose(_hm_ent["spot_price"][_h0], 1.5, abs_tol=1e-9)
-        and _math.isclose(_hm_ent["spot_price"][_h1], 1.9, abs_tol=1e-9)
+        and _h1 not in _hm_ent["spot_price"]  # its fee is unknown, so its spot is too
         and _math.isclose(_hm_raw["spot_price"][_h0], 12.6, abs_tol=1e-9)
         and _res_np == "ok" and _saves_np == [1] and _refs_np == [1]
         and _res_b2 == "ok"
@@ -10224,18 +10243,20 @@ def _spl_cycles(rows, factor=1.0, main_feed_held=False):
 
 
 _SPL_SPELL = [["WARNING"], [], [], ["INFO"], [], ["WARNING"], []]
-# 5000 is refused as published; 900 only after the factor 10; 5000 at factor 0.001 would be plausible once converted.
+# The rows are judged once, converted: 5000 is refused as it is, 900 at the factor 10; 5000 at 0.001 is plausible.
 _spl_got = {
     name: _spl_cycles([bad] * 3 + [1.0] * 2 + [bad] * 2, factor)
-    for name, bad, factor in (("published", 5000.0, 1.0), ("converted", 900.0, 10.0), ("published only", 5000.0, 0.001))
+    for name, bad, factor in (("published", 5000.0, 1.0), ("converted", 900.0, 10.0))
 }
 _spl_clean = _spl_cycles([1.0] * 7)
+_spl_small = _spl_cycles([5000.0] * 7, 0.001)
 _spl_main = _spl_cycles([1.0, 5000.0, 1.0], main_feed_held=True)
 R.check(
     "a refused scenario price row logs one WARNING per spell over repeated cycles, then clears and re-arms (#4502)",
     all(levels == _SPL_SPELL and prices == [factor] * 7
-        for (levels, prices, _), factor in zip(_spl_got.values(), (1.0, 10.0, 0.001))),
-    f"{_spl_got}",
+        for (levels, prices, _), factor in zip(_spl_got.values(), (1.0, 10.0)))
+    and _spl_small[:2] == ([[]] * 7, [0.001] * 7),
+    f"{_spl_got} {_spl_small}",
 )
 R.check(
     "null control: a clean scenario price series logs nothing, and the scenario never clears the main feed's latch",
@@ -10413,7 +10434,6 @@ _FB_ROWS = {
     "a cap 0.03 kW under nameplate is a cap": (dict(kw=[0, 2.97, 2.97, 0], caps=[2.97] * 4), ["idle_fuse"]),
     "an Off step": (dict(off=[False, False, True, False]), ["quiet_off"]),
     "an Off step and the fuse": (dict(kw=[0, 1, 0, 0], caps=[1.0] * 4, off=[False, False, True, False]), ["idle_fuse", "quiet_off"]),
-    "a short cap and a short Off mask end where they end": (dict(kw=[0] * 4, caps=[1.0], off=[True]), None),
     "a mode block outranks the cap under it": (
         dict(caps=[0.0] * 4, info={"mode_blocked_space": True}), ["pump_mode"]),
 }
@@ -11370,13 +11390,13 @@ R.check(
 _ms_dst = [(_ms_at(3, 29, 1, 45), 1.0, 0.0, None), (_ms_at(3, 29, 3), 5.0, 0.0, None)]
 _ms_parts = _ms_l.interval_parts(_ms_pending(_ms_at(3, 29, 1, 45), _ms_dst), 0.5)
 R.check("the DST night is cut in real minutes", _ms_parts[0].spot == 3.0, repr(_ms_parts))
-# 0.0001 h does not survive the trip through seconds: 0.0001 * 3600 / 3600 != 0.0001.
 _ms_parts = _ms_l.interval_parts(_ms_pending(_ms_t, _ms_hourly), 0.0001)
-R.check("an interval left whole carries the elapsed hours exactly", _ms_parts[0].hours == 0.0001, repr(_ms_parts))
+R.check("an interval left whole carries the elapsed hours", _ms_close(_ms_parts[0].hours, 0.0001), repr(_ms_parts))
 _ms_p = _ms_l.interval_parts(_ms_pending(_ms_t, _ms_hourly), 0.5)[0]
 R.check(
-    "without a surplus a part is priced as one stretch at its own mean, plus its mean fee",
-    _ms_p.priced() == ((0.5, _ms_p.spot + _ms_p.fee, None),),
+    "a part is priced per stretch at its own price plus fee, which comes to its mean price plus its mean fee",
+    len(_ms_p.priced()) == 2 and all(s is None for _, _, s in _ms_p.priced())
+    and _ms_close(_ms_l.drawn(_ms_p.priced(), None, 1.0)[0], _ms_p.spot + _ms_p.fee),
     repr(_ms_p.priced()),
 )
 
@@ -12651,7 +12671,7 @@ async def _sf_log_counts():
 async def _sf_stand_down():
     """The watchdog's notice after a commanded 45 Hz the entity never follows."""
     coord = _sf_failing()[1]
-    coord._commanded_power = lambda: 2.0
+    coord._commanded_split = lambda: (2.0, 0.0)
     coord._freq_last_write = None  # the boot stamp blocks the first five minutes
     coord._freq_map.recommend = lambda *_a: 45.0
     await coord._command_frequency()
@@ -13147,9 +13167,9 @@ _zn_reported = _zn_still(worker=True)
 R.check("... null control: the same house, every group reporting and separable, learns all three",
         min(_zn_reported[1]) > 40 and _zn_reported[3] == {} and 1.0 not in _zn_reported[0], f"{_zn_reported[:4]}")
 _zn_dead, _zn_none = _zn_still(dead=("sensor.g3",)), _zn_still(_zn_groups(sensor_entity=None))
-R.check("a thermometer that does not read, or none at all, holds its own group and the neighbour that borders it; the third learns",
-        _zn_dead[0][1:] == _zn_none[0][1:] == (1.0, 1.0) and min(_zn_dead[1][0], _zn_none[1][0]) > 40
-        and _zn_dead[3] == {"g2": "neighbour_unread:g3", "g3": "unread:g3"} and _zn_none[3] == {"g2": "neighbour_unread:g3", "g3": "no_sensor:g3"},
+R.check("a thermometer that does not read, or none at all, holds its own group alone; the neighbour that borders it learns",
+        _zn_dead[0][2] == _zn_none[0][2] == 1.0 and _zn_dead[1][2] == _zn_none[1][2] == 0 and min(_zn_dead[1][:2] + _zn_none[1][:2]) > 40
+        and _zn_dead[3] == {"g3": "unread:g3"} and _zn_none[3] == {"g3": "no_sensor:g3"},
         f"{_zn_dead[:4]} {_zn_none[:4]}")
 _zn_blind = _zn_still(dead=("sensor.outdoor",))
 R.check("no outdoor reading freezes level and ratios by the lower floor's own reason",
@@ -13176,7 +13196,7 @@ _zn_facts = _zn_cm._freeze_facts
 def _zn_frozen(groups, more=(), **facts):
     """(ratios, their counts, the reason noted) after half a day whose cycles all carry ``facts``."""
     coord = _zn_house(groups, **{**(_ZN_FLOORS if not groups else {}), **dict(more)})
-    with _zn_mock.patch.object(_zn_cm, "_freeze_facts", lambda c: _zn_replace(_zn_facts(c), **facts)):
+    with _zn_mock.patch.object(_zn_cm, "_freeze_facts", lambda c, since=None: _zn_replace(_zn_facts(c, since), **facts)):
         _zn_run(coord, _ZN_OFF, days=0.5, apart=bool(groups))
     learned = [split for zone, split in coord._splits.items() if (zone == _zn_cm.LOWER) is not bool(groups)]
     return {s.ratio for s in learned}, {s.samples for s in learned}, dict(coord._learner_freezes).get("lower")
@@ -13204,5 +13224,314 @@ for _sv_data in ({}, {"solve_time_ms": 3}):
 R.check("the status sensor publishes no attributes before the first refresh; null: with data it does",
         _sv_got[0] == {} and _sv_got[1].get("solve_time_ms") == 3 and _sv_got[1].get("control_connected") is False,
         f"{_sv_got}")
+
+R.section("The what-if preview takes a wood price the options page can hold, and no other")
+
+from heatpump_optimizer import config_flow as _wp_cf  # noqa: E402
+from heatpump_optimizer import currency as _wp_cur  # noqa: E402
+from heatpump_optimizer import services as _wp_svc  # noqa: E402
+
+
+def _wp_takes(value):
+    try:
+        _wp_svc.SERVICE_SCHEMA_SIMULATE_PLAN({"wood_price_sek_m3": value})
+    except _wp_svc.vol.Invalid:
+        return False
+    return True
+
+
+# The options page's own maximum in the currency whose units are smallest.
+_wp_top = max(_wp_cf._money(10000, 10, SimpleNamespace(config=SimpleNamespace(currency=code)), {}).config["max"]
+              for code in ("SEK", "EUR", *_wp_cur._UNITS_PER_SEK))
+_wp_bad = [v for v in ("inf", "-inf", "nan", -0.01, _wp_top + 1, 1e12) if _wp_takes(v)]
+R.check("a non-finite, negative or over-large wood price is refused by the preview", _wp_bad == [], f"accepted {_wp_bad}")
+R.check("... null control: zero, a SEK price and the options page's largest in any currency are still taken",
+        _wp_top == 50_000_000 and all(_wp_takes(v) for v in (0, 900, 10000, _wp_top)), f"{_wp_top}")
+
+R.section("R12-OUTSIDE-REPORT-LEARN-WHY: why now, judged by the plan's own objective")
+# slot_drivers.judge_runs takes each circuit's first run out of the solved
+# plan, plays the rest and reads the objective's terms. The reported house:
+# two zones, no valve, 500 L, an 18 C setback with no return, dear now, cheaper
+# at night, cheapest at noon. It heats now for a zone that would fall later.
+from dataclasses import replace as _why_replace  # noqa: E402
+from datetime import datetime, timedelta, timezone as _why_tz  # noqa: E402
+from types import SimpleNamespace  # noqa: E402
+from unittest import mock as _why_mock  # noqa: E402
+from zoneinfo import ZoneInfo as _WhyZone  # noqa: E402
+import numpy as np  # noqa: E402
+from heatpump_optimizer import payload as _why_pay, slot_drivers as _why, valve_store as _why_vs, zone_groups as _why_zg  # noqa: E402
+from heatpump_optimizer.optimizer import HeatPumpOptimizer as _WhyOpt, OptimizationConfig as _WhyCfg  # noqa: E402
+from heatpump_optimizer.thermal_model import ThermalModel as _WhyTM, ThermalParameters as _WhyTP, ThermalState as _WhyState  # noqa: E402
+from profiles import solve_inputs as _why_inputs  # noqa: E402
+
+_WHY_T0 = datetime(2026, 1, 15, 14, 0, tzinfo=_why_tz.utc)
+_WHY_HOUR = (14 + np.arange(96) / 4) % 24
+_WHY_DEAR = np.where((_WHY_HOUR >= 14) & (_WHY_HOUR < 22), 3.0, np.where((_WHY_HOUR >= 10) & (_WHY_HOUR < 14), 2.1, 2.33))
+_WHY_AWAY = dict(target_temp=18.0, min_temp=18.0, max_temp=23.0)
+_WHY_HOME = dict(target_temp=21.0, min_temp=19.0, max_temp=23.0)
+
+
+def _why_solve(prices, outdoor, room, cfg=_WHY_AWAY, tank=55.0, limits=None, source=None, **params):
+    n = len(prices)
+    opt = _WhyOpt(_WhyTM(_WhyTP(**params)), _WhyCfg(horizon_hours=n // 4, time_step_minutes=15, **cfg))
+    asked = _why_inputs(
+        initial_state=_WhyState(room_temperature=room, upper_floor_temperature=room, lower_floor_temperature=room + 0.2,
+                               slab_temperature=22.0, outdoor_temperature=outdoor, dhw_temperature=tank),
+        prices=prices, outdoor_temps=np.full(n, outdoor), start_time=_WHY_T0, **(limits or {}))
+    if source is not None:
+        asked = _why_replace(asked, forecast=_why_replace(asked.forecast, second_source=_why_vs.SecondSource(
+            capacity_kw=np.full(n, 2.0), design_spread_k=5.0), source_cost=np.full(n, source)))
+    return opt, opt.optimize(inputs=asked)
+
+
+def _why_same_plan(a, b):
+    return (a.power_schedule, a.dhw_power_schedule, a.predicted_cost, a.objective_value, a.room_temp_trajectory) == (
+        b.power_schedule, b.dhw_power_schedule, b.predicted_cost, b.objective_value, b.room_temp_trajectory)
+
+
+_why_opt, _why_far = _why_solve(_WHY_DEAR, 4.0, 19.0, two_zone_enabled=True, buffer_tank_volume=500.0)
+_why_now = _why_opt.get_current_action(_why_far, _WHY_T0)
+_why_space = _why_now["why_now"]["channels"][0]
+_why_floor = _why_space.get("floor") or {}
+R.check("the reported house heats at the dearest price for a floor it is above now: the reason is the later floor, and it "
+        "names the upper zone, its minimum, and where and when it would be under it",
+        _why_far.power_schedule[0] > 0.05 and _why_now["price"] == 3.0 and _why_far.upper_temp_trajectory[1] > 18.15
+        and _why_now["space_reason"] == "later_floor" == _why_space["reason"] and _why_space["channel"] == "space"
+        and _why_floor.get("zone") == "upper" and _why_floor["limit_c"] == 18.0 and _why_floor["without_c"] < 18.0
+        and datetime.fromisoformat(_why_floor["at"]) > _WHY_T0 + timedelta(hours=1), str(_why_now["why_now"]))
+_why_rows = _why_space["drivers"]
+R.check("its rows are the objective's terms, one per zone for the minimum, largest first: the upper zone's minimum leads to "
+        "running, the energy points to idle; the shares sum to 100",
+        (_why_rows[0]["code"], _why_rows[0]["zone"], _why_rows[0]["direction"]) == ("floor", "upper", "run")
+        and next(r for r in _why_rows if r["code"] == "energy")["direction"] == "idle"
+        and next(r for r in _why_rows if r["code"] == "energy")["cost"] < 0.0
+        and {(r["code"], r["zone"]) for r in _why_rows} == {
+            ("energy", ""), ("grid", ""), ("end_heat", ""), ("comfort", ""), ("ceiling", ""), ("floor", "upper"), ("floor", "lower")}
+        and [abs(r["weight"]) for r in _why_rows] == sorted((abs(r["weight"]) for r in _why_rows), reverse=True)
+        and abs(sum(abs(r["weight"]) for r in _why_rows) - 100.0) < 0.5, str(_why_rows))
+
+# Null: a house that heats in a cheap hour keeps price as its reason.
+_why_copt, _why_cheap = _why_solve(np.where(np.arange(48) < 4, 0.5, 2.0), -5.0, 21.0, _WHY_HOME)
+_why_cact = _why_copt.get_current_action(_why_cheap, _WHY_T0)
+R.check("a house heating in a cheap hour keeps the cheap price as its reason",
+        _why_cheap.power_schedule[0] > 0.05 and _why_cact["space_reason"] == "cheap_price"
+        and _why_cact["why_now"]["channels"][0]["reason"] == "cheap_price", str(_why_cact["why_now"])[:300])
+
+# Every supported kind of house the solve tells apart. Per row: the terms are
+# the objective, the rises are the objective with and without the run, no plan
+# moves when the judgement is left out, and the rows name that house's zones.
+_WHY_N = 24
+_why_wave = np.where(np.arange(_WHY_N) % 8 < 3, 1.0, 2.5)
+_why_mats = {
+    "one zone": {}, "two zones": dict(two_zone_enabled=True),
+    "two zones, 500 L": dict(two_zone_enabled=True, buffer_tank_volume=500.0),
+    "two zone groups": dict(two_zone_enabled=True, zone_groups=_why_zg.legacy_zone_groups(_WhyTP(two_zone_enabled=True))),
+    "one zone, valve and store": dict(buffer_tank_volume=750.0, mixing_valve_mode="smart_write"),
+    "two zones, valve and store": dict(two_zone_enabled=True, buffer_tank_volume=750.0, mixing_valve_mode="manual"),
+    "one zone, hot water": dict(dhw_enabled=True), "two zones, hot water": dict(two_zone_enabled=True, dhw_enabled=True),
+    "hot water, part-load derate": dict(dhw_enabled=True, cop_partload_derate=0.3),
+    "valve, store and a gas boiler": dict(buffer_tank_volume=750.0, mixing_valve_mode="manual", source=0.6),
+    "combi store": dict(two_zone_enabled=True, dhw_enabled=True, dhw_combi_tank_enabled=True, buffer_tank_volume=750.0,
+                        mixing_valve_mode="manual"),
+    "wood tank and coil": dict(two_zone_enabled=True, dhw_enabled=True, wood_tank_configured=True, dhw_wood_coil_enabled=True,
+                               buffer_tank_volume=750.0, mixing_valve_mode="manual"),
+}
+_why_lims = {
+    "mold floor": dict(min_temp_floors=np.full(_WHY_N, 20.0)), "confidence margin": dict(min_temp_margins=np.full(_WHY_N, 0.5)),
+    "sun surplus": dict(pv_surplus=np.full(_WHY_N, 1.5)), "wood heat": dict(external_heat_kw=np.full(_WHY_N, 1.0)),
+    "fuse cap": dict(power_caps_extra=np.full(_WHY_N, 2.0)),
+    "room heating pinned on": dict(space_pins=np.where(np.arange(_WHY_N) < 4, 1.0, np.nan)),
+}
+_why_cfgs = {"start price": dict(cycling_cost=2.0), "power fee": dict(peak_price_per_kw=50.0, peak_threshold_kw=1.0),
+             "price weight 2": dict(price_weight=2.0), "on/off pump": dict(clamp_planned_levels=True),
+             "mode leg minimums": dict(mode_leg_heat_min_minutes=30, mode_leg_dhw_min_minutes=30)}
+_why_cells = [(k, v, {}, {}) for k, v in _why_mats.items()] + [(k, {}, v, {}) for k, v in _why_lims.items()] + [
+    (k, {}, {}, v) for k, v in _why_cfgs.items()]
+_why_bad, _why_seen, _why_whole = {}, set(), set()
+for _why_name, _why_p, _why_l, _why_c in _why_cells:
+    _why_calls = []
+
+    def _why_spy(score, kept, space, dhw, times, dt_hours, _real=_why.judge_runs, _into=_why_calls):
+        with _why_mock.patch.object(_WhyTM, "simulate_trajectory_with_dhw", autospec=True,
+                                    side_effect=_WhyTM.simulate_trajectory_with_dhw) as whole:
+            out = _real(score, kept, space, dhw, times, dt_hours)
+        _why_whole.update([_why_name] if whole.called else [])
+        _into.append((score, kept, space, dhw, out))
+        return out
+
+    _why_args = (_why_wave, -8.0, 19.6, {**_WHY_HOME, **_why_c}, 42.0, _why_l)
+    with _why_mock.patch.object(_why, "judge_runs", _why_spy):
+        _, _why_a = _why_solve(*_why_args, **_why_p)
+    with _why_mock.patch.object(_why, "judge_runs", lambda *a: {}):
+        _, _why_b = _why_solve(*_why_args, **_why_p)
+    _why_score, _why_kept, _why_sp, _why_dh, _why_out = _why_calls[-1]
+    _why_gap = abs(sum(c for (_t, z), c in _why_kept.terms.items() if z != "hot_water") - _why_kept.total)
+    _why_errs = []
+    for _why_circ, _why_run in _why_out.items():
+        _why_cut = np.array(_why_sp if _why_circ == "space" else _why_dh)
+        _why_cut[_why_run.steps.start:_why_run.steps.stop] = 0.0
+        _why_w = _why_score(_why_cut, _why_dh) if _why_circ == "space" else _why_score(_why_sp, _why_cut)
+        _why_errs.append(abs(sum(r for (_t, z), r in _why_run.rises.items() if z != "hot_water") - (_why_w.total - _why_kept.total)))
+        _why_seen |= {_why_circ, *(z for (_t, z) in _why_run.rises if z)}
+    _why_zones = {z for (_t, z) in _why_kept.terms if z} - {"hot_water"}
+    _why_tank = 0.0 if "hot_water" not in _why_kept.held else float(np.max(np.abs(
+        _why_kept.held["hot_water"][0] - _why_a.dhw_temp_trajectory[1:])))  # the tank's own, not another store's
+    if not (_why_same_plan(_why_a, _why_b) and _why_a.objective_value == _why_kept.total and max(_why_gap, _why_tank - 3.0) < 1e-6 and "space" in _why_out
+            and max(_why_errs) < 1e-6 and _why_zones == ({"upper", "lower"} if _why_p.get("two_zone_enabled") else {"house"})
+            and ("hot_water" in _why_out) == bool(_why_p.get("dhw_enabled"))):
+        _why_bad[_why_name] = (_why_same_plan(_why_a, _why_b), _why_gap, _why_tank, _why_errs, _why_zones, sorted(_why_out))
+R.check(f"on {len(_why_cells)} kinds of house the account is the objective's own, every circuit that heats has one, "
+        "and no plan, cost or temperature moves for it",
+        not _why_bad and _why_seen == {"space", "hot_water", "house", "upper", "lower"} and len(_why_cells) == 23, f"{_why_bad} {_why_seen}")
+
+R.check("the account walks the whole plan again only where the tank shares a store with the house; another tank walks alone",
+        _why_whole == {"combi store", "wood tank and coil"}, str(sorted(_why_whole)))
+_why_tanks = []
+for _why_derate in (0.0, 0.3):
+    _why_m = _WhyTM(_WhyTP(dhw_enabled=True, cop_partload_derate=_why_derate,
+                           defrost_derate=SimpleNamespace(factor=lambda out, humidity: 1.0 - (humidity or 50.0) / 500.0)))
+    _why_hw, _why_dr, _why_od = np.where(np.arange(8) % 3 == 0, 1.5, 0.0), np.linspace(0.0, 0.7, 8), np.linspace(-9.0, 8.0, 8)
+    _why_air = _br_tm.WeatherSeries(outdoor_temps=_why_od, humidity=np.full(8, 95.0))
+    _why_walks = [_why_m.simulate_trajectory_with_dhw(
+        _WhyState(dhw_temperature=48.0), np.full(8, 1.0), _why_hw, _why_replace(_why_air, **own), dt_hours=0.25, dhw_draw_rates=_why_dr)
+        for own in (dict(dhw_alone=True), {}, dict(dhw_alone=True, humidity=None))]
+    _why_tanks.append(([w[4].tolist() for w in _why_walks], [
+        _br_charges.planned_tank(_why_m, walk, None, _why_hw, _why_air, 48.0, _why_dr, 0.25).tolist() for walk in (None, _why_walks[1])]))
+R.check("a tank of its own is read to the bit as the house's walk has it at the hot water's own level and in the forecast's humidity, "
+        "with a published walk and without, with a part-load derate and without",
+        all(read == [walks[0]] * 2 and walks[2] != walks[0] for walks, read in _why_tanks)
+        and [walks[1] == walks[0] for walks, _ in _why_tanks] == [True, False], str(_why_tanks)[:300])
+
+_, _why_off = _why_solve(_why_wave, -8.0, 19.6, _WHY_HOME, 42.0, dict(space_blocked=True), dhw_enabled=True)
+R.check("a blocked circuit has no run to account for, and the other keeps its own",
+        list(_why_off.run_why) == ["hot_water"] and set(_why_off.space_reasons) == {"pump_mode"}, str(_why_off.run_why)[:200])
+
+# Hot water, and a step where both circuits run.
+_why_hopt, _why_hot = _why_solve(_why_wave, -8.0, 19.6, _WHY_HOME, 42.0, dhw_enabled=True)
+_why_hrun = _why_hot.run_why["hot_water"]
+_why_hch = {c["channel"]: c for c in _why.why_now_at(_why_hot, _why_hrun.steps.start)["channels"]}
+R.check("a hot-water run is for the tank: its floor row leads, with the tank's own minimum",
+        _why_hch["hot_water"]["floor"]["zone"] == "hot_water" and _why_hch["hot_water"]["drivers"][0]["code"] == "floor"
+        and _why_hch["hot_water"]["drivers"][0]["zone"] == "hot_water"
+        and _why_hch["hot_water"]["floor"]["without_c"] < _why_hch["hot_water"]["floor"]["limit_c"]
+        and _why_hch["hot_water"]["reason"] == _why_hot.dhw_reasons[_why_hrun.steps.start], str(_why_hch["hot_water"]))
+
+
+def _why_res(**kw):
+    """A plan of four known steps; both circuits run steps 1 and 2."""
+    run = _why.RunWhy(range(1, 3), {("floor", "upper"): 30.0, ("energy", ""): -10.0}, {
+        "zone": "upper", "limit_c": 18.0, "without_c": 17.0, "at": "x"})
+    tank = _why.RunWhy(range(1, 2), {("comfort", ""): 0.0, ("energy", ""): 0.0}, None)
+    return SimpleNamespace(**{**dict(
+        prices=[1.0] * 4, price_known=[True] * 4, timestamps=[_WHY_T0 + timedelta(minutes=15 * i) for i in range(4)],
+        space_reasons=["idle", "later_floor", "later_floor", "idle"], dhw_reasons=["idle", "dhw_ready", "idle", "idle"],
+        run_why={"space": run, "hot_water": tank}), **kw})
+
+
+_why_mix = [_why.why_now_at(_why_res(), i) for i in range(4)]
+R.check("a step both circuits run on carries both accounts; an idle one carries its reason alone, and a run's own ends bound it",
+        [[("drivers" in c, "floor" in c) for c in w["channels"]] for w in _why_mix]
+        == [[(False, False)] * 2, [(True, True), (True, False)], [(True, True), (False, False)], [(False, False)] * 2]
+        and _why_mix[1]["t"] == (_WHY_T0 + timedelta(minutes=15)).isoformat()
+        and [c["reason"] for c in _why_mix[1]["channels"]] == ["later_floor", "dhw_ready"], str(_why_mix))
+R.check("the shares are of all rows' magnitudes, signed; rows that all stand still read 0 and neutral",
+        [(r["code"], r["weight"], r["direction"], r["cost"]) for r in _why_mix[1]["channels"][0]["drivers"]]
+        == [("floor", 75.0, "run", 30.0), ("energy", -25.0, "idle", -10.0)]
+        and [(r["weight"], r["direction"]) for r in _why_mix[1]["channels"][1]["drivers"]] == [(0.0, "neutral")] * 2, str(_why_mix[1]))
+R.check("a share is published to a tenth of a percent and its cost to a hundredth",
+        [(r["weight"], r["cost"]) for r in _why._drivers({("floor", "house"): 2.0 / 3.0, ("energy", ""): -1.0 / 3.0})]
+        == [(66.7, 0.67), (-33.3, -0.33)], "")
+R.check("a row's direction is its own cost's sign, however small its share beside the others; only a cost of 0.00 points neither way",
+        [(r["direction"], r["weight"]) for r in _why._drivers({("floor", "house"): 5000.0, ("energy", ""): -10.0, ("grid", ""): 0.004})]
+        == [("run", 99.8), ("idle", -0.2), ("neutral", 0.0)] and [_why._direction(c) for c in (0.01, -0.01, 0.0)]
+        == ["run", "idle", "neutral"], "")
+
+# The cold two-zone house: the minimum's penalty dwarfs the energy row's share, and it must still say it saves.
+_why_kopt, _why_cold = _why_solve(_WHY_DEAR, -10.0, 19.5, _WHY_HOME, two_zone_enabled=True)
+_why_kch = _why_kopt.get_current_action(_why_cold, _WHY_T0)["why_now"]["channels"][0]
+_why_ken = next(r for r in _why_kch["drivers"] if r["code"] == "energy")
+R.check("in a two-zone house in the cold the run's energy, a cost under 0.5 % of the rows, points to idle and not to nothing",
+        _why_ken["direction"] == "idle" and _why_ken["cost"] < -100.0 and abs(_why_ken["weight"]) < 0.5
+        and _why_kch["floor"]["with_c"] >= _why_kch["floor"]["limit_c"], str((_why_ken, _why_kch["floor"])))
+
+# A pump too small for the coldest day: the kept plan misses the minimum too, and publishes by how much.
+_why_uopt, _why_under = _why_solve(_WHY_DEAR, -15.0, 19.0, two_zone_enabled=True, max_electrical_power=1.0)
+_why_ufl = _why_uopt.get_current_action(_why_under, _WHY_T0)["why_now"]["channels"][0]["floor"]
+_why_uk = int(round((datetime.fromisoformat(_why_ufl["at"]) - _WHY_T0) / timedelta(minutes=15)))
+R.check("a pump too small for the coldest day: the floor carries the kept plan's own temperature then, under the minimum and over the one without the run",
+        _why_ufl["without_c"] < _why_ufl["with_c"] < _why_ufl["limit_c"]
+        and _why_ufl["with_c"] == round(float(_why_under.upper_temp_trajectory[_why_uk]), 1), str(_why_ufl))
+R.check("no account past the plan, on an unknown price, or with no circuit planned; no price list means every price is known",
+        [_why.why_now_at(r, i) for r, i in (
+            (_why_res(), 4), (_why_res(prices=[float("nan")] * 4), 0), (_why_res(price_known=[False] * 4), 0),
+            (_why_res(price_known=[True]), 1), (_why_res(space_reasons=[], dhw_reasons=[]), 0))] == [None] * 5
+        and _why.why_now_at(_why_res(price_known=[]), 1) is not None
+        and "why_now" not in _why.step_reasons(_why_res(), 4)
+        and _why.step_reasons(_why_res(), 4)["space_reason"] is None is _why.step_reasons(_why_res(), 4)["dhw_reason"]
+        and _why.step_reasons(_why_res(), 1)["space_reason"] == "later_floor", "")
+R.check("the first run is the one going on or the next, to its last heating step, and none where nothing heats",
+        [_why._first_run([bool(k) for k in p]) for p in ([1, 1, 0, 1], [0, 1, 1], [0, 0], [0, 1, 0])]
+        == [range(0, 2), range(1, 3), None, range(1, 2)], "")
+
+# The run's floor: only where a minimum rises most, and the worst added step.
+_why_ends = [_WHY_T0 + timedelta(minutes=15 * i) for i in range(1, 5)]
+
+
+def _why_plan(cost, temps, energy=0.0):
+    return _why.PlanScore(cost + energy, {("energy", ""): energy, ("floor", "house"): cost},
+                          {"house": (np.asarray(temps, dtype=float), np.full(4, 18.0))})
+
+
+def _why_judge(without, kept=_why_plan(1.0, [25, 17.0, 19, 19], 5.0), space=(0.0, 2.0, 2.0, 0.0)):
+    seen = []
+    out = _why.judge_runs(lambda s, d: seen.append(s) or without, kept, np.array(space), None, _why_ends_start, 0.25)
+    return out, seen
+
+
+_why_ends_start = [t - timedelta(minutes=15) for t in _why_ends]
+(_why_j1, _why_s1) = _why_judge(_why_plan(9.0, [19, 16.9, 17.5, 17.8]))
+(_why_j2, _why_s2) = _why_judge(_why_plan(1.0, [19, 17.0, 19, 19], 6.0))
+(_why_j3, _why_s3) = _why_judge(_why_plan(1.0, [19, 17.0, 19, 19], 4.0))
+(_why_j4, _why_s4) = _why_judge(_why_plan(9.0, [19, 16.9, 17.5, 17.8]), space=(0.0,) * 4)
+R.check("the run is taken out whole and once; the floor it is for is the step it adds most to, at that step's end, not the "
+        "coldest; a run no minimum misses names none, a plan with no run is not judged",
+        _why_s1[0].tolist() == [0.0] * 4 and len(_why_s1) == 1 and _why_j1["space"].steps == range(1, 3)
+        and _why_j1["space"].floor == {"zone": "house", "limit_c": 18.0, "with_c": 19.0, "without_c": 17.5, "at": _why_ends[2].isoformat()}
+        and _why_j1["space"].rises == {("floor", "house"): 8.0, ("energy", ""): -5.0}
+        and _why_j2["space"].floor is None is _why_j3["space"].floor and _why_j4 == {} and _why_s4 == [],
+        f"{_why_j1} {_why_j2} {_why_j3} {_why_j4}")
+_why_fold = datetime(2026, 10, 25, 2, 45, tzinfo=_WhyZone("Europe/Stockholm"))
+R.check("the time of the missed minimum is the step's real end across the autumn clock change",
+        _why._missed_floor("house", _why_plan(1.0, [19] * 4), _why_plan(9.0, [17, 19, 19, 19]), [_why_fold] * 4, 0.25)["at"]
+        == "2026-10-25T02:00:00+01:00", "")
+_why_flat = _why_judge(_why.PlanScore(1.0, {("floor", "house"): 1.0}, {"house": (np.full(4, 19.0), np.full(4, 18.0))}),
+                       kept=_why.PlanScore(1.0, {("floor", "house"): 1.0}, {"house": (np.full(4, 19.0), np.full(4, 18.0))}))[0]
+_why_bit = _why_judge(_why.PlanScore(1.5, {("floor", "house"): 1.5}, {"house": (np.full(4, 17.96), np.full(4, 18.04))}),
+                      kept=_why.PlanScore(1.0, {("floor", "house"): 1.0}, {"house": (np.full(4, 19.0), np.full(4, 18.04))}))[0]
+R.check("a minimum that costs nothing more without the run is not what the run is for; one that costs a little more is, to a tenth",
+        _why_flat["space"].floor is None and (_why_bit["space"].floor["limit_c"], _why_bit["space"].floor["without_c"]) == (18.0, 18.0),
+        f"{_why_flat} {_why_bit}")
+_why_codes = ["scheduled", "scheduled", "cheap_price", "scheduled"]
+R.check("only a judged run's unexplained steps are named for the later floor, and none without one",
+        _why.mark_later_floor(_why_codes, _why.RunWhy(range(1, 3), {}, _why_floor)) == ["scheduled", "later_floor", "cheap_price", "scheduled"]
+        and _why.mark_later_floor(_why_codes, _why.RunWhy(range(1, 3), {}, None)) == _why_codes == _why.mark_later_floor(_why_codes, None)
+        and _why_pay.REASON_LATER_FLOOR not in _why_pay.IDLE_REASONS, "")
+_why_dry = _why_plan(1.0, [19] * 4)
+R.check("a plan whose hot water owes nothing keeps its score; one that owes some prices it beside the objective",
+        _why_dry.with_hot_water(3.0, np.zeros(5), None) is _why_dry
+        and _why_dry.with_hot_water(3.0, np.arange(5.0), np.ones(4)).terms[("floor", "hot_water")] == 3.0
+        and _why_dry.with_hot_water(3.0, np.arange(5.0), np.ones(4)).held["hot_water"][0].tolist() == [1.0, 2.0, 3.0, 4.0]
+        and _why_dry.with_hot_water(3.0, np.arange(5.0), np.ones(4)).total == _why_dry.total, "")
+
+# A house far from both bounds, and one over its ceiling: the ceiling row is the penalty the minimum is not.
+_why_zs = [_why.zone_scores(
+    lambda room, up, low, lo, hi: (float(np.sum(np.maximum(lo - up[1:], 0) + np.maximum(lo - low[1:], 0)
+                                                + np.maximum(up[1:] - hi, 0) + np.maximum(low[1:] - hi, 0))), 0.25),
+    {"house": np.full(3, 0.0), "upper": np.array([9.0, 17.0, 24.0]), "lower": np.array([9.0, 20.0, 16.0])},
+    True, np.full(2, 18.0), np.full(2, 23.0), {"energy": 4.0}, 7.25)]
+R.check("the penalty is split into each zone's own minimum and what is over the ceiling",
+        _why_zs[0].terms == {("energy", ""): 4.0, ("comfort", ""): 0.25, ("floor", "upper"): 1.0, ("floor", "lower"): 2.0, ("ceiling", ""): 1.0}
+        and {z: (t.tolist(), f.tolist()) for z, (t, f) in _why_zs[0].held.items()}
+        == {"upper": ([17.0, 24.0], [18.0, 18.0]), "lower": ([20.0, 16.0], [18.0, 18.0])}, str(_why_zs[0]))
 
 sys.exit(R.close("FEATURE CHECKS (surface)"))

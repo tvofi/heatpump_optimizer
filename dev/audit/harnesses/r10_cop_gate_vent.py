@@ -37,6 +37,7 @@ import numpy as np  # noqa: E402
 from harness import FakeEntry, FakeHass, FakeState  # noqa: E402
 
 from heatpump_optimizer import const  # noqa: E402
+import solve_state  # noqa: E402,F401  (setters for the pipeline's read-only names)
 from heatpump_optimizer.drift import Cusum  # noqa: E402
 from heatpump_optimizer.thermal_model import ThermalParameters  # noqa: E402
 

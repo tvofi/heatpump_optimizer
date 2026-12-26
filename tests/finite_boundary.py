@@ -91,6 +91,7 @@ import numpy as np  # noqa: E402
 
 from harness import Results, FakeHass, FakeEntry, FakeState  # noqa: E402
 from heatpump_optimizer import const  # noqa: E402
+import solve_state  # noqa: E402,F401  (setters for the pipeline's read-only names)
 from heatpump_optimizer.entry_config import EntryConfig  # noqa: E402
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator  # noqa: E402
 from heatpump_optimizer import coordinator as _coord_mod  # noqa: E402
@@ -684,7 +685,7 @@ async def _save_debug(coord):
                 when=when, predicted_power_kw=1.0, actual_power_kw=1.2, predicted_temp=21.0,
                 actual_temp=21.2, predicted_cost=cost, actual_cost=0.6, outdoor_temp=-2.0,
                 humidity=80.0, cop_residual=0.1))
-            view = SimpleNamespace(accuracy=tracker, solve_failures=1, prices=[{}] * 96,
+            view = SimpleNamespace(accuracy=tracker, solve_failures=1, price_rows=96,
                                    integration_version="7.0.0")
             held.rows.append(debugger.cycle_row(view, payload, when, 12.5))
         held.snapshots = [{"t": at.isoformat(), "cycle": 0, "data": json.dumps(payload)}]

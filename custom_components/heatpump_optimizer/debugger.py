@@ -184,7 +184,7 @@ def cycle_row(
         "solve_wall_ms": solve_wall_ms,
         "payload_solve_time_ms": data.get("solve_time_ms"),
         "solve_failures": coordinator.solve_failures,
-        "prices_rows": len(coordinator.prices or ()),
+        "prices_rows": coordinator.price_rows,
         "weather_stale_h": data.get("weather_forecast_stale_hours"),
         "indoor_temp": data.get("indoor_temperature"),
         "outdoor_temp": data.get("outdoor_temperature"),
@@ -212,7 +212,7 @@ def _aware(raw: Any) -> str | None:
     return None if when is None else when.isoformat()
 
 
-def _repair(item: dict[str, Any], field: str, needs: set[str]) -> dict[str, Any] | None:
+def _repair(item: dict[str, Any], field: str, needs: frozenset[str] | set[str]) -> dict[str, Any] | None:
     """``item`` inside its domain, instants rewritten aware; ``None`` when it is not.
 
     A sample that is not a sample dict is the same refusal as a row outside
@@ -237,12 +237,16 @@ def _repair(item: dict[str, Any], field: str, needs: set[str]) -> dict[str, Any]
     return fixed
 
 
-def _kept(raw: dict[str, Any], field: str, needs: set[str]) -> list[dict[str, Any]]:
+def _kept(
+    raw: dict[str, Any], field: str, needs: frozenset[str] | set[str] = frozenset(),
+    repair: Callable[[Any], dict[str, Any] | None] | None = None,
+) -> list[dict[str, Any]]:
     """The stored items of ``field``; each bad one dropped alone."""
+    repair = repair or partial(_repair, field=field, needs=needs)
     items = raw.get(field)
     return [
         fixed for item in items
-        if isinstance(item, dict) and (fixed := _repair(item, field, needs)) is not None
+        if isinstance(item, dict) and (fixed := repair(item)) is not None
     ] if isinstance(items, list) else []
 
 
@@ -807,12 +811,8 @@ class DebugCollector:
         self.rows = _kept(raw, "rows", {"t"})
         self.snapshots = _kept(raw, "snapshots", {"t", "cycle", "data"})
         self.trace = _blocks(raw)
-        raw_fc = raw.get(issued_forecasts.SECTION_KEY)
-        self.issued_forecasts = [
-            fixed for item in raw_fc
-            if isinstance(item, dict)
-            and (fixed := issued_forecasts.repair_row(item, price_sources=const.PRICE_SOURCES)) is not None
-        ] if isinstance(raw_fc, list) else []
+        self.issued_forecasts = _kept(raw, issued_forecasts.SECTION_KEY, repair=partial(
+            issued_forecasts.repair_row, price_sources=const.PRICE_SOURCES))
         self.lifecycle = _kept(raw, "lifecycle", {"t", "event"})
         tests = raw.get("self_tests")
         self.self_tests = _parsed(tests) if isinstance(tests, str) else None
@@ -832,9 +832,13 @@ class DebugCollector:
         """Every block as stored, the open one encoded as it stands."""
         return self.trace + ([trace_encode(self._block)] if self._block else [])
 
+    @property
+    def _recording(self) -> bool:  # neither closed nor finished
+        return not (self._closed or self.final)
+
     def record_forecast(self, row: dict[str, Any]) -> None:
         """Append one encoded issued-forecast row while collecting."""
-        if self._closed or self.final:
+        if not self._recording:
             return
         self.issued_forecasts.append(row)
 
@@ -843,11 +847,14 @@ class DebugCollector:
         weather_stale_h: float | None = None, weather_fabricated: bool = False,
     ) -> None:
         """Record the horizon one committed solve was made from."""
-        row = issued_forecasts.encode_horizon(
-            solve_now, horizon, price_source=price_source, step_minutes=step_minutes,
-            price_sources=const.PRICE_SOURCES, weather_stale_h=weather_stale_h,
-            weather_fabricated=weather_fabricated,
-        )
+        try:
+            row = issued_forecasts.encode_horizon(
+                solve_now, horizon, price_source=price_source, step_minutes=step_minutes,
+                price_sources=const.PRICE_SOURCES, weather_stale_h=weather_stale_h,
+                weather_fabricated=weather_fabricated,
+            )
+        except ValueError:  # a row the reader refuses (an unset clock's year) never fails the solve
+            return
         if row is not None:
             self.record_forecast(row)
 
@@ -867,7 +874,7 @@ class DebugCollector:
 
     def sample(self, now: datetime, extra: Mapping[str, str]) -> None:
         """One minute of the trace: each mapped input's cell, and ``extra``'s."""
-        if self._closed or self.final or self.started_at is None:
+        if not self._recording or self.started_at is None:
             return
         if utc_elapsed_seconds(now, self.started_at) >= COLLECT_SPAN.total_seconds():
             return
@@ -889,7 +896,7 @@ class DebugCollector:
 
     def observe(self, coordinator: Any) -> None:
         """One listener call: time a solve's edges, record a newly published payload."""
-        if self._closed or self.final:
+        if not self._recording:
             return
         running = coordinator.optimization_running
         if running and self._solve_started is None:
@@ -977,7 +984,7 @@ class DebugCollector:
         }
 
     async def async_bundle(
-        self, coordinator: Any, diagnostics: Any = None, entry: Any = None,
+        self, coordinator: Any, diagnostics: Any = None, entry: HeatPumpOptimizerConfigEntry | None = None,
         limit: int | None = None,
     ) -> dict[str, Any]:
         """The ``hpo-debug/3`` bundle; with ``entry``, its replay half filled and the
