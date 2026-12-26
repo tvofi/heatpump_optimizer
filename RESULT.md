@@ -48,13 +48,13 @@ self-test body-patch rc=0 (36 s, logs/039.log)
 self-test regret-oracle rc=0 (40 s, logs/040.log)
 self-test self-tests-outside-seat rc=0 (553 s, logs/041.log)
 self-test cloud-dispatcher rc=0 (14 s, logs/042.log)
-self-test cloud-relay: NOT RUN to its end yet: running for 3 min, last line: ok   P12 long prepr (2026-11-13T08:49Z, 57 min): the same, the pass never inside the update
-self-test obligations-ledger: NOT RUN
-self-test post-merge-record-line: NOT RUN
-self-test post-merge-bookkeeping: NOT RUN
-self-test roster-queue-runner: NOT RUN
-self-test topic-grammar: NOT RUN
-self-test mutant-driver: NOT RUN
+self-test cloud-relay rc=0 (230 s, logs/043.log)
+self-test obligations-ledger rc=0 (3 s, logs/044.log)
+self-test post-merge-record-line rc=0 (0 s, logs/045.log)
+self-test post-merge-bookkeeping rc=0 (4 s, logs/046.log)
+self-test roster-queue-runner rc=0 (2 s, logs/047.log)
+self-test topic-grammar rc=0 (0 s, logs/048.log)
+self-test mutant-driver rc=0 (36 s, logs/049.log)
 self-test handover-prompt: NOT RUN
 self-test pr-merger: NOT RUN
 self-test moved-path-reader: NOT RUN
