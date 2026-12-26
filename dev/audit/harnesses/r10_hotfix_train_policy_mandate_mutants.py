@@ -92,7 +92,7 @@ def main(argv: list[str]) -> int:
         for mid, arm, rel, _o, _n in MUTANTS:
             print(f"{mid}  {rel}: {arm}")
         return 0
-    pick = [m for m in MUTANTS if not argv or m[0] in argv]
+    pick = mutant_guard.select(MUTANTS, argv, name=lambda m: m[0])
     mutant_guard.arm([MT, PF])
     bad = 0
     for m in pick:

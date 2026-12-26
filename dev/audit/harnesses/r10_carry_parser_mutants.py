@@ -452,6 +452,7 @@ def main(argv: list[str]) -> int:
         return 2
     orig = F.read_bytes()
     src = orig.decode()
+    mutant_guard.select([m[0] for m in MUTANTS + alternatives(src)], argv)
     want = set(argv)
     failed0, out0 = self_test()
     print(f"RESULT mutant=M0 failed={failed0} verdict={'baseline' if failed0 == 0 else 'BROKEN'}")

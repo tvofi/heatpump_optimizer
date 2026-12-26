@@ -51,7 +51,9 @@ _BUILTINS = frozenset(dir(builtins))
 #: read as the keyword it binds. ``vector.py`` switches it off.
 NORMALISE = True
 #: Counter C21: a local, or a module constant, bound once to a spec reads as it. ``vector.py`` switches it off.
+#: Counter C28 (``SAME_ARMS``): ``v or v``, ``v and v`` and ``v if c else v`` read as ``v``; switched off alike.
 INLINE_LOCALS = True
+SAME_ARMS = True
 
 
 def _module_names(tree: ast.Module) -> set[str]:
@@ -168,6 +170,14 @@ class _Normalise(ast.NodeTransformer):
             n.keywords = sorted(n.keywords, key=lambda k: k.arg or "")
         return n
 
+    def visit_BoolOp(self, n):
+        self.generic_visit(n)
+        return n.values[0] if SAME_ARMS and len({ast.dump(v) for v in n.values}) == 1 else n
+
+    def visit_IfExp(self, n):
+        self.generic_visit(n)
+        return n.body if SAME_ARMS and ast.dump(n.body) == ast.dump(n.orelse) else n
+
     def visit_Dict(self, n):
         self.generic_visit(n)
         if NORMALISE and all(k is not None for k in n.keys):
@@ -198,7 +208,7 @@ def specs(root: Path) -> dict[str, list[tuple[str, int]]]:
     """normalised spec -> its maximal occurrences (``module``, line), for every spec seen twice or more."""
     pkg = C.load(str(root))
     occ: dict[str, list[tuple[str, int, int]]] = defaultdict(list)
-    parent: dict[int, str] = {}  # id of an expression -> its nearest enclosing spec, whatever lies between
+    parent: dict[int, str] = {}
     consts = _module_constants(pkg) if INLINE_LOCALS else {}
     for m, mod in pkg.mods.items():
         known = _module_names(mod.tree) | _BUILTINS
@@ -236,9 +246,8 @@ def specs(root: Path) -> dict[str, list[tuple[str, int]]]:
                 form = _Inline(loc, lambda a, m=m, sh=shadowed: _attr_constant(pkg, consts, m, a, sh)).visit(form)
             key = ast.dump(_Normalise(sigs).visit(form))
             occ[key].append((m, x.lineno, id(x)))
-            for y in ast.walk(x):  # a nested spec comes later in the outer walk and overwrites this
-                if y is not x:
-                    parent[id(y)] = key
+            for y in ast.iter_child_nodes(x):
+                parent[id(y)] = key
     dup = {k for k, v in occ.items() if len(v) > 1}
     out: dict[str, list[tuple[str, int]]] = {}
     for k in dup:

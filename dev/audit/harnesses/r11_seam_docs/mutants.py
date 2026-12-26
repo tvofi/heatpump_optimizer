@@ -9,10 +9,15 @@ import pathlib
 import subprocess
 import sys
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+import mutant_guard  # noqa: E402 -- restores on a kill and refuses a leftover mutant
+
 ARMS = ("import sys; sys.argv = ['doc_claims.py']; import doc_claims as d; "
         "[getattr(d, n)() for n in ('check_mechanism_defaults', 'check_one_home', 'check_product_page')]; "
         "raise SystemExit(d.R.close('checks'))")
-F = pathlib.Path("tests/doc_claims.py"); orig = F.read_text()
+F = pathlib.Path("tests/doc_claims.py")
+mutant_guard.arm([str(F)], root=pathlib.Path.cwd())
+orig = F.read_text()
 M = {
  "M0 null (comment edit)": ("# fenced block of five lines or more shares 60 %", "# fenced block of five lines or more (null) shares 60 %"),
  "M1 dup_paragraph count": ("for locs in seen.values() if len(locs) > 1]", "for locs in seen.values() if len(locs) > 2]"),
