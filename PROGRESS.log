@@ -16,3 +16,4 @@
 1798250796 HB alive
 1798251005 HB waits for done-whole
 1798251164 DONE finished: result is final
+1798251383 DONE batchf-662463de-score: VERDICT FAIL published at ciproxy/batchf-662463de-score (arch-score 4 red-team checks, closure-check plan line missing --in-dir)
