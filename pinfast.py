@@ -713,6 +713,8 @@ class Box:
             self.stop = f"SCRIPT: {type(e).__name__}: {str(e)[:300]}"
         finally:
             quit_.set()
+            if keep.is_alive():
+                keep.join()   # a STOP note being read is read out before the last publish; none is read after it
             self.ended = True
             for t in self.trees:
                 mt.drop_tree(t)
