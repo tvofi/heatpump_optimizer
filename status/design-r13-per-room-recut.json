@@ -1,7 +1,8 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "b0311cf064da9ace951f77fff4b81ff7",
-  "updated_at": "2026-12-26T16:27:35Z",
-  "note": "dispatched to cloud-1"
+  "pushed_refs": [],
+  "updated_at": "2026-12-26T17:09:32Z",
+  "note": "done ref=13d3703a2a52565b8757109b44d96bc4360ab0eb (E8 + valve_ua diag)"
 }
