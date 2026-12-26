@@ -1,0 +1,50 @@
+PREDICT governance / wave-script AGREEMENT UNMERGED: HEAD does not merge into 959b258ff49d, and CI runs nothing on a conflict; merge the base first
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/accuracy.py:286 GUARD_OFF: if actual_temp is None or not np.isfinite(actual_temp):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/accuracy.py:535 BOOLOP: if standing and isinstance(raw_pending, list):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/accuracy.py:535 GUARD_OFF: if standing and isinstance(raw_pending, list):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/arbiter_record.py:151 GUARD_OFF: if self.supply_held:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/arbiter_record.py:156 RETURN_DEL: return dt_util.utcnow() if self.supply_held else self.held_a
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:1221 RETURN_DEL: return coord._learning_frozen(*keys, sample=learning_freeze.
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:6090 RETURN_DEL: return learning_freeze.reason(_freeze_facts(self, since or p
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:8983 GUARD_OFF: if indoor_frozen is None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/dhw_learning.py:712 GUARD_OFF: if cleared or self._frozen(CONF_DHW_TEMP_ENTITY, sample=Samp
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/drift.py:109 BOOLOP: return next((why for why, at in marks if at is not None and 
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/drift.py:109 CMP_BOUND: return next((why for why, at in marks if at is not None and 
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/drift.py:109 RETURN_DEL: return next((why for why, at in marks if at is not None and 
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/early_cutoff.py:123 RETURN_DEL: return dt_util.utcnow() if self.cut_this_cycle else self.cut
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/early_cutoff.py:179 GUARD_OFF: if held.cut_this_cycle:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/early_cutoff.py:210 CMP_BOUND: if now - held.cut_at >= MIN_OFF or _exempt(held.wiring.input
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/early_cutoff.py:210 GUARD_OFF: if now - held.cut_at >= MIN_OFF or _exempt(held.wiring.input
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/early_cutoff.py:213 RETURN_DEL: return False
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/frost_hold.py:173 GUARD_OFF: if held.frost_holding:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/frost_hold.py:175 RETURN_DEL: return _record(held).ran_at
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/presets.py:177 RETURN_DEL: return preset.heated_area_m2 * (1.0 - preset.upper_area_rati
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/presets.py:182 CLAMP_DROP: return round(max(0.1, _EMITTER_RADIATOR_LOOP_MASS_PER_M2 * _
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/presets.py:182 RETURN_DEL: return round(max(0.1, _EMITTER_RADIATOR_LOOP_MASS_PER_M2 * _
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/presets.py:231 GUARD_OFF: if preset.lower_emitter == EMITTER_FLOOR:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/pump_arbiter.py:2368 BOOLOP: if coord is not None and (held := _STATES.get(coord)) is not
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/pump_arbiter.py:2368 GUARD_OFF: if coord is not None and (held := _STATES.get(coord)) is not
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/setpoint_check.py:133 CMP_BOUND: or params.buffer_tank_volume >= BUFFER_STORE_MIN_VOLUME)
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/slab_seed.py:60 CMP_BOUND: fed = not params.zone_groups and not (params.two_zone_enable
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/slab_seed.py:63 CMP_BOUND: and params.slab_thermal_mass <= presets.radiator_loop_mass(h
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/slab_seed.py:64 RETURN_DEL: return math.inf if radiators else SLAB_SEED_MAX_ABOVE_ROOM_K
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/slab_seed.py:69 RETURN_DEL: return loop_stopped(reader), above_room_limit(config, params
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/slab_seed.py:74 CMP_BOUND: return return_c - room_c > limit_k
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/slab_seed.py:74 RETURN_DEL: return return_c - room_c > limit_k
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/slab_seed.py:100 GUARD_OFF: if hot_water_run(signals):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/slab_seed.py:102 GUARD_OFF: if defrost_interval(signals.defrosting):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/slab_seed.py:104 GUARD_OFF: if stopped:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/slab_seed.py:115 GUARD_OFF: if above_room(return_c, room_c, limit_k):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/slab_seed.py:117 RETURN_DEL: return set_aside(signals, stopped)
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/slab_seed.py:127 BOOLOP: if return_c is not None and refusal(return_c, state.room_tem
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/slab_seed.py:127 GUARD_OFF: if return_c is not None and refusal(return_c, state.room_tem
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/slab_seed.py:141 BOOLOP: high = value is not None and above_room(value, room_c, limit
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/slab_seed.py:142 GUARD_OFF: if value is None or set_aside(signals, stopped) is None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/slab_seed.py:152 BOOLOP: return value is not None and refusal(value, room_c, signals,
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/slab_seed.py:152 RETURN_DEL: return value is not None and refusal(value, room_c, signals,
+CI PREDICT: 43 unpinned site(s) the diff adds -- a warning; the body owes each a line under ## Unpinned sites
+CI PREDICT: an AGREEMENT refusal is CI's verdict under the base's copy of the lane, so an edit to the lane is graded by the copy it replaces: repair what the base's copy refuses, and a registration only the head's copy carries has no local repair (dev/audit/rca/R10-RCA-2671-WAVE-SCRIPT.md, cause 3): the body names it under ## Red checks
+CI PREDICT: 1 predicted red(s) on governance / wave-script against 381da76e7e8f -- repair before the handoff; the lines above name each arm's repair
+body_push: the predictor refuses this head (above); repair it, push the code, then the body
+body_push: REFUSED PREDICTOR
+exit 1
