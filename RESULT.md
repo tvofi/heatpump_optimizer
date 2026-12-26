@@ -17,7 +17,7 @@ self-test round-metrics rc=0 (202 s, logs/008.log)
 self-test session-yield rc=0 (9 s, logs/009.log)
 self-test plant-recall rc=0 (3 s, logs/010.log)
 self-test owner-only-launcher rc=0 (73 s, logs/011.log)
-self-test corpus-mirror: NOT RUN
+self-test corpus-mirror rc=0 (102 s, logs/012.log)
 self-test owner-only-channel: NOT RUN
 self-test loop-ledger: NOT RUN
 self-test field-coverage: NOT RUN
