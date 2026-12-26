@@ -12,7 +12,7 @@ wave-script: Refuse two readers of one concept that disagree rc=0 (25 s, logs/00
 wave-script: Show the agreement lane refusing each shape it exists to refuse rc=0 (1 s, logs/004.log)
 wave-script: Check the bug-class register against the rounds in the tree rc=0 (1 s, logs/005.log)
 structure rc=0 (98 s, logs/006.log)
-run.sh: NOT RUN to its end yet: running for 82 min, last line: [06:57:34] start  python3 tests/doc_claims.py
+run.sh: NOT RUN to its end yet: running for 85 min, last line: [07:04:20] start  python3 tests/cycle_lane.py
 features_actuation: NOT RUN
 features_inputs: NOT RUN
 card: NOT RUN
