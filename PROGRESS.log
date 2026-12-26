@@ -30,3 +30,6 @@
 1798266721 HB waits for done-whole
 1798266994 HB waits for done-whole
 1798267273 DONE finished
+1798267274 HALT ended the run 17453
+1798267274 HALT ciproxy/batch-tools2-25e21cba-whole stays as the box published it, f0d1e68919d0
+1798267274 DONE STOPPED: Your tree is replaced by a newer head; your result is published and kept. Stop now and end.
