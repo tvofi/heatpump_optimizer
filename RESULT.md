@@ -62,7 +62,7 @@ self-test open-driver rc=0 (1 s, logs/053.log)
 self-test ref-pruner rc=0 (1 s, logs/054.log)
 self-test round-closeout rc=0 (1 s, logs/055.log)
 self-test record-row-generator rc=0 (0 s, logs/056.log)
-self-test review-packet: NOT RUN
+self-test review-packet rc=0 (4 s, logs/057.log)
 self-test review-carry: NOT RUN
 self-test roster-editor: NOT RUN
 self-test roster-library: NOT RUN
