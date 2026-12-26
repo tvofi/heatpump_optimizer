@@ -33,3 +33,4 @@
 1798270447 HB alive
 1798270480 CKPT full table queued: 7 rows, 3 losses, 2 intervals, 8 draws, one width a zone against the base snapshot 561c80ea1410
 1798270486 HB waits for done-builder2
+1798270727 HB waits for done-builder2
