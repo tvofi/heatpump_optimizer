@@ -1,0 +1,15 @@
+{
+  "id": "ciproxy-disinfection-57c-form5",
+  "role": "fixer",
+  "model": "flash_lite",
+  "topic": "ciproxy-disinfection-57c-form5",
+  "pr": null,
+  "head": null,
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/ciproxy-disinfection-57c-form5.md",
+  "return_refs": [
+    "refs/heads/handoff/ciproxy-disinfection-57c-form5",
+    "refs/heads/handoff-body/ciproxy-disinfection-57c-form5"
+  ],
+  "created_at": "2026-12-26T12:11:53Z"
+}
