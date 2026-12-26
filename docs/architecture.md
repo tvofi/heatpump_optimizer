@@ -141,6 +141,9 @@ custom_components/heatpump_optimizer/
 │                         #   them, and what a stop at one costs the plan
 ├── runs.py               # What a compressor start is in a plan, which runs of
 │                         #   a relaxed plan ship, and the shortest run and pause
+├── solve_pipeline.py     # One solve from horizon to action, and the buffer that alone writes what it leaves
+├── solve_record.py       # What one solve plans with, and the settings turned into its fields
+├── fuse_advisor.py       # The monthly fuse what-if: its verdict and when it was reached
 ├── published_plan.py     # The solved half of the payload: the plan's horizon, slots and totals
 ├── plan_rows.py          # The horizon's steps as the row lists the plan sensors publish
 ├── plan_slots.py         # A channel's step schedule as the heating slots a plan publishes
@@ -180,6 +183,7 @@ custom_components/heatpump_optimizer/
 ├── running_signal.py     # Whether the compressor runs: one listener per pump
 │                         #   in every mode, its debounced edges to the start
 │                         #   counter and the duty-switch learner
+├── cycle_draw.py         # The meter's mean draw over a cycle: one owner, three readers
 ├── whatif.py             # The what-if's scratch copies, user slot and steady figure's two branches
 ├── wood_fuel.py          # Firewood price and the cheaper-than-pump rule
 │
@@ -243,6 +247,7 @@ custom_components/heatpump_optimizer/
 │                         #   integration asks
 ├── pump_arbiter.py       # Opt-in: writes the pump's mode and set-points per
 │                         #   plan step, and stands down on a manual change
+├── pump_slots.py         # The arbiter's slots: entity, reading, difference, writing service
 ├── arbiter_record.py     # The arbiter's held record per coordinator and
 │                         #   its store: what it wrote, reloaded on restart
 ├── flow_anchor.py        # The space flow floor's inlet: the sensors it reads,
@@ -364,8 +369,8 @@ custom_components/heatpump_optimizer/
 These modules import `homeassistant` at module level: `__init__`,
 `config_flow`, `coordinator`, `open_meteo`, `frontend`, the six entity
 platforms `sensor`, `binary_sensor`, `button`, `climate`, `switch`, `datetime`,
-and the supporting modules `accuracy`, `arbiter_record`, `assistant_flow`, `away`, `boost`, `circulation`, `currency`, `debugger`, `defrost`,
-`dhw_learning`, `diagnostics`, `duty_switch`, `early_cutoff`, `entity`, `fault_hold`, `fault_log`, `frost_hold`, `heat_curve`, `issues`, `legionella`, `notifier`, `number_restore`, `off_restore`, `pump_arbiter`, `repairs`, `room_record`, `running_signal`, `scenario_offer`, `services`, `settings_index`, `slab_keep`,
+and the supporting modules `accuracy`, `arbiter_record`, `assistant_flow`, `away`, `boost`, `circulation`, `currency`, `cycle_draw`, `debugger`, `defrost`,
+`dhw_learning`, `diagnostics`, `duty_switch`, `early_cutoff`, `entity`, `fault_hold`, `fault_log`, `frost_hold`, `heat_curve`, `issues`, `legionella`, `notifier`, `number_restore`, `off_restore`, `pump_arbiter`, `pump_slots`, `repairs`, `room_record`, `running_signal`, `scenario_offer`, `services`, `settings_index`, `slab_keep`,
 `store`, `supply_hold`. No module outside that set touches it: `inputs` takes
 its clock from its caller, and falls back to the standard library's UTC now.
 

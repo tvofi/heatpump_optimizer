@@ -231,6 +231,7 @@
   "configured_dhw_windows": "dhw",
   "coordinator._async_save_restored": "learning",
   "coordinator._restored_stores": "learning",
+  "coordinator.async_adopt_heat_loss_refit": "learning",
   "coordinator.async_arm_sysid": "learning",
   "coordinator.async_factory_reset": "learning",
   "coordinator._async_rewrite_entry": "learning",
@@ -276,7 +277,6 @@
   "coordinator._space_evidence": "learning",
   "coordinator._ceiling_frozen": "core",
   "coordinator._store_admitted": "learning",
-  "coordinator._warm_seeded": "core",
   "coordinator._watch_lift": "learning",
   "coordinator._with_sensor_advisor": "core",
   "coordinator.model_restart_advice": "views",
@@ -286,7 +286,7 @@
   "effective_config": "core",
   "mode": "core",
   "month_channel_totals": "core",
-  "prices": "fetch",
+  "price_rows": "fetch",
   "record_setpoint_override": "core",
   "system_identification_active": "core",
   "target_temperature": "core",
@@ -297,6 +297,10 @@
   "async_apply_held": "core",
   "coordinator._publish_uncycled": "core",
   "coordinator.predicted_next_room_temp": "core",
-  "coordinator._capture_whatif": "core"
+  "coordinator._capture_whatif": "core",
+  "_note_blocked_channels": "core",
+  "_pipeline": "core",
+  "_solve_landed": "core",
+  "_solve_tail": "core"
  }
 }
