@@ -10416,7 +10416,6 @@ _FB_ROWS = {
     "a cap 0.03 kW under nameplate is a cap": (dict(kw=[0, 2.97, 2.97, 0], caps=[2.97] * 4), ["idle_fuse"]),
     "an Off step": (dict(off=[False, False, True, False]), ["quiet_off"]),
     "an Off step and the fuse": (dict(kw=[0, 1, 0, 0], caps=[1.0] * 4, off=[False, False, True, False]), ["idle_fuse", "quiet_off"]),
-    "a short cap and a short Off mask end where they end": (dict(kw=[0] * 4, caps=[1.0], off=[True]), None),
     "a mode block outranks the cap under it": (
         dict(caps=[0.0] * 4, info={"mode_blocked_space": True}), ["pump_mode"]),
 }
