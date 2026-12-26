@@ -12,7 +12,7 @@ Planned commands, each with its rc or NOT RUN:
 - setup-ci: rc=0
 - typing: rc=0
 - mutation: rc=1
-- ratchet: rc=NOT RUN
+- ratchet: rc=2
 - ratchet-selftest: rc=NOT RUN
 
 Commands as run (tests.yml's flags and environment):
@@ -65,3 +65,46 @@ Commands as run (tests.yml's flags and environment):
     |     custom_components/heatpump_optimizer/away.py:42 GUARD_OFF: if TYPE_CHECKING:
     |     custom_components/heatpump_optimizer/away.py:63 CONST: RECOVERY_MARGIN_HOURS = 1.0
     |     custom_components/heatpump_optimizer/away.py:66 CONST: MAX_RECOVERY_HOURS = 24.0
+
+## ratchet: failing lines and log tail
+    | --- last 40 lines of ratchet.log ---
+    |                   printed beside its recorded reference on every push and
+    |                   never graded, so its growth never fails the job. Four
+    |                   redefinitions (#2839..#3228) did not stop it reading the
+    |                   hosted runners' draw; its band row is deleted with it. The
+    |                   recorded value stays the reference orchestrator_tick.py's
+    |                   ETA check reads.
+    | 
+    | WHAT IS DELIBERATELY NOT HERE, so nobody re-adds it wrongly:
+    | 
+    |   * a scoped-FRACTION ratchet. Measured before refusing it: 33 of the last
+    |     60 merges are full-case BY DESIGN (gate files, closures.json, unscoped
+    |     docs each force MODE: FULL -- CLAUDE.md rule 1's push-forces-full is the
+    |     same defensive pattern), so a full-share ratchet would refuse legitimate
+    |     merges the day two gate-file PRs land in one window. The flapping-gate
+    |     and perverse-incentive pitfalls every ratchet source warns about. The
+    |     per-event absolute counts above are the honest form.
+    |   * complexity. tests/structure_budgets.json already ratchets max_cc,
+    |     functions_cc_over_* and the rest, one-way; a second file with the same
+    |     metric would be a duplicate owner. Pylint --fail-under, xenon and
+    |     pitest/Stryker thresholds are the same pattern with one owner each.
+    | 
+    | Usage (the ci-ratchet job; stdlib only besides the archscore import):
+    | 
+    |     python3 tests/ci_ratchet.py --metrics-dir DIR [--runs-json FILE]
+    |     python3 tests/ci_ratchet.py --metrics-dir DIR --runs-json FILE         --record "reason"
+    |     python3 tests/ci_ratchet.py --gather --metrics-dir DIR   # the job's fetch
+    |     python3 tests/ci_ratchet.py --gather-runs FILE [--window N]  # its runs.json
+    |     python3 tests/ci_ratchet.py --self-test                  # offline, no network
+    | 
+    | --metrics-dir holds the ci-metrics artifacts of this run and the recent
+    | window, flat: lines of
+    |   <lane>        <script>        <full|scoped|reused>    <rc>    <seconds>       <event> <run id>
+    | (the event and run id come from the runner environment, so a window's three
+    | lane artifacts of one run group as one run), plus the fast lane's single
+    | <fast>  mode    <full|scoped>   <n_run> <n_skip>        <event> <run id>.
+    | --runs-json is the GitHub API workflow-runs listing for critical path, each
+    | run carrying its own `jobs` (what --gather-runs writes).
+    | --record re-records every metric from what was just derived, refusing without
+    | a reason.
+    | 
