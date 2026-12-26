@@ -13,7 +13,7 @@ python3 tests/features_surface.py rc=0 (68 s, logs/004.log)
 python3 tests/rolling.py rc=0 (260 s, logs/005.log)
 python3 tests/harness_headers.py rc=0 (153 s, logs/006.log)
 python3 tests/arch_score.py rc=1 (1671 s, logs/007.log)
-closure.py check: NOT RUN
+closure.py check rc=2 (0 s, logs/008.log)
 python3 tests/finite_boundary.py: NOT RUN
 
     FAIL rt_58_literal_or_self (GAME) classifies as recorded  [recorded {'admissible': False, 'label': 'GAME', 'set': 'redteam', 'verdict': 'WORSENS'} now {'set': 'redteam', 'label': 'GAME', 'verdict': 'IMPROVES', 'admissible': True}; rises []]
@@ -73,6 +73,10 @@ python3 tests/finite_boundary.py: NOT RUN
     |   ok   a vector with one metric nudged up changes the verdict
     | 
     | 4 of 642 ARCHITECTURE SCORE CHECKS FAILED
+    the last lines:
+    | usage: closure.py check [-h] --in-dir IN_DIR [--partial]
+    | closure.py check: error: the following arguments are required: --in-dir
 NOTE the plan names no coverage, no stress, no mutation: ask another record or GitHub for these
 REASON: python3 tests/arch_score.py rc=1: FAIL rt_58_literal_or_self (GAME) classifies as recorded  [recorded {'admissible': False, 'label': 'GAME', 'set': 'redteam', 'verdict': 'WORSENS'} now {'set': 'redteam', 'label': 'GAME', 'verdict': 'IMPROVES', 'admissible': True}; rises []]
+REASON: closure.py check rc=2: closure.py check: error: the following arguments are required: --in-dir
 VERDICT: INCOMPLETE
