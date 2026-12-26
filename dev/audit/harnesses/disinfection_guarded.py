@@ -45,13 +45,20 @@ def heat_held(params, state):
     return held if getattr(params, "combi_tank_active", False) else held + params.buffer_tank_thermal_mass * state.buffer_tank_temperature
 
 
-def live(w, due_in, off, hours, seed=0):
+def live(w, due_in, off, hours, seed=0, max_outlet=None, free=False):
     import numpy as np
     from homeassistant.util import dt as dt_util
     from disinfection_solve import ENDS, KEYS, START, delivered, problem, solve, the_walk
 
+    extra_cfg = {}
     if off:
-        w = {**w, "config": {**w["config"], "dhw_legionella_enabled": False}}
+        extra_cfg["dhw_legionella_enabled"] = False
+    if max_outlet is not None:
+        extra_cfg["heat_pump_max_outlet_temp"] = float(max_outlet)
+    if free:
+        extra_cfg["dhw_free_disinfection_enabled"] = True
+    if extra_cfg:
+        w = {**w, "config": {**w["config"], **extra_cfg}}
     params, cfg, state, px, *series = problem(w)
     if seed:
         px = px * (1 + 1e-6 * np.random.default_rng(seed).uniform(-1, 1, len(px)))
@@ -65,6 +72,10 @@ def live(w, due_in, off, hours, seed=0):
     credited = first = opened = None
     tries, last_try, held_q, bill, kwh = 0, None, 0, 0.0, 0.0
     store, short, cold, warm = [round(float(state.dhw_temperature), 2)], 0.0, 0.0, 0.0
+    room_log = [float(state.room_temperature)]
+    upper_log = [float(state.upper_floor_temperature if state.upper_floor_temperature is not None else state.room_temperature)]
+    lower_log = [float(state.lower_floor_temperature if state.lower_floor_temperature is not None else state.room_temperature)]
+    floor_log, target_log, ceil_log, need_log, px_log = [], [], [], [], []
     for q in range(int(hours * 4)):
         dt_util.freeze(t0 + timedelta(minutes=15 * q))
         asyncio.run(guard.async_observe(store[-1], None))  # before the plan, as the coordinator reads: a credit is in it
@@ -135,6 +146,18 @@ def live(w, due_in, off, hours, seed=0):
         kwh += (space + hot_used) / 4
         bill += (space + hot_used) / 4 * float(px[q % len(px)])
         store.append(round(float(got[4][k + 1]), 2))
+        room_log.append(float(got[0][k + 1]))
+        if d.get("upper") and got[2] is not None and got[3] is not None:
+            upper_log.append(float(got[2][k + 1]))
+            lower_log.append(float(got[3][k + 1]))
+        else:
+            upper_log.append(float(got[0][k + 1]))
+            lower_log.append(float(got[0][k + 1]))
+        floor_log.append(float(base["floor"][q % len(base["floor"])]))
+        target_log.append(float(base["target"][q % len(base["target"])]))
+        ceil_log.append(float(base["ceil"][q % len(base["ceil"])]))
+        need_log.append(float(base["need"][q % len(base["need"])]))
+        px_log.append(float(px[q % len(px)]))
         air = [float(got[i][k + 1]) for i in (2, 3) if got[i] is not None and d.get("upper")] or [float(got[0][k + 1])]
         short += max(float(base["need"][q % len(base["need"])]) - store[-1], 0.0) / 4
         cold += max(float(base["floor"][q % len(base["floor"])]) - min(air), 0.0) / 4
@@ -142,21 +165,34 @@ def live(w, due_in, off, hours, seed=0):
         if k:
             state = dataclasses.replace(state, **{ENDS[key]: float(got[i][2]) for i, key in enumerate(KEYS) if d.get(key) and got[i] is not None},
                                         **{ENDS[key]: d[key][2] for key in ("buffer", "wood") if d.get(key)}, outdoor_temperature=float(turn(series[0])[2]))
+    from heatpump_optimizer import optimizer as O
+    from heatpump_optimizer.dhw_planner import hot_water_breach_cost
     from heatpump_optimizer.thermal_model import ThermalModel
+    model_end = ThermalModel(params)
     left = heat_held(params, state) - held0
-    even = bill - left / ThermalModel(params).compute_cop_dhw(float(np.mean(series[0])), store[-1]) * float(np.mean([px[q % len(px)] for q in range(int(hours * 4))]))
+    px_arr = np.asarray(px_log, dtype=float)
+    even = bill - left / model_end.compute_cop_dhw(float(np.mean(series[0])), store[-1]) * float(np.mean(px_arr))
+    floor_arr, target_arr, ceil_arr = np.asarray(floor_log), np.asarray(target_log), np.asarray(ceil_log)
+    band_arr = np.maximum(target_arr - floor_arr, 1.0)
+    opt_end = O.HeatPumpOptimizer(model_end, cfg)
+    penalty, pull = opt_end._comfort_terms(
+        np.asarray(room_log), np.asarray(upper_log), np.asarray(lower_log),
+        target_arr, floor_arr, ceil_arr, band_arr)
+    dhw_breach = hot_water_breach_cost(np.asarray(need_log), np.asarray(store), px_arr) * cfg.price_weight
+    score = cfg.price_weight * even + penalty + pull + dhw_breach
     return {"credited_h": credited, "tries_given_up": tries, "started_h": opened, "held_from_h": first, "held_h": held_q / 4, "top": max(store), "water_short": round(short, 2),
             "cold": round(cold, 2), "warm": round(warm, 2), "kwh": round(kwh, 1), "bill": round(bill, 2),
-            "left": round(left, 2), "even": round(even, 2)}
+            "left": round(left, 2), "even": round(even, 2), "comfort_cost": round(penalty + pull, 2),
+            "dhw_breach": round(dhw_breach, 2), "score": round(score, 2)}
 
 
-def one(life, seed=0):
+def one(life, seed=0, max_outlet=None, free=False):
     warnings.simplefilter("ignore")
     due_in, cycle, hours, row = life.split()
-    head = {"row": row, "due_in": float(due_in), "cycle": cycle}
+    head = {"row": row, "due_in": float(due_in), "cycle": cycle, **({"max_outlet": max_outlet} if max_outlet is not None else {}), **({"free": True} if free else {})}
     try:
         (w,) = [w for name, w in json.loads(HOUSES.read_text()) if f"#{row} " in name]
-        return {**head, **live(w, float(due_in), cycle == "off", float(hours), seed)}
+        return {**head, **live(w, float(due_in), cycle == "off", float(hours), seed, max_outlet, free)}
     except Exception as err:  # noqa: BLE001 -- a house that fails is a row
         return {**head, "error": f"{type(err).__name__}: {err}"[:300]}
 
@@ -167,12 +203,14 @@ def main() -> int:
     ap.add_argument("--jobs", type=int, default=os.cpu_count())
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--lives", default=LIVES)
+    ap.add_argument("--max-outlet", type=float, default=None)
+    ap.add_argument("--free", action="store_true")
     args = ap.parse_args()
     lives = [x for x in args.lives.split(";") if x.strip()]
     bad = 0
     with ProcessPoolExecutor(args.jobs, mp_context=multiprocessing.get_context("spawn"), initializer=enter,
                              initargs=(args.tree.resolve(),), max_tasks_per_child=1) as pool:
-        for got in pool.map(one, lives, [args.seed] * len(lives)):
+        for got in pool.map(one, lives, [args.seed] * len(lives), [args.max_outlet] * len(lives), [args.free] * len(lives)):
             bad += "error" in got
             print(json.dumps(got), flush=True)
     print(f"{len(lives)} lives, {bad} failed:", "NOT WHOLE" if bad else "COMPLETE")
