@@ -9,8 +9,8 @@ self-test launch rc=0 (0 s, logs/000.log)
 self-test tick-loop rc=0 (118 s, logs/001.log)
 self-test heartbeat-andon rc=0 (1 s, logs/002.log)
 self-test beat-job-rows rc=0 (72 s, logs/003.log)
-self-test selftest-absorb: NOT RUN
-self-test hooks-setup: NOT RUN
+self-test selftest-absorb rc=0 (4 s, logs/004.log)
+self-test hooks-setup rc=0 (155 s, logs/005.log)
 self-test offline-spy: NOT RUN
 self-test agy-local-ports: NOT RUN
 self-test throwaway-git-helper: NOT RUN
