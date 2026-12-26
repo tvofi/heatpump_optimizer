@@ -1,0 +1,210 @@
+#!/usr/bin/env python3
+"""Solve time and solver evaluations of two trees on the replayed houses.
+
+    python3 tools/replay/release_speed.py OLD NEW [--fixture F] [--rounds 3]
+    python3 tools/replay/release_speed.py --selftest
+
+OLD and NEW are git refs. Each is checked out in a temporary worktree and
+replayed by its own ``tests/replay.py`` (the only replay path), over this
+checkout's fixtures, one process at a time. A round runs OLD, NEW and OLD a
+second time (the null), in an order that rotates between rounds. Per house it
+prints each arm's median and spread of the solve CPU time summed over the
+replay, the reference solve beside each time (``stress.reference_solve``,
+sampled around every solve), and the scipy evaluations.
+
+RED (rc 1) only beyond the command's own null: NEW/OLD of the time over the
+reference exceeds the widest OLD/OLD reading (either direction), or NEW's
+evaluations exceed OLD's by more than the null moved them. rc 2 means it could
+not measure. ``--plant F`` slows NEW's solves by the factor F (a self-test).
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import statistics
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+FIXTURES = ROOT / "tests" / "replay"
+MARK = "RELEASE_SPEED "
+ARMS = ("old", "new", "null")
+
+
+def child(tree: Path, fixture: Path, plant: float) -> dict:
+    """One replay of ``fixture`` by ``tree``'s harness, timing its solves."""
+    os.chdir(tree)
+    sys.path[:0] = [str(tree / p) for p in ("tests", "custom_components", "tests/hastub")]
+    import stress  # first: it pins BLAS threads before numpy loads
+    import tracemalloc
+
+    import replay
+    from heatpump_optimizer import optimizer as om
+
+    # The replay traces memory on alternate cycles; a traced solve is slower.
+    tracemalloc.start = tracemalloc.stop = lambda *a, **k: None
+    tracemalloc.get_traced_memory = lambda: (0, 0)
+
+    solves: list[tuple[float, float]] = []  # (solve CPU ms, reference CPU ms)
+    evals = [0]
+    minimize, optimize = om._scoped_minimize, om.HeatPumpOptimizer.optimize
+
+    def counting(*a, **k):
+        res = minimize(*a, **k)
+        evals[0] += int(getattr(res, "nfev", 0) or 0) + int(getattr(res, "njev", 0) or 0)
+        return res
+
+    def timed(*a, **k):
+        before = stress.reference_solve()[1]
+        began = time.process_time()
+        out = optimize(*a, **k)
+        took = time.process_time() - began
+        if plant > 1.0:
+            end = time.process_time() + took * (plant - 1.0)
+            while time.process_time() < end:
+                pass
+            took *= plant
+        solves.append((took * 1000.0, (before + stress.reference_solve()[1]) / 2.0))
+        return out
+
+    om._scoped_minimize = counting
+    om.HeatPumpOptimizer.optimize = timed
+    stress.reference_solve()  # scipy's first-call costs
+    out = replay.run_fixture(fixture, None)
+    if not solves or not evals[0]:
+        raise SystemExit(f"no solve was seen on {fixture.name}: nothing measured")
+    return {"solve_ms": sum(s for s, _ in solves),
+            "ref_ms": statistics.median(r for _, r in solves),
+            "evals": evals[0], "solves": len(solves), "cycles": out["cycles"]}
+
+
+def measure(tree: Path, fixture: Path, plant: float) -> dict:
+    zone = json.loads(fixture.read_text()).get("time_zone") or "UTC"
+    env = {**os.environ, "HASTUB_TZ": zone}
+    env.pop("PYTHONPATH", None)
+    for var in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
+                "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
+        env[var] = "1"
+    proc = subprocess.run(
+        [sys.executable, str(Path(__file__).resolve()), "--one", str(tree),
+         str(fixture), str(plant)], capture_output=True, text=True, env=env)
+    line = next((ln for ln in proc.stdout.splitlines() if ln.startswith(MARK)), None)
+    if line is None:
+        print(f"cannot measure {fixture.name}: {proc.stderr.strip()[-800:]}", file=sys.stderr)
+        raise SystemExit(2)
+    return json.loads(line[len(MARK):])
+
+
+def judge(rows: dict[str, list[dict]]) -> tuple[bool, dict[str, float]]:
+    """Red only beyond the null: paired per round, on time over the reference."""
+    ratio = lambda a, b: (a["solve_ms"] / a["ref_ms"]) / (b["solve_ms"] / b["ref_ms"])
+    time_new = statistics.median(map(ratio, rows["new"], rows["old"]))
+    time_null = max(max(r, 1.0 / r) for r in map(ratio, rows["null"], rows["old"]))
+    evals_new = statistics.median(n["evals"] / o["evals"]
+                                  for n, o in zip(rows["new"], rows["old"]))
+    evals_null = max(max(z["evals"] / o["evals"], o["evals"] / z["evals"])
+                     for z, o in zip(rows["null"], rows["old"]))
+    figures = {"time": time_new, "time_null": time_null,
+               "evals": evals_new, "evals_null": evals_null}
+    return time_new > time_null or evals_new > evals_null, figures
+
+
+def report(fixture: str, rows: dict[str, list[dict]]) -> bool:
+    print(f"\n{fixture}: {rows['old'][0]['cycles']} cycles, {len(rows['old'])} rounds")
+    for arm in ARMS:
+        ms = [r["solve_ms"] for r in rows[arm]]
+        ref = [r["ref_ms"] for r in rows[arm]]
+        ev = sorted({r["evals"] for r in rows[arm]})
+        print(f"  {arm:5s} solve CPU ms median {statistics.median(ms):9.1f} "
+              f"[{min(ms):.1f}..{max(ms):.1f}]  ref ms median {statistics.median(ref):.2f} "
+              f"[{min(ref):.2f}..{max(ref):.2f}]  evals {'/'.join(map(str, ev))} "
+              f"in {rows[arm][0]['solves']} solves")
+        print("        each (ms/ref): " + "  ".join(
+            f"{r['solve_ms']:.0f}/{r['ref_ms']:.2f}" for r in rows[arm]))
+    red, f = judge(rows)
+    print(f"  new/old time over reference {f['time']:.3f} (null up to {f['time_null']:.3f}); "
+          f"evals {f['evals']:.4f} (null up to {f['evals_null']:.4f}) -> "
+          f"{'RED' if red else 'green'}")
+    return red
+
+
+def compare(trees: dict[str, Path], fixtures: list[Path], rounds: int,
+            plant: float) -> bool:
+    red = False
+    for fixture in fixtures:
+        rows: dict[str, list[dict]] = {a: [] for a in ARMS}
+        for i in range(rounds):
+            for arm in ARMS[i % 3:] + ARMS[:i % 3]:
+                rows[arm].append(measure(trees["new" if arm == "new" else "old"],
+                                         fixture, plant if arm == "new" else 1.0))
+                print(f"  {fixture.name} round {i + 1} {arm}: "
+                      f"{rows[arm][-1]['solve_ms']:.0f} ms", file=sys.stderr, flush=True)
+        red |= report(fixture.name, rows)
+    return red
+
+
+def checkout(refs: dict[str, str], into: Path) -> dict[str, Path]:
+    trees = {}
+    for name, ref in refs.items():
+        trees[name] = into / name
+        proc = subprocess.run(["git", "-C", str(ROOT), "worktree", "add", "-q",
+                               "--detach", str(trees[name]), ref],
+                              capture_output=True, text=True)
+        if proc.returncode:
+            print(f"cannot check out {ref}: {proc.stderr.strip()}", file=sys.stderr)
+            raise SystemExit(2)
+    return trees
+
+
+def run(old: str, new: str, fixtures: list[Path], rounds: int, plant: float) -> bool:
+    with tempfile.TemporaryDirectory() as tmp:
+        try:
+            trees = checkout({"old": old, "new": new}, Path(tmp))
+            return compare(trees, fixtures, rounds, plant)
+        finally:
+            for name in ("old", "new"):
+                subprocess.run(["git", "-C", str(ROOT), "worktree", "remove", "--force",
+                                str(Path(tmp) / name)], capture_output=True)
+
+
+def selftest(rounds: int) -> int:
+    """A planted 1.5x slowdown must redden; HEAD against HEAD must stay green."""
+    fixtures = [FIXTURES / "synthetic-dhw-only.json"]
+    planted = run("HEAD", "HEAD", fixtures, rounds, 1.5)
+    null = run("HEAD", "HEAD", fixtures, rounds, 1.0)
+    ok = planted and not null
+    print(f"\nselftest: planted 1.5x {'RED' if planted else 'green'}, "
+          f"null {'RED' if null else 'green'} -> {'PASS' if ok else 'FAIL'}")
+    return 0 if ok else 1
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("old", nargs="?")
+    ap.add_argument("new", nargs="?")
+    ap.add_argument("--fixture", action="append", type=Path)
+    ap.add_argument("--rounds", type=int, default=3)
+    ap.add_argument("--plant", type=float, default=1.0)
+    ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--one", nargs=3, help=argparse.SUPPRESS)
+    args = ap.parse_args(argv)
+    if args.one:
+        tree, fixture, plant = args.one
+        print(MARK + json.dumps(child(Path(tree), Path(fixture), float(plant))))
+        return 0
+    if args.rounds < 3:
+        ap.error("--rounds is at least 3")
+    if args.selftest:
+        return selftest(args.rounds)
+    if not (args.old and args.new):
+        ap.error("two refs (OLD NEW) or --selftest")
+    fixtures = [f.resolve() for f in args.fixture or sorted(FIXTURES.glob("*.json"))]
+    return 1 if run(args.old, args.new, fixtures, args.rounds, args.plant) else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
