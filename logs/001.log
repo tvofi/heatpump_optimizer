@@ -71,3 +71,150 @@
   ok   a second run in the hour reads the branch tip alone: every other commit's runs were final and are kept
   ok   a red on an ancestor commit is named on the cold read
   ok   and on the warm read, from the kept lines (no answered red lost)
+  ok   a commit with a run still pending is read again each time (never kept), as is the tip; the other 518 are kept
+  ok   null control: with the keeping off (TTL 0) every commit is read, so the 2 above is the cache's
+  ok   a bound under a minute keeps a read made seconds ago: the age is whole seconds (find -mmin's whole minutes made 30 s a bound of 0)
+  ok   and a read 40 s old is read again under the same bound and clock (null control: the bound bites)
+  ok   a commit with no check run yet is read cold with the other 519 (no red stands)
+  ok   a red landing on that commit in the hour is named on the warm read: it and the tip alone are read again, never kept
+  ok   a commit whose runs completed inside the settle window is read again, never kept
+  ok   so the run created after the others completed is named on the warm read
+  ok   a completed run with no completion time is never kept (no time, no settle)
+  ok   a run completed 120 s ago is inside the default window: read again
+  ok   null control: past a 60 s window the same read is kept, so the 2 above is the window's
+  ok   a run created on the branch tip 4637 s after its others completed is named on the warm read: a tip is never kept
+  ok   null control: the same late run on a commit no ref points at is not read, its read 4637 s settled is kept
+  ok   null control: a 2-commit all-green branch makes 2 calls (the merge base made 3), never more than before
+  ok   an open code-scanning alert the body does not name is refused
+  ok   and the refusal names the alert
+  ok   a listing with no alert passes (null control)
+  ok   alerts that were not read leave the arm passing, never refusing
+  ok   and the line says they were not read
+  ok   reds_arm refuses a body that leaves an ancestry red unanswered (P351)
+  ok   and the refusal is the red gate's own sentence
+  ok   reds_arm passes the body that answers it (null control)
+  ok   reds_arm skips, never refuses, when the remote head ref has no check runs to read
+  ok   a diff raising a budget leaf with a body silent on budget-raise-gate is refused before the push
+  ok   and the refusal is the red gate's own, naming budget-raise-gate
+  ok   the same raise with a body naming budget-raise-gate passes (null control)
+  ok   and the ok line names the raise it fed
+  ok   a budget re-recorded down owes no answer
+  ok   and the ok line says no raise was found, so the gate ran
+  ok   a diff touching no budget file passes
+  ok   head_arm refuses a body whose ## Head names another sha, before any heavy step
+  ok   and prints policy_lint's own line
+  ok   head_arm passes a body naming this head (null control)
+  ok   the main flow runs the early ## Head arm between the red-check arm and the priority/slot steps
+  ok   a body with a prose ## Friction line is refused before the push
+  ok   and the refusal prints the error ahead of the budget verdict
+  ok   a raise with a body silent on it AND a prose ## Friction line is refused
+  ok   and the refusal is the red's sentence, not the earlier Friction error, with both counted
+  ok   a merge base with no gate skips the arm and says so
+  ok   and the body check still runs, fed nothing (skip, never refuse)
+  ok   an unpinned site with a body whose ## Red checks omits mutation is refused before the push
+  ok   and the refusal is the red gate's own, naming mutation
+  ok   the same unpinned site with a body naming mutation passes (null control)
+  ok   a diff with no unpinned site is unaffected by the silent body (null control)
+  ok   and so is a caller passing no site file (null control)
+  ok   an unpinned site does not answer a budget raise: both reds are owed
+  ok   a test file defining a production top-level name is refused
+  ok   and the refusal is no-copies' own line
+  ok   the same test with the name renamed passes (null control)
+  ok   and the ok line is no-copies' own, so it ran
+  ok   a diff touching no .py under tests/ or custom_components/ skips, even over a copy
+  ok   and the skip line names the boundary
+  ok   a PATH python3 that cannot parse the tree is skipped for the parsing seat venv
+  ok   and no-copies ran under that venv, not the bare python3
+  ok   with no interpreter that parses the tree no-copies is refused, never read as clean or skipped
+  ok   and the refusal names seat_venv.sh
+  ok   HPO_RECORDER_PYTHON naming a parsing interpreter is the one that runs (null control)
+  ok   a second recorder_python in one run replays the cached resolution
+  ok   a tree with no tests/closure.py skips, never refuses
+  ok   a new file under a landed-retired directory is refused
+  ok   and the refusal names the new path
+  ok   the same file at dev/audit/harnesses/ passes (null control)
+  ok   and the ok line is the guard's own, so it ran
+  ok   a new line citing a retired path is refused
+  ok   and the hint says to re-point the citation, not to place a file
+  ok   a new file in no category is refused
+  ok   and a refusal with no new path does not say to move it there
+  ok   a tree with no tests/layout.py skips, never refuses
+  ok   a MUTANT_CMD failing on the unedited tree is refused, never read as no survivor
+  ok   and the refusal quotes mutant_run's own reason
+  ok   a check killing every mutant of the added lines passes (null control)
+  ok   a check needing a git checkout measures nothing in the archive copy, and is refused
+  ok   and the entry scrub drops a caller's MUTANT_IN_PLACE and MUTANT_MAX, which that row's mutants_line reads
+  ok   the same check under MUTANT_IN_PLACE=1 runs in the checkout and passes
+  ok   the padding wc stub pads its count, so the next comparison is measured under it (null control)
+  ok   the non-padding wc stub does not pad its count (null control)
+  ok   and the in-place run leaves the work tree clean, under a wc that pads its count
+  ok   and the in-place run leaves the work tree clean, under a wc that does not pad
+  ok   a command killing nothing reports its survivors, report only
+  ok   and names every listed mutant of lib.py, none of tests/check.py
+  ok   MUTANT_CMD unset skips
+  ok   a tree with no raw repository build passes the raw-git check (null control)
+  ok   and the ok line is the check's own, so it ran
+  ok   a raw repository build in an instrument self-test is refused
+  ok   and the refusal names the file, the line and the helper
+  ok   a tree with no tests/throwaway_git.py skips, never refuses
+  ok   the pr-body step calls body_line, so a predicted raise reaches the body check before the push
+  ok   the no-copies step calls copies_line, so a python diff runs closure.py no-copies before the push
+  ok   the layout step calls moved_line, so a re-added moved path is refused before the push
+  ok   the diff-mutant step calls mutants_line, so a MUTANT_CMD that measures nothing is refused before the push
+  ok   the repository-build step calls throwaway_line, so a raw build is refused ahead of the handoff
+  ok   the pr-body step hands body_line the unpinned-site file, so mutation reaches the red check before the push
+  ok   body_check hands policy_lint the base, so a raise with no `## Raise justification` is refused here and at body_push, not first at the train
+  ok   a base that does not resolve makes the path derivation fail
+  ok   and leaves no list behind, not even an empty one, so the file key fails closed too
+  ok   a base that resolves makes the path derivation succeed (null control)
+  ok   and leaves no `.part` behind either, so the temp file is the function's own
+  ok   a derivation whose rename fails is refused
+  ok   and cleans up after itself, so a failing `mv` leaks no `.part`
+  ok   a manifest edit that is not the version field passes (over-fire control)
+  ok   a manifest version bump is refused, and named by field
+  ok   a VERSION edit is refused
+  ok   a stamp-shaped diff is refused on both, and the added key does not mask it
+  ok   a release-notes heading is refused, and named
+  ok   a notes subsection or bullet passes (over-fire control)
+  ok   a pull request editing VERSION is refused
+  ok   a pull request editing the manifest version is refused
+  ok   a pull request adding a notes heading is refused
+  ok   a manifest version edit hidden by a .gitattributes -diff line is still refused
+  ok   a notes heading hidden by a .gitattributes -diff line is still refused
+  ok   a .gitattributes-only pull request passes (over-fire control for the two arms above)
+  ok   a manifest version edit hidden by a diff=<driver> textconv is still refused
+  ok   a notes heading hidden by a diff=<driver> textconv is still refused
+  ok   a diff=<driver> line with no version edit under it passes (over-fire control for the two arms above)
+  ok   a docs-only pull request passes (null control)
+  ok   a pull request whose main has stamped since it forked passes (the arm two dots fail)
+  ok   a pull request that merged a stamped main passes (null control)
+  ok   a main ref that does not resolve is refused, not read as no edit
+  ok   --version-edit exits non-zero on a VERSION edit
+  ok   and names what it refused
+  ok   --version-edit exits zero on a merged, stamped main (null control)
+  ok   a body directly in a scratchpad is refused
+  ok   a body directly in /tmp is refused
+  ok   a body directly in $TMPDIR is refused
+  ok   a plain mktemp file is refused (the stated choice)
+  ok   a body directly in $HOME is refused
+  ok   a body directly in a claude-<uid> root is refused
+  ok   a link in a seat directory to a root file is refused
+  ok   a link to a seat-directory file passes (null control)
+  ok   a body in the seat's own subdirectory passes (null control)
+  ok   a body in a mktemp -d directory passes (null control)
+  ok   prepr.sh refuses a root body at its call site
+  ok   and names the step
+  ok   and passes a seat body there (null control)
+  ok   printing an ok line, so a skipped step is visible
+  ok   a node script is not recorded without strace
+  ok   and is recorded with it (null control)
+  ok   a Python script is recorded without strace
+  ok   stress.py is left to CI: a push takes no gate lease
+  ok   a `slot` script is recorded here, inside the slot this run holds (#2267)
+  ok   a backtick inside a double-quoted string is reported (null control)
+  ok   and an escaped one, a single-quoted one, a comment and a heredoc are not
+  ok   no script in tools/pr/ runs a command inside a double-quoted label
+  ok   a bare backtick in an unquoted heredoc body is reported
+  ok   ... also inside double quotes in that body
+  ok   an escaped delimiter (<<\X) hides its body (null control)
+  ok   a quoted heredoc hides its body and the scan resumes after it
