@@ -11113,7 +11113,7 @@ def _submission(schema, **overrides):
     return nest_flat(schema, payload)
 
 
-def _drive(coro):
+def _driven(coro):
     """Run a config-flow step that never awaits, without an event loop.
 
     The sweeps below run thousands of round trips; ``asyncio.run`` per call
@@ -11277,8 +11277,8 @@ _sweep_flow.hass = FakeHass()
 for _case in _matrix(_EXTREME_AREAS, (0.1, 0.5, 0.9)):
     _stored = _derived(*_case)
     _entry_for_sweep.options = dict(_stored)
-    _thermal_schema = _drive(_sweep_flow.async_step_thermal_model(None))["data_schema"]
-    _zones_schema = _drive(
+    _thermal_schema = _driven(_sweep_flow.async_step_thermal_model(None))["data_schema"]
+    _zones_schema = _driven(
         _sweep_flow.async_step_thermal_model_zones(None)
     )["data_schema"]
     _roundtrips += 1
