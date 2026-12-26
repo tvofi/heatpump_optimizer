@@ -59,3 +59,5 @@
 02:13:32 KILLED custom_components/heatpump_optimizer/coordinator.py:6089 RETURN_DEL by tests/features_inputs.py (44s): an unavailable, stale or missing COP sensor read through the input reader freezes the COP fold on its own key (learners_frozen, the reason naming heat_pump_cop_
 02:16:51 harmless comment under tests/features_actuation.py: LIVES 101s
 02:16:51 KILLED custom_components/heatpump_optimizer/arbiter_record.py:156 RETURN_DEL by tests/features_actuation.py (99s): held write: held 14:17, landed 14:25: the 14:47 replan is frozen, the 15:17 one not; held write: a switch that never follows the landed write freezes no later i
+02:27:00 harmless comment under tests/guard_pins.py: LIVES 12s
+02:27:00 KILLED custom_components/heatpump_optimizer/drift.py:109 BOOLOP by tests/guard_pins.py (11s): R11-D3-PINS-fabric 1a24365a aperture scale waits for samples and variance; R11-D3-PINS-fabric 355c3d7d heat loss learned at exactly 6 K; R11-D3-PINS-fabric ec4b
