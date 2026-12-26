@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_level_held_state.need CONST_SWAP c4e1b783",
+  "old": "        return thermostat_demand_kw(model, h, own_temperatures(p, h), weather0, 0.25)",
+  "reason": "Equivalent (CONST_SWAP, 0.25 -> 0.5 h). The state asked is `held_zones`' own: every air stands at the target passed and every slab at the temperature that sustains it, so both terms the step length divides, the air's and the slab's way to their goals, are zero. `features_dhw.py` and the zone-group and settlement sections of `features_plan.py` stay green under the mutant.",
+  "verdict": "equivalent"
+}

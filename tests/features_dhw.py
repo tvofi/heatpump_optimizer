@@ -1667,4 +1667,33 @@ _al_back = _al_sw.recover(), _al_sw.owned, _al_sw.lost
 R.check("recover owns again only a switch that reads on, and that once; one still unread stays lost",
         _al_back == (["switch.a", "switch.b", "switch.c"], ["switch.c", "switch.b"], ["switch.d"]), str(_al_back))
 
+
+# R12-SIMPLIFY-P08: the greedy planner walks the tank again before each purchase, whole.
+from unittest import mock as _gw_mk  # noqa: E402
+
+from heatpump_optimizer import dhw_planner as _gw_dp, optimizer as _gw_om  # noqa: E402
+from profiles import house as _gw_house, solve_inputs as _gw_inputs  # noqa: E402
+
+_gw_seen, _gw_real = [], _gw_dp.DhwPlanner._plan_dhw_cheapest_first
+_gw_opt = _gw_om.HeatPumpOptimizer(
+    _gw_om.ThermalModel(_gw_om.ThermalParameters.from_config(_gw_house())), _gw_om.OptimizationConfig(horizon_hours=6))
+with _gw_mk.patch.object(_gw_dp.DhwPlanner, "_plan_dhw_cheapest_first", lambda self, ctx, *a, **k: (
+        _gw_seen.append((self, ctx)), _gw_real(self, ctx, *a, **k))[1]):
+    _gw_opt.optimize(inputs=_gw_inputs(
+        initial_state=_gw_om.ThermalState(dhw_temperature=40.0), prices=np.ones(24), outdoor_temps=np.zeros(24)))
+_gw_planner, _gw_ctx = _gw_seen[0]
+
+
+def _gw_buys(short_k):
+    """What the planner buys for a tank that walks to ``short_k`` under a flat requirement until it is charged, from a warm start."""
+    def walk(temps, start, plan, *_, **__):
+        temps[start + 1:] = 60.0 if plan.any() else -short_k
+    n = _gw_ctx.n_steps
+    with _gw_mk.patch.object(_gw_planner, "_dhw_extend_temps", walk):
+        return float(_gw_real(_gw_planner, _gw_ctx, 60.0, np.zeros(n), np.zeros(n), np.full(n, 70.0)).sum())
+
+
+R.check("the greedy hot-water planner buys on the walked tank, not on the one it started from, and a tank at the tolerance itself is served",
+        _gw_buys(1.0) > 0.0 == _gw_buys(_gw_dp.SHORTFALL_K), repr((_gw_buys(1.0), _gw_buys(_gw_dp.SHORTFALL_K))))
+
 sys.exit(R.close("FEATURE CHECKS (DHW SEAM)"))
