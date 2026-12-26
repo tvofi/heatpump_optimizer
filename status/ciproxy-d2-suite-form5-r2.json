@@ -1,7 +1,10 @@
 {
   "job_id": "ciproxy-d2-suite-form5-r2",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-7",
-  "updated_at": "2026-12-26T15:24:14Z",
-  "note": "claimed"
+  "pushed_refs": [
+    "refs/heads/ciproxy/d2-suite-form5"
+  ],
+  "updated_at": "2026-12-26T15:49:58Z",
+  "note": "PASS: pushed ac2b3ca0da3888af94f81999064cbc8e84f3cbb2 to refs/heads/ciproxy/d2-suite-form5"
 }
