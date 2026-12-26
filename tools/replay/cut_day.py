@@ -3,13 +3,13 @@
 
 The export (``export.py --days 7``) is an install's recorded week, and at over
 10 MB it is never committed. The replay lane reads a fixture in only three
-ways (``tests/replay.py:run_fixture``): each mapped input's state in force at
-a cycle instant, the weather entity's rows from that instant on (its
-forecast) and the price series' state in force at each quarter. All three
+ways (``tests/replay.py:run_fixture``). It reads each mapped input's state in
+force at a cycle instant, the weather entity's rows from that instant on (its
+forecast), and the price series' state in force at each quarter. All three
 instants lie on the quarter-hour grid that starts at the window's local
-midnight, so this keeps, of every input, only the rows in force at a grid
-instant -- what the lane reads, unchanged -- and drops the rest (a
-thermometer reporting every 30 s keeps 96 rows a day, not 3000). The price
+midnight. So this keeps, of every input, only the rows in force at a grid
+instant -- what the lane reads, unchanged. It drops the rest (a thermometer
+reporting every 30 s keeps 96 rows a day, not 3000). The price
 series and the weather, read ahead of the cycle, keep their grid rows to the
 export's end. ``--span`` cuts part of a day: the lane's cost scales with its
 cycles.
@@ -26,8 +26,8 @@ process -- every published entity ``unavailable``, every input readable --
 which the lane replays as a new entry handed the last publish. Each control's
 time is moved up to the grid instant the lane first applies it at
 (``on_grid``), so the file holds no time finer than the lane reads. Both
-entities are masked to hashes, so they are found by what they did: the one
-published ``datetime`` entity is the return time, and the away switch is the
+entities are masked to hashes, so they are found by what they did. The one
+published ``datetime`` entity is the return time. The away switch is the
 one published switch that turned on within a few seconds of that return time
 being set. Anything else is refused.
 

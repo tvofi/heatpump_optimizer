@@ -24,11 +24,11 @@ the site without a plan and warns). A closed round's state ref stays the newest
 until `closeout.py --apply` deletes it, so its page is served until then; only
 after that delete, and before the next round's state ref, is there no page.
 Refusals, rc 1 and nothing
-written, which turn the deploy red: a page that is not an HTML document, and a page `ref_privacy` reads a host path, account name, uid or
-session scratch root in, or a tool's attribution -- a public page carries
-none of them. The UNAVAILABLE page `plan_page.py` writes over a stale plan is
-an HTML document and is published as it is: the honest page, never the last
-good one dressed as current.
+written, which turn the deploy red: a page that is not an HTML document, and a
+page `ref_privacy` reads a host path, account name, uid or session scratch root
+in, or a tool's attribution. A public page carries none of them. The UNAVAILABLE page
+`plan_page.py` writes over a stale plan is an HTML document and is published as it is: the honest
+page, never the last good one dressed as current.
 
 URL prints PLAN_URL, the one place the public address is spelled; the
 developer documentation and `outside_intake.py`'s answers link it.

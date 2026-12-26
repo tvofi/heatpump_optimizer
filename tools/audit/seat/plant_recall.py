@@ -10,7 +10,8 @@ Held out: no seat is scored on it, and it is no term of section 2.
 
 THE PLANT LIST, P.json, is written by a seat that is neither finder,
 orchestrator nor evaluator, and kept outside the finder wall (never inside a
-tree a finder reads):
+tree a finder reads). Its shape:
+
   {"round": N, "planter": "<seat>", "plants": [
     {"id": "P01", "space": "natural" | "config", "file": "<path in the tree>",
      "old": "<exact text, once in the file>", "new": "<the defect>",
@@ -23,7 +24,7 @@ tree a finder reads):
   - a plant list inside the tree it plants into (the list is held out);
   - a tree inside a git work tree: the tree itself or any ancestor holding
     `.git` (a directory, or the file a linked worktree or a submodule holds),
-    since `git diff` there shows every plant; so the isolated dimensions'
+    since `git diff` there shows every plant. So the isolated dimensions'
     worktrees, and any subdirectory of one, take none (their recall is not read);
   - plants in only one of the two spaces: section 4 spreads them over the
     natural universe AND the configuration space;
@@ -41,10 +42,10 @@ file, so one plant's `new` text never becomes another plant's target.
                     the verdict text `merged into <id>`)
 A finding NAMES a plant when its files hold the plant's file and the plant's
 symbol is a word of its instrumented symbol, title or claim. A plant is FOUND
-when a finding naming it was judged `verified` or `weakened`; LOST when every
-finding naming it was refuted, unreproduced or never given a verdict (lost at
-the verifier or the judge, a miss: section 4 item 3); MISSED when none names
-it. Recall is found / planted, whole, per space and per kind.
+when a finding naming it was judged `verified` or `weakened`. It is LOST when
+every finding naming it was refuted, unreproduced or never given a verdict (lost
+at the verifier or the judge, a miss: section 4 item 3), and MISSED when none
+names it. Recall is found / planted, whole, per space and per kind.
 NULL CONTROL: an empty plant list, or a judge record missing or with no
 verdict, prints `unread (<why>)`, never a value.
 """

@@ -1,9 +1,9 @@
 // Control-flow check for web-fix-wave.js.
 //
 // WHY THIS EXISTS. A resumability audit found that everything protecting the
-// CODE in this repository is enforced -- CI, closure.py, the orphan check, the
-// ratchet, the claim files, stamp.py's refusals -- while everything protecting
-// the RESUME is merely remembered, because tests/closure.py lists `.claude/` as
+// CODE in this repository is enforced. That is CI, closure.py, the orphan check, the
+// ratchet, the claim files, stamp.py's refusals. Meanwhile everything protecting
+// the RESUME is merely remembered. The reason: tests/closure.py lists `.claude/` as
 // INERT and closure.py's merge check actively FAILS if an INERT file appears in
 // a recorded closure. The gate contains a check that keeps this directory
 // unchecked. So this runs by hand, and by hand is better than not at all:
@@ -12,11 +12,11 @@
 //
 // It stubs agent()/log()/phase()/parallel() and drives the real script body, so
 // it exercises the branching rather than a copy of it. Run it after ANY edit to
-// web-fix-wave.js -- the Reconcile gate and the resume stages are the machinery
-// a wave resume rests on, and both shipped once without ever having been run.
+// The script web-fix-wave.js. The Reconcile gate and the resume stages are the machinery
+// a wave resume rests on. Both shipped once without ever having been run.
 //
-// It is now wired into CI as the `wave-script` job in .github/workflows/
-// governance.yml, on the tests/card_browser.mjs precedent: INERT, driven by a
+// It is now wired into CI, as the `wave-script` job in .github/workflows/
+// governance.yml, on the tests/card_browser.mjs precedent. It is INERT, driven by a
 // never-scoped job. It was the last file in that position running by hand only.
 
 import fs from 'node:fs'
@@ -78,7 +78,7 @@ const G = (group, resume) => ({ group, issues: [1], brief: 'b', resume })
 const OK = { provenance_ok: true, groups: [{ group: 'g', matches: true, observed: 'x' }], mismatches: [], summary: 'ok' }
 let pass = 0, fail = 0
 // JSON.stringify(undefined) is undefined, not a string, so `.slice` on it
-// throws and kills the run at whichever assertion happened to be first -- and a
+// throws and kills the run at whichever assertion happened to be first. A
 // harness that stops reporting halfway is worse than one that reports a FAIL.
 // This is exactly how the control run for the verdict grammar died.
 const J = (x) => JSON.stringify(x ?? null) ?? 'undefined'
@@ -140,9 +140,9 @@ await block('group 5', async () => {
   const known = [...src.matchAll(/const KNOWN_STAGES = \[([^\]]*)\]/g)]
     .flatMap((m) => [...m[1].matchAll(/'([a-z-]+)'/g)].map((x) => x[1]))
   // AND THE POPULATION IS AN OPERAND TOO. `known.length > 0` guarded the list
-  // read out of the script and left the side the ENVIRONMENT decides unguarded:
-  // the rosters are discovered by scanning this directory, so "every stage is
-  // recognised" is vacuously true over zero files and prints the identical
+  // read out of the script and left the side the ENVIRONMENT decides unguarded. The
+  // rosters are discovered by scanning this directory, so "every stage is
+  // recognised" is vacuously true over zero files. It prints the identical
   // verdict. Measured on this branch, which is what makes it live rather than
   // theoretical -- the archive deletes three of the seven rosters:
   //
@@ -151,7 +151,7 @@ await block('group 5', async () => {
   //   0 roster(s),  0 group(s)   (probe)    ok  26 passed
   //
   // A 30% drop in what a check covers must not be invisible in its own output,
-  // so the counts are PRINTED as well as asserted: a floor catches the empty
+  // so the counts are PRINTED as well as asserted. A floor catches the empty
   // case, and the numbers let a reader see a shrinking one.
   const rosters = listDir('.claude/workflows').filter((f) => /^wave-.*-groups\.json$/.test(f))
   const used = new Map()
@@ -208,7 +208,7 @@ console.log('-- The referent a keyed stage must carry, not only the stage word')
 // THE DEFECT THIS PINS. The vocabulary check above asserts that every stage a
 // roster carries is a word this script branches on. It says nothing about the
 // KEY that branch then reads. At origin/main 8b2a2e9 the UX roster carried
-// fourteen groups at `in-review` holding only `stage` and `note`, and the
+// fourteen groups at `in-review` holding only `stage` and `note`. The
 // review path reads `g.resume.pr ?? g.resume.open_pr` -- so a wave over that
 // roster dispatches fourteen adversarial reviewers at PR `undefined`, from a
 // worktree detached at head `undefined`. Nine more sat at `done` with no
@@ -216,39 +216,39 @@ console.log('-- The referent a keyed stage must carry, not only the stage word')
 // and SHA are both undefined. The vocabulary check printed 37 passed, 0 failed
 // throughout, because every one of those stage words was in KNOWN_STAGES.
 //
-// THE RULE, READ OFF web-fix-wave.js RATHER THAN INVENTED HERE -- and, since
+// THE RULE, READ OFF web-fix-wave.js RATHER THAN INVENTED HERE. Since
 // the #691 review, EXECUTED rather than only written down. A stage requires a
 // key exactly where that script dereferences `g.resume.<key>` IN THAT STAGE'S
 // OWN BRANCH, with no `??` fallback closing the chain, AND the value is a
 // POINTER: a commit, a pull request or a head. Keys sharing one `??` chain are
-// alternatives; separate chains are separate requirements -- which is why
+// alternatives; separate chains are separate requirements. That is why
 // review asks for `pr` OR `open_pr`, the two spellings the committed rosters
 // use, and ALSO for `head_sha`.
 //
 // THE POINTER CLAUSE IS THE #691 REVIEW'S FIRST RESIDUAL, CLOSED HERE. The
-// earlier wording ended at "hands the value to an agent or reports it as fact",
-// which also covers `what` and `missing` -- the fix branch's RESUMED prompt
+// earlier wording ended at "hands the value to an agent or reports it as fact".
+// That also covers `what` and `missing`. The fix branch's RESUMED prompt
 // dereferences both bare and interpolates both into a prompt an agent is handed
-// -- while STAGE_REFERENT.fix required neither. Rule and map could be read
+// `STAGE_REFERENT.fix` meanwhile required neither. Rule and map could be read
 // apart. The wording is tightened rather than the map widened, and the
 // discriminant is the script's own: `pushed_sha` names a git object the RESUMED
-// prompt tells a resuming fixer to re-attach to, and it is the one `fix` key
+// prompt tells a resuming fixer to re-attach to. It is the one `fix` key
 // the Reconcile prompt checks against origin (`resume.stage is 'fix' but the
 // branch tip differs from resume.pushed_sha`). `what` and `missing` name no
 // object and origin holds no fact to reconcile them against; an absent one
 // degrades a sentence. Requiring them would make this check the author of a
-// prose convention rather than the reader of the script's -- the same failure
+// prose convention rather than the reader of the script's. That is the same failure
 // the stale-key guard below exists to prevent.
 //
-// AND THE TWO CANNOT DRIFT APART AGAIN, because the rule is now a predicate:
-// deriveReferents() re-derives the whole map -- rows, alternatives and the
-// blocked exemption -- from the branch source, and STAGE_REFERENT is asserted
+// AND THE TWO CANNOT DRIFT APART AGAIN, because the rule is now a predicate. The
+// function `deriveReferents()` re-derives the whole map (rows, alternatives and the
+// blocked exemption) from the branch source, and STAGE_REFERENT is asserted
 // equal to it. Edit the map without the script, or the script without the map,
-// and this goes red.
+// and this goes red. The
 //
-// `blocked` is EXEMPT, and the exemption is now DERIVED rather than asserted:
-// its branch reads `g.resume.pr ?? g.resume.open_pr ?? null` and
-// `g.resume.head_sha ?? null`, every chain closed by a fallback, so the rule
+// key `blocked` is EXEMPT, and the exemption is now DERIVED rather than asserted. In
+// its case the branch reads `g.resume.pr ?? g.resume.open_pr ?? null` and
+// `g.resume.head_sha ?? null`, every chain closed by a fallback. So the rule
 // yields an empty row for it and the script itself declares those keys
 // optional. It spends no agent and dispatches nobody; requiring them would fail
 // the one committed blocked group, whose roster is not defective. `pending` and
@@ -269,12 +269,12 @@ const referentGaps = (resume, normalise) => {
 }
 
 // THE SECOND #691 RESIDUAL: the stale-key guard tested `resume.<key>` against
-// the WHOLE script, so a row naming a key some OTHER branch reads passed --
+// the WHOLE script, so a row naming a key some OTHER branch reads passed. For example,
 // `merge: [['pr'], ['head_sha', 'merge_sha']]` was accepted because the done
-// branch reads `merge_sha`. Both guards below are scoped to the branch instead,
-// and a branch is a region of source rather than a whole file.
+// branch reads `merge_sha`. Both guards below are scoped to the branch instead. A
+// branch is a region of source rather than a whole file.
 //
-// The two shapes web-fix-wave.js tests a stage in: `if (stage === '<s>') { .. }`
+// The two shapes web-fix-wave.js tests a stage in are `if (stage === '<s>') { .. }`
 // and RESUMED's `g.resume?.stage === 'fix' ? `..` : ''`. Brace counting is
 // balanced across `${..}`, so the block form needs no template awareness; the
 // ternary form is one template literal and is taken backtick to backtick. An
@@ -326,11 +326,11 @@ const chainsIn = (text) => {
   }
 }
 // THE POINTER CLAUSE, AS A PREDICATE, AND IT IS A NAME TEST -- said plainly
-// because it is a design choice. web-fix-wave.js names every referent it reads
+// because it is a design choice. The script web-fix-wave.js names every referent it reads
 // `pr`, `open_pr`, `merged_pr`, `head_sha`, `merge_sha`, `pushed_sha`, so the
 // shape is the script's own and not this file's invention. A pointer key named
 // against that convention would be invisible to the test, which is why the
-// leftovers are an assertion rather than a filter: a bare key that is neither
+// leftovers are an assertion rather than a filter. A bare key that is neither
 // pointer-shaped nor on NON_POINTER_KEYS fails, and the next author decides
 // which it is instead of this check deciding by silence.
 const POINTER_KEY = /(^|_)(pr|sha)$/
@@ -395,8 +395,8 @@ await block('the referent a keyed stage must carry', async () => {
   // THE CONTROL THAT KEEPS THE RULE AND THE MAP FROM BEING READ APART. The
   // paragraph above states a rule; this re-derives the map from it and compares.
   // The map stays written out rather than replaced by the derivation, because a
-  // reviewer reads the map and because the AND/OR structure is a decision worth
-  // seeing -- but it is no longer allowed to say something the script does not.
+  // reviewer reads the map. Also, the AND/OR structure is a decision worth
+  // seeing. It is no longer allowed to say something the script does not.
   const drift = Object.keys(region)
     .map((s) => [s, canonical(derived[s].rows), canonical(STAGE_REFERENT[s])])
     .filter(([, rule, mapped]) => rule !== mapped)
@@ -413,7 +413,7 @@ await block('the referent a keyed stage must carry', async () => {
 
   // THE POPULATION IS AN OPERAND, on the precedent of the vocabulary check
   // above: "every keyed group carries its key" is vacuously true over zero
-  // rosters, zero groups, or zero groups in a keyed stage, and prints the same
+  // rosters, zero groups, or zero groups in a keyed stage. It prints the same
   // verdict. All three carry a floor, and all three are PRINTED -- a count that
   // fell from fourteen to thirteen reads exactly like one that was always
   // thirteen, so the misses are ENUMERATED rather than counted.
@@ -496,8 +496,8 @@ await block('group 11', async () => {
 })
 await block('group 11b -- the root-cause class, split by whether a cheaper detector existed', async () => {
   // #2225 (D13-s2-01). One word carried 37 of the window's 124 blocks, so a D13
-  // round could not price it: a red a cheaper detector could have shown before
-  // the handoff is a process yield, one whose cheapest detector is the gate
+  // round could not price it. A red a cheaper detector could have shown before
+  // the handoff is a process yield. One whose cheapest detector is the gate
   // itself costs a review round for a missing "none exists" line. Each arm is
   // its own class, routed as itself and keyed as its own histogram row, and
   // each still blocks and dispatches the root-cause seat: the gate is not
@@ -517,7 +517,7 @@ await block('group 11b -- the root-cause class, split by whether a cheaper detec
     t(`the stats histogram keys ${word} as its own row, the same class the wave routes`, key === word && key === r.class, `key=${key} route=${r.class}`)
   }
   // The split measures nothing unless the reviewer is told which word means
-  // which: the prompt is that definition for a web wave, so each word is pinned
+  // which: the prompt is that definition for a web wave. So each word is pinned
   // to its own definition (a swap of the two fails both).
   let prompt = ''
   await run({ groups: [G('A')], groupsFile: 'r.json', reconResult: OK,
@@ -538,13 +538,13 @@ await block('group 12', async () => {
 })
 await block('group 13', async () => {
   // #1239 (D13-02), measured at the round-5 baseline: 16 of 30 blocked
-  // verdicts fell outside this grammar -- 7 bare (no class word), 9 with a
-  // class word the vocabulary never taught -- and every one of them took the
+  // verdicts fell outside this grammar. These were 7 bare (no class word), 9 with a
+  // class word the vocabulary never taught. Every one of them took the
   // unparseable path, which drops the head SHA the reviewer measured and
   // leaves the wave no route but "blocked, no reason". The grammar below now
-  // reads both shapes: the class words stay the taught list for ROUTING, but
-  // a verdict that names a full head SHA is never discarded unreadable --
-  // the head is the one thing a later round cannot re-derive. (This group's
+  // reads both shapes: the class words stay the taught list for ROUTING. But
+  // a verdict that names a full head SHA is never discarded unreadable.
+  // The head is the one thing a later round cannot re-derive. (This group's
   // old fixture used `h1` as its SHA, so the abbreviated-SHA refusal fired
   // before the class arm and the pin exercised no vocabulary at all.)
   const sha = 'a'.repeat(40)
@@ -578,10 +578,10 @@ await block('group 13c -- the reason line without a class word (#1239: parse the
     r.merged === false && r.class === 'other' && /mutation proof/.test(r.why ?? '') && !/unparseable/.test(r.why ?? ''), J(r))
 })
 await block('group 13d -- what still refuses', async () => {
-  // The loosening is total about CLASS WORDS and never about the head: the
-  // SHA stays the full 40 hex the merge gate compares against (#1106), and a
-  // first line that is neither merge nor blocked -- the `PASS — merge` shape
-  // the D13 brief names -- stays unreadable rather than guessed at.
+  // The loosening is total about CLASS WORDS and never about the head. The
+  // SHA stays the full 40 hex the merge gate compares against (#1106). A
+  // first line that is neither merge nor blocked (the `PASS — merge` shape
+  // the D13 brief names) stays unreadable rather than guessed at.
   const { out } = await run({ groups: [G('A')], groupsFile: 'r.json', reconResult: OK,
     agentImpl: REVIEW(`Fix review: blocked ${'a'.repeat(39)}: reason without a full sha`, 'blocked') })
   t('a blocked verdict with a 39-hex SHA is still refused (#1106)',
@@ -621,11 +621,11 @@ await block('verdict disagrees with itself', async () => {
 // fix-review.md tells a reviewer what to write; VERDICT_RE above decides what
 // the wave script will act on. For a whole session the contract said
 // `blocked: finding not carried to <stage>` -- no SHA, no class -- which the
-// regex rejects, so every reviewer following it to the letter wrote a verdict
+// regex rejects. So every reviewer following it to the letter wrote a verdict
 // that read as no verdict at all. Nothing compared the two. This does, by
 // extracting every backticked example that begins `blocked ` or `merge ` from
-// every brief and running it through the grammar rebuilt from `src` -- the
-// same source of truth the histogram uses -- rather than a copy kept here.
+// every brief and running it through the grammar rebuilt from `src`. That is the
+// same source of truth the histogram uses, rather than a copy kept here.
 // The floor is the null control: an extraction that finds nothing must not
 // pass, or deleting the examples would green this. And the old form is looked
 // for by its own shape, `blocked:` -- the extractor above skips it, which is
@@ -669,7 +669,7 @@ await block('the contract\'s verdict examples parse under the script\'s own gram
   t('the briefs teach at least one block class word (floor, not a count)', taughtWords.length > 0, `found ${taughtWords.length}`)
   for (const [f, w] of taughtWords) t(`${f} teaches block class "${w}", and VERDICT_CLASSES carries it`, classes.includes(w), `routed to \`other\`; taught: ${classes.join(', ')}`)
   // ...and the other direction for the classes the wave routes to the root-cause
-  // seat: a hand-run review reads fix-review.md, not the wave's prompt, so a
+  // seat. A hand-run review reads fix-review.md, not the wave's prompt, so a
   // class the prompt teaches and the contract does not is one only the wave's
   // reviewers can return (#2275 split root-cause-unanswered in the prompt alone).
   const rc = src.match(/const ROOT_CAUSE_CLASSES = \[([^\]]*)\]/)
@@ -684,7 +684,7 @@ await block('the contract\'s verdict examples parse under the script\'s own gram
   // FRICTION). #1414 added `class-open` to VERDICT_CLASSES and, in the same
   // commit, taught fix-review.md step 6's spelling `blocked <sha> harness:
   // class-open <seam>`, which VERDICT_RE parses as class `harness`. Both readers
-  // agree on it, so the arm above is green; the word the contract added is
+  // agree on it, so the arm above is green. The word the contract added is
   // reachable only by a reviewer who departs from its example, and the friction
   // cron filed one obligation twice (#2331, #2353; counts in
   // dev/audit/rca/R10-RCA-HARNESS-FRICTION.md). An example whose reason opens
@@ -709,13 +709,13 @@ await block('the contract\'s verdict examples parse under the script\'s own gram
 
 await block('group 14 -- the two readers of a blocked verdict deliver one class', async () => {
   // #1475 (D13-05). A blocked verdict is read by TWO programs: `policy_lint.mjs`'s
-  // `statsHistogram`, which keys its class table on the word it finds, and this
+  // `statsHistogram`, which keys its class table on the word it finds. The other is this
   // script's `parseVerdict`, which ROUTES the word (a taught one as itself, an
   // untaught one to `other`). The reviewer prompt teaches ONE vocabulary
   // (`${VERDICT_CLASSES.join(', ')}` in web-fix-wave.js) and `policy_lint.mjs`
-  // extracts the same literal, so a class the window's reviewer wrote must be a
-  // class both readers deliver -- or they disagree about one verdict, which is
-  // what happened at round 7's #1429: `product-tradeoff-regression` was keyed by
+  // extracts the same literal. So a class the window's reviewer wrote must be a
+  // class both readers deliver, or they disagree about one verdict, which is
+  // what happened at round 7's #1429. There, `product-tradeoff-regression` was keyed by
   // the histogram and routed to `other` by the wave, 1 of the window's 2 blocked
   // verdicts and 100% of its engineering blocks. Both readers are DRIVEN below.
   const { statsHistogram, blockClassAliases } = await import(pathToFileURL(path.join(here, 'policy_lint.mjs')).href)
@@ -818,9 +818,9 @@ await block('group 14 -- the two readers of a blocked verdict deliver one class'
   t('--verdict-class without a word is a failed call (rc 2), not a refused word', ask().rc === 2 && ask('').rc === 2, J([ask(), ask('')]))
   // THE ARM THAT SAYS THE COMPARISON CAN FAIL. Every row above is now a taught
   // word or declared alias, so agreement is what the check prints whether or not
-  // it is comparing anything. An invented word is NOT taught and NOT aliased,
-  // so the histogram keys it raw while the wave routes `other` (#1240's
-  // deliberate drift signal) -- if this arm agreed too, the comparison would be
+  // it is comparing anything. An invented word is NOT taught and NOT aliased.
+  // So the histogram keys it raw while the wave routes `other` (#1240's
+  // deliberate drift signal). If this arm agreed too, the comparison would be
   // reading one reader twice.
   const invented = `Fix review: blocked ${'b'.repeat(40)} not-a-real-class: invented`
   const inventedOut = (await run({ groups: [G('A')], groupsFile: 'r.json', reconResult: OK, agentImpl: REVIEW(invented) })).out
@@ -935,7 +935,7 @@ await block('the finder report schema', async () => {
     ownerRe.test('D1-s3') && ownerRe.test('D14-s5') && ownerRe.test('unknown') && !ownerRe.test('D1') && ownerRe.test('DX0-s1') === DX0_BRIEF && !ownerRe.test('D18-s1') && !ownerRe.test('D99-s1') && ownerRe.test('D16-s1') && ownerRe.test('D17-s1') && !ownerRe.test('boost.py') && !ownerRe.test('') && !ownerRe.test('D1-s3 '), String(ownerRe))
   // A design choice, said so: the guess is refused unless it is a class the
   // ledger HAS, so a class the judge adds is added to bugclasses.json and to
-  // this enum in one pull request -- this check fails until both carry it.
+  // this enum in one pull request. This check fails until both carry it.
   const classEnum = F.properties?.class_guess?.enum ?? []
   t('class_guess is exactly the tools/audit/bugclasses.json ids plus "new": a well-formed id the ledger lacks (P99) is refused', (() => {
     const ids = Object.keys(JSON.parse(fs.readFileSync(at('tools/audit/bugclasses.json'), 'utf8'))).filter((k) => !k.startsWith('_'))
@@ -944,11 +944,11 @@ await block('the finder report schema', async () => {
 })
 
 console.log('-- The scopes: every seat a finder is dispatched to, held to the briefs')
-// dev/audit/config/scopes.json gives every seat its cells; tools/audit/check_scopes.py
+// dev/audit/config/scopes.json gives every seat its cells. `tools/audit/check_scopes.py`
 // proves them disjoint and complete at a ref, and the driver runs it in Prepare.
-// What that checker cannot see is the briefs: a scope naming a step its brief no
-// longer numbers dispatches a seat to a step nobody wrote, and a brief step no
-// seat names is never measured (check_scopes.py compares a dimension's seats with
+// What that checker cannot see is the briefs. A scope naming a step its brief no
+// longer numbers dispatches a seat to a step nobody wrote. A brief step no
+// seat names is never measured (`check_scopes.py` compares a dimension's seats with
 // the dimension's own `steps`, which is the list that would be stale).
 await block('the scopes', async () => {
   const scopes = JSON.parse(fs.readFileSync(at('dev/audit/config/scopes.json'), 'utf8'))
@@ -987,8 +987,8 @@ await block('the scopes', async () => {
 
 console.log('-- The round driver: seats from the scopes, boxes, and the Prepare refusal')
 // The round-9 driver (readiness PR R1). `audit-find.js` dispatches one finder per
-// seat of dev/audit/config/scopes.json -- not planSeats' rotation over the ledger --
-// on the box (cloud container) the DISPATCH block assigns it, and refuses the
+// seat of dev/audit/config/scopes.json (not planSeats' rotation over the ledger)
+// on the box (cloud container) the DISPATCH block assigns it. It refuses the
 // round in Prepare unless tools/audit/check_scopes.py exits 0 at the baseline.
 // Driven, not grepped: the script body runs against stubbed agent()/pipeline().
 await block('the scoped round driver', async () => {
@@ -1022,7 +1022,7 @@ await block('the scoped round driver', async () => {
   }
   // A dimension in ISOLATED_DIMS with neither a brief nor a DIMS entry is one a
   // pull request is landing: the graders merge first (CI grades with the
-  // base's copies), so the list leads the driver by one merge. Only that case
+  // base's copies). So the list leads the driver by one merge. Only that case
   // is tolerated; a brief or a DIMS entry makes the dimension compared.
   const pending = L.baseline.filter((d) => !L.dims.includes(d) && !L.briefs.includes(d))
   const lg = listGaps(L)
@@ -1086,10 +1086,10 @@ await block('the scoped round driver', async () => {
   t('...and the driver enforces it (carryOf, seatCarry, denominatorGaps in the DISPATCH block)',
     [D.carryOf, D.seatCarry, D.denominatorGaps].every((f) => typeof f === 'function'), `exported: ${['carryOf', 'seatCarry', 'denominatorGaps'].filter((k) => typeof D[k] === 'function')}`)
   // The seat ids and boxes below are read off the committed scopes and the
-  // DISPATCH block, never named here: a re-cut of either (round 10 gave every
+  // DISPATCH block, never named here. A re-cut of either (round 10 gave every
   // dimension three seats) must not turn a control into a test of old names.
-  // Every dimension runs every round (tvofi 2026-11-13: D5, D6, D11 and D13 were
-  // the last on a cadence), so the driver declares none: no table or predicate
+  // Every dimension runs every round (tvofi 2026-11-13). D5, D6, D11 and D13 were
+  // the last on a cadence. So the driver declares none: no table or predicate
   // that could take a dimension out of a round. The driven half is below
   // (`a round no earlier override named dispatches every seat`).
   t('the driver declares no cadence: no CADENCE, EVERY_DIM_ROUNDS or activeIn, and no seat filtered by round',
@@ -1313,8 +1313,8 @@ await block('the scoped round driver', async () => {
   t('intake registers without merging: no merge instruction, and it says the dedup is the judge\'s', !/Merge same-phenomenon|M-ids/.test(ip) && /do not merge/.test(ip) && /judge/.test(ip) && /finding\.schema\.json/.test(ip), ip.slice(0, 200))
   const F = (id, scope, cg = 'P3') => ({ id, scope, class_guess: cg, step: 'D1.M1', severity: 'low', title: id })
   // Each wrong finding is wrong in ONE way, so no predicate masks another:
-  // -02 another seat's scope; -03 an unknown class; D1-s1-03 its own scope but
-  // another seat's id; -04 and -05 a class id with junk after or before it.
+  // Finding -02 has another seat's scope. Finding -03 has an unknown class. `D1-s1-03` has its own
+  // scope but another seat's id. Findings -04 and -05 have a class id with junk after or before it.
   const wrong = await drive(base, { report: (l) => (l === 'D1-s2' ? { findings: [F('D1-s2-01', 'D1-s2'), F('D1-s2-02', 'D1-s1'), F('D1-s2-03', 'D1-s2', 'X9'), F('D1-s1-03', 'D1-s2'), F('D1-s2-04', 'D1-s2', 'P3x'), F('D1-s2-05', 'D1-s2', 'xP3')] } : {}) })
   const rej = (wrong.out?.rejected ?? []).map((r) => r.id)
   t('a finding carrying another seat as scope, or an unknown class guess, is rejected at intake; its sibling is registered',
@@ -1448,13 +1448,13 @@ await block('the scoped round driver', async () => {
 console.log('-- The owner-only dimensions: one declaration, no public output, a literal return')
 // A dimension whose dev/audit/config/scopes.json entry carries `owner_only: true`
 // publishes nothing (its brief says why). The declaration has one owner, that
-// key; three readers are held equal to it here: the briefs that declare
+// key; three readers are held equal to it here. They are the briefs that declare
 // themselves (a `## Owner-only` heading), audit-verify.js's literal set (that
-// script takes no scopes) and audit-find.js, which derives its set from the
+// script takes no scopes), and audit-find.js, which derives its set from the
 // scopes it is handed. Then both drivers are driven over a FIXTURE dimension,
-// D99, so the rule is graded before any real dimension declares itself: no
-// seat of it runs in a public pass or in a box, a run handed a private root
-// runs nothing else, and what such a run returns, logs or throws holds nothing
+// D99, so the rule is graded before any real dimension declares itself. No
+// seat of it runs in a public pass or in a box. A run handed a private root
+// runs nothing else. What such a run returns, logs or throws holds nothing
 // a seat replied. The nonce stands for a finding; it is drawn per run.
 await block('the owner-only dimensions', async () => {
   const { randomBytes } = await import('node:crypto')
@@ -1517,7 +1517,7 @@ await block('the owner-only dimensions', async () => {
 
   // 3. audit-find.js, driven over the fixture dimension.
   // The fixture arms read the fixture dimension alone: the real owner-only
-  // members leave the copy's DIMS and scopes first, so a real one never joins a
+  // members leave the copy's DIMS and scopes first. So a real one never joins a
   // private run's labels or turns 'no owner-only dimension' into a dispatch.
   const realOwn = D.ownerOnlyOf(scopes)
   const pubScopes = Object.fromEntries(Object.entries(scopes).filter(([k]) => !realOwn.includes(k)))
@@ -1681,8 +1681,8 @@ console.log('-- The verification pass: one verifier per dimension, every finding
 // Round 8, the owner's panel shape. `audit-verify.js` dispatched three verifiers
 // per panel of at most eight findings and dropped a majority-refuted finding
 // from the judge's survivors. It now dispatches ONE verifier per dimension,
-// however many findings that dimension has, and one judge whose prompt names
-// every finding -- a refute is a vote the judge re-measures, never a kill.
+// however many findings that dimension has, plus one judge whose prompt names
+// every finding. A refute is a vote the judge re-measures, never a kill.
 // Driven, not grepped: the script body runs against stubbed agent()/pipeline().
 await block('the verification pass', async () => {
   const vsrc = fs.readFileSync(path.join(STAY, 'audit-verify.js'), 'utf8')
@@ -1767,10 +1767,10 @@ console.log('-- The panel verification pass: the lenses per dimension, the panel
 // `VERIFIERS_PER_DIMENSION = 1` in its PANEL block is round 10's, its absence
 // round 9's, and each arm pins its own. This checker is main's copy when a
 // driver changes (decision 0013), so it knows both shapes before either lands.
-// Both: a dimension over the shard size gets another unit, split at a
-// finder-seat boundary; the judge dedups first, then tools/audit/judge_batch.py
-// re-runs the canonical findings on `runners` boxes, then verdicts and classes;
-// one sweep per class, and RCA owed at three instances of a class or at any
+// Both shapes share this. A dimension over the shard size gets another unit, split at a
+// finder-seat boundary. The judge dedups first, then tools/audit/judge_batch.py
+// re-runs the canonical findings on `runners` boxes. Then come verdicts and classes.
+// Then comes one sweep per class, and RCA owed at three instances of a class or at any
 // instance of a barriered one (defect-root-cause.md). The rules are evaluated
 // alone from the PANEL block, then the body is driven against stubbed agents.
 if (PANEL_DRIVER) await block('the panel verification pass', async () => {
@@ -1889,8 +1889,8 @@ if (PANEL_DRIVER) await block('the panel verification pass', async () => {
     J(order))
   t(`one sweep per surviving class, and the class count adds its swept instances (P1: ${jP1} judged + 1 swept = ${jP1 + 1}, owed; P2: ${jP2}, owed)`,
     jP1 >= 2 && jP2 === 16 && J(r.out?.classes?.map((c) => [c.class, c.n, c.rca])) === J([['P1', jP1 + 1, true], ['P2', jP2, true]]), J(r.out?.classes))
-  // R-register (#1759): the unit of N is a field the sweep sets, the fold is a script run after the sweeps,
-  // a class is minted only with its nearest class and the difference, and the round record is one branch.
+  // R-register (#1759): the unit of N is a field the sweep sets. The fold is a script run after the sweeps.
+  // A class is minted only with its nearest class and the difference, and the round record is one branch.
   const fl = await drive({}, { flagged: true })
   t(`a sweep that flags its seams counts only the beyond_finding ones, and the class carries both terms (P1: ${jP1} judged + 1 flagged = ${jP1 + 1}, not ${jP1} + 5)`,
     J(fl.out?.classes?.map((c) => [c.class, c.judged, c.beyond_finding, c.n])) === J([['P1', jP1, 1, jP1 + 1], ['P2', jP2, 0, jP2]]), J(fl.out?.classes))
@@ -1964,9 +1964,9 @@ if (PANEL_DRIVER) await block('the panel verification pass', async () => {
 console.log('-- The verification pass feeds the rotation ledger its yield')
 // dev/audit/config/rotation.json keeps each round's judge-surviving findings per
 // method step beside the coverage, unfinished steps, findings per seat and leads
-// that audit-find.js's intake records. audit-verify.js writes the yield through
-// its register writer, computed here in the script from the judge's verdicts and
-// each finding's `step`, so the number is the script's and not an agent's count.
+// that audit-find.js's intake records. `audit-verify.js` writes the yield through
+// its register writer. It is computed here in the script from the judge's verdicts and
+// each finding's `step`. So the number is the script's and not an agent's count.
 await block('the rotation yield', async () => {
   const vsrc = fs.readFileSync(path.join(STAY, 'audit-verify.js'), 'utf8')
   const vi = vsrc.indexOf('export const meta')
@@ -2031,7 +2031,7 @@ await block('the P3 plan workflow', async () => {
   const SHA = (c) => c.repeat(40)
   // What is open when the finders finish: one card, one roster group (tvofi, 2026-11-15).
   // The stubs carry the --open-cards listing and the plan's open_items/dropped
-  // ahead of the audit-plan.js refusal that reads them, so this grader (pinned
+  // ahead of the audit-plan.js refusal that reads them. So this grader (pinned
   // to the base's copy in CI) passes both before and after that refusal lands.
   const OPEN = { open: { open_cards: ['E11-X'], open_groups: ['R11-G'], unmarked: [] }, open_rc: 0 }
   const MOVES = (extra = {}) => ({ groups: [{ group: 'A', findings: ['D7-s1-01'], open_items: ['E11-X'] }], moves: [{ group: 'A', adr: 'ADR-1', metrics: {}, dS: 0 }],

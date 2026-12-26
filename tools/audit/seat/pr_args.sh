@@ -8,7 +8,7 @@
 #
 # WHY IT EXISTS (R10-OPENPR-SILENT, 2026-10-18). open_pr.sh runs under
 # `set -eo pipefail`. Twice the orchestrator passed the handoff-BODY sha where
-# the CODE sha belongs; `git merge-base --is-ancestor` returned non-zero, prints
+# the CODE sha belongs; `git merge-base --is-ancestor` returned non-zero. It prints
 # nothing when it does, and the script exited -- the daemonize log held only
 # its banner and read as a hang for 40 minutes. Two layers close it:
 #   - the checks below refuse a wrong argument up front, naming it, and name a
@@ -109,11 +109,12 @@ pr_not_merged() { # <pr> <repo>: a merged pull request is not updated
   case $m in 20[0-9][0-9]-*) pr_refuse "#$1 is already merged ($m): there is nothing to update; open a new branch from main";; esac  # mut:updmerged
 }
 pr_state_root() { # sets PR_STATE: the state dir ($HPO_STATE_DIR, default ~/.local/state/hpo), its pr/ created, as its physical path
-  # git records and lists a worktree by its physical path (`git worktree list --porcelain`), so every path
-  # open_pr.sh and update_pr.sh derive from the state dir and match against that list (mut:opreg, the
-  # left-over guard, mut:elsewhere, update_pr.sh's own-worktree scan) is built on this one spelling: a
-  # symlinked component, a trailing slash or a `/./` segment in $HPO_STATE_DIR otherwise matches nothing,
-  # silently (#3549's review). `cd -P && pwd -P`, not realpath: macOS's /bin/bash 3.2 and BSD tools run this.
+  # git records and lists a worktree by its physical path (`git worktree list --porcelain`). So every path
+  # open_pr.sh and update_pr.sh derive from the state dir and
+  # match against that list is built on this one spelling (mut:opreg, the left-over guard,
+  # mut:elsewhere, update_pr.sh's own-worktree scan). A symlinked component, a trailing slash or a
+  # `/./` segment in $HPO_STATE_DIR otherwise matches nothing, silently (#3549's review). `cd -P &&
+  # pwd -P`, not realpath: macOS's /bin/bash 3.2 and BSD tools run this.
   PR_STATE=${HPO_STATE_DIR:-$HOME/.local/state/hpo}
   mkdir -p "$PR_STATE/pr" || pr_refuse "cannot create the state dir $PR_STATE/pr"
   PR_STATE=$(CDPATH= cd -P -- "$PR_STATE" && pwd -P) || pr_refuse "cannot resolve the state dir $PR_STATE"  # mut:stateroot
@@ -130,26 +131,26 @@ pr_lock_busy() { # <lock-file> <branch> <worktree>: the holder did not take the 
   echo "${PR_NAME:-pr}: BUSY: $o holds $2's worktree $3; nothing was changed, run again when it ends" >&2; exit 75
 }
 pr_branch_lock() { # <lock-file> <branch> <worktree> [detach]: hold the branch's lock until the run and its push end, or exit 75 BUSY
-  # One run per branch: open_pr.sh and update_pr.sh both take it, so neither moves a branch the other
+  # One run per branch: open_pr.sh and update_pr.sh both take it. So neither moves a branch the other
   # is pushing (R10-OPENPR-ROW-PUSH). $WT and $WT.log of update_pr.sh are fixed per branch, and the
-  # line there that removes $WT force-removed a concurrent run's live worktree under its prepr
-  # (2026-10-19/20: the orchestrator's update and cloud_relay.sh's handoff arm on one PR). The lock is
-  # flock(2) held by one holder process; this shell holds no fd on it, so nothing the run starts can (a
-  # detached `git gc --auto` kept an inherited one).
+  # line there that removes $WT once force-removed a concurrent run's live worktree under its prepr.
+  # That was 2026-10-19/20, the orchestrator's update and cloud_relay.sh's handoff arm on one PR).
+  # The lock is flock(2) held by one holder process; this shell holds no fd on it, so nothing the
+  # run starts can (a detached `git gc --auto` kept an inherited one).
   # The holder lets go when the run ends -- USR1 from PR_AFTER_REAP, which the caller's pr_exit_trap
-  # runs after its reap, or its parent gone, as a SIGKILL leaves it -- and then not before the push's
-  # own lock (<lock-file>.push, pr_push_hold) is free: that lock belongs to an fd every process of the
-  # push inherits, so the kernel frees it when the last of them has exited, a zombie included, with
-  # no `ps` and no process-group walk (R10-UPDATE-PR-SIGNALS: #2469's round-4 drain counted the
-  # zombies a late-reaping PID 1 leaves, and failed 7 of 7). It ignores TERM, INT and HUP, so a
-  # signal to the run's whole process group does not end it beside the push it guards; a stopped
-  # run's own reap ends that push. The file reads `<run pid> <holder pid> <start epoch>`, the epoch
-  # the holder's own clock when it took the lock (cloud_relay.sh's STUCK andon ages it), and a fourth
-  # field `drain` once the run has ended. With
+  # runs after its reap. It also lets go when its parent is gone, as a SIGKILL leaves it. Even then,
+  # not before the push's own lock (<lock-file>.push, pr_push_hold) is free. That lock belongs to an
+  # fd every process of the push inherits, so the kernel frees it when the last of them has exited,
+  # a zombie included, with no `ps` and no process-group walk. That is R10-UPDATE-PR-SIGNALS.
+  # #2469's round-4 drain counted the zombies a late-reaping PID 1 leaves, and failed 7 of 7. It
+  # ignores TERM, INT and HUP, so a signal to the run's whole process group does not end it beside
+  # the push it guards; a stopped run's own reap ends that push. The file reads `<run pid> <holder
+  # pid> <start epoch>`, the epoch the holder's own clock when it took the lock (cloud_relay.sh's
+  # STUCK andon ages it), and a fourth field `drain` once the run has ended. With
   # `detach` it then leaves <worktree> detached, still holding the lock: never under a push and never
   # under the next run, and a SIGKILLed run's too, whose own trap never runs (#2513, #2544, #2547).
   # A merge the run left stopped on a conflict is aborted first, since `checkout --detach` refuses a
-  # conflicted index and the worktree kept the branch (P276, #2917): the run's merges start at
+  # conflicted index and the worktree kept the branch (P276, #2917). The run's merges start at
   # origin/<branch> and merge only remote refs, so the abort loses nothing.
   local k=$(($(date +%s) + 20))
   PR_PUSH_LOCK=$1.push
@@ -180,29 +181,30 @@ sys.exit(0)' "$1" ${4:+"$4" "$3"} </dev/null >/dev/null 2>&1 & LKP=$!
 pr_push_hold() { # inside `{ pr_push_hold; <push> & } 9>>"$PR_PUSH_LOCK"`: lock fd 9, which the push inherits
   # The redirection is this shell's, opened before the fork, so a SIGKILL at any point leaves the
   # lock either with the push or with nobody; the shell's copy closes when the group ends. It waits
-  # for this run's earlier push (open_pr.sh's first), which only a detached child of it still holds.
-  # git's auto-maintenance runs in the foreground from here on: a `git fetch` in the push otherwise
-  # daemonizes `git gc --auto`, which keeps fd 9 (daemonize closes 0-2 only), outlives the push as a
-  # child of PID 1 that no reap reaches, and holds the lock in `drain` for the whole gc (#2825 round
-  # 1). In the foreground it is part of the push: reaped with it, and named by its BUSY line.
+  # for this run's earlier push (open_pr.sh's first). Only a detached child of that push can still
+  # hold the lock. `git`'s auto-maintenance runs in the foreground from here on. A `git fetch` in
+  # the push otherwise daemonizes `git gc --auto`. That gc keeps fd 9 (daemonize closes 0-2 only),
+  # outlives the push as a child of PID 1 that no reap reaches, and holds the lock in `drain` for
+  # the whole gc (#2825 round 1). In the foreground it is part of the push: reaped with it, and
+  # named by its BUSY line.
   local rc=0 n=${GIT_CONFIG_COUNT:-0}
   [ -n "${PR_FG_GC:-}" ] || export "GIT_CONFIG_KEY_$n=gc.autoDetach" "GIT_CONFIG_VALUE_$n=false" "GIT_CONFIG_KEY_$((n + 1))=maintenance.autoDetach" "GIT_CONFIG_VALUE_$((n + 1))=false" GIT_CONFIG_COUNT=$((n + 2)) PR_FG_GC=1  # mut:fggc
   python3 -I -c 'import fcntl; fcntl.flock(9, fcntl.LOCK_EX)' || rc=$?  # mut:pushhold
   [ "$rc" = 0 ] || pr_refuse "could not lock $PR_PUSH_LOCK"
 }
 # ---- the opener's release: its last act, under the branch lock -------------
-# WHY IT EXISTS (R10-FLY-OPENPR-ATOMIC: P-D, P64, P72). open_pr.sh's worktree kept its branch
-# checked out after every run: a STOPPED one left it for the merge train, whose recarry reads a
-# branch checked out elsewhere as busy (2026-10-26 05:15:57Z, train s47); a prepr-refused open left
+# WHY IT EXISTS (R10-FLY-OPENPR-ATOMIC: P-D, P64, P72). `open_pr.sh`'s worktree kept its branch
+# checked out after every run. A STOPPED one left it for the merge train, whose recarry reads a
+# branch checked out elsewhere as busy (2026-10-26 05:15:57Z, train s47). A prepr-refused open left
 # it and its local branch, so the next open of the topic STOPPED at `git worktree add -b` (P72: 7
-# of 8 instances). pr_release_wt is the run's last act, once its pushes have ended:
+# of 8 instances). So `pr_release_wt` is the run's last act, once its pushes have ended:
 #   - a worktree that is dirty is kept on its branch and named: it holds work no push carried;
 #   - one whose HEAD is the sha the run last pushed is detached, the branch free on origin;
 #   - otherwise, one whose branch origin holds is kept and named (work origin lacks, or origin
 #     could not be asked), and one origin never had is removed with its local branch.
 # Detached only at the end, never between two pushes: app_push.sh's committed-tip gate passes a
 # worktree detached at the branch tip, so a detach before a later push would go unrefused
-# (#2738 round 4). update_pr.sh's own worktree is detached by its lock holder (pr_branch_lock's
+# (#2738 round 4). `update_pr.sh`'s own worktree is detached by its lock holder (pr_branch_lock's
 # `detach`); handoff_push.sh, which takes no lock, calls this after its last push.
 pr_release_wt() { # <worktree> <branch> <pushed sha|''>: detach, remove or keep (naming it) the run's worktree
   local wt=$1 br=$2 sha=$3 on c
@@ -234,7 +236,11 @@ pr_kept() { printf '%s: KEPT %s on %s: %s\n' "${PR_NAME:-pr}" "$1" "$2" "$3" >&2
 # when the promoted tools ref holds seat-path commits it lacks: toolchain.py `behind --bound 0`, the
 # one rule (R11-TOOLCHAIN-FRESHNESS), never a count against origin/main, which every merge moves.
 # No pull: the caller decides. HPO_ALLOW_STALE_TOOLS=1 names the staleness and goes on.
-# This file's own directory, absolute, fixed once at source time. A caller that sourced it by a relative path and then changed directory (update_pr.sh and open_pr.sh `cd "$M"`) would otherwise resolve the relative BASH_SOURCE against the new directory and measure the main checkout, not the one holding these tools: a false STALE CHECKOUT (P362, P401). Every reader uses this, never BASH_SOURCE at call time.
+# This file's own directory, absolute, fixed once at source time. A caller that sourced it by a
+# relative path may then change directory (update_pr.sh and open_pr.sh `cd "$M"`). It would
+# otherwise resolve the relative BASH_SOURCE against the new directory and measure the main
+# checkout, not the one holding these tools: a false STALE CHECKOUT (P362, P401). Every reader uses
+# this, never BASH_SOURCE at call time.
 PR_ARGS_DIR=$(cd "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)  # mut:argsdir
 pr_tools_fresh() { # refuse when this file's checkout is behind origin's toolchain/stable under the seat paths
   local d=${PR_ARGS_DIR:-} top why rc=0  # train.sh judges another checkout by naming its root here
@@ -249,20 +255,21 @@ pr_tools_fresh() { # refuse when this file's checkout is behind origin's toolcha
 }
 # Whose refusal a refused row push is (R10-HOTFIX-OPENPR-HOST-REFUSAL): the HOST's only when the refused
 # step, run again here on the refused head and on a pristine origin/main tree, fails the same way at
-# both -- one exit status, one set of FAIL rows. It is measured, never read from the refusal's text
-# or the diff's paths: #3508 was closed for a self-test that failed on the orchestrator host at
-# origin/main too, and a path guard on prepr.sh called a head that broke any other self-test input
-# the host's. The log only names WHICH step refused; prepr's self-test is the one step with a form
-# that runs on a tree alone, so a row naming any other step (a body, figure or carry check reads the
-# head's body) is the head's. Both trees are detached worktrees under <cache>, run alike, and each
-# measurement owns its tree: a directory mktemp makes for that one call, which no other run names,
-# removes or reuses (two refusals measured at once in one shared tree read each other's files, and
-# called a head's break the host's). A run that did not end whole is no measurement: its tree gone
-# or off <sha> when the self-test returns, or the self-test ended by a signal. Main's answer is
-# kept per origin/main sha in <cache>/<sha>.sig, written from a whole run under this process's own
-# name and renamed into place, one run per main move; whatever cannot be measured (no tree of its
-# own, no worktree, no self-test in the tree, no cache directory) is the head's, and closes. A run
-# killed mid-measurement leaves its <cache>/tree.* directory: nothing here removes another run's.
+# both. That means one exit status, one set of FAIL rows. It is measured, never read from the
+# refusal's text or the diff's paths. #3508 was closed for a self-test that failed on the
+# orchestrator host at origin/main too. A path guard on prepr.sh called a head that broke any other
+# self-test input the host's. The log only names WHICH step refused; prepr's self-test is the one
+# step with a form that runs on a tree alone. So a row naming any other step (a body, figure or
+# carry check reads the head's body) is the head's. Both trees are detached worktrees under <cache>
+# and run alike. Each measurement owns its tree, a directory mktemp makes for that one call. No
+# other run names, removes or reuses it (two refusals measured at once in one shared tree read each
+# other's files, and called a head's break the host's). A run that did not end whole is no
+# measurement: its tree gone or off <sha> when the self-test returns, or the self-test ended by a
+# signal. Main's answer is kept per origin/main sha in <cache>/<sha>.sig, written from a whole run
+# under this process's own name and renamed into place. That is one run per main move. Whatever
+# cannot be measured (no tree of its own, no worktree, no self-test in the tree, no cache directory)
+# is the head's, and closes. A run killed mid-measurement leaves its <cache>/tree.* directory:
+# nothing here removes another run's.
 pr_step_sig() { # <checkout> <sha> <scratch dir> -> the self-test's exit status and FAIL rows at <sha>; rc 1 = not measured
   local w st rc=0 out="" at
   w=$(mktemp -d "$3/tree.XXXXXX" 2>/dev/null) || return 1  # ret:sigpriv
@@ -296,8 +303,8 @@ pr_push_failed() { # <log>: a refused push names its refusal, or its log's tail
 
 # ---- the stop: reap the whole descendant tree -------------------------------
 # WHY IT EXISTS (R10-PUSHER-REAP, 2026-10-20). A pusher stopped with TERM left
-# its whole subtree running: a shell does not forward a signal to a foreground
-# child, so the child reparented to launchd and kept burning CPU -- six
+# its whole subtree running. A shell does not forward a signal to a foreground
+# child, so the child reparented to launchd and kept burning CPU. Six
 # survivors aged 26 to 62 minutes on a box already at load 77 on eight cores,
 # each needing a kill two levels further down.
 #
@@ -325,9 +332,9 @@ pr_kill() { # <signal> <pid>: one numeric pid above 1 -- never a pattern, never 
   kill -"$1" "$2" 2>/dev/null || :  # mut:stop
 }
 # A runner whose child is itself a runner names that child PR_REAP_LEAD. The lead
-# stops its own tree in its own order -- update_pr.sh frees its branch lock only
-# after its push has ended, merge_train.py TERMs its tool and runs its `finally`
-# -- so it is TERMed alone and given PR_REAP_LEAD_TENTHS to end. A reap that
+# stops its own tree in its own order. For example, update_pr.sh frees its branch lock only
+# after its push has ended, and merge_train.py TERMs its tool and runs its
+# `finally`. So it is TERMed alone and given PR_REAP_LEAD_TENTHS to end. A reap that
 # TERMed the whole tree at once would end a lock holder beside the push it
 # guards. The walk is taken first, while the tree is still attached: whatever
 # the lead leaves, orphans included, is reaped after it by those pids. Only a
@@ -381,11 +388,11 @@ pr_wait() { # <pid> <log>: wait for the asynchronous pusher -- a stop signal int
 # ---- the self-test bound: a session of its own, a deadline, reaped on exit --
 # WHY IT EXISTS (Revision 12, 2026-10-21). An orphaned update_pr.sh self-test
 # spun 8.6 h at about 67% CPU. pr_bounded runs a self-test as a session of its
-# own, so its fixtures' process groups (sigrun's included) stay inside it, and
+# own, so its fixtures' process groups (sigrun's included) stay inside it. It
 # ends that whole session -- every process whose session id is its own, by pid,
-# never a pattern -- when the self-test exits, when the bound
+# never a pattern. It does so when the self-test exits, when the bound
 # PR_SELFTEST_SECONDS (default 1200) passes, or once the supervisor is gone, a
-# SIGKILLed one too: a watchdog outside the session reads a pipe only the
+# SIGKILLed one too. A watchdog outside the session reads a pipe only the
 # supervisor holds, whose EOF says so. The watchdog is a session of its own as
 # well, so a SIGKILL to the caller's group, which takes the supervisor, never takes
 # it too (round 2 left 11 unbounded survivors that way). A group or session kill is safe here and
@@ -445,8 +452,8 @@ pr_bounded() { # <name> <command...>: exec <command> under the self-test bound, 
 
 # ---- the class: every pusher reaps its tree (R10-PUSHER-REAP) ---------------
 # The rule that enumerates the class's seams: a PUSHER is a tracked tools/ script
-# naming app_push.sh or push.sh, found by the git grep below, so a new one cannot
-# land undispositioned: the self-test runs this census on the tree. Each path the
+# naming app_push.sh or push.sh, found by the git grep below. So a new one cannot
+# land undispositioned. The self-test runs this census on the tree. Each path the
 # grep returns has one disposition in PR_PUSHERS:
 #   runner     runs a push or prepr: it installs pr_exit_trap, and every line
 #              running "$_push" or "$prepr" runs it asynchronously (`&`); one
@@ -532,9 +539,9 @@ pr_pushers() { # [<root>] [<rev>]: the census; one line per seam, exit 1 on any 
 # it fail), and app_push.sh is absent from the clone, so a
 # run that passes every check stops at its push, which pr_push_failed reports.
 # The clone also carries tools/pr/head_note.py, which open_pr.sh and
-# update_pr.sh resolve (`PRT`) before their first check: without it every run
+# update_pr.sh resolve (`PRT`) before their first check. Without it every run
 # stopped in the ERR trap there, and 25 arms failed (#2444's CI, after #2442).
-# copyin carries ref_privacy.py for the same reason: handoff_push.sh's guard
+# The `copyin` helper carries ref_privacy.py for the same reason. handoff_push.sh's guard
 # fails closed without it, so its reap arms never reached a push (#2668's CI).
 pr_args_self_test() (
   local src seat t f=0 n=0 o m base code side body i reapsha UNREL
@@ -665,7 +672,7 @@ open(os.environ.get("DRV_LOG", os.devnull), "a").write("%s %s\n" % (os.path.base
     printf '[%s%s]\n' "$j" "${2:-}" | sed 's/,]$/]/' > "$t/prs.json"
   }
   # passes <name> <mutant> <expected text> <args...>: the run opens (stops only
-  # at the absent push), printing the text and no cap refusal; on a copy
+  # at the absent push), printing the text and no cap refusal. On a copy
   # without the mutant's line the text is gone and the run did not crash (a
   # deleted line that only tracebacks pins no behaviour).
   passes() {
@@ -705,7 +712,7 @@ open(os.environ.get("DRV_LOG", os.devnull), "a").write("%s %s\n" % (os.path.base
     && ! grep -q STOPPED "$t/out"
   ck "null control: open_pr with the code sha passes every check, and its failed push names its log" $?
   # A refused or stopped open tidies its worktree (P72): one whose branch origin never had is
-  # removed with its local branch, so the next open of the topic can add both again; one that is
+  # removed with its local branch. So the next open of the topic can add both again. One that is
   # dirty, or whose branch origin holds, is kept on its branch and named (pr_release_wt).
   [ ! -e "$t/s$i/pr/x/wt" ] && ! git -C "$m" show-ref -q --verify "refs/heads/fix/x-$i" && ! grep -qF 'open_pr: KEPT' "$t/out"
   ck "open_pr: a refused open whose branch origin never had leaves no worktree and no local branch (P72)" $?
@@ -733,8 +740,8 @@ open(os.environ.get("DRV_LOG", os.devnull), "a").write("%s %s\n" % (os.path.base
   kept relorigin orig; git -C "$o" branch -qD "fix/x-$i"; [ ! -e "$t/s$i/pr/orig/wt" ]
   ck "  mutant mut:relorigin (its line deleted): the worktree of a branch origin holds is removed" $?
   # pr_tools_fresh (P-P): the checkout holding these tools refuses when origin's toolchain/stable holds
-  # commits it lacks under the seat paths (toolchain.py `behind --bound 0`); a promotion of any other
-  # path, and main moving with no promotion, is no refusal (null controls), and HPO_ALLOW_STALE_TOOLS=1
+  # commits it lacks under the seat paths (toolchain.py `behind --bound 0`). A promotion of any other
+  # path, and main moving with no promotion, is no refusal (null controls). HPO_ALLOW_STALE_TOOLS=1
   # says so and goes on. A commit on the scratch origin's main, promoted unless told not to, makes the
   # clone's tools stale for one run, then main and the ref return to base.
   promote() { git -C "$o" branch -f toolchain/stable "${1:-main}"; }
@@ -770,7 +777,11 @@ open(os.environ.get("DRV_LOG", os.devnull), "a").write("%s %s\n" % (os.path.base
   cp "$t/body.md" "$t/b.md"; fresh - tools/pr/zz update_pr.sh fix/x - "$t/b.md"
   [ "$(cat "$t/rc")" != 0 ] && grep -qF "update_pr: REFUSE: STALE CHECKOUT" "$t/out" && ! grep -qF "the push failed" "$t/out"
   ck "update_pr: tools behind the promoted ref under tools/pr refuse too" $?
-  # P362/P401: the directory is fixed at source time. (A) a fresh clone sourced by a relative path, then a cd into a stale sibling checkout, passes; (B, null control) the same clone made stale still refuses; (C) update_pr.sh run by a relative path from a fresh worktree whose common checkout is behind the ref passes the check, where call-time resolution measured that common checkout.
+  # P362/P401: the directory is fixed at source time. (A) a fresh clone sourced by a relative path,
+  # then a cd into a stale sibling checkout, passes. (B, null control) The same clone made stale
+  # still refuses. (C) update_pr.sh run by a relative path from a fresh worktree whose common
+  # checkout is behind the ref passes the check, where call-time resolution measured that common
+  # checkout.
   mkdir -p "$o/tools/audit/seat" && printf 's\n' > "$o/tools/audit/seat/zzr" && git -C "$o" add tools/audit/seat/zzr && git -C "$o" commit -q -m "main: zzr" && promote
   throwaway_git_clone -q "$o" "$t/fr" && throwaway_git_clone -q "$o" "$t/st" && git -C "$t/st" reset -q --hard "$base"
   git -C "$o" reset -q --hard "$base"
@@ -1037,8 +1048,8 @@ open(os.environ.get("DRV_LOG", os.devnull), "a").write("%s %s\n" % (os.path.base
       h=$(cut -d' ' -f2 "$l" 2>/dev/null); case $h in ''|0|1|*[!0-9]*) ;; *) kill "$h" 2>/dev/null ;; esac
     done
   }
-  # One run per branch (the 2026-10-19/20 worktree vanish): update_pr.sh's fixed per-branch
-  # worktree was force-removed under a concurrent run's prepr. lockrun <mutant> <hold: 1|0>
+  # One run per branch (the 2026-10-19/20 worktree vanish). update_pr.sh's fixed per-branch worktree
+  # was force-removed under a concurrent run's prepr. The call `lockrun <mutant> <hold: 1|0>
   # registers that worktree with a file in it (the in-flight run's), holds -- or, at 0, leaves
   # behind a dead pid in -- the branch's lock, and runs update_pr.sh on the branch.
   lockrun() {
@@ -1068,15 +1079,16 @@ open(os.environ.get("DRV_LOG", os.devnull), "a").write("%s %s\n" % (os.path.base
   ck "null control: a lock left by a dead run (the kernel freed it) does not block; the run reaches its push" $?
   # The lock dies with the run, whatever the run started (#2469's round-1 review: an fd of the
   # run's shell was inherited by a `git gc --auto` git detached, which held the lock afterwards).
-  # detrun <mutant>: two runs on fix/x in ONE state directory, one after the other; during the
-  # first, a post-checkout hook (git runs it at `worktree add`) leaves a detached child behind.
+  # The call `detrun <mutant>` makes two runs on fix/x in ONE state directory, one after the other;
+  # during the first, a post-checkout hook (git runs it at `worktree add`) leaves a detached child
+  # behind.
   detrun() {
     local sd=$t/sd-$1 hk=$m/.git/hooks/post-checkout
     rm -rf "$t/s$i"; git -C "$m" worktree prune  # the last run's worktree holds fix/x
     copyin "$1"
-    # mut:unlock leaves the holder to its own 0.2 s parent poll, so reading it alive at the run's return raced that
-    # poll under CPU load (1 FAIL in 9 with five self-tests at once): that copy polls every 30 s, so it is alive at the
-    # read whatever the load, and is ended and awaited below (a bound, not one kill -0 inside the poll).
+    # mut:unlock leaves the holder to its own 0.2 s parent poll. So reading it alive at the run's return raced that
+    # poll under CPU load (1 FAIL in 9 with five self-tests at once). That copy polls every 30 s, so it is alive at the
+    # read whatever the load. It is ended and awaited below (a bound, not one kill -0 inside the poll).
     [ "$1" != unlock ] || { sed -i.bak 's/time.sleep(0.2)  # mut:watch/time.sleep(30)  # mut:watch/' "$m/tools/audit/seat/pr_args.sh" && rm -f "$m/tools/audit/seat/pr_args.sh.bak"; }
     printf '#!/bin/sh\nsleep 30 </dev/null >/dev/null 2>&1 &\necho $! >> "%s/sleepers"\n' "$t" > "$hk"; chmod +x "$hk"
     cp "$t/body.md" "$t/b.md"; HPO_STATE_DIR=$sd bash "$m/tools/audit/seat/update_pr.sh" fix/x - "$t/b.md" > "$t/out1" 2>&1
@@ -1114,9 +1126,10 @@ open(os.environ.get("DRV_LOG", os.devnull), "a").write("%s %s\n" % (os.path.base
   elserun - 0; [ "$(cat "$t/rc")" != 75 ] && ! grep -qF "update_pr: BUSY" "$t/out" && grep -qF "update_pr: REFUSE: the push failed" "$t/out"
   ck "null control: with the branch checked out nowhere else, the run reaches its push" $?
   # R11-CARRY-RELAY-P12 carries 1-2: a clean worktree on the branch elsewhere under the state dir, at origin's head
-  # and held by no live process, is detached and the run proceeds; both holder shapes the orchestrator named
+  # and held by no live process, is detached and the run proceeds. Both holder shapes the orchestrator named
   # (a retired seat's <state>/<session>/seat/<role>/<seat>/wt<pr>, the merge train's <state>/train/wt/<pr>).
-  # holdrun <sed edit of update_pr.sh|-> <shape: seat|train> <variant: clean|cwd|commit|lsof>; $t/hattached: the holder's HEAD after.
+  # The call is `holdrun <sed edit of update_pr.sh|-> <shape: seat|train> <variant:
+  # clean|cwd|commit|lsof>`. `$t/hattached` holds the holder's HEAD after.
   holdrun() {
     local sd=$t/hold-$2-$3 hw lp="" pth=$PATH
     rm -rf "$sd" "$t/s$i"; mkdir -p "$sd"; sd=$(cd "$sd" && pwd -P); git -C "$m" worktree prune; copyin -
@@ -1230,8 +1243,8 @@ print("free")' "$1"
      "$( grep -qF "update_pr: BUSY" "$t/out2" && echo 0 || echo 1 )"
   # The lock outlives the push, whatever stops the run (R10-UPDATE-PR-SIGNALS). sigrun <mutant>
   # <how>: run 1, in a process group of its own, is stopped mid-push by <how>: KILL to the run
-  # alone, or TERM or HUP to its whole group, which reaches the holder too. For a group signal the
-  # push ignores TERM and HUP, so it outlives the signal until the reap's KILL.
+  # alone, or TERM or HUP to its whole group. A group signal reaches the holder too. For a group
+  # signal the push ignores TERM and HUP, so it outlives the signal until the reap's KILL.
   # The wait is for the condition the run must reach: the holder's `drain` mark, or the lock free.
   # The mark is written before the drain, so one read after that wait tells which came first.
   sigrun() {
@@ -1248,9 +1261,10 @@ print("free")' "$1"
     if [ "$sig" = "$2" ]; then kill -"$sig" "$up"; else kill -"$sig" -- "-$up"; fi 2>/dev/null
     k=0; while [ "$(cut -d' ' -f4 "$lf" 2>/dev/null)" != drain ] && [ "$(lockstate "$lf")" = held ] && [ $k -lt 600 ]; do sleep 0.05; k=$((k + 1)); done
     # Those two mutants' holders free the lock only after the detach that follows the mark, so their
-    # arms wait for the lock free, bounded at 10 s of wall clock, a third of the stub's 30 s push: held
-    # at the bound is a holder that drains (#2825 round 3: one read at the mark was red in 4 of 6 runs
-    # under load). BOUNDED=1 takes the same wait for an unmutated run, the bound's null control.
+    # arms wait for the lock free. The wait is bounded at 10 s of wall clock, a third of the stub's
+    # 30 s push. Held at the bound is a holder that drains (#2825 round 3: one read at the mark was
+    # red in 4 of 6 runs under load). BOUNDED=1 takes the same wait for an unmutated run, the
+    # bound's null control.
     w0=$(date +%s)
     case ${BOUNDED:-}$1 in 1* | drain | pushhold) untilfree "$lf" 10 ;; esac
     echo $(($(date +%s) - w0)) > "$t/waited"
@@ -1349,13 +1363,14 @@ print("free")' "$1"
   ck "null control: a normal successful update_pr leaves nothing behind and stops nothing it did not start" \
      "$( [ "$(cat "$t/rc")" = 0 ] && [ "$(cat "$t/survivors")" = 0 ] && [ "$(cat "$t/unrel")" = alive ] && echo 0 || echo 1 )"
   # The branch a pull request is opened on belongs to one instrument at a time (R10-OPENPR-ROW-PUSH,
-  # 2026-10-21, #2547 #2548 #2549). open_pr.sh commits the PR's own row in its worktree and pushes
-  # it second; update_pr.sh (cloud_relay's arm, minutes later) detached any clean worktree holding
-  # the branch and reset the branch to origin's, so the second push found HEAD detached and not
-  # the branch's tip, and the PR kept no row. The stub app_push.sh is the real push's HEAD check:
-  # call 1 pushes and "opens" #5, call 2 (the row's push) waits for $t/release, then refuses unless
-  # HEAD is the branch's tip, and pushes. racerun <mutant>: open_pr.sh is in its second push when
-  # update_pr.sh starts on the same branch. Expected: update_pr.sh is BUSY, the row reaches origin.
+  # 2026-10-21, #2547 #2548 #2549). `open_pr.sh` commits the PR's own row in its worktree and pushes
+  # it second. Then `update_pr.sh` (cloud_relay's arm, minutes later) detached any clean worktree
+  # holding the branch and reset the branch to origin's. So the second push found HEAD detached and
+  # not the branch's tip, and the PR kept no row. The stub app_push.sh is the real push's HEAD
+  # check: call 1 pushes and "opens" #5, call 2 (the row's push) waits for $t/release. It then
+  # refuses unless HEAD is the branch's tip, and pushes. The call is `racerun <mutant>`, where
+  # open_pr.sh is in its second push when update_pr.sh starts on the same branch. Expected:
+  # update_pr.sh is BUSY, the row reaches origin.
   if [ ! -e "$t/fixr" ]; then
     git -C "$o" checkout -q -b handoff/r "$base" && mkdir -p "$o/tools/pr" && printf 'b\n' > "$o/b" \
       && cat > "$o/tools/pr/app_push.sh" <<'STUB'
@@ -1434,13 +1449,14 @@ STUB
   racerun oprowonly; [ "$(sed -n 2p "$t/argv" | cut -d' ' -f1)" = tvofi/heatpump_optimizer ]
   ck "  mutant mut:oprowonly (its line deleted): the row push runs the full prepr" $?
   # R10-HOTFIX-OPENER-REFUSALS: two openers on one topic (a seat's hand run, open_driver.py's) share the
-  # topic-keyed state dir and its body.md, but the lock was keyed on the branch, and a second run renamed
-  # itself fix/<topic>-pr whenever the first's worktree add had made a local fix/<topic>: it took another lock,
-  # rewrote body.md from handoff-body without the head note, and refused later, while the first run's prepr
-  # read the overwritten body. dualrun starts open_pr.sh r twice, neither with BR_FIXED, the second while the
-  # first is in its second push; the main merge has moved the head, so the first's body.md carries a head note.
-  # Expected: the second is BUSY (75) and body.md is byte-identical. lonerun is the null control: one run
-  # beside a stale local fix/r and no registered worktree still takes the -pr name.
+  # topic-keyed state dir and its body.md. But the lock was keyed on the branch. A second run renamed
+  # itself fix/<topic>-pr whenever the first's worktree add had made a local fix/<topic>: it took
+  # another lock and rewrote body.md from handoff-body without the head note. It refused later,
+  # while the first run's prepr read the overwritten body. The `dualrun` call starts open_pr.sh r
+  # twice, neither with BR_FIXED, the second while the first is in its second push. The main merge
+  # has moved the head, so the first's body.md carries a head note. Expected: the second is BUSY
+  # (75) and body.md is byte-identical. lonerun is the null control: one run beside a stale local
+  # fix/r and no registered worktree still takes the -pr name.
   dualcopy() { # <mutant|->: the arm's scripts, with the mutant's line deleted
     local g
     for g in open_pr.sh update_pr.sh delivery_row.sh pr_args.sh pr_cap.py toolchain.py; do
@@ -1490,8 +1506,8 @@ STUB
   ck "  null control: a lone opener beside a stale local fix/r and no registered worktree still takes fix/r-pr" $?
   # #3549's review: git lists the opener worktree by its physical path, so a state dir spelled otherwise
   # (a symlinked component, a trailing slash, a `/./` segment) left OP_REG empty and the defect live.
-  # pr_state_root (pr_args.sh) resolves it once; each spelling is the live case above, and the symlink
-  # spelling with that resolution deleted is the defect again.
+  # `pr_state_root` (pr_args.sh) resolves it once. Each spelling is the live case above, and the
+  # symlink spelling with that resolution deleted is the defect again.
   for sp in link slash dot; do
     dualrun - $sp; [ "$(cat "$t/rc2")" = 75 ] && grep -qF "BUSY" "$t/dout2" && [ "$(cat "$t/bd1")" = "$(cat "$t/bd2")" ] && [ "$(cat "$t/rc1")" = 0 ] && grep -q '^PR=5 ' "$t/dout1"
     ck "open_pr: the state dir spelled $sp: a second opener is BUSY (75), body.md byte-identical, the first opens" $?
@@ -1570,8 +1586,8 @@ STUB
   ck "open_pr: the same re-run with 3000 more worktrees listed after the left-over one still clears it and opens" $?
   # update_pr.sh cuts a stored figure block from the body before the head it pushes (moved-head path,
   # before app_push) or patches (body-only path, before body_patch.sh), as open_pr.sh's op_figures does.
-  # fix/g starts at $base; handoff/f's pusher stub is lint's refusal of a stored block; the stub
-  # figure_block.py deletes each block, notes each call and fails while $t/figfail exists.
+  # The fix/g branch starts at $base. The handoff/f pusher stub is lint's refusal of a stored block;
+  # the stub figure_block.py deletes each block, notes each call and fails while $t/figfail exists.
   cat > "$m/tools/pr/figure_block.py" <<STUBF
 import os, re, subprocess, sys
 open("$t/figcalled", "a").close()
@@ -1621,9 +1637,10 @@ STUBF
   git -C "$o" branch -qD fix/g; git -C "$o" reset -q --hard "$base"; cp "$t/gh.orig" "$t/bin/gh"
   git -C "$m" worktree prune; git -C "$m" branch -qD fix/g 2>/dev/null; git -C "$m" update-ref -d refs/remotes/origin/fix/g; true
   # R10-FLOW-BODY-ONLY parts (a) and (b), ruling R4: update_pr.sh merges origin/main only when the PR
-  # is DIRTY or the merge would conflict, and a head the run leaves unmoved is re-bodied by
-  # body_patch.sh (here a stub, HPO_BODY_PATCH) with no push. handoff/v carries a push stub that
-  # records its arguments and pushes; fix/v starts at handoff/v's tip, without its row.
+  # is DIRTY or the merge would conflict. A head the run leaves unmoved is re-bodied by
+  # body_patch.sh (here a stub, HPO_BODY_PATCH) with no push. The handoff/v branch carries a push
+  # stub that records its arguments and pushes. The fix/v branch starts at handoff/v's tip, without
+  # its row.
   if [ ! -e "$t/fixv" ]; then
     git -C "$o" checkout -q -b handoff/v "$base" && mkdir -p "$o/tools/pr" && printf 'v\n' > "$o/v" \
       && printf '#!/bin/bash\nprintf "%%s\\n" "$*" >> "$STUB_DIR/argv"; case $1 in --row-only|--reuse) shift ;; esac\ngit -C "$2" push -q origin "$3" || exit 1; echo "app_push: PUSHED"\n' > "$o/tools/pr/app_push.sh" \
@@ -1641,8 +1658,9 @@ STUBF
   pushes() { cat "$wsd/argv" 2>/dev/null | wc -l | tr -d ' '; }
   bpcalls() { cat "$wsd/bp" 2>/dev/null | wc -l | tr -d ' '; }
   # HPO_UPDATE_BODY_ONLY (cloud_relay.sh's body-only move under a merge verdict or a dispatched review,
-  # #3089 review round 2): a run that would move the head refuses and pushes nothing. bonly() is one such
-  # run; the guard's mutant moves the head, and fix/v and the push record are put back after it.
+  # #3089 review round 2): a run that would move the head refuses and pushes nothing. The `bonly()`
+  # function is one such run. The guard's mutant moves the head, and fix/v and the push record are
+  # put back after it.
   bonly() { HPO_UPDATE_BODY_ONLY=1 upd "$1" -; }
   unmove() { git -C "$o" update-ref refs/heads/fix/v "$(cat "$t/vbefore")"; [ -z "$1" ] || head -n "$1" "$wsd/argv" > "$wsd/argv.k"; rm -f "$wsd/argv"; [ -z "$1" ] || mv "$wsd/argv.k" "$wsd/argv"; }
   bonly -
@@ -1709,11 +1727,12 @@ STUBF
   rm -f "$wsd/msfail"; git -C "$o" reset -q --hard HEAD~1
   printf '#!/bin/sh\n[ -e "%s/gh.fail" ] && { echo "HTTP 403" >&2; exit 1; }\ncase "$*" in *--head*) echo 5 ;; "pr list"*) cat "%s/prs.json" ;; "pr view"*) echo "a title" ;; "pr edit"*|"pr ready"*) exit 0 ;; *) exit 99 ;; esac\n' "$t" "$t" > "$t/bin/gh"
   # A refused row push (#2625, #2629: prepr refused p2 on a red CI reported after p1) left the row
-  # commit unpushed in the opener's worktree, on the branch, and update_pr.sh refused it as unpushed
-  # work; the PR stayed open without its row. The opener now returns its worktree to the pushed head,
-  # releases it, and closes the PR with a read-back comment saying why, so the tick never finds an
-  # open PR without its row. This arm's gh records the close and answers gh_comment.py's post and
-  # read-back; `pr list` finds the PR only while it is open, as the real `--state open` does.
+  # commit unpushed in the opener's worktree, on the branch. `update_pr.sh` refused it as unpushed
+  # work, and the PR stayed open without its row. The opener now returns its worktree to the pushed
+  # head, releases it, and closes the PR with a read-back comment saying why, so the tick never
+  # finds an open PR without its row. This arm's gh records the close and answers gh_comment.py's
+  # post and read-back; `pr list` finds the PR only while it is open, as the real `--state open`
+  # does.
   cat > "$t/rowless-gh" <<'GH'
 #!/usr/bin/env python3
 import json, os, sys
@@ -1785,8 +1804,8 @@ GH
   [ "$(cat "$t/rco")" != 0 ] && [ "$(cat "$t/closed")" = 0 ] && [ "$(cat "$t/commented")" = 0 ] && ! grep -qF "open_pr: CLOSED" "$t/outo"
   ck "  mutant mut:trapclose (its line deleted): a failing title edit leaves the PR open, unclosed and without its row (the defect)" $?
   # A row push can fail after its git push landed (app_push.sh's refused body PATCH, its read-back
-  # refusals, a stop signal past the push): origin then holds the row, so the PR is not rowless and
-  # the opener leaves it open, saying the push failed after the row landed (#2989's review).
+  # refusals, a stop signal past the push). Origin then holds the row, so the PR is not rowless.
+  # The opener leaves it open, saying the push failed after the row landed (#2989's review).
   rowless - postpush
   [ "$(cat "$t/rco")" != 0 ] && [ "$(cat "$t/closed")" = 0 ] && [ "$(cat "$t/commented")" = 0 ] && [ "$(cat "$t/rowpushed")" = 1 ] \
     && grep -qF "open_pr: ROW LANDED: #5 has its row on origin at" "$t/outo" && grep -qF "body PATCH on #5 was refused" "$t/outo" \
@@ -1799,7 +1818,7 @@ GH
   [ "$(cat "$t/opwt")" = branch ] && [ "$(cat "$t/rowpushed")" = 0 ]
   ck "  mutant mut:rowreset (its line deleted): the row commit stays unpushed on the branch in the opener's worktree (the defect)" $?
   # The close is owned: only a pull request this run opened (its head ref, origin's repo, the App, created since the start)
-  # is closed; a branch re-opened onto an existing PR stays open, and the opener says why (nothing is closed or commented).
+  # is closed. A branch re-opened onto an existing PR stays open, and the opener says why (nothing is closed or commented).
   for k in prauthor prref prfork prold; do
     rowless - $k
     [ "$(cat "$t/closed")" = 0 ] && [ "$(cat "$t/commented")" = 0 ] && grep -qF "open_pr: NOT CLOSING #5: it is not a pull request this run opened" "$t/outo" && ! grep -qF "open_pr: CLOSED" "$t/outo"
@@ -1816,7 +1835,7 @@ GH
   ck "  mutant mut:mdinstall (its line deleted): the merge installs no driver" $?
   # A refusal that is the host's, not the head's (R10-HOTFIX-OPENPR-HOST-REFUSAL), is decided by
   # measurement: pr_host_refusal runs prepr's self-test on the refused head and on a pristine
-  # origin/main tree, and only one exit status and one set of FAIL rows at both is the host's.
+  # origin/main tree. Only one exit status and one set of FAIL rows at both is the host's.
   # The stand-in self-test below fails on every tree under a host fault ($STUB_DIR/hostfail), and
   # on a tree holding a tracked file whose last line is the marker: the head's own break.
   cat > "$t/st-stub.sh" <<'STUB'
@@ -2010,8 +2029,8 @@ STUB
   ck "  mutant mut:hostsame (its line deleted): the head's own self-test red leaves the PR open" $?
   codeR=$codeS; git -C "$o" update-ref refs/heads/handoff/r "$codeR"; git -C "$o" branch -qD handoff/g
   # A p2 log an earlier run of the topic left is not this run's refusal: the opener stops at its
-  # head note at the row head (head_note.py, made to exit once the row file exists), before its own
-  # row push, and the stale self-test row is not read.
+  # head note at the row head (head_note.py, made to exit once the row file exists). It stops before
+  # its own row push, and the stale self-test row is not read.
   printf '\nimport os as _o, sys as _s\nif _o.path.exists(_o.path.join(_o.environ.get("STUB_DIR", "."), "rowstop")) and _o.path.exists("dev/programme/delivery/5.md"): _s.exit(1)\n' >> "$m/tools/pr/head_note.py"
   rowless - stalefig
   hostclosed
@@ -2021,7 +2040,7 @@ STUB
   cp "$src/../../pr/head_note.py" "$m/tools/pr/head_note.py"
   git -C "$o" reset -q --hard HEAD~1; unset HPO_ALLOW_STALE_TOOLS
   # A conflicted main merge was left in the opener's worktree, and pr_release_wt kept it as dirty
-  # work (carry 8); the opener now aborts its own merge and refuses, and the clean worktree, which
+  # work (carry 8). The opener now aborts its own merge and refuses. The clean worktree, which
   # origin never had, is removed with its branch. main gains a conflicting `b` for this arm only.
   git -C "$o" checkout -q main && printf 'main b\n' > "$o/b" && git -C "$o" add b && git -C "$o" commit -q -m "main b" \
     && git -C "$o" update-ref refs/heads/handoff-body/q "$body" && git -C "$o" branch -f handoff/q "$codeR"
@@ -2081,17 +2100,18 @@ STUB
   unpushed stateroot 0 link; [ "$(cat "$t/attached")" = refs/heads/fix/u ] && grep -qF "checked out elsewhere" "$t/outu"
   ck "  mutant mut:stateroot (its line deleted): through a symlinked state dir the worktree stays on the branch and the run is BUSY (the defect)" $?
   # The row-only arm (R10-ROW-ONLY-UPDATE): a head that is the live head plus one commit (here code
-  # sha `-` adding the row) asks app_push.sh for --row-only, whose own verdict decides whether a
-  # full prepr is owed; a head merging new code asks for --reuse instead (P386), never --row-only.
+  # sha `-` adding the row) asks app_push.sh for --row-only. Its own verdict decides whether a
+  # full prepr is owed. A head merging new code asks for --reuse instead (P386), never --row-only.
   # Branch fix/w carries an app_push.sh stub that records its arguments, then fails the push.
   if [ ! -e "$t/fixw" ]; then
     git -C "$o" checkout -q -b fix/w "$base" && mkdir -p "$o/tools/pr" \
       && printf '#!/bin/bash\necho "$*" > "%s/argv"; exit 1\n' "$t" > "$o/tools/pr/app_push.sh" \
       && git -C "$o" add tools/pr/app_push.sh && git -C "$o" commit -q -m stub && git -C "$o" checkout -q main && touch "$t/fixw"
   fi
-  # R11-RELAY-UPDATE-CONFLICT: update_pr.sh's two merges exit 76 on conflicting paths, naming main and the paths, never 1
-  # (errexit's STOPPED, which the relay retried as any refusal). fix/cf and handoff/cf each rewrite `a` from base; main's
-  # row moves origin/main to a commit rewriting `a` too, for that row only.
+  # R11-RELAY-UPDATE-CONFLICT: update_pr.sh's two merges exit 76 on conflicting paths, naming main
+  # and the paths. They never exit 1 (errexit's STOPPED, which the relay retried as any refusal).
+  # The fix/cf and handoff/cf branches each rewrite `a` from base. Main's row moves origin/main to a
+  # commit rewriting `a` too, for that row only.
   if [ ! -e "$t/fixcf" ]; then
     { git -C "$o" checkout -q -b handoff/cf "$base" && printf 'cf\n' > "$o/a" && git -C "$o" commit -qam cf \
       && git -C "$o" checkout -q -b fix/cf "$base" && printf 'fx\n' > "$o/a" && git -C "$o" commit -qam fx \
@@ -2133,9 +2153,9 @@ STUB
   git -C "$t/s$i/pr/upd-fix-x" symbolic-ref -q HEAD >/dev/null
   ck "  mutant mut:detach (its line deleted): the worktree still holds fix/x" $?
   # A run whose merge stops on a conflict leaves no merge behind (R10-FLY-ABORT-OWN-MERGE, P276:
-  # #2935's half-merge, #2936's conflicted 106-file merge held their branches). fix/k and
-  # handoff/k both change `a` from base, so update_pr.sh's merge of the code sha stops conflicted;
-  # the holder aborts that merge, then detaches. Nothing is lost: the merge started from
+  # #2935's half-merge, #2936's conflicted 106-file merge held their branches). The fix/k and
+  # handoff/k branches both change `a` from base, so update_pr.sh's merge of the code sha stops
+  # conflicted. The holder aborts that merge, then detaches. Nothing is lost: the merge started from
   # origin/fix/k and merged only remote refs.
   if [ ! -e "$t/fixk" ]; then
     git -C "$o" checkout -q -b fix/k "$base" && printf 'k-branch\n' > "$o/a" && git -C "$o" commit -qam k-branch \
@@ -2266,8 +2286,8 @@ STUB
   ck "  mutant mut:remergeconflict (its line deleted): a rejected fetch is misreported as MERGE CONFLICT" $?
   : > "$t/rmgitfail"
   # The push's FAIL lines and prepr's `full log:` line reach the train's Stop message, and a push that
-  # printed no PUSHED keeps its log (carry 16): the old grep kept only RECARRY|REFUSE|PUSHED and the trap
-  # deleted the log, so a prepr refusal named neither its failing arm nor its log.
+  # printed no PUSHED keeps its log (carry 16). The old grep kept only RECARRY|REFUSE|PUSHED and the trap
+  # deleted the log. So a prepr refusal named neither its failing arm nor its log.
   rmstub() { printf '#!/bin/bash\n%s\n' "$1" > "$t/rmm/tools/pr/app_push.sh"; }
   rmstub 'echo "app_push: REFUSE: prepr step self-test"; echo "  FAIL arm-x (got 1, wanted 0)"; echo "PRE-PR: self-test deadbeef rc=1; full log: prepr-log.zz (PREPR_VERBOSE=1 prints it on stdout)"; exit 1'
   rm -f "$t/body.md.push.log"; rmrun - rc
@@ -2389,9 +2409,9 @@ print(n)' "$1"
   else
     echo "  skip pr_bounded: the group-KILL arm counts a session through /proc, which this host lacks"
   fi
-  # A `# mut:` line is a whole statement: copyin deletes one line, so a predicate continued from the
-  # line above leaves that line running on into the next (round 2's first mut:fggc did, and its arm
-  # read the broken copy as a pass). mutshape <files...>: exit 1 naming each such line.
+  # A `# mut:` line is a whole statement: `copyin` deletes one line. So a predicate continued from
+  # the line above leaves that line running on into the next (round 2's first mut:fggc did, and its
+  # arm read the broken copy as a pass). mutshape <files...>: exit 1 naming each such line.
   mutshape() { awk 'prev ~ /\\$/ && /# mut:[A-Za-z0-9]+$/ { print FILENAME ":" FNR; bad = 1 } { prev = $0 } END { exit bad }' "$@"; }
   (cd "$seat" && mutshape open_pr.sh update_pr.sh handoff_push.sh remerge_main.sh delivery_row.sh pr_args.sh)
   ck "every # mut: line is a whole statement, never one continued from the line above" $?

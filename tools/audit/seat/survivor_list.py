@@ -6,7 +6,7 @@
 
 Owner ruling (tvofi, 2026-11-07, waste-study card 2, NARROW): a reviewer that
 blocks `mutation-vacuous` lists every survivor it found at that head in the one
-verdict, so the repair answers them in one round rather than one per round
+verdict. So the repair answers them in one round rather than one per round
 (#3262: four blocks, each a new survivor in the same files). `fix-review.md`
 step 1 binds the reviewer; `bus.sh push-verdict` runs `check`, so a local seat
 and a cloud relay (which calls push-verdict) are refused alike.

@@ -188,11 +188,9 @@ fi
 #    script runs before a PUSH. A fix reviewer never pushes, and the reviewer is
 #    the seat this defect actually hurt. So the second home is the review seat's
 #    own start-up, and it is carried there rather than left open:
-#    tools/audit/briefs/fix-review.md, the paragraph under the detached-worktree
-#    preamble, which states the precondition and gives the same comparison as a
-#    command a reviewer runs by hand. That edit is a policy change and is
-#    surfaced for the owner's approval on the pull request, not folded in
-#    silently -- CLAUDE.md wants it opened and surfaced, not withheld.
+#    dev/governance/roles/fix-review.md, its `Before step 1:` line, which gives
+#    a comparison of the same kind, over dev/governance/roles/, as a command a
+#    reviewer runs by hand.
 set_of() { printf '%s\n' "$1" | sed '/^$/d' | sort -u; }
 n_of() { set_of "$1" | wc -l | tr -d ' '; }
 minus() { comm -23 <(set_of "$1") <(set_of "$2"); }

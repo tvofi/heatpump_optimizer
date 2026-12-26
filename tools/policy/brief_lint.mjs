@@ -555,7 +555,7 @@ function versionLiteralsIn(text) {
 // in this file for that reason.
 //
 // What is here instead is the half of #581 that resolves rather than guesses.
-// policy_lint.mjs already derives eight counts from the artefacts that answer
+// policy_lint.mjs already derives counts from the artefacts that answer
 // them and refuses a policy file that states a different one. Both of #581's
 // guards come free: a CORRECT figure passes, so provenance is never demanded,
 // and a figure whose name resolves to no derivation -- a threshold, a budget
@@ -1933,7 +1933,7 @@ function main() {
   console.log(`\nCARRY: ${carries.length} carry file(s) (dev/programme/carries/carry-<issue>.json)`)
   console.log(`\nTOTAL: ${totalErrors} error(s) across ${rosters.length + carries.length} file(s)`)
   // Summed rather than short-circuited: a run that fails one acceptance still
-  // reports the other two, so a report names every rule that stopped holding.
+  // reports every other one, so a report names every rule that stopped holding.
   let acceptanceRc = 0
   if (defaultRun) {
     acceptanceRc += assertAcceptanceFixture('wave-1b-931dffe.json', '931dffe', { shape: false }, REQUIRED_931DFFE)

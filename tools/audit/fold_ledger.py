@@ -18,7 +18,7 @@ N for the round (judged, beyond_finding), and refuses:
   - a survivor with no class, or a sweep seam with no boolean beyond_finding;
   - a survivor or a sweep whose class the ledger lacks and no `nearest` and
     `differs` (a class id in the ledger, and why it is not that class)
-    accompany: a class is a mechanism, never a site, and is minted only after
+    accompany. A class is a mechanism, never a site, and is minted only after
     comparing it with the nearest existing one (judge.md step 6);
   - a survivor already placed in another class.
 Two classes minted in one round with one `nearest` are counted as one class for
@@ -28,8 +28,8 @@ which check-wave-script.mjs holds equal to the ledger, and fold then runs
 
 `sync` writes the schema's third and fourth readers, the generated block of
 .claude/workflows/audit-find.js (R10-TICK g, i): CLASS_GUESS, intake's class
-check, and FINDING_REPORT, the schema with its $refs inlined, which the finder
-is handed as its return schema, so the enums and types intake validates reach
+check, and FINDING_REPORT, the schema with its $refs inlined. The finder
+is handed it as its return schema, so the enums and types intake validates reach
 the finder at return. The workflow runtime has no filesystem, so the driver
 cannot read the file itself. agreement.mjs's finding-class-id and
 finder-report-form pairs refuse a block that parts from the schema; `sync`
@@ -65,7 +65,7 @@ second) and refuses, printing one line each:
                       or whose `in_tree_home` doc lacks that lettered state or
                       lacks a cause/countermeasure mention;
   MISSING-PATH        a path-shaped token of a class's `barrier` or `detector`
-                      that does not resolve at the root: a token is path-shaped
+                      that does not resolve at the root. A token is path-shaped
                       only when its first segment is a tracked top-level
                       directory, so a PR label (`F3.1/F3.2`) or a ref
                       (`handoff/r9-rca-p1@0ade2456`) is not one; a `:line`,
@@ -83,7 +83,7 @@ second) and refuses, printing one line each:
                       qualify under `_status`.
 `yield` (card E11-N-RULE-YIELD; decision 0018 section 3 scores a rule by "its
 bug class's instances after the rule merged") is report-only and derives
-every date from git at `--ref` (default HEAD), storing none: the instance
+every date from git at `--ref` (default HEAD), storing none. The instance
 grammar and each of its readers stay as they are.
   - An instance of a round in `_round_baselines` is dated by the commit that
     round was judged at: the defect was in that tree, so the merge that
@@ -103,7 +103,7 @@ grammar and each of its readers stay as they are.
   - A rule's date is its first add under `git log --follow
     --diff-filter=A`, not the add at its present path: a rule moved between
     directories existed before the move. `--follow` traces a copy as well
-    as a rename, and that is the design choice here, not an accident: the
+    as a rename, and that is the design choice here, not an accident. The
     rules came to dev/governance/rules/ as copies of `.claude/rules/`,
     which stayed behind as the generated copy, so a renames-only walk
     would stop at that move and date every rule by it. The cost is a rule
@@ -115,7 +115,7 @@ grammar and each of its readers stay as they are.
     REF has them, and any other path a class names.
 It prints one `RULE <path> added <date> [as <first path>] classes <ids>:
 before B after A undated U` row per rule, an instance recorded in the commit that adds the
-rule or earlier counting before; `unread` in place of the counts when no
+rule or earlier counting before. It prints `unread` in place of the counts when no
 class names the rule, never 0, which decision 0018 would read as a rule to
 remove; `--instances` adds one `INSTANCE <class> <instance> <date>` row
 each. A shallow repository refuses: its history starts where the clone was

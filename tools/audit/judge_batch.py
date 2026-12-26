@@ -5,8 +5,8 @@ control, serially, under the gate lease, one table row per finding.
 `dev/governance/roles/judge.md` makes a scripted re-run of the headers' commands
 the judge's own measurement, and keeps the verdicts the judge's. So this script
 measures and never decides: a row says what ran, what it printed and whether
-the perturbation moved the number in the stated direction; `void` is the one
-mechanical consequence judge.md step 2 draws from that, and everything the
+the perturbation moved the number in the stated direction. `void` is the one
+mechanical consequence judge.md step 2 draws from that. Everything the
 script cannot run is `by-hand`, never a pass.
 
     python3 tools/audit/judge_batch.py --input JUDGE-INPUT.json \\
@@ -32,15 +32,15 @@ Direction is the finding's `perturbation.expected_direction`: `up`, `down`,
 (relative), `±N` / `+-N` (absolute); anything else is `by-hand`.
 
 `load1` and `thread_factor` are what the harness printed on its main run
-(the harness contract in `dev/audit/README.md` requires both); a harness that
+(the harness contract in `dev/audit/README.md` requires both). A harness that
 printed no `load1` gets the batch's own 1-minute load, flagged, and one that
 printed no `thread_factor` is flagged, as is a factor over 1.05 (re-take).
 
-The lease is `tests/gate_lock.py`'s: taken once, with this process as its
-owner pid and a lease longer than one command's timeout, renewed before each
+The lease is `tests/gate_lock.py`'s. It is taken once, with this process as its
+owner pid and a lease longer than one command's timeout. It is renewed before each
 command (a refused renew releases and queues again behind the waiter, as
-`gate-scoping.md` says), released on exit. Commands run from `--repo` through
-`bash -c`, one at a time, with the LEASE held and flock NOT held: the child sees
+`gate-scoping.md` says) and released on exit. Commands run from `--repo` through
+`bash -c`, one at a time, with the LEASE held and flock NOT held. The child sees
 `HPO_GATE_LOCK_DIR` and `HPO_GATE_LOCK_LABEL`, so a harness that goes through
 `tests/run.sh` onto `stress.py`, or through `gate_lock.py flock-wrap`, renews
 this label and takes flock itself -- the route `run.sh` already has for a seat's
@@ -48,12 +48,12 @@ own label. Holding flock here instead would make that nested take wait out the
 command's whole timeout.
 
 Every command runs against a snapshot of the tree (`git status --porcelain`,
-untracked included, plus the bytes of every path already dirty): a command that
+untracked included, plus the bytes of every path already dirty). A command that
 leaves the tree different -- a perturbation that edits production on disk, or a
 harness killed at the timeout before its own restore ran -- is flagged
-`tree edited by <arm>` on its row and the tree is put back before the next
-command (tracked paths from the snapshot or `git checkout`, new files removed),
-so one finding's perturbation cannot move the next finding's number. A `--repo`
+`tree edited by <arm>` on its row. The tree is then put back before the next
+command (tracked paths from the snapshot or `git checkout`, new files removed).
+So one finding's perturbation cannot move the next finding's number. A `--repo`
 that is not a git worktree is flagged `tree unchecked` on every row.
 """
 from __future__ import annotations

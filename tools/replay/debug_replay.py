@@ -12,9 +12,9 @@ loads so the tick starts from learned state. It does not edit
     PYTHONPATH=tests/hastub:tests python3 tools/replay/debug_replay.py --fixture F.json --start ISO --end ISO
     PYTHONPATH=tests/hastub:tests python3 tools/replay/debug_replay.py --bundle B.json --trace --start ISO --end ISO
 
-``--trace`` replays from the minute trace (R10-DRAW-MAP-EVIDENCE part F): each
+``--trace`` replays from the minute trace (R10-DRAW-MAP-EVIDENCE part F). Each
 column is mapped back to its entity through the replay half's own entry, the
-way ``debugger.trace_columns`` keyed it, and its minute values replace that
+way ``debugger.trace_columns`` keyed it. Its minute values replace that
 entity's rows; every other entity keeps the replay half's rows. Attributes are
 the replay half's, in force at the minute (its first, before it begins), so a
 price forecast outside the replay half is not the one the install had. The

@@ -299,7 +299,7 @@ else {
 //
 // THE ROW ROSTER, named one by one. A count is satisfied by a duplicate and by
 // a swap -- #614's round 3 measured exactly that on another check -- so the
-// thirteen outcomes this matrix declares are listed, and a run whose row set is
+// outcomes this matrix declares are listed, and a run whose row set is
 // not this set fails whichever way it differs. Deleting an `add(...)` call
 // leaves its name here with nothing to satisfy it, which is the point: the
 // roster cannot be maintained by the same edit that removes the row.
@@ -329,7 +329,7 @@ const bad = rows.filter((r) => !r.ok)
 const seen = new Set(rows.map((r) => r.name))
 const missing = DECLARED_ROWS.filter((n) => !seen.has(n))
 // A SET loses duplicates, so a row added twice satisfies both lists below while
-// the run reports fourteen outcomes against a thirteen-name roster -- the one
+// the run reports more outcomes than the roster names -- the one
 // case a plain count would have caught, missed by the check whose comment says a
 // count is satisfied by a duplicate. #659's round 1 drove it. The length check
 // is what makes the pair complete: names for a swap, count for a duplicate.
