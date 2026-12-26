@@ -115,7 +115,8 @@ def _br_taught(probe=True, frozen=None, fold=True, clean=True, was=None, off=0.4
     zones = _br_zl.split_zones(_br_two, _br_probe) if probe else ()
     with _BrSwap(_br_co, _replay_gate=lambda *_args: (None, clean, frozen, fold),
                  _replay_fabric=lambda *_args: _br_answer(_br_replace(_br_start, lower_floor_temperature=20.0) if predicted else None),
-                 _space_evidence=lambda *_args, **_kw: None, learner_room_unread=lambda *_args: None), \
+                 learner_room_unread=lambda *_args: None), \
+            _BrSwap(_br_co.learning_freeze, space_evidence=lambda *_args, **_kw: None), \
             _BrSwap(_br_co.zone_learning, split_zones=lambda *_args: zones), \
             _BrSwap(coord, _learning_frozen=lambda *_args, **_kw: None):
         answer = _br_at_noon(lambda: _br_co._async_learn_splits(coord, span))

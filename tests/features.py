@@ -70769,7 +70769,7 @@ R.check(
 _P5_CONSULT = (
     "self._learning_frozen(CONF_INDOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, "
     "sample=learning_freeze.Sample.SPACE_HEAT,\n"
-    "                                  evidence=_space_evidence(self, self._commanded_split()))"
+    "                                  evidence=learning_freeze.space_evidence(heat_energy.meter_of(self), self._commanded_split()))"
 )
 _p5_src_now = _p5_inspect.getsource(_p5_coord_mod)
 _p5_mut = _p5_ast.parse(_p5_src_now.replace(_P5_CONSULT, "None"))

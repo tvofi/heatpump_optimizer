@@ -20,6 +20,7 @@ from __future__ import annotations
 import enum
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
+from typing import Any
 
 REASON_EXTERNAL_HEAT = "external_heat_source"
 REASON_DEFROSTING = "defrosting"
@@ -116,6 +117,13 @@ class Evidence:
     ask_ignored: bool = False
     #: ``room_source``: whether the caller accounts for (or ignores) room-source heat
     room_heat: str = ROOM_HEAT_UNSEEN
+
+
+def space_evidence(
+    meter: Any, split: tuple[float, float], *, room_heat: str = ROOM_HEAT_UNSEEN,
+) -> Evidence:
+    """A space-heat ask's evidence for the interval ``split`` planned (#3760, D12-s3-03)."""
+    return Evidence(unplanned_charge=meter.unplanned_charge(split), room_heat=room_heat)
 
 
 NO_EVIDENCE = Evidence()

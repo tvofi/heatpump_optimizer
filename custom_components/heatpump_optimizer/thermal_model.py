@@ -634,7 +634,6 @@ class ThermalParameters:
 
     @property
     def buffer_modelled(self) -> bool:
-        """Whether the model advances the buffer tank (:func:`mixing_valve.buffer_modelled`)."""
         return mixing_valve.buffer_modelled(self.several_zones, self.mixing_valve_mode)
 
     @property

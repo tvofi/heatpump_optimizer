@@ -980,7 +980,7 @@ def _fold_flow_lift(coord: Any, split: tuple[float, float]) -> None:
         return
     # An unplanned charge runs the supply at the tank's charge temperature (#3760).
     if coord._learning_frozen(CONF_OUTDOOR_TEMP_ENTITY, sample=learning_freeze.Sample.SPACE_HEAT,
-                              evidence=_space_evidence(coord, split, room_heat=learning_freeze.ROOM_HEAT_EXCLUDED)) is not None:
+                              evidence=learning_freeze.space_evidence(heat_energy.meter_of(coord), split, room_heat=learning_freeze.ROOM_HEAT_EXCLUDED)) is not None:
         return
     if heat_energy.dhw_share(a) > coord._COP_CURVE_SHARE:
         return
@@ -1210,16 +1210,9 @@ def _ceiling_frozen(coord: Any, params: Any) -> bool:
                                   evidence=learning_freeze.Evidence(at_running_floor=at_floor)) is not None
 
 
-def _space_evidence(
-    coord: Any, split: tuple[float, float], *, room_heat: str = learning_freeze.ROOM_HEAT_UNSEEN,
-) -> learning_freeze.Evidence:
-    """A space-heat ask's evidence for the interval ``split`` planned (#3760, D12-s3-03)."""
-    return learning_freeze.Evidence(unplanned_charge=heat_energy.meter_of(coord).unplanned_charge(split), room_heat=room_heat)
-
-
 def _store_admitted(coord: Any, split: tuple[float, float], *keys: str) -> bool:
     """Whether the interval ``split`` planned may teach a learner of a charged store read through ``keys``."""
-    return coord._learning_frozen(*keys, sample=learning_freeze.Sample.STORE, evidence=_space_evidence(coord, split)) is None
+    return coord._learning_frozen(*keys, sample=learning_freeze.Sample.STORE, evidence=learning_freeze.space_evidence(heat_energy.meter_of(coord), split)) is None
 
 
 def _replay_gate(
@@ -1276,7 +1269,7 @@ async def _async_learn_splits(coord: Any, interval: FabricInterval | None, span_
         ctx._config, rooms.whole_since(coord, ctx._thermal_params.two_floors)) or coord._learning_frozen(
         CONF_INDOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, *(key for z in zones for key in z.sensor_keys), CONF_THERMAL_POWER_ENTITY,
         sample=learning_freeze.Sample.SPACE_HEAT,
-        evidence=_space_evidence(coord, coord._commanded_split(), room_heat=learning_freeze.ROOM_HEAT_ACCOUNTED)))
+        evidence=learning_freeze.space_evidence(heat_energy.meter_of(coord), coord._commanded_split(), room_heat=learning_freeze.ROOM_HEAT_ACCOUNTED)))
     if frozen:
         coord._learner_freezes.note_freeze("lower", frozen)
         return clean
@@ -1408,7 +1401,7 @@ def _freq_fold_blocked(coord: Any, split: tuple[float, float]) -> bool:
     """
     return _cop_fold_blocked(coord) or coord._learning_frozen(
         CONF_POWER_ENTITY, sample=learning_freeze.Sample.METERED_SPACE_HEAT,
-        evidence=_space_evidence(coord, split)) is not None
+        evidence=learning_freeze.space_evidence(heat_energy.meter_of(coord), split)) is not None
 
 
 def _accuracy_freeze_allows_sample(reason: str | None, unplanned: bool = False) -> bool:
@@ -4865,7 +4858,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         heat_kw, cop, observed = bias.heat_output_kw, bias.cop_reading, bias.observed
         if self._learning_frozen(CONF_POWER_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, CONF_THERMAL_POWER_ENTITY, CONF_COP_ENTITY,
                                  sample=learning_freeze.space_heat(observed or heat_energy.meter_of(self).counter),
-                                 evidence=_space_evidence(self, self._commanded_split(), room_heat=learning_freeze.ROOM_HEAT_EXCLUDED)):
+                                 evidence=learning_freeze.space_evidence(heat_energy.meter_of(self), self._commanded_split(), room_heat=learning_freeze.ROOM_HEAT_EXCLUDED)):
             self._measured_cop.frozen_refusals += 1  # machine_evidence's tally
             return COP_REFUSED_FROZEN
 
@@ -5165,7 +5158,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         raw = learner_room_unread(ctx._config, rooms.whole_since(self, ctx._thermal_params.two_floors)) or self._learning_frozen(
             CONF_INDOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, CONF_THERMAL_POWER_ENTITY,
             sample=learning_freeze.Sample.SPACE_HEAT,
-            evidence=_space_evidence(self, self._commanded_split(), room_heat=learning_freeze.ROOM_HEAT_ACCOUNTED))
+            evidence=learning_freeze.space_evidence(heat_energy.meter_of(self), self._commanded_split(), room_heat=learning_freeze.ROOM_HEAT_ACCOUNTED))
         heat_kw, clean, frozen, fold = _replay_gate(self, interval, span_heat_kw, raw)
         # "ventilation" is the one reason to look past: the detector below
         # clears it and needs the residual to see the window close. Any other
@@ -8969,7 +8962,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # An unplanned charge is no running space sample (#3760): the pending split's own evidence.
             _fold_flow_lift(self, pending["split"])  # #1067: the closing interval's supply residual, on its split
             space_frozen = self._learning_frozen(CONF_POWER_ENTITY, sample=learning_freeze.Sample.SPACE_HEAT,
-                                                 evidence=_space_evidence(self, pending["split"], room_heat=learning_freeze.ROOM_HEAT_EXCLUDED))
+                                                 evidence=learning_freeze.space_evidence(heat_energy.meter_of(self), pending["split"], room_heat=learning_freeze.ROOM_HEAT_EXCLUDED))
             draw_range.fold(self._accuracy.draw, self._measured_power, pending["split"], ctx._thermal_params, frozen=space_frozen is not None, distorted=_cop_fold_blocked(self), defrost=defrost_window.any_defrost, command=pending.get("flow_command"), ceiling_frozen=_ceiling_frozen(self, ctx._thermal_params), span=draw_range.Span(pending["when"].timestamp(), now.timestamp(), heat_energy.ran_hot_water(heat_energy.meter_of(self).attribution(pending["split"])), pending.get("mode") == "system_identification", not flow_setpoint_driven(ctx._config)))
 
         # T5 #16: settle every matured lead-time promise against the same
@@ -9870,7 +9863,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         why = sysid.hold_reason(  # a space-heat ask: an unplanned charge's heat went to the tank
             self._pump_signals,
             self._learning_frozen(CONF_INDOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, sample=learning_freeze.Sample.SPACE_HEAT,
-                                  evidence=_space_evidence(self, self._commanded_split())),
+                                  evidence=learning_freeze.space_evidence(heat_energy.meter_of(self), self._commanded_split())),
             getattr(ctx, "_config", None),
             dt_util.now(),
         ) or sysid.sweep_hold_reason(self._sysid, lambda: pump_arbiter.sweep_band_k(self.arbiter_inputs()))
