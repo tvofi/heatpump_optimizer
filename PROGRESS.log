@@ -90,3 +90,4 @@
 1798266931 CKPT handoff 280ed640370b8339408a700dd5c7aa3b65419275 pushed snapshot a2bcc759de17
 1798266935 HB PROGRESS code head 280ed640370b8339408a700dd5c7aa3b65419275 on handoff/r12-owner-disinfection-cycle (on D2 ca2af75a, main 959b258f). Body REFUSED by the predictor for reds that are D2's, kept on handoff-wip/r12-owner-disinfection-cycle-body. ASK: (1) record on Linux the closures of backtest, edge, optimality, stress, validate (published_plan.py, a new import of D2's optimizer.py); (2) D5 s2 is 58 units over by D2's comments, and the 69b4891c lines are already replaced on main; (3) archscore on D2's tree passes 9 GB and does not finish; (4) rule on the one row that costs more than D2, the pump that tops out at 57 C. I wait for D2's new head.
 1798266961 HB waits for done-pin4
+1798267042 HB alive
