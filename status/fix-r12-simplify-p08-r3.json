@@ -1,7 +1,11 @@
 {
-  "job_id": "fix-r12-simplify-p08-r3",
-  "state": "claimed",
+  "id": "fix-r12-simplify-p08-r3",
+  "state": "done",
+  "requeue": false,
   "worker": "local-orch",
-  "updated_at": "2026-12-26T15:18:18Z",
-  "note": "pulled locally onto Mac for critical path #1"
+  "updated_at": "2026-12-26T18:29:50Z",
+  "head": "f6ffcce2a12cc1d80ff66453c111c8c7f0d3c53d",
+  "body_ref": "refs/heads/handoff-wip/r12-simplify-p08-body",
+  "body_sha": "396ee9bf59",
+  "note": "verified locally on Mac (21/21 follow120, follow30, learn120 incl g2_direct_typ_cold 2/4 worse, d12 n=8, structure/dhw/model/backtest pass); dispatching pro delta review"
 }

@@ -1,8 +1,8 @@
 {
-  "job_id": "fix-r12-one-engine-p2-r2",
+  "id": "fix-r12-one-engine-p2-r2",
   "state": "failed",
-  "requeue": true,
-  "worker": "cloud-7",
-  "updated_at": "2026-12-26T16:06:41Z",
-  "note": "blocked: unrepaired handoff/r12-simplify-p08 & ~43.6 CPU-h matrix under VM load ~30 (10/288 rows on handoff-wip/r12-one-engine-p2-r2)"
+  "requeue": false,
+  "worker": "local-orch",
+  "updated_at": "2026-12-26T18:29:50Z",
+  "note": "held until review-r12-simplify-p08-f6ffcce2 + ciproxy-57c-r4 shards complete to avoid 43.6 CPU-h VM contention before sharded r3"
 }
