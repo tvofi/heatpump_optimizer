@@ -46,3 +46,4 @@
 1798279939 HB waits for done-all
 1798280227 CKPT matrix two thirds done; Flow clean but for one hot-water row, being repeated with a noise arm snapshot a6025a0a0f4a
 1798280232 HB waits for done-all
+1798280381 CKPT worker restarted; queue rebuilt from the missing rows snapshot ae1af7833b0d
