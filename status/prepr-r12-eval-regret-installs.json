@@ -1,7 +1,10 @@
 {
   "job_id": "prepr-r12-eval-regret-installs",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-6",
-  "updated_at": "2026-12-26T19:17:57Z",
-  "note": "claimed"
+  "pushed_refs": [
+    "refs/prepr-receipts/5817ec64f9407692b1a6d04a64680b9a13a85938-code+closures"
+  ],
+  "updated_at": "2026-12-26T19:31:50Z",
+  "note": "prepr.sh exit 0; receipt ref verified on origin"
 }
