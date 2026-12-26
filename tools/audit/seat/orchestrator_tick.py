@@ -356,8 +356,11 @@ class Tick:
         argv is BUS_ORPHANS_ARGV, which the stub receives too."""
         if self._bus is not None:
             return self._bus(list(BUS_ORPHANS_ARGV))
-        r = subprocess.run(["bash", str(SEAT / "bus.sh"), *BUS_ORPHANS_ARGV],
+        # BUS-LIMIT overlay: no answer in 15 minutes is one unreadable line, not a pass that never ends
+        r = subprocess.run(["timeout", "-k", "5", os.environ.get("HPO_BUS_LIMIT", "900"), "bash", str(SEAT / "bus.sh"), *BUS_ORPHANS_ARGV],
                            cwd=self.checkout, capture_output=True, text=True)
+        if r.returncode in (124, 137):
+            raise OSError("no answer within its time limit")
         return r.returncode, [l.strip() for l in r.stdout.splitlines()
                               if l.strip()]
 

@@ -1145,7 +1145,7 @@ carry_fold_arm() { # one pass over handoff-wip/<topic> stops whose kept body's R
   git log --merges --format=%s origin/main 2>/dev/null | sed -n 's|^Merge pull request #[0-9]* from [^/]*/\(fix/.*\)$|\1|p' > "$state/cloud-merged.$$"
   while read -r sha ref; do
     case $ref in refs/heads/handoff-wip/*) topic=${ref#refs/heads/handoff-wip/};; *) continue;; esac
-    case $topic in ''|*/*|*-body|*-carries|*-body-*) continue;; esac
+    case $topic in ''|*/*|*-body|*-carries|*-body-*|*-comms) continue;; esac  # RELAY-SKIP-COMMS overlay
     fold_superseded "$topic" "$sha" "$(awk -v r="refs/heads/handoff-body/$topic" '$2 == r { print $1; exit }' "$state/cloud-wip.$$")" \
       "$state/cloud-merged.$$" && continue  # mut:foldsuperseded
     bsha=$(awk -v r="refs/heads/handoff-wip/$topic-body" '$2 == r { print $1; exit }' "$state/cloud-wip.$$")

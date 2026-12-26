@@ -188,6 +188,8 @@ relay_start() { # <r> <relay> [late]: start the relay detached, wait for it at m
 relay_gap_sleep() { # <out> <seconds>: the inter-pass sleep, starting the next relay HPO_TICK_RELAY_GAP s after one ends
   local r=$1.relay end=$(( $(date +%s) + $2 )) gap=${HPO_TICK_RELAY_GAP:-120} relay=${HPO_TICK_RELAY:-$HERE/cloud_relay.sh} rrc
   case $gap in ''|*[!0-9]*) gap=120 ;; esac
+  # Overlay TICK-GAP: with no relay in the tree there is nothing to look for each second, and each look is two processes.
+  if [ ! -f "$relay" ]; then sleep "$2"; return 0; fi
   while [ "$(date +%s)" -lt "$end" ]; do
     if [ -z "$last_stale" ] && [ -f "$relay" ]; then
       [ ! -f "$r.rc" ] || relay_reap "$r" late
