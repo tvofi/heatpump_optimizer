@@ -145,7 +145,7 @@ def judge(
     ``pending`` is an attempt still inside its retry, whose peak is
     ``attempt_peak``.
     """
-    short = peak is not None and peak < target - 1.0
+    short = peak is not None and peak < target - 0.5
     if why == "cut_off":
         # No attempt: the cycle stays due and starts again after the cut-off.
         notice = "moved" if short and probe and not unhonoured else None
