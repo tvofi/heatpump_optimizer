@@ -56,7 +56,7 @@ from .thermal_model import (
     planned_draw_runs,
     power_for_heat_kw,
 )
-from .emitters import emitter_circuits, floor_slabs, kept_slabs, series_conductance, zone_conductances
+from .emitters import emitter_circuits, floor_slabs, kept_slabs, zone_conductances
 from .valve_store import floor_weighted_room
 from .zone_groups import with_zone_temperatures, zone_arrays, zone_loss
 
@@ -243,7 +243,7 @@ def _held_equilibrium(model: ThermalModel, observed: float, outdoor: float) -> t
             outdoor_temperature=outdoor,
             upper_floor_temperature=observed,
         ), float(q_hold)
-    above, below = floor_slabs(p)
+    above, below = floors = floor_slabs(p)
     area, rad, k_i = p.upper_floor_area_ratio, p.radiator_power_fraction, p.inter_zone_transfer
     u_up = model.effective_heat_loss_coefficient(p.upper_floor_heat_loss)
     u_lo = model.effective_heat_loss_coefficient(p.lower_floor_heat_loss_learned)
@@ -258,7 +258,7 @@ def _held_equilibrium(model: ThermalModel, observed: float, outdoor: float) -> t
         tank = ThermalState.buffer_tank_temperature
     else:
         _, _, e, part = emitter_circuits(p)
-        a_r, a_f, k_b = series_conductance(part * e, above), (1.0 - part) * e, p.buffer_tank_heat_loss_coefficient
+        a_r, a_f, k_b = part * e if above is None else part * e * above.transfer / (part * e + above.transfer), (1.0 - part) * e, p.buffer_tank_heat_loss_coefficient
         (q_hold, lower, slab, tank), *_ = np.linalg.lstsq(
             np.array([
                 [0.0, k_i, 0.0, a_r],
@@ -270,8 +270,8 @@ def _held_equilibrium(model: ThermalModel, observed: float, outdoor: float) -> t
             rcond=None,
         )
         upper_kw = a_r * (tank - observed)
-    slab_c, upper_slab = kept_slabs((
-        None if above is None else float(observed + upper_kw / above.transfer), None if below is None else float(slab)), float(slab))
+    slab_c, upper_slab = kept_slabs(
+        floors, (observed if above is None else float(observed + upper_kw / above.transfer), float(slab)), float(slab))
     return ThermalState(
         room_temperature=floor_weighted_room(observed, lower, area),
         slab_temperature=slab_c,

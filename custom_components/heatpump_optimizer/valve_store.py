@@ -22,8 +22,8 @@ from .const import (
     TOPOLOGY_TWO_TANK_4WAY, WOOD_TANK_MAX_TEMP, WOOD_TANK_MIN_MARGIN,
 )
 from .emitters import (
-    FLOOR_FLOW_MAX_C, Slab, circuit_nodes, emitter_circuits, floor_slabs, heat_shares, kept_slabs, nameplate_emitters, series_conductance,
-    slab_temperatures, slabs, upper_share, zone_conductances,
+    FLOOR_FLOW_MAX_C, circuit_nodes, emitter_circuits, fed_direct, floor_slabs, heat_shares, kept_slabs, nameplate_emitters,
+    slabs, upper_share, zone_conductances,
 )
 from .zone_groups import (
     ZoneArrays, sum_groups, with_zone_temperatures, zone_arrays, zone_loss, zone_temperatures,
@@ -221,7 +221,7 @@ def valve_ua(p: ThermalParameters) -> float:
 def circuit_masses(p: ThermalParameters) -> tuple[float, ...]:
     """The mass each zone's circuit heats, kWh/K: its slab, or its air."""
     air = (p.upper_floor_thermal_mass, p.lower_floor_thermal_mass) if p.two_zone_enabled else (p.room_thermal_mass,)
-    return circuit_nodes(air, tuple(None if slab is None else slab.mass for slab in floor_slabs(p)))
+    return tuple(mass if slab is None else slab.mass for slab, mass in zip(floor_slabs(p), air))
 
 
 def direct_limits(p: ThermalParameters, dt_hours: float, held: bool = True) -> tuple[float, float, float]:
@@ -292,19 +292,21 @@ def _curve_flow(
     """:func:`valve_flow_set`'s curve for emitters of ``emitter_ua``, ``share`` of it the upper floor's."""
     target = (p.mixing_valve_target or p.comfort_ceiling) if valve_target is None else float(valve_target)
     free_heat_kw, floors = 0.0, floor_slabs(p)
+    # From the water to each zone's air: a slab in series where the circuit heats one.
+    through = [ua if slab is None else ua * slab.transfer / (ua + slab.transfer) for slab, ua in zip(
+        floors, (share * emitter_ua, (1.0 - share) * emitter_ua) if p.two_zone_enabled else (emitter_ua,))]
     if not p.two_zone_enabled:
-        emitter_ua = series_conductance(emitter_ua, floors[0])
+        emitter_ua, = through
         free_heat_kw = p.internal_gains
         if room_heat_kw is not None:
             free_heat_kw += room_heat_kw[0] + room_heat_kw[1]
-    elif any(fed_direct(p, floors)):
+    elif p.slab_fed_direct and any(floors):
         heat_loss_coefficient += lower_heat_loss_coefficient
         if room_heat_kw is not None:
             free_heat_kw = room_heat_kw[0] + room_heat_kw[1]
     else:
         r, c = p.upper_floor_area_ratio, p.inter_zone_transfer
-        ua_upper, ua_lower = (
-            series_conductance(part * emitter_ua, slab) for part, slab in zip((share, 1.0 - share), floors))
+        ua_upper, ua_lower = through
         w_upper = r * (ua_lower + lower_heat_loss_coefficient + c) + (1.0 - r) * c
         w_lower = r * c + (1.0 - r) * (ua_upper + heat_loss_coefficient + c)
         w_sum = w_upper + w_lower
@@ -409,7 +411,7 @@ def _valve_draw_circuits(
         u_eff = model.effective_heat_loss_coefficient(
             p.heat_loss_coefficient, wind_speed, precipitation)
         flow_set = valve_flow_set(p, None, outdoor_temp, u_eff, ua)
-        return [(ua, flow_set, circuit_nodes((state.room_temperature,), slab_temperatures(floor_slabs(p), state))[0])]
+        return [(ua, flow_set, circuit_nodes(floor_slabs(p), state)[0])]
     _, _, ua, share = emitter_circuits(p)
     ua_upper, ua_lower = share * ua, (1.0 - share) * ua
     u_upper, u_lower = model._zone_loss(wind_speed, precipitation)
@@ -417,26 +419,14 @@ def _valve_draw_circuits(
         p, None, outdoor_temp, u_upper, ua_upper + ua_lower, u_lower)
     floors = floor_slabs(p)
     return [
-        (ua, math.inf if direct else flow_set, node) for ua, direct, node in zip(
-            (ua_upper, ua_lower), fed_direct(p, floors), two_zone_nodes(floors, state))
+        (ua, math.inf if direct else flow_set, node)
+        for ua, direct, node in zip((ua_upper, ua_lower), fed_direct(p, floors), circuit_nodes(floors, state))
     ]
 
 
 def _circuit_draw(circuits: list[tuple[float, float, float]], tank: float) -> float:
     """What the circuits draw from a tank at ``tank`` degC, kW."""
     return sum(ua * max(0.0, min(tank, top) - zone) for ua, top, zone in circuits)
-
-
-def two_zone_nodes(floors: tuple[Slab | None, ...], state: ThermalState) -> tuple[Any, Any]:
-    """What the two floors' circuits heat in ``state``."""
-    upper, lower = circuit_nodes((state.upper_floor_temperature, state.lower_floor_temperature), slab_temperatures(floors, state))
-    return upper, lower
-
-
-def fed_direct(p: ThermalParameters, floors: tuple[Slab | None, ...]) -> tuple[bool, ...]:
-    """Which zones' circuits drink raw tank water: the slabs, in the layout that feeds them around the valve."""
-    direct = p.slab_fed_direct
-    return tuple(direct and slab is not None for slab in floors)
 
 
 def valve_hold_temperature(
@@ -497,32 +487,29 @@ def valve_top_equilibrium(
     top = [min(circuit_top, p.buffer_charge_max_c) for _, circuit_top, _ in circuits]
     loss, floors, held = model._zone_loss(wind_speed, precipitation), floor_slabs(p), slabs(p)
 
-    def split(x: np.ndarray) -> tuple[tuple[Any, ...], tuple[Any, ...]]:
-        """The floors' air and their slabs, each floor's None where it has none."""
-        below = {slab.zone: value for slab, value in zip(held, x[2:])}
-        return (x[0], x[1]), (below.get(0), below.get(1))
+    def nodes(x: np.ndarray) -> tuple[Any, Any]:
+        """What the two circuits heat, of the floors' air and the slabs."""
+        heated = {0: x[0], 1: x[1], **{slab.zone: value for slab, value in zip(held, x[2:])}}
+        return heated[0], heated[1]
 
     def rates(x: np.ndarray) -> np.ndarray:
-        air, slab_c = split(x)
-        heat = tuple(ua * (t - node) for (ua, _, _), t, node in zip(circuits, top, circuit_nodes(air, slab_c)))
-        d_air, d_slab = model._two_zone_rates(floors, air, slab_c, outdoor_temp, heat, loss, solar_radiation, None)
-        return np.array([*d_air, *(rate for rate in d_slab if rate is not None)])
+        heat = tuple(ua * (t - node) for (ua, _, _), t, node in zip(circuits, top, nodes(x)))
+        rate = model._two_zone_rates(floors, (x[0], x[1]), nodes(x), outdoor_temp, heat, loss, solar_radiation, None)
+        return np.array([*rate[:2], *(rate[2 + slab.zone] for slab in held)])
 
-    x0 = np.array([state.upper_floor_temperature, state.lower_floor_temperature, *(slab.temperature_in(state) for slab in held)])
+    at_nodes = circuit_nodes(floors, state)
+    x0 = np.array([state.upper_floor_temperature, state.lower_floor_temperature, *(at_nodes[slab.zone] for slab in held)])
     at_x0 = rates(x0)
     settled = x0 + np.linalg.solve(np.column_stack([rates(x0 + e) - at_x0 for e in np.eye(len(x0))]), -at_x0)
-    air, slab_c = split(settled)
-    if any(node >= t for node, t in zip(circuit_nodes(air, slab_c), top)):
+    if any(node >= t for node, t in zip(nodes(settled), top)):
         return None
-    return at_floors(p, state, *split(settled.tolist()))
-
-
-def at_floors(p: ThermalParameters, state: ThermalState, air: tuple[Any, ...], slab_c: tuple[Any, ...], **changes: Any) -> ThermalState:
-    """``state`` with the two floors at ``air``, their slabs at ``slab_c`` and the room to match."""
-    slab, upper_slab = kept_slabs(slab_c, state.slab_temperature)
+    slab, upper_slab = kept_slabs(floors, nodes(settled.tolist()), state.slab_temperature)
     return replace(
-        state, room_temperature=floor_weighted_room(air[0], air[1], p.upper_floor_area_ratio), upper_floor_temperature=air[0],
-        lower_floor_temperature=air[1], slab_temperature=slab, upper_slab_temperature=upper_slab, **changes)
+        state,
+        room_temperature=float(floor_weighted_room(settled[0], settled[1], p.upper_floor_area_ratio)),
+        upper_floor_temperature=float(settled[0]), lower_floor_temperature=float(settled[1]),
+        slab_temperature=slab, upper_slab_temperature=upper_slab,
+    )
 
 
 def valve_charge_demand(
@@ -800,7 +787,7 @@ def lift_delivery(
     if not (source_active(source) and source_lifts(p, True, two_tank_active(p, state))):
         return delivery[0], delivery[1], 0.0, 0.0
     lift = two_zone_lift(
-        p, (*two_zone_nodes(floor_slabs(p), state), state.buffer_tank_temperature),
+        p, (*circuit_nodes(floor_slabs(p), state), state.buffer_tank_temperature),
         flow_set, thermal_power, q_buf_loss, dt_hours, cast(SourceStep, source),
         emitter_factor=emitter_factor)
     return float(lift[0]), float(lift[1]), float(lift[2]), float(lift[3])
@@ -988,14 +975,14 @@ def _wood_share_vec(
 def valve_two_zone_delivery(
     p: ThermalParameters, state: ThermalState, thermal_power: float, ext: float,
     q_buf_loss: float, flow_set: float, dt_hours: float, two_tank: bool, *, emitter_factor: float = 1.0,
-    c_buf: float | None = None,
+    c_buf: float | None = None, nodes: tuple[Any, ...] | None = None,
 ) -> tuple[float, float, float, float, float]:
     """What the two-zone emitters get from the store behind a valve:
     ``(q_upper, q_lower, wood_draw, q_wood_loss, C_w)``, the last three for the
     two-tank ledger (zero when that topology is off).
 
     ``flow_set`` is the curve the valve holds (``two_zone_flow_set``) and
-    ``c_buf`` the tank's capacity, read here where the caller has not. The caller
+    ``c_buf`` the tank's capacity and ``nodes`` what the two circuits heat, read here where the caller has not. The caller
     owns the tank state; nothing here writes back.
 
     The valve mixes return water into the flow, so the emitters see the curve,
@@ -1012,9 +999,8 @@ def valve_two_zone_delivery(
     no wood share it gives the same bits; one ulp has moved a solve into another
     basin.
     """
-    floors = floor_slabs(p)
-    node_upper, node_lower = two_zone_nodes(floors, state)
-    direct_upper, direct_lower = fed_direct(p, floors)
+    floors, direct = floor_slabs(p), p.slab_fed_direct
+    node_upper, node_lower = circuit_nodes(floors, state) if nodes is None else nodes
     T_buf = state.buffer_tank_temperature
     wood_temp = state.wood_tank_temperature
     if c_buf is None:
@@ -1027,10 +1013,10 @@ def valve_two_zone_delivery(
     )
     t_mix = min(supply_temp, flow_set)
     q_upper = mixing_valve.emitter_delivery(
-        mix_temp=(T_buf if direct_upper else t_mix), zone_temp=node_upper, ua=ua_upper
+        mix_temp=(T_buf if direct and floors[0] is not None else t_mix), zone_temp=node_upper, ua=ua_upper
     ) * emitter_factor
     q_lower = mixing_valve.emitter_delivery(
-        mix_temp=(T_buf if direct_lower else t_mix), zone_temp=node_lower, ua=ua_lower
+        mix_temp=(T_buf if direct and floors[1] is not None else t_mix), zone_temp=node_lower, ua=ua_lower
     ) * emitter_factor
 
     floor_temp = min(node_upper, node_lower)
@@ -1080,7 +1066,7 @@ def valve_two_zone_batch(
 
     ``temps`` is what the upper and the lower circuit heat, the tank and the wood tank. ``plant`` is the
     batch's hoisted upper and lower conductances and tank and wood
-    capacities, and ``direct`` its :func:`fed_direct`. Returns ``(q_upper, q_lower, wood_draw, q_wood_loss)``, the
+    capacities, and ``direct`` whether each circuit goes around the valve. Returns ``(q_upper, q_lower, wood_draw, q_wood_loss)``, the
     last two ``None`` off the two-tank topology. Lifted
     out of ``simulate_trajectory_batch`` unchanged (R11-OUTSIDE-HYBRID-SOURCE,
     #4001, Markus8510), every expression in the scalar's order."""

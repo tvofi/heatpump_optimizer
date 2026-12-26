@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Mapping
+from dataclasses import replace
 from typing import TYPE_CHECKING, Any, Literal, NamedTuple
 
 from . import mixing_valve
@@ -63,28 +64,30 @@ class Slab(NamedTuple):
     field: Literal["slab_temperature", "upper_slab_temperature"]
     cap: str
 
-    def temperature_in(self, state: ThermalState) -> float:
-        """Its temperature in ``state``: 1 K over the room where none was kept yet."""
-        kept: float | None = getattr(state, self.field)
-        return state.room_temperature + 1.0 if kept is None else kept
+
+#: Each zone's slab in zone order, None where radiators heat the air.
+Floors = tuple[Slab | None, ...]
 
 
-def floor_slabs(p: ThermalParameters) -> tuple[Slab | None, ...]:
-    """Each zone's slab in zone order, None where radiators heat the air. The one answer to
-    which floor has a slab; zone groups carry their own.
+def floor_slabs(p: ThermalParameters) -> Floors:
+    """The one answer to which floor has a slab; zone groups carry their own.
 
     The lower slab is the stored pair. The upper one follows from its floor's area, scaled
-    as a fit scaled the stored pair: one sensor cannot tell two slabs apart."""
+    as a fit scaled the stored pair: one sensor cannot tell two slabs apart. Memoised on
+    its inputs, as the parameters' own are: a valved step asks for it."""
+    key = (p.two_zone_enabled, p.upper_floor_emitter, p.lower_floor_emitter, p.slab_thermal_mass, p.slab_heat_transfer,
+           p.heated_area_m2, p.upper_floor_area_ratio, p.upper_slab_fit)
+    if p.slabs_memo is not None and p.slabs_memo[0] == key:
+        return p.slabs_memo[1]
     kinds = floor_kinds(p)
-    lower = Slab(len(kinds) - 1, p.slab_thermal_mass, p.slab_heat_transfer_floored, "slab_temperature", "slab")
-    below = lower if kinds[-1] == EMITTER_FLOOR else None
-    if len(kinds) == 1:
-        return (below,)
-    if kinds[0] != EMITTER_FLOOR:
-        return None, below
     m2, (mass_fit, transfer_fit) = p.heated_area_m2 * p.upper_floor_area_ratio, p.upper_slab_fit
-    return Slab(0, max(SLAB_MASS_PER_M2 * m2 * mass_fit, THERMAL_MASS_FLOOR), max(SLAB_TRANSFER_PER_M2 * m2 * transfer_fit, 1e-6),
-                "upper_slab_temperature", "upper_slab"), below
+    every = (
+        Slab(0, max(SLAB_MASS_PER_M2 * m2 * mass_fit, THERMAL_MASS_FLOOR), max(SLAB_TRANSFER_PER_M2 * m2 * transfer_fit, 1e-6),
+             "upper_slab_temperature", "upper_slab"),
+        Slab(len(kinds) - 1, p.slab_thermal_mass, p.slab_heat_transfer_floored, "slab_temperature", "slab"))
+    floors = tuple(slab if kind == EMITTER_FLOOR else None for kind, slab in zip(kinds, every[-len(kinds):]))
+    p.slabs_memo = (key, floors)
+    return floors
 
 
 def slabs(p: ThermalParameters) -> tuple[Slab, ...]:
@@ -92,41 +95,37 @@ def slabs(p: ThermalParameters) -> tuple[Slab, ...]:
     return tuple(slab for slab in floor_slabs(p) if slab is not None)
 
 
-def slab_temperatures(floors: tuple[Slab | None, ...], state: ThermalState) -> tuple[Any, ...]:
-    """Each zone's slab temperature in ``state``, None where it has none."""
-    return tuple(None if slab is None else slab.temperature_in(state) for slab in floors)
+def with_upper_slab(floors: Floors, state: ThermalState) -> ThermalState:
+    """``state`` with the upper slab a house of ``floors`` has: 1 K over the room where none was kept yet."""
+    if len(floors) < 2 or floors[0] is None or state.upper_slab_temperature is not None:
+        return state
+    return replace(state, upper_slab_temperature=state.room_temperature + 1.0)
 
 
-def circuit_nodes(air: tuple[Any, ...], slab_c: tuple[Any, ...]) -> tuple[Any, ...]:
-    """The temperature each circuit heats: its zone's slab, or its air."""
-    return tuple(a if s is None else s for a, s in zip(air, slab_c))
+def circuit_nodes(floors: Floors, state: ThermalState) -> tuple[Any, ...]:
+    """The temperature each zone's circuit heats in ``state``: its slab's, or its air's."""
+    state = with_upper_slab(floors, state)
+    air = (state.upper_floor_temperature, state.lower_floor_temperature) if len(floors) > 1 else (state.room_temperature,)
+    return tuple(a if slab is None else getattr(state, slab.field) for slab, a in zip(floors, air))
 
 
-def heat_to_air(slab: Slab | None, heat_kw: Any, slab_c: Any, air_c: Any) -> Any:
-    """What a circuit given ``heat_kw`` hands its zone's air now, kW: all of it, or what its slab passes on."""
-    return heat_kw if slab is None else slab.transfer * (slab_c - air_c)
+def kept_slabs(floors: Floors, nodes: tuple[Any, Any], held: Any) -> tuple[Any, Any]:
+    """The two floors' slabs of what their circuits heat, as the state and the tracks keep them, ``(slab, upper_slab)``:
+    the first is the lower floor's, or the upper's where only that exists, and ``held`` where there is none."""
+    upper, lower = nodes
+    if floors[0] is None:
+        return held if floors[1] is None else lower, None
+    return upper if floors[1] is None else lower, upper
 
 
-def advanced(temps: tuple[Any, ...], rates: tuple[Any, ...], dt_hours: float) -> tuple[Any, ...]:
-    """``temps`` after ``dt_hours`` at ``rates``, K/h, a store the house has not staying None."""
-    return tuple(None if rate is None else c + rate * dt_hours for c, rate in zip(temps, rates))
-
-
-def kept_slabs(slab_c: tuple[Any, ...], held: Any) -> tuple[Any, Any]:
-    """Two floors' slabs as the state and the tracks keep them, ``(slab, upper_slab)``: the first is the
-    lower floor's, or the upper's where only that exists, and stays at ``held`` where there is none."""
-    upper, lower = slab_c
-    return next((c for c in (lower, upper) if c is not None), held), upper
+def fed_direct(p: ThermalParameters, floors: Floors) -> tuple[bool, ...]:
+    """Which zones' circuits drink raw tank water: the slabs, in the layout that feeds them around the valve."""
+    return tuple(p.slab_fed_direct and slab is not None for slab in floors)
 
 
 def heat_shares(p: ThermalParameters) -> tuple[float, ...]:
     """Each zone's part of the pump's heat, in zone order."""
     return (p.radiator_power_fraction, 1.0 - p.radiator_power_fraction) if p.two_zone_enabled else (1.0,)
-
-
-def series_conductance(ua: float, slab: Slab | None) -> float:
-    """What a circuit of ``ua`` passes from its water to its floor's air, kW/K: through its slab where it has one."""
-    return ua if slab is None else ua * slab.transfer / (ua + slab.transfer)
 
 
 def upper_heat_share(stored: float, ratio: float, answers: tuple[str | None, str | None]) -> float:
