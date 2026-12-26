@@ -1,0 +1,15 @@
+{
+  "id": "fix-r12-one-engine-p3-r2",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "r12-one-engine-p3",
+  "pr": null,
+  "head": "01808f99c11c70da77e351c45655c6682aff1b68",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/fix-r12-one-engine-p3-r2.md",
+  "return_refs": [
+    "refs/heads/handoff/r12-one-engine-p3",
+    "refs/heads/handoff-body/r12-one-engine-p3"
+  ],
+  "created_at": "2026-12-26T17:30:48Z"
+}
