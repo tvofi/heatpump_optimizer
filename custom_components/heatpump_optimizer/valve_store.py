@@ -21,7 +21,7 @@ from .const import (
     CONF_PUMP_INLET, CONF_TANK_COUPLING, PUMP_INLET_JOINING_PIPE, PUMP_INLETS, TANK_COUPLING_JOINED, TANK_COUPLINGS,
     TOPOLOGY_TWO_TANK_4WAY, WOOD_TANK_MAX_TEMP, WOOD_TANK_MIN_MARGIN,
 )
-from .emitters import FLOOR_FLOW_MAX_C, emitter_circuits, radiator_share
+from .emitters import FLOOR_FLOW_MAX_C, emitter_circuits
 from .zone_groups import (
     ZoneArrays, sum_groups, with_zone_temperatures, zone_arrays, zone_loss, zone_temperatures,
 )
@@ -291,7 +291,7 @@ def valve_flow_set(
             free_heat_kw = room_heat_kw[0] + room_heat_kw[1]
     else:
         r, c, k_slab = p.upper_floor_area_ratio, p.inter_zone_transfer, p.slab_heat_transfer_floored
-        share = radiator_share(p)
+        share = p.radiator_power_fraction if p.emitter_evidence <= 0.0 else emitter_circuits(p).radiator_share
         ua_rad = share * emitter_ua
         ua_floor = (1.0 - share) * emitter_ua
         ua_slab = ua_floor * k_slab / (ua_floor + k_slab)  # the slab in series

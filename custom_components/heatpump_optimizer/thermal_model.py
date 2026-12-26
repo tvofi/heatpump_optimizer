@@ -44,7 +44,7 @@ import numpy as np
 from . import const
 from . import cop_law
 from . import mixing_valve
-from .emitters import emitter_setup, radiator_share
+from .emitters import emitter_circuits, emitter_setup
 from .valve_store import (
     MeteredStep, SecondSource, SourceStep, buffer_capacity, buffer_loss_kw, combi_net_floored_kw, dhw_coil_debit,
     direct_excess_kw, direct_limits, floor_weighted_room, metered_step, single_valve_rates,
@@ -3747,7 +3747,7 @@ class ThermalModel:
                 # branch of `_simulate_step_two_zone` builds, so the count
                 # matches the stiffness the step actually integrates.
                 ua = valve_ua(p) if ua_valve is None else ua_valve
-                share = radiator_share(p)
+                share = p.radiator_power_fraction if p.emitter_evidence <= 0.0 else emitter_circuits(p).radiator_share
                 ua_rad, ua_floor = share * ua, (1.0 - share) * ua
                 buf_row = ua / (buffer_capacity(p) if c_buf is None else c_buf)
             worst = max(

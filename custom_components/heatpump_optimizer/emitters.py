@@ -104,11 +104,6 @@ def emitter_circuits(p: ThermalParameters) -> Emitters:
     return Emitters(radiators, floor, radiators + floor, radiators / (radiators + floor))
 
 
-def radiator_share(p: ThermalParameters) -> float:
-    """The radiators' part of :func:`emitter_circuits`' total; the configured share where no evidence moved it."""
-    return p.radiator_power_fraction if p.emitter_evidence <= 0.0 else emitter_circuits(p).radiator_share
-
-
 def emitter_setup(config: Mapping[str, Any], parsed: EntryConfig) -> dict[str, Any]:
     """The ``ThermalParameters`` fields :func:`evidence_stay` and the written flow read, off the entry: ``parsed``'s where it carries the key, else ``config``'s."""
     upper, lower = (a if (a := config.get(key)) in (EMITTER_FLOOR, EMITTER_RADIATORS) else None for key in (CONF_UPPER_EMITTER, CONF_LOWER_EMITTER))
