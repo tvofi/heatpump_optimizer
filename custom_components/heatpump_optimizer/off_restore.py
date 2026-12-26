@@ -710,6 +710,12 @@ async def async_expire(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry)
         await async_restore(hass, entry, grace[0], "unload", only={k: True for k in keys}, let_go=grace[1])
 
 
+def on_stop(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, stop: Callable[..., Awaitable[None]]) -> None:
+    """Call ``stop`` as Home Assistant stops: in a shutdown job, while MQTT, ZHA and Z-Wave JS still answer, and on the stop event again."""
+    entry.async_on_unload(hass.async_add_shutdown_job(HassJob(stop)))
+    entry.async_on_unload(hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP, stop))
+
+
 async def async_setup(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: Any) -> None:
     """``async_setup_entry``, its runtime set: end a deferral, keeping each key its ``keeps`` answers True for.
 
@@ -730,8 +736,7 @@ async def async_setup(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, 
     async def _stop(_event: Any = None) -> None:
         await async_let_go(hass, entry, config, "stop")
 
-    entry.async_on_unload(hass.async_add_shutdown_job(HassJob(_stop)))
-    entry.async_on_unload(hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP, _stop))
+    on_stop(hass, entry, _stop)
     back = {k: True for k in keys if k not in _KEEPS or not _KEEPS[k](entry)}
     if back:
         await async_restore(hass, entry, config, "unload", only=back)

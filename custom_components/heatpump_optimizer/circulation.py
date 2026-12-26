@@ -35,8 +35,7 @@ from datetime import date, datetime
 from typing import TYPE_CHECKING, Any
 from weakref import WeakKeyDictionary
 
-from homeassistant.const import EVENT_HOMEASSISTANT_STOP
-from homeassistant.core import HassJob, HomeAssistant
+from homeassistant.core import HomeAssistant
 
 from . import away, off_restore, pump_schedule, rooms
 from .const import CONF_OUTDOOR_TEMP_ENTITY
@@ -233,15 +232,13 @@ def async_setup(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config
         await async_stop(hass, entry, config)
 
     if _ENTITY_OF[SPACE](EntryConfig.from_mapping(config)):
-        entry.async_on_unload(hass.async_add_shutdown_job(HassJob(_stop)))
-        entry.async_on_unload(hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP, _stop))
+        off_restore.on_stop(hass, entry, _stop)
 
 
 async def async_stop(hass: HomeAssistant, entry: Any, config: Any) -> None:
     """Tell a pump that only the tank stop holds to run; then nothing arms any more.
 
-    Asked twice, as ``off_restore`` asks for the power switch: in a shutdown job, while MQTT, ZHA and Z-Wave JS
-    still answer, and on the stop event where the first try failed. A command in flight lands first, so the last
+    Asked twice (:func:`off_restore.on_stop`), the second time for a first that failed. A command in flight lands first, so the last
     one it hears is this one: a pass that runs beside it finds the pump already told to stop and sends nothing,
     and after :func:`off_restore.async_close` no later one arms."""
     await off_restore.async_landed(hass, entry, SPACE)
