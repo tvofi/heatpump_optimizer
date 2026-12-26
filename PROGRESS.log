@@ -1,2 +1,3 @@
 1798250858 INIT r12-ciproxy-batchf2-2dffeb3f-replay
 1798250987 HB alive
+1798251013 CKPT batch F replay driver launched detached: run A at 2dffeb3f, then B at origin/main snapshot b73e2218e3aa
