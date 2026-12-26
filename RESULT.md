@@ -7,8 +7,8 @@ tree=800bbddbf6b0ec7063756ce062738a6fcf3dce7b
 
 entities rc=0 (1381 s, logs/000.log)
 python3 tests/features_cycle.py rc=0 (4 s, logs/001.log)
-python3 tests/features.py: NOT RUN to its end yet: running for 15 min, last line: -- #3616: a floor-return reading far above the room does not seed the slab
-python3 tests/features_inputs.py: NOT RUN
+python3 tests/features.py rc=0 (969 s, logs/002.log)
+python3 tests/features_inputs.py rc=0 (53 s, logs/003.log)
 python3 tests/features_surface.py: NOT RUN
 python3 tests/rolling.py: NOT RUN
 python3 tests/harness_headers.py: NOT RUN
