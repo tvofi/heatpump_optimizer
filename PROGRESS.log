@@ -55,3 +55,4 @@
 1798253998 HB alive
 1798254234 HB waits for done-t11
 1798254486 HB waits for done-t11
+1798254578 CKPT law frozen as hold5 after a buffer row showed a rounding bias in the learner; floor and buffer 0 worse at one price; final matrix and real solver running, about 100 min; no further tuning, harm found is reported snapshot 15e5d43b6d01
