@@ -5,7 +5,7 @@ target=bf4db539b6a5db7b4ae60ccb850a41a5bce5fd7b
 main=5b44b10d9568a950a21596fb828b72a1576135c3
 tree=c8f02a8ce651b2300242019a055c764da1f8bd83
 
-setup: NOT RUN
+setup rc=0 (173 s, logs/000.log)
 arch_times_new: NOT RUN
 arch_vectors_old: NOT RUN
 arch_vectors_new: NOT RUN
