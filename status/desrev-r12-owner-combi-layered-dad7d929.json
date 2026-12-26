@@ -1,7 +1,12 @@
 {
   "id": "desrev-r12-owner-combi-layered-dad7d929",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-4",
-  "updated_at": "2026-12-26T14:31:44Z",
-  "note": "claimed by cloud-4"
+  "updated_at": "2026-12-26T14:39:42Z",
+  "pushed_refs": [
+    "refs/heads/design-verdict/r12-owner-combi-layered"
+  ],
+  "commit": "ce4fcc18810ec15776569a6dcc3eed2df3a87c34",
+  "verdict": "APPROVE",
+  "note": "Design review: approve dad7d929e6fbe8794882e03f4d0ed72e1da1b932 (open owner/orchestrator decisions gated before fixer dispatch)"
 }
