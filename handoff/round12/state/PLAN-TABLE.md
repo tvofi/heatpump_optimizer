@@ -278,7 +278,7 @@ gantt
 | R12-TEXT-verify-docs | DOCS | 10 | not-started | - | opus/opus | - | R12-TEXT-verify-docs (plan/r12, plan move of 2026-12-24, ADR-R12-050): the final text verification for one surface, README and docs. |  |
 | R12-TEXT-verify-card | DOCS | 10 | not-started | - | opus/opus | - | R12-TEXT-verify-card (plan/r12, plan move of 2026-12-24, ADR-R12-050): the final text verification for one surface, card texts. |  |
 | R12-TEXT-verify-dev | DOCS | 10 | not-started | - | opus/opus | - | R12-TEXT-verify-dev (plan/r12, plan move of 2026-12-24, ADR-R12-050): the final text verification for one surface, comments in tests and tools, and the devel... |  |
-| R12-SEAM-solver-tank-credit | CORE | 2 | in-progress | **#4941** | opus/opus | - | R12-SEAM-solver-tank-credit (plan/r12 deviation of 2026-12-24, ADR-R12-052). |  |
+| R12-SEAM-solver-tank-credit | CORE | 2 | in-progress | **#4941**, **#4942** | opus/opus | - | R12-SEAM-solver-tank-credit (plan/r12 deviation of 2026-12-24, ADR-R12-052). |  |
 | R12-OWNER-PROCESS-FLOW-CARD | CORE | 1 | done | - | opus/- | - | Owner order 2026-12-24 (tvofi): valves fill their open ports; the process view can also be placed as a standalone dashboard card, keeping its place on the se... |  |
 | R12-OWNER-HOME-PATH | IN | 1 | done | - | opus/- | - | Owner item (tvofi): a push or post adding this machine's home path or account name is refused; follow-up to #4899, PR #4916. |  |
 | R12-MOVE-M6-SOLVE-FRAME | CORE | 4 | handoff | - | opus/opus | - | R12-MOVE-M6-SOLVE-FRAME (plan/r12 revision 4). |  |
@@ -314,7 +314,7 @@ gantt
 | R12-OWNER-COMBI-LAYERED-P0 | CORE | 1 | handoff | - | opus/opus | - | R12-OWNER-COMBI-LAYERED-P0 (plan/r12 revision 21). |  |
 | R12-SIMPLIFY-P01 | CORE | 1 | in-progress | - | sonnet/opus | - | R12-SIMPLIFY-P01 (plan/r12 revision 18). |  |
 | R12-SIMPLIFY-P02 | CORE | 1 | in-progress | - | sonnet/opus | - | R12-SIMPLIFY-P02 (plan/r12 revision 18). |  |
-| R12-SIMPLIFY-P04 | CORE | 2 | handoff | - | opus/opus | - | R12-SIMPLIFY-P04 (plan/r12 revision 18). |  |
+| R12-SIMPLIFY-P04 | CORE | 2 | in-progress | - | opus/opus | - | R12-SIMPLIFY-P04 (plan/r12 revision 18). |  |
 | R12-SIMPLIFY-P05 | CORE | 1 | handoff | - | sonnet/opus | - | R12-SIMPLIFY-P05 (plan/r12 revision 18). |  |
 | R12-SIMPLIFY-P06 | CORE | 2 | in-progress | - | opus/opus | - | R12-SIMPLIFY-P06 (plan/r12 revision 18). |  |
 | R12-SIMPLIFY-P09 | CORE | 5 | in-progress | - | sonnet/opus | - | R12-SIMPLIFY-P09 (plan/r12 revision 18). |  |

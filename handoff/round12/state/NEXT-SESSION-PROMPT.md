@@ -51,7 +51,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R12-OWNER-COMBI-LAYERED-P0 (stage handoff, branch `handoff/r12-combi-layered-p0-text`): `git fetch origin handoff/r12-combi-layered-p0-text && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SIMPLIFY-P01 (stage in-progress, branch `fix/r12-batch-g`): `git fetch origin fix/r12-batch-g && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SIMPLIFY-P02 (stage in-progress, branch `fix/r12-batch-g`): `git fetch origin fix/r12-batch-g && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R12-SIMPLIFY-P04 (stage handoff, branch `handoff/r12-simplify-p04`): `git fetch origin handoff/r12-simplify-p04 && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R12-SIMPLIFY-P04 (stage in-progress, branch `handoff/r12-simplify-p04`): `git fetch origin handoff/r12-simplify-p04 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SIMPLIFY-P05 (stage handoff): no branch pushed yet, so nothing to fetch
 - R12-SIMPLIFY-P06 (stage in-progress, branch `fix/r12-batch-g`): `git fetch origin fix/r12-batch-g && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SIMPLIFY-P09 (stage in-progress): no branch pushed yet, so nothing to fetch
