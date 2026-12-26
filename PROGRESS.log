@@ -1,3 +1,4 @@
 1798259433 INIT r12-check-r12-unbuilt-ids-5b44b10d
 1798259441 HB alive
 1798259475 CKPT issues and roster rows read; delegating checks snapshot 2891d0887f38
+1798259503 HB waits for never-checks
