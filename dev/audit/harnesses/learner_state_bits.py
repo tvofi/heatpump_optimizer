@@ -36,7 +36,7 @@ from datetime import datetime, timedelta, timezone
 
 
 for _var in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "VECLIB_MAXIMUM_THREADS", "NUMEXPR_NUM_THREADS"):
-    os.environ[_var] = "1"
+    os.environ.setdefault(_var, "1")
 
 
 def one(root: str, name: str, N: int, fault: bool) -> None:
