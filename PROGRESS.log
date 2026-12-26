@@ -118,3 +118,4 @@
 1798265339 CKPT QUESTION: otherwise done; D2 ca2af75a not on main 959b258ff4. Hand off on the D2 candidate now, or wait for the merge? I hand off on the candidate if no reply in ~10 min snapshot ac4c78b1c16e
 1798265377 HB waits for done-prepr
 1798265688 HB waits for done-bp
+1798265872 HB waits for never
