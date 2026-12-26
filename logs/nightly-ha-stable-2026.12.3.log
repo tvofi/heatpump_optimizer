@@ -1,0 +1,6 @@
+  × No solution found when resolving dependencies:
+  ╰─▶ Because the current Python version (3.13.18) does not satisfy
+      Python>=3.14.2 and homeassistant==2026.12.3 depends on Python>=3.14.2,
+      we can conclude that homeassistant==2026.12.3 cannot be used.
+      And because you require homeassistant==2026.12.3, we can conclude that
+      your requirements are unsatisfiable.
