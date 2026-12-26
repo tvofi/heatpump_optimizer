@@ -4,11 +4,18 @@ The product's solver at its 15 minutes and its own ``emitter_evidence.EmitterEvi
 an own plant: one-minute steps, own emitters, own valve curve, rooms read in 0.5 K steps, the pump's
 heat read 15 % high (``_heat_low``: 15 % low). 72 h, a plan every 6 h, three starts.
 
+A ``fire`` row burns wood (``hours``, default 17-21; a plan every hour, the product's forecast reaching two)
+with the product's own ExternalHeatDetector and forecast in the loop, and its evidence refused while
+``feeds_store()``. ``wood``: "folded" (default) burns into the store; "tank" burns into the wood furnace's own
+500 L, mixed by the valve, the model still one tank; "own" is that plant with the model's two-tank layout.
+``flue``: an entity says a fire burns (default True with a wood tank, absent folded; False: inferred only).
+
 usage: PYTHONPATH=tests/hastub:tests:custom_components OPENBLAS_NUM_THREADS=1 python3 dev/audit/harnesses/r12_emitter_rows.py
     <row> <today|evidence> <start offset K>   one run, one json line
     all <file.jsonl> [row ...]                every run still missing from the file, one process per core
     table <file.jsonl>                        the verdicts, and RESULT rows=<n> worse=<n>
-env: DAYS (3), STARTS (0,.2,.4), BIAS (0) K the rooms' thermometers read wrong.
+env: DAYS (3), STARTS (0,.2,.4), BIAS (0) K the rooms' thermometers read wrong, LET_IN (unset; ``wood``: the
+evidence's ``wood`` stay, and that one only, is bypassed, today and evidence alike).
 
 The one number: the bill plus the solver's own comfort terms on the plant's true floors, less the end heat at
 what it costs to make again. Noise: today's spread over the starts. Worse: the mean rises by more than that.
@@ -58,6 +65,8 @@ ROWS = {
  "measured_4way": {**M, "drop": 4.}, "large_4way": {**L, "drop": 4.}, "one_rad_large_4way": one(.60, "rad", drop=4., **BIG),
  "measured_fire": {**M, "fire": 6.}, "large_fire": {**L, "fire": 6.}, "one_rad_large_fire": one(.60, "rad", fire=6., **BIG),
  "large_heat_low_fire": {**L, "fire": 6., "read": .85}, "large_4way_fire": {**L, "fire": 6., "drop": 4.}, "one_rad_fire": one(.17, "rad", fire=6.), "small_pump_fire": dict(ua=(.09, .33), loss=(.10, .08), kw=2.5, cop=3., tank=500., fire=6.),
+ # a stove-size burn, hard to detect; a long one
+ "measured_fire_small": {**M, "fire": 1.5}, "large_fire_small": {**L, "fire": 1.5}, "measured_fire_long": {**M, "fire": 6., "hours": (6, 22)},
  # today's value by name in Part 1; their stays hold them
  "rad_rad_weak": {**M, "ua": (.09, .09), "kinds": ("rad", "rad")}, "rad_rad_strong": {**L, "kinds": ("rad", "rad")},
  "floor_floor_weak": {**M, "ua": (.24, .24), "kinds": ("floor", "floor")}, "floor_floor_strong": {**L, "ua": (.60, .60), "kinds": ("floor", "floor")},
@@ -111,6 +120,13 @@ ROWS = {
  "measured_low_curve": {**M, "curve": -4.}, "large_low_curve": {**L, "curve": -4.}, "one_rad_mid_low_curve": one(.30, "rad", curve=-6., **BIG), "weak_above_strong_below_low_curve": {**M, "ua": (.09, .60), "curve": -3.},
  "measured_direct": {**M, "layout": "valve_upper_direct_slab"}, "large_direct": {**L, "layout": "valve_upper_direct_slab"},
 }
+# the wood furnace's own tank: modelled as one store with the pump's ("tank"), or as its own ("own", two zones only)
+for _base in ("measured", "large", "small_pump", "one_rad", "one_rad_large", "large_4way", "large_heat_low", "measured_min19", "floor_rad_weak", "middling"):
+    ROWS[_base + "_fire_tank"] = {**ROWS[_base], "fire": 6., "wood": "tank"}
+    if "one" not in ROWS[_base]: ROWS[_base + "_fire_own"] = {**ROWS[_base], "fire": 6., "wood": "own"}
+for _name in ("measured_fire_own", "measured_fire_tank", "large_fire_tank"):
+    ROWS[_name + "_unseen"] = {**ROWS[_name], "flue": False}
+ROWS = {n: {**r, "replan": 1} if "fire" in r else r for n, r in ROWS.items()}
 
 if __name__ != "__main__" or sys.argv[1] not in ("all", "table"):
     import numpy as np
@@ -118,6 +134,14 @@ if __name__ != "__main__" or sys.argv[1] not in ("all", "table"):
     from heatpump_optimizer.emitter_evidence import EmitterEvidence, Reading
     from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
     from profiles import house, prices, weather, solve_inputs
+    import heatpump_optimizer.emitters as em, heatpump_optimizer.emitter_evidence as ee
+    from heatpump_optimizer.external_heat import ExternalHeatConfig, ExternalHeatDetector, ExternalHeatObservation, wood_mean_temperature
+
+    LET_IN = os.environ.get("LET_IN", "")
+    assert LET_IN in ("", "wood"), LET_IN
+    if LET_IN:
+        _stay = em.evidence_stay
+        em.evidence_stay = ee.evidence_stay = lambda p: _stay(dc.replace(p, wood_furnace=False))
 
     def base_params(r):
         two = "one" not in r; k = r.get("told", r.get("kinds", KNOWN)); slab = k[1] == "floor" if two else r.get("told", r["one"]) == "floor"  # presets.py: the loop is the lower floor's
@@ -130,11 +154,16 @@ if __name__ != "__main__" or sys.argv[1] not in ("all", "table"):
         named = {"rad": "radiators", "floor": "floor"}  # the answers as given; "told" on two floors: never answered
         kw |= dict(lower_floor_emitter=named[r.get("told", r["one"])]) if not two else {} if "told" in r else dict(upper_floor_emitter=named[k[0]], lower_floor_emitter=named[k[1]])
         kw |= dict(wood_furnace="fire" in r, valve_flow_written=r.get("mode") == "smart_write")
+        if r.get("wood") == "own": kw |= dict(wood_tank_configured=True, wood_tank_volume=500.)
         return dc.replace(p, **kw)
 
     def run(name, variant, offset):
         r = ROWS[name]; low_t = r.get("minimum", 20.); p = p0 = base_params(r); two = p0.two_zone_enabled; loss = r.get("true_loss", r["loss"]); L = sum(loss)
         kinds = r.get("kinds", KNOWN)
+        fire, wood, replan = "fire" in r, r.get("wood"), r.get("replan", REPLAN); since, until = r.get("hours", (17, 21))
+        det = ExternalHeatDetector(ExternalHeatConfig(enabled=True, wood_tank_volume_l=500.)) if fire else None
+        flue = r.get("flue", wood is not None); Tw = Tw0 = 35.; Cw = 500. * 1.163e-3; model = tm.ThermalModel(p0)
+        seen_h = forecast_kwh = burn_kwh = 0.; taken = lost = 0.; peak = (0., 0.); drew = (0., 0.)  # drew: the last step's kW, and whether it heated
         ev = EmitterEvidence() if variant == "evidence" else None; at_move = None; most = 0.; why = "today"
         cfg = dc.replace(OptimizationConfig.from_mapping(house(two_zone=two)), horizon_hours=24., time_step_minutes=float(STEP), min_temp=low_t, target_temp=21., max_temp=23., comfort_temp_day=21., comfort_temp_night=21.)
         ot = np.tile(np.asarray(weather("winter_cold", START)[0])[:96], DAYS + 2) + 10. - r.get("colder", 0.); pr = np.tile(np.asarray(prices("winter_typical", START))[:96], DAYS + 2)
@@ -152,21 +181,37 @@ if __name__ != "__main__" or sys.argv[1] not in ("all", "table"):
                 m = (a + b) / 2; got = sum((out(i, m, min(21., setting(i) or 21.), 0) if shut else r["ua"][i] * 30 * (max(0., m - 21.) / 30) ** 1.3) if kind(i) == "rad" else u * ks / (u + ks) * (m - 21) for i, u in enumerate(r["ua"]) if u); a, b = (m, b) if got < need else (a, m)
             return a + 1. + r.get("curve", 0.)
         cost = under = 0.; starts = 0; on = False; hw_min = 99.; track = []; moved = None
-        shown = [None, 0.]; pipe = Tb
+        shown = [None, 0.]; pipe = Tb0 = Tb
+        def room_c(): return (up + lo) / 2 + BIAS
+        def detect(h, q_heat):  # one cycle of the coordinator's observation, at its quantities
+            cop = model.compute_cop(ot[s]); rise = float(tm.delivered_heat_kw(p, max(cop, 1.0), p.max_electrical_power)) / p.buffer_tank_thermal_mass
+            u = p.upper_floor_heat_loss + p.lower_floor_heat_loss_learned if p.two_zone_enabled else p.heat_loss_coefficient
+            det.update(ExternalHeatObservation(now=START + timedelta(hours=h), buffer_temp=round(Tb, 1), commanded_power_kw=drew[0], measured_power_kw=drew[0] if drew[1] else 0.,
+                buffer_max_rise_c_per_h=rise, override=since <= h % 24 < until if flue else None, outlet_temp=round(pipe, 1),
+                wood_top=round(Tw + 2, 1) if wood else None, wood_bottom=round(Tw - 2, 1) if wood else None, hp_tank_temp=round(Tb, 1),
+                space_demand_kw=max(0.0, u * p.house_heat_loss_scale * (room_c() - ot[s])), plant=p, pump_heat_kw=q_heat))
         def seen(t, tank, outlet):  # the two thermometers on the store and behind the valve: 0.1 K, or in steps of `coarse`; `slow`: the outlet's reading is renewed every so many hours
             g = r.get("coarse", .1)
             if shown[0] is None or t - shown[0] >= r.get("slow", 0.) - 1e-6: shown[:] = [t, outlet]
             return round(round(tank / g) * g, 2), round(round(shown[1] / g) * g, 2)
         for s in range(DAYS * 96):
             h = s / 4
-            if s % (REPLAN * 4) == 0:
+            if fire:
+                detect(h, r.get("read", 1.15) * drew[1]); seen_h += .25 * det.state.active
+            if s % (replan * 4) == 0:
                 if ev:
                     p = dc.replace(p0, emitter_evidence=ev.position); moved = h if moved is None and ev.index else moved
                 model = tm.ThermalModel(p); sl = slice(s, s + 96); z = np.zeros(96)
                 st = tm.ThermalState(room_temperature=(up + lo) / 2 + BIAS, slab_temperature=(Sl if kind(1) == "floor" else lo + 1.), outdoor_temperature=ot[s], upper_floor_temperature=up + BIAS, lower_floor_temperature=(up if "blind" in r else lo) + BIAS,
                                      buffer_tank_temperature=Tb, dhw_temperature=hw, dhw_hours_since_legionella=20.)
-                plan = HeatPumpOptimizer(model, cfg).optimize(inputs=solve_inputs(initial_state=st, prices=pr[sl], outdoor_temps=ot[sl], wind_speeds=z, precipitation=z, solar_radiation=z, start_time=START + timedelta(hours=h)))
-            i = s % (REPLAN * 4); kw = float(plan.power_schedule[i]); kd = float(plan.dhw_power_schedule[i]) if r.get("dhw") else 0.
+                free_kw = None
+                if fire:
+                    st = dc.replace(st, external_heat_active=det.suppressing, wood_tank_temperature=wood_mean_temperature(Tw + 2, Tw - 2) if wood == "own" else None)
+                    if det.suppressing:
+                        ahead = np.asarray(det.forecast_free_heat(96, STEP / 60, tank_modelled=p.two_tank_modelled), dtype=float)
+                        if np.any(ahead > 0.0): free_kw = ahead; forecast_kwh += float(ahead[:4].sum()) * STEP / 60
+                plan = HeatPumpOptimizer(model, cfg).optimize(inputs=solve_inputs(initial_state=st, prices=pr[sl], outdoor_temps=ot[sl], wind_speeds=z, precipitation=z, solar_radiation=z, start_time=START + timedelta(hours=h), external_heat_kw=free_kw))
+            i = s % (replan * 4); kw = float(plan.power_schedule[i]); kd = float(plan.dhw_power_schedule[i]) if r.get("dhw") else 0.
             starts += kw + kd > .05 and not on; on = kw + kd > .05; flow = curve(ot[s])
             if r.get("mode") == "smart_write":
                 vt = float(plan.valve_target_schedule[i]) if len(plan.valve_target_schedule) else 21.
@@ -174,9 +219,16 @@ if __name__ != "__main__" or sys.argv[1] not in ("all", "table"):
             stands = r.get("stop") == "off" and kw <= .05 or r.get("stop") == "night" and (h % 24 >= 22 or h % 24 < 6)
             for mnt in range(15):
                 q = kw * model.marginal_cop(ot[s], "buffer", Tb) if Tb < p0.buffer_max_temp else 0.
-                cost += pr[s] * ((kw if q else 0.) + kd) * dt; mix = min(Tb - r.get("drop", 0.), flow); burn = r.get("fire", 0.) * (17 <= h % 24 < 21); low = Tb if p0.slab_fed_direct and two else mix
+                cost += pr[s] * ((kw if q else 0.) + kd) * dt; mix = min((max(Tb, Tw) if wood else Tb) - r.get("drop", 0.), flow); burn = r.get("fire", 0.) * (since <= h % 24 < until); low = Tb if p0.slab_fed_direct and two else mix
                 qu, ql = (0., 0.) if stands else (out(0, mix, up, Su) if r["ua"][0] else 0., out(1, low, lo, Sl) if r["ua"][1] else 0.)
-                Tb += dt * (q + burn - qu - ql - vs.buffer_loss_kw(p0, Tb)) / C
+                if wood:  # the valve takes this part of the emitters' flow from the wood tank
+                    part = min(1., max(0., (mix + r.get("drop", 0.) - Tb) / (Tw - Tb))) if Tw > Tb else 0.
+                    lost += dt * (vs.buffer_loss_kw(p0, Tb) + vs.buffer_loss_kw(p0, Tw) + qu + ql)
+                    Tb, Tw = Tb + dt * (q - (1 - part) * (qu + ql) - vs.buffer_loss_kw(p0, Tb)) / C, Tw + dt * (burn - part * (qu + ql) - vs.buffer_loss_kw(p0, Tw)) / Cw
+                else:
+                    if fire: lost += dt * (vs.buffer_loss_kw(p0, Tb) + qu + ql)
+                    Tb += dt * (q + burn - qu - ql - vs.buffer_loss_kw(p0, Tb)) / C
+                if fire: taken += dt * (q + burn); burn_kwh += dt * burn; peak = max(peak[0], Tb), max(peak[1], Tw)
                 if r.get("dhw"): hw += dt * (kd * 2.6 - (4. if int(h) % 24 in (7, 20) and h % 1 < .75 else 0.) - .05) / .2326; hw_min = min(hw_min, hw)
                 fu, fl = qu, ql
                 if two:
@@ -192,17 +244,24 @@ if __name__ != "__main__" or sys.argv[1] not in ("all", "table"):
                 pipe = pipe + (Tb - pipe) * dt / r["creep"] if stands and "creep" in r else mix  # what the outlet's sensor feels
                 if ev and mnt % 5 == 0:
                     tank_c, outlet_c = seen(h + mnt / 60, Tb, pipe); rooms = [round(2 * (t + BIAS)) / 2 for t in (up, up if "blind" in r else lo)]; was = ev.index
-                    ev.observe(p, Reading(h + mnt / 60, tank_c, outlet_c, r.get("read", 1.15) * q, *rooms, ot[s], min(rooms), low_t, model.flow_target_for_indoor(21., ot[s]), refused="fire" in r and 17 <= h % 24 < 23))
+                    ev.observe(p, Reading(h + mnt / 60, tank_c, outlet_c, r.get("read", 1.15) * q, *rooms, ot[s], min(rooms), low_t, model.flow_target_for_indoor(21., ot[s]), refused=fire and det.state.feeds_store()))
                     at_move = ev.follows if at_move is None and ev.index > was else at_move; most = max(most, ev.follows if ev.index == 0 else 0.)
                     why = ev.reason or "moved"
+            drew = (kw + kd, q)
         # the one number: the bill, less the end heat at what it costs to make again, plus the solver's own comfort terms on the plant's true floors, per 15 min as the product does
         o = HeatPumpOptimizer(tm.ThermalModel(p0), cfg); t = np.array(track + [[up, lo]]); n = len(t) - 1; v = np.ones(n)
         comfort = float(np.sum(o._comfort_terms(t.mean(1), t[:, 0], t[:, 1], 21. * v, low_t * v, 23. * v, v)))
         slabs = sum((5. if two else 8.) * (x - 21) for i, x in ((0, Su), (1, Sl)) if kind(i) == "floor" and r["ua"][i])
         m0 = tm.ThermalModel(p0); To = float(ot[:96].mean()); cheap = float(np.percentile(pr[:96], 25))
         held = (6. * (up + lo - 42) + slabs + (.2326 * (hw - 52) if r.get("dhw") else 0.)) / float(m0.compute_cop(To)) + C * (Tb - 35) / float(m0.marginal_cop(To, "buffer", Tb))
+        if wood: held += Cw * (Tw - Tw0) / float(m0.marginal_cop(To, "buffer", Tb))
         bill = cost - cheap * held
-        return dict(row=name, variant=variant, start=offset, number=round(bill + comfort, 2), bill=round(bill, 2), under=round(under, 2), over=round(sum(max(0., max(x) - 23.) for x in track) / 4, 2), hottest=round(max(max(x) for x in track), 2), starts=int(starts),
+        extra = {}
+        if fire:
+            stored = C * (Tb - Tb0) + (Cw * (Tw - Tw0) if wood else 0.)
+            extra = dict(fire_seen_h=seen_h, forecast_kwh=round(forecast_kwh, 2), burn_kwh=round(burn_kwh, 2), residual_pct=round(100 * (taken - lost - stored) / taken, 4),
+                         peak_store_c=round(peak[0], 1), peak_wood_c=round(peak[1], 1) if wood else None)
+        return dict(**extra, row=name, variant=variant, start=offset, number=round(bill + comfort, 2), bill=round(bill, 2), under=round(under, 2), over=round(sum(max(0., max(x) - 23.) for x in track) / 4, 2), hottest=round(max(max(x) for x in track), 2), starts=int(starts),
                     hot=round(hw_min, 1) if r.get("dhw") else None, position=ev.position if ev else 0., moved=moved, windows=ev.windows if ev else 0, why=why, follow_at_move=None if at_move is None else round(at_move, 2), follow_most_while_held=round(most, 2) if ev else None)
 
 
