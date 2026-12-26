@@ -5363,14 +5363,14 @@ class HeatPumpOptimizer:
         schedule = np.asarray(result.power_schedule, dtype=float)
         # Replayed and cut beside the hot-water leg, whose draw sets the level too (#4656).
         dhw = np.asarray(getattr(result, "dhw_power_schedule", None) or np.zeros_like(schedule), dtype=float)
-        _, _, _, _, _, refused, _, _ = self.model.simulate_trajectory(
+        refused = self.model.simulate_trajectory(
             initial_state=initial_state, power_schedule=schedule, weather=_with_buffer_exo(weather, None, dhw if dhw.any() else None), dt_hours=dt, valve_targets=valve_targets,
             # The refusal check must simulate the same physics the
             # objective did — with #53's profile active, flat internal
             # gains would judge the caps on a trajectory the solve does
             # not believe.
             step_hours=step_hours,
-        )
+        )[5]
         if refused is None:
             return False
         changed, floor = False, _duty_floor(self)
@@ -5793,6 +5793,7 @@ class HeatPumpOptimizer:
             _,
             wood_temps,
             source_kw,
+            _,
         ) = _space_traj(heat_space)
         # The achieved objective, for candidate comparison across valve
         # schedules. One extra evaluation, robust on the failure path too.
@@ -6032,7 +6033,7 @@ class HeatPumpOptimizer:
         shipped = _lowest_arm(self, arm_through, h.branch_descents)
         optimal_space, optimal_dhw, status, heat_space = shipped.space, shipped.dhw, shipped.status, shipped.heat
         published_end, achieved_objective = shipped.end, shipped.objective_value
-        room_temps, slab_temps, upper_temps, lower_temps, dhw_temps, buffer_temps, wood_temps, source_kw = shipped.walk
+        room_temps, slab_temps, upper_temps, lower_temps, dhw_temps, buffer_temps, wood_temps, source_kw, _ = shipped.walk
 
         baseline_dhw, baseline_cost, predicted_cost, dhw_cost = (
             planner._baseline_dhw_economics(

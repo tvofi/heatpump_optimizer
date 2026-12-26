@@ -1,4 +1,7 @@
-"""What the emitters behind a mixing valve take from the store: one owner of the figure.
+"""What each floor's emitters are, what they heat, and what they take from the store: one owner.
+
+A floor's answer is its kind. Radiators heat that floor's air; floor heating
+heats that floor's slab (:func:`floor_slabs`).
 
 The nameplate output over 15 K makes a house's emitters several times too strong
 where the pump is large for the house; the figure sized on the house's own loss
@@ -9,18 +12,16 @@ from __future__ import annotations
 
 import math
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any, NamedTuple
+from typing import TYPE_CHECKING, Any, Literal, NamedTuple
 
 from . import mixing_valve
 from .const import (
     CONF_HYBRID_SOURCE_ENABLED, CONF_LOWER_EMITTER, CONF_MIXING_VALVE_MODE, CONF_UPPER_EMITTER, EMITTER_FLOOR, EMITTER_RADIATORS,
 )
-from .room_source import configured as room_source_configured
-from .zone_groups import zone_arrays
 
 if TYPE_CHECKING:
     from .entry_config import EntryConfig
-    from .thermal_model import ThermalParameters
+    from .thermal_model import ThermalParameters, ThermalState
 
 #: The design day the first value is sized on: 21 degC inside, -15 degC outside.
 DESIGN_LIFT_K = 36.0
@@ -29,19 +30,114 @@ RADIATOR_DESIGN_DELTA_T_K = 34.0
 FLOOR_DESIGN_DELTA_T_K = 14.0
 #: A radiator's conductance at half its design heat, as a part of that at full (exponent 1.3).
 RADIATOR_HALF_LOAD = 0.5 ** (0.3 / 1.3)
-#: A slab or loop too weak for the wanted output is met by at most this many times that output.
+#: A slab too weak for the wanted output is met by at most this many times that output.
 SERIES_CAP = 4.0
 #: The hottest flow the plan may ask of a valve with a floor circuit behind it, degC.
 FLOOR_FLOW_MAX_C = 45.0
+#: A heated floor per m2: its slab's mass, kWh/K, and what that passes on to the room, kW/K.
+SLAB_MASS_PER_M2 = 0.045
+SLAB_TRANSFER_PER_M2 = 0.010
+#: The least mass a store may have, kWh/K: the steps divide by it.
+THERMAL_MASS_FLOOR: float = 0.1
+
+
+def floor_kinds(p: ThermalParameters) -> tuple[str, ...]:
+    """Each zone's emitters: the upper floor's and the lower's, or the one zone's.
+
+    A house that never answered for both floors has radiators above and floor
+    heating below; one zone without an answer has floor heating."""
+    if not p.two_zone_enabled:
+        return (p.lower_floor_emitter or EMITTER_FLOOR,)
+    if p.upper_floor_emitter is None or p.lower_floor_emitter is None:
+        return EMITTER_RADIATORS, EMITTER_FLOOR
+    return p.upper_floor_emitter, p.lower_floor_emitter
+
+
+class Slab(NamedTuple):
+    """One heated slab: the zone it stands in, its mass, kWh/K, what it passes on to
+    that zone's air, kW/K, the :class:`ThermalState` field it is kept in, and its settlement cap's key."""
+
+    zone: int
+    mass: float
+    transfer: float
+    field: Literal["slab_temperature", "upper_slab_temperature"]
+    cap: str
+
+    def temperature(self, state: ThermalState) -> float:
+        """Its temperature in ``state``: 1 K over the room where none was kept yet."""
+        kept: float | None = getattr(state, self.field)
+        return state.room_temperature + 1.0 if kept is None else kept
+
+
+def floor_slabs(p: ThermalParameters) -> tuple[Slab | None, ...]:
+    """Each zone's slab in zone order, None where radiators heat the air. The one answer to
+    which floor has a slab; zone groups carry their own.
+
+    The lower slab is the stored pair. The upper one follows from its floor's area, scaled
+    as a fit scaled the stored pair: one sensor cannot tell two slabs apart."""
+    kinds = floor_kinds(p)
+    lower = Slab(len(kinds) - 1, p.slab_thermal_mass, p.slab_heat_transfer_floored, "slab_temperature", "slab")
+    below = lower if kinds[-1] == EMITTER_FLOOR else None
+    if len(kinds) == 1:
+        return (below,)
+    if kinds[0] != EMITTER_FLOOR:
+        return None, below
+    m2, (mass_fit, transfer_fit) = p.heated_area_m2 * p.upper_floor_area_ratio, p.upper_slab_fit
+    return Slab(0, max(SLAB_MASS_PER_M2 * m2 * mass_fit, THERMAL_MASS_FLOOR), max(SLAB_TRANSFER_PER_M2 * m2 * transfer_fit, 1e-6),
+                "upper_slab_temperature", "upper_slab"), below
+
+
+def slabs(p: ThermalParameters) -> tuple[Slab, ...]:
+    """The house's slabs, the upper floor's first."""
+    return tuple(slab for slab in floor_slabs(p) if slab is not None)
+
+
+def slab_temperatures(floors: tuple[Slab | None, ...], state: ThermalState) -> tuple[Any, ...]:
+    """Each zone's slab temperature in ``state``, None where it has none."""
+    return tuple(None if slab is None else slab.temperature(state) for slab in floors)
+
+
+def circuit_nodes(air: tuple[Any, ...], slab_c: tuple[Any, ...]) -> tuple[Any, ...]:
+    """The temperature each circuit heats: its zone's slab, or its air."""
+    return tuple(a if s is None else s for a, s in zip(air, slab_c))
+
+
+def kept_slabs(slab_c: tuple[Any, ...], held: Any) -> tuple[Any, Any]:
+    """Two floors' slabs as the state and the tracks keep them, ``(slab, upper_slab)``: the first is the
+    lower floor's, or the upper's where only that exists, and stays at ``held`` where there is none."""
+    upper, lower = slab_c
+    return next((c for c in (lower, upper) if c is not None), held), upper
+
+
+def heat_shares(p: ThermalParameters) -> tuple[float, ...]:
+    """Each zone's part of the pump's heat, in zone order."""
+    return (p.radiator_power_fraction, 1.0 - p.radiator_power_fraction) if p.two_zone_enabled else (1.0,)
+
+
+def series_conductance(ua: float, slab: Slab | None) -> float:
+    """What a circuit of ``ua`` passes from its water to its floor's air, kW/K: through its slab where it has one."""
+    return ua if slab is None else ua * slab.transfer / (ua + slab.transfer)
+
+
+def upper_heat_share(stored: float, ratio: float, answers: tuple[str | None, str | None]) -> float:
+    """The upper floor's part of the heat, from the stored share and that floor's part of the area.
+
+    The setup once stored the radiators' part instead: 0 or 1 where both floors have one kind, the lower
+    floor's part where the radiators are below. With both floors answered, that figure, or a 0 or 1 an older answer left,
+    reads as the area's part, rounded as the setup stores it. Any other number is the user's."""
+    if None in answers:
+        return stored
+    old = sum(part for part, kind in zip((ratio, 1.0 - ratio), answers) if kind == EMITTER_RADIATORS)
+    return round(ratio, 2) if stored in (0.0, 1.0, round(old, 2)) else stored
 
 
 class Emitters(NamedTuple):
-    """The emitters behind a valve, kW/K: each circuit's conductance, all of them, and the radiators' part."""
+    """The emitters behind a valve, kW/K: each floor's circuit, all of them, and the upper floor's part. One zone reads the total."""
 
-    radiators: float
-    floor: float
+    upper: float
+    lower: float
     total: float
-    radiator_share: float
+    upper_share: float
 
 
 def evidence_stay(p: ThermalParameters) -> str | None:
@@ -69,7 +165,7 @@ def nameplate_emitters(p: ThermalParameters) -> Emitters:
 
 def _first_circuit(load_kw: float, radiators: bool, series_kw_k: float | None) -> float:
     """The conductance, kW/K, that gives ``load_kw`` on the design day, together
-    with the slab or loop ``series_kw_k`` it heats through (None: straight to the air)."""
+    with the slab ``series_kw_k`` it heats through (None: straight to the air)."""
     want = load_kw / RADIATOR_DESIGN_DELTA_T_K * RADIATOR_HALF_LOAD if radiators else load_kw / FLOOR_DESIGN_DELTA_T_K
     if series_kw_k is None:
         return want
@@ -82,13 +178,12 @@ def configured_loss(p: ThermalParameters) -> float:
 
 
 def emitter_ends(p: ThermalParameters) -> tuple[tuple[float, float], tuple[float, float]]:
-    """The (radiators, floor) kW/K at evidence 0, the nameplate's, and at 1, sized
-    on the configured loss. One zone is one circuit, on the slab, of its stored kind."""
-    today, slab, load = nameplate_emitters(p), p.slab_heat_transfer_floored, configured_loss(p) * DESIGN_LIFT_K
-    if not p.two_zone_enabled:
-        return (0.0, today.total), (0.0, _first_circuit(load, p.lower_floor_emitter == EMITTER_RADIATORS, slab))
-    share = p.radiator_power_fraction
-    return (today.radiators, today.floor), (_first_circuit(share * load, True, None), _first_circuit((1.0 - share) * load, False, slab))
+    """The (upper, lower) kW/K at evidence 0, the nameplate's, and at 1, sized on the configured
+    loss: each floor by its own kind, in series with its own slab. One zone is the lower."""
+    today, load = nameplate_emitters(p), configured_loss(p) * DESIGN_LIFT_K
+    first = [_first_circuit(share * load, slab is None, None if slab is None else slab.transfer)
+             for share, slab in zip(heat_shares(p), floor_slabs(p))]
+    return ((today.upper, today.lower), (first[0], first[1])) if p.two_zone_enabled else ((0.0, today.total), (0.0, first[0]))
 
 
 def emitter_circuits(p: ThermalParameters) -> Emitters:
@@ -99,13 +194,13 @@ def emitter_circuits(p: ThermalParameters) -> Emitters:
     if p.emitter_evidence <= 0.0 or evidence_stay(p) is not None:
         return nameplate_emitters(p)
     e = p.emitter_evidence
-    radiators, floor = (a ** (1.0 - e) * b ** e for a, b in zip(*emitter_ends(p)))
-    return Emitters(radiators, floor, radiators + floor, radiators / (radiators + floor))
+    upper, lower = (a ** (1.0 - e) * b ** e for a, b in zip(*emitter_ends(p)))
+    return Emitters(upper, lower, upper + lower, upper / (upper + lower))
 
 
-def radiator_share(p: ThermalParameters) -> float:
-    """The radiators' part of :func:`emitter_circuits`' total; the configured share where no evidence moved it."""
-    return p.radiator_power_fraction if p.emitter_evidence <= 0.0 else emitter_circuits(p).radiator_share
+def upper_share(p: ThermalParameters) -> float:
+    """The upper floor's part of :func:`emitter_circuits`' total; the configured share where no evidence moved it."""
+    return p.radiator_power_fraction if p.emitter_evidence <= 0.0 else emitter_circuits(p).upper_share
 
 
 def zone_conductances(p: ThermalParameters) -> list[float]:
@@ -113,17 +208,19 @@ def zone_conductances(p: ThermalParameters) -> list[float]:
     total (groups are a stay), two floors' circuits, or one zone's total. Readers take it, so a split has one owner."""
     circuits = emitter_circuits(p)
     if p.nzone_active:
-        return [circuits.total * share for share in zone_arrays(p.zone_groups).emitter_share.tolist()]
-    return [circuits.radiators, circuits.floor] if p.two_zone_enabled else [circuits.total]
+        weights = [group.emitter_share for group in p.zone_groups]
+        return [circuits.total * (weight / sum(weights)) for weight in weights]
+    return [circuits.upper, circuits.lower] if p.two_zone_enabled else [circuits.total]
 
 
-def emitter_setup(config: Mapping[str, Any], parsed: EntryConfig) -> dict[str, Any]:
-    """The ``ThermalParameters`` fields :func:`evidence_stay` and the written flow read, off the entry: ``parsed``'s where it carries the key, else ``config``'s."""
+def emitter_setup(config: Mapping[str, Any], parsed: EntryConfig, room_source: bool) -> dict[str, Any]:
+    """The ``ThermalParameters`` fields :func:`evidence_stay` and the written flow read, off the entry: ``parsed``'s where it carries the key, else ``config``'s.
+    ``room_source``: whether a room has a heat source of its own."""
     upper, lower = (a if (a := config.get(key)) in (EMITTER_FLOOR, EMITTER_RADIATORS) else None for key in (CONF_UPPER_EMITTER, CONF_LOWER_EMITTER))
     return {
         "upper_floor_emitter": upper,
         "lower_floor_emitter": lower,
-        "second_source": bool(config.get(CONF_HYBRID_SOURCE_ENABLED)) or room_source_configured(config),
+        "second_source": bool(config.get(CONF_HYBRID_SOURCE_ENABLED)) or room_source,
         "valve_flow_written": config.get(CONF_MIXING_VALVE_MODE) == mixing_valve.MODE_SMART_WRITE
         and bool(parsed.mixing_valve_write_entity)
         and parsed.mixing_valve_write_target_kind == mixing_valve.WRITE_TARGET_FLOW,

@@ -684,3 +684,43 @@ def factory_settings(
     pinned = dict(zip(FACTORY_PINNED, (const.TWO_ZONE_MODE_ON if two_zone else const.TWO_ZONE_MODE_OFF, dhw, wood)))
     data_side, options_side = with_settings((data, {**options, **pinned}), ({}, {}))
     return placed({**data_side, **options_side})
+
+
+#: The fields only one topology reads. On two zones every reader takes the
+#: floors' masses and losses instead of the whole house's (D17-s1-03,
+#: D17-s3-02); the two-zone keys' presence is what makes an "auto" config
+#: two-zone, and on one zone nothing reads them (R11-LATE-P2-ZONE-GATE) but
+#: the solar orientation, which weighs the sun on a house forced to one zone
+#: too. They are the two-zone page's whole set (R12 D17-s1-03).
+SINGLE_ZONE_HOUSE_FIELDS: tuple[str, ...] = (
+    const.CONF_HOUSE_THERMAL_MASS,
+    const.CONF_HOUSE_HEAT_LOSS_COEFFICIENT,
+)
+TWO_ZONE_FIELDS: tuple[str, ...] = (
+    const.CONF_UPPER_FLOOR_THERMAL_MASS, const.CONF_LOWER_FLOOR_THERMAL_MASS,
+    const.CONF_UPPER_FLOOR_HEAT_LOSS, const.CONF_LOWER_FLOOR_HEAT_LOSS,
+    const.CONF_INTER_ZONE_TRANSFER, const.CONF_RADIATOR_POWER_FRACTION,
+    const.CONF_UPPER_FLOOR_AREA_RATIO, const.CONF_SOLAR_ORIENTATION_FACTOR,
+)
+
+
+def two_zone_from_config(config: Mapping[str, Any]) -> bool:
+    """Whether the model runs two zones: the one answer every reader takes.
+
+    Two-zone and DHW are inferred from whether their settings are present
+    at all, rather than from a flag, so an entry written before either
+    existed keeps working. The mode key (v4.0.0) is an explicit override
+    on top: presence alone can never turn the model *off*, because an
+    options page saves a value and never removes a zone key. "auto" — the
+    default, so every entry without the key — is the presence rule
+    unchanged; an unknown value is
+    treated as "auto" rather than silently disabling a running model.
+    """
+    two_zone_mode = str(
+        config.get(const.CONF_TWO_ZONE_MODE, const.DEFAULT_TWO_ZONE_MODE)
+    )
+    if two_zone_mode == const.TWO_ZONE_MODE_ON:
+        return True
+    if two_zone_mode == const.TWO_ZONE_MODE_OFF:
+        return False
+    return any(key in config for key in TWO_ZONE_FIELDS)
