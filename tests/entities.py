@@ -52945,7 +52945,7 @@ _R11_CL_REGISTRY = {
     ('emitter_evidence.py', 'EmitterEvidence._clear'): ('no_fold', 'nothing scored: at construction, on other end points and before a load; folds no interval'),
     ('emitter_evidence.py', 'EmitterEvidence._hold_ends'): ('no_fold', 'restarts the scores where the end points changed; folds no interval'),
     ('emitter_evidence.py', 'EmitterEvidence._judge'): ('learner', _R11_CL_WHY["learn"]),
-    ('emitter_evidence.py', 'EmitterEvidence._predict'): ('non_parameter', "returns each position's draw and carries only the modelled slab; writes no learned state"),
+    ('emitter_evidence.py', 'EmitterEvidence._carried'): ('non_parameter', "carries only the modelled slabs between cycles; writes no learned state"),
     ('emitter_evidence.py', 'EmitterEvidence._weigh'): ('learner', _R11_CL_WHY["learn"]),
     ('emitter_evidence.py', 'EmitterEvidence.observe'): ('guarded', ('r.refused', 'r.missing is not None', 'self.coldest_c is None'), 'features_model.py', 'a space circulation pump that reads off, and a defrost, void the draw'),
     ('fabric_learning.py', 'learner_entities'): ('non_parameter', 'the configured sensor ids learned evidence is saved with; learns no parameter'),

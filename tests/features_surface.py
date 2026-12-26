@@ -6727,7 +6727,8 @@ from harness import FakeState as _SkState, ha_setup_entry as _sk_setup, ha_unloa
 from heatpump_optimizer import slab_keep as _sk, slab_seed as _sk_seed  # noqa: E402
 from heatpump_optimizer.coordinator import _ctx_of as _sk_ctx  # noqa: E402
 from heatpump_optimizer.store import QuarantiningStore as _SkStore  # noqa: E402
-from heatpump_optimizer.thermal_model import ThermalParameters as _SkParams  # noqa: E402
+
+_SkParams = type(_br_house)
 
 _SK_T0 = datetime(2026, 12, 10, 12, 0, tzinfo=UTC)
 _SK_ROOM, _SK_SAVED = 21.0, 25.0

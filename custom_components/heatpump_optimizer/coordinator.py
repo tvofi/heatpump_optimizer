@@ -1756,6 +1756,14 @@ READING_SOURCES: dict[str, str] = {
 }
 
 
+def _slab_view(params: ThermalParameters, state: ThermalState) -> ThermalView:
+    """The modelled slabs as published: the lower floor's, or the only one's, and the upper floor's where both have one."""
+    view: ThermalView = {"slab_temperature": state.slab_temperature}
+    if len(slabs(params)) > 1:
+        view["upper_slab_temperature"] = state.upper_slab_temperature
+    return view
+
+
 def _readings_ok(coord: Any, params: ThermalParameters) -> dict[str, bool]:
     """Which published temperatures a reading backs. Of a house's slabs the floor return
     reads one (``emitters.read_fields``), and none where radiators are all it has."""
@@ -7007,7 +7015,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             **two_tank,
             "indoor_temperature": state.room_temperature,
             "outdoor_temperature": state.outdoor_temperature,
-            "slab_temperature": state.slab_temperature, **({"upper_slab_temperature": state.upper_slab_temperature} if len(slabs(ctx._thermal_params)) > 1 else {}),
+            **_slab_view(ctx._thermal_params, state),
             "upper_floor_temperature": state.upper_floor_temperature,
             "lower_floor_temperature": state.lower_floor_temperature,
             "buffer_tank_temperature": state.buffer_tank_temperature,

@@ -13057,7 +13057,7 @@ R.check("the sensor advisor compares the upper slab too, where there is one",
 
 # One list of slabs, ``emitters.slabs``: outside the steps themselves and the state's own keeping, no function names a house's one slab.
 _SH_NAMES_A_SLAB = {
-    "coordinator.py": {"_thermal_view"}, "emitters.py": {"floor_slabs"}, "sysid.py": {"told"},
+    "coordinator.py": {"_slab_view"}, "emitters.py": {"floor_slabs"}, "sysid.py": {"told"},
     "thermal_model.py": {"_opened", "_simulate_step_single", "_single_zone_rates", "simulate_trajectory", "simulate_trajectory_with_dhw", "update_slab_from_return_temp"},
     "valve_store.py": {"valve_top_equilibrium"}, "zone_groups.py": {"zone_temperatures", "with_zone_temperatures"},
     "zone_physics.py": {"house_tracks", "step_legacy_two_zone"}}
