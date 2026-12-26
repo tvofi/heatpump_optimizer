@@ -2,3 +2,4 @@
 1798265031 HB waits for done-fetch
 1798265145 HB alive
 1798265180 CKPT body and production diff read; checks running snapshot 38e23925f940
+1798265278 HB waits for done-a
