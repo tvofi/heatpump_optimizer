@@ -102,7 +102,7 @@ self-test plan-page rc=0 (1 s, logs/093.log)
 self-test dispatch-cap rc=0 (0 s, logs/094.log)
 self-test ci-priority rc=0 (0 s, logs/095.log)
 self-test open-driver rc=0 (1 s, logs/096.log)
-self-test seat-gen: NOT RUN
+self-test seat-gen rc=0 (7 s, logs/097.log)
 self-test proof-watcher: NOT RUN
 self-test ref-pruner: NOT RUN
 self-test round-closeout: NOT RUN

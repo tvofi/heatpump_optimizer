@@ -1,0 +1,14 @@
+ok   mutant gen_ge killed by: check null: the current generation passes
+ok   mutant gen_le killed by: check: a lower generation is SUPERSEDED, exit 1
+ok   mutant lock_no_command_match killed by: lock null: a reused pid naming another command is taken over
+ok   mutant lock_own_pid killed by: lock null: the session's own pid is not a duplicate
+ok   mutant lock_reused_start killed by: lock null: reused holder pid with different start time is taken over even for session binary
+ok   mutant lock_dead_caller killed by: lock: dead caller pid fails closed with UNREADABLE
+ok   mutant session_re_antigravity killed by: session_pid: finds antigravity host binary
+ok   mutant session_re_macos_helper killed by: session_pid: finds macOS Antigravity.app helper binary outside Contents/MacOS/
+ok   mutant session_app_named killed by: session_pid: finds macOS Antigravity.app helper binary outside Contents/MacOS/
+ok   mutant env_session_pid killed by: the CLI lock honors live HPO_SESSION_PID env override
+ok   mutant lstart_strip killed by: parse_lstart: a padded macOS line is its epoch
+ok   mutant lstart_utc killed by: parse_lstart: a procps line is its epoch
+ok   mutant session_ppid killed by: session_pid: the first ancestor running the session binary, never the shell
+seat_gen self-test: 63 checks, 0 failed
