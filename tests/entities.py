@@ -4142,7 +4142,7 @@ def _p2_registry(sources):
                      "instant its VALUE turned on; state_stamp answers when the "
                      "entity was last heard from, which a re-reported 'on' resets",
                  # R12-OWNER-CIRCULATION-PLANNING: whether the pump switched between two reads.
-                 "circulation.py::_flow":
+                 "circulation.py::_flow_since":
                      "compares the pump entity's last_changed with the one read a cycle earlier, equal or not; "
                      "no age is taken, and state_stamp moves with a re-reported 'off'",
                  "pump_signals.py::read_duty":
