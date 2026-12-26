@@ -7,21 +7,21 @@ state=partial
 written=0
 survivors=0
 
-13 site(s): 0 killed, 13 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 0 min on 0 workers.
+13 site(s): 0 killed, 13 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 4 min on 4 workers.
 
-OPEN custom_components/heatpump_optimizer/comfort_floor.py:42 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
-OPEN custom_components/heatpump_optimizer/optimizer.py:5622 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
-OPEN custom_components/heatpump_optimizer/slot_drivers.py:108 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
-OPEN custom_components/heatpump_optimizer/slot_drivers.py:119 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
-OPEN custom_components/heatpump_optimizer/slot_drivers.py:160 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
-OPEN custom_components/heatpump_optimizer/slot_drivers.py:180 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
-OPEN custom_components/heatpump_optimizer/slot_drivers.py:189 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
-OPEN custom_components/heatpump_optimizer/slot_drivers.py:198 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
-OPEN custom_components/heatpump_optimizer/slot_drivers.py:205 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
-OPEN custom_components/heatpump_optimizer/slot_drivers.py:218 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
-OPEN custom_components/heatpump_optimizer/slot_drivers.py:243 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
-OPEN custom_components/heatpump_optimizer/slot_drivers.py:249 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
-OPEN custom_components/heatpump_optimizer/slot_drivers.py:252 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
+OPEN custom_components/heatpump_optimizer/comfort_floor.py:42 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
+OPEN custom_components/heatpump_optimizer/optimizer.py:5622 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
+OPEN custom_components/heatpump_optimizer/slot_drivers.py:108 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
+OPEN custom_components/heatpump_optimizer/slot_drivers.py:119 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
+OPEN custom_components/heatpump_optimizer/slot_drivers.py:160 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
+OPEN custom_components/heatpump_optimizer/slot_drivers.py:180 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
+OPEN custom_components/heatpump_optimizer/slot_drivers.py:189 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
+OPEN custom_components/heatpump_optimizer/slot_drivers.py:198 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
+OPEN custom_components/heatpump_optimizer/slot_drivers.py:205 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
+OPEN custom_components/heatpump_optimizer/slot_drivers.py:218 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
+OPEN custom_components/heatpump_optimizer/slot_drivers.py:243 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
+OPEN custom_components/heatpump_optimizer/slot_drivers.py:249 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
+OPEN custom_components/heatpump_optimizer/slot_drivers.py:252 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 34 
 
-still running: 
+still running: custom_components/heatpump_optimizer/comfort_floor.py:42 RETURN_DEL tests/features_surface.py for 0 min; base tests/features_surface.py for 0 min; null tests/features_surface.py for 0 min; custom_components/heatpump_optimizer/optimizer.py:5622 GUARD_OFF tests/features_surface.py for 0 min
 VERDICT: INCOMPLETE
