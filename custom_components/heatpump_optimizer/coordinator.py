@@ -7249,7 +7249,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if stored is None:
             return
         stored = without_swapped(stored, stored.get("learner_entities"), learner_entities(_ctx_of(self)._config))
-        self._accuracy = AccuracyTracker.from_dict(stored.get("accuracy"))
+        self._accuracy = AccuracyTracker.from_dict(stored.get("accuracy"), int(dt_util.now().timestamp()) // 60)
         # Additive keys: an older store has none; an older build ignores extras.
         self._dhw_accuracy = AccuracyTracker.from_dict(stored.get("dhw_accuracy"))
         self._defrost = DefrostDerate.from_dict(stored.get("defrost"))
