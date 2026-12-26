@@ -83,7 +83,7 @@ def main() -> None:
         np.linspace(a.current_min, a.current_max, 28), [a.current_min, a.current_max, 1.0]]))
     residuals = np.concatenate([np.linspace(-max_res, max_res, 41), [-1e6, -50.0, 50.0, 1e6]])
     delta_ts = [coord_mod.HOUSE_LOSS_MIN_DELTA, 10.0, 20.0, 40.0]
-    dts = [coord_mod.HOUSE_LOSS_MIN_SAMPLE_HOURS, 0.25, 0.5, coord_mod.HOUSE_LOSS_MAX_SAMPLE_HOURS]
+    dts = [getattr(coord_mod, "thermal_learning", coord_mod).HOUSE_LOSS_MIN_SAMPLE_HOURS, 0.25, 0.5, coord_mod.HOUSE_LOSS_MAX_SAMPLE_HOURS]
     base_us = [0.02, 0.15, 0.4]
     capacities = [2.0, 10.0, 30.0]
 

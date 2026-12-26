@@ -843,7 +843,7 @@ def pairs_interval(elapsed_h: float, longest_h: float) -> bool:
 # -- the COP learner's last word -------------------------------------------
 
 #: Why the COP learner turned an interval away: one code per guard of
-#: ``coordinator._fold_measured_cop``, in its order. Later guards extend the
+#: ``ThermalLearning._fold_cop``, in its order. Later guards extend the
 #: list here rather than spelling a code at their call site.
 COP_REFUSED_NO_POWER = "no_measured_power"
 COP_REFUSED_FROZEN = "learners_frozen"
@@ -936,7 +936,7 @@ class CopInterval:
 
     What ``MeasuredCop.judge_ratio`` judges, and what it holds when the
     judgement must wait: the plan's ask and the metered draw, the reference
-    ``coordinator._cop_reference_curve`` returned, the COP scale the ask was
+    ``ThermalLearning._cop_reference`` returned, the COP scale the ask was
     priced at, and when. A held interval folds later against ``cop_scale``,
     never the scale of the day it is released: its draw was a reading of the
     plan that scale priced.

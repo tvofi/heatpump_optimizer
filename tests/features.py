@@ -9348,7 +9348,7 @@ def _store_path(obj, dotted):
 
 _STORE_LOADERS = (
     ("_dhw_learner.profile_store", "_dhw_learner.async_load_profile"),
-    ("_thermal_learning_store", "_async_load_thermal_learning"),
+    ("_learned.store", "_learned.async_load"),
     ("_price_model_store", "_async_load_price_model"),
     ("_ledger_store", "_async_load_ledger"),
     ("_accuracy_store", "_async_load_accuracy"),
@@ -14792,7 +14792,7 @@ R.check(
     "the split is persisted alongside the other learned parameters",
     "lower_floor_loss_ratio"
     in inspect.getsource(LEARNERS_CODE.payload)
-    and "_thermal_learning_payload"
+    and "self.payload()"
     in inspect.getsource(LEARNERS_CODE.async_save),
     "the payload producer is shared with the weekly snapshots (T4a); the "
     "save path must serialise through it, not through a second dict",
@@ -21914,7 +21914,7 @@ R.check(
     0
     < _run_src.find("open_window_relax_enabled")
     < _run_src.find("OPEN_WINDOW_RELAX_C")
-    and "_vent_cusum.tripped" in _run_src
+    and "_learned.vent_cusum.tripped" in _run_src
     and 0 < _hubs_src.find("if banded:") < _hubs_src.find("self._floor_widening()"),
     "dropping the config gate or applying the relax outside a solve's bands "
     "must fail here, not in a February install",
@@ -24406,7 +24406,7 @@ _replay_step_src = inspect.getsource(LEARNERS_CODE.replay_step)
 R.check(
     "the heat-loss replay predicts with the per-hour profile",
     "interval.start.hour + interval.start.minute / 60.0" in _replay_src
-    and "_replay_step," in _replay_src
+    and "replay_step," in _replay_src
     and "hour_of_day=hour_of_day" in _replay_step_src
     and "_replay_interval(" in _fabric_src
     and "_replay_fabric(" in _hl_src
@@ -24427,9 +24427,9 @@ R.check(
     "the apply path writes both learned scales onto the shared params, after "
     "the learners that replay with them",
     _rm_published
-    and 0 < _upd_src2.find("self._async_learn_interval(")
+    and 0 < _upd_src2.find("self._learned.async_learn(")
     < _upd_src2.find("self._refresh_model_corrections()")
-    and "self._async_learn_house_heat_loss(interval)" in inspect.getsource(LEARNERS_CODE.async_learn),
+    and "self._async_learn_house(interval)" in inspect.getsource(LEARNERS_CODE.async_learn),
     "the replay closes its loop through these params — a scale that "
     "never lands there is learned but never applied OR re-centred",
 )
@@ -50998,13 +50998,13 @@ R.check(
 )
 
 # The split must not have dropped an assignment. The names are read off
-# ``_init_thermal_learning`` itself rather than listed here, so an attribute
+# ``ThermalLearning.__init__`` itself rather than listed here, so an attribute
 # added to it later is covered without touching this test.
 import ast as _ast_s5  # noqa: E402
 import inspect as _inspect_s5  # noqa: E402
 import textwrap as _textwrap_s5  # noqa: E402
 
-_s5_init = getattr(Coord, "_init_thermal_learning", None)
+_s5_init = LEARNERS_CODE.ThermalLearning.__init__
 if _s5_init is None:
     _s5_names: set = set()
 else:
@@ -51017,10 +51017,10 @@ else:
         )
         if isinstance(_n, _ast_s5.Attribute) and isinstance(_n.ctx, _ast_s5.Store)
     }
-_s5_absent = sorted(_a for _a in _s5_names if not hasattr(_s5_coord, _a))
+_s5_absent = sorted(_a for _a in _s5_names if not hasattr(learners_of(_s5_coord), _a))
 R.check(
-    "every attribute _init_thermal_learning assigns is present on a constructed "
-    "coordinator, so the split dropped none of them (#193 S5)",
+    "every attribute the learners' construction assigns is present on a constructed "
+    "coordinator's, so the split dropped none of them (#193 S5)",
     len(_s5_names) > 1 and not _s5_absent,
     f"assigned={len(_s5_names)} missing={_s5_absent}",
 )
@@ -52004,7 +52004,7 @@ _RC2_ROWS += [
     (_rc2_button.ResetComfortWeightButton, "async_press", (), ("comfort", -1.9),
      ("coordinator._comfort_learner.evidence", 0.0)),
     (_rc2_button.ResetHeatLossButton, "async_press", (), ("heat-loss", 1.8),
-     ("coordinator._house_heat_loss_scale", 1.0)),
+     ("coordinator._learned.house_heat_loss_scale", 1.0)),
     (_rc2_button.ForceOptimizationButton, "async_press", (), ("mode", "auto"), None),
     (_rc2_button.DiagnoseIntervalButton, "async_press", (), ("mode", "auto"), None),
     (_rc2_button.SystemIdentificationButton, "async_press", (), ("mode", "auto"), None), (_rc2_button.PowerResponseSweepButton, "async_press", (), ("mode", "auto"), None),
@@ -70271,7 +70271,10 @@ import sys as _p5_sys  # noqa: E402
 from datetime import datetime as _p5_datetime  # noqa: E402
 
 from homeassistant.util import dt as _p5_dt  # noqa: E402
-from heatpump_optimizer import coordinator as _p5_coord_mod  # noqa: E402
+from heatpump_optimizer import coordinator as _p5_coord_mod, thermal_learning as _p5_learners  # noqa: E402
+from harness import _LEARN_HELPERS as _p5_named  # noqa: E402
+
+_p5_helpers = set(_p5_named.values())  # module-level helpers until they became the learners' methods
 from heatpump_optimizer import pump_mode as _p5_pump_mode  # noqa: E402
 from heatpump_optimizer.inputs import InputHealth as _P5Health  # noqa: E402
 from heatpump_optimizer.inputs import InputReading as _P5Reading  # noqa: E402
@@ -70662,52 +70665,60 @@ R.check(
 _P5_READS = {"as_dict", "summary", "recommend", "evidence_exhausted",
              "get", "items", "values", "isoformat", "charge_fields"}
 _P5_DISPOSED = {
-    "_adopt_system_identification": "consumes the result of the experiment "
+    "adopt_house": "consumes the result of the experiment "
     "_run_system_identification gated; it records no evidence",
-    "_apply_buffer_cooling_rate": "clamp setter; its evidence caller is a feeder",
+    "_apply_buffer_rate": "clamp setter; its evidence caller is a feeder",
     "_apply_cop_scale": "clamp setter; its evidence caller is a feeder",
-    "_apply_house_heat_loss_scale": "clamp setter; its evidence callers are feeders",
+    "_apply_house_scale": "clamp setter; its evidence callers are feeders",
     "_apply_split": "clamp setter; its evidence caller is a feeder",
-    "_apply_learner_payloads": "restores a stored snapshot (drift rollback)",
-    "_async_load_thermal_learning": "restore from the store",
-    "_load_t4b_learners": "restore from the store",
-    "_load_scalar_learners": "restore from the store or a snapshot: the one parser of the four scalar learners",
-    "_reanchor_heat_loss": "re-expresses a restored scale (#86)",
-    "_void_heat_loss_learners": "voids evidence (a sensor swap, a nameplate edit, "
+    "async_load": "restore from the store",
+    "_load_folds": "restore from the store",
+    "_load_scalars": "restore from the store or a snapshot: the one parser of the four scalar learners",
+    "_reanchor": "re-expresses a restored scale (#86)",
+    "_void": "voids evidence (a sensor swap, a nameplate edit, "
     "the reset action); no evidence enters",
-    # #2261: the COP fold's tail. _fold_measured_cop consults the freeze, and
+    # #2261: the COP fold's tail. _fold_cop consults the freeze, and
     # a heat counter's span folds only when that consult passed on every cycle
-    # of the span (_async_learn_heat_span); the two below it are fed only here.
+    # of the span (_async_learn_span); the two below it are fed only here.
     "_fold_cop_evidence": "the COP fold's tail; both callers gate it on the freeze, "
-    "_fold_measured_cop's release of held intervals included",
-    "_fold_capacity_envelope": "fed only from _fold_cop_evidence's gated tail",
+    "_fold_cop's release of held intervals included",
+    "_fold_capacity": "fed only from _fold_cop_evidence's gated tail",
     "_observe_cop_health": "fed only from _fold_cop_evidence's gated tail",
     "_init_frequency": "construction",
     "_init_insurance": "construction",
-    "_init_measurements": "construction",
-    "_init_thermal_learning": "construction",
-    "async_update_thermal_params": "the user's service write resets counters",
-    "_async_watch_learning_drift": "releases a starved ventilation latch; "
+    "ThermalLearning.__init__": "construction",
+    "_inert_folds": "construction, and what a rollback clears first",
+    "reset_house": "the user's service write resets the scale and its count",
+    "reset_buffer": "the user's service write resets the rate and its count",
+    "async_release_vent": "releases a starved ventilation latch; "
     "no evidence enters",
     # _detect_immersion delegates to pump_signals.record_immersion (#4434).
-    "_update_current_state": "stores the supply reading _fold_flow_lift folds; "
-    "the fold consults",
+    "observe_water": "stores the supply reading fold_flow_lift folds; the fold consults",
+    "observe_frequency": "one sample its only caller admits behind _freq_fold_blocked, which consults",
     "_update_snow_memory": "forecast weather memory, not house evidence",
 }
 
 
-def _p5_feeders(tree):
+def _p5_feeders(tree, learners):
+    # The learned state and its step are ThermalLearning's (thermal_learning.py); the detectors' memory in the same document
+    # is the coordinator's (``_event_memory``). A learner's ``_ports.frozen`` is ``_learning_frozen``.
     cls = next(n for n in tree.body if isinstance(n, _p5_ast.ClassDef)
                and n.name == "HeatPumpOptimizerCoordinator")
-    payload = next(n for n in cls.body
-                   if getattr(n, "name", "") == "_thermal_learning_payload")
-    sinks = {x.attr for x in _p5_ast.walk(payload)
-             if isinstance(x, _p5_ast.Attribute)
-             and isinstance(x.value, _p5_ast.Name) and x.value.id == "self"}
+    own = next(n for n in learners.body if getattr(n, "name", "") == "ThermalLearning")
     fdefs = (_p5_ast.FunctionDef, _p5_ast.AsyncFunctionDef)
     modfns = {n.name: n for n in tree.body if isinstance(n, fdefs)}
+
+    def stored(f, name):
+        return {x.attr for x in _p5_ast.walk(f)
+                if isinstance(x, _p5_ast.Attribute)
+                and isinstance(x.value, _p5_ast.Name) and x.value.id == name}
+
+    learned = {n.name: n for n in own.body if isinstance(n, fdefs)}
     fns = dict(modfns)
     fns.update({n.name: n for n in cls.body if isinstance(n, fdefs)})
+    learned = {k if k not in fns else f"ThermalLearning.{k}": n for k, n in learned.items()}
+    sinks_of = {**dict.fromkeys(fns, stored(modfns["_event_memory"], "coord")), **dict.fromkeys(learned, stored(learned["payload"], "self") - {"_ports"} - set(learned))}
+    fns.update(learned)
 
     def callees(f):
         out = set()
@@ -70719,6 +70730,11 @@ def _p5_feeders(tree):
                       and isinstance(x.func.value, _p5_ast.Name)
                       and x.func.value.id in ("self", "coord")):
                     out.add(x.func.attr)
+                elif isinstance(x.func, _p5_ast.Attribute) and isinstance(x.func.value, _p5_ast.Attribute):
+                    if x.func.value.attr == "_learned":
+                        out.add(x.func.attr)
+                    elif (x.func.value.attr, x.func.attr) == ("_ports", "frozen"):
+                        out.add("_learning_frozen")
         return out
 
     def consults(name, seen=()):
@@ -70726,7 +70742,7 @@ def _p5_feeders(tree):
         if "_learning_frozen" in cs:
             return True
         return any(consults(c, seen + (name,)) for c in cs
-                   if c in modfns and c not in seen)
+                   if (c in modfns or c in _p5_helpers) and c not in seen)
 
     callers = {}
     for name, f in fns.items():
@@ -70734,7 +70750,7 @@ def _p5_feeders(tree):
             callers.setdefault(c, set()).add(name)
     feeders = {}
     for name, f in fns.items():
-        hit = set()
+        hit, sinks = set(), sinks_of[name]
         for x in _p5_ast.walk(f):
             targets = (x.targets if isinstance(x, _p5_ast.Assign)
                        else [x.target] if isinstance(x, (_p5_ast.AugAssign, _p5_ast.AnnAssign))
@@ -70756,9 +70772,8 @@ def _p5_feeders(tree):
                 hit.add("_sysid.step")
             # #2016: the flow-bias fold goes through flow_meter.observe_water,
             # the same sink the call it replaced fed.
-            if (isinstance(x, _p5_ast.Call) and isinstance(x.func, _p5_ast.Name)
-                    and x.func.id == "observe_water"):
-                hit.add("_flow_bias.observe_temps")
+            if isinstance(x, _p5_ast.Call) and _p5_ast.unparse(x.func) == "flow_meter.observe_water":
+                hit.add("flow_bias.observe_temps")
         if hit and name != "_learning_frozen":
             feeders[name] = hit
     open_seams = {
@@ -70771,11 +70786,12 @@ def _p5_feeders(tree):
 
 
 _p5_tree = _p5_ast.parse(_p5_inspect.getsource(_p5_coord_mod))
-_p5_feeds, _p5_open = _p5_feeders(_p5_tree)
+_p5_own = _p5_ast.parse(_p5_inspect.getsource(_p5_learners))
+_p5_feeds, _p5_open = _p5_feeders(_p5_tree, _p5_own)
 R.check(
-    "#1523 class check: every learner feeder in coordinator.py consults the "
+    "#1523 class check: every learner feeder in coordinator.py and thermal_learning.py consults the "
     "freeze or carries a disposition, and no disposition is stale",
-    "_run_system_identification" in _p5_feeds
+    {"_run_system_identification", "fold_flow_lift", "_async_learn_house", "async_learn_buffer"} <= set(_p5_feeds)
     and _p5_open == set(_P5_DISPOSED),
     f"undispositioned {sorted(_p5_open - set(_P5_DISPOSED))}; stale "
     f"{sorted(set(_P5_DISPOSED) - _p5_open)}; feeders {len(_p5_feeds)}",
@@ -70788,7 +70804,7 @@ R.check(
 _P5_CONSULT = (
     "self._learning_frozen(CONF_INDOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, "
     "sample=learning_freeze.Sample.SPACE_HEAT,\n"
-    "                                  evidence=_space_evidence(self, self._commanded_split()))"
+    "                                  evidence=self._learned.space_evidence(self._commanded_split()))"
 )
 _p5_src_now = _p5_inspect.getsource(_p5_coord_mod)
 _p5_mut = _p5_ast.parse(_p5_src_now.replace(_P5_CONSULT, "None"))
@@ -70796,8 +70812,8 @@ R.check(
     "#1523 class check null control: dropping the experiment's consult "
     "re-opens exactly its seam",
     _p5_src_now.count(_P5_CONSULT) == 1
-    and _p5_feeders(_p5_mut)[1] - set(_P5_DISPOSED) == {"_run_system_identification"},
-    f"{sorted(_p5_feeders(_p5_mut)[1] - set(_P5_DISPOSED))}",
+    and _p5_feeders(_p5_mut, _p5_own)[1] - set(_P5_DISPOSED) == {"_run_system_identification"},
+    f"{sorted(_p5_feeders(_p5_mut, _p5_own)[1] - set(_P5_DISPOSED))}",
 )
 
 
@@ -71671,7 +71687,7 @@ R.check(
 # functions (``outdoor_temps[i]``) is not silenced by its entry.
 _P3_FUNCS = (_p3_ast.FunctionDef, _p3_ast.AsyncFunctionDef)
 _P3_FILES = (
-    "optimizer.py", "dhw_planner.py", "thermal_model.py", "coordinator.py",
+    "optimizer.py", "dhw_planner.py", "thermal_model.py", "coordinator.py", "thermal_learning.py",
     # #1955 fold (e): the reference a just-measured interval is judged
     # against moved here from ``_cop_reference_curve``, so its calls stay
     # under the rule instead of leaving it with the move.
@@ -71689,7 +71705,7 @@ _P3_ALLOWED = {
         "the reference the just-measured interval is judged against",
     ("flow_meter.py", "space_reference_cop", "compute_cop_dhw", "outdoor_c"):
         "the same reference, at the supply a metered interval ran at",
-    ("coordinator.py", "_cop_reference_curve", "compute_cop_dhw", "outdoor"):
+    ("thermal_learning.py", "_cop_reference", "compute_cop_dhw", "outdoor"):
         "the same reference, for a hot-water interval",
     ("accuracy.py", "residual", "compute_cop_dhw", "outdoor"):
         "the residual of the interval that just ended",
@@ -71699,10 +71715,10 @@ _P3_ALLOWED = {
      "state.outdoor_temperature"): "the experiment step running now",
     ("coordinator.py", "_battery_view", "compute_cop",
      "ctx._current_state.outdoor_temperature"): "the battery view of the tank now",
-    ("coordinator.py", "_async_learn_heat_span", "compute_cop",
-     "ctx._current_state.outdoor_temperature"):
+    ("thermal_learning.py", "_async_learn_span", "compute_cop",
+     "ctx_state.outdoor_temperature"):
         "the plan's price a closed heat-counter span's expected heat is judged at (#2261)",
-    ("coordinator.py", "_replay_step", "simulate_step",
+    ("thermal_learning.py", "replay_step", "simulate_step",
      "state"): "the one replay both interval learners share (R9-UX-10): "
     "the interval that just ended, in today's weather",
 }
@@ -71781,8 +71797,8 @@ _p3_sources = {f: (_PKG_DIR / f).read_text(encoding="utf-8") for f in _P3_FILES}
 _p3_used: set = set()
 _p3_open = _p3_seams(_p3_sources, hits=_p3_used)
 R.check(
-    "every humidity-aware call in optimizer.py, dhw_planner.py, thermal_model.py "
-    "and coordinator.py passes a humidity, and every function taking one reads it "
+    "every humidity-aware call in optimizer.py, dhw_planner.py, thermal_model.py, "
+    "coordinator.py and thermal_learning.py passes a humidity, and every function taking one reads it "
     "(the seam rule, #1520)",
     not _p3_open,
     f"open seams: {_p3_open}",
@@ -74598,12 +74614,12 @@ _r10p5_gated = {
 }
 _r10p5_coord = _vent_coord()
 _r10p5_cusums = sorted(
-    n for n in _r10p5_gated if isinstance(getattr(_r10p5_coord, n, None), Cusum)
+    n for n in _r10p5_gated if isinstance(getattr(learners_of(_r10p5_coord), n, None), Cusum)
 )
 R.check(
     "R10-P5: the census finds every CUSUM a learning freeze reads, the "
     "open-window one among them",
-    "_vent_cusum" in _r10p5_cusums and _r10p5_cusums == sorted(_r10p5_gated),
+    "vent_cusum" in _r10p5_cusums and _r10p5_cusums == sorted(_r10p5_gated),
     f"gated {sorted(_r10p5_gated)}, CUSUMs {_r10p5_cusums}",
 )
 # Three bias shapes, each peaking at the bias: steady; scaling with the
@@ -74620,7 +74636,7 @@ for _r10p5_name in _r10p5_cusums:
         for _r10p5_shape in ("steady", "heat-scaled", "sun-scaled"):
             _r10p5_trips = []
             for _r10p5_extra in ((), (-0.5,) * 4):
-                _r10p5_det = getattr(_vent_coord(), _r10p5_name)
+                _r10p5_det = getattr(learners_of(_vent_coord()), _r10p5_name)
                 _xs = list(zip(_r10p5_on, _r10p5_sun)) + [(1.5, 0.0)] * len(_r10p5_extra)
                 for _i, (_x, _q) in enumerate(_xs):
                     _r = -_r10p5_bias * {
@@ -74633,7 +74649,7 @@ for _r10p5_name in _r10p5_cusums:
                 _r10p5_trips.append(_r10p5_det.tripped)
             _r10p5_rows.append((
                 _r10p5_name, _r10p5_bias, _r10p5_shape,
-                getattr(_r10p5_coord, _r10p5_name).reference_hours is not None,
+                getattr(learners_of(_r10p5_coord), _r10p5_name).reference_hours is not None,
                 *_r10p5_trips,
             ))
 R.check(

@@ -95,6 +95,24 @@ SEEN: list[dict] = []
 INSIDE = {"fn": None, "out": None}
 
 
+class _LearnersBefore:
+    """The learners' members on a tree where the coordinator holds them itself."""
+
+    def __init__(self, coord):
+        object.__setattr__(self, "_coord", coord)
+
+    def __getattr__(self, name):
+        return getattr(self._coord, "_" + name)
+
+    def __setattr__(self, name, value):
+        setattr(self._coord, "_" + name, value)
+
+
+def learners_of(coord):
+    """``coord._learned``, or ``coord``'s own members on a tree without ``thermal_learning``."""
+    return getattr(coord, "_learned", None) or _LearnersBefore(coord)
+
+
 async def _transport(hass, optimizer, first, *rest, **kw):
     """In-process, either hand-off shape; records what each solve was given."""
     SEEN.append({"config": copy.deepcopy(optimizer.config)})
@@ -152,8 +170,8 @@ def make(name, *, away=False, economy=False, learned=False, dhw=False):
             const.CONF_SOLAR_APERTURE_LEARNING_ENABLED: True,
             const.CONF_INTERNAL_GAINS_LEARNING_ENABLED: True,
         })
-        coord._solar_aperture.update(scale=1.3, n=1.0e6)
-        coord._internal_gains_profile = [0.35] * 24
+        learners_of(coord).solar_aperture.update(scale=1.3, n=1.0e6)
+        learners_of(coord).internal_gains_profile = [0.35] * 24
         coord._external_heat_active = True
     if economy:
         coord._mode = const.MODE_ECONOMY

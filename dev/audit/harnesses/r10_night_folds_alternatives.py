@@ -25,14 +25,17 @@ from heatpump_optimizer.coordinator import (  # noqa: E402
     HeatPumpOptimizerCoordinator as Coord,
 )
 from heatpump_optimizer.thermal_model import ThermalState  # noqa: E402
+from types import SimpleNamespace  # noqa: E402
+from heatpump_optimizer.fabric_learning import zone_capacity  # noqa: E402
+from heatpump_optimizer.thermal_learning import ThermalLearning  # noqa: E402
 
 UTC = timezone.utc
 T0 = datetime(2026, 1, 15, 19, 0, tzinfo=UTC)
 G0 = 0.3
 
 
-class Seat:
-    """The coordinator attributes ``_fold_internal_gains`` reads."""
+class Seat(ThermalLearning):
+    """The learners and ports ``_fold_gains`` reads."""
 
     def __init__(self):
         self._config = type("C", (), {"internal_gains_learning_enabled": True})()
@@ -42,25 +45,24 @@ class Seat:
                       "heat_loss_coefficient": 0.15,
                       "upper_floor_heat_loss": 0.15}
         )()
-        self._internal_gains_profile = None
-        self._house_heat_loss_samples = 400
-
-    def _learning_frozen(self, *keys, **kw):
-        """The occupied house: no freeze reason (D7-s2-01 asks the predicate)."""
-        return None
+        self.internal_gains_profile = None
+        self.house_heat_loss_samples = 400
+        # the occupied house: no freeze reason (D7-s2-01 asks the predicate)
+        self._ports = SimpleNamespace(
+            config=lambda: self._config, params=lambda: self._thermal_params, frozen=lambda *keys, **kw: None)
 
 
 def drive(seat, residual_fn, n=400, ridge=None):
     dark = ThermalState(room_temperature=21.0, outdoor_temperature=0.0)
-    cap = co._zone_capacity(seat._thermal_params)
+    cap = zone_capacity(seat._thermal_params)
     for _ in range(n):
-        held = (seat._internal_gains_profile or [G0] * 24)[19]
+        held = (seat.internal_gains_profile or [G0] * 24)[19]
         residual = residual_fn(held)
-        Coord._fold_internal_gains(seat, T0, dark, residual, 0.5)
+        seat._fold_gains(T0, dark, residual, 0.5)
         if ridge is not None:  # the round-10 step, ridge and all, from the held value
             g = held + co.INTERNAL_GAINS_ALPHA * residual * cap / 0.5 - ridge * (held - G0)
-            seat._internal_gains_profile[19] = min(max(g, 0.0), co.INTERNAL_GAINS_MAX_FACTOR * max(G0, 0.05))
-    prof = seat._internal_gains_profile or [G0] * 24
+            seat.internal_gains_profile[19] = min(max(g, 0.0), co.INTERNAL_GAINS_MAX_FACTOR * max(G0, 0.05))
+    prof = seat.internal_gains_profile or [G0] * 24
     return max(abs(g - G0) for g in prof) / G0
 
 

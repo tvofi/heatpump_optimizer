@@ -32,7 +32,7 @@ Plant: the catch-up verifier's two-zone house (tests/profiles.py:house(two_zone=
 radiators on the sensed upper zone), same weather and loop as
 dev/audit/rounds/round10/catchup/study/learner_v2.py --two-zone.
 Instrumented symbols (driven, none re-implemented):
-    heatpump_optimizer.coordinator:HeatPumpOptimizerCoordinator._async_learn_house_heat_loss
+    heatpump_optimizer.thermal_learning:ThermalLearning._async_learn_house
     heatpump_optimizer.coordinator:HeatPumpOptimizerCoordinator._async_learn_lower_floor_loss
     heatpump_optimizer.coordinator:HeatPumpOptimizerCoordinator._learning_frozen
     heatpump_optimizer.thermal_model:ThermalModel.simulate_step (plant)
@@ -81,6 +81,28 @@ WINDOWS = ((0.0, 0.0), (300.0, 2.0), (300.0, 8.0), (300.0, 12.0), (150.0, 4.0), 
 SCENARIOS = ((1.0, 1.0, None), (0.6, 1.0, None), (0.4, 1.0, None), (1.0, 1.6, None), (0.4, 1.0, 4))
 
 
+#: each member's name on the coordinator, where not ``_`` + its own
+_BEFORE = {"_async_learn_house": "_async_learn_house_heat_loss", "_close_interval": "_close_fabric_interval"}
+
+
+class _LearnersBefore:
+    """The learners' members on a tree where the coordinator holds them itself."""
+
+    def __init__(self, coord):
+        object.__setattr__(self, "_coord", coord)
+
+    def __getattr__(self, name):
+        return getattr(self._coord, _BEFORE.get(name, "_" + name))
+
+    def __setattr__(self, name, value):
+        setattr(self._coord, _BEFORE.get(name, "_" + name), value)
+
+
+def learners_of(coord):
+    """``coord._learned``, or ``coord``'s own members on a tree without ``thermal_learning``."""
+    return getattr(coord, "_learned", None) or _LearnersBefore(coord)
+
+
 def cfg_base():
     c = house(two_zone=True, dhw=False, buffer_tank_volume=0.0, house_heat_loss_coefficient=0.18,
               window_area=15.0, heat_pump_max_power=6.0, heat_pump_min_power=0.0,
@@ -90,7 +112,7 @@ def cfg_base():
 
 
 def ua_of(p, c):
-    return (p.upper_floor_heat_loss + p.lower_floor_heat_loss * c._lower_floor_loss_ratio) * c._house_heat_loss_scale
+    return (p.upper_floor_heat_loss + p.lower_floor_heat_loss * c._lower_floor_loss_ratio) * learners_of(c).house_heat_loss_scale
 
 
 def run(days, seed, delivery, ua_true, control, vent_w_k, hours, step_day=None):
@@ -140,8 +162,8 @@ def run(days, seed, delivery, ua_true, control, vent_w_k, hours, step_day=None):
         dt_util.freeze(now)
         c._current_state = seen
         c._weather_forecast = [{"wind_speed": 0.0, "precipitation": 0.0}]
-        loop.run_until_complete(c._async_learn_lower_floor_loss(c._close_fabric_interval()))
-        loop.run_until_complete(c._async_learn_house_heat_loss(c._close_fabric_interval()))
+        loop.run_until_complete(c._async_learn_lower_floor_loss(learners_of(c)._close_interval()))
+        loop.run_until_complete(learners_of(c)._async_learn_house(learners_of(c)._close_interval()))
         c._refresh_model_corrections()
         c._current_action = {"power": power, "dhw_power": 0.0}
         ua.append(ua_of(p, c))

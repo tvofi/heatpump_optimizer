@@ -57,6 +57,28 @@ METER = {
 }
 
 
+#: each member's name on the coordinator, where not ``_`` + its own
+_BEFORE = {"_async_learn_house": "_async_learn_house_heat_loss", "_close_interval": "_close_fabric_interval", "_last_house_sample": "_last_house_sample", "_last_house_sample_time": "_last_house_sample_time"}
+
+
+class _LearnersBefore:
+    """The learners' members on a tree where the coordinator holds them itself."""
+
+    def __init__(self, coord):
+        object.__setattr__(self, "_coord", coord)
+
+    def __getattr__(self, name):
+        return getattr(self._coord, _BEFORE.get(name, "_" + name))
+
+    def __setattr__(self, name, value):
+        setattr(self._coord, _BEFORE.get(name, "_" + name), value)
+
+
+def learners_of(coord):
+    """``coord._learned``, or ``coord``'s own members on a tree without ``thermal_learning``."""
+    return getattr(coord, "_learned", None) or _LearnersBefore(coord)
+
+
 def coord(**extra):
     cfg = {
         "tibber_token": "x",
@@ -85,7 +107,7 @@ def drive_house(c, residual, n, sun, start=T0):
         for i in range(n + 1):
             c._current_state.solar_radiation = float(sun)
             dt_util.now = lambda i=i: start + timedelta(minutes=30 * i)
-            asyncio.run(c._async_learn_house_heat_loss(c._close_fabric_interval()))
+            asyncio.run(learners_of(c)._async_learn_house(learners_of(c)._close_interval()))
     finally:
         dt_util.now = real_now
 
@@ -96,11 +118,11 @@ def drive_lower(c, observed_lower, sun):
         lower_floor_temperature=20.0, slab_temperature=27.0,
         outdoor_temperature=-5.0, solar_radiation=float(sun),
     )
-    c._last_house_sample = base
-    c._last_house_sample_time = dt_util.now() - timedelta(hours=0.5)
+    learners_of(c)._last_house_sample = base
+    learners_of(c)._last_house_sample_time = dt_util.now() - timedelta(hours=0.5)
     c._current_state = replace(base, lower_floor_temperature=observed_lower)
     c._current_action = {"power": 2.0}
-    asyncio.run(c._async_learn_lower_floor_loss(c._close_fabric_interval()))
+    asyncio.run(c._async_learn_lower_floor_loss(learners_of(c)._close_interval()))
     return c._lower_floor_loss_samples
 
 
@@ -137,10 +159,10 @@ def refit(solar):
 def gains_profile(sun, samples, residual):
     """The #53 profile after eight dark intervals off the house learner."""
     c = coord(internal_gains_learning_enabled=True)
-    c._house_heat_loss_samples = samples
+    learners_of(c).house_heat_loss_samples = samples
     drive_house(c, residual, 8, sun=sun)
     g0 = float(c._thermal_params.internal_gains)
-    prof = c._internal_gains_profile or [g0] * 24
+    prof = learners_of(c).internal_gains_profile or [g0] * 24
     return max(abs(g - g0) for g in prof) / g0
 
 
@@ -148,8 +170,8 @@ house_sun = coord()
 drive_house(house_sun, -0.3, 8, sun=600.0)
 house_dark = coord()
 drive_house(house_dark, -0.3, 8, sun=0.0)
-print(f"RESULT house.sunlit.samples={house_sun._house_heat_loss_samples}")
-print(f"RESULT house.dark.samples={house_dark._house_heat_loss_samples}")
+print(f"RESULT house.sunlit.samples={learners_of(house_sun).house_heat_loss_samples}")
+print(f"RESULT house.dark.samples={learners_of(house_dark).house_heat_loss_samples}")
 
 low_sun = drive_lower(two_zone(), 19.6, sun=600.0)
 low_dark = drive_lower(two_zone(), 19.6, sun=0.0)

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Ported (#4653) from the finder's refs/heads/r12pre/find/D2-k2:harnesses/m2_capacity_solve.py
 (sha1 4e99488cf1cde04651cf09b1055837c13e9480f7): the stub's live state carries the tank the
-evidence ran at, which the fixed ``_fold_capacity_envelope`` reads as the interval's flow.
+evidence ran at, which the fixed ``ThermalLearning._fold_capacity`` reads as the interval's flow.
 The tankcop arm is the finder's fix shape for the pre-fix caps, not meaningful on the fixed tree.
 
 D2 M2 capacity-envelope, end to end: what the learned cap costs a solved plan in comfort.
@@ -10,7 +10,7 @@ Metric (one line): degree-steps (K x 15-min step) the solved plan's room traject
 (``ThermalModel.simulate_trajectory`` on ``HeatPumpOptimizer.optimize``'s power schedule)
 spends below the comfort floor, with ``power_caps_extra`` = the production
 ``HeatPumpOptimizerCoordinator._capacity_caps`` over an envelope learned through the
-production ``_fold_capacity_envelope`` from the unit's own nameplate heat (arm ``cap``),
+production ``_fold_capacity`` from the unit's own nameplate heat (arm ``cap``),
 against no cap (arm ``nocap``) and against the cap priced at the tank flow the evidence
 was delivered at (arm ``tankcop``, the fix's shape, in memory).
 Count key: the room trajectory the plan's own power schedule produces.
@@ -45,6 +45,7 @@ from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig  
 from heatpump_optimizer.thermal_model import (  # noqa: E402
     ThermalModel, ThermalParameters, ThermalState, WeatherSeries, heat_per_cop_kw)
 from profiles import house, prices, weather, solve_inputs, DT  # noqa: E402
+from heatpump_optimizer.thermal_learning import ThermalLearning  # noqa: E402
 
 START = datetime(2026, 1, 15)
 Coord = coord.HeatPumpOptimizerCoordinator
@@ -67,11 +68,17 @@ def learn_caps(p, t_out, t_learn, tankcop):
     s = SimpleNamespace(_ctx=ctx, _capacity_envelope={}, _measured_power=p.max_electrical_power,
                         _thermal_model=model)
     s._commanded_power = lambda: p.max_electrical_power
+    learned = s._learned = ThermalLearning.__new__(ThermalLearning)
+    learned.capacity_envelope = s._capacity_envelope
+    learned._ports = SimpleNamespace(
+        config=lambda: ctx._config, params=lambda: ctx._thermal_params, state=lambda: ctx._current_state,
+        measured_power=lambda: s._measured_power, commanded_power=lambda: s._commanded_power(),
+        model=lambda: s._thermal_model)
     flow = t_learn if p.cop_flow_carnot else None
     for out in t_out:
         ctx._current_state.outdoor_temperature = float(out)
         heat = model.compute_cop(float(out), flow_temp=flow) * heat_per_cop_kw(p, p.max_electrical_power)
-        Coord._fold_capacity_envelope(s, heat / p.max_electrical_power, heat)
+        learned._fold_capacity(heat / p.max_electrical_power, heat)
     patches = []
     if tankcop and flow is not None:
         orig = ThermalModel.compute_cop

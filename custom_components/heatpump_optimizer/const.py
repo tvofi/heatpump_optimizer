@@ -1706,7 +1706,7 @@ LOWER_FLOOR_LOSS_RATIO_MAX: Final = 3.0
 # scale at span close alone, so it mixes nothing.
 HEAT_LOSS_BASES: Final = ("commanded", "metered", "measured_heat")
 #: The heat-loss learners by their store key: what the one void path
-#: (``_void_heat_loss_learners``) resets and the reset action's ``learners`` offers.
+#: (``ThermalLearning._void``) resets and the reset action's ``learners`` offers.
 HEAT_LOSS_LEARNERS: Final = ("house_heat_loss_scale", "lower_floor_loss_ratio")
 #: A factory reset's scopes (R10-FACTORY-RESET), the service's ``scope`` and the
 #: options step's choice: the settings, every learned store, or both.

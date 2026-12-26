@@ -1,4 +1,4 @@
-"""Every ``_apply_house_heat_loss_scale`` caller against the refit accept path.
+"""Every ``ThermalLearning._apply_house_scale`` caller against the refit accept path.
 
 The accept path is ``async_adopt_heat_loss_refit``: it writes a scale only
 when ``model_restart_advice`` carries a ``heat_loss_refit`` scale, and that
@@ -58,6 +58,7 @@ from heatpump_optimizer.coordinator import (  # noqa: E402
 )
 
 COORD = ROOT / "custom_components/heatpump_optimizer/coordinator.py"
+LEARNERS = COORD.with_name("thermal_learning.py")
 T0 = datetime(2026, 1, 10, tzinfo=timezone.utc)
 START = 1.8
 
@@ -77,14 +78,16 @@ def emit(key: str, value: object) -> None:
 
 
 def seams() -> list[tuple[int, str, str]]:
-    """Each ``_apply_house_heat_loss_scale`` hit with the def that contains it."""
+    """Each ``_apply_house_scale`` hit with the def that contains it (line numbers run on into thermal_learning.py)."""
     defs: list[tuple[int, str]] = []
     hits: list[tuple[int, str, str]] = []
-    for n, line in enumerate(COORD.read_text().splitlines(), 1):
+    lines = COORD.read_text().splitlines() + LEARNERS.read_text().splitlines()
+    for n, line in enumerate(lines, 1):
         stripped = line.strip()
         if stripped.startswith("def ") or stripped.startswith("async def "):
             defs.append((n, stripped.split("def ", 1)[1].split("(", 1)[0]))
-        if "_apply_house_heat_loss_scale" not in line:
+        # the learners' own writers of the scale, which the coordinator's callers go through
+        if not any(w in line for w in ("_apply_house_scale", ".reset_house(", ".adopt_house(")):
             continue
         owner = next((name for ln, name in reversed(defs) if ln <= n), "-")
         hits.append((n, owner, stripped))
@@ -98,7 +101,7 @@ def plant(admitted: bool) -> HeatPumpOptimizerCoordinator:
         FakeEntry(data={"tibber_token": "x", "weather_entity": "weather.home",
                         "indoor_temp_entity": "sensor.indoor"}),
     )
-    coord._apply_house_heat_loss_scale(START)
+    coord._learned._apply_house_scale(START)
     coord._snapshot_ring.alarmed = True
     if admitted:
         for i in range(1, int(round(4.0 * 24 / 0.5)) + 1):
@@ -122,13 +125,13 @@ async def accept(admitted: bool) -> tuple[bool, float, float | None]:
     coord = plant(admitted)
     offered = refit_scale(coord)
     applied = await async_adopt_heat_loss_refit(coord)
-    return applied, float(coord._house_heat_loss_scale), offered
+    return applied, float(coord._learned.house_heat_loss_scale), offered
 
 
 async def nameplate(admitted: bool) -> float:
     coord = plant(admitted)
     await coord.async_update_thermal_params({"house_heat_loss_coefficient": 0.3})
-    return float(coord._house_heat_loss_scale)
+    return float(coord._learned.house_heat_loss_scale)
 
 
 def adopt(admitted: bool) -> tuple[float, str]:
@@ -141,7 +144,7 @@ def adopt(admitted: bool) -> tuple[float, str]:
         heat_loss_kw_per_c=0.30,
     )
     coord._adopt_system_identification()
-    return float(coord._house_heat_loss_scale), str(coord._sysid.result.reason)
+    return float(coord._learned.house_heat_loss_scale), str(coord._sysid.result.reason)
 
 
 async def load(admitted: bool) -> float:
@@ -150,17 +153,17 @@ async def load(admitted: bool) -> float:
     async def stored() -> dict[str, float]:
         return {"house_heat_loss_scale": 1.4, "house_heat_loss_samples": 3}
 
-    coord._thermal_learning_store.async_load = stored  # type: ignore[method-assign]
-    await coord._async_load_thermal_learning()
-    return float(coord._house_heat_loss_scale)
+    coord._learned.store.async_load = stored  # type: ignore[method-assign]
+    await coord._learned.async_load()
+    return float(coord._learned.house_heat_loss_scale)
 
 
 def reanchor(admitted: bool, anchor: float, coefficient: float) -> tuple[bool, float]:
     coord = plant(admitted)
     coord._thermal_params.heat_loss_coefficient = coefficient
-    coord._house_heat_loss_samples = 200
+    coord._learned.house_heat_loss_samples = 200
     changed = coord._reanchor_house_heat_loss_scale({"house_heat_loss_anchor": anchor})
-    return bool(changed), float(coord._house_heat_loss_scale)
+    return bool(changed), float(coord._learned.house_heat_loss_scale)
 
 
 def payload(admitted: bool) -> float:
@@ -168,7 +171,7 @@ def payload(admitted: bool) -> float:
     coord._apply_learner_payloads(
         {"thermal_learning": {"house_heat_loss_scale": 1.25}}
     )
-    return float(coord._house_heat_loss_scale)
+    return float(coord._learned.house_heat_loss_scale)
 
 
 async def learner(admitted: bool, *, observed: float) -> float:
@@ -180,23 +183,23 @@ async def learner(admitted: bool, *, observed: float) -> float:
     coord._interval_space_power = lambda: 0.5  # type: ignore[method-assign]
     coord._current_state.room_temperature = observed
     coord._current_state.outdoor_temperature = -4.0
-    coord._last_house_sample = replace(
+    coord._learned._last_house_sample = replace(
         coord._current_state, room_temperature=21.0
     )
-    coord._last_house_sample_time = dt_util.now() - timedelta(minutes=30)
+    coord._learned._last_house_sample_time = dt_util.now() - timedelta(minutes=30)
 
     def simulate(*_a, **_k):
-        return replace(coord._last_house_sample, room_temperature=21.0)
+        return replace(coord._learned._last_house_sample, room_temperature=21.0)
 
     coord._thermal_model.simulate_step = simulate  # type: ignore[method-assign]
-    await coord._async_learn_house_heat_loss(coord._close_fabric_interval())
-    return float(coord._house_heat_loss_scale)
+    await coord._learned._async_learn_house(coord._learned._close_interval())
+    return float(coord._learned.house_heat_loss_scale)
 
 
 def clipped() -> float:
     coord = plant(False)
-    coord._apply_house_heat_loss_scale(9.0)
-    return float(coord._house_heat_loss_scale)
+    coord._learned._apply_house_scale(9.0)
+    return float(coord._learned.house_heat_loss_scale)
 
 
 async def main() -> int:

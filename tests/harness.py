@@ -992,46 +992,69 @@ _LEARN_MODULE = {"_replay_step": "replay_step", "_COP_CURVE_SHARE": "COP_CURVE_S
 _LEARN_OLD = {new: old for part in (_LEARN_FIELDS, _LEARN_METHODS, _LEARN_HELPERS, _LEARN_MODULE) for old, new in part.items()}
 
 
-class _Learning:
-    """One owner's learners by their new names, over the coordinator's own attributes."""
+def _stand_in_class():
+    """A :class:`ThermalLearning` over a test's stand-in for the coordinator: its fields and overrides, the coordinator's own ports."""
+    from heatpump_optimizer import coordinator, heat_energy, thermal_learning
+    code = vars(thermal_learning.ThermalLearning)
 
-    def __init__(self, owner):
-        object.__setattr__(self, "_owner", owner)
+    class StandIn(thermal_learning.ThermalLearning):
+        def __init__(self, owner):
+            object.__setattr__(self, "_owner", owner)
 
-    def __getattr__(self, name):
-        import functools
-        old = _LEARN_OLD.get(name, name)
-        if old in _LEARN_HELPERS:
-            return functools.partial(getattr(LEARNERS_CODE, name), self._owner)
-        if old in _LEARN_METHODS and not hasattr(self._owner, old):  # a stand-in that borrows the step alone
-            return functools.partial(getattr(LEARNERS_CODE, name), self._owner)
-        return getattr(self._owner, old)
+        def __getattribute__(self, name):
+            owner = object.__getattribute__(self, "_owner")
+            if name == "_ports":
+                return coordinator._learning_ports(owner)
+            if name == "_meter":
+                return heat_energy.meter_of(owner)
+            old = _LEARN_OLD.get(name, name)
+            if hasattr(owner, old) and (old in _LEARN_FIELDS or old in _LEARN_METHODS or old in _LEARN_HELPERS):
+                mine = getattr(owner, old)
+                if old in _LEARN_FIELDS or getattr(mine, "__func__", mine) is not code.get(name):
+                    return mine
+            return object.__getattribute__(self, name)
 
-    def __setattr__(self, name, value):
-        setattr(self._owner, _LEARN_OLD.get(name, name), value)
+        def __setattr__(self, name, value):
+            setattr(self._owner, _LEARN_OLD.get(name, name), value)
 
-    def __delattr__(self, name):
-        delattr(self._owner, _LEARN_OLD.get(name, name))
+    return StandIn
+
+
+#: A name a mock took away before it puts the old one back -> where it stood.
+_LEARN_GONE = {}
+#: The first home's object -> every home's, of a name read before a swap.
+_LEARN_HELD = {}
 
 
 class _LearningCode:
-    """The learners' functions and constants, to read or to swap: each takes the owner first."""
+    """The learners' functions and constants, to read or to swap: each takes the owner first.
+
+    A name the coordinator reads as well is swapped in both, as one swap was when both stood in one file.
+    """
 
     @staticmethod
-    def _home(name):
-        from heatpump_optimizer import coordinator
-        old = _LEARN_OLD.get(name, name)
-        return (coordinator if hasattr(coordinator, old) else coordinator.HeatPumpOptimizerCoordinator), old
+    def _homes(name):
+        from heatpump_optimizer import coordinator, thermal_learning
+        return [home for home in (thermal_learning.ThermalLearning, thermal_learning, coordinator) if name in vars(home)]
 
     def __getattr__(self, name):
-        return getattr(*self._home(name))
+        homes = self._homes(name)
+        if not homes:
+            raise AttributeError(name)
+        held = [vars(home)[name] for home in homes]
+        _LEARN_HELD[id(held[0])] = held
+        return getattr(homes[0], name)
 
     def __setattr__(self, name, value):
-        home, old = self._home(name)
-        setattr(home, old, value)
+        homes = self._homes(name) or _LEARN_GONE[name]
+        held = _LEARN_HELD.get(id(value), ())  # put back: to each home its own
+        for home, mine in zip(homes, held if len(held) == len(homes) else [value] * len(homes)):
+            setattr(home, name, mine)
 
     def __delattr__(self, name):
-        delattr(*self._home(name))
+        _LEARN_GONE[name] = self._homes(name)
+        for home in _LEARN_GONE[name]:
+            delattr(home, name)
 
 
 LEARNERS_CODE = _LearningCode()
@@ -1039,17 +1062,26 @@ LEARNERS_CODE = _LearningCode()
 
 def learners_of(owner):
     """``owner``'s learners: a coordinator's, or those of a test's stand-in for one."""
-    return _Learning(owner)
+    learned = getattr(owner, "_learned", None)
+    if learned is None:
+        learned = _stand_in_class()(owner)
+        try:
+            owner._learned = learned  # one object an owner: the zone groups' record is kept by it
+        except AttributeError:
+            pass
+    return learned
 
 
 def with_learners(stand_in):
     """A stand-in handed to a function that stays the coordinator's and asks for the learners."""
+    learners_of(stand_in)
     return stand_in
 
 
 def record_owner(owner):
     """Who the learners' weak-keyed records (``zone_learning.watch_of``) are kept by."""
-    return owner
+    return learners_of(owner)
+
 
 
 def named(owner, name):
@@ -1059,4 +1091,8 @@ def named(owner, name):
 
 def copied(coord):
     """``coord``, a deep copy of a coordinator: its learners read the copy's cycle, not the original's."""
+    from heatpump_optimizer import coordinator, heat_energy
+
+    learned = learners_of(coord)
+    learned._ports, learned._meter = coordinator._learning_ports(coord), heat_energy.meter_of(coord)
     return coord

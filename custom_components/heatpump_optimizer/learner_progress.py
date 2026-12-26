@@ -51,7 +51,7 @@ _LOGGER = logging.getLogger(__name__)
 MIN_RATE_WINDOW_DAYS = 1.0
 
 #: Where each learner's sample count sits in the thermal-learning payload
-#: a snapshot stores under ``learners`` (``_thermal_learning_payload``). A zone group's is by its id.
+#: a snapshot stores under ``learners`` (``ThermalLearning.payload``). A zone group's is by its id.
 SNAPSHOT_COUNT_PATHS: Mapping[str, tuple[str, ...]] = {
     "house": ("house_heat_loss_samples",),
     "lower": ("lower_floor_loss_samples",),
@@ -163,7 +163,7 @@ def pauses(reason: str | None) -> bool:
 
 
 #: Each card learner and the learner whose freeze holds it. The solar aperture
-#: (``_fold_solar_aperture``) and the internal gains (``_fold_internal_gains``)
+#: (``ThermalLearning._fold_aperture``) and the internal gains (``ThermalLearning._fold_gains``)
 #: fold inside the house learner's cycle, behind its freeze gate, so the house
 #: learner's freeze is theirs; no other learner's record reaches a card learner.
 HELD_BY: Mapping[str, str] = {"house": "house", "lower": "lower", "solar": "house", "gains": "house"}

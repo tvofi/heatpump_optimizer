@@ -2,13 +2,13 @@
 """The fabric replays under the COP-scale dither (carry 7 of R11-OUTSIDE-SELF-SETTING-PUMP).
 
 #3662 item 26742487: on an admitted install the fabric replays
-(``thermal_model.simulate_step`` through ``_async_learn_house_heat_loss`` and
+(``thermal_model.simulate_step`` through ``ThermalLearning._async_learn_house`` and
 ``_async_learn_splits``) price pump heat at the COP scale in force
 over the interval they replay, which while the heat-ask probe runs is a dither
 level. This is the full-cycle instrument that item lacked: a real plant
 (``ThermalModel`` with its own heat loss and the pump's true COP scale) advanced
 by what a heat-led pump draws, and the real coordinator driven once per
-interval through ``_async_learn_interval`` -- both fabric learners on the
+interval through ``ThermalLearning.async_learn`` -- both fabric learners on the
 closed interval, then the COP learner and its probe, in the cycle's order.
 
 The plan's ask is pinned (flat 1.5 kW electrical), the case in which the
@@ -77,6 +77,28 @@ PLANT_ERROR = 1.1
 ASKED_KW = 1.5
 
 
+#: each member's name on the coordinator, where not ``_`` + its own
+_BEFORE = {"async_learn": "_async_learn_interval"}
+
+
+class _LearnersBefore:
+    """The learners' members on a tree where the coordinator holds them itself."""
+
+    def __init__(self, coord):
+        object.__setattr__(self, "_coord", coord)
+
+    def __getattr__(self, name):
+        return getattr(self._coord, _BEFORE.get(name, "_" + name))
+
+    def __setattr__(self, name, value):
+        setattr(self._coord, _BEFORE.get(name, "_" + name), value)
+
+
+def learners_of(coord):
+    """``coord._learned``, or ``coord``'s own members on a tree without ``thermal_learning``."""
+    return getattr(coord, "_learned", None) or _LearnersBefore(coord)
+
+
 def run(true: float, cycles: int = CYCLES, outdoor_c: float = 2.0, two_zone: bool = False) -> tuple[dict, list[float]]:
     cfg = dict(house(two_zone=two_zone, dhw=False), heat_pump_power_entity="sensor.pump_power")
     coord = HeatPumpOptimizerCoordinator(FakeHass(), FakeEntry(data={**cfg, CONF_INDOOR_TEMP_ENTITY: "sensor.indoor"}))
@@ -97,19 +119,20 @@ def run(true: float, cycles: int = CYCLES, outdoor_c: float = 2.0, two_zone: boo
     # take, by the house learner's own skip log (``log_skip``); cycles it names none for
     # are ``unnamed``. Read only; the learners run exactly as before.
     tally: collections.Counter = collections.Counter()
-    real_skip = coord_module.log_skip
+    skip_home = getattr(coord_module, "thermal_learning", coord_module)  # where the house learner logs its skips
+    real_skip = skip_home.log_skip
 
     def _skip(clean, what, why, *args):
         if what == "house heat loss":
             tally[(why % args) if args else why] += 1
         return real_skip(clean, what, why, *args)
 
-    coord_module.log_skip = _skip
+    skip_home.log_skip = _skip
     try:
         for step in range(cycles):
             now = START + timedelta(hours=step * DT_H)
             outdoor = outdoor_c + 3.0 * math.sin(2 * math.pi * (step * DT_H) / 24.0)
-            drawn = ASKED_KW * coord._cop_scale / true
+            drawn = ASKED_KW * learners_of(coord).cop_scale / true
             room, slab, upper, lower, _, _, _, _ = plant.simulate_trajectory(
                 initial_state=state, power_schedule=np.array([drawn]),
                 weather=WeatherSeries(outdoor_temps=np.array([outdoor]), wind_speeds=np.array([0.0]),
@@ -127,20 +150,20 @@ def run(true: float, cycles: int = CYCLES, outdoor_c: float = 2.0, two_zone: boo
             coord._weather_forecast = [{"wind_speed": 0.0, "precipitation": 0.0}]
             draw_range.fold(coord._accuracy.draw, drawn, coord._commanded_split(), coord._thermal_params,
                             frozen=False, distorted=False, defrost=False)
-            asyncio.run(coord._async_learn_interval(prior, slab_unsensed=False))
-            trace.append(coord._house_heat_loss_scale)
+            asyncio.run(learners_of(coord).async_learn(prior, slab_unsensed=False))
+            trace.append(learners_of(coord).house_heat_loss_scale)
     finally:
         dt_util.freeze(None)
-        coord_module.log_skip = real_skip
-    tally["unnamed"] = cycles - coord._house_heat_loss_samples - sum(tally.values())
+        skip_home.log_skip = real_skip
+    tally["unnamed"] = cycles - learners_of(coord).house_heat_loss_samples - sum(tally.values())
     return {
         "refusals": ",".join(f"{k.replace(' ', '_')}:{v}" for k, v in sorted(tally.items()) if v),
-        "house_scale": coord._house_heat_loss_scale,
-        "house_samples": coord._house_heat_loss_samples,
+        "house_scale": learners_of(coord).house_heat_loss_scale,
+        "house_samples": learners_of(coord).house_heat_loss_samples,
         "lower_ratio": lower_split(coord).ratio,
         "lower_samples": lower_split(coord).samples,
-        "cop_scale": coord._cop_scale,
-        "verdict": coord._measured_cop.scale_response,
+        "cop_scale": learners_of(coord).cop_scale,
+        "verdict": learners_of(coord).measured_cop.scale_response,
     }, trace
 
 

@@ -40,6 +40,28 @@ from custom_components.heatpump_optimizer.snapshots import SnapshotRing
 from custom_components.heatpump_optimizer.thermal_model import ThermalParameters, ThermalState
 
 
+#: each member's name on the coordinator, where not ``_`` + its own
+_BEFORE = {"_async_learn_house": "_async_learn_house_heat_loss", "_close_interval": "_close_fabric_interval", "track_comfort": "_track_curve_comfort"}
+
+
+class _LearnersBefore:
+    """The learners' members on a tree where the coordinator holds them itself."""
+
+    def __init__(self, coord):
+        object.__setattr__(self, "_coord", coord)
+
+    def __getattr__(self, name):
+        return getattr(self._coord, _BEFORE.get(name, "_" + name))
+
+    def __setattr__(self, name, value):
+        setattr(self._coord, _BEFORE.get(name, "_" + name), value)
+
+
+def learners_of(coord):
+    """``coord._learned``, or ``coord``'s own members on a tree without ``thermal_learning``."""
+    return getattr(coord, "_learned", None) or _LearnersBefore(coord)
+
+
 def room_list(n, read, offsets, shift=0.0):
     return [rooms.RoomReading(f"sensor.r{i}", 20.0 + shift + offsets[i],
                               problem=None if i in read else "unavailable") for i in range(n)]
@@ -134,19 +156,19 @@ def drive(opening, closing, indoor):
     c = cm.HeatPumpOptimizerCoordinator(FakeHass(), FakeEntry(data=cfg))
     c._current_state = replace(STATE, room_temperature=21.0 if indoor else rooms.house_c(opening, False, 17.0))
     rooms.record(c, opening)
-    at(T1 - timedelta(hours=0.5), c._close_fabric_interval)
+    at(T1 - timedelta(hours=0.5), learners_of(c)._close_interval)
     rooms.record(c, closing)
     house = 20.9 if indoor else rooms.house_c(closing, False, 17.0)
     c._current_state = replace(STATE, room_temperature=house, upper_floor_temperature=house)
     c._current_action, c._mode = {"power": 2.0}, cm.MODE_AUTO
-    at(T1, lambda: c._track_curve_comfort(T1))
+    at(T1, lambda: learners_of(c).track_comfort(T1))
     c._accuracy.note_lead_prediction(T1, 3.0, house + 0.6)
     c._pending_prediction = {"when": T1 - timedelta(minutes=30), "predicted_temp": 21.0, "power": 2.0}
     at(T1, c._record_accuracy)
-    interval = at(T1, c._close_fabric_interval)
-    at(T1, lambda: asyncio.run(c._async_learn_house_heat_loss(interval)))
+    interval = at(T1, learners_of(c)._close_interval)
+    at(T1, lambda: asyncio.run(learners_of(c)._async_learn_house(interval)))
     sample = c._accuracy.samples[-1].actual_temp if c._accuracy.samples else None
-    return (c._house_heat_loss_samples, c._learner_freezes.last, c._curve_learner.open_worst is not None,
+    return (learners_of(c).house_heat_loss_samples, c._learner_freezes.last, learners_of(c).curve_learner.open_worst is not None,
             None if sample is None else round(sample, 3), not c._accuracy.lead_pending)
 
 

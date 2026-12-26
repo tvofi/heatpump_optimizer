@@ -43,8 +43,26 @@ T0 = datetime(2026, 1, 1, tzinfo=timezone.utc)
 PKG = Path("custom_components/heatpump_optimizer")
 
 
+class _LearnersBefore:
+    """The learners' members on a tree where the coordinator holds them itself."""
+
+    def __init__(self, coord):
+        object.__setattr__(self, "_coord", coord)
+
+    def __getattr__(self, name):
+        return getattr(self._coord, "_" + name)
+
+    def __setattr__(self, name, value):
+        setattr(self._coord, "_" + name, value)
+
+
+def learners_of(coord):
+    """``coord._learned``, or ``coord``'s own members on a tree without ``thermal_learning``."""
+    return getattr(coord, "_learned", None) or _LearnersBefore(coord)
+
+
 def detector():
-    return HeatPumpOptimizerCoordinator(FakeHass(), FakeEntry(data=house(dhw=False)))._vent_cusum
+    return learners_of(HeatPumpOptimizerCoordinator(FakeHass(), FakeEntry(data=house(dhw=False)))).vent_cusum
 
 
 def feed(c, series):

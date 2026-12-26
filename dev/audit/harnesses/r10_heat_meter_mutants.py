@@ -39,6 +39,7 @@ from pathlib import Path
 
 PKG = "custom_components/heatpump_optimizer/"
 HE, FM, CO = PKG + "heat_energy.py", PKG + "flow_meter.py", PKG + "coordinator.py"
+TL = PKG + "thermal_learning.py"
 
 MUTANTS = {
     "N0 null control (a comment)": (HE, "def _after(newer: datetime, older: datetime) -> bool:\n",
@@ -72,18 +73,18 @@ MUTANTS = {
         PKG + "snapshots.py", '"unhealthy_input": None if healthy else self.day_unhealthy,',
         '"unhealthy_input": None,'),
     "S the no-power refusal drops the counter exemption": (
-        CO, "if self._measured_power is None and not heat_energy.meter_of(self).counter:",
-        "if self._measured_power is None:"),
+        TL, "if self._ports.measured_power() is None and not self._meter.counter:",
+        "if self._ports.measured_power() is None:"),
     "T the span close's duty floor dropped on a counter install": (
         CO, "        coord._measured_cop.refusal = close.refusal or (None if coord._measured_power is not None "
             "else MeasuredCop.judge_floor(close.asked_kw, close.elec_kw, ctx._thermal_params)) "
             "or coord._fold_cop_evidence(",
         "        coord._measured_cop.refusal = close.refusal or coord._fold_cop_evidence("),
     "U the counter exemption's operator turned into or": (
-        CO, "if self._measured_power is None and not heat_energy.meter_of(self).counter:",
-        "if self._measured_power is None or not heat_energy.meter_of(self).counter:"),
+        TL, "if self._ports.measured_power() is None and not self._meter.counter:",
+        "if self._ports.measured_power() is None or not self._meter.counter:"),
     "V the no-power refusal removed": (
-        CO, "        if self._measured_power is None and not heat_energy.meter_of(self).counter:\n"
+        TL, "        if self._ports.measured_power() is None and not self._meter.counter:\n"
             "            return COP_REFUSED_NO_POWER",
         "        if False:\n            return COP_REFUSED_NO_POWER"),
     "W the per-cycle duty floor's operator turned into or": (

@@ -46,6 +46,28 @@ UA, C = P.heat_loss_coefficient, P.room_thermal_mass  # kW/K, kWh/K
 DT_H = 0.5
 
 
+#: each member's name on the coordinator, where not ``_`` + its own
+_BEFORE = {"_buffer_heating_since_sample": "_buffer_heating_since_sample", "_cop_reference": "_cop_reference_curve", "_fold_cop": "_fold_measured_cop", "_fold_cop_evidence": "_fold_cop_evidence", "_last_buffer_sample_time": "_last_buffer_sample_time", "_last_buffer_temp_sample": "_last_buffer_temp_sample", "async_learn_buffer": "_async_learn_buffer_cooling"}
+
+
+class _LearnersBefore:
+    """The learners' members on a tree where the coordinator holds them itself."""
+
+    def __init__(self, coord):
+        object.__setattr__(self, "_coord", coord)
+
+    def __getattr__(self, name):
+        return getattr(self._coord, _BEFORE.get(name, "_" + name))
+
+    def __setattr__(self, name, value):
+        setattr(self._coord, _BEFORE.get(name, "_" + name), value)
+
+
+def learners_of(coord):
+    """``coord._learned``, or ``coord``'s own members on a tree without ``thermal_learning``."""
+    return getattr(coord, "_learned", None) or _LearnersBefore(coord)
+
+
 def detector() -> Cusum:
     return Cusum(threshold=const.VENT_CUSUM_THRESHOLD_C, drift=const.VENT_CUSUM_DRIFT_C, side=-1,
                  clip=const.VENT_CUSUM_CLIP_C, reference_hours=const.VENT_CUSUM_REFERENCE_HOURS)
@@ -121,7 +143,7 @@ def coordinator():
 
 async def learner_outcomes(tripped: bool, mutant: bool) -> dict[str, str]:
     c = coordinator()
-    c._vent_cusum.tripped = tripped
+    learners_of(c).vent_cusum.tripped = tripped
     if mutant:
         real = c._learning_frozen
         c._learning_frozen = lambda *k, **kw: (None if (r := real(*k, **kw)) == "ventilation" else r)
@@ -129,19 +151,19 @@ async def learner_outcomes(tripped: bool, mutant: bool) -> dict[str, str]:
     out = {}
     # COP: the guard's refusal code; anything past the freeze gate is "passes freeze".
     c._measured_power, c._current_action = 2.2, {"power": 2.1, "dhw_power": 0.0}
-    code = c._fold_measured_cop(None)
+    code = learners_of(c)._fold_cop(None)
     out["cop(_fold_measured_cop)"] = f"refused:{code}" if code == const_cop_frozen() else f"passes freeze ({code})"
     # The fixer's rows: the same fold with measured heat evidence, a counter
     # install (its span gate) and a measured flow heat.
     from heatpump_optimizer import heat_energy as _he
     _he.meter_of(c).counter = True
-    code = c._fold_measured_cop(None)
+    code = learners_of(c)._fold_cop(None)
     out["cop counter(_fold_measured_cop)"] = f"refused:{code}" if code == const_cop_frozen() else f"passes freeze ({code})"
     _he.meter_of(c).counter = False
-    c._flow_bias.heat_output_kw = 2.2 * 3.0
-    code = c._fold_measured_cop(None)
+    learners_of(c).flow_bias.heat_output_kw = 2.2 * 3.0
+    code = learners_of(c)._fold_cop(None)
     out["cop flow-heat(_fold_measured_cop)"] = f"refused:{code}" if code == const_cop_frozen() else f"passes freeze ({code})"
-    c._flow_bias.heat_output_kw = None
+    learners_of(c).flow_bias.heat_output_kw = None
     # DHW: returns the freeze reason, or None when it ran.
     t0 = datetime.now(timezone.utc)
     await c._dhw_learner.async_learn_dynamics(50.0)
@@ -150,7 +172,7 @@ async def learner_outcomes(tripped: bool, mutant: bool) -> dict[str, str]:
     out["dhw(async_learn_dynamics)"] = f"frozen:{r}" if r else "runs"
     # Buffer: records its freeze in _learner_freezes.
     c._learner_freezes.clear()
-    await c._async_learn_buffer_cooling(40.0)
+    await learners_of(c).async_learn_buffer(40.0)
     out["buffer(_async_learn_buffer_cooling)"] = f"frozen:{c._learner_freezes.last}" if c._learner_freezes.last else "runs"
     # sysid: aborts an active experiment with the freeze reason.
     from heatpump_optimizer import sysid as _s
@@ -174,8 +196,8 @@ async def learner_outcomes(tripped: bool, mutant: bool) -> dict[str, str]:
 
 
 def const_cop_frozen():
-    from heatpump_optimizer import coordinator as co
-    return co.COP_REFUSED_FROZEN
+    from heatpump_optimizer import accuracy
+    return accuracy.COP_REFUSED_FROZEN
 
 
 async def arm_learners() -> list[str]:
@@ -191,7 +213,7 @@ async def arm_latch() -> list[str]:
     c = coordinator()
     seq = []
     for tripped in (True, True, False, False):
-        c._vent_cusum.tripped = tripped
+        learners_of(c).vent_cusum.tripped = tripped
         await c._update_current_state()
         seq.append(f"latch={tripped}: learner_freeze_reason={c._learner_freezes.last}")
     return ["## latch on-then-off (carry 9), consecutive _update_current_state cycles"] + seq
@@ -263,17 +285,17 @@ def run_cop(path: str, k_vent: float, seed: int, evidence: str) -> tuple[float, 
         elec = ask * (1 + d) * (1 + noise)
         heat = cop * elec   # the true COP is the model's curve at scale 1, window or not
         c._measured_power = elec
-        before = c._cop_samples
+        before = learners_of(c).cop_samples
         if path == "span":
-            c._flow_bias.heat_output_kw = None
-            c._fold_cop_evidence(ask, elec, heat, c._cop_reference_curve((heat, None)))
+            learners_of(c).flow_bias.heat_output_kw = None
+            learners_of(c)._fold_cop_evidence(ask, elec, heat, learners_of(c)._cop_reference((heat, None)))
         else:
-            c._flow_bias.heat_output_kw = heat if path == "flow" else None
-            c._fold_measured_cop(draw)
-        if c._cop_samples != before:
+            learners_of(c).flow_bias.heat_output_kw = heat if path == "flow" else None
+            learners_of(c)._fold_cop(draw)
+        if learners_of(c).cop_samples != before:
             folds += 1
             wfolds += d > 0.005
-    return c._cop_scale, folds, wfolds
+    return learners_of(c).cop_scale, folds, wfolds
 
 
 def arm_cop_window() -> list[str]:
@@ -339,11 +361,11 @@ async def run_buffer(g: float, k_vent: float) -> tuple[float, int]:
         k = (ua_s + g) / cbuf                               # per hour
         t_inf = (ua_s * 20.0 + g * room) / (ua_s + g)
         tb1 = t_inf + (tb0 - t_inf) * math.exp(-k * DT_H)
-        c._last_buffer_temp_sample = tb0
-        c._last_buffer_sample_time = datetime.now(timezone.utc) - timedelta(hours=DT_H)
-        c._buffer_heating_since_sample = False
-        await c._async_learn_buffer_cooling(tb1)
-    return c._buffer_cooling_rate, c._buffer_cooling_samples
+        learners_of(c)._last_buffer_temp_sample = tb0
+        learners_of(c)._last_buffer_sample_time = datetime.now(timezone.utc) - timedelta(hours=DT_H)
+        learners_of(c)._buffer_heating_since_sample = False
+        await learners_of(c).async_learn_buffer(tb1)
+    return learners_of(c).buffer_cooling_rate, learners_of(c).buffer_cooling_samples
 
 
 async def arm_buffer_window() -> list[str]:
@@ -406,11 +428,10 @@ def run_flow(law: str, k_vent: float, seed: int, *, latch: bool = False) -> tupl
     plus SPREAD_K/2. +-0.3 K sensor noise per sample. Returns (final bias_k,
     30-d mean, min, max, folds, curve)."""
     c, ctx = flow_coordinator()
-    c._vent_cusum.tripped = latch
+    learners_of(c).vent_cusum.tripped = latch
     p = c._thermal_model.params
     ua_em = p.max_electrical_power * p.cop_nominal_floored / p.emitter_design_delta_t_floored
     from heatpump_optimizer.flow_lift import curve_supply_temp
-    from heatpump_optimizer.coordinator import _fold_flow_lift
     curve = curve_supply_temp(c._thermal_model, OUT_C, c.target_temperature)
     cop = c._thermal_model.compute_cop(OUT_C)
     rng = np.random.default_rng(seed)
@@ -419,11 +440,15 @@ def run_flow(law: str, k_vent: float, seed: int, *, latch: bool = False) -> tupl
     for room, q in room_series(k_vent, law):
         supply = (curve if law == "b" else room + q / ua_em) + SPREAD_K / 2 + rng.normal(0, 0.3)
         c._current_action = {"power": q / cop, "dhw_power": 0.0}
-        c._flow_bias.observe_temps(supply, None)
-        before = c._flow_bias.samples
-        _fold_flow_lift(c, now)
-        folds += c._flow_bias.samples != before
-        hist.append(c._flow_bias.bias_k)
+        learners_of(c).flow_bias.observe_temps(supply, None)
+        before = learners_of(c).flow_bias.samples
+        if hasattr(c, "_learned"):
+            c._learned.fold_flow_lift(now)
+        else:
+            from heatpump_optimizer.coordinator import _fold_flow_lift
+            _fold_flow_lift(c, now)
+        folds += learners_of(c).flow_bias.samples != before
+        hist.append(learners_of(c).flow_bias.bias_k)
     return hist[-1], float(np.mean(hist)), min(hist), max(hist), folds, curve
 
 

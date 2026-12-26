@@ -1846,7 +1846,7 @@ _TR_DRIVERS = {
     ("sysid", "_held_groups"): (lambda r: _tr_sysid._held_groups(_CmTM(_tr_params(
         r, zone_groups=_TR_GROUPS, mixing_valve_mode=_tr_mv.MODE_MANUAL, buffer_tank_volume=750.0)), 21.0, -5.0)[1], "more"),
     ("coordinator", "HeatPumpOptimizerCoordinator._dhw_setpoint_sweep"): (lambda r: _tr_sweep(r)[-1], "more"),
-    ("coordinator", "HeatPumpOptimizerCoordinator._async_learn_buffer_cooling"): (
+    ("thermal_learning", "ThermalLearning.async_learn_buffer"): (
         lambda r: _tr_buffer_learn(r), "less"),
     ("battery", "build"): (lambda r: _tr_battery(r)[1], "more"),
 }
@@ -2001,7 +2001,7 @@ _TR_FOLLOWS = {
     ("optimizer", "HeatPumpOptimizer._buffer_charge_ceiling.net"),
     ("sysid", "_held_equilibrium"),
     ("sysid", "_held_groups"),
-    ("coordinator", "HeatPumpOptimizerCoordinator._async_learn_buffer_cooling"),
+    ("thermal_learning", "ThermalLearning.async_learn_buffer"),
     ("battery", "build"),
 }
 for _tr_r in (_TR_PROBE8, _TR_PROBE20):

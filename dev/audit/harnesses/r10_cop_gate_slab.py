@@ -44,6 +44,28 @@ STEP = timedelta(minutes=30)
 HEAT, DHW = "Heating", "DHW (Hot Water)"
 
 
+#: each member's name on the coordinator, where not ``_`` + its own
+_BEFORE = {"_last_house_sample_time": "_last_house_sample_time"}
+
+
+class _LearnersBefore:
+    """The learners' members on a tree where the coordinator holds them itself."""
+
+    def __init__(self, coord):
+        object.__setattr__(self, "_coord", coord)
+
+    def __getattr__(self, name):
+        return getattr(self._coord, _BEFORE.get(name, "_" + name))
+
+    def __setattr__(self, name, value):
+        setattr(self._coord, _BEFORE.get(name, "_" + name), value)
+
+
+def learners_of(coord):
+    """``coord._learned``, or ``coord``'s own members on a tree without ``thermal_learning``."""
+    return getattr(coord, "_learned", None) or _LearnersBefore(coord)
+
+
 def arm(start_mode: str, close_mode: str, drawn_kw: float) -> tuple[float | None, float | None, float]:
     import homeassistant.util.dt as dt_mod
     from harness import FakeEntry, FakeHass, FakeState
@@ -64,19 +86,21 @@ def arm(start_mode: str, close_mode: str, drawn_kw: float) -> tuple[float | None
     ctx = getattr(coord, "_ctx", coord)
     ctx._thermal_params.dhw_enabled = False
     booked: list[float] = []
-    replay = C._replay_interval
+    moved = getattr(C, "thermal_learning", None)
+    home = moved.ThermalLearning if moved else C  # where the replay is looked up
+    replay = home._replay_interval
 
     async def recording(c, interval, *rest):
         booked.append(interval.power)
         return await replay(c, interval, *rest)
 
-    C._replay_interval = recording
+    home._replay_interval = recording
     t1 = T0 + STEP
     switch = T0 + STEP / 2
     try:
         for at, mode, changed, kw in ((T0, start_mode, T0 - STEP, 0.0), (t1, close_mode, switch, drawn_kw)):
             ctx.publish(coord, ThermalState(room_temperature=21.0, outdoor_temperature=5.0, slab_temperature=23.0))
-            coord._last_house_sample_time = at - STEP
+            learners_of(coord)._last_house_sample_time = at - STEP
             coord._optimization_result = type("R", (), {
                 "slab_temp_trajectory": [25.0, 25.5, 26.0],
                 "timestamps": [at + STEP * i for i in range(3)],
@@ -93,7 +117,7 @@ def arm(start_mode: str, close_mode: str, drawn_kw: float) -> tuple[float | None
             asyncio.run(coord._update_current_state())
     finally:
         dt_mod.freeze(None)
-        C._replay_interval = replay
+        home._replay_interval = replay
     a = heat_energy.meter_of(coord).attribution((4.0, 0.0))
     share = a.space / (a.space + a.dhw) if a.observed and a.space + a.dhw > 0 else None
     slab = float(getattr(coord, "_ctx", coord)._current_state.slab_temperature)

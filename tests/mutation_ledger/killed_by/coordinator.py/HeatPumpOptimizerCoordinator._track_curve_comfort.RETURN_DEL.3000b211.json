@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._track_curve_comfort RETURN_DEL 3000b211",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        return margin is not None and self._curve_learner.observe(now, margin)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=3."
-}

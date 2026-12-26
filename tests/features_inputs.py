@@ -1421,10 +1421,10 @@ _in_src = _in_Path(__file__).resolve().parent.parent.joinpath(
 R.check(
     "observe_water runs after this cycle's mode read and heat-energy observation, so its run "
     "state reads this cycle's duty",
-    _in_src.count("observe_water(self._flow_bias") == 1
+    _in_src.count("self._learned.observe_water(reader") == 1
     and _in_src.index("_observe_heat_energy(self, reader, _mode_now)")
-    < _in_src.index("observe_water(self._flow_bias")
-    and _in_src.index("self._pump_signals = pump_arbiter.own(") < _in_src.index("observe_water(self._flow_bias"),
+    < _in_src.index("self._learned.observe_water(reader")
+    and _in_src.index("self._pump_signals = pump_arbiter.own(") < _in_src.index("self._learned.observe_water(reader"),
 )
 
 

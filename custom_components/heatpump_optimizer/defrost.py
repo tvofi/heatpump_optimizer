@@ -760,7 +760,7 @@ class DefrostWindow:
         legible read used to mark the whole of it observed, so a flag that
         was readable at the boundary and dark for the twenty-five minutes
         after it still reported a confident duty of zero. A real defrost in
-        that dark stretch then went unseen twice over — ``_learn_measured_cop``
+        that dark stretch then went unseen twice over — ``ThermalLearning._learn_cop``
         admitted a frost-band sample whose electricity went into melting ice,
         and ``_settle_defrost`` folded a measured zero into the bucket. Both
         are exactly what :attr:`DefrostObservation.observed` exists to
@@ -787,7 +787,7 @@ class DefrostWindow:
     def peek(self, now: Any) -> DefrostObservation:
         """What the open interval looks like right now, without closing it.
 
-        ``_learn_measured_cop`` runs earlier in the cycle than the settlement
+        ``ThermalLearning._learn_cop`` runs earlier in the cycle than the settlement
         that closes the window, and it needs the same answer: did the elapsed
         interval contain a defrost?
         """

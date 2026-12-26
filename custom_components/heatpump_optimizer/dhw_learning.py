@@ -509,7 +509,7 @@ class DhwProfileLearner:
         """The DHW profile store's exact save shape.
 
         One producer for both the store and the weekly snapshot (#42),
-        same contract as ``_thermal_learning_payload``: a second
+        same contract as ``ThermalLearning.payload``: a second
         hand-built copy is how formats drift.
         """
         return {
