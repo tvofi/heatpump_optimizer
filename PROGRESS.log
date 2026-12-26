@@ -70,3 +70,4 @@
 1798276127 HB waits for done-builder2
 1798276256 CKPT code committed: one width, combi guard; table running snapshot 313c9c07a5d7
 1798276262 HB waits for done-jobs8
+1798276368 HB waits for done-gate
