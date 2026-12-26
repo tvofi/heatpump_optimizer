@@ -6406,8 +6406,16 @@ _pt_english = [
 ]
 R.check("layout catalog: every language's label, description and requirement is translated",
         not _pt_english, str(_pt_english[:4]))
-_pt_moved = [k for k, cat in _pt_rows.items() if cat != _pt_catalog(k[0], None, None, k[3])]
-R.check(f"layout catalog: no combination of emitter answers changes it ({len(_pt_rows)} rows)",
+
+
+
+def _pt_words(catalog):
+    """Everything a layout is offered with but the feeds of the two that lead a slab around the valve."""
+    return [{f: v for f, v in e.items() if f != "edges" or e["key"] not in ("valve_upper_direct_slab", "slab_shunt")} for e in catalog]
+
+
+_pt_moved = [k for k, cat in _pt_rows.items() if _pt_words(cat) != _pt_words(_pt_catalog(k[0], None, None, k[3]))]
+R.check(f"layout catalog: emitter answers change nothing but which floor is fed around the valve ({len(_pt_rows)} rows)",
         len(_pt_rows) == 192 and not _pt_moved, str(_pt_moved[:4]))
 
 
@@ -11004,6 +11012,21 @@ R.check("a layout with a way around the valve feeds the groups that take it ther
         == [("buffer_tank", "mixing_valve"), ("mixing_valve", "zone_g0"), ("mixing_valve", "zone_g1"), ("buffer_tank", "zone_g2")]
         and _nz_topo.layout_edges(_nz_const.TOPOLOGY_SLAB_SHUNT, two_zone=False, wood=False, zone_groups=_nz_round)[-1]
         == ("slab_shunt", "zone_g2"))
+_nz_fed = {}
+for _nz_up, _nz_low in (("radiators", "floor"), ("floor", "radiators"), ("floor", "floor"), ("radiators", "radiators")):
+    _nz_drawn = _nz_topo.describe_setup({
+        "two_zone_mode": "on", **_nz_valved, "topology_layout": "valve_upper_direct_slab", "upper_floor_emitter": _nz_up, "lower_floor_emitter": _nz_low})
+    _nz_fed[_nz_up, _nz_low] = {zone: source for source, zone in _nz_drawn["edges"] if zone.endswith("_zone")} if [
+        e["edges"] for e in _nz_drawn["catalog"] if e["key"] == _nz_drawn["layout"]] == [_nz_drawn["edges"]] else _nz_drawn
+R.check("the layout that feeds the slab around the valve draws the floor with floor heating there, above or below",
+        _nz_fed == {(up, low): dict(zip(("upper_zone", "lower_zone"), fed)) for (up, low), fed in {
+            ("radiators", "floor"): ("mixing_valve", "buffer_tank"), ("floor", "radiators"): ("buffer_tank", "mixing_valve"),
+            ("floor", "floor"): ("buffer_tank",) * 2, ("radiators", "radiators"): ("mixing_valve", "buffer_tank")}.items()}, repr(_nz_fed)[:300])
+_nz_mixed = _nz_topo.describe_setup({
+    "two_zone_mode": "on", **_nz_valved, "topology_layout": "valve_upper_direct_slab", "zone_emitters": {
+        "lower": [{"kind": "radiators"}, {"kind": "floor"}]}})["edges"]
+R.check("a floor with radiators beside its floor heating is fed both ways",
+        [source for source, zone in _nz_mixed if zone == "lower_zone"] == ["mixing_valve", "buffer_tank"], repr(_nz_mixed))
 _nz_at = _nz_dt(2026, 1, 15, 12, 0, tzinfo=_nz_utc)
 _nz_sp = _nz_plant(3, "none", None).params
 _nz_slab_kept = _nz_seed.kept({"slab_c": 30.0, "at": (_nz_at - _nz_td(hours=2)).isoformat()}, *_nz_seed.recorded(_nz_sp)[0], False, _nz_at,

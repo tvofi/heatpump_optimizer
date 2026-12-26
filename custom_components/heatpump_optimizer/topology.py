@@ -21,7 +21,7 @@ Kept free of Home Assistant imports so it can be unit-tested directly, like
 """
 from __future__ import annotations
 
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace as dataclass_replace
 from typing import Any, Final
 
@@ -30,7 +30,7 @@ import numpy as np
 from . import hybrid_source, mixing_valve, room_source
 from .entry_config import EntryConfig
 from .process_plant import describe_plant
-from .emitters import read_zone_emitters
+from .emitters import read_zone_emitters, zone_entries
 from .presets import EMITTER_FLOOR, EMITTER_RADIATORS, EMITTERS
 from .payload import SensorAdvisor, SensorAdvisorRow
 from .tariff import metering_windows
@@ -855,16 +855,20 @@ def _slot_labels(p: ThermalParameters, zone_emitters: Mapping[str, str | None]) 
 
 def _zone_places(
     two_zone: bool, zone_groups: Sequence[ZoneGroupSpec],
+    kinds: Sequence[Collection[str]] = ((EMITTER_RADIATORS,), (EMITTER_FLOOR,)),
 ) -> tuple[list[str], list[str], list[str], list[str]]:
     """The zones' places: the ones this house has, every one a layout draws,
     those behind its valve, and those a layout with a way around the valve feeds
-    there. The groups by their own answer, else the upper and the lower floor."""
+    there. The groups by their own answer, else the upper and the lower floor by their ``kinds``: only
+    floor heating goes around the valve, and where no floor has it the lower one stands for it, as the layout's name says."""
     if zone_groups:
         places = [zone_place(group.group_id) for group in zone_groups]
         around = [zone_place(group.group_id) for group in zone_groups if group.bypasses_valve]
         return places, places, [place for place in places if place not in around], around
     floors = ["upper_zone", "lower_zone"]
-    return floors if two_zone else floors[:1], floors, floors[:1], floors[1:]
+    around = [place for place, held in zip(floors, kinds) if EMITTER_FLOOR in held] or floors[1:]
+    valved = [place for place, held in zip(floors, kinds) if place not in around or (EMITTER_FLOOR in held and len(held) > 1)]
+    return floors if two_zone else floors[:1], floors, valved, around
 
 
 def _feeding(source: str, places: Sequence[str]) -> list[tuple[str, str]]:
@@ -880,6 +884,7 @@ def layout_edges(
     dhw: bool = False,
     combi: bool = False,
     zone_groups: Sequence[ZoneGroupSpec] = (),
+    kinds: Sequence[Collection[str]] = ((EMITTER_RADIATORS,), (EMITTER_FLOOR,)),
 ) -> list[tuple[str, str]]:
     """The drawn edge set of a layout under this configuration's flags.
 
@@ -891,9 +896,10 @@ def layout_edges(
 
     ``zone_groups`` are drawn in place of the floors where a house has them,
     each at its own ``zone_place``. A layout that feeds one floor around the
-    valve feeds the groups that bypass it that way.
+    valve feeds the groups that bypass it that way, and of two floors those with
+    floor heating: ``kinds`` is what the upper floor has, then the lower.
     """
-    drawn, every, valved, around = _zone_places(two_zone, zone_groups)
+    drawn, every, valved, around = _zone_places(two_zone, zone_groups, kinds)
     edges: list[tuple[str, str]] = [("heat_pump", "buffer_tank")]
     # The single-tank wood chain: the furnace tank's heat folded into the HP
     # tank. Drawn tank-to-tank since v4.0.0 — the wood-side blending valve
@@ -1050,6 +1056,7 @@ def describe_setup(
     # no longer diverge (v3.16.0). The editor matches edited edge sets
     # against `catalog`, whose entries carry each layout's edges under THIS
     # configuration's flags, plus whether the configuration could store it.
+    kinds = [[one.kind for one in zone] for zone in zone_entries(p)] if p.two_zone_enabled else ((EMITTER_RADIATORS,), (EMITTER_FLOOR,))
     active_edges = layout_edges(
         p.topology_layout,
         two_zone=p.two_zone_enabled,
@@ -1058,6 +1065,7 @@ def describe_setup(
         dhw=p.dhw_enabled,
         combi=p.combi_tank_active,
         zone_groups=p.zone_groups,
+        kinds=kinds,
     )
     catalog = [
         {
@@ -1086,6 +1094,7 @@ def describe_setup(
                 dhw=p.dhw_enabled,
                 combi=p.combi_tank_active,
                 zone_groups=p.zone_groups,
+                kinds=kinds,
             )],
         }
         for layout in LAYOUTS.values()

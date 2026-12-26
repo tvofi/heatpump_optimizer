@@ -330,8 +330,10 @@ def _bent_curve(
     # A slab stands in series with its circuit, whose output is straight.
     circuits = [(c.zone, c.bend, ua if c.slab is None else ua * c.slab.transfer / (ua + c.slab.transfer))
                 for c in house.circuits for ua in (c.share * emitter_ua,)]
-    flow, apart = target + REFERENCE_EXCESS_K, 0.0
-    for _ in range(20):  # never reached: seven steps settle the worst of 4,000 random houses
+    # The start is one circuit's answer for them all, exact where there is one.
+    asked = (sum(loss) * (target - outdoor_temp) - free_upper - free_lower) / sum([ua for _, _, ua in circuits]) / REFERENCE_EXCESS_K
+    flow, apart = target + REFERENCE_EXCESS_K * max(asked, 0.0) ** (1.0 / (1.0 + max([bend for _, bend, _ in circuits]))), 0.0
+    for _ in range(20):  # never reached: the worst of 35,000 random houses takes five
         upper, lower = target + (1.0 - part) * apart, target - part * apart
         over_upper = free_upper - u_upper * (upper - outdoor_temp) - exchange * apart
         over_lower = free_lower - u_lower * (lower - outdoor_temp) + exchange * apart

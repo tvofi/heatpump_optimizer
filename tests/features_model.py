@@ -13312,5 +13312,28 @@ for _kl_two in (True, False):
             max(map(abs, _kl_drift.values())) < 1e-9 and 0.0 < _oe_em.slab_parts(_kl_p)[0] < 1.0, f"{_kl_drift}")
 
 
+# The return from an absence and the diagnosis of an interval step the house they are given: both its slabs count there.
+from heatpump_optimizer import away as _sh_away, diagnosis as _sh_dg  # noqa: E402
+
+_sh_m, _sh_cold = _oe_Model(_sh_like), {**_SH_START, "room_temperature": 17.0, "upper_floor_temperature": 17.0, "lower_floor_temperature": 17.0,
+                                        "slab_temperature": 17.0, "upper_slab_temperature": 17.0}
+_sh_hours = {warm: _sh_away.estimate_recovery_hours(_sh_m, _oe_State(**{**_sh_cold, **dict.fromkeys(warm, 27.0)}), 20.0, _SH_OUT)
+             for warm in ((), ("slab_temperature",), ("upper_slab_temperature",), ("slab_temperature", "upper_slab_temperature"))}
+_sh_walk = _sh_m.simulate_trajectory(_oe_State(**_sh_cold), np.full(96, _sh_like.max_electrical_power), _fl_W(outdoor_temps=np.full(96, _SH_OUT)))
+R.check("the way back from an absence is the model's own walk with both slabs, and either warm slab shortens it alike",
+        _sh_hours[()] == 0.25 * int(np.argmax(_sh_walk.room >= 20.0)) and 0.0 < _sh_hours[()] < 24.0
+        and _sh_hours["slab_temperature", "upper_slab_temperature"] < _sh_hours["slab_temperature",] == _sh_hours["upper_slab_temperature",] < _sh_hours[()],
+        f"{_sh_hours}")
+_sh_record = {warm: _sh_dg.diagnose_record(
+    {"state": _oe_State(**{**_sh_cold, "upper_slab_temperature": warm}), "planned": {"electrical_power": 2.0, "outdoor_temp": 0.0, "wind_speed": 2.0}, "realised": {"electrical_power": 4.0},
+     "dt_hours": 6.0, "actual": 18.0, "when": "now"}, _sh_uneven) for warm in (17.0, 27.0)}
+_sh_ahead = {(warm, kw): _oe_Model(_sh_uneven).simulate_step(
+    _oe_State(**{**_sh_cold, "upper_slab_temperature": warm}), kw, 0.0, wind_speed=2.0, dt_hours=6.0).upper_floor_temperature for warm in (17.0, 27.0) for kw in (2.0, 4.0)}
+R.check("a diagnosed interval predicts the upper floor over its own warm slab, and books the pump's heat that came through it",
+        all(r["predicted"] == round(_sh_ahead[warm, 2.0], 2) and r["contributions"] == {"electrical_power": round(_sh_ahead[warm, 4.0] - _sh_ahead[warm, 2.0], 3)}
+            for warm, r in _sh_record.items()) and _sh_record[27.0]["predicted"] > _sh_record[17.0]["predicted"] + 0.5
+        and _sh_record[17.0]["contributions"]["electrical_power"] > 0.05, f"{_sh_record}")
+
+
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
 

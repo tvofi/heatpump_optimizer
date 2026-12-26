@@ -901,3 +901,9 @@
 # sensors.optimization_status control_connected, the two predicates the card
 # reads instead of guessing from slots. The committed files gain exactly those
 # leaves; every other leaf, and every plan and solver fixture, is untouched.
+
+# R12-OWNER-EMITTER-P2: ADD-ONLY, base -> head: the quick setup and its seeded
+# copy each gain the section "emitters" (each floor's kinds, their sizes and
+# the fan's entity), and the two lists of settings to find gain its entries. No
+# field leaves or moves; every plan and solver fixture is untouched.
+config_flow  # gains the emitters section of the quick setup, and its rows in the settings search
