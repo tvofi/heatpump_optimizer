@@ -56,3 +56,5 @@
 02:35:08 harmless comment under tests/typing_ruler.py: LIVES 22s
 02:35:08 KILLED custom_components/heatpump_optimizer/early_cutoff.py:213 RETURN_DEL by tests/typing_ruler.py (23s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 02:35:22 KILLED custom_components/heatpump_optimizer/frost_hold.py:175 RETURN_DEL by tests/typing_ruler.py (21s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+02:36:19 harmless comment under tests/features_inputs.py: LIVES 36s
+02:36:19 KILLED custom_components/heatpump_optimizer/setpoint_check.py:133 CMP_BOUND by tests/features_inputs.py (36s): shared return sensor: a buffer store of exactly the smallest volume that counts -> warned
