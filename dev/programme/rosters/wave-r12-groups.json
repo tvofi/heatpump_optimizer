@@ -4917,7 +4917,7 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
+    "stage": "in-review",
     "branch": null,
     "commit": null,
     "last_step": null,
@@ -13100,7 +13100,7 @@
    ],
    "brief": "Owner group (tvofi, 24 December), production, high, hotfix class, design first. Seam: physical model, emitter heat. The conductance from stored water to the radiators and floor circuit is derived from the pump's nameplate and no setting or learner writes it, so the plan can believe a cold room is warm. One owner for emitter conductance, a value that comes from the house, the valve law reading the configured outlet sensor; a first part that stops the harm lands on its own. Files also: the learner that will own the value. The round does not close without it. Design at design/r12-owner-emitter-conductance.\n\nOwner, 2026-12-25: \"When you do optimizations like this, be sure that the solutions is simple, general and doesn\u2019t create unnecessary complexity by special case handling, aligned with the audit generality dimension, the objective function and the architecture dimension.\" In practice: no gate, threshold or branch that exists because one test row failed; a limit comes from physics, a user setting or a measured budget; one judgement of a plan, not one per arm; the handoff lists every rule and constant it adds with its reason and what happens without it, and the architecture score before and after. Review blocks on a special case without a general reason.",
    "resume": {
-    "stage": "in-progress",
+    "stage": "in-review",
     "note": "overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-verify-comments): Owner item found 24 December | set-size L -> XL 2026-12-25: design approved at b6f41676ae (verdict b6de15e71d); part 1 queued as a fix."
    },
    "carry": [
@@ -14064,7 +14064,7 @@
    "source": "user",
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
+    "stage": "in-review",
     "branch": null,
     "commit": null,
     "last_step": null,
@@ -15069,7 +15069,7 @@
    "source": "user",
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
+    "stage": "in-review",
     "branch": null,
     "commit": null,
     "last_step": null,
@@ -15293,7 +15293,7 @@
    ],
    "brief": "R12-ONE-ENGINE-P1 (split of R12-ONE-ENGINE, coordinator 26 December). Part 1, the list: the zone forks in zone_heat_losses, zone_loss_bases, house_heat_loss_base and envelope_thermal_mass; the display rows first (D1-141, 147 to 149, 152, 154); split_zones over the list. Plans must not move for any house: null. The four coordinator rows (stored_splits, read_groups, reanchored; D1-133, 415, 425, 426) are part 4's. Starts at the handoff of R12-SIMPLIFY-P08. Design: design/r12-one-engine 819eae91ebd7, approved (probe/design-review-r12-one-engine-819eae91-local 5de7b8d89d); section 4 holds the four parts. Acceptance, every part: the one-number rule of 25 December, per matrix row, in the independent plant; a null is equal to the bit. Rules: one rule for every supported house; no gate, threshold or branch that exists because one test row failed; no supported setup worse beyond the paired null; a row per setup of the combination matrix, or the reason it stays as today. The text and the comments the diff changes are written in the same pull request (ADR-R12-049). No stop date and no round 13: tvofi, 2026-12-25.",
    "resume": {
-    "stage": "in-progress",
+    "stage": "in-review",
     "next_step": "dispatch fixer.md",
     "note": "overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-verify-comments, R12-OWNER-EMITTER-P2, R12-ONE-ENGINE-CPU, R12-ONE-ENGINE): plan r12 split of R12-ONE-ENGINE into four parts (coordinator, 26 December); the shared files are part of the approved designs order",
     "commit": "1ddb1da33f2b6f308417bd1cb553607bc7cea85b"
