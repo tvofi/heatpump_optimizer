@@ -8057,6 +8057,19 @@ R.check(
     f"{_al_miss}",
 )
 
+_al_gone = _al_dhw(tank=42.0, dhw=(2.0, 2.0, 0.0, 0.0, 2.0, 2.0), space=(1.5,) * 6, mode=_BOTH_AL)
+for _al_i, _al_t in enumerate((42.0, 47.8, 47.2, 46.8, 44.5)):
+    _al_gone[0].hass.states.get(_AL_TANK).state = str(_al_t)
+    _al_step(_al_gone[0], _al_i)
+_al_gone_before = (_al_gone[1].charge, _al_gone[1].run_open)
+_al_gone[0].hass.states.get(_AL_TANK).state = "unavailable"
+_al_step(_al_gone[0], 4)
+R.check(
+    "a probe that goes unread inside a step whose run was judged closed makes no charge of the plan's run",
+    _al_gone_before == (False, False) == (_al_gone[1].charge, _al_gone[1].run_open),
+    f"{_al_gone_before} {(_al_gone[1].charge, _al_gone[1].run_open)}",
+)
+
 
 def _al_unasked(setpoint, reads=(40.0, 45.0)):
     """``rec.charge`` after each tank reading with no hot water planned, the pump's own set-point reading ``setpoint``."""

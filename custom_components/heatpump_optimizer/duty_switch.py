@@ -846,7 +846,7 @@ def note_charge(rec: _Record, reader: Any, entities: Any, combi: bool, off: bool
     read = duty == "dhw" if duty in ("dhw", "space", "idle") else read_dhw_running(rec.hass, entities["dhw_setpoint"])
     read = _class_charge(rec, entities["mode"], off) if read is None else read
     if read is None:
-        read = step is not None if tank is None or below_c is None else dhw_start.charge_lasts(rec.charge_peak_c, tank, below_c, top_c)
+        read = step is not None and rec.run_open is not False if tank is None or below_c is None else dhw_start.charge_lasts(rec.charge_peak_c, tank, below_c, top_c)
     rec.charge = read
     rec.charge_peak_c = max(tank, rec.charge_peak_c or tank) if read and tank is not None else None
     if rec.run_open is None or step != rec.run_step:
