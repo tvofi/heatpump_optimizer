@@ -62,3 +62,5 @@
 03:59:28 harmless comment under tests/features_actuation.py: LIVES 121s
 03:59:28 crash only custom_components/heatpump_optimizer/sysid.py:1430 CLAMP_DROP under tests/features_actuation.py: ValueError AT THE MUTATED LINE, to be read: ValueError: year must be in 1..9999, not -3166904
 03:59:28 KILLED custom_components/heatpump_optimizer/sysid.py:1433 GUARD_OFF by tests/features_actuation.py (1s): no press but the sweep button's arms a sweep: over 16 arms without its levels the kind is the fit, the probe or none; with them it is the sweep, on a house conv
+04:12:37 harmless comment under tests/guard_pins.py: LIVES 10s
+04:12:37 KILLED custom_components/heatpump_optimizer/sysid.py:1496 GUARD_OFF by tests/guard_pins.py (10s): R11-D3-PINS-sysid b4f7503c one-state UA half-width main path (D3-wave-b4f7503c6959449d); R11-D3-PINS-sysid f6016f6a one-state UA half-width covariance branch (D

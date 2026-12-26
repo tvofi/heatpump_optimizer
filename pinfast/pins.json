@@ -19,6 +19,11 @@
     "old": "        return None",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/sysid.py:_fit_waits GUARD_OFF 75c88ad9": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "    if age is None or age / 86400.0 >= cfg.min_days_between_runs:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=16."
+  },
   "custom_components/heatpump_optimizer/sysid.py:_probe_waits GUARD_OFF 97126f3d": {
     "killed_by": "tests/features_actuation.py",
     "old": "    if days >= wait:",
