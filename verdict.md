@@ -34,7 +34,9 @@ Round 1. The change was read against its real base, batch D2's head `ca2af75a9d`
    Carry: R12-SEAM-solver-tank-credit
 3. Note: lead: taking the descent's rule in both places gains on some rows and loses on two. The body leaves it to the solver's owner and builds nothing, which the plan's rule on worse rows requires.
    Carry: dismissed: a lead that makes supported rows worse
+4. Note: inherited red: `tests/entities.py` fails "the unpinned total may only fall": 1002 unpinned sites against a cap of 779. I counted D2's untouched head with the same functions: 1002, the same set of sites, and none of them in `today_peak`. The body lists D2's unpinned sites under `mutation`, but not this red. It is D2's to pin before either can pass the gate.
+   Carry: R12-SEAM-solver-tank-credit
 
 ## Not run
 
-`tests/entities.py` did not finish: 2908 checks green and 59 failed, then no output for over four minutes at 8.6 GB of memory, and I ended it. The gate has to give that answer. The gate, the mutation table and `tests/stress.py`, whose four red checks the body puts on D2's untouched head: not confirmed here. `tests/arch_score_head.py`. The body lint's red history was not read in this box.
+`tests/entities.py` did not finish: 2908 checks green, then no output for over four minutes at 8.6 GB of memory, and I ended it. It printed 59 FAIL lines. By their text, 58 are its own planted cases, which must fail; the other is note 4. The gate has to give that answer. The gate, the mutation table and `tests/stress.py`, whose four red checks the body puts on D2's untouched head: not confirmed here. `tests/arch_score_head.py`. The body lint's red history was not read in this box.
