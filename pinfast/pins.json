@@ -14,6 +14,11 @@
     "old": "    if True not in heats:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to a failed check, at which the run was ended."
   },
+  "custom_components/heatpump_optimizer/slot_drivers.py:_missed_floor CLAMP_DROP 6e428a62": {
+    "killed_by": "tests/features_surface.py",
+    "old": "    short = floor - without_c - np.maximum(floor - with_c, 0.0)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`short = floor - without_c - (floor - with_c)`) took tests/features_surface.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
   "custom_components/heatpump_optimizer/slot_drivers.py:judge_runs RETURN_DEL a8227ccf": {
     "killed_by": "tests/features_surface.py",
     "old": "    return out",
