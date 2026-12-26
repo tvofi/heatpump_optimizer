@@ -1,7 +1,12 @@
 {
   "job_id": "review-r12-owner-install-replay-58a1c10d",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-4",
-  "claimed_at": "2026-12-26T18:19:48Z",
-  "updated_at": "2026-12-26T18:19:48Z"
+  "verdict": "MERGE",
+  "commit": "c69f83c11bd7b417914888ea1dd4e7f4c0203047",
+  "pushed_refs": {
+    "refs/heads/probe/pre-owner-install-replay-58a1c10d-local": "c69f83c11bd7b417914888ea1dd4e7f4c0203047"
+  },
+  "note": "Fix review: merge 58a1c10d0c072911b93a259113092c1e6f05e98d",
+  "updated_at": "2026-12-26T18:54:24Z"
 }
