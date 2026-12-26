@@ -118,27 +118,27 @@ self-test offline-spy rc=0 (0 s, logs/109.log)
 self-test agy-local-ports rc=0 (2 s, logs/110.log)
 self-test throwaway-git-helper rc=0 (0 s, logs/111.log)
 self-test merge-train rc=0 (76 s, logs/112.log)
-self-test head-readiness: NOT RUN
-self-test batch-build: NOT RUN
-self-test carry-check-and-the: NOT RUN
-self-test train-launcher: NOT RUN
-self-test figure-check: NOT RUN
-self-test figure-census: NOT RUN
-self-test pin-rule: NOT RUN
-self-test github-rest-client: NOT RUN
-self-test ci-prelude: NOT RUN
-self-test ci-shards: NOT RUN
-self-test gate-predicate: NOT RUN
-self-test gate-sweep: NOT RUN
-self-test code-scanning-alert-lister: NOT RUN
-self-test ruleset-cut-over-instrument: NOT RUN
-self-test sweep-driver: NOT RUN
-self-test gantt-and-verdict-audit: NOT RUN
-self-test survivor-list: NOT RUN
-self-test mutant-router: NOT RUN
-self-test ci-probe-instrument: NOT RUN
-self-test code-scanning-wait: NOT RUN
-self-test ci-predictor: NOT RUN
+self-test head-readiness rc=0 (0 s, logs/113.log)
+self-test batch-build rc=0 (6 s, logs/114.log)
+self-test carry-check-and-the rc=0 (0 s, logs/115.log)
+self-test train-launcher rc=0 (6 s, logs/116.log)
+self-test figure-check rc=0 (0 s, logs/117.log)
+self-test figure-census rc=0 (0 s, logs/118.log)
+self-test pin-rule rc=0 (0 s, logs/119.log)
+self-test github-rest-client rc=0 (0 s, logs/120.log)
+self-test ci-prelude rc=0 (0 s, logs/121.log)
+self-test ci-shards rc=0 (0 s, logs/122.log)
+self-test gate-predicate rc=0 (0 s, logs/123.log)
+self-test gate-sweep rc=0 (0 s, logs/124.log)
+self-test code-scanning-alert-lister rc=0 (0 s, logs/125.log)
+self-test ruleset-cut-over-instrument rc=0 (0 s, logs/126.log)
+self-test sweep-driver rc=0 (0 s, logs/127.log)
+self-test gantt-and-verdict-audit rc=0 (21 s, logs/128.log)
+self-test survivor-list rc=0 (0 s, logs/129.log)
+self-test mutant-router rc=0 (0 s, logs/130.log)
+self-test ci-probe-instrument rc=0 (2 s, logs/131.log)
+self-test code-scanning-wait rc=0 (0 s, logs/132.log)
+self-test ci-predictor: NOT RUN to its end yet: running for 3 min, last line: no output yet
 self-test local-alert-lister: NOT RUN
 self-test alert-lister-mutants: NOT RUN
 self-test prepr: NOT RUN

@@ -1,0 +1,15 @@
+  ok   the #715 enumerator counts as one `gh` command (got 1)
+  ok   and as templated, since `$n` is bound by the loop around it
+  ok   a mixed body splits into its classes (got 5 instrument, 3 gh)
+  ok   and one command in each class is templated -- `$D` in the scope selection, `<sha>` in the check-run listing
+  ok   and the rest are not (null control: a rule that called everything templated would satisfy the assertion above)
+  ok   and every recognised command landed in a named class
+  ok   backticked prose is not counted as a command (got 0)
+  ok   a body with no `## Figures` section is reported, not silently counted as empty
+  ok   `gh` and `git` are counted apart (got gh, git)
+  ok   a `<placeholder>` is templated
+  ok   a `$NAME` bound elsewhere is templated
+  ok   a `$(...)` alone is counted separately: a shell runs it as written, an argv spawn does not
+  ok   and a command with neither is not templated (null control)
+
+13 passed, 0 failed
