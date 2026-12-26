@@ -1,4 +1,4 @@
-VERDICT: INCOMPLETE
+VERDICT: FAIL
 
 head=288372e6d031e50dd937cf6cffcc929be2e08acd
 base=origin/main at bb113e71a625d0147772f1ef50977e09192b802e (set by update-ref, no fetch after)
