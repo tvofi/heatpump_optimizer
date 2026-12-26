@@ -15,6 +15,8 @@ git show origin/handoff/audit-r12-roster:dev/programme/rosters/wave-r12-groups.j
 Worktrees in flight (a crashed seat restarts from its branch and note, never from scratch):
 - R12-SEAM-solver-objective (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-SEAM-actuation-feedback (stage handoff, branch `handoff/r12-fix-actuation-feedback-p1`): `git fetch origin handoff/r12-fix-actuation-feedback-p1 && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R12-TEXT-comments-tooling (stage in-progress): no branch pushed yet, so nothing to fetch
+- R12-TEXT-dev-docs (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-CLASS-CLOSE-PRODUCT (stage in-progress, branch `handoff/r12-class-close-product-p1`): `git fetch origin handoff/r12-class-close-product-p1 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-LEDGERED-SURVIVORS (stage review): no branch pushed yet, so nothing to fetch
 - R12-NZONE-SOLVER (stage handoff, branch `handoff/r12-fix-nzone-solver`): `git fetch origin handoff/r12-fix-nzone-solver && git worktree add --detach $SEAT/wt FETCH_HEAD`
