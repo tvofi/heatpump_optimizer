@@ -1,0 +1,15 @@
+{
+  "id": "review-r12-owner-release-speed-30d0087e",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "review-r12-owner-release-speed-30d0087e",
+  "pr": null,
+  "head": null,
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/review-r12-owner-release-speed-30d0087e.md",
+  "return_refs": [
+    "refs/heads/handoff/review-r12-owner-release-speed-30d0087e",
+    "refs/heads/handoff-body/review-r12-owner-release-speed-30d0087e"
+  ],
+  "created_at": "2026-12-26T13:41:43Z"
+}
