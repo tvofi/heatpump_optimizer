@@ -5,7 +5,7 @@ target=ca2af75a9dacc7068d1746f81383be35eba31db9
 main=fa4cebecc866c65898c444af7b823637e8886d04
 tree=80bf72c898b369f328c2f02fb1845118466c6876
 
-GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features.py: NOT RUN to its end yet: running for 15 min, last line: -- #3616: a floor-return reading far above the room does not seed the slab
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features.py rc=0 (986 s, logs/000.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_model.py: NOT RUN
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" node tests/md_tables.mjs: NOT RUN
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/cycle_lane.py: NOT RUN
