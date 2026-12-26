@@ -324,7 +324,7 @@ gantt
 | R12-OWNER-STATELESS-DOCS-P2-MOVES | IN | 1 | in-progress | - | sonnet/opus | - | Part 2 of the approved cut of R12-OWNER-STATELESS-DOCS (coordinator, 26 December): move closed carry files, the finished roster file and built design folders... |  |
 | R12-ONE-ENGINE-P1 | CORE | 5 | in-review | - | opus/opus | - | R12-ONE-ENGINE-P1 (split of R12-ONE-ENGINE, coordinator 26 December). |  |
 | R12-ONE-ENGINE-P2 | CORE | 6 | not-started | - | opus/opus | - | R12-ONE-ENGINE-P2 (split of R12-ONE-ENGINE, coordinator 26 December). |  |
-| R12-ONE-ENGINE-P3 | CORE | 7 | not-started | - | opus/opus | - | R12-ONE-ENGINE-P3 (split of R12-ONE-ENGINE, coordinator 26 December). |  |
+| R12-ONE-ENGINE-P3 | CORE | 7 | in-progress | - | opus/opus | - | R12-ONE-ENGINE-P3 (split of R12-ONE-ENGINE, coordinator 26 December). |  |
 | R12-OWNER-INSTALL-REPLAY | IN | 1 | in-progress | - | sonnet/opus | - | Owner order (tvofi, 26 December): built this round, a freeze exception. |  |
 | R12-OWNER-RELEASE-SPEED | IN | 1 | in-progress | - | sonnet/opus | - | Owner order (tvofi, 26 December): built this round, a freeze exception. |  |
 | R12-OWNER-PROPOSAL-TRIAGE | IN | 1 | not-started | - | opus/opus | - | Owner order (tvofi, 26 December): every round-12 proposal is triaged under dev/governance/roles/proposal-triage.md before the round ends, then the instrument... |  |
