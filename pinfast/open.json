@@ -155,6 +155,7 @@
    "anchor": "custom_components/heatpump_optimizer/zone_solver.py:_entries GUARD_OFF 85b4388e",
    "new": "if False:",
    "passed": [
+    "tests/features_actuation.py",
     "tests/features_cycle.py"
    ],
    "crash": {},
@@ -181,7 +182,6 @@
     "tests/edge.py",
     "tests/env_drift.py",
     "tests/features.py",
-    "tests/features_actuation.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_model.py",
@@ -457,6 +457,7 @@
     "tests/block_duty.py",
     "tests/config_flow_steps.py",
     "tests/debug_collect.py",
+    "tests/features_actuation.py",
     "tests/features_inputs.py",
     "tests/guard_pins.py",
     "tests/manual_plan.py",
@@ -483,7 +484,6 @@
     "tests/edge.py",
     "tests/env_drift.py",
     "tests/features.py",
-    "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_model.py",
@@ -552,7 +552,9 @@
    "site": "custom_components/heatpump_optimizer/zone_solver.py:454 GUARD_OFF",
    "anchor": "custom_components/heatpump_optimizer/zone_solver.py:thermostat_demand_kw GUARD_OFF b0caff78",
    "new": "if False:",
-   "passed": [],
+   "passed": [
+    "tests/features_actuation.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
@@ -577,7 +579,6 @@
     "tests/edge.py",
     "tests/env_drift.py",
     "tests/features.py",
-    "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
