@@ -77,3 +77,4 @@
 1798247908 HB waits for done-v2z
 1798248243 HB waits for done-v2z
 1798248358 HB alive
+1798248684 CKPT re-proof on ca2af75a: suites green but for pins being rerun; goldens being claimed snapshot d79c3a913fe3
