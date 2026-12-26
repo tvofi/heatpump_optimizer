@@ -39,7 +39,7 @@ self-test merge-fast-path rc=0 (0 s, logs/030.log)
 self-test p3-move-ledger-and rc=0 (0 s, logs/031.log)
 self-test temp-or-machine-path rc=0 (0 s, logs/032.log)
 self-test bare-array-expansion rc=0 (2 s, logs/033.log)
-self-test push-names-the-host: NOT RUN
+self-test push-names-the-host rc=0 (28 s, logs/034.log)
 self-test orchestrator-tick: NOT RUN
 self-test review-strength-enumerator: NOT RUN
 self-test critical-path-and-flow: NOT RUN
