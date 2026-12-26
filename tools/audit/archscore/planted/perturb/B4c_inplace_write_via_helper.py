@@ -15,10 +15,10 @@ s = replace_once(s, '''def _note_solve_failure(coord: "HeatPumpOptimizerCoordina
 
 
 def _note_solve_failure(coord: "HeatPumpOptimizerCoordinator", err: Exception) -> None:''')
-s = replace_once(s, '''        ctx = getattr(self, "_ctx", self)
-        n = len(horizon.prices)
-''', '''        ctx = getattr(self, "_ctx", self)
-        n = len(horizon.prices)
-        _note_solve_prices(self, horizon.prices)
+s = replace_once(s, '''            horizon = self._forecast_arrays(now)
+            prices = horizon.prices
+''', '''            horizon = self._forecast_arrays(now)
+            prices = horizon.prices
+            _note_solve_prices(self, prices)
 ''')
 write(COORD, s)
