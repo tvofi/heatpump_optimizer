@@ -7,7 +7,7 @@ state=partial
 written=8
 survivors=0
 
-12 site(s): 8 killed, 4 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 19 min on 4 workers.
+12 site(s): 8 killed, 4 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 23 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/drift.py:109 RETURN_DEL -- killed by tests/features_model.py: tank sensor unreadable for one cycle, a write held in the first interval: 0 folded
 pinned   custom_components/heatpump_optimizer/early_cutoff.py:123 RETURN_DEL -- killed by tests/features_model.py: early_cutoff: a sample opened two hours before or at its last instant, or at an unknown time, is frozen, one a minute after not
@@ -22,5 +22,5 @@ OPEN custom_components/heatpump_optimizer/early_cutoff.py:179 GUARD_OFF -- table
 OPEN custom_components/heatpump_optimizer/pump_arbiter.py:2368 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
 OPEN custom_components/heatpump_optimizer/pump_arbiter.py:2368 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 29 
 
-still running: custom_components/heatpump_optimizer/drift.py:109 CMP_BOUND tests/features.py for 10 min; base tests/features.py for 10 min; null tests/features.py for 9 min; custom_components/heatpump_optimizer/early_cutoff.py:179 GUARD_OFF tests/features.py for 9 min
+still running: custom_components/heatpump_optimizer/drift.py:109 CMP_BOUND tests/features.py for 14 min; base tests/features.py for 14 min; null tests/features.py for 13 min; custom_components/heatpump_optimizer/early_cutoff.py:179 GUARD_OFF tests/features.py for 13 min
 VERDICT: INCOMPLETE
