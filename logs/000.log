@@ -1,44 +1,3 @@
-  ok   a budget too small for its pool starts mutants only while they fit, names the rest SKIP-BUDGET, and cuts an EXCLUSIVE tail that no longer fits as SKIP-BUDGET-TAIL
-  ok   budget admission spreads the outstanding work over the workers: a 25-driver mutant a serial sweep would overrun runs at --jobs 3 under 120 minutes, and a driver longer than the budget still refuses
-  ok   budget admission charges the shared runs an admitted, undecided mutant still owes: a second 25-driver mutant is refused beside the first
-  NOT RUN x.py:1 CONST -- not started: it would have overrun --budget-minutes
-
-MUTATION TABLE REFUSED -- nothing was measured: 0 mutant(s) timed out, 1 not started for --budget-minutes
-  NOT RUN x.py:1 CONST -- not started: it would have overrun --budget-minutes
-  ok   a run the budget let evaluate no mutant is refused; one that evaluated some, or skipped none for the budget, is not
-  ok   a budget refusal names a tail-cut site as one that survived every shared driver, a never-started one as not started, and a tail-cut-only run as no verdict measured -- all refused, none PASSED
-  ok   mutation-nightly, mutation-ledger and the pin step each pass a budget under their timeout, and the plan deals the ledger's budget
-  ok   a budget cut falls on an anchor boundary, so no anchor is split and no killed twin is listed for a human verdict
-  ok   a mutant whose driver timed out runs no further driver
-  ok   a twin granted with its anchor is started even after a dearer site between them closes the pool
-  ok   the drain lists no site of an anchor the budget split, nor one whose EXCLUSIVE tail was cut
-  ok   a timed-out mutant releases the EXCLUSIVE run it reserved
-  ok   a run whose mutants all timed out or went unstarted is refused by cause, and a partial PASSED counts the timed-out ones and the tails cut
-  ok   the pin drive holds four (mutant, driver) runs in flight at once -- the split exists, and is not drive_pool's one-mutant-at-a-time schedule
-  ok   the split's verdicts and pins are byte-identical to the serial schedule's, the named killer included
-  ok   under the split a timed-out driver is never a kill: the mutant runs nothing further, reads SKIP-TIMED-OUT, and pins nothing
-  ok   the split's budget admission divides the outstanding work by the workers, measuring a pool the serial estimate closes after two
-  ok   budget admission charges no pair reach_skip frees, in both schedules, and main() hands the schedule its reach predicate
-  ok   the split admits a mutant on its shared work and charges the EXCLUSIVE tail only to a survivor that reaches it; a lazy driver costs one run
-  ok   the pin shards are disjoint, cover the pool and keep an anchor's twins together; their merge is measured when any shard measured, one shard too
-  ok   a shard whose files hold no whole-line comment inherits the whole pool's null control: null_for reads the pre-split pool, and main() wires it that way
-  ok   CI-17: every job pip-installing the hash-locked requirements caches pip on their lock files, and a job stripped of its cache lines is refused (null control)
-  ok   the pin shard count scales with the diff's new sites, five a shard, capped at twelve, and sizes the matrix the shards run, four at a time (CI-7)
-  ok   and a plan step without always(), or a pin job still reading the old plan job, is refused (null control)
-  ok   the pin summary counts budget cuts, exclusive-tail cuts and timeouts apart from survivors, and names a survivor's remedy only when one survived
-  ok   main() routes the pin-measurement phase through the split and every other mode through drive_pool
-  ok   a site holding a survivor_triage mark is recognised as triaged; a moved line, an unmarked site and an empty triage are not (R9-F10.13)
-  ok   the nightly reports a pin its script did not kill, and never reads a site the budget, a timeout or another driver left unrun as re-verified (R9-F10.13)
-  ok   a triage-marked site is driven by every driver but the one that judges the marks, and left out when that is its only driver; an unmarked site keeps it (R9-F10.13)
-  ok   the PR lane's draw holds at most COSTLY_PIN_DRAWS sites pinned to a driver over COSTLY_PIN_SECONDS, fills its cap in draw order with the rest, and passes over only those pinned sites; a pin at the threshold, or no pin, draws exactly the uncapped pool (R11-HOTFIX-MUTATION-DRIVER-CAP)
-  ok   a pinned site's killer is driven first however dear it is; an unpinned site and a stale pin keep the cost order (R9-F10.13)
-  ok   --anchor re-drives one site: the real pin is reproduced, a pin planted on a script that does not kill it is reported NOT REPRODUCED after its own run, and nothing is recorded (R9-F10.13)
-  ok   a re-driven pin is not reproduced by a driver that only sees the row the mutant made stale: the row is hidden from the mutant's tree, and a code check still kills it (R10 mutation-anchor)
-  ok   --anchor still reproduces the real pin when the anchored file already carries the mutation lane's comment-only null control
-  ok   invalidated_rows names exactly the rows pinned to a rewritten line, the ledger without them agrees with the rewritten file, and an unpinned line names none (R10 mutation-anchor)
-  ok   mutation-nightly rotates its seed by date and surfaces the report (R9-F10.13)
-  ok   a changed-scope pool draws only sites on lines the diff modified
-  ok   and a comment-, whitespace-, docs- or test-only diff draws nothing
   ok   and --scope full still draws from every site
   ok   the null control is drawn from a file of the line-scoped pool, on a line the diff never touched
   ok   and an empty pool passes before a null control is sought
@@ -398,3 +357,44 @@ Accuracy store: ignoring non-list 'samples' field (str); the other learned field
   ok   EG-B3b: payload.py loads with no package, so its open_meteo import is type-checking only
   ok   R10 N-no-expiry barrier: every 'entry covering now' lookup goes through plan_step.covering_index or is on the reasoned list with its exact count
   ok   R10 N-log-flood barrier: every unlatched WARNING/ERROR is on the reasoned list with its exact count -- a persisting condition goes through log_held
+  ok   R12 N-log-flood barrier owners: every latched log call in the package, through any function relaying its owner, names an owner that outlives the cycle
+  ok   R11 N-log-flood barrier reach: every package logger is a module-level ``_LOGGER = logging.getLogger(...)``, the one name the barrier reads
+  ok   the record job's three modes are all found, so the wiring check below reads something
+  ok   --record and --sunset name window.json, and --stats the window step's file, in every record-job invocation
+  ok   Nightly's enumerate step is bracketed by its own M0 pair, the after reading under always()
+  ok   the record job's push arm reads --record alone: --stats, --sunset and the filer wait on the window step's report
+  ok   the window step reports on the schedule, a dispatch and the stamp, never an ordinary push
+  ok   a week that cannot be computed is an empty window, never the release's, and the disposition check still runs
+  ok   which window each reader takes: the week for the histogram and the filer on the schedule and a dispatch, the release for --record, --sunset and the stamp's histogram, and no filer on a push
+  ok   record_burst_replay counts demand as record + enumerate + rest, never the record job alone
+  ok   every InputReader key is an options-flow entity field, so the Health card has its label
+  ok   the machinery ratchet reads every key of the tracked machinery_budgets.json, and refuses a key it does not read
+  ok   R10-CLONE-2238 P6: the accuracy, contract-comparison and frequency-advisor sensors all publish _evidence_attributes
+  ok   the standing seats' shared terms are written once in standing.md, cited by each standing contract, and fixer.md carries the BOOTSTRAP remedy and decision 0013
+  ok   `policy_lint.mjs --budgets` prints a moved policy file at its live path, naming the old-path key its caps sit under; an unmoved file names no key
+
+-- The case runner and recorder (R11-CI-CASE-SELECT)
+  ok   the case runner's self-test passes: spans match the R.section count, a span-wise run equals the script's own output, the recorder sees reads no code runs and moves no store shows, and the table merges per span
+  ok   run.sh runs features.py and entities.py through the sampled span runner only on a pull request under a scoped gate; a push, a full scope, the nightly, a dispatch, the merge queue and a local run run each script whole (#3885)
+  ok   run.sh's sampled route keys the lease and the shard on the script, never tests/case_select.py, and a run line with a third argument runs the script whole (#3885)
+  ok   a light fork point resolves through its light ancestors to the heavy commit, nearest first (#3885)
+  ok   a heavy fork point resolves to itself alone, and the walk stops at its limit (#3885 null control)
+  ok   a checkout whose closure for env_drift differs from the fork point's never walks (#3885)
+  ok   the lookup takes the entry the heavy push warmed, under the key that push wrote; the fork point alone misses and keeps its own key (#3885)
+  ok   the default rule is tests/closure.py's selection: a file outside the capture's closure does not reach it, one inside does (#3885)
+  ok   the walk stops at the first ancestor that reaches and never steps past it to one whose diff reverts the change (#3885 M6)
+  ok   --cache-keys prints the light fork point's key, then its light ancestor's and the heavy push's, nearest first; --cache-key and a heavy ref print one (#3885 M8)
+  ok   the run's lookup (main()) hits the heavy push's entry from a light fork point and reports the inputs it was written under; an empty cache keeps the fork point's (#3885 M7, M9)
+  ok   a change to tests/closures.json is measured against the older commit's closures: equal ones do not reach the capture, a moved env_drift entry does (#3885 M10)
+  ok   under tests/closure.py's rule a tree-identical ancestor continues the walk, it does not end it (#3885 M15)
+  ok   main()'s run from a light fork point hits the heavy push's entry, ref -> heavy commit; an empty cache misses under the fork point's key (#3885 M11)
+
+-- The per-span table is INERT (R11-CI-CASE-SELECT-P3)
+  ok   a diff touching only tests/case_closures.json scopes to no script (the table is INERT, no gate file), while the same diff with tests/case_select.py runs every script
+
+-- The tests/features.py freeze (R11-OWNER-FEATURES-SPLIT)
+  ok   tests/features.py keeps the freeze: every span id is in tests/features_frozen_budgets.json, its line count is at or below the manifest's, and every seam script's spans are at home
+  ok   the freeze manifest is its recorder's shape: an integer `lines`, a `seam_pins` map of span-id lists, and unique span ids covering every span case_select.split yields from tests/features.py
+  ok   null control (span ids): a section appended, inserted mid-file, or repeating an existing title is refused by name; the live text under the same manifest is not
+  ok   null control (lines): one line added inside an existing span is refused on `lines` alone; one line removed passes, so the freeze never refuses a move down
+  ok   null control (seam home): a dhw span in features_model.py is refused naming features_dhw.py; in features_dhw.py, or pinned in seam_pins, it passes; a seam header importing features.py and a script named for no seam are refused
