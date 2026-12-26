@@ -1,3 +1,4 @@
 1798271014 INIT r12-ciproxy-job-assistant-trysteer-a
 1798271025 HB alive
 1798271031 CKPT setup: identity pinned, checking out main 659aa761a9d8 snapshot e42f6295cc7d
+1798271117 HB waits for done-ciproxy
