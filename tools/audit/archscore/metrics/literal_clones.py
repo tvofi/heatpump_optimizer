@@ -150,7 +150,21 @@ def _type_nodes(tree: ast.Module) -> set[int]:
     return {id(y) for r in roots if r is not None for y in ast.walk(r) if not isinstance(y, ast.expr_context)}
 
 
-class _Normalise(ast.NodeTransformer):
+class _SameArms(ast.NodeTransformer):
+    def visit_BoolOp(self, n):
+        self.generic_visit(n)
+        return n.values[0] if SAME_ARMS and len({ast.dump(v) for v in n.values}) == 1 else n
+
+    def visit_IfExp(self, n):
+        self.generic_visit(n)
+        return n.body if SAME_ARMS and ast.dump(n.body) == ast.dump(n.orelse) else n
+
+
+def _size(e: ast.AST) -> int:
+    return sum(1 for y in ast.walk(e) if not isinstance(y, ast.expr_context))
+
+
+class _Normalise(_SameArms):
     def __init__(self, sigs: dict[str, list[str]] | None = None):
         self.sigs = sigs or {}
 
@@ -169,14 +183,6 @@ class _Normalise(ast.NodeTransformer):
                 n.args = []
             n.keywords = sorted(n.keywords, key=lambda k: k.arg or "")
         return n
-
-    def visit_BoolOp(self, n):
-        self.generic_visit(n)
-        return n.values[0] if SAME_ARMS and len({ast.dump(v) for v in n.values}) == 1 else n
-
-    def visit_IfExp(self, n):
-        self.generic_visit(n)
-        return n.body if SAME_ARMS and ast.dump(n.body) == ast.dump(n.orelse) else n
 
     def visit_Dict(self, n):
         self.generic_visit(n)
@@ -208,7 +214,7 @@ def specs(root: Path) -> dict[str, list[tuple[str, int]]]:
     """normalised spec -> its maximal occurrences (``module``, line), for every spec seen twice or more."""
     pkg = C.load(str(root))
     occ: dict[str, list[tuple[str, int, int]]] = defaultdict(list)
-    parent: dict[int, str] = {}
+    parent: dict[int, str] = {}  # id of an expression -> its nearest enclosing spec, whatever lies between
     consts = _module_constants(pkg) if INLINE_LOCALS else {}
     for m, mod in pkg.mods.items():
         known = _module_names(mod.tree) | _BUILTINS
@@ -239,15 +245,18 @@ def specs(root: Path) -> dict[str, list[tuple[str, int]]]:
             if not isinstance(x, _KINDS) or id(x) in skip:
                 continue
             loc, shadowed = local_of.get(id(x), (mod_consts, frozenset()))
-            if not is_spec(x, loc) or sum(1 for y in ast.walk(x) if not isinstance(y, ast.expr_context)) < MIN_NODES:
+            if not is_spec(x, loc) or _size(x) < MIN_NODES:
                 continue
-            form = copy.deepcopy(x)
+            form = _SameArms().visit(copy.deepcopy(x))  # before a size or a name is read, or (m or m).X hides m.X
+            if _size(form) < MIN_NODES:
+                continue
             if INLINE_LOCALS:
                 form = _Inline(loc, lambda a, m=m, sh=shadowed: _attr_constant(pkg, consts, m, a, sh)).visit(form)
             key = ast.dump(_Normalise(sigs).visit(form))
             occ[key].append((m, x.lineno, id(x)))
-            for y in ast.iter_child_nodes(x):
-                parent[id(y)] = key
+            for y in ast.walk(x):  # a nested spec comes later in the outer walk and overwrites this
+                if y is not x:
+                    parent[id(y)] = key
     dup = {k for k, v in occ.items() if len(v) > 1}
     out: dict[str, list[tuple[str, int]]] = {}
     for k in dup:

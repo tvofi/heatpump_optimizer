@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_schedule.py:_normalize GUARD_OFF c73643dc",
+  "old": "    if len(merged) == 1 and merged[0][0] <= 0.0 and merged[0][1] >= 24.0:",
+  "reason": "Equivalent (GUARD_OFF). _split_wrapping ends every window at 24.0 at most, and the grammar starts none before 0.0, so the guard returns [FULL_DAY] only where merged is already [(0.0, 24.0)], an equal value.",
+  "verdict": "equivalent"
+}
