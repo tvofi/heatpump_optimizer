@@ -25,7 +25,7 @@ features rc=0 (1142 s, logs/016.log)
 features_actuation rc=0 (129 s, logs/017.log)
 features_cycle rc=0 (6 s, logs/018.log)
 features_dhw rc=0 (7 s, logs/019.log)
-features_inputs: NOT RUN
+features_inputs rc=0 (68 s, logs/020.log)
 features_model: NOT RUN
 features_plan: NOT RUN
 features_surface: NOT RUN
