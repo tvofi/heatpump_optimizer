@@ -3,3 +3,4 @@
 1798278679 CKPT checkout detached at 29f5879b, clean snapshot 3ced310f51b2
 1798278726 CKPT apt libturbojpeg installed; stable HA = 2026.12.3 (PyPI latest); building py3.14 venv and running nightly_ha_local.sh detached snapshot 5f5d8e062629
 1798278758 CKPT batch G stable run launched detached (driver /root/driver-batchg.sh) snapshot 5721d2f1aafb
+1798278765 HB waits for done-batchg
