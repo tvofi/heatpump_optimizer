@@ -16018,7 +16018,7 @@ function attachAdvisorInbox(host, root) {
       openHaLink(host, "options", null);
       return;
     } else if (act === "show_entities") {
-      openHaLink(host, "entities", null);
+      openHaLink(host, "entities", null); globalThis.history.replaceState(null, "", "/config/entities"); globalThis.dispatchEvent(new CustomEvent("location-changed"));
       return;
     } else if (act === "diagnostics") {
       await downloadDiagnostics(host);
