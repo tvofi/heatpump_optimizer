@@ -1,7 +1,12 @@
 {
   "job_id": "fix-r12-owner-assistant-guide-1a-r3",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-4",
-  "claimed_at": "2026-12-26T16:49:24Z",
-  "updated_at": "2026-12-26T16:49:24Z"
+  "commit": "534d26267a065ffa8ce6522a1f40103e19ff28d0",
+  "pushed_refs": {
+    "refs/heads/handoff/r12-owner-assistant-guide-1a": "534d26267a065ffa8ce6522a1f40103e19ff28d0",
+    "refs/heads/handoff-body/r12-owner-assistant-guide-1a": "68c416c0f2fe3df972e9e387543f139d667caedf"
+  },
+  "note": "Fixed tests/golden/claimed_drift.txt at claims-for: 11.3.1 for 20 moving fixtures; all local checks and privacy guard passed.",
+  "updated_at": "2026-12-26T17:17:53Z"
 }
