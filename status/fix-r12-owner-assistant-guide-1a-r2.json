@@ -1,7 +1,12 @@
 {
   "id": "fix-r12-owner-assistant-guide-1a-r2",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-4",
-  "updated_at": "2026-12-26T14:41:52Z",
-  "note": "claimed by cloud-4"
+  "updated_at": "2026-12-26T15:41:14Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-owner-assistant-guide-1a",
+    "refs/heads/handoff-wip/r12-owner-assistant-guide-1a-body"
+  ],
+  "commit": "8bc3ccc0dd890ca77448a4701cfa52f45a581b35",
+  "note": "Merged origin/main (24 conflicts resolved, zero budget raises), removed duplicate return_sensor_shared; setup_check 222/222, config_flow_steps 1339/1339, golden strict ok, features_inputs 381/381"
 }
