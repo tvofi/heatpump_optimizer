@@ -17,3 +17,4 @@
 1798246347 CKPT merged D2 ca2af75a; proof and scoped scripts re-run snapshot 34db8ad81983
 1798246353 HB waits for done-proof
 1798246558 HB alive
+1798246626 HB waits for done-proof
