@@ -1,0 +1,13 @@
+RESULT 1 switch_end=on writes=1 wait_s=0.0xW right=yes
+RESULT 2 switch_end=off writes=0 wait_s=0.0xW right=yes
+RESULT 3 switch_end=on writes=1 wait_s=0.0xW right=yes
+RESULT 4 switch_end=off writes=0 wait_s=0.0xW right=yes
+RESULT 5 switch_end=off writes=0 wait_s=0.0xW right=yes
+RESULT 6 switch_end=off writes=0 wait_s=0.0xW right=yes
+RESULT 7 switch_end=off writes=0 wait_s=0.0xW right=yes
+RESULT 8 switch_end=off writes=0 wait_s=0.0xW right=yes
+RESULT 9 switch_end=off writes=0 wait_s=0.0xW right=yes
+RESULT 10 switch_end=off writes=1 wait_s=1.0xW right=yes
+RESULT 11 switch_end=on writes=2 wait_s=0.0xW right=yes
+RESULT 12 switch_end=off writes=0 wait_s=0.0xW right=yes
+RESULT 13 switch_end=off writes=0 wait_s=0.0xW right=yes

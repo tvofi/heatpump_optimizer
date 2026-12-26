@@ -1,0 +1,11 @@
+A dropout, unloaded: armed True listeners 0
+  removal -> on listeners 0
+B clean unload: on armed False listeners 0
+C reloaded, off by plan, stop -> on listeners 1
+D five reloads: listeners 1
+E failed setup: armed True listeners 0
+  -> off writes 0
+F slow answer 0.7 W -> on calls 1 wait 0.70 W
+G slow refusals -> off calls 2 wait 1.01 W armed True
+H off asked after the stop: calls [] armed False
+I after removal: listeners 0
