@@ -1,2 +1,3 @@
 1798261095 INIT r12-ciproxy-job-yardstick-own-settings-fa4cebec
 1798261111 CKPT started detached yardstick run for main own settings snapshot 81ea7f944221
+1798261122 HB waits for done-ciproxy-job-yardstick-own-settings-fa4cebec
