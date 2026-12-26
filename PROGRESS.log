@@ -30,3 +30,4 @@
 1798255953 HB waits for done-whole
 1798256228 HB waits for done-whole
 1798256500 HB waits for done-whole
+1798256515 DONE DONE ciproxy/outsidea-f0fca11d-r-gate VERDICT: FAIL (run.sh stress: 3 checks; production-call growth 1.054x on thermal_model.py, cop_law.py, valve_store.py); record on ref ciproxy/outsidea-f0fca11d-r-gate
