@@ -40,12 +40,12 @@ self-test bare-array-expansion rc=0 (2 s, logs/031.log)
 self-test push-names-the-host rc=0 (31 s, logs/032.log)
 self-test orchestrator-tick rc=0 (4 s, logs/033.log)
 self-test selftest-wiring rc=0 (45 s, logs/034.log)
-self-test review-strength-enumerator: NOT RUN
-self-test critical-path-and-flow: NOT RUN
-self-test dora-keys: NOT RUN
-self-test governance-cost: NOT RUN
-self-test body-patch: NOT RUN
-self-test regret-oracle: NOT RUN
+self-test review-strength-enumerator rc=0 (7 s, logs/035.log)
+self-test critical-path-and-flow rc=0 (2 s, logs/036.log)
+self-test dora-keys rc=0 (3 s, logs/037.log)
+self-test governance-cost rc=0 (4 s, logs/038.log)
+self-test body-patch rc=0 (36 s, logs/039.log)
+self-test regret-oracle rc=0 (40 s, logs/040.log)
 self-test self-tests-outside-seat: NOT RUN
 self-test cloud-dispatcher: NOT RUN
 self-test cloud-relay: NOT RUN
