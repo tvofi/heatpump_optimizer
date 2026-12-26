@@ -138,3 +138,4 @@
 1798258920 HB waits for reply-r12-p08
 1798259192 HB waits for reply-r12-p08
 1798259327 HB alive
+1798259469 DONE code at handoff/r12-simplify-p08 9e7ba119bd0eb19b2b76ecc0c2dbc0693f69d901, on D2 ca2af75a. BODY NOT PUBLISHED: body_push refuses while D2 is not on main; kept at handoff-wip/r12-simplify-p08-body bde38e69. Owed once D2 is on main: merge main, re-run the proof, body_push. Release condition NOT met: groups on a 30 L tank take 86 and 70 s. Open: t_typ_cold is worse in a plant losing 10 % more than planned
