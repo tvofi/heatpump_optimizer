@@ -252,7 +252,7 @@ class ThermalParameters:
     #: What a fit scaled the stored slab's mass and transfer by; the upper slab takes the same.
     upper_slab_fit: tuple[float, float] = (1.0, 1.0)
     #: ``emitters.floor_slabs``' memo, keyed on its inputs: a cache, not a parameter.
-    slabs_memo: tuple[tuple[Any, ...], Floors] | None = field(default=None, init=False, repr=False, compare=False)
+    _slabs_memo: tuple[tuple[Any, ...], Floors] | None = field(default=None, init=False, repr=False, compare=False)
     second_source: bool = False  # on the flow or in a room
     valve_flow_written: bool = False  # the plan's flow target is what the valve is written with
 

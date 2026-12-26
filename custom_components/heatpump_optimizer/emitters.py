@@ -77,8 +77,8 @@ def floor_slabs(p: ThermalParameters) -> Floors:
     its inputs, as the parameters' own are: a valved step asks for it."""
     key = (p.two_zone_enabled, p.upper_floor_emitter, p.lower_floor_emitter, p.slab_thermal_mass, p.slab_heat_transfer,
            p.heated_area_m2, p.upper_floor_area_ratio, p.upper_slab_fit)
-    if p.slabs_memo is not None and p.slabs_memo[0] == key:
-        return p.slabs_memo[1]
+    if p._slabs_memo is not None and p._slabs_memo[0] == key:
+        return p._slabs_memo[1]
     kinds = floor_kinds(p)
     m2, (mass_fit, transfer_fit) = p.heated_area_m2 * p.upper_floor_area_ratio, p.upper_slab_fit
     every = (
@@ -86,7 +86,7 @@ def floor_slabs(p: ThermalParameters) -> Floors:
              "upper_slab_temperature", "upper_slab"),
         Slab(len(kinds) - 1, p.slab_thermal_mass, p.slab_heat_transfer_floored, "slab_temperature", "slab"))
     floors = tuple(slab if kind == EMITTER_FLOOR else None for kind, slab in zip(kinds, every[-len(kinds):]))
-    p.slabs_memo = (key, floors)
+    p._slabs_memo = (key, floors)
     return floors
 
 

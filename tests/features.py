@@ -10345,7 +10345,7 @@ runtime_only = {
     "dhw_legionella_price_ceiling",  # from the price prior, set per solve
     "dhw_ready_margin_c",       # #11 feedback, set per solve from events
     "solar_aperture_scale",     # #36 learned, set per solve when gated on
-    "flow_curve_bias", "charge_offset_space_k", "charge_offset_dhw_k", "emitter_evidence",  # learned by flow_lift and emitter_evidence
+    "flow_curve_bias", "charge_offset_space_k", "charge_offset_dhw_k", "emitter_evidence", "upper_slab_fit",  # learned by flow_lift and emitter_evidence; sysid's fit
     "internal_gains_profile",   # #53 learned per-hour, set per solve
     "cop_scale",                # learned from measured power
     "cop_reference_temp",       # a property of the COP curve, not the house
@@ -10398,7 +10398,7 @@ def reachable(name: str) -> str | None:
 
 # Decided by several keys together (the written flow by mode, entity and kind); volume by the furnace toggle (#463): a lone CONF_WOOD_TANK_VOLUME
 # does not infer a tank, so the single-key probe cannot see it.
-toggle_gated = {"wood_tank_volume", "valve_flow_written"}
+toggle_gated = {"wood_tank_volume", "valve_flow_written", "heated_area_m2"}  # the area by both emitter answers
 probe = {name: reachable(name) for name in declared - runtime_only - validated_enums}
 # R10-COMBI-TANK (PR B, #3225) wires the combi store PR A landed as test-only
 # fields: each is reached by its own option key, never by another's. PR A's

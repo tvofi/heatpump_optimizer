@@ -12620,6 +12620,10 @@ R.check("the setup's emitter mass leaves the upper floor's air for its slab, and
         and all(abs(_fl_stored[_FL_FLOOR, _FL_FLOOR].envelope_thermal_mass - sum(_fl_entry(_FL_FLOOR, _FL_FLOOR)[k] for k in (
             "upper_floor_thermal_mass", "lower_floor_thermal_mass", "slab_thermal_mass"))) < 1e-12 for _ in (0,)),
         f"{[(c, _fl_stored[c].upper_floor_thermal_mass, _fl_entry(*c)['upper_floor_thermal_mass']) for c in _FL_COMBOS]}")
+_fl_big = _oe_P.from_config({**_fl_entry(_FL_FLOOR, _FL_FLOOR), _oe_c.CONF_HEATED_AREA: 200.0})
+R.check("the upper slab is its floor's part of the heated area; a mass set up for another area stays in the air",
+        abs(_oe_em.slabs(_fl_big)[0].mass - 0.045 * 60.0) < 1e-12 and abs(_oe_em.slabs(_fl_big)[0].transfer - 0.6) < 1e-12
+        and _fl_big.upper_floor_thermal_mass == _fl_entry(_FL_FLOOR, _FL_FLOOR)["upper_floor_thermal_mass"], str(_oe_em.slabs(_fl_big)))
 R.check("null: a mass the user typed is kept",
         all(_oe_P.from_config(_fl_entry(*c, upper_floor_thermal_mass=3.21)).upper_floor_thermal_mass == 3.21 for c in _FL_COMBOS))
 
