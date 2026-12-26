@@ -40866,6 +40866,7 @@ R.check(
 
 from datetime import date as _pt_date  # noqa: E402
 from heatpump_optimizer import store as _pt_store  # noqa: E402
+from heatpump_optimizer import store_schema as _pt_store_schema  # noqa: E402
 from heatpump_optimizer.optimizer import OptimizationConfig as _PtCfg  # noqa: E402
 
 
@@ -40947,7 +40948,7 @@ R.check(
 )
 _pt_bad_day = {"day": "2026-02-08", "sum": 1.0, "count": 0}
 _pt_restored = {"stale": {"days": _pt_days[:1]}}
-_pt_admit = lambda name, part: _pt_store.admitted("ledger", {"price_tiles": {name: part}})  # noqa: E731
+_pt_admit = lambda name, part: _pt_store_schema.admitted("ledger", {"price_tiles": {name: part}})  # noqa: E731
 price_tiles.restore(
     _pt_restored,
     {"target_plus_1": {"overrides": {"target_temp": 22.0}, "days": [*_pt_days[:2], _pt_bad_day, "junk"],
@@ -81878,7 +81879,7 @@ R.check(
 # method above is its caller. Drive it directly, and the load-time restatement
 # of a receipt frozen by the old sum.
 from heatpump_optimizer import ledger as _ux6_ledger  # noqa: E402
-from heatpump_optimizer.store import admitted as _ux6_admitted  # noqa: E402
+from heatpump_optimizer.store_schema import admitted as _ux6_admitted  # noqa: E402
 
 _ux6_pure = _ux6_ledger.freeze_month_report(
     _ux6_split._ledger, "2026-03", compressor_starts=7, contract_comparison={"month": "2026-03"},
@@ -82594,6 +82595,7 @@ from types import SimpleNamespace as _BstNS  # noqa: E402
 
 from heatpump_optimizer import pump_arbiter as _bst_pa  # noqa: E402
 from heatpump_optimizer import store as _bst_store  # noqa: E402
+from heatpump_optimizer import store_schema as _bst_store_schema  # noqa: E402
 from heatpump_optimizer.const import CONF_BUFFER_TANK_TEMP_ENTITY as _BST_TANK  # noqa: E402
 from heatpump_optimizer.const import CONF_FLOW_HEAT_C as _BST_CEIL_KEY  # noqa: E402
 from heatpump_optimizer.thermal_model import (  # noqa: E402
@@ -82771,7 +82773,7 @@ R.check(
     list(_bst_back.commands) == list(_bst_censored.commands)
     and list(_bst_back.idle) == list(_bst_censored.idle)
     and _bst_back.engaged == _bst_censored.engaged
-    and _bst_store.admitted("accuracy", {"accuracy": {"draw": _bst_doc}}),
+    and _bst_store_schema.admitted("accuracy", {"accuracy": {"draw": _bst_doc}}),
     f"{_bst_doc.get('samples', [])[:1]} idle {_bst_doc.get('idle')}",
 )
 
@@ -88333,6 +88335,7 @@ import math as _he_math  # noqa: E402
 from heatpump_optimizer import heat_energy as _he  # noqa: E402
 from heatpump_optimizer import coordinator as _he_cm  # noqa: E402
 from heatpump_optimizer import store as _he_store  # noqa: E402
+from heatpump_optimizer import store_schema as _he_store_schema  # noqa: E402
 from heatpump_optimizer.accuracy import (  # noqa: E402
     COP_REFUSED_DUTY_FLOOR as _HE_FLOOR,
     COP_REFUSED_SPAN_OPEN as _HE_OPEN,
@@ -88868,14 +88871,14 @@ R.check(
     and _bt_spent.space_settle_until is None,
     f"{_bt_restored} {_bt_down} {_bt_spent}",
 )
-_bt_store = _he_store._tries().get("boost", {})
+_bt_store = _he_store.domain_tries().get("boost", {})
 _bt_hdom = _bt_store.get("space_settle", {}).get("boosted_h", {}).get("")
 R.check(
     "the boost store declares the settling tail's lead past the longest overlay, and a "
     "boosted sum of any length from zero, or unknown; a negative one is out of its domain",
     getattr(_bt_store.get("space_settle", {}).get("until", {}).get(""), "ahead_h", None)
     == _fb_const.BOOST_SPACE_SETTLE_TAIL_MAX_HOURS
-    and [_he_store.in_domain(_bt_hdom, v) for v in (0.0, 0.5, None, -0.1)] == [True, True, True, False],
+    and [_he_store_schema.in_domain(_bt_hdom, v) for v in (0.0, 0.5, None, -0.1)] == [True, True, True, False],
     f"{_bt_store.get('space_settle')}",
 )
 # D1-s2-06: the restore reads a boosted sum against that declaration before
@@ -88901,7 +88904,7 @@ R.check(
     "start is still restored, one inside it is restored as stored, the declaration's ceiling "
     "is that span, and a run added to it does not overflow (D1-s2-06)",
     _bt_range == {1.5: (timedelta(hours=1.5), True), 3e10: (None, True), 1e14: (None, True)}
-    and [_he_store.in_domain(_bt_hdom, v) for v in (float(_bt_top), float(_bt_top + 1))] == [True, False]
+    and [_he_store_schema.in_domain(_bt_hdom, v) for v in (float(_bt_top), float(_bt_top + 1))] == [True, False]
     and _bt_longest._boosted_with(datetime.max, datetime.min) >= timedelta(hours=2 * _bt_top),
     f"{_bt_range}",
 )
@@ -89056,9 +89059,9 @@ _bt_far = (NOW + timedelta(hours=30)).isoformat()
 _bt_near = (NOW + timedelta(hours=11)).isoformat()
 _bt_loaded = _he_store._bound_instants(
     {"space_settle": {"until": _bt_far}, "space": {"until": _bt_far}},
-    _bt_bound, "boost", None, [], (), _he_store._tries()["boost"])
+    _bt_bound, "boost", None, [], (), _he_store.domain_tries()["boost"])
 _bt_kept = _he_store._bound_instants(
-    {"space_settle": {"until": _bt_near}}, _bt_bound, "boost", None, [], (), _he_store._tries()["boost"])
+    {"space_settle": {"until": _bt_near}}, _bt_bound, "boost", None, [], (), _he_store.domain_tries()["boost"])
 R.check(
     "a persisted tail past its declared look-ahead is bounded to it; one inside loads unchanged",
     _bt_loaded["space_settle"]["until"]
@@ -89605,8 +89608,8 @@ R.check(
     and _he_restored._heat_loss_anchors()["house_heat_loss_basis"] == "measured_heat"
     and _he_removed._heat_loss_anchors()["house_heat_loss_basis"] == "commanded"
     and _he_removed._house_heat_loss_scale == 1.3 and _he_removed_changed is False
-    and _he_store.admitted("thermal_learning", {"house_heat_loss_basis": "measured_heat"})
-    and not _he_store.admitted("thermal_learning", {"house_heat_loss_basis": "measured"}),
+    and _he_store_schema.admitted("thermal_learning", {"house_heat_loss_basis": "measured_heat"})
+    and not _he_store_schema.admitted("thermal_learning", {"house_heat_loss_basis": "measured"}),
     f"saved {_he_saved_payload['house_heat_loss_basis']} restored "
     f"{_he_restored._heat_loss_anchors()['house_heat_loss_basis']} removed "
     f"{_he_removed._heat_loss_anchors()['house_heat_loss_basis']} {_he_removed._house_heat_loss_scale}",
@@ -90016,7 +90019,7 @@ R.check(
     "healthy day names none (D15 L9)",
     _he_l9_bad["healthy"] is False and _he_l9_bad["unhealthy_input"] == "stale:outdoor_temp_entity"
     and _he_l9_good["healthy"] is True and _he_l9_good["unhealthy_input"] is None
-    and _he_store.admitted("snapshots", {"snapshots": [
+    and _he_store_schema.admitted("snapshots", {"snapshots": [
         {"healthy": False, "unhealthy_input": "stale:outdoor_temp_entity"}, {"healthy": True, "unhealthy_input": None}]}),
     f"bad {_he_l9_bad.get('healthy')} {_he_l9_bad.get('unhealthy_input')!r}; good "
     f"{_he_l9_good.get('healthy')} {_he_l9_good.get('unhealthy_input')!r}",
@@ -93605,7 +93608,7 @@ from heatpump_optimizer import sysid as _cp_sid  # noqa: E402
 from heatpump_optimizer.accuracy import AccuracyTracker as _CpTracker  # noqa: E402
 from heatpump_optimizer.entry_config import EntryConfig as _CpConfig  # noqa: E402
 from heatpump_optimizer.sensor import ModelStatusSensor as _CpStatus  # noqa: E402
-from heatpump_optimizer.store import admitted as _cp_admitted  # noqa: E402
+from heatpump_optimizer.store_schema import admitted as _cp_admitted  # noqa: E402
 from heatpump_optimizer.thermal_model import ceiling_probe_install as _cp_eligible  # noqa: E402
 
 R.section("R10-CEILING-PROBE: the experiment's step reaches the pump; the ceiling store")
@@ -101732,6 +101735,7 @@ R.check(
 # record for one bad cell, so a leaf declares it exactly when a bad value
 # measures the record lost, and declares "cell" when only the cell reads unset.
 from heatpump_optimizer import store as _mf_store  # noqa: E402
+from heatpump_optimizer import store_schema as _mf_store_schema  # noqa: E402
 _mf_good = _mf_arm_g.as_dict()
 _MF_BAD_CELLS = {"floor_kw": ("x", -1.0, True, [1]), "floor_since": ("x", -3, 1.5)}
 
@@ -101748,7 +101752,7 @@ def _mf_cost(leaf, value):
     return "record" if lost else repr(after)
 
 
-_mf_declared = {leaf: "record" if _mf_store._ACCURACY[f"draw/{leaf}"].whole else "cell"
+_mf_declared = {leaf: "record" if _mf_store_schema._ACCURACY[f"draw/{leaf}"].whole else "cell"
                 for leaf in _MF_BAD_CELLS}
 _mf_measured = {(leaf, repr(v)): _mf_cost(leaf, v) for leaf, vs in _MF_BAD_CELLS.items() for v in vs}
 R.check(
@@ -105983,6 +105987,7 @@ import json as _s2_json  # noqa: E402
 from harness import FakeEntry as _s2_entry  # noqa: E402
 from homeassistant.helpers import storage as _s2_storage  # noqa: E402
 from heatpump_optimizer import const as _s2_const, off_restore as _s2_off, store as _s2_store  # noqa: E402
+from heatpump_optimizer import store_schema as _s2_store_schema  # noqa: E402
 from heatpump_optimizer.coordinator import _storable_sample_count as _s2_count  # noqa: E402
 
 _s2_c = Coord(FakeHass({}), _s2_entry(data={
@@ -106086,7 +106091,7 @@ def _s2_load(name, pattern, leaf):
 
 
 _s2_rows = {"numeric": [], "flag": [], "other": [], "skipped": [], "unplaced": [], "admitted": [], "member": []}
-for _s2_name, _s2_table in _s2_store.DOMAINS.items():
+for _s2_name, _s2_table in _s2_store_schema.DOMAINS.items():
     for _s2_pat, _s2_dom in _s2_table.items():
         if isinstance(_s2_dom, str) or _s2_pat.endswith("~"):
             _s2_rows["skipped"].append((_s2_name, _s2_pat))
@@ -106096,7 +106101,7 @@ for _s2_name, _s2_table in _s2_store.DOMAINS.items():
             _s2_rows["unplaced"].append((_s2_name, _s2_pat, _s2_dom.kind))
             continue
         _s2_rows[_s2_kind].append((_s2_name, _s2_pat, _s2_dom.kind, _s2_load(_s2_name, _s2_pat, True)))
-        if _s2_kind == "numeric" and _s2_store.in_domain(_s2_dom, True):
+        if _s2_kind == "numeric" and _s2_store_schema.in_domain(_s2_dom, True):
             _s2_rows["admitted"].append((_s2_name, _s2_pat))
         if _s2_kind == "numeric" and _s2_dom.kind == "choice":
             _s2_member = _s2_dom.choices[0]

@@ -5447,6 +5447,7 @@ from harness import FakeEntry as _ZgEntry  # noqa: E402
 from harness import ha_setup_entry as _zg_setup_entry, ha_unload_entry as _zg_unload_entry  # noqa: E402
 from heatpump_optimizer import rooms as _zg_rooms  # noqa: E402
 from heatpump_optimizer import store as _zg_store  # noqa: E402
+from heatpump_optimizer import store_schema as _zg_store_schema  # noqa: E402
 from heatpump_optimizer import zone_groups as _zg  # noqa: E402
 
 R.section("R12-NZONE-SCHEMA: the stored zone groups, their refusals and the house that stores none")
@@ -5707,14 +5708,14 @@ _zg_mass = [_BrTP(**kw).envelope_thermal_mass for kw in (_ZG_ONE, _ZG_TWO)]
 R.check("the envelope's mass is the groups' masses and their slab", _zg_mass == [28.0, 29.0], str(_zg_mass))
 
 # -- the learned splits' declaration -----------------------------------------
-_zg_table = _zg_store.DOMAINS["thermal_learning"]
-_zg_keys = {k: [_zg_store.in_domain(_zg_table[f"zone_loss_{k}/~"], v, key=True)
+_zg_table = _zg_store_schema.DOMAINS["thermal_learning"]
+_zg_keys = {k: [_zg_store_schema.in_domain(_zg_table[f"zone_loss_{k}/~"], v, key=True)
                 for v in ("bath", "1-hall_2", "Bath", "", "a b", "b" * 33, 3)]
             for k in ("ratios", "samples", "anchors", "entities")}
 R.check("each learned map is keyed by a group id and by nothing else",
         all(got == [True, True, False, False, False, False, False] for got in _zg_keys.values()), str(_zg_keys))
 _zg_ends = (_in_const.LOWER_FLOOR_LOSS_RATIO_MIN, _in_const.LOWER_FLOOR_LOSS_RATIO_MAX)
-_zg_values = {k: [_zg_store.in_domain(_zg_table[f"zone_loss_{k}/*"], v) for v in probes] for k, probes in {
+_zg_values = {k: [_zg_store_schema.in_domain(_zg_table[f"zone_loss_{k}/*"], v) for v in probes] for k, probes in {
     "ratios": (*_zg_ends, _zg_ends[0] - 1e-6, _zg_ends[1] + 1e-6, None), "samples": (0, 3, -1, 1.5),
     "anchors": (0.1, None, 0.0), "entities": ("sensor.bath", None, 3)}.items()}
 R.check("a learned ratio is held to the lower floor's own range, and its count, anchor and sensor to theirs",

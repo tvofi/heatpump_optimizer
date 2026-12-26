@@ -95,6 +95,7 @@ from heatpump_optimizer.entry_config import EntryConfig  # noqa: E402
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator  # noqa: E402
 from heatpump_optimizer import coordinator as _coord_mod  # noqa: E402
 from heatpump_optimizer import store as _store  # noqa: E402
+from heatpump_optimizer import store_schema as _store_schema  # noqa: E402
 from heatpump_optimizer import price_tiles as _price_tiles_mod  # noqa: E402
 from heatpump_optimizer import price_model as _price_model  # noqa: E402
 from heatpump_optimizer.store import QuarantiningStore, _sanitize  # noqa: E402
@@ -650,7 +651,7 @@ async def _save_fault_log(coord):
 
 
 def _disk_store_name(key: str) -> str:
-    return _store.store_name(key) or key.replace(const.DOMAIN + "_" + ENTRY_ID + "_", "")
+    return _store_schema.store_name(key) or key.replace(const.DOMAIN + "_" + ENTRY_ID + "_", "")
 
 
 def _disk_store_key(store: str) -> str:
@@ -748,7 +749,7 @@ def _kinds_arm() -> None:
     guard) flips a row: a value the parse accepts but the shape refuses, and
     a value of the right shape the parse refuses.
     """
-    dom = _store.Domain
+    dom = _store_schema.Domain
     rows = [
         ("int refuses a float inside its range", dom("int", 0, 10), 1.5, False),
         ("int refuses an integer outside its range", dom("int", 0, 10), 11, False),
@@ -777,7 +778,7 @@ def _kinds_arm() -> None:
     ]
     bad = [
         label for label, domain, value, want in rows + keys
-        if _store.in_domain(domain, value, (label, domain, value, want) in keys) is not want
+        if _store_schema.in_domain(domain, value, (label, domain, value, want) in keys) is not want
     ]
     R.check("each kind's shape and parse conjuncts decide alone", not bad, f"{bad}")
 
@@ -801,7 +802,7 @@ def _kinds_arm() -> None:
     corpus += ["", "x", "2026-02-30", None, 2, True, b"2026-01-01", ["2026-01-01"]]
     day_rule = _price_model.is_iso_day
     wrong = [v for v in corpus if day_rule(v) != (isinstance(v, str) and v in writer)]
-    shared = [v for v in corpus if _store.in_domain(dom("day"), v) != (v is not None and v != "" and day_rule(v))]
+    shared = [v for v in corpus if _store_schema.in_domain(dom("day"), v) != (v is not None and v != "" and day_rule(v))]
     print(f"RESULT day_rule_corpus={len(corpus)} count")
     R.check(
         "the day rule admits exactly the writer's days, and the store's day domain is that rule",
@@ -815,7 +816,7 @@ def _kinds_arm() -> None:
     row = AccuracySample(when=_dt.datetime(2026, 1, 1, tzinfo=_dt.timezone.utc), predicted_power_kw=1.0,
                          actual_power_kw=1.0, predicted_temp=21.0, actual_temp=21.0, predicted_cost=None,
                          actual_cost=None, outdoor_temp=0.0).as_dict()
-    sample_paths = {k for k in _store.DOMAINS["debug"] if k.startswith("rows/#/accuracy_sample/")}
+    sample_paths = {k for k in _store_schema.DOMAINS["debug"] if k.startswith("rows/#/accuracy_sample/")}
     R.check(
         "the debug row declares exactly the accuracy sample's own fields under accuracy_sample",
         sample_paths == {f"rows/#/accuracy_sample/{k}" for k in row},
@@ -838,11 +839,11 @@ def _kinds_arm() -> None:
         f"{verdicts}",
     )
 
-    name = next(iter(_store.DOMAINS))
-    got = _store.store_name(f"{const.DOMAIN}_{ENTRY_ID}_{name}")
+    name = next(iter(_store_schema.DOMAINS))
+    got = _store_schema.store_name(f"{const.DOMAIN}_{ENTRY_ID}_{name}")
     R.check(
         "a store key names its DOMAINS entry, and a foreign key names none",
-        got == name and _store.store_name("no_such_entry_key") is None,
+        got == name and _store_schema.store_name("no_such_entry_key") is None,
         f"{got!r}",
     )
 
@@ -1774,7 +1775,7 @@ def _declared_ahead(key, data) -> dict:
     (``Domain.ahead_h``), read off the declaration, aliases resolved."""
     return {
         path: _dt.timedelta(hours=domain.ahead_h)
-        for path, is_key, domain, _v in _store.stored_fields(_store.store_name(key) or "", data)
+        for path, is_key, domain, _v in _store_schema.stored_fields(_store_schema.store_name(key) or "", data)
         if not is_key and domain is not None and domain.ahead_h
     }
 
@@ -1979,12 +1980,12 @@ def _store_rules_arm(by_name) -> None:
             _storage._DISK[key] = json.dumps(payload)
             coord = _build_coord()
             try:
-                asyncio.run(LOADERS[_store.store_name(key)](coord))
+                asyncio.run(LOADERS[_store_schema.store_name(key)](coord))
             except Exception as exc:  # noqa: BLE001 - the escape is the finding
-                lost.append(f"{label} in {_store.store_name(key)}: {type(exc).__name__}")
+                lost.append(f"{label} in {_store_schema.store_name(key)}: {type(exc).__name__}")
                 continue
             if not kept(coord):
-                lost.append(f"{label} in {_store.store_name(key)}: the store was dropped")
+                lost.append(f"{label} in {_store_schema.store_name(key)}: the store was dropped")
     _storage._DISK.clear()
     R.check(
         'a stored "" or "~" key is data, not a step into the declaration: '
@@ -2041,10 +2042,10 @@ def _store_rules_arm(by_name) -> None:
         "poisoned key": ({"1e300": 1}, True),
     }
     wrong = [label for label, (doc, want) in probes.items() if _store.quarantines(doc) is not want]
-    foreign = _store.off_domain("no_such_store_key", {"x": 1, "y": [2]})
+    foreign = _store_schema.off_domain("no_such_store_key", {"x": 1, "y": [2]})
     R.check(
         "quarantines() is the next load's scrub, keys included; a foreign key declares nothing",
-        not wrong and foreign == ["x", "x", "y", "y/0"] and _store.off_domain(acc_key, {}) == [],
+        not wrong and foreign == ["x", "x", "y", "y/0"] and _store_schema.off_domain(acc_key, {}) == [],
         f"wrong={wrong} foreign={foreign}",
     )
 
@@ -2248,8 +2249,8 @@ def _a6_off(store: str, payload, restored: bool = False) -> list[str]:
                 for o in _a6_off(name, held) if not (name == "snapshots" and "/learners/" in o)]
     return [
         "/".join(map(str, p)) + ("~" if k else "")
-        for p, k, d, v in _store.stored_fields(store, payload)
-        if d is None or not _store.in_domain(d, v, k)
+        for p, k, d, v in _store_schema.stored_fields(store, payload)
+        if d is None or not _store_schema.in_domain(d, v, k)
     ]
 
 
@@ -2420,7 +2421,7 @@ def _a6_whole_cost(store: str, seed, path, domain, savers) -> int:
     cost = 0
     before = dict(_leaf_paths(seed))
     lists = _a6_order_free_lists(path, domain)
-    for sub in [v for v in _a6_probes(domain)[0] + list(_A6_WRONG) if not _store.in_domain(domain, v)]:
+    for sub in [v for v in _a6_probes(domain)[0] + list(_A6_WRONG) if not _store_schema.in_domain(domain, v)]:
         mutant = json.loads(json.dumps(seed))
         _set_path(mutant, path, sub)
         after, esc = _a6_roundtrip(store, mutant, savers)
@@ -2436,7 +2437,7 @@ def _a6_whole_cost(store: str, seed, path, domain, savers) -> int:
 
 def _a6_store(store, seed, savers, out):
     """Drive one store's declared fields; append refusals to ``out``."""
-    for path, is_key, domain, value in _store.stored_fields(store, seed):
+    for path, is_key, domain, value in _store_schema.stored_fields(store, seed):
         if domain is None or not _a6_sampled(seed, path):
             continue
         # A ``whole`` declaration is a licence for a bad cell to cost its
@@ -2496,9 +2497,9 @@ def _duty_night_bounds_check() -> None:
     rows = []
     for slot in sorted(arbiter_record.NIGHT_KEYS):
         for key in (f"written/{slot}/0", f"night_before/{slot}"):
-            domain = _store.DOMAINS["pump_duty"][key]
+            domain = _store_schema.DOMAINS["pump_duty"][key]
             for value in (int(domain.lo) - 1, int(domain.lo), int(domain.hi), int(domain.hi) + 1):
-                rows.append((key, value, arbiter_record.writable(slot, value), _store.in_domain(domain, value)))
+                rows.append((key, value, arbiter_record.writable(slot, value), _store_schema.in_domain(domain, value)))
     split = [r for r in rows if r[2] != r[3]]
     R.check(
         "the duty record's loader admits a night register exactly where store.py declares it, "
@@ -2521,7 +2522,7 @@ def _duty_written_pair_check() -> None:
     """Each value field the three line-reverts touch is declared to drop its
     pair, and the loader does drop it, against literals rather than the table."""
     from heatpump_optimizer import arbiter_record
-    table = _store.DOMAINS["pump_duty"]
+    table = _store_schema.DOMAINS["pump_duty"]
     keys = ("written/silent/0", *(f"written/{slot}/0" for slot in _DUTY_EDGES))
     bare = [k for k in keys if table[k].whole != _DUTY_PAIR]
     split = []
@@ -2529,7 +2530,7 @@ def _duty_written_pair_check() -> None:
         domain = table[f"written/{slot}/0"]
         for value in (lo - 1, lo, hi, hi + 1):
             inside = lo <= value <= hi
-            if arbiter_record.writable(slot, value) is not inside or _store.in_domain(domain, value) is not inside:
+            if arbiter_record.writable(slot, value) is not inside or _store_schema.in_domain(domain, value) is not inside:
                 split.append((slot, value))
     at = "2026-01-10T06:00:00+00:00"
     doc = {"written": {
@@ -2563,7 +2564,7 @@ def _a6_order_free_arm(seeds, savers) -> dict:
     from heatpump_optimizer import tariff
 
     def marked(*keys):
-        table = {store: dict(t) for store, t in _store.DOMAINS.items()}
+        table = {store: dict(t) for store, t in _store_schema.DOMAINS.items()}
         for store, key, *why in keys:
             table[store][key] = table[store][key]._replace(order_free=why[0] if why else "planted")
         return _a6_order_free_refusals(table)
@@ -2596,7 +2597,7 @@ def _a6_order_free_arm(seeds, savers) -> dict:
     # one repairing it. The peaks: a loader dropping peak i with label j
     # (i != j), and the same marker with no partner named.
     draws, cell = seeds["dhw_draws"], ("reservoirs", "evening", 0)
-    ring = _store.DOMAINS["dhw_draws"]["reservoirs/*/#"]._replace(order_free="planted")
+    ring = _store_schema.DOMAINS["dhw_draws"]["reservoirs/*/#"]._replace(order_free="planted")
     real = LOADERS["dhw_draws"]
 
     def planted(change):
@@ -2617,13 +2618,13 @@ def _a6_order_free_arm(seeds, savers) -> dict:
     stored = tariff._stored_peaks
 
     def mispaired(values, days):
-        bad = [i for i, v in enumerate(values) if not _store.in_domain(_store.DOMAINS["accuracy"]["peaks/peaks/#"], v)]
+        bad = [i for i, v in enumerate(values) if not _store_schema.in_domain(_store_schema.DOMAINS["accuracy"]["peaks/peaks/#"], v)]
         if bad and isinstance(days, list) and len(days) > 1:
             i, j = bad[0], (bad[0] + 1) % len(days)
             values, days = [v for k, v in enumerate(values) if k != i], [d for k, d in enumerate(days) if k != j]
         return stored(values, days)
 
-    acc, peak = seeds["accuracy"], _store.DOMAINS["accuracy"]["peaks/peaks/#"]
+    acc, peak = seeds["accuracy"], _store_schema.DOMAINS["accuracy"]["peaks/peaks/#"]
     costs["peaks"] = _a6_whole_cost("accuracy", acc, ("peaks", "peaks", 0), peak._replace(order_free=peaks[2]), savers)
     costs["peaks unzipped"] = _a6_whole_cost(
         "accuracy", acc, ("peaks", "peaks", 0), peak._replace(order_free="planted"), savers)
@@ -2635,10 +2636,10 @@ def _a6_order_free_arm(seeds, savers) -> dict:
         tariff._stored_peaks = stored
     # Every flat cell-only list, the marker planted on it alone: the domain
     # the admission decides, printed for the reviewer to sort by meaning.
-    flat = {f"{store}:{key}": marked((store, key)) for store, table in sorted(_store.DOMAINS.items())
+    flat = {f"{store}:{key}": marked((store, key)) for store, table in sorted(_store_schema.DOMAINS.items())
             for key, d in sorted(table.items()) if not isinstance(d, str) and not d.whole
             and key.endswith("/#") and key.count("#") == 1}
-    return {"refused": _a6_order_free_refusals(_store.DOMAINS), "admission": admission, "flat": flat,
+    return {"refused": _a6_order_free_refusals(_store_schema.DOMAINS), "admission": admission, "flat": flat,
             "admitted": admitted, "costs": costs, "ring": len(draws["reservoirs"]["evening"])}
 
 
@@ -2796,7 +2797,7 @@ def _domain_arm() -> None:
         legacy_ring = json.loads(json.dumps(seeds["snapshots"]))
         for snap in legacy_ring["snapshots"]:
             snap["learners"]["thermal_learning"] = legacy_tl
-        legacy_fields = sum(1 for p, *_ in _store.stored_fields("thermal_learning", legacy_tl)
+        legacy_fields = sum(1 for p, *_ in _store_schema.stored_fields("thermal_learning", legacy_tl)
                             if p and p[0] in ("cop_baseline", "cop_health_cusum"))
         legacy_off = _a6_off("thermal_learning", legacy_tl) + _a6_off("snapshots", legacy_ring)
         legacy_back = _a6_roundtrip("thermal_learning", legacy_tl, savers)
@@ -2819,29 +2820,29 @@ def _domain_arm() -> None:
         # The cost probe's own control, through the same sweep: a ``whole``
         # planted on a cell-only leaf (the overdraw count) is refused, and the
         # configuration that keys the draw record is not.
-        fields = _store.stored_fields
+        fields = _store_schema.stored_fields
         planted = ("accuracy", "draw", "overdraws")
-        _store.stored_fields = lambda name, payload: [
+        _store_schema.stored_fields = lambda name, payload: [
             (p, k, d._replace(whole="planted") if p == planted and d else d, v)
             for p, k, d, v in fields(name, payload)]
         control_out = {"driven": 0, "refused": set(), "unreached": set(), "whole": {}, "cell": {}}
         try:
             _a6_store("accuracy", seeds["accuracy"], savers, control_out)
         finally:
-            _store.stored_fields = fields
+            _store_schema.stored_fields = fields
         whole_control = [control_out["whole"].get(f"accuracy:accuracy/draw/{leaf}")
                          for leaf in ("overdraws", "config/#")]
         # The cell half's control: the configuration that keys the draw record,
         # planted cell-only, is refused.
         keyed = ("accuracy", "draw", "config", 0)
-        _store.stored_fields = lambda name, payload: [
+        _store_schema.stored_fields = lambda name, payload: [
             (p, k, d._replace(whole="") if p[:3] == keyed[:3] and d else d, v)
             for p, k, d, v in fields(name, payload)]
         cell_out = {"driven": 0, "refused": set(), "unreached": set(), "whole": {}, "cell": {}}
         try:
             _a6_store("accuracy", seeds["accuracy"], savers, cell_out)
         finally:
-            _store.stored_fields = fields
+            _store_schema.stored_fields = fields
         cell_control = [r for r in _a6_cell_refusals(cell_out["cell"])
                         if r.startswith("accuracy:accuracy/draw/config/# ")]
         order_free = _a6_order_free_arm(seeds, savers)
@@ -2849,7 +2850,7 @@ def _domain_arm() -> None:
     finally:
         _dt_util.freeze(None)
         _dt_util.DEFAULT_TIME_ZONE = zone_before
-    fields = sum(len(_store.stored_fields(s, v)) for s, v in seeds.items())
+    fields = sum(len(_store_schema.stored_fields(s, v)) for s, v in seeds.items())
     for line in sorted(out["refused"]):
         print(f"  DOMAIN {line}")
     for line in sorted(out["unreached"]):
@@ -2960,8 +2961,8 @@ def _domain_arm() -> None:
     R.check(
         "the DHW profile's declared ceiling is dhw_learning's own (a literal, since that "
         "module imports the store)",
-        _store.DOMAINS["dhw_profile"]["hourly_profile/#"].hi == dhw_learning.DHW_PROFILE_MAX_INTENSITY,
-        f"declared={_store.DOMAINS['dhw_profile']['hourly_profile/#'].hi}",
+        _store_schema.DOMAINS["dhw_profile"]["hourly_profile/#"].hi == dhw_learning.DHW_PROFILE_MAX_INTENSITY,
+        f"declared={_store_schema.DOMAINS['dhw_profile']['hourly_profile/#'].hi}",
     )
     _overflow_sites()
     _finite_float_census()
@@ -3205,8 +3206,8 @@ def _load_admission_arm(by_name) -> None:
             doc = doc[0] if seg == "#" else doc["k" if seg == "*" else seg]
         return doc
 
-    fields = [(name, path, domain) for name, table in _store.DOMAINS.items() for path, domain in table.items()
-              if isinstance(domain, _store.Domain) and "~" not in path and not any(s.isdigit() for s in path.split("/"))]
+    fields = [(name, path, domain) for name, table in _store_schema.DOMAINS.items() for path, domain in table.items()
+              if isinstance(domain, _store_schema.Domain) and "~" not in path and not any(s.isdigit() for s in path.split("/"))]
     flags = [(n, p) for n, p, d in fields if d.kind == "flag"]
     truthy = [(n, p, bad) for n, p in flags for bad in ("false", "true", "", 1, 0, [], {"a": 1})
               if bad not in ({"a": 1}, []) and _leaf(asyncio.run(_loaded(n, _nest(p, bad))), p) is not None]
@@ -3674,7 +3675,7 @@ def _kept_document_arm(by_name) -> None:
         "stores": {"accuracy": {"accuracy": {"lead_pending": [[due, 12, 21.0]]}}}}}]}
     _storage._DISK[key] = json.dumps(ring)
     asyncio.run(LOADERS["snapshots"](_build_coord()))
-    declared = {p.rpartition("/")[2] for p in _store.DOMAINS["snapshots"] if "/before_reset/stores/" in p}
+    declared = {p.rpartition("/")[2] for p in _store_schema.DOMAINS["snapshots"] if "/before_reset/stores/" in p}
     R.check("a healthy undo point is not rewritten, and every store a reset keeps in one is declared (#4481)",
             _storage._DISK[key] == json.dumps(ring) and declared == {name for name, _ in cm._FACTORY_VOID},
             f"{_storage._DISK[key][:200]} {sorted(declared)}")
@@ -3725,7 +3726,7 @@ def _boundary_notes_arm(by_name) -> None:
         doc[path[-1]] = value
 
     def _epochs(name, doc):
-        return [(p, d, v) for p, is_key, d, v in _store.stored_fields(name, doc)
+        return [(p, d, v) for p, is_key, d, v in _store_schema.stored_fields(name, doc)
                 if not is_key and d is not None and d.epoch_s and v not in (None, "")]
 
     def _late(name, doc):
@@ -3750,7 +3751,7 @@ def _boundary_notes_arm(by_name) -> None:
         return next(d for k, _l, _z, d in handed if k == key), json.loads(_storage._DISK[key])
 
     undeclared, late, unsaved, told = [], [], [], []
-    undriven = {(name, pattern) for name, table in _store.DOMAINS.items() for pattern, d in table.items()
+    undriven = {(name, pattern) for name, table in _store_schema.DOMAINS.items() for pattern, d in table.items()
                 if not isinstance(d, str) and d.epoch_s}
     declared = len(undriven)
     unlogged: list[str] = []
@@ -3771,7 +3772,7 @@ def _boundary_notes_arm(by_name) -> None:
                     "ceiling": [[3.25, past, "probe"]], "sweep": {"start_s": past, "last_s": past},
                     "map_rows": {"start_min": f"{int(past // 60) - 30},{int(past // 60)}"},
                     "approach": {"entered_s": past, "ended_s": past, "seen_s": past}}
-            for path, is_key, dom, value in _store.stored_fields(name, doc):
+            for path, is_key, dom, value in _store_schema.stored_fields(name, doc):
                 if is_key or isinstance(value, bool) or (dom is not None and dom.epoch_s):
                     continue
                 if any(lo <= c <= hi for c in _cells(value) for _u, lo, hi in ranges) and (name, path) not in owned:
@@ -3792,7 +3793,7 @@ def _boundary_notes_arm(by_name) -> None:
             if name not in LEAD_OPT_OUTS:
                 if name == "pump_duty":  # a closed row, which the healthy seed has none of
                     iso["log"] = [{"start": far.isoformat(), "verdict": "ok"}]
-                keeps = any(d is not None and d.ahead_told for _p, _k, d, _v in _store.stored_fields(name, iso))
+                keeps = any(d is not None and d.ahead_told for _p, _k, d, _v in _store_schema.stored_fields(name, iso))
                 told += [name] * keeps
                 for home in (configured, ZoneInfo("Asia/Kolkata")):
                     _dt_util.DEFAULT_TIME_ZONE = home
@@ -3832,19 +3833,19 @@ def _boundary_notes_arm(by_name) -> None:
             not unlogged, f"{len(unlogged)}: {unlogged[:4]}")
     # The leaf rules, value by value: (declaration, stored, read as).
     now = t0.timestamp()
-    seconds = _store.Domain("real", epoch_s=1.0)
+    seconds = _store_schema.Domain("real", epoch_s=1.0)
     unset = seconds._replace(ahead_unset=True)
     rules = [
         (seconds, now + 5.0, now), (seconds, int(now) + 5, int(now)), (seconds, now - 5.0, now - 5.0), (seconds, True, True),
         (seconds, None, None), (unset, now + 5.0, None), (unset, now, now), (unset, now - 5.0, now - 5.0),
-        (_store.Domain("instant"), "2026-06-01T12:00:00Z", "2026-06-01T12:00:00Z"),
-        (_store.Domain("instant"), "2026-06-01T12:00:01Z", "2026-06-01T12:00:00+00:00"),
+        (_store_schema.Domain("instant"), "2026-06-01T12:00:00Z", "2026-06-01T12:00:00Z"),
+        (_store_schema.Domain("instant"), "2026-06-01T12:00:01Z", "2026-06-01T12:00:00+00:00"),
     ]
     wrong = [(d.kind, str(v)[:30], str(got)[:30]) for d, v, want in rules
              for got in [_store._bound_leaf(v, d, t0, _dt.timezone.utc)] if (got, type(got)) != (want, type(want))]
     R.check("a stamp ahead reads as the clock in its own type, or unset where an age is taken from it; "
             "one at the clock, inside it, or no stamp passes untouched (#4482)", not wrong, f"wrong={wrong}")
-    unset_fields = {p for table in _store.DOMAINS.values() for p, d in table.items() if getattr(d, "ahead_unset", False)}
+    unset_fields = {p for table in _store_schema.DOMAINS.values() for p, d in table.items() if getattr(d, "ahead_unset", False)}
     R.check("the ceiling samples and the approach clock, whose ages are read, are the fields read as unset when ahead (#4482)",
             {p.split("draw/")[-1] for p in unset_fields}
             == {"ceiling/#/1", "approach/entered_s", "approach/ended_s", "approach/seen_s"}, str(sorted(unset_fields)))
@@ -3856,7 +3857,7 @@ def _boundary_notes_arm(by_name) -> None:
     key, healthy = by_name["price_model"]
     named: list = []
     log_off, _store._log_off_domain = _store._log_off_domain, lambda st, data: named.extend(
-        _store.off_domain(st._key, data))
+        _store_schema.off_domain(st._key, data))
     try:
         for doc in (healthy, {**healthy, "undeclared": 1}):
             _storage._DISK[key] = json.dumps(doc)

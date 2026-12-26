@@ -5,7 +5,7 @@ Usage: python3 -I tools/audit/enumerate.py <universe> [--repo DIR] [options]
   d0-grid [--plane price-weather]   tests/profiles.py price x weather, x zones x dhw x plant x horizon
   d0-modules             package-internal import closure of optimizer.py + dhw_planner.py, plus coordinator.py
   d1-lifecycle           async_track_* / async_call_later / listener / task registrations and the entry points
-  d1-stores              store.py DOMAINS keys, and one `upgrade` line per earlier *_STORE_VERSION /
+  d1-stores              store_schema.py DOMAINS keys, and one `upgrade` line per earlier *_STORE_VERSION /
                          CONFIG_ENTRY_VERSION step
   d1-inputs              every configured entity slot: a config_flow.py `_F` key behind an entity selector,
                          and each key entry_config.py's FACTORY_KEPT keeps as an entity assignment
@@ -225,10 +225,10 @@ def d0modules(repo, **_):
 
 def d1stores(repo, **_):
     out = []
-    st = parse(repo / PKG / "store.py")
+    st = parse(repo / PKG / "store_schema.py")
     d = const_assign(st, "DOMAINS")
     if not isinstance(d, ast.Dict):
-        raise Refuse("no DOMAINS dict literal in store.py")
+        raise Refuse("no DOMAINS dict literal in store_schema.py")
     for k in d.keys:
         if isinstance(k, ast.Constant):
             out.append(f"store {k.value}")
@@ -1047,7 +1047,8 @@ def plant(root):
     w(f"{PKG}/entry_config.py", "_WIRING: dict = {const.CONF_W_SENSOR: 'an entity assignment', const.CONF_NAME: 'the name'}\n"
       "FACTORY_KEPT = MappingProxyType({**{key: 'an entity assignment' for name, key in vars(const).items()\n"
       "    if name.startswith('CONF_') and isinstance(key, str) and key.endswith('_entity')}, **_WIRING})\n")
-    w(f"{PKG}/store.py", "K = 'b'\nDOMAINS = {'a': {}, K: {}}\nLEDGER_STORE_VERSION = 2\nMAP_STORE_VERSION: Final = 1\n")
+    w(f"{PKG}/store.py", "LEDGER_STORE_VERSION = 2\nMAP_STORE_VERSION: Final = 1\n")
+    w(f"{PKG}/store_schema.py", "K = 'b'\nDOMAINS = {'a': {}, K: {}}\n")
     w(f"{PKG}/__init__.py", "".join(f"async def {f}(h, e):\n    pass\n" for f in ENTRY) + "def helper():\n    pass\n")
     w(f"{PKG}/optimizer.py", "from .y import z\nfrom . import w\ndef _multi_start_minimize():\n    pass\ndef go(c):\n    return _multi_start_minimize() or go(c)\n")
     w(f"{PKG}/y.py", "from custom_components.heatpump_optimizer.v import q\nimport custom_components.heatpump_optimizer.u\n"
@@ -1133,7 +1134,7 @@ PLANTED = [
      put("tests/profiles.py", "def prices(profile, s):\n    pass\ndef weather(profile, s):\n    pass\n")),
     ("d0-modules", {}, 8, cut(f"{PKG}/y.py", "import custom_components.heatpump_optimizer.u\n"), 7, rm(f"{PKG}/optimizer.py")),
     ("d1-lifecycle", {}, 2 + len(ENTRY), cut(X, "    async_track_time_interval(1)\n"), 1 + len(ENTRY), both(put(X, ""), put(f"{PKG}/__init__.py", ""))),
-    ("d1-stores", {}, 6, cut(f"{PKG}/store.py", ", K: {}"), 5, put(f"{PKG}/store.py", "")),
+    ("d1-stores", {}, 6, cut(f"{PKG}/store_schema.py", ", K: {}"), 5, put(f"{PKG}/store_schema.py", "")),
     ("d1-inputs", {}, 6, cut(CF, "    _F('s', CONF_F_SENSOR, '', widget=_entity_of('sensor')),\n"), 5,
      both(put(CF, ""), put(f"{PKG}/entry_config.py", "FACTORY_KEPT = {}\n"))),
     ("d1-solve-state", {}, 3, cut(CO, "self.a)", "None)"), 2, put(CO, "")),

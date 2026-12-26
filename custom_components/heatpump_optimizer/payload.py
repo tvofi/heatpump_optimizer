@@ -32,7 +32,7 @@ Every other report is fixed-shape and typed, including the ones the first draft
 kept open (``solar_diagnostics``, ``ecl110_last_payload``, ``sensor_advisor``,
 ``Narrative.items``, ``FreqControl.map``, ``last_diagnosis``, ``fuse_advisor``
 and ``ManualPlan.released_space`` / ``released_dhw``): each has a closed shape
--- ``fuse_advisor`` is admitted from the store only through ``store.admitted``'s
+-- ``fuse_advisor`` is admitted from the store only through ``store_schema.admitted``'s
 declared keys, ``released_*`` are never saved -- and a producer whose literal
 mypy now checks. Values read through a coordinator's hubs are checked too:
 ``_ctx_of`` types them, where ``getattr(self, "_ctx", self)`` was ``Any``.

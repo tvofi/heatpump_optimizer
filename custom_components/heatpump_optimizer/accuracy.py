@@ -38,6 +38,7 @@ from .const import (
     COP_SCALE_MIN,
     COP_TRACKING_ERROR_GATE,
     HISTORY_LENGTH,
+    LEAD_BUCKETS,
     HOUSE_HEAT_LOSS_SCALE_MAX,
     HOUSE_HEAT_LOSS_SCALE_MIN,
     finite_float,
@@ -158,10 +159,10 @@ class AccuracySample:
         )
 
 
-#: Lead-time buckets, hours (T5 #16). The margin a plan needs against its
-#: own uncertainty grows with how far ahead the promise was made; these
-#: are the distances at which that growth is measured.
-LEAD_BUCKETS: tuple[float, ...] = (1.0, 3.0, 6.0, 12.0, 24.0)
+# Lead-time buckets, hours (T5 #16). The margin a plan needs against its
+# own uncertainty grows with how far ahead the promise was made; these
+# are the distances at which that growth is measured.
+
 #: EWMA rate per scored prediction — weeks-scale, like every other slow
 #: statistic here.
 LEAD_SIGMA_ALPHA = 0.05

@@ -322,7 +322,7 @@ def replay_kwh(step: Callable[..., Any], model: Any, *args: Any) -> tuple[float,
 
 
 def payload(flags: HybridFlags) -> dict[str, bool]:
-    """The stored record (``store.DOMAINS["hybrid_source"]``)."""
+    """The stored record (``store_schema.DOMAINS["hybrid_source"]``)."""
     return {"enabled": flags.enabled, "manual": flags.manual}
 
 

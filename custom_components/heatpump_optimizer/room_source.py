@@ -693,7 +693,7 @@ def occupancy_evidence(states: Mapping[str, SlotState]) -> Evidence:
 
 
 def dump(states: Mapping[str, SlotState], config: Mapping[str, Any] | EntryConfig | None, now: datetime) -> dict[str, Any]:
-    """Serialize stored state for ``store.DOMAINS['room_source']``."""
+    """Serialize stored state for ``store_schema.DOMAINS['room_source']``."""
     active = {spec.slot: spec for spec in specs(config)}
     out: dict[str, Any] = {}
     for s, spec in active.items():
