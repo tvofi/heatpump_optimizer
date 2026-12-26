@@ -1,6 +1,10 @@
 {
   "job_id": "desrev-r12-seam-actuation-feedback-p2-d3d07bbb",
   "worker": "cloud-3",
-  "state": "claimed",
-  "updated_at": "2026-12-26T18:04:33Z"
+  "state": "done",
+  "updated_at": "2026-12-26T18:55:48Z",
+  "pushed_refs": [
+    "refs/heads/design-verdict/r12-seam-actuation-feedback-p2@79c539057537f89f460a858b6d3da2b01218a3e8"
+  ],
+  "note": "Design review: revise d3d07bbbeab89109a24387e3f54da35b3f5cff37: ceiling inversion, #4654 default-config mismatch, vacuous m6_solver rows, and multi-phase Flow regressions omitted from Decisions. Orphan verdict with ev/HEAD.txt and ref_privacy exit 0."
 }
