@@ -15,3 +15,4 @@
 1798244019 CKPT whole.py run: tests/features_plan.py rc=1 (non-zero). Run continues. snapshot 8596548ef8d0
 1798244026 HB waits for done-whole
 1798244163 HB alive
+1798244298 HB waits for done-whole
