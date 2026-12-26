@@ -29,3 +29,13 @@ lane plan: 4 lane(s) for 45 script(s), bound 4
   [02:05:16] record tests/features_model.py 
   [02:05:47] done   tests/optimality.py (exit 0)
   [02:05:47] record tests/cycle_lane.py 
+  [02:06:59] done   tests/arch_score.py (exit 0)
+  [02:06:59] record tests/arch_score_head.py 
+  [02:07:12] done   tests/features_model.py (exit 0)
+  [02:07:12] record tests/plan_view.py 
+  [02:07:15] done   tests/plan_view.py (exit 0)
+  [02:07:15] record tests/card.mjs 
+  [02:08:24] done   tests/cycle_lane.py (exit 0)
+  [02:08:24] record tests/features_surface.py 
+  [02:08:36] done   tests/arch_score_head.py (exit 0)
+  [02:08:36] record tests/class_ratchet.py 
