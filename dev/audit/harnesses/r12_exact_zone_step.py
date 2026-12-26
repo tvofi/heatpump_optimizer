@@ -22,7 +22,7 @@ loses as it is cut finer is its own error, not a better plan.
 """
 import os
 
-for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
     os.environ.setdefault(_v, "1")
 import dataclasses
 import json
@@ -336,6 +336,7 @@ def timing(*counts):
             O.HeatPumpOptimizer._solve_objectives = _spy
             cpu = {name: min(solve(law, problem)[1] for _ in range(2)) for name, law in (("old", OLD), ("new", NEW))}
             print(f"{k} groups, {label}: old {cpu['old']:.1f} s, new {cpu['new']:.1f} s, ratio {cpu['new'] / cpu['old']:.2f}", flush=True)
+    print(f"RESULT thread_factor={time.process_time() / time.thread_time():.2f}")
 
 
 if __name__ == "__main__":
