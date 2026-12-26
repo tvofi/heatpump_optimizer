@@ -312,3 +312,5 @@
   ok   a result body, with no handoff/<topic>, names no Code: (null control)
   ok   and refuses a body the review packet's handoff refusals refuse, naming the signal and pushing nothing (P256)
   ok   and pushes, saying so, when the handoff refusals cannot be run (rc 3 is never a refusal)
+  ok   and refuses a body whose carry its group does not hold, naming it and pushing nothing (CARRY 11)
+  ok   and pushes, saying so, when the roster cannot be read (rc 3 is never a refusal)
