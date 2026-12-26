@@ -8092,6 +8092,13 @@ R.check(
     _al_latch == [0.0, 0.0, 0.5] and _al_lr.run_open is None and _al_idle.plan is _al_lc._optimization_result,
     f"{_al_latch} {_al_lr.run_open}",
 )
+_al_bc, _al_br = _al_dhw(tank=45.0)
+_al_bh = SimpleNamespace(active=lambda channel, _now: _al_bh.on and channel == _ca_boost.CHANNEL_DHW, on=False)
+_al_ends = []
+for _al_bh.on in (False, True, False):
+    _al_ends.append(_ca_pa._effective(_al_br, _al_bh, _al_bc.arbiter_inputs(), _FB_T0 + timedelta(minutes=16)).plan.dhw_power_schedule[1])
+R.check("a hot-water boost serves a run judged closed, and once it ends inside the step the run is judged again",
+        _al_ends == [0.0, 2.0, 0.0], f"{_al_ends}")
 _al_short = _al_dhw(tank=45.0)[0]
 _al_short._optimization_result.dhw_power_schedule = [0.0]
 try:
@@ -8252,12 +8259,12 @@ R.check("a boost keeps an open run and its charge, probe or none, and drops only
         _al_over == {None: ((True, True),) * 2, 40.0: ((True, True),) * 2, 45.0: ((False, False), (None, False))}, f"{_al_over}")
 _al_left = _al_dhw()[1]
 _al_step(_al_dhw()[0], 1)
-_al_left.run_open = _al_left.charge = True
+_al_left.run_open, _al_left.charge, _al_left.charge_peak_c = True, True, 47.0
 _al_ds.drop_run(_al_left, True)
-_al_stays = (_al_left.run_open, _al_left.charge)
+_al_stays = (_al_left.run_open, _al_left.charge, _al_left.charge_peak_c)
 _al_ds.drop_run(_al_left, False)
 R.check("a pass outside Control forgets the run and the charge; one under it does not",
-        _al_stays == (True, True) and (_al_left.run_open, _al_left.charge) == (None, None),
+        _al_stays == (True, True, 47.0) and (_al_left.run_open, _al_left.charge, _al_left.charge_peak_c) == (None, None, None),
         f"{_al_stays}")
 
 
