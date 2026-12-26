@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/heat_price.py:raw_heat_prices BOOLOP 5f946e25",
+  "killed_by": "tests/features_model.py",
+  "old": "    out: list[float | None] = [p / c if p == p and c > 0.0 else None for p, c in zip(price.tolist(), cop.tolist(), strict=False)]",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`out: list[float | None] = [p / c if p == p or c > 0.0 else None for p, c in zip(price.tolist(), cop.tolist(), strict=False)]`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}

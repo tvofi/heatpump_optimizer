@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/whatif.py:_can_bind RETURN_DEL 2636c92f",
+  "killed_by": "tests/features_model.py",
+  "old": "    return {k: v for k, v in overrides.items() if k != \"power_cap_kw\" or float(v) < pump_max_kw}",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}

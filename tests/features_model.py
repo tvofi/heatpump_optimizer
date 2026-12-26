@@ -7460,6 +7460,8 @@ R.check(
     repr((_hm_tm.delivered_heat_kw(_pf_p, 1.05, 5.0), _pf_dhw, _pf_both[4][1], _pf_dhw_want, _pf_dhw_solo, _pf_carnot_eq)),
 )
 
+from heatpump_optimizer import whatif as _fs_whatif  # noqa: E402
+
 # The series coercion behind heat_price reads each element as finite_float does,
 # on the all-float pass and on the mixed one.
 _fs_odd = (None, float("nan"), float("inf"), True, "2.5", 10**400, -float("inf"))
@@ -7472,6 +7474,7 @@ R.check(
     and _hpr.raw_heat_prices([1.5], [3.0, 3.0], 3, False) == [0.5, None, None]
     and _hpr.raw_heat_prices([1.5, 1.5], [3.0], 2, False) == [0.5, None]
     and _hpr.raw_heat_prices([1.5, 1.5], [3.0, 0.0], 2, False) == [0.5, None]
+    and _hpr.raw_heat_prices([1.5], [0.5], 1, False) == [3.0]  # a COP under 1 still divides
     and _hpr.raw_heat_prices([1.5, 1.5], [3.0, 3.0], 2, True) == [None, None],
     repr((_fs_raw, _fs_cop)),
 )
@@ -7499,6 +7502,38 @@ R.check(
     and _fs_levels([0.0, None, 1.0], [4.0, 4.0]) == [0.0, 0.0, 1.0],
     repr((_fs_levels(_fs_mixed, []), _fs_levels(_fs_floats, []), _fs_levels([1.0] * 7, _fs_mixed))),
 )
+
+with mock.patch.object(_hpr, "finite_float", side_effect=_hpr.finite_float) as _fs_seen:
+    _fs_plain = _hpr.raw_heat_prices([1.5, 2.0], [3.0, 4.0], 2, False)
+R.check("a series of plain floats, as a solve's own is, is read in one pass, no call per value",
+        _fs_plain == [0.5, 0.5] and _fs_seen.call_count == 0, repr((_fs_plain, _fs_seen.call_count)))
+
+
+def _fs_pair(ask):
+    """(solves, the what-if plan is the live one) of one fresh steady pair under ``ask``, the pump's maximum 4 kW."""
+    job = (_NS_P6(model=_NS_P6(params=_NS_P6(max_electrical_power=4.0))), 0)
+    ran = []
+
+    async def solve(_job):
+        ran.append(1)
+        return len(ran)
+
+    pair = _fs_whatif.steady_pair(_fs_whatif.WhatIfState(), job, lambda _asked: job, solve, ask)
+    live, sim = asyncio.run(pair)
+    return len(ran), live == sim
+
+
+_fs_pairs = [_fs_pair(ask) for ask in (
+    {"power_cap_kw": 4.0}, {"power_cap_kw": 1000.0}, {"power_cap_kw": 3.99}, {"power_cap_kw": 1000.0, "min_temp": 20.0})]
+R.check("a power cap at or above the pump's maximum is not solved again; one under it, or an ask beside it, is",
+        _fs_pairs == [(1, True), (1, True), (2, False), (2, False)], repr(_fs_pairs))
+
+from heatpump_optimizer.price_model import known_prices_for as _fs_known  # noqa: E402
+
+_fs_at = _pl_dt(2026, 1, 5, 3, tzinfo=_pl_tz.utc)
+_fs_rows = [{"starts_at": _fs_at.isoformat(), "total": 1.5}]
+_fs_cover = [_fs_known(_fs_rows, [_fs_at.replace(hour=h, minute=m)]) for h, m in ((3, 0), (3, 45), (4, 0), (2, 45))]
+R.check("a price row covers its own hour and nothing before or after it", _fs_cover == [[1.5], [1.5], [], []], repr(_fs_cover))
 
 _vs_p = _hm_tm.ThermalParameters(two_zone_enabled=True, mixing_valve_mode="manual", upper_floor_area_ratio=0.35)
 R.check(

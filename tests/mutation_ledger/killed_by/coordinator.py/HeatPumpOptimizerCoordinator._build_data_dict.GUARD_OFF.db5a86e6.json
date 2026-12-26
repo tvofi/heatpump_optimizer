@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._build_data_dict GUARD_OFF db5a86e6",
-  "killed_by": "tests/typing_ruler.py",
-  "old": "            if (room_view := room_source.view(room_source.states_for(self), ctx._config)) is not None:",
-  "reason": "Recorded by the R12-CLASS-CLOSE-PRODUCT part 2 fixer (tests/typing_ruler.py, --mypy): GUARD_OFF (`if False:`) took it from rc=0 to rc=1."
-}

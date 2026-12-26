@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/heat_price.py:_heat_cops CMP_BOUND a68e6c05",
+  "killed_by": "tests/features_model.py",
+  "old": "    levels[:len(other)] += np.where(levels[:len(other)] > 0.0, other, 0.0)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`levels[:len(other)] += np.where(levels[:len(other)] >= 0.0, other, 0.0)`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=5."
+}

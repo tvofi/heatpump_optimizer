@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/heat_price.py:_heat_cops RETURN_DEL c476ba3b",
-  "killed_by": "tests/features_plan.py",
-  "old": "    return derated_cops(out, np.broadcast_to(partload_at(thermal_params, np.array(levels)), len(levels)))",
-  "reason": "Recorded by the R12-CLASS-CLOSE-PRODUCT part 2 fixer (tests/features_plan.py, its header and the R12-CLASS-CLOSE-PRODUCT section, to the first red): RETURN_DEL (`pass`) took it from rc=0 to rc=1."
-}

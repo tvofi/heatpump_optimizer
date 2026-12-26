@@ -32985,7 +32985,7 @@ async def _st_tiles():
     """A rotation of the three tiles and the fuse advisor after one solve:
     (measured, held) solves per caller, and what each tile recorded."""
     coord = await _st_coord(extra={
-        "price_tiles_enabled": True, "main_fuse_amperes": 20, "main_fuse_phases": 3})
+        "price_tiles_enabled": True, "main_fuse_amperes": 20, "main_fuse_phases": 1})
     price_tiles.book(coord).clear()
     record = _solve_record_now(coord)
     names = [name for name, _ in price_tiles.specs(record.config, record.params.max_electrical_power)]
