@@ -2,7 +2,7 @@ R12-SIMPLIFY-P11 (judge group P11, audit/r12-special-cases-judge b752a0e03207): 
 
 ## Head
 
-1d69846ffb66b062c2d975588f0ad35f5601df9b
+6dab17757ca6c7319dd732a2d0f36baa07d5731e
 
 ## Removed, one line each (what decided it: judge row; proof under Null control)
 
@@ -56,6 +56,23 @@ The two away-fallback checks and states without setback_temperature (given one);
 ## Architecture score
 
 n/a: tools/audit/archscore/score.py was killed for memory on this box (rc 137); not measured.
+
+## D2 overlap, file by file
+
+Handed off on candidate ca2af75a9dac by the coordinator's order (CMD 4). No line of this diff is in the solve's stopping rule or in the price steps. Files D2 also changes, and what this diff does in each:
+
+- optimizer.py: five `mixing_valve.buffer_modelled(...)` calls become `p.buffer_modelled`.
+- coordinator.py: capacity arguments dropped from meter calls; `_space_evidence` becomes `learning_freeze.space_evidence` at its eight callers.
+- thermal_model.py: the buffer_modelled property, extend_dhw_temps without tank_law, fully_metered gone, the G1 one-line cuts.
+- valve_store.py: one store law and one wood_share; single_valve_rates and valve_two_zone_delivery lose defaults.
+- zone_physics.py: step_legacy_two_zone defaults, one solar line.
+- away.py, heat_energy.py, wood_fuel.py, learning_freeze.py: D2 does not touch them.
+
+Every before/after figure here, the 50-scenario equality included, is provisional until rerun on D2's named head. No combi code is edited.
+
+## Unpinned sites
+
+The rewritten lines of this diff are new mutation sites (ci_predict "ADDED UNPINNED" in away.py, coordinator.py, heat_energy.py, learning_freeze.py, optimizer.py, thermal_model.py, valve_store.py, wood_fuel.py). They are NOT pinned: pinning needs a mutant run per site, not done on this box; `mutation-autofix` pins the killed ones once a pull request exists. The pins of deleted lines are removed.
 
 ## Red checks
 
