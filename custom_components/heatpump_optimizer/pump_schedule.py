@@ -253,9 +253,9 @@ def tank_stop(house: TankHouse, was: TankStop, now: datetime) -> TankStop:
     """The stop a proven tank adds to today's answer; it never starts the pump.
 
     It begins with the warmest zone at the top of its band and every zone over
-    the day's highest target, where the plan finds that the stand pays
-    (``TankHouse.pays``): heat held back that saves no bought heat only comes
-    out later, into a day as warm. It holds while every zone is over that target.
+    the day's highest target, where the plan finds that it pays (``TankHouse.pays``).
+    Heat held back that saves no bought heat only comes out later, into a day as
+    warm. It holds while every zone is over that target.
     :func:`_may_stand` ends it at once. Its other changes wait
     :data:`STOP_WAIT_S`. A stand of :data:`STAND_MAX_S` is broken for
     :data:`EXERCISE_S`. A clock set back leaves the age unknowable: no wait."""
