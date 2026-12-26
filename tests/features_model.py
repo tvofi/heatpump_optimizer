@@ -11976,20 +11976,25 @@ _oe_airs = [[a.tolist() for a in _oe_zg.zone_temperatures(p, _oe_state)] for p i
 R.check("one zone stands at the room, two floors at their own temperatures, groups the state does not hold at the room, each over the house's slab",
         _oe_airs == [[[20.5], [26.0]], [[21.5, 4.0], [26.0, 26.0]], [[20.5, 20.5], [26.0, 26.0]]], f"{_oe_airs}")
 
-_oe_split = {name: [(z.zone_id, z.sensor_keys, z.place, z.base_u) for z in _zl.split_zones(p, c)] for name, p, c in (
+_oe_heard = _oe_groups("g0", "lower")
+_oe_heard = replace(_oe_heard, zone_groups=(_oe_heard.zone_groups[0], replace(_oe_heard.zone_groups[1], thermal_mass_kwh_per_k=6.5)))
+_oe_keys = [_zl.split_keys(p) for p in (_oe_one, _oe_two, _oe_groups("g0"), _oe_heard)]
+R.check("every zone after the first has one key among the splits, the lower floor's no group's", _oe_keys == [(), (_zl.LOWER,), (), ("lower",)], f"{_oe_keys}")
+_oe_split = {name: [(z.zone_id, z.sensor_keys, z.place, z.base_u, z.capacity) for z in _zl.split_zones(p, c)] for name, p, c in (
     ("floors", _oe_two, _oe_has), ("floors, no probe", _oe_two, _oe_blind), ("one zone", _oe_one, _oe_has),
-    ("a group called lower", _oe_groups("g0", "lower"), _oe_blind), ("one group", _oe_groups("g0"), _oe_has))}
-R.check("the lower floor learns under its own key and freezes on its probe; a group called lower learns under its id, on its own thermometer; one zone or one group has no split",
-        _oe_split == {"floors": [(_zl.LOWER, ("lower_floor_temp_entity",), 1, _oe_two.lower_floor_heat_loss)], "floors, no probe": [], "one zone": [],
-                      "a group called lower": [("lower", (), 1, _oe_groups("g0", "lower").zone_loss_bases[1])], "one group": []}, f"{_oe_split}")
+    ("a group called lower", _oe_heard, _oe_blind), ("a group nothing reads", replace(_oe_heard, zone_groups=tuple(
+        replace(g, sensor_entity=None) for g in _oe_heard.zone_groups)), _oe_has), ("one group", _oe_groups("g0"), _oe_has))}
+R.check("the lower floor learns under its own key and freezes on its probe; a group called lower learns under its id, on its own thermometer and not without one; one zone or one group has no split",
+        _oe_split == {"floors": [(_zl.LOWER, ("lower_floor_temp_entity",), 1, _oe_two.lower_floor_heat_loss, _oe_two.lower_floor_thermal_mass)], "floors, no probe": [], "one zone": [],
+                      "a group called lower": [("lower", (), 1, _oe_heard.zone_loss_bases[1], 6.5)], "a group nothing reads": [], "one group": []}, f"{_oe_split}")
 
 
-def _oe_rows(params, config, groups=None, outdoor=0.0):
+def _oe_rows(params, config, groups=None, outdoor=0.0, snaps=()):
     """(phase, wait, count) of each row the card has for ``params``, the lower floor at 4 °C and no learner frozen."""
     return {name: (row["phase"], row["waiting_for"], row["samples"]) for name, row in _zk_lp.learner_progress_view(
         replace(_oe_state, outdoor_temperature=outdoor), params, SimpleNamespace(
             **vars(config), solar_aperture_learning_enabled=False, internal_gains_learning_enabled=False),
-        [], datetime(2026, 1, 3, tzinfo=UTC), (400, 7, 0), {}, groups).items()}
+        snaps, datetime(2026, 1, 3, tzinfo=UTC), (400, 7, 0), {}, groups).items()}
 
 
 _oe_order, _oe_off = ["house", "lower", "solar", "gains"], ("off", None, 7)
@@ -12001,10 +12006,14 @@ R.check("the lower floor's row waits on the lower floor's own air, and is off wi
             ("floors", ("waiting", "colder", 7), _oe_order), ("floors, colder", ("settling", None, 7), _oe_order), ("floors, no probe", _oe_off, _oe_order),
             ("one zone", _oe_off, _oe_order), ("a group called lower", _oe_off, [*_oe_order, "zone_lower"])]
         and _oe_cards["a group called lower"]["zone_lower"] == ("settling", None, 3), f"{_oe_cards}")
+_oe_snaps = [{"taken_at": "2026-01-01T00:00:00+00:00", "learners": {"thermal_learning": {"lower_floor_loss_samples": 10, "zone_loss_samples": {"lower": 4}}}}]
 _oe_rates = _zk_lp.snapshot_rates(
-    [{"taken_at": "2026-01-01T00:00:00+00:00", "learners": {"thermal_learning": {"lower_floor_loss_samples": 10, "zone_loss_samples": {"lower": 4}}}}],
-    datetime(2026, 1, 3, tzinfo=UTC), {"lower": 14, "zone_lower": 5}, {**_zk_lp.SNAPSHOT_COUNT_PATHS, "zone_lower": ("zone_loss_samples", "lower")})
+    _oe_snaps, datetime(2026, 1, 3, tzinfo=UTC), {"lower": 14, "zone_lower": 5}, {**_zk_lp.SNAPSHOT_COUNT_PATHS, "zone_lower": ("zone_loss_samples", "lower")})
 R.check("a row's rate counts from where the store keeps that zone's samples", _oe_rates == {"lower": 2.0, "zone_lower": 0.5}, f"{_oe_rates}")
+_oe_held = {name: _oe_rows(_oe_heard, _oe_has, {"lower": (count, why)}, 17.0, _oe_snaps)["zone_lower"] for name, count, why in (
+    ("counted since", 5, None), ("counted nothing", 4, None), ("held", 5, "collinear:g0"))}
+R.check("a group too cold to teach settles while its count grew since the snapshot, waits once it did not, and is frozen by what holds it back",
+        _oe_held == {"counted since": ("settling", None, 5), "counted nothing": ("waiting", "colder", 4), "held": ("frozen", "collinear:g0", 5)}, f"{_oe_held}")
 
 _zl_dt.freeze(datetime(2026, 1, 3, tzinfo=UTC))  # the payload is stamped with the time it is made
 _oe_home = _zk_home((), **_ZK_TWO)
