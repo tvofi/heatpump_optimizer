@@ -1,0 +1,33 @@
+=== git ls-remote (checked pre-push) ===
+ae1be9a1a5625b8e26bf8c814eec446c51745d99	refs/heads/fix/r12-batch-tools-1
+d8f38327b87267b91f14ac81d5583ce166e986e0	refs/heads/main
+=== rules_sync.mjs --check ===
+
+RULES-SYNC ok: every generated rule is the generated form of its source
+rc=0
+=== fold_ledger.py check ===
+fold_ledger: 88 classes, 1232 instances, 336 in-tree judge survivors (rounds [8, 10, 11]), 201 rca entries
+fold_ledger: 0 violation(s)
+rc=0
+=== selftest_scope.py static ===
+selftest_scope static: 144 gated step(s), 0 problem(s)
+rc=0
+=== git merge-tree 33a9a0e73d92 d8f38327b872 ===
+LEDGER-MERGE: resolved tests/closures.json
+  inert_reads.tests/class_ratchet.py: merged as a set (1997 entries)
+  re-run the gate that owns this file before pushing
+29670d570ce59bfd0b180698725e05ce73657d8d
+actual_tree=29670d570ce59bfd0b180698725e05ce73657d8d
+diff_auto_vs_actual_bytes=0
+=== protected paths diff origin/main HEAD ===
+bytes=0
+VERSION=11.3.1
+manifest_version=11.3.1
+=== diff 33a9a0e73d92 ae1be9a1a562 -- tools/ ===
+bytes=0
+=== diff 805bd3c81fae auto-merge (non-selftest_closures) ===
+non_selftest_bytes=0
+=== ciproxy refs ===
+629f9573cd24964a514939b7494edced5107cef6
+a6508395eb915aa6a3e66c8f6fc894b5e56b14f1
+3c003d5ea6ea5ae2d2196a2c31ea9e2995606763
