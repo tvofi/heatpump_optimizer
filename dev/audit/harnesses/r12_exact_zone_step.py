@@ -57,40 +57,25 @@ from heatpump_optimizer import optimizer as O, thermal_model as TM, zone_physics
 from heatpump_optimizer.zone_groups import ZoneGroupSpec, serialize_zone_groups, with_zone_temperatures  # noqa: E402
 
 START, N, CUT = datetime(2026, 1, 15), 96, 30
-NEW = ZP.build_step_operators, ZP.step_air_slab
+NEW = ZP.build_step_operators
 
 
-@dataclasses.dataclass(frozen=True)
-class _Euler:
-    s_inv: np.ndarray
-    alpha: np.ndarray
-    k_eff: np.ndarray
-    beta: np.ndarray
-    zones: object
-    u_eff: np.ndarray
-    dt: float
-
-
-def _euler_build(zones, u_eff, dt):
-    held = np.where(zones.is_slab, zones.c_slab + dt * zones.k_slab, 1.0)
-    k_eff = zones.k_slab * zones.c_slab / held
-    diagonal = zones.c_air + dt * (u_eff + zones.conductance.sum(axis=1) + k_eff)
-    s_inv = np.linalg.inv(diagonal[..., None] * np.eye(len(zones.c_air)) - dt * zones.conductance)
-    return _Euler(s_inv, dt * zones.k_slab / held, k_eff, np.where(zones.is_slab, dt / held, 0.0), zones, u_eff, dt)
-
-
-def _euler_step(ops, i, air, slab, emitter_kw, free_kw, outdoor):
-    held = ops.zones.c_air * air + ops.dt * (
-        ops.u_eff[i] * outdoor + ops.k_eff * slab + np.where(ops.zones.is_slab, ops.alpha, 1.0) * emitter_kw + free_kw)
-    new_air = np.einsum("bk,kj->bj", held, ops.s_inv[i])
-    return new_air, (1.0 - ops.alpha) * slab + ops.alpha * new_air + ops.beta * emitter_kw
-
-
-OLD = _euler_build, _euler_step
+def OLD(zones, u_eff, dt):
+    """The backward-Euler step as the operators the engine now takes: ``C x' / dt + G x' = C x / dt + q``."""
+    k, slabs = len(zones.c_air), np.flatnonzero(zones.is_slab)
+    air, node = np.arange(k), k + np.arange(len(slabs))
+    held = np.concatenate([zones.c_air, zones.c_slab[slabs]]) / dt
+    g = np.zeros((len(u_eff), len(held), len(held)))
+    g[:, :k, :k] = -zones.conductance
+    g[:, air, air] += u_eff + zones.conductance.sum(axis=1) + zones.k_slab
+    g[:, slabs, node] = g[:, node, slabs] = -zones.k_slab[slabs]
+    g[:, node, node] = zones.k_slab[slabs]
+    gain = np.linalg.inv(g + np.diag(held))
+    return ZP.StepOperators.of(gain * held, gain, u_eff, zones)
 
 
 def use(law):
-    ZP.build_step_operators, ZP.step_air_slab = law
+    ZP.build_step_operators = law
 
 
 class Fine(TM.ThermalModel):

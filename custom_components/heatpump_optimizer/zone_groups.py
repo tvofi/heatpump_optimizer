@@ -356,7 +356,8 @@ class ZoneArrays:
 
     Every share is its part of the sum over the groups. A direct emitter's slab
     mass and transfer are 0. Masses are kWh/K, ``k_slab`` is kW/K from slab to air,
-    and ``conductance`` is ``[K, K]`` kW/K from group to group. ``c_node`` is the mass each group's emitter heats and
+    and ``conductance`` is ``[K, K]`` kW/K from group to group. ``exposures`` are the distinct exposures to wind and rain and
+    ``exposed`` each group's place among them. ``c_node`` is the mass each group's emitter heats and
     ``heated`` its place among the house's nodes: every group's air, then the slabs. Read-only: :func:`zone_arrays`
     hands one record to every caller of the same groups.
     """
@@ -370,7 +371,8 @@ class ZoneArrays:
     emitter_share: np.ndarray
     solar_share: np.ndarray
     area_share: np.ndarray
-    exposure: np.ndarray
+    exposures: tuple[float, ...]
+    exposed: np.ndarray
     conductance: np.ndarray
     c_node: np.ndarray
     heated: np.ndarray
@@ -393,6 +395,7 @@ def zone_arrays(groups: tuple[ZoneGroupSpec, ...]) -> ZoneArrays:
         return column([weight / sum(weights) for weight in weights])
 
     slabs = np.array([group.emitter_kind == "slab" for group in groups])
+    exposures = tuple(sorted({group.exposure_factor for group in groups}))
     conductance = build_inter_zone_matrix(groups)
     conductance.setflags(write=False)
     return ZoneArrays(
@@ -405,7 +408,7 @@ def zone_arrays(groups: tuple[ZoneGroupSpec, ...]) -> ZoneArrays:
         emitter_share=share([group.emitter_share for group in groups]),
         solar_share=share([group.solar_share for group in groups]),
         area_share=share([group.area_share for group in groups]),
-        exposure=column([group.exposure_factor for group in groups]), conductance=conductance,
+        exposures=exposures, exposed=column([exposures.index(group.exposure_factor) for group in groups]), conductance=conductance,
         c_node=column([group.slab_mass_kwh_per_k if slab else group.thermal_mass_kwh_per_k for group, slab in zip(groups, slabs)]),
         heated=column(np.where(slabs, len(groups) - 1 + np.cumsum(slabs), np.arange(len(groups))).tolist()),
     )
@@ -422,7 +425,7 @@ def sum_circuits(values: np.ndarray) -> Any:
 
 def sum_groups(values: np.ndarray) -> Any:
     """:func:`sum_circuits` of ``values`` whose groups are the last axis."""
-    return sum_circuits(np.moveaxis(values, -1, 0))
+    return reduce(add, [values[..., k] for k in range(values.shape[-1])])
 
 
 def zone_loss(model: ThermalModel, wind_speeds: Sequence[float], precipitation: Sequence[float]) -> np.ndarray:
@@ -433,12 +436,11 @@ def zone_loss(model: ThermalModel, wind_speeds: Sequence[float], precipitation: 
     """
     p = model.params
     zones = zone_arrays(p.zone_groups)
-    exposures, group_exposure = np.unique(zones.exposure, return_inverse=True)
     factor = np.array([
-        [model.effective_heat_loss_coefficient(1.0, wind * e, rain * e) for e in exposures.tolist()]
+        [model.effective_heat_loss_coefficient(1.0, wind * e, rain * e) for e in zones.exposures]
         for wind, rain in zip(wind_speeds, precipitation)
     ])
-    losses: np.ndarray = factor[:, group_exposure] * np.array(p.zone_heat_losses)
+    losses: np.ndarray = factor[:, zones.exposed] * np.array(p.zone_heat_losses)
     return losses
 
 

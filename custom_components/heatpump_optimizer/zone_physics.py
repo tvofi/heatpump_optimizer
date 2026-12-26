@@ -30,10 +30,10 @@ import numpy as np
 from . import mixing_valve
 from .const import WOOD_TANK_MAX_TEMP
 from .valve_store import (
-    SourceStep, StepLimits, buffer_capacity, buffer_loss_kw, combi_net_floored_kw, coupling_phi, coupling_spread_k,
+    SourceStep, StepLimits, ZoneCircuits, buffer_capacity, buffer_loss_kw, combi_net_floored_kw, coupling_phi, coupling_spread_k,
     direct_excess_kw, floor_weighted_room, lift_delivery, limits_at, nzone_flow_set, nzone_valve_delivery, source_lifts,
     step_two_zone_excess, tank_charge_rate, tanks_coupled, two_tank_active, two_tank_coupling_kw, two_tank_rates, two_zone_flow_set,
-    valve_two_zone_delivery, valve_ua,
+    valve_two_zone_delivery, valve_ua, zone_circuits,
 )
 from .zone_groups import (
     ZoneArrays, house_temperatures, sum_circuits, sum_groups, with_zone_temperatures, zone_arrays, zone_loss, zone_temperatures,
@@ -78,6 +78,13 @@ class StepOperators:
     slabs: np.ndarray
     laws: tuple[np.ndarray, ...]
 
+    @classmethod
+    def of(cls, phi: np.ndarray, gain: np.ndarray, u_eff: np.ndarray, zones: ZoneArrays) -> StepOperators:
+        """The operators of ``zones`` from their two parts. A law lies column by column in memory, so that ``step_nodes``
+        adds the nodes in their order however many schedules it is given."""
+        laws = np.concatenate([phi, gain[:, :, zones.heated]], axis=2)
+        return cls(phi, gain, u_eff, np.flatnonzero(zones.is_slab), tuple(np.asfortranarray(law) for law in laws))
+
 
 def build_step_operators(zones: ZoneArrays, u_eff: np.ndarray, dt_hours: float) -> StepOperators:
     """The exact step of ``dt_hours`` at each of ``u_eff``'s ``[n, K]`` losses.
@@ -108,9 +115,7 @@ def _operators(zones: ZoneArrays, losses: bytes, dt_hours: float) -> StepOperato
     back = np.swapaxes(mode, 1, 2)
     phi = np.maximum((mode * np.exp(-decay)[:, None, :]) @ back * (root / root[:, None]), 0.0)
     gain = np.maximum((mode * (-np.expm1(-decay) / decay * dt_hours)[:, None, :]) @ back / (root[:, None] * root), 0.0)
-    # Column by column in memory, so that ``step_nodes`` adds the nodes in their order however many schedules it is given.
-    laws = tuple(np.asfortranarray(law) for law in np.concatenate([phi, gain[:, :, zones.heated]], axis=2))
-    return StepOperators(phi, gain, u_eff, slabs, laws)
+    return StepOperators.of(phi, gain, u_eff, zones)
 
 
 def held_rise(ops: StepOperators, free_kw: np.ndarray, outdoor: Sequence[float]) -> np.ndarray:
@@ -272,19 +277,19 @@ def _unvalved_flows(
 
 
 def _valved_flows(
-    p: ThermalParameters, node: np.ndarray, buffer: np.ndarray, wood: np.ndarray | None, two_tank: bool,
-    pump_kw: np.ndarray, step: _Step, dt: float, emitter_factor: float, limits: StepLimits | None,
+    p: ThermalParameters, circuits: ZoneCircuits, limits: StepLimits | None, node: np.ndarray,
+    buffer: np.ndarray, wood: np.ndarray | None, two_tank: bool, pump_kw: np.ndarray, step: _Step, dt: float,
 ) -> _Flows:
     """The plant behind a valve: the pump charges the tank, the circuits draw from
     it at the curve, and heat a full tank cannot take is refused. A wood tank that
     is its own store takes the free heat, and the coupling flux where the two are joined."""
-    c_buf, c_w = buffer_capacity(p), p.wood_tank_thermal_mass
+    c_buf, c_w = circuits.c_buf, circuits.c_wood
     modelled = wood if two_tank else None
     exo = step.exo if step.exo >= 0.0 else combi_net_floored_kw(p.dhw_store, buffer, step.exo, dt)
-    charge = pump_kw + ((0.0 if two_tank else step.ext) + exo)
+    charge, loss = pump_kw + ((0.0 if two_tank else step.ext) + exo), buffer_loss_kw(p, buffer)
     got = nzone_valve_delivery(
-        p, node, (buffer, modelled), step.flow_set, charge, step.ext, dt, step.source, emitter_factor=emitter_factor)
-    drawn, loss = sum_circuits(got.stores), buffer_loss_kw(p, buffer)
+        p, circuits, node, (buffer, modelled), step.flow_set, (charge, loss, step.ext), dt, step.source)
+    drawn = sum_circuits(got.stores)
     wood_refused: Any = 0.0
     joined = None
     if modelled is None:
@@ -296,7 +301,9 @@ def _valved_flows(
         held = np.minimum(wood_rate, np.maximum(0.0, WOOD_TANK_MAX_TEMP - modelled) / dt)
         wood, wood_refused = modelled + held * dt, (wood_rate - held) * c_w
     rate, refused = tank_charge_rate(p, rate, pump_kw, buffer, c_buf, dt, step.flow_set, joined, limits)
-    source: Any = 0.0 if step.source is None else sum_circuits(got.source)
+    if got.source is None:
+        return _Flows(got.stores, buffer + rate * dt, wood, refused, wood_refused, 0.0, drawn, got.wood_draw, got.wood_loss)
+    source = sum_circuits(got.source)
     return _Flows(got.stores + got.source, buffer + rate * dt, wood, refused, wood_refused, source, drawn + source,
                   got.wood_draw, got.wood_loss)
 
@@ -376,6 +383,7 @@ def simulate_nzone(
     two_tank = two_tank_active(p, start)
     lift = weather.second_source if source_lifts(p, throttled, two_tank) else None
     curve = nzone_flow_set(p, sky.loss, sky.outdoor, valve_targets, sky.room) if throttled else [math.inf] * n
+    circuits = zone_circuits(p, emitter_factor) if throttled else None
     n_sub = nzone_substeps(p, zones, dt_hours, two_tank)
     dt = dt_hours / n_sub
     ops = build_step_operators(zones, sky.loss, dt)
@@ -389,7 +397,8 @@ def simulate_nzone(
     woods = None if start.wood_tank_temperature is None else np.full((n + 1, rows), float(start.wood_tank_temperature))
     booked: dict[int, np.ndarray] = {}  # of ``_Flows``, the ones the plant has
     now, buffer, wood = nodes[0], buffers[0], None if woods is None else woods[0]
-    for span in _spans(np.zeros(rows, dtype=np.intp) if apart is None else apart, n):
+    together = np.arange(rows)
+    for span in [_Span(0, n, together, together, together)] if apart is None else _spans(apart, n):
         now, buffer, wood = now[:, span.came], buffer[span.came], None if wood is None else wood[span.came]
         # What these rows do, handed to every schedule at the span's end.
         steps, driven = span.last - span.first, np.empty((n_nodes + len(air), len(span.rows)))
@@ -402,8 +411,8 @@ def simulate_nzone(
                 driven[:n_nodes] = now
                 node, pump_kw = driven[zones.heated], pump_heat(i, buffer, span.rows)
                 flows = _valved_flows(
-                    p, node, buffer, wood, two_tank, pump_kw, step, dt, emitter_factor, held,
-                ) if throttled else _unvalved_flows(p, zones, held, node, buffer, wood, pump_kw, step, dt)
+                    p, circuits, held, node, buffer, wood, two_tank, pump_kw, step, dt,
+                ) if circuits is not None else _unvalved_flows(p, zones, held, node, buffer, wood, pump_kw, step, dt)
                 driven[n_nodes:] = flows.emitter_kw
                 now, buffer, wood = step_nodes(ops.laws[i], driven, rise[i]), flows.buffer, flows.wood
                 for flow, kw in enumerate(flows[3:]):
