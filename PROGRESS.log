@@ -6,3 +6,4 @@
 1798281181 HB waits for done-timing
 1798281312 HB alive
 1798281366 CKPT untraced timing reproduced; traced timing running snapshot d11c3a8af9a0
+1798281370 HB waits for done-traced
