@@ -1,7 +1,12 @@
 {
   "job_id": "review-r12-batch-tools-1-ae1be9a1",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-4",
-  "claimed_at": "2026-12-26T17:36:00Z",
-  "updated_at": "2026-12-26T17:36:00Z"
+  "verdict": "MERGE",
+  "commit": "c22ad8e6d553ab175d8feb1e1863223fdc7bc98a",
+  "pushed_refs": {
+    "refs/heads/probe/pre-batch-tools-1-ae1be9a1-local": "c22ad8e6d553ab175d8feb1e1863223fdc7bc98a"
+  },
+  "note": "Fix review: merge ae1be9a1a5625b8e26bf8c814eec446c51745d99",
+  "updated_at": "2026-12-26T17:53:19Z"
 }
