@@ -5,7 +5,7 @@ target=680ef8f6c0bbf4230edd09c480e871df2fccbee1
 main=959b258ff49d51b2a8e3d45f9c74910b8077b85f
 tree=7fd751b2fb2e83b05a094fff115d1fe415879525
 
-arch_score: NOT RUN to its end yet: running for 21 min, last line: === architecture score calibration (R9-EG-A1) ===
+arch_score: NOT RUN to its end yet: running for 24 min, last line: === architecture score calibration (R9-EG-A1) ===
 nightly_ha floor: NOT RUN
 nightly_ha stable: NOT RUN
 features_actuation: NOT RUN
