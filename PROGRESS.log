@@ -1,3 +1,4 @@
 1798284333 INIT r12-fix-r12-simplify-p04-r2
 1798284342 HB alive
 1798284343 HB waits for done-unshallow
+1798284551 CKPT read verdict, body and arbiter; design chosen snapshot 7f1a16080692
