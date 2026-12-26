@@ -1,14 +1,13 @@
 {
   "worker": "cloud-7",
-  "updated_at": "2026-12-26T17:06:03Z",
+  "updated_at": "2026-12-26T17:21:29Z",
   "state": "busy",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 2,
   "active_jobs": [
-    "fix-r12-one-engine-cpu",
-    "fix-r12-one-engine-p3"
+    "fix-r12-one-engine-cpu"
   ],
-  "load_avg": 136.06,
-  "mem_free_mb": 573,
-  "note": "requeued ciproxy-disinfection-57c-form5-r2; 2 pro jobs active"
+  "load_avg": 126.36,
+  "mem_free_mb": 1191,
+  "note": "partial p3 pushed & requeued; 1 pro job active (avoiding extra load)"
 }
