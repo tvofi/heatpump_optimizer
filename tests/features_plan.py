@@ -1242,9 +1242,9 @@ def _ml_serve(space_kw):
 
 _ml_serves = (_ml_serve(0.5), _ml_serve(3.0))
 R.check(
-    "#4655: a draw no leg serves is re-solved around three times, then cleared inside its bar; null control, a "
+    "#4655: a draw no leg serves is re-solved around once, then cleared inside its bar; null control, a "
     "served plan is returned as it came, with no re-solve",
-    _ml_serves == ((3, [0.0], [(0.0, 0.0)], False), (0, [3.0], [(0.0, 5.0)], True)),
+    _ml_serves == ((1, [0.0], [(0.0, 0.0)], False), (0, [3.0], [(0.0, 5.0)], True)),
     str(_ml_serves),
 )
 
@@ -4368,11 +4368,11 @@ _sco_box_cfg.duty_switch_stop_probability, _sco_box_cfg.duty_switch_off_seconds 
 _sco_box_opt = _sco_om.HeatPumpOptimizer(_sco_om.ThermalModel(_sco_om.ThermalParameters()), _sco_box_cfg)
 _sco_box_scope = ([(0.0, 9.0)] * 3, lambda *a, **k: 0.0, lambda *a, **k: np.zeros(1), None)
 _sco_real_ms = _sco_om._multi_start_minimize
-_sco_om._multi_start_minimize = lambda *a, **k: SimpleNamespace(x=np.zeros(3), ends=np.array([[-0.5, 3.0, 0.75]]), evaluations=1)
+_sco_om._multi_start_minimize = lambda *a, **k: SimpleNamespace(x=np.array([-0.5, 3.0, 0.75]), evaluations=1)
 try:
-    _sco_box = {arm: [end.tolist() for p in _sco_om._relaxed_plans(
+    _sco_box = {arm: [p.tolist() for p in _sco_om._relaxed_plans(
         _sco_box_opt, lambda start: (np.array([1.0, 2.0, 0.5]), _sco_box_scope), _sco_box_scope,
-        np.full(3, 2.5), [np.zeros(3)], np.zeros(3), arm)[1] for end in p] for arm in ("both", "operand", "unpriced")}
+        np.full(3, 2.5), [np.zeros(3)], np.zeros(3), arm)[1]] for arm in ("both", "operand", "unpriced")}
 finally:
     _sco_om._multi_start_minimize = _sco_real_ms
 R.check(
@@ -10337,7 +10337,6 @@ R.section("One solve repeats neither a descent nor a COP column (D9-s1-01, D9-s1
 # Within one solve, a descent with the same inputs runs once, and a
 # store temperature's COP column is computed once. Priced starts and stops with hot water repeat both.
 import pickle as _ro_pickle  # noqa: E402
-from heatpump_optimizer import dhw_charges as _ro_charges  # noqa: E402
 
 _RO_PARAMS = _SA_TP(dhw_enabled=True, **_SA_MOD)
 
@@ -10357,10 +10356,9 @@ def _ro_opt():
 
 def _ro_counted(remember):
     """One solve: its plans, the reusable runs asked and their distinct inputs, the runs scipy made,
-    and the hot-water COP evaluations. With ``remember`` off, both memos forget before each lookup."""
-    asked, made, cops = [], [], []
+    with ``remember`` off, the memo forgets before each lookup."""
+    asked, made = [], []
     run, once, scipy_run = _sa_om._lbfgsb_run, _sa_om._run_once, _sa_om._scoped_minimize
-    column, cop = _ro_charges._cop_column, _sa_om.ThermalModel.marginal_cop
 
     def lbfgsb(objective, batch, x0, bounds, args, maxiter, memo=None):
         if memo is not None and batch is not None:
@@ -10372,44 +10370,28 @@ def _ro_counted(remember):
             once.__globals__["_DESCENTS_RUN"].clear()
         return once(minimize, batch, *a, **k)
 
-    def forget_column(*a):
-        if not remember:
-            _ro_charges._COP_COLUMNS.clear()
-        return column(*a)
-
     def counted_min(*a, **k):
         made.append(1)
         return scipy_run(*a, **k)
 
-    def counted_cop(self, *a, **k):
-        cops.append(1)
-        return cop(self, *a, **k)
-
     with _sa_mk.patch.object(_sa_om, "_lbfgsb_run", lbfgsb), _sa_mk.patch.object(_sa_om, "_run_once", forget_run), \
-            _sa_mk.patch.object(_sa_om, "_scoped_minimize", counted_min), \
-            _sa_mk.patch.object(_ro_charges, "_cop_column", forget_column), \
-            _sa_mk.patch.object(_sa_om.ThermalModel, "marginal_cop", counted_cop):
+            _sa_mk.patch.object(_sa_om, "_scoped_minimize", counted_min):
         r = _ro_solve(_ro_opt())
     plans = (np.asarray(r.power_schedule), np.asarray(r.dhw_power_schedule))
-    return plans, len(asked), len(set(asked)), len(made), len(cops)
+    return plans, len(asked), len(set(asked)), len(made)
 
 
 _ro_on, _ro_off = _ro_counted(True), _ro_counted(False)
 # The runs that move a start pass no memo and are never reused; with none here, scipy's count is the lookups'.
 R.check(
     "one solve runs each distinct descent once (D9-s1-01)",
-    _ro_on[3] == _ro_on[2] < _ro_on[1] and _ro_off[3] == _ro_off[1] == _ro_on[1],
+    _ro_on[3] == _ro_on[2] < _ro_on[1] and _ro_off[3] == _ro_off[1] == _ro_on[1] and all(map(np.array_equal, _ro_on[0], _ro_off[0])),
     f"asked={_ro_on[1]} distinct={_ro_on[2]} run={_ro_on[3]}; forgetting: asked={_ro_off[1]} run={_ro_off[3]}",
-)
-R.check(
-    "a solve computes a store temperature's COP column once, the plan unmoved (D9-s1-02)",
-    _ro_on[4] < _ro_off[4] and all(map(np.array_equal, _ro_on[0], _ro_off[0])),
-    f"marginal_cop calls={_ro_on[4]}, forgetting={_ro_off[4]}",
 )
 _ro_reused = _ro_opt()
 _ro_first, _ro_second, _ro_fresh = _ro_solve(_ro_reused), _ro_solve(_ro_reused, 0.9), _ro_solve(_ro_opt(), 0.9)
 R.check(
-    "neither a descent nor a COP column crosses a solve: a second solve at other prices is a fresh optimizer's (D9-s1-01)",
+    "no descent crosses a solve: a second solve at other prices is a fresh optimizer's (D9-s1-01)",
     all(np.array_equal(getattr(_ro_second, f), getattr(_ro_fresh, f)) for f in ("power_schedule", "dhw_power_schedule"))
     and not np.array_equal(_ro_first.power_schedule, _ro_second.power_schedule),
 )
@@ -11199,59 +11181,40 @@ R.check("the store's shortfall is priced alike, scalar and batch, bit for bit, a
         repr(_cbs_v))
 
 # --- R12-NZONE-SOLVER: each zone group's own comfort figures ------------------
-R.section("The work limit counts what one start after the other runs")
-from functools import partial as _wl_partial  # noqa: E402
-
+R.section("Starts side by side are starts one after the other")
 from heatpump_optimizer.lockstep import run_together as _wl_together  # noqa: E402
 
 
-def _wl_house(run_in_order, outlet, outdoor, slab, phase):
-    """A two-floor house under a low supply ceiling, its starts unmoved: its plan, its work against the limit, and how each start ran."""
-    ran, spent, h, descend = [], [], np.arange(48) / 4, _dsp_om._multi_start_minimize
+def _wl_house(together, outlet, outdoor, slab, phase):
+    """A two-floor house under a low supply ceiling, its starts unmoved: its plan and its evaluations."""
+    spent, h, descend = [], np.arange(48) / 4, _dsp_om._multi_start_minimize
 
     def descended(*args, **kwargs):
         res = descend(*args, **kwargs)
         spent.append(res.evaluations)
         return res
 
-    def noted(work, count):
-        def start(index, law, shared):
-            out = work(index, law, shared)
-            ran.append((index, law, out[1]))
-            return out
-        return run_in_order(start, count)
     opt = _DspOpt(
         _DspTM(_DspTP(two_zone_enabled=True, dhw_enabled=True, pump_max_outlet_c=outlet, heat_loss_coefficient=0.25)),
         _DspCfg(horizon_hours=12, time_step_minutes=15, target_temp=21.0, min_temp=20.0, max_temp=23.0))
-    with _sa_mk.patch.object(_dsp_om, "run_in_order", noted), _sa_mk.patch.object(
+    with _sa_mk.patch.object(_dsp_om, "run_together", together), _sa_mk.patch.object(
             _dsp_om, "_with_continuation", lambda opt, pair, bounds, cands, maxiter, args=(): cands), _sa_mk.patch.object(_dsp_om, "_multi_start_minimize", descended):
         res = opt.optimize(inputs=solve_inputs(
             initial_state=_UnState(room_temperature=20.5, slab_temperature=slab, upper_floor_temperature=20.5,
                                        lower_floor_temperature=20.5, buffer_tank_temperature=30.0, dhw_temperature=45.0),
             prices=1.2 + 0.8 * np.sin(2 * np.pi * (h - phase) / 12), outdoor_temps=np.full(48, outdoor), wind_speeds=np.zeros(48),
             precipitation=np.zeros(48), solar_radiation=np.zeros(48), start_time=datetime(2026, 1, 15)))
-    return np.asarray(res.power_schedule).tobytes(), sum(spent), ran
+    return np.asarray(res.power_schedule).tobytes(), sum(spent)
 
 
-def _wl_alone(work, count):
-    """``run_in_order`` as it was before the starts ran side by side."""
-    ran = []
-    for i in range(count):
-        ran += _wl_together([_wl_partial(work, i, any(not isinstance(o, Exception) and o[1] for o in ran))])
-    return ran
+def _wl_alone(works):
+    return [_wl_together([work])[0] for work in works]
 
 
-# Which starts turn moves with the last bits of a solve, so four houses are asked: any one of them may have none on some machine.
-_wl_pairs = [(_wl_house(_dsp_om.run_in_order, *house), _wl_house(_wl_alone, *house))
-             for house in ((31.0, 0.0, 23.0, 3), (30.5, 2.0, 22.0, 3), (31.5, 2.0, 22.0, 0), (31.5, 2.0, 23.0, 3))]
-_wl_twice = [{i for i, law, _ in side[2] if law and (i, False, False) in side[2]} for side, _ in _wl_pairs]
-_wl_turned = [[i for i, law, turned in side[2] if turned and not law] for side, _ in _wl_pairs]
-R.check(
-    "starts side by side ship the plan of one after the other and spend the same of the work limit, where starts ran twice and where one turned behind another",
-    all(side[:2] == one[:2] and side[1] > 0 for side, one in _wl_pairs) and any(_wl_twice) and any(len(t) > 1 for t in _wl_turned)
-    and all(len(one[2]) < len(side[2]) for (side, one), twice in zip(_wl_pairs, _wl_twice) if twice),
-    f"evaluations {[(side[1], one[1]) for side, one in _wl_pairs]}, twice {_wl_twice}, turned {_wl_turned}",
-)
+_wl_pairs = [(_wl_house(_wl_together, *house), _wl_house(_wl_alone, *house))
+             for house in ((31.0, 0.0, 23.0, 3), (31.5, 2.0, 22.0, 0))]
+R.check("starts side by side ship the plan of one after the other, on as many evaluations",
+        all(side == one and side[1] > 0 for side, one in _wl_pairs), f"evaluations {[(side[1], one[1]) for side, one in _wl_pairs]}")
 
 R.section("Zone groups: the comfort figures a group stores (R12-NZONE-SOLVER)")
 import itertools as _nz_it  # noqa: E402

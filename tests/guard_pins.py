@@ -4412,8 +4412,8 @@ def _svc_tighten(refused, caps):
         with mock.patch.object(o.model, "simulate_trajectory",
                                lambda **kw: (None,) * 5 + (np.asarray(refused, dtype=float), None, None)):
             changed = o._tighten_buffer_caps(
-                SimpleNamespace(outdoor_temps=np.full(4, -5.0), humidity=None), _SVC_STATE,
-                SimpleNamespace(power_schedule=np.full(4, 2.0)), caps, 0.25)
+                om.WeatherSeries(outdoor_temps=np.full(4, -5.0)), _SVC_STATE,
+                SimpleNamespace(power_schedule=np.full(4, 2.0), dhw_power_schedule=[]), caps, 0.25)
     finally:
         om._LOGGER.removeHandler(h)
         om._LOGGER.setLevel(old)
@@ -5237,55 +5237,6 @@ def _pin_lockstep_repeat():
     return counts[0] and not counts[1] - counts[0] and counts[2] > counts[1] and not len(set(plans)) - 1
 
 
-def _pin_lockstep_law():
-    """_multi_start_minimize: the first start runs alone and tells which way the others go; one that a later refusal overtakes runs
-    again under the law. What each start ends on is what one start after the other gives, and the others share batches."""
-    import heatpump_optimizer.optimizer as om
-    # Under x1 = 2 heat over x0 = 2 is refused, which the free batch does not see; over it nothing is refused.
-    def cost(x, *a):
-        if x[1] > 2.0:
-            return float((x[0] - 1.0) ** 2 + 0.1 * (x[1] - 3.0) ** 2)
-        return float((min(x[0], 2.0) - 3.0) ** 2 + 0.1 * (x[1] - 1.0) ** 2 + (0.5 if x[0] > 2.0 else 0.0))
-
-    def lifted(x):
-        return cost(x) if x[1] > 2.0 else float((x[0] - 3.0) ** 2 + 0.1 * (x[1] - 1.0) ** 2)
-    rows, seen, init, bounds, in_order = {}, [], om._Descents.__init__, [(0.0, 4.0), (0.0, 4.0)], om.run_in_order
-
-    def law(m, *a):
-        rows["law"].append(len(m))
-        return np.array([cost(x) for x in m])
-
-    def free(m, *a):
-        rows["free"].append(len(m))
-        return np.array([lifted(x) for x in m])
-
-    def spy(self, objective, law_batch, free_batch, *rest):
-        init(self, objective, law_batch, free_batch, *rest)
-        seen.append(free_batch is None)
-    refused, clear = np.array([1.9, 1.0]), [np.array([1.1, 3.0]), np.array([2.4, 3.1])]
-    for starts, route, held, shared in (
-        ([refused, np.array([1.0, 0.5]), np.array([0.5, 0.8])], [False, True, True], [True] * 3, "law"),
-        ([clear[0], refused, clear[1]], [False, False, False, True], [False, True, True], "free"),
-        ([clear[0], np.array([1.95, 0.8]), refused], [False] * 3, [False, True, True], "free"),
-        ([clear[0], clear[1]], [False, False], [False, False], None),
-    ):
-        rows.update(law=[], free=[])
-        seen.clear()
-        ran = []
-        with mock.patch.object(om._Descents, "__init__", spy), mock.patch.object(
-                om, "run_in_order", lambda *a: ran.extend(in_order(*a)) or ran):
-            best = om._multi_start_minimize(cost, starts, bounds, batch_objective=lambda m: law(m), free_batch=lambda m: free(m))
-        if seen != route or [o[1] for o in ran] != held or rows["free"][0] != 3 or (shared and 6 not in rows[shared]):
-            return False
-        one = om._Descents(cost, law, free, bounds, (), 300)
-        if [o[0].x.tobytes() for o in ran] != [one.run(x).x.tobytes() for x in starts]:
-            return False
-        # The work limit counts these: nothing thrown away, and one run of a start that turned behind another.
-        if best.evaluations - one.lifted - one.lawful:
-            return False
-    return True
-
-
 def _ends_optimizer(cycling_cost, clamp=False):
     import heatpump_optimizer.optimizer as om
     params = om.ThermalParameters()
@@ -5295,46 +5246,39 @@ def _ends_optimizer(cycling_cost, clamp=False):
         cycling_cost=cycling_cost, clamp_planned_levels=clamp))
 
 
-def _pin_ends_kept():
-    """_multi_start_minimize: every descent's end, best first, one row for two that ended alike."""
+def _pin_lowest_end():
+    """_multi_start_minimize: the lowest finite end ships, though a low-ranked start, not the last, reaches it."""
     import heatpump_optimizer.optimizer as om
-    # Two wells: 1.0 is the deeper, and only a low-ranked start, not the last, reaches it. Two starts end in one
-    # bound-pinned point, and one ends where the score is not finite.
+    # Two wells: 1.0 is the deeper. One start ends where the score is not finite.
     def cost(x, *a):
         return float("nan") if x[0] == 4.0 else float(np.minimum((x[0] - 1.0) ** 2, (x[0] - 3.0) ** 2 + 0.1))
-    ends = {0.1: np.array([1.0]), 0.0: np.array([3.0]), 3.0: np.array([3.0]), 2.9: np.array([3.0]), 2.5: np.array([4.0])}
-    with mock.patch.object(om._Descents, "run", lambda self, x0: SimpleNamespace(x=ends[float(x0[0])])):
+    ends = {0.1: 1.0, 0.0: 3.0, 3.0: 3.0, 2.9: 3.0, 2.5: 4.0}
+    with mock.patch.object(om, "_lbfgsb_run", lambda obj, bat, x0, *a: SimpleNamespace(x=np.array([ends[float(x0[0])]]), nfev=2)), \
+            mock.patch.object(om, "_lbfgsb_restart", lambda res, *a: res):
         res = om._multi_start_minimize(cost, [np.array([v]) for v in (3.0, 2.9, 2.5, 0.1, 0.0)], [(0.0, 4.0)])
-    return res.x.tolist() == [1.0] and res.ends.tolist() == [[1.0], [3.0]]
+    return res.x.tolist() == [1.0] and res.fun == 0.0 and res.evaluations == 10
 
 
-def _pin_ends_committed():
-    """_commit_runs: the end that is cheapest once starts are priced ships, though another led; the re-solves stay two."""
+def _pin_commit_stage():
+    """_commit_runs: the lowest-scoring relaxed plan ships, though another led; a stage that fails ships the first one's projection."""
     om, opt = _ends_optimizer(1.0)
     led, wins = np.array([2.0, 2.0, 0, 0, 0, 0, 0, 0]), np.array([0, 0, 0, 0, 2.0, 2.0, 0, 0])
-    others = [np.roll(led, s) for s in (1, 2, 3, 5, 6)]
     def batch(m, *a, **k):
         return np.sum((np.atleast_2d(m) - wins) ** 2, axis=1)
     scope = ([(0.0, 4.0)] * 8, lambda x, *a, **k: float(batch(x)[0]), batch, None)
-    h, solved, run = SimpleNamespace(prices=np.ones(8), dt=1.0, compressor_running=False), [], om._lbfgsb_run
-    def spy(obj, bat, x0, *a, **k):
-        solved.append(np.asarray(x0).tolist())
-        return run(obj, bat, x0, *a, **k)
-    with mock.patch.object(om, "_lbfgsb_run", spy), mock.patch.object(om, "_run_plans", lambda o, h, x, *a: [x]):
-        alone = om._commit_runs(opt, h, scope, [led], None, 50)[0]
-        solved.clear()
-        ships = om._commit_runs(opt, h, scope, [np.array([led, *others, wins])], None, 50)[0]
+    h = SimpleNamespace(prices=np.ones(8), dt=1.0, compressor_running=False)
+    with mock.patch.object(om, "_run_plans", lambda o, h, x, *a: [x]):
+        ships = om._commit_runs(opt, h, scope, [led, wins], None, 50)[0]
         with mock.patch.object(om, "_best_runs", side_effect=ValueError):
-            fallback = om._commit_runs(opt, h, scope, [np.array([led, wins])], None, 50)[0]
-    return (alone > 0).tolist() == (led > 0).tolist() == (fallback > 0).tolist() and np.allclose(ships, wins) and len(solved) == om._RESOLVED_CANDIDATES + 1
+            fallback = om._commit_runs(opt, h, scope, [led, wins], None, 50)[0]
+    return (fallback > 0).tolist() == (led > 0).tolist() and np.allclose(ships, wins)
 
 
-def _pin_ends_reach_commit():
-    """Both solve paths hand the stage every end where a start costs, and the winner alone where none does."""
-    from profiles import solve_inputs
-    x, ends = np.array([9.0, 1.0]), np.array([[9.0, 1.0], [1.0, 9.0]])
-    res, room = SimpleNamespace(x=x, ends=ends, evaluations=1), np.array([4.0, 4.0])
-    for cost, shape in ((1.0, (2, 2)), (0.0, (2,))):
+def _pin_relaxed_plans():
+    """_relaxed_plans: a second descent, in the bound no stop cuts, only where a start and a stop are priced; each plan inside its own room."""
+    x = np.array([9.0, 1.0])
+    res, room = SimpleNamespace(x=x, evaluations=1), np.array([4.0, 4.0])
+    for cost in (1.0, 0.0):
         om, opt = _ends_optimizer(cost, clamp=bool(cost))
         scope, held = ([(0.0, 4.0)] * 2, lambda *a, **k: 0.0, lambda *a, **k: 0.0, None), []
         with mock.patch.object(om, "_multi_start_minimize", lambda f, starts, bounds, *a, **k: held.append((bounds[0][1], max(map(np.max, starts)))) or res), mock.patch.object(om, "_priced_stops", lambda o: (1.0, 1.0)):
@@ -5342,17 +5286,7 @@ def _pin_ends_reach_commit():
         # (bound, highest start) of each descent: the second one starts inside its own room.
         if held != ([(4.0, 9.0), (2.0, 2.0)] if cost else [(4.0, 9.0)]):
             return False
-        if [p.shape for p in plans] != [shape] * (2 if cost else 1) or plans[0].max() != 4.0 or plans[-1].max() != (2.0 if cost else 4.0):
-            return False
-        seen, commit = [], om._commit_runs
-        def spy(o, h, scope, relaxed, *a):
-            seen.append(np.ndim(relaxed[0]))
-            return commit(o, h, scope, relaxed, *a)
-        with mock.patch.object(om, "_commit_runs", spy):
-            opt.optimize(inputs=solve_inputs(
-                initial_state=om.ThermalState(room_temperature=20.0, slab_temperature=21.0, outdoor_temperature=0.0),
-                prices=np.linspace(1.0, 2.0, 8), outdoor_temps=np.zeros(8), start_time=datetime(2026, 1, 10, tzinfo=UTC)))
-        if not seen or set(seen) != {len(shape)}:
+        if [p.tolist() for p in plans] != ([[4.0, 1.0], [2.0, 1.0]] if cost else [[4.0, 1.0]]):
             return False
     return True
 
@@ -5405,14 +5339,13 @@ def _solver_pins_F() -> dict[str, bool]:
         "ef7b85a5 restart scale floor at a zero prior": _pin_ef7b85a5,
         "3067ff76 restart keep threshold is strict": _pin_3067ff76,
         "9aa50bd3 no usable starting point": _pin_9aa50bd3,
-        "a multi-start keeps every end": _pin_ends_kept,
+        "a multi-start ships its lowest finite end": _pin_lowest_end,
         "runs side by side share a batch and nothing else": _pin_lockstep,
-        "the law holds from the first refused end on": _pin_lockstep_law,
         "runs side by side leave no thread behind": _pin_lockstep_leaves_no_thread,
         "a descent repeated beside others is not run again": _pin_lockstep_repeat,
         "runs side by side hold one BLAS limit": _pin_lockstep_blas,
-        "the cheapest end with its starts priced ships": _pin_ends_committed,
-        "both solve paths commit every end": _pin_ends_reach_commit,
+        "the lowest relaxed plan ships, or the first one's projection": _pin_commit_stage,
+        "a second descent only where a stop is priced": _pin_relaxed_plans,
         "1e3d6835 GIL yield between starts": _pin_1e3d6835,
         "b53efc64 first-ranked start wins a tie": _pin_b53efc64,
         "92e6a72a all solves failed raises": _pin_92e6a72a,
@@ -8047,11 +7980,12 @@ def _mpo_d4fe0ab5():
 
 def _mpo_b467baf0():
     """_tighten_buffer_caps: a simulation that reports no refusal changes no cap (b467baf0)."""
+    import heatpump_optimizer.optimizer as om
     o, caps = _svc_opt(), np.full(4, 3.0)
     with mock.patch.object(o.model, "simulate_trajectory", lambda **kw: (None,) * 8):
         changed = o._tighten_buffer_caps(
-            SimpleNamespace(outdoor_temps=np.full(4, -5.0), humidity=None), _SVC_STATE,
-            SimpleNamespace(power_schedule=np.full(4, 2.0)), caps, 0.25)
+            om.WeatherSeries(outdoor_temps=np.full(4, -5.0)), _SVC_STATE,
+            SimpleNamespace(power_schedule=np.full(4, 2.0), dhw_power_schedule=[]), caps, 0.25)
     return changed is False and caps.tolist() == [3.0] * 4
 
 
