@@ -4,13 +4,13 @@
   minimum; F3 the combi option left rooms cold on a layered tank
 - **Date**: 2026-12-25
 - **Trigger**: all three reached releases
-- **Status**: F1 and F2 done, by the checks in their fixes. F3 has its cause, state and a demonstrated check; the
-  check lands with the fix, which is in design
-- **Measured at**: main 659aa761a9d8; F1's fix a9b977959cc3, F2's fix 8dd9bac60c14
+- **Status**: F1's and F2's fixes are accepted in review, by the checks in them, and neither is on main yet. F1's first
+  two heads were refused. F3 has its cause, state and a demonstrated check; the check lands with the fix, which is in design
+- **Measured at**: main 659aa761a9d8; F1's fix 72f45c779084, F2's fix 9a1f74428cbc, the heads the reviews accepted
 
 | | entered main | first stamp | releases that carried it, to v11.2.0 | state | cheapest check that would have caught it | its cost |
 |---|---|---|---|---|---|---|
-| F1 | `4a615bccaa`, 2026-11-12 | v7.1.15 | 71 | (c) | the hold replayed to the second replan after it | 0.007 s |
+| F1 | `4a615bccaa`, 2026-11-12 | v7.1.15 | 71 | (c) | a day of holds through a real learner, each sample judged by its own span | 0.5 s |
 | F2 | `6f34b3a778` (rows), 2026-11-07 | v7.1.6 | 80 | (c) | one house whose run serves only a later minimum | one solve, 3.6 s |
 | F3 | `c2cb6262d4` (#3225), 2026-11-09 | v7.1.11 | 75 | (c) | 12 hours of a layered store under the option's plans | about 39 CPU s |
 
@@ -21,28 +21,51 @@ expected value came from the same assumption as the code.
 
 ### Cause
 
-**The freeze was a length of time, when the fact it stands for is which intervals were touched.** `supply_hold`
-set a deadline two plan intervals after the last held attempt. Its docstring gives the model it copied: "Two plan
-intervals, as `early_cutoff.CutoffState.interval_cut` counts the open cycle and the one just closed: freezing one
-too many is the fail-closed side." `interval_cut` is two marks that roll at each cycle, so it ends with the cycle.
-Two intervals of time, counted from the hold, reach one replan further.
+**The freeze asked how long ago a write was held. What matters is whether a held write falls inside the sample.** A
+learner's sample runs from its last reading to this one. Most samples are one cycle long. A missed reading makes the
+next one two cycles or more. So neither a length of time nor a count of cycles can stand for it.
 
-"One too many" was one per hold, not one per day. Reproduced with the tree's own functions, 8-minute holds
-(`dev/audit/rca/R12-released-heat-defects/held_freeze.py`):
+`supply_hold` set a deadline two plan intervals after the last held attempt. For a sample of one cycle that reaches one
+replan too far, so clean samples were thrown away. Its docstring calls it "the fail-closed side", and it was: it learned
+nothing wrong. It was one sample too many per hold, not one per day.
 
-| cycle | holds a day | intervals overlapped | frozen on main | frozen on the fix |
-|---|---|---|---|---|
-| 30 min | 0 (null control) | 0 | 0 of 48 | 0 |
-| 30 min | 4 | 4 | 8 of 48 | 4 |
-| 30 min | 16 | 16 | 32 of 48 | 16 |
-| 60 min | 12 | 12 | 24 of 24 | 12 |
+Measured with `dev/audit/rca/R12-released-heat-defects/held_freeze.py`. It drives a real learner, the buffer tank's
+standby loss, over a day of 8-minute holds, and judges each sample by its own span. Each cell reads: clean samples refused /
+touched samples learned. Right is 0 / 0.
 
-At a 60-minute cycle and a hold every two hours, no learner takes a sample all day.
+| cycle | holds a day | readings | samples (touched) | main | first fix, a9b97795 | accepted fix, 72f45c77 |
+|---|---|---|---|---|---|---|
+| 30 min | 0 (null) | all | 48 (0) | 0 / 0 | 0 / 0 | 0 / 0 |
+| 30 min | 0 (null) | 8 missed | 40 (0) | 0 / 0 | 0 / 0 | 0 / 0 |
+| 30 min | 4 | all | 48 (4) | **4** / 0 | 0 / 0 | 0 / 0 |
+| 30 min | 4 | one missed after each hold | 44 (4) | 0 / 0 | 0 / **4** | 0 / 0 |
+| 30 min | 16 | all | 48 (16) | **16** / 0 | 0 / 0 | 0 / 0 |
+| 30 min | 16 | one missed after each hold | 32 (16) | 0 / 0 | 0 / **16** | 0 / 0 |
+| 60 min | 12 | all | 24 (12) | **12** / 0 | 0 / 0 | 0 / 0 |
+| 60 min | 12 | one missed after each hold | 12 (12) | 0 / 0 | 0 / **12** | 0 / 0 |
+
+At a 60-minute cycle and a hold every two hours, main lets this learner take no sample all day. With the freeze emptied
+(`--perturb`) every touched sample is learned, so the second number can move.
+
+### The first two fixes were refused, the first for this record's own finding
+
+| head | rule | review | what it got wrong |
+|---|---|---|---|
+| a9b977959cc3 | two marks that roll at each cycle | blocked | a count of cycles: after one missed reading a learner takes the sample with the held write in it |
+| a31ceba5b731 | the sample's own start, for predictions too | blocked | a hold that recurs daily emptied the long buckets of the lead error, which the comfort margin reads |
+| 72f45c779084 | the sample's own start, for every learner of a plant parameter | accepted, its gate still to run | nothing found; the lead error is scored as on main |
+
+The first fix's checks were green because they shared its assumption that a sample is one cycle. The first version of this record
+made the same mistake: its harness counted cycles, found the two counts equal at a9b97795 and called F1 done. The harness above
+replaces it, and enters through the learner, which every head keeps.
+
+**Its limit:** it reads the second head as right too. It asks about one learner and not about the lead error. The fix's own test holds that
+("one held write a day leaves the room's/tank's 24 h lead bucket what it is with none").
 
 ### Process state: (c), followed and did not produce the intended result
 
 The change shipped with its checks and a null control, and they were green. They asserted the rule as written: "a
-write held 59 minutes ago on a 30-minute interval is frozen", null control "60 minutes ago is not". The check
+write held 59 minutes ago on a 30-minute interval is frozen", null control "60 minutes ago is not" (`tests/features.py:91030`). The check
 pinned the defect.
 
 The nearest audit class, P5 ("a gate keyed on a quantity other than the bias it gates"), is barriered. Its barrier
@@ -53,31 +76,33 @@ clean one is lost.
 
 ### How far it reaches
 
-`freeze_span` had one other caller, the frost hold's "the held pump may have run", with the same surplus; the fix
-covers both. The search read the inputs of `_tail_freeze`, `learning_freeze.py`, `early_cutoff.py` and
-`frost_hold.py`. No third freeze there ends on a length of time: the early cutoff rolls marks, and defrost and
-external heat are read as they stand. The coordinator's outage recovery deadlines and the boost's
+`freeze_span` had one other caller, the frost hold's "the held pump may have run", with the same surplus. The early
+cutoff's two rolling marks had the opposite gap, the first fix's: a sample over a missed reading passes. The accepted fix judges all three with one comparison, `drift.departed`.
+The search read the inputs of `_tail_freeze`, `learning_freeze.py`, `early_cutoff.py` and
+`frost_hold.py`. No third freeze there ends on a length of time: defrost and external heat are read as they stand. The coordinator's outage recovery deadlines and the boost's
 sample floor were not traced.
 
 ### Cost test, per 30 days
 
-- **Standing cost**: 0.007 s a run for the replay rows, timed inside `tests/features_actuation.py`.
-- **Cost of the defect**: 171 min of repair, first to last commit of the fix, review not counted, and the lost
-  samples above on an affected installation.
+- **Standing cost**: 0.5 s a run for the 20 days of `held_freeze.py`, taken as the cost of the fix's rows. 556 merges in 30
+  days at an assumed 3 gate runs each: 1668 runs, 14 min.
+- **Cost of the defect**: 483 min, first to last commit of the fix through its two refusals. It is a floor: it ends at the accepted
+  head and leaves out the last review and the merge. The lost samples on an affected installation come on top.
 - **P(recurrence)**: one in 71 releases, 0.014 a release. 60 releases were stamped in the last 30 days: 0.85.
-- **Result**: 0.85 x 171 = 145 min against 0.007 s a run. It pays.
+- **Result**: 0.85 x 483 = 410 min against 14. It pays.
 
 ### Countermeasure: the fix's own rows, nothing more
 
-The fix replaces the length with marks and adds rows that replay a hold minute by minute and state every replan
-after it, the clean ones too. That widens P5's liveness half to the per-cycle freeze, which is the unit it missed.
+The accepted fix judges by where each sample opened, and its rows cover a missed reading with and without a hold. That widens P5's
+liveness half to the freeze every learner reads, and asks the other direction too.
 
-Shown to detect, `tests/features_actuation.py` on the fix's tree:
+Shown to detect, on the accepted fix's tree:
 
-| production code | result |
-|---|---|
-| the fix | 383 of 383 pass |
-| the deadline put back | 3 of 383 fail: the 15:17 replan after a hold that ended at 14:25, a switch that never follows, a write that dies |
+| production code | `features_actuation.py` | `features_model.py` |
+|---|---|---|
+| the fix | 387 of 387 pass | 701 of 701 pass |
+| the released defect: two intervals of time after a hold | 5 fail | 9 fail |
+| the first fix's defect: the tank learner's sample taken as one cycle long | not run | 1 fails, "buffer sensor" with a missed reading |
 
 Refused: a rule in the briefs to count lost samples. The rows do it without a reader.
 
@@ -93,7 +118,7 @@ lose without the run, so a run for a minimum tomorrow had no term that could nam
 Reproduced with the fix's harness on the reported kind of house (two zones, a 500 L store, a minimum of 18 °C, the
 dearest price now):
 
-| | main | fix |
+| | main | fix, 9a1f7442 |
 |---|---|---|
 | reason of the 24 steps before the ranked labels take over | `scheduled` | `later_floor` |
 | what the run is for | not published | the upper zone, 16.2 °C without the run against its 18 °C |
@@ -106,7 +131,7 @@ The feature had a brief, a design note reviewed over three rounds, and checks. E
 - The brief named five reasons and asked that they come "from the very inputs the solver used for that slot". Inputs
   of one step were used, as asked. The decision is made over the horizon.
 - The design considered asking the solver, as "re-solve with each input neutralised", and refused it for five more
-  solves a cycle. Playing the finished plan without the run needs no solve: 0.11 % of the solve time over 124 plans.
+  solves a cycle. Playing the finished plan without the run needs no solve: 0.11 % of the solve time over 124 plans at 8dd9bac6.
 - Its null control was "flat prices, mid-band ...: all weights 0, all-neutral line". A run for a later minimum on
   such a day passes that control while it is explained by nothing.
 
@@ -115,6 +140,9 @@ The class is P2, one fact decided twice, and it is barriered. The barrier is a r
 five formulas in another module, which no shape in the source ties together. The unit did not reach it.
 
 ### How far it reaches
+
+The first measured head, 8dd9bac60c14, was refused for card texts; the cause is untouched. The counts here are from that
+head and were not taken again. The reported house was, at the accepted head: same bits, `later_floor`, 0.04 % of the solve.
 
 All 124 plans of the fix's harness (50 golden scenarios, the reported house, 73 configuration rows) were solved on
 both trees. No plan moved. 80 have a space-heating run to judge, and 44 of those are for a minimum. On main 43 of
@@ -127,9 +155,9 @@ deletes them.
 ### Cost test, per 30 days
 
 - **Standing cost**: one solve of the reported house, 3.6 s, for each run of `tests/features_surface.py`.
-- **Cost of the defect**: 138 min of repair, first to last commit, review not counted.
+- **Cost of the defect**: 383 min, first to last commit of the fix. A floor, as for F1.
 - **P(recurrence)**: one in 80 releases, 0.0125 a release, times 60: 0.75.
-- **Result**: 0.75 x 138 = 104 min. The check pays up to about 1 700 runs in 30 days.
+- **Result**: 0.75 x 383 = 287 min against 100 min for 1668 runs. The check pays up to about 4 800 runs in 30 days.
 
 ### Countermeasure: the fix's own checks, nothing more
 
@@ -140,11 +168,17 @@ Shown to detect, `tests/features_surface.py` on the fix's tree:
 
 | production code | result |
 |---|---|
-| the fix | 1338 of 1338 pass |
-| the reason put back to `scheduled` | 2 of 1338 fail, the reported house among them |
+| the fix | 1340 of 1340 pass |
+| the reason put back to `scheduled` | 2 of 1340 fail, the reported house among them |
 
 Refused: an entry in the P2 registry. With the heuristics gone there is one owner, and the registry matches source
 shapes, which did not reveal this pair.
+
+**The class barrier.** P2 is barriered, so an instance owes the class an answer too. The fault is that the registry sees only the facts
+somebody entered. `R12-learned-setting-faults.md` (branch `handoff/rca-r12-learned-setting-faults`) finds the same for #4926 and #4927,
+and proposes the countermeasure: a census that takes its settings from the options pages, so a new one needs no entry
+(R12-OWNER-LEARNED-EDITS). This record adds none. F2's shape still escapes that census: an explanation worked out beside a decision is not
+a setting, and nothing lists such pairs. It is one instance, and the fix deletes it.
 
 ## F3: the combi option left rooms cold on a layered tank
 
@@ -183,7 +217,10 @@ DHW charge heats only the upper zone", and chose one node. It called the error b
 tap", and for a charge of the upper zone, "the space side sees heat that is physically there". The review approved
 the note in its fourth version.
 
-That last sentence is the defect, and it was argued, not measured. The bound was drawn for the tap; the rooms were
+The simplification was also a recorded carry with a condition: the two-node store "stays dismissed until the install has top and
+bottom probes (carry two-node-store)". So it waited for a house to add probes, and no one had cause to return to it before a report.
+
+The sentence about the rooms is the defect, and it was argued, not measured. The bound was drawn for the tap; the rooms were
 not considered. The checks could not object. Every combi check in `tests/` drives the production model as its own
 plant, and no file there names a layered or stratified store. In such a plant the exchange is true.
 
@@ -201,10 +238,14 @@ or buffer was not measured.
 
 - **Standing cost**: two lives of 12 hours a night, the layered store and its fully mixed null, about 39 CPU s
   each: 78 s a night, 39 min in 30 nights.
-- **Cost of the defect**: at least 53 min, the time between the two published revisions of the redesign. The fix is
-  not written, so this is a floor. On an affected installation: rooms down to 18.9 °C within 36 hours.
+- **Induced work**: the loop study gives 0.3 to 0.5 follow-up items for a small patch. At 313 min for the shortest repair nearby
+  (#3640) that is 94 to 157 min, once.
+- **Cost of the defect**: at least 167 min, from the first design seat's start to the third's (claims of 18:35 and 21:22 UTC on 25 December). The
+  fix is not written and is sized XL, so this is a floor. On an affected installation: rooms down to 18.9 °C within 36 hours.
 - **P(recurrence)**: one in 75 releases, 0.0133 a release, times 60: 0.8.
-- **Result**: 0.8 x 53 = 42 min against 39 min on the floor alone. It pays once any of the build is counted.
+- **Result**: 0.8 x 167 = 134 min against 39 min in a normal month. In the first month the induced work makes it 133 to 196 min,
+  which the floor does not clearly cover; it does from 245 min of repair on. The outcome does not hang on it: P11 is barriered and owes a barrier
+  in some form, and the cost test only picks the form.
 
 ### Countermeasure: a layered store as a standing check
 
@@ -228,20 +269,37 @@ still read above 1 at the merge base, or the fixture has lost its subject.
 Refused: a rule that a design must measure every error it calls bounded. It is one instance, a sentence would ask
 a reader to notice what three rounds of reading did not, and the check above needs none.
 
+## One fault behind all three: a check that shares the code's assumption
+
+F1's check pinned "59 minutes ago is frozen", and the first fix's checks took a sample to be one cycle. F2's null control passes on a run explained by nothing.
+F3's plant was the production model. #4930, in `R12-learned-setting-faults.md`, tested a hot-water run at 26 °C, where its notice cannot be raised
+in any mode. That record refused a rule on choosing test values because it had one instance. Counted across both records there are four, so the number is taken again.
+
+- **Frequency**: four, all brought in between 7 and 16 November, 49 days before this count at most: 2.4 per 30 days.
+- **Cost of one**: 483, 383, 167 (design only) and 313 min (#3640's repair time, as that record uses): 337 on average. 2.4 x 337 = 809 min per 30 days.
+- **Cost of a rule**: 174 merges in 30 days touched `custom_components/`. At an assumed 2 min each for author and reviewer: 348 min.
+- **What reading catches**: each of the four went through an independent review, and it caught none. The first fix of F1 did fail in review, by a reviewer who *ran* another
+  sample length. So one in five, and by a run. At a share of 0.2 the rule saves 162 min.
+
+**A rule is refused again**, now on 348 against 162 min, and the share is a guess from five cases. `tests/README.md` already forbids the nearest shape, a test with its own copy of a production
+formula. What works is a check whose expected value comes from outside the code: a sample's own span (F1), the plan played without the run (F2), a tank with its own physics (F3).
+
 ## Induced work
 
-`loop_ledger.py` was not read for this. The loop study's rate is 2.9 follow-up items an analysis; this one leaves
-one, F3's check. F1 and F2 add nothing beyond their fixes.
+`loop_ledger.py` reads `loop unread`, so its kill criterion does not apply. The loop study's rate is 2.9 follow-up items an analysis; this one leaves
+one, F3's check, priced there. F1 and F2 add nothing beyond their fixes.
 
 ## Limits
 
-- Repair times are commit spans, so they leave out reading, review and the wait between.
+- Repair times are spans from commit to commit, or from claim to claim for F3. They hold the waits between and leave out what follows the last commit.
+- F1 is measured on one learner. The hot-water learner's case is in the review of a9b97795 and in the fix's own rows.
+- F1's and F2's fixes are accepted by review and not merged. If either head changes, its rows here are to be run again.
 - One instance each makes every P(recurrence) a rate from a single event.
 - F3's store is a simulation. The redesign itself asks for a day of top and bottom readings from a real tank.
 
 ## Reproduce
 
-- F1: `held_freeze.py` as its header says, from each tree's root.
+- F1: `held_freeze.py` as its header says, from each tree's root; `--perturb` for the control.
 - F2: `python3 dev/audit/harnesses/r12_outside_why_now.py run OUT.json --only outside_report` from each tree's root,
   then `compare`; the harness is on the fix's branch.
 - F3: `HOURS=36 STARTS=0 HOUSES='0 2' ARMS='split top top+kind' bash d12_layered/layered.sh "main 659aa761a9d8" python3`
@@ -249,6 +307,6 @@ one, F3's check. F1 and F2 add nothing beyond their fixes.
 
 ## Where it is recorded
 
-The reports came from outside, with no issue found for F1 or F2, so this file is the record. F3 belongs to #3225;
-the short section owed there is not posted by this seat. `bugclasses.json` is not edited: its rows come from
+The reports came from outside, with no issue found for F1 or F2, so this file is the record. F3 is #4932, and the option came with #3225;
+the short section owed on #4932 is not posted by this seat. `bugclasses.json` is not edited: its rows come from
 judged findings.
