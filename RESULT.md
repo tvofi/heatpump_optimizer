@@ -23,7 +23,7 @@ features_dhw rc=0 (11 s, inside tests/run.sh, logs/014.log)
 features_inputs rc=0 (52 s, inside tests/run.sh, logs/015.log)
 features_model rc=0 (203 s, inside tests/run.sh, logs/016.log)
 features_plan rc=0 (1339 s, inside tests/run.sh, logs/017.log)
-features_surface: NOT RUN
+features_surface rc=0 (166 s, inside tests/run.sh, logs/018.log)
 entities: NOT RUN
 guard_pins: NOT RUN
 wave-script rc=0 (5 of 5 steps)
