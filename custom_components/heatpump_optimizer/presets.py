@@ -172,6 +172,16 @@ class BuildingPreset:
         return self
 
 
+def _loop_area_m2(preset: BuildingPreset) -> float:
+    """The heated area the lower loop serves: all of it on a single-zone house."""
+    return preset.heated_area_m2 * (1.0 - preset.upper_area_ratio if preset.two_zone else 1.0)
+
+
+def radiator_loop_mass(preset: BuildingPreset) -> float:
+    """The heat a radiator loop on ``preset``'s lower floor can hold, kWh/K."""
+    return round(max(0.1, _EMITTER_RADIATOR_LOOP_MASS_PER_M2 * _loop_area_m2(preset)), 2)
+
+
 def derive(preset: BuildingPreset) -> dict[str, Any]:
     """Turn a preset into starting values for the thermal parameters.
 
@@ -217,13 +227,8 @@ def derive(preset: BuildingPreset) -> dict[str, Any]:
     # zone it serves, or the radiator circuit where there is no floor heating.
     # In two-zone mode that store feeds the lower zone; in single-zone, the
     # room. The structural slow mass goes to exactly one store, below.
-    if preset.two_zone:
-        emitter_area = area * (1.0 - preset.upper_area_ratio)
-        loop_emitter = preset.lower_emitter
-    else:
-        emitter_area = area
-        loop_emitter = preset.lower_emitter
-    if loop_emitter == EMITTER_FLOOR:
+    emitter_area = _loop_area_m2(preset)
+    if preset.lower_emitter == EMITTER_FLOOR:
         # An actively charged screed on top of the structural slow mass,
         # which lives here: a heated slab *is* the building's heavy floor.
         slab_mass = slow_mass + _EMITTER_SLAB_MASS_PER_M2 * emitter_area
@@ -231,7 +236,7 @@ def derive(preset: BuildingPreset) -> dict[str, Any]:
             0.05, _EMITTER_SLAB_TRANSFER_PER_M2 * emitter_area
         )
     else:
-        slab_mass = max(0.1, _EMITTER_RADIATOR_LOOP_MASS_PER_M2 * emitter_area)
+        slab_mass = radiator_loop_mass(preset)
         slab_transfer = max(
             0.05, _EMITTER_RADIATOR_TRANSFER_PER_M2 * emitter_area
         )
