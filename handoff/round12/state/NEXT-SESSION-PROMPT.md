@@ -14,18 +14,15 @@ git show origin/handoff/audit-r12-roster:dev/programme/rosters/wave-r12-groups.j
 
 Worktrees in flight (a crashed seat restarts from its branch and note, never from scratch):
 - R12-SEAM-solver-objective (stage in-progress): no branch pushed yet, so nothing to fetch
-- R12-SEAM-actuation-feedback (stage carries-open, branch `fix/r12-batch-f`): `git fetch origin fix/r12-batch-f && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-TEXT-comments-tooling (stage in-review): no branch pushed yet, so nothing to fetch
 - R12-TEXT-dev-docs (stage in-progress): no branch pushed yet, so nothing to fetch
-- R12-CLASS-CLOSE-PRODUCT (stage in-progress, branch `handoff/r12-class-close-product-p1`): `git fetch origin handoff/r12-class-close-product-p1 && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R12-CLASS-CLOSE-PRODUCT (stage in-progress, branch `fix/r12-batch-g`): `git fetch origin fix/r12-batch-g && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-LEDGERED-SURVIVORS (stage review): no branch pushed yet, so nothing to fetch
 - R12-NZONE-SOLVER (stage handoff, branch `handoff/r12-fix-nzone-solver`): `git fetch origin handoff/r12-fix-nzone-solver && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-NZONE-CYCLE-SURFACE (stage handoff, branch `handoff/r12-fix-nzone-cycle-surface-p2`): `git fetch origin handoff/r12-fix-nzone-cycle-surface-p2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-NZONE-CONFIG-FLOW (stage handoff, branch `handoff/r12-fix-nzone-config-flow-r3`): `git fetch origin handoff/r12-fix-nzone-config-flow-r3 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-NZONE-CARD-DOCS (stage handoff, branch `handoff/r12-nzone-card-docs`): `git fetch origin handoff/r12-nzone-card-docs && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R12-SEAM-structure-counters-F (stage carries-open, branch `fix/r12-batch-f`): `git fetch origin fix/r12-batch-f && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-MOVE-M4-OPTIONS-SCHEMA (stage handoff, branch `handoff/r12-move-m4-options-schema-r3`): `git fetch origin handoff/r12-move-m4-options-schema-r3 && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R12-MOVE-M5-CARD-SPLIT (stage carries-open, branch `fix/r12-batch-f`): `git fetch origin fix/r12-batch-f && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-TEXT-tests-readme (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-MOVE-M2-SOLVE-PIPELINE (stage carries-open, branch `fix/r12-batch-f`): `git fetch origin fix/r12-batch-f && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SEAM-solver-tank-credit (stage in-progress, branch `handoff/r12-fix-solver-tank-credit-r2`): `git fetch origin handoff/r12-fix-solver-tank-credit-r2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
@@ -44,20 +41,20 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R12-MOVE-M8-LEARNER-STATE (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-OWNER-LEARNED-EDITS (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-SIMPLIFY-P03 (stage in-progress): no branch pushed yet, so nothing to fetch
-- R12-SIMPLIFY-P07 (stage handoff, branch `handoff/r12-simplify-p07`): `git fetch origin handoff/r12-simplify-p07 && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R12-SIMPLIFY-P07 (stage in-progress, branch `fix/r12-batch-g`): `git fetch origin fix/r12-batch-g && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SIMPLIFY-P08 (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-SIMPLIFY-P10 (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-SIMPLIFY-P11 (stage review): no branch pushed yet, so nothing to fetch
 - R12-SIMPLIFY-P12 (stage handoff): no branch pushed yet, so nothing to fetch
 - R12-SIMPLIFY-P14 (stage handoff, branch `handoff/r12-simplify-p14`): `git fetch origin handoff/r12-simplify-p14 && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R12-SIMPLIFY-P15 (stage handoff, branch `handoff/r12-simplify-p15`): `git fetch origin handoff/r12-simplify-p15 && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R12-SIMPLIFY-P15 (stage in-progress, branch `fix/r12-batch-g`): `git fetch origin fix/r12-batch-g && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SIMPLIFY-P16 (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-OWNER-COMBI-LAYERED-P0 (stage handoff, branch `handoff/r12-combi-layered-p0-text`): `git fetch origin handoff/r12-combi-layered-p0-text && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R12-SIMPLIFY-P01 (stage handoff, branch `handoff/r12-simplify-p01`): `git fetch origin handoff/r12-simplify-p01 && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R12-SIMPLIFY-P02 (stage handoff, branch `handoff/r12-simplify-p02`): `git fetch origin handoff/r12-simplify-p02 && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R12-SIMPLIFY-P01 (stage in-progress, branch `fix/r12-batch-g`): `git fetch origin fix/r12-batch-g && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R12-SIMPLIFY-P02 (stage in-progress, branch `fix/r12-batch-g`): `git fetch origin fix/r12-batch-g && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SIMPLIFY-P04 (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-SIMPLIFY-P05 (stage handoff): no branch pushed yet, so nothing to fetch
-- R12-SIMPLIFY-P06 (stage handoff, branch `handoff/r12-simplify-p06`): `git fetch origin handoff/r12-simplify-p06 && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R12-SIMPLIFY-P06 (stage in-progress, branch `fix/r12-batch-g`): `git fetch origin fix/r12-batch-g && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SIMPLIFY-P09 (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-SIMPLIFY-P17 (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-MOVE-M7-STORE-SCHEMA (stage in-progress): no branch pushed yet, so nothing to fetch
@@ -68,7 +65,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R12-OWNER-BUG-CAUSE (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-OWNER-SETUP-TESTS (stage design): no branch pushed yet, so nothing to fetch
 
-Ready next (after-edges satisfied; nothing open constrains them): R12-GOV-selftest-refusals, R12-LEDGERED-SURVIVORS, R12-MOVE-M2-SOLVE-PIPELINE, R12-MOVE-M5-CARD-SPLIT, R12-OUTSIDE-REPORT-LEARN-WHY, R12-OWNER-BUG-CAUSE, R12-OWNER-CIRCULATION-PLANNING, R12-OWNER-COMBI-LAYERED-P0, R12-OWNER-DISINFECTION-CYCLE, R12-OWNER-EMITTER-CONDUCTANCE, R12-OWNER-INSTALL-REPLAY, R12-OWNER-LEARNED-EDITS, R12-OWNER-PROPOSAL-TRIAGE, R12-OWNER-RELEASE-SPEED, R12-OWNER-SPECIAL-CASE-AUDIT, R12-OWNER-STATELESS-DOCS-P2-MOVES, R12-SEAM-actuation-feedback, R12-SEAM-solver-objective, R12-SEAM-structure-counters-F, R12-SIMPLIFY-P01, R12-SIMPLIFY-P02, R12-SIMPLIFY-P05, R12-SIMPLIFY-P07, R12-SIMPLIFY-P15, R13-PREP-PER-ROOM-DESIGNS
+Ready next (after-edges satisfied; nothing open constrains them): R12-GOV-selftest-refusals, R12-LEDGERED-SURVIVORS, R12-MOVE-M2-SOLVE-PIPELINE, R12-NZONE-CARD-DOCS, R12-OUTSIDE-REPORT-LEARN-WHY, R12-OWNER-BUG-CAUSE, R12-OWNER-CIRCULATION-PLANNING, R12-OWNER-COMBI-LAYERED-P0, R12-OWNER-DISINFECTION-CYCLE, R12-OWNER-EMITTER-CONDUCTANCE, R12-OWNER-INSTALL-REPLAY, R12-OWNER-LEARNED-EDITS, R12-OWNER-PROPOSAL-TRIAGE, R12-OWNER-RELEASE-SPEED, R12-OWNER-SPECIAL-CASE-AUDIT, R12-OWNER-STATELESS-DOCS-P2-MOVES, R12-SEAM-solver-objective, R12-SIMPLIFY-P01, R12-SIMPLIFY-P02, R12-SIMPLIFY-P05, R12-SIMPLIFY-P07, R12-SIMPLIFY-P15, R12-TEXT-comments-tooling, R13-PREP-PER-ROOM-DESIGNS
 
 ## Resume steps
 
