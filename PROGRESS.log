@@ -32,3 +32,4 @@
 1798263435 HB waits for done-gate
 1798263438 CKPT not final: head will be a new commit on 3721011e62 (now local b08d953bb1, more fixes possible); will say FINAL after push snapshot b2567d6e3ba3
 1798263441 HB alive
+1798263501 HB waits for done-base
