@@ -1,76 +1,3 @@
-  ok   a body with missing-section is refused
-  ok   a body with no-figures is refused
-  ok   a body with empty-section is refused
-  ok   a body with wrong-head is refused
-  ok   a body with dead-carry is refused
-  ok   a body with bad-friction is refused
-  ok   a body with backtick-bad-event is refused
-  ok   a body with bare-na is refused
-  ok   a body with folded-entry is refused
-  ok   a body with bullet-after-entry is refused
-  ok   a body with attribution is refused
-  ok   a body that does not name its red check is refused
-  ok   a healthy body with a well-formed friction line is silent (null control)
-  ok   a healthy body answering every section with a word is silent (null control)
-  ok   a healthy body naming claude.ai in another sense is silent (the attribution arm's null control)
-  ok   a settings file whose hook is missing is refused
-  ok   a settings file whose hook is empty is refused
-  ok   a settings file whose hook is unreadable is refused
-  ok   a settings file whose hook is broken is refused
-  ok   a settings file whose hook is self-test-fails is refused
-  ok   a settings file whose hook is bad-matcher is refused
-  ok   a settings file whose hook is bad-type is refused
-  ok   a settings file whose hook is bash-under-edit-matcher is refused
-  ok   this repository's own wired hooks pass (null control)
-  ok   the session-start self-test passes while git's clock ticks between its reports (null control)
-  ok   a settings file whose PreToolUse matcher is star-matcher passes (null control)
-  ok   a settings file whose PreToolUse matcher is no-matcher passes (null control)
-  ok   a settings file whose PreToolUse matcher is empty-matcher passes (null control)
-  ok   a settings file whose PreToolUse matcher is bash-matcher passes (null control)
-  ok   a detached HEAD has no branch and so nothing to compare -- compared against -
-  ok   a detached HEAD has no branch and so nothing to compare
-  ok   a branch with no remote branch yet reports that it cannot compare -- compared against origin/never-pushed
-  ok   a branch with no remote branch yet reports that it cannot compare
-  ok   a remote branch already at this head is silent (null control) -- compared against origin/own-branch
-  ok   a remote branch already at this head is silent (null control)
-  ok   an unpushed head warns rather than refusing -- compared against origin/own-branch
-  ok   an unpushed head warns rather than refusing
-  ok   a remote branch ahead of this head is refused -- compared against origin/own-branch
-  ok   a remote branch ahead of this head is refused
-  ok   a diverged branch is refused -- compared against origin/own-branch
-  ok   a diverged branch is refused
-  ok   a branch tracking main is compared against its own remote branch, not @{u} -- compared against origin/w5-g3-tail
-  ok   a branch tracking main is compared against its own remote branch, not @{u}
-  ok   a body whose figure command cannot resolve is refused
-  ok   and the step's own output names the flag, so the step runs the figure check
-  ok   a body whose figure command resolves is silent (null control)
-  ok   and it reached a verdict rather than examining nothing (null control)
-  ok   a body with no `## Approval` is refused when the diff touches a policy path
-  ok   and the refusal is the approval gate's own, so the paths reached the check
-  ok   the same body is silent when the diff touches no policy path (null control)
-  ok   a path list that derived nothing is refused, not read as "touches no policy file"
-  ok   a red an earlier pushed commit carried and the body does not name is refused
-  ok   and the refusal is the red gate's own, naming the check
-  ok   the same ancestry with a body that names the red passes (null control)
-  ok   and the ok line names what was answered
-  ok   an answered red with a prose ## Friction line is refused
-  ok   and the refusal prints the error, not only its count
-  ok   an unnamed red AND a prose ## Friction line is refused
-  ok   and the refusal is the red's sentence, not the earlier Friction error, with both counted
-  ok   an ancestry whose only failure is pr-contract's own run passes (the exclusion key)
-  ok   and the ok line says no red stands, so green was measured, not assumed
-  ok   an ancestry no commit of which carries any check run skips, never refuses
-  ok   and the skip line names the boundary
-  ok   a branch nothing of which is pushed past the merge base skips
-  ok   a remote head ref that does not resolve skips
-  ok   no credential gh can use skips the arm (never refuses)
-  ok   and the skip line says why
-  ok   an absent gh skips the arm (never refuses)
-  ok   and the skip line says why
-  ok   an all-green 520-commit branch reads each commit once: 520 calls, the total_count read with it (the merge base made 520 and then one more for the total)
-  ok   a second run in the hour reads the branch tip alone: every other commit's runs were final and are kept
-  ok   a red on an ancestor commit is named on the cold read
-  ok   and on the warm read, from the kept lines (no answered red lost)
   ok   a commit with a run still pending is read again each time (never kept), as is the tip; the other 518 are kept
   ok   null control: with the keeping off (TTL 0) every commit is read, so the 2 above is the cache's
   ok   a bound under a minute keeps a read made seconds ago: the age is whole seconds (find -mmin's whole minutes made 30 s a bound of 0)
@@ -323,3 +250,151 @@
   ok   a stale pin main already carries warns and names main, never refuses an unrelated branch (null control)
   ok   6d charges no branch with an unrecorded script main already carries (null control)
   ok   and so the unrelated branch passes 6d
+  ok   6d predicts pr-contract's carry refusal for a destination the roster lacks, and refuses (rc=1)
+  ok   6d stays quiet on a body with no finding to carry (null control)
+  ok   6d charges no branch that only edits the derive script with a script main already left unrecorded (C1: a lane edit can drop nothing)
+  ok   6d writes the three planted site keys for step 7d
+  ok   and a line holding two comparison mutants is one key carrying its multiplicity
+  ok   7d refuses a body with no ## Unpinned sites when sites are owed
+  ok   7d refuses a section that omits a listed site
+  ok   and names the omitted site
+  ok   7d passes a section naming every listed site (null control)
+  ok   7d reads the keys under ## Unpinned sites only, not anywhere in the body
+  ok   7d refuses a section whose heading is not exactly ## Unpinned sites
+  ok   and its refusal names the heading it found and the one it expects
+  ok   7d passes keys written in backticks (null control)
+  ok   7d matches a key whole, never inside a longer key
+  ok   and passes the same key named whole (null control)
+  ok   7d rule A refuses a 'deleted' sentence for a file the head still draws a site in
+  ok   and names rule A and the key
+  ok   7d rule A reads the second backticked file on a line at its own offset
+  ok   7d rule A passes a 'deleted' sentence for a file with no drawn site (null control)
+  ok   7d rule A refuses a 'deleted' sentence naming the function that holds a drawn site (RCA 6.1)
+  ok   and names the function and the key
+  ok   7d rule A passes a 'deleted' sentence naming a function that holds no drawn site (null control)
+  ok   7d rule B refuses 'pinned by mutation-autofix' for the one site of an equivalent-mutant function
+  ok   and names rule B and the function
+  ok   7d rule B passes a site disposed by a value check (null control)
+  ok   7d rule B passes two drawn sites in one function (not the one drawn site; null control)
+  ok   7d owes nothing when the diff adds no site
+  ok   fill_red writes nothing when step 6d listed no site (null control)
+  ok   and leaves the body byte-identical
+  ok   and a body not naming the mutation red stays refused (null control)
+  ok   fill_red writes the mutation line when step 6d listed sites
+  ok   and policy_lint's red arm then passes the body
+  ok   and the line replaces the section's `none`
+  ok   a body already naming mutation is left alone
+  ok   byte-identical
+  ok   a section with an answer keeps it and gains the line below it, naming the check `tests / mutation` as pr-contract does
+  ok   a section naming only the job `mutation` gains the full-name line: pr-contract refuses the short name
+  ok   and writes it once
+  ok   --fill-red at the pmut head predicts its sites and writes the line
+  ok   body_push runs --fill-red on the body before the --body-check lint
+  ok   --fill-red asks the predictor one arm, the only one whose sites it writes
+  ok   and ci_predict names that arm, so --only cannot select none
+  ok   6d asks the predictor to record each changed file's own self-test (SELF-TEST READS)
+  ok   and predict_line turns its fifth argument into --record-self-tests on the predictor's command line
+  ok   privacy_line refuses a host path in an added line
+  ok   and names the file and line
+  ok   the same line made home-relative passes (null control)
+  ok   hazard_line refuses an early-exit pipe and a raw wc compare in added lines
+  ok   and names each file, line and rule
+  ok   the here-string and the stripped count pass (null control)
+  ok   hazard_line refuses a host hazard on a line the diff does not add
+  ok   step 3f8 calls hazard_line, the function the rows above drive
+  ok   inline_walk_line passes over a tree whose copies match the helper (null control)
+  ok   inline_walk_line refuses a harness whose inlined repo_root differs from the helper
+  ok   and names the drifted file
+  ok   step 3f9 calls inline_walk_line, the function the rows above drive
+  ok   the pin reader finds codeowners_gap.py in a pinned job that grades main
+  ok   this script and these workflows pass the verdict (null control)
+  ok   a pin that never grades main is not counted, and is not a problem (null control)
+  ok   a callee pin falling back to the dispatched PR's base is the PR-only class, not counted and not a problem
+  ok   and led by the restore source ci.yml's prelude resolves, it is still that class (R10-HOTFIX-RESTORE-BASE-SKEW)
+  ok   and led by any other input, it stays unclassified (null control)
+  ok   and a bare `inputs.base` fallback, a branch name no checkout resolves, stays unclassified (null control)
+  ok   a job writing the event base's blob into the checkout under another name than PINNED is unclassified
+  ok   the same restore from a classified PINNED is the PR-only class, not a problem (null control)
+  ok   and from a PINNED of any other source, it stays unclassified (null control)
+  ok   a `git show` to stdout, writing no file, restores nothing (null control)
+  ok   a `git show` of the run's own `${GITHUB_SHA}` writes the tree under test, no pin
+  ok   and a ref merely prefixed GITHUB_SHA stays unclassified (null control)
+  ok   a reader that finds no pinned grader at all is refused
+  ok   a pinned grader with its local run deleted is named
+  ok   a pinned grader whose local run is commented out is named
+  ok   a pinned grader called only above rc=0 is named
+  ok   governance.yml perturbed (unquoted), with step 3e's run deleted, is refused
+  ok   governance.yml perturbed (braced), with step 3e's run deleted, is refused
+  ok   governance.yml perturbed (no-pinned-line), with step 3e's run deleted, is refused
+  ok   governance.yml perturbed (env-indirect), with step 3e's run deleted, is refused
+  ok   governance.yml perturbed (x-flag), with step 3e's run deleted, is refused
+  ok   governance.yml perturbed (x-flag), with step 3e's run present, passes (null control)
+  ok   governance.yml perturbed (bare-python), with step 3e's run deleted, is refused
+  ok   governance.yml perturbed (bare-python), with step 3e's run present, passes (null control)
+  ok   governance.yml perturbed (uv-run), with step 3e's run deleted, is refused
+  ok   governance.yml perturbed (uv-run), with step 3e's run present, passes (null control)
+  ok   governance.yml perturbed (continuation), with step 3e's run deleted, is refused
+  ok   governance.yml perturbed (continuation), with step 3e's run present, passes (null control)
+  ok   governance.yml perturbed (indent4), with step 3e's run deleted, is refused
+  ok   governance.yml perturbed (indent4), with step 3e's run present, passes (null control)
+  ok   governance.yml perturbed (renamed), with step 3e's run deleted, is refused
+  ok   governance.yml perturbed (queue-base), with step 3e's run deleted, is refused
+  ok   governance.yml perturbed (queue-base), with step 3e's run present, passes (null control)
+  ok   governance.yml perturbed (restore-input), with step 3e's run deleted, is refused
+  ok   governance.yml perturbed (restore-input), with step 3e's run present, passes (null control)
+  ok   governance.yml perturbed (restore-prelude), with step 3e's run deleted, is refused
+  ok   governance.yml perturbed (restore-prelude), with step 3e's run present, passes (null control)
+  ok   governance.yml perturbed (restore-gate), with step 3e's run deleted, is refused
+  ok   governance.yml perturbed (restore-gate), with step 3e's run present, passes (null control)
+  ok   governance.yml perturbed (restore-step), with step 3e's run deleted, is refused
+  ok   governance.yml perturbed (restore-step), with step 3e's run present, passes (null control)
+  ok   governance.yml perturbed (foreign-source), with step 3e's run deleted, is refused
+  ok   governance.yml perturbed (foreign-source), with step 3e's run present, is still refused
+  ok   a problem names the file its job is in, not the file read next
+  ok   a pin named outside every job is refused
+  ok   a change to a pinned .mjs touches a pin
+  ok   a change under a pinned directory touches a pin
+  ok   a change to no pinned path touches none (null control)
+  ok   a diff touching one role contract runs step 4's wave-script (P75)
+  ok   and one touching a dimension brief
+  ok   a diff touching only README.md still skips it (null control)
+  ok   6g skips a diff touching nothing the generator reads
+  ok   6g runs on a diff naming only strings.json (not skipped, rc 0)
+  ok   and a diff touching only tests/features.py, outside the read set, still skips (null control)
+  ok   6g passes a docs diff whose register the generator rewrites byte-identical (null control)
+  ok   6g refuses a README link added without re-recording (#2609)
+  ok   and names the stale files and the moved header RESULT
+  ok   6g refuses when the generator fails, never passes it
+  ok   6g's header parsers import without voluptuous or homeassistant (the governance job's python3)
+  ok   6g's copy pathspec names only paths HEAD holds (a rename refuses the copy, never grades short)
+  ok   6g copies a link target the enumeration does not name, so an unlisted link passes (#2853)
+  ok   and a target the repository lacks is not copied, so the register is refused (null control)
+  ok   6g spawns the same few interpreters for 40 link targets as for 4 (3/3): no per-target interpreter
+  ok   preflight refuses an unintended closing keyword
+  ok   preflight accepts an intended one (null control)
+  ok   step 7 refuses Closes on a roster never-issue though the caller forwards it (#2838's Closes #2428)
+  ok   and names the forwarded number it ignored
+  ok   and passes Closes on an issue a group fixes (null control)
+  ok   and on an unrostered issue, as pr-contract treats it (null control)
+  ok   INTENDED_JQ is pr-contract's own derivation, byte for byte
+  ok   transport: a code head over a base that carries a transport file passes (null control)
+  ok   transport: a code commit above a body transport commit is refused
+  ok   transport: a body added and deleted again is still refused
+  ok   transport: a resume note hidden behind a tree-identical merge is refused
+  ok   transport: deleting a transport file main carries passes (null control)
+  ok   transport: merging a main that carries a transport file passes (null control)
+  ok   transport: a body written in a merge's own resolution is refused
+  ok   transport: an unreadable range is refused, never passed
+  ok   a change to prepr.sh owes the self-test
+  ok   a change to a program a step runs owes the self-test
+  ok   a change to a fixture owes the self-test
+  ok   a change to none of them owes nothing (null control)
+  ok   the derived inputs name tools/pr/preflight.sh
+  ok   the derived inputs name tools/policy/figure_lint.mjs
+  ok   the derived inputs name tests/env_drift.py
+  ok   the derived inputs name tools/policy/counts.mjs
+  ok   the derived inputs name tools/policy/render_md.mjs
+  ok   --selftest-owed answers owed, rc 0
+  ok   --selftest-owed answers not owed, rc 1 (null control)
+  ok   --selftest-owed over an unreadable file is rc 2, never not-owed
+  ok   stamp_paths names a manifest version line followed by 2 MB of diff
