@@ -15,7 +15,7 @@ Changes in `tests/README.md` (no deletions or moves; none cured at base by `1988
 
 ## Head
 
-`73d96ed28c12860387fd9f9229d96e0ded9958a6`
+`774b040d771f1d5b9d899f9531fbd7d50408d48b`
 
 ## Mutation proof
 
