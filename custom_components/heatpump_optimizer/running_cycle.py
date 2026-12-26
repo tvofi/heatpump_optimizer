@@ -37,7 +37,7 @@ class SensorStep:
         while self.coarsest_c and not math.isclose(
                 tank_c / self.coarsest_c, round(tank_c / self.coarsest_c), abs_tol=1e-6):
             self.coarsest_c = 0.5 if self.coarsest_c == 1.0 else 0.0
-        if len(self._seen) < STEP_READINGS:
+        if self.coarsest_c:  # so at most the whole and half degrees of a tank
             self._seen.add(tank_c)
 
     @property
@@ -75,7 +75,7 @@ class RunningCycle:
         if tank_c is None:
             return
         tank_c, self._step_c = float(tank_c), step_c
-        if self._silent(now) or tank_c >= self._low + CLIMB_K + step_c - 1e-9:
+        if self._silent(now) or round(tank_c - self._low, 6) >= CLIMB_K + step_c:
             self._low, self.climbed_at = tank_c, now
         self._low = min(self._low, tank_c)
         self.read_at = now
