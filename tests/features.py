@@ -13512,7 +13512,7 @@ R.check(
 
 
 class _FakeResult:
-    power_schedule = _full
+    power_schedule, dhw_power_schedule = _full, []
 
 
 _caps = np.full(96, _cp.max_electrical_power)
@@ -88219,7 +88219,7 @@ def _pli_tighten(derate):
     full = np.full(96, p.max_electrical_power)
 
     class _Res:
-        power_schedule = full
+        power_schedule, dhw_power_schedule = full, []
 
     caps = full.copy()
     opt._tighten_buffer_caps(weather, st, _Res(), caps, 0.25)

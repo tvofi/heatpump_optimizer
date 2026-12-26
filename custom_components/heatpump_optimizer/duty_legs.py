@@ -411,10 +411,6 @@ def served_heating(
     return space
 
 
-#: How many times :func:`serve_solved` re-solves around the steps it bars before it only clears them.
-_SERVED_ROUNDS = 3
-
-
 def serve_solved(
     space: np.ndarray, bounds: list[tuple[float, float]], dhw_kw: np.ndarray, floor: float | None,
     rule: LegRule, around: Callable[[np.ndarray, list[tuple[float, float]]], np.ndarray],
@@ -423,14 +419,13 @@ def serve_solved(
 
     Which steps the arbiter collapses to hot water depends on the solved levels, so they are read off
     the solution. Each is barred, a forced-on pin's too, and ``around`` re-solves the levels between
-    the bars, which only grow. The plan and bounds themselves where every draw is served."""
-    for _ in range(_SERVED_ROUNDS):
-        served = served_heating(space, dhw_kw, floor, rule)
-        if served is space:
-            return space, bounds
-        bounds = [(0.0, 0.0) if off else b for b, off in zip(bounds, served != space)]
-        space = around(served, bounds)
-    return served_heating(space, dhw_kw, floor, rule), bounds
+    the bars once; a draw that re-solve leaves unserved is cleared. The plan and bounds themselves
+    where every draw is served."""
+    served = served_heating(space, dhw_kw, floor, rule)
+    if served is space:
+        return space, bounds
+    bounds = [(0.0, 0.0) if off else b for b, off in zip(bounds, served != space)]
+    return served_heating(around(served, bounds), dhw_kw, floor, rule), bounds
 
 
 def availability(
