@@ -36,7 +36,7 @@ lagging-listing pair, of which the lower id is re-run, or the higher where the l
 green. A source is a job that ran: a skipped job is none. GitHub re-stamps every
 skipped job of a run at each re-run of its gate, so a stamp it carries says when a sibling's
 sweep re-ran that gate, not when anything finished. This is R10-HOTFIX-SWEEP-SETTLE-LOOP: read as
-sources, two runs at #3308's head re-ran each other's gates to attempt 39). And settle never
+sources, two runs at #3308's head re-ran each other's gates to attempt 39. And settle never
 re-runs a gate attempt the bot started (`SWEEP_ACTOR`: this sweep's token, and refresh's) unless
 a source finished after it. So it re-runs a gate at most once per source change: its re-runs
 are bounded by the sources that finish, never by the arms, which looped on re-stamped skips.

@@ -10,9 +10,9 @@ draws is re-derived by running it, not by reading a body.
 
     python3 tools/audit/seat/replay_draws.py fetch --cache DIR [--ci-runs N] [--nightly-runs N]
     python3 tools/audit/seat/replay_draws.py parse --cache DIR --out FILE.tsv
-    python3 tools/audit/seat/replay_draws.py window --cache DIR --runs N --until
-    2026-11-05T23:59:59Z python3 tools/audit/seat/replay_draws.py grade --job ID [--ruler MS]
-    [--clean-from ARM] python3 tools/audit/seat/replay_draws.py shift [--table FILE.tsv] [--no-cuts]
+    python3 tools/audit/seat/replay_draws.py window --cache DIR --runs N --until 2026-11-05T23:59:59Z
+    python3 tools/audit/seat/replay_draws.py grade --job ID [--ruler MS] [--clean-from ARM]
+    python3 tools/audit/seat/replay_draws.py shift [--table FILE.tsv] [--no-cuts]
     python3 tools/audit/seat/replay_draws.py interleave --pre DIR --post DIR [--pairs N]
 
 ``fetch`` lists the runs (newest first), each run's jobs on every page and

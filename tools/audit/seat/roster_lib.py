@@ -46,9 +46,12 @@ import topic_grammar  # noqa: E402  the one composition of a ref name from a gro
 #               it (a merge makes it `done`) but never rewrite it while the
 #               pull request is open;
 #   done        closed: a settled record, read and not rewritten;
-#   disposition a human disposition; no read clears or overwrites it. Only
-#               `carries-open` is also derived: `closing_stage` writes it for
-#               `done` while a carry is pending.
+#   disposition a human disposition; no read overwrites it. `carries-open` is
+#               also written by the tools: `closing_stage` for `done` while a
+#               carry is pending, `roster_edit.hold_done` and
+#               `roster_sync.hold_open` for a group that would orphan an open
+#               issue; `roster_edit.close_discharged` clears it once no carry is
+#               pending.
 STAGE_KIND = (
     ("not-started", "derivable"),
     ("planned", "derivable"),
@@ -102,8 +105,8 @@ KINDS = ("arch", "bug", "chore", "defect", "doc", "docs", "feature", "fix",
          "hotfix", "improvement", "instrument", "owner", "owner-step", "policy",
          "product", "production", "rca", "record", "refactor", "study",
          "tooling")
-#: Human dispositions: nothing clears or overwrites one. `closing_stage`
-#: alone derives one, `carries-open`.
+#: Human dispositions: no read overwrites one. The tools also write and clear
+#: `carries-open` (see the `disposition` kind above).
 DISPOSITION = tuple(w for w, k in STAGE_KIND if k == "disposition")
 #: The stages in which a group's work is under way, for the planner's live
 #: fraction: each live claim, plus the working states `in-progress` (which the

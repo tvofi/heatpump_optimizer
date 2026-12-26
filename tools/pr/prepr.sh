@@ -20,7 +20,8 @@
 #     the full log; --verbose or PREPR_VERBOSE=1 prints the full log there instead
 #   tools/pr/prepr.sh --body-check <abs body.md>   # step 7 alone (body_push.sh)
 #
-# Self-test (used by the `pr-contract` job, and by anyone changing this file):
+# Self-test (used by governance.yml's `instrument-self-tests` job, and by anyone
+# changing this file):
 #
 #   tools/pr/prepr.sh --self-test
 #

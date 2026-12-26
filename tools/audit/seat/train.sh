@@ -14,7 +14,7 @@
 # with the flags given whose first batch is the entry plus every ready verdicted
 # pull request (merge_train.py's `add`, `Train.ready_batch`). `--only` below, or
 # `--queue Q.json`, starts over a chosen set; `merge_train.py queue` prints the
-# ready set without starting anything). One flock, one train per state dir,
+# ready set without starting anything. One flock, one train per state dir,
 # ALREADY for a pull request already queued, ADD REFUSED <rule> for one the
 # admission refuses. It never takes the pidfile itself.
 #

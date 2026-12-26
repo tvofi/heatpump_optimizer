@@ -11,12 +11,12 @@
     python3 -I tools/audit/seat/ref_privacy.py --self-test
 
 WHY THIS EXISTS (#2310). wt_sync.sh named its `wip-sync/<slug>` refs after the
-worktree's absolute path with only a `$HOME/` prefix stripped. A worktree
-outside the home directory is a session scratch under the temp root, whose own
-name spells the home path with `/` turned to `-`. It kept the account name, and
-the uid in the temp root's name, in 70 remote ref names and their snapshot
-commit messages. The owner's ruling: it never recurs. This file is the one
-owner of that concern, in three parts.
+worktree's absolute path with only a `$HOME/` prefix stripped. A worktree that
+was a session scratch under the temp root lay outside the home directory, and
+the scratch's own name spells the home path with `/` turned to `-`. So the refs
+kept the account name, and the uid in the temp root's name, in 70 remote ref
+names and their snapshot commit messages. The owner's ruling: it never recurs.
+This file is the one owner of that concern, in three parts.
 
 SLUG. `slug(path, roots)` is the only way an instrument turns a local path into
 a ref component. A path under a named root (wt_sync.sh names the repository's

@@ -368,8 +368,8 @@ function uncoveredPolicyFiles(files = null) {
 const CORPUS_CHECK_NAMES = ['checkIndex', 'checkDuplicates', 'checkBudgets', 'coverageOverTree', 'namedDocsOverTree', 'citationPresenceOverTree', 'orphanCapsOverTree', 'requiredContextsOverTree', 'checkProvenance', 'rowFreezeOverPlan', 'ruleBindingOverTree', 'ledgerGrowthOverTree']
 
 // THE RECORD MODE'S CHECKS, enumerated HERE beside the corpus list rather than
-// in the mutation lane, for the reason the corpus list gives about itself. A
-// Such a second copy is the same defect one level up, and a regex over this file's
+// in the mutation lane, for the reason the corpus list gives about itself: a
+// second copy is the same defect one level up, and a regex over this file's
 // source re-derives the enumeration from spelling.
 //
 // `cmdRecordDispositions` prints four lines -- `RECORD:`, `TABLES:`, `CAPS:`
@@ -418,8 +418,8 @@ const LOOP_CHECK_NAMES = [
   { name: 'CAP_RES', file: 'counts.mjs', kind: 'array' },
   // The pr-body contract and the one friction grammar it shares with `--stats`. Neither
   // is a record-mode check; both are driven inside the same acceptance
-  // Both were in the position the corpus checks were in before this lane
-  // existed. An emptied `checkPrBody` was refused by eight fixture pins and
+  // and were in the position the corpus checks were in before this lane
+  // existed -- an emptied `checkPrBody` was refused by eight fixture pins and
   // nothing asked whether the drive that holds those pins is the drive that
   // runs. Emptying `frictionEntries` leaves the contract accepting every
   // `## Friction` section and the histogram keying nothing, which is the
@@ -543,8 +543,8 @@ const CORPUS_EXCLUDED = new Set([
   // capped file into an ADR leaves the corpus and buys headroom in every cap at
   // once, and nothing detects it. Only a reviewer reading the diff does. These
   // are named ONE BY ONE and not by prefix, deliberately. A `.md` is never
-  // excused by location here. So the NEXT ADR costs a line in this list, which
-  // That is the same bar as raising a cap and is the point. It has already been paid
+  // excused by location here. So the NEXT ADR costs a line in this list. That
+  // is the same bar as raising a cap and is the point. It has already been paid
   // once: this comment said "a sixth" while it was written against five, and
   // 0006 landed on `main` before the branch did. A count in a comment goes
   // stale on the next merge; the list is the count.
@@ -815,9 +815,9 @@ function bareNameCandidates(text) {
 
 // A CITATION BY BASENAME IS A CITATION, and reading it as anything else was the
 // last way out of the corpus. `tracked.has` compares WHOLE PATHS, so
-// `POLICY-NOTES.md`. Take prose moved into `docs/POLICY-NOTES.md` and cited the way
+// `POLICY-NOTES.md` -- prose moved into `docs/POLICY-NOTES.md` and cited the way
 // `CLAUDE.md` cites all thirty documents it indexes, the way this branch's own
-// `brief-citations.md` calls a resolvable citation. It matched no tracked path
+// `brief-citations.md` calls a resolvable citation -- matched no tracked path
 // and was dropped BEFORE any exclusion ran. Measured by the round-six review:
 // the same prose reported rc=0 cited as `POLICY-NOTES.md` and rc=1 cited as
 // `docs/POLICY-NOTES.md`, with 77 tokens leaving each of the five caps in
@@ -2718,8 +2718,8 @@ export function waveVerdictRe(text = read(WAVE_SCRIPT)) {
 // any other marked line unlabelled, while the contract read `<rule_id>:
 // <class>: <evidence>`, marker optional, backticks tolerated. Over the 156
 // pull requests merged in v6.4.0..cb30d98 the contract had passed 54 entries.
-// This saw the 21 that carried a marker and none of the 33 that did not. It saw them
-// and keyed 6 of the 21 on their rule id and 7 on a fragment (a command quoted in
+// This saw the 21 that carried a marker and none of the 33 that did not. Of the 21,
+// it keyed 6 on their rule id and 7 on a fragment (a command quoted in
 // the evidence, or the entry's own prefix cut at an inner backtick). It
 // also bucketed 8 as unlabelled because the whole entry sat inside one backtick
 // pair longer than 80 characters or wrapped onto a second line. The one key
@@ -2736,7 +2736,7 @@ const FRICTION_UNLABELLED = '(unlabelled friction bullet)'
 // rules reached it as none. Measured at 598ad6d over `--since v6.5.1`:
 // `gate-scoping` 5 and `gate-scoping.md` 3 filed #1095 and #1093 for one rule
 // file. The pair `finding-propagation` 4 and `finding-propagation.md` 3 did the same;
-// So `defect-root-cause` 1 + `defect-root-cause.md` 2, and `steward` 2 +
+// And `defect-root-cause` 1 + `defect-root-cause.md` 2, and `steward` 2 +
 // `steward-S10` 1, each summed to the threshold while neither half reached it. So
 // two rules with recurring friction surfaced nowhere at all.
 //
@@ -7452,8 +7452,8 @@ function autofixCommit(sha) {
 function autofixMerge(sha, short, message, ps) {
   if (ps.length !== 2) return { why: `${short} has ${ps.length} parents, and "${message}" is a merge of two` }
   // Main, and main's attributes, never the parent's (#2059 round 1): a merge
-  // of a branch that is not main. Likewise one whose side routes a file to a driver
-  // so a hand edit hides in the excluded set, is not a merge of main.
+  // of a branch that is not main is not a merge of main. Neither is one whose side routes a file to a driver
+  // so a hand edit hides in the excluded set.
   if (!git(['rev-parse', '--verify', '--quiet', 'origin/main'], { allowFail: true, quiet: true }).trim()) {
     return { why: `${short}: this clone has no origin/main to check "${message}"'s second parent against` }
   }

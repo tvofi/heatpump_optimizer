@@ -43,7 +43,8 @@
 # only ever reports once. A `handoff/<t>` whose `handoff-body/<t>` ref exists
 # owed a pull request (`open_pr.sh` fetches both and fails without the body).
 # The exception is a topic that topic_grammar.py's `owes_pr` names a seat's or a
-# state ref's return (counted `no-pr-owed`). It is reported in one of four states. IN
+# state ref's return (counted `no-pr-owed`). A ref that owes a pull request is
+# reported in one of four states. IN
 # FLIGHT: its tip is younger than --min-age-h hours (default 2), a lane's own
 # push, silently counted, never a line. STRANDED: no `fix/<t>` or `fix/<t>-pr`
 # head carries the tip. `ledger.py landed` (the one classifier, which the
