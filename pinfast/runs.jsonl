@@ -39,3 +39,5 @@
 {"site": "custom_components/heatpump_optimizer/slot_drivers.py:207 CMP_BOUND", "driver": "tests/features_plan.py", "seconds": 880.0, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/slot_drivers.py:195 GUARD_OFF", "driver": "tests/features_plan.py", "seconds": 901.7, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/slot_drivers.py:207 CMP_BOUND", "driver": "tests/boost_drift_replay.py", "seconds": 281.3, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/slot_drivers.py:195 GUARD_OFF", "driver": "tests/optimality.py", "seconds": 254.1, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/slot_drivers.py:207 CMP_BOUND", "driver": "tests/optimality.py", "seconds": 256.7, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}

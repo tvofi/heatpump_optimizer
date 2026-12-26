@@ -119,6 +119,12 @@
   "seconds": 16.4,
   "harmless": "not needed"
  },
+ "tests/optimality.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 256.0,
+  "harmless": "LIVES"
+ },
  "tests/plan_view.py": {
   "rc": 0,
   "failed": 0,
