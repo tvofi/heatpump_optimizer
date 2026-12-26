@@ -1,26 +1,28 @@
-Behind a buffer tank the heating circulation pump now stands while the rooms are warm, so the heat stays in the tank instead of running into rooms that are already at the top of their band (Part 1). The plan is made with the water still for the hours it expects the pump to stand (Part 2). Parts 3 and 4 of the design are carries.
+Behind a buffer tank the heating circulation pump stands while the rooms are warm, so the heat stays in the tank instead of running into rooms that are already at the top of their band. This is Part 1 and Part 2 of the approved design (`design/r12-owner-circulation-planning` at 07e77e49, verdict c44fe6bc): the stop itself, and a plan that knows where the water stands.
 
-Part 1 is ece754ae17f00b46d90f04029485a7a207012a14 and its reviewed code is not touched. Part 2's delta is `git diff ece754ae17f00b46d90f04029485a7a207012a14...HEAD`. The whole is stacked on batch D at 4a44a6f34277cbe03b5208247b718418bf136c6e.
+**This round** answers the block at 0d93479e41e951918029a19ceeeff418d6fd2c8e: matrix row 7 was dearer with the stop. The plan is now made both ways, and a stand begins only where the plan with it is lower.
 
-The approved note 07e77e49 covers Part 1 and carries Part 2 to section 4 of its earlier version d22ec1fd, which is what is built here. That section kept every store that also makes hot water out of Part 2, by an explicit list, because the told plan missed more hot water there. The coordinator's order of 25 December asks for no row exception, so there is no list. Its warning shows again in the first question below.
+It is stacked on batch D at 4a44a6f34277cbe03b5208247b718418bf136c6e. Its own change is `git diff 4a44a6f34277cbe03b5208247b718418bf136c6e...HEAD`; this round's is `git diff 0d93479e41e951918029a19ceeeff418d6fd2c8e...HEAD`.
 
-## Questions that must be ruled on before the merge
+## The block: matrix row 7
 
-The four rows of the blocking verdict, three days, both valves, both start tanks, three draws, 48 pairs a rule:
+**Where the money went.** All of it is in the band terms, none in the bill. An evening fire warms a wood tank. The stop held that heat back from 21:15, through the coolest hours, and let it out in the morning, into the next hot day. No space heat is bought in this row, so the kept heat saved nothing.
 
-1. **The missed hot water of the verdict came from the harness, not from Part 1.** Installs 661, 8 and 655 have a hot-water coil in the wood tank. The plan counts on it; the harness's plant had none, so the plant ran short of heat that a real house takes from the wood tank. With the coil in the plant, at the plan's own effectiveness and up to 15 % off like every other parameter, **Part 1 alone misses more hot water in 0 of 48 pairs, and install 661 in none**. On the old plant (`--no-coil`) install 661 is not cleared by Part 2 either: 3 of its 4 cells still miss more. So Part 2 is not what clears 661.
-2. **Part 2 makes one cell worse.** Install 8, 3-way valve, start tank 65: missed hot water in three days is 0.78, 0.32 and 0.33 h today, 0.48, 0.17 and 0.03 h with Part 1, and 0.75 h in all three draws with Part 2. Install 8 from 50 behind the 3-way valve is over in one draw of three by 0.08 h. Over the row's four cells Part 2 still misses less than today in every draw (3.88, 2.33, 3.99 h against 5.19, 3.13, 4.49 h). Cause: the told plan credits the warmer wood tank, buys no hot water in the morning of the first day where the untold plan buys 0.25 kWh, and has no margin when the plant draws more than the plan expects.
-3. **Matrix row 7 behind the 3-way valve stays worse, with either part**: +5.2 on 399 from 50, +7.8 on 660 from 65, in all three draws; behind the 4-way valve it is better by 42 and 153. Cause: that row buys no space heat in any solve, so its bill is the same 6.36 and no plan can change it. Stored fire heat reaches the slab on a later hot day. It is when Part 1 releases the heat, not what the plan knows.
+**Why the plan did not see it.** This install's plan models one tank, the buffer, at about 21 °C. The heat stood in the wood tank, which that plan does not hold. The plan read the day with the stand and without it as the same to the last digit at the solve that began it, and nothing asked: the plan with the stand shipped uncompared, and the live stop acted whatever the plan said.
 
-What Part 2 gains in these rows is small: install 655, 4-way from 65, falls from 160 to 139, and the bill falls by up to about 1 in other cells of installs 655 and 8.
+**The harness played a stop the product never makes here.** Row 7 names only a bottom thermometer on its wood tank. The live rule reads the top one, finds none and keeps today's pump. The harness handed the rule the plant's own top temperature. 26 of its 247 rows were played that way. It now reads only what an install names.
 
-Question: do Part 1 and Part 2 land together with the cell of point 2 open, or does Part 1 land alone, which on the corrected plant misses no more hot water in any of these pairs? And is matrix row 7 judged by the cell or by the row, whose four cells together fall? I added no limit and no exception for either.
+**The repair is for the houses like row 7 that do name one**, 56 rows, where the product did stop:
 
-**The wide three-day play of every case where the stop acts is owed.** It runs once, on the head joined with batch D2's final head, which is not named yet. Part 1's own three-day figures below were made on the plant without the coil, so their hot water does not hold for houses with one.
+1. **The plan ranks the stand.** Both days are solved in full, as before, and the stand begins only where its day is lower by the plan's own number: bill, band, missed hot water, end heat. On a tie the pump runs.
+2. **A stand that has begun stays** until the rooms, the frost or the fire line end it. I first let the ranking end it too. That was wrong: see install 974 under Figures.
+3. **No stand where the plan does not hold the store the heat is in.** There its ranking says nothing. With the ranking alone such a house was still worse behind the 4-way valve: +27.2 on 1589 and +26.6 on 1445, 65 °C, in two plants.
+
+No row, season, layout list or new constant is in it. The four notes of the verdict: the wrong name is mended; the row's figures are taken again below; the second plan is now compared with the first; the harness takes `--seed`.
 
 ## What a user sees change
 
-- In a house with a mixing valve, a buffer tank of 100 litres or more whose volume is entered, a heating pump entity, no combi store and no zone groups: the pump stops when a room reaches the top of the comfort band while every room is over the day's highest target. It runs again when any room is back at that target.
+- In a house with a mixing valve, a buffer tank of 100 litres or more whose volume is entered, a heating pump entity, no combi store, no zone groups, and no wood tank outside the plan: the pump stops when a room reaches the top of the comfort band while every room is over the day's highest target, if the plan is better for it. It runs again when any room is back at that target.
 - It runs at once when it freezes outside, when a room is within 0.3 °C of its floor, when a tank that a fire or another outside source heats is over its maximum less 3 °C (67 °C by default), when a reading it needs is lost, and under boost, comfort mode, a fault hold or a second source that heats.
 - A stand of 24 hours is broken by a run of 10 minutes, so that the pump does not seize.
 - When Home Assistant stops, a pump that only this stop holds is told to run.
@@ -28,19 +30,12 @@ Question: do Part 1 and Part 2 land together with the cell of point 2 open, or d
 
 ## How it is built
 
-Part 2:
-
-- `WeatherSeries.space_flow`, one optional number for each step, multiplies the heat drawn behind the valve in the step, the joint walk and the batch, where the metered step's factor already stood. None is today's plant bit for bit.
-- `pump_schedule.PlannedStop.flow` walks `tank_stop` on the solved plan. `circulation.planned_flow_of` hands it to the solve as `SolveInputs.flow_of`; the optimizer does not know the rule, only that a plan has a flow. Then one more solve, started from the first plan.
-- Payment: `optimize()` freed hand pins in three copies of one loop. They are two functions in `manual_plan.py`, beside the encoding they read. `class_excess_loc` falls to 15429 and no row rises.
-- The savings reference and the what-if pair keep today's pump, on both sides of each comparison.
-
-Part 1:
-
-
-- `pump_schedule.py` decides and stays pure. `space_pump_should_run` is not edited; the command is today's answer and not `tank_stop`, so the change can only add a stop.
+- `pump_schedule.py` decides and stays pure. `space_pump_should_run` is not edited; the command is today's answer and not `tank_stop`, so the change can only add a stop. `PlannedStop.flow` says where the plan's own rooms make the pump stand, and `PlannedStop.keeps` which of the two plans ships.
+- `optimizer.py` makes the second plan, ships one of the two and records the answer in `OptimizationResult.pump_stands`. It gained no solve in this round. A refused plan leaves no state behind.
+- `WeatherSeries.space_flow`, one optional number for each step, multiplies the heat drawn behind the valve in the step, the joint walk and the batch. None is today's plant bit for bit. The savings reference and the what-if pair keep today's pump, on both sides of each comparison.
 - `away.py` gives the band (`delivered_band`) from the fields the solve itself is given (`_planned_fields`, now shared with `solve_bands`).
-- `circulation.py` writes, remembers the stop and hands back. `learning_freeze.py` holds the learners' one new fact. The coordinator only passes values.
+- `circulation.py` writes, remembers the stop and hands back; `planned_stop_of` tells the solve. `learning_freeze.py` holds the learners' one new fact. The coordinator only passes values.
+- Two helpers of `circulation.py` are renamed, `_flow_since` and `_stand_of`: `closure.py no-copies` refused their old names, which two test scripts use for something else.
 
 ### The five notes of the design's verdict
 
@@ -52,6 +47,7 @@ Part 1:
 
 ### Departures from the design, each to the safe side
 
+- **A wood tank outside the plan's model stays as today**, for the reason given under the block.
 - **Zone groups stay as today.** The design read a tree where they were not built. Groups have their own targets, and one band for the house does not answer for them. The harness has no plant with groups. This is the design's carry ocp-5.
 - **A listed room's own thermostat target counts**, up to the top of the band. A room that asks for 23 °C is not held at 22 °C.
 - **Outside heat that is detected but not configured** also draws the tank line, so an undeclared fire cannot overheat a tank behind a standing pump.
@@ -65,6 +61,8 @@ Every one this change adds. None was added for one row of a test. The limits com
 |---|---|---|
 | Begins with a zone at the top of the band | the user's maximum | begun 0.2 K earlier, install 974 pays 0.035 more in each of 6 solves |
 | Begins and holds with every zone over the day's highest target | the user's targets, over the 24 h the solve plans | the plan has to buy heat again for the target that comes; the first form, which read the hour's target and the warmest zone, is worse on install 978 |
+| Begins only where the plan with the stand is lower than the plan without it, by the plan's own number | the solve: bill, band, hot water and end heat, both days solved in full | heat is held back that saves no bought heat, and comes out into the next warm day |
+| Stays, once begun, until the rooms, the frost or the fire line end it | the hot water planned since counts on the heat it keeps | a later plan ends the stand and empties the tank just before the morning's hot water: install 974 missed 0.16 h more in six of six draws |
 | A listed room's thermostat target counts, up to the top of the band | the user's setting on that room | a room that asks for heat is held cool |
 | The rooms' floors with the existing 0.3 K, freezing at 0 °C | the two rails today's rule already has, same constants | a cold room or a frozen circuit |
 | Only a reading of this cycle counts | the rule every actuator follows | a pump stopped on a held or planned temperature |
@@ -74,16 +72,8 @@ Every one this change adds. None was added for one row of a test. The limits com
 | A proven tank: throttling valve, an entered volume, 100 L (`buffer_is_store`, the product's own line) | physics: without a store behind the valve a standing pump keeps no heat | today's pump is right there |
 | Not a combi store | its water is also the hot water, which this part does not plan; the design measured a higher bill there and Part 4 finds out why | installs 119, 407 and 513 pay more |
 | Not zone groups | they have targets of their own and one house band does not answer for them | a group could be held under its own target |
+| Not where a wood tank stands outside the plan's model (any layout but two tanks with a 4-way valve) | the plan cannot rank a stand whose heat it does not hold | matrix row 7 with a top thermometer pays more in 24 of 28 pairs |
 | Overridden by boost, comfort mode, a fault hold, no plan, a second source that heats | someone or something else decides then | the stop would work against it |
-
-Part 2 adds no constant and no threshold:
-
-| Rule | Where it comes from | Without it |
-|---|---|---|
-| Where the plan expects the pump to stand is `tank_stop` itself, walked on the plan's own rooms, from the stop that holds now | the live pump's own rule, one judgement for both | the plan and the pump disagree by construction |
-| At a standing step every circuit behind the valve draws nothing | physics: no water moves | the plan empties a tank that stays full |
-| A plan with no stand in it is not made again | nothing changed | a second solve for the same plan |
-| A day pinned by hand keeps the plan its pins made | the existing rule of the valve's hold schedule | the release of an unsafe pin would have to run again |
 
 ### Combination matrix
 
@@ -94,12 +84,15 @@ Part 2 adds no constant and no threshold:
 | No pump entity | nothing written, nothing remembered | W, L |
 | No throttling valve; volume not entered; tank under 100 L | as today | W, L |
 | Combi store | as today | W, L |
+| A wood tank the plan does not model, in any layout but two tanks with a 4-way valve (62 rows, matrix row 7 among them) | as today, bit for bit | P, W, check on `tank_between` |
+| A stand the plan is no lower with | as today | W, checks on the solve |
+| Hand pins on the plan | no stand begins; one that has begun goes on | check on the solve |
 | Zone groups | as today | check on `tank_between` |
-| Valve and tank, one zone, radiators or floor (111 rows) | stops | P, W |
-| Valve and tank, two zones (136 rows), direct slab, two tanks on a 4-way valve, joined or separate | stops when one zone is at its top and none under the day's target | P, W |
+| Valve and tank, one zone, radiators or floor | stops where the plan is lower for it | P, W |
+| Valve and tank, two zones, direct slab, two tanks on a 4-way valve, joined or separate | the same, when one zone is at its top and none under the day's target | P, W |
 | Two zones, lower thermometer missing | judged on the zone that is read | W |
 | Hot water off, from its own tank, or from a coil in the wood tank | stops | P |
-| Wood furnace with its own tank | stops while its top is at or under the line | P; installs 974 and 978 by name |
+| Wood furnace with its own tank in the plan | stops while its top is at or under the line | P; installs 974 and 978 by name |
 | Wood furnace into the buffer | the same line on the buffer | P (setting added), W |
 | Outside heat entity, or outside heat detected | the same line | W |
 | Tank thermometer missing | with a fire: as today; without: not read | W |
@@ -114,37 +107,23 @@ Part 2 adds no constant and no threshold:
 | Freezing; a room near its floor | runs | P, W |
 | Pump entity unread | the learners are told "mixed" | L |
 | Thermostats that close zones | not on this tree | carry |
-| Part 2: every row above that stops | the plan is told, with the zones that are read and the store the fire warms | checks on the solve's inputs; parity of step, joint walk and batch for one zone, two zones, a wood tank, a direct slab and a second source |
-| Part 2: every row above that stays as today; a reading lost; hand pins | the solve is told nothing | null checks on the solve's inputs and on the plan |
-| Part 2: a wood tank the plan does not model apart (one zone) | its heat is read on the one store the plan has | check on `fired_track` |
 
 ## Head
 
-0d93479e41e951918029a19ceeeff418d6fd2c8e
+b9759189e037f00d6e201dd1fe4c9143343486c9
 
 ## Mutation proof
 
-Part 2: 14 places of the table's own operators, each red on a mutated copy, and 20 more by hand on what the operators do not draw, all red. Three of the 20 survived at first and got a check each. Examples:
+Every place the mutation table draws on this round's lines is red against this group's two sections alone, and so are 14 mutants by hand on what it does not draw. The copy without a mutant is green. By hand: a begun stand ranked again; a stand that begins on a tie; the live stop ended by the ranking, not told of it, or deaf to it; the exercise run left out of a stand; the unmodelled wood tank let in, the modelled one kept out; the plan's own walk without a stand; the full tank's repair with moving water; a refused stand published, or its solve's state left behind; the answer not published; the solve never told.
 
-- the flow factor dropped from any one of the six laws or walks: "a stand is the same to the last bit in the batch, the step by step and the joint walk" fails.
-- the stop that holds now not handed over: "a stop that holds now is where the plan's own begins" fails.
-- the repair of a full tank left on the old weather: "the full tank's repair walks the plan with the water still too" fails.
-
-Part 1:
-
-Every site the diff adds or edits was mutated on a copy of the tree and the two new sections run against it: every one is red. 35 more by hand, on what the table's operators do not draw (the 24 hours, the 30 and the 10 minutes, the coldest zone against the warmest, each part of `tank_between`, whose heat the line reads, the buffer's ceiling, each override, the wait for a write in flight, the close, the hand-back's listener, the forgotten stop, the return inside the plan): 35 of 35 red. Examples:
-
-- `min(temps) > house.target_c` as `max(...)`: "it holds until the coldest zone is back at that target" fails.
-- `**_planned_fields(...)` as `_solve_fields(...)`: "away with a return inside 24 h" and the band's table fail.
-- `restored=_space_restored` dropped: "the stop is forgotten when the pump is handed back" fails.
-- the wait for a write in flight dropped: "when Home Assistant stops" fails.
-- `boost` or `fault_hold` out of `overridden`: "every row that stays as today" fails.
+- `return self.was.begun or better(running, still) is still` as `pass`: "no stand begins on a tie" fails.
+- `wanted = (was.begun or house.pays) and ...` as `... or ...`: "it holds until the coldest zone is back at that target" fails.
 
 ## Unpinned sites
 
-None from this change. `tests/mutation_table.py` counts 1139 unpinned places at batch D, 1139 after Part 1 and 1139 here. Each new place has a row under `tests/mutation_ledger/`, measured on the new section run alone; one, `if TYPE_CHECKING:` in `circulation.py`, is triaged as equivalent. Seven rows went with the lines that left the coordinator and `solve_bands`.
+None from this change. `tests/mutation_table.py` counts 1139 unpinned places at the base of this round and 1139 here. `if TYPE_CHECKING:` in `optimizer.py` is triaged as equivalent, like the others of its kind.
 
-The check measures against main, so it also counts what batch D adds. These 647 places are batch D's, each left to batch D's own pull request:
+The check measures against main, so it also counts what batch D adds. These 676 places are batch D's, each left to batch D's own pull request:
 
 <details><summary>batch D's places</summary>
 
@@ -364,97 +343,97 @@ The check measures against main, so it also counts what batch D adds. These 647 
 - custom_components/heatpump_optimizer/off_restore.py:469 BOOLOP: batch D's, dispositioned there
 - custom_components/heatpump_optimizer/off_restore.py:469 GUARD_OFF: batch D's, dispositioned there
 - custom_components/heatpump_optimizer/off_restore.py:471 RETURN_DEL: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:312 GUARD_OFF: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:314 RETURN_DEL: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:397 GUARD_OFF: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:400 RETURN_DEL: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:405 RETURN_DEL: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:411 GUARD_OFF: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:413 CLAMP_DROP: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:414 RETURN_DEL: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:899 RETURN_DEL: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:908 GUARD_OFF: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:994 GUARD_OFF: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:996 BOOLOP: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:996 CMP_BOUND: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:996 GUARD_OFF: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:315 GUARD_OFF: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:317 RETURN_DEL: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:400 GUARD_OFF: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:403 RETURN_DEL: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:408 RETURN_DEL: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:414 GUARD_OFF: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:416 CLAMP_DROP: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:417 RETURN_DEL: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:902 RETURN_DEL: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:911 GUARD_OFF: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:997 GUARD_OFF: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:999 BOOLOP: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:999 CMP_BOUND: batch D's, dispositioned there
 - custom_components/heatpump_optimizer/optimizer.py:999 GUARD_OFF: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:1072 BOOLOP: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:1095 GUARD_OFF: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:1108 CLAMP_DROP: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:1109 BOOLOP: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:1109 CMP_BOUND: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:1109 GUARD_OFF: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:1112 RETURN_DEL: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:1119 GUARD_OFF: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:1121 CLAMP_DROP: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:1002 GUARD_OFF: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:1075 BOOLOP: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:1098 GUARD_OFF: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:1111 CLAMP_DROP: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:1112 BOOLOP: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:1112 CMP_BOUND: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:1112 GUARD_OFF: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:1115 RETURN_DEL: batch D's, dispositioned there
 - custom_components/heatpump_optimizer/optimizer.py:1122 GUARD_OFF: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:1126 RETURN_DEL: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:1139 BOOLOP: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:1139 GUARD_OFF: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:1303 GUARD_OFF: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:1305 RETURN_DEL: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:1336 GUARD_OFF: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:1353 CONST: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:1355 CONST: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:1365 CONST: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:1435 RETURN_DEL: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:1741 GUARD_OFF: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:1748 RETURN_DEL: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:1764 GUARD_OFF: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:1772 RETURN_DEL: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:1835 RETURN_DEL: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:1842 GUARD_OFF: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:1905 CONST: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:1956 RETURN_DEL: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:1966 CLAMP_DROP: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:1967 GUARD_OFF: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:1969 GUARD_OFF: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:1986 BOOLOP: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:1986 CMP_BOUND: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:1986 RETURN_DEL: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:2050 BOOLOP: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:2050 CMP_BOUND: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:2050 GUARD_OFF: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:2054 RETURN_DEL: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:2061 GUARD_OFF: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:2065 GUARD_OFF: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:2067 RETURN_DEL: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:2078 RETURN_DEL: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:2171 RETURN_DEL: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:2181 CMP_BOUND*2: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:2188 CLAMP_DROP: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:2189 CMP_BOUND*3: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:2190 GUARD_OFF: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:2193 CLAMP_DROP: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:2196 CMP_BOUND: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:2197 RETURN_DEL: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:2208 CMP_BOUND: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:2211 CLAMP_DROP*2: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:2212 RETURN_DEL: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:2898 GUARD_OFF: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:2909 GUARD_OFF: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:3425 BOOLOP: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:3425 CMP_BOUND: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:3425 GUARD_OFF: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:3426 CLAMP_DROP: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:3587 GUARD_OFF: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:3590 RETURN_DEL: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:3641 RETURN_DEL: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:3677 GUARD_OFF: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:3685 CLAMP_DROP: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:3686 RETURN_DEL: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:3698 CMP_BOUND: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:3698 GUARD_OFF: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:3700 RETURN_DEL: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:3715 GUARD_OFF: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:3719 RETURN_DEL: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:3860 BOOLOP: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:3860 GUARD_OFF: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:3862 GUARD_OFF: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:3869 CLAMP_DROP*2: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:4136 GUARD_OFF: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/optimizer.py:4184 GUARD_OFF: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:1124 CLAMP_DROP: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:1125 GUARD_OFF: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:1129 RETURN_DEL: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:1142 BOOLOP: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:1142 GUARD_OFF: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:1306 GUARD_OFF: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:1308 RETURN_DEL: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:1339 GUARD_OFF: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:1356 CONST: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:1358 CONST: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:1368 CONST: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:1438 RETURN_DEL: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:1744 GUARD_OFF: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:1751 RETURN_DEL: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:1767 GUARD_OFF: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:1775 RETURN_DEL: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:1838 RETURN_DEL: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:1845 GUARD_OFF: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:1908 CONST: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:1959 RETURN_DEL: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:1969 CLAMP_DROP: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:1970 GUARD_OFF: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:1972 GUARD_OFF: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:1989 BOOLOP: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:1989 CMP_BOUND: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:1989 RETURN_DEL: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:2053 BOOLOP: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:2053 CMP_BOUND: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:2053 GUARD_OFF: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:2057 RETURN_DEL: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:2064 GUARD_OFF: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:2068 GUARD_OFF: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:2070 RETURN_DEL: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:2081 RETURN_DEL: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:2174 RETURN_DEL: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:2184 CMP_BOUND*2: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:2191 CLAMP_DROP: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:2192 CMP_BOUND*3: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:2193 GUARD_OFF: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:2196 CLAMP_DROP: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:2199 CMP_BOUND: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:2200 RETURN_DEL: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:2211 CMP_BOUND: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:2214 CLAMP_DROP*2: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:2215 RETURN_DEL: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:2902 GUARD_OFF: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:2913 GUARD_OFF: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:3428 BOOLOP: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:3428 CMP_BOUND: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:3428 GUARD_OFF: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:3429 CLAMP_DROP: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:3590 GUARD_OFF: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:3593 RETURN_DEL: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:3644 RETURN_DEL: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:3680 GUARD_OFF: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:3688 CLAMP_DROP: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:3689 RETURN_DEL: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:3701 CMP_BOUND: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:3701 GUARD_OFF: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:3703 RETURN_DEL: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:3718 GUARD_OFF: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:3722 RETURN_DEL: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:3863 BOOLOP: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:3863 GUARD_OFF: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:3865 GUARD_OFF: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:3872 CLAMP_DROP*2: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:4139 GUARD_OFF: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/optimizer.py:4187 GUARD_OFF: batch D's, dispositioned there
 - custom_components/heatpump_optimizer/optimizer.py:5015 GUARD_OFF: batch D's, dispositioned there
 - custom_components/heatpump_optimizer/optimizer.py:5017 RETURN_DEL: batch D's, dispositioned there
 - custom_components/heatpump_optimizer/optimizer.py:5036 GUARD_OFF: batch D's, dispositioned there
@@ -523,12 +502,12 @@ The check measures against main, so it also counts what batch D adds. These 647 
 - custom_components/heatpump_optimizer/pump_arbiter.py:2066 RETURN_DEL: batch D's, dispositioned there
 - custom_components/heatpump_optimizer/pump_arbiter.py:2265 RETURN_DEL: batch D's, dispositioned there
 - custom_components/heatpump_optimizer/pump_arbiter.py:2286 GUARD_OFF: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/pump_schedule.py:118 GUARD_OFF: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/pump_schedule.py:120 CMP_BOUND: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/pump_schedule.py:123 GUARD_OFF: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/pump_schedule.py:125 RETURN_DEL: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/pump_schedule.py:157 CMP_BOUND: batch D's, dispositioned there
-- custom_components/heatpump_optimizer/pump_schedule.py:157 GUARD_OFF: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/pump_schedule.py:119 GUARD_OFF: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/pump_schedule.py:121 CMP_BOUND: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/pump_schedule.py:124 GUARD_OFF: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/pump_schedule.py:126 RETURN_DEL: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/pump_schedule.py:158 CMP_BOUND: batch D's, dispositioned there
+- custom_components/heatpump_optimizer/pump_schedule.py:158 GUARD_OFF: batch D's, dispositioned there
 - custom_components/heatpump_optimizer/quick_setup.py:202 GUARD_OFF: batch D's, dispositioned there
 - custom_components/heatpump_optimizer/quick_setup.py:204 GUARD_OFF: batch D's, dispositioned there
 - custom_components/heatpump_optimizer/quick_setup.py:208 RETURN_DEL: batch D's, dispositioned there
@@ -800,67 +779,59 @@ The check measures against main, so it also counts what batch D adds. These 647 
 
 ## Null control
 
-- On the base the first check of a warm house with 500 L and planned heat fails: the pump is told to run.
-- 19 setups that stay as today tell the pump to run and record no stop. A grid of 24 states: wherever today's rule stops the pump, the command is stop; without the entered volume the two agree in every state.
-- The harness's own controls: a price moved by a millionth against itself, and three planted forms. The earlier start (0.2 K under the top) is worse on install 974, the first form on install 978, a pump that stands all day on install 974.
+- A house that never sets the stop's keys solves as before: `golden` and `env_drift` are green and no golden moves.
+- 21 setups that stay as today tell the pump to run and record no stop. A grid of 24 states: wherever today's rule stops the pump the command is stop, and without the entered volume the two agree in every state.
+- A plan with no stand in it, and a cold house whose stand is refused, ship the same schedule and the same number as a solve that was never told.
+- In the plays, today's rule on a price moved by a millionth, beside every figure below.
 
 ## Figures
 
-Part 2, the short checks: `python3 dev/audit/harnesses/r12_circulation_tank_stop.py judge` on what `play` writes with `--hours 72 --rules today,part1,stop` and the draws `@1` and `@2`, on installs 661, 8 and 655 and matrix row 7. `stop` is the product, `part1` the same stop with a plan that is not told.
+From `python3 dev/audit/harnesses/r12_circulation_tank_stop.py play ROWS 0/1 OUT --hours 72 --seed N --rules today,stop,null`, three days, a solve every 6 hours, in a plant without a ThermalModel. ROWS is `d12_no_worse/rows.json` at 80b11054. "Worse" is more than 0.02 and 0.1 % on the one number. A seed redraws the plant within 15 %. "Null" is today on the price moved by a millionth.
 
-| Rule against today, plant with the coil | Pairs | Better | Same | Worse on the number | More hot water missed |
-|---|---|---|---|---|---|
-| Part 1 alone | 48 | 36 | 6 | 6, all matrix row 7, 3-way | 0 |
-| Part 1 and 2 | 48 | 36 | 6 | the same 6 | 3, all install 8, 3-way |
+| Rows | Pairs | Stop acts | Better | Same | Worse | Hot water missed, today and stop, h | Largest rise, stop | Largest rise, null |
+|---|---|---|---|---|---|---|---|---|
+| **Matrix row 7, seven plants** | 28 | 0 | 0 | 28 | 0 | 0.00, 0.00 | 0.000 | below 0 |
+| Row 7 with a top thermometer (`--set wood_tank_top_entity=sensor.w`), seven plants | 28 | 0 | 0 | 28 | 0 | 0.00, 0.00 | 0.000 | not played |
+| Install 661, seven plants | 28 | 28 | 27 | 1 | 0 | 0.62, 0.00 | below 0 | 0.066 |
+| Install 8, seven plants | 28 | 21 | 21 | 7 | 0 | 32.63, 30.30 | 0.000 | 0.047 |
+| Install 655, seven plants | 28 | 16 | 16 | 11 | 1 | 4.13, 3.82 | 0.032 | 0.481 |
+| Install 974, four plants | 16 | 6 | 6 | 10 | 0 | 3.93, 3.62 | 0.227 | 0.058 |
+| Install 978, four plants | 16 | 16 | 16 | 0 | 0 | 2.40, 2.40 | below 0 | 402.497 |
+| Install 817, four plants | 16 | 0 | 0 | 16 | 0 | 18.67, 18.67 | 0.000 | below 0 |
+| Every reached row in a summer or shoulder climate, one cell each, 16 plants | 107 | 30 | 29 | 78 | 0 | 107.95, 107.80 | 0.001 | 636.359 |
+| Every reached row in a winter climate, one cell each, 8 plants | 58 | 2 | 1 | 57 | 0 | 42.83, 42.83 | 0.000 | 7175.210 |
 
-| Rule against today, the old plant (`--no-coil`), one draw | Pairs | Worse on the number | More hot water missed |
-|---|---|---|---|
-| Part 1 alone | 16 | 2, matrix row 7 | 6 |
-| Part 1 and 2 | 16 | 2, matrix row 7 | 7 |
+- **Where each play ran.** Every play of today, of the null and of row 7 at 75fe1cc3a0. Every cell in which the stop acted there was played again with the stop at 7e72f291ed, which changed only how a stand ends. After 7e72f291ed no production line changes but docstrings and one comment.
+- **Row 7 under the rule that was blocked** (`--rules part1`, the thermometer named): worse in 24 of 28, the largest +43.8 on 1042. Those are the verdict's own numbers for plants 11 to 16. All 28 are now today's play to the last digit.
+- **The one worse pair**, install 655, plant 12, 50 °C, 3-way: +0.032 on 28.70, a thousandth. In six paired draws it is 40.3 better in sum, and worse in one draw by 0.036. The null moves this install by up to 0.481.
+- **Install 974, rise 0.227**: under a thousandth of its number, so it counts as the same.
+- **Why the ranking does not end a stand.** It did at first. In install 974, plant 13, 65 °C, 3-way, the plan of midnight counted on a tank at 49 °C and bought less hot water. The plan of 06:00 ranked lower with the pump running and emptied that tank just before the morning draw: 0.16 h more missed in six of six paired draws. Now it is 0.48 h today and 0.45 h with the stop, over the six.
+- **Hot water, cell by cell.** The null alone misses more than today by over 0.05 h in 34 of its 325 pairs, the stop in 2 of 353. Both of those I played in six paired draws. Install 655, plant 2, 65 °C, 4-way: 0.00 h on both sides in all six.
+- **What is left, and not hidden:** install 8, plant 16, 65 °C, 3-way misses more in six of six draws, 0.02 to 0.33 h in three days, on 0.80 to 1.00 h today; its number falls from 175.7 to 22.3. The plan is 4 to 5 °C too hopeful about the coil in this plant's wood tank, with the stop and without it (planned low 45.8 °C, real 41.5 °C today; 44.0 and 39.1 with it), and it leans on that coil more when the tank is kept warm. Over the install's 28 pairs 2.3 h less is missed. The verdict judged this install not a block. The cure is the coil's law in the plan, not the pump: see Forward-carry. **Question for the reviewer: does the row decide, as the owner's rule says, or this one cell?**
 
-- Heat pump starts fall by 66 with Part 1 and by 82 with both, over the 48 pairs.
-- Install 8's own hot water under today's rule moves by up to 0.63 h between draws of a millionth in the price, so its single cells are noisy; in the cell of question 2 the told plan gives 0.75 h in every draw.
-- Tried and not kept: the stand hours are read on the first plan's rooms, which moving water heated, so late in the day they are too many (95 steps against 24 in one solve). Walking the same schedule again with the water still until it agrees changed no hour that is acted on: the same 0.75 h in all three draws. It is a known limit.
-- Scoped suites at this head: green on it are `features`, `features_actuation` (433 checks), `features_model` (672), `features_plan`, `golden` (57 scenarios, no drift against ece754ae17f0), `env_drift`, `guard_pins`, `cycle_lane`, `class_ratchet`, `doc_claims`, `structure` and `typing_ruler`; the other scoped scripts ran at f1e42c8b93, before the last tidying of Part 2's code. Three plays repeated on this head give the decisive run's figures to the last digit. The freeze check of `features.py` holds, run by itself.
+- Reach, over the harness's 247 rows with a store behind a valve: the product can stop in 165. 62 have a wood tank outside the plan, 6 of them with no thermometer the stop could read. 20 more lack the thermometer of the tank a fire warms.
+- Solve time: this round adds no solve. The verdict's measured ratio, up to 1.8 on a day of install 8 whose plan holds a stand, still stands; I have no figure for a small computer.
+- Not played again: the one-day run of 988 pairs, the curve range from 0, and the fire into a buffer. The three-day plays of every reached row take their place.
 
-Part 1, on the plant without the coil:
+Suites at this head: all green at 9f4b0de399, two commits before the head, which only drop two sentences of comment and one docstring; `doc_claims` and `_actuation` again at the head: `features`, its seam scripts `_actuation`, `_cycle`, `_dhw`, `_inputs`, `_model`, `_plan`, `_surface`, `config_flow_steps`, `golden`, `env_drift`, `doc_claims`, `guard_pins`, `class_ratchet`, `typing_ruler`, `structure`, `manual_plan`, `edge`, `validate`, `optimality`, `finite_boundary`, `block_duty`, `plan_view`, `deployment_shape`. Both claim files are untouched.
 
-The plays come from `python3 dev/audit/harnesses/r12_circulation_tank_stop.py judge`, on what its `play` writes. Its rows are `d12_no_worse/rows.json` at 80b11054. The plant has no ThermalModel. "Worse" is more than 0.02 or 0.1 % on the one number. "Pairs" are plays of today and of the stop from the same solve.
-
-| Run | Pairs | Stop acts | Better | Same | Worse |
-|---|---|---|---|---|---|
-| All 247 rows, both valves, both start temperatures, default curve range | 988 | 269 | 175 | 813 | 0 |
-| The same with the curve range from 0 | 988 | 258 | 168 | 820 | 0 |
-| Every 13th row, two more solves a side | 152 | 44 | 28 | 124 | 0 |
-| A fire into the buffer, every third row without a fire | 140 | 48 | 36 | 104 | 0 |
-| A solve every hour, 19 cases where the stop acts | 19 | 19 | 11 | 8 | 0 |
-| Three days, 103 cases where the stop acts | 103 | 103 | 64 | 38 | 1 |
-
-- In the two full runs no case has more hot water missed, longer time under the minimum or a peak more than 0.05 K higher. Heat pump starts rise by 13 over the 988 days of each run. The bill alone rises by more than 0.02 in 6 and 5 cases, where the comfort it buys is worth more.
-- With a fire into the buffer the peak is 0.2 K higher in one house, install 817, in 2 of its cases: 4.36 K against 4.17 K over the top. Its number falls by 4 %.
-- Six paired solves each. Install 974 is the same as today in all six; begun 0.2 K earlier it is 0.035 worse in all six. Install 978 is better in all six and the first form worse in all six.
-- The 10 minute run after 24 hours costs nothing: 8 three-day cases that reach it give the same number to three decimals with and without it, where the pump would stand 55 to 64 hours.
-- The run was made at a snapshot of this branch. `tank_stop` was rewritten once after it, for its complexity: 200000 random states give the same answer before and after, and the repeats and extra plays above ran on the new form. The solver is the base's.
-- Suites at this head, all green: `features`, its seam scripts `_actuation`, `_cycle`, `_dhw`, `_inputs`, `_model`, `_plan`, `_surface`, `config_flow_steps`, `golden`, `env_drift`, `doc_claims`, `guard_pins`, `class_ratchet`, `typing_ruler`, `structure`. No golden moves and both claim files are untouched.
-- Structure: `python3 tests/structure.py` records three rows lower (class_excess_loc 15435, max_class_loc and module_excess_loc 19964). No row rises.
+- Structure: `python3 tests/structure.py` records one row lower, class_excess_loc 15429 to 15426. No row rises.
 
 ## Architecture score
 
-Architecture score: dS +0.0000 NULL (Part 2, ece754ae17f0 to this head; `hub_solve_writes` is left out on both sides, see Red checks)
-
-Part 1 alone, as it was handed off:
-
 Architecture score: dS +0.0035
 
-coord_footprint 2469 to 2463, batch D at 4a44a6f3 to this head. One metric is left out on both sides, `hub_solve_writes`: on batch D's tree it does not end (see Red checks).
+coord_footprint 2469 to 2463, batch D at 4a44a6f3 to this head; from the last handoff to this head it is dS +0.0000 NULL. One metric is left out on both sides, `hub_solve_writes`: on batch D's tree it does not end (see Red checks).
 
 ## Raise justification
 
-Neither part raises a cap. Measured against main the diff holds one, in `tests/features_frozen_budgets.json`, and it is batch D's: that file is the same at 4a44a6f3 and at this head.
+This change raises no cap. Measured against main the diff holds one, in `tests/features_frozen_budgets.json`, and it is batch D's: that file is the same at 4a44a6f3 and at this head.
 
-Payments tried: none here, since nothing here is raised; batch D's own pull request answers for its raise.
+Payments tried: none is owed, since nothing here is raised. Where this round first went over two rows (class_excess_loc by 8, module_excess_loc by 13) it was paid with code: the choice moved to the class that owns the stop, and the hold candidate's comment lost its history.
 
-Part 1 alone, from batch D, reads dS +0.0035, and Part 2 dS +0.0000. The line below is what the gate asks for, main to this head, so batch D is in it. `hub_solve_writes` is left out on both sides (see Red checks). "WORSENS" comes from two rises: `coord_footprint` 2445 to 2463, batch D's (2469 before Part 1, which lowers it), and `computed_attr_access` 26 to 27, already 27 at ece754ae17f0.
+The line below is the merge base with main to this head, so batch D is in it, with `hub_solve_writes` left out on both sides. It reads WORSENS for two rises: `coord_footprint` 2445 to 2463, batch D's (2469 before Part 1, which lowers it), and `computed_attr_access` 26 to 27, already 27 at the last handoff.
+
+The gate's own run of the scorer does not end here (see Red checks). This line is that scorer with the one metric left out; the gate has not confirmed it.
 
 Architecture score: dS +7.7913 WORSENS
 
@@ -868,21 +839,20 @@ Architecture score: dS +7.7913 WORSENS
 
 None of these comes from this change. Each is red on the base too, except where noted.
 
-- `tests/arch_score_head.py` and the end of `tests/entities.py` are killed for want of memory (15 GB). The cause measured for the first: `hub_solve_writes` passes 5 GB on batch D's tree and does not end, where main at 88b4b398 takes 115 s and 739 MB. The last part of `tests/entities.py` is therefore not run here; what ran before it is green but for the next line. A memory limit on that one metric would name it at once.
+- `tests/arch_score_head.py` and the end of `tests/entities.py` do not end for want of memory: `hub_solve_writes` passes 5 GB on batch D's tree, where main at 88b4b398 takes 115 s and 739 MB. The last part of `tests/entities.py` is therefore not run here; what ran before it is green but for the next line. Its freeze check was run by itself from `dev/audit/harnesses/features_freeze.py`: no refusal.
 - `tests/entities.py`, "the unpinned total may only fall": 1139 places against a cap of 779. The base has the same 1139.
-- `tests/harness_headers.py`: `qs_rules.py` reads the device rule as not done, on the base too, since the device's name fields became plain.
-- `tests/mutation_table.py`: the ledger held one row for a line of `entity.py` that batch D rewrote. The last commit deletes it.
-- `budget-raise-gate`: the spans that batch D takes out of `tests/features_frozen_budgets.json`. This change does not touch that file. The gate is the detector, and it is cheap; batch D's own review answers it.
-- `tests/stress.py`: 2 of 136 red at this head, "the probed scenarios' memory peaks" and "shoulder: cheaper than holding the setpoint" (4.76 against 3.96). Both are red at ece754ae17f0 too, the second with the same figures, where 4 more are red that compare the head with its base. None is new here.
-- `governance / wave-script` at 0d93479e41e9: red by the conflict with main, on which CI runs nothing. This head does not merge cleanly with main at 381da76e7ea9: `optimizer.py` (`_lowest_arm`), the card, `docs/dashboard-card.md`, `features_plan.py`, `features_surface.py` and the claims file. ece754ae17f0 conflicts in the same six files and no line of Part 2 is in a conflict: it is batch D against main, and batch D2 is being rebuilt there. Not merged here.
-- `tests/typing_ruler.py` was red once from Part 2, one argument type, and is fixed; the detector is that script, 32 s.
-- Not run: `card_browser.mjs` (no card file changes), and the red history of the commits, which is read once before the merge.
-- `tests / mutation` at 0d93479e41e9: red by construction on the 647 site(s) under `## Unpinned sites`; mutation-autofix pins killed sites after the push.
+- `tests/harness_headers.py`: `qs_rules.py` reads the device rule as not done, on the base too.
+- `python3 tests/closure.py no-copies`: `_drive`, batch D's in `lockstep.py`. This group's two were red at the last handoff and are mended. The check takes seconds and is in no step this seat's scoped `prepr.sh` runs; it is the cheaper detector, and it exists.
+- `budget-raise-gate`: the spans that batch D takes out of `tests/features_frozen_budgets.json`. This change does not touch that file. In this seat the gate could not judge the body: the scorer it starts runs into `hub_solve_writes` and ends in a lack of memory, under seven limits from 2.5 to 5.2 GB alike. `prepr.sh` refuses for that reason.
+- `governance / wave-script`: red by the conflict with main, on which CI runs nothing. This head and the last handoff conflict with main at 659aa761 in the same files, so none of it is this round's: it is batch D against main. Not merged here, since batch D2 is being rebuilt there and lands first.
+- Not run: `tests/stress.py` (at the last handoff 2 of 136 were red, both on the base too), `card_browser.mjs` (no card file changes), and the red history of the commits, which was not read here and is read once before the merge.
+- `tests / mutation` at 0d93479e41e9: red by construction on the 647 lines under `## Unpinned sites`; mutation-autofix pins killed sites after the push.
 
 ## Forward-carry
 
-- The wide three-day play on the head joined with batch D2, with the coil in the plant, and the two open questions above. Carry: dismissed: meant for R12-OWNER-CIRCULATION-PLANNING on the round 12 roster (handoff/audit-r12-roster at 0b30e8b4a196), which is not on main yet; the orchestrator writes it there
 - Part 3, the 4-way valve's law; Part 4, why the bill rises in combi stores. Carry: dismissed: meant for R12-OWNER-CIRCULATION-PLANNING on the round 12 roster (handoff/audit-r12-roster at 0b30e8b4a196), which is not on main yet; the orchestrator writes it there
+- A house whose wood tank the plan does not model gets the stop once the plan holds that tank. Carry: dismissed: meant for R12-OWNER-CIRCULATION-PLANNING on the round 12 roster (handoff/audit-r12-roster at 0b30e8b4a196), which is not on main yet; the orchestrator writes it there
+- The plan counts on more heat from the wood tank's hot-water coil than a weaker coil gives, with and without the stop; a kept tank makes it lean on it more (install 8, plant 16, under Figures). Carry: dismissed: meant for R12-OWNER-CIRCULATION-PLANNING on the round 12 roster (handoff/audit-r12-roster at 0b30e8b4a196), which is not on main yet; the orchestrator writes it there
 - Houses with zone groups get the stop once `delivered_band` in `custom_components/heatpump_optimizer/away.py` answers per group. Carry: dismissed: meant for R12-NZONE-CYCLE-SURFACE on the round 12 roster (handoff/audit-r12-roster at 0b30e8b4a196), which is not on main yet; the orchestrator writes it there
 - `tools/audit/archscore/metrics/hub_solve_writes.py` does not end on batch D's tree (see Red checks). Carry: dismissed: meant for batch D on the round 12 roster (handoff/audit-r12-roster at 0b30e8b4a196), which is not on main yet; the orchestrator writes it there
 
