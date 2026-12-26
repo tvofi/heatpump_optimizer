@@ -5,7 +5,7 @@ target=f0fca11d46be6658cabd43f0c2dffb939a735ff1
 main=fa4cebecc866c65898c444af7b823637e8886d04
 tree=732f57a576fc9e0d96a06c62eb34df4a54f3adbc
 
-derive_closures: NOT RUN to its end yet: running for 24 min, last line: [01:56:45] record tests/harness_headers.py
+derive_closures: NOT RUN to its end yet: running for 27 min, last line: [01:56:45] record tests/harness_headers.py
 closure-check: NOT RUN
 
 NOTE the plan names no coverage, no stress, no mutation: ask another record or GitHub for these
