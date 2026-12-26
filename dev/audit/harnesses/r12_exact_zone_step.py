@@ -15,7 +15,7 @@ A stored key that changes neither the solver's parameters nor its settings is na
 are the same. ``time`` prints the CPU seconds of a whole solve for that many groups under either step.
 ``follow`` lives a day of a ``FOLLOWED`` house in the same plant, planning anew from the plant's state every STEPS quarter-hours (2 is the product's
 own interval, 8 the form's longest), and scores what was run; its lines are ``read``'s rows. The plant loses LOSS times what is planned.
-VARIANTS is a count, or FIRST-END for further draws of the same day, which ``read`` joins to the earlier ones.
+HOUSE is a name of ``FOLLOWED``, or NAME:SEED for that plant with other groups. VARIANTS is a count, or FIRST-END for further draws of the same day, which ``read`` joins to the earlier ones.
 """
 import os
 
@@ -230,11 +230,12 @@ FOLLOWED = {"no valve": {}, "valve": {"mixing_valve_mode": "smart_write", "buffe
 def follow(out, name, steps, variants=5, loss=1.0):
     O.HeatPumpOptimizer._solve_objectives = _spy
     every = int(steps)
-    problem, unread = problem_of(FOLLOWED[name], groups(4, random.Random(4), name == "direct slab"), "winter_cold", "winter_typical")
+    name, _, seed = name.partition(":")
+    problem, unread = problem_of(FOLLOWED[name], groups(4, random.Random(int(seed or 4)), name == "direct slab"), "winter_cold", "winter_typical")
     params, cfg, start, px, w = problem
     lossy = dataclasses.replace(params, house_heat_loss_scale=params.house_heat_loss_scale * float(loss))
     fine = Fine(lossy)
-    d = {"row": 1000 + 10 * list(FOLLOWED).index(name) + every + round(1000 * (float(loss) - 1.0)), "label": f"{name}, followed, planned every {every * 15} min, losing {loss} times the plan", "unread": unread,
+    d = {"row": 1000 + 10000 * int(seed or 0) + 10 * list(FOLLOWED).index(name) + every + round(1000 * (float(loss) - 1.0)), "label": f"{name}{seed and f' (house {seed})'}, followed, planned every {every * 15} min, losing {loss} times the plan", "unread": unread,
          "valve": params.mixing_valve_mode, "dhw": False}
     h = None
     first, end = map(int, str(variants).split("-")) if "-" in str(variants) else (0, int(variants))
