@@ -48,9 +48,9 @@ self-test outside-contract rc=0 (4 s, logs/039.log)
 self-test tick-loop rc=0 (113 s, logs/040.log)
 self-test selftest-absorb rc=0 (3 s, logs/041.log)
 self-test hooks-setup rc=0 (131 s, logs/042.log)
-self-test agy-local-ports: NOT RUN
-self-test throwaway-git-helper: NOT RUN
-self-test merge-train: NOT RUN
+self-test agy-local-ports rc=0 (2 s, logs/043.log)
+self-test throwaway-git-helper rc=0 (0 s, logs/044.log)
+self-test merge-train rc=0 (80 s, logs/045.log)
 self-test pin-rule: NOT RUN
 self-test ci-shards: NOT RUN
 self-test ci-probe-instrument: NOT RUN
