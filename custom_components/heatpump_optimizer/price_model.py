@@ -787,16 +787,12 @@ def _keep_plausible_rows(
     owner: Any = None,
     latch_key: str = "implausible_price_rows",
 ) -> list[dict[str, Any]]:
-    """Keep rows whose total is finite and within ``±bound`` per kWh (#4502)."""
+    """Keep rows whose total, a finite float from both callers, is within ``±bound`` per kWh (#4502)."""
     out: list[dict[str, Any]] = []
     dropped = 0
     worst = 0.0
     for entry in rows:
-        total = entry.get("total")
-        if isinstance(total, bool) or not isinstance(total, (int, float)) or not np.isfinite(total):
-            dropped += 1
-            continue
-        if (mag := abs(float(total))) > bound:
+        if (mag := abs(entry["total"])) > bound:
             dropped += 1
             worst = max(worst, mag)
             continue
@@ -929,6 +925,27 @@ def apply_price_adjustments(
     return _keep_plausible_rows(out, price_bound(currency), owner=owner, latch_key=latch_key)
 
 
+def entity_rows(attrs: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """The published series in whole currency units per kWh, before any adjustment or bound."""
+    scale = normalize_price_per_kwh(1.0, attrs.get("unit_of_measurement")) or 1.0
+    rows: list[dict[str, Any]] = []
+    for key in ("raw_today", "raw_tomorrow", "today", "tomorrow"):
+        block = attrs.get(key)
+        if not isinstance(block, list):
+            continue
+        for item in block:
+            if not isinstance(item, dict):
+                continue
+            start = _raw_start(item)
+            value = _raw_value(item)
+            if start is None or value is None:
+                continue
+            rows.append(
+                {"total": value * scale, "starts_at": start, "level": "NORMAL"}
+            )
+    return rows
+
+
 def prices_from_entity_attributes(
     attrs: dict[str, Any] | None,
     vat: float = 1.0,
@@ -946,25 +963,8 @@ def prices_from_entity_attributes(
     """
     if not isinstance(attrs, dict) or not attrs:
         return PriceFailure("Price entity published no today/tomorrow series", ENTITY_NO_SERIES)
-    unit = attrs.get("unit_of_measurement")
-    scale = normalize_price_per_kwh(1.0, unit) or 1.0
-    rows: list[dict[str, Any]] = []
-    for key in ("raw_today", "raw_tomorrow", "today", "tomorrow"):
-        block = attrs.get(key)
-        if not isinstance(block, list):
-            continue
-        for item in block:
-            if not isinstance(item, dict):
-                continue
-            start = _raw_start(item)
-            value = _raw_value(item)
-            if start is None or value is None:
-                continue
-            rows.append(
-                {"total": value * scale, "starts_at": start, "level": "NORMAL"}
-            )
     adjusted = apply_price_adjustments(
-        rows, vat, surcharge, declared_currency(unit, attrs) or currency,
+        entity_rows(attrs), vat, surcharge, declared_currency(attrs.get("unit_of_measurement"), attrs) or currency,
         owner=owner, latch_key=latch_key,
     )
     if not adjusted:
