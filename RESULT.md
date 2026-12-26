@@ -12,7 +12,7 @@ wave-script: Refuse two readers of one concept that disagree rc=0 (25 s, logs/00
 wave-script: Show the agreement lane refusing each shape it exists to refuse rc=0 (1 s, logs/004.log)
 wave-script: Check the bug-class register against the rounds in the tree rc=0 (1 s, logs/005.log)
 structure rc=0 (98 s, logs/006.log)
-run.sh: NOT RUN to its end yet: running for 18 min, last line: [05:57:41] ok     node tests/card_drift.mjs 959b258ff49d51b2a8e3d45f9c74910b8077b85f (8s)
+run.sh: NOT RUN to its end yet: running for 21 min, last line: [05:57:41] ok     node tests/card_drift.mjs 959b258ff49d51b2a8e3d45f9c74910b8077b85f (8s)
 features_actuation: NOT RUN
 features_inputs: NOT RUN
 card: NOT RUN
