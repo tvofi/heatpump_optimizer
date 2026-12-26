@@ -612,11 +612,12 @@ Every field and its range is documented in
 The entities in the tables below are created on every install. Where a feature
 is not configured, such an entity is either disabled by default or reports
 itself unavailable — waiting for its configuration or its first evidence, and
-saying which — so it does not appear and disappear under your dashboards. Seven
+saying which — so it does not appear and disappear under your dashboards. Eight
 more exist only while their feature is configured, and changing that option
 reloads the entry: Room Average Temperature, Room Temperature Spread and Room
 Separability (a room thermometer list), Pump Duty Step (Pump duty control not
-Off), and the Second Heat Source Status sensor with the Second Heat Source and Second
+Off), Slab Temperature, Upper Floor (floor heating on both floors; the model's
+estimate, disabled by default since no probe reads it), and the Second Heat Source Status sensor with the Second Heat Source and Second
 Heat Source Manual Control switches (a hybrid second heat source). Twenty-one entities (nineteen sensors,
 the wood binary sensor and the finalize-debug button) are disabled by default because the ordinary install
 cannot light them: optional probes and meters, the capacity tariff, PV, the
@@ -690,7 +691,6 @@ group it is in.
 | Lower Floor Temperature | °C | The slab zone | Disabled by default unless the lower-floor probe is configured at setup; unavailable without it |
 | Floor Heating Return Temperature | °C | The return-water reading the slab estimate uses | Disabled by default unless the floor-return probe is configured at setup; unavailable without it |
 | Slab Temperature (Estimated) | °C | Modelled slab temperature: the lower floor's, or the upper's where only that floor has floor heating | Disabled by default unless the floor-return probe is configured at setup; unavailable until it feeds the model |
-| Upper Slab Temperature (Estimated) | °C | Modelled temperature of the upper floor's own slab | Only where both floors have floor heating; disabled by default, since no probe reads it |
 | Buffer Tank Temperature | °C | Measured buffer tank temperature | Disabled by default unless the buffer-tank probe is configured at setup; unavailable without it |
 | DHW Temperature | °C | Tank temperature, with the demand-window state and the learned cooling rate in attributes | Disabled by default unless the tank thermometer is configured at setup; unavailable without it |
 

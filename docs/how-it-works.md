@@ -265,11 +265,10 @@ judged at the supply the pump actually ran at.
   overheated as the reference.
 - **Slab** is capped at the temperature that sustains the target in steady
   state — it has to run above the room to push heat into it. In two-zone mode
-  that demand is sized **from the lower zone alone**, because the slab feeds
-  only the lower zone (the upper zone is radiator-fed) and it uses the lower
-  zone's share of internal gains. Sizing it from the whole house would inflate
-  the cap by the upper zone's demand and over-value hot-slab end states by
-  exactly that much.
+  each floor with floor heating has a slab and a cap of its own, sized **from
+  that floor alone**: its loss and its share of internal gains. Sizing it from
+  the whole house would inflate the cap by the other floor's demand and
+  over-value hot-slab end states by exactly that much.
 - **Buffer** gets a much higher cap, because that reasoning does not transfer
   to a tank: a tank only gets hot because the pump deliberately heated it, so
   every degree in it will be used. The slab's cap would make the tank
@@ -386,7 +385,9 @@ T_slab = 0.7 × (T_return + 1 °C) + 0.3 × T_slab_model
 
 A floor circuit's return temperature is a good proxy for average slab
 temperature; the 70/30 merge keeps sensor noise out of a state variable the
-whole plan rests on.
+whole plan rests on. With floor heating on both floors the sensor reads the
+lower floor's slab, and the model alone moves the upper one; with floor heating
+only above, it reads that slab.
 
 ### Knowing the lower floor rather than guessing it
 

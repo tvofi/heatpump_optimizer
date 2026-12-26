@@ -3016,6 +3016,9 @@
       "slab_temperature_estimated": {
         "name": "Gulvpladens temperatur (estimeret)"
       },
+      "slab_temperature_upper_estimated": {
+        "name": "Gulvpladens temperatur, øverste etage (estimeret)"
+      },
       "solar_heat_gain": {
         "name": "Sol: varmetilskud"
       },
@@ -3045,9 +3048,6 @@
       },
       "upper_floor_temperature": {
         "name": "Temperatur på øverste etage"
-      },
-      "upper_slab_temperature_estimated": {
-        "name": "Øvre gulvplades temperatur (estimeret)"
       },
       "valve_target_recommendation": {
         "name": "Anbefaling for ventilens mål"

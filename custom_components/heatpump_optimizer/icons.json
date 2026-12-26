@@ -273,6 +273,9 @@
       "slab_temperature_estimated": {
         "default": "mdi:floor-plan"
       },
+      "slab_temperature_upper_estimated": {
+        "default": "mdi:floor-plan"
+      },
       "solar_heat_gain": {
         "default": "mdi:solar-power"
       },
@@ -302,9 +305,6 @@
       },
       "upper_floor_temperature": {
         "default": "mdi:home-floor-1"
-      },
-      "upper_slab_temperature_estimated": {
-        "default": "mdi:floor-plan"
       },
       "valve_target_recommendation": {
         "default": "mdi:valve"

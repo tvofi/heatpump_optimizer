@@ -3016,6 +3016,9 @@
       "slab_temperature_estimated": {
         "name": "Laatan lämpötila (arvioitu)"
       },
+      "slab_temperature_upper_estimated": {
+        "name": "Laatan lämpötila, yläkerta (arvioitu)"
+      },
       "solar_heat_gain": {
         "name": "Auringon lämpökuorma"
       },
@@ -3045,9 +3048,6 @@
       },
       "upper_floor_temperature": {
         "name": "Yläkerran lämpötila"
-      },
-      "upper_slab_temperature_estimated": {
-        "name": "Yläkerran laatan lämpötila (arvioitu)"
       },
       "valve_target_recommendation": {
         "name": "Venttiilin tavoitesuositus"

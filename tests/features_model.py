@@ -12998,6 +12998,9 @@ _sh_two = _sh_life((_FL_FLOOR, _FL_FLOOR), cycles=3)
 R.check("two slabs nothing reads: both start 1 K over the room, and each half hour's heat moves both on",
         _sh_two.slabs[0] == (22.0, 22.0) and all(b != a for a, b in zip(_sh_two.slabs[1], _sh_two.slabs[2])) and _sh_two.slabs[2][1] != 22.0
         and _sh_two.slabs[2][0] != _sh_two.slabs[2][1], f"{_sh_two.slabs}")
+R.check("the learners' replays open with both slabs as the interval found them",
+        (_sh_two.coord._last_house_sample.slab_temperature, _sh_two.coord._last_house_sample.upper_slab_temperature) == _sh_two.slabs[1],
+        f"{_sh_two.coord._last_house_sample} {_sh_two.slabs}")
 _sh_record = {"slab_c": 25.0, "upper_slab_c": 27.0, "at": (_SH_T0 - timedelta(hours=1)).isoformat()}
 _sh_back = _sh_life((_FL_FLOOR, _FL_FLOOR), saved=_sh_record)
 _sh_tau = {slab.cap: slab.mass / slab.transfer for slab in _oe_em.slabs(_sh_back.coord._ctx._thermal_params)}

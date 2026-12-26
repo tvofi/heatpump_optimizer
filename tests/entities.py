@@ -582,6 +582,10 @@ R.check(
 _duty_coord = FakeCoordinator(DATA)
 _duty_coord._config = {const.CONF_PUMP_DUTY_MODE: "observe"}
 _duty_all = collect(sensor, coordinator=_duty_coord)
+# The upper floor's own slab: only where both floors have floor heating.
+_slab_coord = FakeCoordinator(DATA)
+_slab_coord._config = {const.CONF_TWO_ZONE_MODE: "on", const.CONF_UPPER_EMITTER: "floor", const.CONF_LOWER_EMITTER: "floor"}
+slab_sensors = [e for e in collect(sensor, coordinator=_slab_coord) if e._attr_translation_key == "slab_temperature_upper_estimated"]
 duty_sensors = [e for e in _duty_all if e._attr_translation_key == "duty_step"]
 R.check(
     "the pump duty option observe adds exactly the duty step sensor, diagnostic and unavailable before a "
@@ -16230,7 +16234,7 @@ for _module, _name in (
 R.section("Naming, translation keys and id stability (v5.0.0)")
 
 _named_entities = (
-    [("sensor", s) for s in (*sensors, *room_sensors, *duty_sensors, *hybrid_sensors)]
+    [("sensor", s) for s in (*sensors, *room_sensors, *slab_sensors, *duty_sensors, *hybrid_sensors)]
     + [("binary_sensor", b) for b in binaries]
     + [("button", b) for b in buttons]
     + [("switch", s) for s in (*switches, *hybrid_switches)]
@@ -16662,7 +16666,7 @@ _PINNED_OBJECT_IDS = {
         plan_monthly_savings plan_narrative plan_optimization_score plan_predicted_savings
         plan_savings_percentage plan_space_heating prediction_accuracy predictive_optimization_insight
         recommended_power room_average_temperature room_separability room_temperature_spread sensor_gap_advisor
-        slab_temperature_estimated solar_heat_gain solar_irradiance solar_surplus_forecast
+        slab_temperature_estimated slab_temperature_upper_estimated solar_heat_gain solar_irradiance solar_surplus_forecast
         thermal_battery_charge thermal_battery_energy upper_floor_temperature valve_target_recommendation
         wood_burn_advisor
     """,
@@ -53400,7 +53404,7 @@ R.check(
 # #4740 sweep 2: every sensor (including optional/max-config sensors) with temp unit declares TEMPERATURE or TEMPERATURE_DELTA.
 _r12_temp_dc = getattr(SensorDeviceClass, "TEMPERATURE_DELTA", None)
 _r12_all_sensors = {
-    type(_e): _e for _e in (*sensors, *_room_all, *duty_sensors, *hybrid_sensors)
+    type(_e): _e for _e in (*sensors, *_room_all, *slab_sensors, *duty_sensors, *hybrid_sensors)
 }.values()
 
 

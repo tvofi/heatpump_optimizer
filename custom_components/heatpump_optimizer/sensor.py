@@ -903,7 +903,7 @@ class UpperSlabTempSensor(_PayloadNumberMixin, HeatPumpOptimizerSensorBase):
 
     _payload_path = ("upper_slab_temperature",)
     _payload_digits = 1
-    _key, _attr_translation_key = "upper_slab_temp", "upper_slab_temperature_estimated"
+    _key, _attr_translation_key = "upper_slab_temp", "slab_temperature_upper_estimated"
 
 
 class NextOptimizationSensor(HeatPumpOptimizerSensorBase):
