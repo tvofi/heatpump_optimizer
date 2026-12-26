@@ -41,7 +41,7 @@ self-test finder-overlap rc=0 (1 s, logs/032.log)
 self-test owner-only-launcher rc=0 (72 s, logs/033.log)
 self-test corpus-mirror rc=0 (120 s, logs/034.log)
 self-test leak-detectors rc=0 (1 s, logs/035.log)
-self-test owner-only-channel: NOT RUN
+self-test owner-only-channel rc=0 (102 s, logs/036.log)
 self-test d14-gh-inputs: NOT RUN
 self-test early-red-replay: NOT RUN
 self-test loop-ledger: NOT RUN
