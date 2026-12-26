@@ -17,7 +17,7 @@ features_surface rc=0 (105 s, logs/008.log)
 harness_headers rc=0 (179 s, logs/009.log)
 entities rc=0 (1603 s, logs/010.log)
 guard_pins rc=0 (10 s, logs/011.log)
-derive_closures: NOT RUN to its end yet: running for 45 min, last line: [04:54:29] done   tests/frontend.py (exit 0)
+derive_closures: NOT RUN to its end yet: running for 49 min, last line: [04:54:29] done   tests/frontend.py (exit 0)
 closure-check: NOT RUN
 self-test launch: NOT RUN
 self-test policy-lint-mutants: NOT RUN
