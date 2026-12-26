@@ -21,3 +21,4 @@
 1798257258 HB alive
 1798257404 HB waits for done-whole
 1798257678 HB waits for done-whole
+1798257883 DONE DONE ciproxy-outsidebox-8144e1b8: record ref ciproxy/outsidebox-8144e1b8 VERDICT FAIL (stress rc=1: 2 of 136 CPU-cost timing checks red on this box; arch_score, features_surface, features_plan rc=0; features_plan PART-PASS not reported as the verdict line)
