@@ -737,7 +737,7 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         "counted_from": _AT0,
         # A running boost, resumed while younger than its bound.
         "cycle_started": _AT0, "cycle_peak": _R, "cycle_programme_on": _FLAG, "cycle_programme_off": _FLAG,
-        "overdue_periods": _COUNT,
+        "overdue_periods": _COUNT, "last_attempt_stalled": _FLAG,
     },
     "boost": {
         "dhw/until": _AT, "space/until": _AT, "space/since": _AT,

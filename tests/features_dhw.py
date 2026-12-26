@@ -2679,13 +2679,15 @@ def _r12_spacing(plant, how, after_h, restart=False):
 
 
 _r12_table(
-    "R12: after a cycle that fell short, the next try is a day on, not an interval; a restart keeps it",
+    "R12: after a stall the next try is a whole interval on, a restart or not; after any other cycle that fell short, a day",
     _r12_spacing,
-    (("layout, no combi", "stall", 23.9), 0.1),
-    (("layout, no combi", "stall", 24.0, True), 0.0),
+    (("layout, no combi", "stall", 24.0), 144.0),
+    (("layout, no combi", "stall", 24.0, True), 144.0),
+    (("combi, other layout", "stall", 167.9), 0.1),
+    (("layout, no combi", "stall", 168.0, True), 0.0),
+    (("layout, no combi", "hand", 23.9), 0.1),
     (("layout, no combi", "hand", 24.0), 0.0),
-    (("combi, other layout", "stall", 24.0), 0.0),
-    (("layout, no combi", "stall", 24.0), 0.0),
+    (("layout, no combi", "hand", 24.0, True), 0.0),
 )
 
 

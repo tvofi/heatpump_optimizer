@@ -2567,7 +2567,7 @@
     },
     "dhw_legionella_overdue": {
       "title": "Ingen desinfektion av varmvattnet bekräftad på {days} dygn",
-      "description": "Den senast bekräftade cykeln var för {days} dygn sedan, mot ett intervall på {interval_days} dygn. Cykeln provas igen ungefär ett dygn efter varje försök som inte räcker; ett eget meddelande säger vad som avslutade det senaste. Där av-fönster inte ger pumpen en sammanhängande stund som räcker för att hålla temperaturen planeras ingen cykel förrän en sådan finns: korta av-fönstren. Detsamma gäller medan värmepumpen är i ett läge utan varmvatten. I sträng kyla kan en tank som också värmer huset förbli för sval, eftersom uppvärmningen tar allt som värmepumpen kan ge: pumpen är inte stark nog för båda, och cykeln blir klar när det blir mildare. Om tankens temperaturgivare har slutat rapportera kan ingenting bekräfta en cykel förrän den gör det igen. Meddelandet försvinner när en cykel har bekräftats."
+      "description": "Den senast bekräftade cykeln var för {days} dygn sedan, mot ett intervall på {interval_days} dygn. Cykeln provas igen ungefär ett dygn efter varje försök som inte räcker, eller efter ett helt intervall där tanken slutade bli varmare; ett eget meddelande säger vad som avslutade det senaste. Där av-fönster inte ger pumpen en sammanhängande stund som räcker för att hålla temperaturen planeras ingen cykel förrän en sådan finns: korta av-fönstren. Detsamma gäller medan värmepumpen är i ett läge utan varmvatten. I sträng kyla kan en tank som också värmer huset förbli för sval, eftersom uppvärmningen tar allt som värmepumpen kan ge: pumpen är inte stark nog för båda, och cykeln blir klar när det blir mildare. Om tankens temperaturgivare har slutat rapportera kan ingenting bekräfta en cykel förrän den gör det igen. Meddelandet försvinner när en cykel har bekräftats."
     },
     "dhw_legionella_overdue_never": {
       "title": "Ingen desinfektion av varmvattnet bekräftad ännu",
@@ -2579,7 +2579,7 @@
     },
     "dhw_legionella_unreachable_stopped": {
       "title": "Värmepumpen stannade före desinfektionstemperaturen",
-      "description": "Optimeraren fortsatte att begära varmvatten i {hours} timmar, men tanken slutade värmas vid {reached} °C, under {target} °C, så optimeraren avslutade cykeln. Ingen desinfektion bekräftades. Kontrollera pumpens egen högsta varmvattentemperatur. Om pumpen inte klarar mer är dess eget desinfektionsprogram, en elpatron för de sista graderna eller en desinfektionstemperatur som den når de vägar som finns. Cykeln provas igen om ungefär ett dygn. Meddelandet försvinner när en cykel har bekräftats."
+      "description": "Optimeraren fortsatte att begära varmvatten i {hours} timmar, men tanken slutade värmas vid {reached} °C, under {target} °C, så optimeraren avslutade cykeln. Ingen desinfektion bekräftades. Kontrollera pumpens egen högsta varmvattentemperatur. Om pumpen inte klarar mer är dess eget desinfektionsprogram, en elpatron för de sista graderna eller en desinfektionstemperatur som den når de vägar som finns. Cykeln provas igen efter ett helt intervall, eftersom en dag till inte skulle ändra det. Meddelandet försvinner när en cykel har bekräftats."
     },
     "dhw_legionella_unreachable_moved": {
       "title": "Desinfektionscykeln avslutades i förtid",

@@ -144,6 +144,7 @@ class CycleRecord(NamedTuple):
     latched: bool = False
     attempt: datetime | None = None
     attempt_peak: float | None = None
+    attempt_stalled: bool = False
     programme_on: bool = False
     programme_off: bool = False
 
@@ -168,6 +169,7 @@ def read_record(stored: dict[str, Any]) -> CycleRecord:
         latched=stored.get("disinfection_latched") is True,
         attempt=attempt,
         attempt_peak=None if attempt is None else typed_number(stored.get("last_attempt_peak")),
+        attempt_stalled=attempt is not None and stored.get("last_attempt_stalled") is True,
         programme_on=stored.get("cycle_programme_on") is True,
         programme_off=stored.get("cycle_programme_off") is True,
     )
@@ -197,6 +199,8 @@ def stored_form(record: CycleRecord) -> dict[str, Any]:
         payload["last_attempt"] = record.attempt.isoformat()
         if record.attempt_peak is not None:
             payload["last_attempt_peak"] = round(float(record.attempt_peak), 2)
+        if record.attempt_stalled:
+            payload["last_attempt_stalled"] = True
     return payload
 
 
@@ -345,6 +349,7 @@ class LegionellaGuard:
         #: instead of landing on the first step of every single plan.
         self.attempt: datetime | None = None
         self.attempt_peak: float | None = None
+        self.attempt_stalled = False
         #: The (disinfection temp, charge limit, interval) the ceiling notice
         #: was last raised for, so it is only rewritten when the pair changes.
         self.ceiling_notice: tuple[float, float, float] | None = None
@@ -409,7 +414,7 @@ class LegionellaGuard:
         # restart cannot turn a failed attempt back into an overdue timer
         # that pins a boost on every plan.
         if record.attempt is not None:
-            self.attempt, self.attempt_peak = record.attempt, record.attempt_peak
+            self.attempt, self.attempt_peak, self.attempt_stalled = record.attempt, record.attempt_peak, record.attempt_stalled
         self.overdue_periods = record.overdue_periods
         # A boost still younger than its bound resumes; an older one is dropped.
         started, now = record.cycle_started, dt_util.now()
@@ -426,7 +431,7 @@ class LegionellaGuard:
             cycle_started=self.boost_started if self.cycle is not None and self.cycle.shown else None, cycle_peak=self.boost_peak,
             overdue_periods=self.overdue_periods,
             switch=self.disinfect.dump(), latched=self.switch_latched,
-            attempt=self.attempt, attempt_peak=self.attempt_peak,
+            attempt=self.attempt, attempt_peak=self.attempt_peak, attempt_stalled=self.attempt_stalled,
             programme_on=self.cycle is not None and self.cycle.programme_was_on,
             programme_off=self.cycle is not None and self.cycle.programme_went_off,
         )
@@ -585,7 +590,7 @@ class LegionellaGuard:
         if verdict.refused:
             self._refused_since = started
         if verdict.stamp:
-            self.attempt = now
+            self.attempt, self.attempt_stalled = now, verdict.stalled
         if verdict.set_peak:
             self.attempt_peak = verdict.peak
         if verdict.drop_hold:
@@ -792,7 +797,8 @@ class LegionellaGuard:
         attempt leaves the cycle due again ``DHW_LEGIONELLA_RETRY_HOURS``
         later, never later than the completion itself makes it. With no tank
         probe a retry learns nothing a later one would not, and the attempt
-        spaces the next by the whole interval, as a completion would.
+        spaces the next by the whole interval, as a completion would; so does
+        one whose tank stopped climbing, which another day would not mend.
         """
         last = self.anchor
         attempt = self._pending_attempt()
@@ -817,7 +823,8 @@ class LegionellaGuard:
     def _retry_hours(self) -> float:
         """How long after an attempt the cycle is due again (``hours_since``)."""
         interval_h = max(0.0, float(self._params().dhw_legionella_interval_days) * 24.0)
-        return min(interval_h, DHW_LEGIONELLA_RETRY_HOURS) if self._has_probe() else interval_h
+        soon = self._has_probe() and not self.attempt_stalled
+        return min(interval_h, DHW_LEGIONELLA_RETRY_HOURS) if soon else interval_h
 
     def view(self) -> LegionellaView:
         """The published attributes: the last confirmed cycle and the switch's."""

@@ -2567,7 +2567,7 @@
     },
     "dhw_legionella_overdue": {
       "title": "Ingen desinfektion af det varme vand bekræftet i {days} dage",
-      "description": "Den seneste bekræftede cyklus var for {days} dage siden, mod et interval på {interval_days} dage. Cyklussen forsøges igen cirka et døgn efter hvert forsøg, der ikke rækker; en særskilt meddelelse siger, hvad der afsluttede det seneste. Hvor slukketidsrum ikke giver pumpen et sammenhængende tidsrum, der er langt nok til at holde temperaturen, planlægges ingen cyklus, før der åbner sig et: forkort slukketidsrummene. Det samme gælder, mens varmepumpen er i en tilstand uden varmt vand. I streng kulde kan en tank, der også opvarmer huset, forblive for kold, fordi varmen til huset tager alt, hvad varmepumpen kan levere: pumpen er ikke stærk nok til begge dele, og cyklussen gennemføres, når det bliver mildere. Hvis tankens temperatursensor er holdt op med at rapportere, kan intet bekræfte en cyklus, før den gør. Meddelelsen forsvinder, når en cyklus er bekræftet."
+      "description": "Den seneste bekræftede cyklus var for {days} dage siden, mod et interval på {interval_days} dage. Cyklussen forsøges igen cirka et døgn efter hvert forsøg, der ikke rækker, eller efter et helt interval, hvor tanken holdt op med at blive varmere; en særskilt meddelelse siger, hvad der afsluttede det seneste. Hvor slukketidsrum ikke giver pumpen et sammenhængende tidsrum, der er langt nok til at holde temperaturen, planlægges ingen cyklus, før der åbner sig et: forkort slukketidsrummene. Det samme gælder, mens varmepumpen er i en tilstand uden varmt vand. I streng kulde kan en tank, der også opvarmer huset, forblive for kold, fordi varmen til huset tager alt, hvad varmepumpen kan levere: pumpen er ikke stærk nok til begge dele, og cyklussen gennemføres, når det bliver mildere. Hvis tankens temperatursensor er holdt op med at rapportere, kan intet bekræfte en cyklus, før den gør. Meddelelsen forsvinder, når en cyklus er bekræftet."
     },
     "dhw_legionella_overdue_never": {
       "title": "Ingen desinfektion af det varme vand bekræftet endnu",
@@ -2579,7 +2579,7 @@
     },
     "dhw_legionella_unreachable_stopped": {
       "title": "Varmepumpen stoppede før desinfektionstemperaturen",
-      "description": "Optimeringen blev ved med at bede om varmt vand i {hours} timer, men tanken holdt op med at blive varmere ved {reached} °C, under {target} °C, så optimeringen afsluttede cyklussen. Ingen desinfektion blev bekræftet. Tjek pumpens egen højeste varmtvandstemperatur. Hvis pumpen ikke kan mere, er dens eget desinfektionsprogram, en elpatron til de sidste grader eller en desinfektionstemperatur, den kan nå, mulighederne. Cyklussen forsøges igen om cirka et døgn. Meddelelsen forsvinder, når en cyklus er bekræftet."
+      "description": "Optimeringen blev ved med at bede om varmt vand i {hours} timer, men tanken holdt op med at blive varmere ved {reached} °C, under {target} °C, så optimeringen afsluttede cyklussen. Ingen desinfektion blev bekræftet. Tjek pumpens egen højeste varmtvandstemperatur. Hvis pumpen ikke kan mere, er dens eget desinfektionsprogram, en elpatron til de sidste grader eller en desinfektionstemperatur, den kan nå, mulighederne. Cyklussen forsøges igen efter et helt interval, da endnu en dag ikke ville ændre det. Meddelelsen forsvinder, når en cyklus er bekræftet."
     },
     "dhw_legionella_unreachable_moved": {
       "title": "Desinfektionscyklussen sluttede før tid",

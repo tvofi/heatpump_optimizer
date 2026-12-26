@@ -121,6 +121,8 @@ class Verdict(NamedTuple):
 
     #: An attempt is stamped now.
     stamp: bool = False
+    #: The tank stopped climbing: the next attempt waits the ordinary interval.
+    stalled: bool = False
     #: The tank's peak; ``set_peak`` records it as the attempt's.
     peak: float | None = None
     set_peak: bool = False
@@ -179,6 +181,6 @@ def judge(
         return made._replace(log=(
             "DHW anti-legionella cycle reached only %.1f °C with its "
             "disinfection switch not on; retried within a day", peak))
-    return made._replace(notice=cause, log=(
+    return made._replace(notice=cause, stalled=cause == "stopped", log=(
         "DHW anti-legionella cycle reached only %.1f °C against a "
         "%.0f °C target; the completion was not confirmed", peak, target))

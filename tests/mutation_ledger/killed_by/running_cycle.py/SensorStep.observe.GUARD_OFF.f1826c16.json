@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/running_cycle.py:SensorStep.observe GUARD_OFF f1826c16",
+  "killed_by": "tests/features_dhw.py",
+  "old": "        if self.coarsest_c:  # so at most the whole and half degrees of a tank",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:  # so at most the whole and half degrees of a tank`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=3."
+}
