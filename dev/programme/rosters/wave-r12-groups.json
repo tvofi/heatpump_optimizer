@@ -14896,9 +14896,9 @@
    "gates_finders": false,
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
+    "stage": "done",
     "branch": "fix/r12-archscore-recalibration",
-    "commit": "f75693c164aff7ef4fc01c9db6169f8f286d1551",
+    "commit": "fa4cebecc866c65898c444af7b823637e8886d04",
     "last_step": null,
     "next_step": "checks and approval at its head",
     "note": "plan r12 revision 21",
