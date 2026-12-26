@@ -3044,15 +3044,8 @@
    "severity": "high",
    "size": "L",
    "issues": [
-    3761,
-    4560,
     4598,
-    4615,
-    4632,
-    4633,
-    4635,
-    4636,
-    4639
+    4615
    ],
    "fixes": [],
    "findings": [
@@ -3132,12 +3125,13 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "review",
+    "stage": "carries-open",
     "branch": "handoff/gov-scan-coverage",
     "commit": "fedb7f04fae3213cbeea0944badaad4ff467c5d8",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
-    "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016) | set-files files [\u2019tools/audit/seat/tmp_paths.py\u2019, \u2019.github/workflows\u2019, \u2019dev/governance/roles/fixer.md\u2019, \u2019dev/audit/harnesses/closing_keyword_ownership.py\u2019, \u2019tools/audit/seat/ref_privacy.py\u2019, \u2019.github/workflows/governance.yml\u2019, \u2019tests/harness_headers.py\u2019, \u2019tools/audit/check_scopes.py\u2019, \u2019dev/audit/config/scopes.json\u2019, \u2019dev/audit/harnesses/r11_comments_ratchet_mutants.py\u2019, \u2019tests/comment_ratchet.py\u2019, \u2019dev/audit/harnesses/mutant_guard.py\u2019, \u2019dev/audit/harnesses/r10_hotfix_train_policy_mandate_mutants.py\u2019, \u2019dev/audit/config/bugclasses.json\u2019, \u2019tools/audit/fold_ledger.py\u2019, \u2019dev/audit/harnesses/r10_rca_flush_dispatch.py\u2019] -> [\u2019tools/audit/seat/tmp_paths.py\u2019, \u2019.github/workflows\u2019, \u2019dev/governance/roles/fixer.md\u2019, \u2019dev/audit/harnesses/closing_keyword_ownership.py\u2019, \u2019tools/audit/seat/ref_privacy.py\u2019, \u2019.github/workflows/governance.yml\u2019, \u2019tests/harness_headers.py\u2019, \u2019tools/audit/check_scopes.py\u2019, \u2019dev/audit/config/scopes.json\u2019, \u2019dev/audit/harnesses/r11_comments_ratchet_mutants.py\u2019, \u2019tests/comment_ratchet.py\u2019, \u2019dev/audit/harnesses/mutant_guard.py\u2019, \u2019dev/audit/harnesses/r10_hotfix_train_policy_mandate_mutants.py\u2019, \u2019dev/audit/config/bugclasses.json\u2019, \u2019tools/audit/fold_ledger.py\u2019, \u2019dev/audit/harnesses/r10_rca_flush_dispatch.py\u2019, \u2019tools/audit/classes/i2_scope_divergence.py\u2019, \u2019tools/audit/classes/n_silent_zero.py\u2019, \u2019tools/audit/classes/p2_fact_twice.py\u2019] 2026-12-25 Batch: tools batch. 2026-12-25: fix review merge at fedb7f04fa (verdict d617e12775); next tools batch, the selftest-seat group first."
+    "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016) | set-files files [\u2019tools/audit/seat/tmp_paths.py\u2019, \u2019.github/workflows\u2019, \u2019dev/governance/roles/fixer.md\u2019, \u2019dev/audit/harnesses/closing_keyword_ownership.py\u2019, \u2019tools/audit/seat/ref_privacy.py\u2019, \u2019.github/workflows/governance.yml\u2019, \u2019tests/harness_headers.py\u2019, \u2019tools/audit/check_scopes.py\u2019, \u2019dev/audit/config/scopes.json\u2019, \u2019dev/audit/harnesses/r11_comments_ratchet_mutants.py\u2019, \u2019tests/comment_ratchet.py\u2019, \u2019dev/audit/harnesses/mutant_guard.py\u2019, \u2019dev/audit/harnesses/r10_hotfix_train_policy_mandate_mutants.py\u2019, \u2019dev/audit/config/bugclasses.json\u2019, \u2019tools/audit/fold_ledger.py\u2019, \u2019dev/audit/harnesses/r10_rca_flush_dispatch.py\u2019] -> [\u2019tools/audit/seat/tmp_paths.py\u2019, \u2019.github/workflows\u2019, \u2019dev/governance/roles/fixer.md\u2019, \u2019dev/audit/harnesses/closing_keyword_ownership.py\u2019, \u2019tools/audit/seat/ref_privacy.py\u2019, \u2019.github/workflows/governance.yml\u2019, \u2019tests/harness_headers.py\u2019, \u2019tools/audit/check_scopes.py\u2019, \u2019dev/audit/config/scopes.json\u2019, \u2019dev/audit/harnesses/r11_comments_ratchet_mutants.py\u2019, \u2019tests/comment_ratchet.py\u2019, \u2019dev/audit/harnesses/mutant_guard.py\u2019, \u2019dev/audit/harnesses/r10_hotfix_train_policy_mandate_mutants.py\u2019, \u2019dev/audit/config/bugclasses.json\u2019, \u2019tools/audit/fold_ledger.py\u2019, \u2019dev/audit/harnesses/r10_rca_flush_dispatch.py\u2019, \u2019tools/audit/classes/i2_scope_divergence.py\u2019, \u2019tools/audit/classes/n_silent_zero.py\u2019, \u2019tools/audit/classes/p2_fact_twice.py\u2019] 2026-12-25 Batch: tools batch. 2026-12-25: fix review merge at fedb7f04fa (verdict d617e12775); next tools batch, the selftest-seat group first.",
+    "pr": 4924
    },
    "prework": {
     "4598": "READY"
@@ -3152,18 +3146,7 @@
    "severity": "medium",
    "size": "L",
    "issues": [
-    4621,
-    4622,
-    4623,
-    4624,
-    4625,
-    4626,
-    4627,
-    4628,
-    4629,
     4630,
-    4631,
-    4616,
     4638,
     4380
    ],
@@ -3261,12 +3244,13 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "handoff",
+    "stage": "carries-open",
     "branch": "handoff/gov-selftest-seat",
     "commit": "7e9b1872065ec69f87e831337e06ea628af5601c",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
-    "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016) | set-files files [\u2019tools/audit/fold_ledger.py\u2019, \u2019tools/audit/seat/agy_dispatch_brief.py\u2019, \u2019tools/audit/seat/agy_compact_done.sh\u2019, \u2019tools/audit/seat/ci_pause.py\u2019, \u2019tools/audit/seat/ci_probe.py\u2019, \u2019tools/audit/seat/agy_cloud_dispatch.py\u2019, \u2019tools/audit/text_ledger.py\u2019, \u2019tools/audit/seat/instruments/text_ledger.py\u2019, \u2019tools/audit/seat/plan_audit.py\u2019, \u2019tools/audit/seat/instruments/plan_audit.py\u2019, \u2019tools/audit/worktree_gc.sh\u2019, \u2019tools/audit/seat/instruments/worktree_gc.sh\u2019, \u2019tools/audit/seat/r10_roster_sync_mutants.py\u2019, \u2019tools/audit/seat/r10_disinfection_setpoint_mutants.py\u2019, \u2019tools/audit/seat/r10_deeplink_mutants.py\u2019, \u2019tools/audit/seat/scorecard.py\u2019, \u2019tools/audit/seat/merge_pr.sh\u2019, \u2019tools/audit/seat/bus.sh\u2019, \u2019tools/audit/seat/ci_rerun.py\u2019, \u2019tools/audit/seat/selftest_wiring.py\u2019, \u2019tools/audit/seat/orchestrator_tick.py\u2019] -> [\u2019tools/audit/fold_ledger.py\u2019, \u2019tools/audit/seat/agy_dispatch_brief.py\u2019, \u2019tools/audit/seat/agy_compact_done.sh\u2019, \u2019tools/audit/seat/ci_pause.py\u2019, \u2019tools/audit/seat/ci_probe.py\u2019, \u2019tools/audit/seat/agy_cloud_dispatch.py\u2019, \u2019tools/audit/text_ledger.py\u2019, \u2019tools/audit/seat/instruments/text_ledger.py.md\u2019, \u2019tools/audit/seat/plan_audit.py\u2019, \u2019tools/audit/seat/instruments/plan_audit.py.md\u2019, \u2019tools/audit/worktree_gc.sh\u2019, \u2019tools/audit/seat/instruments/worktree_gc.sh.md\u2019, \u2019tools/audit/seat/r10_roster_sync_mutants.py\u2019, \u2019tools/audit/seat/r10_disinfection_setpoint_mutants.py\u2019, \u2019tools/audit/seat/r10_deeplink_mutants.py\u2019, \u2019tools/audit/seat/scorecard.py\u2019, \u2019tools/audit/seat/merge_pr.sh\u2019, \u2019tools/audit/seat/bus.sh\u2019, \u2019tools/audit/seat/ci_rerun.py\u2019, \u2019tools/audit/seat/selftest_wiring.py\u2019, \u2019tools/audit/seat/orchestrator_tick.py\u2019, \u2019tools/audit/seat/ci_priority.py\u2019, \u2019tools/audit/seat/handoff_push.sh\u2019, \u2019tools/audit/seat/body_push.sh\u2019, \u2019tools/pr/push.sh\u2019, \u2019tools/ci/selftest_step.sh\u2019, \u2019tools/ci/selftest_scope.py\u2019, \u2019tools/audit/seat/mutant_run.py\u2019, \u2019tools/audit/seat/instruments/mutant_run.py.md\u2019] | set-files files [\u2019tools/audit/fold_ledger.py\u2019, \u2019tools/audit/seat/agy_dispatch_brief.py\u2019, \u2019tools/audit/seat/agy_compact_done.sh\u2019, \u2019tools/audit/seat/ci_pause.py\u2019, \u2019tools/audit/seat/ci_probe.py\u2019, \u2019tools/audit/seat/agy_cloud_dispatch.py\u2019, \u2019tools/audit/text_ledger.py\u2019, \u2019tools/audit/seat/instruments/text_ledger.py.md\u2019, \u2019tools/audit/seat/plan_audit.py\u2019, \u2019tools/audit/seat/instruments/plan_audit.py.md\u2019, \u2019tools/audit/worktree_gc.sh\u2019, \u2019tools/audit/seat/instruments/worktree_gc.sh.md\u2019, \u2019tools/audit/seat/r10_roster_sync_mutants.py\u2019, \u2019tools/audit/seat/r10_disinfection_setpoint_mutants.py\u2019, \u2019tools/audit/seat/r10_deeplink_mutants.py\u2019, \u2019tools/audit/seat/scorecard.py\u2019, \u2019tools/audit/seat/merge_pr.sh\u2019, \u2019tools/audit/seat/bus.sh\u2019, \u2019tools/audit/seat/ci_rerun.py\u2019, \u2019tools/audit/seat/selftest_wiring.py\u2019, \u2019tools/audit/seat/orchestrator_tick.py\u2019, \u2019tools/audit/seat/ci_priority.py\u2019, \u2019tools/audit/seat/handoff_push.sh\u2019, \u2019tools/audit/seat/body_push.sh\u2019, \u2019tools/pr/push.sh\u2019, \u2019tools/ci/selftest_step.sh\u2019, \u2019tools/ci/selftest_scope.py\u2019, \u2019tools/audit/seat/mutant_run.py\u2019, \u2019tools/audit/seat/instruments/mutant_run.py.md\u2019] -> [\u2019tools/audit/fold_ledger.py\u2019, \u2019tools/audit/seat/agy_dispatch_brief.py\u2019, \u2019tools/audit/seat/agy_compact_done.sh\u2019, \u2019tools/audit/seat/ci_pause.py\u2019, \u2019tools/audit/seat/ci_probe.py\u2019, \u2019tools/audit/seat/agy_cloud_dispatch.py\u2019, \u2019tools/audit/text_ledger.py\u2019, \u2019tools/audit/seat/instruments/text_ledger.py.md\u2019, \u2019tools/audit/seat/plan_audit.py\u2019, \u2019tools/audit/seat/instruments/plan_audit.py.md\u2019, \u2019tools/audit/worktree_gc.sh\u2019, \u2019tools/audit/seat/instruments/worktree_gc.sh.md\u2019, \u2019tools/audit/seat/r10_roster_sync_mutants.py\u2019, \u2019tools/audit/seat/r10_disinfection_setpoint_mutants.py\u2019, \u2019tools/audit/seat/r10_deeplink_mutants.py\u2019, \u2019tools/audit/seat/scorecard.py\u2019, \u2019tools/audit/seat/merge_pr.sh\u2019, \u2019tools/audit/seat/bus.sh\u2019, \u2019tools/audit/seat/ci_rerun.py\u2019, \u2019tools/audit/seat/selftest_wiring.py\u2019, \u2019tools/audit/seat/orchestrator_tick.py\u2019, \u2019tools/audit/seat/ci_priority.py\u2019, \u2019tools/audit/seat/handoff_push.sh\u2019, \u2019tools/audit/seat/body_push.sh\u2019, \u2019tools/pr/push.sh\u2019, \u2019tools/ci/selftest_step.sh\u2019, \u2019tools/ci/selftest_scope.py\u2019, \u2019tools/audit/seat/mutant_run.py\u2019, \u2019tools/audit/seat/instruments/mutant_run.py.md\u2019, \u2019dev/audit/config/class_ratchet.json\u2019, \u2019.github/workflows/nightly.yml\u2019] 2026-12-25 Batch: tools batch. 2026-12-25: fix review merge at 7e9b187206 (probe/pre-gov-selftest-seat-7e9b1872-local b3a47ef8); goes into the NEXT tools batch, not into 21796090fd."
+    "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016) | set-files files [\u2019tools/audit/fold_ledger.py\u2019, \u2019tools/audit/seat/agy_dispatch_brief.py\u2019, \u2019tools/audit/seat/agy_compact_done.sh\u2019, \u2019tools/audit/seat/ci_pause.py\u2019, \u2019tools/audit/seat/ci_probe.py\u2019, \u2019tools/audit/seat/agy_cloud_dispatch.py\u2019, \u2019tools/audit/text_ledger.py\u2019, \u2019tools/audit/seat/instruments/text_ledger.py\u2019, \u2019tools/audit/seat/plan_audit.py\u2019, \u2019tools/audit/seat/instruments/plan_audit.py\u2019, \u2019tools/audit/worktree_gc.sh\u2019, \u2019tools/audit/seat/instruments/worktree_gc.sh\u2019, \u2019tools/audit/seat/r10_roster_sync_mutants.py\u2019, \u2019tools/audit/seat/r10_disinfection_setpoint_mutants.py\u2019, \u2019tools/audit/seat/r10_deeplink_mutants.py\u2019, \u2019tools/audit/seat/scorecard.py\u2019, \u2019tools/audit/seat/merge_pr.sh\u2019, \u2019tools/audit/seat/bus.sh\u2019, \u2019tools/audit/seat/ci_rerun.py\u2019, \u2019tools/audit/seat/selftest_wiring.py\u2019, \u2019tools/audit/seat/orchestrator_tick.py\u2019] -> [\u2019tools/audit/fold_ledger.py\u2019, \u2019tools/audit/seat/agy_dispatch_brief.py\u2019, \u2019tools/audit/seat/agy_compact_done.sh\u2019, \u2019tools/audit/seat/ci_pause.py\u2019, \u2019tools/audit/seat/ci_probe.py\u2019, \u2019tools/audit/seat/agy_cloud_dispatch.py\u2019, \u2019tools/audit/text_ledger.py\u2019, \u2019tools/audit/seat/instruments/text_ledger.py.md\u2019, \u2019tools/audit/seat/plan_audit.py\u2019, \u2019tools/audit/seat/instruments/plan_audit.py.md\u2019, \u2019tools/audit/worktree_gc.sh\u2019, \u2019tools/audit/seat/instruments/worktree_gc.sh.md\u2019, \u2019tools/audit/seat/r10_roster_sync_mutants.py\u2019, \u2019tools/audit/seat/r10_disinfection_setpoint_mutants.py\u2019, \u2019tools/audit/seat/r10_deeplink_mutants.py\u2019, \u2019tools/audit/seat/scorecard.py\u2019, \u2019tools/audit/seat/merge_pr.sh\u2019, \u2019tools/audit/seat/bus.sh\u2019, \u2019tools/audit/seat/ci_rerun.py\u2019, \u2019tools/audit/seat/selftest_wiring.py\u2019, \u2019tools/audit/seat/orchestrator_tick.py\u2019, \u2019tools/audit/seat/ci_priority.py\u2019, \u2019tools/audit/seat/handoff_push.sh\u2019, \u2019tools/audit/seat/body_push.sh\u2019, \u2019tools/pr/push.sh\u2019, \u2019tools/ci/selftest_step.sh\u2019, \u2019tools/ci/selftest_scope.py\u2019, \u2019tools/audit/seat/mutant_run.py\u2019, \u2019tools/audit/seat/instruments/mutant_run.py.md\u2019] | set-files files [\u2019tools/audit/fold_ledger.py\u2019, \u2019tools/audit/seat/agy_dispatch_brief.py\u2019, \u2019tools/audit/seat/agy_compact_done.sh\u2019, \u2019tools/audit/seat/ci_pause.py\u2019, \u2019tools/audit/seat/ci_probe.py\u2019, \u2019tools/audit/seat/agy_cloud_dispatch.py\u2019, \u2019tools/audit/text_ledger.py\u2019, \u2019tools/audit/seat/instruments/text_ledger.py.md\u2019, \u2019tools/audit/seat/plan_audit.py\u2019, \u2019tools/audit/seat/instruments/plan_audit.py.md\u2019, \u2019tools/audit/worktree_gc.sh\u2019, \u2019tools/audit/seat/instruments/worktree_gc.sh.md\u2019, \u2019tools/audit/seat/r10_roster_sync_mutants.py\u2019, \u2019tools/audit/seat/r10_disinfection_setpoint_mutants.py\u2019, \u2019tools/audit/seat/r10_deeplink_mutants.py\u2019, \u2019tools/audit/seat/scorecard.py\u2019, \u2019tools/audit/seat/merge_pr.sh\u2019, \u2019tools/audit/seat/bus.sh\u2019, \u2019tools/audit/seat/ci_rerun.py\u2019, \u2019tools/audit/seat/selftest_wiring.py\u2019, \u2019tools/audit/seat/orchestrator_tick.py\u2019, \u2019tools/audit/seat/ci_priority.py\u2019, \u2019tools/audit/seat/handoff_push.sh\u2019, \u2019tools/audit/seat/body_push.sh\u2019, \u2019tools/pr/push.sh\u2019, \u2019tools/ci/selftest_step.sh\u2019, \u2019tools/ci/selftest_scope.py\u2019, \u2019tools/audit/seat/mutant_run.py\u2019, \u2019tools/audit/seat/instruments/mutant_run.py.md\u2019] -> [\u2019tools/audit/fold_ledger.py\u2019, \u2019tools/audit/seat/agy_dispatch_brief.py\u2019, \u2019tools/audit/seat/agy_compact_done.sh\u2019, \u2019tools/audit/seat/ci_pause.py\u2019, \u2019tools/audit/seat/ci_probe.py\u2019, \u2019tools/audit/seat/agy_cloud_dispatch.py\u2019, \u2019tools/audit/text_ledger.py\u2019, \u2019tools/audit/seat/instruments/text_ledger.py.md\u2019, \u2019tools/audit/seat/plan_audit.py\u2019, \u2019tools/audit/seat/instruments/plan_audit.py.md\u2019, \u2019tools/audit/worktree_gc.sh\u2019, \u2019tools/audit/seat/instruments/worktree_gc.sh.md\u2019, \u2019tools/audit/seat/r10_roster_sync_mutants.py\u2019, \u2019tools/audit/seat/r10_disinfection_setpoint_mutants.py\u2019, \u2019tools/audit/seat/r10_deeplink_mutants.py\u2019, \u2019tools/audit/seat/scorecard.py\u2019, \u2019tools/audit/seat/merge_pr.sh\u2019, \u2019tools/audit/seat/bus.sh\u2019, \u2019tools/audit/seat/ci_rerun.py\u2019, \u2019tools/audit/seat/selftest_wiring.py\u2019, \u2019tools/audit/seat/orchestrator_tick.py\u2019, \u2019tools/audit/seat/ci_priority.py\u2019, \u2019tools/audit/seat/handoff_push.sh\u2019, \u2019tools/audit/seat/body_push.sh\u2019, \u2019tools/pr/push.sh\u2019, \u2019tools/ci/selftest_step.sh\u2019, \u2019tools/ci/selftest_scope.py\u2019, \u2019tools/audit/seat/mutant_run.py\u2019, \u2019tools/audit/seat/instruments/mutant_run.py.md\u2019, \u2019dev/audit/config/class_ratchet.json\u2019, \u2019.github/workflows/nightly.yml\u2019] 2026-12-25 Batch: tools batch. 2026-12-25: fix review merge at 7e9b187206 (probe/pre-gov-selftest-seat-7e9b1872-local b3a47ef8); goes into the NEXT tools batch, not into 21796090fd.",
+    "pr": 4924
    },
    "gates_finders": false
   },
@@ -3468,15 +3452,6 @@
    "severity": "medium",
    "size": "L",
    "issues": [
-    3313,
-    3314,
-    3369,
-    3637,
-    3656,
-    3706,
-    3758,
-    3922,
-    3961,
     4507,
     4508,
     4509,
@@ -3580,12 +3555,13 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "handoff",
+    "stage": "carries-open",
     "branch": "handoff/gov-metrics-r2",
     "commit": "13639a74debc342fb97a09054d04bde88fad80f6",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then designer after the plan review and the owner's approval",
-    "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016) | set-files files [\u2019dev/audit/rounds/round4/D11/dora_keys.py\u2019, \u2019dev/governance/config/cfr_exclusions.json\u2019, \u2019.github/workflows/nightly.yml\u2019, \u2019tools/audit/round4/D11/governance_cost.py\u2019, \u2019.github/workflows/ci.yml\u2019, \u2019tools/audit/seat/bus.sh\u2019, \u2019tools/policy/policy_lint.mjs\u2019, \u2019.github/workflows/governance.yml\u2019] -> [\u2019dev/audit/rounds/round4/D11/dora_keys.py\u2019, \u2019dev/governance/config/cfr_exclusions.json\u2019, \u2019.github/workflows/nightly.yml\u2019, \u2019tools/audit/round4/D11/governance_cost.py\u2019, \u2019.github/workflows/ci.yml\u2019, \u2019tools/audit/seat/bus.sh\u2019, \u2019tools/policy/policy_lint.mjs\u2019, \u2019.github/workflows/governance.yml\u2019, \u2019tools/audit/seat/flow_metrics.py\u2019, \u2019tools/audit/round4/D11/d11lib.py\u2019] | set-files files [\u2019dev/audit/rounds/round4/D11/dora_keys.py\u2019, \u2019dev/governance/config/cfr_exclusions.json\u2019, \u2019.github/workflows/nightly.yml\u2019, \u2019tools/audit/round4/D11/governance_cost.py\u2019, \u2019.github/workflows/ci.yml\u2019, \u2019tools/audit/seat/bus.sh\u2019, \u2019tools/policy/policy_lint.mjs\u2019, \u2019.github/workflows/governance.yml\u2019, \u2019tools/audit/seat/flow_metrics.py\u2019, \u2019tools/audit/round4/D11/d11lib.py\u2019] -> [\u2019dev/audit/rounds/round4/D11/dora_keys.py\u2019, \u2019dev/governance/config/cfr_exclusions.json\u2019, \u2019.github/workflows/nightly.yml\u2019, \u2019tools/audit/round4/D11/governance_cost.py\u2019, \u2019.github/workflows/ci.yml\u2019, \u2019tools/audit/seat/bus.sh\u2019, \u2019tools/policy/policy_lint.mjs\u2019, \u2019.github/workflows/governance.yml\u2019, \u2019tools/audit/seat/flow_metrics.py\u2019, \u2019tools/audit/round4/D11/d11lib.py\u2019, \u2019dev/audit/harnesses/r12_d14_gh_inputs.py\u2019, \u2019dev/audit/harnesses/r10_rca_flush_dispatch.py\u2019, \u2019tools/audit/seat/topic_grammar.py\u2019] Fix review 2026-12-25: blocked at 4874e2b04eb8 (probe/pre-gov-metrics-4874e2b0-local 02c8aa94): one missing test on the #4508 retry classification; fixer r2 queued. 2026-12-25 Batch: tools batch."
+    "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016) | set-files files [\u2019dev/audit/rounds/round4/D11/dora_keys.py\u2019, \u2019dev/governance/config/cfr_exclusions.json\u2019, \u2019.github/workflows/nightly.yml\u2019, \u2019tools/audit/round4/D11/governance_cost.py\u2019, \u2019.github/workflows/ci.yml\u2019, \u2019tools/audit/seat/bus.sh\u2019, \u2019tools/policy/policy_lint.mjs\u2019, \u2019.github/workflows/governance.yml\u2019] -> [\u2019dev/audit/rounds/round4/D11/dora_keys.py\u2019, \u2019dev/governance/config/cfr_exclusions.json\u2019, \u2019.github/workflows/nightly.yml\u2019, \u2019tools/audit/round4/D11/governance_cost.py\u2019, \u2019.github/workflows/ci.yml\u2019, \u2019tools/audit/seat/bus.sh\u2019, \u2019tools/policy/policy_lint.mjs\u2019, \u2019.github/workflows/governance.yml\u2019, \u2019tools/audit/seat/flow_metrics.py\u2019, \u2019tools/audit/round4/D11/d11lib.py\u2019] | set-files files [\u2019dev/audit/rounds/round4/D11/dora_keys.py\u2019, \u2019dev/governance/config/cfr_exclusions.json\u2019, \u2019.github/workflows/nightly.yml\u2019, \u2019tools/audit/round4/D11/governance_cost.py\u2019, \u2019.github/workflows/ci.yml\u2019, \u2019tools/audit/seat/bus.sh\u2019, \u2019tools/policy/policy_lint.mjs\u2019, \u2019.github/workflows/governance.yml\u2019, \u2019tools/audit/seat/flow_metrics.py\u2019, \u2019tools/audit/round4/D11/d11lib.py\u2019] -> [\u2019dev/audit/rounds/round4/D11/dora_keys.py\u2019, \u2019dev/governance/config/cfr_exclusions.json\u2019, \u2019.github/workflows/nightly.yml\u2019, \u2019tools/audit/round4/D11/governance_cost.py\u2019, \u2019.github/workflows/ci.yml\u2019, \u2019tools/audit/seat/bus.sh\u2019, \u2019tools/policy/policy_lint.mjs\u2019, \u2019.github/workflows/governance.yml\u2019, \u2019tools/audit/seat/flow_metrics.py\u2019, \u2019tools/audit/round4/D11/d11lib.py\u2019, \u2019dev/audit/harnesses/r12_d14_gh_inputs.py\u2019, \u2019dev/audit/harnesses/r10_rca_flush_dispatch.py\u2019, \u2019tools/audit/seat/topic_grammar.py\u2019] Fix review 2026-12-25: blocked at 4874e2b04eb8 (probe/pre-gov-metrics-4874e2b0-local 02c8aa94): one missing test on the #4508 retry classification; fixer r2 queued. 2026-12-25 Batch: tools batch.",
+    "pr": 4924
    },
    "gates_finders": false
   },
@@ -7114,14 +7090,42 @@
    "severity": "medium",
    "size": "M",
    "issues": [
+    3313,
+    3314,
+    3369,
+    3637,
+    3656,
+    3706,
     3746,
     3747,
     3755,
     3756,
+    3758,
+    3761,
     3777,
     3778,
     3787,
+    3922,
+    3961,
+    4560,
     4611,
+    4616,
+    4621,
+    4622,
+    4623,
+    4624,
+    4625,
+    4626,
+    4627,
+    4628,
+    4629,
+    4631,
+    4632,
+    4633,
+    4635,
+    4636,
+    4639,
+    4645,
     4677,
     4730,
     4731,
@@ -7258,7 +7262,11 @@
     "Carries with no live group, routed here 2026-12-25 (read the verdict for the text):\n- verdict/4919 (R12-NZONE-LEARNER, merged): three audit harnesses still read the learners' trust region or loss rejection from the coordinator.\n- probe/pre-structure-counters-f-cdd6d942-local (R12-ARCHSCORE-COUNTERS, done): unpinned Awaitable/Coroutine arm of annotation_shape in tests/structure.py; quoted \"Any\" spellings in the entry census.\n- probe/pre-archscore-recalibration-5e4a1d7c-local (no roster row yet): the spellings of the copy census that still split or read 0.",
     "r12_refusal_reach.py cannot be measured as root, since beat_jobs.py's self-test is red there; it should print the failing check's name.",
     "b1 (cut of 26 December): the six permanent rulings in dev/programme/RULINGS.md (lines 38, 186, 208 with 287, 338, 388, 414) go into policy, with the three homeless rules and the round-tied and wrong lines in policy, decision and dimension files (survey ref 23fe5d9eac36, RESULT.md).",
-    "D7-s1-06 (a literal nested inside a copied literal is counted twice by the clone counter) is open again: batch F's head b747001e reverts batch F's own clone rule, whose three red-team cases then read IMPROVES in tests/arch_score.py. It goes with c15's next head in the next tools batch; a fix must keep rt_58, rt_58b and rt_58c reading WORSENS."
+    "D7-s1-06 (a literal nested inside a copied literal is counted twice by the clone counter) is open again: batch F's head b747001e reverts batch F's own clone rule, whose three red-team cases then read IMPROVES in tests/arch_score.py. It goes with c15's next head in the next tools batch; a fix must keep rt_58, rt_58b and rt_58c reading WORSENS.",
+    "From R12-GOV-merge-classes (merged in #4924; coordinator, 26 December), unbuilt and moved here: issue #4645. Also carries 0 (0-based) of that row, read them there. What the read-only check on main 5b44b10d9568 (job check-r12-unbuilt-ids-5b44b10d) reads as built is struck from this entry.",
+    "From R12-GOV-metrics (merged in #4924; coordinator, 26 December), unbuilt and moved here: issues #3313 #3314 #3369 #3637 #3656 #3706 #3758 #3922 #3961. Also carries 0, 1, 3, 4, 5, 6, 7, 8, 9, 10, 11 (0-based) of that row, read them there. What the read-only check on main 5b44b10d9568 (job check-r12-unbuilt-ids-5b44b10d) reads as built is struck from this entry.",
+    "From R12-GOV-selftest-seat (merged in #4924; coordinator, 26 December), unbuilt and moved here: issues #4616 #4621 to #4629 and #4631. Also carries 1, 2, 3 (0-based) of that row, read them there. What the read-only check on main 5b44b10d9568 (job check-r12-unbuilt-ids-5b44b10d) reads as built is struck from this entry.",
+    "From R12-GOV-scan-coverage (merged in #4924; coordinator, 26 December), unbuilt and moved here: issues #3761 #4560 #4632 #4633 #4635 #4636 #4639. Also carries 0, 1, 2, 4, 5, 6 (0-based) of that row, read them there. What the read-only check on main 5b44b10d9568 (job check-r12-unbuilt-ids-5b44b10d) reads as built is struck from this entry."
    ],
    "wave": 12,
    "resume": {
@@ -7267,7 +7275,7 @@
     "commit": null,
     "last_step": null,
     "next_step": "dispatch when its after edges have merged (revision 5)",
-    "note": "revision 4: catch-up finder pass | move-finding #3787 from R12-CLASS-CLOSE-PRODUCT (issues) | move-finding #4734 from R12-CLASS-CLOSE-PRODUCT (issues) | move-finding #4753 from R12-CLASS-CLOSE-PRODUCT (issues)"
+    "note": "revision 4: catch-up finder pass | move-finding #3787 from R12-CLASS-CLOSE-PRODUCT (issues) | move-finding #4734 from R12-CLASS-CLOSE-PRODUCT (issues) | move-finding #4753 from R12-CLASS-CLOSE-PRODUCT (issues) | move-finding #4645 from R12-GOV-merge-classes (issues) | move-finding #3313 from R12-GOV-metrics (issues) | move-finding #3314 from R12-GOV-metrics (issues) | move-finding #3369 from R12-GOV-metrics (issues) | move-finding #3637 from R12-GOV-metrics (issues) | move-finding #3656 from R12-GOV-metrics (issues) | move-finding #3706 from R12-GOV-metrics (issues) | move-finding #3758 from R12-GOV-metrics (issues) | move-finding #3922 from R12-GOV-metrics (issues) | move-finding #3961 from R12-GOV-metrics (issues) | move-finding #4616 from R12-GOV-selftest-seat (issues) | move-finding #4621 from R12-GOV-selftest-seat (issues) | move-finding #4622 from R12-GOV-selftest-seat (issues) | move-finding #4623 from R12-GOV-selftest-seat (issues) | move-finding #4624 from R12-GOV-selftest-seat (issues) | move-finding #4625 from R12-GOV-selftest-seat (issues) | move-finding #4626 from R12-GOV-selftest-seat (issues) | move-finding #4627 from R12-GOV-selftest-seat (issues) | move-finding #4628 from R12-GOV-selftest-seat (issues) | move-finding #4629 from R12-GOV-selftest-seat (issues) | move-finding #4631 from R12-GOV-selftest-seat (issues) | move-finding #3761 from R12-GOV-scan-coverage (issues) | move-finding #4560 from R12-GOV-scan-coverage (issues) | move-finding #4632 from R12-GOV-scan-coverage (issues) | move-finding #4633 from R12-GOV-scan-coverage (issues) | move-finding #4635 from R12-GOV-scan-coverage (issues) | move-finding #4636 from R12-GOV-scan-coverage (issues) | move-finding #4639 from R12-GOV-scan-coverage (issues)"
    }
   },
   {
@@ -9094,6 +9102,7 @@
    "severity": "medium",
    "size": "L",
    "issues": [
+    3800,
     4700
    ],
    "fixes": [],
@@ -9150,7 +9159,9 @@
     "Mutation survivors on main (survivor-route/board.txt of 07:14Z), owed here: away.py:interpret_presence f7c55656; away.py:resolve d01e8e0a; dhw_planner.py:_repair_dhw_floor 1198d8b3; scenario_offer.py:_backfill_cutoffs 3941118f; scenario_savings.py:_apply_backfilled_totals 8ad95b7c; scenario_savings.py:_backfill_single_month c3f1acac; scenario_savings.py:_hourly_entity_status f9d4240b; scenario_savings.py:_pre_cutoff_context 9dcb9519; sysid.py:_slab_drift_bias_halfwidth 2035e51b; sysid.py:_slab_drift_bias_halfwidth ad24faa5. The four in fabric_learning.py end with batch D. dhw_planner.py and sysid.py touch code batch D changes: check first whether these sites still exist after D.",
     "Survivors that batch D1 hands this group (nothing here is on main until D1 merges): freq_control.py:FrequencyMap.observe GUARD_OFF 5122248d and CMP_BOUND 5122248d (from R12-SEAM-actuation-feedback): the first five folds of a bucket are a plain mean and the fold at exactly FREQ_MIN_SAMPLES samples is the first EWMA fold; one check on the bucket value after 5 and after 6 unequal ratios pins both. sysid.py:_slab_drift_bias_halfwidth CLAMP_DROP dd37b134 (from R12-NZONE-LEARNER): a four-parameter fit whose cost is exactly 0 gives a finite half-width, not a division by zero. fabric_learning.py:<module> CONST 50c45265: JOINT_GAINS_MIN_SAMPLES = 192: the joint fit answers at an effective sample count between 192 and 384 and stays silent below 192. Once D1 is in, scenario_offer.py 3941118f and sysid.py ad24faa5 need nothing here.",
     "For a part 3, after batch D2 and batch E have landed (their modules). Unrouted survivor rows of the 2026-12-25 survivor board that neither part 1 (f4eb135a) nor part 2 (24e881b964) covers, by site: accuracy.py AccuracyTracker.cost_accuracy guard-off 39de6bac; away.py interpret_presence guard-off f7c55656; away.py resolve guard-off d01e8e0a; dhw_planner.py DhwPlanner._repair_dhw_floor compare-bound 1198d8b3; fabric_learning.py fold_joint_heat_loss_and_gains boolean 0bf469fe, clamp-drop 4ada6445, compare-bound fb680388; scenario_offer.py _backfill_cutoffs compare-bound 3941118f; sysid.py _slab_drift_bias_halfwidth compare-bound 2035e51b and ad24faa5. Part 3 also takes the ledger rows part 2 left out by module (its body lists them).",
-    "Part 3 row: a seat of its own, on sonnet, after batch D2 and batch E have landed (coordinator, 2026-12-25). Scope is the part 3 carry above and the modules part 2 left out."
+    "Part 3 row: a seat of its own, on sonnet, after batch D2 and batch E have landed (coordinator, 2026-12-25). Scope is the part 3 carry above and the modules part 2 left out.",
+    "From R12-SEAM-test-barriers (merged in #4924; coordinator, 26 December), unbuilt and moved here: test ids D3-s3-04 and D3-s3-05 (part 3). Also carries 0 (0-based) of that row, read them there. What the read-only check on main 5b44b10d9568 (job check-r12-unbuilt-ids-5b44b10d) reads as built is struck from this entry.",
+    "From R12-SEAM-test-gates-F (merged in #4924; coordinator, 26 December), unbuilt and moved here: test ids #3800, D9-s3-05 and D9-s3-07 (part 3); D9-s3-02 stays dismissed. Also carries 0 (0-based) of that row, read them there. What the read-only check on main 5b44b10d9568 (job check-r12-unbuilt-ids-5b44b10d) reads as built is struck from this entry."
    ],
    "wave": 12,
    "resume": {
@@ -9159,7 +9170,7 @@
     "commit": null,
     "last_step": null,
     "next_step": "Place (coordinator, 2026-12-25): part 2 8e5be100 goes in the next tools batch, with c15-memo f407f540 if its review says merge.",
-    "note": "revision 4: catch-up finder pass | move-finding #4700 from R12-SEAM-money-settlement (issues) | set-files files [\u2019tests/mutation_survivors.json\u2019, \u2019tests/mutation_budgets.json\u2019, \u2019tests/mutation_table.py\u2019] -> [\u2019tests/mutation_survivors.json\u2019, \u2019tests/mutation_budgets.json\u2019, \u2019tests/mutation_table.py\u2019, \u2019custom_components/heatpump_optimizer/scenario_savings.py\u2019, \u2019custom_components/heatpump_optimizer/scenario_offer.py\u2019, \u2019custom_components/heatpump_optimizer/room_source.py\u2019, \u2019tests/features_surface.py\u2019, \u2019tests/features_inputs.py\u2019] 2026-12-25: fix review merge at f4eb135aaa (part 1) (verdict e504777e0a); next tools batch, the selftest-seat group first. 2026-12-25: part 2 blocked at 24e881b964 (verdict cb53801f29, a test copies a production formula); repair claimed on sonnet. Part 3 after batches D2 and E. 2026-12-25: part 2 repaired at 8e5be10004; delta review queued. 2026-12-25: fix review merge of part 2 at 8e5be100 (verdict f28c23b9); joins the next tools batch after the one now closed (d731a13c)."
+    "note": "revision 4: catch-up finder pass | move-finding #4700 from R12-SEAM-money-settlement (issues) | set-files files [\u2019tests/mutation_survivors.json\u2019, \u2019tests/mutation_budgets.json\u2019, \u2019tests/mutation_table.py\u2019] -> [\u2019tests/mutation_survivors.json\u2019, \u2019tests/mutation_budgets.json\u2019, \u2019tests/mutation_table.py\u2019, \u2019custom_components/heatpump_optimizer/scenario_savings.py\u2019, \u2019custom_components/heatpump_optimizer/scenario_offer.py\u2019, \u2019custom_components/heatpump_optimizer/room_source.py\u2019, \u2019tests/features_surface.py\u2019, \u2019tests/features_inputs.py\u2019] 2026-12-25: fix review merge at f4eb135aaa (part 1) (verdict e504777e0a); next tools batch, the selftest-seat group first. 2026-12-25: part 2 blocked at 24e881b964 (verdict cb53801f29, a test copies a production formula); repair claimed on sonnet. Part 3 after batches D2 and E. 2026-12-25: part 2 repaired at 8e5be10004; delta review queued. 2026-12-25: fix review merge of part 2 at 8e5be100 (verdict f28c23b9); joins the next tools batch after the one now closed (d731a13c). | move-finding #3800 from R12-SEAM-test-gates-F (issues)"
    }
   },
   {
@@ -10343,9 +10354,7 @@
    "class": "production",
    "severity": "high",
    "size": "L",
-   "issues": [
-    3800
-   ],
+   "issues": [],
    "fixes": [],
    "findings": [
     "D3-s2-01",
@@ -10404,12 +10413,12 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "handoff",
+    "stage": "carries-open",
     "branch": "handoff/r12-fix-test-gates-f",
     "commit": "41b7402ce68999070b5f4083db55e62280c4e9c6",
     "last_step": null,
     "next_step": "dispatch fixer.md",
-    "pr": null,
+    "pr": 4924,
     "note": "Merge verdict at 41b7402c: joins ONE tests-and-tools batch on batch C, beside the card batch, with the other two such groups (and #4896 if clean), no longer behind D; acc0 builds it (coordinator, 25 December). plan source: plan/r12 revision 11 (post-baseline); overlap admitted (R12-SEAM-money-settlement, R12-SEAM-solver-dhw-legs, R12-SEAM-actuation-lifecycle, R12-SEAM-actuation-step, R12-SEAM-config-flow-input, R12-TEXT-comments-tooling, R12-TEXT-dev-docs, R12-LEDGERED-SURVIVORS): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2) Card batch merge verdict at eb4b1b79e3d72e3a8eabb55c15faff223f73261f (probe/pre-card-batch-eb4b1b79-local). Contained in the tools batch (handoff-wip/r12-batch-tools 55f9bb03). Verdict audit 25 December, batch tools body source: 41b7402c probe/pre-test-gates-f-41b7402c: merge unless said."
    },
    "prework": {
@@ -11207,8 +11216,7 @@
    "severity": "low",
    "size": "S",
    "issues": [
-    4546,
-    4645
+    4546
    ],
    "fixes": [],
    "findings": [
@@ -11247,12 +11255,12 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "handoff",
+    "stage": "carries-open",
     "branch": null,
     "commit": "98cee42b4de2b675a8c938daabc259512ce17c38",
     "last_step": null,
     "next_step": "dispatch fixer.md; merge after #4889",
-    "pr": null,
+    "pr": 4924,
     "note": "plan source: plan/r12 plan move 2026-12-23, late finding Fix review 2026-12-25: merge at 98cee42b4de2 (probe/pre-gov-merge-classes-98cee42b-local 8afa7a84), handoff/gov-merge-classes-r2; no batch named yet. Coordinator 2026-12-25: joins the tools batch."
    },
    "gates_finders": false,
