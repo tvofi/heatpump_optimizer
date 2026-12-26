@@ -1,1 +1,2 @@
 1 1798257861 NOTE Line 1 of your verdict must carry the full 40-character head (Fix review: merge <40 hex> or blocked <40 hex> ...), not the short one your job text shows: the batch builder refuses a short head.
+2 1798259311 STOP Your work is published: end the session now and free the place.
