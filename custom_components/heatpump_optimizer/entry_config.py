@@ -173,7 +173,6 @@ def _rs_zone_slot() -> Any:
 class EntryConfig(Mapping[str, Any]):
     """One entry's merged data and options, each declared key parsed once."""
     raw: Mapping[str, Any] = field(default_factory=lambda: MappingProxyType({}), repr=False)
-    # Entity slots.
     away_presence_entity: str | None = _entity_slot()
     away_return_entity: str | None = _entity_slot()
     buffer_room_temp_entity: str | None = _entity_slot()
@@ -356,6 +355,7 @@ class EntryConfig(Mapping[str, Any]):
     price_surcharge: float = _key(const.DEFAULT_PRICE_SURCHARGE, finite_float)
     price_vat: float = _key(const.DEFAULT_PRICE_VAT, _nonzero_number)
     radiator_power_fraction: float = _key(const.DEFAULT_RADIATOR_POWER_FRACTION, finite_float)
+    lower_floor_emitter: str = _key("floor", _text)
     rain_heat_loss_multiplier: float = _key(const.DEFAULT_RAIN_HEAT_LOSS_MULTIPLIER, finite_float)
     slab_heat_transfer: float = _key(const.DEFAULT_SLAB_HEAT_TRANSFER, finite_float)
     slab_thermal_mass: float = _key(const.DEFAULT_SLAB_THERMAL_MASS, finite_float)

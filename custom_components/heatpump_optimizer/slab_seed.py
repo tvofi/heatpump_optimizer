@@ -16,7 +16,7 @@ import math
 from datetime import datetime
 from typing import Any, Final
 
-from .const import CONF_LOWER_EMITTER, CONF_SPACE_PUMP_ENTITY, finite_float
+from .const import CONF_SPACE_PUMP_ENTITY, finite_float
 from .drift import stored_instant, utc_elapsed_seconds
 from .freq_control import defrost_interval
 from .presets import EMITTER_RADIATORS
@@ -46,7 +46,7 @@ REFUSED_DEFROST: Final = "defrost"
 REFUSED_NO_FLOW: Final = "no_flow"
 
 
-def above_room_limit(config: Any, zone_groups: Any) -> float:
+def above_room_limit(lower_emitter: str, zone_groups: Any) -> float:
     """How far above the room this install's loop return may read, K.
 
     :data:`SLAB_SEED_MAX_ABOVE_ROOM_K` is a floor surface's limit, so it holds
@@ -57,13 +57,13 @@ def above_room_limit(config: Any, zone_groups: Any) -> float:
     absent meaning floor as ``presets`` derives it.
     """
     floor = (any(group.emitter_kind == "slab" for group in zone_groups) if zone_groups
-             else config.get(CONF_LOWER_EMITTER) != EMITTER_RADIATORS)
+             else lower_emitter != EMITTER_RADIATORS)
     return SLAB_SEED_MAX_ABOVE_ROOM_K if floor else math.inf
 
 
-def loop_of(reader: Any, config: Any, zone_groups: Any) -> tuple[bool, float]:
+def loop_of(reader: Any, lower_emitter: str, zone_groups: Any) -> tuple[bool, float]:
     """This cycle's ``(stopped, limit_k)`` for :func:`seed` and :func:`judge`."""
-    return loop_stopped(reader), above_room_limit(config, zone_groups)
+    return loop_stopped(reader), above_room_limit(lower_emitter, zone_groups)
 
 
 def above_room(return_c: float, room_c: float, limit_k: float = SLAB_SEED_MAX_ABOVE_ROOM_K) -> bool:
