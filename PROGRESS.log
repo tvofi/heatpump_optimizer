@@ -16,3 +16,4 @@
 1798264383 HB waits for done-all
 1798264402 HB alive
 1798264641 CKPT DONE design/r13-per-room at 9d7cc1a68a738f7b5cf59577ee92fba6650f1c04, round 3; 5 of 364 cells behind a valve with a wrong model still lose up to 1.0 %, stated in the note; brief_lint reads JSON plans only snapshot dfceab143d67
+1798264645 DONE finished
