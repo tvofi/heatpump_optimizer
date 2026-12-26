@@ -6,3 +6,4 @@
 1798245116 HB waits for done-ciproxy-d2-next-reds2
 1798245125 CKPT CORRECTION: features_model.py rc=1 (my earlier note said rc=0). Non-zero rcs: structure.py, features_model.py, typing_ruler.py, mypy-1. Run ended VERDICT: FAIL; publishing RESULT snapshot 94bbc3b6b984
 1798245137 DONE DONE ciproxy-d2-next-reds2 VERDICT: FAIL; rc!=0: structure.py, features_model.py, typing_ruler.py, mypy-1
+1798245140 DONE finished
