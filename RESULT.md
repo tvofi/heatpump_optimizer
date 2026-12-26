@@ -212,4 +212,4 @@ instrument self-tests rc=1 (146 of 146 steps)
     | ci_predict self-test: 4 failed
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
 REASON: self-test ci-predictor rc=1: FAIL a grammar the base tip shares and registers, under a HEAD that only edits the lane, is predicted green (CI merges HEAD into the tip) (rc 1)
-VERDICT: INCOMPLETE
+VERDICT: FAIL
