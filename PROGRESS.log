@@ -2,3 +2,6 @@
 1798249959 HB alive
 1798249961 HB waits for done-pinfast
 1798250206 INBOX acked through 1
+1798250217 HALT ended the run 16011
+1798250217 HALT ciproxy/pinfast-lf-72f45c77-s2 stays as the box published it, 3d6e8ba07ba9
+1798250217 DONE STOPPED: Stop: you run the old head 72f45c77; a new box with the new head replaces yours. Publish nothing more.
