@@ -8,4 +8,4 @@ tree=5126ed411901b4194608149297600e4d49d632f4
 pair rc=0 (135 s, logs/000.log)
 
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
-VERDICT: INCOMPLETE
+VERDICT: PART-PASS job-stress-pair-outside-1ef62960, the plan lacks run.sh, structure, class_ratchet, policy_lint, no-copies, fold_ledger, @wave, @selftests
