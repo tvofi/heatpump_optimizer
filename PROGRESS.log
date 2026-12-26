@@ -3,3 +3,4 @@
 1798315440 HB alive
 1798315453 CKPT judge running (chunks 0..6 done, 7..10 active) snapshot 3da1a822676d
 1798315697 CKPT structure, class_ratchet, env_drift claims passed; mutation_table hit 30 pre-existing stale ledger entries; running feature suites and harness snapshot d9ebe755a6a7
+1798315939 CKPT judge still running snapshot 5aad1d761712
