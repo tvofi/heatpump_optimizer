@@ -1,0 +1,5 @@
+
+=== Stress and economics ===
+shoulder/tariff+pv+cycle     solve=    9712.8 ms  ref=    29.1 ms  ratio=  334.037  evals=3194  simulate=14401896
+winter/tariff+cycle          solve=    7438.5 ms  ref=    30.5 ms  ratio=  243.970  evals=2618  simulate=11871218
+winter/tariff+pv+cycle       solve=    7334.6 ms  ref=    27.6 ms  ratio=  265.764  evals=2618  simulate=11871218

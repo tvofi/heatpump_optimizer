@@ -9,9 +9,9 @@ prep rc=0 (2 s, logs/000.log)
 old-1 rc=0 (28 s, logs/001.log)
 new-1 rc=0 (26 s, logs/002.log)
 old-2 rc=0 (27 s, logs/003.log)
-new-2: NOT RUN
-old-3: NOT RUN
-new-3: NOT RUN
+new-2 rc=0 (25 s, logs/004.log)
+old-3 rc=0 (24 s, logs/005.log)
+new-3 rc=0 (28 s, logs/006.log)
 agg: NOT RUN
 
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
