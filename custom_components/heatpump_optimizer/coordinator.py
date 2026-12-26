@@ -2912,7 +2912,7 @@ async def _stored_fuse_advisor(
         advisor: FuseAdvisor = stored["fuse_advisor"]
         due = stored_instant(stored.get("fuse_advisor_due"), dt_util.DEFAULT_TIME_ZONE)
         if due is None:  # written before the due instant was: due a week after its stamp
-            at = stored_instant(stored["fuse_advisor_at"], dt_util.DEFAULT_TIME_ZONE)
+            at = stored_instant(stored.get("fuse_advisor_at"), dt_util.DEFAULT_TIME_ZONE)
             due = at and utc_shift(at, FUSE_ASK_EVERY)
         return {**advisor}, due
     except Exception:  # noqa: BLE001
