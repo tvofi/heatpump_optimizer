@@ -1,3 +1,4 @@
 1798247503 INIT r11-fix-r12-stateless-docs-p2-records-moves
 1798247507 HB alive
 1798247542 CKPT p2: waiting on p1-moves ref; carry table and design/ruling checks running snapshot 804d390afb2e
+1798247590 HB waits for done-never
