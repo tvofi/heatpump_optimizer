@@ -113,7 +113,7 @@ self-test resume-renderer rc=0 (0 s, logs/104.log)
 self-test review-packet rc=0 (5 s, logs/105.log)
 self-test review-carry rc=0 (5 s, logs/106.log)
 self-test roster-editor rc=0 (32 s, logs/107.log)
-self-test roster-ops-mutation-harness: NOT RUN
+self-test roster-ops-mutation-harness rc=0 (4 s, logs/108.log)
 self-test stamp-round-close-mutation: NOT RUN
 self-test ledger-mutation-harness: NOT RUN
 self-test mandate-guard-mutation-harness: NOT RUN
