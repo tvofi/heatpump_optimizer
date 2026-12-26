@@ -11259,8 +11259,8 @@ _tr280 = _m_valve.simulate_trajectory(
 )
 R.check(
     "simulate_trajectory returns the buffer trajectory",
-    len(_tr280) == 8 and _tr280[4] is not None and len(_tr280[4]) == 97,
-    "room, slab, upper, lower, buffer, refused, wood, second source",
+    len(_tr280) == 9 and _tr280[4] is not None and len(_tr280[4]) == 97,
+    "room, slab, upper, lower, buffer, refused, wood, second source, upper slab",
 )
 _r280, _s280, _u280, _l280, _buf280, *_ = _tr280
 _tc280 = float(_term(_r280, _s280, _u280, _l280, _buf280))
