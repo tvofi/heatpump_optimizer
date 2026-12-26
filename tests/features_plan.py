@@ -11302,20 +11302,28 @@ R.check("reuse and the tank walk that ends at the first shortfall change the wor
         and _cbs_both[0][1]["steps"] < 0.8 * _cbs_both[1][1]["steps"], repr([w[1] for w in _cbs_both]))
 
 
-def _cbs_loop(told, plans, first="optimal"):
+def _cbs_loop(told, plans, first="optimal", first_refused=0.0):
     """The cap repair on stubs, from a plan scoring 5: ``told`` says round by round whether a ceiling was lowered, ``plans`` how each solve
-    ends, ``(status, score)``. The rounds run, what ships, and whose hot-water requirement is left on the optimizer."""
-    def plan(status, score):
-        return SimpleNamespace(status=status, objective_value=score, dhw_breach_cost=0.0, power_schedule=_cbs_sp, dhw_power_schedule=_cbs_hot)
+    ends, ``(status, score)`` or ``(status, score, refused_kw)``. The rounds run, what ships, and whose hot-water requirement is left on the optimizer."""
+    from heatpump_optimizer.thermal_model import WeatherSeries
+    def plan(status, score, refused=0.0):
+        return SimpleNamespace(status=status, objective_value=score, dhw_breach_cost=0.0,
+                               power_schedule=(_cbs_sp + refused).tolist(), dhw_power_schedule=_cbs_hot.tolist())
     ran, lowered = [], iter(told)
-    me = SimpleNamespace(_space_avail=None, _dhw_requirement=5.0, _tighten_buffer_caps=lambda *a, **k: next(lowered),
-                         model=SimpleNamespace(params=SimpleNamespace(max_electrical_power=5.0)))
+    ref_map = {float((_cbs_sp + first_refused)[0]): np.full(_cbs_sp.size, first_refused)}
+    for entry in plans:
+        ref = entry[2] if len(entry) > 2 else 0.0
+        ref_map[float((_cbs_sp + ref)[0])] = np.full(_cbs_sp.size, ref)
+    me = SimpleNamespace(_space_avail=None, _dhw_requirement=5.0, _limits=None, _tighten_buffer_caps=lambda *a, **k: next(lowered),
+                         model=SimpleNamespace(params=SimpleNamespace(max_electrical_power=5.0),
+                                               simulate_trajectory=lambda power_schedule, **k: (None,) * 5 + (ref_map[float(power_schedule[0])], None, None)))
 
     def solve(starts):
         ran.append(len(starts))
         me._dhw_requirement = plans[len(ran) - 1][1]
         return plan(*plans[len(ran) - 1])
-    got = _PfOpt._repair_throttled_buffer_caps(me, None, None, plan(first, 5.0), np.full(4, 5.0), 0.25, np.ones(4), None, None, solve)
+    got = _PfOpt._repair_throttled_buffer_caps(
+        me, WeatherSeries(outdoor_temps=np.zeros(4)), None, plan(first, 5.0, first_refused), np.full(4, 5.0), 0.25, np.ones(4), None, None, solve)
     return len(ran), got.objective_value, me._dhw_requirement
 
 
@@ -11328,6 +11336,16 @@ _cbs_bad = [_cbs_loop((True,) * 3, plans, first) for plans, first in (
     ([("failed: x", 1.0)], "optimal"), ([("optimal", 4.0), ("failed: x", 1.0)], "optimal"), ([("optimal", s) for s in (7.0, 6.0, 5.5)], "failed: y"))]
 R.check("a re-solve that fails never replaces a solved plan, however low its score; null: a failed plan is replaced by what follows",
         _cbs_bad == [(1, 5.0, 5.0), (2, 4.0, 4.0), (3, 5.5, 5.5)], repr(_cbs_bad))
+_cbs_ref = [
+    _cbs_loop((True, False), [("optimal", 6.0, 0.0)], first_refused=2.0),
+    _cbs_loop((True, False), [("optimal", 4.0, 2.0)], first_refused=0.0),
+    _cbs_loop((True, False), [("optimal", 6.0, 2.0)], first_refused=2.0),
+    _cbs_loop((True, False), [("optimal", 4.0, 2.0)], first_refused=2.0),
+    _cbs_loop((True, False), [("failed: x", 1.0, 0.0)], first_refused=2.0),
+    _cbs_loop((True, False), [("optimal", 6.0, 2.0)], first="failed: y", first_refused=0.0),
+]
+R.check("a plan that sends less heat into a full store beats one whose lower score credits refused draw; equal refusal ranks by objective and a failed solve never wins",
+        _cbs_ref == [(1, 6.0, 6.0), (1, 5.0, 5.0), (1, 5.0, 5.0), (1, 4.0, 4.0), (1, 5.0, 5.0), (1, 6.0, 6.0)], repr(_cbs_ref))
 
 
 def _cbs_steps(cell, priced):

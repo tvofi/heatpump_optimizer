@@ -2173,6 +2173,37 @@ def _self_priced_descent(
     return (*kept.walked, kept.plan[2])
 
 
+def _refused_heat(
+    opt: HeatPumpOptimizer,
+    weather: WeatherSeries,
+    initial_state: ThermalState,
+    result: OptimizationResult,
+    dt: float,
+    valve_targets: np.ndarray | None,
+    step_hours: np.ndarray | None,
+) -> tuple[np.ndarray, np.ndarray, Any]:
+    """``(space, dhw, refused)`` of ``result`` replayed under the tank clamp."""
+    schedule = np.asarray(result.power_schedule, dtype=float)
+    # Replayed and cut beside the hot-water leg, whose draw sets the level too (#4656).
+    dhw_raw = getattr(result, "dhw_power_schedule", None)
+    dhw = np.zeros_like(schedule) if dhw_raw is None else np.asarray(dhw_raw, dtype=float)
+    refused = opt.model.simulate_trajectory(
+        initial_state=initial_state, power_schedule=schedule, dt_hours=dt, valve_targets=valve_targets,
+        weather=_with_buffer_exo(opt, weather, getattr(result, "store_flux", None), dhw if dhw.any() else None),
+        # The internal gains the objective was scored under (#53).
+        step_hours=step_hours,
+    )[5]
+    return schedule, dhw, refused
+
+
+def _refused_kwh(refused: Any, dt: float) -> float:
+    """Total thermal energy the tank clamp refused, kWh."""
+    if refused is None:
+        return 0.0
+    arr = np.asarray(refused, dtype=float)
+    return float(np.sum(arr[arr > 1e-9]) * dt)
+
+
 def _taken_kw(model: ThermalModel, weather: WeatherSeries, i: int, level_kw: float, refused_kw: float, beside_kw: float) -> float:
     """The draw at step ``i`` whose heat a full store takes, of ``level_kw`` beside ``beside_kw`` of hot water, where it
     refused ``refused_kw``: at the marginal COP the terminal and deferred valuations also read."""
@@ -2318,6 +2349,21 @@ def _better_objective(left: Any, right: Any) -> Any:
     if np.isfinite(ro) and (not np.isfinite(lo) or ro < lo - 1e-9):
         return right
     return left
+
+
+def _better_arrived(left: Any, right: Any, ref_left: float, ref_right: float) -> Any:
+    """The solved plan that sends less heat into a full store (never crediting
+    refused draw); equal refusals fall through to ``_better_objective``, and a
+    failed solve never displaces one that solved."""
+    if _failed(right.status) and not _failed(left.status):
+        return left
+    if _failed(left.status) and not _failed(right.status):
+        return right
+    if ref_right < ref_left - 1e-9:
+        return right
+    if ref_left < ref_right - 1e-9:
+        return left
+    return _better_objective(left, right)
 
 
 def _lower_bound_start(bounds: list[tuple[float, float]]) -> np.ndarray:
@@ -5341,15 +5387,8 @@ class HeatPumpOptimizer:
         that is where the tank sits when it refuses). Mutates ``power_caps``
         in place and returns whether anything changed.
         """
-        schedule = np.asarray(result.power_schedule, dtype=float)
-        # Replayed and cut beside the hot-water leg, whose draw sets the level too (#4656).
-        dhw = np.asarray(getattr(result, "dhw_power_schedule", None) or np.zeros_like(schedule), dtype=float)
-        _, _, _, _, _, refused, _, _ = self.model.simulate_trajectory(
-            initial_state=initial_state, power_schedule=schedule, dt_hours=dt, valve_targets=valve_targets,
-            weather=_with_buffer_exo(self, weather, getattr(result, "store_flux", None), dhw if dhw.any() else None),
-            # The internal gains the objective was scored under (#53).
-            step_hours=step_hours,
-        )
+        schedule, dhw, refused = _refused_heat(
+            self, weather, initial_state, result, dt, valve_targets, step_hours)
         if refused is None:
             return False
         changed, floor = False, _duty_floor(self)
@@ -5382,7 +5421,13 @@ class HeatPumpOptimizer:
         valve_targets: np.ndarray | None,
         solve: Callable[..., OptimizationResult],
     ) -> OptimizationResult:
-        """Re-solve after lowering ceilings where the tank clamp refused heat. A re-solve that ranks no lower leaves the plan before it."""
+        """Re-solve after lowering ceilings where the tank clamp refused heat.
+
+        Plans are ranked by heat that arrives: a plan sending less refused heat
+        into a full store beats one whose lower score credits refused draw.
+        Equal refusals fall through to ``_better_objective``, and a failed
+        re-solve never leaves a solved plan behind."""
+        ref_cur = _refused_kwh(_refused_heat(self, weather, initial_state, result, dt, valve_targets, step_hours)[2], dt)
         for _ in range(_SAFETY_REPAIR_ROUNDS):
             if not self._tighten_buffer_caps(
                     weather, initial_state, result, power_caps, dt, valve_targets=valve_targets, step_hours=step_hours):
@@ -5390,10 +5435,11 @@ class HeatPumpOptimizer:
             state = _arm_state(self)
             again = solve(_cap_tighten_starts(
                 np.asarray(result.power_schedule, dtype=float), power_caps, prices, dt, self.model.params.max_electrical_power))
-            if _better_objective(result, again) is result:
+            ref_next = _refused_kwh(_refused_heat(self, weather, initial_state, again, dt, valve_targets, step_hours)[2], dt)
+            if _better_arrived(result, again, ref_cur, ref_next) is result:
                 _arm_state(self, state)
                 break
-            result = again
+            result, ref_cur = again, ref_next
         return result
 
     def _safety_release_steps(
