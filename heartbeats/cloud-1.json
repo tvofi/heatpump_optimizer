@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-26T19:52:54Z",
+  "updated_at": "2026-12-26T19:53:08Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,7 +9,7 @@
     "fix-r12-one-engine-p2-r3",
     "ciproxy-d2-judge-270a5ff0"
   ],
-  "load_avg": "5.28",
-  "mem_free_mb": 13219,
-  "note": "3 active subagent(s); claimed ciproxy-d2-judge-270a5ff0"
+  "load_avg": "4.84",
+  "mem_free_mb": 13044,
+  "note": "3 active subagent(s); last ciproxy-d2-judge-270a5ff0 -> claimed"
 }
