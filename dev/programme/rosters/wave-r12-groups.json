@@ -15450,6 +15450,48 @@
     "pr": null,
     "note": "added 2026-12-26 on the owner's order; may start now"
    }
+  },
+  {
+   "group": "R12-OWNER-PROPOSAL-TRIAGE",
+   "lane": "IN",
+   "kind": "instrument",
+   "class": "process",
+   "severity": "medium",
+   "size": "M",
+   "wave": 12,
+   "issues": [],
+   "fixes": [],
+   "findings": [],
+   "after": [],
+   "files": [
+    "dev/audit/rounds/round12/proposals-triage"
+   ],
+   "hot_files": [],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "medium",
+   "model": {
+    "fixer": "opus",
+    "rca": null,
+    "record": "sonnet",
+    "reviewer": "opus",
+    "runner": "haiku"
+   },
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "architect_note": "",
+   "source": "user",
+   "brief": "Owner order (tvofi, 26 December): every round-12 proposal is triaged under dev/governance/roles/proposal-triage.md before the round ends, then the instrument groups for the ACCEPTs are cut (built by R12-OWNER-PROPOSAL-BUILD). Starts after the last product group is in review, early enough to stay off the critical chain. The bar is unchanged (over 20 percent to add).",
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "commit": null,
+    "last_step": null,
+    "next_step": "dispatch fixer.md",
+    "pr": null,
+    "note": "added 2026-12-26; starts when the last product group is in review"
+   }
   }
  ]
 }
