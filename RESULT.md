@@ -12,7 +12,7 @@ pd_hooks rc=0 (21 s, logs/003.log)
 structure rc=0 (178 s, logs/004.log)
 class_ratchet rc=0 (91 s, logs/005.log)
 check_scopes rc=0 (33 s, logs/006.log)
-entities: NOT RUN to its end yet: running for 12 min, last line: ci-ratchet: not counted: 3 row(s) carried by another lane's artifact (a child that inherited HPO_CI_METRICS)
+entities: NOT RUN to its end yet: running for 15 min, last line: ok   under four lanes a lane's refused script fails the coverage stage before it writes coverage.json
 arch_score: NOT RUN
 typing_ruler: NOT RUN
 comment_ratchet: NOT RUN
