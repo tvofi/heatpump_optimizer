@@ -116,3 +116,4 @@
 1798284936 HB waits for done-bp
 1798284946 HB waits for done-cp
 1798285047 CKPT HANDOFF 64c2335a965ddf3f7ac73ce2fd30f091b376f147. The plan is not told of the stand; told plan and ranking deleted, 98 production lines fewer. 0 worse in 281 pairs, all 185 reached rows included. Body refused by body_push for batch D's conflict with main (same refusal on 4a44a6f3) and kept at handoff-wip/r12-owner-circulation-planning-body 0c594e1c; it needs batch D merged with main first. Not measurable: architecture score on batch D's tree. snapshot b45107ae0a57
+1798285050 DONE finished 64c2335a965ddf3f7ac73ce2fd30f091b376f147
