@@ -204,11 +204,14 @@
    "site": "custom_components/heatpump_optimizer/zone_solver.py:150 GUARD_OFF",
    "anchor": "custom_components/heatpump_optimizer/zone_solver.py:_entries GUARD_OFF 85b4388e",
    "new": "if False:",
-   "passed": [],
+   "passed": [
+    "tests/features_cycle.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [
-    "tests/entities.py"
+    "tests/entities.py",
+    "tests/features_plan.py"
    ],
    "why": "",
    "table_says": "undecided",
@@ -229,11 +232,9 @@
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
-    "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_model.py",
-    "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
