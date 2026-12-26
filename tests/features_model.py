@@ -11868,7 +11868,7 @@ def _oe_same_nameplate(p):
     """``p``'s moved circuits written as a nameplate and a share: every reader must agree with that house."""
     c = _oe_em.emitter_circuits(p)
     return _oe_replace(p, emitter_evidence=0.0, emitter_design_delta_t=p.max_electrical_power * p.cop_nominal / c.total,
-                       radiator_power_fraction=c.radiator_share if p.two_zone_enabled else p.radiator_power_fraction)
+                       radiator_power_fraction=c.upper_share if p.two_zone_enabled else p.radiator_power_fraction)
 
 
 def _oe_readers(p):
@@ -11939,12 +11939,12 @@ def _oe_series(ua, k):
 for _oe_loss, _oe_slab, _oe_kind, _oe_wanted in (
         (0.12, 0.6, "radiators", 0.12 * 36 / 34 * _oe_half), (0.18, 1.5, "floor", 0.18 * 36 / 14), (0.18, 1.5, None, 0.18 * 36 / 14)):
     _oe_ua = _oe_em.emitter_ends(_oe_replace(_oe_one, heat_loss_coefficient=_oe_loss, slab_heat_transfer=_oe_slab, lower_floor_emitter=_oe_kind))[1]
-    R.check(f"one zone of {_oe_kind}: the emitter and its loop in series give the wanted output",
-            _oe_ua[0] == 0.0 and abs(_oe_series(_oe_ua[1], _oe_slab) - _oe_wanted) < 1e-9, f"{_oe_ua}")
-_oe_wanted = 0.35 * 36 / 34 * _oe_half
-_oe_weak = _oe_replace(_oe_one, heat_loss_coefficient=0.35, slab_heat_transfer=0.4, lower_floor_emitter="radiators")
+    R.check(f"one zone of {_oe_kind}: the emitter, in series with the slab it has, gives the wanted output",
+            _oe_ua[0] == 0.0 and abs((_oe_ua[1] if _oe_kind == "radiators" else _oe_series(_oe_ua[1], _oe_slab)) - _oe_wanted) < 1e-9, f"{_oe_ua}")
+_oe_wanted = 0.35 * 36 / 14
+_oe_weak = _oe_replace(_oe_one, heat_loss_coefficient=0.35, slab_heat_transfer=0.4)
 _oe_none = _oe_replace(_oe_weak, slab_heat_transfer=0.2)
-R.check("a loop too weak for the wanted output, or weaker than it, stops the emitter at four times that output, and says so",
+R.check("a slab too weak for the wanted output, or weaker than it, stops the emitter at four times that output, and says so",
         all(abs(_oe_em.emitter_ends(p)[1][1] - 4 * _oe_wanted) < 1e-12 and _oe_ev.diagnostics_view(_oe_ev.EmitterEvidence(), p)["loop_too_weak"] for p in (_oe_weak, _oe_none))
         and not _oe_ev.diagnostics_view(_oe_ev.EmitterEvidence(), _oe_one)["loop_too_weak"])
 R.check("two zones: radiators straight to the air, the floor in series with its slab, whatever the pump",
@@ -12249,10 +12249,10 @@ R.check("exactly three hours of pairs with a still outlet are named as the store
 _oe_w = 0.5
 R.check("a loop of exactly the wanted conductance stops the emitter at its cap, with no division by nothing",
         _oe_em._first_circuit(_oe_w * _oe_em.FLOOR_DESIGN_DELTA_T_K, False, _oe_w) == _oe_em.SERIES_CAP * _oe_w)
-_oe_tight = _oe_replace(_oe_one, heat_loss_coefficient=0.3, slab_heat_transfer=0.01, lower_floor_emitter="radiators")
+_oe_tight = _oe_replace(_oe_one, heat_loss_coefficient=0.3, slab_heat_transfer=0.01)
 _oe_cap = _oe_em.emitter_ends(_oe_tight)[1][1] / (_oe_em.SERIES_CAP - 1.0)
 _oe_tight = _oe_replace(_oe_tight, slab_heat_transfer=_oe_cap)
-R.check("a first value of exactly three times the loop is not a loop too weak",
+R.check("a first value of exactly three times the slab is not a slab too weak",
         _oe_em.emitter_ends(_oe_tight)[1][1] == 3.0 * _oe_cap and not _oe_ev.diagnostics_view(_oe_ev.EmitterEvidence(), _oe_tight)["loop_too_weak"])
 R.check("a house with no throttling valve takes no valve curve",
         _oe_flows(_oe_replace(_oe_one, mixing_valve_mode="none"), -5.0) != _oe_flows(_oe_one, -5.0))
@@ -12482,9 +12482,322 @@ for _oy_n in (1, 3, 8):
     R.check(f"{_oy_n} zone groups: each conductance is the total times the group's share, to the bit",
             isinstance(_oy_got, list) and [x.hex() for x in _oy_got] == [x.hex() for x in _oy_want], f"{_oy_got} {_oy_want}")
 _oy_c = _oe_em.emitter_circuits(_oe_at(_oe_two, 0.7))
-R.check("two floors: the radiators' and the floor's figures; one zone: its total",
-        _oe_em.zone_conductances(_oe_at(_oe_two, 0.7)) == [_oy_c.radiators, _oy_c.floor]
+R.check("two floors: the upper's and the lower's figures; one zone: its total",
+        _oe_em.zone_conductances(_oe_at(_oe_two, 0.7)) == [_oy_c.upper, _oy_c.lower]
         and _oe_em.zone_conductances(_oe_at(_oe_one, 0.7)) == [_oe_em.emitter_circuits(_oe_at(_oe_one, 0.7)).total])
+
+
+R.section("R12-OWNER-EMITTER-CONDUCTANCE part 2: every floor its own emitters")
+
+import itertools as _fl_it
+
+from heatpump_optimizer import presets as _fl_pre, valve_store as _fl_vs, zone_groups as _fl_zg
+from heatpump_optimizer.thermal_model import WeatherSeries as _fl_W
+
+_FL_RAD, _FL_FLOOR = _oe_c.EMITTER_RADIATORS, _oe_c.EMITTER_FLOOR
+_FL_COMBOS = tuple(_fl_it.product((_FL_RAD, _FL_FLOOR), repeat=2))
+_FL_OUT, _FL_KW, _FL_N, _FL_DT = 0.0, 3.0, 96, 0.25
+_fl_weather = _fl_W(outdoor_temps=np.full(_FL_N, _FL_OUT), external_heat_kw=np.full(_FL_N, _FL_KW))
+_FL_START = dict(room_temperature=20.0, upper_floor_temperature=20.0, lower_floor_temperature=20.0, slab_temperature=21.0,
+                 buffer_tank_temperature=35.0)
+
+
+def _fl_house(upper, lower, **fields):
+    """Two like floors: half the area, the loss, the mass and the heat each, and a lower slab as the upper one's figures make it."""
+    return _oe_P(**{**dict(
+        two_zone_enabled=True, upper_floor_emitter=upper, lower_floor_emitter=lower, radiator_power_fraction=0.5,
+        upper_floor_area_ratio=0.5, solar_upper_fraction=0.5, upper_floor_heat_loss=0.07, lower_floor_heat_loss=0.07,
+        upper_floor_thermal_mass=4.0, lower_floor_thermal_mass=4.0, slab_thermal_mass=0.045 * 70.0, slab_heat_transfer=0.010 * 70.0,
+        max_electrical_power=2.0, cop_nominal=4.0), **fields})
+
+
+_FL_VALVE = dict(mixing_valve_mode="manual", mixing_valve_target=22.0, buffer_tank_volume=800.0)
+_FL_PLANTS = {"no valve": {}, "a valve": _FL_VALVE,
+              "the slabs around the valve": {**_FL_VALVE, "topology_layout_override": _oe_c.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB}}
+
+
+def _fl_tracks(model, weather=_fl_weather, power=0.0, start=None, **fields):
+    """The day as the scalar walk and as the batch give it, by track name."""
+    state, watts = _oe_State(**{**_FL_START, **fields}) if start is None else start, np.full(len(weather.outdoor_temps), power)
+    scalar, batch = model.simulate_trajectory(state, watts, weather), model.simulate_trajectory_batch(state, watts[None], weather)
+    names = ("room", "slab", "upper", "lower", "buffer", "refused", "wood", "source", "upper_slab")
+    return {"scalar": dict(zip(names, scalar)),
+            "batch": {k: None if v is None else v[0] for k, v in batch.items()}}
+
+
+def _fl_floor_heat(p, t, dt=_FL_DT):
+    """What each floor's emitters gave it at every step, kW, from the tracks alone: what its air
+    and its slab gained, and what left it to the outside and to the other floor."""
+    model = _oe_Model(p)
+    out, between, gains = _FL_OUT, p.inter_zone_transfer * (t["lower"] - t["upper"])[:-1], 0.5 * p.internal_gains
+    slabs = {"upper": (t.get("upper_slab"), 0.045 * 70.0),
+             "lower": (t["slab"], p.slab_thermal_mass) if p.lower_floor_emitter == _FL_FLOOR else (None, 0.0)}
+    heat = []
+    for name, sign, loss, mass in (("upper", 1.0, model._zone_loss(0.0, 0.0)[0], p.upper_floor_thermal_mass),
+                                   ("lower", -1.0, model._zone_loss(0.0, 0.0)[1], p.lower_floor_thermal_mass)):
+        slab, slab_mass = slabs[name]
+        stored = mass * np.diff(t[name]) + (0.0 if slab is None else slab_mass * np.diff(slab))
+        heat.append(stored / dt + loss * (t[name][:-1] - out) - sign * between - gains)
+    return heat
+
+
+def _fl_nodes(p, t):
+    """The temperature each floor's circuit heats: its slab for floor heating, its air for radiators."""
+    upper_slab = t.get("upper_slab")
+    return (t["upper"] if p.upper_floor_emitter == _FL_RAD or upper_slab is None else upper_slab,
+            t["lower"] if p.lower_floor_emitter == _FL_RAD else t["slab"])
+
+
+for (_fl_plant, _fl_fields), (_fl_up, _fl_low) in _fl_it.product(_FL_PLANTS.items(), _FL_COMBOS):
+    _fl_p = _fl_house(_fl_up, _fl_low, **_fl_fields)
+    _fl_m = _oe_Model(_fl_p)
+    _fl_both = _fl_tracks(_fl_m)
+    _fl_loss = _fl_m._zone_loss(0.0, 0.0)
+    for _fl_way, _fl_t in _fl_both.items():
+        _fl_got = _fl_floor_heat(_fl_p, _fl_t)
+        if not _fl_fields:
+            _fl_want = [np.full(_FL_N, 0.5 * _FL_KW)] * 2
+        else:
+            _fl_flow = _fl_vs.two_zone_flow_set(_fl_p, None, _FL_OUT, _fl_loss)
+            _fl_ua, _fl_tank = 0.5 * 2.0 * 4.0 / 15.0, _fl_t["buffer"][:-1]
+            _fl_top = [np.inf if kind == _FL_FLOOR and "around" in _fl_plant else _fl_flow for kind in (_fl_up, _fl_low)]
+            _fl_want = [_fl_ua * np.maximum(0.0, np.minimum(_fl_tank, top) - node[:-1]) for top, node in zip(_fl_top, _fl_nodes(_fl_p, _fl_t))]
+        _fl_err = max(float(np.abs(g - w).max()) for g, w in zip(_fl_got, _fl_want))
+        R.check(f"{_fl_plant}, {_fl_up} above and {_fl_low} below, {_fl_way}: each floor gets its own emitters' heat",
+                _fl_err < 1e-9 and min(float(w.max()) for w in _fl_want) > 0.1,
+                f"worst {_fl_err:.3g} kW; day means upper {_fl_got[0].mean():.3f} lower {_fl_got[1].mean():.3f}, wanted {_fl_want[0].mean():.3f} {_fl_want[1].mean():.3f}")
+        _fl_c_buf, _fl_tank = _fl_vs.buffer_capacity(_fl_p), _fl_t["buffer"]
+        _fl_in = (_FL_KW - sum(_fl_got) if not _fl_fields else
+                  _FL_KW - _fl_vs.buffer_loss_kw(_fl_p, _fl_tank[:-1]) - _fl_t["refused"] - _fl_c_buf * np.diff(_fl_tank) / _FL_DT - sum(_fl_got))
+        R.check(f"{_fl_plant}, {_fl_up} above and {_fl_low} below, {_fl_way}: the day's energy closes",
+                float(np.abs(_fl_in).max()) < 1e-9, f"{float(np.abs(_fl_in).max()):.3g} kW")
+    R.check(f"{_fl_plant}, {_fl_up} above and {_fl_low} below: the batch is the scalar walk to the bit",
+            _fl_both["scalar"].keys() == _fl_both["batch"].keys()
+            and all((a is None) == (b is None) and (a is None or np.array_equal(a, b))
+                    for a, b in ((_fl_both["scalar"][k], _fl_both["batch"][k]) for k in _fl_both["scalar"])),
+            f"{sorted(_fl_both['scalar'].keys() ^ _fl_both['batch'].keys())}")
+    R.check(f"{_fl_plant}, {_fl_up} above and {_fl_low} below: an upper slab is told only where that floor has one",
+            all((t.get("upper_slab") is not None) == (_fl_up == _FL_FLOOR) for t in _fl_both.values()))
+
+# The setup's share, and one left behind by an older answer.
+_fl_answers = lambda up, low: {_oe_c.CONF_UPPER_EMITTER: up, _oe_c.CONF_LOWER_EMITTER: low}  # noqa: E731
+
+
+def _fl_entry(up, low, r=0.3, **more):
+    """An entry as the setup writes one, with ``more`` over it."""
+    setup = _fl_pre.derive(_fl_pre.BuildingPreset(upper_emitter=up, lower_emitter=low, upper_area_ratio=r, two_zone=True))
+    return {**setup, **_fl_answers(up, low), **more}
+
+
+def _fl_share(entry):
+    return _oe_P.from_config(entry).radiator_power_fraction
+
+
+R.check("the setup stores the upper floor's part of the heat for every combination",
+        [_fl_entry(*c)["radiator_power_fraction"] for c in _FL_COMBOS] == [0.3] * 4, f"{[_fl_entry(*c)['radiator_power_fraction'] for c in _FL_COMBOS]}")
+_fl_old = {(_FL_RAD, _FL_FLOOR): 0.3, (_FL_FLOOR, _FL_FLOOR): 0.0, (_FL_RAD, _FL_RAD): 1.0, (_FL_FLOOR, _FL_RAD): 0.7}
+R.check("a share the older setup stored for its combination, or 0 or 1 left from another answer, reads as the upper floor's part",
+        all(_fl_share(_fl_entry(*c, radiator_power_fraction=s)) == 0.3 for c in _FL_COMBOS for s in (0, 0.0, 1, 1.0, _fl_old[c])),
+        f"{[(c, s, _fl_share(_fl_entry(*c, radiator_power_fraction=s))) for c in _FL_COMBOS for s in (0.0, 1.0, _fl_old[c])]}")
+R.check("null: the user's own number is kept, another combination's figure too, and every number where an answer is missing",
+        all(_fl_share(_fl_entry(*c, radiator_power_fraction=0.35)) == 0.35 for c in _FL_COMBOS)
+        and _fl_share(_fl_entry(_FL_FLOOR, _FL_FLOOR, radiator_power_fraction=0.7)) == 0.7
+        and all(_fl_share({**_fl_entry(_FL_RAD, _FL_FLOOR, radiator_power_fraction=s), key: None}) == s
+                for s in (0.0, 0.35, 1.0) for key in _fl_answers(1, 1)))
+
+for _fl_c in _FL_COMBOS:
+    _fl_p = _oe_P.from_config(_fl_entry(*_fl_c, r=0.5, radiator_power_fraction={(_FL_RAD, _FL_FLOOR): 0.5, (_FL_FLOOR, _FL_RAD): 0.5}.get(_fl_c, _fl_old[_fl_c])))
+    _fl_got = _fl_floor_heat(_fl_p, _fl_tracks(_oe_Model(_fl_p))["scalar"])
+    R.check(f"a stored house with {_fl_c[0]} above and {_fl_c[1]} below: the upper floor takes half of the heat, all day",
+            float(np.abs(_fl_got[0] - 0.5 * _FL_KW).max()) < 1e-9 and float(np.abs(_fl_got[1] - 0.5 * _FL_KW).max()) < 1e-9,
+            f"day means upper {_fl_got[0].mean():.3f} lower {_fl_got[1].mean():.3f} of {_FL_KW} kW")
+
+# The upper slab's mass is the floor's own, taken out of the air the setup had put it in.
+_fl_m2 = 140.0 * 0.3
+_fl_stored = {c: _oe_P.from_config(_fl_entry(*c)) for c in _FL_COMBOS}
+R.check("the setup's emitter mass leaves the upper floor's air for its slab, and the house's mass stands",
+        all(abs(_fl_stored[c].upper_floor_thermal_mass - (_fl_entry(*c)["upper_floor_thermal_mass"] - 0.045 * _fl_m2 * (c[0] == _FL_FLOOR))) < 1e-12
+            for c in _FL_COMBOS)
+        and all(abs(_fl_stored[_FL_FLOOR, _FL_FLOOR].envelope_thermal_mass - sum(_fl_entry(_FL_FLOOR, _FL_FLOOR)[k] for k in (
+            "upper_floor_thermal_mass", "lower_floor_thermal_mass", "slab_thermal_mass"))) < 1e-12 for _ in (0,)),
+        f"{[(c, _fl_stored[c].upper_floor_thermal_mass, _fl_entry(*c)['upper_floor_thermal_mass']) for c in _FL_COMBOS]}")
+_fl_big = _oe_P.from_config({**_fl_entry(_FL_FLOOR, _FL_FLOOR), _oe_c.CONF_HEATED_AREA: 200.0})
+R.check("the upper slab is its floor's part of the heated area; a mass set up for another area stays in the air",
+        abs(_oe_em.slabs(_fl_big)[0].mass - 0.045 * 60.0) < 1e-12 and abs(_oe_em.slabs(_fl_big)[0].transfer - 0.6) < 1e-12
+        and _fl_big.upper_floor_thermal_mass == _fl_entry(_FL_FLOOR, _FL_FLOOR)["upper_floor_thermal_mass"], str(_oe_em.slabs(_fl_big)))
+R.check("null: a mass the user typed is kept",
+        all(_oe_P.from_config(_fl_entry(*c, upper_floor_thermal_mass=3.21)).upper_floor_thermal_mass == 3.21 for c in _FL_COMBOS))
+
+# One zone answered radiators has no loop: its heat is the room's.
+for _fl_plant, _fl_fields in (("no valve", {}), ("a valve", _FL_VALVE)):
+    _fl_p = _oe_P(lower_floor_emitter=_FL_RAD, max_electrical_power=2.0, cop_nominal=4.0, **_fl_fields)
+    _fl_both = _fl_tracks(_oe_Model(_fl_p))
+    _fl_t = _fl_both["scalar"]
+    _fl_got = (_fl_p.room_thermal_mass * np.diff(_fl_t["room"]) / _FL_DT + _fl_p.heat_loss_coefficient * (_fl_t["room"][:-1] - _FL_OUT) - _fl_p.internal_gains)
+    _fl_drawn = _FL_KW if not _fl_fields else (
+        _FL_KW - _fl_vs.buffer_loss_kw(_fl_p, _fl_t["buffer"][:-1]) - _fl_t["refused"]
+        - _fl_vs.buffer_capacity(_fl_p) * np.diff(_fl_t["buffer"]) / _FL_DT)
+    R.check(f"one zone of radiators, {_fl_plant}: the room's air takes the heat in the step that makes it, scalar and batch",
+            float(np.abs(_fl_got - _fl_drawn).max()) < 1e-9 and set(_fl_t["slab"]) == {21.0}
+            and all(np.array_equal(_fl_t[k], _fl_both["batch"][k]) for k in ("room", "slab", "buffer")),
+            f"{float(np.abs(_fl_got - _fl_drawn).max()):.3g} {_fl_t['slab'][[0, -1]]}")
+
+# Mirrored floors give the mirrored day.
+_FL_SWAP = {"upper": "lower", "lower": "upper", "slab": "upper_slab", "upper_slab": "slab", "room": "room", "buffer": "buffer"}
+
+
+def _fl_mirror(kind, r, u, m, **fields):
+    m2 = 140.0 * (1.0 - r)
+    return _fl_house(kind, kind, radiator_power_fraction=r, upper_floor_area_ratio=r, solar_upper_fraction=r, upper_floor_heat_loss=u[0],
+                     lower_floor_heat_loss=u[1], upper_floor_thermal_mass=m[0], lower_floor_thermal_mass=m[1],
+                     slab_thermal_mass=0.045 * m2, slab_heat_transfer=0.010 * m2, **fields)
+
+
+for _fl_kind, (_fl_plant, _fl_fields) in _fl_it.product((_FL_FLOOR, _FL_RAD), _FL_PLANTS.items()):
+    _fl_a = _fl_mirror(_fl_kind, 0.35, (0.05, 0.09), (3.0, 5.0), **_fl_fields)
+    _fl_b = _fl_mirror(_fl_kind, 0.65, (0.09, 0.05), (5.0, 3.0), **_fl_fields)
+    _fl_ta = _fl_tracks(_oe_Model(_fl_a), upper_floor_temperature=19.0, lower_floor_temperature=21.0)["scalar"]
+    _fl_tb = _fl_tracks(_oe_Model(_fl_b), upper_floor_temperature=21.0, lower_floor_temperature=19.0)["scalar"]
+    _fl_named = [k for k in _FL_SWAP if _fl_kind == _FL_FLOOR or "slab" not in k]
+    _fl_off = max(np.inf if _fl_ta.get(k) is None or _fl_tb.get(_FL_SWAP[k]) is None
+                  else float(np.abs(_fl_ta[k] - _fl_tb[_FL_SWAP[k]])[1:].max()) for k in _fl_named)
+    R.check(f"{_fl_kind} on both floors, {_fl_plant}: swapping the floors swaps the day", _fl_off < 1e-9, f"{_fl_off:.3g} K")
+
+# The houses that were right keep their numbers: the step as it was written before every floor had
+# its own circuit, radiators above and one slab below, against the one that asks what each floor heats.
+_FL_RNG = np.random.default_rng(4917)
+
+
+def _fl_old_step(m, x, kw, out, sun, dt):
+    """The former two-zone step of (upper, lower, slab, tank), no wood tank: ``x`` floats or rows of a batch."""
+    p, (up, low, slab, buf) = m.params, x
+    rad, u_up, u_low, buf_loss = p.radiator_power_fraction, *m._zone_loss(0.0, 0.0), _fl_vs.buffer_loss_kw(p, x[3])
+    heat, c_buf = kw * m.compute_cop(out), _fl_vs.buffer_capacity(p)
+    if p.mixing_valve_mode == "none":
+        q_rad, q_floor = rad * heat, (1.0 - rad) * heat
+    else:
+        heat = kw * m._batch_cop(out, None, np.atleast_1d(buf), True)
+        heat = heat if np.ndim(buf) else float(np.ravel(heat)[0])
+        ua = p.max_electrical_power * p.cop_nominal / p.emitter_design_delta_t
+        ua_rad, ua_floor = rad * p.max_electrical_power * p.cop_nominal / p.emitter_design_delta_t, (
+            1.0 - rad) * p.max_electrical_power * p.cop_nominal / p.emitter_design_delta_t
+        assert abs(ua_rad + ua_floor - ua) < 1e-12
+        flow = _fl_vs.valve_flow_set(p, None, out, u_up, ua_rad + ua_floor, u_low)
+        mix = np.minimum(buf, flow)
+        q_rad = np.maximum(0.0, ua_rad * (mix - up))
+        q_floor = np.maximum(0.0, ua_floor * ((buf if p.slab_fed_direct else mix) - slab))
+        drawn, floor = q_rad + q_floor, np.minimum(up, slab)
+        given = np.minimum(drawn, np.maximum(heat - buf_loss + c_buf * np.maximum(0.0, buf - floor) / dt, 0.0))
+        scale = np.where((drawn > given) & (given > 0.0), given / np.where(drawn > 0.0, drawn, 1.0), 1.0)
+        zero = np.where(given <= 0.0, 0.0, 1.0)
+        q_rad, q_floor = q_rad * scale * zero, q_floor * scale * zero
+    d_buf = (heat - q_rad - q_floor - buf_loss) / c_buf
+    sun_up, sun_low = m.solar_gain_per_zone(sun)
+    to_low = p.slab_heat_transfer * (slab - low)
+    between = p.inter_zone_transfer * (low - up)
+    d_up = (q_rad - u_up * (up - out) + between + sun_up + p.internal_gains * p.upper_floor_area_ratio) / p.upper_floor_thermal_mass
+    d_low = (to_low - u_low * (low - out) - between + sun_low + p.internal_gains * (1.0 - p.upper_floor_area_ratio)) / p.lower_floor_thermal_mass
+    return (up + d_up * dt, low + d_low * dt, slab + (q_floor - to_low) / p.slab_thermal_mass * dt, buf + d_buf * dt)
+
+
+_fl_moved = []
+for _fl_k in range(120):
+    _fl_draw = lambda lo, hi: float(_FL_RNG.uniform(lo, hi))  # noqa: E731
+    _fl_valve = _fl_k % 3
+    _fl_p = _oe_P(
+        two_zone_enabled=True, radiator_power_fraction=_fl_draw(0.05, 0.95), upper_floor_area_ratio=_fl_draw(0.1, 0.9),
+        upper_floor_thermal_mass=_fl_draw(2.0, 8.0), lower_floor_thermal_mass=_fl_draw(2.0, 8.0), slab_thermal_mass=_fl_draw(2.0, 20.0),
+        slab_heat_transfer=_fl_draw(0.1, 2.0), upper_floor_heat_loss=_fl_draw(0.03, 0.2), lower_floor_heat_loss=_fl_draw(0.03, 0.2),
+        inter_zone_transfer=_fl_draw(0.05, 0.5), max_electrical_power=_fl_draw(1.0, 3.0), cop_nominal=4.0, buffer_max_temp=90.0,
+        **({} if not _fl_valve else dict(mixing_valve_mode="manual", buffer_tank_volume=600.0)),
+        **(dict(topology_layout_override=_oe_c.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB) if _fl_valve == 2 else {}),
+        **({} if _fl_k % 4 == 3 else dict(zip(("upper_floor_emitter", "lower_floor_emitter"),
+                                              ((_FL_RAD, _FL_FLOOR), (_FL_FLOOR, None), (None, _FL_RAD))[_fl_k % 4]))))
+    _fl_m, _fl_out, _fl_sun = _oe_Model(_fl_p), _fl_draw(-15.0, 10.0), _fl_draw(0.0, 300.0)
+    _fl_x = tuple(_fl_draw(*span) for span in ((17.0, 23.0), (17.0, 23.0), (18.0, 30.0), (22.0, 50.0)))
+    _fl_kw = [[_fl_draw(0.0, _fl_p.max_electrical_power) for _ in range(6)] for _ in range(3)]
+    _fl_s = _oe_State(room_temperature=20.0, upper_floor_temperature=_fl_x[0], lower_floor_temperature=_fl_x[1], slab_temperature=_fl_x[2], buffer_tank_temperature=_fl_x[3])
+    _fl_w = _fl_W(outdoor_temps=np.full(6, _fl_out), solar_radiation=np.full(6, _fl_sun))
+    _fl_b = _fl_m.simulate_trajectory_batch(_fl_s, np.array(_fl_kw), _fl_w)
+    _fl_wide = tuple(np.full(3, c) for c in _fl_x)
+    _fl_runs = [(_fl_m.simulate_trajectory(_fl_s, np.array(row), _fl_w), _fl_x, row) for row in _fl_kw]
+    for _fl_i in range(6):
+        _fl_wide = _fl_old_step(_fl_m, _fl_wide, np.array([row[_fl_i] for row in _fl_kw]), _fl_out, _fl_sun, 0.25)
+        _fl_moved += [(_fl_k, "batch", name) for name, c in zip(("upper", "lower", "slab", "buffer"), _fl_wide) if not np.array_equal(c, _fl_b[name][:, _fl_i + 1])]
+        _fl_runs = [(t, _fl_old_step(_fl_m, x, row[_fl_i], _fl_out, _fl_sun, 0.25), row) for t, x, row in _fl_runs]
+        _fl_moved += [(_fl_k, "scalar", name) for t, x, _r in _fl_runs for name, c in zip(("upper", "lower", "slab", "buffer"), x)
+                      if float(c) != float(getattr(t, name)[_fl_i + 1])]
+R.check("radiators above floor heating, or an answer missing: 120 random houses step as they did, to the bit, scalar and batch",
+        not _fl_moved, f"{len(_fl_moved)} {_fl_moved[:6]}")
+
+# The two slabs of one house: sub-steps for the small one, one fit for both, one start, one list.
+_fl_small = _fl_house(_FL_FLOOR, _FL_FLOOR, upper_floor_area_ratio=0.03, slab_thermal_mass=20.0, max_electrical_power=6.0, **_FL_VALVE)
+_fl_m, _fl_slab = _oe_Model(_fl_small), _oe_em.slabs(_fl_small)[0]
+_fl_n = _fl_m._substeps_and_loss(0.0, 0.0, 1.0)[0]
+_fl_rate = (_fl_slab.transfer + _oe_vs.two_zone_uas(_fl_small)[0]) / _fl_slab.mass
+_fl_t = _fl_m.simulate_trajectory(_oe_State(**{**_FL_START, "buffer_tank_temperature": 60.0}), np.zeros(24), _fl_W(outdoor_temps=np.zeros(24)), dt_hours=1.0)
+R.check("a small upper slab gets the sub-steps it needs, and never swings past the water that heats it",
+        _fl_rate / _fl_n <= 1.0 < _fl_rate / (_fl_n - 1) and float(np.max(_fl_t.upper_slab)) <= 60.0 and float(np.min(_fl_t.upper_slab)) >= 0.0,
+        f"{_fl_n} sub-steps at {_fl_rate:.2f} per hour, {_fl_t.upper_slab.min():.1f} to {_fl_t.upper_slab.max():.1f}")
+_fl_both = _fl_house(_FL_FLOOR, _FL_FLOOR)
+_fl_series = (np.full(5, 20.0), np.zeros(5), np.full(5, 3.0), np.full(4, 0.5), np.zeros(5, dtype=bool))
+with mock.patch.object(_tr_sysid, "_path_error", side_effect=lambda *a: a[-1]) as _fl_seen:
+    _fl_fit = _tr_sysid._told_path_error(_fl_series, (3.15, 0.7), _fl_both)(2.0, 3.0)
+R.check("a factor fitted on the stored slab scales the upper one alike",
+        [(round(s.mass, 9), round(s.transfer, 9)) for s in _oe_em.slabs(_fl_fit)] == [(6.3, 2.1), (6.3, 2.1)]
+        and [(round(s.mass, 9), round(s.transfer, 9)) for s in _oe_em.slabs(_fl_both)] == [(3.15, 0.7), (3.15, 0.7)], str(_oe_em.slabs(_fl_fit)))
+_fl_first = _oe_State(room_temperature=20.5, upper_floor_temperature=19.0, lower_floor_temperature=22.0, slab_temperature=26.0)
+R.check("an upper slab no one kept a figure for starts 1 K over the room, in both walks, and a kept one is taken",
+        [_oe_Model(_fl_both).simulate_trajectory(s, np.zeros(1), _fl_W(outdoor_temps=np.zeros(1))).upper_slab[0]
+         for s in (_fl_first, _oe_replace(_fl_first, upper_slab_temperature=24.0))] == [21.5, 24.0]
+        and _oe_Model(_fl_both).simulate_trajectory_batch(_fl_first, np.zeros((2, 1)), _fl_W(outdoor_temps=np.zeros(1)))["upper_slab"][:, 0].tolist() == [21.5] * 2)
+R.check("the one list: which floor has a slab, under which name",
+        {c: [(s.zone, s.field, s.cap) for s in _oe_em.slabs(_fl_house(*c))] for c in _FL_COMBOS} == {
+            (_FL_RAD, _FL_RAD): [], (_FL_RAD, _FL_FLOOR): [(1, "slab_temperature", "slab")],
+            (_FL_FLOOR, _FL_RAD): [(0, "upper_slab_temperature", "upper_slab")],
+            (_FL_FLOOR, _FL_FLOOR): [(0, "upper_slab_temperature", "upper_slab"), (1, "slab_temperature", "slab")]}
+        and [_oe_em.floor_kinds(_oe_P(two_zone_enabled=t, upper_floor_emitter=u, lower_floor_emitter=l)) for t, u, l in (
+            (True, None, None), (True, _FL_FLOOR, None), (True, None, _FL_RAD), (False, _FL_RAD, None), (False, None, _FL_RAD))]
+        == [(_FL_RAD, _FL_FLOOR)] * 3 + [(_FL_FLOOR,), (_FL_RAD,)])
+R.check("the house as zone groups: each floor's own kind, and only a slab goes around the valve",
+        [[(g.emitter_kind, g.bypasses_valve) for g in _fl_zg.legacy_zone_groups(_fl_house(*c, **_FL_PLANTS["the slabs around the valve"]))] for c in _FL_COMBOS]
+        == [[{_FL_RAD: ("direct", False), _FL_FLOOR: ("slab", True)}[k] for k in c] for c in _FL_COMBOS])
+
+# What stands on the same circuits: the held state is one the step holds, the warmest state too, and the evidence's end points.
+for (_fl_plant, _fl_fields), _fl_c in _fl_it.product(_FL_PLANTS.items(), _FL_COMBOS):
+    _fl_p = _fl_house(*_fl_c, wind_sensitivity=0.0, **{**_fl_fields, **({"mixing_valve_target": 40.0} if _fl_fields else {})})
+    _fl_m = _oe_Model(_fl_p)
+    _fl_held, _fl_q = _oe_sys._held_equilibrium(_fl_m, 20.0, -5.0)
+    _fl_next = _fl_m.simulate_step(_fl_held, 0.0, -5.0, external_heat_kw=_fl_q)
+    _fl_drift = max(abs(getattr(_fl_next, k) - getattr(_fl_held, k)) for k in ("upper_floor_temperature", "lower_floor_temperature", "slab_temperature"))
+    _fl_drift = max(_fl_drift, abs((_fl_next.upper_slab_temperature or 0.0) - (_fl_held.upper_slab_temperature or 0.0)))
+    R.check(f"{_fl_plant}, {_fl_c[0]} above and {_fl_c[1]} below: the state sysid starts from stands still", _fl_drift < 1e-9, f"{_fl_drift:.3g} K")
+    if _fl_fields:
+        _fl_p = _oe_replace(_fl_p, mixing_valve_target=22.0, buffer_max_temp=45.0)
+        _fl_m = _oe_Model(_fl_p)
+        _fl_top = _fl_vs.valve_top_equilibrium(_fl_m, _oe_State(**_FL_START), -5.0, 0.0, 0.0, 0.0)
+        _fl_next = _fl_m.simulate_step(_oe_replace(_fl_top, buffer_tank_temperature=45.0), 0.0, -5.0, dt_hours=0.01)
+        _fl_drift = max(abs((getattr(_fl_next, k) or 0.0) - (getattr(_fl_top, k) or 0.0)) for k in (
+            "upper_floor_temperature", "lower_floor_temperature", "slab_temperature", "upper_slab_temperature"))
+        R.check(f"{_fl_plant}, {_fl_c[0]} above and {_fl_c[1]} below: the warmest state the valve lets through stands still",
+                _fl_drift < 1e-9, f"{_fl_drift:.3g} K")
+_fl_ends = {c: _oe_em.emitter_ends(_oe_replace(_fl_house(*c, **_FL_VALVE), upper_floor_heat_loss=0.05, lower_floor_heat_loss=0.09))[1] for c in _FL_COMBOS}
+_fl_kw = 0.5 * 0.14 * 36.0
+_fl_rad_ua, _fl_floor_want = _fl_kw / 34.0 * _oe_em.RADIATOR_HALF_LOAD, _fl_kw / 14.0
+_fl_through = {_FL_RAD: lambda ua: ua, _FL_FLOOR: lambda ua: _oe_series(ua, 0.7)}
+R.check("the first value of each circuit is its own floor's kind: 34 K and part load for radiators, 14 K through its slab for a floor",
+        all(abs(_fl_through[k](ua) - (_fl_rad_ua if k == _FL_RAD else _fl_floor_want)) < 1e-12 for c in _FL_COMBOS for k, ua in zip(c, _fl_ends[c])), f"{_fl_ends}")
+_fl_reading = _oe_ev.Reading(1.0, 45.0, 40.0, 2.0, 19.0, 18.0, -5.0, 18.0, 20.0, 40.0)
+for _fl_c in ((_FL_RAD, _FL_FLOOR), (_FL_FLOOR, _FL_RAD)):
+    _fl_p, _fl_e = _fl_house(*_fl_c, **_FL_VALVE), _oe_ev.EmitterEvidence()
+    _fl_e._hold_ends(_fl_p)
+    _fl_room = {0: 19.0, 1: 18.0}
+    _fl_s = _oe_em.slabs(_fl_p)[0]
+    _fl_warm = _fl_room[_fl_s.zone] + 0.5 * 0.14 * (_fl_room[_fl_s.zone] + 5.0) / _fl_s.transfer
+    _fl_want = sum(ua * (40.0 - (_fl_warm if z == _fl_s.zone else _fl_room[z])) for z, ua in enumerate(_oe_em.emitter_ends(_fl_p)[0]))
+    R.check(f"the evidence predicts each circuit's draw over what it heats: {_fl_c[0]} above, {_fl_c[1]} below",
+            abs(float(_fl_e._predict(_fl_p, _fl_reading, 40.0, 0.25)[0]) - _fl_want) < 1e-9, f"{_fl_want}")
+
 
 
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))

@@ -21,13 +21,13 @@ from __future__ import annotations
 import math
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
-from typing import TYPE_CHECKING, Any, NamedTuple
+from typing import TYPE_CHECKING, Any, NamedTuple, cast
 
 import numpy as np
 
 from . import mixing_valve
 from .const import WOOD_TANK_MAX_TEMP
-from .emitters import zone_conductances
+from .emitters import Floors, floor_slabs, kept_slabs, zone_conductances
 from .valve_store import (
     SourceStep, buffer_capacity, buffer_loss_kw, combi_net_floored_kw, coupling_phi, coupling_spread_k,
     direct_excess_kw, floor_weighted_room, lift_delivery, nzone_flow_set, nzone_valve_delivery, source_lifts,
@@ -365,12 +365,12 @@ def house_tracks(p: ThermalParameters, start: ThermalState, run: NZoneRun, sourc
     for name, (_, first) in tracks.items():
         opened[name][:, 0] = first
     return {**opened, "buffer": run.buffer, "wood": run.wood, "refused": run.refused,
-            "source": run.source if sourced else None, "zone_air": run.air, "zone_slab": run.slab}
+            "source": run.source if sourced else None, "upper_slab": None, "zone_air": run.air, "zone_slab": run.slab}
 
 
 def first_row(tracks: Mapping[str, Any]) -> tuple[Any, ...]:
     """A batch's first schedule, in ``simulate_trajectory``'s order; a track the plant has not is ``None``."""
-    names = ("room", "slab", "upper", "lower", "buffer", "refused", "wood", "source")
+    names = ("room", "slab", "upper", "lower", "buffer", "refused", "wood", "source", "upper_slab")
     return tuple(None if tracks[name] is None else tracks[name][0] for name in names)
 
 
@@ -378,13 +378,14 @@ def step_legacy_two_zone(
     model: ThermalModel, state: ThermalState, heat_kw: tuple[float, float, float],
     air: tuple[float, float, float | None, tuple[float, float] | None], dt_hours: float, zone_loss_kw_k: tuple[float, float], valve_target: float | None = None,
     source: SourceStep | None = None, limits: tuple[float, float, float] | None = None, metered: bool = False,
+    floors: Floors | None = None,
 ) -> ThermalState:
     """One explicit step of the two floors and their tanks, for a house that stores no zone groups.
 
     ``heat_kw`` is the pump's, the free hydronic and a combi store's net
     hot-water heat; ``air`` the outdoor temperature, the sun in W/m2, the hour of
     the internal gains and each floor's own room heat; ``zone_loss_kw_k`` the floors' weather-adjusted
-    losses. ``metered`` says a meter read the pump's heat. It books the step's
+    losses. Each floor's circuit heats that floor's slab, or its air: ``floors`` says which. ``metered`` says a meter read the pump's heat. It books the step's
     refusals and flows on ``model`` as ``simulate_step`` reads them. Every
     expression keeps its order: its floats are the two-zone goldens'.
     """
@@ -400,40 +401,36 @@ def step_legacy_two_zone(
     if throttled and buffer_exo_kw:
         thermal_power += buffer_exo_kw
 
-    area_ratio = p.upper_floor_area_ratio
-
-    T_upper = state.upper_floor_temperature
-    T_lower = state.lower_floor_temperature
-    T_slab = state.slab_temperature
+    above, below = floors = floors or floor_slabs(p)
+    T_upper, T_lower = state.upper_floor_temperature, state.lower_floor_temperature
+    nodes = (T_upper if above is None else cast(float, state.upper_slab_temperature), T_lower if below is None else state.slab_temperature)
     T_buf = state.buffer_tank_temperature
 
     C_buf = buffer_capacity(p)
 
-    rad_fraction = p.radiator_power_fraction
-
     q_buf_loss = buffer_loss_kw(p, T_buf)
 
-    src_rad = src_floor = refused = 0.0
+    src_upper = src_lower = refused = 0.0
     if throttled:
-        flow_set = two_zone_flow_set(p, valve_target, outdoor_temp, (u_upper, u_lower), room_heat_kw)
-        (q_rad_from_buf, q_floor_from_buf, wood_draw, q_wood_loss,
+        flow_set = two_zone_flow_set(p, valve_target, outdoor_temp, (u_upper, u_lower), room_heat_kw, floors)
+        (q_upper, q_lower, wood_draw, q_wood_loss,
          C_w) = valve_two_zone_delivery(
             p, state, thermal_power, ext, q_buf_loss, flow_set, dt_hours, two_tank,
-            emitter_factor=model._emitter_factor, c_buf=C_buf,
+            emitter_factor=model._emitter_factor, c_buf=C_buf, circuits=(floors, nodes),
         )
         if source is not None:
-            q_rad_from_buf, q_floor_from_buf, src_rad, src_floor = lift_delivery(
-                p, state, (q_rad_from_buf, q_floor_from_buf), thermal_power, q_buf_loss,
+            q_upper, q_lower, src_upper, src_lower = lift_delivery(
+                p, state, (q_upper, q_lower), thermal_power, q_buf_loss,
                 flow_set, dt_hours, source, emitter_factor=model._emitter_factor)
-        model._step_emitter_kwh += (q_rad_from_buf + q_floor_from_buf + src_rad + src_floor) * dt_hours
+        model._step_emitter_kwh += (q_upper + q_lower + src_upper + src_lower) * dt_hours
     else:
-        q_rad_from_buf = rad_fraction * thermal_power
-        q_floor_from_buf = (1.0 - rad_fraction) * thermal_power
-        over_rad, over_floor = step_two_zone_excess(
-            p, limits, metered, pump_heat_kw, T_upper, T_slab, dt_hours)
-        q_rad_from_buf -= over_rad
-        q_floor_from_buf -= over_floor
-        refused = over_rad + over_floor
+        share = p.radiator_power_fraction
+        q_upper, q_lower = share * thermal_power, (1.0 - share) * thermal_power
+        over_upper, over_lower = step_two_zone_excess(
+            p, limits, metered, pump_heat_kw, nodes[0], nodes[1], dt_hours)
+        q_upper -= over_upper
+        q_lower -= over_lower
+        refused = over_upper + over_lower
         thermal_power -= refused
 
     new_wood, q_x = state.wood_tank_temperature, None
@@ -446,7 +443,7 @@ def step_legacy_two_zone(
         model._step_wood_draw_kw, model._step_wood_loss_kw = wood_draw, q_wood_loss
         q_x = two_tank_coupling_kw(p, pump_heat_kw, T_buf, wood_temp, (C_buf, C_w), dt_hours)
         dT_buf, dT_wood = two_tank_rates(
-            thermal_power, q_rad_from_buf, q_floor_from_buf, q_buf_loss,
+            thermal_power, q_upper, q_lower, q_buf_loss,
             wood_draw, ext, q_wood_loss, C_buf, C_w, q_x,
         )
         dT_wood_cap = max(0.0, WOOD_TANK_MAX_TEMP - wood_temp) / max(dt_hours, 1e-6)
@@ -455,33 +452,30 @@ def step_legacy_two_zone(
             dT_wood = dT_wood_cap
         new_wood = wood_temp + dT_wood * dt_hours
     else:
-        dT_buf = (thermal_power - q_rad_from_buf - q_floor_from_buf - q_buf_loss) / C_buf
+        dT_buf = (thermal_power - q_upper - q_lower - q_buf_loss) / C_buf
     model._step_buffer_refused = refused
     if throttled:
         dT_buf, model._step_buffer_refused = map(float, tank_charge_rate(
             p, dT_buf, pump_heat_kw, T_buf, C_buf, dt_hours, q_x))
-    model._step_source_kw = src_rad + src_floor
+    model._step_source_kw = src_upper + src_lower
 
-    dT_upper, dT_lower, dT_slab = model._two_zone_rates(
-        T_upper, T_lower, T_slab, outdoor_temp, q_rad_from_buf + src_rad,
-        q_floor_from_buf + src_floor, (u_upper, u_lower), solar_radiation, hour_of_day, room_heat_kw,
+    d_upper, d_lower, d_above, d_below = model._two_zone_rates(
+        floors, (T_upper, T_lower), nodes, outdoor_temp, (q_upper + src_upper, q_lower + src_lower),
+        (u_upper, u_lower), solar_radiation, hour_of_day, room_heat_kw,
     )
-
-    new_upper = T_upper + dT_upper * dt_hours
-    new_lower = T_lower + dT_lower * dt_hours
-    new_slab = T_slab + dT_slab * dt_hours
-    new_buf = T_buf + dT_buf * dt_hours
-
-    avg_room = floor_weighted_room(new_upper, new_lower, area_ratio)
-
+    new_upper = T_upper + d_upper * dt_hours
+    new_lower = T_lower + d_lower * dt_hours
+    slab, upper_slab = kept_slabs(
+        floors, (nodes[0] + d_above * dt_hours, nodes[1] + d_below * dt_hours), state.slab_temperature)
     return replace(
         state,
-        room_temperature=avg_room,
-        slab_temperature=new_slab,
+        room_temperature=floor_weighted_room(new_upper, new_lower, p.upper_floor_area_ratio),
+        slab_temperature=slab,
+        upper_slab_temperature=upper_slab,
         outdoor_temperature=outdoor_temp,
         upper_floor_temperature=new_upper,
         lower_floor_temperature=new_lower,
-        buffer_tank_temperature=new_buf,
+        buffer_tank_temperature=T_buf + dT_buf * dt_hours,
         wood_tank_temperature=new_wood,
         solar_radiation=solar_radiation,
     )

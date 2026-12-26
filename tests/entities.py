@@ -3985,7 +3985,7 @@ def _p2_proxies(sources):
     def names(node):
         return {c for x in ast.walk(node) if (c := _p2_conf(x))}
     out = {"two_zone_enabled": set(), "dhw_enabled": set(), "wood_furnace_on": set()}
-    for n in ast.walk(ast.parse(sources["thermal_model.py"])):
+    for n in (n for name in ("entry_config.py", "thermal_model.py") for n in ast.walk(ast.parse(sources[name]))):
         if isinstance(n, ast.FunctionDef) and n.name == "two_zone_from_config":
             out["two_zone_enabled"] |= names(n)
         # The presence keys the rule reads by name (R11-LATE-P2-ZONE-GATE).
@@ -4051,7 +4051,7 @@ def _p2_registry(sources):
     return [
         dict(fact="two_zone_enabled", finding="D14-s2-01",
              match=_p2_match_proxy(px["two_zone_enabled"]),
-             owners=["thermal_model.py::two_zone_from_config"], dispositions={}),
+             owners=["entry_config.py::two_zone_from_config"], dispositions={}),
         dict(fact="wood_furnace_on", finding="D14-s2-01",
              match=_p2_match_proxy(px["wood_furnace_on"]),
              owners=["wood_fuel.py::wood_furnace_on", "wood_fuel.py::wood_furnace_inferred",
@@ -5582,6 +5582,8 @@ _EC_DISPOSITIONS[("frost_hold.py", "outdoor_reading", "CONF_OUTDOOR_TEMP_ENTITY"
 _EC_DISPOSITIONS[("entry_config.py", "warn_refused_zone_groups", "CONF_ZONE_GROUPS")] = (
     "setup asks why the parse refuses the stored list; EntryConfig.zone_groups is () "
     "there and says neither that a list is stored nor why it is refused")
+_EC_DISPOSITIONS[("entry_config.py", "two_zone_from_config", "CONF_TWO_ZONE_MODE")] = (
+    "the answer to whether the model runs two zones, which rests on keys being absent; no parsed field says that")
 #: Modules whose readers still take the merged mapping, and why.
 _EC_RESIDUAL = {
     "hybrid_source.py": "reads the mode's three keys off the merged mapping the coordinator hands it; "
@@ -5611,7 +5613,7 @@ _EC_RESIDUAL = {
     # table has no per-site arm; a read added elsewhere in presets.py would
     # inherit it.
     "presets.py": "preset_from_config reads the questionnaire's answers and the settings "
-                  "flow's current options into a BuildingPreset, and house_grade hands it "
+                  "flow's current options into a BuildingPreset, and house_grade and setup_floors hand it "
                   "the coordinator's merged config to build the typical house it measures "
                   "against; EntryConfig declares none of the building keys",
     "quiet_windows.py": "the window readers also take the simulator's what-if mapping, which "
