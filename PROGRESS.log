@@ -6,3 +6,5 @@
 1798249867 CKPT structure ok, score +0.585; gate next snapshot dbbe451b7111
 1798249894 HB waits for done-gate
 1798250166 HB waits for done-gate
+1798250440 HB alive
+1798250440 HB waits for done-gate
