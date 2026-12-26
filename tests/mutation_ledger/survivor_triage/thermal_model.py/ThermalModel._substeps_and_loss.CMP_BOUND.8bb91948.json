@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalModel._substeps_and_loss CMP_BOUND 8bb91948",
+  "old": "                share = p.radiator_power_fraction if p.emitter_evidence <= 0.0 else emitter_circuits(p).radiator_share",
+  "reason": "Equivalent (CMP_BOUND, `<=` -> `<`): at exactly 0, the one value the arms differ on, `emitter_circuits` returns `nameplate_emitters`, whose `radiator_share` is `p.radiator_power_fraction` itself, so both arms bind the same value.",
+  "verdict": "equivalent"
+}
