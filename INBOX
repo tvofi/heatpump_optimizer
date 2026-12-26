@@ -1,0 +1,1 @@
+1 1798283016 NOTE Question from the orchestrator, you hold the critical path: write one CKPT line now with which rows are done, the first table and your expected time to handoff. Then carry on.
