@@ -1,2 +1,3 @@
 1798257643 INIT r12-ciproxy-batch-outside-5fb7274c-gate
 1798257661 CKPT whole.py run started detached at head 5fb7274c snapshot 3f760a821b4e
+1798257702 HB waits for done-whole
