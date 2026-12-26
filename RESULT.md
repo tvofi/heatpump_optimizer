@@ -11,8 +11,8 @@ pd_policy_lint_report rc=0 (63 s, logs/002.log)
 pd_hooks rc=0 (18 s, logs/003.log)
 structure rc=0 (132 s, logs/004.log)
 class_ratchet rc=0 (74 s, logs/005.log)
-check_scopes: NOT RUN
-entities: NOT RUN
+check_scopes rc=0 (26 s, logs/006.log)
+entities: NOT RUN to its end yet: running for 3 min, last line: ok   and each state section actually distinguishes states
 arch_score: NOT RUN
 typing_ruler: NOT RUN
 comment_ratchet: NOT RUN
