@@ -75,7 +75,7 @@ self-test critical-path-and-flow rc=0 (2 s, logs/066.log)
 self-test d11lib rc=0 (0 s, logs/067.log)
 self-test dora-keys rc=0 (3 s, logs/068.log)
 self-test governance-cost rc=0 (4 s, logs/069.log)
-self-test body-patch: NOT RUN
+self-test body-patch rc=0 (42 s, logs/070.log)
 self-test regret-oracle: NOT RUN
 self-test self-tests-outside-seat: NOT RUN
 self-test ci-watcher: NOT RUN
