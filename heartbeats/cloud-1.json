@@ -1,14 +1,15 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-26T20:38:42Z",
-  "state": "polling",
+  "updated_at": "2026-12-26T20:38:54Z",
+  "state": "busy",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 0,
   "active_jobs": [
     "fix-r12-one-engine-p2-r3",
-    "ciproxy-combi-layered-null-and-eof"
+    "ciproxy-combi-layered-null-and-eof",
+    "review-r12-owner-combi-layered-c86794fc"
   ],
-  "load_avg": "2.93",
-  "mem_free_mb": 14826,
-  "note": "2 active subagent(s); last review-r12-class-close-product-p2b-8fa0b155 -> done"
+  "load_avg": "3.23",
+  "mem_free_mb": 14783,
+  "note": "3 active subagent(s); claimed review-r12-owner-combi-layered-c86794fc"
 }
