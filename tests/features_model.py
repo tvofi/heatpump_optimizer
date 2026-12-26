@@ -12624,34 +12624,6 @@ R.check("a space circulation pump that reads off, and a defrost, void the draw",
 R.check("an immersion element on the pump's meter voids the draw: its heat is no pump's",
         (lambda c: (_oy_ev.record_of(c).windows, c._immersion_active))(_oy_run(_oy_coord("oy-element"), hours=3, watts="9000")) == (0, True)
         and _oy_ev.record_of(_oy_run(_oy_coord("oy-pump"), hours=3)).windows > 0)
-from heatpump_optimizer import coordinator as _oy_cm, frost_hold as _oy_fh, inputs as _oy_inp, pump_arbiter as _oy_pa
-from heatpump_optimizer.const import CONF_BUFFER_TANK_TEMP_ENTITY as _oy_buf_key
-
-_oy_fmark = _oy_coord("oy-frost-mark")
-_oy_run(_oy_fmark, hours=3, before=lambda c, i: setattr(
-    _oy_pa.state_for(c), "frost", _oy_fh.FrostRecord(ran_at=_oy_t0 + timedelta(minutes=30 * i - 10))))
-R.check("a frost-hold departure mark does not raise and refuses the emitter draw",
-        _oy_ev.record_of(_oy_fmark).windows == 0, f"windows={_oy_ev.record_of(_oy_fmark).windows}")
-
-_oy_unavail = _oy_run(_oy_coord("oy-buf-health"), hours=1)
-_oy_unavail_ev = _oy_ev.record_of(_oy_unavail)
-_oy_unavail_ev._window = None
-_oy_unavail._input_health = _oy_inp.InputHealth(readings={
-    **(_oy_unavail._input_health.readings if _oy_unavail._input_health else {}),
-    _oy_buf_key: _oy_inp.InputReading(
-        key=_oy_buf_key, entity_id="sensor.tank", value=None, text=None, flag=None,
-        age_minutes=None, max_age_minutes=360.0, problem="unavailable", quiet=False, unit=None),
-})
-_oy_good_reader = _oy_inp.InputReader(_oy_unavail.hass, _oy_unavail._ctx._config, now=lambda: _oy_t0 + timedelta(minutes=30))
-_tr_dt.freeze(_oy_t0 + timedelta(minutes=60))
-try:
-    _asyncio.run(_oy_cm._async_learn_emitters(_oy_unavail, _oy_good_reader))
-finally:
-    _tr_dt.freeze(None)
-R.check("an unavailable buffer tank in input health refuses emitter admission even when the cycle reader reads a value",
-        _oy_cm._store_admitted(_oy_unavail, _oy_unavail._commanded_split(), None, _oy_buf_key) is False
-        and _oy_unavail_ev._window is None and _oy_unavail_ev.reason == "collecting",
-        f"window={_oy_unavail_ev._window!r} reason={_oy_unavail_ev.reason!r}")
 _oy_saves, _oy_writer = [], _oy_coord("oy-save")
 
 
@@ -13003,6 +12975,34 @@ with _ShClock() as _lb_clock:
         _lb_ec._exempt = _lb_real
     R.check("a cut's last instant: now while it holds, the next cycle, a refused resume, and no later", _lb_ends == [True] * 4, f"{_lb_ends}")
 
+from heatpump_optimizer import coordinator as _oy_cm, frost_hold as _oy_fh, inputs as _oy_inp, pump_arbiter as _oy_pa
+from heatpump_optimizer.const import CONF_BUFFER_TANK_TEMP_ENTITY as _oy_buf_key
+
+_oy_fmark = _oy_coord("oy-frost-mark")
+_oy_run(_oy_fmark, hours=3, before=lambda c, i: setattr(
+    _oy_pa.state_for(c), "frost", _oy_fh.FrostRecord(ran_at=_oy_t0 + timedelta(minutes=30 * i - 10))))
+R.check("a frost-hold departure mark does not raise and refuses the emitter draw",
+        _oy_ev.record_of(_oy_fmark).windows == 0, f"windows={_oy_ev.record_of(_oy_fmark).windows}")
+
+_oy_unavail = _oy_run(_oy_coord("oy-buf-health"), hours=1)
+_oy_unavail_ev = _oy_ev.record_of(_oy_unavail)
+_oy_unavail_ev._window = None
+_oy_unavail._input_health = _oy_inp.InputHealth(readings={
+    **(_oy_unavail._input_health.readings if _oy_unavail._input_health else {}),
+    _oy_buf_key: _oy_inp.InputReading(
+        key=_oy_buf_key, entity_id="sensor.tank", value=None, text=None, flag=None,
+        age_minutes=None, max_age_minutes=360.0, problem="unavailable", quiet=False, unit=None),
+})
+_oy_good_reader = _oy_inp.InputReader(_oy_unavail.hass, _oy_unavail._ctx._config, now=lambda: _oy_t0 + timedelta(minutes=30))
+_tr_dt.freeze(_oy_t0 + timedelta(minutes=60))
+try:
+    _asyncio.run(_oy_cm._async_learn_emitters(_oy_unavail, _oy_good_reader))
+finally:
+    _tr_dt.freeze(None)
+R.check("an unavailable buffer tank in input health refuses emitter admission even when the cycle reader reads a value",
+        _oy_cm._store_admitted(_oy_unavail, _oy_unavail._commanded_split(), None, _oy_buf_key) is False
+        and _oy_unavail_ev._window is None and _oy_unavail_ev.reason == "collecting",
+        f"window={_oy_unavail_ev._window!r} reason={_oy_unavail_ev.reason!r}")
 
 
 R.section("#4929, #4930: the floor-return notice follows the loop's emitter and the loop's own readings")
