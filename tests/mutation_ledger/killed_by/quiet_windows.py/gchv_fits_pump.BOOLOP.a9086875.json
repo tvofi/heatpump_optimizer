@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/quiet_windows.py:gchv_fits_pump BOOLOP a9086875",
+  "killed_by": "tests/features_inputs.py",
+  "old": "    return wall_clock(first[0]) != wall_clock(first[1]) and all(day[0] == first for day in days)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return wall_clock(first[0]) != wall_clock(first[1]) or all(day[0] == first for day in days)`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+}

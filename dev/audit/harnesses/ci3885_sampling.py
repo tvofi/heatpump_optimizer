@@ -47,6 +47,8 @@ def _repo_root() -> Path:
 ROOT = _repo_root()
 CS = ROOT / "tests" / "case_select.py"
 sys.path.insert(0, str(ROOT / "tests"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import mutant_guard  # noqa: E402 -- restores on a kill and refuses a leftover mutant
 
 MUTANTS = (
     ("draw keyed on the ordinal", 'if int(hashlib.sha256(f"{seed}\\0{i}".encode())',
@@ -85,6 +87,7 @@ MUTANTS = (
 
 
 def mutants() -> int:
+    mutant_guard.arm([CS], root=ROOT)
     # Bytecode on, as CI runs: a fixture that only passes with PYTHONDONTWRITEBYTECODE set is red there.
     env = {k: v for k, v in os.environ.items() if k != "PYTHONDONTWRITEBYTECODE"}
     base = subprocess.run([sys.executable, str(CS), "--self-test"], capture_output=True, text=True, cwd=ROOT, env=env)
@@ -154,6 +157,7 @@ def _routes_verdict() -> tuple[bool, str]:
 
 def routes() -> int:
     run_sh = ROOT / "tests" / "run.sh"
+    mutant_guard.arm([run_sh], root=ROOT)
     orig = run_sh.read_text()
     ok, detail = _routes_verdict()
     print(f"ROUTES at the tree: {'PASS' if ok else 'FAIL'} ({detail[:200]})")
@@ -248,7 +252,8 @@ def main(argv: list[str]) -> int:
     ce = sub.add_parser("census")
     ce.add_argument("n", type=int)
     ce.add_argument("--ref", default="origin/main")
-    a = ap.parse_args(argv)
+    a, extra = ap.parse_known_args(argv)
+    mutant_guard.select([], extra)  # no subcommand takes a mutant name
     os.chdir(ROOT)
     if a.cmd == "mutants":
         return mutants()

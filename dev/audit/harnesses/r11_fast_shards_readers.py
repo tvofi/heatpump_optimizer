@@ -15,6 +15,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import mutant_guard  # noqa: E402 -- restores on a kill and refuses a leftover mutant
+
 SELF = {
     "prelude": ["python3", "-I", "tools/ci/prelude.py", "--self-test"],
     "gate": ["python3", "-I", "tools/ci/gate.py", "--self-test"],
@@ -51,10 +54,12 @@ def green(root: Path, key: str) -> bool:
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) != 1:
+    if not argv:
         print(__doc__.split("\n\n")[1], file=sys.stderr)
         return 2
+    mutant_guard.select([], argv[1:])  # one WORKTREE and no mutant name
     root = Path(argv[0]).resolve()
+    mutant_guard.arm(sorted({m[2] for m in MUTANTS}), root=root)
     base = {k: green(root, k) for k in sorted({m[1] for m in MUTANTS})}
     print("BASELINE " + " ".join(f"{k}={'green' if v else 'RED'}" for k, v in base.items()))
     if not all(base.values()):

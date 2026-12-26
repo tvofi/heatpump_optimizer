@@ -1,0 +1,8 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/duty_legs.py:<module> CONST cb770f96",
+  "due": "2027-01-11",
+  "old": "LEG_TOLERANCE_MINUTES = 1e-6",
+  "owner": "debt:D3-s3",
+  "reason": "Not measurable: the tool's changed line is `LEG_TOLERANCE_MINUTES = 2e-06e-6`, which is not valid Python, so no driver can run it and none can record a kill. The value itself is held by a check with written figures in tests/features_cycle.py: 1.5e-6 minutes under the bound is short, 0.5e-6 is not, which a doubled value fails. The row goes when the tool doubles a number written with an exponent.",
+  "verdict": "gap"
+}

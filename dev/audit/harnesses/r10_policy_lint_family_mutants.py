@@ -71,9 +71,11 @@ def owner(name, path, agreement):
 
 def main(argv):
     agreement = argv[argv.index("--agreement-json") + 1] if "--agreement-json" in argv else None
+    wanted = [a for i, a in enumerate(argv) if a != "--agreement-json" and argv[i - 1:i] != ["--agreement-json"]]
+    chosen = mutant_guard.select(MUTANTS, wanted, name=lambda m: m[0])
     mutant_guard.arm(sorted({m[1] for m in MUTANTS}))
     restored = 0
-    for name, path, old, new, *count in MUTANTS:
+    for name, path, old, new, *count in chosen:
         if name.startswith("M5") and not agreement:
             print(f"MUTANT {name} not run: no --agreement-json")
             continue

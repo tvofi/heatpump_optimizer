@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/fabric_learning.py:longest_sample_hours CLAMP_DROP 1e6877e3",
+  "killed_by": "tests/features_model.py",
+  "old": "    return max(floor, 1.25 * interval_min / 60.0)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`return (floor)`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+}

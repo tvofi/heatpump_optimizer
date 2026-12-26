@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/config_flow.py:_on_grid CMP_BOUND 03732614",
+  "killed_by": "tests/config_flow_steps.py",
+  "old": "    if value == declared or low is None or grain is None or grain <= 0:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if value == declared or low is None or grain is None or grain < 0:`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=2."
+}

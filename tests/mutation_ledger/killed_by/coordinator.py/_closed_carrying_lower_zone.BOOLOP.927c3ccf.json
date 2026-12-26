@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:_closed_carrying_lower_zone BOOLOP 927c3ccf",
+  "killed_by": "tests/features_cycle.py",
+  "old": "        end = since and await _replay_fabric(coord, since, _interval_measured_heat_kw(coord), \"Zone groups\")",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`end = since or await _replay_fabric(coord, since, _interval_measured_heat_kw(coord), \"Zone groups\")`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1. Run with only the leading batch sections of that script."
+}

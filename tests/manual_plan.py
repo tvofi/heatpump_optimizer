@@ -77,6 +77,7 @@ def _seed_prices(hass, entity_id="sensor.prices", hours=48, base=0.5):
 from profiles import house, prices, weather
 
 import heatpump_optimizer as integ
+import solve_state  # noqa: E402,F401  (setters for the pipeline's read-only names)
 import homeassistant.util.dt as dt_util
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers.storage import _reset_store_disk
@@ -1811,8 +1812,8 @@ def test_first_solve_marker(R: Results) -> None:
         f"keys: {[k for k in keys if k in light]}",
     )
     R.check(
-        "marker bound equals the coordinator's update interval and is positive",
-        bound == coord.update_interval.total_seconds() and bound > 0,
+        "marker bound is the update interval and the longest a solve may take",
+        bound == coord.update_interval.total_seconds() + 1800.0,
         f"bound={bound}",
     )
     R.check(

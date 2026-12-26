@@ -861,6 +861,25 @@ def waters_apart() -> None:
                                ("a valve", valve, (True, False)), ("a slab beside the valve", beside, (False, False)), ("a valve and a probed tank", {**valve, **probe}, (True, True))):
         got = tuple(process_plant.waters_apart(config, ThermalParameters.from_config(config)))
         R.check(f"{name}: supply and return apart {want}", got == want, str(got))
+    # Sole-owner check for shared pump/loop return (replacing setpoint_check._return_shared).
+    def shared_state(config, floor="sensor.ret"):
+        apart = process_plant.waters_apart(config, ThermalParameters.from_config(config))
+        ev = sc.Evidence({}, {"pump_return": "sensor.ret", "loop_return": floor}, apart_supply=apart.supply, apart_return=apart.ret)
+        return [v.state for v in sc.same_sensor(ev) if v.roles == ("loop_return", "pump_return")]
+    for name, config, floor, want in (
+        ("a mixing valve without a probed tank raises no false notice", valve, "sensor.ret", [sc.UNCHECKED]),
+        ("a volume-only tank without a probe raises no false notice", volume, "sensor.ret", [sc.UNCHECKED]),
+        ("a probed tank flags a shared return", {**volume, **probe}, "sensor.ret", [Q]),
+        ("a valve and a probed tank flag a shared return", {**valve, **probe}, "sensor.ret", [Q]),
+        ("distinct sensors with a probed tank fit", {**valve, **probe}, "sensor.floor", [sc.FITS]),
+    ):
+        R.check(f"same_sensor: {name}", shared_state(config, floor) == want, f"{shared_state(config, floor)} != {want}")
+    wrong_apart = lambda c, p: process_plant.Apart(  # noqa: E731
+        bool(process_plant.is_throttling(p.mixing_valve_mode) or p.buffer_tank_volume >= C.BUFFER_STORE_MIN_VOLUME),
+        bool(process_plant.is_throttling(p.mixing_valve_mode) or p.buffer_tank_volume >= C.BUFFER_STORE_MIN_VOLUME))
+    with mock.patch.object(process_plant, "waters_apart", wrong_apart):
+        R.check("mutant: old return_sensor_shared predicate falsely flags valve without probe and volume-only tank",
+                shared_state(valve) == [Q] and shared_state(volume) == [Q])
 
 
 def main() -> int:

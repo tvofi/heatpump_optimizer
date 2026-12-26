@@ -203,12 +203,10 @@ def fail_name(line: str) -> str:
 
 
 def main(argv: list[str]) -> int:
-    want = set(argv)
+    chosen = mutant_guard.select(MUTANTS, argv, name=lambda m: m[0])
     mutant_guard.arm([PAGE, PLAN, STATE, PHASES])
     survived = 0
-    for name, rel, old, new in MUTANTS:
-        if want and name not in want:
-            continue
+    for name, rel, old, new in chosen:
         path = ROOT / rel
         orig = path.read_bytes()
         try:

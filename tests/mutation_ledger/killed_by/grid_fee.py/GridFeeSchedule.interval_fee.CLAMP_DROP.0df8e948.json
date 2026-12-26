@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/grid_fee.py:GridFeeSchedule.interval_fee CLAMP_DROP 0df8e948",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        cuts = sorted({at, *(min(stop, first + minute * n) for n in range(1, span // minute + 3))})",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`cuts = sorted({at, *((stop) for n in range(1, span // minute + 3))})`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=4."
+}
