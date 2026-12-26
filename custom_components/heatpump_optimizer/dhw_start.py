@@ -74,25 +74,22 @@ def startable_steps(
     return ok
 
 
-def charge_open(was_open: bool, tank_c: float | None, start_below_c: float | None, under_way: bool) -> bool:
-    """:func:`startable_steps` for the step being served: a run opens on a tank below its start
-    temperature or on a charge ``under_way``, stays open to its end, and is open where either is unread."""
-    return was_open or under_way or tank_c is None or start_below_c is None or tank_c < start_below_c
+def charge_open(was_open: bool, tank_c: float | None, start_below_c: float | None, charging: bool) -> bool:
+    """:func:`startable_steps` for the hot water being served: a run opens on a tank below its start
+    temperature or on a charge read as ``charging``, stays open to its end, and is open where either is unread."""
+    return was_open or charging or tank_c is None or start_below_c is None or tank_c < start_below_c
 
 
-#: A tank this far below its highest reading since a charge began is not being charged, K.
+#: A tank this far below its highest reading since a charge began is not being charged, K. A pump that stops
+#: on its own sensor may never show the set-point on this one, and the fall is then the charge's only end. It leaves
+#: room for a tap opened in a charge, because a charge read as over loses the rest of its planned run.
 CHARGE_FALL_K = 1.0
 
 
-def charge_lasts(peak_c: float | None, read: bool | None, tank_c: float | None, below_c: float | None, top_c: float) -> float | None:
-    """The tank's highest reading in the charge running now, °C, or ``None`` with none. ``read`` decides
-    where the pump tells; else its thermostat rule: a tank read below its start began one, which lasts
-    to the set-point ``top_c`` or a fall of :data:`CHARGE_FALL_K`."""
-    if tank_c is None or read is False:
-        return None
-    if read or (below_c is not None and tank_c < below_c):
-        return tank_c
-    return max(peak_c, tank_c) if peak_c is not None and peak_c - CHARGE_FALL_K < tank_c < top_c else None
+def charge_lasts(peak_c: float | None, tank_c: float, start_below_c: float, top_c: float) -> bool:
+    """The pump's thermostat rule on a tank read at ``tank_c``, ``peak_c`` its highest reading in the charge running
+    (``None``: none runs). One begins under the start temperature and ends at ``top_c`` or on a fall of :data:`CHARGE_FALL_K`."""
+    return tank_c < (top_c if peak_c is not None and tank_c > peak_c - CHARGE_FALL_K else start_below_c)
 
 
 def without_run(dhw: list[float], i: int) -> list[float]:

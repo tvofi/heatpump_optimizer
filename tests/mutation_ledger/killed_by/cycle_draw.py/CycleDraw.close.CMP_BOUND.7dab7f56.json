@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/cycle_draw.py:CycleDraw.close CMP_BOUND 7dab7f56",
-  "killed_by": "tests/features_inputs.py",
-  "old": "        self.closed = kw, self._mean_kw if heard and self._metered_s > 0.0 else kw",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`self.closed = kw, self._mean_kw if heard and self._metered_s >= 0.0 else kw`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
-}

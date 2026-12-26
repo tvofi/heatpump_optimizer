@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/duty_switch.py:run_open CMP_BOUND 37d8a5a6",
-  "killed_by": "tests/features_actuation.py",
-  "old": "        was_open = was_open and 0.0 <= utc_elapsed_seconds(step, was) <= PLAN_STEP_MINUTES * 60.0",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`was_open = was_open and 0.0 < utc_elapsed_seconds(step, was) <= PLAN_STEP_MINUTES * 60.0`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2. Each of the 2 sites under this anchor was killed."
-}
