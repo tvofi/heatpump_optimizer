@@ -2432,7 +2432,9 @@ _r12_table(
 def _r12_followed(active):
     guard = _r12_guard()[1]
     guard.boost_active = active
-    guard.boost_started, guard.boost_peak = _R12_T0, 55.0
+    guard.boost_started = _R12_T0
+    if guard.cycle is not None:
+        guard.cycle.peak = 55.0
     return guard.boost_started, guard.boost_peak
 
 

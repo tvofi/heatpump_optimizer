@@ -2001,7 +2001,8 @@ R.check(
 )
 # legionella credited-since-start: a cycle credited 20 true minutes after the boost began
 _g = _leg_guard({const.CONF_DHW_TEMP_ENTITY: "sensor.dhw"})
-_g.boost_active, _g.boost_peak = True, 60.0
+_g.boost_active = True
+_g.cycle.peak = 60.0
 _g.boost_started = datetime(2026, 10, 25, 2, 50, tzinfo=STHLM)
 _g.last_cycle = datetime(2026, 10, 25, 2, 10, tzinfo=STHLM, fold=1)
 _g._drive_switch = _noop_drive

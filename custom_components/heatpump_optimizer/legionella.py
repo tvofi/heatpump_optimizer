@@ -387,11 +387,6 @@ class LegionellaGuard:
         """The followed cycle's highest reading."""
         return None if self.cycle is None else self.cycle.peak
 
-    @boost_peak.setter
-    def boost_peak(self, value: float | None) -> None:
-        if self.cycle is not None:
-            self.cycle.peak = value
-
     async def async_load(self) -> None:
         """Load the cycle record; a fresh install counts from now, confirming nothing."""
         try:

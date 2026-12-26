@@ -181,7 +181,10 @@ class LegionellaCycle(Lead):
         lg._params.dhw_legionella_enabled = True
         lg.boost_active = True
         lg.boost_started = dt_util.now() - timedelta(hours=1.0)
-        lg.boost_peak = 50.0
+        if getattr(lg, "cycle", None) is not None:
+            lg.cycle.peak = 50.0
+        else:  # a tree whose guard holds the peak itself
+            lg.boost_peak = 50.0
         c._current_action = {"dhw_reason": "untagged"}
 
     def writer(self, c): return lambda: c._legionella.async_track_cycle(50.0)
