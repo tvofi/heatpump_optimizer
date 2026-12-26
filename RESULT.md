@@ -26,10 +26,10 @@ self-test lane-skip-decision rc=0 (0 s, logs/017.log)
 self-test probe-bridge rc=0 (0 s, logs/018.log)
 self-test plan-public rc=0 (0 s, logs/019.log)
 self-test toolchain rc=0 (1 s, logs/020.log)
-self-test round-metrics: NOT RUN to its end yet: running for 3 min, last line: no output yet
-self-test session-yield: NOT RUN
-self-test plant-recall: NOT RUN
-self-test owner-only-launcher: NOT RUN
+self-test round-metrics rc=0 (218 s, logs/021.log)
+self-test session-yield rc=0 (9 s, logs/022.log)
+self-test plant-recall rc=0 (3 s, logs/023.log)
+self-test owner-only-launcher rc=0 (71 s, logs/024.log)
 self-test corpus-mirror: NOT RUN
 self-test owner-only-channel: NOT RUN
 self-test loop-ledger: NOT RUN
