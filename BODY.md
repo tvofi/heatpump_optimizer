@@ -22,11 +22,13 @@ Combination matrix: the card changes are markup held once, and the fuse change m
 
 ## Head
 
-`ee0768ab5a7a09fe8e62e6134dffd3a070bbd1b5`
+`8d5cf276192e1cd5f33f6e20123b0363ed91727f`
+
+`origin/main` at fa4cebecc8 was merged in after batch F (1497b578ca); the checks listed under Red checks as passed ran at ee0768ab5a, before that merge and before the pin commit.
 
 ## Mutation proof
 
-Not done. The new Python lines are covered by the new stored-due check in `tests/features_cycle.py`, and no mutation run or pin step was run on this head.
+The 8 mutation sites the diff adds in `fuse_advisor.py` are each killed by `tests/features_cycle.py` and pinned (`tests/mutation_table.py --scope changed --base origin/main --pin-killed --scripts tests/features_cycle.py`: 8 pinned, 0 unpinned). Four stale `FuseWatch.review` pin files are deleted. No full mutation lane was run.
 
 ## Null control
 
@@ -34,20 +36,20 @@ Not done. The new Python lines are covered by the new stored-due check in `tests
 
 ## Figures
 
-- card and production line counts: `git diff --shortstat c19f3a29a94d ee0768ab5a7a09fe8e62e6134dffd3a070bbd1b5`
+- card and production line counts: `git diff --shortstat origin/main 8d5cf276192e1cd5f33f6e20123b0363ed91727f`
 - structure ratchet, moved down only: `python3 tests/structure.py`
-- architecture score before and after: not measured; run `python3 tools/audit/archscore/score.py --diff c19f3a29a94d ee0768ab5a7a09fe8e62e6134dffd3a070bbd1b5`
+- architecture score before and after: not measured; run `python3 tools/audit/archscore/score.py --diff origin/main 8d5cf276192e1cd5f33f6e20123b0363ed91727f`
 
 ## Red checks
 
-Not green or not run on this head:
+Not green or not run:
 
 - `tests/entities.py`: not finished; in the build box it was killed for memory. Cause unknown.
-- `tests/arch_score.py`, `tests/arch_score_head.py`: not finished on this head. At df934b2904 the first failed on a perturbation arm that fails the same way at the base.
+- `tests/arch_score.py`, `tests/arch_score_head.py`: not finished at ee0768ab5a. At df934b2904 the first failed on a perturbation arm that fails the same way at the base.
 - `tests/harness_headers.py`: 1 of 119 failed at df934b2904, naming a file this branch does not add.
 - `tests/stress.py`: failed at df934b2904 on a CPU ratio; no solver file is touched; the base was not run.
-- Passed on this head: `tests/card.mjs`, `tests/features.py`, `tests/features_cycle.py`, `tests/finite_boundary.py`, `tests/structure.py`.
-- Mutation table and `prepr.sh`: not run.
+- Passed at ee0768ab5a: `tests/card.mjs`, `tests/features.py`, `tests/features_cycle.py`, `tests/finite_boundary.py`, `tests/structure.py`.
+- `prepr.sh` and the full gate: not run.
 
 ## Forward-carry
 

@@ -1,20 +1,11 @@
-PREDICT governance / wave-script AGREEMENT UNMERGED: HEAD does not merge into fa4cebecc866, and CI runs nothing on a conflict; merge the base first
-PREDICT ledger   STALE PIN custom_components/heatpump_optimizer/fuse_advisor.py:FuseWatch.review BOOLOP 71ebeebb: disposition names no site the inventory generates (old pin '        if self.at is None and (loaded := await ask.stored()) is not None:')
-PREDICT ledger   STALE PIN custom_components/heatpump_optimizer/fuse_advisor.py:FuseWatch.review CMP_BOUND 8b766edc: disposition names no site the inventory generates (old pin '        fresh = (self.at is not None and utc_elapsed_seconds(ask.now, self.at) < EVERY_S')
-PREDICT ledger   STALE PIN custom_components/heatpump_optimizer/fuse_advisor.py:FuseWatch.review GUARD_OFF 71ebeebb: disposition names no site the inventory generates (old pin '        if self.at is None and (loaded := await ask.stored()) is not None:')
-PREDICT ledger   STALE PIN custom_components/heatpump_optimizer/fuse_advisor.py:FuseWatch.review GUARD_OFF e51a90b2: disposition names no site the inventory generates (old pin '        if "error" in answer or (answer.get("overrides") or {}).get("power_cap_kw") != cap_kw:')
-PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:2914 GUARD_OFF: if due is None:  # written before the due instant was: due a
-PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:2916 BOOLOP: due = at and utc_shift(at, FUSE_ASK_EVERY)
-PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:2917 RETURN_DEL: return {**advisor}, due
-PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:7259 BOOLOP: "fuse_advisor_due": self._fuse_advisor_due and self._fuse_ad
-PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/fuse_advisor.py:42 BOOLOP: if self.due is None and (loaded := await ask.stored()) is no
-PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/fuse_advisor.py:42 GUARD_OFF: if self.due is None and (loaded := await ask.stored()) is no
-PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/fuse_advisor.py:49 CMP_BOUND: fresh = (self.due is not None and utc_elapsed_seconds(self.d
-PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/fuse_advisor.py:58 GUARD_OFF: if failed:
-CI PREDICT: a STALE PIN's file under tests/mutation_ledger/ is deleted by hand; `mutation-autofix` never drops one, and pins the edited line afresh once it is gone
-CI PREDICT: 8 unpinned site(s) the diff adds -- a warning; the body owes each a line under ## Unpinned sites
-CI PREDICT: an AGREEMENT refusal is CI's verdict under the base's copy of the lane, so an edit to the lane is graded by the copy it replaces: repair what the base's copy refuses, and a registration only the head's copy carries has no local repair (dev/audit/rca/R10-RCA-2671-WAVE-SCRIPT.md, cause 3): the body names it under ## Red checks
-CI PREDICT: 5 predicted red(s) on governance / wave-script, ledger against 659aa761a9d8 -- repair before the handoff; the lines above name each arm's repair
-body_push: the predictor refuses this head (above); repair it, push the code, then the body
-body_push: REFUSED PREDICTOR
+  ERROR   [pr-body] /root/body2/BODY.md: `## Forward-carry` names no destination file. Write `none`, or the path of the brief, contract or roster the finding lands in.
+REFUSE pr-body: ERROR   [pr-body] /root/body2/BODY.md: `## Forward-carry` names no destination file. Write `none`, or the path of the brief, contract or roster the finding lands in. (1 error line(s) in all) -- no budget leaf raised over fa4cebecc8...8d5cf27619
+REFUSE carry: UNROUTED body item 192da37f (## Forward-carry) [section]: "The process-view rows listed above are assigned to P16 in the judge's table and fenced to P17 by the brief. Ca" -- CARRY-AUDIT: 1 finding item(s): 0 routed, 1 unrouted, 0 bad destination(s), at origin/handoff/audit-r11-roster 15aa12f44c
+preflight ok
+figures ok: FIGURES: 2 resolved, 1 not verified, 0 refused
+figure blocks ok: figure_block verify: 0 stored block marker(s) refused
+ref_privacy ok: ref_privacy --check at HEAD: 37 file(s) with a push site, 14 guarded, 5835 line(s) added since fa4cebecc866 judged, 0 refused
+ref_privacy (body) ok: no host identity in the body
+body_push: the pr-body lint refuses this body (above), as open_pr.sh's prepr step 7 would; repair it and push again
+body_push: REFUSED BODY-LINT
 exit 1
