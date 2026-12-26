@@ -1,7 +1,8 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "8ed7c97e5e321ecfa6b39a4217627ae4",
-  "updated_at": "2026-12-26T12:11:11Z",
-  "note": "dispatched to cloud-1"
+  "pushed_refs": [],
+  "updated_at": "2026-12-26T13:58:41Z",
+  "note": "PASS (rc=0) ref=08423c769a3881b8a40e2bc38d743dcdab46dc67 py=3.14.7 np=2.5.5"
 }
