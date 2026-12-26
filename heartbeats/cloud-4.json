@@ -1,14 +1,15 @@
 {
   "worker": "cloud-4",
-  "updated_at": "2026-12-26T15:15:09Z",
+  "updated_at": "2026-12-26T15:17:26Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 0,
   "active_jobs": [
     "fix-r12-owner-assistant-guide-1a-r2",
-    "fix-r12-text-comments-tooling-tools-r2"
+    "fix-r12-text-comments-tooling-tools-r2",
+    "review-r12-owner-disinfection-cycle-cd29bc73"
   ],
-  "load_avg": "13.99",
-  "mem_free_mb": 878,
-  "note": "completed review-r12-simplify-p09-45e02aa3 (blocked); 2/3 active"
+  "load_avg": "11.87",
+  "mem_free_mb": 9323,
+  "note": "full (3/3 active)"
 }
