@@ -4804,28 +4804,29 @@ R.check(
 
 # (b) and (c): the run levels' unit rows, then the solve.
 _cf_lv = _cf_dch.run_levels
+#: ``(run, lowest, Off mask, the most a block may draw)``: the last over the run only for heat that would be missing.
 _cf_rows = (
     ("modulating, no cap: the floor over 0.8 of nameplate is the run, 0.6 of it the lowest, the mask untouched",
-     _cf_lv(3.5, 3.0, False, None, None), (3.0, 1.8, None)),
-    ("clamped, no cap: the same levels (the commit stage lifts them)", _cf_lv(3.5, 3.0, True, None, None), (3.0, 1.8, None)),
+     _cf_lv(3.5, 3.0, False, None, None), (3.0, 1.8, None, 3.5)),
+    ("clamped, no cap: the same levels (the commit stage lifts them)", _cf_lv(3.5, 3.0, True, None, None), (3.0, 1.8, None, 3.5)),
     ("modulating, caps: a step under the lowest level is off, the rest bound the run",
-     _cf_lv(3.5, 3.0, False, [3.5, 0.0, 2.0, 1.0], None), (2.0, 1.8, [False, True, False, True])),
+     _cf_lv(3.5, 3.0, False, [3.5, 0.0, 2.0, 1.0], None), (2.0, 1.8, [False, True, False, True], 2.0)),
     ("clamped, caps: a step under the floor (2.9 is over the lowest level) is off, the rest bound the run",
-     _cf_lv(3.5, 3.0, True, [3.5, 2.9, 2.5, 3.2], None), (3.0, 1.8, [False, True, True, False])),
+     _cf_lv(3.5, 3.0, True, [3.5, 2.9, 2.5, 3.2], None), (3.0, 1.8, [False, True, True, False], 3.2)),
     ("clamped, a cap at the floor, over 0.8 of nameplate, bounds nothing",
-     _cf_lv(3.5, 3.0, True, [3.5, 3.0], None), (3.0, 1.8, None)),
+     _cf_lv(3.5, 3.0, True, [3.5, 3.0], None), (3.0, 1.8, None, 3.0)),
     ("every step capped off: the mask is all off, the run unbounded by them",
-     _cf_lv(3.5, 3.0, True, [0.0, 0.0], None), (3.0, 1.8, [True, True])),
+     _cf_lv(3.5, 3.0, True, [0.0, 0.0], None), (3.0, 1.8, [True, True], 3.5)),
     ("a quiet window's off step keeps its place, its cap not read",
-     _cf_lv(3.5, 1.2, False, [3.5, 0.9], np.array([False, True])), (2.8, 0.72, [False, True])),
-    ("a cap at the lowest level bounds the run there", _cf_lv(3.5, 0.0, False, [0.15, 3.5], None), (0.15, 0.15, None)),
-    ("a 0.2 kW nameplate runs at 0.8 of it, over the 0.1 kW planning floor", _cf_lv(0.2, 0.0, False, None, None), (0.16, 0.15, None)),
-    ("a clamped 0.05 kW floor under a 0.07 kW cap: the 0.1 kW planning floor wins", _cf_lv(0.2, 0.05, True, [0.07, 3.5], None), (0.1, 0.1, None)),
+     _cf_lv(3.5, 1.2, False, [3.5, 0.9], np.array([False, True])), (2.8, 0.72, [False, True], 3.5)),
+    ("a cap at the lowest level bounds the run there", _cf_lv(3.5, 0.0, False, [0.15, 3.5], None), (0.15, 0.15, None, 0.15)),
+    ("a 0.2 kW nameplate runs at 0.8 of it, over the 0.1 kW planning floor", _cf_lv(0.2, 0.0, False, None, None), (0.16, 0.15, None, 0.2)),
+    ("a clamped 0.05 kW floor under a 0.07 kW cap: the 0.1 kW planning floor wins", _cf_lv(0.2, 0.05, True, [0.07, 3.5], None), (0.1, 0.1, None, 0.1)),
 )
 
 
 def _cf_same(got, want):
-    return (abs(got[0] - want[0]) < 1e-9 and abs(got[1] - want[1]) < 1e-9
+    return (abs(got[0] - want[0]) < 1e-9 and abs(got[1] - want[1]) < 1e-9 and abs(got[3] - want[3]) < 1e-9
             and ((got[2] is None) if want[2] is None else (got[2] is not None and list(map(bool, got[2])) == want[2])))
 
 

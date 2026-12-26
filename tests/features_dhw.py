@@ -1100,6 +1100,33 @@ R.check(
     "and serves every step of the day where the limits leave it a way; null: with no hot water allowed none is made",
     all(got[0].max() < 0.05 for k, got in _lim_modes.items() if k != "a mode without hot water") and _lim_modes["a mode without hot water"][3].max() == 0.0,
     repr({k: round(float(got[0].max()), 3) for k, got in _lim_modes.items()}))
+_lim_brief = {k: _lim_sides({"dhw_pins": _lim_pins(0.0, 0, off)}, start=30.0) for k, off in (("enough at the run power", 0), ("short at any power", 22))}
+R.check(
+    "one rule for how hard a hot-water charge runs: where 0.8 of nameplate serves the day the latest charge draws no more; where the hot water is short already it draws the pump's maximum",
+    _lim_brief["enough at the run power"][3].max() <= 4.8 + 1e-9 and _lim_brief["enough at the run power"][0].max() < 0.05
+    and _lim_brief["short at any power"][3][22:24].min() > 5.99 and _lim_brief["short at any power"][0].max() > 0.5,
+    repr({k: (round(float(got[3].max()), 3), round(float(got[0].max()), 3)) for k, got in _lim_brief.items()}))
+
+
+def _lim_own(start):
+    """A day from 03:00 with a 500 l tank of its own at ``start``, served from 06:00 by a 2 kW pump: ``(hot-water plan, kW, hot water missed, K*h)``."""
+    opt = HeatPumpOptimizer(ThermalModel(ThermalParameters(
+        dhw_enabled=True, dhw_tank_volume=500.0, dhw_min_temp=45.0, dhw_setpoint=55.0, dhw_windows=[(6.0, 9.0), (17.0, 22.0)], dhw_daily_consumption=300.0, mixing_valve_mode="smart_write",
+        heat_loss_coefficient=0.15, max_electrical_power=2.0, cop_flow_carnot=True)), OptimizationConfig(min_temp=19.5, max_temp=23.0, target_temp=21.0))
+    r = opt.optimize(inputs=SolveInputs(
+        state=ThermalState(room_temperature=21.0, slab_temperature=24.0, upper_floor_temperature=21.0, lower_floor_temperature=21.0, dhw_temperature=start, outdoor_temperature=5.0,
+                           dhw_hours_since_legionella=24.0),
+        forecast=ForecastSeries(prices=np.where(np.arange(96) < 24, 0.6, 1.4), outdoor_temps=np.full(96, 5.0), wind_speeds=np.zeros(96), precipitation=np.zeros(96),
+                                solar_radiation=np.zeros(96)), start_time=datetime(2026, 1, 15, 3, 0)))
+    return np.asarray(r.dhw_power_schedule), float(np.maximum(np.minimum(opt._dhw_requirement[:96], 55.0) - np.asarray(r.dhw_temp_trajectory[1:97]), 0.0).sum()) / 4
+
+
+_lim_cold, _lim_warm = _lim_own(20.0), _lim_own(35.0)
+R.check(
+    "and the ordinary plan of a tank of its own keeps the same rule: short of the morning window it draws the pump's 2 kW until the window opens and misses under 1.5 K*h (2.4 at 1.6 kW); "
+    "null: where 1.6 kW serves the window it draws no more",
+    _lim_cold[0][:12].min() > 1.99 and _lim_cold[1] < 1.5 and _lim_warm[0].max() <= 1.6 + 1e-9 and _lim_warm[1] < 0.1,
+    repr((np.round(_lim_cold[0][:16], 2).tolist(), _lim_cold[1], float(_lim_warm[0].max()), _lim_warm[1])))
 _lim_due_walk = _lim_modes["a cycle due"][4][4][1:]
 R.check(
     "with a disinfection cycle due the latest charge takes the store to 60 C and holds it there for the cycle; null: without one it stays at the limit",
