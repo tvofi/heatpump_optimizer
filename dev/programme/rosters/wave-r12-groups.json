@@ -12900,13 +12900,15 @@
    "severity": "medium",
    "size": "M",
    "issues": [
-    4941
+    4941,
+    4942
    ],
    "fixes": [
     4932,
     4938,
     4939,
-    4941
+    4941,
+    4942
    ],
    "findings": [],
    "merged": {},
@@ -13794,7 +13796,7 @@
    "brief": "Move M8, the learner state: design d412c22068 (design/r12-move-m8-learner-state), design review approve 0bd8ef38b2. Held on the merge of R12-OWNER-CIRCULATION-PLANNING and on simplify part P06 (no roster row yet). Opus: it cuts state shared by all learners.",
    "resume": {
     "stage": "in-progress",
-    "note": "Fix review: merge 4193d9379b88a19c3da9b872f2291e93c9f27a00 (probe/pre-move-m8-4193d937-local 98181e31)."
+    "note": "Reviewed, merge: Fix review: merge 4193d9379b88a19c3da9b872f2291e93c9f27a00 (probe/pre-move-m8-4193d937-local 98181e31). Lands after circulation r3."
    },
    "carry": [
     "Ruling on M8-DR4 (coordinator, 2026-12-25): \"M8 starts on the merge of R12-OWNER-CIRCULATION-PLANNING; the edge is added. The move is scripted, so waiting costs a re-run, going first would make the other branch redo 21 functions by hand.\" M8-DR8 and M8-DR9 (the boundary check lets plain containers be changed): probe/design-review-r12-move-m8-d412c220-local 0bd8ef38b2."
@@ -15789,7 +15791,8 @@
    "carry": [
     "Design handed off 9b941ffa2790dad144d5986f6de0d0229ec7d284 (refs/heads/design/r12-owner-setup-tests); opus design review desrev-r12-owner-setup-tests-9b941ffa queued.",
     "Design review line 1: 'Design review: revise 9b941ffa2790dad144d5986f6de0d0229ec7d284: class-open; 25 of 30 shipped-off feature switches are on in no house, a lost setting passes the read proof, grid fee has no day, and the time budget is measured on houses that mostly do little' (design-verdict/r12-owner-setup-tests 1a6f6df0). Designer round 2 queued (opus). The nightly share of followed houses is ruled after point 4's new measurement (orchestrator).",
-    "From the combi root cause (refs/heads/probe/rca-r12-combi-plan-faults c9110dfb3e, under review): combi must be the option ON (CONF_DHW_COMBI_TANK_ENABLED), not only the tank type: the type is read only where the option is on, and of the 73 rows of today 0 are combi houses. The check is the SUM of heating and hot water at every step. The plan must be a full day in quarter hours: 1 hour and 6 hours find 0 of 55 rows over the maximum, 24 hours finds 15. For a tank that feeds the rooms, one step against many small ones, with one row with no outlet limit and the tank near its own rating. The 55 rows run nightly, not on every change. In general: an axis level that changes no solver input must be printed as not covered."
+    "From the combi root cause (refs/heads/probe/rca-r12-combi-plan-faults c9110dfb3e, under review): combi must be the option ON (CONF_DHW_COMBI_TANK_ENABLED), not only the tank type: the type is read only where the option is on, and of the 73 rows of today 0 are combi houses. The check is the SUM of heating and hot water at every step. The plan must be a full day in quarter hours: 1 hour and 6 hours find 0 of 55 rows over the maximum, 24 hours finds 15. For a tank that feeds the rooms, one step against many small ones, with one row with no outlet limit and the tank near its own rating. The 55 rows run nightly, not on every change. In general: an axis level that changes no solver input must be printed as not covered.",
+    "Issue 4942: the sum of heating and hot water is checked also with a lower power limit set for the steps (power_caps_extra at 3 kW on a 5 kW pump); a combi plan can use up to twice that limit on v11.3.0."
    ]
   },
   {
