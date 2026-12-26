@@ -44,3 +44,4 @@
 1798264217 HB waits for done-last
 1798264222 HB alive
 1798264620 HB waits for done-last
+1798264708 HB handoff 1ddb1da33f2b6f308417bd1cb553607bc7cea85b; body refused by the predictor on the lower branch's 32 reds, none against P08's head; kept at handoff-wip/r12-one-engine-p1-body 2a93b21426
