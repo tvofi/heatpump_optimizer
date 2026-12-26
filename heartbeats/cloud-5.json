@@ -1,13 +1,13 @@
 {
   "worker": "cloud-5",
-  "updated_at": "2026-12-26T14:40:21Z",
+  "updated_at": "2026-12-26T15:19:25Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 2,
   "active_jobs": [
     "ciproxy-d2-suite-form5"
   ],
-  "load_avg": "42.74",
-  "mem_free_mb": 5507,
-  "note": "completed ciproxy-batch-h-pin; running ciproxy-d2-suite-form5"
+  "load_avg": "33.46",
+  "mem_free_mb": 7816,
+  "note": "resumed and polling (1 active job)"
 }
