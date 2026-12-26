@@ -1,5 +1,28 @@
 A started anti-legionella cycle now runs until it is confirmed, and a missing tank reading no longer counts as a hot tank. Owner item R12-OWNER-DISINFECTION-CYCLE, with part 2 (the missing reading) and the slab piping added by the orchestrator's notes of 25 December. One head holds all of it; the earlier handoffs a2db412a and ab74c976 had the faults named below. It is joined with the v11.1.1 head 95d258172f; the round-4 note below says what changed since 3a502952.
 
+**Round 5.** On 2a6d5846, after the review's block. Three changes. The sections below describe the head of round 4; where they differ from this one, this one holds.
+
+1. **A plan made before the last credit opens no cycle.** The credit can land in a step the plan leaves idle; the same plan's next disinfection step then opened a new cycle, held up to 12 h and closed with a false "could not be confirmed". The guard now opens only when the last credit is no later than the start of the grid of the plan in force (the action the coordinator hands the guard carries `plan_start`; `grid_start`, `predates`). Without it the cycle reopens: `dev/audit/harnesses/disinfection_reopen.py` at 45 min reads `boost True holding True` on 2a6d5846 and `boost False holding False` here.
+2. **A hold ends on every store once the tank has stopped climbing**, not only where a slab takes the store's water unvalved. It stays due, is not credited, is tried again in about a day, and its notice names the hours it ran (not the 12 h bound). The "stopped" notice no longer says the heat pump ended the charge; in six languages it says the optimizer ended the cycle. `docs/how-it-works.md` says the same. The time is the existing `STALL_MINUTES` = 60: a climb is more than 1 K (one step of a sensor showing whole degrees) above the lowest reading; slower than that the 12 h bound adds under 12 degrees, and a defrost or draw that a climbing store recovers from within the hour does not end it (checked: pauses of 15, 45 and 55 min with an 8 K draw hold, 70 min ends).
+3. **Tests only:** the reviewer's harness is folded into `dev/audit/harnesses/disinfection_guarded.py`, `disinfection_solve.py`, `disinfection_reopen.py` and `disinfection_guarded_houses.json` (under `dev/audit/`, INERT). One change from the source: the guard reads the store before the quarter's plan, as the coordinator does.
+
+Rules and constants this round adds: the plan-age rule of point 1 (without it, the reopened cycle above); no constant, threshold or setting; point 2 removes a condition (without it, a pump that cannot reach the temperature is held 12 h and completes nothing).
+
+**Part not done.** The orchestrator's fourth item (row 53, overdue cycle placed at step 3 instead of step 0, 3.34 K*h of tap heat) is a change to the planner's placement and is handed on for a round 6. Nothing here touches the planner.
+
+**Lives with the guard in the loop** (`disinfection_guarded.py`; before = point 2 absent, after = this head). Rows not listed are identical.
+
+| row, due, cycle | held h before / after | water short K*h | kWh | bill |
+|---|---|---|---|---|
+| 413, due 28 h | 36 / 32.5 | 22.71 / 23.81 | 210.3 / 197.8 | 195.19 / 187.09 |
+| 301 and 53, due 8 h | 36 / 15.25 | 89.8 / 90.36 | 222.3 / 206.1 | 363.59 / 332.16 |
+
+The cold house (credited after 7.5 h and 6.75 h), 413 and 165 due in 8 h (5.0 h), 853 and the three lives without a cycle are identical. 413 due 28 h misses 1.1 K*h more and 301/53 0.56 K*h more; neither completes a cycle before or after. 413 due 28 h is still held 32.5 h over two tries (a store that keeps climbing runs to its bound), and still costs more than main's 122 kWh; carried to round 6 with row 53. The D12 matrix was re-run at this head (`dev/audit/harnesses/disinfection_cycle.py --hours 6`, one window for every row): each row reads as in the table below, except "pump tops out at 57 °C", never / 113 (was never / 114). The rows without a cycle keep their figures. The cost stated below for a pump that cannot reach the temperature, up to 2.8 kWh of standby heat over a 12 h hold, no longer applies to a tank that stops climbing: the hold ends after the hour.
+
+**Merge with main.** This head is not merged with v11.2.0; `git merge-tree` against origin/main reports conflicts in `legionella.py`, `store.py`, `docs/configuration.md`, `tests/features_dhw.py` and `tests/features_inputs.py`.
+
+**Round 5 figures.** Unpinned mutation sites: 470 at 2a6d5846 and 470 here (the sites this round added or edited are pinned by `tests/features_dhw.py`, 0 left), `tests/mutation_table.py --pin-killed --base 2a6d5846fddaf71f6361e6d1a7b8c54ed9c9e455 --scripts tests/features_dhw.py`. Architecture score against 2a6d5846: +0.0000 (`tools/audit/archscore/score.py --diff`; a separate constructor argument scored -0.17 and was not taken). `class_excess_loc` recorded 15599 -> 15597. The red history of earlier commits was not read in this box.
+
 **Round 4.** Merged 95d258172f (clean). The joined tree failed `tests/structure.py` by one line, `inherited_excess_loc` 809 > 808: the merged budget file held 808, while this group's head and v11.1.1 each counted one line off the figure at their common base and the joined tree measured one. Paid in this group's code: `DHWTemperatureSensor.extra_state_attributes` binds `coordinator.data` once (`if data := ...`) where it read it twice. No behaviour change, no budget raised. That made `module_excess_loc` 20167 -> 20166, recorded. The line's `GUARD_OFF` pin was re-made (killed by `tests/entities.py`). Round 4 adds no rule and no constant. The figures in the sections below that round 4 does not restate (the matrix, the closed-loop tables, the write counts other than 24, the restart plan) were measured at 3a502952 on 638ef80fdb and were not re-taken: the round-4 edit touches no solver, plan input or plant model.
 
 **The fault.** The cycle was planned at the pump's full charge rate and the duty ended when that planned time ended, whatever the tank read. A slow climb near the top, a tank that loses about 1 K an hour and a house that wants heat at the same time kept the tank a few degrees short. On a step shared with heating, the arbiter also split the pump by the plan's share. The attempt was recorded as short and tried again a day later.
@@ -97,7 +120,7 @@ The four seams the round-1 verdict names against that branch, answered for whoev
 
 ## Head
 
-2a6d5846fddaf71f6361e6d1a7b8c54ed9c9e455, joined with v11.1.1 95d258172f6954be06457e459bf3642b65434a26; main merge base 638ef80fdb1f990188cb8d0341f410251e81b5bf. Stamped 2026-12-25 18:17 UTC.
+e469fd153cedbdaa23b6ccb256aa2cb02306e846, round 5 on 2a6d5846fddaf71f6361e6d1a7b8c54ed9c9e455; merge base with `main` 95d258172f6954be06457e459bf3642b65434a26. Not merged with v11.2.0, which conflicts (see Round 5). Run at the code of this head: `tests/structure.py`, `class_ratchet`, `features*`, `doc_claims`, `manual_plan`, `cycle_lane`, `env_drift`, `entities` pass; `golden` drift, `typing_ruler`, `comment_ratchet`, `finite_boundary`, `guard_pins` pass. `stress.py` and `harness_headers.py` are left to CI.
 
 ## Mutation proof
 
@@ -119,6 +142,8 @@ The faults of ab74c976 fail first on that head's production code, with this head
 - `FAIL R12: unvalved, HA stopped three hours during the charge is no stall ...`: the slab row; the other layout passes
 - `FAIL R12: a programme seen on before HA stopped, and off after, ended by itself`
 - `FAIL R12: a 65 °C tank writes the record at most 24 times a day`: 499
+
+**Round 5.** Each new rule was red before its fix, with this head's checks in `tests/features_dhw.py`: without the plan-age rule, "a cycle just credited is not opened again by the plan made before the credit" fails; with the stall ending a hold only where the slab is unvalved, "on every store a cycle ends once stalled" fails.
 
 ## Null control
 
