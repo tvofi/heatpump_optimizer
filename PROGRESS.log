@@ -2,3 +2,4 @@
 1798271498 HB alive
 1798271500 CKPT setup: unshallow and fetch main + PR 4937 head started detached snapshot 01a2e7edaeb8
 1798271509 HB waits for done-setup
+1798271662 CKPT six alternating replay runs launched detached (MAIN/HEAD x3) snapshot 64f37b885bc4
