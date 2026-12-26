@@ -44,3 +44,4 @@
 1798263924 HB waits for done-whole
 1798264197 HB waits for done-whole
 1798264259 HB alive
+1798264307 DONE DONE ciproxy-outsidefinal-7915e45c: record on ciproxy/outsidefinal-7915e45c, all planned steps rc=0, VERDICT PART-PASS (plan lacks run.sh, structure, class_ratchet, as the brief expects); no BOX missing, no NOT RUN
