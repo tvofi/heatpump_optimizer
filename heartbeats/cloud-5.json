@@ -1,15 +1,14 @@
 {
   "worker": "cloud-5",
-  "updated_at": "2026-12-26T13:24:41Z",
+  "updated_at": "2026-12-26T13:28:55Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
     "ciproxy-batch-h-pin",
-    "ciproxy-d2-suite-form5",
-    "ciproxy-disinfection-57c-form5"
+    "ciproxy-d2-suite-form5"
   ],
-  "load_avg": "17.31",
-  "mem_free_mb": 12083,
-  "note": "running 3/3 ciproxy jobs"
+  "load_avg": "17.51",
+  "mem_free_mb": 11221,
+  "note": "completed ciproxy-disinfection-57c-form5; running 2/3"
 }
