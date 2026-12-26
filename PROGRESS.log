@@ -18,3 +18,4 @@
 1798268561 CKPT learned arm in the harness; sweep 2 running snapshot cfbb9da385fb
 1798268566 HB waits for done-jobs2
 1798268628 HB alive
+1798268710 CKPT cause traced: base 0.04 K above the floor, head 0.01; testing one width (0.05 a zone), which is the base rule for two floors snapshot e670b06108f2
