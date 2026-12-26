@@ -142,4 +142,4 @@ NOTE the plan names no coverage, no mutation: ask another record or GitHub for t
 REASON: nightly_ha floor rc=1: FAIL run:driver_reported  [0 result markers in the container's output]
 REASON: nightly_ha stable rc=1: FAIL run:driver_reported  [0 result markers in the container's output]
 REASON: stress rc=1: FAIL no scenario exceeds its own recorded cost by the budget factor  [winter/tariff+cycle at 254.4x its reference vs its own budget 207.3x (recorded 69.1x x 3); confirmed at median 255.9x over 3 re-solves (min 253.5x, max 258.3x); winter/tariff+pv+cycle at 261.5x its reference vs its ow
-VERDICT: INCOMPLETE
+VERDICT: FAIL
