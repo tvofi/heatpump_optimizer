@@ -1,7 +1,8 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "492976a29e3eb2a0677003a195e08fc5",
-  "updated_at": "2026-12-26T16:19:40Z",
-  "note": "dispatched to cloud-1"
+  "pushed_refs": [],
+  "updated_at": "2026-12-26T16:27:00Z",
+  "note": "blocked (conflict in tools/ci/selftest_closures.json) ref=97309410e7a6ad49f0ce64b214a6642f8cfbb5b6"
 }
