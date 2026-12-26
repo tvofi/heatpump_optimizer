@@ -1,3 +1,58 @@
+## v11.3.1
+
+**Why now tells the real reason the house is being heated, and a delayed switch of the heat pump no longer stops the learning for longer than needed.**
+
+**Do first:** nothing is required. No setting is renamed or removed. If the card looks unchanged after the update, reload the browser without its cache.
+
+**Fixed:** *Why now* could say "Keeping the house at target" while the house was heated early for the next day. It now names the zone, the temperature and the time the heating run is for, for example "Heating now so the upper floor stays above 18 °C at 14:00 tomorrow". Reported by an outside user.
+
+**Fixed:** when the heat pump's minimum run or pause time delayed a switch, all learning paused until two plan intervals after the last attempt. Now only the measurements that overlap the delay are left out. Reported by an outside user.
+
+**Fixed:** the learned internal gains no longer climb to their highest value in hours that were never measured.
+
+**Changed behaviour:** a repair notice appears when the heat pump's return and the floor loop's return are set to the same sensor in a house with a buffer tank or a mixing valve, where the two temperatures differ. Nothing is blocked; check which sensor belongs where.
+
+### Integration changes
+
+- #4937 This merge holds the changes below.
+  - Why now: the reason of a heating run is read from the plan itself, for each zone and for hot water apart, in all six languages.
+  - Learning: a measurement is left out only where a delayed switch overlaps it.
+  - Setup: the help text of the combi tank option says which kind of tank it is for.
+- #4940 This merge holds the changes below.
+  - Learning: a clock set back no longer teaches a wrong heat output; a zone group beside one with an unread thermometer now learns; a hot-water charge is settled 30 minutes after it ends.
+  - Hot water: a disinfection stamped ahead of the clock no longer holds off the next one.
+  - Prices: a price row that is plausible after the currency factor is kept, and the what-if preview refuses a wood price that is not a number in the allowed range.
+  - Internal: special cases that gave no measured benefit are removed from the learners, the grid fee and the experiment.
+
+## v11.3.0
+
+**A heat pump the optimizer has switched off is switched on again when Home Assistant stops, and learning and costs read the power meter over the whole interval.**
+
+**Do first:** nothing is required. No setting is renamed or removed. If the card looks unchanged after the update, reload the browser without its cache.
+
+**Changed behaviour:** when Home Assistant stops or restarts while the optimizer has the heat pump's power switch off, the switch is now turned back on. Before, the pump stayed off for as long as Home Assistant was down. If you turned the switch off yourself, it is left alone. A power cut or a hard kill cannot do this. The pump then runs on its own control until Home Assistant is back, which can cost a little more when the stop falls in expensive hours.
+
+**Fixed:** learning and the cost figures used the one power reading at the end of each interval. They now use the meter's mean over the interval.
+
+**Fixed:** a planned hot-water run that the pump cannot start no longer takes that time from heating, and a compressor frequency target now matches the planned power.
+
+### Integration changes
+
+- #4935 This merge holds the changes below.
+  - Devices: the power switch is handed back when Home Assistant stops; a frequency target between two learned points matches the planned power.
+  - Learning and costs: the slab estimate, the heat-loss learning and the settled cost read the power meter's mean over the interval.
+  - Planning: a hot-water run the pump cannot start leaves its time to heating; the price tiles and the fuse advice are calculated after the plan is shown and acted on.
+  - Internal: the solve steps and the card's code are split into smaller parts; nothing looks or works differently.
+
+### Development and tests
+
+- #4898 Records which files the tools' own tests read.
+- #4921 Corrects the architecture score used during development.
+- #4924 Tests and development tools that stayed green although something was wrong.
+- #4925 Records decisions.
+- #4933 Records merged changes.
+- #4936 Records decisions and the development plan.
+
 ## v11.2.0
 
 **Held devices are handed back when the optimizer lets go, setup pages keep your answers, and sensors that stop working are reported.**

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/slot_drivers.py:mark_later_floor GUARD_OFF 12e45eb4",
+  "killed_by": "tests/features_surface.py",
+  "old": "    if why is None or why.floor is None:",
+  "reason": "Measured with `mutation_table.py --anchor --scripts` on fcb5eb6d: GUARD_OFF took tests/features_surface.py from rc=0 failed=0 to killed; the check `a run with no floor to name, or no judged run, leaves the plan's reasons as they were` prints FAIL under the mutant, ahead of the later crash."
+}

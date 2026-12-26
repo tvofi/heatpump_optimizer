@@ -781,7 +781,7 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         # The duty ledger's closed rows (``duty_ledger.close``), each checked
         # again by ``duty_ledger.restored_row``.
         "log/#/start": _AT._replace(ahead_told=True), "log/#/verdict": Domain("choice", choices=STORED_VERDICTS),
-        "log/#/planned": Domain("choice", null=True, choices=("dhw", "space", "both")),
+        "log/#/planned": Domain("choice", null=True, choices=("dhw", "space", "both", "idle")),
         "log/#/actual": Domain("choice", null=True, choices=("dhw", "space", "idle")),
         "log/#/tank_open": Domain("real", null=True), "log/#/tank_close": Domain("real", null=True),
         "log/#/dhw_min": Domain("int", 0, PLAN_STEP_MINUTES), "log/#/seen_min": Domain("int", 0, PLAN_STEP_MINUTES),
