@@ -40,6 +40,8 @@ Not opened as a pull request. At this head tests/entities.py, policy_lint.mjs an
 - ci predict, INERT READS tests/entities.py: predicted for tools/audit/seat/row_position.py and run_twins.py because they changed beside siblings entities.py lists; the repair is ci_predict.py --apply-inert on tests/closures.json, outside this half. Not run.
 - At the round-1 head: tools/audit/check_scopes.py --self-test fails the same arms with the base copy of the tool. tools/audit/seat/pr_args.sh --self-test was stopped at its time limit with no failure up to then.
 
+- ci predict, AGREEMENT UNMERGED against origin/main bb113e71a625d0147772f1ef50977e09192b802e: the head does not merge. tools/ci/selftest_closures.json conflicts already at cf72e91a17 (the stacked base); tools/audit/seat/r10_deeplink_mutants.py conflicts with this work's comment edits, from the round-1 commit on. Not merged here.
+
 ## Forward-carry
 
 none
