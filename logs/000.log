@@ -11,3 +11,13 @@ ran tests/plan_view.py exit=0 wall=2s
 ran tests/wood_advisor.py exit=0 wall=0s
 ran tests/config_flow_steps.py exit=0 wall=37s
 ran tests/assistant.py exit=0 wall=4s
+ran tests/cycle_lane.py exit=0 wall=173s
+ran tests/features_plan.py exit=0 wall=780s
+ran tests/structure.py exit=0 wall=33s
+ran tests/ha_contract.py exit=0 wall=0s
+ran tests/typing_ruler.py exit=0 wall=19s
+ran tests/open_meteo.py exit=0 wall=0s
+ran tests/solar_alignment.py exit=0 wall=1s
+ran tests/guard_pins.py exit=0 wall=10s
+ran tests/manual_plan.py exit=0 wall=15s
+ran tests/debug_collect.py exit=0 wall=2s

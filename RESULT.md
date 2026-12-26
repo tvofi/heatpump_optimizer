@@ -5,7 +5,7 @@ target=f0fca11d46be6658cabd43f0c2dffb939a735ff1
 main=fa4cebecc866c65898c444af7b823637e8886d04
 tree=732f57a576fc9e0d96a06c62eb34df4a54f3adbc
 
-coverage (the coverage job's measuring step): NOT RUN to its end yet: running for 12 min, last line: ran tests/assistant.py exit=0 wall=4s
+coverage (the coverage job's measuring step): NOT RUN to its end yet: running for 15 min, last line: ran tests/debug_collect.py exit=0 wall=2s
 coverage-ratchet: NOT RUN
 stress: NOT RUN
 
