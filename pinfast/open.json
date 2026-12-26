@@ -110,7 +110,8 @@
     "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_model.py",
-    "tests/features_surface.py"
+    "tests/features_surface.py",
+    "tests/optimality.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -140,7 +141,6 @@
     "tests/guard_pins.py",
     "tests/harness_headers.py",
     "tests/manual_plan.py",
-    "tests/optimality.py",
     "tests/plan_view.py",
     "tests/solar_alignment.py",
     "tests/stress.py",
@@ -159,7 +159,8 @@
     "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_model.py",
-    "tests/features_surface.py"
+    "tests/features_surface.py",
+    "tests/optimality.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -190,7 +191,6 @@
     "tests/guard_pins.py",
     "tests/harness_headers.py",
     "tests/manual_plan.py",
-    "tests/optimality.py",
     "tests/plan_view.py",
     "tests/solar_alignment.py",
     "tests/stress.py",
@@ -205,6 +205,7 @@
    "anchor": "custom_components/heatpump_optimizer/zone_solver.py:steady_loss_kw RETURN_DEL 275f0cb9",
    "new": "pass",
    "passed": [
+    "tests/features_surface.py",
     "tests/typing_ruler.py"
    ],
    "crash": {
@@ -212,7 +213,8 @@
    },
    "timed_out": [],
    "cannot_judge": [
-    "tests/entities.py"
+    "tests/entities.py",
+    "tests/features_plan.py"
    ],
    "why": "",
    "table_says": "killed by tests/features_model.py",
@@ -236,8 +238,6 @@
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
-    "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/harness_headers.py",
