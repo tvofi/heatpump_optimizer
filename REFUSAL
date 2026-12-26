@@ -1,0 +1,9 @@
+PREDICT governance / instrument-self-tests SEAT MUTANT SELF-TEST r10_deeplink_mutants.py: FAIL R6_more_info_instead_of_nav: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+PREDICT tests / closures INERT READS tests/entities.py: tools/audit/seat/row_position.py (a new file beside 68 it lists)
+PREDICT tests / closures INERT READS tests/entities.py: tools/audit/seat/run_twins.py (a new file beside 68 it lists)
+CI PREDICT: an INERT READS entry is written with `python3 tools/pr/ci_predict.py --apply-inert` and committed: the entry CI's Linux recording would merge, before the push, where the bot's repair after it costs a red closures run and a commit on the reviewed head
+CI PREDICT: a REF PRIVACY refusal is repaired as `python3 -I tools/audit/seat/ref_privacy.py --check` names it: a push site guarded and registered in PUSHERS, a published host path scrubbed
+CI PREDICT: 3 predicted red(s) on governance / instrument-self-tests, tests / closures against 5b44b10d9568 -- repair before the handoff; `--apply-inert` repairs the 2 INERT READS, the lines above the rest
+body_push: the predictor refuses this head (above); repair it, push the code, then the body
+body_push: REFUSED PREDICTOR
+exit 1
