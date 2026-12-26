@@ -74,8 +74,8 @@ self-test state-doc-writer rc=0 (13 s, logs/065.log)
 self-test outside-contract rc=0 (5 s, logs/066.log)
 self-test tick-loop rc=0 (115 s, logs/067.log)
 self-test beat-job-rows rc=0 (67 s, logs/068.log)
-self-test selftest-absorb: NOT RUN
-self-test hooks-setup: NOT RUN
+self-test selftest-absorb rc=0 (3 s, logs/069.log)
+self-test hooks-setup rc=0 (152 s, logs/070.log)
 self-test agy-local-ports: NOT RUN
 self-test throwaway-git-helper: NOT RUN
 self-test merge-train: NOT RUN
