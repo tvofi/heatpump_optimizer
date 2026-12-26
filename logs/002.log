@@ -1,0 +1,27 @@
+| tree | round | scenario | cpu ms | ref ms | ratio | ratio/recorded | evals | simulate |
+|---|---|---|---|---|---|---|---|---|
+| NEW | 1 | shoulder/tariff+pv+cycle | 10804.634 | 32.008 | 337.557 | 0.463 | 3194 | 14401704 |
+| NEW | 1 | winter/tariff+cycle | 8220.467 | 34.431 | 238.752 | 1.152 | 2618 | 11870834 |
+| NEW | 1 | winter/tariff+pv+cycle | 7990.792 | 34.878 | 229.108 | 1.081 | 2618 | 11870834 |
+| NEW | 2 | shoulder/tariff+pv+cycle | 10509.499 | 61.343 | 171.324 | 0.235 | 3194 | 14401704 |
+| NEW | 2 | winter/tariff+cycle | 8640.212 | 34.625 | 249.536 | 1.204 | 2618 | 11870834 |
+| NEW | 2 | winter/tariff+pv+cycle | 8519.614 | 29.354 | 290.239 | 1.369 | 2618 | 11870834 |
+| NEW | 3 | shoulder/tariff+pv+cycle | 9864.724 | 29.415 | 335.365 | 0.460 | 3194 | 14401704 |
+| NEW | 3 | winter/tariff+cycle | 7568.69 | 28.94 | 261.535 | 1.262 | 2618 | 11870834 |
+| NEW | 3 | winter/tariff+pv+cycle | 7570.655 | 29.767 | 254.328 | 1.200 | 2618 | 11870834 |
+| OLD | 1 | shoulder/tariff+pv+cycle | 9913.736 | 29.331 | 337.992 | 0.464 | 3194 | 14401704 |
+| OLD | 1 | winter/tariff+cycle | 7779.418 | 30.522 | 254.881 | 1.230 | 2618 | 11870834 |
+| OLD | 1 | winter/tariff+pv+cycle | 7907.229 | 29.4 | 268.95 | 1.269 | 2618 | 11870834 |
+| OLD | 2 | shoulder/tariff+pv+cycle | 9939.12 | 30.117 | 330.019 | 0.453 | 3194 | 14401704 |
+| OLD | 2 | winter/tariff+cycle | 7984.155 | 34.998 | 228.134 | 1.101 | 2618 | 11870834 |
+| OLD | 2 | winter/tariff+pv+cycle | 7922.529 | 31.195 | 253.97 | 1.198 | 2618 | 11870834 |
+| OLD | 3 | shoulder/tariff+pv+cycle | 10555.364 | 30.512 | 345.944 | 0.475 | 3194 | 14401704 |
+| OLD | 3 | winter/tariff+cycle | 8063.977 | 30.719 | 262.507 | 1.266 | 2618 | 11870834 |
+| OLD | 3 | winter/tariff+pv+cycle | 7995.984 | 29.501 | 271.045 | 1.278 | 2618 | 11870834 |
+
+| scenario | OLD median ratio | NEW median ratio | NEW/OLD | counts equal |
+|---|---|---|---|---|
+| shoulder/tariff+pv+cycle | 338.0 | 335.4 | 0.9922 | True |
+| winter/tariff+cycle | 254.9 | 249.5 | 0.9790 | True |
+| winter/tariff+pv+cycle | 268.9 | 254.3 | 0.9456 | True |
+VERDICT: BATCH winter/tariff+pv+cycle (NEW/OLD 0.9456, counts equal True)
