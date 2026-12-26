@@ -15,3 +15,4 @@
 1798249343 HB waits for done-ciproxy-d2-gate-3of4
 1798249354 CKPT RESULT published: VERDICT FAIL, stress rc=1 (4 of 136 checks)
 1798249357 CKPT DONE: ciproxy-d2-ca2af75a-gate-3of4 part 3/4, ref ab6b8f88 published
+1798249363 DONE finished
