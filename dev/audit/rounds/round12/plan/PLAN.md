@@ -2972,6 +2972,7 @@ Read at df365ea651: 190 groups, 46 of them not named here before, 35 of those un
 | R12-OWNER-MERGE-METHODS | L | not started, waits for the batch builder and R12-LEDGERED-SURVIVORS | tvofi's order: compare the merging methods and decide on one. The last days' figures are added at the end of the round | 12-28T13:56Z | yes, before the playbook |
 | R12-OWNER-STATELESS-DOCS, part 1 | S | ready; no seat had claimed it | tvofi, 25 December: "Yes, remove the Cursor copy of the rules". It starts on the tools batch and merges behind it, together with part 2 of R12-LEDGERED-SURVIVORS | 12-28T03:49Z | yes |
 | R12-OWNER-STATELESS-DOCS, the rest | L | survey ready at 23fe5d9eac | tvofi's order of 25 December: clear stale, orphaned and dead documents, and make standing rules hold for any round | 01-02T17:07Z | yes, on the critical path |
+| R12-OWNER-STATELESS-DOCS-P2-MOVES | M | job queued 26 December, after the part 1 moves | the records part of the approved cut: closed carries, built designs and spent ruling sections move to dev/archive | before the cleanup | yes |
 | R12-TEXT-verify-dev | M | not started | plan move of 24 December: the last check of the comments in tests and tools and of the developers' texts | 01-01T07:18Z | yes |
 | R12-TEXT-verify-strings | M | not started | the same move: the last check of the product's own words and their translations | 01-01T11:45Z | yes |
 | R12-SEAM-structure-counters-F | M | merge verdict at cdd6d94230, waits for a batch | findings of the finder phase on the counters in `tests/structure.py` | 12-26T11:15Z | yes |
