@@ -57,3 +57,5 @@
 02:11:15 KILLED custom_components/heatpump_optimizer/coordinator.py:1221 RETURN_DEL by tests/typing_ruler.py (27s): errors did not grow; by_code[empty-body] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 02:13:32 harmless comment under tests/features_inputs.py: LIVES 43s
 02:13:32 KILLED custom_components/heatpump_optimizer/coordinator.py:6089 RETURN_DEL by tests/features_inputs.py (44s): an unavailable, stale or missing COP sensor read through the input reader freezes the COP fold on its own key (learners_frozen, the reason naming heat_pump_cop_
+02:16:51 harmless comment under tests/features_actuation.py: LIVES 101s
+02:16:51 KILLED custom_components/heatpump_optimizer/arbiter_record.py:156 RETURN_DEL by tests/features_actuation.py (99s): held write: held 14:17, landed 14:25: the 14:47 replan is frozen, the 15:17 one not; held write: a switch that never follows the landed write freezes no later i

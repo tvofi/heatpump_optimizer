@@ -1,4 +1,9 @@
 {
+  "custom_components/heatpump_optimizer/arbiter_record.py:ArbiterState.departed RETURN_DEL 8ff8f954": {
+    "killed_by": "tests/features_actuation.py",
+    "old": "        return dt_util.utcnow() if self.supply_held else self.held_at",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=7."
+  },
   "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._learning_frozen RETURN_DEL a6c4736f": {
     "killed_by": "tests/features_inputs.py",
     "old": "        return learning_freeze.reason(_freeze_facts(self, since or pump_arbiter.state_for(self).interval_from), keys, sample, evidence)",
