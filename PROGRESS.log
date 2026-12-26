@@ -1,3 +1,4 @@
 1798254026 INIT r12-ciproxy-pinfast-dc-cbd989bd
 1798254039 CKPT pinfast run started detached (ciproxy/pinfast-dc-cbd989bd, head cbd989bd) snapshot 54361c07001f
 1798254071 HB alive
+1798254075 HB waits for done-pinfast
