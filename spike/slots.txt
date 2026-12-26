@@ -1,0 +1,2 @@
+form slots of a temperature: 18 | in the range table: 21
+without a rule or a reason: none | in both tables: none

@@ -1,0 +1,88 @@
+diff --git a/custom_components/heatpump_optimizer/assistant_flow.py b/custom_components/heatpump_optimizer/assistant_flow.py
+index 3e135ce33e..2c15dc9527 100644
+--- a/custom_components/heatpump_optimizer/assistant_flow.py
++++ b/custom_components/heatpump_optimizer/assistant_flow.py
+@@ -662,6 +662,7 @@ class ConfigAssistantMixin(_ConfigFlowBase):
+         """Setup assistant that asks an AI Task entity; notes and entity are not stored."""
+         lang = getattr(getattr(self.hass, "config", None), "language", "en") or "en"
+         brief = assistant.build_setup_brief()
++        shown = getattr(self, "_assistant_shown", "") or assistant.render_setup_prompt(brief, lang)
+         errors: dict[str, str] = {}
+         if user_input is not None:
+             entity = str(user_input.get(assistant.AI_TASK_FIELD) or "").strip()
+@@ -670,6 +671,8 @@ class ConfigAssistantMixin(_ConfigFlowBase):
+             notes = str(user_input.get(assistant.NOTES_FIELD) or "")
+             try:
+                 instructions = assistant.render_setup_prompt(brief, lang, notes)
++                if instructions != shown:
++                    return self._show_setup_prompt(instructions, user_input, {"base": "assistant_read_text"})
+                 text = await async_answer_from_ai_task(self.hass, entity, instructions, assistant.SETUP_KEYS)
+             except (AssistantTransportError, assistant.DescriptionTooLong) as err:
+                 errors.update(transport_errors(self.hass, err))
+@@ -683,12 +686,17 @@ class ConfigAssistantMixin(_ConfigFlowBase):
+                     self._assistant_setup_suggestions = {item.key: item.value for item in parsed.accepted}
+                     return await self.async_step_quick_setup()
+ 
+-        fields: dict[Any, Any] = {vol.Optional(assistant.NOTES_FIELD, default="", description={"suggested_value": (user_input or {}).get(assistant.NOTES_FIELD, "")}): self._assistant_multiline()}
++        return self._show_setup_prompt(shown, user_input or {}, errors)
++
++    def _show_setup_prompt(self, text: str, typed: Mapping[str, Any], errors: dict[str, str]) -> ConfigFlowResult:
++        """The form with ``text``, the whole of what a submit of the same description sends."""
++        self._assistant_shown = text
++        fields: dict[Any, Any] = {vol.Optional(assistant.NOTES_FIELD, default="", description={"suggested_value": typed.get(assistant.NOTES_FIELD, "")}): self._assistant_multiline()}
+         if ai_task_available(self.hass):
+-            fields[vol.Optional(assistant.AI_TASK_FIELD)] = ai_task_entity_selector()
++            fields[vol.Optional(assistant.AI_TASK_FIELD, description={"suggested_value": typed.get(assistant.AI_TASK_FIELD)})] = ai_task_entity_selector()
+         return self.async_show_form(
+             step_id="assistant_setup_ai_task",
+             data_schema=vol.Schema(fields),
+             errors=errors,
+-            description_placeholders={"summary": assistant.render_setup_prompt(brief, lang)},
++            description_placeholders={"summary": text},
+         )
+diff --git a/tests/assistant.py b/tests/assistant.py
+index 96c4a07a97..e18d8dfde7 100644
+--- a/tests/assistant.py
++++ b/tests/assistant.py
+@@ -1610,6 +1610,17 @@ def _field_keys(form):
+     return {str(getattr(m, "schema", m)) for m in form["data_schema"].schema}
+ 
+ 
++async def _send(setup, calls, typed):
++    """Submit a description twice: the first submit shows the text and sends nothing, the second sends that very text."""
++    before = len(calls)
++    page = await setup.async_step_assistant_setup_ai_task(typed)
++    text = page["description_placeholders"]["summary"]
++    R.check("shown: a new description is shown filled in and nothing is sent", len(calls) == before and page["errors"] == {"base": "assistant_read_text"})
++    out = await setup.async_step_assistant_setup_ai_task(typed)
++    R.check("shown: the text sent is the text shown", len(calls) == before + 1 and calls[before]["instructions"] == text)
++    return out
++
++
+ async def test_ai_task_transport() -> None:
+     R.section("5. AI Task transport (part 3): floor, typed, outcomes, parity, null controls")
+     from homeassistant.components import ai_task
+@@ -1698,7 +1709,7 @@ async def test_ai_task_transport() -> None:
+             (await setup.async_step_assistant_setup_ai_task({assistant.NOTES_FIELD: "x", assistant.AI_TASK_FIELD: ""})).get("step_id") == "finish_setup")
+     box["v"] = _typed(("two_zone", True, "2 floors"))
+     n_before = len(calls)
+-    out = await setup.async_step_assistant_setup_ai_task({assistant.NOTES_FIELD: "two floors", assistant.AI_TASK_FIELD: GOOD})
++    out = await _send(setup, calls, {assistant.NOTES_FIELD: "two floors", assistant.AI_TASK_FIELD: GOOD})
+     R.check("typed: setup answer pre-fills quick_setup, nothing stored", out.get("step_id") == "quick_setup"
+             and setup._assistant_setup_suggestions == {"two_zone": True}
+             and "two floors" not in str(setup._data) and GOOD not in str(setup._data))
+@@ -1709,12 +1720,12 @@ async def test_ai_task_transport() -> None:
+     long_notes = "two floors, radiators upstairs. " * 30 + "END OF NOTES"
+     box["v"] = _typed(("two_zone", True, "2 floors"))
+     n_before = len(calls)
+-    await setup.async_step_assistant_setup_ai_task({assistant.NOTES_FIELD: long_notes, assistant.AI_TASK_FIELD: GOOD})
++    await _send(setup, calls, {assistant.NOTES_FIELD: long_notes, assistant.AI_TASK_FIELD: GOOD})
+     R.check("notes: a long description reaches the AI task whole",
+             long_notes in calls[n_before]["instructions"])
+     n_before = len(calls)
+     linked = "[our plan](https://example.org/plan) https://example.org/x"
+-    await setup.async_step_assistant_setup_ai_task({assistant.NOTES_FIELD: linked, assistant.AI_TASK_FIELD: GOOD})
++    await _send(setup, calls, {assistant.NOTES_FIELD: linked, assistant.AI_TASK_FIELD: GOOD})
+     R.check("notes: a description with a link is sent cleaned", "our plan" in calls[n_before]["instructions"]
+             and "example.org" not in calls[n_before]["instructions"])
+     huge = "x" * 20000

@@ -1,0 +1,3 @@
+reads 10 of 1 day, 0:00:00 | grid 960 | verdict [('power', 'fits')]
+peak: a day at a time 81 MB, ten days at once 402 MB (bare stand-in states)
+no recorder: [('power', 'unchecked', 'too_few_hours')]
