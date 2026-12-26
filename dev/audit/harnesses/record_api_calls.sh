@@ -7,12 +7,15 @@
 #
 # Runs the three policy_lint.mjs modes the job runs (--record, --stats,
 # --sunset; the last two not on an ordinary push, decision O-1, so TOTAL
-# counts a push and REPORT the schedule, dispatch and stamp arm) over SINCE..origin/main with a stub `curl` first on PATH that logs
+# counts a push and REPORT the stamp's arm; the schedule and a dispatch
+# read the histogram over a week of its own, one walk more than REPORT) over SINCE..origin/main with a stub `curl` first on PATH that logs
 # each URL and answers a well-formed empty 200, so no request leaves the host
 # and no token is spent. Prints one line per mode and the total. The stub
 # answers `/commits/<sha>/pulls` with [], so the merges are recovered from their
 # "Merge pull request #N" subjects (the GAP line) -- the same PR set the API
-# arm resolves on this repository, so the per-PR reads count the same.
+# arm resolves on this repository. Each recovery reads /pulls/<N> once more to
+# confirm it, so the stub answers with the commit asked about just before, and
+# --record counts two calls a merge where the live map needs one.
 # The count is the job's real call count while the job reads through `ghGet`;
 # a fix that shares one window walk across the modes moves the total, a null
 # control (an empty window, SINCE=origin/main) reads 0.
@@ -35,7 +38,8 @@ cat >/dev/null
 url="${@: -1}"; echo "$url" >> "$CURL_LOG"
 case "$url" in
   */pulls/[0-9]*/reviews*|*/issues/*/comments*|*/commits/*/pulls) printf '[]\n200' ;;
-  */pulls/[0-9]*) printf '{"body":"","title":"x","user":{"login":"a"}}\n200' ;;
+  */pulls/[0-9]*) sha=$(tail -2 "$CURL_LOG" | sed -n '1s#.*/commits/\([0-9a-f]*\)/pulls$#\1#p')
+    printf '{"body":"","title":"x","user":{"login":"a"},"merge_commit_sha":"%s"}\n200' "$sha" ;;
   *) printf '{}\n200' ;;
 esac
 EOF
@@ -74,4 +78,4 @@ for mode in record stats sunset; do
   fi
 done
 echo "TOTAL $total call(s) per push to main, before policy-docs, env-matrix and the other jobs"
-echo "REPORT $report call(s) more on the schedule, a dispatch and the stamp"
+echo "REPORT $report call(s) more on the stamp"

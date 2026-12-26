@@ -302,9 +302,18 @@ Each metric that follows a name reads one walker, `common.node_bindings`; `tests
 does not yield. The spellings each issue names are generated there as a product (`*_corpus`), each with its null.
 `hub_solve_writes` reads `Engine(indirect=True)`, which follows a callable or a hub held as a value;
 `shared_inplace_writes` and the payload census keep the narrower engine, which follows a callable where it is named.
+A package function that is handed a callable is read once per callable. Read once for all its callers, a forwarder
+(`run(fn, *args)`) handed each job the arguments of every other, and each call below multiplied that growing set until
+the metric no longer ended. A call that hands over several callables is read for the one its own caller is read for,
+and every `functools.partial` of a function shares one reading with the calls that run it, so what it binds and what
+they add meet in either order, and two partials of one function are not told apart. A function so has at most its
+parameters times the package's callables in readings, with no cut-off. A nested `def` handed a callable is still read
+once for all its callers.
 
 What stays open, by category:
 
+- **hub_solve_writes, read where there is none.** `cls(**values)` in a class method evaluates to the items of `values`, so a store
+  on the new object reads as one on a hub `values` holds.
 - **hub_solve_writes.** A hub stored on an object the path did not build: a coordinator attribute holding a
   container of hubs, a module-level container, or the package's own class kept there. A result computed outside the
   package from a callable it was handed (`await executor(self._get_cfg)`), a library adapter's included
@@ -334,10 +343,10 @@ part is generated in `tests/arch_score.py`'s `hub_ways_in`, which also refuses a
   first two sources the engine keeps, whatever the caller's name, the parameter's name, the order or the depth: a
   hub, a callable, an object of the package, and a container of any (`sorted([f], key=lambda g: g(hub))` calls `f`).
   "Given" is every operand of the receiver and the arguments; an attribute and a package call are their value, and
-  `common._COPIES` returns a new object. `functools.partial` alone is bound in order, as Python states it. This
-  over-counts, by design: `map(f, [hub], [other])` reads a write through either parameter. A `**kw` bag mixes what
-  it holds, so red-team case `rt_11` reads three writes that are to copies of the state, and WORSENS where it read
-  NULL. Residue: the third source,
+  `common._COPIES` returns a new object. `functools.partial` alone is bound in order, as Python states it, and
+  a dataclass of the package calls nothing it is given unless code of its own runs there
+  (`__post_init__`, `__new__`, a metaclass, another decorator, a base outside the package). This
+  over-counts, by design: `map(f, [hub], [other])` reads a write through either parameter. Residue: the third source,
   all of it, which is a callable or a hub outside code got in another call (a dispatcher signal, a registry,
   `HassJob`, an iterator built on an earlier line) and a callable it built itself (`methodcaller`,
   `f.__get__(obj)`, a decorator's result); and a method outside code looks up on a package object it is given

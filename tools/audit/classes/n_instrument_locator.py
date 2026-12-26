@@ -10,12 +10,13 @@ locator barrier failed the cost test; this check guards the concrete defect
 (D5-s8-07: ``scan_c_like`` losing lines on escaped and line-broken strings).
 
 Usage:
-  python3 tools/audit/classes/n_instrument_locator.py [--null | --perturb | --controls]
+  python3 tools/audit/classes/n_instrument_locator.py [--null | --perturb | --broken | --controls]
 """
 from __future__ import annotations
 
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -49,8 +50,8 @@ def scan_repo(root: Path) -> list[str]:
             continue
         try:
             text = p.read_text(encoding="utf-8")
-        except UnicodeDecodeError:
-            continue
+        except UnicodeDecodeError as exc:  # every suffix listed above is a text one
+            raise SystemExit(f"{rel}: not UTF-8, so its comments cannot be located ({exc})")
         bad.extend(_check_text(rel, text, rel.endswith(".sh")))
     return bad
 
@@ -63,6 +64,15 @@ def main(argv: list[str]) -> int:
         sys.path.insert(0, str(HERE))
         import ratchet
         return ratchet.main(["--controls", "N-instrument-locator"])
+    if "--broken" in argv:  # a tracked text file that is not UTF-8: it must be refused by name
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "broken.js").write_bytes(b"// \xff\n")
+            sys.path.insert(0, str(ROOT / "tests"))
+            from throwaway_git import throwaway_git_init  # noqa: E402  (the one way to build a scratch repo)
+            env = throwaway_git_init(tmp, "-q")
+            subprocess.run(["git", "add", "broken.js"], cwd=tmp, env=env, check=True)
+            scan_repo(Path(tmp))
+        return 0
     if "--null" in argv:
         bad = _check_text("fixture.js", FIXTURE, False)
     elif "--perturb" in argv:

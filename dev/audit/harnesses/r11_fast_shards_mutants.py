@@ -12,6 +12,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import mutant_guard  # noqa: E402 -- restores on a kill and refuses a leftover mutant
+
 W = Path(sys.argv[1])
 MUTANTS = [
     ("gate: the fast name is not expanded into shards", "tools/ci/gate.py",
@@ -39,6 +42,7 @@ MUTANTS = [
      '        out.update(fast(', '        (fast(',
      ["python3", "-I", "tools/ci/prelude.py", "--self-test"]),
 ]
+mutant_guard.arm(sorted({m[1] for m in MUTANTS}), root=W.resolve())
 for name, rel, old, new, cmd in MUTANTS:
     p = W / rel
     orig = p.read_text()
