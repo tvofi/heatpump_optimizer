@@ -8,8 +8,8 @@ tree=bc2974a7357bec08985c06dc0e176e0679e92308
 doc_claims rc=0 (434 s, logs/000.log)
 config_flow_steps rc=0 (43 s, logs/001.log)
 md_tables rc=0 (0 s, logs/002.log)
-entities: NOT RUN to its end yet: running for 27 min, last line: -- R11 N-confounded-learner barrier: the census of learner, fold and split-consumer seams, each dispositioned
-features: NOT RUN
+entities rc=0 (1698 s, logs/003.log)
+features: NOT RUN to its end yet: running for 3 min, last line: ok   a risk premium moves energy off the guessed tail, never onto it
 deployment_shape: NOT RUN
 closure.py check: NOT RUN
 
