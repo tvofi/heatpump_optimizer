@@ -296,6 +296,87 @@ function tile(h, cfg) {
 """
 
 
+def read_in(sources: dict[str, str], metric):
+    """``metric`` (a function of a tree's root) over a package made of ``sources``."""
+    from archscore.metrics import common
+
+    with tempfile.TemporaryDirectory(prefix="archscore-spelt-") as tmp:
+        pkg = Path(tmp) / "custom_components" / "heatpump_optimizer"
+        pkg.mkdir(parents=True)
+        for name, text in sources.items():
+            (pkg / f"{name}.py").write_text(text)
+        common.reset_caches()
+        common.load.cache_clear()
+        return metric(Path(tmp))
+
+
+def private_read_spellings() -> None:
+    """R12 D7-s1-05: a private name of another module costs the crossing in every constant spelling."""
+    from archscore.metrics import layering
+
+    def crossings(line: str) -> int:
+        return read_in({"m": "_x = 1\nx = 2\n", "use": f"from . import m\nimport operator\ndef f(k, d):\n    {line}\n"},
+                       lambda root: layering.measure(root)["private_cross_module"])
+
+    seen = ("m._x", "getattr(m, '_x')", "delattr(m, '_x')", "vars(m)['_x']", "vars(m).get('_x')", "m.__dict__['_x']",
+            "m.__dict__.pop('_x')", "m.__getattribute__('_x')", "object.__getattribute__(m, '_x')",
+            "object.__setattr__(m, '_x', 1)", "operator.attrgetter('_x')(m)", "operator.attrgetter('_x.real')(m)",
+            "vars(m)['_x'].real", "getattr(m._x, 'real')", "getattr(m, '_' + 'x')", "vars(m)[f'_{'x'}']", "o = m; o._x", "o = m; q = o; vars(q)['_x']",
+            "(o := m)._x; o._x")
+    null = ("m.x", "getattr(m, 'x')", "vars(m)['x']", "vars(m)[k]", "vars(k)['_x']", "d['_x']", "d.get('_x')",
+            "operator.attrgetter('x')(m)", "operator.itemgetter('_x')(m)", "object.__getattribute__(k, '_x')",
+            "object.__getattribute__(m)", "vars()['_x']",
+            "o = m; o = k; o._x", "o = m; g = lambda o: o._x", "o = k; o._x", "getattr(m, '_' + k)")
+    got = {line: crossings(line) for line in seen + null}
+    R.check("private_cross_module reads each constant spelling of a private name once (D7-s1-05)",
+            all(got[line] == 1 for line in seen), str({k: got[k] for k in seen if got[k] != 1}))
+    R.check("private_cross_module's null: a public or computed name, or another object's, is no crossing",
+            all(got[line] == 0 for line in null), str({k: got[k] for k in null if got[k]}))
+
+
+def packed_parameter_spellings() -> None:
+    """R12 D7-s1-05: a parameter packed into ``*args`` or ``**kw`` is still one, however it is taken out."""
+    from archscore.metrics import footprint
+
+    def count(source: str) -> int:
+        return footprint._param_count(ast.parse(source).body[0])
+
+    twelve = tuple("abcdefghijkl")
+    each = ", ".join(repr(k) for k in twelve)
+    names = ", ".join(twelve)
+    seen = {
+        "plain": f"def f({names}): pass",
+        "args unpacked": f"def f(*args):\n    {names} = args",
+        "args unpacked, nested": "def f(*args):\n    (a, b), *rest, c, d, e, f, g, h, i, j, k = args",
+        "args indexed": "def f(*args):\n    return " + ", ".join(f"args[{i}]" for i in range(12)),
+        "args matched": f"def f(*args):\n    match args:\n        case [{names}]: pass",
+        "kw keys": "def f(**kw):\n    return " + ", ".join(f"kw[{k!r}]" for k in twelve),
+        "kw get, pop, setdefault": "def f(**kw):\n    kw.setdefault('a')\n    kw.__getitem__('b')\n    return "
+                                   + ", ".join(f"kw.{'get' if i % 2 else 'pop'}({k!r})"
+                                               for i, k in enumerate(twelve[2:])),
+        "kw through an alias": "def f(**kw):\n    o = kw\n    p = o\n    return "
+                               + ", ".join(f"p[{k!r}]" for k in twelve),
+        "kw through aliases bound in the other order": "def f(**kw):\n    while kw:\n        p = o\n        o = kw\n        "
+                                                       "return " + ", ".join(f"p[{k!r}]" for k in twelve),
+        "kw in a loop over literals": f"def f(**kw):\n    return [kw[k] for k in ({each})]",
+        "kw through itemgetter": f"def f(**kw):\n    return operator.itemgetter({each})(kw)",
+        "kw matched": "def f(**kw):\n    match kw:\n        case {" + ", ".join(f"{k!r}: {k}" for k in twelve)
+                      + "}: pass",
+    }
+    null = {
+        "args handed on": "def f(*args):\n    return g(*args)",
+        "args iterated": "def f(*args):\n    return [a for a in args]",
+        "another sequence unpacked": f"def f(xs, *args):\n    {names} = xs",
+        "a key computed": "def f(**kw):\n    return kw[g()]",
+        "another mapping's keys": "def f(d, **kw):\n    return " + ", ".join(f"d[{k!r}]" for k in twelve),
+    }
+    got = {k: count(v) for k, v in {**seen, **null}.items()}
+    R.check("the parameter guard counts what a function takes out of its own packed arguments (D7-s1-05)",
+            all(got[k] == 12 for k in seen), str({k: got[k] for k in seen if got[k] != 12}))
+    R.check("the parameter guard's null: a pack handed on whole, or another object's keys, adds none",
+            [got[k] for k in null] == [0, 0, 1, 0, 1], str({k: got[k] for k in null}))
+
+
 def card_rule_spellings() -> None:
     """Counter C24 on a synthetic card: a one-statement rule spelled inline at a second site is read by
     ``card_rule_copies``, through another receiver and its whole member path, while the 20-token window reads
@@ -2573,6 +2654,8 @@ def main() -> int:
         R.check(f"arch-score gate: {name}", ok)
     base_runs_the_gate()
     hub_spellings()
+    private_read_spellings()
+    packed_parameter_spellings()
     card_rule_spellings()
     card_template_spellings()
     unread_private_global_spellings()
