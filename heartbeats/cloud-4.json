@@ -1,15 +1,14 @@
 {
   "worker": "cloud-4",
-  "updated_at": "2026-12-26T13:57:56Z",
+  "updated_at": "2026-12-26T14:20:48Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
-    "review-r12-owner-emitter-conductance-p1-66f336f9",
     "review-r12-owner-assistant-guide-1a-70802c11",
     "review-r12-owner-release-speed-30d0087e"
   ],
-  "load_avg": "15.07",
-  "mem_free_mb": 8049,
-  "note": "full (3/3 active)"
+  "load_avg": "9.24",
+  "mem_free_mb": 8698,
+  "note": "completed review-r12-owner-emitter-conductance-p1-66f336f9 (merge); 2/3 active"
 }

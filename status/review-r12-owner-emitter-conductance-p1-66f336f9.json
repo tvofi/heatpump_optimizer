@@ -1,7 +1,12 @@
 {
   "id": "review-r12-owner-emitter-conductance-p1-66f336f9",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-4",
-  "updated_at": "2026-12-26T12:42:48Z",
-  "note": "claimed by cloud-4"
+  "updated_at": "2026-12-26T14:20:48Z",
+  "pushed_refs": [
+    "refs/heads/probe/pre-owner-emitter-conductance-p1-66f336f9-local"
+  ],
+  "commit": "03d38cacb9eb782dd2a6e73d7f2970f4daa6ecdf",
+  "verdict": "MERGE",
+  "note": "Fix review: merge 66f336f9936f996d850bf04a73f82d111ad86639 (pending-ci: gate)"
 }
