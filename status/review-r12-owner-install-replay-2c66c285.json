@@ -1,7 +1,12 @@
 {
   "job_id": "review-r12-owner-install-replay-2c66c285",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-4",
-  "claimed_at": "2026-12-26T17:54:39Z",
-  "updated_at": "2026-12-26T17:54:39Z"
+  "verdict": "BLOCKED",
+  "commit": "6dac454c2b01092ca9578582e6edd6bf4f7cf1c0",
+  "pushed_refs": {
+    "refs/heads/probe/pre-owner-install-replay-2c66c285-local": "6dac454c2b01092ca9578582e6edd6bf4f7cf1c0"
+  },
+  "note": "Fix review: blocked 2c66c285b6 head-moved to 58a1c10d0c (both Round 1 blockers resolved at 2c66c285b6)",
+  "updated_at": "2026-12-26T18:14:50Z"
 }
