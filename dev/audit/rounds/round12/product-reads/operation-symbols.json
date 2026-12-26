@@ -1415,7 +1415,7 @@
     },
     {
       "module": "heatpump_optimizer.coordinator",
-      "qualname": "HeatPumpOptimizerCoordinator.async_run_optimization",
+      "qualname": "HeatPumpOptimizerCoordinator._solve_landed",
       "state": "boost",
       "kind": "hold",
       "domain": null,
@@ -1435,14 +1435,14 @@
           "kind": "hold",
           "domain": null,
           "call_index": 0,
-          "line": 6358,
+          "line": 5597,
           "return_response": false
         }
       ]
     },
     {
       "module": "heatpump_optimizer.coordinator",
-      "qualname": "HeatPumpOptimizerCoordinator.async_run_optimization",
+      "qualname": "HeatPumpOptimizerCoordinator._solve_landed",
       "state": "dhw_only",
       "kind": "hold",
       "domain": null,
@@ -1462,14 +1462,14 @@
           "kind": "hold",
           "domain": null,
           "call_index": 0,
-          "line": 6358,
+          "line": 5597,
           "return_response": false
         }
       ]
     },
     {
       "module": "heatpump_optimizer.coordinator",
-      "qualname": "HeatPumpOptimizerCoordinator.async_run_optimization",
+      "qualname": "HeatPumpOptimizerCoordinator._solve_landed",
       "state": "error_exit",
       "kind": "hold",
       "domain": null,
@@ -1489,14 +1489,14 @@
           "kind": "hold",
           "domain": null,
           "call_index": 0,
-          "line": 6358,
+          "line": 5597,
           "return_response": false
         }
       ]
     },
     {
       "module": "heatpump_optimizer.coordinator",
-      "qualname": "HeatPumpOptimizerCoordinator.async_run_optimization",
+      "qualname": "HeatPumpOptimizerCoordinator._solve_landed",
       "state": "idle",
       "kind": "hold",
       "domain": null,
@@ -1516,14 +1516,14 @@
           "kind": "hold",
           "domain": null,
           "call_index": 0,
-          "line": 6358,
+          "line": 5597,
           "return_response": false
         }
       ]
     },
     {
       "module": "heatpump_optimizer.coordinator",
-      "qualname": "HeatPumpOptimizerCoordinator.async_run_optimization",
+      "qualname": "HeatPumpOptimizerCoordinator._solve_landed",
       "state": "partial",
       "kind": "hold",
       "domain": null,
@@ -1543,14 +1543,14 @@
           "kind": "hold",
           "domain": null,
           "call_index": 0,
-          "line": 6358,
+          "line": 5597,
           "return_response": false
         }
       ]
     },
     {
       "module": "heatpump_optimizer.coordinator",
-      "qualname": "HeatPumpOptimizerCoordinator.async_run_optimization",
+      "qualname": "HeatPumpOptimizerCoordinator._solve_landed",
       "state": "post_upgrade",
       "kind": "hold",
       "domain": null,
@@ -1570,7 +1570,7 @@
           "kind": "hold",
           "domain": null,
           "call_index": 0,
-          "line": 6358,
+          "line": 5597,
           "return_response": false
         }
       ]

@@ -2257,7 +2257,7 @@ def _prefill_device_schema() -> dict[Any, Any]:
     }
 
 
-def _device_record(entry: Any) -> device_prefill.EntityRecord:
+def _device_record(entry: er.RegistryEntry) -> device_prefill.EntityRecord:
     """One entity-registry entry as the plain record the resolvers read."""
     return device_prefill.EntityRecord(
         platform=entry.platform or "",
