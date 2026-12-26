@@ -1,6 +1,13 @@
 {
   "job_id": "fix-r12-owner-emitter-p2",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-26T13:10:13Z"
+  "updated_at": "2026-12-26T16:40:55Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-owner-emitter-p2",
+    "refs/heads/handoff-body/r12-owner-emitter-p2",
+    "refs/heads/handoff/fix-r12-owner-emitter-p2",
+    "refs/heads/handoff-body/fix-r12-owner-emitter-p2"
+  ],
+  "note": "018d0628c6ea42c2c618acacbf9437c452e48c25 (body b21880d2f40606095ff66cdee962433410301d41 / 76889bb45d16e56db462784dda534f4e526c97c8)"
 }
