@@ -165,7 +165,7 @@ self-test update-pr rc=0 (0 s, logs/156.log)
 self-test dev-controls rc=0 (0 s, logs/157.log)
 self-test seat-controls rc=0 (3 s, logs/158.log)
 self-test mutant-driver-anchors rc=1 (1 s, logs/159.log)
-self-test selftest-scope: NOT RUN
+self-test selftest-scope rc=0 (15 s, logs/160.log)
 self-test selftest-scope-mutants: NOT RUN
 self-test unread: NOT RUN
 wave-script rc=0 (5 of 5 steps)
