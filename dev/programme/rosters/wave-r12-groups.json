@@ -14966,9 +14966,9 @@
    "source": "user",
    "wave": 12,
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": null,
-    "commit": null,
+    "commit": "6e1387eb316c1159e4592fe2410ebe06327e1cff",
     "last_step": null,
     "next_step": "dispatch fixer.md",
     "pr": null,
