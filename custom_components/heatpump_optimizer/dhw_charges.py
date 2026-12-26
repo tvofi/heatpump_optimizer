@@ -395,8 +395,8 @@ class _StoreProgram:
 
     def _rise(self, k: int, temp: Any, level: float) -> Any:
         """K a whole step ``k`` at ``level`` kW adds to a tank at ``temp``."""
-        beside = 0.0 if self.ctx.beside_kw is None else self.ctx.beside_kw[k]
-        heat = dhw_heat_kw(self.params, np.interp(temp, self.knots, self.cop[:, k]), temp, level, level + beside)
+        beside, reads = 0.0 if self.ctx.beside_kw is None else self.ctx.beside_kw[k], self.ctx.charge_reads(self.draws, k, temp)
+        heat = dhw_heat_kw(self.params, np.interp(temp, self.knots, self.cop[:, k]), reads, level, level + beside)
         return heat * self.ctx.dt / self.ctx.c_dhw
 
     def _to_ceiling(self, k: int, temp: Any) -> tuple[Any, Any]:
@@ -407,9 +407,9 @@ class _StoreProgram:
         share = room / self._rise(k, temp, self.levels[-1])
         fills = (share > 0.0) & (share < 1.0)
         cop = np.interp(temp, self.knots, self.cop[:, k])
-        beside = 0.0 if self.ctx.beside_kw is None else self.ctx.beside_kw[k]
-        full = dhw_heat_per_cop_kw(self.params, temp, self.levels[-1], cop, beside)
-        return dhw_power_kw(self.params, temp, np.where(fills, share, 0.0) * full, cop, beside), fills
+        beside, reads = 0.0 if self.ctx.beside_kw is None else self.ctx.beside_kw[k], self.ctx.charge_reads(self.draws, k, temp)
+        full = dhw_heat_per_cop_kw(self.params, reads, self.levels[-1], cop, beside)
+        return dhw_power_kw(self.params, reads, np.where(fills, share, 0.0) * full, cop, beside), fills
 
     def _actions(self, k: int) -> tuple[list[runs.Action], list[runs.Action]]:
         """What step ``k`` may do in a run and in a pause. In a run: each

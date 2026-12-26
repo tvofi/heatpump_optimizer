@@ -1790,10 +1790,8 @@ _TR_DRIVERS = {
     # (module, reader): (driver(room), "colder must": "less" | "more" | "differ")
     ("thermal_model", "ThermalParameters.buffer_room_temp"): (lambda r: _tr_params(r).buffer_room_temp, "less"),
     ("thermal_model", "dhw_store_of"): (lambda r: _tr_tm.dhw_store_of(_tr_params(r)).ambient_c, "less"),
-    # At its rating a combi store refuses what its standing loss does not take.
-    ("thermal_model", "combi_dhw_net_kw"): (
-        lambda r: _tr_tm.combi_dhw_net_kw(
-            _tr_tm_model(r), _tr_combi[r], _tr_combi[r].rating_max_temp, 3.0, 0.0, -5.0, dt_hours=0.25), "more"),
+    # A charge into a combi store is read where the step ends without it: the standing loss is in that.
+    ("thermal_model", "charge_reads"): (lambda r: _tr_tm.charge_reads(_tr_combi[r], 50.0, 0.0, 0.0, 0.25).bare_c, "less"),
     ("thermal_model", "_space_net_kw"): (lambda r: _tr_tm._space_net_kw(_tr_combi[r], 50.0, 50.0, 0.0, 0.25), "more"),
     ("valve_store", "combi_net_floored_kw"): (
         lambda r: _tr_vs.combi_net_floored_kw(_tr_combi[r], 45.0, -100.0, 0.25), "less"),
@@ -1983,7 +1981,7 @@ R.section("the buffer's room follows an optional sensor, the number its fallback
 _TR_PROBE8, _TR_PROBE20 = ("probe", 8.0), ("probe", 20.0)
 _TR_FOLLOWS = {
     ("thermal_model", "ThermalParameters.buffer_room_temp"),
-    ("thermal_model", "combi_dhw_net_kw"),
+    ("thermal_model", "charge_reads"),
     ("thermal_model", "_space_net_kw"),
     ("valve_store", "combi_net_floored_kw"),
     ("valve_store", "single_valve_rates"),
@@ -2037,7 +2035,7 @@ for _tr_path in sorted(_TR_PKG.glob("*.py")):
     _tr_bwalk(ast.parse(_tr_path.read_text()), ())
 _tr_buf_readers -= {("thermal_model", "dhw_store_of"), ("coordinator", "_live_sensor_fields"), _TR_LOSS_LAW}
 R.check("the probe-following readers are the AST's readers of buffer_room_temp, plus the combi store that is the buffer",
-        _tr_buf_readers | {("thermal_model", "_space_net_kw"), ("thermal_model", "combi_dhw_net_kw"),
+        _tr_buf_readers | {("thermal_model", "_space_net_kw"), ("thermal_model", "charge_reads"),
                            ("valve_store", "combi_net_floored_kw")} == _TR_FOLLOWS,
         f"{sorted(_tr_buf_readers ^ _TR_FOLLOWS)}")
 _tr_stores = [(_tr_tm.dhw_store_of(_tr_params(_TR_PROBE8, **f)).ambient_c) for f in
@@ -7662,7 +7660,7 @@ for _d in (0.0, 0.2):
         _fc_p = replace(_iv_p, cop_partload_derate=_d)
         _fc = SimpleNamespace(params=_fc_p, knots=np.array([30.0, 70.0]), cop=np.full((2, 1), _c), levels=[1.0, 5.0],
                               ceilings=np.array([55.0]), draws=None,
-                              ctx=SimpleNamespace(dt=0.25, c_dhw=0.35, beside_kw=None, coast=lambda d, k, t: t))
+                              ctx=SimpleNamespace(dt=0.25, c_dhw=0.35, beside_kw=None, coast=lambda d, k, t: t, charge_reads=lambda d, k, t: t))
         _fc._rise = lambda k, t, lv, _fc=_fc: _pl_dc._StoreProgram._rise(_fc, k, t, lv)
         for _t0 in (52.0, 53.5):
             _lv, _ok = _pl_dc._StoreProgram._to_ceiling(_fc, 0, np.array([_t0]))
@@ -9059,11 +9057,32 @@ for _pf_ceil in (None, _PF_OUTLET):
         _pf_m = _pf_tm.ThermalModel(replace(_pf_rate, pump_max_outlet_c=_pf_ceil))
         _pf_st = _pf_m.params.dhw_store
         _pf_net = _pf_tm.combi_dhw_net_kw(_pf_m, _pf_st, _pf_t, 1.5, 0.8, 5.0, dt_hours=0.25)
-        _pf_step = _pf_m.simulate_dhw_step(_pf_t, _pf_tm.dhw_charge_kw(_pf_m, _pf_t, 1.5, 5.0), 0.0, 0.25, 0.8)
+        _pf_step = _pf_m.simulate_dhw_step(_pf_t, _pf_tm.dhw_charge_kw(
+            _pf_m, _pf_t, 1.5, 5.0, reads=_pf_tm.charge_reads(_pf_st, _pf_t, 0.8, 0.0, 0.25)), 0.0, 0.25, 0.8)
         _pf_one.append(_pf_t + (_pf_net - _pf_st.ua_kw_per_c * (_pf_t - _pf_st.ambient_c)) * 0.25
                        / _pf_st.capacity_kwh_per_c - _pf_step)
 R.check("D2-s1-02: the combi flux moves the store exactly as the plain tank step does, at and off both limits",
         max(map(abs, _pf_one)) < 1e-9, f"{_pf_one}")
+
+
+# #4941: the store also feeds a floor that takes several K within a step. What a charge brings is judged against the same house walked in 6 s
+# steps, where the pump stops the moment a limit is reached.
+def _pf_quarter(p, start_c, slab_c, space_kw, hot_kw, steps):
+    """The store after one quarter of an hour, walked in ``steps`` steps."""
+    flat = lambda x: np.full(steps, x)
+    return float(np.asarray(_pf_tm.ThermalModel(p).simulate_trajectory_with_dhw(
+        replace(_pf_state(start_c), slab_temperature=slab_c), flat(space_kw), flat(hot_kw),
+        _pf_tm.WeatherSeries(outdoor_temps=flat(-5.0)), dt_hours=0.25 / steps, dhw_draw_rates=flat(1.0))[5])[-1])
+
+
+_pf_rows = ((55.0, 0.58, 2.93), (55.0, 0.0, 2.93), (55.0, 1.2, 4.8), (54.0, 0.0, 4.8), (52.0, 0.0, 4.8), (45.0, 0.0, 2.93))
+_pf_fine = {(z, *r): tuple(_pf_quarter(_pf_plant("pump outlet 55 C, combi", two_zone_enabled=z), r[0], 24.5, *r[1:], n) for n in (1, 150))
+            for z in (False, True) for r in _pf_rows}
+R.check("#4941: a charge beside the rooms' take ends the step within 1.5 K of the same quarter walked in 6 s steps (read at the start: up to 9.8 K)",
+        max(abs(a - b) for a, b in _pf_fine.values()) < 1.5, f"{ {k: (round(a, 2), round(b, 2)) for k, (a, b) in _pf_fine.items()} }")
+R.check("#4941: control, the pump is worth more than 5 K to that store, so a refused charge shows",
+        min(_pf_fine[z, *_pf_rows[1]][1] - _pf_quarter(_pf_plant("pump outlet 55 C, combi", two_zone_enabled=z), 55.0, 24.5, 0.0, 0.0, 150)
+            for z in (False, True)) > 5.0)
 
 # D2-s1-03: the coupling evens out the two tanks at most, from the joined-tanks cell's own offset.
 _pf_jn = _pf_plant("joined tanks, supply probe", _pf_pc.TWO_TANK)

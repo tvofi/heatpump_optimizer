@@ -1530,6 +1530,7 @@ def _lbfgsb_run(
             batch_objective, bounds, _LBFGSB_FD_EPS, memo,
         )
         jac = True
+    # The unit stride is for any descent; here it serves the ones whose slope needs it, those that price a store's shortfall.
     short = getattr(getattr(batch_objective, "asks", batch_objective), "keywords", {}).get("store_short")
     return _run_once(  # ``memo`` marks a run whose objective is fixed: not one moving a start
         _unit_stride_minimize if jac and short is not None else _scoped_minimize, batch_objective if jac and memo is not None else None, fun, x0, args=args, jac=jac, method="L-BFGS-B", bounds=bounds,
@@ -1901,7 +1902,8 @@ def _combi_dhw_exo(
         humidity=h.humidity, exo_kw=tank_exo_kw,
     )
     return combi_dhw_net_series(model, temps, schedule, draw_rates, h.outdoor_temps, h.humidity, dt_hours=h.dt,
-                                level_kw=None if space_kw is None else space_kw + schedule, space_net_kw=tank_exo_kw)
+                                level_kw=None if space_kw is None else space_kw + schedule,
+                                space_net_kw=np.zeros(len(schedule)) if tank_exo_kw is None else tank_exo_kw)
 
 
 #: Cap on the combi flux exchange's rounds, each a DHW plan build: each
