@@ -78,7 +78,7 @@ from .const import (
     CONF_RADIATOR_POWER_FRACTION, CONF_UPPER_FLOOR_AREA_RATIO, CONF_BUFFER_TANK_VOLUME, CONF_TANK_ROOM_TEMP,
     CONF_BUFFER_ROOM_TEMP_ENTITY, COMBI_TANK_CUSTOM, COMBI_TANK_PRESETS, CONF_COMBI_DHW_EFFECTIVENESS,
     COMBI_CHARGE_BELOW_UNIFORM, COMBI_STORE_LAYERED, COMBI_STORE_MODES, COMBI_STORE_SEPARATE,
-    COMBI_STORE_UNASKED, COMBI_STORE_UNIFORM, COMBI_STORE_VALUES, CONF_COMBI_CHARGE_BELOW,
+    COMBI_STORE_UNASKED, COMBI_STORE_UNIFORM, CONF_COMBI_CHARGE_BELOW,
     CONF_COMBI_POTABLE_VOLUME_L, CONF_COMBI_STORE, CONF_DHW_COMBI_LEGIONELLA_FORCE,
     CONF_DHW_COMBI_TANK_TYPE, DEFAULT_COMBI_DHW_EFFECTIVENESS, DEFAULT_COMBI_POTABLE_VOLUME_L,
     DEFAULT_DHW_COMBI_LEGIONELLA_FORCE, DEFAULT_DHW_COMBI_TANK_TYPE,
@@ -3757,7 +3757,7 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
             # the priced flow; the model refuses the curve lift there too, so
             # saving it would be a switch that does nothing.
             errors[CONF_FLOW_CURVE_COP_ENABLED] = "flow_curve_needs_direct_plant"
-        if merged.get(CONF_COMBI_STORE) in COMBI_STORE_VALUES and params.buffer_max_temp < params.dhw_setpoint:
+        if params.one_store and params.buffer_max_temp < params.dhw_setpoint:
             errors[CONF_BUFFER_MAX_TEMP] = "combi_store_max_below_dhw"
         if refused := hy.refusal(merged):
             errors[CONF_HYBRID_SOURCE_ENABLED] = refused  # D7 (#4001)

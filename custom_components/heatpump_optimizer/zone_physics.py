@@ -318,7 +318,7 @@ def simulate_nzone(
             for row, kw in enumerate(flows[3:]):
                 booked[row, :, i] += kw
         if weather.store_below_kw is not None:
-            buffer, _over = buffer_charged(p, buffer, float(weather.store_below_kw[i]), dt_hours)
+            buffer, _over = buffer_charged(p, buffer, weather.store_below_kw[:, i] if weather.store_below_kw.ndim == 2 else float(weather.store_below_kw[i]), dt_hours)
         airs.append(air)
         slabs.append(slab)
         buffers.append(buffer)

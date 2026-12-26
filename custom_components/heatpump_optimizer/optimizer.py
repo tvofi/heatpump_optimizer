@@ -99,6 +99,7 @@ from .wood_fuel import WOOD_SOURCE
 from .thermal_model import (
     charge_below_kw,
     dhw_charge_kw,
+    dhw_heat_kw,
     CHANNEL_ACTIVE_KW,
     ThermalModel,
     ThermalParameters,
@@ -1929,14 +1930,24 @@ def _with_dhw_power(
         store = p.dhw_store
         # Tank minimum (not tap minimum) averaged with everyday tank max, matching dhw_planner's standing loss (F3).
         tank_c = 0.5 * (store.store_temp_for_tap(p.dhw_min_temp) + p.dhw_max_temp)
-        if space_power_kw is not None and not weather.dhw_alone and space_power_kw.ndim == 1:
+        use_space = space_power_kw is not None and not weather.dhw_alone and p.cop_partload_derate
+        if use_space and np.ndim(space_power_kw) == 2:
             levels = np.asarray(space_power_kw, dtype=float) + np.asarray(dhw_power_kw, dtype=float)
+            below = np.zeros_like(levels)
+            for i, (kw, out, h) in enumerate(zip(dhw_power_kw, weather.outdoor_temps, hum)):
+                if kw > 0:
+                    cop = model.marginal_cop(float(out), "dhw", tank_c, h)
+                    below[:, i] = charge_below_kw(p, dhw_heat_kw(p, cop, tank_c, float(kw), levels[:, i]))
         else:
-            levels = np.asarray(dhw_power_kw, dtype=float)
-        below = np.array([
-            charge_below_kw(p, dhw_charge_kw(model, tank_c, float(kw), float(out), h, float(lev))) if kw > 0 else 0.0
-            for kw, out, h, lev in zip(dhw_power_kw, weather.outdoor_temps, hum, levels)
-        ])
+            levels = (
+                np.asarray(space_power_kw, dtype=float) + np.asarray(dhw_power_kw, dtype=float)
+                if use_space
+                else np.asarray(dhw_power_kw, dtype=float)
+            )
+            below = np.array([
+                charge_below_kw(p, dhw_charge_kw(model, tank_c, float(kw), float(out), h, float(lev))) if kw > 0 else 0.0
+                for kw, out, h, lev in zip(dhw_power_kw, weather.outdoor_temps, hum, levels)
+            ])
     return replace(weather, dhw_power_kw=dhw_power_kw, store_below_kw=below)
 
 def _price_guess_weights(prices: np.ndarray) -> np.ndarray:
@@ -5553,7 +5564,7 @@ class HeatPumpOptimizer:
             traj = self.model.simulate_trajectory_batch(
                 initial_state=initial_state,
                 power_matrix=heat_matrix,
-                weather=_with_dhw_power(weather, dhw_plan_power, self.model),
+                weather=_with_dhw_power(weather, dhw_plan_power, self.model, space_power_kw=heat_matrix),
                 dt_hours=dt,
                 valve_targets=h.valve_targets,
                 step_hours=h.step_hours,

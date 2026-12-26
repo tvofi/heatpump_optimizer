@@ -5845,7 +5845,13 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             await self._async_save_thermal_learning()
 
         tank = dhw.value if dhw.ok else None
-        if tank is not None and (frozen := await self._dhw_learner.async_learn_dynamics(tank, heat_energy.meter_of(self).dhw_heat_step(self._commanded_split()))):
+        dhw_params = _ctx_of(self)._thermal_params
+        # A mixed or unseparated combi store's probe moves with space-heating draws (and its charge is split).
+        dhw_isolated = not (
+            dhw_params.dhw_charge_below > 0.0
+            or (dhw_params.one_store and not dhw_params.combi_read_lower_probe)
+        )
+        if tank is not None and dhw_isolated and (frozen := await self._dhw_learner.async_learn_dynamics(tank, heat_energy.meter_of(self).dhw_heat_step(self._commanded_split()))):
             self._learner_freezes.note_freeze("dhw", frozen)
         hours = await self._legionella.async_observe(tank, reader)
         _ctx_of(self).publish(self, dhw_hours_since_legionella=hours)
