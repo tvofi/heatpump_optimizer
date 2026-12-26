@@ -46,9 +46,9 @@ self-test dora-keys rc=0 (3 s, logs/037.log)
 self-test governance-cost rc=0 (4 s, logs/038.log)
 self-test body-patch rc=0 (36 s, logs/039.log)
 self-test regret-oracle rc=0 (40 s, logs/040.log)
-self-test self-tests-outside-seat: NOT RUN to its end yet: running for 9 min, last line: agreement_py self-test: 7 checks, 0 failed
-self-test cloud-dispatcher: NOT RUN
-self-test cloud-relay: NOT RUN
+self-test self-tests-outside-seat rc=0 (553 s, logs/041.log)
+self-test cloud-dispatcher rc=0 (14 s, logs/042.log)
+self-test cloud-relay: NOT RUN to its end yet: running for 3 min, last line: ok   P12 long prepr (2026-11-13T08:49Z, 57 min): the same, the pass never inside the update
 self-test obligations-ledger: NOT RUN
 self-test post-merge-record-line: NOT RUN
 self-test post-merge-bookkeeping: NOT RUN

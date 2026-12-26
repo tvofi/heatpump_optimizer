@@ -1,41 +1,3 @@
-ok   REFUSE (listjson): could not list action_required runs
-ok   REFUSE (nogh): no gh on PATH
-ok   REFUSE (nogit): this directory is no git checkout
-ok   REFUSE (askfail): could not ask whether a pull request is open
-ok   REFUSE (relist): the re-list after approving failed
-ok   REFUSE (nopr): no open pull request on o/r
-ok   a branch with nothing held succeeds approving nothing
-ok   saying there was nothing to do
-ok   --dry-run lists the held run and succeeds
-ok   and POSTs no approve at all
-ok   having listed exactly once
-ok   naming the run it would approve
-ok   and saying it approved nothing
-approve_held_runs self-test: 42 checks, 0 failed
-gate_priority self-test: 22 checks, 0 failed
-RECEIPT: published 4aeedfceca90
-RECEIPT: published 4aeedfceca90
-RECEIPT: not published: error: failed to push some refs to '/tmp/tmphvfjwc2w/o.git'
-To /tmp/tmphvfjwc2w/o.git
- ! [remote rejected] HEAD -> fix/t (pre-receive hook declined)
-error: failed to push some refs to '/tmp/tmphvfjwc2w/o.git'
-ok   (g) no receipt: none, the code lane runs
-ok   (f) a receipt without the code lane covers nothing
-ok   (a) a receipt at H's own tree covers it
-ok   (a) ... and names the tree and lanes
-ok   (h) a two-part legacy name does not parse
-ok   (h) a three-part name with two lanes parses
-ok   (e) one byte of code past T is uncovered
-ok   (e) null control: the same head without that byte is covered
-ok   (d) a row past T is uncovered without the row named
-ok   (d) ... and covered with it named
-ok   (b) second clone, no receipt published yet: none
-ok   (p1) publish names A's local receipt while origin lacks it
-ok   (p1) push carries it
-ok   (p1) ... and origin lists it
-ok   (b) a clean merge of main past T, from a second clone, is covered by origin's copy
-ok   (p3) a listed receipt adds no refspec (mut:listed)
-ok   (p2) a second receipt at one tree, a distinct R, is created beside the first
 ok   (p2) ... both names listed
 ok   (h2) A at a merge past T is covered by its local receipt
 ok   (h2) and the push publishes the covering receipt
@@ -398,3 +360,41 @@ RESULT stamp_self_test=pass
   ok   a workflow with no wave-script job is refused, not read as covered
   ok   and --out refuses to answer on it (the precondition, not a report)
 agreement_py self-test: 7 checks, 0 failed
+  ok   fixer: the rendered pack checks clean (null control)
+  ok   fixer: the pack holds its contract byte-equal
+  ok   fix-review: the rendered pack checks clean (null control)
+  ok   fix-review: the pack holds its contract byte-equal
+  ok   designer: the rendered pack checks clean (null control)
+  ok   designer: the pack holds its contract byte-equal
+  ok   design-review: the rendered pack checks clean (null control)
+  ok   design-review: the pack holds its contract byte-equal
+  ok   root-cause: the rendered pack checks clean (null control)
+  ok   root-cause: the pack holds its contract byte-equal
+  ok   verifier: the rendered pack checks clean (null control)
+  ok   verifier: the pack holds its contract byte-equal
+  ok   judge: the rendered pack checks clean (null control)
+  ok   judge: the pack holds its contract byte-equal
+  ok   finder: the rendered pack checks clean (null control)
+  ok   finder: the pack holds its contract byte-equal
+  ok   `**` spans segments
+  ok   `**` spans one segment
+  ok   a foreign prefix does not match
+  ok   `*` does not cross a `/`
+  ok   an entry is named by its whole token, and only then
+  ok   `push.sh` is not named by `app_push.sh`
+  ok   the fixer's plan carries at least one rule, so the rule mutant has a target
+  ok   the fixer's plan carries at least one instrument entry
+  ok   mutant refused by its rule -- the contract dropped from the role's list: dev/governance/roles/fixer.md: every fixer pack holds it, and this one does not
+  ok   mutant refused by its rule -- a matched rule dropped (dev/governance/rules/brief-citations.md): dev/governance/rules/brief-citations.md: in the role's plan, absent from the pack
+  ok   mutant refused by its rule -- one contract line paraphrased: dev/governance/roles/fixer.md: not byte-equal to the file
+  ok   mutant refused by its rule -- an entry the contract does not name added: tools/audit/seat/INSTRUMENTS.md: the entries differ from those the contract names
+  ok   mutant refused by its rule -- an entry the contract names dropped: tools/audit/seat/INSTRUMENTS.md: the entries differ from those the contract names
+  ok   mutant refused by its rule -- a line no source holds, inside a frame: tools/audit/seat/INSTRUMENTS.md: a line the file does not hold: '- an instrument nobody wrote'
+  ok   mutant refused by its rule -- a file outside the role's plan framed: CLAUDE.md: framed, but not in the role's plan
+  ok   mutant refused by its rule -- INSTRUMENTS.md dropped from the role's list: tools/audit/seat/INSTRUMENTS.md: every fixer pack holds it, and this one does not
+  ok   mutant refused by its rule -- a line outside every frame: a line outside every frame: 'a sentence of paraphrase'
+  ok   mutant refused by its rule -- the contract framed twice (each copy byte-equal): dev/governance/roles/fixer.md: framed 2 times
+  ok   an unknown role is refused
+
+35 passed, 0 failed
+agreement_py restore: 29 closure file(s), 29 covered by the wave-script restore list, 0 missing
