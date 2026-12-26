@@ -20,7 +20,7 @@ card_drift rc=0 (5 s, logs/011.log)
 entities rc=0 (1647 s, inside tests/run.sh, logs/012.log)
 check_scopes rc=0 (34 s, logs/013.log)
 ha-floor rc=2 (15 s, logs/014.log)
-derive_closures: NOT RUN to its end yet: running for 39 min, last line: [08:16:33] record tests/class_ratchet.py
+derive_closures: NOT RUN to its end yet: running for 43 min, last line: [08:20:21] record tests/finite_boundary.py
 closure-check: NOT RUN
 self-test launch: NOT RUN
 self-test policy-lint-mutants: NOT RUN
