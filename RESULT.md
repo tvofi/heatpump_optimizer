@@ -7,7 +7,7 @@ tree=800bbddbf6b0ec7063756ce062738a6fcf3dce7b
 
 entities rc=0 (1381 s, logs/000.log)
 python3 tests/features_cycle.py rc=0 (4 s, logs/001.log)
-python3 tests/features.py: NOT RUN to its end yet: running for 9 min, last line: No weather forecast available — using current conditions. Predictive optimization will be limited.
+python3 tests/features.py: NOT RUN to its end yet: running for 12 min, last line: ok   R10-SAV-REASONS: without a live boost the plan's own reasons survive (null control for the overlay tag)
 python3 tests/features_inputs.py: NOT RUN
 python3 tests/features_surface.py: NOT RUN
 python3 tests/rolling.py: NOT RUN
