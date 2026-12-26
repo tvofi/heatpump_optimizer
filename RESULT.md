@@ -42,7 +42,7 @@ solar_alignment rc=0 (0 s, logs/033.log)
 typing_ruler rc=0 (25 s, logs/034.log)
 validate rc=0 (36 s, logs/035.log)
 wood_advisor rc=0 (0 s, logs/036.log)
-finite_boundary: NOT RUN
+finite_boundary rc=0 (148 s, logs/037.log)
 
     FAIL a3:roster  [1 registered, 84 in the committed collect() roster; missing=['binary_sensor.heat_pump_optimizer_away_mode', 'binary_sensor.heat_pump_optimizer_external_heat_source', 'binary_sensor.heat_pump_optimizer_input_problem', 'binary_sensor.heat_pump_optimizer_mold_floor_breach', 'binary_sen
     ok   a3:roster fails when the registered ids are not collect()'s set
