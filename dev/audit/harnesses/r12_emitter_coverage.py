@@ -25,6 +25,7 @@ for _var in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
 
 
 def repo_root(start):
+    """The directory holding custom_components/heatpump_optimizer/manifest.json."""
     from pathlib import Path
     here = Path(start).resolve()
     if here.is_file():

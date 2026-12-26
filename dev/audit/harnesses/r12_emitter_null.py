@@ -31,6 +31,7 @@ import numpy as np  # noqa: E402
 
 
 def repo_root(start):
+    """The directory holding custom_components/heatpump_optimizer/manifest.json."""
     from pathlib import Path
     here = Path(start).resolve()
     if here.is_file():
