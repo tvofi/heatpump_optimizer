@@ -1,7 +1,12 @@
 {
   "id": "review-r12-move-m7-store-schema-c8b3cb4a",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-4",
-  "updated_at": "2026-12-26T12:16:48Z",
-  "note": "claimed by cloud-4"
+  "updated_at": "2026-12-26T12:37:57Z",
+  "pushed_refs": [
+    "refs/heads/probe/pre-move-m7-store-schema-c8b3cb4a-local"
+  ],
+  "commit": "46d8493ca8c1750a9f8915840c66d6f3752ba987",
+  "verdict": "MERGE",
+  "note": "Fix review: merge c8b3cb4a9fdd0a003dc1cb71701b70428279814a (pending-ci: gate)"
 }
