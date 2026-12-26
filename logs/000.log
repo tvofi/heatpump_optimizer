@@ -1,0 +1,173 @@
+Preparing worktree (detached HEAD 959b258ff4)
+Updating files:  32% (7710/23556)
+Updating files:  33% (7774/23556)
+Updating files:  34% (8010/23556)
+Updating files:  35% (8245/23556)
+Updating files:  36% (8481/23556)
+Updating files:  37% (8716/23556)
+Updating files:  38% (8952/23556)
+Updating files:  39% (9187/23556)
+Updating files:  40% (9423/23556)
+Updating files:  41% (9658/23556)
+Updating files:  42% (9894/23556)
+Updating files:  43% (10130/23556)
+Updating files:  44% (10365/23556)
+Updating files:  45% (10601/23556)
+Updating files:  46% (10836/23556)
+Updating files:  47% (11072/23556)
+Updating files:  48% (11307/23556)
+Updating files:  49% (11543/23556)
+Updating files:  50% (11778/23556)
+Updating files:  51% (12014/23556)
+Updating files:  52% (12250/23556)
+Updating files:  53% (12485/23556)
+Updating files:  54% (12721/23556)
+Updating files:  55% (12956/23556)
+Updating files:  56% (13192/23556)
+Updating files:  57% (13427/23556)
+Updating files:  58% (13663/23556)
+Updating files:  59% (13899/23556)
+Updating files:  60% (14134/23556)
+Updating files:  61% (14370/23556)
+Updating files:  62% (14605/23556)
+Updating files:  63% (14841/23556)
+Updating files:  64% (15076/23556)
+Updating files:  65% (15312/23556)
+Updating files:  66% (15547/23556)
+Updating files:  67% (15783/23556)
+Updating files:  68% (16019/23556)
+Updating files:  69% (16254/23556)
+Updating files:  70% (16490/23556)
+Updating files:  71% (16725/23556)
+Updating files:  72% (16961/23556)
+Updating files:  73% (17196/23556)
+Updating files:  74% (17432/23556)
+Updating files:  75% (17667/23556)
+Updating files:  76% (17903/23556)
+Updating files:  77% (18139/23556)
+Updating files:  78% (18374/23556)
+Updating files:  79% (18610/23556)
+Updating files:  80% (18845/23556)
+Updating files:  81% (19081/23556)
+Updating files:  82% (19316/23556)
+Updating files:  83% (19552/23556)
+Updating files:  84% (19788/23556)
+Updating files:  85% (20023/23556)
+Updating files:  86% (20259/23556)
+Updating files:  87% (20494/23556)
+Updating files:  88% (20730/23556)
+Updating files:  89% (20965/23556)
+Updating files:  90% (21201/23556)
+Updating files:  91% (21436/23556)
+Updating files:  92% (21672/23556)
+Updating files:  93% (21908/23556)
+Updating files:  94% (22143/23556)
+Updating files:  95% (22379/23556)
+Updating files:  96% (22614/23556)
+Updating files:  97% (22850/23556)
+Updating files:  98% (23085/23556)
+Updating files:  99% (23321/23556)
+Updating files: 100% (23556/23556)
+Updating files: 100% (23556/23556), done.
+HEAD is now at 959b258ff4 Merge pull request #4898 from tvofi/handoff/selftest-absorb
+Preparing worktree (detached HEAD 1ef6296077)
+Updating files:  34% (8234/23643)
+Updating files:  35% (8276/23643)
+Updating files:  36% (8512/23643)
+Updating files:  37% (8748/23643)
+Updating files:  38% (8985/23643)
+Updating files:  39% (9221/23643)
+Updating files:  40% (9458/23643)
+Updating files:  41% (9694/23643)
+Updating files:  42% (9931/23643)
+Updating files:  43% (10167/23643)
+Updating files:  44% (10403/23643)
+Updating files:  45% (10640/23643)
+Updating files:  46% (10876/23643)
+Updating files:  47% (11113/23643)
+Updating files:  48% (11349/23643)
+Updating files:  49% (11586/23643)
+Updating files:  50% (11822/23643)
+Updating files:  51% (12058/23643)
+Updating files:  52% (12295/23643)
+Updating files:  53% (12531/23643)
+Updating files:  54% (12768/23643)
+Updating files:  55% (13004/23643)
+Updating files:  56% (13241/23643)
+Updating files:  57% (13477/23643)
+Updating files:  58% (13713/23643)
+Updating files:  59% (13950/23643)
+Updating files:  60% (14186/23643)
+Updating files:  61% (14423/23643)
+Updating files:  62% (14659/23643)
+Updating files:  63% (14896/23643)
+Updating files:  64% (15132/23643)
+Updating files:  65% (15368/23643)
+Updating files:  66% (15605/23643)
+Updating files:  67% (15841/23643)
+Updating files:  68% (16078/23643)
+Updating files:  69% (16314/23643)
+Updating files:  70% (16551/23643)
+Updating files:  71% (16787/23643)
+Updating files:  72% (17023/23643)
+Updating files:  73% (17260/23643)
+Updating files:  74% (17496/23643)
+Updating files:  75% (17733/23643)
+Updating files:  76% (17969/23643)
+Updating files:  77% (18206/23643)
+Updating files:  78% (18442/23643)
+Updating files:  79% (18678/23643)
+Updating files:  80% (18915/23643)
+Updating files:  81% (19151/23643)
+Updating files:  82% (19388/23643)
+Updating files:  83% (19624/23643)
+Updating files:  84% (19861/23643)
+Updating files:  85% (20097/23643)
+Updating files:  86% (20333/23643)
+Updating files:  87% (20570/23643)
+Updating files:  88% (20806/23643)
+Updating files:  89% (21043/23643)
+Updating files:  90% (21279/23643)
+Updating files:  91% (21516/23643)
+Updating files:  92% (21752/23643)
+Updating files:  93% (21988/23643)
+Updating files:  94% (22225/23643)
+Updating files:  95% (22461/23643)
+Updating files:  96% (22698/23643)
+Updating files:  97% (22934/23643)
+Updating files:  98% (23171/23643)
+Updating files:  99% (23407/23643)
+Updating files: 100% (23643/23643)
+Updating files: 100% (23643/23643), done.
+HEAD is now at 1ef6296077 Merge batch F's repair into the batch
+r1 OLD shoulder/tariff+pv+cycle: cpu=8395.111 ref=20.7 ratio=405.551 evals=3194 simulate=14401704
+r1 OLD winter/tariff+cycle: cpu=6385.283 ref=25.939 ratio=246.166 evals=2618 simulate=11870834
+r1 OLD winter/tariff+pv+cycle: cpu=6231.486 ref=26.011 ratio=239.574 evals=2618 simulate=11870834
+r1 NEW shoulder/tariff+pv+cycle: cpu=7328.354 ref=27.478 ratio=266.699 evals=3194 simulate=14401896
+r1 NEW winter/tariff+cycle: cpu=6228.828 ref=23.735 ratio=262.436 evals=2618 simulate=11871218
+r1 NEW winter/tariff+pv+cycle: cpu=6065.797 ref=23.64 ratio=256.589 evals=2618 simulate=11871218
+r2 OLD shoulder/tariff+pv+cycle: cpu=7084.141 ref=20.925 ratio=338.553 evals=3194 simulate=14401704
+r2 OLD winter/tariff+cycle: cpu=6738.112 ref=24.05 ratio=280.169 evals=2618 simulate=11870834
+r2 OLD winter/tariff+pv+cycle: cpu=6630.236 ref=25.206 ratio=263.046 evals=2618 simulate=11870834
+r2 NEW shoulder/tariff+pv+cycle: cpu=7580.016 ref=20.551 ratio=368.84 evals=3194 simulate=14401896
+r2 NEW winter/tariff+cycle: cpu=5650.098 ref=20.278 ratio=278.633 evals=2618 simulate=11871218
+r2 NEW winter/tariff+pv+cycle: cpu=6163.751 ref=20.631 ratio=298.759 evals=2618 simulate=11871218
+r3 OLD shoulder/tariff+pv+cycle: cpu=7777.888 ref=20.758 ratio=374.701 evals=3194 simulate=14401704
+r3 OLD winter/tariff+cycle: cpu=6231.491 ref=23.934 ratio=260.359 evals=2618 simulate=11870834
+r3 OLD winter/tariff+pv+cycle: cpu=6704.529 ref=27.057 ratio=247.79 evals=2618 simulate=11870834
+r3 NEW shoulder/tariff+pv+cycle: cpu=9068.203 ref=32.453 ratio=279.422 evals=3194 simulate=14401896
+r3 NEW winter/tariff+cycle: cpu=6680.417 ref=20.673 ratio=323.145 evals=2618 simulate=11871218
+r3 NEW winter/tariff+pv+cycle: cpu=7376.959 ref=24.093 ratio=306.184 evals=2618 simulate=11871218
+recorded OLD: {"shoulder/tariff+pv+cycle": {"ratio": 242.87, "rss_attrib_mb": 7.3, "rss_peak_mb": 83.1, "traced_peak_mb": 1.82}, "winter/tariff+cycle": {"ratio": 69.09, "rss_attrib_mb": 8.1, "rss_peak_mb": 83.9, "traced_peak_mb": 1.82}, "winter/tariff+pv+cycle": {"ratio": 70.67, "rss_attrib_mb": 9.1, "rss_peak_mb": 84.9, "traced_peak_mb": 1.83}}
+recorded NEW: {"shoulder/tariff+pv+cycle": {"ratio": 242.87, "rss_attrib_mb": 7.3, "rss_peak_mb": 83.1, "traced_peak_mb": 1.82}, "winter/tariff+cycle": {"ratio": 69.09, "rss_attrib_mb": 8.1, "rss_peak_mb": 83.9, "traced_peak_mb": 1.82}, "winter/tariff+pv+cycle": {"ratio": 70.67, "rss_attrib_mb": 9.1, "rss_peak_mb": 84.9, "traced_peak_mb": 1.83}}
+MEDIANS
+shoulder/tariff+pv+cycle OLD median ratio=374.701
+shoulder/tariff+pv+cycle NEW median ratio=279.422
+shoulder/tariff+pv+cycle NEW/OLD=0.746
+winter/tariff+cycle OLD median ratio=260.359
+winter/tariff+cycle NEW median ratio=278.633
+winter/tariff+cycle NEW/OLD=1.070
+winter/tariff+pv+cycle OLD median ratio=247.79
+winter/tariff+pv+cycle NEW median ratio=298.759
+winter/tariff+pv+cycle NEW/OLD=1.206
+DRIVER DONE
