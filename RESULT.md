@@ -36,7 +36,7 @@ manual_plan rc=0 (16 s, logs/027.log)
 md_tables rc=0 (0 s, logs/028.log)
 optimality rc=0 (240 s, logs/029.log)
 plan_view rc=0 (2 s, logs/030.log)
-card: NOT RUN
+card: NOT RUN to its end yet: running for 3 min, last line: ok    process view valves: a diverter on hot water fills its B way and one on heating its A way, each with the common AB
 card_drift: NOT RUN
 solar_alignment: NOT RUN
 typing_ruler: NOT RUN
