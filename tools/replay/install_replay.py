@@ -16,10 +16,12 @@ figures are those of the newest plan: the sensors stay as made up, no plant
 follows the plan. The baseline is the release's own
 ``custom_components`` under today's ``tests/`` and ``tools/``.
 
-A row is refused, and printed NOT RUN with the reason, when its settings did
-not reach the solve: a stored key the replay never read, or a key the solved
-configuration holds with another value. Two houses whose figures are identical
-on the same day are printed SUSPECT.
+A row — described or recorded bundle — is refused through the same proof, and
+printed NOT RUN with the reason, when its settings did not reach the solve: a
+stored key (outside a bundle row's ``unread`` list) the replay never read, or
+a key the solved configuration holds with another value. A supplied bundle whose
+settings are not read exits non-zero. Two houses whose figures are identical on
+the same day are printed SUSPECT.
 
     python3 tools/replay/install_replay.py                      # against the newest release
     python3 tools/replay/install_replay.py --baseline v11.2.0
@@ -30,6 +32,8 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import contextlib
+import io
 import json
 import math
 import os
@@ -38,6 +42,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from collections.abc import Iterable
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -340,20 +345,44 @@ def run_row(tree: Path, doc: dict, work: Path, stores: dict | None = None) -> di
     return out
 
 
+def proved_row(tree: Path, doc: dict, work: Path, keys: Iterable[str],
+               stores: dict | None = None, *, unread: Iterable[str] = ()) -> dict:
+    """One fixture replayed in ``tree``, refused when any stored key in ``keys``
+    (outside ``unread``) was never read or solved with another value."""
+    out = run_row(tree, doc, work, stores)
+    if "not_run" in out:
+        return out
+    entry = doc.get("entry") or {}
+    cfg = {**(entry.get("data") or {}), **(entry.get("options") or {})}
+    if not cfg:
+        return {"not_run": "settings not read: entry holds no stored settings"}
+    ignored = set(unread)
+    problems = settings_proof_from(out, cfg, [k for k in keys if k not in ignored])
+    if problems:
+        return {"not_run": "settings not read: " + "; ".join(problems)}
+    return out
+
+
 def described_row(tree: Path, label: str, description: dict, day: str, work: Path,
                   interval: int = STEP_MIN) -> dict:
     cfg, _ids = materialize(settings(description, day, interval))
     refused = validator_errors(cfg)
     if refused:
         return {"not_run": f"the options flow refuses the configuration: {refused}"}
-    out = run_row(tree, synthesize(description, day, interval), work / label / day / str(interval) / tree.name)
-    if "not_run" in out:
-        return out
-    stored = sorted(settings(description, day, interval))
-    problems = settings_proof_from(out, cfg, stored)
-    if problems:
-        return {"not_run": "settings not read: " + "; ".join(problems)}
-    return out
+    return proved_row(tree, synthesize(description, day, interval),
+                      work / label / day / str(interval) / tree.name,
+                      sorted(settings(description, day, interval)))
+
+
+def bundle_row(tree: Path, bundle: dict, work: Path, *, unread: Iterable[str] = ()) -> dict:
+    """One recorded bundle's replay half in ``tree``, proved against every
+    stored entry key outside ``unread``."""
+    if not bundle.get("replay"):
+        return {"not_run": "the bundle holds no replay half"}
+    doc = {**bundle["replay"], "measure": True}
+    entry = doc.get("entry") or {}
+    cfg = {**(entry.get("data") or {}), **(entry.get("options") or {})}
+    return proved_row(tree, doc, work, sorted(cfg), bundle.get("stores"), unread=unread)
 
 
 def settings_proof_from(out: dict, cfg: dict, keys: list[str]) -> list[str]:
@@ -447,6 +476,7 @@ def replay_all(register: dict, current: Path, baseline: Path, days: list[str], w
     now = {(label, f"{day}@{every}"): pair[0] for (label, day, every), pair in done}
     for (label, day, every), (new, old) in done:
         print(row_text(label, f"{day}@{every}", new, old), flush=True)
+    bad_bundles = False
     for entry in register.get("bundles", []):
         label = entry["install"]
         if installs and label not in installs:
@@ -461,13 +491,15 @@ def replay_all(register: dict, current: Path, baseline: Path, days: list[str], w
         if not bundle.get("replay"):
             print(f"{label:12} {'recorded':18} NOT RUN: the bundle holds no replay half")
             continue
-        doc = {**bundle["replay"], "measure": True}
-        pair = [run_row(tree, doc, work / label / "recorded" / tree.name, bundle.get("stores"))
+        unread = entry.get("unread") or ()
+        pair = [bundle_row(tree, bundle, work / label / "recorded" / tree.name, unread=unread)
                 for tree in (current, baseline)]
         print(row_text(label, "recorded", *pair))
+        if pair[0].get("not_run", "").startswith("settings not read:"):
+            bad_bundles = True
     for line in no_effect(now) + suspects(now):
         print(line)
-    return 0
+    return 1 if bad_bundles else 0
 
 
 def self_test() -> int:
@@ -498,6 +530,46 @@ def self_test() -> int:
         other_value = settings_proof_from({"read": ["pv_peak_kw"], "held": {"pv_peak_kw": 5.0}},
                                           {"pv_peak_kw": 6.0}, ["pv_peak_kw"])
         R.check("a solved value other than the stored one is refused", len(other_value) == 1, str(other_value))
+
+        def short_bundle(desc: dict, *, wrap: bool = False, extra: dict | None = None) -> dict:
+            doc = synthesize(desc, "plain")
+            doc["window"]["end"] = (START + timedelta(minutes=STEP_MIN)).isoformat()
+            if extra:
+                doc["entry"]["data"].update(extra)
+            if wrap:
+                doc["entry"] = {"data": {"options": doc["entry"]["data"]}, "options": {}}
+            return {"schema": "hpo-debug/3", "replay": doc}
+
+        def run_bundle(bundle_doc: dict, name: str, unread: tuple[str, ...] = ()) -> tuple[int, str]:
+            path = work / f"{name}.json"
+            path.write_text(json.dumps(bundle_doc))
+            buf = io.StringIO()
+            reg = {"described": [], "bundles": [{"install": "install-1", "unread": list(unread)}]}
+            with contextlib.redirect_stdout(buf):
+                rc = replay_all(reg, ROOT, other, ["plain"], work / "bundle-test" / name,
+                                1, {"install-1": path}, ["install-1"], (30,))
+            return rc, buf.getvalue()
+
+        rc_good, text_good = run_bundle(short_bundle(base), "good")
+        R.check("a read bundle runs and moves nothing against itself",
+                rc_good == 0 and "install-1" in text_good and text_good.strip().endswith("| same"),
+                f"rc={rc_good} {text_good!r}")
+        rc_wrap, text_wrap = run_bundle(short_bundle(base, wrap=True), "wrapped")
+        R.check("a wrongly stored (wrapped) bundle is refused by name and exits non-zero",
+                rc_wrap != 0 and "install-1" in text_wrap and "options was never read" in text_wrap,
+                f"rc={rc_wrap} {text_wrap!r}")
+        miss_bundle = bundle_row(ROOT, short_bundle({"pv_peek_kw": 6.0}), work / "bundle-test" / "misspelt")
+        R.check("a misspelt bundle key is refused",
+                "pv_peek_kw was never read" in miss_bundle.get("not_run", ""), str(miss_bundle.get("not_run")))
+        unread_bundle = short_bundle(base, extra={"solar_location": {"latitude": 59.33, "longitude": 18.06}})
+        unlisted = bundle_row(ROOT, unread_bundle, work / "bundle-test" / "unread-unlisted")
+        R.check("an unlisted unread key in a bundle is refused",
+                "solar_location was never read" in unlisted.get("not_run", ""), str(unlisted.get("not_run")))
+        listed = bundle_row(ROOT, unread_bundle, work / "bundle-test" / "unread-listed",
+                            unread=("solar_location",))
+        R.check("a bundle whose legitimately unread key is named in its row runs",
+                "not_run" not in listed, listed.get("not_run", ""))
+
         same_house = {("a", "plain"): good, ("b", "plain"): good}
         R.check("two identical houses are suspect", len(suspects(same_house)) == 1)
         different = {**good, "plan": {**good["plan"], "price": good["plan"]["price"] + 1.0}}
