@@ -1369,6 +1369,7 @@ def _r9f13_press(reason, failed_key=None, mode=None):
     sets a fixed mode, whose refresh solves nothing. Returns the press's
     outcome and the solves and refreshes it cost.
     """
+    from heatpump_optimizer.price_model import PriceFailure
     hass, entry, coord = _r9f13_make(f"f13_press_{reason}_{failed_key}_{mode}")
     calls = {"solve": 0, "refresh": 0}
     real_refresh = coord.async_refresh
@@ -1382,6 +1383,8 @@ def _r9f13_press(reason, failed_key=None, mode=None):
         await real_refresh()
 
     async def _no_prices():
+        if failed_key == "tibber_fetch_failed":  # as the fetch itself fails with no price for this step
+            coord._tibber_fetch_failed(PriceFailure("injected"))
         raise _r9f13_update_failed("injected", translation_key=failed_key)
 
     coord.async_run_optimization = _solve

@@ -3893,7 +3893,7 @@ def _lrn_pin_f2a191b4():
             return SimpleNamespace(active=active, source="wood", evidence=["wood top rising 3.0 C/h"])
 
         with mock.patch.object(c._external_heat, "update", update):
-            return _lrn_logged("External heat source active", c._update_external_heat_detection)
+            return _lrn_logged("External heat source active", lambda: c._update_external_heat_detection(coordinator_mod._live_reader(c)))
     return debugs(True) == ["DEBUG"] and debugs(False) == []
 
 
