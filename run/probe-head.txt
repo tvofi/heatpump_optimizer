@@ -1,0 +1,11 @@
+1 edit 0.9: (0.9, 0) then again: (0.9, 0)
+2 edit to the form's edge 0.05: (0.05, 0) again (0.05, 0)
+2 edit to the form's edge 3.0: (3.0, 0) again (3.0, 0)
+3 field unset, kept: (0.3, 300) default written explicitly: (0.5, 0) default is 0.3
+4 snapshot of an earlier release restored after an edit: (0.3, 0)
+  next start: (0.3, 0)
+5 unreadable record, edit: (0.3, 300) stored now 0.9 next edit (0.7, 0)
+6 record out of range, unchanged: (0.5, 0)
+7 tank volume edited too: (0.3, 300)
+8 unchanged start writes nothing: True
+9 edit leaves the usage profile: True tank kept sensor.tank

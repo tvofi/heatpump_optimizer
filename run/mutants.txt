@@ -1,0 +1,7 @@
+null | rc 0 | 0 failed []
+load ignores the edit | rc 1 | 7 failed ['FAIL an edited tank heat loss is what the model reads, 0 samples stored (#4926)  [(0.3, 0)]', 'FAIL an edited tank heat loss is what the model reads, 1 samples stored (#4926)  [(0.3, 1)]']
+unreadable record counts as an edit | rc 0 | 0 failed []
+reset forgets the setting | rc 1 | 1 failed ['FAIL what is learned after set_thermal_parameters survives its reload  [(0.9, 0)]']
+payload does not record the setting | rc 1 | 5 failed ['FAIL an edited tank heat loss is what the model reads, 1 samples stored (#4926)  [(0.3, 1)]', 'FAIL an edited tank heat loss is what the model reads, 300 samples stored (#4926)  [(0.3, 300)]']
+older store always gives way | rc 1 | 2 failed ['FAIL an older store keeps its learned rate  [(0.5, 0)]', 'FAIL a record with no sample count and no setting is not called superseded']
+record saved at every start | rc 0 | 0 failed []
