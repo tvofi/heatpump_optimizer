@@ -20,3 +20,4 @@
 1798261942 HALT ended the run 12604
 1798261942 HALT ciproxy/batch-outside-5fb7274c-gate stays as the box published it, 349847dafaa8
 1798261942 DONE STOPPED: run.sh whole now runs on the newer head: finish the script that is running, publish the record, then end
+1798261953 DONE finished
