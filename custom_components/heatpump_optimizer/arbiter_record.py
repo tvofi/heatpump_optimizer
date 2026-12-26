@@ -52,8 +52,9 @@ class FeedbackRun:
     start: datetime
     w_c: float
     seen: datetime
-    #: (when, measured kW) over :data:`FEEDBACK_WINDOW`.
-    samples: deque[tuple[datetime, float]] = field(default_factory=deque)
+    #: The draw at the last pass, kW, and how far under or over the controlled temperature its target asked, K.
+    draw_kw: float = 0.0
+    ask_k: float | None = None
     running: bool = False
     #: The last value the loop sent that differs from today's target, and
     #: the record it replaced: the bracket ``hold`` reads a clamp cut in.
@@ -62,8 +63,6 @@ class FeedbackRun:
     #: Where the controller cut a loop write: the target never passes it.
     cut_lo_c: float | None = None
     cut_hi_c: float | None = None
-    #: When the compressor stopped under this run (:func:`_kept`).
-    stopped: datetime | None = None
 
 
 @dataclass
@@ -110,10 +109,10 @@ class ArbiterState:
     #: The last space write went out before the pump settled, so ``space_before`` is unknown until the settled
     #: entity shows it (``pump_arbiter.hold``). Never persisted.
     space_waking: bool = False
-    #: The power-feedback loop's live run, and the inlet-to-target gap at
-    #: which a loop-lowered target stopped the compressor (:func:`_feedback`).
+    #: The power-feedback loop's live run, and what the sensor and the pump's own reading differ by, K
+    #: (``pump_arbiter._learn_offset``): it belongs to the sensors, so it outlives the run; never persisted.
     feedback: FeedbackRun | None = None
-    stop_gap_k: float | None = None
+    offset_k: float = 0.0
     #: A supply write ``supply_hold`` held back; the step tick retries it.
     supply_held: bool = False
     #: Until when (UTC) the learners freeze after ``supply_hold`` held a write.
