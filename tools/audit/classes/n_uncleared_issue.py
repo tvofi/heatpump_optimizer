@@ -9,7 +9,7 @@ sites. A seam is an issue id that is
   - raised with no clear site at all, or
   - persistent, with every clear behind a test of state a fresh process starts
     empty (``restart_gated``).
-Ids raised through ``SetpointNotices.report`` are folded into one ``$issue_id`` entry.
+Ids raised through ``ConfigNotices.report`` are folded into one ``$issue_id`` entry.
 Usage: n_uncleared_issue.py [PKG_DIR] [--json] | --null | --perturb | --perturb-modules | --controls
 """
 from __future__ import annotations

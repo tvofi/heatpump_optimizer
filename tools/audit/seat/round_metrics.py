@@ -74,8 +74,8 @@ input is absent, and a partial ledger is a NO-READ, never a partial value):
                   floored to three decimals, so only a whole dimension prints 1.000.
                   THE CARRY (0018's amendment for a trimmed round). Where the round holds
                   sweep_coverage.json, a `not_reached` cell of a step that ledger holds whole counts
-                  as examined if it names a file. No file it names, and no file its
-                  tests/closures.json closure reads, may have changed between the ledger's `from`
+                  as examined if it names a file, and if no file it names and no file its
+                  tests/closures.json closure reads changed between the ledger's `from`
                   and the report's baseline. Nothing is carried by a cell naming no file or an
                   ambiguous one. The same holds for a cell holding a word shaped like a file (a
                   slash, a known extension) that resolves to none, a list whose cells do not close

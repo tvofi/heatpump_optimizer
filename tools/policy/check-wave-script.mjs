@@ -12,12 +12,12 @@
 //
 // It stubs agent()/log()/phase()/parallel() and drives the real script body, so
 // it exercises the branching rather than a copy of it. Run it after ANY edit to
-// The script web-fix-wave.js. The Reconcile gate and the resume stages are the machinery
+// web-fix-wave.js. The Reconcile gate and the resume stages are the machinery
 // a wave resume rests on. Both shipped once without ever having been run.
 //
 // It is now wired into CI, as the `wave-script` job in .github/workflows/
-// governance.yml, on the tests/card_browser.mjs precedent. It is INERT, driven by a
-// never-scoped job. It was the last file in that position running by hand only.
+// governance.yml, on the tests/card_browser.mjs precedent. A never-scoped job
+// drives it. It was the last file in that position running by hand only.
 
 import fs from 'node:fs'
 import path from 'node:path'
@@ -229,7 +229,7 @@ console.log('-- The referent a keyed stage must carry, not only the stage word')
 // earlier wording ended at "hands the value to an agent or reports it as fact".
 // That also covers `what` and `missing`. The fix branch's RESUMED prompt
 // dereferences both bare and interpolates both into a prompt an agent is handed
-// `STAGE_REFERENT.fix` meanwhile required neither. Rule and map could be read
+// -- while STAGE_REFERENT.fix required neither. Rule and map could be read
 // apart. The wording is tightened rather than the map widened, and the
 // discriminant is the script's own: `pushed_sha` names a git object the RESUMED
 // prompt tells a resuming fixer to re-attach to. It is the one `fix` key

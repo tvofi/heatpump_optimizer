@@ -123,10 +123,10 @@ APP_APPROVE = os.path.join(os.path.dirname(os.path.abspath(__file__)),
 
 def app_approve_carry(repo, reviewed, new, main):
     """-> None when app_approve.sh --carry carries reviewed -> new, else its
-    reason. It carries when each merge git's automatic one outside main's driver files. Each claim
-    file is the pure union of both sides or main's claim-driver output on them. Each driver
-    file at the head is an automatic writer's, and the branch's own diff
-    is equal."""
+    reason. It carries when all of these hold: each merge is git's automatic one
+    outside main's driver files; each claim file is the pure union of both sides
+    or main's claim-driver output on them; each driver file at the head is an
+    automatic writer's; and the branch's own diff is equal."""
     proc = subprocess.run(["bash", APP_APPROVE, "--carry", reviewed, new, main],
                           cwd=repo, capture_output=True, text=True)
     out = proc.stdout.strip()

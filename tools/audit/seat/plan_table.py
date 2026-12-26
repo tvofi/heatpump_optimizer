@@ -25,8 +25,9 @@ Sections emitted (markdown, one file or stdout):
   ETA       -- waves x `--cadence` days (default 2.0), per-wave day offsets
                and the total.
 
-`--self-test` runs the tool over a fixture roster and checks three things. The
-first is the wave math. The second is the mermaid emission (fence balance, task grammar, every
+`--self-test` runs the tool over a fixture roster. It checks the wave math,
+the rendered table, an empty roster, the refusal of `--repo`, a missing roster
+ref and the mermaid emission (fence balance, task grammar, every
 `after` dependency naming a defined task id, `crit` exactly the critical path).
 The third is the critical-path chain (each consecutive pair joined by a real after-edge, and
 its length equal to the wave count).

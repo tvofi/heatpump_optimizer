@@ -163,9 +163,10 @@ NONBLOCK = re.compile(r"non-?blocking|not blocking|not a block|neither blocks?|d
 LEAD = re.compile(r"(?:(?:a|an|one|two|three)\s+)?(?:out of scope|residuals?\b|distinct finding"
                   r"|not fixed here|known[- ]open|follow-?up|non-?blocking|not blocking"
                   r"|caveat|observation|deferred|advisory|minor\b)|(?:[\w-]+\s+){1,3}residuals?\s*:", re.I)
-# A verdict section heading that makes every item under it a note. A `blocked`
-# verdict does not consult it; a merge verdict does only where the heading also
-# opens with a FINDINGS_HEADING word and names no block.
+# A verdict section heading that marks the items under it as notes. Where a merge
+# verdict's section opens with a FINDINGS_HEADING word and names no block, it
+# makes every item there a note. A `blocked` verdict does not take it for that:
+# it only counts the heading among those that widen `nonblock_words`.
 NOTE_HEADING = re.compile(NONBLOCK.pattern + r"|residual|\bowed\b|instrument findings"
                           r"|out of scope|follow-?up|^carry\b", re.I)
 BLOCK_HEADING = re.compile(r"\bblock", re.I)
