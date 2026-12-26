@@ -17,3 +17,4 @@
 1798249529 HB waits for done-never
 1798249851 CKPT p2: moves committed on main base snapshot 5396e4368db1
 1798249932 HB waits for done-gate
+1798250069 HB alive
