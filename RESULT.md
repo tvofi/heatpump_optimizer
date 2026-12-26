@@ -16,7 +16,7 @@ self-test ci-prelude rc=0 (0 s, logs/007.log)
 self-test cloud-relay rc=0 (255 s, logs/008.log)
 self-test critical-path-and-flow rc=0 (2 s, logs/009.log)
 self-test mutant-router rc=0 (0 s, logs/010.log)
-self-test prepr: NOT RUN to its end yet: running for 46 min, last line: no output yet
+self-test prepr rc=2 (2812 s, logs/011.log)
 self-test push-script-decisions: NOT RUN
 self-test record-row-generator: NOT RUN
 self-test review-carry: NOT RUN
@@ -361,6 +361,60 @@ self-test unread: NOT RUN
     |   ok   climate entity keeps TURN_ON and TURN_OFF supported features
     | 
     | 2 of 3401 ENTITY CHECKS FAILED
+    FAIL 6b skips a diff that reaches no selectable script, recording nothing (got 1, wanted 3)
+    ok   6b leaves a scoped diff's recordings to CI off Linux by default, owing no recorder interpreter
+    ok   and the skip line names the CI context and the autofix job that own them
+    ok   and names the opt-in that records locally instead
+    FAIL and a skip-case diff still skips (got 1, wanted 3)
+    FAIL and the skip case's line is byte-identical too (got 1, wanted 0)
+    ok   a KILL to the prepr leaves no recorder or recorder lane running behind it (the orphan the watchdog closes)
+    ok   a TERM to the prepr alone ends it, its recorder and the recorder's lane at once, not when the recording finishes
+    FAIL and the skip case's line is byte-identical too (got 1, wanted 0)
+    ok   a KILL to the prepr leaves no recorder or recorder lane running behind it (the orphan the watchdog closes)
+    ok   a TERM to the prepr alone ends it, its recorder and the recorder's lane at once, not when the recording finishes
+    ok   a TERM to the prepr's process group ends it, its recorder and the recorder's lane
+    the last lines:
+    |   ok   body_push: a receipt whose tree is the head's but whose sha (an ancestor) is not gives none
+    |   ok   (a) a PREPR_SKIP_CODE run takes no heavy slot and drops the code-keyed steps
+    |   ok   (a) and runs tests/structure.py and ci predict on HEAD merged with main, once each
+    |   ok   (a) a run with a body removes an earlier receipt first, so one that writes none leaves none
+    |   ok   (a, receipt) a receipt ref at HEAD's tree covers the code lane: no heavy slot, the code-keyed steps dropped
+    |   ok   (a, receipt) null control: with the ref deleted nothing covers it
+    |   ok   (a, receipt) an uncovered receipt hands step 3h's trigger the paths it did not measure
+    |   ok   (a, hotfix) the main flow on a hotfix branch prints the scope line and the hotfix code-steps line, not a receipt reuse
+    |   ok   (a, hotfix) null control: the caller's skips set, the same branch prints no scope line and the receipt line
+    |   ok   (hotfix) a roster-classed hotfix branch prints the scope line and the hotfix code-steps line (never a receipt claim), and defaults both skips on in this shell only
+    |   ok   (hotfix) null control: a non-hotfix branch prints nothing and sets neither skip
+    |   ok   (hotfix) an explicit empty PREPR_SKIP_CODE (a full code run) wins; the closures default stays
+    |   ok   (hotfix) an explicit empty PREPR_SKIP_CLOSURES wins; the code default stays
+    |   ok   (hotfix) explicit values pass through unchanged and, both set, no scope line; a caller's own value is still a receipt reuse
+    |   ok   (hotfix) the hotfix code-steps line is keyed to the roster's scoping, not to the value: a caller's literal PREPR_SKIP_CODE=hotfix is a receipt reuse
+    |   ok   (hotfix) end to end: hotfix_class answers 1 for the roster's hotfix group only, through gate_priority.py --hotfix
+    |   ok   (hotfix) null control: the same fixture's lease priority is 2 and 1, so the 1 / 0 above is the class, not the priority
+    |   ok   (hotfix) the main flow decides the scope once, before REUSE is read from PREPR_SKIP_CODE
+    |   ok   (P806) app_push:* caller defaults to PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1
+    |   ok   (P806) null control: non-app_push caller leaves skips unset
+    |   ok   (P806) PREPR_FULL='<reason>' skips both app_push and hotfix scoping
+    |   ok   (P806) PREPR_FULL clears inherited PREPR_SKIP_CODE and PREPR_SKIP_CLOSURES
+    |   ok   (P806) receipt_cover is skipped when PREPR_FULL is set
+    |   ok   (P806) blank PREPR_FULL refuses (exit 2)
+    |   ok   (P806) code_steps_line names scoped default rather than a receipt
+    |   ok   (P806) scopes_ledger_line refuses a D5 ledger seat over max_units
+    |   ok   (P806) scopes_ledger_line checks all seats of a dim when ledger.max_units changes
+    |   ok   (P806) scopes_ledger_line passes once scopes.json raises/recuts the seat (null control)
+    |   ok   (P806) scopes_ledger_line skips when no D5/D6 ledger file changed
+    |   ok   (P841) tools/pr/hunks.py self-test passes
+    |   ok   (P841) lang_subsets_line prints advisory SUBSET line for strict language subset
+    |   ok   (P841) lang_subsets_line stays silent when no subset literal is added (null control)
+    |   ok   (P839) rule C advises when body omits a drawn LINE_REVERT site
+    |   ok   (P839) rule C still advises when body names the line with no outcome word
+    |   ok   (P839) rule C still advises on 'No proof for m.py:2 yet.'
+    |   ok   (P839) rule C still advises on 'PENDING m.py:2 LINE_REVERT'
+    |   ok   (P839) rule C is silent when body names PROOF for the LINE_REVERT site (null control)
+    |   ok   (P839) rule C skips when no LINE_REVERT is drawn (null control)
+    | 
+    | 629 passed, 3 failed
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/entities.py rc=1: FAIL a3:roster  [1 registered, 84 in the committed collect() roster; missing=['binary_sensor.heat_pump_optimizer_away_mode', 'binary_sensor.heat_pump_optimizer_external_heat_source', 'binary_sensor.heat_pump_optimizer_input_probl
+REASON: self-test prepr rc=2: FAIL 6b skips a diff that reaches no selectable script, recording nothing (got 1, wanted 3)
 VERDICT: INCOMPLETE
