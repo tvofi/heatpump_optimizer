@@ -83,7 +83,7 @@ self-test cloud-dispatcher rc=0 (20 s, logs/074.log)
 self-test cloud-relay rc=0 (273 s, logs/075.log)
 self-test obligations-ledger rc=0 (4 s, logs/076.log)
 self-test post-merge-record-line rc=0 (0 s, logs/077.log)
-self-test post-merge-bookkeeping: NOT RUN
+self-test post-merge-bookkeeping rc=0 (6 s, logs/078.log)
 self-test roster-queue-runner: NOT RUN
 self-test owed-line-reader: NOT RUN
 self-test topic-grammar: NOT RUN
