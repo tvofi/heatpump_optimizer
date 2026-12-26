@@ -1,0 +1,17 @@
+plan_view 3 rc 0
+plan_view 0 rc 0
+plan_view 1 rc 0
+plan_view 2 rc 0
+clean card rc 0
+clean card checks 2368
+  ok   main(): null red exits 1
+  ok   main(): unknown exits 2
+  ok   main(): dirty exits refusing
+  ok   main(): unplanted red exits 2
+r10_deeplink_mutants self-test: 615 checks, 0 failed
+plants 31 expected green 10
+worker 3 rc 0
+worker 1 rc 0
+worker 2 rc 0
+worker 0 rc 0
+recorded 31
