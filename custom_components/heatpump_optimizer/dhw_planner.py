@@ -24,7 +24,7 @@ import logging
 from dataclasses import dataclass
 from datetime import datetime
 from functools import partial
-from typing import Any, Callable, NamedTuple, Protocol
+from typing import Any, Callable, Iterator, NamedTuple, Protocol
 
 import numpy as np
 from scipy.optimize import linprog
@@ -32,7 +32,10 @@ from scipy.optimize import linprog
 from . import pv, tank_top
 from .const import DHW_QUANTILE_MIN_EVENTS
 from .dhw_charges import (
-    SHORTFALL_K, ChargeRuns, walk_beside, beside_series, commit_charges, refill_premium, run_levels, whole_charges)
+    beside_series, ChargeRuns, commit_charges, _forced_off_with, hold_steps, _legionella_charge, _legionella_off_mask,
+    off_for_a_cycle, _place_legionella_step, PlanLimits, refill_premium, run_levels, SHORTFALL_K, walk_beside,
+    walk_to_shortfall, whole_charges, _with_placement_ban,
+)
 from .dhw_draws import window_label as draw_window_label
 from .dhw_schedule import (
     FULL_DAY,
@@ -156,103 +159,24 @@ def hot_water_gaps(requirement: Any, temps: Any) -> np.ndarray:
     return req[:steps] - planned[:steps]
 
 
+class Requirement(np.ndarray):
+    """What a build asks the tank to hold at the end of each step, degC. ``owed`` is that less a disinfection cycle's run-up:
+    the way to the cycle, which each build places by itself, so no plan pays for the way, only for the cycle it misses and its hold."""
+
+    owed: np.ndarray
+
+
+def owed_gaps(requirement: Any, temps: Any) -> np.ndarray:
+    """``hot_water_gaps`` under what a plan pays for missing (``Requirement.owed``), a plain requirement as it stands."""
+    return hot_water_gaps(getattr(requirement, "owed", requirement), temps)
+
+
 def hot_water_breach_cost(requirement: Any, temps: Any, prices: np.ndarray) -> float:
     """A walk's hot-water shortfall at ``shortfall_price``: each step short by more than
     ``SHORTFALL_K`` pays its gap, K, as the cost LP's slack does; zero where every step holds."""
-    gaps = hot_water_gaps(requirement, temps)
+    gaps = owed_gaps(requirement, temps)
     short = gaps[gaps > SHORTFALL_K]
     return shortfall_price(prices) * float(np.sum(short)) if short.size else 0.0
-
-
-def _forced_off_with(
-    forced_off: np.ndarray | None, off_steps: Any, n_steps: int
-) -> np.ndarray:
-    """``forced_off`` with the quiet Off window's steps OR'd in (#1910).
-
-    The one place the off mask is fitted to the horizon: cut to
-    ``n_steps``, padded False, and merged with whatever pins and blocks
-    already forced off. All-zero on no off steps is fine — the callers
-    gate on ``off_steps is not None`` for the semantics, not the mask.
-    """
-    mask = np.asarray(off_steps, dtype=bool)[:n_steps]
-    if mask.size < n_steps:
-        mask = np.concatenate(
-            [mask, np.zeros(n_steps - mask.size, dtype=bool)]
-        )
-    if forced_off is None:
-        return mask
-    return forced_off | mask
-
-
-def _with_placement_ban(
-    forced_off: np.ndarray | None, ban: np.ndarray | None, n_steps: int
-) -> np.ndarray | None:
-    """``forced_off`` with a caller's placement ban OR'd in; unchanged with none.
-
-    The optimizer's duty-switch candidate enters here and nowhere else: unlike
-    ``off_steps`` a ban moves no disinfection step, and a manual force-on pin
-    inside it still wins, because the pins are overlaid after the placement.
-    """
-    return forced_off if ban is None else _forced_off_with(forced_off, ban, n_steps)
-
-
-def _legionella_off_mask(off_steps: Any, n_steps: int) -> np.ndarray | None:
-    """The Off window as a horizon mask, or None when there is no window."""
-    if off_steps is None:
-        return None
-    return _forced_off_with(None, off_steps, n_steps)
-
-
-def _legionella_charge(
-    n_steps: int, p_dhw_run: float, off: np.ndarray | None
-) -> np.ndarray:
-    """Flat-out DHW power for the reach simulation, zero on Off steps.
-
-    The tank cannot heat during an Off window. A reach computed as if
-    those steps ran would call a step reachable that the window then
-    deletes, and the cycle would never be bought.
-    """
-    power = np.full(n_steps, p_dhw_run)
-    if off is None:
-        return power
-    # ``np.where(None, ...)`` is the full array, so this guard would be
-    # equivalent to its absence. Indexing None is not, and that is the
-    # difference the reach is refusing: no window is not an Off mask.
-    off = off.astype(bool)
-    return np.where(off, 0.0, power)
-
-
-def _place_legionella_step(
-    prices: np.ndarray, first: int, limit: int, off: np.ndarray | None
-) -> int | None:
-    """Cheapest step in ``[first, limit)`` the Off window leaves runnable.
-
-    When that slice is entirely off, the earliest later free step: the
-    cycle is bought in the steps that remain. None when none remain.
-    With no window this is ``first + argmin(prices[first:limit])``.
-    """
-    if off is None:
-        return first + int(np.argmin(prices[first:limit]))
-    window = off[first:limit]
-    if bool(np.all(window)):
-        later = np.flatnonzero(~off[first:])
-        if later.size == 0:
-            return None
-        return first + int(later[0])
-    scored = np.array(prices[first:limit], dtype=float, copy=True)
-    scored[window] = np.inf
-    return first + int(np.argmin(scored))
-
-
-def _drop_off_steps(mask: np.ndarray, off: np.ndarray | None) -> np.ndarray:
-    """``mask`` with Off steps removed. The same array when there is no window."""
-    if off is None:
-        return mask
-    # The numpy stub types ``&`` of two unparameterised ndarrays as ``Any``.
-    # The annotated name is what ``-> np.ndarray`` returns; a bare return of
-    # the expression is the ruler's ``no-any-return``.
-    kept: np.ndarray = mask & ~off
-    return kept
 
 
 def _place_due_step(
@@ -420,6 +344,7 @@ class DhwPlanner:
         charge_runs: ChargeRuns | None = None,
         *,
         beside_kw: np.ndarray | None = None,
+        limits: PlanLimits | None = None,
     ) -> None:
         self.model = model
         self.config = config
@@ -427,11 +352,12 @@ class DhwPlanner:
         self._price_known = price_known
         self.charge_runs = charge_runs
         self._beside_kw = beside_kw
+        self.limits = limits
 
     def beside(self, beside_kw: np.ndarray | None) -> DhwPlanner:
         """A planner like this one that sizes beside ``beside_kw``; itself when that is None."""
         return self if beside_kw is None else type(self)(
-            self.model, self.config, self._pv_surplus, self._price_known, self.charge_runs, beside_kw=beside_kw)
+            self.model, self.config, self._pv_surplus, self._price_known, self.charge_runs, beside_kw=beside_kw, limits=self.limits)
 
     def _dhw_planning_prices(
         self,
@@ -597,14 +523,15 @@ class DhwPlanner:
             ramp = self._dhw_plan_temps(
                 _legionella_charge(n_steps, p_dhw_run, off),
                 float(initial_state.dhw_temperature), outdoor_temps, draw_rates, dt, humidity, exo_kw)
-            hot = np.where(ramp[1:] >= params.dhw_legionella_temp - 1e-6)[0]
-            reach_step = int(hot[0]) if hot.size else n_steps
+            reach_step = int(np.argmax(np.append(ramp[1:] >= params.dhw_legionella_temp - 1e-6, True)))  # n_steps where none is
             reach_step = tank_top.reach_step_at_top(
                 ramp, float(params.dhw_legionella_temp), dt,
                 params.dhw_top_climb_c_per_h, reach_step, off)
             if initial_state.dhw_cycle_running:
                 # A running cycle is due now, whatever the prices.
                 deadline_step = min(deadline_step, reach_step)
+            off = off_for_a_cycle(
+                off, hold_steps(params.dhw_store, dt), float(initial_state.dhw_temperature) >= params.dhw_legionella_temp - 0.5)
             if deadline_step < n_steps:
                 place_idx = _place_due_step(dhw_prices, reach_step, deadline_step + 1, off)
             elif (
@@ -637,7 +564,8 @@ class DhwPlanner:
                 # `reach_step`, shared with the hard-deadline branch above
                 # so the two can never disagree about what is reachable.
                 known_mask[: min(reach_step, n_steps)] = False
-                known_mask = _drop_off_steps(known_mask, off)
+                if off is not None:
+                    known_mask[off] = False
                 candidates = np.where(known_mask)[0]
                 if candidates.size:
                     idx = int(candidates[np.argmin(dhw_prices[candidates])])
@@ -658,13 +586,13 @@ class DhwPlanner:
         self,
         h: _Horizon,
         *,
-        params: ThermalParameters,
         draw_rates: np.ndarray,
         floor_temps: np.ndarray,
         p_dhw_run: float,
         legionella_due: bool,
         legionella_hour: float | None,
         legionella_step: int | None,
+        off_steps: np.ndarray | None = None,
         exo_kw: np.ndarray | None = None,
     ) -> _DhwLegionellaPlan:
         """The tank ceilings and run-up floor the cycle needs, verbatim.
@@ -675,9 +603,7 @@ class DhwPlanner:
         """
         n_steps = h.n_steps
         dt = h.dt
-        outdoor_temps = h.outdoor_temps
-        humidity = h.humidity
-        store = params.dhw_store
+        store = self.model.params.dhw_store
         max_temp = np.full(max(n_steps, 0), float(store.charge_max_temp))
         lp_max_temp = max_temp
         # The run-up the cycle needs, as a per-step FLOOR. Folded into
@@ -693,6 +619,13 @@ class DhwPlanner:
             decay, gain = _tank_decay(store, dt)
             everyday = float(store.charge_max_temp)
             max_temp[legionella_step] = boost_top
+            if store.limited:
+                # The heating draws a combi store down within the hour: the
+                # charge stays on for the hold a cycle is credited on.
+                held = np.arange(n_steps)[legionella_step + 1:legionella_step + 1 + hold_steps(store, dt)]
+                off = _legionella_off_mask(off_steps, n_steps)
+                held = held if off is None else held[~off[held].astype(bool)]
+                max_temp[held] = runup_temps[held] = boost_top
 
             # Run-up: walk backwards along the fastest charge the pump can
             # actually deliver, inverting the same tank recursion the LP
@@ -713,27 +646,7 @@ class DhwPlanner:
             # ~37 °C. The repair stage does find the ramp from the cycle's
             # own requirement; this is belt and braces, and the shape the
             # linear program needs as its seed.
-            need = boost_top
-            for m in range(legionella_step - 1, -1, -1):
-                # The transition from the END of step m to the END of step
-                # m+1 is step m+1's own weather and draw, not step m's.
-                nxt = m + 1
-                cop = max(
-                    self.model.marginal_cop(
-                        float(outdoor_temps[nxt]), "dhw", need, step_humidity(humidity, nxt)),
-                    0.5,
-                )
-                rise = dhw_heat_kw(params, cop, need, p_dhw_run, p_dhw_run + _exo_at(self._beside_kw, nxt)) * dt / c_dhw
-                if need > params.dhw_legionella_temp - tank_top.TOP_BAND_K:
-                    rise = min(rise, tank_top.climb_rate(rise / dt, params.dhw_top_climb_c_per_h) * dt)
-                drawn = (float(draw_rates[nxt]) - _exo_at(exo_kw, nxt)) * dt / c_dhw
-                need = (need + drawn - gain - rise) / max(decay, 1e-6)
-                if need > boost_top:
-                    # Even starting AT the disinfection temperature the pump
-                    # could not carry the ramp from here. Nothing earlier can
-                    # help, and demanding it would only buy heat the cycle
-                    # cannot use.
-                    break
+            for m, need in self._cycle_run_up(h, self.model.params, legionella_step, boost_top, p_dhw_run, draw_rates, exo_kw):
                 if need > everyday:
                     max_temp[m] = min(boost_top, need)
                 runup_temps[m] = need
@@ -763,6 +676,51 @@ class DhwPlanner:
             runup_temps=runup_temps,
         )
 
+    def _cycle_run_up(
+        self, h: _Horizon, params: ThermalParameters, step: int, top_c: float, p_dhw_run: float, draw_rates: np.ndarray,
+        exo_kw: np.ndarray | None, idle: np.ndarray | None = None,
+    ) -> Iterator[tuple[int, float]]:
+        """The coolest the tank may be at the end of each step before a cycle at ``step`` and still be at ``top_c`` by it, the last
+        step first. The tank recursion is inverted along a charge flat out, less the ``idle`` steps, where one is given. It ends where
+        even a tank at ``top_c`` could not carry the ramp: nothing earlier can help, and demanding it would only buy heat the cycle
+        cannot use."""
+        store, dt = params.dhw_store, h.dt
+        c_dhw, (decay, gain), need = store.capacity_kwh_per_c, _tank_decay(store, dt), top_c
+        for m in range(step - 1, -1, -1):
+            # The transition from the END of step m to the END of step
+            # m+1 is step m+1's own weather and draw, not step m's.
+            nxt = m + 1
+            rise = 0.0
+            if idle is None or not idle[nxt]:
+                cop = max(self.model.marginal_cop(float(h.outdoor_temps[nxt]), "dhw", need, step_humidity(h.humidity, nxt)), 0.5)
+                rise = dhw_heat_kw(params, cop, need, p_dhw_run, p_dhw_run + _exo_at(self._beside_kw, nxt)) * dt / c_dhw
+                if need > params.dhw_legionella_temp - tank_top.TOP_BAND_K:
+                    rise = min(rise, tank_top.climb_rate(rise / dt, params.dhw_top_climb_c_per_h) * dt)
+            drawn = (float(draw_rates[nxt]) - _exo_at(exo_kw, nxt)) * dt / c_dhw
+            need = (need + drawn - gain - rise) / max(decay, 1e-6)
+            if need > top_c:
+                return
+            yield m, need
+
+    def _pinned_by_a_cycle(
+        self, h: _Horizon, params: ThermalParameters, p_dhw_run: float, draw_rates: np.ndarray, exo_kw: np.ndarray | None,
+        shut: np.ndarray, pinned: np.ndarray,
+    ) -> np.ndarray:
+        """How many ``pinned`` steps a cycle at each step takes: those of the climb it needs from a tank left alone until then, with the
+        ``shut`` steps idle, its own and its hold's."""
+        hold, top = hold_steps(params.dhw_store, h.dt), float(params.dhw_legionella_temp)
+        alone = self._dhw_plan_temps(
+            np.zeros(h.n_steps), float(h.initial_state.dhw_temperature), h.outdoor_temps, draw_rates, h.dt, h.humidity, exo_kw)[1:]
+        taken = np.zeros(h.n_steps)
+        for k in range(h.n_steps):
+            first = k
+            for m, need in self._cycle_run_up(h, params, k, top, p_dhw_run, draw_rates, exo_kw, shut):
+                if need <= alone[m]:
+                    break
+                first = m
+            taken[k] = np.count_nonzero(pinned[first:k + hold + 1])
+        return taken
+
     def _dhw_legionella_plan(
         self,
         h: _Horizon,
@@ -782,30 +740,53 @@ class DhwPlanner:
         Two halves, split because the ratchet is right that a 268-line
         helper is not a decomposition (#224 stage 1). ``off_steps`` keeps
         the cycle off an Off window: the reach and the placement both
-        treat those steps as unusable (#1910).
+        treat those steps as unusable (#1910). So do the steps a manual
+        plan holds a combi store's hot water off or its heating on at
+        (``limits``), wherever a stretch beside them is in time: the plan
+        moves the cycle, never skips it. Where none is, the cycle takes
+        the stretch with the fewest of them (``_pinned_by_a_cycle``).
         """
-        legionella_due, legionella_hour, legionella_step = self._dhw_legionella_due(
+        def due(ready: np.ndarray, off: np.ndarray | None, prices: np.ndarray) -> tuple[bool, float | None, int | None]:
+            return self._dhw_legionella_due(
+                h,
+                params=params,
+                hours_mod=hours_mod,
+                draw_rates=draw_rates,
+                ready_temps=ready,
+                p_dhw_run=p_dhw_run,
+                dhw_prices=prices,
+                off_steps=off,
+                exo_kw=exo_kw,
+            )
+        limits, store, kept = self.limits, params.dhw_store, None
+        exo_kw = exo_kw if limits is None or limits.cycle_exo_kw is None else limits.cycle_exo_kw
+        if limits is not None and store.limited:
+            pinned = limits.hot_held | limits.heat_on
+            off_steps = limits.hot_shut
+            if np.any(pinned):
+                beside = off_steps | pinned
+                step, free = due(ready_temps.copy(), beside, dhw_prices)[2], due(ready_temps.copy(), off_steps, dhw_prices)[2]
+                last = (float(params.dhw_legionella_interval_days) * 24.0 - float(h.initial_state.dhw_hours_since_legionella or 0.0)) / h.dt
+                if free is None or step is not None and (step <= last or free > last):
+                    off_steps, kept = beside, pinned
+                else:
+                    dhw_prices = dhw_prices + (1.0 + float(np.ptp(dhw_prices))) * self._pinned_by_a_cycle(
+                        h, params, p_dhw_run, draw_rates, exo_kw, off_steps, pinned)
+        legionella_due, legionella_hour, legionella_step = due(ready_temps, off_steps, dhw_prices)
+        plan = self._dhw_legionella_ceilings(
             h,
-            params=params,
-            hours_mod=hours_mod,
-            draw_rates=draw_rates,
-            ready_temps=ready_temps,
-            p_dhw_run=p_dhw_run,
-            dhw_prices=dhw_prices,
-            off_steps=off_steps,
-            exo_kw=exo_kw,
-        )
-        return self._dhw_legionella_ceilings(
-            h,
-            params=params,
             draw_rates=draw_rates,
             floor_temps=floor_temps,
             p_dhw_run=p_dhw_run,
             legionella_due=legionella_due,
             legionella_hour=legionella_hour,
             legionella_step=legionella_step,
+            off_steps=off_steps,
             exo_kw=exo_kw,
         )
+        if kept is not None:  # a run-up reaches back over the pins it was placed beside: over the limit it asks nothing there
+            plan.runup_temps[kept] = np.minimum(plan.runup_temps[kept], params.dhw_store.charge_max_temp)
+        return plan
 
     def _dhw_coil_wood_forecast(
         self,
@@ -876,6 +857,17 @@ class DhwPlanner:
             left, coil = dhw_coil_draw_reduction(float(rate), float(wt[idx]), setpoint, inlet_temp=inlet)
             out[i] = left + dhw_coil_debit(float(wt[idx]), inlet, p.wood_tank_thermal_mass, coil, 1.0, dt)[1]
         return out
+
+    def _ready_when_full(self, store: DhwStore, ready: np.ndarray, floors: np.ndarray, h: _Horizon, least_kw: float) -> np.ndarray:
+        """``ready``, but on a combi store no hotter than a full one stays. A charge ends at the store's limit, the store cools from
+        there, and the next charge has no room until it is cooler than the limit by what the smallest one, ``least_kw`` over a step,
+        adds. A readiness asked for above that is short at every charge but one in the last step. A window's own floor stands."""
+        if not store.limited:
+            return ready
+        cop = self.model.marginal_cop(float(np.mean(h.outdoor_temps)), "dhw", store.charge_max_temp, mean_humidity(h.humidity))
+        full = store.charge_max_temp - least_kw * cop * h.dt / store.capacity_kwh_per_c
+        capped: np.ndarray = np.minimum(ready, max(full, float(np.max(floors))))
+        return capped
 
     def _dhw_window_floors(
         self,
@@ -965,7 +957,7 @@ class DhwPlanner:
                 np.clip(
                     dhw_min_temp + needed_delta + params.dhw_ready_margin_c,
                     dhw_min_temp,
-                    dhw_setpoint,
+                    max(dhw_setpoint, params.dhw_everyday_max_c),
                 )
             )
             # The tank must be ready by the END of the step before the window.
@@ -1013,7 +1005,8 @@ class DhwPlanner:
         if self._beside_kw is None and (beside_kw := beside_series(derate, space_demand, h.n_steps)) is not None:
             return self.beside(beside_kw)._build_dhw_requirements(
                 h, p_max=p_max, space_demand=space_demand, run_caps=run_caps, blocked=blocked,
-                off_steps=off_steps, wood_temps=wood_temps, tank_exo_kw=tank_exo_kw, placement_ban=placement_ban)
+                off_steps=off_steps, wood_temps=wood_temps, tank_exo_kw=tank_exo_kw,
+                placement_ban=placement_ban)
         initial_state = h.initial_state
         prices = h.prices
         outdoor_temps = h.outdoor_temps
@@ -1053,6 +1046,7 @@ class DhwPlanner:
             p_max, params.min_electrical_power,
             self.config.clamp_planned_levels, run_caps, off_steps,
         )
+        ready_temps = self._ready_when_full(store, ready_temps, floor_temps, h, min_run_power)
 
         # What a DHW block actually costs per kWh at each step, with the
         # surplus-covered fraction at the export price. Everything below that
@@ -1085,7 +1079,10 @@ class DhwPlanner:
         # cooling rate drives it, so a well-insulated tank is allowed to
         # pre-heat much further ahead than a leaky one.
         max_lead_hours = self.model.dhw_hold_hours()
-        requirement = np.maximum(np.maximum(floor_temps, ready_temps), runup_temps)
+        owed = np.maximum(floor_temps, ready_temps)
+        requirement = np.maximum(owed, runup_temps).view(Requirement)
+        owed[legionella_step:] = requirement[legionella_step:]  # the hold a cycle is credited on is the cycle
+        requirement.owed = owed
 
         # Steps a manual plan forces off. The planners must know these up
         # front: overlaying the pins on a finished schedule deleted the energy
@@ -2064,16 +2061,13 @@ class DhwPlanner:
         loss_rate_per_hour = ctx.store.ua_kw_per_c / c_dhw
 
         unreachable: set[int] = set()
-        temps: np.ndarray | None = None
+        temps, walk_from = np.full(n_steps + 1, float(initial_temp)), 0
         for _ in range(400):
-            temps, gaps, k = self._dhw_shortfall(
-                temps, plan, initial_temp, outdoor_temps, draw_rates, dt,
-                humidity, requirement, unreachable, ctx.tank_exo_kw,
-            )
+            k = walk_to_shortfall(self, ctx, temps, walk_from, plan, draw_rates, requirement, unreachable)
             if k is None:
                 break
 
-            needed_kwh = float(gaps[k]) * c_dhw
+            needed_kwh = float(requirement[k] - temps[k + 1]) * c_dhw
 
             # The tank may not be planned above its ceiling, except that a
             # requirement (an anti-legionella cycle, typically) always has to
@@ -2099,6 +2093,7 @@ class DhwPlanner:
                 # Nothing can fix this step; move on rather than abandoning the
                 # rest of the horizon.
                 unreachable.add(k)
+                walk_from = k + 1
                 continue
 
             def retained_fraction(j: int) -> float:
@@ -2147,13 +2142,14 @@ class DhwPlanner:
                     plan[j] = min_run_power
                 added = take
                 # Charging one slot changes every later tank temperature, so
-                # re-simulate before choosing the next one. This is what keeps
-                # the plan from overshooting the tank's maximum temperature.
-                self._dhw_extend_temps(temps, j, plan, outdoor_temps, draw_rates, dt, humidity, exo_kw=ctx.tank_exo_kw)
+                # the next round walks on from it. This is what keeps the plan
+                # from overshooting the tank's maximum temperature.
+                walk_from = j
                 break
 
             if added <= 1e-9:
                 # No candidate could absorb energy for this step either.
                 unreachable.add(k)
+                walk_from = k + 1
 
         return np.clip(plan, 0.0, p_dhw_max)

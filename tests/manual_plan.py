@@ -99,11 +99,7 @@ from heatpump_optimizer.coordinator import (
     HeatPumpOptimizerCoordinator,
     _record_manual_release,
 )
-from heatpump_optimizer.dhw_planner import (
-    _forced_off_with,
-    _legionella_charge,
-    _place_legionella_step,
-)
+from heatpump_optimizer.dhw_charges import _forced_off_with, _legionella_charge, _place_legionella_step
 from heatpump_optimizer import quiet_windows as _qw
 from heatpump_optimizer.entry_config import EntryConfig
 from heatpump_optimizer.sensor import MonthlyPeakSensor, _quiet_windows_attributes
@@ -2297,7 +2293,7 @@ def test_fixed_modes(R: Results) -> None:
     COMBI = dict(dhw_combi_tank_enabled=True, buffer_tank_volume=300.0,
                  combi_dhw_effectiveness=0.8, mixing_valve_mode="manual")
     on_now = [_slot(0, 1, base=now)]
-    floor = _coord(MODE_COMFORT)._delivered_floor(now)
+    (_room, floor), = _coord(MODE_COMFORT)._floor_rails(now)
     hot, idle = (True, False, "hot_water", "dhw"), (False, False)
     for mode, free in ((MODE_COMFORT, None), (MODE_BOOST, "both")):
         cells = {
@@ -2359,7 +2355,7 @@ def test_fixed_modes(R: Results) -> None:
         f"{arb!r}",
     )
     blind = _coord(MODE_COMFORT, space_slots=[])
-    pins = blind._manual_override.judge_now(now, 0.25, 19.0, [], False)
+    pins = blind._manual_override.judge_now(now, 0.25, [], False)
     R.check("fixed_mode_manual_pins: an unread room releases a space pin-off",
             pins.space is None and blind._manual_override.released_space == [{"step": 0, "reason": "safety"}],
             f"{pins!r}")
@@ -2452,7 +2448,7 @@ def test_pins_not_run(R: Results) -> None:
         "a small space step beside hot water heats, by the plan's own rule; under the channel's floor or alone it does not",
         override.not_run_space == [5, 6, 7], repr(override.not_run_space),
     )
-    override.judge_now(START, 0.25, 19.0, [21.0], False)
+    override.judge_now(START, 0.25, [(21.0, 19.0)], False)
     R.check(
         "comfort and boost carry no solve's not-run steps over, and the store never holds them",
         override.not_run_space == override.not_run_dhw == [] and "not_run_space" not in override.to_dict(),

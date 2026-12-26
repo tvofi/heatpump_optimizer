@@ -211,7 +211,7 @@
           "dhw_windows": "Tider då varmvatten måste finnas, t.ex. 06:00-08:30, 17:00-22:00. Olika dagar kan få olika tider med en dagväljare: 'weekdays 06:00-08:30, weekend 08:00-09:30' eller 'Mo 05:30-07:00, Tu-Fr 06:00-08:00, Sa,Su 08:00-09:30'. Utan väljare gäller tiderna varje dag.",
           "dhw_min_temperature": "Temperaturen planen siktar på att beredaren når under perioderna ovan. Runt 45 °C räcker för en vanlig dusch.",
           "dhw_idle_min_temperature": "Hur kall beredaren får bli utanför dessa perioder. Lägre sparar mer. Standardvärdet motsvarar ungefär rumstemperatur, alltså att ingen energi alls läggs på beredaren.",
-          "dhw_setpoint": "En övre gräns för laddning, inte ett mål. Före varje varmvattenperiod värms beredaren till den temperatur som den väntade varmvattenanvändningen kräver, mellan Varmvattentemperatur du behöver och den här gränsen; den fylls högre än så bara när det lönar sig att lagra extra billig värme. Legionellacykeln är undantaget och kan ta beredaren över den här gränsen.",
+          "dhw_setpoint": "En övre gräns för laddning, inte ett mål. Före varje varmvattenperiod värms beredaren till den temperatur som den väntade varmvattenanvändningen kräver, mellan Varmvattentemperatur du behöver och den här gränsen; den fylls högre än så bara när det lönar sig att lagra extra billig värme. Legionellacykeln är undantaget och kan ta beredaren över den här gränsen. I en kombitank ger gränsen också vika när värmen, eller Varmvattentemperatur du behöver, kräver en varmare tank.",
           "dhw_tank_volume": "Liter. En större beredare lagrar mer billig el och kan hoppa över fler dyra timmar.",
           "dhw_daily_consumption": "Ungefär hur många liter varmvatten hushållet använder per dygn. Används för att räkna ut hur mycket som behöver lagras före varje period.",
           "dhw_cooling_rate": "Hur snabbt beredaren svalnar när ingen använder varmvatten, mätt vid 45 °C i ett 20-gradigt rum. Detta är bara en startpunkt: integrationen mäter beredarens faktiska avsvalning och justerar värdet automatiskt. En beredare som håller värmen väl kan laddas längre i förväg, så att mer av uppvärmningen hamnar på billiga timmar.",
@@ -1079,7 +1079,7 @@
             "data_description": {
               "dhw_idle_min_temperature": "Hur kall beredaren får bli utanför dessa perioder. Lägre sparar mer. Standardvärdet motsvarar ungefär rumstemperatur, alltså att ingen energi alls läggs på beredaren.",
               "dhw_min_temperature": "Temperaturen planen siktar på att beredaren når under perioderna ovan. Runt 45 °C räcker för en vanlig dusch.",
-              "dhw_setpoint": "En övre gräns för laddning, inte ett mål. Före varje varmvattenperiod värms beredaren till den temperatur som den väntade varmvattenanvändningen kräver, mellan Varmvattentemperatur du behöver och den här gränsen; den fylls högre än så bara när det lönar sig att lagra extra billig värme. Legionellacykeln är undantaget och kan ta beredaren över den här gränsen.",
+              "dhw_setpoint": "En övre gräns för laddning, inte ett mål. Före varje varmvattenperiod värms beredaren till den temperatur som den väntade varmvattenanvändningen kräver, mellan Varmvattentemperatur du behöver och den här gränsen; den fylls högre än så bara när det lönar sig att lagra extra billig värme. Legionellacykeln är undantaget och kan ta beredaren över den här gränsen. I en kombitank ger gränsen också vika när värmen, eller Varmvattentemperatur du behöver, kräver en varmare tank.",
               "dhw_setpoint_entity": "Valfritt. Number-, helper-, climate- eller water_heater-enheten som är pumpens eget varmvattenbörvärde. När det ligger under desinfektionstemperaturen eller varmvattenminimum du ställt in här erbjuder ett reparationskort att höja det till den siffran."
             }
           },
@@ -2567,11 +2567,11 @@
     },
     "dhw_legionella_overdue": {
       "title": "Ingen desinfektion av varmvattnet bekräftad på {days} dygn",
-      "description": "Den senast bekräftade cykeln var för {days} dygn sedan, mot ett intervall på {interval_days} dygn. Cykeln provas igen ungefär ett dygn efter varje försök som inte räcker; ett eget meddelande säger vad som avslutade det senaste. Om tankens temperaturgivare har slutat rapportera kan ingenting bekräfta en cykel förrän den gör det igen. Meddelandet försvinner när en cykel har bekräftats."
+      "description": "Den senast bekräftade cykeln var för {days} dygn sedan, mot ett intervall på {interval_days} dygn. Cykeln provas igen ungefär ett dygn efter varje försök som inte räcker; ett eget meddelande säger vad som avslutade det senaste. Där av-fönster inte ger pumpen en sammanhängande stund som räcker för att hålla temperaturen planeras ingen cykel förrän en sådan finns: korta av-fönstren. Detsamma gäller medan värmepumpen är i ett läge utan varmvatten. I sträng kyla kan en tank som också värmer huset förbli för sval, eftersom uppvärmningen tar allt som värmepumpen kan ge: pumpen är inte stark nog för båda, och cykeln blir klar när det blir mildare. Om tankens temperaturgivare har slutat rapportera kan ingenting bekräfta en cykel förrän den gör det igen. Meddelandet försvinner när en cykel har bekräftats."
     },
     "dhw_legionella_overdue_never": {
       "title": "Ingen desinfektion av varmvattnet bekräftad ännu",
-      "description": "Optimeraren har inte sett tanken vid desinfektionstemperaturen sedan den började räkna för {days} dygn sedan, mot ett intervall på {interval_days} dygn. Tanken kan ha varit så varm tidigare; det finns ingen uppgift om det. Cykeln planeras och provas igen tills en har bekräftats, och då försvinner meddelandet."
+      "description": "Optimeraren har inte sett tanken vid desinfektionstemperaturen sedan den började räkna för {days} dygn sedan, mot ett intervall på {interval_days} dygn. Tanken kan ha varit så varm tidigare; det finns ingen uppgift om det. Där av-fönster inte ger pumpen en sammanhängande stund som räcker för att hålla temperaturen planeras ingen cykel förrän en sådan finns: korta av-fönstren. Detsamma gäller medan värmepumpen är i ett läge utan varmvatten. I sträng kyla kan en tank som också värmer huset förbli för sval, eftersom uppvärmningen tar allt som värmepumpen kan ge: pumpen är inte stark nog för båda, och cykeln blir klar när det blir mildare. Cykeln planeras och provas igen tills en har bekräftats, och då försvinner meddelandet."
     },
     "dhw_legionella_unreachable": {
       "title": "Varmvattnet når inte desinfektionstemperaturen",
@@ -2632,6 +2632,10 @@
     "lower_floor_modelled": {
       "title": "Temperaturen på nedre plan är modellerad, inte uppmätt",
       "description": "Tvåzonsplanering är på och ingen givare för nedre plan är konfigurerad, så nedre zonen utgår från rumsgivaren och räknas därefter fram av den termiska modellen — kurvan \"Nedre plan (modellerad)\" i plandiagrammet. Så måste zonen planeras utan givare, och det är inget returgivaren kan bidra med: returvattnet ligger 3–9 K över rummet det värmer, så det används till uppskattningen av plattan, vilket är det som det verkligen är ett mått på. Det en modellerad zon inte kan göra är att korrigera sig själv, så under en lång köldperiod kan den glida ifrån det verkliga nedre planet. Ange \"Givare för temperaturen på nedre plan\" under zonalternativen så sluts den kretsen; då försvinner meddelandet."
+    },
+    "combi_store_direct_slab": {
+      "title": "Varmvattnet kan ta slut: golvet är kopplat direkt till tanken",
+      "description": "En och samma tank gör varmvattnet och matar en golvkrets utan blandningsventil emellan. Vatten som är varmt nog för kranen går då också ut i golvet, så med den här kopplingen kan planen sällan ge både den varmvattentemperatur du behöver och rum under sin högsta temperatur. Den håller igen för rummens skull, och varmvattnet kan bli kallare än du har begärt. Lösningen är en blandningsventil i golvkretsen. När den är installerad väljer du en layout där ventilen också matar golvet, och då försvinner meddelandet."
     },
     "valve_target_above_comfort": {
       "title": "Ventilens börvärde över komfortintervallet",

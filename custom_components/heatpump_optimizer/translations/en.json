@@ -211,7 +211,7 @@
           "dhw_windows": "Times hot water must be available, e.g. 06:00-08:30, 17:00-22:00. Different days can get different times with a day selector: 'weekdays 06:00-08:30, weekend 08:00-09:30', or specific days: 'Mo 05:30-07:00, Tu-Fr 06:00-08:00, Sa,Su 08:00-09:30'. Without a selector the times apply every day.",
           "dhw_min_temperature": "The temperature the plan aims to reach in the tank during the periods above. Around 45 °C is enough for a normal shower.",
           "dhw_idle_min_temperature": "How cold the tank is allowed to get outside those periods. Lower saves more. The default is roughly room temperature, meaning no energy is spent at all.",
-          "dhw_setpoint": "An upper limit on charging, not a target. Before each hot water period the tank is brought to the temperature the expected hot water use needs, between Hot water temperature you need and this limit; it is filled higher than that only when storing extra cheap heat pays off. The anti-legionella cycle is the exception and can take the tank above this limit.",
+          "dhw_setpoint": "An upper limit on charging, not a target. Before each hot water period the tank is brought to the temperature the expected hot water use needs, between Hot water temperature you need and this limit; it is filled higher than that only when storing extra cheap heat pays off. The anti-legionella cycle is the exception and can take the tank above this limit. In a combi tank the limit also gives way where the heating, or the Hot water temperature you need, takes a hotter tank.",
           "dhw_tank_volume": "Litres. A larger tank stores more cheap electricity and can skip more expensive hours.",
           "dhw_daily_consumption": "Roughly how many litres of hot water your household uses per day. Used to work out how much to store before each period.",
           "dhw_cooling_rate": "How fast the tank cools when nobody uses hot water, measured at 45 °C in a 20 °C room. This is only a starting point: the integration measures your tank's actual cooling and refines it automatically. A tank that holds heat well can be charged further ahead of time, so more of the heating lands in cheap hours.",
@@ -1079,7 +1079,7 @@
             "data_description": {
               "dhw_idle_min_temperature": "How cold the tank is allowed to get outside those periods. Lower saves more. The default is roughly room temperature, meaning no energy is spent at all.",
               "dhw_min_temperature": "The temperature the plan aims to reach in the tank during the periods above. Around 45 °C is enough for a normal shower.",
-              "dhw_setpoint": "An upper limit on charging, not a target. Before each hot water period the tank is brought to the temperature the expected hot water use needs, between Hot water temperature you need and this limit; it is filled higher than that only when storing extra cheap heat pays off. The anti-legionella cycle is the exception and can take the tank above this limit.",
+              "dhw_setpoint": "An upper limit on charging, not a target. Before each hot water period the tank is brought to the temperature the expected hot water use needs, between Hot water temperature you need and this limit; it is filled higher than that only when storing extra cheap heat pays off. The anti-legionella cycle is the exception and can take the tank above this limit. In a combi tank the limit also gives way where the heating, or the Hot water temperature you need, takes a hotter tank.",
               "dhw_setpoint_entity": "Optional. The number, helper, climate or water_heater entity that is the pump's own hot-water set-point. When it sits below the disinfection temperature or the hot-water minimum you configured here, a repair card offers to raise it to that figure."
             }
           },
@@ -2567,11 +2567,11 @@
     },
     "dhw_legionella_overdue": {
       "title": "No hot water disinfection confirmed for {days} days",
-      "description": "The last confirmed cycle was {days} days ago, against an interval of {interval_days} days. The cycle is tried again about a day after each try that falls short; a separate notice says what ended the last one. If the tank temperature sensor has stopped reporting, nothing can confirm a cycle until it does. This notice clears when a cycle is confirmed."
+      "description": "The last confirmed cycle was {days} days ago, against an interval of {interval_days} days. The cycle is tried again about a day after each try that falls short; a separate notice says what ended the last one. Where off windows leave the pump no unbroken stretch long enough to hold the temperature, no cycle is planned until one opens: shorten the off windows. The same holds while the pump is in a mode that makes no hot water. In hard cold a tank that also heats the house can stay too cool because the heating takes all the heat the pump can make: the pump is not strong enough for both, and the cycle completes when it gets milder. If the tank temperature sensor has stopped reporting, nothing can confirm a cycle until it does. This notice clears when a cycle is confirmed."
     },
     "dhw_legionella_overdue_never": {
       "title": "No hot water disinfection confirmed yet",
-      "description": "The optimizer has not seen the tank at the disinfection temperature since it began counting {days} days ago, against an interval of {interval_days} days. The tank may have been that hot before then; there is no record of it. The cycle is planned and tried again until one is confirmed, and this notice then clears."
+      "description": "The optimizer has not seen the tank at the disinfection temperature since it began counting {days} days ago, against an interval of {interval_days} days. The tank may have been that hot before then; there is no record of it. Where off windows leave the pump no unbroken stretch long enough to hold the temperature, no cycle is planned until one opens: shorten the off windows. The same holds while the pump is in a mode that makes no hot water. In hard cold a tank that also heats the house can stay too cool because the heating takes all the heat the pump can make: the pump is not strong enough for both, and the cycle completes when it gets milder. The cycle is planned and tried again until one is confirmed, and this notice then clears."
     },
     "dhw_legionella_unreachable": {
       "title": "Hot water is not reaching the disinfection temperature",
@@ -2632,6 +2632,10 @@
     "lower_floor_modelled": {
       "title": "The downstairs temperature is modelled, not measured",
       "description": "Two-zone planning is on and no lower-floor thermometer is configured, so the lower zone starts from the main room sensor and is carried forward by the thermal model — the \"Lower floor (modelled)\" trace on the plan chart. That is how the zone has to be planned without a sensor, and it is not something the floor-return sensor can supply: return water runs 3–9 K above the room it heats, so it drives the slab estimate, which is what it is genuinely a proxy for. What a modelled zone cannot do is correct itself, so over a long cold spell it can drift from the real downstairs. Assigning \"Lower floor temperature sensor\" under the zone options closes that loop; this notice clears when you do."
+    },
+    "combi_store_direct_slab": {
+      "title": "Hot water can run short: the floor is piped straight to the tank",
+      "description": "One tank makes the hot water and also feeds a floor circuit with no mixing valve between. Water hot enough for the tap then goes into the floor as well, so with this piping the plan can seldom give both the hot water temperature you need and rooms under their maximum. It holds the rooms back, and the hot water can be colder than you asked for. The remedy is a mixing valve in the floor circuit. When it is installed, choose a layout where the valve also feeds the floor, and this notice clears."
     },
     "valve_target_above_comfort": {
       "title": "Valve target above comfort",

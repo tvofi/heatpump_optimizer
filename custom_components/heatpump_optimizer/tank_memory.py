@@ -58,17 +58,17 @@ class _Kept(NamedTuple):
 
 
 def open_loop_plan_value(
-    result: OptimizationResult | None, trajectory_attr: str, now: datetime
+    result: OptimizationResult | None, track: str | list[float] | None, now: datetime
 ) -> float | None:
     """The previous plan's own prediction for ``now``, or ``None``.
 
-    The step of ``trajectory_attr`` covering ``now``, compared as instants. No
+    The step of ``track``, or of the plan's track of that name, covering ``now``, compared as instants. No
     plan, no trajectory, a plan starting more than a step after ``now`` or one
     that has ended says nothing.
     """
     if result is None:
         return None
-    trajectory = getattr(result, trajectory_attr, None) or []
+    trajectory = (getattr(result, track, None) if isinstance(track, str) else track) or []
     timestamps = result.timestamps or []
     if not trajectory or not timestamps:
         return None

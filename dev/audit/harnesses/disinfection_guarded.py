@@ -8,7 +8,9 @@ The real ``LegionellaGuard`` reads the store each quarter, before any plan of th
 its next try. While it says it is ``holding`` (a tree whose guard has no such word never does) the pump makes hot water at the plan's
 largest hot-water power and gives the rooms nothing of its own; what the valve takes from the store stays the plan's.
 Metric per life: hours until credited, tries given up, hours until the boost opened and until it was held, hours held, the store's
-peak, K*h of hot water short of the need without a cycle, K*h of rooms under their minimum and over their maximum, kWh, bill.
+peak, K*h of hot water short of the need without a cycle, K*h of rooms under their minimum and over their maximum, kWh, bill, the heat
+the stores, floors and rooms gained over the life (left, kWh), and even: the bill less that heat, priced by what the pump would pay to make it
+again (the life's mean price, the hot-water COP at the house's mean outdoor temperature and the store's last one).
 --tree runs another checkout's production code. The table ends COMPLETE when every life is in.
 """
 import os
@@ -33,6 +35,14 @@ LIVES = ("8 on 48 cold;28 on 60 cold;28 on 60 413;8 on 48 853;8 on 48 413;8 on 4
          "8 off 48 413;8 off 48 301")
 
 
+def heat_held(params, state):
+    """kWh in the house's masses and stores above 0 degrees; a combi store is counted once."""
+    rooms = ((params.upper_floor_thermal_mass * state.upper_floor_temperature + params.lower_floor_thermal_mass * state.lower_floor_temperature)
+             if params.two_zone_enabled else params.room_thermal_mass * state.room_temperature)
+    held = rooms + params.slab_thermal_mass * state.slab_temperature + params.dhw_store.capacity_kwh_per_c * state.dhw_temperature
+    return held if getattr(params, "combi_tank_active", False) else held + params.buffer_tank_thermal_mass * state.buffer_tank_temperature
+
+
 def live(w, due_in, off, hours):
     import numpy as np
     from homeassistant.util import dt as dt_util
@@ -43,6 +53,7 @@ def live(w, due_in, off, hours):
     params, cfg, state, px, *series = problem(w)
     none = {**w, "config": {**w["config"], "dhw_legionella_enabled": False}, "add": {"hours": 20.0}}
     base = solve(*problem(none), START)
+    held0 = heat_held(params, state)
     hot_full, action, t0 = 0.0, {"dhw_reason": "idle"}, START.replace(tzinfo=timezone.utc)
     planned_at = None
     guard = guard_for(params, w["config"], action, lambda: planned_at)
@@ -91,8 +102,12 @@ def live(w, due_in, off, hours):
         if k:
             state = dataclasses.replace(state, **{ENDS[key]: float(got[i][2]) for i, key in enumerate(KEYS) if d.get(key) and got[i] is not None},
                                         **{ENDS[key]: d[key][2] for key in ("buffer", "wood") if d.get(key)}, outdoor_temperature=float(turn(series[0])[2]))
+    from heatpump_optimizer.thermal_model import ThermalModel
+    left = heat_held(params, state) - held0
+    even = bill - left / ThermalModel(params).compute_cop_dhw(float(np.mean(series[0])), store[-1]) * float(np.mean([px[q % len(px)] for q in range(int(hours * 4))]))
     return {"credited_h": credited, "tries_given_up": tries, "started_h": opened, "held_from_h": first, "held_h": held_q / 4, "top": max(store), "water_short": round(short, 2),
-            "cold": round(cold, 2), "warm": round(warm, 2), "kwh": round(kwh, 1), "bill": round(bill, 2)}
+            "cold": round(cold, 2), "warm": round(warm, 2), "kwh": round(kwh, 1), "bill": round(bill, 2),
+            "left": round(left, 2), "even": round(even, 2)}
 
 
 def one(life):

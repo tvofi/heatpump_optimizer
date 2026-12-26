@@ -3865,8 +3865,8 @@ KERNEL_ARMS = {"base": (_SYNTHETIC, 3.0), "fallback": (_SYNTHETIC, 3.0),
 
 def kernel_routes(arm: str, fixture: str, hours: float) -> dict:
     """Kernel calls per route over ``hours`` of ``fixture``'s day, in this process."""
-    import threading
     from collections import Counter
+    from contextvars import ContextVar
 
     import harness
     from heatpump_optimizer import coordinator as cm
@@ -3874,7 +3874,20 @@ def kernel_routes(arm: str, fixture: str, hours: float) -> dict:
     from heatpump_optimizer import sysid
     from heatpump_optimizer import thermal_model as tm
 
-    tl = threading.local()
+    flags: ContextVar[dict] = ContextVar("flags", default={})
+
+    class _Flags:
+        """The route's flags, by context: a thread the solver starts takes its starter's (``lockstep``)."""
+        def __getattr__(self, name):
+            try:
+                return flags.get()[name]
+            except KeyError:
+                raise AttributeError(name) from None
+
+        def __setattr__(self, name, value):
+            flags.set({**flags.get(), name: value})
+
+    tl = _Flags()
     counts: Counter = Counter()
     sites: Counter = Counter()
     worker_sites: Counter = Counter()

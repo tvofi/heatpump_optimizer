@@ -38,6 +38,7 @@ from .entry_config import EntryConfig
 from .inputs import parse_bool
 from .payload import AwayView
 from .store import QuarantiningStore, load_mapping, save_held
+from .zone_solver import own_figures, widened_floor, zone_configs
 
 if TYPE_CHECKING:
     from .coordinator import HeatPumpOptimizerConfigEntry
@@ -51,7 +52,6 @@ from .const import (
     DEFAULT_AWAY_ENABLED,
     DEFAULT_AWAY_TEMPERATURE,
     DOMAIN,
-    ECONOMY_ABSOLUTE_FLOOR,
 )
 
 AWAY_STORE_VERSION = 1
@@ -395,6 +395,18 @@ def _setback_fields(opt_config: _SetbackConfig, state: AwayState | None) -> dict
     }
 
 
+def delivered_floors_c(
+    opt_config: OptimizationConfig, state: AwayState | None, when: datetime,
+    holidays: frozenset[date], outdoor_c: float | None,
+    mold_series: Callable[[np.ndarray], np.ndarray | None],
+) -> tuple[float, ...]:
+    """``delivered_floor_c`` for each zone group, on its own figures; the house's one without groups."""
+    if not opt_config.zones:
+        return (delivered_floor_c(opt_config, state, when, holidays, outdoor_c, mold_series),)
+    banded = replace(opt_config, zone_bands=tuple(own_figures(opt_config, zone, None, ()) for zone in opt_config.zones))
+    return tuple(delivered_floor_c(own, state, when, holidays, outdoor_c, mold_series) for own in zone_configs(banded))
+
+
 def delivered_floor_c(
     opt_config: OptimizationConfig, state: AwayState | None, when: datetime,
     holidays: frozenset[date], outdoor_c: float | None,
@@ -425,12 +437,22 @@ def _widened(config: dict[str, float], widen_by: tuple[float, ...]) -> dict[str,
     if not widen_by:
         return config
     floor = config["min_temp"]
-    lowered = min(floor, max(ECONOMY_ABSOLUTE_FLOOR, floor - sum(widen_by)))
-    return {**config, "unwidened_min_temp": floor, "min_temp": lowered}
+    return {**config, "unwidened_min_temp": floor, "min_temp": widened_floor(floor, widen_by)}
+
+
+def _solve_fields(opt_config: OptimizationConfig, state: AwayState | None, widen_by: tuple[float, ...]) -> dict[str, Any]:
+    """``solve_bands``' comfort fields under ``state``: the house's, and with zone
+    groups ``zone_bands``, per group the fields its own figures decide under the
+    same rules (``zone_solver.own_figures``)."""
+    config: dict[str, Any] = _widened(_setback_fields(opt_config, state), widen_by)
+    if zones := getattr(opt_config, "zones", ()):
+        target = _setback_target(opt_config, state)
+        config["zone_bands"] = tuple(own_figures(opt_config, zone, target, widen_by) for zone in zones)
+    return config
 
 
 def solve_bands(
-    opt_config: _SetbackConfig,
+    opt_config: OptimizationConfig,
     thermal_params: _SetbackThermal,
     state: AwayState | None = None,
     widen_by: tuple[float, ...] = (),
@@ -449,18 +471,19 @@ def solve_bands(
     floor, never below ``ECONOMY_ABSOLUTE_FLOOR`` and never raising one
     already under it (#4430). The pre-widening floor rides along as
     ``unwidened_min_temp`` so ``get_temp_bounds`` stops widened night
-    floors at the absolute one. Returned as the configuration's fields and
+    floors at the absolute one. With zone groups both the fields and
+    ``away_band`` carry the groups' own. Returned as the configuration's fields and
     the thermal parameters'; nothing is written into the objects they were
     read from, so nothing is unwound after the solve and a write landing
     while it runs survives (#1517).
     """
-    config: dict[str, Any] = _widened(_setback_fields(opt_config, state), widen_by)
+    config = _solve_fields(opt_config, state, widen_by)
     floors = dict(zip(_DHW_FIELDS, (thermal_params.dhw_min_temp, thermal_params.dhw_idle_min_temp)))
     dhw: dict[str, float | None] = {**floors}
     if state is None or not state.active:
         return config, dhw
     if (until := _planned_end(opt_config, state)) is not None:
-        config = {**_widened(_setback_fields(opt_config, None), widen_by), "away_until": until, "away_band": config}
+        config = {**_solve_fields(opt_config, None, widen_by), "away_until": until, "away_band": config}
     if not state.recovery_active:
         floor = state.dhw_min_temperature or DEFAULT_AWAY_DHW_MIN_TEMP
         dhw = {**{n: min(v, floor) for n, v in floors.items()},

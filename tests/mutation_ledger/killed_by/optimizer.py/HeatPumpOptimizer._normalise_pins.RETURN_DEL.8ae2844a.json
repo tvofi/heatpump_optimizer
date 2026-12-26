@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._normalise_pins RETURN_DEL 8ae2844a",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        return None if pins is None else _padded(pins, n_steps)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=9."
+}

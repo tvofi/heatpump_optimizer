@@ -1644,7 +1644,7 @@ def _report_write(
             context,
             inlet_c=_flow_inlet_c(inp), water_setpoint_c=command.space_setpoint if _flow_unit(inp.config) else None,
             source_leg_s=utc_elapsed_seconds(now, replaced[1]) if replaced else None,
-            target_demand=_reads_below(room, planned) if target == "space" else _reads_below(tank, inp.params.dhw_setpoint),
+            target_demand=_reads_below(room, planned) if target == "space" else _reads_below(tank, _dhw_target(inp)),
             plan_stays=all(step_duty(inp.plan, at) in (target, "both")
                            for at in (now, utc_shift(now, timedelta(seconds=duty_switch.STOP_WINDOW_S)))),
         )

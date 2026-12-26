@@ -11,6 +11,9 @@ import numpy as np
 
 from .payload import REASON_COMFORT_FLOOR, REASON_ROOM_FLOOR
 
+#: How far under its ceiling a floor is held, °C, so that a band never closes.
+BAND_GAP_C = 0.5
+
 
 def raised_floor(
     low: np.ndarray, high: np.ndarray, margins: np.ndarray | None,
@@ -40,7 +43,7 @@ def raised_floor(
     # Whatever raised the floor, the band never squeezes shut: a floor at or
     # above the ceiling makes the solve infeasible and the comfort penalty
     # unbounded.
-    return np.minimum(low, high - 0.5), comfort, mold
+    return np.minimum(low, high - BAND_GAP_C), comfort, mold
 
 
 def mark_room_floor(

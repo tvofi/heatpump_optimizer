@@ -1794,8 +1794,7 @@ _TR_DRIVERS = {
     ("thermal_model", "combi_dhw_net_kw"): (
         lambda r: _tr_tm.combi_dhw_net_kw(
             _tr_tm_model(r), _tr_combi[r], _tr_combi[r].rating_max_temp, 3.0, 0.0, -5.0, dt_hours=0.25), "more"),
-    ("thermal_model", "combi_space_net_kw"): (
-        lambda r: _tr_tm.combi_space_net_kw(_tr_combi[r], [50.0, 50.0], [0.0], 0.25)[0], "more"),
+    ("thermal_model", "_space_net_kw"): (lambda r: _tr_tm._space_net_kw(_tr_combi[r], 50.0, 50.0, 0.0, 0.25), "more"),
     ("valve_store", "combi_net_floored_kw"): (
         lambda r: _tr_vs.combi_net_floored_kw(_tr_combi[r], 45.0, -100.0, 0.25), "less"),
     ("valve_store", "single_valve_rates"): (
@@ -1931,7 +1930,7 @@ def _tr_runup(room):
     planner = _tr_dp.DhwPlanner(_CmTM(params), _tr_opt.OptimizationConfig(horizon_hours=24, time_step_minutes=15))
     horizon = SimpleNamespace(n_steps=96, dt=0.25, outdoor_temps=np.zeros(96), humidity=None)
     return planner._dhw_legionella_ceilings(
-        horizon, params=params, draw_rates=np.zeros(96), floor_temps=np.full(96, 40.0), p_dhw_run=2.0,
+        horizon, draw_rates=np.zeros(96), floor_temps=np.full(96, 40.0), p_dhw_run=2.0,
         legionella_due=True, legionella_hour=12.0, legionella_step=48).runup_temps[47]
 
 
@@ -1996,7 +1995,7 @@ _TR_PROBE8, _TR_PROBE20 = ("probe", 8.0), ("probe", 20.0)
 _TR_FOLLOWS = {
     ("thermal_model", "ThermalParameters.buffer_room_temp"),
     ("thermal_model", "combi_dhw_net_kw"),
-    ("thermal_model", "combi_space_net_kw"),
+    ("thermal_model", "_space_net_kw"),
     ("valve_store", "combi_net_floored_kw"),
     ("valve_store", "single_valve_rates"),
     ("valve_store", "valve_charge_demand"),
@@ -2050,7 +2049,7 @@ for _tr_path in sorted(_TR_PKG.glob("*.py")):
     _tr_bwalk(ast.parse(_tr_path.read_text()), ())
 _tr_buf_readers -= {("thermal_model", "dhw_store_of"), ("coordinator", "_live_sensor_fields"), _TR_LOSS_LAW}
 R.check("the probe-following readers are the AST's readers of buffer_room_temp, plus the combi store that is the buffer",
-        _tr_buf_readers | {("thermal_model", "combi_space_net_kw"), ("thermal_model", "combi_dhw_net_kw"),
+        _tr_buf_readers | {("thermal_model", "_space_net_kw"), ("thermal_model", "combi_dhw_net_kw"),
                            ("valve_store", "combi_net_floored_kw")} == _TR_FOLLOWS,
         f"{sorted(_tr_buf_readers ^ _TR_FOLLOWS)}")
 _tr_stores = [(_tr_tm.dhw_store_of(_tr_params(_TR_PROBE8, **f)).ambient_c) for f in
@@ -5350,13 +5349,15 @@ R.section("R11-OUTSIDE-WOOD-MASONRY-HEATER: room heat in the planner, its caps a
 _rs_hw = lambda rk, n=4: _tr_opt._horizon_weather(  # noqa: E731
     _tr_opt.ForecastSeries(prices=np.ones(6), outdoor_temps=np.zeros(6), room_heat_kw=rk), n).room_heat_kw
 _rs_hw_pad = _rs_hw(np.array([[1.0, 2.0], [3.0, 4.0]]))
-_rs_hw_odd = _rs_hw(np.ones((4, 3)))
+_rs_hw_wide = [_rs_hw(np.ones((2, k))).tolist() for k in (1, 2, 3, 5)]
 R.check(
-    "the horizon's room heat is padded with zero rows to the horizon, cut to it, and None when all-zero or not (n, 2)",
+    "the horizon's room heat is padded with zero rows to the horizon, cut to it, however many its columns; None when all-zero or not a table",
     _rs_hw_pad is not None and _rs_hw_pad.tolist() == [[1.0, 2.0], [3.0, 4.0], [0.0, 0.0], [0.0, 0.0]]
-    and _rs_hw(np.zeros((4, 2))) is None and _rs_hw_odd is None and _rs_hw(None) is None
+    and _rs_hw_wide == [[[1.0] * k] * 2 + [[0.0] * k] * 2 for k in (1, 2, 3, 5)]
+    and all(_rs_hw(none) is None for none in (np.zeros((4, 2)), np.zeros((4, 3)), np.ones(4), np.ones((4, 0)), None))
+    and _rs_hw(np.vstack([np.zeros((4, 3)), np.ones((2, 3))])) is None
     and _rs_hw(np.ones((6, 2))).shape == (4, 2),
-    f"{_rs_hw_pad} {_rs_hw_odd}",
+    f"{_rs_hw_pad} {_rs_hw_wide}",
 )
 R.check(
     "room heat deducts from the demand as a non-negative gain, and None leaves it",
@@ -5369,11 +5370,11 @@ R.check(
 _rs_sw = lambda rk: [x["comfort_kw"] for x in _tr_opt._settlement_schedule(  # noqa: E731
     SimpleNamespace(
         model=SimpleNamespace(
-            params=SimpleNamespace(two_zone_enabled=False, heat_loss_coefficient=0.2, internal_gains=0.5,
-                                   lower_floor_heat_loss_learned=0.1, upper_floor_area_ratio=0.5),
+            params=_tr_tm.ThermalParameters(two_zone_enabled=False, heat_loss_coefficient=0.2, internal_gains=0.5,
+                                            lower_floor_heat_loss=0.1, upper_floor_area_ratio=0.5),
             compute_cop=lambda out, humidity=None: 2.0, effective_heat_loss_coefficient=lambda u, w=0.0, p=0.0: u,
             compute_solar_gain=lambda s: 0.0, solar_gain_per_zone=lambda s: (0.0, 0.0)),
-        config=SimpleNamespace(target_temp=21.0), _stored_thermal_energy=lambda s: 0.0),
+        target=21.0, _stored_thermal_energy=lambda s: 0.0),
     SimpleNamespace(
         n_steps=3, humidity=None, comfort_targets=None, dt=0.5, room_heat_kw=rk,
         initial_state=_RsTS(room_temperature=20.0, slab_temperature=20.0),
@@ -5471,11 +5472,11 @@ R.check("two zones: upper-only room heat leaves the slab settlement cap where No
 _rs_sw2 = lambda rk: [x["comfort_kw"] for x in _tr_opt._settlement_schedule(  # noqa: E731
     SimpleNamespace(
         model=SimpleNamespace(
-            params=SimpleNamespace(two_zone_enabled=True, heat_loss_coefficient=0.2, internal_gains=0.5,
-                                   lower_floor_heat_loss_learned=0.2, upper_floor_area_ratio=0.5),
+            params=_tr_tm.ThermalParameters(two_zone_enabled=True, heat_loss_coefficient=0.2, internal_gains=0.5,
+                                            lower_floor_heat_loss=0.2, upper_floor_area_ratio=0.5),
             compute_cop=lambda out, humidity=None: 2.0, effective_heat_loss_coefficient=lambda u, w=0.0, p=0.0: u,
             compute_solar_gain=lambda s: 0.0, solar_gain_per_zone=lambda s: (0.0, 0.0)),
-        config=SimpleNamespace(target_temp=21.0), _stored_thermal_energy=lambda s: 0.0),
+        target=21.0, _stored_thermal_energy=lambda s: 0.0),
     SimpleNamespace(
         n_steps=3, humidity=None, comfort_targets=None, dt=0.5, room_heat_kw=rk,
         initial_state=_RsTS(room_temperature=20.0, slab_temperature=20.0, upper_floor_temperature=20.0,
@@ -5644,7 +5645,7 @@ def _tt_runup(ceiling):
     planner = _tr_dp.DhwPlanner(_CmTM(params), _tr_opt.OptimizationConfig(horizon_hours=24, time_step_minutes=15))
     horizon = SimpleNamespace(n_steps=96, dt=0.25, outdoor_temps=np.zeros(96), humidity=None)
     res = planner._dhw_legionella_ceilings(
-        horizon, params=params, draw_rates=np.zeros(96), floor_temps=np.full(96, 40.0), p_dhw_run=2.0,
+        horizon, draw_rates=np.zeros(96), floor_temps=np.full(96, 40.0), p_dhw_run=2.0,
         legionella_due=True, legionella_hour=12.0, legionella_step=48)
     return np.asarray(res.runup_temps[:48], dtype=float), float(res.max_temp[48])
 
@@ -7360,8 +7361,8 @@ for _tz_on, _rad, _hot in ((False, 0.5, True), (True, 0.0, True), (True, 0.3, Tr
         _seen.append(1)
         return _law(*a)
 
-    def _ct_uncertified(p: object, dt: float, held: bool = True, _take=_hm_tm.direct_limits) -> tuple[float, float, float]:
-        return (*_take(p, dt, held)[:2], 0.0)
+    def _ct_uncertified(p: object, dt: float, held: bool = True, _take=_hm_tm.direct_limits) -> _hm_vs.StepLimits:
+        return _take(p, dt, held)._replace(sure=0.0)
 
     def _ct_walk(m=_ct_m, s0=_ct_s, w: object = _ct_w, p: np.ndarray = _ct_p) -> list[np.ndarray]:
         rows = [m.simulate_trajectory(s0, row, w, dt_hours=0.25) for row in p]
@@ -7681,9 +7682,15 @@ for _d in (0.0, 0.2):
             if not _ok[0] or abs(_end - (55.0 - _pl_dc._STORE_MARGIN_K)) > 1e-9:
                 _fc_bad.append((_d, _c, _t0, float(_lv[0]), _end))
 R.check("a hot-water fill to the ceiling lands on it at derate 0 and 0.2, a floored COP included", not _fc_bad, repr(_fc_bad))
-_lv_ws = _pl_opt._with_buffer_exo(_lv_w, None, _lv_dw)
+_lv_rec = _pl_opt.PlanLimits(*(np.zeros(2, dtype=bool) for _ in range(5)), *np.full((2, 2), 6.0), np.zeros((1, 2)))
+_lv_o = [SimpleNamespace(model=SimpleNamespace(params=SimpleNamespace(dhw_store=SimpleNamespace(limited=_c, charge_max_temp=55.0))), _dhw_requirement=_r, _limits=_lv_rec)
+         for _c, _r in ((True, None), (True, np.array([40.0, 55.0])), (True, np.array([40.0, 60.0])), (False, np.array([40.0, 60.0])))]
+_lv_ws = _pl_opt._with_buffer_exo(_lv_o[0], _lv_w, None, _lv_dw)
+R.check("a simulation carries the hot-water requirement where a disinfection cycle takes it over a combi store's limit, and only there",
+        [None if (w := _pl_opt._with_buffer_exo(o, _lv_w, None).store_need_c) is None else w.tolist() for o in _lv_o] == [None, None, [40.0, 60.0], None]
+        and all(_pl_opt._with_buffer_exo(o, _lv_w, None) is _lv_w for o in _lv_o[:2] + _lv_o[3:]))
 R.check("the solver hands its simulations the hot-water plan's draw, and nothing where there is none",
-        _lv_ws.dhw_power_kw is _lv_dw and _lv_ws.buffer_exo_kw is None and _pl_opt._with_buffer_exo(_lv_w, None) is _lv_w)
+        _lv_ws.dhw_power_kw is _lv_dw and _lv_ws.buffer_exo_kw is None and _pl_opt._with_buffer_exo(_lv_o[0], _lv_w, None) is _lv_w)
 
 # #4769's sweep: every plant shape at full power for two warm days and at a
 # 60 kW tap, each store against its own ceiling and floor; every COP reader
@@ -7793,7 +7800,7 @@ R.check("near the outlet's ceiling the taper binds the forward law, its per-COP 
         and abs(float(_hm_tm.dhw_added_power_kw(_tp_p, 54.0, 0.2, 9.0, 3.0)) - (_tp_cap - 0.2)) < 1e-9
         and abs(float(_hm_tm.dhw_added_power_kw(_tp_p, 54.0, 4.0, 1.0, 3.0))) < 1e-9, repr(_tp_cap))
 
-_z_row = _pl_opt._terminal_row_cost(2.0, 0.0, 0.0, ((1.0, "slab", 30.0, 1.0), (1.0, "buffer", 50.0, 1.0)),
+_z_row = _pl_opt._terminal_row_cost(2.0, 0.0, _pl_opt.heat_price.tank_refill_per_cop(lambda _t: 0.0, 50.0, 1.0), ((1.0, "slab", 30.0, 1.0), (1.0, "buffer", 50.0, 1.0)),
                                    lambda per_cop, heat: 1.25 * per_cop)[0]([1.0, 1.0])
 _z_bat = _pl_bat.build(replace(_iv_p, two_zone_enabled=False), _pf_st0, comfort_min=20.0, comfort_max=23.0, dhw_min=40.0,
                        dhw_max=55.0, cop=0.0)
@@ -7807,7 +7814,7 @@ R.check("a zero COP prices a refill, a battery charge and a step finitely, at th
 # The combi flux the plan is scored on, and the flux exchange's, are derated at
 # the compressor's level, space + hot water: real solves, each series against
 # the per-step law at the space plan it stands beside. No derate reads no level:
-# shown 1 kW up, as whether a plan there runs both legs at once is the solver's.
+# shown 1 kW down, as whether a plan runs both legs at once, and at full load, is the solver's.
 from profiles import solve_inputs as _lx_inputs  # noqa: E402
 
 _lx_h = np.arange(96) / 4.0
@@ -7839,9 +7846,10 @@ for _tz_on in (False, True):
                 initial_state=_hm_tm.ThermalState(room_temperature=21.0, buffer_tank_temperature=45.0, dhw_temperature=45.0),
                 prices=_lx_prices, outdoor_temps=np.full(96, -8.0), start_time=_lx_start))
         _lx_sp, _lx_dw = np.asarray(_lx_r.power_schedule), np.asarray(_lx_r.dhw_power_schedule)
-        _lx_pub = [c for c in _lx_calls if np.array_equal(c[0][2], _lx_dw)][-1]
+        # Arms that end on one hot-water plan beside different space plans each walk it: the shipped one's flux is read at the shipped space plan.
+        _lx_pub = min((c for c in _lx_calls if np.array_equal(c[0][2], _lx_dw)), key=lambda c: float(np.max(np.abs(_lx_want(_lx_m, c[0], _lx_sp) - c[1]))))
         _lx_got[_tz_on, _d] = tuple(
-            np.array_equal(_lx_want(_lx_m, _lx_pub[0], _sp), _lx_pub[1]) for _sp in (_lx_sp, _lx_sp + 1.0, 0.0 * _lx_sp))
+            np.array_equal(_lx_want(_lx_m, _lx_pub[0], _sp), _lx_pub[1]) for _sp in (_lx_sp, _lx_sp - 1.0, 0.0 * _lx_sp))
 R.check(
     "the combi flux a published plan is scored on is derated at space + hot water, one and two zones; at derate 0 the level is not read",
     _lx_got == {(z, d): (True, d == 0.0, d == 0.0) for z in (False, True) for d in (0.0, 0.3)}, repr(_lx_got))
@@ -7858,16 +7866,18 @@ for _d in (0.0, 0.2):
 R.check("the flux exchange hands the space step a combi flux derated at the level of both legs",
         _lx_ex == {0.0: (True, [False] * 4), 0.2: (True, [True, False, False, True])}, repr(_lx_ex))
 _lx_seen = []
-with mock.patch.object(_pl_opt, "_combi_dhw_exo", side_effect=lambda *a, **k: _lx_seen.append(k.get("space_kw")) or 1 / 0):
+with mock.patch.object(_pl_opt, "_combi_dhw_exo", side_effect=lambda *a, **k: _lx_seen.append(k.get("space_kw")) or 1 / 0), \
+        mock.patch.multiple(_pl_opt, _walked_breach=lambda *a: 0.0, replace=lambda h, **k: h):
     try:
         _pl_opt._combi_flux_exchange(
-            _NS_P6(model=_cl_m, config=None, _pv_surplus=None, _price_known=None),
+            _NS_P6(model=_cl_m, config=None, _pv_surplus=None, _price_known=None, _dhw_requirement=None, _space_avail=None,
+                   _limits=None),
             _NS_P6(outdoor_temps=np.zeros(4), wind_speeds=None, precipitation=None, solar_radiation=None, humidity=None, external_heat_kw=None,
-                   heat_loss_factors=None, solar_gains=None, room_heat_kw=None, second_source=None),
-            _NS_P6(charge_runs=None), _lx_sp, _lx_dw, np.ones(4), 5.0)
+                   heat_loss_factors=None, solar_gains=None, room_heat_kw=None, second_source=None, power_caps_extra=None),
+            _NS_P6(charge_runs=None, builds={}, limits=None), _lx_sp, _lx_dw, np.ones(4), 5.0)
     except ZeroDivisionError:
         pass
-R.check("the flux exchange passes the space plan it fixes", len(_lx_seen) == 1 and _lx_seen[0] is _lx_sp, repr(_lx_seen))
+R.check("the flux exchange passes the space plan it fixes", len(_lx_seen) == 1 and np.array_equal(_lx_seen[0], _lx_sp), repr(_lx_seen))
 
 _cf_bad = []
 for _d in (0.0, 0.3):
@@ -8294,8 +8304,8 @@ for _d, _valve, _out in ((0.2, "none", 2.0), (0.2, "manual", -8.0), (0.0, "none"
     _rk_arms: list[object] = []
 
     def _rk_lowest(opt: object, through, branch: bool, _real=_pl_opt._lowest_arm, _seen: list = _rk_arms) -> object:
-        def kept(arm: str, first: object) -> object:
-            _seen.append(through(arm, first))
+        def kept(arm: str) -> object:
+            _seen.append(through(arm))
             return _seen[-1]
         return _real(opt, kept, branch)
 
@@ -8799,7 +8809,7 @@ try:
 finally:
     for _bl_mod, _bl_name, _bl_fn in _bl_real:
         setattr(_bl_mod, _bl_name, _bl_fn)
-_bl_sites = {"_plan_dhw_min_cost", "_dhw_legionella_ceilings", "_repair_dhw_floor", "_plan_dhw_cheapest_first",
+_bl_sites = {"_plan_dhw_min_cost", "_cycle_run_up", "_repair_dhw_floor", "_plan_dhw_cheapest_first",
              "<genexpr>", "_clamp_dhw_to_capacity", "extend_dhw_temps", "_rise", "_to_ceiling"}
 _bl_off = {site: sorted(v) for site, v in _bl_seen.items() if v != {2.0}}
 R.check(
@@ -9113,7 +9123,7 @@ R.check("D2-s1-04 null: a coil the tank can feed splits the draw as before",
 _pf_rows, _pf_bad = {}, []
 for _pf_z in (False, True):
     for _pf_store, _pf_over in (("100 L", {}), ("35 L, sub-stepped", {"buffer_tank_volume": 35.0}),
-                                ("combi", {"dhw_enabled": True, "dhw_combi_tank_enabled": True}),
+                                ("combi", {"dhw_enabled": True, "dhw_combi_tank_enabled": True, "dhw_setpoint": 65.0}),
                                 *([("two tanks", {"wood_tank_configured": True, "wood_tank_volume": 300.0})] if _pf_z else []),
                                 *([("direct slab", {"topology_layout_override": "valve_upper_direct_slab",
                                                    "max_electrical_power": 1.0})  # else the floor on raw tank water takes it all
@@ -9192,7 +9202,7 @@ _pf_tc = {
     "over the outlet, held by the pump": ((70.0, 55.0, 0.0, 3.0, 56.0), (-4.0, 2.0)),
 }
 _pf_tg = {k: tuple(map(float, _pf_vs.tank_charge_rate(
-    replace(_pf_plant("pump outlet 55 C"), buffer_max_temp=a, pump_max_outlet_c=b), dT, kw, t, 0.5, 0.25)))
+    replace(_pf_plant("pump outlet 55 C"), buffer_max_temp=a, pump_max_outlet_c=b), dT, kw, t, 0.5, 0.25, 30.0)))
     for k, ((a, b, dT, kw, t), _) in _pf_tc.items()}
 R.check("D2-s2-04: the tank's rate and its refused heat at, under and over each ceiling",
         _pf_tg == {k: want for k, (_, want) in _pf_tc.items()}, f"{_pf_tg}")
@@ -9201,7 +9211,7 @@ _pf_zp, _pf_zs = _pf_plant("pump outlet 55 C, combi"), _pf_plant("pump outlet 55
 R.check("the outlet bound and the tank's: 0 kW over the outlet, a finite figure on a zero step",
         _pf_tm.outlet_bounded_kw(_pf_zp, _pf_zs, 3.0, 60.0, 0.25) == 0.0
         and _pf_tm.outlet_bounded_kw(_pf_zp, _pf_zs, 3.0, 55.0, 0.0) == 0.0
-        and float(_pf_vs.tank_charge_rate(_pf_zp, 0.0, 0.0, _pf_zp.buffer_max_temp, 0.5, 0.0)[0]) == 0.0)
+        and float(_pf_vs.tank_charge_rate(_pf_zp, 0.0, 0.0, _pf_zp.buffer_max_temp, 0.5, 0.0, 30.0)[0]) == 0.0)
 # What the thermostat holds and the emitters' most read that ceiling.
 _pf_hot = {ceil: _pf_tm.ThermalModel(_pf_plant("pump outlet 55 C", two_zone_enabled=True, buffer_max_temp=70.0,
                                                pump_max_outlet_c=ceil, mixing_valve_target=30.0)) for ceil in (35.0, None)}
@@ -9281,12 +9291,10 @@ R.check(
 def _mf_arms(statuses, branch=True, off=0.0):
     """The arm ``_lowest_arm`` ships where the descended arms end in ``statuses`` and the undescended all-off arm is the cheapest."""
     scores = {"off": off, "both": 3.0, "operand": 2.0, "unpriced": 4.0}
-    opt = _MdNs(_space_avail=None, _dhw_requirement=None, _combi_dhw_fraction=None)
+    opt = _MdNs(_space_avail=None, _dhw_requirement=None)
 
-    def through(arm, first):
-        if first is not None and not first:
-            first.append(arm)
-        return _MdNs(objective_value=scores[arm], dhw_breach_cost=0.0, status=statuses.get(arm, "optimal"), arm=arm, kept=(arm, None, None))
+    def through(arm):
+        return _MdNs(objective_value=scores[arm], dhw_breach_cost=0.0, status=statuses.get(arm, "optimal"), arm=arm, kept=(arm, None))
 
     shipped = _mf_opt._lowest_arm(opt, through, branch)
     return shipped.arm, shipped.status, opt._space_avail
@@ -9334,6 +9342,63 @@ R.check(
     all(not run[0].startswith("failed") and run[1] > 5.0 for sound, _, later in _mf_days.values() for run in (sound, later))
     and all(every[0].startswith("failed (boom") for _, every, _ in _mf_days.values()),
     f"{ {name: [run[:3] for run in runs] for name, runs in _mf_days.items()} }",
+)
+
+
+def _mf_moved(candidate_status):
+    """``_avoid_priced_switches``' status after a cheaper plan off the priced switch, whose solve ended ``candidate_status``."""
+    opt = _mf_opt.HeatPumpOptimizer(ThermalModel(ThermalParameters()), OptimizationConfig(cycling_cost=1.0))
+    opt._dhw_requirement = np.zeros(4)
+    planner = _MdNs(_dhw_coil_wood_forecast=lambda *_a: None, _dhw_shortfall=lambda *_a: (None, None, None))
+    horizon = _MdNs(dhw_pins=None, initial_state=_MdNs(dhw_temperature=50.0), outdoor_temps=None, dt=0.25, humidity=None)
+    built = _MdNs(schedule=np.ones(4), draw_rates=None)
+    with mock.patch.object(_mf_opt, "_priced_stops", lambda *_a: (1.0, 1.0)), \
+            mock.patch.object(_mf_opt.duty_legs, "switch_weight", lambda *_a: 1.0), \
+            mock.patch.object(_mf_opt.duty_legs, "switch_ban", lambda *_a: np.zeros(4, dtype=bool)), \
+            mock.patch.object(_mf_opt, "_walk_inputs", lambda *_a: (np.ones(4), np.ones(4), np.ones(4))), \
+            mock.patch.object(_mf_opt, "_dhw_build", lambda *_a, **_k: (built, np.zeros(4))), \
+            mock.patch.object(_mf_opt, "_hot_water_better", lambda *_a: True):
+        return _mf_opt._avoid_priced_switches(
+            opt, horizon, planner, lambda *_a: (np.zeros(4), candidate_status, 1.0), lambda *_a: 5.0, 5.0, (np.ones(4), np.ones(4), "optimal"))[2]
+
+
+def _mf_priced(rounds):
+    """``_self_priced_descent``'s status where its rounds end in ``rounds`` one after the other and every re-plan ranks lower."""
+    left = list(rounds)
+    walked = (np.ones(4), np.ones(4), np.ones(4))
+
+    def end(*_a):
+        return _MdNs(score=1.0, plan=(np.ones(4), np.ones(4), left.pop(0)), requirement=None, draws=None, walked=walked, avail=None)
+
+    opt = _mf_opt.HeatPumpOptimizer(ThermalModel(ThermalParameters()), OptimizationConfig())
+    with mock.patch.object(_mf_opt, "_self_priced_rounds", end), mock.patch.object(_mf_opt, "_priced_stops", lambda *_a: (1.0, 1.0)), \
+            mock.patch.object(_mf_opt, "_avoid_priced_switches", lambda *a, **_k: (*a[6][:2], "moved")), \
+            mock.patch.object(_mf_opt.duty_legs, "switch_ban", lambda *_a: None), mock.patch.object(_mf_opt, "_walk_inputs", lambda *_a: walked), \
+            mock.patch.object(_mf_opt, "_hot_water_better", lambda *_a: True):
+        return _mf_opt._self_priced_descent(
+            opt, None, _MdNs(_dhw_coil_wood_forecast=lambda *_a: None), None, None, 5.0, (np.ones(4), np.ones(4), "optimal"))[3]
+
+
+from heatpump_optimizer.zone_groups import ZoneGroupSpec as _mf_group  # noqa: E402
+
+_mf_first = {}
+for _mf_valve in ("none", "manual"):
+    for _mf_hot in (False, True):
+        _mf_first[_mf_valve, _mf_hot] = _mf_opt.HeatPumpOptimizer(ThermalModel(ThermalParameters(
+            dhw_enabled=_mf_hot, mixing_valve_mode=_mf_valve, cop_flow_carnot=_mf_valve != "none", zone_groups=tuple(_mf_group(group_id=g, label=g) for g in ("a", "b")))),
+            OptimizationConfig()).optimize(inputs=_lx_inputs(
+                initial_state=ThermalState(room_temperature=20.5, slab_temperature=24.0, dhw_temperature=48.0, outdoor_temperature=-3.0),
+                prices=1.0 + 0.6 * np.sin(np.arange(96) / 24.0 * np.pi), outdoor_temps=np.full(96, -3.0), start_time=_lx_start))
+R.check(
+    "the first solve of a house with zone groups solves and heats, with a mixing valve and without, with hot water and without",
+    all(not plan.status.startswith("failed") and sum(plan.power_schedule) > 20.0 for plan in _mf_first.values()),
+    f"{ {k: (plan.status, round(sum(plan.power_schedule) / 4.0, 1)) for k, plan in _mf_first.items()} }",
+)
+_mf_kept = [_mf_moved(_mf_boom), _mf_moved("suboptimal"), _mf_priced([_mf_boom]), _mf_priced(["suboptimal", _mf_boom]), _mf_priced(["optimal", "suboptimal"])]
+R.check(
+    "a failed plan replaces no solved one: the hot water moved off a priced switch, and on a coil the self-priced rounds and the plan moved after them; "
+    "null control: one that solved and ranks lower is taken",
+    _mf_kept == ["optimal", "suboptimal", "optimal", "suboptimal", "suboptimal"], f"{_mf_kept}",
 )
 
 
@@ -11611,6 +11676,34 @@ _sf_edge = (_sf_drift(_sf_f[0]), _sf_drift(float(np.nextafter(_sf_f[0], 0.0))))
 R.check("#4666: a drift whose F is exactly the 95 % bar widens nothing; null control, a hair above it, the whole intercept difference",
         _sf_edge[0] == 0.0 and _sf_edge[1] == _sf_open > 0.0, f"{_sf_edge} {_sf_open} F={_sf_f[0]:.3f}")
 
+# -- M3 P4: the scalar peak charge and its batch twin ask one guard and one excess rule ---------
+from heatpump_optimizer import tariff as _bt_tar  # noqa: E402
+
+_bt_plans = np.array([[1.0, 6.0, 2.0, 5.0], [0.5, 0.5, 0.5, 0.5], [7.0, 1.0, 4.0, 3.0]])
+_bt_base = np.array([0.5, 0.5, 1.0, 0.0])
+
+
+def _bt_bill(price, threshold):
+    return _bt_tar.PeakBilling(price_per_kw=price, threshold_kw=threshold, window_minutes=60, dt_hours=1.0,
+                               peaks_averaged=2, window_factors=np.array([1.0, 0.5, 1.0, 1.0]))
+
+
+def _bt_read(bill):
+    """``(each row's scalar charge, the batch's, whether the guard answers, whether the scalar has an excess)``."""
+    return ([_bt_tar.peak_cost_smooth(row, _bt_base, bill) for row in _bt_plans],
+            _bt_tar.peak_cost_batch(_bt_plans, _bt_base, bill).tolist(), _bt_tar._bills_nothing(bill),
+            _bt_tar._peak_excess(_bt_plans[0], _bt_base, bill) is None)
+
+
+_bt_off = {(p, t): _bt_read(_bt_bill(p, t)) for p, t in ((0.0, 2.0), (-5.0, 2.0), (40.0, float("inf")), (40.0, float("nan")))}
+R.check("a tariff with no price, a negative one or no finite threshold bills nothing, plan by plan and in the batch",
+        all(v == ([0.0] * 3, [0.0] * 3, True, True) for v in _bt_off.values()), f"{_bt_off}")
+_bt_on = _bt_read(_bt_bill(40.0, 2.0))
+R.check("a priced tariff bills the windows over the threshold at their hour's factor, bit for bit alike in the batch",
+        _bt_on[0] == _bt_on[1] and _bt_on[2:] == (False, False) and _bt_on[0][1] == 0.0 and min(_bt_on[0][0], _bt_on[0][2]) > 0.0
+        and np.allclose(_bt_tar._billed_excess(_bt_plans[0] + _bt_base, _bt_bill(40.0, 2.0), None), [0.0, 1.25, 1.0, 3.0], atol=0.2),
+        f"{_bt_on} {_bt_tar._billed_excess(_bt_plans[0] + _bt_base, _bt_bill(40.0, 2.0), None)}")
+
 R.section("D6-s1-88, D6-s11-10: an experiment runs on its own interval, never longer than the configured one")
 import asyncio as _asyncio  # noqa: E402
 import copy as _xi_copy  # noqa: E402
@@ -11838,6 +11931,17 @@ R.check("D6-s1-88, driven: the last command of every experiment kind stands half
         f"{ {k: (len(v[0]), v[0][-1:], v[1]) for k, v in _xi_kinds.items()} }")
 _xi_30 = _xi_live(30, "finish")
 R.check("... null control, at 30 min nothing shortens", _xi_30[0] == {30.0} and _xi_30[1] == 0 and _xi_30[4] == 30.0, f"{_xi_30}")
+
+
+R.section("R12-SEAM-solver-tank-credit: the comfort bounds' corner, rounded or sharp")
+# The run that moves a start rounds the comfort bounds' corners; every other evaluation keeps them sharp.
+_tkc_x = np.linspace(-1.0, 1.0, 2001)
+from heatpump_optimizer.batchmath import rounded_hinge as _tkc_hinge  # noqa: E402
+_tkc_h = _tkc_hinge(_tkc_x, 0.1)
+R.check("a rounded corner is the hinge outside its width, w/8 above it at the bound, its slope continuous; width 0 is the hinge bit for bit",
+        np.array_equal(_tkc_hinge(_tkc_x, 0.0), np.maximum(0, _tkc_x))
+        and np.allclose(_tkc_h[np.abs(_tkc_x) >= 0.05], np.maximum(0, _tkc_x)[np.abs(_tkc_x) >= 0.05], atol=1e-12)
+        and abs(_tkc_h[1000] - 0.0125) < 1e-12 and float(np.max(np.abs(np.diff(_tkc_h, 2)))) < 1.1e-5, repr(_tkc_h[1000]))
 
 
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))

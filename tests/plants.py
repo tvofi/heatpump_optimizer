@@ -132,7 +132,7 @@ _CT_RATE = _CT_UA_KW * 25.0 / (_ct_tm.WATER_SPECIFIC_HEAT * 544.0)
 
 def _ct_params(combi=True, eps=0.85, potable=40.0, **kw):
     base = dict(buffer_tank_volume=504.0, mixing_valve_mode=_mv.MODE_SMART_WRITE,
-                dhw_enabled=True, dhw_tank_volume=200.0, buffer_cooling_rate=_CT_RATE)
+                valve_write_configured=True, dhw_enabled=True, dhw_tank_volume=200.0, buffer_cooling_rate=_CT_RATE)
     base.update(kw)
     try:
         return ThermalParameters(dhw_combi_tank_enabled=combi, combi_dhw_effectiveness=eps,
@@ -265,7 +265,7 @@ class _PaCoord:
             params=_PaNS(min_electrical_power=0.4), curve_flow_temp=lambda _o: 34.2
         )
         # No disinfection cycle: the arbiter reads the cycle's temperature only on a cycle step.
-        self._thermal_params = _PaNS(dhw_setpoint=48.0, dhw_max_temp=48.0, dhw_cycle_temp=None)
+        self._thermal_params = _PaNS(dhw_setpoint=48.0, dhw_max_temp=48.0, dhw_everyday_max_c=48.0, dhw_cycle_temp=None)
         self._current_state = _PaNS(outdoor_temperature=2.0)
         # One store key per coordinator: the storage stub outlives FakeHass.
         # A FakeEntry, weak-referenceable as a real entry is: off_restore
@@ -566,7 +566,7 @@ class _FbCoord:
         self._thermal_model = _PaNS(
             params=_PaNS(min_electrical_power=0.53), curve_flow_temp=lambda _o: 34.0)
         self._thermal_params = _PaNS(
-            dhw_setpoint=48.0, dhw_max_temp=48.0, min_electrical_power=0.53, max_electrical_power=2.2)
+            dhw_setpoint=48.0, dhw_max_temp=48.0, dhw_everyday_max_c=48.0, min_electrical_power=0.53, max_electrical_power=2.2)
         self._current_state = _PaNS(outdoor_temperature=4.0, room_temperature=21.0)
         # Weak-referenceable, as a real entry is: a space write arms off_restore.
         self.entry = _pa_entry(entry_id=f"fb{next(_FB_IDS)}")
@@ -1332,6 +1332,48 @@ def lg_close(coord, temp):
             _pa_aio.run(coord._legionella.async_track_cycle(temp))
 
 
+def _cg_rounds(solve, moving):
+    """The plans of each exchange of ``solve()``, the one it entered with first, and what each missed."""
+    runs, misses, inside = [], [], []
+    planner_class, real_build, real_x = _pl_dp.DhwPlanner, _pl_dp.DhwPlanner._build_dhw_requirements, _hsr_om._combi_flux_exchange
+    breach = _hsr_om._walked_breach
+
+    def build(self, *a, **k):
+        plan, req = real_build(self, *a, **k)
+        if runs and k.get("tank_exo_kw") is not None:
+            if moving:
+                plan = _pl_replace(plan, schedule=plan.schedule + 1e-3 * len(runs[-1]))
+            runs[-1].append(np.array(plan.schedule))
+        return plan, req
+
+    def exchange(opt, h, planner, space, dhw, *a, **k):
+        runs.append([np.array(dhw)])
+        misses.append([])
+        inside.append(True)
+        try:
+            return real_x(opt, h, planner, space, dhw, *a, **k)
+        finally:
+            inside.pop()
+
+    def missed(*a):
+        got = breach(*a)
+        if inside:
+            misses[-1].append(got)
+        return got
+
+    planner_class._build_dhw_requirements = build
+    _hsr_om._combi_flux_exchange, _hsr_om._walked_breach = exchange, missed
+    try:
+        solve()
+    finally:
+        planner_class._build_dhw_requirements = real_build
+        _hsr_om._combi_flux_exchange, _hsr_om._walked_breach = real_x, breach
+    return runs, misses
+
+
+def _cg_settled(plans):
+    """The first build that repeats the plan before it, 0 where none does."""
+    return next((i for i in range(1, len(plans)) if np.allclose(plans[i], plans[i - 1], atol=1e-4)), 0)
 # Batch C's small cases (tests/features_surface.py, features_plan.py, features_model.py): what a check asks
 # with, and the smallest house of two groups and of two floors.
 from heatpump_optimizer import sysid as _br_sysid  # noqa: E402

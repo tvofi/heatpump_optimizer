@@ -283,8 +283,7 @@ class ManualOverride:
         self,
         solve_now: datetime,
         dt_hours: float,
-        space_floor: float,
-        zones: Sequence[float],
+        rails: Sequence[tuple[float, float]],
         dhw_below_min: bool | None,
     ) -> FixedPins:
         """Step 0's pins in comfort or boost, recording what safety released.
@@ -297,7 +296,7 @@ class ManualOverride:
             None if pins is None else pins[0]
             for pins in (self.channel_pins(c, [solve_now], step) for c in (CHANNEL_SPACE, CHANNEL_DHW))
         )
-        cold_room = space == PIN_OFF and (not zones or any(t < space_floor for t in zones))
+        cold_room = space == PIN_OFF and (not rails or any(t < floor for t, floor in rails))
         cold_tank = dhw == PIN_OFF and bool(dhw_below_min)
         self.released_space, self.released_dhw = (
             [ReleasedStep(step=0, reason="safety")] if cold else [] for cold in (cold_room, cold_tank)

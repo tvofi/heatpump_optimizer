@@ -266,7 +266,7 @@ R.check("a stove's heat handed in per group stays in its group; handed in for ot
         repr(_br_kw))
 _br_idle = _br_zg.zone_arrays((_br_slab, _br_replace(_br_rads, emitter_share=0.0)))
 with _br_np.errstate(all="raise"):
-    _br_direct = _br_say(_br_zp._unvalved_flows, _br_house, _br_idle, (0.5, 45.0, 0.0), _br_np.array([[24.0, 20.0]]),
+    _br_direct = _br_say(_br_zp._unvalved_flows, _br_house, _br_idle, _br_vs.StepLimits(0.5, 45.0, 0.0, -_br_math.inf), _br_np.array([[24.0, 20.0]]),
                          _br_np.array([45.0]), None, _br_np.array([2.0]), _br_zp._Step(0.0, 0.0, 35.0, None), 0.25)
 R.check("a group whose emitter takes no share gets no heat and stops no other group's",
         isinstance(_br_direct, tuple) and _br_direct[0].tolist() == [[2.0, 0.0]], repr(_br_direct))
@@ -767,7 +767,7 @@ _br_table("a descent is run once for one objective, start and bound arguments, e
 
 
 def _br_gap(capped, uncapped, baseline, end_cost=0.0, held_over=-4.0):
-    held = SimpleNamespace(model=None, config=SimpleNamespace(target_temp=21.0),
+    held = SimpleNamespace(model=None, target=21.0, config=SimpleNamespace(dt_hours=0.25),
                            _deferred_energy_cost=lambda *_args, caps, **_kw: uncapped if caps is None else capped)
     owner = next(cls for cls in vars(_br_opt).values() if isinstance(cls, type) and "_start_gap_cost" in vars(cls))
     with _BrSwap(_br_opt, _held_reference=lambda *_args: None):
@@ -838,7 +838,7 @@ _br_table("a run's answer is shared only where it takes its gradient from the ba
 def _br_replans(space_kw, dhw_kw, derate=0.3):
     """How often a hot-water plan is made again beside ``space_kw``, with room to spare in every step."""
     built = []
-    held = SimpleNamespace(_space_avail=None, _dhw_requirement=None, _combi_dhw_fraction=None, model=SimpleNamespace(
+    held = SimpleNamespace(_space_avail=None, _dhw_requirement=None, model=SimpleNamespace(
         params=SimpleNamespace(cop_partload_derate=derate, dhw_store=SimpleNamespace(combi=False))))
     owner = next(cls for cls in vars(_br_opt).values() if isinstance(cls, type) and "_co_optimize" in vars(cls))
     dhw = _br_np.array([dhw_kw])
@@ -875,7 +875,7 @@ _br_table("the house's two floors are the first two groups, the only one twice",
 
 def _br_unvalved(limits):
     """Whether 9 kW at two groups arrives whole, and whether some is refused."""
-    got = _br_zp._unvalved_flows(_br_house, _br_arrays, limits, _br_np.full((1, 2), 30.0), _br_np.array([45.0]), None, _br_np.array([9.0]),
+    got = _br_zp._unvalved_flows(_br_house, _br_arrays, limits and _br_vs.StepLimits(*limits, need_c=-_br_math.inf), _br_np.full((1, 2), 30.0), _br_np.array([45.0]), None, _br_np.array([9.0]),
                                  _br_zp._Step(0.0, 0.0, 40.0, None), 0.25)
     return bool(abs(got.emitter_kw.sum() - 9.0) < 1e-9), bool(_br_np.any(_br_np.asarray(got.refused) > 0.0))
 
@@ -1417,8 +1417,8 @@ def _ba_old(basis):
 
 
 # The basis is a figure in the users' stores: this row moves only with a new one.
-_br_table("a stored month of the fifth reference states its saving, and one of any other is of an old basis",
-          _ba_old, ((5.0,), False), ((4.0,), True), ((6.0,), True))
+_br_table("a stored month of the sixth reference states its saving, and one of any other is of an old basis",
+          _ba_old, ((6.0,), False), ((5.0,), True), ((7.0,), True))
 
 
 def _ba_memo(share):
@@ -3419,7 +3419,7 @@ def _fh_cut(frost):
         hass=hass, config={"heat_pump_switch_entity": "switch.hp", "indoor_temp_entity": "sensor.room"},
         mode="auto", plan=None, plan_stale=False, entry_released=False,
         state=SimpleNamespace(outdoor_temperature=0.0), thermal=None, params=None, action={},
-        measured_power_kw=None, disinfecting=False)
+        measured_power_kw=None, disinfecting=False, opt_config=SimpleNamespace(zones=()))
     held = _fh_ec.CutoffState(cycle_end=_SA_T0 + timedelta(hours=1))
     wiring = _fh_ec.CutoffInputs(lambda: inp, _sh_none, _pa_entry(entry_id="fh-cut"), _spawn_on(inp.hass), lambda: frost)
     real_exempt, real_threshold = _fh_ec._exempt, _fh_ec.threshold
@@ -4611,7 +4611,7 @@ def _hs_p4_coord_loop():
     t0 = datetime(2026, 1, 10, 12, 0, tzinfo=timezone.utc)
     c._prices = [{"starts_at": (t0 + timedelta(hours=h)).isoformat(), "total": 1.0, "price": 1.0} for h in range(30)]
     opt = SimpleNamespace(
-        room_temp_trajectory=[21.0] * 97, upper_temp_trajectory=[],
+        room_temp_trajectory=[21.0] * 97, upper_temp_trajectory=[], zone_temps={},
         power_schedule=[1.0] * 96, dhw_power_schedule=[0.0] * 96,
         baseline_power_schedule=[2.0] * 96, baseline_power_kw=2.0,
     )
@@ -4687,7 +4687,7 @@ def _hs_r3_coord(boiler="on", cost=0.5, mode_entity=False):
     c._prices = [{"starts_at": (t0 + timedelta(hours=h)).isoformat(), "total": 2.0, "price": 2.0} for h in range(48)]
     opt = SimpleNamespace(
         timestamps=[t0 + timedelta(minutes=15 * i) for i in range(97)], room_temp_trajectory=[20.5] * 97,
-        slab_temp_trajectory=[21.5] * 97, upper_temp_trajectory=[], power_schedule=[1.0] * 96,
+        slab_temp_trajectory=[21.5] * 97, upper_temp_trajectory=[], zone_temps={}, power_schedule=[1.0] * 96,
         dhw_power_schedule=[0.0] * 96, baseline_power_schedule=[2.5] * 96, baseline_power_kw=2.5)
     opt.sensor_trajectory = _HsMethodType(_HsOptRes.sensor_trajectory, opt)
     opt.zone_trajectories = _HsMethodType(_HsOptRes.zone_trajectories, opt)
@@ -10713,9 +10713,9 @@ R.check("the two floors settle at the valve's top where the older solve puts the
         and _nz_vs.valve_top_equilibrium(_nz_new, _NzS(), 45.0, 0.0, 0.0, 900.0) is None)
 
 
-def _nz_apart_by(dt, valve):
-    """The largest room difference, K, over a day between the two floors' step and theirs as groups."""
-    old = _NzM(_NzP(two_zone_enabled=True, mixing_valve_mode=valve, buffer_tank_volume=500.0))
+def _nz_apart_by(dt, valve, floors=True, **house):
+    """The largest room difference, K, over a day between the house's own step, on two floors or as one zone, and its step as groups."""
+    old = _NzM(_NzP(two_zone_enabled=floors, mixing_valve_mode=valve, buffer_tank_volume=500.0, **house))
     new = _NzM(_nz_replace(old.params, zone_groups=_nz_zg.legacy_zone_groups(old.params)))
     n = round(24.0 / dt)
     weather = _NzW(outdoor_temps=np.full(n, -3.0), solar_radiation=np.full(n, 80.0))
@@ -10726,6 +10726,12 @@ def _nz_apart_by(dt, valve):
 _nz_conv = {v: (_nz_apart_by(0.25, v), _nz_apart_by(0.025, v)) for v in ("none", "manual")}
 R.check("two floors run as two groups end within 0.05 K of the older step, and a tenth of the step brings them ten times closer",
         all(c < 0.05 and f < 0.15 * c for c, f in _nz_conv.values()), f"{_nz_conv}")
+_nz_light_one = {"room_thermal_mass": 1.5, "slab_thermal_mass": 1.0, "slab_heat_transfer": 0.6, "heat_loss_coefficient": 0.15}
+_nz_conv1 = {(name, v): (_nz_apart_by(0.25, v, False, **house), _nz_apart_by(0.025, v, False, **house))
+             for name, house in (("the default house", {}), ("a light one", _nz_light_one)) for v in ("none", "manual")}
+R.check("one zone run as one group follows the older step without being it: within 0.05 K for the default house and within 0.4 K for "
+        "a light one, and a tenth of the step brings them ten times closer",
+        all(0.0 < c < (0.4 if name == "a light one" else 0.05) and f < 0.15 * c for (name, _v), (c, f) in _nz_conv1.items()), f"{_nz_conv1}")
 
 # Heat a circuit cannot pass at the hottest flow is refused, circuit by circuit.
 _nz_free_m = _nz_plant(3, "none", None, max_electrical_power=4.0)
@@ -11738,7 +11744,7 @@ for _mb_row, _mb_want in (
 ):
     _mb_cap, _mb_unc, _mb_base, _mb_end, _mb_over = _mb_row
     _mb_self = SimpleNamespace(
-        model=None, config=SimpleNamespace(target_temp=21.0),
+        model=None, target=21.0, config=SimpleNamespace(dt_hours=1.0),
         _deferred_energy_cost=lambda *_a, caps=None, _u=_mb_unc, _c=_mb_cap, **_k: _u if caps is None else _c)
     _mb_got = _mb_try(lambda: _mb_om.HeatPumpOptimizer._start_gap_cost(
         _mb_self, None, None, None, None, None, {}, None, _mb_base, _mb_om.EndGap(_mb_end, _mb_over)))

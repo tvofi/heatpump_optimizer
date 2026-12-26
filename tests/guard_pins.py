@@ -23,6 +23,7 @@ import math
 import sys
 import warnings
 from datetime import datetime, timedelta, timezone
+from functools import partial
 
 import numpy as np
 
@@ -184,7 +185,6 @@ def _runup_stops_at_the_ordinary_floor() -> bool:
             solar_gains=np.zeros(n_steps),
             heat_loss_factors=np.ones(n_steps), forecast={}, t_start=0.0,
         ),
-        params=params,
         draw_rates=np.zeros(n_steps),
         floor_temps=floor_temps,
         p_dhw_run=3.0,
@@ -447,7 +447,7 @@ def _gchv_night_mode_pins() -> dict[str, bool]:
                 params=NS(min_electrical_power=0.4),
                 curve_flow_temp=lambda _o: 34.2,
             )
-            self._thermal_params = NS(dhw_setpoint=48.0, dhw_max_temp=48.0)
+            self._thermal_params = NS(dhw_setpoint=48.0, dhw_max_temp=48.0, dhw_everyday_max_c=48.0)
             self._current_state = NS(outdoor_temperature=2.0)
             self.entry = FakeEntry(entry_id=f"gp{next(ids)}")
             self.hass.states.set(flag, FakeState("off"))
@@ -1864,6 +1864,34 @@ def _mts_pin_descent_topk():
     return True
 
 
+def _mts_pin_bisection_reads():
+    """The batched bisection reads a gradient's equal rows once and no midpoint outside its checked bracket.
+    Its answer is the scalar's to the bit, where the first row brackets no other row and where a row is not a number too."""
+    weights, tau = tariff_mod._logistic_weights, tariff_mod._PEAK_SMOOTH_TAU
+    probed = np.tile(np.random.default_rng(5).uniform(1.0, 5.0, 12), (25, 1))
+    probed[np.arange(1, 13), np.arange(12)] += 2.5e-5
+    alone, odd = np.random.default_rng(3).uniform(0.0, 5.0, (12, 9)), probed.copy()
+    odd[2, 4] = np.nan
+    read = {}
+    # A second row whose root lies under the first row's bracket, and one whose root lies over it.
+    under, over = probed[:2] - [[0.0], [1.0]], probed[:2] + [[0.0], [1.0]]
+    for name, x, k in (("probed", probed, 1), ("alone", alone, 2), ("odd", odd, 1), ("all", probed[:, :2], 2),
+                       ("under", under, 1), ("over", over, 1)):
+        rows, single = [], []
+        with mock.patch.object(tariff_mod, "_logistic_weights", lambda v, *a: rows.append(np.shape(v)) or weights(v, *a)):
+            got = tariff_mod._smooth_topk_sum_batch(x, k, tau)
+        with mock.patch.object(tariff_mod, "_logistic_weights", lambda v, *a: single.append(1) or weights(v, *a)):
+            want = np.array([tariff_mod._smooth_topk_sum(row, k, tau) for row in x])
+        if got.tobytes() != want.tobytes():
+            return False
+        read[name] = (len(rows), len(single) / len(x), max(shape[0] for shape in rows))
+    # Equal at the clip and between: the formula, on an input left as it was.
+    v = np.array([-9.0, 0.3, 0.0, 9.0])
+    same = weights(v, 0.1, 0.1).tobytes() == (1.0 / (1.0 + np.exp(-np.clip((v - 0.1) / 0.1, -60.0, 60.0)))).tobytes()
+    return (same and v.tolist() == [-9.0, 0.3, 0.0, 9.0] and read["probed"][2] == 13
+            and read["probed"][0] < 0.7 * read["probed"][1] and read["all"][0] <= read["all"][1] + 1)
+
+
 def _mts_pin_envelope_flag():
     """#4653: neither a disabled capacity curve nor an unmeasured power folds an envelope point."""
     def env(enabled, power):
@@ -1889,6 +1917,7 @@ def _money_tariff_seam_pins() -> dict[str, bool]:
         "window thresholds on today": _money_safe(_mts_pin_window_thresholds),
         "plateau-aware top-k": _money_safe(_mts_pin_plateau_topk),
         "a descent's peak slopes under the highest window": _money_safe(_mts_pin_descent_topk),
+        "the batched bisection reads no more than it must": _money_safe(_mts_pin_bisection_reads),
         "capacity envelope guard": _money_safe(_mts_pin_envelope_flag),
     }
 
@@ -4776,7 +4805,7 @@ def _sve_due(tank, since, cheap, n=96, dt=0.25, p_run=4.0, **kw):
 def _sve_ceil(step, n=96, draw=None, floor=None, p_run=4.0, **kw):
     pl, p = _sve_planner(**kw)
     return pl._dhw_legionella_ceilings(
-        _sve_h(n, 48.0, 20.0), params=p, draw_rates=np.zeros(n) if draw is None else draw,
+        _sve_h(n, 48.0, 20.0), draw_rates=np.zeros(n) if draw is None else draw,
         floor_temps=np.full(n, 20.0) if floor is None else floor, p_dhw_run=p_run,
         legionella_due=True, legionella_hour=step * 0.25, legionella_step=step)
 
@@ -5046,6 +5075,217 @@ def _pin_3067ff76():
     return _svf_restart(1e5, 99998.0) == "best" and _svf_restart(1e5, 99997.9) == "polished"
 
 
+def _pin_lockstep():
+    """run_together: one batch a round for the works that ask the same objective, each its own values, one thread at a
+    time in order. The batch runs in the caller's thread; a work that raises, or whose rows do, fails alone."""
+    import contextvars
+    import threading
+    from heatpump_optimizer.lockstep import run_together
+    calls, running, here, before = [], [], threading.get_ident(), threading.active_count()
+    def double(rows, scale):
+        calls.append((len(rows), threading.get_ident() == here))
+        if np.any(rows < 0):
+            raise ValueError("below zero")
+        return rows[:, 0] * scale
+    def other(rows, scale):
+        calls.append(("other", len(rows)))
+        return rows[:, 0]
+    def work(start, rounds, shared, batch=double):
+        ask, x = shared(batch), float(start)
+        for _ in range(rounds):
+            running.append(start)
+            x = float(ask(np.full((start, 1), x), 2.0)[-1])
+        return x
+    got = run_together([partial(work, 1, 3), partial(work, 2, 1), partial(work, 3, 2)])
+    if got != [8.0, 4.0, 12.0] or calls != [(6, True), (4, True), (1, True)] or running != [1, 2, 3, 1, 3, 1]:
+        return False
+    def refuse(shared):
+        raise KeyError("own")
+    calls.clear()
+    if run_together([partial(work, 1, 1), partial(work, 1, 1, batch=other), partial(work, 2, 1)]) != [2.0, 1.0, 4.0]:
+        return False
+    if calls != [(3, True), ("other", 1)]:
+        return False
+    calls.clear()
+    if run_together([lambda shared, by=by: float(shared(double)(np.ones((1, 1)), by)[0]) for by in (2.0, 3.0, 2.0)]) != [
+            2.0, 3.0, 2.0] or [rows for rows, _ in calls] != [2, 1]:
+        return False
+    told = contextvars.ContextVar("told", default=0)
+    told.set(5)
+    if run_together([lambda shared: told.get()] * 2) != [5, 5]:
+        return False
+    mixed = run_together([partial(work, 1, 1), lambda shared: float(shared(double)(np.array([[-1.0]]), 2.0)[0]), refuse,
+                          partial(work, 1, 1, batch=other), lambda shared: shared(None)])
+    return (mixed[0] == 2.0 and isinstance(mixed[1], ValueError) and isinstance(mixed[2], KeyError)
+            and mixed[3:] == [1.0, None] and run_together([]) == [] and threading.active_count() == before)
+
+
+def _pin_lockstep_leaves_no_thread():
+    """run_together: an exit in a batch, an exit set on the solving thread from outside, a run that exits and a third
+    thread that cannot start all reach the caller and leave no thread. No run can swallow its stop, none begins after
+    the caller is gone, and one work starts no thread."""
+    import ctypes
+    import threading
+    from heatpump_optimizer import lockstep
+    before, reached, began, hold = threading.active_count(), [], [], {}
+
+    def asks(shared):
+        began.append(1)
+        for _ in range(3):
+            try:
+                shared(hold["batch"])(np.zeros((1, 1)))
+                reached.append("answered")
+            except Exception:  # noqa: BLE001 - what the solver's restart does
+                reached.append("swallowed")
+        return 1.0
+
+    def leaves(shared):
+        raise SystemExit(3)
+
+    def raised(works):
+        reached.clear()
+        began.clear()
+        try:
+            lockstep.run_together(works)
+        except BaseException as err:  # noqa: BLE001 - the kind is the check
+            return type(err), threading.active_count() - before
+        return None, threading.active_count() - before
+
+    def exits(rows):
+        raise SystemExit
+
+    def told_to_exit(rows):
+        ctypes.pythonapi.PyThreadState_SetAsyncExc(ctypes.c_ulong(threading.get_ident()), ctypes.py_object(SystemExit))
+        return rows[:, 0]
+    for batch, answered in ((exits, 0), (told_to_exit, None)):
+        hold["batch"] = batch
+        if raised([asks] * 3) != (SystemExit, 0) or "swallowed" in reached or answered not in (None, len(reached)):
+            return False
+        if len(reached) > 3:  # stopped where it stood, not run to its end
+            return False
+    hold["batch"] = lambda rows: rows[:, 0]
+    if raised([asks, leaves, asks]) != (SystemExit, 0):
+        return False
+    daemons = []
+
+    class Third(threading.Thread):
+        def start(self):
+            daemons.append(self.daemon)
+            if len(daemons) == 3:
+                raise RuntimeError("can't start new thread")
+            super().start()
+    with mock.patch.object(lockstep.threading, "Thread", Third):
+        if raised([asks] * 4) != (RuntimeError, 0) or began or reached or daemons != [True] * 3:
+            return False
+    with mock.patch.object(lockstep.threading, "Thread", side_effect=AssertionError):
+        alone = lockstep.run_together([lambda shared: (shared(exits) is exits, shared(None))])
+        failed = lockstep.run_together([lambda shared: 1 / 0])
+    return alone == [(True, None)] and isinstance(failed[0], ZeroDivisionError)
+
+
+def _pin_lockstep_blas():
+    """_multi_start_minimize: BLAS stands at one thread in every batch and value of runs that overlap, and is given back
+    as it was, after an error too."""
+    import contextlib as ctx
+    import heatpump_optimizer.optimizer as om
+    threads, read = [4], []
+
+    class Controller:  # threadpoolctl's rule: a limit saves the count at its start and restores that at its end
+        @ctx.contextmanager
+        def limit(self, limits):
+            held, threads[0] = threads[0], limits
+            try:
+                yield
+            finally:
+                threads[0] = held
+    goal = np.array([1.0, 2.0])
+
+    def cost(x, *a):
+        return float(np.sum((x - goal) ** 4))
+
+    def batch(m, *a):
+        read.append(threads[0])
+        return np.array([cost(x) for x in m])
+
+    def broken(m, *a):
+        read.append(threads[0])
+        raise SystemExit
+    starts, bounds = [np.array(v) for v in ([1.0, 2.0], [0.0, 0.0], [3.9, 0.1], [2.0, 3.0])], [(0.0, 4.0)] * 2
+    with mock.patch.object(om, "_blas_threads", Controller()):
+        om._multi_start_minimize(cost, starts, bounds, batch_objective=batch)
+        if threads != [4] or set(read) != {1} or len(read) < 9:
+            return False
+        try:
+            om._multi_start_minimize(cost, starts, bounds, batch_objective=broken)
+        except SystemExit:
+            return threads == [4] and set(read) == {1}
+    return False
+
+
+def _pin_lockstep_repeat():
+    """_multi_start_minimize: the same starts on the same batch once more evaluate no batch (D9-s1-01); another batch does."""
+    import heatpump_optimizer.optimizer as om
+    asked = []
+
+    def batch(m, *a):
+        asked.append(len(m))
+        return np.sum((m - 1.0) ** 2, axis=1)
+    starts, counts, plans = [np.array(x) for x in ([0.0, 3.0], [2.0, 0.5], [3.0, 3.0])], [], []
+    for asks in (batch, batch, lambda m: batch(m)):
+        plans.append(om._multi_start_minimize(lambda x: float(np.sum((x - 1.0) ** 2)), starts, [(0.0, 4.0)] * 2, batch_objective=asks).x.tobytes())
+        counts.append(len(asked))
+    return counts[0] and not counts[1] - counts[0] and counts[2] > counts[1] and not len(set(plans)) - 1
+
+
+def _pin_lockstep_law():
+    """_multi_start_minimize: the first start runs alone and tells which way the others go; one that a later refusal overtakes runs
+    again under the law. What each start ends on is what one start after the other gives, and the others share batches."""
+    import heatpump_optimizer.optimizer as om
+    # Under x1 = 2 heat over x0 = 2 is refused, which the free batch does not see; over it nothing is refused.
+    def cost(x, *a):
+        if x[1] > 2.0:
+            return float((x[0] - 1.0) ** 2 + 0.1 * (x[1] - 3.0) ** 2)
+        return float((min(x[0], 2.0) - 3.0) ** 2 + 0.1 * (x[1] - 1.0) ** 2 + (0.5 if x[0] > 2.0 else 0.0))
+
+    def lifted(x):
+        return cost(x) if x[1] > 2.0 else float((x[0] - 3.0) ** 2 + 0.1 * (x[1] - 1.0) ** 2)
+    rows, seen, init, bounds, in_order = {}, [], om._Descents.__init__, [(0.0, 4.0), (0.0, 4.0)], om.run_in_order
+
+    def law(m, *a):
+        rows["law"].append(len(m))
+        return np.array([cost(x) for x in m])
+
+    def free(m, *a):
+        rows["free"].append(len(m))
+        return np.array([lifted(x) for x in m])
+
+    def spy(self, objective, law_batch, free_batch, *rest):
+        init(self, objective, law_batch, free_batch, *rest)
+        seen.append(free_batch is None)
+    refused, clear = np.array([1.9, 1.0]), [np.array([1.1, 3.0]), np.array([2.4, 3.1])]
+    for starts, route, held, shared in (
+        ([refused, np.array([1.0, 0.5]), np.array([0.5, 0.8])], [False, True, True], [True] * 3, "law"),
+        ([clear[0], refused, clear[1]], [False, False, False, True], [False, True, True], "free"),
+        ([clear[0], np.array([1.95, 0.8]), refused], [False] * 3, [False, True, True], "free"),
+        ([clear[0], clear[1]], [False, False], [False, False], None),
+    ):
+        rows.update(law=[], free=[])
+        seen.clear()
+        ran = []
+        with mock.patch.object(om._Descents, "__init__", spy), mock.patch.object(
+                om, "run_in_order", lambda *a: ran.extend(in_order(*a)) or ran):
+            best = om._multi_start_minimize(cost, starts, bounds, batch_objective=lambda m: law(m), free_batch=lambda m: free(m))
+        if seen != route or [o[1] for o in ran] != held or rows["free"][0] != 3 or (shared and 6 not in rows[shared]):
+            return False
+        one = om._Descents(cost, law, free, bounds, (), 300)
+        if [o[0].x.tobytes() for o in ran] != [one.run(x).x.tobytes() for x in starts]:
+            return False
+        # The work limit counts these: nothing thrown away, and one run of a start that turned behind another.
+        if best.evaluations - one.lifted - one.lawful:
+            return False
+    return True
+
+
 def _ends_optimizer(cycling_cost, clamp=False):
     import heatpump_optimizer.optimizer as om
     params = om.ThermalParameters()
@@ -5093,7 +5333,7 @@ def _pin_ends_reach_commit():
     """Both solve paths hand the stage every end where a start costs, and the winner alone where none does."""
     from profiles import solve_inputs
     x, ends = np.array([9.0, 1.0]), np.array([[9.0, 1.0], [1.0, 9.0]])
-    res, room = SimpleNamespace(x=x, ends=ends), np.array([4.0, 4.0])
+    res, room = SimpleNamespace(x=x, ends=ends, evaluations=1), np.array([4.0, 4.0])
     for cost, shape in ((1.0, (2, 2)), (0.0, (2,))):
         om, opt = _ends_optimizer(cost, clamp=bool(cost))
         scope, held = ([(0.0, 4.0)] * 2, lambda *a, **k: 0.0, lambda *a, **k: 0.0, None), []
@@ -5166,6 +5406,11 @@ def _solver_pins_F() -> dict[str, bool]:
         "3067ff76 restart keep threshold is strict": _pin_3067ff76,
         "9aa50bd3 no usable starting point": _pin_9aa50bd3,
         "a multi-start keeps every end": _pin_ends_kept,
+        "runs side by side share a batch and nothing else": _pin_lockstep,
+        "the law holds from the first refused end on": _pin_lockstep_law,
+        "runs side by side leave no thread behind": _pin_lockstep_leaves_no_thread,
+        "a descent repeated beside others is not run again": _pin_lockstep_repeat,
+        "runs side by side hold one BLAS limit": _pin_lockstep_blas,
         "the cheapest end with its starts priced ships": _pin_ends_committed,
         "both solve paths commit every end": _pin_ends_reach_commit,
         "1e3d6835 GIL yield between starts": _pin_1e3d6835,
@@ -7076,7 +7321,7 @@ def _mpc_floor_hold(tank_c):
     host = SimpleNamespace(
         _thermal_params=ThermalParameters(dhw_enabled=True, dhw_min_temp=45.0, two_zone_enabled=False),
         _current_state=SimpleNamespace(dhw_temperature=tank_c, room_temperature=21.0),
-        _delivered_floor=lambda now: 19.0)
+        _floor_rails=lambda now: [(21.0, 19.0)])
     return _MPC._guard_floor_hold(host)
 
 
@@ -7190,7 +7435,7 @@ def _mpc_room_leads(step_minutes, trajectory, two_zone=False):
         # A configured indoor sensor: learner_room_unread answers None, so no partial-room freeze withholds a lead.
         _config={coordinator_mod.CONF_INDOOR_TEMP_ENTITY: "sensor.indoor"},
         _opt_config=SimpleNamespace(time_step_minutes=step_minutes),
-        _thermal_params=SimpleNamespace(two_zone_enabled=two_zone),
+        _thermal_params=SimpleNamespace(two_floors=two_zone),
         _file_dhw_lead_predictions=lambda result, when, dt_h: None,
         _accuracy=SimpleNamespace(draw=None, note_promise=lambda *a: None,
                                   note_lead_prediction=lambda when, lead, v: filed.append((lead, v))))
@@ -7218,7 +7463,7 @@ def _mpc_next_room(step_minutes, interval_minutes, trajectory):
     host = SimpleNamespace(_mode=coordinator_mod.MODE_AUTO, _optimization_result=result, _sysid=coordinator_mod.SystemIdentification(),
                            _config=SimpleNamespace(optimization_interval=interval_minutes),
                            _opt_config=SimpleNamespace(time_step_minutes=step_minutes),
-                           _thermal_params=SimpleNamespace(two_zone_enabled=False))
+                           _thermal_params=SimpleNamespace(two_floors=False))
     with mock.patch.object(coordinator_mod.boost, "space_boost_active", lambda coord: False):
         return _MPC._predicted_next_room_temp(host)
 
@@ -7629,9 +7874,11 @@ def _mpo_ddd90b1f_guard():
 
 def _mpo_row_cost(cop_end, cop_buffer, refill=None):
     """One plan's terminal cost: a 1 kWh slab and a 1 kWh buffer deficit at 2 SEK/kWh."""
+    from heatpump_optimizer import heat_price
     from heatpump_optimizer.optimizer import _terminal_row_cost
     row_cost, _ = _terminal_row_cost(
-        2.0, cop_end, cop_buffer, ((1.0, "slab", 30.0, 1.0), (1.0, "buffer", 50.0, 1.0)), refill)
+        2.0, cop_end, None if cop_buffer == cop_end else heat_price.tank_refill_per_cop(lambda _t: cop_buffer, 50.0, 1.0),
+        ((1.0, "slab", 30.0, 1.0), (1.0, "buffer", 50.0, 1.0)), refill)
     return row_cost([1.0, 1.0])
 
 
@@ -7750,7 +7997,7 @@ def _mpo_d9b2b8a5():
         made.append(out)
         return out
 
-    o = _mpo_opt(mixing_valve_mode="smart_write", buffer_tank_volume=750.0)
+    o = _mpo_opt(mixing_valve_mode="smart_write", valve_write_configured=True, buffer_tank_volume=750.0)
     with mock.patch.object(HeatPumpOptimizer, "_optimize_space_only", solve), \
             mock.patch.object(HeatPumpOptimizer, "_derive_hold_schedule", lambda *a: np.full(6, 19.0)):
         res = o.optimize(inputs=SolveInputs(

@@ -116,7 +116,7 @@
   "_grid_fee_schedule": "grid",
   "_grid_view": "grid",
   "_guard_floor_hold": "core",
-  "_delivered_floor": "core",
+  "_floor_rails": "core",
   "_horizon_step_starts": "core",
   "_heat_loss_anchors": "core",
   "_void_heat_loss_learners": "learning",

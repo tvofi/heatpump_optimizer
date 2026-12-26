@@ -211,7 +211,7 @@
           "dhw_windows": "Tidene varmtvann må være tilgjengelig, f.eks. 06:00-08:30, 17:00-22:00. Ulike dager kan få ulike tider med en dagvelger: 'weekdays 06:00-08:30, weekend 08:00-09:30', eller bestemte dager: 'Mo 05:30-07:00, Tu-Fr 06:00-08:00, Sa,Su 08:00-09:30'. Uten dagvelger gjelder tidene hver dag.",
           "dhw_min_temperature": "Temperaturen planen sikter mot å nå i tanken i periodene ovenfor. Rundt 45 °C er nok til en vanlig dusj.",
           "dhw_idle_min_temperature": "Hvor kald tanken får bli utenfor disse periodene. Lavere sparer mer. Standarden er omtrent romtemperatur, altså at det ikke brukes energi i det hele tatt.",
-          "dhw_setpoint": "En øvre grense for lading, ikke et mål. Før hver varmtvannsperiode bringes tanken til temperaturen det forventede varmtvannsforbruket krever, mellom Varmtvannstemperatur du trenger og denne grensen; den fylles høyere enn det bare når det lønner seg å lagre ekstra billig varme. Antilegionella-syklusen er unntaket og kan ta tanken over denne grensen.",
+          "dhw_setpoint": "En øvre grense for lading, ikke et mål. Før hver varmtvannsperiode bringes tanken til temperaturen det forventede varmtvannsforbruket krever, mellom Varmtvannstemperatur du trenger og denne grensen; den fylles høyere enn det bare når det lønner seg å lagre ekstra billig varme. Antilegionella-syklusen er unntaket og kan ta tanken over denne grensen. I en kombitank viker grensen også når oppvarmingen, eller Varmtvannstemperatur du trenger, krever en varmere tank.",
           "dhw_tank_volume": "Liter. En større tank lagrer mer billig strøm og kan hoppe over flere dyre timer.",
           "dhw_daily_consumption": "Omtrent hvor mange liter varmtvann husstanden bruker per dag. Brukes til å regne ut hvor mye som skal lagres før hver periode.",
           "dhw_cooling_rate": "Hvor raskt tanken kjøles ned når ingen bruker varmtvann, målt ved 45 °C i et rom på 20 °C. Dette er bare et utgangspunkt: integrasjonen måler tankens faktiske nedkjøling og finjusterer verdien automatisk. En tank som holder godt på varmen kan lades lenger i forveien, slik at mer av oppvarmingen havner i billige timer.",
@@ -1079,7 +1079,7 @@
             "data_description": {
               "dhw_idle_min_temperature": "Hvor kald tanken får bli utenfor disse periodene. Lavere sparer mer. Standarden er omtrent romtemperatur, altså at det ikke brukes energi i det hele tatt.",
               "dhw_min_temperature": "Temperaturen planen sikter mot å nå i tanken i periodene ovenfor. Rundt 45 °C er nok til en vanlig dusj.",
-              "dhw_setpoint": "En øvre grense for lading, ikke et mål. Før hver varmtvannsperiode bringes tanken til temperaturen det forventede varmtvannsforbruket krever, mellom Varmtvannstemperatur du trenger og denne grensen; den fylles høyere enn det bare når det lønner seg å lagre ekstra billig varme. Antilegionella-syklusen er unntaket og kan ta tanken over denne grensen.",
+              "dhw_setpoint": "En øvre grense for lading, ikke et mål. Før hver varmtvannsperiode bringes tanken til temperaturen det forventede varmtvannsforbruket krever, mellom Varmtvannstemperatur du trenger og denne grensen; den fylles høyere enn det bare når det lønner seg å lagre ekstra billig varme. Antilegionella-syklusen er unntaket og kan ta tanken over denne grensen. I en kombitank viker grensen også når oppvarmingen, eller Varmtvannstemperatur du trenger, krever en varmere tank.",
               "dhw_setpoint_entity": "Valgfritt. Tallet, hjelperen, climate- eller water_heater-entiteten som er pumpens eget settpunkt for varmtvann. Når den ligger under desinfeksjonstemperaturen eller varmtvannsminimumet du har konfigurert her, tilbyr et reparasjonskort å heve den til den verdien."
             }
           },
@@ -2567,11 +2567,11 @@
     },
     "dhw_legionella_overdue": {
       "title": "Ingen desinfeksjon av varmtvannet bekreftet på {days} dager",
-      "description": "Den siste bekreftede syklusen var for {days} dager siden, mot et intervall på {interval_days} dager. Syklusen prøves igjen omtrent et døgn etter hvert forsøk som ikke holder; et eget varsel sier hva som avsluttet det siste. Hvis tankens temperatursensor har sluttet å melde, kan ingenting bekrefte en syklus før den gjør det. Varselet forsvinner når en syklus er bekreftet."
+      "description": "Den siste bekreftede syklusen var for {days} dager siden, mot et intervall på {interval_days} dager. Syklusen prøves igjen omtrent et døgn etter hvert forsøk som ikke holder; et eget varsel sier hva som avsluttet det siste. Der av-tidsrom ikke gir pumpen et sammenhengende tidsrom som er langt nok til å holde temperaturen, planlegges ingen syklus før det åpner seg et: forkort av-tidsrommene. Det samme gjelder mens varmepumpen er i en modus uten varmtvann. I streng kulde kan en tank som også varmer huset, forbli for kald fordi oppvarmingen tar alt varmepumpen kan levere: pumpen er ikke sterk nok til begge deler, og syklusen fullføres når det blir mildere. Hvis tankens temperatursensor har sluttet å melde, kan ingenting bekrefte en syklus før den gjør det. Varselet forsvinner når en syklus er bekreftet."
     },
     "dhw_legionella_overdue_never": {
       "title": "Ingen desinfeksjon av varmtvannet bekreftet ennå",
-      "description": "Optimereren har ikke sett tanken ved desinfeksjonstemperaturen siden den begynte å telle for {days} dager siden, mot et intervall på {interval_days} dager. Tanken kan ha vært så varm tidligere; det finnes ingen opplysning om det. Syklusen planlegges og prøves til en er bekreftet, og da forsvinner varselet."
+      "description": "Optimereren har ikke sett tanken ved desinfeksjonstemperaturen siden den begynte å telle for {days} dager siden, mot et intervall på {interval_days} dager. Tanken kan ha vært så varm tidligere; det finnes ingen opplysning om det. Der av-tidsrom ikke gir pumpen et sammenhengende tidsrom som er langt nok til å holde temperaturen, planlegges ingen syklus før det åpner seg et: forkort av-tidsrommene. Det samme gjelder mens varmepumpen er i en modus uten varmtvann. I streng kulde kan en tank som også varmer huset, forbli for kald fordi oppvarmingen tar alt varmepumpen kan levere: pumpen er ikke sterk nok til begge deler, og syklusen fullføres når det blir mildere. Syklusen planlegges og prøves til en er bekreftet, og da forsvinner varselet."
     },
     "dhw_legionella_unreachable": {
       "title": "Varmtvannet når ikke desinfeksjonstemperaturen",
@@ -2632,6 +2632,10 @@
     "lower_floor_modelled": {
       "title": "Temperaturen i underetasjen er modellert, ikke målt",
       "description": "Planlegging med to soner er på og ingen termometer for nedre etasje er konfigurert, så nedre sone starter fra hovedromssensoren og føres videre av den termiske modellen — sporet \"Nedre etasje (modellert)\" i plandiagrammet. Det er slik sonen må planlegges uten en sensor, og det er ikke noe gulvreturføleren kan levere: returvann ligger 3–9 K over rommet det varmer, så det styrer platenestimatet, som er det det egentlig er en stedfortreder for. Det en modellert sone ikke kan, er å korrigere seg selv, så over en lang kuldeperiode kan den drive bort fra den virkelige underetasjen. Å tildele \"Temperatursensor for nedre etasje\" under sonealternativene lukker den løkken; dette varselet fjernes når du gjør det."
+    },
+    "combi_store_direct_slab": {
+      "title": "Varmtvannet kan ta slutt: gulvet er koblet rett til tanken",
+      "description": "Den samme tanken lager varmtvannet og mater en gulvkrets uten shuntventil imellom. Vann som er varmt nok for kranen, går da også ut i gulvet, så med denne rørkoblingen kan planen sjelden gi både varmtvannstemperaturen du trenger og rom under sin høyeste temperatur. Den holder igjen for rommenes skyld, og varmtvannet kan bli kaldere enn du har bedt om. Løsningen er en shuntventil i gulvkretsen. Når den er montert, velger du et oppsett der ventilen også mater gulvet, og da forsvinner dette varselet."
     },
     "valve_target_above_comfort": {
       "title": "Ventilmålet er over komfort",

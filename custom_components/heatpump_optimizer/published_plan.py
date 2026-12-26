@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING, Any, cast
 import numpy as np
 
 from . import heat_price
+from .dhw_schedule import format_resolved_day_spec
 from .payload import (
     CurrentAction,
     DhwPlan,
@@ -22,10 +23,11 @@ from .payload import (
     SpacePlan,
 )
 from .plan_slots import paid_prices, plan_slots, price_basis, spend
-from .thermal_model import ThermalParameters, partload_factor, plan_step_runs
+from .thermal_model import ThermalModel, ThermalParameters, partload_factor, plan_step_runs
 
 if TYPE_CHECKING:  # annotations alone: a plan is drawn without loading the solver
     from .accuracy import AccuracyTracker
+    from .dhw_planner import DhwPlan as TankPlan
     from .optimizer import OptimizationResult
 
 
@@ -160,6 +162,60 @@ def plan_views(h: PlanHorizon, result: OptimizationResult, *, active: tuple[bool
     if result.valve_target_schedule:
         space_plan["valve_target_schedule"] = [round(v, 1) for v in result.valve_target_schedule]
     return {"space_plan": space_plan, "dhw_plan": cast(DhwPlan, view(dhw, space, result.dhw_reasons, active[1]))}
+
+
+def _resolved_windows(params: ThermalParameters) -> dict[str, Any]:
+    """The resolved day-aware spec for ``predictive_info``, or nothing.
+
+    #1260: present ONLY when a per-day override is in force, so the payload
+    is byte-for-byte what it was before the feature otherwise and the card
+    keeps reading the configured spec. Holiday windows stay out -- they
+    resolve by date, this grammar by weekday, and the card's band reads the
+    weekday schedule today too.
+    """
+    if not params.dhw_day_windows:
+        return {}
+    return {
+        "dhw_windows_resolved": format_resolved_day_spec(
+            params.dhw_weekly_windows,
+            params.dhw_windows,
+            params.dhw_day_windows,
+        )
+    }
+
+
+def dhw_plan_info(
+    model: ThermalModel, plan: TankPlan, schedule: np.ndarray, step_hours: Any, dt_hours: float,
+) -> dict[str, Any]:
+    """What ``predictive_info`` says of the hot water: ``plan``'s requirement, and the ``schedule`` that ships."""
+    params, in_window, heats = model.params, plan.in_window, schedule > 0.1
+    hours, n_steps = np.asarray(step_hours), len(in_window)
+    # Which hours the learned profile still considers high-usage (restricted to the configured windows).
+    usage = np.array([model.dhw_usage_intensity(h) for h in step_hours])
+    high_usage = in_window & (usage >= max(1.0, float(np.percentile(usage, 70))))
+    return {
+        "dhw_peak_usage_hours": (hours[high_usage][:24].astype(int) % 24).tolist(),
+        "dhw_preheat_lead_hours": round(plan.max_lead_hours, 2),
+        "dhw_min_temperature": float(params.dhw_min_temp),
+        "dhw_target_temperature": float(params.dhw_setpoint),
+        "dhw_usage_intensity_now": float(usage[0]) if len(usage) else 1.0,
+        "dhw_windows": plan.windows_text,
+        **_resolved_windows(params),
+        "dhw_in_demand_window": bool(in_window[0]) if n_steps else False,
+        "dhw_next_window_in_hours": plan.next_window_in_hours,
+        "dhw_required_temperature_now": (
+            float(max(plan.floor_temps[0], plan.ready_temps[0])) if n_steps else float(params.dhw_min_temp)),
+        "dhw_idle_min_temperature": float(params.dhw_idle_min_temp),
+        "dhw_legionella_due": plan.legionella_due,
+        "dhw_legionella_step_hour": plan.legionella_hour,
+        "dhw_planned_heating_hours": [round(float(h), 2) for h in hours[heats][:48].tolist()],
+        # Hours of planned heating that happen ahead of a demand
+        # window rather than inside it — the visible sign that the
+        # tank is being charged when electricity is cheap.
+        "dhw_preheat_hours": round(float(np.sum(heats & ~in_window) * dt_hours), 2),
+        "dhw_cooling_rate": round(float(params.dhw_cooling_rate), 3),
+        "dhw_hold_hours": round(float(model.dhw_hold_hours()), 1),
+    }
 
 
 def solved_payload(
