@@ -1,4 +1,14 @@
 {
+  "custom_components/heatpump_optimizer/early_cutoff.py:allow_on CMP_BOUND 75de5841": {
+    "killed_by": "tests/features_actuation.py",
+    "old": "    if now - held.cut_at >= MIN_OFF or _exempt(held.wiring.inputs(), held.wiring.boosts, now) is not None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if now - held.cut_at > MIN_OFF or _exempt(held.wiring.inputs(), held.wiring.boosts, now) is not None:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/early_cutoff.py:allow_on GUARD_OFF 75de5841": {
+    "killed_by": "tests/features_actuation.py",
+    "old": "    if now - held.cut_at >= MIN_OFF or _exempt(held.wiring.inputs(), held.wiring.boosts, now) is not None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2."
+  },
   "custom_components/heatpump_optimizer/early_cutoff.py:allow_on RETURN_DEL 4b4b35b0": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return False",

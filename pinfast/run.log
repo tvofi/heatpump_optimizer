@@ -58,3 +58,6 @@
 02:35:22 KILLED custom_components/heatpump_optimizer/frost_hold.py:175 RETURN_DEL by tests/typing_ruler.py (21s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 02:36:19 harmless comment under tests/features_inputs.py: LIVES 36s
 02:36:19 KILLED custom_components/heatpump_optimizer/setpoint_check.py:133 CMP_BOUND by tests/features_inputs.py (36s): shared return sensor: a buffer store of exactly the smallest volume that counts -> warned
+02:38:44 harmless comment under tests/features_actuation.py: LIVES 83s
+02:38:44 KILLED custom_components/heatpump_optimizer/early_cutoff.py:210 CMP_BOUND by tests/features_actuation.py (85s): a clock set back 60 minutes after a cut keeps the pump off for MIN_OFF from then, not for 70 minutes (D1-s2-10's sibling); null: on a steady clock it is refused
+02:38:44 KILLED custom_components/heatpump_optimizer/early_cutoff.py:210 GUARD_OFF by tests/features_actuation.py (87s): a clock set back 60 minutes after a cut keeps the pump off for MIN_OFF from then, not for 70 minutes (D1-s2-10's sibling); null: on a steady clock it is refused
