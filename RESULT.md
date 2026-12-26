@@ -17,7 +17,7 @@ python3 tests/closure.py no-copies rc=0 (10 s, logs/008.log)
 python3 tests/env_drift.py --claims-only $PINNED rc=0 (0 s, logs/009.log)
 python3 tests/structure.py rc=0 (33 s, logs/010.log)
 python3 tests/class_ratchet.py rc=0 (76 s, logs/011.log)
-run.sh: NOT RUN to its end yet: running for 70 min, last line: [05:42:05] start  python3 tests/doc_claims.py
+run.sh: NOT RUN to its end yet: running for 73 min, last line: [05:42:05] start  python3 tests/doc_claims.py
 ha-start: NOT RUN
 derive_closures: NOT RUN
 closure-check: NOT RUN
