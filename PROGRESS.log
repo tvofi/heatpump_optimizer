@@ -43,3 +43,4 @@
 1798243304 HB waits for done-b
 1798243340 CKPT all scoped scripts green but entities, killed for memory; rerunning it alone snapshot b9e5c425f43b
 1798243346 HB waits for done-ent
+1798243618 HB waits for done-ent
