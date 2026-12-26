@@ -2,10 +2,11 @@
   "worker": "cloud-2",
   "state": "busy",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 0,
   "active_jobs": [
     "fix-r12-simplify-p08-r2",
-    "fix-r12-owner-emitter-p2"
+    "fix-r12-owner-emitter-p2",
+    "design-r12-owner-assistant-guide-figures"
   ],
-  "updated_at": "2026-12-26T13:28:10Z"
+  "updated_at": "2026-12-26T15:22:22Z"
 }
