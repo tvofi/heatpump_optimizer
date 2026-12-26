@@ -1,2 +1,3 @@
 1798274943 INIT r12-ciproxy-deeplink-all-head0-r3
 1798275071 HB alive
+1798275108 CKPT dl_all.sh head0 started detached snapshot 7afc61062af4
