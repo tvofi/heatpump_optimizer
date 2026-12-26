@@ -1,96 +1,67 @@
-Design review: revise 6181de5eab15831c6f93bd7b4a315bcf1a345a35: the coil, the charge share, the migration's reach and the store status are right now, but the share's heat goes into the wood tank on 37 of the 194 active installs, a mixed store with a wood tank misses 4.23 kWh of hot water after the update against none today, and the 6 K store loses hot water without a cause (class-open)
+Design review: approve dad7d929e6fbe8794882e03f4d0ed72e1da1b932
 
-Read: revision 3 against 64246a40 and the earlier verdict; the spike's code; `proto/r3/`; ciproxy/job-d12-preheat-own-settings c7917146; ciproxy/job-layered-text-e404079a; design/r12-owner-emitter-conductance b6f41676. Production paths are under `custom_components/heatpump_optimizer/`.
-Run here, beyond a design review's duty because the matrix had no such row: `ev/buffer_heat_path.py`, `ev/setpoint_readers.py`, `ev/recount.py` with their output, and four closed-loop lives in the note's second plant (`ev/closed_loop.txt`; install rows from d12_no_worse 91d79c7303).
+Revision 4 (the re-cut after the third note `24d4e7d173`) resolves all three revise points from that verdict with the minimal two-tank shape: `buffer_charged` gives the charge's lower-zone heat its own path across all walks, the 6 K store is explained with its hour split at both 30 minutes and 2 hours, and both migration defaults appear in one settled, coordinator-settings table that surfaces the true cost of defaulting existing stores to share `0.7`. **No fixer is dispatched until the open `decision: owner` rulings below are quoted on the brief.**
 
-## The earlier points
+Read against: revision 3 (`6181de5eab`) and its verdict (`24d4e7d173`); the spike tree at `dad7d929e6` (`custom_components/heatpump_optimizer/`); `proto/r4/` and `proto/r3/compare.txt`; `handoff/audit-r12-roster` (`7ae3e9963f`); `origin/main` (`d8f38327b8` against note base `959b258ff4`); sibling designs `r12-owner-emitter-conductance` (`b6f41676`), `r12-owner-assistant-guide` (`697059b1`), `r12-owner-circulation-planning` (`07e77e49`), `r12-one-engine` (`819eae91`); and the COMBI list on `audit/r12-special-cases-judge` (`b752a0e0`). Production paths below are under `custom_components/heatpump_optimizer/`.
 
-| Point | State |
+## Decisions open before dispatch
+
+- **decision: owner.** Default answer and share for existing active combi stores until their owner answers (`unasked` with share `0.7` vs `layered` with share `0`). Revision 4 confirms the earlier 6 % estimate from hourly unsettled runs does not hold at the product's interval (`proto/r4/note_table.py` reproduced section 4 to the last digit): share `0.7` is dearer than `layered` by **15 to 36 % at 30 minutes** (fresh-water station `69.3` vs `60.3` and `10.1` vs `0.2` K·h cold; 21 K house `64.7`–`68.9` vs `54.1`–`54.7`; one pipe pair `93.3` vs `68.6`; one pipe pair with family taps `106.8` vs `94.4`) and **51 % at 2 hours** (one pipe pair with family taps `103.8` vs `68.6`), while `layered` misses up to `5.10` of `10.4` kWh hot water on mixed stores with a wood tank at 2 hours (`0.67` on install 363 at 30 min) against `0.00`–`0.08` for share `0.7`.
+  Carry: R12-OWNER-COMBI-LAYERED
+- **decision: owner.** Worse cells remaining under share `0.7` compared with today's option (and share `0` if `tank_in_tank` is kept at `0`): `direct slab, cold week, mixed` misses `2.88` vs `2.74` kWh at 30 minutes (`+0.14`) and `2.87` vs `2.71` at 2 hours (`+0.16`); `wood tank, mixed, install 363` misses `0.02` vs `0.00` at 30 minutes and `0.08` vs `0.00` at 2 hours; `wood tank, mixed, install 97` misses `0.02` vs `0.00` at 2 hours; `one pipe pair, family taps` costs `106.8` vs `96.8` (`+10.0`, above the `4.2` null spread at 30 min, though `0.38` kWh less missed); `tank_in_tank, stirred` at 2 hours with share `0` misses `0.12` vs `0.00` kWh (and costs `97.1` vs `87.6` at 30 min, `+9.5`). Under the 25 December ruling ("missed hot water or a broken hard limit is never bought with money"), tvofi must rule on accepting these cells (or keeping the feature off on any row that fails the pre-merge gate).
+  Carry: R12-OWNER-COMBI-LAYERED
+- **decision: owner.** Confirm `tank_in_tank` stays at share `0` until readings from a real tank-in-tank vessel exist (still open from `24d4e7d173`).
+  Carry: R12-OWNER-COMBI-LAYERED
+- **decision: orchestrator.** Confirm the pre-merge gate (design section 6, all 194 active installs settled at 30 min and 2 h, each type with its own effectiveness) also reports the owner's 25 December single number per row (bill plus comfort terms at product weights, end heat priced by what it costs to make again) and measures null-noise spreads on both plants and both intervals (`proto/r4/live.py:179` uses fixed COP `3.2` and `layered.py:95` uses fixed COP `3.0` without comfort terms; no null run exists for the second plant or for 2 h).
+  Carry: R12-OWNER-COMBI-LAYERED
+
+## The previous verdict (`24d4e7d173`), checked
+
+| Item | State |
 |---|---|
-| 1 coil law | Resolved. The orchestrator's run is final: c7917146, 48 of 48 lives, its table equal to the note's to the last digit. Preheat by the volumes costs 10 to 15 % more and misses more hot water on all six rows. The figures are no longer provisional, and the design plans no preheat |
-| 2 frozen preheat | Resolved, it is gone |
-| 3 migration's reach | Resolved: the model's own predicate, 194 of 514 |
-| 4 small stores | Resolved: `buffer_is_store` counts the physical litres |
-| 5 station | Resolved: 0.75 above, 0 below, own rows |
-| 6 worse cells | Partly: installs 105, 719, 837 and "no diverter" are cured. The 6 K store is a new worse cell (point 2) |
-| 7 matrix | Partly: present, but one supported combination is served wrongly (point 1) |
-| 8 4-way valve, sibling | Resolved in section 9: bottoms only, and `one_store` is the key for the sibling's stay |
-| N1 to N6 | N2, N4, N5, N6 answered. N1 and N3 stay owed, below |
+| 1 Heat path into wood tank | Resolved in shape. `buffer_charged` (`valve_store.py:202-209`) takes no wood tank, valve or emitter; `WeatherSeries.store_below_kw` feeds `simulate_trajectory` (`thermal_model.py:3780-3782`), `simulate_trajectory_batch` (`thermal_model.py:4074-4076`) and `simulate_nzone` (`zone_physics.py:320-322`), and `simulate_trajectory_with_dhw` (`thermal_model.py:4160-4162`) calls it directly. `proto/r4/checks.txt`: 194/194 active installs right (37 with wood tank modelled), plus 2- and 3-group checks; closed-loop rows on installs 363, 97, 119 confirm `wood tank modelled: True` at share `0.7` (`proto/r4/results_lives.txt:86-133`). Minor defects in refusal attribution and mean temperature are notes F2 and F3 below. |
+| 2 The 6 K store | Resolved. At 30 min, `0.00` kWh missed across shares `0`, `0.2`, `0.45`, `0.7` (`<= 0.003` kWh unsettled, `proto/r4/unsettled.jsonl`). At 2 h, share `0` misses `0.194` kWh (`0.097` at hours 13 and 37, the 19:00 tap each day), `0.2` misses `0.01`, `0.45` and `0.7` miss `0.00`. |
+| 3 Both defaults in one table | Resolved in the note; price ruling routed above. All 17 rows match `proto/r4/note_table.py` to the last digit. `layered` 97 and 119 are blank at 30 min and rooms-piped-to-top / calm tank-in-tank were not re-run at 30 min (explicitly deferred to the pre-merge 194-row run, sections 5 and 6). |
+| N1–N12 | Addressed: N1 (section 8), N2–N4 (section 3, AST check confirms all `dhw_setpoint` / `dhw_tank_setpoint` reads), N5 (section 4), N6 (section 9; see note F8 for minor recount), N7 (verified exact: 7 installs, `339` +1.18, `19`/`179` +0.77, `87`/`247`/`407` +0.45, `99` +0.06), N8 (`proto/r4/layered.py`), N9 (dropped), N10 (quiet-machine timing owed pre-merge), N11 (section 6 part 2), N12 (section 8). |
+| One known live install | Unchanged. `combi_store` is absent when the combi flag is off, so `store_as_two_tanks` leaves it untouched; `proto/r4/checks.txt:57` reports 35/35 sampled non-combi rows byte-identical. |
+| P17 process-view carry | Covered in section 6 part 2 (drawing one tank from the stored `combi_store`, with light/dark and desktop/mobile checks, referencing revision 3 section 10). |
+| `#4932` released-plan-faults figure carry | Dropped (no `135 min` figure appears in revision 4). |
+| Spike line count | Verified: 24 files, 301 insertions, 660 deletions = `-359` lines net vs `ab7f45c2ad` (`+29` from revision 3). |
 
-## Revise
+## Special-case audit COMBI list (`audit/r12-special-cases-judge` `b752a0e0`)
 
-1. **The heat a charge leaves below goes into the wood tank.** (`class-open`; note section 11 "For the fixer to solve"; `optimizer.py` `_with_dhw_power`, `thermal_model.py:4143`, `zone_physics.py:395`.)
-   - The spike books that heat as `external_heat_kw`. Where a wood tank is modelled, `zone_physics.py` takes external heat out of the buffer and gives it to the wood tank.
-   - Counted on the 194 active installs with share 0.7: on 37 the lower zone gains 0.00 of 1.17 kWh and the wood tank warms 2 K. So the plan sees the heat in the wrong tank.
-   - This is a supported combination (no clear difference, wood boiler with its own tank). The owner's order blocks it. Which path the heat takes is the design's shape, not a detail for the fixer.
-   - The second plant's setups `wood` and `wood4` cannot show it: their rows say `"wood": false`, so no wood tank is modelled.
-   - Fix wanted: name the owner and path of this heat, as a quantity of its own beside the pump's space heat and not as external heat, in the one-zone, two-zone and batch walks alike. Then closed-loop rows with share 0.7 on installs whose wood tank is modelled.
-   Carry: R12-OWNER-COMBI-LAYERED
-
-2. **The 6 K store misses hot water that today's option does not, and the note gives no cause.** (`class-open`; section 5.)
-   - 0.32 of 13.3 kWh with "layered", 0.17 with "no clear difference", 0.00 today; lowest tap 36.3 °C. Most of it falls at the starts 6 and 18 (0.12 and 0.16).
-   - For the fully mixed store the note splits the miss by hour and finds it all in the first 12. The 6 K store has no such split.
-   - The hand-made two tanks missing 0.29 is no defence: the comparison is with today.
-   - Fix wanted: the split by hour, and one row with a share between 0 and 0.7. If a miss after the first 12 hours stays, either a cure or tvofi's ruling on this cell, quoted in the note.
-   Carry: R12-OWNER-COMBI-LAYERED
-
-3. **The update itself makes a mixed store with a wood tank much worse.** (`class-open`; section 13 item 1.)
-   - Every active store becomes `layered` or `tank_in_tank` with share 0. Install 363 (4-way, two zones, wood tank) on a mixed store, 24 h, planned every two hours: 4.23 of 10.4 kWh missed after the update, 0.00 today. With share 0.7 it is 0.14, still on the wrong path of point 1. The note quotes 1.2 of 6.5 as the worst case.
-   - The other default is not free either. Section 8 prices it at 6 %, on the 21 K house. The one-pair store with family taps costs 162.8 with share 0.7 against 122.7 as layered and 141.4 today (it misses less, 2.88 against 3.31). That row is in `proto/r3/results.txt` and not in the note.
-   - Fix wanted: both defaults in one table, over the same stores and with the wood row, so that the ruling below rests on them.
-   - **decision: owner**: which answer an existing store gets until its owner has answered. Under the order of 25 December neither default passes on every row. My recommendation: keep "layered" only if the update also asks the question visibly (a repair notice, not only a release line) and tvofi accepts the mixed-store rows by name; otherwise share 0.7 until answered.
-   Carry: R12-OWNER-COMBI-LAYERED
-
-This was the third note. Under the contract the designer re-cuts to the smallest shape a fixer can start from. Nothing above asks for a new shape: points 1 to 3 are one heat path, a few rows and one ruling. A smaller cut that still replaces the old code is not to be had by leaving out "no clear difference", because mixed stores would then lose hot water.
-
-## Decisions to route
-
-- **decision: owner.** The default until answered (point 3).
-- **decision: owner.** Three further cells slightly worse than today: fully mixed, 0.78 against 0.70 kWh, all in the first 12 hours; tank in tank with stirred water, 4 % dearer and 0.10 kWh; rooms piped to the top with family taps, 4 % dearer with less hot water missed. I read them as acceptable, but the order leaves that to tvofi.
-- **decision: owner.** Tank in tank keeps share 0 until a real tank's readings are seen. Agreed: with share 0 its worst row is the stirred one above.
-- **decision: orchestrator.** Coverage in an independent plant is 45 of the 194 active installs, on a layered store. The other rows are judged on the two trees' own models. A run of all 194 belongs before the merge, not before the fixer.
-
-## On the orchestrator's reading of section 10
-
-1. The three installs: cured by the coil split, 0.00 missed, and the pump's limit is now in the set-point.
-2. Tank in tank ships: agreed.
-3. The old solver goes: agreed. Share 0.7 brings mixed stores back to about today's hot water, once point 1 is fixed.
-4. Part 0 after D2: agreed. Part 1 lists D2's combi code by name.
-5. The extra cost over hand-made tanks is now 3 % and buys no measured hot water on the two layered houses. In the second plant the 4 K margin does buy it (0.23 to 0.01 kWh). Accepted.
-6. Group piped to the top: run. Bankaifan's 863 rows: see N1.
-7. The picture in the redraw group: agreed.
-
-**Bankaifan's house.** `combi_store` is absent there, so neither the migration nor the new law touches it, and 677 of 677 rows without a combi store are byte-identical. It stays as today.
+- Deleted by this design: `C7b` (`pump_heat_stop_c`, `buffer_store_max_c`, `dhw_everyday_max_c`, and `combi_tank_active` beside `dhw_combi_tank_enabled`), `C1`/`C2` (two post-solve combi walks), `C6` (`_COMBI_EXCHANGE_ROUNDS`, `_combi_flux_exchange`), `_combi_dhw_exo`, `buffer_exo_kw >= 0` (`a2 r93/r106/r183`), `C4b` (repair work limit), and `combi_dhw_fraction` (`plan_slots.py`).
+  Carry: dismissed: deleted by rebuild
+- Remaining and carried below: `outlet_bounded_kw` (`a2 r44, r45`, `thermal_model.py:2232`) and `tank_charge_rate` (`a2 r121`, `valve_store.py:180-199`), now joined by `buffer_charged` (`valve_store.py:202-209`); see note F2.
+  Carry: R12-OWNER-COMBI-LAYERED
 
 ## Notes for the fixer
 
-- N1. The table of the 863 rows is not on origin. The orchestrator links it in the group's brief before part 0 merges.
+- **F1. `tank_levels` contradicts section 4's table on two-probe stores.** `design.md:89-91` specifies Lower probe = **not read** for `uniform`, `tank_in_tank` and `unasked` (only `layered` reads it), and `proto/r4` ran all `r3one`/`r3xone` arms with the lower probe unread. Yet `coordinator.py:2453-2471` (callers `:4760`, `:5948`) only receives `ctx._thermal_params.one_store`, so any two-probe `uniform`, `tank_in_tank` or `unasked` install will still read its lower probe. Pass whether the lower probe is read (e.g. `combi_store == "layered"` or a `ThermalParameters` field) into `tank_levels` and cover all four answers with two distinct probes, one probe in either slot, same entity in both slots, and no probe.
   Carry: R12-OWNER-COMBI-LAYERED
-- N2. Several readers still take the user's raw set-point where the tank now runs hotter. `dhw_planner.py:894` caps the ready temperature with it: on a coil store at 45/40 the cap is 45.0 and the floor 45.3; on a station 45.0 and 50.0, so the extra heat for a window's draw is lost. One life with the cap moved showed no change (0.00 kWh missed both ways), so it does not block. `optimizer.py:5811` prices the reference house's end with it, and `pump_arbiter.py:1644` judges demand by it. Go through every reader of `dhw_setpoint` and write down which of the two it means.
+- **F2. Refusal attribution and clamp parity for `buffer_charged`.** (a) `thermal_model.py:3780-3782` adds `buffer_charged`'s refused DHW heat (`over`) to `self._step_buffer_refused`, and `optimizer.py:5260-5291` (`_tighten_buffer_caps`) reads `buffer_refused` and cuts the **space** `power_caps[i]` (potentially to `0.0`, triggering wasted re-solves) for heat refused from the DHW charge. Track or exclude `store_below_kw` refusals when tightening space caps. (b) `valve_store.py:202-209` clamps only to `p.buffer_max_temp`, not `p.pump_max_outlet_c` (contrary to `tank_charge_rate` at `:180-199`, which states the pump's part stops at its maximum outlet; relevant if a wood fire or sun pushes the buffer above `pump_max_outlet_c` while the top is cooler), and omits `np.maximum(0.0, ...)` and `max(dt_hours, 1e-6)` guards; unify with `tank_charge_rate` or justify the difference, and also justify or delete `outlet_bounded_kw` (`a2 r44, r45, r121`). (c) `thermal_model.py:4161` silently drops `over` (`[0]`) in `simulate_trajectory_with_dhw`; note or book it.
   Carry: R12-OWNER-COMBI-LAYERED
-- N3. `dhw_cycle_temp` also reads the raw set-point. Coil store, asked 55, minimum 50, disinfection 60: everyday 61.8 °C, cycle and hard maximum 60 °C. A cycle would then lower the tank, which its own text rules out.
+- **F3. `_with_dhw_power` reads the tap minimum instead of the tank minimum.** `optimizer.py:1926` computes `tank_c = 0.5 * (p.dhw_min_temp + p.dhw_max_temp)` (and `design.md:62` repeats "tap minimum"), whereas the planner's standing loss (`dhw_planner.py:893, 951`) uses `store.store_temp_for_tap(params.dhw_min_temp)` — 5.0 K higher on a `0.75` fresh-water station at 40 °C tap / 10 °C inlet. Use the tank minimum and pass `level_kw` on two-leg steps (matching `thermal_model.py:4152`).
   Carry: R12-OWNER-COMBI-LAYERED
-- N4. At effectiveness 1.0 the store's and the pump's limits do not cap the set-point. The refusal covers the form, not a migrated entry. Cap it whenever `one_store` is set.
+- **F4. `from_config` and form guards when replacing `dhw_combi_tank_enabled`.** (a) `thermal_model.py:1181` enables `one_store` without checking `buffer_is_store` and `not dhw_coil_active` (contrast `store_as_two_tanks:1193`). (b) Changing `combi_store` from `uniform` back to `layered` or `tank_in_tank` in `config_flow.py` (not only via the repair notice) must write `combi_charge_below=0.0`. (c) `thermal_model.py:1183` does not bound `combi_charge_below` to `[0.0, 1.0)`; `1.0` divides by zero in `charge_below_kw` (`:2256`) and `dhw_added_power_kw` (`:2473`). (d) Leaving `combi_dhw_effectiveness` unset on a new `combi_store` entry defaults to `1.0` (`:1182`), not `DEFAULT_COMBI_DHW_EFFECTIVENESS` (`0.85`). (e) Move `topology.py:1169, 1412-1416`, `assistant.py:261-262` and `config_flow.py:580-592, 1763-1767` off `CONF_DHW_COMBI_TANK_ENABLED` / `CONF_DHW_COMBI_TANK_TYPE` so `describe_setup` and `_combi_store_probed` do not silently go false once `store_as_two_tanks` pops the old key.
   Carry: R12-OWNER-COMBI-LAYERED
-- N5. A new user who answers "layered" gets two volume fields for one tank. Revision 2 had a help text ("half each if you do not know"); revision 3 lost it. Say it again, with the case of somebody entering the whole tank as the buffer.
+- **F5. Combination matrix gaps to test in part 0.** Add rows/unit checks for: `hybrid_source_enabled` (series boiler/pellet/district heat after the buffer tank, `translations/en.json:1219`, `valve_store.py:525`, compatible with combi stores and absent from section 7); `buffer_room_temp_entity` (note `dhw_store_of` at `thermal_model.py:2172` uses `p.tank_room_temp`, while `buffer_room_temp` at `:843` uses `self.buffer_room_current`, putting the two halves of one shell in different ambient rooms); `dhw_disinfection_switch_entity`; `vvc_pump_entity`; cooling (already marked owed); and `dhw_temp_entity` alone vs `buffer_temp_entity` alone vs both same entity vs two distinct entities (plus none).
   Carry: R12-OWNER-COMBI-LAYERED
-- N6. Section 6 leaves out two counts of its own table. Starts rise on 160 of 245 rows (median 2.5, most 5; main's own spread: median 1, most 5), while in the 38 closed-loop installs they fall from 361 to 317. And on the spike's own model "water" is worse on 169 rows, median 0.16 K·h on the installs, inside the spread. State both.
+- **F6. Open advisor choice (`coordinator.py:4263`).** `design.md:80` leaves open whether the DHW set-point advisor converts its tank-temperature candidates to the user's tap number or hides the advice when `one_store` is set. Pick one and state it in the PR (and add a test).
   Carry: R12-OWNER-COMBI-LAYERED
-- N7. Section 6 says three closed-loop rows are dearer, all with warmer rooms. Seven are: 339 by 1.18, 19 and 179 by 0.77, 87, 247 and 407 by 0.45, 99 by 0.06. The last four have no cold rooms in either plan.
+- **F7. Sibling carry missing for `R12-OWNER-CIRCULATION-PLANNING`.** `design/r12-owner-circulation-planning` (`07e77e49`) checks `combi_tank_active` for `tank_between`. Whichever lands second updates it to `one_store` / `combi_store`. (Existing carries to `R12-OWNER-EMITTER-CONDUCTANCE` and `R12-OWNER-ASSISTANT-GUIDE` stand.)
+  Carry: R12-OWNER-CIRCULATION-PLANNING
+- **F8. Minor N6 recount and base drift.** On `proto/r3/compare.txt`, `starts` rises on `159` rows (median `2.5`, max `5.0`) rather than `160`, and `water` on the head's own yardstick rises on `173` rows total (`152` installs, median `0.16`, max `29.03` on `table house 27`). `origin/main` has moved from `959b258ff4` to `d8f38327b8` (4 overlapping files: `config_flow.py`, `coordinator.py`, `optimizer.py`, `pump_arbiter.py`; 386 ins / 704 del); rebase onto current `main` (and batch D2 once merged) before coding.
   Carry: R12-OWNER-COMBI-LAYERED
-- N8. No D12 combi row carries an effectiveness, so stations and tanks in tank were played at 0.85, not at 0.75 and 0.95. Set the type's own when all 194 are run.
+- **F9. Pre-merge verification carries.** Run the full 194 active installs at 30 min and 2 h settled with coordinator settings (including `layered` 97/119 at 30 min, rooms piped to the top, and calm tank-in-tank), quiet-machine solve time (N10), light/dark + desktop/mobile screenshots of part 2 (N11), and link the 863-row live table in the brief before part 0 merges (N1).
   Carry: R12-OWNER-COMBI-LAYERED
-- N9. The figure "layered, share 0.5: 0.00" in section 4 has no row in `proto/r3/runs/plant.jsonl`. Add the row or drop the figure.
+- **F10. Replay isolation test.** Add the promised test (`design.md:63`) that a measured interval with a hot-water charge and share `0.7` leaves `_replay_step` (`coordinator.py:1015`) and `_valve_drive` (`sysid.py:340`) unaffected.
   Carry: R12-OWNER-COMBI-LAYERED
-- N10. Solve time on the 245 rows rises from 789 to 1,362 s. Measure it on a quiet machine against the small-computer target.
+- **F11. `services.py:864` and `legionella.py:626` stay on `dhw_setpoint`.** Verified: both validate user-entered numbers, matching `design.md:77-78`. Include them in the AST allowlist test (`design.md:163`).
   Carry: R12-OWNER-COMBI-LAYERED
-- N11. Pictures in light and dark, desktop and mobile, per kind, with and without wood: before part 2 ships.
-  Carry: R12-OWNER-COMBI-LAYERED
-- N12. The emitter design's stay "Combi store" must read `one_store` once part 0 lands, in whichever of the two merges second.
+- **F12. `R12-OWNER-EMITTER-CONDUCTANCE` stay.** Existing carry confirmed: `evidence_stay` reads `one_store` once part 0 lands (`design.md:180`).
   Carry: R12-OWNER-EMITTER-CONDUCTANCE
-
-## Second-round text in the brief
-
-The paragraph on 07e77e49 and the r12-owner-circulation-planning verdict is about another group and was not judged here.
+- **F13. `R12-OWNER-ASSISTANT-GUIDE` probe check.** Existing carry confirmed: reads stored `combi_store` with the one-entity-in-both-slots test (`design.md:181`).
+  Carry: R12-OWNER-ASSISTANT-GUIDE
 
 Seat tokens: not reported by the harness.
