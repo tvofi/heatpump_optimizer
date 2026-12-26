@@ -1,7 +1,12 @@
 {
   "id": "review-r12-owner-assistant-guide-1a-70802c11",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-4",
-  "updated_at": "2026-12-26T13:33:58Z",
-  "note": "claimed by cloud-4"
+  "updated_at": "2026-12-26T14:29:55Z",
+  "pushed_refs": [
+    "refs/heads/probe/pre-owner-assistant-guide-1a-70802c11-local"
+  ],
+  "commit": "946a75d8e73d988d148af1352fa628e9b14645e8",
+  "verdict": "BLOCKED",
+  "note": "Fix review: blocked 70802c113d32726e3641e9a1dd43fa542d0e7a16 conflict: origin/main 0bba75592750 has 22 merge conflicts, refused claimed_drift.txt, and duplicate return_sensor_shared check"
 }
