@@ -527,7 +527,7 @@ def combi_rows() -> list[tuple[str, dict[str, Any], float]]:
 
 
 def check_combi_plan(res: Any, params: ThermalParameters, *, start_c: float, cycle_due: bool) -> tuple[bool, str]:
-    """One pump and one store serve both sides: no step asks for more than the pump draws, and where the user's limit binds the store no
+    """One pump and one store serve both sides: no step asks for more than the pump draws. Where the user's limit binds the store no
     charge lifts it over that, but for a disinfection cycle, which ends at its own temperature. Nothing passes the pump's outlet limit."""
     both = np.asarray(res.power_schedule, dtype=float) + np.asarray(res.dhw_power_schedule, dtype=float)
     if float(both.max()) > params.max_electrical_power + 1e-3:
