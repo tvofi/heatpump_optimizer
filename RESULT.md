@@ -12,9 +12,9 @@ assistant rc=0 (3 s, logs/003.log)
 backtest rc=0 (81 s, logs/004.log)
 block_duty rc=0 (14 s, logs/005.log)
 boost_drift_replay rc=0 (250 s, logs/006.log)
-boost_duration: NOT RUN
-config_flow_steps: NOT RUN
-cycle_lane: NOT RUN
+boost_duration rc=0 (0 s, logs/007.log)
+config_flow_steps rc=0 (41 s, logs/008.log)
+cycle_lane: NOT RUN to its end yet: running for 3 min, last line: === Stress and economics ===
 debug_collect: NOT RUN
 deployment_shape: NOT RUN
 doc_claims: NOT RUN
