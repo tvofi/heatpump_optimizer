@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:_fit_waits CMP_BOUND 75c88ad9",
+  "killed_by": "tests/features_surface.py",
+  "old": "    if age is None or age / 86400.0 >= cfg.min_days_between_runs:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if age is None or age / 86400.0 > cfg.min_days_between_runs:`) took tests/features_surface.py from rc=0 failed=0 to a failed check, at which the run was ended."
+}
