@@ -397,3 +397,4 @@
 1798262369 HB waits for done-post2
 1798262384 CKPT call growth cured (17 calls more of 156753); entities 3401 and features 6486 pass; four equivalent mutants and one quiet stress run left, then the push, about 30 minutes snapshot 8da919b53489
 1798262390 HB waits for done-never
+1798262513 HB waits for done-never
