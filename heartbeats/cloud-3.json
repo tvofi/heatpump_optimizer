@@ -1,10 +1,10 @@
 {
   "worker": "cloud-3",
-  "state": "polling",
+  "state": "working",
   "max_slots": 3,
-  "free_slots": 3,
-  "active_jobs": [],
-  "updated_at": "2026-12-26T12:09:00Z",
-  "load_avg": 0.00,
-  "mem_free_mb": 15131
+  "free_slots": 0,
+  "active_jobs": ["fix-r12-owner-assistant-guide-1a", "fix-r12-owner-disinfection-cycle-r7", "fix-r12-owner-release-speed-r2"],
+  "updated_at": "2026-12-26T12:13:31Z",
+  "load_avg": 4.31,
+  "mem_free_mb": 14332
 }
