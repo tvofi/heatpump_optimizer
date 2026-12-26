@@ -1,6 +1,11 @@
 {
   "job_id": "fix-r12-owner-bug-cause-r3",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-26T13:42:06Z"
+  "updated_at": "2026-12-26T14:15:16Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-owner-bug-cause@202f187b323526914196ce4e3b62a8c036929e1b",
+    "refs/heads/handoff-body/r12-owner-bug-cause@8f65962e3a3d427d932592888792682310b9a7a4"
+  ],
+  "note": "body_push.sh exit 0; loop_ledger/roster_lib/roster_edit self-tests green; mutant_run PROOF on both mutants; live --propose-cause check refuses shared-file merge siblings; ref_privacy exit 0."
 }
