@@ -1,6 +1,6 @@
 {
   "worker": "cloud-6",
-  "updated_at": "2026-12-26T19:37:51Z",
+  "updated_at": "2026-12-26T19:42:11Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,7 +9,7 @@
     "fix-r12-owner-setup-tests-p1",
     "fix-r12-batch-h-pins-and-main"
   ],
-  "load_avg": 4.69,
-  "mem_free_mb": 14947,
-  "note": "3 active jobs"
+  "load_avg": 6.23,
+  "mem_free_mb": 13145,
+  "note": "3 active jobs running"
 }
