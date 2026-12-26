@@ -1,3 +1,4 @@
 1798265026 INIT r12-review-r12-owner-emitter-conductance-p1-2cfa042c
 1798265031 HB waits for done-fetch
 1798265145 HB alive
+1798265180 CKPT body and production diff read; checks running snapshot 38e23925f940
