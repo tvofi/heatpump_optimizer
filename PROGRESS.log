@@ -13,3 +13,4 @@
 1798246094 HB waits for done-whole
 1798246368 HB waits for done-whole
 1798246641 HB waits for done-whole
+1798246863 CKPT published RESULT on ciproxy/4924-7c9b851d-steps: VERDICT: PART-PASS; self-test steps rc=0; no rc other than 0 snapshot 64c45278a38b
