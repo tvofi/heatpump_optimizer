@@ -24,3 +24,5 @@
 1798279641 HB alive
 1798279643 HB waits for done-ciproxy-d2-step
 1798279916 HB waits for done-ciproxy-d2-step
+1798280139 CKPT result pushed to ciproxy/d2-step 2a9b5f72, read back OK snapshot f73f3002d73a
+1798280175 DONE finished
