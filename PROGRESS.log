@@ -1,3 +1,4 @@
 1798249636 INIT r12-review-r12-simplify-p03-b96f5e29
 1798249639 HB alive
 1798249641 HB waits for done-unshallow
+1798250113 CKPT probe-lag cells measured; isolation, mutants and tests running snapshot b29c5ed2db65
