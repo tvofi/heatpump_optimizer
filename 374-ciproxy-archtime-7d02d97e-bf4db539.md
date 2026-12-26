@@ -13,13 +13,20 @@ HOW TO RUN (binding, overrides any 'wait with sleep' wording below): the session
 A result with any NOT RUN step is never PASS: end with VERDICT: NOT RUN and the list. Run every command your brief names, by its command; do not choose a subset.
 ENVIRONMENT (binding): a test script run outside tests/run.sh needs `PYTHONPATH=tests/hastub`, as CI sets it, and nothing more; tests/run.sh needs none. Without it homeassistant is missing; with custom_components in it features.py fails the check `_bootstrap drops the package directory`, a red of the box alone. For a red suite publish every line that starts with FAIL with the 3 lines after it, never only the count. homeassistant is never installed. Set it in your script for every command; a step that failed with ModuleNotFoundError homeassistant is re-run, never reported as not run or red.
 
-# ciproxy-outsidea-f0fca11d-r-tail: batch A's tail record (critical path)
+# ciproxy-archtime-7d02d97e-bf4db539
 
-Decision: whether the outside batch may land.
+Decision: whether the faster arch instrument (bf4db539) gives the same vectors as 7d02d97e and what it saves.
 
-tvofi/heatpump_optimizer. Read-only: no pull request, no branch push except the one result ref. `git fetch --unshallow --tags origin; git fetch origin main refs/heads/handoff-wip/r12-batch-outside-a`; detached checkout of exactly f0fca11d46be6658cabd43f0c2dffb939a735ff1; `python3 tests/env_drift.py --install-merge-driver`; plain `git merge --no-edit 4230235afbe0edc4e69dd97d00a50e8d09b10683`. The merged tree (`git rev-parse HEAD^{tree}`) must start 0a595576: if it does not, stop and report that. Set up as .github/workflows/ci.yml does; PYTHONPATH=tests/hastub and nothing else.
-Run on the merged tree only, each with its own line `name rc=<n>`: `python3 tests/closure.py check` as CI runs it, `python3 tests/closure.py no-copies`, tests/entities.py, tests/guard_pins.py, policy_lint, every run step of the wave-script job of governance.yml, the instrument self-tests that the diff of #4899 (the files main 4230235a changed over its first parent) selects by tools/ci/selftest_scope.py, the fold_ledger check.
-RESULT.md on refs/heads/ciproxy/outsidea-f0fca11d-r-tail, at its top `head=f0fca11d46be6658cabd43f0c2dffb939a735ff1`, `main=4230235afbe0edc4e69dd97d00a50e8d09b10683`, `tree=<sha40>`, then the rc lines, and as last line `VERDICT: PART-PASS tail` (all rc 0) or `VERDICT: FAIL tail`. Then end.
+tvofi/heatpump_optimizer. Read-only: no pull request, no branch push except your result ref. THE SCRIPT EXISTS (binding; overrides "write ONE script", the order of the commands and the shape of the record in this brief): `git fetch -q origin refs/heads/dispatch/q12-claim && git show FETCH_HEAD:whole.py > $HOME/whole.py`. It does the checkout and the merge, checks and repairs the box (every pinned module, the coverage job's tracer, node, strace), runs the plan in a fixed order with the short required steps first, publishes RESULT.md and the logs to your result ref as it goes and from a trap, and writes the one VERDICT line. Do not write a script of your own and do not change this one.
+1. Write $HOME/plan.txt, outside the checkout: every command this brief names, one a line, none left out; `<name> :: <command>` names a line. `@wave` stands for all steps of governance.yml's wave-script job with the fold_ledger check, `@coverage` for the coverage job's measuring step, `@selftests` for the instrument self-tests the diff selects (do not list them yourself). Name the closures lines `derive_closures :: ...` and `closure-check :: ...`, the second reading the folder the first wrote under $RUNNER_TEMP. For "<main>" write $PINNED. A WHOLE test also holds `@wave` and `@selftests`. A plan that lacks a step every whole test owes ends in PART-PASS and names it; that is no pass.
+2. `python3 $HOME/whole.py order $HOME/plan.txt` prints the order: read that nothing is missing.
+3. Start it once, in the background, from the repository: `python3 $HOME/whole.py run --ref ciproxy/<your result ref> --head <the full sha> --from <the branch the brief names, or refs/pull/<n>/head> --plan $HOME/plan.txt > $HOME/whole.log 2>&1; touch $HOME/done-whole`. Add --no-merge only when the brief says to test the head without main. Then wait as CLAIM.md says (wait_for.sh on $HOME/done-whole) until DONE. Never set FRUGAL_ALLOW_INLINE.
+4. A `BOX: missing <name>` line means this machine lacked a program or a module: that is never a FAIL of the pull request, and the record says INCOMPLETE. Do not edit the record. If a step cannot be said in a plan line, say so in your DONE line.
+A test script run outside tests/run.sh needs PYTHONPATH=tests/hastub and nothing more; whole.py sets it. homeassistant is never installed.
+
+
+
+This part: the arch-instrument time. OLD is 7d02d97e931f057a7ad031c0afaaba842b19333f, NEW is bf4db539b6a5db7b4ae60ccb850a41a5bce5fd7b (refs/heads/handoff/r12-archscore-c15-time). Make two full git checkouts with history side by side (the cases read a pinned commit). Take arch_times.py and arch_vectors.py from refs/heads/handoff-wip/r12-arch-times (c520d36e) into a directory outside both trees. Run one after the other, never two at once: 1. python3 arch_times.py NEW; 2. python3 arch_vectors.py OLD old.json; 3. python3 arch_vectors.py NEW new.json; 4. cmp old.json new.json (if it differs, also diff old.json new.json); 5. python3 arch_times.py OLD; 6. inside NEW, python3 tests/arch_score_head.py, timed. RESULT.md holds nproc, every CORES, PART, CASES and FAIL line, the CHECKS PASSED or FAILED lines, the wall time of step 6 and what cmp says. If time runs short, step 5 may be dropped; steps 1 to 4 decide. Publish RESULT.md to refs/heads/ciproxy/archtime-7d02d97e-bf4db539.
 
 
 LAST STEP (binding): after your result is published and DONE is posted, run `bash $HOME/seat_comms.sh done finished`, stop every Monitor and background task, then end.
@@ -29,4 +36,4 @@ A review's evidence: exactly one file, ev/HEAD.txt, holding the full head SHA it
 
 End of the job: after your return ref is pushed, cancel all monitors and background commands and end the session.
 
-Comms topic `ciproxy-outsidea-f0fca11d-r-tail`
+Comms topic `ciproxy-archtime-7d02d97e-bf4db539`
