@@ -148,7 +148,7 @@ self-test beatd rc=0 (0 s, logs/139.log)
 self-test update-pr rc=0 (0 s, logs/140.log)
 self-test dev-controls rc=0 (0 s, logs/141.log)
 self-test seat-controls rc=0 (2 s, logs/142.log)
-self-test selftest-scope: NOT RUN
+self-test selftest-scope rc=0 (14 s, logs/143.log)
 self-test selftest-scope-mutants: NOT RUN
 self-test unread: NOT RUN
 
