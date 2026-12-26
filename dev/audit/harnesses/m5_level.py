@@ -183,6 +183,8 @@ def _follow(tau=5.0, gain=1.0, share=0.1, most=1.5, band=False, wanted=False, to
             st.pop("_run", None)
             return base
         ask = run["ask"]
+        if not running and pa.utc_elapsed_seconds(now, run["asked"]) >= pa.FEEDBACK_START_HOLD.total_seconds():
+            ask = run["ask"] = None
         if ask is not None:
             ask = ask if running else down
             if (not running or ask * (draw - run["draw"]) <= 0) and not (band and abs(aim - draw) <= share * aim):
@@ -199,7 +201,7 @@ def _follow(tau=5.0, gain=1.0, share=0.1, most=1.5, band=False, wanted=False, to
         hi = max(base, lo)
         if ceiling:  # main's own upper bound: the heating ceiling and the controller's limit, not the open-loop target
             limit = pa._space_limit_c(inp)
-            hi = max(min([pa._heat_ceiling_c(inp.config)] + ([limit] if limit is not None and limit >= _lowest else [])), lo)
+            hi = min([pa._heat_ceiling_c(inp.config)] + ([limit] if limit is not None and limit >= _lowest else []))
         want = min(max(level + gain * (aim - draw), lo), hi)
         rlo, rhi = (want, hi) if round_mode == "up" else (lo, want) if round_mode == "down" else (lo, hi)
         out = pa._bounded(inp, "space_setpoint", want, pa._gate_floor_c(inp.config), lo=rlo, hi=rhi)
@@ -266,7 +268,7 @@ def one(job):
 
     law, errors, served = install(spec), [], [0]
 
-    def feedback(held, inp, now, base, on):
+    def feedback(held, inp, now, base, on, *_rest):
         served[0] += bool(on)
         try:
             return law(held, inp, now, base, on)
