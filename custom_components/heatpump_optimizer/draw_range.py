@@ -35,6 +35,7 @@ from __future__ import annotations
 
 import math
 from collections import deque
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Any, Deque, NamedTuple
 
@@ -859,7 +860,7 @@ def _stored_floor(data: dict[str, Any], cfg_min: float, rows: int) -> tuple[floa
     return (floor if keep else None), (min(max(since, 0), rows) if type(since) is int else 0)
 
 
-def _command_cells(entry: Any) -> tuple[float, float] | None:
+def _command_cells(entry: Sequence[Any]) -> tuple[float, float] | None:
     """A stored row's ``(written_c, ceiling_c)``, or ``None``."""
     try:
         written, ceiling = float(entry[2]), float(entry[3])

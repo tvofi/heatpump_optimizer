@@ -48,6 +48,7 @@ from harness import FakeEntry as _FakeEntry, FakeHass as _FakeHass, FakeState, w
 from homeassistant.util import dt as dt_util
 
 import heatpump_optimizer.coordinator as cmod
+import solve_state  # noqa: E402,F401  (setters for the pipeline's read-only names)
 import heatpump_optimizer.optimizer as omod
 from heatpump_optimizer import price_tiles, whatif
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as Coord
