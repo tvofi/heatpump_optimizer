@@ -30,3 +30,6 @@
 01:55:07 PASS a run that hits its limit is no kill and no survivor 
 01:55:07 PASS no working copy is left behind 
 01:55:07 SELF-TEST PASS
+01:55:28 9 site(s), 36 drivers, 22 of them traced first; 4 workers; harmless edit at custom_components/heatpump_optimizer/arbiter_record.py:31
+01:56:09 unchanged tests/config_flow_steps.py: rc=0 failed=0 41s traced
+01:56:46 unchanged tests/backtest.py: rc=0 failed=0 78s traced
