@@ -1,7 +1,7 @@
 #!/bin/bash
-# updatepr.sh <branch> <code-sha|-> <body-file> [issues...]: bring the PR branch to: its current head + code-sha (merge) + origin/main
-# (merged only when the PR is DIRTY or `git merge-tree --write-tree origin/main HEAD` conflicts: ruling R4, K12),
-# prefix ## Head with what happened, push as hpo-author. Prints HEAD. Uses a private worktree
+# update_pr.sh <branch> <code-sha|-> <body-file> [issues...]: bring the PR branch to: its current head + code-sha (merge) + origin/main.
+# origin/main is merged only when the PR is DIRTY or `git merge-tree --write-tree origin/main HEAD` conflicts (ruling R4).
+# Then prefix ## Head with what happened and push as hpo-author. Prints HEAD. Uses a private worktree
 # $HPO_STATE_DIR/pr/upd-<branch> (default ~/.local/state/hpo); PATH as open_pr.sh's.
 # A head without the PR's own delivery row gains it (delivery_row.sh's ensure_row, open_pr.sh's
 # commit): open_pr.sh writes it only after its first push, so a refused second push left a PR with
@@ -11,29 +11,30 @@
 # `fix/` and then less `-pr` (the first that origin holds). The body is a file here, so a missing
 # handoff-body/<topic> is no refusal; its tip is what names a body sha as one.
 # One run per branch, open_pr.sh's included (pr_args.sh's pr_branch_lock): a second run while one holds
-# the branch's lock ($WT.lock) exits 75, BUSY, having changed nothing (cloud_relay.sh retries it on its next pass), and so
+# the branch's lock ($WT.lock) exits 75, BUSY, having changed nothing (cloud_relay.sh retries it on its next pass). So
 # does a branch checked out in a worktree that is not this run's, or a worktree of it holding unpushed commits (pr_busy:
-# a live train's worktree is not a permanent refusal, carry 8); no other stop exits 75. A stopped (TERM/INT/HUP, to the run or its whole group) run reaps its push's whole tree and ends
+# a live train's worktree is not a permanent refusal); no other stop exits 75. A stopped (TERM/INT/HUP, to the run or its whole group) run reaps its push's whole tree and ends
 # (pr_args.sh's pr_exit_trap); the lock is freed only once that push has ended, a SIGKILLed run's too (pr_push_hold).
 # The lock's holder leaves $WT detached once that push has ended, not holding the branch, a SIGKILLed
-# run's too; a merge the run left stopped on a conflict is aborted first (P276).
+# run's too; a merge the run left stopped on a conflict is aborted first.
 # A head that is exactly the live head plus one commit asks app_push.sh for --row-only
-# (R10-ROW-ONLY-UPDATE): app_push.sh's own verdict replaces the full prepr with the body contract
-# when the push is exactly this PR's row added onto its live head under the body plus this run's
-# note, and runs prepr otherwise; its `app_push: ROW-ONLY:` line, naming which and why, is printed
-# here. A head that merges new code, or main, asks for --reuse instead (P386). Both push calls
+# (R10-ROW-ONLY-UPDATE). app_push.sh's own verdict replaces the full prepr with the body contract.
+# It does so when the push is exactly this PR's row added onto its live head under the body plus this run's
+# note, and runs prepr otherwise. Its `app_push: ROW-ONLY:` line, naming which and why, is printed
+# here. A head that merges new code, or main, asks for --reuse instead. Both push calls
 # default to scoped prepr (PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1) unless PREPR_FULL='<reason>'
-# is set (P806). Merges pass --no-ff so a fast-forward of a non-tvofi commit stays authored by tvofi (P811).
-# BODY-ONLY (R10-FLOW-BODY-ONLY): when the merges and the row leave the head exactly the live head
-# (the code sha already in it, or `-`; main clean; the row present), nothing is pushed:
+# is set. Merges pass --no-ff so a fast-forward of a non-tvofi commit stays authored by tvofi.
+# BODY-ONLY (R10-FLOW-BODY-ONLY): the merges and the row may leave the head exactly the live head
+# (the code sha already in it, or `-`; main clean; the row present). Then nothing is pushed.
 # body_patch.sh runs the body contract at that head from this run's worktree and PATCHes the body,
 # and `update_pr: BODY-ONLY:` says so. With `-`, a handoff/<topic> tip the head lacks refuses
 # (pass it as the code sha); HPO_UPDATE_BODY_ONLY=1 (the relay's) refuses any run that would move the
 # head, pushing nothing. pr-contract re-runs on the `edited` event. HPO_BODY_PATCH replaces
 # body_patch.sh (the self-test's stub).
 # CONFLICT (R11-RELAY-UPDATE-CONFLICT): a merge of the code head or of origin/main stopped on conflicting paths is
-# aborted and exits 76 (pr_args.sh's merge_or_conflict, PR_CONFLICT_RC), printing `update_pr: CONFLICT main=<sha>
-# merging <what>: <paths>`: a fixer's reconcile, which cloud_relay.sh does not rerun until the handoff, its body or main moves.
+# aborted and exits 76 (pr_args.sh's merge_or_conflict, PR_CONFLICT_RC). It prints `update_pr: CONFLICT main=<sha>
+# merging <what>: <paths>`. That is a fixer's reconcile, which cloud_relay.sh does not rerun until the handoff, its body or main moves.
+#
 # --self-test runs delivery_row.sh's self-test, then pr_args.sh's, under pr_args.sh's self-test bound.
 . "$(dirname -- "$0")/delivery_row.sh"; . "$(dirname -- "$0")/pr_args.sh"
 [ "${1:-}" = --self-test ] && { [ -n "${PR_BOUND:-}" ] || pr_bounded update_pr bash "$0" --self-test  # pr_args.sh's bound
@@ -52,7 +53,7 @@
   [ "$_got" = "CODE=unset CL=unset FULL=check reason" ] || { echo "FAIL update_pr: PREPR_FULL opt-in got '$_got'" >&2; exit 1; }
   _got=$( export PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1 PREPR_FULL="release check"; PR_NAME=update_pr; eval "$_blk"; upd_push bash "$_st/push.sh" 2>/dev/null )
   [ "$_got" = "CODE=unset CL=unset FULL=release check" ] || { echo "FAIL update_pr: PREPR_FULL did not clear inherited skips got '$_got'" >&2; exit 1; }
-  # P811: verify update_pr.sh's merge lines pass --no-ff so a fast-forward of a non-tvofi commit stays authored by tvofi.
+  # Verify update_pr.sh's merge lines pass --no-ff so a fast-forward of a non-tvofi commit stays authored by tvofi.
   _nff=$(grep -cE 'merge_or_conflict \. .* --no-ff ' "$0")
   [ "$_nff" = 2 ] || { echo "FAIL update_pr: expected 2 --no-ff merge_or_conflict calls, got $_nff" >&2; exit 1; }
   . "$(dirname -- "$0")/../../../tests/throwaway_git.sh"; throwaway_git_env
@@ -70,7 +71,7 @@ pr_need_args 3 $# "update_pr.sh <fix/ branch (a handoff/ branch is not accepted)
 pr_update_branch_ok "$1"
 [ "$2" = - ] || pr_code_sha_shape "$2"
 [ -f "$3" ] || pr_refuse "no body file at $3"
-# P806: scoped prepr is the default; a full run requires PREPR_FULL='<reason>'.
+# Scoped prepr is the default; a full run requires PREPR_FULL='<reason>'.
 if [ -n "${PREPR_FULL+x}" ]; then
   [ -n "${PREPR_FULL//[[:space:]]/}" ] || pr_refuse "PREPR_FULL requires a non-empty reason"
 elif { [ -n "${PREPR_SKIP_CODE+x}" ] && [ -z "$PREPR_SKIP_CODE" ]; } \
@@ -80,8 +81,8 @@ fi
 M=$(cd "$(git -C "$(dirname -- "$0")" rev-parse --path-format=absolute --git-common-dir)/.." && pwd); pr_state_root; P=$PR_STATE/pr  # physical: matched against git worktree list below
 BR=$1; C=$2; B=$3; shift 3; ISS="$*"; R=tvofi/heatpump_optimizer
 WT=$P/upd-${BR//\//-}
-# The EXIT trap goes first, so the lock (pr_branch_lock) is freed by it after the reap: bash runs it
-# when TERM/INT/HUP end the shell too, so a stopped run ends its push rather than leaving it to burn
+# The EXIT trap goes first, so the lock (pr_branch_lock) is freed by it after the reap. bash runs it
+# when TERM/INT/HUP end the shell too. So a stopped run ends its push rather than leaving it to burn
 # on after the shell (R10-PUSHER-REAP), and only then frees the branch.
 pr_exit_trap
 # Held now, so the worktree is this run's: the lock's holder leaves it detached, never holding the
@@ -98,8 +99,8 @@ fi
 git fetch -q origin "$BR" main
 pr_tools_fresh  # the checkout holding these tools, against the main just fetched (pr_args.sh)
 # Another clean worktree on the branch anywhere under the state dir is detached, never one holding work origin lacks:
-# an instrument's under $P, and a retired seat's or the merge train's elsewhere under $PR_STATE (R11-CARRY-RELAY-P12
-# carries 1-2: <state>/<session>/seat/<role>/<seat>/wt<pr>, <state>/train/wt/<pr>), which held the relay BUSY a pass
+# an instrument's under $P, and a retired seat's or the merge train's elsewhere under $PR_STATE (R11-CARRY-RELAY-P12:
+# <state>/<session>/seat/<role>/<seat>/wt<pr> and <state>/train/wt/<pr>). Those held the relay BUSY a pass
 # at a time. Outside $P a third guard: no live process holds it (worktree_gc.sh --held: cwd, argv, open file, live
 # pidfile); held or unreadable keeps it, so the branch stays BUSY below as before.
 OWN=$(git worktree list | grep -F "[$BR]" | awk '{print $1}' | grep "^$PR_STATE/" || true); for o in $OWN; do  # mut:holderscope
@@ -109,7 +110,7 @@ OWN=$(git worktree list | grep -F "[$BR]" | awk '{print $1}' | grep "^$PR_STATE/
   git -C $o checkout -q --detach
 done
 git worktree list | grep -F "[$BR]" | grep -vqF "$WT " && pr_busy "branch $BR checked out elsewhere: $(git worktree list | grep -F "[$BR]")"  # mut:elsewhere
-# One checkout per pull request (carry 6): the worktree an earlier run left is reset onto the branch and reused, not
+# One checkout per pull request: the worktree an earlier run left is reset onto the branch and reused, not
 # removed and cut again; anything that cannot be reset falls back to the removal.
 if [ -e "$WT/.git" ]; then git -C "$WT" merge --abort 2>/dev/null || :; fi
 RE=; if [ -e "$WT/.git" ] && git -C "$WT" checkout -q -f -B "$BR" "origin/$BR" 2>/dev/null && git -C "$WT" clean -fdq 2>/dev/null; then RE=1; fi  # mut:updreusewt
@@ -123,7 +124,7 @@ pr_not_merged "$N" $R
 NOTE=""
 if [ "$C" != "-" ]; then merge_or_conflict . $C "the authored code head $C" --no-ff -q; NOTE="merges the authored code head \`$C\`"; fi  # mut:updcodeconflict
 OLD=$(git rev-parse HEAD)
-# Ruling R4 (Lean flow K12): origin/main is merged only when the pull request is DIRTY or the merge
+# Ruling R4 (Lean flow): origin/main is merged only when the pull request is DIRTY or the merge
 # would conflict; a clean head is not moved to absorb main (fixer.md step 6, orchestrator.md section 6). An
 # unread merge state is not DIRTY: the merge-tree reading below is the local proof either way.
 ST=$(gh pr view "$N" -R $R --json mergeStateStatus -q .mergeStateStatus 2>/dev/null) || ST=unread
@@ -150,13 +151,13 @@ upd_figures() { # <where>
 $(tail -n 20 $WT.fig.log)"
 }
 # HPO_UPDATE_BODY_ONLY (cloud_relay.sh's handoff_arm, on a body-only move it does not review-freeze):
-# the head must stay the live head, so a DIRTY merge of main or an added row refuses, pushing nothing
-# (#3089 review round 2): only the orchestrator, past the freeze, moves a head under review.
+# the head must stay the live head. So a DIRTY merge of main or an added row refuses, pushing nothing
+# (#3089 review round 2). Only the orchestrator, past the freeze, moves a head under review.
 [ -z "${HPO_UPDATE_BODY_ONLY:-}" ] || [ "$H" = "$LIVE" ] || pr_refuse "body-only update would move the head $LIVE to $H (main merged or row added): run update_pr.sh without HPO_UPDATE_BODY_ONLY, past the review freeze"  # mut:bodyonly
 # BODY-ONLY (R10-FLOW-BODY-ONLY part (b)): nothing to commit -- the code sha, if any, is already in the
-# head, main needs no merge and the row exists -- so the head stays where it is and the body goes to
+# head, main needs no merge and the row exists. So the head stays where it is and the body goes to
 # body_patch.sh, which runs the body contract at that head and PATCHes the body with no push. Run from
-# this worktree, the head's own checkout, so the contract resolves the paths the head adds (V115).
+# this worktree, the head's own checkout, so the contract resolves the paths the head adds.
 if [ "$H" = "$LIVE" ]; then
   if [ "$C" = - ]; then
     T=${HANDOFF_TOPIC:-${BR#fix/}}; [ -n "$(git ls-remote origin "refs/heads/handoff/$T")" ] || T=${T%-pr}

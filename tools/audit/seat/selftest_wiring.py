@@ -4,8 +4,9 @@
     python3 -I tools/audit/seat/selftest_wiring.py --check
     python3 -I tools/audit/seat/selftest_wiring.py --self-test
 
-WHY THIS EXISTS. `tools/` is INERT in tests/closure.py, so the scoped gate
-never selects a tool, and a self-test runs in CI only if a workflow step names
+WHY THIS EXISTS. Most of `tools/` is INERT in tests/closure.py (`tools/audit/`,
+`tools/pr/`, `tools/policy/` and others), and the scoped gate selects only
+`tests/` scripts. So a tool's self-test runs in CI only if a workflow step names
 it. When R10-TICK-SELFTEST-CI was cut, 24 of the 32 self-testing files under
 `tools/audit/seat/` were named in no workflow. The orchestrator tick was one of
 them: #2406 removed a symbol it read, and the crash was first seen in review on
@@ -32,7 +33,7 @@ tools/ names by its path, and that takes `--self-test`, is wired by the same rul
 `UNWIRED dev/...`. Comments and Python docstrings are not code. (2) A file
 under tools/ whose name marks it as a control (`self_test`, `selftest`,
 `_mutants.`, `_drive.`) and whose text has no self-test spelling must be
-started: by a run line that hands it to python3, bash, sh or node, or by other
+started. That is by a run line that hands it to python3, bash, sh or node, or by other
 code under tools/ that loads it. Else `UNSTARTED tools/...`. "Loads" is an
 import of it, or its name in a call that runs or loads a file (LOADERS),
 directly or through a variable; its name in a list or in any other string is

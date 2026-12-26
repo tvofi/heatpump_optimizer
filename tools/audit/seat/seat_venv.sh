@@ -29,11 +29,11 @@
 #
 # THE SHIMS. tools/audit/seat/shims/seat-python and seat-python3 exec the
 # venv-ci interpreter through the same $HPO_STATE_DIR default, so they hold no
-# machine path, and export HPO_TYPING_PYTHON to venv-ha/bin/python only when
-# that interpreter exists and the variable is unset -- never overriding a
+# machine path. They export HPO_TYPING_PYTHON to venv-ha/bin/python only when
+# that interpreter exists and the variable is unset. They never override a
 # value the seat set. --install-shims copies them, as `python` and `python3`,
-# into the bin directory you name, which goes first on the seats' PATH, with
-# seat-gh as `gh` (it logs the call to the host-wide $HOME/.local/state/hpo/gh-calls.log, then execs the
+# into the bin directory you name, which goes first on the seats' PATH. It
+# copies seat-gh there as `gh` (it logs the call to the host-wide $HOME/.local/state/hpo/gh-calls.log, then execs the
 # real gh; gh_calls.py reads the log):
 #
 #   tools/audit/seat/seat_venv.sh && tools/audit/seat/seat_venv.sh --install-shims <seat bin dir>
@@ -51,7 +51,7 @@ die() { printf 'seat_venv: %s\n' "$*" >&2; exit 1; }
 
 pyver() { "$1" -c 'import sys; print("%d.%d.%d" % sys.version_info[:3])' 2>/dev/null; }
 # The census is read by an interpreter named by absolute path, never by the
-# first `python3` on PATH: in the state this script exists to repair, that one
+# first `python3` on PATH. In the state this script exists to repair, that one
 # is a seat shim pointing at the venv that was deleted (#1879 round 1, N4).
 reader() {
   for c in "${HPO_PYTHON:-}" /usr/bin/python3 /usr/local/bin/python3 /opt/homebrew/bin/python3; do

@@ -32,8 +32,8 @@ legacy line is pending a shrink waits for `rebaseline`. `pending-stage` lists
 a group's queued stage ops (cloud_dispatch.py's PENDING-STAGE refusal).
 
 `show` and `diff` are read-only (`git show` of the roster at a ref, nothing
-written, nothing fetched): one line per group or every field of one group, and
-what changed between two refs (added, removed and changed groups and fields,
+written, nothing fetched). They print one line per group or every field of one
+group, and what changed between two refs (added, removed and changed groups and fields,
 carry entries by text; rc 1 when the refs differ, as diff's). They replace the
 scratch copies a seat rebuilds to read the roster.
 
@@ -43,7 +43,7 @@ leading line number dropped). Each line is `<op> <group> [arg] [--flag value ...
 whose `--lint-cwd` is not exactly `origin/main`, and main moves faster than a
 checkout another seat owns can be kept level (2026-10-24: four refusals). So
 the runner lints from `--lint-clone`, a checkout it owns, fetched and detached
-at `origin/main` before every attempt, and retries up to four times when the
+at `origin/main` before every attempt. It retries up to four times when the
 refusal is that main moved or the push lost a race with a clean lint
 (the roster worktree is removed between attempts). It never moves
 `--edit-checkout` (the orchestrator's), which only supplies the roster and the
@@ -52,11 +52,11 @@ same file for `run` and `run --batch` (`resolve_editor`). A refusal is reported,
 
 LINE GRAMMAR (one parser for `run`, `--batch` and `loop`): an unquoted word that
 begins with `#` ends the line (a `#` inside a word, or a quoted `'a # b'`,
-stays); the first token after the group is the value unless it is a flag, and
+stays). The first token after the group is the value unless it is a flag, and
 `--flag value` pairs reach roster_edit as flags. `--mark` rewrites each applied
 line in place as `#done <line>` (pushed, read-back not FAILED) or `#refused
 <line>`, re-reading the queue at write time and replacing it atomically, so a
-line appended meanwhile survives; `all` (with --mark) is every unmarked op line;
+line appended meanwhile survives. `all` (with --mark) is every unmarked op line;
 `#` lines (`#done`, `#refused`, `#held`, `#note`) are never applied. `--batch`
 parses every line with roster_edit.parse_op, applies them in ONE worktree and
 pushes once (a refused op is rolled back and skipped; any batch-level failure
@@ -195,8 +195,8 @@ def _split(ln):
 
 def parse_line(ln):
     """`(op, group, value, flags)` of one queue line, or None for a blank or
-    `#` line. THE ONE FLAG GRAMMAR, shared by `run`, `--batch` and `loop`: the
-    first token after the group is the value unless it is a flag, and every
+    `#` line. THE ONE FLAG GRAMMAR, shared by `run`, `--batch` and `loop`. The
+    first token after the group is the value unless it is a flag. Every
     `--flag value` after it reaches roster_edit as a flag, never folded into
     the value (`set-stage G done --at-sha S` once wrote stage "done --at-sha
     S", 2026-10-27)."""
@@ -747,10 +747,10 @@ def pending_stage_ops(state, group):
 
 
 def enqueue(state, line, by, check, key=None, now=None):
-    """Append one validated op line; (rc, message). rc 2 and nothing appended
+    """Append one validated op line; (rc, message). rc is 2, and nothing is appended,
     when the line is malformed, replay-unsafe, or `check(argv)` (the editor's
-    refusal at the roster tip, roster_edit.check_op) names a reason; rc 0 and
-    nothing appended when its key is already queued (idempotent)."""
+    refusal at the roster tip, roster_edit.check_op) names a reason. It is 0,
+    and nothing is appended, when its key is already queued (idempotent)."""
     text = line.strip()
     held = text.startswith("hold ")
     op = text.split(None, 2)[2] if held and len(text.split(None, 2)) == 3 else ("" if held else text)
@@ -802,7 +802,7 @@ def status(state, key):
 
 def stats(state):
     """The drain's two figures from its own state: the share of resolved keys
-    refused (the pre-key memories count, under their occurrence keys), and
+    refused (the pre-key memories count, under their occurrence keys). Then
     the wait from queueing to application of each gating key that carries
     both stamps (median and max, seconds). One line."""
     import statistics
@@ -1213,7 +1213,7 @@ def _self_test():
         ck("a marked line is never applied again", (t / "rep").read_text().count("\n") == 3)
         # write_roster's real refusal shape: banner, the new ERROR lines, then
         # the lint's own last three lines (an ERROR, its CARRY line, a blank),
-        # TOTAL, and the commit-is-local line -- the old three-line tail held
+        # TOTAL, and the commit-is-local line. The old three-line tail held
         # only the blank, TOTAL and that last line, never an ERROR.
         gate = ("lint gate: running\nroster_edit: LINT GATE REFUSED the push\n"
                 "  ERROR   [G-1] cite: a.py:9 moved\n"

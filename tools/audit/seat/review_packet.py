@@ -10,8 +10,8 @@
 `bus.sh dispatch` renders it (owner ruling tvofi 2026-10-24, card 8) and names
 its path in the reviewer's brief. The packet holds the three-dot diff against
 the merge base, a digest of the head's check runs AS READ (pending, green, red
-or none, with each run's id: the owner rejected waiting for the gate, card 5, so
-the reviewer re-reads the live state before a verdict), `carry_audit.py` and
+or none, with each run's id). The owner rejected waiting for the gate (card 5), so the reviewer
+re-reads the live state before a verdict. It also holds `carry_audit.py` and
 `figure_lint.mjs` at the head, the finder's harness output at the base and at
 the head when one is named (`none named` and `not run` otherwise), and the
 mutation-ledger diff. Nothing in it reads a clock, so a second render over the
@@ -20,18 +20,18 @@ same facts is byte-identical.
 A LATER ROUND IS ITS DELTA (tvofi, 2026-11-09; fix-review.md step 12). With
 `--reviewed-head <rh>` (`bus.sh dispatch` passes its own), the packet holds
 `git diff <rh> <head>` and the VERDICT.md of the latest verdict/<pr> commit
-(else the verdict.md of the newest probe/rev-<pr>-* ref) whose first line names <rh>, in place of the three-dot diff. A first round, an
-<rh> that is not an ancestor of the head, or one no verdict names keeps the
-three-dot diff and says which (`review_scope`).
+whose first line names <rh> (else the verdict.md of the newest probe/rev-<pr>-* ref). These come in
+place of the three-dot diff. A first round, an <rh> that is not an ancestor of the head, or one no
+verdict names keeps the three-dot diff and says which (`review_scope`).
 
 WHICH CHECKOUT. Every git read runs in the checkout the WORKING DIRECTORY is in,
-never in the directory this module is installed under: `bus.sh dispatch` runs
+never in the directory this module is installed under. `bus.sh dispatch` runs
 the renderer where it dispatches (a cloud dispatch does so in a throwaway
-clone), and reading the install resolves the head in the wrong repository. A
+clone). Reading the install resolves the head in the wrong repository. A
 working directory outside a checkout is refused, never silently redirected.
 
-INDEPENDENCE. The harness run is the finder's: a path present at the merge base
-and untouched by the diff, run from the base's bytes at both ends, or a file
+INDEPENDENCE. The harness run is the finder's. It is a path present at the merge base and untouched
+by the diff, run from the base's bytes at both ends. Or it is a file
 outside the tree cited by its sha1 (`fixer.md` step 3's baseline export). A
 harness the diff adds or edits is the fixer's, and the render refuses it.
 
@@ -61,21 +61,21 @@ A pending check never refuses. Every other finding prints as an advisory.
 
 AT THE HANDOFF (P256). `body_push.sh` runs `handoff` at the code head before
 the body is pushed, so a fixer answers before the open what dispatch would
-refuse after it: `structure` and `hot-file` as above, and `brief-carries`, each
-carry on the group's roster entry (the round roster, `group_for_branch` of
+refuse after it. These are `structure` and `hot-file` as above, and `brief-carries`. The last is
+each carry on the group's roster entry (the round roster, `group_for_branch` of
 `handoff/<topic>`) not named `Carry N` in the body. Same exit codes as `render`.
 
 EVIDENCE IS NEVER WITHHELD. A refusal that leaves the packet truthful still
-WRITES it and then exits 1, so whoever holds a refused dispatch reads the same
+WRITES it and then exits 1. So whoever holds a refused dispatch reads the same
 facts the reviewer would have: `bus.sh dispatch` dies on the rc and records
 nothing, which is the dispatch gate. `host-path` alone writes nothing -- the
 packet carries the three-dot diff, so writing it copies the host path into a
 file that travels to a reviewer.
 
 UNAVAILABLE (rc 3, nothing written). A seat that cannot READ the packet's
-inputs -- its working directory is not a checkout, `git` cannot resolve the
-base or the head, `gh` is absent or has no token, a tool the packet runs is
-missing, `--out` is unwritable -- is not refusing the head. It prints one
+inputs is not refusing the head. Examples: its working directory is not a checkout, `git` cannot
+resolve the base or the head, `gh` is absent or has no token, a tool the packet runs is missing,
+or `--out` is unwritable. It is not refusing the head. It prints one
 `review_packet: UNAVAILABLE: <why>` line and exits 3, and `bus.sh dispatch`
 names no packet, says why, and dispatches anyway. A dispatch must never be
 blocked by an aid it could not produce.
@@ -207,9 +207,9 @@ CLASSIFY_WORD = {0: "GREEN", 1: "RED", 3: "WAIT", 4: "APPROVAL-OWED"}
 
 
 def required_reading(pr: int, head: str) -> tuple[str, str]:
-    """(verdict, rest of the line) of `merge_train.py classify <head> --pr <pr>`,
-    the one owner of whether a required red is red (P436: a provisional gate
-    red, or one beside a re-running unit, it reads WAIT) and of K15 (d)'s raise
+    """(verdict, rest of the line) of `merge_train.py classify <head> --pr <pr>`. That is the
+    one owner of whether a required red is red (P436: a provisional gate red,
+    or one beside a re-running unit, it reads WAIT). It also owns K15 (d)'s raise
     exception (P345). The packet's own latest-run-per-name digest never decides
     alone: bus.sh dispatches on this same answer, and the two disagreeing is
     #3379's deadlock. Asked at head_ready's review stage (R11-INSTR-head-readiness
@@ -261,7 +261,7 @@ def stage_refusal(read: "tuple[str, str] | None", head: str) -> "str | None":
 def introduced_reading(head: str, base: str, read=None, git_read=None) -> tuple[list[str], str]:
     """(INTRODUCED step names, how read) of the head's instrument-self-tests job,
     scoped by the diff <base>...<head> (merge_train.selftest_unreached, CI-4), by
-    merge_train.introduced_at: the one rule, which `classify --pr` reads too: one
+    merge_train.introduced_at. That is the one rule, which `classify --pr` reads too. It takes one
     filtered check-run read and one job-step read of the head through `gh`, and
     only the listing when its job is not red; no merge-base job is read. A red the
     scope reaches is read against main's latest concluded job too, and one red at
@@ -521,8 +521,8 @@ def handoff_not_applied(branch: str, head: str, tip_of, is_ancestor, body: str =
     is `handoff/<topic>`'s tip on origin or None; the first topic with a ref
     decides. A branch of another shape, or no handoff ref, is never refused.
     For `round_topic` alone (the round roster branch, which takes a commit a
-    minute while a landing takes ten) a head holding the snapshot sha its `## Head`
-    names is accepted when that sha is an ancestor of the tip; `behind(sha, tip)`
+    minute while a landing takes ten), a head holding the snapshot sha its `## Head`
+    names is accepted when that sha is an ancestor of the tip. `behind(sha, tip)`
     counts the commits it trails (S14)."""
     for t in handoff_topics(branch):
         tip = tip_of(t)
@@ -579,9 +579,9 @@ def verdict_text(sha: str, show) -> str:
 
 def previous_verdict(pr: int, rh: str, shas=None, read=None) -> str | None:
     """The verdict text of the newest verdict/<pr> commit whose first line names
-    <rh>, else of the newest review probe ref (probe/rev-<pr>-*) naming it -- a
-    handoff review's or a round whose verdict was never relayed to verdict/<pr>
-    (PR 3602's rounds 2 and 3) -- parsed by `proof_watch.parse_verdict`; None
+    <rh>, else of the newest review probe ref (probe/rev-<pr>-*) naming it. That is a handoff
+    review's or a round whose verdict was never relayed to verdict/<pr> (PR
+    3602's rounds 2 and 3). It is parsed by `proof_watch.parse_verdict`; None
     when none names it. An unreadable ref is UNAVAILABLE, never read as no verdict."""
     if shas is None:
         r = subprocess.run(["git", "ls-remote", "origin", f"refs/heads/verdict/{pr}",
@@ -722,7 +722,7 @@ def unanswered_reds(body: str, head: str, base: str, reds: list[str],
 
 def diff_paths(base: str, head: str) -> tuple[set[str], set[str]]:
     """(touched, existing): the three-dot diff's paths, and those of them the
-    base already had (`--diff-filter=a`), which `unanswered_reds` hands
+    base already had (`--diff-filter=a`). `unanswered_reds` hands those to
     policy_lint as `--existing-file`, so a delivery row the diff adds is read as
     the pull request's own and not as an input of main's reporter."""
     span = f"{base}...{head}"
@@ -760,8 +760,8 @@ def prompt_carries(prompt: str | None) -> list[int] | None:
 
 def part_carries(prompt: str | None) -> list[int] | None:
     """The indexes a split part is assigned, or None when the prompt has no part
-    line. Three spellings: the hand line `This part: Carries 25, 24, 10 (0-based
-    roster indexes`, the generated `Part k of N: build carries 15-17+19-20`
+    line. Three spellings. One is the hand line `This part: Carries 25, 24, 10 (0-based roster
+    indexes`. The others are the generated `Part k of N: build carries 15-17+19-20`
     (`cloud_dispatch.part_split`'s runs) and `Part k of N (<label>): build carries
     10 14 15` (`cloud_dispatch.block_part_line`, a design's parts block). The prompt holds every roster carry
     under the generated line, so the part line, not the `Carry N:` count, scopes it."""
@@ -1159,7 +1159,7 @@ def handoff(a) -> int:
 def hot_reading(lines: list[str], boarded: "set[int] | None") -> tuple[list[str], list[str]]:
     """(refusals, advisories) of the hot-file rule's lines: with the boarded
     fact unread (`train_boarded` None, a cloud seat's unset train state) a
-    shared hot file is an advisory, never a refusal read off an empty train;
+    shared hot file is an advisory. It is never a refusal read off an empty train;
     an `own-pr` note refuses either way."""
     if boarded is not None:
         return lines, []
@@ -1282,7 +1282,7 @@ def _self_test() -> int:
           r_o == [] and len(adv_o) == 1 and adv_o[0].startswith("approval-owed: required context `gate`")
           and "1 budget raise(s), planted" in t_o)
     # #3379 at 71b95e42, 00:03Z on 11-10: the gate's latest run concluded failure while the
-    # budget-raise-gate re-run was in progress, so classify --pr read WAIT (rc 3) and bus.sh
+    # budget-raise-gate re-run was in progress. So classify --pr read WAIT (rc 3) and bus.sh
     # dispatched it, but the packet asked only "is it APPROVAL-OWED?" and refused required-red.
     raise_rerun = [*redgate, {"id": 3, "name": "budget-raise-gate / budget-raise-gate",
                               "status": "in_progress", "conclusion": None}]
@@ -1579,7 +1579,7 @@ def _self_test() -> int:
     # red-unanswered, through policy_lint itself. ONLY A REQUIRED RED IS OWED
     # (owner ruling tvofi 2026-11-07): with the train's set given, main's
     # `nightly-status` red goes unnamed even on a diff touching the reporter's
-    # own script, and so does a non-required check (a cancelled run is RED and
+    # own script. So does a non-required check (a cancelled run is RED and
     # reaches here by name), while a required unit beside them is owed (the arm). The mutant treating every concluded
     # red as required owes all three. `req` is the train's set at the recorded
     # ruleset ([gate]): merge_train's judged(gating_names([gate])).
@@ -1594,8 +1594,8 @@ def _self_test() -> int:
           unanswered_reds(unanswering.replace("none", "\n".join(f"- `{n}`: answered" for n in mixed)),
                           H, B, mixed, rs, rs, req) == [])
     # Where the set cannot be read (an empty --required-file), the rule as it
-    # stood (P282): main's `nightly-status` red is owed no answer by a diff
-    # that leaves its inputs alone, `typing` beside it is (the arm); a diff
+    # stood (P282). Main's `nightly-status` red is owed no answer by a diff
+    # that leaves its inputs alone, `typing` beside it is (the arm). A diff
     # touching the reporter's own script owes both, and so does #2954's,
     # which touched the workflow that schedules it.
     both = ["tests / nightly-status", "typing"]
@@ -1716,7 +1716,7 @@ def _self_test() -> int:
         # WHICH CHECKOUT, pinned by a read, not by a comment: every git read
         # goes through `repo()`, and `repo()` is the working directory's
         # checkout. Read from this self-test's own checkout instead and the
-        # red is the one #2870's first head carried -- `git merge-base
+        # red is the one #2870's first head carried. That was `git merge-base
         # origin/main <head>` dying with `Not a valid commit name <head>` on a
         # dispatch from a clone while `origin/main` was there all along.
         global _REPO_ROOT
@@ -1816,7 +1816,7 @@ def _self_test() -> int:
     check("UNAVAILABLE: a git read that cannot resolve is unavailable, never a refusal", ok)
 
     # R10-INTRODUCED-REDS-BARRIER, read by scope (CI-4): an instrument-self-tests
-    # step red at the head that the diff's scope reaches refuses as INTRODUCED; a
+    # step red at the head that the diff's scope reaches refuses as INTRODUCED. A
     # red on an unreached step is inherited, a scope git cannot read counts every
     # red, and an unreadable head job refuses. No merge-base job is read.
     import merge_train

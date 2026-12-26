@@ -3,7 +3,7 @@
 
 Metric, one line per plant: `RESULT mutant=<name> rc=<rc> fails=<n>`, then the
 failing check names. Each plant is one exact one-occurrence replacement in one
-of the files the ledger change touched; the driver applies it, runs that
+of the files the ledger change touched. The driver applies it, runs that
 file's owner's self-test (ledger.py for the ledger and open_pr.sh's attempt
 lines, cloud_relay.sh, bus.sh, orchestrator_tick.py, beat_jobs.py,
 owed_unactioned.py), and restores the file byte for

@@ -3,9 +3,9 @@
 #
 # It pushes with `app_push.sh --recarry`, which prefixes the body's `## Head`
 # with the note naming the new head (an automatic merge by the orchestrator, no
-# resolution, the reviewed code unchanged) and skips prepr only on a clean
+# resolution, the reviewed code unchanged). It skips prepr only on a clean
 # 2-parent merge of the live head and main under the live body, grading the
-# merged tree first (a failing grade is REMERGE FAILED at push); its header
+# merged tree first (a failing grade is REMERGE FAILED at push). Its header
 # states the rules. <body> must be the live body: the train writes it from the
 # API. Set REMERGE_WHY to add the occasion to the note in one clause (for
 # example "GitHub reported a claim-file conflict it cannot resolve without the
@@ -37,12 +37,12 @@ export GIT_AUTHOR_NAME=tvofi GIT_AUTHOR_EMAIL=70032254+tvofi@users.noreply.githu
 # (R10-TRAIN-MERGE-LOOP-2): unretried, one 502 read as MERGE CONFLICT and stopped the train.
 # MERGE CONFLICT is printed only for a merge that left unmerged paths (carry f7d2bf7c): a fetch that
 # spent its transient budget or git rejected, a refused reset, or a merge stopped for another reason
-# is REMERGE FAILED naming its step, with git's own words above it, and owes no fixer a resolution.
-# The tools this recarry runs are its checkout's (merge_train.py calls this script from there), so a
-# checkout behind the promoted toolchain/stable would recarry with tools main has since replaced
-# (PC-1113-10's first addendum: a train run from a checkout days behind main). Judged after the
-# fetch and before the reset: pr_args.sh's pr_tools_fresh, open_pr.sh's and update_pr.sh's rule and
-# its HPO_ALLOW_STALE_TOOLS override, its refusal one REMERGE FAILED line at step fresh.
+# is REMERGE FAILED naming its step. It prints git's own words above that line and owes no fixer a
+# resolution. The tools this recarry runs are its checkout's (merge_train.py calls this script from
+# there). So a checkout behind the promoted toolchain/stable would recarry with tools main has since
+# replaced (PC-1113-10's first addendum: a train run from a checkout days behind main). Judged after
+# the fetch and before the reset: pr_args.sh's pr_tools_fresh, open_pr.sh's and update_pr.sh's rule
+# and its HPO_ALLOW_STALE_TOOLS override, its refusal one REMERGE FAILED line at step fresh.
 tools_fresh() {
   fresh=$(PR_NAME=remerge pr_tools_fresh 2>&1) || return 1  # mut:remergefresh
   :

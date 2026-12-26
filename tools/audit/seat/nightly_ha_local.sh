@@ -5,10 +5,10 @@
 # image (a cloud seat: Docker Hub answers 429, ghcr's blob host is refused by
 # the proxy). A shim named `docker` takes the `docker run` argv nightly_ha.py
 # builds (docker_command) and runs its python3 entrypoint in a private mount
-# namespace instead: the same /config and /opt/hpo bind mounts, the
-# --add-host entries in a bind-mounted /etc/hosts, the -e variables over an
-# emptied environment (a container inherits none of the host's, and the
-# host's SSL_CERT_FILE would hide the CA the driver appends to certifi).
+# namespace instead. It gets the same /config and /opt/hpo bind mounts, the
+# --add-host entries in a bind-mounted /etc/hosts and the -e variables over an
+# emptied environment. A container inherits none of the host's, and the
+# host's SSL_CERT_FILE would hide the CA the driver appends to certifi.
 # The interpreter is a venv holding homeassistant==<version> under the
 # wheel's own package_constraints.txt, plus the manifest's requirements.
 #

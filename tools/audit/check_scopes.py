@@ -4,60 +4,63 @@
 Usage: python3 tools/audit/check_scopes.py --repo <checkout> [--ref <baseline sha>] [--scopes scopes.json]
 Exit 0 only if every dimension passes and coverage passes; each failure prints the cells owned
 twice or not at all. Coverage: every tracked path at --ref is in some dimension's universe or
-matches one entry of scopes.json's `_coverage_excluded` (glob -> reason), never both, and every
+matches one entry of scopes.json's `_coverage_excluded` (glob -> reason), never both. Every
 entry matches some path; a path in neither is refused by name, so no path goes unmeasured.
 An axis tools/audit/enumerate.py also prints (D17's `kind`, its d17-features prefixes) must name
 exactly those prefixes: a value in one copy alone is refused.
 Null control: --self-test duplicates one seat's block and empties another's (D1 and D2, then D16
-and D17, with a kind planted in either copy of D17's axis), drops D10's
-universe, strips the tests/ and blueprints/ globs, and excludes a covered path; it exits 0 only
-when the checker refuses each perturbed file by the path it names. It also runs the default
-invocation as a subprocess, on the live scopes (rc 0) and with every universe's blueprints glob dropped (rc 1).
+and D17, with a kind planted in either copy of D17's axis). It drops D10's universe, strips the
+tests/ and blueprints/ globs, and excludes a covered path; it exits 0 only when the checker
+refuses each perturbed file. Several arms (D1 and D2, the covered path) read only the return
+value, not a named path. It also runs the default
+invocation as a subprocess, on the live scopes (rc 0) and with every universe's blueprints glob
+dropped (rc 1).
 Ledger dimensions (D5, D6): a dimension's `ledger` {step, max_units} caps each seat's text units
-(tools/audit/text_ledger.py, the dimension's own rule) over the files its blocks hold for that step,
-so a seat's cell is finishable; a seat over the cap is refused by name. Its `classify` globs and
+(tools/audit/text_ledger.py, the dimension's own rule) over the files its blocks hold for that step.
+A seat's cell is then finishable; a seat over the cap is refused by name. Its `classify` globs and
 `static` map {glob: reason} draw the line between documentation the dimension measures and static
-records it leaves: every tracked path a `classify` glob matches is in the universe or one `static`
+records it leaves. Every tracked path a `classify` glob matches is in the universe or one `static`
 glob, never both, and every `static` entry matches some such path and carries a reason.
 A ledger dimension must draw that line: D6's classifies documents, D5's every file whose suffix
 text_ledger.D5_SUFFIXES reads comments from, so a comment-bearing file outside D5's universe and
 static map is refused by name, as an unmeasured document is for D6.
 Harness citations: a harness under dev/audit/harnesses/ whose header names a dimension brief
-(`D<k>.md`) implements that brief's rule, so the brief must cite the harness's path; each one
+(`D<k>.md`) implements that brief's rule, so the brief must cite the harness's path. Each one
 that does not is refused by name.
 --seat <D<k>-s<n>> prints the cells one seat owns instead, one line per (block, file):
 steps, axis values, file. `rest` is resolved here, so a finder is handed files, not a rule.
 .claude/workflows/audit-find.js runs the check, coverage included, in its Prepare step and refuses the
 round on rc != 0.
---round <N> adds the start evaluation (dev/governance/decisions/0018-objective-function.md): round
-N starts only when round N-1's OBJECTIVE.json and round N's EVALUATION.json are in the tree at
---ref, every term is read or NO-READ with its reason, every object file has a verdict with
-evidence from an evaluator who is not its reviewer, and every card carries the owner's decision,
-an accepted one merged at --ref unless the owner's ruling sets its `gates_finders` false: such a
+--round <N> adds the start evaluation (dev/governance/decisions/0018-objective-function.md).
+Round N starts only when round N-1's OBJECTIVE.json and round N's EVALUATION.json are in the tree
+at --ref. Every term is read or NO-READ with its reason, every object file has a verdict with
+evidence from an evaluator who is not its reviewer. Every card carries the owner's decision.
+An accepted card is merged at --ref unless the owner's ruling sets its `gates_finders` false: such a
 card unmerged is no gap, printed `PARALLEL <card>` since it builds beside the finders. Each gap is
 refused by the path or id it names; audit-find.js passes its round. --open-cards (with --round)
 prints P3's input as JSON {round, ref, roster_ref, open_cards, unmarked_cards, open_groups,
-unmarked_groups} and exits: the accepted cards that gate no finder and are unmerged at --ref, and
-the open groups of the roster (roster_lib's reader, or --roster-ref) whose `gates_finders` is not
-true; rc 1, with an `UNMARKED <card|group>` line, while an accepted card or open group carries no
-boolean. Run when the finders finish, it is the architect's input. --self-test drives a complete record (passes) and one perturbation per rule.
---tokens FILE (with --round; default $HPO_STATE_DIR/scorecard/tokens.tsv, token_ledger.py's) refuses
-an evaluator or reviewer named as a `seat` of a row in round N-1's window; no ledger, a seat class
-with no row in the window or a seat row with no key prints unread.
+unmarked_groups} and exits. It lists the accepted cards that gate no finder and are unmerged at
+--ref, and the open groups of the roster (roster_lib's reader, or --roster-ref) whose
+`gates_finders` is not true. It is rc 1, with an `UNMARKED <card|group>` line, while an accepted
+card or open group carries no boolean. Run when the finders finish, it is the architect's input.
+The --self-test drives a complete record (passes) and one perturbation per rule.
+The --tokens FILE option (with --round; default $HPO_STATE_DIR/scorecard/tokens.tsv,
+token_ledger.py's) refuses an evaluator or reviewer named as a `seat` of a row in round N-1's
+window. No ledger, a seat class with no row in the window or a seat row with no key prints unread.
 The record also needs: an approving review at a commit in --ref's history whose EVALUATION.json
-graded the same objects, a ruling on every decided card, an accepted card's commit after that review
-and changing the card's file, reads that are numbers with a tracked enumerator, NO-READs that name
-what would read them and who builds it (a group the newest roster at --ref can still hand a
-carry, or a card), no removal on a NO-READ in any spelling, and a card for every unset threshold, owner
-criterion and unowned item, an accepted one only once its value is set. The two records live under
-dev/audit/yardstick/, which scopes.json excludes from every universe: --self-test adds one of each
-to the tree and has coverage pass, and refuse every record there by name once the exclusion loses
-the directory.
---population prints the install population objective.json lists, read from the sources at --ref:
-one line per axis (levels), then LEVELS, PAIRS (level pairs from two axes) and NO-READ AXES; exit 1
-and `UNREADABLE <axis>: <why>` when a source is missing or an axis yields no level. A `name` axis is
-the identifiers a module uses outside its imports, less each one its calls mark required and never
-optional: a key no install can leave out, or one no step presents, is no two-level axis.
+graded the same objects; a ruling on every decided card. It also needs an accepted card's commit
+after that review, changing the card's file; reads that are numbers with a tracked enumerator.
+NO-READs name what would read them and who builds it (a group the newest roster at --ref can still
+hand a carry, or a card). No removal rests on a NO-READ in any spelling. Every unset threshold,
+owner criterion and unowned item has a card, an accepted one only once its value is set. The two
+records live under dev/audit/yardstick/, which scopes.json excludes from every universe. The
+--self-test adds one of each to the tree and has coverage pass, and refuse every record there by
+name once the exclusion loses the directory. The --population mode prints the install population
+objective.json lists, read from the sources at --ref: one line per axis (levels), then LEVELS, PAIRS
+(level pairs from two axes) and NO-READ AXES. It exits 1 with `UNREADABLE <axis>: <why>` when a
+source is missing or an axis yields no level. A `name` axis is the identifiers a module uses outside
+its imports, less each one its calls mark required and never optional: a key no install can leave
+out. A name only read, which no step presents, stays a level.
 """
 import argparse, ast, contextlib, copy, csv, datetime, importlib.util, io, itertools, json, math, os, re, subprocess, sys, tempfile, time
 from pathlib import Path
@@ -99,7 +102,8 @@ def resolver(d, tree):
     """The dimension's universe, and a block's files with `rest` resolved against it."""
     uni = match(tree, d["universe"]) if d["universe"] else {"<none>"}
     def rest_for(steps):
-        # files no explicit block sharing one of these steps names
+        # files no explicit block sharing one of these steps names (mode `files`: no explicit block
+        # at all)
         named = set()
         for blocks in d["seats"].values():
             for b in blocks:
@@ -121,8 +125,9 @@ def hermetic_caps(scopes, tree, units):
     """A copy of scopes whose every ledger cap is its dimension's largest seat at this tree plus one.
 
     A cap bounds a sum over all the files a seat holds, so two pull requests each under it merge
-    over it, a red no diff owns (dev/audit/rca/instrument-selftest-main-red.md); --self-test pins
-    the checker on this copy, and the committed cap is the default run's, at the round's baseline."""
+    over it, a red no diff owns (dev/audit/rca/instrument-selftest-main-red.md). The --self-test
+    pins the checker on this copy, and the committed cap is the default run's, at the round's
+    baseline."""
     out = copy.deepcopy(scopes)
     for dim, d in out.items():
         if not dim.startswith("_") and "ledger" in d:
@@ -337,7 +342,7 @@ def enumerates(cmd, tree):
 def open_builders(tree, show):
     """The groups that can still build a read: those of the newest roster
     tracked at the ref that a carry may be routed to (roster_lib.carry_receivable,
-    the rule a carry's destination is checked by), since a build nobody was
+    the rule a carry's destination is checked by). A build nobody was
     handed is carried to its builder. No roster at the ref is no group."""
     newest = roster_lib.newest_roster(f for f in tree if f.startswith(roster_lib.ROSTERS_DIR + "/"))
     groups = roster_lib.groups_of(json.loads(show(newest))) if newest in tree else {}
@@ -347,8 +352,8 @@ def open_builders(tree, show):
 def evaluation_gaps(rnd, tree, show, merged, anc, changed, parallel=None):
     """Why round `rnd` may not start, one line per gap, [] when it may.
     `show(path, at=None)` is the file's text at the ref (or at commit `at`);
-    `merged(sha)` says whether the ref contains that commit, `anc(a, b)` whether
-    a is an ancestor of or equal to b, `changed(sha)` the paths it changed
+    `merged(sha)` says whether the ref contains that commit; `anc(a, b)` whether
+    a is an ancestor of or equal to b. `changed(sha)` gives the paths it changed
     against its first parent. The terms and the object globs come from
     OBJECTIVE at the ref, so the record is checked against the definition it
     was written under, and neither list is carried here. An accepted card
@@ -471,7 +476,7 @@ def evaluation_gaps(rnd, tree, show, merged, anc, changed, parallel=None):
 
 def open_cards_report(rnd, tree, show, merged, anc, changed):
     """--open-cards: (JSON object, rc, UNMARKED lines). The accepted cards that
-    gate no finder and are unmerged at the ref are P3's input; an accepted card
+    gate no finder and are unmerged at the ref are P3's input. An accepted card
     with no boolean `gates_finders` could be either, so it is named and the
     listing fails (rc 1) rather than printing a list that omits it."""
     out = []
@@ -503,8 +508,8 @@ def p3_input(rnd, tree, show, merged, anc, changed, roster):
 def open_cards_cli():
     """(marked, unmarked): `--open-cards --round 8` run whole, as a subprocess
     of this file, on two commits of a scratch repository whose round-8 record
-    differs only in C2 and C3's `gates_finders`: booleans in the first, absent
-    and the string "true" in the second. C1 is accepted, non-gating, unmerged.
+    differs only in C2 and C3's `gates_finders`. They are booleans in the first;
+    in the second they are absent and the string "true". C1 is accepted, non-gating, unmerged.
     Both commits carry one roster whose open group G1 is marked non-gating, so
     the group half lists G1 and names nothing UNMARKED: the exit code and the
     UNMARKED lines measured here are the card half's alone."""
@@ -643,8 +648,9 @@ def population(axes, tree, show):
         argument of a call that carries it), `lo` and `hi` literal or a starred range constant; they
         must agree. The defaults are every other value paired with the key: a dict's value for it, the
         argument after it in a call (the `_F` row's default), and the `default=` keyword of a call that
-        carries it; each must be a number (literal, or a constant in `file` or its const.py) unless the
-        row's `no_default` names it as a marker that presents none (`_SUGGESTED`). A declared value one
+        carries it. Each default must be a number (literal, or a constant in `file` or its const.py)
+        unless the row's `no_default` names it as a marker that presents none (`_SUGGESTED`).
+        A declared value one
         of them does not equal, a key presented with no widget or no default, widgets that disagree, a
         default that is no number, or a level other than the three, is UNREADABLE."""
         f, lv = ax["file"], ax.get("levels") or {}
@@ -775,7 +781,8 @@ def evaluation_self_test(tree, show):
         args = (8, (tree | set(files)) - set(drop), sh, merged, lambda a, b: (a, b) in (("old", "rev"), ("rev", "rev")),
                 lambda c: {"abc": {ME}, "old": {ME}}.get(c, set()))
         return check(*args) if check else evaluation_gaps(*args, parallel)
-    # --open-cards' report, the function main() prints: (JSON object, rc, UNMARKED lines).
+    # --open-cards' card half, (JSON object, rc, UNMARKED lines); main() prints it merged by
+    # p3_input.
     report = lambda ev=good, **kw: run(ev, check=open_cards_report, **kw)
     def beside(ev=good, **kw):
         """(gaps, ids of the cards building beside the finders) of one run."""
@@ -936,7 +943,8 @@ def population_self_test():
     nr = {"axis": "n", "kind": None, "no_read": "why", "builder": "G1"}
     every = pop(tup("T"), tup("D"), tup("L"), binary, glob, cmp, nr)
     # Line 3 is a defaults dict, line 4 the `_F` rows (a default argument, a positional after the widget that is
-    # no default, and the `_SUGGESTED` marker that presents none), line 5 a wizard defaults dict, line 8 a key-only tuple that pairs the key with no value.
+    # no default, and the `_SUGGESTED` marker that presents none). Line 5 is a
+    # wizard defaults dict, line 8 a key-only tuple that pairs the key with no value.
     flow2 = ("RANGE_L = (0.01, 1.0)\nW = {CONF_A: _number(20, 1000, 5, 'm2')}\nQD = {CONF_A: D_A, CONF_Q: 1}\n"
              "R = (_F('t', CONF_V, D_V, _number(50, 1400, 10, 'L'), 'tank'), _F('m', CONF_L, _SUGGESTED, _number(*RANGE_L, 0.01)))\n"
              "WZ = {CONF_L: D_L}\nW2 = {CONF_D: _number(50, 1400, 10)}\nR2 = (_F('u', CONF_D, D_V, _number(50, 1300, 10)),)\n"
@@ -1164,11 +1172,11 @@ def main():
             "a prefix the enumerator prints and no D17 seat owns is refused": not r_e17 and "axis kind ['planted-prefix']" in o_e17,
         }
         print(f"   D16 and D17 arms: {sum(new_dims.values())}/{len(new_dims)} held")
-        # Coverage arms, each refused by the path it must name, so a broad
-        # exclusion cannot satisfy an arm by rc alone. D10 is the one universe
-        # that alone holds py.typed; stripping every tests/ and blueprints/ glob
-        # is the shape scopes.json had before the suite and the blueprints were
-        # measured; excluding a covered path is classifying it twice.
+        # Coverage arms. The universe drops are refused by the path each must name, so a
+        # broad exclusion cannot satisfy them by rc alone; the other coverage arms read only
+        # the return value. D10 is the one universe that alone holds py.typed; stripping
+        # every tests/ and blueprints/ glob is the shape scopes.json had before the suite
+        # and the blueprints were measured; excluding a covered path is classifying it twice.
         PKG = "custom_components/heatpump_optimizer/"
         nulls = PKG + "optimizer.py"
         no_d10 = copy.deepcopy(scopes)
@@ -1215,8 +1223,9 @@ def main():
             uncited_harnesses({HARNESS_DIR + "p.py": f'"""Planted: {s}.md rule."""\n'}, {s: ""}) == [(HARNESS_DIR + "p.py", BRIEF_DIR + s + ".md")]
             for s in stems)
         print(f"   harness-citation arm over {len(stems)} briefs: {cov[every]}")
-        # Ledger dimensions: the per-seat unit cap and the documentation line,
-        # each refused by what it must name, against text_ledger's real units.
+        # Ledger dimensions: the per-seat unit cap and the documentation line, against
+        # text_ledger's real units. The two dead or unreasoned `static` arms read only the
+        # return value; the others are refused by what they must name.
         def _q(bad, tr=None, un=None):
             o = io.StringIO()
             with contextlib.redirect_stdout(o):
@@ -1257,9 +1266,9 @@ def main():
         print(f"   ledger arms: live {live_l}, cap refused {not r_cap}, line refused {not r_un}/{not r_both}/{not r_dead}/{not r_bare}; "
               f"D5 at its cap {r_eq}, one under refuses {top5} {not r_lo}")
         # D5's comment line (fix review 3571, class-open): the verdict's plant, a committed
-        # .claude/workflows/zz-planted.js holding one comment, is now a unit of a D5 seat; the same
-        # plant in .claude/ (another dimension covers it, D5 does not) is refused by name; and the D6 null control,
-        # dev/zz-planted.md, is still refused by D6's own line.
+        # .claude/workflows/zz-planted.js holding one comment, is now a unit of a D5 seat. The same
+        # plant in .claude/ (another dimension covers it, D5 does not) is refused by name. The D6
+        # null control, dev/zz-planted.md, is still refused by D6's own line.
         PIN, POUT, PMD = ".claude/workflows/zz-planted.js", ".claude/zz-planted.js", "dev/zz-planted.md"
         planted_units = lambda dim, f: 1 if f in (PIN, POUT) and dim == "D5" else units(dim, f)
         def d5_total(tr):
@@ -1296,8 +1305,8 @@ def main():
                     "and refuses an uncited brief-named harness": uncited_refused})
         print(f"   default verdict: live {live}, no D10 refused {no_d10_refused}, uncited refused {uncited_refused}")
         # The default invocation, run whole as a subprocess of this file with
-        # --repo/--ref: the live scopes exit 0, and the scopes with the blueprints/**
-        # glob dropped from every universe that names one exit 1 naming a blueprint, both printing
+        # --repo/--ref: the live scopes exit 0. The scopes with the blueprints/**
+        # glob dropped from every universe that names one exit 1 naming a blueprint. Both print
         # verdict()'s citation line. So coverage cannot fall out of main()'s exit
         # code, and that exit is verdict()'s, whose citation arm is pinned above.
         no_bp = copy.deepcopy(scopes)
@@ -1321,7 +1330,7 @@ def main():
         # --round 1 exits 1 naming the file while the run without --round
         # (above) exits 0: the refusal is --round's and reaches the exit code.
         # The two records --round reads are tracked files of the round that
-        # writes them: with one of each in the tree the live scopes still cover
+        # writes them. With one of each in the tree the live scopes still cover
         # it, and an exclusion table without their directory names every record
         # under it, the ones earlier rounds wrote included. So a round that
         # follows 0018 section 6 is not refused by coverage.

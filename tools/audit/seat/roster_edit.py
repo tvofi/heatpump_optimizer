@@ -28,8 +28,8 @@
 Two recorded JSON breakages came from editing the roster as text; every op
 here loads the whole roster, validates the change, and dumps it again with
 the file's own formatting (indent=1, ASCII-escaped, no trailing newline --
-`dump` below), so an edit cannot unbalance the file. THE ROUND-TRIP RULE: a
-no-op edit must reproduce the roster's bytes exactly; the self-test pins it
+`dump` below). So an edit cannot unbalance the file. THE ROUND-TRIP RULE: a
+no-op edit must reproduce the roster's bytes exactly. The self-test pins it
 with hand-written fixture bytes, because a dump that does not match the
 file's live formatting rewrites every one of its 7503 lines on ANY edit (a
 naive `json.dump(..., indent=2)` did exactly that).
@@ -40,14 +40,14 @@ directory's repository) at `origin/<--branch>` when that exists, else at
 IT MADE (`<sha>:refs/heads/<--branch>`), never by a local branch name. Every
 worktree of one repository shares its local branches, so a named branch is
 one a concurrent run can reset under this one (`checkout -B` at git 2.38
-moves a branch another worktree has checked out): on 2026-10-21 a run
+moves a branch another worktree has checked out). On 2026-10-21 a run
 printed "pushed ... at b622ec9f1" with rc 0 while the push it made sent a
 rival's commit and no ref on origin ever held b622ec9f1.
 
 THE PUSH RACE. A push origin refuses because `origin/<--branch>` moved
 since this run's base (a rival landed in the lint window) re-fetches,
 re-applies the op on the new tip, re-lints and pushes again, at most
-PUSH_ATTEMPTS times; then it refuses with rc 2, saying nothing of the edit
+PUSH_ATTEMPTS times. Then it refuses with rc 2, saying nothing of the edit
 reached origin. Never a force push. A refused push with origin unmoved is no
 race and refuses at once. An existing worktree with uncommitted changes, or
 whose HEAD is on no origin ref (an unpushed edit), is refused,
@@ -68,7 +68,7 @@ checkout has that file, otherwise `tools/policy/brief_lint.mjs`. The probe
 is the checkout, not the process cwd: a branch that has moved the script
 still lints with the copy main holds. Without `--lint-cwd`, the tool checks
 out one itself; with it, the tool verifies the directory's HEAD still equals
-origin/main and refuses otherwise -- the stale-worktree phantom-error trap:
+origin/main and refuses otherwise. That is the stale-worktree phantom-error trap:
 a checkout main has moved past is a lint the tree no longer runs. An edit
 whose brief text the linter refuses is refused at the same gate, before
 anything reaches GitHub.
@@ -83,12 +83,12 @@ Ops (all group ids must exist, except append-group which must not):
                `set-stage <G>: done -> carries-open (<n> pending carries)`,
                rc 0 -- never a refusal (#2733): roster_lib.closing_stage,
                the predicate roster_sync's merge shares (set-resume --field
-               stage reads it too); a closed stage (`done`, `rca-done`) --
+               stage reads it too). A closed stage (`done`, `rca-done`) --
                here or through set-resume --field stage -- whose group owns
                an open issue nothing else would own is written
                `carries-open` instead and printed HELD (carry_audit's
-               `orphaned`, the `sweep --issues` test; issue states from
-               `gh`, or `--issue-state FILE`);
+               `orphaned`, the `sweep --issues` test). Issue states come from
+               `gh`, or `--issue-state FILE`;
   wire-issue   appends an integer issue (to `fixes` with --field fixes),
                refusing a duplicate;
   unwire-issue removes an integer from `issues` (default) or, with
@@ -104,7 +104,7 @@ Ops (all group ids must exist, except append-group which must not):
   edit-brief   replaces the brief (an @file argument reads the file);
   append-carry appends to the group's carry list, refusing an exact repeat
                and a destination that is closing (a DONE_STAGES stage, or
-               `absorbed`, naming `absorbed_into` where it has one); a
+               `absorbed`, naming `absorbed_into` where it has one). A
                destination with `resume.pr` set takes the carry and prints
                `WARN carry to <G>: PR #<n> is open on it`. No gh call;
   set-resume   sets one resume field -- the free-text state a session
@@ -115,7 +115,7 @@ Ops (all group ids must exist, except append-group which must not):
                refusing an unknown group, a self-edge, a repeated edge and
                a cycle in the resulting after-graph;
 THE PRIVACY GATE. Every text an op adds (the same added_texts the triage gate
-judges, plus a set-resume value) is run through ref_privacy.leaks, so a carry
+judges, plus a set-resume value) is run through ref_privacy.leaks. So a carry
 naming a host path is refused at the op with a scrub hint, not at the
 landing of the roster on main.
 
@@ -126,7 +126,7 @@ sourced that cites no ACCEPT ruling. The text judged is what this write ADDS (a 
 carries, a changed brief, an appended carry), so every caller of
 `write_roster()` -- this file's ops and roster_sync.py's carries -- passes it.
 Text is proposal-sourced when it names one (`triage P<n>`, `proposal P<n>`,
-any case); a citation is `triage: dev/programme/triage/<file>.md#P<n>`, read
+any case). A citation is `triage: dev/programme/triage/<file>.md#P<n>`, read
 from the edit's base (the roster branch) and else from origin/main, and must
 name a `## P<n>:` entry whose `Verdict:` is ACCEPT. A citation that does not
 resolve is refused whether or not the text names a proposal.
@@ -134,7 +134,7 @@ resolve is refused whether or not the text names a proposal.
   drop-carry   removes one carry entry by 0-based index or by the one entry
                containing --match TEXT (or, among several containing it, the
                one equal to it), refusing an absent carry, an index
-               out of range, no match and an ambiguous match; dropping the
+               out of range, no match and an ambiguous match. Dropping the
                last entry leaves the `carry` list empty, never removing the
                key (27 of the 91 live groups carry `"carry": []`, and none
                omits it, so the key's presence is the file's own shape).
@@ -710,7 +710,7 @@ def op_drop_carry(roster, group, index=None, match=None):
 def _carry_index(g, index, match, op):
     """The one carry entry `op` names: by 0-based index or by the one entry
     containing `match`, or the one entry equal to it when several contain it
-    (a bare carry kept beside its "From #N, ..." duplicate); absent, out of
+    (a bare carry kept beside its "From #N, ..." duplicate). Absent, out of
     range, unmatched and ambiguous refuse."""
     group, carry = g.get("group"), g.get("carry") or []
     if not carry:
@@ -808,9 +808,9 @@ def apply_op(roster, op, group, value, field, at_sha, match=None, rel="",
 
 def close_discharged(roster, group, legacy) -> bool:
     """After a mark: a `carries-open` group the mark left owing no carry is
-    written as `set-stage done` writes it (`_closing`; the caller then runs
+    written as `set-stage done` writes it (`_closing`). The caller then runs
     `hold_done`, so a group that would orphan an open issue stays held and the
-    issues are printed). It closes the record lag `roster_lib.discharged`
+    issues are printed. It closes the record lag `roster_lib.discharged`
     otherwise leaves for a hand `set-stage done` (tvofi 2026-11-07, proposal
     1). Any other stage is untouched: an unmerged group's brief is undone."""
     g = _need(roster, group)
@@ -850,10 +850,10 @@ def _stage_why(stage, rel, group):
 
     THE VOCABULARY BARRIER (R10-ORCH-ROSTER-SCHEMA). A stage word is legal only
     if `roster_lib.STAGE_KIND` classifies it: every classified derivable word is
-    one the reconciler may close (a merge makes it `done`), a live claim is one
+    one the reconciler may close (a merge makes it `done`). A live claim is one
     it closes on the merge, and a disposition is one it deliberately leaves
     alone. A word outside the registry is one the writer and the reader would
-    have to agree on twice -- the drift that put `in-review` in a roster with no
+    have to agree on twice. That is the drift that put `in-review` in a roster with no
     rule to close it, and `XS` in a roster the planner could not price.
     """
     if stage in roster_lib.STAGES:
@@ -1186,8 +1186,8 @@ def prepare_worktree(checkout, ref, branch, wt, discard=None) -> "tuple[str, str
 
 #: Four attempts, sleeping between them. A ref-lock race lasts the
 #: milliseconds between another process's read and write of one
-#: remote-tracking ref, so the first sleep is already longer than the window;
-#: the measured rate (about 1 pass in 100, the beat log) puts four
+#: remote-tracking ref, so the first sleep is already longer than the window.
+#: The measured rate (about 1 pass in 100, the beat log) puts four
 #: independent attempts near 1e-8. Past the bound the refusal stands.
 FETCH_ATTEMPTS = 4
 FETCH_BACKOFF = (0.25, 0.5, 1.0)
@@ -1318,7 +1318,7 @@ def lint_gate(checkout, lint_cwd, roster_path, base_text=None):
     """brief_lint from a fresh origin/main checkout. Returns (ok, detail).
 
     With `base_text` (the roster as the write found it) the gate refuses only
-    the ERROR lines the same lint over that base does not print: a merge to
+    the ERROR lines the same lint over that base does not print. A merge to
     main that moves a line one brief cites must not stop a write that never
     touches that brief (P435). Each pre-existing error is returned in `detail`
     as a WARN naming its group, for the owner to re-pin."""
@@ -1390,7 +1390,7 @@ def write_roster(checkout, ref, branch, worktree, roster_path, msg, push,
 
     `edit(roster, rel)` applies the caller's ops to the roster loaded at the
     base, `rel` being that roster's path (so a refusal names it), and returns
-    whether there is anything to write; it is re-run on every attempt of a push
+    whether there is anything to write. It is re-run on every attempt of a push
     race, so the edit lands on the tip it is pushed onto.
     Returns 0 or 3 (the lint gate refused); a failed git command, or a race
     lost PUSH_ATTEMPTS times, raises Refuse, which each caller prints.
@@ -1654,7 +1654,7 @@ def batch_edit(edits):
 def check_op(checkout, argv, ref, branch) -> "str | None":
     """Why the editor refuses the op `argv` at the roster's origin tip, else
     None: the parser, then the op and the write path's triage and privacy
-    gates, on the roster at origin/<branch> (origin/<ref> before the branch
+    gates. They run on the roster at origin/<branch> (origin/<ref> before the branch
     exists), in a throwaway detached worktree -- no lint, commit or push. The
     enqueue verb's check (roster_queue.py enqueue); the caller fetches."""
     err = io.StringIO()
@@ -1688,7 +1688,7 @@ LANE_ENV, LANE_VALUE = "HPO_ROSTER_LANE", "queue-runner"
 STRUCTURAL_OPS = ("wire-issue", "unwire-issue", "edit-brief", "append-carry",
                   "set-after", "drop-carry", "set-source", "set-field", "move-finding")
 #: The queue's two op classes (roster_queue.py drains gating ops first in each
-#: pass): an op a dispatch reads -- a stage, a resume field, an after-edge, a
+#: pass). An op a dispatch reads -- a stage, a resume field, an after-edge, a
 #: new group, and a gate field -- is gating; every other op is bookkeeping.
 #: This table decides; a `class=` word on a queue line is only informational.
 GATING_OPS = ("set-stage", "set-resume", "set-after", "append-group")
@@ -3229,7 +3229,7 @@ def _self_test() -> int:
     # THE PUSH RACE (R10-ROSTER-PUSH-RACE). Two seats edit one branch through
     # one --checkout repository, whose local branches every worktree of it
     # shares. On 2026-10-21 one run printed "pushed ... at b622ec9f1" with rc
-    # 0 while no ref on origin ever held that commit: the rival's checkout -B
+    # 0 while no ref on origin ever held that commit. The rival's checkout -B
     # had reset the shared local branch, and the push by branch NAME sent the
     # rival's commit. The rival lands here inside this run's lint window --
     # the real one takes ~40 s -- through the same checkout (drv).
@@ -3525,7 +3525,7 @@ def _self_test() -> int:
 
     # --- P435 through an op: write_roster hands the gate the roster it found,
     # so a not-done brief already failing the lint (a merge moved the line it
-    # cites) does not stop an unrelated write; the same op adding a new bad
+    # cites) does not stop an unrelated write. The same op adding a new bad
     # citation still refuses. The lint is `errlint` (one ERROR per plant).
     seed4 = Path(tmp, "seed4")
     seed4.mkdir()

@@ -29,8 +29,7 @@ THE RULESET-OFF WINDOW (tvofi 2026-10-23, R10 mandate 6329234399), the order ste
         copy that no longer hashes to F.sha256.
 
 WHO RUNS IT. `--apply` and `--rollback` are tvofi's, as the repository owner,
-at PR 2's merge (plans/ci-layout PLAN.md section 3; DESIGN-REVIEW.md section
-4). CI runs only `--self-test`, offline over tools/ci/fixtures/ruleset/. All
+at PR 2's merge. CI runs only `--self-test`, offline over tools/ci/fixtures/ruleset/. All
 I/O is `gh api` as the caller, through one injectable runner, so the
 self-test drives every arm with a fake and no network.
 
@@ -190,7 +189,8 @@ def diff(a: dict, b: dict, la: str, lb: str) -> str:
 
 
 def preconditions(gh, live: dict, staged: dict | None, head: str | None, pr: int | None):
-    """(name, ok, detail) for each of DESIGN-REVIEW.md 4 item 3's five reads."""
+    """(name, ok, detail) for five reads: staged-hash, gate-at-head, caller-is-owner,
+    main-push-idle and queue-drained."""
     out = []
     if staged is None:
         out.append(("staged-hash", None, "not evaluated: no --staged"))

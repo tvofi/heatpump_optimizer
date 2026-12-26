@@ -50,9 +50,9 @@
 // rather than filing nothing in silence. A missing `WOULD OPEN:` summary line
 // means the file is not a histogram at all, and that refuses too.
 //
-//   node .claude/workflows/friction_issues.mjs --stats-file <path> --since <ref>
-//   node .claude/workflows/friction_issues.mjs --stats-file <path> --since <ref> --dry-run
-//   node .claude/workflows/friction_issues.mjs --self-test
+//   node tools/policy/friction_issues.mjs --stats-file <path> --since <ref>
+//   node tools/policy/friction_issues.mjs --stats-file <path> --since <ref> --dry-run
+//   node tools/policy/friction_issues.mjs --self-test
 //   node tools/policy/friction_issues.mjs --window <iso>   # the weekly window's start, one SHA
 //
 // --dry-run performs the read-only half against the live repository (the

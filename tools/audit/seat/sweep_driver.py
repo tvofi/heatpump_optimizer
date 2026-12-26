@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 """The probe's sweep driver: starts `gate.py --sweep --run <id>` where `workflow_run` cannot.
 
-DESIGN-P2.md section 10 (R4-2), N5-1. `gate-sweep.yml` fires only from the default branch, so
+`.github/workflows/gate-sweep.yml` fires only from the default branch (see its header), so
 on a probe PR a seat runs this beside it, with its own token. It only READS (`gh api`, GET):
 the child's re-runs are the only writes. Every POLL s (never under 60, tvofi 2026-10-19) it
 lists the PR's `ci.yml` runs at the live head and, per run, reads each attempt up to
-`run_attempt` it has not yet swept (N5-1: attempts, not status transitions, since the next
-attempt may be running when a poll looks). A completed attempt starts one concurrent child:
+`run_attempt` it has not yet swept. It counts attempts, not status transitions, since the
+next attempt may be running when a poll looks. A completed attempt starts one concurrent child:
 only attempt 1 under --nochain, every attempt under --chain. An attempt first seen already
 superseded is logged `superseded=1`. One log line per sweep, when its child ends.
-Before each poll it reads /rate_limit and backs off below 20 % remaining, and on any 403
-(A1 item 5). Exits once every run is completed, no child lives and 900 s passed without a
+Before each poll it reads /rate_limit and backs off below 20 % remaining, and on any 403.
+Exits once every run is completed, no child lives and 900 s passed without a
 completion.
 
     python3 tools/audit/seat/sweep_driver.py --repo O/R --pr N --nochain|--chain \
@@ -55,7 +55,7 @@ def spawn(argv, env=None):
 
 def child_env(repo, environ=os.environ, run=subprocess.run):
     """The child's environment. `gate.py --sweep` hands sweep.main `--run <id>` alone, and
-    ghapi reads GITHUB_TOKEN or GH_TOKEN, so off Actions the repository and the token reach
+    ghapi reads GITHUB_TOKEN or GH_TOKEN. So off Actions the repository and the token reach
     the child only here: GITHUB_REPOSITORY is the driver's --repo, and the seat's `gh` token
     is taken once when neither variable is set."""
     env = dict(environ, GITHUB_REPOSITORY=repo)

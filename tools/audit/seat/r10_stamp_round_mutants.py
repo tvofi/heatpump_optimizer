@@ -22,9 +22,9 @@ Plants, one per predicate of decision 0016's `next_version` and its wiring:
     python3 tools/audit/seat/r10_stamp_round_mutants.py --self-test
 
 Null control: `--null` runs the self-test with no plant, which must print
-rc=0 fails=0; given a base revision it also prints every patch and minor bump
+rc=0 fails=0. Given a base revision it also prints every patch and minor bump
 over a version grid from that revision's stamp.py and from the tree's, through
-`next_version` where it exists, and reports `RESULT null grid=<n> differ=<d>`:
+`next_version` where it exists. It reports `RESULT null grid=<n> differ=<d>`, where
 d=0 is patch and minor behaving exactly as before. `--self-test` does not run
 the plants and pins the preconditions instead: every anchor occurs exactly
 once in the target, and the grid comparison counts a planted difference.
