@@ -318,6 +318,9 @@ INERT = (
     "CODE_OF_CONDUCT.md",
     ".github/ISSUE_TEMPLATE/",
     "NOTICE",
+    # The install replay (R12-OWNER-INSTALL-REPLAY): two interpreters and a
+    # previous release, run by hand. No gate script runs or reads it.
+    "tools/replay/install_replay.py",
     # docs/ except the handover (HANDOVER_DIR below) and the pages a gate
     # script pins (INERT_EXCEPT below, #937 and #939) -- the same split
     # README.md, RELEASE_NOTES.md and tests/README.md needed before it.
