@@ -1,7 +1,12 @@
 {
   "job_id": "design-r12-owner-assistant-guide-figures-r2",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-4",
-  "claimed_at": "2026-12-26T17:02:58Z",
-  "updated_at": "2026-12-26T17:02:58Z"
+  "commit": "ff5889b2d4a4d7fac2c3cd25b36c17996a9f0889",
+  "pushed_refs": {
+    "refs/heads/design/r12-owner-assistant-guide-figures": "ff5889b2d4a4d7fac2c3cd25b36c17996a9f0889",
+    "refs/heads/handoff-body/design-r12-owner-assistant-guide-figures": "3984c8dbb33bea6b65f781de74481468c03a0ec7"
+  },
+  "note": "Revised design-only note r2 addressing all 5 revise points and notes from verdict 358ab961; 66 citations checked, privacy guard passed.",
+  "updated_at": "2026-12-26T17:09:03Z"
 }
