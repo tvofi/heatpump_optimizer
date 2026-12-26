@@ -1,0 +1,2375 @@
+{
+"LICENSE": [
+"scoped",
+[],
+true
+],
+"SECURITY.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/config/bugclasses.json": [
+"scoped",
+[
+"tests/entities.py"
+],
+false
+],
+"dev/audit/config/bundles.json": [
+"scoped",
+[],
+true
+],
+"dev/audit/config/ci_priority.json": [
+"scoped",
+[
+"tests/entities.py"
+],
+false
+],
+"dev/audit/config/class_ratchet.json": [
+"scoped",
+[
+"tests/class_ratchet.py"
+],
+false
+],
+"dev/audit/config/finding.schema.json": [
+"scoped",
+[],
+true
+],
+"dev/audit/config/identities.json": [
+"scoped",
+[],
+true
+],
+"dev/audit/config/objective.json": [
+"scoped",
+[
+"tests/card.mjs",
+"tests/entities.py",
+"tests/plan_view.py"
+],
+false
+],
+"dev/audit/config/rotation.json": [
+"scoped",
+[],
+true
+],
+"dev/audit/config/scopes.json": [
+"scoped",
+[
+"tests/entities.py"
+],
+false
+],
+"dev/audit/config/supported_installs.json": [
+"scoped",
+[
+"tests/card.mjs",
+"tests/config_flow_steps.py",
+"tests/doc_claims.py",
+"tests/features_plan.py",
+"tests/features_surface.py",
+"tests/plan_view.py"
+],
+false
+],
+"dev/audit/rca/1985/entries.txt": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/1985/seq.txt": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/1985/stats_v6.7.16.txt": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/1985/timeline_all.txt": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/1985/verdicts_since_0916.txt": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/2028/contract_runs.txt": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/2028/next_verdict_own_commits.txt": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/2028/timeline_minutes.txt": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/2028/verdicts_review_refs.tsv": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/N-orphaned-handoff.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R10-FRICTION-GATE-SCOPING.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R10-HANDOFF-PREPR-BOUNCE.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R10-N-confounded-learner.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R10-N-log-flood.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R10-N-move-stale-path.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R10-N-no-expiry.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R10-N-staleness.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R10-N-structure-blind.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R10-N-vocabulary-drift.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R10-RCA-2205.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R10-RCA-2671-WAVE-SCRIPT.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R10-RCA-BODY-CHECK-PARITY.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R10-RCA-BODY-LINT.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R10-RCA-BUFFER-STORE.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R10-RCA-CI-RATCHET-RUN-NAME.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R10-RCA-CI-RED.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R10-RCA-CLASS-OPEN.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R10-RCA-CLOSURE-ARGV.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R10-RCA-CLOUD-ENTITIES-ENV.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R10-RCA-CODESCAN-WAIT.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R10-RCA-COP-PARTLOAD.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R10-RCA-COP-UNMEASURED.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R10-RCA-FAMILY-FIGURE-BLOCK-STALE.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R10-RCA-FAMILY-FLAKY-SELFTEST.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R10-RCA-FAMILY-PIPEFAIL-SIGPIPE.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R10-RCA-FAMILY-POLICY-DOCS-TIMEOUT.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R10-RCA-FAMILY-RELAY-SERIAL-UPDATE.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R10-RCA-FAMILY-SCRATCH-INSTRUMENTS.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R10-RCA-FAMILY-SELFTEST-SCOPE-DRIFT.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R10-RCA-FEATURES-WEEKEND-CLOCK.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R10-RCA-FIXER-MD-KEY.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R10-RCA-FIXER-NOBODY-STALL.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R10-RCA-FRICTION-CLAIM-FALSE.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R10-RCA-FRICTION-OTHER-FAMILY-P2.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R10-RCA-FRICTION-REGRESSION.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R10-RCA-FRICTION-RESIDUE.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R10-RCA-FRICTION-SWEEP.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R10-RCA-GATE-LEASE-FLAKE.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R10-RCA-HARNESS-FRICTION.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R10-RCA-HEADMOVED.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R10-RCA-HOTFIX-BATCH-ERREXIT.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R10-RCA-INERT-CLOSURE-RECORDING.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R10-RCA-INERT-PREDICT.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R10-RCA-JIDOKA-YIELD.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R10-RCA-MAIN-SELFTESTS-RED.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R10-RCA-MERGE-SUBJECT-CLASS-OPEN.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R10-RCA-MUTATION-SURVIVOR.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R10-RCA-MUTATION-VACUOUS.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R10-RCA-OPEN-PREPR-SLOW.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R10-RCA-ORCH-CONTINUITY.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R10-RCA-OTHER-UNTAUGHT.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R10-RCA-OWED-UNACTIONED.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R10-RCA-PREPR-DARWIN-SELFTEST.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R10-RCA-PREPR-HEAD-GRADERS.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R10-RCA-PUSHER-CENSUS-ESCAPE.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R10-RCA-RAISE-GATE-GRAMMAR.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R10-RCA-REPLAY-CLASS-RERECORD.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R10-RCA-ROOT-CAUSE-DETECTABLE.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R10-RCA-ROSTER-SYNC-ORPHANS.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R10-RCA-SAV-ESTIMATE.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R10-RCA-SELFTEST-SCOPE-DRIFT.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R10-RCA-SETPOINT-LATCH-DEADLOCK.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R10-RCA-STAMP-CLAIM-CONFLICT.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R10-RCA-SWEEP-SETTLE-LOOP.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R10-RCA-SWEEP-TOKEN-ACTOR.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R10-RCA-TICK-BLIND.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R10-RCA-TRAIN-RAISE-HOLD.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R10-RCA-coverage-base-reuse.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R10-RELAY-REPLAY.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R11-CARRY-UNTAUGHT-KEYING.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R11-CIRED-INHERITED.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R11-FRICTION-CLASS-OPEN.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R11-FRICTION-FIXER-MD.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R11-FRICTION-HEAD-MOVED.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R11-FRICTION-MUTATION.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R11-FRICTION-RED-AT-REVIEW.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R11-FRICTION-UNTAUGHT.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R11-N-comment-style.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R11-N-confounded-learner.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R11-N-copy-style.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R11-N-dead-input.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R11-N-dropped-refresh.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R11-N-duplicated-rule.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R11-N-entity-metadata.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R11-N-entry-data-placement.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R11-N-finally-return.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R11-N-instrument-locator.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R11-N-inverted-aggregate.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R11-N-leaf-imports-solver.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R11-N-missing-unit-scale.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R11-N-mode-coupled-write.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R11-N-objective-as-money.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R11-N-orphan-doc.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R11-N-partial-payload-parse.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R11-N-partial-window-extrapolation.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R11-N-stale-step-actuation.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R11-N-step-grid.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R11-N-swallowed-failure.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R11-N-table-value.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R11-N-unbounded-retention.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R11-N-uncleared-issue.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R11-N-unload-return.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R11-N-unordered-tiebreak.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R11-N-unreleased-hold.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R11-N-untranslated-splice.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R11-N-wrong-law.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R11-RCA-3729-OPEN-AXIS.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R11-RCA-BOTMERGE-ROW.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R11-RCA-CLASS-I1.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R11-RCA-CLASS-I2.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R11-RCA-CLASS-OPEN-AXIS-D12.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R11-RCA-CLASS-OPEN.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R11-RCA-CLOSURES-VERIFY-EIGHT.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R11-RCA-ENOBUFS.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R11-RCA-MODEX.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R11-RCA-MUTATION-VACUOUS.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R11-RCA-SELFTEST-TABLE-DRIFT.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R12-FRICTION-CLASS-OPEN.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R12-FRICTION-UNTAUGHT.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R12-FRICTION-absorb-verify.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R12-FRICTION-carry-audit.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R12-FRICTION-defect-root-cause.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R12-FRICTION-features-freeze.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R12-FRICTION-frugal-routing.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R12-FRICTION-gate-scoping.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R12-FRICTION-prepr-closures.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R12-FRICTION-seat-identity.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R12-OWNER-HOME-PATH.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R12-no-plan-held-back.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R9-CI-2.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R9-CI-BUDGET-RERECORD.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R9-CODEQL-SARIF-FIRST.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R9-I1.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R9-I3.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R9-I4.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R9-I5.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R9-N-cpu-gate-blind.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R9-N-future-instant.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R9-N-solve-recompute.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R9-NIGHTLY-MUTATION-BOUND.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R9-ORPHAN-HANDOFF.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R9-P1.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R9-P11.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R9-P2.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R9-P3.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R9-P5.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R9-P6.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R9-P9.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R9-RC-POSTREVIEW-MERGE.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R9-RC-PRCONTRACT.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R9-RC2-bug5-reboot.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R9-RCA-1736.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R9-RCA-1747.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R9-RCA-1869.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R9-RCA-1985.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R9-RCA-1990.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R9-RCA-2004.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R9-RCA-2028.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R9-RCA-ROW-STALE.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R9-RCA-TRAIN-SILENT-LAUNCH.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R9-RCA-TRAIN-WEDGE.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R9-RCA-bugclasses.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R9-RCA-prepr-tmp.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R9-RCA-stale-pins.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R9-RCA-stamp-race.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R9-RCA-stress-recording.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/R9-RO-PC1.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/RCA-BULK-1.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/RCA-BULK-2.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/RCA-BULK-3.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/RCA-BULK-4.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/bugclasses/conflicts_since_0920.tsv": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/bugclasses/merges.txt": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/bugclasses/replay.sh": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/bugclasses/scan.sh": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/bugclasses/with.log": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/bugclasses/without.log": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/ci-red/entries.py": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/ci-red/entries_v7.1.2.tsv": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/ci-red/stats_v7.1.2.txt": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/claim-false/items.tsv": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/claim-false/stats_v7.0.5.txt": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/gate-scoping/friction_lines.py": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/gate-scoping/friction_lines_88c6ad5.txt": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/gate-scoping/stats_v7.0.4_88c6ad5.txt": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/harness-friction/blocked_rounds.tsv": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/harness-friction/blocked_rounds_v7.0.4.tsv": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/harness-friction/rounds.py": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/harness-friction/stats_v7.0.0.txt": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/harness-friction/stats_v7.0.4.txt": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/harness-friction/verdict_first_lines.tsv": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/harness-friction/window_prs.txt": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/headmoved/hm.py": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/headmoved/hm2.py": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/headmoved/hm2_out.tsv": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/headmoved/hm3.py": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/headmoved/hm3_out.tsv": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/headmoved/hm4.py": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/headmoved/hm4_out.tsv": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/headmoved/hm5.py": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/headmoved/hm5_out.tsv": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/headmoved/hm6.py": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/headmoved/hm6_out.tsv": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/headmoved/hm_out.tsv": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/inherited_red.py": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/install-ratelimit.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/instrument-selftest-main-red.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/instrument-selftest-main-red/d5units.py": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/instrument-selftest-main-red/race_demo.out": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/instrument-selftest-main-red/race_demo.py": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/merge-subject-class-open/differential.mjs": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/mutation-survivor/mutblocks.py": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/mutation-survivor/mutblocks.tsv": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/mutation-survivor/pin2817.txt": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/mutation-survivor/pinsbefore.sh": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/mutation-survivor/stats_v7.0.4.txt": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/nightly-ha-pyspy-timeout.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/open_prepr_6d.sh": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/open_prepr_receipts-opens.tsv": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/open_prepr_receipts-tips.tsv": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/open_prepr_receipts.py": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/owed-unactioned/boards/tick-1904.txt": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/owed-unactioned/boards/tick-1912.txt": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/owed-unactioned/live.sh": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/owed-unactioned/live_out.txt": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/owed-unactioned/mutants.py": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/owed-unactioned/mutants_out.tsv": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/owed-unactioned/replay.py": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/owed-unactioned/replay_acked_out.tsv": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/owed-unactioned/replay_out.tsv": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/prepr-head-graders/attribute.sh": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/prepr-head-graders/demo.sh": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/prepr-head-graders/jobtime.py": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/prepr-head-graders/keycount.py": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/prepr-head-graders/mutants.py": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/prepr-head-graders/plant.sh": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/prepr-head-graders/plant_jobs.sh": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r10-ci-critpath-3.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r10-gate-busy-defer-2.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r10-gate-busy-defer-4.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r10-gate-defer-read-final.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r10-gate-stale-jobs.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r10-livehead-cancel.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r10-min-power-floor-STOP.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r10-process-worker-hang.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r10-rca-dependabot-stale-hash.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r10-rca-flush-dispatch.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r10-rca-restore-base-skew.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r10-rca-roster-drain-replay.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r10-relay-handoff-starvation.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-carries-open.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-carries-open/build_cases.py": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-carries-open/carry_forward_proto.py": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-carries-open/cases_control.tsv": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-carries-open/cases_defect.tsv": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-carries-open/cases_null.tsv": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-carries-open/census.out": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-carries-open/census.py": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-carries-open/disposed_census.txt": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-carries-open/dwell.out": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-carries-open/dwell.py": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-carries-open/make_overlay.py": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-carries-open/overlay/postmerge.py": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-carries-open/proto_tip.out": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-carries-open/r12_life.sh": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-carries-open/replay_main_mod_control.out": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-carries-open/replay_main_mod_defect.out": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-carries-open/replay_main_mod_null.out": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-carries-open/replay_overlay_control.out": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-carries-open/replay_overlay_defect.out": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-carries-open/replay_overlay_null.out": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-carries-open/replay_postmerge.py": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-carries-open/round_name_proto.out": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-carries-open/round_name_proto.py": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-carries-open/run_proto.sh": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-carries-open/timeline.out": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-carries-open/timeline.py": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-cired-inherited/blocked.in": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-cired-inherited/blocked.out": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-cired-inherited/inh_census.out": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-cired-inherited/inh_census.py": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-cired-inherited/null20.in": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-cired-inherited/null20.out": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-cired-inherited/replay.sh": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-class-open-axis/blocks.py": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-class-open-axis/d12_reach.py": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-codeql-cap.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-codeql-cap/census.out": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-codeql-cap/census.py": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-codeql-cap/extract_vs_lines.out": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-codeql-cap/extract_vs_lines.sh": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-codeql-cap/fetch_jobs.sh": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-codeql-cap/jobs.tsv": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-codeql-cap/p1_null20.out": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-codeql-cap/p1_shadow.out": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-codeql-cap/p1_shadow.py": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-codeql-cap/phases.out": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-codeql-cap/phases.py": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-friction-families/agg.txt": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-friction-families/aggregate.py": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-friction-families/analyze.mjs": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-friction-families/carry-replay-r12.txt": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-friction-families/carry-replay.txt": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-friction-families/carry_replay.sh": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-friction-families/fetch_cache.py": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-friction-families/fixer-friction-A.txt": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-friction-families/fixer-friction-B.txt": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-friction-families/friction_dump.mjs": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-friction-families/head-kind.txt": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-friction-families/head_kind.py": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-friction-families/loop_ledger_dir.txt": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-friction-families/perpr-A.tsv": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-friction-families/perpr-B.tsv": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-friction-families/red-timing.txt": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-friction-families/red_timing.py": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-friction-families/rework-overlap.txt": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-friction-families/rework.txt": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-friction-families/rework_delta.py": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-friction-families/rework_overlap.py": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-friction-families/stats-A.txt": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-friction-families/stats-B.txt": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-friction-families/themes.py": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-process-flow-shipped-defect.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-rca-class-i1/drain_logs_index.txt": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-rca-class-i1/drain_replay.out": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-rca-class-i1/drain_replay.py": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-rca-class-i1/fetch_drain_logs.sh": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-rca-class-i1/fold_status.py": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-rca-class-i1/fold_status_92d38ecb64.out": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-rca-class-i1/fold_status_fa284cd457.out": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-rca-metric-gamed.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r11-tests-red-at-review.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r12-early-red/dispatches.json": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r12-early-red/reading.txt": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r12-friction-keys/absorb-verify.txt": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r12-friction-keys/entries.txt": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/r12-friction-keys/posted_verdicts.py": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/ratelimit-recur.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/regression/items.tsv": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/regression/stats_v7.0.4.txt": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/relay_handoff_lag.py": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/topic-family.md": [
+"scoped",
+[],
+true
+],
+"dev/audit/rca/v6612-root-cause.md": [
+"scoped",
+[],
+true
+],
+"dev/governance/config/cfr_exclusions.json": [
+"scoped",
+[
+"tests/entities.py"
+],
+false
+],
+"dev/governance/config/corpus_excluded.json": [
+"scoped",
+[],
+true
+],
+"dev/governance/config/machinery_budgets.json": [
+"scoped",
+[
+"tests/entities.py"
+],
+false
+],
+"dev/governance/config/machinery_target_budgets.json": [
+"scoped",
+[],
+true
+],
+"dev/governance/config/new_file.json": [
+"scoped",
+[],
+true
+],
+"dev/governance/config/outside_contributors.json": [
+"scoped",
+[],
+true
+],
+"dev/governance/config/policy_budgets.json": [
+"scoped",
+[],
+true
+],
+"dev/governance/config/policy_known_bad.json": [
+"scoped",
+[
+"tests/entities.py"
+],
+false
+],
+"dev/governance/decisions/0001-session-policy-merge-grant.md": [
+"scoped",
+[],
+true
+],
+"dev/governance/decisions/0002-self-witnessed-proxy-assertion.md": [
+"scoped",
+[],
+true
+],
+"dev/governance/decisions/0003-enumerate-what-you-may-ignore.md": [
+"scoped",
+[],
+true
+],
+"dev/governance/decisions/0004-an-assertion-can-be-correct-and-never-run.md": [
+"scoped",
+[],
+true
+],
+"dev/governance/decisions/0005-no-codeowners-while-one-identity-authors-and-approves.md": [
+"scoped",
+[],
+true
+],
+"dev/governance/decisions/0006-policy-merge-grant-regranted-to-the-local-session.md": [
+"scoped",
+[],
+true
+],
+"dev/governance/decisions/0007-after-this-session-owner-approval-per-pull-request.md": [
+"scoped",
+[],
+true
+],
+"dev/governance/decisions/0008-a-seat-identity-distinct-from-the-owner.md": [
+"scoped",
+[],
+true
+],
+"dev/governance/decisions/0009-agent-identities-for-author-and-approver.md": [
+"scoped",
+[],
+true
+],
+"dev/governance/decisions/0010-merge-commits-on-main.md": [
+"scoped",
+[],
+true
+],
+"dev/governance/decisions/0011-app-authored-identity.md": [
+"scoped",
+[],
+true
+],
+"dev/governance/decisions/0012-process-diet-and-round-cadence.md": [
+"scoped",
+[],
+true
+],
+"dev/governance/decisions/0013-verdicts-post-as-the-approver-app.md": [
+"scoped",
+[],
+true
+],
+"dev/governance/decisions/0014-design-seats-and-the-end-of-0012s-moratorium.md": [
+"scoped",
+[],
+true
+],
+"dev/governance/decisions/0015-the-architects-plan-seam-grouping-and-standing-seats.md": [
+"scoped",
+[],
+true
+],
+"dev/governance/decisions/0016-a-major-version-is-a-closed-audit-round.md": [
+"scoped",
+[],
+true
+],
+"dev/governance/decisions/0017-outside-contributors-are-adopted-on-our-machine.md": [
+"scoped",
+[],
+true
+],
+"dev/governance/decisions/0018-objective-function.md": [
+"scoped",
+[],
+true
+],
+"dev/governance/dimensions/D0.md": [
+"scoped",
+[
+"tests/entities.py"
+],
+false
+],
+"dev/governance/dimensions/D1.md": [
+"scoped",
+[
+"tests/entities.py"
+],
+false
+],
+"dev/governance/dimensions/D10.md": [
+"scoped",
+[
+"tests/entities.py"
+],
+false
+],
+"dev/governance/dimensions/D11.md": [
+"scoped",
+[
+"tests/entities.py"
+],
+false
+],
+"dev/governance/dimensions/D12.md": [
+"scoped",
+[
+"tests/entities.py"
+],
+false
+],
+"dev/governance/dimensions/D13.md": [
+"scoped",
+[
+"tests/entities.py"
+],
+false
+],
+"dev/governance/dimensions/D14.md": [
+"scoped",
+[
+"tests/entities.py"
+],
+false
+],
+"dev/governance/dimensions/D15.md": [
+"scoped",
+[
+"tests/entities.py"
+],
+false
+],
+"dev/governance/dimensions/D16.md": [
+"scoped",
+[
+"tests/entities.py"
+],
+false
+],
+"dev/governance/dimensions/D17.md": [
+"scoped",
+[
+"tests/entities.py"
+],
+false
+],
+"dev/governance/dimensions/D2.md": [
+"scoped",
+[
+"tests/entities.py"
+],
+false
+],
+"dev/governance/dimensions/D3.md": [
+"scoped",
+[
+"tests/entities.py"
+],
+false
+],
+"dev/governance/dimensions/D4.md": [
+"scoped",
+[
+"tests/entities.py"
+],
+false
+],
+"dev/governance/dimensions/D5.md": [
+"scoped",
+[
+"tests/entities.py"
+],
+false
+],
+"dev/governance/dimensions/D6.md": [
+"scoped",
+[
+"tests/entities.py"
+],
+false
+],
+"dev/governance/dimensions/D7.md": [
+"scoped",
+[
+"tests/entities.py"
+],
+false
+],
+"dev/governance/dimensions/D8.md": [
+"scoped",
+[
+"tests/entities.py"
+],
+false
+],
+"dev/governance/dimensions/D9.md": [
+"scoped",
+[
+"tests/entities.py"
+],
+false
+],
+"dev/governance/dimensions/DX0.md": [
+"scoped",
+[
+"tests/entities.py"
+],
+false
+],
+"dev/governance/dimensions/criteria/D10-criteria.md": [
+"scoped",
+[
+"tests/entities.py"
+],
+false
+],
+"dev/governance/dimensions/criteria/D4-criteria.md": [
+"scoped",
+[
+"tests/entities.py"
+],
+false
+],
+"dev/governance/dimensions/criteria/D5-criteria.md": [
+"scoped",
+[
+"tests/entities.py"
+],
+false
+],
+"dev/governance/dimensions/criteria/D9-criteria.md": [
+"scoped",
+[
+"tests/entities.py"
+],
+false
+],
+"dev/governance/roles/COMMON.md": [
+"scoped",
+[
+"tests/entities.py"
+],
+false
+],
+"dev/governance/roles/architect-planner.md": [
+"scoped",
+[
+"tests/entities.py"
+],
+false
+],
+"dev/governance/roles/design-review.md": [
+"scoped",
+[
+"tests/entities.py"
+],
+false
+],
+"dev/governance/roles/designer.md": [
+"scoped",
+[
+"tests/entities.py"
+],
+false
+],
+"dev/governance/roles/evaluator.md": [
+"scoped",
+[
+"tests/entities.py"
+],
+false
+],
+"dev/governance/roles/fix-review.md": [
+"scoped",
+[
+"tests/doc_claims.py",
+"tests/entities.py"
+],
+false
+],
+"dev/governance/roles/fixer.md": [
+"scoped",
+[
+"tests/entities.py"
+],
+false
+],
+"dev/governance/roles/judge.md": [
+"scoped",
+[
+"tests/entities.py"
+],
+false
+],
+"dev/governance/roles/new.md": [
+"full",
+[
+"tests/arch_score.py",
+"tests/arch_score_head.py",
+"tests/assistant.py",
+"tests/backtest.py",
+"tests/block_duty.py",
+"tests/boost_drift_replay.py",
+"tests/boost_duration.py",
+"tests/card.mjs",
+"tests/card_drift.mjs",
+"tests/class_ratchet.py",
+"tests/config_flow_steps.py",
+"tests/cycle_lane.py",
+"tests/debug_collect.py",
+"tests/deployment_shape.py",
+"tests/doc_claims.py",
+"tests/edge.py",
+"tests/entities.py",
+"tests/env_drift.py",
+"tests/features.py",
+"tests/features_actuation.py",
+"tests/features_cycle.py",
+"tests/features_dhw.py",
+"tests/features_inputs.py",
+"tests/features_model.py",
+"tests/features_plan.py",
+"tests/features_surface.py",
+"tests/finite_boundary.py",
+"tests/frontend.py",
+"tests/golden.py",
+"tests/guard_pins.py",
+"tests/ha_contract.py",
+"tests/harness_headers.py",
+"tests/layout.py",
+"tests/manual_plan.py",
+"tests/md_tables.mjs",
+"tests/open_meteo.py",
+"tests/optimality.py",
+"tests/plan_view.py",
+"tests/solar_alignment.py",
+"tests/stress.py",
+"tests/structure.py",
+"tests/typing_ruler.py",
+"tests/validate.py",
+"tests/wood_advisor.py"
+],
+false
+],
+"dev/governance/roles/orchestrator.md": [
+"scoped",
+[
+"tests/entities.py"
+],
+false
+],
+"dev/governance/roles/plan-review.md": [
+"scoped",
+[
+"tests/entities.py"
+],
+false
+],
+"dev/governance/roles/proposal-triage.md": [
+"scoped",
+[
+"tests/entities.py"
+],
+false
+],
+"dev/governance/roles/root-cause.md": [
+"scoped",
+[
+"tests/entities.py"
+],
+false
+],
+"dev/governance/roles/standing-dispatch.md": [
+"scoped",
+[
+"tests/entities.py"
+],
+false
+],
+"dev/governance/roles/standing-merge.md": [
+"scoped",
+[
+"tests/entities.py"
+],
+false
+],
+"dev/governance/roles/standing-roster.md": [
+"scoped",
+[
+"tests/entities.py"
+],
+false
+],
+"dev/governance/roles/standing-tick.md": [
+"scoped",
+[
+"tests/entities.py"
+],
+false
+],
+"dev/governance/roles/standing.md": [
+"scoped",
+[
+"tests/entities.py"
+],
+false
+],
+"dev/governance/roles/verifier.md": [
+"scoped",
+[
+"tests/entities.py"
+],
+false
+],
+"dev/governance/rules/brief-citations.md": [
+"scoped",
+[],
+true
+],
+"dev/governance/rules/ci-autofix.md": [
+"scoped",
+[],
+true
+],
+"dev/governance/rules/claim-files.md": [
+"scoped",
+[],
+true
+],
+"dev/governance/rules/comment-readback.md": [
+"scoped",
+[],
+true
+],
+"dev/governance/rules/defect-root-cause.md": [
+"scoped",
+[],
+true
+],
+"dev/governance/rules/delivery-status-tracking.md": [
+"scoped",
+[],
+true
+],
+"dev/governance/rules/finding-propagation.md": [
+"scoped",
+[],
+true
+],
+"dev/governance/rules/gate-scoping.md": [
+"scoped",
+[],
+true
+],
+"dev/governance/rules/new.md": [
+"scoped",
+[],
+true
+],
+"dev/governance/rules/ratchet-budgets.md": [
+"scoped",
+[],
+true
+],
+"dev/governance/rules/writing-for-agents.md": [
+"scoped",
+[],
+true
+]
+}
