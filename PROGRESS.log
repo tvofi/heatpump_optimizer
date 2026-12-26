@@ -2,3 +2,4 @@
 1798266762 HB alive
 1798266765 CKPT claimed job, comms init done; starting unshallow fetch and probe refs snapshot 0ee3af2f5eb8
 1798266771 HB waits for done-setup
+1798266922 CKPT probe refs and d12_no_worse laid; starting many.sh for p10 detached snapshot db0da6b2ac5a
