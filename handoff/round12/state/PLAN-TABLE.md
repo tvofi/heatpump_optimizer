@@ -340,7 +340,7 @@ gantt
 | R12-ONE-ENGINE-P2 | CORE | 6 | not-started | - | opus/opus | - | R12-ONE-ENGINE-P2 (split of R12-ONE-ENGINE, coordinator 26 December). |  |
 | R12-ONE-ENGINE-P3 | CORE | 7 | not-started | - | opus/opus | - | R12-ONE-ENGINE-P3 (split of R12-ONE-ENGINE, coordinator 26 December). |  |
 | R12-OWNER-INSTALL-REPLAY | IN | 1 | not-started | - | sonnet/opus | - | Owner order (tvofi, 26 December): built this round, a freeze exception. |  |
-| R12-OWNER-RELEASE-SPEED | IN | 1 | not-started | - | sonnet/opus | - | Owner order (tvofi, 26 December): built this round, a freeze exception. |  |
+| R12-OWNER-RELEASE-SPEED | IN | 1 | in-progress | - | sonnet/opus | - | Owner order (tvofi, 26 December): built this round, a freeze exception. |  |
 | R12-OWNER-PROPOSAL-TRIAGE | IN | 1 | not-started | - | opus/opus | - | Owner order (tvofi, 26 December): every round-12 proposal is triaged under dev/governance/roles/proposal-triage.md before the round ends, then the instrument... |  |
 | R12-OWNER-PROPOSAL-BUILD | IN | 2 | not-started | - | sonnet/opus | - | Owner order (tvofi, 26 December: "Yes" to building them before the round ends): the groups cut from R12-OWNER-PROPOSAL-TRIAGE's ACCEPTs are built this round,... |  |
 | R12-OWNER-BUG-CAUSE | IN | 1 | in-progress | - | sonnet/opus | - | Owner order (tvofi, 26 December): "I want you to add recording the cause of every bug". |  |
