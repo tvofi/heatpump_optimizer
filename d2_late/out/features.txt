@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "<tmp>/head/tests/features.py", line 17, in <module>
+    from harness import (
+    ...<2 lines>...
+    )
+  File "<tmp>/head/tests/harness.py", line 31, in <module>
+    from homeassistant.config_entries import ConfigEntry, ConfigEntryState
+ModuleNotFoundError: No module named 'homeassistant'

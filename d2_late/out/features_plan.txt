@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "<tmp>/head/tests/features_plan.py", line 38, in <module>
+    from homeassistant.util import dt as _sa_dt
+ModuleNotFoundError: No module named 'homeassistant'
