@@ -1,8 +1,22 @@
-Fix review: merge abdbc16458d5510bbc7f9ced2303a442cac5e439
+Fix review: merge d678adf52766be84630b83d237a4728b8d0cb50c
 pending-ci: gate
-bus-nonce: 6839d09d222336c81379dbc25f53debc
+bus-nonce: 61457b52ab9e42b8c29a303e1910dac4
 
-This head is fdd98843 (merge: `probe/pre-batch-f-fdd98843-local`, whose text follows) plus one commit of two lines, read in full:
+This head is abdbc164 (merge: `probe/rev-4935-6839d09d`, whose text follows) plus one commit that changes `tools/audit/seat/r10_deeplink_mutants.py` alone, 13 lines, read in full.
+
+- **Why it is needed.** The driver plants 226 faults in the card and in `tests/card.mjs` by exact text. The card's split re-indented the handler these texts quote, so 61 plants no longer found their place and the driver's self-test was red at abdbc164.
+- **No plant is lost or made easier.** All 226 of main's plants are there, under the same names, with the same 10 expected green. The other 165 are unchanged to the byte. The 61 moved ones were compared one by one with main's: each makes the same change at the same place but for indentation (`ev/compare.txt`; its words EFFECT DIFFERS mark the 21 whose text moved by more than an indent, each read by hand). Two anchors have new words. The loop anchor is now the `onButton` line, and its plants still sit directly before the buttons are bound. The act anchor is now the line that reads the act, and its plant still runs after the click is stopped.
+- **Self-test:** 615 of 615 at this head, and at batches G (29f5879b) and outside (1ef62960) with this file laid over them. Both contain abdbc164 and leave the driver alone, so they take the repair without a conflict.
+- **Kills.** The driver was run on d678adf5 itself, unmutated card test first (rc 0, 2368 checks), on three machines, `ciproxy/deeplink-all-head0`, `ciproxy/deeplink-all-head1-r3` and the reviewer's (`ev/kills.jsonl`, every failing check by name).
+  - Run: the 17 chosen first, which are the plants of the anchors with a changed text (R6, R6b, R6c, R7d, N2, N5, K5, K5b, K5c, K5r, X1K5b, X2, X25, X25UL1) and one or more for each other moved anchor (N1, R7b, ON1), and 11 more of the 61 (N3, N1t, H9t, H2, H4, H6, H8, H10, K1c, K2b, K3c).
+  - Red, 26 of 28, each on at least one named check.
+  - Green, as the driver allows: X25 and X25UL1. X25 weakens a line of the test and X25UL1 adds the fault that line catches. The driver's header says of such plants "if the mutant alone leaves the plant green, the plant's catch DEPENDS on that line", and `bad_plants` says "an X plant is only reported, unless it crashes without a FAIL".
+  - Not run at this head: the other 33 of the 61, and the 165 whose text did not change. No plant was run on main for comparison.
+- **Boxes at this head:** `entities`, `class_ratchet` and 13 instrument self-tests, rc 0, `mutant-driver-anchors` among them (`ciproxy/4935-d678adf5-anchors1` to `anchors3`).
+
+Correction to what this review said before: the cancelled `instrument-self-tests` job on GitHub was not only over its time limit; this driver's self-test was red behind it. The review missed it because the scripts to run were listed from the files the batch changed, without asking which tools quote text from those files, so this self-test was not among them.
+
+abdbc164 is fdd98843 (merge: `probe/pre-batch-f-fdd98843-local`, whose text follows) plus one commit of two lines, read in full:
 
 - `.github/CODEOWNERS` gives `tests/solve_state.py`, a new file of this batch, its owner beside the other shared test files. It adds an owner and takes none away.
 - `tests/card.mjs`: the pattern built from collected names escapes a backslash as well as `$`. For every name the test can collect (word characters and `$`) the pattern is the same string as before, so the check reads the same; a name with a backslash now matches itself (`ev/escape.txt`).
