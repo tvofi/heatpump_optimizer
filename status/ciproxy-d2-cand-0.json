@@ -1,6 +1,7 @@
 {
-  "state": "claimed",
-  "worker_conv": "a3ec8899c486a70e1bff88db5f8d9585",
-  "updated_at": "2026-12-26T12:10:57Z",
-  "note": "dispatched ciproxy-d2-cand-0"
+  "job_id": "ciproxy-d2-cand-0",
+  "state": "done",
+  "worker": "orch",
+  "updated_at": "2026-12-26T17:08:42Z",
+  "note": "superseded by ciproxy-d2-cand-0-r2 PASS b57071bf"
 }
