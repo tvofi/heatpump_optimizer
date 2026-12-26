@@ -19,7 +19,7 @@ GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/plan_view.py rc=0 (2 s, log
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" node tests/card.mjs rc=0 (260 s, logs/011.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" node tests/setup_qa_render.mjs rc=0 (0 s, logs/012.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" node tests/card_drift.mjs "$PINNED" rc=0 (5 s, logs/013.log)
-GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/finite_boundary.py: NOT RUN to its end yet: running for 3 min, last line: ALL 164 FINITE BOUNDARY CHECKS PASSED
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/finite_boundary.py rc=0 (197 s, logs/014.log)
 
     FAIL dev/audit/rounds/round4/D7/sysid_estimator_frontier.py costs at most 50% of its CPU bound  [cpu=274.9s against 240s (50% of its 480s bound)]
     ok   dev/audit/rounds/round4/D7/sysid_estimator_frontier.py RESULT gatepass_plants matches header
@@ -67,5 +67,6 @@ GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/finite_boundary.py: NOT RUN
     | 
     | 1 of 119 HARNESS HEADER CHECKS FAILED
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
+The script was ended from outside; what is marked NOT RUN did not run.
 REASON: GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/harness_headers.py rc=1: FAIL dev/audit/rounds/round4/D7/sysid_estimator_frontier.py costs at most 50% of its CPU bound  [cpu=274.9s against 240s (50% of its 480s bound)]
-VERDICT: INCOMPLETE
+VERDICT: FAIL
