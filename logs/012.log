@@ -73,3 +73,21 @@ lane count: nproc=4 as the environment answers it, nproc=4 with OMP_NUM_THREADS 
   [05:47:39] start  python3 tests/assistant.py
   [05:47:43] ok     python3 tests/assistant.py (4s)
   [05:47:43] start  python3 tests/cycle_lane.py
+  [05:50:39] ok     python3 tests/cycle_lane.py (176s)
+  [05:50:39] start  python3 tests/structure.py
+  [05:51:11] ok     python3 tests/structure.py (32s)
+  [05:51:11] start  python3 tests/typing_ruler.py
+  [05:51:35] ok     python3 tests/typing_ruler.py (24s)
+  [05:51:35] start  python3 tests/ha_contract.py
+  [05:51:35] ok     python3 tests/ha_contract.py (0s)
+  [05:51:35] start  python3 tests/manual_plan.py
+  [05:51:51] ok     python3 tests/manual_plan.py (16s)
+  [05:51:51] start  python3 tests/open_meteo.py
+  [05:51:51] ok     python3 tests/open_meteo.py (0s)
+  [05:51:51] start  python3 tests/solar_alignment.py
+  [05:51:52] ok     python3 tests/solar_alignment.py (1s)
+  [05:51:52] start  python3 tests/guard_pins.py
+  [05:52:02] ok     python3 tests/guard_pins.py (10s)
+  [05:52:02] start  python3 tests/debug_collect.py
+  [05:52:04] ok     python3 tests/debug_collect.py (2s)
+  [05:52:04] start  python3 tests/finite_boundary.py
