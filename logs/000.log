@@ -1,1 +1,6 @@
 OK       0.0s launch
+OK     691.5s policy-lint-mutants
+OK       1.4s fragment-check
+OK       0.3s lane-skip-decision
+OK       0.2s probe-bridge
+OK       4.3s plan-public
