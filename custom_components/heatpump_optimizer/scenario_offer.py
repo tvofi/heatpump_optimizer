@@ -136,7 +136,7 @@ def _state_attrs(hass: HomeAssistant, entity_id: str) -> dict[str, Any] | None:
     return attrs if isinstance(attrs, dict) else None
 
 
-def _is_excluded_er(entry: Any, hass: HomeAssistant) -> bool:
+def _is_excluded_er(entry: er.RegistryEntry, hass: HomeAssistant) -> bool:
     if getattr(entry, "entity_category", None) is not None:
         return True
     if str(getattr(entry, "unique_id", "") or "").endswith(("_status", "_actual")):
@@ -444,7 +444,7 @@ def _backfill_cutoffs(
     return cutoffs, earliest
 
 
-def _collect_stat_targets(hass: HomeAssistant, entry: Any, cfg: EntryConfig) -> dict[str, Any]:
+def _collect_stat_targets(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, cfg: EntryConfig) -> dict[str, Any]:
     eid = getattr(entry, "entry_id", "")
     tot_id = _er_entity_by_suffix(hass, eid, "_total_energy") or "sensor.hpo_total_energy"
     eng_id = cfg.heat_pump_energy_entity if cfg.heat_pump_energy_entity != tot_id else None
@@ -616,7 +616,7 @@ def _build_hourly_maps(
 async def async_backfill_entry(
     *,
     hass: HomeAssistant,
-    entry: Any,
+    entry: HeatPumpOptimizerConfigEntry,
     ledger: MonthlyLedger,
     ctx: scenario_savings.BackfillContext,
     utc_now: datetime,
