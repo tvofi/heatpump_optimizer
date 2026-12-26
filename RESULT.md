@@ -23,7 +23,7 @@ self-test session-yield rc=0 (9 s, logs/014.log)
 self-test plant-recall rc=0 (2 s, logs/015.log)
 self-test finder-overlap rc=0 (1 s, logs/016.log)
 self-test owner-only-launcher rc=0 (69 s, logs/017.log)
-self-test corpus-mirror: NOT RUN
+self-test corpus-mirror rc=0 (79 s, logs/018.log)
 self-test leak-detectors: NOT RUN
 self-test owner-only-channel: NOT RUN
 self-test d14-gh-inputs: NOT RUN
