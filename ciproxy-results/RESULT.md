@@ -1,4 +1,4 @@
-VERDICT: INCOMPLETE (after features_actuation)
+VERDICT: INCOMPLETE (after ledger_check)
 
 head=1482198b4657f1c12480ac8984bd4d99700bf03b
 base=bb113e71a625d0147772f1ef50977e09192b802e
@@ -8,5 +8,6 @@ repo versions: 11.3.0
 steps (name rc seconds):
 features_cycle	0	7
 features_actuation	0	103
+ledger_check	0	5
 
 FAIL excerpts (each log's FAIL line with 3 lines after, then last 40 lines):
