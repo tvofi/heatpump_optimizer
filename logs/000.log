@@ -26,3 +26,11 @@ OK       0.1s day-chart
 OK       0.4s comment-poster
 OK       0.1s record-predicate-sweep
 OK       3.1s push-script-decisions
+OK     112.1s app-push
+OK      90.0s app-approval
+OK       3.0s merge-main-bot
+OK       1.4s superseded-run-canceller
+OK       1.0s figure-block
+OK       0.1s dependabot-merge-decision
+OK       0.4s dependency-graph-census
+OK      26.7s app-verdict-poster
