@@ -10,3 +10,5 @@ clean card checks 2368
   ok   main(): unplanted red exits 2
 r10_deeplink_mutants self-test: 615 checks, 0 failed
 plants 6 expected green 10
+worker 2 rc 0
+worker 3 rc 0
