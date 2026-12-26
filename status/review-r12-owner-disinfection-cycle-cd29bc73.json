@@ -1,7 +1,12 @@
 {
   "id": "review-r12-owner-disinfection-cycle-cd29bc73",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-4",
-  "updated_at": "2026-12-26T15:17:10Z",
-  "note": "claimed by cloud-4"
+  "updated_at": "2026-12-26T15:43:15Z",
+  "pushed_refs": [
+    "refs/heads/probe/pre-owner-disinfection-cycle-cd29bc73-local"
+  ],
+  "commit": "3b8f5f9403e3d620a2bb547e6d09436668edd398",
+  "verdict": "BLOCKED",
+  "note": "Fix review: blocked cd29bc73e965740c809f062f37530d6ad6dfc6fe ci-red: tests/guard_pins.py R11-MUTPIN-legionella bb4d484e fails at 59.0 C under free disinfection; 13 merge conflicts with main"
 }
