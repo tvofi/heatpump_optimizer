@@ -18,7 +18,7 @@ GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/typing_ruler.py rc=0 (22 s,
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/doc_claims.py rc=0 (262 s, logs/010.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/comment_ratchet.py rc=0 (28 s, logs/011.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/env_drift.py --all "$PINNED" rc=0 (274 s, logs/012.log)
-mypy-1: NOT RUN
+mypy-1 rc=0 (20 s, logs/013.log)
 mypy-2: NOT RUN
 mypy-3: NOT RUN
 
