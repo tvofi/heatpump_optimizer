@@ -1,0 +1,15 @@
+{
+  "id": "review-r12-text-tests-readme-774b040d",
+  "role": "fixer",
+  "model": "flash",
+  "topic": "review-text-tests-readme-774b040d",
+  "pr": null,
+  "head": "774b040d771f1d5b9d899f9531fbd7d50408d48b",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/review-r12-text-tests-readme-774b040d.md",
+  "return_refs": [
+    "refs/heads/handoff/review-text-tests-readme-774b040d",
+    "refs/heads/handoff-body/review-text-tests-readme-774b040d"
+  ],
+  "created_at": "2026-12-26T16:50:07Z"
+}
