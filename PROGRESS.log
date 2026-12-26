@@ -1,3 +1,4 @@
 1798302473 INIT r12-design-r13-per-room-recut
 1798303070 CKPT reproduced Point 1 behind valve: emerr=0.85 inflates z and drains modelled tank below curve; testing scalar valve_ua learner snapshot f534e8500a06
 1798303557 CKPT learn_em=True identifies e0=0.850 from tank energy balance: sun in one room flips from +1.19 to -6.41 (0/9 > 1); awaiting one small emitter snapshot 2030cf00c4d7
+1798304687 CKPT re-cut design.md, part-1, part-2, part-3 drafted with E8 throttled_valve and Point 2 carry; 0.5h fixed-cl valve_ua learner confirms -0.05 (max +0.06) and -4.12 (max +0.08) snapshot 324a8ad93e5a
