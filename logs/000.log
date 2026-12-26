@@ -15,3 +15,5 @@ OK      20.4s session-yield
 OK      10.5s plant-recall
 OK       2.6s finder-overlap
 OK     142.7s owner-only-launcher
+OK     358.3s corpus-mirror
+OK       2.3s leak-detectors
