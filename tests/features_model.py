@@ -12006,16 +12006,19 @@ _oe_rates = _zk_lp.snapshot_rates(
     datetime(2026, 1, 3, tzinfo=UTC), {"lower": 14, "zone_lower": 5}, {**_zk_lp.SNAPSHOT_COUNT_PATHS, "zone_lower": ("zone_loss_samples", "lower")})
 R.check("a row's rate counts from where the store keeps that zone's samples", _oe_rates == {"lower": 2.0, "zone_lower": 0.5}, f"{_oe_rates}")
 
+_zl_dt.freeze(datetime(2026, 1, 3, tzinfo=UTC))  # the payload is stamped with the time it is made
 _oe_home = _zk_home((), **_ZK_TWO)
 set_lower_split(_oe_home, 1.4, 9)
 _oe_saved = _json.dumps(_oe_home._thermal_learning_payload())
 _oe_back = _zk_reload(_json.loads(_oe_saved), (), **_ZK_TWO)
+_oe_again = _json.dumps(_oe_back[3]._thermal_learning_payload())
+_zl_dt.freeze(None)
 _oe_now = _oe_back[3]._thermal_params
 R.check("a two-floor store loads, publishes the ratio it learned to the model, and saves back the same bytes",
         _oe_back[0] == {_zl.LOWER: (1.4, 9)} and _oe_now.lower_floor_loss_ratio == 1.4
         and _oe_now.zone_heat_losses[1] == _oe_now.lower_floor_heat_loss * 1.4
         and [z.zone_id for z in _zl.split_zones(_oe_now, _oe_back[3]._config)] == [_zl.LOWER]
-        and _json.dumps(_oe_back[3]._thermal_learning_payload()) == _oe_saved and '"lower_floor_loss_samples": 9' in _oe_saved,
+        and _oe_again == _oe_saved and '"lower_floor_loss_samples": 9' in _oe_saved,
         f"{_oe_back[:3]} {_oe_now.zone_heat_losses}")
 
 
