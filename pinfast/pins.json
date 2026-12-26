@@ -24,6 +24,11 @@
     "old": "        if zone.slab is not None:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
   },
+  "custom_components/heatpump_optimizer/zone_solver.py:thermostat_demand_kw GUARD_OFF b0caff78": {
+    "killed_by": "tests/features_model.py",
+    "old": "        if zone.slab is None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
   "custom_components/heatpump_optimizer/zone_solver.py:zone_caps CLAMP_DROP aa3e70c7": {
     "killed_by": "tests/features_model.py",
     "old": "            need -= max(0.0, room[k])",

@@ -66,3 +66,4 @@
 10:09:50 KILLED custom_components/heatpump_optimizer/zone_solver.py:121 GUARD_OFF by tests/features_actuation.py (69s): a house without groups and one with three each have a floor for every heated zone, a standing loss and a cut-off threshold
 10:19:48 KILLED custom_components/heatpump_optimizer/zone_solver.py:377 GUARD_OFF by tests/features_model.py (27s): flat-price 1z valved: the settlement prices a tank charge at the COP of each kelvin it spans
 10:20:04 KILLED custom_components/heatpump_optimizer/zone_solver.py:418 CLAMP_DROP by tests/features_model.py (16s): the terminal cost prices less unstored heat once room heat lowers its settlement caps
+10:20:19 KILLED custom_components/heatpump_optimizer/zone_solver.py:454 GUARD_OFF by tests/features_model.py (23s): two-floor held state: steady where one circuit is capped or idle
