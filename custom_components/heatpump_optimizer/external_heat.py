@@ -256,6 +256,12 @@ class ExternalHeatState:
         calibrates a wood house from the intervals this reads False."""
         return self.active or self.fading or self.displacement > 0.0 or self.free_heat_kw > 0.0
 
+    def feeds_store(self) -> bool:
+        """Whether heat reaches the emitters that is not in the pump tank's
+        balance: a fire heating now or fading, or a wood tank warmer than the
+        pump's."""
+        return self.heating() or (self.wood_energy_kwh or 0.0) > 0.0
+
     def as_dict(self, block_ignored: bool | None = None) -> ExternalHeat:
         """``block_ignored`` is published only when given (the #3862 switch on),
         so an install that never touches the switch publishes what it did."""
