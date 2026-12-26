@@ -5,8 +5,8 @@ target=d678adf52766be84630b83d237a4728b8d0cb50c
 main=959b258ff49d51b2a8e3d45f9c74910b8077b85f
 tree=fac50b94833cf17551e6c363252cfb32e16de702
 
-self-test launch: NOT RUN
-self-test beat-job-rows: NOT RUN
+self-test launch rc=0 (0 s, logs/000.log)
+self-test beat-job-rows rc=0 (68 s, logs/001.log)
 self-test hooks-setup: NOT RUN
 self-test merge-train: NOT RUN
 self-test open-pr: NOT RUN
