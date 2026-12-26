@@ -1,1 +1,3 @@
 1798281598 INIT r12-ciproxy-d2-row11b
+1798281751 CKPT row11 go.sh started detached at 472047c2 snapshot 51641ad2bfd0
+1798281791 HB waits for done-d2-row11b
