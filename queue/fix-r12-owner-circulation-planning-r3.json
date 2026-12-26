@@ -1,0 +1,15 @@
+{
+  "id": "fix-r12-owner-circulation-planning-r3",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "r12-owner-circulation-planning",
+  "pr": null,
+  "head": "2ccf35ebc562910986729c342359667401ae7b94",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/fix-r12-owner-circulation-planning-r3.md",
+  "return_refs": [
+    "refs/heads/handoff/r12-owner-circulation-planning",
+    "refs/heads/handoff-body/r12-owner-circulation-planning"
+  ],
+  "created_at": "2026-12-26T17:14:16Z"
+}
