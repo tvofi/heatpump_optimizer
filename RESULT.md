@@ -124,7 +124,7 @@ self-test seat-venv-recipe rc=0 (0 s, logs/115.log)
 self-test gh-call-log-shim rc=0 (8 s, logs/116.log)
 self-test cloud-setup-profile rc=0 (0 s, logs/117.log)
 self-test state-doc-writer rc=0 (15 s, logs/118.log)
-self-test outside-contract: NOT RUN
+self-test outside-contract rc=0 (5 s, logs/119.log)
 self-test tick-loop: NOT RUN
 self-test heartbeat-andon: NOT RUN
 self-test beat-job-rows: NOT RUN
