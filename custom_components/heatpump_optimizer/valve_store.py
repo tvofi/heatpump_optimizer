@@ -291,20 +291,20 @@ def _curve_flow(
 ) -> float:
     """:func:`valve_flow_set`'s curve for emitters of ``emitter_ua``, ``share`` of it the upper floor's."""
     target = (p.mixing_valve_target or p.comfort_ceiling) if valve_target is None else float(valve_target)
-    free_heat_kw = 0.0
+    free_heat_kw, floors = 0.0, floor_slabs(p)
     if not p.two_zone_enabled:
-        emitter_ua = series_conductance(emitter_ua, floor_slabs(p)[0])
+        emitter_ua = series_conductance(emitter_ua, floors[0])
         free_heat_kw = p.internal_gains
         if room_heat_kw is not None:
             free_heat_kw += room_heat_kw[0] + room_heat_kw[1]
-    elif zone_bypasses_valve(p):
+    elif any(fed_direct(p, floors)):
         heat_loss_coefficient += lower_heat_loss_coefficient
         if room_heat_kw is not None:
             free_heat_kw = room_heat_kw[0] + room_heat_kw[1]
     else:
         r, c = p.upper_floor_area_ratio, p.inter_zone_transfer
         ua_upper, ua_lower = (
-            series_conductance(part * emitter_ua, slab) for part, slab in zip((share, 1.0 - share), floor_slabs(p)))
+            series_conductance(part * emitter_ua, slab) for part, slab in zip((share, 1.0 - share), floors))
         w_upper = r * (ua_lower + lower_heat_loss_coefficient + c) + (1.0 - r) * c
         w_lower = r * c + (1.0 - r) * (ua_upper + heat_loss_coefficient + c)
         w_sum = w_upper + w_lower
@@ -669,10 +669,10 @@ def source_lifts(p: ThermalParameters, throttled: bool, two_tank: bool) -> bool:
 
 
 def zone_bypasses_valve(p: ThermalParameters) -> bool:
-    """Whether a circuit drinks raw tank water around the valve: a zone group's, or a floor's slab."""
+    """Whether a circuit drinks raw tank water around the valve: a zone group's, or the layout's whose slabs are fed so."""
     if p.nzone_active:
         return any(group.bypasses_valve for group in p.zone_groups)
-    return p.two_zone_enabled and p.slab_fed_direct and bool(slabs(p))
+    return p.two_zone_enabled and p.slab_fed_direct
 
 
 def _circuit_total(terms: list[Any]) -> Any:
