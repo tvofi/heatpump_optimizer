@@ -1,6 +1,10 @@
 {
   "job_id": "design-r12-owner-setup-tests-r3",
-  "state": "claimed",
   "worker": "cloud-3",
-  "updated_at": "2026-12-26T17:33:37Z"
+  "state": "done",
+  "updated_at": "2026-12-26T18:30:12Z",
+  "pushed_refs": [
+    "refs/heads/design/r12-owner-setup-tests@40810414ff427966bb50d2bd6d5de59c5a650f43"
+  ],
+  "note": "Closed all round-2 revise points and 8 notes with committed spike/r3/ evidence; Option A recorded verbatim; 12/12 (layout, buffer) cells measured; 7/7 special days unconfounded; ref_privacy guard/body-lines exit 0."
 }
