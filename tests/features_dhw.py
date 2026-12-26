@@ -1932,21 +1932,32 @@ R.check("R12: the overdue notice says never confirmed, is not cleared by a resta
         and _r12_o[1][0] == ["raise"] and _r12_o[2][0] == ["clear", "raise"], f"{_r12_o}")
 
 
-def _r12_due(running=False, hours_since=200.0):
+def _r12_due(hours_since):
     planner = _sc_planner()
     params = ThermalParameters(dhw_enabled=True, dhw_legionella_enabled=True, dhw_legionella_temp=60.0)
     horizon = SimpleNamespace(
-        initial_state=ThermalState(dhw_temperature=45.0, dhw_hours_since_legionella=hours_since,
-                                   dhw_cycle_running=running),
+        initial_state=ThermalState(dhw_temperature=45.0, dhw_hours_since_legionella=hours_since),
         n_steps=96, dt=0.25, outdoor_temps=np.zeros(96), humidity=None)
     return planner._dhw_legionella_due(
         horizon, params=params, hours_mod=np.arange(96) * 0.25, draw_rates=np.zeros(96),
         ready_temps=np.zeros(96), p_dhw_run=3.0, dhw_prices=np.where(np.arange(96) == 90, 0.1, 2.0))[2]
 
 
-_r12_d = (_r12_due(hours_since=100.0), _r12_due(running=True, hours_since=100.0))
-R.check("R12: a running cycle is placed at the earliest reachable step, its deadline outside the horizon or not",
-        _r12_d[0] is None and _r12_d[1] is not None and _r12_d[1] < 90, f"{_r12_d}")
+def _r12_since(shown):
+    """The countdown's age 100 h after the last cycle, with a cycle running."""
+    rig = _R12Rig(f"r12_since_{shown}")
+    rig.guard.counted_from = _R12_T0 - timedelta(hours=100)
+    rig.start()
+    rig.guard.cycle.shown = shown
+    try:
+        return rig.guard.hours_since()
+    finally:
+        _dh_dt.freeze(None)
+
+
+_r12_d = (_r12_since(False), _r12_since(True), _r12_due(_r12_since(False)), _r12_due(_r12_since(True)))
+R.check("R12: a held cycle is due now, whatever its deadline, and is placed at the earliest reachable step; one not held keeps its deadline",
+        _r12_d[:3] == (100.0, 168.0, None) and _r12_d[3] is not None and _r12_d[3] < 90, f"{_r12_d}")
 
 
 def _r12_arbiter():
@@ -2421,20 +2432,6 @@ def _r12_published(source):
 
 _r12_table("R12: a kept or assumed level is not published as measured; a read one is", _r12_published,
            (("read",), (True, 45.0, 45.0)), (("assumed",), (True, None, None)))
-
-
-def _r12_running():
-    """Whether an idle guard's cycle reaches the planner as running."""
-    coord = _dh_coord()
-
-    async def run():
-        await coord._update_current_state()
-        return coord._current_state.dhw_cycle_running
-
-    return run()
-
-
-_r12_table("R12: no held cycle is not a running one", _r12_running, ((), False))
 
 
 def _r12_block_at(seconds):

@@ -2043,7 +2043,6 @@ class ThermalState:
     # Hours since the tank was last known to be at anti-legionella temperature.
     # None means "unknown" and is treated as not due.
     dhw_hours_since_legionella: float | None = None
-    dhw_cycle_running: bool = False  # a running cycle is placed at once
     # False: a tank level kept or assumed (``tank_memory``), never published as measured.
     dhw_publishable: bool = True
     buffer_publishable: bool = True

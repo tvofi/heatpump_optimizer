@@ -509,9 +509,6 @@ class DhwPlanner:
                 _legionella_charge(n_steps, p_dhw_run, off),
                 float(initial_state.dhw_temperature), outdoor_temps, draw_rates, dt, humidity, exo_kw)
             reach_step = int(np.argmax(np.append(ramp[1:] >= params.dhw_legionella_temp - 1e-6, True)))  # n_steps where none is
-            if initial_state.dhw_cycle_running:
-                # A running cycle is due now, whatever the prices.
-                deadline_step = min(deadline_step, reach_step)
             off = off_for_a_cycle(
                 off, hold_steps(params.dhw_store, dt), float(initial_state.dhw_temperature) >= params.dhw_legionella_temp - 0.5)
             if deadline_step < n_steps:

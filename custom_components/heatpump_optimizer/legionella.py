@@ -521,19 +521,24 @@ class LegionellaGuard:
             self._open(now, now)
             opened = True
         self._note_peak(dhw_temp, now)
-        started = self.boost_started or now
+        cycle, started = cast(RunningCycle, self.cycle), self.boost_started or now
         why = self._interrupted(started)
         expired = utc_elapsed_seconds(now, started) >= DHW_LEGIONELLA_BOOST_MAX_HOURS * 3600.0
         credited = self._credited(started)
-        cycle = cast(RunningCycle, self.cycle)
         if commanded and self._action().get("cycle_shown") and not cycle.shown:
             cycle.shown = opened = True
-        over = expired or cycle.given_up(now)
-        if not (credited or over or why) and (commanded or (cycle.shown and self._has_probe() and params.dhw_enabled)):
+        if not (credited or expired or cycle.given_up(now) or why) and (commanded or (cycle.shown and self._has_probe() and params.dhw_enabled)):
             await self._drive_switch(True)
             if opened:
                 await self.async_save()
             return
+        await self._close(cycle, commanded, why, expired, credited, now)
+
+    async def _close(
+        self, cycle: RunningCycle, commanded: bool, why: str | None, expired: bool, credited: bool, now: datetime,
+    ) -> None:
+        """End the followed cycle: the switch off, the latch where the plan would open it again, and what it amounts to."""
+        over, started = expired or cycle.given_up(now), cycle.started or now
         if expired:
             # A cycle the tank cannot finish never ends by itself.
             _LOGGER.warning(
@@ -549,14 +554,13 @@ class LegionellaGuard:
         unhonoured = (self.disinfect.controlling and self.disinfect.memo is not True
                       and cause != "programme_off")
         await self._drive_switch(False)
-        peak = self.boost_peak
         self.cycle = None
         # The observer's credit during the boost is the only evidence of
         # success, the same test on both sides of the free-disinfection flag.
         if not credited:
             pending = self._pending_attempt()
             self._carry_out(judge(
-                peak=peak, target=float(self._params().dhw_legionella_temp), why=why, cause=cause,
+                peak=cycle.peak, target=float(self._params().dhw_legionella_temp), why=why, cause=cause,
                 unhonoured=unhonoured, probe=self._has_probe(),
                 pending=pending is not None
                 and utc_elapsed_seconds(now, pending) < self._retry_hours() * 3600.0,
@@ -793,15 +797,18 @@ class LegionellaGuard:
         attempt leaves the cycle due again ``DHW_LEGIONELLA_RETRY_HOURS``
         later, never later than the completion itself makes it. With no tank
         probe a retry learns nothing a later one would not, and the attempt
-        spaces the next by the whole interval, as a completion would.
+        spaces the next by the whole interval, as a completion would. A held
+        cycle is due now, whatever the prices, so the plan goes on with it.
         """
         last = self.anchor
         attempt = self._pending_attempt()
         # #1299: UTC instants — a shared ZoneInfo subtracts as wall clocks.
         now = dt_util.now()
         since = None if last is None else utc_elapsed_seconds(now, last) / 3600.0
+        interval_h = max(0.0, float(self._params().dhw_legionella_interval_days) * 24.0)
+        if self.holding:
+            return max(since or 0.0, interval_h)
         if attempt is not None:
-            interval_h = max(0.0, float(self._params().dhw_legionella_interval_days) * 24.0)
             age = interval_h - self._retry_hours() + utc_elapsed_seconds(now, attempt) / 3600.0
             since = age if since is None else min(since, age)
         if since is None:

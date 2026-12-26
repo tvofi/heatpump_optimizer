@@ -69,8 +69,6 @@ def live(w, due_in, off, hours, seed=0):
         asyncio.run(guard.async_observe(store[-1], None))  # before the plan, as the coordinator reads: a credit is in it
         if q % 2 == 0:
             now = {"dhw_hours_since_legionella": guard.hours_since()}
-            if hasattr(state, "dhw_cycle_running"):
-                now["dhw_cycle_running"] = bool(guard.holding and not getattr(guard, "stalled", False))
             state = dataclasses.replace(state, **now)
             turn = lambda x: np.roll(x, -q)
             planned_at = t0 + timedelta(minutes=15 * q)
