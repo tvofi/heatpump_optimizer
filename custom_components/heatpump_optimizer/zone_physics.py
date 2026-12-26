@@ -33,6 +33,7 @@ from .valve_store import (
     step_two_zone_excess, tank_charge_rate, tanks_coupled, two_tank_active, two_tank_coupling_kw, two_tank_rates, two_zone_flow_set,
     valve_two_zone_delivery, valve_ua,
 )
+from .emitters import zone_conductances
 from .zone_groups import (
     ZoneArrays, house_temperatures, sum_groups, with_zone_temperatures, zone_arrays, zone_loss, zone_temperatures,
 )
@@ -122,7 +123,8 @@ def nzone_substeps(p: ThermalParameters, zones: ZoneArrays, dt_hours: float, two
     """
     if not mixing_valve.is_throttling(p.mixing_valve_mode):
         return 1
-    ua, c_buf = valve_ua(p), buffer_capacity(p)
+    circuits, c_buf = zone_conductances(p), buffer_capacity(p)
+    ua = float(circuits.sum())
     tanks = ua / c_buf
     if two_tank:
         c_w = p.wood_tank_thermal_mass
@@ -131,7 +133,7 @@ def nzone_substeps(p: ThermalParameters, zones: ZoneArrays, dt_hours: float, two
             flow_kw_k = (coupling_phi(p, c_buf, c_w) * p.max_electrical_power * p.cop_nominal_floored
                          / coupling_spread_k(p.charge_offset_space_k))
             tanks += flow_kw_k * (1.0 / c_buf + 1.0 / c_w)
-    worst = max(tanks, float((ua * zones.emitter_share / zones.c_node).max()))
+    worst = max(tanks, float((circuits / zones.c_node).max()))
     return max(1, math.ceil(worst * dt_hours / EULER_MONOTONE_MAX_RATIO))
 
 

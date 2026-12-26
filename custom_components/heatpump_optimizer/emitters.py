@@ -11,12 +11,15 @@ import math
 from collections.abc import Mapping
 from typing import TYPE_CHECKING, Any, NamedTuple
 
+import numpy as np
+
 from . import mixing_valve
 from .const import (
     CONF_HYBRID_SOURCE_ENABLED, CONF_LOWER_EMITTER, CONF_MIXING_VALVE_MODE, CONF_UPPER_EMITTER, EMITTER_FLOOR, EMITTER_RADIATORS,
 )
 from .room_source import configured as room_source_configured
 from .wood_fuel import wood_furnace_on
+from .zone_groups import zone_arrays
 
 if TYPE_CHECKING:
     from .entry_config import EntryConfig
@@ -102,6 +105,15 @@ def emitter_circuits(p: ThermalParameters) -> Emitters:
     e = p.emitter_evidence
     radiators, floor = (a ** (1.0 - e) * b ** e for a, b in zip(*emitter_ends(p)))
     return Emitters(radiators, floor, radiators + floor, radiators / (radiators + floor))
+
+
+def zone_conductances(p: ThermalParameters) -> np.ndarray:
+    """Each zone's circuit behind the valve, kW/K, in the order of the zones."""
+    legacy = getattr(p, "legacy", p)  # the spike's arm only: a switched house stores no groups, so part 4 has no such line
+    if legacy.emitter_evidence <= 0.0 or evidence_stay(legacy) is not None:
+        return nameplate_emitters(p).total * zone_arrays(p.zone_groups).emitter_share
+    circuits = emitter_circuits(legacy)
+    return np.array(circuits[:2] if p.two_zone_enabled else [circuits.total])
 
 
 def radiator_share(p: ThermalParameters) -> float:
