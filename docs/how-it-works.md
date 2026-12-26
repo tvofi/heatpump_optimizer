@@ -729,10 +729,10 @@ Everything here is inert until configured or until evidence exists:
   without it, and a pause begins only where the plan with it comes out lower:
   heat that saves no bought heat would only come out later, into a day as warm.
   A wood tank in any layout but two tanks with a 4-way valve is not part of the
-  plan, so there the pump pauses in idle slots only. It is forced on whenever any room is within 0.3 °C
-  of the floor the plan currently holds (your minimum, or a lower away or
-  holiday setback while one applies), or it is freezing outside. While it stands
-  behind such a tank, the learners that read the rooms wait.
+  plan, so there the pump pauses in idle slots only. It is forced on whenever any
+  room is within 0.3 °C of the floor the plan currently holds (your minimum, or a
+  lower away or holiday setback while one applies), or it is freezing outside.
+  While it stands behind such a tank, the learners that read the rooms wait.
 
 ### Sharing the compressor
 

@@ -254,8 +254,7 @@ def tank_stop(house: TankHouse, was: TankStop, now: datetime) -> TankStop:
 
     It begins with the warmest zone at the top of its band and every zone over
     the day's highest target, where the plan finds that it pays (``TankHouse.pays``).
-    Heat held back that saves no bought heat only comes out later, into a day as
-    warm. It holds while every zone is over that target.
+    It holds while every zone is over that target.
     :func:`_may_stand` ends it at once. Its other changes wait
     :data:`STOP_WAIT_S`. A stand of :data:`STAND_MAX_S` is broken for
     :data:`EXERCISE_S`. A clock set back leaves the age unknowable: no wait."""
@@ -310,7 +309,7 @@ class PlannedStop:
             held = tank_stop(TankHouse(
                 allowed=True, rails=[(track[zone][i], h.temp_min_bounds[i]) for zone in self.zones], top_c=h.temp_max_bounds[i],
                 target_c=goals[i], outdoor_c=h.outdoor_temps[i], fired_c=fired[i], ceiling_c=self.ceiling_c,
-                pays=True), held, when)  # the solve ranks the day with this stand against the day without
+                pays=True), held, when)
             flow[i] = 0.0 if held.holds else 1.0
         return None if flow.all() else flow
 
