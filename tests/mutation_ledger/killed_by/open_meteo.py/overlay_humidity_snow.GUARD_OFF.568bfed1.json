@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/open_meteo.py:overlay_humidity_snow GUARD_OFF 568bfed1",
-  "killed_by": "tests/debug_collect.py",
-  "old": "        if rh is not None:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=2."
-}

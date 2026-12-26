@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/scenario_offer.py:_external_installed RETURN_DEL c1690596",
-  "killed_by": "tests/features_surface.py",
-  "old": "    return await asyncio.shield(on_disk())",
-  "reason": "Measured: `return await asyncio.shield(on_disk())` replaced by `pass` makes the check \"the unload ends the offer's task, its lookup ends by itself, and the next setup hears whether the integration is installed\" fail; without the change it passes."
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/assistant.py:_parse_json_envelope GUARD_OFF 76ba8707",
-  "old": "    if not text:",
-  "reason": "Equivalent (GUARD_OFF). With the guard off an empty text reaches json.loads(\"\"), which raises ValueError, caught three lines below into the same (None, \"unknown-format\") return.",
-  "verdict": "equivalent"
-}

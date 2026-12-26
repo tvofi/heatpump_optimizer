@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/replay_doc.py:_pv_attr_meta RETURN_DEL 06c1fc65",
-  "killed_by": "tests/debug_collect.py",
-  "old": "    return None, None, \"invalid_series\"",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=1."
-}

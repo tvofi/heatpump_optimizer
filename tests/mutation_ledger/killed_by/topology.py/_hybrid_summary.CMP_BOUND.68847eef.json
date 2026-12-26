@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/topology.py:_hybrid_summary CMP_BOUND 68847eef",
-  "killed_by": "tests/features_surface.py",
-  "old": "    hold_txt = f\"{hold_c:.0f} \u00b0C\" if hold_c > 0 else t(\"top-up to curve\")",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`hold_txt = f\"{hold_c:.0f} \u00b0C\" if hold_c >= 0 else t(\"top-up to curve\")`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
-}

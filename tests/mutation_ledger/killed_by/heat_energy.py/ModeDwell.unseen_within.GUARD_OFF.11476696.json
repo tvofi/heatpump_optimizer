@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/heat_energy.py:ModeDwell.unseen_within GUARD_OFF 11476696",
-  "killed_by": "tests/features_inputs.py",
-  "old": "            if seg.duty == UNSEEN and _after(until, seg.start) and _after(end, since):",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=2."
-}

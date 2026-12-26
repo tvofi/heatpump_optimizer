@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/plan_rows.py:dhw_schedule_rows BOOLOP 6f94e00a",
-  "killed_by": "tests/features_surface.py",
-  "old": "        for t, p, c in zip(h[\"t\"], h[\"dhw_power\"], h[\"dhw_temp\"]) if p is not None and (untracked or c is not None)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`for t, p, c in zip(h[\"t\"], h[\"dhw_power\"], h[\"dhw_temp\"]) if p is not None or (untracked or c is not None)`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1. Run with only the leading batch sections of that script."
-}

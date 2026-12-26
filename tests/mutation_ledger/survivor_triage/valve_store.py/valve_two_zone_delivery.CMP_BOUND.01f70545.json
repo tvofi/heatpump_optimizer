@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:valve_two_zone_delivery CMP_BOUND 01f70545",
-  "old": "        if drawn > delivered > 0.0:",
-  "reason": "Equivalent on every finite input of the function itself, both comparisons. `drawn >= delivered` differs only where the two are equal: the share is then 1.0 and leaves both draws as they are. `delivered >= 0.0` differs only at 0.0, where the draws are scaled by 0.0 and the other arm sets 0.0. Measured at fcc82e023d7a9c2d1dcb7313f6e47c72653dde74 by running the mutated function beside the real one: 2016 inputs of valve_two_zone_delivery, 336 of them with two stores that have nothing to give, none told apart; the control, `available < 0.0` in the arm below, differs in 240.",
-  "verdict": "equivalent"
-}

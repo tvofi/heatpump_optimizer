@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/price_model.py:price_bound RETURN_DEL fc91ad91",
-  "killed_by": "tests/features_cycle.py",
-  "old": "    return MAX_ABS_PRICE_SEK_PER_KWH * money_scale(currency)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
-}

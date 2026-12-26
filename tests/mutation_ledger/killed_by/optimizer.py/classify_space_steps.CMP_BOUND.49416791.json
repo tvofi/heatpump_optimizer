@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/optimizer.py:classify_space_steps CMP_BOUND 49416791",
-  "killed_by": "tests/features_surface.py",
-  "old": "        if harsher[i] and not prices[i] <= cheap_cut < dearest:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if harsher[i] and not prices[i] < cheap_cut < dearest:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2. Each of the 2 sites under this anchor was killed."
-}

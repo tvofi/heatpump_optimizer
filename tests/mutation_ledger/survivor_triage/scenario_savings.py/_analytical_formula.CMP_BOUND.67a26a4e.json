@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/scenario_savings.py:_analytical_formula CMP_BOUND 67a26a4e",
-  "old": "    if abs(alpha - 1.0) < 1e-12:",
-  "reason": "Equivalent: `<` and `<=` differ only when abs(alpha - 1.0) equals the double 1e-12. For alpha in [0.5, 2] the subtraction is exact (Sterbenz) and a multiple of 2**-53, which the double 1e-12 is not (1e-12 * 2**53 is not an integer); outside that range abs(alpha - 1.0) >= 0.5; NaN compares False both ways.",
-  "verdict": "equivalent"
-}

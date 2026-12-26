@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/heat_curve.py:write_displace BOOLOP cc34cb6d",
-  "killed_by": "tests/features_actuation.py",
-  "old": "        if not (await off_restore.async_arm(hass, entry, config, CONSUMER) and still()):",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if not (await off_restore.async_arm(hass, entry, config, CONSUMER) or still()):`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=5."
-}

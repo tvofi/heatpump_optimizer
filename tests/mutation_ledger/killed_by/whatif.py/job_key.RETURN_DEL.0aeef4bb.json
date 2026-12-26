@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/whatif.py:job_key RETURN_DEL 0aeef4bb",
-  "killed_by": "tests/features.py",
-  "old": "    return hashlib.sha256(blob).digest()",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features.py from rc=0 failed=0 to rc=1 failed=4."
-}

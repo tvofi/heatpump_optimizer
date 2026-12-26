@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/room_source.py:forecast GUARD_OFF bca7981b",
-  "killed_by": "tests/typing_ruler.py",
-  "old": "        if (series := slot_forecast(spec, st, n_steps, dt_hours)) is not None:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
-}

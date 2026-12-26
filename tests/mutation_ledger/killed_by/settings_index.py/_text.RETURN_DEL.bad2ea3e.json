@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/settings_index.py:_text RETURN_DEL bad2ea3e",
-  "killed_by": "tests/config_flow_steps.py",
-  "old": "    return value if isinstance(value, str) else json.dumps(value, ensure_ascii=False, sort_keys=True)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=2."
-}

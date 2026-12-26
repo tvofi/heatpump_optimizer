@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/tariff.py:peak_cost_smooth RETURN_DEL 2771e59b",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    return _peak_charge(total_power_kw, baseline_load_kw, bill, top_sum_of, hinge_kw)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=18."
-}

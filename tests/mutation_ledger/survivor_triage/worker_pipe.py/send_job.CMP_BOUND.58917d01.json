@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/worker_pipe.py:send_job CMP_BOUND 58917d01",
-  "old": "            if left_s <= 0 or not selector.select(left_s):",
-  "reason": "Survival measured by `python3 tests/mutation_table.py --pin-killed --base b1ba6677b1` with tests/features_actuation.py, tests/features_surface.py and tests/features_inputs.py as drivers. At exactly zero seconds left the mutant polls once with a zero timeout and raises the same timeout unless the pipe is writable at that instant.",
-  "verdict": "equivalent"
-}

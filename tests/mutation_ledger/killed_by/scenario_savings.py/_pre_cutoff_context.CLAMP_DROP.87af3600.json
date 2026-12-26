@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/scenario_savings.py:_pre_cutoff_context CLAMP_DROP 87af3600",
-  "killed_by": "tests/features_surface.py",
-  "old": "        max(0.0, ledger.line(month, SAVINGS_COMFORT_LINE)[\"kwh\"] - c_live),",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`(0.0),`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
-}

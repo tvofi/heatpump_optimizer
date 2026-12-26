@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/tariff.py:PeakTracker.today_peak RETURN_DEL 31f864ed",
-  "killed_by": "tests/features_cycle.py",
-  "old": "        return (when.toordinal(), float(best)) if best > 0.0 else None",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
-}

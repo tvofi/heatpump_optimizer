@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:run_levels CMP_BOUND 3aacc8d6",
-  "killed_by": "tests/features_surface.py",
-  "old": "    run = max(0.1, p_max * 0.8, p_min if p_min <= p_max else 0.0)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`run = max(0.1, p_max * 0.8, p_min if p_min < p_max else 0.0)`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=3."
-}

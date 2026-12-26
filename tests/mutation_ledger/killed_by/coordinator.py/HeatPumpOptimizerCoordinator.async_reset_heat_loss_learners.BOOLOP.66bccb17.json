@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator.async_reset_heat_loss_learners BOOLOP 66bccb17",
-  "killed_by": "tests/features_cycle.py",
-  "old": "        self._void_heat_loss_learners(learners, [z for z in self._splits if z != LOWER and HEAT_LOSS_LEARNERS[1] in learners], \"reset on request\")",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`self._void_heat_loss_learners(learners, [z for z in self._splits if z != LOWER or HEAT_LOSS_LEARNERS[1] in learners], \"reset on request\")`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1. Run with only the leading batch sections of that script."
-}

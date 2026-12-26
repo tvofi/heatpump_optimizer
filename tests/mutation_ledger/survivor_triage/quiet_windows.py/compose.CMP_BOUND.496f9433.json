@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/quiet_windows.py:compose CMP_BOUND 496f9433",
-  "old": "        if cap is not None and silent_mode.level_floor_kw(config) <= cap < float(p_max):",
-  "reason": "Re-keyed from 007ea3c9: `level_floor_kw` is now read through its module, the comparison unchanged. Equivalent (CMP_BOUND, either comparison). `cap <= p_max` differs only at a cap equal to the nameplate, where the ceiling it builds is the nameplate on every step and caps nothing. `floor < cap` differs only at a cap equal to the minimum power less 1e-9 kW, the float-noise margin itself, below any configured or measured resolution. By reading.",
-  "verdict": "equivalent"
-}

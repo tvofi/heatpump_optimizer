@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:cap_deferred_cost CLAMP_DROP e214419b",
-  "killed_by": "tests/features_plan.py",
-  "old": "        return max(cost, stored_gap * source_price)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`return (cost)`) took tests/features_plan.py from rc=0 failed=0 to rc=1 failed=2."
-}

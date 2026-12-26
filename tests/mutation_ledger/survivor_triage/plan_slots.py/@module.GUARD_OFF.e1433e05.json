@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/plan_slots.py:<module> GUARD_OFF e1433e05",
-  "old": "if TYPE_CHECKING:",
-  "reason": "Equivalent: `if TYPE_CHECKING:` -> `if False:`. typing.TYPE_CHECKING is False at run time, so the guarded import is skipped either way.",
-  "verdict": "equivalent"
-}

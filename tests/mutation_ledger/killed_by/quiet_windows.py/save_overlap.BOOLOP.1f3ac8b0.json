@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/quiet_windows.py:save_overlap BOOLOP 1f3ac8b0",
-  "killed_by": "tests/manual_plan.py",
-  "old": "    if not quiet and _hot_water_week(after) == _hot_water_week(stored):",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if not quiet or _hot_water_week(after) == _hot_water_week(stored):`) took tests/manual_plan.py from rc=0 failed=0 to rc=1 failed=1."
-}

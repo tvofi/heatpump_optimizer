@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/sysid.py:SystemIdentification.interval_in_force CMP_BOUND ea1c5a05",
-  "killed_by": "tests/features_model.py",
-  "old": "        stands = self._commanded_at is not None and 0.0 <= utc_elapsed_seconds(now, self._commanded_at) < 60.0 * due",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`stands = self._commanded_at is not None and 0.0 < utc_elapsed_seconds(now, self._commanded_at) < 60.0 * due`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended. Each of the 2 sites under this anchor was killed."
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:wood_coupling_kw CLAMP_DROP 69a295c7",
-  "killed_by": "tests/features_inputs.py",
-  "old": "        max(0.0, pump_heat_kw), buf_c, wood_c, p.charge_offset_space_k, coupling_phi(p, *caps), caps, dt_hours,",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`(0.0), buf_c, wood_c, p.charge_offset_space_k, coupling_phi(p, *caps), caps, dt_hours,`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=3."
-}

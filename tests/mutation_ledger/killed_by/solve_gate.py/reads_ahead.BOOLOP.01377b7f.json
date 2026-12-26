@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/solve_gate.py:reads_ahead BOOLOP 01377b7f",
-  "killed_by": "tests/manual_plan.py",
-  "old": "    return published is not None and published.get(\"reading_ok\") != reading_ok",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return published is not None or published.get(\"reading_ok\") != reading_ok`) took tests/manual_plan.py from rc=0 failed=0 to rc=1 failed=1."
-}

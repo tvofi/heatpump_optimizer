@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/grid_fee.py:GridFeeSchedule.interval_fee RETURN_DEL dbe3e849",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        return self.fixed + sum(rule.rate * rule.coverage(start, end) for rule in self.rules)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

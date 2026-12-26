@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/slot_drivers.py:harsher_ahead CLAMP_DROP 7a374964",
-  "killed_by": "tests/features_surface.py",
-  "old": "        ahead[i] = need.max() - now > 0.1 * max(now, mean)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`ahead[i] = need.max() - now > 0.1 * (now)`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
-}

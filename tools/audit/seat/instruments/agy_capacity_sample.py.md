@@ -1,3 +1,0 @@
-# `agy_capacity_sample.py`
-
-- `agy_capacity_sample.py` — scans Antigravity conversation transcripts (`*/.system_generated/logs/transcript.jsonl` under `--brain-dir` / `HPO_AGY_BRAIN_DIR`) for `PLANNER_RESPONSE` token counts within Account C's weekly window, calibrates weighted token usage (`1.0*in + 0.1*cache_read + 5.0*out`) against owner anchors or `HPO_AGY_WEEKLY_TOKEN_BUDGET`, and appends throttled samples to `usage-samples.jsonl` under `--cap-dir` / `HPO_CAPACITY_DIR` / `$HPO_STATE_DIR/r11/capacity`. Fails closed outside `--self-test` when required paths/env vars are unset; `--self-test` verifies unset-env refusals, hourly seeding, deduplication, and owner-anchor calibration offline.
