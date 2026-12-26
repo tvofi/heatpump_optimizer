@@ -1,0 +1,63 @@
+Delta: 6b75d3c366d0ee9e184fd24ca472318bad797254..90ed9826294678bea798a2ae6ac5cd5795a2cb22
+Commits:
+  0ff0ffc7ea Arbiter: clear space_before when unsettled or switched on since write
+  90ed982629 Pin the mutation sites of _adopt; drop the replaced line's pin
+Files: 5 changed, 141 insertions(+), 13 deletions(-)
+  custom_components/heatpump_optimizer/pump_arbiter.py (10 insertions, 10 deletions, 0 net lines)
+  tests/features_actuation.py (116 insertions)
+  tests/mutation_ledger/killed_by/pump_arbiter.py/_adopt.CMP_BOUND.110dca38.json (new)
+  tests/mutation_ledger/killed_by/pump_arbiter.py/_adopt.GUARD_OFF.110dca38.json (new)
+  tests/mutation_ledger/killed_by/pump_arbiter.py/_adopt.GUARD_OFF.daba623d.json (renamed from _adopt.GUARD_OFF.7cbbc0e0.json)
+
+B1 reviewer probe (wake_probe.py) at 90ed982629:
+  15/15 ok, 0 LOST (writes=[(60, plan)] on every cut row, writes=[] on gap=none)
+
+Adversarial probes at 90ed982629:
+  lag=44,45,46 across unavailable/unknown/unseen: EXTRA_LOST=0
+  sub-microsecond write vs switch-on (before, eq, after): SUB_US=(None, 40.0, 47.0)
+  unstamped switch state=on (age=None): UNSTAMPED_ON=(47.0, 40.0)
+  future-stamped written["space_setpoint"]: FUTURE_WRITE=(40.0, 40.0)
+  climate.* switch unavailable->heat (own=45, user=40): CLIMATE_WAKE=40.0
+  plan write during unsettled wake (pump ignores writes until 60s): UNSETTLED_PLAN_WRITE=(40.0, 55.0, 45.0)
+  own==plan parity (gap=off vs gap=unseen):
+    fe7e676c gap=off:    plan=55 sb@120=None kept@180=40.0 water@180=55
+    fe7e676c gap=unseen: plan=55 sb@120=40.0 kept@180=47.0 water@180=55
+    6b75d3c3 gap=off:    plan=55 sb@120=None kept@180=40.0 water@180=55
+    6b75d3c3 gap=unseen: plan=55 sb@120=40.0 kept@180=47.0 water@180=55
+    90ed9826 gap=off:    plan=55 sb@120=None kept@180=40.0 water@180=55
+    90ed9826 gap=unseen: plan=55 sb@120=None kept@180=40.0 water@180=55
+
+N1 reviewer probe (n1_probe.py) at 90ed982629:
+  null inside: [('disinfection', 14.9, 2.0), ('circulation', 14.9, 2.0), ('disinfection', 16.0, 9.0), ('circulation', 16.0, 9.0)]
+  crossed:     [('disinfection', 15.0, 2.0), ('circulation', 15.0, 2.0), ('disinfection', 16.0, 9.0), ('circulation', 16.0, 9.0)]
+
+Extracted B1 checks + _adopt mutations (overlay path asserted on heatpump_optimizer.pump_arbiter.__file__):
+  HEAD_90ed9826:            rc=0 OK=5 FAIL=0
+  OLD_6b75d3c3:             rc=1 OK=1 FAIL=4 (all 3 B1 checks + NOT_SETTLED_NO_RECORD)
+  NULL_COMMENT_CONTROL:     rc=0 OK=5 FAIL=0
+  CMP_BOUND_1597 (> -> >=): rc=1 OK=4 FAIL=1 (B1 edges)
+  GUARD_OFF_1597 (if False):rc=1 OK=1 FAIL=4 (all 3 B1 checks + NOT_SETTLED_NO_RECORD)
+  GUARD_OFF_1600 (raw):     rc=1 NameError: name 'edit' is not defined
+  SEM_1600_IF_FALSE:        rc=1 OK=1 FAIL=2 (B1 main + B1 late)
+  SEM_1600_DROP_EDITED:     rc=1 OK=1 FAIL=2 (B1 main + B1 late)
+  DROP_NOT_SETTLED:         rc=1 OK=3 FAIL=2 (B1 edges + NOT_SETTLED_NO_RECORD)
+  DROP_AGE_CLAUSE:          rc=1 OK=4 FAIL=1 (B1 late)
+  DROP_CLEAR_SPACE_BEFORE:  rc=1 OK=3 FAIL=2 (B1 edges + NOT_SETTLED_NO_RECORD)
+  DROP_CLEAR_B1_ONLY:       rc=1 OK=2 FAIL=1 (B1 edges)
+
+Mutation ledger anchor verification (raw_sha1):
+  110dca38 (HEAD L1597): raw_sha1=110dca38 old_in_head=True (CMP_BOUND, GUARD_OFF -> tests/features_actuation.py)
+  daba623d (HEAD L1600): raw_sha1=daba623d old_in_head=True (GUARD_OFF -> tests/features_actuation.py)
+  d82bbc77 (HEAD L1604): raw_sha1=d82bbc77 old_in_head=True (GUARD_OFF -> tests/features.py)
+  7cbbc0e0 (6b75d3c3 L1598): raw_sha1=7cbbc0e0 deleted/replaced by daba623d
+
+Structure and comment checks at 90ed982629:
+  pump_arbiter.py lines: fe7e676c97=2395 -> 6b75d3c366=2348 -> 90ed982629=2348 (0 net lines vs 6b75d3c3)
+  pump_arbiter.py AST branch nodes (If/For/AsyncFor/While/ExceptHandler/BoolOp): 318 -> 309 -> 312 (+3 vs 6b75d3c3)
+  structure.measure(): 25/25 budgeted metrics <= budget, over_budget=[], dynamic_problems=[]
+    module_excess_loc=19725<=19725 class_excess_loc=15415<=15415 max_class_loc=6626<=6626 seam_cut_total=400<=400
+  structure.self_check(): 115 counting rules hold (from timed run before measure())
+  comment_ratchet.py --base b747001e5b770c427128ad3aca2a1ecdce9a1e5d: RESULT base=b747001e5b77 files=261 long_units_base=2218 long_units_head=2218 (OK)
+
+VERSION / manifest.json / RELEASE_NOTES.md / tests/golden/: untouched in 6b75d3c3..90ed9826
+merge-tree vs refs/remotes/origin/main (0bba75592750): conflicts in coordinator.py, tests/features_frozen_budgets.json, tests/seam_map.json, and tests/mutation_ledger/killed_by/coordinator.py/_store_admitted.RETURN_DEL.344a3a0c.json (inherited from unmerged P03 stack; pump_arbiter.py and features_actuation.py auto-merge cleanly)
