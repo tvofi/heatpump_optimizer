@@ -7,7 +7,7 @@ tree=fac50b94833cf17551e6c363252cfb32e16de702
 
 self-test launch rc=0 (0 s, logs/000.log)
 self-test beat-job-rows rc=0 (68 s, logs/001.log)
-self-test hooks-setup: NOT RUN
+self-test hooks-setup rc=0 (152 s, logs/002.log)
 self-test merge-train: NOT RUN
 self-test open-pr: NOT RUN
 self-test beatd: NOT RUN
