@@ -463,7 +463,7 @@ def _valve_draw_circuits(
 
 def _circuit_draw(circuits: list[DrawingCircuit], tank: float) -> float:
     """What the circuits draw from a tank at ``tank`` degC, kW."""
-    return sum(bent(ua * max(0.0, min(tank, top) - node), min(tank, top) - node, bend) for ua, top, node, bend in circuits)
+    return float(sum(bent(ua * max(0.0, min(tank, top) - node), min(tank, top) - node, bend) for ua, top, node, bend in circuits))
 
 
 def valve_hold_temperature(
@@ -716,7 +716,7 @@ def zone_bypasses_valve(p: ThermalParameters) -> bool:
     return p.two_zone_enabled and p.slab_fed_direct
 
 
-def circuit_total(terms: list[Any]) -> Any:
+def circuit_total(terms: Sequence[Any]) -> Any:
     """Left-to-right sum of per-circuit terms: builtin ``sum`` compensates on
     exact floats and not on arrays, which would split the scalar step from its
     batch twin."""

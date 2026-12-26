@@ -364,7 +364,7 @@ def _first_value(emitter: Emitter, load_kw: float, slab: Slab | None) -> float:
     law = LAWS[emitter.kind]
     if emitter.size is not None:
         return emitter.size * law.per_size
-    want = load_kw / law.design_k / steepening(law.design_k, law.bend)
+    want = load_kw / law.design_k / float(steepening(law.design_k, law.bend))
     if slab is None:
         return want
     return min(want * slab.transfer / (slab.transfer - want) if slab.transfer > want else math.inf, SERIES_CAP * want)

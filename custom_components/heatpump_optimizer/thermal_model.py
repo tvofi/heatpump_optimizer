@@ -35,7 +35,7 @@ from __future__ import annotations
 
 import logging
 import math
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import astuple, dataclass, field, replace
 from functools import partial
 from typing import Any, NamedTuple, cast
@@ -3751,8 +3751,8 @@ class ThermalModel:
             buffer_capacity(p) if c_buf is None else c_buf) if throttled else 0.0
         if p.two_zone_enabled:
             u_upper, u_lower = self._zone_loss(wind_speed, precipitation)
-            zones = ((u_upper + p.inter_zone_transfer, p.upper_floor_thermal_mass),
-                     (u_lower + p.inter_zone_transfer, p.lower_floor_thermal_mass))
+            zones: tuple[tuple[Any, float], ...] = ((u_upper + p.inter_zone_transfer, p.upper_floor_thermal_mass),
+                (u_lower + p.inter_zone_transfer, p.lower_floor_thermal_mass))
         else:
             u_upper = self.effective_heat_loss_coefficient(
                 p.heat_loss_coefficient, wind_speed, precipitation
@@ -4027,11 +4027,11 @@ class ThermalModel:
                     if throttled and exo_i:
                         thermal_power = thermal_power + exo_sub
                     if src_i is not None:
-                        lifted = two_zone_lift(
+                        given = two_zone_lift(
                             p, (*heated, T_buf), flow_set, thermal_power,
                             q_buf_loss, dt, src_i, circuits=circuits,
                         )
-                        heats, lifted = lifted[:len(circuits)], lifted[len(circuits):]
+                        heats, lifted = list(given[:len(circuits)]), given[len(circuits):]
                     elif throttled:
                         heats, wood_draw, q_wood_loss = valve_two_zone_batch(
                             p, (heated, T_buf, T_wood), flow_set, thermal_power,
