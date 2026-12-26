@@ -18,8 +18,8 @@ cycle_lane rc=0 (190 s, logs/009.log)
 debug_collect rc=0 (2 s, logs/010.log)
 deployment_shape rc=0 (3 s, logs/011.log)
 doc_claims rc=0 (358 s, logs/012.log)
-edge: NOT RUN
-entities: NOT RUN
+edge rc=0 (49 s, logs/013.log)
+entities: NOT RUN to its end yet: running for 3 min, last line: ok   closures recording refuses non-Linux hosts and empty scoped script lists
 env_drift: NOT RUN
 features: NOT RUN
 features_actuation: NOT RUN
