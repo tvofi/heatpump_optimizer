@@ -17,12 +17,12 @@ self-test bottleneck-alert rc=0 (0 s, logs/008.log)
 self-test scorecard rc=0 (2 s, logs/009.log)
 self-test toolchain rc=0 (1 s, logs/010.log)
 self-test replay_draws rc=0 (0 s, logs/011.log)
-self-test round-metrics: NOT RUN to its end yet: running for 3 min, last line: no output yet
-self-test token-ledger: NOT RUN
-self-test session-yield: NOT RUN
-self-test plant-recall: NOT RUN
-self-test finder-overlap: NOT RUN
-self-test owner-only-launcher: NOT RUN
+self-test round-metrics rc=0 (191 s, logs/012.log)
+self-test token-ledger rc=0 (25 s, logs/013.log)
+self-test session-yield rc=0 (9 s, logs/014.log)
+self-test plant-recall rc=0 (2 s, logs/015.log)
+self-test finder-overlap rc=0 (1 s, logs/016.log)
+self-test owner-only-launcher rc=0 (69 s, logs/017.log)
 self-test corpus-mirror: NOT RUN
 self-test leak-detectors: NOT RUN
 self-test owner-only-channel: NOT RUN
