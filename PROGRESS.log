@@ -299,3 +299,4 @@
 1798252840 HB waits for done-feat
 1798252991 HB waits for done-clo2
 1798253093 CKPT features.py 6488 pass at the final code; last full entities.py run and the features.py closure are what is left, about 40 minutes snapshot cdd60b6abd52
+1798253102 HB waits for done-clo2
