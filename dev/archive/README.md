@@ -67,6 +67,8 @@ Both designs were built in full.
 - `handoff/r9-f2-solver-5/` — the same, for the following solver fix.
 - `handoff/r9-frictions/` — transport for the frictions fix that merged.
 `v6612-root-cause.md` is an RCA document and lives at `dev/audit/rca/v6612-root-cause.md`, not here.
+## Instruments
+- `archscore-history.md` — what past changes to the architecture score moved. `tools/audit/archscore/ABOUT.md` describes the score as it is.
 ## Experiments
 - `experiments/ledger-layout/` — the mutation-ledger layout demo. The layout it demonstrated is what the ledger uses; the demo was cited by closed carries #1412 and #1617.
 ## Round records
