@@ -1881,7 +1881,8 @@ def _combi_dhw_exo(
         humidity=h.humidity, exo_kw=tank_exo_kw,
     )
     return combi_dhw_net_series(model, temps, schedule, draw_rates, h.outdoor_temps, h.humidity, dt_hours=h.dt,
-                                level_kw=None if space_kw is None else space_kw + schedule, space_net_kw=tank_exo_kw)
+                                level_kw=None if space_kw is None else space_kw + schedule,
+                                space_net_kw=np.zeros(len(schedule)) if tank_exo_kw is None else tank_exo_kw)
 
 
 #: Cap on the combi flux exchange's rounds, each a DHW plan build: each
