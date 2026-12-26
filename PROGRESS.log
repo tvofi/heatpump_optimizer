@@ -27,3 +27,4 @@
 1798269156 HB waits for done-mut
 1798269587 HB alive
 1798269598 CKPT body drafted; scope run finishing snapshot b207678017f7
+1798269604 HB waits for done-scope
