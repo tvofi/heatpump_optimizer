@@ -120,3 +120,4 @@
 1798271484 HB waits for done-week2
 1798271757 HB waits for done-week2
 1798271898 HB PROGRESS ruling 4 built and measured, seven days, the pump that tops out at 57 C, taps morning and evening. Stalled attempt stored with its temperature; next one after a whole interval, also after a restart; notice names the temperature. (-12 C house / house with room to spare) degree-hours under the minimum: v11.2.0 22.51 / 5.74, D2 21.15 / 8.14, here 7.54 / 5.29. PASS. Hot water missed, K*h: v11.2.0 0.57 / 0.57, D2 0.57 / 0.57, here 14.0 / 32.84. FAIL. The step that costs it: the daily failed tries on v11.2.0 heat the tank; its ordinary plan alone, disinfection off, misses 20.58 / 49.56, more than here. So the ordinary hot-water plan is short in this house (the rig's taps are not in its draw profile) and the failed tries hid it. No limit or special case added, as ruled. YOUR CALL: accept, or the ordinary plan is cured elsewhere.
+1798271904 HB waits for done-pin7
