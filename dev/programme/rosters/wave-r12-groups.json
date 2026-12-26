@@ -15565,7 +15565,7 @@
     "last_step": null,
     "next_step": "dispatch fixer.md",
     "pr": null,
-    "note": "added 2026-12-26 on the owner's order; may start now"
+    "note": "Fix review: blocked 5fe39e239614a84f4248ac653fdefc019b2e3510 harness: red on any single extra evaluation is not sound, an input change of one part in ten billion reads RED, and the null cannot see it. Repair queued as fix-r12-owner-release-speed-r2."
    }
   },
   {
