@@ -6,8 +6,8 @@ heat read 15 % high (``_heat_low``: 15 % low). 72 h, a plan every 6 h, three sta
 
 A ``fire`` row burns wood (``hours``, default 17-21; a plan every hour from 1 h before the burn to 3 h after it,
 the product's forecast reaching two, every 6 h otherwise)
-with the product's own ExternalHeatDetector and forecast in the loop, and its evidence refused while
-``feeds_store()``. ``wood``: "folded" (default) burns into the store; "tank" burns into the wood furnace's own
+with the product's own ExternalHeatDetector and forecast in the loop, and its evidence refused while the
+detector suppresses (the store freeze) or ``wood_surplus_k`` is above 0 (the reading's own). ``wood``: "folded" (default) burns into the store; "tank" burns into the wood furnace's own
 500 L (cut out at 95 C), which the valve draws first while it is the hotter, the model still one tank; "own" is that plant with the model's two-tank layout.
 ``flue``: an entity says a fire burns (default True with a wood tank, absent folded; False: inferred only).
 ``off``: external heat detection is disabled (the ``_fire_off`` rows).
@@ -138,7 +138,7 @@ if __name__ != "__main__" or sys.argv[1] not in ("all", "table"):
     from heatpump_optimizer.emitter_evidence import EmitterEvidence, Reading
     from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
     from profiles import house, prices, weather, solve_inputs
-    from heatpump_optimizer.external_heat import ExternalHeatConfig, ExternalHeatDetector, ExternalHeatObservation, wood_mean_temperature
+    from heatpump_optimizer.external_heat import ExternalHeatConfig, ExternalHeatDetector, ExternalHeatObservation, wood_mean_temperature, wood_surplus_k
 
     def base_params(r):
         two = "one" not in r; k = r.get("told", r.get("kinds", KNOWN)); slab = k[1] == "floor" if two else r.get("told", r["one"]) == "floor"  # presets.py: the loop is the lower floor's
@@ -244,7 +244,7 @@ if __name__ != "__main__" or sys.argv[1] not in ("all", "table"):
                 pipe = pipe + (Tb - pipe) * dt / r["creep"] if stands and "creep" in r else mix  # what the outlet's sensor feels
                 if ev and mnt % 5 == 0:
                     tank_c, outlet_c = seen(h + mnt / 60, Tb, pipe); rooms = [round(2 * (t + BIAS)) / 2 for t in (up, up if "blind" in r else lo)]; was = ev.index
-                    ev.observe(p, Reading(h + mnt / 60, tank_c, outlet_c, r.get("read", 1.15) * q, *rooms, ot[s], min(rooms), low_t, model.flow_target_for_indoor(21., ot[s]), refused=fire and det.state.feeds_store()))
+                    ev.observe(p, Reading(h + mnt / 60, tank_c, outlet_c, r.get("read", 1.15) * q, *rooms, ot[s], min(rooms), low_t, model.flow_target_for_indoor(21., ot[s]), refused=fire and (det.suppressing or bool(wood) and wood_surplus_k(Tw + 2, Tw - 2, tank_c) > 0.0)))
                     at_move = ev.follows if at_move is None and ev.index > was else at_move; most = max(most, ev.follows if ev.index == 0 else 0.)
                     why = ev.reason or "moved"
             drew = (kw + kd, q)
