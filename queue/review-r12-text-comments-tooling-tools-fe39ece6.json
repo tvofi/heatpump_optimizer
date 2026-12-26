@@ -1,0 +1,15 @@
+{
+  "id": "review-r12-text-comments-tooling-tools-fe39ece6",
+  "role": "fixer",
+  "model": "flash",
+  "topic": "review-text-comments-tooling-tools-fe39ece6",
+  "pr": null,
+  "head": "fe39ece68414a81d92d21b2bced6230bc0b520a2",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/review-r12-text-comments-tooling-tools-fe39ece6.md",
+  "return_refs": [
+    "refs/heads/handoff/review-text-comments-tooling-tools-fe39ece6",
+    "refs/heads/handoff-body/review-text-comments-tooling-tools-fe39ece6"
+  ],
+  "created_at": "2026-12-26T16:30:51Z"
+}
