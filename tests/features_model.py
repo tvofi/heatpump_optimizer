@@ -12184,8 +12184,9 @@ R.check("#4929 null: every store that is not a radiator loop's keeps 12 K, and a
         set(_fr_kept.values()) == {12.0} and _fr_judge(38.0, 12.0) == (False, ["sensor.ret"]), f"{_fr_kept}")
 R.check("#4929: a radiator-size mass counts whoever entered it",
         _fr_limit(_fr_form(False, {"slab_thermal_mass": 0.3}, **_FR_RAD)) == _fr_math.inf)
-R.check("#4929: the store derived for a radiator loop is that loop's mass at every area, zoned or not", all(
+R.check("#4929: the store derived for a radiator loop is that loop's mass at every area, zoned or not, and a floor's is heavier", all(
     _fr_presets.derive(house)["slab_thermal_mass"] == _fr_presets.radiator_loop_mass(house)
+    < _fr_presets.derive(_fr_dc.replace(house, lower_emitter="floor"))["slab_thermal_mass"]
     for house in (_fr_presets.BuildingPreset(heated_area_m2=area, lower_emitter="radiators", two_zone=zoned)
                   for area in (20.0, 50.0, 51.0, 140.0, 333.0, 1000.0) for zoned in (False, True))))
 _fr_aside = {name: [_fr_judge(v, **kw) for v in (48.0, 26.0)]
