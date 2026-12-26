@@ -103,3 +103,5 @@ OK      38.2s state-doc-writer
 OK       7.4s outside-contract
 OK     152.4s tick-loop
 OK       2.6s heartbeat-andon
+OK     781.4s beat-job-rows
+OK       7.2s selftest-absorb
