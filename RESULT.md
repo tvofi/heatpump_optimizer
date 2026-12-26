@@ -105,15 +105,15 @@ self-test mutant-router rc=0 (0 s, logs/096.log)
 self-test ci-probe-instrument rc=0 (2 s, logs/097.log)
 self-test ci-predictor rc=0 (240 s, logs/098.log)
 self-test prepr rc=0 (160 s, logs/099.log)
-self-test open-pr: NOT RUN
-self-test pr-args: NOT RUN
-self-test beatd: NOT RUN
-self-test update-pr: NOT RUN
-self-test dev-controls: NOT RUN
-self-test seat-controls: NOT RUN
-self-test mutant-driver-anchors: NOT RUN
-self-test selftest-scope: NOT RUN
-self-test selftest-scope-mutants: NOT RUN
+self-test open-pr rc=0 (0 s, logs/100.log)
+self-test pr-args rc=0 (0 s, logs/101.log)
+self-test beatd rc=0 (0 s, logs/102.log)
+self-test update-pr rc=0 (0 s, logs/103.log)
+self-test dev-controls rc=0 (0 s, logs/104.log)
+self-test seat-controls rc=0 (3 s, logs/105.log)
+self-test mutant-driver-anchors rc=0 (1 s, logs/106.log)
+self-test selftest-scope rc=0 (14 s, logs/107.log)
+self-test selftest-scope-mutants rc=0 (124 s, logs/108.log)
 self-test unread: NOT RUN
 wave-script rc=0 (5 of 5 steps)
 
