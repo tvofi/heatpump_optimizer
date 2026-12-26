@@ -91,9 +91,9 @@ self-test outside-contract rc=0 (5 s, logs/082.log)
 self-test tick-loop rc=0 (115 s, logs/083.log)
 self-test selftest-absorb rc=0 (3 s, logs/084.log)
 self-test hooks-setup rc=0 (145 s, logs/085.log)
-self-test agy-local-ports: NOT RUN
-self-test throwaway-git-helper: NOT RUN
-self-test merge-train: NOT RUN
+self-test agy-local-ports rc=0 (2 s, logs/086.log)
+self-test throwaway-git-helper rc=0 (0 s, logs/087.log)
+self-test merge-train rc=0 (82 s, logs/088.log)
 self-test batch-build: NOT RUN
 self-test carry-check-and-the: NOT RUN
 self-test pin-rule: NOT RUN
