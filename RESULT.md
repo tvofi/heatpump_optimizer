@@ -8,7 +8,7 @@ tree=ef41407c3646d02cd026df7adb76e9541aa77f6a
 arch_score rc=0 (1897 s, logs/000.log)
 features_surface rc=0 (121 s, logs/001.log)
 features_plan rc=0 (954 s, logs/002.log)
-stress: NOT RUN to its end yet: running for 15 min, last line: empty-probe baseline (same imports, no scenario): 114.5 MiB of RSS, subtracted from every probe below
+stress: NOT RUN to its end yet: running for 18 min, last line: empty-probe baseline (same imports, no scenario): 114.5 MiB of RSS, subtracted from every probe below
 
 NOTE the plan names no closures, no coverage, no mutation: ask another record or GitHub for these
 VERDICT: INCOMPLETE
