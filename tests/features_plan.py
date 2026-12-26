@@ -11025,10 +11025,10 @@ R.check("the unpriced descent's starts are clipped to the bound no stop cuts",
 
 
 def _cbs_worked(house, plain=False):
-    """``house`` solved: the result, the hot-water builds, tank steps, searches and objective evaluations it took, and what
+    """``house`` solved: the result, the whole solves, hot-water builds, tank steps, searches and objective evaluations it took, and what
     each greedy pass bought for what it was asked. ``plain`` walks the tank to the horizon's end each time and reuses nothing."""
     volume, loss, out, prices, ceiling = house
-    n, count, bought, om, Model = len(prices), {"builds": 0, "steps": 0, "searches": 0, "evals": 0}, {}, _dsp_om, _dsp_om.ThermalModel
+    n, count, bought, om, Model = len(prices), {"solves": 0, "builds": 0, "steps": 0, "searches": 0, "evals": 0}, {}, _dsp_om, _dsp_om.ThermalModel
     build, step, run, greedy = DhwPlanner._build_dhw_requirements, Model.simulate_dhw_step, om._lbfgsb_run, DhwPlanner._plan_dhw_cheapest_first
     ranked = om._price_ranked_start
 
@@ -11050,6 +11050,7 @@ def _cbs_worked(house, plain=False):
                                _price_ranked_start=lambda p, *a: ranked(p - 1e-9 * np.arange(len(p)), *a),
                                _run_once=(lambda minimize, batch, fun, x0, **k: minimize(fun, x0, **k)) if plain else om._run_once), \
             _sa_mk.patch.multiple(DhwPlanner, _build_dhw_requirements=tally("builds", build), _plan_dhw_cheapest_first=buys), \
+            _sa_mk.patch.object(_PfOpt, "_optimize_with_dhw", tally("solves", _PfOpt._optimize_with_dhw)), \
             _sa_mk.patch.object(_cbs_dc, "WALK_STEPS", 10**9 if plain else _cbs_dc.WALK_STEPS), \
             _sa_mk.patch.object(Model, "simulate_dhw_step", tally("steps", step)):
         res = _PfOpt(Model(_pf_plant("pump outlet 55 C, combi", buffer_tank_volume=volume, buffer_max_temp=70.0, pump_max_outlet_c=55.0, heat_loss_coefficient=loss)),
@@ -11060,14 +11061,14 @@ def _cbs_worked(house, plain=False):
 
 
 _cbs_half = np.arange(48) / 4 % 12
-_cbs_dips = (250.0, 0.22, 9.0, np.where((_cbs_half > 2) & (_cbs_half < 5), 0.4, 1.4), 21.3)
+_cbs_dips = (250.0, 0.2, 0.0, np.where((_cbs_half > 2) & (_cbs_half < 5), 0.4, 1.4), 21.5)
 _cbs_slow, _cbs_paid = _cbs_worked(_cbs_dips), _cbs_worked(_cbs_dips, plain=True)
-R.check("the cap repair's work is bounded in counts, no clock: a slow house, 250 L over two price dips, takes under 40 hot-water builds and 35 000 tank steps; null: "
+R.check("the work is bounded in counts, no clock: 250 L filled to its limit over two price dips is solved once, in under 12 hot-water builds and 10 000 tank steps; null: "
         "with every walk to the horizon's end it takes more steps",
-        20 < _cbs_slow[1]["builds"] < 40 and _cbs_slow[1]["steps"] < 35_000 < _cbs_paid[1]["steps"], repr((_cbs_slow[1], _cbs_paid[1])))
+        _cbs_slow[1]["solves"] == 1 and 6 < _cbs_slow[1]["builds"] < 12 and _cbs_slow[1]["steps"] < 10_000 < _cbs_paid[1]["steps"], repr((_cbs_slow[1], _cbs_paid[1])))
 R.check("and that house's hot water stays served",
         _cbs_slow[0].dhw_breach_cost == 0.0, repr((_cbs_slow[0].dhw_breach_cost, _cbs_slow[0].objective_value)))
-_cbs_both = [_cbs_worked((300.0, 0.2, 0.0, np.where(np.arange(48) < 16, 0.1, 6.0), 23.0), plain) for plain in (False, True)]
+_cbs_both = [_cbs_worked((250.0, 0.22, 9.0, _cbs_dips[3], 21.3), plain) for plain in (False, True)]
 R.check("reuse and the tank walk that ends at the first shortfall change the work alone: the same purchases for each greedy pass, the same plan and value to the last bit",
         {k: v for k, v in _cbs_both[1][2].items()} == _cbs_both[0][2] and all(len(v) == 1 for v in _cbs_both[0][2].values()) and len(_cbs_both[0][2]) > 5
         and all(np.array_equal(getattr(_cbs_both[0][0], n), getattr(_cbs_both[1][0], n)) for n in ("power_schedule", "dhw_power_schedule", "objective_value", "dhw_breach_cost"))

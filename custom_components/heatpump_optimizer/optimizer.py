@@ -2249,9 +2249,9 @@ def _within_limits(
             initial_state=h.initial_state, power_schedule=heat, weather=weather, dt_hours=h.dt, valve_targets=h.valve_targets,
             step_hours=h.step_hours)[5])
         taken = space.copy()
-        for i in np.flatnonzero(refused > 1e-6):
+        for i in np.flatnonzero(refused > 1e-9):
             taken[i] = min(space[i], max(floor, _taken_kw(opt.model, weather, int(i), float(heat[i]), float(refused[i]), float(dhw[i]))))
-        if np.max(space - taken) < 1e-6:
+        if np.array_equal(taken, space):  # to the last 1e-9 kW: what is left has the cap repair solve the day again
             break
         space = taken  # cut at an estimate of the step's efficiency: what little is still refused comes off in the next round
     return space, dhw, heat
@@ -2829,6 +2829,8 @@ class OptimizationResult:
     # The walk's hot-water shortfall, money (``hot_water_breach_cost``): ranked beside
     # ``objective_value`` by ``_better_objective``, never in it; zero off a hot-water solve.
     dhw_breach_cost: float = 0.0
+    #: The hot water's net heat into a combi store along this plan's own walk, kW per step; ``None`` off a combi store.
+    store_flux: np.ndarray | None = None
     # Two-zone trajectories
     upper_temp_trajectory: list[float] = field(default_factory=list)
     lower_temp_trajectory: list[float] = field(default_factory=list)
@@ -5324,7 +5326,7 @@ class HeatPumpOptimizer:
         dhw = np.asarray(getattr(result, "dhw_power_schedule", None) or np.zeros_like(schedule), dtype=float)
         _, _, _, _, _, refused, _, _ = self.model.simulate_trajectory(
             initial_state=initial_state, power_schedule=schedule, dt_hours=dt, valve_targets=valve_targets,
-            weather=_with_buffer_exo(self, weather, None, dhw if dhw.any() else None),
+            weather=_with_buffer_exo(self, weather, getattr(result, "store_flux", None), dhw if dhw.any() else None),
             # The internal gains the objective was scored under (#53).
             step_hours=step_hours,
         )
@@ -6029,7 +6031,7 @@ class HeatPumpOptimizer:
             predictive_info=dhw_plan_info(self.model, dhw_plan, optimal_dhw, step_hours, dt),
         )
         result.dhw_cop = heat_price.dhw_cops(planner, h.outdoor_temps, h.humidity, dhw_temps, fraction)
-        result.dhw_breach_cost = shipped.dhw_breach_cost
+        result.dhw_breach_cost, result.store_flux = shipped.dhw_breach_cost, shipped.flux
         return result
 
     def _settlement_caps(

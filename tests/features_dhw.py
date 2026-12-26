@@ -1038,15 +1038,20 @@ R.check(
 
 
 def _lim_pass(space, hot, limits=None, **house):
-    """Plans through what every plan of a combi store ships through: the two plans, what it adds, what a second pass changes, the walk, the steps a cycle asks for and the
-    steps heating was taken off at."""
+    """Plans through what every plan of a combi store ships through: the two plans, what it adds, what a second pass changes, the walk, the steps a cycle asks for, the
+    steps heating was taken off at, and whether the cap repair then lowers a ceiling, beside the hot water's flux and without it."""
     opt, h, rec, draws, need = _lim_asked(limits, **house)
     space, hot = np.full(96, space) * np.ones(96), np.full(96, hot) * np.ones(96)
     got = _lim_om._within_limits(opt, h, rec, draws, space, hot, 6.0)
     again = _lim_om._within_limits(opt, h, rec, draws, got[0], got[1], 6.0)
-    walk = _lim_om._joint_walk(opt, h, draws, got[2], got[1])[4]
+    walks = _lim_om._joint_walk(opt, h, draws, got[2], got[1])
+    walk = walks[4]
+    flux = _lim_om.combi_dhw_net_series(opt.model, walks[5], got[1], draws, h.outdoor_temps, h.humidity, dt_hours=h.dt, level_kw=got[2] + got[1])
+    lowers = [opt._tighten_buffer_caps(
+        _lim_om.WeatherSeries.from_horizon(h), h.initial_state, SimpleNamespace(power_schedule=got[2], dhw_power_schedule=list(got[1]), store_flux=beside), np.full(96, 6.0), h.dt,
+        valve_targets=h.valve_targets, step_hours=h.step_hours) for beside in (flux, None)]
     return (got[0], got[1], float(np.max(got[0] + got[1] - space - hot)), max(float(np.max(np.abs(a - b))) for a, b in zip(again[:2], got[:2])), walk,
-            need[:96] > opt.model.params.dhw_store.charge_max_temp + 1e-6, space - got[0] > 1e-6)
+            need[:96] > opt.model.params.dhw_store.charge_max_temp + 1e-6, space - got[0] > 1e-6, lowers)
 
 
 _lim_some = np.random.default_rng(2).uniform(1.0, 5.0, (2, 96))
@@ -1059,9 +1064,13 @@ R.check(
 R.check(
     "after it no step asks the pump for more than its 6 kW, no hot water runs where a pin or the mode allows none, no charge lifts the store over the limit but for a cycle, and none runs under the least draw",
     all((s + w).max() <= 6.0 + 1e-6 and np.all((w < 1e-9) | (t[1:] < 55.03) | (np.cumsum(c[::-1])[::-1] > 0)) and np.all((w < 1e-9) | (w >= 1.0 - 1e-9))
-        for s, w, _a, _b, t, c, _f in _lim_passed.values())
+        for s, w, _a, _b, t, c, _f, _l in _lim_passed.values())
     and _lim_passed["hot water held off"][1][12:20].max() == 0.0 and _lim_passed["hot water held off"][1][20:].max() > 0.0 and _lim_passed["a mode without hot water"][1].max() == 0.0,
     repr({k: (round(float((g[0] + g[1]).max()), 3), round(float(g[4].max()), 2)) for k, g in _lim_passed.items()}))
+R.check(
+    "the cap repair reads a combi store beside its hot water, so after that pass it finds nothing refused; null: without the draws the same plan reads as overfull",
+    not any(g[7][0] for g in _lim_passed.values()) and all(_lim_passed[k][7][1] for k in ("heating flat out", "a mode without hot water")),
+    repr({k: g[7] for k, g in _lim_passed.items()}))
 _lim_booked = _lim_passed["a cycle due"]
 R.check(
     "at the steps a cycle asks a combi store over the limit heating is booked as hot water, since only a hot-water step is written the cycle's temperature; null: beside them heating stays heating",
