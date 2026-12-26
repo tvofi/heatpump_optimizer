@@ -183,7 +183,7 @@ def group_calls(groups: Sequence[ZoneGroupSpec], readings: Sequence[RoomReading]
 
     A plain sensor says nothing beside a thermostat. A group without an emitter takes no heat, so it is known.
     """
-    said = {r.entity_id: r.calling if r.problem is None else None for r in readings if r.entity_id.startswith("climate.")}
+    said = {r.entity_id: r.calling if r.problem is None else None for r in readings}
 
     def share(group: ZoneGroupSpec) -> float | None:
         if not group.emitter_share:
@@ -256,22 +256,18 @@ def held_back(
     """The groups after the first whose ratio may not learn, each with why: ``code:group``, the group that holds it back.
 
     ``calls`` and ``read`` are ``GroupWatch.over``'s, ``report`` the cached
-    :func:`group_identifiability_report`. A group beside an unread one would book
-    that one's error as its own loss. A group with an emitter learns at ``separable`` alone.
+    :func:`group_identifiability_report`. A group with an emitter learns at ``separable`` alone.
     """
     groups = params.zone_groups
     unknown = next((g.group_id for g, c in zip(groups, calls) if c is None), None)
-    joined = zone_arrays(groups).conductance > 0.0
     verdicts = {} if report is None else report["groups"]
     held = {}
     for i, group in enumerate(groups[1:], 1):
         own = group.group_id
-        unread = next((groups[j].group_id for j in np.flatnonzero(joined[i]).tolist() if not read[j]), None)
         verdict = verdicts.get(own, {})
         code = verdict.get("verdict", "short_history") if group.emitter_share else "separable"
         why = ("no_sensor", own) if not group.sensor_entity else ("unread", own) if not read[i] else (
-            "neighbour_unread", unread) if unread is not None else ("calling_unknown", unknown) if unknown is not None else (
-            code, verdict.get("collinear_with") or own)
+            "calling_unknown", unknown) if unknown is not None else (code, verdict.get("collinear_with") or own)
         if why[0] != "separable":
             held[own] = ":".join(why)
     return held
@@ -283,10 +279,6 @@ def _mean_of(columns: Sequence[np.ndarray]) -> np.ndarray:
     n = there.sum(axis=0)
     mean: np.ndarray = np.divide(np.where(there, columns, 0.0).sum(axis=0), n, out=np.full(n.shape, np.nan), where=n > 0)
     return mean
-
-
-#: Two groups whose calling moves together this closely are named in the report.
-_PAIR_R = 0.7
 
 
 def _group_row(
@@ -321,10 +313,8 @@ def group_identifiability_report(history: room_history.History, groups: Sequence
         return rooms
     mapped = {g.group_id: [history.rooms[room] for room in g.rooms if room in history.rooms] for g in groups}
     calls = {name: _mean_of([room_history.call_fractions(c["call"]) for c in columns]) for name, columns in mapped.items() if columns}
-    r, names = room_history.correlations(calls), list(calls)
-    close = [(-float(r[i, j]), names[i], names[j]) for i, j in zip(*np.triu_indices(len(names), 1)) if r[i, j] >= _PAIR_R]
-    return {**rooms, "groups": {g.group_id: _group_row(history, g, mapped[g.group_id], calls, r) for g in groups},
-            "collinear_pairs": [{"a": a, "b": b, "r": round(-minus, 3)} for minus, a, b in sorted(close)[:32]]}
+    r = room_history.correlations(calls)
+    return {**rooms, "groups": {g.group_id: _group_row(history, g, mapped[g.group_id], calls, r) for g in groups}}
 
 
 def stored_splits(stored: Mapping[str, Any], groups: Sequence[ZoneGroupSpec]) -> dict[str, Split]:

@@ -1,3 +1,29 @@
+## v11.3.1
+
+**Why now tells the real reason the house is being heated, and a delayed switch of the heat pump no longer stops the learning for longer than needed.**
+
+**Do first:** nothing is required. No setting is renamed or removed. If the card looks unchanged after the update, reload the browser without its cache.
+
+**Fixed:** *Why now* could say "Keeping the house at target" while the house was heated early for the next day. It now names the zone, the temperature and the time the heating run is for, for example "Heating now so the upper floor stays above 18 °C at 14:00 tomorrow". Reported by an outside user.
+
+**Fixed:** when the heat pump's minimum run or pause time delayed a switch, all learning paused until two plan intervals after the last attempt. Now only the measurements that overlap the delay are left out. Reported by an outside user.
+
+**Fixed:** the learned internal gains no longer climb to their highest value in hours that were never measured.
+
+**Changed behaviour:** a repair notice appears when the heat pump's return and the floor loop's return are set to the same sensor in a house with a buffer tank or a mixing valve, where the two temperatures differ. Nothing is blocked; check which sensor belongs where.
+
+### Integration changes
+
+- #4937 This merge holds the changes below.
+  - Why now: the reason of a heating run is read from the plan itself, for each zone and for hot water apart, in all six languages.
+  - Learning: a measurement is left out only where a delayed switch overlaps it.
+  - Setup: the help text of the combi tank option says which kind of tank it is for.
+- #4940 This merge holds the changes below.
+  - Learning: a clock set back no longer teaches a wrong heat output; a zone group beside one with an unread thermometer now learns; a hot-water charge is settled 30 minutes after it ends.
+  - Hot water: a disinfection stamped ahead of the clock no longer holds off the next one.
+  - Prices: a price row that is plausible after the currency factor is kept, and the what-if preview refuses a wood price that is not a number in the allowed range.
+  - Internal: special cases that gave no measured benefit are removed from the learners, the grid fee and the experiment.
+
 ## v11.3.0
 
 **A heat pump the optimizer has switched off is switched on again when Home Assistant stops, and learning and costs read the power meter over the whole interval.**

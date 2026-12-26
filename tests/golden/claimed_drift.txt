@@ -65,9 +65,9 @@
 # about one release's diff, it does not expire with the stamp and is not part
 # of the inherited-claims comparison.
 #
-# claims-for: 11.3.0
+# claims-for: 11.3.1
 #
-# v11.3.0: A heat pump the optimizer has switched off is switched on again when Home Assistant stops, and learning and costs read the power meter over the whole interval. The stamp empties the list; the
+# v11.3.1: Why now tells the real reason the house is being heated, and a delayed switch of the heat pump no longer stops the learning for longer than needed. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
 config_flow  # gains the emitters section of the quick setup, and its rows in the settings search

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/plan_breach.py:_held_by GUARD_OFF ff943e9c",
-  "killed_by": "tests/features_surface.py",
-  "old": "    if cap >= (limits.floor_kw or 0.0) and planned_kw < cap - _AT_CEILING_KW:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=6."
-}
