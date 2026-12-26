@@ -14638,9 +14638,9 @@
    "source": "user",
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
-    "branch": "handoff-wip/r12-fix-r12-simplify-p04-comms",
-    "commit": null,
+    "stage": "handoff",
+    "branch": "handoff/r12-simplify-p04",
+    "commit": "6b75d3c366d0ee9e184fd24ca472318bad797254",
     "last_step": null,
     "next_step": "dispatch fixer.md",
     "pr": null,
