@@ -5,3 +5,4 @@
 1798243127 HB waits for done-late-rows
 1798243399 HB waits for done-late-rows
 1798243672 HB waits for done-late-rows
+1798243794 CKPT published RESULT on ciproxy/d2-abl-bld23-rows-main: VERDICT: PASS (rows-main rc 0, 406 jsonl rows, no stdout table) snapshot 67d7b9637105
