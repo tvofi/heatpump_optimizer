@@ -2,3 +2,4 @@
 1798243489 HB alive
 1798243634 CKPT G1+G3 patches merged onto D2 base snapshot 835e668b7065
 1798243719 CKPT tests and plan bench running snapshot 4c93c91d9169
+1798243728 HB waits for done-tests
