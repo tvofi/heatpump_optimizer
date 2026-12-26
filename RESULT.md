@@ -21,7 +21,7 @@ self-test plant-recall rc=0 (3 s, logs/012.log)
 self-test owner-only-launcher rc=0 (77 s, logs/013.log)
 self-test corpus-mirror rc=0 (108 s, logs/014.log)
 self-test owner-only-channel rc=0 (121 s, logs/015.log)
-self-test loop-ledger: NOT RUN
+self-test loop-ledger rc=0 (40 s, logs/016.log)
 self-test field-coverage: NOT RUN
 self-test comment-poster: NOT RUN
 self-test push-script-decisions: NOT RUN
