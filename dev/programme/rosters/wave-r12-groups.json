@@ -15737,7 +15737,8 @@
     "note": "added 2026-12-26 on the owner's order; design queued now, build after batch D2 lands"
    },
    "carry": [
-    "Design handed off 9b941ffa2790dad144d5986f6de0d0229ec7d284 (refs/heads/design/r12-owner-setup-tests); opus design review desrev-r12-owner-setup-tests-9b941ffa queued."
+    "Design handed off 9b941ffa2790dad144d5986f6de0d0229ec7d284 (refs/heads/design/r12-owner-setup-tests); opus design review desrev-r12-owner-setup-tests-9b941ffa queued.",
+    "Design review line 1: 'Design review: revise 9b941ffa2790dad144d5986f6de0d0229ec7d284: class-open; 25 of 30 shipped-off feature switches are on in no house, a lost setting passes the read proof, grid fee has no day, and the time budget is measured on houses that mostly do little' (design-verdict/r12-owner-setup-tests 1a6f6df0). Designer round 2 queued (opus). The nightly share of followed houses is ruled after point 4's new measurement (orchestrator)."
    ]
   },
   {
