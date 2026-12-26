@@ -3,7 +3,8 @@
 Pure: the coordinator builds :class:`Facts` once per ask from the cycle's
 own state, the module owning each piece of local evidence computes it into
 :class:`Evidence`, and :func:`reason` answers. No learner holds a facts
-value; a learner states only which kind of sample it folds (:class:`Sample`).
+value; a learner states only which kind of sample it folds (:class:`Sample`)
+and, where it keeps a baseline of its own, when that was taken (``drift.departed``).
 
 Fail closed. A learner that pauses for an hour loses an hour of
 convergence; a learner that trains on a flatline or on heat it did not

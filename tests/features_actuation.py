@@ -54,11 +54,17 @@ from plants import (  # the shared fixture plants, not local copies
     _pa_run,
     _pa_settled,
     _PaCoord,
+    _SA_T0,
+    _sh_inputs,
+    _ShClock,
+    _sh_none,
+    _t2_coord,
 )
 
 from heatpump_optimizer import boost as _ca_boost
 from heatpump_optimizer import pump_arbiter as _ca_pa
 from heatpump_optimizer import pump_mode as _ca_pm
+from heatpump_optimizer.drift import departed
 from heatpump_optimizer import supply_hold as _ca_sh
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as Coord
 
@@ -7144,5 +7150,76 @@ R.check("D6-s1-84: a Home Assistant stop writes back none of the moved actuators
         f"moved={sorted(_rf_hs[0])} at_stop={_rf_hs[1]} not back={len(_rf_hs[2])} promises={_rf_promise} says={_rf_says}")
 R.check("D6-s1-84: Off after the next start on the same store writes back the values from before the first write",
         _rf_hs[3] == {}, f"{_rf_hs[3]}")
+
+R.section("The learners' freeze over a held supply write")
+# A sample is frozen where a held write overlaps it, from the first held attempt
+# until the write lands or dies, however many cycles the sample spans.
+_SH_FREEZE = _ca_sh.FREEZE_HELD
+
+
+def _sh_day(cycles, attempts, gone=None):
+    """Freeze reason at each cycle minute of a sample opened at the cycle before; ``attempts`` are the OFF writes tried."""
+    held, inputs = _ca_pa.ArbiterState(), _sh_inputs(0, state="on")
+    inputs().hass.states.set("switch.hp", FakeState("on", last_updated=_SA_T0 + timedelta(minutes=10)))
+    got, opened = [], _SA_T0
+    with _ShClock() as clock:
+        for minute in range(0, max(cycles) + 1):
+            clock.to(minute)
+            if minute in cycles:
+                got.append(departed(((_SH_FREEZE, held.departed()),), opened))
+                opened = clock.at
+            if minute in attempts:
+                _ca_sh.hold_supply(held, inputs, _sh_none, False, clock.at)
+            if minute == gone:
+                held.end_hold()
+    return tuple(got)
+
+
+# Minute 17 is 14:17: the switch ran from 14:10, so the OFF is held to 14:25.
+_SH_CYCLES = (17, 47, 77)
+for _ms_name, _ms_got, _ms_want in (
+    ("held 14:17, landed 14:25: the 14:47 replan is frozen, the 15:17 one not",
+     _sh_day(_SH_CYCLES, range(17, 26)), (None, _SH_FREEZE, None)),
+    ("a switch that never follows the landed write freezes no later interval",
+     _sh_day((17, 47, 77, 107), range(17, 26)), (None, _SH_FREEZE, None, None)),
+    ("null control: no held write, every interval folds", _sh_day(_SH_CYCLES, ()), (None, None, None)),
+    ("a write that dies with its command: its interval only",
+     _sh_day(_SH_CYCLES, range(17, 20), gone=20), (None, _SH_FREEZE, None)),
+    ("still held at a replan: that interval and the one the write lands in",
+     _sh_day((12, 20, 50, 80), (*range(17, 20), 25)), (None, _SH_FREEZE, _SH_FREEZE, None)),
+    ("still held, with no retry since: every replan", _sh_day((12, 20, 50, 80), (17,)), (None, _SH_FREEZE, _SH_FREEZE, _SH_FREEZE)),
+    ("held to the last tick before a replan and dead after it: both",
+     _sh_day((12, 20, 50, 80), range(17, 20), gone=22), (None, _SH_FREEZE, _SH_FREEZE, None)),
+):
+    R.check(f"held write: {_ms_name}", _ms_got == _ms_want, f"{_ms_got!r}")
+
+# The dead command and the restore end a hold through the same record.
+for _sh_name, _sh_on in (("a restore ends it", True), ("null control: nothing was held", False)):
+    _sh_entry = FakeEntry(data={})
+    _sh_entry.runtime_data = _sh_host = _t2_coord()
+    _sh_rec = _ca_pa.state_for(_sh_host)
+    with _ShClock() as _sh_clock:
+        _sh_rec.supply_held = _sh_on
+        _sh_clock.to(5)
+        _ca_pa._supply_restored(_sh_entry, "switch.hp", 1.0)
+        _sh_want = _sh_clock.at if _sh_on else None
+    R.check(f"held write: {_sh_name}", (_sh_rec.supply_held, _sh_rec.held_at) == (False, _sh_want), f"{_sh_rec.held_at}")
+
+_sh_bare = []
+for _sh_data in (None, _t2_coord()):
+    _sh_entry = FakeEntry(data={})
+    _sh_entry.runtime_data = _sh_data
+    _ca_pa._STATES.pop(_sh_data, None) if _sh_data is not None else None
+    _sh_bare.append(_ca_pa._supply_restored(_sh_entry, "switch.hp", 1.0))
+R.check("a restore with no coordinator, or one the arbiter keeps no record for, ends nothing", _sh_bare == [None, None], f"{_sh_bare}")
+
+# The step tick drops a held write whose command is gone: the hold lasted until then.
+_sh_rec = _ca_pa.ArbiterState(supply=(_SA_T0, False), supply_held=True)
+with _ShClock() as _sh_clock:
+    _sh_clock.to(9)
+    _sh_gone = replace(_sh_inputs(0, state="on")(), entry_released=True)
+    _asyncio.run(_ca_pa._supply_half(_sh_rec, SimpleNamespace(inputs=lambda: _sh_gone, boosts=_sh_none), _SA_T0, _sh_clock.at))
+R.check("held write: the step tick drops one whose command is gone, held until then",
+        (_sh_rec.supply_held, _sh_rec.held_at) == (False, _SA_T0 + timedelta(minutes=9)), f"{_sh_rec.held_at}")
 
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))

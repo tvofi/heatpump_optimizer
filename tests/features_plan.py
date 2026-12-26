@@ -1165,7 +1165,7 @@ def _ml_frost_from(second):
     def hook(c, s):
         c.hass.states.set("switch.hp", FakeState("on"))
         if s >= second:
-            _ml_frost_hold.gate(_sa_pa.state_for(c), c.arbiter_inputs, False, _DS_T0 + timedelta(seconds=s))
+            _ml_frost_hold.gate(_sa_pa.state_for(c), c.arbiter_inputs, False)
     return hook
 
 
