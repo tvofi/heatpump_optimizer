@@ -305,7 +305,7 @@ gantt
 | R12-SIMPLIFY-P14 | CORE | 6 | handoff | - | opus/opus | - | R12-SIMPLIFY-P14 (plan/r12 revision 18). |  |
 | R12-SIMPLIFY-P15 | CORE | 1 | done | - | sonnet/opus | - | R12-SIMPLIFY-P15 (plan/r12 revision 18). |  |
 | R12-SIMPLIFY-P16 | CORE | 1 | in-progress | - | sonnet/opus | - | R12-SIMPLIFY-P16 (plan/r12 revision 18). |  |
-| R12-OWNER-EMITTER-P2 | CORE | 4 | not-started | - | opus/opus | - | R12-OWNER-EMITTER-P2 (plan/r12 revision 18). |  |
+| R12-OWNER-EMITTER-P2 | CORE | 4 | in-progress | - | opus/opus | - | R12-OWNER-EMITTER-P2 (plan/r12 revision 18). |  |
 | R12-OWNER-COMBI-LAYERED-P0 | CORE | 1 | handoff | - | opus/opus | - | R12-OWNER-COMBI-LAYERED-P0 (plan/r12 revision 21). |  |
 | R12-SIMPLIFY-P01 | CORE | 1 | done | - | sonnet/opus | - | R12-SIMPLIFY-P01 (plan/r12 revision 18). |  |
 | R12-SIMPLIFY-P02 | CORE | 1 | done | - | sonnet/opus | - | R12-SIMPLIFY-P02 (plan/r12 revision 18). |  |
