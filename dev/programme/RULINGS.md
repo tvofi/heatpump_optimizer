@@ -500,6 +500,9 @@ Text in parentheses before or after a quote says what it answers or binds.
   on an install when these temperatures would not be the same, if possible."
 - 2026-12-25: "the general rule from now on should be that the AI should only do
   things no reasonably simple mechanical check can do"
+- 2026-12-26 (`R12-OWNER-ASSISTANT-GUIDE`), asked whether the AI pre-filling of
+  the 11 answers in the first set-up goes too: "Yes, remove it."; and: "But it
+  also means that the simple checks have to be built"
 - 2026-12-25, on the button that asks the model for tuning proposals: "Yes,
   remove the button once the setup check replaces it"
 - 2026-12-25 (`R12-OWNER-STATELESS-DOCS`, `R12-OWNER-ROUND-PLAYBOOK`; the first
