@@ -4,3 +4,4 @@
 1798283758 HB waits for done-never
 1798283871 HB QUESTION, not blocking: P2 and M8 (with batch G below it) both rewrite the floors' solver code: 21 files conflict, 26 hunks in optimizer.py, 17 in thermal_model.py (house_emitters/slabs against zone_table/thermostat_demand_kw). I build the learner and the valve sample owner on P2 first and join M8 after. If another seat already joins P2 with batch G or M8, send its ref as a NOTE.
 1798283883 HB waits for done-never
+1798284088 INBOX acked through 1
