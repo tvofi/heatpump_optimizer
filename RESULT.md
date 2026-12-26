@@ -32,7 +32,7 @@ features_surface rc=0 (87 s, logs/023.log)
 golden rc=0 (321 s, logs/024.log)
 guard_pins rc=0 (11 s, logs/025.log)
 harness_headers rc=0 (174 s, logs/026.log)
-manual_plan: NOT RUN
+manual_plan rc=0 (16 s, logs/027.log)
 md_tables: NOT RUN
 optimality: NOT RUN
 plan_view: NOT RUN
