@@ -1,3 +1,4 @@
 1798256406 INIT r12-ciproxy-archtime-7d02d97e-bf4db539
 1798256460 HB alive
 1798256464 CKPT whole run started: setup, arch_times new/old, arch_vectors old/new, cmp, arch_score_head snapshot a4fd1b3d3c86
+1798256469 HB waits for done-whole
