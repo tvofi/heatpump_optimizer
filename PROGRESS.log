@@ -4,3 +4,4 @@
 1798266629 CKPT move compared by AST: identical; running local checks snapshot 2c8c4b306f53
 1798266809 HB alive
 1798266947 CKPT candidate finding: features_surface reads store.admitted, moved; running it at both ends snapshot 9f31d9a60335
+1798266982 HB waits for done-fs-head
