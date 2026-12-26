@@ -1957,7 +1957,93 @@ def _within(fn, cfg):
 
 def _later(fn, cfg):
     _within(fn, cfg)
+
+
+def _run(fn, cfg):
+    return fn(cfg)
+
+
+def _run_last(cfg, fn):
+    return fn(cfg)
+
+
+def _made(fn):
+    return functools.partial(_run, fn)
+
+
+@dataclasses.dataclass
+class _Plain:
+    cb: object = None
+    cfg: object = None
+
+    def go(self):
+        self.cb(self.cfg)
+
+
+@dataclasses.dataclass
+class _Post(_Plain):
+    def __post_init__(self):
+        self.cb(self.cfg)
+
+
+@dataclasses.dataclass
+class _Lib(threading.Thread):
+    cb: object = None
+    cfg: object = None
+
+
+class _New:
+    def __new__(cls, cb, cfg):
+        cb(cfg)
+        return object.__new__(cls)
+
+
+class _Meta(type):
+    def __call__(cls, cb, cfg):
+        cb(cfg)
+
+
+class _Metaclassed(metaclass=_Meta):
+    pass
+
+
+def _swapped(cls):
+    def made(cb, cfg):
+        cb(cfg)
+    return made
+
+
+@_swapped
+class _Decorated:
+    pass
+
+
+class _Kept:
+    def __init__(self, fn):
+        self.fn = fn
+
+    def go(self, cfg):
+        self.fn(cfg)
 """
+
+#: Building a class runs what it is given only through code of its own, or code outside the package.
+_BUILT = [("which only keeps them", 0, "_Plain(_bump, {H})"), ("which a method calls later", 1, "_Plain(_bump, {H}).go()"),
+          ("in __post_init__", 1, "_Post(_bump, {H})"), ("in __new__", 1, "_New(_bump, {H})"),
+          ("over a library's base", 1, "_Lib(_bump, {H})"), ("by a metaclass", 1, "_Metaclassed(_bump, {H})"),
+          ("by a decorator", 1, "_Decorated(_bump, {H})")]
+
+#: A forwarder bound in one step and called in a later one: the callable and the hub reach it apart, in either order.
+_PARTIALS = {
+    "the callable first": "functools.partial(_run, _bump)({H})",
+    "the hub first": "functools.partial(_run_last, {H})(_bump)",
+    "the callable by keyword": "functools.partial(_run_last, fn=_bump)({H})",
+    "through *args": "functools.partial(_off, _bump)({H})",
+    "called on a later line": "run = functools.partial(_run, _bump)\nrun({H})",
+    "returned by a helper": "_made(_bump)({H})",
+    "kept on an object": "_Kept(functools.partial(_run, _bump)).go({H})",
+    "a partial of a partial": "functools.partial(functools.partial(_run, _bump), {H})()",
+    "a value that is a callable too": "functools.partial(_run, _bump, cfg={H})()",
+}
 
 
 def hub_forwarders() -> None:
@@ -1994,9 +2080,21 @@ def hub_forwarders() -> None:
     R.check("common.Engine: the contexts of the jobs one forwarder is handed grow with their number, not its square",
             0 < few and many <= 5 * few, f"8 jobs {few}, 32 jobs {many}")
     held = ("inst", ("m", "K"), (("a", ("obj", ("_opt_config",), None)),))
-    got = C.Engine._handed_callables({"cb": frozenset({("part", ("fn", "m:K.go", held), 1)}), "n": frozenset({held})})
+    got = C.Engine._reading({"cb": frozenset({("part", ("fn", "m:K.go", held), 1)}), "n": frozenset({held})})
     R.check("common.Engine: a call is told apart by the callable it hands over, not by the object that one is bound to",
-            got == {("cb", ("fn", "m:K.go"))}, f"got {got}")
+            got == ("cb", ("fn", "m:K.go")), f"got {got}")
+    one, two = ("fn", "m:f", None), ("fn", "m:g", None)
+    got = C.Engine._reading({"cb": frozenset({one, two})}, ("fn", one[:2]))
+    R.check("common.Engine: a call that hands over several is told apart by the callable its caller is read for",
+            got == ("several", one[:2]), f"got {got}")
+    for label, prog in _PARTIALS.items():
+        got = sites(prog)
+        R.check(f"hub_solve_writes forwarder through a partial, {label} == 1", got == 1, f"got {got}")
+    for label, want, call in _BUILT:
+        got = sites(call)
+        R.check(f"hub_solve_writes: a class built of a writer and a hub, {label} == {want}", got == want, f"got {got}")
+    got = sites("functools.partial(_run, _bump)(object())")
+    R.check("hub_solve_writes forwarder through a partial that is handed no hub == 0", got == 0, f"got {got}")
 
 
 #: One callable of the package per ``ast.expr`` class a call can name it by; None is a class that never

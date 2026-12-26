@@ -304,7 +304,11 @@ does not yield. The spellings each issue names are generated there as a product 
 `shared_inplace_writes` and the payload census keep the narrower engine, which follows a callable where it is named.
 A package function that is handed a callable is read once per callable. Read once for all its callers, a forwarder
 (`run(fn, *args)`) handed each job the arguments of every other, and each call below multiplied that growing set until
-the metric no longer ended. A nested `def` handed a callable is still read once for all its callers.
+the metric no longer ended. A call that hands over several callables is read for the one its own caller is read for,
+and every `functools.partial` of a function shares one reading with the calls that run it, so what it binds and what
+they add meet in either order, and two partials of one function are not told apart. A function so has at most its
+parameters times the package's callables in readings, with no cut-off. A nested `def` handed a callable is still read
+once for all its callers.
 
 What stays open, by category:
 
@@ -339,7 +343,9 @@ part is generated in `tests/arch_score.py`'s `hub_ways_in`, which also refuses a
   first two sources the engine keeps, whatever the caller's name, the parameter's name, the order or the depth: a
   hub, a callable, an object of the package, and a container of any (`sorted([f], key=lambda g: g(hub))` calls `f`).
   "Given" is every operand of the receiver and the arguments; an attribute and a package call are their value, and
-  `common._COPIES` returns a new object. `functools.partial` alone is bound in order, as Python states it. This
+  `common._COPIES` returns a new object. `functools.partial` alone is bound in order, as Python states it, and
+  a dataclass of the package calls nothing it is given unless code of its own runs there
+  (`__post_init__`, `__new__`, a metaclass, another decorator, a base outside the package). This
   over-counts, by design: `map(f, [hub], [other])` reads a write through either parameter. Residue: the third source,
   all of it, which is a callable or a hub outside code got in another call (a dispatcher signal, a registry,
   `HassJob`, an iterator built on an earlier line) and a callable it built itself (`methodcaller`,
