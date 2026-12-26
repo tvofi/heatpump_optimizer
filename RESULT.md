@@ -21,12 +21,12 @@ derive_closures rc=0 (2986 s, logs/012.log)
 closure-check rc=0 (0 s, logs/013.log)
 self-test launch rc=0 (0 s, logs/014.log)
 self-test policy-lint-mutants rc=0 (253 s, logs/015.log)
-self-test fragment-check: NOT RUN
-self-test lane-skip-decision: NOT RUN
-self-test probe-bridge: NOT RUN
-self-test plan-public: NOT RUN
-self-test toolchain: NOT RUN
-self-test round-metrics: NOT RUN
+self-test fragment-check rc=0 (0 s, logs/016.log)
+self-test lane-skip-decision rc=0 (0 s, logs/017.log)
+self-test probe-bridge rc=0 (0 s, logs/018.log)
+self-test plan-public rc=0 (0 s, logs/019.log)
+self-test toolchain rc=0 (1 s, logs/020.log)
+self-test round-metrics: NOT RUN to its end yet: running for 3 min, last line: no output yet
 self-test session-yield: NOT RUN
 self-test plant-recall: NOT RUN
 self-test owner-only-launcher: NOT RUN
