@@ -95,3 +95,4 @@
 1798262353 HB waits for done-seq2
 1798262433 INBOX acked through 3
 1798262511 CKPT mypy 8 errors fixed; final suite pass running; D2 (ca2af75a) not on main yet: ask whether to hand off on D2 candidate snapshot c679d321fc19
+1798262527 HB waits for done-seq3
