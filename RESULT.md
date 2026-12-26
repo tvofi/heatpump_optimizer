@@ -5,7 +5,7 @@ target=ca2af75a9dacc7068d1746f81383be35eba31db9
 main=fa4cebecc866c65898c444af7b823637e8886d04
 tree=80bf72c898b369f328c2f02fb1845118466c6876
 
-GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features.py: NOT RUN to its end yet: running for 6 min, last line: ok   #1753: the background callers' steady pairs leave the user's slot and cached answer alone
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features.py: NOT RUN to its end yet: running for 9 min, last line: ok   the what-if leaves the live configuration untouched, which is the whole point
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/features_model.py: NOT RUN
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" node tests/md_tables.mjs: NOT RUN
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/cycle_lane.py: NOT RUN
