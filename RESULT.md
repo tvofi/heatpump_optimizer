@@ -1,0 +1,29 @@
+# RESULT: batch-tools-33a9a0e7
+
+head=33a9a0e73d92e8fcc9f8fa9d3b9668a3e374b916
+target=33a9a0e73d92e8fcc9f8fa9d3b9668a3e374b916
+main=bb113e71a625d0147772f1ef50977e09192b802e
+tree=71ee010fef29bebd7746b78a54682b9dea12f261
+
+pd_restore: NOT RUN
+pd_policy_lint: NOT RUN
+pd_policy_lint_report: NOT RUN
+pd_hooks: NOT RUN
+structure: NOT RUN
+class_ratchet: NOT RUN
+check_scopes: NOT RUN
+entities: NOT RUN
+arch_score: NOT RUN
+typing_ruler: NOT RUN
+comment_ratchet: NOT RUN
+pd_rules_sync: NOT RUN
+pd_codeowners_gap: NOT RUN
+pd_fragments_sync: NOT RUN
+pd_machinery_ratchet: NOT RUN
+pd_field_coverage: NOT RUN
+derive_closures: NOT RUN
+closure-check: NOT RUN
+prepr_self_test: NOT RUN
+
+NOTE the plan names no coverage, no stress, no mutation: ask another record or GitHub for these
+VERDICT: INCOMPLETE
