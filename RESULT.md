@@ -19,7 +19,7 @@ card rc=0 (256 s, logs/010.log)
 card_drift rc=0 (5 s, logs/011.log)
 entities rc=0 (1647 s, inside tests/run.sh, logs/012.log)
 check_scopes rc=0 (34 s, logs/013.log)
-ha-floor: NOT RUN
+ha-floor rc=2 (15 s, logs/014.log)
 derive_closures: NOT RUN
 closure-check: NOT RUN
 self-test launch: NOT RUN
@@ -216,6 +216,9 @@ wave-script rc=0 (5 of 5 steps)
     |   ok   suppression lowers total electric DHW energy, not just moves it
     | 
     | 1 of 139 STRESS CHECKS FAILED
+    the last lines:
+    | error: File not found: `tests/hastub/homeassistant/package_constraints.txt`
 NOTE the plan names no coverage, no stress, no mutation: ask another record or GitHub for these
 REASON: run.sh rc=1: FAIL no scenario exceeds its own recorded cost by the budget factor  [winter/tariff+cycle at 259.7x its reference vs its own budget 207.3x (recorded 69.1x x 3); confirmed at median 266.2x over 3 re-solves (min 265.6x, max 276.2x); winter/tariff+pv+cycle at 254.1x its reference vs its ow
+REASON: ha-floor rc=2: error: File not found: `tests/hastub/homeassistant/package_constraints.txt`
 VERDICT: INCOMPLETE
