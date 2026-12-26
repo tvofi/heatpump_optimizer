@@ -12,7 +12,7 @@ pd_hooks rc=0 (21 s, logs/003.log)
 structure rc=0 (178 s, logs/004.log)
 class_ratchet rc=0 (91 s, logs/005.log)
 check_scopes rc=0 (33 s, logs/006.log)
-entities: NOT RUN to its end yet: running for 21 min, last line: ok   null control (span ids): a section appended, inserted mid-file, or repeating an existing title is refused by name; the live text under the same manifest is
+entities rc=0 (1443 s, logs/007.log)
 arch_score: NOT RUN
 typing_ruler: NOT RUN
 comment_ratchet: NOT RUN
