@@ -8,8 +8,8 @@ above, chosen between the store program's plan (:class:`_StoreProgram`)
 and the lifted one. Each is kept only where the pump would start its
 charges under the same start condition.
 
-Also the greedy planner's walk to the first shortfall (:func:`walk_to_shortfall`), what no plan
-of a horizon may break (:class:`PlanLimits`) and a combi store's latest charges (:class:`LatestCharges`).
+Also the greedy planner's walk to the first shortfall (:func:`walk_to_shortfall`), and what no plan
+of a horizon may break (:class:`PlanLimits`).
 
 Pure computation over arrays and the planner's own tank walk; the planner
 is passed in, never imported at run time.
@@ -167,16 +167,11 @@ class PlanLimits:
 
     #: No hot water, whatever the user holds: the pump's mode makes none, an Off window, or a cap under the least the pump draws.
     hot_shut: np.ndarray
-    #: A manual plan holds hot water off, on; heating off, on. A disinfection cycle alone goes over the first, with no other stretch in time.
+    #: A manual plan holds hot water off; heating on. A disinfection cycle alone goes over the first, with no other stretch in time.
     hot_held: np.ndarray
-    hot_on: np.ndarray
-    heat_held: np.ndarray
     heat_on: np.ndarray
-    #: The most the pump draws, kW: for both sides together, and for heating, 0 where the mode, a window or a cap shuts it.
+    #: The most the pump draws, kW.
     top_kw: np.ndarray
-    heat_kw: np.ndarray
-    #: The coldest each room may be, degC, ``[rooms, n]``.
-    rooms_min_c: np.ndarray
     #: A combi store's net flux from heating while hot water runs at its full power: how fast a disinfection cycle comes up.
     #: ``None`` reads the flux of the plan in hand.
     cycle_exo_kw: np.ndarray | None = None
@@ -186,10 +181,9 @@ class PlanLimits:
         """The limits of the horizon ``h`` for the plant ``p``, whose pump runs at its least draw or not at all where ``clamped``."""
         n, p_max = h.n_steps, p.max_electrical_power
         hot, heat = padded(h.dhw_pins, n), padded(h.space_pins, n)
-        top = np.fmin(np.full(n, p_max), padded(h.power_caps_extra, n))
         off = run_levels(p_max, p.min_electrical_power, clamped, h.power_caps_extra, h.off_steps)[2]
-        return cls(np.full(n, bool(h.dhw_blocked)) | (padded(off, n) > 0.0), hot < 0.5, hot >= 0.5, heat < 0.5, heat >= 0.5,
-                   top, np.fmin(top, padded(h.power_caps, n)), np.atleast_2d(h.temp_min_bounds))
+        return cls(np.full(n, bool(h.dhw_blocked)) | (padded(off, n) > 0.0), hot < 0.5, heat >= 0.5,
+                   np.fmin(np.full(n, p_max), padded(h.power_caps_extra, n)))
 
     def beside(self, space: np.ndarray, dhw: np.ndarray) -> np.ndarray:
         """The space plan ``dhw`` leaves the pump the power for: on a combi store the heat is the same store's either way."""
@@ -301,75 +295,6 @@ def off_for_a_cycle(off: np.ndarray | None, hold: int, hot: bool) -> np.ndarray 
         taken[:-k] |= off[k:].astype(bool)
     taken[0] = bool(off[0]) if hot else taken[0]
     return taken
-
-
-#: How far under what is asked of it a room or the store may end a step and still be served by :class:`LatestCharges`, K.
-_SERVED_K = 0.005
-
-
-class LatestCharges:
-    """Space and hot-water plans that charge a combi store as late as what is asked of it and the rooms' minimum allow, and heat for nothing else.
-
-    The store feeds the rooms, more the hotter it stands, so heat charged for the tap in a cheap hour is gone into them by the
-    time the tap asks. Placed by price alone it is bought twice, and on a mild day it takes the rooms over their maximum. Each round
-    walks the plan and serves the first step still short from the latest steps with power left, none over the store's limit or under
-    the pump's lowest draw. A store that is short asks for the heat it lacks, a room for the heat its own mass lacks. Where the store
-    takes less than a start brings, the step after it brings that much less. A step no other can
-    serve stays short, and the price says what that costs. Behind the pump's outlet limit the heating side carries the charge: the
-    hot-water side's stops at what lifts the store to the limit with no heat drawn meanwhile."""
-
-    def __init__(
-        self, limits: PlanLimits, p: ThermalParameters, need: np.ndarray, pinned_kw: float, power_for: Callable[..., float],
-    ) -> None:
-        """``need``: the hot-water requirement. ``pinned_kw``: what heating held on draws. ``power_for``: the draw at a step that warms
-        the store by so many kelvin, from its temperature, beside the hot water's draw and the heating's."""
-        self._limits, self._store, self._least, self._need, self._power_for = limits, p.dhw_store, p.min_electrical_power, need, power_for
-        self._outlet = p.pump_max_outlet_c is not None
-        #: Heating and hot water, kW: the plan, and the most either may still be charged to.
-        self._legs = np.stack([np.where(limits.heat_on, np.minimum(limits.heat_kw, pinned_kw), 0.0),
-                               np.where(limits.hot_on & ~limits.hot_shut, np.minimum(limits.top_kw, self._least), 0.0)])
-        self._left = np.stack([np.where(limits.heat_held, 0.0, limits.heat_kw), np.where(limits.hot_shut | limits.hot_held, 0.0, limits.top_kw)])
-
-    def plan(self, walked: Callable[..., tuple[np.ndarray, np.ndarray]], masses: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-        """The two plans. ``walked``: the store's temperature under both and how far each room is under its minimum, ``[rooms, n]``.
-        ``masses``: the rooms', kWh/K."""
-        store, need, n = self._store, self._need, self._legs.shape[1]
-        lost = np.zeros(n, dtype=bool)
-        for _ in range(3 * n):  # a bound on the work: a day that is served takes a tenth to a third of it
-            tank, colder = walked(*self._legs)
-            cold = np.any(colder > _SERVED_K, axis=0)
-            short = np.flatnonzero(((need[:n] - tank[1:] > _SERVED_K) | cold) & ~lost)
-            if not short.size:
-                break
-            k = int(short[0])
-            head = np.minimum.accumulate((np.maximum(store.charge_max_temp, need[:k + 1]) - tank[1:k + 2])[::-1])[::-1]  # each step's, under every later limit
-            lacks = max(float(need[k] - tank[k + 1]), float(masses @ colder[:, k]) / store.capacity_kwh_per_c)
-            lost[k] = not self._charged_before(k, tank, head, lacks, bool(cold[k]))
-        return self._legs[0], self._legs[1]
-
-    def _charged_before(self, k: int, tank: np.ndarray, head: np.ndarray, lacks: float, cold: bool) -> bool:
-        """Put the ``lacks`` kelvin step ``k`` is short of into the plan, at the latest step that has power left and room
-        ``head`` in the store; False where none has. ``cold``: a room asks, so heating brings it."""
-        legs, left, need, limit, least = self._legs, self._left, self._need, self._store.charge_max_temp, self._least
-        heating = cold or self._outlet and bool(need[k] <= limit)
-        for j in np.flatnonzero(head[:k + 1] > _SERVED_K)[::-1]:
-            side = 0 if heating and (cold or left[0, j] > 0.0) else 1
-            here = float(tank[j]), float(legs[1, j]), float(legs[0, j])
-            free = min(float(left[side, j] - legs[side, j]), float(self._limits.top_kw[j]) - sum(here[1:]))
-            if free <= 1e-3:
-                continue
-            fits, start = min(free, self._power_for(j, float(head[j]), *here)), max(least - sum(here[1:]), 0.0)
-            if fits >= start:
-                legs[side, j] += min(max(self._power_for(j, lacks, *here), start), fits)
-                return True
-            if j < k and start <= free and left[side, j + 1] > 0.0:  # a start brings more than fits: the step after it brings that much less
-                rise, then = float(head[j]) * start / fits, legs[:, j + 1]
-                less = self._power_for(j + 1, rise - lacks, float(tank[j + 1]), float(then[1]), float(then[0]))
-                if rise <= max(limit, float(need[j])) - tank[j + 1] and less <= then[side] and float(then.sum()) - less >= least:
-                    legs[side, j] += start
-                    then[side] -= less
-                    return True
-        return False
 
 
 def run_levels(

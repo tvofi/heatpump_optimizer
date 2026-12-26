@@ -66,7 +66,7 @@ from .const import (
 )
 from .batchmath import row_sums
 from .zone_groups import sum_groups
-from .dhw_charges import ChargeRuns, LatestCharges, PlanLimits, beside_series, padded as _padded, run_levels
+from .dhw_charges import ChargeRuns, PlanLimits, beside_series, padded as _padded, run_levels
 from .dhw_planner import DhwPlanner, hot_water_breach_cost, hot_water_gaps, owed_gaps, shortfall_price
 from .drift import utc_step_starts
 from .ledger import savings_pct
@@ -2071,44 +2071,10 @@ def _served_arm(opt: HeatPumpOptimizer, through: Callable[..., Any], entry: tupl
     return shipped
 
 
-def _shipped_arm(
-    opt: HeatPumpOptimizer, through: Callable[..., Any], branch: bool,
-    late: Callable[[], tuple[np.ndarray, np.ndarray]] | None = None,
-) -> Any:
-    """The arm that ships: ``_served_arm`` on the lowest arm, or the plan of ``late``, where a store that also feeds the
-    rooms has one (``_latest_charges``), asked what that arm is, if it ranks lower."""
+def _shipped_arm(opt: HeatPumpOptimizer, through: Callable[..., Any], branch: bool) -> Any:
+    """The arm that ships: ``_served_arm`` on the lowest arm."""
     entry = _arm_state(opt)
-    shipped = _served_arm(opt, through, entry, _lowest_arm(opt, through, branch))
-    if late is not None and not _failed(shipped.status):
-        _arm_state(opt, shipped.kept)
-        charges = late()
-        opt._space_avail = _stop_availability(opt, *charges, opt.model.params.max_electrical_power)
-        shipped = _better_objective(shipped, through(_BOTH, given=charges))
-        _arm_state(opt, shipped.kept)
-    return shipped
-
-
-def _rooms(opt: HeatPumpOptimizer, h: _Horizon, walk: Any, space: np.ndarray, dhw: np.ndarray, draw_rates: Any) -> np.ndarray:
-    """The rooms' air on the joint ``walk`` of both plans, ``[rooms, n]``: each group's own where the house has them."""
-    p = opt.model.params
-    if p.nzone_active:
-        flux = combi_dhw_net_series(opt.model, walk[5], dhw, draw_rates, h.outdoor_temps, h.humidity, dt_hours=h.dt, level_kw=space + dhw)
-        zones = opt._zone_walk(h, space, flux, dhw)
-        assert zones is not None
-        return zones[0][:, 1:]
-    return np.array(walk[2:4] if p.two_zone_enabled else walk[:1])[:, 1:]
-
-
-def _latest_charges(opt: HeatPumpOptimizer, h: _Horizon, limits: PlanLimits, draw_rates: Any) -> tuple[np.ndarray, np.ndarray]:
-    """``LatestCharges``' space and hot-water plans for the day, on the joint walk of both."""
-    p, trail = opt.model.params, WalkTrail()
-
-    def walked(space: np.ndarray, dhw: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-        walk = _joint_walk(opt, h, draw_rates, space, dhw, trail)
-        return walk[4], np.maximum(limits.rooms_min_c - _rooms(opt, h, walk, space, dhw, draw_rates), 0.0)
-
-    return LatestCharges(limits, p, np.asarray(opt._dhw_requirement), opt._pin_on_power(p.max_electrical_power), partial(_power_for, opt, h)).plan(
-        walked, np.array([zone.air_mass for zone in zone_table(p)]))
+    return _served_arm(opt, through, entry, _lowest_arm(opt, through, branch))
 
 
 def _walked_breach(opt: HeatPumpOptimizer, h: _Horizon, draw_rates: Any, space: Any, dhw: Any, requirement: Any) -> float:
@@ -5947,13 +5913,10 @@ class HeatPumpOptimizer:
         _time_mod.sleep(0.002)
 
         def arm_through(
-            arm: str, serve: np.ndarray | None = None, again: SimpleNamespace | None = None, given: tuple[np.ndarray, np.ndarray] | None = None,
+            arm: str, serve: np.ndarray | None = None, again: SimpleNamespace | None = None,
         ) -> SimpleNamespace | None:
-            """One descent arm through every stage call, the hot-water re-plans and the published walk; ``given`` plans go
-            straight to the walk. An arm that solves ``again`` does so beside the exchanged hot water; from the plan ``again``
-            served, its first solve is that one's."""
-            if given is not None:
-                return publish((*_walk_inputs(self, *given, p_max), "optimal"))
+            """One descent arm through every stage call, the hot-water re-plans and the published walk. An arm that
+            solves ``again`` does so beside the exchanged hot water; from the plan ``again`` served, its first solve is that one's."""
             space_of = partial(solve_space, arm=arm, serve=serve is not None)
             if again is not None and again.first[0] is serve:
                 _, space, dhw, status, state = again.first
@@ -6004,9 +5967,7 @@ class HeatPumpOptimizer:
                     space, dhw, flux, self._space_avail,
                 )), dhw_breach_cost=hot_water_breach_cost(self._dhw_requirement, tank, prices) * self.config.price_weight)
 
-        shipped = _shipped_arm(
-            self, arm_through, h.branch_descents, partial(
-                _latest_charges, self, h, limits, dhw_draw_rates) if self.model.params.dhw_store.limited else None)
+        shipped = _shipped_arm(self, arm_through, h.branch_descents)
         optimal_space, optimal_dhw, status, heat_space = shipped.space, shipped.dhw, shipped.status, shipped.heat
         optimized_end, achieved_objective = shipped.end, shipped.objective_value
         room_temps, slab_temps, upper_temps, lower_temps, dhw_temps, buffer_temps, wood_temps, source_kw = shipped.walk
