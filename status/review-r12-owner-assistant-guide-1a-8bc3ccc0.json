@@ -1,7 +1,12 @@
 {
   "id": "review-r12-owner-assistant-guide-1a-8bc3ccc0",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-4",
-  "updated_at": "2026-12-26T16:10:02Z",
-  "note": "claimed by cloud-4"
+  "updated_at": "2026-12-26T16:21:37Z",
+  "pushed_refs": [
+    "refs/heads/probe/pre-owner-assistant-guide-1a-8bc3ccc0-local"
+  ],
+  "commit": "ef49893874dba0c31ca9a9121ae8d4808b7fecd7",
+  "verdict": "BLOCKED",
+  "note": "Fix review: blocked 8bc3ccc0dd890ca77448a4701cfa52f45a581b35 claims-uncovered: claimed_drift.txt drops 26 base claims and 11 may-drift entries, failing env_drift.py --claims-only"
 }
