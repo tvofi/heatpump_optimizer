@@ -1,0 +1,104 @@
+
+=== All-pairs generality matrix ===
+  ok   row_000
+  ok   row_001
+  ok   row_002
+  ok   row_003
+  ok   row_004
+  ok   row_005
+  ok   row_006
+  ok   row_007
+  ok   row_008
+  ok   row_009
+  ok   row_010
+  ok   row_011
+  ok   row_012
+  ok   row_013
+  ok   row_014
+  ok   row_015
+  ok   row_016
+  ok   row_017
+  ok   row_018
+  ok   row_019
+  ok   row_020
+  ok   row_021
+  ok   row_022
+  ok   row_023
+  ok   row_024
+  ok   row_025
+  ok   row_026
+  ok   row_027
+  ok   row_028
+  ok   row_029
+  ok   row_030
+  ok   row_031
+  ok   row_032
+  ok   row_033
+  ok   row_034
+  ok   row_035
+  ok   row_036
+  ok   row_037
+  ok   row_038
+  ok   row_039
+  ok   row_040
+  ok   row_041
+  ok   row_042
+  ok   row_043
+  ok   row_044
+  ok   row_045
+  ok   row_046
+  ok   row_047
+  ok   row_048
+  ok   row_049
+  ok   row_050
+  ok   row_051
+  ok   row_052
+  ok   row_053
+  ok   row_054
+  ok   row_055
+  ok   row_056
+  ok   row_057
+  ok   row_058
+  ok   row_059
+  ok   row_060
+  ok   row_061
+  ok   row_062
+  ok   row_063
+  ok   row_064
+  ok   row_065
+  ok   row_066
+  ok   row_067
+  ok   row_068
+  ok   row_069
+  ok   row_070
+  ok   row_071
+  ok   row_072
+  ok   combi store, one zone, limit 50 C, no cycle due
+  ok   combi store, one zone, limit 50 C, a cycle due
+  ok   combi store, one zone, limit 55 C, no cycle due
+  ok   combi store, one zone, limit 55 C, a cycle due
+  ok   combi store, two zones, limit 50 C, no cycle due
+  ok   combi store, two zones, limit 50 C, a cycle due
+  ok   combi store, two zones, limit 55 C, no cycle due
+  ok   combi store, two zones, limit 55 C, a cycle due
+  ok   combi store, two tanks, limit 50 C, no cycle due
+  ok   combi store, two tanks, limit 50 C, a cycle due
+  ok   combi store, two tanks, limit 55 C, no cycle due
+  ok   combi store, two tanks, limit 55 C, a cycle due
+  ok   combi store, a slab piped to the store, limit 50 C, no cycle due
+  ok   combi store, a slab piped to the store, limit 50 C, a cycle due
+  ok   combi store, a slab piped to the store, limit 55 C, no cycle due
+  ok   combi store, a slab piped to the store, limit 55 C, a cycle due
+  ok   combi store, one zone, a tank kept under 52 C, limit 50 C, no cycle due
+  ok   combi store, one zone, a tank kept under 52 C, limit 50 C, a cycle due
+  ok   combi store, one zone, a tank kept under 52 C, limit 55 C, no cycle due
+  ok   combi store, one zone, a tank kept under 52 C, limit 55 C, a cycle due
+  ok   combi store, two zones, a pump of 50 C at most, limit 50 C, no cycle due
+  ok   combi store, two zones, a pump of 50 C at most, limit 50 C, a cycle due
+  ok   combi store, two zones, a pump of 50 C at most, limit 55 C, no cycle due
+  ok   combi store, two zones, a pump of 50 C at most, limit 55 C, a cycle due
+  ok   combi store, a slab piped to a tank kept under 52 C, limit 50 C, no cycle due
+  ok   combi store, a slab piped to a tank kept under 52 C, limit 50 C, a cycle due
+  ok   combi store, a slab piped to a tank kept under 52 C, limit 55 C, no cycle due
+  ok   combi store, a slab piped to a tank kept under 52 C, limit 55 C, a cycle due
+RESULT generality_matrix rows=73 passed=73 failed=0 accepted=13 expected_refused=60 levels=236/236 pairs=27477/27477 missing_levels=0 missing_pairs=0 horizon_h=1 step_min=60 elapsed_s=24.60
