@@ -3,3 +3,4 @@
 1798281652 HB alive
 1798281661 HB waits for done-fetch
 1798281848 CKPT read earlier records, sweep of releases started snapshot 1c0eb9639680
+1798281966 HB waits for done-sweep
