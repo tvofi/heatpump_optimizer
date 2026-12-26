@@ -104,7 +104,7 @@ def emitter_circuits(p: ThermalParameters) -> Emitters:
     return Emitters(radiators, floor, radiators + floor, radiators / (radiators + floor))
 
 
-def emitter_setup(config: Mapping[str, Any], parsed: EntryConfig) -> dict[str, Any]:
+def emitter_setup(config: Mapping[str, Any], parsed: EntryConfig, two_zone: bool) -> dict[str, Any]:
     """The ``ThermalParameters`` fields :func:`evidence_stay` and the written flow read, off the entry: ``parsed``'s where it carries the key, else ``config``'s."""
     upper, lower = (a if (a := config.get(key)) in (EMITTER_FLOOR, EMITTER_RADIATORS) else None for key in (CONF_UPPER_EMITTER, CONF_LOWER_EMITTER))
     return {
@@ -114,5 +114,6 @@ def emitter_setup(config: Mapping[str, Any], parsed: EntryConfig) -> dict[str, A
         "second_source": bool(config.get(CONF_HYBRID_SOURCE_ENABLED)) or room_source_configured(config),
         "valve_flow_written": config.get(CONF_MIXING_VALVE_MODE) == mixing_valve.MODE_SMART_WRITE
         and bool(parsed.mixing_valve_write_entity)
-        and parsed.mixing_valve_write_target_kind == mixing_valve.WRITE_TARGET_FLOW,
+        and parsed.mixing_valve_write_target_kind == mixing_valve.WRITE_TARGET_FLOW
+        and not mixing_valve.flow_needs_two_zone(parsed.mixing_valve_write_target_kind, two_zone),
     }

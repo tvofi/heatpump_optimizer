@@ -11914,7 +11914,7 @@ R.check("zone groups stay by name: position 1 leaves a group house's conductance
         _oe_em.evidence_stay(_oe_grouped) == "zone_groups" and _oe_vs.valve_ua(_oe_at(_oe_grouped, 1.0)) == _oe_vs.valve_ua(_oe_grouped))
 
 _oe_entry = {"mixing_valve_mode": "smart_write", "mixing_valve_write_entity": "number.valve", "mixing_valve_write_target_kind": _oe_mv.WRITE_TARGET_FLOW,
-             "upper_floor_emitter": "radiators", "lower_floor_emitter": "sideways"}
+             "upper_floor_emitter": "radiators", "lower_floor_emitter": "sideways", "two_zone_mode": "on"}
 _oe_read = _oe_P.from_config(_oe_entry)
 R.check("from the entry: the answers as given, an unknown one as none, and a flow the plan writes",
         (_oe_read.upper_floor_emitter, _oe_read.lower_floor_emitter, _oe_read.valve_flow_written, _oe_read.wood_furnace, _oe_read.second_source)
@@ -12013,6 +12013,12 @@ R.check("emitters as strong as the nameplate says stay under 0.3", _oe_strong.po
 R.check("one zone learns on its single circuit", _oe_done(p=_oe_one, true=(0.0, 0.40))[0].position >= 0.8)
 R.check("the pump's heat read 15 % low or high leaves the weak house past 0.8",
         all(_oe_done(read=f)[0].position > 0.8 for f in (0.85, 1.15)))
+_oe_pair = _oe_P.from_config({**_oe_entry, "two_zone_mode": "off"})
+_oe_shut = dict(outlet=lambda h, tank: 30.0)
+R.check("one zone with a stored flow target: nobody writes the valve, so the field is False and a shut thermostat moves nothing",
+        not _oe_pair.two_zone_enabled and not _oe_pair.valve_flow_written
+        and _oe_done(p=_oe_replace(_oe_one, valve_flow_written=_oe_pair.valve_flow_written), **_oe_shut)[0].position == 0.0
+        and _oe_done(p=_oe_replace(_oe_one, valve_flow_written=True), **_oe_shut)[0].position > 0.0)
 _oe_held = {
     "store_not_the_limit": [dict(outlet=lambda h, tank: 30.0), dict(outlet=lambda h, tank: 30.0, rooms=(21.0, 19.0)), dict(outlet=lambda h, tank: 30.0, rooms=(19.0, 21.0))],
     "no_cold_floor": [dict(rooms=(20.0, 20.0)), dict(coldest=lambda h: None)],
