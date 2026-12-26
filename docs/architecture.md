@@ -120,7 +120,7 @@ custom_components/heatpump_optimizer/
 │                         #   and one coercion per key
 ├── store.py              # The store-load boundary: a Store whose loads refuse
 │                         #   non-finite numeric leaves
-├── config_flow.py        # Setup flow plus 30 option pages in a three-level menu
+├── config_flow.py        # Setup flow plus 31 option pages in a three-level menu
 ├── assistant.py          # Pure AI setup assistant core: catalog projection,
 │                         #   shape guard, redacted brief table, hpo-suggest/1 parser
 ├── assistant_flow.py     # Flow mixins and 5-minute single-use staging slot
@@ -236,6 +236,9 @@ custom_components/heatpump_optimizer/
 ├── zone_solver.py        # The solver's arithmetic per zone: each group's own comfort, the breach cost, the
 │                         #   stored heat and the reference thermostat, over one table of zones
 ├── room_source.py        # Room-side heat sources outside the hydronic loop (#4244)
+├── setup_check.py        # Whether what is entered fits what was measured: one verdict per rule, pure
+├── setup_history.py      # The one reader of recorded states, the setup check's evidence and its repairs
+├── setup_page.py         # The setup check's options page, in the user's words
 ├── setpoint_check.py     # Disinfection set-point consistency: configured vs live
 ├── slab_keep.py          # The slab estimate kept across an unload and a setup, its store, saved hourly and at unload
 ├── slab_seed.py          # Whether a floor-return reading, or a kept estimate, may seed the slab estimate
@@ -370,7 +373,7 @@ These modules import `homeassistant` at module level: `__init__`,
 `config_flow`, `coordinator`, `open_meteo`, `frontend`, the six entity
 platforms `sensor`, `binary_sensor`, `button`, `climate`, `switch`, `datetime`,
 and the supporting modules `accuracy`, `arbiter_record`, `assistant_flow`, `away`, `boost`, `circulation`, `currency`, `debugger`, `defrost`,
-`dhw_learning`, `diagnostics`, `duty_switch`, `early_cutoff`, `entity`, `fault_hold`, `fault_log`, `frost_hold`, `heat_curve`, `issues`, `legionella`, `notifier`, `number_restore`, `off_restore`, `pump_arbiter`, `repairs`, `room_record`, `running_signal`, `scenario_offer`, `services`, `settings_index`, `slab_keep`,
+`dhw_learning`, `diagnostics`, `duty_switch`, `early_cutoff`, `entity`, `fault_hold`, `fault_log`, `frost_hold`, `heat_curve`, `issues`, `legionella`, `notifier`, `number_restore`, `off_restore`, `pump_arbiter`, `repairs`, `room_record`, `running_signal`, `scenario_offer`, `services`, `settings_index`, `setup_history`, `setup_page`, `slab_keep`,
 `store`, `supply_hold`, `zone_flow`. No module outside that set touches it: `inputs` takes
 its clock from its caller, and falls back to the standard library's UTC now.
 

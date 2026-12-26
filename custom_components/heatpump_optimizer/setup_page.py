@@ -1,0 +1,64 @@
+"""What the setup check says on a page: the user's words for its verdicts, and the pages its questions lead to."""
+from __future__ import annotations
+
+from collections.abc import Awaitable, Callable, Mapping, Sequence
+from typing import TYPE_CHECKING, Any
+
+from homeassistant.core import HomeAssistant
+
+from . import settings_index, setup_check, setup_history
+from .const import DOMAIN
+
+if TYPE_CHECKING:
+    from homeassistant.config_entries import ConfigFlowResult
+
+STEP = "setup_check"
+_STATES = (setup_check.QUESTION, setup_check.FITS, setup_check.UNCHECKED)
+
+
+async def proposals(hass: HomeAssistant, proposed: Mapping[str, str]) -> str:
+    """The quick page's note: each answer a chosen setting switched on, and that setting."""
+    labels = await settings_index.load_translations(hass, "config")
+    path = f"component.{DOMAIN}.config.step.quick_setup.data."
+    return "\n".join(f"- {labels.get(path + field, field)}: {source}" for field, source in proposed.items()) or "-"
+
+
+async def _phrases(hass: HomeAssistant, name: str) -> dict[str, str]:
+    """The user's words for each code of ``selector.<name>``."""
+    prefix = f"component.{DOMAIN}.selector.{name}.options."
+    words = await settings_index.load_translations(hass, "selector")
+    return {key[len(prefix):]: text for key, text in words.items() if key.startswith(prefix)}
+
+
+def _not_judged(current: Mapping[str, Any], reasons: Mapping[str, str]) -> list[str]:
+    """The mapped temperature slots no rule reads, each with its reason."""
+    rows = []
+    for key, why in setup_check.NOT_JUDGED.items():
+        stored = current.get(key)
+        named = [entity for entity in (stored if isinstance(stored, list) else [stored]) if entity and isinstance(entity, str)]
+        if named:
+            rows.append(f"- {', '.join(named)}: {reasons.get(why, why)}")
+    return rows
+
+
+def check_step(nodes: Sequence[Any], fields: Sequence[Any]) -> Callable[..., Awaitable[ConfigFlowResult]]:
+    """The options step: a menu of the pages the questions are about, under what the history says. It writes nothing."""
+    page_of = {row.key: row.step for row in fields}
+
+    async def step(flow: Any, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        evidence = await setup_history.async_evidence(flow.hass, flow._entry)
+        verdicts = await flow.hass.async_add_executor_job(setup_check.review, evidence)
+        rules, reasons = await _phrases(flow.hass, "setup_check_rule"), await _phrases(flow.hass, "setup_check_reason")
+        rows = {state: setup_check.lines(evidence, verdicts, state, rules, reasons) for state in _STATES}
+        rows[setup_check.UNCHECKED] += _not_judged(flow._current, reasons)
+        # The menu this page stands in is the way back.
+        wanted = {page_of.get(key) for key in setup_check.settings_asked(verdicts)} | {settings_index.parent_of(nodes, STEP)}
+        options: dict[str, str] = {}
+        for node in nodes:
+            if node.step in wanted:
+                options |= await settings_index.translated_menu(flow.hass, "options", node.menu, {node.step: node.label})
+        return flow.async_show_menu(
+            step_id=STEP, menu_options=options,
+            description_placeholders={state: "\n".join(found) or "-" for state, found in rows.items()})
+
+    return step

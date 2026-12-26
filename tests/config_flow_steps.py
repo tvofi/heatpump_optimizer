@@ -20,7 +20,7 @@ firing, the accumulated ``_data`` losing a page's answers on the way to
 This driver walks both paths through the flow, questionnaire and expert,
 
     user -> user_sensors -> finish_setup (menu)
-      -> quick_setup -> device_prefill -> finish_setup (menu)
+      -> device_prefill -> quick_setup -> finish_setup (menu)
       -> finish_now -> setup_overview -> create_entry
       -> temperature -> building (menu)
         -> building_describe -> building_extras -> dhw -> weather_sensitivity
@@ -8365,7 +8365,14 @@ async def config_flow_quick_setup():
 
     flow = fresh_flow()
     await submit_first_screen(flow, FIRST_SCREEN)
-    form = await flow.async_step_quick_setup(None)
+    opened = await flow.async_step_quick_setup(None)
+    check(
+        "quick_setup", "happy",
+        "the quick path opens on the entity pre-fill, so a found sensor can answer",
+        shows(opened, "device_prefill"),
+        f"{opened.get('type')}/{opened.get('step_id')}",
+    )
+    form = await submit(flow, "device_prefill", {})
     check(
         "quick_setup", "happy",
         "the quick path asks the five house questions plus the building questionnaire",
@@ -8407,8 +8414,8 @@ async def config_flow_quick_setup():
     result = await submit(flow, "quick_setup", answers)
     check(
         "quick_setup", "happy",
-        "submitting the house questions hands off to the entity pre-fill",
-        shows(result, "device_prefill"),
+        "submitting the house questions returns to the menu",
+        result.get("type") == "menu" and result.get("step_id") == "finish_setup",
         f"{result.get('type')}/{result.get('step_id')}",
     )
     check(
@@ -9925,6 +9932,9 @@ def _stored_seed(row, tag):
     # A list slot (a selector taking several entities) stores a list: a
     # string seeded there is a value no save writes, and the page's own
     # cap check refuses every submit carrying it.
+    if isinstance(widget, selector.SelectSelector):
+        first = widget.config["options"][0]
+        return first["value"] if isinstance(first, dict) else first
     if widget.config.get("multiple"):
         return [f"sensor.stored_{tag}"]
     return f"sensor.stored_{tag}"

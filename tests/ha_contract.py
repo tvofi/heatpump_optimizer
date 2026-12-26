@@ -713,6 +713,15 @@ INVENTORY: dict[str, Entry] = {
         "removes by (domain, issue_id) and is a no-op when absent. Upstream's "
         "needs the same hass-backed store"
     ),
+    "homeassistant.helpers.issue_registry.IssueRegistry": S(
+        "the raised issues under upstream's key, (domain, issue_id); the values are the "
+        "stub's recorded kwargs, not upstream's IssueEntry, and nothing reads them",
+        absent=("async_get_or_create", "async_ignore"),
+    ),
+    "homeassistant.helpers.issue_registry.async_get": U(
+        "a view over what async_create_issue recorded on the hass; upstream's returns "
+        "the hass-backed registry"
+    ),
     # -- helpers.selector ---------------------------------------------------
     "homeassistant.helpers.selector.SelectSelectorConfig": H("a dict subclass"),
     "homeassistant.helpers.selector.SelectSelectorMode": H("string constants, probed"),

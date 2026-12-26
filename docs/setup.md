@@ -179,7 +179,7 @@ an AI Task entity can generate data):
 
 | Menu entry | What it does |
 |---|---|
-| **Quick setup (recommended)** | One page of questions about the house, then a page where you can pick the heat pump's device and check the settings read from its entities (leave it empty to skip). See [below](#quick-setup-recommended). |
+| **Quick setup (recommended)** | A page where you can pick the heat pump's device and check the settings read from its entities (leave it empty to skip), then one page of questions about the house. See [below](#quick-setup-recommended). |
 | **AI setup assistant** | Copy a redacted setup prompt/brief into an external AI assistant and paste its `hpo-suggest/1` JSON reply to pre-fill **Quick setup** with suggested values. Suggestions may be wrong, you review every value before saving, only the anonymized brief leaves Home Assistant to whichever assistant you paste it into, and comfort and hot-water temperatures are never proposed. |
 | **AI setup assistant with an AI Task entity** | Shown only when Home Assistant has an AI Task entity that supports Generate data. Pick it instead of pasting and its reply pre-fills **Quick setup**. Suggestions may be wrong and you review every value before saving. Home Assistant sends the prompt shown and the description you type to that entity; its provider, or your own local model, receives it and applies its own retention. The entity must honour a structured output, and each request has a 60-second limit. |
 | **Continue setup** | The full wizard: temperatures, the building, the heat pump, hot water, weather sensitivity. See [below](#continue-setup--the-full-wizard). |
@@ -212,6 +212,13 @@ Two things worth knowing about this menu:
 *The whole house in one page: five yes/no questions, the wood-tank probes
 when you have that tank, and the same building questionnaire the full wizard
 asks.*
+
+The device page comes first, so the sensors you chose there or on the page before
+it can answer: a lower-floor sensor switches *Two-zone house* on, a buffer tank
+sensor *Buffer tank*, a hot water sensor *Hot water tank*. The page names the
+sensor beside each, and nothing is saved before you submit. If you pick a wood
+tank probe here and leave the wood questions off, the page returns once with them
+on; submit it as you want it.
 
 Tell the optimizer what your system is and it does the rest. Anything the
 page does not ask about — or that you leave at its default — starts from a
@@ -330,7 +337,7 @@ defaults once you confirm one last overview of what will be created:
 on purpose — it is a sensor this setup could use and does not have.*
 
 Everything the overview shows can be changed afterwards: open the integration
-and choose **Configure**, which presents the 30 options pages described in
+and choose **Configure**, which presents the 31 options pages described in
 [configuration.md](configuration.md#changing-settings-later) — with **Quick
 setup** among the everyday pages, for an install that wants to answer the
 house questions now, and **System overview & setup → AI setup assistant** — and the

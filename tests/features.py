@@ -1743,7 +1743,7 @@ async def _r9f12_walk(choices, form_overrides):
                 and "quick_setup" in trail
                 and step == "quick_setup"
             ):
-                # quick_setup declines the pre-fill back to finish_setup; a
+                # quick_setup asks its questions and returns to finish_setup; a
                 # second visit to that menu finishes.
                 step = "finish_now"
             mi += 1

@@ -179,6 +179,11 @@ FAULT_TEXT_ENTITIES_MAX: Final = 4
 #     the ones it would show unconstrained.
 CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY: Final = "heat_pump_backup_heater_entity"
 CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY: Final = "heat_pump_dhw_booster_entity"
+#: Whether an electric heater without a signal of its own is on the power
+#: meter: "yes", "no", or absent, never answered (``setup_check.power``).
+CONF_HEATER_ON_POWER_METER: Final = "heater_on_power_meter"
+HEATER_ON_METER_YES: Final = "yes"
+HEATER_ON_METER_NO: Final = "no"
 CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY: Final = (
     "heat_pump_capacity_limited_entity"
 )

@@ -641,8 +641,8 @@ with tempfile.TemporaryDirectory() as tmp:
     final_now, finished, sim_coord, reloaded, bundle = asyncio.run(_finish(tmp))
 tests = finished.self_tests or {}
 R.check(
-    "finalizing stops the collection at once and runs the five self-tests after it",
-    final_now and set(tests) == {"stores", "accuracy", "solver", "sensors", "feeds"}
+    "finalizing stops the collection at once and runs the six self-tests after it",
+    final_now and set(tests) == {"stores", "accuracy", "solver", "sensors", "setup", "feeds"}
     and all("result" in tests[name] for name in tests),
     str(tests),
 )
