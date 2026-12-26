@@ -51,3 +51,6 @@
 03:06:40 unchanged tests/wood_advisor.py: rc=0 failed=0 1s traced
 03:06:40 unchanged tests/boost_duration.py: rc=0 failed=0 1s traced
 03:07:04 unchanged tests/typing_ruler.py: rc=0 failed=0 25s traced
+03:07:36 unchanged tests/features_actuation.py: rc=0 failed=0 90s traced
+03:08:21 harmless comment under tests/typing_ruler.py: LIVES 22s
+03:08:21 KILLED custom_components/heatpump_optimizer/dhw_charges.py:402 RETURN_DEL by tests/typing_ruler.py (23s): errors did not grow; by_code[empty-body] did not grow; the pinned census passed under HPO_TYPING_PYTHON

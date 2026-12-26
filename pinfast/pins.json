@@ -1,1 +1,7 @@
-{}
+{
+  "custom_components/heatpump_optimizer/dhw_charges.py:tank_shared RETURN_DEL 1eb4c5ec": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return bool(model.params.dhw_store.combi or model.params.dhw_coil_active)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  }
+}
