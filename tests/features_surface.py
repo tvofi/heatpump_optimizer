@@ -292,15 +292,6 @@ _br_upper, _br_second = _br_places[2]
 R.check("a floor that is not drawn stands on the first zone drawn, a lower one on the second where there is one",
         _br_hosts == ["upper_zone", "upper_zone", _br_upper, _br_upper, _br_second, _br_upper], repr(_br_hosts))
 
-# The hot water: the price of a charge, by the tank's temperature.
-_br_asked = []
-_br_planner = type("_BrPlanner", (), {
-    "_dhw_cop_profile": lambda self, outdoor, tank, humidity: _br_asked.append(tank) or tank / 20.0})()
-_br_day = SimpleNamespace(n_steps=3, outdoor_temps=_br_np.zeros(3), humidity=None)
-_br_cops = [_br_say(lambda t: _br_charges._cop_column(_br_planner, _br_day, t).tolist(), t) for t in (40.0, 40.0, 60.0)]
-R.check("the COP over the day at a tank temperature is asked once for each temperature and answers the same again",
-        _br_cops == [[2.0] * 3, [2.0] * 3, [3.0] * 3] and len(_br_asked) == 2, f"{_br_cops} {len(_br_asked)}")
-
 R.section("Batch C: a limit is read at the limit itself and on both sides of it")
 
 
@@ -736,10 +727,10 @@ def _br_again(space, back):
     return got.tolist(), bounds, len(asked)
 
 
-_br_table("a plan with unserved heating is solved again without it, at most three times, and one without is kept as it is",
+_br_table("a plan with unserved heating is solved again without it once, what is left unserved cleared, and one without is kept as it is",
           _br_again, (([0.0, 2.0], [0.0, 9.0]), ([0.0, 2.0], [(0.0, 5.0), (0.0, 5.0)], 0)),
           (([0.2, 2.0], [0.0, 3.0]), ([0.0, 3.0], [(0.0, 0.0), (0.0, 5.0)], 1)),
-          (([0.2, 2.0], [0.2, 3.0]), ([0.0, 3.0], [(0.0, 0.0), (0.0, 5.0)], 3)))
+          (([0.2, 2.0], [0.2, 3.0]), ([0.0, 3.0], [(0.0, 0.0), (0.0, 5.0)], 1)))
 
 
 def _br_descents(*batches):

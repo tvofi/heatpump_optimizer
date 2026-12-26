@@ -13512,7 +13512,7 @@ R.check(
 
 
 class _FakeResult:
-    power_schedule = _full
+    power_schedule, dhw_power_schedule = _full, []
 
 
 _caps = np.full(96, _cp.max_electrical_power)
@@ -72510,18 +72510,19 @@ def _f22_batch(mat, *_a):
 
 
 def _f22_solve(batch):
-    state = {"depth": 0, "inside": 0}
+    from threading import get_ident  # each start runs in a thread of its own
+    state = {"runs": set(), "inside": 0}
     real_min = _grad_optmod._scoped_minimize
 
     def tracking(*a, **k):
-        state["depth"] += 1
+        state["runs"].add(get_ident())
         try:
             return real_min(*a, **k)
         finally:
-            state["depth"] -= 1
+            state["runs"].discard(get_ident())
 
     def counted(x, *a):
-        if state["depth"]:
+        if get_ident() in state["runs"]:
             state["inside"] += 1
         return _f22_obj(x, *a)
 
@@ -88219,7 +88220,7 @@ def _pli_tighten(derate):
     full = np.full(96, p.max_electrical_power)
 
     class _Res:
-        power_schedule = full
+        power_schedule, dhw_power_schedule = full, []
 
     caps = full.copy()
     opt._tighten_buffer_caps(weather, st, _Res(), caps, 0.25)

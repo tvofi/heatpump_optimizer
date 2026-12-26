@@ -7,8 +7,7 @@ releases), so each runs in a thread of its own; the threads are
 coroutines, not parallelism: one runs at a time, in a fixed order, and the
 batches are evaluated in the caller's thread. No result depends on timing.
 
-It also ranks a multi-start's candidates, and counts what the starts would
-evaluate one after the other.
+It also ranks a multi-start's candidates.
 """
 from __future__ import annotations
 
@@ -178,36 +177,3 @@ def ranked_starts(score_of: Callable[[np.ndarray], float], candidates: Sequence[
     if not scored:
         raise ValueError("no usable starting point")
     return [guess for _, guess in sorted(scored, key=lambda item: item[0])]
-
-
-def run_in_order(work: Callable[[int, bool, Any], tuple[Any, bool]], count: int) -> list[Any]:
-    """What ``count`` works give one after the other, most of them run side by side.
-
-    ``work(index, turned, shared)`` returns its result and whether it is
-    turned; once one is, every later work runs turned. The first runs alone,
-    as it mostly tells which way the others go; one that finished unturned
-    behind a later turn runs again.
-    """
-    ran: list[Any] = []
-    for part in (range(1), range(1, count)):
-        if part.start and part:
-            time.sleep(PAUSE_S)
-        ran += run_together([partial(work, i, _turned(ran)) for i in part])
-    overtaken = [i for i in range(count) if _turned(ran[:i]) and not _turned(ran[i:i + 1])]
-    for i, again in zip(overtaken, run_together([partial(work, i, True) for i in overtaken])):
-        ran[i] = again
-    return ran
-
-
-def evaluations_in_order(starts: Sequence[Any]) -> int:
-    """What the starts evaluate one after the other: behind the first that met the ceiling's law, all run under it alone."""
-    total, law = 0, False
-    for start in starts:
-        total += start.lawful + (0 if law else start.lifted)
-        law = law or start.batch is start.law
-    return total
-
-
-def _turned(ran: list[Any]) -> bool:
-    """Whether any of these runs turned; one that raised did not."""
-    return any(not isinstance(outcome, Exception) and outcome[1] for outcome in ran)
