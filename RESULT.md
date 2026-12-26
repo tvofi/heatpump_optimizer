@@ -76,27 +76,27 @@ self-test delivery-row-writer rc=0 (0 s, logs/067.log)
 self-test failure-log-reader rc=0 (0 s, logs/068.log)
 self-test features-block rc=0 (0 s, logs/069.log)
 self-test mutant-driver rc=0 (34 s, logs/070.log)
-self-test handoff-push: NOT RUN
-self-test handover-prompt: NOT RUN
-self-test pr-merger: NOT RUN
-self-test moved-path-reader: NOT RUN
-self-test plan-table: NOT RUN
-self-test gantt-drift: NOT RUN
-self-test plan-page: NOT RUN
-self-test dispatch-cap: NOT RUN
-self-test ci-priority: NOT RUN
-self-test open-driver: NOT RUN
-self-test seat-gen: NOT RUN
-self-test proof-watcher: NOT RUN
-self-test ref-pruner: NOT RUN
-self-test round-closeout: NOT RUN
-self-test programme-pulse: NOT RUN
-self-test record-row-generator: NOT RUN
-self-test gh-read-run: NOT RUN
-self-test resume-renderer: NOT RUN
-self-test review-packet: NOT RUN
-self-test review-carry: NOT RUN
-self-test roster-editor: NOT RUN
+self-test handoff-push rc=0 (2 s, logs/071.log)
+self-test handover-prompt rc=0 (0 s, logs/072.log)
+self-test pr-merger rc=0 (22 s, logs/073.log)
+self-test moved-path-reader rc=0 (0 s, logs/074.log)
+self-test plan-table rc=0 (0 s, logs/075.log)
+self-test gantt-drift rc=0 (0 s, logs/076.log)
+self-test plan-page rc=0 (0 s, logs/077.log)
+self-test dispatch-cap rc=0 (0 s, logs/078.log)
+self-test ci-priority rc=0 (0 s, logs/079.log)
+self-test open-driver rc=0 (1 s, logs/080.log)
+self-test seat-gen rc=0 (5 s, logs/081.log)
+self-test proof-watcher rc=0 (0 s, logs/082.log)
+self-test ref-pruner rc=0 (1 s, logs/083.log)
+self-test round-closeout rc=0 (1 s, logs/084.log)
+self-test programme-pulse rc=0 (1 s, logs/085.log)
+self-test record-row-generator rc=0 (0 s, logs/086.log)
+self-test gh-read-run rc=0 (0 s, logs/087.log)
+self-test resume-renderer rc=0 (0 s, logs/088.log)
+self-test review-packet rc=0 (4 s, logs/089.log)
+self-test review-carry rc=0 (4 s, logs/090.log)
+self-test roster-editor rc=0 (26 s, logs/091.log)
 self-test roster-ops-mutation-harness: NOT RUN
 self-test stamp-round-close-mutation: NOT RUN
 self-test ledger-mutation-harness: NOT RUN
