@@ -37,8 +37,8 @@ self-test orchestrator-tick rc=0 (4 s, logs/028.log)
 self-test review-strength-enumerator rc=0 (6 s, logs/029.log)
 self-test critical-path-and-flow rc=0 (2 s, logs/030.log)
 self-test body-patch rc=0 (37 s, logs/031.log)
-self-test regret-oracle: NOT RUN
-self-test self-tests-outside-seat: NOT RUN
+self-test regret-oracle rc=0 (44 s, logs/032.log)
+self-test self-tests-outside-seat: NOT RUN to its end yet: running for 3 min, last line: gate self-test: all cases pass
 self-test record-row-generator: NOT RUN
 self-test review-packet: NOT RUN
 self-test roster-library: NOT RUN
