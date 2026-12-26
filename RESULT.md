@@ -11,7 +11,7 @@ nightly_ha stable rc=1 (1 s, logs/002.log)
 features_actuation rc=0 (133 s, logs/003.log)
 derive_closures rc=0 (3334 s, logs/004.log)
 closure-check rc=0 (0 s, logs/005.log)
-stress: NOT RUN to its end yet: running for 3 min, last line: solve-time guard: reference solve 32.4 ms of CPU on this machine, budget 387x that per scenario (= 12.5 s of CPU), sweep budget 69x, absolute wall ceiling 60000
+stress: NOT RUN to its end yet: running for 6 min, last line: ok   the sweep's solves did not get slower per unit of counted work, median over the covered scenarios (R10 D9-s3-01)
 
     FAIL run:driver_reported  [0 result markers in the container's output]
     --- inside the container ---
