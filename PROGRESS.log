@@ -1,3 +1,4 @@
 1798268015 INIT r12-ciproxy-batch-g-entities-680ef8f6
 1798268034 HB alive
 1798268038 CKPT whole run started: entities plan, head 680ef8f6 snapshot 64d0abb0cd4d
+1798268042 HB waits for done-whole
