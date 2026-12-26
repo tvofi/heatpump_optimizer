@@ -7075,7 +7075,8 @@
     "#4931 WIDENED (probe/rca-r12-released-plan-faults ed1722ab14): the stop mark is asked where every caller of the worker passes, not in the replays' helper; the room history report ('Room history skipped') and what-if ('What-if simulation failed') warn as well; one test reading the callers from the syntax tree, built with the repair. Faulty since v11.1.0.",
     "#4934: cause not established (probe/rca-r12-released-plan-faults ed1722ab14); the run over the matrix comes first, starting from R12-OWNER-SLOW-DEVICE-FALLBACK's figures (93d988e21b).",
     "From the review of the released-plan-faults record (Fix review: merge ed1722ab14545f1079adc553b05b9e030cfadf15, probe/pre-rca-released-plan-faults-ed1722ab-local 9b5db9a1). (1) The #4934 section does not name the product's margin against forecast error (confidence_margins_enabled, off by default, capped 0.8 K, _confidence_margins); no test lives a plan on a colder day. (2) In the #4931 caller table system identification and away recovery return shutdown with no warning (read, not run); the warning callers are the two replays, the room history and the what-if.",
-    "Coordinator, 26 December, acceptance for p2 + p2b: on a slow machine running v11.2.0 a plan takes about 9 min (median, longest 12), the whole update cycle about 23 min; the background what-if gave way to the next cycle in 20 of 32 cycles, so its result was thrown away. Check on the box, solver slowed to that ratio: over 12 hours each price tile and the fuse advice completes, at most one extra solve per interval, no what-if is started that cannot end before the next cycle, none is cut off. If p2 (5227631d76) already does this, name the test that shows it; if not, p2b builds it. Report to the coordinator by the p2b handoff."
+    "Coordinator, 26 December, acceptance for p2 + p2b: on a slow machine running v11.2.0 a plan takes about 9 min (median, longest 12), the whole update cycle about 23 min; the background what-if gave way to the next cycle in 20 of 32 cycles, so its result was thrown away. Check on the box, solver slowed to that ratio: over 12 hours each price tile and the fuse advice completes, at most one extra solve per interval, no what-if is started that cannot end before the next cycle, none is cut off. If p2 (5227631d76) already does this, name the test that shows it; if not, p2b builds it. Report to the coordinator by the p2b handoff.",
+    "Part 4 round 2 handed off db4ead97b3b89181b8a42ab486be0f06c87f28be (body refused by body_push: the head did not merge into main; the fixer is merging). Opus delta review review-r12-class-close-product-p4-db4ead97 queued against 8c3ba902; acceptance: the reviewer's closed-loop table and the coordinator's ruling (limit follows the heat the reading implies, one condition for every house, #4929 and #4930 both cured)."
    ],
    "wave": 12,
    "resume": {
@@ -15722,7 +15723,10 @@
     "next_step": "dispatch fixer.md",
     "pr": null,
     "note": "added 2026-12-26 on the owner's order; design queued now, build after batch D2 lands"
-   }
+   },
+   "carry": [
+    "Design handed off 9b941ffa2790dad144d5986f6de0d0229ec7d284 (refs/heads/design/r12-owner-setup-tests); opus design review desrev-r12-owner-setup-tests-9b941ffa queued."
+   ]
   },
   {
    "group": "R12-GOV-selftest-refusals",
