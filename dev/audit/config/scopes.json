@@ -570,6 +570,7 @@
    "dev/audit/README.md",
    "tests/README.md",
    "tools/{audit,pr}/**.md",
+   "tools/policy/*.md",
    ".claude/skills/**.md",
    ".claude/workflows/*.md",
    ".github/PULL_REQUEST_TEMPLATE.md"
@@ -636,6 +637,7 @@
    "s3": [
     {
      "files": [
+      "tools/policy/*.md",
       "custom_components/heatpump_optimizer/translations/en.json"
      ],
      "steps": [
