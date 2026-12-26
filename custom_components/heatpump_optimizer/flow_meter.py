@@ -29,6 +29,7 @@ import numpy as np
 from . import const, mixing_valve
 from .flow_lift import read_water_temps
 from .heat_energy import DHW, SPACE, observed_duty
+from .process_plant import waters_apart
 from .thermal_model import FLOW_HEAT_KEYS, UNMETERED_POWER_FREEZE, ThermalParameters, probe_install
 from .valve_store import charging_outlet_c, zone_bypasses_valve
 
@@ -214,12 +215,6 @@ def read_house_heat_kw(reader: Any, config: Any, cooling: bool = False) -> float
     return thermal_output_kw(flow.value, supply.value, returned.value)
 
 
-def _separated(cfg: Any) -> bool:
-    """A valve or a probed buffer separates the pump's loop from the house's."""
-    return mixing_valve.is_throttling(cfg.get(const.CONF_MIXING_VALVE_MODE)) or bool(
-        cfg.get(const.CONF_BUFFER_TANK_TEMP_ENTITY))
-
-
 def house_probe_suggestions(config: Any) -> dict[str, Any]:
     """The house probe slots' pre-fill from entities already on the same water.
 
@@ -230,12 +225,13 @@ def house_probe_suggestions(config: Any) -> dict[str, Any]:
     """
     cfg = config or {}
     _, supply, ret = HOUSE_HEAT_KEYS
-    if mixing_valve.is_throttling(cfg.get(const.CONF_MIXING_VALVE_MODE)):
-        return {supply: cfg.get(const.CONF_VALVE_OUTLET_TEMP_ENTITY), ret: None if
-                ThermalParameters.from_config(cfg).two_zone_enabled else cfg.get(const.CONF_FLOOR_RETURN_TEMP_ENTITY)}
-    if cfg.get(const.CONF_BUFFER_TANK_TEMP_ENTITY):
-        return {supply: cfg.get(const.CONF_BUFFER_TANK_TEMP_ENTITY), ret: None}
-    return {supply: cfg.get(const.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY), ret: cfg.get(const.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY)}
+    params = ThermalParameters.from_config(cfg)
+    apart = waters_apart(cfg, params)
+    if mixing_valve.is_throttling(params.mixing_valve_mode):
+        return {supply: cfg.get(const.CONF_VALVE_OUTLET_TEMP_ENTITY),
+                ret: None if params.two_zone_enabled else cfg.get(const.CONF_FLOOR_RETURN_TEMP_ENTITY)}
+    return {supply: cfg.get(const.CONF_BUFFER_TANK_TEMP_ENTITY if apart.supply else const.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY),
+            ret: None if apart.ret else cfg.get(const.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY)}
 
 
 def house_meter_refusal(page: Any, current: Any) -> dict[str, str]:
@@ -264,8 +260,8 @@ def house_meter_page(page: dict[str, Any], current: Any) -> dict[str, Any]:
     flow, *probes = HOUSE_HEAT_KEYS
     if not saved.get(flow):
         return {k: v for k, v in page.items() if k not in probes or not v}
-    pump = {saved.get(k) for k in FLOW_HEAT_KEYS[1:]} - {None, ""}
-    if _separated(saved) and pump & {saved.get(k) for k in probes}:
+    apart = waters_apart(saved, ThermalParameters.from_config(saved))
+    if any(two and saved.get(p) == saved.get(k) for two, p, k in zip(apart, FLOW_HEAT_KEYS[1:], probes)):
         _LOGGER.warning("House meter: a heat pump loop probe sits in a house probe slot, "
                         "but a valve or buffer separates the two loops' water")
     return page
