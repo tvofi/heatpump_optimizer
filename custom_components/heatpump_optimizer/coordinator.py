@@ -9115,10 +9115,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
            the learner's ``async_learn_dynamics`` uses, so the accuracy record and the
            tank's own learners admit exactly the same intervals.
         """
-        if not getattr(self, "_ctx", self)._config.dhw_temp_entity:
-            return None
         value = finite_float(self._dhw_temperature)
-        if value is not None and self._learning_frozen(CONF_DHW_TEMP_ENTITY, sample=learning_freeze.Sample.PLANT) is None:
+        if (value is not None and getattr(self, "_ctx", self)._config.dhw_temp_entity
+                and self._learning_frozen(CONF_DHW_TEMP_ENTITY, sample=learning_freeze.Sample.PLANT) is None):
             return value
         return None
 
