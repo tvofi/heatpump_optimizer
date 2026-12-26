@@ -214,7 +214,7 @@
           "dhw_setpoint": "En øvre grense for lading, ikke et mål. Før hver varmtvannsperiode bringes tanken til temperaturen det forventede varmtvannsforbruket krever, mellom Varmtvannstemperatur du trenger og denne grensen; den fylles høyere enn det bare når det lønner seg å lagre ekstra billig varme. Antilegionella-syklusen er unntaket og kan ta tanken over denne grensen.",
           "dhw_tank_volume": "Liter. En større tank lagrer mer billig strøm og kan hoppe over flere dyre timer.",
           "dhw_daily_consumption": "Omtrent hvor mange liter varmtvann husstanden bruker per dag. Brukes til å regne ut hvor mye som skal lagres før hver periode.",
-          "dhw_cooling_rate": "Hvor raskt tanken kjøles ned når ingen bruker varmtvann, målt ved 45 °C i et rom på 20 °C. Dette er bare et utgangspunkt: integrasjonen måler tankens faktiske nedkjøling og finjusterer verdien automatisk. En tank som holder godt på varmen kan lades lenger i forveien, slik at mer av oppvarmingen havner i billige timer.",
+          "dhw_cooling_rate": "Hvor raskt tanken kjøles ned når ingen bruker varmtvann, målt ved 45 °C i et rom på 20 °C. Dette er bare et utgangspunkt: integrasjonen måler tankens faktiske nedkjøling og finjusterer verdien automatisk. En tank som holder godt på varmen kan lades lenger i forveien, slik at mer av oppvarmingen havner i billige timer. Endrer du verdien, starter innlæringen på nytt fra den nye verdien.",
           "dhw_legionella_enabled": "Fordi tanken nå får lov til å stå kald i lange perioder, varmes den opp jevnlig til temperaturen nedenfor. Om du bør kjøre denne syklusen avhenger av lokale retningslinjer; spør installatøren.",
           "dhw_legionella_temperature": "Temperaturen hver syklus varmer tanken til. Bruk verdien fra lokale retningslinjer eller fra installatøren.",
           "dhw_legionella_interval_days": "Hvor ofte oppvarmingen for desinfeksjon kjøres. Den legges i den billigste timen før hver frist.",
@@ -1756,7 +1756,7 @@
               "shower_flow_lpm": "Strømning i dusjen"
             },
             "data_description": {
-              "dhw_cooling_rate": "Hvor raskt tanken kjøles ned når ingen bruker varmtvann, målt ved 45 °C i et rom på 20 °C. Dette er bare et utgangspunkt: integrasjonen måler tankens faktiske nedkjøling og finjusterer verdien automatisk. En tank som holder godt på varmen kan lades lenger i forveien, slik at mer av oppvarmingen havner i billige timer.",
+              "dhw_cooling_rate": "Hvor raskt tanken kjøles ned når ingen bruker varmtvann, målt ved 45 °C i et rom på 20 °C. Dette er bare et utgangspunkt: integrasjonen måler tankens faktiske nedkjøling og finjusterer verdien automatisk. En tank som holder godt på varmen kan lades lenger i forveien, slik at mer av oppvarmingen havner i billige timer. Endrer du verdien, starter innlæringen på nytt fra den nye verdien.",
               "dhw_daily_consumption": "Omtrent hvor mange liter varmtvann husstanden bruker per dag. Brukes til å regne ut hvor mye som skal lagres før hver periode.",
               "dhw_tank_volume": "Liter. En større tank lagrer mer billig strøm og kan hoppe over flere dyre timer.",
               "shower_flow_lpm": "Strømningen i dusjhodet ditt. Brukes bare til å oversette tankens innhold til dusjminutter på sensoren Varmtvann: blandet."
@@ -2120,7 +2120,7 @@
           "ai_task_entity": "Velg en AI Task-entitet for å spørre direkte i stedet for å lime inn. Home Assistant sender teksten som vises her til AI Task-entiteten du velger; leverandøren, eller din egen lokale modell, mottar den og bruker sin egen lagringstid. Fyll ut enten dette eller svarfeltet, ikke begge.",
           "after_save": "Lagring skrives umiddelbart; dette velger hvor dialogen går videre.",
           "dhw_daily_consumption": "Omtrent hvor mange liter varmtvann husstanden bruker per dag. Brukes til å regne ut hvor mye som skal lagres før hver periode.",
-          "dhw_cooling_rate": "Hvor raskt tanken kjøles ned når ingen bruker varmtvann, målt ved 45 °C i et rom på 20 °C. Dette er bare et utgangspunkt: integrasjonen måler tankens faktiske nedkjøling og finjusterer verdien automatisk. En tank som holder godt på varmen kan lades lenger i forveien, slik at mer av oppvarmingen havner i billige timer.",
+          "dhw_cooling_rate": "Hvor raskt tanken kjøles ned når ingen bruker varmtvann, målt ved 45 °C i et rom på 20 °C. Dette er bare et utgangspunkt: integrasjonen måler tankens faktiske nedkjøling og finjusterer verdien automatisk. En tank som holder godt på varmen kan lades lenger i forveien, slik at mer av oppvarmingen havner i billige timer. Endrer du verdien, starter innlæringen på nytt fra den nye verdien.",
           "dhw_inlet_temp": "Årsgjennomsnittet for temperaturen på kaldtvannet som fyller tanken. Den svenske standarden på 10 °C er riktig for de fleste hjem; endre den bare hvis du har målt din.",
           "dhw_inlet_seasonal_amplitude": "Hvor mange grader det innkommende vannet svinger rundt det gjennomsnittet i løpet av året — kaldest i slutten av februar, varmest i slutten av sommeren. La stå på 0 for å behandle det som konstant.",
           "greywater_recovery_effectiveness": "Hvis en enhet for varmegjenvinning fra avløpsvann forvarmer det innkommende vannet, andelen av avløpsvarmen den gir tilbake. 0 betyr ingen installert.",
