@@ -158,7 +158,7 @@ self-test ci-predictor rc=0 (268 s, logs/149.log)
 self-test local-alert-lister rc=0 (0 s, logs/150.log)
 self-test alert-lister-mutants rc=0 (0 s, logs/151.log)
 self-test prepr rc=0 (0 s, logs/152.log)
-self-test open-pr: NOT RUN
+self-test open-pr rc=0 (0 s, logs/153.log)
 self-test pr-args: NOT RUN
 self-test beatd: NOT RUN
 self-test update-pr: NOT RUN
