@@ -11305,7 +11305,6 @@ R.check("reuse and the tank walk that ends at the first shortfall change the wor
 def _cbs_loop(told, plans, first="optimal", first_refused=0.0):
     """The cap repair on stubs, from a plan scoring 5: ``told`` says round by round whether a ceiling was lowered, ``plans`` how each solve
     ends, ``(status, score)`` or ``(status, score, refused_kw)``. The rounds run, what ships, and whose hot-water requirement is left on the optimizer."""
-    from heatpump_optimizer.thermal_model import WeatherSeries
     def plan(status, score, refused=0.0):
         return SimpleNamespace(status=status, objective_value=score, dhw_breach_cost=0.0,
                                power_schedule=(_cbs_sp + refused).tolist(), dhw_power_schedule=_cbs_hot.tolist())
@@ -11323,7 +11322,7 @@ def _cbs_loop(told, plans, first="optimal", first_refused=0.0):
         me._dhw_requirement = plans[len(ran) - 1][1]
         return plan(*plans[len(ran) - 1])
     got = _PfOpt._repair_throttled_buffer_caps(
-        me, WeatherSeries(outdoor_temps=np.zeros(4)), None, plan(first, 5.0, first_refused), np.full(4, 5.0), 0.25, np.ones(4), None, None, solve)
+        me, _dsp_om.WeatherSeries(outdoor_temps=np.zeros(4)), None, plan(first, 5.0, first_refused), np.full(4, 5.0), 0.25, np.ones(4), None, None, solve)
     return len(ran), got.objective_value, me._dhw_requirement
 
 

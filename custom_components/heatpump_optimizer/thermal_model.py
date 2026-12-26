@@ -2334,13 +2334,11 @@ def dhw_mixed_litres(p: ThermalParameters, tank_c: float, mixed_c: float) -> flo
 def combi_dhw_net_kw(
     model: ThermalModel, store: DhwStore, temp: float, dhw_power_kw: float,
     draw_nominal_kw: float, outdoor_temp: float, humidity: float | None = None,
-    *, dt_hours: float, level_kw: float | None = None, space_kw: float = 0.0,
+    *, dt_hours: float, level_kw: float | None = None, space_kw: float = 0.0, reads: Any = None,
 ) -> float:
-    """The hot-water side's net flux into a combi store at ``temp``, kW: the
-    pump's DHW charge at its COP, within the store's limits beside the space
-    side's flux ``space_kw`` (:func:`charge_reads`), less the draw (:func:`_combi_net_kw`).
-    What the space step sees as ``buffer_exo_kw``."""
-    reads = charge_reads(store, temp, draw_nominal_kw, space_kw, dt_hours)
+    """The hot-water side's net flux into a combi store at ``temp``, kW."""
+    if reads is None:
+        reads = charge_reads(store, temp, draw_nominal_kw, space_kw, dt_hours)
     charge = dhw_charge_kw(model, temp, dhw_power_kw, outdoor_temp, humidity, level_kw, reads)
     return _combi_net_kw(store, temp, draw_nominal_kw, dt_hours, charge)
 
@@ -2372,13 +2370,7 @@ def combi_dhw_net_series(
     model: ThermalModel, temps: Any, dhw_power: Any, draw_rates: Any,
     outdoor_temps: Any, humidity: Any = None, *, dt_hours: float, level_kw: Any = None, space_net_kw: Any = None,
 ) -> np.ndarray:
-    """``combi_dhw_net_kw`` per step along a DHW plan's own store trajectory
-    ``temps`` (length n + 1): the series the space solve takes as
-    ``WeatherSeries.buffer_exo_kw``. ``level_kw`` is the compressor's draw per
-    step where a space plan is known; without it the DHW draw is the level.
-    A step that ends under the store's limits took its charge at that end. One
-    at them is read beside the space side's flux: ``space_net_kw``, which
-    ``temps`` was walked with, or without it the flux of the step before."""
+    """``combi_dhw_net_kw`` per step along a DHW plan's own store trajectory ``temps`` (length n + 1)."""
     store, outlet = model.params.dhw_store, model.params.pump_max_outlet_c
     top = store.rating_max_temp if outlet is None else min(store.rating_max_temp, outlet)
     series, before = np.zeros(len(dhw_power)), 0.0
@@ -2387,10 +2379,10 @@ def combi_dhw_net_series(
         under = after < top - 1e-6
         reads = after if under else charge_reads(
             store, temp, draw, before if space_net_kw is None else float(space_net_kw[i]), dt_hours)
-        charge = dhw_charge_kw(
-            model, temp, float(dhw_power[i]), float(outdoor_temps[i]), None if humidity is None else float(humidity[i]),
-            None if level_kw is None else float(level_kw[i]), reads)
-        series[i] = _combi_net_kw(store, temp, draw, dt_hours, charge)
+        series[i] = combi_dhw_net_kw(
+            model, store, temp, float(dhw_power[i]), draw, float(outdoor_temps[i]),
+            None if humidity is None else float(humidity[i]),
+            dt_hours=dt_hours, level_kw=None if level_kw is None else float(level_kw[i]), reads=reads)
         before = _space_net_kw(store, temp, after, float(series[i]), dt_hours) if under else before
     return series
 
