@@ -160,6 +160,215 @@ _br_table("a group's masses are held off zero, a radiator has no slab, and a los
                   _br_replace(_br_slab, thermal_mass_kwh_per_k=0.0, slab_mass_kwh_per_k=0.0), _br_replace(_br_rads, thermal_mass_kwh_per_k=0.0)))),
           (((1.4,),), ([(True, True), (True, False)], (1.0, 1.0))), (((1.4, 0.8),), ([(True, True), (True, False)], (1.4, 0.8))))
 
+
+R.section("Ledgered survivors, model seam: the learners' and presets' bounds, one step to each side")
+
+from heatpump_optimizer import comfort_learning as _sm_cl  # noqa: E402
+from heatpump_optimizer import curve_learning as _sm_cu  # noqa: E402
+from heatpump_optimizer import defrost as _sm_df  # noqa: E402
+from heatpump_optimizer import dhw_learning as _sm_dl  # noqa: E402
+from heatpump_optimizer import presets as _sm_pr  # noqa: E402
+
+_SM_NOW = datetime(2026, 1, 7, 7, 30, tzinfo=UTC)  # a Wednesday
+
+
+def _sm_near(got, want):
+    return bool(np.allclose(got, want, rtol=0.0, atol=1e-9))
+
+
+def _sm_override(delta, price=1.0, **state):
+    """(weight, evidence, overrides) after one override of ``delta`` K at ``price`` times the mean."""
+    c = _sm_cl.ComfortLearner(**state)
+    c.record_override(_sm_cl.OverrideEvent(_SM_NOW, delta, 20.0, 21.0, price))
+    return round(c.learned_weight, 6), round(c.evidence, 6), c.overrides
+
+
+def _sm_quiet(span, band, days):
+    """(weight, evidence, whether the clock was set) after one quiet period."""
+    c = _sm_cl.ComfortLearner()
+    c.record_quiet_period(_SM_NOW, span, band, days)
+    return round(c.learned_weight, 6), round(c.evidence, 6), c.last_update is not None
+
+
+_sm_got = [_sm_override(d)[1:] for d in (0.29, 0.3, 0.4)]
+R.check("an override of 0.3 K counts, the smallest that does; null: 0.29 K does not",
+        _sm_got == [(0.0, 0), (0.3, 1), (0.4, 1)], str(_sm_got))
+_sm_got = [_sm_cl.OverrideEvent(_SM_NOW, d, 20.0, 21.0, p).evidence() for d, p in ((5.0, 1.0), (-5.0, 1.0), (1.0, 9.0), (1.0, 0.1), (2.0, 2.0))]
+R.check("one override's evidence holds at 3 K and at a price weight from 0.5 to 2.5; null: 2 K at twice the mean is 4",
+        _sm_got == [3.0, -3.0, 2.5, 0.5, 4.0], str(_sm_got))
+_sm_got = _sm_override(3.0), _sm_override(3.0, evidence=7.0), _sm_override(3.0, learned_weight=39.0)
+R.check("the weight moves 6 % a unit of evidence, by 6 units at most and never above 40",
+        [g[0] for g in _sm_got] == [5.9, 6.8, 40.0], str(_sm_got))
+_sm_got = [_sm_cl.ComfortLearner(learned_weight=w).effective_weight for w in (100.0, 0.1, 7.0)]
+R.check("the weight a plan reads stays between 1 and 40", _sm_got == [40.0, 1.0, 7.0], str(_sm_got))
+_sm_got = [_sm_quiet(*a) for a in ((0.5, 2.0, 1.0), (0.6, 2.0, 1.0), (0.0, 0.0, 1.0), (0.0, 2.0, 0.0), (0.0, 2.0, 10.0))]
+R.check("a quiet day counts up to a quarter of the band; past it, without a band or without a day nothing moves; ten days count as seven",
+        _sm_got == [(5.0, -0.35, True), (5.0, 0.0, False), (5.0, 0.0, False), (5.0, 0.0, False), (4.265, -0.45, True)], str(_sm_got))
+_sm_got = [_sm_cl.ComfortLearner.from_dict({"configured_weight": s, "learned_weight": 7.0}, 0.0).learned_weight for s in (1e-6, 2e-6)]
+R.check("a stored weight is kept while the configured one moved by 1e-6 or less; null: at 2e-6 it is dropped", _sm_got == [7.0, 0.0], str(_sm_got))
+
+
+def _sm_curve(margins, **state):
+    """(bias, comfortable days, resets) after one closed day per margin."""
+    c = _sm_cu.CurveLearner(**state)
+    for i, margin in enumerate(margins):
+        c.record_day(_SM_NOW + timedelta(days=i), margin)
+    return round(c.bias, 6), c.comfortable_days, c.resets
+
+
+_sm_got = [_sm_curve([m] * 3) for m in (0.29, 0.3, 0.4)]
+R.check("three days at a 0.3 K margin lower the curve a step; null: at 0.29 K none does",
+        _sm_got == [(0.0, 0, 0), (-0.2, 0, 0), (-0.2, 0, 0)], str(_sm_got))
+_sm_got = [_sm_curve([m], bias=-1.0) for m in (0.0, 0.1)]
+R.check("a day that touched the floor exactly gives the whole bias back; null: 0.1 K above it keeps it", _sm_got == [(0.0, 0, 1), (-1.0, 0, 0)], str(_sm_got))
+_sm_got = _sm_curve([1.0], comfortable_days=2, _last_step_at=(_SM_NOW - timedelta(days=1)).isoformat())
+R.check("a day after a step the curve may fall by a seventh of 0.5 K", _sm_got == (round(-0.5 / 7.0, 6), 0, 0), str(_sm_got))
+
+_sm_c = _sm_df.TEMP_CENTERS
+_sm_got = [_sm_df._interp_position(v, _sm_c) for v in (_sm_c[0], _sm_c[1], _sm_c[-1])]
+R.check("a value on a cell centre opens that centre's own cell; the last centre ends the last one",
+        _sm_got == [(0, 0.0), (1, 0.0), (len(_sm_c) - 2, 1.0)], str(_sm_got))
+
+_sm_got = [_sm_pr.derive(_sm_pr.BuildingPreset(lower_emitter="radiators", heated_area_m2=a))["slab_thermal_mass"] for a in (20.0, 140.0)]
+R.check("a radiator loop stores 0.002 kWh/K a square metre, and 0.1 at least", _sm_got == [0.1, 0.28], str(_sm_got))
+
+
+def _sm_derived(**answers):
+    """The derived values of the default house with ``answers``, or the error raised."""
+    try:
+        return _sm_pr.derive(_sm_pr.BuildingPreset(**answers))
+    except Exception as err:  # noqa: BLE001 - its name is the reading
+        return type(err).__name__
+
+
+_sm_got = [_sm_derived(**kw) for kw in ({}, {"era": "x"}, {"lower_emitter": "x"}, {"era": "pre_1960"})]
+R.check("an unknown era and an unknown emitter derive the house the defaults do; null: a known other era does not",
+        _sm_got[0] == _sm_got[1] == _sm_got[2] != _sm_got[3], str(_sm_got))
+
+
+def _sm_two(upper, lower, two_zone=True):
+    return _sm_pr.BuildingPreset(two_zone=two_zone, upper_area_ratio=0.25, upper_emitter=upper, lower_emitter=lower)
+
+
+_sm_got = [_sm_pr._radiator_fraction(_sm_two(*a)) for a in (("radiators", "radiators"), ("radiators", "floor"), ("floor", "radiators"),
+                                                          ("radiators", "floor", False), ("floor", "radiators", False))]
+R.check("each radiator zone adds its area to the radiator share; one zone is its own emitter's, whatever the upper field says",
+        _sm_got == [1.0, 0.25, 0.75, 0.0, 1.0], str(_sm_got))
+_sm_got = [_sm_pr.derive(_sm_two(*a)) for a in (("floor", "floor"), ("radiators", "floor"), ("radiators", "floor", False))]
+R.check("floor heating upstairs adds its screed to the upper zone alone",
+        _sm_near(_sm_got[0]["upper_floor_thermal_mass"] - _sm_got[1]["upper_floor_thermal_mass"], round(0.045 * 140.0 * 0.25, 2))
+        and _sm_got[0]["lower_floor_thermal_mass"] == _sm_got[1]["lower_floor_thermal_mass"], str(_sm_got[:2]))
+R.check("the lower loop of two zones serves its own area; one zone's serves the whole house, and answers in its own emitter's time",
+        [(g["slab_heat_transfer"], g["heating_response_hours"]) for g in _sm_got[1:]] == [(1.05, 3.08), (1.4, 4.0)], str(_sm_got[1:]))
+
+
+def _sm_learner(rate=0.4, enabled=True):
+    """A hot-water learner on a 20 degree room, its published values and its saves."""
+    params, told = _CmTP(dhw_enabled=enabled, dhw_cooling_rate=rate, dhw_tank_volume=300.0), []
+    learner = _TrLearner(FakeHass(), "sm", lambda: params, publish=lambda **kw: told.append(kw), frozen=lambda *a, **k: None,
+                         heating_active=lambda: False, external_heat_active=lambda: False)
+    learner.hourly_profile = [1.0] * 24
+    learner.profile_weekday, learner.profile_weekend = [1.0] * 24, [1.0] * 24
+    return learner, told, params.tank_room_temp
+
+
+def _sm_idle(*sample, rate=0.4):
+    """(samples, rate) of the standby model after one idle interval: degrees above the room at each end, and hours."""
+    learner, _told, room = _sm_learner(rate)
+    asyncio.run(learner.standby.async_learn(room + sample[0], room + sample[1], sample[2]))
+    return learner.standby.samples, learner.standby.rate
+
+
+def _sm_loss(start, end, hours):
+    return float(-np.log(end / start) / hours * _sm_dl.DHW_COOLING_REFERENCE_DELTA)
+
+
+_sm_got = [_sm_idle(*a)[0] for a in ((30.0, 29.7, 0.24), (30.0, 29.7, 0.25), (30.0, 29.7, 0.3))]
+R.check("an idle quarter of an hour teaches the standby loss; null: a shorter one does not", _sm_got == [0, 1, 1], str(_sm_got))
+_sm_got = [_sm_idle(*a)[0] for a in ((5.5, 5.0, 1.0), (7.5, 7.0, 1.0), (5.5, 4.9, 1.0))]
+R.check("a tank still 5 K above its room teaches it; null: one that ends 4.9 K above does not", _sm_got == [1, 1, 0], str(_sm_got))
+_sm_got = _sm_idle(30.0, 29.0, 1.0)
+R.check("a faster loss moves the rate by 2 %", _sm_got[0] == 1 and _sm_near(_sm_got[1], 0.40895077583784073), str(_sm_got))
+_sm_got = _sm_idle(30.0, 15.0, 1.0), _sm_idle(30.0, 30.0, 1.0), _sm_idle(30.0, 31.0, 1.0), _sm_idle(float("nan"), 30.0, 1.0)
+R.check("a loss past the bounds, none, a rise and an unreadable reading teach nothing", _sm_got == ((0, 0.4),) * 4, str(_sm_got))
+
+
+def _sm_at(bound):
+    """An idle interval whose measured loss is ``bound`` to the bit; ``None`` when none of the tries is."""
+    room = _sm_learner()[2]
+    for tenths in range(100, 299):
+        ends = room + 30.0, room + tenths / 10.0
+        hours = _sm_loss(ends[0] - room, ends[1] - room, 1.0) / bound
+        if hours >= _sm_dl.DHW_COOLING_MIN_SAMPLE_HOURS and _sm_loss(ends[0] - room, ends[1] - room, hours) == bound:
+            return 30.0, tenths / 10.0, hours
+    return None
+
+
+_sm_edges = [_sm_at(b) for b in (_sm_dl.DHW_COOLING_RATE_MIN, _sm_dl.DHW_COOLING_RATE_MAX)]
+R.check("a loss exactly on either bound teaches it", None not in _sm_edges and [_sm_idle(*e)[0] for e in _sm_edges] == [1, 1], str(_sm_edges))
+
+
+def _sm_usage(drop, hours, weekend=False):
+    """(pooled, weekday, weekend profile, day counts) after one draw at 07 from a tank at its room's temperature."""
+    learner, _told, room = _sm_learner()
+    asyncio.run(learner.async_learn_usage(room, drop, hours, 7, False, weekend))
+    return learner.hourly_profile, learner.profile_weekday, learner.profile_weekend, learner.daytype_samples
+
+
+_sm_flat = [1.0] * 24
+_sm_day, _sm_end = _sm_usage(2.0, 1.0), _sm_usage(2.0, 1.0, True)
+R.check("one draw moves its hour 12 % of the way to the reading", _sm_near(_sm_day[0][7] / _sm_day[0][0], 1.12), str(_sm_day[0]))
+R.check("a weekend draw teaches the weekend's profile and a weekday's the weekday's",
+        _sm_day[2] == _sm_flat == _sm_end[1] and _sm_day[1] == _sm_end[2] == _sm_day[0] and (_sm_day[3], _sm_end[3]) == ([1, 0], [0, 1]), f"{_sm_day} {_sm_end}")
+R.check("a fall of 0.05 K/h past the standby loss is no draw; null: 0.06 K/h is",
+        _sm_usage(0.2, 4.0)[0] == _sm_flat != _sm_usage(0.24, 4.0)[0], str(_sm_usage(0.2, 4.0)[0]))
+_sm_got = [_sm_learner()[0].normalize_profile([3.5] + [0.2 + 0.01 * i * h / 23.0 for h in range(23)]) for i in range(40)]
+R.check("a peaky profile scaled to mean 1 lands on it, not one rounding above, where a scale does; every one is within 1e-12",
+        any(float(np.mean(p)) == 1.0 for p in _sm_got) and all(abs(float(np.mean(p)) - 1.0) <= 1e-12 and max(p) == 3.5 for p in _sm_got),
+        str([float(np.mean(p)) for p in _sm_got]))
+
+
+def _sm_interval(hours):
+    """Whether the pooled profile moved over one interval of ``hours`` with a 6 K fall."""
+    learner, _told, room = _sm_learner()
+    for at, temp in ((_SM_NOW, room + 30.0), (_SM_NOW + timedelta(hours=hours), room + 24.0)):
+        with mock.patch.object(_sm_dl.dt_util, "now", lambda at=at: at):
+            asyncio.run(learner.async_learn_dynamics(temp))
+    return learner.hourly_profile != _sm_flat
+
+
+_sm_got = [_sm_interval(h) for h in (0.02, 0.03, 6.0, 6.01)]
+R.check("an interval over 72 s and up to 6 h teaches the draw pattern; null: 72 s and past 6 h teach nothing",
+        _sm_got == [False, True, True, False], str(_sm_got))
+
+
+def _sm_folds(enabled):
+    """How often one 5 K draw reaches the draw statistics."""
+    learner, folds = _sm_learner(enabled=enabled)[0], []
+    with mock.patch.object(learner.draw_stats, "fold", lambda *a, **k: folds.append(a)):
+        asyncio.run(learner.async_fold_draw_stats(_SM_NOW, 50.0, 5.0, 1.0))
+    return len(folds)
+
+
+R.check("a house without hot water books no draw; null: one with it does", (_sm_folds(False), _sm_folds(True)) == (0, 1), "")
+
+
+def _sm_restored(snapshot):
+    """(the pooled profile, whether it was published) after restoring ``snapshot`` over a flat one, or the error raised."""
+    learner, told, _room = _sm_learner()
+    try:
+        learner.apply_payload(snapshot)
+    except Exception as err:  # noqa: BLE001 - its name is the reading
+        return type(err).__name__
+    return learner.hourly_profile, any("dhw_hourly_draw_pattern" in kw for kw in told)
+
+
+_sm_shape = [0.5] * 12 + [1.5] * 12
+_sm_got = [_sm_restored(s) for s in ({}, {"hourly_profile": "x"}, {"hourly_profile": [1.5] * 23}, {"hourly_profile": _sm_shape})]
+R.check("a snapshot without 24 hours leaves the draw pattern and publishes none; null: one with them restores and publishes it",
+        _sm_got == [(_sm_flat, False)] * 3 + [(_sm_shape, True)], str(_sm_got))
+
+
 R.section("a user performance map prices COP (R11-OUTSIDE-COP-SOURCE, #4002)")
 
 # Outdoor -7, 2, 7 °C; supply 35 and 55 °C. The (-7, 35) node is 2.0.
