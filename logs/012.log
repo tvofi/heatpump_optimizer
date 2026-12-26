@@ -91,3 +91,5 @@ lane count: nproc=4 as the environment answers it, nproc=4 with OMP_NUM_THREADS 
   [05:52:02] start  python3 tests/debug_collect.py
   [05:52:04] ok     python3 tests/debug_collect.py (2s)
   [05:52:04] start  python3 tests/finite_boundary.py
+  [05:54:56] ok     python3 tests/finite_boundary.py (172s)
+  [05:54:56] start  python3 tests/class_ratchet.py
