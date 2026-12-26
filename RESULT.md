@@ -7,7 +7,7 @@ state=partial
 written=10
 survivors=0
 
-12 site(s): 11 killed, 1 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 32 min on 4 workers.
+12 site(s): 11 killed, 1 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 36 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/coordinator.py:8738 GUARD_OFF -- killed by tests/features.py: a hot-water dwell under a space plan folds no running-draw sample; an all-space dwell and an unobserved interval fold one each (nulls)
 pinned   custom_components/heatpump_optimizer/coordinator.py:8799 GUARD_OFF -- killed by tests/features_inputs.py: the settled interval of a pump that rests at every read holds the cycle's mean draw, not the one reading; the settled interval of a pump tha
@@ -20,7 +20,7 @@ pinned   custom_components/heatpump_optimizer/sysid.py:1433 GUARD_OFF -- killed 
 pinned   custom_components/heatpump_optimizer/sysid.py:1496 GUARD_OFF -- killed by tests/guard_pins.py: R11-D3-PINS-sysid b4f7503c one-state UA half-width main path (D3-wave-b4f7503c6959449d); R11-D3-PINS-sysid f6016f6a one-state UA half-width 
 pinned   custom_components/heatpump_optimizer/sysid.py:1955 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/sysid.py:2726 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
-OPEN custom_components/heatpump_optimizer/sysid.py:1430 CLAMP_DROP -- table's own verdict: killed by tests/features_actuation.py; crash: {'tests/features_actuation.py': 'ValueError AT THE MUTATED LINE, to be read: ValueError: year must be in 1..9999, not -3166904'}; time limit: none; cannot judge: ['tests/entities.py']; not run: 25 
+OPEN custom_components/heatpump_optimizer/sysid.py:1430 CLAMP_DROP -- table's own verdict: killed by tests/features_actuation.py; crash: {'tests/features_actuation.py': 'ValueError AT THE MUTATED LINE, to be read: ValueError: year must be in 1..9999, not -3166904'}; time limit: none; cannot judge: ['tests/entities.py']; not run: 24 
 
-still running: custom_components/heatpump_optimizer/sysid.py:1430 CLAMP_DROP tests/features_plan.py for 6 min; base tests/features_plan.py for 6 min; null tests/features_plan.py for 5 min; custom_components/heatpump_optimizer/sysid.py:1430 CLAMP_DROP tests/boost_drift_replay.py for 2 min
+still running: custom_components/heatpump_optimizer/sysid.py:1430 CLAMP_DROP tests/features_plan.py for 10 min; base tests/features_plan.py for 10 min; null tests/features_plan.py for 9 min; base tests/boost_drift_replay.py for 2 min
 VERDICT: INCOMPLETE
