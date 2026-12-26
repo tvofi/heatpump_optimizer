@@ -15716,7 +15716,7 @@
    "source": "user",
    "brief": "Owner order (tvofi, 26 December): \"automated tests across all setups (to a reasonable/realistic degree)\". Design first (opus). Build on tests/generality_matrix.py and product_reads.py generality, no second matrix: the smallest set of whole houses covering every level and pair, full rows for features sharing a store, zone or actuator, plus the known installs (R12-OWNER-INSTALL-REPLAY owns them); each house runs through the coordinator end to end and asserts outcomes (plan published, writes equal plan and are released, no limit broken, no feature worse than off beyond the null). A pull request runs the rows its diff can reach, in minutes; the whole set nightly in shards; row count, wall time and what is not covered are printed. Known-red rows are named findings with an owner.",
    "resume": {
-    "stage": "not-started",
+    "stage": "design",
     "branch": null,
     "commit": null,
     "last_step": null,
