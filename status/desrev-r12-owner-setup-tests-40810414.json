@@ -1,6 +1,9 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker_conv": "cloud-5",
-  "updated_at": "2026-12-26T19:16:39Z",
-  "note": "claimed by cloud-5"
+  "pushed_refs": [
+    "refs/heads/design-verdict/r12-owner-setup-tests"
+  ],
+  "updated_at": "2026-12-26T19:23:26Z",
+  "note": "approve 55079a21fbc8396a25cb22ac947e2c5f82ea24ee"
 }
