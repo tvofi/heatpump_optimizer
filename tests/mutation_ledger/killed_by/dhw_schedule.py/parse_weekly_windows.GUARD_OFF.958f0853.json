@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_schedule.py:parse_weekly_windows GUARD_OFF 958f0853",
+  "killed_by": "tests/features_dhw.py",
+  "old": "    if spec is None:",
+  "reason": "1 of 1 mutants under this anchor turned a check of the ledgered-survivors span red, the script run from its first line through that span: `a spec that is absent or empty names no weekdays; null: one with a day does`."
+}

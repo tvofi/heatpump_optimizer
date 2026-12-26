@@ -231,6 +231,51 @@ def _bb_released(row=True, own=True):
 _br_table("a hand-back is done once the pump took the row and its own values, and forgets the row then only",
           _bb_released, ((), (True, ["space_setpoint"])), ((True, False), (False, ["mode", "space_setpoint"])), ((False, True), (False, ["mode", "space_setpoint"])))
 
+
+R.section("Ledgered survivors, actuation seam: the peak guard at its bounds, and the valve advice")
+
+from heatpump_optimizer import mixing_valve as _sa2_mv  # noqa: E402
+from heatpump_optimizer import power_guard as _sa2_pg  # noqa: E402
+
+_SA2_T0 = datetime(2026, 1, 7, 7, 0, tzinfo=UTC)
+
+
+def _sa2_guard(*events):
+    """(what each update answered, whether hot water is held back) over (window, projected kW, floor hold) events."""
+    guard = _sa2_pg.GuardState()
+    said = [guard.update(_SA2_T0 + timedelta(minutes=i), window, kw, 5.0, 1.0, floor_hold=hold) for i, (window, kw, hold) in enumerate(events)]
+    return said, guard.suppressing
+
+
+def _sa2_mean(*args):
+    try:
+        return _sa2_pg.project_window_mean(*args)
+    except Exception as err:  # noqa: BLE001 - its name is the reading
+        return type(err).__name__
+
+
+_sa2_g = _sa2_pg.GuardState(_last_event=_SA2_T0)
+_sa2_got = [_sa2_g.throttled(_SA2_T0 + timedelta(seconds=s)) for s in (9, 10, 15)]
+R.check("a meter event ten seconds after the last is read; null: one at nine is not", _sa2_got == [True, False, False], str(_sa2_got))
+_sa2_got = _sa2_guard(("a", 4.0, False), ("a", 4.0, False)), _sa2_guard(("a", 4.1, False), ("a", 4.1, False))
+R.check("a projection exactly at the threshold less the margin holds nothing back; null: two past it do",
+        _sa2_got == (([False, False], False), ([False, True], True)), str(_sa2_got))
+_sa2_got = _sa2_guard(("a", 9.0, True), ("a", 9.0, False)), _sa2_guard(("a", 9.0, False), ("a", 9.0, False))
+R.check("a projection read while a floor is in charge is no evidence: one past it still holds nothing back; null: two do",
+        _sa2_got == (([False, False], False), ([False, True], True)), str(_sa2_got))
+_sa2_got = _sa2_mean(None, 0.0, 4.0, 0.0), _sa2_mean(2.0, 30.0, 4.0, 60.0)
+R.check("a window without a length answers the draw of now; null: half an hour at 2 kW and half at 4 is 3", _sa2_got == (4.0, 3.0), str(_sa2_got))
+
+
+def _sa2_advice(top, ratio=None):
+    return _sa2_mv.recommend_target(comfort_min=20.0, comfort_max=top, price_ratio=ratio).reason.split(" ", 3)[:3]
+
+
+_sa2_got = [_sa2_advice(*a) for a in ((20.9,), (21.0,), (23.0, 0.9), (23.0, 0.91))]
+R.check("a comfort band of 1 K stores heat and one below does not; a price ratio of 0.9 is no flat price and 0.91 is",
+        _sa2_got == [["Your", "comfort", "band"], ["Set", "to", "the"], ["Set", "to", "the"], ["Prices", "are", "nearly"]], str(_sa2_got))
+
+
 R.section("R11-OWNER-COOLING-AUTORETURN: a cooling mode returned to heating with no cooling circuit")
 # Each check's null control is the option off or the guard's own case; the
 # select's ``select_option`` sets its state (``ack``) or leaves it, the lag of

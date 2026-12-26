@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/wood_fuel.py:_wood_slots_error GUARD_OFF 27cbab5f",
+  "killed_by": "tests/features_dhw.py",
+  "old": "    if not isinstance(slots, list):",
+  "reason": "1 of 1 mutants under this anchor turned a check of the ledgered-survivors span red, the script run from its first line through that span: `wood slots that are no list are refused as such; null: an empty list and one good slot are not`."
+}

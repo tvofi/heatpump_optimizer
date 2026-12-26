@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_draws.py:window_label CMP_BOUND ba0b8fdb",
+  "killed_by": "tests/features_dhw.py",
+  "old": "        if end > start:",
+  "reason": "1 of 1 mutants under this anchor turned a check of the ledgered-survivors span red, the script run from its first line through that span: `and a draw at noon is booked to it; null: not to one that ended`."
+}

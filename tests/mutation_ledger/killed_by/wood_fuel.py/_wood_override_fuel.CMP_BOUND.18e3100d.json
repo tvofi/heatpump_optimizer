@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/wood_fuel.py:_wood_override_fuel CMP_BOUND 18e3100d",
+  "killed_by": "tests/features_dhw.py",
+  "old": "        or not (10.0 <= eff <= 95.0)",
+  "reason": "2 of 2 mutants under this anchor turned a check of the ledgered-survivors span red, the script run from its first line through that span: `a what-if takes a furnace at 10 and at 95 %; null: past either it does not`."
+}

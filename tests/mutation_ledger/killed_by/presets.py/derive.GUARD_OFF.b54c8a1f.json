@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/presets.py:derive GUARD_OFF b54c8a1f",
+  "killed_by": "tests/features_model.py",
+  "old": "        if preset.upper_emitter == EMITTER_FLOOR:",
+  "reason": "1 of 1 mutants under this anchor turned a check of the ledgered-survivors span red, the script run from its first line through that span: `floor heating upstairs adds its screed to the upper zone alone`."
+}

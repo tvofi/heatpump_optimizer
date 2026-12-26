@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/wear.py:wear_price_per_start GUARD_OFF cbef328b",
+  "killed_by": "tests/features_plan.py",
+  "old": "    if not np.isfinite(replacement_cost) or replacement_cost <= 0:",
+  "reason": "1 of 1 mutants under this anchor turned a check of the ledgered-survivors span red, the script run from its first line through that span: `a replacement cost that is not a positive amount wears nothing; null: 5000 over 1000 starts is 5`."
+}

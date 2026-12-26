@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/defrost.py:DefrostWindow._accrue CMP_BOUND 81049507",
+  "old": "            if delta is not None and delta > 0:",
+  "reason": "Equivalent (CMP_BOUND). At delta == 0 the mutant adds 0 seconds.",
+  "verdict": "equivalent"
+}

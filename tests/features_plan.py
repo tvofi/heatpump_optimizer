@@ -208,6 +208,55 @@ _br_table("away lowers the hot water's floors to the holiday's, and never raises
               _br_away.AwayState(active=active, dhw_min_temperature=40.0))[1][k] for k in ("dhw_min_temp", "dhw_idle_min_temp")],
           ((True, 50.0, 45.0), [40.0, 40.0]), ((True, 35.0, 45.0), [35.0, 40.0]), ((False, 50.0, 45.0), [50.0, 45.0]))
 
+
+R.section("Ledgered survivors, plan seam: a price series at its ends, and the wear account's first start")
+
+from heatpump_optimizer import price_model as _sp_pm  # noqa: E402
+from heatpump_optimizer import wear as _sp_wear  # noqa: E402
+
+_SP_T0 = datetime(2026, 1, 7, 0, 0, tzinfo=UTC)
+
+
+def _sp_extend(known, n, starts, model=None):
+    """The extended prices of ``n`` steps with ``starts`` known step times, or the error raised."""
+    try:
+        return [round(float(p), 9) for p in _sp_pm.extend_price_series(known, n, [_SP_T0 + timedelta(hours=i) for i in range(starts)], model)[0]]
+    except Exception as err:  # noqa: BLE001 - its name is the reading
+        return type(err).__name__
+
+
+def _sp_shape(value):
+    """A trusted model whose every shape factor is ``value`` and whose guess is the level it is given."""
+    return SimpleNamespace(shape_for=lambda when: np.full(24, value), confidence=lambda when: 1.0,
+                           predict=lambda when, level: level, sigma=lambda when, level: 0.0)
+
+
+_sp_got = [_sp_extend([2.0] * 4, 6, s, _sp_shape(0.5)) for s in (6, 4, 2)]
+R.check("a price series longer than its step times is extended from the last of them; null: with every time the same",
+        _sp_got == [[2.0] * 4 + [4.0] * 2] * 3, str(_sp_got))
+_sp_got = [_sp_extend([2.0], 2, 2, _sp_shape(v)) for v in (1e-6, 2e-6)]
+R.check("a shape averaging 1e-6 over the known hours does not scale the level; null: 2e-6 does", _sp_got == [[2.0, 2.0], [2.0, 1e6]], str(_sp_got))
+
+
+def _sp_asked(known):
+    """How often a four-step horizon with ``known`` published hours asks the model for its shape."""
+    asked, model = [], _sp_shape(0.5)
+    model.shape_for = lambda when: asked.append(when) or np.full(24, 0.5)
+    _sp_extend([2.0] * known, 4, 4, model)
+    return len(asked)
+
+
+_sp_got = [_sp_asked(k) for k in (3, 4, 5)]
+R.check("published prices over the whole horizon ask the model nothing; null: one hour short asks it for each known hour", _sp_got == [3, 0, 0], str(_sp_got))
+_sp_got = [_sp_pm._entries_by_day([{"starts_at": _SP_T0.isoformat(), "total": t}]) for t in ("nan", "inf", 1.5)]
+R.check("a price entry that is no finite number is no entry; null: a finite one is", _sp_got == [{}, {}, {"2026-01-07": {0: {0: 1.5}}}], str(_sp_got))
+
+_sp_got = _sp_wear.StartCounter.from_dict({"months": {"2026-01": 1, "2026-02": 0, "2026-03": 2}}).months
+R.check("a month with one start is restored; null: one with none is not", _sp_got == {"2026-01": 1, "2026-03": 2}, str(_sp_got))
+_sp_got = [_sp_wear.wear_price_per_start(c, 1000) for c in (float("inf"), float("nan"), -5.0, 0.0, 5000.0)]
+R.check("a replacement cost that is not a positive amount wears nothing; null: 5000 over 1000 starts is 5", _sp_got == [0.0] * 4 + [5.0], str(_sp_got))
+
+
 R.section("Batch D: what one room reading may cut, and what keeps the pump on")
 
 from plants import _BrSwap, _R9F13_NOW, _br_at_noon  # noqa: E402

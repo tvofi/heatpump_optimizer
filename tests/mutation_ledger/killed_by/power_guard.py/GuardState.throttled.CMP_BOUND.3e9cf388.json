@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/power_guard.py:GuardState.throttled CMP_BOUND 3e9cf388",
+  "killed_by": "tests/features_actuation.py",
+  "old": "        return utc_elapsed_seconds(now, self._last_event) < MIN_EVENT_SPACING_S",
+  "reason": "1 of 1 mutants under this anchor turned a check of the ledgered-survivors span red, the script run from its first line through that span: `a meter event ten seconds after the last is read; null: one at nine is not`."
+}

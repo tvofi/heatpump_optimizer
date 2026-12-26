@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/comfort_learning.py:ComfortLearner._decay CMP_BOUND b34403f8",
+  "old": "        if days <= 0:",
+  "reason": "Equivalent (CMP_BOUND). The arms differ only at days == 0. There the mutant multiplies the evidence by 0.5 ** 0, which is 1, and sets last_update to the instant it already holds.",
+  "verdict": "equivalent"
+}

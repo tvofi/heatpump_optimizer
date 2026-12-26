@@ -703,6 +703,126 @@ R.check(
 )
 
 
+R.section("Ledgered survivors, dhw seam: the window grammar's edges, a stored draw of zero and the wood advice")
+
+from heatpump_optimizer import const as _sd_const  # noqa: E402
+from heatpump_optimizer import dhw_draws as _sd_dd  # noqa: E402
+from heatpump_optimizer import dhw_schedule as _sd_ds  # noqa: E402
+from heatpump_optimizer import wood_fuel as _sd_wf  # noqa: E402
+
+
+def _sd_try(fn, *args, **kw):
+    """What ``fn`` answers; a refused spec's reason, or another error's name."""
+    try:
+        return fn(*args, **kw)
+    except _sd_ds.DHWWindowError as err:
+        return err.reason
+    except Exception as err:  # noqa: BLE001 - its name is the reading
+        return type(err).__name__
+
+
+_sd_got = [_sd_try(_sd_ds.parse_windows, s) for s in (None, "", "06:00-08:00,,10:00-12:00", "06:00-08:00, 08:00-10:00", "22:00-00:00", "22:00-06:00")]
+R.check("no spec and an empty one are no windows; an empty segment is skipped, touching windows join, a window to midnight is one",
+        _sd_got == [[], [], [(6.0, 8.0), (10.0, 12.0)], [(6.0, 10.0)], [(22.0, 24.0)], [(0.0, 6.0), (22.0, 24.0)]], str(_sd_got))
+_sd_got = [_sd_try(_sd_ds.parse_windows, s) for s in ("0600", "foo", "06:60-07:00", "weekdays", [("06:00", "07:00", "08:00")], [("06:00", "07:00")])]
+R.check("each malformed spec is refused for its own reason, a triple in a list too; null: a pair is read",
+        _sd_got == ["invalid_range", "invalid_range", "invalid_minute", "selector_without_range", "invalid_range", [(6.0, 7.0)]], str(_sd_got))
+_sd_got = [_sd_try(_sd_ds.parse_weekly_windows, s) for s in (None, "", "Sa 06:00-07:00")]
+R.check("a spec that is absent or empty names no weekdays; null: one with a day does",
+        _sd_got == [None, None, [[]] * 5 + [[(6.0, 7.0)], []]], str(_sd_got))
+_sd_got = [_sd_ds._parse_day_selector(t) for t in ("m o", "mo", "sa - mo")]
+R.check("a day name broken by a space is no day; null: a whole one is, and a range may hold spaces", _sd_got == [[], [0], [0, 5, 6]], str(_sd_got))
+R.check("a window reaching past the day's end stops at 24:00", _sd_ds._normalize([(20.0, 25.0)]) == [(20.0, 24.0)], str(_sd_ds._normalize([(20.0, 25.0)])))
+
+_sd_day, _sd_over = [(6.0, 8.0)], [(9.0, 10.0)]
+_sd_got = [_sd_try(_sd_ds.windows_for_day, None, d, _sd_day, day_overrides=[None, _sd_over]) for d in range(4)]
+R.check("a weekday past a short override list keeps the schedule; null: one with an override takes it", _sd_got == [_sd_day, _sd_over, _sd_day, _sd_day], str(_sd_got))
+_sd_got = _sd_try(_sd_ds.format_resolved_day_spec, None, _sd_day, [None, _sd_over])
+R.check("a short override list still renders seven days",
+        _sd_try(_sd_ds.parse_weekly_windows, _sd_got) == [_sd_day, _sd_over] + [_sd_day] * 5, str(_sd_got))
+_sd_got = [_sd_ds.hour_in_windows(-1e-17, w) for w in ([(6.0, 24.0)], [(24.0, 24.0)], [(0.0, 6.0)])]
+R.check("an hour a rounding below midnight reads as 24:00 and is in the window ending there", _sd_got == [True, True, False], str(_sd_got))
+_sd_got = [_sd_ds.overlap_fraction(*a) for a in ((23.0, 25.0, [(0.0, 1.0)]), (0.0, 30.0, [(0.0, 24.0)]), (0.0, 1e-9, [(0.0, 24.0)]), (0.0, 1.0, [(0.0, 24.0)]))]
+R.check("an interval over midnight counts the window after it, one of 30 h a day at most, and one of a nanohour none",
+        _sd_got == [0.5, 0.8, 0.0, 1.0], str(_sd_got))
+_sd_got = [_sd_ds.window_minutes(w) for w in ((6.0, 6.0), (6.0, 6.25), (23.0, 1.0))]
+R.check("a window whose end is its start is measured round the clock", _sd_got == [1440.0, 15.0, 120.0], str(_sd_got))
+_sd_got = [_sd_dd.window_label(12.0, [w]) for w in ((6.0, 6.0), (6.0, 7.0))]
+R.check("and a draw at noon is booked to it; null: not to one that ended", _sd_got == ["06:00-06:00", ""], str(_sd_got))
+_sd_got = _sd_dd.DrawStats.from_dict({"reservoirs": {"a": [0.0, 1.0, -1.0, float("nan")]}}).reservoirs
+R.check("a stored window with no draw keeps its zero; null: a negative and an unreadable one are dropped", _sd_got == {"a": [0.0, 1.0]}, str(_sd_got))
+
+_sd_got = [_sd_wf.wood_tank_soc_from_probes(t, 0.0, m) for t, m in ((1.0, 1e-9), (30.0, 60.0))]
+R.check("a wood tank without a span has no charge; null: half of 60 K is 0.5", _sd_got == [None, 0.5], str(_sd_got))
+_SD_WOOD = {
+    _sd_const.CONF_WOOD_FURNACE_ENABLED: True, _sd_const.CONF_WOOD_TANK_TOP_ENTITY: "sensor.wood", _sd_const.CONF_EXTERNAL_HEAT_ENABLED: True,
+    _sd_const.CONF_WOOD_TYPE: "birch", _sd_const.CONF_WOOD_PACKING: "packed", _sd_const.CONF_WOOD_PRICE_SEK_M3: 950.0,
+    _sd_const.CONF_WOOD_FURNACE_EFFICIENCY: 50.0,
+}
+_SD_NOW = datetime(2026, 1, 7, 12, 0, tzinfo=UTC)
+
+
+def _sd_view(**changed):
+    """(wood's price per kWh, the cheaper hours counted) of a two-step plan at 9 SEK/kWh, or the error raised."""
+    view = _sd_try(_sd_wf.build_wood_fuel_view, {**_SD_WOOD, **changed}, prices=[9.0, 9.0], cops=[3.0, 3.0], runs=[True, True],
+                   timestamps=[_SD_NOW, _SD_NOW + timedelta(hours=1)], forecast_kw=[])
+    return view if isinstance(view, str) else (view["sek_per_kwh"], view["cheaper_hour_count"])
+
+
+_sd_eff = _sd_const.CONF_WOOD_FURNACE_EFFICIENCY
+_sd_got = [_sd_view(**{_sd_eff: e}) for e in (9.9, 10.0, 50.0, 95.0, 95.1)]
+R.check("a furnace efficiency of 10 and of 95 % prices wood; null: one past either does not",
+        [g[0] is not None for g in _sd_got] == [False, True, True, True, False] and _sd_got[2] == (1.0, 2), str(_sd_got))
+_sd_got = _sd_view(**{_sd_const.CONF_WOOD_PRICE_SEK_M3: 0.0}), _sd_view(**{_sd_const.CONF_EXTERNAL_HEAT_ENABLED: False})
+R.check("wood at no price has none, and a priced one not ready counts no cheaper hour", _sd_got == ((None, 0), (1.0, 0)), str(_sd_got))
+
+
+def _sd_whatif(slots, eff=50.0):
+    """The refusal of a wood what-if, or None."""
+    got = _sd_try(_sd_wf.simulate_wood_slots, {"wood_slots": slots, _sd_eff: eff}, _SD_WOOD, 4, 0.5, _SD_NOW)
+    return got if isinstance(got, str) else got[0]
+
+
+_sd_got = [_sd_whatif(s) for s in (None, 5, "x", [], [{"start": _SD_NOW.isoformat(), "end": (_SD_NOW + timedelta(hours=1)).isoformat(), "liters": 40.0}])]
+R.check("wood slots that are no list are refused as such; null: an empty list and one good slot are not",
+        _sd_got == [_sd_wf.INVALID_WOOD_SLOTS] * 3 + [None, None], str(_sd_got))
+_sd_got = [_sd_whatif([], e) for e in (9.9, 10.0, 95.0, 95.1)]
+R.check("a what-if takes a furnace at 10 and at 95 %; null: past either it does not",
+        _sd_got == [_sd_wf.WOOD_FUEL_NOT_READY, None, None, _sd_wf.WOOD_FUEL_NOT_READY], str(_sd_got))
+_sd_got = [_sd_wf.detected_wood_slots([_SD_NOW + timedelta(hours=i) for i in range(n)], [1.0] * n) for n in (0, 1, 2)]
+R.check("a two-step plan ends its last wood step an hour on; null: one step has no length to add",
+        [[s["end"] for s in g] for g in _sd_got] == [[], [_SD_NOW.isoformat()], [(_SD_NOW + timedelta(hours=2)).isoformat()]], str(_sd_got))
+
+
+def _sd_night(prices, soc, start=_SD_NOW, wood=1.0, stamps=None):
+    """(action, when) of the night advice over hourly ``prices`` at a COP of 1, or the error raised."""
+    got = _sd_try(_sd_wf.night_advice, now=start, prices=prices, timestamps=[start + timedelta(hours=i) for i in range(stamps or len(prices))],
+                  cops=[1.0] * len(prices), wood_sek=wood, tank_soc=soc)
+    return got if isinstance(got, str) else (got["action"], got["when"])
+
+
+def _sd_when(hour, day=7):
+    return "light", datetime(2026, 1, day, hour, 0, tzinfo=UTC).isoformat()
+
+
+_SD_NONE = ("none", None)
+_sd_eve, _sd_dawn = _SD_NOW + timedelta(hours=6), _SD_NOW + timedelta(hours=17)
+_sd_got = [_sd_night(p, 0.1, s) for p, s in (([2.0], _sd_eve), ([2.0], _sd_eve - timedelta(hours=1)), ([2.0], _sd_dawn), ([2.0], _sd_dawn + timedelta(hours=1)),
+                                             ([2.0, 3.0, 3.0], _sd_eve), ([1.0], _sd_eve))]
+R.check("the night runs from 18:00 to before 06:00; it lights at the first of two equal best hours, and never for no gain",
+        _sd_got == [_sd_when(18), _SD_NONE, _sd_when(5, 8), _SD_NONE, _sd_when(19), _SD_NONE], str(_sd_got))
+_sd_got = [_sd_night([2.0], soc, _sd_eve) for soc in (0.39, 0.4)]
+R.check("a tank at 40 % needs no fire; null: one below does", _sd_got == [_sd_when(18), _SD_NONE], str(_sd_got))
+_sd_next = [2.0] * 12
+_sd_got = [_sd_night(p, soc)[0] for p, soc in ((_sd_next + [0.5], 0.81), (_sd_next + [0.5], 0.8), ([0.5] * 12 + [2.0], 0.81), (_sd_next + [2.0], 0.81))]
+R.check("a full tank skips when tomorrow's pump is cheaper than wood; null: at 80 %, or when only today's is, it does not",
+        _sd_got == ["skip", "none", "none", "none"], str(_sd_got))
+_sd_got = [_sd_night(_sd_next + [p], 0.9, wood=0.05)[0] for p in (0.0, -0.01)]
+R.check("tomorrow's pump 0.05 cheaper skips nothing; null: 0.06 cheaper does", _sd_got == ["none", "skip"], str(_sd_got))
+_sd_got = _sd_night([2.0, 2.0, 3.0], 0.1, _sd_eve, stamps=2)
+R.check("a price past the last step time is not read", _sd_got == _sd_when(18), str(_sd_got))
+
+
 R.section("D2-k3-14: a ceiling draw at the floor in force, or a store two samples contradict, is not the learned top")
 from heatpump_optimizer import draw_range as _k3_dr  # noqa: E402
 from plants import _t2_coord as _k3_coord  # noqa: E402

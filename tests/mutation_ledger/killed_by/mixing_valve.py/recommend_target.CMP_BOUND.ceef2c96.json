@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/mixing_valve.py:recommend_target CMP_BOUND ceef2c96",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    if price_ratio is not None and price_ratio > 0.9:",
+  "reason": "1 of 1 mutants under this anchor turned a check of the ledgered-survivors span red, the script run from its first line through that span: `a comfort band of 1 K stores heat and one below does not; a price ratio of 0.9 is no flat price and 0.91 is`."
+}

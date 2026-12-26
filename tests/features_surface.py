@@ -301,6 +301,17 @@ _br_cops = [_br_say(lambda t: _br_charges._cop_column(_br_planner, _br_day, t).t
 R.check("the COP over the day at a tank temperature is asked once for each temperature and answers the same again",
         _br_cops == [[2.0] * 3, [2.0] * 3, [3.0] * 3] and len(_br_asked) == 2, f"{_br_cops} {len(_br_asked)}")
 
+
+R.section("Ledgered survivors, surface seam: a register clock of midnight")
+
+from heatpump_optimizer import modbus_prefill as _ss2_mp  # noqa: E402
+
+_ss2_got = [_ss2_mp._clock(raw) for raw in (None, -1, 0, 6 * 256 + 30)]
+R.check("a register clock of 0 is midnight; null: an absent or a negative one is no time", _ss2_got == [None, None, "00:00", "06:30"], str(_ss2_got))
+_ss2_got = [_ss2_mp._interval_days(raw) for raw in (0b10000000, 0b11111110, 0b1, None)]
+R.check("the day bitmap counts Monday to Sunday and not bit 0", _ss2_got == [7.0, 1.0, None, None], str(_ss2_got))
+
+
 R.section("Batch C: a limit is read at the limit itself and on both sides of it")
 
 

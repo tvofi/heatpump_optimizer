@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/defrost.py:derate_from_duty CLAMP_DROP f390db79",
+  "old": "    duty = min(max(float(duty), 0.0), DEFROST_DUTY_MAX)",
+  "reason": "Equivalent (CLAMP_DROP). The outer clamp holds both sides. A duty past DEFROST_DUTY_MAX falls to DERATE_MIN, where the cap itself lands, and a negative one rises past DERATE_MAX = 1.0, the value at duty 0.",
+  "verdict": "equivalent"
+}

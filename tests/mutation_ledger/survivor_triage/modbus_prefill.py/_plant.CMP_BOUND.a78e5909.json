@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/modbus_prefill.py:_plant CMP_BOUND a78e5909",
+  "old": "            round(capacity / cop, 1) if capacity and capacity > 0 else None",
+  "reason": "Equivalent (CMP_BOUND). The arms differ only at a capacity of 0, which the truth test before the comparison already refuses.",
+  "verdict": "equivalent"
+}
