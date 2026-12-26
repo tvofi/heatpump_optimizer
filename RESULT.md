@@ -15,7 +15,7 @@ policy_lint rc=0 (79 s, logs/006.log)
 closure no-copies rc=0 (11 s, logs/007.log)
 structure rc=0 (48 s, logs/008.log)
 class_ratchet rc=0 (92 s, logs/009.log)
-run.sh: NOT RUN to its end yet: running for 3 min, last line: [04:11:06] start  python3 tests/boost_drift_replay.py
+run.sh: NOT RUN to its end yet: running for 6 min, last line: [04:13:55] start  python3 tests/arch_score.py
 stress: NOT RUN
 wave-script rc=0 (5 of 5 steps)
 
