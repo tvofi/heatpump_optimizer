@@ -38,7 +38,7 @@ self-test token-ledger rc=0 (30 s, logs/029.log)
 self-test session-yield rc=0 (9 s, logs/030.log)
 self-test plant-recall rc=0 (3 s, logs/031.log)
 self-test finder-overlap rc=0 (1 s, logs/032.log)
-self-test owner-only-launcher: NOT RUN
+self-test owner-only-launcher rc=0 (72 s, logs/033.log)
 self-test corpus-mirror: NOT RUN
 self-test leak-detectors: NOT RUN
 self-test owner-only-channel: NOT RUN
