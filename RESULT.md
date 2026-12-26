@@ -28,15 +28,15 @@ self-test app-approval rc=0 (39 s, logs/019.log)
 self-test merge-main-bot rc=0 (0 s, logs/020.log)
 self-test dependency-graph-census rc=0 (0 s, logs/021.log)
 self-test verdict-bus rc=0 (165 s, logs/022.log)
-self-test budget-raise-gate: NOT RUN
-self-test codeql-leg-scope: NOT RUN
-self-test temp-or-machine-path: NOT RUN
-self-test bare-array-expansion: NOT RUN
-self-test push-names-the-host: NOT RUN
-self-test orchestrator-tick: NOT RUN
-self-test review-strength-enumerator: NOT RUN
-self-test critical-path-and-flow: NOT RUN
-self-test body-patch: NOT RUN
+self-test budget-raise-gate rc=0 (9 s, logs/023.log)
+self-test codeql-leg-scope rc=0 (0 s, logs/024.log)
+self-test temp-or-machine-path rc=0 (2 s, logs/025.log)
+self-test bare-array-expansion rc=0 (1 s, logs/026.log)
+self-test push-names-the-host rc=0 (22 s, logs/027.log)
+self-test orchestrator-tick rc=0 (4 s, logs/028.log)
+self-test review-strength-enumerator rc=0 (6 s, logs/029.log)
+self-test critical-path-and-flow rc=0 (2 s, logs/030.log)
+self-test body-patch rc=0 (37 s, logs/031.log)
 self-test regret-oracle: NOT RUN
 self-test self-tests-outside-seat: NOT RUN
 self-test record-row-generator: NOT RUN
