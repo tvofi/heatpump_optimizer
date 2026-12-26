@@ -63,3 +63,7 @@
 09:42:13 KILLED custom_components/heatpump_optimizer/zone_solver.py:393 RETURN_DEL by tests/typing_ruler.py (22s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 09:48:37 harmless comment under tests/features_model.py: LIVES 254s
 09:48:37 crash only custom_components/heatpump_optimizer/zone_solver.py:518 RETURN_DEL under tests/features_model.py: ValueError: The truth value of an array with more than one element is ambiguous. Use a.any() or a.all()
+09:57:28 unchanged tests/features_plan.py: rc=1 failed=4 918s -- a valve the plan may write holds a combi store for the peak where that is cheaper, no hot water missed either way  [([(283.1532126081919, 0.0), (251.4579927642852, 521598.30869574123)], False)]; nor is a 1000 L store, for which no round lowers a ceiling: 43.4 at 29.8 SEK  [(41.51350564806752, 27.915
+09:57:28 harmless comment under tests/features_plan.py: LIVES 909s
+09:57:31 harmless comment under tests/features_cycle.py: LIVES 2s
+09:57:31 crash only custom_components/heatpump_optimizer/zone_solver.py:211 GUARD_OFF under tests/features_cycle.py: NameError: name 'gone' is not defined. Did you mean: 'Zone'?
