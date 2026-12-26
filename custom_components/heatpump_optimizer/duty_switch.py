@@ -846,12 +846,21 @@ def note_charge(rec: _Record, reader: Any, entities: Any, combi: bool, off: bool
     read = duty == "dhw" if duty in ("dhw", "space", "idle") else read_dhw_running(rec.hass, entities["dhw_setpoint"])
     read = _class_charge(rec, entities["mode"], off) if read is None else read
     if read is None:
-        read = step is not None and (step != rec.run_step or rec.run_open is not False) if tank is None or below_c is None else dhw_start.charge_lasts(rec.charge_peak_c, tank, below_c, top_c)
+        read = _fallback_charge(rec, tank, below_c, top_c, step)
     rec.charge = read
     rec.charge_peak_c = max(tank, rec.charge_peak_c or tank) if read and tank is not None else None
     if rec.run_open is None or step != rec.run_step:
         rec.run_open = None if step is None else dhw_start.charge_open(rec.run_open is True, tank, below_c, read)
     rec.run_step = step
+
+
+def _fallback_charge(rec: _Record, tank: float | None, below_c: float | None, top_c: float,
+                     step: datetime | None) -> bool:
+    """Whether a charge runs without a pump report: the plan's own run when tank or ``below_c`` is unread,
+    else ``dhw_start.charge_lasts``."""
+    if tank is None or below_c is None:
+        return step is not None and (step != rec.run_step or rec.run_open is not False)
+    return dhw_start.charge_lasts(rec.charge_peak_c, tank, below_c, top_c)
 
 
 def _class_charge(rec: _Record, mode_id: str | None, off: bool) -> bool | None:
