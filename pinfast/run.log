@@ -39,3 +39,19 @@
 03:47:25 unchanged tests/features_actuation.py: rc=0 failed=0 198s traced
 03:47:37 unchanged tests/guard_pins.py: rc=0 failed=0 17s traced
 03:47:46 unchanged tests/manual_plan.py: rc=0 failed=0 30s traced
+03:47:58 unchanged tests/features_dhw.py: rc=0 failed=0 13s traced
+03:48:01 unchanged tests/typing_ruler.py: rc=0 failed=0 36s traced
+03:48:04 unchanged tests/block_duty.py: rc=0 failed=0 28s traced
+03:48:04 unchanged tests/assistant.py: rc=0 failed=0 6s traced
+03:48:05 unchanged tests/config_flow_steps.py: rc=0 failed=0 64s traced
+03:48:06 unchanged tests/boost_duration.py: rc=0 failed=0 1s traced
+03:48:07 unchanged tests/deployment_shape.py: rc=0 failed=0 5s traced
+03:48:07 unchanged tests/solar_alignment.py: rc=0 failed=0 1s traced
+03:48:08 unchanged tests/debug_collect.py: rc=0 failed=0 4s traced
+03:48:08 unchanged tests/wood_advisor.py: rc=0 failed=0 2s traced
+03:48:10 unchanged tests/plan_view.py: rc=0 failed=0 5s traced
+03:48:15 unchanged tests/features_cycle.py: rc=0 failed=0 8s traced
+03:49:26 harmless comment under tests/typing_ruler.py: LIVES 34s
+03:49:26 KILLED custom_components/heatpump_optimizer/ledger.py:385 RETURN_DEL by tests/typing_ruler.py (32s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+03:49:26 KILLED custom_components/heatpump_optimizer/sysid.py:440 RETURN_DEL by tests/typing_ruler.py (37s): errors did not grow; by_code[empty-body] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+03:49:26 KILLED custom_components/heatpump_optimizer/sysid.py:1498 RETURN_DEL by tests/typing_ruler.py (37s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON

@@ -1,8 +1,44 @@
 {
+ "tests/assistant.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 6.0,
+  "harmless": "not needed"
+ },
  "tests/backtest.py": {
   "rc": 0,
   "failed": 0,
   "seconds": 126.2,
+  "harmless": "not needed"
+ },
+ "tests/block_duty.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 27.5,
+  "harmless": "not needed"
+ },
+ "tests/boost_duration.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 1.0,
+  "harmless": "not needed"
+ },
+ "tests/config_flow_steps.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 63.7,
+  "harmless": "not needed"
+ },
+ "tests/debug_collect.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 3.6,
+  "harmless": "not needed"
+ },
+ "tests/deployment_shape.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 5.4,
   "harmless": "not needed"
  },
  "tests/edge.py": {
@@ -15,6 +51,18 @@
   "rc": 0,
   "failed": 0,
   "seconds": 198.2,
+  "harmless": "not needed"
+ },
+ "tests/features_cycle.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 8.0,
+  "harmless": "not needed"
+ },
+ "tests/features_dhw.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 12.6,
   "harmless": "not needed"
  },
  "tests/features_inputs.py": {
@@ -41,10 +89,34 @@
   "seconds": 29.6,
   "harmless": "not needed"
  },
+ "tests/plan_view.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 5.4,
+  "harmless": "not needed"
+ },
+ "tests/solar_alignment.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 1.0,
+  "harmless": "not needed"
+ },
+ "tests/typing_ruler.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 36.0,
+  "harmless": "LIVES"
+ },
  "tests/validate.py": {
   "rc": 0,
   "failed": 0,
   "seconds": 62.8,
+  "harmless": "not needed"
+ },
+ "tests/wood_advisor.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 1.5,
   "harmless": "not needed"
  }
 }

@@ -1,1 +1,17 @@
-{}
+{
+  "custom_components/heatpump_optimizer/ledger.py:interval_cost RETURN_DEL 355be73c": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return draw_kw * hours * price",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/sysid.py:HousePlant.power_for_heat RETURN_DEL 6496bed6": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return power_for_heat_kw(self.pump, cop, heat_kw)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/sysid.py:_fit_waits RETURN_DEL 7a4dbf82": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return ArmCause(\"fit_recent\", fit_days=f\"{age / 86400.0:.1f}\", fit_min_days=f\"{cfg.min_days_between_runs:.0f}\")",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  }
+}
