@@ -6,7 +6,7 @@ main=fa4cebecc866c65898c444af7b823637e8886d04
 tree=732f57a576fc9e0d96a06c62eb34df4a54f3adbc
 
 python3 tests/doc_claims.py rc=0 (389 s, logs/000.log)
-python3 tests/features_plan.py: NOT RUN to its end yet: running for 3 min, last line: ok   a first solve under a space-power cap that does not throttle still branches over the descent arms and publishes at most each arm run alone (R11-SEAM-solver
+python3 tests/features_plan.py: NOT RUN to its end yet: running for 6 min, last line: ok   part 2 D12 matrix: on every layout, valve mode, tank volume and PV row a zero-capacity source is the solve without one bit for bit, and free fuel never pla
 mutation_table: NOT RUN
 self-test launch: NOT RUN
 self-test policy-lint-mutants: NOT RUN
