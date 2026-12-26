@@ -59,3 +59,6 @@
 03:58:32 harmless comment under tests/features_surface.py: LIVES 82s
 03:58:32 KILLED custom_components/heatpump_optimizer/fabric_learning.py:247 CMP_BOUND by tests/features_surface.py (4s): fabric: each buffer gate refuses past its edge and folds on it
 03:58:32 KILLED custom_components/heatpump_optimizer/fabric_learning.py:247 CMP_BOUND by tests/features_surface.py (4s): fabric: each buffer gate refuses past its edge and folds on it
+03:59:28 harmless comment under tests/features_actuation.py: LIVES 121s
+03:59:28 crash only custom_components/heatpump_optimizer/sysid.py:1430 CLAMP_DROP under tests/features_actuation.py: ValueError AT THE MUTATED LINE, to be read: ValueError: year must be in 1..9999, not -3166904
+03:59:28 KILLED custom_components/heatpump_optimizer/sysid.py:1433 GUARD_OFF by tests/features_actuation.py (1s): no press but the sweep button's arms a sweep: over 16 arms without its levels the kind is the fit, the probe or none; with them it is the sweep, on a house conv
