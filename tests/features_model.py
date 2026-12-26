@@ -12405,13 +12405,13 @@ for _oy_zones, _oy_two in (("one zone", False), ("two zones", True)):
 
 def _oy_fire(name, fire=lambda i: False, wood_c=None, hours=12, **extra):
     """The coordinator's cycle in a wood house: per cycle the detector's (active, fading, wood kWh) beside the reading's refusal."""
-    seen, real = [], _oy_ev.step
+    seen, real = [], _oy_ev.EmitterEvidence.observe
     coord = _oy_coord(name, wood_furnace_enabled=True, external_heat_detection_enabled=True, external_heat_entity="binary_sensor.fire", **extra)
 
-    def spy(owner, p, r):
-        state = owner._external_heat.state
-        out = real(owner, p, r)
-        seen.append((state.active, state.fading, state.wood_energy_kwh or 0.0, r.refused, _oy_ev.record_of(owner)._window is None))
+    def spy(record, p, r):
+        state = coord._external_heat.state
+        out = real(record, p, r)
+        seen.append((state.active, state.fading, state.wood_energy_kwh or 0.0, r.refused, record._window is None))
         return out
 
     def feed(c, i):
@@ -12420,11 +12420,11 @@ def _oy_fire(name, fire=lambda i: False, wood_c=None, hours=12, **extra):
         for key in ("wtop", "wbot") if wood_c is not None else ():
             c.hass.states._states[f"sensor.{key}"] = FakeState(str(wood_c), attributes={"unit_of_measurement": "°C"}, last_updated=at)
 
-    _oy_ev.step = spy
+    _oy_ev.EmitterEvidence.observe = spy
     try:
         _oy_run(coord, hours=hours, before=feed)
     finally:
-        _oy_ev.step = real
+        _oy_ev.EmitterEvidence.observe = real
     return seen, _oy_ev.record_of(coord).windows
 
 
@@ -12717,6 +12717,12 @@ for _fl_k in range(120):
                       if float(c) != float(getattr(t, name)[_fl_i + 1])]
 R.check("radiators above floor heating, or an answer missing: 120 random houses step as they did, to the bit, scalar and batch",
         not _fl_moved, f"{len(_fl_moved)} {_fl_moved[:6]}")
+
+_fl_g = _oe_replace(_fl_house(_FL_FLOOR, _FL_RAD), zone_groups=_oy_groups(3))
+R.check("null: a house of zone groups keeps its groups' own kinds, whatever the two floors were answered",
+        [(s.zone, s.field) for s in _oe_em.slabs(_fl_g)] == [(1, "slab_temperature")]
+        and _oe_Model(_fl_g).simulate_trajectory_with_dhw(_oe_State(**_FL_START), np.zeros(1), np.zeros(1), _fl_W(outdoor_temps=np.zeros(1))).slab[0] == 21.0,
+        str(_oe_em.slabs(_fl_g)))
 
 # The two slabs of one house: sub-steps for the small one, one fit for both, one start, one list.
 _fl_small = _fl_house(_FL_FLOOR, _FL_FLOOR, upper_floor_area_ratio=0.03, slab_thermal_mass=20.0, max_electrical_power=6.0, **_FL_VALVE)

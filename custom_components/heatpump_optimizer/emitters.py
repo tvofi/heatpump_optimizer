@@ -46,10 +46,11 @@ def floor_kinds(p: ThermalParameters) -> tuple[str, ...]:
     """Each zone's emitters: the upper floor's and the lower's, or the one zone's.
 
     A house that never answered for both floors has radiators above and floor
-    heating below; one zone without an answer has floor heating."""
+    heating below; one zone without an answer has floor heating. So has a house of
+    zone groups whatever it answered: each group carries its own kind."""
     if not p.two_zone_enabled:
-        return (p.lower_floor_emitter or EMITTER_FLOOR,)
-    if p.upper_floor_emitter is None or p.lower_floor_emitter is None:
+        return (EMITTER_FLOOR if p.nzone_active else p.lower_floor_emitter or EMITTER_FLOOR,)
+    if p.nzone_active or p.upper_floor_emitter is None or p.lower_floor_emitter is None:
         return EMITTER_RADIATORS, EMITTER_FLOOR
     return p.upper_floor_emitter, p.lower_floor_emitter
 
@@ -75,8 +76,8 @@ def floor_slabs(p: ThermalParameters) -> Floors:
     The lower slab is the stored pair. The upper one follows from its floor's area, scaled
     as a fit scaled the stored pair: one sensor cannot tell two slabs apart. Memoised on
     its inputs, as the parameters' own are: a valved step asks for it."""
-    key = (p.two_zone_enabled, p.upper_floor_emitter, p.lower_floor_emitter, p.slab_thermal_mass, p.slab_heat_transfer,
-           p.heated_area_m2, p.upper_floor_area_ratio, p.upper_slab_fit)
+    key = (p.two_zone_enabled, p.nzone_active, p.upper_floor_emitter, p.lower_floor_emitter, p.slab_thermal_mass,
+           p.slab_heat_transfer, p.heated_area_m2, p.upper_floor_area_ratio, p.upper_slab_fit)
     if p._slabs_memo is not None and p._slabs_memo[0] == key:
         return p._slabs_memo[1]
     kinds = floor_kinds(p)
@@ -208,15 +209,6 @@ def emitter_circuits(p: ThermalParameters) -> Emitters:
     return Emitters(upper, lower, upper + lower, upper / (upper + lower))
 
 
-<<<<<<< origin/handoff/p1
-def emitter_setup(config: Mapping[str, Any], parsed: EntryConfig) -> dict[str, Any]:
-    """The ``ThermalParameters`` fields :func:`evidence_stay` and the written flow read, off the entry: ``parsed``'s where it carries the key, else ``config``'s."""
-=======
-def upper_share(p: ThermalParameters) -> float:
-    """The upper floor's part of :func:`emitter_circuits`' total; the configured share where no evidence moved it."""
-    return p.radiator_power_fraction if p.emitter_evidence <= 0.0 else emitter_circuits(p).upper_share
-
-
 def zone_conductances(p: ThermalParameters) -> list[float]:
     """Each zone's conductance behind a valve, kW/K, in the zones' order: the stored groups' shares of the nameplate
     total (groups are a stay), two floors' circuits, or one zone's total. Readers take it, so a split has one owner."""
@@ -227,15 +219,14 @@ def zone_conductances(p: ThermalParameters) -> list[float]:
     return [circuits.upper, circuits.lower] if p.two_zone_enabled else [circuits.total]
 
 
-def emitter_setup(config: Mapping[str, Any], parsed: EntryConfig, room_source: bool) -> dict[str, Any]:
-    """The ``ThermalParameters`` fields :func:`evidence_stay` and the written flow read, off the entry: ``parsed``'s where it carries the key, else ``config``'s.
-    ``room_source``: whether a room has a heat source of its own."""
->>>>>>> HEAD
+def emitter_setup(config: Mapping[str, Any], parsed: EntryConfig) -> dict[str, Any]:
+    """The ``ThermalParameters`` fields :func:`evidence_stay` and the written flow read, off the entry: ``parsed``'s where it carries the key, else ``config``'s."""
+    from .room_source import configured as room_source_configured  # here: it reads EntryConfig, whose zone groups read this module
     upper, lower = (a if (a := config.get(key)) in (EMITTER_FLOOR, EMITTER_RADIATORS) else None for key in (CONF_UPPER_EMITTER, CONF_LOWER_EMITTER))
     return {
         "upper_floor_emitter": upper,
         "lower_floor_emitter": lower,
-        "second_source": bool(config.get(CONF_HYBRID_SOURCE_ENABLED)) or room_source,
+        "second_source": bool(config.get(CONF_HYBRID_SOURCE_ENABLED)) or room_source_configured(config),
         "valve_flow_written": config.get(CONF_MIXING_VALVE_MODE) == mixing_valve.MODE_SMART_WRITE
         and bool(parsed.mixing_valve_write_entity)
         and parsed.mixing_valve_write_target_kind == mixing_valve.WRITE_TARGET_FLOW,

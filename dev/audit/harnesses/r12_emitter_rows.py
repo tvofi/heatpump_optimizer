@@ -43,12 +43,12 @@ KNOWN = ("rad", "floor")
 # read: factor on the pump's heat. colder: K off the weather. mild: K milder from hour 18 to 30, then held. exchange: between floors, configured 0.5 kW/K, truly 0.25.
 # trv: thermostats that report nothing, open 0.5 K under their setting and shut 0.5 K over it; a pair is (upstairs, downstairs). all: floor loops have them too.
 # stop: the emitters' water stands whenever the pump is off, or nightly; no entity says so. creep: hours the standing outlet's sensor takes towards the store.
-# drop: K the 4-way valve's outlet is under the store. fire: kW into the store 17-21 h that the plan does not know; those hours and 2 h after are refused.
+# drop: K the 4-way valve's outlet is under the store. fire: kW of wood into the store, `hours` 17-21 (see above).
 # minimum: the house's minimum, under which a floor is cold. curve: K the valve curve is set wrong. hot_curve: set for open emitters. coarse: K steps of the store's two thermometers.
 # slow: hours between outlet readings. sun, stove: kW the plan and the evidence do not know. blind: one thermometer. layout, dhw, true_loss: as configured, hot water, the real loss.
 # Names: <house>_<what differs>; measured (also small_pump, middling): radiators above, floor below; large: stronger emitters; one_*: one zone;
 # <upstairs>_<downstairs>_<weak|strong> and <weak|strong>_above_<...>_below: that pair of floors. Suffixes name the keys above, their figures the setting; warm_pipe is creep, 4way drop, one_thermometer blind, unanswered told.
-# Groups held at today's value by their stays: floor_floor_*, rad_rad_*. floor_rad_*: exchanged in the model, as today.
+# Groups held at today's value by their stays: floor_floor_*, rad_rad_*.
 M = dict(ua=(.09, .24), loss=(.10, .08), kw=5., cop=4., tank=500.)
 L = dict(ua=(.35, .35), loss=(.10, .08), kw=3., cop=3.5, tank=500.)
 def one(ua, kind, **k): return {**dict(ua=(ua, 0.) if kind == "rad" else (0., ua), loss=(.18, 0.), kw=5., cop=4., tank=500., one=kind), **k}
@@ -70,12 +70,7 @@ ROWS = {
  "measured_4way": {**M, "drop": 4.}, "large_4way": {**L, "drop": 4.}, "one_rad_large_4way": one(.60, "rad", drop=4., **BIG),
  "measured_fire": {**M, "fire": 6.}, "large_fire": {**L, "fire": 6.}, "one_rad_large_fire": one(.60, "rad", fire=6., **BIG),
  "large_heat_low_fire": {**L, "fire": 6., "read": .85}, "large_4way_fire": {**L, "fire": 6., "drop": 4.}, "one_rad_fire": one(.17, "rad", fire=6.), "small_pump_fire": dict(ua=(.09, .33), loss=(.10, .08), kw=2.5, cop=3., tank=500., fire=6.),
-<<<<<<< origin/handoff/p1
-=======
- # a stove-size burn, hard to detect; a long one
  "measured_fire_small": {**M, "fire": 1.5}, "large_fire_small": {**L, "fire": 1.5}, "measured_fire_long": {**M, "fire": 6., "hours": (6, 22)},
- # today's value by name in Part 1; their stays hold them
->>>>>>> HEAD
  "rad_rad_weak": {**M, "ua": (.09, .09), "kinds": ("rad", "rad")}, "rad_rad_strong": {**L, "kinds": ("rad", "rad")},
  "floor_floor_weak": {**M, "ua": (.24, .24), "kinds": ("floor", "floor")}, "floor_floor_strong": {**L, "ua": (.60, .60), "kinds": ("floor", "floor")},
  "large_trv21": {**L, "trv": 21.}, "one_rad_mid_trv21": one(.30, "rad", trv=21., **BIG), "one_rad_large_trv21": one(.60, "rad", trv=21., **BIG),
@@ -174,10 +169,6 @@ if __name__ != "__main__" or sys.argv[1] not in ("all", "table"):
                 m = (a + b) / 2; got = sum((out(i, m, min(21., setting(i) or 21.), 0) if shut else r["ua"][i] * 30 * (max(0., m - 21.) / 30) ** 1.3) if kind(i) == "rad" else u * ks / (u + ks) * (m - 21) for i, u in enumerate(r["ua"]) if u); a, b = (m, b) if got < need else (a, m)
             return a + 1. + r.get("curve", 0.)
         cost = under = 0.; starts = 0; on = False; hw_min = 99.; track = []; moved = None
-<<<<<<< origin/handoff/p1
-        shown = [None, 0.]; pipe = Tb
-        def seen(t, tank, outlet):
-=======
         shown = [None, 0.]; pipe = Tb0 = Tb
         def room_c(): return (up + lo) / 2 + BIAS
         def detect(h, q_heat):  # one cycle of the coordinator's observation, at its quantities
@@ -187,8 +178,7 @@ if __name__ != "__main__" or sys.argv[1] not in ("all", "table"):
                 buffer_max_rise_c_per_h=rise, override=since <= h % 24 < until if flue else None, outlet_temp=round(pipe, 1),
                 wood_top=round(Tw + 2, 1) if wood else None, wood_bottom=round(Tw - 2, 1) if wood else None, hp_tank_temp=round(Tb, 1),
                 space_demand_kw=max(0.0, u * p.house_heat_loss_scale * (room_c() - ot[s])), plant=p, pump_heat_kw=q_heat))
-        def seen(t, tank, outlet):  # the two thermometers on the store and behind the valve: 0.1 K, or in steps of `coarse`; `slow`: the outlet's reading is renewed every so many hours
->>>>>>> HEAD
+        def seen(t, tank, outlet):
             g = r.get("coarse", .1)
             if shown[0] is None or t - shown[0] >= r.get("slow", 0.) - 1e-6: shown[:] = [t, outlet]
             return round(round(tank / g) * g, 2), round(round(shown[1] / g) * g, 2)
@@ -248,11 +238,7 @@ if __name__ != "__main__" or sys.argv[1] not in ("all", "table"):
                     ev.observe(p, Reading(h + mnt / 60, tank_c, outlet_c, r.get("read", 1.15) * q, *rooms, ot[s], min(rooms), low_t, model.flow_target_for_indoor(21., ot[s]), refused=fire and (det.suppressing or bool(wood) and wood_surplus_k(Tw + 2, Tw - 2, tank_c) > 0.0)))
                     at_move = ev.follows if at_move is None and ev.index > was else at_move; most = max(most, ev.follows if ev.index == 0 else 0.)
                     why = ev.reason or "moved"
-<<<<<<< origin/handoff/p1
-=======
             drew = (kw + kd, q)
-        # the one number: the bill, less the end heat at what it costs to make again, plus the solver's own comfort terms on the plant's true floors, per 15 min as the product does
->>>>>>> HEAD
         o = HeatPumpOptimizer(tm.ThermalModel(p0), cfg); t = np.array(track + [[up, lo]]); n = len(t) - 1; v = np.ones(n)
         comfort = float(np.sum(o._comfort_terms(t.mean(1), t[:, 0], t[:, 1], 21. * v, low_t * v, 23. * v, v)))
         slabs = sum((5. if two else 8.) * (x - 21) for i, x in ((0, Su), (1, Sl)) if kind(i) == "floor" and r["ua"][i])

@@ -45,14 +45,10 @@ import numpy as np
 from . import const
 from . import cop_law
 from . import mixing_valve
-<<<<<<< origin/handoff/p1
-from .emitters import emitter_circuits, emitter_setup
-=======
 from . import presets
 from .emitters import (
-    THERMAL_MASS_FLOOR, Floors, circuit_nodes, emitter_setup, fed_direct, floor_slabs, kept_slabs, upper_share, with_upper_slab,
+    THERMAL_MASS_FLOOR, Floors, circuit_nodes, emitter_circuits, emitter_setup, fed_direct, floor_slabs, kept_slabs, with_upper_slab,
 )
->>>>>>> HEAD
 from .valve_store import (
     MeteredStep, SecondSource, SourceStep, buffer_capacity, buffer_loss_kw, combi_net_floored_kw, dhw_coil_debit,
     direct_excess_kw, direct_limits, floor_weighted_room, metered_step, single_valve_rates,
@@ -128,7 +124,6 @@ from .const import (
 from .flow_lift import FLOW_SUPPLY_MAX_C, charge_offset_priors, curve_supply_temp
 from .entry_config import SINGLE_ZONE_HOUSE_FIELDS as SINGLE_ZONE_HOUSE_FIELDS, TWO_ZONE_FIELDS as TWO_ZONE_FIELDS, EntryConfig, two_zone_from_config as two_zone_from_config
 from .const import finite_float, typed_number
-from .room_source import configured as room_source_configured
 from .wood_fuel import wood_furnace_on
 from .zone_groups import ZoneGroupSpec, legacy_zone_groups, zone_loss
 from .zone_physics import (
@@ -1162,7 +1157,7 @@ class ThermalParameters:
             TOPOLOGY_NO_VALVE, TOPOLOGY_SINGLE_TANK_VALVE, TOPOLOGY_TWO_TANK_4WAY, TOPOLOGY_VALVE_UPPER_DIRECT_SLAB) else None
         values["two_zone_enabled"] = two_zone_from_config(config)
         values["zone_groups"] = parsed.zone_groups
-        values.update(emitter_setup(config, parsed, room_source_configured(config)))
+        values.update(emitter_setup(config, parsed))
         for key, allowed in PLUMBING_ANSWERS.items():
             values[key] = config.get(key) if config.get(key) in allowed else None
         values["pump_max_outlet_c"] = parsed.heat_pump_max_outlet_temp
@@ -3750,13 +3745,8 @@ class ThermalModel:
                 # branch of `_simulate_step_two_zone` builds, so the count
                 # matches the stiffness the step actually integrates.
                 ua = valve_ua(p) if ua_valve is None else ua_valve
-<<<<<<< origin/handoff/p1
-                share = p.radiator_power_fraction if p.emitter_evidence <= 0.0 else emitter_circuits(p).radiator_share
-                ua_rad, ua_floor = share * ua, (1.0 - share) * ua
-=======
-                share = upper_share(p)
+                share = p.radiator_power_fraction if p.emitter_evidence <= 0.0 else emitter_circuits(p).upper_share
                 ua_upper, ua_lower = share * ua, (1.0 - share) * ua
->>>>>>> HEAD
                 buf_row = ua / (buffer_capacity(p) if c_buf is None else c_buf)
             zones: tuple[tuple[float, float, float], ...] = (
                 (u_upper + p.inter_zone_transfer, ua_upper, p.upper_floor_thermal_mass),
