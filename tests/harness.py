@@ -619,6 +619,10 @@ class FakeEntry:
     def async_on_unload(self, func):
         self._on_unload.append(func)
 
+    def async_create_task(self, hass, target, name=None, eager_start=True):
+        """Upstream starts it through ``hass``, loaded or not, and awaits it at unload."""
+        return hass.async_create_task(target, name, eager_start)
+
     def async_create_background_task(self, hass, target, name, eager_start=True):
         """Upstream hands the task to ``hass.async_create_background_task`` and
         cancels it at unload; this does where the fake hass has that method,

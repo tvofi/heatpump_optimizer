@@ -609,7 +609,7 @@ def _watch_hold(
         else:  # a call the switch had already answered while on is not the one that turned it off
             over = before is True and _named(new) and new.context != getattr(old, "context", None)
         if over:
-            hass.async_create_task(async_disarm(hass, entry, key))  # the entry's own tasks end at its unload
+            entry.async_create_task(hass, async_disarm(hass, entry, key))  # not the run's tasks: they end at its unload
 
     return async_track_state_change_event(hass, [entity_id], _changed)
 
