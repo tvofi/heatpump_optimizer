@@ -23,7 +23,7 @@ ha-floor rc=2 (15 s, logs/014.log)
 derive_closures rc=0 (3256 s, logs/015.log)
 closure-check rc=0 (0 s, logs/016.log)
 self-test launch rc=0 (0 s, logs/017.log)
-self-test policy-lint-mutants: NOT RUN to its end yet: running for 3 min, last line: no output yet
+self-test policy-lint-mutants rc=0 (263 s, logs/018.log)
 self-test fragment-check: NOT RUN
 self-test lane-skip-decision: NOT RUN
 self-test probe-bridge: NOT RUN
