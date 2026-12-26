@@ -132,7 +132,7 @@ self-test selftest-absorb rc=0 (3 s, logs/123.log)
 self-test hooks-setup rc=0 (168 s, logs/124.log)
 self-test offline-spy rc=0 (0 s, logs/125.log)
 self-test agy-local-ports rc=0 (2 s, logs/126.log)
-self-test throwaway-git-helper: NOT RUN
+self-test throwaway-git-helper rc=0 (0 s, logs/127.log)
 self-test merge-train: NOT RUN
 self-test head-readiness: NOT RUN
 self-test batch-build: NOT RUN
