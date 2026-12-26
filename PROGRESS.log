@@ -122,3 +122,4 @@
 1798255831 HB alive
 1798256391 HB waits for nofile
 1798256438 HB alive
+1798256567 CKPT DONE 3721011e6220c5e4a4a92e7bb10b6c9ba0c3cdbf on handoff/r12-owner-night-minimum; body_push REFUSED PREDICTOR (predicted reds against main come with unmerged base D2), body at handoff-wip/r12-owner-night-minimum-body 4dcd964b9d; archscore not measured (OOM); owner question on night comfort between limit and minimum is in the body snapshot 27f606ebd9d0
