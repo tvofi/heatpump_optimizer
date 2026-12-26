@@ -14,3 +14,4 @@
 1798254923 HB waits for done-rA_d2
 1798255201 HB waits for done-rA_d2
 1798255315 HB waits for done-rA_joinA
+1798255354 HB PROGRESS rows on refs/heads/probe/r12-disinfection-r6-rows (TABLE.md): D2 alone credits 413, 301, 53, 165; round 5's rules made 853 miss 18 K*h more than v11.2.0; re-cut rows running
