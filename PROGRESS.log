@@ -10,3 +10,6 @@
 1798280480 HB waits for done-ciproxy-units
 1798280707 HB alive
 1798280741 HB waits for done-ciproxy-units-extract
+1798280830 CKPT DONE: result pushed to refs/heads/ciproxy/d2-units-2 (df925ed), VERDICT: FAIL (exit status of go.sh not recorded; all 11 rc 0) snapshot c0f149d172ca
+1798280833 DONE finished: result is final
+1798280867 DONE finished
