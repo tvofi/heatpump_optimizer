@@ -7,3 +7,4 @@
 1798282990 HB waits for done-cf
 1798283113 CKPT wake probe at both ends: regression found snapshot fa6bf39856ab
 1798283129 HB waits for done-t
+1798283235 HB alive
