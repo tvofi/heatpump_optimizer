@@ -1,0 +1,15 @@
+{
+  "id": "design-r13-per-room-recut",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "design-r13-per-room-recut",
+  "pr": null,
+  "head": null,
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/design-r13-per-room-recut.md",
+  "return_refs": [
+    "refs/heads/handoff/design-r13-per-room-recut",
+    "refs/heads/handoff-body/design-r13-per-room-recut"
+  ],
+  "created_at": "2026-12-26T12:14:33Z"
+}
