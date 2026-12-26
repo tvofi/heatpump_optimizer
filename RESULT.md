@@ -68,7 +68,7 @@ self-test temp-or-machine-path rc=0 (2 s, logs/059.log)
 self-test bare-array-expansion rc=0 (2 s, logs/060.log)
 self-test push-names-the-host rc=0 (38 s, logs/061.log)
 self-test sweep-template rc=0 (0 s, logs/062.log)
-self-test orchestrator-tick: NOT RUN
+self-test orchestrator-tick rc=0 (5 s, logs/063.log)
 self-test selftest-wiring: NOT RUN
 self-test review-strength-enumerator: NOT RUN
 self-test critical-path-and-flow: NOT RUN
