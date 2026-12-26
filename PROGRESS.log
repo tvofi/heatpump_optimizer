@@ -2,3 +2,4 @@
 1798266178 HB alive
 1798266339 CKPT setup: checked out 0399cf7, refs fetched snapshot 306388d81c1c
 1798266511 CKPT started bash d2_late/form.sh slow2 detached snapshot b98ee05c6638
+1798266519 HB waits for done-slow2
