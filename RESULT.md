@@ -79,16 +79,16 @@ self-test hooks-setup rc=0 (152 s, logs/070.log)
 self-test agy-local-ports rc=0 (2 s, logs/071.log)
 self-test throwaway-git-helper rc=0 (0 s, logs/072.log)
 self-test merge-train rc=0 (82 s, logs/073.log)
-self-test batch-build: NOT RUN
-self-test carry-check-and-the: NOT RUN
-self-test pin-rule: NOT RUN
-self-test ci-prelude: NOT RUN
-self-test ci-shards: NOT RUN
-self-test gantt-and-verdict-audit: NOT RUN
-self-test survivor-list: NOT RUN
-self-test mutant-router: NOT RUN
-self-test ci-probe-instrument: NOT RUN
-self-test ci-predictor: NOT RUN
+self-test batch-build rc=0 (8 s, logs/074.log)
+self-test carry-check-and-the rc=0 (0 s, logs/075.log)
+self-test pin-rule rc=0 (0 s, logs/076.log)
+self-test ci-prelude rc=0 (0 s, logs/077.log)
+self-test ci-shards rc=0 (0 s, logs/078.log)
+self-test gantt-and-verdict-audit rc=0 (29 s, logs/079.log)
+self-test survivor-list rc=0 (0 s, logs/080.log)
+self-test mutant-router rc=0 (0 s, logs/081.log)
+self-test ci-probe-instrument rc=0 (3 s, logs/082.log)
+self-test ci-predictor: NOT RUN to its end yet: running for 3 min, last line: no output yet
 self-test prepr: NOT RUN
 self-test open-pr: NOT RUN
 self-test pr-args: NOT RUN
