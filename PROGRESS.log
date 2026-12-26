@@ -10,3 +10,4 @@
 1798267392 HB alive
 1798267567 CKPT DONE: result pushed refs/heads/ciproxy/d2-form-slow2 VERDICT PASS snapshot c7036f307dfb
 1798267571 DONE finished
+1798267634 CKPT slow2 run rc 0; scanning outputs for host paths snapshot 86fcb7cd710a
