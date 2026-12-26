@@ -13,10 +13,11 @@ Merge & cure commits:
 - `e69ce81aeed`: `git merge --no-ff aa618b5ad1461b66b60f3ced11609eff1dbfab0d` into `270a5ff064f180664d48b41365ca7895a426ceb7` (11 content conflicts resolved preserving `origin/main`'s `run_why`, `solve_record.tariff_fields`, `early_cutoff.cut_end`, `pump_arbiter.interval_from`, `since=` freeze bounds, `planned_tank`/`tank_shared`, and D2's `zone_solver`, `two_floors`, `raised_floor` 3-tuple, `_thermometer`, `dhw_plan_info`, `WalkTrail`, `_within_limits`). `tests/features.py` shrunk to `105459` lines (`tests/features_frozen_budgets.json` lowered to `105459`).
 - `5879178714a`: `_refused_heat`, `_refused_kwh`, `_better_arrived` — cap repair ranks solved plans by lower refused thermal kWh at the tank clamp before falling through to `_better_objective`; failed solves never displace solved plans. `_hot_water_better` and `SHORTFALL_K = 0.05` are kept as on `main`.
 - `7d6dc550be8`: `combi_dhw_net_series` reuses `combi_dhw_net_kw` (`dead_top_level_symbols` `1 -> 0`), `PlanLimits.asked(...)` replaces untyped attribute load (`name_kept_members` `35 -> 34`), `_played_plan` extracted out of `_optimize_with_dhw` (`functions_cc_over_15` `25 -> 24`), spent comment prose tightened; `tests/structure_budgets.json` ratcheted downward (`class_excess_loc 15342 -> 15312`, `methods_over_200 6 -> 5`, `module_excess_loc 19716 -> 19711`).
+- `429de99a5f2`: dropped 50 stale `tests/mutation_ledger/` pins (`48 killed_by`, `2 survivor_triage`: `DhwPlanner._plan_dhw_min_cost.CLAMP_DROP.8edafa6e`, `dhw_cap_per_cop_kw.GUARD_OFF.97b05f34`) whose source lines moved across D2 and the `origin/main` merge.
 
 ## Head
 
-7d6dc550be84eec6fe2f36aca590bad8a2506009
+429de99a5f28ba87d1f805d551c745d4590685d7
 
 ## Mutation proof
 
@@ -75,21 +76,21 @@ Worse-than-`v11.2.0` rows in `b221c2f191f1b1cce6097b05a46abc9921676b91:cand/tabl
 - `water` `T h5`: `missed 0.00->0.15`, `over 0.01->0.05`, `bill 29.61->29.13`
 - Non-combi rows in the same `count 43` list (14 rows: 6 `D two tank*`, 2 `R real*`, 6 `X *`): `money` `D two tank + tanks 3000/3000/1500 L, two days` (`bill 36.64->43.33`), `money` `D two tank + valve smart_write, grid fee` (`bill 10.96->8.25`), `water` `D two tank + valve smart_write, own solar` (`missed 0.72->0.77`, `bill 40.85->40.78`), `money` `D two tank + wood coil, learned tight, pump better` (`bill 4.63->3.40`), `water` `D two tank + wood coil, own solar` (`missed 0.00->0.07`, `bill 67.26->64.83`), `money` `D two tank, start price` (`bill 7.93->4.33`), `money` `R real shoulder` (`bill 5.19->1.19`), `rooms` `R real winter_mild` (`missed 0.39->0.47`, `over 2.45->2.51`, `under 0.10->1.50`, `bill 17.90->12.72`), `money` `X 4` (`bill 15.88->14.05`), `money` `X 964` (`bill 15.03->11.06`), `money` `X row 21` (`bill 34.07->33.46`), `money` `X row 36` (`bill 25.67->21.90`), `money` `X row 6` (`bill 42.04->35.38`), `money` `X row 60` (`bill 16.24->14.63`).
 
-Local verification at `7d6dc550be84eec6fe2f36aca590bad8a2506009`:
+Local verification at `7d6dc550be84eec6fe2f36aca590bad8a2506009` (only `tests/mutation_ledger/` JSON pins removed between `7d6dc550be8` and `429de99a5f2`):
 - `python3 tests/structure.py --record`: rc 0 (`class_excess_loc=15312`, `methods_over_200=5`, `module_excess_loc=19711`, `dead_top_level_symbols=0`, `name_kept_members=34`, `functions_cc_over_15=24`, zero raises).
 - `python3 dev/audit/harnesses/features_freeze.py --check`: `FEATURES FREEZE: HOLDS (0 refusal(s))`.
 - `python3 tests/closure.py selftest`: `ALL 137 closure shrink pins PASSED`.
 - `python3 tests/features_inputs.py`: `ALL 380 FEATURE CHECKS (inputs) PASSED` (run at `5879178714a` prior to comment/helper-only cleanup).
 - `python3 tests/env_drift.py`: `NO UNCLAIMED DRIFT: 5 scenario(s) checked against origin/main`; `NO STALE FIXTURE: 5 committed fixture(s) still match what this tree computes` (9 non-default claims deferred to CI `--all`).
 - `python3 -I tools/audit/seat/tmp_paths.py --check`: `0 refused, 0 stale allow entries`.
-- `python3 -I tools/audit/seat/ref_privacy.py guard --ref refs/heads/handoff/r12-d2-combi-v1133 --commits 7d6dc550be84eec6fe2f36aca590bad8a2506009 --over origin/main`: rc 0.
-- `git merge-tree --write-tree origin/main HEAD`: `3b7d36a7b1e3f7c2c28595ac6480f4f13b4a9668` (clean).
+- `python3 -I tools/audit/seat/ref_privacy.py guard --ref refs/heads/handoff/r12-d2-combi-v1133 --commits 429de99a5f28ba87d1f805d551c745d4590685d7 --over origin/main`: rc 0.
+- `git merge-tree --write-tree origin/main HEAD`: `ba5cea3e1422a33a3349fea08f2c9b575a56a46f` (clean).
 - `python3 tools/audit/archscore/score.py --diff e69ce81aeed23cfa131c8ad2b84c4da755c82e67 5879178714a05a7ccc3c8dc6019d752a41a14715`: `Architecture score: dS +0.0000 NULL`.
 - Full multi-script `features_*.py`, `generality_matrix.py`, `entities.py`, `stress.py`, `mutation_table.py`, and full `prepr.sh` are deferred to GitHub Actions CI (`fast 1-4/4`, `closures`/`closures-autofix`, `coverage`, `replay`, `mutation-pins`/`mutation-autofix`).
 
 ## Red checks
 
-none
+- `tests / closures` (`UNDER-SCOPED` `custom_components/heatpump_optimizer/published_plan.py` omitted from 5 closures: `tests/backtest.py`, `tests/edge.py`, `tests/optimality.py`, `tests/stress.py`, `tests/validate.py`, 1398 s total in CI): predicted by `ci_predict.py`; left for Linux/`closures-autofix` on PR open per owner policy (2026-12-26). No cheaper Darwin detector exists without replacing Linux `strace` recordings.
 
 ## Forward-carry
 
