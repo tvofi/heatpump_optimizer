@@ -443,6 +443,10 @@ tvofi at `2026-12-22T01:26Z` for `R12-DESIGN-REVIEW-READINESS` (design r3
   graduation approved (P835 early `ci-red` return after 20-dispatch shadow;
   P837 carry-shadow routing after 1-week shadow; file-disjointness carry
   remains refused). Implemented in PR 2.
+- 2026-12-25 (correction of the record, not a ruling): "Implemented in PR 2" above
+  holds for the P837 shadow row alone. The P835 watcher was recorded as built and is
+  not in the tree: at `771c3df737` nothing under `tools/audit/seat/` returns a review
+  early on an owed red.
 - 2026-12-22 (as recorded), `probe/ci-*` trust/signing identity: dedicated
   `$HPO_IDENTITY_DIR/identity-ciproxy.pem` slot (fail-closed in code when
   absent; listed in `tools/audit/seat/owner_only.py` `IDENTITY_FILES`), reusing
