@@ -1,2 +1,3 @@
 1798261611 INIT r12-ciproxy-job-d12-preheat-own-settings
 1798261619 CKPT started detached preheat run, 48 lives snapshot b8a7ef20b2be
+1798261626 HB waits for done-ciproxy-job-d12-preheat-own-settings
