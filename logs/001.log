@@ -1,33 +1,3 @@
-  ok   the nb service text is actually translated
-  ok   the sv service text is actually translated
-  ok   the documented services are exactly the registered ones
-  ok   every translation string is a legal format string for hassfest
-
--- #558 D6 numeric schedule companion
-  ok   the deprecated sensor still publishes exactly what it shipped
-  ok   including the ungrammatical '1 steps', which is shipped and so is frozen
-  ok   the companion publishes the step count as an integer
-  ok   and separates no-data from an empty schedule, which the sentence cannot
-  ok   the two sensors describe the same schedule
-  ok   the companion records no long-term statistics
-  ok   and stays diagnostic, beside the sensor it replaces
-  ok   the deprecated sensor says so, and names its replacement
-  ok   and it is still registered, because removing it is the breaking change D6 was reshaped to avoid
-  ok   every job driving a history-reading script checks out the history
-  ok   the nightly reporter is wired into a job that runs on pull requests
-  ok   and passes it no argument that would pin its answer
-  ok   exactly six jobs in tests.yml override the workflow's read-only floor (cancel-superseded, `actions: write`, is ci.yml's since the umbrella)
-  ok   no nightly.yml job overrides that workflow's read-only floor
-  ok   and the nightly reporter's own widening is read-only
-  ok   the reporter watches exactly the lanes a pull request cannot see
-  ok   and the derivation drops a lane that also runs on push and adds one that runs on the schedule (null control)
-  ok   lanes=beat skips every heavy nightly lane and runs record-autofix; no input runs every lane
-  ok   nightly.yml declares the lanes choice input (all, beat) defaulting to all
-  ok   the reporter separates failed, passed, still-running and never-ran
-  ok   no run, a stale run and a run whose lanes were skipped are all ABSENT
-  ok   an unrecognised job conclusion is reported, not waved through
-  ok   a newer in-flight run annotates the verdict and does not become it
-  ok   and every state says in the report that it blocks nothing
   ok   the reporter is classified: NOT_A_TEST, and not on INERT
   ok   run.sh's two script-accounting exclusion lists name the same scripts
   ok   every script run.sh skips is one closure.py already refuses to select
@@ -398,3 +368,33 @@ MUTATION LEDGER: measured -- a measured slice did not reach main
   ok   a night's survivors are recorded by anchor and line text, and leave once pinned or edited
   ok   the ledger writer may also rewrite the survivor record in place, and nothing beside it
   ok   the nightly drain reads the survivor record and the ledger push writes it
+  ok   every accepted gap and survivor row is owned and dated, graded offline on every lane and by date nightly
+  ok   the nightly writer keeps a routed row's owner and since, and dates a new row unowned
+  ok   the nightly routing step's live roster list is the newest round's live groups, red when unreadable or empty
+  ok   the --routing board read prints the summary, proposals and expiries, and exits 1 on a refusal and 2 on a bad date
+  ok   the nightly ledger push grades survivor routing on main after its report
+  ok   the ledger writer's token and auth header are masked before their first use
+  ok   a mutant is driven only by the scripts whose closure reaches its file
+  ok   the default driver list can reach tests/manual_plan.py's module (#1225)
+  ok   and the default list still drives nothing into a file no closure reaches
+  ok   the driver net is the recorded gate set minus named exclusions (#1211)
+  ok   the differential golden step is drivable as the gate drives it (#1211)
+  ok   the ref-driven pair skips by the gate's own rule, not a vacuous run (#1211)
+  ok   and ref-driven drivers get run.sh's own resolution (#1211)
+  ok   a survivor triaged equivalent is off the fraction; an unmarked one stays (#1217)
+  ok   survivor_gaps unpacks equivalent beside gaps (#1885)
+  ok   and only an `equivalent` verdict applies, pinned line text and all (#1217)
+  ok   a triage entry without a verdict, reason or line pin is refused (#1217)
+  ok   the recorded triage marks the D3-07 equivalent, verdict and reason (#1217)
+  ok   and every mark still names a mutant this tree generates, pin and all (#1217)
+  ok   both instruments are classified: NOT_A_TEST, and not on INERT
+  ok   the CI ratchet is classified: NOT_A_TEST, and not on INERT
+  ok   the host probe is classified: NOT_A_TEST, and not on INERT
+  ok   the host probe's work is the recorded work (one round's checksum)
+  ok   every heavy tests job runs the host probe once, named for the python it installs, with a reference the ratchet prices it by
+  ok   and the probe rule finds no step where none runs (ci-ratchet, its null control)
+  ok   the CI ratchet is wired into a push-to-main job that never --records
+  ok   the CI ratchet refuses a non-finite, mistyped or unknown budget row
+  ok   the CI ratchet's main() refuses a script-run count above its budget
+  ok   and main() passes the committed table at its own recorded count (the null control)
+  ok   a derived metric with no budget row is a growth, not a pass
