@@ -21,7 +21,7 @@ from .const import (
     CONF_PUMP_INLET, CONF_TANK_COUPLING, PUMP_INLET_JOINING_PIPE, PUMP_INLETS, TANK_COUPLING_JOINED, TANK_COUPLINGS,
     TOPOLOGY_TWO_TANK_4WAY, WOOD_TANK_MAX_TEMP, WOOD_TANK_MIN_MARGIN,
 )
-from .emitters import FLOOR_FLOW_MAX_C, emitter_circuits, nameplate_emitters, radiator_share
+from .emitters import FLOOR_FLOW_MAX_C, emitter_circuits, radiator_share
 from .zone_groups import (
     ZoneArrays, sum_groups, with_zone_temperatures, zone_arrays, zone_loss, zone_temperatures,
 )
@@ -211,8 +211,14 @@ def tank_charge_rate(
 
 
 def valve_ua(p: ThermalParameters) -> float:
-    """Every emitter's conductance behind a valve, kW/K (:func:`emitter_circuits`)."""
-    return emitter_circuits(p).total
+    """Every emitter's conductance behind a valve, kW/K, backed out of the nameplate output at the
+    design flow-to-zone difference until the house's own evidence moves it (:func:`emitter_circuits`)."""
+    if p.emitter_evidence > 0.0:
+        return emitter_circuits(p).total
+    return (
+        p.max_electrical_power * p.cop_nominal_floored
+        / p.emitter_design_delta_t_floored
+    )
 
 
 def direct_limits(p: ThermalParameters, dt_hours: float, held: bool = True) -> tuple[float, float, float]:
@@ -270,19 +276,7 @@ def valve_flow_set(
 
     Where that flow is what gets written, evidence raises it to :data:`FLOOR_FLOW_MAX_C`
     and the pump's maximum outlet at most, or to what the nameplate figure asks."""
-    given = (p, valve_target, outdoor_temp, heat_loss_coefficient, lower_heat_loss_coefficient, room_heat_kw)
-    flow = _curve_flow(*given, emitter_ua, radiator_share(p))
-    if not p.valve_flow_written:
-        return flow
-    today, limit = nameplate_emitters(p), min(FLOOR_FLOW_MAX_C, p.pump_max_outlet_c or FLOOR_FLOW_MAX_C)
-    return min(flow, max(limit, _curve_flow(*given, today.total, today.radiator_share)))
-
-
-def _curve_flow(
-    p: ThermalParameters, valve_target: float | None, outdoor_temp: float, heat_loss_coefficient: float,
-    lower_heat_loss_coefficient: float, room_heat_kw: tuple[float, float] | None, emitter_ua: float, share: float,
-) -> float:
-    """:func:`valve_flow_set`'s curve for emitters of ``emitter_ua``, ``share`` of it radiators."""
+    upper_loss = heat_loss_coefficient
     target = (p.mixing_valve_target or p.comfort_ceiling) if valve_target is None else float(valve_target)
     free_heat_kw = 0.0
     if not p.two_zone_enabled:
@@ -297,6 +291,7 @@ def _curve_flow(
             free_heat_kw = room_heat_kw[0] + room_heat_kw[1]
     else:
         r, c, k_slab = p.upper_floor_area_ratio, p.inter_zone_transfer, p.slab_heat_transfer_floored
+        share = radiator_share(p)
         ua_rad = share * emitter_ua
         ua_floor = (1.0 - share) * emitter_ua
         ua_slab = ua_floor * k_slab / (ua_floor + k_slab)  # the slab in series
@@ -309,13 +304,18 @@ def _curve_flow(
         emitter_ua = (w_upper * ua_rad + w_lower * ua_slab) / w_sum
         heat_loss_coefficient = (
             w_upper * heat_loss_coefficient + w_lower * lower_heat_loss_coefficient) / w_sum
-    return mixing_valve.flow_setpoint(
+    flow = mixing_valve.flow_setpoint(
         target_temp=target,
         outdoor_temp=outdoor_temp,
         heat_loss_coefficient=heat_loss_coefficient,
         emitter_ua=emitter_ua,
         free_heat_kw=free_heat_kw,
     )
+    if p.emitter_evidence <= 0.0 or not p.valve_flow_written:
+        return flow
+    limit, today = min(FLOOR_FLOW_MAX_C, p.pump_max_outlet_c or FLOOR_FLOW_MAX_C), replace(p, emitter_evidence=0.0)
+    return min(flow, max(limit, valve_flow_set(
+        today, valve_target, outdoor_temp, upper_loss, valve_ua(today), lower_heat_loss_coefficient, room_heat_kw)))
 
 
 def tank_bounded_draw(
@@ -712,8 +712,16 @@ def series_lift(
 
 def two_zone_uas(p: ThermalParameters) -> tuple[float, float]:
     """The radiator and floor circuits' conductances behind a two-zone valve,
-    kW/K (:func:`emitter_circuits`), for the scalar step and its batch twin."""
-    return emitter_circuits(p)[:2]
+    kW/K, backed out of the nameplate output at the design flow-to-zone
+    difference until the evidence moves them, for the scalar step and its batch twin."""
+    if p.emitter_evidence > 0.0:
+        return emitter_circuits(p)[:2]
+    design_power = p.max_electrical_power * p.cop_nominal_floored
+    design_dt = p.emitter_design_delta_t_floored
+    return (
+        p.radiator_power_fraction * design_power / design_dt,
+        (1.0 - p.radiator_power_fraction) * design_power / design_dt,
+    )
 
 
 def two_zone_lift(
