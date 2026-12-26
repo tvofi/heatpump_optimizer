@@ -14642,7 +14642,10 @@
     "next_step": null,
     "pr": null,
     "note": "started on the owner's order of 2026-12-25; overlap admitted (R12-TEXT-product-strings, R12-TEXT-comments-production, R12-TEXT-verify-comments): Plan revision 21 (0a305e1fa3): row added with its edges."
-   }
+   },
+   "carry": [
+    "From M7's review (note 5): tests/stress.py is red at base bee65f63 and at head alike, the same check and two rows: winter/tariff+cycle 252.5x base, 248.4x head (budget 207.3x); winter/tariff+pv+cycle 256.4x base, 253.0x head (budget 212.0x)."
+   ]
   },
   {
    "group": "R12-SIMPLIFY-P06",
@@ -15072,14 +15075,17 @@
    "source": "user",
    "wave": 12,
    "resume": {
-    "stage": "in-review",
+    "stage": "in-progress",
     "branch": null,
     "commit": null,
     "last_step": null,
     "next_step": "dispatch fixer.md",
     "pr": null,
     "note": "plan r12 revision 18; overlap admitted (R12-TEXT-product-strings, R12-TEXT-comments-production, R12-TEXT-verify-comments): Plan revision 21 (0a305e1fa3): row added with its edges."
-   }
+   },
+   "carry": [
+    "First review, Fix review: blocked c8a1628830c2c28df3cc8ffdd92db43a9795744a test-broken: tests/features_surface.py crashes at the head (store.admitted has moved), and its remaining checks never run. Repair job fix-r12-move-m7-store-schema-r2 takes the import and the verdict's notes 2 and 3 (note 3 edits D15.md, so M7 then needs tvofi's approving review)."
+   ]
   },
   {
    "group": "R12-OWNER-EMITTER-P3",
