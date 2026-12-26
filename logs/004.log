@@ -66,3 +66,35 @@ lane plan: 4 lane(s) for 45 script(s), bound 4
   [04:05:39] done   tests/frontend.py (exit 0)
   [04:05:53] done   tests/finite_boundary.py (exit 0)
   [04:05:53] record tests/edge.py 
+  [04:06:40] done   tests/structure.py (exit 0)
+  [04:06:40] record tests/features_inputs.py 
+  [04:06:41] done   tests/edge.py (exit 0)
+  [04:06:41] record tests/validate.py 
+  [04:07:16] done   tests/validate.py (exit 0)
+  [04:07:16] record tests/typing_ruler.py 
+  [04:07:49] done   tests/typing_ruler.py (exit 0)
+  [04:07:49] record tests/block_duty.py 
+  [04:08:00] done   tests/features_inputs.py (exit 0)
+  [04:08:00] record tests/guard_pins.py 
+  [04:08:05] done   tests/block_duty.py (exit 0)
+  [04:08:05] record tests/boost_duration.py 
+  [04:08:06] done   tests/boost_duration.py (exit 0)
+  [04:08:06] record tests/solar_alignment.py 
+  [04:08:08] done   tests/solar_alignment.py (exit 0)
+  [04:08:08] record tests/ha_contract.py 
+  [04:08:09] done   tests/ha_contract.py (exit 0)
+  [04:08:09] record tests/open_meteo.py 
+  [04:08:09] done   tests/open_meteo.py (exit 0)
+  [04:08:15] done   tests/guard_pins.py (exit 0)
+  [04:08:15] record tests/features_dhw.py 
+  [04:08:23] done   tests/features_dhw.py (exit 0)
+  [04:08:23] record tests/assistant.py 
+  [04:08:28] done   tests/assistant.py (exit 0)
+  [04:08:28] record tests/deployment_shape.py 
+  [04:08:32] done   tests/deployment_shape.py (exit 0)
+  [04:08:32] record tests/debug_collect.py 
+  [04:08:36] done   tests/debug_collect.py (exit 0)
+  [04:08:36] record tests/env_drift.py --cache-key fa4cebecc866c65898c444af7b823637e8886d04 --all
+  [04:08:38] done   tests/env_drift.py (exit 0)
+  [04:08:38] record tests/md_tables.mjs 
+  [04:08:38] done   tests/md_tables.mjs (exit 0)
