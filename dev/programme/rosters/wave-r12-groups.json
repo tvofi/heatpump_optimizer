@@ -13227,7 +13227,7 @@
    "issues": [],
    "fixes": [],
    "resume": {
-    "stage": "handoff",
+    "stage": "in-progress",
     "branch": "handoff/r12-owner-disinfection-cycle",
     "note": "overlap admitted (R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-NZONE-CARD-DOCS, R12-TEXT-verify-strings, R12-TEXT-verify-comments, R12-TEXT-verify-docs): Plan deviation: added on the owner order 2026-12-25; urgent owner item, lands right behind batch C. Fix review 2026-12-25: blocked round 1 at a2db412a06f6 (probe/pre-owner-disinfection-cycle-a2db412a-local 918f94ff80): false credit after a stop; the pump\u2019s own programme turned on again in control mode; NOTE-2 absent. One new handoff with all three, then a delta review. 2026-12-25: fix review round 3 merge at 3a502952b8 (probe/pre-owner-disinfection-cycle-3a502952-local d8fbccf6c3), pending the gate; structure budgets to be measured on the joined tree.",
     "commit": "3a502952b83f7215fb96ee33d5c8cb6eb4febf8e"
@@ -13695,8 +13695,7 @@
     "R12-SEAM-config-flow-input",
     "R12-NZONE-LEARNER",
     "R12-SEAM-money-tariff-F",
-    "R12-MOVE-M3-DUPLICATION",
-    "R12-SIMPLIFY-P06"
+    "R12-MOVE-M3-DUPLICATION"
    ],
    "files": [
     "custom_components/heatpump_optimizer/coordinator.py"
@@ -13951,7 +13950,7 @@
    "source": "user",
    "wave": 12,
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": null,
     "commit": null,
     "last_step": null,
@@ -14013,7 +14012,7 @@
    "source": "user",
    "wave": 12,
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": null,
     "commit": null,
     "last_step": null,
@@ -14071,7 +14070,7 @@
    "source": "user",
    "wave": 12,
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": null,
     "commit": null,
     "last_step": null,
