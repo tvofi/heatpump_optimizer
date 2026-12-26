@@ -39,3 +39,4 @@
 1798263130 CKPT published data equal but for the sign of one zero; loop at the reference's level, looking for margin snapshot 9bca42282630
 1798263152 HB waits for t4.jsonl.done
 1798263320 CKPT production cuts committed; tests next snapshot b444bd98b5e8
+1798263333 HB waits for done-builder
