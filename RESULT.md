@@ -5,7 +5,7 @@ target=2dffeb3f1e5022e6c2fa3585d9fccf45140bed30
 main=fa4cebecc866c65898c444af7b823637e8886d04
 tree=800bbddbf6b0ec7063756ce062738a6fcf3dce7b
 
-entities: NOT RUN to its end yet: running for 15 min, last line: ok   under four lanes a lane's refused script fails the coverage stage before it writes coverage.json
+entities: NOT RUN to its end yet: running for 18 min, last line: ok   the timed replay runs on a pull request whose diff reaches it, and on nothing else in tests.yml (nightly runs it in full)
 python3 tests/features_cycle.py: NOT RUN
 python3 tests/features.py: NOT RUN
 python3 tests/features_inputs.py: NOT RUN
