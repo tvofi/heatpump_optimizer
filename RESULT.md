@@ -15,7 +15,7 @@ GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/typing_ruler.py rc=0 (20 s,
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/solar_alignment.py rc=0 (0 s, logs/007.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/arch_score.py rc=0 (1512 s, logs/008.log)
 GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/backtest.py rc=0 (89 s, logs/009.log)
-GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/frontend.py: NOT RUN
+GOLDEN_MODE=drift GOLDEN_REF="$PINNED" python3 tests/frontend.py rc=0 (0 s, logs/010.log)
 
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
-VERDICT: INCOMPLETE
+VERDICT: PART-PASS d2-ca2af75a-gate-1of4, the plan lacks run.sh, structure, policy_lint, no-copies, fold_ledger, @wave, @selftests
