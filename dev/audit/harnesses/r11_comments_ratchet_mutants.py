@@ -7,7 +7,10 @@ line names the self-test arms that failed. An empty arm list means a crash, whic
   RESULT killed=<n> survived=<n>
 Null control: the unmutated script's self-test exits 0, printed as RESULT baseline_rc=0.
 """
-import subprocess, sys
+import pathlib, subprocess, sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import mutant_guard  # noqa: E402 -- restores on a kill and refuses a leftover mutant
 
 P = "tests/comment_ratchet.py"
 MUTANTS = [
@@ -30,6 +33,7 @@ def self_test():
     return r.returncode, [l[5:] for l in r.stdout.splitlines() if l.startswith("FAIL ")]
 
 
+mutant_guard.arm([P], root=pathlib.Path.cwd())
 src = open(P, encoding="utf-8").read()
 print(f"RESULT baseline_rc={self_test()[0]}")
 killed = survived = 0

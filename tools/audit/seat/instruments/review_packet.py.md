@@ -15,15 +15,34 @@
   review stage (`classify --stage review`, the answer `bus.sh dispatch` mints
   on; R11-INSTR-head-readiness part C): `head-ready: pending ... waits on:` or
   `head-ready: not ready ...: <cause>, reds: <name>=<class>`, an unread
-  classifier failing closed. Refusal: carry-audit, a `## Head`
-  not naming the head, a `tests/structure.py` refusal at the head merged with
-  main, an unanswered concluded red, a required context concluded failure
-  that `merge_train.py classify --pr` reads RED or cannot read (APPROVAL-OWED
+  classifier failing closed. Refusal (the
+  `SIGNALS` tuple names the render's signals other than `head-ready`): carry-audit, `figure-lint`
+  (`figure_lint.mjs` refused the body), `moved-head` (the pull request head is
+  not the dispatched one), a `## Head` not naming the head, a
+  `tests/structure.py` refusal at the head merged with main, an unanswered
+  concluded red (a required one that `classify` reads WAIT or GREEN apart). A required context concluded failure also refuses when
+  `merge_train.py classify --pr` reads it RED or cannot read it (APPROVAL-OWED
   prints the `approval-owed` advisory instead, P345; WAIT or GREEN prints
-  `required-wait`/`required-green`, #3379: classify decides, as in `bus.sh`), a host path, a hot file shared with an open pull request holding an
+  `required-wait`/`required-green`, #3379: classify decides, as in `bus.sh`).
+  So does a host path, or a hot file shared with an open pull request holding an
   unboarded merge verdict (with `HPO_BUS_TRAIN_STATE` unset the boarded fact
-  is unread: an advisory, never a refusal), or a `fix/<t>` head lacking its `handoff/<t>` tip
-  (`handoff-not-applied`), a body line citing a carry as landed that the roster ref lacks at the cited sha (`carry-landed`; a cited id that is no commit is that carry's own `unlanded: <id> is not a commit` line, a roster ref that is no object an unread advisory), or an `instrument-self-tests` step red at the head that the diff's scope reaches (`introduced-red`, one line per INTRODUCED step or timeout, by `merge_train.introduced_at` through `ci_facts`: one filtered check-run read and one job-step read of the head, the scope by `merge_train.selftest_unreached` over the three-dot diff, which counts every red when git cannot read it; an unreadable head job or one still running refusing; R10-INTRODUCED-REDS-BARRIER, CI-4); a pending check refuses only through the head-ready line above. A `head-note` refusal names the repair (`update_pr.sh`). The packet closes on the `carry_audit.py check` self-audit a reviewer runs before its verdict. `handoff`, run by
+  is unread: an advisory, never a refusal). So does a `fix/<t>` head lacking its
+  `handoff/<t>` tip (`handoff-not-applied`; on the round roster's topic, a
+  head holding an older snapshot of that tip that its `## Head` names is an
+  advisory). So does a body line citing a carry
+  as landed that the roster ref lacks at the cited sha (`carry-landed`; a cited
+  id that is no commit is that carry's own `unlanded: <id> is not a commit`
+  line, a roster ref that is no object an unread advisory). So does an
+  `instrument-self-tests` step red at the head that the diff's scope reaches
+  and main's latest concluded job does not share (`introduced-red`, one line per INTRODUCED step or timeout, by
+  `merge_train.introduced_at` through `ci_facts`: one filtered check-run read
+  of the head, and one job-step read when that job is red). The scope is by
+  `merge_train.selftest_unreached` over the three-dot diff, which counts every
+  red when git cannot read it (R10-INTRODUCED-REDS-BARRIER, CI-4). A head job
+  still running is an advisory of this signal, and so is an unreadable one until
+  the third unread render in a row for that pull request, which refuses. The
+  head-ready line above refuses separately, on a pending or not-ready answer or an
+  unread classifier. A `head-note` refusal names the repair (`update_pr.sh`). The packet closes on the `carry_audit.py check` self-audit a reviewer runs before its verdict. `handoff`, run by
   `body_push.sh` before a PR body is pushed, refuses the structure and
   hot-file and `carry-landed` signals and `brief-carries` (a roster carry the body never names
   as `Carry N`). A refusal still

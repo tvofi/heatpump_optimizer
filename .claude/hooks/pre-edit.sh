@@ -146,6 +146,11 @@ if [ "$SELF_TEST" = 1 ]; then
   st allow  feature "{\"tool_input\":{\"file_path\":\"$R/.agents/notes.md\"}}"                          "a non-generated path under .agents/ is allowed (null control)"
   st refuse feature "{\"tool_input\":{\"file_path\":\"$R/RELEASE_NOTES.md\",\"new_string\":\"## v9.9.9\\n\"}}" "a new RELEASE_NOTES heading on a branch is refused"
   st allow  feature "{\"tool_input\":{\"file_path\":\"$R/RELEASE_NOTES.md\",\"new_string\":\"- a body line\\n\"}}" "a body line under an existing heading is allowed"
+  # One refuse row per text key, each in its own tool's payload shape.
+  st refuse feature "{\"tool_input\":{\"file_path\":\"$R/RELEASE_NOTES.md\",\"content\":\"## v9.9.9\\n\"}}" "a Write that carries a new heading is refused"
+  st refuse feature "{\"tool_input\":{\"notebook_path\":\"$R/RELEASE_NOTES.md\",\"new_source\":\"## v9.9.9\\n\"}}" "a NotebookEdit that carries a new heading is refused"
+  st refuse feature "{\"tool_input\":{\"file_path\":\"$R/RELEASE_NOTES.md\",\"new_string\":\"  ## v9.9.9\\n\"}}" "an indented heading is refused"
+  st allow  main    "{\"tool_input\":{\"file_path\":\"$R/RELEASE_NOTES.md\",\"new_string\":\"## v9.9.9\\n\"}}" "a new heading on main is allowed (null control)"
   # MultiEdit carries its text in tool_input.edits[*].new_string, which the
   # Edit/Write fields do not name; the matcher admits it, so the heading rule
   # must read it (round-10 D11-s1-01: one of sixteen seams escaped).
@@ -170,8 +175,10 @@ if [ "$SELF_TEST" = 1 ]; then
   # cases are enough, and both are branch-independent so neither needs a test
   # seam in production code: a generated file is refused on every branch, and
   # production code is allowed on every branch.
+  # Absolute, as settings.json calls it: decide reads its program from $0 after the cd.
+  SELF=$(cd "$(dirname -- "$0")" && pwd)/$(basename -- "$0")
   e2e() { # want-rc, payload, label
-    CLAUDE_PROJECT_DIR="$R" bash "$0" >/dev/null 2>&1 <<<"$2"
+    CLAUDE_PROJECT_DIR="$R" bash "$SELF" >/dev/null 2>&1 <<<"$2"
     local got=$?
     if [ "$got" -eq "$1" ]; then pass=$((pass+1)); printf '  ok   %s\n' "$3"
     else fail=$((fail+1)); printf '  FAIL %s (rc %s, wanted %s)\n' "$3" "$got" "$1"; fi
@@ -204,6 +211,24 @@ if [ "$SELF_TEST" = 1 ]; then
   else
     printf '  SKIP END TO END: no temporary directory for the git stub\n'
   fi
+
+  # A detached HEAD is not main, and a path through a symlink is still ours.
+  D=$(mktemp -d)
+  if [ -n "$D" ] && . "$(dirname -- "$0")/../../tests/throwaway_git.sh" && throwaway_git_env &&
+      throwaway_git_init "$D/r" -q 2>/dev/null; then
+    printf 'v\n' >"$D/r/VERSION"; git -C "$D/r" add VERSION
+    git -C "$D/r" -c user.email=t@t -c user.name=t commit -qm seed
+    git -C "$D/r" checkout -q --detach
+    ln -s "$D/r" "$D/link"
+    R="$D/r"
+    e2e 2 "{\"tool_input\":{\"file_path\":\"$D/r/VERSION\"}}" "END TO END: VERSION on a detached HEAD exits 2"
+    e2e 2 "{\"tool_input\":{\"file_path\":\"$D/link/VERSION\"}}" "END TO END: VERSION through a symlink exits 2"
+    R="$D/absent"; cd "$D/r"
+    e2e 0 "{\"tool_input\":{\"file_path\":\"$R/VERSION\"}}" "END TO END: a project dir that does not exist fails OPEN"
+  else
+    fail=$((fail+1)); printf '  FAIL END TO END: no scratch repository could be built\n'
+  fi
+  rm -rf "${D:?}"
 
   printf '\n%s passed, %s failed\n' "$pass" "$fail"
   [ "$fail" -eq 0 ] || exit 2

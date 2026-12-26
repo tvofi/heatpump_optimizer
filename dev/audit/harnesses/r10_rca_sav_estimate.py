@@ -21,6 +21,7 @@ Arms:
                   curve, and both: step 0 over the horizon mean.
   blind           The R10-SAV-BASELINE transient metric (the spread of step 0
                   across room and slab starts) on the installs it never ran.
+  --self-test     Offline: the census verdict over planted step/mean pairs.
   census          The countermeasure. One solve per install x tank cell at a
                   steady day, booked through `get_current_action`: the booked
                   step over the reference's horizon mean must sit in BAND.
@@ -32,22 +33,12 @@ mutation is the defect itself: this arm is red on v7.0.4 and on v7.1.1.
 """
 from __future__ import annotations
 
+import contextlib
 import dataclasses
+import io
 import json
 import sys
 from datetime import datetime
-
-import numpy as np
-
-from heatpump_optimizer import ledger, mixing_valve
-from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
-from heatpump_optimizer.thermal_model import (
-    ThermalModel,
-    ThermalParameters,
-    ThermalState,
-    WeatherSeries,
-)
-from profiles import house, prices, solve_inputs, weather
 
 T0 = datetime(2026, 1, 15, 12, 0)
 STEPS = 96
@@ -82,6 +73,9 @@ CELLS = {
 
 
 def _optimizer(cfg: dict) -> tuple[HeatPumpOptimizer, ThermalParameters]:
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+    from heatpump_optimizer.thermal_model import ThermalModel, ThermalParameters
+
     params = ThermalParameters.from_config(cfg)
     params.dhw_enabled = False
     return (
@@ -93,23 +87,32 @@ def _optimizer(cfg: dict) -> tuple[HeatPumpOptimizer, ThermalParameters]:
     )
 
 
-def arm_census() -> int:
+def _solve_cell(name: str) -> tuple[float, float]:
+    """One solve at a steady day: the booked step and the reference's horizon mean."""
+    import numpy as np
+    from heatpump_optimizer.thermal_model import ThermalState
+    from profiles import house, prices, solve_inputs
+
+    kw, buf, wood = CELLS[name]
+    opt, _ = _optimizer(house(**kw))
+    plan = opt.optimize(inputs=solve_inputs(
+        initial_state=ThermalState(
+            room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=0.0,
+            upper_floor_temperature=21.0, lower_floor_temperature=21.0,
+            dhw_temperature=52.0, dhw_hours_since_legionella=20.0,
+            buffer_tank_temperature=buf, wood_tank_temperature=wood,
+        ),
+        prices=prices("flat", T0), outdoor_temps=np.full(STEPS, 0.0), wind_speeds=np.full(STEPS, 2.0),
+        precipitation=np.zeros(STEPS), solar_radiation=np.zeros(STEPS), start_time=T0,
+    ))
+    return (float(opt.get_current_action(plan, T0)["baseline_kw"]),
+            float(np.mean(plan.baseline_power_schedule)))
+
+
+def arm_census(solve=_solve_cell) -> int:
     bad, ran = [], 0
-    flat = prices("flat", T0)
-    for name, (kw, buf, wood) in CELLS.items():
-        opt, _ = _optimizer(house(**kw))
-        plan = opt.optimize(inputs=solve_inputs(
-            initial_state=ThermalState(
-                room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=0.0,
-                upper_floor_temperature=21.0, lower_floor_temperature=21.0,
-                dhw_temperature=52.0, dhw_hours_since_legionella=20.0,
-                buffer_tank_temperature=buf, wood_tank_temperature=wood,
-            ),
-            prices=flat, outdoor_temps=np.full(STEPS, 0.0), wind_speeds=np.full(STEPS, 2.0),
-            precipitation=np.zeros(STEPS), solar_radiation=np.zeros(STEPS), start_time=T0,
-        ))
-        booked = float(opt.get_current_action(plan, T0)["baseline_kw"])
-        mean = float(np.mean(plan.baseline_power_schedule))
+    for name in CELLS:
+        booked, mean = solve(name)
         ratio = booked / mean if mean > 0.0 else float("nan")
         ran += 1
         sound = BAND[0] <= ratio <= BAND[1]
@@ -123,6 +126,9 @@ def arm_census() -> int:
 
 def arm_blind() -> int:
     """#2411's metric: step 0 across start states. A constant zero reads sound."""
+    from heatpump_optimizer.thermal_model import ThermalState
+    from profiles import house, prices, solve_inputs, weather
+
     starts = ((21.0, 22.0), (20.0, 21.0), (19.0, 20.0), (22.0, 23.5))
     out, wind, rain, sol = weather("winter_mild", T0)
     for name in ("unvalved", "valve-charged", "wood-hot"):
@@ -154,10 +160,12 @@ def _export(path: str) -> dict:
 
 
 def arm_ledger(path: str) -> int:
+    from heatpump_optimizer import ledger
+
     data = _export(path)
     stores = data["debug"]["stores"]
-    ledger = next(v for k, v in stores.items() if k.endswith("_ledger"))
-    for month, body in sorted(ledger["ledger"]["months"].items()):
+    stored = next(v for k, v in stores.items() if k.endswith("_ledger"))
+    for month, body in sorted(stored["ledger"]["months"].items()):
         lines = body["lines"]
         if "savings_baseline" not in lines:
             continue
@@ -173,6 +181,16 @@ def arm_ledger(path: str) -> int:
 
 
 def arm_attrib(path: str) -> int:
+    import numpy as np
+    from heatpump_optimizer import mixing_valve
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+    from heatpump_optimizer.thermal_model import (
+        ThermalModel,
+        ThermalParameters,
+        ThermalState,
+        WeatherSeries,
+    )
+
     data = _export(path)
     cfg = data["config"]
     params = ThermalParameters.from_config(cfg)
@@ -225,7 +243,24 @@ def arm_attrib(path: str) -> int:
     return 0
 
 
+def self_test() -> int:
+    """`arm_census` with the solves replaced: the defect's booked step of zero on every
+    valved cell, then a booked step equal to the mean on every cell."""
+    def run(booked_on_valved: float) -> int:
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            rc = arm_census(lambda name: (booked_on_valved if "mixing_valve_mode" in CELLS[name][0] else 1.0, 1.0))
+        flagged = sum(line.endswith("OUT OF BAND") for line in out.getvalue().splitlines())
+        return flagged if rc == bool(flagged) else -1
+
+    planted, null = run(0.0), run(1.0)
+    print(f"RESULT self_test planted={planted} null={null}")
+    return 0 if planted >= 1 and null == 0 else 1
+
+
 def main(argv: list[str]) -> int:
+    if argv == ["--self-test"]:
+        return self_test()
     arm = argv[0] if argv else "census"
     if arm == "census":
         return arm_census()

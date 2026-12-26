@@ -13,15 +13,20 @@ cached, failure-counting `gh api` wrapper. Both properties matter here.
   non-zero failure count is not evidence.
 
 Run from the repository root. Requires `gh` authenticated with read access to
-tvofi/heatpump_optimizer.
+tvofi/heatpump_optimizer. Its own self-test needs neither (`gh` is a stub):
+  python3 -I tools/audit/round4/D11/d11lib.py --self-test
 """
 
+import contextlib
 import datetime
+import itertools
 import json
 import os
 import pathlib
+import re
 import subprocess
 import sys
+import tempfile
 import time
 
 REPO = os.environ.get("D11_REPO", "tvofi/heatpump_optimizer")
@@ -84,9 +89,15 @@ def graphql(query, out_name, cache=True):
 
 
 def git(*args, root="."):
-    return subprocess.run(
-        ["git", "-C", root] + list(args), capture_output=True, text=True
-    ).stdout
+    p = subprocess.run(["git", "-C", root] + list(args), capture_output=True, text=True)
+    if p.returncode:
+        raise RuntimeError(f"git {' '.join(args)}: {p.stderr.strip()}")
+    return p.stdout
+
+
+def bare(name):
+    """A check run's job id: `governance / policy-docs` -> `policy-docs`; `gate` has no unit."""
+    return name.split(" / ", 1)[-1]
 
 
 def result(name, value, unit=""):
@@ -141,23 +152,27 @@ def required_contexts(state):
     return set()
 
 
-def merged_prs(cache=True):
-    """Every merged pull request, with author, merge commit, head oid and reviews.
+def merged_prs(since=None, cache=True):
+    """Every merged pull request, with author, merge commit, head oid and reviews;
+    with `since` (a UTC stamp), at least every one merged at or after it.
 
-    REST `pulls?state=all` is the set oracle; GraphQL carries the reviews in one
-    page each. Both are cached.
+    Ordered by last update, newest first: a merge is never newer than its own
+    pull request's update, so the first page updated before `since` is the last
+    one asked for. No page cap. A failed page raises: a shorter answer would
+    read as fewer merges. REST `pulls?state=all` is the set oracle; GraphQL
+    carries the reviews in one page each. Both are cached, by window start.
     """
-    pages = []
+    nodes = []
     cur = None
-    for _ in range(12):
+    for page in itertools.count():
         after = "null" if cur is None else f'"{cur}"'
         q = """
 query {
   repository(owner:"%s", name:"%s") {
-    pullRequests(states:MERGED, first:100, orderBy:{field:CREATED_AT, direction:DESC}, after:%s) {
+    pullRequests(states:MERGED, first:100, orderBy:{field:UPDATED_AT, direction:DESC}, after:%s) {
       pageInfo{hasNextPage endCursor}
       nodes {
-        number createdAt mergedAt headRefOid baseRefName additions deletions changedFiles
+        number createdAt updatedAt mergedAt headRefOid baseRefName additions deletions changedFiles
         author{login}
         mergeCommit{oid committedDate}
         reviews(first:20){totalCount nodes{state author{login} submittedAt commit{oid}}}
@@ -165,24 +180,146 @@ query {
     }
   }
 }""" % (REPO.split("/")[0], REPO.split("/")[1], after)
-        d = graphql(q, f"merged_prs_{len(pages)}", cache=cache)
+        d = graphql(q, f"merged_prs_{since or 'all'}_{page}", cache=cache)
         if not d:
-            break
+            raise RuntimeError(f"merged_prs: page {page} was not read: {FAILURES[-1][1]}")
         blk = d["data"]["repository"]["pullRequests"]
-        pages.extend(blk["nodes"])
-        if not blk["pageInfo"]["hasNextPage"]:
-            break
+        nodes.extend(blk["nodes"])
+        if not blk["pageInfo"]["hasNextPage"] or (since and nodes[-1]["updatedAt"] < since):
+            return {n["number"]: n for n in nodes}
         cur = blk["pageInfo"]["endCursor"]
-    return {n["number"]: n for n in pages}
 
 
-def check_runs(sha):
+def check_runs(sha, every_attempt=False):
     """The commit's CHECK-RUNS LISTING, not the checks summary.
 
     The summary keeps one run per context name and so hides a run that went red
     and was then re-run green. Every D11 claim about a red check reads this.
+    The listing itself keeps the latest attempt of a re-run suite; with
+    `every_attempt` it holds the earlier ones too, and GitHub lists a job that
+    an attempt did not re-run again under that attempt, same times, new id.
     """
-    d = api(f"repos/{REPO}/commits/{sha}/check-runs?per_page=100", paginate=True)
+    every = "&filter=all" if every_attempt else ""
+    d = api(f"repos/{REPO}/commits/{sha}/check-runs?per_page=100{every}", paginate=True)
     if d is None:
         return None
     return [c for page in d for c in page.get("check_runs", [])]
+
+
+# What a self-test's `gh` is: the first answer whose pattern is in the arguments;
+# a null answer, or none, is a failed call. A list is the pages of a listing, and a
+# call that does not ask for them all gets the first, as from GitHub. Every call is logged.
+STUB_GH = """import json, pathlib, re, sys
+d = pathlib.Path(__file__).parent
+args = " ".join(sys.argv[1:])
+with open(d / "log", "a") as fh:
+    fh.write(args.replace("\\n", " ") + "\\n")
+for pattern, answer in json.loads((d / "answers.json").read_text()):
+    if re.search(pattern, args):
+        if answer is None:
+            break
+        if isinstance(answer, list) and "--slurp" not in sys.argv:
+            answer = answer[0]
+        print(json.dumps(answer))
+        sys.exit(0)
+sys.exit("HTTP 502: stub")
+"""
+
+
+@contextlib.contextmanager
+def stubbed(answers):
+    """Self-tests only: `gh` answers from [[pattern, JSON or None]], over an empty
+    cache. Yields the function that lists the calls made so far."""
+    global CACHE
+    saved, path = (CACHE, list(FAILURES)), os.environ["PATH"]
+    with tempfile.TemporaryDirectory() as d:
+        gh = pathlib.Path(d, "gh")
+        gh.write_text(f"#!{sys.executable} -I\n{STUB_GH}")
+        gh.chmod(0o755)
+        pathlib.Path(d, "answers.json").write_text(json.dumps(answers))
+        os.environ["PATH"] = d + os.pathsep + path
+        CACHE = pathlib.Path(d, "cache")
+        FAILURES.clear()
+        log = pathlib.Path(d, "log")
+        try:
+            yield lambda: log.read_text().splitlines() if log.exists() else []
+        finally:
+            os.environ["PATH"] = path
+            CACHE, FAILURES[:] = saved
+
+
+class Checks:
+    """A self-test's tally. A check is a function, so one that raises is a FAIL."""
+
+    def __init__(self, name):
+        self.name, self.n, self.failed = name, 0, 0
+
+    def __call__(self, what, fn):
+        try:
+            got = fn()
+        except (Exception, SystemExit) as exc:  # noqa: BLE001 -- printed as the failure
+            got = f"{type(exc).__name__}: {exc}"
+        self.n += 1
+        self.failed += got is not True
+        print(f"ok: {what}" if got is True else f"FAIL: {what} -- got {got}")
+
+    def done(self):
+        print(f"{self.name} self-test: {self.n} checks, {self.failed} failed")
+        return 1 if self.failed else 0
+
+
+def raises(fn):
+    """True when `fn` refuses to answer; its answer otherwise."""
+    try:
+        return f"answered {fn()!r}"
+    except (Exception, SystemExit):  # noqa: BLE001 -- the refusal is what is asked
+        return True
+
+
+def self_test():
+    check = Checks("d11lib")
+    check("bare strips the unit and leaves a name without one",
+          lambda: [bare("governance / record"), bare("gate")] == ["record", "gate"])
+    check("git: a failing command raises", lambda: raises(lambda: git("rev-parse", "no-such-ref")))
+    check("git: a working one answers (control)", lambda: git("rev-parse", "HEAD").strip() != "")
+
+    def page(i, last, updated):
+        nodes = [{"number": 100 * i + k, "updatedAt": u} for k, u in enumerate(updated)]
+        return [f'after:{"null" if not i else chr(34) + f"c{i}" + chr(34)}\\)',
+                {"data": {"repository": {"pullRequests": {
+                    "pageInfo": {"hasNextPage": not last, "endCursor": f"c{i + 1}"}, "nodes": nodes}}}}]
+
+    with stubbed([page(i, i == 13, ["2026-01-01T00:00:00Z"]) for i in range(14)]) as calls:
+        check("merged_prs() reads every page: 14 of 14", lambda: len(merged_prs()) == 14)
+        check("in the order the stop rule needs", lambda: "field:UPDATED_AT, direction:DESC" in calls()[0])
+    pages = [page(0, False, ["2026-01-09T00:00:00Z", "2026-01-08T00:00:00Z"]),
+             page(1, False, ["2026-01-07T00:00:00Z", "2026-01-02T00:00:00Z"]),
+             page(2, True, ["2026-01-01T00:00:00Z"])]
+    with stubbed(pages) as calls:
+        check("merged_prs(since) stops at the first page updated before it",
+              lambda: (sorted(merged_prs("2026-01-05T00:00:00Z")), len(calls())) == ([0, 1, 100, 101], 2))
+        check("the same window is answered from the cache",
+              lambda: (len(merged_prs("2026-01-05T00:00:00Z")), len(calls())) == (4, 2))
+        check("another window start is another cache entry",
+              lambda: (len(merged_prs("2026-01-01T12:00:00Z")), len(calls())) == (5, 5))
+        check("a page whose oldest update IS the start does not stop it",
+              lambda: len(merged_prs("2026-01-02T00:00:00Z")) == 5)
+    with stubbed([pages[0], [pages[1][0], None]]):
+        check("a failed page raises, never a shorter answer", lambda: raises(merged_prs))
+    suite = lambda n: [{"check_runs": [{"id": i} for i in range(n)]}]
+    with stubbed([["check-runs.*filter=all", suite(3)], ["check-runs", suite(1)]]):
+        check("check_runs reads the default listing", lambda: len(check_runs("a")) == 1)
+        check("check_runs(sha, True) reads every attempt", lambda: len(check_runs("a", True)) == 3)
+    with stubbed([["check-runs", suite(1) + suite(2)]]):
+        check("check_runs reads every page", lambda: len(check_runs("a")) == 3)
+        check("one page where the pages are not asked for (control)",
+              lambda: len(api("check-runs")["check_runs"]) == 1)
+    with stubbed([]):
+        check("a failed listing is None and counted", lambda: (check_runs("a"), len(FAILURES)) == (None, 1))
+    return check.done()
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] != ["--self-test"]:
+        sys.exit("d11lib is a library; it runs only as --self-test")
+    sys.exit(self_test())

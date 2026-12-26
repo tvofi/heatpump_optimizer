@@ -57,7 +57,6 @@ DEFAULT_BASE_REF = "origin/main"
 RECARRY_SUBJECT_PREFIX = "Merge remote-tracking branch 'origin/main' into "
 PASS_CONCLUSIONS = frozenset({"success", "neutral", "skipped"})
 FAIL_CONCLUSIONS = frozenset({"failure", "timed_out", "action_required", "startup_failure"})
-MAIN_GRADED_CHECKS = frozenset({"nightly-status"})
 ORPHAN_MIN_AGE_H = 2.0  # R9-ORPHAN-HANDOFF.md 5.1's AGED juncture, the default of bus.sh orphans
 PUSH_WORKFLOWS = (("ci.yml", "CI"), ("tests.yml", "Tests"))
 ALL_ROWS = (
@@ -119,7 +118,16 @@ VERDICT_RE, VERDICT_PREFIX_RE = _load_verdict_regexes(_ROOT)
 gh_read = _load_module("hpo_gh_read", _ROOT / "tools" / "audit" / "seat" / "gh_read.py")
 livehead = _load_module("hpo_livehead_cancels", _ROOT / "dev" / "audit" / "harnesses" / "livehead_cancels.py")
 ledger = _load_module("hpo_ledger", _ROOT / "tools" / "audit" / "seat" / "ledger.py")
+topic_grammar = _load_module("hpo_topic_grammar", _ROOT / "tools" / "audit" / "seat" / "topic_grammar.py")
 flush_dispatch = _load_module("hpo_flush_dispatch", _ROOT / "dev" / "audit" / "harnesses" / "r10_rca_flush_dispatch.py")
+#: The checks whose red says nothing of the diff they ran on, by job name.
+MAIN_GRADED_CHECKS = frozenset(json.loads(
+    (_ROOT / "dev/governance/config/cfr_exclusions.json").read_text(encoding="utf-8"))["diff_independent"])
+
+
+def is_main_graded(check: str) -> bool:
+    """A check run publishes as ``<caller> / <job>`` under the CI umbrella: the job is its last segment."""
+    return check.rsplit(" / ", 1)[-1] in MAIN_GRADED_CHECKS
 
 
 def parse_iso(value: str) -> datetime:
@@ -373,7 +381,7 @@ def collect_postreview_merge_red(gh: GhReader, git: GitReader, repo: str,
         # a failure is the merge's only against a pass read at the parent.
         at_parent = {k: _parent_reading(p_latest.get(k)) for k in m_fail}
         reddened = [k for k in m_fail if at_parent[k] == "green"]
-        reddened_non_main = sorted(set(reddened) - MAIN_GRADED_CHECKS)
+        reddened_non_main = [k for k in reddened if not is_main_graded(k)]
         unproven = {k: v for k, v in at_parent.items() if v not in ("green", "red")}
         measurement = ("no_runs_at_merge" if not m_latest
                        else "no_runs_at_parent1" if not p_latest else "measured")
@@ -381,7 +389,7 @@ def collect_postreview_merge_red(gh: GhReader, git: GitReader, repo: str,
             reddened_total += 1
         if reddened_non_main:
             reddened_non_main_total += 1
-        if set(unproven) - MAIN_GRADED_CHECKS:
+        if not all(map(is_main_graded, unproven)):
             unproven_total += 1
         row["items"].append({
             "merge_sha": merge_sha,
@@ -727,7 +735,7 @@ def collect_dispatch_overreach(gh: GhReader, repo: str,
     row["universe"] = len(runs)
     total_min = 0.0
     lost_total = 0.0
-    unfinished = 0
+    unfinished = unknown_landing = 0
     for r in runs:
         run_id = r["id"]
         jobs, err = gh.get_list(f"repos/{repo}/actions/runs/{run_id}/jobs?filter=latest", key="jobs")
@@ -752,10 +760,10 @@ def collect_dispatch_overreach(gh: GhReader, repo: str,
             })
         push = [j["conclusion"] for j in jobs if flush_dispatch.lane(j) == "mutation-ledger-push"]
         shards = [j for j in jobs if flush_dispatch.lane(j) == "mutation-ledger"]
-        landed = push == ["success"]
         finished = r.get("status") == "completed"  # until then the ledger push may still land
         unfinished += not finished
-        lost = None if not finished else 0.0 if landed else sum(float(flush_dispatch.minutes(j)) for j in shards if j.get("conclusion") == "success")
+        lost = flush_dispatch.lost_minutes(jobs) if finished else None
+        unknown_landing += finished and lost is None
         run_total = sum(per_lane.values())
         total_min += run_total
         lost_total += lost or 0.0
@@ -781,6 +789,7 @@ def collect_dispatch_overreach(gh: GhReader, repo: str,
     row["total_runner_min"] = total_min
     row["lost_ledger_min"] = lost_total
     row["unfinished_run_count"] = unfinished
+    row["unknown_landing_count"] = unknown_landing
     return row, errors
 
 
@@ -798,7 +807,9 @@ def collect_orphaned_handoff(gh: GhReader, git: GitReader, repo: str,
     What carries a tip is ``ledger.py``'s ``landed``, the classifier ``bus.sh orphans`` asks, over
     origin's main and every open pull-request head.  As there, a pull request's name discharges
     nothing by itself: an open one that lacks the tip owes the ``repair`` word, and an ended one
-    must have ended at or after the tip's commit.
+    must have ended at or after the tip's commit.  A topic ``topic_grammar.owes_pr`` exempts is not
+    owed.  A further attempt (``attempt_base``) whose base merged at or after its tip may be spent or
+    may still be owed: ``orphaned`` stays None under the reason ``attempt_base_merged``.
     """
     enum = ("git ls-remote --heads origin refs/heads/main refs/heads/handoff/* refs/heads/handoff-body/* "
             "vs pulls?state=open/all")
@@ -809,6 +820,18 @@ def collect_orphaned_handoff(gh: GhReader, git: GitReader, repo: str,
     def unread(ident: str, reason: str) -> None:
         row["not_reached"].append({"id": ident, "reason": reason})
         errors.append(f"orphan {ident}: {reason}")
+
+    def closed_prs(ident: str, topic: str) -> list[dict[str, Any]] | None:
+        """The closed pull requests of <topic>'s two head names; None, reported under <ident>, when unread."""
+        got: list[dict[str, Any]] = []
+        for name in (f"fix/{topic}", f"fix/{topic}-pr"):
+            found, read_err = gh.get_list(f"repos/{repo}/pulls?state=all&head={owner}:{name}")
+            if read_err is not None or found is None:
+                unread(ident, f"pulls head={name}: {read_err}")
+                return None
+            got += [{"number": int(p["number"]), "merged_at": p.get("merged_at"), "closed_at": p.get("closed_at"),
+                     "head_ref": name} for p in found if p.get("state") == "closed"]
+        return got
 
     rc, out, err = git.call("ls-remote", "--heads", "origin", "refs/heads/main",
                             "refs/heads/handoff/*", "refs/heads/handoff-body/*")
@@ -835,7 +858,8 @@ def collect_orphaned_handoff(gh: GhReader, git: GitReader, repo: str,
     head_shas = [h["sha"] for h in heads if h not in unread_heads]
 
     # `landed` costs a dozen git reads a tip, so the owed tips are classified side by side.
-    owed = sorted({t for topic, t in families["handoff"].items() if topic in families["body"] and t not in missing})
+    owed = sorted({t for topic, t in families["handoff"].items()
+                   if topic in families["body"] and topic_grammar.owes_pr(topic) and t not in missing})
     with ThreadPoolExecutor(max_workers=4) as pool:
         carried = dict(zip(owed, pool.map(lambda t: ledger.landed(git.pair, main_sha, t, head_shas), owed)))
     row["universe"] = len(topics)
@@ -862,6 +886,8 @@ def collect_orphaned_handoff(gh: GhReader, git: GitReader, repo: str,
             item.update(orphaned=False, reason="no_handoff_ref")
         elif body is None:
             item.update(orphaned=False, reason="no_body")
+        elif not topic_grammar.owes_pr(topic):
+            item.update(orphaned=False, reason="no_pr_owed")
         elif committed is None:
             item.update(reason="tip_unread")
         else:
@@ -870,17 +896,11 @@ def collect_orphaned_handoff(gh: GhReader, git: GitReader, repo: str,
             if why is not None:
                 item.update(orphaned=False, reason=why)
             else:
-                read_err = None
-                for name in names:
-                    found, read_err = gh.get_list(f"repos/{repo}/pulls?state=all&head={owner}:{name}")
-                    if read_err is not None or found is None:
-                        unread(topic, f"pulls head={name}: {read_err}")
-                        break
-                    ended += [{"number": int(p["number"]), "merged_at": p.get("merged_at"),
-                               "closed_at": p.get("closed_at"), "head_ref": name}
-                              for p in found if p.get("state") == "closed"]
-                if read_err is not None:
+                found = closed_prs(topic, topic)
+                if found is None:
                     continue
+                ended += found
+                attempt_of = topic_grammar.attempt_base(topic)
                 if any(p["closed_at"] and parse_iso(p["closed_at"]) >= committed for p in ended):
                     item.update(orphaned=False, reason="closed_pr")
                 elif unread_heads:
@@ -889,6 +909,10 @@ def collect_orphaned_handoff(gh: GhReader, git: GitReader, repo: str,
                     item.update(reason="tip_after_until")
                 elif (until_dt - committed).total_seconds() < ORPHAN_MIN_AGE_H * 3600:  # AGED
                     item.update(orphaned=False, reason="young")
+                elif attempt_of and (found := closed_prs(topic, attempt_of)) is None:
+                    continue
+                elif attempt_of and any(p["merged_at"] and parse_iso(p["merged_at"]) >= committed for p in found):
+                    item.update(reason="attempt_base_merged")
                 else:
                     behind = [git.call("merge-base", "--is-ancestor", h["sha"], tip)[0] == 0 for h in opened]
                     item.update(orphaned=True, reason="stranded",
@@ -1210,6 +1234,8 @@ def self_test() -> int:
         a40 = "a" * 40
         b40 = "b" * 40
         missing40 = "9" * 40
+        unowed = ("audit-r12-find-x", "audit-r12-plan-late", "prepr-r12-x")
+        owed_near = ("audit-r11-land-x", "r10-prepr-cap", "audit-r10-roster-land-2", "audit-r11-register")
         ls_remote_out = "\n".join([
             f"{shas['merge_pr11']}\trefs/heads/main",
             *(f"{shas[t + '_sha']}\trefs/heads/handoff/{t}\n{'6' * 40}\trefs/heads/handoff-body/{t}"
@@ -1223,6 +1249,8 @@ def self_test() -> int:
             f"{shas['hasclosed_sha']}\trefs/heads/handoff/hasclosed",
             f"{'4' * 40}\trefs/heads/handoff-body/hasclosed",
             f"{shas['orphan_sha']}\trefs/heads/handoff/nobody",
+            *(f"{shas['orphan_sha']}\trefs/heads/handoff/{t}\n{'7' * 40}\trefs/heads/handoff-body/{t}"
+              for t in (*unowed, *owed_near, "att-r2", "early-r2")),
             f"{missing40}\trefs/heads/handoff/missingcommit",
             f"{'5' * 40}\trefs/heads/handoff-body/missingcommit",
         ]) + "\n"
@@ -1232,32 +1260,42 @@ def self_test() -> int:
                 return subprocess.CompletedProcess(argv, 0, ls_remote_out, "")
             return subprocess.run(argv, **kw)
 
+        def push_steps(record: str, report: str, routing: str) -> list[dict[str, str]]:
+            return [{"name": n, "conclusion": c} for n, c in (
+                ("Record the killed sites on main", record), ("Report whether the slice reached main", report),
+                ("Grade the survivor routing on main", routing))]
+        # The recording step stays green on a refused push; the routing grade runs after the push.
+        push_refused = push_steps("success", "failure", "success")
+        routing_red = push_steps("success", "success", "failure")
+        # The graded name bare, as the CI umbrella publishes it, and as a caller's name, which it is not.
+        graded_names = ("nightly-status", "tests / nightly-status", "nightly-status / closures")
         routes: dict[str, Any] = {
             # N-postreview-merge-red: paginated check-runs across 2 pages on recarry_red.
             f"repos/{repo}/commits/{shas['recarry_red']}/check-runs?per_page=100&page=1": {
-                "total_count": 101,
+                "total_count": 103,
                 "check_runs": [{"id": 1, "name": "pr-contract", "status": "completed",
                                 "conclusion": "failure", "started_at": "2026-12-20T11:01:00Z",
                                 "completed_at": "2026-12-20T11:02:00Z"}] * 100,
             },
             f"repos/{repo}/commits/{shas['recarry_red']}/check-runs?per_page=100&page=2": {
-                "total_count": 101,
-                "check_runs": [{"id": 2, "name": "nightly-status", "status": "completed",
+                "total_count": 103,
+                "check_runs": [{"id": 2, "name": name, "status": "completed",
                                 "conclusion": "failure", "started_at": "2026-12-20T11:01:00Z",
-                                "completed_at": "2026-12-20T11:03:00Z"}],
+                                "completed_at": "2026-12-20T11:03:00Z"} for name in graded_names],
             },
             f"repos/{repo}/commits/{shas['recarry_red_p1']}/check-runs?per_page=100&page=1": {
-                "total_count": 2,
+                "total_count": 4,
                 "check_runs": [{"id": n, "name": name, "status": "completed",
                                 "conclusion": "success", "started_at": "2026-12-20T10:06:00Z",
                                 "completed_at": "2026-12-20T10:07:00Z"}
-                               for n, name in ((3, "pr-contract"), (6, "nightly-status"))],
+                               for n, name in enumerate(("pr-contract", *graded_names))],
             },
             f"repos/{repo}/commits/{shas['recarry_clean']}/check-runs?per_page=100&page=1": {
-                "total_count": 1,
-                "check_runs": [{"id": 4, "name": "pr-contract", "status": "completed",
+                "total_count": 2,
+                "check_runs": [{"id": n, "name": name, "status": "completed",
                                 "conclusion": "failure", "started_at": "2026-12-20T11:11:00Z",
-                                "completed_at": "2026-12-20T11:12:00Z"}],
+                                "completed_at": "2026-12-20T11:12:00Z"}
+                               for n, name in ((4, "pr-contract"), (8, "tests / nightly-status"))],
             },
             f"repos/{repo}/commits/{shas['recarry_clean_p1']}/check-runs?per_page=100&page=1": {
                 "total_count": 1,
@@ -1365,7 +1403,7 @@ def self_test() -> int:
                 "jobs": [
                     {"id": 4011, "name": "mutation-ledger (1/4)", "conclusion": "success",
                      "started_at": "2026-12-20T02:00:00Z", "completed_at": "2026-12-20T02:10:00Z"},
-                    {"id": 4012, "name": "mutation-ledger-push", "conclusion": "cancelled",
+                    {"id": 4012, "name": "mutation-ledger-push", "conclusion": "failure", "steps": push_refused,
                      "started_at": "2026-12-20T02:10:00Z", "completed_at": "2026-12-20T02:11:00Z"},
                 ],
             },
@@ -1377,7 +1415,12 @@ def self_test() -> int:
                 {"number": 15, "state": "open", "head": {"ref": "fix/diverged-pr", "sha": shas["behind_head"]}},
             ],
             **{f"repos/{repo}/pulls?state=all&head=tvofi:fix/{t}{sfx}&per_page=100&page=1": []
-               for t in ("behind", "diverged", "young", "aged", "future") for sfx in ("", "-pr")},
+               for t in ("behind", "diverged", "young", "aged", "future", *owed_near, "att-r2", "early-r2", "att", "early")
+               for sfx in ("", "-pr")},
+            # The attempts' tips were committed 2026-12-19T12:00:00Z: one base merged at that second, one before it.
+            **{f"repos/{repo}/pulls?state=all&head=tvofi:fix/{t}-pr&per_page=100&page=1": [
+                {"number": n, "state": "closed", "merged_at": at, "closed_at": at, "head": {"ref": f"fix/{t}-pr"}}]
+               for n, t, at in ((96, "att", "2026-12-19T12:00:00Z"), (97, "early", "2026-12-19T11:59:59Z"))},
             f"repos/{repo}/pulls?state=all&head=tvofi:fix/behind&per_page=100&page=1": [
                 {"number": 14, "state": "open", "merged_at": None, "closed_at": None, "head": {"ref": "fix/behind"}}],
             f"repos/{repo}/pulls?state=all&head=tvofi:fix/late&per_page=100&page=1": [
@@ -1457,8 +1500,9 @@ def self_test() -> int:
                   shas[k] for k in ("recarry_red", "recarry_clean", "noparent", "partial", "nomerge")},
               str(r1))
         check("postreview: paginated check-runs joined and nightly-status separated",
-              by_sha.get(shas["recarry_red"], {}).get("reddened_by_merge") == ["nightly-status", "pr-contract"]
-              and by_sha.get(shas["recarry_red"], {}).get("reddened_non_main") == ["pr-contract"],
+              by_sha.get(shas["recarry_red"], {}).get("reddened_by_merge")
+              == ["nightly-status", "nightly-status / closures", "pr-contract", "tests / nightly-status"]
+              and by_sha.get(shas["recarry_red"], {}).get("reddened_non_main") == ["nightly-status / closures", "pr-contract"],
               str(by_sha.get(shas["recarry_red"])))
         check("postreview null: inherited parent failure not counted as reddened",
               by_sha.get(shas["recarry_clean"], {}).get("reddened_by_merge") == [],
@@ -1475,6 +1519,9 @@ def self_test() -> int:
               and post("partial").get("unproven_at_parent1") == {
                   "closures": "no_run", "mutation": "cancelled", "typing": "unfinished"}
               and post("partial").get("merge_unfinished") == ["fast"], str(post("partial")))
+        check("postreview: a main-graded check unproven at the parent under its published name is not counted non-main",
+              post("recarry_clean").get("unproven_at_parent1") == {"tests / nightly-status": "no_run"}
+              and r1.get("unproven_non_main_count") == 2, str(post("recarry_clean")))
         check("postreview: a merge with no run is unmeasured",
               post("nomerge").get("measurement") == "no_runs_at_merge", str(post("nomerge")))
         check("postreview: counts hold only the proven merges, and unmeasured ones have their own",
@@ -1530,6 +1577,37 @@ def self_test() -> int:
               and r5.get("lost_ledger_min") == 10.0,
               str(r5))
 
+        pushes = {"refused": ("failure", push_refused), "routing red": ("failure", routing_red),
+                  "green": ("success", push_steps("success", "success", "success")), "no steps": ("cancelled", [])}
+        check("dispatch: the slice landed as its report step says, whatever the job concluded; no such step is unknown",
+              {k: flush_dispatch.landed({"conclusion": c, "steps": st}) for k, (c, st) in pushes.items()}
+              == {"refused": False, "routing red": True, "green": True, "no steps": None}
+              and flush_dispatch.landed({}) is None)
+        jobs_401 = f"repos/{repo}/actions/runs/401/jobs?filter=latest&per_page=100&page=1"
+
+        def dispatch_row(jobs: list[dict[str, Any]]) -> tuple[Any, ...]:
+            row = build_report(GhReader(run=_make_stub_gh({**routes, jobs_401: {"total_count": len(jobs), "jobs": jobs}}),
+                                        sleep=lambda _s: None), git, repo, since, until, "origin/main",
+                               selected=("N-dispatch-overreach",))["rows"]["N-dispatch-overreach"]
+            return row["items"][0]["lost_ledger_min"], row["lost_ledger_min"], row.get("unknown_landing_count")
+        shard, push_job = routes[jobs_401]["jobs"]
+        check("dispatch: a refused push loses its shards' minutes, a landed one none, an unread one is unknown and counted",
+              {k: dispatch_row([shard, {**push_job, "conclusion": c, "steps": st}]) for k, (c, st) in pushes.items()}
+              == {"refused": (10.0, 10.0, 0), "routing red": (0.0, 0.0, 0), "green": (0.0, 0.0, 0), "no steps": (None, 0.0, 1)}
+              and dispatch_row([{**shard, "conclusion": "failure"}]) == (0.0, 0.0, 0))
+        real_get = flush_dispatch.get
+        try:
+            sibling = {}
+            for k, (c, st) in pushes.items():
+                jobs = [shard, {**push_job, "conclusion": c, "steps": st}]
+                flush_dispatch.get = lambda url: ({"jobs": jobs, "total_count": 2} if "/jobs?" in url else  # noqa: B023
+                                                  {"event": "e", "created_at": "c", "conclusion": "x", "head_sha": "0" * 40})
+                sibling[k] = flush_dispatch.measure(401)["lost"]
+        finally:
+            flush_dispatch.get = real_get
+        check("dispatch: r10_rca_flush_dispatch.py measures the same loss",
+              sibling == {"refused": 10.0, "routing red": 0.0, "green": 0.0, "no steps": None}, str(sibling))
+
         # 6. N-orphaned-handoff.
         r6 = report["rows"]["N-orphaned-handoff"]
         topics = {i["topic"]: i for i in r6["items"]}
@@ -1557,8 +1635,14 @@ def self_test() -> int:
         check("orphan: the age window holds at its edge, and a tip newer than --until is unknown",
               why("young") == (False, "young", None) and why("aged") == (True, "stranded", "opener")
               and why("future") == (None, "tip_after_until", None), str([why("young"), why("aged"), why("future")]))
+        check("orphan: a topic whose return is a seat or state ref owes no pull request; one beside such a family does",
+              {why(t) for t in unowed} == {(False, "no_pr_owed", None)}
+              and {why(t) for t in owed_near} == {(True, "stranded", "opener")}, str([why(t) for t in (*unowed, *owed_near)]))
+        check("orphan: an attempt whose base merged at or after its tip is unknown under its own reason, never delivered",
+              why("att-r2") == (None, "attempt_base_merged", None) and why("early-r2") == (True, "stranded", "opener"),
+              str([why("att-r2"), why("early-r2")]))
         check("orphan: counts and open heads are what the items say",
-              (r6["orphaned_count"], r6["unknown_count"]) == (5, 2)
+              (r6["orphaned_count"], r6["unknown_count"]) == (10, 3)
               and [h["pr"] for h in r6["live_open_heads"]] == [12, 13, 14, 15],
               str({k: v for k, v in r6.items() if k != "items"}))
         lost_routes = {**routes, f"repos/{repo}/pulls?state=open&per_page=100&page=1": [
@@ -1736,7 +1820,7 @@ def self_test() -> int:
                 "jobs": [
                     {"id": 1, "name": "mutation-ledger (1/4)", "conclusion": "success",
                      "started_at": "2026-12-20T02:00:00Z", "completed_at": "2026-12-20T02:10:00Z"},
-                    {"id": 2, "name": "mutation-ledger-push", "conclusion": "success",
+                    {"id": 2, "name": "mutation-ledger-push", "conclusion": "success", "steps": pushes["green"][1],
                      "started_at": "2026-12-20T02:10:00Z", "completed_at": "2026-12-20T02:11:00Z"},
                 ],
             },
@@ -1784,6 +1868,17 @@ def self_test() -> int:
         check("orphan: a topic whose pull requests are unread is not_reached, never an item",
               [n["id"] for n in shut_row["not_reached"]] == ["orphan"] and bool(shut_errs)
               and "orphan" not in {i["topic"] for i in shut_row["items"]}, str(shut_row["not_reached"]))
+        base_key = next(k for k, v in routes.items() if v and re.search("head=tvofi:fix/att(-pr)?&", k))
+        base_rows = {}
+        for name, answer in (("unread", None), ("one unmerged too", [*routes[base_key], {**routes[base_key][0], "number": 99, "merged_at": None}])):
+            answers = {k: v for k, v in {**routes, base_key: answer}.items() if v is not None}
+            base_rows[name], _ = collect_orphaned_handoff(
+                GhReader(run=_make_stub_gh(answers), sleep=lambda _s: None), git, repo, parse_iso(until))
+        reasons = {k: {i["topic"]: i["reason"] for i in r["items"]}.get("att-r2") for k, r in base_rows.items()}
+        check("orphan: an attempt whose base's pull requests are unread is not_reached; one of several merged is enough",
+              reasons == {"unread": None, "one unmerged too": "attempt_base_merged"}
+              and "att-r2" in {n["id"] for n in base_rows["unread"]["not_reached"]}
+              and "att-r2" not in {i["topic"] for i in base_rows["unread"]["items"]}, str(reasons))
         far_dir = Path(tmp) / "far"
         far_dir.mkdir()
         far_sha = _git_init_fixture(far_dir, note="far")["young_sha"]

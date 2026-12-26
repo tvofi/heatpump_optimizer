@@ -84,3 +84,12 @@ E12-COVERAGE, E12-D12 and E12-D16 are accepted and do **not** gate the finders. 
 ## D11 re-cut (owner "yes", 2026-12-20)
 
 In round 11, D11-s3 held both M4 and M5 alone and reached 66 of 229 inventory rows; it was not stopped by its window. `resplit.py` now spreads M4/M5 over all three D11 seats by tool family, with no new seat: s1 takes `tools/audit/**`, s2 `tools/{pr,ci,plan,policy,release}/**`, s3 the rest. `check_scopes.py --scopes` at 533daacf8a: rc 0.
+
+## Seats added since round 11 (card E12-COVERAGE)
+
+`seats.py` copies box, placement, model and window from round 11's `SEATS.tsv`, which has no row for
+D2-s4, D3-s4, D7-s4 and D11-s4 to D11-s7: it prints those columns empty and exits 0. It also prints round
+11's box for D3-s1 to D3-s3, which moved. When `<BASE>` contains that cut, take every seat's box from
+`audit-find.js` BOXES, and before dispatch fill the other empty columns: D7-s4 owns D7.M7, which D7-s1's
+round-11 row (its model and window) was set for; D3's boxes B14 to B16 run no other dimension's seat, the
+condition under which round 11 drove 309 mutants a box. Null control: a seat round 11 had prints full.

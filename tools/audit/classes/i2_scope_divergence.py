@@ -15,7 +15,7 @@ over-scope direction (RCA-BULK-2) guarded by the strace recorder, so it is not
 counted as an open seam here.
 
 Usage:
-  python3 tools/audit/classes/i2_scope_divergence.py [--tree DIR] [--null | --perturb | --controls]
+  python3 tools/audit/classes/i2_scope_divergence.py [--tree DIR] [--null | --perturb | --broken | --controls]
 """
 from __future__ import annotations
 
@@ -49,10 +49,7 @@ def _required_round_files(root: Path) -> dict[str, list[str]]:
             rel_t = p.relative_to(root).as_posix()
             if rel_t.startswith("tools/audit/round"):
                 continue
-            try:
-                tree = ast.parse(p.read_text(encoding="utf-8", errors="replace"), rel_t)
-            except SyntaxError:
-                continue
+            tree = ast.parse(p.read_text(encoding="utf-8", errors="replace"), rel_t)
             doc_ids = set()
             for node in ast.walk(tree):
                 if isinstance(node, (ast.Module, ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
@@ -125,6 +122,12 @@ def main(argv: list[str]) -> int:
         sys.path.insert(0, str(HERE))
         import ratchet
         return ratchet.main(["--controls", "I2"])
+    if "--broken" in argv:  # a tool the scan cannot parse: it must exit non-zero, naming the file
+        root, script = _fixture(False)
+        (root / "tools").mkdir()
+        (root / "tools/broken.py").write_text("def (:\n", encoding="utf-8")
+        scan(root, script, check_plant=False)
+        return 0
     if "--null" in argv or "--perturb" in argv:
         root, script = _fixture("--perturb" in argv)
         seams = scan(root, script, check_plant=False)

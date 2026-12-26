@@ -5,7 +5,10 @@
   channel, or an orchestrator collecting several lanes' verdicts at once.
   `orphans` discharges a handoff by name only when that `fix/<t>` or
   `fix/<t>-pr` head carries the tip; a named head behind it is
-  `repair=update`.
+  `repair=update`. A topic whose return is a seat or state ref
+  (`topic_grammar.py`'s `owes_pr`) is skipped and counted, and a further attempt
+  whose base's pull request merged at or after its tip prints `ATTEMPT`,
+  uncounted as stranded.
   With `HPO_BUS_TRAIN_STATE` set, each merge verdict it posts is added to
   the merge train there (`merge_train.py add --auto`, one `BUS train-add`
   line; the output in `train-add.log`); a refused add never fails the post.

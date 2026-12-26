@@ -1,0 +1,59 @@
+#4332	2026-12-19T13:37:45Z	FRESH-REVIEW	prior=mutation-vacuous	next=merge	c61608198765..3b975923fabf	main=82fd691f5474
+#4333	2026-12-19T14:47:40Z	FRESH-REVIEW	prior=merge-conflict	next=coverage-ratchet	9b06298b6802..b6ef3c1abfd4	main=20d2f3a9e583
+#4333	2026-12-20T07:27:24Z	FRESH-REVIEW	prior=coverage-ratchet	next=mutation-survivors	b6ef3c1abfd4..5bef5ca87ee1	main=c5caddb84443
+#4333	2026-12-21T00:18:54Z	FRESH-REVIEW	prior=mutation-survivors	next=class-open	5bef5ca87ee1..b48b40157b05	main=488b1e37c3fe
+#4336	2026-12-19T23:06:10Z	FRESH-REVIEW	prior=class-open	next=merge-lossy	f2e38b24cf14..c87b3f8bf532	main=b792ae17528b
+#4336	2026-12-20T07:28:57Z	FRESH-REVIEW	prior=merge-lossy	next=merge	c87b3f8bf532..b195a528215f	main=c5caddb84443
+#4359	2026-12-21T11:00:54Z	FRESH-REVIEW	prior=carry-missing	next=merge	b22b0a739556..3d198e82409a	main=ba2e1192d8a9
+#4779	2026-12-23T22:48:47Z	FRESH-REVIEW	prior=ci-red	next=merge	87939e226e1c..e00b0b95e439	main=f7f259e2b425
+#4780	2026-12-23T12:00:27Z	FRESH-REVIEW	prior=ci-red	next=merge	9ab27f2811c6..828f8f76dd1b	main=6502411cdb45
+#4798	2026-12-21T21:33:58Z	FRESH-REVIEW	prior=product-tradeoff-regression	next=merge	e28b419a26c0..4681df893e98	main=89df4c1b29d8
+#4799	2026-12-21T21:36:04Z	FRESH-REVIEW	prior=merge	next=merge	791146bd7b0a..d74b1e1e1da5	main=89df4c1b29d8
+#4800	2026-12-21T22:14:39Z	FRESH-REVIEW	prior=absorb-verify	next=merge	3828ae963541..447c6de807a0	main=80bd02f88e8a
+#4805	2026-12-21T21:33:54Z	FRESH-REVIEW	prior=merge	next=merge	c665e02aafdf..b1546f3567d8	main=89df4c1b29d8
+#4807	2026-12-21T22:05:08Z	FRESH-REVIEW	prior=regression	next=tests-red	872e317d5620..54b6a58aeb0d	main=89df4c1b29d8
+#4807	2026-12-21T22:44:44Z	FRESH-REVIEW	prior=tests-red	next=merge	54b6a58aeb0d..1d6058bb6c9e	main=80bd02f88e8a
+#4808	2026-12-23T14:54:39Z	FRESH-REVIEW	prior=test-failure	next=merge	63d094e35e89..cfd6c77fc547	main=0c3dbf01df4c
+#4809	2026-12-21T22:26:04Z	FRESH-REVIEW	prior=merge	next=tests-red	5d68aa9b0770..8b2ac2127f1a	main=80bd02f88e8a
+#4810	2026-12-21T22:14:55Z	FRESH-REVIEW	prior=merge	next=harness	0fb23b749921..4c7418a5b6ef	main=80bd02f88e8a
+#4810	2026-12-21T23:29:24Z	FRESH-REVIEW	prior=harness	next=merge	4c7418a5b6ef..3fa62434a298	main=31b63d0796e6
+#4811	2026-12-23T04:13:55Z	FRESH-REVIEW	prior=mutation-vacuous	next=merge	221809091e10..0bcedc392066	main=c2f41ca8ac4e
+#4824	2026-12-22T10:40:03Z	FRESH-REVIEW	prior=fail-open	next=merge	0d170774027d..d9dc61c71f5c	main=241d4b36b1f5
+#4824	2026-12-22T13:20:16Z	FRESH-REVIEW	prior=merge	next=merge	d9dc61c71f5c..20ae20a8aee3	main=321b384aaaa8
+#4825	2026-12-22T23:32:15Z	FRESH-REVIEW	prior=logic-bug	next=merge	5eed7ceb4629..080e62597b8e	main=8f4e76a24cd2
+#4830	2026-12-23T22:02:25Z	FRESH-REVIEW	prior=class-open	next=merge	e7631e9abd61..fc812189c61a	main=b91f022aa323
+#4831	2026-12-23T07:35:31Z	FRESH-REVIEW	prior=harness	next=harness	4ec7b9e1455b..2e6ed66cae3b	main=733cc7fc7f6e
+#4831	2026-12-23T19:24:57Z	FRESH-REVIEW	prior=harness	next=merge	2e6ed66cae3b..f3af3930010e	main=219b6b722fb1
+#4834	2026-12-23T03:10:16Z	FRESH-REVIEW	prior=code-defect	next=class-open	ddc487de1fc4..42d95295b485	main=c2f41ca8ac4e
+#4834	2026-12-23T10:38:48Z	FRESH-REVIEW	prior=class-open	next=merge	42d95295b485..03121cd410c6	main=c696b9e58040
+#4839	2026-12-23T09:41:52Z	FRESH-REVIEW	prior=metric-gamed	next=merge	f446f34269da..6ca319baea0f	main=733cc7fc7f6e
+#4840	2026-12-23T15:12:37Z	FRESH-REVIEW	prior=ci-red	next=merge	c5a8801ae565..7befffc4e142	main=96384820e3c2
+#4841	2026-12-23T13:37:10Z	FRESH-REVIEW	prior=mutation-vacuous	next=merge	c0ebda6cf2b1..a6a0a90d2398	main=e24da1b7f0dc
+#4841	2026-12-23T21:07:08Z	FRESH-REVIEW	prior=merge	next=merge	a6a0a90d2398..dce744d5af28	main=d92805c868dc
+#4842	2026-12-23T19:44:23Z	FRESH-REVIEW	prior=mutation-vacuous	next=merge	24f868b24820..0cef5d1fad7b	main=d92805c868dc
+#4843	2026-12-24T05:23:34Z	FRESH-REVIEW	prior=merge	next=merge	c0d43e053a74..197f4dc99ba6	main=9737753e8f94
+#4848	2026-12-23T21:13:21Z	FRESH-REVIEW	prior=correctness	next=merge	c8d0f60023de..604d2b937e0b	main=01d958b47377
+#4849	2026-12-23T12:09:04Z	FRESH-REVIEW	prior=architecture-unsound	next=architecture-unsound	d064bb503b5a..80d94119ea65	main=69d36e5eaecb
+#4849	2026-12-24T13:41:30Z	FRESH-REVIEW	prior=architecture-unsound	next=merge	80d94119ea65..ed38a597b5ef	main=4230235afbe0
+#4851	2026-12-23T23:11:08Z	FRESH-REVIEW	prior=merge	next=merge	fbebb2f23b9f..cd003e1e1c1a	main=957fc661c1da
+#4852	2026-12-23T21:53:29Z	FRESH-REVIEW	prior=merge-conflict	next=merge	dd42e81ccac9..ba97b02c870c	main=6f5190171170
+#4853	2026-12-23T22:29:29Z	FRESH-REVIEW	prior=merge	next=merge	27de281a295b..6366e0810626	main=d8af6f334183
+#4854	2026-12-23T10:21:24Z	FRESH-REVIEW	prior=class-open	next=stress-unmeasured	28028f372e78..dd75ca236c95	main=0f2e930cbddc
+#4855	2026-12-24T07:11:55Z	FRESH-REVIEW	prior=merge	next=merge	e9454efe08a7..3333c94416fe	main=0ad00ad3c490
+#4856	2026-12-23T21:24:20Z	FRESH-REVIEW	prior=harness	next=merge	e5c4b6983888..0dd25df493cf	main=1f27f2b04431
+#4859	2026-12-24T04:51:09Z	FRESH-REVIEW	prior=merge	next=merge	1959104b715e..c8e0dd05b9a1	main=9f4fa043ef24
+#4862	2026-12-24T12:26:38Z	FRESH-REVIEW	prior=class-open	next=merge	9f3671265417..fea8c79dcf64	main=4230235afbe0
+#4867	2026-12-24T01:42:23Z	FRESH-REVIEW	prior=merge	next=merge	458342e47fa1..7220c9c20f5c	main=d46b45d39808
+#4872	2026-12-24T01:28:16Z	FRESH-REVIEW	prior=class-open	next=merge	95b3f25cce2d..f0120c095dea	main=9e8d9ab5f87b
+#4878	2026-12-24T04:32:03Z	FRESH-REVIEW	prior=merge	next=merge	3ba4f05cc006..db35ec771a91	main=9f4fa043ef24
+#4880	2026-12-24T08:26:56Z	FRESH-REVIEW	prior=merge	next=merge	c70ca3d1a86c..0869de2783ba	main=29be5a78490e
+#4885	2026-12-24T13:23:57Z	FRESH-REVIEW	prior=merge	next=merge	7958a613ee02..6c85489f0f6a	main=4230235afbe0
+#4887	2026-12-24T03:40:06Z	FRESH-REVIEW	prior=double-fix	next=merge	6dd7579000d7..d57bf754fcf0	main=7e94959af0a1
+#4892	2026-12-24T03:23:09Z	FRESH-REVIEW	prior=merge	next=merge	e463a13b970d..a1cc022c825f	main=7e94959af0a1
+#4897	2026-12-23T23:39:25Z	FRESH-REVIEW	prior=merge	next=merge	2ad32b993aa3..517410fc8fe1	main=0bd38e01a525
+#4907	2026-12-24T06:50:52Z	FRESH-REVIEW	prior=merge	next=merge	8fefed0c03cc..f57c26031647	main=0ad00ad3c490
+RESULT pairs=54
+RESULT CARRY=0 after_merge=0
+RESULT FRESH-REVIEW=54 after_merge=18
+RESULT undecidable=0 after_merge=0
+RESULT carry_then_blocked=0 after_merge=0
