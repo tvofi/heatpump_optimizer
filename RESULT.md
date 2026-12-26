@@ -13,7 +13,7 @@ structure rc=0 (132 s, logs/004.log)
 class_ratchet rc=0 (74 s, logs/005.log)
 check_scopes rc=0 (26 s, logs/006.log)
 entities rc=0 (1145 s, logs/007.log)
-arch_score: NOT RUN to its end yet: running for 6 min, last line: === architecture score calibration (R9-EG-A1) ===
+arch_score: NOT RUN to its end yet: running for 9 min, last line: === architecture score calibration (R9-EG-A1) ===
 typing_ruler: NOT RUN
 comment_ratchet: NOT RUN
 pd_rules_sync: NOT RUN
