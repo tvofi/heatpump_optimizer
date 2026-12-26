@@ -2418,9 +2418,9 @@ def _open_loop_plan_value(
     """The previous plan's own prediction for ``now``, or ``None``.
 
     Open-loop propagation (R9 D12-s1-01): a plant-state field whose probe is
-    omitted must not reach the solver as a never-advanced constant, so the
-    cycle seeds it from the previous plan's ``track``, or the one of that name,
-    at the step covering ``now``. Instants, not wall clocks — the step search is the one
+    omitted must not reach the solver as a never-advanced constant. The cycle
+    seeds it from the previous plan's ``track``, or the one of that name, at the
+    step covering ``now``. Instants, not wall clocks — the step search is the one
     ``get_current_action`` uses, so a DST transition cannot shift it (R9
     D14-s4-01). No plan, no trajectory or a plan that starts more than a step
     after ``now`` says nothing, and a probe reading always wins over this.

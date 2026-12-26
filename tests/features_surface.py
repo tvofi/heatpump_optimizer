@@ -266,7 +266,7 @@ R.check("a stove's heat handed in per group stays in its group; handed in for ot
         repr(_br_kw))
 _br_idle = _br_zg.zone_arrays((_br_slab, _br_replace(_br_rads, emitter_share=0.0)))
 with _br_np.errstate(all="raise"):
-    _br_direct = _br_say(_br_zp._unvalved_flows, _br_house, _br_idle, (0.5, 45.0, 0.0), _br_np.array([[24.0, 20.0]]),
+    _br_direct = _br_say(_br_zp._unvalved_flows, _br_house, _br_idle, _br_vs.StepLimits(0.5, 45.0, 0.0, -_br_math.inf), _br_np.array([[24.0, 20.0]]),
                          _br_np.array([45.0]), None, _br_np.array([2.0]), _br_zp._Step(0.0, 0.0, 35.0, None), 0.25)
 R.check("a group whose emitter takes no share gets no heat and stops no other group's",
         isinstance(_br_direct, tuple) and _br_direct[0].tolist() == [[2.0, 0.0]], repr(_br_direct))
@@ -767,7 +767,7 @@ _br_table("a descent is run once for one objective, start and bound arguments, e
 
 
 def _br_gap(capped, uncapped, baseline, end_cost=0.0, held_over=-4.0):
-    held = SimpleNamespace(model=None, config=SimpleNamespace(target_temp=21.0),
+    held = SimpleNamespace(model=None, target=21.0, config=SimpleNamespace(dt_hours=0.25),
                            _deferred_energy_cost=lambda *_args, caps, **_kw: uncapped if caps is None else capped)
     owner = next(cls for cls in vars(_br_opt).values() if isinstance(cls, type) and "_start_gap_cost" in vars(cls))
     with _BrSwap(_br_opt, _held_reference=lambda *_args: None):
@@ -838,7 +838,7 @@ _br_table("a run's answer is shared only where it takes its gradient from the ba
 def _br_replans(space_kw, dhw_kw, derate=0.3):
     """How often a hot-water plan is made again beside ``space_kw``, with room to spare in every step."""
     built = []
-    held = SimpleNamespace(_space_avail=None, _dhw_requirement=None, _combi_dhw_fraction=None, model=SimpleNamespace(
+    held = SimpleNamespace(_space_avail=None, _dhw_requirement=None, model=SimpleNamespace(
         params=SimpleNamespace(cop_partload_derate=derate, dhw_store=SimpleNamespace(combi=False))))
     owner = next(cls for cls in vars(_br_opt).values() if isinstance(cls, type) and "_co_optimize" in vars(cls))
     dhw = _br_np.array([dhw_kw])
@@ -875,7 +875,7 @@ _br_table("the house's two floors are the first two groups, the only one twice",
 
 def _br_unvalved(limits):
     """Whether 9 kW at two groups arrives whole, and whether some is refused."""
-    got = _br_zp._unvalved_flows(_br_house, _br_arrays, limits, _br_np.full((1, 2), 30.0), _br_np.array([45.0]), None, _br_np.array([9.0]),
+    got = _br_zp._unvalved_flows(_br_house, _br_arrays, limits and _br_vs.StepLimits(*limits, need_c=-_br_math.inf), _br_np.full((1, 2), 30.0), _br_np.array([45.0]), None, _br_np.array([9.0]),
                                  _br_zp._Step(0.0, 0.0, 40.0, None), 0.25)
     return bool(abs(got.emitter_kw.sum() - 9.0) < 1e-9), bool(_br_np.any(_br_np.asarray(got.refused) > 0.0))
 
@@ -1417,8 +1417,8 @@ def _ba_old(basis):
 
 
 # The basis is a figure in the users' stores: this row moves only with a new one.
-_br_table("a stored month of the fifth reference states its saving, and one of any other is of an old basis",
-          _ba_old, ((5.0,), False), ((4.0,), True), ((6.0,), True))
+_br_table("a stored month of the sixth reference states its saving, and one of any other is of an old basis",
+          _ba_old, ((6.0,), False), ((5.0,), True), ((7.0,), True))
 
 
 def _ba_memo(share):

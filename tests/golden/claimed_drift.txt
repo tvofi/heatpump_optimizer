@@ -71,22 +71,8 @@
 # next branch restates its own footprint, claims included.
 #
 #
-coord_all_features  # data/schedule and data/dhw_schedule (both []) leave, data/horizon ({}) enters: the payload carries each planned step once (D9-s2-01)
-coord_dhw  # data/schedule and data/dhw_schedule (both []) leave, data/horizon ({}) enters: the payload carries each planned step once (D9-s2-01)
-coord_grid_fee  # data/schedule and data/dhw_schedule (both []) leave, data/horizon ({}) enters: the payload carries each planned step once (D9-s2-01)
-coord_minimal  # data/schedule and data/dhw_schedule (both []) leave, data/horizon ({}) enters: the payload carries each planned step once (D9-s2-01)
-coord_pv_forecast_sensor  # data/schedule and data/dhw_schedule (both []) leave, data/horizon ({}) enters: the payload carries each planned step once (D9-s2-01)
-coord_two_zone  # data/schedule and data/dhw_schedule (both []) leave, data/horizon ({}) enters: the payload carries each planned step once (D9-s2-01)
-summer_dhw_only  # A: savings_percentage 5.881915->13.965207, predicted_savings 0.138044->0.327752, deferred_energy_cost 1.375384->1.185675; C: dhw_heating_cost 0.833493->0.833564
-valve_storage_flat_prices  # A: savings_percentage 19.427001->16.196762, predicted_savings 20.886603->17.413668, deferred_energy_cost -2.671827->0.801108; B: space_reasons cheap_price 73->68, preheat_weather 0->5; deferred_energy_cost down (-2.672 -> -2.838): #4450; baseline_cost up (107.513 -> 107.701), tank no longer charged: R12-SEAM-solver-tank-credit
-valve_storage_flat_prices  # deferred_energy_cost down (-2.672 -> -2.838): #4450; baseline_cost up (107.513 -> 107.701), tank no longer charged: R12-SEAM-solver-tank-credit
+valve_storage_flat_prices  # A: savings_percentage 19.427001->16.196762, predicted_savings 20.886603->17.413668, deferred_energy_cost -2.671827->0.801108; B: space_reasons cheap_price 73->68, preheat_weather 0->5; deferred_energy_cost down (-2.672 -> -2.838); baseline_cost up (107.513 -> 107.701), tank no longer charged: R12-SEAM-solver-tank-credit
 valve_storage_low_target  # A: savings_percentage 45.47343->45.957524, predicted_savings 58.157361->58.776483, deferred_energy_cost 26.052591->25.433468; baseline_cost up (127.893 -> 128.110): R12-SEAM-solver-tank-credit
-config_flow  # the setup and options pages of R12-SEAM-config-flow-input, as listed above
-away_setback  # deferred_energy_cost down (30.540 -> 29.526): #4450
-cool_rainy_summer  # one slab temperature by 1e-6: #4450
-dhw_cold_tank  # deferred_energy_cost up (32.862 -> 32.877): #4450
-horizon_48h  # deferred_energy_cost up (32.608 -> 32.779): #4450
-start_above_band  # deferred_energy_cost up (44.883 -> 46.006): #4450
 everything_on  # baseline_cost down (137.182 -> 131.565): R12-SEAM-solver-tank-credit
 shoulder_two_zone  # baseline_cost down (23.546 -> 22.728): R12-SEAM-solver-tank-credit
 tariff_plus_two_zone  # baseline_cost down (153.879 -> 147.516): R12-SEAM-solver-tank-credit
@@ -936,14 +922,6 @@ wood_two_tank_smart_write  # baseline_cost down (129.251 -> 128.251): R12-SEAM-s
 # move savings_percentage, predicted_savings and deferred_energy_cost (A;
 # shoulder also dhw_heating_cost, C) and no judged key, so they take no claim.
 
-# R12-SEAM-solver-objective (#4450): the ceiling is priced like the floor, and
-# the hot-water solve races the reference's 0.35x start in one zone too.
-# Measured by env_drift.py --all against the merge base, main -> branch; with
-# the ceiling's price put back, each named fixture reads main's plan. These
-# move under OpenBLAS's Haswell and SkylakeX kernels alike. capacity_tariff and
-# valve_storage_small_tank move under SkylakeX and Nehalem and not under
-# Haswell, so neither is named here; no coordinator capture moves.
-#
 # R12-SEAM-solver-tank-credit (ADR-R12-052), measured against #4871's head: every
 # two-floor fixture's reference opens where the plant holds its floors, which
 # moves baseline_cost; a valved store's plan moves with the price of the span.

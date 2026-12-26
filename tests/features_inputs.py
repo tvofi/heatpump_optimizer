@@ -89,7 +89,7 @@ R.check(
     heat_energy.combi_dhw_fraction([1.0], None, 1.0) is None
     and heat_energy.combi_dhw_fraction(None, [-1.0], 1.0) is None
     and heat_energy.combi_dhw_fraction([0.0, 0.0], [0.0, 3.0], 1.0) is None,
-    "a separate tank and a zero-round solve carry no series",
+    "a separate tank carries no series",
 )
 
 _CR_P = _ct_params()
@@ -149,11 +149,11 @@ def _cr_solve(rounds=None, combi=True, opt=None):
 
 
 _cr_opt, _cr_x = _cr_solve()
-_, _cr_0 = _cr_solve(rounds=0)
+_, _cr_0 = _cr_solve(combi=False)
 R.check(
     "combi recount (forecast, solve): the exchange's solve carries a fraction in (0, 1) and "
     "its hot-water cost is under the share of the predicted cost twice that fraction allows; "
-    "the zero-round solve carries none",
+    "a separate tank's carries none",
     isinstance(_cr_x.combi_dhw_fraction, float) and 0.0 < _cr_x.combi_dhw_fraction < 1.0
     and _cr_0.combi_dhw_fraction is None
     and _cr_x.dhw_heating_cost < _cr_x.predicted_cost * _cr_x.combi_dhw_fraction * 2.0,
@@ -163,7 +163,7 @@ _cr_act = _cr_opt.get_current_action(_cr_x, _cr_x.timestamps[0])
 _cr_act_0 = _cr_opt.get_current_action(_cr_0, _cr_0.timestamps[0])
 R.check(
     "combi recount: the current action carries the solve's fraction to the settlement; "
-    "with none (zero rounds, a separate tank) the key is absent",
+    "with none (a separate tank) the key is absent",
     _cr_act.get("combi_dhw_fraction") == _cr_x.combi_dhw_fraction
     and "combi_dhw_fraction" not in _cr_act_0 and "dhw_power" in _cr_act_0,
     f"{_cr_act.get('combi_dhw_fraction')} {sorted(_cr_act_0)[:4]}",
@@ -178,19 +178,24 @@ R.check(
     and {"solar_reduction_factor", "wind_anticipation_factor", "pre_heat_urgency"} <= set(_cr_act),
     f"{[_cr_bare.get(k) for k in ('solar_reduction_factor', 'wind_anticipation_factor', 'pre_heat_urgency')]}",
 )
-_, _cr_after = _cr_solve(rounds=0, opt=_cr_opt)
+_cr_after, _cr_new = _cr_solve(rounds=0, opt=_cr_opt)[1], _cr_solve(rounds=0)[1]
 R.check(
-    "combi recount: an optimizer's next solve with no exchange round carries no fraction from "
-    "its last one (the fraction is reset at each solve's first hot-water build)",
-    _cr_after.combi_dhw_fraction is None,
-    f"{_cr_after.combi_dhw_fraction}",
+    "combi recount: an optimizer's next solve carries no fraction from its last one: with no exchange round it publishes "
+    "what a new optimizer does, which is not the last one's",
+    _cr_after.combi_dhw_fraction == _cr_new.combi_dhw_fraction != _cr_x.combi_dhw_fraction,
+    f"{_cr_after.combi_dhw_fraction} {_cr_new.combi_dhw_fraction} {_cr_x.combi_dhw_fraction}",
 )
 def _cr_traced(fail_at=None):
-    """The exchange's day with every hot-water build's settled space flux captured;
-    ``fail_at``: the build count at which ``_dhw_build`` raises, after ``build``
-    has recorded that round's fraction."""
-    seen = {"nets": [], "draws": None, "dt": None}
-    build, exchange = _cr_om._dhw_build, _cr_om._combi_flux_exchange
+    """The exchange's day with every hot-water build's space flux captured, and the shipped plan's own;
+    ``fail_at``: the build count at which ``_dhw_build`` raises."""
+    seen = {"nets": [], "draws": None, "dt": None, "own": None}
+    arms = []
+    build, exchange, ships = _cr_om._dhw_build, _cr_om._combi_flux_exchange, _cr_om._shipped_arm
+
+    def traced_ships(opt, *a):
+        arm = ships(opt, *a)
+        arms.append((np.array(arm.walk[4]), _cr_om.combi_space_net_kw(opt.model.params.dhw_store, arm.walk[5], arm.flux, 0.25)))
+        return arm
 
     def traced_build(by, h, p_max, **kw):
         if kw.get("tank_exo_kw") is not None:
@@ -204,32 +209,36 @@ def _cr_traced(fail_at=None):
         seen["draws"] = np.array(draw_rates, dtype=float)
         return exchange(opt, h, planner, space_power, dhw_power, draw_rates, p_max)
 
-    _cr_om._dhw_build, _cr_om._combi_flux_exchange = traced_build, traced_exchange
+    _cr_om._dhw_build, _cr_om._combi_flux_exchange, _cr_om._shipped_arm = traced_build, traced_exchange, traced_ships
     try:
-        return _cr_solve()[1], seen
+        res = _cr_solve()[1]
+        seen["own"] = next(net for tank, net in arms if np.array_equal(tank, res.dhw_temp_trajectory))
+        return res, seen
     finally:
-        _cr_om._dhw_build, _cr_om._combi_flux_exchange = build, exchange
+        _cr_om._dhw_build, _cr_om._combi_flux_exchange, _cr_om._shipped_arm = build, exchange, ships
 
 
 _cr_tr, _cr_seen = _cr_traced()
-_cr_settled = heat_energy.combi_dhw_fraction(_cr_seen["draws"], _cr_seen["nets"][-1], _cr_seen["dt"])
+_cr_own = heat_energy.combi_dhw_fraction(_cr_seen["draws"], _cr_seen["own"], _cr_seen["dt"])
 _cr_first = heat_energy.combi_dhw_fraction(_cr_seen["draws"], _cr_seen["nets"][0], _cr_seen["dt"])
-_cr_flipped = heat_energy.combi_dhw_fraction(_cr_seen["draws"], -_cr_seen["nets"][-1], _cr_seen["dt"])
+_cr_flipped = heat_energy.combi_dhw_fraction(_cr_seen["draws"], -_cr_seen["own"], _cr_seen["dt"])
 R.check(
     "combi recount (solve): the published fraction is heat_energy's rule over the space flux "
-    "the last hot-water build was handed, the settled one, bitwise -- and that day's first "
+    "the shipped plan leaves in its own store walk, bitwise -- and that day's first "
     "round and its sign-flipped flux each give another fraction, so the pin tells them apart",
     len(_cr_seen["nets"]) >= 2
-    and _cr_tr.combi_dhw_fraction == _cr_settled
-    and _cr_first != _cr_settled and _cr_flipped != _cr_settled,
+    and _cr_tr.combi_dhw_fraction == _cr_own
+    and _cr_first != _cr_own and _cr_flipped != _cr_own,
     f"builds={len(_cr_seen['nets'])} published={_cr_tr.combi_dhw_fraction} "
-    f"settled={_cr_settled} first={_cr_first} flipped={_cr_flipped}",
+    f"own={_cr_own} first={_cr_first} flipped={_cr_flipped}",
 )
 _cr_fail, _cr_fail_seen = _cr_traced(fail_at=2)
 R.check(
-    "combi recount: a co-optimization pass that raises after a build publishes no fraction, "
-    "since the plan it returns is the pre-exchange one",
-    len(_cr_fail_seen["nets"]) >= 2 and _cr_fail.combi_dhw_fraction is None,
+    "combi recount: where the exchange raises after a build, the fraction published is that of the plan that ships all the "
+    "same, not the raising round's",
+    len(_cr_fail_seen["nets"]) >= 2
+    and _cr_fail.combi_dhw_fraction == heat_energy.combi_dhw_fraction(_cr_seen["draws"], _cr_fail_seen["own"], _cr_seen["dt"])
+    != heat_energy.combi_dhw_fraction(_cr_seen["draws"], _cr_fail_seen["nets"][-1], _cr_seen["dt"]),
     f"builds={len(_cr_fail_seen['nets'])} fraction={_cr_fail.combi_dhw_fraction}",
 )
 _, _cr_sep_0 = _cr_solve(rounds=0, combi=False)
