@@ -48,3 +48,4 @@
 1798249282 HB alive
 1798249470 HB waits for done-body
 1798249474 CKPT DONE 6a2c63ed62eea4664f915e3662053706851cb949 on handoff/r12-simplify-p12, body 28c5bcd39b30; names row r176/r177 not done (other groups' files); batch F: archscore hub_solve_writes runs out of memory, kills entities.py and arch_score_head.py snapshot 22572aa7c4ba
+1798249479 DONE finished
