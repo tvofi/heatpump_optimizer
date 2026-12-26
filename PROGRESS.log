@@ -127,3 +127,4 @@
 1798257241 HB waits for done-ent
 1798257502 HB alive
 1798257517 HB waits for done-ent
+1798257661 CKPT body_push refused by its predictor (D2 not on main): 40 reds against main, only D2's own mutation marks against D2. Body kept at handoff-wip/r12-simplify-p08-body b146f7b8, code at handoff/r12-simplify-p08 9e7ba119. Waiting for: publish by you, or D2 on main snapshot eaf26baa504f
