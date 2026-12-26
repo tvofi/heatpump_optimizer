@@ -1,3 +1,4 @@
 1798278821 INIT r12-ciproxy-d2-days17
 1798278831 HB waits for done-setup-d2
 1798278989 CKPT comparison run launched detached (many.sh, seventeen rows) snapshot 0d310ba67551
+1798278997 HB waits for done-d2-run
