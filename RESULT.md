@@ -20,7 +20,7 @@ card_drift rc=0 (5 s, logs/011.log)
 entities rc=0 (1647 s, inside tests/run.sh, logs/012.log)
 check_scopes rc=0 (34 s, logs/013.log)
 ha-floor rc=2 (15 s, logs/014.log)
-derive_closures: NOT RUN to its end yet: running for 12 min, last line: [07:37:51] record tests/features_plan.py
+derive_closures: NOT RUN to its end yet: running for 15 min, last line: [07:37:51] record tests/features_plan.py
 closure-check: NOT RUN
 self-test launch: NOT RUN
 self-test policy-lint-mutants: NOT RUN
