@@ -18,8 +18,8 @@ self-test launch rc=0 (0 s, logs/009.log)
 self-test policy-lint-mutants rc=0 (245 s, logs/010.log)
 self-test fragment-check rc=0 (0 s, logs/011.log)
 self-test probe-bridge rc=0 (0 s, logs/012.log)
-self-test round-metrics: NOT RUN to its end yet: running for 3 min, last line: no output yet
-self-test owner-only-launcher: NOT RUN
+self-test round-metrics rc=0 (208 s, logs/013.log)
+self-test owner-only-launcher rc=0 (72 s, logs/014.log)
 self-test owner-only-channel: NOT RUN
 self-test field-coverage: NOT RUN
 self-test push-script-decisions: NOT RUN
