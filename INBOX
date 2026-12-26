@@ -1,1 +1,2 @@
 1 1798243172 NOTE Also read, as part of this review: the trial join 7bc160e442e8 (handoff-wip/r12-batch-trial) resolves cycle_pass in supply_hold.py with batch F typed signature (HeatPumpOptimizerConfigEntry) and learn-freeze docstring. Say in the verdict whether that resolution holds.
+2 1798244076 STOP Your work is published: end the session now and free the place.
