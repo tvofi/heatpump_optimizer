@@ -25,3 +25,4 @@
 1798267835 HALT ended the run 29916
 1798267835 HALT ciproxy/d2-form-twice stays as the box published it, 5be5b3deb670
 1798267835 DONE STOPPED: The repair replaced what you measure: stop now and end.
+1798267843 CKPT STOP received; form.sh twice finished; publishing result snapshot 521311948db0
