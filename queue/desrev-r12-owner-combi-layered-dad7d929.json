@@ -1,0 +1,15 @@
+{
+  "id": "desrev-r12-owner-combi-layered-dad7d929",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "desrev-r12-owner-combi-layered-dad7d929",
+  "pr": null,
+  "head": null,
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/desrev-r12-owner-combi-layered-dad7d929.md",
+  "return_refs": [
+    "refs/heads/handoff/desrev-r12-owner-combi-layered-dad7d929",
+    "refs/heads/handoff-body/desrev-r12-owner-combi-layered-dad7d929"
+  ],
+  "created_at": "2026-12-26T12:13:21Z"
+}
