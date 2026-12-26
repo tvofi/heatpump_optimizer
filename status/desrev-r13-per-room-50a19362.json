@@ -1,6 +1,9 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker_conv": "cloud-5",
-  "updated_at": "2026-12-26T19:06:38Z",
-  "note": "claimed by cloud-5"
+  "pushed_refs": [
+    "refs/heads/design-verdict/r13-per-room"
+  ],
+  "updated_at": "2026-12-26T19:10:13Z",
+  "note": "approve 6cd95123469435842bf22e665a377206f8b98ac2"
 }
