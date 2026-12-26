@@ -19,6 +19,7 @@
   "_apply_cop_scale": "learning",
   "_apply_house_heat_loss_scale": "core",
   "_apply_learner_payloads": "learning",
+  "_clear_additive_learners": "core",
   "_apply_open_meteo": "core",
   "_async_drive_pumps": "core",
   "_async_first_refresh_light": "core",

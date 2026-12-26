@@ -13,8 +13,8 @@ cycle's readings in and publishes ``position`` to ``ThermalParameters``.
 from __future__ import annotations
 
 import math
-from collections.abc import Callable, Mapping
-from dataclasses import dataclass, field
+from collections.abc import Callable
+from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, NamedTuple
 from weakref import WeakKeyDictionary
 
@@ -114,7 +114,7 @@ class _Window:
 
     hour: float
     tank_c: float
-    predicted: np.ndarray = field(default_factory=lambda: np.zeros(len(GRID)))
+    predicted: np.ndarray | float = 0.0
     heat_kwh: float = 0.0
 
 
@@ -145,10 +145,7 @@ class EmitterEvidence:
     """The learner: scores, windows counted and the position are kept across a restart, the last day's readings are not."""
 
     def __init__(self) -> None:
-        self.ends: tuple[float, ...] = ()
-        self.scores = np.zeros(len(GRID))
-        self.windows = 0
-        self.index = 0
+        self._clear()
         self.reason: str | None = "collecting"
         self.follows = 0.0
         self.coldest_c: float | None = None
@@ -156,9 +153,16 @@ class EmitterEvidence:
         self._day: list[tuple[float, float, float]] = []
         self._over: list[tuple[float, float]] = []
         self._hour: float | None = None
-        self._resume = -math.inf
+        self._resume = 0.0
         self._slab_c: float | None = None
         self._drawn_kw: float | None = None
+
+    def _clear(self) -> None:
+        """Nothing scored, between no end points: the nameplate figure."""
+        self.ends: tuple[float, ...] = ()
+        self.scores: np.ndarray = np.zeros(len(GRID))
+        self.windows = 0
+        self.index = 0
 
     @property
     def position(self) -> float:
@@ -219,7 +223,7 @@ class EmitterEvidence:
         """Start again at the nameplate figure where the scores were taken between other end points."""
         ends = tuple(x for end in emitter_ends(p) for x in end)
         if self.ends and not np.allclose(self.ends, ends, rtol=1e-6, atol=0.0):
-            self.scores, self.windows, self.index = np.zeros(len(GRID)), 0, 0
+            self._clear()
         self.ends = ends
 
     def _predict(self, p: ThermalParameters, r: Reading, outlet_c: float, step_h: float) -> np.ndarray:
@@ -266,13 +270,13 @@ class EmitterEvidence:
 
     def load(self, raw: Any, p: ThermalParameters) -> None:
         """Take ``raw``'s stored fields: none where it is not whole or was taken between end points other than ``p``'s."""
-        self.ends, self.scores, self.windows, self.index = (), np.zeros(len(GRID)), 0, 0
+        self._clear()
         try:
             scores, ends, windows, position = (
                 np.array(raw["scores"], dtype=float), tuple(float(x) for x in raw["ends"]), int(raw["windows"]), float(raw["position"]))
         except (KeyError, TypeError, ValueError, OverflowError):
             return
-        if scores.shape != GRID.shape or len(ends) != 4 or not np.isfinite([*scores, *ends, position]).all() or windows < 0:
+        if scores.shape != GRID.shape or len(ends) != 4 or not np.isfinite([*scores, *ends, position]).all() or windows < 0 or scores.max() > 0.0:
             return
         self.scores, self.ends, self.windows, self.index = scores, ends, windows, int(np.abs(GRID - position).argmin())
         self._hold_ends(p)
@@ -284,20 +288,6 @@ _RECORDS: WeakKeyDictionary[Any, EmitterEvidence] = WeakKeyDictionary()
 def record_of(owner: Any) -> EmitterEvidence:
     """``owner``'s (a coordinator's) evidence, made on first use."""
     return _RECORDS.setdefault(owner, EmitterEvidence())
-
-
-def step(owner: Any, p: ThermalParameters, r: Reading) -> tuple[float, bool]:
-    """:meth:`EmitterEvidence.observe` on ``owner``'s record; the position to publish, and whether to save."""
-    record = record_of(owner)
-    closed = record.observe(p, r)
-    return record.position, closed
-
-
-def restore(owner: Any, stored: Mapping[str, Any], p: ThermalParameters) -> float:
-    """Take ``stored``'s evidence for ``owner``, inert where it has none; the position to publish."""
-    record = record_of(owner)  # kept: a cycle may have run while the store was read
-    record.load(stored.get("emitter_evidence"), p)
-    return record.position
 
 
 def diagnostics_view(record: EmitterEvidence, p: ThermalParameters) -> dict[str, Any]:

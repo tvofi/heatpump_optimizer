@@ -9179,14 +9179,14 @@ class _LearnPersist:
     _async_save_thermal_learning = Coord._async_save_thermal_learning
     _load_scalar_learners = Coord._load_scalar_learners
     _async_load_thermal_learning = Coord._async_load_thermal_learning
-    # The save path serialises through the same producer the snapshots
-    # use (T4a); a stub with its own dict would test a second format.
+    # The snapshots' own producer (T4a): a stub's dict would test a second format.
     _thermal_learning_payload = Coord._thermal_learning_payload
     _load_t4b_learners = Coord._load_t4b_learners
     _apply_cop_scale = Coord._apply_cop_scale
     _heat_loss_anchors = Coord._heat_loss_anchors
     _void_heat_loss_learners = Coord._void_heat_loss_learners
     _apply_learner_payloads = Coord._apply_learner_payloads
+    _clear_additive_learners = Coord._clear_additive_learners
     _refresh_model_corrections = lambda self: None  # no live sensors here; features_model.py pins the publish
 
     def __init__(self, store) -> None:

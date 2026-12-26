@@ -605,7 +605,8 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         "emitter_evidence/position": Domain("real", 0.0, 1.0, whole=_EMITTERS),
         "emitter_evidence/windows": _COUNT._replace(whole=_EMITTERS),
         "emitter_evidence/scores/#": Domain("real", hi=0.0, whole=_EMITTERS),
-        "emitter_evidence/ends/#": Domain("real", 0.0, whole=_EMITTERS),
+        "emitter_evidence/ends/#": Domain("real", 0.0, whole=_EMITTERS, unread=(
+            "re-derived from the configured end points; the load reads it to restart evidence scored between others")),
         "updated_at": _AT,
     },
     "price_model": {

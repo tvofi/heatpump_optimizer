@@ -12095,7 +12095,7 @@ R.check("the stored evidence comes back whole, and moved end points start it aga
 _oe_good = _oe_weak_house.as_dict()
 R.check("stored evidence that is not whole is none",
         all(_oe_load(raw, _oe_two).as_dict() == _oe_ev.EmitterEvidence().as_dict() for raw in (
-            None, {}, 3, {**_oe_good, "scores": [0.0]}, {**_oe_good, "scores": [float("nan")] * 11}, {**_oe_good, "ends": [1.0]}, {**_oe_good, "windows": -1},
+            None, {}, 3, {**_oe_good, "scores": [0.0]}, {**_oe_good, "scores": [float("nan")] * 11}, {**_oe_good, "ends": [1.0]}, {**_oe_good, "windows": -1}, {**_oe_good, "scores": [1.0] * 11},
             {**_oe_good, "windows": "x"}, {**_oe_good, "position": None})))
 
 # The voids.
@@ -12149,8 +12149,9 @@ def _oe_window(tanks, heat, p=_oe_tank):
     return learner
 
 
-# The window's arithmetic, worked by hand: 0.58 kWh/K of tank from 38 to 36 degC, 6.96 W/K of loss to a 20 degC room, 2 kW or none for an hour;
-# the slab from 21.88 degC (0.18 kW/K of configured loss over 24 K, through 1.5 kW/K); 0.1 kWh, 30 % and 25 % of error.
+# The window's arithmetic, worked by hand. The tank is 0.58 kWh/K, from 38 to 36 degC, with 6.96 W/K of loss to a 20 degC room.
+# The pump gives 2 kW or nothing for an hour. The slab starts from 21.88 degC (0.18 kW/K of configured loss over 24 K, through 1.5 kW/K).
+# The errors allowed are 0.1 kWh, 30 % and 25 %.
 _oe_warmed, _oe_rested = _oe_window((38.0, 37.0, 36.0), 2.0), _oe_window((38.0, 37.0, 36.0), 0.0)
 R.check("one window's score: the tank's fall, the pump's heat and the standing loss against each position's draw, within the readings' error",
         _oe_np.allclose(_oe_warmed.scores[[0, 5, 10]], (-105.68571, -45.27788, -17.74458), atol=2e-5)
