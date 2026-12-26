@@ -297,3 +297,5 @@
   ok   6d refuses an UNDER-SCOPED INERT a new top-level import adds: the module runs in the recording's process (the import-edge arm, #3345)
   ok   --apply-inert writes no entry for the import-edge arm's INERT module, which it cannot clear: the prediction stands, its INERT_EXCEPT repair named
   ok   an UNDER-SCOPED prediction names --single for its scripts, not ci-autofix.md's wait (M3)
+  ok   an UNCLASSIFIED prediction names the classification, a closure or INERT (M3)
+  ok   and a quiet diff prints no repair (null control)

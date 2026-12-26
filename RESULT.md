@@ -6,7 +6,7 @@ main=659aa761a9d82437857193287e2270798c9fe431
 tree=273f38b00528bbbd63237eb98f564c197a3fb8dc
 
 entities rc=0 (1708 s, logs/000.log)
-prepr-selftest: NOT RUN to its end yet: running for 22 min, last line: ok   an UNDER-SCOPED prediction names --single for its scripts, not ci-autofix.md's wait (M3)
+prepr-selftest: NOT RUN to its end yet: running for 25 min, last line: ok   and a quiet diff prints no repair (null control)
 
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
 VERDICT: INCOMPLETE
