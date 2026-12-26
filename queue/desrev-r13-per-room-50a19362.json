@@ -1,0 +1,14 @@
+{
+  "id": "desrev-r13-per-room-50a19362",
+  "role": "design-reviewer",
+  "model": "pro",
+  "topic": "r13-per-room",
+  "pr": null,
+  "head": "50a19362678f029a540afa6ae3e907241fd0f29c",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/desrev-r13-per-room-50a19362.md",
+  "return_refs": [
+    "refs/heads/design-verdict/r13-per-room"
+  ],
+  "created_at": "2026-12-26T19:05:29Z"
+}
