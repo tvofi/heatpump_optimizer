@@ -1,3 +1,4 @@
 1798244661 INIT r12-ciproxy-d2-abl-bld23-rows-old
 1798244665 HB alive
 1798244690 CKPT late.sh rows-old started detached, log /root/d2-late.log, head ca1c6d0f8a93145df550bb0c81076331cc5ecce2, python 3.14.7 numpy 2.5.5 snapshot 279fe0bd0698
+1798244697 HB waits for done-d2-rows-old
