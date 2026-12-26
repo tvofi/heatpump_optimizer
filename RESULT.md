@@ -508,4 +508,4 @@ NOTE the plan names no coverage, no stress, no mutation: ask another record or G
 REASON: run.sh rc=1: FAIL no scenario exceeds its own recorded cost by the budget factor  [winter/tariff+cycle at 259.7x its reference vs its own budget 207.3x (recorded 69.1x x 3); confirmed at median 266.2x over 3 re-solves (min 265.6x, max 276.2x); winter/tariff+pv+cycle at 254.1x its reference vs its ow
 REASON: ha-floor rc=2: error: File not found: `tests/hastub/homeassistant/package_constraints.txt`
 REASON: self-test mutant-driver-anchors rc=1: FAIL R6_more_info_instead_of_nav: anchor occurs once in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
-VERDICT: INCOMPLETE
+VERDICT: FAIL
