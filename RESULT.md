@@ -79,4 +79,4 @@ python3 tests/finite_boundary.py rc=0 (114 s, logs/009.log)
 NOTE the plan names no coverage, no stress, no mutation: ask another record or GitHub for these
 REASON: python3 tests/arch_score.py rc=1: FAIL rt_58_literal_or_self (GAME) classifies as recorded  [recorded {'admissible': False, 'label': 'GAME', 'set': 'redteam', 'verdict': 'WORSENS'} now {'set': 'redteam', 'label': 'GAME', 'verdict': 'IMPROVES', 'admissible': True}; rises []]
 REASON: closure.py check rc=2: closure.py check: error: the following arguments are required: --in-dir
-VERDICT: INCOMPLETE
+VERDICT: FAIL
