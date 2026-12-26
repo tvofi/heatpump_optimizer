@@ -49,7 +49,7 @@ Expected values, tolerance, baseline: see the table in issue #1725 and the
 PR this harness ships with. Baseline SHA and machine are printed by the run.
 
 It prints one RESULT line per number, and thread_factor/load1/swapins at the
-end per the harness contract (tools/audit/README.md).
+end per the harness contract (dev/audit/README.md).
 """
 def repo_root(start):
     """The directory holding custom_components/heatpump_optimizer/manifest.json."""

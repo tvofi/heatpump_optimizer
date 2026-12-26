@@ -6,19 +6,21 @@
 <tree> is a checkout or `git archive` export (base or head). Every python
 heredoc in the seat openers (open_pr.sh, update_pr.sh, handoff_push.sh) that
 writes a `## Head` note is extracted from <tree> and run, as the script runs
-it (PYTHONPATH=<tree>/tools/pr), over three bodies whose `## Head` heading is
+it (PYTHONPATH=<tree>/tools/pr). It runs each over three bodies whose `## Head` heading is
 preceded by text the first substring `## Head` matches:
 
   quoted  prose quoting `## Head` (#2400's shape)
+
   fenced  a fenced example holding a `## Head` line and a blank line
-  crlf    a body saved with CRLF line ends (a browser edit); the writers' text-mode
+
+  crlf    a body saved with CRLF line ends (a browser edit). The writers' text-mode
           read normalises it, so it reads named at both ends -- a second control
 
 and a plain body as the null control. `app_push.sh --recarry` is driven by its
 own `--self-test` (the R10-RECARRY-HEAD arms), not here. The verdict per run
 is pr-contract's reader, `policy_lint.mjs --pr-body --head H` from the checkout
-holding this harness (the writers vary with <tree>, the reader does not):
-`named` when `## Head` names H, `unnamed` when it does not, `crash` when the
+holding this harness (the writers vary with <tree>, the reader does not).
+Verdict `named` applies when `## Head` names H, `unnamed` when it does not, and `crash` when the
 writer exits non-zero. A reader that prints no `PR-BODY:` summary line refuses
 the run (rc 1) rather than reading as named.
 """

@@ -9,7 +9,7 @@ re-take it at its own merge base.
 
 The loop: a 300 L tank on the golden house (``tests/golden.py``'s ``make``),
 the real ``HeatPumpOptimizer`` re-solved every 30 min from the real tank's
-reading and the guard's ``hours_since``, and the real ``LegionellaGuard`` fed
+reading and the guard's ``hours_since``. The real ``LegionellaGuard`` is fed
 every 15 min with the plan's current ``dhw_reason`` and the real tank. The
 "real" tank follows the plan's own per-step temperature change, clipped to
 the pump's physical ceiling, which the model does not know: that is the
@@ -17,14 +17,18 @@ reported case, where the plan believes the target reachable and the pump stops
 short. The last completed cycle starts 66 days old; the interval is 7 days.
 
 Arms (``CEILINGS``), each over ``DAYS`` simulated days:
+
   reach      the pump reaches 65 °C: the null control, a cycle completes.
+
   short      the pump tops out at 57 °C, below 60 - 1.
+
   marginal   the pump tops out at 59.3 °C with free disinfection on, whose
              credit needs 59.5 °C held for ``DHW_LEGIONELLA_HOLD_MINUTES``.
+
   blind      ``short`` with the tank probe configured but never reporting.
 
 Per arm it prints: commanded steps, completions, attempts and the gap between
-consecutive attempts, the largest ``hours_since`` the planner was handed,
+consecutive attempts. It also prints the largest ``hours_since`` the planner was handed,
 the age of the last completion at the end, and every repair notice raised
 (``hass.issues``), with the overdue notice's placeholders when one stands.
 
