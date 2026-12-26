@@ -1,6 +1,6 @@
 {
   "worker": "cloud-6",
-  "updated_at": "2026-12-26T19:31:50Z",
+  "updated_at": "2026-12-26T19:37:39Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 1,
@@ -8,7 +8,7 @@
     "prepr-r12-gov-policy-dedup-v2",
     "fix-r12-owner-setup-tests-p1"
   ],
-  "load_avg": 10.44,
-  "mem_free_mb": 14581,
-  "note": "completed prepr-r12-eval-regret-installs; 2 active"
+  "load_avg": 4.27,
+  "mem_free_mb": 14793,
+  "note": "2 active jobs running"
 }
