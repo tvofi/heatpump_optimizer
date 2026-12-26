@@ -1,5 +1,5 @@
 {
-  "_doc": "The installs that sent a diagnostics bundle, one entry per bundle: an opaque install label (never an address, a name or an entity id), the bundle's date, the round whose D15 seats read it, the steps of dev/governance/dimensions/D15.md run on it (that round's rotation.json coverage other than none) and the tracked evidence that names it. `python3 tools/audit/enumerate.py d15-installs` prints it and refuses an entry whose evidence is not in the tree. A round appends its bundles here in its register pull request; a round with none reports 0 of the lines printed.",
+  "_doc": "The installs that sent a diagnostics bundle, one entry per bundle: an opaque install label (never an address, a name or an entity id), the bundle's date, the round whose D15 seats read it, the steps of dev/governance/dimensions/D15.md run on it (that round's rotation.json coverage other than none) and the tracked evidence that names it. `python3 tools/audit/enumerate.py d15-installs` prints it and refuses an entry whose evidence is not in the tree. `described` holds installs known only by description (configuration only, `true` for a mapped entity), which `tools/replay/install_replay.py` builds as synthetic houses. A round appends its bundles here in its register pull request; a round with none reports 0 of the lines printed.",
   "bundles": [
     {
       "install": "install-1",
@@ -15,5 +15,14 @@
       ],
       "evidence": "dev/audit/rounds/round10/D15/s1/intake.py"
     }
+  ],
+  "described": [
+    {"install": "issue-3225", "config": {"space_setpoint_entity": true, "space_setpoint_unit": "return", "compressor_modulation": "on_off", "pump_duty_mode": "control", "heat_pump_duty_entity": true, "heat_pump_backup_heater_entity": true, "mixing_valve_mode": "manual", "dhw_combi_tank_enabled": true, "dhw_combi_tank_type": "internal_coil", "heat_pump_switch_entity": true, "heat_pump_mode_entity": true, "pv_enabled": true, "pv_peak_kw": 6.0}},
+    {"install": "issue-3289", "config": {"compressor_modulation": "on_off", "heat_pump_switch_entity": true, "pv_enabled": true, "pv_peak_kw": 5.0}},
+    {"install": "issue-4001", "config": {"immersion_feedback_enabled": true, "dhw_tank_volume": 750.0, "mixing_valve_mode": "manual", "dhw_combi_tank_enabled": true, "wood_tank_top_entity": true, "wood_tank_bottom_entity": true, "wood_tank_volume": 750.0, "upper_floor_emitter": "radiators", "lower_floor_emitter": "radiators", "pv_enabled": true, "pv_peak_kw": 8.0}},
+    {"install": "issue-4242", "config": {"pump_duty_mode": "observe", "heat_pump_duty_entity": true}},
+    {"install": "issue-4244", "config": {"pv_enabled": true, "pv_peak_kw": 7.0, "pv_forecast_entities": true, "room_source_a_kind": "masonry", "room_source_a_zone": "both", "room_source_a_surface_entity": true}},
+    {"install": "issue-4239", "config": {}},
+    {"install": "issue-3616", "config": {"heat_pump_dhw_booster_entity": true, "dhw_tank_volume": 500.0, "buffer_tank_temp_entity": true, "room_temperature_entities": true, "pv_enabled": true, "pv_peak_kw": 6.0}}
   ]
 }
