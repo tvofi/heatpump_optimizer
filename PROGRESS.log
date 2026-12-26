@@ -1,3 +1,4 @@
 1798245936 INIT r12-ciproxy-d2-ca2af75a-gate-1of4
 1798245944 HB alive
 1798246061 CKPT plan written (11 scripts), starting whole.py run part 1/4 snapshot b8768184f656
+1798246068 HB waits for done-ciproxy-d2-gate-1of4
