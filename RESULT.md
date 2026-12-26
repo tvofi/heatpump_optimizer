@@ -15,7 +15,7 @@ policy_lint rc=0 (77 s, logs/006.log)
 closure no-copies rc=0 (11 s, logs/007.log)
 structure rc=0 (45 s, logs/008.log)
 class_ratchet rc=0 (87 s, logs/009.log)
-run.sh: NOT RUN to its end yet: running for 99 min, last line: [03:09:53] start  python3 tests/cycle_lane.py
+run.sh: NOT RUN to its end yet: running for 102 min, last line: [03:14:13] start  python3 tests/typing_ruler.py
 features: NOT RUN
 features_actuation: NOT RUN
 features_cycle: NOT RUN
