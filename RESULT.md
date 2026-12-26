@@ -28,7 +28,7 @@ features_dhw rc=0 (7 s, logs/019.log)
 features_inputs rc=0 (68 s, logs/020.log)
 features_model rc=0 (146 s, logs/021.log)
 features_plan rc=0 (835 s, logs/022.log)
-features_surface: NOT RUN
+features_surface rc=0 (87 s, logs/023.log)
 golden: NOT RUN
 guard_pins: NOT RUN
 harness_headers: NOT RUN
