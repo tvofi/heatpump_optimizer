@@ -14306,7 +14306,10 @@
     "next_step": "dispatch fixer.md",
     "pr": null,
     "note": "plan r12 revision 16; overlap admitted (R12-TEXT-docs-mechanics, R12-TEXT-card, R12-TEXT-verify-card): Plan revision 21 (0a305e1fa3): row added with its edges."
-   }
+   },
+   "carry": [
+    "From P17's first review (probe/pre-simplify-p17-a0da6e41-local f2829105). Against origin/main P17's head conflicts in tests/entities.py, tests/features_cycle.py and tests/features_frozen_budgets.json; the conflicts are P16's commits, resolved where P16 lands."
+   ]
   },
   {
    "group": "R12-OWNER-EMITTER-P2",
@@ -14437,7 +14440,8 @@
     "note": "plan r12 revision 21; overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-verify-strings, R12-TEXT-verify-comments, R12-MOVE-M8-LEARNER-STATE, R12-SIMPLIFY-P11, R12-SIMPLIFY-P14, R12-OWNER-EMITTER-P2): Plan revision 21 (0a305e1fa3): row added with its edges."
    },
    "carry": [
-    "From the review of the released-plan-faults record (Fix review: merge ed1722ab14545f1079adc553b05b9e030cfadf15, probe/pre-rca-released-plan-faults-ed1722ab-local 9b5db9a1). docs/configuration.md at v11.2.0 already says two tanks in one shell are not a combi tank and are set up as two tanks; part 0's setup text builds on that sentence (the gap is a layered store in one vessel)."
+    "From the review of the released-plan-faults record (Fix review: merge ed1722ab14545f1079adc553b05b9e030cfadf15, probe/pre-rca-released-plan-faults-ed1722ab-local 9b5db9a1). docs/configuration.md at v11.2.0 already says two tanks in one shell are not a combi tank and are set up as two tanks; part 0's setup text builds on that sentence (the gap is a layered store in one vessel).",
+    "From P17's first review (probe/pre-simplify-p17-a0da6e41-local f2829105). Plan row revision 21 asks P17 to draw the combi store as one tank from the stored kind that P0 brings, with new browser rows; P17's branch does not hold it, and the row merges behind P0."
    ]
   },
   {
@@ -14857,7 +14861,7 @@
    "source": "user",
    "wave": 12,
    "resume": {
-    "stage": "in-review",
+    "stage": "in-progress",
     "branch": null,
     "commit": "b87e6089f62b43a0953a37e865aa75f6af0e3179",
     "last_step": null,
@@ -14867,7 +14871,8 @@
    },
    "carry": [
     "Coordinator 25 December: this row takes the FLOW condition of the special-case judge (audit/r12-special-cases-judge): a plan from groups the setup flow stored.",
-    "P17 is DONE at a0da6e4118a97e2afd0b6ac0aa26412d3d3454b7 (handoff/r12-simplify-p17), in opus review; pictures with tvofi, nothing of it lands before that answer. P16 (8d5cf27619) lands in batch H, where its conflict with main is resolved in the join; no re-cut. The size-bound checks (entities, architecture score, stress) are run on the head that follows P16's join."
+    "P17 is DONE at a0da6e4118a97e2afd0b6ac0aa26412d3d3454b7 (handoff/r12-simplify-p17), in opus review; pictures with tvofi, nothing of it lands before that answer. P16 (8d5cf27619) lands in batch H, where its conflict with main is resolved in the join; no re-cut. The size-bound checks (entities, architecture score, stress) are run on the head that follows P16's join.",
+    "From P17's first review (probe/pre-simplify-p17-a0da6e41-local f2829105). Fix review: blocked a0da6e4118a97e2afd0b6ac0aa26412d3d3454b7 card-regression: the hot-water circulation pump's pipe meets the pump sideways in every plant that has one, and the plumbing editor throws on a plant without other_inlet; the base does neither. Repair job fix-r12-simplify-p17-r2. tests/entities.py, the architecture score, tests/arch_score_head.py and tests/stress.py are unread and owed before a merge."
    ]
   },
   {
