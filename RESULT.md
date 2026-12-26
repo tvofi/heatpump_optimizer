@@ -5,8 +5,8 @@ target=33a9a0e73d92e8fcc9f8fa9d3b9668a3e374b916
 main=bb113e71a625d0147772f1ef50977e09192b802e
 tree=71ee010fef29bebd7746b78a54682b9dea12f261
 
-pd_restore: NOT RUN
-pd_policy_lint: NOT RUN
+pd_restore rc=0 (3 s, logs/000.log)
+pd_policy_lint rc=0 (72 s, logs/001.log)
 pd_policy_lint_report: NOT RUN
 pd_hooks: NOT RUN
 structure: NOT RUN
