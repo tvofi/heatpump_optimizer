@@ -3990,6 +3990,7 @@ def replay_reach(files: list[str], cost_files: tuple[str, ...] | None = None) ->
     """The changed paths that reach the timed replay lane, in input order."""
     cost = replay_cost_files() if cost_files is None else cost_files
     reach = {REPLAY_PACKAGE + f for f in (*cost, "optimizer.py")} | {REPLAY_LANE}
+    reach.add("tools/replay/install_replay.py")  # its self-test is a step of the lane
     return [f for f in files if f in reach or _REPLAY_FIXTURE.match(f)]
 
 
