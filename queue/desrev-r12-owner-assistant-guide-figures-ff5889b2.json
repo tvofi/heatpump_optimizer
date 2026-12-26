@@ -1,0 +1,14 @@
+{
+  "id": "desrev-r12-owner-assistant-guide-figures-ff5889b2",
+  "role": "design-reviewer",
+  "model": "pro",
+  "topic": "r12-owner-assistant-guide-figures",
+  "pr": null,
+  "head": "ff5889b2d4a4d7fac2c3cd25b36c17996a9f0889",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/desrev-r12-owner-assistant-guide-figures-ff5889b2.md",
+  "return_refs": [
+    "refs/heads/design-verdict/r12-owner-assistant-guide-figures"
+  ],
+  "created_at": "2026-12-26T17:16:11Z"
+}
