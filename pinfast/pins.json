@@ -29,6 +29,11 @@
     "old": "    return drops",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/zone_solver.py:zone_configs GUARD_OFF 792d6825": {
+    "killed_by": "tests/features_actuation.py",
+    "old": "    if (gone := _until_return(config)) is config:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2."
+  },
   "custom_components/heatpump_optimizer/zone_solver.py:zone_state RETURN_DEL ba6e8525": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return air_c, [state.slab_temperature] * len(air_c)",
