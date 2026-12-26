@@ -299,22 +299,6 @@ def _same(stored: object, solved: object) -> bool:
     return stored == solved
 
 
-def settings_proof(stored: dict, keys: list[str], probe_read: set[str], solved) -> list[str]:
-    """Why the named stored keys did not reach the solve; empty when they all did."""
-    problems: list[str] = []
-    for key in keys:
-        if key not in probe_read:
-            problems.append(f"{key} was never read")
-        elif solved is None:
-            problems.append("the coordinator built no configuration")
-            break
-        else:
-            held = getattr(solved, key) if key in type(solved).__dataclass_fields__ else solved.get(key)
-            if not _same(stored.get(key), held):
-                problems.append(f"{key} is stored {stored.get(key)!r} but solved {held!r}")
-    return problems
-
-
 # --- one row, in its own interpreter, in one tree -----------------------------
 
 
@@ -374,7 +358,8 @@ def described_row(tree: Path, label: str, description: dict, day: str, work: Pat
 
 
 def settings_proof_from(out: dict, cfg: dict, keys: list[str]) -> list[str]:
-    """``settings_proof`` over a child's report: the keys it read and their held values."""
+    """Why the named stored keys did not reach the solve, from a child's report of what
+    it read and what it held; empty when they all did."""
     problems = []
     for key in keys:
         if key not in out["read"]:
