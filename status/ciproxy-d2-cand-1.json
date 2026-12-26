@@ -1,8 +1,6 @@
 {
-  "id": "ciproxy-d2-cand-1",
   "state": "claimed",
-  "worker": "cloud-5",
-  "updated_at": "2026-12-26T12:10:27Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-5"
+  "worker_conv": "c56f5b1d5dbac3719846f9e6a6e6991f",
+  "updated_at": "2026-12-26T12:11:07Z",
+  "note": "claimed"
 }
