@@ -62,3 +62,7 @@
 00:31:04 KILLED custom_components/heatpump_optimizer/comfort_floor.py:42 RETURN_DEL by tests/typing_ruler.py (22s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 00:31:07 KILLED custom_components/heatpump_optimizer/slot_drivers.py:180 GUARD_OFF by tests/features_surface.py (33s): simulate_plan with wood slots (50.0 l, no wood fuel configured) is refused as simulate_plan_wood_fuel_not_ready (#3798)
 00:31:15 KILLED custom_components/heatpump_optimizer/slot_drivers.py:189 BOOLOP by tests/features_surface.py (33s): simulate_plan with wood slots (50.0 l, no wood fuel configured) is refused as simulate_plan_wood_fuel_not_ready (#3798)
+00:31:53 KILLED custom_components/heatpump_optimizer/slot_drivers.py:160 RETURN_DEL by tests/features_surface.py (93s): the reported house heats at the dearest price for a floor it is above now: the reason is the later floor, and it names the upper zone, its minimum, and where an
+00:31:56 crash only custom_components/heatpump_optimizer/slot_drivers.py:243 CMP_BOUND under tests/features_surface.py: IndexError: list index out of range
+00:32:18 harmless comment under tests/guard_pins.py: LIVES 11s
+00:32:18 KILLED custom_components/heatpump_optimizer/slot_drivers.py:243 CMP_BOUND by tests/guard_pins.py (11s): R11-D3-PINS-solver f3126cd4 one-step plan read early; R11-D3-PINS-solver f58c6d03 pre-horizon gap of one step

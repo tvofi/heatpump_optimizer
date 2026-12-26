@@ -14,6 +14,11 @@
     "old": "        if required is None:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to a failed check, at which the run was ended."
   },
+  "custom_components/heatpump_optimizer/slot_drivers.py:_first_run RETURN_DEL 1aa52eb0": {
+    "killed_by": "tests/features_surface.py",
+    "old": "    return range(start, heats.index(False, start) if False in heats[start:] else len(heats))",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_surface.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
   "custom_components/heatpump_optimizer/slot_drivers.py:judge_runs BOOLOP e95027c3": {
     "killed_by": "tests/features_surface.py",
     "old": "            _missed_floor(zone, kept, without, times, dt_hours) if term == FLOOR and most > 0 else None)",
@@ -28,5 +33,10 @@
     "killed_by": "tests/features_surface.py",
     "old": "    return terms[0]",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_surface.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
+  "custom_components/heatpump_optimizer/slot_drivers.py:why_now_at CMP_BOUND 16fcde52": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "        if i >= len(reasons):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if i > len(reasons):`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
   }
 }
