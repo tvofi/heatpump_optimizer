@@ -4,3 +4,4 @@
 1798279519 HB waits for done-waiting-extract
 1798279591 HB waits for done-waiting-scan
 1798279670 DONE published ciproxy/d2-units-1 at cdbe6818, VERDICT PASS
+1798279768 DONE ciproxy-d2-units-1 published (VERDICT PASS). Second claim ciproxy-disinfection-57c-arms-r6 NOT run: its brief was lost when my output was truncated; not re-claimed
