@@ -36,6 +36,15 @@ Hand mutants, each restored, against the night-limit block of `tests/features_mo
 
 Seven pins of lines that no longer exist are removed (six of `comfort_band.py`, one of `get_temp_bounds`); the new lines are unpinned here and left to CI's pin autofix.
 
+## Unpinned sites
+
+This repair's (all in `comfort_band.py`, driven by hand mutants above, left to CI's pin autofix):
+- the day-band line, `night_limit is not None and day < minimum or day > maximum`: BOOLOP, CMP_BOUND (two), GUARD_OFF.
+- the night-limit line, `night_limit is not None and night < night_limit <= COMFORT_TEMP_NIGHT_SELECTOR_MAX`: BOOLOP, CMP_BOUND (two), GUARD_OFF.
+- `elif night > maximum`: CMP_BOUND, GUARD_OFF.
+
+The other unpinned sites the predictor counts come with the unmerged base D2.
+
 ## Null control
 
 No plan input moves for an install whose night temperatures are at or above its minimum: `tests/golden.py` in drift mode against 3721011e exits 0, no fixture claimed. The day temperature's refusal under the minimum is unchanged (test).
