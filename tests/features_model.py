@@ -1794,8 +1794,6 @@ _TR_DRIVERS = {
     ("thermal_model", "combi_dhw_net_kw"): (
         lambda r: _tr_tm.combi_dhw_net_kw(
             _tr_tm_model(r), _tr_combi[r], _tr_combi[r].rating_max_temp, 3.0, 0.0, -5.0, dt_hours=0.25), "more"),
-    ("thermal_model", "combi_space_net_kw"): (
-        lambda r: _tr_tm.combi_space_net_kw(_tr_combi[r], [50.0, 50.0], [0.0], 0.25)[0], "more"),
     ("thermal_model", "_space_net_kw"): (lambda r: _tr_tm._space_net_kw(_tr_combi[r], 50.0, 50.0, 0.0, 0.25), "more"),
     ("valve_store", "combi_net_floored_kw"): (
         lambda r: _tr_vs.combi_net_floored_kw(_tr_combi[r], 45.0, -100.0, 0.25), "less"),
@@ -1986,7 +1984,6 @@ _TR_PROBE8, _TR_PROBE20 = ("probe", 8.0), ("probe", 20.0)
 _TR_FOLLOWS = {
     ("thermal_model", "ThermalParameters.buffer_room_temp"),
     ("thermal_model", "combi_dhw_net_kw"),
-    ("thermal_model", "combi_space_net_kw"),
     ("thermal_model", "_space_net_kw"),
     ("valve_store", "combi_net_floored_kw"),
     ("valve_store", "single_valve_rates"),
@@ -2040,7 +2037,7 @@ for _tr_path in sorted(_TR_PKG.glob("*.py")):
     _tr_bwalk(ast.parse(_tr_path.read_text()), ())
 _tr_buf_readers -= {("thermal_model", "dhw_store_of"), ("coordinator", "_live_sensor_fields"), _TR_LOSS_LAW}
 R.check("the probe-following readers are the AST's readers of buffer_room_temp, plus the combi store that is the buffer",
-        _tr_buf_readers | {("thermal_model", "combi_space_net_kw"), ("thermal_model", "_space_net_kw"), ("thermal_model", "combi_dhw_net_kw"),
+        _tr_buf_readers | {("thermal_model", "_space_net_kw"), ("thermal_model", "combi_dhw_net_kw"),
                            ("valve_store", "combi_net_floored_kw")} == _TR_FOLLOWS,
         f"{sorted(_tr_buf_readers ^ _TR_FOLLOWS)}")
 _tr_stores = [(_tr_tm.dhw_store_of(_tr_params(_TR_PROBE8, **f)).ambient_c) for f in
@@ -7862,7 +7859,7 @@ with mock.patch.object(_pl_opt, "_combi_dhw_exo", side_effect=lambda *a, **k: _l
     try:
         _pl_opt._combi_flux_exchange(
             _NS_P6(model=_cl_m, config=None, _pv_surplus=None, _price_known=None, _dhw_requirement=None, _space_avail=None,
-                   _combi_dhw_fraction=None, _limits=None),
+                   _limits=None),
             _NS_P6(outdoor_temps=np.zeros(4), wind_speeds=None, precipitation=None, solar_radiation=None, humidity=None, external_heat_kw=None,
                    heat_loss_factors=None, solar_gains=None, room_heat_kw=None, second_source=None, power_caps_extra=None),
             _NS_P6(charge_runs=None, builds={}, limits=None), _lx_sp, _lx_dw, np.ones(4), 5.0)
@@ -8800,7 +8797,7 @@ try:
 finally:
     for _bl_mod, _bl_name, _bl_fn in _bl_real:
         setattr(_bl_mod, _bl_name, _bl_fn)
-_bl_sites = {"_plan_dhw_min_cost", "_dhw_legionella_ceilings", "_repair_dhw_floor", "_plan_dhw_cheapest_first",
+_bl_sites = {"_plan_dhw_min_cost", "_cycle_run_up", "_repair_dhw_floor", "_plan_dhw_cheapest_first",
              "<genexpr>", "_clamp_dhw_to_capacity", "extend_dhw_temps", "_rise", "_to_ceiling"}
 _bl_off = {site: sorted(v) for site, v in _bl_seen.items() if v != {2.0}}
 R.check(
@@ -9114,7 +9111,7 @@ R.check("D2-s1-04 null: a coil the tank can feed splits the draw as before",
 _pf_rows, _pf_bad = {}, []
 for _pf_z in (False, True):
     for _pf_store, _pf_over in (("100 L", {}), ("35 L, sub-stepped", {"buffer_tank_volume": 35.0}),
-                                ("combi", {"dhw_enabled": True, "dhw_combi_tank_enabled": True}),
+                                ("combi", {"dhw_enabled": True, "dhw_combi_tank_enabled": True, "dhw_setpoint": 65.0}),
                                 *([("two tanks", {"wood_tank_configured": True, "wood_tank_volume": 300.0})] if _pf_z else []),
                                 *([("direct slab", {"topology_layout_override": "valve_upper_direct_slab",
                                                    "max_electrical_power": 1.0})  # else the floor on raw tank water takes it all
@@ -9282,10 +9279,10 @@ R.check(
 def _mf_arms(statuses, branch=True, off=0.0):
     """The arm ``_lowest_arm`` ships where the descended arms end in ``statuses`` and the undescended all-off arm is the cheapest."""
     scores = {"off": off, "both": 3.0, "operand": 2.0, "unpriced": 4.0}
-    opt = _MdNs(_space_avail=None, _dhw_requirement=None, _combi_dhw_fraction=None)
+    opt = _MdNs(_space_avail=None, _dhw_requirement=None)
 
     def through(arm):
-        return _MdNs(objective_value=scores[arm], dhw_breach_cost=0.0, status=statuses.get(arm, "optimal"), arm=arm, kept=(arm, None, None))
+        return _MdNs(objective_value=scores[arm], dhw_breach_cost=0.0, status=statuses.get(arm, "optimal"), arm=arm, kept=(arm, None))
 
     shipped = _mf_opt._lowest_arm(opt, through, branch)
     return shipped.arm, shipped.status, opt._space_avail

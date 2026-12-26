@@ -202,7 +202,7 @@ def tank_charge_rate(
 
     All heat stops at ``buffer_max_temp``. The pump's part, ``pump_kw``, also
     stops at ``pump_heat_stop_c``, ``flow_c`` the water the valve mixes this step, or at the store temperature ``limits`` ask of
-    it where that is higher; what warms the tank without it (a wood fire, a combi store's hot-water side) does not. Of the pump's heat,
+    it where that is higher. What warms the tank without it (a wood fire, a combi store's hot-water side) does not. Of the pump's heat,
     ``crossed_kw`` has left ``dT_buf`` for a joined wood tank and is not this
     tank's to refuse. Only the charging direction is
     clamped: a tank read above a ceiling cools at its physical rate, its excess
@@ -237,7 +237,7 @@ class StepLimits(NamedTuple):
 
 def limits_at(limits: StepLimits | None, need_c: Any, i: int) -> StepLimits | None:
     """A trajectory's ``limits`` at step ``i``, where a combi store's cycle may ask for a temperature of its own."""
-    return limits if need_c is None or limits is None else limits._replace(need_c=float(need_c[i]))
+    return None if limits is None else limits._replace(need_c=float(need_c[i]))
 
 
 def direct_limits(p: ThermalParameters, dt_hours: float, held: bool = True) -> StepLimits:
