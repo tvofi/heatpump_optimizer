@@ -7,7 +7,7 @@ tree=ef41407c3646d02cd026df7adb76e9541aa77f6a
 
 arch_score rc=0 (1897 s, logs/000.log)
 features_surface rc=0 (121 s, logs/001.log)
-features_plan: NOT RUN to its end yet: running for 3 min, last line: ok   a branched first solve publishes at most the same solve unbranched, and only the first solve branches (R11-SEAM-solver-coopt; Bankaifan, pull request 3529)
+features_plan: NOT RUN to its end yet: running for 6 min, last line: ok   part 4 perturbation: doubling source_cost at fixed pump schedule doubles fuel_cost and drops saving by source_fuel_cost
 stress: NOT RUN
 
 NOTE the plan names no closures, no coverage, no mutation: ask another record or GitHub for these
