@@ -304,4 +304,4 @@ instrument self-tests rc=1 (3 of 3 steps)
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
 REASON: selftest-record rc=1: FAIL     0.0s prepr
 REASON: selftest-grows rc=1: UNDER-SCOPED step policy-lint-mutants: files misses ['dev/archive/rounds/**', 'tools/policy/platform_antigravity.md']
-VERDICT: INCOMPLETE
+VERDICT: FAIL
