@@ -94,7 +94,7 @@ self-test update-pr rc=0 (0 s, logs/085.log)
 self-test selftest-scope rc=0 (14 s, logs/086.log)
 self-test selftest-scope-mutants rc=0 (41 s, logs/087.log)
 self-test unread rc=0 (0 s, logs/088.log)
-python3 tests/finite_boundary.py: NOT RUN
+python3 tests/finite_boundary.py rc=0 (133 s, logs/089.log)
 instrument self-tests rc=0 (86 of 86 steps)
 mutation rc=1 (1 of 1 steps)
 
