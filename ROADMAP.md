@@ -19,7 +19,7 @@ it needs.
   integration already keeps 14 days of half-hour room readings on an install
   with a room list and reports them in diagnostics, but nothing learns a
   group's behaviour from them yet.
-- Evidence from the room phases planned in round 11 that each group's thermal
+- Evidence from the planned room phases that each group's thermal
   parameters can be told apart from the others' using that history.
 
 ## One zone per room
