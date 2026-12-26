@@ -5145,7 +5145,7 @@ _p2_unfenced = _p2_fails(_p2_scan(
 _P2_TAIL_DEF = "    async def _async_step_tail("
 _P2_TAIL_RETURN = (
     "        return await pump_arbiter.run_writers("
-    "pump_arbiter.state_for(self), self.arbiter_inputs, self._cut_action, [\n")
+    "pump_arbiter.state_for(self), self.arbiter_inputs, [\n")
 # The last writer of that list, which closes the tail.
 _P2_TAIL_END = 'lambda: _best_effort_cycle_step(self._async_drive_pumps, "Pump scheduling skipped: %s")])\n'
 _P2_TAIL_UNFENCES = {
