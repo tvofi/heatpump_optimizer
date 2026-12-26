@@ -49,7 +49,7 @@ from .entity import DHWEntityMixin as _DHWEntityMixin
 from .entity import HeatPumpOptimizerEntity, action_mode, commanded_power_kw
 from .entity import effective_outdoor, payload_number, zone_setpoint_attributes
 from .entity import ECL110_COMMAND_SLOTS, ECL110_TOPIC_SLOTS, published_displace
-from .entity import PayloadFlagMixin, dhw_split_attributes
+from .entity import PayloadFlagMixin
 from .entry_config import EntryConfig
 from . import plan_rows
 from .payload import Payload, PlanHorizon
@@ -1332,19 +1332,12 @@ class DHWHeatingCostSensor(_PayloadNumberMixin, _DHWEntityMixin, HeatPumpOptimiz
 
     _payload_path = ("dhw_heating_cost",)
     _payload_digits = 2
-    # Static documentation, as ``split_method`` is on the accumulators.
-    _unrecorded_attributes = frozenset({"dhw_split"})
 
     def __init__(self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry) -> None:
         super().__init__(
             coordinator, entry, "dhw_heating_cost", "dhw_heating_cost"
         )
         self._attr_native_unit_of_measurement = coordinator.currency
-
-    @property
-    def extra_state_attributes(self) -> dict[str, Any] | None:
-        """Which split the figure shows, on a combi store only."""
-        return dhw_split_attributes(getattr(self.coordinator, "thermal_params", None)) or None
 
 
 # ---------------------------------------------------------------------------
@@ -1851,7 +1844,7 @@ class _AccumulatingSensor(_PayloadNumberMixin, HeatPumpOptimizerSensorBase):
     # accumulator, but the recorder writes them once per accumulating sensor
     # per cycle for nothing — so every accumulator declares them unrecorded
     # and exactly one (TotalCostSensor) keeps them in the recorder (#1462).
-    _unrecorded_attributes = frozenset({"period", "split_method", "dhw_split"})
+    _unrecorded_attributes = frozenset({"period", "split_method"})
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
@@ -1859,8 +1852,7 @@ class _AccumulatingSensor(_PayloadNumberMixin, HeatPumpOptimizerSensorBase):
             # Stated rather than implied: one meter cannot separate two circuits (``heat_energy``).
             "split_method": (
                 "apportioned by the time the mode entity shows in each duty, else from the planned space/DHW "
-                "power split; on a combi store hot water is counted by use and space heat drawn from the store "
-                "books as space; the total is measured when a power entity is configured"
+                "power split; the total is measured when a power entity is configured"
             ),
             "measured": bool(
                 (self._data()).get("measured_power_available")
@@ -1878,8 +1870,6 @@ class _AccumulatingSensor(_PayloadNumberMixin, HeatPumpOptimizerSensorBase):
         since = (self._data()).get("energy_totals_counting_since")
         if since:
             attrs["counting_since"] = since
-        if self._ledger_line == "dhw":
-            attrs.update(dhw_split_attributes(getattr(self.coordinator, "thermal_params", None)))
         if self._ledger_line:
             month = self.coordinator.month_channel_totals(self._ledger_line)
             if month is not None:

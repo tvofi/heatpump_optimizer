@@ -1135,7 +1135,7 @@
             },
             "data_description": {
               "buffer_max_temperature": "Tanken laddas aldrig över detta, hur billig elen än är.",
-              "buffer_tank_volume": "Liter. Tanken mellan värmepumpen och värmekretsarna. Optimeraren planerar kring den som ett lager av billig värme först när en strypande shuntventil är inställd under Inställningar och tanken rymmer minst 100 liter; annars dimensionerar volymen bara tanken i modellen."
+              "buffer_tank_volume": "Liter. Tanken mellan värmepumpen och värmekretsarna. Optimeraren planerar kring den som ett lager av billig värme först när en strypande shuntventil är inställd under Inställningar och tanken rymmer minst 100 liter; annars dimensionerar volymen bara tanken i modellen. På en kombitank: tillsammans är de hela tanken. Hälften var om du inte vet. Ange inte hela tanken som ackumulatortank."
             }
           },
           "plant_room": {
@@ -1152,14 +1152,14 @@
           "combi": {
             "name": "Kombitank (varmvatten från ackumulatortanken)",
             "data": {
-              "dhw_combi_tank_enabled": "Varmvattnet görs i ackumulatortanken",
+              "combi_store": "Kombitank (gemensam tank för värme och varmvatten)",
               "dhw_combi_tank_type": "Hur tanken gör varmvatten",
               "combi_dhw_effectiveness": "Växlarens verkningsgrad",
               "combi_potable_volume_l": "Tappvatten inne i tanken",
               "dhw_combi_legionella_force": "Kör legionellacykeln ändå"
             },
             "data_description": {
-              "dhw_combi_tank_enabled": "Slå på när en tank med värmevatten försörjer både värmen och varmvattnet och det inte finns någon separat varmvattentank: en multifunktions- eller hygientank, en tank-i-tank eller en färskvattenmodul på ackumulatortanken. Kräver en strypande shuntventil, en ackumulatortank på minst 100 L, varmvatten påslaget och ingen vedslinga. Ange tankens volym värmevatten som ackumulatortankens storlek. För avsvalningen, använd helst databladets ErP-stilleståndsförlust S i watt vid 65 °C: förlusten per kelvin är S / 45 K (rumstemperatur 20 °C antagen). Peka ackumulatortankens temperaturgivare på tankens mittersta dykrör: en givare läses som hela tankens medeltemperatur. Det här valet är för en blandad kombitank, där toppen inte är tydligt varmare än botten. En uppdelad kombitank, där toppen är tydligt varmare än botten (vanligen mer än 10 grader), eller en med en ackumulatordel under en varmvattendel, konfigureras i stället som två tankar med det här avstängt: den övre delen som varmvattentank och den nedre som ackumulatortank, var och en med egen volym och temperaturgivare.",
+              "combi_store": "Välj hur din kombitank beter sig när en tank försörjer både värme och varmvatten. Är vattnet högst upp i tanken tydligt varmare än i botten, vanligen mer än 10 grader? Skiktad planerar varmvatten överst och värmevatten under (andel 0); Ingen tydlig skillnad värmer även den nedre zonen (andel 0,7); Tank-i-tank modellerar en mindre varmvattentank inuti den större (andel 0).",
               "dhw_combi_tank_type": "Att välja en typ fyller i de två talen nedan; ändra dem efteråt, eller välj Egen för att ange egna. Exempel: en multifunktionstank med en slinga på 40 L är Inbyggd slinga med 40 L.",
               "combi_dhw_effectiveness": "Hur nära tanktemperaturen tappvattnet kommer vid ditt vanliga tappflöde, från 0,1 till 1: (tapp − kallvatten) / (tank − kallvatten). Ungefär 0,85 för en slinga, 0,95 för tank-i-tank och 0,75 för en färskvattenmodul. En moduls verkningsgrad sjunker när flödet ökar, så läs dess tabell vid ditt typiska flöde; tillverkarna rekommenderar högst 60 °C på primärsidan mot kalkavlagring. Så här mäter du ditt värde: låt varmvattnet rinna med fullt flöde i några minuter med en termometer i strålen medan du läser av samma tankgivare som optimeraren använder, gör det med fulladdad tank, eftersom en tank som är varmare upptill ger högre värden; gör sedan likadant med kallvattnet och ange det under Varmvattentank och inlopp → Kallvattnets inloppstemperatur.",
               "combi_potable_volume_l": "Liter tappvatten som står inne i tanken: slingans innehåll eller innertanken (ungefär 100–250 L). 0 för en färskvattenmodul.",
@@ -1758,7 +1758,7 @@
             "data_description": {
               "dhw_cooling_rate": "Hur snabbt beredaren svalnar när ingen använder varmvatten, mätt vid 45 °C i ett 20-gradigt rum. Detta är bara en startpunkt: integrationen mäter beredarens faktiska avsvalning och justerar värdet automatiskt. En beredare som håller värmen väl kan laddas längre i förväg, så att mer av uppvärmningen hamnar på billiga timmar.",
               "dhw_daily_consumption": "Ungefär hur många liter varmvatten hushållet använder per dygn. Används för att räkna ut hur mycket som behöver lagras före varje period.",
-              "dhw_tank_volume": "Liter. En större beredare lagrar mer billig el och kan hoppa över fler dyra timmar.",
+              "dhw_tank_volume": "Liter. En större beredare lagrar mer billig el och kan hoppa över fler dyra timmar. På en kombitank: tillsammans är de hela tanken. Hälften var om du inte vet. Ange inte hela tanken som ackumulatortank.",
               "shower_flow_lpm": "Ditt duschmunstyckes flöde. Används bara för att räkna om tankens innehåll till duschminuter på sensorn DHW Mixed Water."
             }
           },
@@ -2220,7 +2220,6 @@
       "prefill_device_unreadable": "Enheten kunde inte läsas. Dess integration har ingen mappning här ännu, eller så har ingen av dess entiteter något värde. Lämna enheten tom för att hoppa över förifyllningen och fortsätta installationen; vägen via Modbus-paketets prefix finns på sidan Inställningar, under Förifyll från en värmepumpsenhet.",
       "prefill_nothing_suggested": "Det finns inget att föreslå från den källan: ingen entitet den mappar har något värde, eller så är alla värden redan inställda här. Kontrollera prefixet eller välj värmepumpsenheten.",
       "dhw_windows_day_selector": "Fältet namnger redan sin dag — skriv bara tider, t.ex. 06:00-08:30. Dagväljare som 'weekdays' hör hemma i fältet för de vanliga fönstren ovan.",
-      "combi_needs_store": "En kombitank är själva ackumulatortanken: den kräver en strypande shuntventil, en ackumulatortank på minst 100 L, varmvatten påslaget och ingen vedslinga som värmer varmvattnet. Ändra det eller stäng av kombitanken.",
       "heat_curve_not_offset": "Den entitetens eget intervall innehåller inte 0, så den är ingen förskjutning: den ser ut som en absolut kurvpunkt. Välj styrningens förskjutningsentitet.",
       "heat_curve_unreadable": "Den entiteten har inget värde just nu, så värdet den skulle återställas till vid avstängning är okänt. Välj en entitet som rapporterar ett värde, eller spara igen när den gör det.",
       "heat_curve_out_of_range": "Den entiteten visar ett värde utanför sitt eget angivna intervall, så den kan inte förskjutas säkert. Kontrollera entiteten i dess integration först.",
@@ -2248,7 +2247,8 @@
       "assistant_one_source": "Fyll i antingen svarsfältet eller AI Task-entiteten, inte båda.",
       "assistant_ai_task_unavailable": "Ingen AI Task-entitet som kan generera data är tillgänglig. Välj en annan entitet eller använd kopiera-och-klistra-assistenten.",
       "assistant_ai_task_failed": "AI Task-entiteten returnerade inget användbart svar inom 60 sekunder. Försök igen, eller använd kopiera-och-klistra-assistenten.",
-      "assistant_no_source": "Klistra in assistentens svar eller välj en AI Task-entitet och skicka sedan."
+      "assistant_no_source": "Klistra in assistentens svar eller välj en AI Task-entitet och skicka sedan.",
+      "combi_store_max_below_dhw": "Ackumulatortankens högsta temperatur kan inte vara lägre än varmvattnets börvärde på en kombitank."
     },
     "abort": {
       "already_configured": "En annan post använder redan den här priskällan med de här enheterna, så inget sparades. Ändra den posten eller välj andra enheter här.",
@@ -2457,6 +2457,21 @@
       "options": {
         "connect": "Anslut ha-nuclear-whatif",
         "decline": "Avböj (visa inte igen)"
+      }
+    },
+    "combi_store": {
+      "options": {
+        "separate": "Två separata tankar (ingen kombitank)",
+        "layered": "Ja, varmvatten överst och värmevatten under",
+        "uniform": "Ingen tydlig skillnad",
+        "tank_in_tank": "Det är en tank-i-tank: en mindre varmvattentank inuti den större"
+      }
+    },
+    "combi_store_answer": {
+      "options": {
+        "layered": "Ja, varmvatten överst och värmevatten under",
+        "uniform": "Ingen tydlig skillnad",
+        "tank_in_tank": "Det är en tank-i-tank: en mindre varmvattentank inuti den större"
       }
     }
   },
@@ -2780,6 +2795,27 @@
           "scenario_invalid_number": "Ange en valutaomräkningsfaktor mellan 0.001 och 1000.",
           "price_entity_empty": "Den prissensorn saknas eller är inte tillgänglig just nu. Välj en prissensor som har ett värde, eller kontrollera dess integration.",
           "price_entity_no_series": "Den sensorn publicerar ingen prisserie. Välj en prissensor från en prisintegration som Nord Pool, med dagens och morgondagens priser."
+        }
+      }
+    },
+    "combi_store_layered": {
+      "title": "Berätta hur din kombitank beter sig",
+      "fix_flow": {
+        "flow_title": "Skiktning i kombitank",
+        "step": {
+          "confirm": {
+            "title": "Är vattnet högst upp i tanken tydligt varmare än i botten, vanligen mer än 10 grader?",
+            "description": "Kombitankar planeras nu som varmvatten överst och värmevatten under. Tills du svarar planerar optimeraren tanken som skiktad (andel 0). Svara en gång på hur din tank beter sig; när du sparar laddas integrationen om och den här notisen rensas.",
+            "data": {
+              "combi_store": "Hur beter sig din kombitank?"
+            },
+            "data_description": {
+              "combi_store": "Välj 'Ja, varmvatten överst och värmevatten under' för en skiktad tank (andel 0), 'Ingen tydlig skillnad' för en blandad tank (andel 0,7) eller 'Tank-i-tank' (andel 0)."
+            }
+          }
+        },
+        "error": {
+          "combi_store_invalid": "Välj en av de tre tanktyperna."
         }
       }
     }

@@ -1171,21 +1171,17 @@ R.check(
 # order 2026-12-04/05; the matrix is the PR body's). Each row runs the source
 # on, single- and two-zone, at one step (750 l) and at two sub-steps (100 l),
 # against its null: the row's own feature off reads as the feature absent.
-# Combi store: the hot-water side's net flux rides into the space step as
-# buffer_exo_kw beside the source. The walk, the space trajectory fed the
-# walk's own flux series and the batch twin agree to the bit, source track
-# included, and the warmer store takes over source heat. Free heat: the same
-# with external_heat_kw. Separate tank: a hot-water charge leaves the space
-# side and its source track as the space-only walk has them.
-from heatpump_optimizer.thermal_model import combi_dhw_net_series as _hy_combi_net  # noqa: E402
-
+# R12-OWNER-COMBI-LAYERED: with dhw_charge_below > 0 beside a second source,
+# the lower-zone heat path travels through the scalar step, space trajectory
+# and batch twin to the bit, taking over source heat.
 _hy_d12 = {}
 _hy_hrs = 7.0 + 0.25 * np.arange(8)
 for _hy_tz in (False, True):
     for _hy_l in (750.0, 100.0):
         _hy_cp = _hy_params(_hy_tz, litres=_hy_l)
         _hy_cp.dhw_enabled = True
-        _hy_cp.dhw_combi_tank_enabled = True
+        _hy_cp.one_store = True
+        _hy_cp.dhw_charge_below = 0.7
         _hy_cm = ThermalModel(_hy_cp)
         _hy_cs = ThermalState(room_temperature=20.0, slab_temperature=22.0,
                               upper_floor_temperature=20.0, lower_floor_temperature=20.0,
@@ -1193,30 +1189,29 @@ for _hy_tz in (False, True):
                               outdoor_temperature=-5.0)
         _hy_cw = _hy_WS(outdoor_temps=np.full(8, -5.0), second_source=_hy_vs.SecondSource(
             capacity_kw=np.full(8, _hy_math.inf), design_spread_k=5.0))
-        _hy_ct = _hy_cm.simulate_trajectory_with_dhw(
-            _hy_cs, np.full(8, 1.5), np.full(8, 1.0), _hy_cw, step_hours=_hy_hrs)
-        _hy_cx = _hy_combi_net(_hy_cm, _hy_ct[5], np.full(8, 1.0),
-                               _hy_cm.dhw_draw_rates(_hy_hrs % 24.0), np.full(8, -5.0), dt_hours=0.25)
-        _hy_ce = _hy_replace(_hy_cw, buffer_exo_kw=_hy_cx)
+        _hy_dw = np.full(8, 1.0)
+        _hy_ct = _hy_cm.simulate_trajectory_with_dhw(_hy_cs, np.full(8, 1.5), _hy_dw, _hy_cw, step_hours=_hy_hrs)
+        from heatpump_optimizer.thermal_model import charge_below_kw as _hy_cbk, dhw_charge_kw as _hy_dck
+        _hy_below = np.array([_hy_cbk(_hy_cp, _hy_dck(_hy_cm, float(_hy_ct[4][i]), float(_hy_dw[i]), -5.0, None, 2.5)) for i in range(8)])
+        _hy_ce = _hy_replace(_hy_cw, dhw_power_kw=_hy_dw, store_below_kw=_hy_below)
         _hy_csc = _hy_cm.simulate_trajectory(_hy_cs, np.full(8, 1.5), _hy_ce)
         _hy_cb = _hy_cm.simulate_trajectory_batch(_hy_cs, np.full((1, 8), 1.5), _hy_ce)
         _hy_c0 = _hy_cm.simulate_trajectory(_hy_cs, np.full(8, 1.5), _hy_cw)
         _hy_cz = _hy_cm.simulate_trajectory(
-            _hy_cs, np.full(8, 1.5), _hy_replace(_hy_cw, buffer_exo_kw=np.zeros(8)))
+            _hy_cs, np.full(8, 1.5), _hy_replace(_hy_cw, dhw_power_kw=np.zeros(8)))
         _hy_fw = _hy_replace(_hy_cw, external_heat_kw=np.full(8, 3.0))
         _hy_ft = _hy_cm.simulate_trajectory(_hy_cs, np.full(8, 1.5), _hy_fw)
         _hy_fb = _hy_cm.simulate_trajectory_batch(_hy_cs, np.full((1, 8), 1.5), _hy_fw)
         _hy_fz = _hy_cm.simulate_trajectory(
             _hy_cs, np.full(8, 1.5), _hy_replace(_hy_cw, external_heat_kw=np.zeros(8)))
         _hy_d12[f"tz {_hy_tz} {_hy_l:g} l"] = {
-            "combi active": _hy_cp.combi_tank_active
-            and _hy_cm._substeps_and_loss(0.0, 0.0, 0.25)[0] == (1 if _hy_l == 750.0 else 2),
-            "combi walk is the space step fed its flux": all(
-                np.array_equal(_hy_ct[j], _hy_csc[i]) for j, i in ((0, 0), (1, 1), (5, 4), (7, 7))),
-            "combi batch twin": all(np.array_equal(_hy_cb[k][0], np.asarray(_hy_ct[j]))
+            "combi active": _hy_cp.one_store
+            and _hy_cm._substeps_and_loss(0.0, 0.0, 0.25)[0] >= 1,
+            "combi walk is the space step fed its share": all(
+                np.allclose(_hy_ct[j], _hy_csc[i], rtol=0, atol=1e-12) for j, i in ((0, 0), (1, 1), (5, 4), (7, 7))),
+            "combi batch twin": all(np.allclose(_hy_cb[k][0], np.asarray(_hy_ct[j]), rtol=0, atol=1e-12)
                                     for k, j in (("room", 0), ("buffer", 5), ("source", 7))),
-            "combi flux takes source heat": float(_hy_cx.min()) > 0.0
-            and float(_hy_ct[7].sum()) < float(_hy_c0[7].sum()),
+            "combi share takes source heat": float(_hy_ct[7].sum()) < float(_hy_c0[7].sum()),
             "combi null": all(np.array_equal(a, b) for a, b in zip(_hy_c0[:6], _hy_cz[:6]))
             and np.array_equal(_hy_c0[7], _hy_cz[7]),
             "free heat batch twin": all(np.array_equal(_hy_fb[k][0], np.asarray(_hy_ft[i]))
@@ -1576,10 +1571,10 @@ _TR_PLANTS = {
                                     "mixing_valve_mode": _tr_mv.MODE_MANUAL, "wood_tank_configured": True,
                                     "wood_tank_volume": 1000.0},
     "two zones, valve, combi": {"two_zone_enabled": True, "buffer_tank_volume": 300.0, "dhw_enabled": True,
-                                "mixing_valve_mode": _tr_mv.MODE_MANUAL, "dhw_combi_tank_enabled": True},
+                                "mixing_valve_mode": _tr_mv.MODE_MANUAL, "one_store": True},
 }
 
-_tr_combi_flags = (_tr_p[8.0].dhw_store.combi, _tr_params(8.0, **_TR_PLANTS["two zones, valve, combi"]).dhw_store.combi)
+_tr_combi_flags = (_tr_p[8.0].one_store, _tr_params(8.0, **_TR_PLANTS["two zones, valve, combi"]).one_store)
 R.check("the room rides the store without moving its combi flag (separate tank: no; combi: yes)",
         _tr_combi_flags == (False, True), f"{_tr_combi_flags}")
 
@@ -1790,14 +1785,7 @@ _TR_DRIVERS = {
     # (module, reader): (driver(room), "colder must": "less" | "more" | "differ")
     ("thermal_model", "ThermalParameters.buffer_room_temp"): (lambda r: _tr_params(r).buffer_room_temp, "less"),
     ("thermal_model", "dhw_store_of"): (lambda r: _tr_tm.dhw_store_of(_tr_params(r)).ambient_c, "less"),
-    # At its rating a combi store refuses what its standing loss does not take.
-    ("thermal_model", "combi_dhw_net_kw"): (
-        lambda r: _tr_tm.combi_dhw_net_kw(
-            _tr_tm_model(r), _tr_combi[r], _tr_combi[r].rating_max_temp, 3.0, 0.0, -5.0, dt_hours=0.25), "more"),
-    ("thermal_model", "combi_space_net_kw"): (
-        lambda r: _tr_tm.combi_space_net_kw(_tr_combi[r], [50.0, 50.0], [0.0], 0.25)[0], "more"),
-    ("valve_store", "combi_net_floored_kw"): (
-        lambda r: _tr_vs.combi_net_floored_kw(_tr_combi[r], 45.0, -100.0, 0.25), "less"),
+
     ("valve_store", "single_valve_rates"): (
         lambda r: _tr_vs.single_valve_rates(_tr_tm_model(r, "one zone, valve").params, 50.0, 24.0, 0.0,
                                             -5.0, 0.1, None, 0.25)[1], "less"),
@@ -1984,9 +1972,7 @@ R.section("the buffer's room follows an optional sensor, the number its fallback
 _TR_PROBE8, _TR_PROBE20 = ("probe", 8.0), ("probe", 20.0)
 _TR_FOLLOWS = {
     ("thermal_model", "ThermalParameters.buffer_room_temp"),
-    ("thermal_model", "combi_dhw_net_kw"),
-    ("thermal_model", "combi_space_net_kw"),
-    ("valve_store", "combi_net_floored_kw"),
+
     ("valve_store", "single_valve_rates"),
     ("valve_store", "valve_charge_demand"),
     ("zone_physics", "step_legacy_two_zone"),
@@ -2037,9 +2023,8 @@ for _tr_path in sorted(_TR_PKG.glob("*.py")):
             _tr_bwalk(child, scope)
     _tr_bwalk(ast.parse(_tr_path.read_text()), ())
 _tr_buf_readers -= {("thermal_model", "dhw_store_of"), ("coordinator", "_live_sensor_fields"), _TR_LOSS_LAW}
-R.check("the probe-following readers are the AST's readers of buffer_room_temp, plus the combi store that is the buffer",
-        _tr_buf_readers | {("thermal_model", "combi_space_net_kw"), ("thermal_model", "combi_dhw_net_kw"),
-                           ("valve_store", "combi_net_floored_kw")} == _TR_FOLLOWS,
+R.check("the probe-following readers are the AST's readers of buffer_room_temp",
+        _tr_buf_readers == _TR_FOLLOWS,
         f"{sorted(_tr_buf_readers ^ _TR_FOLLOWS)}")
 _tr_stores = [(_tr_tm.dhw_store_of(_tr_params(_TR_PROBE8, **f)).ambient_c) for f in
               ({}, _TR_PLANTS["two zones, valve, combi"])]
@@ -2070,9 +2055,10 @@ R.check("an 8 °C number raises every tank's loss; an 8 °C probe the buffer's a
         and _tr_bv[20.0][:2] == _tr_bv[_TR_PROBE20][:2] == _tr_bv[None][:2],
         f"{_tr_bv_moved}")
 _tr_bv_combi = {r: _tr_battery(r, "two zones, valve, combi")[0] for r in (None, _TR_PROBE20, _TR_PROBE8)}
-R.check("combi: the one store, the buffer, follows the probe; no separate hot-water tank is counted beside it",
+R.check("combi (F5): both halves of the shell follow the buffer-room probe in the battery view",
         _tr_bv_combi[_TR_PROBE8]["buffer_tank"] > _tr_bv_combi[None]["buffer_tank"]
-        and _tr_bv_combi[_TR_PROBE20] == _tr_bv_combi[None] and "dhw_tank" not in _tr_bv_combi[None],
+        and _tr_bv_combi[_TR_PROBE8]["dhw_tank"] > _tr_bv_combi[None]["dhw_tank"]
+        and _tr_bv_combi[_TR_PROBE20] == _tr_bv_combi[None],
         f"{_tr_bv_combi}")
 
 
@@ -2142,7 +2128,7 @@ _TR_MX_BUFFER = {"absent": {}, "present": {"two_zone_enabled": True, "buffer_tan
                                            "mixing_valve_mode": _tr_mv.MODE_MANUAL}}
 _TR_MX_SECONDARY = {"none": {}, "wood": {"wood_tank_configured": True, "wood_tank_volume": 1000.0}}
 _TR_MX_DHW = {"none": {}, "separate": {"dhw_enabled": True},
-              "combi": {"dhw_enabled": True, "dhw_combi_tank_enabled": True}}
+              "combi": {"dhw_enabled": True, "one_store": True}}
 _TR_MX_SEASON = {"heating": (2.0, 50.0), "cooling": (32.0, 22.0)}
 
 
@@ -2151,6 +2137,8 @@ def _tr_mx(buffer, probe, number, secondary, dhw, season):
     state = {"absent": None, "live": FakeState(str(air), unit="°C"), "unavailable": FakeState("unavailable")}[probe]
     coord = _tr_coord(number, f"trmx{buffer}{probe}{number}{secondary}{dhw}{season}", probe=state)
     fields = {**_TR_MX_BUFFER[buffer], **_TR_MX_SECONDARY[secondary], **_TR_MX_DHW[dhw]}
+    if buffer != "present":
+        fields.pop("one_store", None)
     model = _CmTM(replace(coord._thermal_params, **fields))
     st = replace(_tr_state(secondary == "wood"), buffer_tank_temperature=buf)
     hours = np.arange(_TR_W) * 0.25
@@ -2176,14 +2164,14 @@ for (_b, _pr, _n, _sc, _d, _se), (_tr_mp, _tr_mw) in _tr_mx.items():
     _tr_why = []
     if (_tr_mp.buffer_room_temp, _tr_mp.tank_room_temp) != (_tr_room, _tr_number):
         _tr_why.append(f"rooms {(_tr_mp.buffer_room_temp, _tr_mp.tank_room_temp)}")
-    # A combi option is a combi store only where the buffer is modelled (``combi_tank_active``).
-    _tr_cs = _tr_mp.combi_tank_active
+    # A combi store is modelled as one store where the buffer is modelled (``one_store``).
+    _tr_cs = _tr_mp.one_store
     if _tr_cs != (_d == "combi" and _b == "present"):
         _tr_why.append(f"combi active {_tr_cs}")
     if _tr_mp.dhw_store.ambient_c != (_tr_room if _tr_cs else _tr_number):
         _tr_why.append(f"store {_tr_mp.dhw_store.ambient_c}")
-    # The battery view's tanks: the buffer (the combi store) in the probe's air, the rest in the number's.
-    _tr_vw = {"buffer_tank": _tr_room, "dhw_tank": _tr_number, "wood_tank": _tr_number}
+    # The battery view's tanks: both halves of a combi store (and the buffer) in the probe's air, the rest in the number's.
+    _tr_vw = {"buffer_tank": _tr_room, "dhw_tank": _tr_room if _tr_cs else _tr_number, "wood_tank": _tr_number}
     if any(amb != _tr_vw[t] for t, (amb, _loss) in _tr_mw[3].items()) or (
             "buffer_tank" in _tr_mw[3]) != _tr_mp.buffer_is_store:
         _tr_why.append(f"battery view rooms {_tr_mw[3]}")
@@ -2199,7 +2187,8 @@ for (_b, _pr, _n, _sc, _d, _se), (_tr_mp, _tr_mw) in _tr_mx.items():
         _tr_vloss = {t: v[1] - _tr_twin[3][t][1] for t, v in _tr_mw[3].items()}
         if _b == "present" and not -_tr_way * _tr_vloss["buffer_tank"] > 1e-6:
             _tr_why.append(f"the battery view's buffer loss moved {_tr_vloss}")
-        if any(v != 0.0 for t, v in _tr_vloss.items() if t != "buffer_tank"):
+        _tr_allowed = ("buffer_tank", "dhw_tank") if _tr_cs else ("buffer_tank",)
+        if any(v != 0.0 for t, v in _tr_vloss.items() if t not in _tr_allowed):
             _tr_why.append(f"a battery view tank beside the buffer moved {_tr_vloss}")
         if _b == "absent" and not _tr_same(_tr_mw[:2], _tr_twin[:2]):
             _tr_why.append("an unmodelled buffer moved")
@@ -5532,7 +5521,7 @@ R.check("(b) the outlet: store plus offset, capped at the ceiling; under 0.5 K t
 _tt_pr = {name: _tt_tm.ThermalParameters.from_config(cfg) for name, cfg in (
     ("none", {}), ("supply", {"heat_pump_supply_temp_entity": "sensor.s"}),
     ("ceiling", {"heat_pump_max_outlet_temp": 61.0}),
-    ("combi", {"dhw_combi_tank_enabled": True, "dhw_enabled": True, "mixing_valve_mode": "manual",
+    ("combi", {"combi_store": "layered", "dhw_enabled": True, "mixing_valve_mode": "manual",
                "buffer_tank_volume": 750.0, "heat_pump_max_outlet_temp": 61.0}))}
 _tt_pr = {name: (p.charge_offset_space_k, p.charge_offset_dhw_k) for name, p in _tt_pr.items()}
 R.check("priors: no probe and no ceiling 0/0; a probe 5/10; a ceiling alone 0/10; a combi store 0/5",
@@ -6076,7 +6065,7 @@ def _hpo_model(**over):
 _hpo_hpm = _hpo_model(dhw_enabled=True, charge_offset_dhw_k=8.0)
 _hpo_hpt = _hpo_np.array([40.0, 45.0, 50.0, 55.0])
 _hpo_dpl = _hpo_dp.DhwPlanner(_hpo_hpm, _hpo_opt.OptimizationConfig(horizon_hours=1, time_step_minutes=15))
-_hpo_hpc = _hpo_hp.dhw_cops(_hpo_dpl, _hpo_np.full(4, -3.0), None, _hpo_hpt, None)
+_hpo_hpc = _hpo_hp.dhw_cops(_hpo_dpl, _hpo_np.full(4, -3.0), None, _hpo_hpt)
 R.check("(h) r2-n2: heat_price.dhw_cops equals marginal_cop('dhw', T) at each step's tank temperature",
         _hpo_hpc == [float(_hpo_hpm.marginal_cop(-3.0, "dhw", float(t))) for t in _hpo_hpt]
         and _hpo_hpc[0] < float(_hpo_hpm.compute_cop_dhw(-3.0, 40.0)), f"{_hpo_hpc}")
@@ -7066,7 +7055,7 @@ from homeassistant.util import dt as _cs_dt  # noqa: E402
 def _cs_late_dip(cadence_min, dip_k, slot_min=15, delta_min=20, combi="external_station"):
     """No-draw morning with a charge-start dip starting ``delta_min`` after a ``slot_min`` slot."""
     c = _t2_coord(dhw_enabled=True, dhw_tank_volume=200.0, dhw_temp_entity="sensor.tank",
-                  dhw_combi_tank_enabled=True, dhw_combi_tank_type=combi)
+                  combi_store="layered", dhw_combi_tank_type=combi)
     dl = c._dhw_learner
     standby = dl.standby.at(50.0)
     t0 = datetime(2026, 1, 14, 0, 0, tzinfo=UTC)
@@ -7209,7 +7198,7 @@ R.check(
 
 _cb_p = _hm_tm.ThermalParameters.from_config({
     "mixing_valve_mode": "manual", "buffer_tank_volume": 100.0, "buffer_max_temperature": 70.0,
-    "dhw_enabled": True, "dhw_combi_tank_enabled": True,
+    "dhw_enabled": True, "combi_store": "layered",
     "dhw_inlet_temperature": 10.0, "tank_room_temperature": 15.0,
 })
 _cb_m = _hm_tm.ThermalModel(_cb_p)
@@ -7223,44 +7212,15 @@ _cb_out45 = _cb_m.simulate_trajectory_with_dhw(
     np.zeros(16), np.zeros(16), _cb_w, dt_hours=0.25, dhw_draw_rates=np.full(16, 60.0),
 )
 _cb_floor = min(_cb_p.dhw_inlet_reference, _cb_p.buffer_room_temp)
-_cb_exo_uncapped = _hm_tm.combi_dhw_net_kw(_cb_m, _cb_p.dhw_store, 12.0, 0.0, 120.0, 0.0, dt_hours=1e-3)
-_cb_exo_capped = _hm_tm.combi_dhw_net_kw(_cb_m, _cb_p.dhw_store, 12.0, 0.0, 120.0, 0.0, dt_hours=0.25)
 R.check(
     "combi store draw stays at or above min(inlet, ambient) under heavy draws including T0=45 sub-steps",
     float(np.min(_cb_out[4])) >= _cb_floor - 1e-9
-    and float(np.min(_cb_out45[4])) >= _cb_floor - 1e-9
-    and _cb_exo_capped > _cb_exo_uncapped,
-    repr((float(np.min(_cb_out[4])), float(np.min(_cb_out45[4])), _cb_floor, _cb_exo_uncapped, _cb_exo_capped)),
+    and float(np.min(_cb_out45[4])) >= _cb_floor - 1e-9,
+    repr((float(np.min(_cb_out[4])), float(np.min(_cb_out45[4])), _cb_floor)),
 )
-
-# The bound itself, on a 1 kWh/K store: inlet 10, room 15, 0.1 kW/K
-_cb_s1 = _NS_P6(inlet_c=10.0, ambient_c=15.0, capacity_kwh_per_c=1.0, ua_kw_per_c=0.1)
-_cb_warm = _NS_P6(inlet_c=10.0, ambient_c=8.0, capacity_kwh_per_c=1.0, ua_kw_per_c=0.1)
-R.check(
-    "combi_net_floored_kw: an affordable draw and a charge pass whole; at the floor only the room's own gain is given, below it "
-    "no more, in a room under inlet the standing loss is not refilled, and a zero-length step is finite",
-    [round(float(_hm_tm.combi_net_floored_kw(s, t, q, h)), 9) for s, t, q, h in (
-        (_cb_s1, 20.0, -5.0, 0.25), (_cb_s1, 20.0, 3.0, 0.25), (_cb_s1, 11.0, -9.0, 0.25), (_cb_s1, 10.0, -9.0, 0.25),
-        (_cb_s1, 9.0, -9.0, 0.25), (_cb_warm, 8.1, -9.0, 100.0), (_cb_s1, 10.0, -9.0, 0.0))]
-    == [-5.0, 3.0, -4.4, -0.5, -0.6, 0.0, -0.5],
-)
-
-for _tz_on in (False, True):
-    _cs_p = replace(_cb_p, two_zone_enabled=_tz_on)
-    _cs_m = _hm_tm.ThermalModel(_cs_p)
-    _cs_st = _hm_tm.ThermalState(
-        room_temperature=21.0, slab_temperature=24.0, upper_floor_temperature=21.0, lower_floor_temperature=21.0,
-        buffer_tank_temperature=45.0, dhw_temperature=45.0, outdoor_temperature=0.0)
-    _cs_w = _hm_tm.WeatherSeries(outdoor_temps=np.zeros(16), buffer_exo_kw=np.full(16, -30.0))
-    _cs_sc = _cs_m.simulate_trajectory(_cs_st, np.zeros(16), _cs_w, dt_hours=0.25)[4]
-    _cs_ba = _cs_m.simulate_trajectory_batch(_cs_st, np.zeros((2, 16)), _cs_w, dt_hours=0.25)["buffer"]
-    R.check(
-        f"a combi's net draw is held at each stability sub-step, scalar and batch to the bit (two_zone={_tz_on})",
-        _cs_m._substeps_and_loss(0.0, 0.0, 0.25)[0] > 1
-        and float(np.min(_cs_sc)) >= _cb_floor - 1e-9 and float(np.min(_cs_sc)) < _cb_floor + 1.0
-        and np.array_equal(_cs_sc, _cs_ba[0]) and np.array_equal(_cs_ba[0], _cs_ba[1]),
-        repr((float(np.min(_cs_sc)), _cb_floor)),
-    )
+_cs_st = _hm_tm.ThermalState(
+    room_temperature=21.0, slab_temperature=24.0, upper_floor_temperature=21.0, lower_floor_temperature=21.0,
+    buffer_tank_temperature=45.0, dhw_temperature=45.0, outdoor_temperature=0.0)
 
 for _tz_on in (False, True):
     _dc_p = replace(_hm_tm.ThermalParameters.from_config({
@@ -7636,18 +7596,13 @@ for _tz_on in (False, True):
                 and (np.array_equal(_beside, _alone) if _d == 0.0 else _beside[1] < _alone[1])):
             _lv_bad.append((_tz_on, _d))
 R.check("the space solve's simulations derate at space + hot water, scalar, batch and published walk to the bit", not _lv_bad, repr(_lv_bad))
-_cl_m = _hm_tm.ThermalModel(replace(_cb_p, min_electrical_power=1.0, max_electrical_power=5.0, cop_partload_derate=0.2))
+_cl_m = _hm_tm.ThermalModel(replace(_cb_p, min_electrical_power=1.0, max_electrical_power=5.0, cop_partload_derate=0.2, dhw_charge_below=0.7))
 _cl_w = _hm_tm.WeatherSeries(outdoor_temps=np.zeros(1))
-_cl_flux = [_hm_tm.combi_dhw_net_kw(_cl_m, _cl_m.params.dhw_store, 45.0, 3.0, 1.0, 0.0, dt_hours=0.25, level_kw=_l) for _l in (4.4, None)]
 _cl_got = _cl_m.simulate_trajectory_with_dhw(_cs_st, np.array([1.4]), np.array([3.0]), _cl_w, dhw_draw_rates=np.ones(1))[5][1]
-_cl_want = _cl_m.simulate_step(_cs_st, 1.4, 0.0, dt_hours=0.25, buffer_exo_kw=_cl_flux[0], level_kw=4.4).buffer_tank_temperature
-R.check("a combi store's hot-water charge beside space heat is derated at the level of both",
-        _cl_got == _cl_want and _cl_flux[0] < _cl_flux[1], repr((_cl_got, _cl_want, _cl_flux)))
 _cl_own = _cl_m.simulate_trajectory_with_dhw(
     _cs_st, np.array([1.4]), np.array([3.0]), replace(_cl_w, dhw_alone=True), dhw_draw_rates=np.ones(1))[5][1]
-_cl_own_want = _cl_m.simulate_step(_cs_st, 1.4, 0.0, dt_hours=0.25, buffer_exo_kw=_cl_flux[1], level_kw=4.4).buffer_tank_temperature
-R.check("a walk of the hot water as planned charges the combi store at its own draw, the space leg still at the level of both",
-        _cl_own == _cl_own_want > _cl_got, repr((_cl_own, _cl_own_want, _cl_got)))
+R.check("a combi store's lower-zone charge beside space heat is derated at the level of both",
+        _cl_own > _cl_got, repr((_cl_own, _cl_got)))
 _bc_p = replace(_hm_tm.ThermalParameters.from_config({
     "mixing_valve_mode": "manual", "mixing_valve_target": 21.0, "buffer_tank_volume": 100.0, "buffer_max_temperature": 50.0,
     "heat_pump_max_power": 5.0, "heat_pump_min_power": 1.0}), cop_partload_derate=0.2)
@@ -7677,9 +7632,9 @@ for _d in (0.0, 0.2):
             if not _ok[0] or abs(_end - (55.0 - _pl_dc._STORE_MARGIN_K)) > 1e-9:
                 _fc_bad.append((_d, _c, _t0, float(_lv[0]), _end))
 R.check("a hot-water fill to the ceiling lands on it at derate 0 and 0.2, a floored COP included", not _fc_bad, repr(_fc_bad))
-_lv_ws = _pl_opt._with_buffer_exo(_lv_w, None, _lv_dw)
+_lv_ws = _pl_opt._with_dhw_power(_lv_w, _lv_dw, _cl_m)
 R.check("the solver hands its simulations the hot-water plan's draw, and nothing where there is none",
-        _lv_ws.dhw_power_kw is _lv_dw and _lv_ws.buffer_exo_kw is None and _pl_opt._with_buffer_exo(_lv_w, None) is _lv_w)
+        _lv_ws.dhw_power_kw is _lv_dw and _pl_opt._with_dhw_power(_lv_w, None, _cl_m) is _lv_w)
 
 # #4769's sweep: every plant shape at full power for two warm days and at a
 # 60 kW tap, each store against its own ceiling and floor; every COP reader
@@ -7694,7 +7649,7 @@ for _tz_on in (False, True):
                 _p = replace(_hm_tm.ThermalParameters.from_config({
                     "mixing_valve_mode": _valve, "flow_heat_c": _flow, "heat_pump_max_power": 9.0,
                     "buffer_tank_volume": 300.0, "buffer_max_temperature": 65.0, "dhw_enabled": _dhw != "none",
-                    "dhw_combi_tank_enabled": _dhw == "combi", "dhw_inlet_temperature": 10.0, "tank_room_temperature": 15.0}), two_zone_enabled=_tz_on)
+                    "combi_store": "layered" if _dhw == "combi" else None, "dhw_inlet_temperature": 10.0, "tank_room_temperature": 15.0}), two_zone_enabled=_tz_on)
                 _m, _n = _hm_tm.ThermalModel(_p), 192
                 _st = _hm_tm.ThermalState(room_temperature=21.0, slab_temperature=24.0, upper_floor_temperature=21.0,
                                           lower_floor_temperature=21.0, buffer_tank_temperature=30.0, dhw_temperature=30.0)
@@ -7705,8 +7660,7 @@ for _tz_on in (False, True):
                 _flowcap = _flow if _valve == "none" else _p.buffer_max_temp
                 for _k, _name, _hi, _lo in ((0, "room", _flowcap, None), (1, "slab", _flowcap, None), (2, "upper", _flowcap, None),
                                             (3, "lower", _flowcap, None), (5, "buffer", _p.buffer_max_temp if _valve != "none" else None, 10.0),
-                                            (4, "dhw", {"none": None, "combi": _p.buffer_max_temp,
-                                                                "separate": _p.dhw_store.rating_max_temp}[_dhw], 10.0)):
+                                            (4, "dhw", None if _dhw == "none" else _p.dhw_store.rating_max_temp, 10.0)):
                     for _run, _bound, _sign in ((_hot, _hi, 1.0), (_tap, _lo, -1.0)):
                         if _bound is not None:
                             _sw_cells += 1
@@ -7740,13 +7694,13 @@ R.check("4769 sweep: a wood tank stays between inlet and its 95 C ceiling, and e
 # taken, a step with no hot-water flux asks no combi bound, and one step takes
 # one COP. A light slab subdivides the same in the batch as in the scalar step.
 _ct_calls = []
-_ct_real = {n: getattr(_hm_tm, n) for n in ("partload_factor", "combi_net_floored_kw")}
+_ct_real = {n: getattr(_hm_tm, n) for n in ("partload_factor",)}
 for _n in _ct_real:
     setattr(_hm_tm, _n, lambda *a, _n=_n, **k: _ct_calls.append(_n) or _ct_real[_n](*a, **k))
 try:
     _ct_m = _hm_tm.ThermalModel(_cb_p)
-    _ct_m.simulate_trajectory(_cs_st, np.ones(2), _hm_tm.WeatherSeries(outdoor_temps=np.zeros(2), buffer_exo_kw=np.zeros(2)))
-    _ct_m.simulate_trajectory_batch(_cs_st, np.ones((1, 2)), _hm_tm.WeatherSeries(outdoor_temps=np.zeros(2), buffer_exo_kw=np.zeros(2)))
+    _ct_m.simulate_trajectory(_cs_st, np.ones(2), _hm_tm.WeatherSeries(outdoor_temps=np.zeros(2)))
+    _ct_m.simulate_trajectory_batch(_cs_st, np.ones((1, 2)), _hm_tm.WeatherSeries(outdoor_temps=np.zeros(2)))
     _hm_tm.heat_per_cop_kw(_pf_p0, 3.0), _hm_tm.delivered_heat_kw(_pf_p0, 3.0, 3.0)
     _ct_idle = list(_ct_calls)
     _hm_tm.delivered_heat_kw(_pf_p, 3.0, 3.0)
@@ -7772,8 +7726,7 @@ R.check("a wood tank's batch track is the scalar walk's",
         np.array_equal(_sw_wm.simulate_trajectory(_wt_st := _hm_tm.ThermalState(wood_tank_temperature=60.0), np.ones(6), _wt_w := _hm_tm.WeatherSeries(
             outdoor_temps=np.zeros(6), external_heat_kw=np.full(6, 5.0)))[6],
             _sw_wm.simulate_trajectory_batch(_wt_st, np.ones((1, 6)), _wt_w)["wood"][0]))
-R.check("the combi's floor is the lower of inlet and room: a room under the inlet lets the tank give more",
-        round(float(_hm_tm.combi_net_floored_kw(_cb_warm, 11.0, -99.0, 0.25)), 9) == round(0.3 - 12.0, 9))
+
 _fs = _hm_tm.flow_setpoint_for_level
 R.check("flow_setpoint_for_level: idle, a missing or non-finite figure and a thin band hold the ceiling; between them it slides; "
         "a floor above the ceiling never lifts it",
@@ -7807,64 +7760,6 @@ R.check("a zero COP prices a refill, a battery charge and a step finitely, at th
 from profiles import solve_inputs as _lx_inputs  # noqa: E402
 
 _lx_h = np.arange(96) / 4.0
-_lx_prices, _lx_start = 1.0 + 0.6 * np.sin(_lx_h / 6.0 * np.pi), _pl_dt(2026, 1, 15, tzinfo=_pl_tz.utc)
-
-
-def _lx_want(model: object, series: tuple, space: np.ndarray) -> list[float]:
-    """The per-step net flux of a recorded series call, derated at ``space`` beside its own draw."""
-    m, temps, dhw, draws, out, hum = series
-    return [_hm_tm.combi_dhw_net_kw(
-        m, m.params.dhw_store, float(temps[i]), float(dhw[i]), float(draws[i]), float(out[i]),
-        None if hum is None else float(hum[i]), dt_hours=0.25, level_kw=float(space[i] + dhw[i])) for i in range(len(dhw))]
-
-
-_lx_got = {}
-for _tz_on in (False, True):
-    for _d in (0.0, 0.3):
-        _lx_m = _hm_tm.ThermalModel(replace(_hm_tm.ThermalParameters.from_config({
-            "mixing_valve_mode": "manual", "buffer_tank_volume": 300.0, "dhw_enabled": True, "dhw_combi_tank_enabled": True,
-            "heat_pump_max_power": 6.0}), two_zone_enabled=_tz_on, cop_partload_derate=_d))
-        _lx_calls: list[tuple] = []
-
-        def _lx_series(*a: object, _real=_pl_opt.combi_dhw_net_series, _seen: list = _lx_calls, **k: object) -> np.ndarray:
-            _seen.append((a, _real(*a, **k)))
-            return _seen[-1][1]
-
-        with mock.patch.object(_pl_opt, "combi_dhw_net_series", _lx_series), \
-             mock.patch.object(_pl_opt.slot_drivers, "judge_runs", lambda *a: {}):  # its plans are not the published one
-            _lx_r = _pl_opt.HeatPumpOptimizer(_lx_m, _pl_opt.OptimizationConfig()).optimize(inputs=_lx_inputs(
-                initial_state=_hm_tm.ThermalState(room_temperature=21.0, buffer_tank_temperature=45.0, dhw_temperature=45.0),
-                prices=_lx_prices, outdoor_temps=np.full(96, -8.0), start_time=_lx_start))
-        _lx_sp, _lx_dw = np.asarray(_lx_r.power_schedule), np.asarray(_lx_r.dhw_power_schedule)
-        _lx_pub = [c for c in _lx_calls if np.array_equal(c[0][2], _lx_dw)][-1]
-        _lx_got[_tz_on, _d] = tuple(
-            np.array_equal(_lx_want(_lx_m, _lx_pub[0], _sp), _lx_pub[1]) for _sp in (_lx_sp, _lx_sp + 1.0, 0.0 * _lx_sp))
-R.check(
-    "the combi flux a published plan is scored on is derated at space + hot water, one and two zones; at derate 0 the level is not read",
-    _lx_got == {(z, d): (True, d == 0.0, d == 0.0) for z in (False, True) for d in (0.0, 0.3)}, repr(_lx_got))
-_lx_hz = _NS_P6(initial_state=_cs_st, outdoor_temps=np.zeros(4), humidity=None, dt=0.25)
-_lx_ex = {}
-for _d in (0.0, 0.2):
-    _lx_m = _hm_tm.ThermalModel(replace(_cl_m.params, cop_partload_derate=_d))
-    _lx_sp, _lx_dw = np.array([1.4, 0.0, 2.0, 1.0]), np.array([3.0, 3.0, 0.0, 1.0])
-    _lx_alone = _pl_opt._combi_dhw_exo(_lx_m, _lx_hz, _lx_dw, np.ones(4))
-    _lx_beside = _pl_opt._combi_dhw_exo(_lx_m, _lx_hz, _lx_dw, np.ones(4), space_kw=_lx_sp)
-    _lx_t = _lx_m.simulate_dhw_only(45.0, _lx_dw, np.zeros(4), np.ones(4), dt_hours=0.25)
-    _lx_ex[_d] = (np.array_equal(_lx_beside, _lx_want(_lx_m, (_lx_m, _lx_t, _lx_dw, np.ones(4), np.zeros(4), None), _lx_sp)),
-                  (_lx_beside < _lx_alone).tolist())
-R.check("the flux exchange hands the space step a combi flux derated at the level of both legs",
-        _lx_ex == {0.0: (True, [False] * 4), 0.2: (True, [True, False, False, True])}, repr(_lx_ex))
-_lx_seen = []
-with mock.patch.object(_pl_opt, "_combi_dhw_exo", side_effect=lambda *a, **k: _lx_seen.append(k.get("space_kw")) or 1 / 0):
-    try:
-        _pl_opt._combi_flux_exchange(
-            _NS_P6(model=_cl_m, config=None, _pv_surplus=None, _price_known=None),
-            _NS_P6(outdoor_temps=np.zeros(4), wind_speeds=None, precipitation=None, solar_radiation=None, humidity=None, external_heat_kw=None,
-                   heat_loss_factors=None, solar_gains=None, room_heat_kw=None, second_source=None),
-            _NS_P6(charge_runs=None), _lx_sp, _lx_dw, np.ones(4), 5.0)
-    except ZeroDivisionError:
-        pass
-R.check("the flux exchange passes the space plan it fixes", len(_lx_seen) == 1 and _lx_seen[0] is _lx_sp, repr(_lx_seen))
 
 _cf_bad = []
 for _d in (0.0, 0.3):
@@ -7884,6 +7779,9 @@ R.check("the hot-water taper's cap is floored as the forward law is, its per-COP
 
 # A start above the supply ceiling (#4859): its descent runs with the ceiling
 # lifted, and the law decides at the run's end what stands.
+
+
+_lx_prices, _lx_start = 1.0 + 0.6 * np.sin(_lx_h / 6.0 * np.pi), _pl_dt(2026, 1, 15, tzinfo=_pl_tz.utc)
 
 
 def _st_solve(config: dict, two_zone: bool, outdoor: float, start_c: float = 23.0, *patches) -> tuple[int, list[float], float]:
@@ -8237,7 +8135,7 @@ for _tz_on, _valve, _tank, _p_min in itertools.product(
         (False, True), ("none", "manual"), ("no hot water", "separate", "combi"), (3.0, 1.0)):
     _fs_p = replace(_hm_tm.ThermalParameters.from_config({
         "mixing_valve_mode": _valve, "buffer_tank_volume": 300.0, "heat_pump_max_power": 3.0, "heat_pump_min_power": _p_min,
-        "dhw_enabled": _tank != "no hot water", "dhw_combi_tank_enabled": _tank == "combi"}), two_zone_enabled=_tz_on)
+        "dhw_enabled": _tank != "no hot water", "combi_store": "layered" if _tank == "combi" else None}), two_zone_enabled=_tz_on)
     _fs_w = _hm_tm.WeatherSeries(outdoor_temps=np.zeros(4), dhw_power_kw=None if _tank == "no hot water" else _fs_dw)
     _fs_runs = {}
     for _d in (0.0, 0.2):
@@ -9034,7 +8932,7 @@ def _pf_charge(p, start_c, dhw_kw=1.5, draw_kw=0.0):
         replace(_pf_state(start_c), slab_temperature=start_c, upper_floor_temperature=start_c, lower_floor_temperature=start_c,
                 room_temperature=start_c),
         np.zeros(_PF_N), np.full(_PF_N, dhw_kw), _pf_tm.WeatherSeries(outdoor_temps=np.full(_PF_N, 5.0)),
-        dhw_draw_rates=np.full(_PF_N, draw_kw))[5])
+        dhw_draw_rates=np.full(_PF_N, draw_kw))[4])
 
 
 _pf_cb = {f"zones {z}, offset {off:g}": (
@@ -9052,17 +8950,7 @@ R.check("D2-s1-02: the store's own rating stops the charge below the buffer's",
         _pf_top < _pf_rate.buffer_max_temp and float(_pf_rate_w.max()) <= _pf_top + 1e-9
         and float(_pf_rate_w.max()) > _pf_top - 0.5, f"{_pf_top} {float(_pf_rate_w.max())}")
 # One law: the space step's flux is what the plain tank step does to the same store, less its loss.
-_pf_one = []
-for _pf_ceil in (None, _PF_OUTLET):
-    for _pf_t in (40.0, 54.5, 57.9, 59.0):
-        _pf_m = _pf_tm.ThermalModel(replace(_pf_rate, pump_max_outlet_c=_pf_ceil))
-        _pf_st = _pf_m.params.dhw_store
-        _pf_net = _pf_tm.combi_dhw_net_kw(_pf_m, _pf_st, _pf_t, 1.5, 0.8, 5.0, dt_hours=0.25)
-        _pf_step = _pf_m.simulate_dhw_step(_pf_t, _pf_tm.dhw_charge_kw(_pf_m, _pf_t, 1.5, 5.0), 0.0, 0.25, 0.8)
-        _pf_one.append(_pf_t + (_pf_net - _pf_st.ua_kw_per_c * (_pf_t - _pf_st.ambient_c)) * 0.25
-                       / _pf_st.capacity_kwh_per_c - _pf_step)
-R.check("D2-s1-02: the combi flux moves the store exactly as the plain tank step does, at and off both limits",
-        max(map(abs, _pf_one)) < 1e-9, f"{_pf_one}")
+
 
 # D2-s1-03: the coupling evens out the two tanks at most, from the joined-tanks cell's own offset.
 _pf_jn = _pf_plant("joined tanks, supply probe", _pf_pc.TWO_TANK)
@@ -9110,7 +8998,7 @@ R.check("D2-s1-04 null: a coil the tank can feed splits the draw as before",
 _pf_rows, _pf_bad = {}, []
 for _pf_z in (False, True):
     for _pf_store, _pf_over in (("100 L", {}), ("35 L, sub-stepped", {"buffer_tank_volume": 35.0}),
-                                ("combi", {"dhw_enabled": True, "dhw_combi_tank_enabled": True}),
+                                ("combi", {"dhw_enabled": True, "one_store": True}),
                                 *([("two tanks", {"wood_tank_configured": True, "wood_tank_volume": 300.0})] if _pf_z else []),
                                 *([("direct slab", {"topology_layout_override": "valve_upper_direct_slab",
                                                    "max_electrical_power": 1.0})  # else the floor on raw tank water takes it all
@@ -9278,12 +9166,12 @@ R.check(
 def _mf_arms(statuses, branch=True, off=0.0):
     """The arm ``_lowest_arm`` ships where the descended arms end in ``statuses`` and the undescended all-off arm is the cheapest."""
     scores = {"off": off, "both": 3.0, "operand": 2.0, "unpriced": 4.0}
-    opt = _MdNs(_space_avail=None, _dhw_requirement=None, _combi_dhw_fraction=None)
+    opt = _MdNs(_space_avail=None, _dhw_requirement=None)
 
     def through(arm, first):
         if first is not None and not first:
             first.append(arm)
-        return _MdNs(objective_value=scores[arm], dhw_breach_cost=0.0, status=statuses.get(arm, "optimal"), arm=arm, kept=(arm, None, None))
+        return _MdNs(objective_value=scores[arm], dhw_breach_cost=0.0, status=statuses.get(arm, "optimal"), arm=arm, kept=(arm, None))
 
     shipped = _mf_opt._lowest_arm(opt, through, branch)
     return shipped.arm, shipped.status, opt._space_avail
@@ -10450,12 +10338,12 @@ R.check("cost accuracy is None with no paired cost, and the signed percentage wi
 # -- D7-s3-02: one predicate decides the hot-water charging offset's starting value -----
 from heatpump_optimizer import flow_lift as _co_fl  # noqa: E402
 
-_CO_COMBI = {"dhw_enabled": True, "dhw_combi_tank_enabled": True, "mixing_valve_mode": "manual",
+_CO_COMBI = {"dhw_enabled": True, "combi_store": "layered", "mixing_valve_mode": "manual",
              "buffer_tank_volume": 750.0, "heat_pump_supply_temp_entity": "sensor.supply"}
-#: Each row's combi switch is on; only the first plant can use its buffer as the hot-water store.
+#: Each row's combi store is set; only the active plants model their buffer as the hot-water store.
 _CO_ROWS = {
-    "active": ({}, True), "switch off": ({"dhw_combi_tank_enabled": False}, False),
-    "no valve": ({"mixing_valve_mode": "none"}, False), "small buffer": ({"buffer_tank_volume": 35.0}, False),
+    "active": ({}, True), "switch off": ({"combi_store": None}, False),
+    "no valve": ({"mixing_valve_mode": "none"}, False), "small buffer": ({"buffer_tank_volume": 35.0, "dhw_tank_volume": 35.0}, False),
     "no hot water": ({"dhw_enabled": False}, False),
     "active, ceiling only": ({"heat_pump_supply_temp_entity": None, "heat_pump_max_outlet_temp": 60.0}, True),
 }
@@ -10469,7 +10357,7 @@ def _co_read(over):
     priors = _co_fl.charge_offset_priors(bool(config.get("heat_pump_supply_temp_entity")), params)
     corrected = _co_fl.FlowCurveBias().charge_fields(priors)
     return (params.charge_offset_space_k, params.charge_offset_dhw_k), (
-        corrected["charge_offset_space_k"], corrected["charge_offset_dhw_k"]), params.dhw_store.combi
+        corrected["charge_offset_space_k"], corrected["charge_offset_dhw_k"]), params.one_store
 
 
 _co_got = {name: _co_read(over) for name, (over, _want) in _CO_ROWS.items()}
@@ -12197,5 +12085,365 @@ with _ShClock() as _lb_clock:
     R.check("a cut's last instant: now while it holds, the next cycle, a refused resume, and no later", _lb_ends == [True] * 4, f"{_lb_ends}")
 
 
-sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
+# ---------------------------------------------------------------------------
+# R12-OWNER-COMBI-LAYERED: two ordinary tanks for one combi store,
+# buffer_charged lower-zone heat path, Option 1B (unasked -> layered share 0),
+# repair notice, F1-F6 and F10-F11.
+# ---------------------------------------------------------------------------
+R.section("R12-OWNER-COMBI-LAYERED: two-tank combi store, buffer_charged, Option 1B")
+import heatpump_optimizer.const as _cl_const  # noqa: E402
+import heatpump_optimizer.thermal_model as _cl_tm  # noqa: E402
+import heatpump_optimizer.valve_store as _cl_vs  # noqa: E402
+import heatpump_optimizer.optimizer as _cl_opt  # noqa: E402
+import heatpump_optimizer.coordinator as _cl_coord  # noqa: E402
+import heatpump_optimizer.topology as _cl_topo  # noqa: E402
+import heatpump_optimizer.assistant as _cl_asst  # noqa: E402
+import heatpump_optimizer.sysid as _cl_sysid  # noqa: E402
+import heatpump_optimizer.zone_groups as _cl_zg  # noqa: E402
+import heatpump_optimizer.repairs as _cl_rep  # noqa: E402
+from heatpump_optimizer.inputs import InputReading as _cl_IR  # noqa: E402
 
+_cl_active_cfg = {
+    "dhw_enabled": True,
+    "mixing_valve_mode": "manual",
+    "buffer_tank_volume": 500.0,
+    "dhw_tank_volume": 200.0,
+    "dhw_combi_tank_enabled": True,
+    "dhw_combi_tank_type": "internal_coil",
+    "combi_dhw_effectiveness": 0.85,
+    "combi_potable_volume_l": 30.0,
+    "dhw_setpoint": 45.0,
+    "dhw_min_temperature": 40.0,
+    "buffer_max_temperature": 60.0,
+}
+_cl_has_mig = hasattr(_cl_tm, "store_as_two_tanks")
+if not _cl_has_mig:
+    R.check("store_as_two_tanks exists and migrates active combi store (Option 1B)", False, "missing store_as_two_tanks")
+else:
+    _cl_mig = _cl_tm.store_as_two_tanks(_cl_active_cfg)
+    _cl_mig2 = _cl_tm.store_as_two_tanks(_cl_mig)
+    _cl_p = _cl_tm.ThermalParameters.from_config(_cl_mig)
+    R.check(
+        "active combi migrates to unasked planned as layered (share 0), volumes sum to store + potable, idempotent (Option 1B)",
+        _cl_mig.get("combi_store") == "unasked"
+        and "dhw_combi_tank_enabled" not in _cl_mig
+        and "dhw_combi_tank_type" not in _cl_mig
+        and _cl_p.one_store is True
+        and _cl_p.dhw_charge_below == 0.0
+        and abs((_cl_p.buffer_tank_volume + _cl_p.dhw_tank_volume) - 530.0) < 1e-9
+        and _cl_mig["dhw_cooling_rate"] == _cl_mig["buffer_cooling_rate"]
+        and _cl_mig2 == _cl_mig,
+        f"mig={_cl_mig.get('combi_store')} share={_cl_p.dhw_charge_below} sum={_cl_p.buffer_tank_volume + _cl_p.dhw_tank_volume}",
+    )
+    _cl_tit = _cl_tm.store_as_two_tanks({**_cl_active_cfg, "dhw_combi_tank_type": "tank_in_tank"})
+    _cl_ptit = _cl_tm.ThermalParameters.from_config(_cl_tit)
+    R.check(
+        "tank_in_tank migrates to tank_in_tank with share 0 and lower probe unread",
+        _cl_tit.get("combi_store") == "tank_in_tank"
+        and _cl_ptit.one_store is True
+        and _cl_ptit.dhw_charge_below == 0.0
+        and _cl_ptit.combi_read_lower_probe is False,
+        f"store={_cl_tit.get('combi_store')} share={_cl_ptit.dhw_charge_below} lower={_cl_ptit.combi_read_lower_probe}",
+    )
+    _cl_inact_cfg = {**_cl_active_cfg, "mixing_valve_mode": "none"}
+    _cl_inact = _cl_tm.store_as_two_tanks(_cl_inact_cfg)
+    R.check(
+        "inactive combi migration drops old flag and keeps equal ThermalParameters",
+        "dhw_combi_tank_enabled" not in _cl_inact
+        and "combi_store" not in _cl_inact
+        and _cl_tm.ThermalParameters.from_config(_cl_inact) == _cl_tm.ThermalParameters.from_config(_cl_inact_cfg),
+        f"inact={_cl_inact.get('combi_store')}",
+    )
+    # Space charge leaves hot-water temperature unchanged
+    _cl_m = _cl_tm.ThermalModel(_cl_p)
+    _cl_s0 = _cl_tm.ThermalState(room_temperature=21.0, slab_temperature=23.0, outdoor_temperature=0.0, dhw_temperature=50.0, buffer_tank_temperature=30.0)
+    _cl_w = _cl_tm.WeatherSeries(outdoor_temps=np.zeros(4))
+    _cl_a = _cl_m.simulate_trajectory_with_dhw(_cl_s0, np.full(4, 2.0), np.zeros(4), _cl_w)
+    _cl_b = _cl_m.simulate_trajectory_with_dhw(_cl_s0, np.zeros(4), np.zeros(4), _cl_w)
+    R.check(
+        "a space charge leaves the combi upper hot-water temperature unchanged",
+        np.allclose(_cl_a[4], _cl_b[4]) and _cl_a[5][-1] > _cl_b[5][-1],
+        f"dhw_diff={float(np.max(np.abs(_cl_a[4] - _cl_b[4]))):.6f} buf_gain={_cl_a[5][-1] - _cl_b[5][-1]:.3f}",
+    )
+
+    # F4: from_config guards
+    _cl_guard_nv = _cl_tm.ThermalParameters.from_config({**_cl_mig, "mixing_valve_mode": "none"})
+    _cl_guard_sm = _cl_tm.ThermalParameters.from_config({**_cl_mig, "buffer_tank_volume": 40.0, "dhw_tank_volume": 40.0})
+    _cl_guard_off = _cl_tm.ThermalParameters.from_config({**_cl_mig, "dhw_enabled": False})
+    _cl_guard_wc = _cl_tm.ThermalParameters.from_config({**_cl_mig, "two_zone_mode": "on", "wood_furnace_enabled": True, "wood_tank_top_entity": "sensor.wt", "dhw_wood_coil_enabled": True})
+    _cl_guard_s1 = _cl_tm.ThermalParameters.from_config({**_cl_mig, "combi_charge_below": 1.0})
+    _cl_no_eps = {k: v for k, v in _cl_mig.items() if k != "combi_dhw_effectiveness"}
+    _cl_guard_eps = _cl_tm.ThermalParameters.from_config(_cl_no_eps)
+    R.check(
+        "from_config guards one_store, clamps share < 1.0, and defaults unset effectiveness to 0.85 (F4)",
+        not _cl_guard_nv.one_store and not _cl_guard_sm.one_store and not _cl_guard_off.one_store and not _cl_guard_wc.one_store
+        and 0.0 <= _cl_guard_s1.dhw_charge_below < 1.0
+        and abs(_cl_guard_eps.dhw_effectiveness - _cl_const.DEFAULT_COMBI_DHW_EFFECTIVENESS) < 1e-9,
+        f"nv={_cl_guard_nv.one_store} sm={_cl_guard_sm.one_store} off={_cl_guard_off.one_store} wc={_cl_guard_wc.one_store} s1={_cl_guard_s1.dhw_charge_below} eps={_cl_guard_eps.dhw_effectiveness}",
+    )
+
+    # F2 & heat path with wood tank modelled and share 0.7
+    _cl_up = _cl_tm.ThermalParameters.from_config({
+        **_cl_mig, "two_zone_mode": "on", "combi_store": "uniform", "combi_charge_below": 0.7,
+        "wood_furnace_enabled": True, "wood_tank_top_entity": "sensor.wt",
+    })
+    _cl_um = _cl_tm.ThermalModel(_cl_up)
+    _cl_us = _cl_tm.ThermalState(room_temperature=21.0, slab_temperature=23.0, outdoor_temperature=0.0, dhw_temperature=45.0, buffer_tank_temperature=30.0, wood_tank_temperature=45.0)
+    _cl_uw = _cl_tm.WeatherSeries(outdoor_temps=np.zeros(8), external_heat_kw=np.full(8, 0.8), dhw_alone=True)
+    _cl_sp, _cl_hw = np.full(8, 0.3), np.array([1.5] + [0.0] * 7)
+    _cl_jt = _cl_um.simulate_trajectory_with_dhw(_cl_us, _cl_sp, _cl_hw, _cl_uw)
+    _cl_ji = _cl_um.simulate_trajectory_with_dhw(_cl_us, _cl_sp, np.zeros(8), _cl_uw)
+    _cl_heat_below = _cl_tm.charge_below_kw(_cl_up, _cl_tm.dhw_charge_kw(_cl_um, 45.0, 1.5, 0.0, None, 1.5)) * 0.25
+    _cl_gain = (_cl_jt[5][1] - _cl_ji[5][1]) * _cl_tm.buffer_capacity(_cl_up)
+    _cl_wood_d = abs(_cl_jt[6][1] - _cl_ji[6][1]) if _cl_jt[6] is not None else 0.0
+    _cl_plan_w = _cl_opt._with_dhw_power(_cl_uw, _cl_hw, _cl_um)
+    _cl_sc = _cl_um.simulate_trajectory(_cl_us, _cl_sp, _cl_plan_w)
+    _cl_bt = _cl_um.simulate_trajectory_batch(_cl_us, np.stack([_cl_sp, np.zeros(8)]), _cl_plan_w)
+    R.check(
+        "share 0.7 with wood tank modelled warms buffer and never wood tank across joint, scalar and batch walks",
+        _cl_up.two_tank_modelled and abs(_cl_gain - _cl_heat_below) < 0.02 * _cl_heat_below and _cl_wood_d < 1e-9
+        and float(np.abs(_cl_sc[4] - _cl_bt["buffer"][0]).max()) < 1e-6
+        and float(np.abs(_cl_sc[6] - _cl_bt["wood"][0]).max()) < 1e-6,
+        f"heat={_cl_heat_below:.3f} gain={_cl_gain:.3f} wood_d={_cl_wood_d}",
+    )
+
+    # Multi-zone groups (2 and 3)
+    _cl_z_ok = True
+    for _cl_ng in (2, 3):
+        _cl_groups = tuple(_cl_zg.ZoneGroupSpec(str(k), str(k), **({"emitter_kind": "slab", "slab_mass_kwh_per_k": 4.0, "slab_transfer_kw_per_k": 0.5} if k == 0 else {})) for k in range(_cl_ng))
+        _cl_zp = _cl_tm.ThermalParameters(zone_groups=_cl_groups, zone_loss_ratios=(1.0,) * _cl_ng, mixing_valve_mode="manual", buffer_tank_volume=300.0, dhw_enabled=True, dhw_tank_volume=300.0, one_store=True, dhw_effectiveness=0.85, dhw_charge_below=0.7)
+        _cl_zm = _cl_tm.ThermalModel(_cl_zp)
+        _cl_zs = _cl_tm.ThermalState(buffer_tank_temperature=30.0, dhw_temperature=45.0)
+        _cl_za = _cl_tm.WeatherSeries(outdoor_temps=np.zeros(8), dhw_alone=True)
+        _cl_ja = _cl_zm.simulate_trajectory_with_dhw(_cl_zs, np.full(8, 0.5), _cl_hw, _cl_za)[5][1]
+        _cl_jb = _cl_zm.simulate_trajectory_with_dhw(_cl_zs, np.full(8, 0.5), np.zeros(8), _cl_za)[5][1]
+        _cl_zh = _cl_tm.charge_below_kw(_cl_zp, _cl_tm.dhw_charge_kw(_cl_zm, 45.0, 1.5, 0.0, None, 1.5)) * 0.25
+        _cl_zpw = _cl_opt._with_dhw_power(_cl_za, _cl_hw, _cl_zm)
+        _cl_zb = _cl_zm.simulate_trajectory_batch(_cl_zs, np.stack([np.full(8, 0.5), np.full(8, 0.5)]), _cl_zpw)["buffer"][0][1]
+        _cl_z0 = _cl_zm.simulate_trajectory_batch(_cl_zs, np.stack([np.full(8, 0.5), np.full(8, 0.5)]), _cl_za)["buffer"][0][1]
+        _cl_z_ok = _cl_z_ok and abs((_cl_ja - _cl_jb) * _cl_tm.buffer_capacity(_cl_zp) - _cl_zh) < 0.02 * _cl_zh and abs((_cl_zb - _cl_z0) * _cl_tm.buffer_capacity(_cl_zp) - float(_cl_zpw.store_below_kw[0]) * 0.25) < 0.02 * float(_cl_zpw.store_below_kw[0]) * 0.25
+    R.check("share 0.7 warms buffer in 2- and 3-group joint and batch walks", _cl_z_ok)
+
+    # F2b: buffer_charged clamps at buffer_max_temp AND pump_max_outlet_c without dragging hotter tank down
+    _cl_cp = _cl_tm.ThermalParameters(buffer_tank_volume=265.0, dhw_enabled=True, dhw_tank_volume=265.0, mixing_valve_mode="manual", buffer_max_temp=60.0, pump_max_outlet_c=50.0, one_store=True, dhw_charge_below=0.7)
+    _cl_t_bmax, _cl_r_bmax = _cl_vs.buffer_charged(_cl_cp, 60.0, 5.0, 0.25)
+    _cl_t_pmax, _cl_r_pmax = _cl_vs.buffer_charged(_cl_cp, 52.0, 5.0, 0.25)
+    _cl_t_mid, _cl_r_mid = _cl_vs.buffer_charged(_cl_cp, 49.5, 10.0, 0.25)
+    _cl_t_tiny, _cl_r_tiny = _cl_vs.buffer_charged(_cl_cp, 40.0, 5.0, 0.0)
+    R.check(
+        "buffer_charged refuses heat at buffer_max_temp and pump_max_outlet_c, never drags hotter tank down, guards dt=0 (F2b)",
+        _cl_t_bmax == 60.0 and abs(_cl_r_bmax - 5.0) < 1e-9
+        and _cl_t_pmax == 52.0 and abs(_cl_r_pmax - 5.0) < 1e-9
+        and abs(_cl_t_mid - 50.0) < 1e-9 and _cl_r_mid > 0.0
+        and _cl_t_tiny == 40.0 and _cl_r_tiny >= 0.0,
+        f"bmax=({_cl_t_bmax},{_cl_r_bmax}) pmax=({_cl_t_pmax},{_cl_r_pmax}) mid=({_cl_t_mid},{_cl_r_mid}) tiny=({_cl_t_tiny},{_cl_r_tiny})",
+    )
+
+    # F2a/F2c: store_below_kw refusal booked on _step_store_below_refused, NOT space buffer_refused
+    _cl_rp = _cl_tm.ThermalParameters(buffer_tank_volume=265.0, dhw_enabled=True, dhw_tank_volume=265.0, mixing_valve_mode="manual", buffer_max_temp=60.0, one_store=True, dhw_effectiveness=0.85, dhw_charge_below=0.7)
+    _cl_rm = _cl_tm.ThermalModel(_cl_rp)
+    _cl_rs = _cl_tm.ThermalState(room_temperature=21.0, slab_temperature=23.0, outdoor_temperature=0.0, dhw_temperature=45.0, buffer_tank_temperature=60.0)
+    _cl_rw = _cl_tm.WeatherSeries(outdoor_temps=np.zeros(4), store_below_kw=np.array([20.0, 0.0, 0.0, 0.0]))
+    _cl_rt = _cl_rm.simulate_trajectory(_cl_rs, np.zeros(4), _cl_rw)
+    _cl_rm.simulate_trajectory_with_dhw(_cl_rs, np.zeros(4), np.array([1.5, 0.0, 0.0, 0.0]), _cl_tm.WeatherSeries(outdoor_temps=np.zeros(4), dhw_alone=True))
+    R.check(
+        "store_below_kw refusal is booked separately and does not inflate space buffer_refused (F2a, F2c)",
+        float(_cl_rt[5][0]) == 0.0 and float(_cl_rm._last_store_below_refused[0]) > 3.9 and float(_cl_rm._step_store_below_refused) >= 0.0,
+        f"space_refused={float(_cl_rt[5][0])} below_refused={float(_cl_rm._last_store_below_refused[0])}",
+    )
+
+    # F3: _with_dhw_power uses tank minimum (not tap minimum) and passes level_kw; pump limited to setpoint still > 0
+    _cl_st_p = _cl_tm.ThermalParameters(dhw_enabled=True, dhw_tank_volume=265.0, buffer_tank_volume=265.0, mixing_valve_mode="manual", one_store=True, dhw_effectiveness=0.75, dhw_charge_below=0.7, dhw_setpoint=45.0, dhw_min_temp=40.0, buffer_max_temp=60.0)
+    _cl_st_m = _cl_tm.ThermalModel(_cl_st_p)
+    _cl_st_pw = _cl_opt._with_dhw_power(_cl_tm.WeatherSeries(outdoor_temps=np.zeros(4), dhw_alone=True), np.array([1.5, 0.0, 0.0, 0.0]), _cl_st_m)
+    _cl_want_tc = 0.5 * (_cl_st_p.dhw_store.store_temp_for_tap(_cl_st_p.dhw_min_temp) + _cl_st_p.dhw_max_temp)
+    _cl_want_b = _cl_tm.charge_below_kw(_cl_st_p, _cl_tm.dhw_charge_kw(_cl_st_m, _cl_want_tc, 1.5, 0.0, None, 1.5))
+    _cl_lim_p = _cl_tm.ThermalParameters(dhw_enabled=True, dhw_tank_volume=265.0, buffer_tank_volume=265.0, mixing_valve_mode="manual", one_store=True, dhw_effectiveness=0.85, dhw_charge_below=0.7, dhw_setpoint=45.0, dhw_min_temp=40.0, buffer_max_temp=60.0, pump_max_outlet_c=50.0)
+    _cl_lim_pw = _cl_opt._with_dhw_power(_cl_tm.WeatherSeries(outdoor_temps=np.zeros(4), dhw_alone=True), np.array([1.5, 0.0, 0.0, 0.0]), _cl_tm.ThermalModel(_cl_lim_p))
+    R.check(
+        "_with_dhw_power reads at tank minimum (F3) and stays > 0 on a pump limited to the set-point",
+        abs(float(_cl_st_pw.store_below_kw[0]) - _cl_want_b) < 1e-9 and float(_cl_lim_pw.store_below_kw[0]) > 0.0,
+        f"got={float(_cl_st_pw.store_below_kw[0]):.6f} want={_cl_want_b:.6f} lim={float(_cl_lim_pw.store_below_kw[0]):.3f}",
+    )
+
+    # Set-point separation (N2-N4)
+    _cl_sc1 = _cl_tm.ThermalParameters(dhw_enabled=True, dhw_tank_volume=300.0, buffer_tank_volume=300.0, buffer_max_temp=60.0, one_store=True, dhw_effectiveness=0.85, dhw_setpoint=45.0, dhw_min_temp=40.0)
+    _cl_sc2 = _cl_tm.ThermalParameters(dhw_enabled=True, dhw_tank_volume=300.0, buffer_tank_volume=300.0, buffer_max_temp=60.0, one_store=True, dhw_effectiveness=0.75, dhw_setpoint=45.0, dhw_min_temp=40.0)
+    _cl_sc3 = _cl_tm.ThermalParameters(dhw_enabled=True, dhw_tank_volume=300.0, buffer_tank_volume=300.0, buffer_max_temp=70.0, one_store=True, dhw_effectiveness=0.85, dhw_setpoint=55.0, dhw_min_temp=50.0, dhw_legionella_enabled=True, dhw_legionella_temp=60.0, dhw_combi_legionella_force=True)
+    _cl_sc4 = _cl_tm.ThermalParameters(dhw_enabled=True, dhw_tank_volume=300.0, buffer_tank_volume=300.0, buffer_max_temp=60.0, one_store=True, dhw_effectiveness=1.0, dhw_setpoint=65.0, dhw_min_temp=45.0, pump_max_outlet_c=55.0)
+    R.check(
+        "dhw_tank_setpoint holds tap margin, caps at store/pump limits, and cycle never drops below everyday tank temp",
+        abs(_cl_sc1.dhw_tank_setpoint - 50.0) < 0.05 and abs(_cl_sc1.dhw_max_temp - 50.0) < 0.05
+        and abs(_cl_sc2.dhw_tank_setpoint - 55.33) < 0.05 and abs(_cl_sc2.dhw_max_temp - 55.33) < 0.05
+        and _cl_sc3.dhw_cycle_temp is not None and _cl_sc3.dhw_cycle_temp >= _cl_sc3.dhw_tank_setpoint
+        and abs(_cl_sc4.dhw_tank_setpoint - 55.0) < 1e-9,
+        f"sc1={_cl_sc1.dhw_tank_setpoint:.2f} sc2={_cl_sc2.dhw_tank_setpoint:.2f} sc3={_cl_sc3.dhw_cycle_temp} sc4={_cl_sc4.dhw_tank_setpoint:.2f}",
+    )
+
+    # AST allowlist for dhw_setpoint reads (design §3, F11)
+    _cl_allowed_sp = {
+        ("thermal_model.py", "dhw_draw_power"),
+        ("thermal_model.py", "dhw_tank_setpoint"),
+        ("thermal_model.py", "apply_dhw_coil"),
+        ("dhw_planner.py", "_dhw_planner_draws"),
+        ("coordinator.py", "_dhw_setpoint_sweep"),
+        ("coordinator.py", "_dhw_payload"),
+        ("coordinator.py", "_dhw_view"),
+        ("config_flow.py", "_plumbing_errors"),
+        ("services.py", "handle_set_thermal_params"),
+        ("legionella.py", "check_ceiling"),
+    }
+    _cl_bad_sp = []
+    for _cl_f in sorted((_cl_const.__file__ and Path(_cl_const.__file__).parent).glob("*.py")):
+        _cl_tree = ast.parse(_cl_f.read_text())
+        for _cl_fn in ast.walk(_cl_tree):
+            if isinstance(_cl_fn, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                for _cl_n in ast.walk(_cl_fn):
+                    if isinstance(_cl_n, ast.Attribute) and _cl_n.attr == "dhw_setpoint":
+                        _cl_v = _cl_n.value
+                        if (isinstance(_cl_v, ast.Name) and _cl_v.id in ("p", "params", "self")) or (isinstance(_cl_v, ast.Attribute) and _cl_v.attr in ("params", "thermal_params")):
+                            if (_cl_f.name, _cl_fn.name) not in _cl_allowed_sp:
+                                _cl_bad_sp.append(f"{_cl_f.name}:{_cl_fn.name}:{_cl_n.lineno}")
+    R.check("every dhw_setpoint read in production is on the tap-number allowlist (design §3, F11)", not _cl_bad_sp, f"{_cl_bad_sp}")
+
+    # F1: tank_levels across all 4 combi answers and all 5 probe shapes
+    _cl_plan = SimpleNamespace(
+        dhw_temp_trajectory=[51.0, 52.0], buffer_temp_trajectory=[31.0, 32.0],
+        timestamps=[_SA_T0, _SA_T0 + timedelta(minutes=15)],
+    )
+    _cl_probes = {
+        "two": (_cl_IR("dhw", "sensor.top", 48.0), _cl_IR("buf", "sensor.low", 33.0)),
+        "top_only": (_cl_IR("dhw", "sensor.top", 48.0), _cl_IR("buf", None, None)),
+        "buf_only": (_cl_IR("dhw", None, None), _cl_IR("buf", "sensor.low", 33.0)),
+        "same": (_cl_IR("dhw", "sensor.mid", 44.0), _cl_IR("buf", "sensor.mid", 44.0)),
+        "none": (_cl_IR("dhw", None, None), _cl_IR("buf", None, None)),
+    }
+    _cl_tl_ok = True
+    for _cl_ans, _cl_want_low in (("layered", True), ("unasked", True), ("uniform", False), ("tank_in_tank", False)):
+        _cl_ap = _cl_tm.ThermalParameters.from_config({**_cl_mig, "combi_store": _cl_ans})
+        _cl_two = _cl_coord.tank_levels(_cl_ap.one_store, *_cl_probes["two"], _cl_plan, _SA_T0, read_lower=_cl_ap.combi_read_lower_probe)
+        _cl_top = _cl_coord.tank_levels(_cl_ap.one_store, *_cl_probes["top_only"], _cl_plan, _SA_T0, read_lower=_cl_ap.combi_read_lower_probe)
+        _cl_buf = _cl_coord.tank_levels(_cl_ap.one_store, *_cl_probes["buf_only"], _cl_plan, _SA_T0, read_lower=_cl_ap.combi_read_lower_probe)
+        _cl_same = _cl_coord.tank_levels(_cl_ap.one_store, *_cl_probes["same"], _cl_plan, _SA_T0, read_lower=_cl_ap.combi_read_lower_probe)
+        _cl_none = _cl_coord.tank_levels(_cl_ap.one_store, *_cl_probes["none"], _cl_plan, _SA_T0, read_lower=_cl_ap.combi_read_lower_probe)
+        _cl_tl_ok = _cl_tl_ok and _cl_two == (48.0, 33.0 if _cl_want_low else 31.0) and _cl_top == (48.0, 31.0) and _cl_buf == (33.0, 31.0) and _cl_same == (44.0, 31.0) and _cl_none == (51.0, 31.0)
+    R.check("tank_levels covers all 4 combi answers x 5 probe shapes (F1, Option 1B)", _cl_tl_ok)
+
+    # F5: buffer_room_temp consistency across both halves of one combi shell
+    _cl_amb_on = _cl_tm.ThermalParameters(dhw_enabled=True, dhw_tank_volume=265.0, buffer_tank_volume=265.0, mixing_valve_mode="manual", one_store=True, tank_room_temp=20.0, buffer_room_current=8.0)
+    _cl_amb_off = _cl_tm.ThermalParameters(dhw_enabled=True, dhw_tank_volume=265.0, buffer_tank_volume=265.0, mixing_valve_mode="manual", one_store=False, tank_room_temp=20.0, buffer_room_current=8.0)
+    R.check(
+        "one_store puts both halves of the shell in buffer_room_temp; separate tanks stay on tank_room_temp (F5)",
+        _cl_amb_on.dhw_store.ambient_c == 8.0 and _cl_amb_off.dhw_store.ambient_c == 20.0,
+        f"on={_cl_amb_on.dhw_store.ambient_c} off={_cl_amb_off.dhw_store.ambient_c}",
+    )
+
+    # F4e: topology and assistant read combi_store / one_store
+    _cl_desc = _cl_topo.describe_setup({**_cl_mig, "buffer_tank_temp_entity": "sensor.buf"}, "en")
+    _cl_rg = _cl_asst.build_row_gates()["combi_dhw_effectiveness"]
+    R.check(
+        "topology.describe_setup, _combi_store_probed and assistant row gate read combi_store / one_store (F4e)",
+        _cl_desc["dhw_source"] == "combi"
+        and _cl_topo._combi_store_probed({**_cl_mig, "buffer_tank_temp_entity": "sensor.buf"}) is True
+        and _cl_rg(_cl_mig) is True and _cl_rg({}) is False,
+        f"src={_cl_desc['dhw_source']} probed={_cl_topo._combi_store_probed({**_cl_mig, 'buffer_tank_temp_entity': 'sensor.buf'})}",
+    )
+
+    # F10: replay isolation (_replay_step and _valve_drive ignore dhw_charge_below)
+    _cl_p0 = _cl_tm.ThermalParameters.from_config({**_cl_mig, "combi_store": "layered", "combi_charge_below": 0.0})
+    _cl_p7 = _cl_tm.ThermalParameters.from_config({**_cl_mig, "combi_store": "uniform", "combi_charge_below": 0.7})
+    _cl_rs0 = _cl_tm.ThermalState(room_temperature=21.0, slab_temperature=23.0, outdoor_temperature=0.0, dhw_temperature=45.0, buffer_tank_temperature=30.0)
+    _cl_rep0 = _cl_coord._replay_step(_cl_tm.ThermalModel(_cl_p0), _cl_rs0, 1.5, 0.0, (0.0, 0.0), 0.25, 12.0, None)
+    _cl_rep7 = _cl_coord._replay_step(_cl_tm.ThermalModel(_cl_p7), _cl_rs0, 1.5, 0.0, (0.0, 0.0), 0.25, 12.0, None)
+    _cl_vd0 = _cl_sysid._valve_drive(_cl_tm.ThermalModel(_cl_p0), _cl_rs0, 3.0, 0.0, 0.25)
+    _cl_vd7 = _cl_sysid._valve_drive(_cl_tm.ThermalModel(_cl_p7), _cl_rs0, 3.0, 0.0, 0.25)
+    R.check(
+        "_replay_step and _valve_drive ignore combi dhw_charge_below=0.7 (F10)",
+        _cl_rep0 == _cl_rep7 and _cl_vd0 == _cl_vd7,
+    )
+
+    # F6: _dhw_setpoint_sweep hides advice on one_store
+    _cl_adv_c = _lb_coord(_ShClock())
+    _cl_adv_c._prices = [1.0] * 96
+    _cl_adv_c._ctx = replace(_cl_adv_c._ctx, _thermal_params=_cl_p)
+    R.check(
+        "_dhw_setpoint_sweep returns empty dict on one_store (F6)",
+        _cl_adv_c._dhw_setpoint_sweep(1.0) == {},
+        f"got={_cl_adv_c._dhw_setpoint_sweep(1.0)}",
+    )
+
+
+
+
+
+# R12-OWNER-COMBI-LAYERED: CombiStoreRepairFlow + F5 matrix checks
+import asyncio as _clr_aio
+from unittest import mock as _clr_mock
+from heatpump_optimizer import repairs as _clr_rep, const as _clr_c, issues as _clr_iss
+
+_clr_entries = {}
+for _clr_choice in ("layered", "uniform", "tank_in_tank"):
+    _clr_entry = SimpleNamespace(entry_id=f"e_{_clr_choice}", data={_clr_c.CONF_COMBI_STORE: "unasked"}, options={})
+    _clr_reloaded = []
+    _clr_cleared = []
+    _clr_flow = _clr_rep.CombiStoreRepairFlow()
+    _clr_flow.hass = SimpleNamespace(
+        config_entries=SimpleNamespace(
+            async_get_entry=lambda eid, _e=_clr_entry: _e if eid == _e.entry_id else None,
+            async_entries=lambda domain=None, _e=_clr_entry: [_e],
+            async_update_entry=lambda e, options: setattr(e, "options", dict(options)),
+            async_reload=lambda eid, _r=_clr_reloaded: _clr_aio.sleep(0) if not _r.append(eid) else _clr_aio.sleep(0),
+        ),
+        data={},
+    )
+    _clr_flow.data = {"entry_id": _clr_entry.entry_id}
+    _clr_flow.async_show_form = lambda **kw: {"type": "form", **kw}
+    _clr_flow.async_create_entry = lambda **kw: {"type": "create_entry", **kw}
+    _clr_form = _clr_aio.run(_clr_flow.async_step_init(None))
+    with _clr_mock.patch.object(_clr_rep, "clear_issue", lambda hass, iid, eid=None, _c=_clr_cleared: _c.append((iid, eid))):
+        _clr_done = _clr_aio.run(_clr_flow.async_step_confirm({_clr_c.CONF_COMBI_STORE: _clr_choice}))
+    _clr_entries[_clr_choice] = (
+        _clr_form["type"],
+        _clr_done["type"],
+        _clr_entry.options.get(_clr_c.CONF_COMBI_STORE),
+        _clr_entry.options.get(_clr_c.CONF_COMBI_CHARGE_BELOW),
+        _clr_reloaded,
+        _clr_cleared,
+    )
+R.check(
+    "CombiStoreRepairFlow prompts, writes combi_store + share (0.7 uniform, 0.0 layered/tank_in_tank), reloads and clears issue",
+    all(
+        v[0] == "form" and v[1] == "create_entry" and v[2] == k
+        and v[3] == (0.7 if k == "uniform" else 0.0)
+        and v[4] == [f"e_{k}"] and v[5] == [(_clr_c.ISSUE_COMBI_STORE_LAYERED, f"e_{k}")]
+        for k, v in _clr_entries.items()
+    ),
+    repr(_clr_entries),
+)
+
+# F5 matrix: hybrid_source_enabled, dhw_disinfection_switch_entity, vvc_pump_entity, cooling mode with one_store=True
+_clr_f5_bad = []
+for _clr_extra in (
+    {_clr_c.CONF_HYBRID_SOURCE_ENABLED: True},
+    {_clr_c.CONF_DHW_DISINFECTION_SWITCH_ENTITY: "switch.disinfect"},
+    {_clr_c.CONF_VVC_PUMP_ENTITY: "switch.vvc"},
+    {_clr_c.CONF_HEAT_PUMP_MODE_ENTITY: "select.hp_mode", _clr_c.CONF_NO_COOLING_CIRCUIT: False},
+):
+    _clr_f5_cfg = {
+        _clr_c.CONF_MIXING_VALVE_MODE: "manual",
+        _clr_c.CONF_BUFFER_TANK_VOLUME: 500.0,
+        _clr_c.CONF_DHW_ENABLED: True,
+        _clr_c.CONF_COMBI_STORE: _clr_c.COMBI_STORE_LAYERED,
+        _clr_c.CONF_TANK_ROOM_TEMP: 22.0,
+        **_clr_extra,
+    }
+    _clr_f5_p = replace(_cl_tm.ThermalParameters.from_config(_clr_f5_cfg), buffer_room_current=9.0)
+    if not (_clr_f5_p.one_store and _clr_f5_p.dhw_store.ambient_c == 9.0):
+        _clr_f5_bad.append((_clr_extra, _clr_f5_p.one_store, _clr_f5_p.dhw_store.ambient_c))
+R.check(
+    "F5 matrix: hybrid, disinfection switch, VVC pump and cooling mode keep one_store and buffer_room_temp ambient",
+    not _clr_f5_bad,
+    repr(_clr_f5_bad),
+)
+
+sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))

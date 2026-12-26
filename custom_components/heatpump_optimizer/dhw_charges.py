@@ -398,8 +398,8 @@ def commit_charges(
 
 
 def tank_shared(model: ThermalModel) -> bool:
-    """Whether the house's own heat moves the hot-water tank: one store for both, or a coil in the wood tank."""
-    return bool(model.params.dhw_store.combi or model.params.dhw_coil_active)
+    """Whether the house's own heat moves the hot-water tank: a coil in the wood tank."""
+    return bool(model.params.dhw_coil_active)
 
 
 def planned_tank(

@@ -2281,7 +2281,7 @@ def test_fixed_modes(R: Results) -> None:
         c = _coord(mode, **kw)
         if combi:
             c._thermal_params = _replace(c._thermal_params, **COMBI)
-            assert c._thermal_params.combi_tank_active
+            assert c._thermal_params.one_store
         c._thermal_params = _replace(c._thermal_params, two_zone_enabled=two_zone)
         c._current_state = _replace(
             c._current_state, upper_floor_temperature=upper, lower_floor_temperature=21.0)
@@ -2292,8 +2292,8 @@ def test_fixed_modes(R: Results) -> None:
                 pump_arbiter._planned_duty(c, c.arbiter_inputs(), now),
                 len(st["released_space"]), len(st["released_dhw"]))
 
-    COMBI = dict(dhw_combi_tank_enabled=True, buffer_tank_volume=300.0,
-                 combi_dhw_effectiveness=0.8, mixing_valve_mode="manual")
+    COMBI = dict(one_store=True, buffer_tank_volume=150.0, dhw_tank_volume=150.0,
+                 dhw_effectiveness=0.8, mixing_valve_mode="manual")
     on_now = [_slot(0, 1, base=now)]
     floor = _coord(MODE_COMFORT)._delivered_floor(now)
     hot, idle = (True, False, "hot_water", "dhw"), (False, False)

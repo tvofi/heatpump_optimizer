@@ -2277,7 +2277,7 @@ for name in (
 R.check(
     "the DHW/space split is described rather than implied",
     "apportioned" in (_split_m := by_name["Lifetime Space Heating Energy"].extra_state_attributes["split_method"])
-    and "mode entity" in _split_m and "combi store hot water is counted by use" in _split_m,
+    and "mode entity" in _split_m and "combi store" not in _split_m,
     "one meter cannot separate two circuits, and pretending otherwise is worse",
 )
 R.check(
@@ -4282,6 +4282,8 @@ def _p2_registry(sources):
                      "a repair flow's result, not an entry write",
                  "repairs.py::ScenarioExternalOfferRepairFlow.async_step_confirm":
                      "a repair flow's result, not an entry write",
+                 "repairs.py::CombiStoreRepairFlow.async_step_confirm":
+                     "a repair flow's result, not an entry write",
              }),
         dict(fact="peak_tie_rule", finding="D7-s3-8x-tariff",
              match=_p2_match_node(
@@ -4760,8 +4762,6 @@ _P2_CENSUSES = {
     # sides exchange their flux, and only tap-stated limits pass through eps.
     "combi_store_view": (
         "tests/features.py", "combi_store_view census: outside thermal_model.py nothing reads"),
-    "combi_flux_live": (
-        "tests/features.py", "combi_flux_live census: every DHW walk the planner runs"),
     "combi_tap_limit": (
         "tests/features.py", "combi_tap_limit census: every tap-stated minimum the planner"),
     # R10-COMBI-TANK PR B (#3225, design §L and §T.4).
@@ -7014,64 +7014,15 @@ R.check(
     "just TotalCostSensor",
 )
 
-# R10-SAV-VALUATION-RESIDUE Carry 10: on a combi store the pump's hot-water
-# mode also buys the space heat drawn from the store (the flux exchange), so
-# the three hot-water figures and the climate attribute carrying the first
-# say they count by use (R11-SEAM-combi-split), through ``entity.dhw_split_attributes`` reading
-# the model's own ``combi_tank_active``. Static documentation, unrecorded like
-# ``split_method``. The null: the same store with combi off states nothing,
-# and a space figure on the combi store states nothing either.
-from heatpump_optimizer.thermal_model import ThermalParameters as _c10_TP  # noqa: E402
-
-
-def _c10_attrs(combi: bool) -> dict[str, object]:
-    params = _c10_TP(
-        dhw_combi_tank_enabled=combi, buffer_tank_volume=504.0,
-        mixing_valve_mode="smart_write", dhw_enabled=True,
-        dhw_tank_volume=200.0, combi_potable_volume_l=40.0,
-    )
-    coord = FakeCoordinator(DATA, _thermal_params=params,
-                            _month_totals={"dhw": (41.5, 62.25), "space": (120.0, 180.0)})
-    return {
-        "precondition": params.combi_tank_active,
-        **{
-            # Home Assistant's Entity answers None where a class defines no
-            # attributes; tests/hastub's has no such default, hence getattr.
-            cls.__name__: getattr(cls(coord, ENTRY), "extra_state_attributes", None)
+# R12-OWNER-COMBI-LAYERED: two ordinary tanks replace the one-node store, so
+# dhw_split and COMBI_DHW_SPLIT are removed from entity, climate and sensors.
+R.check(
+    "dhw_split and COMBI_DHW_SPLIT are removed across entity, climate and sensors",
+    not hasattr(_entity_base, "COMBI_DHW_SPLIT")
+    and not hasattr(_entity_base, "dhw_split_attributes")
+    and all("dhw_split" not in getattr(cls, "_unrecorded_attributes", frozenset())
             for cls in (sensor.DHWHeatingCostSensor, sensor.DHWEnergySensor,
-                        sensor.DHWCostSensor, sensor.SpaceEnergySensor,
-                        _climate_platform.HeatPumpOptimizerClimate)
-        },
-    }
-
-
-_c10_on, _c10_off = _c10_attrs(True), _c10_attrs(False)
-# getattr, so a tree without the sentence reads red here rather than raising.
-_c10_split = getattr(_entity_base, "COMBI_DHW_SPLIT", None)
-_c10_dhw = ("DHWHeatingCostSensor", "DHWEnergySensor", "DHWCostSensor",
-            "HeatPumpOptimizerClimate")
-R.check(
-    "on a combi store each hot-water figure says it is counted by use, space heat "
-    "drawn from the store booked as space (Carry 10, R11-SEAM-combi-split)",
-    _c10_on["precondition"]
-    and isinstance(_c10_split, str)
-    and all((_c10_on[n] or {}).get("dhw_split") == _c10_split for n in _c10_dhw)
-    and "counted by use" in _c10_split and "space heat drawn from the store" in _c10_split
-    and "dhw_split" not in _c10_on["SpaceEnergySensor"],
-    repr({n: (_c10_on[n] or {}).get("dhw_split") for n in _c10_dhw}),
-)
-R.check(
-    "and off a combi store none states it (Carry 10 null)",
-    not _c10_off["precondition"]
-    and _c10_off["DHWHeatingCostSensor"] is None
-    and not any("dhw_split" in (_c10_off[n] or {}) for n in _c10_dhw),
-    repr({n: _c10_off[n] for n in ("DHWHeatingCostSensor",)}),
-)
-R.check(
-    "the split statement is shown but never recorded (Carry 10, #1462's rule)",
-    all("dhw_split" in getattr(cls, "_unrecorded_attributes", frozenset())
-        for cls in (sensor.DHWHeatingCostSensor, sensor.DHWEnergySensor,
-                    sensor.DHWCostSensor, _climate_platform.HeatPumpOptimizerClimate)),
+                        sensor.DHWCostSensor, _climate_platform.HeatPumpOptimizerClimate)),
 )
 
 # --- R9-UX-7 (#1795): model status and the next-interval prediction ---------
@@ -53561,6 +53512,13 @@ for _r12ds_name, _r12ds_present in _r12ds_targets:
     )
 _r12ds_features = _climate_platform.HeatPumpOptimizerClimate._attr_supported_features
 R.check(
+    "climate entity keeps TURN_ON and TURN_OFF supported features",
+    bool(_r12ds_features & _r12ds_cef.TURN_ON) and bool(_r12ds_features & _r12ds_cef.TURN_OFF),
+    f"supported_features={_r12ds_features!r}",
+)
+
+sys.exit(R.close("ENTITY CHECKS"))
+ck(
     "climate entity keeps TURN_ON and TURN_OFF supported features",
     bool(_r12ds_features & _r12ds_cef.TURN_ON) and bool(_r12ds_features & _r12ds_cef.TURN_OFF),
     f"supported_features={_r12ds_features!r}",

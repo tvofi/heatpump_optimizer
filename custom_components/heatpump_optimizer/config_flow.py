@@ -77,9 +77,11 @@ from .const import (
     CONF_UPPER_FLOOR_HEAT_LOSS, CONF_LOWER_FLOOR_HEAT_LOSS, CONF_INTER_ZONE_TRANSFER,
     CONF_RADIATOR_POWER_FRACTION, CONF_UPPER_FLOOR_AREA_RATIO, CONF_BUFFER_TANK_VOLUME, CONF_TANK_ROOM_TEMP,
     CONF_BUFFER_ROOM_TEMP_ENTITY, COMBI_TANK_CUSTOM, COMBI_TANK_PRESETS, CONF_COMBI_DHW_EFFECTIVENESS,
-    CONF_COMBI_POTABLE_VOLUME_L, CONF_DHW_COMBI_LEGIONELLA_FORCE, CONF_DHW_COMBI_TANK_ENABLED,
+    COMBI_CHARGE_BELOW_UNIFORM, COMBI_STORE_LAYERED, COMBI_STORE_MODES, COMBI_STORE_SEPARATE,
+    COMBI_STORE_UNASKED, COMBI_STORE_UNIFORM, COMBI_STORE_VALUES, CONF_COMBI_CHARGE_BELOW,
+    CONF_COMBI_POTABLE_VOLUME_L, CONF_COMBI_STORE, CONF_DHW_COMBI_LEGIONELLA_FORCE,
     CONF_DHW_COMBI_TANK_TYPE, DEFAULT_COMBI_DHW_EFFECTIVENESS, DEFAULT_COMBI_POTABLE_VOLUME_L,
-    DEFAULT_DHW_COMBI_LEGIONELLA_FORCE, DEFAULT_DHW_COMBI_TANK_ENABLED, DEFAULT_DHW_COMBI_TANK_TYPE,
+    DEFAULT_DHW_COMBI_LEGIONELLA_FORCE, DEFAULT_DHW_COMBI_TANK_TYPE,
     CONF_WINDOW_AREA, POSITIVE_PARAM_FLOOR, CONF_SOLAR_ORIENTATION_FACTOR, CONF_SOLAR_HEAT_GAIN_COEFF,
     CONF_DHW_TANK_VOLUME, CONF_DHW_SETPOINT, CONF_DHW_SETPOINT_ENTITY, CONF_DHW_MIN_TEMP,
     CONF_DHW_DAILY_CONSUMPTION, CONF_DHW_COOLING_RATE, CONF_DHW_SCHEDULE_ENABLED, CONF_DHW_WINDOWS,
@@ -577,6 +579,33 @@ def _room_source_preset_fill(cleaned: dict[str, Any], stored: Mapping[str, Any])
     return cleaned
 
 
+def _combi_store_shown(cur: Mapping[str, Any]) -> str:
+    """The combi store answer shown in Options: unasked shows layered (Option 1B), absent shows separate."""
+    val = cur.get(CONF_COMBI_STORE)
+    if val == COMBI_STORE_UNASKED:
+        return COMBI_STORE_LAYERED
+    return val if val in COMBI_STORE_MODES else COMBI_STORE_SEPARATE
+
+
+def _combi_store_finish(cleaned: dict[str, Any]) -> dict[str, Any]:
+    """Write combi_charge_below to match combi_store (F4b); separate is stripped on merge."""
+    choice = cleaned.get(CONF_COMBI_STORE)
+    if choice == COMBI_STORE_UNIFORM:
+        cleaned[CONF_COMBI_CHARGE_BELOW] = COMBI_CHARGE_BELOW_UNIFORM
+    elif choice in COMBI_STORE_MODES:
+        cleaned[CONF_COMBI_CHARGE_BELOW] = 0.0
+    return cleaned
+
+
+def _merge_options(entry_options: Mapping[str, Any], user_input: Mapping[str, Any]) -> dict[str, Any]:
+    """Merge a page save onto ``entry_options``, removing combi keys when switched back to separate."""
+    options = {**entry_options, **user_input}
+    if options.get(CONF_COMBI_STORE) == COMBI_STORE_SEPARATE:
+        options.pop(CONF_COMBI_STORE, None)
+        options.pop(CONF_COMBI_CHARGE_BELOW, None)
+    return options
+
+
 def _combi_preset_fill(cleaned: dict[str, Any], stored: Mapping[str, Any]) -> dict[str, Any]:
     """A combi type chosen in this save writes its preset's two numbers (#3225).
 
@@ -584,7 +613,7 @@ def _combi_preset_fill(cleaned: dict[str, Any], stored: Mapping[str, Any]) -> di
     and "custom" pre-fills nothing: the type is the flow's shortcut to the
     two numbers the model reads, never a branch below it.
     """
-    kind = cleaned.get(CONF_DHW_COMBI_TANK_TYPE)
+    kind = cleaned.get(CONF_DHW_COMBI_TANK_TYPE, DEFAULT_DHW_COMBI_TANK_TYPE)
     preset = COMBI_TANK_PRESETS.get(kind) if isinstance(kind, str) else None
     if preset is not None and kind != stored.get(CONF_DHW_COMBI_TANK_TYPE, DEFAULT_DHW_COMBI_TANK_TYPE):
         cleaned[CONF_COMBI_DHW_EFFECTIVENESS] = preset.effectiveness
@@ -1760,7 +1789,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("building", CONF_BUFFER_MAX_TEMP, DEFAULT_BUFFER_MAX_TEMP, _number(40, 90, 1, '°C', slider=True), group="buffer"),
     _F("building", CONF_TANK_ROOM_TEMP, DEFAULT_TANK_ROOM_TEMP, _number(-10, 35, 0.5, '°C'), group="plant_room", suggest=True),
     _F("building", CONF_BUFFER_ROOM_TEMP_ENTITY, _STORED, _entity_of('sensor', 'temperature'), group="plant_room"),
-    _F("building", CONF_DHW_COMBI_TANK_ENABLED, DEFAULT_DHW_COMBI_TANK_ENABLED, selector.BooleanSelector(), group="combi"),
+    _F("building", CONF_COMBI_STORE, _Computed(lambda cur, hass: _combi_store_shown(cur)), _select([COMBI_STORE_SEPARATE, *COMBI_STORE_MODES], "combi_store"), group="combi"),
     _F("building", CONF_DHW_COMBI_TANK_TYPE, DEFAULT_DHW_COMBI_TANK_TYPE, _select([*COMBI_TANK_PRESETS, COMBI_TANK_CUSTOM], 'dhw_combi_tank_type'), group="combi"),
     _F("building", CONF_COMBI_DHW_EFFECTIVENESS, DEFAULT_COMBI_DHW_EFFECTIVENESS, _number(0.1, 1.0, 0.01), group="combi", suggest=True),
     _F("building", CONF_COMBI_POTABLE_VOLUME_L, DEFAULT_COMBI_POTABLE_VOLUME_L, _number(0, 500, 1, 'L'), group="combi"),
@@ -3453,7 +3482,7 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
 
     def _save(self, user_input: dict[str, Any]) -> ConfigFlowResult:
         """Persist one page without discarding settings from the other pages."""
-        options = {**self._entry.options, **user_input}
+        options = _merge_options(self._entry.options, user_input)
         # The identity half of ``_save_or_menu``'s write (D10-s1-01); the
         # options themselves are written by the flow manager, as always.
         if identity := identity_update(self.hass, self._entry, options=options):
@@ -3493,7 +3522,7 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
         choice = user_input.pop(CONF_AFTER_SAVE, AFTER_SAVE_MENU)
         if choice == AFTER_SAVE_CLOSE:
             return self._save(user_input)
-        options = {**self._entry.options, **user_input}
+        options = _merge_options(self._entry.options, user_input)
         # An identity slot edited here is the plant's identity too
         # (D10-s1-01), exactly as the reconfigure step re-derives it.
         self.hass.config_entries.async_update_entry(
@@ -3728,9 +3757,8 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
             # the priced flow; the model refuses the curve lift there too, so
             # saving it would be a switch that does nothing.
             errors[CONF_FLOW_CURVE_COP_ENABLED] = "flow_curve_needs_direct_plant"
-        if merged.get(CONF_DHW_COMBI_TANK_ENABLED) and not params.combi_tank_active:
-            # #3225: judged by the model's own predicate, never a copy of it.
-            errors[CONF_DHW_COMBI_TANK_ENABLED] = "combi_needs_store"
+        if merged.get(CONF_COMBI_STORE) in COMBI_STORE_VALUES and params.buffer_max_temp < params.dhw_setpoint:
+            errors[CONF_BUFFER_MAX_TEMP] = "combi_store_max_below_dhw"
         if refused := hy.refusal(merged):
             errors[CONF_HYBRID_SOURCE_ENABLED] = refused  # D7 (#4001)
         errors.update(rs.refusal(merged))
@@ -3739,7 +3767,7 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
     @staticmethod
     def _building_finish(cleaned: dict[str, Any], merged: dict[str, Any], stored: dict[str, Any]) -> dict[str, Any]:
         """The wood flag, then the combi and room-source preset pre-fills."""
-        filled = _combi_preset_fill(HeatPumpOptimizerOptionsFlow._building_wood_flag(cleaned, merged), stored)
+        filled = _combi_store_finish(_combi_preset_fill(HeatPumpOptimizerOptionsFlow._building_wood_flag(cleaned, merged), stored))
         return _room_source_preset_fill(filled, stored)
 
     @staticmethod

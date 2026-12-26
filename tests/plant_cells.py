@@ -40,7 +40,7 @@ DHW = {
     "separate": {c.CONF_DHW_ENABLED: True},
     "separate + wood coil": {c.CONF_DHW_ENABLED: True, c.CONF_DHW_WOOD_COIL_ENABLED: True},
     **{
-        f"combi {kind}": {c.CONF_DHW_ENABLED: True, c.CONF_DHW_COMBI_TANK_ENABLED: True,
+        f"combi {kind}": {c.CONF_DHW_ENABLED: True, c.CONF_COMBI_STORE: c.COMBI_STORE_LAYERED,
                           c.CONF_DHW_COMBI_TANK_TYPE: kind}
         for kind in (*c.COMBI_TANK_PRESETS, c.COMBI_TANK_CUSTOM)
     },
@@ -73,7 +73,7 @@ TOGGLES = {
     "pump outlet 55 C": {c.CONF_HEAT_PUMP_MAX_OUTLET_TEMP: 55.0, c.CONF_MIXING_VALVE_MODE: "manual", c.CONF_BUFFER_TANK_VOLUME: 100.0},
     "pump outlet 55 C, combi": {
         c.CONF_HEAT_PUMP_MAX_OUTLET_TEMP: 55.0, c.CONF_MIXING_VALVE_MODE: "manual", c.CONF_BUFFER_TANK_VOLUME: 100.0,
-        c.CONF_DHW_ENABLED: True, c.CONF_DHW_COMBI_TANK_ENABLED: True},
+        c.CONF_DHW_ENABLED: True, c.CONF_COMBI_STORE: c.COMBI_STORE_LAYERED},
     "wood coil, 100 L wood tank": {c.CONF_DHW_WOOD_COIL_ENABLED: True, c.CONF_WOOD_TANK_VOLUME: 100.0},
     "joined tanks, supply probe": {
         c.CONF_TANK_COUPLING: c.TANK_COUPLING_JOINED, c.CONF_PUMP_INLET: c.PUMP_INLET_JOINING_PIPE,

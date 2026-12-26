@@ -5375,47 +5375,21 @@ def check_stateless() -> None:
 
 
 
-# R10-SAV-VALUATION-RESIDUE Carry 10: on a combi tank the three hot-water
-# figures publish ``dhw_split`` (entity.dhw_split_attributes). The README rows
-# naming them and configuration.md's combi option must name that attribute and
-# say what the code's own sentence says, so the docs cannot drift from it; the
-# null is a space figure's row, which must not carry the note.
+# R12-OWNER-COMBI-LAYERED: the one-node combi store and its dhw_split attribute
+# are gone; confirm neither entity nor the docs re-introduce them, and
+# configuration.md documents the two-zone combi_store setting.
 def check_combi_dhw_split() -> None:
     from heatpump_optimizer import entity
 
-    claim = "counted by use"
-    rows = {
-        name: next((ln for ln in README.splitlines() if ln.startswith(f"| {name} |")), "")
-        for name in ("DHW Heating Cost (next 24 h)", "DHW Energy (lifetime)",
-                     "DHW Cost (lifetime)", "Lifetime Space Heating Energy")
-    }
-    R.check(
-        "the code's combi split sentence carries the claim the docs repeat (anchor)",
-        claim in entity.COMBI_DHW_SPLIT
-        and "space heat drawn from the" in entity.COMBI_DHW_SPLIT,
-        entity.COMBI_DHW_SPLIT,
-    )
-    missing = [n for n, ln in rows.items()
-               if n != "Lifetime Space Heating Energy"
-               and not ("`dhw_split`" in ln and claim in ln and "space heat drawn from the" in ln)]
-    R.check(
-        "README's three hot-water rows say which split they show on a combi tank (Carry 10)",
-        not missing and all(rows.values()),
-        f"rows without the note: {missing}",
-    )
-    R.check(
-        "and a space figure's row does not (Carry 10 null)",
-        "`dhw_split`" not in rows["Lifetime Space Heating Energy"],
-        rows["Lifetime Space Heating Energy"],
-    )
     combi = next((ln for ln in DOCS["configuration.md"].splitlines()
-                  if ln.startswith("| Hot water is made from the buffer tank (combi tank) |")), "")
+                  if ln.startswith("| Combi store (shared tank for heating and hot water) |")), "")
     R.check(
-        "configuration.md's combi option names the three figures and their dhw_split (Carry 10)",
-        all(n in combi for n in ("DHW Heating Cost (next 24 h)", "DHW Energy (lifetime)",
-                                 "DHW Cost (lifetime)"))
-        and "`dhw_split`" in combi and claim in combi,
-        combi[-400:],
+        "entity and docs no longer expose the deleted one-node dhw_split attribute",
+        not hasattr(entity, "COMBI_DHW_SPLIT")
+        and "`dhw_split`" not in README
+        and "layered" in combi
+        and "unasked" in combi,
+        combi[-200:],
     )
 
 

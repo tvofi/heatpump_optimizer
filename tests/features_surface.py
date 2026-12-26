@@ -274,7 +274,7 @@ R.check("a stove's heat handed in per group stays in its group; handed in for ot
 _br_idle = _br_zg.zone_arrays((_br_slab, _br_replace(_br_rads, emitter_share=0.0)))
 with _br_np.errstate(all="raise"):
     _br_direct = _br_say(_br_zp._unvalved_flows, _br_house, _br_idle, (0.5, 45.0, 0.0), _br_np.array([[24.0, 20.0]]),
-                         _br_np.array([45.0]), None, _br_np.array([2.0]), _br_zp._Step(0.0, 0.0, 35.0, None), 0.25)
+                         _br_np.array([45.0]), None, _br_np.array([2.0]), _br_zp._Step(0.0, 0.0, 35.0), 0.25)
 R.check("a group whose emitter takes no share gets no heat and stops no other group's",
         isinstance(_br_direct, tuple) and _br_direct[0].tolist() == [[2.0, 0.0]], repr(_br_direct))
 _br_dry = _br_zg.zone_arrays((_br_rads, _br_replace(_br_rads, group_id="q")))
@@ -350,10 +350,11 @@ _br_table("the surplus at an instant is its own quarter's, and none before the s
           lambda held, minutes, on: _br_pv.surplus_at(held, _br_min(minutes), SimpleNamespace(enabled=on)),
           ((_br_sun, 0, True), 1.0), ((_br_sun, 15, True), 2.0), ((_br_sun, 44, True), 3.0), ((_br_sun, 45, True), None),
           ((_br_sun, -1, True), None), ((None, 0, True), None), (((None, _br_sun[1]), 0, True), None), ((_br_sun, 0, False), None))
-_br_table("the hot water's cost is restated only with a surplus, a hot-water plan and no combi store",
-          lambda fraction, surplus, dhw: _br_slots.restate_dhw_cost(SimpleNamespace(
-              combi_dhw_fraction=fraction, pv_surplus=surplus, dhw_power_schedule=dhw, dhw_heating_cost="kept"), 0.25).dhw_heating_cost,
-          ((None, [], [1.0]), "kept"), (([0.5], [1.0], [1.0]), "kept"), ((None, [1.0], []), "kept"))
+_br_table("the hot water's cost is restated only with a surplus and a hot-water plan",
+          lambda surplus, dhw: _br_slots.restate_dhw_cost(SimpleNamespace(
+              pv_surplus=surplus, dhw_power_schedule=dhw, dhw_heating_cost="kept",
+              pv_export_price=0.5, prices=[1.0], power_schedule=[0.0]), 0.25).dhw_heating_cost,
+          (([], [1.0]), "kept"), (([1.0], []), "kept"), (([1.0], [1.0]), 0.125))
 
 
 # The clock and the learners.
@@ -844,8 +845,8 @@ _br_table("a run's answer is shared only where it takes its gradient from the ba
 def _br_replans(space_kw, dhw_kw, derate=0.3):
     """How often a hot-water plan is made again beside ``space_kw``, with room to spare in every step."""
     built = []
-    held = SimpleNamespace(_space_avail=None, _dhw_requirement=None, _combi_dhw_fraction=None, model=SimpleNamespace(
-        params=SimpleNamespace(cop_partload_derate=derate, dhw_store=SimpleNamespace(combi=False))))
+    held = SimpleNamespace(_space_avail=None, _dhw_requirement=None, model=SimpleNamespace(
+        params=SimpleNamespace(cop_partload_derate=derate, one_store=False)))
     owner = next(cls for cls in vars(_br_opt).values() if isinstance(cls, type) and "_co_optimize" in vars(cls))
     dhw = _br_np.array([dhw_kw])
     with _BrSwap(_br_legs, space_headroom=lambda *_args: _br_np.array([99.0])), \
@@ -882,7 +883,7 @@ _br_table("the house's two floors are the first two groups, the only one twice",
 def _br_unvalved(limits):
     """Whether 9 kW at two groups arrives whole, and whether some is refused."""
     got = _br_zp._unvalved_flows(_br_house, _br_arrays, limits, _br_np.full((1, 2), 30.0), _br_np.array([45.0]), None, _br_np.array([9.0]),
-                                 _br_zp._Step(0.0, 0.0, 40.0, None), 0.25)
+                                 _br_zp._Step(0.0, 0.0, 40.0), 0.25)
     return bool(abs(got.emitter_kw.sum() - 9.0) < 1e-9), bool(_br_np.any(_br_np.asarray(got.refused) > 0.0))
 
 
@@ -1473,7 +1474,7 @@ R.section("Batch D: a plan's price step by step, and the scenario's covered ener
 # Three steps at 1, 2 and 3, the heat 1, 0 and 2 kW, the hot water 1 kW in the first two.
 def _ba_plan_of(surplus=(1.0, 5.0)):
     return SimpleNamespace(prices=[1.0, 2.0, 3.0], power_schedule=[1.0, 0.0, 2.0], dhw_power_schedule=[1.0, 1.0], pv_surplus=list(surplus),
-                           pv_export_price=0.5, combi_dhw_fraction=None, dhw_heating_cost="kept")
+                           pv_export_price=0.5, dhw_heating_cost="kept")
 
 
 _br_table("a series is cut to the plan's steps, a short one is zero past its end, and none is zero all through",
@@ -3873,7 +3874,7 @@ _ad_shapes = {
     "combi tank": {
         _ad_const.CONF_DHW_ENABLED: True,
         _ad_const.CONF_DHW_TEMP_ENTITY: "sensor.dhw",
-        _ad_const.CONF_DHW_COMBI_TANK_ENABLED: True,
+        _ad_const.CONF_COMBI_STORE: _ad_const.COMBI_STORE_LAYERED,
         _ad_const.CONF_BUFFER_TANK_VOLUME: 504.0,
         _ad_const.CONF_MIXING_VALVE_MODE: "smart_write",
     },
@@ -5090,7 +5091,7 @@ _AS_DAY = {k: v for k, v in _AS_CARD.items() if not k.startswith("dhw_")}
 _AS_ABSENT = {"absent by presence": {}, "absent by the switch": {"dhw_enabled": False}}
 _AS_PRESENT = {
     "tank": {"dhw_tank_volume": 180.0},
-    "combi store": {"dhw_enabled": True, "dhw_combi_tank_enabled": True,
+    "combi store": {"dhw_enabled": True, "combi_store": "layered",
                     "buffer_tank_enabled": True},
 }
 
@@ -5951,7 +5952,7 @@ _t4453_setups = {
     "no hot water": {**_FL_LC_DATA, "dhw_enabled": False},
     "one zone": {**_FL_LC_DATA, "two_zone_mode": "off", "mixing_valve_mode": "manual"},
     "several zones": {**_t4453_base, "wood_furnace_enabled": False, "topology_layout": "valve_upper_direct_slab"},
-    "combi tank": {**_FL_LC_DATA, "dhw_enabled": True, "dhw_combi_tank_enabled": True,
+    "combi tank": {**_FL_LC_DATA, "dhw_enabled": True, "combi_store": "layered",
                    "buffer_tank_volume": 500, "mixing_valve_mode": "manual"},
     "separate tanks, layout derived": _t4453_two_tank,
     "separate tanks, layout stored": {**_t4453_two_tank, "topology_layout": "two_tank_4way"},
@@ -5992,7 +5993,7 @@ R.check(
     "#4453: the setups above reach four layouts and one active combi tank (the round trip is not vacuous)",
     len({t[0] for t in _t4453_trips.values() if isinstance(t, tuple)}) == 4
     and [n for n, d in _t4453_setups.items()
-         if _cr_svc.ThermalParameters.from_config(dict(d)).combi_tank_active] == ["combi tank"],
+         if _cr_svc.ThermalParameters.from_config(dict(d)).one_store] == ["combi tank"],
     f"{_t4453_trips!r}",
 )
 # A plumbing answer with no layout named is judged on the layout the toggles leave.
@@ -7579,7 +7580,7 @@ def _tt_model(**over):
 _tt_hpm = _tt_model(dhw_enabled=True, charge_offset_dhw_k=8.0)
 _tt_hpt = _tt_np.array([40.0, 45.0, 50.0, 55.0])
 _tt_hpc = _tt_hp.dhw_cops(_tt_dp.DhwPlanner(_tt_hpm, _tt_opt.OptimizationConfig(horizon_hours=1, time_step_minutes=15)),
-                          _tt_np.full(4, -3.0), None, _tt_hpt, None)
+                          _tt_np.full(4, -3.0), None, _tt_hpt)
 R.check("(h) r2-n2: heat_price.dhw_cops equals marginal_cop('dhw', T) at each step's tank temperature",
         _tt_hpc == [float(_tt_hpm.marginal_cop(-3.0, "dhw", float(t))) for t in _tt_hpt]
         and _tt_hpc[0] < float(_tt_hpm.compute_cop_dhw(-3.0, 40.0)), f"{_tt_hpc}")
@@ -9432,7 +9433,7 @@ def _pv_problems(config, setup):
     p = _pv_topo.ThermalParameters.from_config(config)
     expected = {
         "wood_tank": any("wood_tank" in e for e in edges),
-        "diverter": p.dhw_enabled and not p.combi_tank_active,
+        "diverter": p.dhw_enabled,
         "hybrid_source": bool(config.get(_pv_c.CONF_HYBRID_SOURCE_ENABLED)),
         "pv": bool(config.get(_pv_c.CONF_PV_ENABLED)),
         "cooling": bool(config.get(_pv_c.CONF_HEAT_PUMP_MODE_ENTITY)) and not config.get(_pv_c.CONF_NO_COOLING_CIRCUIT),
@@ -9570,13 +9571,13 @@ def _pv_part(config, part_id):
 _pv_two_tank = dict(next(cfg for label, cfg in _pv_cells() if label == "two tank"))
 _pv_exchanger = {
     "separate": _pv_part({_pv_c.CONF_DHW_ENABLED: True}, "dhw_tank"),
-    "combi": _pv_part({_pv_c.CONF_DHW_ENABLED: True, _pv_c.CONF_DHW_COMBI_TANK_ENABLED: True,
+    "combi": _pv_part({_pv_c.CONF_DHW_ENABLED: True, _pv_c.CONF_COMBI_STORE: _pv_c.COMBI_STORE_LAYERED,
                       _pv_c.CONF_BUFFER_TANK_VOLUME: 300.0, _pv_c.CONF_MIXING_VALVE_MODE: "manual"}, "dhw_tank"),
 }
 R.check(
-    "R11-OWNER-SETUP-PROCESS-VIEW P1: a separate tank with no exchanger answer reads coil, typical; a combi store has no answer",
+    "R12-OWNER-COMBI-LAYERED: separate and combi hot-water tanks both draw as ordinary separate tanks (coil, typical)",
     [(_pv_exchanger[k]["variant"], _pv_exchanger[k]["exchanger"], _pv_exchanger[k]["typical"]) for k in ("separate", "combi")]
-    == [("separate", "coil", True), ("internal_coil", None, False)],
+    == [("separate", "coil", True), ("separate", "coil", True)],
     str(_pv_exchanger),
 )
 # Each published field at each level of its D12 row. The emitter per zone,
@@ -9599,15 +9600,14 @@ R.check(
 )
 _pv_combi_kinds = (*_pv_c.COMBI_TANK_PRESETS, _pv_c.COMBI_TANK_CUSTOM)
 _pv_variants = {
-    kind: _pv_part({_pv_c.CONF_DHW_ENABLED: True, _pv_c.CONF_DHW_COMBI_TANK_ENABLED: True,
+    kind: _pv_part({_pv_c.CONF_DHW_ENABLED: True, _pv_c.CONF_COMBI_STORE: _pv_c.COMBI_STORE_LAYERED,
                     _pv_c.CONF_BUFFER_TANK_VOLUME: 300.0, _pv_c.CONF_MIXING_VALVE_MODE: "manual",
                     _pv_c.CONF_DHW_COMBI_TANK_TYPE: kind}, "dhw_tank")["variant"]
     for kind in (*_pv_combi_kinds, "not_a_type")
 }
 R.check(
-    "R11-OWNER-SETUP-PROCESS-VIEW P1: a combi store's variant is its own type for every type, an unknown type the default",
-    _pv_variants == {**{kind: kind for kind in _pv_combi_kinds}, "not_a_type": _pv_c.DEFAULT_DHW_COMBI_TANK_TYPE}
-    and len(set(_pv_variants.values())) == len(_pv_combi_kinds) > 1,
+    "R12-OWNER-COMBI-LAYERED: every combi type draws its hot-water zone as an ordinary separate tank",
+    set(_pv_variants.values()) == {"separate"},
     str(_pv_variants),
 )
 _pv_wood_coil = {
@@ -9627,19 +9627,19 @@ _pv_volumes = {
         "set": {**_pv_two_tank, _pv_c.CONF_BUFFER_TANK_VOLUME: 750.0, _pv_c.CONF_WOOD_TANK_VOLUME: 750.0,
                 _pv_c.CONF_DHW_TANK_VOLUME: 280.0},
         "unset": {k: v for k, v in _pv_two_tank.items() if k not in (_pv_c.CONF_WOOD_TANK_VOLUME, _pv_c.CONF_DHW_TANK_VOLUME)},
-        "combi": {_pv_c.CONF_DHW_ENABLED: True, _pv_c.CONF_DHW_COMBI_TANK_ENABLED: True, _pv_c.CONF_BUFFER_TANK_VOLUME: 500.0,
+        "combi": {_pv_c.CONF_DHW_ENABLED: True, _pv_c.CONF_COMBI_STORE: _pv_c.COMBI_STORE_LAYERED, _pv_c.CONF_BUFFER_TANK_VOLUME: 500.0,
                   _pv_c.CONF_MIXING_VALVE_MODE: "manual", _pv_c.CONF_DHW_TANK_VOLUME: 280.0,
                   _pv_c.CONF_DHW_COMBI_TANK_TYPE: _pv_c.COMBI_TANK_CUSTOM, _pv_c.CONF_COMBI_POTABLE_VOLUME_L: 90.0},
         "bare": {},
     }.items()
 }
 R.check(
-    "R12-OWNER-PROCESS-FLOW-OVERHAUL: every vessel publishes the volume the model runs it at, a combi store its potable volume, no buffer none",
+    "R12-OWNER-PROCESS-FLOW-OVERHAUL: every vessel publishes the volume the model runs it at, a combi store its two zone volumes, no buffer none",
     _pv_volumes == {
         "set": {"buffer_tank": 750.0, "wood_tank": 750.0, "dhw_tank": 280.0},
         "unset": {"buffer_tank": _pv_two_tank[_pv_c.CONF_BUFFER_TANK_VOLUME], "wood_tank": _pv_c.DEFAULT_WOOD_TANK_VOLUME,
                   "dhw_tank": _pv_c.DEFAULT_DHW_TANK_VOLUME},
-        "combi": {"buffer_tank": 500.0, "dhw_tank": 90.0},
+        "combi": {"buffer_tank": 500.0, "dhw_tank": 280.0},
         "bare": {},
     },
     str(_pv_volumes),
@@ -9839,14 +9839,14 @@ _pv_two_tank_join = _pv_topo.describe_setup({
 })["plant"]
 _pv_two_tank_join_combi = _pv_topo.describe_setup({
     **_pv_two_tank, _pv_c.CONF_TANK_COUPLING: "joined", _pv_c.CONF_PUMP_INLET: _pv_c.PUMP_INLET_JOINING_PIPE,
-    _pv_c.CONF_DHW_COMBI_TANK_ENABLED: True,
+    _pv_c.CONF_COMBI_STORE: _pv_c.COMBI_STORE_LAYERED,
 })["plant"]
 _pv_two_tank_join_nodhw = _pv_topo.describe_setup({
     **_pv_two_tank, _pv_c.CONF_TANK_COUPLING: "joined", _pv_c.CONF_PUMP_INLET: _pv_c.PUMP_INLET_JOINING_PIPE,
     _pv_c.CONF_DHW_ENABLED: False,
 })["plant"]
 _pv_two_tank_bot_combi = _pv_topo.describe_setup({
-    **_pv_two_tank, _pv_c.CONF_DHW_COMBI_TANK_ENABLED: True,
+    **_pv_two_tank, _pv_c.CONF_COMBI_STORE: _pv_c.COMBI_STORE_LAYERED,
 })["plant"]
 _pv_two_tank_bot_nodhw = _pv_topo.describe_setup({
     **_pv_two_tank, _pv_c.CONF_DHW_ENABLED: False,
@@ -9893,12 +9893,10 @@ def _pv_single_stub_ports(plant):
 R.check(
     "R12-OWNER-PROCESS-FLOW-OVERHAUL D-2 Option B: two_tank_4way joining_pipe/buffer_bottom variants emit exact tees with fanInOut == 1",
     sorted(_pv_runs(_pv_two_tank_join)) == _pv_join_want
-    and "supply j_buf_mid -> dhw_tank.coil_in" in _pv_runs(_pv_two_tank_join_combi)
-    and "return dhw_tank.coil_out -> j_return_mixing_valve" in _pv_runs(_pv_two_tank_join_combi)
-    and "return j_return_mixing_valve -> j_inlet" in _pv_runs(_pv_two_tank_join_combi)
+    and sorted(_pv_runs(_pv_two_tank_join_combi)) == _pv_join_want
     and "return j_return_mixing_valve -> j_inlet" in _pv_runs(_pv_two_tank_join_nodhw)
-    and "supply j_buf_mid -> dhw_tank.coil_in" in _pv_runs(_pv_two_tank_bot_combi)
-    and "return j_buf_bot -> heat_pump.in" in _pv_runs(_pv_two_tank_bot_combi)
+    and "supply heat_pump.out -> dhw_tank.coil_in via diverter" in _pv_runs(_pv_two_tank_bot_combi)
+    and "return dhw_tank.coil_out -> j_hp_return" in _pv_runs(_pv_two_tank_bot_combi)
     and "return j_buf_bot -> heat_pump.in" in _pv_runs(_pv_two_tank_bot_nodhw)
     and "supply buffer_tank.supply -> j_buf_mid" in _pv_runs(_pv_two_tank_join_absent)
     and "return j_bottom_buf -> buffer_tank.return" in _pv_runs(_pv_two_tank_join_absent)
@@ -9914,7 +9912,7 @@ _pv_vvc_matrix = {}
 for _v_name, _v_base in (
     ("none", {}),
     ("separate", {_pv_c.CONF_DHW_ENABLED: True}),
-    ("combi", {_pv_c.CONF_DHW_ENABLED: True, _pv_c.CONF_DHW_COMBI_TANK_ENABLED: True,
+    ("combi", {_pv_c.CONF_DHW_ENABLED: True, _pv_c.CONF_COMBI_STORE: _pv_c.COMBI_STORE_LAYERED,
                _pv_c.CONF_BUFFER_TANK_VOLUME: 300.0, _pv_c.CONF_MIXING_VALVE_MODE: "manual"}),
     ("two_tank", _pv_two_tank),
 ):
@@ -10052,7 +10050,7 @@ R.section("R11-OWNER-TWO-TANK-COUPLING-COP P3: apply_topology stores the hot-wat
 from heatpump_optimizer import const as _hx_c, process_plant as _hx_pp  # noqa: E402
 
 _HX_SEP = {_hx_c.CONF_DHW_ENABLED: True}
-_HX_COMBI = {_hx_c.CONF_DHW_ENABLED: True, _hx_c.CONF_DHW_COMBI_TANK_ENABLED: True,
+_HX_COMBI = {_hx_c.CONF_DHW_ENABLED: True, _hx_c.CONF_COMBI_STORE: _hx_c.COMBI_STORE_LAYERED,
              _hx_c.CONF_BUFFER_TANK_VOLUME: 300.0}
 _HX_KEY = _hx_pp.CONF_DHW_EXCHANGER
 
@@ -10073,13 +10071,14 @@ _hx_w1, _hx_err1 = _tc_apply("single_tank_valve", {_HX_KEY: "coil"}, options=_HX
 R.check("(g) the exchanger answer is the hot-water tank's, not the two-tank layout's: stored on single_tank_valve",
         _hx_err1 is None and _hx_w1 and _hx_w1[-1].get(_HX_KEY) == "coil", f"{_hx_w1} {_hx_err1!r}")
 _hx_refusals = {
-    "combi store": _tc_apply("two_tank_4way", {_HX_KEY: "jacket"}, options=_HX_COMBI),
     "no hot-water tank": _tc_apply("two_tank_4way", {_HX_KEY: "jacket"}),
     "the same call switches the tank off": _tc_apply("two_tank_4way", {"dhw": False, _HX_KEY: "coil"}, options=_HX_SEP),
 }
-R.check("(g) the exchanger answer is refused on every tank but a separate one, and nothing is written",
+_hx_wc, _hx_errc = _tc_apply("two_tank_4way", {_HX_KEY: "jacket"}, options=_HX_COMBI)
+R.check("(g) the exchanger answer is refused with no hot-water tank, and accepted on a combi store modelled as two tanks",
         all(err is not None and getattr(err, "translation_key", None) == "apply_topology_exchanger_tank" and not w
-            for w, err in _hx_refusals.values()), f"{_hx_refusals}")
+            for w, err in _hx_refusals.values())
+        and _hx_errc is None and _hx_wc and _hx_wc[-1].get(_HX_KEY) == "jacket", f"{_hx_refusals} {_hx_wc} {_hx_errc!r}")
 _hx_w2, _hx_err2 = _tc_apply("two_tank_4way", {"dhw": True, _HX_KEY: "jacket"})
 R.check("(g) a call that switches the separate tank on may answer its exchanger in the same write",
         _hx_err2 is None and _hx_w2 and _hx_w2[-1].get(_HX_KEY) == "jacket"
@@ -10089,10 +10088,10 @@ R.check("(g) null control: a save naming no exchanger writes no exchanger key; t
         _hx_err3 is None and _hx_w3 and _HX_KEY not in _hx_w3[-1]
         and {k: _hx_part({**_TC_CFG, **_hx_w3[-1]})[k] for k in ("exchanger", "typical")}
         == {"exchanger": "coil", "typical": True}, f"{_hx_w3} {_hx_err3!r}")
-R.check("an unrecognised stored exchanger reads as the typical coil; a combi store draws none",
+R.check("an unrecognised stored exchanger reads as the typical coil; a combi store draws its exchanger",
         {k: _hx_part({**_TC_CFG, **_HX_SEP, _HX_KEY: "bogus"})[k] for k in ("exchanger", "typical")}
         == {"exchanger": "coil", "typical": True}
-        and _hx_part({**_TC_CFG, **_HX_COMBI, _HX_KEY: "jacket"})["exchanger"] is None)
+        and _hx_part({**_TC_CFG, **_HX_COMBI, _HX_KEY: "jacket"})["exchanger"] == "jacket")
 
 
 R.section("R11-ROOM-SOURCE-ROLE-SLOTS: room-source roles as setup slots")
@@ -10744,15 +10743,14 @@ def _nz_plant(k_groups, valve, wood, bypass=False, **more):
 
 
 _nz_bad, _nz_cells = [], 0
-for _nz_k, (_nz_valve, _nz_wood, _nz_by), _nz_lift, _nz_room, _nz_exo in _nz_it.product(
+for _nz_k, (_nz_valve, _nz_wood, _nz_by), _nz_lift, _nz_room in _nz_it.product(
         _NZ_KS, (("none", None, False), ("none", "separate", False), ("manual", None, False), ("smart_write", None, True),
-                 ("manual", "separate", False), ("manual", "joined", False)), (False, True), (False, True), (False, True)):
+                 ("manual", "separate", False), ("manual", "joined", False)), (False, True), (False, True)):
     _nz_m = _nz_plant(_nz_k, _nz_valve, _nz_wood, _nz_by)
     _nz_n = 6
     _nz_w = _nz_weather(
         _nz_n, external_heat_kw=np.full(_nz_n, 1.5 if _nz_wood else 0.0),
         room_heat_kw=np.tile([0.2, 0.1], (_nz_n, 1)) if _nz_room else None,
-        buffer_exo_kw=np.array([0.0, -0.5, -2.0, 0.3, 0.0, -0.1]) if _nz_exo else None,
         second_source=_nz_vs.SecondSource(
             capacity_kw=np.array([0.0, 3.0, 3.0, 0.0, 1.0, 9.0]), design_spread_k=5.0) if _nz_lift else None)
     _nz_start = _NzS(wood_tank_temperature=55.0 if _nz_wood else None)
@@ -10764,7 +10762,6 @@ for _nz_k, (_nz_valve, _nz_wood, _nz_by), _nz_lift, _nz_room, _nz_exo in _nz_it.
         _nz_st = _nz_m.simulate_step(
             _nz_st, _nz_pw[4, _nz_i], _nz_w.outdoor_temps[_nz_i], _nz_w.wind_speeds[_nz_i], _nz_w.precipitation[_nz_i],
             _nz_w.solar_radiation[_nz_i], external_heat_kw=float(_nz_w.external_heat_kw[_nz_i]),
-            buffer_exo_kw=0.0 if _nz_w.buffer_exo_kw is None else float(_nz_w.buffer_exo_kw[_nz_i]),
             source=None if _nz_w.second_source is None else _nz_w.second_source.at(_nz_i),
             room_heat_kw=(0.2, 0.1) if _nz_room else None)
     _nz_cells += 1
@@ -10773,9 +10770,9 @@ for _nz_k, (_nz_valve, _nz_wood, _nz_by), _nz_lift, _nz_room, _nz_exo in _nz_it.
             and _nz_b["buffer"][4, -1] == _nz_st.buffer_tank_temperature == _nz_t[4][-1]
             and np.array_equal(_nz_b["room"][4], _nz_t[0]) and _nz_t[0][-1] == _nz_st.room_temperature
             and np.array_equal(_nz_b["refused"][4], _nz_t[5]) and np.all(np.isfinite(_nz_b["zone_air"]))):
-        _nz_bad.append((_nz_k, _nz_valve, _nz_wood, _nz_by, _nz_lift, _nz_room, _nz_exo))
-R.check(f"each of the {len(_NZ_KS) * 48} setups: a schedule alone, stepped or run whole, is its row of a batch of nine, bit for bit",
-        not _nz_bad and _nz_cells == len(_NZ_KS) * 48, f"{_nz_cells} {_nz_bad[:5]}")
+        _nz_bad.append((_nz_k, _nz_valve, _nz_wood, _nz_by, _nz_lift, _nz_room))
+R.check(f"each of the {len(_NZ_KS) * 24} setups: a schedule alone, stepped or run whole, is its row of a batch of nine, bit for bit",
+        not _nz_bad and _nz_cells == len(_NZ_KS) * 24, f"{_nz_cells} {_nz_bad[:5]}")
 _nz_kept = {k: _nz_plant(4, *k).params for k in (("manual", "separate"), ("manual", None), ("none", "separate"), ("manual", "separate", True))}
 R.check("groups lay the plant out: two tanks behind a valve, one without a wood tank, none without a valve, and a group around "
         "the valve keeps the wood tank from being its own store",
@@ -13331,7 +13328,7 @@ _why_mats = {
     "one zone, hot water": dict(dhw_enabled=True), "two zones, hot water": dict(two_zone_enabled=True, dhw_enabled=True),
     "hot water, part-load derate": dict(dhw_enabled=True, cop_partload_derate=0.3),
     "valve, store and a gas boiler": dict(buffer_tank_volume=750.0, mixing_valve_mode="manual", source=0.6),
-    "combi store": dict(two_zone_enabled=True, dhw_enabled=True, dhw_combi_tank_enabled=True, buffer_tank_volume=750.0,
+    "combi store": dict(two_zone_enabled=True, dhw_enabled=True, one_store=True, buffer_tank_volume=750.0,
                         mixing_valve_mode="manual"),
     "wood tank and coil": dict(two_zone_enabled=True, dhw_enabled=True, wood_tank_configured=True, dhw_wood_coil_enabled=True,
                                buffer_tank_volume=750.0, mixing_valve_mode="manual"),
@@ -13385,7 +13382,7 @@ R.check(f"on {len(_why_cells)} kinds of house the account is the objective's own
         not _why_bad and _why_seen == {"space", "hot_water", "house", "upper", "lower"} and len(_why_cells) == 23, f"{_why_bad} {_why_seen}")
 
 R.check("the account walks the whole plan again only where the tank shares a store with the house; another tank walks alone",
-        _why_whole == {"combi store", "wood tank and coil"}, str(sorted(_why_whole)))
+        _why_whole == {"wood tank and coil"}, str(sorted(_why_whole)))
 _why_tanks = []
 for _why_derate in (0.0, 0.3):
     _why_m = _WhyTM(_WhyTP(dhw_enabled=True, cop_partload_derate=_why_derate,
