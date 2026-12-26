@@ -471,7 +471,7 @@ weekday plan.
 |---|---|---|---|
 | Target indoor temperature | 21.0 °C | 15–28, 0.5 steps | The temperature the thermostat entity shows and sets; it must lie between the coldest and warmest acceptable temperatures. The plan aims at the daytime and night-time comfort temperatures below, and only drifts from them to avoid expensive hours. |
 | Coldest acceptable temperature | 19.0 °C | 14–25 | The coldest the plan will take the house in the daytime; the night limit is below it by the next setting. Priced, not fenced, but firm at any real price. |
-| Allowed drop below the minimum at night | 0.5 K | 0–3 K, 0.1 steps | How much colder than the coldest acceptable temperature the house may get at night. The night-time comfort temperature is what the plan aims for; this is how far it may fall. 0 keeps the minimum at night too. Economy, an open window, away and a holiday move the night limit as they did, never below 15 °C where that floor applies. |
+| Allowed drop below the minimum at night | 0.5 K | 0–3 K, 0.1 steps | How far the night limit sits under the coldest acceptable temperature; 0 keeps the minimum at night. |
 | Warmest acceptable temperature | 23.0 °C | 18–28 | A limit on pre-heating during cheap hours, never a target. |
 | Daytime comfort temperature | 21.0 °C | 16–26 | Preferred temperature during waking hours. |
 | Night-time comfort temperature | 19.5 °C | 15–24 | Preferred temperature overnight. |

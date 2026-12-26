@@ -17417,7 +17417,7 @@ _band_cases = (
         "a night comfort below the band floor",
         {const.CONF_COMFORT_TEMP_NIGHT: 18.0},
         const.CONF_COMFORT_TEMP_NIGHT,
-        "comfort_outside_band",
+        "night_below_limit",
     ),
 )
 
