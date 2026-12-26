@@ -13,7 +13,7 @@ Planned commands, each with its rc or NOT RUN:
 - typing: rc=0
 - mutation: rc=1
 - ratchet: rc=2
-- ratchet-selftest: rc=NOT RUN
+- ratchet-selftest: rc=0
 
 Commands as run (tests.yml's flags and environment):
 - setup-typing: venv-typing pip install --require-hashes --no-deps --build-constraint tests/requirements-build.txt -r tests/requirements-typing.txt
