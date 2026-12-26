@@ -1,7 +1,12 @@
 {
   "job_id": "review-r12-simplify-p08-f6ffcce2",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-4",
-  "claimed_at": "2026-12-26T18:39:06Z",
-  "updated_at": "2026-12-26T18:39:06Z"
+  "verdict": "MERGE",
+  "commit": "9dbecb3c15edba3a28788f1fffb3a039d1b1ed25",
+  "pushed_refs": {
+    "refs/heads/probe/pre-simplify-p08-f6ffcce2-local": "9dbecb3c15edba3a28788f1fffb3a039d1b1ed25"
+  },
+  "note": "Fix review: merge f6ffcce2a12cc1d80ff66453c111c8c7f0d3c53d",
+  "updated_at": "2026-12-26T19:41:38Z"
 }
