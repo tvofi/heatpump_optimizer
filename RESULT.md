@@ -51,7 +51,7 @@ self-test comment-poster rc=0 (0 s, logs/042.log)
 self-test record-predicate-sweep rc=0 (0 s, logs/043.log)
 self-test push-script-decisions rc=0 (1 s, logs/044.log)
 self-test app-push rc=0 (61 s, logs/045.log)
-self-test app-approval: NOT RUN
+self-test app-approval rc=0 (43 s, logs/046.log)
 self-test merge-main-bot: NOT RUN
 self-test superseded-run-canceller: NOT RUN
 self-test figure-block: NOT RUN
