@@ -10,7 +10,7 @@ nightly_ha floor rc=1 (4 s, logs/001.log)
 nightly_ha stable rc=1 (1 s, logs/002.log)
 features_actuation rc=0 (133 s, logs/003.log)
 derive_closures rc=0 (3334 s, logs/004.log)
-closure-check: NOT RUN
+closure-check rc=0 (0 s, logs/005.log)
 stress: NOT RUN
 
     FAIL run:driver_reported  [0 result markers in the container's output]
