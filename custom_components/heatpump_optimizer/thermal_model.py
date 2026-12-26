@@ -1,23 +1,24 @@
-"""Two-zone thermal model with DHW tank for house with radiator and slab floor heating.
+"""Two-zone thermal model with DHW tank, each floor heated by radiators or a heated slab.
 
 This module models the thermal dynamics of a house with two heating zones
 served by an air-to-water heat pump with a buffer tank, plus a DHW (Domestic
 Hot Water) storage tank:
 
-    Zone 1 (Upper Floor): Radiator heating — fast thermal response (low mass)
-    Zone 2 (Lower Floor): Slab floor heating — slow thermal response (high mass)
+    Zone 1 (Upper Floor) and Zone 2 (Lower Floor), each with its own emitters:
+        radiators, into its air (fast), or floor heating, into its slab (slow)
     Buffer Tank: 35L buffer coupling the heat pump to both circuits
     DHW Tank: 200-300L hot water tank with its own thermal dynamics
 
 The thermal dynamics are governed by:
 
-    C_upper * dT_upper/dt = Q_rad - Q_loss_upper + Q_inter + Q_solar_upper + Q_internal_upper
-    C_slab  * dT_slab/dt  = Q_floor_hp - Q_slab_to_lower
-    C_lower * dT_lower/dt = Q_slab_to_lower - Q_loss_lower - Q_inter + Q_solar_lower + Q_internal_lower
-    C_buf   * dT_buf/dt   = Q_hp - Q_rad_draw - Q_floor_draw - Q_buf_loss
+    C_upper * dT_upper/dt = Q_air_upper - Q_loss_upper + Q_inter + Q_solar_upper + Q_internal_upper
+    C_lower * dT_lower/dt = Q_air_lower - Q_loss_lower - Q_inter + Q_solar_lower + Q_internal_lower
+    C_slab  * dT_slab/dt  = Q_circuit - Q_air, for each floor with a slab
+    C_buf   * dT_buf/dt   = Q_hp - Q_circuit_upper - Q_circuit_lower - Q_buf_loss
     C_dhw   * dT_dhw/dt   = Q_hp_dhw - Q_dhw_draw - Q_dhw_loss
 
 Where:
+    Q_air = a floor's Q_circuit with radiators, else what its slab passes on
     Q_hp_dhw = heat pump power allocated to DHW heating
     Q_dhw_draw = heat lost from DHW draws (consumption)
     Q_dhw_loss = standby heat loss from DHW tank
@@ -450,7 +451,7 @@ class ThermalParameters:
         """Whether the slab circuit bypasses the valve (v3.16.0 layout).
 
         The layout the pre-v3.14.1 drawing showed, and some houses have:
-        the valve throttles the radiator circuit while the slab drinks raw
+        the valve throttles a radiator circuit while a slab drinks raw
         tank water. Its validity predicate excludes a wood probe, so this
         can never be true together with ``two_tank_modelled``.
         """
@@ -488,7 +489,7 @@ class ThermalParameters:
     #: The coupling's learned share of the pump's flow, 0-1; None: ``valve_store.coupling_phi``'s prior.
     coupling_phi: float | None = None
     inter_zone_transfer: float = DEFAULT_INTER_ZONE_TRANSFER  # kW/°C
-    radiator_power_fraction: float = DEFAULT_RADIATOR_POWER_FRACTION  # 0-1
+    radiator_power_fraction: float = DEFAULT_RADIATOR_POWER_FRACTION  # 0-1, the upper floor's part of the heat
     #: Share of the heated area on the upper floor; splits internal gains.
     upper_floor_area_ratio: float = DEFAULT_UPPER_FLOOR_AREA_RATIO
 

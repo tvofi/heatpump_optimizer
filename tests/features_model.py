@@ -11939,12 +11939,12 @@ def _oe_series(ua, k):
 for _oe_loss, _oe_slab, _oe_kind, _oe_wanted in (
         (0.12, 0.6, "radiators", 0.12 * 36 / 34 * _oe_half), (0.18, 1.5, "floor", 0.18 * 36 / 14), (0.18, 1.5, None, 0.18 * 36 / 14)):
     _oe_ua = _oe_em.emitter_ends(_oe_replace(_oe_one, heat_loss_coefficient=_oe_loss, slab_heat_transfer=_oe_slab, lower_floor_emitter=_oe_kind))[1]
-    R.check(f"one zone of {_oe_kind}: the emitter and its loop in series give the wanted output",
-            _oe_ua[0] == 0.0 and abs(_oe_series(_oe_ua[1], _oe_slab) - _oe_wanted) < 1e-9, f"{_oe_ua}")
-_oe_wanted = 0.35 * 36 / 34 * _oe_half
-_oe_weak = _oe_replace(_oe_one, heat_loss_coefficient=0.35, slab_heat_transfer=0.4, lower_floor_emitter="radiators")
+    R.check(f"one zone of {_oe_kind}: the emitter, in series with the slab it has, gives the wanted output",
+            _oe_ua[0] == 0.0 and abs((_oe_ua[1] if _oe_kind == "radiators" else _oe_series(_oe_ua[1], _oe_slab)) - _oe_wanted) < 1e-9, f"{_oe_ua}")
+_oe_wanted = 0.35 * 36 / 14
+_oe_weak = _oe_replace(_oe_one, heat_loss_coefficient=0.35, slab_heat_transfer=0.4)
 _oe_none = _oe_replace(_oe_weak, slab_heat_transfer=0.2)
-R.check("a loop too weak for the wanted output, or weaker than it, stops the emitter at four times that output, and says so",
+R.check("a slab too weak for the wanted output, or weaker than it, stops the emitter at four times that output, and says so",
         all(abs(_oe_em.emitter_ends(p)[1][1] - 4 * _oe_wanted) < 1e-12 and _oe_ev.diagnostics_view(_oe_ev.EmitterEvidence(), p)["loop_too_weak"] for p in (_oe_weak, _oe_none))
         and not _oe_ev.diagnostics_view(_oe_ev.EmitterEvidence(), _oe_one)["loop_too_weak"])
 R.check("two zones: radiators straight to the air, the floor in series with its slab, whatever the pump",
@@ -12249,10 +12249,10 @@ R.check("exactly three hours of pairs with a still outlet are named as the store
 _oe_w = 0.5
 R.check("a loop of exactly the wanted conductance stops the emitter at its cap, with no division by nothing",
         _oe_em._first_circuit(_oe_w * _oe_em.FLOOR_DESIGN_DELTA_T_K, False, _oe_w) == _oe_em.SERIES_CAP * _oe_w)
-_oe_tight = _oe_replace(_oe_one, heat_loss_coefficient=0.3, slab_heat_transfer=0.01, lower_floor_emitter="radiators")
+_oe_tight = _oe_replace(_oe_one, heat_loss_coefficient=0.3, slab_heat_transfer=0.01)
 _oe_cap = _oe_em.emitter_ends(_oe_tight)[1][1] / (_oe_em.SERIES_CAP - 1.0)
 _oe_tight = _oe_replace(_oe_tight, slab_heat_transfer=_oe_cap)
-R.check("a first value of exactly three times the loop is not a loop too weak",
+R.check("a first value of exactly three times the slab is not a slab too weak",
         _oe_em.emitter_ends(_oe_tight)[1][1] == 3.0 * _oe_cap and not _oe_ev.diagnostics_view(_oe_ev.EmitterEvidence(), _oe_tight)["loop_too_weak"])
 R.check("a house with no throttling valve takes no valve curve",
         _oe_flows(_oe_replace(_oe_one, mixing_valve_mode="none"), -5.0) != _oe_flows(_oe_one, -5.0))
