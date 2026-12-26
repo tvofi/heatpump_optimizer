@@ -300,3 +300,7 @@
   ok   an UNCLASSIFIED prediction names the classification, a closure or INERT (M3)
   ok   and a quiet diff prints no repair (null control)
   ok   body_push refuses the probe head (a new harness, no inert_reads line) and pushes no body (M2)
+  ok   and pushes it once --apply-inert's entry is committed
+  ok   body_push pushes a head the predictor is quiet on (null control)
+  ok   and refuses a checkout with no predictor rather than passing it silently
+  ok   a topic with no handoff/<topic> is a result body, and the pr-body lint is not run on it (null control)

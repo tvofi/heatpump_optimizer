@@ -6,7 +6,7 @@ main=659aa761a9d82437857193287e2270798c9fe431
 tree=273f38b00528bbbd63237eb98f564c197a3fb8dc
 
 entities rc=0 (1708 s, logs/000.log)
-prepr-selftest: NOT RUN to its end yet: running for 28 min, last line: ok   body_push refuses the probe head (a new harness, no inert_reads line) and pushes no body (M2)
+prepr-selftest: NOT RUN to its end yet: running for 31 min, last line: ok   a topic with no handoff/<topic> is a result body, and the pr-body lint is not run on it (null control)
 
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
 VERDICT: INCOMPLETE
