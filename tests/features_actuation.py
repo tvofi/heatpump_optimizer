@@ -5684,6 +5684,122 @@ R.check(
     _as_rest == (40.0, 40.0), f"{_as_rest}",
 )
 
+
+# B1 (R12-SIMPLIFY-P04): a set-point armed at the user's number, then a power cut whose switch never reads off
+# (unavailable, unknown, or unseen), waking on the pump's own number. Nothing may adopt the wake number as an edit.
+def _as_cut(gap, own="45", user="40", flow=True, early=True, dead_water="unavailable", edit=None):
+    coord = _PaCoord(_PA_TUYA, duties="s" * 16, flow=flow)
+    coord._config = EntryConfig.from_mapping({**coord._config, "heat_pump_switch_entity": "switch.hp"})
+    water = "number.water_set"
+    lims = {"min": 25, "max": 63} if flow else {"min": 5, "max": 63}
+    calls, t_on = coord.hass.services.calls, _PA_T0 + timedelta(minutes=10)
+
+    def put(v):
+        coord.hass.states.set(water, FakeState(v, attributes=lims))
+
+    def go(sec):
+        _pa_run(coord, 10 + sec / 60)
+        for _d, _s, data in list(calls):
+            v = str(data.get("option", data.get("value")))
+            put(v) if data["entity_id"] == water else coord.device(data["entity_id"], v)
+        calls.clear()
+
+    put(user)
+    coord.hass.states.set("switch.hp", FakeState("on", last_updated=_PA_T0 - timedelta(hours=1)))
+    for s in (-600, -540, -480):
+        go(s)
+    calls.clear()
+    if gap != "none":
+        if gap != "unseen":
+            coord.hass.states.set("switch.hp", FakeState(gap, last_updated=_PA_T0 + timedelta(minutes=5)))
+            put("25" if gap == "off" else dead_water)
+            for s in (-300, -240, -180, -120, -60):
+                go(s)
+        coord.hass.states.set("switch.hp", FakeState("on", last_updated=t_on))
+        if early:
+            go(0)
+            put(own)
+            for s in (3, 20):
+                go(s)
+        else:
+            put(own)
+    for s in (60, 80, 120, 180, 240, 300):
+        go(s)
+    if edit is not None:
+        put(edit)
+        go(360)
+    kept = _asyncio.run(_hc_or.async_armed_entry(coord.hass, coord.entry, _pa.CONSUMER))
+    return kept and float(kept["value"])
+
+
+_as_cuts = {
+    (flow, own, user, gap): _as_cut(gap, own, user, flow=flow)
+    for flow, own, user in ((True, "45", "40"), (True, "30", "40"), (False, "28", "21"))
+    for gap in ("none", "off", "unavailable", "unknown", "unseen")
+}
+_as_cuts_readable = {
+    (flow, own, user, gap): _as_cut(gap, own, user, flow=flow, dead_water=own)
+    for flow, own, user in ((True, "45", "40"), (False, "28", "21"))
+    for gap in ("unavailable", "unknown")
+}
+_as_cuts_late = {
+    (flow, own, user): _as_cut(gap="unseen", own=own, user=user, flow=flow, early=False)
+    for flow, own, user in ((True, "45", "40"), (False, "28", "21"))
+}
+R.check(
+    "B1: with a set-point armed, a pump waking on its own number after off, unavailable, unknown or unseen never "
+    "replaces the user's baseline, for water (above and below) or indoor; null: no cut keeps it, a steady edit moves it",
+    all(v == float(k[2]) for k, v in _as_cuts.items())
+    and all(v == float(k[2]) for k, v in _as_cuts_readable.items())
+    and _as_cut("none", edit="47") == 47.0,
+    f"cuts={_as_cuts} readable={_as_cuts_readable}",
+)
+R.check(
+    "B1: even when no pass runs until the pump has settled (60 s after switch-on), the wake number is never adopted",
+    all(v == float(k[2]) for k, v in _as_cuts_late.items()),
+    f"{_as_cuts_late}",
+)
+
+
+def _as_adopt_edges():
+    """Isolate _adopt's two clear conditions and their boundaries: unreadable switch with no stamp,
+    a future-stamped switch (unknowable age), and a write stamped at the exact switch-on instant."""
+    def setup(last_changed, write_at, switch_state="on"):
+        coord = _PaCoord(_PA_TUYA, duties="s" * 16)
+        coord._config = EntryConfig.from_mapping({**coord._config, "heat_pump_switch_entity": "switch.hp"})
+        coord.hass.states.set("number.water_set", FakeState("40", attributes={"min": 25, "max": 63}))
+        coord.hass.states.set("switch.hp", FakeState("on", last_updated=_PA_T0 - timedelta(hours=1)))
+        _pa_run(coord, 0)
+        held = _pa.state_for(coord)
+        coord.hass.states.set("switch.hp", FakeState(switch_state, last_updated=last_changed))
+        held.written["space_setpoint"] = (held.written["space_setpoint"][0], write_at)
+        return coord, held
+
+    # Unreadable switch with no last_changed: age is None, unsettled still clears space_before.
+    c_unstamped, h_unstamped = setup(None, _PA_T0, switch_state="unavailable")
+    _asyncio.run(_pa._adopt(c_unstamped.arbiter_inputs(), c_unstamped.entry, h_unstamped, _PA_T0 + timedelta(minutes=1)))
+    # Future-stamped switch: age is unknowable (#775), so a real user edit is still adopted.
+    c_future, h_future = setup(_PA_T0 + timedelta(hours=1), _PA_T0)
+    c_future.hass.states.set("number.water_set", FakeState("47", attributes={"min": 25, "max": 63}))
+    _asyncio.run(_pa._adopt(c_future.arbiter_inputs(), c_future.entry, h_future, _PA_T0 + timedelta(minutes=2)))
+    # Write sent at the exact switch-on instant (elapsed == age): a later user edit is still adopted.
+    t_eq = _PA_T0 + timedelta(minutes=1)
+    c_eq, h_eq = setup(t_eq, t_eq)
+    c_eq.hass.states.set("number.water_set", FakeState("47", attributes={"min": 25, "max": 63}))
+    _asyncio.run(_pa._adopt(c_eq.arbiter_inputs(), c_eq.entry, h_eq, t_eq + timedelta(minutes=2)))
+    kept = lambda c: float(_asyncio.run(_hc_or.async_armed_entry(c.hass, c.entry, _pa.CONSUMER))["value"])
+    return h_unstamped.space_before, kept(c_future), kept(c_eq)
+
+
+_as_edges = _as_adopt_edges()
+R.check(
+    "B1 edges: an unreadable switch with no stamp clears space_before; a future stamp (unknowable age) and a "
+    "write at the exact switch-on instant still adopt a user's edit",
+    _as_edges == (None, 47.0, 47.0),
+    f"{_as_edges}",
+)
+
+
 # The settle rule's own ends, and what the first pass does with a record.
 def _as_age(seconds, on=True):
     from heatpump_optimizer.runs import supply_settled

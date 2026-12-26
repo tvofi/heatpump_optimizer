@@ -213,7 +213,7 @@ from .inputs import (
 )
 from .log_latch import log_held
 from .payload import REASON_LEGIONELLA, CurrentAction
-from .runs import supply_settled
+from .runs import supply_settled, switch_age
 from .plan_step import PLAN_STEP_MINUTES, plan_step_index, plan_step_start, planned_value as _planned_room
 from .drift import utc_elapsed_seconds, utc_shift
 from .sysid import KIND_PROBE, KIND_SWEEP
@@ -1592,17 +1592,17 @@ def _switch_context(boosts: Any, held: ArbiterState, inp: ArbiterInputs, now: da
 
 
 async def _adopt(inp: ArbiterInputs, entry: HeatPumpOptimizerConfigEntry, held: ArbiterState, now: datetime) -> None:
-    """A space set-point a person set (:func:`_edited`), on a pump that has :func:`_settled`, becomes the baseline off restores."""
-    entity = _entities(inp.config)["space_setpoint"]
-    edit = _observed(inp, "space_setpoint")
-    if edit is None or not _settled(inp, now) or not _edited(held, edit, now):
+    """Adopt a person's space edit (:func:`_edited`) if settled and not switched on since the write; else clear ``space_before``."""
+    record, age = held.written.get("space_setpoint"), switch_age(supply_switch(inp), now)
+    if not _settled(inp, now) or (record is not None and age is not None and utc_elapsed_seconds(now, record[1]) > age.total_seconds()):
+        held.space_before = None
         return
-    # Off writes the baseline back, so it is the edit inside the entity's own range, on its step
-    # (#3402's bound at adoption). A reading implies a state, so _bounded answers a number.
-    baseline = cast(float, _bounded(inp, "space_setpoint", edit))
+    if (edit := _observed(inp, "space_setpoint")) is None or not _edited(held, edit, now):
+        return
+    # Off writes the baseline back, so it is the edit inside the entity's own range, on its step (#3402). A reading gives a number.
+    entity, baseline = _entities(inp.config)["space_setpoint"], cast(float, _bounded(inp, "space_setpoint", edit))
     if await off_restore.async_rebaseline(inp.hass, entry, CONSUMER, entity, baseline):
-        _LOGGER.info("Pump duty: %s was set to %s by hand; turning the optimizer off restores %s",
-                     entity, edit, baseline)
+        _LOGGER.info("Pump duty: %s was set to %s by hand; turning the optimizer off restores %s", entity, edit, baseline)
 
 
 async def _held_back(
