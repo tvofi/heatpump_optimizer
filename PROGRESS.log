@@ -1,3 +1,4 @@
 1798247602 INIT r12-fix-r12-owner-emitter-p2
 1798247611 HB alive
 1798247772 CKPT design read; mapping the wood row snapshot e18f7605e694
+1798247777 HB waits for done-none
