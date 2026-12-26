@@ -1,7 +1,12 @@
 {
-  "id": "review-r12-batch-tools-2-cdaeb417",
-  "state": "claimed",
+  "job_id": "review-r12-batch-tools-2-cdaeb417",
+  "state": "done",
   "worker": "cloud-4",
-  "updated_at": "2026-12-26T16:22:55Z",
-  "note": "claimed by cloud-4"
+  "verdict": "MERGE",
+  "commit": "22e8ba38fa72fee96cd99198d6bc3c2dfeca4f48",
+  "pushed_refs": {
+    "refs/heads/probe/pre-batch-tools-2-cdaeb417-local": "22e8ba38fa72fee96cd99198d6bc3c2dfeca4f48"
+  },
+  "note": "Fix review: merge cdaeb4177763778e7c8b862500200e83d39277a0 (pending-ci: gate)",
+  "updated_at": "2026-12-26T16:46:03Z"
 }
