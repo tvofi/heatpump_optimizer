@@ -4,3 +4,8 @@ OK       1.4s fragment-check
 OK       0.3s lane-skip-decision
 OK       0.2s probe-bridge
 OK       4.3s plan-public
+OK      42.3s outside-intake
+OK       0.3s bottleneck-alert
+OK       5.5s scorecard
+OK       7.0s toolchain
+OK       0.1s replay_draws
