@@ -5613,9 +5613,9 @@
     "E12-COVERAGE"
    ],
    "resume": {
-    "stage": "in-progress",
+    "stage": "done",
     "branch": "fix/r12-eval-coverage",
-    "commit": "5c977e21b367d329938e1f0bdc8108fb65a5c280",
+    "commit": "6a7d72ad17acc2e1ebebbf924acf933eb9855734",
     "last_step": null,
     "next_step": "build at round 12's start",
     "note": "revision 2 of the round-12 plan; owner rulings of 2026-12-20 ~09:15Z (relayed by the round-12 coordinator) Contained in the tools batch (handoff-wip/r12-batch-tools 55f9bb03). Verdict audit 25 December, batch tools body source: 5c977e21 verdict/4896: merge unless said. 2026-12-25 Batch: tools batch.",
