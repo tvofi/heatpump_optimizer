@@ -61,3 +61,5 @@
 03:09:40 harmless comment under tests/features_surface.py: LIVES 102s
 03:13:20 harmless comment under tests/features_model.py: LIVES 142s
 03:13:20 KILLED custom_components/heatpump_optimizer/dhw_charges.py:418 GUARD_OFF by tests/features_model.py (50s): the combi flux a published plan is scored on is derated at space + hot water, one and two zones; at derate 0 the level is not read
+03:27:02 unchanged tests/features_plan.py: rc=0 failed=0 823s
+03:27:02 harmless comment under tests/features_plan.py: LIVES 823s

@@ -22,3 +22,4 @@
 {"site": "custom_components/heatpump_optimizer/dhw_charges.py:416 GUARD_OFF", "driver": "tests/validate.py", "seconds": 34.8, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/dhw_charges.py:418 GUARD_OFF", "driver": "tests/features_model.py", "seconds": 50.1, "verdict": "killed", "detail": "the combi flux a published plan is scored on is derated at space + hot water, one and two zones; at derate 0 the level is not read", "rc": 1, "failed": 1, "ended_early": true}
 {"site": "custom_components/heatpump_optimizer/dhw_charges.py:416 GUARD_OFF", "driver": "tests/edge.py", "seconds": 47.5, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/dhw_charges.py:416 GUARD_OFF", "driver": "tests/features_plan.py", "seconds": 823.4, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
