@@ -1,9 +1,10 @@
 {
   "id": "design-r12-seam-actuation-feedback-p2-r2b",
-  "state": "failed",
-  "requeue": false,
+  "state": "done",
   "worker": "cloud-5",
-  "updated_at": "2026-12-26T17:46:18Z",
-  "pushed_refs": [],
-  "note": "superseded by design-r12-seam-actuation-feedback-p2-r2c: cloud-5 silent >45m, 102m claim with no push"
+  "updated_at": "2026-12-26T17:52:30Z",
+  "pushed_refs": [
+    "refs/heads/design/r12-seam-actuation-feedback-p2-fresh"
+  ],
+  "note": "done: design/r12-seam-actuation-feedback-p2-fresh pushed (d3d07bbb), dS=+0.0006 IMPROVES"
 }
